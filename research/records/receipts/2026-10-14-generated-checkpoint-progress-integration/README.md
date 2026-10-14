@@ -17,8 +17,13 @@ Actual create2/resume2 and the saved49 reconstruction use the same verified2ab19
 That executable is preserved under separate private CUSTODY before a later shared-target build
 can replace it; the mutable old target pathname is not accepted-binary identity. Checkpoints,
 private bindings and generated payloads remain private and are not opened/copied here.
-The new reconstruction reports49 publications/12Pair moves. The old timed-out a0bec source
-reports49 publications/48Pair moves. Neither trajectory count substitutes for the other.
+Both original and reconstructed49-section logs report12 reached and12 moved Pair
+publications, at units2–9 and46–49. All49 logged publication receipts match. The earlier
+48Pair attribution was a reporting error for48 publications with an installed codec.
+The [separately indexed correction](../2026-10-14-checkpoint-trajectory-provenance/README.md)
+supersedes that metadata; the original40 packet and old timeout remain unchanged. Matching
+logged receipts do not certify complete old/new retained-state equality or recreate the old
+unsaved section50 boundary.
 The next-only section50 trace remains incomplete, with zero new publication or inner Hold.
 Repeated endpoint/halving localization does not license a skip/cache/solver repair.
 

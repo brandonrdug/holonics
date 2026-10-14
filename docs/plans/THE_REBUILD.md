@@ -314,8 +314,11 @@ cold, World/device lowering, performance and whole-library regression are not es
 The [generated completed-boundary checkpoint/progress join](../../research/records/2026-10-14_THE_COMPLETE_CERTIFICATE_REPORTS_ITS_WORK_AND_GENERATED_CONTINUATION_RETAINS_ITS_GUARD.md)
 now has bounded observer parity, actual generated-guard cold/refusal/warm parity, repaired
 original founding-opening provenance and same-source Gate77 acceptance. Create2/resume2 and
-saved49 are distinct actual callers; the reconstructed49/12Pair-move prefix and old49/48Pair-
-move timeout retain different sources/trajectories. The next-only section50 attribution is
+saved49 are distinct actual callers. The original and reconstructed49-section logs both
+report12 reached and12 moved Pair publications at units2–9 and46–49; their logged49
+publication receipts match. The earlier48Pair count was a reporting error for48 publications
+with an installed codec. Preserve the original receipts and apply the
+[correction wrapper](../../research/records/receipts/2026-10-14-checkpoint-trajectory-provenance/README.md). The next-only section50 attribution is
 incomplete and licenses no numerical shortcut. Qualify its historical unit timer as two-span
 sum; preserve accurate command/harness readings. The accepted executable is retained separately
 before any shared-target replacement. Solver fixed-tail-v1 and future next-section consumption

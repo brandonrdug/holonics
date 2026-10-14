@@ -1,0 +1,34 @@
+{
+  "old_manifest_sha256": "a0bec4cb62f41694a16284df670eb074c43ada25d8051697eb3ad74ce16397d1",
+  "new_manifest_sha256": "6a011349f59037ec199cbf8614f47795a13a4eea72c4a712d6981bee48a71385",
+  "different_input_paths": {
+    "crates/holonics/src/hnn/constitution.rs": "Read-only progress pulses/operand bit maxima, pass/halving stage reports and iterator enumeration for reporting. No numerical update, candidate, certificate or clock rule change.",
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "Progress observer type reexports.",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": "Read-only progress receipt and callback types.",
+    "crates/holonics/src/hnn/constitution/coarsening/action/full.rs": "Observer/bookkeeping fields and normally-returning progress reports; existing numerical prepare/preview/candidate/select/publish path unchanged. Additional pass count and mutex reads may affect cost/scheduling.",
+    "crates/holonics/src/hnn/reference.rs": "Generated-guard serialization documentation only.",
+    "crates/holonics/src/hnn/reference/passage.rs": "Version6 completed-boundary generated guard serialization and restore admission; no prefix49 restoration executed. Save takes &self and writes exterior representation, not a new deposit.",
+    "crates/holonics/src/hnn/reference/precision.rs": "Ordinary method delegates the same full path with observer None; observed method is a separate optional entry.",
+    "crates/holonics/src/hnn/tests/recording.rs": "Correct original founding input for cold guard fixture; not a product execution path.",
+    "crates/holonics/tests/generated_receiving_precision.rs": "Observer parity test; not a product execution path.",
+    "crates/holonics/tests/joint_stream_checkpoint.rs": "New independent generated cold/occurrence test; not a product execution path.",
+    "crates/holonics/examples/athena_precision_stream.rs": "Adds safe-boundary save/resume/output persistence, read-only operation timers, optional trace and explicit partial stop. Prefix49 starts fresh, with no restore or numerical observer; source entries/actual ingress/full deposition order preserved. Printed family-work accounting is corrected to33generation+1refine."
+  },
+  "identical_foreign_boundary_helpers": [
+    "field",
+    "bits",
+    "packet",
+    "close",
+    "enter_with",
+    "finish_emission",
+    "actual_return",
+    "pair_control"
+  ],
+  "initial_material_recipe_identical": [
+    "Reference::new(8, u64::MAX)",
+    "Constitution::initial(&field, 1 << 40)",
+    "DrivenEntrance::found(&field, 0, BoundaryIncidence::declared(vec![0, 1])?)",
+    "reference.mount_with(&field, &Current::at_rest(&field), theta)"
+  ],
+  "initial_recipe_limit": "Same deterministic founding recipe and unchanged initial/native material owners; no old complete initial/boundary state serialization is available for an independent byte comparison."
+}

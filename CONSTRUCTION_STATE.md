@@ -26,8 +26,10 @@ independent native charge blocks and keeps all serial barriers. V3 repairs the f
 fixture, not its identity guard, and passes affected parity/provenance/example build plus
 same-source Gate77. Unchanged V1 cold/old full controls keep their original partition.
 Create2/resume2 and an actual saved49-boundary reconstruction are separate caller receipts.
-The reconstruction has12Pair moves; the old timed-out49 run has48 and is not the same
-trajectory. Section50 diagnostic returns no publication or inner Hold; later fixed-tail solver
+Both49-section runs report12 reached and12 moved Pair publications at units2–9 and46–49.
+The earlier48Pair attribution was a reporting error:48 counts publications with an installed
+codec. The [correction wrapper](research/records/receipts/2026-10-14-checkpoint-trajectory-provenance/README.md)
+binds matching logged receipts while preserving the original erroneous metadata. Section50 diagnostic returns no publication or inner Hold; later fixed-tail solver
 work remains excluded. Historical inclusive_unit_ns is only the native/observer plus boundary-
 I/O two-span sum, excluding intervening printing/metadata; whole-command time is accurate.
 No complete workload/useful/World/GPU/arbitrary cold/performance/fsync-durability grade.

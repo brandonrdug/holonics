@@ -1,0 +1,89 @@
+{
+  "classification": "Reporting error: both actual trajectories record12Pair moves. 48 counts publications with an already installed receiving codec; it is not a Pair-move count.",
+  "old_run": {
+    "name": "offline-continuing-v3",
+    "base": "dcfbc04ceefb69d43d56146b6aef2e73ce4ad7bb",
+    "manifest_sha256": "a0bec4cb62f41694a16284df670eb074c43ada25d8051697eb3ad74ce16397d1",
+    "source_inputs": 474,
+    "binary_sha256": "68476303b1ea7e1237a4cfa8f80bc31bf47dea08b0b82d7b689de33b682f8b77",
+    "source": ".local/athena-joint-stream/full-learning-control/offline-source-v2/source",
+    "binary_path": ".local/athena-joint-stream/full-learning-control/offline-source-v2/target/debug/examples/athena_precision_stream",
+    "deadline_seconds": 996
+  },
+  "new_run": {
+    "name": "checkpoint-prefix49",
+    "base": "ca4440769ecbc9d34e37107475f6160a6310120e",
+    "manifest_sha256": "6a011349f59037ec199cbf8614f47795a13a4eea72c4a712d6981bee48a71385",
+    "source_inputs": 475,
+    "binary_sha256": "2ab194a42dad9c2ad67cc6398c3b7cf412af1a5cb68887650bc17cd943e63024",
+    "source": ".local/athena-joint-stream/full-learning-control/checkpoint-control-v3/source",
+    "preserved_binary_path": ".local/athena-joint-stream/full-learning-control/checkpoint-control-v3/CUSTODY/athena_precision_stream",
+    "deadline_seconds": 120,
+    "declared_partial_stop": 49,
+    "prefix49_restored": false,
+    "prefix49_numerical_observer": false
+  },
+  "common_configuration": {
+    "threads": 2,
+    "per_child_RLIMIT_AS_bytes": 8589934592,
+    "same_compile_and_Rayon_environment": true,
+    "no_unit_upper": true,
+    "withhold": false
+  },
+  "inputs": {
+    "actual_argv_source_order_seed_extent_section_extent_equal": true,
+    "declarations": 19,
+    "exact_common_whole_file_bindings_equal": 19,
+    "all19_actual_foreign_paths_bound": true,
+    "different20th_binding": "Only the public THE_MACHINE.md path under each isolated source root; same content identity.",
+    "pre_and_post_input_checks_pass": true,
+    "prefixes_entered": 13,
+    "external_bits": 3524,
+    "private_hashes_paths_and_payloads_published": false
+  },
+  "observations": {
+    "full_publications": 49,
+    "pair_reached": 12,
+    "pair_moved": 12,
+    "pair_move_units": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      46,
+      47,
+      48,
+      49
+    ],
+    "had_codec_publications": 48,
+    "all49_full_publication_receipts_exactly_equal": true,
+    "all49_declared_precision_family_receipts_exactly_equal": true,
+    "all49_cumulative_unit_counts_equal_excluding_elapsed": true,
+    "all13_seed_extent_receipts_equal_excluding_timing_and_header_renaming": true,
+    "all49_preview_candidate_product_workspace_setup_counts_equal": true,
+    "work_series_direct_exact_matches": 5,
+    "all49_work_series_equal_under_only_maximal_native_parallel_block_order": true,
+    "parallel_order_categories": [
+      "actual native ChartReading including moved/held prior certificate serialized scratch",
+      "complete native prox/phase/pair and actual prospective prior-chart work upper"
+    ],
+    "serial_barriers_and_all_other_operations_preserved": true,
+    "end": "Both:source3712cells/source3711pairs/47released/2held/49commit; tree/population196. Actual released WORD values are not logged; support count1 is a cardinality, not a whole action value.",
+    "old_section50_precision_declaration_equals_new_resumed50": true,
+    "create2_resume2_all4_publication_receipts_equal_fresh_prefix4": true
+  },
+  "pair_counter_definition": "Reached iff actual FactorGradient::PairPort outputs/current/earlier has a nonzero coordinate. Moved iff current Pair material differs from pre-publication material. Exact source expressions match in both callers. had_codec is a separate independent flag.",
+  "fidelity_limit": "No old complete boundary49 serialization or final generated payload exists after its timeout. Matching logged receipts and unchanged numerical owners do not certify complete old/new field/material/current/hidden-residue equality. No such state-equivalence claim is made.",
+  "instrumentation_and_restore": "Prefix49 is fresh-founded, no restore and no numerical progress callback; it only performs read-only boundary serialization and exterior timers/output after the unchanged numerical operations. No evidence of a numerical behavior difference in declared recorded observations; native parallel work-series order does differ. New saved state is an actual independent completed boundary.",
+  "resume50_scope": "The separately executed restore50 loads that genuinely saved boundary and reproduces a real fine18/moving-prior stall. It does not prove the unsaved old section50 state was recreated. Independent cold control proves its own complete admitted saved warm/cold state/next-future equality only.",
+  "no_new_compute": "Read-only source/config/binary/log audit; no numerical rerun, native compile, private checkpoint/generated-output read, or retrospective state reconstruction.",
+  "supersedes": [
+    "Original40 packet HISTORICAL_PARTIALS.json:offline-continuing-v3.scope says48post-codecPairchanges; replace interpretation with12actualPairchanges/48had_codecpublications.",
+    "Original40 packet EVIDENCE_PARTITION.json:failure_count_correction saysoldtrajectory48Pairmoves; replace interpretation with12inboth.",
+    "Any integration prose or mailbox summary repeating old49/48Pair; original bytes remain historical erroneous metadata, not numerical evidence."
+  ]
+}

@@ -101,6 +101,15 @@ reconstruction completes and saves `49` completed boundaries to an actual file o
 not completion of the original `19`-source workload. Checkpoint payloads, source bindings and
 generated output remain in private custody and are not part of the public receipt.
 
+The [consumer provenance correction](receipts/2026-10-14-checkpoint-trajectory-provenance/README.md)
+establishes that both the original offline read and reconstructed prefix have `12` reached
+and `12` moved Pair publications, at units `2–9` and `46–49`. Their `49` logged publication
+receipts match. The earlier attribution of `48` Pair moves was a reporting error: `48`
+counts publications with an already installed receiving codec. The original packet and
+failed timeout remain intact, with this separately indexed correction superseding that
+metadata. No complete old boundary was saved, so matching logged receipts do not certify
+every retained coordinate or reconstruct the old unsaved section-50 state.
+
 The tested caller field named `inclusive_unit_ns` is historically a two-span sum: the
 native/observer span plus boundary-I/O span. It omits the metadata/printing interval between
 those timers and its own later print. It is not an all-inclusive unit cost. Whole-command

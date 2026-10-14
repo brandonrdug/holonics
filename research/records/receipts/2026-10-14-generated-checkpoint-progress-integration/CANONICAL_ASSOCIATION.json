@@ -24,7 +24,7 @@
     "v3_gate": "Identical475input frozen source: workspace/alltargets/guardlints/all77docs PASS.",
     "v1_cold_exact_counts": "32 public seedbytes+3 actual returned4bit sections;1 genuinely entered emission;3full publications;2next whole-family warm/cold parity readings; exact saved guard, old handles/missingguard/v5/barelabel/Pending/Staged refusals.",
     "caller": "Create2+resume2, saved49 and next-only section50 attribution are separate actual consumer calls on the same verified executable.",
-    "failure_count_correction": "New saved49 trajectory has12Pair material moves; old a0bec incomplete trajectory has48. Neither inherits the other count.",
+    "failure_count_correction": "Both actual49-section logs record12 reached and12 moved Pair publications at units2\u20139 and46\u201349. The erroneous old48Pair attribution counted had_codec publications. Original40 packet bytes remain unchanged and are superseded by the separate provenance wrapper.",
     "exclusions": "No complete19-source learning, section50 completion/innerHold, semantic/useful text, arbitrary family#62/cold, World/J/native derivative/GPU, solver repair, default resource policy, performance improvement or broader currentunion grade."
   },
   "native_V3_command_elapsed_ns": [
@@ -44,8 +44,7 @@
   "preserved_executable_sha256": "2ab194a42dad9c2ad67cc6398c3b7cf412af1a5cb68887650bc17cd943e63024",
   "historical_target_not_stable_custody": "Native owner fixed-tail-v1 CONFIG reuses former V3 target. Before any replacement of accepted example, this packager verified and copied exact accepted binary to separate CUSTODY. No new candidate runtime grade inherited.",
   "reconstructed49_prefix_pair_moves": 12,
-  "old_timeout49_pair_moves": 48,
-  "sources_and_trajectories_interchangeable": false,
+  "old_timeout49_pair_moves": 12,
   "checkpoint_payload_or_private_inputs_generated_outputs_read_or_imported": false,
   "boundary_limits": "passage6 generated guard at completed ordinary boundary; Pending/Staged/paired/activeJ/World/bound-source/in-flight solver remain refused",
   "no_durability_authentication_claim": "atomic rename/saved actual file only; no fsync/powerloss durability or arbitrary edited-file cryptographic authentication",
@@ -60,5 +59,41 @@
     "arbitrary generated cold/#62",
     "World/bound-native-source/activeJ/GPU",
     "default budgets/performance/current union"
-  ]
+  ],
+  "both49_logged_publication_receipts_equal": true,
+  "complete_old_new_state_equivalence_certified": false,
+  "old_and_new_pair_reached": [
+    12,
+    12
+  ],
+  "old_and_new_pair_moved": [
+    12,
+    12
+  ],
+  "pair_move_units": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    46,
+    47,
+    48,
+    49
+  ],
+  "had_codec_publications_in_each_run": 48,
+  "provenance_metadata_correction": {
+    "canonical_parent": "07b7438a61ccbf95760fc30b63c6cde28c849c14",
+    "packet": "research/records/receipts/2026-10-14-checkpoint-trajectory-provenance",
+    "INDEX_sha256": "6a40dc83604e6d2bb77736313c4f7ecf05256d941fcd0654a5e999260fc557c7",
+    "payloads": 4,
+    "original_integration_INDEX_sha256": "118a0998102a4d1a5d3400407367c62dcef062074831ddce2a9f2a0ef63c411d",
+    "original_integration_association_sha256": "eecf9e36ecc0b0457e8553d695a13e6a535a7c33d820cde6427fd3f61e9cc737",
+    "classification": "Reporting error only; no measured Pair-count divergence. Original payloads and old timeout preserved.",
+    "root_requested_correction": true,
+    "source_or_native_validation_changed": false
+  }
 }
