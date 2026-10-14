@@ -8405,6 +8405,25 @@ impl Constitution {
                         if certified.admits(&curvature) {
                             certified.curvature = curvature;
                         } else {
+                            if let Some(precision) = precision
+                                && parts[index].0 == Locus::ReceivingMap(precision.ring())
+                                && parts[index].1 == Family::Map
+                                && gain == &Rat::one()
+                                && let Some(candidate) = linear.iter().find(|c| c.0 == parts[index].0)
+                                && precision.fixed_own_tail(candidate, certified, &score, &curvature, prior)?
+                            {
+                                // SAME nonzero realized Delta for all smaller positive
+                                // dyadic eta: moves=B(Delta)/eta², robust a=A(Delta)/eta.
+                                // significant's dyadic face obeys eta*floor(a/eta)=floor(a).
+                                // Receiving gain is exactly one; hence eta*C<=a is
+                                // eta-INVARIANT on this proved tail. No smaller eta can
+                                // repair the own refusal, regardless of other family steps.
+                                // End only this representation branch; keep the reached
+                                // comparison and all other declared endpoint candidates.
+                                return Err(HnnError::Unadmitted {
+                                    reason: coarsening::FIXED_TAIL,
+                                });
+                            }
                             *certified = certified.halved();
                             if let Some(precision) = precision { precision.step_progress("own certificate:halved", parts[index].0, parts[index].1, certified.exponent)?; }
                             changed = true;

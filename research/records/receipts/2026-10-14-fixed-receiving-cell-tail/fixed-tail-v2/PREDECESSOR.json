@@ -1,0 +1,8 @@
+{
+  "v1_source": "fdb63ad3ab943964ee3a0a252a851f6cf213cd5e9600c2627d2df74572741ddb",
+  "v1_result": "cdb42c9c11914ebd4fe25e2e111c233b2db63d89946b3b8e0bb08d98bdbe9bb2",
+  "v1_log": "211b70fc088e64044e1adb4ac967dc21b81b0af777ebde3a1d0a81cab243d32e",
+  "v1_pass": "unit2 + public3 + examplebuild",
+  "v2_purpose": "curvature binding + counted simultaneous proof copies/cells + required Gate",
+  "initial_v1_nohup_launch": "unstarted; no CPU reservation or result was created before the durable asynchronous command launch"
+}

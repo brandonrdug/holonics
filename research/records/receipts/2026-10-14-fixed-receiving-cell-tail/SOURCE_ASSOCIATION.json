@@ -1,0 +1,21 @@
+{
+  "base": "3499e573c124399ae4708f9b24feba66cdfc467c",
+  "library_controls_manifest": "416f3392280caa88f3995d8a144d98b4dd5e8ba16224b2ae1119e65d45823c6e",
+  "trace_caller_manifest": "81ce3e118c89afd8a241b8666f30b694ba2827a7f7f4ff56098610be4c61c9a8",
+  "input_inventory_count": 475,
+  "library_v3_paths": [
+    "crates/holonics/src/hnn/constitution.rs",
+    "crates/holonics/src/hnn/constitution/coarsening.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action/full.rs"
+  ],
+  "trace_only_v4_path": "crates/holonics/examples/athena_precision_stream.rs",
+  "source_patch_sha256": "ab25ae228cda95428d51ff00a9df63ed95b24d16b3a0981ef5458da8a1e57355",
+  "v3_control_partition": "native3/public3/examplebuild/workspace-lints77docs on identical frozenV3 source; inherited standalone, not whole-library",
+  "v4_control_partition": "V3all library hashes byte-equal; ONLY read-only example trace changed, affected examplebuild PASS, no fresh full Gate claim",
+  "binary_v3": "43b1ad2338cf15cac9cddf8380c13283b3d0ac5afdd81e03642e439de01b8b08",
+  "binary_v4": "b4da3ea84d3c21b9c2006fae87756c7b922d52659ffc37da9b12215e2b745c9a",
+  "bindings": "originals/binaries/checkpoints/input bindings remain in ignored custody; no raw checkpoint/argv/input digest/learned output published",
+  "acceptance": "V2independent math acceptance plus retained-audit correctionV3; final independent source/evidence review pending",
+  "formal": "new affine positive-tail/equivariant face lemma source-derived; Lean obligation #62, not formalchecked"
+}

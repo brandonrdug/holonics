@@ -1,0 +1,80 @@
+{
+  "base": "ca4440769ecbc9d34e37107475f6160a6310120e",
+  "source": "$WORKTREE/.local/athena-joint-stream/full-learning-control/fixed-tail-v3/source",
+  "target": "$WORKTREE/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "source_manifest_sha256": "416f3392280caa88f3995d8a144d98b4dd5e8ba16224b2ae1119e65d45823c6e",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "projection": "V2theorem/allcontrols+GatePASS157233359630ns; V3ONLYfull.rs actual retained rejected-tail audit payload/BitWorkspaceHold plus exact cap-boundary unit. Newnative3/public3/build/Gate; maximum previous measured compile41966646792+public30609717274+build620343615+Gate84192638340=157389346021ns. Fixed180s/CPU2/8GiBAS unchanged; no broad replay/timeout raise/GPU.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "fixed_tail_tests",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "generated_receiving_precision",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "build",
+      "--offline",
+      "-p",
+      "holonics",
+      "--example",
+      "athena_precision_stream"
+    ],
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ],
+  "producer_seven_sha256": {
+    "crates/holonics/src/hnn/constitution.rs": "9ac6fbb2b9cce4cee9335a93331cc498f42b94ab68dacc7f901c67e6f4b3add4",
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "ba938832d843123a6cd38a97c3d38a09f1eec38dab6bb6d8ad467da88ac65c8a",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": "015c74a1ae884bf382edee1b7f3f66e50f7d64f0264f45e78bc93584e64206f5",
+    "crates/holonics/src/hnn/constitution/coarsening/action/full.rs": "c3dc747e782c90346a83bc1b0393825743b20fbe702bf49e895fed45254a0b06",
+    "crates/holonics/src/hnn/reference.rs": "f4ff8a2555f0a30d1600e5c870503f4442df954c0006d825ff42bd604f0610d8",
+    "crates/holonics/src/hnn/reference/precision.rs": "3b62bef098a4e6f945f7eaed7dbfa0d800f7837a8b95fa839c330109228d2b82",
+    "crates/holonics/tests/generated_receiving_precision.rs": "e93df1407c252b457b9cb40e2588df27a82083619803a61d8b7f7a12f0e8208c"
+  },
+  "owned_overlay": [
+    "crates/holonics/tests/joint_stream_full_learning.rs",
+    "crates/holonics/examples/athena_precision_stream.rs"
+  ],
+  "joined_owned_paths": [
+    "crates/holonics/src/hnn/constitution.rs",
+    "crates/holonics/src/hnn/constitution/coarsening.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action/full.rs",
+    "crates/holonics/src/hnn/reference/precision.rs",
+    "crates/holonics/src/hnn/reference/passage.rs",
+    "crates/holonics/src/hnn/tests/recording.rs",
+    "crates/holonics/tests/generated_receiving_precision.rs",
+    "crates/holonics/examples/athena_precision_stream.rs",
+    "crates/holonics/tests/joint_stream_checkpoint.rs",
+    "crates/holonics/src/hnn/reference.rs"
+  ]
+}

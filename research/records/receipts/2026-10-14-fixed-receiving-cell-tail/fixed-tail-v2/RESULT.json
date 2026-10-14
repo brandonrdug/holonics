@@ -1,0 +1,66 @@
+{
+  "base": "ca4440769ecbc9d34e37107475f6160a6310120e",
+  "source_manifest_sha256": "43eef2ce18520b5f4130c9c4d50fe16160fa29ccfc1c5b27d9477dbae82515bd",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "fixed_tail_tests",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 41796318182
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "generated_receiving_precision",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 30609717274
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--offline",
+        "-p",
+        "holonics",
+        "--example",
+        "athena_precision_stream"
+      ],
+      "exit": 0,
+      "elapsed_ns": 620343615
+    },
+    {
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ],
+      "exit": 0,
+      "elapsed_ns": 84192638340
+    }
+  ],
+  "wall_ns": 157233359630,
+  "peak_child_resident_KiB": 2332704,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "log_sha256": "0dcef7a592f7a7055c939680d09db6083d02d2ff84ede8f4eda025b2c022251d",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "fixed_deadline_seconds": 180
+}

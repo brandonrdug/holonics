@@ -311,6 +311,17 @@ Broader68byte/PreviewWork and withheld startup failures remain incomplete; deriv
 resource budgets and validate that new wrapper at its own source pin. Useful output, generated
 cold, World/device lowering, performance and whole-library regression are not established.
 
+The [fixed receiving-cell obstruction](../../research/records/2026-10-14_A_FIXED_RECEIVING_CELL_CARRIES_ITS_EXACT_CERTIFICATE_OBSTRUCTION.md)
+now has final V3 exact positive-tail/own-obstruction and retained-audit accounting acceptance,
+affected controls and Gate77. One actual next-only section50 publication from saved49 closes
+under the accepted V4 logging-only caller, without executing the prefix again; the selected
+Native candidate and both refused Fixed18 prior candidates retain their actual receipts.
+Keep the historical stalled exposures, source partitions and corrected12 Pair counts.
+The unmeasured remaining workload, useful output, default/performance adoption, arbitrary
+cold/World/GPU and formal finite-ray/#62 obligation remain outside this closure. Continue
+from the actual boundary50 under the consumer's own source and measured workload; do not
+repeat that completed section or absorb later consumer changes into this seal.
+
 The [generated completed-boundary checkpoint/progress join](../../research/records/2026-10-14_THE_COMPLETE_CERTIFICATE_REPORTS_ITS_WORK_AND_GENERATED_CONTINUATION_RETAINS_ITS_GUARD.md)
 now has bounded observer parity, actual generated-guard cold/refusal/warm parity, repaired
 original founding-opening provenance and same-source Gate77 acceptance. Create2/resume2 and

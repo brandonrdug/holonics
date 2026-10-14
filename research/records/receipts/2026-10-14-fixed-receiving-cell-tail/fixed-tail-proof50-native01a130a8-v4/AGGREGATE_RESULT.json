@@ -1,0 +1,2499 @@
+{
+  "source_manifest": "81ce3e118c89afd8a241b8666f30b694ba2827a7f7f4ff56098610be4c61c9a8",
+  "exit": 0,
+  "command_ns": 1376439109,
+  "whole_wall_ns": 1413532778,
+  "peak_KiB": 20812,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "tail_events": [
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": true,
+      "previews": 42,
+      "passes": 41,
+      "row_products": 43983,
+      "workspace_bits": 2626233
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": true,
+      "previews": 44,
+      "passes": 42,
+      "row_products": 44491,
+      "workspace_bits": 2626233
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": true,
+      "previews": 46,
+      "passes": 43,
+      "row_products": 44999,
+      "workspace_bits": 2626233
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": true,
+      "previews": 48,
+      "passes": 44,
+      "row_products": 45507,
+      "workspace_bits": 2626233
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": true,
+      "previews": 50,
+      "passes": 45,
+      "row_products": 46015,
+      "workspace_bits": 2626233
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": true,
+      "previews": 52,
+      "passes": 46,
+      "row_products": 46523,
+      "workspace_bits": 2626233
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": true,
+      "previews": 54,
+      "passes": 47,
+      "row_products": 47031,
+      "workspace_bits": 2626233
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": true,
+      "previews": 56,
+      "passes": 48,
+      "row_products": 47539,
+      "workspace_bits": 2626233
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": true,
+      "previews": 58,
+      "passes": 49,
+      "row_products": 48047,
+      "workspace_bits": 2626233
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": true,
+      "previews": 60,
+      "passes": 50,
+      "row_products": 48555,
+      "workspace_bits": 2626233
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": true,
+      "previews": 62,
+      "passes": 51,
+      "row_products": 49063,
+      "workspace_bits": 2626233
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": true,
+      "previews": 64,
+      "passes": 52,
+      "row_products": 49571,
+      "workspace_bits": 2626233
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": true,
+      "previews": 66,
+      "passes": 53,
+      "row_products": 50079,
+      "workspace_bits": 2626233
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": true,
+      "previews": 68,
+      "passes": 54,
+      "row_products": 50587,
+      "workspace_bits": 2626233
+    },
+    {
+      "stage": "fixed-cell positive tail:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": true,
+      "previews": 70,
+      "passes": 55,
+      "row_products": 51095,
+      "workspace_bits": 2626233
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": true,
+      "previews": 70,
+      "passes": 55,
+      "row_products": 51095,
+      "workspace_bits": 2626233
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": false,
+      "previews": 72,
+      "passes": 56,
+      "row_products": 53690,
+      "workspace_bits": 2628057
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": false,
+      "previews": 74,
+      "passes": 57,
+      "row_products": 54198,
+      "workspace_bits": 2628057
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": false,
+      "previews": 76,
+      "passes": 58,
+      "row_products": 54706,
+      "workspace_bits": 2628057
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": false,
+      "previews": 78,
+      "passes": 59,
+      "row_products": 55214,
+      "workspace_bits": 2628057
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": false,
+      "previews": 80,
+      "passes": 60,
+      "row_products": 55722,
+      "workspace_bits": 2628057
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": false,
+      "previews": 82,
+      "passes": 61,
+      "row_products": 56230,
+      "workspace_bits": 2628057
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": false,
+      "previews": 84,
+      "passes": 62,
+      "row_products": 56738,
+      "workspace_bits": 2628057
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": false,
+      "previews": 86,
+      "passes": 63,
+      "row_products": 57246,
+      "workspace_bits": 2628057
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": false,
+      "previews": 88,
+      "passes": 64,
+      "row_products": 57754,
+      "workspace_bits": 2628057
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": false,
+      "previews": 90,
+      "passes": 65,
+      "row_products": 58262,
+      "workspace_bits": 2628057
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": false,
+      "previews": 92,
+      "passes": 66,
+      "row_products": 58770,
+      "workspace_bits": 2628057
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": false,
+      "previews": 94,
+      "passes": 67,
+      "row_products": 59278,
+      "workspace_bits": 2628057
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": false,
+      "previews": 96,
+      "passes": 68,
+      "row_products": 59786,
+      "workspace_bits": 2628057
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": false,
+      "previews": 98,
+      "passes": 69,
+      "row_products": 60294,
+      "workspace_bits": 2628057
+    },
+    {
+      "stage": "fixed-cell positive tail:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": false,
+      "previews": 100,
+      "passes": 70,
+      "row_products": 60802,
+      "workspace_bits": 2628057
+    },
+    {
+      "stage": "same actual Delta own-R obstruction:proved",
+      "cell": "Some(Fixed(Lattice { exponent: 18 }))",
+      "prior_moving": false,
+      "previews": 100,
+      "passes": 70,
+      "row_products": 60802,
+      "workspace_bits": 2628057
+    }
+  ],
+  "candidates": [
+    {
+      "cell": "Fixed(Lattice { exponent: 18 })",
+      "prior_moving": true,
+      "refusal": "Some(NoncontractiveFixedCell)",
+      "certified": false,
+      "retained_bits": 1824,
+      "eta_numerator_bits": 1,
+      "eta_denominator_bits": 15
+    },
+    {
+      "cell": "Fixed(Lattice { exponent: 18 })",
+      "prior_moving": false,
+      "refusal": "Some(NoncontractiveFixedCell)",
+      "certified": false,
+      "retained_bits": 1824,
+      "eta_numerator_bits": 1,
+      "eta_denominator_bits": 15
+    },
+    {
+      "cell": "Native",
+      "prior_moving": true,
+      "refusal": "None",
+      "certified": true,
+      "retained_bits": 22416,
+      "eta_numerator_bits": 1,
+      "eta_denominator_bits": 1
+    },
+    {
+      "cell": "Fixed(Lattice { exponent: 0 })",
+      "prior_moving": true,
+      "refusal": "None",
+      "certified": true,
+      "retained_bits": 22416,
+      "eta_numerator_bits": 1,
+      "eta_denominator_bits": 1
+    },
+    {
+      "cell": "Fixed(Lattice { exponent: 0 })",
+      "prior_moving": false,
+      "refusal": "None",
+      "certified": true,
+      "retained_bits": 22416,
+      "eta_numerator_bits": 1,
+      "eta_denominator_bits": 1
+    }
+  ],
+  "publication": [
+    {
+      "unit": "50",
+      "had_codec": "true",
+      "landmarks": "4",
+      "tree_passed": "196->200",
+      "population_cells": "196->200",
+      "pair_reached": "true",
+      "pair_moved": "true",
+      "retained_bits": "25160",
+      "material_bits": "22416",
+      "selected": "Native"
+    }
+  ],
+  "work": [
+    {
+      "unit": 50,
+      "previews": 100,
+      "candidates": 5,
+      "row_products": 60802,
+      "workspace_bits": 2628057,
+      "setup_bits": 124148,
+      "work_series": [
+        [
+          "complete issued comparison/old owners/Arrived+Charts setup",
+          1
+        ],
+        [
+          "same actual complete native successor/target/tree/population reread",
+          2992
+        ],
+        [
+          "all native chart/unit/statistic preparations and staged owners",
+          2087
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          32
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          16
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          32
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "same actual complete native successor/target/tree/population reread",
+          4912
+        ],
+        [
+          "full candidate complete description, actual R pairings and exact endpoint metadata",
+          128
+        ],
+        [
+          "simultaneously retained complete detached successors",
+          0
+        ],
+        [
+          "all native chart/unit/statistic preparations and staged owners",
+          2087
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          16
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          32
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          32
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "same actual complete native successor/target/tree/population reread",
+          4912
+        ],
+        [
+          "full candidate complete description, actual R pairings and exact endpoint metadata",
+          128
+        ],
+        [
+          "simultaneously retained complete detached successors",
+          0
+        ],
+        [
+          "all native chart/unit/statistic preparations and staged owners",
+          2087
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          32
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          16
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          32
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "same actual complete native successor/target/tree/population reread",
+          4912
+        ],
+        [
+          "full candidate complete description, actual R pairings and exact endpoint metadata",
+          128
+        ],
+        [
+          "simultaneously retained complete detached successors",
+          0
+        ],
+        [
+          "all native chart/unit/statistic preparations and staged owners",
+          2087
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          32
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          16
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          32
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "same actual complete native successor/target/tree/population reread",
+          4912
+        ],
+        [
+          "full candidate complete description, actual R pairings and exact endpoint metadata",
+          128
+        ],
+        [
+          "simultaneously retained complete detached successors",
+          0
+        ],
+        [
+          "all native chart/unit/statistic preparations and staged owners",
+          2087
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "simultaneously retained complete detached successors",
+          0
+        ],
+        [
+          "all native chart/unit/statistic preparations and staged owners",
+          2087
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native Map reexpression/splits/normal-residual products and wide images",
+          96
+        ],
+        [
+          "shared all-family gain/own/joint certificate pass",
+          14
+        ],
+        [
+          "actual full-certificate gain/move/step rational workspace",
+          14
+        ],
+        [
+          "complete native prox/phase/pair and actual prospective prior-chart work upper",
+          96
+        ],
+        [
+          "actual native ChartReading including moved/held prior certificate serialized scratch",
+          0
+        ],
+        [
+          "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+          64
+        ],
+        [
+          "actual Delta-normalized own-R obstruction and odometer face",
+          128
+        ],
+        [
+          "simultaneously retained complete detached successors",
+          0
+        ]
+      ]
+    }
+  ],
+  "boundary": [
+    {
+      "unit": 50,
+      "support": 1,
+      "released": 48,
+      "held": 2,
+      "elapsed_ns": 1231104055,
+      "source_cells": 3720,
+      "source_pairs": 3719,
+      "commit": 50
+    }
+  ],
+  "original_log_sha256": "955653aa7e366c2e5a1f139979c69aa3b18725c4cade6f8d0861c56a42716923",
+  "scope": "same private saved49, one new occurrence, no earlier source replay; trace-only consumer extension of same V3solver",
+  "privacy": "no checkpoint/private source binding/raw generated values/argv are published"
+}

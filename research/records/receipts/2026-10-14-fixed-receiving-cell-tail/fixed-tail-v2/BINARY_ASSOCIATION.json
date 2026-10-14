@@ -1,0 +1,15 @@
+{
+  "binary_sha256": "212b631542ab2d2be632e0cbf6ba60f3b726f3a2c645d3b47d7c325c12b1691a",
+  "executed_build_result": "c926c014b531d8a1ebb0c84ec0f7120b2b6d531e6aa59773f061ea5384c8f2b3",
+  "source_manifest_sha256": "43eef2ce18520b5f4130c9c4d50fe16160fa29ccfc1c5b27d9477dbae82515bd",
+  "custody": "$WORKTREE/.local/athena-joint-stream/full-learning-control/fixed-tail-v2/CUSTODY/athena_precision_stream",
+  "built_command": [
+    "cargo",
+    "build",
+    "--offline",
+    "-p",
+    "holonics",
+    "--example",
+    "athena_precision_stream"
+  ]
+}

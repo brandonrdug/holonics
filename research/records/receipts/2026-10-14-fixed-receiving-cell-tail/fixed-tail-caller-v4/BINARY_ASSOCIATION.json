@@ -1,0 +1,6 @@
+{
+  "binary_sha256": "b4da3ea84d3c21b9c2006fae87756c7b922d52659ffc37da9b12215e2b745c9a",
+  "build_result_sha256": "f5d70c29a183384508103e371912678e44731c1d74ec0bf80c2fab5ec34175f1",
+  "source_manifest_sha256": "81ce3e118c89afd8a241b8666f30b694ba2827a7f7f4ff56098610be4c61c9a8",
+  "custody": "$WORKTREE/.local/athena-joint-stream/full-learning-control/fixed-tail-caller-v4/CUSTODY/athena_precision_stream"
+}

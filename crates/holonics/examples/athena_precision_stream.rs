@@ -756,7 +756,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                                 // Sparse exterior reporting preserves starts and actual counts;
                                 // nothing observed supplies a native branch or step control.
                                 if progress.previews < 16 || progress.previews.is_power_of_two()
-                                    || progress.certificate_passes.is_power_of_two() {
+                                    || progress.certificate_passes.is_power_of_two()
+                                    || matches!(progress.stage,
+                                        "fixed-cell positive tail:proved"
+                                        | "same actual Delta own-R obstruction:proved") {
                                     eprintln!("precision_progress unit={} elapsed_ns={} stage={} cell={:?} prior_moving={} previews={} passes={} row_products={} workspace_bits={} locus={:?} family={:?} exponent={:?} numerator_bits={:?} denominator_bits={:?}", unit, observation_start.elapsed().as_nanos(), progress.stage, progress.cell, progress.prior_moving, progress.previews, progress.certificate_passes, progress.row_products, progress.workspace_bits, progress.locus, progress.family, progress.step_exponent, progress.numerator_bits, progress.denominator_bits);
                                 }
                             }))
@@ -779,6 +782,14 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     returned.action.setup_bits,
                     returned.action.work_series
                 );
+                if trace_unit == Some(complete_sections + 1) {
+                    for candidate in &returned.action.candidates {
+                        println!("full_candidate unit={} cell={:?} prior_moving={} refusal={:?} certified={} retained_bits={} attempted_eta_numerator_bits={} attempted_eta_denominator_bits={}",
+                            complete_sections + 1, candidate.cell, candidate.prior_moving,
+                            candidate.refusal, candidate.certificate.is_some(), candidate.retained_bits,
+                            candidate.eta.numer().bits(), candidate.eta.denom().bits());
+                    }
+                }
                 if let Some(publication) = returned.publication.as_ref() {
                     let selected = &returned.action.candidates[returned
                         .action

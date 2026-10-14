@@ -13,6 +13,166 @@ const WORK_CAP: &str =
     "the full precision family exceeds its declared complete product-work partition";
 const BITS_CAP: &str =
     "the full precision family exceeds its declared simultaneous owner/scratch workspace";
+pub(in crate::hnn::constitution) const FIXED_TAIL: &str =
+    "the actual own receiving certificate fails on every smaller step in its fixed endpoint cell";
+
+/// The nearest/upward-tie cell is [center-q/2,center+q/2). Its zero-step
+/// limit may lie on the excluded upper face: every POSITIVE convex combination
+/// with an actual point strictly below that face still belongs to this cell.
+/// This is only a cell lemma; the caller must own the complete affine native ray.
+fn fixed_cell_tail(mesh: Lattice, center: &[Rat], current: &[Rat], limit: &[Rat]) -> bool {
+    if center.is_empty() || center.len() != current.len() || center.len() != limit.len() { return false; }
+    let half = mesh.unit() / Rat::from_integer(BigInt::from(2));
+    center.iter().zip(current).zip(limit).all(|((c, now), end)| {
+        mesh.contains(c) && now >= &(c - &half) && now < &(c + &half)
+            && end >= &(c - &half) && end <= &(c + &half)
+    })
+}
+
+#[cfg(test)]
+mod fixed_tail_tests {
+    use super::*;
+    use crate::ratio::{integer, rat};
+
+    #[test]
+    fn rejected_fixed_tail_payload_stays_charged_during_the_next_candidate() {
+        let map = flat_matrix(2,1,vec![rat(7,3),rat(-2,5)]).unwrap();
+        let eta = crate::holon::deposition::dyadic(-17);
+        let payload = tail_audit_bits(&eta,Lattice::new(18),[&map,&map,&map]).unwrap();
+        let expected = bits(&eta) + natural(18) + 3*(natural(2)+natural(1)
+            +map.entries().iter().map(bits).sum::<u64>());
+        assert_eq!(payload,expected);
+        let mut work = FullWork {
+            reading:ReceivingPrecisionActionReading {candidates:Vec::new(),selected:None,
+                previews:0,setup_bits:11,workspace_bits:0,row_products:0,work_series:Vec::new(),hold:None},
+            budget:ReceivingPrecisionScanBudget {cells:2,row_products:9,bits:11+payload+23},
+            max_previews:2,retained_bits:0,observer:None,cell:None,prior_moving:false,passes:0,
+        };
+        work.retain(payload).unwrap();
+        work.charge("next complete candidate scratch",1,23).unwrap();
+        assert_eq!(work.reading.workspace_bits,11+payload+23);
+        let before = work.retained_bits;
+        assert!(matches!(work.charge("one bit over actual complete population",1,24),
+            Err(HnnError::Unadmitted {reason:BITS_CAP})));
+        assert_eq!(work.retained_bits,before);
+        assert_eq!(work.reading.workspace_bits,11+payload+24);
+    }
+
+    #[test]
+    fn installed_complete_native_map_binds_the_fixed_cell_tail_and_ordinary_map_is_excluded() {
+        let mesh = Lattice::new(4);
+        let mut law = NormalLaw::with_receiving_prior(
+            flat_matrix(4, 1, vec![rat(3,4),integer(0),integer(0),integer(0)]).unwrap(), 0,
+        );
+        law.map_codec = Some(MapCodec {mesh,grain:16,rows:4,columns:1});
+        law.map_carry.0.insert(0,rat(1,100));
+        admit_restored_map_codec(&law).unwrap();
+        let samples = vec![Sample {weight:integer(1),feature:vec![integer(10)],
+            covector:vec![rat(1,2),integer(0),rat(-1,2),integer(0)],
+            masses:Some(vec![rat(1,2),rat(1,2)])}];
+        let mut at = BudgetedCarry::new(mesh,1);
+        let rule = ChartRule::new(mesh,16);
+        let prepared = law.prepare(&samples,&rule,&mut at).unwrap().unwrap();
+        let staged = Some(at);
+        let terms = Some(prequential_terms(&samples,law.map()));
+        let candidate = (Locus::ReceivingMap(0),LinearLocus::Receiving(0),&prepared,
+            samples.as_slice(),&staged,&terms);
+        let mut proofs = 0;
+        for prior in [PriorStep::Move,PriorStep::Hold] {
+            let work = Arc::new(Mutex::new(FullWork {
+                reading:ReceivingPrecisionActionReading {candidates:Vec::new(),selected:None,
+                    previews:0,setup_bits:0,workspace_bits:0,row_products:0,work_series:Vec::new(),hold:None},
+                budget:ReceivingPrecisionScanBudget {cells:1,row_products:usize::MAX,bits:u64::MAX},
+                max_previews:64,retained_bits:0,observer:None,
+                cell:Some(ReceivingPrecisionCell::Fixed(Lattice::new(0))),prior_moving:matches!(prior,PriorStep::Move),passes:0,
+            }));
+            let endpoint = FullPrecisionEndpoint {ring:0,cell:ReceivingPrecisionCell::Fixed(Lattice::new(0)),
+                grain:16,native_mesh:mesh,work,trace:Mutex::new(None)};
+            let eta = crate::holon::deposition::dyadic(-8);
+            let mut stroke = staged.clone().unwrap();
+            let (mut native,_) = prepared.native_successor(&eta,&mut stroke,LinearLocus::Receiving(0),&samples,&terms,prior).unwrap();
+            endpoint.reexpress(&mut native,LinearLocus::Receiving(0),&eta,false).unwrap();
+            let delta = matrix_difference(native.map(),&prepared.source_map).unwrap();
+            let rows = delta.to_rows().iter().map(|r|r.iter().map(|x|x/&eta).collect()).collect::<Vec<Vec<Rat>>>();
+            let (moves,_,a) = receiving_fisher_face(&samples,&rows).unwrap();
+            let defect = odometer_alignment_defect(&samples,&rows).unwrap();
+            let step = CertifiedStep {exponent:-8,step:eta.clone(),alignment:floor(&(a-defect)),
+                curvature:rat(1,2)*moves,covector:integer(1)};
+            assert!(!step.admits(&step.curvature));
+            assert!(endpoint.fixed_own_tail(&candidate,&step,&rat(1,2),&step.curvature,prior).unwrap());
+            proofs += 1;
+            assert!(locked(&endpoint.work).unwrap().reading.row_products > 0);
+            assert!(locked(&endpoint.work).unwrap().reading.workspace_bits > 0);
+        }
+        assert_eq!(proofs,2);
+        let mut ordinary = prepared;
+        ordinary.law.map_codec = None;
+        let work = Arc::new(Mutex::new(FullWork {
+            reading:ReceivingPrecisionActionReading {candidates:Vec::new(),selected:None,
+                previews:0,setup_bits:0,workspace_bits:0,row_products:0,work_series:Vec::new(),hold:None},
+            budget:ReceivingPrecisionScanBudget {cells:1,row_products:0,bits:0},max_previews:0,
+            retained_bits:0,observer:None,cell:None,prior_moving:false,passes:0,
+        }));
+        let endpoint = FullPrecisionEndpoint {ring:0,cell:ReceivingPrecisionCell::Fixed(mesh),
+            grain:16,native_mesh:mesh,work,trace:Mutex::new(None)};
+        let candidate = (Locus::ReceivingMap(0),LinearLocus::Receiving(0),&ordinary,
+            samples.as_slice(),&staged,&terms);
+        let step = CertifiedStep {exponent:0,step:integer(1),alignment:integer(1),curvature:integer(2),covector:integer(1)};
+        assert!(!endpoint.fixed_own_tail(&candidate,&step,&rat(1,2),&step.curvature,PriorStep::Move).unwrap());
+        assert_eq!(locked(&endpoint.work).unwrap().reading.previews,0);
+    }
+
+    #[test]
+    fn fixed_endpoint_tail_keeps_signed_half_open_cells_and_dyadic_own_obstruction() {
+        let mesh = Lattice::new(0);
+        // Signed nearest ties go upward. The one-sided upper limit belongs to
+        // the positive tail even when its t=0 encoded center differs.
+        for center in [-2, 0, 3] {
+            let c = integer(center);
+            let now = &c + rat(1, 4);
+            for end in [&c-rat(1,2), &c+rat(1,2)] {
+                assert!(fixed_cell_tail(mesh, &[c.clone()], &[now.clone()], &[end.clone()]));
+                for k in [0, -1, -7, -64] {
+                    let t = crate::holon::deposition::dyadic(k);
+                    let actual = &end + &t * (&now - &end);
+                    assert_eq!(mesh.div_rem(&actual).0, BigInt::from(center));
+                }
+            }
+            assert!(!fixed_cell_tail(mesh, &[c.clone()], &[&c+rat(1,2)], &[c.clone()]));
+            assert!(!fixed_cell_tail(mesh, &[c.clone()], &[now.clone()], &[&c+rat(51,100)]));
+            assert!(!fixed_cell_tail(mesh, &[c.clone()], &[now], &[&c-rat(51,100)]));
+        }
+        assert!(!fixed_cell_tail(mesh, &[integer(0)], &[], &[integer(0)]));
+        // Repeated endpoints are not a tail certificate: a later cell can
+        // both change the represented endpoint and heal the OWN inequality.
+        let a = rat(149,100); let b = rat(1,25);
+        for t in [integer(1),rat(1,2),rat(1,4)] {
+            assert_eq!(mesh.div_rem(&(&a+&t*&b)).0, BigInt::from(2));
+            assert!(!fixed_cell_tail(mesh, &[integer(2)], &[&a+&t*&b], &[a.clone()]));
+        }
+        assert_eq!(mesh.div_rem(&(&a+rat(1,8)*&b)).0, BigInt::from(1));
+        let sample = Sample { weight: integer(1), feature: vec![integer(1)],
+            covector: vec![rat(1,2), integer(0), rat(-1,2), integer(0)],
+            masses: Some(vec![rat(1,2),rat(1,2)]) };
+        for d in [integer(1), integer(2)] {
+            let delta = vec![vec![d.clone()],vec![integer(0)],vec![integer(0)],vec![integer(0)]];
+            let (base_moves, _, base_a) = receiving_fisher_face(&[sample.clone()], &delta).unwrap();
+            let base_defect = odometer_alignment_defect(&[sample.clone()], &delta).unwrap();
+            let base_lower = floor(&(base_a - base_defect));
+            assert_eq!(rat(1,2)*&base_moves <= base_lower, d == integer(1));
+            for k in [4, 0, -1, -13, -64] {
+                let eta = crate::holon::deposition::dyadic(k);
+                let unit = delta.iter().map(|row|row.iter().map(|x|x/&eta).collect()).collect::<Vec<Vec<Rat>>>();
+                let (moves, _, a) = receiving_fisher_face(&[sample.clone()], &unit).unwrap();
+                let defect = odometer_alignment_defect(&[sample.clone()], &unit).unwrap();
+                let lower = floor(&(a-defect));
+                assert_eq!(&eta*&eta*&moves,base_moves);
+                assert_eq!(&eta*&lower,base_lower);
+                assert_eq!(&eta*rat(1,2)*moves <= lower, d == integer(1));
+            }
+        }
+    }
+}
 
 fn locked<T>(lock: &Mutex<T>) -> Result<std::sync::MutexGuard<'_, T>, HnnError> {
     lock.lock().map_err(|_| HnnError::Realization {
@@ -30,6 +190,20 @@ fn byte_bits(n: usize) -> Result<u64, HnnError> {
         .ok()
         .and_then(|n| n.checked_mul(8))
         .ok_or(HnnError::CountOverflow)
+}
+
+/// Actual numerical payload that remains in a rejected-tail audit while the
+/// next declared candidate is prepared. Temporary proof charges do not retain
+/// this owner. Matrix dimensions and the selected decoder are carried too.
+fn tail_audit_bits(eta: &Rat, mesh: Lattice, matrices: [&ExactRatMatrix; 3]) -> Result<u64, HnnError> {
+    let mut payload = bits(eta);
+    add(&mut payload, natural(mesh.exponent() as usize))?;
+    for matrix in matrices {
+        add(&mut payload, natural(matrix.rows()))?;
+        add(&mut payload, natural(matrix.columns()))?;
+        for x in matrix.entries() { add(&mut payload, bits(x))?; }
+    }
+    Ok(payload)
 }
 
 struct FullWork {
@@ -108,6 +282,120 @@ pub(in crate::hnn::constitution) struct FullPrecisionEndpoint {
     trace: Mutex<Option<MapTrace>>,
 }
 impl FullPrecisionEndpoint {
+    /// [agent-inferred] Installed MapCodec::deposit_map conserves the exact
+    /// map+carry, with no gamma-grid release. Complete native_successor therefore
+    /// has total Z(t)=x*(W+r+t*D), since phase/pair read ORIGINAL source operands
+    /// and the prior chart uses the same eta-independent Gram. x is the actual
+    /// moved/held scale. This owner executes/counts the numerical t=0 limit and
+    /// checks that relation against its CURRENT complete native preview.
+    /// No zero step is selected, re-expressed, issued or published.
+    pub(in crate::hnn::constitution) fn fixed_own_tail(
+        &self, candidate: &LinearCandidateInput<'_>, step: &CertifiedStep, score: &Rat,
+        observed_curvature: &Rat, prior: PriorStep,
+    ) -> Result<bool, HnnError> {
+        let eta = &step.step;
+        let ReceivingPrecisionCell::Fixed(mesh) = self.cell else { return Ok(false); };
+        let (_, kind, prepared, samples, staged, terms) = candidate;
+        // Ordinary Map carry emits a gamma-grid remainder; it is NOT this affine
+        // owner. Never infer this proof from repeated quantized endpoints alone.
+        if *kind != LinearLocus::Receiving(self.ring) || prepared.law.map_codec.is_none()
+            || !eta.is_positive() { return Ok(false); }
+        let trace = locked(&self.trace)?.clone().ok_or(HnnError::Unadmitted {
+            reason: "a fixed-cell tail uses its actual complete receiving preview",
+        })?;
+        if trace.eta != *eta { return refuse("a fixed-cell tail binds its actual current selected step"); }
+        let mut at = Option::clone(*staged).ok_or(HnnError::Unadmitted {
+            reason: "a fixed-cell limit retains its original pass-one staged carry",
+        })?;
+        {
+            let mut work = locked(&self.work)?;
+            if work.reading.previews == work.max_previews { return refuse(PREVIEW_CAP); }
+            work.reading.previews = count(work.reading.previews, 1)?;
+        }
+        self.pulse("fixed-cell numerical zero-limit:start")?;
+        self.native_successor_work(prepared, *kind, samples.len(), terms, prior)?;
+        let (limit_law, limit_reading) = prepared.native_successor(
+            &Rat::zero(), &mut at, *kind, samples, terms, prior,
+        )?;
+        self.native_chart_reading(&limit_reading)?;
+        let before = &prepared.law;
+        let entries = before.map.entries().len();
+        if (limit_law.map.rows(), limit_law.map.columns()) != (before.map.rows(), before.map.columns())
+            || trace.selected.entries().len() != entries || trace.carry.entries().len() != entries {
+            return refuse("the fixed-cell limit preserves the complete native map dimensions");
+        }
+        let scale = crate::holon::deposition::dyadic(
+            i64::from(before.chart.scale) - i64::from(limit_law.chart.scale),
+        );
+        let limit: Vec<Rat> = limit_law.map.entries().iter().enumerate()
+            .map(|(i, w)| w + limit_law.map_carry.at(i)).collect();
+        let current: Vec<Rat> = trace.selected.entries().iter().zip(trace.carry.entries())
+            .map(|(w, r)| w + r).collect();
+        let update: Vec<Rat> = prepared.unit.scaled_rows(eta).into_iter().flatten().collect();
+        if update.len() != entries { return refuse("the fixed-cell ray has every actual prepared map coordinate"); }
+        let mut payload = limit_law.carrier_bits().total();
+        add(&mut payload, byte_bits(format!("{at:?}").len())?)?;
+        // The copied current trace, numerical limit, encoded update and all
+        // arithmetic intermediates coexist. They are charged before acceptance.
+        add(&mut payload, bits(&trace.eta))?;
+        for matrix in [&trace.native, &trace.selected, &trace.carry,
+            &trace.precision_delta, &trace.normal_product] {
+            // Both the retained actual preview and its copied proof trace live.
+            for x in matrix.entries() {
+                add(&mut payload, bits(x))?;
+                add(&mut payload, bits(x))?;
+            }
+        }
+        let mut affine = true;
+        for i in 0..entries {
+            let base = before.map.entries()[i].clone() + before.map_carry.at(i);
+            let origin = &scale * &base;
+            let moved = &scale * &update[i];
+            let predicted = &origin + &moved;
+            let half = mesh.unit() / Rat::from_integer(BigInt::from(2));
+            let low = &trace.selected.entries()[i] - &half;
+            let high = &trace.selected.entries()[i] + &half;
+            affine &= limit[i] == origin && current[i] == predicted;
+            for x in [&base, &origin, &moved, &predicted, &limit[i], &current[i], &update[i], &half, &low, &high] {
+                add(&mut payload, bits(x))?;
+            }
+        }
+        add(&mut payload, bits(&scale))?;
+        locked(&self.work)?.charge(
+            "complete native affine zero-limit/fixed-cell tail and simultaneous exact coordinates",
+            times(entries, 4)?, payload,
+        )?;
+        if !affine { return refuse("the installed native map carry binds its complete affine receiving limit"); }
+        let fixed = fixed_cell_tail(mesh, trace.selected.entries(), &current, &limit);
+        // Independently read the SAME actual Delta at eta=1. This binds the
+        // exact eta-normalized obstruction, rather than assuming that every
+        // failure (trust bound, joint bound, price) is invariant under halving.
+        let delta = matrix_difference(&trace.selected, &prepared.source_map)?;
+        let rows = delta.to_rows();
+        let (moves, _, alignment) = receiving_fisher_face(samples, &rows).ok_or(HnnError::Unadmitted {
+            reason: "the fixed-cell obstruction has its actual original receiving face",
+        })?;
+        let defect = odometer_alignment_defect(samples, &rows).ok_or(HnnError::Unadmitted {
+            reason: "the fixed-cell obstruction has its actual odometer defect",
+        })?;
+        let lower = floor(&(alignment - &defect));
+        let curvature = score * &moves;
+        let mut face_bits = 0;
+        for x in delta.entries().iter().chain([&moves, &defect, &lower, &curvature]) {
+            add(&mut face_bits, bits(x))?;
+        }
+        for x in rows.iter().flatten() { add(&mut face_bits, bits(x))?; }
+        let face_products = times(samples.len(), times(delta.rows(), count(delta.columns(), 4)?)?)?;
+        locked(&self.work)?.charge("actual Delta-normalized own-R obstruction and odometer face", face_products,
+            payload.checked_add(face_bits).ok_or(HnnError::CountOverflow)?)?;
+        if &step.alignment * eta != lower || eta * eta * observed_curvature != curvature {
+            return refuse("the own receiving floor and curvature bind their exact dyadic normalized obstruction");
+        }
+        let obstructed = curvature > lower && delta.entries().iter().any(|x| !x.is_zero());
+        self.pulse(if fixed { "fixed-cell positive tail:proved" } else { "fixed-cell tail:may leave current endpoint" })?;
+        if obstructed { self.pulse("same actual Delta own-R obstruction:proved")?; }
+        Ok(fixed && obstructed)
+    }
     pub(in crate::hnn::constitution) fn value_progress<'a>(&self, stage: &'static str, values: impl IntoIterator<Item = &'a Rat>) -> Result<(), HnnError> {
         let work = locked(&self.work)?;
         if let Some(observer) = &work.observer {
@@ -729,6 +1017,7 @@ impl Constitution {
                     work: Arc::clone(&work),
                     trace: Mutex::new(None),
                 };
+                let candidate_work_start = locked(&work)?.reading.row_products;
                 let candidate = self.within_budget_with_precision(
                     deposit,
                     retained,
@@ -739,7 +1028,7 @@ impl Constitution {
                 let (next, reading) = match candidate {
                     Ok(x) => x,
                     Err(error) => {
-                        let refusal = match &error {
+                        let mut refusal = match &error {
                             HnnError::ConstitutionBudget { .. } => {
                                 ReceivingPrecisionActionRefusal::MaterialBudget
                             }
@@ -748,6 +1037,9 @@ impl Constitution {
                             } => ReceivingPrecisionActionRefusal::PreviewWork,
                             HnnError::Unadmitted { reason: BITS_CAP } => {
                                 ReceivingPrecisionActionRefusal::BitWorkspace
+                            }
+                            HnnError::Unadmitted { reason: FIXED_TAIL } => {
+                                ReceivingPrecisionActionRefusal::NoncontractiveFixedCell
                             }
                             HnnError::Unadmitted {
                                 reason:
@@ -769,17 +1061,49 @@ impl Constitution {
                         }
                         let zero =
                             ExactRatMatrix::zero(baseline.map.rows(), baseline.map.columns())?;
+                        // An exact tail refusal has an actual attempted eta and
+                        // complete native/represented displacement. It has NO
+                        // admitted certificate, joint reading or successor reread.
+                        let tail = if refusal == ReceivingPrecisionActionRefusal::NoncontractiveFixedCell {
+                            locked(&endpoint.trace)?.clone()
+                        } else { None };
+                        let (eta, map_mesh, delta, precision_delta, normal_precision_product, wide) =
+                            if let Some(trace) = tail {
+                                (trace.eta, match cell { ReceivingPrecisionCell::Fixed(q) => q, _ => native_mesh },
+                                    matrix_difference(&trace.selected, baseline.map())?,
+                                    trace.precision_delta, trace.normal_product, trace.wide)
+                            } else {
+                                (Rat::zero(), native_mesh, zero.clone(), zero.clone(), zero, 0)
+                            };
+                        let retained_bits = if refusal == ReceivingPrecisionActionRefusal::NoncontractiveFixedCell {
+                            let payload = tail_audit_bits(&eta, map_mesh,
+                                [&delta, &precision_delta, &normal_precision_product])?;
+                            let retained = locked(&work)?.retain(payload);
+                            match retained {
+                                Ok(()) => {},
+                                Err(HnnError::Unadmitted {reason:BITS_CAP}) => {
+                                    // Actual attempted audit retention exceeded this
+                                    // declared population: stop the family honestly.
+                                    // No successor is admitted or published.
+                                    refusal = ReceivingPrecisionActionRefusal::BitWorkspace;
+                                    locked(&work)?.reading.hold = Some(refusal.clone());
+                                },
+                                Err(error) => return Err(error),
+                            }
+                            payload
+                        } else { 0 };
+                        let attempted_work = locked(&work)?.reading.row_products - candidate_work_start;
                         locked(&work)?
                             .reading
                             .candidates
                             .push(ReceivingPrecisionActionCandidate {
                                 cell,
                                 prior_moving: side == 0,
-                                eta: Rat::zero(),
-                                map_mesh: native_mesh,
-                                delta: zero.clone(),
-                                precision_delta: zero.clone(),
-                                normal_precision_product: zero,
+                                eta,
+                                map_mesh,
+                                delta,
+                                precision_delta,
+                                normal_precision_product,
                                 pairings: Vec::new(),
                                 certificate: None,
                                 joint: None,
@@ -787,9 +1111,9 @@ impl Constitution {
                                 phase: None,
                                 description_series: Vec::new(),
                                 complete_price: None,
-                                retained_bits: 0,
-                                row_products: 0,
-                                wide_bits_peak: 0,
+                                retained_bits,
+                                row_products: attempted_work,
+                                wide_bits_peak: wide,
                                 refusal: Some(refusal),
                                 finite_box_precision_logits: Vec::new(),
                             });

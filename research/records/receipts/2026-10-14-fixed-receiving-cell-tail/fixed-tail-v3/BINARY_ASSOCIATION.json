@@ -1,0 +1,7 @@
+{
+  "binary_sha256": "43b1ad2338cf15cac9cddf8380c13283b3d0ac5afdd81e03642e439de01b8b08",
+  "build_result_sha256": "d58e886410ce048e95425d81b34bd0df021dd9e3ec463abcefe3d2e065f05a93",
+  "source_manifest_sha256": "416f3392280caa88f3995d8a144d98b4dd5e8ba16224b2ae1119e65d45823c6e",
+  "custody": "$WORKTREE/.local/athena-joint-stream/full-learning-control/fixed-tail-v3/CUSTODY/athena_precision_stream",
+  "debug_assertions": "retained; debug profile; only debug info suppressed"
+}

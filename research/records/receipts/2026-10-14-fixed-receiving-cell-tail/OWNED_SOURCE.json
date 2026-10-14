@@ -1,0 +1,27 @@
+{
+  "crates/holonics/src/hnn/constitution.rs": {
+    "base_sha256": "bc3c237fb976b9dfb14147523e746663ec272363175a490be148f0799e5890dd",
+    "sha256": "88a1c4b9d2cccd880af558bda71aacfc39f7ce5f30c3ed0323e874b22d0329c6",
+    "bytes": 652273
+  },
+  "crates/holonics/src/hnn/constitution/coarsening.rs": {
+    "base_sha256": "74ca39626908ad8fd4974b2ac6ebf75839defcc6d1faa91b5d70db2b1b72feaa",
+    "sha256": "c161c139d0fd6a19d9c2bc14186d8059792f212d46808eb21bdd1b25b2e66347",
+    "bytes": 26924
+  },
+  "crates/holonics/src/hnn/constitution/coarsening/action.rs": {
+    "base_sha256": "8ebaa5d46c110a763ffc81ccde77e176d6bffe925d0b21320dfadaf0f9b45fba",
+    "sha256": "c296f084916865b4055516c7fc3a5bbf5fc439c9d766a2e17c16b9b9c2b1ab49",
+    "bytes": 34332
+  },
+  "crates/holonics/src/hnn/constitution/coarsening/action/full.rs": {
+    "base_sha256": "4f1fc95ed54d625b45a17677ebce4e14f88112f721ded4aa75ba5e548b589341",
+    "sha256": "cb7fb1b6ed07891f983612b5eddcfb3d7bf141d3198f099fbd035ce27fa6e606",
+    "bytes": 66040
+  },
+  "crates/holonics/examples/athena_precision_stream.rs": {
+    "base_sha256": "bc2c97df78d5762f7a18b58ec2b11938a99214922f690c58660e363f8a98c3ea",
+    "sha256": "d71dd32fd68e9610a8a1eb09057b192b3fb47f44339dab1ce5c4ffdc3a5aa2ee",
+    "bytes": 44700
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "base": "ca4440769ecbc9d34e37107475f6160a6310120e",
+  "source_manifest_sha256": "81ce3e118c89afd8a241b8666f30b694ba2827a7f7f4ff56098610be4c61c9a8",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--offline",
+        "-p",
+        "holonics",
+        "--example",
+        "athena_precision_stream"
+      ],
+      "exit": 0,
+      "elapsed_ns": 25053019112
+    }
+  ],
+  "wall_ns": 25066941140,
+  "peak_child_resident_KiB": 1570020,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "log_sha256": "480ace60016cc6de8000978266a6e3f7de89ae881b8ded67ec3d305ad20bb255",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "fixed_deadline_seconds": 180
+}

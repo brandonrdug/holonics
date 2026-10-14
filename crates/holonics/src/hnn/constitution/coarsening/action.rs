@@ -7,6 +7,7 @@ use crate::ratio::integer;
 
 mod full;
 pub(in crate::hnn::constitution) use full::FullPrecisionEndpoint;
+pub(in crate::hnn::constitution) use full::FIXED_TAIL;
 
 /// Private numerical descriptor. It is installed only after the complete native
 /// successor, at its declared raw receiving units. It cannot issue a comparison.
@@ -130,6 +131,9 @@ pub type ReceivingPrecisionProgressObserver =
     std::sync::Arc<dyn Fn(&ReceivingPrecisionProgress) + Send + Sync>;
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub enum ReceivingPrecisionActionRefusal {NoReachedStep,NonpositiveActualAlignment,NullActualEndpoint,
+    /// The actual own-R certificate fails on a proved constant represented endpoint
+    /// for every smaller positive dyadic step. Other declared cells remain live.
+    NoncontractiveFixedCell,
     PreviewWork,BitWorkspace,MaterialBudget,PriceOrPhase,AmbiguousPrice}
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub struct ReceivingPrecisionActionCandidate {

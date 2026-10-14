@@ -1,0 +1,10 @@
+{
+  "v2_source": "43eef2ce18520b5f4130c9c4d50fe16160fa29ccfc1c5b27d9477dbae82515bd",
+  "v2_result": "c926c014b531d8a1ebb0c84ec0f7120b2b6d531e6aa59773f061ea5384c8f2b3",
+  "v2_log": "0dcef7a592f7a7055c939680d09db6083d02d2ff84ede8f4eda025b2c022251d",
+  "v2_qualified_acceptance": "unit2/public3/build/GatePASS; mathematicalsource accepted but complete retained-tail audit workspace not joined",
+  "v3_delta": [
+    "crates/holonics/src/hnn/constitution/coarsening/action/full.rs"
+  ],
+  "v3_budget_correction": "retained eta/mesh/all three shaped matrices counted by existing FullWork.retain; budget failure keeps genuine BitWorkspaceHold/no successor; work remains charged for subsequent candidate"
+}

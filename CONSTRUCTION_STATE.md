@@ -17,6 +17,21 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 14 fixed receiving-cell certificate obstruction.** The exact installed-codec
+affine positive-tail law and normalized actual own receiving-map obstruction can refuse
+one fixed-cell candidate without discarding other native/prior candidates. Persisted audit
+eta, mesh, matrices and dimensions are charged before another candidate; genuine workspace
+refusal retains the resource Hold. Final V3 source416f3392 passes three focused native and
+three affected public controls, example build and workspace/lints/Gate77. The exact V4
+trace-only caller81ce3e11 completes one new section50 publication from the preserved actual
+boundary49; Fixed18 Move/Hold each prove their tail and own obstruction with1824 retained
+audit bits, Native is selected, and tree/population196→200 with an actual Pair move.
+This closes that previously unreturned section only. Original incomplete exposures and
+V1/V2 source/accounting scopes remain distinct. No whole19-source workload, useful output,
+throughput/default/GPU/full-library or new formal finite-ray/#62 theorem grade. Private
+checkpoints and generated payloads remain in custody; later consumer work is excluded.
+See [the record](research/records/2026-10-14_A_FIXED_RECEIVING_CELL_CARRIES_ITS_EXACT_CERTIFICATE_OBSTRUCTION.md).
+
 **October 14 bounded generated checkpoint and progress.** Passage6 retains the actual
 generated-consequence guard at an admitted completed boundary; a fresh cold occurrence
 reissues source handles and preserves the next actual publication/whole family. Old handles,

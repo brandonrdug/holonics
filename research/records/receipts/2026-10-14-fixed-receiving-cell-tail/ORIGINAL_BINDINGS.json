@@ -1,0 +1,258 @@
+[
+  {
+    "artifact": "fixed-tail-v1/CONFIG.json",
+    "original_sha256": "fdd56f57816092576f24dff81943efb967caa38cc3d4e9acea68abfa70b2dc83",
+    "original_bytes": 3264,
+    "public_sha256": "4454e063daf1317db8752eeda69ec5e8768f842071bc3714e674b2096f29bde3",
+    "public_bytes": 3188,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v1/SOURCE.json",
+    "original_sha256": "fdb63ad3ab943964ee3a0a252a851f6cf213cd5e9600c2627d2df74572741ddb",
+    "original_bytes": 55885,
+    "public_sha256": "fdb63ad3ab943964ee3a0a252a851f6cf213cd5e9600c2627d2df74572741ddb",
+    "public_bytes": 55885,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v1/RESULT.json",
+    "original_sha256": "cdb42c9c11914ebd4fe25e2e111c233b2db63d89946b3b8e0bb08d98bdbe9bb2",
+    "original_bytes": 1288,
+    "public_sha256": "cdb42c9c11914ebd4fe25e2e111c233b2db63d89946b3b8e0bb08d98bdbe9bb2",
+    "public_bytes": 1288,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v1/run.py",
+    "original_sha256": "26f11f83a872d6bdc11f2e9555de636a16568b406ed8939a978d7b77ed7feefe",
+    "original_bytes": 3134,
+    "public_sha256": "26f11f83a872d6bdc11f2e9555de636a16568b406ed8939a978d7b77ed7feefe",
+    "public_bytes": 3134,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v1/check.log",
+    "original_sha256": "211b70fc088e64044e1adb4ac967dc21b81b0af777ebde3a1d0a81cab243d32e",
+    "original_bytes": 91836,
+    "public_sha256": "7c45e995b194d2cfc60b38a71675f45f18c3cd1c395d26eea165a2ab5d1c6bf2",
+    "public_bytes": 91646,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v1/CPU_RESERVATION.json",
+    "original_sha256": "5a6582afc34ea6ee993aa33dc8e4dc09c9b9770d0aca466060b8f3e702fcad11",
+    "original_bytes": 181,
+    "public_sha256": "5a6582afc34ea6ee993aa33dc8e4dc09c9b9770d0aca466060b8f3e702fcad11",
+    "public_bytes": 181,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v2/CONFIG.json",
+    "original_sha256": "35461d2811ab3908da8333734efe90141aa01b5b16a5e36696f178551fe6d8cd",
+    "original_bytes": 3411,
+    "public_sha256": "b7cb0ad63fbeb0fb99f0d041543edee33cd02a57c840fa3e30d500ae815ce08a",
+    "public_bytes": 3335,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v2/SOURCE.json",
+    "original_sha256": "43eef2ce18520b5f4130c9c4d50fe16160fa29ccfc1c5b27d9477dbae82515bd",
+    "original_bytes": 55885,
+    "public_sha256": "43eef2ce18520b5f4130c9c4d50fe16160fa29ccfc1c5b27d9477dbae82515bd",
+    "public_bytes": 55885,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v2/RESULT.json",
+    "original_sha256": "c926c014b531d8a1ebb0c84ec0f7120b2b6d531e6aa59773f061ea5384c8f2b3",
+    "original_bytes": 1419,
+    "public_sha256": "c926c014b531d8a1ebb0c84ec0f7120b2b6d531e6aa59773f061ea5384c8f2b3",
+    "public_bytes": 1419,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v2/run.py",
+    "original_sha256": "e5eb59ecdc53d48c6c511a15137d43bdfd62dd51d46b411741647586dfdbffbe",
+    "original_bytes": 3134,
+    "public_sha256": "e5eb59ecdc53d48c6c511a15137d43bdfd62dd51d46b411741647586dfdbffbe",
+    "public_bytes": 3134,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v2/check.log",
+    "original_sha256": "0dcef7a592f7a7055c939680d09db6083d02d2ff84ede8f4eda025b2c022251d",
+    "original_bytes": 1838897,
+    "public_sha256": "e92b9e5a250bcd467eb627f66e1b0de026bf63d6c8d16891d8526e3759feeb42",
+    "public_bytes": 1838555,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v2/CPU_RESERVATION.json",
+    "original_sha256": "4f0c2de0cf06f09facdb85a4d9446b68acb994440ebead13353deabee8e89ebf",
+    "original_bytes": 181,
+    "public_sha256": "4f0c2de0cf06f09facdb85a4d9446b68acb994440ebead13353deabee8e89ebf",
+    "public_bytes": 181,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v2/PREDECESSOR.json",
+    "original_sha256": "6dbc8b03a369221c3bf110da6a7242b6588011ae425289efcb0eaa6cc8a3b34b",
+    "original_bytes": 522,
+    "public_sha256": "6dbc8b03a369221c3bf110da6a7242b6588011ae425289efcb0eaa6cc8a3b34b",
+    "public_bytes": 522,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v2/BINARY_ASSOCIATION.json",
+    "original_sha256": "fea55b098820d01be65eeeb1bb5f2742bf2e8cdc36f96ab771f714ac77e3fd7a",
+    "original_bytes": 582,
+    "public_sha256": "07276551e8de76de96cf70dd11080d91e36dc673e0cfd199729ce5dc7316848f",
+    "public_bytes": 544,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v3/CONFIG.json",
+    "original_sha256": "0756db4233647c4288f83b7c025b499f28e14242e735f9feb7f2fa36cd69e0b6",
+    "original_bytes": 3325,
+    "public_sha256": "018542514d6b0d368fdb1de49bb0dc24cea4164408c5e8a40692a07280ce57f2",
+    "public_bytes": 3249,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v3/SOURCE.json",
+    "original_sha256": "416f3392280caa88f3995d8a144d98b4dd5e8ba16224b2ae1119e65d45823c6e",
+    "original_bytes": 55885,
+    "public_sha256": "416f3392280caa88f3995d8a144d98b4dd5e8ba16224b2ae1119e65d45823c6e",
+    "public_bytes": 55885,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v3/RESULT.json",
+    "original_sha256": "d58e886410ce048e95425d81b34bd0df021dd9e3ec463abcefe3d2e065f05a93",
+    "original_bytes": 1419,
+    "public_sha256": "d58e886410ce048e95425d81b34bd0df021dd9e3ec463abcefe3d2e065f05a93",
+    "public_bytes": 1419,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v3/run.py",
+    "original_sha256": "454f03b0cf4e494344d3520820fe407abc4b61df46a52c17b21715c04a9d0a99",
+    "original_bytes": 3134,
+    "public_sha256": "454f03b0cf4e494344d3520820fe407abc4b61df46a52c17b21715c04a9d0a99",
+    "public_bytes": 3134,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v3/check.log",
+    "original_sha256": "cf76b6f011a5c6813d8560cb98a7145219c58b5c150186034ed583f927d813a5",
+    "original_bytes": 1839940,
+    "public_sha256": "736f049864771c45aff3185a3435285db19fa60cbe21cc915766151aab594369",
+    "public_bytes": 1839598,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v3/CPU_RESERVATION.json",
+    "original_sha256": "dd91d77173d3564edf47cdb316ae32b41a3d0bdbd8480277198f30a3a304be15",
+    "original_bytes": 181,
+    "public_sha256": "dd91d77173d3564edf47cdb316ae32b41a3d0bdbd8480277198f30a3a304be15",
+    "public_bytes": 181,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v3/PREDECESSOR.json",
+    "original_sha256": "e0287cd7bf52b06c61741e7d0e0f46cb0cc49e47dca80d5e350e7411417ba911",
+    "original_bytes": 699,
+    "public_sha256": "e0287cd7bf52b06c61741e7d0e0f46cb0cc49e47dca80d5e350e7411417ba911",
+    "public_bytes": 699,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-v3/BINARY_ASSOCIATION.json",
+    "original_sha256": "230374b54724806b90644343fee7ff2df90788fe4f53ae377dac300c4e95f40f",
+    "original_bytes": 515,
+    "public_sha256": "727e2dc5fb9b9292954b26f97de8db9dea0d3821009c616ecaae4d2a58ef7227",
+    "public_bytes": 477,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-caller-v4/CONFIG.json",
+    "original_sha256": "d4f63901d11a29fb5143f54e21648bbe5994ccadfbda47c090d2f7e7c4011b9c",
+    "original_bytes": 3072,
+    "public_sha256": "68b5ed48c414c580d083de3356726a01e39e3b424f70db0d5bf0b2a0bf2b798c",
+    "public_bytes": 2996,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-caller-v4/SOURCE.json",
+    "original_sha256": "81ce3e118c89afd8a241b8666f30b694ba2827a7f7f4ff56098610be4c61c9a8",
+    "original_bytes": 55885,
+    "public_sha256": "81ce3e118c89afd8a241b8666f30b694ba2827a7f7f4ff56098610be4c61c9a8",
+    "public_bytes": 55885,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-caller-v4/RESULT.json",
+    "original_sha256": "f5d70c29a183384508103e371912678e44731c1d74ec0bf80c2fab5ec34175f1",
+    "original_bytes": 758,
+    "public_sha256": "f5d70c29a183384508103e371912678e44731c1d74ec0bf80c2fab5ec34175f1",
+    "public_bytes": 758,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-caller-v4/run.py",
+    "original_sha256": "36c7ce19f67a92643275599440a2b3f286450e1ccde2c76886670f07d562181f",
+    "original_bytes": 3141,
+    "public_sha256": "36c7ce19f67a92643275599440a2b3f286450e1ccde2c76886670f07d562181f",
+    "public_bytes": 3141,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-caller-v4/check.log",
+    "original_sha256": "480ace60016cc6de8000978266a6e3f7de89ae881b8ded67ec3d305ad20bb255",
+    "original_bytes": 7066,
+    "public_sha256": "bb1e82b2e0cf9a4208d7f972ccecab59dddfeb83da90e3622fd25784fc4e98bd",
+    "public_bytes": 7028,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-caller-v4/CPU_RESERVATION.json",
+    "original_sha256": "fd946bf0bd45723ed43b0a90e4a6bf4c8a9547aa6172f08bd1c4f01c3b232ce0",
+    "original_bytes": 181,
+    "public_sha256": "fd946bf0bd45723ed43b0a90e4a6bf4c8a9547aa6172f08bd1c4f01c3b232ce0",
+    "public_bytes": 181,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-caller-v4/BINARY_ASSOCIATION.json",
+    "original_sha256": "921691c69e127e61ff9d2f26ca06cab2468692d3d5cf2e69a8979ad450841ecb",
+    "original_bytes": 445,
+    "public_sha256": "e71527e6d43de47688fe6127b8c7ab5920a3df46f39ec7894177b1594f6261cd",
+    "public_bytes": 407,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-resume50-v3/AGGREGATE_RESULT.json",
+    "original_sha256": "99ef23fc3556427f8d279073b39fa6184e423f72f29768e70fc8a2973342569e",
+    "original_bytes": 78380,
+    "public_sha256": "99ef23fc3556427f8d279073b39fa6184e423f72f29768e70fc8a2973342569e",
+    "public_bytes": 78380,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-proof50-native01a130a8-v4/AGGREGATE_RESULT.json",
+    "original_sha256": "51937ce0ec1b7f37150d2a858801ad39f79cd6b1f547436c9fff0d39be4fe190",
+    "original_bytes": 73854,
+    "public_sha256": "51937ce0ec1b7f37150d2a858801ad39f79cd6b1f547436c9fff0d39be4fe190",
+    "public_bytes": 73854,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  },
+  {
+    "artifact": "fixed-tail-proof50-native01a130a8-v4/PARITY_TO_V3.json",
+    "original_sha256": "82825999595a650e18f3ae9a5a38a12efffc46b2b9914adb17f788b63b7a3fe7",
+    "original_bytes": 464,
+    "public_sha256": "82825999595a650e18f3ae9a5a38a12efffc46b2b9914adb17f788b63b7a3fe7",
+    "public_bytes": 464,
+    "mapping": "workspace/home path tokens only; numerical values unchanged"
+  }
+]

@@ -1,0 +1,58 @@
+{
+  "base": "ca4440769ecbc9d34e37107475f6160a6310120e",
+  "source_manifest_sha256": "fdb63ad3ab943964ee3a0a252a851f6cf213cd5e9600c2627d2df74572741ddb",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "fixed_tail_tests",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 40002151890
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "generated_receiving_precision",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 30145557597
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--offline",
+        "-p",
+        "holonics",
+        "--example",
+        "athena_precision_stream"
+      ],
+      "exit": 0,
+      "elapsed_ns": 613928525
+    }
+  ],
+  "wall_ns": 70776493057,
+  "peak_child_resident_KiB": 2309140,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "log_sha256": "211b70fc088e64044e1adb4ac967dc21b81b0af777ebde3a1d0a81cab243d32e",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "fixed_deadline_seconds": 180
+}

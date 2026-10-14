@@ -1,0 +1,10 @@
+{
+  "checks": {
+    "publication_readings_equal": true,
+    "all_work_scalar_counts_equal": true,
+    "all_final_boundary_counts_equal": true,
+    "work_series_equal_preserving_serial_barriers": true,
+    "new_saved50_artifacts_byte_equal": true
+  },
+  "scope": "readonly trace consumer parity; private artifact hashes/payloads not exported; original49 unchanged; serialized equality only for represented current future, not arbitrary source cold admissibility"
+}
