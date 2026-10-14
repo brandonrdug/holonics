@@ -1,0 +1,12 @@
+
+running 1 test
+test physics::wave::tests::measure_interference_aggregate_scaling ... interference_scale family=dyadic paths=16 reference_pairs=120 setup_ns=97572 aggregate_ns=137989 pair_ns=604212 aggregate_inclusive_ns=235561 pair_inclusive_ns=701784 return_bits=80 equal=true
+interference_scale family=dyadic paths=64 reference_pairs=2016 setup_ns=32361 aggregate_ns=243235 pair_ns=9983647 aggregate_inclusive_ns=275596 pair_inclusive_ns=10016008 return_bits=83 equal=true
+interference_scale family=dyadic paths=256 reference_pairs=32640 setup_ns=137547 aggregate_ns=1034148 pair_ns=153610878 aggregate_inclusive_ns=1171695 pair_inclusive_ns=153748425 return_bits=82 equal=true
+interference_scale family=mixed paths=16 reference_pairs=120 setup_ns=12112 aggregate_ns=142047 pair_ns=1159963 aggregate_inclusive_ns=154159 pair_inclusive_ns=1172075 return_bits=229 equal=true
+interference_scale family=mixed paths=64 reference_pairs=2016 setup_ns=42650 aggregate_ns=563125 pair_ns=17940385 aggregate_inclusive_ns=605775 pair_inclusive_ns=17983035 return_bits=220 equal=true
+interference_scale family=mixed paths=256 reference_pairs=32640 setup_ns=167573 aggregate_ns=2231110 pair_ns=287244355 aggregate_inclusive_ns=2398683 pair_inclusive_ns=287411928 return_bits=215 equal=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1544 filtered out; finished in 0.48s
+

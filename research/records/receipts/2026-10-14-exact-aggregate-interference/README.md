@@ -1,0 +1,15 @@
+# Exact aggregate interference return — scoped receipt
+
+The final source is base `48f82ad95a4faa8a33913cd1452e18825d25412c` plus exactly the two wave files in `final-source/`. `interference-v3/SOURCE.patch` is the byte-exact scientific patch, SHA-256 `625ea60afbbe17a388f1275e6e7274fae92c478f5126efc815c17b41b8c7a1d8`. No other live worker source enters this grade.
+
+`interference-v3/SOURCE.json` is the complete frozen source inventory. Its SHA-256 is `32c70c022cb8dfbb5fb52372c633e62382a87365b3e4420d40d40c4d89483a9a`. To reconstruct, obtain each inventoried path from that retained base, override the two owned paths with `final-source/`, and verify every recorded file hash. The inventory contains `1290 = 2·3·5·43` files; it is not a compiler-input count and includes archived source outside active compilation. Source snapshots are represented by this base/manifest/patch recipe rather than copied again.
+
+The final actual executed test artifact is held in the worker's private custody, SHA-256 `4f7f4098987a06ad30e1198c215b5c50069a838d9a401bb7cfa158a81eadb12a`. `compile.log` identifies the compile-only Cargo artifact (`fresh: false`); `BINARY_BINDING.json` binds its custody copy; `RESULT.json` binds the binary and unchanged source to the direct wave and scaling invocations. The artifact itself is not committed. The direct tests and cost read reused this checked artifact; Gate is separately charged.
+
+Final acceptance: every `Interference` field equals the original explicit pair enumeration; `20 = 2²·5` wave controls pass; all six bounded cost cases pass; the required Gate passes, including `77 = 7·11` guard doctests. `MEASUREMENT.json` and `TIMING_EXTENT.json` separate compilation, direct execution, Gate, complete-wrapper time and deadlines, preserving exact integer readings and factorizations. The record reports only this finite component cost ordering. In-repository direct callers are wave tests; there is no Athena/HNN speed result.
+
+V1 preserves the development read, whose reference helper was corrected before cost measurement. V2 preserves the missing-notebook-source Gate failure; its cost stage never ran. V3 repairs source closure with unchanged final scientific files and unchanged bounds. No timeout occurred or deadline was raised. `SOURCE_CLOSURE_CORRECTION.json` lists the added inventory. `OWNERSHIP.json` gives the agreed two-path scope. `ATLAS_ROW_PROPOSAL.tsv` is a proposal for the canonical owner; the shared atlas was not edited.
+
+Machine workspace, Cargo and Rustup prefixes in public copies are replaced with named placeholders. `ORIGINAL_BINDINGS.json` preserves hashes of originals and normalized copies, with byte-exact scientific sources/manifests/patches. No private conversation, dataset or model payload is included. `INDEX.json` covers every packet payload except itself. The dated record remains outside that self-contained packet index.
+
+The source and packet are frozen for independent review and canonical integration. No Git transaction, worktree creation, push, cleanup, native repeat, GPU job or paid runtime was performed. CPU capacity is released.

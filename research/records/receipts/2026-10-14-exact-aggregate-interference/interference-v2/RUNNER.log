@@ -1,0 +1,7 @@
+stage_begin compile
+stage_terminal {"stage": "compile", "command": ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--lib", "--no-run", "--message-format=json"], "exit": 0, "elapsed_ns": 37808387231, "peak_children_resident_KiB": 2362316}
+stage_begin wave_tests
+stage_terminal {"stage": "wave_tests", "command": ["${WORKSPACE}/.local/coupled-probe-01a13886/interference-v2/CUSTODY/holonics-wave-tests", "physics::wave::", "--nocapture", "--test-threads=1"], "exit": 0, "elapsed_ns": 988333284, "peak_children_resident_KiB": 2362316}
+stage_begin Gate
+stage_terminal {"stage": "Gate", "command": ["bash", "tools/gate.sh"], "exit": 1, "elapsed_ns": 75883031947, "peak_children_resident_KiB": 2362316}
+result {"stages": [["compile", 0], ["wave_tests", 0], ["Gate", 1]], "elapsed_ns": 115007107898, "source_unchanged": true}

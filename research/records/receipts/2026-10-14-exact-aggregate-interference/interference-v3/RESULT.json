@@ -1,0 +1,76 @@
+{
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "source_manifest_sha256": "32c70c022cb8dfbb5fb52372c633e62382a87365b3e4420d40d40c4d89483a9a",
+  "stages": [
+    {
+      "stage": "compile",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "--no-run",
+        "--message-format=json"
+      ],
+      "exit": 0,
+      "elapsed_ns": 39573518103,
+      "peak_children_resident_KiB": 2317076
+    },
+    {
+      "stage": "wave_tests",
+      "command": [
+        "${WORKSPACE}/.local/coupled-probe-01a13886/interference-v3/CUSTODY/holonics-wave-tests",
+        "physics::wave::",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "elapsed_ns": 1006127751,
+      "peak_children_resident_KiB": 2317076
+    },
+    {
+      "stage": "Gate",
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ],
+      "exit": 0,
+      "elapsed_ns": 72396773847,
+      "peak_children_resident_KiB": 2317076
+    },
+    {
+      "stage": "scaling",
+      "command": [
+        "${WORKSPACE}/.local/coupled-probe-01a13886/interference-v3/CUSTODY/holonics-wave-tests",
+        "physics::wave::tests::measure_interference_aggregate_scaling",
+        "--exact",
+        "--ignored",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "elapsed_ns": 481152157,
+      "peak_children_resident_KiB": 2317076
+    }
+  ],
+  "elapsed_ns": 114326793110,
+  "peak_children_resident_KiB": 2317076,
+  "source_unchanged": true,
+  "binary_sha256": "4f7f4098987a06ad30e1198c215b5c50069a838d9a401bb7cfa158a81eadb12a",
+  "logs": {
+    "compile": "209d7b7f45a64afe1a1ee065ec840b2c858fa8d04b7acfe0caa1fdb5f74ee560",
+    "wave_tests": "c85efbbcfc8a945a4beaa73b82b52df961a27012ffb3a6f25f085b8ce17c788a",
+    "Gate": "788f70df619f10377bae4a7fa00c17cc2f87fdaa5cb1c6159306fe06afd99cc6",
+    "scaling": "35042346450f6775f5310fbd6f02db49c8b947cdfe8c36a90a77e849acec93f6"
+  },
+  "scope": "committedbase+exacttwoownedwavefiles only; nocurrentHNN/consolidationunion verdict",
+  "CPU_affinity": [
+    2,
+    3
+  ],
+  "resident_reservation_bytes": 4294967296,
+  "AS_bytes": 8589934592
+}

@@ -1,0 +1,51 @@
+{
+  "canonical_parent": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "source_base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "exact2_source_hashes": {
+    "crates/holonics/src/physics/wave/interference.rs": "8a6e2a805cf75771309703b797e34f3a35e35509e1e9758f22797357cd5ec3c5",
+    "crates/holonics/src/physics/wave/tests.rs": "bf74fe21847398f2bdcc9dabd80f0e2b01e1f6a1277fbd11e4581c9539d2229e"
+  },
+  "source_patch_sha256": "625ea60afbbe17a388f1275e6e7274fae92c478f5126efc815c17b41b8c7a1d8",
+  "source_inventory_sha256": "32c70c022cb8dfbb5fb52372c633e62382a87365b3e4420d40d40c4d89483a9a",
+  "source_inventory_count": 1290,
+  "inventory_is_not_compiler_input_count": true,
+  "original41_INDEX": "4dc2d150ef815266677fb51f881a65a4bcf96438374493190d992c73610ffff2",
+  "original_payloads_unchanged": true,
+  "independent_source_finite_case_acceptance": "CLOSED, final technical receipt2026-10-14T20:35:31Z; metadata timing clarification accompanies seal; no new review/run.",
+  "scientific_contract": "Existing Lean cross_is_the_difference; every Interference field equals original explicit pair enumeration, arbitrary-precision exact signed GaussianRat/Rat, no individual-pair payload/new input domain.",
+  "runtime_scope": "20wavePASS/1costignored, separately6finite matched casesPASS; workspace/alltargets/guardlints/all77docsPASS; source unchanged.",
+  "binary_sha256": "4f7f4098987a06ad30e1198c215b5c50069a838d9a401bb7cfa158a81eadb12a",
+  "binary_binding": "fresh=false compile artifact/private custody/actual invocation independently verified; no binary published or duplicate reconstruction.",
+  "stage_times_ns": {
+    "compile": 39573518103,
+    "wave_tests": 1006127751,
+    "Gate": 72396773847,
+    "scaling": 481152157
+  },
+  "observed_wrapper_span_ns": 114326793110,
+  "wrapper_extent": "Timer evaluated after initial preflight but before final binding/binary+log hashing/RESULT/reservation/output emission; earlier progress work inside. Not fully inclusive entire-process wall.",
+  "excluded_final_postflight_elapsed_ns": null,
+  "development_observed_sum_ns": 269523926989,
+  "development_sum_extent": "sum of three observed wrapper spans, excludes each final postflight; not complete process/agent wall time",
+  "six_case_orderings_unchanged": true,
+  "peak_child_KiB": 2317076,
+  "peak_extent": "cumulative including compilation, not benchmark-only RSS",
+  "accepted_record_preimage_sha256": "49e1ec08aa0d31e480fd7f9330b88c3ab662dacec23dd4f5baee0a0c0367fb79",
+  "producer_additive_metadata_after_sha256": "0b6eb4ed9e63c1f52e157d3ce939ad2e3c7998783c4c8421ae9ca4fc16b18982",
+  "final_current_record_sha256": "ab349729f89ff5e4c2c0b1db6aecd17b5fbed67df888fa6bf800f26bef029f3f",
+  "producer_metadata_delta_sha256": "1b7e514f3bf6d84cf6208309ac5efae83f3d610584762515ad6b9bda39abc48e",
+  "timing_note_sha256": "a80d607dcfc960e3cfd5cd1c270fab426022657d60ad5727d793e1e04facd141",
+  "metadata_qualification": "Explicit note/current-record clarification supersedes complete-wrapper/complete-job labels in unchanged README/TIMING_EXTENT/MEASUREMENT; preserve their original hashes/readings.",
+  "prior_scopes": "V1 helper corrected before cost; V2missing-notebook-source GateFAIL/no cost execution retained; V3 scientific files unchanged/source closure fixed without raised deadline.",
+  "working_HNN_consolidation_or_owned_wave_bytes_overwritten": false,
+  "new_build_native_GPU_formal_review_or_cost_runs": false,
+  "push_worktree_cleanup": false,
+  "excluded": [
+    "current HNN/consolidation union",
+    "Athena/HNN speed",
+    "peak-memory reduction",
+    "global rational-bit complexity",
+    "timing distribution",
+    "new formal theorem"
+  ]
+}

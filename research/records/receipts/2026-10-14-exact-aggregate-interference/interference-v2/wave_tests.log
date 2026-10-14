@@ -1,0 +1,34 @@
+
+running 21 tests
+test physics::wave::continuation::repeated_wave_material_returns_preserve_charge_flux_and_continue_the_native_joint_law ... WAVE_RETURN reached_charge_flux=[Ratio { numer: 16728002, denom: 9988095 }, Ratio { numer: -29518, denom: 25545 }, Ratio { numer: 33536612, denom: 9988095 }, Ratio { numer: 175529, denom: 51221 }, Ratio { numer: -340982, denom: 51221 }]
+WAVE_RETURN old_voltage_current=WaveState { voltage: [Ratio { numer: 8364001, denom: 9988095 }, Ratio { numer: -14759, denom: 25545 }, Ratio { numer: 16768306, denom: 9988095 }], current: [Ratio { numer: 175529, denom: 153663 }, Ratio { numer: -340982, denom: 153663 }] }
+WAVE_RETURN successor_voltage_current=WaveState { voltage: [Ratio { numer: 16728002, denom: 29964285 }, Ratio { numer: -29518, denom: 76635 }, Ratio { numer: 33536612, denom: 29964285 }], current: [Ratio { numer: 175529, denom: 102442 }, Ratio { numer: -170491, denom: 51221 }] }
+WAVE_RETURN storage_work=79508771418983/23473421583300 next_charge_flux=[Ratio { numer: 90924930430, denom: 75376157727 }, Ratio { numer: 27786698, denom: 193769043 }, Ratio { numer: 184468298764, denom: 75376157727 }, Ratio { numer: 71512947, denom: 19924969 }, Ratio { numer: -138301594, denom: 19924969 }] next_cumulative_reading=79597767941/75376157727
+WAVE_RETURN next_balance_residual=0
+WAVE_RETURN second_reached_charge_flux=[Ratio { numer: 90924930430, denom: 75376157727 }, Ratio { numer: 27786698, denom: 193769043 }, Ratio { numer: 184468298764, denom: 75376157727 }, Ratio { numer: 71512947, denom: 19924969 }, Ratio { numer: -138301594, denom: 19924969 }] second_voltage_current=WaveState { voltage: [Ratio { numer: 45462465215, denom: 75376157727 }, Ratio { numer: 13893349, denom: 193769043 }, Ratio { numer: 92234149382, denom: 75376157727 }], current: [Ratio { numer: 23837649, denom: 19924969 }, Ratio { numer: -138301594, denom: 59774907 }] }
+WAVE_RETURN second_storage_work=-101502855539655914550775/22726260614742327226116 second_next_charge_flux=[Ratio { numer: 218910549666749546, denom: 250954741370753355 }, Ratio { numer: 1671858590914, denom: 1649943401145 }, Ratio { numer: 450354068908740836, denom: 250954741370753355 }, Ratio { numer: 3721769641001, denom: 1020576837149 }, Ratio { numer: -7280737553298, denom: 1020576837149 }] second_next_cumulative_reading=373273292932769236/250954741370753355
+WAVE_RETURN second_next_balance_residual=0
+ok
+test physics::wave::tests::a_change_moves_at_most_one_cell_per_tick ... ok
+test physics::wave::tests::a_tick_is_the_discretized_telegrapher_law ... ok
+test physics::wave::tests::beyond_the_courant_bound_the_staggered_energy_is_not_a_norm ... ok
+test physics::wave::tests::every_tick_balances_its_energy_exactly ... ok
+test physics::wave::tests::leakage_only_removes_energy ... ok
+test physics::wave::tests::loss_damps_the_front_but_never_speeds_it ... ok
+test physics::wave::tests::measure_interference_aggregate_scaling ... ignored, bounded CPU scaling measurement; requires an isolated target and resource booking
+test physics::wave::tests::only_the_change_of_the_source_propagates ... ok
+test physics::wave::tests::only_the_coherent_receiver_reads_relative_phase ... ok
+test physics::wave::tests::opposite_amplitudes_cancel_before_the_intensity_is_read ... ok
+test physics::wave::tests::the_aggregate_return_keeps_large_exact_amplitudes ... ok
+test physics::wave::tests::the_aggregate_return_matches_exact_pair_enumeration ... ok
+test physics::wave::tests::the_coherent_intensity_is_not_a_function_of_the_incoherent_reading ... ok
+test physics::wave::tests::the_coherent_intensity_is_the_incoherent_reading_plus_the_cross_terms ... ok
+test physics::wave::tests::the_courant_condition_bounds_the_staggered_energy_below ... ok
+test physics::wave::tests::the_field_is_a_telegrapher_holon_and_the_staggered_tick_a_different_integrator ... ok
+test physics::wave::tests::the_midpoint_reaches_the_far_node_where_the_staggered_tick_does_not ... ok
+test physics::wave::tests::the_staggered_tick_is_its_holons_declared_word_and_keeps_the_staggered_energy ... ok
+test physics::wave::tests::the_strict_courant_condition_makes_the_staggered_energy_a_norm ... ok
+test physics::wave::tests::uniform_motion_radiates_nothing ... ok
+
+test result: ok. 20 passed; 0 failed; 1 ignored; 0 measured; 1524 filtered out; finished in 0.98s
+

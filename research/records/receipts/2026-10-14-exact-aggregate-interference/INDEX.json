@@ -1,0 +1,211 @@
+{
+  "extent": "Every packet payload except INDEX.json itself; record outside packet",
+  "payload_count": 41,
+  "payloads": [
+    {
+      "path": "ORIGINAL_BINDINGS.json",
+      "bytes": 11771,
+      "sha256": "d793e3265d2d401299584a3e7f4b6017c8c9fd7a8e16bcbb581ece53c0ceda5a"
+    },
+    {
+      "path": "OWNERSHIP.json",
+      "bytes": 696,
+      "sha256": "9a616eeedf8c45c501b537b3715d632558f23c3a288817d13175c63d62ef7cf4"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3120,
+      "sha256": "d083dedc5e1fe1e9a16064514b896b328bea5b672ae4ac75d6a4c8e962a01bbd"
+    },
+    {
+      "path": "SOURCE_RECIPE.json",
+      "bytes": 702,
+      "sha256": "09dd83558f1f19ca89f461c67296d3975ef5271525340ad66ecd80337532d15c"
+    },
+    {
+      "path": "TIMING_EXTENT.json",
+      "bytes": 1619,
+      "sha256": "8c9623eb4c62da4c272c2cea11b4b43ad8d93b97b427f22686b6d8319564802a"
+    },
+    {
+      "path": "final-source/interference.rs",
+      "bytes": 1909,
+      "sha256": "8a6e2a805cf75771309703b797e34f3a35e35509e1e9758f22797357cd5ec3c5"
+    },
+    {
+      "path": "final-source/tests.rs",
+      "bytes": 28777,
+      "sha256": "bf74fe21847398f2bdcc9dabd80f0e2b01e1f6a1277fbd11e4581c9539d2229e"
+    },
+    {
+      "path": "interference-v1/CONFIG.json",
+      "bytes": 1690,
+      "sha256": "2831f5496879fcad7a25a88c9e2c3def63b1794bcce9418e9271b8e7928dd3a3"
+    },
+    {
+      "path": "interference-v1/CPU_RESERVATION.json",
+      "bytes": 223,
+      "sha256": "220313d8f5ffa171dbf9efbdb367442e49844a7491f0bf3c58f3d9b753a00dbb"
+    },
+    {
+      "path": "interference-v1/PLAN.json",
+      "bytes": 1735,
+      "sha256": "b36c37f90ca0343a9d93e915a598aa60945d9e10d67f87beca4183c860a2aa00"
+    },
+    {
+      "path": "interference-v1/RESULT.json",
+      "bytes": 1195,
+      "sha256": "7165e10f7fe62452f59a27ec07a7fffc2a55403d46f3dafc3b48f8a4a92b16a6"
+    },
+    {
+      "path": "interference-v1/RUNNER.log",
+      "bytes": 1015,
+      "sha256": "c547152a0eca36b1a47c299ce82be134582531b91882e9bed57df79b35436644"
+    },
+    {
+      "path": "interference-v1/SOURCE.json",
+      "bytes": 47804,
+      "sha256": "4a7224cd3d2becfd18df3bc4f4ad81ea1d45ee8eb4e091cc155e79604b7f1e6f"
+    },
+    {
+      "path": "interference-v1/SOURCE.patch",
+      "bytes": 7094,
+      "sha256": "8aff6979abca1f358e27f18049c5341ebf9294fb8045b53a5d70128d18b4c38a"
+    },
+    {
+      "path": "interference-v1/check.log",
+      "bytes": 10736,
+      "sha256": "595e371f09dc73f13d1e42b33d3214dd087163eb8caa84d0385061d107462670"
+    },
+    {
+      "path": "interference-v1/run.py",
+      "bytes": 3791,
+      "sha256": "0323b712eea4ec3937df0f487ca87c89ac9f13be3ff35093d12dcf2b3bb4aace"
+    },
+    {
+      "path": "interference-v2/CONFIG.json",
+      "bytes": 1594,
+      "sha256": "38ec2507e9279e9945e48ce045213ff7557273d832669e361219f73f929bfaf0"
+    },
+    {
+      "path": "interference-v2/Gate.log",
+      "bytes": 1699224,
+      "sha256": "5e2f9cc86ad7a57148ab95e0adde80c49cb34470e99b8f2ee8313065373df9f9"
+    },
+    {
+      "path": "interference-v2/RESULT.json",
+      "bytes": 1700,
+      "sha256": "d9dbdaad2555f1d91bddc2f43c51b50b010f64e194afc4f6fd79bd8a3b21f2eb"
+    },
+    {
+      "path": "interference-v2/RUNNER.log",
+      "bytes": 833,
+      "sha256": "0f826b3dc0ee90eb6e804f2725f389f4216ace607e0e7d708380e8b342f7cdbb"
+    },
+    {
+      "path": "interference-v2/SOURCE.json",
+      "bytes": 47804,
+      "sha256": "1d43c887bdd09bc25a5ed41a55e38c7c38447d3c82d52bd996c121bacab3b3aa"
+    },
+    {
+      "path": "interference-v2/SOURCE.patch",
+      "bytes": 7123,
+      "sha256": "625ea60afbbe17a388f1275e6e7274fae92c478f5126efc815c17b41b8c7a1d8"
+    },
+    {
+      "path": "interference-v2/compile.log",
+      "bytes": 55652,
+      "sha256": "bcc4ec54d834a5d917d670fa85014e4a6205b3b66a51a1d59b8107baa7b004f9"
+    },
+    {
+      "path": "interference-v2/run.py",
+      "bytes": 4845,
+      "sha256": "43ca858e267232909559a278f6afed88e050686d5664814e06012f2750c06470"
+    },
+    {
+      "path": "interference-v2/wave_tests.log",
+      "bytes": 4324,
+      "sha256": "df6143fd9ef69d538b07708bff62adedd12507cb034988ddfb162ce4f5903d23"
+    },
+    {
+      "path": "interference-v3/ATLAS_ROW_PROPOSAL.tsv",
+      "bytes": 981,
+      "sha256": "f8b2f2cf01419b7cb34d71d76069e3aedf378ec504ed1580aad800f6ec5f4038"
+    },
+    {
+      "path": "interference-v3/BINARY_BINDING.json",
+      "bytes": 424,
+      "sha256": "6287a96b217e35bfa15078db6fcea7c6ea4928415c58ad8f84fb56d0053ab2a3"
+    },
+    {
+      "path": "interference-v3/CONFIG.json",
+      "bytes": 1875,
+      "sha256": "882b32c74bd7ae51b67b7b5556a025a7bb5843b36ebde2bd279906386e25f448"
+    },
+    {
+      "path": "interference-v3/CONTRACT.json",
+      "bytes": 983,
+      "sha256": "a980c6548a5bcb677c14007a690fd6b5e37a9ad52ef142e58b854240d0acc046"
+    },
+    {
+      "path": "interference-v3/CPU_RESERVATION.json",
+      "bytes": 176,
+      "sha256": "c269ea8c3fe7fb07cd1535c0120a0aaf8c82e04627c6ea0c03a07b452ed9b01d"
+    },
+    {
+      "path": "interference-v3/Gate.log",
+      "bytes": 1762953,
+      "sha256": "7e0bf449b241c90b9d0c7fd3aa1293c313da007d118f1e34cf3b22aedcc5b73a"
+    },
+    {
+      "path": "interference-v3/MEASUREMENT.json",
+      "bytes": 7393,
+      "sha256": "d9d3738e0d179196ea9a46f95b5915ef9531f9ddaaca022a52041f6a4bdf29e3"
+    },
+    {
+      "path": "interference-v3/RESULT.json",
+      "bytes": 2203,
+      "sha256": "cac91ff3fb07d44097376a1f8261682cc09450880cc0ee3dd28921c6d0a649ae"
+    },
+    {
+      "path": "interference-v3/RUNNER.log",
+      "bytes": 1207,
+      "sha256": "7d4811ea5584634a2136daf06c8094c941b14d88e0f470b2e1241b7dabaa24e6"
+    },
+    {
+      "path": "interference-v3/SOURCE.json",
+      "bytes": 230798,
+      "sha256": "32c70c022cb8dfbb5fb52372c633e62382a87365b3e4420d40d40c4d89483a9a"
+    },
+    {
+      "path": "interference-v3/SOURCE.patch",
+      "bytes": 7123,
+      "sha256": "625ea60afbbe17a388f1275e6e7274fae92c478f5126efc815c17b41b8c7a1d8"
+    },
+    {
+      "path": "interference-v3/SOURCE_CLOSURE_CORRECTION.json",
+      "bytes": 125417,
+      "sha256": "ca7fa13d009a75bc9d7cae77efa5dede5bcba24ffbd5caa80fa033dc9f4d67aa"
+    },
+    {
+      "path": "interference-v3/compile.log",
+      "bytes": 55652,
+      "sha256": "d8c0f8621ca76da247a2edd17ca7a4ade5b2e523bb334a475ef5ea637ae2866f"
+    },
+    {
+      "path": "interference-v3/run.py",
+      "bytes": 4845,
+      "sha256": "43ca858e267232909559a278f6afed88e050686d5664814e06012f2750c06470"
+    },
+    {
+      "path": "interference-v3/scaling.log",
+      "bytes": 1381,
+      "sha256": "35042346450f6775f5310fbd6f02db49c8b947cdfe8c36a90a77e849acec93f6"
+    },
+    {
+      "path": "interference-v3/wave_tests.log",
+      "bytes": 4324,
+      "sha256": "c85efbbcfc8a945a4beaa73b82b52df961a27012ffb3a6f25f085b8ce17c788a"
+    }
+  ]
+}

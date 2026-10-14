@@ -1,0 +1,33 @@
+{
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "owned_paths": [
+    "crates/holonics/src/physics/wave/interference.rs",
+    "crates/holonics/src/physics/wave/tests.rs"
+  ],
+  "source_root": "${WORKSPACE}/.local/coupled-probe-01a13886/interference-v1/source",
+  "source_manifest_sha256": "4a7224cd3d2becfd18df3bc4f4ad81ea1d45ee8eb4e091cc155e79604b7f1e6f",
+  "source_inventory_count": 406,
+  "inventory_not_compile_count": true,
+  "patch_sha256": "8aff6979abca1f358e27f18049c5341ebf9294fb8045b53a5d70128d18b4c38a",
+  "scope": "committedcanonicalbase plusexact2wavepaths; excludesactiveHNN/consolidationanduntrackedexamples",
+  "CPU": {
+    "threads": 2,
+    "affinity": [
+      2,
+      3
+    ],
+    "resident_reservation_bytes": 4294967296,
+    "per_child_address_space_bytes": 8589934592,
+    "reservation_basis": "ownpriorisolatedRustlibpeak2472156KiB;declared4GiBresident fitsabove measured2GiBpeak and mirrorsnativeproducermeasured4GiBbooking; no copiedunmeasured4GiBAScap"
+  },
+  "projection": {
+    "correctness": "unmeasuredchangedcleanpin; fixed120s firstRustdevelopmentbuild/test from prior isolatedequivalentlibrary69-131s withfreshbaseline/differenttestpartition, no boundsimplied",
+    "required_gate": "fixed180s eachstep, priorownGate106-108s complete; retainedactualtestedunits",
+    "scaling": "sixfinitecasesN16/64/256,dyadicandmixed denominators; completepairreferenceandreturnmatch; unmeasuredfixed60s, no largerpartition/limitretry"
+  },
+  "parallelism": "Nevercompilebesideconsolidationuntilnativeheadroom/declaredcapacityadmit; exclusivebenchmarkCPU2/3 aftertheirbookingsrelease ifpossible",
+  "ownership_messages": [
+    "bb59c1ec76af42afb2fcb507f4babd88",
+    "33bc138af15144b4ae3adcee9e121cf6"
+  ]
+}

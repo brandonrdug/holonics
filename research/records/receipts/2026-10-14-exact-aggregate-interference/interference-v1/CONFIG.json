@@ -1,0 +1,50 @@
+{
+  "source": "${WORKSPACE}/.local/coupled-probe-01a13886/interference-v1/source",
+  "target": "${WORKSPACE}/.local/coupled-probe-01a13886/interference-v1/target",
+  "source_manifest_sha256": "4a7224cd3d2becfd18df3bc4f4ad81ea1d45ee8eb4e091cc155e79604b7f1e6f",
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "threads": 2,
+  "cpu_affinity": [
+    2,
+    3
+  ],
+  "resident_reservation_bytes": 4294967296,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 120,
+  "projection": "Changedcleanbase+wave2 developmentcompile/test, fixed120s unmeasuredbound; priorownnativeWorld131s includedold fullWorldbody, currentnarrowwavepartition excludesit. No inheritedsourcegategrade/no limitraise.",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "physics::wave::",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ],
+  "coordination": {
+    "owner_messages": [
+      "bb59c1ec76af42afb2fcb507f4babd88",
+      "33bc138af15144b4ae3adcee9e121cf6"
+    ],
+    "native_gate_status": "released, RESULTexit0,102548195278ns; justread",
+    "consumer_prior_status": "released RESULT, laterclaimremainingpossible4GiB; reserveconservatively4GiBbesideour4",
+    "native_plus_own_resident_capacity_bytes": 8589934592,
+    "live_MemAvailable_bytes": 12260478976,
+    "ownaffinity": "2,3 disjointfromactiveconsumer0,1",
+    "job": "CPUcorrectnessonly; benchmarkseparate"
+  }
+}

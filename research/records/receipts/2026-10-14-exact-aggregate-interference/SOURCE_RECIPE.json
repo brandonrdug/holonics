@@ -1,0 +1,13 @@
+{
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "manifest": "interference-v3/SOURCE.json",
+  "manifest_sha256": "32c70c022cb8dfbb5fb52372c633e62382a87365b3e4420d40d40c4d89483a9a",
+  "override_paths": {
+    "crates/holonics/src/physics/wave/interference.rs": "final-source/interference.rs",
+    "crates/holonics/src/physics/wave/tests.rs": "final-source/tests.rs"
+  },
+  "recipe": "For each inventoried path read the retained Git base blob, except the two exact snapshot overrides; require the SHA-256 in SOURCE.json. The private run materialized only this inventory.",
+  "verified_all_inventory_against_recipe": true,
+  "inventory_count": 1290,
+  "inventory_is_not_compilation_count": true
+}

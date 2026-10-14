@@ -1,0 +1,228 @@
+{
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "source_manifest_sha256": "32c70c022cb8dfbb5fb52372c633e62382a87365b3e4420d40d40c4d89483a9a",
+  "source_inventory_count": 1290,
+  "inventory_not_compilation_count": true,
+  "patch_sha256": "625ea60afbbe17a388f1275e6e7274fae92c478f5126efc815c17b41b8c7a1d8",
+  "binary_sha256": "4f7f4098987a06ad30e1198c215b5c50069a838d9a401bb7cfa158a81eadb12a",
+  "correctness": {
+    "wave_pass": 20,
+    "wave_ignored_cost": 1,
+    "scaling_pass": 1,
+    "scaling_cases": 6,
+    "all_return_fields_equal": true,
+    "doctests_pass": 77,
+    "required_gate_pass": true
+  },
+  "stages": [
+    {
+      "stage": "compile",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "--no-run",
+        "--message-format=json"
+      ],
+      "exit": 0,
+      "elapsed_ns": 39573518103,
+      "peak_children_resident_KiB": 2317076,
+      "elapsed_ns_factorization": "3^2*7*628151081"
+    },
+    {
+      "stage": "wave_tests",
+      "command": [
+        "${WORKSPACE}/.local/coupled-probe-01a13886/interference-v3/CUSTODY/holonics-wave-tests",
+        "physics::wave::",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "elapsed_ns": 1006127751,
+      "peak_children_resident_KiB": 2317076,
+      "elapsed_ns_factorization": "3*335375917"
+    },
+    {
+      "stage": "Gate",
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ],
+      "exit": 0,
+      "elapsed_ns": 72396773847,
+      "peak_children_resident_KiB": 2317076,
+      "elapsed_ns_factorization": "3^2*2141*3757163"
+    },
+    {
+      "stage": "scaling",
+      "command": [
+        "${WORKSPACE}/.local/coupled-probe-01a13886/interference-v3/CUSTODY/holonics-wave-tests",
+        "physics::wave::tests::measure_interference_aggregate_scaling",
+        "--exact",
+        "--ignored",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "elapsed_ns": 481152157,
+      "peak_children_resident_KiB": 2317076,
+      "elapsed_ns_factorization": "23*2069*10111"
+    }
+  ],
+  "complete_job_ns": 114326793110,
+  "complete_job_ns_factorization": "2*5*8009*1427479",
+  "peak_cumulative_child_resident_KiB": 2317076,
+  "peak_factorization": "2^2*373*1553",
+  "scope": "Serial unoptimized host read; BigInt dependency optimized perworkspace; one read per declaredcase; CPU2affinity2,3,4GiBresidentbooking/8GiBAS; no GPU; current active HNN/consolidation excluded. Cost ordering contextbound; no timingdistribution/universalbound. Inputsetupsharedimmutableandchargedtoeachcomplete hypothetical reading; actual harness chargedseparately. Peak includescompilation, notbenchmark-onlyRSS.",
+  "semantics": "Crossaggregate signed Rat only, no individualpair API/callerdemand. Exactsubtractionreadexistingintensity+incoherent; publicsignature/coherent/phase laws unchanged. O(N) exactarithmetic operations, notuniformwalltime/bitbound.",
+  "cases": [
+    {
+      "paths": 16,
+      "reference_pairs": 120,
+      "setup_ns": 97572,
+      "aggregate_ns": 137989,
+      "pair_ns": 604212,
+      "aggregate_inclusive_ns": 235561,
+      "pair_inclusive_ns": 701784,
+      "return_bits": 80,
+      "family": "dyadic",
+      "equal": true,
+      "factorizations": {
+        "paths": "2^4",
+        "reference_pairs": "2^3*3*5",
+        "setup_ns": "2^2*3*47*173",
+        "aggregate_ns": "17*8117",
+        "pair_ns": "2^2*3*7*7193",
+        "aggregate_inclusive_ns": "103*2287",
+        "pair_inclusive_ns": "2^3*3^5*19^2",
+        "return_bits": "2^4*5"
+      },
+      "old_to_new_complete_ratio": "701784:235561"
+    },
+    {
+      "paths": 64,
+      "reference_pairs": 2016,
+      "setup_ns": 32361,
+      "aggregate_ns": 243235,
+      "pair_ns": 9983647,
+      "aggregate_inclusive_ns": 275596,
+      "pair_inclusive_ns": 10016008,
+      "return_bits": 83,
+      "family": "dyadic",
+      "equal": true,
+      "factorizations": {
+        "paths": "2^6",
+        "reference_pairs": "2^5*3^2*7",
+        "setup_ns": "3*7*23*67",
+        "aggregate_ns": "5*48647",
+        "pair_ns": "829*12043",
+        "aggregate_inclusive_ns": "2^2*68899",
+        "pair_inclusive_ns": "2^3*173*7237",
+        "return_bits": "83"
+      },
+      "old_to_new_complete_ratio": "10016008:275596"
+    },
+    {
+      "paths": 256,
+      "reference_pairs": 32640,
+      "setup_ns": 137547,
+      "aggregate_ns": 1034148,
+      "pair_ns": 153610878,
+      "aggregate_inclusive_ns": 1171695,
+      "pair_inclusive_ns": 153748425,
+      "return_bits": 82,
+      "family": "dyadic",
+      "equal": true,
+      "factorizations": {
+        "paths": "2^8",
+        "reference_pairs": "2^7*3*5*17",
+        "setup_ns": "3^2*17*29*31",
+        "aggregate_ns": "2^2*3*86179",
+        "pair_ns": "2*3*17*43*35023",
+        "aggregate_inclusive_ns": "3*5*7*11159",
+        "pair_inclusive_ns": "3*5^2*17*120587",
+        "return_bits": "2*41"
+      },
+      "old_to_new_complete_ratio": "153748425:1171695"
+    },
+    {
+      "paths": 16,
+      "reference_pairs": 120,
+      "setup_ns": 12112,
+      "aggregate_ns": 142047,
+      "pair_ns": 1159963,
+      "aggregate_inclusive_ns": 154159,
+      "pair_inclusive_ns": 1172075,
+      "return_bits": 229,
+      "family": "mixed",
+      "equal": true,
+      "factorizations": {
+        "paths": "2^4",
+        "reference_pairs": "2^3*3*5",
+        "setup_ns": "2^4*757",
+        "aggregate_ns": "3^3*5261",
+        "pair_ns": "7*165709",
+        "aggregate_inclusive_ns": "154159",
+        "pair_inclusive_ns": "5^2*173*271",
+        "return_bits": "229"
+      },
+      "old_to_new_complete_ratio": "1172075:154159"
+    },
+    {
+      "paths": 64,
+      "reference_pairs": 2016,
+      "setup_ns": 42650,
+      "aggregate_ns": 563125,
+      "pair_ns": 17940385,
+      "aggregate_inclusive_ns": 605775,
+      "pair_inclusive_ns": 17983035,
+      "return_bits": 220,
+      "family": "mixed",
+      "equal": true,
+      "factorizations": {
+        "paths": "2^6",
+        "reference_pairs": "2^5*3^2*7",
+        "setup_ns": "2*5^2*853",
+        "aggregate_ns": "5^4*17*53",
+        "pair_ns": "5*3588077",
+        "aggregate_inclusive_ns": "3*5^2*41*197",
+        "pair_inclusive_ns": "3^2*5*7*57089",
+        "return_bits": "2^2*5*11"
+      },
+      "old_to_new_complete_ratio": "17983035:605775"
+    },
+    {
+      "paths": 256,
+      "reference_pairs": 32640,
+      "setup_ns": 167573,
+      "aggregate_ns": 2231110,
+      "pair_ns": 287244355,
+      "aggregate_inclusive_ns": 2398683,
+      "pair_inclusive_ns": 287411928,
+      "return_bits": 215,
+      "family": "mixed",
+      "equal": true,
+      "factorizations": {
+        "paths": "2^8",
+        "reference_pairs": "2^7*3*5*17",
+        "setup_ns": "7*37*647",
+        "aggregate_ns": "2*5*7*31873",
+        "pair_ns": "5*23^2*131*829",
+        "aggregate_inclusive_ns": "3*7*17*6719",
+        "pair_inclusive_ns": "2^3*3*17*704441",
+        "return_bits": "5*43"
+      },
+      "old_to_new_complete_ratio": "287411928:2398683"
+    }
+  ],
+  "source_unchanged": true,
+  "CPU_reservation_status": "released",
+  "preserved_failures": [
+    "V2Gate missingnotebookRustsourceclosure (examples/exteriorguard), correctedinV3 withsamebounds. V1referencehelper correctedtooperation-for-operation oldbaselinebeforeanytiming; V1receiptsremain."
+  ],
+  "no_athena_or_hnn_speed_claim": true
+}

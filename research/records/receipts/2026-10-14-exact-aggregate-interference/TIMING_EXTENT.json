@@ -1,0 +1,45 @@
+{
+  "stages": [
+    {
+      "stage": "compile",
+      "wall_ns": 39573518103,
+      "fixed_deadline_seconds": 120,
+      "measured_to_fixed_deadline": "13191172701/40000000000",
+      "ratio_denotes": "exterior elapsed / fixed deadline; agent-inferred projection bounds were not certified per-unit upper bounds",
+      "exit": 0
+    },
+    {
+      "stage": "wave_tests",
+      "wall_ns": 1006127751,
+      "fixed_deadline_seconds": 60,
+      "measured_to_fixed_deadline": "335375917/20000000000",
+      "ratio_denotes": "exterior elapsed / fixed deadline; agent-inferred projection bounds were not certified per-unit upper bounds",
+      "exit": 0
+    },
+    {
+      "stage": "Gate",
+      "wall_ns": 72396773847,
+      "fixed_deadline_seconds": 180,
+      "measured_to_fixed_deadline": "8044085983/20000000000",
+      "ratio_denotes": "exterior elapsed / fixed deadline; agent-inferred projection bounds were not certified per-unit upper bounds",
+      "exit": 0
+    },
+    {
+      "stage": "scaling",
+      "wall_ns": 481152157,
+      "fixed_deadline_seconds": 60,
+      "measured_to_fixed_deadline": "481152157/60000000000",
+      "ratio_denotes": "exterior elapsed / fixed deadline; agent-inferred projection bounds were not certified per-unit upper bounds",
+      "exit": 0
+    }
+  ],
+  "complete_wrapper_ns": 114326793110,
+  "sum_stage_ns": 113457571858,
+  "wrapper_remainder_ns": 869221252,
+  "child_peak_KiB": 2317076,
+  "peak_extent": "cumulative including compilation, not benchmark-only RSS",
+  "cost_executions": 1,
+  "cases": 6,
+  "no_timeout_or_limit_raise": true,
+  "active_source_union_tested": false
+}

@@ -1,0 +1,7 @@
+{
+  "built": "${WORKSPACE}/.local/coupled-probe-01a13886/interference-v3/target/debug/deps/holonics-8e112ef085be1452",
+  "executed": "${WORKSPACE}/.local/coupled-probe-01a13886/interference-v3/CUSTODY/holonics-wave-tests",
+  "sha256": "4f7f4098987a06ad30e1198c215b5c50069a838d9a401bb7cfa158a81eadb12a",
+  "compile_only": true,
+  "source_manifest_sha256": "32c70c022cb8dfbb5fb52372c633e62382a87365b3e4420d40d40c4d89483a9a"
+}

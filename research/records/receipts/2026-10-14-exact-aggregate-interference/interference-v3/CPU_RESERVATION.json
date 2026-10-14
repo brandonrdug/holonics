@@ -1,0 +1,1 @@
+{"status": "released", "threads": 2, "resident_reservation_bytes": 4294967296, "AS_bytes": 8589934592, "headroom_bytes": 12874133504, "affinity": [2, 3], "no_GPU_lease": true}

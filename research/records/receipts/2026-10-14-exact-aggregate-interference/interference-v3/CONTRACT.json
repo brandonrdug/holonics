@@ -1,0 +1,21 @@
+{
+  "return_fields": [
+    "coherent GaussianRat",
+    "intensity Rat",
+    "incoherent Rat",
+    "aggregate cross Rat"
+  ],
+  "individual_pairs_exposed": false,
+  "direct_in_repository_callers": "physics/wave/tests.rs only, fullrepo rg interfere verified",
+  "semantic_identity_owner": "lean/Holonics/Physics/Wave/Interference.lean:cross_is_the_difference",
+  "public_signature_changed": false,
+  "arithmetic": "existing unbounded GaussianRat/Rat; no float/fixedwidthintermediate/grainchange",
+  "v1_to_v2": "Only testpairreferenceoperationorderchanged before timing; production identical",
+  "owned_paths": [
+    "crates/holonics/src/physics/wave/interference.rs",
+    "crates/holonics/src/physics/wave/tests.rs"
+  ],
+  "actual_v2_binary_sha256": "4f7f4098987a06ad30e1198c215b5c50069a838d9a401bb7cfa158a81eadb12a",
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "scope": "Component optimization, no HNN/Athena caller or globalintelligence/compression/performance claim"
+}

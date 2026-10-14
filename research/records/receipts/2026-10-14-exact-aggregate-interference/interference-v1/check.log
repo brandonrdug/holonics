@@ -1,0 +1,178 @@
+command ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--lib", "physics::wave::", "--", "--nocapture", "--test-threads=1"]
+   Compiling autocfg v1.5.1
+   Compiling proc-macro2 v1.0.107
+   Compiling crossbeam-utils v0.8.23
+   Compiling num-traits v0.2.19
+   Compiling crossbeam-epoch v0.9.21
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling num-integer v0.1.46
+   Compiling syn v3.0.3
+   Compiling thiserror v2.0.19
+   Compiling num-bigint v0.4.8
+   Compiling thiserror-impl v2.0.19
+   Compiling either v1.18.0
+   Compiling rayon v1.12.0
+   Compiling num-rational v0.4.2
+   Compiling holonics v0.1.0 (${WORKSPACE}/.local/coupled-probe-01a13886/interference-v1/source/crates/holonics)
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7368:14
+     |
+7368 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8110:51
+     |
+8110 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8221:47
+     |
+8221 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8221:57
+     |
+8221 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `n2`
+   --> crates/holonics/src/hnn/physical/contact/../../../../tests/native_physical_cohort.rs:560:9
+    |
+560 |     let n2 = b.declared_contact_steps(r2).unwrap();
+    |         ^^ help: if this is intentional, prefix it with an underscore: `_n2`
+
+warning: unused variable: `run`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:143:16
+    |
+143 |     let (next, run) = held
+    |                ^^^ help: if this is intentional, prefix it with an underscore: `_run`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:888:9
+    |
+888 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1146:22
+     |
+1146 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3371:52
+     |
+3371 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:589:9
+    |
+589 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:625:38
+    |
+625 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4257:5
+     |
+4257 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4269:1
+     |
+4269 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `extent` is never used
+   --> crates/holonics/src/hnn/reference/section_binding.rs:178:19
+    |
+ 25 | impl SectionSourceBinding {
+    | ------------------------- method in this implementation
+...
+178 |     pub(crate) fn extent(&self) -> usize {
+    |                   ^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:813:5
+    |
+813 |     drop(observe);
+    |     ^^^^^-------^
+    |          |
+    |          argument has type `{closure@crates/holonics/src/hnn/word/variation/integral/tests.rs:708:23: 708:71}`
+    |
+    = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+    |
+813 -     drop(observe);
+813 +     let _ = observe;
+    |
+
+warning: `holonics` (lib test) generated 15 warnings (run `cargo fix --lib -p holonics --tests` to apply 12 suggestions)
+    Finished `test` profile [unoptimized] target(s) in 39.01s
+     Running unittests src/lib.rs (${WORKSPACE}/.local/coupled-probe-01a13886/interference-v1/target/debug/deps/holonics-8e112ef085be1452)
+
+running 21 tests
+test physics::wave::continuation::repeated_wave_material_returns_preserve_charge_flux_and_continue_the_native_joint_law ... WAVE_RETURN reached_charge_flux=[Ratio { numer: 16728002, denom: 9988095 }, Ratio { numer: -29518, denom: 25545 }, Ratio { numer: 33536612, denom: 9988095 }, Ratio { numer: 175529, denom: 51221 }, Ratio { numer: -340982, denom: 51221 }]
+WAVE_RETURN old_voltage_current=WaveState { voltage: [Ratio { numer: 8364001, denom: 9988095 }, Ratio { numer: -14759, denom: 25545 }, Ratio { numer: 16768306, denom: 9988095 }], current: [Ratio { numer: 175529, denom: 153663 }, Ratio { numer: -340982, denom: 153663 }] }
+WAVE_RETURN successor_voltage_current=WaveState { voltage: [Ratio { numer: 16728002, denom: 29964285 }, Ratio { numer: -29518, denom: 76635 }, Ratio { numer: 33536612, denom: 29964285 }], current: [Ratio { numer: 175529, denom: 102442 }, Ratio { numer: -170491, denom: 51221 }] }
+WAVE_RETURN storage_work=79508771418983/23473421583300 next_charge_flux=[Ratio { numer: 90924930430, denom: 75376157727 }, Ratio { numer: 27786698, denom: 193769043 }, Ratio { numer: 184468298764, denom: 75376157727 }, Ratio { numer: 71512947, denom: 19924969 }, Ratio { numer: -138301594, denom: 19924969 }] next_cumulative_reading=79597767941/75376157727
+WAVE_RETURN next_balance_residual=0
+WAVE_RETURN second_reached_charge_flux=[Ratio { numer: 90924930430, denom: 75376157727 }, Ratio { numer: 27786698, denom: 193769043 }, Ratio { numer: 184468298764, denom: 75376157727 }, Ratio { numer: 71512947, denom: 19924969 }, Ratio { numer: -138301594, denom: 19924969 }] second_voltage_current=WaveState { voltage: [Ratio { numer: 45462465215, denom: 75376157727 }, Ratio { numer: 13893349, denom: 193769043 }, Ratio { numer: 92234149382, denom: 75376157727 }], current: [Ratio { numer: 23837649, denom: 19924969 }, Ratio { numer: -138301594, denom: 59774907 }] }
+WAVE_RETURN second_storage_work=-101502855539655914550775/22726260614742327226116 second_next_charge_flux=[Ratio { numer: 218910549666749546, denom: 250954741370753355 }, Ratio { numer: 1671858590914, denom: 1649943401145 }, Ratio { numer: 450354068908740836, denom: 250954741370753355 }, Ratio { numer: 3721769641001, denom: 1020576837149 }, Ratio { numer: -7280737553298, denom: 1020576837149 }] second_next_cumulative_reading=373273292932769236/250954741370753355
+WAVE_RETURN second_next_balance_residual=0
+ok
+test physics::wave::tests::a_change_moves_at_most_one_cell_per_tick ... ok
+test physics::wave::tests::a_tick_is_the_discretized_telegrapher_law ... ok
+test physics::wave::tests::beyond_the_courant_bound_the_staggered_energy_is_not_a_norm ... ok
+test physics::wave::tests::every_tick_balances_its_energy_exactly ... ok
+test physics::wave::tests::leakage_only_removes_energy ... ok
+test physics::wave::tests::loss_damps_the_front_but_never_speeds_it ... ok
+test physics::wave::tests::measure_interference_aggregate_scaling ... ignored, bounded CPU scaling measurement; requires an isolated target and resource booking
+test physics::wave::tests::only_the_change_of_the_source_propagates ... ok
+test physics::wave::tests::only_the_coherent_receiver_reads_relative_phase ... ok
+test physics::wave::tests::opposite_amplitudes_cancel_before_the_intensity_is_read ... ok
+test physics::wave::tests::the_aggregate_return_keeps_large_exact_amplitudes ... ok
+test physics::wave::tests::the_aggregate_return_matches_exact_pair_enumeration ... ok
+test physics::wave::tests::the_coherent_intensity_is_not_a_function_of_the_incoherent_reading ... ok
+test physics::wave::tests::the_coherent_intensity_is_the_incoherent_reading_plus_the_cross_terms ... ok
+test physics::wave::tests::the_courant_condition_bounds_the_staggered_energy_below ... ok
+test physics::wave::tests::the_field_is_a_telegrapher_holon_and_the_staggered_tick_a_different_integrator ... ok
+test physics::wave::tests::the_midpoint_reaches_the_far_node_where_the_staggered_tick_does_not ... ok
+test physics::wave::tests::the_staggered_tick_is_its_holons_declared_word_and_keeps_the_staggered_energy ... ok
+test physics::wave::tests::the_strict_courant_condition_makes_the_staggered_energy_a_norm ... ok
+test physics::wave::tests::uniform_motion_radiates_nothing ... ok
+
+test result: ok. 20 passed; 0 failed; 1 ignored; 0 measured; 1524 filtered out; finished in 1.01s
+
+unit_completed {"command": ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--lib", "physics::wave::", "--", "--nocapture", "--test-threads=1"], "exit": 0, "elapsed_ns": 40103624995}

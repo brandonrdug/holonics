@@ -1,0 +1,165 @@
+diff --git a/crates/holonics/src/physics/wave/interference.rs b/crates/holonics/src/physics/wave/interference.rs
+index 378441387..6cb068e8b 100644
+--- a/crates/holonics/src/physics/wave/interference.rs
++++ b/crates/holonics/src/physics/wave/interference.rs
+@@ -6,9 +6,7 @@
+ //! ([`crate::holon::parametron::Carrier::as_gaussian`]); a joint phase leaves every coherent
+ //! intensity unchanged (Lean `Physics/Wave/Interference.common_phase_invariant`).
+ 
+-use num_traits::Zero;
+-
+-use crate::ratio::{GaussianRat, Rat, integer};
++use crate::ratio::{GaussianRat, Rat};
+ 
+ /// [definition] **An interference return**: the coherent join, its intensity, the incoherent
+ /// reading (intensities first) and the cross terms that separate them.
+@@ -25,23 +23,20 @@ pub struct Interference {
+ }
+ 
+ /// [proved-derived; implemented-exact] **Join the amplitudes, then read.** Lean
+-/// `Physics/Wave/Interference.intensity_eq`: `intensity = incoherent + cross`, each term computed
+-/// on its own.
++/// `Physics/Wave/Interference.cross_is_the_difference`: the aggregate cross term is
++/// `intensity − incoherent`. [agent-inferred] This return has no individual pair readings,
++/// so the two exact sums suffice; rational bit growth still belongs to their cost.
+ pub fn interfere(amplitudes: &[GaussianRat]) -> Interference {
+     let coherent = amplitudes
+         .iter()
+         .fold(GaussianRat::zero(), |sum, amplitude| sum.add(amplitude));
+-    let incoherent = amplitudes.iter().map(GaussianRat::norm_sq).sum();
+-    let mut pairs = Rat::zero();
+-    for (k, later) in amplitudes.iter().enumerate() {
+-        for earlier in &amplitudes[..k] {
+-            pairs += earlier.conj().mul(later).re;
+-        }
+-    }
++    let incoherent: Rat = amplitudes.iter().map(GaussianRat::norm_sq).sum();
++    let intensity = coherent.norm_sq();
++    let cross = &intensity - &incoherent;
+     Interference {
+-        intensity: coherent.norm_sq(),
++        intensity,
+         coherent,
+         incoherent,
+-        cross: integer(2) * pairs,
++        cross,
+     }
+ }
+diff --git a/crates/holonics/src/physics/wave/tests.rs b/crates/holonics/src/physics/wave/tests.rs
+index 260f26aa6..29299deaf 100644
+--- a/crates/holonics/src/physics/wave/tests.rs
++++ b/crates/holonics/src/physics/wave/tests.rs
+@@ -41,6 +41,113 @@ fn support(state: &WaveState) -> (Vec<usize>, Vec<usize>) {
+ // Interference
+ // ---------------------------------------------------------------------------------------------
+ 
++/// The original pair reading, independent of the aggregate subtraction used by the consumer.
++fn pair_interference(paths: &[GaussianRat]) -> Interference {
++    let mut coherent = GaussianRat::zero();
++    let mut incoherent = integer(0);
++    let mut cross = integer(0);
++    for (k, later) in paths.iter().enumerate() {
++        coherent = coherent.add(later);
++        incoherent += later.norm_sq();
++        for earlier in &paths[..k] {
++            cross += integer(2) * earlier.conj().mul(later).re;
++        }
++    }
++    Interference {
++        intensity: coherent.norm_sq(),
++        coherent,
++        incoherent,
++        cross,
++    }
++}
++
++/// Empty and singleton joins, complex rational paths, cancellation and growing denominators
++/// preserve every field of the independently enumerated pair reading.
++#[test]
++fn the_aggregate_return_matches_exact_pair_enumeration() {
++    let mut paths = Vec::new();
++    assert_eq!(interfere(&paths), pair_interference(&paths));
++    for k in 0_i64..24 {
++        let next = GaussianRat::new(rat(k - 11, k + 2), rat(7 - k, 2 * k + 3));
++        paths.push(next.clone());
++        assert_eq!(interfere(&paths), pair_interference(&paths));
++        paths.push(next.neg());
++        assert_eq!(interfere(&paths), pair_interference(&paths));
++    }
++    assert!(interfere(&paths).coherent.is_zero());
++    assert!(interfere(&paths).cross < integer(0));
++}
++
++/// The identity operates on the arbitrary-precision rational carrier, including cancellation
++/// across values wider than a machine integer; it introduces no bounded intermediate.
++#[test]
++fn the_aggregate_return_keeps_large_exact_amplitudes() {
++    let huge = num_bigint::BigInt::one() << 160_usize;
++    let path = GaussianRat::new(
++        Rat::new(&huge + 1, &huge - 1),
++        Rat::new(&huge - 3, &huge + 5),
++    );
++    let paths = [
++        path.clone(),
++        path.neg(),
++        path.mul(&Carrier::at(&rat(3, 7)).as_gaussian()),
++    ];
++    assert_eq!(interfere(&paths), pair_interference(&paths));
++    assert!(paths[0].re.numer().bits() > u64::from(u128::BITS));
++}
++
++/// Complete exact returns on two declared finite amplitude families. This is a bounded
++/// exterior cost reading, not a universal bound on rational bit complexity.
++#[test]
++#[ignore = "bounded CPU scaling measurement; requires an isolated target and resource booking"]
++fn measure_interference_aggregate_scaling() {
++    use std::{hint::black_box, time::Instant};
++    for (family, denominators) in [
++        ("dyadic", [16, 32, 16, 32, 16]),
++        ("mixed", [3, 5, 7, 11, 13]),
++    ] {
++        for count in [16_usize, 64, 256] {
++            let setup = Instant::now();
++            let paths: Vec<_> = (0..count)
++                .map(|k| {
++                    let k = i64::try_from(k).expect("a declared bounded path count");
++                    GaussianRat::new(
++                        rat(k % 7 - 3, denominators[k as usize % denominators.len()]),
++                        rat(
++                            (5 * k) % 11 - 5,
++                            denominators[(k as usize + 1) % denominators.len()],
++                        ),
++                    )
++                })
++                .collect();
++            let setup_ns = setup.elapsed().as_nanos();
++            let start = Instant::now();
++            let actual = black_box(interfere(black_box(&paths)));
++            let aggregate_ns = start.elapsed().as_nanos();
++            let start = Instant::now();
++            let reference = black_box(pair_interference(black_box(&paths)));
++            let pair_ns = start.elapsed().as_nanos();
++            assert_eq!(actual, reference);
++            let return_bits: u64 = [
++                &actual.coherent.re,
++                &actual.coherent.im,
++                &actual.intensity,
++                &actual.incoherent,
++                &actual.cross,
++            ]
++            .iter()
++            .map(|x| x.numer().bits() + x.denom().bits() + 1)
++            .sum();
++            println!(
++                "interference_scale family={family} paths={count} reference_pairs={} setup_ns={setup_ns} aggregate_ns={aggregate_ns} pair_ns={pair_ns} aggregate_inclusive_ns={} pair_inclusive_ns={} return_bits={return_bits} equal=true",
++                count * (count - 1) / 2,
++                setup_ns + aggregate_ns,
++                setup_ns + pair_ns
++            );
++        }
++    }
++}
++
+ /// `Physics/Wave/Interference.intensity_eq`: `|Σu|² = Σ|u|² + 2 Re Σ_(j<k) ū_j u_k`.
+ #[test]
+ fn the_coherent_intensity_is_the_incoherent_reading_plus_the_cross_terms() {

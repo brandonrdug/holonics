@@ -1,0 +1,22 @@
+{
+  "scope": [
+    "crates/holonics/src/physics/wave/interference.rs",
+    "crates/holonics/src/physics/wave/tests.rs"
+  ],
+  "native_producer_agreed_before_edit": true,
+  "consumer_agreed_before_edit": true,
+  "agreement_message_ids": [
+    "bb59c1ec76af42afb2fcb507f4babd88",
+    "33bc138af15144b4ae3adcee9e121cf6"
+  ],
+  "protected_work": [
+    "active native physical derivatives",
+    "consumer Reference/consolidation/mutual",
+    "canonical Git transaction"
+  ],
+  "Git_writes": false,
+  "new_worktree": false,
+  "paid_or_GPU_execution": false,
+  "resources_released": true,
+  "atlas_row": "proposal only; shared atlas untouched; canonical owner may integrate qualified row with source"
+}

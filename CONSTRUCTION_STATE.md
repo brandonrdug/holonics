@@ -17,6 +17,16 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 14 exact aggregate interference return.** The existing cross term now reads
+the proved exact difference between coherent and incoherent intensities; all returned fields
+retain original pair-enumeration values. Independent20wave controls,6finite matched cases
+and Gate77 pass on the exact two-file/base48f source. Aggregate input setup+return is shorter
+in each declared unoptimized host case; no Athena/HNN, memory or universal bit-cost claim.
+The1290-path manifest is a source inventory, not compile count. Historical wrapper readings
+end before final postflight and omit initial preflight; missing elapsed time is unmeasured.
+Original packet/failed V2 Gate and accepted readings stay exact, with an explicit timing note.
+See [the record](research/records/2026-10-14_THE_AGGREGATE_INTERFERENCE_RETURN_READS_ITS_EXACT_DIFFERENCE.md).
+
 **October 14 bounded local constitutive response and publication.** Exact source d5fd7f53
 joins the nine consumer and two numerical owners. Live V7 records22 controls and example
 build PASS; identical-source GateV2 workspace/lints/all77doctests PASS. The corrected native

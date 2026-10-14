@@ -1,0 +1,9 @@
+stage_begin compile
+stage_terminal {"stage": "compile", "command": ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--lib", "--no-run", "--message-format=json"], "exit": 0, "elapsed_ns": 39573518103, "peak_children_resident_KiB": 2317076}
+stage_begin wave_tests
+stage_terminal {"stage": "wave_tests", "command": ["${WORKSPACE}/.local/coupled-probe-01a13886/interference-v3/CUSTODY/holonics-wave-tests", "physics::wave::", "--nocapture", "--test-threads=1"], "exit": 0, "elapsed_ns": 1006127751, "peak_children_resident_KiB": 2317076}
+stage_begin Gate
+stage_terminal {"stage": "Gate", "command": ["bash", "tools/gate.sh"], "exit": 0, "elapsed_ns": 72396773847, "peak_children_resident_KiB": 2317076}
+stage_begin scaling
+stage_terminal {"stage": "scaling", "command": ["${WORKSPACE}/.local/coupled-probe-01a13886/interference-v3/CUSTODY/holonics-wave-tests", "physics::wave::tests::measure_interference_aggregate_scaling", "--exact", "--ignored", "--nocapture", "--test-threads=1"], "exit": 0, "elapsed_ns": 481152157, "peak_children_resident_KiB": 2317076}
+result {"stages": [["compile", 0], ["wave_tests", 0], ["Gate", 0], ["scaling", 0]], "elapsed_ns": 114326793110, "source_unchanged": true}

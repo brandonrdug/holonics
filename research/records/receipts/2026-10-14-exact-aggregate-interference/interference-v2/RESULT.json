@@ -1,0 +1,61 @@
+{
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "source_manifest_sha256": "1d43c887bdd09bc25a5ed41a55e38c7c38447d3c82d52bd996c121bacab3b3aa",
+  "stages": [
+    {
+      "stage": "compile",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "--no-run",
+        "--message-format=json"
+      ],
+      "exit": 0,
+      "elapsed_ns": 37808387231,
+      "peak_children_resident_KiB": 2362316
+    },
+    {
+      "stage": "wave_tests",
+      "command": [
+        "${WORKSPACE}/.local/coupled-probe-01a13886/interference-v2/CUSTODY/holonics-wave-tests",
+        "physics::wave::",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "elapsed_ns": 988333284,
+      "peak_children_resident_KiB": 2362316
+    },
+    {
+      "stage": "Gate",
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ],
+      "exit": 1,
+      "elapsed_ns": 75883031947,
+      "peak_children_resident_KiB": 2362316
+    }
+  ],
+  "elapsed_ns": 115007107898,
+  "peak_children_resident_KiB": 2362316,
+  "source_unchanged": true,
+  "binary_sha256": "4f7f4098987a06ad30e1198c215b5c50069a838d9a401bb7cfa158a81eadb12a",
+  "logs": {
+    "compile": "a46a8aafe3098798c38c1ccfd96ea23807e8516eaf513a396abea457f339e873",
+    "wave_tests": "df6143fd9ef69d538b07708bff62adedd12507cb034988ddfb162ce4f5903d23",
+    "Gate": "71723eb74f93b239f2bb438186be373f70173f69972ffa22bdde5bdfd3e919ff"
+  },
+  "scope": "committedbase+exacttwoownedwavefiles only; nocurrentHNN/consolidationunion verdict",
+  "CPU_affinity": [
+    2,
+    3
+  ],
+  "resident_reservation_bytes": 4294967296,
+  "AS_bytes": 8589934592
+}

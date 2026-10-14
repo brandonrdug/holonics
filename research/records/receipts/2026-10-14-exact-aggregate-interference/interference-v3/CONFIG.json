@@ -1,0 +1,36 @@
+{
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "source": "${WORKSPACE}/.local/coupled-probe-01a13886/interference-v3/source",
+  "target": "${WORKSPACE}/.local/coupled-probe-01a13886/interference-v3/target",
+  "source_manifest_sha256": "32c70c022cb8dfbb5fb52372c633e62382a87365b3e4420d40d40c4d89483a9a",
+  "threads": 2,
+  "cpu_affinity": [
+    2,
+    3
+  ],
+  "resident_reservation_bytes": 4294967296,
+  "address_space_bytes": 8589934592,
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "deadlines_seconds": {
+    "compile": 120,
+    "wave_tests": 60,
+    "Gate": 180,
+    "scaling": 60
+  },
+  "projection": {
+    "compile": "priorv1complete40103624995ns incltests; finalreferencehelperonechange, fixed120s",
+    "wave_tests": "priorv1Rusttestbody1.01s exteriorrounded; changedreferencework<=oldquadorder; fixed60s, no exactupperinferred",
+    "Gate": "priorownfullGate106-108s; cleanstablebase+twoownedwaves only, fixed180swholeGate",
+    "scaling": "sixfinitecasesN16/64/256 twoarithmeticfamilies; unmeasurednewfinitepartition fixed60s; correctnessbeforetiming; no universalrate bound"
+  },
+  "target_reuse": "ownv1 isolatedtargetreflink only, detachedbeforelaunch; newpath+source fingerprint forcesactualnecessaryrebuild; ownsource/binaryidentitybound",
+  "coexisting_known_reservations": "producerGatecompleted; consumerconsolidation resident4GiB/CPU0,1; ours4GiB/CPU2,3 disjoint, capacity/headroomreread",
+  "correction": "V2GatefailedbecausefreezeomittedtrackednotebookRustmodules includedbyexamplesanddoctests. V3addsALLbase-trackedRust/Toml/lockinventory assourceclosure; wave2bytes unchanged, failurespreserved. Same120/60/180/60deadlines, resident4GiB/AS8GiB/CPU2; no limitraise."
+}

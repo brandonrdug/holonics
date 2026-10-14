@@ -311,6 +311,13 @@ Broader68byte/PreviewWork and withheld startup failures remain incomplete; deriv
 resource budgets and validate that new wrapper at its own source pin. Useful output, generated
 cold, World/device lowering, performance and whole-library regression are not established.
 
+The disjoint [exact aggregate interference return](../../research/records/2026-10-14_THE_AGGREGATE_INTERFERENCE_RETURN_READS_ITS_EXACT_DIFFERENCE.md)
+has independently accepted source/20wave controls/Gate77 and six finite setup+return orderings.
+It consumes the existing Lean difference identity without individual-pair payload or new
+formal run. Qualify all historical wrapper labels as pre-final-postflight spans, keep original
+readings and failed source-closure Gate, and infer no HNN/Athena or general performance grade.
+The grain/contact integration and investigative policy remain separate source scopes.
+
 The exact d5fd7f53 [local-response source association](../../research/records/receipts/2026-10-14-local-response-integration/README.md)
 joins its native numerical carry owner and actual Resident publisher/consumer under the
 source-matched liveV7 controls/build and GateV2 acceptance. One genuine saved61→62 passage

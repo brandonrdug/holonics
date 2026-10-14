@@ -6,9 +6,7 @@
 //! ([`crate::holon::parametron::Carrier::as_gaussian`]); a joint phase leaves every coherent
 //! intensity unchanged (Lean `Physics/Wave/Interference.common_phase_invariant`).
 
-use num_traits::Zero;
-
-use crate::ratio::{GaussianRat, Rat, integer};
+use crate::ratio::{GaussianRat, Rat};
 
 /// [definition] **An interference return**: the coherent join, its intensity, the incoherent
 /// reading (intensities first) and the cross terms that separate them.
@@ -25,23 +23,20 @@ pub struct Interference {
 }
 
 /// [proved-derived; implemented-exact] **Join the amplitudes, then read.** Lean
-/// `Physics/Wave/Interference.intensity_eq`: `intensity = incoherent + cross`, each term computed
-/// on its own.
+/// `Physics/Wave/Interference.cross_is_the_difference`: the aggregate cross term is
+/// `intensity − incoherent`. [agent-inferred] This return has no individual pair readings,
+/// so the two exact sums suffice; rational bit growth still belongs to their cost.
 pub fn interfere(amplitudes: &[GaussianRat]) -> Interference {
     let coherent = amplitudes
         .iter()
         .fold(GaussianRat::zero(), |sum, amplitude| sum.add(amplitude));
-    let incoherent = amplitudes.iter().map(GaussianRat::norm_sq).sum();
-    let mut pairs = Rat::zero();
-    for (k, later) in amplitudes.iter().enumerate() {
-        for earlier in &amplitudes[..k] {
-            pairs += earlier.conj().mul(later).re;
-        }
-    }
+    let incoherent: Rat = amplitudes.iter().map(GaussianRat::norm_sq).sum();
+    let intensity = coherent.norm_sq();
+    let cross = &intensity - &incoherent;
     Interference {
-        intensity: coherent.norm_sq(),
+        intensity,
         coherent,
         incoherent,
-        cross: integer(2) * pairs,
+        cross,
     }
 }
