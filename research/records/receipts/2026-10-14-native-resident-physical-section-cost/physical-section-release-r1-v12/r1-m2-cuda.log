@@ -1,0 +1,10 @@
+
+running 1 test
+test hnn::conditional_columns::native_tests::native_physical_section_inclusive_profile ... PHYSICAL_PROFILE arm=cuda matches=2 parameters=96 states=82 sections=2 full_ticks=6 setup_ns=70407617 fork_ns=345087 card_open_ns=83250128 consumer_ns=764223020 card_free_ns=67661972 inclusive_ns=985973604 device=Some((2, 633590, 262, 18997400, 15628800, Some([EntryCensus { name: "hnn_physical_operations", max_threads_per_block: 512, registers: 118, static_shared: 0, local_octets: 240 }, EntryCensus { name: "hnn_physical_results", max_threads_per_block: 1024, registers: 40, static_shared: 0, local_octets: 0 }])))
+VmHWM:	  254568 kB
+VmRSS:	   88208 kB
+executable=/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-section-release-target/release/deps/holonics_cuda-a56a931772d0d13d
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.99s
+

@@ -17,6 +17,17 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October14 physical-section accounting and serial cost.** The exact two-file bf148
+extension admits census-derived lowered workspace before motion; two actual GPU
+controls and fresh Gate/77 docs pass on the reconstructed 419 inputs. Eight serial
+release cases have byte-identical endpoints within each width; host is faster in
+each paired inclusive reading. Program/graph/current are rebuilt for EACH three-tick
+section, with only Card persistent across the two calls. This establishes no
+concurrency, persistent-plan or architecture-throughput result. See the
+[accepted review](research/records/receipts/2026-10-14-native-resident-physical-section-cost-review/README.md).
+Newer reuse/concurrency/station source remains a separate consuming extent.
+
+
 **October14 blind resident recorded physical section.** Actual supplied-pressure/free
 primal, carried fibres, independent loaded recording and finite J/E now advance through
 one prepared Card graph and import once through the native common issuance. Current

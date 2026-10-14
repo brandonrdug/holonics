@@ -1,0 +1,32 @@
+{
+  "base": "3d22f01056612ebb9b1606c31e14cf327bc37f46",
+  "purpose": "explicit lowered per-thread kernel workspace bound from actual census charged before native admission; only physical.rs and cfgprofile output delta from loaded-v6; full actual GPU consumer controls",
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 78828,
+  "projection_upper_ns": 78827222235,
+  "projection_basis": "largest preceding focused v6 native/GPU compile+control unit78827222235ns; this runs only its2GPU controls, no new kernel math/source, no failed limit increase",
+  "target": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-section-target",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics-cuda",
+      "--lib",
+      "hnn::conditional_columns::native_tests::gpu_whole_physical",
+      "--",
+      "--include-ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ],
+  "exit": 0,
+  "wall_ns": 36970786111,
+  "source_unchanged": true,
+  "peak_bytes": 3356844032,
+  "children_maxrss_KiB": 2992340,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "04a5a4debe0ecfa1031da83bce047de613bca5466b5adbc765125cad9996e49b"
+}

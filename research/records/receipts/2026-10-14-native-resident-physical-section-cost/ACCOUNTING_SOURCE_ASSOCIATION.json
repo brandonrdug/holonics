@@ -1,0 +1,16 @@
+{
+  "accepted_c70_manifest_sha256": "c70ed283dc6989e581ea068d1eb1a98c131d32b6bd34c402e8c491b37eb11749",
+  "accounted_bf148_manifest_sha256": "bf148a7704b2fffcf127683748303fe7cc6edc3a770c78aabbbd8bc6a49c5469",
+  "paths": {
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs": {
+      "accepted": "813aaed4a97f6d85d916da98032d75662cda7008b0f3063850a47b0a053d4e68",
+      "accounted": "00a7ab0cdb98d79f408f420f399c34ab638b2cd4bea6a093e74b785b7ea1ce06"
+    },
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs": {
+      "accepted": "e9343031177b69f5b7e63b16e46cd0667a8e05dab254dafce314871a1a8af089",
+      "accounted": "125b404a685b49e079d52a7b63c80e94e5349dcdb4408431cbaf5b589f467e5b"
+    }
+  },
+  "unchanged_other_inputs": 417,
+  "kernel_native_law_unchanged": true
+}

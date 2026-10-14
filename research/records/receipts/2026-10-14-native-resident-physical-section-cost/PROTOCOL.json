@@ -1,0 +1,44 @@
+{
+  "status": "release compiler stage prepared; no execution profile launched",
+  "source": "419-input bf148a7704b2fffcf127683748303fe7cc6edc3a770c78aabbbd8bc6a49c5469",
+  "build": {
+    "mode": "release --lib --no-run",
+    "fixed_initial_deadline_ms": 180000,
+    "separate_compiler_receipt": true
+  },
+  "population": {
+    "matches": [
+      1,
+      2
+    ],
+    "arms": [
+      "host",
+      "cuda"
+    ],
+    "repetitions": 2,
+    "cases": 8,
+    "per_case_process": "fresh test binary invocation; no timed reference image or Checked wrapper",
+    "sections_per_case": [
+      "supplied pressure",
+      "free continuation"
+    ],
+    "same_native_fixture": "G2, actual heterogeneous raw units, source2/3, pressure denominator7, independent recording lattice32; no pumped ingress or World"
+  },
+  "timing": {
+    "consumer": "both public physical methods through native Resident acknowledgement, excludes explicit post-return closes assertions",
+    "inclusive": "fresh native fixture/seed/policy +fork +optional Card open +two public consumers +receipt closes checks +Card free; before endpoint formatting",
+    "endpoints": "raw exact current/material/carry/recording/supplied+free carry+balance/J/E, byte compare without normalization; resource readings separately preserved"
+  },
+  "memory": {
+    "execution": "/proc/self/status VmHWM and VmRSS read before endpoint formatting, per arm/family/process",
+    "compiler": "separate bounded build cgroup peak",
+    "wire": "software wire_bytes_bound_peak only, explicitly excludes driver/context/graph allocator bookkeeping",
+    "reservation_bytes": 8589934592,
+    "threads": 4,
+    "swap_bytes": 0,
+    "tasks_max": 128,
+    "kernel": "actual lowered per-thread local memory rounded-grid bound before admission, separate from wire allocation bound; not whole VRAM"
+  },
+  "cadence": "normal sole native lease; source edits and profiles never overlap execution; first and second fresh-process repetitions; CUDA system cache not cleared, each future stage deadline fixed from largest measured unit before launch; no cap raise after failure",
+  "claims": "bounded matched development/release cost only; no default adoption, all-future capacity, device station/World, achieved occupancy or whole-card VRAM grade"
+}

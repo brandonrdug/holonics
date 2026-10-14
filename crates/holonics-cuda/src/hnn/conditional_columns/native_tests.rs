@@ -337,6 +337,8 @@ fn native_physical_section_inclusive_profile() {
             b.operation_count,
             b.arithmetic_levels,
             b.wire_bytes_bound_peak,
+            b.kernel_workspace_bytes_bound_peak,
+            b.kernel_census.clone(),
         )
     });
     let drop_start = Instant::now();

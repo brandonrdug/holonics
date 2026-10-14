@@ -8,7 +8,7 @@
 
 use super::{WireInteger, wire};
 use crate::cuda::Dim3;
-use crate::hnn::{Card, DeviceError, Layout, Realization};
+use crate::hnn::{Card, DeviceError, EntryCensus, Layout, Realization};
 use holonics::hnn::HnnError;
 use holonics::ratio::linear::ExactRatMatrix;
 use holonics::ratio::{Rat, integer};
@@ -359,6 +359,43 @@ fn integer_from_wire(x: WireInteger) -> BigInt {
 }
 
 impl LoweredArithmetic {
+    fn kernel_workspace(&self, card: &Card) -> Result<(u64, [EntryCensus; 2]), DeviceError> {
+        let entries = [card.entry(ENTRY)?, card.entry(RESULTS)?];
+        let extent = |cells: usize, entry: &EntryCensus| -> Result<u64, DeviceError> {
+            let threads = card
+                .census()
+                .warp
+                .min(entry.max_threads_per_block)
+                .min(card.census().max_threads_per_block) as usize;
+            if threads == 0 {
+                return Err(DeviceError::Launch {
+                    entry: entry.name,
+                    clause: "the prepared kernel has at least one thread",
+                });
+            }
+            let blocks = cells.div_ceil(threads);
+            if blocks > card.census().max_grid.x as usize {
+                return Err(DeviceError::Launch {
+                    entry: entry.name,
+                    clause: "the prepared kernel fits the actual grid",
+                });
+            }
+            blocks
+                .checked_mul(threads)
+                .and_then(|n| n.checked_mul(entry.local_octets))
+                .and_then(|n| u64::try_from(n).ok())
+                .ok_or(DeviceError::Launch {
+                    entry: entry.name,
+                    clause: "the lowered per-thread workspace fits its exact byte carrier",
+                })
+        };
+        // Levels and final gather execute in order, so their workspaces do not
+        // coexist. Full rounded grid extent is a conservative bound on the
+        // resident subset; it is derived from the actual lowered entries.
+        let main = self.layers.iter().map(|l| l.len()).max().unwrap_or(0);
+        let bound = extent(main, &entries[0])?.max(extent(self.result.len(), &entries[1])?);
+        Ok((bound, entries))
+    }
     fn bytes(&self) -> Result<u64, HnnError> {
         let raw = self
             .initial
@@ -532,6 +569,9 @@ pub struct NativePhysicalSections<'c> {
     /// Exact wire-array extent reserved by preparation, including attempted
     /// sections. This is a software allocation bound, not whole-device VRAM.
     pub wire_bytes_bound_peak: u64,
+    /// Lowered local-memory bound from actual entry census and rounded grids.
+    pub kernel_workspace_bytes_bound_peak: u64,
+    pub kernel_census: Option<[EntryCensus; 2]>,
 }
 impl<'c> NativePhysicalSections<'c> {
     pub fn new(card: &'c Card) -> Self {
@@ -545,6 +585,8 @@ impl<'c> NativePhysicalSections<'c> {
             operation_count: 0,
             arithmetic_levels: 0,
             wire_bytes_bound_peak: 0,
+            kernel_workspace_bytes_bound_peak: 0,
+            kernel_census: None,
         }
     }
     pub fn is_available(&self) -> bool {
@@ -598,6 +640,10 @@ impl holonics::hnn::word::variation::ConditionalColumnRealization for NativePhys
         let outputs = section.outputs();
         let program = section.lower(&outputs)?;
         let bytes = program.bytes()?;
+        let (kernel_workspace,kernel_census)=program.kernel_workspace(self.card).map_err(|error|{
+            self.last_error=Some(SectionError::Device(error));
+            HnnError::Unadmitted {reason:"the physical kernel census/extent refuses before native workspace admission"}
+        })?;
         // Initial upload and result staging coexist with the device image. The
         // exact symbolic compiler and its native constants are charged as well.
         self.workspace_bits = bytes
@@ -605,12 +651,24 @@ impl holonics::hnn::word::variation::ConditionalColumnRealization for NativePhys
             .and_then(|x| x.checked_mul(8))
             .and_then(|x| x.checked_add(program.host_bits))
             .and_then(|x| {
-                x.checked_add((core::mem::size_of::<PreparedPhysicalSection>() as u64) * 8)
+                kernel_workspace
+                    .checked_mul(8)
+                    .and_then(|k| x.checked_add(k))
+            })
+            .and_then(|x| {
+                x.checked_add(
+                    ((core::mem::size_of::<PreparedPhysicalSection>()
+                        + core::mem::size_of::<Self>()) as u64)
+                        * 8,
+                )
             })
             .ok_or(HnnError::CountOverflow)?;
         self.operation_count = program.operations.len();
         self.arithmetic_levels = program.layers.len();
         self.wire_bytes_bound_peak = self.wire_bytes_bound_peak.max(bytes);
+        self.kernel_workspace_bytes_bound_peak =
+            self.kernel_workspace_bytes_bound_peak.max(kernel_workspace);
+        self.kernel_census = Some(kernel_census);
         self.prepared = Some(PreparedPhysicalSection {
             key: packet.preparation_key(),
             section,

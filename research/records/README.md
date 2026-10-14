@@ -610,3 +610,5 @@ This page grows by useful connections rather than by reproducing the entire file
 - [The native recorded section imports its complete current once](2026-10-13_THE_NATIVE_RECORDED_SECTION_IMPORTS_ITS_COMPLETE_CURRENT_ONCE.md): independently accepted blind complete source/current/recording/finite-J/E import, exact loaded/circulation/work joins and sole acknowledgement; final419 controls/Gate, prior failures retained.
 
 - [The resident physical section advances its native current and folds on the card](2026-10-14_THE_RESIDENT_PHYSICAL_SECTION_ADVANCES_ITS_NATIVE_CURRENT_AND_FOLDS_ON_THE_CARD.md): prepared same-issuance workspace before motion, level refusal gating and selected terminal gather; actual bounded GPU parity and native malformed refusals, with device station/World/performance excluded.
+
+- [Independent physical-section accounting and serial cost acceptance](receipts/2026-10-14-native-resident-physical-section-cost-review/README.md): exact two-file bf148 extension, all419 sources, eight bounded serial cost cases and endpoint equality; each three-tick program/graph/current rebuilt, no concurrency/persistent-plan/architecture-throughput grade.

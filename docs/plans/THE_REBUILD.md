@@ -141,6 +141,14 @@ preserves earlier failed/source-rejected extents. Device station and participati
 World/coupled derivative remain consuming joins; performance, whole-library and
 useful output are separate acceptances. Later accounting/profile changes are excluded.
 
+The two-file census workspace extension and eight serial matched-cost cases now
+have exact-source independent acceptance. Host is faster at both measured widths;
+the cases rebuild program/graph/current per three-tick section and demonstrate no
+persistent-plan reuse or independent physical-field concurrency. The remaining
+consuming joins are native-authorized continued current with typed flowing inputs,
+independent physical effects and station/World publication. Later implementation
+is excluded from this [bounded accounting/cost seal](../../research/records/receipts/2026-10-14-native-resident-physical-section-cost-review/README.md).
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.

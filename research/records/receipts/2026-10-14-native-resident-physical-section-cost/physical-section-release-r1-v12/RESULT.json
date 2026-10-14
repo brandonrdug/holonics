@@ -1,0 +1,95 @@
+{
+  "base": "3d22f01056612ebb9b1606c31e14cf327bc37f46",
+  "purpose": "first fresh-process release matched public physical section costs, no timed oracle; CUDA system cache not cleared",
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 170462,
+  "projection_upper_ns": 170461073248,
+  "projection_basis": "largest preceding actual debug two-GPU section control10653817078ns, multiplied by largest declared parameter-width ratio96/24=4 for each fresh-process unit;4units; fixed before first release execution",
+  "target": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-section-release-target",
+  "commands": [],
+  "source_root": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-section-release-build-v10/source",
+  "per_case_upper_ns": 42615268312,
+  "cases": [
+    {
+      "repetition": 1,
+      "matches": 1,
+      "arm": "host"
+    },
+    {
+      "repetition": 1,
+      "matches": 1,
+      "arm": "cuda"
+    },
+    {
+      "repetition": 1,
+      "matches": 2,
+      "arm": "host"
+    },
+    {
+      "repetition": 1,
+      "matches": 2,
+      "arm": "cuda"
+    }
+  ],
+  "serialization_reason": "same physical device/host matched cost read without measurement contention, normal sole native lease",
+  "harness_correction": "v11 timeout rejected unsupported ms suffix before any test process; use exact ns rendered as seconds, same fixed deadlines/source/binary, no limit increase",
+  "exit": 0,
+  "wall_ns": 1849779925,
+  "source_unchanged": true,
+  "peak_bytes": 212975616,
+  "children_maxrss_KiB": 254568,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "binary_sha256": "90e9e74acf4d28668f7ef7cdc4ba1735bd9c0c42fae381f3e0df388bebeb25ce",
+  "binary": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-section-release-target/release/deps/holonics_cuda-a56a931772d0d13d",
+  "units": [
+    {
+      "repetition": 1,
+      "matches": 1,
+      "arm": "host",
+      "name": "r1-m1-host",
+      "exit": 0,
+      "process_wall_ns": 117054215,
+      "upper_ns": 42615268312,
+      "log_sha256": "2f6c0c337e40ccbdd8fd373a39127264089875ed22b3fcd5b398102e414961c0",
+      "endpoint_sha256": "c2182fed3a8901e4d9cb31e4b2598f140bedc5bcb73d87d8ab6ac3132e7acc77",
+      "endpoint_bytes": 199878
+    },
+    {
+      "repetition": 1,
+      "matches": 1,
+      "arm": "cuda",
+      "name": "r1-m1-cuda",
+      "exit": 0,
+      "process_wall_ns": 474724621,
+      "upper_ns": 42615268312,
+      "log_sha256": "2cd458da872678eff4b3364a081125d3706d507e786161421ed16f0b72ad978b",
+      "endpoint_sha256": "c2182fed3a8901e4d9cb31e4b2598f140bedc5bcb73d87d8ab6ac3132e7acc77",
+      "endpoint_bytes": 199878
+    },
+    {
+      "repetition": 1,
+      "matches": 2,
+      "arm": "host",
+      "name": "r1-m2-host",
+      "exit": 0,
+      "process_wall_ns": 236850887,
+      "upper_ns": 42615268312,
+      "log_sha256": "c34bd63e3cae2877b0ef947e106bb67af912777afbc2b58933003634bc5c015c",
+      "endpoint_sha256": "68d60b518f6c99f7d819d65cbc7a0d8a00f2464e8c1925801d740b845bbf32b1",
+      "endpoint_bytes": 582985
+    },
+    {
+      "repetition": 1,
+      "matches": 2,
+      "arm": "cuda",
+      "name": "r1-m2-cuda",
+      "exit": 0,
+      "process_wall_ns": 996646040,
+      "upper_ns": 42615268312,
+      "log_sha256": "276819d81a7edf5784c1914552f2ed602f1b1afca8dfe379fdb76ffb1d40f448",
+      "endpoint_sha256": "68d60b518f6c99f7d819d65cbc7a0d8a00f2464e8c1925801d740b845bbf32b1",
+      "endpoint_bytes": 582985
+    }
+  ]
+}

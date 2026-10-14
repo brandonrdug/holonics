@@ -1,0 +1,23 @@
+{
+  "base": "3d22f01056612ebb9b1606c31e14cf327bc37f46",
+  "purpose": "required Gate on exact workspace-v8 resource-accounted source, production kernel and native math same as accepted c70",
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 113916,
+  "projection_upper_ns": 113915245777,
+  "projection_basis": "same fixed preceding Gate guard, largest preceding113915245777ns native/Gate unit; no limit increase",
+  "target": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-section-target",
+  "commands": [
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ],
+  "exit": 0,
+  "wall_ns": 70007329147,
+  "source_unchanged": true,
+  "peak_bytes": 3084255232,
+  "children_maxrss_KiB": 2928764,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "8dc50e8577c65c6756c59d2cfaed88d7c7201c31798dd661a0928c35b17bf963"
+}

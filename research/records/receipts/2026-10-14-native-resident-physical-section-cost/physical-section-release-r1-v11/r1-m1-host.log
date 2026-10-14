@@ -1,0 +1,2 @@
+timeout: invalid time interval ‘42616ms’
+Try '/usr/bin/timeout --help' for more information.
