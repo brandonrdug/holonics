@@ -387,6 +387,32 @@ pub trait ConditionalColumnRealization {
         -> Result<crate::hnn::word::realization::PhysicalSectionImage,HnnError> {
         refuse("this declared realization does not execute native physical sections")
     }
+    /// Explicit disjoint native cohort capability. The native owner supplies distinct
+    /// source-bound packets and admits the combined prepared workspace before execution.
+    /// The default refuses; it never loops through single-section execution as fallback.
+    fn realizes_physical_cohorts(&self) -> bool { false }
+    fn prepare_physical_cohort(&mut self,
+        _sections: &[&crate::hnn::word::realization::PhysicalSectionPacket<'_>])
+        -> Result<(),HnnError> {
+        refuse("this declared realization does not prepare native physical cohorts")
+    }
+    fn execute_physical_cohort(&mut self,
+        _sections: &[&crate::hnn::word::realization::PhysicalSectionPacket<'_>])
+        -> Result<Vec<crate::hnn::word::realization::PhysicalSectionImage>,HnnError> {
+        refuse("this declared realization does not execute native physical cohorts")
+    }
+    /// Called only after every member's infallible Resident publication. Any escaped
+    /// earlier error invalidates the complete backend. Acknowledgement cannot refuse
+    /// after some Resident writes; implementations must make this operation infallible.
+    fn acknowledge_physical_cohort(&mut self) {}
+    /// Every member supplies its own pre-motion station plan and private issuance.
+    /// Preparation and acknowledgement use the same all-member cohort boundary.
+    fn realizes_station_cohorts(&self) -> bool { false }
+    fn execute_physical_station_cohort(&mut self,
+        _sections: &[&crate::hnn::word::realization::PhysicalSectionPacket<'_>])
+        -> Result<Vec<crate::hnn::word::realization::PhysicalStationSectionImage>,HnnError> {
+        refuse("this declared realization does not execute native station cohorts")
+    }
     /// Selected PRE-advance station carriers of the SAME issued physical section.
     /// The capability is explicit: numerical final columns cannot stand in for a station.
     fn realizes_station_sections(&self) -> bool { false }

@@ -1,0 +1,15 @@
+{
+  "scope": "README provenance-only followup; original source/evidence/acceptance unchanged",
+  "correction_UTC": "2026-10-14T05:23:23Z",
+  "owner": "native cohort implementation owner",
+  "original_INDEX_sha256": "5b8784600d7b1d4767bdcd68e8e5c83a50828a99294aec98c37f05a7cad914c7",
+  "original_README_bytes": 4421,
+  "original_README_sha256": "2e6d40b6dcc0ec859c453d7667208d49c6641061ddedf85163db5d78a756a9a7",
+  "followup_INDEX_sha256": "52ac2a01e5ddb31d1f58dc7bbdec15d1b8833b015765187dfdef7aaeeb5032a4",
+  "followup_README_bytes": 4728,
+  "followup_README_sha256": "98df80d10ba813da63d4f7e91f38c062d454434f133110dd2c0fe5e018978ea4",
+  "only_changed_entry": "README.md",
+  "other37_entries_exact": true,
+  "original_bytes_provenance": "Hash-confirmed reconstruction supplied by the owner; not a previously retained independent copy. The independently recorded original INDEX digest verifies the exact reconstruction.",
+  "interpretation": "Later live variation/gain World interfaces and gain/cohort coupled_opening initializer remain protected and excluded. Only frozen source enters the canonical index. No runtime or source acceptance is added."
+}

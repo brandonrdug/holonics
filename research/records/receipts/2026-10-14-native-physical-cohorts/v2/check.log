@@ -1,0 +1,132 @@
+command ["cargo", "test", "--offline", "-p", "holonics", "--lib", "hnn::physical::contact::cohort::tests", "--", "--nocapture", "--test-threads=1"]
+   Compiling holonics v0.1.0 (<isolated-native-root>/.local/native-cohort-01a1389e/v2/source/crates/holonics)
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7346:14
+     |
+7346 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8070:51
+     |
+8070 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8181:47
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8181:57
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `run`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:143:16
+    |
+143 |     let (next, run) = held
+    |                ^^^ help: if this is intentional, prefix it with an underscore: `_run`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:888:9
+    |
+888 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1146:22
+     |
+1146 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3371:52
+     |
+3371 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:584:9
+    |
+584 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:620:38
+    |
+620 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4257:5
+     |
+4257 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4269:1
+     |
+4269 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:813:5
+    |
+813 |     drop(observe);
+    |     ^^^^^-------^
+    |          |
+    |          argument has type `{closure@crates/holonics/src/hnn/word/variation/integral/tests.rs:708:23: 708:71}`
+    |
+    = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+    |
+813 -     drop(observe);
+813 +     let _ = observe;
+    |
+
+warning: `holonics` (lib test) generated 13 warnings (run `cargo fix --lib -p holonics --tests` to apply 11 suggestions)
+    Finished `test` profile [unoptimized] target(s) in <tool time display omitted; exact wall_ns in RESULT>
+     Running unittests src/lib.rs (<isolated-native-root>/.local/native-cohort-01a1389e/v2/target/debug/deps/holonics-28a7770f1671cd85)
+
+running 6 tests
+test hnn::physical::contact::cohort::tests::distinct_sources_and_clocks_match_each_members_own_native_passage ... ok
+test hnn::physical::contact::cohort::tests::foreign_or_incomplete_images_publish_no_cohort_and_invalidate_backend ... ok
+test hnn::physical::contact::cohort::tests::foreign_pressure_refuses_without_any_native_publication ... ok
+test hnn::physical::contact::cohort::tests::late_second_publication_refusal_keeps_every_native_owner_and_no_ack ... ok
+test hnn::physical::contact::cohort::tests::prepared_workspace_refuses_before_motion_and_acknowledges_nothing ... ok
+test hnn::physical::contact::cohort::tests::singleton_is_the_same_native_supplied_and_free_continuation ... 
+thread 'hnn::physical::contact::cohort::tests::singleton_is_the_same_native_supplied_and_free_continuation' (346) panicked at crates/holonics/src/hnn/physical/contact/../../../../tests/native_physical_cohort.rs:285:5:
+assertion `left == right` failed
+  left: Folded { count: 3, fold: Some(FieldBalance { before: Ratio { numer: 1136901, denom: 33554432 }, after: Ratio { numer: 908095, denom: 4194304 }, dissipation: Ratio { numer: 92189, denom: 16777216 }, resist: Ratio { numer: -369010111983900494913, denom: 18889465931478580854784 }, contrast: Ratio { numer: 0, denom: 1 }, junction: Ratio { numer: 585, denom: 8388608 }, element_chart: Ratio { numer: -1996024134294333, denom: 18889465931478580854784 }, element_split: Ratio { numer: 6034948241735257, denom: 9444732965739290427392 }, transit_chart: Ratio { numer: -503, denom: 33554432 }, transit_split: Ratio { numer: -169, denom: 33554432 }, resonator_before: Ratio { numer: 953941602630668345, denom: 9223372036854775808 }, resonator_after: Ratio { numer: 1345252605119378141, denom: 36893488147419103232 }, pump: Ratio { numer: 0, denom: 1 }, port: Ratio { numer: -17293596646322102483, denom: 258254417031933722624 }, resonator_dissipation: Ratio { numer: 0, denom: 1 }, resonator_integration: Ratio { numer: 0, denom: 1 }, resonator_chart: Ratio { numer: 4249517905, denom: 129127208515966861312 }, resonator_split: Ratio { numer: 0, denom: 1 }, loaded_port: Ratio { numer: 17293596646322102483, denom: 258254417031933722624 }, loaded_split: Ratio { numer: 1119825733984045, denom: 258254417031933722624 }, boundary: Ratio { numer: 4648961776342992763621, denom: 33056565380087516495872 }, interconnection: Ratio { numer: 0, denom: 1 }, bound: Ratio { numer: 208129268315400568491, denom: 132226261520350065983488 }, resonator_bound: Ratio { numer: 2238382427, denom: 4611686018427387904 } }) }
+ right: Whole([FieldBalance { before: Ratio { numer: 1136901, denom: 33554432 }, after: Ratio { numer: 480139, denom: 16777216 }, dissipation: Ratio { numer: 14417, denom: 4194304 }, resist: Ratio { numer: -85842802940370373989, denom: 18889465931478580854784 }, contrast: Ratio { numer: 0, denom: 1 }, junction: Ratio { numer: 291, denom: 4194304 }, element_chart: Ratio { numer: -464334989367249, denom: 18889465931478580854784 }, element_split: Ratio { numer: -7372831124732709, denom: 9444732965739290427392 }, transit_chart: Ratio { numer: 87, denom: 8388608 }, transit_split: Ratio { numer: 0, denom: 1 }, resonator_before: Ratio { numer: 953941602630668345, denom: 9223372036854775808 }, resonator_after: Ratio { numer: 1019009483112711465, denom: 9223372036854775808 }, pump: Ratio { numer: 0, denom: 1 }, port: Ratio { numer: 7116799406419065, denom: 1008806316530991104 }, resonator_dissipation: Ratio { numer: 0, denom: 1 }, resonator_integration: Ratio { numer: 0, denom: 1 }, resonator_chart: Ratio { numer: 85217605, denom: 4035225266123964416 }, resonator_split: Ratio { numer: 0, denom: 1 }, loaded_port: Ratio { numer: -7116799406419065, denom: 1008806316530991104 }, loaded_split: Ratio { numer: -10858081634481, denom: 7061644215716937728 }, boundary: Ratio { numer: 70107557197986578439, denom: 7231123676894144233472 }, interconnection: Ratio { numer: 0, denom: 1 }, bound: Ratio { numer: 58412141828855801527, denom: 132226261520350065983488 }, resonator_bound: Ratio { numer: 1602090975, denom: 9223372036854775808 } }, FieldBalance { before: Ratio { numer: 480139, denom: 16777216 }, after: Ratio { numer: 811989, denom: 8388608 }, dissipation: Ratio { numer: 6865, denom: 16777216 }, resist: Ratio { numer: -122250771837510361227, denom: 9444732965739290427392 }, contrast: Ratio { numer: 0, denom: 1 }, junction: Ratio { numer: 115, denom: 8388608 }, element_chart: Ratio { numer: -661270472269407, denom: 9444732965739290427392 }, element_split: Ratio { numer: 16098184016915, denom: 9444732965739290427392 }, transit_chart: Ratio { numer: 205, denom: 33554432 }, transit_split: Ratio { numer: -169, denom: 33554432 }, resonator_before: Ratio { numer: 1019009483112711465, denom: 9223372036854775808 }, resonator_after: Ratio { numer: 78752791697439997, denom: 1152921504606846976 }, pump: Ratio { numer: 0, denom: 1 }, port: Ratio { numer: -388987149831858905, denom: 9223372036854775808 }, resonator_dissipation: Ratio { numer: 0, denom: 1 }, resonator_integration: Ratio { numer: 0, denom: 1 }, resonator_chart: Ratio { numer: 37333427, denom: 1152921504606846976 }, resonator_split: Ratio { numer: 0, denom: 1 }, loaded_port: Ratio { numer: 388987149831858905, denom: 9223372036854775808 }, loaded_split: Ratio { numer: 11655274426305655, denom: 451945229805884014592 }, boundary: Ratio { numer: 18195373631554419659559, denom: 462791915321225230942208 }, interconnection: Ratio { numer: 0, denom: 1 }, bound: Ratio { numer: 28296038888517096601, denom: 66113130760175032991744 }, resonator_bound: Ratio { numer: 1829337923, denom: 9223372036854775808 } }, FieldBalance { before: Ratio { numer: 811989, denom: 8388608 }, after: Ratio { numer: 908095, denom: 4194304 }, dissipation: Ratio { numer: 3457, denom: 2097152 }, resist: Ratio { numer: -19332882684254699235, denom: 9444732965739290427392 }, contrast: Ratio { numer: 0, denom: 1 }, junction: Ratio { numer: -7, denom: 524288 }, element_chart: Ratio { numer: -104574100194135, denom: 9444732965739290427392 }, element_split: Ratio { numer: 13391681182451051, denom: 9444732965739290427392 }, transit_chart: Ratio { numer: -33, denom: 1048576 }, transit_split: Ratio { numer: 0, denom: 1 }, resonator_before: Ratio { numer: 78752791697439997, denom: 1152921504606846976 }, resonator_after: Ratio { numer: 1345252605119378141, denom: 36893488147419103232 }, pump: Ratio { numer: 0, denom: 1 }, port: Ratio { numer: -8223857099073333783, denom: 258254417031933722624 }, resonator_dissipation: Ratio { numer: 0, denom: 1 }, resonator_integration: Ratio { numer: 0, denom: 1 }, resonator_chart: Ratio { numer: -2658789279, denom: 129127208515966861312 }, resonator_split: Ratio { numer: 0, denom: 1 }, loaded_port: Ratio { numer: 8223857099073333783, denom: 258254417031933722624 }, loaded_split: Ratio { numer: -36002648668907169, denom: 1807780919223536058368 }, boundary: Ratio { numer: 42403207576576338011039, denom: 462791915321225230942208 }, interconnection: Ratio { numer: 0, denom: 1 }, bound: Ratio { numer: 46562524354755286881, denom: 66113130760175032991744 }, resonator_bound: Ratio { numer: 261333989, denom: 2305843009213693952 } }])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    hnn::physical::contact::cohort::tests::singleton_is_the_same_native_supplied_and_free_continuation
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 1506 filtered out; finished in <tool time display omitted; exact wall_ns in RESULT>
+
+error: test failed, to rerun pass `-p holonics --lib`

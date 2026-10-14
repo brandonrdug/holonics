@@ -90,3 +90,32 @@ The [final57-payload packet](receipts/2026-10-14-native-resident-station-final/R
 Native station-v5 executes TWO affected controls including four malformed arms plus its fresh Gate/77docs: wall `147984851119 ns`, mixed peak `3896623104 bytes`. Its full native420 map is retained under its own original CUDA baseline; the305 native paths match the final422 export. No combined-map identity is inferred for the other native-export files. The [earlier73-payload sampling packet](receipts/2026-10-14-native-resident-station-sampling/README.md) preserves its nine-GPU/Gate and broader native-v4 controls at their actual historical source. The older seven controls were not rerun or upgraded. Compiler-v6 timeout, v7 preparation failure and historical source remain ungraded/failed, with compilation/runtime partitioned rather than enlarging a failed limit.
 
 Acceptance covers this corrected native/CUDA station component. Coupled World, native cohort/batch acknowledgement, actual GPU observer-refusal, performance/default adoption, whole-library, useful output and active-J cold remain outside it. The separately accepted causal test keeps its original231 receipt scope; no combined-current-tree result is implied. All private originals/binary remain protected; integration launches no numerical job or paid runtime.
+
+
+## Independent physical cohorts: exact component seal
+
+October 13 Pacific. The separately [indexed CUDA cohort packet](receipts/2026-10-14-native-physical-cohorts-cuda/README.md)
+and [independent technical acceptance](receipts/2026-10-14-native-physical-cohorts-review/README.md)
+close the bounded native eleven-path/CUDA six-path source and publication/acknowledgement
+conditions. Compile-v6, runtime-v7 and Gate-v8 retain one exact436-input map; all316 native
+inputs equal native V5, whose ten production files equal final V6. Runtime actually executes
+four new and two affected original GPU controls with no failed or ignored selected tests.
+The exact executable is bound before runtime; fresh same-source Gate passes all77docs.
+
+Exclusive participating Residents retain separate actual sources, clocks and private
+issuances. Every packet/workspace admission precedes motion; every numeric import and common
+publication candidate precedes any Resident write. Infallible all-member writes precede
+one backend acknowledgement. Genuine carrier refusal and post-GPU malformed/foreign/returned
+errors publish no member; successful numerical images alone leave the card unavailable.
+Observer-only NoScore samples actual anchors and completes valid primal/J passage while
+granting no comparison/material-return authority. Duplicate acknowledgement invalidates.
+
+The native433 compiler recipe also includes five already accepted CUDA station dependencies
+outside its eleven-path patch; those are not hardware evidence from native reference tests.
+The independent native and GPU scopes overlap earlier laws but are not a unique summed count.
+Historical preparation-only exports and native compiler/control failures remain preserved.
+
+Canonical stages frozen component bytes only and protects later live variation/gain/cohort
+and World/material changes. No inter-member peer coupling, World/coupled differential,
+material-return/performance/default/useful/full-library/current-union or active-J cold grade
+is inferred. The existing station section scope is retained; no earlier test is rerun here.

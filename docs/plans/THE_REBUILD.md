@@ -219,6 +219,14 @@ return, coupled material deposition, intake/cold/GPU/useful or whole-current-tre
 Current probe/mutual/cohort/station owners and exports are preserved; later material work
 requires its own consumer and evidence, not inheritance of this earlier packet.
 
+The independent native physical cohort publication/acknowledgement consumer is now
+accepted at its eleven native paths and six CUDA paths. [The technical receipt](../../research/records/receipts/2026-10-14-native-physical-cohorts-review/README.md)
+binds native433 overlapping controls/Gate77 and CUDA436 actual4new+2affectedGPU/Gate77;
+five prior station compiler dependencies remain separate. All candidates precede any write,
+then one backend ACK; late refusals publish no member. This closes independent component
+continuation, not peer-coupled motion, World/material return, performance/default/useful or
+whole-library/current union. Later producer World/material source remains protected.
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.

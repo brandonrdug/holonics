@@ -1,0 +1,54 @@
+{
+  "base": "443750b2c189f2845faeea3d3f52fb3a278a8b9e",
+  "status": "blind and observational cohort implementation plus four actual-native consuming GPU tests WRITTEN, UNCOMPILED/UNEXECUTED",
+  "source": {
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs": {
+      "sha256": "827717dcb19d3eb55c8225f60347e79bac77ed01384a1668ba106b2b9fd20ca1",
+      "bytes": 35382
+    },
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs": {
+      "sha256": "b16376d65c870c8fb6f708c175169485b28f82fa5c3e76b0b56e9637b6a8a31d",
+      "bytes": 33356
+    },
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs": {
+      "sha256": "b4579d5d20a5cf7c6e89317f82a5546315e6b2cf6d78ff6e77b6940a2148a522",
+      "bytes": 69747
+    },
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort.rs": {
+      "sha256": "c46d5576dc24521790f21574889dfcbf52f443ac344a8a9453ec050109c4f5c9",
+      "bytes": 13640
+    },
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort/stations.rs": {
+      "sha256": "0f2a83b93a26cc5baafa242a9611ea762e1e93cb64aa9bdd6f40fa0da014657c",
+      "bytes": 9409
+    },
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort/stations/fixture.rs": {
+      "sha256": "51b1cc3de39d0aaa0f00c044604e28718324c177d57e86394d0b1d3e1d5ee7c9",
+      "bytes": 6864
+    }
+  },
+  "consumer": "decode_i(T_directsum(encode members))=T_i(member_i); all native Resident publications prepare before common commit/ACK",
+  "agreed_native_traits": "four blind methods plus realizes_station_cohorts/execute_physical_station_cohort; same prepare and infallible ACK",
+  "observable_scope": "allblind or allstation only; mixed refuses; anchor-only Someplan NoScore supported without fabricated J/O/windows; per-member final-anchor/native image guards stay",
+  "controls": {
+    "blind_tests": 2,
+    "station_tests": 2,
+    "blind_failures": "foreignsecond/negative radius/reordered/postnumeric Err plus genuine second-member carrier refusal",
+    "station_failures": "same-grain lastanchor and foreignsecond; all Residents unchanged/ACK0/backend unavailable",
+    "station_success": "distinct clocks/apertures, supplied/free plus later continuation; real anchor-only observer NoScore ACKs completed passage"
+  },
+  "native_fixture_origin": "existing first three fixture/budget functions from crates/holonics/tests/native_physical_cohort.rs, copied as test data only",
+  "native_blind_grade": "nativev3 six lib + five integration PASS; no GPU grade inherited",
+  "blind_first_join_prepared": "../physical-native-cohort-compile-v4/source (433files manifest2a0f36d09decb0533254ec7cb3287e13e3174fcf7748e958494e91982c4ce19c), NOT LAUNCHED",
+  "pending": "root release of reported exclusive probe matched-timing reservation; native final observational source snapshot before joined validation",
+  "excluded": [
+    "World execution grade",
+    "cross-Field peer synchronization",
+    "material comparison authority",
+    "performance",
+    "whole-library",
+    "useful output",
+    "activeJ cold"
+  ],
+  "no_jobs": true
+}

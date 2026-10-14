@@ -17,6 +17,18 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 13 Pacific independent native physical cohorts.** Exact eleven native and six
+CUDA paths now compose exclusively borrowed Residents with distinct sources/clocks/private
+issuances. All imports/publication candidates finish before any write, then one backend ACK.
+Native433 V5/V6 controls and final Gate77 retain separate overlapping groups; CUDA436 actual
+four new plus two affected original GPU controls and same-source Gate77 pass. Five prior
+station dependencies outside native11 remain explicit. Late/malformed/foreign failures keep
+all Residents and invalidate; NoScore preserves valid primal/J/anchors without comparison
+authority. Later World/material working edits remain protected and excluded. No inter-member
+peer contact, coupled World derivative/material return, performance/default/useful,
+whole-library/current-union grade. See [the bounded record](research/records/2026-10-14_THE_INDEPENDENT_NATIVE_SECTIONS_KEEP_THEIR_OWN_CLOCKS_AND_ACKNOWLEDGE_TOGETHER.md).
+
+
 **October 13 Pacific prospective coupled World origin.** The held future now fixes the
 original canonical native point/World state and follows each actual pressure/free tick
 through Robin Xi/db, source storage replacement and the same executed next-point check.

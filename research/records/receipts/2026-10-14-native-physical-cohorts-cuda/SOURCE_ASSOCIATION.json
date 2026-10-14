@@ -1,0 +1,64 @@
+{
+  "base": "f2605d7ed1a4ba14b123745f4bfd707c314dc0ee",
+  "native_frozen_snapshot": "native-cohort-01a1389e/v5",
+  "native_manifest_sha256": "4d635b41f4700707dbcddaf6717f7e3d3924fb4ad2108f27b19842824be85d0a",
+  "native_source_count": 433,
+  "all316_native_source_files_equal": true,
+  "gpu_overrides": {
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs": {
+      "sha256": "827717dcb19d3eb55c8225f60347e79bac77ed01384a1668ba106b2b9fd20ca1",
+      "bytes": 35382
+    },
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs": {
+      "sha256": "b16376d65c870c8fb6f708c175169485b28f82fa5c3e76b0b56e9637b6a8a31d",
+      "bytes": 33356
+    },
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs": {
+      "sha256": "b4579d5d20a5cf7c6e89317f82a5546315e6b2cf6d78ff6e77b6940a2148a522",
+      "bytes": 69747
+    },
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort.rs": {
+      "sha256": "c46d5576dc24521790f21574889dfcbf52f443ac344a8a9453ec050109c4f5c9",
+      "bytes": 13640
+    },
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort/stations.rs": {
+      "sha256": "0f2a83b93a26cc5baafa242a9611ea762e1e93cb64aa9bdd6f40fa0da014657c",
+      "bytes": 9409
+    },
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort/stations/fixture.rs": {
+      "sha256": "51b1cc3de39d0aaa0f00c044604e28718324c177d57e86394d0b1d3e1d5ee7c9",
+      "bytes": 6864
+    }
+  },
+  "compiler_inputs": 436,
+  "source_manifest_sha256": "9cf8d1d7466e8de75b3da660b6db470a1518242e3e6ea9d65f28cdef8db70dbe",
+  "source_archive_sha256": "63f47d02e13e8173bbcfbeb1c0302cf2dd1763a0c2c3ad8c40ac0fcc74600cba",
+  "archive_entries": 436,
+  "source_scope": "Native coupled-origin-v5 immutable declarations plus cohort source; no World execution, whole-library or current-tree grade. Nativev6 adds tests only, separately associated.",
+  "status": "Compile-v6, four actual cohort GPU tests plus two affected single-station GPU tests, and same-source Gate-v8/all77docs PASS; independent source acceptance pending.",
+  "native_final_packet": "../2026-10-14-native-physical-cohorts",
+  "native_final_production_exact": true,
+  "receipts": {
+    "compile": {
+      "exit": 0,
+      "wall_ns": 23151894545,
+      "peak_bytes": 2140663808,
+      "source_unchanged": true,
+      "log_sha256": "2f50d36931a6ce308c7b265c9b987315f28c460ff693762bfc19af389bc83901"
+    },
+    "runtime": {
+      "exit": 0,
+      "wall_ns": 15975280394,
+      "peak_bytes": 252354560,
+      "source_unchanged": true,
+      "log_sha256": "d47f7ae44438dcb05734ab3f97a37f3a0505486133c1f268e0205305ea329bdc"
+    },
+    "Gate": {
+      "exit": 0,
+      "wall_ns": 60105848439,
+      "peak_bytes": 3497791488,
+      "source_unchanged": true,
+      "log_sha256": "0eca18ebaaf04e4411b19fa664d8d47bc37815f0cccfee17e1e0db632f65a859"
+    }
+  }
+}

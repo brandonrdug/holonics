@@ -1,0 +1,313 @@
+{
+  "original_root_alias": "cuda_scratch",
+  "raw_originals_preserved": true,
+  "sanitization": "Only machine-local roots change in public text receipts; original and retained sizes/digests are recorded. Frozen Rust and archive input hashes stay exact.",
+  "bindings": [
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-compile-v6/source/crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+      "retained": "frozen-gpu-source/crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+      "original_bytes": 35382,
+      "original_sha256": "827717dcb19d3eb55c8225f60347e79bac77ed01384a1668ba106b2b9fd20ca1",
+      "retained_bytes": 35382,
+      "retained_sha256": "827717dcb19d3eb55c8225f60347e79bac77ed01384a1668ba106b2b9fd20ca1"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-compile-v6/source/crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs",
+      "retained": "frozen-gpu-source/crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs",
+      "original_bytes": 33356,
+      "original_sha256": "b16376d65c870c8fb6f708c175169485b28f82fa5c3e76b0b56e9637b6a8a31d",
+      "retained_bytes": 33356,
+      "retained_sha256": "b16376d65c870c8fb6f708c175169485b28f82fa5c3e76b0b56e9637b6a8a31d"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-compile-v6/source/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+      "retained": "frozen-gpu-source/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+      "original_bytes": 69747,
+      "original_sha256": "b4579d5d20a5cf7c6e89317f82a5546315e6b2cf6d78ff6e77b6940a2148a522",
+      "retained_bytes": 69747,
+      "retained_sha256": "b4579d5d20a5cf7c6e89317f82a5546315e6b2cf6d78ff6e77b6940a2148a522"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-compile-v6/source/crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort.rs",
+      "retained": "frozen-gpu-source/crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort.rs",
+      "original_bytes": 13640,
+      "original_sha256": "c46d5576dc24521790f21574889dfcbf52f443ac344a8a9453ec050109c4f5c9",
+      "retained_bytes": 13640,
+      "retained_sha256": "c46d5576dc24521790f21574889dfcbf52f443ac344a8a9453ec050109c4f5c9"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-compile-v6/source/crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort/stations.rs",
+      "retained": "frozen-gpu-source/crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort/stations.rs",
+      "original_bytes": 9409,
+      "original_sha256": "0f2a83b93a26cc5baafa242a9611ea762e1e93cb64aa9bdd6f40fa0da014657c",
+      "retained_bytes": 9409,
+      "retained_sha256": "0f2a83b93a26cc5baafa242a9611ea762e1e93cb64aa9bdd6f40fa0da014657c"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-compile-v6/source/crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort/stations/fixture.rs",
+      "retained": "frozen-gpu-source/crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort/stations/fixture.rs",
+      "original_bytes": 6864,
+      "original_sha256": "51b1cc3de39d0aaa0f00c044604e28718324c177d57e86394d0b1d3e1d5ee7c9",
+      "retained_bytes": 6864,
+      "retained_sha256": "51b1cc3de39d0aaa0f00c044604e28718324c177d57e86394d0b1d3e1d5ee7c9"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-compile-v6/CONFIG.json",
+      "retained": "physical-cohort-compile-v6/CONFIG.json",
+      "original_bytes": 53351,
+      "original_sha256": "1e5955fa8794247231edf3a22dc6b0ada60bb7d66ecc73e822382861a8ed10ef",
+      "retained_bytes": 53225,
+      "retained_sha256": "6c0d3c3c0ea6f3e6f3a75a0879cb83882f313a7a675fa64213d96536451fb25b"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-compile-v6/SOURCE.sha256",
+      "retained": "physical-cohort-compile-v6/SOURCE.sha256",
+      "original_bytes": 48209,
+      "original_sha256": "9cf8d1d7466e8de75b3da660b6db470a1518242e3e6ea9d65f28cdef8db70dbe",
+      "retained_bytes": 48209,
+      "retained_sha256": "9cf8d1d7466e8de75b3da660b6db470a1518242e3e6ea9d65f28cdef8db70dbe"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-compile-v6/run.py",
+      "retained": "physical-cohort-compile-v6/run.py",
+      "original_bytes": 2187,
+      "original_sha256": "45dff802bd58069b0d9b2776e5a2057597df22e097ca7992376521945689c0dc",
+      "retained_bytes": 2173,
+      "retained_sha256": "79919a74e0b7c7bf5361a6a001f7028098b73b42e990ba240770d480257c98e9"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-compile-v6/SOURCE_ASSOCIATION.json",
+      "retained": "physical-cohort-compile-v6/SOURCE_ASSOCIATION.json",
+      "original_bytes": 2113,
+      "original_sha256": "721ced90c9046cd63dc5a8cb0e3a4c5b28b40e43531770a3c60cfba2305f5ca1",
+      "retained_bytes": 2113,
+      "retained_sha256": "721ced90c9046cd63dc5a8cb0e3a4c5b28b40e43531770a3c60cfba2305f5ca1"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-compile-v6/OWNED_SOURCE.json",
+      "retained": "physical-cohort-compile-v6/OWNED_SOURCE.json",
+      "original_bytes": 3099,
+      "original_sha256": "47a5f3b1e3ac4372fc7af297492e6dee931e49919a70636fdb9f510ff7046ad8",
+      "retained_bytes": 3099,
+      "retained_sha256": "47a5f3b1e3ac4372fc7af297492e6dee931e49919a70636fdb9f510ff7046ad8"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-compile-v6/outer.log",
+      "retained": "physical-cohort-compile-v6/outer.log",
+      "original_bytes": 1576,
+      "original_sha256": "a8cc26945c1fa0839ff87d00f3ea01b63c9fb86303dfa8a025f06a86d207ea7b",
+      "retained_bytes": 1436,
+      "retained_sha256": "9386d9afec646d3198a9f67e66c7bf7a117aa1f1055722abc8c90c3b9b58541e"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-compile-v6/check.log",
+      "retained": "physical-cohort-compile-v6/check.log",
+      "original_bytes": 65575,
+      "original_sha256": "2f50d36931a6ce308c7b265c9b987315f28c460ff693762bfc19af389bc83901",
+      "retained_bytes": 58430,
+      "retained_sha256": "36fbdb57ef7d35e7948dddaa093b71f10c13b5a3c32401f3b4cf18159aa730a6"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-compile-v6/RESULT.json",
+      "retained": "physical-cohort-compile-v6/RESULT.json",
+      "original_bytes": 1513,
+      "original_sha256": "148efdfe430a88f4484f03b79e3cb457e45df9921f0c65d809bb3d35276923fb",
+      "retained_bytes": 1387,
+      "retained_sha256": "22751def936a615afb0f98d8e2aee4bf2b98187a6d191d9925ab0cbd282d7f85"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-runtime-v7/BINARY.json",
+      "retained": "physical-cohort-runtime-v7/BINARY.json",
+      "original_bytes": 596,
+      "original_sha256": "5faee1e994bf67eeae4e5804f4cf1ef26af7bbc42b67d372dead2ad7e17cf825",
+      "retained_bytes": 533,
+      "retained_sha256": "d5e73c73499e9a42d4120cf524e144c435e24bac4e8ff949971af6992f4e1328"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-runtime-v7/CONFIG.json",
+      "retained": "physical-cohort-runtime-v7/CONFIG.json",
+      "original_bytes": 53789,
+      "original_sha256": "fb0f3f34776a3f05bdd9ffb7f528d028d24f3286cac64cb6f92e52f5e24c4fa1",
+      "retained_bytes": 53537,
+      "retained_sha256": "87d63eea1e6d7bd290d22e286498ddf0983306cbdc354ff0b77865c5459b30f0"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-runtime-v7/SOURCE.sha256",
+      "retained": "physical-cohort-runtime-v7/SOURCE.sha256",
+      "original_bytes": 48209,
+      "original_sha256": "9cf8d1d7466e8de75b3da660b6db470a1518242e3e6ea9d65f28cdef8db70dbe",
+      "retained_bytes": 48209,
+      "retained_sha256": "9cf8d1d7466e8de75b3da660b6db470a1518242e3e6ea9d65f28cdef8db70dbe"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-runtime-v7/run.py",
+      "retained": "physical-cohort-runtime-v7/run.py",
+      "original_bytes": 2221,
+      "original_sha256": "d48928defeee714a818c6672da19f37319da9f4c7b70047e6a954145a75b1dcf",
+      "retained_bytes": 2207,
+      "retained_sha256": "ae7036c2fac2d2c7cd46a85331f99dc5bc0f15d6578f0d7d51a2c85da0dc541a"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-runtime-v7/outer.log",
+      "retained": "physical-cohort-runtime-v7/outer.log",
+      "original_bytes": 1990,
+      "original_sha256": "766328c775c31ba8387c8d5a9c12d4876a79b401f1f93b8b67301a2f6204c9c3",
+      "retained_bytes": 1724,
+      "retained_sha256": "9573d27aef19b63710866da38b08746fa4a5fccde3fd1e7db7e9fc3594ae6b3b"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-runtime-v7/check.log",
+      "retained": "physical-cohort-runtime-v7/check.log",
+      "original_bytes": 1697,
+      "original_sha256": "d47f7ae44438dcb05734ab3f97a37f3a0505486133c1f268e0205305ea329bdc",
+      "retained_bytes": 1571,
+      "retained_sha256": "35dd5ebc5c0aad13e98e197f852997bd7f63a5af455ae2cd5bc56bdfaab27123"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-runtime-v7/RESULT.json",
+      "retained": "physical-cohort-runtime-v7/RESULT.json",
+      "original_bytes": 1949,
+      "original_sha256": "ebbc71875648d5ee19b39a42d0edcfcb03de1a9be9d52bca171241da6e377ac1",
+      "retained_bytes": 1697,
+      "retained_sha256": "5aac31f3d9a04c93b75a46ae0ae6d877bef8c1562e7c9ab605d3064fd48d640a"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-native-cohort-compile-v3/CONFIG.json",
+      "retained": "preparation-only/physical-native-cohort-compile-v3/CONFIG.json",
+      "original_bytes": 52812,
+      "original_sha256": "a572ccc4a9ed5405c15585e0100e6a9442fc040de2a53c1b80333a63b9c476bb",
+      "retained_bytes": 52686,
+      "retained_sha256": "78aaab10a0a7dfa2cc81def86b67c6d9062ea435828690545906f1484f411835"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-native-cohort-compile-v3/SOURCE.sha256",
+      "retained": "preparation-only/physical-native-cohort-compile-v3/SOURCE.sha256",
+      "original_bytes": 47652,
+      "original_sha256": "4e72bdeaa93eaded870106331b3f5f7470cceae6d86055a93c4f4494255a9470",
+      "retained_bytes": 47652,
+      "retained_sha256": "4e72bdeaa93eaded870106331b3f5f7470cceae6d86055a93c4f4494255a9470"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-native-cohort-compile-v3/SOURCE_ASSOCIATION.json",
+      "retained": "preparation-only/physical-native-cohort-compile-v3/SOURCE_ASSOCIATION.json",
+      "original_bytes": 622,
+      "original_sha256": "6fa05db3006e61fb4560ad3efd200dbc37f3b707cf1605785fe2f4b7db88064c",
+      "retained_bytes": 622,
+      "retained_sha256": "6fa05db3006e61fb4560ad3efd200dbc37f3b707cf1605785fe2f4b7db88064c"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-native-cohort-compile-v3/PREPARATION_REPLACED.json",
+      "retained": "preparation-only/physical-native-cohort-compile-v3/PREPARATION_REPLACED.json",
+      "original_bytes": 412,
+      "original_sha256": "6116d9a87999229932ccca30faf35f677d79b54fc6dec2f772b26ba5b51b82cc",
+      "retained_bytes": 412,
+      "retained_sha256": "6116d9a87999229932ccca30faf35f677d79b54fc6dec2f772b26ba5b51b82cc"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-native-cohort-compile-v4/CONFIG.json",
+      "retained": "preparation-only/physical-native-cohort-compile-v4/CONFIG.json",
+      "original_bytes": 53045,
+      "original_sha256": "97bc89ad19cb0f661885fd5e4cf79f28a0c2f4cf765c38455e113d7de90358e4",
+      "retained_bytes": 52919,
+      "retained_sha256": "fe0efd84434b50b96a331a1a99eea25fd63d9e088a84f6997f0704e8e07f2805"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-native-cohort-compile-v4/SOURCE.sha256",
+      "retained": "preparation-only/physical-native-cohort-compile-v4/SOURCE.sha256",
+      "original_bytes": 47787,
+      "original_sha256": "2a0f36d09decb0533254ec7cb3287e13e3174fcf7748e958494e91982c4ce19c",
+      "retained_bytes": 47787,
+      "retained_sha256": "2a0f36d09decb0533254ec7cb3287e13e3174fcf7748e958494e91982c4ce19c"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-native-cohort-compile-v4/SOURCE_ASSOCIATION.json",
+      "retained": "preparation-only/physical-native-cohort-compile-v4/SOURCE_ASSOCIATION.json",
+      "original_bytes": 976,
+      "original_sha256": "0d454872bf49dd8791156f332441aabfd210525482e6e7db394dd72cc224cc45",
+      "retained_bytes": 976,
+      "retained_sha256": "0d454872bf49dd8791156f332441aabfd210525482e6e7db394dd72cc224cc45"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-gate-v8/CONFIG.json",
+      "retained": "physical-cohort-gate-v8/CONFIG.json",
+      "original_bytes": 53163,
+      "original_sha256": "db8de995bc6f96c0e9303ff1bf400f284a165a8bf084046cc5757d49c3dd2474",
+      "retained_bytes": 53037,
+      "retained_sha256": "c6a3bc2a1f665a668f7d9d32f2fea1da743189a76890ac16c816ad5518d705a2"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-gate-v8/SOURCE.sha256",
+      "retained": "physical-cohort-gate-v8/SOURCE.sha256",
+      "original_bytes": 48209,
+      "original_sha256": "9cf8d1d7466e8de75b3da660b6db470a1518242e3e6ea9d65f28cdef8db70dbe",
+      "retained_bytes": 48209,
+      "retained_sha256": "9cf8d1d7466e8de75b3da660b6db470a1518242e3e6ea9d65f28cdef8db70dbe"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-gate-v8/run.py",
+      "retained": "physical-cohort-gate-v8/run.py",
+      "original_bytes": 2184,
+      "original_sha256": "673a0b55a29069d5c9c0035d0ed5098cabeb97c0c246946db69a9dd8a268a912",
+      "retained_bytes": 2170,
+      "retained_sha256": "99b8b7d1da544c576ab09d90a7995b9609ff8dfef15459f59fb7aaf79624ddb7"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-gate-v8/outer.log",
+      "retained": "physical-cohort-gate-v8/outer.log",
+      "original_bytes": 1424,
+      "original_sha256": "ee68942768ee77b670c98065f49b3fc274a1fa512c7514b9237f1fb0241de102",
+      "retained_bytes": 1284,
+      "retained_sha256": "3a068442c4ee2e5d86365f9f686b1fdf3aacbef46ccbaf57981bb29f6839746a"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-gate-v8/check.log",
+      "retained": "physical-cohort-gate-v8/check.log",
+      "original_bytes": 1614075,
+      "original_sha256": "0eca18ebaaf04e4411b19fa664d8d47bc37815f0cccfee17e1e0db632f65a859",
+      "retained_bytes": 1613823,
+      "retained_sha256": "12313517d678d68b40f907c02cad13f14f240ef968891c968460e8be9b27a7e3"
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-cohort-gate-v8/RESULT.json",
+      "retained": "physical-cohort-gate-v8/RESULT.json",
+      "original_bytes": 1325,
+      "original_sha256": "a2cd424a24df2522f664a4f7644ece0fc220a036f4179a267b2e1483157d6f44",
+      "retained_bytes": 1199,
+      "retained_sha256": "98cbcf4edca40a3c8750e864b8f6ff3ca4c1fedebf643a44aa722bc07d449780"
+    }
+  ]
+}

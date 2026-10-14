@@ -1,0 +1,14 @@
+{
+  "native_public_packet": "../2026-10-14-native-physical-cohorts",
+  "native_INDEX_sha256": "5b8784600d7b1d4767bdcd68e8e5c83a50828a99294aec98c37f05a7cad914c7",
+  "native_INDEX_payloads": 38,
+  "native_patch_sha256": "41b8544e200f903877f45e9e8f9a0c798f698c64e10a4101c9d3a4b05c0e002a",
+  "native_owned_source_sha256": "437eb6498995b7d417e971447dfa5c9cfbf2cbb0532e01a7ce574b40e7b5e793",
+  "native_v5_source_sha256": "4d635b41f4700707dbcddaf6717f7e3d3924fb4ad2108f27b19842824be85d0a",
+  "native_v6_source_sha256": "281824e6c114a29014dd565ddf775017131f8f4fdab9469cd5b035aec0d1eed8",
+  "only_v5_to_v6_change": [
+    "crates/holonics/tests/native_physical_cohort.rs"
+  ],
+  "native_owned_production_files_exact_match": 10,
+  "native_final_test_file_scope": "Two expanded foreign/radius cases on nativev6; all v5 production bytes identical. No relabeling as a full newer-tree GPU grade."
+}

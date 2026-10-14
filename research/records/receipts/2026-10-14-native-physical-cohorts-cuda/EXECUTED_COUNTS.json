@@ -1,0 +1,17 @@
+{
+  "compile_runtime_controls": 0,
+  "new_gpu_controls": 4,
+  "legacy_affected_single_station_controls": 2,
+  "new_blind_attempted_physical_members": 16,
+  "new_station_attempted_physical_members": 8,
+  "legacy_single_station_attempted_physical_members": 7,
+  "all_attempted_physical_members": 31,
+  "new_blind_valid_publications": 6,
+  "new_blind_native_ACKs": 3,
+  "station_positive_valid_publications": 3,
+  "station_positive_native_ACKs": 2,
+  "station_noscore_valid_publications": 1,
+  "station_noscore_native_ACKs": 1,
+  "malformed_or_refused_members_publish_none": true,
+  "whole_library_grade": false
+}

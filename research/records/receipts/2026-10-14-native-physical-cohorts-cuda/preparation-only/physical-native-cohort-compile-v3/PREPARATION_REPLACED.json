@@ -1,0 +1,6 @@
+{
+  "status": "preparation-only, no compiler/job launched",
+  "reason": "Native CPU freeze kept older CUDA export without sealed physical/station.rs and law; compose accepted443 CUDA owners explicitly before compiling cohort GPU overrides",
+  "replacement": ".local/athena-cuda-01a12df7/physical-native-cohort-compile-v4",
+  "prior_manifest": "4e72bdeaa93eaded870106331b3f5f7470cceae6d86055a93c4f4494255a9470"
+}

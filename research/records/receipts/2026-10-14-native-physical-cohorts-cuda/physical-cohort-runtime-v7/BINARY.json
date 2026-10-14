@@ -1,0 +1,14 @@
+{
+  "executable": "CUDA_SCRATCH/physical-resident-compiler-target/debug/deps/holonics_cuda-c2bcc2449f8017a4",
+  "sha256": "83c0bc45ca77faaba8bb34a783244eeaed1282e39706b4889d4103cddd18bc08",
+  "bytes": 46604232,
+  "profile": {
+    "opt_level": "0",
+    "debuginfo": 0,
+    "debug_assertions": true,
+    "overflow_checks": true,
+    "test": true
+  },
+  "compile_log_sha256": "2f50d36931a6ce308c7b265c9b987315f28c460ff693762bfc19af389bc83901",
+  "source_map_sha256": "9cf8d1d7466e8de75b3da660b6db470a1518242e3e6ea9d65f28cdef8db70dbe"
+}

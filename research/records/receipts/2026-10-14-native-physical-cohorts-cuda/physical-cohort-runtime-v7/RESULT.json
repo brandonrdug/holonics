@@ -1,0 +1,39 @@
+{
+  "base": "f2605d7ed1a4ba14b123745f4bfd707c314dc0ee",
+  "purpose": "Actual native cohort GPU correctness only: four new blind/station cohort tests plus two changed single-station consuming controls, same exact nativev5/436 source. No compiler or timing comparison.",
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 155683,
+  "projection_upper_ns": 155682746480,
+  "projection_basis": "31 actual/attempted physical members across four cohort and two single station controls, each conservatively bounded by prior complete direct station command5022024080ns; 31*5022024080ns. Compile is separate and terminal.",
+  "target": "CUDA_SCRATCH/physical-resident-compiler-target",
+  "source_root": "CUDA_SCRATCH/physical-resident-compiler-source",
+  "env": {
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_PROFILE_DEV_DEBUG": "0"
+  },
+  "commands": [
+    [
+      "CUDA_SCRATCH/physical-resident-compiler-target/debug/deps/holonics_cuda-c2bcc2449f8017a4",
+      "hnn::conditional_columns::native_tests::cohort::",
+      "--include-ignored",
+      "--test-threads=1",
+      "--nocapture"
+    ],
+    [
+      "CUDA_SCRATCH/physical-resident-compiler-target/debug/deps/holonics_cuda-c2bcc2449f8017a4",
+      "hnn::conditional_columns::native_tests::gpu_station_",
+      "--include-ignored",
+      "--test-threads=1",
+      "--nocapture"
+    ]
+  ],
+  "exit": 0,
+  "wall_ns": 15975280394,
+  "source_unchanged": true,
+  "peak_bytes": 252354560,
+  "children_maxrss_KiB": 262060,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "d47f7ae44438dcb05734ab3f97a37f3a0505486133c1f268e0205305ea329bdc"
+}

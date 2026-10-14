@@ -36,6 +36,7 @@ mod integral;
 pub use integral::{ConditionalColumnImage, ConditionalColumnOperator, ConditionalColumnRealization,
     ConditionalColumnTick, SectionColumnPanel, SectionOperatorFamily};
 mod rebase;
+mod cohort;
 mod coupled;
 pub use coupled::CoupledWorldVariationReading;
 pub mod region;
@@ -1166,26 +1167,7 @@ impl HeldContactVariation {
                 plan.validate_output(packet,&samples,&image.output)?;
                 (image,Some(samples))
             } else { (realization.execute_physical_section(packet)?,None) };
-            let samples_bits=samples.as_ref().map(gain::StationSectionSamples::stored_bits).transpose()?.unwrap_or(0);
-            let columns=packet.panel().import(&image.output.columns)?;
-            let mut next=self.clone();next.columns.set(columns)?;
-            next.section_operator_family=Some(packet.panel().operator_family().clone());
-            next.reading.column_ticks=next.reading.column_ticks.checked_add(
-                ticks.checked_mul(self.columns.directions().len()).and_then(|n|n.checked_add(observer_work))
-                    .ok_or(HnnError::CountOverflow)?)
-                .ok_or(HnnError::CountOverflow)?;
-            next.reading.words=next.reading.words.checked_add(1).ok_or(HnnError::CountOverflow)?;
-            next.reading.next_tick=word.opened_at.checked_add(ticks).ok_or(HnnError::CountOverflow)?;
-            next.reading.operator_basis_evaluations=next.reading.operator_basis_evaluations
-                .checked_add(packet.panel().basis_evaluations()).ok_or(HnnError::CountOverflow)?;
-            let backend_bits=realization.additional_bits()?;
-            next.read_bits_with_extra(packet.stored_bits()?.checked_add(image.output.stored_bits()?)
-                .and_then(|b|b.checked_add(samples_bits))
-                .and_then(|b|b.checked_add(backend_bits))
-                .and_then(|b|b.checked_add(self.reading.retained_bits))
-                .ok_or(HnnError::CountOverflow)?)?;
-            packet.import(word,image)?;
-            Ok((next,samples))
+            self.import_recorded_physical_image(word,ticks,packet,image,samples,realization.additional_bits()?)
         })();
         if completed.is_err() { realization.invalidate(); }
         completed

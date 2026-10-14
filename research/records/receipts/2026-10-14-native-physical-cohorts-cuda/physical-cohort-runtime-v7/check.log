@@ -1,0 +1,20 @@
+stage ["CUDA_SCRATCH/physical-resident-compiler-target/debug/deps/holonics_cuda-c2bcc2449f8017a4", "hnn::conditional_columns::native_tests::cohort::", "--include-ignored", "--test-threads=1", "--nocapture"]
+
+running 4 tests
+test hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_publishes_supplied_free_and_reused_current_together ... ok
+test hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_refusal_publishes_no_member_and_invalidates_all ... ok
+test hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_noscore_and_malformed_images_keep_the_native_law ... ok
+test hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_observes_each_actual_clock_and_continues ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 69 filtered out; finished in 11.03s
+
+unit_completed elapsed_ns=11147007378 exit=0
+stage ["CUDA_SCRATCH/physical-resident-compiler-target/debug/deps/holonics_cuda-c2bcc2449f8017a4", "hnn::conditional_columns::native_tests::gpu_station_", "--include-ignored", "--test-threads=1", "--nocapture"]
+
+running 2 tests
+test hnn::conditional_columns::native_tests::gpu_station_malformed_samples_publish_nothing_and_invalidate_the_backend ... ok
+test hnn::conditional_columns::native_tests::gpu_station_sections_sample_incoming_columns_windows_and_publish_the_native_return ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 71 filtered out; finished in 4.82s
+
+unit_completed elapsed_ns=15975230270 exit=0

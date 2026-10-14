@@ -518,7 +518,17 @@ pub(super) struct IndependentPhysicalSections<'c> {
     program: Option<LoweredArithmetic>,
     resident: Option<ResidentArithmetic<'c>>,
     ingress: Option<Vec<WireIngress>>,
+    /// Numerical images have returned, but the native all-member publication has
+    /// not acknowledged them. No subsequent preparation may cross this boundary.
+    pub(super) awaiting_native_ack: bool,
+    observes_stations: bool,
 }
+
+enum CohortImages {
+    Blind(Vec<holonics::hnn::word::realization::PhysicalSectionImage>),
+    Stations(Vec<holonics::hnn::word::realization::PhysicalStationSectionImage>),
+}
+
 impl<'c> NativePhysicalSections<'c> {
     /// Prepare complete independent native packets. Numerical input and existing
     /// issuance remain per member. The native caller admits additional_bits()
@@ -527,8 +537,21 @@ impl<'c> NativePhysicalSections<'c> {
         &mut self,
         packets: &[&PhysicalSectionPacket<'_>],
     ) -> Result<(), HnnError> {
+        self.prepare_independent_scope(packets, false)
+    }
+    pub(super) fn prepare_independent_stations(
+        &mut self,
+        packets: &[&PhysicalSectionPacket<'_>],
+    ) -> Result<(), HnnError> {
+        self.prepare_independent_scope(packets, true)
+    }
+    fn prepare_independent_scope(
+        &mut self,
+        packets: &[&PhysicalSectionPacket<'_>],
+        observes_stations: bool,
+    ) -> Result<(), HnnError> {
         let stamp = Instant::now();
-        let result = self.prepare_independent_inner(packets);
+        let result = self.prepare_independent_inner(packets, observes_stations);
         self.stages.prepare_ns += stamp.elapsed().as_nanos();
         if result.is_err() {
             self.unavailable = true;
@@ -539,6 +562,7 @@ impl<'c> NativePhysicalSections<'c> {
     fn prepare_independent_inner(
         &mut self,
         packets: &[&PhysicalSectionPacket<'_>],
+        observes_stations: bool,
     ) -> Result<(), HnnError> {
         if self.unavailable
             || self.prepared.is_some()
@@ -551,9 +575,12 @@ impl<'c> NativePhysicalSections<'c> {
             );
         }
         self.unavailable = true;
-        if packets.iter().any(|p| p.station_plan().is_some()) {
+        if packets
+            .iter()
+            .any(|p| p.station_plan().is_some() != observes_stations)
+        {
             return refuse(
-                "independent station sections require their complete native station acknowledgement contract",
+                "an independent cohort declares all blind or all native station sections before motion",
             );
         }
         for (i, packet) in packets.iter().enumerate() {
@@ -579,9 +606,12 @@ impl<'c> NativePhysicalSections<'c> {
                 program: None,
                 resident: None,
                 ingress: None,
+                awaiting_native_ack: false,
+                observes_stations,
             });
         }
         let cohort = self.cohort.as_mut().expect("cohort declared");
+        cohort.observes_stations = observes_stations;
         let slots: Vec<_> = packets.iter().map(|p| slot(p)).collect();
         let mut changed = cohort.program.is_none() || slots != cohort.slots;
         for (member, packet) in cohort.members.iter_mut().zip(packets) {
@@ -682,14 +712,38 @@ impl<'c> NativePhysicalSections<'c> {
         packets: &[&PhysicalSectionPacket<'_>],
     ) -> Result<Vec<holonics::hnn::word::realization::PhysicalSectionImage>, HnnError> {
         let stamp = Instant::now();
-        let result = self.execute_independent_inner(packets);
+        let result = match self.execute_independent_inner(packets, false) {
+            Ok(CohortImages::Blind(images)) => Ok(images),
+            Ok(CohortImages::Stations(_)) => {
+                self.unavailable = true;
+                refuse("blind cohort execution cannot discard station observations")
+            }
+            Err(error) => Err(error),
+        };
+        self.stages.execute_ns += stamp.elapsed().as_nanos();
+        result
+    }
+    pub(super) fn execute_independent_stations(
+        &mut self,
+        packets: &[&PhysicalSectionPacket<'_>],
+    ) -> Result<Vec<holonics::hnn::word::realization::PhysicalStationSectionImage>, HnnError> {
+        let stamp = Instant::now();
+        let result = match self.execute_independent_inner(packets, true) {
+            Ok(CohortImages::Stations(images)) => Ok(images),
+            Ok(CohortImages::Blind(_)) => {
+                self.unavailable = true;
+                refuse("station cohort execution must return its declared observations")
+            }
+            Err(error) => Err(error),
+        };
         self.stages.execute_ns += stamp.elapsed().as_nanos();
         result
     }
     fn execute_independent_inner(
         &mut self,
         packets: &[&PhysicalSectionPacket<'_>],
-    ) -> Result<Vec<holonics::hnn::word::realization::PhysicalSectionImage>, HnnError> {
+        observes_stations: bool,
+    ) -> Result<CohortImages, HnnError> {
         if self.unavailable {
             return refuse(
                 "independent physical device is unavailable after an unacknowledged boundary",
@@ -699,7 +753,8 @@ impl<'c> NativePhysicalSections<'c> {
         let c = self.cohort.as_mut().ok_or(HnnError::Unadmitted {
             reason: "independent physical execution requires its prepared cohort",
         })?;
-        if c.members.len() != packets.len()
+        if c.observes_stations != observes_stations
+            || c.members.len() != packets.len()
             || c.members
                 .iter()
                 .zip(packets)
@@ -742,6 +797,7 @@ impl<'c> NativePhysicalSections<'c> {
             })?;
         let mut offset = 0usize;
         let mut images = Vec::new();
+        let mut station_images = Vec::new();
         let stamp = Instant::now();
         for ((member, slot), packet) in c.members.iter_mut().zip(&c.slots).zip(packets) {
             let prepared = member
@@ -753,11 +809,25 @@ impl<'c> NativePhysicalSections<'c> {
             let end = offset
                 .checked_add(plan.outputs.len())
                 .ok_or(HnnError::CountOverflow)?;
-            let output =
-                plan.section
-                    .decode(&plan.outputs, values[offset..end].to_vec(), packet)?;
+            let selected = values[offset..end].to_vec();
+            let samples = plan
+                .section
+                .decode_station(&plan.outputs, &selected, packet)?;
+            let output = plan.section.decode(&plan.outputs, selected, packet)?;
             offset = end;
-            images.push(packet.image(output));
+            if observes_stations {
+                station_images.push(packet.station_image(
+                    output,
+                    samples.ok_or(HnnError::Unadmitted {
+                        reason: "every station cohort member returns its actual preadvance samples",
+                    })?,
+                )?);
+            } else {
+                if samples.is_some() {
+                    return refuse("a blind cohort does not discard station samples");
+                }
+                images.push(packet.image(output));
+            }
             member.unavailable = false;
             member.completed_sections = member
                 .completed_sections
@@ -783,6 +853,10 @@ impl<'c> NativePhysicalSections<'c> {
             .checked_add(packets.len())
             .ok_or(HnnError::CountOverflow)?;
         self.unavailable = false;
-        Ok(images)
+        Ok(if observes_stations {
+            CohortImages::Stations(station_images)
+        } else {
+            CohortImages::Blind(images)
+        })
     }
 }

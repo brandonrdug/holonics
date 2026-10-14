@@ -1,0 +1,63 @@
+{
+  "base": "f2605d7ed1a4ba14b123745f4bfd707c314dc0ee",
+  "source_base": "producer coupled-origin-v5 immutable input source, exact8path cohort patch plus completed own modules/control; v5 test grades not inherited",
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "deadline_seconds": 180,
+  "projection_upper_ns": 180000000000,
+  "projection_basis": "fixed180s 11newblind/stationcontrols plus9publiccontrols; prior owncoldbuild70250065509ns andpeak2736772KiB; fixedsmall2membermatrix/clock/radiusfixture fits under derived4GiB; no performance/corpus",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::physical::contact::cohort::tests",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "native_physical_cohort",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::word::variation::integral::tests::resident_station_sections_read_incoming_columns_and_publish_the_same_current_and_carried_return",
+      "--",
+      "--exact",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::word::variation::integral::tests::malformed_resident_station_crossings_publish_nothing_and_invalidate_the_backend",
+      "--",
+      "--exact",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ],
+  "previous": "v3blind6lib+5publicPASS exactproducerstablev5+ownisolatedpatch; v4addsactualstationconsumerandoriginalsinglehelperextraction, no priorstationgrade",
+  "resource_admission": "probe terminal release inspected before station launch; independent CPU correctness reservation; no GPU/performance run"
+}

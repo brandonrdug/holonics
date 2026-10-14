@@ -1,0 +1,95 @@
+{
+  "canonical_parent": "45526fe6eece3f6026659cb76f626b8675356629",
+  "canonical_source_overrides": {
+    "crates/holonics/src/hnn/physical/contact.rs": "7413bbfee6ba45fe9bdf5213d5191b7006bdc036ca19fd283c7b71c8a7b8592f",
+    "crates/holonics/src/hnn/physical/contact/cohort.rs": "1ca929486e3335be96bf1b24afdc782e19d8f64d12488b0fc6817a3854edfe02",
+    "crates/holonics/src/hnn/reference/interaction.rs": "f1bf978b3d1a8c1f66307edc9bc884c37b5a37c49a081d68a76403866970b41d",
+    "crates/holonics/src/hnn/reference/interaction/cohort.rs": "629535c3fa1171d53b2b538da1c654517ef288a1a4ba8f6ae2106e2339ac4a34",
+    "crates/holonics/src/hnn/reference/interaction/publication.rs": "772c4c77ce7bc6069c8dc613a6622a8a03dce74cc759b3eb01e9afad4ee4c09b",
+    "crates/holonics/src/hnn/word/variation.rs": "b8f795142f32ddba1010a0aec669a7404b01fa5aaedcd59ac118c8943202c807",
+    "crates/holonics/src/hnn/word/variation/integral.rs": "d7f742a36d60a7564eb4757a7e9952d315fee9c3a98d334df6b69f1c00c8a422",
+    "crates/holonics/src/hnn/word/variation/cohort.rs": "e63cdacfac08ea9c1705e20979fb20b2942b57c6562e9a897d425baa1b007841",
+    "crates/holonics/src/hnn/word/variation/gain.rs": "566234a60517f83b22eeeec5f692a400d9448455efb9dddc8b24a072960e0b9e",
+    "crates/holonics/src/hnn/word/variation/gain/cohort.rs": "2824b0668d493282558c5e03a07b9f7557119934ff7f75bc70fb6264f591ed0b",
+    "crates/holonics/tests/native_physical_cohort.rs": "af8e21058e6e7a5241ff46d92fa44337c72bd2ae6afe6d71a471d9827fb9c076",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs": "827717dcb19d3eb55c8225f60347e79bac77ed01384a1668ba106b2b9fd20ca1",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs": "b16376d65c870c8fb6f708c175169485b28f82fa5c3e76b0b56e9637b6a8a31d",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs": "b4579d5d20a5cf7c6e89317f82a5546315e6b2cf6d78ff6e77b6940a2148a522",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort.rs": "c46d5576dc24521790f21574889dfcbf52f443ac344a8a9453ec050109c4f5c9",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort/stations.rs": "0f2a83b93a26cc5baafa242a9611ea762e1e93cb64aa9bdd6f40fa0da014657c",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort/stations/fixture.rs": "51b1cc3de39d0aaa0f00c044604e28718324c177d57e86394d0b1d3e1d5ee7c9"
+  },
+  "native_owned_paths": [
+    "crates/holonics/src/hnn/physical/contact.rs",
+    "crates/holonics/src/hnn/physical/contact/cohort.rs",
+    "crates/holonics/src/hnn/reference/interaction.rs",
+    "crates/holonics/src/hnn/reference/interaction/cohort.rs",
+    "crates/holonics/src/hnn/reference/interaction/publication.rs",
+    "crates/holonics/src/hnn/word/variation.rs",
+    "crates/holonics/src/hnn/word/variation/integral.rs",
+    "crates/holonics/src/hnn/word/variation/cohort.rs",
+    "crates/holonics/src/hnn/word/variation/gain.rs",
+    "crates/holonics/src/hnn/word/variation/gain/cohort.rs",
+    "crates/holonics/tests/native_physical_cohort.rs"
+  ],
+  "CUDA_owned_paths": [
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort/stations.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort/stations/fixture.rs"
+  ],
+  "native_source_patch_sha256": "41b8544e200f903877f45e9e8f9a0c798f698c64e10a4101c9d3a4b05c0e002a",
+  "original_native433_v5_manifest_sha256": "4d635b41f4700707dbcddaf6717f7e3d3924fb4ad2108f27b19842824be85d0a",
+  "original_native433_v6_manifest_sha256": "281824e6c114a29014dd565ddf775017131f8f4fdab9469cd5b035aec0d1eed8",
+  "original_CUDA436_manifest_sha256": "9cf8d1d7466e8de75b3da660b6db470a1518242e3e6ea9d65f28cdef8db70dbe",
+  "CUDA_source_archive_sha256": "63f47d02e13e8173bbcfbeb1c0302cf2dd1763a0c2c3ad8c40ac0fcc74600cba",
+  "original_packet_indices": {
+    "research/records/receipts/2026-10-14-native-physical-cohorts": "5b8784600d7b1d4767bdcd68e8e5c83a50828a99294aec98c37f05a7cad914c7",
+    "research/records/receipts/2026-10-14-native-physical-cohorts-cuda": "d2e653c5706976ca488abe32d5479a2757998ba6e1b5447706e5f1f68199f887",
+    "research/records/receipts/2026-10-14-native-physical-cohorts-review": "347ebfa0f9fe94c82341a521e8ec8a02c732b56b4425fec829c19c28a571163a"
+  },
+  "original_indexed_payload_counts": [
+    38,
+    40,
+    3
+  ],
+  "native_v5_v6_only_delta": "crates/holonics/tests/native_physical_cohort.rs",
+  "GPU_native316_equals_v5": true,
+  "native_production10_equals_v6": true,
+  "five_CUDA_station_dependencies": "Listed in the independent COMPILER_DEPENDENCIES packet; each already matches accepted f260 and canonical parent. Outside the native eleven-path patch; not native runtime GPU evidence.",
+  "independent_review_provenance": "Technical acceptance transcribed by CUDA owner from the independent reviewer delegated message; reviewer performed read-only inspection and no builds, edits or jobs.",
+  "original_native_controls": "v5 11lib/9public/2station; v6 2expanded; overlapping groups not summed",
+  "original_GPU_controls": "4new+2legacy actual GPU; zero fail/ignored",
+  "original_Gates": "PASS all77docs on each exact original map",
+  "preserved_parent_consumers": [
+    "coupled-origin prospective future",
+    "compiled probe",
+    "ordinary and recorded mutual",
+    "co-writing",
+    "earlier station sections"
+  ],
+  "newer_live_paths_excluded": [
+    "crates/holonics/src/hnn/word/variation.rs",
+    "crates/holonics/src/hnn/word/variation/gain.rs",
+    "crates/holonics/src/hnn/word/variation/gain/cohort.rs"
+  ],
+  "original_metadata_reconstruction": "METADATA_FOLLOWUP.json",
+  "integration_checks": "Exact in-memory native patch reconstruction, all seventeen frozen file digests, native433/GPU436 maps and original binaries/receipt bindings checked; no source/doc working bytes overwritten.",
+  "canonical_combined_tree_validation": false,
+  "new_native_formal_GPU_runs": false,
+  "Lean_changes": false,
+  "kernel_PTX_or_manifest_changes": false,
+  "push_or_cleanup": false,
+  "excluded_claims": [
+    "inter-member peer coupling",
+    "World/coupled differential",
+    "material-return authority",
+    "performance/default policy",
+    "useful capability",
+    "whole-library/current combined union",
+    "active-J cold or full persistence",
+    "generic #62 theorem"
+  ]
+}

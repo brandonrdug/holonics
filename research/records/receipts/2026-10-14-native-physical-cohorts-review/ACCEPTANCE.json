@@ -1,0 +1,61 @@
+{
+  "outcome": "ACCEPTED",
+  "reviewer_thread": "01a1311e-9ea0-718a-8a19-b0225af4c015",
+  "provenance": "Technical acceptance transcribed by CUDA owner from the independent reviewer delegated message; reviewer performed read-only inspection and no builds, edits or jobs.",
+  "recorded_utc": "2026-10-14T05:20:14.028130+00:00",
+  "native": {
+    "packet": "../2026-10-14-native-physical-cohorts",
+    "indexed_payloads": 38,
+    "index_sha256": "5b8784600d7b1d4767bdcd68e8e5c83a50828a99294aec98c37f05a7cad914c7",
+    "owned_paths": 11,
+    "patch_sha256": "41b8544e200f903877f45e9e8f9a0c798f698c64e10a4101c9d3a4b05c0e002a",
+    "v5_inputs": 433,
+    "v5_source_sha256": "4d635b41f4700707dbcddaf6717f7e3d3924fb4ad2108f27b19842824be85d0a",
+    "v6_source_sha256": "281824e6c114a29014dd565ddf775017131f8f4fdab9469cd5b035aec0d1eed8",
+    "only_v5_to_v6_change": "crates/holonics/tests/native_physical_cohort.rs",
+    "controls": "v5: eleven library, nine public integration and two original station controls; v6: two expanded foreign/radius controls and fresh Gate/all77docs. Groups overlap and are not a unique sum.",
+    "reconstruction": "Eleven OWNED_SOURCE hashes reconstruct exactly from the isolated patch over coupled-origin-v5. The five additional CUDA station dependency deltas are compiler dependencies, not native runtime GPU evidence."
+  },
+  "cuda": {
+    "packet": "../2026-10-14-native-physical-cohorts-cuda",
+    "indexed_payloads": 40,
+    "index_sha256": "d2e653c5706976ca488abe32d5479a2757998ba6e1b5447706e5f1f68199f887",
+    "owned_paths": 6,
+    "inputs": 436,
+    "source_sha256": "9cf8d1d7466e8de75b3da660b6db470a1518242e3e6ea9d65f28cdef8db70dbe",
+    "archive_sha256": "63f47d02e13e8173bbcfbeb1c0302cf2dd1763a0c2c3ad8c40ac0fcc74600cba",
+    "actual_binary_sha256": "83c0bc45ca77faaba8bb34a783244eeaed1282e39706b4889d4103cddd18bc08",
+    "native_association": "All316 native input files equal v5; all ten final production files agree with v6.",
+    "original_retained_artifact_associations_checked": 34,
+    "controls": "Four new and two affected original GPU controls execute with no failures or selected ignored tests. Same-source Gate-v8 passes workspace/lints/all77docs.",
+    "compile": "v6 terminal PASS",
+    "runtime": "v7 terminal PASS",
+    "Gate": "v8 terminal PASS"
+  },
+  "accepted_laws": [
+    "Exclusive Resident borrows, separate actual source/clock/finite J/E and private preparation issuance per member; explicit whole-cohort capability with no single-execution fallback.",
+    "All packets and workspace admission precede motion; every numeric import and common publication is prepared before any Resident write; infallible writes precede one backend acknowledgement.",
+    "Armed late failure, including actual late second publisher and malformed or foreign second image, preserves every Resident and invalidates the backend.",
+    "Successful CUDA numeric images leave the device unavailable until the native all-member acknowledgement; duplicate acknowledgement invalidates.",
+    "Observer-only NoScore retains actual anchors and completes the real primal/J passage while granting no comparison or material-return authority.",
+    "Genuine GPU carrier refusal and post-GPU malformed, foreign or returned-error arms publish no member."
+  ],
+  "remaining_source_blockers": [],
+  "rerun_requested": false,
+  "excluded_claims": [
+    "actual inter-member peer coupling",
+    "World or coupled differential",
+    "material-return authority",
+    "performance",
+    "default policy",
+    "useful capability",
+    "whole-library",
+    "current combined union"
+  ],
+  "preserve_live_paths": [
+    "crates/holonics/src/hnn/word/variation.rs",
+    "crates/holonics/src/hnn/word/variation/gain.rs",
+    "crates/holonics/src/hnn/word/variation/gain/cohort.rs"
+  ],
+  "integration": "Canonical may integrate only the reviewed frozen extents and scoped documentation/evidence. Preserve newer working changes; no blanket restore, no new run and no push is authorized."
+}

@@ -164,10 +164,11 @@ impl<'r> PreparedReceptionPublication<'r> {
         self,
         recording: crate::hnn::word::RecordingCarry,
         source: RecordedSourceBinding,
-    ) {
+    ) -> &'r mut Resident {
         let owner = self.commit_common();
         owner.recording = Some(recording);
         owner.recorded_source = Some(source);
+        owner
     }
 
     fn commit_common(self) -> &'r mut Resident {

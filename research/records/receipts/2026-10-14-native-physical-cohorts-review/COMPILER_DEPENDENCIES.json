@@ -1,0 +1,35 @@
+{
+  "scope": "Five native-export CUDA station dependency deltas outside the eleven-path native patch. They equal the existing f260 accepted tree; native cohort tests supply no runtime GPU grade. CUDA companion has its own six overrides and actual GPU receipts.",
+  "dependencies": [
+    {
+      "path": "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+      "native_v5_sha256": "2c4f5fbc8e6031b7318739255e6035a2f6286b7f8317d8a3b3691481de82cafc",
+      "producer_input_sha256": "b5db163666e2c442fb32cbf03232d5c6cfc4a34fa641a308fc7776305d28ee2f",
+      "equals_accepted_f260": true
+    },
+    {
+      "path": "crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs",
+      "native_v5_sha256": "ae6a07efa7ed382eacbb29a23b6e15ecf5c7ae16be8c4e9d50a366253904401f",
+      "producer_input_sha256": "d530820803fe5f8980e6e3ea3eb374f49564363ec2e57c63fee74c4744a542f5",
+      "equals_accepted_f260": true
+    },
+    {
+      "path": "crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs",
+      "native_v5_sha256": "740693aa1ce059e4301c70ce5204833ff84adab3eb792beae0e72b1f6b88bc55",
+      "producer_input_sha256": "ab9d7a19cac46f4a2162b23cae6f6ff061c956204366063c577858032c9b14d4",
+      "equals_accepted_f260": true
+    },
+    {
+      "path": "crates/holonics-cuda/src/hnn/conditional_columns/physical/station.rs",
+      "native_v5_sha256": "9c039e1928832eae1cfd0e5a469bf556e41a7714dc991b8febb9690cf2f93cde",
+      "producer_input_sha256": null,
+      "equals_accepted_f260": true
+    },
+    {
+      "path": "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+      "native_v5_sha256": "db0876f0d353da7f6edd07590350781a74997a7e33ec0479baad8e2706388195",
+      "producer_input_sha256": "03dc7dafc6b90643193b954a439534ded864afa82bc1ba77eecf9f3c9716c526",
+      "equals_accepted_f260": true
+    }
+  ]
+}

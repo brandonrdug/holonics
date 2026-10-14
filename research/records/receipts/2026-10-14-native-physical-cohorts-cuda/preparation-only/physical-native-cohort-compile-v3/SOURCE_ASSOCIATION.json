@@ -1,0 +1,12 @@
+{
+  "native_manifest_sha256": "8ac094c42f21f00cf87223d8bb1fa9fae93aa766f9280f9a9d856410845f22c1",
+  "native_files": 431,
+  "native_all_unchanged": true,
+  "gpu_owned_source_sha256": "f739f5db6cd0eb72d843c440bb6e89b998eb8935a15ed493eb5e048d54d6f3c8",
+  "combined_files": 432,
+  "combined_manifest_sha256": "4e72bdeaa93eaded870106331b3f5f7470cceae6d86055a93c4f4494255a9470",
+  "removed_own_compiler_export_extras": [
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/station.rs"
+  ],
+  "unsealed_dependency": "producer coupled-origin-v5 immutable source explicitly included; no World runtime grade inherited"
+}

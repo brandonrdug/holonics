@@ -1,0 +1,17 @@
+{
+  "native_manifest_sha256": "8ac094c42f21f00cf87223d8bb1fa9fae93aa766f9280f9a9d856410845f22c1",
+  "native_core_files": 315,
+  "native_core_all_unchanged": true,
+  "accepted_cuda_base": "443750b2c189f2845faeea3d3f52fb3a278a8b9e",
+  "accepted_cuda_recovered_paths": [
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/station.rs"
+  ],
+  "gpu_owned_source_sha256": "f739f5db6cd0eb72d843c440bb6e89b998eb8935a15ed493eb5e048d54d6f3c8",
+  "combined_files": 433,
+  "combined_manifest_sha256": "2a0f36d09decb0533254ec7cb3287e13e3174fcf7748e958494e91982c4ce19c",
+  "unsealed_dependency": "native source intentionally contains producer coupled-origin-v5, no World grade inherited"
+}

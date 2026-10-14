@@ -17,6 +17,8 @@ use crate::holon::deposition::{schur_norms, spectral_norm};
 use std::cell::Cell;
 
 mod section;
+mod cohort;
+pub(crate) use cohort::PreparedStationCohort;
 pub use section::{StationSectionPlan, StationSectionSamples, StationIncomingColumns};
 
 /// The transient matrix's predeclared extent and exact-bit budget. Native CPU/wall
@@ -653,23 +655,11 @@ impl HeldContactVariation {
         ->Result<CompletedStationPassage,HnnError> {
         let steps=phases.junction_steps();
         let mut packet=self.recorded_physical_packet(word,steps,phases,opened,input)?;
-        let rides=super::super::continuation::Rides::of(word)?;
-        let execution=packet.execution_witness();
-        let opened_radius=self.opened_packed(word)?.iter().map(integral::IntegralEndChange::decoded_radius).collect();
-        let (plan,observer_error)=StationSectionPlan::prepare(self,word,opened,phases,budget,&packet)?;
-        packet.declare_station_plan(plan)?;
+        let prepared=self.prepare_recorded_cohort_stations(word,&mut packet,opened,phases,budget)?;
         let (next,samples)=self.execute_recorded_physical_packet(word,steps,&packet,realization)?;
         let samples=samples.ok_or(HnnError::Unadmitted {
             reason:"an acknowledged station section returns its actual declared crossings" })?;
-        let station_anchors=samples.anchors.clone();
-        let response=(|| {
-            if let Some(error)=observer_error {return Err(error);}
-            let response=packet.station_plan().expect("declared before motion").response(self,budget,&samples)?;
-            Ok(HeldRun {response,execution,rides,station_anchors:station_anchors.clone(),
-                producing:self.producing.clone(),opened:opened.to_vec(),opened_radius,
-                recorded_input:word.recording.as_ref().map(super::super::recording::RecordedInputBinding::of).transpose()?})
-        })();
-        Ok(CompletedStationPassage {next,response,station_anchors})
+        self.finish_recorded_cohort_stations(word,&packet,prepared,next,samples)
     }
 
     /// Chosen BEFORE any movement when only the transient observer is unadmitted. The same

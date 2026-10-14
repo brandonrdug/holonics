@@ -1,0 +1,13 @@
+{
+  "crates/holonics/src/hnn/physical/contact.rs": "7413bbfee6ba45fe9bdf5213d5191b7006bdc036ca19fd283c7b71c8a7b8592f",
+  "crates/holonics/src/hnn/physical/contact/cohort.rs": "1ca929486e3335be96bf1b24afdc782e19d8f64d12488b0fc6817a3854edfe02",
+  "crates/holonics/src/hnn/reference/interaction.rs": "f1bf978b3d1a8c1f66307edc9bc884c37b5a37c49a081d68a76403866970b41d",
+  "crates/holonics/src/hnn/reference/interaction/cohort.rs": "629535c3fa1171d53b2b538da1c654517ef288a1a4ba8f6ae2106e2339ac4a34",
+  "crates/holonics/src/hnn/reference/interaction/publication.rs": "772c4c77ce7bc6069c8dc613a6622a8a03dce74cc759b3eb01e9afad4ee4c09b",
+  "crates/holonics/src/hnn/word/variation.rs": "b8f795142f32ddba1010a0aec669a7404b01fa5aaedcd59ac118c8943202c807",
+  "crates/holonics/src/hnn/word/variation/integral.rs": "d7f742a36d60a7564eb4757a7e9952d315fee9c3a98d334df6b69f1c00c8a422",
+  "crates/holonics/src/hnn/word/variation/cohort.rs": "e63cdacfac08ea9c1705e20979fb20b2942b57c6562e9a897d425baa1b007841",
+  "crates/holonics/src/hnn/word/variation/gain.rs": "566234a60517f83b22eeeec5f692a400d9448455efb9dddc8b24a072960e0b9e",
+  "crates/holonics/src/hnn/word/variation/gain/cohort.rs": "2824b0668d493282558c5e03a07b9f7557119934ff7f75bc70fb6264f591ed0b",
+  "crates/holonics/tests/native_physical_cohort.rs": "af8e21058e6e7a5241ff46d92fa44337c72bd2ae6afe6d71a471d9827fb9c076"
+}

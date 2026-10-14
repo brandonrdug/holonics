@@ -682,6 +682,13 @@ impl<'c> NativePhysicalSections<'c> {
     pub fn last_error(&self) -> Option<&SectionError> {
         self.last_error.as_ref()
     }
+    fn await_native_cohort_ack(&mut self) {
+        self.unavailable = true;
+        self.cohort
+            .as_mut()
+            .expect("successful independent execution retains its cohort")
+            .awaiting_native_ack = true;
+    }
     #[cfg(test)]
     pub(super) fn replace_preparation_key(
         &mut self,
@@ -901,6 +908,57 @@ impl holonics::hnn::word::variation::ConditionalColumnRealization for NativePhys
     }
     fn realizes_station_sections(&self) -> bool {
         true
+    }
+    fn realizes_physical_cohorts(&self) -> bool {
+        // decode_i(T_cohort(encode(x_1, ..., x_n))) = T_i(x_i).
+        // Each complete Field retains its own causal pair-contact levels; only
+        // the native caller's disjoint members interleave at a shared level.
+        true
+    }
+    fn prepare_physical_cohort(
+        &mut self,
+        packets: &[&PhysicalSectionPacket<'_>],
+    ) -> Result<(), HnnError> {
+        if packets.iter().any(|p| p.station_plan().is_some()) {
+            self.prepare_independent_stations(packets)
+        } else {
+            self.prepare_independent(packets)
+        }
+    }
+    fn execute_physical_cohort(
+        &mut self,
+        packets: &[&PhysicalSectionPacket<'_>],
+    ) -> Result<Vec<holonics::hnn::word::realization::PhysicalSectionImage>, HnnError> {
+        let images = self.execute_independent(packets)?;
+        // Returning a numerical image does not publish any native Resident. The
+        // caller retains one armed transaction through every member's import and
+        // publication preparation, then acknowledges after the common commit.
+        self.await_native_cohort_ack();
+        Ok(images)
+    }
+    fn realizes_station_cohorts(&self) -> bool {
+        true
+    }
+    fn execute_physical_station_cohort(
+        &mut self,
+        packets: &[&PhysicalSectionPacket<'_>],
+    ) -> Result<Vec<holonics::hnn::word::realization::PhysicalStationSectionImage>, HnnError> {
+        let images = self.execute_independent_stations(packets)?;
+        self.await_native_cohort_ack();
+        Ok(images)
+    }
+    fn acknowledge_physical_cohort(&mut self) {
+        if let Some(cohort) = self.cohort.as_mut()
+            && self.unavailable
+            && cohort.awaiting_native_ack
+        {
+            cohort.awaiting_native_ack = false;
+            self.unavailable = false;
+        } else {
+            // A missing, repeated or otherwise foreign acknowledgement cannot
+            // turn an unavailable device into an admitted continuing current.
+            holonics::hnn::word::variation::ConditionalColumnRealization::invalidate(self);
+        }
     }
     fn execute_physical_station_section(
         &mut self,

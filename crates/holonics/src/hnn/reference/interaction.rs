@@ -7,6 +7,7 @@
 use super::*;
 
 mod publication;
+mod cohort;
 
 use crate::hnn::field::FieldMaterial;
 use crate::holon::HolonState;
@@ -763,6 +764,24 @@ impl Resident {
         source: crate::hnn::word::continuation::RecordedSourceOperand,
         world: bool,
     ) -> Result<(), HnnError> {
+        self.prepare_recorded_reception_on(material,point,charts,error,chart,recording,
+            variation,source,world)?.commit();
+        Ok(())
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn prepare_recorded_reception_on(
+        &mut self,
+        material: Option<Constitution>,
+        point: HolonState<ReceptionCarry>,
+        charts: Option<Charts>,
+        error: Option<EndChange>,
+        chart: &Encoded,
+        recording: crate::hnn::word::RecordingCarry,
+        variation: Option<crate::hnn::word::variation::HeldContactVariation>,
+        source: crate::hnn::word::continuation::RecordedSourceOperand,
+        world: bool,
+    ) -> Result<cohort::PreparedRecordedReceptionPublication<'_>, HnnError> {
         if world {
             self.admit_recorded_point()?;
             match (&self.held_contact_variation,&variation) {
@@ -827,10 +846,10 @@ impl Resident {
             });
         }
         let source = self.prepare_recorded_source_publication(source, next, &recording, &point.configuration,)?;
-        publication::PreparedReceptionPublication::prepare(
+        let common=publication::PreparedReceptionPublication::prepare(
             self, material, point, charts, error, chart, variation, false, true,
-        )?.commit_recorded(recording, source);
-        Ok(())
+        )?;
+        Ok(cohort::PreparedRecordedReceptionPublication::new(common,recording,source))
     }
 
     fn publish_reception_with_variation_kind(

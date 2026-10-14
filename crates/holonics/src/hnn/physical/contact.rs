@@ -7,6 +7,10 @@
 //! existing communicate call consumes that material and carry. No target enters the opening,
 //! no source is reinjected at deposition and no coordinate error is replaced by a work residual.
 
+mod cohort;
+pub use cohort::{RecordedPhysicalCohortMember, RecordedPhysicalStationCohortReception,
+    receive_recorded_physical_cohort_blind, receive_recorded_physical_cohort_stations};
+
 use super::communication::PhysicalBoundary;
 use super::PhysicalReceiver;
 use crate::hnn::HnnError;

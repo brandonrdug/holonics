@@ -19,6 +19,8 @@ use holonics::hnn::word::variation::{
 use holonics::hnn::{Constitution, Current, Field, FieldDeclaration, HnnError, RingDeclaration};
 use holonics::ratio::rat;
 
+mod cohort;
+
 // Existing recorded-input fixture, with two native channel rebases producing
 // heterogeneous actual raw units. No authored numeric image or task predictor.
 fn fixture() -> (Field, Constitution, Current, RecordingDeclaration) {

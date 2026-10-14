@@ -1,0 +1,103 @@
+{
+  "base": "f2605d7ed1a4ba14b123745f4bfd707c314dc0ee",
+  "source_manifest_sha256": "8ac094c42f21f00cf87223d8bb1fa9fae93aa766f9280f9a9d856410845f22c1",
+  "fixed_deadline_seconds": 180,
+  "projection_upper_ns": 180000000000,
+  "projection_basis": "unmeasured bounded6cohortcontrols; previous same-library coldcompile maximum64126332613ns, parentv5terminal69694509584ns peak3101364224B; no performance or corpus",
+  "threads": 2,
+  "memory_reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS; peak children RSS measured, no whole-heap byte inference",
+  "peak_child_KiB": 2736772,
+  "wall_ns": 70250065509,
+  "source_unchanged": true,
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::physical::contact::cohort::tests",
+        "--",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "elapsed_ns": 43397454560
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "native_physical_cohort",
+        "--",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "elapsed_ns": 26847660846
+    }
+  ],
+  "exit": 0,
+  "log_sha256": "52284ac81061c5e7cd11b6976c7c2f09dd83d48f3c00e325f8288d2f40576f8b",
+  "measured_to_projected": {
+    "numerator": 23416688503,
+    "denominator": 60000000000
+  },
+  "factorizations": {
+    "wall_ns": [
+      [
+        3,
+        1
+      ],
+      [
+        13,
+        2
+      ],
+      [
+        138560287,
+        1
+      ]
+    ],
+    "projection_upper_ns": [
+      [
+        2,
+        11
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        5,
+        10
+      ]
+    ],
+    "memory_reservation_bytes": [
+      [
+        2,
+        33
+      ]
+    ],
+    "peak_child_KiB": [
+      [
+        2,
+        2
+      ],
+      [
+        109,
+        1
+      ],
+      [
+        6277,
+        1
+      ]
+    ]
+  }
+}

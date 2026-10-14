@@ -1,0 +1,35 @@
+{
+  "base": "f2605d7ed1a4ba14b123745f4bfd707c314dc0ee",
+  "source_base": "producer coupled-origin-v5 immutable input source, exact8path cohort patch plus completed own modules/control; v5 test grades not inherited",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "projection_upper_ns": 180000000000,
+  "projection_basis": "unmeasured bounded6cohortcontrols; previous same-library coldcompile maximum64126332613ns, parentv5terminal69694509584ns peak3101364224B; no performance or corpus",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::physical::contact::cohort::tests",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "native_physical_cohort",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ]
+}
