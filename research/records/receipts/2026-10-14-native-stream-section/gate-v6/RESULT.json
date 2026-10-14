@@ -1,0 +1,23 @@
+{
+  "base": "b61192f82a8e746c3efdeef2a197c791efe694cd",
+  "source_manifest_sha256": "441e986d8b91d4cf063aedd5d653df4840c3d5e5169b37e0c7db9b8bfd44f911",
+  "commands": [
+    {
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ],
+      "exit": 1,
+      "elapsed_ns": 85902277393
+    }
+  ],
+  "wall_ns": 86126316171,
+  "peak_child_resident_KiB": 1808720,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "log_sha256": "4a083f3568131e14e1c8db9f3de8877184646ffe35d0c0d167a72e651b8aaa66",
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "fixed_deadline_seconds": 180
+}

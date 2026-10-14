@@ -1,0 +1,31 @@
+{
+  "base": "6ddcb3bdf7032ef65bcccbddd2fdcfea2e75af0d",
+  "source": "WORKSPACE/.local/athena-joint-stream/native-v2/source",
+  "target": "WORKSPACE/.local/athena-joint-stream/native-v2/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 60,
+  "source_manifest_sha256": "f1b28c5b415c5686d63aff0479fd7d88e70385644cf78afd743dc6cb350e3be1",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "projection": "v1 full16contexts measured3.20s, largestunit208030285ns,compile28487629734ns/peak1856772KiB. ChangedLAW native ingest clones plus every-prefixcapacity/fullcommonclock/originalframe, real8bit H source to reach pairs before actual comparison. Extra16native source responses percontext; fixed60s CPU2/8GiB unchanged. Preserve v1 absence of contrasting support. No GPU/payment.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "joint_section_stream",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ]
+}

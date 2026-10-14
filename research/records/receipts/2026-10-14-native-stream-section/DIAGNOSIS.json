@@ -1,0 +1,46 @@
+{
+  "source_manifest_sha256": "2de38daa1dc4b0176b909f10439c7c18077325f855f3805fad78ebaa36cd8e88",
+  "equation": "combined_j = wave_j + grain_logits(blind_tree_j); cell.representative(L)+cell.fibre = Re(combined_j)",
+  "fixed_future_pair_witness": {
+    "left": "0011",
+    "right": "0110",
+    "tree_exponents": [
+      -5,
+      -39
+    ],
+    "grain": 16,
+    "tree_class0_minus1": "17/8",
+    "wave_class1_leaders_reversed_by_tree_stations": [
+      0,
+      3
+    ],
+    "source_counts": "equal first phase counts; different actual ingest pair counts; original continued placements equal",
+    "combination": "left/right raw real and imag differences survive exactly; combined real GrainCell leader0 every station"
+  },
+  "current_actual_span_witness": {
+    "source": "public docs/THE_MACHINE.md",
+    "left_bytes": [
+      101,
+      58
+    ],
+    "left_offset": 12,
+    "right_bytes": [
+      78,
+      78
+    ],
+    "right_offset": 16,
+    "width_bytes": 2,
+    "tree_exponents": [
+      -5,
+      -41
+    ],
+    "grain": 16,
+    "tree_class0_minus1": "9/4",
+    "first_real_wave_difference_station": 1,
+    "same": "learned law, full Current/address and phase first counts; blind tree",
+    "different": "native pair counts and real wave before tree"
+  },
+  "verdict": "contextual tree dominance; pair signal is not a native wave kernel; finer grain cannot reverse these exact combined class orderings",
+  "no_grade": "original identical OUTPUT marginal/different whole support witness failed; semantic usefulness, GPU, precision publication, general superiority excluded",
+  "combined_dependency": "separate producer combined-v1: no API hole; declared price/phase/retained-bits partial order has no dominating member; no publication"
+}

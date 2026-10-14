@@ -1,0 +1,37 @@
+{
+  "status": "native-v7 1decomposition+3controls PASS; same-source Gate-v7 workspace/lints/all77docs PASS; independent review/seal separate",
+  "base": "b61192f82a8e746c3efdeef2a197c791efe694cd",
+  "owned_overlay": [
+    "crates/holonics/src/hnn/reference/generation.rs",
+    "crates/holonics/src/hnn/reference/generation/stream.rs",
+    "crates/holonics/src/hnn/reference/generation/stream/tests.rs",
+    "crates/holonics/tests/joint_section_stream.rs"
+  ],
+  "owned_sha256": {
+    "crates/holonics/src/hnn/reference/generation.rs": "29fe9877640582b734ebf22ec381596cd3d57cc1fb2720694223909272d88b33",
+    "crates/holonics/src/hnn/reference/generation/stream.rs": "c91397e80c99310b588de705af4953c6cf5d470f8729cdf8a79ed5e5e5a3d50c",
+    "crates/holonics/src/hnn/reference/generation/stream/tests.rs": "7dce2e1fa59563850b38748dfb7dc2f4da0b86332310fb83128a4df9b1d653bc",
+    "crates/holonics/tests/joint_section_stream.rs": "28c7d62575b709043853ce8e34108a508b7283006fc8ca573f649f6c69f56ae5"
+  },
+  "source_manifest_sha256": "2de38daa1dc4b0176b909f10439c7c18077325f855f3805fad78ebaa36cd8e88",
+  "source_patch_sha256": "def866a9a4ec82ac7aed5e13bf9b3b66bcf7ddc237bb9704aa9c070c7db02d53",
+  "native": "native-v7/RESULT.json",
+  "Gate": "gate-v7/RESULT.json",
+  "equation": "complete SourceMoment::ingest branches -> all-prefix native capacity + common full Current -> original-frame exact ring rechart -> SAME kept operands/opening/pump phases + SAME blind tree -> whole response family -> existing opaque commit/ACK/actual-return authority",
+  "diagnosis": {
+    "future0011_vs0110_tree_gap": "17/8",
+    "wave_exact_class1_leaders_reversed_by_tree_stations": [
+      0,
+      3
+    ],
+    "actual_e_colon_vsNN_tree_gap": "9/4",
+    "first_actual_real_wave_divergence_station": 1,
+    "original_output_marginal_contrast": "FAILED: source-marginal native signals differ but decoded whole support stays0000 in that context; not positive identical-output-marginal whole-support grade"
+  },
+  "scope_exclusions": [
+    "precision consumer execution belongs to separate producer pin; combined-v1 Hold(AmbiguousPrice), no non-Native publication",
+    "no generated-cold/World/GPU/useful/cost/general compression grade",
+    "no canonical Git seal yet"
+  ],
+  "input": "public THE_MACHINE actual first two bytes as real arrival/independent returns; matched actual public spans12..14 and16..18; no private payload"
+}

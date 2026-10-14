@@ -1,0 +1,31 @@
+{
+  "base": "6ddcb3bdf7032ef65bcccbddd2fdcfea2e75af0d",
+  "source": "WORKSPACE/.local/athena-joint-stream/native-v5/source",
+  "target": "WORKSPACE/.local/athena-joint-stream/native-v5/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 60,
+  "source_manifest_sha256": "dabe0e6c9c74b146bd7136a9b4a38e86f98edf6296d9255c4baaca987f5094c1",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "projection": "v4 compiled27377510456ns and2controls0.57s; exactzero first paircovector located: initial R0 forces first pairreturn0. Revised fixed actual full secondbyte (2actual aperture4returns), then3discriminating source-marginal/actual-byte controls. Sourceframe join now checkedexact allrings. Fixed60s CPU2/8GiB unchanged; no grain/feature/ranklimit changed.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "joint_section_stream",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ]
+}

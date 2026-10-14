@@ -2,6 +2,7 @@
 //! Source placements are the existing SourceMoment::continued law, not future stream ingestion.
 
 use super::*;
+mod stream;
 use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
 use crate::receiver::face::{DiameterNorm, ReceiverWidth, WidthWitness};
 use crate::receiver::release::{BeyondTolerance, WithinTolerance};
@@ -146,6 +147,18 @@ fn whole_family(
     responses: Vec<JointWordResponse>,
     words: &[Vec<usize>],
 ) -> Result<JointWordFamily, HnnError> {
+    whole_family_on(
+        responses,
+        words,
+        "complete clocked source placements and the actual source, through the same producing operands/opening/phases and blind tree",
+    )
+}
+
+fn whole_family_on(
+    responses: Vec<JointWordResponse>,
+    words: &[Vec<usize>],
+    future: &'static str,
+) -> Result<JointWordFamily, HnnError> {
     let leaders: Vec<Vec<Vec<usize>>> = responses
         .iter()
         .map(|response| {
@@ -182,7 +195,7 @@ fn whole_family(
     };
     let width = ReceiverWidth::issued(
         "one native Word's whole section",
-        "complete clocked source placements and the actual source, through the same producing operands/opening/phases and blind tree",
+        future,
         DiameterNorm::Supremum,
         diameter,
         witness,

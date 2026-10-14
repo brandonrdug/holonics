@@ -1,0 +1,52 @@
+{
+  "base": "b61192f82a8e746c3efdeef2a197c791efe694cd",
+  "source": "WORKSPACE/.local/athena-joint-stream/native-v7/source",
+  "target": "WORKSPACE/.local/athena-joint-stream/native-v7/target",
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "deadline_seconds": 60,
+  "source_manifest_sha256": "2de38daa1dc4b0176b909f10439c7c18077325f855f3805fad78ebaa36cd8e88",
+  "owned_overlay": [
+    "crates/holonics/src/hnn/reference/generation.rs",
+    "crates/holonics/src/hnn/reference/generation/stream.rs",
+    "crates/holonics/src/hnn/reference/generation/stream/tests.rs",
+    "crates/holonics/tests/joint_section_stream.rs"
+  ],
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "projection": "native-v6 PASS1+3 at42860041188/27203439390ns. Gatev6 exposed4 forbidden test-only fs reads; replace with include_bytes of SAME public THE_MACHINE input and assert already measured real-signal/tree reversal/first station divergence, unchanged native API/source law and inputs. Fixed60s per command unchanged,2CPU/4GiB measuredpeak2540344KiB. New isolated cloned/recompiled target; no combined consumer replay.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "matched_native_pair_signal_recombines_exactly_before_the_unchanged_leader_read",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "joint_section_stream",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ],
+  "input_binding": {
+    "WORKSPACE/.local/athena-joint-stream/native-v7/source/docs/THE_MACHINE.md": "75c69782c93a508c7758af0ad184003d441a57521ee630dca5d8e650988bacdf"
+  }
+}

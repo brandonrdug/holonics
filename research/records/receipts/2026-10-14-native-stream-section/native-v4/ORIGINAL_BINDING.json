@@ -1,0 +1,11 @@
+{
+  "original_sha256": {
+    "CONFIG.json": "8d4c3bbf31bd4bb423663eac22b96cadb82ced77cbe8142dec7257ddffbad835",
+    "RESULT.json": "dba80426db8420ab6f9d0e21eb636de489e7175dd4fefa3187f8ceb277e0c6c9",
+    "SOURCE.json": "eff114159cd1a5003877cce064168ff23f22e67620a4a389a0fcd1e031de79b6",
+    "check.log": "87aa29fc013cdf9e0f658f487da9416a9ad1e758bd1b4662069c7351c8b33244",
+    "run.py": "c74902b28ad3104de97fb6d66a48d4beefb4a46641f37a594f5de5a6e9448153"
+  },
+  "public_transform": "only canonical absolute workspace prefix -> WORKSPACE",
+  "source_law_scope": "historical failed/read-only control scope retained; final supported source is native-v7/Gate-v7"
+}

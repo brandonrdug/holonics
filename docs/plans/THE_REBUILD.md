@@ -279,6 +279,17 @@ same-source Gate77 are accepted. The native owner must now validate the combined
 actual-return/precision/carry/later-conduct consumer and its new source Gate. These standalone
 seals do not grade combined behavior, larger conversation or useful output.
 
+The [native stream-section consumer](../../research/records/2026-10-14_NATIVE_INGRESS_PAIRS_REACH_THE_WAVE_BEFORE_THE_BLIND_TREE_SELECTS_THE_SECTION.md)
+adds actual ingress offset/cross pairs to the prospective complete A2/H4 family, retaining
+every prefix capacity, full Current and original-frame ring transport. Its standalone native
+source sensitivity and exact wave/tree decomposition plus Gate77 retain the four-path freeze;
+the old source-placement operation is unchanged and its setup work is still charged.
+Equal-output-marginal/different-whole-support remains unsuccessful. The separately executed
+combined precision attempt reached Hold(AmbiguousPrice); phase/code/retained-bits price
+admission is retained, and no positive publication is inferred. Full-comparison precision
+and subsequent complete learning belong to the producer's new freeze and consuming controls.
+Useful language, generated cold, World/device lowering and performance remain unestablished.
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.

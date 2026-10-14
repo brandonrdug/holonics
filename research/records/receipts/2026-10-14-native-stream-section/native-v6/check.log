@@ -1,0 +1,360 @@
+command ["cargo", "test", "--offline", "-p", "holonics", "--lib", "matched_native_pair_signal_recombines_exactly_before_the_unchanged_leader_read", "--", "--nocapture", "--test-threads=1"]
+   Compiling holonics v0.1.0 (WORKSPACE/.local/athena-joint-stream/native-v6/source/crates/holonics)
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7355:14
+     |
+7355 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8079:51
+     |
+8079 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8190:47
+     |
+8190 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8190:57
+     |
+8190 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `n2`
+   --> crates/holonics/src/hnn/physical/contact/../../../../tests/native_physical_cohort.rs:560:9
+    |
+560 |     let n2 = b.declared_contact_steps(r2).unwrap();
+    |         ^^ help: if this is intentional, prefix it with an underscore: `_n2`
+
+warning: unused variable: `run`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:143:16
+    |
+143 |     let (next, run) = held
+    |                ^^^ help: if this is intentional, prefix it with an underscore: `_run`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:888:9
+    |
+888 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1146:22
+     |
+1146 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3371:52
+     |
+3371 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:589:9
+    |
+589 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:625:38
+    |
+625 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4257:5
+     |
+4257 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4269:1
+     |
+4269 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `extent` is never used
+   --> crates/holonics/src/hnn/reference/section_binding.rs:178:19
+    |
+ 25 | impl SectionSourceBinding {
+    | ------------------------- method in this implementation
+...
+178 |     pub(crate) fn extent(&self) -> usize {
+    |                   ^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:813:5
+    |
+813 |     drop(observe);
+    |     ^^^^^-------^
+    |          |
+    |          argument has type `{closure@crates/holonics/src/hnn/word/variation/integral/tests.rs:708:23: 708:71}`
+    |
+    = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+    |
+813 -     drop(observe);
+813 +     let _ = observe;
+    |
+
+warning: `holonics` (lib test) generated 15 warnings (run `cargo fix --lib -p holonics --tests` to apply 12 suggestions)
+    Finished `test` profile [unoptimized] target(s) in 41.90s
+     Running unittests src/lib.rs (WORKSPACE/.local/athena-joint-stream/native-v6/target/debug/deps/holonics-28a7770f1671cd85)
+
+running 1 test
+test hnn::reference::generation::stream::tests::matched_native_pair_signal_recombines_exactly_before_the_unchanged_leader_read ... actual public source bytes [35, 32], comparison bits [0, 0, 1, 0], nonzero_pair_covectors=0
+actual public source bytes [35, 32], comparison bits [0, 0, 0, 0], nonzero_pair_covectors=1
+split label=future0011_vs0110 station=0 arm=left tree_exponents=[-5, -39] grain=16 raw=[Ratio { numer: -2319, denom: 524288 }, Ratio { numer: -437, denom: 262144 }, Ratio { numer: 1133, denom: 262144 }, Ratio { numer: -41, denom: 32768 }] combined=[Ratio { numer: -166159, denom: 524288 }, Ratio { numer: -437, denom: 262144 }, Ratio { numer: -637843, denom: 262144 }, Ratio { numer: -41, denom: 32768 }] wave_gap=-4585/524288 tree_gap=17/8 combined_gap=1109527/524288 cells=[GrainCell { carry: -1, phase: 10, fibre: Ratio { numer: 30449, denom: 524288 } }, GrainCell { carry: -3, phase: 9, fibre: Ratio { numer: 1133, denom: 262144 } }]
+split label=future0011_vs0110 station=0 arm=right tree_exponents=[-5, -39] grain=16 raw=[Ratio { numer: -2321, denom: 524288 }, Ratio { numer: -27, denom: 16384 }, Ratio { numer: 567, denom: 131072 }, Ratio { numer: -653, denom: 524288 }] combined=[Ratio { numer: -166161, denom: 524288 }, Ratio { numer: -27, denom: 16384 }, Ratio { numer: -318921, denom: 131072 }, Ratio { numer: -653, denom: 524288 }] wave_gap=-4589/524288 tree_gap=17/8 combined_gap=1109523/524288 cells=[GrainCell { carry: -1, phase: 10, fibre: Ratio { numer: 30447, denom: 524288 } }, GrainCell { carry: -3, phase: 9, fibre: Ratio { numer: 567, denom: 131072 } }]
+split label=future0011_vs0110 station=0 exact_raw_delta=[Ratio { numer: 1, denom: 262144 }, Ratio { numer: -5, denom: 262144 }, Ratio { numer: -1, denom: 262144 }, Ratio { numer: -3, denom: 524288 }]
+split label=future0011_vs0110 station=1 arm=left tree_exponents=[-5, -39] grain=16 raw=[Ratio { numer: 1265, denom: 524288 }, Ratio { numer: -717, denom: 131072 }, Ratio { numer: -273, denom: 131072 }, Ratio { numer: -753, denom: 524288 }] combined=[Ratio { numer: -162575, denom: 524288 }, Ratio { numer: -717, denom: 131072 }, Ratio { numer: -319761, denom: 131072 }, Ratio { numer: -753, denom: 524288 }] wave_gap=2357/524288 tree_gap=17/8 combined_gap=1116469/524288 cells=[GrainCell { carry: -1, phase: 11, fibre: Ratio { numer: 1265, denom: 524288 } }, GrainCell { carry: -3, phase: 8, fibre: Ratio { numer: 7919, denom: 131072 } }]
+split label=future0011_vs0110 station=1 arm=right tree_exponents=[-5, -39] grain=16 raw=[Ratio { numer: 315, denom: 131072 }, Ratio { numer: -2861, denom: 524288 }, Ratio { numer: -1087, denom: 524288 }, Ratio { numer: -47, denom: 32768 }] combined=[Ratio { numer: -40645, denom: 131072 }, Ratio { numer: -2861, denom: 524288 }, Ratio { numer: -1279039, denom: 524288 }, Ratio { numer: -47, denom: 32768 }] wave_gap=2347/524288 tree_gap=17/8 combined_gap=1116459/524288 cells=[GrainCell { carry: -1, phase: 11, fibre: Ratio { numer: 315, denom: 131072 } }, GrainCell { carry: -3, phase: 8, fibre: Ratio { numer: 31681, denom: 524288 } }]
+split label=future0011_vs0110 station=1 exact_raw_delta=[Ratio { numer: 5, denom: 524288 }, Ratio { numer: -7, denom: 524288 }, Ratio { numer: -5, denom: 524288 }, Ratio { numer: -1, denom: 524288 }]
+split label=future0011_vs0110 station=2 arm=left tree_exponents=[-5, -39] grain=16 raw=[Ratio { numer: 1349, denom: 524288 }, Ratio { numer: 51, denom: 262144 }, Ratio { numer: -645, denom: 262144 }, Ratio { numer: 17, denom: 32768 }] combined=[Ratio { numer: -162491, denom: 524288 }, Ratio { numer: 51, denom: 262144 }, Ratio { numer: -639621, denom: 262144 }, Ratio { numer: 17, denom: 32768 }] wave_gap=2639/524288 tree_gap=17/8 combined_gap=1116751/524288 cells=[GrainCell { carry: -1, phase: 11, fibre: Ratio { numer: 1349, denom: 524288 } }, GrainCell { carry: -3, phase: 8, fibre: Ratio { numer: 15739, denom: 262144 } }]
+split label=future0011_vs0110 station=2 arm=right tree_exponents=[-5, -39] grain=16 raw=[Ratio { numer: 1343, denom: 524288 }, Ratio { numer: 3, denom: 16384 }, Ratio { numer: -321, denom: 131072 }, Ratio { numer: 269, denom: 524288 }] combined=[Ratio { numer: -162497, denom: 524288 }, Ratio { numer: 3, denom: 16384 }, Ratio { numer: -319809, denom: 131072 }, Ratio { numer: 269, denom: 524288 }] wave_gap=2627/524288 tree_gap=17/8 combined_gap=1116739/524288 cells=[GrainCell { carry: -1, phase: 11, fibre: Ratio { numer: 1343, denom: 524288 } }, GrainCell { carry: -3, phase: 8, fibre: Ratio { numer: 7871, denom: 131072 } }]
+split label=future0011_vs0110 station=2 exact_raw_delta=[Ratio { numer: 3, denom: 262144 }, Ratio { numer: 3, denom: 262144 }, Ratio { numer: -3, denom: 262144 }, Ratio { numer: 3, denom: 524288 }]
+split label=future0011_vs0110 station=3 arm=left tree_exponents=[-5, -39] grain=16 raw=[Ratio { numer: -2077, denom: 524288 }, Ratio { numer: 1439, denom: 262144 }, Ratio { numer: 943, denom: 262144 }, Ratio { numer: 663, denom: 524288 }] combined=[Ratio { numer: -165917, denom: 524288 }, Ratio { numer: 1439, denom: 262144 }, Ratio { numer: -638033, denom: 262144 }, Ratio { numer: 663, denom: 524288 }] wave_gap=-3963/524288 tree_gap=17/8 combined_gap=1110149/524288 cells=[GrainCell { carry: -1, phase: 10, fibre: Ratio { numer: 30691, denom: 524288 } }, GrainCell { carry: -3, phase: 9, fibre: Ratio { numer: 943, denom: 262144 } }]
+split label=future0011_vs0110 station=3 arm=right tree_exponents=[-5, -39] grain=16 raw=[Ratio { numer: -2063, denom: 524288 }, Ratio { numer: 2867, denom: 524288 }, Ratio { numer: 1873, denom: 524288 }, Ratio { numer: 331, denom: 262144 }] combined=[Ratio { numer: -165903, denom: 524288 }, Ratio { numer: 2867, denom: 524288 }, Ratio { numer: -1276079, denom: 524288 }, Ratio { numer: 331, denom: 262144 }] wave_gap=-123/16384 tree_gap=17/8 combined_gap=34693/16384 cells=[GrainCell { carry: -1, phase: 10, fibre: Ratio { numer: 30705, denom: 524288 } }, GrainCell { carry: -3, phase: 9, fibre: Ratio { numer: 1873, denom: 524288 } }]
+split label=future0011_vs0110 station=3 exact_raw_delta=[Ratio { numer: -7, denom: 262144 }, Ratio { numer: 11, denom: 524288 }, Ratio { numer: 13, denom: 524288 }, Ratio { numer: 1, denom: 524288 }]
+split label=actual_e_colon_vsNN station=0 arm=left tree_exponents=[-5, -41] grain=16 raw=[Ratio { numer: 5, denom: 524288 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 3, denom: 131072 }] combined=[Ratio { numer: -163835, denom: 524288 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -41, denom: 16 }, Ratio { numer: 3, denom: 131072 }] wave_gap=5/524288 tree_gap=9/4 combined_gap=1179653/524288 cells=[GrainCell { carry: -1, phase: 11, fibre: Ratio { numer: 5, denom: 524288 } }, GrainCell { carry: -3, phase: 7, fibre: Ratio { numer: 0, denom: 1 } }]
+split label=actual_e_colon_vsNN station=0 arm=right tree_exponents=[-5, -41] grain=16 raw=[Ratio { numer: 5, denom: 524288 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 3, denom: 131072 }] combined=[Ratio { numer: -163835, denom: 524288 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -41, denom: 16 }, Ratio { numer: 3, denom: 131072 }] wave_gap=5/524288 tree_gap=9/4 combined_gap=1179653/524288 cells=[GrainCell { carry: -1, phase: 11, fibre: Ratio { numer: 5, denom: 524288 } }, GrainCell { carry: -3, phase: 7, fibre: Ratio { numer: 0, denom: 1 } }]
+split label=actual_e_colon_vsNN station=0 exact_raw_delta=[Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }]
+split label=actual_e_colon_vsNN station=1 arm=left tree_exponents=[-5, -41] grain=16 raw=[Ratio { numer: 3, denom: 131072 }, Ratio { numer: 3, denom: 524288 }, Ratio { numer: -3, denom: 524288 }, Ratio { numer: 3, denom: 65536 }] combined=[Ratio { numer: -40957, denom: 131072 }, Ratio { numer: 3, denom: 524288 }, Ratio { numer: -1343491, denom: 524288 }, Ratio { numer: 3, denom: 65536 }] wave_gap=15/524288 tree_gap=9/4 combined_gap=1179663/524288 cells=[GrainCell { carry: -1, phase: 11, fibre: Ratio { numer: 3, denom: 131072 } }, GrainCell { carry: -3, phase: 6, fibre: Ratio { numer: 32765, denom: 524288 } }]
+split label=actual_e_colon_vsNN station=1 arm=right tree_exponents=[-5, -41] grain=16 raw=[Ratio { numer: 3, denom: 262144 }, Ratio { numer: -3, denom: 524288 }, Ratio { numer: 3, denom: 524288 }, Ratio { numer: 21, denom: 524288 }] combined=[Ratio { numer: -81917, denom: 262144 }, Ratio { numer: -3, denom: 524288 }, Ratio { numer: -1343485, denom: 524288 }, Ratio { numer: 21, denom: 524288 }] wave_gap=3/524288 tree_gap=9/4 combined_gap=1179651/524288 cells=[GrainCell { carry: -1, phase: 11, fibre: Ratio { numer: 3, denom: 262144 } }, GrainCell { carry: -3, phase: 7, fibre: Ratio { numer: 3, denom: 524288 } }]
+split label=actual_e_colon_vsNN station=1 exact_raw_delta=[Ratio { numer: 3, denom: 262144 }, Ratio { numer: 3, denom: 262144 }, Ratio { numer: -3, denom: 262144 }, Ratio { numer: 3, denom: 524288 }]
+split label=actual_e_colon_vsNN station=2 arm=left tree_exponents=[-5, -41] grain=16 raw=[Ratio { numer: 9, denom: 524288 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 23, denom: 524288 }] combined=[Ratio { numer: -163831, denom: 524288 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -41, denom: 16 }, Ratio { numer: 23, denom: 524288 }] wave_gap=9/524288 tree_gap=9/4 combined_gap=1179657/524288 cells=[GrainCell { carry: -1, phase: 11, fibre: Ratio { numer: 9, denom: 524288 } }, GrainCell { carry: -3, phase: 7, fibre: Ratio { numer: 0, denom: 1 } }]
+split label=actual_e_colon_vsNN station=2 arm=right tree_exponents=[-5, -41] grain=16 raw=[Ratio { numer: 5, denom: 131072 }, Ratio { numer: -7, denom: 262144 }, Ratio { numer: -5, denom: 262144 }, Ratio { numer: 5, denom: 131072 }] combined=[Ratio { numer: -40955, denom: 131072 }, Ratio { numer: -7, denom: 262144 }, Ratio { numer: -671749, denom: 262144 }, Ratio { numer: 5, denom: 131072 }] wave_gap=15/262144 tree_gap=9/4 combined_gap=589839/262144 cells=[GrainCell { carry: -1, phase: 11, fibre: Ratio { numer: 5, denom: 131072 } }, GrainCell { carry: -3, phase: 6, fibre: Ratio { numer: 16379, denom: 262144 } }]
+split label=actual_e_colon_vsNN station=2 exact_raw_delta=[Ratio { numer: -11, denom: 524288 }, Ratio { numer: 7, denom: 262144 }, Ratio { numer: 5, denom: 262144 }, Ratio { numer: 3, denom: 524288 }]
+split label=actual_e_colon_vsNN station=3 arm=left tree_exponents=[-5, -41] grain=16 raw=[Ratio { numer: -3, denom: 262144 }, Ratio { numer: 1, denom: 524288 }, Ratio { numer: 11, denom: 524288 }, Ratio { numer: 3, denom: 131072 }] combined=[Ratio { numer: -81923, denom: 262144 }, Ratio { numer: 1, denom: 524288 }, Ratio { numer: -1343477, denom: 524288 }, Ratio { numer: 3, denom: 131072 }] wave_gap=-17/524288 tree_gap=9/4 combined_gap=1179631/524288 cells=[GrainCell { carry: -1, phase: 10, fibre: Ratio { numer: 16381, denom: 262144 } }, GrainCell { carry: -3, phase: 7, fibre: Ratio { numer: 11, denom: 524288 } }]
+split label=actual_e_colon_vsNN station=3 arm=right tree_exponents=[-5, -41] grain=16 raw=[Ratio { numer: 9, denom: 524288 }, Ratio { numer: 3, denom: 524288 }, Ratio { numer: -3, denom: 524288 }, Ratio { numer: 1, denom: 32768 }] combined=[Ratio { numer: -163831, denom: 524288 }, Ratio { numer: 3, denom: 524288 }, Ratio { numer: -1343491, denom: 524288 }, Ratio { numer: 1, denom: 32768 }] wave_gap=3/131072 tree_gap=9/4 combined_gap=294915/131072 cells=[GrainCell { carry: -1, phase: 11, fibre: Ratio { numer: 9, denom: 524288 } }, GrainCell { carry: -3, phase: 6, fibre: Ratio { numer: 32765, denom: 524288 } }]
+split label=actual_e_colon_vsNN station=3 exact_raw_delta=[Ratio { numer: -15, denom: 524288 }, Ratio { numer: -1, denom: 262144 }, Ratio { numer: 7, denom: 262144 }, Ratio { numer: -1, denom: 131072 }]
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1524 filtered out; finished in 0.90s
+
+unit_completed {"command": ["cargo", "test", "--offline", "-p", "holonics", "--lib", "matched_native_pair_signal_recombines_exactly_before_the_unchanged_leader_read", "--", "--nocapture", "--test-threads=1"], "exit": 0, "elapsed_ns": 42860041188}
+command ["cargo", "test", "--offline", "-p", "holonics", "--test", "joint_section_stream", "--", "--nocapture", "--test-threads=1"]
+   Compiling holonics v0.1.0 (WORKSPACE/.local/athena-joint-stream/native-v6/source/crates/holonics)
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7355:14
+     |
+7355 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8079:51
+     |
+8079 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8190:47
+     |
+8190 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8190:57
+     |
+8190 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `prior_reading`
+    --> crates/holonics/src/hnn/constitution.rs:8220:33
+     |
+8220 | ...                   prior_reading,
+     |                       ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prior_reading`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:589:9
+    |
+589 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:625:38
+    |
+625 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4257:5
+     |
+4257 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4269:1
+     |
+4269 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> crates/holonics/src/hnn/port.rs:2182:19
+     |
+2067 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+2182 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `seeds` is never used
+    --> crates/holonics/src/hnn/receiving.rs:1891:19
+     |
+1595 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1891 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+    --> crates/holonics/src/hnn/reference.rs:1222:19
+     |
+1169 | impl Resident {
+     | ------------- method in this implementation
+...
+1222 |     pub(crate) fn opens(&self) -> Opens {
+     |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> crates/holonics/src/hnn/reference.rs:4714:15
+     |
+4714 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: method `publish_recorded_source_ingress` is never used
+   --> crates/holonics/src/hnn/reference/ingress.rs:272:19
+    |
+ 52 | impl Resident {
+    | ------------- method in this implementation
+...
+272 |     pub(crate) fn publish_recorded_source_ingress(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `extent` is never used
+   --> crates/holonics/src/hnn/reference/section_binding.rs:178:19
+    |
+ 25 | impl SectionSourceBinding {
+    | ------------------------- method in this implementation
+...
+178 |     pub(crate) fn extent(&self) -> usize {
+    |                   ^^^^^^
+
+warning: methods `run_live`, `run_recorded_live`, `run_recorded_free_live`, `run_live_with`, and `run_live_with_observer_work` are never used
+    --> crates/holonics/src/hnn/word/variation.rs:1000:19
+     |
+ 379 | impl HeldContactVariation {
+     | ------------------------- methods in this implementation
+...
+1000 |     pub(crate) fn run_live(
+     |                   ^^^^^^^^
+...
+1015 |     pub(crate) fn run_recorded_live(
+     |                   ^^^^^^^^^^^^^^^^^
+...
+1040 |     pub(crate) fn run_recorded_free_live(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+1184 |     pub(crate) fn run_live_with(
+     |                   ^^^^^^^^^^^^^
+...
+1208 |     pub(crate) fn run_live_with_observer_work(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `run_with_station_response` and `run_recorded_with_station_response` are never used
+   --> crates/holonics/src/hnn/word/variation/gain.rs:593:19
+    |
+576 | impl HeldContactVariation {
+    | ------------------------- methods in this implementation
+...
+593 |     pub(crate) fn run_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+618 |     pub(crate) fn run_recorded_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `from_parts`, `numerators`, and `denominator` are never used
+  --> crates/holonics/src/ratio/linear/vector.rs:45:19
+   |
+31 | impl IntegralVector {
+   | ------------------- associated items in this implementation
+...
+45 |     pub(crate) fn from_parts(numerators: Vec<BigInt>, denominator: BigInt) -> Option<Self> {
+   |                   ^^^^^^^^^^
+...
+53 |     pub(crate) fn numerators(&self) -> &[BigInt] {
+   |                   ^^^^^^^^^^
+...
+58 |     pub(crate) fn denominator(&self) -> &BigInt {
+   |                   ^^^^^^^^^^^
+
+warning: `holonics` (lib) generated 17 warnings (run `cargo fix --lib -p holonics` to apply 7 suggestions)
+warning: function `opened` is never used
+  --> crates/holonics/tests/joint_section_stream.rs:98:4
+   |
+98 | fn opened(
+   |    ^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `enter` is never used
+   --> crates/holonics/tests/joint_section_stream.rs:131:4
+    |
+131 | fn enter(
+    |    ^^^^^
+
+warning: `holonics` (test "joint_section_stream") generated 2 warnings
+    Finished `test` profile [unoptimized] target(s) in 25.21s
+     Running tests/joint_section_stream.rs (WORKSPACE/.local/athena-joint-stream/native-v6/target/debug/deps/joint_section_stream-38d371e2078bc285)
+
+running 3 tests
+test actual_public_spans_with_equal_phase_marginals_are_distinguished_after_reached_learning ... actual public source bytes [35, 32], comparison bits [0, 0, 1, 0], nonzero_pair_covectors=0
+actual public source bytes [35, 32], comparison bits [0, 0, 0, 0], nonzero_pair_covectors=1
+actual public matched marginal span bytes [101, 58] vs [78, 78], native whole supports [[0, 0, 0, 0]] vs [[0, 0, 0, 0]]
+ok
+test equal_source_marginals_keep_their_actual_future_pair_counts_in_the_native_carrier ... actual public source bytes [35, 32], comparison bits [0, 0, 1, 0], nonzero_pair_covectors=0
+actual public source bytes [35, 32], comparison bits [0, 0, 0, 0], nonzero_pair_covectors=1
+equal first counts, different native pair tables; left whole [[Ratio { numer: -166159, denom: 524288 }, Ratio { numer: -437, denom: 262144 }, Ratio { numer: -637843, denom: 262144 }, Ratio { numer: -41, denom: 32768 }], [Ratio { numer: -162575, denom: 524288 }, Ratio { numer: -717, denom: 131072 }, Ratio { numer: -319761, denom: 131072 }, Ratio { numer: -753, denom: 524288 }], [Ratio { numer: -162491, denom: 524288 }, Ratio { numer: 51, denom: 262144 }, Ratio { numer: -639621, denom: 262144 }, Ratio { numer: 17, denom: 32768 }], [Ratio { numer: -165917, denom: 524288 }, Ratio { numer: 1439, denom: 262144 }, Ratio { numer: -638033, denom: 262144 }, Ratio { numer: 663, denom: 524288 }]]; right whole [[Ratio { numer: -166161, denom: 524288 }, Ratio { numer: -27, denom: 16384 }, Ratio { numer: -318921, denom: 131072 }, Ratio { numer: -653, denom: 524288 }], [Ratio { numer: -40645, denom: 131072 }, Ratio { numer: -2861, denom: 524288 }, Ratio { numer: -1279039, denom: 524288 }, Ratio { numer: -47, denom: 32768 }], [Ratio { numer: -162497, denom: 524288 }, Ratio { numer: 3, denom: 16384 }, Ratio { numer: -319809, denom: 131072 }, Ratio { numer: 269, denom: 524288 }], [Ratio { numer: -165903, denom: 524288 }, Ratio { numer: 2867, denom: 524288 }, Ratio { numer: -1276079, denom: 524288 }, Ratio { numer: 331, denom: 262144 }]]
+ok
+test native_complement_families_have_identical_source_station_marginals_but_distinct_whole_reads ... actual public source bytes [35, 32], comparison bits [0, 0, 1, 0], nonzero_pair_covectors=0
+actual public source bytes [35, 32], comparison bits [0, 0, 0, 0], nonzero_pair_covectors=1
+native matched SOURCE marginals [[1, 1], [1, 1], [1, 1], [1, 1]], left whole source [[0, 0, 0, 0], [1, 1, 1, 1]], right whole source [[0, 0, 1, 1], [1, 1, 0, 0]], left full support {[0, 0, 0, 0]}, right full support {[0, 0, 0, 0]}
+output marginal equality true; output whole support differs false
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.92s
+
+unit_completed {"command": ["cargo", "test", "--offline", "-p", "holonics", "--test", "joint_section_stream", "--", "--nocapture", "--test-threads=1"], "exit": 0, "elapsed_ns": 27203439390}

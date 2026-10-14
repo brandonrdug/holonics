@@ -1,0 +1,31 @@
+{
+  "base": "6ddcb3bdf7032ef65bcccbddd2fdcfea2e75af0d",
+  "source": "WORKSPACE/.local/athena-joint-stream/native-v4/source",
+  "target": "WORKSPACE/.local/athena-joint-stream/native-v4/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 60,
+  "source_manifest_sha256": "eff114159cd1a5003877cce064168ff23f22e67620a4a389a0fcd1e031de79b6",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "projection": "v3 production compiled; testhelper duplicatebits fixed; same2nativeSourceMarginal controls and declared realpublic bytes. Largest nativeunit216207865ns and compile30275872942ns; fixed60s CPU2/8GiB. No law/clock/grainlimit relaxed.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "joint_section_stream",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ]
+}

@@ -1,0 +1,1137 @@
+diff --git a/crates/holonics/src/hnn/reference/generation.rs b/crates/holonics/src/hnn/reference/generation.rs
+index d0ffd4303..3f678a9fc 100644
+--- a/crates/holonics/src/hnn/reference/generation.rs
++++ b/crates/holonics/src/hnn/reference/generation.rs
+@@ -2,6 +2,7 @@
+ //! Source placements are the existing SourceMoment::continued law, not future stream ingestion.
+ 
+ use super::*;
++mod stream;
+ use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
+ use crate::receiver::face::{DiameterNorm, ReceiverWidth, WidthWitness};
+ use crate::receiver::release::{BeyondTolerance, WithinTolerance};
+@@ -145,6 +146,18 @@ fn native_words(alphabet: usize, stations: usize) -> Result<Vec<Vec<usize>>, Hnn
+ fn whole_family(
+     responses: Vec<JointWordResponse>,
+     words: &[Vec<usize>],
++) -> Result<JointWordFamily, HnnError> {
++    whole_family_on(
++        responses,
++        words,
++        "complete clocked source placements and the actual source, through the same producing operands/opening/phases and blind tree",
++    )
++}
++
++fn whole_family_on(
++    responses: Vec<JointWordResponse>,
++    words: &[Vec<usize>],
++    future: &'static str,
+ ) -> Result<JointWordFamily, HnnError> {
+     let leaders: Vec<Vec<Vec<usize>>> = responses
+         .iter()
+@@ -182,7 +195,7 @@ fn whole_family(
+     };
+     let width = ReceiverWidth::issued(
+         "one native Word's whole section",
+-        "complete clocked source placements and the actual source, through the same producing operands/opening/phases and blind tree",
++        future,
+         DiameterNorm::Supremum,
+         diameter,
+         witness,
+diff --git a/crates/holonics/src/hnn/reference/generation/stream.rs b/crates/holonics/src/hnn/reference/generation/stream.rs
+new file mode 100644
+index 000000000..2be6ccff5
+--- /dev/null
++++ b/crates/holonics/src/hnn/reference/generation/stream.rs
+@@ -0,0 +1,123 @@
++//! Prospective native ingress counts on the actual source, read in the deciding frame.
++//! Transient branches call the existing ingest/clock/capacity laws, never a second predictor.
++
++use super::*;
++
++impl Reference {
++    /// Prepare the complete native ingress span family rather than marginal-only placements.
++    /// The branch keeps every actual future offset pair, including request/span cross pairs,
++    /// because SourceMoment::ingest owns them. Every native carry-stopped prefix is checked
++    /// against its actually reached cloned Current and the proved ingest carrier. Nothing is
++    /// entered into the resident, its address or material, and no future target is supplied.
++    ///
++    /// [agent-inferred] The resulting counts are prospective source initial configurations,
++    /// expressed by open_storage in the ORIGINAL deciding frame, at unit source transport.
++    /// They all use its same kept native operands/opening/pump clock/phases and blind tree.
++    /// This is not execution of a future learning policy or World. Actual emission/return
++    /// subsequently uses the existing committed prefix/suffix and independent observation law.
++    pub fn prepare_joint_stream_section(
++        &self,
++        resident: &Resident,
++        pending: PendingId,
++        entrance: &DrivenEntrance,
++    ) -> Result<PreparedJointSection, HnnError> {
++        // Reuse every original admission and the full actual-native execution equality gate.
++        // This first realization also reads the placement family; its work is charged by the
++        // measured consumer rather than concealed as a cheaper native span producer.
++        let mut prepared = self.prepare_joint_section(resident, pending, entrance)?;
++        let field = &resident.field;
++        let slot = resident
++            .pending
++            .get(&pending)
++            .expect("admitted deciding slot");
++        let kept = slot.kept.as_ref().expect("admitted actual kept Word");
++        let words = native_words(field.alphabet(), slot.ratio.phases().aperture())?;
++        let branches = crate::hnn::realization::indexed(words.len(), |index| {
++            let classes = &words[index];
++            let labels = classes
++                .iter()
++                .map(|&class| {
++                    entrance
++                        .incidence()
++                        .label(class)
++                        .ok_or(HnnError::Unadmitted {
++                            reason: "every prospective class has its native boundary label",
++                        })
++                })
++                .collect::<Result<Vec<_>, _>>()?;
++            let cells = entrance.admit(field, &[labels])?.remove(0);
++            let mut moment = prepared.source.clone();
++            let mut future = prepared.current.clone();
++            let mut entered = 0;
++            while entered < cells.len() {
++                let suffix = cells.part(entered..cells.len())?;
++                let ingress = moment.ingest(field, &mut future, &suffix)?;
++                if ingress.cells == 0 {
++                    return Err(HnnError::Unadmitted {
++                        reason: "a prospective native ingress prefix makes actual source-clock progress",
++                    });
++                }
++                entered += ingress.cells;
++                SourceCapacity::checked_of(&moment, field, &future)?;
++            }
++            let storage = moment.open_storage(field, &resident.constitution, &prepared.current)?;
++            // Native clock squares and unit source transport give the exact source-frame join:
++            // s_lambda0 = P^(lambda0-lambda_w) s_lambda_w on every actual ring.
++            let future_storage = moment.open_storage(field, &resident.constitution, &future)?;
++            for ring in 0..field.rings().len() {
++                let back = &prepared.current.lift()[ring] - &future.lift()[ring];
++                if field.ring(ring).rotate(&future_storage[ring], &back) != storage[ring] {
++                    return Err(HnnError::Unadmitted {
++                        reason: "the native prospective source rechart equals its original deciding-frame imposition",
++                    });
++                }
++            }
++            let mut word = Word::open_received_storage(
++                field,
++                storage,
++                kept.word.operands().clone(),
++                &slot.opening,
++            )?;
++            let anchors = word.forward(slot.ratio.phases())?;
++            let reads = crate::hnn::realization::indexed(anchors.len(), |j| {
++                slot.ratio.phases().read(
++                    field,
++                    &resident.constitution,
++                    &prepared.current,
++                    &anchors[j],
++                )
++            })?;
++            let raw = Faces::of_reads(&reads, slot.ratio.phases().grain())?;
++            let faces = slot.ratio.against(&resident.constitution, &raw, &[])?.faces;
++            Ok((
++                JointWordResponse {
++                    placement: Some(classes.clone()),
++                    faces,
++                },
++                future,
++            ))
++        })?;
++        // The primitive source chart must certify a common complete clock. Receiver rows
++        // alone cannot stand in for this full source/clock comparison.
++        let common = &branches
++            .first()
++            .expect("nonempty complete class partition")
++            .1;
++        if branches.iter().any(|(_, current)| current != common) {
++            return Err(HnnError::Unadmitted {
++                reason: "the complete native ingress family has one declared full source clock",
++            });
++        }
++        let mut responses = vec![prepared.family.responses()[0].clone()];
++        responses.extend(branches.into_iter().map(|(response, _)| response));
++        prepared.family = whole_family_on(
++            responses,
++            &words,
++            "complete native primitive ingress spans, with first/offset/cross-pair counts checked on each reached clone; original deciding frame, same actual operands/opening/phases and blind tree",
++        )?;
++        Ok(prepared)
++    }
++}
++
++#[cfg(test)]
++mod tests;
+diff --git a/crates/holonics/src/hnn/reference/generation/stream/tests.rs b/crates/holonics/src/hnn/reference/generation/stream/tests.rs
+new file mode 100644
+index 000000000..5cd13d991
+--- /dev/null
++++ b/crates/holonics/src/hnn/reference/generation/stream/tests.rs
+@@ -0,0 +1,440 @@
++//! Read-only decomposition at the existing matched native pair witness.
++use super::*;
++use crate::compression::landmark::context::{BaseMeasure, StopPrior};
++use crate::geometry::{RatVec3, screw::ScrewGenerator};
++use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
++use crate::hnn::field::{ContactDeclaration, CribDeclaration, ReceiverDeclaration};
++use crate::hnn::port::{ExecutionPort, MomentId, PendingId};
++use crate::hnn::receiving::ReceivingPhases;
++use crate::hnn::reference::{Reference, Resident};
++use crate::hnn::{Constitution, Current, Encoded, Field, FieldDeclaration, RingDeclaration};
++use crate::ratio::{integer, rat};
++
++fn fixture() -> (Field, Constitution, DrivenEntrance, ReceivingPhases) {
++    fixture_budget(1 << 40)
++}
++
++fn fixture_budget(budget: u64) -> (Field, Constitution, DrivenEntrance, ReceivingPhases) {
++    fixture_population(budget, 1 << 16)
++}
++
++fn fixture_population(
++    budget: u64,
++    population: u64,
++) -> (Field, Constitution, DrivenEntrance, ReceivingPhases) {
++    fixture_aperture(budget, population, 4)
++}
++
++fn fixture_aperture(
++    budget: u64,
++    population: u64,
++    aperture: usize,
++) -> (Field, Constitution, DrivenEntrance, ReceivingPhases) {
++    let ring = |lock| RingDeclaration {
++        period: 2,
++        screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
++        placements: (0..2)
++            .map(|node| FieldDeclaration::quarter_turn(node, 2))
++            .collect(),
++        lock,
++        reflector: vec![0, 1],
++        admittance: integer(2),
++        initial: 0,
++    };
++    let field = Field::declare(
++        FieldDeclaration {
++            rings: vec![ring(vec![0, 1]), ring(vec![])],
++            contacts: vec![ContactDeclaration {
++                from: 0,
++                to: 1,
++                channel: vec![(0, 0), (1, 1)],
++                admittance: integer(2),
++                exponent: integer(0),
++            }],
++            loops: vec![],
++            sources: vec![0],
++            offsets: vec![1],
++            alphabet: 2,
++            step: integer(1),
++            exponent_grain: 1,
++            receivers: vec![ReceiverDeclaration {
++                ring: 1,
++                aperture,
++                tolerance: rat(1, 16),
++                depth: 2,
++                prior: StopPrior::half(),
++                mass: 1,
++                base: BaseMeasure::Even,
++                receiving_prior: 0,
++            }],
++            crib: CribDeclaration {
++                window: 16,
++                offset: 1,
++            },
++            population,
++            lattice: Default::default(),
++        }
++        .by_lattice_rule(),
++    )
++    .unwrap();
++    let theta = Constitution::initial(&field, budget).unwrap();
++    let entrance =
++        DrivenEntrance::found(&field, 0, BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
++    let phases = ReceivingPhases::declare(
++        &field,
++        &theta,
++        &Current::at_rest(&field),
++        &field.receivers()[0],
++    )
++    .unwrap();
++    (field, theta, entrance, phases)
++}
++
++fn packet(field: &Field, entrance: &DrivenEntrance, labels: &[usize]) -> Encoded {
++    entrance.admit(field, &[labels.to_vec()]).unwrap().remove(0)
++}
++
++fn actual_return(
++    reference: &Reference,
++    resident: &mut Resident,
++    pending: PendingId,
++    actual: &Encoded,
++) {
++    loop {
++        let receipt = reference.return_section(resident, pending, actual).unwrap();
++        if receipt
++            .arrival
++            .as_ref()
++            .is_some_and(|a| a.forward.carry_out)
++        {
++            let family = resident.admitted().to_vec();
++            reference.close_aeon(resident, &family).unwrap();
++        }
++        assert!(receipt.refusal.is_none());
++        if receipt.complete() {
++            break;
++        }
++    }
++}
++
++fn bits(bytes: &[u8]) -> Vec<usize> {
++    bytes
++        .iter()
++        .flat_map(|b| (0..8).rev().map(move |j| usize::from((b >> j) & 1)))
++        .collect()
++}
++fn enter_span(
++    reference: &Reference,
++    resident: &mut Resident,
++    field: &Field,
++    entrance: &DrivenEntrance,
++    moment: Option<MomentId>,
++    classes: &[usize],
++) -> MomentId {
++    let input = packet(field, entrance, classes);
++    let mut at = 0;
++    let mut strand = moment;
++    while at < input.len() {
++        let (id, r) = reference
++            .ingest(
++                resident,
++                strand.as_ref(),
++                &input.part(at..input.len()).unwrap(),
++            )
++            .unwrap();
++        at += r.forward.cells;
++        strand = Some(id);
++        if r.forward.carry_out {
++            let family = resident.admitted().to_vec();
++            reference.close_aeon(resident, &family).unwrap();
++        }
++    }
++    strand.unwrap()
++}
++fn learned_from_actual_public_bytes(
++    reference: &Reference,
++    field: &Field,
++    theta: &Constitution,
++    entrance: &DrivenEntrance,
++    phases: &ReceivingPhases,
++) -> (Resident, MomentId) {
++    let bytes = include_bytes!(concat!(
++        env!("CARGO_MANIFEST_DIR"),
++        "/../../docs/THE_MACHINE.md"
++    ));
++    let raw = bits(&bytes[..2]);
++    let mut resident = reference
++        .mount_with(field, &Current::at_rest(field), theta.clone())
++        .unwrap();
++    let moment = enter_span(reference, &mut resident, field, entrance, None, &raw[..8]);
++    for actual_values in raw[8..].chunks(phases.aperture()) {
++        let pending = reference.refine(&mut resident, &moment, phases).unwrap().0;
++        let actual = packet(field, entrance, actual_values);
++        actual_return(reference, &mut resident, pending, &actual);
++        let (staged, comparison) = reference.compare(&mut resident, pending, &actual).unwrap();
++        let nonzero_pairs = comparison
++            .deposit
++            .factors()
++            .iter()
++            .filter(|step| {
++                matches!(&step.gradient,
++            crate::hnn::constitution::FactorGradient::PairPort {outputs,current,earlier,..}
++            if outputs.iter().chain(current).chain(earlier).flatten().any(|x|*x!=integer(0)))
++            })
++            .count();
++        println!(
++            "actual public source bytes {:?}, comparison bits {:?}, nonzero_pair_covectors={}",
++            bytes[..2].to_vec(),
++            actual_values,
++            nonzero_pairs
++        );
++        reference.deposit(&mut resident, staged).unwrap();
++    }
++    (resident, moment)
++}
++fn future_counts(
++    field: &Field,
++    entrance: &DrivenEntrance,
++    source: &crate::hnn::SourceMoment,
++    current: &Current,
++    classes: &[usize],
++) -> (crate::hnn::SourceMoment, Current) {
++    let mut moment = source.clone();
++    let mut at = current.clone();
++    let cells = packet(field, entrance, classes);
++    let mut n = 0;
++    while n < cells.len() {
++        let r = moment
++            .ingest(field, &mut at, &cells.part(n..cells.len()).unwrap())
++            .unwrap();
++        n += r.cells;
++        crate::hnn::moment::SourceCapacity::checked_of(&moment, field, &at).unwrap();
++    }
++    (moment, at)
++}
++
++/// A diagnostic receiving split, with no changed selection or admission law.
++/// `combined = R P^lambda anchor + k(address)/grain` at the actual kept Word.
++fn split_read(resident: &Resident, pending: PendingId, source: &SourceMoment) -> (Faces, Faces) {
++    let slot = &resident.pending[&pending];
++    let kept = slot.kept.as_ref().unwrap();
++    let current = slot.ratio.current(&resident.field).unwrap();
++    let storage = source
++        .open_storage(&resident.field, &resident.constitution, &current)
++        .unwrap();
++    let mut word = Word::open_received_storage(
++        &resident.field,
++        storage,
++        kept.word.operands().clone(),
++        &slot.opening,
++    )
++    .unwrap();
++    let anchors = word.forward(slot.ratio.phases()).unwrap();
++    let reads = anchors
++        .iter()
++        .map(|anchor| {
++            slot.ratio
++                .phases()
++                .read(&resident.field, &resident.constitution, &current, anchor)
++        })
++        .collect::<Result<Vec<_>, _>>()
++        .unwrap();
++    let wave = Faces::of_reads(&reads, slot.ratio.phases().grain()).unwrap();
++    let against = slot
++        .ratio
++        .against(&resident.constitution, &wave, &[])
++        .unwrap();
++    let trees = slot.ratio.tree_faces(&resident.constitution, &[]).unwrap();
++    assert_eq!(against.trees, trees);
++    assert_eq!(
++        slot.ratio.phases().combine(&wave, &trees).unwrap(),
++        against.faces
++    );
++    for (station, tree) in trees.iter().enumerate() {
++        let tree_logits = crate::hnn::receiving::grain_logits(tree);
++        for (row, tree_logit) in tree_logits.iter().enumerate() {
++            assert_eq!(
++                &wave.logits[station][row] + tree_logit,
++                against.faces.logits[station][row]
++            );
++        }
++        for (class, cell) in against.faces.faces[station].cells().iter().enumerate() {
++            assert_eq!(
++                cell.representative(tree.grain) + &cell.fibre,
++                against.faces.logits[station][2 * class]
++            );
++        }
++    }
++    (wave, against.faces)
++}
++
++fn report_split(
++    label: &str,
++    resident: &Resident,
++    pending: PendingId,
++    left: &(Faces, Faces),
++    right: &(Faces, Faces),
++) {
++    let slot = &resident.pending[&pending];
++    let trees = slot.ratio.tree_faces(&resident.constitution, &[]).unwrap();
++    for (station, tree) in trees.iter().enumerate() {
++        let tree_logits = crate::hnn::receiving::grain_logits(tree);
++        let tree_gap = &tree_logits[0] - &tree_logits[2];
++        for (arm, (wave, combined)) in [("left", left), ("right", right)] {
++            let raw = &wave.logits[station];
++            let total = &combined.logits[station];
++            let wave_gap = &raw[0] - &raw[2];
++            let combined_gap = &total[0] - &total[2];
++            assert_eq!(&wave_gap + &tree_gap, combined_gap);
++            println!(
++                "split label={label} station={station} arm={arm} tree_exponents={:?} grain={} raw={:?} combined={:?} wave_gap={} tree_gap={} combined_gap={} cells={:?}",
++                tree.exponents,
++                tree.grain,
++                raw,
++                total,
++                wave_gap,
++                tree_gap,
++                combined_gap,
++                combined.faces[station].cells()
++            );
++        }
++        let delta: Vec<_> = left.0.logits[station]
++            .iter()
++            .zip(&right.0.logits[station])
++            .map(|(a, b)| a - b)
++            .collect();
++        assert_eq!(
++            delta,
++            left.1.logits[station]
++                .iter()
++                .zip(&right.1.logits[station])
++                .map(|(a, b)| a - b)
++                .collect::<Vec<_>>()
++        );
++        println!("split label={label} station={station} exact_raw_delta={delta:?}");
++    }
++}
++
++#[test]
++fn matched_native_pair_signal_recombines_exactly_before_the_unchanged_leader_read() {
++    let (field, theta, entrance, phases) = fixture();
++    let reference = Reference::new(8, u64::MAX);
++    let (mut trained, moment) =
++        learned_from_actual_public_bytes(&reference, &field, &theta, &entrance, &phases);
++    let pending = reference.refine(&mut trained, &moment, &phases).unwrap().0;
++    let before = format!("{trained:?}");
++    let prepared = reference
++        .prepare_joint_stream_section(&trained, pending, &entrance)
++        .unwrap();
++    let source = trained.moment(&moment).unwrap();
++    let configurations = [vec![0, 0, 1, 1], vec![0, 1, 1, 0]];
++    let mut splits = Vec::new();
++    for classes in &configurations {
++        let (future, _) = future_counts(&field, &entrance, source, trained.current(), classes);
++        let split = split_read(&trained, pending, &future);
++        assert_eq!(
++            split.1,
++            prepared
++                .family()
++                .responses()
++                .iter()
++                .find(|r| r.placement.as_ref() == Some(classes))
++                .unwrap()
++                .faces
++        );
++        splits.push(split);
++    }
++    assert_ne!(splits[0].0.logits, splits[1].0.logits);
++    assert_ne!(splits[0].1.logits, splits[1].1.logits);
++    assert!(
++        (0..phases.aperture()).any(|j| {
++            splits[0].0.logits[j][0] != splits[1].0.logits[j][0]
++                || splits[0].0.logits[j][2] != splits[1].0.logits[j][2]
++        }),
++        "the reached pair signal changes real logits, not only phase"
++    );
++    for (wave, combined) in &splits {
++        assert!(
++            (0..phases.aperture()).any(|j| {
++                wave.logits[j][0] < wave.logits[j][2]
++                    && combined.logits[j][0] > combined.logits[j][2]
++            }),
++            "the unchanged blind tree reverses an actually class-1-favored native wave"
++        );
++        assert!(
++            combined
++                .faces
++                .iter()
++                .all(|face| { crate::hnn::prediction::cell_leaders(face.cells()) == vec![0] })
++        );
++    }
++    report_split(
++        "future0011_vs0110",
++        &trained,
++        pending,
++        &splits[0],
++        &splits[1],
++    );
++    assert_eq!(format!("{trained:?}"), before);
++
++    // Current primitive public-span witness: same learned law, same first counts,
++    // same full Current/address, different actually reached native pair counts.
++    let bytes = include_bytes!(concat!(
++        env!("CARGO_MANIFEST_DIR"),
++        "/../../docs/THE_MACHINE.md"
++    ));
++    let mut spans = Vec::new();
++    let mut contexts = Vec::new();
++    for span in [&bytes[12..14], &bytes[16..18]] {
++        let mut resident = reference
++            .mount_with(
++                &field,
++                &Current::at_rest(&field),
++                trained.constitution().clone(),
++            )
++            .unwrap();
++        let moment = enter_span(
++            &reference,
++            &mut resident,
++            &field,
++            &entrance,
++            None,
++            &bits(span),
++        );
++        let pending = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++        let before = format!("{resident:?}");
++        let family = reference
++            .prepare_joint_stream_section(&resident, pending, &entrance)
++            .unwrap();
++        let split = split_read(&resident, pending, resident.moment(&moment).unwrap());
++        assert_eq!(split.1, family.family().responses()[0].faces);
++        assert_eq!(format!("{resident:?}"), before);
++        spans.push(split);
++        contexts.push((resident, pending));
++    }
++    assert_eq!(contexts[0].0.current(), contexts[1].0.current());
++    assert_eq!(contexts[0].0.address(), contexts[1].0.address());
++    let left_trees = contexts[0].0.pending[&contexts[0].1]
++        .ratio
++        .tree_faces(contexts[0].0.constitution(), &[])
++        .unwrap();
++    let right_trees = contexts[1].0.pending[&contexts[1].1]
++        .ratio
++        .tree_faces(contexts[1].0.constitution(), &[])
++        .unwrap();
++    assert_eq!(left_trees, right_trees);
++    assert_ne!(spans[0].0.logits, spans[1].0.logits);
++    let first_real_difference = (0..phases.aperture()).find(|&j| {
++        spans[0].0.logits[j][0] != spans[1].0.logits[j][0]
++            || spans[0].0.logits[j][2] != spans[1].0.logits[j][2]
++    });
++    assert_eq!(first_real_difference, Some(1));
++    println!("split actual_e_colon_vsNN first_real_divergence_station=1");
++    report_split(
++        "actual_e_colon_vsNN",
++        &contexts[0].0,
++        contexts[0].1,
++        &spans[0],
++        &spans[1],
++    );
++}
+diff --git a/crates/holonics/tests/joint_section_stream.rs b/crates/holonics/tests/joint_section_stream.rs
+new file mode 100644
+index 000000000..bd2154b6a
+--- /dev/null
++++ b/crates/holonics/tests/joint_section_stream.rs
+@@ -0,0 +1,516 @@
++//! Native whole-family observations under equal finite station marginals.
++//! Source placements are a declared finite control future, not a symbolic input-stream or useful prose claim.
++
++use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
++use holonics::geometry::{RatVec3, screw::ScrewGenerator};
++use holonics::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
++use holonics::hnn::field::{ContactDeclaration, CribDeclaration, ReceiverDeclaration};
++use holonics::hnn::port::{ExecutionPort, MomentId, PendingId};
++use holonics::hnn::receiving::ReceivingPhases;
++use holonics::hnn::reference::{Reference, Resident};
++use holonics::hnn::{Constitution, Current, Encoded, Field, FieldDeclaration, RingDeclaration};
++use holonics::ratio::{integer, rat};
++
++fn fixture() -> (Field, Constitution, DrivenEntrance, ReceivingPhases) {
++    fixture_budget(1 << 40)
++}
++
++fn fixture_budget(budget: u64) -> (Field, Constitution, DrivenEntrance, ReceivingPhases) {
++    fixture_population(budget, 1 << 16)
++}
++
++fn fixture_population(
++    budget: u64,
++    population: u64,
++) -> (Field, Constitution, DrivenEntrance, ReceivingPhases) {
++    fixture_aperture(budget, population, 4)
++}
++
++fn fixture_aperture(
++    budget: u64,
++    population: u64,
++    aperture: usize,
++) -> (Field, Constitution, DrivenEntrance, ReceivingPhases) {
++    let ring = |lock| RingDeclaration {
++        period: 2,
++        screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
++        placements: (0..2)
++            .map(|node| FieldDeclaration::quarter_turn(node, 2))
++            .collect(),
++        lock,
++        reflector: vec![0, 1],
++        admittance: integer(2),
++        initial: 0,
++    };
++    let field = Field::declare(
++        FieldDeclaration {
++            rings: vec![ring(vec![0, 1]), ring(vec![])],
++            contacts: vec![ContactDeclaration {
++                from: 0,
++                to: 1,
++                channel: vec![(0, 0), (1, 1)],
++                admittance: integer(2),
++                exponent: integer(0),
++            }],
++            loops: vec![],
++            sources: vec![0],
++            offsets: vec![1],
++            alphabet: 2,
++            step: integer(1),
++            exponent_grain: 1,
++            receivers: vec![ReceiverDeclaration {
++                ring: 1,
++                aperture,
++                tolerance: rat(1, 16),
++                depth: 2,
++                prior: StopPrior::half(),
++                mass: 1,
++                base: BaseMeasure::Even,
++                receiving_prior: 0,
++            }],
++            crib: CribDeclaration {
++                window: 16,
++                offset: 1,
++            },
++            population,
++            lattice: Default::default(),
++        }
++        .by_lattice_rule(),
++    )
++    .unwrap();
++    let theta = Constitution::initial(&field, budget).unwrap();
++    let entrance =
++        DrivenEntrance::found(&field, 0, BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
++    let phases = ReceivingPhases::declare(
++        &field,
++        &theta,
++        &Current::at_rest(&field),
++        &field.receivers()[0],
++    )
++    .unwrap();
++    (field, theta, entrance, phases)
++}
++
++fn packet(field: &Field, entrance: &DrivenEntrance, labels: &[usize]) -> Encoded {
++    entrance.admit(field, &[labels.to_vec()]).unwrap().remove(0)
++}
++
++fn opened(
++    reference: &Reference,
++    field: &Field,
++    theta: &Constitution,
++    entrance: &DrivenEntrance,
++    phases: &ReceivingPhases,
++) -> (Resident, MomentId, PendingId) {
++    let mut resident = reference
++        .mount_with(field, &Current::at_rest(field), theta.clone())
++        .unwrap();
++    let source = packet(field, entrance, &[0, 1, 0, 0, 1, 0, 0, 0]); // actual UTF8 byte H
++    let mut at = 0;
++    let mut strand = None;
++    while at < source.len() {
++        let (id, received) = reference
++            .ingest(
++                &mut resident,
++                strand.as_ref(),
++                &source.part(at..source.len()).unwrap(),
++            )
++            .unwrap();
++        at += received.forward.cells;
++        strand = Some(id);
++        if received.forward.carry_out {
++            let family = resident.admitted().to_vec();
++            reference.close_aeon(&mut resident, &family).unwrap();
++        }
++    }
++    let moment = strand.unwrap();
++    let pending = reference.refine(&mut resident, &moment, phases).unwrap().0;
++    (resident, moment, pending)
++}
++
++fn enter(
++    reference: &Reference,
++    resident: &mut Resident,
++    mut moment: Option<MomentId>,
++    packet: &Encoded,
++) -> MomentId {
++    let mut at = 0;
++    while at < packet.len() {
++        let (id, received) = reference
++            .ingest(
++                resident,
++                moment.as_ref(),
++                &packet.part(at..packet.len()).unwrap(),
++            )
++            .unwrap();
++        at += received.forward.cells;
++        moment = Some(id);
++        if received.forward.carry_out {
++            let family = resident.admitted().to_vec();
++            reference.close_aeon(resident, &family).unwrap();
++        }
++    }
++    moment.unwrap()
++}
++
++fn actual_return(
++    reference: &Reference,
++    resident: &mut Resident,
++    pending: PendingId,
++    actual: &Encoded,
++) {
++    loop {
++        let receipt = reference.return_section(resident, pending, actual).unwrap();
++        if receipt
++            .arrival
++            .as_ref()
++            .is_some_and(|a| a.forward.carry_out)
++        {
++            let family = resident.admitted().to_vec();
++            reference.close_aeon(resident, &family).unwrap();
++        }
++        assert!(receipt.refusal.is_none());
++        if receipt.complete() {
++            break;
++        }
++    }
++}
++
++use std::collections::BTreeSet;
++
++fn word(index: usize) -> Vec<usize> {
++    (0..4).rev().map(|bit| (index >> bit) & 1).collect()
++}
++fn support(response: &holonics::hnn::reference::JointWordResponse) -> BTreeSet<Vec<usize>> {
++    (0..16)
++        .map(word)
++        .filter(|word| {
++            response.faces.faces.iter().zip(word).all(|(face, class)| {
++                let top = face
++                    .cells()
++                    .iter()
++                    .map(|cell| (&cell.carry, cell.phase))
++                    .max()
++                    .unwrap();
++                let own = &face.cells()[*class];
++                (&own.carry, own.phase) == top
++            })
++        })
++        .collect()
++}
++fn marginals(words: &BTreeSet<Vec<usize>>) -> Vec<[usize; 2]> {
++    (0..4)
++        .map(|j| {
++            [
++                words.iter().filter(|w| w[j] == 0).count(),
++                words.iter().filter(|w| w[j] == 1).count(),
++            ]
++        })
++        .collect()
++}
++
++fn bits(bytes: &[u8]) -> Vec<usize> {
++    bytes
++        .iter()
++        .flat_map(|b| (0..8).rev().map(move |j| usize::from((b >> j) & 1)))
++        .collect()
++}
++fn enter_span(
++    reference: &Reference,
++    resident: &mut Resident,
++    field: &Field,
++    entrance: &DrivenEntrance,
++    moment: Option<MomentId>,
++    classes: &[usize],
++) -> MomentId {
++    let input = packet(field, entrance, classes);
++    let mut at = 0;
++    let mut strand = moment;
++    while at < input.len() {
++        let (id, r) = reference
++            .ingest(
++                resident,
++                strand.as_ref(),
++                &input.part(at..input.len()).unwrap(),
++            )
++            .unwrap();
++        at += r.forward.cells;
++        strand = Some(id);
++        if r.forward.carry_out {
++            let family = resident.admitted().to_vec();
++            reference.close_aeon(resident, &family).unwrap();
++        }
++    }
++    strand.unwrap()
++}
++fn learned_from_actual_public_bytes(
++    reference: &Reference,
++    field: &Field,
++    theta: &Constitution,
++    entrance: &DrivenEntrance,
++    phases: &ReceivingPhases,
++) -> (Resident, MomentId) {
++    let bytes = include_bytes!(concat!(
++        env!("CARGO_MANIFEST_DIR"),
++        "/../../docs/THE_MACHINE.md"
++    ));
++    let raw = bits(&bytes[..2]);
++    let mut resident = reference
++        .mount_with(field, &Current::at_rest(field), theta.clone())
++        .unwrap();
++    let moment = enter_span(reference, &mut resident, field, entrance, None, &raw[..8]);
++    for actual_values in raw[8..].chunks(phases.aperture()) {
++        let pending = reference.refine(&mut resident, &moment, phases).unwrap().0;
++        let actual = packet(field, entrance, actual_values);
++        actual_return(reference, &mut resident, pending, &actual);
++        let (staged, comparison) = reference.compare(&mut resident, pending, &actual).unwrap();
++        let nonzero_pairs = comparison
++            .deposit
++            .factors()
++            .iter()
++            .filter(|step| {
++                matches!(&step.gradient,
++            holonics::hnn::constitution::FactorGradient::PairPort {outputs,current,earlier,..}
++            if outputs.iter().chain(current).chain(earlier).flatten().any(|x|*x!=integer(0)))
++            })
++            .count();
++        println!(
++            "actual public source bytes {:?}, comparison bits {:?}, nonzero_pair_covectors={}",
++            bytes[..2].to_vec(),
++            actual_values,
++            nonzero_pairs
++        );
++        reference.deposit(&mut resident, staged).unwrap();
++    }
++    (resident, moment)
++}
++fn future_counts(
++    field: &Field,
++    entrance: &DrivenEntrance,
++    source: &holonics::hnn::SourceMoment,
++    current: &Current,
++    classes: &[usize],
++) -> (holonics::hnn::SourceMoment, Current) {
++    let mut moment = source.clone();
++    let mut at = current.clone();
++    let cells = packet(field, entrance, classes);
++    let mut n = 0;
++    while n < cells.len() {
++        let r = moment
++            .ingest(field, &mut at, &cells.part(n..cells.len()).unwrap())
++            .unwrap();
++        n += r.cells;
++        holonics::hnn::moment::SourceCapacity::checked_of(&moment, field, &at).unwrap();
++    }
++    (moment, at)
++}
++
++#[test]
++fn equal_source_marginals_keep_their_actual_future_pair_counts_in_the_native_carrier() {
++    let (field, theta, entrance, phases) = fixture();
++    let reference = Reference::new(8, u64::MAX);
++    let (mut resident, moment) =
++        learned_from_actual_public_bytes(&reference, &field, &theta, &entrance, &phases);
++    let source = resident.moment(&moment).unwrap().clone();
++    let current = resident.current().clone();
++    let left = word(3);
++    let right = word(6);
++    let (a, ca) = future_counts(&field, &entrance, &source, &current, &left);
++    let (b, cb) = future_counts(&field, &entrance, &source, &current, &right);
++    assert_eq!(ca, cb);
++    for phase in 0..2 {
++        assert_eq!(
++            a.phase_counts(0, phase).unwrap(),
++            b.phase_counts(0, phase).unwrap()
++        );
++    }
++    assert!((0..2).any(
++        |phase| a.offset_counts(0, 1, phase).unwrap() != b.offset_counts(0, 1, phase).unwrap()
++    ));
++    let placed_a = source
++        .continued(
++            &field,
++            &current,
++            0,
++            &left.iter().copied().map(Some).collect::<Vec<_>>(),
++        )
++        .unwrap();
++    let placed_b = source
++        .continued(
++            &field,
++            &current,
++            0,
++            &right.iter().copied().map(Some).collect::<Vec<_>>(),
++        )
++        .unwrap();
++    assert_eq!(
++        placed_a, placed_b,
++        "old declared placement law intentionally has no new pairs"
++    );
++    let pending = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++    let old = reference
++        .prepare_joint_section(&resident, pending, &entrance)
++        .unwrap();
++    let native = reference
++        .prepare_joint_stream_section(&resident, pending, &entrance)
++        .unwrap();
++    let member = |family: &holonics::hnn::reference::JointWordFamily, w: &Vec<usize>| {
++        family
++            .responses()
++            .iter()
++            .find(|r| r.placement.as_ref() == Some(w))
++            .unwrap()
++            .faces
++            .clone()
++    };
++    assert_eq!(member(old.family(), &left), member(old.family(), &right));
++    let left_faces = member(native.family(), &left);
++    let right_faces = member(native.family(), &right);
++    println!(
++        "equal first counts, different native pair tables; left whole {:?}; right whole {:?}",
++        left_faces.logits, right_faces.logits
++    );
++    assert_ne!(
++        left_faces, right_faces,
++        "actual reached pair material must discriminate the matched marginal future configurations"
++    );
++    assert_eq!(resident.moment(&moment), Some(&source));
++    assert_eq!(resident.current(), &current);
++}
++
++#[test]
++fn native_complement_families_have_identical_source_station_marginals_but_distinct_whole_reads() {
++    let (field, theta, entrance, phases) = fixture();
++    let reference = Reference::new(8, u64::MAX);
++    let (mut resident, moment) =
++        learned_from_actual_public_bytes(&reference, &field, &theta, &entrance, &phases);
++    let pending = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++    let prepared = reference
++        .prepare_joint_stream_section(&resident, pending, &entrance)
++        .unwrap();
++    let a = [word(0), word(15)];
++    let b = [word(3), word(12)];
++    let aset = a.iter().cloned().collect();
++    let bset = b.iter().cloned().collect();
++    assert_eq!(marginals(&aset), marginals(&bset));
++    let readings = |family: &[Vec<usize>; 2]| {
++        family
++            .iter()
++            .map(|w| {
++                prepared
++                    .family()
++                    .responses()
++                    .iter()
++                    .find(|r| r.placement.as_ref() == Some(w))
++                    .unwrap()
++                    .faces
++                    .clone()
++            })
++            .collect::<Vec<_>>()
++    };
++    let left = readings(&a);
++    let right = readings(&b);
++    assert_ne!(left, right);
++    let left_support: BTreeSet<_> = a
++        .iter()
++        .flat_map(|w| {
++            support(
++                prepared
++                    .family()
++                    .responses()
++                    .iter()
++                    .find(|r| r.placement.as_ref() == Some(w))
++                    .unwrap(),
++            )
++        })
++        .collect();
++    let right_support: BTreeSet<_> = b
++        .iter()
++        .flat_map(|w| {
++            support(
++                prepared
++                    .family()
++                    .responses()
++                    .iter()
++                    .find(|r| r.placement.as_ref() == Some(w))
++                    .unwrap(),
++            )
++        })
++        .collect();
++    println!(
++        "native matched SOURCE marginals {:?}, left whole source {:?}, right whole source {:?}, left full support {:?}, right full support {:?}",
++        marginals(&aset),
++        a,
++        b,
++        left_support,
++        right_support
++    );
++    // These are native field observations. No restricted diagnostic family can issue a commit.
++    println!(
++        "output marginal equality {:?}; output whole support differs {:?}",
++        marginals(&left_support) == marginals(&right_support),
++        left_support != right_support
++    );
++}
++
++#[test]
++fn actual_public_spans_with_equal_phase_marginals_are_distinguished_after_reached_learning() {
++    let (field, theta, entrance, phases) = fixture();
++    let reference = Reference::new(8, u64::MAX);
++    let (trained, _) =
++        learned_from_actual_public_bytes(&reference, &field, &theta, &entrance, &phases);
++    let learned = trained.constitution().clone();
++    let mut readings = Vec::new();
++    let mut sources = Vec::new();
++    let bytes = include_bytes!(concat!(
++        env!("CARGO_MANIFEST_DIR"),
++        "/../../docs/THE_MACHINE.md"
++    ));
++    assert_eq!(&bytes[12..14], &[101, 58]);
++    assert_eq!(&bytes[16..18], &[78, 78]);
++    for span in [&bytes[12..14], &bytes[16..18]] {
++        let mut resident = reference
++            .mount_with(&field, &Current::at_rest(&field), learned.clone())
++            .unwrap();
++        let moment = enter_span(
++            &reference,
++            &mut resident,
++            &field,
++            &entrance,
++            None,
++            &bits(span),
++        );
++        let source = resident.moment(&moment).unwrap().clone();
++        let pending = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++        let prepared = reference
++            .prepare_joint_stream_section(&resident, pending, &entrance)
++            .unwrap();
++        sources.push((
++            source,
++            resident.current().clone(),
++            resident.address().clone(),
++        ));
++        readings.push(prepared.family().clone());
++    }
++    assert_eq!(sources[0].1, sources[1].1);
++    assert_eq!(sources[0].2, sources[1].2);
++    assert_eq!(sources[0].0.window(), sources[1].0.window());
++    for phase in 0..2 {
++        assert_eq!(
++            sources[0].0.phase_counts(0, phase).unwrap(),
++            sources[1].0.phase_counts(0, phase).unwrap()
++        );
++    }
++    assert!(
++        (0..2).any(|phase| sources[0].0.offset_counts(0, 1, phase).unwrap()
++            != sources[1].0.offset_counts(0, 1, phase).unwrap())
++    );
++    assert_ne!(readings[0].responses(), readings[1].responses());
++    println!(
++        "actual public matched marginal span bytes {:?} vs {:?}, native whole supports {:?} vs {:?}",
++        &bytes[12..14],
++        &bytes[16..18],
++        readings[0].support(),
++        readings[1].support()
++    );
++}

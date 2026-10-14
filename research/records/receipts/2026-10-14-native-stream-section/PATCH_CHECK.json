@@ -1,0 +1,8 @@
+{
+  "base": "b61192f82a8e746c3efdeef2a197c791efe694cd",
+  "source_patch_sha256": "def866a9a4ec82ac7aed5e13bf9b3b66bcf7ddc237bb9704aa9c070c7db02d53",
+  "action": "git apply --check on only exact baseline generation.rs and absent three new files, standalone filesystem scratch; no Git transaction/checkout/build",
+  "exit": 0,
+  "canonical_files_changed": false,
+  "note": "an initial read-only check through shared scratch symlink was refused by Git; independent path resolved that filesystem check"
+}

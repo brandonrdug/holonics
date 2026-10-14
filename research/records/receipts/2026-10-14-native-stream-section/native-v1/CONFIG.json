@@ -1,0 +1,31 @@
+{
+  "base": "6ddcb3bdf7032ef65bcccbddd2fdcfea2e75af0d",
+  "source": "WORKSPACE/.local/athena-joint-stream/native-v1/source",
+  "target": "WORKSPACE/.local/athena-joint-stream/native-v1/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 60,
+  "source_manifest_sha256": "e7cf4d61f6abff6047341211a010daec22bcb298cd924f0bfb94ed92920dd2ba",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "projection": "Independent contrast development: accepted generation-v6 source with exact one new test. Largest prior same-source compile30275872942ns,6controls3.74s; declared16independent actual comparison contexts x17nativefamilyresponses. Unmeasured test workload planned60s CPU2/8GiB fixed, no GPU/paid use. This tests existing placement family and records any lack of native contrasting witness; no fabricated family or new production law.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "joint_section_stream",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ]
+}

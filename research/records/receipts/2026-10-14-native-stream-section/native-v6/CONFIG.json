@@ -1,0 +1,52 @@
+{
+  "base": "b61192f82a8e746c3efdeef2a197c791efe694cd",
+  "source": "WORKSPACE/.local/athena-joint-stream/native-v6/source",
+  "target": "WORKSPACE/.local/athena-joint-stream/native-v6/target",
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "deadline_seconds": 60,
+  "source_manifest_sha256": "441e986d8b91d4cf063aedd5d653df4840c3d5e5169b37e0c7db9b8bfd44f911",
+  "owned_overlay": [
+    "crates/holonics/src/hnn/reference/generation.rs",
+    "crates/holonics/src/hnn/reference/generation/stream.rs",
+    "crates/holonics/src/hnn/reference/generation/stream/tests.rs",
+    "crates/holonics/tests/joint_section_stream.rs"
+  ],
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "projection": "nativev5 unchanged3controls with compilation28234206788ns; new read-only matched source wave/tree decomposition on same native aperture4 family (two future configs +two existing primitive spans), one filtered lib control plus3existing integration controls; corrected coherent b611 union adds already sealed precision. Warm isolated target clone. Fixed60s each command, 8GiB/2CPU; no GPU/coordinator combined consumer duplicate. Memory reservation4GiB derives from twice largest own measured child1856772KiB, below4GiB; prior largest retained solely as measured basis, per-child guard not aggregate cgroup. Current available13373096KiB supports4+8GiB independent declared jobs.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "matched_native_pair_signal_recombines_exactly_before_the_unchanged_leader_read",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "joint_section_stream",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ],
+  "input_binding": {
+    "WORKSPACE/.local/athena-joint-stream/native-v6/source/docs/THE_MACHINE.md": "75c69782c93a508c7758af0ad184003d441a57521ee630dca5d8e650988bacdf"
+  }
+}

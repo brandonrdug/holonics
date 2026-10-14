@@ -1,0 +1,141 @@
+{
+  "canonical_parent": "b61192f82a8e746c3efdeef2a197c791efe694cd",
+  "frozen_base": "b61192f82a8e746c3efdeef2a197c791efe694cd",
+  "four_frozen_source_hashes": {
+    "crates/holonics/src/hnn/reference/generation.rs": "29fe9877640582b734ebf22ec381596cd3d57cc1fb2720694223909272d88b33",
+    "crates/holonics/src/hnn/reference/generation/stream.rs": "c91397e80c99310b588de705af4953c6cf5d470f8729cdf8a79ed5e5e5a3d50c",
+    "crates/holonics/src/hnn/reference/generation/stream/tests.rs": "7dce2e1fa59563850b38748dfb7dc2f4da0b86332310fb83128a4df9b1d653bc",
+    "crates/holonics/tests/joint_section_stream.rs": "28c7d62575b709043853ce8e34108a508b7283006fc8ca573f649f6c69f56ae5"
+  },
+  "original62_INDEX": "841c4b986abf8f5d6496d4afd6d24d51996cda0518da66c1635cb084f93d7761",
+  "source_patch_sha256": "def866a9a4ec82ac7aed5e13bf9b3b66bcf7ddc237bb9704aa9c070c7db02d53",
+  "source_inventory_entries": 1266,
+  "source_manifest_sha256": "2de38daa1dc4b0176b909f10439c7c18077325f855f3805fad78ebaa36cd8e88",
+  "inventory_not_unique_compile_count": true,
+  "final_same_source_native_Gate": true,
+  "native_control_groups": {
+    "source_pair": 3,
+    "exact_wave_tree_decomposition": 1
+  },
+  "native_wall_ns": 72864945548,
+  "native_command_elapsed_ns": [
+    45947366439,
+    26879084047
+  ],
+  "native_max_child_RSS_KiB": 2326864,
+  "Gate_wall_ns": 80626090830,
+  "Gate_command_elapsed_ns": 80586469002,
+  "Gate_max_child_RSS_KiB": 1761820,
+  "threads": 2,
+  "declared_memory_bytes": 4294967296,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "fixed_native_per_command_seconds": 60,
+  "fixed_Gate_seconds": 180,
+  "original_public_runtime_artifact_associations_verified": 45,
+  "binary_post_run_custody": {
+    "source_manifest_sha256": "2de38daa1dc4b0176b909f10439c7c18077325f855f3805fad78ebaa36cd8e88",
+    "binary_sha256_after_native_and_Gate": {
+      "holonics-28a7770f1671cd85": "256b2a6f34beae92dc3b1654a3add2342d345a969a1c116fb78405098aa6013a",
+      "joint_section_stream-38d371e2078bc285": "e309a753799d1dbe358ce4f311bfba9d9e405dbec778eada7ec6abb83de0a49c"
+    },
+    "run_binding": "native-v7/check.log records exact isolated target execution; binaries were not fetched from another checkout",
+    "measurement_scope": "compiled CPU correctness; no elapsed performance or live-tree union grade"
+  },
+  "original_run_source_and_exits": {
+    "native-v1": {
+      "source_manifest": "e7cf4d61f6abff6047341211a010daec22bcb298cd924f0bfb94ed92920dd2ba",
+      "command_exits": [
+        101
+      ]
+    },
+    "native-v2": {
+      "source_manifest": "f1b28c5b415c5686d63aff0479fd7d88e70385644cf78afd743dc6cb350e3be1",
+      "command_exits": [
+        101
+      ]
+    },
+    "native-v3": {
+      "source_manifest": "663b5195431fdc5997daf8e8de2f10b962fb0d9adad926cae7e8930837304476",
+      "command_exits": [
+        101
+      ]
+    },
+    "native-v4": {
+      "source_manifest": "eff114159cd1a5003877cce064168ff23f22e67620a4a389a0fcd1e031de79b6",
+      "command_exits": [
+        101
+      ]
+    },
+    "native-v5": {
+      "source_manifest": "dabe0e6c9c74b146bd7136a9b4a38e86f98edf6296d9255c4baaca987f5094c1",
+      "command_exits": [
+        0
+      ]
+    },
+    "native-v6": {
+      "source_manifest": "441e986d8b91d4cf063aedd5d653df4840c3d5e5169b37e0c7db9b8bfd44f911",
+      "command_exits": [
+        0,
+        0
+      ]
+    },
+    "native-v7": {
+      "source_manifest": "2de38daa1dc4b0176b909f10439c7c18077325f855f3805fad78ebaa36cd8e88",
+      "command_exits": [
+        0,
+        0
+      ]
+    },
+    "gate-v6": {
+      "source_manifest": "441e986d8b91d4cf063aedd5d653df4840c3d5e5169b37e0c7db9b8bfd44f911",
+      "command_exits": [
+        1
+      ]
+    },
+    "gate-v7": {
+      "source_manifest": "2de38daa1dc4b0176b909f10439c7c18077325f855f3805fad78ebaa36cd8e88",
+      "command_exits": [
+        0
+      ]
+    }
+  },
+  "scope": "actual native ingress source-pair sensitivity with complete Current/original-frame rechart and same blind tree, feeding existing opaque action/ACK/return authority",
+  "diagnosis": {
+    "future0011_vs0110_tree_gap": "17/8",
+    "wave_exact_class1_leaders_reversed_by_tree_stations": [
+      0,
+      3
+    ],
+    "actual_e_colon_vsNN_tree_gap": "9/4",
+    "first_actual_real_wave_divergence_station": 1,
+    "original_output_marginal_contrast": "FAILED: source-marginal native signals differ but decoded whole support stays0000 in that context; not positive identical-output-marginal whole-support grade"
+  },
+  "stronger_output_marginal_contrast_passed": false,
+  "separate_precision_consumer": "combined-v1 Hold(AmbiguousPrice); positive non-Native publication assertion failed; not inherited as stream packet grade",
+  "independent_review": {
+    "status": "read-only terminal ACCEPTED at2026-10-14T09:48:58Z; recovered existing acceptance, no new review",
+    "source_and_packet": "exact4patch/baseb611 and all62 payloads accepted; all1266 inventory inputs match, only four base differences",
+    "native_Gate": "same freeze; actual3source-pair controls+1decomposition and fresh workspace/alltargets/lints/77docs PASS",
+    "diagnostic_checks": {
+      "wave_tree_recombinations": 16,
+      "GrainCell_reconstructions": 32,
+      "left_right_delta_equalities": 8
+    },
+    "reviewer_jobs_or_edits": false,
+    "scope": "fixed contextual tree dominance, not kernel loss/output-correlation/usefulness or general grain policy; full-comparison precision and other reached material updates pending separate producer freeze"
+  },
+  "working_source_docs_written": false,
+  "new_jobs_push_worktree_or_cleanup": false,
+  "active_full_comparison_precision_Reference_and_generated_test_excluded": true,
+  "excluded": [
+    "useful text",
+    "output-correlation distinction",
+    "full-comparison precision",
+    "positive non-Native precision publication",
+    "generated cold",
+    "World/GPU lowering",
+    "performance/general compression",
+    "whole-library/current union",
+    "#62 theorem"
+  ]
+}

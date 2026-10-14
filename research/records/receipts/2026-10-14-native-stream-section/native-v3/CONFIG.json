@@ -1,0 +1,31 @@
+{
+  "base": "6ddcb3bdf7032ef65bcccbddd2fdcfea2e75af0d",
+  "source": "WORKSPACE/.local/athena-joint-stream/native-v3/source",
+  "target": "WORKSPACE/.local/athena-joint-stream/native-v3/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 60,
+  "source_manifest_sha256": "663b5195431fdc5997daf8e8de2f10b962fb0d9adad926cae7e8930837304476",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "projection": "Preserved v1/v2 no identical-OUTPUT-marginal contrast. Changed discriminating read:2matched SOURCE-marginal controls on actual public first byte+next4bits, actual reached pairs then samekeptWord. Native full source/clocks/capacity checked; original placement equality vs nativefuturepair distinction. Largest earlier firstunit208030285ns, nativecompile30275872942ns; fixed60s CPU2/8GiB, no larger family/budget/GPU.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "joint_section_stream",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ]
+}

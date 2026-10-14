@@ -1,0 +1,9 @@
+{
+  "source_manifest_sha256": "2de38daa1dc4b0176b909f10439c7c18077325f855f3805fad78ebaa36cd8e88",
+  "binary_sha256_after_native_and_Gate": {
+    "holonics-28a7770f1671cd85": "256b2a6f34beae92dc3b1654a3add2342d345a969a1c116fb78405098aa6013a",
+    "joint_section_stream-38d371e2078bc285": "e309a753799d1dbe358ce4f311bfba9d9e405dbec778eada7ec6abb83de0a49c"
+  },
+  "run_binding": "native-v7/check.log records exact isolated target execution; binaries were not fetched from another checkout",
+  "measurement_scope": "compiled CPU correctness; no elapsed performance or live-tree union grade"
+}

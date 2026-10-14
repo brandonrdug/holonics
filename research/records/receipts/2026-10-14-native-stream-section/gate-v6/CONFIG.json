@@ -1,0 +1,32 @@
+{
+  "base": "b61192f82a8e746c3efdeef2a197c791efe694cd",
+  "source": "WORKSPACE/.local/athena-joint-stream/native-v6/source",
+  "target": "WORKSPACE/.local/athena-joint-stream/native-v6/target",
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "deadline_seconds": 180,
+  "source_manifest_sha256": "441e986d8b91d4cf063aedd5d653df4840c3d5e5169b37e0c7db9b8bfd44f911",
+  "owned_overlay": [
+    "crates/holonics/src/hnn/reference/generation.rs",
+    "crates/holonics/src/hnn/reference/generation/stream.rs",
+    "crates/holonics/src/hnn/reference/generation/stream/tests.rs",
+    "crates/holonics/tests/joint_section_stream.rs"
+  ],
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "projection": "Required same-source workspace/alltargets, guard lints and all77docs; largest previously measured standalone generation Gate86173893885ns; sealed combined precision Gate92099781463ns planning read. Fixed180s. CPU2/4GiB derives native peak2540344KiB plus original prior Gate1691264KiB; no GPU. Source/isolatedtarget remain original immutable native-v6, exact manifest441e986d8b91d4cf063aedd5d653df4840c3d5e5169b37e0c7db9b8bfd44f911; no new consumer replays.",
+  "commands": [
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ],
+  "input_binding": {
+    "WORKSPACE/.local/athena-joint-stream/native-v6/source/docs/THE_MACHINE.md": "75c69782c93a508c7758af0ad184003d441a57521ee630dca5d8e650988bacdf"
+  }
+}

@@ -17,6 +17,19 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 14 native stream-section source checks.** Complete primitive alternatives now
+use actual SourceMoment ingestion, capacity at every carry-stopped prefix, one full Current
+and exact all-ring rechart into the original deciding frame. The same kept operands/opening/
+pump phases and blind tree then supply the existing opaque whole-section action. Native-v7
+three source/pair controls and one exact wave/tree decomposition pass; identical-source
+Gate-v7/workspace/lints/77docs pass. Equal source marginals may change native whole Faces;
+the stronger equal-output-marginal/different-whole-support control remains unsuccessful.
+The exact wave/tree split retains the reached real pair signal before the unchanged tree
+dominates these class leaders. The separate combined precision consumer held AmbiguousPrice,
+so its positive non-Native publication assertion remains failed. Useful text, full-comparison
+precision, generated cold, World/GPU and cost are not established. Independent acceptance
+accepts the bounded four-path/62-payload source and evidence extent. See [the record](research/records/2026-10-14_NATIVE_INGRESS_PAIRS_REACH_THE_WAVE_BEFORE_THE_BLIND_TREE_SELECTS_THE_SECTION.md).
+
 **October 14 certified receiving precision action.** The immutable issued ordinary Anchor
 comparison now previews a finite predeclared raw-Map cell family through the complete native
 prox/phase/prior law and certifies its actual original-producer endpoint before common material
