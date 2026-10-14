@@ -1,0 +1,31 @@
+{
+  "base": "6ddcb3bdf7032ef65bcccbddd2fdcfea2e75af0d",
+  "source": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-joint-generation/native-v4/source",
+  "target": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-joint-generation/native-v4/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 60,
+  "source_manifest_sha256": "05e7dfe838b5dcbfe3ac156d23f804a30bc09cec0f42d77e1efccc46d02d57ae",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "projection": "v3 compilation28147017459ns,2controls1.19s,peak1555020KiB; now5controls with full native point equality, matched publication, genuine3+1 emission and foreign/stale refusal. Fixed60s/CPU2/8GiB unchanged; exact17-member A2 H4 only.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "joint_section_generation",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ]
+}

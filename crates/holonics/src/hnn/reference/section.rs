@@ -57,6 +57,15 @@ impl Reference {
             .ok_or(HnnError::UnknownHandle {
                 handle: Handle::Pending(pending),
             })?;
+        if slot
+            .emission
+            .as_ref()
+            .is_some_and(|emission| !emission.complete())
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "a joint section acknowledges its complete committed emission before its actual return",
+            });
+        }
         if cells.is_empty() || cells.len() != slot.ratio.phases().aperture() {
             return Err(HnnError::Unadmitted {
                 reason: "a returned section is the deciding slot's complete nonempty aperture",
@@ -82,6 +91,11 @@ impl Reference {
             }
         };
         let strand = slot.moment.or(slot.founded);
+        let mut source_binding = match &slot.return_source {
+            Some(binding) => binding.clone(),
+            None => SectionSourceBinding::prepare(resident, pending, cells)?,
+        };
+        source_binding.admit(resident, pending, cells, acknowledged)?;
         let remaining = cells
             .part(acknowledged..cells.len())
             .map_err(HnnError::from)?;
@@ -91,7 +105,7 @@ impl Reference {
             .is_none()
             .then(|| resident.moments.keys().copied().collect());
         let result = self.ingest(resident, strand.as_ref(), &remaining);
-        let (moment, entered, arrival, refusal) = match result {
+        let (moment, entered, arrival, mut refusal) = match result {
             Ok((moment, arrival)) => (moment, arrival.forward.cells, Some(arrival), None),
             Err(error) => {
                 if let (Some(id), Some(before)) = (strand, &before) {
@@ -120,12 +134,19 @@ impl Reference {
         };
         let extent = acknowledged + entered;
         debug_assert!(entered > 0 && extent <= cells.len());
+        // Preserve measured actual ingress beside a late witness refusal.
+        if let Err(error) = source_binding.acknowledge(resident, cells, extent) {
+            if refusal.is_none() {
+                refusal = Some(error);
+            }
+        }
         target.acknowledged = Some(extent);
         let slot = resident
             .pending
             .get_mut(&pending)
             .expect("ingest keeps its deciding slot");
         slot.returned = Some(target);
+        slot.return_source = Some(source_binding);
         if strand.is_none() {
             slot.founded = Some(moment);
         }

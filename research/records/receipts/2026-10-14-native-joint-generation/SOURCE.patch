@@ -1,0 +1,1601 @@
+diff --git a/crates/holonics/src/hnn/encoding.rs b/crates/holonics/src/hnn/encoding.rs
+index ea2553106..84b5b4192 100644
+--- a/crates/holonics/src/hnn/encoding.rs
++++ b/crates/holonics/src/hnn/encoding.rs
+@@ -1395,6 +1395,43 @@ fn holding_on(field: &Field, rings: &[usize], classes: usize) -> Result<Vec<(usi
+ }
+ 
+ impl Encoded {
++    /// The complete empty chart's retained numeric operands. Cells are owned and counted by
++    /// the emission/return operation separately; this census includes decoder, unresolved fibre,
++    /// located transport/founding operands and the native producer declaration where present.
++    pub(crate) fn binding_bits(&self) -> u64 {
++        let index = |x: usize| u64::from(usize::BITS - x.leading_zeros()) + 1;
++        let unsigned = |x: u64| u64::from(u64::BITS - x.leading_zeros()) + 1;
++        let ratio = |x: &Rat| x.numer().bits() + x.denom().bits();
++        let matrix = |x: &ExactRatMatrix| index(x.rows()) + index(x.columns())
++            + x.entries().iter().map(ratio).sum::<u64>();
++        let rows = |rows: &[Vec<Rat>]| rows.iter()
++            .map(|row| index(row.len()) + row.iter().map(ratio).sum::<u64>()).sum::<u64>();
++        let chart = &self.chart;
++        let mut bits = index(chart.classes) + matrix(&chart.decoder) + rows(&chart.fibre)
++            + chart.sources.iter().map(|&(ring, period)| index(ring) + unsigned(period)).sum::<u64>()
++            + chart.labels.iter().map(|label| 1 + label.map_or(0, index)).sum::<u64>();
++        if let Some(advances) = &chart.advances {
++            bits += advances.periods.iter().map(|&x| unsigned(x)).sum::<u64>()
++                + advances.digits.iter().map(|digits| 1 + digits.as_ref().map_or(0, |xs| xs.iter().map(|&x| unsigned(x)).sum::<u64>())).sum::<u64>()
++                + advances.moves.iter().map(|pair| 1 + pair.map_or(0, |(a,b)| unsigned(a) + unsigned(b))).sum::<u64>();
++        }
++        if let Some(founded) = &chart.founded {
++            let e = &founded.encoding;
++            bits += index(e.chart) + e.reach.retained_bits() + e.observe.retained_bits()
++                + matrix(&e.readout) + matrix(&e.left)
++                + e.transports.iter().chain(&e.reached_transports).map(matrix).sum::<u64>()
++                + e.injection.iter().map(|column| 1 + column.as_ref().map_or(0, |xs| xs.iter().map(ratio).sum::<u64>())).sum::<u64>()
++                + e.pivots.iter().map(|&x| index(x)).sum::<u64>() + rows(&founded.coupling)
++                + founded.transport.iter().map(|at| 1 + at.map_or(0, index)).sum::<u64>();
++        }
++        if let Some(producer) = &chart.producer {
++            // The chart owns no constitution budget or pending capacity; their zero code words
++            // give an upper census of this producer's exact declaration without inventing limits.
++            bits += producer.describe(0, 0).len() as u64;
++        }
++        bits
++    }
++
+     /// **The declared identity encoding of a known truth** (THE_MACHINE guard 9): each passage of
+     /// the terrain's own read set, each class its own port cell; `D` the identity on `ℚ^|A|`, the
+     /// Preimage Fibre empty, each class's label itself, and no located advance. Refused with
+diff --git a/crates/holonics/src/hnn/reference.rs b/crates/holonics/src/hnn/reference.rs
+index 148d84b35..e0e5f7cac 100644
+--- a/crates/holonics/src/hnn/reference.rs
++++ b/crates/holonics/src/hnn/reference.rs
+@@ -227,6 +227,7 @@ struct PendingSlot {
+     recorded: Option<RecordedPassage>,
+     /// Whether the slot's release was committed ([`Reference::commit_release`]): its read decided an action, once.
+     committed: bool,
++    emission: Option<generation::JointEmissionState>,
+     /// The strand founded for a slot whose read had none, by its committed emission or, where none entered (held,
+     /// undeclared, or no action), by its returned consequence: the strand its consequence returns to. A read with a
+     /// strand acts on that strand only.
+@@ -235,6 +236,8 @@ struct PendingSlot {
+     /// ([`ReturnedTarget`]): an arrival that entered the slot's own strand after its read, the only target a generating
+     /// resident compares the slot against.
+     returned: Option<ReturnedTarget>,
++    /// One complete source-chart/clock witness for a partially acknowledged actual section.
++    return_source: Option<SectionSourceBinding>,
+ }
+ 
+ /// [definition; agent-inferred, October 12; R6's M3, Codex's review 218d2081] **A returned consequence as the compare
+@@ -294,8 +297,10 @@ impl Clone for PendingSlot {
+             moment: self.moment,
+             recorded: self.recorded.clone(),
+             committed: self.committed,
++            emission: self.emission.clone(),
+             founded: self.founded,
+             returned: self.returned.clone(),
++            return_source: self.return_source.clone(),
+         }
+     }
+ }
+@@ -441,8 +446,10 @@ impl PendingSlot {
+             + self.recorded.as_ref().map_or(0, RecordedPassage::bits)
+             // A returned consequence is an independent comparison operand ([`ReturnedTarget::bits`]).
+             + self.returned.as_ref().map_or(0, ReturnedTarget::bits)
++            + self.return_source.as_ref().map_or(0, SectionSourceBinding::bits)
+             // The lifecycle's status: the committed mark and a founded strand's handle number.
+             + u64::from(self.committed)
++            + self.emission.as_ref().map_or(0, generation::JointEmissionState::bits)
+             + self.founded.map_or(0, |id| u64::from(u64::BITS - id.number().leading_zeros()))
+     }
+ }
+@@ -1284,6 +1291,12 @@ impl Resident {
+                 // A committed emission's founded strand is a moment handle like the read's own: reissued by the same
+                 // join, so the fork's return reaches the fork's strand.
+                 slot.founded = slot.founded.map(|id| issuer.reissued(id)).transpose()?;
++                if let Some(binding) = &mut slot.return_source {
++                    binding.reissue(&issuer)?;
++                }
++                if let Some(emission) = &mut slot.emission {
++                    emission.reissue(&issuer)?;
++                }
+                 Ok((issuer.reissued(*id)?, slot))
+             })
+             .collect::<Result<_, HnnError>>()?;
+@@ -2439,6 +2452,8 @@ impl Reference {
+                 },
+                 recorded: recorded_passage,
+                 committed: false,
++                emission: None,
++                return_source: None,
+                 founded: None,
+                 returned: None,
+             },
+@@ -8002,11 +8017,15 @@ pub use interaction::{ForgottenReceivingResponse, ForgottenRecordedSource};
+ mod arrived;
+ mod consequence;
+ mod section;
++mod generation;
++mod section_binding;
++use section_binding::SectionSourceBinding;
+ mod mutual;
+ 
+ pub use arrived::{ArrivedComparison, ArrivedRatio, ArrivedReading, Successor, Successors};
+ pub use consequence::ConsequenceCorrection;
+ pub use section::SectionAcknowledgement;
++pub use generation::{JointEmissionAcknowledgement, JointSectionCommit, JointWordFamily, JointWordResponse, PreparedJointSection};
+ 
+ pub use mutual::{RecordedPairedContact, PairedContact, MutualComparison, MutualDeposition, PairedMaterialRefusal, PairedDisposition, Participant};
+ 
+diff --git a/crates/holonics/src/hnn/reference/generation.rs b/crates/holonics/src/hnn/reference/generation.rs
+new file mode 100644
+index 000000000..d0ffd4303
+--- /dev/null
++++ b/crates/holonics/src/hnn/reference/generation.rs
+@@ -0,0 +1,566 @@
++//! A whole native Word response family on the actual source, opening and producing operands.
++//! Source placements are the existing SourceMoment::continued law, not future stream ingestion.
++
++use super::*;
++use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
++use crate::receiver::face::{DiameterNorm, ReceiverWidth, WidthWitness};
++use crate::receiver::release::{BeyondTolerance, WithinTolerance};
++
++/// One complete response. Its source placement is an initial mode configuration, not observed
++/// data and never a teacher. `None` is the actual deciding Word, preserved in the common family.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct JointWordResponse {
++    pub placement: Option<Vec<usize>>,
++    pub faces: Faces,
++}
++
++/// Complete native action support, retaining the shared source alternative across all stations.
++/// It is a union of whole responses, never a product of the responses' station marginals.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct JointWordFamily {
++    responses: Vec<JointWordResponse>,
++    support: Vec<Vec<usize>>,
++    decision: ReleaseReturn,
++    width: Rat,
++}
++
++impl JointWordFamily {
++    pub fn responses(&self) -> &[JointWordResponse] {
++        &self.responses
++    }
++    pub fn support(&self) -> &[Vec<usize>] {
++        &self.support
++    }
++    pub fn decision(&self) -> &ReleaseReturn {
++        &self.decision
++    }
++    pub fn width(&self) -> &Rat {
++        &self.width
++    }
++    pub fn emitted(&self) -> Option<&[usize]> {
++        matches!(self.decision, ReleaseReturn::Released { .. }).then(|| self.support[0].as_slice())
++    }
++}
++
++/// Issued only by the same native Word's producer. A public family reading cannot forge this
++/// capability. Changing its actual source, material, Current or entrance invalidates its commit.
++#[derive(Debug)]
++pub struct PreparedJointSection {
++    pending: PendingId,
++    commit: u64,
++    current: Current,
++    moment: MomentId,
++    source: SourceMoment,
++    incidence: BoundaryIncidence,
++    family: JointWordFamily,
++}
++
++impl PreparedJointSection {
++    pub fn pending(&self) -> PendingId {
++        self.pending
++    }
++    pub fn family(&self) -> &JointWordFamily {
++        &self.family
++    }
++}
++
++/// The committed action expression and its acknowledged extent, never a past-input archive.
++#[derive(Clone, Debug)]
++pub(super) struct JointEmissionState {
++    classes: Vec<usize>,
++    extent: usize,
++    incidence: BoundaryIncidence,
++    binding: SectionSourceBinding,
++}
++
++impl JointEmissionState {
++    pub(super) fn reissue(&mut self, issuer: &Issuer) -> Result<(), HnnError> {
++        self.binding.reissue(issuer)
++    }
++    pub(super) fn complete(&self) -> bool {
++        self.extent == self.classes.len()
++    }
++    pub(super) fn bits(&self) -> u64 {
++        self.classes
++            .iter()
++            .map(|class| u64::from(usize::BITS - class.leading_zeros()) + 1)
++            .sum::<u64>()
++            + u64::from(usize::BITS - self.extent.leading_zeros())
++            + 1
++            + self.binding.bits()
++            + (0..self.incidence.labels())
++                .filter_map(|class| self.incidence.label(class))
++                .map(|label| u64::from(usize::BITS - label.leading_zeros()) + 1)
++                .sum::<u64>()
++    }
++}
++
++/// Actual ingress of the committed whole section. A carry-out may leave its suffix outstanding;
++/// the real prefix remains acknowledged beside any later refusal, and never enters twice.
++#[derive(Debug)]
++pub struct JointEmissionAcknowledgement {
++    pub entered: Range<usize>,
++    pub extent: usize,
++    pub total: usize,
++    pub moment: MomentId,
++    pub arrival: Option<IngestReturn>,
++    pub refusal: Option<HnnError>,
++}
++
++impl JointEmissionAcknowledgement {
++    pub fn complete(&self) -> bool {
++        self.extent == self.total
++    }
++}
++
++/// One whole-family decision; its pending slot survives for the independently actual return.
++#[derive(Debug)]
++pub struct JointSectionCommit {
++    pub pending: PendingId,
++    pub family: JointWordFamily,
++    pub emission: Option<JointEmissionAcknowledgement>,
++}
++
++fn native_words(alphabet: usize, stations: usize) -> Result<Vec<Vec<usize>>, HnnError> {
++    let mut count = 1usize;
++    for _ in 0..stations {
++        count = count.checked_mul(alphabet).ok_or(HnnError::CountOverflow)?;
++    }
++    let mut words = Vec::new();
++    words.try_reserve_exact(count).map_err(|_| HnnError::Unadmitted {
++        reason: "the complete declared source-placement partition must fit its admitted resources",
++    })?;
++    for index in 0..count {
++        let mut value = index;
++        let mut word = vec![0; stations];
++        for class in word.iter_mut().rev() {
++            *class = value % alphabet;
++            value /= alphabet;
++        }
++        words.push(word);
++    }
++    Ok(words)
++}
++
++fn whole_family(
++    responses: Vec<JointWordResponse>,
++    words: &[Vec<usize>],
++) -> Result<JointWordFamily, HnnError> {
++    let leaders: Vec<Vec<Vec<usize>>> = responses
++        .iter()
++        .map(|response| {
++            response
++                .faces
++                .faces
++                .iter()
++                .map(|face| crate::hnn::prediction::cell_leaders(face.cells()))
++                .collect()
++        })
++        .collect();
++    let support: Vec<_> = words
++        .iter()
++        .filter(|word| {
++            leaders.iter().any(|member| {
++                member.len() == word.len()
++                    && member
++                        .iter()
++                        .zip(word.iter())
++                        .all(|(classes, class)| classes.contains(class))
++            })
++        })
++        .cloned()
++        .collect();
++    if support.is_empty() {
++        return Err(HnnError::Unadmitted {
++            reason: "a joint native response has nonempty complete action support",
++        });
++    }
++    let (diameter, witness) = if support.len() == 1 {
++        (Rat::zero(), WidthWitness::Point)
++    } else {
++        (Rat::one(), WidthWitness::Pair { left: 0, right: 1 })
++    };
++    let width = ReceiverWidth::issued(
++        "one native Word's whole section",
++        "complete clocked source placements and the actual source, through the same producing operands/opening/phases and blind tree",
++        DiameterNorm::Supremum,
++        diameter,
++        witness,
++        support.len(),
++    )?;
++    let options = LawfulOptions::assemble(&width, Rat::zero(), None, false)?;
++    let decision = release(
++        &DecisionRule::new(
++            "whole native section, else hold",
++            WithinTolerance::Release,
++            BeyondTolerance::Hold,
++        ),
++        &options,
++    )?;
++    Ok(JointWordFamily {
++        responses,
++        support,
++        decision,
++        width: width.diameter().clone(),
++    })
++}
++
++impl Reference {
++    /// Spend the opaque complete-family decision once, then enter the generated native class
++    /// word through its actual entrance. A held family emits nothing and keeps the deciding
++    /// slot for an independent actual returned section. No field response is a teacher.
++    pub fn commit_joint_section(
++        &self,
++        resident: &mut Resident,
++        prepared: PreparedJointSection,
++        entrance: &DrivenEntrance,
++    ) -> Result<JointSectionCommit, HnnError> {
++        resident.admit_exact_current()?;
++        resident.issuer.admit(&prepared.pending)?;
++        let slot = resident
++            .pending
++            .get(&prepared.pending)
++            .ok_or(HnnError::UnknownHandle {
++                handle: Handle::Pending(prepared.pending),
++            })?;
++        if slot.committed || slot.returned.is_some() {
++            return Err(HnnError::Unadmitted {
++                reason: "a joint section spends its complete-family decision once",
++            });
++        }
++        if prepared.commit != resident.constitution.commit()
++            || prepared.current != resident.current
++            || resident.moments.get(&prepared.moment) != Some(&prepared.source)
++            || slot.moment != Some(prepared.moment)
++            || entrance.incidence() != &prepared.incidence
++            || slot
++                .kept
++                .as_ref()
++                .is_none_or(|kept| kept.commit != prepared.commit)
++        {
++            return Err(HnnError::Unadmitted {
++                reason: "a joint commit keeps its actual producing source/material/current/entrance and Word",
++            });
++        }
++        let pending = prepared.pending;
++        let classes = prepared.family.emitted().map(<[usize]>::to_vec);
++        let Some(classes) = classes else {
++            resident
++                .pending
++                .get_mut(&pending)
++                .expect("checked slot")
++                .committed = true;
++            return Ok(JointSectionCommit {
++                pending,
++                family: prepared.family,
++                emission: None,
++            });
++        };
++        let labels = classes
++            .iter()
++            .map(|&class| {
++                entrance
++                    .incidence()
++                    .label(class)
++                    .ok_or(HnnError::Unadmitted {
++                        reason: "the joint action has its declared primitive boundary label",
++                    })
++            })
++            .collect::<Result<Vec<_>, _>>()?;
++        let encoded = entrance
++            .admit(&resident.field, &[labels])
++            .map_err(HnnError::from)?
++            .remove(0);
++        Self::admit_arrival(resident, Some(&prepared.moment), &encoded)?;
++        let binding = SectionSourceBinding::prepare(resident, pending, &encoded)?;
++        let slot = resident.pending.get_mut(&pending).expect("checked slot");
++        slot.emission = Some(JointEmissionState {
++            classes,
++            extent: 0,
++            incidence: prepared.incidence,
++            binding,
++        });
++        slot.committed = true;
++        let emission = match self.resume_joint_emission(resident, pending, entrance) {
++            Ok(entered) => entered,
++            Err(error) => {
++                // An early failed open published no action; its unchanged deciding slot is usable
++                // again. A late refusal returns an acknowledgement through the successful arm.
++                if let Some(slot) = resident.pending.get_mut(&pending) {
++                    slot.committed = false;
++                    slot.emission = None;
++                }
++                return Err(error);
++            }
++        };
++        Ok(JointSectionCommit {
++            pending,
++            family: prepared.family,
++            emission: Some(emission),
++        })
++    }
++
++    /// Resume only the unentered suffix of the action already decided. The caller first closes
++    /// a real carry-out through the existing aeon owner. It cannot replace the entrance or plan,
++    /// recompute a different response, replay the prefix, or teach before the action completes.
++    pub fn resume_joint_emission(
++        &self,
++        resident: &mut Resident,
++        pending: PendingId,
++        entrance: &DrivenEntrance,
++    ) -> Result<JointEmissionAcknowledgement, HnnError> {
++        resident.issuer.admit(&pending)?;
++        let slot = resident
++            .pending
++            .get(&pending)
++            .ok_or(HnnError::UnknownHandle {
++                handle: Handle::Pending(pending),
++            })?;
++        let plan = slot.emission.as_ref().ok_or(HnnError::Unadmitted {
++            reason: "a joint emission resumes an actual committed section",
++        })?;
++        if !slot.committed || plan.complete() || plan.incidence != *entrance.incidence() {
++            return Err(HnnError::Unadmitted {
++                reason: "a committed joint emission keeps its own entrance and unentered suffix",
++            });
++        }
++        let moment = slot.moment.ok_or(HnnError::Unadmitted {
++            reason: "a joint emission has its actual source strand",
++        })?;
++        let extent = plan.extent;
++        let total = plan.classes.len();
++        let mut binding = plan.binding.clone();
++        let labels = plan
++            .classes
++            .iter()
++            .map(|&class| {
++                entrance
++                    .incidence()
++                    .label(class)
++                    .ok_or(HnnError::Unadmitted {
++                        reason: "a joint emission enters its declared source labels",
++                    })
++            })
++            .collect::<Result<Vec<_>, _>>()?;
++        let encoded = entrance
++            .admit(&resident.field, &[labels])
++            .map_err(HnnError::from)?
++            .remove(0);
++        binding.admit(resident, pending, &encoded, extent)?;
++        let remaining = encoded.part(extent..total)?;
++        Self::admit_arrival(resident, Some(&moment), &remaining)?;
++        let before = resident
++            .moments
++            .get(&moment)
++            .cloned()
++            .expect("admitted strand");
++        let (entered, arrival, mut refusal) = match self.ingest(resident, Some(&moment), &remaining)
++        {
++            Ok((_, arrival)) => (arrival.forward.cells, Some(arrival), None),
++            Err(error) => {
++                resident
++                    .moments
++                    .entry(moment)
++                    .or_insert_with(|| before.clone());
++                let entered = resident
++                    .moments
++                    .get(&moment)
++                    .map_or(0, |after| after.cells().saturating_sub(before.cells()))
++                    as usize;
++                if entered == 0 {
++                    return Err(error);
++                }
++                (entered, None, Some(error))
++            }
++        };
++        let next = extent + entered;
++        debug_assert!(entered > 0 && next <= total);
++        // The actual prefix remains acknowledged even if a late chart/clock read refuses.
++        if let Err(error) = binding.acknowledge(resident, &encoded, next) {
++            if refusal.is_none() {
++                refusal = Some(error);
++            }
++        }
++        if extent == 0 {
++            resident.generated += 1;
++        }
++        let plan = resident
++            .pending
++            .get_mut(&pending)
++            .expect("ingest keeps slot")
++            .emission
++            .as_mut()
++            .expect("committed plan");
++        plan.extent = next;
++        plan.binding = binding;
++        Ok(JointEmissionAcknowledgement {
++            entered: extent..next,
++            extent: next,
++            total,
++            moment,
++            arrival,
++            refusal,
++        })
++    }
++
++    /// Prepare a native section over the COMPLETE finite class-placement family of its actual
++    /// source moment, plus its actual unplaced source. Every configuration uses the same kept
++    /// Word's operands, the same carried opening, current frame, receiving phases and blind tree.
++    /// No comparison operand or future actual input is an argument.
++    ///
++    /// [agent-inferred] This admits clocked source placements as `SourceMoment::continued`
++    /// defines them. It does not claim a future stream's new cross-pair counts, unknown World
++    /// feedback, or a semantic decoder. Unit source transport and a complete primitive class
++    /// basis are required. A changed/stale source or cut refuses before a capability is issued.
++    /// No response or configuration is deposited. The whole family either agrees on one native
++    /// class word or holds; an independent winner per receiving station cannot substitute.
++    pub fn prepare_joint_section(
++        &self,
++        resident: &Resident,
++        pending: PendingId,
++        entrance: &DrivenEntrance,
++    ) -> Result<PreparedJointSection, HnnError> {
++        resident.admit_exact_current()?;
++        resident.issuer.admit(&pending)?;
++        let slot = resident
++            .pending
++            .get(&pending)
++            .ok_or(HnnError::UnknownHandle {
++                handle: Handle::Pending(pending),
++            })?;
++        if slot.committed || slot.returned.is_some() || slot.recorded.is_some() {
++            return Err(HnnError::Unadmitted {
++                reason: "a joint section prepares an ordinary unused deciding Word",
++            });
++        }
++        let moment = slot.moment.ok_or(HnnError::Unadmitted {
++            reason: "a joint section binds one actual issuer-owned source moment",
++        })?;
++        let source = resident
++            .moments
++            .get(&moment)
++            .ok_or(HnnError::UnknownHandle {
++                handle: Handle::Moment(moment),
++            })?;
++        let current = slot.ratio.current(&resident.field)?;
++        if current != resident.current || source != slot.ratio.moment() {
++            return Err(HnnError::Unadmitted {
++                reason: "a joint section binds its actual unchanged source and current",
++            });
++        }
++        // The retained ACTUAL source uses the proved ingest carrier. The following transient
++        // section placements have SourceMoment::continued's separate clocked-span law; they
++        // are not retained ingress and cannot be read as SourceCapacity (which refuses extent).
++        // Each full placement is checked by continued and by the actual open_storage consumer,
++        // under the unit-clock/transport premises below, without publishing its counts.
++        SourceCapacity::checked_of(source, &resident.field, &current)?;
++        let commit = resident.constitution.commit();
++        let kept=slot.kept.as_ref().filter(|kept| kept.commit==commit).ok_or(HnnError::Unadmitted {
++            reason:"a joint section uses its actual kept Word at the contemporary constitution",
++        })?;
++        let field = &resident.field;
++        let [ring] = field.sources() else {
++            return Err(HnnError::Unadmitted {
++                reason: "the joint source-placement consumer has one source incidence",
++            });
++        };
++        if source.incidence() != [*ring]
++            || !resident.constitution.transport(*ring).is_one()
++            || entrance.incidence().labels() != field.alphabet()
++            || (0..field.alphabet())
++                .any(|class| !field.ring(*ring).fits(field.ring(*ring).port(class)))
++            || (0..*ring).any(|g| {
++                (0..field.alphabet()).any(|class| field.ring(g).fits(field.ring(g).port(class)))
++            })
++        {
++            return Err(HnnError::Unadmitted {
++                reason: "the joint source-placement family keeps a complete primitive unit source clock and transport",
++            });
++        }
++        let chart = entrance
++            .admit(field, &[vec![]])
++            .map_err(HnnError::from)?
++            .remove(0);
++        chart
++            .admit_native_driven_chart(field)
++            .map_err(HnnError::from)?;
++        if chart.sources().iter().map(|&(g, _)| g).collect::<Vec<_>>() != source.incidence() {
++            return Err(HnnError::Unadmitted {
++                reason: "the joint section's entrance belongs to its source incidence",
++            });
++        }
++        let stations = slot.ratio.phases().aperture();
++        source
++            .cells()
++            .checked_add(u64::try_from(stations).map_err(|_| HnnError::CountOverflow)?)
++            .ok_or(HnnError::CountOverflow)?;
++        let words = native_words(field.alphabet(), stations)?;
++        let actual = self.release_faces(resident, &pending)?;
++        let storage = source.open_storage(field, &resident.constitution, &current)?;
++        let mut actual_word = Word::open_received_storage(
++            field,
++            storage,
++            kept.word.operands().clone(),
++            &slot.opening,
++        )?;
++        let anchors = actual_word.forward(slot.ratio.phases())?;
++        if !kept.word.same_native_execution(&actual_word) {
++            return Err(HnnError::Unadmitted {
++                reason: "the source-family actual member reproduces its full native opening, primal and carry",
++            });
++        }
++        let reads = crate::hnn::realization::indexed(anchors.len(), |j| {
++            slot.ratio
++                .phases()
++                .read(field, &resident.constitution, &current, &anchors[j])
++        })?;
++        let raw = Faces::of_reads(&reads, slot.ratio.phases().grain())?;
++        if slot.ratio.against(&resident.constitution, &raw, &[])?.faces != actual {
++            return Err(HnnError::Unadmitted {
++                reason: "the source-family producer reproduces its actual kept Word member exactly",
++            });
++        }
++        let mut responses = vec![JointWordResponse {
++            placement: None,
++            faces: actual.clone(),
++        }];
++        let alternatives = crate::hnn::realization::indexed(words.len(), |index| {
++            let placement = &words[index];
++            let placed = source.continued(
++                field,
++                &current,
++                *ring,
++                &placement.iter().copied().map(Some).collect::<Vec<_>>(),
++            )?;
++            let storage = placed.open_storage(field, &resident.constitution, &current)?;
++            let mut word = Word::open_received_storage(
++                field,
++                storage,
++                kept.word.operands().clone(),
++                &slot.opening,
++            )?;
++            let anchors = word.forward(slot.ratio.phases())?;
++            let reads = crate::hnn::realization::indexed(anchors.len(), |j| {
++                slot.ratio
++                    .phases()
++                    .read(field, &resident.constitution, &current, &anchors[j])
++            })?;
++            let raw = Faces::of_reads(&reads, slot.ratio.phases().grain())?;
++            let faces = slot.ratio.against(&resident.constitution, &raw, &[])?.faces;
++            Ok(JointWordResponse {
++                placement: Some(placement.clone()),
++                faces,
++            })
++        })?;
++        responses.extend(alternatives);
++        Ok(PreparedJointSection {
++            pending,
++            commit,
++            current,
++            moment,
++            source: source.clone(),
++            incidence: entrance.incidence().clone(),
++            family: whole_family(responses, &words)?,
++        })
++    }
++}
+diff --git a/crates/holonics/src/hnn/reference/section.rs b/crates/holonics/src/hnn/reference/section.rs
+index 8c798c401..c4fa6373a 100644
+--- a/crates/holonics/src/hnn/reference/section.rs
++++ b/crates/holonics/src/hnn/reference/section.rs
+@@ -57,6 +57,15 @@ impl Reference {
+             .ok_or(HnnError::UnknownHandle {
+                 handle: Handle::Pending(pending),
+             })?;
++        if slot
++            .emission
++            .as_ref()
++            .is_some_and(|emission| !emission.complete())
++        {
++            return Err(HnnError::Unadmitted {
++                reason: "a joint section acknowledges its complete committed emission before its actual return",
++            });
++        }
+         if cells.is_empty() || cells.len() != slot.ratio.phases().aperture() {
+             return Err(HnnError::Unadmitted {
+                 reason: "a returned section is the deciding slot's complete nonempty aperture",
+@@ -82,6 +91,11 @@ impl Reference {
+             }
+         };
+         let strand = slot.moment.or(slot.founded);
++        let mut source_binding = match &slot.return_source {
++            Some(binding) => binding.clone(),
++            None => SectionSourceBinding::prepare(resident, pending, cells)?,
++        };
++        source_binding.admit(resident, pending, cells, acknowledged)?;
+         let remaining = cells
+             .part(acknowledged..cells.len())
+             .map_err(HnnError::from)?;
+@@ -91,7 +105,7 @@ impl Reference {
+             .is_none()
+             .then(|| resident.moments.keys().copied().collect());
+         let result = self.ingest(resident, strand.as_ref(), &remaining);
+-        let (moment, entered, arrival, refusal) = match result {
++        let (moment, entered, arrival, mut refusal) = match result {
+             Ok((moment, arrival)) => (moment, arrival.forward.cells, Some(arrival), None),
+             Err(error) => {
+                 if let (Some(id), Some(before)) = (strand, &before) {
+@@ -120,12 +134,19 @@ impl Reference {
+         };
+         let extent = acknowledged + entered;
+         debug_assert!(entered > 0 && extent <= cells.len());
++        // Preserve measured actual ingress beside a late witness refusal.
++        if let Err(error) = source_binding.acknowledge(resident, cells, extent) {
++            if refusal.is_none() {
++                refusal = Some(error);
++            }
++        }
+         target.acknowledged = Some(extent);
+         let slot = resident
+             .pending
+             .get_mut(&pending)
+             .expect("ingest keeps its deciding slot");
+         slot.returned = Some(target);
++        slot.return_source = Some(source_binding);
+         if strand.is_none() {
+             slot.founded = Some(moment);
+         }
+diff --git a/crates/holonics/src/hnn/reference/section_binding.rs b/crates/holonics/src/hnn/reference/section_binding.rs
+new file mode 100644
+index 000000000..e41bf3dc2
+--- /dev/null
++++ b/crates/holonics/src/hnn/reference/section_binding.rs
+@@ -0,0 +1,205 @@
++//! Preparation of an entering section's complete source chart and clock square.
++//!
++//! [definition; agent-inferred] The receiving phase is a restriction of the full source
++//! clock. Equal classes and receiving phases alone do not bind the decoder, its unresolved
++//! fibre, the other source clocks, or the source transport at a later actual ingress.
++//! This owner keeps one empty chart and one acknowledged Current, never a step history.
++//! It supplies no release or comparison authority; the native section consumer must enter
++//! the actual source and acknowledge that ingress before consuming the comparison.
++
++use super::*;
++
++/// Source-chart preparation for one resident-issued deciding slot. All constructors and
++/// updates stay inside the native consumer; an exterior cannot certify its own ingress.
++#[derive(Clone, Debug)]
++pub(crate) struct SectionSourceBinding {
++    pending: PendingId,
++    chart: Encoded,
++    cut: Current,
++    actual_opening: Current,
++    actual_at: Current,
++    total: usize,
++    extent: usize,
++}
++
++impl SectionSourceBinding {
++    /// Prepare before any source entry. Both the producing and the actual source clocks
++    /// traverse the full target through Current::step, including Encoded::check_step's
++    /// D E = rho and E T = U E squares at each reached lift. Unit-affine support is still
++    /// refused by the resident's fixed-digit address law, not silently approximated.
++    pub(crate) fn prepare(
++        resident: &Resident,
++        pending: PendingId,
++        actual: &Encoded,
++    ) -> Result<Self, HnnError> {
++        resident.issuer.admit(&pending)?;
++        let slot = resident
++            .pending
++            .get(&pending)
++            .ok_or(HnnError::UnknownHandle {
++                handle: Handle::Pending(pending),
++            })?;
++        if slot.recorded.is_some() || slot.returned.is_some() {
++            return Err(HnnError::Unadmitted {
++                reason: "a source-chart binding prepares one ordinary deciding slot before its actual return",
++            });
++        }
++        if !actual.is_translation() {
++            return Err(HnnError::Unadmitted {
++                reason: "an entering section uses the resident's supported translation chart",
++            });
++        }
++        if actual.located().is_none() {
++            actual.admit_native_driven_chart(&resident.field)?;
++        }
++        if actual.is_empty() || actual.len() != slot.ratio.phases().aperture() {
++            return Err(HnnError::Unadmitted {
++                reason: "a source-chart binding spans the deciding slot's whole nonempty aperture",
++            });
++        }
++        Self::admit_source(resident, slot, actual)?;
++        let cut = slot.ratio.current(&resident.field)?;
++        Self::reached(&resident.field, &cut, actual, 0..actual.len())?;
++        Self::reached(&resident.field, &resident.current, actual, 0..actual.len())?;
++        Ok(Self {
++            pending,
++            chart: actual.part(0..0)?,
++            cut,
++            actual_opening: resident.current.clone(),
++            actual_at: resident.current.clone(),
++            total: actual.len(),
++            extent: 0,
++        })
++    }
++
++    fn admit_source(
++        resident: &Resident,
++        slot: &PendingSlot,
++        actual: &Encoded,
++    ) -> Result<(), HnnError> {
++        resident.field.admit(actual)?;
++        Reference::admit_arrival(resident, slot.moment.or(slot.founded).as_ref(), actual)
++    }
++
++    fn reached(
++        field: &Field,
++        opening: &Current,
++        actual: &Encoded,
++        range: Range<usize>,
++    ) -> Result<Current, HnnError> {
++        let mut at = opening.clone();
++        for occurrence in range {
++            // This is the existing source-clock owner. It checks the full located transport
++            // at the actual lift; no decoder row or source digit is reconstructed here.
++            at.step(field, actual, occurrence)?;
++        }
++        Ok(at)
++    }
++
++    /// Admission before the next actual prefix. A close that leaves the current unchanged
++    /// is allowed; an intervening source entry or phase rekey must acquire a fresh binding.
++    pub(crate) fn admit(
++        &self,
++        resident: &Resident,
++        pending: PendingId,
++        actual: &Encoded,
++        owner_extent: usize,
++    ) -> Result<(), HnnError> {
++        resident.issuer.admit(&pending)?;
++        let slot = resident
++            .pending
++            .get(&pending)
++            .ok_or(HnnError::UnknownHandle {
++                handle: Handle::Pending(pending),
++            })?;
++        if pending != self.pending
++            || self.extent >= self.total
++            || actual.len() != self.total
++            || actual.part(0..0)? != self.chart
++            || resident.current != self.actual_at
++            || slot.ratio.current(&resident.field)? != self.cut
++        {
++            return Err(HnnError::Unadmitted {
++                reason: "a located return resumes its own full source chart and acknowledged full clock",
++            });
++        }
++        if self.extent != owner_extent {
++            return Err(HnnError::Unadmitted {
++                reason: "the source-chart and native section owner's actual extents agree",
++            });
++        }
++        // The native emission/return owner separately supplies its complete operand equality.
++        // Recheck the complete square as well, rather than admitting only the receiver's row.
++        Self::admit_source(resident, slot, actual)?;
++        Self::reached(&resident.field, &self.cut, actual, 0..self.total)?;
++        Self::reached(
++            &resident.field,
++            &self.actual_at,
++            actual,
++            self.extent..self.total,
++        )?;
++        Ok(())
++    }
++
++    /// Update only after the actual native ingress. The complete source clock has to equal
++    /// the reached prefix, including all source windings, before the acknowledgement is read.
++    pub(crate) fn acknowledge(
++        &mut self,
++        resident: &Resident,
++        actual: &Encoded,
++        extent: usize,
++    ) -> Result<(), HnnError> {
++        resident.issuer.admit(&self.pending)?;
++        if !resident.pending.contains_key(&self.pending) {
++            return Err(HnnError::UnknownHandle {
++                handle: Handle::Pending(self.pending),
++            });
++        }
++        if extent <= self.extent
++            || extent > self.total
++            || actual.len() != self.total
++            || actual.part(0..0)? != self.chart
++        {
++            return Err(HnnError::Unadmitted {
++                reason: "a source-chart acknowledgement advances only an actually entered prefix",
++            });
++        }
++        let reached = Self::reached(&resident.field, &self.actual_opening, actual, 0..extent)?;
++        if reached != resident.current {
++            return Err(HnnError::Unadmitted {
++                reason: "the acknowledged ingress has the bound source's complete reached clock",
++            });
++        }
++        self.actual_at = reached;
++        self.extent = extent;
++        Ok(())
++    }
++
++    pub(crate) fn extent(&self) -> usize {
++        self.extent
++    }
++
++    /// Reissue provenance when the native Resident forks. A cloned clock witness grants
++    /// no action or comparison authority under its former occurrence.
++    pub(crate) fn reissue(&mut self, issuer: &Issuer) -> Result<(), HnnError> {
++        self.pending = issuer.reissued(self.pending)?;
++        Ok(())
++    }
++
++    /// Retained source chart and full clocks, using the native exact numeric carrier census.
++    /// The action/return owner counts its actual class word separately.
++    pub(crate) fn bits(&self) -> u64 {
++        self.chart.binding_bits()
++            + [&self.cut, &self.actual_opening, &self.actual_at]
++                .iter()
++                .flat_map(|current| current.lift())
++                .map(|x| x.bits() + 1)
++                .sum::<u64>()
++            + [self.total, self.extent]
++                .iter()
++                .map(|x| u64::from(usize::BITS - x.leading_zeros()) + 1)
++                .sum::<u64>()
++            + (u64::BITS - self.pending.number().leading_zeros()) as u64
++            + 1
++    }
++}
+diff --git a/crates/holonics/src/hnn/word.rs b/crates/holonics/src/hnn/word.rs
+index cf7011d0f..ed57cf6d4 100644
+--- a/crates/holonics/src/hnn/word.rs
++++ b/crates/holonics/src/hnn/word.rs
+@@ -3902,6 +3902,28 @@ pub(crate) struct KeptWord {
+ }
+ 
+ impl KeptWord {
++    /// Read the producing native coefficient cut without cloning or resuming its kept passage.
++    /// A source family uses this same operator/opening; it grants no comparison authority.
++    pub(crate) fn operands(&self) -> &Operands {
++        &self.operands
++    }
++
++    /// Exact native point/control equality, including the source opening, every reached primal
++    /// coordinate and its closing carry. Borrowed comparison only; no passage is copied or kept
++    /// as a family continuation. Receiving Faces alone cannot observe dormant interior motion.
++    pub(crate) fn same_native_execution(&self, word: &Word<'_>) -> bool {
++        self.operands == word.operands
++            && self.clock == word.clock
++            && self.opened_at == word.opened_at
++            && self.ended == word.ended
++            && self.storage == word.storage
++            && self.arrivals == word.arrivals
++            && self.states == word.states
++            && self.carried == word.carried
++            && self.resonators == word.resonators
++            && self.passage == word.passage
++    }
++
+     /// The kept word's anchor at a junction step on a ring (read-only; [`Word::anchor`]'s).
+     pub(crate) fn anchor(&self, step: usize, ring: usize) -> Option<&[Rat]> {
+         self.passage
+diff --git a/crates/holonics/src/receiver/population/birth.rs b/crates/holonics/src/receiver/population/birth.rs
+index 72fa058be..4a3a7bec7 100644
+--- a/crates/holonics/src/receiver/population/birth.rs
++++ b/crates/holonics/src/receiver/population/birth.rs
+@@ -457,6 +457,25 @@ enum Placed {
+ }
+ 
+ impl Closure {
++    /// Numeric carrier census of the complete retained closure, including its sparse transport
++    /// addresses and exact-work coordinates. A chart witness retains these operands too.
++    pub(crate) fn retained_bits(&self) -> u64 {
++        let index = |x: usize| u64::from(usize::BITS - x.leading_zeros()) + 1;
++        let ratio = |x: &Rat| x.numer().bits() + x.denom().bits();
++        index(self.chart) + index(self.held) + index(self.charts)
++            + self.rungs.iter().map(|&x| index(x)).sum::<u64>()
++            + self.forms.iter().map(|row| index(row.len()) + row.iter().map(ratio).sum::<u64>()).sum::<u64>()
++            + self.transports.iter().map(|rows| {
++                index(rows.len()) + rows.iter().map(|row| {
++                    index(row.len()) + row.iter().map(|(at, value)| index(*at) + ratio(value)).sum::<u64>()
++                }).sum::<u64>()
++            }).sum::<u64>()
++            + [&self.work.additions, &self.work.multiplications, &self.work.divisions,
++                &self.work.entries_written, &self.work.cumulative_bits, &self.work.peak_bits,
++                &self.work.resident_entries, &self.work.dependency_span]
++                .iter().map(|x| x.bits() + 1).sum::<u64>()
++    }
++
+     /// **Found the closure** (module header): the forms `held` (`V_old`, its dependents discarded),
+     /// the reached covector `separator` (refused when it lies in their span), closed under the
+     /// adjoints of the admitted `transports`, each a `chart × chart` map; the consumer equation
+diff --git a/crates/holonics/tests/joint_section_generation.rs b/crates/holonics/tests/joint_section_generation.rs
+new file mode 100644
+index 000000000..016f42751
+--- /dev/null
++++ b/crates/holonics/tests/joint_section_generation.rs
+@@ -0,0 +1,559 @@
++//! Whole same-Word response families and actual joint source emission (Refs #73, #148).
++//! Source placements are a declared finite control future, not a symbolic input-stream or useful prose claim.
++
++use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
++use holonics::geometry::{RatVec3, screw::ScrewGenerator};
++use holonics::hnn::constitution::ContinuingState;
++use holonics::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
++use holonics::hnn::field::{ContactDeclaration, CribDeclaration, ReceiverDeclaration};
++use holonics::hnn::port::{ExecutionPort, Handle, MomentId, PendingId};
++use holonics::hnn::receiving::ReceivingPhases;
++use holonics::hnn::reference::{Reference, Resident};
++use holonics::hnn::{
++    Constitution, Current, Encoded, Field, FieldDeclaration, HnnError, RingDeclaration,
++};
++use holonics::ratio::{integer, rat};
++
++fn fixture() -> (Field, Constitution, DrivenEntrance, ReceivingPhases) {
++    fixture_budget(1 << 40)
++}
++
++fn fixture_budget(budget: u64) -> (Field, Constitution, DrivenEntrance, ReceivingPhases) {
++    fixture_population(budget, 1 << 16)
++}
++
++fn fixture_population(
++    budget: u64,
++    population: u64,
++) -> (Field, Constitution, DrivenEntrance, ReceivingPhases) {
++    fixture_aperture(budget, population, 4)
++}
++
++fn fixture_aperture(
++    budget: u64,
++    population: u64,
++    aperture: usize,
++) -> (Field, Constitution, DrivenEntrance, ReceivingPhases) {
++    let ring = |lock| RingDeclaration {
++        period: 2,
++        screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
++        placements: (0..2)
++            .map(|node| FieldDeclaration::quarter_turn(node, 2))
++            .collect(),
++        lock,
++        reflector: vec![0, 1],
++        admittance: integer(2),
++        initial: 0,
++    };
++    let field = Field::declare(
++        FieldDeclaration {
++            rings: vec![ring(vec![0, 1]), ring(vec![])],
++            contacts: vec![ContactDeclaration {
++                from: 0,
++                to: 1,
++                channel: vec![(0, 0), (1, 1)],
++                admittance: integer(2),
++                exponent: integer(0),
++            }],
++            loops: vec![],
++            sources: vec![0],
++            offsets: vec![],
++            alphabet: 2,
++            step: integer(1),
++            exponent_grain: 1,
++            receivers: vec![ReceiverDeclaration {
++                ring: 1,
++                aperture,
++                tolerance: rat(1, 16),
++                depth: 2,
++                prior: StopPrior::half(),
++                mass: 1,
++                base: BaseMeasure::Even,
++                receiving_prior: 0,
++            }],
++            crib: CribDeclaration {
++                window: 16,
++                offset: 1,
++            },
++            population,
++            lattice: Default::default(),
++        }
++        .by_lattice_rule(),
++    )
++    .unwrap();
++    let theta = Constitution::initial(&field, budget).unwrap();
++    let entrance =
++        DrivenEntrance::found(&field, 0, BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
++    let phases = ReceivingPhases::declare(
++        &field,
++        &theta,
++        &Current::at_rest(&field),
++        &field.receivers()[0],
++    )
++    .unwrap();
++    (field, theta, entrance, phases)
++}
++
++fn packet(field: &Field, entrance: &DrivenEntrance, labels: &[usize]) -> Encoded {
++    entrance.admit(field, &[labels.to_vec()]).unwrap().remove(0)
++}
++
++fn opened(
++    reference: &Reference,
++    field: &Field,
++    theta: &Constitution,
++    entrance: &DrivenEntrance,
++    phases: &ReceivingPhases,
++) -> (Resident, MomentId, PendingId) {
++    let mut resident = reference
++        .mount_with(field, &Current::at_rest(field), theta.clone())
++        .unwrap();
++    let (moment, input) = reference
++        .ingest(&mut resident, None, &packet(field, entrance, &[0]))
++        .unwrap();
++    assert!(!input.forward.carry_out);
++    let pending = reference.refine(&mut resident, &moment, phases).unwrap().0;
++    (resident, moment, pending)
++}
++
++fn bits(text: &str) -> Vec<usize> {
++    text.as_bytes()
++        .iter()
++        .flat_map(|byte| (0..8).rev().map(move |bit| usize::from((byte >> bit) & 1)))
++        .collect()
++}
++
++fn enter(
++    reference: &Reference,
++    resident: &mut Resident,
++    mut moment: Option<MomentId>,
++    packet: &Encoded,
++) -> MomentId {
++    let mut at = 0;
++    while at < packet.len() {
++        let (id, received) = reference
++            .ingest(
++                resident,
++                moment.as_ref(),
++                &packet.part(at..packet.len()).unwrap(),
++            )
++            .unwrap();
++        at += received.forward.cells;
++        moment = Some(id);
++        if received.forward.carry_out {
++            let family = resident.admitted().to_vec();
++            reference.close_aeon(resident, &family).unwrap();
++        }
++    }
++    moment.unwrap()
++}
++
++#[test]
++fn the_native_complete_family_reproduces_its_kept_word_and_retains_whole_support() {
++    let (field, theta, entrance, phases) = fixture();
++    let reference = Reference::new(8, u64::MAX);
++    let (resident, _, pending) = opened(&reference, &field, &theta, &entrance, &phases);
++    let prepared = reference
++        .prepare_joint_section(&resident, pending, &entrance)
++        .unwrap();
++    assert_eq!(prepared.family().responses().len(), 17);
++    assert_eq!(
++        prepared.family().responses()[0].faces,
++        reference.release_faces(&resident, &pending).unwrap()
++    );
++    assert_eq!(prepared.family().support().len(), 16);
++    assert!(
++        prepared.family().emitted().is_none(),
++        "a flat native family holds every whole alternative"
++    );
++    println!(
++        "complete native family: {} whole source responses; whole class support {:?}",
++        prepared.family().responses().len(),
++        prepared.family().support()
++    );
++}
++
++fn actual_return(
++    reference: &Reference,
++    resident: &mut Resident,
++    pending: PendingId,
++    actual: &Encoded,
++) {
++    loop {
++        let receipt = reference.return_section(resident, pending, actual).unwrap();
++        if receipt
++            .arrival
++            .as_ref()
++            .is_some_and(|a| a.forward.carry_out)
++        {
++            let family = resident.admitted().to_vec();
++            reference.close_aeon(resident, &family).unwrap();
++        }
++        assert!(receipt.refusal.is_none());
++        if receipt.complete() {
++            break;
++        }
++    }
++}
++
++fn finish_emission(
++    reference: &Reference,
++    resident: &mut Resident,
++    entrance: &DrivenEntrance,
++    pending: PendingId,
++    mut receipt: holonics::hnn::reference::JointEmissionAcknowledgement,
++) {
++    loop {
++        println!(
++            "actual generated prefix {:?}, total {}",
++            receipt.entered, receipt.total
++        );
++        assert!(receipt.refusal.is_none());
++        if receipt
++            .arrival
++            .as_ref()
++            .is_some_and(|a| a.forward.carry_out)
++        {
++            let family = resident.admitted().to_vec();
++            reference.close_aeon(resident, &family).unwrap();
++        }
++        if receipt.complete() {
++            break;
++        }
++        receipt = reference
++            .resume_joint_emission(resident, pending, entrance)
++            .unwrap();
++    }
++}
++
++#[test]
++fn actual_public_passage_and_return_produce_a_native_joint_action() {
++    let (field, theta, entrance, phases) = fixture();
++    let reference = Reference::new(8, u64::MAX);
++    let mut resident = reference
++        .mount_with(&field, &Current::at_rest(&field), theta)
++        .unwrap();
++    let source = packet(
++        &field,
++        &entrance,
++        &bits("A continuing field of complex parametrons."),
++    );
++    let moment = enter(&reference, &mut resident, None, &source);
++    let returned = bits("Θ");
++    let mut emitted = Vec::new();
++    // This is the declared actual public two-byte passage, partitioned at the native aperture.
++    // No correction is repeated until release and no target enters the prepare inputs.
++    for (section, classes) in returned.chunks(phases.aperture()).enumerate() {
++        let pending = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++        let prepared = reference
++            .prepare_joint_section(&resident, pending, &entrance)
++            .unwrap();
++        assert_eq!(
++            prepared.family().responses()[0].faces,
++            reference.release_faces(&resident, &pending).unwrap()
++        );
++        println!(
++            "public source {} bits, actual section {}, whole native support {:?}",
++            source.len(),
++            section,
++            prepared.family().support()
++        );
++        let generated = prepared.family().emitted().map(<[usize]>::to_vec);
++        let committed = reference
++            .commit_joint_section(&mut resident, prepared, &entrance)
++            .unwrap();
++        if let Some(receipt) = committed.emission {
++            emitted.push(generated.unwrap());
++            finish_emission(&reference, &mut resident, &entrance, pending, receipt);
++        }
++        let actual = packet(&field, &entrance, classes);
++        actual_return(&reference, &mut resident, pending, &actual);
++        let (staged, _) = reference.compare(&mut resident, pending, &actual).unwrap();
++        reference.deposit(&mut resident, staged).unwrap();
++    }
++    println!("whole actual generated native class sections {:?}", emitted);
++    assert!(
++        !emitted.is_empty(),
++        "declared full actual passage must produce an observed robust joint release"
++    );
++    assert!(
++        resident.continuing_state(0).is_err(),
++        "generating cold support is not invented"
++    );
++}
++
++fn formed(
++    reference: &Reference,
++    field: &Field,
++    theta: &Constitution,
++    entrance: &DrivenEntrance,
++    phases: &ReceivingPhases,
++) -> (Resident, MomentId) {
++    let mut resident = reference
++        .mount_with(field, &Current::at_rest(field), theta.clone())
++        .unwrap();
++    let source = packet(
++        field,
++        entrance,
++        &bits("A continuing field of complex parametrons."),
++    );
++    let moment = enter(reference, &mut resident, None, &source);
++    for classes in bits("Θ")[..8].chunks(phases.aperture()) {
++        let pending = reference.refine(&mut resident, &moment, phases).unwrap().0;
++        actual_return(
++            reference,
++            &mut resident,
++            pending,
++            &packet(field, entrance, classes),
++        );
++        let (staged, _) = reference
++            .compare(&mut resident, pending, &packet(field, entrance, classes))
++            .unwrap();
++        reference.deposit(&mut resident, staged).unwrap();
++    }
++    (resident, moment)
++}
++
++#[test]
++fn the_same_emission_and_actual_return_with_withheld_publication_change_later_whole_reads() {
++    let (field, theta, entrance, phases) = fixture();
++    let reference = Reference::new(8, u64::MAX);
++    let mut outcomes = Vec::new();
++    for publish in [true, false] {
++        let (mut resident, moment) = formed(&reference, &field, &theta, &entrance, &phases);
++        let pending = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++        let prepared = reference
++            .prepare_joint_section(&resident, pending, &entrance)
++            .unwrap();
++        let emitted = prepared
++            .family()
++            .emitted()
++            .expect("same formed native action")
++            .to_vec();
++        // No future target has entered: both branches decide on the same actual point.
++        let committed = reference
++            .commit_joint_section(&mut resident, prepared, &entrance)
++            .unwrap();
++        assert!(
++            reference
++                .compare(
++                    &mut resident,
++                    pending,
++                    &packet(&field, &entrance, &[1, 0, 0, 1])
++                )
++                .is_err()
++        );
++        finish_emission(
++            &reference,
++            &mut resident,
++            &entrance,
++            pending,
++            committed.emission.unwrap(),
++        );
++        let actual = packet(&field, &entrance, &bits("Θ")[8..12]);
++        actual_return(&reference, &mut resident, pending, &actual);
++        if publish {
++            let (staged, _) = reference.compare(&mut resident, pending, &actual).unwrap();
++            reference.deposit(&mut resident, staged).unwrap();
++        } else {
++            reference
++                .discard(&mut resident, Handle::Pending(pending))
++                .unwrap();
++        }
++        let next = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++        let later = reference
++            .prepare_joint_section(&resident, next, &entrance)
++            .unwrap();
++        outcomes.push((
++            emitted,
++            resident.current().clone(),
++            resident.moment(&moment).unwrap().clone(),
++            later.family().clone(),
++        ));
++    }
++    assert_eq!(outcomes[0].0, outcomes[1].0);
++    assert_eq!(outcomes[0].1, outcomes[1].1);
++    assert_eq!(outcomes[0].2, outcomes[1].2);
++    assert_ne!(
++        outcomes[0].3.responses(),
++        outcomes[1].3.responses(),
++        "actual correction changes the later same-law whole native response family"
++    );
++    println!(
++        "matched emitted {:?}; publication later point {:?}; withheld later point {:?}",
++        outcomes[0].0,
++        outcomes[0].3.responses()[0].faces.logits,
++        outcomes[1].3.responses()[0].faces.logits
++    );
++}
++
++#[test]
++fn a_committed_joint_action_acknowledges_only_its_suffix_before_actual_return() {
++    let (field, theta, entrance, phases) = fixture();
++    let reference = Reference::new(8, u64::MAX);
++    let (mut resident, moment) = formed(&reference, &field, &theta, &entrance, &phases);
++    // An actual next source bit moves to the nonclosing source residue. It is never a teacher.
++    enter(
++        &reference,
++        &mut resident,
++        Some(moment),
++        &packet(&field, &entrance, &[bits("Θ")[8]]),
++    );
++    let pending = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++    let prepared = reference
++        .prepare_joint_section(&resident, pending, &entrance)
++        .unwrap();
++    let committed = reference
++        .commit_joint_section(&mut resident, prepared, &entrance)
++        .unwrap();
++    let first = committed
++        .emission
++        .expect("the formed whole family releases at the reached residue");
++    assert_eq!(first.entered, 0..3);
++    assert!(!first.complete());
++    let after = resident.moment(&moment).unwrap().clone();
++    let actual = packet(&field, &entrance, &bits("Θ")[8..12]);
++    assert!(
++        reference
++            .return_section(&mut resident, pending, &actual)
++            .is_err()
++    );
++    assert!(reference.compare(&mut resident, pending, &actual).is_err());
++    assert_eq!(resident.moment(&moment), Some(&after));
++    let family = resident.admitted().to_vec();
++    reference.close_aeon(&mut resident, &family).unwrap();
++    let mut fork = resident.fork().unwrap();
++    let fork_pending = fork.reissued(pending).unwrap();
++    let fork_moment = fork.reissued(moment).unwrap();
++    let fork_suffix = reference
++        .resume_joint_emission(&mut fork, fork_pending, &entrance)
++        .unwrap();
++    assert_eq!(fork_suffix.entered, 3..4);
++    let mut interposed = resident.fork().unwrap();
++    let other_pending = interposed.reissued(pending).unwrap();
++    let other_moment = interposed.reissued(moment).unwrap();
++    enter(
++        &reference,
++        &mut interposed,
++        Some(other_moment),
++        &packet(&field, &entrance, &[0]),
++    );
++    let before = interposed.moment(&other_moment).unwrap().clone();
++    assert!(
++        reference
++            .resume_joint_emission(&mut interposed, other_pending, &entrance)
++            .is_err(),
++        "an unrelated source entry invalidates the acknowledged full clock witness"
++    );
++    assert_eq!(interposed.moment(&other_moment), Some(&before));
++    let suffix = reference
++        .resume_joint_emission(&mut resident, pending, &entrance)
++        .unwrap();
++    assert_eq!(suffix.entered, 3..4);
++    assert!(suffix.complete());
++    assert_eq!(fork.current(), resident.current());
++    assert_eq!(fork.moment(&fork_moment), resident.moment(&moment));
++
++    assert!(
++        reference
++            .resume_joint_emission(&mut resident, pending, &entrance)
++            .is_err()
++    );
++    actual_return(&reference, &mut resident, pending, &actual);
++    let (staged, _) = reference.compare(&mut resident, pending, &actual).unwrap();
++    reference.deposit(&mut resident, staged).unwrap();
++    println!(
++        "actual joint emission acknowledgement 0..3 then3..4; independent complete return then deposit"
++    );
++}
++
++#[test]
++fn foreign_and_stale_whole_capabilities_refuse_without_an_action() {
++    let (field, theta, entrance, phases) = fixture();
++    let reference = Reference::new(8, u64::MAX);
++    let (mut owner, moment, pending) = opened(&reference, &field, &theta, &entrance, &phases);
++    let (mut foreign, foreign_moment, _) = opened(&reference, &field, &theta, &entrance, &phases);
++    let prepared = reference
++        .prepare_joint_section(&owner, pending, &entrance)
++        .unwrap();
++    let before = foreign.moment(&foreign_moment).unwrap().clone();
++    assert!(matches!(
++        reference.commit_joint_section(&mut foreign, prepared, &entrance),
++        Err(HnnError::ForeignHandle { .. })
++    ));
++    assert_eq!(foreign.moment(&foreign_moment), Some(&before));
++    let prepared = reference
++        .prepare_joint_section(&owner, pending, &entrance)
++        .unwrap();
++    enter(
++        &reference,
++        &mut owner,
++        Some(moment),
++        &packet(&field, &entrance, &[1]),
++    );
++    let before = owner.moment(&moment).unwrap().clone();
++    assert!(
++        reference
++            .commit_joint_section(&mut owner, prepared, &entrance)
++            .is_err()
++    );
++    assert!(
++        reference
++            .prepare_joint_section(&owner, pending, &entrance)
++            .is_err()
++    );
++    assert_eq!(owner.moment(&moment), Some(&before));
++}
++
++#[test]
++fn a_supported_complete_cold_restore_preserves_the_whole_family_before_generation() {
++    let (field, theta, entrance, phases) = fixture();
++    let reference = Reference::new(8, u64::MAX);
++    let (mut live, moment) = formed(&reference, &field, &theta, &entrance, &phases);
++    let saved = ContinuingState::from_text(&live.continuing_state(0).unwrap().to_text()).unwrap();
++    let mut cold = reference
++        .mount_continued(&field, &Current::at_rest(&field), theta, &saved)
++        .unwrap();
++    let cold_moment = cold.moments().next().unwrap();
++    assert_eq!(cold.current(), live.current());
++    assert_eq!(cold.constitution(), live.constitution());
++    assert_eq!(cold.moment(&cold_moment), live.moment(&moment));
++    let live_pending = reference.refine(&mut live, &moment, &phases).unwrap().0;
++    let cold_pending = reference
++        .refine(&mut cold, &cold_moment, &phases)
++        .unwrap()
++        .0;
++    let live_prepared = reference
++        .prepare_joint_section(&live, live_pending, &entrance)
++        .unwrap();
++    let cold_prepared = reference
++        .prepare_joint_section(&cold, cold_pending, &entrance)
++        .unwrap();
++    assert_eq!(live_prepared.family(), cold_prepared.family());
++    let live_commit = reference
++        .commit_joint_section(&mut live, live_prepared, &entrance)
++        .unwrap();
++    let cold_commit = reference
++        .commit_joint_section(&mut cold, cold_prepared, &entrance)
++        .unwrap();
++    finish_emission(
++        &reference,
++        &mut live,
++        &entrance,
++        live_pending,
++        live_commit.emission.unwrap(),
++    );
++    finish_emission(
++        &reference,
++        &mut cold,
++        &entrance,
++        cold_pending,
++        cold_commit.emission.unwrap(),
++    );
++    assert_eq!(cold.current(), live.current());
++    assert_eq!(cold.moment(&cold_moment), live.moment(&moment));
++    assert!(
++        cold.continuing_state(0).is_err(),
++        "post-generation cold support is still outside the existing contract"
++    );
++}

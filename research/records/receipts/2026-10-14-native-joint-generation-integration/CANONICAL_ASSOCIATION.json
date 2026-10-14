@@ -1,0 +1,123 @@
+{
+  "canonical_parent": "615949cb137f4925a92caaad14454a0560430d0a",
+  "original_base": "6ddcb3bdf7032ef65bcccbddd2fdcfea2e75af0d",
+  "original_INDEX": "b5a0baf18b373f38c3231617a15048fe9f384d8dcb126f1664b87909df45d0d9",
+  "source_patch_sha256": "28546cfefe96289ef11fa642ed3870eb555646d60c3df80c16a8d30375f95cd8",
+  "original_source_inventory": {
+    "entries": 1225,
+    "manifest_sha256": "8bf006db7da862df06549da7ae55ce2c9cabcc977147de99be0ded0fd923cd33",
+    "inventory_not_unique_compile_count": true
+  },
+  "eight_reviewed_inputs_and_canonical_join": {
+    "crates/holonics/src/hnn/encoding.rs": {
+      "reviewed_frozen_sha256": "5dbd41ec0bae09c09fc295b432f1bb96ea7b762292b7621b5668b328da69a94f",
+      "canonical_joined_sha256": "5dbd41ec0bae09c09fc295b432f1bb96ea7b762292b7621b5668b328da69a94f",
+      "join": "exact reviewed frozen blob; canonical HEAD equals original base",
+      "ownership": "mapper coauthored source-clock/census dependency"
+    },
+    "crates/holonics/src/hnn/reference.rs": {
+      "reviewed_frozen_sha256": "c443b9658617b398bca451aed5bee82e56b85b856b72e6df1500482663ec03e0",
+      "canonical_joined_sha256": "366fc5768b8281472eeb164853d8f41b08d3efbc44335fb980bddff5dc656066",
+      "join": "pure insert union; remove reviewed generation additions -> exact current HEAD; remove prior immutable ComparisonCore/source_relation additions -> exact reviewed frozen Reference",
+      "ownership": "joint-section owner bounded change"
+    },
+    "crates/holonics/src/hnn/reference/generation.rs": {
+      "reviewed_frozen_sha256": "e59a96329429aa8b1219e5e64734526642ec049ac8bf4a4a8350a1b6dc308dfe",
+      "canonical_joined_sha256": "e59a96329429aa8b1219e5e64734526642ec049ac8bf4a4a8350a1b6dc308dfe",
+      "join": "exact reviewed frozen blob; canonical HEAD equals original base",
+      "ownership": "joint-section owner bounded change"
+    },
+    "crates/holonics/src/hnn/reference/section.rs": {
+      "reviewed_frozen_sha256": "bcb00ee350e1cfc36acd181b752eb0431b0d780e2bfcaef72948d94c76f40851",
+      "canonical_joined_sha256": "bcb00ee350e1cfc36acd181b752eb0431b0d780e2bfcaef72948d94c76f40851",
+      "join": "exact reviewed frozen blob; canonical HEAD equals original base",
+      "ownership": "joint-section owner bounded change"
+    },
+    "crates/holonics/src/hnn/reference/section_binding.rs": {
+      "reviewed_frozen_sha256": "d4d14aef7e4e473814ac0ee173079bb0ffe032039d6f67e5d1a7e83838ea5328",
+      "canonical_joined_sha256": "d4d14aef7e4e473814ac0ee173079bb0ffe032039d6f67e5d1a7e83838ea5328",
+      "join": "exact reviewed frozen blob; canonical HEAD equals original base",
+      "ownership": "mapper coauthored source-clock/census dependency"
+    },
+    "crates/holonics/src/hnn/word.rs": {
+      "reviewed_frozen_sha256": "49f17d4d6c4b8b5b73ca49a908e1f633e03f6638098c9fa749daed9407be6c53",
+      "canonical_joined_sha256": "49f17d4d6c4b8b5b73ca49a908e1f633e03f6638098c9fa749daed9407be6c53",
+      "join": "exact reviewed frozen blob; canonical HEAD equals original base",
+      "ownership": "joint-section owner bounded change"
+    },
+    "crates/holonics/src/receiver/population/birth.rs": {
+      "reviewed_frozen_sha256": "48b69e3bb9adf75584ba852e1fe69835394d4125f37915a158d7ed3bc2c3aae4",
+      "canonical_joined_sha256": "48b69e3bb9adf75584ba852e1fe69835394d4125f37915a158d7ed3bc2c3aae4",
+      "join": "exact reviewed frozen blob; canonical HEAD equals original base",
+      "ownership": "mapper coauthored source-clock/census dependency"
+    },
+    "crates/holonics/tests/joint_section_generation.rs": {
+      "reviewed_frozen_sha256": "eee5d17ab98904488e02c9e2cd8305635e27611d042e7f528ba5217e3aa48b45",
+      "canonical_joined_sha256": "eee5d17ab98904488e02c9e2cd8305635e27611d042e7f528ba5217e3aa48b45",
+      "join": "exact reviewed frozen blob; canonical HEAD equals original base",
+      "ownership": "joint-section owner bounded change"
+    }
+  },
+  "independent_review": "read-only native-v6 and SAME-source Gate-v6 bounded acceptance; root relayed terminal acceptance",
+  "native_control_groups": {
+    "new_joint": 6,
+    "section_return_regressions": 6,
+    "scalar_regressions": 3
+  },
+  "native_wall_ns": 33412066802,
+  "native_child_RSS_KiB": 1759572,
+  "native_fixed_per_command_deadline_seconds": 60,
+  "Gate_wall_ns": 86211910755,
+  "Gate_child_RSS_KiB": 1691264,
+  "Gate_fixed_deadline_seconds": 180,
+  "threads": 2,
+  "memory_guard": "per-child RLIMIT_AS8GiB, not aggregate cgroup",
+  "original_native_log": "b05c9509ac2e88528e2bcff80a6eb442a7d7ecc8b24bb675d34cc363867e33d6",
+  "original_Gate_log": "5958a24d98c0776cc23d62d12b94b5376a7347f9cc42dfd4cd246988fd0a6562",
+  "technical_original_public_log_transform_verified": "only canonical absolute root -> [canonical]",
+  "post_run_binary_custody": [
+    {
+      "file": "joint_section_generation-6e786b3a9f25118c",
+      "sha256": "9347d6c7a08bee127977dc4576ef774475565ad8896363cdef573963f8a25e5f",
+      "bytes": 29321160,
+      "named_in_native_log": true,
+      "captured_after_native_and_gate": true
+    },
+    {
+      "file": "joint_section_return-f331e64247aa6986",
+      "sha256": "0253c06893c62dc70b94d83a5a669fa26b9f04fdb96d57543bad7944c1fdf126",
+      "bytes": 28651296,
+      "named_in_native_log": true,
+      "captured_after_native_and_gate": true
+    },
+    {
+      "file": "co_writing_correction-717f29fac9599764",
+      "sha256": "75325c45ff83663eab50f64bf5cf9d62a8d04242e0d49f78552233114aed1ba3",
+      "bytes": 28725872,
+      "named_in_native_log": true,
+      "captured_after_native_and_gate": true
+    }
+  ],
+  "historical_SOURCE_ASSOCIATION_gate_pending_stamp": "retained in original indexed payload; terminal Gate RESULT/CUSTODY and independent review establish the completed same-source acceptance",
+  "working_source_or_docs_written": false,
+  "new_validation_run": false,
+  "push_worktree_or_cleanup": false,
+  "combined_source_validation": "coordinate native owner after both bounded generation and precision packages; not yet executed",
+  "failures_preserved": [
+    "native-v1",
+    "native-v2",
+    "native-v4"
+  ],
+  "scope": "complete A2/H4 native source-placement family, exact actual-member equality, whole support/Hold, actual emission/independent return/native deposit/later whole readings",
+  "restoration": "complete passive cold BEFORE generation; partial warm fork/reissue/interposed entry refusal; generated cold still refused",
+  "excluded": [
+    "useful or semantic text",
+    "larger conversations",
+    "future stream cross pairs",
+    "located return",
+    "recorded/World/GPU lowering",
+    "generated cold",
+    "precision/generation combined behavior",
+    "whole-library/current union"
+  ]
+}

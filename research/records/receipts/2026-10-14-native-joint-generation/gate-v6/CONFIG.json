@@ -1,0 +1,23 @@
+{
+  "base": "6ddcb3bdf7032ef65bcccbddd2fdcfea2e75af0d",
+  "source": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-joint-generation/native-v6/source",
+  "target": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-joint-generation/native-v6/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "source_manifest_sha256": "8bf006db7da862df06549da7ae55ce2c9cabcc977147de99be0ded0fd923cd33",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "projection": "Exact native-v6 source and isolated same-pin target,15native controlsPASS; largest prior bounded actual-section Gate96144973689ns; current source8overlaypaths and6newcontrols, plannedfixed180s CPU2/8GiB, no GPU. This is derivative8path freeze on6dd, not current union. No source or resourcebudget increase after launch.",
+  "commands": [
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ]
+}

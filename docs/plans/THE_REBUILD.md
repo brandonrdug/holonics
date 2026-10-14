@@ -248,8 +248,9 @@ oriented pair contraction and a whole actual returned section to its own native 
 adjoint/guarded deposition. [The source association](../../research/records/receipts/2026-10-14-native-source-relation-integration/README.md)
 names station/precision/section prerequisites and compiler-only Athena example; native4PASS
 and source-proven FAILED GateV3docs77/GateV4check+lints retain actual scopes. Same-Word
-correlated generation/jointcertificate/jointcommit and semantic production remain missing
-consumers; scalar release guard stays exactly1region. Active implementation is protected.
+correlated generation now has the bounded complete source-placement consumer below;
+larger/semantic/World/GPU and combined precision/generation scopes remain unexecuted.
+The scalar release guard stays exactly1region. Active implementation is protected.
 
 Bounded cohort numerical-law sharing now reuses only scrubbed immutable Section/selectors/
 lowering under the existing full Descriptor equality. ONE direct-sum graph and private native
@@ -263,6 +264,16 @@ Resident ACK/drop spans and raw parity are retained. Cross-VM preparation is not
 source comparison; no default-backend/current-union/useful adoption follows. All owned paid
 runtimes are released; original lifetime/unit ceiling and first zero-case failure stay bound.
 Active host/generation/precision-candidate work remains separate and protected.
+
+The [whole native section owner](../../research/records/2026-10-14_ONE_NATIVE_WORD_PREPARES_A_WHOLE_SECTION_BEFORE_ITS_ACTUAL_RETURN.md)
+now prepares all sixteen A2/H4 alternatives plus the actual kept Word, requiring complete
+native execution equality before opaque authority. Actual whole emission and acknowledged
+suffix precede independent actual return and native deposition; larger complete families
+require their own prospective work/resource admission. Original native-v6 six new/six section/
+three scalar controls and the same-source Gate77 retain their exact eight-path/base6dd scope.
+The mapper's complete chart/clock witness and numeric census are explicit dependencies.
+After the separately accepted precision packet is sealed, its native owner must validate the
+combined source; the present integration does not grade combined behavior or useful output.
 
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,

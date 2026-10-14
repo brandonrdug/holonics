@@ -1395,6 +1395,43 @@ fn holding_on(field: &Field, rings: &[usize], classes: usize) -> Result<Vec<(usi
 }
 
 impl Encoded {
+    /// The complete empty chart's retained numeric operands. Cells are owned and counted by
+    /// the emission/return operation separately; this census includes decoder, unresolved fibre,
+    /// located transport/founding operands and the native producer declaration where present.
+    pub(crate) fn binding_bits(&self) -> u64 {
+        let index = |x: usize| u64::from(usize::BITS - x.leading_zeros()) + 1;
+        let unsigned = |x: u64| u64::from(u64::BITS - x.leading_zeros()) + 1;
+        let ratio = |x: &Rat| x.numer().bits() + x.denom().bits();
+        let matrix = |x: &ExactRatMatrix| index(x.rows()) + index(x.columns())
+            + x.entries().iter().map(ratio).sum::<u64>();
+        let rows = |rows: &[Vec<Rat>]| rows.iter()
+            .map(|row| index(row.len()) + row.iter().map(ratio).sum::<u64>()).sum::<u64>();
+        let chart = &self.chart;
+        let mut bits = index(chart.classes) + matrix(&chart.decoder) + rows(&chart.fibre)
+            + chart.sources.iter().map(|&(ring, period)| index(ring) + unsigned(period)).sum::<u64>()
+            + chart.labels.iter().map(|label| 1 + label.map_or(0, index)).sum::<u64>();
+        if let Some(advances) = &chart.advances {
+            bits += advances.periods.iter().map(|&x| unsigned(x)).sum::<u64>()
+                + advances.digits.iter().map(|digits| 1 + digits.as_ref().map_or(0, |xs| xs.iter().map(|&x| unsigned(x)).sum::<u64>())).sum::<u64>()
+                + advances.moves.iter().map(|pair| 1 + pair.map_or(0, |(a,b)| unsigned(a) + unsigned(b))).sum::<u64>();
+        }
+        if let Some(founded) = &chart.founded {
+            let e = &founded.encoding;
+            bits += index(e.chart) + e.reach.retained_bits() + e.observe.retained_bits()
+                + matrix(&e.readout) + matrix(&e.left)
+                + e.transports.iter().chain(&e.reached_transports).map(matrix).sum::<u64>()
+                + e.injection.iter().map(|column| 1 + column.as_ref().map_or(0, |xs| xs.iter().map(ratio).sum::<u64>())).sum::<u64>()
+                + e.pivots.iter().map(|&x| index(x)).sum::<u64>() + rows(&founded.coupling)
+                + founded.transport.iter().map(|at| 1 + at.map_or(0, index)).sum::<u64>();
+        }
+        if let Some(producer) = &chart.producer {
+            // The chart owns no constitution budget or pending capacity; their zero code words
+            // give an upper census of this producer's exact declaration without inventing limits.
+            bits += producer.describe(0, 0).len() as u64;
+        }
+        bits
+    }
+
     /// **The declared identity encoding of a known truth** (THE_MACHINE guard 9): each passage of
     /// the terrain's own read set, each class its own port cell; `D` the identity on `ℚ^|A|`, the
     /// Preimage Fibre empty, each class's label itself, and no located advance. Refused with

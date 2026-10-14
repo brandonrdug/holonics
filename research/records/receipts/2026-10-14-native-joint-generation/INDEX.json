@@ -1,0 +1,185 @@
+{
+  "scope": "bounded native A2/H4 whole source-placement generation+actual ingress/return/native deposition/causal continuation",
+  "base": "6ddcb3bdf7032ef65bcccbddd2fdcfea2e75af0d",
+  "source_manifest_sha256": "8bf006db7da862df06549da7ae55ce2c9cabcc977147de99be0ded0fd923cd33",
+  "files": {
+    "CUSTODY.json": {
+      "sha256": "455730a8f47d09b46dd0d061efdecbf3fb89c230eed3f034e00a9990b0b998ed",
+      "bytes": 7264
+    },
+    "README.md": {
+      "sha256": "7dcba278cb91f87d6938da77d6cd289a2a979e7712e899448b691ff59304b843",
+      "bytes": 1663
+    },
+    "SOURCE.patch": {
+      "sha256": "28546cfefe96289ef11fa642ed3870eb555646d60c3df80c16a8d30375f95cd8",
+      "bytes": 65432
+    },
+    "SOURCE_ASSOCIATION.json": {
+      "sha256": "9936d5035c5962f170d395d2bdc48aaaa32239900c250237830606ae1ce42bdf",
+      "bytes": 2787
+    },
+    "frozen-source/crates/holonics/src/hnn/encoding.rs": {
+      "sha256": "5dbd41ec0bae09c09fc295b432f1bb96ea7b762292b7621b5668b328da69a94f",
+      "bytes": 78464
+    },
+    "frozen-source/crates/holonics/src/hnn/reference/generation.rs": {
+      "sha256": "e59a96329429aa8b1219e5e64734526642ec049ac8bf4a4a8350a1b6dc308dfe",
+      "bytes": 21963
+    },
+    "frozen-source/crates/holonics/src/hnn/reference/section.rs": {
+      "sha256": "bcb00ee350e1cfc36acd181b752eb0431b0d780e2bfcaef72948d94c76f40851",
+      "bytes": 7214
+    },
+    "frozen-source/crates/holonics/src/hnn/reference/section_binding.rs": {
+      "sha256": "d4d14aef7e4e473814ac0ee173079bb0ffe032039d6f67e5d1a7e83838ea5328",
+      "bytes": 8086
+    },
+    "frozen-source/crates/holonics/src/hnn/reference.rs": {
+      "sha256": "c443b9658617b398bca451aed5bee82e56b85b856b72e6df1500482663ec03e0",
+      "bytes": 385406
+    },
+    "frozen-source/crates/holonics/src/hnn/word.rs": {
+      "sha256": "49f17d4d6c4b8b5b73ca49a908e1f633e03f6638098c9fa749daed9407be6c53",
+      "bytes": 183607
+    },
+    "frozen-source/crates/holonics/src/receiver/population/birth.rs": {
+      "sha256": "48b69e3bb9adf75584ba852e1fe69835394d4125f37915a158d7ed3bc2c3aae4",
+      "bytes": 50346
+    },
+    "frozen-source/crates/holonics/tests/joint_section_generation.rs": {
+      "sha256": "eee5d17ab98904488e02c9e2cd8305635e27611d042e7f528ba5217e3aa48b45",
+      "bytes": 19897
+    },
+    "gate-v6/CONFIG.json": {
+      "sha256": "6b0c7bb0b4e8ea2c80f3205e2bb3bd5849647e060fec16cedcf0194c9e39d048",
+      "bytes": 1049
+    },
+    "gate-v6/RESULT.json": {
+      "sha256": "b03c8b12e71c8db770ce8e96f4ef8b0e67539dae77f739928f89c228b04a83cf",
+      "bytes": 654
+    },
+    "gate-v6/SOURCE.json": {
+      "sha256": "8bf006db7da862df06549da7ae55ce2c9cabcc977147de99be0ded0fd923cd33",
+      "bytes": 220645
+    },
+    "gate-v6/check.log": {
+      "sha256": "acfb0d28c7024d2d971f84c8b5f8f996d8fc7d6930d7f75ec2ec4bccfb9640bb",
+      "bytes": 1656360
+    },
+    "native-v1/CONFIG.json": {
+      "sha256": "772f7360d9a2c3b13b55b9ac56d27178d2e9bdc7e28f6031235e0879e8ffd1d9",
+      "bytes": 1327
+    },
+    "native-v1/RESULT.json": {
+      "sha256": "1c71464bfc907b80caf73e5df4dad1b3579ec8afdcae6e53c720b7a905c9d519",
+      "bytes": 821
+    },
+    "native-v1/SOURCE.json": {
+      "sha256": "63410d5ddc76b3c02fd9ab866a078a9250b468dec9d84b8558fa8098ce2fd2b2",
+      "bytes": 220519
+    },
+    "native-v1/check.log": {
+      "sha256": "d87d36a9c01ebb5fda334d2746db3150de622b2af69108229fa76952cde7c591",
+      "bytes": 9511
+    },
+    "native-v2/CONFIG.json": {
+      "sha256": "3960fe837e7493fca22e8c06cbd202bb999f07608079db3340f8cfce055c691a",
+      "bytes": 1064
+    },
+    "native-v2/RESULT.json": {
+      "sha256": "d53087f86342907ea89e81bef136c8c10266320bd3e56dab7302e3f056d53db8",
+      "bytes": 821
+    },
+    "native-v2/SOURCE.json": {
+      "sha256": "bec6553ed911f58e946806f8365162449b6f65a6d44e1f826bbbbaa9bd6e8318",
+      "bytes": 220519
+    },
+    "native-v2/check.log": {
+      "sha256": "2208d560badc49de0597018e6d849b23c6692f913a7d39cb9a3d19b507a57cf5",
+      "bytes": 9636
+    },
+    "native-v3/CONFIG.json": {
+      "sha256": "6dc3a7134b1967493f475fece54d6121c6d40b9ad10ab24610861b5aedd1db9a",
+      "bytes": 1120
+    },
+    "native-v3/RESULT.json": {
+      "sha256": "1495376c47d8b929a90225097e711485aad710a7b541d3ffc55b4673e229c878",
+      "bytes": 819
+    },
+    "native-v3/SOURCE.json": {
+      "sha256": "1eb1f1fdebc25ce1c8339b6d8ba3f9f630a267df82c608699cce8a38ce21e438",
+      "bytes": 220519
+    },
+    "native-v3/check.log": {
+      "sha256": "ebf6881cb32c052b39a82e6837753173d33928fe95be4d2e703ee5d4f4ecdb3a",
+      "bytes": 9110
+    },
+    "native-v4/CONFIG.json": {
+      "sha256": "2d7ccc1733e5aef1ade76f7f6c73931b4aab1e0625a90eebe04625a00c179c28",
+      "bytes": 1108
+    },
+    "native-v4/RESULT.json": {
+      "sha256": "9fc4ef47e305315efca75e07d128d2c3704ed0c0416236368cf93925c0881339",
+      "bytes": 821
+    },
+    "native-v4/SOURCE.json": {
+      "sha256": "05e7dfe838b5dcbfe3ac156d23f804a30bc09cec0f42d77e1efccc46d02d57ae",
+      "bytes": 220519
+    },
+    "native-v4/check.log": {
+      "sha256": "1981277aff735f5b7f235d689fcea6b5d0f8f83f06e9913eb672bbe572951841",
+      "bytes": 9871
+    },
+    "native-v5/CONFIG.json": {
+      "sha256": "b6b77393ab16f999b3a2943c3b3ce91abde08d7048b59bd8fcc7811ac20c2e4c",
+      "bytes": 1147
+    },
+    "native-v5/RESULT.json": {
+      "sha256": "f773f8dd02a6e0bcb4d932d1c3269115eeb3b09b4b0e7b4f68eb4531c42d5bd3",
+      "bytes": 819
+    },
+    "native-v5/SOURCE.json": {
+      "sha256": "6682002996b0b82646a3ad7af4b3a9520f3d2273ae5db2863f28f31bd65e279e",
+      "bytes": 220519
+    },
+    "native-v5/check.log": {
+      "sha256": "59a61ef2c121d6da23e4dce46d563a355a90f9ef346fa8058a56dbfee34bb532",
+      "bytes": 10353
+    },
+    "native-v6/CONFIG.json": {
+      "sha256": "381a1330250099e2b354c56433eb56ccc1b218c0cc075a234cdc0826f610c05e",
+      "bytes": 1701
+    },
+    "native-v6/RESULT.json": {
+      "sha256": "7d7d5a73b0159adeb2bbe50e4c1b112851cfc1357893d99dd31c563287835189",
+      "bytes": 1402
+    },
+    "native-v6/SOURCE.json": {
+      "sha256": "8bf006db7da862df06549da7ae55ce2c9cabcc977147de99be0ded0fd923cd33",
+      "bytes": 220645
+    },
+    "native-v6/check.log": {
+      "sha256": "fd96438121dc8c4fea28b0680b2d2f833066a8fcfb7757f698fbae50b51f3df8",
+      "bytes": 27803
+    }
+  },
+  "payload_count": 40,
+  "native": "6joint+6section+3scalar PASS",
+  "required_gate": "workspace/all-targets/lints/all77doctests PASS on exact same source",
+  "historical_failures": [
+    "native-v1 retained-ingest guard misused on continued",
+    "native-v2 whole support2 refuses unique release",
+    "native-v4 two incorrect test expectations fixed without law relaxation"
+  ],
+  "exclusions": [
+    "future stream new offset pairs",
+    "larger complete partitions",
+    "located actual return/decoder",
+    "World",
+    "GPU/paid compute",
+    "useful semantic interpretation",
+    "generated cold restore",
+    "current working union"
+  ]
+}

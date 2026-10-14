@@ -1,0 +1,31 @@
+{
+  "base": "6ddcb3bdf7032ef65bcccbddd2fdcfea2e75af0d",
+  "source": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-joint-generation/native-v3/source",
+  "target": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-joint-generation/native-v3/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 60,
+  "source_manifest_sha256": "1eb1f1fdebc25ce1c8339b6d8ba3f9f630a267df82c608699cce8a38ce21e438",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "projection": "v2 compiled28791518932ns and two controls0.31s, peak1353928KiB. Fixed60s/CPU2/8GiB unchanged. Revised independent actual16-bit two-byte passage in4native sections, not repeated target or relaxed release. Complete17-member family per section.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "joint_section_generation",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ]
+}

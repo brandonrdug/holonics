@@ -17,6 +17,19 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 14 bounded whole native section generation.** One producing Word now issues an
+opaque whole-family action at the fixed A=2,H=4 source-placement scope. Complete native point,
+operands, opening, source and clock equality precede authority; whole support holds or releases,
+actual emission acknowledges its prefix/suffix before an independent returned observation enters.
+The original source-capacity guard remains on actual ingestion. Six new joint controls, six
+section-return regressions and three scalar controls pass; same-source Gate/workspace/lints and
+77 doctests pass. Complete passive cold before generation and partial warm fork/interposed-entry
+refusal retain their separate scopes. Outputs 1111/1111 are binary primitive readings, not useful
+text. Generated cold, larger conversations, future stream cross pairs, World/GPU and combined
+precision/generation behavior remain unexecuted. The scalar commit_release guard remains one
+region. See [the record](research/records/2026-10-14_ONE_NATIVE_WORD_PREPARES_A_WHOLE_SECTION_BEFORE_ITS_ACTUAL_RETURN.md)
+and [canonical association](research/records/receipts/2026-10-14-native-joint-generation-integration/README.md).
+
 **October14 Pacific equal cohort numerical law.** Five CUDA-only overrides now share scrubbed
 Section/selectors/lowered Rc under COMPLETE structural Descriptor equality in bounded existing
 cohort views; keys/actual ingress/private plans/mutable device arithmetic stay independent.

@@ -1,0 +1,232 @@
+{
+  "source": ".local/athena-joint-generation/native-v6/source",
+  "isolated_target": ".local/athena-joint-generation/native-v6/target",
+  "base": "6ddcb3bdf7032ef65bcccbddd2fdcfea2e75af0d",
+  "frozen_files": 1225,
+  "manifest_sha256": "8bf006db7da862df06549da7ae55ce2c9cabcc977147de99be0ded0fd923cd33",
+  "original_logs_retained": [
+    {
+      "run": "native-v1",
+      "source_manifest_sha256": "63410d5ddc76b3c02fd9ab866a078a9250b468dec9d84b8558fa8098ce2fd2b2",
+      "original_private_log_sha256": "52011519093396180a92f1ff918215a9b3b115caa26ce38660934c762dc947f5",
+      "public_log_sha256": "d87d36a9c01ebb5fda334d2746db3150de622b2af69108229fa76952cde7c591",
+      "commands": [
+        {
+          "command": [
+            "cargo",
+            "test",
+            "--offline",
+            "-p",
+            "holonics",
+            "--test",
+            "joint_section_generation",
+            "--",
+            "--nocapture",
+            "--test-threads=1"
+          ],
+          "exit": 101,
+          "elapsed_ns": 27194021457
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "run": "native-v2",
+      "source_manifest_sha256": "bec6553ed911f58e946806f8365162449b6f65a6d44e1f826bbbbaa9bd6e8318",
+      "original_private_log_sha256": "340235003e83d7dd599bc4254a04cf8b2a83239039f26688fdfab197c541dd11",
+      "public_log_sha256": "2208d560badc49de0597018e6d849b23c6692f913a7d39cb9a3d19b507a57cf5",
+      "commands": [
+        {
+          "command": [
+            "cargo",
+            "test",
+            "--offline",
+            "-p",
+            "holonics",
+            "--test",
+            "joint_section_generation",
+            "--",
+            "--nocapture",
+            "--test-threads=1"
+          ],
+          "exit": 101,
+          "elapsed_ns": 28791518932
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "run": "native-v3",
+      "source_manifest_sha256": "1eb1f1fdebc25ce1c8339b6d8ba3f9f630a267df82c608699cce8a38ce21e438",
+      "original_private_log_sha256": "871e1946aacf3e46938e01998ee53f64649a1ef7d8736e407c508419428ebb65",
+      "public_log_sha256": "ebf6881cb32c052b39a82e6837753173d33928fe95be4d2e703ee5d4f4ecdb3a",
+      "commands": [
+        {
+          "command": [
+            "cargo",
+            "test",
+            "--offline",
+            "-p",
+            "holonics",
+            "--test",
+            "joint_section_generation",
+            "--",
+            "--nocapture",
+            "--test-threads=1"
+          ],
+          "exit": 0,
+          "elapsed_ns": 28147017459
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "run": "native-v4",
+      "source_manifest_sha256": "05e7dfe838b5dcbfe3ac156d23f804a30bc09cec0f42d77e1efccc46d02d57ae",
+      "original_private_log_sha256": "88409bb592b6882a57d09ecd983cf89a4f16f09ec64c3e2394d8f2470c08c43e",
+      "public_log_sha256": "1981277aff735f5b7f235d689fcea6b5d0f8f83f06e9913eb672bbe572951841",
+      "commands": [
+        {
+          "command": [
+            "cargo",
+            "test",
+            "--offline",
+            "-p",
+            "holonics",
+            "--test",
+            "joint_section_generation",
+            "--",
+            "--nocapture",
+            "--test-threads=1"
+          ],
+          "exit": 101,
+          "elapsed_ns": 28884488799
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "run": "native-v5",
+      "source_manifest_sha256": "6682002996b0b82646a3ad7af4b3a9520f3d2273ae5db2863f28f31bd65e279e",
+      "original_private_log_sha256": "a69df71b677e05cc6f1a6e0904d80986ccfa9a19c57972755a09cfb5acaefea9",
+      "public_log_sha256": "59a61ef2c121d6da23e4dce46d563a355a90f9ef346fa8058a56dbfee34bb532",
+      "commands": [
+        {
+          "command": [
+            "cargo",
+            "test",
+            "--offline",
+            "-p",
+            "holonics",
+            "--test",
+            "joint_section_generation",
+            "--",
+            "--nocapture",
+            "--test-threads=1"
+          ],
+          "exit": 0,
+          "elapsed_ns": 29714857837
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "run": "native-v6",
+      "source_manifest_sha256": "8bf006db7da862df06549da7ae55ce2c9cabcc977147de99be0ded0fd923cd33",
+      "original_private_log_sha256": "b05c9509ac2e88528e2bcff80a6eb442a7d7ecc8b24bb675d34cc363867e33d6",
+      "public_log_sha256": "fd96438121dc8c4fea28b0680b2d2f833066a8fcfb7757f698fbae50b51f3df8",
+      "commands": [
+        {
+          "command": [
+            "cargo",
+            "test",
+            "--offline",
+            "-p",
+            "holonics",
+            "--test",
+            "joint_section_generation",
+            "--",
+            "--nocapture",
+            "--test-threads=1"
+          ],
+          "exit": 0,
+          "elapsed_ns": 30275872942
+        },
+        {
+          "command": [
+            "cargo",
+            "test",
+            "--offline",
+            "-p",
+            "holonics",
+            "--test",
+            "joint_section_return",
+            "--",
+            "--nocapture",
+            "--test-threads=1"
+          ],
+          "exit": 0,
+          "elapsed_ns": 1929844114
+        },
+        {
+          "command": [
+            "cargo",
+            "test",
+            "--offline",
+            "-p",
+            "holonics",
+            "--test",
+            "co_writing_correction",
+            "--",
+            "--nocapture",
+            "--test-threads=1"
+          ],
+          "exit": 0,
+          "elapsed_ns": 1170622642
+        }
+      ],
+      "source_unchanged": true
+    },
+    {
+      "run": "gate-v6",
+      "source_manifest_sha256": "8bf006db7da862df06549da7ae55ce2c9cabcc977147de99be0ded0fd923cd33",
+      "original_private_log_sha256": "5958a24d98c0776cc23d62d12b94b5376a7347f9cc42dfd4cd246988fd0a6562",
+      "public_log_sha256": "acfb0d28c7024d2d971f84c8b5f8f996d8fc7d6930d7f75ec2ec4bccfb9640bb",
+      "commands": [
+        {
+          "command": [
+            "bash",
+            "tools/gate.sh"
+          ],
+          "exit": 0,
+          "elapsed_ns": 86173893885
+        }
+      ],
+      "source_unchanged": true
+    }
+  ],
+  "binaries": [
+    {
+      "file": "joint_section_generation-6e786b3a9f25118c",
+      "sha256": "9347d6c7a08bee127977dc4576ef774475565ad8896363cdef573963f8a25e5f",
+      "bytes": 29321160,
+      "named_in_native_log": true,
+      "captured_after_native_and_gate": true
+    },
+    {
+      "file": "joint_section_return-f331e64247aa6986",
+      "sha256": "0253c06893c62dc70b94d83a5a669fa26b9f04fdb96d57543bad7944c1fdf126",
+      "bytes": 28651296,
+      "named_in_native_log": true,
+      "captured_after_native_and_gate": true
+    },
+    {
+      "file": "co_writing_correction-717f29fac9599764",
+      "sha256": "75325c45ff83663eab50f64bf5cf9d62a8d04242e0d49f78552233114aed1ba3",
+      "bytes": 28725872,
+      "named_in_native_log": true,
+      "captured_after_native_and_gate": true
+    }
+  ],
+  "scope": "Post-run retained exact tested-name executables, not launch-time cryptographic attestation. Gate uses identical source/target and performs check/doctests, no repeat native-control launch. Only native-v6/gate-v6 final derivative accepts8changed source paths; earlier failures remain evidence."
+}

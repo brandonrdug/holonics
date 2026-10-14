@@ -227,6 +227,7 @@ struct PendingSlot {
     recorded: Option<RecordedPassage>,
     /// Whether the slot's release was committed ([`Reference::commit_release`]): its read decided an action, once.
     committed: bool,
+    emission: Option<generation::JointEmissionState>,
     /// The strand founded for a slot whose read had none, by its committed emission or, where none entered (held,
     /// undeclared, or no action), by its returned consequence: the strand its consequence returns to. A read with a
     /// strand acts on that strand only.
@@ -235,6 +236,8 @@ struct PendingSlot {
     /// ([`ReturnedTarget`]): an arrival that entered the slot's own strand after its read, the only target a generating
     /// resident compares the slot against.
     returned: Option<ReturnedTarget>,
+    /// One complete source-chart/clock witness for a partially acknowledged actual section.
+    return_source: Option<SectionSourceBinding>,
 }
 
 /// [definition; agent-inferred, October 12; R6's M3, Codex's review 218d2081] **A returned consequence as the compare
@@ -294,8 +297,10 @@ impl Clone for PendingSlot {
             moment: self.moment,
             recorded: self.recorded.clone(),
             committed: self.committed,
+            emission: self.emission.clone(),
             founded: self.founded,
             returned: self.returned.clone(),
+            return_source: self.return_source.clone(),
         }
     }
 }
@@ -441,8 +446,10 @@ impl PendingSlot {
             + self.recorded.as_ref().map_or(0, RecordedPassage::bits)
             // A returned consequence is an independent comparison operand ([`ReturnedTarget::bits`]).
             + self.returned.as_ref().map_or(0, ReturnedTarget::bits)
+            + self.return_source.as_ref().map_or(0, SectionSourceBinding::bits)
             // The lifecycle's status: the committed mark and a founded strand's handle number.
             + u64::from(self.committed)
+            + self.emission.as_ref().map_or(0, generation::JointEmissionState::bits)
             + self.founded.map_or(0, |id| u64::from(u64::BITS - id.number().leading_zeros()))
     }
 }
@@ -1321,6 +1328,12 @@ impl Resident {
                 // A committed emission's founded strand is a moment handle like the read's own: reissued by the same
                 // join, so the fork's return reaches the fork's strand.
                 slot.founded = slot.founded.map(|id| issuer.reissued(id)).transpose()?;
+                if let Some(binding) = &mut slot.return_source {
+                    binding.reissue(&issuer)?;
+                }
+                if let Some(emission) = &mut slot.emission {
+                    emission.reissue(&issuer)?;
+                }
                 Ok((issuer.reissued(*id)?, slot))
             })
             .collect::<Result<_, HnnError>>()?;
@@ -2476,6 +2489,8 @@ impl Reference {
                 },
                 recorded: recorded_passage,
                 committed: false,
+                emission: None,
+                return_source: None,
                 founded: None,
                 returned: None,
             },
@@ -8040,12 +8055,16 @@ mod arrived;
 mod consequence;
 mod section;
 mod source_relation;
+mod generation;
+mod section_binding;
+use section_binding::SectionSourceBinding;
 mod mutual;
 
 pub use arrived::{ArrivedComparison, ArrivedRatio, ArrivedReading, Successor, Successors};
 pub use consequence::ConsequenceCorrection;
 pub use section::SectionAcknowledgement;
 pub use source_relation::{SourcePairPhase, SourcePairReading, SourceRelation, SourceRelationReading};
+pub use generation::{JointEmissionAcknowledgement, JointSectionCommit, JointWordFamily, JointWordResponse, PreparedJointSection};
 
 pub use mutual::{RecordedPairedContact, PairedContact, MutualComparison, MutualDeposition, PairedMaterialRefusal, PairedDisposition, Participant};
 

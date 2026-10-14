@@ -3902,6 +3902,28 @@ pub(crate) struct KeptWord {
 }
 
 impl KeptWord {
+    /// Read the producing native coefficient cut without cloning or resuming its kept passage.
+    /// A source family uses this same operator/opening; it grants no comparison authority.
+    pub(crate) fn operands(&self) -> &Operands {
+        &self.operands
+    }
+
+    /// Exact native point/control equality, including the source opening, every reached primal
+    /// coordinate and its closing carry. Borrowed comparison only; no passage is copied or kept
+    /// as a family continuation. Receiving Faces alone cannot observe dormant interior motion.
+    pub(crate) fn same_native_execution(&self, word: &Word<'_>) -> bool {
+        self.operands == word.operands
+            && self.clock == word.clock
+            && self.opened_at == word.opened_at
+            && self.ended == word.ended
+            && self.storage == word.storage
+            && self.arrivals == word.arrivals
+            && self.states == word.states
+            && self.carried == word.carried
+            && self.resonators == word.resonators
+            && self.passage == word.passage
+    }
+
     /// The kept word's anchor at a junction step on a ring (read-only; [`Word::anchor`]'s).
     pub(crate) fn anchor(&self, step: usize, ring: usize) -> Option<&[Rat]> {
         self.passage

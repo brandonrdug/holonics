@@ -457,6 +457,25 @@ enum Placed {
 }
 
 impl Closure {
+    /// Numeric carrier census of the complete retained closure, including its sparse transport
+    /// addresses and exact-work coordinates. A chart witness retains these operands too.
+    pub(crate) fn retained_bits(&self) -> u64 {
+        let index = |x: usize| u64::from(usize::BITS - x.leading_zeros()) + 1;
+        let ratio = |x: &Rat| x.numer().bits() + x.denom().bits();
+        index(self.chart) + index(self.held) + index(self.charts)
+            + self.rungs.iter().map(|&x| index(x)).sum::<u64>()
+            + self.forms.iter().map(|row| index(row.len()) + row.iter().map(ratio).sum::<u64>()).sum::<u64>()
+            + self.transports.iter().map(|rows| {
+                index(rows.len()) + rows.iter().map(|row| {
+                    index(row.len()) + row.iter().map(|(at, value)| index(*at) + ratio(value)).sum::<u64>()
+                }).sum::<u64>()
+            }).sum::<u64>()
+            + [&self.work.additions, &self.work.multiplications, &self.work.divisions,
+                &self.work.entries_written, &self.work.cumulative_bits, &self.work.peak_bits,
+                &self.work.resident_entries, &self.work.dependency_span]
+                .iter().map(|x| x.bits() + 1).sum::<u64>()
+    }
+
     /// **Found the closure** (module header): the forms `held` (`V_old`, its dependents discarded),
     /// the reached covector `separator` (refused when it lies in their span), closed under the
     /// adjoints of the admitted `transports`, each a `chart × chart` map; the consumer equation

@@ -1,0 +1,27 @@
+{
+  "original_base_sha256": "f54a60349511e7af66a90a9cdacad1d17dd5556e0c2c907ae1405a48eeb5ee7d",
+  "canonical_parent_sha256": "4951bbc96624bd5326c8355bb78a61e4707492d750f04ba0812352cf7ea71d3e",
+  "reviewed_frozen_sha256": "c443b9658617b398bca451aed5bee82e56b85b856b72e6df1500482663ec03e0",
+  "joined_sha256": "366fc5768b8281472eeb164853d8f41b08d3efbc44335fb980bddff5dc656066",
+  "prior_insert_positions": [
+    946,
+    8004,
+    8009
+  ],
+  "reviewed_insert_positions": [
+    229,
+    237,
+    296,
+    298,
+    443,
+    445,
+    1286,
+    2441,
+    8004,
+    8009
+  ],
+  "all_operations_insert_only": true,
+  "recover_parent_and_frozen_byte_exact": true,
+  "add_add_resolution": "union only module declarations/exports; both preserved",
+  "new_uncommitted_precision_imported": false
+}
