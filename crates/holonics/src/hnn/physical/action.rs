@@ -90,10 +90,11 @@ pub use model::{
     ReturnImage, StateFibre, WorldModel,
 };
 pub use recorded::{
-    PreparedRecordedWorld, RecordedWorldComparison, RecordedWorldConsequenceReturn,
+    CoupledRecordedWorldReception, PreparedRecordedWorld, RecordedWorldComparison, RecordedWorldConsequenceReturn,
     RecordedWorldReception,
 };
 pub use world::{BoundJointWorld, NativeEncounter, NativeEncounterFailure, WaveJointStep};
+pub(crate) use world::{PreparedWorldFutureStep, ProspectiveWorldFuture, RecordedWorldColumnHook};
 
 use super::{PhysicalReceiver, communication::PhysicalBoundary};
 use crate::hnn::HnnError;

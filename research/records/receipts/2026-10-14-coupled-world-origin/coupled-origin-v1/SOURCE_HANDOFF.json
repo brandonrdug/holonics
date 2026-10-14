@@ -1,0 +1,27 @@
+{
+  "base": "16b96009507ab907ebedc288bfb92feb9e44b37c",
+  "source_count": 427,
+  "owned_paths": {
+    "crates/holonics/src/hnn/word/realization.rs": "d80deb98d2d119135474f394ae31b71005acec6c9b3833f359075a19aa75e513",
+    "crates/holonics/src/hnn/word/recording.rs": "7e929e2f0b997e14fd655cb3dfdcd8d5cfcff169628cb73d27d21fae89d51738",
+    "crates/holonics/src/hnn/word/variation.rs": "273d6e43d85a0644ba68a7c443bfcd23309eecc8adade09a779adc0ad32c9016",
+    "crates/holonics/src/hnn/word/variation/integral.rs": "ada7304ac9fdc5767811605f8a4bda4a9e438c0879d13f05f4c3403e4f899a23",
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs": "937cfcf19b7a61ec8af07a1a6595be3ecd50f497a1d532a5e62b291ffbb3d9f0",
+    "crates/holonics/src/hnn/word/variation/gain.rs": "dae98f5ac38f3fe0c37f943bfc687de581c8d7b161b32a144a1f5e9b7294184e",
+    "crates/holonics/src/hnn/word/variation/region.rs": "1f1dc54d26f24a2f1a3f19063bb06616380bed862e943b7eb49b7698cda05deb",
+    "crates/holonics/src/hnn/word/variation/gain/section.rs": "28265e77d311574f8b939b2277180465074fd7d30896689ec974e9e8077c2e9a",
+    "crates/holonics/src/hnn/physical/action.rs": "8cfb157a6965bf4ae52b5bd9565314a56f49f5df1a6e41801a1307e262ae3a9c",
+    "crates/holonics/src/hnn/physical/action/world.rs": "6a50aaf020a61ef13e389b16e6ab2eec462aad232b04165e34389b5cd3bf397d",
+    "crates/holonics/src/hnn/physical/action/world/tangent.rs": "f0f150a7ff1520e1bf8ddb83510fc24f9445b5b2edca88572957d40dc87af2da",
+    "crates/holonics/src/hnn/physical/action/world/future.rs": "4855f5f6d4093cfbaee4cda374247556dde6f975b708985ecac019c5250c019d",
+    "crates/holonics/src/hnn/physical/action/recorded.rs": "d8a9d95ea29a15b6b93133033c5c20525db84e5604bf3fbe9ba97c2692841e8f",
+    "crates/holonics/src/hnn/physical/action/recorded/coupled.rs": "c907ef23c818e2cabcf8ef761ff71432ab84513b70cceefed096024af8987f2a",
+    "crates/holonics/src/hnn/reference/interaction.rs": "00f28f81e597ecedcb0d1a7698f624f80ab80bcf84a562c65956db4392513432",
+    "crates/holonics/src/hnn/reference/interaction/publication.rs": "0b10e57f2befab4e471cadeda012b969af4bdfe111cb83da6269df5abb3cb478",
+    "crates/holonics/src/hnn/word/variation/coupled.rs": "48e0287711d473ec4561be0457dc14bd6b998c1adbc0c594a574f3a9824bdcbf",
+    "crates/holonics/tests/recorded_world.rs": "1763e27475e9cb54d1dc97ef4f8f4d5a9e764e6f2fbf0ff42a5112271410bd2c"
+  },
+  "CONFIG_sha256": "59fe74352d1a2d2bc43c62dd9c8fcf564df853eddf7a9fc40ce055b9e6b95f75",
+  "status": "immutable focused preparation; compiler/numerical/Gate ungraded",
+  "excluded": "concurrent co-writing/reference/port/arrived/mutual and CUDA sampler; station-v5 own immutable acceptance remains separate; World station-response/O and material rebase/source-intake/cold joins remain pending"
+}

@@ -1,0 +1,5 @@
+{
+  "initial_preparation": "source copy completed; sandboxed systemctl user bus unavailable before config/runner/launch; then harmless elevated census succeeded; no native child began",
+  "prior_duplicate_v3_attempt": "builder FileExistsError checked only after duplicate service launch, service refused existing log before Cargo; v3 original untouched; dependent launch now conditioned on complete preparation receipt",
+  "source_count": 427
+}

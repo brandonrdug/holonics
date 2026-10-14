@@ -1,0 +1,32 @@
+{
+  "coupled-origin-v1": {
+    "exit": null,
+    "native_started": false,
+    "grade": "preparation only"
+  },
+  "coupled-origin-v2": {
+    "exit": 75,
+    "native_started": false,
+    "grade": "no native execution"
+  },
+  "coupled-origin-v3": {
+    "exit": 101,
+    "native_started": true,
+    "grade": "FAILED, preserve partial named results only under their original source scopes"
+  },
+  "coupled-origin-v4": {
+    "exit": 101,
+    "native_started": true,
+    "grade": "FAILED, preserve partial named results only under their original source scopes"
+  },
+  "coupled-origin-v5": {
+    "exit": 0,
+    "native_started": true,
+    "grade": "PASS at its stated extent"
+  },
+  "coupled-origin-gate-v6": {
+    "exit": 0,
+    "native_started": true,
+    "grade": "PASS at its stated extent"
+  }
+}

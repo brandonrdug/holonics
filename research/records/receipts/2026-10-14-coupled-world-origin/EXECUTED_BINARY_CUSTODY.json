@@ -1,0 +1,38 @@
+[
+  {
+    "stage": "coupled-origin-v4",
+    "name": "holonics-28a7770f1671cd85",
+    "bytes": 87646944,
+    "sha256_custody_now": "fbb0eb5427c541559dd684dc4211e96f19cebc55b862f45cc10761f16edb5de1",
+    "private_path": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v4/target/debug/deps/holonics-28a7770f1671cd85",
+    "hash_timing": "post-run custody digest; no at-launch binary digest was recorded",
+    "executed_path_bound_by_original_log": true
+  },
+  {
+    "stage": "coupled-origin-v4",
+    "name": "recorded_world-79feeec526940d74",
+    "bytes": 29652264,
+    "sha256_custody_now": "c8485d0b610522430b6f70b778c66036d7dfbe87a2c3ad289bab9bee791f2c87",
+    "private_path": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v4/target/debug/deps/recorded_world-79feeec526940d74",
+    "hash_timing": "post-run custody digest; no at-launch binary digest was recorded",
+    "executed_path_bound_by_original_log": true
+  },
+  {
+    "stage": "coupled-origin-v5",
+    "name": "holonics-28a7770f1671cd85",
+    "bytes": 87647680,
+    "sha256_custody_now": "d9d195f98af984c63dba526e3fe037528d246db0af3a826c9e5e0847d7948366",
+    "private_path": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v5/target/debug/deps/holonics-28a7770f1671cd85",
+    "hash_timing": "post-run custody digest; no at-launch binary digest was recorded",
+    "executed_path_bound_by_original_log": true
+  },
+  {
+    "stage": "coupled-origin-v5",
+    "name": "recorded_world-79feeec526940d74",
+    "bytes": 29657528,
+    "sha256_custody_now": "18eee33e05177264c50732107e4cf6a3559c4ade0aaab604de4561d85787bf68",
+    "private_path": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v5/target/debug/deps/recorded_world-79feeec526940d74",
+    "hash_timing": "post-run custody digest; no at-launch binary digest was recorded",
+    "executed_path_bound_by_original_log": true
+  }
+]

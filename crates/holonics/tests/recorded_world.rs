@@ -24,7 +24,7 @@ use holonics::ratio::{Rat,integer,rat};
 use holonics::ratio::linear::{ExactRatMatrix,inertia::SymmetricForm};
 use holonics::receiver::receipt::{ReceiptLaw,RegionChart};
 use holonics::receiver::reception::{JointLaw,ReceiverFace};
-use num_traits::Zero;
+use num_traits::{Signed, Zero};
 
 const N:usize=4;
 
@@ -237,4 +237,130 @@ fn actual_backing_chunks_and_material_refusal_still_acknowledge_pressure_and_ind
             medium.participating_world().unwrap().source_boundary().unwrap().clone(),returned.reception.reads));
     }
     assert_eq!(outcomes[0],outcomes[1],"I/O partitions leave the actual common native/World future unchanged");
+}
+
+fn joined_response_budget(field:&Field,theta:&Constitution,ticks:usize)->VariationBudget {
+    use holonics::holon::law::HolonLaw;
+    let current=Current::at_rest(field);
+    let ops=Operands::exact_at_cut(field,theta,&current).unwrap();
+    let point=EndChange::rest(field,&ops);
+    let states=point.storage.iter().flatten().count()+point.arrivals.iter().flatten().flatten().count()
+        +point.states.iter().flatten().flatten().count()+point.resonators.iter().flatten().flatten().flatten().count();
+    let parameters=(0..field.contacts().len()).map(|a|
+        [theta.contact_storage(a),theta.contact_stiffness(a),theta.contact_dissipation(a)]
+            .into_iter().map(|f|f.rows()*f.columns()).sum::<usize>()).sum::<usize>();
+    let law=ReferenceHolon::new(world_law(field),field.step().clone(),Scheme::Midpoint).unwrap();
+    let holon=law.holon();let counts=holon.counts();
+    let state=HolonState::at(vec![Rat::zero();counts.storage],0);
+    let coefficients=law.prepare_commit(&state,&vec![Rat::zero();counts.external],
+        holon.storage_at(0),holon.active().relation(),holon.storage_at(1)).unwrap();
+    // The exact initial future retains TWO complete numerical frames plus F/G/P/Q
+    // and Xi/E, matching its actual storage owner. This is a workload-derived extent.
+    let mut frame=1+counts.storage*counts.storage;
+    for matrix in [&coefficients.storage,&coefficients.flow_coefficient,&coefficients.effort_coefficient,
+        &coefficients.dirac_flow,&coefficients.dirac_effort,&coefficients.system,
+        &coefficients.external_effort_coefficient,&coefficients.external_target] {
+        frame+=matrix.entries().len();
+    }
+    frame+=coefficients.flow_constant.len()+coefficients.effort_constant.len()+coefficients.target.len()
+        +counts.storage+counts.external;
+    let charts=counts.storage*counts.storage+2*counts.storage*counts.external+counts.external*counts.external;
+    // Only the native finite codec stores six coordinate families and its typed
+    // units; the separate exact World representation retains its own full extent.
+    let native_finite=6*states*parameters+states+parameters+1;
+    VariationBudget {ratios:native_finite+2*parameters*counts.storage+2*frame+charts,
+        bits:holonics::hnn::constitution::CAMPAIGN_ONE_BUDGET,
+        column_ticks:2*parameters*3*ticks}
+}
+
+#[test]
+fn prospective_coupled_world_columns_follow_actual_pressure_and_free_acknowledgements() {
+    let (field,theta,packet,record)=fixture();let chart=packet.part(0..0).unwrap();
+    let receiver=&field.receivers()[0];
+    let (mut exact,ticks,_)=seed(&field,theta.clone(),&chart,record.clone());
+    let (mut finite,finite_ticks,_)=seed(&field,theta.clone(),&chart,record.clone());
+    assert_eq!(ticks,finite_ticks);
+    let (world,_)=world_and_keys(&field,&chart,ticks);exact.bind_recorded_world(world,1).unwrap();
+    let (world,_)=world_and_keys(&field,&chart,ticks);finite.bind_recorded_world(world,1).unwrap();
+    let budget=joined_response_budget(&field,exact.constitution(),ticks);
+    let before=format!("{:?}",exact.resident());
+    let refused=exact.begin_recorded_world_contact_translation_scope(VariationBudget {ratios:0,..budget});
+    assert!(refused.is_err());assert_eq!(format!("{:?}",exact.resident()),before);
+    let primal=exact.resident().carried().unwrap().clone();
+    let recording=exact.resident().recording().unwrap().clone();
+    let world_point=exact.participating_world().unwrap().state().clone();
+    exact.begin_recorded_world_contact_translation_scope(budget).unwrap();
+    finite.begin_recorded_world_contact_translation_scope(budget).unwrap();
+    assert_eq!(exact.resident().carried(),Some(&primal));
+    assert_eq!(exact.resident().recording(),Some(&recording));
+    assert_eq!(exact.participating_world().unwrap().state(),&world_point);
+    assert_eq!(exact.resident().held_contact_variation().unwrap().reading().words,0);
+    assert!(exact.resident().held_contact_variation().unwrap().world_columns().unwrap()
+        .iter().flatten().all(Rat::is_zero));
+    let before=format!("{:?}",exact.resident());
+    assert!(exact.begin_recorded_world_contact_translation_scope(budget).is_err());
+    assert_eq!(format!("{:?}",exact.resident()),before);
+    // An independently declared error-only box and prospective differential grain.
+    // The actual World Xi/E remain exact, with every stored coordinate charged.
+    let (mut constrained,constrained_ticks,_)=seed(&field,theta,&chart,record);
+    assert_eq!(ticks,constrained_ticks);
+    let (world,_)=world_and_keys(&field,&chart,ticks);
+    constrained.bind_recorded_world(world,1).unwrap();
+    constrained.begin_recorded_world_contact_translation_scope(
+        VariationBudget {ratios:budget.ratios-1,..budget}).unwrap();
+    let before=format!("{:?}",constrained.resident());
+    let refused=constrained.declare_finite_contact_error_box(rat(1,65536),integer(1<<16));
+    assert!(matches!(refused,Err(holonics::hnn::HnnError::Unadmitted {reason:
+        "the finite center, radius, meshes, envelope and typed units fit the predeclared ratio allocation"})));
+    assert_eq!(format!("{:?}",constrained.resident()),before);
+    finite.declare_finite_contact_error_box(rat(1,65536),integer(1<<16)).unwrap();
+    assert_eq!(finite.resident().held_contact_variation().unwrap().reading().retained_ratios,
+        budget.ratios);
+    let wave=MatchedWave::new(integer(2),field.step().clone(),
+        (0..ticks).map(|t|rat(t as i64+1,7)).collect()).unwrap();
+    for passage in 0..3 {
+        let drive=if passage==0 {RecordedDrive::Supplied {wave:wave.clone(),from:0}}
+            else {RecordedDrive::FreeTermination};
+        let a=exact.receive_recorded_coupled_world_blind(&chart,receiver,drive.clone()).unwrap();
+        let b=finite.receive_recorded_coupled_world_blind(&chart,receiver,drive).unwrap();
+        assert!(a.word.closes()&&b.word.closes());assert!(a.balances.closes()&&b.balances.closes());
+        assert_eq!(a.carry,b.carry);assert_eq!(a.recording,b.recording);
+        assert_eq!(a.boundary_carry,b.boundary_carry);assert_eq!(a.source_returns,b.source_returns);
+        assert_eq!(exact.current(),finite.current());assert_eq!(exact.constitution(),finite.constitution());
+        assert_eq!(exact.participating_world().unwrap().state(),finite.participating_world().unwrap().state());
+        assert!(exact.participating_world().unwrap().is_available());
+        assert!(finite.participating_world().unwrap().is_available());
+        assert_eq!(a.carry.ticks,(passage+2)*ticks);
+        assert_eq!(a.variation.words,passage+1);assert_eq!(b.variation.words,passage+1);
+        assert_eq!(a.world_variation.native_origin,ticks);assert_eq!(a.world_variation.world_origin,0);
+        assert_eq!(a.world_variation.steps,(passage+1)*ticks);
+        assert_eq!(a.world_variation.column_steps,(passage+1)*ticks*a.variation.parameters);
+        assert_eq!(a.world_variation.next_native_tick,a.carry.ticks);
+        assert_eq!(a.world_variation.next_world_tick,exact.participating_world().unwrap().state().commit);
+        assert_eq!(a.world_variation.steps,b.world_variation.steps);
+        let j=exact.resident().held_contact_variation().unwrap().columns();
+        let jhat=finite.resident().held_contact_variation().unwrap().columns();
+        let errors=finite.resident().held_contact_variation().unwrap().column_radii();
+        let values=|column:&EndChange|column.storage.iter().chain(column.arrivals.iter().flatten())
+            .chain(column.states.iter().flatten()).chain(column.resonators.iter().flatten().flatten())
+            .flatten().cloned().collect::<Vec<_>>();
+        assert_eq!(j.len(),jhat.len());assert_eq!(j.len(),errors.len());
+        for ((oracle,center),radius) in j.iter().zip(&jhat).zip(&errors) {
+            let oracle=values(oracle);let center=values(center);assert_eq!(oracle.len(),radius.len());
+            assert!(oracle.iter().zip(&center).zip(radius).all(|((x,c),e)|(x-c).abs()<=*e));
+        }
+        assert_eq!(a.world_columns.len(),b.world_columns.len());
+        assert_eq!(b.world_columns.len(),b.world_column_radii.len());
+        for ((oracle,center),radius) in a.world_columns.iter().zip(&b.world_columns).zip(&b.world_column_radii) {
+            assert_eq!(oracle.len(),center.len());assert_eq!(center.len(),radius.len());
+            assert!(oracle.iter().zip(center).zip(radius).all(|((x,c),e)|(x-c).abs()<=*e));
+        }
+        assert!(a.variation.retained_bits<=budget.bits && b.variation.retained_bits<=budget.bits);
+        assert!(a.variation.retained_ratios<=budget.ratios);
+        assert_eq!(b.variation.retained_ratios,budget.ratios);
+    }
+    assert!(exact.resident().held_contact_variation().unwrap().world_columns().unwrap()
+        .iter().flatten().any(|x|!x.is_zero()),"the actual native wave reaches a nonzero World sensitivity");
+    assert!(finite.resident().held_contact_variation().unwrap().world_column_radii().unwrap()
+        .iter().flatten().any(|e|!e.is_zero()),"the retained World future consumes native finite error");
 }

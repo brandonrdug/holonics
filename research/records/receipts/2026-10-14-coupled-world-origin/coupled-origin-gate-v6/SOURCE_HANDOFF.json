@@ -1,0 +1,10 @@
+{
+  "base": "16b96009507ab907ebedc288bfb92feb9e44b37c",
+  "source_count": 427,
+  "identical_compiler_map": "coupled-origin-v5",
+  "CONFIG_sha256": "e16fa6e88efa42c5327adaa2e47200daa939cfbfa6759667bc93b69753cfc702",
+  "run_sha256": "f43ce35bbac5626b095f5386e37c9e05f255ce74cf3faac09a846813dd84ada0",
+  "scope": "fresh required Gate on EXACT successful coupled-origin-v5 source; no repeated native controls or whole-library/runtime/product grade",
+  "debug_configuration": "symbol omission only, debug assertions/overflow unchanged",
+  "excluded": "live f260/cohort/probe/mutual/GPU union and full native library/product/cost"
+}

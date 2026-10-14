@@ -1,0 +1,115 @@
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::physical::action::world::future::tests", "--", "--nocapture"]
+   Compiling autocfg v1.5.1
+   Compiling proc-macro2 v1.0.107
+   Compiling crossbeam-utils v0.8.23
+   Compiling num-traits v0.2.19
+   Compiling crossbeam-epoch v0.9.21
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling syn v3.0.3
+   Compiling num-integer v0.1.46
+   Compiling thiserror v2.0.19
+   Compiling num-bigint v0.4.8
+   Compiling thiserror-impl v2.0.19
+   Compiling either v1.18.0
+   Compiling rayon v1.12.0
+   Compiling num-rational v0.4.2
+   Compiling holonics v0.1.0 (<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v3/source/crates/holonics)
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0616]: field `fields` of struct `hnn::word::Word` is private
+   --> crates/holonics/src/hnn/physical/action/recorded/coupled.rs:162:32
+    |
+162 |                 balances: word.fields.clone(),
+    |                                ^^^^^^ private field
+
+error[E0616]: field `source_returns` of struct `hnn::word::Word` is private
+   --> crates/holonics/src/hnn/physical/action/recorded/coupled.rs:164:38
+    |
+164 |                 source_returns: word.source_returns.clone(),
+    |                                      ^^^^^^^^^^^^^^ private field
+    |
+help: a method `source_returns` also exists, call it with parentheses
+    |
+164 |                 source_returns: word.source_returns().clone(),
+    |                                                    ++
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7346:14
+     |
+7346 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8070:51
+     |
+8070 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8181:47
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8181:57
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `run`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:143:16
+    |
+143 |     let (next, run) = held
+    |                ^^^ help: if this is intentional, prefix it with an underscore: `_run`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:888:9
+    |
+888 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1146:22
+     |
+1146 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3371:52
+     |
+3371 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:583:9
+    |
+583 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:619:38
+    |
+619 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+For more information about this error, try `rustc --explain E0616`.
+warning: `holonics` (lib test) generated 11 warnings
+error: could not compile `holonics` (lib test) due to 2 previous errors; 11 warnings emitted

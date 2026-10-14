@@ -171,6 +171,9 @@ impl IntegralEndChange {
             return refuse("a canonical rebase preserves the finite column's full shaped radius");
         }
         let Some(center_mesh) = &self.center_mesh else {
+            if radius.iter().any(|e| !e.is_zero()) {
+                return refuse("an exact native column cannot silently discard a returned nonzero enclosure");
+            }
             return Ok(Self::encode(center));
         };
         let radius_mesh = self

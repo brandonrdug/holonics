@@ -1,0 +1,11 @@
+{
+  "status": "required workspace/alltargets + guardlints + ALL77docs PASS on identical427-source v5",
+  "CONFIG_sha256": "e16fa6e88efa42c5327adaa2e47200daa939cfbfa6759667bc93b69753cfc702",
+  "RESULT_sha256": "137918074522ab666be406229e9656b8cda75b2960325e7d48c97bf4bb78d6c3",
+  "run_sha256": "f43ce35bbac5626b095f5386e37c9e05f255ce74cf3faac09a846813dd84ada0",
+  "log_sha256": "214778ce8f1d3c94e8fe75a540ccad2a471a2cc1298c363f9b890b41efd5f3a1",
+  "source_count": 427,
+  "wall_ns": 80122848213,
+  "peak_bytes": 2993483776,
+  "excluded": "live cohort/mutual/probe/GPU/alpha and full-library/useful/material-return scopes"
+}

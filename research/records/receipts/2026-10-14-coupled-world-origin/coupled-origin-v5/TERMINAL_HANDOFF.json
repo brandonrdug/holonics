@@ -1,0 +1,9 @@
+{
+  "CONFIG_sha256": "c3fa7fd5923c143c19a8e104b52418dfaf11cea39666bf7f2934e15fc9b5f998",
+  "RESULT_sha256": "09937815e7807ef7f69aa672b465b3d9a2caf845620955de40320a30546b8fe9",
+  "run_sha256": "f78a2842a4fc98531eeb1e0b119abe9ea69ee9577f4a3fc3810ef8d5778a0169",
+  "source_count": 427,
+  "log_sha256": "d6879d831ab764a82ab77108b859a179b58ddbe6f170b7778ccf7eef857daad6",
+  "status": "focused native3PASS, independent unchanged World future2PASS at v4, no overlap-summed or Gate grade",
+  "excluded": "later combined O/current+carried return/material rebase/source intake/cold/full library/default/GPU/useful capability"
+}

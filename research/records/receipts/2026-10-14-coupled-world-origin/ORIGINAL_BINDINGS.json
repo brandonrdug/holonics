@@ -1,0 +1,234 @@
+{
+  "coupled-origin-v1/CONFIG.json": {
+    "original_sha256": "59fe74352d1a2d2bc43c62dd9c8fcf564df853eddf7a9fc40ce055b9e6b95f75",
+    "original_bytes": 53446,
+    "published_sha256": "6822d4c0be2e2d3b942e1b86d9f2c3a7e07f52bf35dd839846795b0b54f9797e",
+    "published_bytes": 53410,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v1/CONFIG.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v1/SOURCE_HANDOFF.json": {
+    "original_sha256": "5af27c6bc7d66eff8b6215e382a8c1d5410a8022fc130c939588b6678fca51e5",
+    "original_bytes": 2749,
+    "published_sha256": "5af27c6bc7d66eff8b6215e382a8c1d5410a8022fc130c939588b6678fca51e5",
+    "published_bytes": 2749,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v1/SOURCE_HANDOFF.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v2/CONFIG.json": {
+    "original_sha256": "35e3e0217022d7f9ec88dabef4c6df3d2f41c3de43d251e300622575cc51f7c4",
+    "original_bytes": 54289,
+    "published_sha256": "d33c3a66d6bd885e6d835b8eba6d93a50fc7faa103dfac86a73c0aef809cc405",
+    "published_bytes": 54253,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v2/CONFIG.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v2/SOURCE_HANDOFF.json": {
+    "original_sha256": "59df3b438e7bfb8a59b01f2879f31bbe614f438acddc1566f2fe0f112314d408",
+    "original_bytes": 2902,
+    "published_sha256": "59df3b438e7bfb8a59b01f2879f31bbe614f438acddc1566f2fe0f112314d408",
+    "published_bytes": 2902,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v2/SOURCE_HANDOFF.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v2/run.py": {
+    "original_sha256": "a8e6f8b0e4efdc90b9172f4c0574952530f4b7026df82f22e3ab54a53f24de3f",
+    "original_bytes": 2517,
+    "published_sha256": "aa7a9685488f04b5e99ef053fe3901f28304eee9fa3827fd5aab5f707be9279f",
+    "published_bytes": 2501,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v2/run.py",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v2/RESULT.json": {
+    "original_sha256": "e3cb32af1e921aeab5e2f747b89b0e0338791dee6dcb5b2fe52ba25b7483515f",
+    "original_bytes": 121,
+    "published_sha256": "e3cb32af1e921aeab5e2f747b89b0e0338791dee6dcb5b2fe52ba25b7483515f",
+    "published_bytes": 121,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v2/RESULT.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v3/CONFIG.json": {
+    "original_sha256": "3677ecc236e7420e9366f2120f73c46957b9b74eb32bd4d3f70e791fd27e3b49",
+    "original_bytes": 55175,
+    "published_sha256": "4699ef52358e24e0af34bdddd61801fbec16c509f6b62365cf7a72b0db9a15bb",
+    "published_bytes": 55103,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v3/CONFIG.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v3/SOURCE_HANDOFF.json": {
+    "original_sha256": "3ad388bfd061d458101182a1594c2150030feec49cc4b205d234191e0698787b",
+    "original_bytes": 3198,
+    "published_sha256": "3ad388bfd061d458101182a1594c2150030feec49cc4b205d234191e0698787b",
+    "published_bytes": 3198,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v3/SOURCE_HANDOFF.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v3/run.py": {
+    "original_sha256": "f78a2842a4fc98531eeb1e0b119abe9ea69ee9577f4a3fc3810ef8d5778a0169",
+    "original_bytes": 2551,
+    "published_sha256": "964ca2918613e0445d6da9b44c25fc0fde2aa4a5cfaa3b3719b92f501f884dfa",
+    "published_bytes": 2535,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v3/run.py",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v3/RESULT.json": {
+    "original_sha256": "c7ca7d8ba74b3a27a1ee9ffbdd1d515db40095d1e956c14ff17b314d5eca2188",
+    "original_bytes": 4891,
+    "published_sha256": "e452e6ebb0b0a2bc73337bc1386061ee84c20dfe6aba2d9094d81e2605e16f1d",
+    "published_bytes": 4819,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v3/RESULT.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v3/check.log": {
+    "original_sha256": "3073d06c2ca0e3fc107c1812ce470a6b44e416291cc777cbd13483a84e747c38",
+    "original_bytes": 5143,
+    "published_sha256": "261611e3a67afdcc2af2d919fec8f57ffaff2733415033a857be265f34f769ca",
+    "published_bytes": 5107,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v3/check.log",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v4/CONFIG.json": {
+    "original_sha256": "8903141bd7d189e08df28796f2589fdb9f2c8767d630102e97c9ea042c7a740e",
+    "original_bytes": 55395,
+    "published_sha256": "a99e00aea22d27c215b288e15165ab12599c76343d23312bcb63f68b1c5be177",
+    "published_bytes": 55323,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v4/CONFIG.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v4/SOURCE_HANDOFF.json": {
+    "original_sha256": "ef05fb7f7140403efea9eac9d925db0c8c9ed510af79c3aeaac6ef6fc8a40df7",
+    "original_bytes": 3156,
+    "published_sha256": "ef05fb7f7140403efea9eac9d925db0c8c9ed510af79c3aeaac6ef6fc8a40df7",
+    "published_bytes": 3156,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v4/SOURCE_HANDOFF.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v4/PREPARATION.json": {
+    "original_sha256": "ca4c288dc2bf3022b2028c689622116bd131ec8e3bdda5f20bbdec3e94c2dc0b",
+    "original_bytes": 445,
+    "published_sha256": "ca4c288dc2bf3022b2028c689622116bd131ec8e3bdda5f20bbdec3e94c2dc0b",
+    "published_bytes": 445,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v4/PREPARATION.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v4/run.py": {
+    "original_sha256": "f78a2842a4fc98531eeb1e0b119abe9ea69ee9577f4a3fc3810ef8d5778a0169",
+    "original_bytes": 2551,
+    "published_sha256": "964ca2918613e0445d6da9b44c25fc0fde2aa4a5cfaa3b3719b92f501f884dfa",
+    "published_bytes": 2535,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v4/run.py",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v4/RESULT.json": {
+    "original_sha256": "24c51f9f5a729bc2db1da7dfffae4aecc1fa01b2c4810926aa64d033ec96d818",
+    "original_bytes": 5490,
+    "published_sha256": "7ad9af6f9bc39fabded7d5e8ff7302fe6dff15f8fb32211d3b5a461b212be31e",
+    "published_bytes": 5418,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v4/RESULT.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v4/check.log": {
+    "original_sha256": "fb22803d4372b41b2889484ad26afc7406949e516a10dba0e20cbfe01a97f6a2",
+    "original_bytes": 13636,
+    "published_sha256": "fd679ace59b99fdd192453a0c9fa1dba59f2d442b1f8a6552827eb80617e23fc",
+    "published_bytes": 13492,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v4/check.log",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v5/CONFIG.json": {
+    "original_sha256": "c3fa7fd5923c143c19a8e104b52418dfaf11cea39666bf7f2934e15fc9b5f998",
+    "original_bytes": 55135,
+    "published_sha256": "debb553261724026a8d8117b4947efc5385be52ef5488e4355ffda3cbd938884",
+    "published_bytes": 55063,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v5/CONFIG.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v5/SOURCE_HANDOFF.json": {
+    "original_sha256": "f38a159424397f9c811c1d5ab0abe1d625a8c6832a7c4a195f4777bda6b6a0b6",
+    "original_bytes": 3515,
+    "published_sha256": "f38a159424397f9c811c1d5ab0abe1d625a8c6832a7c4a195f4777bda6b6a0b6",
+    "published_bytes": 3515,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v5/SOURCE_HANDOFF.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v5/run.py": {
+    "original_sha256": "f78a2842a4fc98531eeb1e0b119abe9ea69ee9577f4a3fc3810ef8d5778a0169",
+    "original_bytes": 2551,
+    "published_sha256": "964ca2918613e0445d6da9b44c25fc0fde2aa4a5cfaa3b3719b92f501f884dfa",
+    "published_bytes": 2535,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v5/run.py",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v5/RESULT.json": {
+    "original_sha256": "09937815e7807ef7f69aa672b465b3d9a2caf845620955de40320a30546b8fe9",
+    "original_bytes": 5262,
+    "published_sha256": "50f5e3ddfda6f8d8e8418d8994358801b0de7208b95300710a128e1277c6f5e4",
+    "published_bytes": 5190,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v5/RESULT.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v5/check.log": {
+    "original_sha256": "d6879d831ab764a82ab77108b859a179b58ddbe6f170b7778ccf7eef857daad6",
+    "original_bytes": 13025,
+    "published_sha256": "2247f171027bb868525d11800ee669fdd74bdae9997867ae269c50545c05835a",
+    "published_bytes": 12881,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v5/check.log",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-v5/TERMINAL_HANDOFF.json": {
+    "original_sha256": "7c8341a52699eb30a762578892369c6543821e204a2f00762fbacec7aeba409a",
+    "original_bytes": 618,
+    "published_sha256": "7c8341a52699eb30a762578892369c6543821e204a2f00762fbacec7aeba409a",
+    "published_bytes": 618,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v5/TERMINAL_HANDOFF.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-gate-v6/CONFIG.json": {
+    "original_sha256": "e16fa6e88efa42c5327adaa2e47200daa939cfbfa6759667bc93b69753cfc702",
+    "original_bytes": 54132,
+    "published_sha256": "048762a84ca971a252babf87f7352848f05188cf9f58cc4488dd3697d8573732",
+    "published_bytes": 54060,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-gate-v6/CONFIG.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-gate-v6/SOURCE_HANDOFF.json": {
+    "original_sha256": "83196cdeb43351626cdb12a4da78c0bea279f7a4d0eb9020375f293a4f863c35",
+    "original_bytes": 627,
+    "published_sha256": "83196cdeb43351626cdb12a4da78c0bea279f7a4d0eb9020375f293a4f863c35",
+    "published_bytes": 627,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-gate-v6/SOURCE_HANDOFF.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-gate-v6/run.py": {
+    "original_sha256": "f43ce35bbac5626b095f5386e37c9e05f255ce74cf3faac09a846813dd84ada0",
+    "original_bytes": 2515,
+    "published_sha256": "79f2872b120fedd033de3946cc4f812235013bde1aefe21cfb3acd8a80867eef",
+    "published_bytes": 2499,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-gate-v6/run.py",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-gate-v6/RESULT.json": {
+    "original_sha256": "137918074522ab666be406229e9656b8cda75b2960325e7d48c97bf4bb78d6c3",
+    "original_bytes": 3746,
+    "published_sha256": "5d9311bbea7eea11dbc15841c52459c4b8680f1f8a591f1b06d67a4e9ea8aa8d",
+    "published_bytes": 3674,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-gate-v6/RESULT.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-gate-v6/check.log": {
+    "original_sha256": "214778ce8f1d3c94e8fe75a540ccad2a471a2cc1298c363f9b890b41efd5f3a1",
+    "original_bytes": 1595875,
+    "published_sha256": "917ef5b50e8c8b39bbadfa38bbfb17e1a878f6b6875750e48251a701d5ed974f",
+    "published_bytes": 1595731,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-gate-v6/check.log",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  },
+  "coupled-origin-gate-v6/TERMINAL_HANDOFF.json": {
+    "original_sha256": "d321a95155977bf701047cf7934d068d6e4db7b0005aa87210c772a61caa5d87",
+    "original_bytes": 622,
+    "published_sha256": "d321a95155977bf701047cf7934d068d6e4db7b0005aa87210c772a61caa5d87",
+    "published_bytes": 622,
+    "private_original": "<canonical>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-gate-v6/TERMINAL_HANDOFF.json",
+    "normalization": "canonical/workspace/cargo/rustup absolute prefixes only"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "base": "16b96009507ab907ebedc288bfb92feb9e44b37c",
+  "source_count": 427,
+  "owned_paths": {
+    "crates/holonics/src/hnn/word/realization.rs": "d80deb98d2d119135474f394ae31b71005acec6c9b3833f359075a19aa75e513",
+    "crates/holonics/src/hnn/word/recording.rs": "7e929e2f0b997e14fd655cb3dfdcd8d5cfcff169628cb73d27d21fae89d51738",
+    "crates/holonics/src/hnn/word/variation.rs": "372ee163f3776b2565db648f9b78ef8449d503dabc43a9d01d93acbdd7cdbe6f",
+    "crates/holonics/src/hnn/word/variation/integral.rs": "ada7304ac9fdc5767811605f8a4bda4a9e438c0879d13f05f4c3403e4f899a23",
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs": "937cfcf19b7a61ec8af07a1a6595be3ecd50f497a1d532a5e62b291ffbb3d9f0",
+    "crates/holonics/src/hnn/word/variation/gain.rs": "dae98f5ac38f3fe0c37f943bfc687de581c8d7b161b32a144a1f5e9b7294184e",
+    "crates/holonics/src/hnn/word/variation/region.rs": "1f1dc54d26f24a2f1a3f19063bb06616380bed862e943b7eb49b7698cda05deb",
+    "crates/holonics/src/hnn/word/variation/gain/section.rs": "28265e77d311574f8b939b2277180465074fd7d30896689ec974e9e8077c2e9a",
+    "crates/holonics/src/hnn/physical/action.rs": "8cfb157a6965bf4ae52b5bd9565314a56f49f5df1a6e41801a1307e262ae3a9c",
+    "crates/holonics/src/hnn/physical/action/world.rs": "6a50aaf020a61ef13e389b16e6ab2eec462aad232b04165e34389b5cd3bf397d",
+    "crates/holonics/src/hnn/physical/action/world/tangent.rs": "f0f150a7ff1520e1bf8ddb83510fc24f9445b5b2edca88572957d40dc87af2da",
+    "crates/holonics/src/hnn/physical/action/world/future.rs": "4855f5f6d4093cfbaee4cda374247556dde6f975b708985ecac019c5250c019d",
+    "crates/holonics/src/hnn/physical/action/recorded.rs": "d8a9d95ea29a15b6b93133033c5c20525db84e5604bf3fbe9ba97c2692841e8f",
+    "crates/holonics/src/hnn/physical/action/recorded/coupled.rs": "c94394a010a05a15dbfbb426804ab3e6e64a0b88bdbcd3dcea915367fcf16908",
+    "crates/holonics/src/hnn/reference/interaction.rs": "00f28f81e597ecedcb0d1a7698f624f80ab80bcf84a562c65956db4392513432",
+    "crates/holonics/src/hnn/reference/interaction/publication.rs": "0b10e57f2befab4e471cadeda012b969af4bdfe111cb83da6269df5abb3cb478",
+    "crates/holonics/src/hnn/word/variation/coupled.rs": "9ac6e87646e65fae47a16e830e1dbb78b1f20c4d7ebd8e33eb5c07f83f135a83",
+    "crates/holonics/tests/recorded_world.rs": "d32cb0afb4147c4febfbbdf2cf4a9122c12f2bb9d5994a977ae643f082f187b5"
+  },
+  "CONFIG_sha256": "8903141bd7d189e08df28796f2589fdb9f2c8767d630102e97c9ea042c7a740e",
+  "run_sha256": "f78a2842a4fc98531eeb1e0b119abe9ea69ee9577f4a3fc3810ef8d5778a0169",
+  "debug_configuration": "symbols omitted only; assertions/overflow checks/primitive arithmetic unchanged",
+  "status": "fresh v4 focused native attempt pending; inherited v3 compiler failure preserved",
+  "excluded": "current443HEAD co-writing/mutual/probe/CUDA deltas not inherited; after first focused run, fresh joinedGate/source association still required; later O/station/material/source-intake/cold/useful grade pending",
+  "delta_from_actual_failed_v3": [
+    "crates/holonics/src/hnn/physical/action/recorded/coupled.rs"
+  ],
+  "getter_correction": "actual old Word getters, no field visibility/operator/guard change"
+}

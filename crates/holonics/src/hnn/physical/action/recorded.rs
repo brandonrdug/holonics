@@ -9,6 +9,8 @@
 //! Recording/current/source/interior feedback and the World wave remainder continue together.
 
 use super::*;
+mod coupled;
+pub use coupled::CoupledRecordedWorldReception;
 use crate::hnn::word::action::AppliedNativePortPreparation;
 use crate::hnn::word::{
     RecordedDrive, RecordedReceivingReturn, RecordingCarry, SourceBoundaryCarry,

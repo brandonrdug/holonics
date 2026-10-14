@@ -5,6 +5,9 @@
 //! existing execution port alone advances it through an ingested Encoded passage.
 
 use super::*;
+
+mod publication;
+
 use crate::hnn::field::FieldMaterial;
 use crate::holon::HolonState;
 
@@ -114,6 +117,14 @@ impl Resident {
 
     /// Separate from the contact-only passage: the real World and recording share every hop.
     pub(crate) fn admit_recorded_world_current(&self) -> Result<(), HnnError> {
+        self.admit_recorded_world_current_kind(false)
+    }
+
+    pub(crate) fn admit_recorded_coupled_world_current(&self) -> Result<(), HnnError> {
+        self.admit_recorded_world_current_kind(true)
+    }
+
+    fn admit_recorded_world_current_kind(&self,coupled:bool) -> Result<(), HnnError> {
         self.admit_recorded_point()?;
         let world = self
             .participating_world
@@ -130,8 +141,14 @@ impl Resident {
         let carry = self.carried.as_ref().ok_or(HnnError::Unadmitted {
             reason: "the recorded World's actual native point",
         })?;
-        if self.held_contact_variation.is_some()
-            || !self.pending.is_empty()
+        match (&self.held_contact_variation,coupled) {
+            (None,false)=>{},
+            (Some(held),true)=>held.admit_coupled_world(world)?,
+            _=>return Err(HnnError::Unadmitted {
+                reason:"receiving-only and explicitly coupled World scopes are distinct admitted futures",
+            }),
+        }
+        if !self.pending.is_empty()
             || !self.staged.is_empty()
             || self.opens != Opens::OnMotion
             || !world.is_available()
@@ -424,6 +441,33 @@ impl Resident {
         Ok(reading)
     }
 
+    /// A new prospective contact/World origin fixes the ORIGINAL canonical native
+    /// configuration and actual World state, while retaining every primal/source/recording
+    /// coordinate. Any previous differential must have been explicitly ended.
+    pub fn begin_recorded_world_contact_translation_scope(
+        &mut self,budget:crate::hnn::word::variation::VariationBudget,
+    )->Result<crate::hnn::word::variation::VariationReading,HnnError> {
+        self.admit_recorded_world_current()?;
+        let carry=self.carried.as_ref().expect("admitted canonical point");
+        let recording=self.recording.as_ref().expect("admitted recording");
+        let world=self.participating_world.as_ref().expect("admitted World");
+        let mut charts=self.charts.clone();let mut prepared=self.prepared_recorded.clone();
+        let (mut word,receipt)=Word::continue_source_received_recorded_prepared(
+            &self.field,&self.constitution,&self.current,self.recorded_continuation_source_arc()?,
+            &mut charts,carry,recording,&mut prepared)?;
+        word.restore_source_boundary(world.source_boundary().expect("admitted boundary"))?;
+        if &receipt.canonical!=carry || &receipt.recording!=recording {
+            return Err(HnnError::Unadmitted {
+                reason:"a coupled prospective declaration preserves the canonical point and recording without imposition",
+            });
+        }
+        let next=crate::hnn::word::variation::HeldContactVariation::begin_coupled_on_canonical_word(
+            &word,carry,world,budget)?;
+        let reading=next.reading().clone();
+        self.held_contact_variation=Some(next);
+        Ok(reading)
+    }
+
     /// Admit one finite differential grain on the actual recorded continuation point. The
     /// temporary zero-tick Word validates its canonical source/carry/recording opening using
     /// cloned chart owners; only the held contemporary J is published after all checks pass.
@@ -472,7 +516,9 @@ impl Resident {
         &mut self, grain: Rat,
         envelopes: impl FnOnce(&Word<'_>, &[Rat], &[Rat]) -> Result<Vec<EndChange>, HnnError>,
     ) -> Result<crate::hnn::word::variation::VariationReading, HnnError> {
-        self.admit_recorded_contact_current()?;
+        if self.participating_world.is_some() {
+            self.admit_recorded_coupled_world_current()?;
+        } else { self.admit_recorded_contact_current()?; }
         if self.opens != Opens::OnMotion || !self.pending.is_empty() || !self.staged.is_empty() {
             return Err(HnnError::Unadmitted {
                 reason: "a finite contact error future is declared at a recorded point without pending or staged returns",
@@ -512,7 +558,7 @@ impl Resident {
         };
         let mut charts = self.charts.clone();
         let mut prepared = self.prepared_recorded.clone();
-        let (word, receipt) = Word::continue_source_received_recorded_prepared(
+        let (mut word, receipt) = Word::continue_source_received_recorded_prepared(
             &self.field,
             &self.constitution,
             &self.current,
@@ -522,6 +568,9 @@ impl Resident {
             recording,
             &mut prepared,
         )?;
+        if let Some(world)=&self.participating_world {
+            word.restore_source_boundary(world.source_boundary().expect("admitted coupled boundary"))?;
+        }
         if &receipt.canonical != carry || &receipt.recording != recording {
             return Err(HnnError::Unadmitted {
                 reason: "the zero-tick recorded source opening preserves the canonical carry and recording",
@@ -691,6 +740,16 @@ impl Resident {
         )
     }
 
+    pub(crate) fn publish_recorded_coupled_world_reception(
+        &mut self,point:HolonState<ReceptionCarry>,chart:&Encoded,
+        recording:crate::hnn::word::RecordingCarry,
+        variation:crate::hnn::word::variation::HeldContactVariation,
+        source:crate::hnn::word::continuation::RecordedSourceOperand,
+    )->Result<(),HnnError> {
+        self.publish_recorded_reception_on(None,point,None,None,chart,recording,
+            Some(variation),source,true)
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn publish_recorded_reception_on(
         &mut self,
@@ -706,9 +765,24 @@ impl Resident {
     ) -> Result<(), HnnError> {
         if world {
             self.admit_recorded_point()?;
-            if self.held_contact_variation.is_some()
-                || variation.is_some()
-                || self
+            match (&self.held_contact_variation,&variation) {
+                (None,None)=>{},
+                (Some(old),Some(next))=>{
+                    let world=self.participating_world.as_ref().ok_or(HnnError::Unadmitted {
+                        reason:"a coupled publication acknowledges its actual participating World",
+                    })?;
+                    if !old.same_coupled_origin(next) {
+                        return Err(HnnError::Unadmitted {
+                            reason:"coupled publication preserves the same prospective origin and parameter domain",
+                        });
+                    }
+                    next.admit_coupled_world(world)?;
+                },
+                _=>return Err(HnnError::Unadmitted {
+                    reason:"World publication cannot install or discard an admitted differential",
+                }),
+            }
+            if self
                     .participating_world
                     .as_ref()
                     .is_none_or(|w| w.native_tick().ok() != Some(point.configuration.ticks))
@@ -753,10 +827,9 @@ impl Resident {
             });
         }
         let source = self.prepare_recorded_source_publication(source, next, &recording, &point.configuration,)?;
-        self.publish_reception_with_variation_kind(material, point, charts, error, chart,
-            variation, false, true,)?;
-        self.recording = Some(recording);
-        self.recorded_source = Some(source);
+        publication::PreparedReceptionPublication::prepare(
+            self, material, point, charts, error, chart, variation, false, true,
+        )?.commit_recorded(recording, source);
         Ok(())
     }
 
@@ -771,96 +844,10 @@ impl Resident {
         receiving_translation:bool,
         recorded_initialization:bool,
     ) -> Result<(), HnnError> {
-        self.admit_receiving_chart(chart)?;
-        // The invariant belongs to this owner even when a future caller omits its preflight.
-        // No unimplemented transport/absorption can silently turn a nonzero box into an exact
-        // point. A supported charted producer returns its new box explicitly.
-        if error.is_none() { self.admit_exact_current_point()?; }
-        let next = material.unwrap_or_else(|| self.constitution.clone());
-        match (&self.held_contact_variation,&variation) {
-            (None,None) => {},
-            (None,Some(new)) if recorded_initialization && error.is_none()
-                && new.matches(&next,&point.configuration)
-                && new.action() == crate::hnn::word::variation::ContactVariationAction::RealizedFactorTranslation
-                && new.reading().words == 1 => {},
-            (Some(old),Some(new)) if error.is_none()
-                && (receiving_translation || next == self.constitution || old.action()==
-                    crate::hnn::word::variation::ContactVariationAction::RealizedFactorTranslation)
-                && new.matches(&next,&point.configuration)
-                && new.coordinates() == old.coordinates()
-                && new.action() == old.action()
-                && (if receiving_translation { old.reading().words==new.reading().words }
-                    else { old.reading().words.checked_add(1)==Some(new.reading().words) }) => {},
-            _ => return Err(HnnError::Unadmitted {
-                reason:"publication must transport/rebase the held differential at its actual material, clock and parameter identity",
-            }),
-        }
-        if point.commit != next.commit() || !point.configuration.fits(&self.field) {
-            return Err(HnnError::ContinuingState {
-                what: "the returned Holon point and its producing material/field",
-            });
-        }
-        let carry = &point.configuration;
-        for (a, state) in carry.change.states.iter().enumerate() {
-            let factor = FieldMaterial::contact_storage(&next, a);
-            let capacity = factor.multiply(&factor.transpose()?)?;
-            if capacity.apply(&state[1])? != carry.momenta[a] {
-                return Err(HnnError::HeldMomentum { contact: a });
-            }
-            let exponent = contact_exponent(&self.field, a, self.current.lift())?;
-            if exponent.phase != 0 ||
-                power_of_two(&exponent.carry)? * self.field.contact(a).admittance() != carry.conductances[a]
-            {
-                return Err(HnnError::ContinuingState {
-                    what: "the returned current keeps its actual port reference frame",
-                });
-            }
-        }
-        for (g, (state, momentum)) in carry.change.resonators.iter()
-            .zip(&carry.resonator_momenta).enumerate()
-        {
-            if let (Some([_, rate]), Some(momentum)) = (state, momentum) {
-                let resonator = next.resonator(g).ok_or(HnnError::Resonator {
-                    ring: g, what: "a returned loaded current has its producing material",
-                })?;
-                if resonator.forms().0.apply(rate)? != *momentum {
-                    return Err(HnnError::Resonator {
-                        ring: g, what: "a returned loaded current keeps its canonical momentum",
-                    });
-                }
-            }
-        }
-        if let Some(error) = &error {
-            let shaped = ReceptionCarry { change: error.clone(), ..carry.clone() };
-            if !shaped.fits(&self.field)
-                || coefficients(error).any(|x| x < &Rat::zero())
-                || error.resonator_phases != carry.change.resonator_phases {
-                return Err(HnnError::ContinuingState {
-                    what: "the current and nonnegative enclosure have the same native shape and pump frame",
-                });
-            }
-        }
-        let moved = next != self.constitution;
-        let mut next_charts = charts.unwrap_or_else(|| self.charts.clone());
-        let mut next_tally = self.tally.clone();
-        let mut next_ledger = self.ledger.clone();
-        if moved {
-            if let Some(arrived) = &self.arrived {
-                let (reread, readings) = arrived.code_length(&self.field, &next, &mut next_charts)?;
-                next_tally.read(&readings);
-                next_ledger.deposit(reread)?;
-            }
-        }
-        self.constitution = next;
-        self.carried = Some(point.configuration);
-        self.carried_error = error;
-        self.held_contact_variation = variation;
-        self.receiving_chart = Some(chart.clone());
-        self.charts = next_charts;
-        self.tally = next_tally;
-        self.ledger = next_ledger;
-        if moved { self.prepared_recorded.invalidate(); }
-        if moved { self.forget_kept_reads(); }
+        publication::PreparedReceptionPublication::prepare(
+            self, material, point, charts, error, chart, variation,
+            receiving_translation, recorded_initialization,
+        )?.commit();
         Ok(())
     }
 

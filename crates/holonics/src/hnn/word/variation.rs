@@ -36,6 +36,8 @@ mod integral;
 pub use integral::{ConditionalColumnImage, ConditionalColumnOperator, ConditionalColumnRealization,
     ConditionalColumnTick, SectionColumnPanel, SectionOperatorFamily};
 mod rebase;
+mod coupled;
+pub use coupled::CoupledWorldVariationReading;
 pub mod region;
 pub mod ring;
 
@@ -192,6 +194,11 @@ pub struct HeldContactVariation {
     /// One immutable same-law numerical family, admitted with the contemporary future.
     /// Every use checks actual coefficients/recording/full shape and both pump phases.
     section_operator_family: Option<Arc<SectionOperatorFamily>>,
+    /// The actual World state sensitivity at the same prospective origin and raw
+    /// parameter order. Ordinary native-only consumers cannot discard this owner.
+    world_future: Option<crate::hnn::physical::action::ProspectiveWorldFuture>,
+    /// Fresh current World chart recoveries required by the outer ACK metadata transition.
+    world_chart_recoveries: usize,
 }
 
 /// The transient comparison through the held material and actual carried current. Both terms
@@ -533,6 +540,8 @@ impl HeldContactVariation {
             ),
             finite_error_future: None,
             section_operator_family: None,
+            world_future: None,
+            world_chart_recoveries: 0,
         };
         retained.read_bits()?;
         Ok(retained)
@@ -659,22 +668,7 @@ impl HeldContactVariation {
         // Admission is tested after the actual source opening has applied its projection to
         // both quantized center and radius. Erased point coordinates remain owned unchanged.
         let _ = next.opened_packed(word)?;
-        let base = self.reading.retained_ratios;
-        let finite_extra = self
-            .reading
-            .state_coordinates
-            .checked_add(self.reading.parameters)
-            .and_then(|n| n.checked_add(1))
-            .and_then(|n| {
-                self.reading
-                    .retained_ratios
-                    .checked_mul(5)
-                    .and_then(|m| n.checked_add(m))
-            })
-            .ok_or(HnnError::CountOverflow)?;
-        let finite_ratios = base
-            .checked_add(finite_extra)
-            .ok_or(HnnError::CountOverflow)?;
+        let finite_ratios = next.retained_ratio_extent(true)?;
         if finite_ratios > next.budget.ratios {
             return refuse(
                 "the finite center, radius, meshes, envelope and typed units fit the predeclared ratio allocation",
@@ -740,8 +734,32 @@ impl HeldContactVariation {
         self.read_bits_with_extra(0)
     }
 
+    /// The native finite codec and the exact World carrier have different resident
+    /// representations. Only native columns gain mesh/envelope/typed-unit storage.
+    /// The World owner already counts both complete frames, maps and Xi/E exactly.
+    fn retained_ratio_extent(&self, finite: bool) -> Result<usize, HnnError> {
+        let native = self.reading.parameters
+            .checked_mul(self.reading.state_coordinates)
+            .ok_or(HnnError::CountOverflow)?;
+        let native = if finite {
+            native.checked_mul(6)
+                .and_then(|n| n.checked_add(self.reading.state_coordinates))
+                .and_then(|n| n.checked_add(self.reading.parameters))
+                .and_then(|n| n.checked_add(1))
+                .ok_or(HnnError::CountOverflow)?
+        } else { native };
+        let world = self.world_future.as_ref()
+            .map(|world| world.reading().map(|r| r.retained_ratios))
+            .transpose()?.unwrap_or(0);
+        native.checked_add(world).ok_or(HnnError::CountOverflow)
+    }
+
     fn read_bits_with_extra(&mut self, extra: u64) -> Result<(), HnnError> {
         self.reading.operator_cache_bits_peak = self.reading.operator_cache_bits_peak.max(extra);
+        self.reading.retained_ratios = self.retained_ratio_extent(self.finite_error_future.is_some())?;
+        if self.reading.retained_ratios > self.budget.ratios {
+            return refuse("the native representation and complete World carrier fit their declared ratio domain");
+        }
         let mut bits = self.producing.exact_bits();
         let cache_metadata = cache_peak_metadata_bits(self.reading.operator_cache_bits_peak)?;
         for value in &self.references {
@@ -754,6 +772,9 @@ impl HeldContactVariation {
             bits = bits
                 .checked_add(column.stored_bits()?)
                 .ok_or(HnnError::CountOverflow)?;
+        }
+        if let Some(world)=&self.world_future {
+            bits=bits.checked_add(world.stored_bits()?).ok_or(HnnError::CountOverflow)?;
         }
         if let Some(family)=&self.section_operator_family {
             bits=bits.checked_add(family.stored_bits()?).ok_or(HnnError::CountOverflow)?;
@@ -802,6 +823,7 @@ impl HeldContactVariation {
                 self.reading.operator_basis_evaluations,
                 self.reading.words,
                 self.reading.next_tick,
+                self.world_chart_recoveries,
                 match self.action {
                     ContactVariationAction::FixedMaterial => 0,
                     ContactVariationAction::RealizedFactorTranslation => 1,
@@ -1274,6 +1296,9 @@ impl HeldContactVariation {
         execute: impl FnOnce(&mut Word<'_>, &mut TickHook<'_>) -> Result<(), HnnError>,
         mut realization: Option<&mut dyn ConditionalColumnRealization>,
     ) -> Result<Self, HnnError> {
+        if self.world_future.is_some() {
+            return refuse("a coupled World future requires its actual post-Robin column executor");
+        }
         if realization.is_some() && self.finite_error_future.is_none() {
             return refuse("a realized finite panel requires the already admitted native finite error future");
         }

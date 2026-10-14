@@ -210,6 +210,15 @@ active World derivative/material return, useful output or affine-tick/#62 theore
 Preserve the actual V1 feedback failure and forecast/launch corrections. Existing recorded
 peers/station/co-writing and active World/cohort work retain their own source scopes.
 
+The prospective coupled World origin now consumes the SAME actual native tick/Robin
+return and checks its source-storage replacement at the executed next point. Original427
+V5 focused3 and identical V6 Gate77 acceptance is bound in the [indexed receipt](../../research/records/receipts/2026-10-14-coupled-world-origin/README.md),
+with V4 primitive-only reuse/failed public boundary and earlier incomplete/failure histories.
+This closes fixed-origin blind continuation/counting, not station costates/current-carried
+return, coupled material deposition, intake/cold/GPU/useful or whole-current-tree scope.
+Current probe/mutual/cohort/station owners and exports are preserved; later material work
+requires its own consumer and evidence, not inheritance of this earlier packet.
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.

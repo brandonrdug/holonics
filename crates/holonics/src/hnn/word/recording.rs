@@ -70,15 +70,22 @@ impl RecordedDrive {
         Ok(())
     }
     pub(crate) fn tick(&self, word: &mut Word<'_>, offset: usize) -> Result<(), HnnError> {
+        self.tick_with_columns(word, offset, None)
+    }
+
+    /// The same pressure/free full tick with its actual incoming column hook. No second
+    /// primal pass or pressure sample is introduced by a participating World tangent.
+    pub(crate) fn tick_with_columns(&self, word: &mut Word<'_>, offset: usize,
+        hook: Option<&mut TickHook<'_>>) -> Result<(), HnnError> {
         match self {
             Self::Supplied { wave, from } => {
-                word.receive_recorded(
+                word.receive_recorded_with(
                     wave,
-                    from.checked_add(offset).ok_or(HnnError::CountOverflow)?,
+                    from.checked_add(offset).ok_or(HnnError::CountOverflow)?, hook,
                 )?;
             }
             Self::FreeTermination => {
-                word.receive_recorded_free_with(None)?;
+                word.receive_recorded_free_with(hook)?;
             }
         }
         Ok(())

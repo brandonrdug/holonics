@@ -17,6 +17,18 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 13 Pacific prospective coupled World origin.** The held future now fixes the
+original canonical native point/World state and follows each actual pressure/free tick
+through Robin Xi/db, source storage replacement and the same executed next-point check.
+Independent acceptance binds original427 inputs/base16b+18; V5 focused3 and fresh V6
+workspace/lints77docs PASS, with V4 future2 only at unchanged owners and its public failure
+retained. Thirteen missing paths are joined without removing the accepted probe/mutual/
+station/co-writing source or active cohort/material work. Finite native6PS+S+P+1 and exact
+World storage are counted separately; one-less installation refuses atomically. No station
+costate/current-carried return, material deposition, intake/cold/GPU/performance/useful or
+whole-library/current-union grade. See [the record](research/records/2026-10-13_THE_STATION_RETURN_AND_WORLD_TANGENT_SHARE_THE_NATIVE_SECTION.md).
+
+
 **October 13 Pacific prepared coupled return.** The exclusive prepared probe now reuses
 the existing native closed coupled recurrence with one correlated fibre through waves,
 features/logits and raw faces. Exact-unsplit quadratic source and midpoint/linear key

@@ -1,0 +1,158 @@
+{
+  "CANONICAL_ORIGIN.patch": {
+    "bytes": 161262,
+    "sha256": "2486582baf599ce9e9d64cf7af6834c8f750a1302cac02ae192a9eaacac42903"
+  },
+  "EXECUTED_BINARY_CUSTODY.json": {
+    "bytes": 1979,
+    "sha256": "2cb82178c915737246303e319c7240f55a6c1e23407ccd59cd22990c4a90e602"
+  },
+  "HISTORICAL_STATUS.json": {
+    "bytes": 793,
+    "sha256": "434ad43dbde8a681f22936e0fe3ff71fad3e24c93e616cb47df4b732c3c9f3a3"
+  },
+  "ORIGINAL_BINDINGS.json": {
+    "bytes": 14220,
+    "sha256": "871d4a1be27704858d8f3d217a7c27ac145bae33999a8161ca2aaa4ce6a20462"
+  },
+  "ORIGINAL_SOURCE.patch": {
+    "bytes": 227857,
+    "sha256": "1e402431e43d00d0e7a41cd02a64fe6b5e9705601a8730a5ef2031e896c61a1f"
+  },
+  "README.md": {
+    "bytes": 3106,
+    "sha256": "d07454c962edd18fbceb51547d7982202c01ae3710c3052519bb3f53e3c83ebe"
+  },
+  "RESOURCE_RECEIPTS.json": {
+    "bytes": 2371,
+    "sha256": "99306873a26addf2bde4dea43789d375fc4be57652807837f3968757885a23e4"
+  },
+  "REVIEW_SCOPE.json": {
+    "bytes": 1653,
+    "sha256": "1c0f0cbe576aa2a107a3a506e8ce12672d582c5e780aa6012cfab3eca1861b08"
+  },
+  "SOURCE_ASSOCIATION.json": {
+    "bytes": 5290,
+    "sha256": "6ff7265856e8a563153b9cb75583cb7a9306dd7acbbb1a6c7b49de9fc2b5919a"
+  },
+  "VERIFIED_SOURCE.json": {
+    "bytes": 50038,
+    "sha256": "0e6aa7f2d12052c7d14cb86cd29d1e1c3fdfec9d28b2eea361eac8c37fd79277"
+  },
+  "coupled-origin-gate-v6/CONFIG.json": {
+    "bytes": 54060,
+    "sha256": "048762a84ca971a252babf87f7352848f05188cf9f58cc4488dd3697d8573732"
+  },
+  "coupled-origin-gate-v6/RESULT.json": {
+    "bytes": 3674,
+    "sha256": "5d9311bbea7eea11dbc15841c52459c4b8680f1f8a591f1b06d67a4e9ea8aa8d"
+  },
+  "coupled-origin-gate-v6/SOURCE_HANDOFF.json": {
+    "bytes": 627,
+    "sha256": "83196cdeb43351626cdb12a4da78c0bea279f7a4d0eb9020375f293a4f863c35"
+  },
+  "coupled-origin-gate-v6/TERMINAL_HANDOFF.json": {
+    "bytes": 622,
+    "sha256": "d321a95155977bf701047cf7934d068d6e4db7b0005aa87210c772a61caa5d87"
+  },
+  "coupled-origin-gate-v6/check.log": {
+    "bytes": 1595731,
+    "sha256": "917ef5b50e8c8b39bbadfa38bbfb17e1a878f6b6875750e48251a701d5ed974f"
+  },
+  "coupled-origin-gate-v6/run.py": {
+    "bytes": 2499,
+    "sha256": "79f2872b120fedd033de3946cc4f812235013bde1aefe21cfb3acd8a80867eef"
+  },
+  "coupled-origin-v1/CONFIG.json": {
+    "bytes": 53410,
+    "sha256": "6822d4c0be2e2d3b942e1b86d9f2c3a7e07f52bf35dd839846795b0b54f9797e"
+  },
+  "coupled-origin-v1/SOURCE_HANDOFF.json": {
+    "bytes": 2749,
+    "sha256": "5af27c6bc7d66eff8b6215e382a8c1d5410a8022fc130c939588b6678fca51e5"
+  },
+  "coupled-origin-v2/CONFIG.json": {
+    "bytes": 54253,
+    "sha256": "d33c3a66d6bd885e6d835b8eba6d93a50fc7faa103dfac86a73c0aef809cc405"
+  },
+  "coupled-origin-v2/RESULT.json": {
+    "bytes": 121,
+    "sha256": "e3cb32af1e921aeab5e2f747b89b0e0338791dee6dcb5b2fe52ba25b7483515f"
+  },
+  "coupled-origin-v2/SOURCE_HANDOFF.json": {
+    "bytes": 2902,
+    "sha256": "59df3b438e7bfb8a59b01f2879f31bbe614f438acddc1566f2fe0f112314d408"
+  },
+  "coupled-origin-v2/run.py": {
+    "bytes": 2501,
+    "sha256": "aa7a9685488f04b5e99ef053fe3901f28304eee9fa3827fd5aab5f707be9279f"
+  },
+  "coupled-origin-v3/CONFIG.json": {
+    "bytes": 55103,
+    "sha256": "4699ef52358e24e0af34bdddd61801fbec16c509f6b62365cf7a72b0db9a15bb"
+  },
+  "coupled-origin-v3/RESULT.json": {
+    "bytes": 4819,
+    "sha256": "e452e6ebb0b0a2bc73337bc1386061ee84c20dfe6aba2d9094d81e2605e16f1d"
+  },
+  "coupled-origin-v3/SOURCE_HANDOFF.json": {
+    "bytes": 3198,
+    "sha256": "3ad388bfd061d458101182a1594c2150030feec49cc4b205d234191e0698787b"
+  },
+  "coupled-origin-v3/check.log": {
+    "bytes": 5107,
+    "sha256": "261611e3a67afdcc2af2d919fec8f57ffaff2733415033a857be265f34f769ca"
+  },
+  "coupled-origin-v3/run.py": {
+    "bytes": 2535,
+    "sha256": "964ca2918613e0445d6da9b44c25fc0fde2aa4a5cfaa3b3719b92f501f884dfa"
+  },
+  "coupled-origin-v4/CONFIG.json": {
+    "bytes": 55323,
+    "sha256": "a99e00aea22d27c215b288e15165ab12599c76343d23312bcb63f68b1c5be177"
+  },
+  "coupled-origin-v4/PREPARATION.json": {
+    "bytes": 445,
+    "sha256": "ca4c288dc2bf3022b2028c689622116bd131ec8e3bdda5f20bbdec3e94c2dc0b"
+  },
+  "coupled-origin-v4/RESULT.json": {
+    "bytes": 5418,
+    "sha256": "7ad9af6f9bc39fabded7d5e8ff7302fe6dff15f8fb32211d3b5a461b212be31e"
+  },
+  "coupled-origin-v4/SOURCE_HANDOFF.json": {
+    "bytes": 3156,
+    "sha256": "ef05fb7f7140403efea9eac9d925db0c8c9ed510af79c3aeaac6ef6fc8a40df7"
+  },
+  "coupled-origin-v4/check.log": {
+    "bytes": 13492,
+    "sha256": "fd679ace59b99fdd192453a0c9fa1dba59f2d442b1f8a6552827eb80617e23fc"
+  },
+  "coupled-origin-v4/run.py": {
+    "bytes": 2535,
+    "sha256": "964ca2918613e0445d6da9b44c25fc0fde2aa4a5cfaa3b3719b92f501f884dfa"
+  },
+  "coupled-origin-v5/CONFIG.json": {
+    "bytes": 55063,
+    "sha256": "debb553261724026a8d8117b4947efc5385be52ef5488e4355ffda3cbd938884"
+  },
+  "coupled-origin-v5/RESULT.json": {
+    "bytes": 5190,
+    "sha256": "50f5e3ddfda6f8d8e8418d8994358801b0de7208b95300710a128e1277c6f5e4"
+  },
+  "coupled-origin-v5/SOURCE_HANDOFF.json": {
+    "bytes": 3515,
+    "sha256": "f38a159424397f9c811c1d5ab0abe1d625a8c6832a7c4a195f4777bda6b6a0b6"
+  },
+  "coupled-origin-v5/TERMINAL_HANDOFF.json": {
+    "bytes": 618,
+    "sha256": "7c8341a52699eb30a762578892369c6543821e204a2f00762fbacec7aeba409a"
+  },
+  "coupled-origin-v5/check.log": {
+    "bytes": 12881,
+    "sha256": "2247f171027bb868525d11800ee669fdd74bdae9997867ae269c50545c05835a"
+  },
+  "coupled-origin-v5/run.py": {
+    "bytes": 2535,
+    "sha256": "964ca2918613e0445d6da9b44c25fc0fde2aa4a5cfaa3b3719b92f501f884dfa"
+  }
+}

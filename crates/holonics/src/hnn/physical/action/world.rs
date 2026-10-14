@@ -18,6 +18,21 @@ use crate::receiver::receipt::{Receipt, ReceiptLaw};
 use crate::receiver::reception::{JointLaw, JointStep, ReceiverFace};
 use num_traits::{Signed, Zero};
 
+pub(crate) mod tangent;
+mod future;
+pub(crate) use future::{PreparedWorldFutureStep, ProspectiveWorldFuture};
+
+/// Numerical columns follow the SAME actual native tick and post-Robin return. The
+/// callback owns no World/Word execution or acknowledgement authority.
+pub(crate) trait RecordedWorldColumnHook {
+    fn native_tick(&mut self, tick: &crate::hnn::word::ExecutedTick<'_>) -> Result<(), HnnError>;
+    fn before_return(&mut self, word: &crate::hnn::word::Word<'_>, world: &BoundJointWorld)
+        -> Result<(), HnnError>;
+    fn after_return(&mut self, word: &crate::hnn::word::Word<'_>, world: &BoundJointWorld,
+        step: &WaveJointStep) -> Result<(), HnnError>;
+}
+
+
 /// A solved actual interaction and its complete wave/effort/flow power reading.
 #[derive(Debug)]
 pub struct WaveJointStep {
@@ -469,6 +484,7 @@ impl BoundJointWorld {
             grain,
             observer,
             None,
+            None,
         )
     }
 
@@ -492,7 +508,20 @@ impl BoundJointWorld {
             grain,
             &mut |_, _, _| Ok(()),
             Some(drive),
+            None,
         )
+    }
+
+    /// The owned recorded executor with contemporary native and World columns. The
+    /// ordinary owner still supplies every actual pressure, source return and observation.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn execute_recorded_word_with_columns(
+        &mut self, word: &mut crate::hnn::word::Word<'_>, source_ring: usize,
+        ticks: usize, epochs: &[usize], compared: &[bool], grain: u64,
+        drive: &crate::hnn::word::RecordedDrive, columns: &mut dyn RecordedWorldColumnHook,
+    ) -> Result<NativeEncounter, NativeEncounterFailure> {
+        self.execute_on(word,source_ring,ticks,epochs,compared,grain,
+            &mut |_,_,_| Ok(()),Some(drive),Some(columns))
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -510,6 +539,7 @@ impl BoundJointWorld {
             &WaveJointStep,
         ) -> Result<(), HnnError>,
         drive: Option<&crate::hnn::word::RecordedDrive>,
+        mut columns: Option<&mut dyn RecordedWorldColumnHook>,
     ) -> Result<NativeEncounter, NativeEncounterFailure> {
         let before_native_tick = word.opened_at();
         let before_world_tick = self.state.commit;
@@ -544,12 +574,15 @@ impl BoundJointWorld {
             let result = (|| {
                 if let Some(drive) = drive {
                     self.pending_native_ack = true;
-                    drive.tick(word, t - 1)?;
+                    if let Some(columns)=columns.as_deref_mut() {
+                        drive.tick_with_columns(word,t-1,Some(&mut |tick|columns.native_tick(tick)))?;
+                    } else { drive.tick(word, t - 1)?; }
                 } else {
                 word.tick()?;
                 }
                 encounter.after_native_tick = word.opened_at() + word.ticks();
                 let incident = word.source_wave(source_ring)?.to_vec();
+                if let Some(columns)=columns.as_deref_mut() { columns.before_return(word,self)?; }
                 let step = self.interact_wave(&incident)?;
                 encounter.after_world_tick = self.state.commit;
                 // Preserve the executed World step even if its native boundary join refuses.
@@ -568,6 +601,7 @@ impl BoundJointWorld {
                 // A consumer reading the tick beside the Word (a material tangent) sees the
                 // executed tick and its actual World exchange, after the return and before the next
                 // tick; it cannot change either participant.
+                if let Some(columns)=columns.as_deref_mut() { columns.after_return(word,self,step)?; }
                 observer(word, t, step)?;
                 for (j, (&e, &yes)) in epochs.iter().zip(compared).enumerate() {
                     if yes && e == t {
