@@ -1,0 +1,80 @@
+{
+  "purpose": "Setup-inclusive full-native serial vs GPU serial singleton vs actual native GPU cohort; exact fixed-law synthetic workload, not learning or default adoption.",
+  "accepted_base_archive_sha256": "63f47d02e13e8173bbcfbeb1c0302cf2dd1763a0c2c3ad8c40ac0fcc74600cba",
+  "private_changes": [
+    {
+      "path": "crates/holonics-cuda/src/hnn/card.rs",
+      "accepted_sha256": "280b39714dadc2ca5930d6a6a8cfdaf73d61facd602a5d0d5704706f8786ed4f",
+      "private_sha256": "a7d49c8d0fd3fc83b702c80d0d0c03afe8d4b51b8c1286241c425707f48299d6"
+    },
+    {
+      "path": "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort_profile.rs",
+      "accepted_sha256": null,
+      "private_sha256": "be3a15c3a7ba818ac71c87198ed10862a291073ec1cf8750e38c1f4e6dfde6db"
+    },
+    {
+      "path": "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+      "accepted_sha256": "b4579d5d20a5cf7c6e89317f82a5546315e6b2cf6d78ff6e77b6940a2148a522",
+      "private_sha256": "54b597028041c4a18d89f3ae900274884a388b56248b1e678dc5aae5a34b80b2"
+    },
+    {
+      "path": "crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs",
+      "accepted_sha256": "b16376d65c870c8fb6f708c175169485b28f82fa5c3e76b0b56e9637b6a8a31d",
+      "private_sha256": "46f2aaf3b61ebf712ef2e8b2f5435371e9c6b36d4f592351a2b9d4dc4fba3225"
+    },
+    {
+      "path": "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+      "accepted_sha256": "827717dcb19d3eb55c8225f60347e79bac77ed01384a1668ba106b2b9fd20ca1",
+      "private_sha256": "894fba391b40fabd7a559f172b2e77ebaa070f407b7bc96c8d8d93aa89e50ee3"
+    }
+  ],
+  "first_development_cases": [
+    {
+      "arm": "host",
+      "members": 1,
+      "hops": 2,
+      "width": 1,
+      "detail": false
+    },
+    {
+      "arm": "single",
+      "members": 1,
+      "hops": 2,
+      "width": 1,
+      "detail": false
+    },
+    {
+      "arm": "cohort",
+      "members": 1,
+      "hops": 2,
+      "width": 1,
+      "detail": false
+    }
+  ],
+  "adaptive_dimensions": {
+    "members": "start1, then2/4/8 only if measured memory/time progression and available headroom warrant; no preset largest-job claim",
+    "hops": "start2 genuine supplied continuations, then1/4 and longer only if existing finite future/carrier admit; no changing an already declared bound",
+    "width": "existing admitted widths1 or2, with24 or96 native material columns"
+  },
+  "workload": "Existing accepted3-ring/2-contact fixture with actualG2, heterogeneous raw units, source2/3, pressure denominator7 and recording lattice2^-32. Shared immutable seed construction, independent native Resident forks. Each member has actual pressure varied by member and clock. Every arm executes the same sections and canonical output reading.",
+  "arms": {
+    "host": "ordinary native continuing blind consumers, serial over members",
+    "single": "one accepted GPU singleton backend, serial actual native consumers; allows lawful full-descriptor reuse across members",
+    "cohort": "actual all-member native preparation/import/common publication and one acknowledgement per hop"
+  },
+  "timing": {
+    "inclusive": "sum actual setup/seed +fork +optionalCardopen +all complete public consumers +backend/Carddrop; excludes postreturn memory inventory, formatting/printing and parity artifact work",
+    "consumer": "complete public library entry to successful Resident publication/acknowledgement return; no oracle or reference image in timed GPU path",
+    "cold": "first complete continuing native section per member or cohort; setup cost reported independently and included in inclusive",
+    "warm": "later actual continuing sections with current/J/E/pressure advancing, not cached outputs",
+    "attribution": "wrapper prepare and execute; exact native suffix from last image return to complete public-consumer return, including import/publication/ack/drop. Existing stages retain immutable preparation/upload/capture/fusedexecute-fetch. Separate detail flag adds explicit completion barrier to split host graph-completion from status/result transfer. Detail arms never enter primary crossover statistics."
+  },
+  "memory": {
+    "host": "each fresh process VmHWM/VmRSS captured before endpoint formatting; outer job cgroup peak retained separately",
+    "device": "context free/total afterCardopen and each native consumer, current descriptor/graph/buffers still live; rounded context free delta and declared wire/local bounds reported separately. Not guaranteed driver/context-wide transient peak or kernel allocator peak. External desktop activity is recorded.",
+    "first_runtime_basis": "accepted same-source two-member correctness process child peak262060KiB bounds smaller singleton/two-hop fixture; initial pilot ceiling twice that measured peak, separately checks actual headroom",
+    "build": "separate2thread release compile, page-rounded2x prior measured same-crate release cgroup peak; no GPU/performance lease"
+  },
+  "parity": "raw canonical endpoint bytes include every section receipt opening/split/error/work count+reading/Word/carry/recording/input/clock and finite-work readings, plus each final exact current/material/carried/recorded/J/E. Compare host/single/cohort hash+bytes before claiming measurements. Whole/Folded uses existing Kept reading; backend retained/cache-bit representation is not an output coordinate.",
+  "coordination": "GPU/hostmatched runtime waits CPU material owner release plus current host/card census; no timing lease during compilation/preparation. Host desktop/shader work is never interrupted. No paid allocation. No builds or edits touch accepted live source."
+}

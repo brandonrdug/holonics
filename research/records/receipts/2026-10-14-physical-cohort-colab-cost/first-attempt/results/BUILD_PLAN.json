@@ -1,0 +1,25 @@
+{
+  "command": [
+    "cargo",
+    "+1.92.0",
+    "test",
+    "--release",
+    "--offline",
+    "--locked",
+    "-p",
+    "holonics-cuda",
+    "--lib",
+    "--no-run",
+    "--message-format=json"
+  ],
+  "env": {
+    "CARGO_PROFILE_RELEASE_DEBUG": "0",
+    "CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS": "true",
+    "CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS": "true",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "compile_jobs": 2,
+  "memory_admission_bytes": 17179869184,
+  "fixed_global_useful_deadline_utc_seconds": 1791958777
+}

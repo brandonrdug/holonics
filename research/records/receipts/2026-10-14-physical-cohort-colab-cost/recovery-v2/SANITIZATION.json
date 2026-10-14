@@ -1,0 +1,15 @@
+{
+  "source_identity": "cohort-cost-v1:029b57201f8784a1b72661e937b4bf0e8c56f9790eb092a4de71234ffa4ad1a7",
+  "source_state": "accepted 436-input native laws plus five isolated diagnostic/harness files; no live drafts",
+  "source_manifest_sha256": "029b57201f8784a1b72661e937b4bf0e8c56f9790eb092a4de71234ffa4ad1a7",
+  "owner_archive_sha256": "f3aa4bc3f8ca734b9118fd6f9c86628e70755c90ee38226d89f1aec00b6ee618",
+  "archive_sha256": "822637d6433d946c0f1f330d1efb19c7d130307d79ac9d4eae909e155607da6e",
+  "files_count": 437,
+  "archive_bytes": 3657035,
+  "uploaded": false,
+  "private_corpus_logs_credentials_included": false,
+  "portable_driver_sha256": "5eb83b5b584177a330db3820fc0c86f60408b02fd80b4fe0a193a10421961700",
+  "child_wrapper_sha256": "f5177a185419fa7c45cae68b662f894d4f33552b771a2b6130ccdcff75f3687b",
+  "driver_revision": "v2-standard-library",
+  "helpers_preflight_passed": true
+}

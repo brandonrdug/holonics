@@ -1,0 +1,13 @@
+{
+  "failure": "/usr/bin/time absent; no benchmark case executed",
+  "remote_complete": false,
+  "raw_supervisor_validation_complete_flag_is_not_scientific_success": true,
+  "deallocation_verified": true,
+  "original_deadline_utc_ns": 1791958898119616804,
+  "remaining_seconds_at_preparation": 1248,
+  "cumulative_nominal_upper_from_first_attempt": [
+    12052941397189,
+    90000000000000
+  ],
+  "no_deadline_or_budget_increase": true
+}

@@ -1,0 +1,7 @@
+PROFILE_CASE_COMPLETED {"arm": "host", "members": 2, "hops": 4, "width": 1, "exit": 0, "wall_ns": 765535065, "endpoint_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce"}
+PROFILE_CASE_COMPLETED {"arm": "single", "members": 2, "hops": 4, "width": 1, "exit": 0, "wall_ns": 1316826789, "endpoint_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce"}
+PROFILE_CASE_COMPLETED {"arm": "cohort", "members": 2, "hops": 4, "width": 1, "exit": 0, "wall_ns": 1066186314, "endpoint_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce"}
+PROFILE_CASE_COMPLETED {"arm": "cohort", "members": 2, "hops": 4, "width": 1, "exit": 0, "wall_ns": 1066302587, "endpoint_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce"}
+PROFILE_CASE_COMPLETED {"arm": "single", "members": 2, "hops": 4, "width": 1, "exit": 0, "wall_ns": 1266631874, "endpoint_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce"}
+PROFILE_CASE_COMPLETED {"arm": "host", "members": 2, "hops": 4, "width": 1, "exit": 0, "wall_ns": 765427224, "endpoint_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce"}
+PROFILE_TERMINAL {"outcome": "PASS", "error": null, "source_binary_unchanged": true, "measured_wall_ns": 6779465677}

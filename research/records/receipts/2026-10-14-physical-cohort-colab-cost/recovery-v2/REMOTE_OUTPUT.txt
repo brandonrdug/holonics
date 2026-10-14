@@ -1,0 +1,93 @@
+COLAB_EVENT {"stage": "capacity", "elapsed_ms": 344, "vcpus": 12, "compile_jobs": 2, "MemAvailable": 55298285568}
+COLAB_EVENT {"stage": "gpu-census-start", "elapsed_ms": 345, "command": ["nvidia-smi", "--query-gpu=name,compute_cap,driver_version,memory.total", "--format=csv,noheader"]}
+COLAB_EVENT {"stage": "gpu-census-done", "elapsed_ms": 368, "name": "gpu-census", "exit_code": 0, "wall_ns": 22469943, "peak_child_rss_bytes": 112869376}
+COLAB_EVENT {"stage": "gpu-census-reading", "elapsed_ms": 368, "reading": "NVIDIA L4, 8.9, 580.82.07, 23034 MiB"}
+COLAB_EVENT {"stage": "cuda-version-start", "elapsed_ms": 369, "command": ["nvcc", "--version"]}
+COLAB_EVENT {"stage": "cuda-version-done", "elapsed_ms": 396, "name": "cuda-version", "exit_code": 0, "wall_ns": 26736787, "peak_child_rss_bytes": 112869376}
+COLAB_EVENT {"stage": "driver-syntax-preflight-start", "elapsed_ms": 397, "command": ["python3", "-m", "py_compile", "/content/cohort-inputs/remote_profile.py", "/content/cohort-inputs/child_measure.py"]}
+COLAB_EVENT {"stage": "driver-syntax-preflight-done", "elapsed_ms": 467, "name": "driver-syntax-preflight", "exit_code": 0, "wall_ns": 69774536, "peak_child_rss_bytes": 112869376}
+COLAB_EVENT {"stage": "driver-child-preflight-start", "elapsed_ms": 468, "command": ["python3", "/content/cohort-inputs/child_measure.py", "--telemetry", "/content/cohort-results/EARLY_CHILD_PREFLIGHT.json", "--", "python3", "-c", "pass"]}
+COLAB_EVENT {"stage": "driver-child-preflight-done", "elapsed_ms": 594, "name": "driver-child-preflight", "exit_code": 0, "wall_ns": 126129851, "peak_child_rss_bytes": 112869376}
+COLAB_EVENT {"stage": "rust-toolchain-install-start", "elapsed_ms": 663, "command": ["sh", "/content/rustup-init.sh", "-y", "--profile", "minimal", "--default-toolchain", "1.92.0"]}
+COLAB_EVENT {"stage": "rust-toolchain-install-done", "elapsed_ms": 12105, "name": "rust-toolchain-install", "exit_code": 0, "wall_ns": 11440419515, "peak_child_rss_bytes": 645865472}
+COLAB_EVENT {"stage": "rust-version-start", "elapsed_ms": 12105, "command": ["rustc", "+1.92.0", "--version"]}
+COLAB_EVENT {"stage": "rust-version-done", "elapsed_ms": 12122, "name": "rust-version", "exit_code": 0, "wall_ns": 15666531, "peak_child_rss_bytes": 645865472}
+COLAB_EVENT {"stage": "locked-dependency-fetch-start", "elapsed_ms": 12122, "command": ["cargo", "+1.92.0", "fetch", "--locked"]}
+COLAB_EVENT {"stage": "locked-dependency-fetch-done", "elapsed_ms": 12396, "name": "locked-dependency-fetch", "exit_code": 0, "wall_ns": 273519405, "peak_child_rss_bytes": 645865472}
+COLAB_EVENT {"stage": "build-plan", "elapsed_ms": 12397, "profile": "opt3,LTOtrue from Cargo.toml, assertions/overflowtrue; record any deliberate remote profile choice before building; no default kernel-only claim.", "compile_jobs": 2}
+COLAB_EVENT {"stage": "compile-start", "elapsed_ms": 12398, "command": ["cargo", "+1.92.0", "test", "--release", "--offline", "--locked", "-p", "holonics-cuda", "--lib", "--no-run", "--message-format=json"]}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 12620, "name": "build-script-build", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 12756, "name": "autocfg", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 12772, "name": "build-script-build", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 12817, "name": "build-script-build", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 12904, "name": "unicode_ident", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 12917, "name": "build-script-build", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 13015, "name": "build-script-build", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 13446, "name": "proc_macro2", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 13553, "name": "crossbeam_utils", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 13593, "name": "build-script-build", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 13901, "name": "crossbeam_epoch", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 14082, "name": "quote", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 14138, "name": "build-script-build", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 14256, "name": "num_traits", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 14613, "name": "num_integer", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 14766, "name": "crossbeam_deque", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 14937, "name": "build-script-build", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 16075, "name": "rayon_core", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 16593, "name": "syn", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 17618, "name": "thiserror_impl", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 17769, "name": "either", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 18791, "name": "num_bigint", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 18824, "name": "thiserror", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 19832, "name": "num_rational", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 20054, "name": "build-script-build", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 20240, "name": "rayon", "fresh": false}
+COLAB_EVENT {"stage": "compile-running", "elapsed_ms": 42468}
+COLAB_EVENT {"stage": "compile-running", "elapsed_ms": 72502}
+COLAB_EVENT {"stage": "compile-running", "elapsed_ms": 102534}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 132246, "name": "holonics", "fresh": false}
+COLAB_EVENT {"stage": "compile-running", "elapsed_ms": 133247}
+COLAB_EVENT {"stage": "compile-running", "elapsed_ms": 163281}
+COLAB_EVENT {"stage": "compile-running", "elapsed_ms": 193315}
+COLAB_EVENT {"stage": "compile-running", "elapsed_ms": 223347}
+COLAB_EVENT {"stage": "compile-running", "elapsed_ms": 253379}
+COLAB_EVENT {"stage": "compile-running", "elapsed_ms": 283413}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 310012, "name": "holonics_cuda", "fresh": false}
+COLAB_EVENT {"stage": "compile-done", "elapsed_ms": 310016, "name": "compile", "exit_code": 0, "wall_ns": 297618365918, "peak_child_rss_bytes": 2329608192}
+COLAB_EVENT {"stage": "binary-bound", "elapsed_ms": 310096, "sha256": "0293f3800f974774ec1304fd1b768de3102364efa8668f054d1d6a63c02f2e62", "profile": {"opt_level": "3", "debuginfo": 0, "debug_assertions": true, "overflow_checks": true, "test": true}}
+COLAB_EVENT {"stage": "group-admitted", "elapsed_ms": 310097, "label": "pilot-m1-h2-w1", "cases": 3, "projection_ns": 94442674260}
+COLAB_EVENT {"stage": "pilot-m1-h2-w1-start", "elapsed_ms": 310098, "command": ["python3", "/content/cohort-inputs/remote_profile.py", "--source", "/content/cohort-source", "--manifest", "/content/cohort-inputs/SOURCE.sha256", "--binary", "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785", "--cases-json", "/content/cohort-results/pilot-m1-h2-w1-cases.json", "--out", "/content/cohort-results/pilot-m1-h2-w1", "--wall-budget-ns", "94442674260"]}
+COLAB_EVENT {"stage": "benchmark-case", "elapsed_ms": 310902, "detail": {"arm": "host", "members": 1, "hops": 2, "width": 1, "exit": 0, "wall_ns": 365050489, "endpoint_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737"}}
+COLAB_EVENT {"stage": "benchmark-case", "elapsed_ms": 318547, "detail": {"arm": "single", "members": 1, "hops": 2, "width": 1, "exit": 0, "wall_ns": 7584414324, "endpoint_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737"}}
+COLAB_EVENT {"stage": "benchmark-case", "elapsed_ms": 319424, "detail": {"arm": "cohort", "members": 1, "hops": 2, "width": 1, "exit": 0, "wall_ns": 816236790, "endpoint_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737"}}
+COLAB_EVENT {"stage": "benchmark-group-terminal", "elapsed_ms": 319583, "detail": {"outcome": "PASS", "error": null, "source_binary_unchanged": true, "measured_wall_ns": 9112868908}}
+COLAB_EVENT {"stage": "pilot-m1-h2-w1-done", "elapsed_ms": 319596, "name": "pilot-m1-h2-w1", "exit_code": 0, "wall_ns": 9497744741, "peak_child_rss_bytes": 2329608192}
+COLAB_EVENT {"stage": "parity-pass", "elapsed_ms": 319597, "label": "pilot-m1-h2-w1", "cases": 3, "wall_ns": 9112868908}
+COLAB_EVENT {"stage": "group-admitted", "elapsed_ms": 319598, "label": "repeat-m1-h2-w1", "cases": 3, "projection_ns": 45506485944}
+COLAB_EVENT {"stage": "repeat-m1-h2-w1-start", "elapsed_ms": 319599, "command": ["python3", "/content/cohort-inputs/remote_profile.py", "--source", "/content/cohort-source", "--manifest", "/content/cohort-inputs/SOURCE.sha256", "--binary", "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785", "--cases-json", "/content/cohort-results/repeat-m1-h2-w1-cases.json", "--out", "/content/cohort-results/repeat-m1-h2-w1", "--wall-budget-ns", "45506485944"]}
+COLAB_EVENT {"stage": "benchmark-case", "elapsed_ms": 320856, "detail": {"arm": "cohort", "members": 1, "hops": 2, "width": 1, "exit": 0, "wall_ns": 815943527, "endpoint_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737"}}
+COLAB_EVENT {"stage": "benchmark-case", "elapsed_ms": 321732, "detail": {"arm": "single", "members": 1, "hops": 2, "width": 1, "exit": 0, "wall_ns": 815729776, "endpoint_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737"}}
+COLAB_EVENT {"stage": "benchmark-case", "elapsed_ms": 322158, "detail": {"arm": "host", "members": 1, "hops": 2, "width": 1, "exit": 0, "wall_ns": 364850839, "endpoint_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737"}}
+COLAB_EVENT {"stage": "benchmark-group-terminal", "elapsed_ms": 322320, "detail": {"outcome": "PASS", "error": null, "source_binary_unchanged": true, "measured_wall_ns": 2350369218}}
+COLAB_EVENT {"stage": "repeat-m1-h2-w1-done", "elapsed_ms": 322334, "name": "repeat-m1-h2-w1", "exit_code": 0, "wall_ns": 2735380124, "peak_child_rss_bytes": 2329608192}
+COLAB_EVENT {"stage": "parity-pass", "elapsed_ms": 322335, "label": "repeat-m1-h2-w1", "cases": 3, "wall_ns": 2350369218}
+COLAB_EVENT {"stage": "group-admitted", "elapsed_ms": 322336, "label": "primary-m2-h2-w1", "cases": 6, "projection_ns": 182025943776}
+COLAB_EVENT {"stage": "primary-m2-h2-w1-start", "elapsed_ms": 322337, "command": ["python3", "/content/cohort-inputs/remote_profile.py", "--source", "/content/cohort-source", "--manifest", "/content/cohort-inputs/SOURCE.sha256", "--binary", "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785", "--cases-json", "/content/cohort-results/primary-m2-h2-w1-cases.json", "--out", "/content/cohort-results/primary-m2-h2-w1", "--wall-budget-ns", "182025943776"]}
+COLAB_EVENT {"stage": "benchmark-case", "elapsed_ms": 323292, "detail": {"arm": "host", "members": 2, "hops": 2, "width": 1, "exit": 0, "wall_ns": 515225789, "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411"}}
+COLAB_EVENT {"stage": "benchmark-case", "elapsed_ms": 324421, "detail": {"arm": "single", "members": 2, "hops": 2, "width": 1, "exit": 0, "wall_ns": 1066482006, "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411"}}
+COLAB_EVENT {"stage": "benchmark-case", "elapsed_ms": 325599, "detail": {"arm": "cohort", "members": 2, "hops": 2, "width": 1, "exit": 0, "wall_ns": 1116406401, "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411"}}
+COLAB_EVENT {"stage": "benchmark-case", "elapsed_ms": 326777, "detail": {"arm": "cohort", "members": 2, "hops": 2, "width": 1, "exit": 0, "wall_ns": 1116706187, "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411"}}
+COLAB_EVENT {"stage": "benchmark-case", "elapsed_ms": 327855, "detail": {"arm": "single", "members": 2, "hops": 2, "width": 1, "exit": 0, "wall_ns": 1016554260, "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411"}}
+COLAB_EVENT {"stage": "benchmark-case", "elapsed_ms": 328433, "detail": {"arm": "host", "members": 2, "hops": 2, "width": 1, "exit": 0, "wall_ns": 515535973, "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411"}}
+COLAB_EVENT {"stage": "benchmark-group-terminal", "elapsed_ms": 328593, "detail": {"outcome": "PASS", "error": null, "source_binary_unchanged": true, "measured_wall_ns": 5885266569}}
+COLAB_EVENT {"stage": "primary-m2-h2-w1-done", "elapsed_ms": 328607, "name": "primary-m2-h2-w1", "exit_code": 0, "wall_ns": 6269082705, "peak_child_rss_bytes": 2329608192}
+COLAB_EVENT {"stage": "parity-pass", "elapsed_ms": 328608, "label": "primary-m2-h2-w1", "cases": 6, "wall_ns": 5885266569}
+COLAB_EVENT {"stage": "group-not-admitted", "elapsed_ms": 328609, "label": "primary-m4-h2-w1", "projection_ns": 364051887552}
+COLAB_EVENT {"stage": "group-admitted", "elapsed_ms": 328610, "label": "detail-m2-h2-w1", "cases": 2, "projection_ns": 60675314592}
+COLAB_EVENT {"stage": "detail-m2-h2-w1-start", "elapsed_ms": 328610, "command": ["python3", "/content/cohort-inputs/remote_profile.py", "--source", "/content/cohort-source", "--manifest", "/content/cohort-inputs/SOURCE.sha256", "--binary", "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785", "--cases-json", "/content/cohort-results/detail-m2-h2-w1-cases.json", "--out", "/content/cohort-results/detail-m2-h2-w1", "--wall-budget-ns", "60675314592"]}
+COLAB_EVENT {"stage": "benchmark-case", "elapsed_ms": 330066, "detail": {"arm": "single", "members": 2, "hops": 2, "width": 1, "exit": 0, "wall_ns": 1016924612, "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411"}}
+COLAB_EVENT {"stage": "benchmark-case", "elapsed_ms": 331245, "detail": {"arm": "cohort", "members": 2, "hops": 2, "width": 1, "exit": 0, "wall_ns": 1117096126, "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411"}}
+COLAB_EVENT {"stage": "benchmark-group-terminal", "elapsed_ms": 331405, "detail": {"outcome": "PASS", "error": null, "source_binary_unchanged": true, "measured_wall_ns": 2425243239}}
+COLAB_EVENT {"stage": "detail-m2-h2-w1-done", "elapsed_ms": 331419, "name": "detail-m2-h2-w1", "exit_code": 0, "wall_ns": 2808564344, "peak_child_rss_bytes": 2329608192}
+COLAB_EVENT {"stage": "parity-pass", "elapsed_ms": 331420, "label": "detail-m2-h2-w1", "cases": 2, "wall_ns": 2425243239}
+COLAB_EVENT {"stage": "terminal", "elapsed_ms": 335612, "complete": true, "source_unchanged": true}

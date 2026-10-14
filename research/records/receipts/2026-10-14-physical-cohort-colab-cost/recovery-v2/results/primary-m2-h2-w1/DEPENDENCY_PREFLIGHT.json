@@ -1,0 +1,20 @@
+{
+  "python": "3.13.15 (main, Aug  6 2026, 11:06:22) [GCC 13.3.0]",
+  "python_executable": "/usr/bin/python3",
+  "child_wrapper_sha256": "f5177a185419fa7c45cae68b662f894d4f33552b771a2b6130ccdcff75f3687b",
+  "wrapper_probe": {
+    "method": "fresh Python wrapper; exactly one waited direct benchmark child; Linux RUSAGE_CHILDREN.ru_maxrss",
+    "command": [
+      "/usr/bin/python3",
+      "-c",
+      "pass"
+    ],
+    "exit": 0,
+    "wall_ns": 57802431,
+    "peak_child_RSS_KiB": 15744,
+    "peak_child_RSS_bytes": 16121856,
+    "scope": "whole benchmark child including endpoint formatting; separate from its preformat VmHWM/VmRSS and complete native consumer clocks"
+  },
+  "benchmark_filter_present": true,
+  "gnu_time_required": false
+}

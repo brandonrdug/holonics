@@ -1,0 +1,18 @@
+{
+  "meminfo": [
+    "MemTotal:       55530600 kB",
+    "MemAvailable:   53902992 kB",
+    "SwapFree:              0 kB"
+  ],
+  "loadavg": "1.32 0.97 0.49 1/520 5299",
+  "gpu": {
+    "exit": 0,
+    "stdout": "NVIDIA L4, [device-identifier-redacted], 23034, 22564, 0, 0\n",
+    "stderr": ""
+  },
+  "gpu_compute": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}

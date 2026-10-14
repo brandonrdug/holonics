@@ -1,0 +1,56 @@
+[
+  {
+    "arm": "host",
+    "members": 2,
+    "hops": 16,
+    "width": 1,
+    "detail": false,
+    "repetition": 0,
+    "unit_upper_ns": 16970412479
+  },
+  {
+    "arm": "single",
+    "members": 2,
+    "hops": 16,
+    "width": 1,
+    "detail": false,
+    "repetition": 0,
+    "unit_upper_ns": 16970412479
+  },
+  {
+    "arm": "cohort",
+    "members": 2,
+    "hops": 16,
+    "width": 1,
+    "detail": false,
+    "repetition": 0,
+    "unit_upper_ns": 16970412479
+  },
+  {
+    "arm": "cohort",
+    "members": 2,
+    "hops": 16,
+    "width": 1,
+    "detail": false,
+    "repetition": 1,
+    "unit_upper_ns": 16970412479
+  },
+  {
+    "arm": "single",
+    "members": 2,
+    "hops": 16,
+    "width": 1,
+    "detail": false,
+    "repetition": 1,
+    "unit_upper_ns": 16970412479
+  },
+  {
+    "arm": "host",
+    "members": 2,
+    "hops": 16,
+    "width": 1,
+    "detail": false,
+    "repetition": 1,
+    "unit_upper_ns": 16970412479
+  }
+]

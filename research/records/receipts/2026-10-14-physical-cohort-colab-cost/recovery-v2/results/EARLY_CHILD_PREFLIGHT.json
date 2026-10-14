@@ -1,0 +1,13 @@
+{
+  "method": "fresh Python wrapper; exactly one waited direct benchmark child; Linux RUSAGE_CHILDREN.ru_maxrss",
+  "command": [
+    "python3",
+    "-c",
+    "pass"
+  ],
+  "exit": 0,
+  "wall_ns": 56267240,
+  "peak_child_RSS_KiB": 15744,
+  "peak_child_RSS_bytes": 16121856,
+  "scope": "whole benchmark child including endpoint formatting; separate from its preformat VmHWM/VmRSS and complete native consumer clocks"
+}

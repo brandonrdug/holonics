@@ -1,0 +1,50 @@
+{
+  "receipts": [
+    {
+      "attempt": "first-attempt",
+      "original_receipt_sha256": "064020171d4b18b0f854c5c4c8bff551fae7f08757232e5d762140f0e675f006",
+      "retained_receipt_sha256": "2324c1201c4038a7823dba23d56eab6ce7689fe3426ad57cbf396f7e23eb0da5",
+      "allocation_request_utc_ns": 1791957098119616804,
+      "verified_release_utc_ns": 1791957411182543036,
+      "nominal_billing_rate_units_per_hour": [
+        77,
+        50
+      ],
+      "posted_cumulative_unit_debit_from_original_pre_first_balance": [
+        1232252926653,
+        12500000000000
+      ],
+      "debit_scope": "cumulative debit from the same original pre-first-allocation balance; second is not an incremental retry debit; provider billing may lag",
+      "owned_runtime_release_verified": true,
+      "zero_assignment_count_verified": true,
+      "zero_billing_rate_verified": true,
+      "supervisor_wall_ns": 313063412914
+    },
+    {
+      "attempt": "recovery-v2",
+      "original_receipt_sha256": "9a0b49659a68830ae5719d5ae641bbee6607731b37d2fb48ea6354ea6a37d912",
+      "retained_receipt_sha256": "7db4ac06e82c9468b2b16122e7b550e434df28a7693f71e119222a59366841c6",
+      "allocation_request_utc_ns": 1791958171812799286,
+      "verified_release_utc_ns": 1791958537571812696,
+      "nominal_billing_rate_units_per_hour": [
+        77,
+        50
+      ],
+      "posted_cumulative_unit_debit_from_original_pre_first_balance": [
+        6280312919137,
+        50000000000000
+      ],
+      "debit_scope": "cumulative debit from the same original pre-first-allocation balance; second is not an incremental retry debit; provider billing may lag",
+      "owned_runtime_release_verified": true,
+      "zero_assignment_count_verified": true,
+      "zero_billing_rate_verified": true,
+      "supervisor_wall_ns": 365759309904
+    }
+  ],
+  "original_account_balances": "omitted; private originals retained outside public packet",
+  "original_absolute_deadline_utc_ns": 1791958898119616804,
+  "original_cumulative_unit_limit": [
+    5,
+    1
+  ]
+}

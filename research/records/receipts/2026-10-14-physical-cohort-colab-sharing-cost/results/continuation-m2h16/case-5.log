@@ -1,0 +1,23 @@
+
+running 1 test
+test hnn::conditional_columns::native_tests::cohort_profile::matched_physical_cohort_profile ... PROFILE_UNIT arm=host members=2 hop=1 elapsed_ns=160376188
+PROFILE_UNIT arm=host members=2 hop=2 elapsed_ns=143814404
+PROFILE_UNIT arm=host members=2 hop=3 elapsed_ns=144554212
+PROFILE_UNIT arm=host members=2 hop=4 elapsed_ns=144866241
+PROFILE_UNIT arm=host members=2 hop=5 elapsed_ns=145130902
+PROFILE_UNIT arm=host members=2 hop=6 elapsed_ns=143522432
+PROFILE_UNIT arm=host members=2 hop=7 elapsed_ns=144857958
+PROFILE_UNIT arm=host members=2 hop=8 elapsed_ns=144098563
+PROFILE_UNIT arm=host members=2 hop=9 elapsed_ns=143844740
+PROFILE_UNIT arm=host members=2 hop=10 elapsed_ns=146856780
+PROFILE_UNIT arm=host members=2 hop=11 elapsed_ns=144436787
+PROFILE_UNIT arm=host members=2 hop=12 elapsed_ns=142996504
+PROFILE_UNIT arm=host members=2 hop=13 elapsed_ns=143032840
+PROFILE_UNIT arm=host members=2 hop=14 elapsed_ns=143065663
+PROFILE_UNIT arm=host members=2 hop=15 elapsed_ns=142911877
+PROFILE_UNIT arm=host members=2 hop=16 elapsed_ns=144232164
+PROFILE_RESULT arm=host detail=false members=2 hops=16 width=1 parameters=24 states=74 ticks=3 setup_ns=87327720 fork_ns=790987 card_open_ns=603 consumer_ns=2322598255 cold_ns=160376188 warm_ns=2162222067 card_free_ns=1107 inclusive_ns=2410718672 whole_ns=2420889210 hop_times=[160376188, 143814404, 144554212, 144866241, 145130902, 143522432, 144857958, 144098563, 143844740, 146856780, 144436787, 142996504, 143032840, 143065663, 142911877, 144232164] open_memory=None memory=[] VmHWM:	   24300 kB;VmRSS:	   24300 kB
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 76 filtered out; finished in 2.43s
+

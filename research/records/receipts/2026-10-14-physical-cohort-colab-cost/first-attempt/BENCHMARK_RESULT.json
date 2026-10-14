@@ -1,0 +1,31 @@
+{
+  "source_manifest_sha256": "029b57201f8784a1b72661e937b4bf0e8c56f9790eb092a4de71234ffa4ad1a7",
+  "binary_sha256": "0293f3800f974774ec1304fd1b768de3102364efa8668f054d1d6a63c02f2e62",
+  "gpu_census": "NVIDIA L4, 8.9, 580.82.07, 23034 MiB",
+  "rust_version": "rustc 1.92.0 (ded5c06cf 2025-12-08)",
+  "cuda_compiler": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Wed_Aug_20_01:58:59_PM_PDT_2025\nCuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0",
+  "binary_profile": {
+    "opt_level": "3",
+    "debuginfo": 0,
+    "debug_assertions": true,
+    "overflow_checks": true,
+    "test": true
+  },
+  "source_unchanged": true,
+  "binary_unchanged": true,
+  "remote_complete": false,
+  "matched_repetition_groups": 0,
+  "primary_cases": 0,
+  "attribution_cases": 0,
+  "matched": [],
+  "curve": [],
+  "deallocation_verified": true,
+  "metered_units_delta_at_cleanup": [
+    1232252926653,
+    12500000000000
+  ],
+  "metering_may_lag": true,
+  "supervisor_wall_ns": 313063412914,
+  "not_admitted": [],
+  "limitation": "within-VM fixed-law benchmark; two readings, no local-GPU comparison or learning/usefulness claim; detail synchronization excluded from primary curve; device live delta is not transient peak"
+}

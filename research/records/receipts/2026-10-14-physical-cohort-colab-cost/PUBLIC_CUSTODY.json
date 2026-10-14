@@ -1,0 +1,1369 @@
+{
+  "original_to_retained": [
+    {
+      "original_relative_path": "recovery-v2/source.tar.gz",
+      "retained_relative_path": "inputs/source.tar.gz",
+      "original_sha256": "f3aa4bc3f8ca734b9118fd6f9c86628e70755c90ee38226d89f1aec00b6ee618",
+      "retained_sha256": "f3aa4bc3f8ca734b9118fd6f9c86628e70755c90ee38226d89f1aec00b6ee618",
+      "original_bytes": 3620259,
+      "retained_bytes": 3620259,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/SOURCE.sha256",
+      "retained_relative_path": "inputs/SOURCE.sha256",
+      "original_sha256": "029b57201f8784a1b72661e937b4bf0e8c56f9790eb092a4de71234ffa4ad1a7",
+      "retained_sha256": "029b57201f8784a1b72661e937b4bf0e8c56f9790eb092a4de71234ffa4ad1a7",
+      "original_bytes": 48355,
+      "retained_bytes": 48355,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/PRIVATE_DIAGNOSTIC.patch",
+      "retained_relative_path": "inputs/PRIVATE_DIAGNOSTIC.patch",
+      "original_sha256": "8c9819e180445897badc975f674fcd1116b00407286b0de9d60e0a24872cdbfc",
+      "retained_sha256": "8c9819e180445897badc975f674fcd1116b00407286b0de9d60e0a24872cdbfc",
+      "original_bytes": 14447,
+      "retained_bytes": 14447,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/PROTOCOL.json",
+      "retained_relative_path": "inputs/PROTOCOL.json",
+      "original_sha256": "3fb49d38c5720471fb9a1d2212696b2215e162ab7150c1c81ba9d2e04315e597",
+      "retained_sha256": "3fb49d38c5720471fb9a1d2212696b2215e162ab7150c1c81ba9d2e04315e597",
+      "original_bytes": 5643,
+      "retained_bytes": 5643,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/REMOTE_HANDOFF.json",
+      "retained_relative_path": "inputs/REMOTE_HANDOFF.json",
+      "original_sha256": "5459ee66fd350b2ef47c08d2572a36c44fba376a8a7a5ffc01f223d91559bf12",
+      "retained_sha256": "5459ee66fd350b2ef47c08d2572a36c44fba376a8a7a5ffc01f223d91559bf12",
+      "original_bytes": 5180,
+      "retained_bytes": 5180,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "REPORT.md",
+      "retained_relative_path": "REPORT.md",
+      "original_sha256": "8e673f497aa816ab8e205156fde93dcb0523aee62a54166e37fb06a93dcaa4fa",
+      "retained_sha256": "8e673f497aa816ab8e205156fde93dcb0523aee62a54166e37fb06a93dcaa4fa",
+      "original_bytes": 5825,
+      "retained_bytes": 5825,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "FACTORIZED_READINGS.json",
+      "retained_relative_path": "FACTORIZED_READINGS.json",
+      "original_sha256": "a2e67ac56be1836813585f8375a87a51a01ff0705ac1ee839b2e3d44bb3a56ba",
+      "retained_sha256": "a2e67ac56be1836813585f8375a87a51a01ff0705ac1ee839b2e3d44bb3a56ba",
+      "original_bytes": 35622,
+      "retained_bytes": 35622,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/results/BINARY_BEFORE.json",
+      "retained_relative_path": "first-attempt/results/BINARY_BEFORE.json",
+      "original_sha256": "6c6cc6c02b84d2b3e7cefd5bffd6ac7ba02d30e84fdc9d900adf5c3db601526b",
+      "retained_sha256": "6c6cc6c02b84d2b3e7cefd5bffd6ac7ba02d30e84fdc9d900adf5c3db601526b",
+      "original_bytes": 306,
+      "retained_bytes": 306,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/results/BUILD_PLAN.json",
+      "retained_relative_path": "first-attempt/results/BUILD_PLAN.json",
+      "original_sha256": "dcea9d582331a10879a27801b575c0d31b9e94184de80c958186de9f8459bb2c",
+      "retained_sha256": "dcea9d582331a10879a27801b575c0d31b9e94184de80c958186de9f8459bb2c",
+      "original_bytes": 546,
+      "retained_bytes": 546,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/results/REMOTE_RECEIPT.json",
+      "retained_relative_path": "first-attempt/results/REMOTE_RECEIPT.json",
+      "original_sha256": "c2fb9356474811aa04e0918551426f2b2d8ff00be01da335b05a34372f1398e4",
+      "retained_sha256": "c2fb9356474811aa04e0918551426f2b2d8ff00be01da335b05a34372f1398e4",
+      "original_bytes": 2879,
+      "retained_bytes": 2879,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/results/compile.log",
+      "retained_relative_path": "first-attempt/results/compile.log",
+      "original_sha256": "88e9a0e01ed80303ac2f3185f1789e26a3e6321935ca79b7ace2efac50bed1cc",
+      "retained_sha256": "88e9a0e01ed80303ac2f3185f1789e26a3e6321935ca79b7ace2efac50bed1cc",
+      "original_bytes": 56244,
+      "retained_bytes": 56244,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/results/cuda-version.log",
+      "retained_relative_path": "first-attempt/results/cuda-version.log",
+      "original_sha256": "fc7ce0c80d28ed925fd490dc4e3915ce620fcf115f965189688c6f049243aad5",
+      "retained_sha256": "fc7ce0c80d28ed925fd490dc4e3915ce620fcf115f965189688c6f049243aad5",
+      "original_bytes": 211,
+      "retained_bytes": 211,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/results/gpu-census.log",
+      "retained_relative_path": "first-attempt/results/gpu-census.log",
+      "original_sha256": "1c93649765a5d1226e6b0e104982908ff2bd5012e542fd43ed9bd4d097440762",
+      "retained_sha256": "1c93649765a5d1226e6b0e104982908ff2bd5012e542fd43ed9bd4d097440762",
+      "original_bytes": 37,
+      "retained_bytes": 37,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/results/locked-dependency-fetch.log",
+      "retained_relative_path": "first-attempt/results/locked-dependency-fetch.log",
+      "original_sha256": "6bf6de330f0bc03c2c9e9b33e4d1ca40e044f054df1cdd93c75304a06a57dc4f",
+      "retained_sha256": "6bf6de330f0bc03c2c9e9b33e4d1ca40e044f054df1cdd93c75304a06a57dc4f",
+      "original_bytes": 594,
+      "retained_bytes": 594,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/results/pilot-m1-h2-w1/BEFORE.json",
+      "retained_relative_path": "first-attempt/results/pilot-m1-h2-w1/BEFORE.json",
+      "original_sha256": "f2da49e34f75f6a6c58bbb85f15d8346f58a563f8ebec78c791deb57c518d555",
+      "retained_sha256": "328ae4305339c599f5467f2ef37f9a300fd93d15763944e75f09c844a78fbf16",
+      "original_bytes": 382,
+      "retained_bytes": 370,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/results/pilot-m1-h2-w1/SUMMARY.json",
+      "retained_relative_path": "first-attempt/results/pilot-m1-h2-w1/SUMMARY.json",
+      "original_sha256": "829f3f5261fcca62f3377a6ebb36b5c181dc630ea87cac0840f8d4256ded07f5",
+      "retained_sha256": "a91c5adde9e953ba186ca69ffe2a7413b96f74ba86988d6f1c14077caf6ff7b8",
+      "original_bytes": 847,
+      "retained_bytes": 835,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/results/pilot-m1-h2-w1/case-0.log",
+      "retained_relative_path": "first-attempt/results/pilot-m1-h2-w1/case-0.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retained_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "retained_bytes": 0,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/results/pilot-m1-h2-w1-cases.json",
+      "retained_relative_path": "first-attempt/results/pilot-m1-h2-w1-cases.json",
+      "original_sha256": "6738798b8c1117fcb9e6db9d0167a8359c1f9625e54ced1648adc1d64661e42e",
+      "retained_sha256": "6738798b8c1117fcb9e6db9d0167a8359c1f9625e54ced1648adc1d64661e42e",
+      "original_bytes": 463,
+      "retained_bytes": 463,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/results/pilot-m1-h2-w1.log",
+      "retained_relative_path": "first-attempt/results/pilot-m1-h2-w1.log",
+      "original_sha256": "7b23bf11b15015e03ca2eeea78f86ceb5b3c1d2b2b91f46c397717cd2980e9d4",
+      "retained_sha256": "7b23bf11b15015e03ca2eeea78f86ceb5b3c1d2b2b91f46c397717cd2980e9d4",
+      "original_bytes": 172,
+      "retained_bytes": 172,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/results/rust-toolchain-install.log",
+      "retained_relative_path": "first-attempt/results/rust-toolchain-install.log",
+      "original_sha256": "885e896ceb2e7aeea1324ccb76c8c6b241dabac37b6a16df086d0dd57c3749cf",
+      "retained_sha256": "885e896ceb2e7aeea1324ccb76c8c6b241dabac37b6a16df086d0dd57c3749cf",
+      "original_bytes": 1546,
+      "retained_bytes": 1546,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/results/rust-version.log",
+      "retained_relative_path": "first-attempt/results/rust-version.log",
+      "original_sha256": "ecda74ca828b18debf1624cb36209a5b844fb1e1c1905ffb3d51b56cc275f96f",
+      "retained_sha256": "ecda74ca828b18debf1624cb36209a5b844fb1e1c1905ffb3d51b56cc275f96f",
+      "original_bytes": 36,
+      "retained_bytes": 36,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/remote_profile.py",
+      "retained_relative_path": "first-attempt/remote_profile.py",
+      "original_sha256": "18e476e9f60d285ec0729fc9f85d3b4128b95d98c90d739aab323fc00b4aca6f",
+      "retained_sha256": "18e476e9f60d285ec0729fc9f85d3b4128b95d98c90d739aab323fc00b4aca6f",
+      "original_bytes": 9251,
+      "retained_bytes": 9251,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/remote_driver.py",
+      "retained_relative_path": "first-attempt/remote_driver.py",
+      "original_sha256": "dc0ba734ae09bab00301dd3b2a6bffaaaa96cfa0bdafd581d46809ee8174dc29",
+      "retained_sha256": "dc0ba734ae09bab00301dd3b2a6bffaaaa96cfa0bdafd581d46809ee8174dc29",
+      "original_bytes": 12162,
+      "retained_bytes": 12162,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/PILOT_CASES_EXAMPLE.json",
+      "retained_relative_path": "first-attempt/PILOT_CASES_EXAMPLE.json",
+      "original_sha256": "33600f37255c4923ba6c4ba8933be1c9819ef5e0c76152634c1ba65fa6efb636",
+      "retained_sha256": "33600f37255c4923ba6c4ba8933be1c9819ef5e0c76152634c1ba65fa6efb636",
+      "original_bytes": 923,
+      "retained_bytes": 923,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/SANITIZATION.json",
+      "retained_relative_path": "first-attempt/SANITIZATION.json",
+      "original_sha256": "9075ef51246b97883066015e000d71a581ae07d6033c5baefc575b61bde8156c",
+      "retained_sha256": "9075ef51246b97883066015e000d71a581ae07d6033c5baefc575b61bde8156c",
+      "original_bytes": 717,
+      "retained_bytes": 717,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/SUPERVISOR_RECEIPT.json",
+      "retained_relative_path": "first-attempt/SUPERVISOR_RECEIPT.json",
+      "original_sha256": "064020171d4b18b0f854c5c4c8bff551fae7f08757232e5d762140f0e675f006",
+      "retained_sha256": "2324c1201c4038a7823dba23d56eab6ce7689fe3426ad57cbf396f7e23eb0da5",
+      "original_bytes": 21925,
+      "retained_bytes": 20375,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/REMOTE_OUTPUT.txt",
+      "retained_relative_path": "first-attempt/REMOTE_OUTPUT.txt",
+      "original_sha256": "b9685255d536ecf292cff4acff51110e77679f016d39fbf623a39ef8150e473e",
+      "retained_sha256": "b9685255d536ecf292cff4acff51110e77679f016d39fbf623a39ef8150e473e",
+      "original_bytes": 8523,
+      "retained_bytes": 8523,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/BENCHMARK_RESULT.json",
+      "retained_relative_path": "first-attempt/BENCHMARK_RESULT.json",
+      "original_sha256": "3ff2a2c7119042b1ad8791240ad5f30abfa99c8cf9ad111436bee5e240c2a97f",
+      "retained_sha256": "3ff2a2c7119042b1ad8791240ad5f30abfa99c8cf9ad111436bee5e240c2a97f",
+      "original_bytes": 1291,
+      "retained_bytes": 1291,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/TIMINGS.csv",
+      "retained_relative_path": "first-attempt/TIMINGS.csv",
+      "original_sha256": "68f86b0ff8a9fc31ff1c7014dc9449c69205ea5dc984fe6eec71b9dc80c79618",
+      "retained_sha256": "68f86b0ff8a9fc31ff1c7014dc9449c69205ea5dc984fe6eec71b9dc80c79618",
+      "original_bytes": 203,
+      "retained_bytes": 203,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/progress.jsonl",
+      "retained_relative_path": "first-attempt/progress.jsonl",
+      "original_sha256": "c75e3f9abad6d6c18018eb55ea03a4de05237c98fdb7e0778458d389c1812d58",
+      "retained_sha256": "26ecd4de4fe7c30861fea13816b7ea5068a7da8a930ddfcc64901bce1f347eee",
+      "original_bytes": 14077,
+      "retained_bytes": 13218,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "first-attempt/SETUP_FAILURE_CORRECTION.json",
+      "retained_relative_path": "first-attempt/SETUP_FAILURE_CORRECTION.json",
+      "original_sha256": "9131ad3f8873e98f218f6a027fc43b58a3817e94ba55f32c0ae83608179138f6",
+      "retained_sha256": "7e411487d613837ee47497244c777eb6f38a7e10e6e4372351f5732e3348621d",
+      "original_bytes": 517,
+      "retained_bytes": 438,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/BINARY_BEFORE.json",
+      "retained_relative_path": "recovery-v2/results/BINARY_BEFORE.json",
+      "original_sha256": "6c6cc6c02b84d2b3e7cefd5bffd6ac7ba02d30e84fdc9d900adf5c3db601526b",
+      "retained_sha256": "6c6cc6c02b84d2b3e7cefd5bffd6ac7ba02d30e84fdc9d900adf5c3db601526b",
+      "original_bytes": 306,
+      "retained_bytes": 306,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/BUILD_PLAN.json",
+      "retained_relative_path": "recovery-v2/results/BUILD_PLAN.json",
+      "original_sha256": "dcea9d582331a10879a27801b575c0d31b9e94184de80c958186de9f8459bb2c",
+      "retained_sha256": "dcea9d582331a10879a27801b575c0d31b9e94184de80c958186de9f8459bb2c",
+      "original_bytes": 546,
+      "retained_bytes": 546,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/EARLY_CHILD_PREFLIGHT.json",
+      "retained_relative_path": "recovery-v2/results/EARLY_CHILD_PREFLIGHT.json",
+      "original_sha256": "54ff3339320e8e8ca879ef8b9f3376d1774b31925946367a0b1c81c0aa5f8b82",
+      "retained_sha256": "54ff3339320e8e8ca879ef8b9f3376d1774b31925946367a0b1c81c0aa5f8b82",
+      "original_bytes": 417,
+      "retained_bytes": 417,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/REMOTE_RECEIPT.json",
+      "retained_relative_path": "recovery-v2/results/REMOTE_RECEIPT.json",
+      "original_sha256": "3612fa35fd2ad65f088a549a50d0fd26acdff060fcdf44900fbfc8b65cbc0ffa",
+      "retained_sha256": "d8f171d7e9b19407efd727be2a9be426a6ee46ab45806ae1c2fede44d6546ddb",
+      "original_bytes": 146460,
+      "retained_bytes": 146412,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/benchmark.bin",
+      "retained_relative_path": "recovery-v2/results/benchmark.bin",
+      "original_sha256": "0293f3800f974774ec1304fd1b768de3102364efa8668f054d1d6a63c02f2e62",
+      "retained_sha256": "0293f3800f974774ec1304fd1b768de3102364efa8668f054d1d6a63c02f2e62",
+      "original_bytes": 19762616,
+      "retained_bytes": 19762616,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/compile.log",
+      "retained_relative_path": "recovery-v2/results/compile.log",
+      "original_sha256": "edc32f944ddc39fc8e79f387276b06876f67a0685f508967431efeec8c34bd35",
+      "retained_sha256": "edc32f944ddc39fc8e79f387276b06876f67a0685f508967431efeec8c34bd35",
+      "original_bytes": 56244,
+      "retained_bytes": 56244,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/cuda-version.log",
+      "retained_relative_path": "recovery-v2/results/cuda-version.log",
+      "original_sha256": "fc7ce0c80d28ed925fd490dc4e3915ce620fcf115f965189688c6f049243aad5",
+      "retained_sha256": "fc7ce0c80d28ed925fd490dc4e3915ce620fcf115f965189688c6f049243aad5",
+      "original_bytes": 211,
+      "retained_bytes": 211,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/detail-m2-h2-w1/BEFORE.json",
+      "retained_relative_path": "recovery-v2/results/detail-m2-h2-w1/BEFORE.json",
+      "original_sha256": "5182e5a920eb47a4bfaf10c1bfe3093c226e67f43801a82a50d93d383ae4ab3f",
+      "retained_sha256": "36318c98585a5a4195373e5aed84cf71a23e75595043d30495e76c528650425a",
+      "original_bytes": 382,
+      "retained_bytes": 370,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/detail-m2-h2-w1/DEPENDENCY_PREFLIGHT.json",
+      "retained_relative_path": "recovery-v2/results/detail-m2-h2-w1/DEPENDENCY_PREFLIGHT.json",
+      "original_sha256": "150b8e74afb65f173eba6531e5fcf26327d5aa985c0000878f76951768495892",
+      "retained_sha256": "150b8e74afb65f173eba6531e5fcf26327d5aa985c0000878f76951768495892",
+      "original_bytes": 742,
+      "retained_bytes": 742,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/detail-m2-h2-w1/RESULTS.jsonl",
+      "retained_relative_path": "recovery-v2/results/detail-m2-h2-w1/RESULTS.jsonl",
+      "original_sha256": "0a05074e01e596ff5427541fba25b78cfe2c719b26e58b6dfcd081f9be3425eb",
+      "retained_sha256": "0a05074e01e596ff5427541fba25b78cfe2c719b26e58b6dfcd081f9be3425eb",
+      "original_bytes": 6766,
+      "retained_bytes": 6766,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/detail-m2-h2-w1/SUMMARY.json",
+      "retained_relative_path": "recovery-v2/results/detail-m2-h2-w1/SUMMARY.json",
+      "original_sha256": "7f69bbefd295cd41cfd40a226c5a71bfb5066e4402ac89cccfb830779208e1e8",
+      "retained_sha256": "30daccf82fb43bc61c00adc594b2433a988bf6266236466433fe7ff489337b63",
+      "original_bytes": 9559,
+      "retained_bytes": 9547,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/detail-m2-h2-w1/case-0-endpoint.txt",
+      "retained_relative_path": "recovery-v2/results/detail-m2-h2-w1/case-0-endpoint.txt",
+      "original_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "retained_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "original_bytes": 427426,
+      "retained_bytes": 427426,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/detail-m2-h2-w1/case-0-process.json",
+      "retained_relative_path": "recovery-v2/results/detail-m2-h2-w1/case-0-process.json",
+      "original_sha256": "e1713da276942d8e97da20cf6d6e7e0c9b06fd4d8d8a2529a8b969ed84387f0d",
+      "retained_sha256": "e1713da276942d8e97da20cf6d6e7e0c9b06fd4d8d8a2529a8b969ed84387f0d",
+      "original_bytes": 640,
+      "retained_bytes": 640,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/detail-m2-h2-w1/case-0.log",
+      "retained_relative_path": "recovery-v2/results/detail-m2-h2-w1/case-0.log",
+      "original_sha256": "9f22d7598f13e18ebbae9d637ee453aec0523c68b37f96e0d7e6cd4ab4757f8e",
+      "retained_sha256": "9f22d7598f13e18ebbae9d637ee453aec0523c68b37f96e0d7e6cd4ab4757f8e",
+      "original_bytes": 1567,
+      "retained_bytes": 1567,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/detail-m2-h2-w1/case-1-endpoint.txt",
+      "retained_relative_path": "recovery-v2/results/detail-m2-h2-w1/case-1-endpoint.txt",
+      "original_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "retained_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "original_bytes": 427426,
+      "retained_bytes": 427426,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/detail-m2-h2-w1/case-1-process.json",
+      "retained_relative_path": "recovery-v2/results/detail-m2-h2-w1/case-1-process.json",
+      "original_sha256": "bf798e3feafe1de658e898a2c0628121790fb3dcc436ef23b98c222220ce06d1",
+      "retained_sha256": "bf798e3feafe1de658e898a2c0628121790fb3dcc436ef23b98c222220ce06d1",
+      "original_bytes": 641,
+      "retained_bytes": 641,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/detail-m2-h2-w1/case-1.log",
+      "retained_relative_path": "recovery-v2/results/detail-m2-h2-w1/case-1.log",
+      "original_sha256": "91b1c85b644890d7a7b1de91edb0daebb134fa70a56c3fccb388b84c4faf41af",
+      "retained_sha256": "91b1c85b644890d7a7b1de91edb0daebb134fa70a56c3fccb388b84c4faf41af",
+      "original_bytes": 1564,
+      "retained_bytes": 1564,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/detail-m2-h2-w1-cases.json",
+      "retained_relative_path": "recovery-v2/results/detail-m2-h2-w1-cases.json",
+      "original_sha256": "052addaa5eee9b50a6c68275446a12a578f6d7609cbcf9545887eadb8371f296",
+      "retained_sha256": "052addaa5eee9b50a6c68275446a12a578f6d7609cbcf9545887eadb8371f296",
+      "original_bytes": 309,
+      "retained_bytes": 309,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/detail-m2-h2-w1.log",
+      "retained_relative_path": "recovery-v2/results/detail-m2-h2-w1.log",
+      "original_sha256": "ffab6893bdd0cf0d2d1d3fd34d0b8e13db230000338dd0fff1303dfda1e0b4a2",
+      "retained_sha256": "ffab6893bdd0cf0d2d1d3fd34d0b8e13db230000338dd0fff1303dfda1e0b4a2",
+      "original_bytes": 515,
+      "retained_bytes": 515,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/driver-child-preflight.log",
+      "retained_relative_path": "recovery-v2/results/driver-child-preflight.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retained_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "retained_bytes": 0,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/driver-syntax-preflight.log",
+      "retained_relative_path": "recovery-v2/results/driver-syntax-preflight.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retained_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "retained_bytes": 0,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/gpu-census.log",
+      "retained_relative_path": "recovery-v2/results/gpu-census.log",
+      "original_sha256": "1c93649765a5d1226e6b0e104982908ff2bd5012e542fd43ed9bd4d097440762",
+      "retained_sha256": "1c93649765a5d1226e6b0e104982908ff2bd5012e542fd43ed9bd4d097440762",
+      "original_bytes": 37,
+      "retained_bytes": 37,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/locked-dependency-fetch.log",
+      "retained_relative_path": "recovery-v2/results/locked-dependency-fetch.log",
+      "original_sha256": "01cc355534a678a2016d5aa749fb858086abe5ffe1c1b23baeca1f16c2b25866",
+      "retained_sha256": "01cc355534a678a2016d5aa749fb858086abe5ffe1c1b23baeca1f16c2b25866",
+      "original_bytes": 594,
+      "retained_bytes": 594,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/pilot-m1-h2-w1/BEFORE.json",
+      "retained_relative_path": "recovery-v2/results/pilot-m1-h2-w1/BEFORE.json",
+      "original_sha256": "aa01dc2da3b5db89ca77a359d53518c513fa837ea3aa0b3237e8c2b2227fbb86",
+      "retained_sha256": "d9ea108acca62895cb0e00680c1fcad3e815d404d8c48eff541068e6c9848d84",
+      "original_bytes": 382,
+      "retained_bytes": 370,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/pilot-m1-h2-w1/DEPENDENCY_PREFLIGHT.json",
+      "retained_relative_path": "recovery-v2/results/pilot-m1-h2-w1/DEPENDENCY_PREFLIGHT.json",
+      "original_sha256": "49ac1a1c0ccc35486a2bcc9e61fe128541b0f4f1cd1ad2177508fddaa7796a27",
+      "retained_sha256": "49ac1a1c0ccc35486a2bcc9e61fe128541b0f4f1cd1ad2177508fddaa7796a27",
+      "original_bytes": 742,
+      "retained_bytes": 742,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/pilot-m1-h2-w1/RESULTS.jsonl",
+      "retained_relative_path": "recovery-v2/results/pilot-m1-h2-w1/RESULTS.jsonl",
+      "original_sha256": "03f9eb7fd071be036e22c7a75e15d4fb1802712306f8c843ca7b9c5cbde6c314",
+      "retained_sha256": "03f9eb7fd071be036e22c7a75e15d4fb1802712306f8c843ca7b9c5cbde6c314",
+      "original_bytes": 8345,
+      "retained_bytes": 8345,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/pilot-m1-h2-w1/SUMMARY.json",
+      "retained_relative_path": "recovery-v2/results/pilot-m1-h2-w1/SUMMARY.json",
+      "original_sha256": "bd293a7ac6608ed0778b4a23b45b686bef54a3a4729e0fb258f4a45074b45180",
+      "retained_sha256": "da2a4b0d47baf8123503a3c2952011c35314fb9e8225e956f5cbbc4d858c0504",
+      "original_bytes": 11563,
+      "retained_bytes": 11551,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/pilot-m1-h2-w1/case-0-endpoint.txt",
+      "retained_relative_path": "recovery-v2/results/pilot-m1-h2-w1/case-0-endpoint.txt",
+      "original_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737",
+      "retained_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737",
+      "original_bytes": 213745,
+      "retained_bytes": 213745,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/pilot-m1-h2-w1/case-0-process.json",
+      "retained_relative_path": "recovery-v2/results/pilot-m1-h2-w1/case-0-process.json",
+      "original_sha256": "e39c43272e5a82010eb865ee5d0207f17069388aa91990a5c809fe077c368797",
+      "retained_sha256": "e39c43272e5a82010eb865ee5d0207f17069388aa91990a5c809fe077c368797",
+      "original_bytes": 638,
+      "retained_bytes": 638,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/pilot-m1-h2-w1/case-0.log",
+      "retained_relative_path": "recovery-v2/results/pilot-m1-h2-w1/case-0.log",
+      "original_sha256": "fa67531f1d8feee282d952dd170aeb5bcd620b8c5c0394a655c845546a409187",
+      "retained_sha256": "fa67531f1d8feee282d952dd170aeb5bcd620b8c5c0394a655c845546a409187",
+      "original_bytes": 685,
+      "retained_bytes": 685,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/pilot-m1-h2-w1/case-1-endpoint.txt",
+      "retained_relative_path": "recovery-v2/results/pilot-m1-h2-w1/case-1-endpoint.txt",
+      "original_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737",
+      "retained_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737",
+      "original_bytes": 213745,
+      "retained_bytes": 213745,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/pilot-m1-h2-w1/case-1-process.json",
+      "retained_relative_path": "recovery-v2/results/pilot-m1-h2-w1/case-1-process.json",
+      "original_sha256": "3b98dcce8ad46dbf8693702622d9b343fc633f2def67c3d44f8a413f6c32c597",
+      "retained_sha256": "3b98dcce8ad46dbf8693702622d9b343fc633f2def67c3d44f8a413f6c32c597",
+      "original_bytes": 641,
+      "retained_bytes": 641,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/pilot-m1-h2-w1/case-1.log",
+      "retained_relative_path": "recovery-v2/results/pilot-m1-h2-w1/case-1.log",
+      "original_sha256": "8c67d5e2792592c9dc1a27ef63a02db065ad3e47d9c68fdae3171ceafcaca427",
+      "retained_sha256": "8c67d5e2792592c9dc1a27ef63a02db065ad3e47d9c68fdae3171ceafcaca427",
+      "original_bytes": 1547,
+      "retained_bytes": 1547,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/pilot-m1-h2-w1/case-2-endpoint.txt",
+      "retained_relative_path": "recovery-v2/results/pilot-m1-h2-w1/case-2-endpoint.txt",
+      "original_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737",
+      "retained_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737",
+      "original_bytes": 213745,
+      "retained_bytes": 213745,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/pilot-m1-h2-w1/case-2-process.json",
+      "retained_relative_path": "recovery-v2/results/pilot-m1-h2-w1/case-2-process.json",
+      "original_sha256": "20a91379c9c3bca65897ce36aaa2fa15dabee736f4d25bd2f2a77bc9d5fe2d2a",
+      "retained_sha256": "20a91379c9c3bca65897ce36aaa2fa15dabee736f4d25bd2f2a77bc9d5fe2d2a",
+      "original_bytes": 640,
+      "retained_bytes": 640,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/pilot-m1-h2-w1/case-2.log",
+      "retained_relative_path": "recovery-v2/results/pilot-m1-h2-w1/case-2.log",
+      "original_sha256": "fa264e8256e480d1228a8c6992f6164fc1c0c48ddc4f78758b3eb04df8484b7b",
+      "retained_sha256": "fa264e8256e480d1228a8c6992f6164fc1c0c48ddc4f78758b3eb04df8484b7b",
+      "original_bytes": 1544,
+      "retained_bytes": 1544,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/pilot-m1-h2-w1-cases.json",
+      "retained_relative_path": "recovery-v2/results/pilot-m1-h2-w1-cases.json",
+      "original_sha256": "6738798b8c1117fcb9e6db9d0167a8359c1f9625e54ced1648adc1d64661e42e",
+      "retained_sha256": "6738798b8c1117fcb9e6db9d0167a8359c1f9625e54ced1648adc1d64661e42e",
+      "original_bytes": 463,
+      "retained_bytes": 463,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/pilot-m1-h2-w1.log",
+      "retained_relative_path": "recovery-v2/results/pilot-m1-h2-w1.log",
+      "original_sha256": "6d739a08e18bcfaa630ccc712012a45dc352d3f961d990ccfc49e03066072fcd",
+      "retained_sha256": "6d739a08e18bcfaa630ccc712012a45dc352d3f961d990ccfc49e03066072fcd",
+      "original_bytes": 710,
+      "retained_bytes": 710,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/BEFORE.json",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/BEFORE.json",
+      "original_sha256": "1ca14d57f4988531bf8c8c15ddf167af30bc81ef0d229af44c88775af1904209",
+      "retained_sha256": "00717d59f74590f80ebc55a4d991fe5b30a5f15a688065035715c6206ff5e654",
+      "original_bytes": 382,
+      "retained_bytes": 370,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/DEPENDENCY_PREFLIGHT.json",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/DEPENDENCY_PREFLIGHT.json",
+      "original_sha256": "1fe183490c799c0eb12e20176a963e2e801ea62c56a4c514726d13fd3ca762de",
+      "retained_sha256": "1fe183490c799c0eb12e20176a963e2e801ea62c56a4c514726d13fd3ca762de",
+      "original_bytes": 742,
+      "retained_bytes": 742,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/RESULTS.jsonl",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/RESULTS.jsonl",
+      "original_sha256": "0d1a53bd5a225c533c1858a7b025dbf869edde28d945762fdfddc68bdcfdedc2",
+      "retained_sha256": "0d1a53bd5a225c533c1858a7b025dbf869edde28d945762fdfddc68bdcfdedc2",
+      "original_bytes": 16747,
+      "retained_bytes": 16747,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/SUMMARY.json",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/SUMMARY.json",
+      "original_sha256": "9ffb17f7b934ab4d4535d7d8dac436844736e97417242c555315206693c302a2",
+      "retained_sha256": "11e15d1a4bf0d2222951f4a5048368d1290de634fb7a62745eb0d2a69c5a39af",
+      "original_bytes": 22197,
+      "retained_bytes": 22185,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-0-endpoint.txt",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-0-endpoint.txt",
+      "original_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "retained_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "original_bytes": 427426,
+      "retained_bytes": 427426,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-0-process.json",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-0-process.json",
+      "original_sha256": "e24da800bb786c5102f6a04ac7fb0a42ffccafe2518c3fa4d723c90caec1d636",
+      "retained_sha256": "e24da800bb786c5102f6a04ac7fb0a42ffccafe2518c3fa4d723c90caec1d636",
+      "original_bytes": 638,
+      "retained_bytes": 638,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-0.log",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-0.log",
+      "original_sha256": "ffa81e7049832b6cf483f41368e3358030d0e2703e80b962c57f910192429972",
+      "retained_sha256": "ffa81e7049832b6cf483f41368e3358030d0e2703e80b962c57f910192429972",
+      "original_bytes": 691,
+      "retained_bytes": 691,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-1-endpoint.txt",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-1-endpoint.txt",
+      "original_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "retained_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "original_bytes": 427426,
+      "retained_bytes": 427426,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-1-process.json",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-1-process.json",
+      "original_sha256": "e6e453ec69b818bf1316ef7541e4cd433a47736cbaecb8dcf2d281cd16aca02e",
+      "retained_sha256": "e6e453ec69b818bf1316ef7541e4cd433a47736cbaecb8dcf2d281cd16aca02e",
+      "original_bytes": 640,
+      "retained_bytes": 640,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-1.log",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-1.log",
+      "original_sha256": "362d8ee71e481c6655c649acf0294e59e2a3062f313c3fcf0c467e8043608fba",
+      "retained_sha256": "362d8ee71e481c6655c649acf0294e59e2a3062f313c3fcf0c467e8043608fba",
+      "original_bytes": 1550,
+      "retained_bytes": 1550,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-2-endpoint.txt",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-2-endpoint.txt",
+      "original_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "retained_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "original_bytes": 427426,
+      "retained_bytes": 427426,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-2-process.json",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-2-process.json",
+      "original_sha256": "e456dd044a42c788fb3f0f21f025598b26abe893b68b8c6d70606aaf7a182dab",
+      "retained_sha256": "e456dd044a42c788fb3f0f21f025598b26abe893b68b8c6d70606aaf7a182dab",
+      "original_bytes": 641,
+      "retained_bytes": 641,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-2.log",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-2.log",
+      "original_sha256": "de880720e864577c38ab446be2de270fcb5ba629108f323e0f490c2671fcbf8e",
+      "retained_sha256": "de880720e864577c38ab446be2de270fcb5ba629108f323e0f490c2671fcbf8e",
+      "original_bytes": 1549,
+      "retained_bytes": 1549,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-3-endpoint.txt",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-3-endpoint.txt",
+      "original_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "retained_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "original_bytes": 427426,
+      "retained_bytes": 427426,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-3-process.json",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-3-process.json",
+      "original_sha256": "a3b1dfdda5925a211adc50c232df85f7dd53b77f78d680bce20fa0813cf0c577",
+      "retained_sha256": "a3b1dfdda5925a211adc50c232df85f7dd53b77f78d680bce20fa0813cf0c577",
+      "original_bytes": 641,
+      "retained_bytes": 641,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-3.log",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-3.log",
+      "original_sha256": "aab91a29ca59b0e4e008d4b69f4487a777d1e8b101a84377062eba3e4376d9f2",
+      "retained_sha256": "aab91a29ca59b0e4e008d4b69f4487a777d1e8b101a84377062eba3e4376d9f2",
+      "original_bytes": 1547,
+      "retained_bytes": 1547,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-4-endpoint.txt",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-4-endpoint.txt",
+      "original_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "retained_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "original_bytes": 427426,
+      "retained_bytes": 427426,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-4-process.json",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-4-process.json",
+      "original_sha256": "9ddd78a322b9e6b84e7c3340a896844aed7fbd0cf8daa8e75f2cd6af7e69a596",
+      "retained_sha256": "9ddd78a322b9e6b84e7c3340a896844aed7fbd0cf8daa8e75f2cd6af7e69a596",
+      "original_bytes": 640,
+      "retained_bytes": 640,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-4.log",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-4.log",
+      "original_sha256": "1386139ba4bc56d637886ee4ee81746c9a489ebaa1f7315b2b92f8a0f6318091",
+      "retained_sha256": "1386139ba4bc56d637886ee4ee81746c9a489ebaa1f7315b2b92f8a0f6318091",
+      "original_bytes": 1550,
+      "retained_bytes": 1550,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-5-endpoint.txt",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-5-endpoint.txt",
+      "original_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "retained_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "original_bytes": 427426,
+      "retained_bytes": 427426,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-5-process.json",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-5-process.json",
+      "original_sha256": "64d17507f03ec66efb8b45a2a30cf220f508aaa7aa776a6a58fcf94c1a51f0a8",
+      "retained_sha256": "64d17507f03ec66efb8b45a2a30cf220f508aaa7aa776a6a58fcf94c1a51f0a8",
+      "original_bytes": 638,
+      "retained_bytes": 638,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-5.log",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1/case-5.log",
+      "original_sha256": "88b8f2b22b21ce1fda0f3e798319fbdba334499948fc28726de4e81386a5dfa0",
+      "retained_sha256": "88b8f2b22b21ce1fda0f3e798319fbdba334499948fc28726de4e81386a5dfa0",
+      "original_bytes": 692,
+      "retained_bytes": 692,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1-cases.json",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1-cases.json",
+      "original_sha256": "2a5fe361b0f1f82df85db28562b68c6ae3a7f6607df9a7a73c83b9a9a68391cf",
+      "retained_sha256": "2a5fe361b0f1f82df85db28562b68c6ae3a7f6607df9a7a73c83b9a9a68391cf",
+      "original_bytes": 923,
+      "retained_bytes": 923,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/primary-m2-h2-w1.log",
+      "retained_relative_path": "recovery-v2/results/primary-m2-h2-w1.log",
+      "original_sha256": "3b7096917d188ff09f661c3bde4fc6b4ceabd5da62aca9c4a8b0f61122df1aa4",
+      "retained_sha256": "3b7096917d188ff09f661c3bde4fc6b4ceabd5da62aca9c4a8b0f61122df1aa4",
+      "original_bytes": 1305,
+      "retained_bytes": 1305,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/repeat-m1-h2-w1/BEFORE.json",
+      "retained_relative_path": "recovery-v2/results/repeat-m1-h2-w1/BEFORE.json",
+      "original_sha256": "f64fff07a3d1a101f05e4cb7360f0207f78a92842576f212cf293b5982a404be",
+      "retained_sha256": "3e10fbdfbbf62e669f0d196167c048d3ed45d69b12073a3810045c2d3f624f9b",
+      "original_bytes": 382,
+      "retained_bytes": 370,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/repeat-m1-h2-w1/DEPENDENCY_PREFLIGHT.json",
+      "retained_relative_path": "recovery-v2/results/repeat-m1-h2-w1/DEPENDENCY_PREFLIGHT.json",
+      "original_sha256": "cbea303bb3f149d9980a369de609aa005d282c5c4af2e115ea941c764dd137de",
+      "retained_sha256": "cbea303bb3f149d9980a369de609aa005d282c5c4af2e115ea941c764dd137de",
+      "original_bytes": 742,
+      "retained_bytes": 742,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/repeat-m1-h2-w1/RESULTS.jsonl",
+      "retained_relative_path": "recovery-v2/results/repeat-m1-h2-w1/RESULTS.jsonl",
+      "original_sha256": "5ed33e4a62666678299cb7364727611c9c4d209e194948382c37fdd2419e5bf1",
+      "retained_sha256": "5ed33e4a62666678299cb7364727611c9c4d209e194948382c37fdd2419e5bf1",
+      "original_bytes": 8346,
+      "retained_bytes": 8346,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/repeat-m1-h2-w1/SUMMARY.json",
+      "retained_relative_path": "recovery-v2/results/repeat-m1-h2-w1/SUMMARY.json",
+      "original_sha256": "a7cfbb65e00e2b402641c1934c714a39307d3d61108e2d5790f1f9d8d67d8441",
+      "retained_sha256": "6cd36f0ad811a3807eded7de43607390bf9aed844c11499e7e0c817aa5a265f0",
+      "original_bytes": 11564,
+      "retained_bytes": 11552,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/repeat-m1-h2-w1/case-0-endpoint.txt",
+      "retained_relative_path": "recovery-v2/results/repeat-m1-h2-w1/case-0-endpoint.txt",
+      "original_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737",
+      "retained_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737",
+      "original_bytes": 213745,
+      "retained_bytes": 213745,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/repeat-m1-h2-w1/case-0-process.json",
+      "retained_relative_path": "recovery-v2/results/repeat-m1-h2-w1/case-0-process.json",
+      "original_sha256": "34df78faa560625500f0c90c727e7a10cec15d70e9617766fb4bfde02799d6c7",
+      "retained_sha256": "34df78faa560625500f0c90c727e7a10cec15d70e9617766fb4bfde02799d6c7",
+      "original_bytes": 640,
+      "retained_bytes": 640,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/repeat-m1-h2-w1/case-0.log",
+      "retained_relative_path": "recovery-v2/results/repeat-m1-h2-w1/case-0.log",
+      "original_sha256": "e0ca95796db9fdfd873fa83304a73fae89d11e800658bdff7f869c01ba46853a",
+      "retained_sha256": "e0ca95796db9fdfd873fa83304a73fae89d11e800658bdff7f869c01ba46853a",
+      "original_bytes": 1544,
+      "retained_bytes": 1544,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/repeat-m1-h2-w1/case-1-endpoint.txt",
+      "retained_relative_path": "recovery-v2/results/repeat-m1-h2-w1/case-1-endpoint.txt",
+      "original_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737",
+      "retained_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737",
+      "original_bytes": 213745,
+      "retained_bytes": 213745,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/repeat-m1-h2-w1/case-1-process.json",
+      "retained_relative_path": "recovery-v2/results/repeat-m1-h2-w1/case-1-process.json",
+      "original_sha256": "d4a1ff019042569afde45f41f82e450d5114c9269cb7fb93b60e7dc0df807a9a",
+      "retained_sha256": "d4a1ff019042569afde45f41f82e450d5114c9269cb7fb93b60e7dc0df807a9a",
+      "original_bytes": 640,
+      "retained_bytes": 640,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/repeat-m1-h2-w1/case-1.log",
+      "retained_relative_path": "recovery-v2/results/repeat-m1-h2-w1/case-1.log",
+      "original_sha256": "389d415d7aa58bb1b664a9d69bad79a9fd172565096c9ff2eda8a58a1b073e64",
+      "retained_sha256": "389d415d7aa58bb1b664a9d69bad79a9fd172565096c9ff2eda8a58a1b073e64",
+      "original_bytes": 1544,
+      "retained_bytes": 1544,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/repeat-m1-h2-w1/case-2-endpoint.txt",
+      "retained_relative_path": "recovery-v2/results/repeat-m1-h2-w1/case-2-endpoint.txt",
+      "original_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737",
+      "retained_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737",
+      "original_bytes": 213745,
+      "retained_bytes": 213745,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/repeat-m1-h2-w1/case-2-process.json",
+      "retained_relative_path": "recovery-v2/results/repeat-m1-h2-w1/case-2-process.json",
+      "original_sha256": "3a7cd3e1c1e006d2bdb712264cc2d714c7665b0dff607df8457a0b445d5df6f3",
+      "retained_sha256": "3a7cd3e1c1e006d2bdb712264cc2d714c7665b0dff607df8457a0b445d5df6f3",
+      "original_bytes": 638,
+      "retained_bytes": 638,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/repeat-m1-h2-w1/case-2.log",
+      "retained_relative_path": "recovery-v2/results/repeat-m1-h2-w1/case-2.log",
+      "original_sha256": "34f1e4db0a159aa8817f39f5d3389a35dfcc9d4d151f413b349e939c0af5c7ca",
+      "retained_sha256": "34f1e4db0a159aa8817f39f5d3389a35dfcc9d4d151f413b349e939c0af5c7ca",
+      "original_bytes": 685,
+      "retained_bytes": 685,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/repeat-m1-h2-w1-cases.json",
+      "retained_relative_path": "recovery-v2/results/repeat-m1-h2-w1-cases.json",
+      "original_sha256": "dedab078944d3a4879b50402061e042113bb5e4a66ebee0a1d224916d9d1d450",
+      "retained_sha256": "dedab078944d3a4879b50402061e042113bb5e4a66ebee0a1d224916d9d1d450",
+      "original_bytes": 463,
+      "retained_bytes": 463,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/repeat-m1-h2-w1.log",
+      "retained_relative_path": "recovery-v2/results/repeat-m1-h2-w1.log",
+      "original_sha256": "440c2ad9b5e078fb0a6ebd93539dc8006e5654f000ffba4623a3cebef1c8f7d8",
+      "retained_sha256": "440c2ad9b5e078fb0a6ebd93539dc8006e5654f000ffba4623a3cebef1c8f7d8",
+      "original_bytes": 709,
+      "retained_bytes": 709,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/rust-toolchain-install.log",
+      "retained_relative_path": "recovery-v2/results/rust-toolchain-install.log",
+      "original_sha256": "885e896ceb2e7aeea1324ccb76c8c6b241dabac37b6a16df086d0dd57c3749cf",
+      "retained_sha256": "885e896ceb2e7aeea1324ccb76c8c6b241dabac37b6a16df086d0dd57c3749cf",
+      "original_bytes": 1546,
+      "retained_bytes": 1546,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/results/rust-version.log",
+      "retained_relative_path": "recovery-v2/results/rust-version.log",
+      "original_sha256": "ecda74ca828b18debf1624cb36209a5b844fb1e1c1905ffb3d51b56cc275f96f",
+      "retained_sha256": "ecda74ca828b18debf1624cb36209a5b844fb1e1c1905ffb3d51b56cc275f96f",
+      "original_bytes": 36,
+      "retained_bytes": 36,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/remote_profile.py",
+      "retained_relative_path": "recovery-v2/remote_profile.py",
+      "original_sha256": "5eb83b5b584177a330db3820fc0c86f60408b02fd80b4fe0a193a10421961700",
+      "retained_sha256": "5eb83b5b584177a330db3820fc0c86f60408b02fd80b4fe0a193a10421961700",
+      "original_bytes": 12146,
+      "retained_bytes": 12146,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/remote_driver.py",
+      "retained_relative_path": "recovery-v2/remote_driver.py",
+      "original_sha256": "0abab8ec0846b2bd423185d3a84b754892a07f92bd47ff42dd31c6bd9ee94164",
+      "retained_sha256": "0abab8ec0846b2bd423185d3a84b754892a07f92bd47ff42dd31c6bd9ee94164",
+      "original_bytes": 12651,
+      "retained_bytes": 12651,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/PILOT_CASES_EXAMPLE.json",
+      "retained_relative_path": "recovery-v2/PILOT_CASES_EXAMPLE.json",
+      "original_sha256": "33600f37255c4923ba6c4ba8933be1c9819ef5e0c76152634c1ba65fa6efb636",
+      "retained_sha256": "33600f37255c4923ba6c4ba8933be1c9819ef5e0c76152634c1ba65fa6efb636",
+      "original_bytes": 923,
+      "retained_bytes": 923,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/SANITIZATION.json",
+      "retained_relative_path": "recovery-v2/SANITIZATION.json",
+      "original_sha256": "597efa7da58a6d8bb1cafdb1431ae8d3ff41d11a8b734d53722dcb805dec9f15",
+      "retained_sha256": "597efa7da58a6d8bb1cafdb1431ae8d3ff41d11a8b734d53722dcb805dec9f15",
+      "original_bytes": 891,
+      "retained_bytes": 891,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/SUPERVISOR_RECEIPT.json",
+      "retained_relative_path": "recovery-v2/SUPERVISOR_RECEIPT.json",
+      "original_sha256": "9a0b49659a68830ae5719d5ae641bbee6607731b37d2fb48ea6354ea6a37d912",
+      "retained_sha256": "7db4ac06e82c9468b2b16122e7b550e434df28a7693f71e119222a59366841c6",
+      "original_bytes": 36671,
+      "retained_bytes": 34867,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/REMOTE_OUTPUT.txt",
+      "retained_relative_path": "recovery-v2/REMOTE_OUTPUT.txt",
+      "original_sha256": "4b628fc315256d3d30424b01e176d40377c706056a09afd6957c8dfd53ecada6",
+      "retained_sha256": "4b628fc315256d3d30424b01e176d40377c706056a09afd6957c8dfd53ecada6",
+      "original_bytes": 14789,
+      "retained_bytes": 14789,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/BENCHMARK_RESULT.json",
+      "retained_relative_path": "recovery-v2/BENCHMARK_RESULT.json",
+      "original_sha256": "8cb58d5f27550dafe44e9fd097ba2ba2c297e0c34543b56c06ea9d3b1c45ae1d",
+      "retained_sha256": "8cb58d5f27550dafe44e9fd097ba2ba2c297e0c34543b56c06ea9d3b1c45ae1d",
+      "original_bytes": 25835,
+      "retained_bytes": 25835,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/TIMINGS.csv",
+      "retained_relative_path": "recovery-v2/TIMINGS.csv",
+      "original_sha256": "bb27f8cd06810047f65fc0783686321d6092f2a8aea70098d8a50d2256d6ea9d",
+      "retained_sha256": "bb27f8cd06810047f65fc0783686321d6092f2a8aea70098d8a50d2256d6ea9d",
+      "original_bytes": 1549,
+      "retained_bytes": 1549,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/progress.jsonl",
+      "retained_relative_path": "recovery-v2/progress.jsonl",
+      "original_sha256": "35634e75a4aee6fa6a5eeb2841f421ef9672f7a32762ae054dc5da55e975efde",
+      "retained_sha256": "ccc133b586472c0d8be699fe8ce99d2bb2f6d0fb7973a73f676c6513ccdd341e",
+      "original_bytes": 24166,
+      "retained_bytes": 23140,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/child_measure.py",
+      "retained_relative_path": "recovery-v2/child_measure.py",
+      "original_sha256": "f5177a185419fa7c45cae68b662f894d4f33552b771a2b6130ccdcff75f3687b",
+      "retained_sha256": "f5177a185419fa7c45cae68b662f894d4f33552b771a2b6130ccdcff75f3687b",
+      "original_bytes": 1613,
+      "retained_bytes": 1613,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/LOCAL_CHILD_PREFLIGHT.json",
+      "retained_relative_path": "recovery-v2/LOCAL_CHILD_PREFLIGHT.json",
+      "original_sha256": "e3d51b9c3526f8eaac8e7c8b4e99452108d7c9b12e8c18f6782de3317c080569",
+      "retained_sha256": "e3d51b9c3526f8eaac8e7c8b4e99452108d7c9b12e8c18f6782de3317c080569",
+      "original_bytes": 425,
+      "retained_bytes": 425,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "recovery-v2/ORIGINAL_BOUND.json",
+      "retained_relative_path": "recovery-v2/ORIGINAL_BOUND.json",
+      "original_sha256": "9131ad3f8873e98f218f6a027fc43b58a3817e94ba55f32c0ae83608179138f6",
+      "retained_sha256": "7e411487d613837ee47497244c777eb6f38a7e10e6e4372351f5732e3348621d",
+      "original_bytes": 517,
+      "retained_bytes": 438,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    }
+  ],
+  "removed_field_paths": [
+    "approval_message",
+    "assignments",
+    "balance",
+    "eligible_gpus",
+    "events/[]/assignments",
+    "events/[]/balance",
+    "events/[]/eligible_gpus",
+    "events/[]/own_active",
+    "final_balance",
+    "original_starting_balance",
+    "own_active",
+    "starting_balance"
+  ],
+  "redaction": "absolute account balances, human approval-message identifier, GPU eligibility and original account/private runtime state fields removed; device UUIDs redacted; derived verified release facts and exact cumulative debit associations retained",
+  "excluded": [
+    "local authentication/allocation controllers",
+    "ownership endpoint and private CLI state/cache",
+    "original unredacted compressed results archives"
+  ],
+  "unchanged_scientific_bytes": "frozen source archive/map/patch, actual binary, all native case logs and full raw endpoints; verify original_sha256 equals retained_sha256 in corresponding rows",
+  "no_changes_to_original_evidence": true,
+  "no_runtime_or_numerical_execution": true
+}

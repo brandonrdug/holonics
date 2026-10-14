@@ -1,0 +1,111 @@
+{
+  "source_archive_sha256": "f3aa4bc3f8ca734b9118fd6f9c86628e70755c90ee38226d89f1aec00b6ee618",
+  "source_archive_bytes": 3620259,
+  "inputs": 437,
+  "manifest_sha256": "029b57201f8784a1b72661e937b4bf0e8c56f9790eb092a4de71234ffa4ad1a7",
+  "accepted_parent_manifest_sha256": "9cf8d1d7466e8de75b3da660b6db470a1518242e3e6ea9d65f28cdef8db70dbe",
+  "scope": "accepted native physical cohorts plus isolated five-file diagnostic/harness changes; all native source unchanged. No current live World or material-return drafts.",
+  "build": {
+    "command": [
+      "cargo",
+      "test",
+      "--release",
+      "--offline",
+      "-p",
+      "holonics-cuda",
+      "--lib",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "env": {
+      "CARGO_PROFILE_RELEASE_DEBUG": "0",
+      "CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS": "true",
+      "CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS": "true",
+      "CARGO_INCREMENTAL": "0",
+      "CARGO_NET_OFFLINE": "true"
+    },
+    "profile": "opt3,LTOtrue from Cargo.toml, assertions/overflowtrue; record any deliberate remote profile choice before building; no default kernel-only claim.",
+    "notes": "Rust stable toolchain and nvcc/libcuda needed; Cargo.lock exact. Offline requires dependency cache already available; runtime owner handles bounded setup. Do not upload local executable; compile for actual runtime.",
+    "local_receipt": {
+      "exit": 0,
+      "wall_ns": 160819635518,
+      "peak_bytes": 2526707712,
+      "threads": 2,
+      "unchanged": true,
+      "log_sha256": "50bf2d2b6934a61a5cda4a73731c9223d6feef8d78c6e7789a390d037e1d26ff"
+    }
+  },
+  "invoke": {
+    "filter": "hnn::conditional_columns::native_tests::cohort_profile::matched_physical_cohort_profile",
+    "flags": [
+      "--exact",
+      "--include-ignored",
+      "--test-threads=1",
+      "--nocapture"
+    ],
+    "env": {
+      "COHORT_PROFILE_ARM": "host|single|cohort",
+      "COHORT_PROFILE_MEMBERS": "positive native independent member count",
+      "COHORT_PROFILE_HOPS": "positive actual continuing supplied sections",
+      "COHORT_PROFILE_WIDTH": "1 or2 (24or96 columns)",
+      "COHORT_PROFILE_DETAIL": "0 primary,1 separate diagnostic only",
+      "COHORT_PROFILE_ENDPOINT": "unique result file path",
+      "RUST_TEST_THREADS": "1",
+      "RAYON_NUM_THREADS": "1"
+    }
+  },
+  "initial_cases": [
+    {
+      "arm": "host",
+      "members": 1,
+      "hops": 2,
+      "width": 1,
+      "detail": false
+    },
+    {
+      "arm": "single",
+      "members": 1,
+      "hops": 2,
+      "width": 1,
+      "detail": false
+    },
+    {
+      "arm": "cohort",
+      "members": 1,
+      "hops": 2,
+      "width": 1,
+      "detail": false
+    }
+  ],
+  "adaptive_ranges": [
+    "members1 ->2 ->4 ->8 at2hops/width1 if measured cost/memory warrant",
+    "hops1 and4 at measured feasible counts; longer only if original finite future/carrier admit",
+    "width2 (96columns versus24) at counts1/2/4 if scaling and remaining runtime budget warrant",
+    "two fresh-process repetitions for accepted grid, rotate arm order; one binary/source/profile for allarms",
+    "detail1 only a separate representative GPU singleton/cohort attribution; never mix with primary crossover"
+  ],
+  "parity": {
+    "required": "each grid/repetition raw endpoint bytes host==single==cohort; no reference/Checked backend inside GPU timing",
+    "local_host_preflight": {
+      "members": 1,
+      "hops": 2,
+      "width": 1,
+      "endpoint_bytes": 213745,
+      "endpoint_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737",
+      "status": "correctness only, external gaming contamination prevents local clean performance grade"
+    },
+    "reading": "Kept work compares its existing common len/reading; retained/cache-bit representation is excluded, all exact physical current/material/carry/recording/J/E and every returned section numeric reading retained."
+  },
+  "metrics": "PROFILE_RESULT primary setup/fork/Cardopen/cold+warm/fullconsumer/Cardfree/inclusive/whole spans, perhopwall, preformatVmHWM+VmRSS, actual contextfree/total samples; PROFILE_DEVICE stages/counters/inputbytes/resultbytes/wire+localbounds/wrapperprepare+execute/nativeafterimage. Exact integers only.",
+  "timing_caveat": "primary detail0 has no extra completion barrier. detail1 adds one synchronize to split graph-completion host wall and status/result transfers; not CUDA event elapsed time or pure kernel time. Keep attribution separate.",
+  "resource_protocol": "remote owner alone allocates/deallocates within root30min/5unit authorization. Read actual host/device capacity; derive ceilings/deadlines from first measured units/headroom, do not copy local caps to anotherGPU. Stop on forecast breach; preserve failures and originals. No paid runtime allocated by sender.",
+  "runtime_outputs": [
+    "original sourcebefore/after map and commands",
+    "compiler profile+binaryhash BEFORE invocation",
+    "raw percase log,clock,exit/RSS/cgroup ifavailable",
+    "raw endpoint files/hash/size",
+    "actual capacity/free+GPUprocess census",
+    "exact parity comparisons,measured/projected ratios",
+    "automatic release/deallocation receipt,including failure paths"
+  ]
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "arm": "cohort",
+    "members": 1,
+    "hops": 2,
+    "width": 1,
+    "detail": false,
+    "repetition": 1,
+    "unit_upper_ns": 15168828648
+  },
+  {
+    "arm": "single",
+    "members": 1,
+    "hops": 2,
+    "width": 1,
+    "detail": false,
+    "repetition": 1,
+    "unit_upper_ns": 15168828648
+  },
+  {
+    "arm": "host",
+    "members": 1,
+    "hops": 2,
+    "width": 1,
+    "detail": false,
+    "repetition": 1,
+    "unit_upper_ns": 15168828648
+  }
+]

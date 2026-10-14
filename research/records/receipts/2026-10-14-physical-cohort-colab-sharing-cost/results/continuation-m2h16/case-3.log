@@ -1,0 +1,24 @@
+
+running 1 test
+test hnn::conditional_columns::native_tests::cohort_profile::matched_physical_cohort_profile ... PROFILE_UNIT arm=cohort members=2 hop=1 elapsed_ns=375698096
+PROFILE_UNIT arm=cohort members=2 hop=2 elapsed_ns=92852423
+PROFILE_UNIT arm=cohort members=2 hop=3 elapsed_ns=92963648
+PROFILE_UNIT arm=cohort members=2 hop=4 elapsed_ns=93739806
+PROFILE_UNIT arm=cohort members=2 hop=5 elapsed_ns=93062531
+PROFILE_UNIT arm=cohort members=2 hop=6 elapsed_ns=92875925
+PROFILE_UNIT arm=cohort members=2 hop=7 elapsed_ns=92112577
+PROFILE_UNIT arm=cohort members=2 hop=8 elapsed_ns=94030067
+PROFILE_UNIT arm=cohort members=2 hop=9 elapsed_ns=94029957
+PROFILE_UNIT arm=cohort members=2 hop=10 elapsed_ns=92640421
+PROFILE_UNIT arm=cohort members=2 hop=11 elapsed_ns=92976365
+PROFILE_UNIT arm=cohort members=2 hop=12 elapsed_ns=93398148
+PROFILE_UNIT arm=cohort members=2 hop=13 elapsed_ns=93130219
+PROFILE_UNIT arm=cohort members=2 hop=14 elapsed_ns=93732152
+PROFILE_UNIT arm=cohort members=2 hop=15 elapsed_ns=94616442
+PROFILE_UNIT arm=cohort members=2 hop=16 elapsed_ns=94885076
+PROFILE_RESULT arm=cohort detail=false members=2 hops=16 width=1 parameters=24 states=74 ticks=3 setup_ns=88407451 fork_ns=753046 card_open_ns=160136354 consumer_ns=1776743853 cold_ns=375698096 warm_ns=1401045757 card_free_ns=59010272 inclusive_ns=2085050976 whole_ns=2090951103 hop_times=[375698096, 92852423, 92963648, 93739806, 93062531, 92875925, 92112577, 94030067, 94029957, 92640421, 92976365, 93398148, 93130219, 93732152, 94616442, 94885076] open_memory=Some((23455727616, 23659151360)) memory=[(23432658944, 23659151360), (23432658944, 23659151360), (23432658944, 23659151360), (23432658944, 23659151360), (23432658944, 23659151360), (23432658944, 23659151360), (23432658944, 23659151360), (23432658944, 23659151360), (23432658944, 23659151360), (23432658944, 23659151360), (23432658944, 23659151360), (23432658944, 23659151360), (23432658944, 23659151360), (23432658944, 23659151360), (23432658944, 23659151360), (23432658944, 23659151360)] VmHWM:	  162304 kB;VmRSS:	   62800 kB
+PROFILE_DEVICE completed=32 acknowledgements=16 wrapper_prepare_ns=243789292 wrapper_execute_ns=1022799667 native_after_image_ns=240758909 wire_bound_peak=8873472 local_bound_peak=5875200 stages=StageAccounting { preparations: 32, compilations: 1, law_reuses: 31, shared_law_reuses: 1, resident_builds: 1, resident_reuses: 15, operations_total: 4288192, levels_total: 3808, input_values_uploaded: 120160, input_bytes_uploaded: 10093440, prepare_ns: 243769701, descriptor_ns: 5249734, compile_ns: 191653320, lower_ns: 12963716, allocate_upload_ns: 2724895, capture_ns: 2985084, ingress_upload_ns: 4673779, execute_fetch_ns: 958176271, profile_detail: false, graph_completion_ns: 0, status_fetch_ns: 0, result_fetch_ns: 0, result_bytes_fetched: 10152960, decode_ns: 23202990, execute_ns: 1022787446 }
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 76 filtered out; finished in 2.10s
+

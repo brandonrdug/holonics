@@ -1,0 +1,1 @@
+PROFILE_TERMINAL {"outcome": "INCOMPLETE", "error": "[Errno 2] No such file or directory: '/usr/bin/time'", "source_binary_unchanged": true, "measured_wall_ns": 223419786}

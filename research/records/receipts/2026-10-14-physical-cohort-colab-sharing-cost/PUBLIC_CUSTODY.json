@@ -1,0 +1,1973 @@
+{
+  "original_to_retained": [
+    {
+      "original_relative_path": "handoff/COMPARABILITY.json",
+      "retained_relative_path": "inputs/COMPARABILITY.json",
+      "original_sha256": "45a799c976e4ce39e640abb0f80242db0484f7fc9469e19461d53e3a7cfcf0a4",
+      "retained_sha256": "45a799c976e4ce39e640abb0f80242db0484f7fc9469e19461d53e3a7cfcf0a4",
+      "original_bytes": 1235,
+      "retained_bytes": 1235,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "handoff/INDEX.tsv",
+      "retained_relative_path": "inputs/INDEX.tsv",
+      "original_sha256": "4e188601f91fb8dcaeb623067bc9f86e1c0fa55557433a804305f2689bdbd181",
+      "retained_sha256": "4e188601f91fb8dcaeb623067bc9f86e1c0fa55557433a804305f2689bdbd181",
+      "original_bytes": 1287,
+      "retained_bytes": 1287,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "handoff/PRIVATE_DIAGNOSTIC.patch",
+      "retained_relative_path": "inputs/PRIVATE_DIAGNOSTIC.patch",
+      "original_sha256": "8c9819e180445897badc975f674fcd1116b00407286b0de9d60e0a24872cdbfc",
+      "retained_sha256": "8c9819e180445897badc975f674fcd1116b00407286b0de9d60e0a24872cdbfc",
+      "original_bytes": 14447,
+      "retained_bytes": 14447,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "handoff/PROJECTION_PLAN.json",
+      "retained_relative_path": "inputs/PROJECTION_PLAN.json",
+      "original_sha256": "184fe19ed5b4c831c1e37542a36add6ab2f84e1bd1832d7baa17b283c0d984cb",
+      "retained_sha256": "184fe19ed5b4c831c1e37542a36add6ab2f84e1bd1832d7baa17b283c0d984cb",
+      "original_bytes": 2539,
+      "retained_bytes": 2539,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "handoff/README.md",
+      "retained_relative_path": "inputs/README.md",
+      "original_sha256": "2c8ee5f8186f8a71be05f66e49015260aafd5f0b06921201521c956e7ccfd8ff",
+      "retained_sha256": "2c8ee5f8186f8a71be05f66e49015260aafd5f0b06921201521c956e7ccfd8ff",
+      "original_bytes": 749,
+      "retained_bytes": 749,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "handoff/REMOTE_HANDOFF.json",
+      "retained_relative_path": "inputs/REMOTE_HANDOFF.json",
+      "original_sha256": "923af3cd574340ebe022430056b0934df5826fdb7bf7c05a41a75c0806791d36",
+      "retained_sha256": "923af3cd574340ebe022430056b0934df5826fdb7bf7c05a41a75c0806791d36",
+      "original_bytes": 5586,
+      "retained_bytes": 5586,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "handoff/SOURCE.sha256",
+      "retained_relative_path": "inputs/SOURCE.sha256",
+      "original_sha256": "e87105b6a7a58f3d76b510d46a2eaa85ddaa3bd68362bc599f23788032dcde78",
+      "retained_sha256": "e87105b6a7a58f3d76b510d46a2eaa85ddaa3bd68362bc599f23788032dcde78",
+      "original_bytes": 48493,
+      "retained_bytes": 48493,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "handoff/breadth-m4h2-cases.json",
+      "retained_relative_path": "inputs/breadth-m4h2-cases.json",
+      "original_sha256": "80ba678778d47fb59c42fcde34126e670569b8794e3c7180fbdd76d91fc062db",
+      "retained_sha256": "80ba678778d47fb59c42fcde34126e670569b8794e3c7180fbdd76d91fc062db",
+      "original_bytes": 923,
+      "retained_bytes": 923,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "handoff/bridge-m2h2-cases.json",
+      "retained_relative_path": "inputs/bridge-m2h2-cases.json",
+      "original_sha256": "e030e310bd3253b52ad4969be58db1444432ebcd4e97a74890c4651a51eb2af6",
+      "retained_sha256": "e030e310bd3253b52ad4969be58db1444432ebcd4e97a74890c4651a51eb2af6",
+      "original_bytes": 917,
+      "retained_bytes": 917,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "handoff/child_measure.py",
+      "retained_relative_path": "inputs/child_measure.py",
+      "original_sha256": "f5177a185419fa7c45cae68b662f894d4f33552b771a2b6130ccdcff75f3687b",
+      "retained_sha256": "f5177a185419fa7c45cae68b662f894d4f33552b771a2b6130ccdcff75f3687b",
+      "original_bytes": 1613,
+      "retained_bytes": 1613,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "handoff/continuation-m2h16-cases.json",
+      "retained_relative_path": "inputs/continuation-m2h16-cases.json",
+      "original_sha256": "f353df8a525e12fbbf83cb44901d3b464951f02fba97e1a119ebbaeaa37e817e",
+      "retained_sha256": "f353df8a525e12fbbf83cb44901d3b464951f02fba97e1a119ebbaeaa37e817e",
+      "original_bytes": 929,
+      "retained_bytes": 929,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "handoff/continuation-m2h8-cases.json",
+      "retained_relative_path": "inputs/continuation-m2h8-cases.json",
+      "original_sha256": "604ef328b5a86b4fd2f813b9b9a9fe001a3f15f66490596a526ace4bd4feb1e1",
+      "retained_sha256": "604ef328b5a86b4fd2f813b9b9a9fe001a3f15f66490596a526ace4bd4feb1e1",
+      "original_bytes": 923,
+      "retained_bytes": 923,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "handoff/optional-m2h4-cases.json",
+      "retained_relative_path": "inputs/optional-m2h4-cases.json",
+      "original_sha256": "884440d8c5d83f87fefd4cd7d4a02e974a9c049b42f94b5eb93ab0c736a15aa2",
+      "retained_sha256": "884440d8c5d83f87fefd4cd7d4a02e974a9c049b42f94b5eb93ab0c736a15aa2",
+      "original_bytes": 923,
+      "retained_bytes": 923,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "handoff/remote_profile.py",
+      "retained_relative_path": "inputs/remote_profile.py",
+      "original_sha256": "5eb83b5b584177a330db3820fc0c86f60408b02fd80b4fe0a193a10421961700",
+      "retained_sha256": "5eb83b5b584177a330db3820fc0c86f60408b02fd80b4fe0a193a10421961700",
+      "original_bytes": 12146,
+      "retained_bytes": 12146,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "handoff/source.tar.gz",
+      "retained_relative_path": "inputs/source.tar.gz",
+      "original_sha256": "6c600917df175cb88f9306c9ec536d1a536fa9daab48ec06f3d208b2787605da",
+      "retained_sha256": "6c600917df175cb88f9306c9ec536d1a536fa9daab48ec06f3d208b2787605da",
+      "original_bytes": 3623391,
+      "retained_bytes": 3623391,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/BINARY_BEFORE.json",
+      "retained_relative_path": "results/BINARY_BEFORE.json",
+      "original_sha256": "e9fb57998a3b69afe2525f3884c623e7de5fab218f4180dcb1ccb16506b76376",
+      "retained_sha256": "e9fb57998a3b69afe2525f3884c623e7de5fab218f4180dcb1ccb16506b76376",
+      "original_bytes": 306,
+      "retained_bytes": 306,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/BUILD_PLAN.json",
+      "retained_relative_path": "results/BUILD_PLAN.json",
+      "original_sha256": "d6cf6a3f1a23d38a104e5d6f071ba10a43f4b43027a3cc403f34cebf2e968452",
+      "retained_sha256": "d6cf6a3f1a23d38a104e5d6f071ba10a43f4b43027a3cc403f34cebf2e968452",
+      "original_bytes": 546,
+      "retained_bytes": 546,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/EARLY_CHILD_PREFLIGHT.json",
+      "retained_relative_path": "results/EARLY_CHILD_PREFLIGHT.json",
+      "original_sha256": "c6902fc89597b9c5d5ada4ae7919185bf24e7e5ad74dabe31ee8934c6a53a155",
+      "retained_sha256": "c6902fc89597b9c5d5ada4ae7919185bf24e7e5ad74dabe31ee8934c6a53a155",
+      "original_bytes": 417,
+      "retained_bytes": 417,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/REMOTE_RECEIPT.json",
+      "retained_relative_path": "results/REMOTE_RECEIPT.json",
+      "original_sha256": "21d023c173504503a41ceec5ec6c1529b475ce2321fb4446e357d9d7a4eb4e64",
+      "retained_sha256": "843ffcaa1058d64b79a5a032d8c4ff68e3df890454223b8dbbdbafef363b2b0a",
+      "original_bytes": 277999,
+      "retained_bytes": 277927,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "results/benchmark.bin",
+      "retained_relative_path": "results/benchmark.bin",
+      "original_sha256": "549c25a1e856d80a22b98e519c6d004dd59bd61e657617eef77dedc6c8d0257f",
+      "retained_sha256": "549c25a1e856d80a22b98e519c6d004dd59bd61e657617eef77dedc6c8d0257f",
+      "original_bytes": 19785352,
+      "retained_bytes": 19785352,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/BEFORE.json",
+      "retained_relative_path": "results/breadth-m4h2/BEFORE.json",
+      "original_sha256": "5d5a1f8678d6f987dc41c97f9cc3a81e95a91ca7ebe24d0aeaf0115b0320cf3c",
+      "retained_sha256": "baecb85300b4a52d2de0f747c92379817706e2a070174f78fa2b3a00348bcae5",
+      "original_bytes": 382,
+      "retained_bytes": 370,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/DEPENDENCY_PREFLIGHT.json",
+      "retained_relative_path": "results/breadth-m4h2/DEPENDENCY_PREFLIGHT.json",
+      "original_sha256": "781eb3ef4150cda101f3c09df6accfa94eeb6d2f23044aca260109abea9d3fc8",
+      "retained_sha256": "781eb3ef4150cda101f3c09df6accfa94eeb6d2f23044aca260109abea9d3fc8",
+      "original_bytes": 742,
+      "retained_bytes": 742,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/RESULTS.jsonl",
+      "retained_relative_path": "results/breadth-m4h2/RESULTS.jsonl",
+      "original_sha256": "0a897b9adb6833ab5e0ce6dc18c9457391537d3d25ea258eec6e269c0ec4c248",
+      "retained_sha256": "0a897b9adb6833ab5e0ce6dc18c9457391537d3d25ea258eec6e269c0ec4c248",
+      "original_bytes": 16924,
+      "retained_bytes": 16924,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/SUMMARY.json",
+      "retained_relative_path": "results/breadth-m4h2/SUMMARY.json",
+      "original_sha256": "6c67a1591b884ab8bad670a9e466a5cdff8a1b238f6b48f45395a7883ad63af9",
+      "retained_sha256": "3d34107a8b76798334a3e4bb07cddc487597d0f2291b36ae39945c06d749efad",
+      "original_bytes": 22413,
+      "retained_bytes": 22401,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/case-0-endpoint.txt",
+      "retained_relative_path": "results/breadth-m4h2/case-0-endpoint.txt",
+      "original_sha256": "916ac3af594c8d62b61f6bdb84800d1f719cfa6743689845d1452f34a8fe3f9f",
+      "retained_sha256": "916ac3af594c8d62b61f6bdb84800d1f719cfa6743689845d1452f34a8fe3f9f",
+      "original_bytes": 854878,
+      "retained_bytes": 854878,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/case-0-process.json",
+      "retained_relative_path": "results/breadth-m4h2/case-0-process.json",
+      "original_sha256": "61711d7fb24dd3371e9d891dcf71287d5c0e25db34c514c9fbe6a59c43c2df12",
+      "retained_sha256": "61711d7fb24dd3371e9d891dcf71287d5c0e25db34c514c9fbe6a59c43c2df12",
+      "original_bytes": 638,
+      "retained_bytes": 638,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/case-0.log",
+      "retained_relative_path": "results/breadth-m4h2/case-0.log",
+      "original_sha256": "c6b0a045f06b930c1c3d2aef2fc886650777fa44c31aa692efbdb1ba309a696d",
+      "retained_sha256": "c6b0a045f06b930c1c3d2aef2fc886650777fa44c31aa692efbdb1ba309a696d",
+      "original_bytes": 691,
+      "retained_bytes": 691,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/case-1-endpoint.txt",
+      "retained_relative_path": "results/breadth-m4h2/case-1-endpoint.txt",
+      "original_sha256": "916ac3af594c8d62b61f6bdb84800d1f719cfa6743689845d1452f34a8fe3f9f",
+      "retained_sha256": "916ac3af594c8d62b61f6bdb84800d1f719cfa6743689845d1452f34a8fe3f9f",
+      "original_bytes": 854878,
+      "retained_bytes": 854878,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/case-1-process.json",
+      "retained_relative_path": "results/breadth-m4h2/case-1-process.json",
+      "original_sha256": "c5757140951697fc44733f0ee312369304ce57fbc1aa1e766a973c5375a74629",
+      "retained_sha256": "c5757140951697fc44733f0ee312369304ce57fbc1aa1e766a973c5375a74629",
+      "original_bytes": 641,
+      "retained_bytes": 641,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/case-1.log",
+      "retained_relative_path": "results/breadth-m4h2/case-1.log",
+      "original_sha256": "5a125e271dd30c61f8c9abc437bb9f584ce308258a9dfaeb5ed92b827029db01",
+      "retained_sha256": "5a125e271dd30c61f8c9abc437bb9f584ce308258a9dfaeb5ed92b827029db01",
+      "original_bytes": 1579,
+      "retained_bytes": 1579,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/case-2-endpoint.txt",
+      "retained_relative_path": "results/breadth-m4h2/case-2-endpoint.txt",
+      "original_sha256": "916ac3af594c8d62b61f6bdb84800d1f719cfa6743689845d1452f34a8fe3f9f",
+      "retained_sha256": "916ac3af594c8d62b61f6bdb84800d1f719cfa6743689845d1452f34a8fe3f9f",
+      "original_bytes": 854878,
+      "retained_bytes": 854878,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/case-2-process.json",
+      "retained_relative_path": "results/breadth-m4h2/case-2-process.json",
+      "original_sha256": "3ec786899d16ced876d6e23b77b98fbd5eee486bc704a22775692ff3ecc78fa9",
+      "retained_sha256": "3ec786899d16ced876d6e23b77b98fbd5eee486bc704a22775692ff3ecc78fa9",
+      "original_bytes": 640,
+      "retained_bytes": 640,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/case-2.log",
+      "retained_relative_path": "results/breadth-m4h2/case-2.log",
+      "original_sha256": "19027d40d572b91159239fea1db99e6b27ce8a9ae00cd4cad2f577d1c3ce44dd",
+      "retained_sha256": "19027d40d572b91159239fea1db99e6b27ce8a9ae00cd4cad2f577d1c3ce44dd",
+      "original_bytes": 1577,
+      "retained_bytes": 1577,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/case-3-endpoint.txt",
+      "retained_relative_path": "results/breadth-m4h2/case-3-endpoint.txt",
+      "original_sha256": "916ac3af594c8d62b61f6bdb84800d1f719cfa6743689845d1452f34a8fe3f9f",
+      "retained_sha256": "916ac3af594c8d62b61f6bdb84800d1f719cfa6743689845d1452f34a8fe3f9f",
+      "original_bytes": 854878,
+      "retained_bytes": 854878,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/case-3-process.json",
+      "retained_relative_path": "results/breadth-m4h2/case-3-process.json",
+      "original_sha256": "5d3c838c34d8d397a5b49796003ea87cb6059dff93d4d752bae228fb6fb7392f",
+      "retained_sha256": "5d3c838c34d8d397a5b49796003ea87cb6059dff93d4d752bae228fb6fb7392f",
+      "original_bytes": 640,
+      "retained_bytes": 640,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/case-3.log",
+      "retained_relative_path": "results/breadth-m4h2/case-3.log",
+      "original_sha256": "ef73ace23c2b42aa12974fe9923e9e8aedf32cacbe2e2f8db8891fbba74a3f46",
+      "retained_sha256": "ef73ace23c2b42aa12974fe9923e9e8aedf32cacbe2e2f8db8891fbba74a3f46",
+      "original_bytes": 1577,
+      "retained_bytes": 1577,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/case-4-endpoint.txt",
+      "retained_relative_path": "results/breadth-m4h2/case-4-endpoint.txt",
+      "original_sha256": "916ac3af594c8d62b61f6bdb84800d1f719cfa6743689845d1452f34a8fe3f9f",
+      "retained_sha256": "916ac3af594c8d62b61f6bdb84800d1f719cfa6743689845d1452f34a8fe3f9f",
+      "original_bytes": 854878,
+      "retained_bytes": 854878,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/case-4-process.json",
+      "retained_relative_path": "results/breadth-m4h2/case-4-process.json",
+      "original_sha256": "98294142f7285e556dc4228fa1f7682287d9c7db36e2f73fd0a92d3259fdb3a0",
+      "retained_sha256": "98294142f7285e556dc4228fa1f7682287d9c7db36e2f73fd0a92d3259fdb3a0",
+      "original_bytes": 641,
+      "retained_bytes": 641,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/case-4.log",
+      "retained_relative_path": "results/breadth-m4h2/case-4.log",
+      "original_sha256": "090b6e9100984d6ae5ddba4c90e6d5e295aa1c628ebea5d5fe36d184ba5f5511",
+      "retained_sha256": "090b6e9100984d6ae5ddba4c90e6d5e295aa1c628ebea5d5fe36d184ba5f5511",
+      "original_bytes": 1579,
+      "retained_bytes": 1579,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/case-5-endpoint.txt",
+      "retained_relative_path": "results/breadth-m4h2/case-5-endpoint.txt",
+      "original_sha256": "916ac3af594c8d62b61f6bdb84800d1f719cfa6743689845d1452f34a8fe3f9f",
+      "retained_sha256": "916ac3af594c8d62b61f6bdb84800d1f719cfa6743689845d1452f34a8fe3f9f",
+      "original_bytes": 854878,
+      "retained_bytes": 854878,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/case-5-process.json",
+      "retained_relative_path": "results/breadth-m4h2/case-5-process.json",
+      "original_sha256": "d80c43249b4c729d05e3cbc3e7cc4b5774e3a25ccbfa4968d6937221593bca91",
+      "retained_sha256": "d80c43249b4c729d05e3cbc3e7cc4b5774e3a25ccbfa4968d6937221593bca91",
+      "original_bytes": 638,
+      "retained_bytes": 638,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2/case-5.log",
+      "retained_relative_path": "results/breadth-m4h2/case-5.log",
+      "original_sha256": "d4087af79969174f09178d40ad91f9905c5293f12ec94dee3dbf9e4af9385c77",
+      "retained_sha256": "d4087af79969174f09178d40ad91f9905c5293f12ec94dee3dbf9e4af9385c77",
+      "original_bytes": 691,
+      "retained_bytes": 691,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2-cases.json",
+      "retained_relative_path": "results/breadth-m4h2-cases.json",
+      "original_sha256": "80ba678778d47fb59c42fcde34126e670569b8794e3c7180fbdd76d91fc062db",
+      "retained_sha256": "80ba678778d47fb59c42fcde34126e670569b8794e3c7180fbdd76d91fc062db",
+      "original_bytes": 923,
+      "retained_bytes": 923,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/breadth-m4h2.log",
+      "retained_relative_path": "results/breadth-m4h2.log",
+      "original_sha256": "10a64340b0df1a2208496f7b69c17cd1e7dce2f316a7130a9bcd59be545d2848",
+      "retained_sha256": "10a64340b0df1a2208496f7b69c17cd1e7dce2f316a7130a9bcd59be545d2848",
+      "original_bytes": 1305,
+      "retained_bytes": 1305,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/BEFORE.json",
+      "retained_relative_path": "results/bridge-m2h2/BEFORE.json",
+      "original_sha256": "132f705327f7ba05a6ad2a25f976392f4787e0c9f221b4c274ba78037dadc5bf",
+      "retained_sha256": "5bb97506968d1a2c8c5b991aa7cee40f08c642d5acaec4d350beb90069b475ca",
+      "original_bytes": 382,
+      "retained_bytes": 370,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/DEPENDENCY_PREFLIGHT.json",
+      "retained_relative_path": "results/bridge-m2h2/DEPENDENCY_PREFLIGHT.json",
+      "original_sha256": "c471c9ced8ccef48e0c23a7f251058808c04202dc738989ee133869aeedf1cd4",
+      "retained_sha256": "c471c9ced8ccef48e0c23a7f251058808c04202dc738989ee133869aeedf1cd4",
+      "original_bytes": 742,
+      "retained_bytes": 742,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/RESULTS.jsonl",
+      "retained_relative_path": "results/bridge-m2h2/RESULTS.jsonl",
+      "original_sha256": "4880af0ebceeefe03886a7f62e877af306cb3a3962fad7243147a266346452fe",
+      "retained_sha256": "4880af0ebceeefe03886a7f62e877af306cb3a3962fad7243147a266346452fe",
+      "original_bytes": 16862,
+      "retained_bytes": 16862,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/SUMMARY.json",
+      "retained_relative_path": "results/bridge-m2h2/SUMMARY.json",
+      "original_sha256": "43835b7cbd8004d0a1da1f2c49ca2b67521f0e38e2127b8d331bf204d0c1969e",
+      "retained_sha256": "0fdfe097cb657a8e0ace48957c939872f9c721436170e23f50e06122d5709888",
+      "original_bytes": 22352,
+      "retained_bytes": 22340,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/case-0-endpoint.txt",
+      "retained_relative_path": "results/bridge-m2h2/case-0-endpoint.txt",
+      "original_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "retained_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "original_bytes": 427426,
+      "retained_bytes": 427426,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/case-0-process.json",
+      "retained_relative_path": "results/bridge-m2h2/case-0-process.json",
+      "original_sha256": "e6c9d4a4a2ed1f57f1bbee3416e01022ef864ee4f20235d97223c7fc60302576",
+      "retained_sha256": "e6c9d4a4a2ed1f57f1bbee3416e01022ef864ee4f20235d97223c7fc60302576",
+      "original_bytes": 638,
+      "retained_bytes": 638,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/case-0.log",
+      "retained_relative_path": "results/bridge-m2h2/case-0.log",
+      "original_sha256": "f11cbe59a213047e1fef3be0f43888f44aa048fb17f8e9ff33dbdb422bf4b916",
+      "retained_sha256": "f11cbe59a213047e1fef3be0f43888f44aa048fb17f8e9ff33dbdb422bf4b916",
+      "original_bytes": 690,
+      "retained_bytes": 690,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/case-1-endpoint.txt",
+      "retained_relative_path": "results/bridge-m2h2/case-1-endpoint.txt",
+      "original_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "retained_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "original_bytes": 427426,
+      "retained_bytes": 427426,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/case-1-process.json",
+      "retained_relative_path": "results/bridge-m2h2/case-1-process.json",
+      "original_sha256": "53a6e240bc1ec937560ed1d40f099ffab134b3326ca5dcf739e54a79d56661ad",
+      "retained_sha256": "53a6e240bc1ec937560ed1d40f099ffab134b3326ca5dcf739e54a79d56661ad",
+      "original_bytes": 641,
+      "retained_bytes": 641,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/case-1.log",
+      "retained_relative_path": "results/bridge-m2h2/case-1.log",
+      "original_sha256": "edf269bb231bfc14b3612a91816eb4a92e649bc9c56d9c78e3e6889956914113",
+      "retained_sha256": "edf269bb231bfc14b3612a91816eb4a92e649bc9c56d9c78e3e6889956914113",
+      "original_bytes": 1575,
+      "retained_bytes": 1575,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/case-2-endpoint.txt",
+      "retained_relative_path": "results/bridge-m2h2/case-2-endpoint.txt",
+      "original_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "retained_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "original_bytes": 427426,
+      "retained_bytes": 427426,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/case-2-process.json",
+      "retained_relative_path": "results/bridge-m2h2/case-2-process.json",
+      "original_sha256": "f00fb8517d4d355135a9f29759e0ffe02efcabbdeb76d86d166f48eeb989193b",
+      "retained_sha256": "f00fb8517d4d355135a9f29759e0ffe02efcabbdeb76d86d166f48eeb989193b",
+      "original_bytes": 640,
+      "retained_bytes": 640,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/case-2.log",
+      "retained_relative_path": "results/bridge-m2h2/case-2.log",
+      "original_sha256": "8ff751d8a97e472ceb2fb64b7ce0596808b05ac11824df84af8529e89e0c1004",
+      "retained_sha256": "8ff751d8a97e472ceb2fb64b7ce0596808b05ac11824df84af8529e89e0c1004",
+      "original_bytes": 1569,
+      "retained_bytes": 1569,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/case-3-endpoint.txt",
+      "retained_relative_path": "results/bridge-m2h2/case-3-endpoint.txt",
+      "original_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "retained_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "original_bytes": 427426,
+      "retained_bytes": 427426,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/case-3-process.json",
+      "retained_relative_path": "results/bridge-m2h2/case-3-process.json",
+      "original_sha256": "532efd0b573907a141136f4ee6ee206d9cd5a4a7276fe22c9966b259a41679c3",
+      "retained_sha256": "532efd0b573907a141136f4ee6ee206d9cd5a4a7276fe22c9966b259a41679c3",
+      "original_bytes": 640,
+      "retained_bytes": 640,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/case-3.log",
+      "retained_relative_path": "results/bridge-m2h2/case-3.log",
+      "original_sha256": "e41f1069fca276a6ad19ec90889539ce8134a6044c5d11ecf633be615facc114",
+      "retained_sha256": "e41f1069fca276a6ad19ec90889539ce8134a6044c5d11ecf633be615facc114",
+      "original_bytes": 1569,
+      "retained_bytes": 1569,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/case-4-endpoint.txt",
+      "retained_relative_path": "results/bridge-m2h2/case-4-endpoint.txt",
+      "original_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "retained_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "original_bytes": 427426,
+      "retained_bytes": 427426,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/case-4-process.json",
+      "retained_relative_path": "results/bridge-m2h2/case-4-process.json",
+      "original_sha256": "e6c5d75a1a2cd5ffcb1e41cd6957bf0231bdf3c861ef84d1ed96c32a67e59399",
+      "retained_sha256": "e6c5d75a1a2cd5ffcb1e41cd6957bf0231bdf3c861ef84d1ed96c32a67e59399",
+      "original_bytes": 640,
+      "retained_bytes": 640,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/case-4.log",
+      "retained_relative_path": "results/bridge-m2h2/case-4.log",
+      "original_sha256": "c38c8573a384273b5e2c9b9fac911b17bdb7c782ee52384a19b1a14b01a6eed2",
+      "retained_sha256": "c38c8573a384273b5e2c9b9fac911b17bdb7c782ee52384a19b1a14b01a6eed2",
+      "original_bytes": 1572,
+      "retained_bytes": 1572,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/case-5-endpoint.txt",
+      "retained_relative_path": "results/bridge-m2h2/case-5-endpoint.txt",
+      "original_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "retained_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "original_bytes": 427426,
+      "retained_bytes": 427426,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/case-5-process.json",
+      "retained_relative_path": "results/bridge-m2h2/case-5-process.json",
+      "original_sha256": "77381b5dd9bbfe63532f2c28048dce94c1d61bd6126451eb0f8d4f18c6a00821",
+      "retained_sha256": "77381b5dd9bbfe63532f2c28048dce94c1d61bd6126451eb0f8d4f18c6a00821",
+      "original_bytes": 638,
+      "retained_bytes": 638,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2/case-5.log",
+      "retained_relative_path": "results/bridge-m2h2/case-5.log",
+      "original_sha256": "bdc0ae80c4288c75c3e8073974a3256fe1bc5338a6ed5bf5559c8732b672a671",
+      "retained_sha256": "bdc0ae80c4288c75c3e8073974a3256fe1bc5338a6ed5bf5559c8732b672a671",
+      "original_bytes": 691,
+      "retained_bytes": 691,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2-cases.json",
+      "retained_relative_path": "results/bridge-m2h2-cases.json",
+      "original_sha256": "e030e310bd3253b52ad4969be58db1444432ebcd4e97a74890c4651a51eb2af6",
+      "retained_sha256": "e030e310bd3253b52ad4969be58db1444432ebcd4e97a74890c4651a51eb2af6",
+      "original_bytes": 917,
+      "retained_bytes": 917,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/bridge-m2h2.log",
+      "retained_relative_path": "results/bridge-m2h2.log",
+      "original_sha256": "8f5c049b3ab3b6aea58620fc33221173c315e984efa3201ef2188b4edc3b93e2",
+      "retained_sha256": "8f5c049b3ab3b6aea58620fc33221173c315e984efa3201ef2188b4edc3b93e2",
+      "original_bytes": 1303,
+      "retained_bytes": 1303,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/compile.log",
+      "retained_relative_path": "results/compile.log",
+      "original_sha256": "5c9e707bcad2bf28a0e627e87b1278bb62917c2c7ac746057a10c2760350012e",
+      "retained_sha256": "5c9e707bcad2bf28a0e627e87b1278bb62917c2c7ac746057a10c2760350012e",
+      "original_bytes": 56244,
+      "retained_bytes": 56244,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/BEFORE.json",
+      "retained_relative_path": "results/continuation-m2h16/BEFORE.json",
+      "original_sha256": "0c05807fdc3080e63e82a3296defdb950206eb886a58e97fdbb3337329bf0e23",
+      "retained_sha256": "803b8dcac9ac0fd133c13f094e553fa3c1486a99a585c098e4530937d9b957fd",
+      "original_bytes": 382,
+      "retained_bytes": 370,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/DEPENDENCY_PREFLIGHT.json",
+      "retained_relative_path": "results/continuation-m2h16/DEPENDENCY_PREFLIGHT.json",
+      "original_sha256": "7f9d33d0474ce074051de1ffa3ca5f984d2b545893acaf63044c83dfff4448d2",
+      "retained_sha256": "7f9d33d0474ce074051de1ffa3ca5f984d2b545893acaf63044c83dfff4448d2",
+      "original_bytes": 742,
+      "retained_bytes": 742,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/RESULTS.jsonl",
+      "retained_relative_path": "results/continuation-m2h16/RESULTS.jsonl",
+      "original_sha256": "938a80867ca1fa6ab234831f8ab7b44eafaec98a40efddeb2ba96ba4049126f8",
+      "retained_sha256": "938a80867ca1fa6ab234831f8ab7b44eafaec98a40efddeb2ba96ba4049126f8",
+      "original_bytes": 19584,
+      "retained_bytes": 19584,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/SUMMARY.json",
+      "retained_relative_path": "results/continuation-m2h16/SUMMARY.json",
+      "original_sha256": "f43f8f007828543694f05eb1f12d208887fd6cb015096b950fc73cd4255fa0c0",
+      "retained_sha256": "ba6d0ff3cb76e3faa8c923cf530bbb755e1f2818788f2d51f9be70cddd128751",
+      "original_bytes": 28491,
+      "retained_bytes": 28479,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/case-0-endpoint.txt",
+      "retained_relative_path": "results/continuation-m2h16/case-0-endpoint.txt",
+      "original_sha256": "ae527edad504513cb618c24048b84aa2079449deef8b62b04e2ebb5cebc9a8eb",
+      "retained_sha256": "ae527edad504513cb618c24048b84aa2079449deef8b62b04e2ebb5cebc9a8eb",
+      "original_bytes": 938471,
+      "retained_bytes": 938471,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/case-0-process.json",
+      "retained_relative_path": "results/continuation-m2h16/case-0-process.json",
+      "original_sha256": "44e4cb3e448c302a33c8903e574c2e5e7d74def493e2399fa8d32a50bdb94122",
+      "retained_sha256": "44e4cb3e448c302a33c8903e574c2e5e7d74def493e2399fa8d32a50bdb94122",
+      "original_bytes": 639,
+      "retained_bytes": 639,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/case-0.log",
+      "retained_relative_path": "results/continuation-m2h16/case-0.log",
+      "original_sha256": "ad83c61f000ee8fcb0b58e4f9a49b16405b2e3257f83f70d88bc75c66fbe0a7f",
+      "retained_sha256": "ad83c61f000ee8fcb0b58e4f9a49b16405b2e3257f83f70d88bc75c66fbe0a7f",
+      "original_bytes": 1683,
+      "retained_bytes": 1683,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/case-1-endpoint.txt",
+      "retained_relative_path": "results/continuation-m2h16/case-1-endpoint.txt",
+      "original_sha256": "ae527edad504513cb618c24048b84aa2079449deef8b62b04e2ebb5cebc9a8eb",
+      "retained_sha256": "ae527edad504513cb618c24048b84aa2079449deef8b62b04e2ebb5cebc9a8eb",
+      "original_bytes": 938471,
+      "retained_bytes": 938471,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/case-1-process.json",
+      "retained_relative_path": "results/continuation-m2h16/case-1-process.json",
+      "original_sha256": "ea27e1fb41e799a0e4b2e6c33b662bf9b51d6e02117d4af6afe3b051bb871656",
+      "retained_sha256": "ea27e1fb41e799a0e4b2e6c33b662bf9b51d6e02117d4af6afe3b051bb871656",
+      "original_bytes": 641,
+      "retained_bytes": 641,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/case-1.log",
+      "retained_relative_path": "results/continuation-m2h16/case-1.log",
+      "original_sha256": "f4f7b4f00e93efb3c136b2f3befc450a4a451de98e1676f55da33e1853b1d046",
+      "retained_sha256": "f4f7b4f00e93efb3c136b2f3befc450a4a451de98e1676f55da33e1853b1d046",
+      "original_bytes": 3000,
+      "retained_bytes": 3000,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/case-2-endpoint.txt",
+      "retained_relative_path": "results/continuation-m2h16/case-2-endpoint.txt",
+      "original_sha256": "ae527edad504513cb618c24048b84aa2079449deef8b62b04e2ebb5cebc9a8eb",
+      "retained_sha256": "ae527edad504513cb618c24048b84aa2079449deef8b62b04e2ebb5cebc9a8eb",
+      "original_bytes": 938471,
+      "retained_bytes": 938471,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/case-2-process.json",
+      "retained_relative_path": "results/continuation-m2h16/case-2-process.json",
+      "original_sha256": "6daec7be4aa89c261c5945bf094cb97e85744e6021ac4d44f192b52ecdb981bd",
+      "retained_sha256": "6daec7be4aa89c261c5945bf094cb97e85744e6021ac4d44f192b52ecdb981bd",
+      "original_bytes": 641,
+      "retained_bytes": 641,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/case-2.log",
+      "retained_relative_path": "results/continuation-m2h16/case-2.log",
+      "original_sha256": "b2a66411628e72aebdc46d215168cd82fb5df4b8e902404e3ef3900c82646d9d",
+      "retained_sha256": "b2a66411628e72aebdc46d215168cd82fb5df4b8e902404e3ef3900c82646d9d",
+      "original_bytes": 2970,
+      "retained_bytes": 2970,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/case-3-endpoint.txt",
+      "retained_relative_path": "results/continuation-m2h16/case-3-endpoint.txt",
+      "original_sha256": "ae527edad504513cb618c24048b84aa2079449deef8b62b04e2ebb5cebc9a8eb",
+      "retained_sha256": "ae527edad504513cb618c24048b84aa2079449deef8b62b04e2ebb5cebc9a8eb",
+      "original_bytes": 938471,
+      "retained_bytes": 938471,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/case-3-process.json",
+      "retained_relative_path": "results/continuation-m2h16/case-3-process.json",
+      "original_sha256": "455b5abe06b609ed574d70d87d0c0ae87aebb3dbdcd38a626626ed51fb97a8cb",
+      "retained_sha256": "455b5abe06b609ed574d70d87d0c0ae87aebb3dbdcd38a626626ed51fb97a8cb",
+      "original_bytes": 641,
+      "retained_bytes": 641,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/case-3.log",
+      "retained_relative_path": "results/continuation-m2h16/case-3.log",
+      "original_sha256": "92a0325bf02a56c54ac3f0784230efe7b10498295ded74dc96c5b36b1c4dd300",
+      "retained_sha256": "92a0325bf02a56c54ac3f0784230efe7b10498295ded74dc96c5b36b1c4dd300",
+      "original_bytes": 2970,
+      "retained_bytes": 2970,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/case-4-endpoint.txt",
+      "retained_relative_path": "results/continuation-m2h16/case-4-endpoint.txt",
+      "original_sha256": "ae527edad504513cb618c24048b84aa2079449deef8b62b04e2ebb5cebc9a8eb",
+      "retained_sha256": "ae527edad504513cb618c24048b84aa2079449deef8b62b04e2ebb5cebc9a8eb",
+      "original_bytes": 938471,
+      "retained_bytes": 938471,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/case-4-process.json",
+      "retained_relative_path": "results/continuation-m2h16/case-4-process.json",
+      "original_sha256": "12ffac02cef0b22edff7bdb2ae1810171c660b65d921833b6ebc328b8ab0d4df",
+      "retained_sha256": "12ffac02cef0b22edff7bdb2ae1810171c660b65d921833b6ebc328b8ab0d4df",
+      "original_bytes": 641,
+      "retained_bytes": 641,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/case-4.log",
+      "retained_relative_path": "results/continuation-m2h16/case-4.log",
+      "original_sha256": "df16c5d2dc461fa6fa31b592a80b9d44927c800a630c57637591f9feec1f9960",
+      "retained_sha256": "df16c5d2dc461fa6fa31b592a80b9d44927c800a630c57637591f9feec1f9960",
+      "original_bytes": 3000,
+      "retained_bytes": 3000,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/case-5-endpoint.txt",
+      "retained_relative_path": "results/continuation-m2h16/case-5-endpoint.txt",
+      "original_sha256": "ae527edad504513cb618c24048b84aa2079449deef8b62b04e2ebb5cebc9a8eb",
+      "retained_sha256": "ae527edad504513cb618c24048b84aa2079449deef8b62b04e2ebb5cebc9a8eb",
+      "original_bytes": 938471,
+      "retained_bytes": 938471,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/case-5-process.json",
+      "retained_relative_path": "results/continuation-m2h16/case-5-process.json",
+      "original_sha256": "932e2639e2e31ddb5454bb8160932c623608c8f23e2df2dce5073a7f2c749535",
+      "retained_sha256": "932e2639e2e31ddb5454bb8160932c623608c8f23e2df2dce5073a7f2c749535",
+      "original_bytes": 639,
+      "retained_bytes": 639,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16/case-5.log",
+      "retained_relative_path": "results/continuation-m2h16/case-5.log",
+      "original_sha256": "197e6dd113a49b6af5ddb93fa64c3039035a7eafa98035a899fc6eb25b115106",
+      "retained_sha256": "197e6dd113a49b6af5ddb93fa64c3039035a7eafa98035a899fc6eb25b115106",
+      "original_bytes": 1683,
+      "retained_bytes": 1683,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16-cases.json",
+      "retained_relative_path": "results/continuation-m2h16-cases.json",
+      "original_sha256": "f353df8a525e12fbbf83cb44901d3b464951f02fba97e1a119ebbaeaa37e817e",
+      "retained_sha256": "f353df8a525e12fbbf83cb44901d3b464951f02fba97e1a119ebbaeaa37e817e",
+      "original_bytes": 929,
+      "retained_bytes": 929,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h16.log",
+      "retained_relative_path": "results/continuation-m2h16.log",
+      "original_sha256": "4cdb7567f47aa9359af10b7fa816538c1eac83a11a2c74f479b77138aa5d6722",
+      "retained_sha256": "4cdb7567f47aa9359af10b7fa816538c1eac83a11a2c74f479b77138aa5d6722",
+      "original_bytes": 1314,
+      "retained_bytes": 1314,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/BEFORE.json",
+      "retained_relative_path": "results/continuation-m2h8/BEFORE.json",
+      "original_sha256": "b151cab22945fe1dbe8f0e058fd578f2b241b7b2497e08bb3f151d951b842621",
+      "retained_sha256": "081b976b40d9cd838b25ceffa694b061054c3d09b10da3eea6601c7431b139dd",
+      "original_bytes": 382,
+      "retained_bytes": 370,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/DEPENDENCY_PREFLIGHT.json",
+      "retained_relative_path": "results/continuation-m2h8/DEPENDENCY_PREFLIGHT.json",
+      "original_sha256": "0b9bbef3a5708c86766ccf96567faa967ae2ad6f6d2e36f20cd3e974b3cdff7e",
+      "retained_sha256": "0b9bbef3a5708c86766ccf96567faa967ae2ad6f6d2e36f20cd3e974b3cdff7e",
+      "original_bytes": 742,
+      "retained_bytes": 742,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/RESULTS.jsonl",
+      "retained_relative_path": "results/continuation-m2h8/RESULTS.jsonl",
+      "original_sha256": "c0fc835afc9ed59205824400e9dfaed4be010eaeb2189c8deeca640ca4cd8945",
+      "retained_sha256": "c0fc835afc9ed59205824400e9dfaed4be010eaeb2189c8deeca640ca4cd8945",
+      "original_bytes": 18091,
+      "retained_bytes": 18091,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/SUMMARY.json",
+      "retained_relative_path": "results/continuation-m2h8/SUMMARY.json",
+      "original_sha256": "2e33b6674bf898889dcf6890ce39988ff6508784abee3eb1145b731b0c8b2700",
+      "retained_sha256": "0bf0ec1259ee40eab354f499578887e0c64fdc244fd899baf3d1fd8218282559",
+      "original_bytes": 25044,
+      "retained_bytes": 25032,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/case-0-endpoint.txt",
+      "retained_relative_path": "results/continuation-m2h8/case-0-endpoint.txt",
+      "original_sha256": "6df5ea73fe42970af167d19e219569b23a9b8dd3243f14f2991678e58c731d0f",
+      "retained_sha256": "6df5ea73fe42970af167d19e219569b23a9b8dd3243f14f2991678e58c731d0f",
+      "original_bytes": 646507,
+      "retained_bytes": 646507,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/case-0-process.json",
+      "retained_relative_path": "results/continuation-m2h8/case-0-process.json",
+      "original_sha256": "af5a8fde37cc191c4bc8a9de6cbb5282a41ca85d25cbf82ad14c7e2134ba17b4",
+      "retained_sha256": "af5a8fde37cc191c4bc8a9de6cbb5282a41ca85d25cbf82ad14c7e2134ba17b4",
+      "original_bytes": 639,
+      "retained_bytes": 639,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/case-0.log",
+      "retained_relative_path": "results/continuation-m2h8/case-0.log",
+      "original_sha256": "89c42fc963531075f532b9c6ac02f5fce02a5eae87e6db4638ceab52bf5666a6",
+      "retained_sha256": "89c42fc963531075f532b9c6ac02f5fce02a5eae87e6db4638ceab52bf5666a6",
+      "original_bytes": 1113,
+      "retained_bytes": 1113,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/case-1-endpoint.txt",
+      "retained_relative_path": "results/continuation-m2h8/case-1-endpoint.txt",
+      "original_sha256": "6df5ea73fe42970af167d19e219569b23a9b8dd3243f14f2991678e58c731d0f",
+      "retained_sha256": "6df5ea73fe42970af167d19e219569b23a9b8dd3243f14f2991678e58c731d0f",
+      "original_bytes": 646507,
+      "retained_bytes": 646507,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/case-1-process.json",
+      "retained_relative_path": "results/continuation-m2h8/case-1-process.json",
+      "original_sha256": "820df69cce53dd938a4c42ca90cf07ef2986ce2f0bfac0f10e19fbbb01f11f3c",
+      "retained_sha256": "820df69cce53dd938a4c42ca90cf07ef2986ce2f0bfac0f10e19fbbb01f11f3c",
+      "original_bytes": 641,
+      "retained_bytes": 641,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/case-1.log",
+      "retained_relative_path": "results/continuation-m2h8/case-1.log",
+      "original_sha256": "f11f205f11033a359177db418b7dafb8a0e70466516edc534e3abd5e469cd0ab",
+      "retained_sha256": "f11f205f11033a359177db418b7dafb8a0e70466516edc534e3abd5e469cd0ab",
+      "original_bytes": 2185,
+      "retained_bytes": 2185,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/case-2-endpoint.txt",
+      "retained_relative_path": "results/continuation-m2h8/case-2-endpoint.txt",
+      "original_sha256": "6df5ea73fe42970af167d19e219569b23a9b8dd3243f14f2991678e58c731d0f",
+      "retained_sha256": "6df5ea73fe42970af167d19e219569b23a9b8dd3243f14f2991678e58c731d0f",
+      "original_bytes": 646507,
+      "retained_bytes": 646507,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/case-2-process.json",
+      "retained_relative_path": "results/continuation-m2h8/case-2-process.json",
+      "original_sha256": "fc560688ad1a70bb81ee9d390cb5ef39fbfd99f8d8f7fff6c0b26140d992cf78",
+      "retained_sha256": "fc560688ad1a70bb81ee9d390cb5ef39fbfd99f8d8f7fff6c0b26140d992cf78",
+      "original_bytes": 641,
+      "retained_bytes": 641,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/case-2.log",
+      "retained_relative_path": "results/continuation-m2h8/case-2.log",
+      "original_sha256": "f326eeb70eb693894f9f99903f5fdaf300fba00c9e5e14f8c9e09a1f0608a168",
+      "retained_sha256": "f326eeb70eb693894f9f99903f5fdaf300fba00c9e5e14f8c9e09a1f0608a168",
+      "original_bytes": 2170,
+      "retained_bytes": 2170,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/case-3-endpoint.txt",
+      "retained_relative_path": "results/continuation-m2h8/case-3-endpoint.txt",
+      "original_sha256": "6df5ea73fe42970af167d19e219569b23a9b8dd3243f14f2991678e58c731d0f",
+      "retained_sha256": "6df5ea73fe42970af167d19e219569b23a9b8dd3243f14f2991678e58c731d0f",
+      "original_bytes": 646507,
+      "retained_bytes": 646507,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/case-3-process.json",
+      "retained_relative_path": "results/continuation-m2h8/case-3-process.json",
+      "original_sha256": "92ba14a0f025d851aca00703a1d92912b8550061042ec34d32e94d72c8fbd08f",
+      "retained_sha256": "92ba14a0f025d851aca00703a1d92912b8550061042ec34d32e94d72c8fbd08f",
+      "original_bytes": 641,
+      "retained_bytes": 641,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/case-3.log",
+      "retained_relative_path": "results/continuation-m2h8/case-3.log",
+      "original_sha256": "83b663671a57b0b1d09d38fbb468406e84b74889de743a1a241d8b0e2bac21e8",
+      "retained_sha256": "83b663671a57b0b1d09d38fbb468406e84b74889de743a1a241d8b0e2bac21e8",
+      "original_bytes": 2170,
+      "retained_bytes": 2170,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/case-4-endpoint.txt",
+      "retained_relative_path": "results/continuation-m2h8/case-4-endpoint.txt",
+      "original_sha256": "6df5ea73fe42970af167d19e219569b23a9b8dd3243f14f2991678e58c731d0f",
+      "retained_sha256": "6df5ea73fe42970af167d19e219569b23a9b8dd3243f14f2991678e58c731d0f",
+      "original_bytes": 646507,
+      "retained_bytes": 646507,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/case-4-process.json",
+      "retained_relative_path": "results/continuation-m2h8/case-4-process.json",
+      "original_sha256": "c3915a0aada7e0e8921c13dfa28f73a0528b2f27c30874e388a1a3e4dac050d5",
+      "retained_sha256": "c3915a0aada7e0e8921c13dfa28f73a0528b2f27c30874e388a1a3e4dac050d5",
+      "original_bytes": 641,
+      "retained_bytes": 641,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/case-4.log",
+      "retained_relative_path": "results/continuation-m2h8/case-4.log",
+      "original_sha256": "b8f380130f8c46fd76d05bfb16f8a6eaa7a51cfdff1e42f50b272cf64008a6d4",
+      "retained_sha256": "b8f380130f8c46fd76d05bfb16f8a6eaa7a51cfdff1e42f50b272cf64008a6d4",
+      "original_bytes": 2185,
+      "retained_bytes": 2185,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/case-5-endpoint.txt",
+      "retained_relative_path": "results/continuation-m2h8/case-5-endpoint.txt",
+      "original_sha256": "6df5ea73fe42970af167d19e219569b23a9b8dd3243f14f2991678e58c731d0f",
+      "retained_sha256": "6df5ea73fe42970af167d19e219569b23a9b8dd3243f14f2991678e58c731d0f",
+      "original_bytes": 646507,
+      "retained_bytes": 646507,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/case-5-process.json",
+      "retained_relative_path": "results/continuation-m2h8/case-5-process.json",
+      "original_sha256": "83ed6072117ab12fcb3e4a539cea68a109cd3dfa5ec779ece9f539488b8e7fcb",
+      "retained_sha256": "83ed6072117ab12fcb3e4a539cea68a109cd3dfa5ec779ece9f539488b8e7fcb",
+      "original_bytes": 639,
+      "retained_bytes": 639,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8/case-5.log",
+      "retained_relative_path": "results/continuation-m2h8/case-5.log",
+      "original_sha256": "3396e4bf6a69029a970e966756eb96b343343f5f40510b0b5a9d7fb112bf00da",
+      "retained_sha256": "3396e4bf6a69029a970e966756eb96b343343f5f40510b0b5a9d7fb112bf00da",
+      "original_bytes": 1114,
+      "retained_bytes": 1114,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8-cases.json",
+      "retained_relative_path": "results/continuation-m2h8-cases.json",
+      "original_sha256": "604ef328b5a86b4fd2f813b9b9a9fe001a3f15f66490596a526ace4bd4feb1e1",
+      "retained_sha256": "604ef328b5a86b4fd2f813b9b9a9fe001a3f15f66490596a526ace4bd4feb1e1",
+      "original_bytes": 923,
+      "retained_bytes": 923,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/continuation-m2h8.log",
+      "retained_relative_path": "results/continuation-m2h8.log",
+      "original_sha256": "2ce6b7d9f33fef0d74af514fc833e58bb4477df9d51a48eceb057ddc552d72a2",
+      "retained_sha256": "2ce6b7d9f33fef0d74af514fc833e58bb4477df9d51a48eceb057ddc552d72a2",
+      "original_bytes": 1307,
+      "retained_bytes": 1307,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/cuda-version.log",
+      "retained_relative_path": "results/cuda-version.log",
+      "original_sha256": "fc7ce0c80d28ed925fd490dc4e3915ce620fcf115f965189688c6f049243aad5",
+      "retained_sha256": "fc7ce0c80d28ed925fd490dc4e3915ce620fcf115f965189688c6f049243aad5",
+      "original_bytes": 211,
+      "retained_bytes": 211,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/detail-m4h2/BEFORE.json",
+      "retained_relative_path": "results/detail-m4h2/BEFORE.json",
+      "original_sha256": "922448dbc3546befa785d518fb0bcf873598f31856d4ea7d21fc0285f31514c3",
+      "retained_sha256": "fc61e18e311b1593b71aa691731fc0f13d92767fb63fe208373e85608f8a4cb5",
+      "original_bytes": 382,
+      "retained_bytes": 370,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "results/detail-m4h2/DEPENDENCY_PREFLIGHT.json",
+      "retained_relative_path": "results/detail-m4h2/DEPENDENCY_PREFLIGHT.json",
+      "original_sha256": "8686df7e8b5fff452187e2d2d49fe734fd8a4bd61bf92c3d33706c5bd9102774",
+      "retained_sha256": "8686df7e8b5fff452187e2d2d49fe734fd8a4bd61bf92c3d33706c5bd9102774",
+      "original_bytes": 742,
+      "retained_bytes": 742,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/detail-m4h2/RESULTS.jsonl",
+      "retained_relative_path": "results/detail-m4h2/RESULTS.jsonl",
+      "original_sha256": "b3d423fa9b8aebd8d4726c76d5008ac31973bd3cf9df351fda8a6be0c31fb847",
+      "retained_sha256": "b3d423fa9b8aebd8d4726c76d5008ac31973bd3cf9df351fda8a6be0c31fb847",
+      "original_bytes": 6864,
+      "retained_bytes": 6864,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/detail-m4h2/SUMMARY.json",
+      "retained_relative_path": "results/detail-m4h2/SUMMARY.json",
+      "original_sha256": "81b1ad55a13d29c8291b427f44ee8c8a1a4ef39cbfd22845fe7d5b78cb6a838c",
+      "retained_sha256": "aaf337d8e17c504b28e8c3e8033c04b45815665c9c13e8c75b51c09fa615cf39",
+      "original_bytes": 9677,
+      "retained_bytes": 9665,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "results/detail-m4h2/case-0-endpoint.txt",
+      "retained_relative_path": "results/detail-m4h2/case-0-endpoint.txt",
+      "original_sha256": "916ac3af594c8d62b61f6bdb84800d1f719cfa6743689845d1452f34a8fe3f9f",
+      "retained_sha256": "916ac3af594c8d62b61f6bdb84800d1f719cfa6743689845d1452f34a8fe3f9f",
+      "original_bytes": 854878,
+      "retained_bytes": 854878,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/detail-m4h2/case-0-process.json",
+      "retained_relative_path": "results/detail-m4h2/case-0-process.json",
+      "original_sha256": "11e594e8bdae3d6ba3080fbf042f32b3a5d25033e4c388335d19dbf092dd8d8f",
+      "retained_sha256": "11e594e8bdae3d6ba3080fbf042f32b3a5d25033e4c388335d19dbf092dd8d8f",
+      "original_bytes": 641,
+      "retained_bytes": 641,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/detail-m4h2/case-0.log",
+      "retained_relative_path": "results/detail-m4h2/case-0.log",
+      "original_sha256": "c253815e3d5c37ee026c688c21bf23b131541c13843d41daa95c6282b5477945",
+      "retained_sha256": "c253815e3d5c37ee026c688c21bf23b131541c13843d41daa95c6282b5477945",
+      "original_bytes": 1596,
+      "retained_bytes": 1596,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/detail-m4h2/case-1-endpoint.txt",
+      "retained_relative_path": "results/detail-m4h2/case-1-endpoint.txt",
+      "original_sha256": "916ac3af594c8d62b61f6bdb84800d1f719cfa6743689845d1452f34a8fe3f9f",
+      "retained_sha256": "916ac3af594c8d62b61f6bdb84800d1f719cfa6743689845d1452f34a8fe3f9f",
+      "original_bytes": 854878,
+      "retained_bytes": 854878,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/detail-m4h2/case-1-process.json",
+      "retained_relative_path": "results/detail-m4h2/case-1-process.json",
+      "original_sha256": "e2416b3ff7a294f72e3a5a316584b18b5103dfbcc9ffb958c11914cee22bfc73",
+      "retained_sha256": "e2416b3ff7a294f72e3a5a316584b18b5103dfbcc9ffb958c11914cee22bfc73",
+      "original_bytes": 640,
+      "retained_bytes": 640,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/detail-m4h2/case-1.log",
+      "retained_relative_path": "results/detail-m4h2/case-1.log",
+      "original_sha256": "fb54e03d3aa421077572eb727f24afbcbd8f9e76d917f32a266185aac8173c53",
+      "retained_sha256": "fb54e03d3aa421077572eb727f24afbcbd8f9e76d917f32a266185aac8173c53",
+      "original_bytes": 1594,
+      "retained_bytes": 1594,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/detail-m4h2-cases.json",
+      "retained_relative_path": "results/detail-m4h2-cases.json",
+      "original_sha256": "021437e3c9024de3d7c695a280bd82e1e9d457cdd0a8eec5c35b98bc99b6d469",
+      "retained_sha256": "021437e3c9024de3d7c695a280bd82e1e9d457cdd0a8eec5c35b98bc99b6d469",
+      "original_bytes": 309,
+      "retained_bytes": 309,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/detail-m4h2.log",
+      "retained_relative_path": "results/detail-m4h2.log",
+      "original_sha256": "d9d3d463218f58e52aeb702c383c3ac2edf2d13c2bac3d1cddc1c862d5c9e964",
+      "retained_sha256": "d9d3d463218f58e52aeb702c383c3ac2edf2d13c2bac3d1cddc1c862d5c9e964",
+      "original_bytes": 515,
+      "retained_bytes": 515,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/driver-child-preflight.log",
+      "retained_relative_path": "results/driver-child-preflight.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retained_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "retained_bytes": 0,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/driver-syntax-preflight.log",
+      "retained_relative_path": "results/driver-syntax-preflight.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retained_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "retained_bytes": 0,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/gpu-census.log",
+      "retained_relative_path": "results/gpu-census.log",
+      "original_sha256": "1c93649765a5d1226e6b0e104982908ff2bd5012e542fd43ed9bd4d097440762",
+      "retained_sha256": "1c93649765a5d1226e6b0e104982908ff2bd5012e542fd43ed9bd4d097440762",
+      "original_bytes": 37,
+      "retained_bytes": 37,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/locked-dependency-fetch.log",
+      "retained_relative_path": "results/locked-dependency-fetch.log",
+      "original_sha256": "feb6a5783e0197718d99e59af54835527d142e74c6e88672fb81d134e86ee8a4",
+      "retained_sha256": "feb6a5783e0197718d99e59af54835527d142e74c6e88672fb81d134e86ee8a4",
+      "original_bytes": 594,
+      "retained_bytes": 594,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/BEFORE.json",
+      "retained_relative_path": "results/optional-m2h4/BEFORE.json",
+      "original_sha256": "ec569debd0a6950e0b4630e8d8305ea0fe5b4c87b8360ecf9cf033b7c825fed0",
+      "retained_sha256": "713dfb378ad926c317644fe1d5fe0235a712181b49830f68bc00d7f2204bfdae",
+      "original_bytes": 382,
+      "retained_bytes": 370,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/DEPENDENCY_PREFLIGHT.json",
+      "retained_relative_path": "results/optional-m2h4/DEPENDENCY_PREFLIGHT.json",
+      "original_sha256": "715ee78cbce8adf31cf162feb79625d442f520fd7b9b37138b0b0e37708b3e73",
+      "retained_sha256": "715ee78cbce8adf31cf162feb79625d442f520fd7b9b37138b0b0e37708b3e73",
+      "original_bytes": 742,
+      "retained_bytes": 742,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/RESULTS.jsonl",
+      "retained_relative_path": "results/optional-m2h4/RESULTS.jsonl",
+      "original_sha256": "a902bf8599ce5091c7e9fd92b46c716f620a1ec521213df70f665889a0574bda",
+      "retained_sha256": "a902bf8599ce5091c7e9fd92b46c716f620a1ec521213df70f665889a0574bda",
+      "original_bytes": 17277,
+      "retained_bytes": 17277,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/SUMMARY.json",
+      "retained_relative_path": "results/optional-m2h4/SUMMARY.json",
+      "original_sha256": "348ec5a57caa87c5f19588b16ff4b056fb4f58050c5263aa288b251f7d6226ab",
+      "retained_sha256": "c48ab5022bb1d1e5a59c0a8b7e0cfcc0392c979794c1b74c08721a485e8fb49c",
+      "original_bytes": 23254,
+      "retained_bytes": 23242,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/case-0-endpoint.txt",
+      "retained_relative_path": "results/optional-m2h4/case-0-endpoint.txt",
+      "original_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce",
+      "retained_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce",
+      "original_bytes": 500552,
+      "retained_bytes": 500552,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/case-0-process.json",
+      "retained_relative_path": "results/optional-m2h4/case-0-process.json",
+      "original_sha256": "9e27d836f6ccfdb4ae2a1a5c6536176a3969a8f8e393f380c16ceae3f8982d7b",
+      "retained_sha256": "9e27d836f6ccfdb4ae2a1a5c6536176a3969a8f8e393f380c16ceae3f8982d7b",
+      "original_bytes": 638,
+      "retained_bytes": 638,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/case-0.log",
+      "retained_relative_path": "results/optional-m2h4/case-0.log",
+      "original_sha256": "8e5a61883bcf75d56cf901cd82afb3072870c050b871104988beb794dc4e9fd6",
+      "retained_sha256": "8e5a61883bcf75d56cf901cd82afb3072870c050b871104988beb794dc4e9fd6",
+      "original_bytes": 830,
+      "retained_bytes": 830,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/case-1-endpoint.txt",
+      "retained_relative_path": "results/optional-m2h4/case-1-endpoint.txt",
+      "original_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce",
+      "retained_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce",
+      "original_bytes": 500552,
+      "retained_bytes": 500552,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/case-1-process.json",
+      "retained_relative_path": "results/optional-m2h4/case-1-process.json",
+      "original_sha256": "b278de254996303449542a8b87c4472563798e5c7ad8fc9d0821f1de24b46b6f",
+      "retained_sha256": "b278de254996303449542a8b87c4472563798e5c7ad8fc9d0821f1de24b46b6f",
+      "original_bytes": 641,
+      "retained_bytes": 641,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/case-1.log",
+      "retained_relative_path": "results/optional-m2h4/case-1.log",
+      "original_sha256": "5b4486856379346df1196b38e3d4cb8713d54013ef1bbdc05c16c66ee406886f",
+      "retained_sha256": "5b4486856379346df1196b38e3d4cb8713d54013ef1bbdc05c16c66ee406886f",
+      "original_bytes": 1778,
+      "retained_bytes": 1778,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/case-2-endpoint.txt",
+      "retained_relative_path": "results/optional-m2h4/case-2-endpoint.txt",
+      "original_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce",
+      "retained_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce",
+      "original_bytes": 500552,
+      "retained_bytes": 500552,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/case-2-process.json",
+      "retained_relative_path": "results/optional-m2h4/case-2-process.json",
+      "original_sha256": "8659adcecb6faeab22210310aecf64253fc4abcf879563a2ab8106ee07adad2a",
+      "retained_sha256": "8659adcecb6faeab22210310aecf64253fc4abcf879563a2ab8106ee07adad2a",
+      "original_bytes": 640,
+      "retained_bytes": 640,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/case-2.log",
+      "retained_relative_path": "results/optional-m2h4/case-2.log",
+      "original_sha256": "b7b60a1bda05dc96f43fccf90b70e2b21b51a7930f6912519efbef6130237ab0",
+      "retained_sha256": "b7b60a1bda05dc96f43fccf90b70e2b21b51a7930f6912519efbef6130237ab0",
+      "original_bytes": 1769,
+      "retained_bytes": 1769,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/case-3-endpoint.txt",
+      "retained_relative_path": "results/optional-m2h4/case-3-endpoint.txt",
+      "original_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce",
+      "retained_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce",
+      "original_bytes": 500552,
+      "retained_bytes": 500552,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/case-3-process.json",
+      "retained_relative_path": "results/optional-m2h4/case-3-process.json",
+      "original_sha256": "67aac528d46463f079ea083430474a63189e49a955f7010af85d1d4144f1c6a2",
+      "retained_sha256": "67aac528d46463f079ea083430474a63189e49a955f7010af85d1d4144f1c6a2",
+      "original_bytes": 640,
+      "retained_bytes": 640,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/case-3.log",
+      "retained_relative_path": "results/optional-m2h4/case-3.log",
+      "original_sha256": "215c5722fa61abad3ba0983b64acc59d90a3392737621fddacf46188afc20298",
+      "retained_sha256": "215c5722fa61abad3ba0983b64acc59d90a3392737621fddacf46188afc20298",
+      "original_bytes": 1769,
+      "retained_bytes": 1769,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/case-4-endpoint.txt",
+      "retained_relative_path": "results/optional-m2h4/case-4-endpoint.txt",
+      "original_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce",
+      "retained_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce",
+      "original_bytes": 500552,
+      "retained_bytes": 500552,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/case-4-process.json",
+      "retained_relative_path": "results/optional-m2h4/case-4-process.json",
+      "original_sha256": "8eca6c95e47b40cbaf62b2d8113d48c55630f40f621c01631329f8f8581abdec",
+      "retained_sha256": "8eca6c95e47b40cbaf62b2d8113d48c55630f40f621c01631329f8f8581abdec",
+      "original_bytes": 641,
+      "retained_bytes": 641,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/case-4.log",
+      "retained_relative_path": "results/optional-m2h4/case-4.log",
+      "original_sha256": "9e00f78df218cedb0bc0d1e68ed6a8455c5e7a4d087c5fd4941c3f8b7f02b889",
+      "retained_sha256": "9e00f78df218cedb0bc0d1e68ed6a8455c5e7a4d087c5fd4941c3f8b7f02b889",
+      "original_bytes": 1778,
+      "retained_bytes": 1778,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/case-5-endpoint.txt",
+      "retained_relative_path": "results/optional-m2h4/case-5-endpoint.txt",
+      "original_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce",
+      "retained_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce",
+      "original_bytes": 500552,
+      "retained_bytes": 500552,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/case-5-process.json",
+      "retained_relative_path": "results/optional-m2h4/case-5-process.json",
+      "original_sha256": "678c0dbd821106c9230a831ae2ccd601e25e0c7a85b89b63b1a6b6eab99fcce0",
+      "retained_sha256": "678c0dbd821106c9230a831ae2ccd601e25e0c7a85b89b63b1a6b6eab99fcce0",
+      "original_bytes": 638,
+      "retained_bytes": 638,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4/case-5.log",
+      "retained_relative_path": "results/optional-m2h4/case-5.log",
+      "original_sha256": "979d7eb3ccb26d507f56b2d9a1a0f5f08e6d6ecc3ca227e5db569a4fe5693a20",
+      "retained_sha256": "979d7eb3ccb26d507f56b2d9a1a0f5f08e6d6ecc3ca227e5db569a4fe5693a20",
+      "original_bytes": 831,
+      "retained_bytes": 831,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4-cases.json",
+      "retained_relative_path": "results/optional-m2h4-cases.json",
+      "original_sha256": "884440d8c5d83f87fefd4cd7d4a02e974a9c049b42f94b5eb93ab0c736a15aa2",
+      "retained_sha256": "884440d8c5d83f87fefd4cd7d4a02e974a9c049b42f94b5eb93ab0c736a15aa2",
+      "original_bytes": 923,
+      "retained_bytes": 923,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/optional-m2h4.log",
+      "retained_relative_path": "results/optional-m2h4.log",
+      "original_sha256": "243bea84da8655a594e51424be7207a0f24a2913cc4e3031d4d2d8db8f5184c4",
+      "retained_sha256": "243bea84da8655a594e51424be7207a0f24a2913cc4e3031d4d2d8db8f5184c4",
+      "original_bytes": 1305,
+      "retained_bytes": 1305,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/rust-toolchain-install.log",
+      "retained_relative_path": "results/rust-toolchain-install.log",
+      "original_sha256": "885e896ceb2e7aeea1324ccb76c8c6b241dabac37b6a16df086d0dd57c3749cf",
+      "retained_sha256": "885e896ceb2e7aeea1324ccb76c8c6b241dabac37b6a16df086d0dd57c3749cf",
+      "original_bytes": 1546,
+      "retained_bytes": 1546,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "results/rust-version.log",
+      "retained_relative_path": "results/rust-version.log",
+      "original_sha256": "ecda74ca828b18debf1624cb36209a5b844fb1e1c1905ffb3d51b56cc275f96f",
+      "retained_sha256": "ecda74ca828b18debf1624cb36209a5b844fb1e1c1905ffb3d51b56cc275f96f",
+      "original_bytes": 36,
+      "retained_bytes": 36,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "REPORT.md",
+      "retained_relative_path": "REPORT.md",
+      "original_sha256": "8b7aff49d47c52e4021ea0eafeac4366eb74885d5a36810c8db43dbd285f53fd",
+      "retained_sha256": "8b7aff49d47c52e4021ea0eafeac4366eb74885d5a36810c8db43dbd285f53fd",
+      "original_bytes": 7673,
+      "retained_bytes": 7673,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "FACTORIZED_READINGS.json",
+      "retained_relative_path": "FACTORIZED_READINGS.json",
+      "original_sha256": "5d18e4d0fd241afe64f45d77e016ac54ad79806e7666e11c54b724a996c4d69e",
+      "retained_sha256": "5d18e4d0fd241afe64f45d77e016ac54ad79806e7666e11c54b724a996c4d69e",
+      "original_bytes": 90449,
+      "retained_bytes": 90449,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "ADMISSION.json",
+      "retained_relative_path": "ADMISSION.json",
+      "original_sha256": "ad8f53dd74b0c1be78aa4caf680effa1d7fb82bd6ea6e5c65eb2db55fa8a931c",
+      "retained_sha256": "ad8f53dd74b0c1be78aa4caf680effa1d7fb82bd6ea6e5c65eb2db55fa8a931c",
+      "original_bytes": 7288,
+      "retained_bytes": 7288,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "CANONICAL_ASSOCIATION.json",
+      "retained_relative_path": "CANONICAL_ASSOCIATION.json",
+      "original_sha256": "933686e788919d4be438467e9f0f0e99e62c906dc3a7b7d491e5b040391015ed",
+      "retained_sha256": "933686e788919d4be438467e9f0f0e99e62c906dc3a7b7d491e5b040391015ed",
+      "original_bytes": 3563,
+      "retained_bytes": 3563,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "SANITIZATION.json",
+      "retained_relative_path": "SANITIZATION.json",
+      "original_sha256": "14fb623fc8f3c75521a99b562aeb914e72b6e4f81d75b0da3e2d4f96c8376e75",
+      "retained_sha256": "14fb623fc8f3c75521a99b562aeb914e72b6e4f81d75b0da3e2d4f96c8376e75",
+      "original_bytes": 714,
+      "retained_bytes": 714,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "GRAFT_VERIFICATION.log",
+      "retained_relative_path": "GRAFT_VERIFICATION.log",
+      "original_sha256": "2478bd0dc116cad5553cc41e85654a6ca18fbcc253c4b2be600f30475512a4fa",
+      "retained_sha256": "2478bd0dc116cad5553cc41e85654a6ca18fbcc253c4b2be600f30475512a4fa",
+      "original_bytes": 470,
+      "retained_bytes": 470,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "remote_driver.py",
+      "retained_relative_path": "remote_driver.py",
+      "original_sha256": "f2b92bd74b8613cdd45121505b56b63ed33e94326406d150451f007fa10747a0",
+      "retained_sha256": "f2b92bd74b8613cdd45121505b56b63ed33e94326406d150451f007fa10747a0",
+      "original_bytes": 12566,
+      "retained_bytes": 12566,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "analyze_results.py",
+      "retained_relative_path": "analyze_results.py",
+      "original_sha256": "ee03cff6943c1be09708e6aedfd36122285cdb40c6a0f91ccfcf74f8f289544e",
+      "retained_sha256": "ee03cff6943c1be09708e6aedfd36122285cdb40c6a0f91ccfcf74f8f289544e",
+      "original_bytes": 8374,
+      "retained_bytes": 8374,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "BENCHMARK_RESULT.json",
+      "retained_relative_path": "BENCHMARK_RESULT.json",
+      "original_sha256": "e0055b1edccd18de5039e1c8e39f4bc4a02e03680768f9981fbbe75705ab5209",
+      "retained_sha256": "e0055b1edccd18de5039e1c8e39f4bc4a02e03680768f9981fbbe75705ab5209",
+      "original_bytes": 73293,
+      "retained_bytes": 73293,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "TIMINGS.csv",
+      "retained_relative_path": "TIMINGS.csv",
+      "original_sha256": "c3c80f90fb5400e9dccd9236f948b0fdf3a4c5850840dcca48abe1b2e0795145",
+      "retained_sha256": "c3c80f90fb5400e9dccd9236f948b0fdf3a4c5850840dcca48abe1b2e0795145",
+      "original_bytes": 3626,
+      "retained_bytes": 3626,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "SUPERVISOR_RECEIPT.json",
+      "retained_relative_path": "SUPERVISOR_RECEIPT.json",
+      "original_sha256": "50dd55567d5f11e6b2930a8144e6ce4cf48226622596ee8c664db51468b0fa0f",
+      "retained_sha256": "541d820adcb4701fd2f03cbaf8294288452bbbaab1ae03b39fdb64a081111a14",
+      "original_bytes": 48411,
+      "retained_bytes": 46610,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "REMOTE_OUTPUT.txt",
+      "retained_relative_path": "REMOTE_OUTPUT.txt",
+      "original_sha256": "4e2a796ca745c7d012473e129683d276b69150ffcdacbf48f18cf93f65648138",
+      "retained_sha256": "4e2a796ca745c7d012473e129683d276b69150ffcdacbf48f18cf93f65648138",
+      "original_bytes": 21248,
+      "retained_bytes": 21248,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "progress.jsonl",
+      "retained_relative_path": "progress.jsonl",
+      "original_sha256": "caf5bf1b186c92524f668ed2644fef1fa398a28df76e9548cdb77ea67580e0e2",
+      "retained_sha256": "cf5ba0c960de36c0f0978f0da741c58defbe8a0200b37891b6de12615b33866d",
+      "original_bytes": 31947,
+      "retained_bytes": 30924,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "POST_RELEASE_METER.json",
+      "retained_relative_path": "POST_RELEASE_METER.json",
+      "original_sha256": "d91ea05d3e51feeef9c3fedba514a64ac9390efd097a806066e2b3ab41c296dc",
+      "retained_sha256": "d91ea05d3e51feeef9c3fedba514a64ac9390efd097a806066e2b3ab41c296dc",
+      "original_bytes": 442,
+      "retained_bytes": 442,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "payload.tar.gz",
+      "retained_relative_path": "inputs/original-transport.tar.gz",
+      "original_sha256": "61ded2c822651a07648bd38733d3cf841fa33a058f01a5d78d0db0aa38f4f1c1",
+      "retained_sha256": "61ded2c822651a07648bd38733d3cf841fa33a058f01a5d78d0db0aa38f4f1c1",
+      "original_bytes": 3661934,
+      "retained_bytes": 3661934,
+      "transformation": [
+        "byte-identical"
+      ]
+    },
+    {
+      "original_relative_path": "prior-attempts/first-attempt/SUPERVISOR_RECEIPT.json",
+      "retained_relative_path": "prior-attempts/first-attempt/SUPERVISOR_RECEIPT.json",
+      "original_sha256": "064020171d4b18b0f854c5c4c8bff551fae7f08757232e5d762140f0e675f006",
+      "retained_sha256": "2324c1201c4038a7823dba23d56eab6ce7689fe3426ad57cbf396f7e23eb0da5",
+      "original_bytes": 21925,
+      "retained_bytes": 20375,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    },
+    {
+      "original_relative_path": "prior-attempts/recovery-v2/SUPERVISOR_RECEIPT.json",
+      "retained_relative_path": "prior-attempts/recovery-v2/SUPERVISOR_RECEIPT.json",
+      "original_sha256": "9a0b49659a68830ae5719d5ae641bbee6607731b37d2fb48ea6354ea6a37d912",
+      "retained_sha256": "7db4ac06e82c9468b2b16122e7b550e434df28a7693f71e119222a59366841c6",
+      "original_bytes": 36671,
+      "retained_bytes": 34867,
+      "transformation": [
+        "remove account/private fields; redact device identifier"
+      ]
+    }
+  ],
+  "removed_field_paths": [
+    "approval_message",
+    "assignments",
+    "balance",
+    "eligible_gpus",
+    "events/[]/assignments",
+    "events/[]/balance",
+    "events/[]/eligible_gpus",
+    "events/[]/own_active",
+    "final_balance",
+    "own_active",
+    "starting_balance"
+  ],
+  "redaction": "absolute account balances, approval-message identifier, eligibility and original account/private runtime-state fields omitted; device UUIDs redacted; derived release facts and exact cumulative debit associations retained",
+  "excluded": [
+    "authentication/allocation controllers",
+    "ownership endpoint and private CLI state/cache",
+    "unredacted downloaded results archive"
+  ],
+  "scientific_bytes_unchanged": "all 32 native case logs, process telemetry, complete raw endpoints, source/map/patch/helpers, actual binary and source-only remote driver; compare original and retained hashes",
+  "original14case_packet_untouched": true,
+  "no_additional_benchmark_or_allocation_during_packet_freeze": true
+}

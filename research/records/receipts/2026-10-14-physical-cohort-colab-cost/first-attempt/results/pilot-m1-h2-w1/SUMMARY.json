@@ -1,0 +1,29 @@
+{
+  "outcome": "INCOMPLETE",
+  "error": "[Errno 2] No such file or directory: '/usr/bin/time'",
+  "source_inputs": 437,
+  "manifest_sha256": "029b57201f8784a1b72661e937b4bf0e8c56f9790eb092a4de71234ffa4ad1a7",
+  "binary_sha256": "0293f3800f974774ec1304fd1b768de3102364efa8668f054d1d6a63c02f2e62",
+  "source_binary_unchanged": true,
+  "measured_wall_ns": 223419786,
+  "fixed_wall_budget_ns": 94442674260,
+  "cases": [],
+  "after": {
+    "meminfo": [
+      "MemTotal:       55530600 kB",
+      "MemAvailable:   53902288 kB",
+      "SwapFree:              0 kB"
+    ],
+    "loadavg": "1.06 0.87 0.44 1/529 5535",
+    "gpu": {
+      "exit": 0,
+      "stdout": "NVIDIA L4, [device-identifier-redacted], 23034, 22564, 0, 0\n",
+      "stderr": ""
+    },
+    "gpu_compute": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  }
+}

@@ -23,9 +23,12 @@ cohort views; keys/actual ingress/private plans/mutable device arithmetic stay i
 ONE direct-sum graph remains; A,B->A,A replacement forces rebuild even zero new compilation.
 Original437/34payloads CPU2controls/Gate77 and actual GPU5cohort+2legacy pass; all316 native
 inputs unchanged. Complete per-view charge plus Rc headers is conservative; prior compiler
-failure preserved. New setup-inclusive cost/default policy remains unmeasured; old Colab
-timings and projected slopes retain their own scopes. No World/material/peer/useful/full-
-library/current-union grade. See [the record](research/records/2026-10-14_EQUAL_COHORT_DESCRIPTORS_SHARE_ONLY_THEIR_SCRUBBED_NUMERICAL_LAW.md).
+failure preserved. Independent Colab evidence now measures complete setup/fork/Card/consumer/ACK/drop
+cost at width 1, 24 columns and 74 states: two members/sixteen sections give cohort
+[2085205490,2085050976] ns versus host [2453221057,2410718672] ns; eight sections remain slower,
+nine through fifteen unmeasured. Original 125/new 180 payloads preserve raw parity and all releases;
+cross-VM preparation is not an isolated source comparison. No default/World/material/peer/useful/
+full-library/current-union grade. See [the record](research/records/2026-10-14_EQUAL_COHORT_DESCRIPTORS_SHARE_ONLY_THEIR_SCRUBBED_NUMERICAL_LAW.md).
 
 
 **October13 Pacific native source relation.** Resident-issued Moment/Pending now exposes its

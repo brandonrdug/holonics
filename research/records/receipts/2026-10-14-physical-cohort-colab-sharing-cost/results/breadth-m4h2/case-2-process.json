@@ -1,0 +1,16 @@
+{
+  "method": "fresh Python wrapper; exactly one waited direct benchmark child; Linux RUSAGE_CHILDREN.ru_maxrss",
+  "command": [
+    "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785",
+    "hnn::conditional_columns::native_tests::cohort_profile::matched_physical_cohort_profile",
+    "--exact",
+    "--include-ignored",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "exit": 0,
+  "wall_ns": 982453573,
+  "peak_child_RSS_KiB": 186372,
+  "peak_child_RSS_bytes": 190844928,
+  "scope": "whole benchmark child including endpoint formatting; separate from its preformat VmHWM/VmRSS and complete native consumer clocks"
+}

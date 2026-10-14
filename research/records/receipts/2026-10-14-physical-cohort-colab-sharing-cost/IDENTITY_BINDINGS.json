@@ -1,0 +1,20 @@
+{
+  "accepted_correctness_parent437": "aa105b58b7cae2152f4b5ed51e9945d3427c0fd2de4e4fad176cb3613037a770",
+  "accepted_reviewed34_index": "e3021b65ab7e54296ffecd0fff0dac7e65db1a47e0e1646779ee510ab4c7f063",
+  "profile438_manifest": "e87105b6a7a58f3d76b510d46a2eaa85ddaa3bd68362bc599f23788032dcde78",
+  "profile_source_archive": "6c600917df175cb88f9306c9ec536d1a536fa9daab48ec06f3d208b2787605da",
+  "actual_binary": "549c25a1e856d80a22b98e519c6d004dd59bd61e657617eef77dedc6c8d0257f",
+  "actual_binary_bytes": 19785352,
+  "old_profile437_manifest": "029b57201f8784a1b72661e937b4bf0e8c56f9790eb092a4de71234ffa4ad1a7",
+  "old14case_public_index": "69052248e48e1048078e6bf4528e9befe3c1e1d37900d0c3522b72e034cc4e96",
+  "same316native_inputs_and_profile_harness": true,
+  "accepted_parent_plus_old_patch_reconstruction_fuzz0": true,
+  "only_five_accepted_sharing_paths_differ_from_old_profile": true,
+  "all_source_before_after_and_actual_binary_checks_passed": true,
+  "primary32scope": "30 primary cases across five points/two repetitions plus two separate attribution cases",
+  "all10primary_groups_and_details_raw_parity_reverified": true,
+  "bridge_raw_bytes_equal_old_two_member_endpoint": true,
+  "original_downloaded_results_archive_sha256": "239eacdecf7e7167d6c304c12c96a454ed8bff26598cd5f29e3ffc60922ef712",
+  "unredacted_downloaded_archive_excluded": "device UUIDs; all individual scientific payloads retained with original-to-retained digests",
+  "scope": "actual setup-inclusive full-native fixed-law fixture; no default/backend-policy/learning/useful-output/current-union grade"
+}

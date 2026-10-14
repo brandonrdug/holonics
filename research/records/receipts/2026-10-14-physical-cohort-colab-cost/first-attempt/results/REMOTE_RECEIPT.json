@@ -1,0 +1,98 @@
+{
+  "source_identity": "cohort-cost-v1:029b57201f8784a1b72661e937b4bf0e8c56f9790eb092a4de71234ffa4ad1a7",
+  "stages": [
+    {
+      "name": "gpu-census",
+      "exit_code": 0,
+      "wall_ns": 22154152,
+      "peak_child_rss_bytes": 112865280
+    },
+    {
+      "name": "cuda-version",
+      "exit_code": 0,
+      "wall_ns": 22908022,
+      "peak_child_rss_bytes": 112865280
+    },
+    {
+      "name": "rust-toolchain-install",
+      "exit_code": 0,
+      "wall_ns": 11272963988,
+      "peak_child_rss_bytes": 647663616
+    },
+    {
+      "name": "rust-version",
+      "exit_code": 0,
+      "wall_ns": 15149388,
+      "peak_child_rss_bytes": 647663616
+    },
+    {
+      "name": "locked-dependency-fetch",
+      "exit_code": 0,
+      "wall_ns": 290291001,
+      "peak_child_rss_bytes": 647663616
+    },
+    {
+      "name": "compile",
+      "exit_code": 0,
+      "wall_ns": 286596949325,
+      "peak_child_rss_bytes": 2325225472
+    },
+    {
+      "name": "pilot-m1-h2-w1",
+      "exit_code": 1,
+      "wall_ns": 465875640,
+      "peak_child_rss_bytes": 2325225472
+    }
+  ],
+  "scope": "matched complete native serial/GPU singleton/GPU cohorts on one Colab VM; private fixed-law diagnostic only",
+  "source_unchanged": true,
+  "complete": false,
+  "benchmark_groups": [],
+  "source_manifest_sha256": "029b57201f8784a1b72661e937b4bf0e8c56f9790eb092a4de71234ffa4ad1a7",
+  "owner_source_archive_sha256": "f3aa4bc3f8ca734b9118fd6f9c86628e70755c90ee38226d89f1aec00b6ee618",
+  "capacity": {
+    "vcpus": 12,
+    "compile_jobs": 2,
+    "MemAvailable": 55284944896
+  },
+  "gpu_census": "NVIDIA L4, 8.9, 580.82.07, 23034 MiB",
+  "cuda_compiler": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Wed_Aug_20_01:58:59_PM_PDT_2025\nCuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0",
+  "rust_version": "rustc 1.92.0 (ded5c06cf 2025-12-08)",
+  "build_plan": {
+    "command": [
+      "cargo",
+      "+1.92.0",
+      "test",
+      "--release",
+      "--offline",
+      "--locked",
+      "-p",
+      "holonics-cuda",
+      "--lib",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "env": {
+      "CARGO_PROFILE_RELEASE_DEBUG": "0",
+      "CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS": "true",
+      "CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS": "true",
+      "CARGO_INCREMENTAL": "0",
+      "CARGO_NET_OFFLINE": "true"
+    },
+    "compile_jobs": 2,
+    "memory_admission_bytes": 17179869184,
+    "fixed_global_useful_deadline_utc_seconds": 1791958777
+  },
+  "binary_sha256": "0293f3800f974774ec1304fd1b768de3102364efa8668f054d1d6a63c02f2e62",
+  "binary_profile": {
+    "opt_level": "3",
+    "debuginfo": 0,
+    "debug_assertions": true,
+    "overflow_checks": true,
+    "test": true
+  },
+  "error_type": "RuntimeError",
+  "error": "pilot-m1-h2-w1 failed",
+  "binary_unchanged": true,
+  "wall_ns": 299291924529
+}

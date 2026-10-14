@@ -1,0 +1,12 @@
+{
+  "source_identity": "cohort-cost-v1:029b57201f8784a1b72661e937b4bf0e8c56f9790eb092a4de71234ffa4ad1a7",
+  "source_state": "accepted 436-input native laws plus five isolated diagnostic/harness files; no live drafts",
+  "source_manifest_sha256": "029b57201f8784a1b72661e937b4bf0e8c56f9790eb092a4de71234ffa4ad1a7",
+  "owner_archive_sha256": "f3aa4bc3f8ca734b9118fd6f9c86628e70755c90ee38226d89f1aec00b6ee618",
+  "archive_sha256": "f4b8c22197c66978b17d3b84b1d9bd7ce59a1db12150c3240922718cba9ce1b3",
+  "files_count": 437,
+  "archive_bytes": 3655908,
+  "uploaded": false,
+  "private_corpus_logs_credentials_included": false,
+  "portable_driver_sha256": "18e476e9f60d285ec0729fc9f85d3b4128b95d98c90d739aab323fc00b4aca6f"
+}

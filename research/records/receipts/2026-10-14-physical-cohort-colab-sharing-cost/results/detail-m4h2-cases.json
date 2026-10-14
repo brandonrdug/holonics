@@ -1,0 +1,20 @@
+[
+  {
+    "arm": "single",
+    "members": 4,
+    "hops": 2,
+    "width": 1,
+    "detail": true,
+    "repetition": 0,
+    "unit_upper_ns": 11293254231
+  },
+  {
+    "arm": "cohort",
+    "members": 4,
+    "hops": 2,
+    "width": 1,
+    "detail": true,
+    "repetition": 0,
+    "unit_upper_ns": 11293254231
+  }
+]

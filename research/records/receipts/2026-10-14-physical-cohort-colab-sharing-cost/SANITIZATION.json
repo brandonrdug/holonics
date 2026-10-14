@@ -1,0 +1,11 @@
+{
+  "source_identity": "cohort-cost-sharing-v1:e87105b6a7a58f3d76b510d46a2eaa85ddaa3bd68362bc599f23788032dcde78",
+  "source_manifest_sha256": "e87105b6a7a58f3d76b510d46a2eaa85ddaa3bd68362bc599f23788032dcde78",
+  "source_state": "accepted437 aa105b58 plus byte-identical old private profiling overlay; no later live union",
+  "owner_archive_sha256": "6c600917df175cb88f9306c9ec536d1a536fa9daab48ec06f3d208b2787605da",
+  "archive_sha256": "61ded2c822651a07648bd38733d3cf841fa33a058f01a5d78d0db0aa38f4f1c1",
+  "files_count": 438,
+  "archive_bytes": 3661934,
+  "private_corpus_logs_credentials_included": false,
+  "accepted_parent_manifest_sha256": "aa105b58b7cae2152f4b5ed51e9945d3427c0fd2de4e4fad176cb3613037a770"
+}

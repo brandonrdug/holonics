@@ -1,0 +1,11 @@
+{
+  "path": "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785",
+  "sha256": "0293f3800f974774ec1304fd1b768de3102364efa8668f054d1d6a63c02f2e62",
+  "profile": {
+    "opt_level": "3",
+    "debuginfo": 0,
+    "debug_assertions": true,
+    "overflow_checks": true,
+    "test": true
+  }
+}

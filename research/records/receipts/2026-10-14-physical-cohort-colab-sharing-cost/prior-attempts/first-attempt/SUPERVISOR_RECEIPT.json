@@ -1,0 +1,918 @@
+{
+  "approved_units": [
+    5,
+    1
+  ],
+  "duration_seconds": 1800,
+  "cleanup_reserve_seconds": 120,
+  "budget_kind": "conservative monitored bound; provider exposes no atomic hard cap",
+  "source_identity": "cohort-cost-v1:029b57201f8784a1b72661e937b4bf0e8c56f9790eb092a4de71234ffa4ad1a7",
+  "source_state": "accepted 436-input native laws plus five isolated diagnostic/harness files; no live drafts",
+  "events": [
+    {
+      "stage": "allocate-L4-start",
+      "utc_ns": 1791957098119621683
+    },
+    {
+      "stage": "allocate-L4-done",
+      "utc_ns": 1791957101261222950,
+      "exit_code": 0,
+      "result": {
+        "ok": true,
+        "operation": "new"
+      }
+    },
+    {
+      "stage": "meter",
+      "utc_ns": 1791957102018998039,
+      "rate_hourly": [
+        77,
+        50
+      ],
+      "observed_or_integrated_units": [
+        300249275557,
+        180000000000000
+      ],
+      "projected_with_margin": [
+        177,
+        100
+      ]
+    },
+    {
+      "stage": "upload-source-start",
+      "utc_ns": 1791957102019275639
+    },
+    {
+      "stage": "upload-source-done",
+      "utc_ns": 1791957104843146074,
+      "exit_code": 0,
+      "result": {
+        "ok": true,
+        "operation": "upload"
+      }
+    },
+    {
+      "stage": "execute-validation-start",
+      "utc_ns": 1791957104843322865
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957108226286638,
+      "detail": {
+        "stage": "capacity",
+        "elapsed_ms": 343,
+        "vcpus": 12,
+        "compile_jobs": 2,
+        "MemAvailable": 55284944896
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957108248367402,
+      "detail": {
+        "stage": "gpu-census-start",
+        "elapsed_ms": 344,
+        "command": [
+          "nvidia-smi",
+          "--query-gpu=name,compute_cap,driver_version,memory.total",
+          "--format=csv,noheader"
+        ]
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957108248605317,
+      "detail": {
+        "stage": "gpu-census-done",
+        "elapsed_ms": 367,
+        "name": "gpu-census",
+        "exit_code": 0,
+        "wall_ns": 22154152,
+        "peak_child_rss_bytes": 112865280
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957108249185393,
+      "detail": {
+        "stage": "gpu-census-reading",
+        "elapsed_ms": 367,
+        "reading": "NVIDIA L4, 8.9, 580.82.07, 23034 MiB"
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957108250345024,
+      "detail": {
+        "stage": "cuda-version-start",
+        "elapsed_ms": 368,
+        "command": [
+          "nvcc",
+          "--version"
+        ]
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957108272815146,
+      "detail": {
+        "stage": "cuda-version-done",
+        "elapsed_ms": 391,
+        "name": "cuda-version",
+        "exit_code": 0,
+        "wall_ns": 22908022,
+        "peak_child_rss_bytes": 112865280
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957108337617432,
+      "detail": {
+        "stage": "rust-toolchain-install-start",
+        "elapsed_ms": 456,
+        "command": [
+          "sh",
+          "/content/rustup-init.sh",
+          "-y",
+          "--profile",
+          "minimal",
+          "--default-toolchain",
+          "1.92.0"
+        ]
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957119611980492,
+      "detail": {
+        "stage": "rust-toolchain-install-done",
+        "elapsed_ms": 11729,
+        "name": "rust-toolchain-install",
+        "exit_code": 0,
+        "wall_ns": 11272963988,
+        "peak_child_rss_bytes": 647663616
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957119612173093,
+      "detail": {
+        "stage": "rust-version-start",
+        "elapsed_ms": 11730,
+        "command": [
+          "rustc",
+          "+1.92.0",
+          "--version"
+        ]
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957119627309938,
+      "detail": {
+        "stage": "rust-version-done",
+        "elapsed_ms": 11746,
+        "name": "rust-version",
+        "exit_code": 0,
+        "wall_ns": 15149388,
+        "peak_child_rss_bytes": 647663616
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957119627770851,
+      "detail": {
+        "stage": "locked-dependency-fetch-start",
+        "elapsed_ms": 11746,
+        "command": [
+          "cargo",
+          "+1.92.0",
+          "fetch",
+          "--locked"
+        ]
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957119919146853,
+      "detail": {
+        "stage": "locked-dependency-fetch-done",
+        "elapsed_ms": 12037,
+        "name": "locked-dependency-fetch",
+        "exit_code": 0,
+        "wall_ns": 290291001,
+        "peak_child_rss_bytes": 647663616
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957119919901696,
+      "detail": {
+        "stage": "build-plan",
+        "elapsed_ms": 12038,
+        "profile": "opt3,LTOtrue from Cargo.toml, assertions/overflowtrue; record any deliberate remote profile choice before building; no default kernel-only claim.",
+        "compile_jobs": 2
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957119920924310,
+      "detail": {
+        "stage": "compile-start",
+        "elapsed_ms": 12038,
+        "command": [
+          "cargo",
+          "+1.92.0",
+          "test",
+          "--release",
+          "--offline",
+          "--locked",
+          "-p",
+          "holonics-cuda",
+          "--lib",
+          "--no-run",
+          "--message-format=json"
+        ]
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957120155657600,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 12274,
+        "name": "build-script-build",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957120268046426,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 12385,
+        "name": "autocfg",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957120283136134,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 12401,
+        "name": "build-script-build",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957120326553319,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 12445,
+        "name": "build-script-build",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957120410566578,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 12528,
+        "name": "unicode_ident",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957120435253420,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 12552,
+        "name": "build-script-build",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957120508700089,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 12626,
+        "name": "build-script-build",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957120947469515,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 13064,
+        "name": "proc_macro2",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957121042294934,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 13159,
+        "name": "build-script-build",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957121065227943,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 13184,
+        "name": "crossbeam_utils",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957121239887007,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 13358,
+        "name": "quote",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957121339644198,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 13458,
+        "name": "crossbeam_epoch",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957121393833198,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 13512,
+        "name": "build-script-build",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957121537531614,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 13655,
+        "name": "crossbeam_deque",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957121916791372,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 14034,
+        "name": "num_traits",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957122253112700,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 14371,
+        "name": "num_integer",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957122410912805,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 14529,
+        "name": "build-script-build",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957123840685939,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 15958,
+        "name": "syn",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957124801305310,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 16919,
+        "name": "thiserror_impl",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957125030302062,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 17148,
+        "name": "num_bigint",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957125172290339,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 17290,
+        "name": "either",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957125205025077,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 17322,
+        "name": "thiserror",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957125846835741,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 17964,
+        "name": "rayon_core",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957126171202984,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 18289,
+        "name": "num_rational",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957126382661326,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 18501,
+        "name": "build-script-build",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957128193464854,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 20311,
+        "name": "rayon",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "meter",
+      "utc_ns": 1791957133073409533,
+      "rate_hourly": [
+        77,
+        50
+      ],
+      "observed_or_integrated_units": [
+        897146031397,
+        60000000000000
+      ],
+      "projected_with_margin": [
+        177,
+        100
+      ]
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957150360706730,
+      "detail": {
+        "stage": "compile-running",
+        "elapsed_ms": 42478
+      }
+    },
+    {
+      "stage": "meter",
+      "utc_ns": 1791957164222804712,
+      "rate_hourly": [
+        77,
+        50
+      ],
+      "observed_or_integrated_units": [
+        1696647776593,
+        60000000000000
+      ],
+      "projected_with_margin": [
+        177,
+        100
+      ]
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957180394486580,
+      "detail": {
+        "stage": "compile-running",
+        "elapsed_ms": 72511
+      }
+    },
+    {
+      "stage": "meter",
+      "utc_ns": 1791957195236918080,
+      "rate_hourly": [
+        77,
+        50
+      ],
+      "observed_or_integrated_units": [
+        1246338216277,
+        30000000000000
+      ],
+      "projected_with_margin": [
+        177,
+        100
+      ]
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957210427952097,
+      "detail": {
+        "stage": "compile-running",
+        "elapsed_ms": 102545
+      }
+    },
+    {
+      "stage": "meter",
+      "utc_ns": 1791957226387048195,
+      "rate_hourly": [
+        77,
+        50
+      ],
+      "observed_or_integrated_units": [
+        9876590209871,
+        180000000000000
+      ],
+      "projected_with_margin": [
+        177,
+        100
+      ]
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957235519929442,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 127637,
+        "name": "holonics",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957240524687562,
+      "detail": {
+        "stage": "compile-running",
+        "elapsed_ms": 132643
+      }
+    },
+    {
+      "stage": "meter",
+      "utc_ns": 1791957257491468863,
+      "rate_hourly": [
+        77,
+        50
+      ],
+      "observed_or_integrated_units": [
+        4090535841931,
+        60000000000000
+      ],
+      "projected_with_margin": [
+        177,
+        100
+      ]
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957270575761923,
+      "detail": {
+        "stage": "compile-running",
+        "elapsed_ms": 162675
+      }
+    },
+    {
+      "stage": "meter",
+      "utc_ns": 1791957288753926769,
+      "rate_hourly": [
+        77,
+        50
+      ],
+      "observed_or_integrated_units": [
+        733940518003,
+        9000000000000
+      ],
+      "projected_with_margin": [
+        177,
+        100
+      ]
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957300609538205,
+      "detail": {
+        "stage": "compile-running",
+        "elapsed_ms": 192707
+      }
+    },
+    {
+      "stage": "meter",
+      "utc_ns": 1791957320896246670,
+      "rate_hourly": [
+        77,
+        50
+      ],
+      "observed_or_integrated_units": [
+        17153766192871,
+        180000000000000
+      ],
+      "projected_with_margin": [
+        177,
+        100
+      ]
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957330646960191,
+      "detail": {
+        "stage": "compile-running",
+        "elapsed_ms": 222741
+      }
+    },
+    {
+      "stage": "meter",
+      "utc_ns": 1791957352851509490,
+      "rate_hourly": [
+        77,
+        50
+      ],
+      "observed_or_integrated_units": [
+        784572828809,
+        7200000000000
+      ],
+      "projected_with_margin": [
+        177,
+        100
+      ]
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957360675637704,
+      "detail": {
+        "stage": "compile-running",
+        "elapsed_ms": 252774
+      }
+    },
+    {
+      "stage": "meter",
+      "utc_ns": 1791957384952719258,
+      "rate_hourly": [
+        77,
+        50
+      ],
+      "observed_or_integrated_units": [
+        7362038151853,
+        60000000000000
+      ],
+      "projected_with_margin": [
+        177,
+        100
+      ]
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957390695441062,
+      "detail": {
+        "stage": "compile-running",
+        "elapsed_ms": 282807
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957406525772041,
+      "detail": {
+        "stage": "compile-unit",
+        "elapsed_ms": 298631,
+        "name": "holonics_cuda",
+        "fresh": false
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957406586298824,
+      "detail": {
+        "stage": "compile-done",
+        "elapsed_ms": 298636,
+        "name": "compile",
+        "exit_code": 0,
+        "wall_ns": 286596949325,
+        "peak_child_rss_bytes": 2325225472
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957406586659549,
+      "detail": {
+        "stage": "binary-bound",
+        "elapsed_ms": 298705,
+        "sha256": "0293f3800f974774ec1304fd1b768de3102364efa8668f054d1d6a63c02f2e62",
+        "profile": {
+          "opt_level": "3",
+          "debuginfo": 0,
+          "debug_assertions": true,
+          "overflow_checks": true,
+          "test": true
+        }
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957406587783814,
+      "detail": {
+        "stage": "group-admitted",
+        "elapsed_ms": 298705,
+        "label": "pilot-m1-h2-w1",
+        "cases": 3,
+        "projection_ns": 94442674260
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957406588181489,
+      "detail": {
+        "stage": "pilot-m1-h2-w1-start",
+        "elapsed_ms": 298706,
+        "command": [
+          "python3",
+          "/content/cohort-inputs/remote_profile.py",
+          "--source",
+          "/content/cohort-source",
+          "--manifest",
+          "/content/cohort-inputs/SOURCE.sha256",
+          "--binary",
+          "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785",
+          "--cases-json",
+          "/content/cohort-results/pilot-m1-h2-w1-cases.json",
+          "--out",
+          "/content/cohort-results/pilot-m1-h2-w1",
+          "--wall-budget-ns",
+          "94442674260"
+        ]
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957407041760127,
+      "detail": {
+        "stage": "benchmark-group-terminal",
+        "elapsed_ms": 299160,
+        "detail": {
+          "outcome": "INCOMPLETE",
+          "error": "[Errno 2] No such file or directory: '/usr/bin/time'",
+          "source_binary_unchanged": true,
+          "measured_wall_ns": 223419786
+        }
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957407054708801,
+      "detail": {
+        "stage": "pilot-m1-h2-w1-done",
+        "elapsed_ms": 299172,
+        "name": "pilot-m1-h2-w1",
+        "exit_code": 1,
+        "wall_ns": 465875640,
+        "peak_child_rss_bytes": 2325225472
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957407054946306,
+      "detail": {
+        "stage": "failure",
+        "elapsed_ms": 299173,
+        "error_type": "RuntimeError",
+        "message": "pilot-m1-h2-w1 failed"
+      }
+    },
+    {
+      "stage": "remote",
+      "utc_ns": 1791957407180192700,
+      "detail": {
+        "stage": "terminal",
+        "elapsed_ms": 299298,
+        "complete": false,
+        "source_unchanged": true
+      }
+    },
+    {
+      "stage": "execute-validation-done",
+      "utc_ns": 1791957407663965431,
+      "exit_code": 0,
+      "result": {
+        "ok": true,
+        "operation": "exec"
+      }
+    },
+    {
+      "stage": "download-results-start",
+      "utc_ns": 1791957407664663518
+    },
+    {
+      "stage": "download-results-done",
+      "utc_ns": 1791957409266379325,
+      "exit_code": 0,
+      "result": {
+        "ok": true,
+        "operation": "download"
+      }
+    },
+    {
+      "stage": "release-1-start",
+      "utc_ns": 1791957409266773554
+    },
+    {
+      "stage": "release-1-done",
+      "utc_ns": 1791957410334961997,
+      "exit_code": 0,
+      "result": {
+        "ok": true,
+        "operation": "release"
+      }
+    },
+    {
+      "stage": "deallocation-check",
+      "utc_ns": 1791957411182543036,
+      "ok": true,
+      "rate_hourly": [
+        0,
+        1
+      ],
+      "owned_runtime_release_verified": true,
+      "zero_assignment_count_verified": true,
+      "zero_billing_rate_verified": true
+    },
+    {
+      "stage": "terminal",
+      "utc_ns": 1791957411183026952,
+      "work_status": "finished",
+      "validation_complete": true,
+      "deallocation_verified": true
+    }
+  ],
+  "deallocation_verified": true,
+  "allocation_attempted": true,
+  "start_utc_ns": 1791957098119616804,
+  "source_archive_sha256": "f4b8c22197c66978b17d3b84b1d9bd7ce59a1db12150c3240922718cba9ce1b3",
+  "requested_gpu": "L4",
+  "admitted_rate_hourly": [
+    77,
+    50
+  ],
+  "validation_complete": true,
+  "work_status": "finished",
+  "final_rate_hourly": [
+    0,
+    1
+  ],
+  "metered_unit_delta": [
+    1232252926653,
+    12500000000000
+  ],
+  "wall_ns": 313063412914
+}

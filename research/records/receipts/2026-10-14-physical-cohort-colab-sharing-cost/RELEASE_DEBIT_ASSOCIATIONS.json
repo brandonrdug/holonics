@@ -1,0 +1,89 @@
+{
+  "original_cumulative_lifetime_limit_ns": 1800000000000,
+  "original_cumulative_unit_limit": [
+    5,
+    1
+  ],
+  "receipts": [
+    {
+      "attempt": "first-attempt",
+      "original_receipt_sha256": "064020171d4b18b0f854c5c4c8bff551fae7f08757232e5d762140f0e675f006",
+      "retained_receipt_sha256": "2324c1201c4038a7823dba23d56eab6ce7689fe3426ad57cbf396f7e23eb0da5",
+      "allocation_request_utc_ns": 1791957098119616804,
+      "release_verified_utc_ns": 1791957411182543036,
+      "rate_during_allocation_units_per_hour": [
+        77,
+        50
+      ],
+      "posted_cumulative_debit_from_original_pre_first_balance": [
+        1232252926653,
+        12500000000000
+      ],
+      "supervisor_wall_ns": 313063412914,
+      "owned_runtime_release_verified": true,
+      "zero_assignment_count_verified": true,
+      "zero_billing_rate_verified": true
+    },
+    {
+      "attempt": "recovery-v2",
+      "original_receipt_sha256": "9a0b49659a68830ae5719d5ae641bbee6607731b37d2fb48ea6354ea6a37d912",
+      "retained_receipt_sha256": "7db4ac06e82c9468b2b16122e7b550e434df28a7693f71e119222a59366841c6",
+      "allocation_request_utc_ns": 1791958171812799286,
+      "release_verified_utc_ns": 1791958537571812696,
+      "rate_during_allocation_units_per_hour": [
+        77,
+        50
+      ],
+      "posted_cumulative_debit_from_original_pre_first_balance": [
+        6280312919137,
+        50000000000000
+      ],
+      "supervisor_wall_ns": 365759309904,
+      "owned_runtime_release_verified": true,
+      "zero_assignment_count_verified": true,
+      "zero_billing_rate_verified": true
+    },
+    {
+      "attempt": "sharing-v1",
+      "original_receipt_sha256": "50dd55567d5f11e6b2930a8144e6ce4cf48226622596ee8c664db51468b0fa0f",
+      "retained_receipt_sha256": "541d820adcb4701fd2f03cbaf8294288452bbbaab1ae03b39fdb64a081111a14",
+      "allocation_request_utc_ns": 1791962364917904761,
+      "release_verified_utc_ns": 1791962735912158048,
+      "rate_during_allocation_units_per_hour": [
+        77,
+        50
+      ],
+      "posted_cumulative_debit_from_original_pre_first_balance": [
+        14087948872007,
+        50000000000000
+      ],
+      "supervisor_wall_ns": 370994669066,
+      "owned_runtime_release_verified": true,
+      "zero_assignment_count_verified": true,
+      "zero_billing_rate_verified": true
+    }
+  ],
+  "cumulative_supervisor_wall_ns": 1049817391884,
+  "nominal_cumulative_charge_units": [
+    2245442754863,
+    5000000000000
+  ],
+  "later_post_release_meter": {
+    "utc_ns": 1791962955877174021,
+    "owned_runtime_release_verified": true,
+    "zero_assignment_count_verified": true,
+    "rate_hourly": [
+      0,
+      1
+    ],
+    "posted_cumulative_debit_from_original_pre_first_balance": [
+      10238467709577,
+      25000000000000
+    ],
+    "provider_billing_may_lag": true,
+    "private_original_sha256": "2ed8d518278004aa00600dc063afdaceb2c82732d90fdb92f8929da60de2e2ef",
+    "private_account_balances_excluded": true
+  },
+  "debit_scope": "All posted debit snapshots are cumulative from the same original pre-first-allocation balance, not incremental per-attempt charges; provider billing may lag",
+  "absolute_account_balances": "omitted; private original receipt hashes bind the sanitized evidence"
+}

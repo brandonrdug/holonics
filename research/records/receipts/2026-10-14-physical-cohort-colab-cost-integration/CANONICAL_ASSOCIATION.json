@@ -1,0 +1,261 @@
+{
+  "canonical_parent": "4b67b44c2dd2cff6b1052a0783bac39e403c0e67",
+  "canonical_science": "bad81caa39baa87a451e4fb7beeee727ed3e9471",
+  "import_kind": "evidence and documentation only; zero compiler/source deltas",
+  "original_packet_indices": {
+    "2026-10-14-physical-cohort-colab-cost": "69052248e48e1048078e6bf4528e9befe3c1e1d37900d0c3522b72e034cc4e96",
+    "2026-10-14-physical-cohort-colab-sharing-cost": "fea7849f792c7744c98379650742a265c8d03f052a8086edbce57d6cdbbcc4ce"
+  },
+  "original_packet_payloads": [
+    125,
+    180
+  ],
+  "retained_custody_associations": {
+    "2026-10-14-physical-cohort-colab-cost": 122,
+    "2026-10-14-physical-cohort-colab-sharing-cost": 177
+  },
+  "old_profile_manifest": "029b57201f8784a1b72661e937b4bf0e8c56f9790eb092a4de71234ffa4ad1a7",
+  "new_profile_manifest": "e87105b6a7a58f3d76b510d46a2eaa85ddaa3bd68362bc599f23788032dcde78",
+  "accepted_correctness_manifest": "aa105b58b7cae2152f4b5ed51e9945d3427c0fd2de4e4fad176cb3613037a770",
+  "old_actual_binary": "0293f3800f974774ec1304fd1b768de3102364efa8668f054d1d6a63c02f2e62",
+  "new_actual_binary": "549c25a1e856d80a22b98e519c6d004dd59bd61e657617eef77dedc6c8d0257f",
+  "source_archive_old": "f3aa4bc3f8ca734b9118fd6f9c86628e70755c90ee38226d89f1aec00b6ee618",
+  "source_archive_new": "6c600917df175cb88f9306c9ec536d1a536fa9daab48ec06f3d208b2787605da",
+  "same_profile_patch": "8c9819e180445897badc975f674fcd1116b00407286b0de9d60e0a24872cdbfc",
+  "case_verification": {
+    "old": {
+      "primary": 12,
+      "three_arm_groups": 4,
+      "detail": 2,
+      "raw_parity": true,
+      "detail_matches_primary": true,
+      "inclusive_sums": true,
+      "cold_plus_continuing_sum": true,
+      "fixed_case_forecasts_met": true
+    },
+    "sharing": {
+      "primary": 30,
+      "three_arm_groups": 10,
+      "detail": 2,
+      "raw_parity": true,
+      "detail_matches_primary": true,
+      "inclusive_sums": true,
+      "cold_plus_continuing_sum": true,
+      "fixed_case_forecasts_met": true
+    }
+  },
+  "new_bridge_matches_old_raw_endpoint": true,
+  "measured_inclusive_series": [
+    {
+      "members": 2,
+      "continuing_sections": 2,
+      "width": 1,
+      "inclusive_ns": {
+        "host": [
+          382521746,
+          385309767
+        ],
+        "single": [
+          7016029097,
+          855426205
+        ],
+        "cohort": [
+          772092088,
+          773595351
+        ]
+      },
+      "host_minus_cohort_ns": [
+        -389570342,
+        -388285584
+      ],
+      "single_minus_cohort_ns": [
+        6243937009,
+        81830854
+      ]
+    },
+    {
+      "members": 2,
+      "continuing_sections": 4,
+      "width": 1,
+      "inclusive_ns": {
+        "host": [
+          670784338,
+          675240094
+        ],
+        "single": [
+          1204750563,
+          1139647099
+        ],
+        "cohort": [
+          954459036,
+          963548101
+        ]
+      },
+      "host_minus_cohort_ns": [
+        -283674698,
+        -288308007
+      ],
+      "single_minus_cohort_ns": [
+        250291527,
+        176098998
+      ]
+    },
+    {
+      "members": 2,
+      "continuing_sections": 8,
+      "width": 1,
+      "inclusive_ns": {
+        "host": [
+          1247938150,
+          1248515688
+        ],
+        "single": [
+          1785868566,
+          1723172015
+        ],
+        "cohort": [
+          1364666225,
+          1334700997
+        ]
+      },
+      "host_minus_cohort_ns": [
+        -116728075,
+        -86185309
+      ],
+      "single_minus_cohort_ns": [
+        421202341,
+        388471018
+      ]
+    },
+    {
+      "members": 2,
+      "continuing_sections": 16,
+      "width": 1,
+      "inclusive_ns": {
+        "host": [
+          2453221057,
+          2410718672
+        ],
+        "single": [
+          2931150917,
+          2883159979
+        ],
+        "cohort": [
+          2085205490,
+          2085050976
+        ]
+      },
+      "host_minus_cohort_ns": [
+        368015567,
+        325667696
+      ],
+      "single_minus_cohort_ns": [
+        845945427,
+        798109003
+      ]
+    },
+    {
+      "members": 4,
+      "continuing_sections": 2,
+      "width": 1,
+      "inclusive_ns": {
+        "host": [
+          739718586,
+          703017154
+        ],
+        "single": [
+          1279191200,
+          1217101846
+        ],
+        "cohort": [
+          950863062,
+          923647092
+        ]
+      },
+      "host_minus_cohort_ns": [
+        -211144476,
+        -220629938
+      ],
+      "single_minus_cohort_ns": [
+        328328138,
+        293454754
+      ]
+    }
+  ],
+  "clock_components": [
+    "setup_ns",
+    "fork_ns",
+    "card_open_ns",
+    "consumer_ns",
+    "card_free_ns"
+  ],
+  "fixture": {
+    "material_columns": 24,
+    "states": 74,
+    "ticks_per_section": 3,
+    "width": 1,
+    "finite_work": "(sections+1)*ticks*(parameters+states)"
+  },
+  "cross_VM_preparation_causal_delta_isolated": false,
+  "detail_or_nested_clocks_added_to_inclusive": false,
+  "release_verified_UTC": "2026-10-14T07:25:35Z",
+  "release_verified_America_Los_Angeles": "2026-10-14T00:25:35-07:00",
+  "supervisor_wall_ns_series": [
+    313063412914,
+    365759309904,
+    370994669066
+  ],
+  "cumulative_wall_ns": 1049817391884,
+  "original_lifetime_limit_ns": 1800000000000,
+  "original_unit_limit": [
+    5,
+    1
+  ],
+  "new_phase_fixed_projection_ns": 955475633902,
+  "new_phase_measured_projected_ratio": [
+    9763017607,
+    25144095629
+  ],
+  "nominal_cumulative_units": [
+    2245442754863,
+    5000000000000
+  ],
+  "posted_debit_cumulative_and_lag_qualified": [
+    10238467709577,
+    25000000000000
+  ],
+  "all_three_owned_runtimes_released_zero_assignments_zero_rate": true,
+  "prior_false_complete_GNU_time_zero_case_failure_preserved": true,
+  "prior_correctness_CANONICAL_ASSOCIATION_in_cost_packet": "historical pre-cost acceptance retained byte-identically; its then-UNMEASURED statement is superseded only for the fixed measured scope here",
+  "unredacted_downloaded_result_archives_imported": false,
+  "private_account_credentials_balances_harness_conversations_imported": false,
+  "new_jobs_allocations_archive_rebuilds_push_or_cleanup": false,
+  "combined_current_canonical_tree_grade": false,
+  "working_source_docs_written": false,
+  "independent_review": {
+    "outcome": "independently accepted read-only bounded cost evidence; no concrete blocker",
+    "packet_counts": [
+      125,
+      180
+    ],
+    "custody_associations": [
+      122,
+      177
+    ],
+    "source_profiles": "all old437/new438 hashes verified; accepted437 plus identical diagnostic patch reconstructed in memory only",
+    "compiler_difference": "exact five accepted sharing paths; all316 native inputs, profiling harness and both Python helpers unchanged",
+    "clock_scope": "complete raw consumer includes native after-image/import/publication/ACK; inclusive is disjoint setup/fork/Cardopen/consumer/Carddrop",
+    "limits": "cross-VM preparation NONisolated; no default/backend/useful/material-learning/current-union/library regrade, broader width/count or universal crossover",
+    "reviewer_jobs_or_edits": false
+  },
+  "excluded": [
+    "default backend policy",
+    "useful or material learning",
+    "World/material-return authority",
+    "whole-library/current union",
+    "width two/eight members",
+    "sections nine through fifteen",
+    "universal or monotonic crossover",
+    "isolated source-sharing speedup from cross-VM preparation"
+  ]
+}

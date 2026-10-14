@@ -255,8 +255,13 @@ Bounded cohort numerical-law sharing now reuses only scrubbed immutable Section/
 lowering under the existing full Descriptor equality. ONE direct-sum graph and private native
 keys/ingress/mutable regions remain; selected-law replacement rebuilds even zero new compile.
 [Exact437 source/five CUDA overrides](../../research/records/receipts/2026-10-14-cohort-shared-numerical-law-integration/README.md)
-retain CPU2controls/Gate77 and actual GPU5+2 correctness. New setup-inclusive cost/default
-policy remains unmeasured; old-source timings/new planning projections cannot certify it.
+retain CPU2controls/Gate77 and actual GPU5+2 correctness.
+[Independent complete-call Colab evidence](../../research/records/receipts/2026-10-14-physical-cohort-colab-cost-integration/README.md)
+now measures two members/sixteen sections below host in both readings, while eight remain above;
+nine through fifteen and broader widths/counts remain unmeasured. Full setup/fork/Card/consumer/
+Resident ACK/drop spans and raw parity are retained. Cross-VM preparation is not an isolated
+source comparison; no default-backend/current-union/useful adoption follows. All owned paid
+runtimes are released; original lifetime/unit ceiling and first zero-case failure stay bound.
 Active host/generation/precision-candidate work remains separate and protected.
 
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;

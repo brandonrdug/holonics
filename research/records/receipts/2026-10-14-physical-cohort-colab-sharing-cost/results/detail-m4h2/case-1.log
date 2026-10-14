@@ -1,0 +1,10 @@
+
+running 1 test
+test hnn::conditional_columns::native_tests::cohort_profile::matched_physical_cohort_profile ... PROFILE_UNIT arm=cohort members=4 hop=1 elapsed_ns=489089415
+PROFILE_UNIT arm=cohort members=4 hop=2 elapsed_ns=129945392
+PROFILE_RESULT arm=cohort detail=true members=4 hops=2 width=1 parameters=24 states=74 ticks=3 setup_ns=84366007 fork_ns=2874707 card_open_ns=163424804 consumer_ns=619034807 cold_ns=489089415 warm_ns=129945392 card_free_ns=60987426 inclusive_ns=930687751 whole_ns=932011423 hop_times=[489089415, 129945392] open_memory=Some((23455727616, 23659151360)) memory=[(23415881728, 23659151360), (23415881728, 23659151360)] VmHWM:	  186144 kB;VmRSS:	   78500 kB
+PROFILE_DEVICE completed=8 acknowledgements=2 wrapper_prepare_ns=233968581 wrapper_execute_ns=152970877 native_after_image_ns=57539347 wire_bound_peak=17746944 local_bound_peak=11750400 stages=StageAccounting { preparations: 8, compilations: 1, law_reuses: 7, shared_law_reuses: 3, resident_builds: 1, resident_reuses: 1, operations_total: 1072048, levels_total: 476, input_values_uploaded: 30040, input_bytes_uploaded: 2523360, prepare_ns: 233966571, descriptor_ns: 1555013, compile_ns: 192091240, lower_ns: 13608231, allocate_upload_ns: 4516265, capture_ns: 8175666, ingress_upload_ns: 879581, execute_fetch_ns: 126185790, profile_detail: true, graph_completion_ns: 123982002, status_fetch_ns: 144106, result_fetch_ns: 2058750, result_bytes_fetched: 2538240, decode_ns: 5374555, execute_ns: 152961485 }
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 76 filtered out; finished in 0.94s
+

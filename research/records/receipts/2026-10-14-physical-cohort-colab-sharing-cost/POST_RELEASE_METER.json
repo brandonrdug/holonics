@@ -1,0 +1,16 @@
+{
+  "utc_ns": 1791962955877174021,
+  "owned_runtime_release_verified": true,
+  "zero_assignment_count_verified": true,
+  "rate_hourly": [
+    0,
+    1
+  ],
+  "posted_cumulative_debit_from_original_pre_first_balance": [
+    10238467709577,
+    25000000000000
+  ],
+  "provider_billing_may_lag": true,
+  "private_original_sha256": "2ed8d518278004aa00600dc063afdaceb2c82732d90fdb92f8929da60de2e2ef",
+  "private_account_balances_excluded": true
+}

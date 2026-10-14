@@ -1,0 +1,38 @@
+{
+  "canonical_parent": "fe4404f840e6b8353b18f7bf902327bb294756c8",
+  "original_GPU_base_manifest": "9cf8d1d7466e8de75b3da660b6db470a1518242e3e6ea9d65f28cdef8db70dbe",
+  "original437_manifest": "aa105b58b7cae2152f4b5ed51e9945d3427c0fd2de4e4fad176cb3613037a770",
+  "original34payload_INDEX_sha256": "e3021b65ab7e54296ffecd0fff0dac7e65db1a47e0e1646779ee510ab4c7f063",
+  "source_patch_sha256": "10056e8ee2032fa02e3fecc3a556686b0e2e167eed2c9231e48474ac8f2b8ef5",
+  "five_frozen_hashes": {
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs": "8822b6438025a699963d16db6957f70e0f4dfe8d4dcf69f13f636e3ca2d1c9a2",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs": "5476a1799d7628ba89acf1c0c4e59eb2c7d44dee44ce821de7c74a86889b7314",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs": "615ea1053ae19c4eae985a2de71b71d0408718d737475a7804b0f98eeaf96e01",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort.rs": "e517c2ef60c66420e3b47a0194735b1c782a46dfde646fd9b43f31d5ee6b2198",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/host_tests.rs": "328b3a0092252df4e801ff48dffbd894116df4caf435507031dd219b88ccbd94"
+  },
+  "all316_original_native_inputs_unchanged": true,
+  "native_union_grade": false,
+  "actual_binary_sha256": "66dd14d2f9fd1ed5f49a052e90954b3fc82bcfc315f8060ac570c0b9c155a707",
+  "source_archive_sha256": "449a5acab4622779b13953093557bb4b91509805bd201667d77658ab70cce153",
+  "independent_review": "FINAL read-only ACCEPTED bounded correctness; no reviewer jobs/edits",
+  "correctness": "CPUv2 actual2nativepacketcontrols+same-source workspace/lints/all77docs; GPUv3 actual5cohort+2legacy, source/bin unchanged/events0/lease released",
+  "prior_failure": "CPUv1 compiler101/zero numerical controls preserved; v2 test invalidate implementation only, production unchanged",
+  "law": "Complete structural Descriptor equality fixes actual Field/Ops/raw factors/full phase family+schedule/shape/units/meshes/envelopes/recording/SamplingLayout. Only scrubbed Section/selectors/LoweredArithmetic Rc share among bounded preceding cohort views; fresh keys/ingress/mutable ResidentArithmetic remain own.",
+  "execution": "ONE direct-sum graph with disjoint member wires/inputs/outputs. Selected-law replacement is non-reusable even zero new compilation; actual A,B->A,A rebuild/full image/native continuation parity passes. Native transaction remains armed through all imports/publications and oneACK; invalidate drops all plans/cohort.",
+  "resource": "Conservative complete per-view charge plus Rc headers; no native bound/kernel/mesh relaxation",
+  "cost": "UNMEASURED for new source. Old Colab source/bin/timers retained in their own scope; nested compile/lower clocks are not additive. New component projections/crossover slopes planning only; no old deadline extension.",
+  "excluded": [
+    "new setup-inclusive speedup",
+    "default backend policy",
+    "paid allocation",
+    "inter-member peer coupling",
+    "World/material return",
+    "useful output",
+    "whole-library/current union"
+  ],
+  "working_source_docs_written": false,
+  "new_validation_runs": false,
+  "push_or_cleanup": false,
+  "post_review_metadata": "SOURCE.patch and PATCH_BINDING added to packet36; all original34 entries are identical. Removing ONLY those two rows reproduces independently recorded e302 INDEX hash exactly. This is hash-confirmed recovery, not a previously retained independent INDEX copy. Derived patch/binding are sealed separately here, confer no new source grade."
+}

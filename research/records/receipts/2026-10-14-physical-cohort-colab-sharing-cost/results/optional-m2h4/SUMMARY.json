@@ -1,0 +1,616 @@
+{
+  "outcome": "PASS",
+  "error": null,
+  "source_inputs": 438,
+  "manifest_sha256": "e87105b6a7a58f3d76b510d46a2eaa85ddaa3bd68362bc599f23788032dcde78",
+  "binary_sha256": "549c25a1e856d80a22b98e519c6d004dd59bd61e657617eef77dedc6c8d0257f",
+  "measurement_driver_sha256": "5eb83b5b584177a330db3820fc0c86f60408b02fd80b4fe0a193a10421961700",
+  "child_wrapper_sha256": "f5177a185419fa7c45cae68b662f894d4f33552b771a2b6130ccdcff75f3687b",
+  "source_binary_unchanged": true,
+  "measured_wall_ns": 6779465677,
+  "fixed_wall_budget_ns": 61785177402,
+  "cases": [
+    {
+      "arm": "host",
+      "members": 2,
+      "hops": 4,
+      "width": 1,
+      "detail": false,
+      "repetition": 0,
+      "unit_upper_ns": 10297529567,
+      "exit": 0,
+      "wall_ns": 765535065,
+      "command": [
+        "/usr/bin/python3",
+        "/content/cohort-inputs/child_measure.py",
+        "--telemetry",
+        "/content/cohort-results/optional-m2h4/case-0-process.json",
+        "--",
+        "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785",
+        "hnn::conditional_columns::native_tests::cohort_profile::matched_physical_cohort_profile",
+        "--exact",
+        "--include-ignored",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "log_sha256": "8e5a61883bcf75d56cf901cd82afb3072870c050b871104988beb794dc4e9fd6",
+      "binary_sha256": "549c25a1e856d80a22b98e519c6d004dd59bd61e657617eef77dedc6c8d0257f",
+      "profile": {
+        "members": 2,
+        "hops": 4,
+        "width": 1,
+        "parameters": 24,
+        "states": 74,
+        "ticks": 3,
+        "setup_ns": 86659553,
+        "fork_ns": 708547,
+        "card_open_ns": 277,
+        "consumer_ns": 583415101,
+        "cold_ns": 157611791,
+        "warm_ns": 425803310,
+        "card_free_ns": 860,
+        "inclusive_ns": 670784338,
+        "whole_ns": 673288247,
+        "VmHWM_bytes": 24051712,
+        "VmRSS_bytes": 24051712,
+        "hop_times_ns": [
+          157611791,
+          141569838,
+          142252080,
+          141981392
+        ],
+        "device_open_free_total_bytes": null,
+        "device_after_call_free_total_bytes": []
+      },
+      "endpoint_bytes": 500552,
+      "endpoint_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce",
+      "endpoint_path": "/content/cohort-results/optional-m2h4/case-0-endpoint.txt",
+      "whole_process_peak_RSS_bytes": 24866816,
+      "process_measurement_method": "fresh Python wrapper; exactly one waited direct benchmark child; Linux RUSAGE_CHILDREN.ru_maxrss",
+      "process_receipt_sha256": "9e27d836f6ccfdb4ae2a1a5c6536176a3969a8f8e393f380c16ceae3f8982d7b"
+    },
+    {
+      "arm": "single",
+      "members": 2,
+      "hops": 4,
+      "width": 1,
+      "detail": false,
+      "repetition": 0,
+      "unit_upper_ns": 10297529567,
+      "exit": 0,
+      "wall_ns": 1316826789,
+      "command": [
+        "/usr/bin/python3",
+        "/content/cohort-inputs/child_measure.py",
+        "--telemetry",
+        "/content/cohort-results/optional-m2h4/case-1-process.json",
+        "--",
+        "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785",
+        "hnn::conditional_columns::native_tests::cohort_profile::matched_physical_cohort_profile",
+        "--exact",
+        "--include-ignored",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "log_sha256": "5b4486856379346df1196b38e3d4cb8713d54013ef1bbdc05c16c66ee406886f",
+      "binary_sha256": "549c25a1e856d80a22b98e519c6d004dd59bd61e657617eef77dedc6c8d0257f",
+      "profile": {
+        "members": 2,
+        "hops": 4,
+        "width": 1,
+        "parameters": 24,
+        "states": 74,
+        "ticks": 3,
+        "setup_ns": 86544575,
+        "fork_ns": 720200,
+        "card_open_ns": 215504355,
+        "consumer_ns": 844652409,
+        "cold_ns": 415169737,
+        "warm_ns": 429482672,
+        "card_free_ns": 57329024,
+        "inclusive_ns": 1204750563,
+        "whole_ns": 1206361799,
+        "VmHWM_bytes": 150642688,
+        "VmRSS_bytes": 56721408,
+        "hop_times_ns": [
+          415169737,
+          144070321,
+          143389866,
+          142022485
+        ],
+        "device_open_free_total_bytes": [
+          23455727616,
+          23659151360
+        ],
+        "device_after_call_free_total_bytes": [
+          [
+            23443144704,
+            23659151360
+          ],
+          [
+            23443144704,
+            23659151360
+          ],
+          [
+            23443144704,
+            23659151360
+          ],
+          [
+            23443144704,
+            23659151360
+          ]
+        ],
+        "device_observed_live_delta_bytes": 12582912,
+        "device_counters": {
+          "completed": 8,
+          "acknowledgements": 0,
+          "wrapper_prepare_ns": 213931064,
+          "wrapper_execute_ns": 468125619,
+          "native_after_image_ns": 47602772,
+          "wire_bound_peak": 4436736,
+          "local_bound_peak": 2941440
+        },
+        "device_stages": {
+          "preparations": 8,
+          "compilations": 1,
+          "law_reuses": 7,
+          "shared_law_reuses": 0,
+          "resident_builds": 1,
+          "resident_reuses": 7,
+          "operations_total": 1072048,
+          "levels_total": 1904,
+          "input_values_uploaded": 30040,
+          "input_bytes_uploaded": 2523360,
+          "prepare_ns": 213926118,
+          "descriptor_ns": 1462243,
+          "compile_ns": 192038609,
+          "lower_ns": 13256676,
+          "allocate_upload_ns": 1702650,
+          "capture_ns": 2360771,
+          "ingress_upload_ns": 1441039,
+          "execute_fetch_ns": 450093123,
+          "graph_completion_ns": 0,
+          "status_fetch_ns": 0,
+          "result_fetch_ns": 0,
+          "result_bytes_fetched": 2538240,
+          "decode_ns": 4934243,
+          "execute_ns": 468117858
+        },
+        "device_raw": "completed=8 acknowledgements=0 wrapper_prepare_ns=213931064 wrapper_execute_ns=468125619 native_after_image_ns=47602772 wire_bound_peak=4436736 local_bound_peak=2941440 stages=StageAccounting { preparations: 8, compilations: 1, law_reuses: 7, shared_law_reuses: 0, resident_builds: 1, resident_reuses: 7, operations_total: 1072048, levels_total: 1904, input_values_uploaded: 30040, input_bytes_uploaded: 2523360, prepare_ns: 213926118, descriptor_ns: 1462243, compile_ns: 192038609, lower_ns: 13256676, allocate_upload_ns: 1702650, capture_ns: 2360771, ingress_upload_ns: 1441039, execute_fetch_ns: 450093123, profile_detail: false, graph_completion_ns: 0, status_fetch_ns: 0, result_fetch_ns: 0, result_bytes_fetched: 2538240, decode_ns: 4934243, execute_ns: 468117858 }"
+      },
+      "endpoint_bytes": 500552,
+      "endpoint_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce",
+      "endpoint_path": "/content/cohort-results/optional-m2h4/case-1-endpoint.txt",
+      "whole_process_peak_RSS_bytes": 150642688,
+      "process_measurement_method": "fresh Python wrapper; exactly one waited direct benchmark child; Linux RUSAGE_CHILDREN.ru_maxrss",
+      "process_receipt_sha256": "b278de254996303449542a8b87c4472563798e5c7ad8fc9d0821f1de24b46b6f"
+    },
+    {
+      "arm": "cohort",
+      "members": 2,
+      "hops": 4,
+      "width": 1,
+      "detail": false,
+      "repetition": 0,
+      "unit_upper_ns": 10297529567,
+      "exit": 0,
+      "wall_ns": 1066186314,
+      "command": [
+        "/usr/bin/python3",
+        "/content/cohort-inputs/child_measure.py",
+        "--telemetry",
+        "/content/cohort-results/optional-m2h4/case-2-process.json",
+        "--",
+        "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785",
+        "hnn::conditional_columns::native_tests::cohort_profile::matched_physical_cohort_profile",
+        "--exact",
+        "--include-ignored",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "log_sha256": "b7b60a1bda05dc96f43fccf90b70e2b21b51a7930f6912519efbef6130237ab0",
+      "binary_sha256": "549c25a1e856d80a22b98e519c6d004dd59bd61e657617eef77dedc6c8d0257f",
+      "profile": {
+        "members": 2,
+        "hops": 4,
+        "width": 1,
+        "parameters": 24,
+        "states": 74,
+        "ticks": 3,
+        "setup_ns": 85511573,
+        "fork_ns": 703593,
+        "card_open_ns": 155146729,
+        "consumer_ns": 654452929,
+        "cold_ns": 378007594,
+        "warm_ns": 276445335,
+        "card_free_ns": 58644212,
+        "inclusive_ns": 954459036,
+        "whole_ns": 955938826,
+        "VmHWM_bytes": 165502976,
+        "VmRSS_bytes": 63348736,
+        "hop_times_ns": [
+          378007594,
+          92753670,
+          91954009,
+          91737656
+        ],
+        "device_open_free_total_bytes": [
+          23455727616,
+          23659151360
+        ],
+        "device_after_call_free_total_bytes": [
+          [
+            23432658944,
+            23659151360
+          ],
+          [
+            23432658944,
+            23659151360
+          ],
+          [
+            23432658944,
+            23659151360
+          ],
+          [
+            23432658944,
+            23659151360
+          ]
+        ],
+        "device_observed_live_delta_bytes": 23068672,
+        "device_counters": {
+          "completed": 8,
+          "acknowledgements": 4,
+          "wrapper_prepare_ns": 224349009,
+          "wrapper_execute_ns": 260193149,
+          "native_after_image_ns": 57091680,
+          "wire_bound_peak": 8873472,
+          "local_bound_peak": 5875200
+        },
+        "device_stages": {
+          "preparations": 8,
+          "compilations": 1,
+          "law_reuses": 7,
+          "shared_law_reuses": 1,
+          "resident_builds": 1,
+          "resident_reuses": 3,
+          "operations_total": 1072048,
+          "levels_total": 952,
+          "input_values_uploaded": 30040,
+          "input_bytes_uploaded": 2523360,
+          "prepare_ns": 224339840,
+          "descriptor_ns": 1436179,
+          "compile_ns": 192723777,
+          "lower_ns": 13377514,
+          "allocate_upload_ns": 2786991,
+          "capture_ns": 4322298,
+          "ingress_upload_ns": 1156047,
+          "execute_fetch_ns": 238530028,
+          "graph_completion_ns": 0,
+          "status_fetch_ns": 0,
+          "result_fetch_ns": 0,
+          "result_bytes_fetched": 2538240,
+          "decode_ns": 5570534,
+          "execute_ns": 260190774
+        },
+        "device_raw": "completed=8 acknowledgements=4 wrapper_prepare_ns=224349009 wrapper_execute_ns=260193149 native_after_image_ns=57091680 wire_bound_peak=8873472 local_bound_peak=5875200 stages=StageAccounting { preparations: 8, compilations: 1, law_reuses: 7, shared_law_reuses: 1, resident_builds: 1, resident_reuses: 3, operations_total: 1072048, levels_total: 952, input_values_uploaded: 30040, input_bytes_uploaded: 2523360, prepare_ns: 224339840, descriptor_ns: 1436179, compile_ns: 192723777, lower_ns: 13377514, allocate_upload_ns: 2786991, capture_ns: 4322298, ingress_upload_ns: 1156047, execute_fetch_ns: 238530028, profile_detail: false, graph_completion_ns: 0, status_fetch_ns: 0, result_fetch_ns: 0, result_bytes_fetched: 2538240, decode_ns: 5570534, execute_ns: 260190774 }"
+      },
+      "endpoint_bytes": 500552,
+      "endpoint_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce",
+      "endpoint_path": "/content/cohort-results/optional-m2h4/case-2-endpoint.txt",
+      "whole_process_peak_RSS_bytes": 165502976,
+      "process_measurement_method": "fresh Python wrapper; exactly one waited direct benchmark child; Linux RUSAGE_CHILDREN.ru_maxrss",
+      "process_receipt_sha256": "8659adcecb6faeab22210310aecf64253fc4abcf879563a2ab8106ee07adad2a",
+      "complete_group_raw_parity": true
+    },
+    {
+      "arm": "cohort",
+      "members": 2,
+      "hops": 4,
+      "width": 1,
+      "detail": false,
+      "repetition": 1,
+      "unit_upper_ns": 10297529567,
+      "exit": 0,
+      "wall_ns": 1066302587,
+      "command": [
+        "/usr/bin/python3",
+        "/content/cohort-inputs/child_measure.py",
+        "--telemetry",
+        "/content/cohort-results/optional-m2h4/case-3-process.json",
+        "--",
+        "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785",
+        "hnn::conditional_columns::native_tests::cohort_profile::matched_physical_cohort_profile",
+        "--exact",
+        "--include-ignored",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "log_sha256": "215c5722fa61abad3ba0983b64acc59d90a3392737621fddacf46188afc20298",
+      "binary_sha256": "549c25a1e856d80a22b98e519c6d004dd59bd61e657617eef77dedc6c8d0257f",
+      "profile": {
+        "members": 2,
+        "hops": 4,
+        "width": 1,
+        "parameters": 24,
+        "states": 74,
+        "ticks": 3,
+        "setup_ns": 85238396,
+        "fork_ns": 716559,
+        "card_open_ns": 161114731,
+        "consumer_ns": 657917783,
+        "cold_ns": 382360062,
+        "warm_ns": 275557721,
+        "card_free_ns": 58560632,
+        "inclusive_ns": 963548101,
+        "whole_ns": 965035449,
+        "VmHWM_bytes": 165380096,
+        "VmRSS_bytes": 63123456,
+        "hop_times_ns": [
+          382360062,
+          92354701,
+          91978164,
+          91224856
+        ],
+        "device_open_free_total_bytes": [
+          23455727616,
+          23659151360
+        ],
+        "device_after_call_free_total_bytes": [
+          [
+            23432658944,
+            23659151360
+          ],
+          [
+            23432658944,
+            23659151360
+          ],
+          [
+            23432658944,
+            23659151360
+          ],
+          [
+            23432658944,
+            23659151360
+          ]
+        ],
+        "device_observed_live_delta_bytes": 23068672,
+        "device_counters": {
+          "completed": 8,
+          "acknowledgements": 4,
+          "wrapper_prepare_ns": 226592797,
+          "wrapper_execute_ns": 259713070,
+          "native_after_image_ns": 56540416,
+          "wire_bound_peak": 8873472,
+          "local_bound_peak": 5875200
+        },
+        "device_stages": {
+          "preparations": 8,
+          "compilations": 1,
+          "law_reuses": 7,
+          "shared_law_reuses": 1,
+          "resident_builds": 1,
+          "resident_reuses": 3,
+          "operations_total": 1072048,
+          "levels_total": 952,
+          "input_values_uploaded": 30040,
+          "input_bytes_uploaded": 2523360,
+          "prepare_ns": 226589102,
+          "descriptor_ns": 1371118,
+          "compile_ns": 195341364,
+          "lower_ns": 13127238,
+          "allocate_upload_ns": 2703350,
+          "capture_ns": 4270024,
+          "ingress_upload_ns": 1069552,
+          "execute_fetch_ns": 238370682,
+          "graph_completion_ns": 0,
+          "status_fetch_ns": 0,
+          "result_fetch_ns": 0,
+          "result_bytes_fetched": 2538240,
+          "decode_ns": 5546319,
+          "execute_ns": 259703137
+        },
+        "device_raw": "completed=8 acknowledgements=4 wrapper_prepare_ns=226592797 wrapper_execute_ns=259713070 native_after_image_ns=56540416 wire_bound_peak=8873472 local_bound_peak=5875200 stages=StageAccounting { preparations: 8, compilations: 1, law_reuses: 7, shared_law_reuses: 1, resident_builds: 1, resident_reuses: 3, operations_total: 1072048, levels_total: 952, input_values_uploaded: 30040, input_bytes_uploaded: 2523360, prepare_ns: 226589102, descriptor_ns: 1371118, compile_ns: 195341364, lower_ns: 13127238, allocate_upload_ns: 2703350, capture_ns: 4270024, ingress_upload_ns: 1069552, execute_fetch_ns: 238370682, profile_detail: false, graph_completion_ns: 0, status_fetch_ns: 0, result_fetch_ns: 0, result_bytes_fetched: 2538240, decode_ns: 5546319, execute_ns: 259703137 }"
+      },
+      "endpoint_bytes": 500552,
+      "endpoint_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce",
+      "endpoint_path": "/content/cohort-results/optional-m2h4/case-3-endpoint.txt",
+      "whole_process_peak_RSS_bytes": 165380096,
+      "process_measurement_method": "fresh Python wrapper; exactly one waited direct benchmark child; Linux RUSAGE_CHILDREN.ru_maxrss",
+      "process_receipt_sha256": "67aac528d46463f079ea083430474a63189e49a955f7010af85d1d4144f1c6a2"
+    },
+    {
+      "arm": "single",
+      "members": 2,
+      "hops": 4,
+      "width": 1,
+      "detail": false,
+      "repetition": 1,
+      "unit_upper_ns": 10297529567,
+      "exit": 0,
+      "wall_ns": 1266631874,
+      "command": [
+        "/usr/bin/python3",
+        "/content/cohort-inputs/child_measure.py",
+        "--telemetry",
+        "/content/cohort-results/optional-m2h4/case-4-process.json",
+        "--",
+        "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785",
+        "hnn::conditional_columns::native_tests::cohort_profile::matched_physical_cohort_profile",
+        "--exact",
+        "--include-ignored",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "log_sha256": "9e00f78df218cedb0bc0d1e68ed6a8455c5e7a4d087c5fd4941c3f8b7f02b889",
+      "binary_sha256": "549c25a1e856d80a22b98e519c6d004dd59bd61e657617eef77dedc6c8d0257f",
+      "profile": {
+        "members": 2,
+        "hops": 4,
+        "width": 1,
+        "parameters": 24,
+        "states": 74,
+        "ticks": 3,
+        "setup_ns": 85323655,
+        "fork_ns": 716935,
+        "card_open_ns": 156578967,
+        "consumer_ns": 839402957,
+        "cold_ns": 411648747,
+        "warm_ns": 427754210,
+        "card_free_ns": 57624585,
+        "inclusive_ns": 1139647099,
+        "whole_ns": 1141250106,
+        "VmHWM_bytes": 150999040,
+        "VmRSS_bytes": 56938496,
+        "hop_times_ns": [
+          411648747,
+          142146210,
+          142808930,
+          142799070
+        ],
+        "device_open_free_total_bytes": [
+          23455727616,
+          23659151360
+        ],
+        "device_after_call_free_total_bytes": [
+          [
+            23443144704,
+            23659151360
+          ],
+          [
+            23443144704,
+            23659151360
+          ],
+          [
+            23443144704,
+            23659151360
+          ],
+          [
+            23443144704,
+            23659151360
+          ]
+        ],
+        "device_observed_live_delta_bytes": 12582912,
+        "device_counters": {
+          "completed": 8,
+          "acknowledgements": 0,
+          "wrapper_prepare_ns": 213558237,
+          "wrapper_execute_ns": 467351987,
+          "native_after_image_ns": 46191577,
+          "wire_bound_peak": 4436736,
+          "local_bound_peak": 2941440
+        },
+        "device_stages": {
+          "preparations": 8,
+          "compilations": 1,
+          "law_reuses": 7,
+          "shared_law_reuses": 0,
+          "resident_builds": 1,
+          "resident_reuses": 7,
+          "operations_total": 1072048,
+          "levels_total": 1904,
+          "input_values_uploaded": 30040,
+          "input_bytes_uploaded": 2523360,
+          "prepare_ns": 213545498,
+          "descriptor_ns": 1365716,
+          "compile_ns": 191585794,
+          "lower_ns": 13517143,
+          "allocate_upload_ns": 1672786,
+          "capture_ns": 1805631,
+          "ingress_upload_ns": 1230131,
+          "execute_fetch_ns": 450392985,
+          "graph_completion_ns": 0,
+          "status_fetch_ns": 0,
+          "result_fetch_ns": 0,
+          "result_bytes_fetched": 2538240,
+          "decode_ns": 4843033,
+          "execute_ns": 467346285
+        },
+        "device_raw": "completed=8 acknowledgements=0 wrapper_prepare_ns=213558237 wrapper_execute_ns=467351987 native_after_image_ns=46191577 wire_bound_peak=4436736 local_bound_peak=2941440 stages=StageAccounting { preparations: 8, compilations: 1, law_reuses: 7, shared_law_reuses: 0, resident_builds: 1, resident_reuses: 7, operations_total: 1072048, levels_total: 1904, input_values_uploaded: 30040, input_bytes_uploaded: 2523360, prepare_ns: 213545498, descriptor_ns: 1365716, compile_ns: 191585794, lower_ns: 13517143, allocate_upload_ns: 1672786, capture_ns: 1805631, ingress_upload_ns: 1230131, execute_fetch_ns: 450392985, profile_detail: false, graph_completion_ns: 0, status_fetch_ns: 0, result_fetch_ns: 0, result_bytes_fetched: 2538240, decode_ns: 4843033, execute_ns: 467346285 }"
+      },
+      "endpoint_bytes": 500552,
+      "endpoint_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce",
+      "endpoint_path": "/content/cohort-results/optional-m2h4/case-4-endpoint.txt",
+      "whole_process_peak_RSS_bytes": 150999040,
+      "process_measurement_method": "fresh Python wrapper; exactly one waited direct benchmark child; Linux RUSAGE_CHILDREN.ru_maxrss",
+      "process_receipt_sha256": "8eca6c95e47b40cbaf62b2d8113d48c55630f40f621c01631329f8f8581abdec"
+    },
+    {
+      "arm": "host",
+      "members": 2,
+      "hops": 4,
+      "width": 1,
+      "detail": false,
+      "repetition": 1,
+      "unit_upper_ns": 10297529567,
+      "exit": 0,
+      "wall_ns": 765427224,
+      "command": [
+        "/usr/bin/python3",
+        "/content/cohort-inputs/child_measure.py",
+        "--telemetry",
+        "/content/cohort-results/optional-m2h4/case-5-process.json",
+        "--",
+        "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785",
+        "hnn::conditional_columns::native_tests::cohort_profile::matched_physical_cohort_profile",
+        "--exact",
+        "--include-ignored",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "log_sha256": "979d7eb3ccb26d507f56b2d9a1a0f5f08e6d6ecc3ca227e5db569a4fe5693a20",
+      "binary_sha256": "549c25a1e856d80a22b98e519c6d004dd59bd61e657617eef77dedc6c8d0257f",
+      "profile": {
+        "members": 2,
+        "hops": 4,
+        "width": 1,
+        "parameters": 24,
+        "states": 74,
+        "ticks": 3,
+        "setup_ns": 86022367,
+        "fork_ns": 700673,
+        "card_open_ns": 303,
+        "consumer_ns": 588515387,
+        "cold_ns": 155894961,
+        "warm_ns": 432620426,
+        "card_free_ns": 1364,
+        "inclusive_ns": 675240094,
+        "whole_ns": 677682934,
+        "VmHWM_bytes": 24145920,
+        "VmRSS_bytes": 24145920,
+        "hop_times_ns": [
+          155894961,
+          141713715,
+          142978785,
+          147927926
+        ],
+        "device_open_free_total_bytes": null,
+        "device_after_call_free_total_bytes": []
+      },
+      "endpoint_bytes": 500552,
+      "endpoint_sha256": "f183c3a73d8e9edf607087907ca5ea6a18fd01bea7cd677fafe0d512df2cafce",
+      "endpoint_path": "/content/cohort-results/optional-m2h4/case-5-endpoint.txt",
+      "whole_process_peak_RSS_bytes": 24866816,
+      "process_measurement_method": "fresh Python wrapper; exactly one waited direct benchmark child; Linux RUSAGE_CHILDREN.ru_maxrss",
+      "process_receipt_sha256": "678c0dbd821106c9230a831ae2ccd601e25e0c7a85b89b63b1a6b6eab99fcce0",
+      "complete_group_raw_parity": true
+    }
+  ],
+  "after": {
+    "meminfo": [
+      "MemTotal:       55530600 kB",
+      "MemAvailable:   53870996 kB",
+      "SwapFree:              0 kB"
+    ],
+    "loadavg": "0.92 0.89 0.47 2/522 3599",
+    "gpu": {
+      "exit": 0,
+      "stdout": "NVIDIA L4, [device-identifier-redacted], 23034, 22564, 0, 0\n",
+      "stderr": ""
+    },
+    "gpu_compute": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  }
+}

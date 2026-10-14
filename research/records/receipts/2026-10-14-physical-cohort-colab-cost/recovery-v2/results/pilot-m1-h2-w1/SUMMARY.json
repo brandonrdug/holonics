@@ -1,0 +1,300 @@
+{
+  "outcome": "PASS",
+  "error": null,
+  "source_inputs": 437,
+  "manifest_sha256": "029b57201f8784a1b72661e937b4bf0e8c56f9790eb092a4de71234ffa4ad1a7",
+  "binary_sha256": "0293f3800f974774ec1304fd1b768de3102364efa8668f054d1d6a63c02f2e62",
+  "measurement_driver_sha256": "5eb83b5b584177a330db3820fc0c86f60408b02fd80b4fe0a193a10421961700",
+  "child_wrapper_sha256": "f5177a185419fa7c45cae68b662f894d4f33552b771a2b6130ccdcff75f3687b",
+  "source_binary_unchanged": true,
+  "measured_wall_ns": 9112868908,
+  "fixed_wall_budget_ns": 94442674260,
+  "cases": [
+    {
+      "arm": "host",
+      "members": 1,
+      "hops": 2,
+      "width": 1,
+      "detail": false,
+      "repetition": 0,
+      "unit_upper_ns": 31480891420,
+      "exit": 0,
+      "wall_ns": 365050489,
+      "command": [
+        "/usr/bin/python3",
+        "/content/cohort-inputs/child_measure.py",
+        "--telemetry",
+        "/content/cohort-results/pilot-m1-h2-w1/case-0-process.json",
+        "--",
+        "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785",
+        "hnn::conditional_columns::native_tests::cohort_profile::matched_physical_cohort_profile",
+        "--exact",
+        "--include-ignored",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "log_sha256": "fa67531f1d8feee282d952dd170aeb5bcd620b8c5c0394a655c845546a409187",
+      "binary_sha256": "0293f3800f974774ec1304fd1b768de3102364efa8668f054d1d6a63c02f2e62",
+      "profile": {
+        "members": 1,
+        "hops": 2,
+        "width": 1,
+        "parameters": 24,
+        "states": 74,
+        "ticks": 3,
+        "setup_ns": 93236166,
+        "fork_ns": 392243,
+        "card_open_ns": 257,
+        "consumer_ns": 152925794,
+        "cold_ns": 81827555,
+        "warm_ns": 71098239,
+        "card_free_ns": 1520,
+        "inclusive_ns": 246555980,
+        "whole_ns": 247283231,
+        "VmHWM_bytes": 22360064,
+        "VmRSS_bytes": 22360064,
+        "hop_times_ns": [
+          81827555,
+          71098239
+        ],
+        "device_open_free_total_bytes": null,
+        "device_after_call_free_total_bytes": []
+      },
+      "endpoint_bytes": 213745,
+      "endpoint_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737",
+      "endpoint_path": "/content/cohort-results/pilot-m1-h2-w1/case-0-endpoint.txt",
+      "whole_process_peak_RSS_bytes": 22495232,
+      "process_measurement_method": "fresh Python wrapper; exactly one waited direct benchmark child; Linux RUSAGE_CHILDREN.ru_maxrss",
+      "process_receipt_sha256": "e39c43272e5a82010eb865ee5d0207f17069388aa91990a5c809fe077c368797"
+    },
+    {
+      "arm": "single",
+      "members": 1,
+      "hops": 2,
+      "width": 1,
+      "detail": false,
+      "repetition": 0,
+      "unit_upper_ns": 31480891420,
+      "exit": 0,
+      "wall_ns": 7584414324,
+      "command": [
+        "/usr/bin/python3",
+        "/content/cohort-inputs/child_measure.py",
+        "--telemetry",
+        "/content/cohort-results/pilot-m1-h2-w1/case-1-process.json",
+        "--",
+        "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785",
+        "hnn::conditional_columns::native_tests::cohort_profile::matched_physical_cohort_profile",
+        "--exact",
+        "--include-ignored",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "log_sha256": "8c67d5e2792592c9dc1a27ef63a02db065ad3e47d9c68fdae3171ceafcaca427",
+      "binary_sha256": "0293f3800f974774ec1304fd1b768de3102364efa8668f054d1d6a63c02f2e62",
+      "profile": {
+        "members": 1,
+        "hops": 2,
+        "width": 1,
+        "parameters": 24,
+        "states": 74,
+        "ticks": 3,
+        "setup_ns": 87902863,
+        "fork_ns": 385612,
+        "card_open_ns": 6922499353,
+        "consumer_ns": 388055194,
+        "cold_ns": 315365233,
+        "warm_ns": 72689961,
+        "card_free_ns": 57761220,
+        "inclusive_ns": 7456604242,
+        "whole_ns": 7457264274,
+        "VmHWM_bytes": 326418432,
+        "VmRSS_bytes": 150351872,
+        "hop_times_ns": [
+          315365233,
+          72689961
+        ],
+        "device_open_free_total_bytes": [
+          23455727616,
+          23659151360
+        ],
+        "device_after_call_free_total_bytes": [
+          [
+            23443144704,
+            23659151360
+          ],
+          [
+            23443144704,
+            23659151360
+          ]
+        ],
+        "device_observed_live_delta_bytes": 12582912,
+        "device_counters": {
+          "completed": 2,
+          "acknowledgements": 0,
+          "wrapper_prepare_ns": 207903964,
+          "wrapper_execute_ns": 121676179,
+          "native_after_image_ns": 12905620,
+          "wire_bound_peak": 4436736,
+          "local_bound_peak": 2941440
+        },
+        "device_stages": {
+          "preparations": 2,
+          "compilations": 1,
+          "law_reuses": 1,
+          "resident_builds": 1,
+          "resident_reuses": 1,
+          "operations_total": 268012,
+          "levels_total": 476,
+          "input_values_uploaded": 7510,
+          "input_bytes_uploaded": 630840,
+          "prepare_ns": 207902479,
+          "descriptor_ns": 436647,
+          "compile_ns": 192402245,
+          "lower_ns": 11742760,
+          "allocate_upload_ns": 3262248,
+          "capture_ns": 2182601,
+          "ingress_upload_ns": 411776,
+          "execute_fetch_ns": 112799716,
+          "graph_completion_ns": 0,
+          "status_fetch_ns": 0,
+          "result_fetch_ns": 0,
+          "result_bytes_fetched": 634560,
+          "decode_ns": 1204523,
+          "execute_ns": 121661648
+        },
+        "device_raw": "completed=2 acknowledgements=0 wrapper_prepare_ns=207903964 wrapper_execute_ns=121676179 native_after_image_ns=12905620 wire_bound_peak=4436736 local_bound_peak=2941440 stages=StageAccounting { preparations: 2, compilations: 1, law_reuses: 1, resident_builds: 1, resident_reuses: 1, operations_total: 268012, levels_total: 476, input_values_uploaded: 7510, input_bytes_uploaded: 630840, prepare_ns: 207902479, descriptor_ns: 436647, compile_ns: 192402245, lower_ns: 11742760, allocate_upload_ns: 3262248, capture_ns: 2182601, ingress_upload_ns: 411776, execute_fetch_ns: 112799716, profile_detail: false, graph_completion_ns: 0, status_fetch_ns: 0, result_fetch_ns: 0, result_bytes_fetched: 634560, decode_ns: 1204523, execute_ns: 121661648 }"
+      },
+      "endpoint_bytes": 213745,
+      "endpoint_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737",
+      "endpoint_path": "/content/cohort-results/pilot-m1-h2-w1/case-1-endpoint.txt",
+      "whole_process_peak_RSS_bytes": 326418432,
+      "process_measurement_method": "fresh Python wrapper; exactly one waited direct benchmark child; Linux RUSAGE_CHILDREN.ru_maxrss",
+      "process_receipt_sha256": "3b98dcce8ad46dbf8693702622d9b343fc633f2def67c3d44f8a413f6c32c597"
+    },
+    {
+      "arm": "cohort",
+      "members": 1,
+      "hops": 2,
+      "width": 1,
+      "detail": false,
+      "repetition": 0,
+      "unit_upper_ns": 31480891420,
+      "exit": 0,
+      "wall_ns": 816236790,
+      "command": [
+        "/usr/bin/python3",
+        "/content/cohort-inputs/child_measure.py",
+        "--telemetry",
+        "/content/cohort-results/pilot-m1-h2-w1/case-2-process.json",
+        "--",
+        "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785",
+        "hnn::conditional_columns::native_tests::cohort_profile::matched_physical_cohort_profile",
+        "--exact",
+        "--include-ignored",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "log_sha256": "fa264e8256e480d1228a8c6992f6164fc1c0c48ddc4f78758b3eb04df8484b7b",
+      "binary_sha256": "0293f3800f974774ec1304fd1b768de3102364efa8668f054d1d6a63c02f2e62",
+      "profile": {
+        "members": 1,
+        "hops": 2,
+        "width": 1,
+        "parameters": 24,
+        "states": 74,
+        "ticks": 3,
+        "setup_ns": 87438881,
+        "fork_ns": 386279,
+        "card_open_ns": 157766736,
+        "consumer_ns": 397585395,
+        "cold_ns": 322941786,
+        "warm_ns": 74643609,
+        "card_free_ns": 58140918,
+        "inclusive_ns": 701318209,
+        "whole_ns": 701865496,
+        "VmHWM_bytes": 152264704,
+        "VmRSS_bytes": 55578624,
+        "hop_times_ns": [
+          322941786,
+          74643609
+        ],
+        "device_open_free_total_bytes": [
+          23455727616,
+          23659151360
+        ],
+        "device_after_call_free_total_bytes": [
+          [
+            23443144704,
+            23659151360
+          ],
+          [
+            23443144704,
+            23659151360
+          ]
+        ],
+        "device_observed_live_delta_bytes": 12582912,
+        "device_counters": {
+          "completed": 2,
+          "acknowledgements": 2,
+          "wrapper_prepare_ns": 217289337,
+          "wrapper_execute_ns": 120646898,
+          "native_after_image_ns": 15795153,
+          "wire_bound_peak": 4436736,
+          "local_bound_peak": 2941440
+        },
+        "device_stages": {
+          "preparations": 2,
+          "compilations": 1,
+          "law_reuses": 1,
+          "resident_builds": 1,
+          "resident_reuses": 1,
+          "operations_total": 268012,
+          "levels_total": 476,
+          "input_values_uploaded": 7510,
+          "input_bytes_uploaded": 630840,
+          "prepare_ns": 217282995,
+          "descriptor_ns": 344131,
+          "compile_ns": 195043382,
+          "lower_ns": 15526671,
+          "allocate_upload_ns": 1756985,
+          "capture_ns": 1805569,
+          "ingress_upload_ns": 336229,
+          "execute_fetch_ns": 113001060,
+          "graph_completion_ns": 0,
+          "status_fetch_ns": 0,
+          "result_fetch_ns": 0,
+          "result_bytes_fetched": 634560,
+          "decode_ns": 1708689,
+          "execute_ns": 120645177
+        },
+        "device_raw": "completed=2 acknowledgements=2 wrapper_prepare_ns=217289337 wrapper_execute_ns=120646898 native_after_image_ns=15795153 wire_bound_peak=4436736 local_bound_peak=2941440 stages=StageAccounting { preparations: 2, compilations: 1, law_reuses: 1, resident_builds: 1, resident_reuses: 1, operations_total: 268012, levels_total: 476, input_values_uploaded: 7510, input_bytes_uploaded: 630840, prepare_ns: 217282995, descriptor_ns: 344131, compile_ns: 195043382, lower_ns: 15526671, allocate_upload_ns: 1756985, capture_ns: 1805569, ingress_upload_ns: 336229, execute_fetch_ns: 113001060, profile_detail: false, graph_completion_ns: 0, status_fetch_ns: 0, result_fetch_ns: 0, result_bytes_fetched: 634560, decode_ns: 1708689, execute_ns: 120645177 }"
+      },
+      "endpoint_bytes": 213745,
+      "endpoint_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737",
+      "endpoint_path": "/content/cohort-results/pilot-m1-h2-w1/case-2-endpoint.txt",
+      "whole_process_peak_RSS_bytes": 152264704,
+      "process_measurement_method": "fresh Python wrapper; exactly one waited direct benchmark child; Linux RUSAGE_CHILDREN.ru_maxrss",
+      "process_receipt_sha256": "20a91379c9c3bca65897ce36aaa2fa15dabee736f4d25bd2f2a77bc9d5fe2d2a",
+      "complete_group_raw_parity": true
+    }
+  ],
+  "after": {
+    "meminfo": [
+      "MemTotal:       55530600 kB",
+      "MemAvailable:   53903144 kB",
+      "SwapFree:              0 kB"
+    ],
+    "loadavg": "1.29 0.95 0.48 1/520 5180",
+    "gpu": {
+      "exit": 0,
+      "stdout": "NVIDIA L4, [device-identifier-redacted], 23034, 22564, 0, 0\n",
+      "stderr": ""
+    },
+    "gpu_compute": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  }
+}

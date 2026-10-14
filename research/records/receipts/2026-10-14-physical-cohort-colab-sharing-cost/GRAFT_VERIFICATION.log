@@ -1,0 +1,7 @@
+patching file crates/holonics-cuda/src/hnn/card.rs
+patching file crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort_profile.rs
+patching file crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs
+patching file crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs
+Hunk #1 succeeded at 473 (offset 52 lines).
+patching file crates/holonics-cuda/src/hnn/conditional_columns/physical.rs
+Hunk #1 succeeded at 637 (offset 3 lines).

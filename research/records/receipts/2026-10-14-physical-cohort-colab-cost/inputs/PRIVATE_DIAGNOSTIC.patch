@@ -1,0 +1,259 @@
+--- accepted/crates/holonics-cuda/src/hnn/card.rs
++++ private/crates/holonics-cuda/src/hnn/card.rs
+@@ -546,6 +546,12 @@
+     pub fn census(&self) -> &DeviceCensus {
+         &self.census
+     }
++    #[cfg(test)]
++    pub(crate) fn profile_free_total_bytes(&self) -> Result<(usize, usize), DeviceError> {
++        let m = self.context.memory_info()?;
++        Ok((m.free_bytes, m.total_bytes))
++    }
++
+ 
+     pub(crate) fn current(&self) -> Result<(), DeviceError> {
+         Ok(self.context.make_current()?)
+--- /dev/null
++++ private/crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort_profile.rs
+@@ -0,0 +1,188 @@
++//! Private matched full-native-consumer benchmark; never a production owner.
++use super::*;
++use holonics::hnn::physical::contact::{
++    RecordedContactBlindReception, RecordedPhysicalCohortMember,
++    receive_recorded_physical_cohort_blind,
++};
++use holonics::hnn::word::realization::{PhysicalSectionImage, PhysicalSectionPacket};
++use std::time::Instant;
++
++struct MeasuredDevice<'c> {
++    inner: super::super::physical::NativePhysicalSections<'c>,
++    prepare_ns: u128,
++    execute_ns: u128,
++    suffix_ns: u128,
++    last_return: Option<Instant>,
++    acknowledgements: usize,
++}
++impl<'c> MeasuredDevice<'c> {
++    fn new(card: &'c Card, detail: bool) -> Self {
++        let mut inner = super::super::physical::NativePhysicalSections::new(card);
++        inner.stages.profile_detail = detail;
++        Self { inner, prepare_ns: 0, execute_ns: 0, suffix_ns: 0,
++            last_return: None, acknowledgements: 0 }
++    }
++    fn finish_call(&mut self) {
++        self.suffix_ns += self.last_return.take().unwrap().elapsed().as_nanos();
++        assert!(self.inner.is_available());
++    }
++}
++impl ConditionalColumnRealization for MeasuredDevice<'_> {
++    fn advance(&mut self, _: &ConditionalColumnTick<'_>) -> Result<ConditionalColumnImage, HnnError> {
++        panic!("physical profiles never use per-tick fallback")
++    }
++    fn additional_bits(&self) -> Result<u64, HnnError> { self.inner.additional_bits() }
++    fn invalidate(&mut self) { self.inner.invalidate(); }
++    fn realizes_physical_sections(&self) -> bool { true }
++    fn realizes_physical_cohorts(&self) -> bool { true }
++    fn prepare_physical_section(&mut self, p: &PhysicalSectionPacket<'_>) -> Result<(), HnnError> {
++        let start = Instant::now();
++        let result = self.inner.prepare_physical_section(p);
++        self.prepare_ns += start.elapsed().as_nanos(); result
++    }
++    fn execute_physical_section(&mut self, p: &PhysicalSectionPacket<'_>) -> Result<PhysicalSectionImage,HnnError> {
++        let start = Instant::now();
++        let result = self.inner.execute_physical_section(p);
++        self.execute_ns += start.elapsed().as_nanos();
++        self.last_return = Some(Instant::now()); result
++    }
++    fn prepare_physical_cohort(&mut self, p: &[&PhysicalSectionPacket<'_>]) -> Result<(),HnnError> {
++        let start = Instant::now();
++        let result = self.inner.prepare_physical_cohort(p);
++        self.prepare_ns += start.elapsed().as_nanos(); result
++    }
++    fn execute_physical_cohort(&mut self, p: &[&PhysicalSectionPacket<'_>]) -> Result<Vec<PhysicalSectionImage>,HnnError> {
++        let start = Instant::now();
++        let result = self.inner.execute_physical_cohort(p);
++        self.execute_ns += start.elapsed().as_nanos();
++        self.last_return = Some(Instant::now()); result
++    }
++    fn acknowledge_physical_cohort(&mut self) {
++        self.inner.acknowledge_physical_cohort(); self.acknowledgements += 1;
++    }
++}
++
++fn value(name: &str) -> usize { std::env::var(name).unwrap().parse().unwrap() }
++
++// The existing fixture's exact seed, with its finite work declaration derived
++// before the run from one seed passage plus the requested continuing passages.
++fn seed<'a>(field: &'a Field, theta: Constitution, current: Current,
++    recording: RecordingDeclaration, wave: &MatchedWave, hops: usize) -> PhysicalReceiver<'a> {
++    let receiver = &field.receivers()[0];
++    let mut seed = PhysicalReceiver::from_resident(field,
++        Reference::new(4, CAMPAIGN_ONE_BUDGET).mount_with(field,&current,theta.clone()).unwrap()).unwrap();
++    let ticks = seed.declared_contact_steps(receiver).unwrap();
++    let ops = Operands::at_cut(field,&theta,&current).unwrap();
++    let states = values(&EndChange::rest(field,&ops)).len();
++    let parameters: usize = (0..field.contacts().len()).map(|a| {
++        [theta.contact_storage(a),theta.contact_stiffness(a),theta.contact_dissipation(a)]
++            .iter().map(|x| x.rows()*x.columns()).sum::<usize>() }).sum();
++    let rows = receiver.aperture*2*field.alphabet();
++    let budget = VariationBudget {
++        ratios: (6*parameters*states+states+parameters+1).max(rows*(2*parameters+states)),
++        bits: CAMPAIGN_ONE_BUDGET,
++        column_ticks: (hops+1)*ticks*(parameters+states),
++    };
++    let entrance = DrivenEntrance::found(field,1,BoundaryIncidence::declared(vec![0,1]).unwrap()).unwrap();
++    let empty = entrance.admit(field,&[vec![1,0]]).unwrap().remove(0).part(0..0).unwrap();
++    seed.receive_recorded_contact_blind(&empty,receiver,wave,0,Some(recording),Some(budget)).unwrap();
++    seed.declare_finite_contact_error_box(rat(1,65536),Rat::from_integer(BigInt::one()<<32usize)).unwrap();
++    seed
++}
++
++fn reading(endpoint: &mut String, receipt: &RecordedContactBlindReception) {
++    use std::fmt::Write;
++    // Whole and Folded retain different storage, with this existing shared reading.
++    writeln!(endpoint,"opening={:?}\nsplit={:?}\nerror={:?}\nwork_count={:?}\nwork={:?}\nword={:?}\ncarry={:?}\nrecording={:?}\nticks={:?}\ninput={:?}\ncolumn_ticks={:?}\nwords={:?}\nnext_tick={:?}",
++        receipt.opening,receipt.opening_split,receipt.opening_error,
++        receipt.balances.len(),receipt.balances.reading(),receipt.word,receipt.carry,
++        receipt.recording,receipt.full_ticks,receipt.input,
++        receipt.variation.column_ticks,receipt.variation.words,receipt.variation.next_tick).unwrap();
++}
++
++#[test]
++#[ignore = "private resource-admitted full-native benchmark"]
++fn matched_physical_cohort_profile() {
++    let whole_start = Instant::now();
++    let arm = std::env::var("COHORT_PROFILE_ARM").unwrap();
++    assert!(["host","single","cohort"].contains(&arm.as_str()));
++    let members=value("COHORT_PROFILE_MEMBERS"); let hops=value("COHORT_PROFILE_HOPS");
++    let width=value("COHORT_PROFILE_WIDTH");
++    assert!(members>0 && hops>0 && (1..=2).contains(&width));
++    let detail = std::env::var("COHORT_PROFILE_DETAIL").as_deref()==Ok("1");
++    let setup_start=Instant::now();
++    let (field,theta,current,recording)=fixture_channels(width);
++    let receiver=field.receivers()[0].clone();
++    let ticks=holonics::hnn::ReceivingPhases::declare(&field,&theta,&current,&receiver).unwrap().junction_steps();
++    let ops=Operands::at_cut(&field,&theta,&current).unwrap();
++    let states=values(&EndChange::rest(&field,&ops)).len();
++    let parameters:usize=(0..field.contacts().len()).map(|a|
++        [theta.contact_storage(a),theta.contact_stiffness(a),theta.contact_dissipation(a)]
++        .iter().map(|x|x.rows()*x.columns()).sum::<usize>()).sum();
++    let waves=(0..members).map(|member|MatchedWave::new(integer(2),field.step().clone(),
++        (0..(hops+1)*ticks).map(|k|rat(((k+member)%3+1) as i64,7)).collect()).unwrap()).collect::<Vec<_>>();
++    let seed=seed(&field,theta,current,recording,&waves[0],hops);
++    let entrance=DrivenEntrance::found(&field,1,BoundaryIncidence::declared(vec![0,1]).unwrap()).unwrap();
++    let empty=entrance.admit(&field,&[vec![1,0]]).unwrap().remove(0).part(0..0).unwrap();
++    let setup_ns=setup_start.elapsed().as_nanos();
++    let fork_start=Instant::now();
++    let mut actual=(0..members).map(|_|PhysicalReceiver::from_resident(&field,seed.resident().fork().unwrap()).unwrap()).collect::<Vec<_>>();
++    let fork_ns=fork_start.elapsed().as_nanos();
++    let card_start=Instant::now();
++    let card=if arm=="host" {None} else {Some(Card::open(0).unwrap())};
++    let card_open_ns=card_start.elapsed().as_nanos();
++    let open_free_total=card.as_ref().map(|c|c.profile_free_total_bytes().unwrap());
++    let mut memory_samples=Vec::new();
++    let mut backend=card.as_ref().map(|c|MeasuredDevice::new(c,detail));
++    let mut receipts=Vec::new(); let mut consumer_ns=0u128; let mut cold_ns=0u128; let mut warm_ns=0u128;
++    let mut hop_times=Vec::new();
++    for hop in 0..hops {
++        let start=Instant::now();
++        let returned=if arm=="cohort" {
++            let members=actual.iter_mut().zip(&waves).map(|(a,w)|
++                RecordedPhysicalCohortMember::supplied(a,&empty,&receiver,w,(hop+1)*ticks)).collect();
++            let b=backend.as_mut().unwrap();
++            let result=receive_recorded_physical_cohort_blind(members,b).unwrap();
++            b.finish_call(); result
++        } else {
++            actual.iter_mut().zip(&waves).map(|(a,w)| {
++                if let Some(b)=&mut backend {
++                    let result=a.receive_recorded_contact_continuing_blind_with_realization(&empty,&receiver,w,(hop+1)*ticks,b).unwrap();
++                    b.finish_call(); result
++                } else {a.receive_recorded_contact_continuing_blind(&empty,&receiver,w,(hop+1)*ticks).unwrap()}
++            }).collect::<Vec<_>>()
++        };
++        let elapsed=start.elapsed().as_nanos();consumer_ns+=elapsed;
++        if hop==0 {cold_ns+=elapsed;} else {warm_ns+=elapsed;}
++        hop_times.push(elapsed);
++        assert!(returned.iter().all(|r|r.closes()));
++        receipts.push(returned);
++        if let Some(c)=&card {memory_samples.push(c.profile_free_total_bytes().unwrap());}
++        println!("PROFILE_UNIT arm={arm} members={members} hop={} elapsed_ns={elapsed}",hop+1);
++    }
++    let device=backend.as_ref().map(|b|format!("completed={} acknowledgements={} wrapper_prepare_ns={} wrapper_execute_ns={} native_after_image_ns={} wire_bound_peak={} local_bound_peak={} stages={:?}",
++        b.inner.completed_sections,b.acknowledgements,b.prepare_ns,b.execute_ns,b.suffix_ns,
++        b.inner.wire_bytes_bound_peak,b.inner.kernel_workspace_bytes_bound_peak,b.inner.stages));
++    if let Some(b)=&backend {
++        assert_eq!(b.inner.completed_sections,members*hops);
++        assert_eq!(b.acknowledgements,if arm=="cohort"{hops}else{0});
++    }
++    let drop_start=Instant::now();drop(backend);drop(card);
++    let card_free_ns=drop_start.elapsed().as_nanos();
++    let inclusive_ns=setup_ns+fork_ns+card_open_ns+consumer_ns+card_free_ns;
++    let whole_ns=whole_start.elapsed().as_nanos();
++    let status=std::fs::read_to_string("/proc/self/status").unwrap();
++    let process=status.lines().filter(|x|x.starts_with("VmHWM:")||x.starts_with("VmRSS:")).collect::<Vec<_>>().join(";");
++    println!("PROFILE_RESULT arm={arm} detail={detail} members={members} hops={hops} width={width} parameters={parameters} states={states} ticks={ticks} setup_ns={setup_ns} fork_ns={fork_ns} card_open_ns={card_open_ns} consumer_ns={consumer_ns} cold_ns={cold_ns} warm_ns={warm_ns} card_free_ns={card_free_ns} inclusive_ns={inclusive_ns} whole_ns={whole_ns} hop_times={hop_times:?} open_memory={open_free_total:?} memory={memory_samples:?} {process}");
++    if let Some(device)=device {println!("PROFILE_DEVICE {device}");}
++    // No reference or complete endpoint formatting occurs in a timed public call.
++    let mut endpoint=String::new();
++    for group in &receipts {for receipt in group {reading(&mut endpoint,receipt);}}
++    use std::fmt::Write;
++    for a in &actual {
++        let h=a.resident().held_contact_variation().unwrap();
++        writeln!(endpoint,"current={:?}\nmaterial={:?}\ncarry={:?}\nrecording={:?}\nJ={:?}\nE={:?}",
++            a.current(),a.constitution(),a.resident().carried(),a.resident().recording(),h.columns(),h.column_radii()).unwrap();
++    }
++    std::fs::write(std::env::var("COHORT_PROFILE_ENDPOINT").unwrap(),endpoint).unwrap();
++}
+--- accepted/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs
++++ private/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs
+@@ -20,6 +20,7 @@
+ use holonics::ratio::rat;
+ 
+ mod cohort;
++mod cohort_profile;
+ 
+ // Existing recorded-input fixture, with two native channel rebases producing
+ // heterogeneous actual raw units. No authored numeric image or task predictor.
+--- accepted/crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs
++++ private/crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs
+@@ -421,14 +421,26 @@
+         stats.input_bytes_uploaded += core::mem::size_of_val(inputs);
+         let stamp = Instant::now();
+         card.launch_graph(&self.graph)?;
++        // Private diagnostic attribution only. Primary matched arms leave it false.
++        // This explicit barrier splits graph-completion host wall from transfer wall;
++        // it is not a CUDA-event or kernel-only time and is never substituted for total.
++        if stats.profile_detail {
++            card.synchronize()?;
++            stats.graph_completion_ns += stamp.elapsed().as_nanos();
++        }
++        let status_stamp = Instant::now();
+         let refused = card
+             .fetch(&self.status)?
+             .chunks_exact(2)
+             .fold(0, |a, s| a | s[0]);
++        if stats.profile_detail { stats.status_fetch_ns += status_stamp.elapsed().as_nanos(); }
+         if refused != 0 {
+             return Err(SectionError::Numerical { status: refused });
+         }
++        let fetch_stamp = Instant::now();
+         let image = card.fetch(&self.selected)?;
++        if stats.profile_detail { stats.result_fetch_ns += fetch_stamp.elapsed().as_nanos(); }
++        stats.result_bytes_fetched += core::mem::size_of_val(image.as_slice());
+         stats.execute_fetch_ns += stamp.elapsed().as_nanos();
+         self.available.set(true);
+         Ok(image
+--- accepted/crates/holonics-cuda/src/hnn/conditional_columns/physical.rs
++++ private/crates/holonics-cuda/src/hnn/conditional_columns/physical.rs
+@@ -634,6 +634,11 @@
+     pub capture_ns: u128,
+     pub ingress_upload_ns: u128,
+     pub execute_fetch_ns: u128,
++    pub profile_detail: bool,
++    pub graph_completion_ns: u128,
++    pub status_fetch_ns: u128,
++    pub result_fetch_ns: u128,
++    pub result_bytes_fetched: usize,
+     pub decode_ns: u128,
+     pub execute_ns: u128,
+ }

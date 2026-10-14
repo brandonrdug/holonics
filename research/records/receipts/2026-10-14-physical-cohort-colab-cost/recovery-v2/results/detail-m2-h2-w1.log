@@ -1,0 +1,3 @@
+PROFILE_CASE_COMPLETED {"arm": "single", "members": 2, "hops": 2, "width": 1, "exit": 0, "wall_ns": 1016924612, "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411"}
+PROFILE_CASE_COMPLETED {"arm": "cohort", "members": 2, "hops": 2, "width": 1, "exit": 0, "wall_ns": 1117096126, "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411"}
+PROFILE_TERMINAL {"outcome": "PASS", "error": null, "source_binary_unchanged": true, "measured_wall_ns": 2425243239}

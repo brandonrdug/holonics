@@ -1,0 +1,19 @@
+{
+  "candidate_parent_map": "aa105b58b7cae2152f4b5ed51e9945d3427c0fd2de4e4fad176cb3613037a770",
+  "profile_candidate_map": "e87105b6a7a58f3d76b510d46a2eaa85ddaa3bd68362bc599f23788032dcde78",
+  "old_profile_map": "029b57201f8784a1b72661e937b4bf0e8c56f9790eb092a4de71234ffa4ad1a7",
+  "only_changed_paths_vs_old_profile": [
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/host_tests.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs"
+  ],
+  "all316native_unchanged": true,
+  "benchmark_harness_byte_identical": true,
+  "private_diagnostic_patch_sha256": "8c9819e180445897badc975f674fcd1116b00407286b0de9d60e0a24872cdbfc",
+  "driver_sha256": "5eb83b5b584177a330db3820fc0c86f60408b02fd80b4fe0a193a10421961700",
+  "child_sha256": "f5177a185419fa7c45cae68b662f894d4f33552b771a2b6130ccdcff75f3687b",
+  "sharing_correctness_archive": "449a5acab4622779b13953093557bb4b91509805bd201667d77658ab70cce153",
+  "production_performance": "unmeasured until actual new binary invocation"
+}

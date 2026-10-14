@@ -1,0 +1,30 @@
+{
+  "scope": "original Colab cost evidence only; no later equal-member cold-compilation optimization or new source performance claim",
+  "source_files": 437,
+  "source_manifest_sha256": "029b57201f8784a1b72661e937b4bf0e8c56f9790eb092a4de71234ffa4ad1a7",
+  "source_archive_sha256": "f3aa4bc3f8ca734b9118fd6f9c86628e70755c90ee38226d89f1aec00b6ee618",
+  "actual_retained_binary_sha256": "0293f3800f974774ec1304fd1b768de3102364efa8668f054d1d6a63c02f2e62",
+  "actual_retained_binary_bytes": 19762616,
+  "source_before_after_verification": "both original remote drivers verify all 437 files against the same retained SOURCE.sha256 before invocation and after completion; original remote receipts record source_unchanged=true",
+  "first_attempt": {
+    "scientific_complete": false,
+    "numerical_cases": 0,
+    "failure": "GNU time absent before any numerical case; original supervisor completion flag corrected by retained SETUP_FAILURE_CORRECTION.json",
+    "executable_bytes_retained": false,
+    "original_binding_sha256": "0293f3800f974774ec1304fd1b768de3102364efa8668f054d1d6a63c02f2e62"
+  },
+  "recovery": {
+    "scientific_complete": true,
+    "primary_cases": 12,
+    "attribution_cases": 2,
+    "matched_primary_groups": 4,
+    "raw_primary_and_detail_endpoint_parity_reverified": true,
+    "executable_retained_and_digest_reverified": true,
+    "first_binary_digest_agrees_with_actual_recovery_bytes": true
+  },
+  "original_downloaded_archives_excluded": {
+    "first-attempt/results.tar.gz": "68ee382a9b5d0e365c7f1bc3e4c4696eda158c95f5357318f675d1f861c94867",
+    "recovery-v2/results.tar.gz": "7abf3483f4d452fba5b5569b4a5f9c4ec9334a76cec57e530384c93d06792762"
+  },
+  "excluded_archive_reason": "unredacted device identifiers; all extracted scientific payloads are retained and indexed individually"
+}

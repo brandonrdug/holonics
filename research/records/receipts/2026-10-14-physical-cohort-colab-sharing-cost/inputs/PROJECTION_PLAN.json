@@ -1,0 +1,69 @@
+{
+  "measured_unit_maxima_ns": {
+    "setup": 93236166,
+    "Card_open": 6922499353,
+    "Card_drop": 61775080,
+    "fork_per_member": 454310,
+    "cold_per_member": 323817364,
+    "warm_per_member": 75113353,
+    "whole_process_residual_per_member_hop": 63905041
+  },
+  "fixed_variable_partition": "setup+Card_open+Card_drop+members*fork_per_member+2*members*(cold_per_member+(hops-1)*warm_per_member+hops*whole_process_residual_per_member_hop)",
+  "fixed_startup_retained_once_per_process": true,
+  "maxima_source": "all original baseline observations, including6922499353ns first Card open; no new candidate measurements yet",
+  "build_largest_observed_ns": 297618365918,
+  "groups": [
+    {
+      "label": "bridge-m2h2",
+      "members": 2,
+      "hops": 2,
+      "cases": 6,
+      "per_case_upper_ns": 9185382415,
+      "group_upper_ns": 55112294490,
+      "optional": false,
+      "cases_file": "bridge-m2h2-cases.json"
+    },
+    {
+      "label": "breadth-m4h2",
+      "members": 4,
+      "hops": 2,
+      "cases": 6,
+      "per_case_upper_ns": 11293254231,
+      "group_upper_ns": 67759525386,
+      "optional": false,
+      "cases_file": "breadth-m4h2-cases.json"
+    },
+    {
+      "label": "continuation-m2h8",
+      "members": 2,
+      "hops": 8,
+      "cases": 6,
+      "per_case_upper_ns": 12521823871,
+      "group_upper_ns": 75130943226,
+      "optional": false,
+      "cases_file": "continuation-m2h8-cases.json"
+    },
+    {
+      "label": "continuation-m2h16",
+      "members": 2,
+      "hops": 16,
+      "cases": 6,
+      "per_case_upper_ns": 16970412479,
+      "group_upper_ns": 101822474874,
+      "optional": false,
+      "cases_file": "continuation-m2h16-cases.json"
+    },
+    {
+      "label": "optional-m2h4",
+      "members": 2,
+      "hops": 4,
+      "cases": 6,
+      "per_case_upper_ns": 10297529567,
+      "group_upper_ns": 61785177402,
+      "optional": true,
+      "cases_file": "optional-m2h4-cases.json"
+    }
+  ],
+  "owner_admission": "freeze selected groups/build/release guards BEFORE allocation, using remaining cumulative allowance; outer budget is sum admitted group bounds, not full reset30min. Other groups not admitted remain explicitly unmeasured. Reject unsupported future/carrier; never enlarge a failed bound.",
+  "comparability": "Same harness bytes/width/3ticksections/endpointformat/profile expected. Runtime/compiler/GPU/binary actually recorded; fresh VM cache order remains a limitation. New vs old M2H2 source delta only five accepted sharing overrides; original14cases immutable."
+}

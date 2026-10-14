@@ -1,0 +1,15 @@
+
+running 1 test
+test hnn::conditional_columns::native_tests::cohort_profile::matched_physical_cohort_profile ... PROFILE_UNIT arm=host members=2 hop=1 elapsed_ns=155899800
+PROFILE_UNIT arm=host members=2 hop=2 elapsed_ns=141881214
+PROFILE_UNIT arm=host members=2 hop=3 elapsed_ns=141176339
+PROFILE_UNIT arm=host members=2 hop=4 elapsed_ns=142566889
+PROFILE_UNIT arm=host members=2 hop=5 elapsed_ns=145145473
+PROFILE_UNIT arm=host members=2 hop=6 elapsed_ns=147344865
+PROFILE_UNIT arm=host members=2 hop=7 elapsed_ns=143694469
+PROFILE_UNIT arm=host members=2 hop=8 elapsed_ns=144918055
+PROFILE_RESULT arm=host detail=false members=2 hops=8 width=1 parameters=24 states=74 ticks=3 setup_ns=85151226 fork_ns=736157 card_open_ns=302 consumer_ns=1162627104 cold_ns=155899800 warm_ns=1006727304 card_free_ns=899 inclusive_ns=1248515688 whole_ns=1253504786 hop_times=[155899800, 141881214, 141176339, 142566889, 145145473, 147344865, 143694469, 144918055] open_memory=None memory=[] VmHWM:	   24084 kB;VmRSS:	   24084 kB
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 76 filtered out; finished in 1.26s
+

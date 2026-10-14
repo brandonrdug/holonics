@@ -1,0 +1,117 @@
+{"stage": "allocate-L4-start", "utc_ns": 1791958171812803374}
+{"stage": "allocate-L4-done", "utc_ns": 1791958174910321674, "exit_code": 0, "result": {"ok": true, "operation": "new"}}
+{"stage": "meter", "utc_ns": 1791958175674273700, "rate_hourly": [77, 50], "observed_or_integrated_units": [762600404951, 5625000000000], "projected_with_margin": [43338584664251, 30000000000000]}
+{"stage": "upload-source-start", "utc_ns": 1791958175674449309}
+{"stage": "upload-source-done", "utc_ns": 1791958195315354379, "exit_code": 0, "result": {"ok": true, "operation": "upload"}}
+{"stage": "execute-validation-start", "utc_ns": 1791958195317607728}
+{"stage": "remote", "utc_ns": 1791958197910161780, "detail": {"stage": "capacity", "elapsed_ms": 344, "vcpus": 12, "compile_jobs": 2, "MemAvailable": 55298285568}}
+{"stage": "remote", "utc_ns": 1791958197911138659, "detail": {"stage": "gpu-census-start", "elapsed_ms": 345, "command": ["nvidia-smi", "--query-gpu=name,compute_cap,driver_version,memory.total", "--format=csv,noheader"]}}
+{"stage": "remote", "utc_ns": 1791958197933431074, "detail": {"stage": "gpu-census-done", "elapsed_ms": 368, "name": "gpu-census", "exit_code": 0, "wall_ns": 22469943, "peak_child_rss_bytes": 112869376}}
+{"stage": "remote", "utc_ns": 1791958197933961648, "detail": {"stage": "gpu-census-reading", "elapsed_ms": 368, "reading": "NVIDIA L4, 8.9, 580.82.07, 23034 MiB"}}
+{"stage": "remote", "utc_ns": 1791958197935211518, "detail": {"stage": "cuda-version-start", "elapsed_ms": 369, "command": ["nvcc", "--version"]}}
+{"stage": "remote", "utc_ns": 1791958197962428234, "detail": {"stage": "cuda-version-done", "elapsed_ms": 396, "name": "cuda-version", "exit_code": 0, "wall_ns": 26736787, "peak_child_rss_bytes": 112869376}}
+{"stage": "remote", "utc_ns": 1791958197962623239, "detail": {"stage": "driver-syntax-preflight-start", "elapsed_ms": 397, "command": ["python3", "-m", "py_compile", "/content/cohort-inputs/remote_profile.py", "/content/cohort-inputs/child_measure.py"]}}
+{"stage": "remote", "utc_ns": 1791958198032917011, "detail": {"stage": "driver-syntax-preflight-done", "elapsed_ms": 467, "name": "driver-syntax-preflight", "exit_code": 0, "wall_ns": 69774536, "peak_child_rss_bytes": 112869376}}
+{"stage": "remote", "utc_ns": 1791958198033528506, "detail": {"stage": "driver-child-preflight-start", "elapsed_ms": 468, "command": ["python3", "/content/cohort-inputs/child_measure.py", "--telemetry", "/content/cohort-results/EARLY_CHILD_PREFLIGHT.json", "--", "python3", "-c", "pass"]}}
+{"stage": "remote", "utc_ns": 1791958198160181345, "detail": {"stage": "driver-child-preflight-done", "elapsed_ms": 594, "name": "driver-child-preflight", "exit_code": 0, "wall_ns": 126129851, "peak_child_rss_bytes": 112869376}}
+{"stage": "remote", "utc_ns": 1791958198230471028, "detail": {"stage": "rust-toolchain-install-start", "elapsed_ms": 663, "command": ["sh", "/content/rustup-init.sh", "-y", "--profile", "minimal", "--default-toolchain", "1.92.0"]}}
+{"stage": "meter", "utc_ns": 1791958207025509882, "rate_hourly": [77, 50], "observed_or_integrated_units": [8939078491343, 60000000000000], "projected_with_margin": [43338584664251, 30000000000000]}
+{"stage": "remote", "utc_ns": 1791958209671895363, "detail": {"stage": "rust-toolchain-install-done", "elapsed_ms": 12105, "name": "rust-toolchain-install", "exit_code": 0, "wall_ns": 11440419515, "peak_child_rss_bytes": 645865472}}
+{"stage": "remote", "utc_ns": 1791958209672093214, "detail": {"stage": "rust-version-start", "elapsed_ms": 12105, "command": ["rustc", "+1.92.0", "--version"]}}
+{"stage": "remote", "utc_ns": 1791958209687037679, "detail": {"stage": "rust-version-done", "elapsed_ms": 12122, "name": "rust-version", "exit_code": 0, "wall_ns": 15666531, "peak_child_rss_bytes": 645865472}}
+{"stage": "remote", "utc_ns": 1791958209687576578, "detail": {"stage": "locked-dependency-fetch-start", "elapsed_ms": 12122, "command": ["cargo", "+1.92.0", "fetch", "--locked"]}}
+{"stage": "remote", "utc_ns": 1791958209961778316, "detail": {"stage": "locked-dependency-fetch-done", "elapsed_ms": 12396, "name": "locked-dependency-fetch", "exit_code": 0, "wall_ns": 273519405, "peak_child_rss_bytes": 645865472}}
+{"stage": "remote", "utc_ns": 1791958209962202310, "detail": {"stage": "build-plan", "elapsed_ms": 12397, "profile": "opt3,LTOtrue from Cargo.toml, assertions/overflowtrue; record any deliberate remote profile choice before building; no default kernel-only claim.", "compile_jobs": 2}}
+{"stage": "remote", "utc_ns": 1791958209963501453, "detail": {"stage": "compile-start", "elapsed_ms": 12398, "command": ["cargo", "+1.92.0", "test", "--release", "--offline", "--locked", "-p", "holonics-cuda", "--lib", "--no-run", "--message-format=json"]}}
+{"stage": "remote", "utc_ns": 1791958210185870820, "detail": {"stage": "compile-unit", "elapsed_ms": 12620, "name": "build-script-build", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958210322896754, "detail": {"stage": "compile-unit", "elapsed_ms": 12756, "name": "autocfg", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958210338068404, "detail": {"stage": "compile-unit", "elapsed_ms": 12772, "name": "build-script-build", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958210383024909, "detail": {"stage": "compile-unit", "elapsed_ms": 12817, "name": "build-script-build", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958210470024704, "detail": {"stage": "compile-unit", "elapsed_ms": 12904, "name": "unicode_ident", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958210483316765, "detail": {"stage": "compile-unit", "elapsed_ms": 12917, "name": "build-script-build", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958210581466289, "detail": {"stage": "compile-unit", "elapsed_ms": 13015, "name": "build-script-build", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958211012638770, "detail": {"stage": "compile-unit", "elapsed_ms": 13446, "name": "proc_macro2", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958211119249648, "detail": {"stage": "compile-unit", "elapsed_ms": 13553, "name": "crossbeam_utils", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958211158808376, "detail": {"stage": "compile-unit", "elapsed_ms": 13593, "name": "build-script-build", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958211466441477, "detail": {"stage": "compile-unit", "elapsed_ms": 13901, "name": "crossbeam_epoch", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958211648421682, "detail": {"stage": "compile-unit", "elapsed_ms": 14082, "name": "quote", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958211703975502, "detail": {"stage": "compile-unit", "elapsed_ms": 14138, "name": "build-script-build", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958211821971190, "detail": {"stage": "compile-unit", "elapsed_ms": 14256, "name": "num_traits", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958212179680313, "detail": {"stage": "compile-unit", "elapsed_ms": 14613, "name": "num_integer", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958212331420711, "detail": {"stage": "compile-unit", "elapsed_ms": 14766, "name": "crossbeam_deque", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958212502547302, "detail": {"stage": "compile-unit", "elapsed_ms": 14937, "name": "build-script-build", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958213641063429, "detail": {"stage": "compile-unit", "elapsed_ms": 16075, "name": "rayon_core", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958214159859613, "detail": {"stage": "compile-unit", "elapsed_ms": 16593, "name": "syn", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958215184218771, "detail": {"stage": "compile-unit", "elapsed_ms": 17618, "name": "thiserror_impl", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958215334436749, "detail": {"stage": "compile-unit", "elapsed_ms": 17769, "name": "either", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958216356929602, "detail": {"stage": "compile-unit", "elapsed_ms": 18791, "name": "num_bigint", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958216390187480, "detail": {"stage": "compile-unit", "elapsed_ms": 18824, "name": "thiserror", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958217398439226, "detail": {"stage": "compile-unit", "elapsed_ms": 19832, "name": "num_rational", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958217620223989, "detail": {"stage": "compile-unit", "elapsed_ms": 20054, "name": "build-script-build", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958217806716313, "detail": {"stage": "compile-unit", "elapsed_ms": 20240, "name": "rayon", "fresh": false}}
+{"stage": "meter", "utc_ns": 1791958238514391887, "rate_hourly": [77, 50], "observed_or_integrated_units": [29241901909913, 180000000000000], "projected_with_margin": [43338584664251, 30000000000000]}
+{"stage": "remote", "utc_ns": 1791958240034863729, "detail": {"stage": "compile-running", "elapsed_ms": 42468}}
+{"stage": "meter", "utc_ns": 1791958269774068077, "rate_hourly": [77, 50], "observed_or_integrated_units": [15824449177537, 90000000000000], "projected_with_margin": [43338584664251, 30000000000000]}
+{"stage": "remote", "utc_ns": 1791958270069038950, "detail": {"stage": "compile-running", "elapsed_ms": 72502}}
+{"stage": "remote", "utc_ns": 1791958300103066289, "detail": {"stage": "compile-running", "elapsed_ms": 102534}}
+{"stage": "meter", "utc_ns": 1791958300721434540, "rate_hourly": [77, 50], "observed_or_integrated_units": [8507961463001, 45000000000000], "projected_with_margin": [43338584664251, 30000000000000]}
+{"stage": "remote", "utc_ns": 1791958329812271723, "detail": {"stage": "compile-unit", "elapsed_ms": 132246, "name": "holonics", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958330813188220, "detail": {"stage": "compile-running", "elapsed_ms": 133247}}
+{"stage": "meter", "utc_ns": 1791958331406999968, "rate_hourly": [77, 50], "observed_or_integrated_units": [4043848249441, 20000000000000], "projected_with_margin": [43338584664251, 30000000000000]}
+{"stage": "remote", "utc_ns": 1791958360847816687, "detail": {"stage": "compile-running", "elapsed_ms": 163281}}
+{"stage": "meter", "utc_ns": 1791958362463556186, "rate_hourly": [77, 50], "observed_or_integrated_units": [12928662867197, 60000000000000], "projected_with_margin": [43338584664251, 30000000000000]}
+{"stage": "remote", "utc_ns": 1791958390883010394, "detail": {"stage": "compile-running", "elapsed_ms": 193315}}
+{"stage": "meter", "utc_ns": 1791958393482612217, "rate_hourly": [77, 50], "observed_or_integrated_units": [10293614099153, 45000000000000], "projected_with_margin": [43338584664251, 30000000000000]}
+{"stage": "remote", "utc_ns": 1791958420914131230, "detail": {"stage": "compile-running", "elapsed_ms": 223347}}
+{"stage": "meter", "utc_ns": 1791958424601431337, "rate_hourly": [77, 50], "observed_or_integrated_units": [43570605654037, 180000000000000], "projected_with_margin": [43338584664251, 30000000000000]}
+{"stage": "remote", "utc_ns": 1791958450946001500, "detail": {"stage": "compile-running", "elapsed_ms": 253379}}
+{"stage": "meter", "utc_ns": 1791958455741911231, "rate_hourly": [77, 50], "observed_or_integrated_units": [306456146689, 1200000000000], "projected_with_margin": [43338584664251, 30000000000000]}
+{"stage": "remote", "utc_ns": 1791958480979519420, "detail": {"stage": "compile-running", "elapsed_ms": 283413}}
+{"stage": "meter", "utc_ns": 1791958486812060862, "rate_hourly": [77, 50], "observed_or_integrated_units": [48360823548037, 180000000000000], "projected_with_margin": [43338584664251, 30000000000000]}
+{"stage": "remote", "utc_ns": 1791958507578213597, "detail": {"stage": "compile-unit", "elapsed_ms": 310012, "name": "holonics_cuda", "fresh": false}}
+{"stage": "remote", "utc_ns": 1791958507618610134, "detail": {"stage": "compile-done", "elapsed_ms": 310016, "name": "compile", "exit_code": 0, "wall_ns": 297618365918, "peak_child_rss_bytes": 2329608192}}
+{"stage": "remote", "utc_ns": 1791958507661621228, "detail": {"stage": "binary-bound", "elapsed_ms": 310096, "sha256": "0293f3800f974774ec1304fd1b768de3102364efa8668f054d1d6a63c02f2e62", "profile": {"opt_level": "3", "debuginfo": 0, "debug_assertions": true, "overflow_checks": true, "test": true}}}
+{"stage": "remote", "utc_ns": 1791958507662759810, "detail": {"stage": "group-admitted", "elapsed_ms": 310097, "label": "pilot-m1-h2-w1", "cases": 3, "projection_ns": 94442674260}}
+{"stage": "remote", "utc_ns": 1791958507663594443, "detail": {"stage": "pilot-m1-h2-w1-start", "elapsed_ms": 310098, "command": ["python3", "/content/cohort-inputs/remote_profile.py", "--source", "/content/cohort-source", "--manifest", "/content/cohort-inputs/SOURCE.sha256", "--binary", "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785", "--cases-json", "/content/cohort-results/pilot-m1-h2-w1-cases.json", "--out", "/content/cohort-results/pilot-m1-h2-w1", "--wall-budget-ns", "94442674260"]}}
+{"stage": "remote", "utc_ns": 1791958508468286975, "detail": {"stage": "benchmark-case", "elapsed_ms": 310902, "detail": {"arm": "host", "members": 1, "hops": 2, "width": 1, "exit": 0, "wall_ns": 365050489, "endpoint_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737"}}}
+{"stage": "remote", "utc_ns": 1791958516113771596, "detail": {"stage": "benchmark-case", "elapsed_ms": 318547, "detail": {"arm": "single", "members": 1, "hops": 2, "width": 1, "exit": 0, "wall_ns": 7584414324, "endpoint_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737"}}}
+{"stage": "remote", "utc_ns": 1791958516990355454, "detail": {"stage": "benchmark-case", "elapsed_ms": 319424, "detail": {"arm": "cohort", "members": 1, "hops": 2, "width": 1, "exit": 0, "wall_ns": 816236790, "endpoint_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737"}}}
+{"stage": "meter", "utc_ns": 1791958517856219939, "rate_hourly": [77, 50], "observed_or_integrated_units": [50751224394101, 180000000000000], "projected_with_margin": [43338584664251, 30000000000000]}
+{"stage": "remote", "utc_ns": 1791958517856438038, "detail": {"stage": "benchmark-group-terminal", "elapsed_ms": 319583, "detail": {"outcome": "PASS", "error": null, "source_binary_unchanged": true, "measured_wall_ns": 9112868908}}}
+{"stage": "remote", "utc_ns": 1791958518422260414, "detail": {"stage": "pilot-m1-h2-w1-done", "elapsed_ms": 319596, "name": "pilot-m1-h2-w1", "exit_code": 0, "wall_ns": 9497744741, "peak_child_rss_bytes": 2329608192}}
+{"stage": "remote", "utc_ns": 1791958518422477140, "detail": {"stage": "parity-pass", "elapsed_ms": 319597, "label": "pilot-m1-h2-w1", "cases": 3, "wall_ns": 9112868908}}
+{"stage": "remote", "utc_ns": 1791958518422575063, "detail": {"stage": "group-admitted", "elapsed_ms": 319598, "label": "repeat-m1-h2-w1", "cases": 3, "projection_ns": 45506485944}}
+{"stage": "remote", "utc_ns": 1791958518422663058, "detail": {"stage": "repeat-m1-h2-w1-start", "elapsed_ms": 319599, "command": ["python3", "/content/cohort-inputs/remote_profile.py", "--source", "/content/cohort-source", "--manifest", "/content/cohort-inputs/SOURCE.sha256", "--binary", "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785", "--cases-json", "/content/cohort-results/repeat-m1-h2-w1-cases.json", "--out", "/content/cohort-results/repeat-m1-h2-w1", "--wall-budget-ns", "45506485944"]}}
+{"stage": "remote", "utc_ns": 1791958518422765831, "detail": {"stage": "benchmark-case", "elapsed_ms": 320856, "detail": {"arm": "cohort", "members": 1, "hops": 2, "width": 1, "exit": 0, "wall_ns": 815943527, "endpoint_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737"}}}
+{"stage": "remote", "utc_ns": 1791958519298406363, "detail": {"stage": "benchmark-case", "elapsed_ms": 321732, "detail": {"arm": "single", "members": 1, "hops": 2, "width": 1, "exit": 0, "wall_ns": 815729776, "endpoint_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737"}}}
+{"stage": "remote", "utc_ns": 1791958519723324668, "detail": {"stage": "benchmark-case", "elapsed_ms": 322158, "detail": {"arm": "host", "members": 1, "hops": 2, "width": 1, "exit": 0, "wall_ns": 364850839, "endpoint_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737"}}}
+{"stage": "remote", "utc_ns": 1791958519885895313, "detail": {"stage": "benchmark-group-terminal", "elapsed_ms": 322320, "detail": {"outcome": "PASS", "error": null, "source_binary_unchanged": true, "measured_wall_ns": 2350369218}}}
+{"stage": "remote", "utc_ns": 1791958519900328491, "detail": {"stage": "repeat-m1-h2-w1-done", "elapsed_ms": 322334, "name": "repeat-m1-h2-w1", "exit_code": 0, "wall_ns": 2735380124, "peak_child_rss_bytes": 2329608192}}
+{"stage": "remote", "utc_ns": 1791958519900811135, "detail": {"stage": "parity-pass", "elapsed_ms": 322335, "label": "repeat-m1-h2-w1", "cases": 3, "wall_ns": 2350369218}}
+{"stage": "remote", "utc_ns": 1791958519901746126, "detail": {"stage": "group-admitted", "elapsed_ms": 322336, "label": "primary-m2-h2-w1", "cases": 6, "projection_ns": 182025943776}}
+{"stage": "remote", "utc_ns": 1791958519902059733, "detail": {"stage": "primary-m2-h2-w1-start", "elapsed_ms": 322337, "command": ["python3", "/content/cohort-inputs/remote_profile.py", "--source", "/content/cohort-source", "--manifest", "/content/cohort-inputs/SOURCE.sha256", "--binary", "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785", "--cases-json", "/content/cohort-results/primary-m2-h2-w1-cases.json", "--out", "/content/cohort-results/primary-m2-h2-w1", "--wall-budget-ns", "182025943776"]}}
+{"stage": "remote", "utc_ns": 1791958520857619805, "detail": {"stage": "benchmark-case", "elapsed_ms": 323292, "detail": {"arm": "host", "members": 2, "hops": 2, "width": 1, "exit": 0, "wall_ns": 515225789, "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411"}}}
+{"stage": "remote", "utc_ns": 1791958521986551788, "detail": {"stage": "benchmark-case", "elapsed_ms": 324421, "detail": {"arm": "single", "members": 2, "hops": 2, "width": 1, "exit": 0, "wall_ns": 1066482006, "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411"}}}
+{"stage": "remote", "utc_ns": 1791958523164793111, "detail": {"stage": "benchmark-case", "elapsed_ms": 325599, "detail": {"arm": "cohort", "members": 2, "hops": 2, "width": 1, "exit": 0, "wall_ns": 1116406401, "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411"}}}
+{"stage": "remote", "utc_ns": 1791958524342563682, "detail": {"stage": "benchmark-case", "elapsed_ms": 326777, "detail": {"arm": "cohort", "members": 2, "hops": 2, "width": 1, "exit": 0, "wall_ns": 1116706187, "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411"}}}
+{"stage": "remote", "utc_ns": 1791958525421681112, "detail": {"stage": "benchmark-case", "elapsed_ms": 327855, "detail": {"arm": "single", "members": 2, "hops": 2, "width": 1, "exit": 0, "wall_ns": 1016554260, "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411"}}}
+{"stage": "remote", "utc_ns": 1791958525998898918, "detail": {"stage": "benchmark-case", "elapsed_ms": 328433, "detail": {"arm": "host", "members": 2, "hops": 2, "width": 1, "exit": 0, "wall_ns": 515535973, "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411"}}}
+{"stage": "remote", "utc_ns": 1791958526159687947, "detail": {"stage": "benchmark-group-terminal", "elapsed_ms": 328593, "detail": {"outcome": "PASS", "error": null, "source_binary_unchanged": true, "measured_wall_ns": 5885266569}}}
+{"stage": "remote", "utc_ns": 1791958526173154525, "detail": {"stage": "primary-m2-h2-w1-done", "elapsed_ms": 328607, "name": "primary-m2-h2-w1", "exit_code": 0, "wall_ns": 6269082705, "peak_child_rss_bytes": 2329608192}}
+{"stage": "remote", "utc_ns": 1791958526173352576, "detail": {"stage": "parity-pass", "elapsed_ms": 328608, "label": "primary-m2-h2-w1", "cases": 6, "wall_ns": 5885266569}}
+{"stage": "remote", "utc_ns": 1791958526174895124, "detail": {"stage": "group-not-admitted", "elapsed_ms": 328609, "label": "primary-m4-h2-w1", "projection_ns": 364051887552}}
+{"stage": "remote", "utc_ns": 1791958526175420318, "detail": {"stage": "group-admitted", "elapsed_ms": 328610, "label": "detail-m2-h2-w1", "cases": 2, "projection_ns": 60675314592}}
+{"stage": "remote", "utc_ns": 1791958526176798288, "detail": {"stage": "detail-m2-h2-w1-start", "elapsed_ms": 328610, "command": ["python3", "/content/cohort-inputs/remote_profile.py", "--source", "/content/cohort-source", "--manifest", "/content/cohort-inputs/SOURCE.sha256", "--binary", "/content/cohort-cost-target/release/deps/holonics_cuda-d01acba5edbee785", "--cases-json", "/content/cohort-results/detail-m2-h2-w1-cases.json", "--out", "/content/cohort-results/detail-m2-h2-w1", "--wall-budget-ns", "60675314592"]}}
+{"stage": "remote", "utc_ns": 1791958527631800222, "detail": {"stage": "benchmark-case", "elapsed_ms": 330066, "detail": {"arm": "single", "members": 2, "hops": 2, "width": 1, "exit": 0, "wall_ns": 1016924612, "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411"}}}
+{"stage": "remote", "utc_ns": 1791958528810259363, "detail": {"stage": "benchmark-case", "elapsed_ms": 331245, "detail": {"arm": "cohort", "members": 2, "hops": 2, "width": 1, "exit": 0, "wall_ns": 1117096126, "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411"}}}
+{"stage": "remote", "utc_ns": 1791958528971095590, "detail": {"stage": "benchmark-group-terminal", "elapsed_ms": 331405, "detail": {"outcome": "PASS", "error": null, "source_binary_unchanged": true, "measured_wall_ns": 2425243239}}}
+{"stage": "remote", "utc_ns": 1791958528984879923, "detail": {"stage": "detail-m2-h2-w1-done", "elapsed_ms": 331419, "name": "detail-m2-h2-w1", "exit_code": 0, "wall_ns": 2808564344, "peak_child_rss_bytes": 2329608192}}
+{"stage": "remote", "utc_ns": 1791958528985445812, "detail": {"stage": "parity-pass", "elapsed_ms": 331420, "label": "detail-m2-h2-w1", "cases": 2, "wall_ns": 2425243239}}
+{"stage": "remote", "utc_ns": 1791958533178327991, "detail": {"stage": "terminal", "elapsed_ms": 335612, "complete": true, "source_unchanged": true}}
+{"stage": "execute-validation-done", "utc_ns": 1791958533459531792, "exit_code": 0, "result": {"ok": true, "operation": "exec"}}
+{"stage": "download-results-start", "utc_ns": 1791958533459912085}
+{"stage": "download-results-done", "utc_ns": 1791958536067158390, "exit_code": 0, "result": {"ok": true, "operation": "download"}}
+{"stage": "release-1-start", "utc_ns": 1791958536130842547}
+{"stage": "release-1-done", "utc_ns": 1791958536988130643, "exit_code": 0, "result": {"ok": true, "operation": "release"}}
+{"stage": "deallocation-check", "utc_ns": 1791958537571812696, "ok": true, "rate_hourly": [0, 1], "owned_runtime_release_verified": true, "zero_assignment_count_verified": true, "zero_billing_rate_verified": true}
+{"stage": "terminal", "utc_ns": 1791958537572106616, "work_status": "finished", "validation_complete": true, "deallocation_verified": true}
