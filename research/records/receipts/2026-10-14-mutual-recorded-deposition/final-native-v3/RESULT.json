@@ -1,0 +1,146 @@
+{
+  "base": "f2605d7ed1a4ba14b123745f4bfd707c314dc0ee",
+  "overlays": [
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/mutual.rs",
+    "crates/holonics/src/hnn/reference/mutual/recorded.rs",
+    "crates/holonics/tests/mutual_recorded_deposition.rs"
+  ],
+  "source_directory": "<canonical>/.local/athena-native-publication/mutual-next-recorded/dev-v1/source",
+  "threads": 2,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 180000,
+  "projection_upper_ns": 180000000000,
+  "target": "<canonical>/.local/athena-native-publication/mutual-next-recorded/dev-v1/target",
+  "projection_basis": "v1 full library/dependency build35522572638ns; v2 integration8833888648ns and lib-unit compile attempt21045264933ns; own prior accepted native46 controls105198737190ns included initial build. Reuse exclusive isolated target; new6+existing46+ordinary-recorded3=55 planned fixed180s unchanged.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--test",
+      "mutual_recorded_deposition",
+      "--",
+      "--nocapture",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--lib",
+      "recorded_pair_",
+      "--",
+      "--nocapture",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::tests::recording::a_recorded_compare",
+      "--",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--test",
+      "mutual_deposition",
+      "--",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--lib",
+      "paired_late_reread_refusal",
+      "--",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::tests::prior_carry::",
+      "--",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::tests::enforcement::",
+      "--",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::tests::port::",
+      "--",
+      "--test-threads=2"
+    ]
+  ],
+  "corrects": "v2 new3 integration PASS; unit compile refused private physics fixture. Unit now constructs the same admitted passive resonator through public exact material law; adds explicit recorded-zero disposition. No production law changes after v2.",
+  "exit": 101,
+  "wall_ns": 68077435490,
+  "source_unchanged": true,
+  "native_started": true,
+  "stages": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--test",
+        "mutual_recorded_deposition",
+        "--",
+        "--nocapture",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "wall_ns": 8901469475
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--lib",
+        "recorded_pair_",
+        "--",
+        "--nocapture",
+        "--test-threads=2"
+      ],
+      "exit": 101,
+      "wall_ns": 59160282901
+    }
+  ],
+  "children_maxrss_KiB": 2690840,
+  "memory_before": {
+    "MemTotal": 32746151936,
+    "MemAvailable": 14658494464
+  },
+  "ceiling_kind": "RLIMIT_AS per child, workload reservation8GiB",
+  "log_sha256": "94be091d0a83df00b1543a030ef77e3447c69c8ee807a61fda9753cc4dfa866f",
+  "wall_ns_factorization": "2*5*29311*232259",
+  "children_maxrss_KiB_factorization": "2^3*5*67271"
+}

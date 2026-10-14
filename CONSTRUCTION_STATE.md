@@ -17,6 +17,19 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 13 Pacific recorded receiving peers.** A distinct recorded identity capability
+now consumes each own actual pressure, Word, recording end and native pump frame at a
+common crossing. Arrived successor reread selects its actual source BEFORE its paired
+observation. Both complete material candidates prepare before either commit; a late
+second refusal preserves both materials, carries, recordings and deposition ledgers.
+Independent acceptance binds four Rust paths over accepted f2605, identical422 native/Gate
+inputs,23 indexed payloads/three binaries,55 distinct native controls and Gate/77 docs.
+The earlier identity/station/co-writing grades remain separate; all failures are retained.
+This is receiving-only recorded identity, with no World/held-J/bound-source/generating/
+nonidentity/paired-cold/GPU/performance/useful or joint finite-decrease/power/#62 grade.
+Active World/cohort/probe work stays outside this seal. See [the record](research/records/2026-10-14_PAIRED_RECORDED_READS_RETURN_THROUGH_EACH_OWN_PRESSURE_AND_CLOCK.md).
+
+
 **October 13 Pacific mutual deposition at an identity contact.** Two actual learning
 Residents now compare reciprocal actual receiving faces and return through their OWN
 producing Words and pullbacks. Both comparisons and complete candidate publications

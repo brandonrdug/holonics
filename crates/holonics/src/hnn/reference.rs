@@ -532,13 +532,6 @@ impl Arrived {
         charts: &mut Charts,
     ) -> Result<Reread, HnnError> {
         let ratio = self.comparison.ratio();
-        if self.comparison.is_paired() {
-            let (word, faces) = ratio.read_on(field, constitution, charts, &self.opening)?;
-            return Ok(Reread {
-                reading: self.comparison.read_paired(ratio.against(constitution, &faces, &[])?.faces)?,
-                readings: word.operands().charts(),
-            });
-        }
         let (word, against) = match &self.recorded {
             None => ratio.read_against_on(
                 field,
@@ -575,7 +568,11 @@ impl Arrived {
             }
         };
         Ok(Reread {
-            reading: self.comparison.read(constitution, against)?,
+            reading: if self.comparison.is_paired() {
+                self.comparison.read_paired(against.faces)?
+            } else {
+                self.comparison.read(constitution, against)?
+            },
             readings: word.operands().charts(),
         })
     }
@@ -1513,7 +1510,7 @@ struct RecordedRead<'w> {
 /// moment copy. It is released with its slot, or replaced with its arrived comparison at the next compare,
 /// and counted in [`Resident::state_bits`]. It is never a record of the field's states, and no later Word
 /// reads it: the recording continues from the resident's own carry.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 struct RecordedPassage {
     opening: RecordedOpening,
     pressure: crate::hnn::wave::MatchedWave,
@@ -1521,7 +1518,7 @@ struct RecordedPassage {
 }
 
 /// A recorded Word's recording opening, owned: the carry it continued, or the declaration it bound.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 enum RecordedOpening {
     Continue(crate::hnn::word::RecordingCarry),
     Bind(RecordingDeclaration),
@@ -7989,6 +7986,6 @@ mod mutual;
 pub use arrived::{ArrivedComparison, ArrivedRatio, ArrivedReading, Successor, Successors};
 pub use consequence::ConsequenceCorrection;
 
-pub use mutual::{PairedContact, MutualComparison, MutualDeposition, PairedMaterialRefusal, PairedDisposition, Participant};
+pub use mutual::{RecordedPairedContact, PairedContact, MutualComparison, MutualDeposition, PairedMaterialRefusal, PairedDisposition, Participant};
 
 pub(crate) use mutual::PairedReturnBinding;

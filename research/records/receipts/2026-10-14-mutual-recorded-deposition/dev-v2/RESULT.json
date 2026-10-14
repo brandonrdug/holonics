@@ -1,0 +1,86 @@
+{
+  "base": "f2605d7ed1a4ba14b123745f4bfd707c314dc0ee",
+  "overlays": [
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/mutual.rs",
+    "crates/holonics/src/hnn/reference/mutual/recorded.rs",
+    "crates/holonics/tests/mutual_recorded_deposition.rs"
+  ],
+  "source_directory": "<canonical>/.local/athena-native-publication/mutual-next-recorded/dev-v1/source",
+  "threads": 2,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 180000,
+  "projection_upper_ns": 180000000000,
+  "target": "<canonical>/.local/athena-native-publication/mutual-next-recorded/dev-v1/target",
+  "projection_basis": "v1 compiled own new library+dependencies in35522572638ns then refused test private API; reuse isolated exclusive target;3integration+2new unitcontrols,1-3min fixed180s unchanged.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--test",
+      "mutual_recorded_deposition",
+      "--",
+      "--nocapture",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--lib",
+      "recorded_pair_",
+      "--",
+      "--nocapture",
+      "--test-threads=2"
+    ]
+  ],
+  "corrects": "v1 compile-only public test called crate-private exact_resonator; pressure matching uses existing public resonators getter. New2 crate unit controls bind own pressure/end and actual late-second-reread preservation.",
+  "exit": 101,
+  "wall_ns": 29891829882,
+  "source_unchanged": true,
+  "native_started": true,
+  "stages": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--test",
+        "mutual_recorded_deposition",
+        "--",
+        "--nocapture",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "wall_ns": 8833888648
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--lib",
+        "recorded_pair_",
+        "--",
+        "--nocapture",
+        "--test-threads=2"
+      ],
+      "exit": 101,
+      "wall_ns": 21045264933
+    }
+  ],
+  "children_maxrss_KiB": 1464992,
+  "memory_before": {
+    "MemTotal": 32746151936,
+    "MemAvailable": 13752836096
+  },
+  "ceiling_kind": "RLIMIT_AS per child, workload reservation8GiB",
+  "log_sha256": "b64b8b8564ee7424a374f48d73d450f68a5ed4a95b7a7513cb93a58ba4e140af",
+  "wall_ns_factorization": "2*3*47057*105871",
+  "children_maxrss_KiB_factorization": "2^5*17*2693"
+}

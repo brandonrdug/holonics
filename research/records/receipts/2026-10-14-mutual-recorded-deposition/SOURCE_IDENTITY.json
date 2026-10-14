@@ -1,0 +1,33 @@
+{
+  "base": "f2605d7ed1a4ba14b123745f4bfd707c314dc0ee",
+  "owned_source_paths": [
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/mutual.rs",
+    "crates/holonics/src/hnn/reference/mutual/recorded.rs",
+    "crates/holonics/tests/mutual_recorded_deposition.rs"
+  ],
+  "source_sha256": {
+    "crates/holonics/src/hnn/reference.rs": "a46e56e175b676634bdf994600bb1e35f41da368053042997ea4e5d2aed9f8de",
+    "crates/holonics/src/hnn/reference/mutual.rs": "45667f94ff80ba894ff2f98b097332c3a37d76f122147c640d097dea0f49f221",
+    "crates/holonics/src/hnn/reference/mutual/recorded.rs": "2f9bf4ae5d5d0e395478fefaff2523b4142971ab788d65d0615a93a1fe19cba8",
+    "crates/holonics/tests/mutual_recorded_deposition.rs": "8cd020db7043c588d3a99af6134dae3be7fb349cd34706d1a6d0bc882d13bfd4"
+  },
+  "native_pin": "final-native-v4",
+  "native_controls": 55,
+  "native_new_controls": 6,
+  "native_ordinary_recorded_controls": 3,
+  "native_other_regressions": 46,
+  "gate_pin": "final-gate-v5",
+  "gate": "PASS",
+  "old_identity_association": "f2605d7ed1a4ba14b123745f4bfd707c314dc0ee accepted independently; original native-v6/gate-v8 pins and receipts preserved",
+  "atlas_row": "hnn.mutual-recorded-deposition",
+  "record": "research/records/2026-10-14_PAIRED_RECORDED_READS_RETURN_THROUGH_EACH_OWN_PRESSURE_AND_CLOCK.md",
+  "receipts": "research/records/receipts/2026-10-14-mutual-recorded-deposition",
+  "own_patch_sha256": "ee51fb3924588f5e3fa80efa8aca0559ae5de1d4156d8435ed84caf6669f553b",
+  "git_mutations": "none by implementation worker; canonical serialized owner",
+  "scope": "same native-frame nongenerating recorded peer correctness only; no World/nonidentity/generated/GPU/useful/cold grade",
+  "shared_seams": "reference.rs exact recorded-source equality/export and dispatch same own source before paired/categorical reread; mutual.rs explicit origin dispatch/binding and unchanged shared material preparation",
+  "doctests": 77,
+  "independent_review": "not yet accepted; requested through native/canonical coordinators",
+  "receipt_payloads": "FILES.json indexes all shareable files excluding itself"
+}

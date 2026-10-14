@@ -3,6 +3,9 @@
 
 use super::*;
 
+mod recorded;
+pub use recorded::RecordedPairedContact;
+
 /// Every fallible part of the ordinary deposition law, behind the actual exclusive borrow.
 /// Dropping a prepared publication leaves its constitution, charts, tally and ledger unchanged.
 #[must_use = "preparation publishes only when consumed by commit"]
@@ -170,6 +173,7 @@ pub struct PairedContact {
     ratio: [PendingRatio; 2],
     opening: [WordOpening; 2],
     field: Field,
+    recorded: Option<recorded::RecordedPeers>,
 }
 
 impl PairedContact {
@@ -205,12 +209,37 @@ impl PairedContact {
             ratio: [slots[0].ratio.clone(), slots[1].ratio.clone()],
             opening: [slots[0].opening.clone(), slots[1].opening.clone()],
             field: left.field.clone(),
+            recorded: None,
         })
     }
 
+    fn slot<'r>(&self, owner: &'r Resident, side: usize) -> Result<&'r PendingSlot, HnnError> {
+        if self.recorded.is_some() {
+            recorded::slot(owner, self.pending[side])
+        } else {
+            own_slot(owner, self.pending[side])
+        }
+    }
+
+    fn read<'f>(
+        &self, side: usize, owner: &Resident, field: &'f Field, charts: &mut Charts,
+    ) -> Result<(Word<'f>, Faces), HnnError> {
+        if let Some(recorded) = &self.recorded {
+            let mut prepared = owner.prepared_recorded.clone();
+            recorded.read(side, field, &owner.constitution, &self.ratio[side],
+                &self.opening[side], charts, &mut prepared)
+        } else {
+            self.ratio[side].read_riding(field, &owner.constitution, charts,
+                &self.opening[side], owner.rides_rings())
+        }
+    }
+
     fn admits(&self, owners: [&Resident; 2]) -> Result<(), HnnError> {
+        if let Some(recorded) = &self.recorded {
+            recorded.admits(owners, self.pending)?;
+        }
         for (side, owner) in owners.into_iter().enumerate() {
-            let slot = own_slot(owner, self.pending[side])?;
+            let slot = self.slot(owner, side)?;
             if owner.field != self.field
                 || owner.current != self.current[side]
                 || owner.constitution != self.producing[side]
@@ -258,6 +287,7 @@ pub(crate) struct PairedReturnBinding {
     other: PendingRatio,
     produced: Faces,
     observed: Vec<Face>,
+    recorded: Option<recorded::RecordedPeers>,
 }
 
 impl PairedReturnBinding {
@@ -373,7 +403,7 @@ fn prepare_comparison<'r>(
     contact: &PairedContact,
     side: usize,
 ) -> Result<PreparedComparison<'r>, HnnError> {
-    let slot = own_slot(owner, pending)?;
+    let slot = contact.slot(owner, side)?;
     let ratio = ReceivingFaceRatio::compare_partition(
         faces.clone(),
         peer.iter().cloned().map(Some).collect(),
@@ -388,6 +418,7 @@ fn prepare_comparison<'r>(
         other: contact.ratio[1 - side].clone(),
         produced: faces.clone(),
         observed: peer.clone(),
+        recorded: contact.recorded.clone(),
     };
     let request = ReturnCapability::paired(pending, binding)?.paired_request(pending)?;
     let material = std::sync::Arc::new(owner.constitution.clone());
@@ -481,7 +512,7 @@ fn prepare_comparison<'r>(
     let arrived = Arrived {
         comparison: ArrivedComparison::paired(slot.ratio.clone(), peer, BigInt::zero(), staged),
         opening: slot.opening.clone(),
-        recorded: None,
+        recorded: slot.recorded.clone(),
     };
     Ok(PreparedComparison {
         owner,
@@ -510,24 +541,18 @@ impl Reference {
         right: &mut Resident,
         contact: PairedContact,
     ) -> Result<MutualDeposition, HnnError> {
+        self.receive_pair(left, right, contact)
+    }
+
+    fn receive_pair(
+        &self, left: &mut Resident, right: &mut Resident, contact: PairedContact,
+    ) -> Result<MutualDeposition, HnnError> {
         contact.admits([left, right])?;
         let field = contact.field.clone();
         let mut left_charts = left.charts.clone();
         let mut right_charts = right.charts.clone();
-        let (left_word, left_faces) = contact.ratio[0].read_riding(
-            &field,
-            &left.constitution,
-            &mut left_charts,
-            &contact.opening[0],
-            left.rides_rings(),
-        )?;
-        let (right_word, right_faces) = contact.ratio[1].read_riding(
-            &field,
-            &right.constitution,
-            &mut right_charts,
-            &contact.opening[1],
-            right.rides_rings(),
-        )?;
+        let (left_word, left_faces) = contact.read(0, left, &field, &mut left_charts)?;
+        let (right_word, right_faces) = contact.read(1, right, &field, &mut right_charts)?;
         // The actual boundary is the same tree-plus-wave view release_faces exposes. No
         // categorical observation is invented: the empty target window reads the current tree.
         let left_faces = contact.ratio[0]

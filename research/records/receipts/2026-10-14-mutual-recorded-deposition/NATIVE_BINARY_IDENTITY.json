@@ -1,0 +1,22 @@
+{
+  "pin": "final-native-v4",
+  "binaries": [
+    {
+      "name": "holonics-4ca36bb3d7db439e",
+      "sha256": "5d9646ce895a758b06125aa2ec7567652c11c9e1b679c1f7a63aa51aaa3ab755",
+      "bytes": 375654160
+    },
+    {
+      "name": "mutual_deposition-a8d2317eecda33d9",
+      "sha256": "923f477edd97f108a645740892ad6d6802b6a1fdc86555e71ddf94ee3c471e7f",
+      "bytes": 223681704
+    },
+    {
+      "name": "mutual_recorded_deposition-df58b913dd5e560b",
+      "sha256": "39b5c358b2c7ae3bffd9cf7b208cfb84025649635e48f6d65b3b3bda42ec2883",
+      "bytes": 223422632
+    }
+  ],
+  "raw_CONFIG_sha256": "3ec93e1c45650d7fcf5f67b45539e9ecf20bd10b7771d3657ab0f70b728bd925",
+  "target": "own isolated target reused exclusively across bounded development/final source, build/test log binds final-native-v4 actual source"
+}

@@ -190,6 +190,15 @@ The failed packaging Gate remains failed. Recorded/World and nonidentity peers, 
 cold persistence, joint finite decrease/power neutrality and useful output retain their
 own consuming obligations; no combined station/co-writing/current-tree grade follows.
 
+The distinct recorded receiving-peer capability now binds each own pressure, recording
+end and native frame and rereads that actual source before the fixed peer observation.
+Its four-path/422-input source over f2605 passes55 distinct native controls and Gate/77 docs
+under independent acceptance; [23 indexed payloads](../../research/records/receipts/2026-10-14-mutual-recorded-deposition/README.md)
+preserve original logs/binaries and failed development scopes. Both complete candidates
+prepare before either material commit. World/generating and nonidentity peers, paired cold,
+joint finite decrease/power neutrality/#62 and useful output require their own consuming
+laws. Active World/cohort/probe and current-tree correctness receive no inherited grade.
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.
