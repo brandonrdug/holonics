@@ -540,6 +540,7 @@
 //! | `HNN/Ring.gain_backtrack_midpoint` | [`GainBacktrack`], [`DepositReading::backtracks`] |
 
 pub mod coarsening;
+pub mod consolidation;
 pub mod response;
 
 use std::cell::RefCell;
@@ -2673,6 +2674,8 @@ impl NormalLaw {
             .unwrap_or_else(Rat::zero);
         let shares = terms.iter().map(|(_, _, _, share, _)| share).sum::<Rat>();
         Ok(Some(PreparedStep {
+            original_alignment: alignment.clone(),
+            odometer_defect: None,
             source_map: self.map.clone(),
             source_pair_unit: self.pair_unit(),
             unit_norms: unit.schur_norms(),
@@ -3420,6 +3423,11 @@ pub(crate) fn absorb_phase(
 /// covector scale `c`, the Schur norms of `D`, the released residual's factor at the unit step, and
 /// the chart's refinement.
 pub(crate) struct PreparedStep {
+    /// The original comparison paired with this actual unit direction, before
+    /// any certificate-only odometer correction. This is not measured code gain.
+    original_alignment: Rat,
+    /// The already-read direct receiving odometer bound; None is unavailable.
+    odometer_defect: Option<Rat>,
     /// The map and pair grain before pass one carried the Gram/chart. Pass two's phase absorption
     /// and located-prior move read these source values while applying the prepared successor.
     source_map: ExactRatMatrix,
@@ -4642,10 +4650,16 @@ pub struct GrainRefinement {
 /// [definition; agent-inferred, October 11] **Why a channel's refinement was withheld**
 /// ([`GrainRefinement`]): the refined storage forms are certified neither uniformly against the
 /// predecessor nor on the state the commit holds ([`certify_held_growth`]), the refined channel's
-/// boost solve is singular, or the refined successor's bits exceed `B_Θ`.
+/// boost solve is singular, or the refined successor's bits exceed `B_Θ`. The local
+/// response instead consumes its actual current canonical fixed-u/fixed-p crossing:
+/// a lost momentum preimage or positive undeclared material work also withholds rebase.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RefinementWithheld {
     UncertifiedStorage,
+    /// The local fixed-u/fixed-p crossing would require undeclared positive supply.
+    MaterialWork,
+    /// The refined storage cannot retain the actual canonical momentum.
+    HeldMomentum,
     SingularBoost,
     Budget,
 }
@@ -6711,6 +6725,29 @@ impl Constitution {
         retained: &BTreeSet<Locus>,
         budget: u64,
     ) -> Result<Vec<GrainRefinement>, HnnError> {
+        self.refined_below_grain_admitted(vanished, retained, budget, |candidate, _| {
+            Ok(certify_held_growth(
+                predecessor,
+                &candidate.storage_forms()?,
+                candidate.contacts.len(),
+                held,
+            )?
+            .is_none()
+            .then_some(RefinementWithheld::UncertifiedStorage))
+        })
+    }
+
+    /// The same lossless channel re-expression, admitted by its consuming material law.
+    /// Certified deposition uses its existing energy bound above; local response uses the
+    /// actual current canonical zero-supply C/K crossing. Both keep boost and budget checks.
+    /// This changes neither a response rate nor its covector, and supplies no certificate.
+    fn refined_below_grain_admitted(
+        &mut self,
+        vanished: &[(Locus, Family)],
+        retained: &BTreeSet<Locus>,
+        budget: u64,
+        mut admit: impl FnMut(&Self, usize) -> Result<Option<RefinementWithheld>, HnnError>,
+    ) -> Result<Vec<GrainRefinement>, HnnError> {
         let mut channels: BTreeMap<usize, Vec<Family>> = BTreeMap::new();
         for &(locus, family) in vanished {
             if let Locus::Channel(contact) = locus
@@ -6748,15 +6785,8 @@ impl Constitution {
             let mut counted = retained.clone();
             counted.insert(locus);
             let over_budget = candidate.bits_within(&counted) > budget;
-            let withheld = if certify_held_growth(
-                predecessor,
-                &candidate.storage_forms()?,
-                candidate.contacts.len(),
-                held,
-            )?
-            .is_none()
-            {
-                Some(RefinementWithheld::UncertifiedStorage)
+            let withheld = if let Some(reason) = admit(&candidate, contact)? {
+                Some(reason)
             } else if let Some(boost) = &candidate.contacts[contact].boost
                 && boost.certify(contact, &candidate.contacts[contact]).is_err()
             {
@@ -10228,6 +10258,7 @@ impl Constitution {
                             // The certified decrease pairs the original comparison's covector with
                             // the move: the metric shapes the direction, never the law it descends
                             // (Astra's review, October 2).
+                            prepared_step.original_alignment = alignment.clone();
                             prepared_step.alignment = alignment;
                             // At most the unit step: `η · max(osc, 1) ≤ 1`.
                             prepared_step.covector = oscillation.max(Rat::one());
@@ -10246,6 +10277,7 @@ impl Constitution {
                                 &step.samples,
                                 &prepared_step.unit.to_rows(),
                             );
+                            prepared_step.odometer_defect = defect.clone();
                             prepared_step.alignment = match defect {
                                 Some(defect) if prepared_step.alignment > defect => {
                                     &prepared_step.alignment - &defect

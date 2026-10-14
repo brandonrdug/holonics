@@ -1,0 +1,11 @@
+{
+  "source_manifest_sha256": "17b1afb38036dcda535547f03c1a13f9ebdfd3a68e2bd7d280448abbb1efc87b",
+  "binary": [
+    {
+      "executed_path": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-consumer-v5/target/debug/deps/holonics-8e112ef085be1452",
+      "custody": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-consumer-v5/CUSTODY/holonics-8e112ef085be1452",
+      "sha256": "9b613f7802ff8d4a23c53aa810e9d68fa07575823e60a220ad2773864c9149f9",
+      "association": "post-run copy of exact cargo unittests executable; no at-launch digest claim"
+    }
+  ]
+}

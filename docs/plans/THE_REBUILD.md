@@ -311,6 +311,14 @@ Broader68byte/PreviewWork and withheld startup failures remain incomplete; deriv
 resource budgets and validate that new wrapper at its own source pin. Useful output, generated
 cold, World/device lowering, performance and whole-library regression are not established.
 
+The [coherent grain/contact partial](../../research/records/receipts/2026-10-14-grain-contact-coherent-integration/README.md)
+now binds frozen17b1's actual registration/Held publication/cold controls and native grain
+dependencies with same-source38/Gate77. Reuse de25's overlapping16+originalcert1/Gate receipts;
+do not manufacture an isolated projection or restore older consumer files. Additional
+actual-issued grain remains pending. Revised one-observer original-effort/donor birth and
+Prepared current transfer need their own accepted consumer; preserve active investigation
+and infer no whole-library/current-union/World/GPU/useful/performance grade.
+
 The disjoint [exact aggregate interference return](../../research/records/2026-10-14_THE_AGGREGATE_INTERFERENCE_RETURN_READS_ITS_EXACT_DIFFERENCE.md)
 has independently accepted source/20wave controls/Gate77 and six finite setup+return orderings.
 It consumes the existing Lean difference identity without individual-pair payload or new

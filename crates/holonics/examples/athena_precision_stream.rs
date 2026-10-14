@@ -472,6 +472,102 @@ fn measured<T>(
     result
 }
 
+
+// [agent-inferred] The already-published saved successor is the learned arm.
+// Reconstruct only the same preceding physical passage in the withheld arm;
+// discard its actual comparison. Neither arm deposits again. Symmetric later
+// observations have identical source exposure and declared native work; control
+// reconstruction and restore costs are reported separately.
+fn observe_boundaries(
+    reference: &Reference, field: &Field, theta: &Constitution,
+    entrance: &DrivenEntrance, phases: &ReceivingPhases,
+    streams: &[(Vec<u8>, usize, usize)],
+    old: BoundaryCheckpoint, new: BoundaryCheckpoint, future: usize,
+) -> Result<(), Box<dyn std::error::Error>> {
+    if new.complete != old.complete + 1 || new.stream != old.stream
+        || new.section != old.section + 1 || new.seed_bits != old.seed_bits
+        || future == 0 || future > streams.len() || future - 1 <= old.stream {
+        return Err("observer boundaries declare one same-source step and a later unentered seed".into());
+    }
+    let setup = Instant::now();
+    let mut withheld = reference.mount_continued(field, &Current::at_rest(field), theta.clone(), &old.state)?;
+    let mut learned = reference.mount_continued(field, &Current::at_rest(field), theta.clone(), &new.state)?;
+    let withheld_moment = withheld.moments().next().ok_or("earlier source absent")?;
+    let learned_moment = learned.moments().next().ok_or("later source absent")?;
+    let seed = streams[old.stream].1 * u8::BITS as usize;
+    let begin = seed + old.section * phases.aperture();
+    let end = begin + phases.aperture();
+    let source = bits(&streams[old.stream].0[..end.div_ceil(u8::BITS as usize)]);
+    let pending = reference.refine(&mut withheld, &withheld_moment, phases)?.0;
+    let prepared = reference.prepare_joint_stream_section(&withheld, pending, entrance)?;
+    let result = reference.commit_joint_section(&mut withheld, prepared, entrance)?;
+    if let Some(receipt) = result.emission {
+        finish_emission(reference, &mut withheld, entrance, pending, receipt)?;
+    }
+    let actual = packet(field, entrance, &source[begin..end]);
+    actual_return(reference, &mut withheld, pending, &actual)?;
+    let (staged, _) = reference.compare(&mut withheld, pending, &actual)?;
+    reference.discard(&mut withheld, Handle::Staged(staged))?;
+    let source_equal = withheld.moment(&withheld_moment) == learned.moment(&learned_moment);
+    let current_equal = withheld.current() == learned.current();
+    let carry_equal = withheld.carried() == learned.carried();
+    println!("observer_control_setup prior={} published={} no_new_deposition=true source_equal={} current_equal={} carry_equal={} setup_ns={}", old.complete, new.complete, source_equal, current_equal, carry_equal, setup.elapsed().as_nanos());
+    if !(source_equal && current_equal && carry_equal) {
+        return Err("withheld reconstruction differs from the actual published source/current/carry".into());
+    }
+    for (label, resident) in [("withheld", &withheld), ("published", &learned)] {
+        let before = format!("{resident:?}");
+        let start = Instant::now();
+        match reference.observe_arrived(resident) {
+            Ok(observed) => println!("observer_score arm={} lower={} upper={} phase={} workspace_bits={} dense_products={} elapsed_ns={}", label, observed.reading.code.lower, observed.reading.code.upper, observed.reading.ratio.excess(), observed.workspace_bits, observed.dense_products, start.elapsed().as_nanos()),
+            Err(error) => println!("observer_score_deferred arm={} reason={:?} elapsed_ns={}", label, error, start.elapsed().as_nanos()),
+        }
+        assert_eq!(before, format!("{resident:?}"));
+    }
+    let incoming = &streams[future - 1];
+    let future_seed = incoming.1 * u8::BITS as usize;
+    let source = bits(&incoming.0[..incoming.1]);
+    let input = packet(field, entrance, &source);
+    println!("observer_future_source stream={} source_prefix_bits={} target_cells_supplied=0 same_input=true", future, future_seed);
+    let mut observations = Vec::new();
+    let mut families = Vec::new();
+    for (label, resident, previous) in [("withheld", &mut withheld, withheld_moment), ("published", &mut learned, learned_moment)] {
+        let start = Instant::now();
+        let moment = enter_with(reference, resident, Some(previous), &input)?;
+        let pending = reference.refine(resident, &moment, phases)?.0;
+        let before = format!("{resident:?}");
+        let observation = reference.observe_pending_contribution(resident, pending)?;
+        assert_eq!(before, format!("{resident:?}"));
+        let prepared = reference.prepare_joint_stream_section(resident, pending, entrance)?;
+        let family = prepared.family().clone();
+        let raw_leaders = |values: &[Rat]| {
+            let top = values.iter().step_by(2).max();
+            values.iter().step_by(2).enumerate().filter_map(|(i, x)| (Some(x) == top).then_some(i)).collect::<Vec<_>>()
+        };
+        let cell_leaders = |face: &holonics::hnn::ratio::Face| {
+            let top = face.cells().iter().map(|c| (&c.carry, c.phase)).max();
+            face.cells().iter().enumerate().filter_map(|(i,c)| (Some((&c.carry,c.phase)) == top).then_some(i)).collect::<Vec<_>>()
+        };
+        for j in 0..observation.native.logits.len() {
+            let native = &observation.native.logits[j];
+            let tree = holonics::hnn::receiving::grain_logits(&observation.trees[j]);
+            let combined = &observation.combined.logits[j];
+            assert!(native.iter().zip(&tree).zip(combined).all(|((n,t),c)| n+t == *c));
+            println!("observer_station arm={} station={} native_real_gap={} tree_real_gap={} combined_real_gap={} native_raw_leaders={:?} native_cell_leaders={:?} combined_raw_leaders={:?} combined_cell_leaders={:?} native_fibres={:?} combined_fibres={:?} native_imag_gap={} combined_imag_gap={}", label,j,&native[0]-&native[2],&tree[0]-&tree[2],&combined[0]-&combined[2],raw_leaders(native),cell_leaders(&observation.native.faces[j]),raw_leaders(combined),cell_leaders(&observation.combined.faces[j]),observation.native.faces[j].fibres(),observation.combined.faces[j].fibres(),&native[1]-&native[3],&combined[1]-&combined[3]);
+        }
+        println!("observer_future arm={} support={:?} emitted={:?} elapsed_ns={} refined_words=1 family_responses=17 family_forward_words=33", label,family.support(),family.emitted(),start.elapsed().as_nanos());
+        observations.push(observation);
+        families.push(family);
+        reference.discard(resident, Handle::Pending(pending))?;
+    }
+    let changed_native = observations[0].native.logits.iter().zip(&observations[1].native.logits).filter(|(a,b)| a!=b).count();
+    let changed_tree = observations[0].trees.iter().zip(&observations[1].trees).filter(|(a,b)| a!=b).count();
+    let changed_combined = observations[0].combined.faces.iter().zip(&observations[1].combined.faces).filter(|(a,b)| a!=b).count();
+    let changed_family = families[0].responses().iter().zip(families[1].responses()).filter(|(a,b)| a.faces != b.faces).count();
+    println!("observer_matched_result native_stations_changed={} tree_stations_changed={} combined_stations_changed={} family_responses_changed={} emitted_equal={} support_equal={} no_new_deposition=true",changed_native,changed_tree,changed_combined,changed_family,families[0].emitted()==families[1].emitted(),families[0].support()==families[1].support());
+    Ok(())
+}
+
 #[allow(
     clippy::disallowed_methods,
     reason = "the exterior byte consumer admits files at its boundary; the native source/deposition laws receive typed cells only"
@@ -583,6 +679,15 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut binding = source_binding(&streams);
     if let Some(law) = &local_law {
         binding.push_str(&format!("local-response {} {} {}\n", law.mobility(), law.excursion_squared(), usize::from(local_audit)));
+    }
+    if let Some(at) = args.iter().position(|s| s == "--observe-boundaries") {
+        let old_path = args.get(at + 1).ok_or("missing earlier observer boundary")?;
+        let new_path = args.get(at + 2).ok_or("missing later observer boundary")?;
+        let future = args.get(at + 3).ok_or("missing observer source index")?.parse::<usize>()?;
+        if withhold || local_law.is_none() { return Err("paired observation requires the original local-response source binding".into()); }
+        let old = load_boundary(old_path, &binding, false, false)?;
+        let new = load_boundary(new_path, &binding, false, false)?;
+        return observe_boundaries(&reference, &field, &theta, &entrance, &phases, &streams, old, new, future);
     }
     let mut resumed = resume_path
         .map(|path| load_boundary(path, &binding, withhold, adopt_local))

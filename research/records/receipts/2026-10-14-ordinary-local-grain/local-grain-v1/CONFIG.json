@@ -1,0 +1,50 @@
+{
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "source": "<native-workspace>/.local/athena-joint-stream/full-learning-control/local-grain-v1/source",
+  "target": "<native-workspace>/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target",
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "deadline_seconds": 180,
+  "source_manifest_sha256": "017f7ed77c80281a3f7f80159b3ed798eb41146a28bc86904a338c9c77997724",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2"
+  },
+  "projection": {
+    "prior_changed_response_wall_ns": 68405703230,
+    "prior_peak_child_resident_KiB": 3150492,
+    "scope": "one warm changed native-library target;15 response/grain/metadata controls; measured prior changed target upper68405703230ns; fixed180s/CPU2;4GiB measured resident reservation with8GiB child AS guard"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "constitution::response::tests",
+      "--",
+      "--test-threads=2"
+    ]
+  ],
+  "owned_overlay": [
+    "crates/holonics/src/hnn/constitution.rs",
+    "crates/holonics/src/hnn/constitution/response.rs"
+  ],
+  "prior_source_manifest_sha256": "f14665ca782574e69e0f2537177556d9d4e917d76fb7377317443a6f7dcdb09b",
+  "address_space_bytes": 8589934592,
+  "memory_projection": {
+    "basis": "same warm target: prior numeric getter five-controls peak_child_resident_KiB3180256; direct endpointv2 peak2674156; only one heavy changed holonics target, compile/link/test stages serial",
+    "resident_reservation_bytes": 4294967296,
+    "address_space_guard_bytes": 8589934592,
+    "scope": "resident envelope estimate from measured child peaks plus cargo/link overhead; not an aggregate cgroup measurement",
+    "prior_unstarted_preflight": "BLOCKED.json retains the original8GiB headroom refusal, no native child started"
+  },
+  "borrowed_component": [
+    "crates/holonics/src/hnn/constitution/consolidation.rs",
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs"
+  ],
+  "scope": "480 compiler-input snapshot identical to completed consolidation-native-v1 except two owned native files; not live/current union or actual-issued Resident acceptance"
+}

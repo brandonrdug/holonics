@@ -402,6 +402,7 @@ impl PreparedComparison<'_> {
             staged,
             StagedSlot {
                 deposit: comparison.deposit.clone(),
+                consolidation: None,
             },
         );
         owner.arrived = Some(arrived);

@@ -1,0 +1,107 @@
+[
+  {
+    "path": "BINARY_CUSTODY.json",
+    "sha256": "a8f9dd22d6dbb093c216ea17b31f830eca62dd39b1dd2e899dae9c86add94dcb",
+    "size": 390
+  },
+  {
+    "path": "GRAIN_ONLY_DELTA.patch",
+    "sha256": "6dff88798ecec29031084212f3a391d03b1d22ea56e52cd1f911801ee43062d5",
+    "size": 35925
+  },
+  {
+    "path": "NUMERICAL_HANDOFF.json",
+    "sha256": "848a3483ead049f6bf2620b8e178730960f42706b66fb4e257deb9cb6fc5f0b9",
+    "size": 3768
+  },
+  {
+    "path": "ORIGINAL_BINDINGS.json",
+    "sha256": "ab5d2735fb5989d59005f7cf116a862943e7ea73b59e669bffad30424c5cf794",
+    "size": 7522
+  },
+  {
+    "path": "README.md",
+    "sha256": "9a99b262a3ea91cdc2aa41f04a140c8caaef27649af8b9ca189b29668647cc10",
+    "size": 2236
+  },
+  {
+    "path": "REVIEW_SCOPE.json",
+    "sha256": "7201d1901b9435574ae22a842e51a9ed9ecdc5f23df66bd5cec8adb9d614a61e",
+    "size": 1413
+  },
+  {
+    "path": "SOURCE_VS_ACCEPTED_MAIN.json",
+    "sha256": "3e6f2eb570472623e7b025294475f7ec1b1c6160192a45d4f2e514cf8d31352c",
+    "size": 783
+  },
+  {
+    "path": "TESTED_SOURCE_OVER_MAIN.patch",
+    "sha256": "80c4a36c67726ec22fa8102ef1ea8f4c9ec61d1879a2a58ce87de1f7206408f5",
+    "size": 97730
+  },
+  {
+    "path": "VERIFIED_SOURCE.json",
+    "sha256": "de25e8aea8ef33736c414016170d5437d13dc5ba6c12fcd39c2a806d6888c58c",
+    "size": 56517
+  },
+  {
+    "path": "local-grain-gate-v1/CONFIG.json",
+    "sha256": "4c471f7c873ed77b025789b93272105af57a296ee22522369bc6c28e91de8f0c",
+    "size": 2089
+  },
+  {
+    "path": "local-grain-gate-v1/RESULT.json",
+    "sha256": "600551fd2dd4496ff6cd719253502729cae4d3b82268a5fb27d8aa0dbebb26a8",
+    "size": 656
+  },
+  {
+    "path": "local-grain-gate-v1/check.log",
+    "sha256": "69bbd4b86e2519d1ad617a0d7557e84d3fc1623fa054bfcdc679758b874a6495",
+    "size": 1771908
+  },
+  {
+    "path": "local-grain-gate-v1/run.py",
+    "sha256": "1c8aab2f3b82717f80bcb684db831d97f1415132f1917276575521d15d54dc61",
+    "size": 3199
+  },
+  {
+    "path": "local-grain-v1/CONFIG.json",
+    "sha256": "bc03b9ec2a0dd3344a57efc3fa7d941ac5f0cd0d51f6f85e6acab282099766cd",
+    "size": 2261
+  },
+  {
+    "path": "local-grain-v1/RESULT.json",
+    "sha256": "33b2237abea700b2c9c8b642823a8d6503f27fb435aedf0fe652a2533b692759",
+    "size": 821
+  },
+  {
+    "path": "local-grain-v1/check.log",
+    "sha256": "e7e0d14a02ade72eeb3a9db645c6fed68b6ca74bc4c076eea08c7c96a272911e",
+    "size": 9340
+  },
+  {
+    "path": "local-grain-v1/run.py",
+    "sha256": "ceee3b0d743191a7f486fc0ee7a0b2aeeb03041ba80cdb41f21a18cad7f4d7eb",
+    "size": 3194
+  },
+  {
+    "path": "local-grain-v2/CONFIG.json",
+    "sha256": "f176f829dac1d6053dba7873943c949bd9fb75fdfe368097975493299b441bf6",
+    "size": 2522
+  },
+  {
+    "path": "local-grain-v2/RESULT.json",
+    "sha256": "b2fe2e81e16b43662988ce20f383ceb6f46d4c62355e3724adededa6e3428e7d",
+    "size": 1157
+  },
+  {
+    "path": "local-grain-v2/check.log",
+    "sha256": "1c8b762a2821f0ca199e406588736d10529fec1f043b57c58e60ce5e6264b9d8",
+    "size": 17020
+  },
+  {
+    "path": "local-grain-v2/run.py",
+    "sha256": "5fd256dd3bd74fdb802c1bfdf0ef8bee449ef287fe3e1848e06f9f752ff77694",
+    "size": 3194
+  }
+]

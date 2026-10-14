@@ -1,0 +1,32 @@
+{
+  "source": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-consumer-gate-v1/source",
+  "target": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-consumer-gate-v1/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "source_manifest_sha256": "17b1afb38036dcda535547f03c1a13f9ebdfd3a68e2bd7d280448abbb1efc87b",
+  "projection": "Same38PASS source17b1/482. Required Gate one unit, prior own Gate fixed180s basis earlier completed Gate within151s. Own warmed target copy, CPU2/resident4GiB/AS8GiB; no numeric rerun.",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "commands": [
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ],
+  "correction": "V3 fixed native source compiled and three actual controls passed. Exactly three owned Reference paths updated; all other V3 source bytes unchanged. V4 native new test import failures and own cold import fixed separately. No future native test repair inferred. Seven actual contact controls plus ordinary publisher tests; fixed120s.",
+  "scope": "Required Gate workspace/alltargets, guardclippy, all77 docs on SAME bounded seven-control consumer source; newer native actual tiny test and live wave optimization excluded.",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "authority": "latest root top-level delegation: userpermitsjustifiedresourcesabove8GB; old4GiBASassumptionrefuted",
+  "resident_reservation_bytes": 4294967296
+}

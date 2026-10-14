@@ -1,0 +1,155 @@
+[
+  {
+    "public": "VERIFIED_SOURCE.json",
+    "original_relative": ".local/athena-joint-stream/full-learning-control/local-grain-v2/SOURCE.json",
+    "original_sha256": "de25e8aea8ef33736c414016170d5437d13dc5ba6c12fcd39c2a806d6888c58c",
+    "original_size": 56517,
+    "public_sha256": "de25e8aea8ef33736c414016170d5437d13dc5ba6c12fcd39c2a806d6888c58c",
+    "public_size": 56517,
+    "sanitization": "byte-identical"
+  },
+  {
+    "public": "NUMERICAL_HANDOFF.json",
+    "original_relative": ".local/athena-joint-stream/full-learning-control/local-grain-v2/HANDOFF.json",
+    "original_sha256": "40f920443bc81e2b8e256eada0e057747adfb87b1c48bcb3d59eeceed878c81f",
+    "original_size": 3826,
+    "public_sha256": "848a3483ead049f6bf2620b8e178730960f42706b66fb4e257deb9cb6fc5f0b9",
+    "public_size": 3768,
+    "sanitization": "exact native-workspace prefix substitution only"
+  },
+  {
+    "public": "SOURCE_VS_ACCEPTED_MAIN.json",
+    "original_relative": ".local/athena-joint-stream/full-learning-control/local-grain-v2/SOURCE_VS_ACCEPTED_MAIN.json",
+    "original_sha256": "3e6f2eb570472623e7b025294475f7ec1b1c6160192a45d4f2e514cf8d31352c",
+    "original_size": 783,
+    "public_sha256": "3e6f2eb570472623e7b025294475f7ec1b1c6160192a45d4f2e514cf8d31352c",
+    "public_size": 783,
+    "sanitization": "byte-identical"
+  },
+  {
+    "public": "GRAIN_ONLY_DELTA.patch",
+    "original_relative": ".local/athena-joint-stream/full-learning-control/local-grain-v2/OWNED_GRAIN_DELTA.patch",
+    "original_sha256": "6dff88798ecec29031084212f3a391d03b1d22ea56e52cd1f911801ee43062d5",
+    "original_size": 35925,
+    "public_sha256": "6dff88798ecec29031084212f3a391d03b1d22ea56e52cd1f911801ee43062d5",
+    "public_size": 35925,
+    "sanitization": "byte-identical"
+  },
+  {
+    "public": "BINARY_CUSTODY.json",
+    "original_relative": ".local/athena-joint-stream/full-learning-control/local-grain-v2/BINARY.json",
+    "original_sha256": "5d57dbe244abbc43c16970e34a80609fa45a0eda975b95c46c35b135ede05b4e",
+    "original_size": 448,
+    "public_sha256": "a8f9dd22d6dbb093c216ea17b31f830eca62dd39b1dd2e899dae9c86add94dcb",
+    "public_size": 390,
+    "sanitization": "exact native-workspace prefix substitution only"
+  },
+  {
+    "public": "local-grain-v1/CONFIG.json",
+    "original_relative": ".local/athena-joint-stream/full-learning-control/local-grain-v1/CONFIG.json",
+    "original_sha256": "69b933ce91522c54809ab390e3b2df2194cf59e9ad233b4bbd7900c4da1cb02c",
+    "original_size": 2319,
+    "public_sha256": "bc03b9ec2a0dd3344a57efc3fa7d941ac5f0cd0d51f6f85e6acab282099766cd",
+    "public_size": 2261,
+    "sanitization": "exact native-workspace prefix substitution only"
+  },
+  {
+    "public": "local-grain-v1/RESULT.json",
+    "original_relative": ".local/athena-joint-stream/full-learning-control/local-grain-v1/RESULT.json",
+    "original_sha256": "33b2237abea700b2c9c8b642823a8d6503f27fb435aedf0fe652a2533b692759",
+    "original_size": 821,
+    "public_sha256": "33b2237abea700b2c9c8b642823a8d6503f27fb435aedf0fe652a2533b692759",
+    "public_size": 821,
+    "sanitization": "byte-identical"
+  },
+  {
+    "public": "local-grain-v1/check.log",
+    "original_relative": ".local/athena-joint-stream/full-learning-control/local-grain-v1/check.log",
+    "original_sha256": "33e95ca92c98fe9f08da3fc24172b34b1980ccb8ac36509bed40e5d5cac6e481",
+    "original_size": 9398,
+    "public_sha256": "e7e0d14a02ade72eeb3a9db645c6fed68b6ca74bc4c076eea08c7c96a272911e",
+    "public_size": 9340,
+    "sanitization": "exact native-workspace prefix substitution only"
+  },
+  {
+    "public": "local-grain-v1/run.py",
+    "original_relative": ".local/athena-joint-stream/full-learning-control/local-grain-v1/run.py",
+    "original_sha256": "ceee3b0d743191a7f486fc0ee7a0b2aeeb03041ba80cdb41f21a18cad7f4d7eb",
+    "original_size": 3194,
+    "public_sha256": "ceee3b0d743191a7f486fc0ee7a0b2aeeb03041ba80cdb41f21a18cad7f4d7eb",
+    "public_size": 3194,
+    "sanitization": "byte-identical"
+  },
+  {
+    "public": "local-grain-v2/CONFIG.json",
+    "original_relative": ".local/athena-joint-stream/full-learning-control/local-grain-v2/CONFIG.json",
+    "original_sha256": "7006dfeeb05735635498d1fefb3ab3c38e29752e9b397c833b04950ffde8f063",
+    "original_size": 2580,
+    "public_sha256": "f176f829dac1d6053dba7873943c949bd9fb75fdfe368097975493299b441bf6",
+    "public_size": 2522,
+    "sanitization": "exact native-workspace prefix substitution only"
+  },
+  {
+    "public": "local-grain-v2/RESULT.json",
+    "original_relative": ".local/athena-joint-stream/full-learning-control/local-grain-v2/RESULT.json",
+    "original_sha256": "b2fe2e81e16b43662988ce20f383ceb6f46d4c62355e3724adededa6e3428e7d",
+    "original_size": 1157,
+    "public_sha256": "b2fe2e81e16b43662988ce20f383ceb6f46d4c62355e3724adededa6e3428e7d",
+    "public_size": 1157,
+    "sanitization": "byte-identical"
+  },
+  {
+    "public": "local-grain-v2/check.log",
+    "original_relative": ".local/athena-joint-stream/full-learning-control/local-grain-v2/check.log",
+    "original_sha256": "5efca9ed13480694682f9a04d3c95daa84f1b45ae8b2567cca20ce32d5eeab67",
+    "original_size": 17107,
+    "public_sha256": "1c8b762a2821f0ca199e406588736d10529fec1f043b57c58e60ce5e6264b9d8",
+    "public_size": 17020,
+    "sanitization": "exact native-workspace prefix substitution only"
+  },
+  {
+    "public": "local-grain-v2/run.py",
+    "original_relative": ".local/athena-joint-stream/full-learning-control/local-grain-v2/run.py",
+    "original_sha256": "5fd256dd3bd74fdb802c1bfdf0ef8bee449ef287fe3e1848e06f9f752ff77694",
+    "original_size": 3194,
+    "public_sha256": "5fd256dd3bd74fdb802c1bfdf0ef8bee449ef287fe3e1848e06f9f752ff77694",
+    "public_size": 3194,
+    "sanitization": "byte-identical"
+  },
+  {
+    "public": "local-grain-gate-v1/CONFIG.json",
+    "original_relative": ".local/athena-joint-stream/full-learning-control/local-grain-gate-v1/CONFIG.json",
+    "original_sha256": "1f03ae55533169ec57b377087fa551773cde3f782803284f439d1f15744ac41f",
+    "original_size": 2147,
+    "public_sha256": "4c471f7c873ed77b025789b93272105af57a296ee22522369bc6c28e91de8f0c",
+    "public_size": 2089,
+    "sanitization": "exact native-workspace prefix substitution only"
+  },
+  {
+    "public": "local-grain-gate-v1/RESULT.json",
+    "original_relative": ".local/athena-joint-stream/full-learning-control/local-grain-gate-v1/RESULT.json",
+    "original_sha256": "600551fd2dd4496ff6cd719253502729cae4d3b82268a5fb27d8aa0dbebb26a8",
+    "original_size": 656,
+    "public_sha256": "600551fd2dd4496ff6cd719253502729cae4d3b82268a5fb27d8aa0dbebb26a8",
+    "public_size": 656,
+    "sanitization": "byte-identical"
+  },
+  {
+    "public": "local-grain-gate-v1/check.log",
+    "original_relative": ".local/athena-joint-stream/full-learning-control/local-grain-gate-v1/check.log",
+    "original_sha256": "f37df3e457dba3521dc0f6a1e2c1c0408c759796deeb00a1ea9d8e35aa9d4618",
+    "original_size": 1772024,
+    "public_sha256": "69bbd4b86e2519d1ad617a0d7557e84d3fc1623fa054bfcdc679758b874a6495",
+    "public_size": 1771908,
+    "sanitization": "exact native-workspace prefix substitution only"
+  },
+  {
+    "public": "local-grain-gate-v1/run.py",
+    "original_relative": ".local/athena-joint-stream/full-learning-control/local-grain-gate-v1/run.py",
+    "original_sha256": "1c8aab2f3b82717f80bcb684db831d97f1415132f1917276575521d15d54dc61",
+    "original_size": 3199,
+    "public_sha256": "1c8aab2f3b82717f80bcb684db831d97f1415132f1917276575521d15d54dc61",
+    "public_size": 3199,
+    "sanitization": "byte-identical"
+  }
+]

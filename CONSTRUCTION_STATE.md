@@ -17,6 +17,17 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 14 coherent ordinary grain/contact partial.** Frozen17b1/482 joins nine exact
+native/component/observer/contact paths;38 named controls and same-source Gate77 pass.
+The native grain files equal standalone de25's sixteen+original-certified-one/Gate source;
+least-level lossless material re-expression retains actual current C/K work/range/growth,
+boost/budget and one material clock, and tinyD moves a new complete native split future.
+Actual contact/source/clock registration and missing-effort Held publication/cold continuation
+are accepted. Revised one-observer/positive donor-birth/Prepared transfer remain unaccepted;
+the additional actual-issued grain control is unrun/pending. All newer investigative edits
+remain in the working tree. Separate passed source scopes overlap; no invented unique sum
+or new whole-current-union runtime follows. See [the association](research/records/receipts/2026-10-14-grain-contact-coherent-integration/README.md).
+
 **October 14 exact aggregate interference return.** The existing cross term now reads
 the proved exact difference between coherent and incoherent intensities; all returned fields
 retain original pair-enumeration values. Independent20wave controls,6finite matched cases

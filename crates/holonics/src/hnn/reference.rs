@@ -497,6 +497,7 @@ fn opening_bits(opening: &WordOpening) -> u64 {
 #[derive(Clone, Debug)]
 struct StagedSlot {
     deposit: Deposit,
+    consolidation: Option<consolidation::ConsolidationWitness>,
 }
 
 /// [definition] **The first law's arrived operand** (design (c), the resident; guard 3's list of
@@ -1539,7 +1540,8 @@ impl Resident {
             + self.address.bits(self.field.alphabet());
         let moments: u64 = self.moments.values().map(SourceMoment::dense_bits).sum();
         let pending: u64 = self.pending.values().map(PendingSlot::bits).sum();
-        let staged: u64 = self.staged.values().map(|slot| slot.deposit.bits()).sum();
+        let staged: u64 = self.staged.values().map(|slot| slot.deposit.bits()
+            + slot.consolidation.as_ref().map_or(0, consolidation::ConsolidationWitness::bits)).sum();
         let arrived = self.arrived.as_ref().map_or(0, Arrived::bits);
         let carried = self.carried.as_ref().map_or(0, carry_bits);
         let recording = self.recording.as_ref().map_or(0, recording_bits);
@@ -1609,6 +1611,7 @@ pub struct Reference {
     deadline: Option<u64>,
     refining: bool,
     reception: Reception,
+    consolidation: Option<ConsolidationContact>,
 }
 
 /// [definition; agent-inferred, October 3; the
@@ -3594,6 +3597,7 @@ impl Reference {
             deadline: None,
             refining: false,
             reception: Reception::Carry(Absorption::Nothing),
+            consolidation: None,
         }
     }
 
@@ -3848,7 +3852,8 @@ impl ExecutionPort for Reference {
             resident
                 .staged
                 .iter()
-                .map(|(id, slot)| (Handle::Staged(*id), slot.deposit.bits())),
+                .map(|(id, slot)| (Handle::Staged(*id), slot.deposit.bits()
+                    + slot.consolidation.as_ref().map_or(0, consolidation::ConsolidationWitness::bits))),
         );
         Ok((resident.field.clone(), resident.current.clone(), handles))
     }
@@ -4314,6 +4319,12 @@ impl ExecutionPort for Reference {
         let start = Instant::now();
         // The comparison owner binds its return to the material, pending read and opening its word
         // ran on (G14 §4): compose admits no other.
+        let contact_interval = self.consolidation.map(|declaration| {
+            let supported = resident.constitution.contact_surface_storage(declaration.contact).is_none()
+                && resident.constitution.contact_stiffness_signature(declaration.contact).is_none();
+            (if supported { consolidation::read_contact_interval(&word, declaration) } else { Ok(None) })
+                .map(|contact| (declaration, contact))
+        }).transpose()?;
         let back = word
             .pull_back(&covector, &map, &ratio.anchor()[phases.ring()], &phases)?
             .bound_to(&comparison);
@@ -4332,6 +4343,9 @@ impl ExecutionPort for Reference {
         wall.compose = start.elapsed();
         let code_length = window_code_length(&scored.model)?;
         let order = source_order(&field, ratio.anchor(), ratio.moment().cells());
+        let consolidation = contact_interval.map(|(declaration, contact)| {
+            consolidation::ConsolidationWitness::capture(resident, declaration, contact)
+        }).transpose()?;
         let mut work = ExactWork::nothing();
         wrote_all(&mut work, covector.logits().iter().flatten());
         wrote_all(&mut work, back.opening.iter().flatten());
@@ -4367,6 +4381,7 @@ impl ExecutionPort for Reference {
             id,
             StagedSlot {
                 deposit: deposit.clone(),
+                consolidation,
             },
         );
         resident.arrived = Some(Arrived {
@@ -7964,6 +7979,10 @@ use section_binding::SectionSourceBinding;
 mod source_relation;
 mod mutual;
 mod local_response;
+mod observation;
+pub use observation::{ArrivedObservation, PendingContributionObservation};
+mod consolidation;
+pub use consolidation::ConsolidationContact;
 pub use local_response::{LocalResponseAudit, LocalResponseAuditRequest, LocalResponseAuditWork, LocalResponseReturn};
 pub use local_response::{AeonReturnOf, ObservedCloseAeonReturn};
 pub(crate) use local_response::NativeHeldContext;

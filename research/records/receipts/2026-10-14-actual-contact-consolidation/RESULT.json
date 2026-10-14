@@ -1,0 +1,88 @@
+{
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "source_manifest_sha256": "17b1afb38036dcda535547f03c1a13f9ebdfd3a68e2bd7d280448abbb1efc87b",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "reference::consolidation::tests",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "elapsed_ns": 37535240484
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "constitution::response::tests",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "elapsed_ns": 412379633
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "constitution::consolidation::tests",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "elapsed_ns": 50207540
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "reference::local_response::local_response_tests",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "elapsed_ns": 1117741436
+    }
+  ],
+  "wall_ns": 39130086218,
+  "peak_child_resident_KiB": 2262416,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "log_sha256": "19d4604ef05ca7a425aa339f803678727ba18c650204efdcce89383633e64df3",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "fixed_deadline_seconds": 120,
+  "started_at_utc": "2026-10-14T20:07:37.295573+00:00",
+  "ended_at_utc": "2026-10-14T20:08:16.585946+00:00",
+  "child_user_cpu_ns": 43452970000,
+  "child_system_cpu_ns": 6547475000,
+  "cpu_usage_scope": "terminatedchildren aggregate; OS timeval precision; notwholeagent/modeltime",
+  "cpu_affinity": [
+    0,
+    1
+  ]
+}

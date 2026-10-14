@@ -1,0 +1,18 @@
+{
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "different_committed": [
+    "crates/holonics/examples/athena_precision_stream.rs",
+    "crates/holonics/src/aeon/first_law.rs",
+    "crates/holonics/src/hnn/constitution.rs",
+    "crates/holonics/src/hnn/constitution/response.rs",
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/local_response.rs",
+    "crates/holonics/src/hnn/reference/passage.rs",
+    "crates/holonics/src/hnn/retention.rs"
+  ],
+  "missing_committed": [
+    "crates/holonics/src/hnn/constitution/consolidation.rs",
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs"
+  ],
+  "scope": "public compiler blobs only; snapshot compiler map exact; absent unconsumed API exports are not inferred runtime grade"
+}

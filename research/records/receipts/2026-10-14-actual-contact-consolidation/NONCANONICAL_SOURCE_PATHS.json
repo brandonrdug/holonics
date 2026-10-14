@@ -1,0 +1,16 @@
+{
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "compiler_manifest": "17b1afb38036dcda535547f03c1a13f9ebdfd3a68e2bd7d280448abbb1efc87b",
+  "source_diff_paths": [
+    "crates/holonics/examples/athena_precision_stream.rs",
+    "crates/holonics/src/hnn/constitution.rs",
+    "crates/holonics/src/hnn/constitution/consolidation.rs",
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs",
+    "crates/holonics/src/hnn/constitution/response.rs",
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/consolidation.rs",
+    "crates/holonics/src/hnn/reference/mutual.rs",
+    "crates/holonics/src/hnn/reference/observation.rs"
+  ],
+  "scope": "inventory only; not authorization to integrate these paths"
+}

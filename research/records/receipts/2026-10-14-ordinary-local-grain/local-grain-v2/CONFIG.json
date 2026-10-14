@@ -1,0 +1,62 @@
+{
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "source": "<native-workspace>/.local/athena-joint-stream/full-learning-control/local-grain-v2/source",
+  "target": "<native-workspace>/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target",
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "deadline_seconds": 180,
+  "source_manifest_sha256": "de25e8aea8ef33736c414016170d5437d13dc5ba6c12fcd39c2a806d6888c58c",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2"
+  },
+  "projection": {
+    "prior_changed_response_wall_ns": 68405703230,
+    "prior_peak_child_resident_KiB": 3150492,
+    "scope": "warm changed native-library target;16 native response controls then one unchanged original certified refinement consuming control; prior unit upper68405703230ns;fixed180s/CPU2/resident4GiB/childAS8GiB"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "constitution::response::tests",
+      "--",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "reached_contact_storage_reacts_together_and_reenters_on_actual_support",
+      "--",
+      "--test-threads=2"
+    ]
+  ],
+  "owned_overlay": [
+    "crates/holonics/src/hnn/constitution.rs",
+    "crates/holonics/src/hnn/constitution/response.rs"
+  ],
+  "prior_source_manifest_sha256": "017f7ed77c80281a3f7f80159b3ed798eb41146a28bc86904a338c9c77997724",
+  "address_space_bytes": 8589934592,
+  "memory_projection": {
+    "basis": "same warm target: prior numeric getter five-controls peak_child_resident_KiB3180256; direct endpointv2 peak2674156; only one heavy changed holonics target, compile/link/test stages serial",
+    "resident_reservation_bytes": 4294967296,
+    "address_space_guard_bytes": 8589934592,
+    "scope": "resident envelope estimate from measured child peaks plus cargo/link overhead; not an aggregate cgroup measurement",
+    "prior_unstarted_preflight": "BLOCKED.json retains the original8GiB headroom refusal, no native child started"
+  },
+  "borrowed_component": [
+    "crates/holonics/src/hnn/constitution/consolidation.rs",
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs"
+  ],
+  "scope": "exact480 pin; V1 numeric scope plus budget-withheld accounting control and unchanged certified-refinement wrapper control; actual-issued Resident consumer and fresh Gate still separate"
+}

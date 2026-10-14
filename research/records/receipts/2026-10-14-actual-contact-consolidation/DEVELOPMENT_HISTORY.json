@@ -1,0 +1,110 @@
+[
+  {
+    "pin": "consolidation-consumer-v1",
+    "source_manifest_sha256": "4d68384bb6e4b9ee04e383b9729b2f64bf773399f904fa07ac43a99d16284003",
+    "commands": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "holonics",
+          "--lib",
+          "reference::consolidation::tests",
+          "--",
+          "--test-threads=2"
+        ],
+        "exit": 101,
+        "elapsed_ns": 17187024268
+      }
+    ],
+    "wall_ns": 17204181029,
+    "peak_child_resident_KiB": 1846588,
+    "source_unchanged": true,
+    "log_sha256": "6a3b1bd97633c38571b35c37d2f3bb793adcfc91340ce89195d9c8184288d164",
+    "outcome": "compile failure; no runtime"
+  },
+  {
+    "pin": "consolidation-consumer-v2",
+    "source_manifest_sha256": "4a5d737358665a2ec02a1b1e61d12113354bb9c79d6a2251436564114005b660",
+    "commands": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "holonics",
+          "--lib",
+          "reference::consolidation::tests",
+          "--",
+          "--test-threads=2"
+        ],
+        "exit": 101,
+        "elapsed_ns": 16449720451
+      }
+    ],
+    "wall_ns": 16462413305,
+    "peak_child_resident_KiB": 1898544,
+    "source_unchanged": true,
+    "log_sha256": "c1cdc540ce2ce84799d9013849bd6697941fa169f175267308ae757e1598c68b",
+    "outcome": "compile failure; no runtime"
+  },
+  {
+    "pin": "consolidation-consumer-v3",
+    "source_manifest_sha256": "c86656f04526541e69ea63551a6016ed875796aeb3aeb68afafb2da9daf4b329",
+    "commands": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "holonics",
+          "--lib",
+          "reference::consolidation::tests",
+          "--",
+          "--test-threads=2"
+        ],
+        "exit": 101,
+        "elapsed_ns": 36504724438
+      }
+    ],
+    "wall_ns": 36519054521,
+    "peak_child_resident_KiB": 2356460,
+    "source_unchanged": true,
+    "log_sha256": "db2c9c16e3dfc9d625ba5bff8d3d241400970c56ae71af3515412d710579ddd5",
+    "outcome": "three actual controls pass; one fixture forks staged and correctly refuses G14; next groups not executed"
+  },
+  {
+    "pin": "consolidation-consumer-v4",
+    "source_manifest_sha256": "08ca8648914636d96a2910bfeb0689d0e3e224dc637390f2f62d9d6195889ff0",
+    "commands": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "holonics",
+          "--lib",
+          "reference::consolidation::tests",
+          "--",
+          "--test-threads=2"
+        ],
+        "exit": 101,
+        "elapsed_ns": 16012099307
+      }
+    ],
+    "wall_ns": 16025866120,
+    "peak_child_resident_KiB": 2079744,
+    "source_unchanged": true,
+    "log_sha256": "9c5abae36ac6aa3063bddfd77c112983cb91c4570cdddcdf3fd735f75f88648d",
+    "outcome": "compile failure; no runtime"
+  }
+]

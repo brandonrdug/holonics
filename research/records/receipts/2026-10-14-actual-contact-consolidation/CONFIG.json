@@ -1,0 +1,76 @@
+{
+  "source": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-consumer-v5/source",
+  "target": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-consumer-v5/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 120,
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "source_manifest_sha256": "17b1afb38036dcda535547f03c1a13f9ebdfd3a68e2bd7d280448abbb1efc87b",
+  "projection": "Largest prior complete measured own build/test67079989380ns; native62976863032ns. Four independent focused groups, measured native controls lightweight, warm isolated target. CPU2/resident4GiB/AS8GiB fixed120s.",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "reference::consolidation::tests",
+      "--",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "constitution::response::tests",
+      "--",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "constitution::consolidation::tests",
+      "--",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "reference::local_response::local_response_tests",
+      "--",
+      "--test-threads=2"
+    ]
+  ],
+  "correction": "V3 fixed native source compiled and three actual controls passed. Exactly three owned Reference paths updated; all other V3 source bytes unchanged. V4 native new test import failures and own cold import fixed separately. No future native test repair inferred. Seven actual contact controls plus ordinary publisher tests; fixed120s.",
+  "scope": "Actual contact interval and two-effort Held publication plus refusal/cold/unsupported controls. Current external native actual tiny-grain consumer excluded; positive-effort source remains pending.",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "authority": "latest root top-level delegation: userpermitsjustifiedresourcesabove8GB; old4GiBASassumptionrefuted",
+  "resident_reservation_bytes": 4294967296
+}

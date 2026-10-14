@@ -1,0 +1,16 @@
+{
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "compiler_inputs": 480,
+  "owned_tested_sources": {
+    "crates/holonics/src/hnn/constitution.rs": "b0757d5622783939b45a5f29df46ae96a53ae60db00c320d62ebe67658a0dd74",
+    "crates/holonics/src/hnn/constitution/response.rs": "461e4efa285a1f055d34b43c5fac0d3130286f57064809e2a2dfd23943899113"
+  },
+  "borrowed_frozen_dependencies": {
+    "crates/holonics/src/hnn/constitution/consolidation.rs": "3668c0ea8b26d00922b2851997ce4c25d3b69f2becd6092b3d128925724a8677",
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs": "0bdcac7215f3b2f8f6d4463f6f4d07aed29d50372173b0227ac28e702d1ee687"
+  },
+  "patch_sha256": "80c4a36c67726ec22fa8102ef1ea8f4c9ec61d1879a2a58ce87de1f7206408f5",
+  "actual_issued_extension": "UNRUN/EXCLUDED; current working response.rs additional cfgtest not in tested patch",
+  "consumer_dependency_qualification": "Six older consumer files in tested snapshot are explicitly named in SOURCE_VS_ACCEPTED_MAIN; no current-union runtime grade",
+  "writer_release": "Native writer releases only frozen tested grain/record/row extent for bounded integration. Live new cfgtest and current mapper one-observer/consumer edits stay protected; no whole-file working reset. Borrowed dependency files must be accounted for so module registration compiles; their old two-effort numerical policy is not an actual one-observer consumer grade."
+}

@@ -1,0 +1,10 @@
+{
+  "original_compiled_source": "c86656f04526541e69ea63551a6016ed875796aeb3aeb68afafb2da9daf4b329",
+  "updated_owned_paths": [
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/consolidation.rs",
+    "crates/holonics/src/hnn/reference/mutual.rs"
+  ],
+  "all_other_v3_paths_identical": true,
+  "external_current_native_test_excluded": "unrepaired test imports at V4; native owner is repairing separately"
+}

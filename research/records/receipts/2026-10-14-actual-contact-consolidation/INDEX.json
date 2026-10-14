@@ -1,0 +1,54 @@
+{
+  "scope": "bounded runtime/Gate PASS; independent review/canonical packaging pending; no Prepared current transfer",
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "source_manifest_sha256": "17b1afb38036dcda535547f03c1a13f9ebdfd3a68e2bd7d280448abbb1efc87b",
+  "original_source_inventory": 482,
+  "source_patch_sha256": "229ab03ea2d06fa7a6ba3e2efdca050719a245f3d3eac9f46893b828e13c8305",
+  "original_runtime_log_sha256": "19d4604ef05ca7a425aa339f803678727ba18c650204efdcce89383633e64df3",
+  "original_gate_log_sha256": "ec66a36f18bf076cbc8e50e9682bec8429b0b1bbb2a07ff91c21f97f99894ec2",
+  "public_transform": {
+    "CONFIG.json": {
+      "raw_sha256": "67f45e44aee3ab88e57207f83135f88e890c7ec8d7cad057f97cedf416394fac",
+      "public_sha256": "a14757afd8e4578256ec8a51917bbe3e319b9fa4b784c28847f0634d8b028831",
+      "rule": "replace exact canonical workspace prefix by WORKSPACE; all other bytes preserved"
+    },
+    "RUN.log": {
+      "raw_sha256": "19d4604ef05ca7a425aa339f803678727ba18c650204efdcce89383633e64df3",
+      "public_sha256": "290cf80a0b044ed0ded792e7d04eea1d38ab4bd34a870ae316e53c7d054432b1",
+      "rule": "replace exact canonical workspace prefix by WORKSPACE; all other bytes preserved"
+    },
+    "GATE_CONFIG.json": {
+      "raw_sha256": "7dab639d38c42f685ae1b3147af97777729ed47ebfdfa625b59054330b81458d",
+      "public_sha256": "3bf29678ccf003234dee439dacb679a6a449aed9397bdea3c2f529dd5aa066fb",
+      "rule": "replace exact canonical workspace prefix by WORKSPACE; all other bytes preserved"
+    },
+    "GATE_RUN.log": {
+      "raw_sha256": "ec66a36f18bf076cbc8e50e9682bec8429b0b1bbb2a07ff91c21f97f99894ec2",
+      "public_sha256": "f4425a3d3443bfe04c0ef838462114f152b947d4a7c34a37494b7905e0d9aa5c",
+      "rule": "replace exact canonical workspace prefix by WORKSPACE; all other bytes preserved"
+    },
+    "BINARY.json": {
+      "raw_sha256": "26f2d81d3adddd15c4358b91cf42b1e8350fd8931311fedc9d0162383efb245e",
+      "public_sha256": "0545a33cb1f7594525d3cf938476ee09572ebbded3a8a2ad45fa6f2374050745",
+      "rule": "replace exact canonical workspace prefix by WORKSPACE; all other bytes preserved"
+    }
+  },
+  "files": {
+    "ASSOCIATION.json": "61af9061facae8bf8e65a718b01a2d200d5003c6fa252683cf8fb593564a69d3",
+    "BINARY.json": "0545a33cb1f7594525d3cf938476ee09572ebbded3a8a2ad45fa6f2374050745",
+    "CONFIG.json": "a14757afd8e4578256ec8a51917bbe3e319b9fa4b784c28847f0634d8b028831",
+    "DEVELOPMENT_HISTORY.json": "516ec9670ca72e6712a812d085e534be6b9d520a6e653e22bc7d0d6ec5f50758",
+    "GATE_CONFIG.json": "3bf29678ccf003234dee439dacb679a6a449aed9397bdea3c2f529dd5aa066fb",
+    "GATE_RESULT.json": "30dc78eb9d4c8fd81b56674b1338656adab6a8179df82393ded8a29bb62c9e58",
+    "GATE_RUN.log": "f4425a3d3443bfe04c0ef838462114f152b947d4a7c34a37494b7905e0d9aa5c",
+    "NONCANONICAL_SOURCE_PATHS.json": "5e05ba33c536610bd7729a1275e1ed8c671cd648d07f54f7c98391f6d08fe8ef",
+    "PROPOSED_ROW.tsv": "e04c353045f7cbd8977fc40e7f4a1166f9cf416c402cb1caf518a1f65e7713bf",
+    "RESULT.json": "4fa4b611215eb6daf63d45ae9a5968e3f43ce5ac08aae0072367f8dab5f4da36",
+    "RUN.log": "290cf80a0b044ed0ded792e7d04eea1d38ab4bd34a870ae316e53c7d054432b1",
+    "RUNNER.py": "74a017003c854c745315ddd07043d4a2496caf04e8039eccc6e7e11ac47d73be",
+    "SOURCE.json": "17b1afb38036dcda535547f03c1a13f9ebdfd3a68e2bd7d280448abbb1efc87b",
+    "SOURCE.patch": "229ab03ea2d06fa7a6ba3e2efdca050719a245f3d3eac9f46893b828e13c8305",
+    "SOURCE.tar.gz": "3b38ee25a5d16f8f3e151ed348a7e793cb1b86ca1c563999f53bec6ab199929a",
+    "SUMMARY.json": "a5b9addee85296e46f85b8940e844ae7c59cc18ba60e390e23b3a85fba3fc0e4"
+  }
+}

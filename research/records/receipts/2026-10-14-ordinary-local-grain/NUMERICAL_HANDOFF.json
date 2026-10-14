@@ -1,0 +1,53 @@
+{
+  "status": "completed exact numerical16 plus original certified consuming1, and fresh same480 Gate77; actual-issued current-main-bound consumer prepared/unstarted after headroom refusal; no final Git seal",
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "source_manifest_sha256": "de25e8aea8ef33736c414016170d5437d13dc5ba6c12fcd39c2a806d6888c58c",
+  "owned": {
+    "crates/holonics/src/hnn/constitution.rs": "b0757d5622783939b45a5f29df46ae96a53ae60db00c320d62ebe67658a0dd74",
+    "crates/holonics/src/hnn/constitution/response.rs": "461e4efa285a1f055d34b43c5fac0d3130286f57064809e2a2dfd23943899113"
+  },
+  "borrowed_mapper_unchanged": {
+    "crates/holonics/src/hnn/constitution/consolidation.rs": "3668c0ea8b26d00922b2851997ce4c25d3b69f2becd6092b3d128925724a8677",
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs": "0bdcac7215f3b2f8f6d4463f6f4d07aed29d50372173b0227ac28e702d1ee687"
+  },
+  "grain_only_delta_from_completed_consolidation_native_v1": {
+    "path": "OWNED_GRAIN_DELTA.patch",
+    "sha256": "6dff88798ecec29031084212f3a391d03b1d22ea56e52cd1f911801ee43062d5"
+  },
+  "source_archive_sha256": "75e11731fbdd20b5ef0c1a9b3a6f988da547b62448c98feeb8fb0d18296a8dc4",
+  "numeric": {
+    "result_sha256": "b2fe2e81e16b43662988ce20f383ceb6f46d4c62355e3724adededa6e3428e7d",
+    "log_sha256": "5efca9ed13480694682f9a04d3c95daa84f1b45ae8b2567cca20ce32d5eeab67",
+    "wall_ns": 64653040771,
+    "peak_child_resident_KiB": 2603772,
+    "groups": "16 response/grain/metadata controls, separate original certified refinement1; not whole-library"
+  },
+  "gate": {
+    "pin": "local-grain-gate-v1",
+    "result_sha256": "600551fd2dd4496ff6cd719253502729cae4d3b82268a5fb27d8aa0dbebb26a8",
+    "log_sha256": "f37df3e457dba3521dc0f6a1e2c1c0408c759796deeb00a1ea9d8e35aa9d4618",
+    "wall_ns": 102548195278,
+    "peak_child_resident_KiB": 2007252,
+    "scope": "same480 map workspace/alltargets,guardlints,all77docs"
+  },
+  "binary_custody": {
+    "executed_path": "<native-workspace>/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target/debug/deps/holonics-4ca36bb3d7db439e",
+    "path": "<native-workspace>/.local/athena-joint-stream/full-learning-control/local-grain-v2/CUSTODY/holonics-4ca36bb3d7db439e",
+    "size": 391482832,
+    "sha256": "f2c1c1f396846b846eaba63bd7e976f650c7897497d0baa36d941b4715e5b047"
+  },
+  "dependency_qualification": "SOURCE_VS_ACCEPTED_MAIN.json explicitly names6 older frozen consumer dependencies inherited from consolidation-native-v1; no current-main consumer grade",
+  "actual_issue_next": {
+    "pin": "local-grain-issued-v3",
+    "source_manifest_sha256": "1f87123b5f9eb8fbe3dd38cf11388b303433411525225044072788e76233f503",
+    "recipe": "exact478 committed48f compiler files + native2 overlays + unchanged mapper2 files; numeric native production identical, only cfgtest actual issued control added",
+    "status": "unstarted; BLOCKED.json concurrency headroom preflight retained, no native motion/build"
+  },
+  "production_change": "existing exact channel rebase/refinement with consumer-admission callback; local current canonical full C/K endpoint work/range/directgrowth then boost/resource; final rawdelta/storagegrowth/refinement/vanished accounting; no new rate/floor/step search",
+  "clock": "same one publication/oldclock+1; rebasing advances no material clock",
+  "exclusions": [
+    "no actual consolidation original-effort/contact lineage/policy grade from numerical input",
+    "no whole-library/current union/activeJ/E/recordedWorld/GPU/useful/precision-response-quality/default/performance/stability/finite-ray/codec derivative theorem"
+  ],
+  "protected": "Reference/shared observer and wave files untouched; next before-policy effort/one-observer semantics excluded"
+}
