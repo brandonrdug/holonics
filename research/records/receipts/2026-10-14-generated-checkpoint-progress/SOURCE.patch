@@ -1,0 +1,1713 @@
+diff --git a/crates/holonics/examples/athena_precision_stream.rs b/crates/holonics/examples/athena_precision_stream.rs
+--- a/crates/holonics/examples/athena_precision_stream.rs
++++ b/crates/holonics/examples/athena_precision_stream.rs
+@@ -7,9 +7,9 @@
+ use holonics::hnn::constitution::FactorGradient;
+ use holonics::hnn::constitution::coarsening::{
+     ReceivingPrecisionActionFamily, ReceivingPrecisionCell, ReceivingPrecisionFamily,
+-    ReceivingPrecisionScanBudget,
++    ReceivingPrecisionProgress, ReceivingPrecisionScanBudget,
+ };
+-use holonics::hnn::constitution::{Lattice, Locus, gamma_length};
++use holonics::hnn::constitution::{ContinuingState, Lattice, Locus, gamma_length, text_residue};
+ use holonics::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
+ use holonics::hnn::field::{
+     ConstitutionRead, ContactDeclaration, CribDeclaration, ReceiverDeclaration,
+@@ -22,7 +22,7 @@
+ };
+ use holonics::ratio::{Rat, integer, rat};
+ use num_traits::{Signed, Zero};
+-use std::{env, fs, time::Instant};
++use std::{env, fs, sync::Arc, time::Instant};
+ 
+ fn field() -> Field {
+     let ring = |lock| RingDeclaration {
+@@ -259,6 +259,206 @@
+     Ok(())
+ }
+ 
++// A single exterior source cursor and output-codec residue accompany the whole
++// native safe-boundary state. No previous arrival is replayed on restoration.
++struct BoundaryCheckpoint {
++    stream: usize,
++    section: usize,
++    complete: usize,
++    seed_bits: usize,
++    pair_sections: usize,
++    released: usize,
++    held: usize,
++    decoded: Vec<u8>,
++    residue: Vec<usize>,
++    fragments: Vec<(usize, Vec<usize>)>,
++    state: ContinuingState,
++}
++
++fn source_binding(streams: &[(Vec<u8>, usize, usize)]) -> String {
++    let mut text = format!("sources {}\n", streams.len());
++    for (bytes, seed, sections) in streams {
++        // Existing exact text residue is an exterior consistency binding here;
++        // private file identity and payload never enter a native prediction.
++        text.push_str(&format!(
++            "source {seed} {sections} {} {:x}\n",
++            bytes.len(),
++            text_residue(&format!("{bytes:02x?}"))
++        ));
++    }
++    text
++}
++
++#[allow(
++    clippy::disallowed_methods,
++    reason = "one atomically replaced exterior checkpoint contains native safe-boundary state and source cursor; file operations are outside native laws"
++)]
++fn save_boundary(
++    path: &str,
++    checkpoint: &BoundaryCheckpoint,
++    binding: &str,
++    withhold: bool,
++) -> Result<(), Box<dyn std::error::Error>> {
++    let mut text = format!(
++        "athena-source-boundary 1\nwithheld {}\ncursor {} {} {} {} {} {} {}\n",
++        usize::from(withhold),
++        checkpoint.stream,
++        checkpoint.section,
++        checkpoint.complete,
++        checkpoint.seed_bits,
++        checkpoint.pair_sections,
++        checkpoint.released,
++        checkpoint.held
++    );
++    text.push_str(binding);
++    text.push_str(&format!(
++        "decoded {}\n",
++        checkpoint
++            .decoded
++            .iter()
++            .map(|byte| format!("{byte:02x}"))
++            .collect::<Vec<_>>()
++            .join(" ")
++    ));
++    text.push_str(&format!(
++        "residue {}\n",
++        checkpoint
++            .residue
++            .iter()
++            .map(usize::to_string)
++            .collect::<Vec<_>>()
++            .join(" ")
++    ));
++    text.push_str(&format!("fragments {}\n", checkpoint.fragments.len()));
++    for (unit, bits) in &checkpoint.fragments {
++        text.push_str(&format!(
++            "fragment {unit} {}\n",
++            bits.iter()
++                .map(usize::to_string)
++                .collect::<Vec<_>>()
++                .join(" ")
++        ));
++    }
++    text.push_str("NATIVE_STATE\n");
++    text.push_str(&checkpoint.state.to_text());
++    let temporary = format!("{path}.new");
++    fs::write(&temporary, text)?;
++    fs::rename(&temporary, path)?;
++    Ok(())
++}
++
++#[allow(
++    clippy::disallowed_methods,
++    reason = "exterior checkpoint decoding delegates native state validation to ContinuingState and mount_continued"
++)]
++fn load_boundary(
++    path: &str,
++    binding: &str,
++    withhold: bool,
++) -> Result<BoundaryCheckpoint, Box<dyn std::error::Error>> {
++    let text = fs::read_to_string(path)?;
++    let (header, native) = text
++        .split_once("NATIVE_STATE\n")
++        .ok_or("checkpoint has no complete native state")?;
++    let mut lines = header.lines();
++    if lines.next() != Some("athena-source-boundary 1")
++        || lines.next() != Some(format!("withheld {}", usize::from(withhold)).as_str())
++    {
++        return Err("checkpoint version or publication arm differs".into());
++    }
++    let cursor = lines
++        .next()
++        .ok_or("checkpoint has no cursor")?
++        .strip_prefix("cursor ")
++        .ok_or("invalid checkpoint cursor")?
++        .split_whitespace()
++        .map(str::parse::<usize>)
++        .collect::<Result<Vec<_>, _>>()?;
++    if cursor.len() != 7 {
++        return Err("incomplete checkpoint cursor".into());
++    }
++    for expected in binding.lines() {
++        if lines.next() != Some(expected) {
++            return Err("checkpoint actual source bindings differ".into());
++        }
++    }
++    let decoded = lines
++        .next()
++        .ok_or("missing decoded boundary")?
++        .strip_prefix("decoded ")
++        .ok_or("invalid decoded boundary")?
++        .split_whitespace()
++        .map(|hex| u8::from_str_radix(hex, 16))
++        .collect::<Result<Vec<_>, _>>()?;
++    let residue = lines
++        .next()
++        .ok_or("missing boundary residue")?
++        .strip_prefix("residue ")
++        .ok_or("invalid boundary residue")?
++        .split_whitespace()
++        .map(str::parse::<usize>)
++        .collect::<Result<Vec<_>, _>>()?;
++    let count = lines
++        .next()
++        .ok_or("missing fragments")?
++        .strip_prefix("fragments ")
++        .ok_or("invalid fragments")?
++        .parse::<usize>()?;
++    let mut fragments = Vec::new();
++    for _ in 0..count {
++        let row = lines
++            .next()
++            .ok_or("missing fragment")?
++            .strip_prefix("fragment ")
++            .ok_or("invalid fragment")?
++            .split_whitespace()
++            .map(str::parse::<usize>)
++            .collect::<Result<Vec<_>, _>>()?;
++        if row.is_empty() {
++            return Err("invalid empty fragment".into());
++        }
++        fragments.push((row[0], row[1..].to_vec()));
++    }
++    if lines.next().is_some()
++        || residue.len() >= u8::BITS as usize
++        || residue.iter().any(|&bit| bit > 1)
++        || fragments
++            .iter()
++            .any(|(_, bits)| bits.len() >= u8::BITS as usize || bits.iter().any(|&bit| bit > 1))
++    {
++        return Err("invalid complete boundary codec residue".into());
++    }
++    Ok(BoundaryCheckpoint {
++        stream: cursor[0],
++        section: cursor[1],
++        complete: cursor[2],
++        seed_bits: cursor[3],
++        pair_sections: cursor[4],
++        released: cursor[5],
++        held: cursor[6],
++        decoded,
++        residue,
++        fragments,
++        state: ContinuingState::from_text(native)?,
++    })
++}
++
++fn measured<T>(
++    unit: usize,
++    name: &str,
++    action: impl FnOnce() -> Result<T, HnnError>,
++) -> Result<T, HnnError> {
++    let start = Instant::now();
++    eprintln!("phase_begin unit={unit} operation={name}");
++    let result = action();
++    eprintln!(
++        "phase_end unit={unit} operation={name} elapsed_ns={} succeeded={}",
++        start.elapsed().as_nanos(),
++        result.is_ok()
++    );
++    result
++}
++
+ #[allow(
+     clippy::disallowed_methods,
+     reason = "the exterior byte consumer admits files at its boundary; the native source/deposition laws receive typed cells only"
+@@ -271,6 +471,25 @@
+     let seed_bytes = args[1].parse::<usize>()?;
+     let sections = args[2].parse::<usize>()?;
+     let withhold = args.iter().any(|s| s == "--withhold");
++    let path_flag = |name: &str| -> Result<Option<&str>, Box<dyn std::error::Error>> {
++        args.iter()
++            .position(|s| s == name)
++            .map(|at| {
++                args.get(at + 1)
++                    .map(String::as_str)
++                    .ok_or_else(|| "missing checkpoint path".into())
++            })
++            .transpose()
++    };
++    let checkpoint_path = path_flag("--checkpoint")?;
++    let resume_path = path_flag("--resume-checkpoint")?;
++    let trace_unit = path_flag("--trace-unit")?
++        .map(str::parse::<usize>)
++        .transpose()?;
++    let stop_after = path_flag("--stop-after-sections")?
++        .map(str::parse::<usize>)
++        .transpose()?;
++
+     let private = args.iter().any(|s| s == "--private-input");
+     let output = args
+         .iter()
+@@ -335,12 +554,26 @@
+             .parse::<usize>()?;
+         streams.push((fs::read(path)?, seed, sections));
+     }
+-    let mut resident = reference.mount_with(&field, &Current::at_rest(&field), theta)?;
++    let binding = source_binding(&streams);
++    let mut resumed = resume_path
++        .map(|path| load_boundary(path, &binding, withhold))
++        .transpose()?;
++    let mut resident = if let Some(saved) = &resumed {
++        reference.mount_continued(&field, &Current::at_rest(&field), theta, &saved.state)?
++    } else {
++        reference.mount_with(&field, &Current::at_rest(&field), theta)?
++    };
++    let phases = resident
++        .admitted()
++        .iter()
++        .find(|p| p.ring() == phases.ring())
++        .cloned()
++        .ok_or("restored boundary lost its admitted receiver")?;
++
+     let mut moment = None;
+     let mut complete_sections = 0;
+     let mut entered_seed_bits = 0;
+-    let initial_pair = resident
+-        .constitution()
++    let initial_pair = Constitution::initial(&field, 1 << 40)?
+         .pair_port(0, 1)
+         .ok_or("missing pair material")?
+         .clone();
+@@ -350,8 +583,60 @@
+     let mut reached_pair_sections = 0usize;
+     let mut released = 0usize;
+     let mut held = 0usize;
++    let (resume_stream, resume_section) = if let Some(saved) = resumed.take() {
++        if saved.stream >= streams.len()
++            || saved.section == 0
++            || saved.section > streams[saved.stream].2
++            || streams[..saved.stream].iter().map(|s| s.2).sum::<usize>() + saved.section
++                != saved.complete
++            || streams[..=saved.stream]
++                .iter()
++                .map(|s| s.1 * u8::BITS as usize)
++                .sum::<usize>()
++                != saved.seed_bits
++        {
++            return Err("checkpoint source cursor does not fit declared actual extent".into());
++        }
++        moment = Some(
++            resident
++                .moments()
++                .next()
++                .ok_or("checkpoint has no source moment")?,
++        );
++        complete_sections = saved.complete;
++        entered_seed_bits = saved.seed_bits;
++        reached_pair_sections = saved.pair_sections;
++        released = saved.released;
++        held = saved.held;
++        decoded = saved.decoded;
++        residue = saved.residue;
++        separated_residues = saved.fragments;
++        let expected = entered_seed_bits + phases.aperture() * (complete_sections + released);
++        if resident
++            .moment(moment.as_ref().unwrap())
++            .ok_or("checkpoint source lost")?
++            .cells()
++            != u64::try_from(expected)?
++        {
++            return Err(
++                "checkpoint actual/generated source extent differs from its native moment".into(),
++            );
++        }
++        println!(
++            "restored_boundary completed_sections={} stream={} stream_sections={} actual_source_prefix_replay=false native_occurrence_reissued=true",
++            complete_sections,
++            saved.stream + 1,
++            saved.section
++        );
++        (Some(saved.stream), saved.section)
++    } else {
++        (None, 0)
++    };
+     for (stream, (bytes, seed_bytes, sections)) in streams.iter().enumerate() {
+-        let source = bits(bytes);
++        if resume_stream.is_some_and(|previous| stream < previous) {
++            continue;
++        }
++
+         let seed = seed_bytes
+             .checked_mul(u8::BITS as usize)
+             .ok_or("source extent overflow")?;
+@@ -359,41 +644,71 @@
+             .checked_mul(phases.aperture())
+             .and_then(|n| seed.checked_add(n))
+             .ok_or("workload extent overflow")?;
+-        if seed == 0 || end > source.len() {
++        if seed == 0
++            || end
++                > bytes
++                    .len()
++                    .checked_mul(u8::BITS as usize)
++                    .ok_or("source extent overflow")?
++        {
+             return Err("the declared workload exceeds the actual source".into());
+         }
+-        let seed_start = Instant::now();
+-        moment = Some(enter_with(
+-            &reference,
+-            &mut resident,
+-            moment,
+-            &packet(&field, &entrance, &source[..seed]),
+-        )?);
+-        entered_seed_bits += seed;
+-        println!(
+-            "stream={} source_bytes={} seed_bits={} seed_ns={} sections={} native_family_responses=17 family_reads_per_section=2 publication={}",
+-            stream + 1,
+-            bytes.len(),
+-            seed,
+-            seed_start.elapsed().as_nanos(),
+-            sections,
+-            if withhold { "withheld" } else { "native" }
+-        );
+-        // Independent source products do not turn a leftover half-byte into a whole byte.
+-        if !residue.is_empty() {
+-            separated_residues.push((complete_sections, std::mem::take(&mut residue)));
++        // Only the declared exterior prefix enters the native passage. Avoid
++        // expanding the unread file tail into host-side bit coordinates.
++        let source = bits(&bytes[..end.div_ceil(u8::BITS as usize)]);
++        if resume_stream != Some(stream) {
++            let seed_start = Instant::now();
++            moment = Some(enter_with(
++                &reference,
++                &mut resident,
++                moment,
++                &packet(&field, &entrance, &source[..seed]),
++            )?);
++            entered_seed_bits += seed;
++            println!(
++                "stream={} source_bytes={} seed_bits={} seed_ns={} sections={} whole_partition_responses=17 generation_forward_words=33 refine_words=1 publication={}",
++                stream + 1,
++                bytes.len(),
++                seed,
++                seed_start.elapsed().as_nanos(),
++                sections,
++                if withhold { "withheld" } else { "native" }
++            );
++            // Independent source products do not turn a leftover half-byte into a whole byte.
++            if !residue.is_empty() {
++                separated_residues.push((complete_sections, std::mem::take(&mut residue)));
++            }
+         }
+         let moment = moment.as_ref().ok_or("source lost")?;
+-        for actual_values in source[seed..end].chunks(phases.aperture()) {
++        let skip = if resume_stream == Some(stream) {
++            resume_section
++        } else {
++            0
++        };
++        for (section, actual_values) in source[seed..end]
++            .chunks(phases.aperture())
++            .enumerate()
++            .skip(skip)
++        {
+             let start = Instant::now();
+-            let pending = reference.refine(&mut resident, moment, &phases)?.0;
+-            let prepared = reference.prepare_joint_stream_section(&resident, pending, &entrance)?;
++            let unit = complete_sections + 1;
++            let pending = measured(unit, "refine", || {
++                reference.refine(&mut resident, moment, &phases)
++            })?
++            .0;
++            let prepared = measured(unit, "prepare_joint_stream_section", || {
++                reference.prepare_joint_stream_section(&resident, pending, &entrance)
++            })?;
+             let (precision, _) = precision_family(&reference, &resident, &field, pending, &phases);
+             let support = prepared.family().support().len();
+             let generated = prepared.family().emitted().map(<[usize]>::to_vec);
+-            let commit = reference.commit_joint_section(&mut resident, prepared, &entrance)?;
++            let commit = measured(unit, "commit_joint_section", || {
++                reference.commit_joint_section(&mut resident, prepared, &entrance)
++            })?;
+             if let Some(receipt) = commit.emission {
+-                finish_emission(&reference, &mut resident, &entrance, pending, receipt)?;
++                measured(unit, "finish_emission_ACK", || {
++                    finish_emission(&reference, &mut resident, &entrance, pending, receipt)
++                })?;
+                 released += 1;
+                 residue.extend(generated.ok_or("emission has no complete native word")?);
+                 while residue.len() >= u8::BITS as usize {
+@@ -411,14 +726,18 @@
+                 }
+             }
+             let actual = packet(&field, &entrance, actual_values);
+-            actual_return(&reference, &mut resident, pending, &actual)?;
++            measured(unit, "actual_return_ACK", || {
++                actual_return(&reference, &mut resident, pending, &actual)
++            })?;
+             if withhold {
+                 // Withhold before comparison: no Arrived teaching path is left for a later close.
+                 reference.discard(&mut resident, Handle::Pending(pending))?;
+             } else {
+                 let material = resident.constitution().clone();
+                 let had_codec = material.receiving_precision_mesh(phases.ring()).is_some();
+-                let (staged, comparison) = reference.compare(&mut resident, pending, &actual)?;
++                let (staged, comparison) = measured(unit, "compare_actual", || {
++                    reference.compare(&mut resident, pending, &actual)
++                })?;
+                 let reached_pair = comparison.deposit.factors().iter().any(|step| {
+                     matches!(&step.gradient, FactorGradient::PairPort {outputs,current,earlier,..}
+                         if outputs.iter().chain(current).chain(earlier).flatten().any(|x|!x.is_zero()))
+@@ -429,12 +748,37 @@
+                 let carry_before = resident.carried().cloned();
+                 let handles_before = reference.read(&resident)?;
+                 let state_before = format!("{resident:?}");
+-                let returned = reference.deposit_with_receiving_precision(
+-                    &mut resident,
+-                    staged,
+-                    &comparison,
+-                    &precision,
+-                )?;
++                let observation_start = Instant::now();
++                let returned = measured(unit, "deposit_full_precision", || {
++                    if trace_unit.is_some_and(|selected| selected == unit) {
++                        reference.deposit_with_receiving_precision_observed(&mut resident, staged, &comparison, &precision,
++                            Arc::new(move |progress: &ReceivingPrecisionProgress| {
++                                // Sparse exterior reporting preserves starts and actual counts;
++                                // nothing observed supplies a native branch or step control.
++                                if progress.previews < 16 || progress.previews.is_power_of_two()
++                                    || progress.certificate_passes.is_power_of_two() {
++                                    eprintln!("precision_progress unit={} elapsed_ns={} stage={} cell={:?} prior_moving={} previews={} passes={} row_products={} workspace_bits={} locus={:?} family={:?} exponent={:?} numerator_bits={:?} denominator_bits={:?}", unit, observation_start.elapsed().as_nanos(), progress.stage, progress.cell, progress.prior_moving, progress.previews, progress.certificate_passes, progress.row_products, progress.workspace_bits, progress.locus, progress.family, progress.step_exponent, progress.numerator_bits, progress.denominator_bits);
++                                }
++                            }))
++                    } else {
++                        reference.deposit_with_receiving_precision(
++                            &mut resident,
++                            staged,
++                            &comparison,
++                            &precision,
++                        )
++                    }
++                })?;
++                println!(
++                    "full_work unit={} previews={} candidates={} row_products={} workspace_bits={} setup_bits={} work_series={:?}",
++                    complete_sections + 1,
++                    returned.action.previews,
++                    returned.action.candidates.len(),
++                    returned.action.row_products,
++                    returned.action.workspace_bits,
++                    returned.action.setup_bits,
++                    returned.action.work_series
++                );
+                 if let Some(publication) = returned.publication.as_ref() {
+                     let selected = &returned.action.candidates[returned
+                         .action
+@@ -526,9 +870,52 @@
+                 resident.constitution().commit()
+             );
+             complete_sections += 1;
+-            if unit_upper.is_some_and(|upper| elapsed_ns > upper) {
++            let boundary_started = Instant::now();
++            keep_reading(output, &decoded, &residue, &separated_residues, held)?;
++            if let Some(path) = checkpoint_path {
++                let state = resident.continuing_state(field.sources()[0])?;
++                save_boundary(
++                    path,
++                    &BoundaryCheckpoint {
++                        stream,
++                        section: section + 1,
++                        complete: complete_sections,
++                        seed_bits: entered_seed_bits,
++                        pair_sections: reached_pair_sections,
++                        released,
++                        held,
++                        decoded: decoded.clone(),
++                        residue: residue.clone(),
++                        fragments: separated_residues.clone(),
++                        state,
++                    },
++                    &binding,
++                    withhold,
++                )?;
++                println!(
++                    "checkpoint_complete unit={} stream={} stream_sections={} native_state=true pending_or_staged=false",
++                    complete_sections,
++                    stream + 1,
++                    section + 1
++                );
++            }
++            let boundary_io_ns = boundary_started.elapsed().as_nanos();
++            let inclusive_unit_ns = elapsed_ns + boundary_io_ns;
++            println!(
++                "boundary_cost unit={} native_and_observer_ns={} checkpoint_output_ns={} inclusive_unit_ns={}",
++                complete_sections, elapsed_ns, boundary_io_ns, inclusive_unit_ns
++            );
++            if unit_upper.is_some_and(|upper| inclusive_unit_ns > upper) {
+                 keep_reading(output, &decoded, &residue, &separated_residues, held)?;
+-                return Err(format!("incomplete: unit {complete_sections} measured {elapsed_ns} ns exceeds fixed per-unit projection {} ns", unit_upper.unwrap()).into());
++                return Err(format!("incomplete: unit {complete_sections} measured inclusive {inclusive_unit_ns} ns exceeds fixed per-unit projection {} ns", unit_upper.unwrap()).into());
++            }
++            if stop_after == Some(complete_sections) {
++                println!(
++                    "declared_boundary_stop complete_sections={} recoverable_checkpoint={}",
++                    complete_sections,
++                    checkpoint_path.is_some()
++                );
++                return Ok(());
+             }
+         }
+     }
+@@ -638,9 +1025,9 @@
+         ReceivingPrecisionCell::Fixed(Lattice::new(0)),
+         ReceivingPrecisionCell::Fixed(fine),
+     ];
+-    // Four station-sized repreview units per moved/held fixed family member.
+-    // This is a finite work partition, not an all-target admission theorem.
+-    let previews = 2 * cells.len() * s;
++    // Preserve the original receiving-only descriptor/margin allocation.
++    let receiving_previews = 2 * cells.len() * s;
++    let native_loci = resident.retention().len();
+     let depth = theta.chart_rule(locus).unwrap().target_exponent() as usize;
+     let carrier_bits = carrier
+         .carriers
+@@ -653,10 +1040,22 @@
+     // description-sized finite norm-work partition before truth or g exists;
+     // an actual larger prior/chart workload must refuse, never raise this bound.
+     let norm_work = usize::try_from(input_bits).unwrap() + depth + n + s;
+-    let products = (previews + 1) * 6 * n * n * n * (norm_work + 1)
+-        + previews * m * n * (n + 12 * s + 4)
++    // Six endpoints here (each cell with moving/held prior) may revisit R
++    // throughout full native certificate and joint-ray halving. Allocate one
++    // description-sized preview partition per endpoint and retained locus,
++    // using ONLY material/carrier/chart information available before truth.
++    // This finite offline caller allowance is not a theorem bounding all
++    // possible backtracking. Actual counters and preserved Hold distinguish it
++    // from the unchanged phase, price, row-product and bit admissions below.
++    let previews = (2 * cells.len())
++        .checked_mul(native_loci)
++        .and_then(|count| count.checked_mul(norm_work + 1))
++        .unwrap();
++    let products = (receiving_previews + 1) * 6 * n * n * n * (norm_work + 1)
++        + receiving_previews * m * n * (n + 12 * s + 4)
+         + s * n * (n + m);
+-    let workspace = input_bits * u64::try_from((m * n + n * n + s * m + 3) * previews * 8).unwrap();
++    let workspace =
++        input_bits * u64::try_from((m * n + n * n + s * m + 3) * receiving_previews * 8).unwrap();
+     let budget = ReceivingPrecisionScanBudget {
+         cells: cells.len(),
+         row_products: products,
+@@ -686,8 +1085,8 @@
+     )
+     .unwrap();
+     eprintln!(
+-        "combined_declaration cells={:?} box={:?} preview_units={} product_budget={} workspace_bits={} phase_margin=0",
+-        cells, box_rows, previews, products, workspace
++        "combined_declaration cells={:?} box={:?} receiving_preview_units={} retained_loci={} full_preview_units={} product_budget={} workspace_bits={} phase_margin=0",
++        cells, box_rows, receiving_previews, native_loci, previews, products, workspace
+     );
+     (
+         ReceivingPrecisionActionFamily::declare(family, previews).unwrap(),
+diff --git a/crates/holonics/src/hnn/constitution.rs b/crates/holonics/src/hnn/constitution.rs
+--- a/crates/holonics/src/hnn/constitution.rs
++++ b/crates/holonics/src/hnn/constitution.rs
+@@ -7391,6 +7391,7 @@
+         })?;
+         if let Some(precision) = precision {
+             precision.native_successor_work(prepared, *kind, samples.len(), terms, prior)?;
++            precision.pulse("native prox/phase/prior successor:start")?;
+         }
+         let (mut candidate_law, chart_reading) = prepared.native_successor(
+             eta,
+@@ -7402,6 +7403,7 @@
+         )?;
+         if let Some(precision) = precision {
+             precision.native_chart_reading(&chart_reading)?;
++            precision.pulse("map reexpression:start")?;
+             precision.reexpress(&mut candidate_law, *kind, eta, false)?;
+         }
+         let endpoint = candidate_law.map().clone();
+@@ -7426,10 +7428,12 @@
+             delta.columns(),
+             delta.to_rows().iter().map(|row| row.iter().map(|entry| entry / eta).collect()).collect(),
+         )?;
++        if let Some(precision) = precision { precision.value_progress("actual Delta/eta Fisher:start", unit.entries())?; }
+         let (moves, oscillation, alignment) = receiving_fisher_face(samples, &unit.to_rows())
+             .ok_or(HnnError::Unadmitted {
+                 reason: "a finite receiving-map candidate has its exact comparison face masses",
+             })?;
++        if let Some(precision) = precision { precision.value_progress("actual Fisher/odometer defect:start", [&moves, &oscillation, &alignment])?; }
+         let defect = odometer_alignment_defect(samples, &unit.to_rows()).ok_or(HnnError::Unadmitted {
+             reason: "a finite receiving-map candidate has a bounded odometer alignment defect",
+         })?;
+@@ -7439,6 +7443,7 @@
+                 .map(move |g| sample.weight.abs() * g.abs())).max().unwrap_or_else(Rat::zero);
+             oscillation.max(Rat::one()).max(actual)
+         } else { oscillation.max(Rat::one()) };
++        if let Some(precision) = precision { precision.value_progress("actual Schur/spectral norms:start", unit.entries())?; }
+         let (unit_one, unit_infinity) = ceilings(&schur_norms(&unit));
+         let delta_unit_norm = ceiling(&spectral_norm(unit.rows(), unit.columns(), unit.entries()));
+         // `readout_base + eta * endpoint_norm(Delta_R/eta)` is the triangle bound
+@@ -8072,6 +8077,7 @@
+                 // The first steps: each family's own certificate at the current constitution (its
+                 // curvature `C = s κ² b`, the largest dyadic with `ηC ≤ a` and `ηc ≤ 1`).
+                 let none = vec![None; parts.len()];
++                if let Some(precision) = precision { precision.pulse("initial certificate curvature:start")?; }
+                 let first = reading(&none)?;
+                 let mut steps: Vec<Option<CertifiedStep>> = parts
+                     .iter()
+@@ -8336,6 +8342,7 @@
+                             let Some(current) = steps[index].as_ref() else { continue; };
+                             let eta = current.step.clone();
+                             let prior_curvature = current.curvature.clone();
++                            precision.step_progress("receiving endpoint preview:start", *locus, Family::Map, current.exponent)?;
+                             let (delta, _, alignment, covector, moves, unit, norm, _) =
+                                 self.preview_receiving_map_delta_with_precision(
+                                     deposit.producer_material(), candidate, &eta, prior, Some(precision),
+@@ -8382,6 +8389,7 @@
+                         if changed_exponent { continue; }
+                         precision.certificate_pass(parts.len())?;
+                     }
++                    if let Some(precision) = precision { precision.pulse("all-family curvature reading:start")?; }
+                     let read = reading(&steps)?;
+                     if let Some(precision) = precision {
+                         precision.certificate_values(&read, &steps)?;
+@@ -8389,7 +8397,7 @@
+                     // Each family's own certificate at the rays' ends: a step it no longer admits
+                     // is halved.
+                     let mut changed = false;
+-                    for (step, (gain, moves)) in steps.iter_mut().zip(&read) {
++                    for (index, (step, (gain, moves))) in steps.iter_mut().zip(&read).enumerate() {
+                         let certified = step
+                             .as_mut()
+                             .expect("a positive alignment certifies a step");
+@@ -8398,13 +8406,16 @@
+                             certified.curvature = curvature;
+                         } else {
+                             *certified = certified.halved();
++                            if let Some(precision) = precision { precision.step_progress("own certificate:halved", parts[index].0, parts[index].1, certified.exponent)?; }
+                             changed = true;
+                         }
+                     }
+                     if changed {
+                         continue;
+                     }
++                    if let Some(precision) = precision { precision.pulse("actual joint bounds:start")?; }
+                     let bounds = bounds_of(&read);
++                    if let Some(precision) = precision { precision.value_progress("actual joint certificate:start", bounds.iter())?; }
+                     let certified: Vec<&CertifiedStep> = steps
+                         .iter()
+                         .map(|step| {
+@@ -8413,6 +8424,7 @@
+                         })
+                         .collect();
+                     let joint = joint_of(&certified, &bounds);
++                    if let Some(precision) = precision { precision.pulse(if joint.holds() { "joint certificate:admitted" } else { "joint certificate:refused" })?; }
+                     #[cfg(test)]
+                     LAST_ROBUST_CONTACT_CANDIDATE.with_borrow_mut(|slot| {
+                         if let Some(probe) = slot.as_mut() {
+@@ -8448,6 +8460,7 @@
+                         let (index, _) = worst.expect("a stepping family");
+                         let step = steps[index].as_mut().expect("a stepping family");
+                         *step = step.halved();
++                        if let Some(precision) = precision { precision.step_progress("joint certificate:halved", parts[index].0, parts[index].1, step.exponent)?; }
+                         continue;
+                     }
+                     break (steps, read, bounds, joint, actual_deltas, actual_receiver_deltas);
+@@ -9236,6 +9249,7 @@
+         drop(materials);
+         // Pass 1: each locus's linear step and factor families prepared at their unit steps, the
+         // loci together.
++        if let Some(precision) = precision { precision.pulse("all native loci preparation:start")?; }
+         let prepared: Vec<Result<Prepared, (usize, HnnError)>> = regions
+             .par_iter_mut()
+             .map(|(locus, steps, material, carries)| {
+diff --git a/crates/holonics/src/hnn/constitution/coarsening.rs b/crates/holonics/src/hnn/constitution/coarsening.rs
+--- a/crates/holonics/src/hnn/constitution/coarsening.rs
++++ b/crates/holonics/src/hnn/constitution/coarsening.rs
+@@ -19,7 +19,8 @@
+ 
+ mod action;
+ pub use action::{ReceivingPrecisionActionFamily,ReceivingPrecisionActionReading,
+-    ReceivingPrecisionActionCandidate,ReceivingPrecisionActionRefusal};
++    ReceivingPrecisionActionCandidate,ReceivingPrecisionActionRefusal,
++    ReceivingPrecisionProgress,ReceivingPrecisionProgressObserver};
+ pub(crate) use action::CertifiedPrecisionSuccessors;
+ pub(crate) use action::PreparedPrecisionAction;
+ pub(super) use action::FullPrecisionEndpoint;
+diff --git a/crates/holonics/src/hnn/constitution/coarsening/action.rs b/crates/holonics/src/hnn/constitution/coarsening/action.rs
+--- a/crates/holonics/src/hnn/constitution/coarsening/action.rs
++++ b/crates/holonics/src/hnn/constitution/coarsening/action.rs
+@@ -107,6 +107,27 @@
+         Ok(Self {family,max_previews})
+     }
+ }
++/// A read-only exterior progress receipt of the complete native certificate.
++/// No source, target, candidate authority or control is supplied by its observer.
++/// Times and output storage belong to the observing caller.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub struct ReceivingPrecisionProgress {
++    pub stage: &'static str,
++    pub cell: Option<ReceivingPrecisionCell>,
++    pub prior_moving: bool,
++    pub previews: usize,
++    pub certificate_passes: usize,
++    pub row_products: usize,
++    pub workspace_bits: u64,
++    pub locus: Option<Locus>,
++    pub family: Option<Family>,
++    pub step_exponent: Option<i64>,
++    /// Actual widest rational operands at the named boundary, when reported.
++    pub numerator_bits: Option<u64>,
++    pub denominator_bits: Option<u64>,
++}
++pub type ReceivingPrecisionProgressObserver =
++    std::sync::Arc<dyn Fn(&ReceivingPrecisionProgress) + Send + Sync>;
+ #[derive(Clone,Debug,PartialEq,Eq)]
+ pub enum ReceivingPrecisionActionRefusal {NoReachedStep,NonpositiveActualAlignment,NullActualEndpoint,
+     PreviewWork,BitWorkspace,MaterialBudget,PriceOrPhase,AmbiguousPrice}
+diff --git a/crates/holonics/src/hnn/constitution/coarsening/action/full.rs b/crates/holonics/src/hnn/constitution/coarsening/action/full.rs
+--- a/crates/holonics/src/hnn/constitution/coarsening/action/full.rs
++++ b/crates/holonics/src/hnn/constitution/coarsening/action/full.rs
+@@ -37,8 +37,24 @@
+     budget: ReceivingPrecisionScanBudget,
+     max_previews: usize,
+     retained_bits: u64,
++    observer: Option<ReceivingPrecisionProgressObserver>,
++    cell: Option<ReceivingPrecisionCell>,
++    prior_moving: bool,
++    passes: usize,
+ }
+ impl FullWork {
++    fn pulse(&self, stage: &'static str, locus: Option<Locus>, family: Option<Family>, exponent: Option<i64>) {
++        if let Some(observer) = &self.observer {
++            observer(&ReceivingPrecisionProgress {
++                stage, cell: self.cell, prior_moving: self.prior_moving,
++                previews: self.reading.previews, certificate_passes: self.passes,
++                row_products: self.reading.row_products,
++                workspace_bits: self.reading.workspace_bits,
++                locus, family, step_exponent: exponent,
++                numerator_bits: None, denominator_bits: None,
++            });
++        }
++    }
+     fn charge(
+         &mut self,
+         name: &'static str,
+@@ -54,6 +70,7 @@
+             .and_then(|b| b.checked_add(scratch))
+             .ok_or(HnnError::CountOverflow)?;
+         self.reading.workspace_bits = self.reading.workspace_bits.max(simultaneous);
++        self.pulse(name, None, None, None);
+         if self.reading.row_products > self.budget.row_products {
+             return refuse(WORK_CAP);
+         }
+@@ -91,6 +108,33 @@
+     trace: Mutex<Option<MapTrace>>,
+ }
+ impl FullPrecisionEndpoint {
++    pub(in crate::hnn::constitution) fn value_progress<'a>(&self, stage: &'static str, values: impl IntoIterator<Item = &'a Rat>) -> Result<(), HnnError> {
++        let work = locked(&self.work)?;
++        if let Some(observer) = &work.observer {
++            let (mut numerator_bits, mut denominator_bits) = (0, 0);
++            for value in values {
++                numerator_bits = numerator_bits.max(value.numer().bits());
++                denominator_bits = denominator_bits.max(value.denom().bits());
++            }
++            observer(&ReceivingPrecisionProgress {
++                stage, cell: work.cell, prior_moving: work.prior_moving,
++                previews: work.reading.previews, certificate_passes: work.passes,
++                row_products: work.reading.row_products,
++                workspace_bits: work.reading.workspace_bits,
++                locus: None, family: None, step_exponent: None,
++                numerator_bits: Some(numerator_bits), denominator_bits: Some(denominator_bits),
++            });
++        }
++        Ok(())
++    }
++    pub(in crate::hnn::constitution) fn pulse(&self, stage: &'static str) -> Result<(), HnnError> {
++        locked(&self.work)?.pulse(stage, None, None, None);
++        Ok(())
++    }
++    pub(in crate::hnn::constitution) fn step_progress(&self, stage: &'static str, locus: Locus, family: Family, exponent: i64) -> Result<(), HnnError> {
++        locked(&self.work)?.pulse(stage, Some(locus), Some(family), Some(exponent));
++        Ok(())
++    }
+     pub(in crate::hnn::constitution) fn ring(&self) -> usize {
+         self.ring
+     }
+@@ -285,7 +329,9 @@
+         &self,
+         parts: usize,
+     ) -> Result<(), HnnError> {
+-        locked(&self.work)?.charge(
++        let mut work = locked(&self.work)?;
++        work.passes = count(work.passes, 1)?;
++        work.charge(
+             "shared all-family gain/own/joint certificate pass",
+             parts,
+             0,
+@@ -422,6 +468,13 @@
+         // Charge BOTH exact traces, including the retained prior eta, rather
+         // than treating a cache overwrite as zero transient ownership.
+         if let Some(previous) = locked(&self.trace)?.as_ref() {
++            if locked(&self.work)?.observer.is_some() {
++                self.pulse(if previous.selected == next_trace.selected {
++                    "realized receiving endpoint:repeated"
++                } else {
++                    "realized receiving endpoint:changed"
++                })?;
++            }
+             add(&mut payload, bits(&previous.eta))?;
+             for matrix in [
+                 &previous.native,
+@@ -551,6 +604,7 @@
+         issuer: &Issuer,
+         reread_setup_bits: u64,
+         mut reread: impl FnMut(&Constitution) -> Result<(ArrivedReading, u64, usize), HnnError>,
++        observer: Option<ReceivingPrecisionProgressObserver>,
+     ) -> Result<PreparedPrecisionAction, HnnError> {
+         let family = &declared.family;
+         let deposit = &comparison.deposit;
+@@ -646,7 +700,9 @@
+             budget: family.budget,
+             max_previews: declared.max_previews,
+             retained_bits: 0,
++            observer, cell: None, prior_moving: false, passes: 0,
+         }));
++        locked(&work)?.pulse("baseline reread:start", None, None, None);
+         let (before_ratio, before_code) = read_full(self, &work, &mut reread)?;
+         let before_description = full_description(self, 0)?;
+         let before = price(&before_code, &before_description)?;
+@@ -659,6 +715,12 @@
+             }
+             let mut pair = [None, None];
+             for (side, prior) in [PriorStep::Move, PriorStep::Hold].into_iter().enumerate() {
++                {
++                    let mut work = locked(&work)?;
++                    work.cell = Some(cell);
++                    work.prior_moving = side == 0;
++                    work.pulse("candidate preparation:start", None, None, None);
++                }
+                 let endpoint = FullPrecisionEndpoint {
+                     ring: family.ring,
+                     cell,
+@@ -737,6 +799,7 @@
+                         continue;
+                     }
+                 };
++                locked(&work)?.pulse("full successor reread:start", None, None, None);
+                 let (ratio, code) = read_full(&next, &work, &mut reread)?;
+                 let description_series = full_description(&next, index)?;
+                 let complete_price = price(&code, &description_series)?;
+diff --git a/crates/holonics/src/hnn/reference.rs b/crates/holonics/src/hnn/reference.rs
+--- a/crates/holonics/src/hnn/reference.rs
++++ b/crates/holonics/src/hnn/reference.rs
+@@ -828,7 +828,8 @@
+     /// refused"; "a teaching comparison then uses only an actually returned receiver consequence at its own section").
+     /// Genuine correction after an action stays learnable through that route. Comparisons staged before the first
+     /// release still deposit. That a returned consequence is exterior is the caller's declaration, the trusted boundary
+-    /// that remains. A resident holding a release refuses to save, since the count is not serialized.
++    /// that remains. Completed-boundary passage version 6 saves this count with the present
++    /// material/source/carry; pending actions and staged depositions still refuse serialization.
+     generated: u64,
+     /// The reverse control of the ring columns record §5: the rings' parts read from the reverse
+     /// sweep even on an exact Word. Tests only.
+diff --git a/crates/holonics/src/hnn/reference/passage.rs b/crates/holonics/src/hnn/reference/passage.rs
+--- a/crates/holonics/src/hnn/reference/passage.rs
++++ b/crates/holonics/src/hnn/reference/passage.rs
+@@ -1,4 +1,4 @@
+-//! [definition; agent-inferred, October 4] The whole resident passage, format version 4.
++//! [definition; agent-inferred, October 14] The whole resident passage, format version 6.
+ //!
+ //! Retain exactly the operands admitted future actions may read: the lift, optional one open
+ //! moment, aeon, first-law balance, charts, address including held contact-site kinds,
+@@ -12,6 +12,11 @@
+ //! Word consumed and the producing end carry); the carries' resonator operands are not saved but rebuilt
+ //! at the restored constitution, current and charts, as the next recorded Word builds them. A version 4
+ //! passage is refused, not upgraded.
++//! Version 6 retains the count of actual committed generated arrivals. At a completed boundary
++//! (no pending decision or staged deposition), this count is the complete persistent self-echo
++//! guard: the next comparison still requires an actual returned consequence. A remount reissues
++//! its source handle under its own occurrence; no old pending/staged authority is restored.
++//! Version 5 omitted that guard and is refused rather than interpreted as zero generated arrivals.
+ //! Arrived is a bounded contemporary operand, not a history or a frozen material cut.
+ //! Immediate close, or ingest then close without another compare, may read it.
+ //!
+@@ -41,15 +46,11 @@
+         if self.moments.len() > 1 {
+             return refused("a resident with more than one open moment");
+         }
+-        // A generating resident's guard (`Reference::commit_release`) has no serialized form: a restore would forget it.
+-        if self.generated > 0 {
+-            return refused("a generating resident (its committed releases' guard is not serialized)");
+-        }
+         if self.issuer.count() == u64::MAX {
+             return refused("an exhausted resident handle counter");
+         }
+         let mut s = String::new();
+-        line(&mut s, "resident-passage", [5]);
++        line(&mut s, "resident-passage", [6]);
+         line(&mut s, "opens", [match self.opens {
+             Opens::AtRest => "rest",
+             Opens::OnMotion => "motion",
+@@ -60,6 +61,7 @@
+         }
+         line(&mut s, "lift", self.current.lift());
+         line(&mut s, "handle-counter", [self.issuer.count()]);
++        line(&mut s, "generated-arrivals", [self.generated]);
+         line(&mut s, "released-bits", [self.released_bits]);
+         match self.moments.iter().next() {
+             None => line(&mut s, "moment-slot", ["-".to_string()]),
+@@ -119,6 +121,8 @@
+         if counter[0] == u64::MAX {
+             return refused("an exhausted resident handle counter");
+         }
++        let generated: Vec<u64> = counted(next("the generated-arrival guard")?,
++            "generated-arrivals", 1, "the generated-arrival guard")?;
+         let released: Vec<u64> = counted(next("the released-bit reading")?,
+             "released-bits", 1, "the released-bit reading")?;
+         let slot = keyed(next("the open moment slot")?, "moment-slot", "the open moment slot")?;
+@@ -219,6 +223,7 @@
+             self.moments.insert(id, moment);
+         }
+         self.issuer = issuer;
++        self.generated = generated[0];
+         self.released_bits = released[0];
+         self.aeon = AeonState {
+             awaiting: aeon[0] == 1, keys_admitted: aeon[1] == 1,
+@@ -240,8 +245,8 @@
+ ) -> Result<(Current, Vec<ReceivingPhases>, Opens), HnnError> {
+     let version: Vec<u64> = counted(next("the resident passage version")?,
+         "resident-passage", 1, "the resident passage version")?;
+-    if version[0] != 5 {
+-        return refused("the resident passage version (expected 5)");
++    if version[0] != 6 {
++        return refused("the resident passage version (expected 6)");
+     }
+     let opens = match keyed(next("the declared opening")?, "opens", "the declared opening")?.as_slice() {
+         ["rest"] => Opens::AtRest,
+diff --git a/crates/holonics/src/hnn/reference/precision.rs b/crates/holonics/src/hnn/reference/precision.rs
+--- a/crates/holonics/src/hnn/reference/precision.rs
++++ b/crates/holonics/src/hnn/reference/precision.rs
+@@ -3,6 +3,7 @@
+ use super::*;
+ use crate::hnn::constitution::coarsening::{
+     PreparedPrecisionAction, ReceivingPrecisionActionFamily, ReceivingPrecisionActionReading,
++    ReceivingPrecisionProgressObserver,
+ };
+ use std::cell::RefCell;
+ 
+@@ -32,6 +33,31 @@
+         staged: StagedId,
+         comparison: &CompareReturn,
+         family: &ReceivingPrecisionActionFamily,
++    ) -> Result<ReceivingPrecisionReturn, HnnError> {
++        self.deposit_full_precision(resident, staged, comparison, family, None)
++    }
++
++    /// The identical complete deposition law with a read-only exterior progress
++    /// observer. The callback may report native algebraic work and halving, but
++    /// supplies no candidate, target, exponent or publication authority.
++    pub fn deposit_with_receiving_precision_observed(
++        &self,
++        resident: &mut Resident,
++        staged: StagedId,
++        comparison: &CompareReturn,
++        family: &ReceivingPrecisionActionFamily,
++        observer: ReceivingPrecisionProgressObserver,
++    ) -> Result<ReceivingPrecisionReturn, HnnError> {
++        self.deposit_full_precision(resident, staged, comparison, family, Some(observer))
++    }
++
++    fn deposit_full_precision(
++        &self,
++        resident: &mut Resident,
++        staged: StagedId,
++        comparison: &CompareReturn,
++        family: &ReceivingPrecisionActionFamily,
++        observer: Option<ReceivingPrecisionProgressObserver>,
+     ) -> Result<ReceivingPrecisionReturn, HnnError> {
+         resident.admit_exact_current()?;
+         resident.issuer.admit(&staged)?;
+@@ -75,6 +101,7 @@
+                         let mut scratch = charts.clone();
+                         arrived.reread_costed(&field, successor, &mut scratch)
+                     },
++                    observer.clone(),
+                 )?;
+                 let successors = prepared.take_successors();
+                 *plan.borrow_mut() = Some(prepared);
+diff --git a/crates/holonics/src/hnn/tests/recording.rs b/crates/holonics/src/hnn/tests/recording.rs
+--- a/crates/holonics/src/hnn/tests/recording.rs
++++ b/crates/holonics/src/hnn/tests/recording.rs
+@@ -1292,8 +1292,8 @@
+ /// - once a release has entered, no slot compares against a caller's label, an earlier one included; a consequence
+ ///   returned to a slot enters its strand and is the one target it compares against and deposits from, returned
+ ///   once;
+-/// - at a boundary with nothing open or staged, a resident that has not generated saves, and a generating one is
+-///   refused for that reason.
++/// - at a boundary with nothing open or staged, a generating resident saves the same
++///   consequence guard; a cold remount may not turn it into an unguarded learner.
+ #[test]
+ fn a_committed_release_refuses_before_anything_moves_and_guards_by_provenance() {
+     use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
+@@ -1328,6 +1328,7 @@
+     let characters: Vec<Encoded> = [0usize, 2].iter().map(|&label| entrance.admit(&field, &[vec![label]]).unwrap().remove(0)).collect();
+     let mut samples: Vec<Rat> = (0..(6 * per_slot) as i64).map(|n| rat((n * 7919 % 4001) - 2000, 1 << 15)).collect();
+     samples.extend(std::iter::repeat_n(Rat::zero(), 20 * per_slot));
++    let declared_opening = theta.clone();
+     let mut resident = reference.mount_with(&field, &current, theta).unwrap();
+     let operands = carry_operands(&resident, audio);
+     let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), samples).unwrap();
+@@ -1407,15 +1408,15 @@
+         reference.return_consequence(&mut resident, later, &characters[1]),
+         Err(HnnError::Unadmitted { reason }) if reason.contains("returned once")
+     ));
+-    // At the same boundary as before (nothing open or staged), the generating resident's save is refused for that.
++    // At a completed boundary the actual generating guard is retained, not reset.
+     reference.discard(&mut resident, Handle::Pending(later)).unwrap();
+     for id in committed {
+         reference.discard(&mut resident, Handle::Pending(id)).unwrap();
+     }
+-    assert!(matches!(
+-        resident.continuing_state(text),
+-        Err(HnnError::ContinuingState { what }) if what.contains("generating resident")
+-    ));
++    let saved = resident.continuing_state(text).expect("the completed generating boundary saves its guard");
++    assert!(saved.passage().unwrap().contains("generated-arrivals 1\n"));
++    let restored = reference.mount_continued(&field, &current, declared_opening, &saved).unwrap();
++    assert_eq!(saved, restored.continuing_state(text).unwrap());
+ }
+ 
+ /// **A measurement, not an acceptance: the wave path's amplitude against its context separation** (root's priority,
+diff --git a/crates/holonics/tests/generated_receiving_precision.rs b/crates/holonics/tests/generated_receiving_precision.rs
+--- a/crates/holonics/tests/generated_receiving_precision.rs
++++ b/crates/holonics/tests/generated_receiving_precision.rs
+@@ -370,6 +370,64 @@
+         comparison.deposit.landmarks().len() as u64
+     );
+     assert!(published.deposit.loci.len() > 1);
++}
++
++#[test]
++fn full_precision_progress_reads_the_identical_candidate_and_publication() {
++    use std::sync::{Arc, Mutex};
++    let (field, theta, entrance, phases) = fixture();
++    let reference = Reference::new(8, u64::MAX);
++    let (mut plain, a) = formed(&reference, &field, &theta, &entrance, &phases);
++    let (mut observed, b) = formed(&reference, &field, &theta, &entrance, &phases);
++    let pa = reference.refine(&mut plain, &a, &phases).unwrap().0;
++    let pb = reference.refine(&mut observed, &b, &phases).unwrap().0;
++    let (family, _) = precision_family(&reference, &plain, &field, pa, &phases);
++    let actual = packet(&field, &entrance, &bits("Θ.")[8..12]);
++    actual_return(&reference, &mut plain, pa, &actual);
++    actual_return(&reference, &mut observed, pb, &actual);
++    let (sa, ca) = reference.compare(&mut plain, pa, &actual).unwrap();
++    let (sb, cb) = reference.compare(&mut observed, pb, &actual).unwrap();
++    let receipts = Arc::new(Mutex::new(Vec::new()));
++    let output = Arc::clone(&receipts);
++    let ra = reference.deposit_with_receiving_precision(&mut plain, sa, &ca, &family).unwrap();
++    let rb = reference.deposit_with_receiving_precision_observed(
++        &mut observed, sb, &cb, &family,
++        Arc::new(move |receipt| output.lock().unwrap().push(*receipt)),
++    ).unwrap();
++    // Independent native loci charge these two categories through the same
++    // shared owner in Rayon completion order. Keep every serial barrier and
++    // every other operation in place, comparing only each maximal native
++    // successor/chart charge block in a canonical order. This proves parity
++    // for completed admitted candidates, not identical early resource-refusal
++    // prefixes near a cap.
++    let canonical_parallel = |series: &mut Vec<(&'static str, usize)>| {
++        let native = |name: &str| matches!(name,
++            "complete native prox/phase/pair and actual prospective prior-chart work upper"
++            | "actual native ChartReading including moved/held prior certificate serialized scratch");
++        let mut at = 0;
++        while at < series.len() {
++            if !native(series[at].0) { at += 1; continue; }
++            let mut end = at + 1;
++            while end < series.len() && native(series[end].0) { end += 1; }
++            series[at..end].sort_unstable();
++            at = end;
++        }
++    };
++    let mut plain_reading = ra.action.clone();
++    let mut observed_reading = rb.action.clone();
++    canonical_parallel(&mut plain_reading.work_series);
++    canonical_parallel(&mut observed_reading.work_series);
++    assert_eq!(plain_reading, observed_reading);
++    assert_eq!(ra.publication.is_some(), rb.publication.is_some());
++    assert_eq!(plain.constitution(), observed.constitution());
++    assert_eq!(plain.current(), observed.current());
++    assert_eq!(plain.carried(), observed.carried());
++    assert_eq!(plain.moment(&a), observed.moment(&b));
++    let receipts = receipts.lock().unwrap();
++    assert!(receipts.iter().any(|r| r.stage == "all native loci preparation:start"));
++    assert!(receipts.iter().any(|r| r.stage == "native prox/phase/prior successor:start"));
++    assert!(receipts.iter().any(|r| r.stage == "receiving endpoint preview:start" && r.step_exponent.is_some()));
++    assert!(receipts.iter().all(|r| r.previews <= ra.action.previews && r.row_products <= ra.action.row_products));
+ }
+ 
+ #[test]
+diff --git a/crates/holonics/tests/joint_stream_checkpoint.rs b/crates/holonics/tests/joint_stream_checkpoint.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/holonics/tests/joint_stream_checkpoint.rs
+@@ -0,0 +1,550 @@
++//! Independent generated safe-boundary cold continuation and occurrence controls.
++//! Uses the existing native bit field and public passage. No authored predictor,
++//! teacher replay, material-only checkpoint or serialization of a live stage.
++
++use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
++use holonics::geometry::{RatVec3, screw::ScrewGenerator};
++use holonics::hnn::constitution::coarsening::{
++    ReceivingPrecisionActionFamily, ReceivingPrecisionCell, ReceivingPrecisionFamily,
++    ReceivingPrecisionScanBudget,
++};
++use holonics::hnn::constitution::{ContinuingState, Lattice, Locus, gamma_length};
++use holonics::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
++use holonics::hnn::field::{
++    ConstitutionRead, ContactDeclaration, CribDeclaration, ReceiverDeclaration,
++};
++use holonics::hnn::port::{ExecutionPort, Handle, MomentId, PendingId, StagedId};
++use holonics::hnn::receiving::ReceivingPhases;
++use holonics::hnn::reference::{JointEmissionAcknowledgement, Reference, Resident};
++use holonics::hnn::{
++    Constitution, Current, Encoded, Field, FieldDeclaration, HnnError, RingDeclaration,
++};
++use holonics::ratio::{Rat, integer, rat};
++use num_traits::{Signed, Zero};
++
++// Geometry and boundary helpers are the same already executed ordinary source
++// chart as athena_precision_stream; the discriminating observation here is cold
++// generated continuation and authority, not another four-publication control.
++fn field() -> Field {
++    let ring = |lock| RingDeclaration {
++        period: 2,
++        screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
++        placements: (0..2)
++            .map(|node| FieldDeclaration::quarter_turn(node, 2))
++            .collect(),
++        lock,
++        reflector: vec![0, 1],
++        admittance: integer(2),
++        initial: 0,
++    };
++    Field::declare(
++        FieldDeclaration {
++            rings: vec![ring(vec![0, 1]), ring(vec![])],
++            contacts: vec![ContactDeclaration {
++                from: 0,
++                to: 1,
++                channel: vec![(0, 0), (1, 1)],
++                admittance: integer(2),
++                exponent: integer(0),
++            }],
++            loops: vec![],
++            sources: vec![0],
++            offsets: vec![1],
++            alphabet: 2,
++            step: integer(1),
++            exponent_grain: 1,
++            receivers: vec![ReceiverDeclaration {
++                ring: 1,
++                aperture: 4,
++                tolerance: rat(1, 16),
++                depth: 2,
++                prior: StopPrior::half(),
++                mass: 1,
++                base: BaseMeasure::Even,
++                receiving_prior: 0,
++            }],
++            crib: CribDeclaration {
++                window: 16,
++                offset: 1,
++            },
++            population: 1 << 16,
++            lattice: Default::default(),
++        }
++        .by_lattice_rule(),
++    )
++    .expect("the measured native bit boundary")
++}
++
++fn bits(bytes: &[u8]) -> Vec<usize> {
++    bytes
++        .iter()
++        .flat_map(|byte| {
++            (0..u8::BITS)
++                .rev()
++                .map(move |bit| usize::from((byte >> bit) & 1))
++        })
++        .collect()
++}
++
++fn packet(field: &Field, entrance: &DrivenEntrance, values: &[usize]) -> Encoded {
++    entrance
++        .admit(field, &[values.to_vec()])
++        .expect("a bit in its actual chart")
++        .remove(0)
++}
++
++fn close(reference: &Reference, resident: &mut Resident) -> Result<(), HnnError> {
++    let family = resident.admitted().to_vec();
++    reference.close_aeon(resident, &family)?;
++    Ok(())
++}
++
++fn enter_with(
++    reference: &Reference,
++    resident: &mut Resident,
++    mut moment: Option<MomentId>,
++    input: &Encoded,
++) -> Result<MomentId, HnnError> {
++    let mut at = 0;
++    while at < input.len() {
++        let (id, receipt) =
++            reference.ingest(resident, moment.as_ref(), &input.part(at..input.len())?)?;
++        at += receipt.forward.cells;
++        moment = Some(id);
++        if receipt.forward.carry_out {
++            close(reference, resident)?;
++        }
++    }
++    moment.ok_or(HnnError::Unadmitted {
++        reason: "a byte stream has a nonempty actual source",
++    })
++}
++
++fn finish_emission(
++    reference: &Reference,
++    resident: &mut Resident,
++    entrance: &DrivenEntrance,
++    pending: PendingId,
++    mut receipt: JointEmissionAcknowledgement,
++) -> Result<(), HnnError> {
++    loop {
++        if let Some(error) = receipt.refusal.take() {
++            return Err(error);
++        }
++        if receipt
++            .arrival
++            .as_ref()
++            .is_some_and(|r| r.forward.carry_out)
++        {
++            close(reference, resident)?;
++        }
++        if receipt.complete() {
++            return Ok(());
++        }
++        receipt = reference.resume_joint_emission(resident, pending, entrance)?;
++    }
++}
++
++fn actual_return(
++    reference: &Reference,
++    resident: &mut Resident,
++    pending: PendingId,
++    actual: &Encoded,
++) -> Result<(), HnnError> {
++    loop {
++        let mut receipt = reference.return_section(resident, pending, actual)?;
++        if let Some(error) = receipt.refusal.take() {
++            return Err(error);
++        }
++        if receipt
++            .arrival
++            .as_ref()
++            .is_some_and(|r| r.forward.carry_out)
++        {
++            close(reference, resident)?;
++        }
++        if receipt.complete() {
++            return Ok(());
++        }
++    }
++}
++
++fn precision_family(
++    reference: &Reference,
++    resident: &Resident,
++    field: &Field,
++    pending: PendingId,
++    phases: &ReceivingPhases,
++) -> (ReceivingPrecisionActionFamily, ReceivingPrecisionFamily) {
++    let theta = resident.constitution();
++    let locus = Locus::ReceivingMap(phases.ring());
++    let carrier = reference.receiving_carrier(resident, &pending).unwrap();
++    let (m, n, s) = (
++        2 * field.alphabet(),
++        field.ring(phases.ring()).width(),
++        phases.aperture(),
++    );
++    assert_eq!(carrier.carriers.len(), s);
++    assert!(carrier.carriers.iter().all(|f| f.len() == n));
++    let box_rows = (0..n)
++        .map(|i| {
++            carrier
++                .carriers
++                .iter()
++                .map(|f| f[i].abs())
++                .max()
++                .unwrap_or_else(Rat::zero)
++        })
++        .collect::<Vec<_>>();
++    let fine = theta
++        .lattice(locus)
++        .unwrap()
++        .finer(gamma_length(theta.clock(locus) + 1))
++        .unwrap();
++    let cells = vec![
++        ReceivingPrecisionCell::Native,
++        ReceivingPrecisionCell::Fixed(Lattice::new(0)),
++        ReceivingPrecisionCell::Fixed(fine),
++    ];
++    // Four station-sized repreview units per moved/held fixed family member.
++    // This is a finite work partition, not an all-target admission theorem.
++    let previews = 2 * cells.len() * s;
++    let depth = theta.chart_rule(locus).unwrap().target_exponent() as usize;
++    let carrier_bits = carrier
++        .carriers
++        .iter()
++        .flatten()
++        .map(|x| x.numer().bits() + x.denom().bits() + 1)
++        .sum::<u64>();
++    let input_bits = theta.exact_bits() + carrier_bits + u64::from(fine.exponent()) + 1;
++    // Existing rule r=a+ceil_log2(D+ceil_log2(n)+2)+4. Allocate a
++    // description-sized finite norm-work partition before truth or g exists;
++    // an actual larger prior/chart workload must refuse, never raise this bound.
++    let norm_work = usize::try_from(input_bits).unwrap() + depth + n + s;
++    let products = (previews + 1) * 6 * n * n * n * (norm_work + 1)
++        + previews * m * n * (n + 12 * s + 4)
++        + s * n * (n + m);
++    let workspace = input_bits * u64::try_from((m * n + n * n + s * m + 3) * previews * 8).unwrap();
++    let budget = ReceivingPrecisionScanBudget {
++        cells: cells.len(),
++        row_products: products,
++        bits: workspace,
++    };
++    // A fixed additional description allocation for these complete native stats;
++    // never chosen from an actual alignment, price, eta or target.
++    let margin = Rat::from_integer(num_bigint::BigInt::from(workspace));
++    let family = ReceivingPrecisionFamily::declare(
++        phases.ring(),
++        phases.grain(),
++        cells.clone(),
++        box_rows.clone(),
++        margin.clone(),
++        Rat::zero(),
++        budget,
++    )
++    .unwrap();
++    let native = ReceivingPrecisionFamily::declare(
++        phases.ring(),
++        phases.grain(),
++        vec![ReceivingPrecisionCell::Native],
++        box_rows.clone(),
++        margin,
++        Rat::zero(),
++        ReceivingPrecisionScanBudget { cells: 1, ..budget },
++    )
++    .unwrap();
++    eprintln!(
++        "combined_declaration cells={:?} box={:?} preview_units={} product_budget={} workspace_bits={} phase_margin=0",
++        cells, box_rows, previews, products, workspace
++    );
++    (
++        ReceivingPrecisionActionFamily::declare(family, previews).unwrap(),
++        native,
++    )
++}
++
++fn publish_actual(
++    reference: &Reference,
++    resident: &mut Resident,
++    moment: MomentId,
++    phases: &ReceivingPhases,
++    entrance: &DrivenEntrance,
++    actual: &Encoded,
++) -> (PendingId, StagedId, bool) {
++    let pending = reference.refine(resident, &moment, phases).unwrap().0;
++    let prepared = reference
++        .prepare_joint_stream_section(resident, pending, entrance)
++        .unwrap();
++    let (family, _) = precision_family(reference, resident, resident.field(), pending, phases);
++    let committed = reference
++        .commit_joint_section(resident, prepared, entrance)
++        .unwrap();
++    let emitted = committed.emission.is_some();
++    if let Some(emission) = committed.emission {
++        finish_emission(reference, resident, entrance, pending, emission).unwrap();
++    }
++    actual_return(reference, resident, pending, actual).unwrap();
++    let (staged, comparison) = reference.compare(resident, pending, actual).unwrap();
++    assert!(!comparison.deposit.landmarks().is_empty());
++    // This is intentionally a completed-boundary checkpoint contract. A live
++    // comparison keeps its original authority and is NOT cold-serializable.
++    assert!(resident.continuing_state(0).is_err());
++    let tree = resident
++        .constitution()
++        .landmarks(phases.ring())
++        .unwrap()
++        .passed();
++    let population = resident
++        .constitution()
++        .population(phases.ring())
++        .unwrap()
++        .cells();
++    let source = resident.moment(&moment).unwrap().clone();
++    let current = resident.current().clone();
++    let carry = resident.carried().cloned();
++    let publication = reference
++        .deposit_with_receiving_precision(resident, staged, &comparison, &family)
++        .unwrap();
++    assert!(
++        publication.publication.is_some(),
++        "fixed public comparison must actually publish before checkpoint"
++    );
++    assert_eq!(resident.moment(&moment), Some(&source));
++    assert_eq!(resident.current(), &current);
++    assert_eq!(resident.carried(), carry.as_ref());
++    assert_eq!(
++        resident
++            .constitution()
++            .landmarks(phases.ring())
++            .unwrap()
++            .passed(),
++        tree + u64::try_from(comparison.deposit.landmarks().len()).unwrap()
++    );
++    assert_eq!(
++        resident
++            .constitution()
++            .population(phases.ring())
++            .unwrap()
++            .cells(),
++        population + u64::try_from(comparison.deposit.receiving().len()).unwrap()
++    );
++    (pending, staged, emitted)
++}
++
++#[test]
++fn a_generated_full_learning_checkpoint_keeps_the_next_native_future_and_its_own_authority() {
++    let field = field();
++    let reference = Reference::new(8, u64::MAX);
++    let founding = Constitution::initial(&field, 1 << 40).unwrap();
++    let entrance =
++        DrivenEntrance::found(&field, 0, BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
++    let phases = ReceivingPhases::declare(
++        &field,
++        &founding,
++        &Current::at_rest(&field),
++        &field.receivers()[0],
++    )
++    .unwrap();
++    let public = include_bytes!(concat!(
++        env!("CARGO_MANIFEST_DIR"),
++        "/../../docs/THE_MACHINE.md"
++    ));
++    let truth = bits(&public[32..34]);
++    let actual = truth
++        .chunks(phases.aperture())
++        .map(|values| packet(&field, &entrance, values))
++        .collect::<Vec<_>>();
++    let mut live = reference
++        .mount_with(&field, &Current::at_rest(&field), founding)
++        .unwrap();
++    let live_moment = enter_with(
++        &reference,
++        &mut live,
++        None,
++        &packet(&field, &entrance, &bits(&public[..32])),
++    )
++    .unwrap();
++    let (_, _, first_emitted) = publish_actual(
++        &reference,
++        &mut live,
++        live_moment,
++        &phases,
++        &entrance,
++        &actual[0],
++    );
++    assert!(
++        !first_emitted,
++        "the first actual native family is a Hold, not an entered emission"
++    );
++    let (old_pending, old_staged, second_emitted) = publish_actual(
++        &reference,
++        &mut live,
++        live_moment,
++        &phases,
++        &entrance,
++        &actual[1],
++    );
++    assert!(
++        second_emitted,
++        "this checkpoint must follow a genuinely entered joint emission and independent correction"
++    );
++    assert!(
++        live.constitution()
++            .receiving_precision_mesh(phases.ring())
++            .is_some()
++    );
++    assert_eq!(
++        live.constitution()
++            .landmarks(phases.ring())
++            .unwrap()
++            .passed(),
++        8
++    );
++    let text = live
++        .continuing_state(0)
++        .expect("complete generated safe boundary is now supported")
++        .to_text();
++    let state = ContinuingState::from_text(&text).unwrap();
++    // The cold mount receives ONLY a fresh founding law plus the exact complete
++    // state text, never this live material/current/moment/chart or an old handle.
++    let mut cold = reference
++        .mount_continued(
++            &field,
++            &Current::at_rest(&field),
++            Constitution::initial(&field, 1 << 40).unwrap(),
++            &state,
++        )
++        .unwrap();
++    assert_ne!(cold.occurrence(), live.occurrence());
++    assert_eq!(cold.continuing_state(0).unwrap(), state);
++    assert_eq!(cold.constitution(), live.constitution());
++    assert_eq!(cold.current(), live.current());
++    assert_eq!(cold.carried(), live.carried());
++    assert_eq!(cold.address(), live.address());
++    assert_eq!(cold.admitted(), live.admitted());
++    assert_eq!(cold.ledger().balance(), live.ledger().balance());
++    let cold_moment = cold.moments().next().expect("reissued saved source moment");
++    assert_ne!(cold_moment, live_moment);
++    assert_eq!(cold_moment.number(), live_moment.number());
++    assert_eq!(cold.moment(&cold_moment), live.moment(&live_moment));
++    let before = reference.read(&cold).unwrap();
++    assert!(matches!(
++        reference.refine(&mut cold, &live_moment, &phases),
++        Err(HnnError::ForeignHandle { .. })
++    ));
++    assert!(matches!(
++        reference.discard(&mut cold, Handle::Pending(old_pending)),
++        Err(HnnError::ForeignHandle { .. })
++    ));
++    assert!(matches!(
++        reference.discard(&mut cold, Handle::Staged(old_staged)),
++        Err(HnnError::ForeignHandle { .. })
++    ));
++    assert_eq!(reference.read(&cold).unwrap(), before);
++    // Versioned guard omission cannot be interpreted as a non-generating passage.
++    let passage = state.passage().unwrap();
++    let missing = passage
++        .lines()
++        .filter(|line| !line.starts_with("generated-arrivals "))
++        .collect::<Vec<_>>()
++        .join("\n")
++        + "\n";
++    let legacy = passage.replacen("resident-passage 6", "resident-passage 5", 1);
++    for defective in [missing, legacy] {
++        let defective = state.clone().with_passage(Some(defective));
++        assert!(
++            reference
++                .mount_continued(
++                    &field,
++                    &Current::at_rest(&field),
++                    Constitution::initial(&field, 1 << 40).unwrap(),
++                    &defective
++                )
++                .is_err()
++        );
++    }
++    // Refinement must use the restored declaring family. Both prospective reads
++    // precede the next actual returned comparison; truth never enters preparation.
++    let saved_phases = cold.admitted()[0].clone();
++    let warm_pending = reference
++        .refine(&mut live, &live_moment, &saved_phases)
++        .unwrap()
++        .0;
++    let cold_pending = reference
++        .refine(&mut cold, &cold_moment, &saved_phases)
++        .unwrap()
++        .0;
++    let warm_future = reference
++        .prepare_joint_stream_section(&live, warm_pending, &entrance)
++        .unwrap();
++    let cold_future = reference
++        .prepare_joint_stream_section(&cold, cold_pending, &entrance)
++        .unwrap();
++    assert_eq!(cold_future.family(), warm_future.family());
++    assert!(
++        cold.continuing_state(0).is_err(),
++        "an open Pending is not a safe boundary"
++    );
++    // A restored generated guard must still refuse a caller label offered before
++    // return_section has independently admitted the real later consequence.
++    let before = reference.read(&cold).unwrap();
++    assert!(matches!(
++        reference.compare(&mut cold, cold_pending, &actual[2]),
++        Err(HnnError::Unadmitted { .. })
++    ));
++    assert_eq!(reference.read(&cold).unwrap(), before);
++    reference
++        .discard(&mut live, Handle::Pending(warm_pending))
++        .unwrap();
++    reference
++        .discard(&mut cold, Handle::Pending(cold_pending))
++        .unwrap();
++    let (_, _, emitted_live) = publish_actual(
++        &reference,
++        &mut live,
++        live_moment,
++        &saved_phases,
++        &entrance,
++        &actual[2],
++    );
++    let (_, _, emitted_cold) = publish_actual(
++        &reference,
++        &mut cold,
++        cold_moment,
++        &saved_phases,
++        &entrance,
++        &actual[2],
++    );
++    assert_eq!(emitted_cold, emitted_live);
++    assert_eq!(cold.constitution(), live.constitution());
++    assert_eq!(cold.current(), live.current());
++    assert_eq!(cold.moment(&cold_moment), live.moment(&live_moment));
++    assert_eq!(
++        cold.constitution()
++            .landmarks(saved_phases.ring())
++            .unwrap()
++            .passed(),
++        12
++    );
++    let warm_pending = reference
++        .refine(&mut live, &live_moment, &saved_phases)
++        .unwrap()
++        .0;
++    let cold_pending = reference
++        .refine(&mut cold, &cold_moment, &saved_phases)
++        .unwrap()
++        .0;
++    assert_eq!(
++        reference
++            .prepare_joint_stream_section(&cold, cold_pending, &entrance)
++            .unwrap()
++            .family(),
++        reference
++            .prepare_joint_stream_section(&live, warm_pending, &entrance)
++            .unwrap()
++            .family()
++    );
++    println!(
++        "generated_checkpoint actual_public_seed_bytes=32 independent_returned_sections=3 entered_emissions_before_save=1 full_publications=3 next_whole_future_cold_parities=2 old_moment_refused=true old_pending_refused=true old_staged_refused=true missing_or_legacy_generated_guard_refused=true direct_label_after_generated_restore_refused=true pending_and_staged_save_refused=true"
++    );
++}

@@ -1,0 +1,781 @@
+phase_begin unit=1 operation=refine
+phase_end unit=1 operation=refine elapsed_ns=5331366 succeeded=true
+phase_begin unit=1 operation=prepare_joint_stream_section
+phase_end unit=1 operation=prepare_joint_stream_section elapsed_ns=68760815 succeeded=true
+phase_begin unit=1 operation=commit_joint_section
+phase_end unit=1 operation=commit_joint_section elapsed_ns=13536 succeeded=true
+phase_begin unit=1 operation=actual_return_ACK
+phase_end unit=1 operation=actual_return_ACK elapsed_ns=636154 succeeded=true
+phase_begin unit=1 operation=compare_actual
+phase_end unit=1 operation=compare_actual elapsed_ns=57716818 succeeded=true
+phase_begin unit=1 operation=deposit_full_precision
+phase_end unit=1 operation=deposit_full_precision elapsed_ns=452120725 succeeded=true
+checkpoint_complete unit=1 stream=1 stream_sections=1 native_state=true pending_or_staged=false
+boundary_cost unit=1 native_and_observer_ns=585505261 checkpoint_output_ns=1495336 inclusive_unit_ns=587000597
+phase_begin unit=2 operation=refine
+phase_end unit=2 operation=refine elapsed_ns=5318431 succeeded=true
+phase_begin unit=2 operation=prepare_joint_stream_section
+phase_end unit=2 operation=prepare_joint_stream_section elapsed_ns=78736727 succeeded=true
+phase_begin unit=2 operation=commit_joint_section
+phase_end unit=2 operation=commit_joint_section elapsed_ns=369042 succeeded=true
+phase_begin unit=2 operation=finish_emission_ACK
+phase_end unit=2 operation=finish_emission_ACK elapsed_ns=542338 succeeded=true
+phase_begin unit=2 operation=actual_return_ACK
+phase_end unit=2 operation=actual_return_ACK elapsed_ns=674085 succeeded=true
+phase_begin unit=2 operation=compare_actual
+phase_end unit=2 operation=compare_actual elapsed_ns=116785984 succeeded=true
+phase_begin unit=2 operation=deposit_full_precision
+phase_end unit=2 operation=deposit_full_precision elapsed_ns=490705896 succeeded=true
+checkpoint_complete unit=2 stream=1 stream_sections=2 native_state=true pending_or_staged=false
+boundary_cost unit=2 native_and_observer_ns=694198524 checkpoint_output_ns=2068923 inclusive_unit_ns=696267447
+phase_begin unit=3 operation=refine
+phase_end unit=3 operation=refine elapsed_ns=6741192 succeeded=true
+phase_begin unit=3 operation=prepare_joint_stream_section
+phase_end unit=3 operation=prepare_joint_stream_section elapsed_ns=108830995 succeeded=true
+phase_begin unit=3 operation=commit_joint_section
+phase_end unit=3 operation=commit_joint_section elapsed_ns=318157 succeeded=true
+phase_begin unit=3 operation=finish_emission_ACK
+phase_end unit=3 operation=finish_emission_ACK elapsed_ns=653907 succeeded=true
+phase_begin unit=3 operation=actual_return_ACK
+phase_end unit=3 operation=actual_return_ACK elapsed_ns=791906 succeeded=true
+phase_begin unit=3 operation=compare_actual
+phase_end unit=3 operation=compare_actual elapsed_ns=122001322 succeeded=true
+phase_begin unit=3 operation=deposit_full_precision
+phase_end unit=3 operation=deposit_full_precision elapsed_ns=488412468 succeeded=true
+checkpoint_complete unit=3 stream=1 stream_sections=3 native_state=true pending_or_staged=false
+boundary_cost unit=3 native_and_observer_ns=728839832 checkpoint_output_ns=2057231 inclusive_unit_ns=730897063
+phase_begin unit=4 operation=refine
+phase_end unit=4 operation=refine elapsed_ns=7543888 succeeded=true
+phase_begin unit=4 operation=prepare_joint_stream_section
+phase_end unit=4 operation=prepare_joint_stream_section elapsed_ns=114907819 succeeded=true
+phase_begin unit=4 operation=commit_joint_section
+phase_end unit=4 operation=commit_joint_section elapsed_ns=389271 succeeded=true
+phase_begin unit=4 operation=finish_emission_ACK
+phase_end unit=4 operation=finish_emission_ACK elapsed_ns=755327 succeeded=true
+phase_begin unit=4 operation=actual_return_ACK
+phase_end unit=4 operation=actual_return_ACK elapsed_ns=1083713 succeeded=true
+phase_begin unit=4 operation=compare_actual
+phase_end unit=4 operation=compare_actual elapsed_ns=123721870 succeeded=true
+phase_begin unit=4 operation=deposit_full_precision
+phase_end unit=4 operation=deposit_full_precision elapsed_ns=678892291 succeeded=true
+checkpoint_complete unit=4 stream=1 stream_sections=4 native_state=true pending_or_staged=false
+boundary_cost unit=4 native_and_observer_ns=928547250 checkpoint_output_ns=2069544 inclusive_unit_ns=930616794
+phase_begin unit=5 operation=refine
+phase_end unit=5 operation=refine elapsed_ns=7635980 succeeded=true
+phase_begin unit=5 operation=prepare_joint_stream_section
+phase_end unit=5 operation=prepare_joint_stream_section elapsed_ns=115440597 succeeded=true
+phase_begin unit=5 operation=commit_joint_section
+phase_end unit=5 operation=commit_joint_section elapsed_ns=378731 succeeded=true
+phase_begin unit=5 operation=finish_emission_ACK
+phase_end unit=5 operation=finish_emission_ACK elapsed_ns=719209 succeeded=true
+phase_begin unit=5 operation=actual_return_ACK
+phase_end unit=5 operation=actual_return_ACK elapsed_ns=850256 succeeded=true
+phase_begin unit=5 operation=compare_actual
+phase_end unit=5 operation=compare_actual elapsed_ns=126805967 succeeded=true
+phase_begin unit=5 operation=deposit_full_precision
+phase_end unit=5 operation=deposit_full_precision elapsed_ns=709178425 succeeded=true
+checkpoint_complete unit=5 stream=2 stream_sections=1 native_state=true pending_or_staged=false
+boundary_cost unit=5 native_and_observer_ns=962368125 checkpoint_output_ns=2311317 inclusive_unit_ns=964679442
+phase_begin unit=6 operation=refine
+phase_end unit=6 operation=refine elapsed_ns=7286514 succeeded=true
+phase_begin unit=6 operation=prepare_joint_stream_section
+phase_end unit=6 operation=prepare_joint_stream_section elapsed_ns=118128902 succeeded=true
+phase_begin unit=6 operation=commit_joint_section
+phase_end unit=6 operation=commit_joint_section elapsed_ns=22913 succeeded=true
+phase_begin unit=6 operation=actual_return_ACK
+phase_end unit=6 operation=actual_return_ACK elapsed_ns=1306953 succeeded=true
+phase_begin unit=6 operation=compare_actual
+phase_end unit=6 operation=compare_actual elapsed_ns=126121752 succeeded=true
+phase_begin unit=6 operation=deposit_full_precision
+phase_end unit=6 operation=deposit_full_precision elapsed_ns=378174398 succeeded=true
+checkpoint_complete unit=6 stream=2 stream_sections=2 native_state=true pending_or_staged=false
+boundary_cost unit=6 native_and_observer_ns=632475594 checkpoint_output_ns=2387731 inclusive_unit_ns=634863325
+phase_begin unit=7 operation=refine
+phase_end unit=7 operation=refine elapsed_ns=7541032 succeeded=true
+phase_begin unit=7 operation=prepare_joint_stream_section
+phase_end unit=7 operation=prepare_joint_stream_section elapsed_ns=127068959 succeeded=true
+phase_begin unit=7 operation=commit_joint_section
+phase_end unit=7 operation=commit_joint_section elapsed_ns=527730 succeeded=true
+phase_begin unit=7 operation=finish_emission_ACK
+phase_end unit=7 operation=finish_emission_ACK elapsed_ns=850506 succeeded=true
+phase_begin unit=7 operation=actual_return_ACK
+phase_end unit=7 operation=actual_return_ACK elapsed_ns=884180 succeeded=true
+phase_begin unit=7 operation=compare_actual
+phase_end unit=7 operation=compare_actual elapsed_ns=127696486 succeeded=true
+phase_begin unit=7 operation=deposit_full_precision
+phase_end unit=7 operation=deposit_full_precision elapsed_ns=551035993 succeeded=true
+checkpoint_complete unit=7 stream=2 stream_sections=3 native_state=true pending_or_staged=false
+boundary_cost unit=7 native_and_observer_ns=817039669 checkpoint_output_ns=2184961 inclusive_unit_ns=819224630
+phase_begin unit=8 operation=refine
+phase_end unit=8 operation=refine elapsed_ns=7796241 succeeded=true
+phase_begin unit=8 operation=prepare_joint_stream_section
+phase_end unit=8 operation=prepare_joint_stream_section elapsed_ns=126053984 succeeded=true
+phase_begin unit=8 operation=commit_joint_section
+phase_end unit=8 operation=commit_joint_section elapsed_ns=378280 succeeded=true
+phase_begin unit=8 operation=finish_emission_ACK
+phase_end unit=8 operation=finish_emission_ACK elapsed_ns=712727 succeeded=true
+phase_begin unit=8 operation=actual_return_ACK
+phase_end unit=8 operation=actual_return_ACK elapsed_ns=876995 succeeded=true
+phase_begin unit=8 operation=compare_actual
+phase_end unit=8 operation=compare_actual elapsed_ns=128412770 succeeded=true
+phase_begin unit=8 operation=deposit_full_precision
+phase_end unit=8 operation=deposit_full_precision elapsed_ns=793755937 succeeded=true
+checkpoint_complete unit=8 stream=2 stream_sections=4 native_state=true pending_or_staged=false
+boundary_cost unit=8 native_and_observer_ns=1059309207 checkpoint_output_ns=2278577 inclusive_unit_ns=1061587784
+phase_begin unit=9 operation=refine
+phase_end unit=9 operation=refine elapsed_ns=7780411 succeeded=true
+phase_begin unit=9 operation=prepare_joint_stream_section
+phase_end unit=9 operation=prepare_joint_stream_section elapsed_ns=123452250 succeeded=true
+phase_begin unit=9 operation=commit_joint_section
+phase_end unit=9 operation=commit_joint_section elapsed_ns=306885 succeeded=true
+phase_begin unit=9 operation=finish_emission_ACK
+phase_end unit=9 operation=finish_emission_ACK elapsed_ns=764124 succeeded=true
+phase_begin unit=9 operation=actual_return_ACK
+phase_end unit=9 operation=actual_return_ACK elapsed_ns=905810 succeeded=true
+phase_begin unit=9 operation=compare_actual
+phase_end unit=9 operation=compare_actual elapsed_ns=131799966 succeeded=true
+phase_begin unit=9 operation=deposit_full_precision
+phase_end unit=9 operation=deposit_full_precision elapsed_ns=704938560 succeeded=true
+checkpoint_complete unit=9 stream=3 stream_sections=1 native_state=true pending_or_staged=false
+boundary_cost unit=9 native_and_observer_ns=971100870 checkpoint_output_ns=2218163 inclusive_unit_ns=973319033
+phase_begin unit=10 operation=refine
+phase_end unit=10 operation=refine elapsed_ns=7293207 succeeded=true
+phase_begin unit=10 operation=prepare_joint_stream_section
+phase_end unit=10 operation=prepare_joint_stream_section elapsed_ns=127354573 succeeded=true
+phase_begin unit=10 operation=commit_joint_section
+phase_end unit=10 operation=commit_joint_section elapsed_ns=378410 succeeded=true
+phase_begin unit=10 operation=finish_emission_ACK
+phase_end unit=10 operation=finish_emission_ACK elapsed_ns=835949 succeeded=true
+phase_begin unit=10 operation=actual_return_ACK
+phase_end unit=10 operation=actual_return_ACK elapsed_ns=909827 succeeded=true
+phase_begin unit=10 operation=compare_actual
+phase_end unit=10 operation=compare_actual elapsed_ns=104495944 succeeded=true
+phase_begin unit=10 operation=deposit_full_precision
+phase_end unit=10 operation=deposit_full_precision elapsed_ns=602045980 succeeded=true
+checkpoint_complete unit=10 stream=3 stream_sections=2 native_state=true pending_or_staged=false
+boundary_cost unit=10 native_and_observer_ns=844491630 checkpoint_output_ns=2378834 inclusive_unit_ns=846870464
+phase_begin unit=11 operation=refine
+phase_end unit=11 operation=refine elapsed_ns=6904237 succeeded=true
+phase_begin unit=11 operation=prepare_joint_stream_section
+phase_end unit=11 operation=prepare_joint_stream_section elapsed_ns=112113560 succeeded=true
+phase_begin unit=11 operation=commit_joint_section
+phase_end unit=11 operation=commit_joint_section elapsed_ns=322084 succeeded=true
+phase_begin unit=11 operation=finish_emission_ACK
+phase_end unit=11 operation=finish_emission_ACK elapsed_ns=751821 succeeded=true
+phase_begin unit=11 operation=actual_return_ACK
+phase_end unit=11 operation=actual_return_ACK elapsed_ns=895801 succeeded=true
+phase_begin unit=11 operation=compare_actual
+phase_end unit=11 operation=compare_actual elapsed_ns=104742657 succeeded=true
+phase_begin unit=11 operation=deposit_full_precision
+phase_end unit=11 operation=deposit_full_precision elapsed_ns=590563748 succeeded=true
+checkpoint_complete unit=11 stream=3 stream_sections=3 native_state=true pending_or_staged=false
+boundary_cost unit=11 native_and_observer_ns=817469244 checkpoint_output_ns=2437554 inclusive_unit_ns=819906798
+phase_begin unit=12 operation=refine
+phase_end unit=12 operation=refine elapsed_ns=6944373 succeeded=true
+phase_begin unit=12 operation=prepare_joint_stream_section
+phase_end unit=12 operation=prepare_joint_stream_section elapsed_ns=110253598 succeeded=true
+phase_begin unit=12 operation=commit_joint_section
+phase_end unit=12 operation=commit_joint_section elapsed_ns=386855 succeeded=true
+phase_begin unit=12 operation=finish_emission_ACK
+phase_end unit=12 operation=finish_emission_ACK elapsed_ns=844204 succeeded=true
+phase_begin unit=12 operation=actual_return_ACK
+phase_end unit=12 operation=actual_return_ACK elapsed_ns=899618 succeeded=true
+phase_begin unit=12 operation=compare_actual
+phase_end unit=12 operation=compare_actual elapsed_ns=103987409 succeeded=true
+phase_begin unit=12 operation=deposit_full_precision
+phase_end unit=12 operation=deposit_full_precision elapsed_ns=589654759 succeeded=true
+checkpoint_complete unit=12 stream=3 stream_sections=4 native_state=true pending_or_staged=false
+boundary_cost unit=12 native_and_observer_ns=814232866 checkpoint_output_ns=2368095 inclusive_unit_ns=816600961
+phase_begin unit=13 operation=refine
+phase_end unit=13 operation=refine elapsed_ns=7325287 succeeded=true
+phase_begin unit=13 operation=prepare_joint_stream_section
+phase_end unit=13 operation=prepare_joint_stream_section elapsed_ns=112220439 succeeded=true
+phase_begin unit=13 operation=commit_joint_section
+phase_end unit=13 operation=commit_joint_section elapsed_ns=372219 succeeded=true
+phase_begin unit=13 operation=finish_emission_ACK
+phase_end unit=13 operation=finish_emission_ACK elapsed_ns=759014 succeeded=true
+phase_begin unit=13 operation=actual_return_ACK
+phase_end unit=13 operation=actual_return_ACK elapsed_ns=992533 succeeded=true
+phase_begin unit=13 operation=compare_actual
+phase_end unit=13 operation=compare_actual elapsed_ns=102676078 succeeded=true
+phase_begin unit=13 operation=deposit_full_precision
+phase_end unit=13 operation=deposit_full_precision elapsed_ns=584903820 succeeded=true
+checkpoint_complete unit=13 stream=4 stream_sections=1 native_state=true pending_or_staged=false
+boundary_cost unit=13 native_and_observer_ns=810463918 checkpoint_output_ns=2293264 inclusive_unit_ns=812757182
+phase_begin unit=14 operation=refine
+phase_end unit=14 operation=refine elapsed_ns=6816612 succeeded=true
+phase_begin unit=14 operation=prepare_joint_stream_section
+phase_end unit=14 operation=prepare_joint_stream_section elapsed_ns=113359115 succeeded=true
+phase_begin unit=14 operation=commit_joint_section
+phase_end unit=14 operation=commit_joint_section elapsed_ns=373891 succeeded=true
+phase_begin unit=14 operation=finish_emission_ACK
+phase_end unit=14 operation=finish_emission_ACK elapsed_ns=782919 succeeded=true
+phase_begin unit=14 operation=actual_return_ACK
+phase_end unit=14 operation=actual_return_ACK elapsed_ns=1043639 succeeded=true
+phase_begin unit=14 operation=compare_actual
+phase_end unit=14 operation=compare_actual elapsed_ns=106185202 succeeded=true
+phase_begin unit=14 operation=deposit_full_precision
+phase_end unit=14 operation=deposit_full_precision elapsed_ns=471035217 succeeded=true
+checkpoint_complete unit=14 stream=4 stream_sections=2 native_state=true pending_or_staged=false
+boundary_cost unit=14 native_and_observer_ns=700764558 checkpoint_output_ns=2450178 inclusive_unit_ns=703214736
+phase_begin unit=15 operation=refine
+phase_end unit=15 operation=refine elapsed_ns=6901381 succeeded=true
+phase_begin unit=15 operation=prepare_joint_stream_section
+phase_end unit=15 operation=prepare_joint_stream_section elapsed_ns=111520764 succeeded=true
+phase_begin unit=15 operation=commit_joint_section
+phase_end unit=15 operation=commit_joint_section elapsed_ns=390272 succeeded=true
+phase_begin unit=15 operation=finish_emission_ACK
+phase_end unit=15 operation=finish_emission_ACK elapsed_ns=816893 succeeded=true
+phase_begin unit=15 operation=actual_return_ACK
+phase_end unit=15 operation=actual_return_ACK elapsed_ns=897384 succeeded=true
+phase_begin unit=15 operation=compare_actual
+phase_end unit=15 operation=compare_actual elapsed_ns=107048942 succeeded=true
+phase_begin unit=15 operation=deposit_full_precision
+phase_end unit=15 operation=deposit_full_precision elapsed_ns=587488614 succeeded=true
+checkpoint_complete unit=15 stream=4 stream_sections=3 native_state=true pending_or_staged=false
+boundary_cost unit=15 native_and_observer_ns=816228046 checkpoint_output_ns=2252417 inclusive_unit_ns=818480463
+phase_begin unit=16 operation=refine
+phase_end unit=16 operation=refine elapsed_ns=6743615 succeeded=true
+phase_begin unit=16 operation=prepare_joint_stream_section
+phase_end unit=16 operation=prepare_joint_stream_section elapsed_ns=108567742 succeeded=true
+phase_begin unit=16 operation=commit_joint_section
+phase_end unit=16 operation=commit_joint_section elapsed_ns=413626 succeeded=true
+phase_begin unit=16 operation=finish_emission_ACK
+phase_end unit=16 operation=finish_emission_ACK elapsed_ns=652574 succeeded=true
+phase_begin unit=16 operation=actual_return_ACK
+phase_end unit=16 operation=actual_return_ACK elapsed_ns=862358 succeeded=true
+phase_begin unit=16 operation=compare_actual
+phase_end unit=16 operation=compare_actual elapsed_ns=104150453 succeeded=true
+phase_begin unit=16 operation=deposit_full_precision
+phase_end unit=16 operation=deposit_full_precision elapsed_ns=468617443 succeeded=true
+checkpoint_complete unit=16 stream=4 stream_sections=4 native_state=true pending_or_staged=false
+boundary_cost unit=16 native_and_observer_ns=691362024 checkpoint_output_ns=2298724 inclusive_unit_ns=693660748
+phase_begin unit=17 operation=refine
+phase_end unit=17 operation=refine elapsed_ns=6645290 succeeded=true
+phase_begin unit=17 operation=prepare_joint_stream_section
+phase_end unit=17 operation=prepare_joint_stream_section elapsed_ns=112862813 succeeded=true
+phase_begin unit=17 operation=commit_joint_section
+phase_end unit=17 operation=commit_joint_section elapsed_ns=508495 succeeded=true
+phase_begin unit=17 operation=finish_emission_ACK
+phase_end unit=17 operation=finish_emission_ACK elapsed_ns=767741 succeeded=true
+phase_begin unit=17 operation=actual_return_ACK
+phase_end unit=17 operation=actual_return_ACK elapsed_ns=888407 succeeded=true
+phase_begin unit=17 operation=compare_actual
+phase_end unit=17 operation=compare_actual elapsed_ns=102949529 succeeded=true
+phase_begin unit=17 operation=deposit_full_precision
+phase_end unit=17 operation=deposit_full_precision elapsed_ns=592790969 succeeded=true
+checkpoint_complete unit=17 stream=5 stream_sections=1 native_state=true pending_or_staged=false
+boundary_cost unit=17 native_and_observer_ns=818724073 checkpoint_output_ns=2313902 inclusive_unit_ns=821037975
+phase_begin unit=18 operation=refine
+phase_end unit=18 operation=refine elapsed_ns=6613331 succeeded=true
+phase_begin unit=18 operation=prepare_joint_stream_section
+phase_end unit=18 operation=prepare_joint_stream_section elapsed_ns=109961967 succeeded=true
+phase_begin unit=18 operation=commit_joint_section
+phase_end unit=18 operation=commit_joint_section elapsed_ns=389671 succeeded=true
+phase_begin unit=18 operation=finish_emission_ACK
+phase_end unit=18 operation=finish_emission_ACK elapsed_ns=673794 succeeded=true
+phase_begin unit=18 operation=actual_return_ACK
+phase_end unit=18 operation=actual_return_ACK elapsed_ns=869662 succeeded=true
+phase_begin unit=18 operation=compare_actual
+phase_end unit=18 operation=compare_actual elapsed_ns=101315682 succeeded=true
+phase_begin unit=18 operation=deposit_full_precision
+phase_end unit=18 operation=deposit_full_precision elapsed_ns=583541759 succeeded=true
+checkpoint_complete unit=18 stream=5 stream_sections=2 native_state=true pending_or_staged=false
+boundary_cost unit=18 native_and_observer_ns=804516255 checkpoint_output_ns=2448315 inclusive_unit_ns=806964570
+phase_begin unit=19 operation=refine
+phase_end unit=19 operation=refine elapsed_ns=6857248 succeeded=true
+phase_begin unit=19 operation=prepare_joint_stream_section
+phase_end unit=19 operation=prepare_joint_stream_section elapsed_ns=113194834 succeeded=true
+phase_begin unit=19 operation=commit_joint_section
+phase_end unit=19 operation=commit_joint_section elapsed_ns=377418 succeeded=true
+phase_begin unit=19 operation=finish_emission_ACK
+phase_end unit=19 operation=finish_emission_ACK elapsed_ns=820490 succeeded=true
+phase_begin unit=19 operation=actual_return_ACK
+phase_end unit=19 operation=actual_return_ACK elapsed_ns=1039871 succeeded=true
+phase_begin unit=19 operation=compare_actual
+phase_end unit=19 operation=compare_actual elapsed_ns=102261586 succeeded=true
+phase_begin unit=19 operation=deposit_full_precision
+phase_end unit=19 operation=deposit_full_precision elapsed_ns=582701369 succeeded=true
+checkpoint_complete unit=19 stream=5 stream_sections=3 native_state=true pending_or_staged=false
+boundary_cost unit=19 native_and_observer_ns=808449903 checkpoint_output_ns=2276182 inclusive_unit_ns=810726085
+phase_begin unit=20 operation=refine
+phase_end unit=20 operation=refine elapsed_ns=6665469 succeeded=true
+phase_begin unit=20 operation=prepare_joint_stream_section
+phase_end unit=20 operation=prepare_joint_stream_section elapsed_ns=112702960 succeeded=true
+phase_begin unit=20 operation=commit_joint_section
+phase_end unit=20 operation=commit_joint_section elapsed_ns=300083 succeeded=true
+phase_begin unit=20 operation=finish_emission_ACK
+phase_end unit=20 operation=finish_emission_ACK elapsed_ns=642466 succeeded=true
+phase_begin unit=20 operation=actual_return_ACK
+phase_end unit=20 operation=actual_return_ACK elapsed_ns=864191 succeeded=true
+phase_begin unit=20 operation=compare_actual
+phase_end unit=20 operation=compare_actual elapsed_ns=100790565 succeeded=true
+phase_begin unit=20 operation=deposit_full_precision
+phase_end unit=20 operation=deposit_full_precision elapsed_ns=467416089 succeeded=true
+checkpoint_complete unit=20 stream=5 stream_sections=4 native_state=true pending_or_staged=false
+boundary_cost unit=20 native_and_observer_ns=690452332 checkpoint_output_ns=2396477 inclusive_unit_ns=692848809
+phase_begin unit=21 operation=refine
+phase_end unit=21 operation=refine elapsed_ns=7024462 succeeded=true
+phase_begin unit=21 operation=prepare_joint_stream_section
+phase_end unit=21 operation=prepare_joint_stream_section elapsed_ns=112068609 succeeded=true
+phase_begin unit=21 operation=commit_joint_section
+phase_end unit=21 operation=commit_joint_section elapsed_ns=384792 succeeded=true
+phase_begin unit=21 operation=finish_emission_ACK
+phase_end unit=21 operation=finish_emission_ACK elapsed_ns=820260 succeeded=true
+phase_begin unit=21 operation=actual_return_ACK
+phase_end unit=21 operation=actual_return_ACK elapsed_ns=882316 succeeded=true
+phase_begin unit=21 operation=compare_actual
+phase_end unit=21 operation=compare_actual elapsed_ns=103164630 succeeded=true
+phase_begin unit=21 operation=deposit_full_precision
+phase_end unit=21 operation=deposit_full_precision elapsed_ns=588058715 succeeded=true
+checkpoint_complete unit=21 stream=6 stream_sections=1 native_state=true pending_or_staged=false
+boundary_cost unit=21 native_and_observer_ns=813574130 checkpoint_output_ns=2494622 inclusive_unit_ns=816068752
+phase_begin unit=22 operation=refine
+phase_end unit=22 operation=refine elapsed_ns=6953339 succeeded=true
+phase_begin unit=22 operation=prepare_joint_stream_section
+phase_end unit=22 operation=prepare_joint_stream_section elapsed_ns=112505248 succeeded=true
+phase_begin unit=22 operation=commit_joint_section
+phase_end unit=22 operation=commit_joint_section elapsed_ns=309882 succeeded=true
+phase_begin unit=22 operation=finish_emission_ACK
+phase_end unit=22 operation=finish_emission_ACK elapsed_ns=674576 succeeded=true
+phase_begin unit=22 operation=actual_return_ACK
+phase_end unit=22 operation=actual_return_ACK elapsed_ns=865194 succeeded=true
+phase_begin unit=22 operation=compare_actual
+phase_end unit=22 operation=compare_actual elapsed_ns=104589473 succeeded=true
+phase_begin unit=22 operation=deposit_full_precision
+phase_end unit=22 operation=deposit_full_precision elapsed_ns=475191185 succeeded=true
+checkpoint_complete unit=22 stream=6 stream_sections=2 native_state=true pending_or_staged=false
+boundary_cost unit=22 native_and_observer_ns=702177359 checkpoint_output_ns=2390987 inclusive_unit_ns=704568346
+phase_begin unit=23 operation=refine
+phase_end unit=23 operation=refine elapsed_ns=7332140 succeeded=true
+phase_begin unit=23 operation=prepare_joint_stream_section
+phase_end unit=23 operation=prepare_joint_stream_section elapsed_ns=113509863 succeeded=true
+phase_begin unit=23 operation=commit_joint_section
+phase_end unit=23 operation=commit_joint_section elapsed_ns=468620 succeeded=true
+phase_begin unit=23 operation=finish_emission_ACK
+phase_end unit=23 operation=finish_emission_ACK elapsed_ns=1052295 succeeded=true
+phase_begin unit=23 operation=actual_return_ACK
+phase_end unit=23 operation=actual_return_ACK elapsed_ns=1095916 succeeded=true
+phase_begin unit=23 operation=compare_actual
+phase_end unit=23 operation=compare_actual elapsed_ns=102437945 succeeded=true
+phase_begin unit=23 operation=deposit_full_precision
+phase_end unit=23 operation=deposit_full_precision elapsed_ns=588657444 succeeded=true
+checkpoint_complete unit=23 stream=6 stream_sections=3 native_state=true pending_or_staged=false
+boundary_cost unit=23 native_and_observer_ns=815772868 checkpoint_output_ns=2282624 inclusive_unit_ns=818055492
+phase_begin unit=24 operation=refine
+phase_end unit=24 operation=refine elapsed_ns=6871475 succeeded=true
+phase_begin unit=24 operation=prepare_joint_stream_section
+phase_end unit=24 operation=prepare_joint_stream_section elapsed_ns=113454989 succeeded=true
+phase_begin unit=24 operation=commit_joint_section
+phase_end unit=24 operation=commit_joint_section elapsed_ns=523853 succeeded=true
+phase_begin unit=24 operation=finish_emission_ACK
+phase_end unit=24 operation=finish_emission_ACK elapsed_ns=804299 succeeded=true
+phase_begin unit=24 operation=actual_return_ACK
+phase_end unit=24 operation=actual_return_ACK elapsed_ns=880052 succeeded=true
+phase_begin unit=24 operation=compare_actual
+phase_end unit=24 operation=compare_actual elapsed_ns=102816725 succeeded=true
+phase_begin unit=24 operation=deposit_full_precision
+phase_end unit=24 operation=deposit_full_precision elapsed_ns=599095408 succeeded=true
+checkpoint_complete unit=24 stream=6 stream_sections=4 native_state=true pending_or_staged=false
+boundary_cost unit=24 native_and_observer_ns=825774012 checkpoint_output_ns=2259089 inclusive_unit_ns=828033101
+phase_begin unit=25 operation=refine
+phase_end unit=25 operation=refine elapsed_ns=6434465 succeeded=true
+phase_begin unit=25 operation=prepare_joint_stream_section
+phase_end unit=25 operation=prepare_joint_stream_section elapsed_ns=112412993 succeeded=true
+phase_begin unit=25 operation=commit_joint_section
+phase_end unit=25 operation=commit_joint_section elapsed_ns=431029 succeeded=true
+phase_begin unit=25 operation=finish_emission_ACK
+phase_end unit=25 operation=finish_emission_ACK elapsed_ns=749056 succeeded=true
+phase_begin unit=25 operation=actual_return_ACK
+phase_end unit=25 operation=actual_return_ACK elapsed_ns=868029 succeeded=true
+phase_begin unit=25 operation=compare_actual
+phase_end unit=25 operation=compare_actual elapsed_ns=104376000 succeeded=true
+phase_begin unit=25 operation=deposit_full_precision
+phase_end unit=25 operation=deposit_full_precision elapsed_ns=597023205 succeeded=true
+checkpoint_complete unit=25 stream=7 stream_sections=1 native_state=true pending_or_staged=false
+boundary_cost unit=25 native_and_observer_ns=823617349 checkpoint_output_ns=2285619 inclusive_unit_ns=825902968
+phase_begin unit=26 operation=refine
+phase_end unit=26 operation=refine elapsed_ns=6744065 succeeded=true
+phase_begin unit=26 operation=prepare_joint_stream_section
+phase_end unit=26 operation=prepare_joint_stream_section elapsed_ns=114538491 succeeded=true
+phase_begin unit=26 operation=commit_joint_section
+phase_end unit=26 operation=commit_joint_section elapsed_ns=316925 succeeded=true
+phase_begin unit=26 operation=finish_emission_ACK
+phase_end unit=26 operation=finish_emission_ACK elapsed_ns=721754 succeeded=true
+phase_begin unit=26 operation=actual_return_ACK
+phase_end unit=26 operation=actual_return_ACK elapsed_ns=874191 succeeded=true
+phase_begin unit=26 operation=compare_actual
+phase_end unit=26 operation=compare_actual elapsed_ns=103863168 succeeded=true
+phase_begin unit=26 operation=deposit_full_precision
+phase_end unit=26 operation=deposit_full_precision elapsed_ns=584089731 succeeded=true
+checkpoint_complete unit=26 stream=7 stream_sections=2 native_state=true pending_or_staged=false
+boundary_cost unit=26 native_and_observer_ns=812305087 checkpoint_output_ns=2248470 inclusive_unit_ns=814553557
+phase_begin unit=27 operation=refine
+phase_end unit=27 operation=refine elapsed_ns=7108370 succeeded=true
+phase_begin unit=27 operation=prepare_joint_stream_section
+phase_end unit=27 operation=prepare_joint_stream_section elapsed_ns=113150135 succeeded=true
+phase_begin unit=27 operation=commit_joint_section
+phase_end unit=27 operation=commit_joint_section elapsed_ns=381015 succeeded=true
+phase_begin unit=27 operation=finish_emission_ACK
+phase_end unit=27 operation=finish_emission_ACK elapsed_ns=825800 succeeded=true
+phase_begin unit=27 operation=actual_return_ACK
+phase_end unit=27 operation=actual_return_ACK elapsed_ns=1119301 succeeded=true
+phase_begin unit=27 operation=compare_actual
+phase_end unit=27 operation=compare_actual elapsed_ns=104316878 succeeded=true
+phase_begin unit=27 operation=deposit_full_precision
+phase_end unit=27 operation=deposit_full_precision elapsed_ns=593236413 succeeded=true
+checkpoint_complete unit=27 stream=7 stream_sections=3 native_state=true pending_or_staged=false
+boundary_cost unit=27 native_and_observer_ns=821494958 checkpoint_output_ns=2331996 inclusive_unit_ns=823826954
+phase_begin unit=28 operation=refine
+phase_end unit=28 operation=refine elapsed_ns=6720772 succeeded=true
+phase_begin unit=28 operation=prepare_joint_stream_section
+phase_end unit=28 operation=prepare_joint_stream_section elapsed_ns=113753797 succeeded=true
+phase_begin unit=28 operation=commit_joint_section
+phase_end unit=28 operation=commit_joint_section elapsed_ns=318789 succeeded=true
+phase_begin unit=28 operation=finish_emission_ACK
+phase_end unit=28 operation=finish_emission_ACK elapsed_ns=719851 succeeded=true
+phase_begin unit=28 operation=actual_return_ACK
+phase_end unit=28 operation=actual_return_ACK elapsed_ns=865434 succeeded=true
+phase_begin unit=28 operation=compare_actual
+phase_end unit=28 operation=compare_actual elapsed_ns=103627144 succeeded=true
+phase_begin unit=28 operation=deposit_full_precision
+phase_end unit=28 operation=deposit_full_precision elapsed_ns=586823034 succeeded=true
+checkpoint_complete unit=28 stream=7 stream_sections=4 native_state=true pending_or_staged=false
+boundary_cost unit=28 native_and_observer_ns=813949563 checkpoint_output_ns=2580242 inclusive_unit_ns=816529805
+phase_begin unit=29 operation=refine
+phase_end unit=29 operation=refine elapsed_ns=7004595 succeeded=true
+phase_begin unit=29 operation=prepare_joint_stream_section
+phase_end unit=29 operation=prepare_joint_stream_section elapsed_ns=111328896 succeeded=true
+phase_begin unit=29 operation=commit_joint_section
+phase_end unit=29 operation=commit_joint_section elapsed_ns=392396 succeeded=true
+phase_begin unit=29 operation=finish_emission_ACK
+phase_end unit=29 operation=finish_emission_ACK elapsed_ns=624321 succeeded=true
+phase_begin unit=29 operation=actual_return_ACK
+phase_end unit=29 operation=actual_return_ACK elapsed_ns=854213 succeeded=true
+phase_begin unit=29 operation=compare_actual
+phase_end unit=29 operation=compare_actual elapsed_ns=101365760 succeeded=true
+phase_begin unit=29 operation=deposit_full_precision
+phase_end unit=29 operation=deposit_full_precision elapsed_ns=603308687 succeeded=true
+checkpoint_complete unit=29 stream=8 stream_sections=1 native_state=true pending_or_staged=false
+boundary_cost unit=29 native_and_observer_ns=826016463 checkpoint_output_ns=2514840 inclusive_unit_ns=828531303
+phase_begin unit=30 operation=refine
+phase_end unit=30 operation=refine elapsed_ns=7621542 succeeded=true
+phase_begin unit=30 operation=prepare_joint_stream_section
+phase_end unit=30 operation=prepare_joint_stream_section elapsed_ns=115108147 succeeded=true
+phase_begin unit=30 operation=commit_joint_section
+phase_end unit=30 operation=commit_joint_section elapsed_ns=528271 succeeded=true
+phase_begin unit=30 operation=finish_emission_ACK
+phase_end unit=30 operation=finish_emission_ACK elapsed_ns=828875 succeeded=true
+phase_begin unit=30 operation=actual_return_ACK
+phase_end unit=30 operation=actual_return_ACK elapsed_ns=883579 succeeded=true
+phase_begin unit=30 operation=compare_actual
+phase_end unit=30 operation=compare_actual elapsed_ns=102549430 succeeded=true
+phase_begin unit=30 operation=deposit_full_precision
+phase_end unit=30 operation=deposit_full_precision elapsed_ns=485792398 succeeded=true
+checkpoint_complete unit=30 stream=8 stream_sections=2 native_state=true pending_or_staged=false
+boundary_cost unit=30 native_and_observer_ns=714635836 checkpoint_output_ns=2314653 inclusive_unit_ns=716950489
+phase_begin unit=31 operation=refine
+phase_end unit=31 operation=refine elapsed_ns=6612970 succeeded=true
+phase_begin unit=31 operation=prepare_joint_stream_section
+phase_end unit=31 operation=prepare_joint_stream_section elapsed_ns=113176733 succeeded=true
+phase_begin unit=31 operation=commit_joint_section
+phase_end unit=31 operation=commit_joint_section elapsed_ns=303038 succeeded=true
+phase_begin unit=31 operation=finish_emission_ACK
+phase_end unit=31 operation=finish_emission_ACK elapsed_ns=645421 succeeded=true
+phase_begin unit=31 operation=actual_return_ACK
+phase_end unit=31 operation=actual_return_ACK elapsed_ns=865955 succeeded=true
+phase_begin unit=31 operation=compare_actual
+phase_end unit=31 operation=compare_actual elapsed_ns=103816678 succeeded=true
+phase_begin unit=31 operation=deposit_full_precision
+phase_end unit=31 operation=deposit_full_precision elapsed_ns=600217920 succeeded=true
+checkpoint_complete unit=31 stream=8 stream_sections=3 native_state=true pending_or_staged=false
+boundary_cost unit=31 native_and_observer_ns=826704395 checkpoint_output_ns=2347986 inclusive_unit_ns=829052381
+phase_begin unit=32 operation=refine
+phase_end unit=32 operation=refine elapsed_ns=7097389 succeeded=true
+phase_begin unit=32 operation=prepare_joint_stream_section
+phase_end unit=32 operation=prepare_joint_stream_section elapsed_ns=113322986 succeeded=true
+phase_begin unit=32 operation=commit_joint_section
+phase_end unit=32 operation=commit_joint_section elapsed_ns=312136 succeeded=true
+phase_begin unit=32 operation=finish_emission_ACK
+phase_end unit=32 operation=finish_emission_ACK elapsed_ns=701857 succeeded=true
+phase_begin unit=32 operation=actual_return_ACK
+phase_end unit=32 operation=actual_return_ACK elapsed_ns=869732 succeeded=true
+phase_begin unit=32 operation=compare_actual
+phase_end unit=32 operation=compare_actual elapsed_ns=102821250 succeeded=true
+phase_begin unit=32 operation=deposit_full_precision
+phase_end unit=32 operation=deposit_full_precision elapsed_ns=477346984 succeeded=true
+checkpoint_complete unit=32 stream=8 stream_sections=4 native_state=true pending_or_staged=false
+boundary_cost unit=32 native_and_observer_ns=703618825 checkpoint_output_ns=2370368 inclusive_unit_ns=705989193
+phase_begin unit=33 operation=refine
+phase_end unit=33 operation=refine elapsed_ns=6436698 succeeded=true
+phase_begin unit=33 operation=prepare_joint_stream_section
+phase_end unit=33 operation=prepare_joint_stream_section elapsed_ns=112337426 succeeded=true
+phase_begin unit=33 operation=commit_joint_section
+phase_end unit=33 operation=commit_joint_section elapsed_ns=336081 succeeded=true
+phase_begin unit=33 operation=finish_emission_ACK
+phase_end unit=33 operation=finish_emission_ACK elapsed_ns=828174 succeeded=true
+phase_begin unit=33 operation=actual_return_ACK
+phase_end unit=33 operation=actual_return_ACK elapsed_ns=951856 succeeded=true
+phase_begin unit=33 operation=compare_actual
+phase_end unit=33 operation=compare_actual elapsed_ns=103476970 succeeded=true
+phase_begin unit=33 operation=deposit_full_precision
+phase_end unit=33 operation=deposit_full_precision elapsed_ns=600811228 succeeded=true
+checkpoint_complete unit=33 stream=9 stream_sections=1 native_state=true pending_or_staged=false
+boundary_cost unit=33 native_and_observer_ns=826370901 checkpoint_output_ns=2327257 inclusive_unit_ns=828698158
+phase_begin unit=34 operation=refine
+phase_end unit=34 operation=refine elapsed_ns=7059277 succeeded=true
+phase_begin unit=34 operation=prepare_joint_stream_section
+phase_end unit=34 operation=prepare_joint_stream_section elapsed_ns=112891475 succeeded=true
+phase_begin unit=34 operation=commit_joint_section
+phase_end unit=34 operation=commit_joint_section elapsed_ns=318147 succeeded=true
+phase_begin unit=34 operation=finish_emission_ACK
+phase_end unit=34 operation=finish_emission_ACK elapsed_ns=770165 succeeded=true
+phase_begin unit=34 operation=actual_return_ACK
+phase_end unit=34 operation=actual_return_ACK elapsed_ns=913765 succeeded=true
+phase_begin unit=34 operation=compare_actual
+phase_end unit=34 operation=compare_actual elapsed_ns=105181958 succeeded=true
+phase_begin unit=34 operation=deposit_full_precision
+phase_end unit=34 operation=deposit_full_precision elapsed_ns=480807645 succeeded=true
+checkpoint_complete unit=34 stream=9 stream_sections=2 native_state=true pending_or_staged=false
+boundary_cost unit=34 native_and_observer_ns=709055159 checkpoint_output_ns=2364497 inclusive_unit_ns=711419656
+phase_begin unit=35 operation=refine
+phase_end unit=35 operation=refine elapsed_ns=6756919 succeeded=true
+phase_begin unit=35 operation=prepare_joint_stream_section
+phase_end unit=35 operation=prepare_joint_stream_section elapsed_ns=113244778 succeeded=true
+phase_begin unit=35 operation=commit_joint_section
+phase_end unit=35 operation=commit_joint_section elapsed_ns=390663 succeeded=true
+phase_begin unit=35 operation=finish_emission_ACK
+phase_end unit=35 operation=finish_emission_ACK elapsed_ns=855064 succeeded=true
+phase_begin unit=35 operation=actual_return_ACK
+phase_end unit=35 operation=actual_return_ACK elapsed_ns=961414 succeeded=true
+phase_begin unit=35 operation=compare_actual
+phase_end unit=35 operation=compare_actual elapsed_ns=105772676 succeeded=true
+phase_begin unit=35 operation=deposit_full_precision
+phase_end unit=35 operation=deposit_full_precision elapsed_ns=601949587 succeeded=true
+checkpoint_complete unit=35 stream=9 stream_sections=3 native_state=true pending_or_staged=false
+boundary_cost unit=35 native_and_observer_ns=831069258 checkpoint_output_ns=2351042 inclusive_unit_ns=833420300
+phase_begin unit=36 operation=refine
+phase_end unit=36 operation=refine elapsed_ns=6874290 succeeded=true
+phase_begin unit=36 operation=prepare_joint_stream_section
+phase_end unit=36 operation=prepare_joint_stream_section elapsed_ns=116845064 succeeded=true
+phase_begin unit=36 operation=commit_joint_section
+phase_end unit=36 operation=commit_joint_section elapsed_ns=395101 succeeded=true
+phase_begin unit=36 operation=finish_emission_ACK
+phase_end unit=36 operation=finish_emission_ACK elapsed_ns=807766 succeeded=true
+phase_begin unit=36 operation=actual_return_ACK
+phase_end unit=36 operation=actual_return_ACK elapsed_ns=869752 succeeded=true
+phase_begin unit=36 operation=compare_actual
+phase_end unit=36 operation=compare_actual elapsed_ns=104975210 succeeded=true
+phase_begin unit=36 operation=deposit_full_precision
+phase_end unit=36 operation=deposit_full_precision elapsed_ns=472661281 succeeded=true
+checkpoint_complete unit=36 stream=9 stream_sections=4 native_state=true pending_or_staged=false
+boundary_cost unit=36 native_and_observer_ns=704716309 checkpoint_output_ns=2327047 inclusive_unit_ns=707043356
+phase_begin unit=37 operation=refine
+phase_end unit=37 operation=refine elapsed_ns=7404995 succeeded=true
+phase_begin unit=37 operation=prepare_joint_stream_section
+phase_end unit=37 operation=prepare_joint_stream_section elapsed_ns=114648972 succeeded=true
+phase_begin unit=37 operation=commit_joint_section
+phase_end unit=37 operation=commit_joint_section elapsed_ns=342522 succeeded=true
+phase_begin unit=37 operation=finish_emission_ACK
+phase_end unit=37 operation=finish_emission_ACK elapsed_ns=674726 succeeded=true
+phase_begin unit=37 operation=actual_return_ACK
+phase_end unit=37 operation=actual_return_ACK elapsed_ns=865244 succeeded=true
+phase_begin unit=37 operation=compare_actual
+phase_end unit=37 operation=compare_actual elapsed_ns=103437313 succeeded=true
+phase_begin unit=37 operation=deposit_full_precision
+phase_end unit=37 operation=deposit_full_precision elapsed_ns=596421498 succeeded=true
+checkpoint_complete unit=37 stream=10 stream_sections=1 native_state=true pending_or_staged=false
+boundary_cost unit=37 native_and_observer_ns=824988620 checkpoint_output_ns=2404342 inclusive_unit_ns=827392962
+phase_begin unit=38 operation=refine
+phase_end unit=38 operation=refine elapsed_ns=7714186 succeeded=true
+phase_begin unit=38 operation=prepare_joint_stream_section
+phase_end unit=38 operation=prepare_joint_stream_section elapsed_ns=114197323 succeeded=true
+phase_begin unit=38 operation=commit_joint_section
+phase_end unit=38 operation=commit_joint_section elapsed_ns=306085 succeeded=true
+phase_begin unit=38 operation=finish_emission_ACK
+phase_end unit=38 operation=finish_emission_ACK elapsed_ns=672161 succeeded=true
+phase_begin unit=38 operation=actual_return_ACK
+phase_end unit=38 operation=actual_return_ACK elapsed_ns=867658 succeeded=true
+phase_begin unit=38 operation=compare_actual
+phase_end unit=38 operation=compare_actual elapsed_ns=103235814 succeeded=true
+phase_begin unit=38 operation=deposit_full_precision
+phase_end unit=38 operation=deposit_full_precision elapsed_ns=477705202 succeeded=true
+checkpoint_complete unit=38 stream=10 stream_sections=2 native_state=true pending_or_staged=false
+boundary_cost unit=38 native_and_observer_ns=705909542 checkpoint_output_ns=2607082 inclusive_unit_ns=708516624
+phase_begin unit=39 operation=refine
+phase_end unit=39 operation=refine elapsed_ns=6751600 succeeded=true
+phase_begin unit=39 operation=prepare_joint_stream_section
+phase_end unit=39 operation=prepare_joint_stream_section elapsed_ns=113199871 succeeded=true
+phase_begin unit=39 operation=commit_joint_section
+phase_end unit=39 operation=commit_joint_section elapsed_ns=380334 succeeded=true
+phase_begin unit=39 operation=finish_emission_ACK
+phase_end unit=39 operation=finish_emission_ACK elapsed_ns=803858 succeeded=true
+phase_begin unit=39 operation=actual_return_ACK
+phase_end unit=39 operation=actual_return_ACK elapsed_ns=966133 succeeded=true
+phase_begin unit=39 operation=compare_actual
+phase_end unit=39 operation=compare_actual elapsed_ns=105606642 succeeded=true
+phase_begin unit=39 operation=deposit_full_precision
+phase_end unit=39 operation=deposit_full_precision elapsed_ns=595456290 succeeded=true
+checkpoint_complete unit=39 stream=10 stream_sections=3 native_state=true pending_or_staged=false
+boundary_cost unit=39 native_and_observer_ns=824369840 checkpoint_output_ns=2301799 inclusive_unit_ns=826671639
+phase_begin unit=40 operation=refine
+phase_end unit=40 operation=refine elapsed_ns=7028820 succeeded=true
+phase_begin unit=40 operation=prepare_joint_stream_section
+phase_end unit=40 operation=prepare_joint_stream_section elapsed_ns=112010789 succeeded=true
+phase_begin unit=40 operation=commit_joint_section
+phase_end unit=40 operation=commit_joint_section elapsed_ns=334217 succeeded=true
+phase_begin unit=40 operation=finish_emission_ACK
+phase_end unit=40 operation=finish_emission_ACK elapsed_ns=837101 succeeded=true
+phase_begin unit=40 operation=actual_return_ACK
+phase_end unit=40 operation=actual_return_ACK elapsed_ns=973647 succeeded=true
+phase_begin unit=40 operation=compare_actual
+phase_end unit=40 operation=compare_actual elapsed_ns=107340145 succeeded=true
+phase_begin unit=40 operation=deposit_full_precision
+phase_end unit=40 operation=deposit_full_precision elapsed_ns=598048972 succeeded=true
+checkpoint_complete unit=40 stream=10 stream_sections=4 native_state=true pending_or_staged=false
+boundary_cost unit=40 native_and_observer_ns=827783642 checkpoint_output_ns=2433677 inclusive_unit_ns=830217319
+phase_begin unit=41 operation=refine
+phase_end unit=41 operation=refine elapsed_ns=7547734 succeeded=true
+phase_begin unit=41 operation=prepare_joint_stream_section
+phase_end unit=41 operation=prepare_joint_stream_section elapsed_ns=115067565 succeeded=true
+phase_begin unit=41 operation=commit_joint_section
+phase_end unit=41 operation=commit_joint_section elapsed_ns=391995 succeeded=true
+phase_begin unit=41 operation=finish_emission_ACK
+phase_end unit=41 operation=finish_emission_ACK elapsed_ns=810160 succeeded=true
+phase_begin unit=41 operation=actual_return_ACK
+phase_end unit=41 operation=actual_return_ACK elapsed_ns=1108610 succeeded=true
+phase_begin unit=41 operation=compare_actual
+phase_end unit=41 operation=compare_actual elapsed_ns=107577029 succeeded=true
+phase_begin unit=41 operation=deposit_full_precision
+phase_end unit=41 operation=deposit_full_precision elapsed_ns=597287760 succeeded=true
+checkpoint_complete unit=41 stream=11 stream_sections=1 native_state=true pending_or_staged=false
+boundary_cost unit=41 native_and_observer_ns=830924831 checkpoint_output_ns=2237429 inclusive_unit_ns=833162260
+phase_begin unit=42 operation=refine
+phase_end unit=42 operation=refine elapsed_ns=6712265 succeeded=true
+phase_begin unit=42 operation=prepare_joint_stream_section
+phase_end unit=42 operation=prepare_joint_stream_section elapsed_ns=113251757 succeeded=true
+phase_begin unit=42 operation=commit_joint_section
+phase_end unit=42 operation=commit_joint_section elapsed_ns=305533 succeeded=true
+phase_begin unit=42 operation=finish_emission_ACK
+phase_end unit=42 operation=finish_emission_ACK elapsed_ns=666821 succeeded=true
+phase_begin unit=42 operation=actual_return_ACK
+phase_end unit=42 operation=actual_return_ACK elapsed_ns=863410 succeeded=true
+phase_begin unit=42 operation=compare_actual
+phase_end unit=42 operation=compare_actual elapsed_ns=103565100 succeeded=true
+phase_begin unit=42 operation=deposit_full_precision
+phase_end unit=42 operation=deposit_full_precision elapsed_ns=603385580 succeeded=true
+checkpoint_complete unit=42 stream=11 stream_sections=2 native_state=true pending_or_staged=false
+boundary_cost unit=42 native_and_observer_ns=829900485 checkpoint_output_ns=2297141 inclusive_unit_ns=832197626
+phase_begin unit=43 operation=refine
+phase_end unit=43 operation=refine elapsed_ns=6549951 succeeded=true
+phase_begin unit=43 operation=prepare_joint_stream_section
+phase_end unit=43 operation=prepare_joint_stream_section elapsed_ns=114182863 succeeded=true
+phase_begin unit=43 operation=commit_joint_section
+phase_end unit=43 operation=commit_joint_section elapsed_ns=304101 succeeded=true
+phase_begin unit=43 operation=finish_emission_ACK
+phase_end unit=43 operation=finish_emission_ACK elapsed_ns=678804 succeeded=true
+phase_begin unit=43 operation=actual_return_ACK
+phase_end unit=43 operation=actual_return_ACK elapsed_ns=869031 succeeded=true
+phase_begin unit=43 operation=compare_actual
+phase_end unit=43 operation=compare_actual elapsed_ns=103102821 succeeded=true
+phase_begin unit=43 operation=deposit_full_precision
+phase_end unit=43 operation=deposit_full_precision elapsed_ns=602458067 succeeded=true
+checkpoint_complete unit=43 stream=11 stream_sections=3 native_state=true pending_or_staged=false
+boundary_cost unit=43 native_and_observer_ns=829303440 checkpoint_output_ns=2298473 inclusive_unit_ns=831601913
+phase_begin unit=44 operation=refine
+phase_end unit=44 operation=refine elapsed_ns=7610381 succeeded=true
+phase_begin unit=44 operation=prepare_joint_stream_section
+phase_end unit=44 operation=prepare_joint_stream_section elapsed_ns=114477626 succeeded=true
+phase_begin unit=44 operation=commit_joint_section
+phase_end unit=44 operation=commit_joint_section elapsed_ns=307157 succeeded=true
+phase_begin unit=44 operation=finish_emission_ACK
+phase_end unit=44 operation=finish_emission_ACK elapsed_ns=673383 succeeded=true
+phase_begin unit=44 operation=actual_return_ACK
+phase_end unit=44 operation=actual_return_ACK elapsed_ns=864371 succeeded=true
+phase_begin unit=44 operation=compare_actual
+phase_end unit=44 operation=compare_actual elapsed_ns=102138742 succeeded=true
+phase_begin unit=44 operation=deposit_full_precision
+phase_end unit=44 operation=deposit_full_precision elapsed_ns=594272443 succeeded=true
+checkpoint_complete unit=44 stream=11 stream_sections=4 native_state=true pending_or_staged=false
+boundary_cost unit=44 native_and_observer_ns=821516513 checkpoint_output_ns=2337877 inclusive_unit_ns=823854390
+phase_begin unit=45 operation=refine
+phase_end unit=45 operation=refine elapsed_ns=6631884 succeeded=true
+phase_begin unit=45 operation=prepare_joint_stream_section
+phase_end unit=45 operation=prepare_joint_stream_section elapsed_ns=112372194 succeeded=true
+phase_begin unit=45 operation=commit_joint_section
+phase_end unit=45 operation=commit_joint_section elapsed_ns=418645 succeeded=true
+phase_begin unit=45 operation=finish_emission_ACK
+phase_end unit=45 operation=finish_emission_ACK elapsed_ns=663104 succeeded=true
+phase_begin unit=45 operation=actual_return_ACK
+phase_end unit=45 operation=actual_return_ACK elapsed_ns=865263 succeeded=true
+phase_begin unit=45 operation=compare_actual
+phase_end unit=45 operation=compare_actual elapsed_ns=105762171 succeeded=true
+phase_begin unit=45 operation=deposit_full_precision
+phase_end unit=45 operation=deposit_full_precision elapsed_ns=602067457 succeeded=true
+checkpoint_complete unit=45 stream=12 stream_sections=1 native_state=true pending_or_staged=false
+boundary_cost unit=45 native_and_observer_ns=830110835 checkpoint_output_ns=2370969 inclusive_unit_ns=832481804
+phase_begin unit=46 operation=refine
+phase_end unit=46 operation=refine elapsed_ns=7294147 succeeded=true
+phase_begin unit=46 operation=prepare_joint_stream_section
+phase_end unit=46 operation=prepare_joint_stream_section elapsed_ns=114233126 succeeded=true
+phase_begin unit=46 operation=commit_joint_section
+phase_end unit=46 operation=commit_joint_section elapsed_ns=406723 succeeded=true
+phase_begin unit=46 operation=finish_emission_ACK
+phase_end unit=46 operation=finish_emission_ACK elapsed_ns=851929 succeeded=true
+phase_begin unit=46 operation=actual_return_ACK
+phase_end unit=46 operation=actual_return_ACK elapsed_ns=921068 succeeded=true
+phase_begin unit=46 operation=compare_actual
+phase_end unit=46 operation=compare_actual elapsed_ns=126629126 succeeded=true
+phase_begin unit=46 operation=deposit_full_precision
+phase_end unit=46 operation=deposit_full_precision elapsed_ns=620573819 succeeded=true
+checkpoint_complete unit=46 stream=12 stream_sections=2 native_state=true pending_or_staged=false
+boundary_cost unit=46 native_and_observer_ns=872363877 checkpoint_output_ns=2533624 inclusive_unit_ns=874897501
+phase_begin unit=47 operation=refine
+phase_end unit=47 operation=refine elapsed_ns=7021405 succeeded=true
+phase_begin unit=47 operation=prepare_joint_stream_section
+phase_end unit=47 operation=prepare_joint_stream_section elapsed_ns=116967767 succeeded=true
+phase_begin unit=47 operation=commit_joint_section
+phase_end unit=47 operation=commit_joint_section elapsed_ns=393608 succeeded=true
+phase_begin unit=47 operation=finish_emission_ACK
+phase_end unit=47 operation=finish_emission_ACK elapsed_ns=912132 succeeded=true
+phase_begin unit=47 operation=actual_return_ACK
+phase_end unit=47 operation=actual_return_ACK elapsed_ns=908805 succeeded=true
+phase_begin unit=47 operation=compare_actual
+phase_end unit=47 operation=compare_actual elapsed_ns=125843652 succeeded=true
+phase_begin unit=47 operation=deposit_full_precision
+phase_end unit=47 operation=deposit_full_precision elapsed_ns=593110912 succeeded=true
+checkpoint_complete unit=47 stream=12 stream_sections=3 native_state=true pending_or_staged=false
+boundary_cost unit=47 native_and_observer_ns=846453964 checkpoint_output_ns=2316296 inclusive_unit_ns=848770260
+phase_begin unit=48 operation=refine
+phase_end unit=48 operation=refine elapsed_ns=7470838 succeeded=true
+phase_begin unit=48 operation=prepare_joint_stream_section
+phase_end unit=48 operation=prepare_joint_stream_section elapsed_ns=126989181 succeeded=true
+phase_begin unit=48 operation=commit_joint_section
+phase_end unit=48 operation=commit_joint_section elapsed_ns=303149 succeeded=true
+phase_begin unit=48 operation=finish_emission_ACK
+phase_end unit=48 operation=finish_emission_ACK elapsed_ns=651573 succeeded=true
+phase_begin unit=48 operation=actual_return_ACK
+phase_end unit=48 operation=actual_return_ACK elapsed_ns=861767 succeeded=true
+phase_begin unit=48 operation=compare_actual
+phase_end unit=48 operation=compare_actual elapsed_ns=127921851 succeeded=true
+phase_begin unit=48 operation=deposit_full_precision
+phase_end unit=48 operation=deposit_full_precision elapsed_ns=638514518 succeeded=true
+checkpoint_complete unit=48 stream=12 stream_sections=4 native_state=true pending_or_staged=false
+boundary_cost unit=48 native_and_observer_ns=903999500 checkpoint_output_ns=2591022 inclusive_unit_ns=906590522
+phase_begin unit=49 operation=refine
+phase_end unit=49 operation=refine elapsed_ns=7717101 succeeded=true
+phase_begin unit=49 operation=prepare_joint_stream_section
+phase_end unit=49 operation=prepare_joint_stream_section elapsed_ns=129883521 succeeded=true
+phase_begin unit=49 operation=commit_joint_section
+phase_end unit=49 operation=commit_joint_section elapsed_ns=326272 succeeded=true
+phase_begin unit=49 operation=finish_emission_ACK
+phase_end unit=49 operation=finish_emission_ACK elapsed_ns=735620 succeeded=true
+phase_begin unit=49 operation=actual_return_ACK
+phase_end unit=49 operation=actual_return_ACK elapsed_ns=887926 succeeded=true
+phase_begin unit=49 operation=compare_actual
+phase_end unit=49 operation=compare_actual elapsed_ns=127592512 succeeded=true
+phase_begin unit=49 operation=deposit_full_precision
+phase_end unit=49 operation=deposit_full_precision elapsed_ns=702011963 succeeded=true
+checkpoint_complete unit=49 stream=13 stream_sections=1 native_state=true pending_or_staged=false
+boundary_cost unit=49 native_and_observer_ns=970616549 checkpoint_output_ns=2529596 inclusive_unit_ns=973146145
+declared_boundary_stop complete_sections=49 recoverable_checkpoint=true

@@ -1,0 +1,34 @@
+restored_boundary completed_sections=2 stream=1 stream_sections=2 actual_source_prefix_replay=false native_occurrence_reissued=true
+phase_begin unit=3 operation=refine
+phase_end unit=3 operation=refine elapsed_ns=6529858 succeeded=true
+phase_begin unit=3 operation=prepare_joint_stream_section
+phase_end unit=3 operation=prepare_joint_stream_section elapsed_ns=107048907 succeeded=true
+phase_begin unit=3 operation=commit_joint_section
+phase_end unit=3 operation=commit_joint_section elapsed_ns=316873 succeeded=true
+phase_begin unit=3 operation=finish_emission_ACK
+phase_end unit=3 operation=finish_emission_ACK elapsed_ns=629780 succeeded=true
+phase_begin unit=3 operation=actual_return_ACK
+phase_end unit=3 operation=actual_return_ACK elapsed_ns=793216 succeeded=true
+phase_begin unit=3 operation=compare_actual
+phase_end unit=3 operation=compare_actual elapsed_ns=126223272 succeeded=true
+phase_begin unit=3 operation=deposit_full_precision
+phase_end unit=3 operation=deposit_full_precision elapsed_ns=500789906 succeeded=true
+checkpoint_complete unit=3 stream=1 stream_sections=3 native_state=true pending_or_staged=false
+boundary_cost unit=3 native_and_observer_ns=743574908 checkpoint_output_ns=2188518 inclusive_unit_ns=745763426
+phase_begin unit=4 operation=refine
+phase_end unit=4 operation=refine elapsed_ns=6870466 succeeded=true
+phase_begin unit=4 operation=prepare_joint_stream_section
+phase_end unit=4 operation=prepare_joint_stream_section elapsed_ns=113819014 succeeded=true
+phase_begin unit=4 operation=commit_joint_section
+phase_end unit=4 operation=commit_joint_section elapsed_ns=298729 succeeded=true
+phase_begin unit=4 operation=finish_emission_ACK
+phase_end unit=4 operation=finish_emission_ACK elapsed_ns=599773 succeeded=true
+phase_begin unit=4 operation=actual_return_ACK
+phase_end unit=4 operation=actual_return_ACK elapsed_ns=821458 succeeded=true
+phase_begin unit=4 operation=compare_actual
+phase_end unit=4 operation=compare_actual elapsed_ns=120685012 succeeded=true
+phase_begin unit=4 operation=deposit_full_precision
+phase_end unit=4 operation=deposit_full_precision elapsed_ns=675580854 succeeded=true
+checkpoint_complete unit=4 stream=1 stream_sections=4 native_state=true pending_or_staged=false
+boundary_cost unit=4 native_and_observer_ns=919866227 checkpoint_output_ns=1929113 inclusive_unit_ns=921795340
+declared_boundary_stop complete_sections=4 recoverable_checkpoint=true

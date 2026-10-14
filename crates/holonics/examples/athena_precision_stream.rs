@@ -7,9 +7,9 @@ use holonics::geometry::{RatVec3, screw::ScrewGenerator};
 use holonics::hnn::constitution::FactorGradient;
 use holonics::hnn::constitution::coarsening::{
     ReceivingPrecisionActionFamily, ReceivingPrecisionCell, ReceivingPrecisionFamily,
-    ReceivingPrecisionScanBudget,
+    ReceivingPrecisionProgress, ReceivingPrecisionScanBudget,
 };
-use holonics::hnn::constitution::{Lattice, Locus, gamma_length};
+use holonics::hnn::constitution::{ContinuingState, Lattice, Locus, gamma_length, text_residue};
 use holonics::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
 use holonics::hnn::field::{
     ConstitutionRead, ContactDeclaration, CribDeclaration, ReceiverDeclaration,
@@ -22,7 +22,7 @@ use holonics::hnn::{
 };
 use holonics::ratio::{Rat, integer, rat};
 use num_traits::{Signed, Zero};
-use std::{env, fs, time::Instant};
+use std::{env, fs, sync::Arc, time::Instant};
 
 fn field() -> Field {
     let ring = |lock| RingDeclaration {
@@ -259,6 +259,206 @@ fn keep_reading(
     Ok(())
 }
 
+// A single exterior source cursor and output-codec residue accompany the whole
+// native safe-boundary state. No previous arrival is replayed on restoration.
+struct BoundaryCheckpoint {
+    stream: usize,
+    section: usize,
+    complete: usize,
+    seed_bits: usize,
+    pair_sections: usize,
+    released: usize,
+    held: usize,
+    decoded: Vec<u8>,
+    residue: Vec<usize>,
+    fragments: Vec<(usize, Vec<usize>)>,
+    state: ContinuingState,
+}
+
+fn source_binding(streams: &[(Vec<u8>, usize, usize)]) -> String {
+    let mut text = format!("sources {}\n", streams.len());
+    for (bytes, seed, sections) in streams {
+        // Existing exact text residue is an exterior consistency binding here;
+        // private file identity and payload never enter a native prediction.
+        text.push_str(&format!(
+            "source {seed} {sections} {} {:x}\n",
+            bytes.len(),
+            text_residue(&format!("{bytes:02x?}"))
+        ));
+    }
+    text
+}
+
+#[allow(
+    clippy::disallowed_methods,
+    reason = "one atomically replaced exterior checkpoint contains native safe-boundary state and source cursor; file operations are outside native laws"
+)]
+fn save_boundary(
+    path: &str,
+    checkpoint: &BoundaryCheckpoint,
+    binding: &str,
+    withhold: bool,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let mut text = format!(
+        "athena-source-boundary 1\nwithheld {}\ncursor {} {} {} {} {} {} {}\n",
+        usize::from(withhold),
+        checkpoint.stream,
+        checkpoint.section,
+        checkpoint.complete,
+        checkpoint.seed_bits,
+        checkpoint.pair_sections,
+        checkpoint.released,
+        checkpoint.held
+    );
+    text.push_str(binding);
+    text.push_str(&format!(
+        "decoded {}\n",
+        checkpoint
+            .decoded
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect::<Vec<_>>()
+            .join(" ")
+    ));
+    text.push_str(&format!(
+        "residue {}\n",
+        checkpoint
+            .residue
+            .iter()
+            .map(usize::to_string)
+            .collect::<Vec<_>>()
+            .join(" ")
+    ));
+    text.push_str(&format!("fragments {}\n", checkpoint.fragments.len()));
+    for (unit, bits) in &checkpoint.fragments {
+        text.push_str(&format!(
+            "fragment {unit} {}\n",
+            bits.iter()
+                .map(usize::to_string)
+                .collect::<Vec<_>>()
+                .join(" ")
+        ));
+    }
+    text.push_str("NATIVE_STATE\n");
+    text.push_str(&checkpoint.state.to_text());
+    let temporary = format!("{path}.new");
+    fs::write(&temporary, text)?;
+    fs::rename(&temporary, path)?;
+    Ok(())
+}
+
+#[allow(
+    clippy::disallowed_methods,
+    reason = "exterior checkpoint decoding delegates native state validation to ContinuingState and mount_continued"
+)]
+fn load_boundary(
+    path: &str,
+    binding: &str,
+    withhold: bool,
+) -> Result<BoundaryCheckpoint, Box<dyn std::error::Error>> {
+    let text = fs::read_to_string(path)?;
+    let (header, native) = text
+        .split_once("NATIVE_STATE\n")
+        .ok_or("checkpoint has no complete native state")?;
+    let mut lines = header.lines();
+    if lines.next() != Some("athena-source-boundary 1")
+        || lines.next() != Some(format!("withheld {}", usize::from(withhold)).as_str())
+    {
+        return Err("checkpoint version or publication arm differs".into());
+    }
+    let cursor = lines
+        .next()
+        .ok_or("checkpoint has no cursor")?
+        .strip_prefix("cursor ")
+        .ok_or("invalid checkpoint cursor")?
+        .split_whitespace()
+        .map(str::parse::<usize>)
+        .collect::<Result<Vec<_>, _>>()?;
+    if cursor.len() != 7 {
+        return Err("incomplete checkpoint cursor".into());
+    }
+    for expected in binding.lines() {
+        if lines.next() != Some(expected) {
+            return Err("checkpoint actual source bindings differ".into());
+        }
+    }
+    let decoded = lines
+        .next()
+        .ok_or("missing decoded boundary")?
+        .strip_prefix("decoded ")
+        .ok_or("invalid decoded boundary")?
+        .split_whitespace()
+        .map(|hex| u8::from_str_radix(hex, 16))
+        .collect::<Result<Vec<_>, _>>()?;
+    let residue = lines
+        .next()
+        .ok_or("missing boundary residue")?
+        .strip_prefix("residue ")
+        .ok_or("invalid boundary residue")?
+        .split_whitespace()
+        .map(str::parse::<usize>)
+        .collect::<Result<Vec<_>, _>>()?;
+    let count = lines
+        .next()
+        .ok_or("missing fragments")?
+        .strip_prefix("fragments ")
+        .ok_or("invalid fragments")?
+        .parse::<usize>()?;
+    let mut fragments = Vec::new();
+    for _ in 0..count {
+        let row = lines
+            .next()
+            .ok_or("missing fragment")?
+            .strip_prefix("fragment ")
+            .ok_or("invalid fragment")?
+            .split_whitespace()
+            .map(str::parse::<usize>)
+            .collect::<Result<Vec<_>, _>>()?;
+        if row.is_empty() {
+            return Err("invalid empty fragment".into());
+        }
+        fragments.push((row[0], row[1..].to_vec()));
+    }
+    if lines.next().is_some()
+        || residue.len() >= u8::BITS as usize
+        || residue.iter().any(|&bit| bit > 1)
+        || fragments
+            .iter()
+            .any(|(_, bits)| bits.len() >= u8::BITS as usize || bits.iter().any(|&bit| bit > 1))
+    {
+        return Err("invalid complete boundary codec residue".into());
+    }
+    Ok(BoundaryCheckpoint {
+        stream: cursor[0],
+        section: cursor[1],
+        complete: cursor[2],
+        seed_bits: cursor[3],
+        pair_sections: cursor[4],
+        released: cursor[5],
+        held: cursor[6],
+        decoded,
+        residue,
+        fragments,
+        state: ContinuingState::from_text(native)?,
+    })
+}
+
+fn measured<T>(
+    unit: usize,
+    name: &str,
+    action: impl FnOnce() -> Result<T, HnnError>,
+) -> Result<T, HnnError> {
+    let start = Instant::now();
+    eprintln!("phase_begin unit={unit} operation={name}");
+    let result = action();
+    eprintln!(
+        "phase_end unit={unit} operation={name} elapsed_ns={} succeeded={}",
+        start.elapsed().as_nanos(),
+        result.is_ok()
+    );
+    result
+}
+
 #[allow(
     clippy::disallowed_methods,
     reason = "the exterior byte consumer admits files at its boundary; the native source/deposition laws receive typed cells only"
@@ -271,6 +471,25 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let seed_bytes = args[1].parse::<usize>()?;
     let sections = args[2].parse::<usize>()?;
     let withhold = args.iter().any(|s| s == "--withhold");
+    let path_flag = |name: &str| -> Result<Option<&str>, Box<dyn std::error::Error>> {
+        args.iter()
+            .position(|s| s == name)
+            .map(|at| {
+                args.get(at + 1)
+                    .map(String::as_str)
+                    .ok_or_else(|| "missing checkpoint path".into())
+            })
+            .transpose()
+    };
+    let checkpoint_path = path_flag("--checkpoint")?;
+    let resume_path = path_flag("--resume-checkpoint")?;
+    let trace_unit = path_flag("--trace-unit")?
+        .map(str::parse::<usize>)
+        .transpose()?;
+    let stop_after = path_flag("--stop-after-sections")?
+        .map(str::parse::<usize>)
+        .transpose()?;
+
     let private = args.iter().any(|s| s == "--private-input");
     let output = args
         .iter()
@@ -335,12 +554,26 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             .parse::<usize>()?;
         streams.push((fs::read(path)?, seed, sections));
     }
-    let mut resident = reference.mount_with(&field, &Current::at_rest(&field), theta)?;
+    let binding = source_binding(&streams);
+    let mut resumed = resume_path
+        .map(|path| load_boundary(path, &binding, withhold))
+        .transpose()?;
+    let mut resident = if let Some(saved) = &resumed {
+        reference.mount_continued(&field, &Current::at_rest(&field), theta, &saved.state)?
+    } else {
+        reference.mount_with(&field, &Current::at_rest(&field), theta)?
+    };
+    let phases = resident
+        .admitted()
+        .iter()
+        .find(|p| p.ring() == phases.ring())
+        .cloned()
+        .ok_or("restored boundary lost its admitted receiver")?;
+
     let mut moment = None;
     let mut complete_sections = 0;
     let mut entered_seed_bits = 0;
-    let initial_pair = resident
-        .constitution()
+    let initial_pair = Constitution::initial(&field, 1 << 40)?
         .pair_port(0, 1)
         .ok_or("missing pair material")?
         .clone();
@@ -350,8 +583,60 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut reached_pair_sections = 0usize;
     let mut released = 0usize;
     let mut held = 0usize;
+    let (resume_stream, resume_section) = if let Some(saved) = resumed.take() {
+        if saved.stream >= streams.len()
+            || saved.section == 0
+            || saved.section > streams[saved.stream].2
+            || streams[..saved.stream].iter().map(|s| s.2).sum::<usize>() + saved.section
+                != saved.complete
+            || streams[..=saved.stream]
+                .iter()
+                .map(|s| s.1 * u8::BITS as usize)
+                .sum::<usize>()
+                != saved.seed_bits
+        {
+            return Err("checkpoint source cursor does not fit declared actual extent".into());
+        }
+        moment = Some(
+            resident
+                .moments()
+                .next()
+                .ok_or("checkpoint has no source moment")?,
+        );
+        complete_sections = saved.complete;
+        entered_seed_bits = saved.seed_bits;
+        reached_pair_sections = saved.pair_sections;
+        released = saved.released;
+        held = saved.held;
+        decoded = saved.decoded;
+        residue = saved.residue;
+        separated_residues = saved.fragments;
+        let expected = entered_seed_bits + phases.aperture() * (complete_sections + released);
+        if resident
+            .moment(moment.as_ref().unwrap())
+            .ok_or("checkpoint source lost")?
+            .cells()
+            != u64::try_from(expected)?
+        {
+            return Err(
+                "checkpoint actual/generated source extent differs from its native moment".into(),
+            );
+        }
+        println!(
+            "restored_boundary completed_sections={} stream={} stream_sections={} actual_source_prefix_replay=false native_occurrence_reissued=true",
+            complete_sections,
+            saved.stream + 1,
+            saved.section
+        );
+        (Some(saved.stream), saved.section)
+    } else {
+        (None, 0)
+    };
     for (stream, (bytes, seed_bytes, sections)) in streams.iter().enumerate() {
-        let source = bits(bytes);
+        if resume_stream.is_some_and(|previous| stream < previous) {
+            continue;
+        }
+
         let seed = seed_bytes
             .checked_mul(u8::BITS as usize)
             .ok_or("source extent overflow")?;
@@ -359,41 +644,71 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             .checked_mul(phases.aperture())
             .and_then(|n| seed.checked_add(n))
             .ok_or("workload extent overflow")?;
-        if seed == 0 || end > source.len() {
+        if seed == 0
+            || end
+                > bytes
+                    .len()
+                    .checked_mul(u8::BITS as usize)
+                    .ok_or("source extent overflow")?
+        {
             return Err("the declared workload exceeds the actual source".into());
         }
-        let seed_start = Instant::now();
-        moment = Some(enter_with(
-            &reference,
-            &mut resident,
-            moment,
-            &packet(&field, &entrance, &source[..seed]),
-        )?);
-        entered_seed_bits += seed;
-        println!(
-            "stream={} source_bytes={} seed_bits={} seed_ns={} sections={} native_family_responses=17 family_reads_per_section=2 publication={}",
-            stream + 1,
-            bytes.len(),
-            seed,
-            seed_start.elapsed().as_nanos(),
-            sections,
-            if withhold { "withheld" } else { "native" }
-        );
-        // Independent source products do not turn a leftover half-byte into a whole byte.
-        if !residue.is_empty() {
-            separated_residues.push((complete_sections, std::mem::take(&mut residue)));
+        // Only the declared exterior prefix enters the native passage. Avoid
+        // expanding the unread file tail into host-side bit coordinates.
+        let source = bits(&bytes[..end.div_ceil(u8::BITS as usize)]);
+        if resume_stream != Some(stream) {
+            let seed_start = Instant::now();
+            moment = Some(enter_with(
+                &reference,
+                &mut resident,
+                moment,
+                &packet(&field, &entrance, &source[..seed]),
+            )?);
+            entered_seed_bits += seed;
+            println!(
+                "stream={} source_bytes={} seed_bits={} seed_ns={} sections={} whole_partition_responses=17 generation_forward_words=33 refine_words=1 publication={}",
+                stream + 1,
+                bytes.len(),
+                seed,
+                seed_start.elapsed().as_nanos(),
+                sections,
+                if withhold { "withheld" } else { "native" }
+            );
+            // Independent source products do not turn a leftover half-byte into a whole byte.
+            if !residue.is_empty() {
+                separated_residues.push((complete_sections, std::mem::take(&mut residue)));
+            }
         }
         let moment = moment.as_ref().ok_or("source lost")?;
-        for actual_values in source[seed..end].chunks(phases.aperture()) {
+        let skip = if resume_stream == Some(stream) {
+            resume_section
+        } else {
+            0
+        };
+        for (section, actual_values) in source[seed..end]
+            .chunks(phases.aperture())
+            .enumerate()
+            .skip(skip)
+        {
             let start = Instant::now();
-            let pending = reference.refine(&mut resident, moment, &phases)?.0;
-            let prepared = reference.prepare_joint_stream_section(&resident, pending, &entrance)?;
+            let unit = complete_sections + 1;
+            let pending = measured(unit, "refine", || {
+                reference.refine(&mut resident, moment, &phases)
+            })?
+            .0;
+            let prepared = measured(unit, "prepare_joint_stream_section", || {
+                reference.prepare_joint_stream_section(&resident, pending, &entrance)
+            })?;
             let (precision, _) = precision_family(&reference, &resident, &field, pending, &phases);
             let support = prepared.family().support().len();
             let generated = prepared.family().emitted().map(<[usize]>::to_vec);
-            let commit = reference.commit_joint_section(&mut resident, prepared, &entrance)?;
+            let commit = measured(unit, "commit_joint_section", || {
+                reference.commit_joint_section(&mut resident, prepared, &entrance)
+            })?;
             if let Some(receipt) = commit.emission {
-                finish_emission(&reference, &mut resident, &entrance, pending, receipt)?;
+                measured(unit, "finish_emission_ACK", || {
+                    finish_emission(&reference, &mut resident, &entrance, pending, receipt)
+                })?;
                 released += 1;
                 residue.extend(generated.ok_or("emission has no complete native word")?);
                 while residue.len() >= u8::BITS as usize {
@@ -411,14 +726,18 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
             let actual = packet(&field, &entrance, actual_values);
-            actual_return(&reference, &mut resident, pending, &actual)?;
+            measured(unit, "actual_return_ACK", || {
+                actual_return(&reference, &mut resident, pending, &actual)
+            })?;
             if withhold {
                 // Withhold before comparison: no Arrived teaching path is left for a later close.
                 reference.discard(&mut resident, Handle::Pending(pending))?;
             } else {
                 let material = resident.constitution().clone();
                 let had_codec = material.receiving_precision_mesh(phases.ring()).is_some();
-                let (staged, comparison) = reference.compare(&mut resident, pending, &actual)?;
+                let (staged, comparison) = measured(unit, "compare_actual", || {
+                    reference.compare(&mut resident, pending, &actual)
+                })?;
                 let reached_pair = comparison.deposit.factors().iter().any(|step| {
                     matches!(&step.gradient, FactorGradient::PairPort {outputs,current,earlier,..}
                         if outputs.iter().chain(current).chain(earlier).flatten().any(|x|!x.is_zero()))
@@ -429,12 +748,37 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 let carry_before = resident.carried().cloned();
                 let handles_before = reference.read(&resident)?;
                 let state_before = format!("{resident:?}");
-                let returned = reference.deposit_with_receiving_precision(
-                    &mut resident,
-                    staged,
-                    &comparison,
-                    &precision,
-                )?;
+                let observation_start = Instant::now();
+                let returned = measured(unit, "deposit_full_precision", || {
+                    if trace_unit.is_some_and(|selected| selected == unit) {
+                        reference.deposit_with_receiving_precision_observed(&mut resident, staged, &comparison, &precision,
+                            Arc::new(move |progress: &ReceivingPrecisionProgress| {
+                                // Sparse exterior reporting preserves starts and actual counts;
+                                // nothing observed supplies a native branch or step control.
+                                if progress.previews < 16 || progress.previews.is_power_of_two()
+                                    || progress.certificate_passes.is_power_of_two() {
+                                    eprintln!("precision_progress unit={} elapsed_ns={} stage={} cell={:?} prior_moving={} previews={} passes={} row_products={} workspace_bits={} locus={:?} family={:?} exponent={:?} numerator_bits={:?} denominator_bits={:?}", unit, observation_start.elapsed().as_nanos(), progress.stage, progress.cell, progress.prior_moving, progress.previews, progress.certificate_passes, progress.row_products, progress.workspace_bits, progress.locus, progress.family, progress.step_exponent, progress.numerator_bits, progress.denominator_bits);
+                                }
+                            }))
+                    } else {
+                        reference.deposit_with_receiving_precision(
+                            &mut resident,
+                            staged,
+                            &comparison,
+                            &precision,
+                        )
+                    }
+                })?;
+                println!(
+                    "full_work unit={} previews={} candidates={} row_products={} workspace_bits={} setup_bits={} work_series={:?}",
+                    complete_sections + 1,
+                    returned.action.previews,
+                    returned.action.candidates.len(),
+                    returned.action.row_products,
+                    returned.action.workspace_bits,
+                    returned.action.setup_bits,
+                    returned.action.work_series
+                );
                 if let Some(publication) = returned.publication.as_ref() {
                     let selected = &returned.action.candidates[returned
                         .action
@@ -526,9 +870,52 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 resident.constitution().commit()
             );
             complete_sections += 1;
-            if unit_upper.is_some_and(|upper| elapsed_ns > upper) {
+            let boundary_started = Instant::now();
+            keep_reading(output, &decoded, &residue, &separated_residues, held)?;
+            if let Some(path) = checkpoint_path {
+                let state = resident.continuing_state(field.sources()[0])?;
+                save_boundary(
+                    path,
+                    &BoundaryCheckpoint {
+                        stream,
+                        section: section + 1,
+                        complete: complete_sections,
+                        seed_bits: entered_seed_bits,
+                        pair_sections: reached_pair_sections,
+                        released,
+                        held,
+                        decoded: decoded.clone(),
+                        residue: residue.clone(),
+                        fragments: separated_residues.clone(),
+                        state,
+                    },
+                    &binding,
+                    withhold,
+                )?;
+                println!(
+                    "checkpoint_complete unit={} stream={} stream_sections={} native_state=true pending_or_staged=false",
+                    complete_sections,
+                    stream + 1,
+                    section + 1
+                );
+            }
+            let boundary_io_ns = boundary_started.elapsed().as_nanos();
+            let inclusive_unit_ns = elapsed_ns + boundary_io_ns;
+            println!(
+                "boundary_cost unit={} native_and_observer_ns={} checkpoint_output_ns={} inclusive_unit_ns={}",
+                complete_sections, elapsed_ns, boundary_io_ns, inclusive_unit_ns
+            );
+            if unit_upper.is_some_and(|upper| inclusive_unit_ns > upper) {
                 keep_reading(output, &decoded, &residue, &separated_residues, held)?;
-                return Err(format!("incomplete: unit {complete_sections} measured {elapsed_ns} ns exceeds fixed per-unit projection {} ns", unit_upper.unwrap()).into());
+                return Err(format!("incomplete: unit {complete_sections} measured inclusive {inclusive_unit_ns} ns exceeds fixed per-unit projection {} ns", unit_upper.unwrap()).into());
+            }
+            if stop_after == Some(complete_sections) {
+                println!(
+                    "declared_boundary_stop complete_sections={} recoverable_checkpoint={}",
+                    complete_sections,
+                    checkpoint_path.is_some()
+                );
+                return Ok(());
             }
         }
     }
@@ -638,9 +1025,9 @@ fn precision_family(
         ReceivingPrecisionCell::Fixed(Lattice::new(0)),
         ReceivingPrecisionCell::Fixed(fine),
     ];
-    // Four station-sized repreview units per moved/held fixed family member.
-    // This is a finite work partition, not an all-target admission theorem.
-    let previews = 2 * cells.len() * s;
+    // Preserve the original receiving-only descriptor/margin allocation.
+    let receiving_previews = 2 * cells.len() * s;
+    let native_loci = resident.retention().len();
     let depth = theta.chart_rule(locus).unwrap().target_exponent() as usize;
     let carrier_bits = carrier
         .carriers
@@ -653,10 +1040,22 @@ fn precision_family(
     // description-sized finite norm-work partition before truth or g exists;
     // an actual larger prior/chart workload must refuse, never raise this bound.
     let norm_work = usize::try_from(input_bits).unwrap() + depth + n + s;
-    let products = (previews + 1) * 6 * n * n * n * (norm_work + 1)
-        + previews * m * n * (n + 12 * s + 4)
+    // Six endpoints here (each cell with moving/held prior) may revisit R
+    // throughout full native certificate and joint-ray halving. Allocate one
+    // description-sized preview partition per endpoint and retained locus,
+    // using ONLY material/carrier/chart information available before truth.
+    // This finite offline caller allowance is not a theorem bounding all
+    // possible backtracking. Actual counters and preserved Hold distinguish it
+    // from the unchanged phase, price, row-product and bit admissions below.
+    let previews = (2 * cells.len())
+        .checked_mul(native_loci)
+        .and_then(|count| count.checked_mul(norm_work + 1))
+        .unwrap();
+    let products = (receiving_previews + 1) * 6 * n * n * n * (norm_work + 1)
+        + receiving_previews * m * n * (n + 12 * s + 4)
         + s * n * (n + m);
-    let workspace = input_bits * u64::try_from((m * n + n * n + s * m + 3) * previews * 8).unwrap();
+    let workspace =
+        input_bits * u64::try_from((m * n + n * n + s * m + 3) * receiving_previews * 8).unwrap();
     let budget = ReceivingPrecisionScanBudget {
         cells: cells.len(),
         row_products: products,
@@ -686,8 +1085,8 @@ fn precision_family(
     )
     .unwrap();
     eprintln!(
-        "combined_declaration cells={:?} box={:?} preview_units={} product_budget={} workspace_bits={} phase_margin=0",
-        cells, box_rows, previews, products, workspace
+        "combined_declaration cells={:?} box={:?} receiving_preview_units={} retained_loci={} full_preview_units={} product_budget={} workspace_bits={} phase_margin=0",
+        cells, box_rows, receiving_previews, native_loci, previews, products, workspace
     );
     (
         ReceivingPrecisionActionFamily::declare(family, previews).unwrap(),

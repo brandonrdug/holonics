@@ -828,7 +828,8 @@ pub struct Resident {
     /// refused"; "a teaching comparison then uses only an actually returned receiver consequence at its own section").
     /// Genuine correction after an action stays learnable through that route. Comparisons staged before the first
     /// release still deposit. That a returned consequence is exterior is the caller's declaration, the trusted boundary
-    /// that remains. A resident holding a release refuses to save, since the count is not serialized.
+    /// that remains. Completed-boundary passage version 6 saves this count with the present
+    /// material/source/carry; pending actions and staged depositions still refuse serialization.
     generated: u64,
     /// The reverse control of the ring columns record §5: the rings' parts read from the reverse
     /// sweep even on an exact Word. Tests only.

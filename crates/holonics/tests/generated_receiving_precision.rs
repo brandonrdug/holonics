@@ -373,6 +373,64 @@ fn full_precision_refusal_keeps_the_original_staged_full_deposit_usable() {
 }
 
 #[test]
+fn full_precision_progress_reads_the_identical_candidate_and_publication() {
+    use std::sync::{Arc, Mutex};
+    let (field, theta, entrance, phases) = fixture();
+    let reference = Reference::new(8, u64::MAX);
+    let (mut plain, a) = formed(&reference, &field, &theta, &entrance, &phases);
+    let (mut observed, b) = formed(&reference, &field, &theta, &entrance, &phases);
+    let pa = reference.refine(&mut plain, &a, &phases).unwrap().0;
+    let pb = reference.refine(&mut observed, &b, &phases).unwrap().0;
+    let (family, _) = precision_family(&reference, &plain, &field, pa, &phases);
+    let actual = packet(&field, &entrance, &bits("Θ.")[8..12]);
+    actual_return(&reference, &mut plain, pa, &actual);
+    actual_return(&reference, &mut observed, pb, &actual);
+    let (sa, ca) = reference.compare(&mut plain, pa, &actual).unwrap();
+    let (sb, cb) = reference.compare(&mut observed, pb, &actual).unwrap();
+    let receipts = Arc::new(Mutex::new(Vec::new()));
+    let output = Arc::clone(&receipts);
+    let ra = reference.deposit_with_receiving_precision(&mut plain, sa, &ca, &family).unwrap();
+    let rb = reference.deposit_with_receiving_precision_observed(
+        &mut observed, sb, &cb, &family,
+        Arc::new(move |receipt| output.lock().unwrap().push(*receipt)),
+    ).unwrap();
+    // Independent native loci charge these two categories through the same
+    // shared owner in Rayon completion order. Keep every serial barrier and
+    // every other operation in place, comparing only each maximal native
+    // successor/chart charge block in a canonical order. This proves parity
+    // for completed admitted candidates, not identical early resource-refusal
+    // prefixes near a cap.
+    let canonical_parallel = |series: &mut Vec<(&'static str, usize)>| {
+        let native = |name: &str| matches!(name,
+            "complete native prox/phase/pair and actual prospective prior-chart work upper"
+            | "actual native ChartReading including moved/held prior certificate serialized scratch");
+        let mut at = 0;
+        while at < series.len() {
+            if !native(series[at].0) { at += 1; continue; }
+            let mut end = at + 1;
+            while end < series.len() && native(series[end].0) { end += 1; }
+            series[at..end].sort_unstable();
+            at = end;
+        }
+    };
+    let mut plain_reading = ra.action.clone();
+    let mut observed_reading = rb.action.clone();
+    canonical_parallel(&mut plain_reading.work_series);
+    canonical_parallel(&mut observed_reading.work_series);
+    assert_eq!(plain_reading, observed_reading);
+    assert_eq!(ra.publication.is_some(), rb.publication.is_some());
+    assert_eq!(plain.constitution(), observed.constitution());
+    assert_eq!(plain.current(), observed.current());
+    assert_eq!(plain.carried(), observed.carried());
+    assert_eq!(plain.moment(&a), observed.moment(&b));
+    let receipts = receipts.lock().unwrap();
+    assert!(receipts.iter().any(|r| r.stage == "all native loci preparation:start"));
+    assert!(receipts.iter().any(|r| r.stage == "native prox/phase/prior successor:start"));
+    assert!(receipts.iter().any(|r| r.stage == "receiving endpoint preview:start" && r.step_exponent.is_some()));
+    assert!(receipts.iter().all(|r| r.previews <= ra.action.previews && r.row_products <= ra.action.row_products));
+}
+
+#[test]
 fn generated_actual_return_keeps_full_learning_through_certified_precision() {
     let (field, theta, entrance, phases) = fixture();
     let reference = Reference::new(8, u64::MAX);

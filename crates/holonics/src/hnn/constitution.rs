@@ -7391,6 +7391,7 @@ impl Constitution {
         })?;
         if let Some(precision) = precision {
             precision.native_successor_work(prepared, *kind, samples.len(), terms, prior)?;
+            precision.pulse("native prox/phase/prior successor:start")?;
         }
         let (mut candidate_law, chart_reading) = prepared.native_successor(
             eta,
@@ -7402,6 +7403,7 @@ impl Constitution {
         )?;
         if let Some(precision) = precision {
             precision.native_chart_reading(&chart_reading)?;
+            precision.pulse("map reexpression:start")?;
             precision.reexpress(&mut candidate_law, *kind, eta, false)?;
         }
         let endpoint = candidate_law.map().clone();
@@ -7426,10 +7428,12 @@ impl Constitution {
             delta.columns(),
             delta.to_rows().iter().map(|row| row.iter().map(|entry| entry / eta).collect()).collect(),
         )?;
+        if let Some(precision) = precision { precision.value_progress("actual Delta/eta Fisher:start", unit.entries())?; }
         let (moves, oscillation, alignment) = receiving_fisher_face(samples, &unit.to_rows())
             .ok_or(HnnError::Unadmitted {
                 reason: "a finite receiving-map candidate has its exact comparison face masses",
             })?;
+        if let Some(precision) = precision { precision.value_progress("actual Fisher/odometer defect:start", [&moves, &oscillation, &alignment])?; }
         let defect = odometer_alignment_defect(samples, &unit.to_rows()).ok_or(HnnError::Unadmitted {
             reason: "a finite receiving-map candidate has a bounded odometer alignment defect",
         })?;
@@ -7439,6 +7443,7 @@ impl Constitution {
                 .map(move |g| sample.weight.abs() * g.abs())).max().unwrap_or_else(Rat::zero);
             oscillation.max(Rat::one()).max(actual)
         } else { oscillation.max(Rat::one()) };
+        if let Some(precision) = precision { precision.value_progress("actual Schur/spectral norms:start", unit.entries())?; }
         let (unit_one, unit_infinity) = ceilings(&schur_norms(&unit));
         let delta_unit_norm = ceiling(&spectral_norm(unit.rows(), unit.columns(), unit.entries()));
         // `readout_base + eta * endpoint_norm(Delta_R/eta)` is the triangle bound
@@ -8072,6 +8077,7 @@ impl Constitution {
                 // The first steps: each family's own certificate at the current constitution (its
                 // curvature `C = s κ² b`, the largest dyadic with `ηC ≤ a` and `ηc ≤ 1`).
                 let none = vec![None; parts.len()];
+                if let Some(precision) = precision { precision.pulse("initial certificate curvature:start")?; }
                 let first = reading(&none)?;
                 let mut steps: Vec<Option<CertifiedStep>> = parts
                     .iter()
@@ -8336,6 +8342,7 @@ impl Constitution {
                             let Some(current) = steps[index].as_ref() else { continue; };
                             let eta = current.step.clone();
                             let prior_curvature = current.curvature.clone();
+                            precision.step_progress("receiving endpoint preview:start", *locus, Family::Map, current.exponent)?;
                             let (delta, _, alignment, covector, moves, unit, norm, _) =
                                 self.preview_receiving_map_delta_with_precision(
                                     deposit.producer_material(), candidate, &eta, prior, Some(precision),
@@ -8382,6 +8389,7 @@ impl Constitution {
                         if changed_exponent { continue; }
                         precision.certificate_pass(parts.len())?;
                     }
+                    if let Some(precision) = precision { precision.pulse("all-family curvature reading:start")?; }
                     let read = reading(&steps)?;
                     if let Some(precision) = precision {
                         precision.certificate_values(&read, &steps)?;
@@ -8389,7 +8397,7 @@ impl Constitution {
                     // Each family's own certificate at the rays' ends: a step it no longer admits
                     // is halved.
                     let mut changed = false;
-                    for (step, (gain, moves)) in steps.iter_mut().zip(&read) {
+                    for (index, (step, (gain, moves))) in steps.iter_mut().zip(&read).enumerate() {
                         let certified = step
                             .as_mut()
                             .expect("a positive alignment certifies a step");
@@ -8398,13 +8406,16 @@ impl Constitution {
                             certified.curvature = curvature;
                         } else {
                             *certified = certified.halved();
+                            if let Some(precision) = precision { precision.step_progress("own certificate:halved", parts[index].0, parts[index].1, certified.exponent)?; }
                             changed = true;
                         }
                     }
                     if changed {
                         continue;
                     }
+                    if let Some(precision) = precision { precision.pulse("actual joint bounds:start")?; }
                     let bounds = bounds_of(&read);
+                    if let Some(precision) = precision { precision.value_progress("actual joint certificate:start", bounds.iter())?; }
                     let certified: Vec<&CertifiedStep> = steps
                         .iter()
                         .map(|step| {
@@ -8413,6 +8424,7 @@ impl Constitution {
                         })
                         .collect();
                     let joint = joint_of(&certified, &bounds);
+                    if let Some(precision) = precision { precision.pulse(if joint.holds() { "joint certificate:admitted" } else { "joint certificate:refused" })?; }
                     #[cfg(test)]
                     LAST_ROBUST_CONTACT_CANDIDATE.with_borrow_mut(|slot| {
                         if let Some(probe) = slot.as_mut() {
@@ -8448,6 +8460,7 @@ impl Constitution {
                         let (index, _) = worst.expect("a stepping family");
                         let step = steps[index].as_mut().expect("a stepping family");
                         *step = step.halved();
+                        if let Some(precision) = precision { precision.step_progress("joint certificate:halved", parts[index].0, parts[index].1, step.exponent)?; }
                         continue;
                     }
                     break (steps, read, bounds, joint, actual_deltas, actual_receiver_deltas);
@@ -9236,6 +9249,7 @@ impl Constitution {
         drop(materials);
         // Pass 1: each locus's linear step and factor families prepared at their unit steps, the
         // loci together.
+        if let Some(precision) = precision { precision.pulse("all native loci preparation:start")?; }
         let prepared: Vec<Result<Prepared, (usize, HnnError)>> = regions
             .par_iter_mut()
             .map(|(locus, steps, material, carries)| {

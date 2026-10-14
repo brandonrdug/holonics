@@ -1,4 +1,4 @@
-//! [definition; agent-inferred, October 4] The whole resident passage, format version 4.
+//! [definition; agent-inferred, October 14] The whole resident passage, format version 6.
 //!
 //! Retain exactly the operands admitted future actions may read: the lift, optional one open
 //! moment, aeon, first-law balance, charts, address including held contact-site kinds,
@@ -12,6 +12,11 @@
 //! Word consumed and the producing end carry); the carries' resonator operands are not saved but rebuilt
 //! at the restored constitution, current and charts, as the next recorded Word builds them. A version 4
 //! passage is refused, not upgraded.
+//! Version 6 retains the count of actual committed generated arrivals. At a completed boundary
+//! (no pending decision or staged deposition), this count is the complete persistent self-echo
+//! guard: the next comparison still requires an actual returned consequence. A remount reissues
+//! its source handle under its own occurrence; no old pending/staged authority is restored.
+//! Version 5 omitted that guard and is refused rather than interpreted as zero generated arrivals.
 //! Arrived is a bounded contemporary operand, not a history or a frozen material cut.
 //! Immediate close, or ingest then close without another compare, may read it.
 //!
@@ -41,15 +46,11 @@ impl Resident {
         if self.moments.len() > 1 {
             return refused("a resident with more than one open moment");
         }
-        // A generating resident's guard (`Reference::commit_release`) has no serialized form: a restore would forget it.
-        if self.generated > 0 {
-            return refused("a generating resident (its committed releases' guard is not serialized)");
-        }
         if self.issuer.count() == u64::MAX {
             return refused("an exhausted resident handle counter");
         }
         let mut s = String::new();
-        line(&mut s, "resident-passage", [5]);
+        line(&mut s, "resident-passage", [6]);
         line(&mut s, "opens", [match self.opens {
             Opens::AtRest => "rest",
             Opens::OnMotion => "motion",
@@ -60,6 +61,7 @@ impl Resident {
         }
         line(&mut s, "lift", self.current.lift());
         line(&mut s, "handle-counter", [self.issuer.count()]);
+        line(&mut s, "generated-arrivals", [self.generated]);
         line(&mut s, "released-bits", [self.released_bits]);
         match self.moments.iter().next() {
             None => line(&mut s, "moment-slot", ["-".to_string()]),
@@ -119,6 +121,8 @@ impl Resident {
         if counter[0] == u64::MAX {
             return refused("an exhausted resident handle counter");
         }
+        let generated: Vec<u64> = counted(next("the generated-arrival guard")?,
+            "generated-arrivals", 1, "the generated-arrival guard")?;
         let released: Vec<u64> = counted(next("the released-bit reading")?,
             "released-bits", 1, "the released-bit reading")?;
         let slot = keyed(next("the open moment slot")?, "moment-slot", "the open moment slot")?;
@@ -219,6 +223,7 @@ impl Resident {
             self.moments.insert(id, moment);
         }
         self.issuer = issuer;
+        self.generated = generated[0];
         self.released_bits = released[0];
         self.aeon = AeonState {
             awaiting: aeon[0] == 1, keys_admitted: aeon[1] == 1,
@@ -240,8 +245,8 @@ fn read_opening<'a>(
 ) -> Result<(Current, Vec<ReceivingPhases>, Opens), HnnError> {
     let version: Vec<u64> = counted(next("the resident passage version")?,
         "resident-passage", 1, "the resident passage version")?;
-    if version[0] != 5 {
-        return refused("the resident passage version (expected 5)");
+    if version[0] != 6 {
+        return refused("the resident passage version (expected 6)");
     }
     let opens = match keyed(next("the declared opening")?, "opens", "the declared opening")?.as_slice() {
         ["rest"] => Opens::AtRest,

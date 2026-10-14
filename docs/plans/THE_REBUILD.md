@@ -311,6 +311,17 @@ Broader68byte/PreviewWork and withheld startup failures remain incomplete; deriv
 resource budgets and validate that new wrapper at its own source pin. Useful output, generated
 cold, World/device lowering, performance and whole-library regression are not established.
 
+The [generated completed-boundary checkpoint/progress join](../../research/records/2026-10-14_THE_COMPLETE_CERTIFICATE_REPORTS_ITS_WORK_AND_GENERATED_CONTINUATION_RETAINS_ITS_GUARD.md)
+now has bounded observer parity, actual generated-guard cold/refusal/warm parity, repaired
+original founding-opening provenance and same-source Gate77 acceptance. Create2/resume2 and
+saved49 are distinct actual callers; the reconstructed49/12Pair-move prefix and old49/48Pair-
+move timeout retain different sources/trajectories. The next-only section50 attribution is
+incomplete and licenses no numerical shortcut. Qualify its historical unit timer as two-span
+sum; preserve accurate command/harness readings. The accepted executable is retained separately
+before any shared-target replacement. Solver fixed-tail-v1 and future next-section consumption
+need their own source/receipt acceptance; do not replay the completed prefix or grade useful
+output, broad learning, arbitrary cold/World/GPU or performance from these controls.
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.

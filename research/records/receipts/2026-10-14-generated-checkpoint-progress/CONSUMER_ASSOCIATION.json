@@ -1,0 +1,72 @@
+{
+  "source_manifest_sha256": "6a011349f59037ec199cbf8614f47795a13a4eea72c4a712d6981bee48a71385",
+  "binary_sha256": "2ab194a42dad9c2ad67cc6398c3b7cf412af1a5cb68887650bc17cd943e63024",
+  "consumer_sha256": "bc2c97df78d5762f7a18b58ec2b11938a99214922f690c58660e363f8a98c3ea",
+  "cold_control_sha256": "394e46174860724630a122b9d1029cb8973524213f198908fff97e5fef87ee43",
+  "create2_then_resume2": {
+    "created_cumulative_sections": 2,
+    "resumed_new_sections": 2,
+    "final_cumulative_sections": 4,
+    "actual_seed": "first public source only, 32 bytes",
+    "actual_returned_bits": 16,
+    "previous_prefix_replayed": false,
+    "total_emissions": 3,
+    "total_full_publications": 4,
+    "total_pair_material_changes": 3
+  },
+  "prefix49": {
+    "once_authorized_reconstruction": true,
+    "completed_sections": 49,
+    "full_publications": 49,
+    "pair_material_changes": 12,
+    "generated_releases": 47,
+    "held_actions": 2,
+    "tree_and_population_cells": 196,
+    "actual_source_cells": 3712,
+    "source_prefixes_entered": 13,
+    "public_prefixes": 6,
+    "private_prefixes": 7,
+    "external_bits": 3524,
+    "external_bytes_plus_remainder_bits": [
+      440,
+      4
+    ],
+    "prospective_projection_ns": 52220945470,
+    "fixed_guard_seconds": 120,
+    "checkpoint_path": ".local/athena-joint-stream/full-learning-control/checkpoint-prefix49/BOUNDARY.current",
+    "checkpoint_bytes": 15505,
+    "native_pending_or_staged": false
+  },
+  "resume50": {
+    "starts_from_exact_saved49": true,
+    "previous_prefix_replayed": false,
+    "trace_unit": 50,
+    "exit": 124,
+    "fixed_guard_seconds": 120,
+    "new_full_publications": 0,
+    "inner_numerical_hold_returned": false,
+    "checkpoint49_retained_unchanged": true,
+    "diagnosis": "Fixed receiving lattice exponent18 with moving prior: own ReceivingMap(1)/Map certificate halving repeatedly realizes the same encoded endpoint while actual exact operand bit widths grow.",
+    "last_sparse_passes": 8192,
+    "last_sparse_previews": 8193,
+    "map_eta_exponent": -8152,
+    "delta_over_eta_max_bits": [
+      8151,
+      1
+    ],
+    "fisher_odometer_max_bits": [
+      16313,
+      19
+    ],
+    "schur_spectral_max_bits": [
+      8151,
+      1
+    ],
+    "proof_limit": "Localization and repeated-halving evidence, not a proof of a mathematical fixed point or a lawful skip/cache shortcut."
+  },
+  "timing_qualification": "Historical inclusive_unit_ns is the TWO-SPAN SUM of native_and_observer_ns and checkpoint_output_ns. It excludes the intervening metadata/printing gap and its own later print. It is not fully inclusive. Whole-command elapsed_ns and harness wall_ns measure their actual complete commands/harnesses.",
+  "private_custody": "Original CONFIG/RESULT/check.log/source/binary identities remain in the ignored pin. Private checkpoint/generated outputs were neither opened nor published.",
+  "boundary_scope": "Ordinary passive/unrecorded safe boundary; original founding, fresh native occurrence and reissued moment, one exterior cursor+output residue. No in-flight solver/World/bound native source restore.",
+  "foreign_binding_scope": "Existing text_residue consistency check is not cryptographic authentication of arbitrary edited files.",
+  "no_unit_upper": "Prefix49/resume50 diagnostic calls use fixed outer guards and native timings as telemetry; no old arbitrary per-section kill cap."
+}

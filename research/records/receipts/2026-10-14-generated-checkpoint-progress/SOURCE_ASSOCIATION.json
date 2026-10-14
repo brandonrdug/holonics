@@ -1,0 +1,76 @@
+{
+  "base": "ca4440769ecbc9d34e37107475f6160a6310120e",
+  "source_manifest_sha256": "6a011349f59037ec199cbf8614f47795a13a4eea72c4a712d6981bee48a71385",
+  "source_inputs": 475,
+  "source_patch_sha256": "2f0ff6e362cc387f2434dbf96476ce1ae30fd2d2567b5cf4fff364b8f1ea3c27",
+  "exact_overlay": {
+    "crates/holonics/examples/athena_precision_stream.rs": {
+      "preimage_sha256": "eceb4b12461999b0aff6e496836a601b1bba2ddb59ac64f786973eddcb88d205",
+      "frozen_sha256": "bc2c97df78d5762f7a18b58ec2b11938a99214922f690c58660e363f8a98c3ea"
+    },
+    "crates/holonics/src/hnn/constitution.rs": {
+      "preimage_sha256": "9ac6fbb2b9cce4cee9335a93331cc498f42b94ab68dacc7f901c67e6f4b3add4",
+      "frozen_sha256": "bc3c237fb976b9dfb14147523e746663ec272363175a490be148f0799e5890dd"
+    },
+    "crates/holonics/src/hnn/constitution/coarsening.rs": {
+      "preimage_sha256": "ba938832d843123a6cd38a97c3d38a09f1eec38dab6bb6d8ad467da88ac65c8a",
+      "frozen_sha256": "74ca39626908ad8fd4974b2ac6ebf75839defcc6d1faa91b5d70db2b1b72feaa"
+    },
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": {
+      "preimage_sha256": "015c74a1ae884bf382edee1b7f3f66e50f7d64f0264f45e78bc93584e64206f5",
+      "frozen_sha256": "8ebaa5d46c110a763ffc81ccde77e176d6bffe925d0b21320dfadaf0f9b45fba"
+    },
+    "crates/holonics/src/hnn/constitution/coarsening/action/full.rs": {
+      "preimage_sha256": "c3dc747e782c90346a83bc1b0393825743b20fbe702bf49e895fed45254a0b06",
+      "frozen_sha256": "4f1fc95ed54d625b45a17677ebce4e14f88112f721ded4aa75ba5e548b589341"
+    },
+    "crates/holonics/src/hnn/reference.rs": {
+      "preimage_sha256": "f4ff8a2555f0a30d1600e5c870503f4442df954c0006d825ff42bd604f0610d8",
+      "frozen_sha256": "ad164525bfffb64c0dbbe4b27bec9f2610e469ee2606b0cdf7142ea60d1e74df"
+    },
+    "crates/holonics/src/hnn/reference/passage.rs": {
+      "preimage_sha256": "7d1bdd12345d4ae118cdc271516093c89bdca2c637cf0f92761756cff4c64551",
+      "frozen_sha256": "505ecf17ca59f55e66e13d1c555efb064ee1b2fb41fdcd5c3d5c55862beacf85"
+    },
+    "crates/holonics/src/hnn/reference/precision.rs": {
+      "preimage_sha256": "3b62bef098a4e6f945f7eaed7dbfa0d800f7837a8b95fa839c330109228d2b82",
+      "frozen_sha256": "97cf5c615a3387dcec681d556c4c4d9133aa01f4a0665c006c99ae61c0cbba8c"
+    },
+    "crates/holonics/src/hnn/tests/recording.rs": {
+      "preimage_sha256": "ed859af2dcd570c1eeebb5fad131c04db58d1ed90ef57a8acb00322838e0e869",
+      "frozen_sha256": "5f91ddd557bcb708a08658ace0f264c58901751204aeebcd138149785f4e5591"
+    },
+    "crates/holonics/tests/generated_receiving_precision.rs": {
+      "preimage_sha256": "e93df1407c252b457b9cb40e2588df27a82083619803a61d8b7f7a12f0e8208c",
+      "frozen_sha256": "d3e2808af8459ba4cfc620fb81a6595ffc67348207017eb8070ffd513ee9da90"
+    },
+    "crates/holonics/tests/joint_stream_checkpoint.rs": {
+      "preimage_sha256": null,
+      "frozen_sha256": "394e46174860724630a122b9d1029cb8973524213f198908fff97e5fef87ee43"
+    }
+  },
+  "frozen_source": ".local/athena-joint-stream/full-learning-control/checkpoint-control-v3/source",
+  "binary_sha256": "2ab194a42dad9c2ad67cc6398c3b7cf412af1a5cb68887650bc17cd943e63024",
+  "binary_path": ".local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target/debug/examples/athena_precision_stream",
+  "binary_custody": "verified after all terminal calls; executable bytes excluded from public packet",
+  "v1_to_v2_exact_delta": [
+    "crates/holonics/tests/generated_receiving_precision.rs"
+  ],
+  "v2_to_v3_exact_delta": [
+    "crates/holonics/examples/athena_precision_stream.rs",
+    "crates/holonics/src/hnn/tests/recording.rs",
+    "crates/holonics/tests/generated_receiving_precision.rs"
+  ],
+  "reused_v1_cold_control": "All native scientific inputs and the independent cold test are byte-identical through V3; no repeated run",
+  "reused_v1_two_prior_full_controls": "Their native science and tests/joint_stream_full_learning.rs are unchanged; observer parity correction changes only its own test",
+  "gate": "Gate V3 has the identical full 475-input map",
+  "historical_config_note": "producer_seven_sha256 and owned_overlay are historical inherited metadata in original CONFIG; SOURCE.json, exact_overlay, terminal results and this association determine final inputs",
+  "excluded": [
+    "later solver repair",
+    "active shared Reference additions",
+    "all unrelated working paths",
+    "raw checkpoints",
+    "private source hashes",
+    "private generated payloads"
+  ]
+}

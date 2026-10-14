@@ -1,0 +1,70 @@
+{
+  "offline-continuing-v1": {
+    "base": "dcfbc04ceefb69d43d56146b6aef2e73ce4ad7bb",
+    "source_manifest_sha256": "9fc0016c76f60535fed22dfc8c221c82fa70f83b7ee1323c1cab98988c654f70",
+    "wall_ns": 6415810191,
+    "peak_child_resident_KiB": 38256,
+    "threads": 2,
+    "reservation_bytes": 8589934592,
+    "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+    "fixed_deadline_seconds": 131,
+    "commands": [
+      {
+        "exit": 1,
+        "elapsed_ns": 6402042647
+      }
+    ],
+    "scope": "Old PreviewWork refusal after 7 publications / 68 exterior public bytes; old log does not distinguish exact WORK/PREVIEW cap subtype."
+  },
+  "offline-withheld-v1": {
+    "base": "dcfbc04ceefb69d43d56146b6aef2e73ce4ad7bb",
+    "source_manifest_sha256": "9fc0016c76f60535fed22dfc8c221c82fa70f83b7ee1323c1cab98988c654f70",
+    "wall_ns": 19741857,
+    "peak_child_resident_KiB": 13104,
+    "threads": 2,
+    "reservation_bytes": 1073741824,
+    "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+    "fixed_deadline_seconds": 131,
+    "commands": [
+      {
+        "exit": 1,
+        "elapsed_ns": 6282588
+      }
+    ],
+    "scope": "1GiB address-space guard: Cargo/rustup startup failure, zero numerical result."
+  },
+  "offline-continuing-v3": {
+    "base": "dcfbc04ceefb69d43d56146b6aef2e73ce4ad7bb",
+    "source_manifest_sha256": "a0bec4cb62f41694a16284df670eb074c43ada25d8051697eb3ad74ce16397d1",
+    "wall_ns": 996035197912,
+    "peak_child_resident_KiB": 21812,
+    "threads": 2,
+    "reservation_bytes": 8589934592,
+    "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+    "fixed_deadline_seconds": 996,
+    "commands": [
+      {
+        "exit": 124,
+        "elapsed_ns": 996004345493
+      }
+    ],
+    "scope": "Old a0bec source: 49 publications /48 post-codec Pair changes, then fixed996s timeout. Old last marker does not localize the operation; no checkpoint or final output."
+  },
+  "offline-withheld-v3": {
+    "base": "dcfbc04ceefb69d43d56146b6aef2e73ce4ad7bb",
+    "source_manifest_sha256": "a0bec4cb62f41694a16284df670eb074c43ada25d8051697eb3ad74ce16397d1",
+    "wall_ns": 7099028511,
+    "peak_child_resident_KiB": 17452,
+    "threads": 2,
+    "reservation_bytes": 8589934592,
+    "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+    "fixed_deadline_seconds": 996,
+    "commands": [
+      {
+        "exit": 0,
+        "elapsed_ns": 7059776673
+      }
+    ],
+    "scope": "Separate a0bec directbinary 8GiB guard:19sources/76sections/637externalbytes complete,0publications,all76Hold,source5096cells. This is not the checkpoint V3 learning trajectory."
+  }
+}

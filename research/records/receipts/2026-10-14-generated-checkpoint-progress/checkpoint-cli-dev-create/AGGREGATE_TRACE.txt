@@ -1,0 +1,31 @@
+phase_begin unit=1 operation=refine
+phase_end unit=1 operation=refine elapsed_ns=4626884 succeeded=true
+phase_begin unit=1 operation=prepare_joint_stream_section
+phase_end unit=1 operation=prepare_joint_stream_section elapsed_ns=69991704 succeeded=true
+phase_begin unit=1 operation=commit_joint_section
+phase_end unit=1 operation=commit_joint_section elapsed_ns=16682 succeeded=true
+phase_begin unit=1 operation=actual_return_ACK
+phase_end unit=1 operation=actual_return_ACK elapsed_ns=801441 succeeded=true
+phase_begin unit=1 operation=compare_actual
+phase_end unit=1 operation=compare_actual elapsed_ns=58677056 succeeded=true
+phase_begin unit=1 operation=deposit_full_precision
+phase_end unit=1 operation=deposit_full_precision elapsed_ns=454773812 succeeded=true
+checkpoint_complete unit=1 stream=1 stream_sections=1 native_state=true pending_or_staged=false
+boundary_cost unit=1 native_and_observer_ns=589968644 checkpoint_output_ns=1618621 inclusive_unit_ns=591587265
+phase_begin unit=2 operation=refine
+phase_end unit=2 operation=refine elapsed_ns=5438905 succeeded=true
+phase_begin unit=2 operation=prepare_joint_stream_section
+phase_end unit=2 operation=prepare_joint_stream_section elapsed_ns=79915517 succeeded=true
+phase_begin unit=2 operation=commit_joint_section
+phase_end unit=2 operation=commit_joint_section elapsed_ns=346679 succeeded=true
+phase_begin unit=2 operation=finish_emission_ACK
+phase_end unit=2 operation=finish_emission_ACK elapsed_ns=512390 succeeded=true
+phase_begin unit=2 operation=actual_return_ACK
+phase_end unit=2 operation=actual_return_ACK elapsed_ns=699209 succeeded=true
+phase_begin unit=2 operation=compare_actual
+phase_end unit=2 operation=compare_actual elapsed_ns=117461645 succeeded=true
+phase_begin unit=2 operation=deposit_full_precision
+phase_end unit=2 operation=deposit_full_precision elapsed_ns=498669009 succeeded=true
+checkpoint_complete unit=2 stream=1 stream_sections=2 native_state=true pending_or_staged=false
+boundary_cost unit=2 native_and_observer_ns=704216550 checkpoint_output_ns=1916909 inclusive_unit_ns=706133459
+declared_boundary_stop complete_sections=2 recoverable_checkpoint=true

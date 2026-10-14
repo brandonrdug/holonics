@@ -19,7 +19,8 @@ use crate::ratio::algebraic::interval_sum;
 
 mod action;
 pub use action::{ReceivingPrecisionActionFamily,ReceivingPrecisionActionReading,
-    ReceivingPrecisionActionCandidate,ReceivingPrecisionActionRefusal};
+    ReceivingPrecisionActionCandidate,ReceivingPrecisionActionRefusal,
+    ReceivingPrecisionProgress,ReceivingPrecisionProgressObserver};
 pub(crate) use action::CertifiedPrecisionSuccessors;
 pub(crate) use action::PreparedPrecisionAction;
 pub(super) use action::FullPrecisionEndpoint;

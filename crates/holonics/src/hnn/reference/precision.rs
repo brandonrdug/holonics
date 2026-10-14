@@ -3,6 +3,7 @@
 use super::*;
 use crate::hnn::constitution::coarsening::{
     PreparedPrecisionAction, ReceivingPrecisionActionFamily, ReceivingPrecisionActionReading,
+    ReceivingPrecisionProgressObserver,
 };
 use std::cell::RefCell;
 
@@ -32,6 +33,31 @@ impl Reference {
         staged: StagedId,
         comparison: &CompareReturn,
         family: &ReceivingPrecisionActionFamily,
+    ) -> Result<ReceivingPrecisionReturn, HnnError> {
+        self.deposit_full_precision(resident, staged, comparison, family, None)
+    }
+
+    /// The identical complete deposition law with a read-only exterior progress
+    /// observer. The callback may report native algebraic work and halving, but
+    /// supplies no candidate, target, exponent or publication authority.
+    pub fn deposit_with_receiving_precision_observed(
+        &self,
+        resident: &mut Resident,
+        staged: StagedId,
+        comparison: &CompareReturn,
+        family: &ReceivingPrecisionActionFamily,
+        observer: ReceivingPrecisionProgressObserver,
+    ) -> Result<ReceivingPrecisionReturn, HnnError> {
+        self.deposit_full_precision(resident, staged, comparison, family, Some(observer))
+    }
+
+    fn deposit_full_precision(
+        &self,
+        resident: &mut Resident,
+        staged: StagedId,
+        comparison: &CompareReturn,
+        family: &ReceivingPrecisionActionFamily,
+        observer: Option<ReceivingPrecisionProgressObserver>,
     ) -> Result<ReceivingPrecisionReturn, HnnError> {
         resident.admit_exact_current()?;
         resident.issuer.admit(&staged)?;
@@ -75,6 +101,7 @@ impl Reference {
                         let mut scratch = charts.clone();
                         arrived.reread_costed(&field, successor, &mut scratch)
                     },
+                    observer.clone(),
                 )?;
                 let successors = prepared.take_successors();
                 *plan.borrow_mut() = Some(prepared);

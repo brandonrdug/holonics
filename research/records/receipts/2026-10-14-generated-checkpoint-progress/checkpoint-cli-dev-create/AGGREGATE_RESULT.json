@@ -1,0 +1,36 @@
+{
+  "base": "ca4440769ecbc9d34e37107475f6160a6310120e",
+  "source_manifest_sha256": "6a011349f59037ec199cbf8614f47795a13a4eea72c4a712d6981bee48a71385",
+  "wall_ns": 1493843306,
+  "peak_child_resident_KiB": 47268,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "fixed_deadline_seconds": 30,
+  "commands": [
+    {
+      "exit": 0,
+      "elapsed_ns": 1456402416
+    }
+  ],
+  "binary_sha256": "2ab194a42dad9c2ad67cc6398c3b7cf412af1a5cb68887650bc17cd943e63024",
+  "timing_qualification": "Historical inclusive_unit_ns is the TWO-SPAN SUM of native_and_observer_ns and checkpoint_output_ns. It excludes the intervening metadata/printing gap and its own later print. It is not fully inclusive. Whole-command elapsed_ns and harness wall_ns measure their actual complete commands/harnesses.",
+  "sanitization": "Original argv/private input and checkpoint bindings/log custody retained only under ignored owner pin; omitted from this public aggregate. No raw private payload read or copied.",
+  "full_publications_executed_in_this_call": 2,
+  "pair_material_changes_in_this_call": 1,
+  "last_completed_cumulative_counts": {
+    "unit": 2,
+    "support_count": 1,
+    "released": 1,
+    "held": 1,
+    "native_and_observer_ns": 704216550,
+    "source_cells": 268,
+    "source_pairs": 267,
+    "commit": 2
+  },
+  "private_checkpoint_path": ".local/athena-joint-stream/full-learning-control/checkpoint-cli-dev-create/BOUNDARY.current",
+  "checkpoint_bytes": 10426,
+  "checkpoint_payload": "not read or published by packager"
+}

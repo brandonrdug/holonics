@@ -1,0 +1,59 @@
+{
+  "base": "ca4440769ecbc9d34e37107475f6160a6310120e",
+  "source_manifest_sha256": "6a011349f59037ec199cbf8614f47795a13a4eea72c4a712d6981bee48a71385",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "generated_receiving_precision",
+        "full_precision_progress_reads_the_identical_candidate_and_publication",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 2941404370
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "a_committed_release_refuses_before_anything_moves_and_guards_by_provenance",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 41966646792
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--offline",
+        "-p",
+        "holonics",
+        "--example",
+        "athena_precision_stream"
+      ],
+      "exit": 0,
+      "elapsed_ns": 699681600
+    }
+  ],
+  "wall_ns": 45669374858,
+  "peak_child_resident_KiB": 2075488,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "log_sha256": "93996c210e3fa12c3805d801818c68848e12ab1f6de754685b058ec78694020b",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "fixed_deadline_seconds": 180
+}

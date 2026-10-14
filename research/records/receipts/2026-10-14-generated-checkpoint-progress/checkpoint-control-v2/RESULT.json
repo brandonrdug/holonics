@@ -1,0 +1,46 @@
+{
+  "base": "ca4440769ecbc9d34e37107475f6160a6310120e",
+  "source_manifest_sha256": "5cbe32955816d92fc5be0bf94e89fadb43ad8fffe90d4c9077af46be4c8d2f23",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "generated_receiving_precision",
+        "full_precision_progress_reads_the_identical_candidate_and_publication",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 2949916985
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "a_committed_release_refuses_before_anything_moves_and_guards_by_provenance",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 101,
+      "elapsed_ns": 41911173804
+    }
+  ],
+  "wall_ns": 44920471460,
+  "peak_child_resident_KiB": 2381092,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "log_sha256": "c1193189b6a3d6ae24a0be9f9fdf8d57707efc7a9128e89df430e965101c919f",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "fixed_deadline_seconds": 180
+}

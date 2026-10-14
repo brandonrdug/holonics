@@ -1292,8 +1292,8 @@ fn the_first_loop_generates_its_releases_and_reads_their_edit_fibre() {
 /// - once a release has entered, no slot compares against a caller's label, an earlier one included; a consequence
 ///   returned to a slot enters its strand and is the one target it compares against and deposits from, returned
 ///   once;
-/// - at a boundary with nothing open or staged, a resident that has not generated saves, and a generating one is
-///   refused for that reason.
+/// - at a boundary with nothing open or staged, a generating resident saves the same
+///   consequence guard; a cold remount may not turn it into an unguarded learner.
 #[test]
 fn a_committed_release_refuses_before_anything_moves_and_guards_by_provenance() {
     use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
@@ -1328,6 +1328,7 @@ fn a_committed_release_refuses_before_anything_moves_and_guards_by_provenance() 
     let characters: Vec<Encoded> = [0usize, 2].iter().map(|&label| entrance.admit(&field, &[vec![label]]).unwrap().remove(0)).collect();
     let mut samples: Vec<Rat> = (0..(6 * per_slot) as i64).map(|n| rat((n * 7919 % 4001) - 2000, 1 << 15)).collect();
     samples.extend(std::iter::repeat_n(Rat::zero(), 20 * per_slot));
+    let declared_opening = theta.clone();
     let mut resident = reference.mount_with(&field, &current, theta).unwrap();
     let operands = carry_operands(&resident, audio);
     let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), samples).unwrap();
@@ -1407,15 +1408,15 @@ fn a_committed_release_refuses_before_anything_moves_and_guards_by_provenance() 
         reference.return_consequence(&mut resident, later, &characters[1]),
         Err(HnnError::Unadmitted { reason }) if reason.contains("returned once")
     ));
-    // At the same boundary as before (nothing open or staged), the generating resident's save is refused for that.
+    // At a completed boundary the actual generating guard is retained, not reset.
     reference.discard(&mut resident, Handle::Pending(later)).unwrap();
     for id in committed {
         reference.discard(&mut resident, Handle::Pending(id)).unwrap();
     }
-    assert!(matches!(
-        resident.continuing_state(text),
-        Err(HnnError::ContinuingState { what }) if what.contains("generating resident")
-    ));
+    let saved = resident.continuing_state(text).expect("the completed generating boundary saves its guard");
+    assert!(saved.passage().unwrap().contains("generated-arrivals 1\n"));
+    let restored = reference.mount_continued(&field, &current, declared_opening, &saved).unwrap();
+    assert_eq!(saved, restored.continuing_state(text).unwrap());
 }
 
 /// **A measurement, not an acceptance: the wave path's amplitude against its context separation** (root's priority,

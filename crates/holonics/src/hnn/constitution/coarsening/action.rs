@@ -107,6 +107,27 @@ impl ReceivingPrecisionActionFamily {
         Ok(Self {family,max_previews})
     }
 }
+/// A read-only exterior progress receipt of the complete native certificate.
+/// No source, target, candidate authority or control is supplied by its observer.
+/// Times and output storage belong to the observing caller.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ReceivingPrecisionProgress {
+    pub stage: &'static str,
+    pub cell: Option<ReceivingPrecisionCell>,
+    pub prior_moving: bool,
+    pub previews: usize,
+    pub certificate_passes: usize,
+    pub row_products: usize,
+    pub workspace_bits: u64,
+    pub locus: Option<Locus>,
+    pub family: Option<Family>,
+    pub step_exponent: Option<i64>,
+    /// Actual widest rational operands at the named boundary, when reported.
+    pub numerator_bits: Option<u64>,
+    pub denominator_bits: Option<u64>,
+}
+pub type ReceivingPrecisionProgressObserver =
+    std::sync::Arc<dyn Fn(&ReceivingPrecisionProgress) + Send + Sync>;
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub enum ReceivingPrecisionActionRefusal {NoReachedStep,NonpositiveActualAlignment,NullActualEndpoint,
     PreviewWork,BitWorkspace,MaterialBudget,PriceOrPhase,AmbiguousPrice}

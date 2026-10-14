@@ -17,6 +17,23 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 14 bounded generated checkpoint and progress.** Passage6 retains the actual
+generated-consequence guard at an admitted completed boundary; a fresh cold occurrence
+reissues source handles and preserves the next actual publication/whole family. Old handles,
+missing guard/version5/caller labels and open Pending/Staged saves refuse. A read-only progress
+callback retains the actual complete candidate and publication; parity normalizes only maximal
+independent native charge blocks and keeps all serial barriers. V3 repairs the founding-opening
+fixture, not its identity guard, and passes affected parity/provenance/example build plus
+same-source Gate77. Unchanged V1 cold/old full controls keep their original partition.
+Create2/resume2 and an actual saved49-boundary reconstruction are separate caller receipts.
+The reconstruction has12Pair moves; the old timed-out49 run has48 and is not the same
+trajectory. Section50 diagnostic returns no publication or inner Hold; later fixed-tail solver
+work remains excluded. Historical inclusive_unit_ns is only the native/observer plus boundary-
+I/O two-span sum, excluding intervening printing/metadata; whole-command time is accurate.
+No complete workload/useful/World/GPU/arbitrary cold/performance/fsync-durability grade.
+See [the record](research/records/2026-10-14_THE_COMPLETE_CERTIFICATE_REPORTS_ITS_WORK_AND_GENERATED_CONTINUATION_RETAINS_ITS_GUARD.md)
+and [source association](research/records/receipts/2026-10-14-generated-checkpoint-progress-integration/README.md).
+
 **October 14 bounded actual-ingress post-codec consumer.** The two-file consumer now joins
 actual ingress, independent return and full original-comparison deposition after receiving
 codec installation. Its matched control has four full publications, three later Pair raw

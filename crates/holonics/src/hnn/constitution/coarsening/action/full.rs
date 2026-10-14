@@ -37,8 +37,24 @@ struct FullWork {
     budget: ReceivingPrecisionScanBudget,
     max_previews: usize,
     retained_bits: u64,
+    observer: Option<ReceivingPrecisionProgressObserver>,
+    cell: Option<ReceivingPrecisionCell>,
+    prior_moving: bool,
+    passes: usize,
 }
 impl FullWork {
+    fn pulse(&self, stage: &'static str, locus: Option<Locus>, family: Option<Family>, exponent: Option<i64>) {
+        if let Some(observer) = &self.observer {
+            observer(&ReceivingPrecisionProgress {
+                stage, cell: self.cell, prior_moving: self.prior_moving,
+                previews: self.reading.previews, certificate_passes: self.passes,
+                row_products: self.reading.row_products,
+                workspace_bits: self.reading.workspace_bits,
+                locus, family, step_exponent: exponent,
+                numerator_bits: None, denominator_bits: None,
+            });
+        }
+    }
     fn charge(
         &mut self,
         name: &'static str,
@@ -54,6 +70,7 @@ impl FullWork {
             .and_then(|b| b.checked_add(scratch))
             .ok_or(HnnError::CountOverflow)?;
         self.reading.workspace_bits = self.reading.workspace_bits.max(simultaneous);
+        self.pulse(name, None, None, None);
         if self.reading.row_products > self.budget.row_products {
             return refuse(WORK_CAP);
         }
@@ -91,6 +108,33 @@ pub(in crate::hnn::constitution) struct FullPrecisionEndpoint {
     trace: Mutex<Option<MapTrace>>,
 }
 impl FullPrecisionEndpoint {
+    pub(in crate::hnn::constitution) fn value_progress<'a>(&self, stage: &'static str, values: impl IntoIterator<Item = &'a Rat>) -> Result<(), HnnError> {
+        let work = locked(&self.work)?;
+        if let Some(observer) = &work.observer {
+            let (mut numerator_bits, mut denominator_bits) = (0, 0);
+            for value in values {
+                numerator_bits = numerator_bits.max(value.numer().bits());
+                denominator_bits = denominator_bits.max(value.denom().bits());
+            }
+            observer(&ReceivingPrecisionProgress {
+                stage, cell: work.cell, prior_moving: work.prior_moving,
+                previews: work.reading.previews, certificate_passes: work.passes,
+                row_products: work.reading.row_products,
+                workspace_bits: work.reading.workspace_bits,
+                locus: None, family: None, step_exponent: None,
+                numerator_bits: Some(numerator_bits), denominator_bits: Some(denominator_bits),
+            });
+        }
+        Ok(())
+    }
+    pub(in crate::hnn::constitution) fn pulse(&self, stage: &'static str) -> Result<(), HnnError> {
+        locked(&self.work)?.pulse(stage, None, None, None);
+        Ok(())
+    }
+    pub(in crate::hnn::constitution) fn step_progress(&self, stage: &'static str, locus: Locus, family: Family, exponent: i64) -> Result<(), HnnError> {
+        locked(&self.work)?.pulse(stage, Some(locus), Some(family), Some(exponent));
+        Ok(())
+    }
     pub(in crate::hnn::constitution) fn ring(&self) -> usize {
         self.ring
     }
@@ -285,7 +329,9 @@ impl FullPrecisionEndpoint {
         &self,
         parts: usize,
     ) -> Result<(), HnnError> {
-        locked(&self.work)?.charge(
+        let mut work = locked(&self.work)?;
+        work.passes = count(work.passes, 1)?;
+        work.charge(
             "shared all-family gain/own/joint certificate pass",
             parts,
             0,
@@ -422,6 +468,13 @@ impl FullPrecisionEndpoint {
         // Charge BOTH exact traces, including the retained prior eta, rather
         // than treating a cache overwrite as zero transient ownership.
         if let Some(previous) = locked(&self.trace)?.as_ref() {
+            if locked(&self.work)?.observer.is_some() {
+                self.pulse(if previous.selected == next_trace.selected {
+                    "realized receiving endpoint:repeated"
+                } else {
+                    "realized receiving endpoint:changed"
+                })?;
+            }
             add(&mut payload, bits(&previous.eta))?;
             for matrix in [
                 &previous.native,
@@ -551,6 +604,7 @@ impl Constitution {
         issuer: &Issuer,
         reread_setup_bits: u64,
         mut reread: impl FnMut(&Constitution) -> Result<(ArrivedReading, u64, usize), HnnError>,
+        observer: Option<ReceivingPrecisionProgressObserver>,
     ) -> Result<PreparedPrecisionAction, HnnError> {
         let family = &declared.family;
         let deposit = &comparison.deposit;
@@ -646,7 +700,9 @@ impl Constitution {
             budget: family.budget,
             max_previews: declared.max_previews,
             retained_bits: 0,
+            observer, cell: None, prior_moving: false, passes: 0,
         }));
+        locked(&work)?.pulse("baseline reread:start", None, None, None);
         let (before_ratio, before_code) = read_full(self, &work, &mut reread)?;
         let before_description = full_description(self, 0)?;
         let before = price(&before_code, &before_description)?;
@@ -659,6 +715,12 @@ impl Constitution {
             }
             let mut pair = [None, None];
             for (side, prior) in [PriorStep::Move, PriorStep::Hold].into_iter().enumerate() {
+                {
+                    let mut work = locked(&work)?;
+                    work.cell = Some(cell);
+                    work.prior_moving = side == 0;
+                    work.pulse("candidate preparation:start", None, None, None);
+                }
                 let endpoint = FullPrecisionEndpoint {
                     ring: family.ring,
                     cell,
@@ -737,6 +799,7 @@ impl Constitution {
                         continue;
                     }
                 };
+                locked(&work)?.pulse("full successor reread:start", None, None, None);
                 let (ratio, code) = read_full(&next, &work, &mut reread)?;
                 let description_series = full_description(&next, index)?;
                 let complete_price = price(&code, &description_series)?;
