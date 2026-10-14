@@ -1,0 +1,14 @@
+{
+  "reviewed_INDEX": "/home/b/Workspaces/holonics/.local/wt/canonical/research/records/receipts/2026-10-14-cohort-shared-numerical-law-review/REVIEWED_INDEX.tsv",
+  "reviewed_INDEX_sha256": "e3021b65ab7e54296ffecd0fff0dac7e65db1a47e0e1646779ee510ab4c7f063",
+  "reviewed_payload_count": 34,
+  "all_reviewed_payload_bytes_unchanged_and_reverified": true,
+  "final36_INDEX": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/cohort-setup-sharing-v1/packaging-followup/INDEX.final36.tsv",
+  "final36_INDEX_sha256": "d77674969468ef14b5f4f899b98f69d921cf3e39758ac69474b46b3067463454",
+  "only_two_added_entries": {
+    "PATCH_BINDING.json": "PATCH_BINDING.json\t1192\tf7e24d563ba507a0ebc3c0ca04ee3cb21f84f3206dedad1260347eac83f47060",
+    "SOURCE.patch": "SOURCE.patch\t21523\t10056e8ee2032fa02e3fecc3a556686b0e2e167eed2c9231e48474ac8f2b8ef5"
+  },
+  "changed_original_payloads": [],
+  "provenance": "SOURCE.patch/PATCH_BINDING were added by hardware owner at07:06UTC while reviewer acceptance was in flight. Patch reconstructed all5 files against accepted436 on private patch-check. No numerical/source/receipt bytes changed. Previous uncommunicated index34 was recoverable exactly by removing only these2 added rows. No further writes to accepted source/packet/docs after this custody capture."
+}
