@@ -1,0 +1,12 @@
+{
+  "original_science_seal": "e10ade80f2790107d672e12bd58e9afe3f83b274",
+  "original_reviewed40_INDEX": "b5a0baf18b373f38c3231617a15048fe9f384d8dcb126f1664b87909df45d0d9",
+  "corrected40_INDEX": "3c959aa0f9f8827582e1d8d163f08957db34581ee348b4faf7bdb29bb1196508",
+  "original_source_association_sha256": "9936d5035c5962f170d395d2bdc48aaaa32239900c250237830606ae1ce42bdf",
+  "corrected_source_association_sha256": "3cdaf85179030a26d5cf263c8be0fd886eff264856a3b04f2876c83d5470c00e",
+  "correction": "Only historical claim wording: Gate pending -> terminal Gate-v6 workspace/alltargets/lints/77docs PASS",
+  "original_index_and_association_retained": true,
+  "remaining39_index_entries_unchanged": true,
+  "source_or_actual_receipts_changed": false,
+  "new_job_push_or_cleanup": false
+}

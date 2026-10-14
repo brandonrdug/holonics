@@ -24,3 +24,9 @@ cross pairs/located return/World/GPU and combined precision-generation behavior 
 The scalar release guard remains one region. The native owner will coordinate a combined-source
 check after both separately accepted packages are sealed. This Git integration runs no job,
 pushes nothing and preserves all active source and private custody.
+
+The metadata-only packaging followup corrects the stale Gate-pending sentence in the original
+source association and updates its40-payload index. REVIEWED_INDEX.json and
+REVIEWED_SOURCE_ASSOCIATION.json retain the original accepted bytes from the science seal;
+all39 other indexed entries, source hashes, executed receipts and failure statuses are unchanged.
+PACKAGING_FOLLOWUP.json binds the two versions. No validation is repeated.

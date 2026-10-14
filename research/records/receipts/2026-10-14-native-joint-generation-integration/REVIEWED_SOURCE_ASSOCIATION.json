@@ -1,0 +1,56 @@
+{
+  "base": "6ddcb3bdf7032ef65bcccbddd2fdcfea2e75af0d",
+  "manifest_sha256": "8bf006db7da862df06549da7ae55ce2c9cabcc977147de99be0ded0fd923cd33",
+  "files": 1225,
+  "changed_inputs": [
+    {
+      "path": "crates/holonics/src/hnn/encoding.rs",
+      "base_sha256": "ecd205b4d5d2c0af091ebc358233972108bc5ff409c9c62a7228bc2788f039eb",
+      "frozen_sha256": "5dbd41ec0bae09c09fc295b432f1bb96ea7b762292b7621b5668b328da69a94f",
+      "ownership": "mapper coauthored source-clock/census dependency"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference.rs",
+      "base_sha256": "f54a60349511e7af66a90a9cdacad1d17dd5556e0c2c907ae1405a48eeb5ee7d",
+      "frozen_sha256": "c443b9658617b398bca451aed5bee82e56b85b856b72e6df1500482663ec03e0",
+      "ownership": "joint-section owner bounded change"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/generation.rs",
+      "base_sha256": null,
+      "frozen_sha256": "e59a96329429aa8b1219e5e64734526642ec049ac8bf4a4a8350a1b6dc308dfe",
+      "ownership": "joint-section owner bounded change"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/section.rs",
+      "base_sha256": "baedc3d6af24cf1130e4e430edfeacc7c4b318339fadd0f44e6f7c498a0eb221",
+      "frozen_sha256": "bcb00ee350e1cfc36acd181b752eb0431b0d780e2bfcaef72948d94c76f40851",
+      "ownership": "joint-section owner bounded change"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/section_binding.rs",
+      "base_sha256": null,
+      "frozen_sha256": "d4d14aef7e4e473814ac0ee173079bb0ffe032039d6f67e5d1a7e83838ea5328",
+      "ownership": "mapper coauthored source-clock/census dependency"
+    },
+    {
+      "path": "crates/holonics/src/hnn/word.rs",
+      "base_sha256": "a7c7c8c0f8e0416cb102c93b756898417e8516381e78bba9623ab69a2c3b5e42",
+      "frozen_sha256": "49f17d4d6c4b8b5b73ca49a908e1f633e03f6638098c9fa749daed9407be6c53",
+      "ownership": "joint-section owner bounded change"
+    },
+    {
+      "path": "crates/holonics/src/receiver/population/birth.rs",
+      "base_sha256": "5f22d8caf0689cf1bce5b83c8926413fef1ca5acd6bb2a3fd0ba8d51aef4c185",
+      "frozen_sha256": "48b69e3bb9adf75584ba852e1fe69835394d4125f37915a158d7ed3bc2c3aae4",
+      "ownership": "mapper coauthored source-clock/census dependency"
+    },
+    {
+      "path": "crates/holonics/tests/joint_section_generation.rs",
+      "base_sha256": null,
+      "frozen_sha256": "eee5d17ab98904488e02c9e2cd8305635e27611d042e7f528ba5217e3aa48b45",
+      "ownership": "joint-section owner bounded change"
+    }
+  ],
+  "claim": "Exactly8source/test paths over6dd. Active source_relation,precision,mutual,otherWorld/consumer working edits are not imported. Original passive packet remains unchanged. Native6joint+6section+3scalar PASS; Gate pending; no whole-current-union grade."
+}

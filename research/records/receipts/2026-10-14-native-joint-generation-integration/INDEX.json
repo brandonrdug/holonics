@@ -3,12 +3,24 @@
     "bytes": 6655,
     "sha256": "ec61504dfd9bab1f919a90f51b96f623c9f992932ee2082b82ae2b1d6f43c23f"
   },
+  "PACKAGING_FOLLOWUP.json": {
+    "bytes": 783,
+    "sha256": "75108407adc7cb96439276eaf3cb7d58c6386df030a0e231098e8db967a7812f"
+  },
   "README.md": {
-    "bytes": 2080,
-    "sha256": "6defaf45f0e9de6baa63c36a0d4e7d7a455983617b30bb02bd79af362d1bead0"
+    "bytes": 2515,
+    "sha256": "5c7a119965a4b7335d03fdcec896531f9ee1187c7515fa58618fcd02caa940ca"
   },
   "REFERENCE_JOIN.json": {
     "bytes": 786,
     "sha256": "19d29ddb7a2dd50429c9f8dc521dec2baebe12e3a22bf4d3819b7ea05eb5f0ed"
+  },
+  "REVIEWED_INDEX.json": {
+    "bytes": 6883,
+    "sha256": "b5a0baf18b373f38c3231617a15048fe9f384d8dcb126f1664b87909df45d0d9"
+  },
+  "REVIEWED_SOURCE_ASSOCIATION.json": {
+    "bytes": 2787,
+    "sha256": "9936d5035c5962f170d395d2bdc48aaaa32239900c250237830606ae1ce42bdf"
   }
 }

@@ -16,8 +16,8 @@
       "bytes": 65432
     },
     "SOURCE_ASSOCIATION.json": {
-      "sha256": "9936d5035c5962f170d395d2bdc48aaaa32239900c250237830606ae1ce42bdf",
-      "bytes": 2787
+      "sha256": "3cdaf85179030a26d5cf263c8be0fd886eff264856a3b04f2876c83d5470c00e",
+      "bytes": 2840
     },
     "frozen-source/crates/holonics/src/hnn/encoding.rs": {
       "sha256": "5dbd41ec0bae09c09fc295b432f1bb96ea7b762292b7621b5668b328da69a94f",
