@@ -1,0 +1,31 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "source_manifest_sha256": "d0f621534a572db855f1bca99e9b0c7d7e9082402f11fe50a5847ae96dfe73b0",
+  "projection": "One cold CPU integration-test build, existing campaign builds40-56s with4threads; two threads admitted within180s unmeasured run policy. No CUDA execution.",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "memory_reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS",
+  "peak_child_resident_KiB": 2698248,
+  "wall_ns": 31920188508,
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "causal_correction_continuation",
+        "--",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 101,
+      "elapsed_ns": 31907472246
+    }
+  ],
+  "source_unchanged": true,
+  "log_sha256": "d47141123c859c827250770c8403b24b5332a2b105b205217839bb40f41e39f4"
+}

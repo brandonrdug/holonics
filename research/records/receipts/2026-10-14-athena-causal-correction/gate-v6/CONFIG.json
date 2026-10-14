@@ -1,0 +1,16 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "source_sha256": "b0c366330eaf5b5c0f127257598a7eb2835aa8d030e0f13149e7eec54ba7feaa",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "projection": "Gate5lints+77docsPASS; workspacecheckfailed omitted pinned accelerators/cuda-smoke PTX. Gate6 adds7committed acceleratorinputs; all433priorhost/source hashes unchanged; reuse exact checked stable source/target. Same180s2threads8GiB guard, no limit increase.",
+  "source": "<canonical>/.local/athena-causal-controls/causal-v5/source",
+  "target": "<canonical>/.local/athena-causal-controls/causal-v5/target",
+  "commands": [
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ]
+}

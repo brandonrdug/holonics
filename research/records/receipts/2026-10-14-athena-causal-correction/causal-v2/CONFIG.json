@@ -1,0 +1,24 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "source_sha256": "42818edd13a54a6afd4f9321ec5d330725b530dba244e704465a3737fb593b91",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "projection": "Same2thread cold build as v1(31907472246ns), fixed180s guard unchanged; trait import correction, no production changes; controls must actually execute.",
+  "source": "<canonical>/.local/athena-causal-controls/causal-v2/source",
+  "target": "<canonical>/.local/athena-causal-controls/causal-v2/target",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "causal_correction_continuation",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ]
+}

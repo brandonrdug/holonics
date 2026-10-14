@@ -1,0 +1,13 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "test_sha256": "bcef7d4769254bb0d9d54463a0e687aae8fe78b03c0c575aa6ac2be5d5ff6664",
+  "test_source": "crates/holonics/tests/causal_correction_continuation.rs",
+  "binary_name": "causal_correction_continuation-0cc2f21cf2138e03",
+  "binary_sha256": "2ec863b1294d38b84a723a021f909665563380b61dc85a9dd2dcf6edb10ef7a6",
+  "test_manifest_sha256": "7342035a8498e7d3be69c3e8da4ba96ccb87ae7d11bfdf62cb68ccebc24cc2b3",
+  "gate_manifest_sha256": "b0c366330eaf5b5c0f127257598a7eb2835aa8d030e0f13149e7eec54ba7feaa",
+  "prior433inputs_unchanged": true,
+  "grade": "twoexplicitnativecontrolsPASS; normal1PASS1ignored; requiredGate/77doctestsPASS",
+  "scope": "supported native material/carry cold plus contemporarily rebound exteriorWorld/model; noactiveJ/GPU/usefuloutput/fullstategrade",
+  "review": "pending independent review and canonical seal"
+}

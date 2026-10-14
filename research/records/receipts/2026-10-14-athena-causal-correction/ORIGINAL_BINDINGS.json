@@ -1,0 +1,227 @@
+{
+  "causal-v1/CONFIG.json": {
+    "original_sha256": "4e6a2bcc7053d6cd1892d799b50045b4b44136e34b11760add5fe85e0209e2a3",
+    "published_sha256": "371d2d2fa9d698bdf290ee3282ffa94623a00b7b3189a3dcaac67ac8f5798cda",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v1/RESULT.json": {
+    "original_sha256": "73faac1b2199639e8262280dfd842dd5a27bbcd20e8b06ae1d5595f6626dddb2",
+    "published_sha256": "73faac1b2199639e8262280dfd842dd5a27bbcd20e8b06ae1d5595f6626dddb2",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v1/SOURCE.json": {
+    "original_sha256": "d0f621534a572db855f1bca99e9b0c7d7e9082402f11fe50a5847ae96dfe73b0",
+    "published_sha256": "d0f621534a572db855f1bca99e9b0c7d7e9082402f11fe50a5847ae96dfe73b0",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v1/run.py": {
+    "original_sha256": "f1b877af977f4dee5764743e86ea86b0a36c40de7267a117f869c91250de46bb",
+    "published_sha256": "6b6f3ef2e7cbe6e188eba639b8ef117795bb5166725a8f62d38b23176fb65cac",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v1/check.log": {
+    "original_sha256": "d47141123c859c827250770c8403b24b5332a2b105b205217839bb40f41e39f4",
+    "published_sha256": "af14770b79b3f0ff8c55824d2f860d6b264cd3179820c7e5ae718f091bbc75bb",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v1/test.rs": {
+    "original_sha256": "f543f1a07ae46002fe560441298cf38a9e7c19a9f364e07fdd0c1b131b255732",
+    "published_sha256": "f543f1a07ae46002fe560441298cf38a9e7c19a9f364e07fdd0c1b131b255732",
+    "normalization": "none"
+  },
+  "causal-v2/CONFIG.json": {
+    "original_sha256": "2a85d920a45b34f05199d2af9b4c3fe9a1a4472b0745a53e731268d84735cf13",
+    "published_sha256": "b092e39cdee568aaef0d3b41d96b682de83fb9cf0a35a222179304c1dcc4d0db",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v2/RESULT.json": {
+    "original_sha256": "878535c7061dbb89ab629a918b86ecafec69c08da3d75f7060c495d2df3440e1",
+    "published_sha256": "878535c7061dbb89ab629a918b86ecafec69c08da3d75f7060c495d2df3440e1",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v2/SOURCE.json": {
+    "original_sha256": "42818edd13a54a6afd4f9321ec5d330725b530dba244e704465a3737fb593b91",
+    "published_sha256": "42818edd13a54a6afd4f9321ec5d330725b530dba244e704465a3737fb593b91",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v2/run.py": {
+    "original_sha256": "f1b877af977f4dee5764743e86ea86b0a36c40de7267a117f869c91250de46bb",
+    "published_sha256": "6b6f3ef2e7cbe6e188eba639b8ef117795bb5166725a8f62d38b23176fb65cac",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v2/check.log": {
+    "original_sha256": "d82310d5a82fa010297c0c94ceb93be9690cf4692edb1b1104734334d6ae79bd",
+    "published_sha256": "cd70edc1481f63fdb3fee5689e75f16fdb397745abe7a331bb9e9e9d588332a1",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v2/test.rs": {
+    "original_sha256": "51c53b01dcca1413345fb02d95d848fe14ff62b9b49d4df0b38483167bbb5b4e",
+    "published_sha256": "51c53b01dcca1413345fb02d95d848fe14ff62b9b49d4df0b38483167bbb5b4e",
+    "normalization": "none"
+  },
+  "causal-v3/CONFIG.json": {
+    "original_sha256": "84a1383425915d82720e924facdfad7afb30ff2285463b224c610f47968a7b52",
+    "published_sha256": "2842edcf953382b3d26865305266f9ddbe03fc4469395436340223f2de771b51",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v3/RESULT.json": {
+    "original_sha256": "6faf5ce5715c9e338f240ea743dc68b304f72e21c16a19ec51b77982cf2863e5",
+    "published_sha256": "6faf5ce5715c9e338f240ea743dc68b304f72e21c16a19ec51b77982cf2863e5",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v3/SOURCE.json": {
+    "original_sha256": "7855ef851d3c49c62ca37df3e8e4b27e379bb07c47b821fe8322c3d313874bd2",
+    "published_sha256": "7855ef851d3c49c62ca37df3e8e4b27e379bb07c47b821fe8322c3d313874bd2",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v3/run.py": {
+    "original_sha256": "f1b877af977f4dee5764743e86ea86b0a36c40de7267a117f869c91250de46bb",
+    "published_sha256": "6b6f3ef2e7cbe6e188eba639b8ef117795bb5166725a8f62d38b23176fb65cac",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v3/check.log": {
+    "original_sha256": "326238bbead079ed01cad47c6b19857b954f6247a39478b0a26dab08a0bdfb1f",
+    "published_sha256": "b57898ca84cfed9571b59039212c7b31a199638d0438c0afde872280604d2d35",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v3/test.rs": {
+    "original_sha256": "284bcd18af8dc44bbd108ae3f494ef8d18c6cee44e79c7b3ab2a7e764a69b92b",
+    "published_sha256": "284bcd18af8dc44bbd108ae3f494ef8d18c6cee44e79c7b3ab2a7e764a69b92b",
+    "normalization": "none"
+  },
+  "causal-v4/CONFIG.json": {
+    "original_sha256": "8bc0d186504ec25f4e0227f207ef1d252e915fc3923cec4dcf6ef1e01870f61d",
+    "published_sha256": "7d747db653c97addae4a04d33091089183ffe24d5729316153d1ef7aa00fb878",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v4/RESULT.json": {
+    "original_sha256": "9aac0ef12a7da61ee16299ed626994b7861f38686404357a365215c8863f220d",
+    "published_sha256": "9aac0ef12a7da61ee16299ed626994b7861f38686404357a365215c8863f220d",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v4/SOURCE.json": {
+    "original_sha256": "88dbce03315dbe53bce0086c1e8fd458c41aa3c97080dd51697bbe5f1e574fee",
+    "published_sha256": "88dbce03315dbe53bce0086c1e8fd458c41aa3c97080dd51697bbe5f1e574fee",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v4/run.py": {
+    "original_sha256": "f1b877af977f4dee5764743e86ea86b0a36c40de7267a117f869c91250de46bb",
+    "published_sha256": "6b6f3ef2e7cbe6e188eba639b8ef117795bb5166725a8f62d38b23176fb65cac",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v4/check.log": {
+    "original_sha256": "38f543a1b2bc3b6934faf1d9fb221120ae8ec1d69ba1c33cd1c5a951fd46e4bb",
+    "published_sha256": "fd0de87d46e8cc00ae36939edf8505f8e50fa7aa9b825c25ca0ea361ffb7e03c",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v4/test.rs": {
+    "original_sha256": "52169cdaec99ae693e25517def32398b2646fbab3b537cb7500f5a401d1ce71a",
+    "published_sha256": "52169cdaec99ae693e25517def32398b2646fbab3b537cb7500f5a401d1ce71a",
+    "normalization": "none"
+  },
+  "causal-v5/CONFIG.json": {
+    "original_sha256": "202d41e63e7428d1c5b14e7035b93c3d45cc4fca79276b65254ff33c6136bb1a",
+    "published_sha256": "14478cc073a0f67e3600f9d4b500f240432c7bd94ee14ad45f16512b500067d9",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v5/RESULT.json": {
+    "original_sha256": "53fcf46bfd6193b3584202c250323e3bc06aa05a67c2d074b3f8d9ef54af1e46",
+    "published_sha256": "53fcf46bfd6193b3584202c250323e3bc06aa05a67c2d074b3f8d9ef54af1e46",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v5/SOURCE.json": {
+    "original_sha256": "7342035a8498e7d3be69c3e8da4ba96ccb87ae7d11bfdf62cb68ccebc24cc2b3",
+    "published_sha256": "7342035a8498e7d3be69c3e8da4ba96ccb87ae7d11bfdf62cb68ccebc24cc2b3",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v5/run.py": {
+    "original_sha256": "f1b877af977f4dee5764743e86ea86b0a36c40de7267a117f869c91250de46bb",
+    "published_sha256": "6b6f3ef2e7cbe6e188eba639b8ef117795bb5166725a8f62d38b23176fb65cac",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v5/check.log": {
+    "original_sha256": "194c75fd5f2eb2f8c8fe6a419f464d215b5d6fe9ad8ca255d4a2647356270d93",
+    "published_sha256": "79a33332902ff5cb0da779909f0647c706616ef21ac7f99cb26a996d2803be91",
+    "normalization": "canonical/workspace filesystem roots replaced with placeholders; rest unchanged"
+  },
+  "causal-v5/test.rs": {
+    "original_sha256": "bcef7d4769254bb0d9d54463a0e687aae8fe78b03c0c575aa6ac2be5d5ff6664",
+    "published_sha256": "bcef7d4769254bb0d9d54463a0e687aae8fe78b03c0c575aa6ac2be5d5ff6664",
+    "normalization": "none"
+  },
+  "gate-v5/CONFIG.json": {
+    "original_sha256": "68fd126e5b1a2c7634cf345f3269dcb00319baef408c3ea3daffb3685c763e5a",
+    "published_sha256": "7d98ccc880c28801cd282039b49f47bf123705bc4aed9fcd8aad3bfa9de2add3",
+    "normalization": "canonical/workspace roots replaced; rest unchanged"
+  },
+  "gate-v5/RESULT.json": {
+    "original_sha256": "d5aabf873f182dcf5bec9310810c2a500c54be9e1e22e62357f119ea167b62f2",
+    "published_sha256": "d5aabf873f182dcf5bec9310810c2a500c54be9e1e22e62357f119ea167b62f2",
+    "normalization": "canonical/workspace roots replaced; rest unchanged"
+  },
+  "gate-v5/SOURCE.json": {
+    "original_sha256": "7342035a8498e7d3be69c3e8da4ba96ccb87ae7d11bfdf62cb68ccebc24cc2b3",
+    "published_sha256": "7342035a8498e7d3be69c3e8da4ba96ccb87ae7d11bfdf62cb68ccebc24cc2b3",
+    "normalization": "canonical/workspace roots replaced; rest unchanged"
+  },
+  "gate-v5/run.py": {
+    "original_sha256": "f1b877af977f4dee5764743e86ea86b0a36c40de7267a117f869c91250de46bb",
+    "published_sha256": "6b6f3ef2e7cbe6e188eba639b8ef117795bb5166725a8f62d38b23176fb65cac",
+    "normalization": "canonical/workspace roots replaced; rest unchanged"
+  },
+  "gate-v5/check.log": {
+    "original_sha256": "3b1b49f730a5de6b53169203ce973d56a177bb85942e1eebdffdda439ef3acb1",
+    "published_sha256": "b10a08eba36aea57999ec1c545ede479613e61cbf430e0647ae88b96dc4b29fb",
+    "normalization": "canonical/workspace roots replaced; rest unchanged"
+  },
+  "gate-v6/CONFIG.json": {
+    "original_sha256": "75212d91c18745880d5df4eded91ec20be9396fe129b6cf6e7f43989d5f4a819",
+    "published_sha256": "5c7f482521fb6c8c8a432ca72d6dbfc6cc584822f3b6cd9655defe396bbaadea",
+    "normalization": "canonical/workspace roots replaced; rest unchanged"
+  },
+  "gate-v6/RESULT.json": {
+    "original_sha256": "97cb6464e588a5907de088dbbd0ec3319553167953b104436c489196c83df278",
+    "published_sha256": "97cb6464e588a5907de088dbbd0ec3319553167953b104436c489196c83df278",
+    "normalization": "canonical/workspace roots replaced; rest unchanged"
+  },
+  "gate-v6/SOURCE.json": {
+    "original_sha256": "b0c366330eaf5b5c0f127257598a7eb2835aa8d030e0f13149e7eec54ba7feaa",
+    "published_sha256": "b0c366330eaf5b5c0f127257598a7eb2835aa8d030e0f13149e7eec54ba7feaa",
+    "normalization": "canonical/workspace roots replaced; rest unchanged"
+  },
+  "gate-v6/run.py": {
+    "original_sha256": "f1b877af977f4dee5764743e86ea86b0a36c40de7267a117f869c91250de46bb",
+    "published_sha256": "6b6f3ef2e7cbe6e188eba639b8ef117795bb5166725a8f62d38b23176fb65cac",
+    "normalization": "canonical/workspace roots replaced; rest unchanged"
+  },
+  "gate-v6/check.log": {
+    "original_sha256": "fd2c4583b48804ae798c216308b8e8405455e2053fa74d76fd851114886c5eb5",
+    "published_sha256": "1ceaad7f6f9194df3ff187c6a6d9130e2f97b8b99ccf0ab30832dc933341710c",
+    "normalization": "canonical/workspace roots replaced; rest unchanged"
+  },
+  "normal-suite-v5/CONFIG.json": {
+    "original_sha256": "7c8e454a6692af5164a5aa1e67650561ccafe45b87f827b71f9c67c992b03751",
+    "published_sha256": "b4acb7bfd4e5b46ffbda34067096e89220a8d57e7656fcc94b603e64d56a7d34",
+    "normalization": "canonical/workspace roots replaced; rest unchanged"
+  },
+  "normal-suite-v5/RESULT.json": {
+    "original_sha256": "ce68f255920c348b2db89f4a98c00a5fad8606ae86ef29e1b7d1f5f38dd7a1cd",
+    "published_sha256": "ce68f255920c348b2db89f4a98c00a5fad8606ae86ef29e1b7d1f5f38dd7a1cd",
+    "normalization": "canonical/workspace roots replaced; rest unchanged"
+  },
+  "normal-suite-v5/SOURCE.json": {
+    "original_sha256": "b0c366330eaf5b5c0f127257598a7eb2835aa8d030e0f13149e7eec54ba7feaa",
+    "published_sha256": "b0c366330eaf5b5c0f127257598a7eb2835aa8d030e0f13149e7eec54ba7feaa",
+    "normalization": "canonical/workspace roots replaced; rest unchanged"
+  },
+  "normal-suite-v5/run.py": {
+    "original_sha256": "f1b877af977f4dee5764743e86ea86b0a36c40de7267a117f869c91250de46bb",
+    "published_sha256": "6b6f3ef2e7cbe6e188eba639b8ef117795bb5166725a8f62d38b23176fb65cac",
+    "normalization": "canonical/workspace roots replaced; rest unchanged"
+  },
+  "normal-suite-v5/check.log": {
+    "original_sha256": "7c89c867a28c0f6cc1714eb3774cb101cab03a8d99fd16abb6e503843b373d7e",
+    "published_sha256": "288b3c10f7eb1157bcc16ebb48f299716d2c9fc5f0d6993d89ca2e7d37830bc3",
+    "normalization": "canonical/workspace roots replaced; rest unchanged"
+  }
+}

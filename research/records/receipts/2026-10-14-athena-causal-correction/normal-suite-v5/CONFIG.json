@@ -1,0 +1,24 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "source_sha256": "b0c366330eaf5b5c0f127257598a7eb2835aa8d030e0f13149e7eec54ba7feaa",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "projection": "Normal fastlaw dispatch under unchanged checked source/target; confirms measured secondcontrol stays explicitlyignored. First earlier sole law read540ms, preceding fullread under14s; fixed180s guard unchanged.",
+  "source": "<canonical>/.local/athena-causal-controls/causal-v5/source",
+  "target": "<canonical>/.local/athena-causal-controls/causal-v5/target",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "causal_correction_continuation",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ]
+}

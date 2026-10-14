@@ -1,0 +1,23 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "source_manifest_sha256": "7342035a8498e7d3be69c3e8da4ba96ccb87ae7d11bfdf62cb68ccebc24cc2b3",
+  "projection": "Fresh requiredGate on unchanged causal-v5source/build. Reuse exact checked target. Existing campaign completeGates93997282679ns(4threads); this2thread unmeasuredGate unit fixed180s/8GiB. No runtimeCUDA command.",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "memory_reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS",
+  "peak_child_resident_KiB": 2385436,
+  "wall_ns": 85728567555,
+  "commands": [
+    {
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ],
+      "exit": 1,
+      "elapsed_ns": 85635614128
+    }
+  ],
+  "source_unchanged": true,
+  "log_sha256": "3b1b49f730a5de6b53169203ce973d56a177bb85942e1eebdffdda439ef3acb1"
+}

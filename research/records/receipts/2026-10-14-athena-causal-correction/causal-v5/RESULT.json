@@ -1,0 +1,32 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "source_manifest_sha256": "7342035a8498e7d3be69c3e8da4ba96ccb87ae7d11bfdf62cb68ccebc24cc2b3",
+  "projection": "Two explicitly executed controls; slow failed-key cold control is an ignored bounded measurement, not a fast suite gate. Largest measured cold2thread complete unit53823684422ns, fixed180s cap unchanged.",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "memory_reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS",
+  "peak_child_resident_KiB": 2532016,
+  "wall_ns": 46252043774,
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "causal_correction_continuation",
+        "--",
+        "--include-ignored",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "elapsed_ns": 46170663471
+    }
+  ],
+  "source_unchanged": true,
+  "log_sha256": "194c75fd5f2eb2f8c8fe6a419f464d215b5d6fe9ad8ca255d4a2647356270d93"
+}

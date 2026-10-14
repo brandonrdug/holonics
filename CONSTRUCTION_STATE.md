@@ -17,6 +17,17 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October13 Pacific causal receiving correction.** Two independent public mechanics
+controls now bind an actual received correction to a later action's reading: equal
+completed native futures, admitted R movement versus exact material refusal, then
+a fixed later control separates the observer readings. False requested keys never
+replace the actual correction target. Both explicitly execute; ordinary dispatch
+keeps the slow measurement ignored, and fresh Gate/77 docs passes. Restoration is
+constitution/carry with the contemporary World rebound and fixed model keys
+supplied again; wholeWorld/Resident passage/active-J/usefulness remain unestablished.
+See [the bounded record](research/records/2026-10-13_A_RECEIVING_CORRECTION_CHANGES_THE_NEXT_ACTIONS_READING.md). Active production and hardware changes are separate.
+
+
 **October14 physical-section accounting and serial cost.** The exact two-file bf148
 extension admits census-derived lowered workspace before motion; two actual GPU
 controls and fresh Gate/77 docs pass on the reconstructed 419 inputs. Eight serial

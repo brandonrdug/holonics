@@ -612,3 +612,5 @@ This page grows by useful connections rather than by reproducing the entire file
 - [The resident physical section advances its native current and folds on the card](2026-10-14_THE_RESIDENT_PHYSICAL_SECTION_ADVANCES_ITS_NATIVE_CURRENT_AND_FOLDS_ON_THE_CARD.md): prepared same-issuance workspace before motion, level refusal gating and selected terminal gather; actual bounded GPU parity and native malformed refusals, with device station/World/performance excluded.
 
 - [Independent physical-section accounting and serial cost acceptance](receipts/2026-10-14-native-resident-physical-section-cost-review/README.md): exact two-file bf148 extension, all419 sources, eight bounded serial cost cases and endpoint equality; each three-tick program/graph/current rebuilt, no concurrency/persistent-plan/architecture-throughput grade.
+
+- [A receiving correction changes the next action's reading](2026-10-13_A_RECEIVING_CORRECTION_CHANGES_THE_NEXT_ACTIONS_READING.md): independent causal controls on unchanged production, precise material-refusal foil, actual observation as target and narrow constitution/carry restoration with contemporary World rebound.

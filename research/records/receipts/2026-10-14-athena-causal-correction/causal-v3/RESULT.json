@@ -1,0 +1,31 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "source_manifest_sha256": "7855ef851d3c49c62ca37df3e8e4b27e379bb07c47b821fe8322c3d313874bd2",
+  "projection": "Same2thread cold-build upper33432979573ns; one fixed later source direction instead of irrelevant4dimensional workbox (prior bbox refusal retained), no limit increase; fixed180s guard.",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "memory_reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS",
+  "peak_child_resident_KiB": 2584932,
+  "wall_ns": 33793753773,
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "causal_correction_continuation",
+        "--",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "elapsed_ns": 33729959992
+    }
+  ],
+  "source_unchanged": true,
+  "log_sha256": "326238bbead079ed01cad47c6b19857b954f6247a39478b0a26dab08a0bdfb1f"
+}

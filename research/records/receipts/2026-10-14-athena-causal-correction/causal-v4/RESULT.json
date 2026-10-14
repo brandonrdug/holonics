@@ -1,0 +1,31 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "source_manifest_sha256": "88dbce03315dbe53bce0086c1e8fd458c41aa3c97080dd51697bbe5f1e574fee",
+  "projection": "2coldCPUcontrols on committed231+newtest; build measured upper33729959992ns with2threads, first executed control540ms; added missed-consequence/cold matchedactual-only control.180s unchanged cap,8GiB reservation; noGPU.",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "memory_reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS",
+  "peak_child_resident_KiB": 1738992,
+  "wall_ns": 53902523234,
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "causal_correction_continuation",
+        "--",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "elapsed_ns": 53823684422
+    }
+  ],
+  "source_unchanged": true,
+  "log_sha256": "38f543a1b2bc3b6934faf1d9fb221120ae8ec1d69ba1c33cd1c5a951fd46e4bb"
+}

@@ -1,0 +1,31 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "source_manifest_sha256": "42818edd13a54a6afd4f9321ec5d330725b530dba244e704465a3737fb593b91",
+  "projection": "Same2thread cold build as v1(31907472246ns), fixed180s guard unchanged; trait import correction, no production changes; controls must actually execute.",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "memory_reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS",
+  "peak_child_resident_KiB": 2587400,
+  "wall_ns": 33490105080,
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "causal_correction_continuation",
+        "--",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 101,
+      "elapsed_ns": 33432979573
+    }
+  ],
+  "source_unchanged": true,
+  "log_sha256": "d82310d5a82fa010297c0c94ceb93be9690cf4692edb1b1104734334d6ae79bd"
+}

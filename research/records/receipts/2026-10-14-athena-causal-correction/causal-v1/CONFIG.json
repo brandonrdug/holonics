@@ -1,0 +1,24 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "source_sha256": "d0f621534a572db855f1bca99e9b0c7d7e9082402f11fe50a5847ae96dfe73b0",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "projection": "One cold CPU integration-test build, existing campaign builds40-56s with4threads; two threads admitted within180s unmeasured run policy. No CUDA execution.",
+  "source": "<canonical>/.local/athena-causal-controls/causal-v1/source",
+  "target": "<canonical>/.local/athena-causal-controls/causal-v1/target",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "causal_correction_continuation",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ]
+}

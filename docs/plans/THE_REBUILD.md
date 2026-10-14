@@ -149,6 +149,13 @@ consuming joins are native-authorized continued current with typed flowing input
 independent physical effects and station/World publication. Later implementation
 is excluded from this [bounded accounting/cost seal](../../research/records/receipts/2026-10-14-native-resident-physical-section-cost-review/README.md).
 
+The independent causal correction tests now separate a later observer reading under
+one fixed actual control while preserving matched completed physical/World futures.
+Supported constitution/carry restoration with contemporary World rebound and model
+keys supplied again passes per arm; it is not wholeWorld or active-J persistence.
+This [bounded test/evidence acceptance](../../research/records/2026-10-13_A_RECEIVING_CORRECTION_CHANGES_THE_NEXT_ACTIONS_READING.md)
+changes no production source and does not establish useful unfamiliar output.
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.

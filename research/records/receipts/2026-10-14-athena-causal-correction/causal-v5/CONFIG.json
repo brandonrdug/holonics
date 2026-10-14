@@ -1,0 +1,25 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "source_sha256": "7342035a8498e7d3be69c3e8da4ba96ccb87ae7d11bfdf62cb68ccebc24cc2b3",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "projection": "Two explicitly executed controls; slow failed-key cold control is an ignored bounded measurement, not a fast suite gate. Largest measured cold2thread complete unit53823684422ns, fixed180s cap unchanged.",
+  "source": "<canonical>/.local/athena-causal-controls/causal-v5/source",
+  "target": "<canonical>/.local/athena-causal-controls/causal-v5/target",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "causal_correction_continuation",
+      "--",
+      "--include-ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "causal-v5": {
+    "wall_ns": {
+      "integer": 46252043774,
+      "factorization": [
+        [
+          2,
+          1
+        ],
+        [
+          179,
+          1
+        ],
+        [
+          129195653,
+          1
+        ]
+      ]
+    },
+    "peak_child_resident_KiB": {
+      "integer": 2532016,
+      "factorization": [
+        [
+          2,
+          4
+        ],
+        [
+          19,
+          1
+        ],
+        [
+          8329,
+          1
+        ]
+      ]
+    },
+    "memory_reservation_bytes": {
+      "integer": 8589934592,
+      "factorization": [
+        [
+          2,
+          33
+        ]
+      ]
+    },
+    "command_elapsed_ns": {
+      "integer": 46170663471,
+      "factorization": [
+        [
+          3,
+          4
+        ],
+        [
+          31,
+          1
+        ],
+        [
+          18387361,
+          1
+        ]
+      ]
+    },
+    "measured_over_declared_deadline": {
+      "numerator": 5130073719,
+      "denominator": 20000000000,
+      "remainder": 0
+    }
+  },
+  "gate-v6": {
+    "wall_ns": {
+      "integer": 25259479403,
+      "factorization": [
+        [
+          53,
+          1
+        ],
+        [
+          2791,
+          1
+        ],
+        [
+          170761,
+          1
+        ]
+      ]
+    },
+    "peak_child_resident_KiB": {
+      "integer": 1287728,
+      "factorization": [
+        [
+          2,
+          4
+        ],
+        [
+          13,
+          1
+        ],
+        [
+          41,
+          1
+        ],
+        [
+          151,
+          1
+        ]
+      ]
+    },
+    "memory_reservation_bytes": {
+      "integer": 8589934592,
+      "factorization": [
+        [
+          2,
+          33
+        ]
+      ]
+    },
+    "command_elapsed_ns": {
+      "integer": 25246897507,
+      "factorization": [
+        [
+          13,
+          1
+        ],
+        [
+          1942069039,
+          1
+        ]
+      ]
+    },
+    "measured_over_declared_deadline": {
+      "numerator": 25246897507,
+      "denominator": 180000000000,
+      "remainder": 0
+    }
+  },
+  "normal-suite-v5": {
+    "wall_ns": {
+      "integer": 31314221516,
+      "factorization": [
+        [
+          2,
+          2
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          340371973,
+          1
+        ]
+      ]
+    },
+    "peak_child_resident_KiB": {
+      "integer": 2692700,
+      "factorization": [
+        [
+          2,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          26927,
+          1
+        ]
+      ]
+    },
+    "memory_reservation_bytes": {
+      "integer": 8589934592,
+      "factorization": [
+        [
+          2,
+          33
+        ]
+      ]
+    },
+    "command_elapsed_ns": {
+      "integer": 31283023327,
+      "factorization": [
+        [
+          23,
+          1
+        ],
+        [
+          47,
+          1
+        ],
+        [
+          401,
+          1
+        ],
+        [
+          72167,
+          1
+        ]
+      ]
+    },
+    "measured_over_declared_deadline": {
+      "numerator": 31283023327,
+      "denominator": 180000000000,
+      "remainder": 0
+    }
+  }
+}

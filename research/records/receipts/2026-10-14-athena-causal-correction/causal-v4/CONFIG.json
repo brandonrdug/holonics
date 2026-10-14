@@ -1,0 +1,24 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "source_sha256": "88dbce03315dbe53bce0086c1e8fd458c41aa3c97080dd51697bbe5f1e574fee",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "projection": "2coldCPUcontrols on committed231+newtest; build measured upper33729959992ns with2threads, first executed control540ms; added missed-consequence/cold matchedactual-only control.180s unchanged cap,8GiB reservation; noGPU.",
+  "source": "<canonical>/.local/athena-causal-controls/causal-v4/source",
+  "target": "<canonical>/.local/athena-causal-controls/causal-v4/target",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "causal_correction_continuation",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ]
+}
