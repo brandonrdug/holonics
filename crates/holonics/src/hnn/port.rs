@@ -430,6 +430,15 @@ impl Issuer {
     /// preview) is staged here, and each handle's once: a deposit of another resident's request, of an
     /// unissued number, of no request, or a second deposit of one request is refused.
     pub fn stage(&mut self, mut deposit: Deposit) -> Result<Deposit, HnnError> {
+        self.admit_stage(&deposit)?;
+        self.staged.insert(deposit.requested_for().expect("admitted request").number());
+        deposit.producer.cut = Some(self.occurrence);
+        Ok(deposit)
+    }
+
+    /// Validate on the actual issuer without publishing a staged handle. The paired owner
+    /// holds an exclusive Resident borrow from this check through its infallible commit.
+    pub(crate) fn admit_stage(&self, deposit: &Deposit) -> Result<(), HnnError> {
         // Only a handle this occurrence issued (admitted: its occurrence, and a number its count
         // reached; never an unpublished preview) stages (Codex's 9a82d5eb).
         let handle = deposit
@@ -450,11 +459,7 @@ impl Issuer {
             (Some(cut), _) if cut != self.occurrence => Err(refused),
             (_, None) => Err(refused),
             (_, Some(number)) if self.staged.contains(&number) => Err(refused),
-            (_, Some(number)) => {
-                self.staged.insert(number);
-                deposit.producer.cut = Some(self.occurrence);
-                Ok(deposit)
-            }
+            (_, Some(_)) => Ok(()),
         }
     }
 
@@ -1587,7 +1592,7 @@ pub trait ExecutionPort {
         let capability = ReturnCapability {
             request: ReturnRequest {
                 pending,
-                target: target.clone(),
+                target: ReturnTarget::Encoded(target.clone()),
             },
         };
         self.compare_issued(resident, pending, target, capability)
@@ -1738,7 +1743,15 @@ pub(crate) struct ReturnBinding {
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct ReturnRequest {
     pub(crate) pending: PendingId,
-    pub(crate) target: Encoded,
+    pub(crate) target: ReturnTarget,
+}
+
+/// The target kind is explicit. Soft authority requires the proof the actual paired contact
+/// issued after binding both producer/source/clock reads; absence of Encoded grants nothing.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum ReturnTarget {
+    Encoded(Encoded),
+    Paired(crate::hnn::reference::PairedReturnBinding),
 }
 
 /// [definition; agent-inferred, October 11; the enforcement record §4] **The capability to prepare one
@@ -1770,6 +1783,26 @@ pub struct ReturnCapability {
 }
 
 impl ReturnCapability {
+    /// A native paired comparison admits its own pending producer and two actual faces.
+    /// The consumed loan has no encoded target; ordinary prepare cannot consume it.
+    pub(crate) fn paired(
+        pending: PendingId, binding: crate::hnn::reference::PairedReturnBinding,
+    ) -> Result<Self, HnnError> {
+        binding.admits(pending)?;
+        Ok(Self { request: ReturnRequest { pending, target: ReturnTarget::Paired(binding) } })
+    }
+
+    pub(crate) fn paired_request(self, pending: PendingId) -> Result<ReturnRequest, HnnError> {
+        self.admits(&pending)?;
+        match &self.request.target {
+            ReturnTarget::Paired(binding) => binding.admits(pending)?,
+            ReturnTarget::Encoded(_) => return Err(HnnError::Unadmitted {
+                reason: "a paired loan consumes actual contact-bound faces, not encoded targets",
+            }),
+        }
+        Ok(self.request)
+    }
+
     /// **Admit the pending handle the owner is about to compare** (Codex's 544127d0): refused unless
     /// it is the exact handle this loan was minted for. Every backend's `compare_issued` reads it
     /// before it admits, reads or changes any slot, so a loan for one pending ratio never consumes
@@ -1799,7 +1832,7 @@ impl ReturnCapability {
         against: crate::hnn::pending::Against,
         target: &Encoded,
     ) -> Result<crate::hnn::reference::ComparePhase, HnnError> {
-        if *target != self.request.target {
+        if !matches!(&self.request.target, ReturnTarget::Encoded(own) if own == target) {
             return Err(HnnError::Unadmitted {
                 reason: "a loan prepares the comparison of its own target and chart (G14)",
             });
@@ -1819,7 +1852,7 @@ impl ReturnCapability {
     #[cfg(test)]
     pub(crate) fn lent(pending: PendingId, target: Encoded) -> Self {
         Self {
-            request: ReturnRequest { pending, target },
+            request: ReturnRequest { pending, target: ReturnTarget::Encoded(target) },
         }
     }
 }

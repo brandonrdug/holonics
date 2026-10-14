@@ -1,0 +1,139 @@
+{
+  "base": "16b96009507ab907ebedc288bfb92feb9e44b37c",
+  "overlays": [
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/mutual.rs",
+    "crates/holonics/src/hnn/reference/arrived.rs",
+    "crates/holonics/src/hnn/reference/passage.rs",
+    "crates/holonics/src/hnn/reference/consequence.rs",
+    "crates/holonics/src/hnn/port.rs",
+    "crates/holonics/tests/mutual_deposition.rs"
+  ],
+  "threads": 2,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 180000,
+  "projection_upper_ns": 180000000000,
+  "target": "<canonical>/.local/athena-native-publication/mutual/final-native-v6/target",
+  "projection_basis": "matched rest-opening later-material control, zero-station sample omission and own carried-point late-refusal assertion; five integration+late1+enforcement11+port17; preceding max measured stage bounds38199721437+57734726068+1622471925+8391360274ns, fixed180s unchanged",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--test",
+      "mutual_deposition",
+      "--",
+      "--nocapture",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--lib",
+      "paired_late_reread_refusal",
+      "--",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::tests::enforcement::",
+      "--",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::tests::port::",
+      "--",
+      "--test-threads=2"
+    ]
+  ],
+  "corrects": "v5 later-material control used different opening between arms; explicit Rest now matches current/input/opening while production carries remain own",
+  "committed_fixture": "research/records/receipts/source-observer-20261007/affine-witness.tsv",
+  "exit": 0,
+  "wall_ns": 105198737190,
+  "source_unchanged": true,
+  "native_started": true,
+  "stages": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--test",
+        "mutual_deposition",
+        "--",
+        "--nocapture",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "wall_ns": 37658446522
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--lib",
+        "paired_late_reread_refusal",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "wall_ns": 57387525097
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::tests::enforcement::",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "wall_ns": 1604176850
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::tests::port::",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "wall_ns": 8533892899
+    }
+  ],
+  "children_maxrss_KiB": 2401360,
+  "memory_before": {
+    "MemTotal": 32746151936,
+    "MemAvailable": 14211129344
+  },
+  "ceiling_kind": "RLIMIT_AS per child, workload reservation8GiB",
+  "log_sha256": "5e702afef185e4421841fbb22860a3bc0b21f0c2bd75949d9da057d32980d826",
+  "wall_factorization_ns": "2*3*5*2963*1183471",
+  "children_maxrss_factorization_KiB": "2^4*5*13*2309",
+  "measured_to_projection": {
+    "numerator": 105198737190,
+    "denominator": 180000000000
+  }
+}

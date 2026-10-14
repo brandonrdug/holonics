@@ -1,0 +1,5 @@
+{
+  "raw_log_sha256": "e9b9fc4bb7857ea2e25dd981bd8d4a04f102917e4a756760bdd7e75de1bb3865",
+  "shareable_log_sha256": "23158e4c8ca9f05434d8d53d5744fcc194a7b43dbb0211a9547076d0a5458ec9",
+  "transformation": "only canonical/workspace/cargo-cache absolute path prefixes replaced; public fixture readings and diagnostics unchanged"
+}

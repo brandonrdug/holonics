@@ -1,0 +1,550 @@
+   Compiling autocfg v1.5.1
+   Compiling proc-macro2 v1.0.107
+   Compiling crossbeam-utils v0.8.23
+   Compiling num-traits v0.2.19
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling syn v3.0.3
+   Compiling num-integer v0.1.46
+   Compiling thiserror v2.0.19
+   Compiling num-bigint v0.4.8
+   Compiling thiserror-impl v2.0.19
+   Compiling either v1.18.0
+   Compiling rayon v1.12.0
+   Compiling num-rational v0.4.2
+   Compiling holonics v0.1.0 (<canonical>/.local/athena-native-publication/mutual/final-native-v6/source/crates/holonics)
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7346:14
+     |
+7346 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8070:51
+     |
+8070 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8181:47
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8181:57
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `prior_reading`
+    --> crates/holonics/src/hnn/constitution.rs:8211:33
+     |
+8211 | ...                   prior_reading,
+     |                       ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prior_reading`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:574:9
+    |
+574 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:610:38
+    |
+610 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4257:5
+     |
+4257 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4269:1
+     |
+4269 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> crates/holonics/src/hnn/port.rs:2177:19
+     |
+2062 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+2177 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `seeds` is never used
+    --> crates/holonics/src/hnn/receiving.rs:1891:19
+     |
+1595 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1891 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+    --> crates/holonics/src/hnn/reference.rs:1177:19
+     |
+1124 | impl Resident {
+     | ------------- method in this implementation
+...
+1177 |     pub(crate) fn opens(&self) -> Opens {
+     |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> crates/holonics/src/hnn/reference.rs:4645:15
+     |
+4645 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: method `publish_recorded_source_ingress` is never used
+   --> crates/holonics/src/hnn/reference/ingress.rs:272:19
+    |
+ 52 | impl Resident {
+    | ------------- method in this implementation
+...
+272 |     pub(crate) fn publish_recorded_source_ingress(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `run_live`, `run_recorded_live`, `run_recorded_free_live`, `run_live_with`, and `run_live_with_observer_work` are never used
+    --> crates/holonics/src/hnn/word/variation.rs:972:19
+     |
+ 366 | impl HeldContactVariation {
+     | ------------------------- methods in this implementation
+...
+ 972 |     pub(crate) fn run_live(
+     |                   ^^^^^^^^
+...
+ 987 |     pub(crate) fn run_recorded_live(
+     |                   ^^^^^^^^^^^^^^^^^
+...
+1012 |     pub(crate) fn run_recorded_free_live(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+1153 |     pub(crate) fn run_live_with(
+     |                   ^^^^^^^^^^^^^
+...
+1177 |     pub(crate) fn run_live_with_observer_work(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `run_with_station_response` and `run_recorded_with_station_response` are never used
+   --> crates/holonics/src/hnn/word/variation/gain.rs:523:19
+    |
+506 | impl HeldContactVariation {
+    | ------------------------- methods in this implementation
+...
+523 |     pub(crate) fn run_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+548 |     pub(crate) fn run_recorded_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `from_parts`, `numerators`, and `denominator` are never used
+  --> crates/holonics/src/ratio/linear/vector.rs:45:19
+   |
+31 | impl IntegralVector {
+   | ------------------- associated items in this implementation
+...
+45 |     pub(crate) fn from_parts(numerators: Vec<BigInt>, denominator: BigInt) -> Option<Self> {
+   |                   ^^^^^^^^^^
+...
+53 |     pub(crate) fn numerators(&self) -> &[BigInt] {
+   |                   ^^^^^^^^^^
+...
+58 |     pub(crate) fn denominator(&self) -> &BigInt {
+   |                   ^^^^^^^^^^^
+
+warning: `holonics` (lib) generated 16 warnings (run `cargo fix --lib -p holonics` to apply 7 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 35.23s
+     Running tests/mutual_deposition.rs (<canonical>/.local/athena-native-publication/mutual/final-native-v6/target/debug/deps/mutual_deposition-a8d2317eecda33d9)
+
+running 5 tests
+test a_zero_actual_pair_receives_once_without_changing_grams_carries_or_material_clocks ... ok
+test a_changed_material_cut_refuses_the_contact_without_reissuing_either_pending ... ok
+test foreign_producer_clock_shape_and_changed_cut_refuse_before_consuming ... ok
+test one_sided_budget_refusal_keeps_both_materials_and_consumes_both_comparisons_once ... ok
+test both_own_pullbacks_publish_and_both_constitutions_change_later_matched_readings ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.36s
+
+   Compiling holonics v0.1.0 (<canonical>/.local/athena-native-publication/mutual/final-native-v6/source/crates/holonics)
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7346:14
+     |
+7346 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8070:51
+     |
+8070 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8181:47
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8181:57
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `run`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:143:16
+    |
+143 |     let (next, run) = held
+    |                ^^^ help: if this is intentional, prefix it with an underscore: `_run`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:888:9
+    |
+888 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1146:22
+     |
+1146 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3371:52
+     |
+3371 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:574:9
+    |
+574 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:610:38
+    |
+610 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4257:5
+     |
+4257 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4269:1
+     |
+4269 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:813:5
+    |
+813 |     drop(observe);
+    |     ^^^^^-------^
+    |          |
+    |          argument has type `{closure@crates/holonics/src/hnn/word/variation/integral/tests.rs:708:23: 708:71}`
+    |
+    = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+    |
+813 -     drop(observe);
+813 +     let _ = observe;
+    |
+
+warning: `holonics` (lib test) generated 13 warnings (run `cargo fix --lib -p holonics --tests` to apply 11 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 56.59s
+     Running unittests src/lib.rs (<canonical>/.local/athena-native-publication/mutual/final-native-v6/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 1 test
+test hnn::reference::mutual::tests::paired_late_reread_refusal_keeps_both_received_comparisons_without_partial_material ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1495 filtered out; finished in 0.71s
+
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7346:14
+     |
+7346 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8070:51
+     |
+8070 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8181:47
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8181:57
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `run`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:143:16
+    |
+143 |     let (next, run) = held
+    |                ^^^ help: if this is intentional, prefix it with an underscore: `_run`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:888:9
+    |
+888 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1146:22
+     |
+1146 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3371:52
+     |
+3371 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:574:9
+    |
+574 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:610:38
+    |
+610 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4257:5
+     |
+4257 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4269:1
+     |
+4269 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:813:5
+    |
+813 |     drop(observe);
+    |     ^^^^^-------^
+    |          |
+    |          argument has type `{closure@crates/holonics/src/hnn/word/variation/integral/tests.rs:708:23: 708:71}`
+    |
+    = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+    |
+813 -     drop(observe);
+813 +     let _ = observe;
+    |
+
+warning: `holonics` (lib test) generated 13 warnings (run `cargo fix --lib -p holonics --tests` to apply 11 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (<canonical>/.local/athena-native-publication/mutual/final-native-v6/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 11 tests
+test hnn::tests::enforcement::a_declaration_on_learned_material_is_refused_and_a_refounding_is_named ... ok
+test hnn::tests::enforcement::a_deposit_is_published_only_on_its_material_by_its_resident ... ok
+test hnn::tests::enforcement::a_fork_after_a_compare_is_refused_until_its_staged_deposit_settles ... ok
+test hnn::tests::enforcement::a_fork_reissues_only_what_its_origin_issued_before_it ... ok
+test hnn::tests::enforcement::a_forwarding_port_cannot_omit_what_its_operations_owe ... ok
+test hnn::tests::enforcement::a_held_release_is_a_typed_non_emission ... ok
+test hnn::tests::enforcement::a_handle_of_one_resident_is_refused_on_another ... ok
+test hnn::tests::enforcement::a_loan_for_one_pending_ratio_never_consumes_another ... ok
+test hnn::tests::enforcement::a_remount_reissues_its_moment_and_refuses_the_saved_handle ... ok
+test hnn::tests::enforcement::a_loan_prepares_one_comparison_and_only_its_resident_stages_it_once ... ok
+test hnn::tests::enforcement::a_return_is_composed_only_under_its_own_comparison ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 1485 filtered out; finished in 1.50s
+
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7346:14
+     |
+7346 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8070:51
+     |
+8070 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8181:47
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8181:57
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `run`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:143:16
+    |
+143 |     let (next, run) = held
+    |                ^^^ help: if this is intentional, prefix it with an underscore: `_run`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:888:9
+    |
+888 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1146:22
+     |
+1146 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3371:52
+     |
+3371 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:574:9
+    |
+574 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:610:38
+    |
+610 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4257:5
+     |
+4257 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4269:1
+     |
+4269 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:813:5
+    |
+813 |     drop(observe);
+    |     ^^^^^-------^
+    |          |
+    |          argument has type `{closure@crates/holonics/src/hnn/word/variation/integral/tests.rs:708:23: 708:71}`
+    |
+    = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+    |
+813 -     drop(observe);
+813 +     let _ = observe;
+    |
+
+warning: `holonics` (lib test) generated 13 warnings (run `cargo fix --lib -p holonics --tests` to apply 11 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (<canonical>/.local/athena-native-publication/mutual/final-native-v6/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 17 tests
+test hnn::tests::port::a_refused_compare_or_deposit_leaves_its_handle_and_the_resident ... ok
+test hnn::tests::port::a_quartic_comparison_returns_all_five_reached_gain_features ... ok
+test hnn::tests::port::every_channel_gradient_is_the_tangent_words_derivative ... ok
+test hnn::tests::port::every_element_gradient_is_the_tangent_words_derivative ... ok
+test hnn::tests::port::every_linear_locus_gradient_is_the_exact_difference_quotient ... ok
+test hnn::tests::port::every_port_method_returns_its_six_components ... ok
+test hnn::tests::port::loaded_comparison_composes_a_certified_gain_deposit ... ok
+test hnn::tests::port::loaded_resonator_reverse_carries_state_and_matches_the_c_gain_direction ... ok
+test hnn::tests::port::per_ring_receipts_are_read_in_their_own_clocks ... ok
+test hnn::tests::port::refine_refuses_beyond_the_pending_capacity ... ok
+test hnn::tests::port::the_clock_law_of_ingest_and_keys ... ok
+test hnn::tests::port::the_conductance_gradient_is_the_derivative_in_the_admittance ... ok
+test hnn::tests::port::the_moment_covector_is_the_derivative_in_the_phase_counts ... ok
+test hnn::tests::port::the_release_reads_its_width_and_the_boundary_returns_the_transpose ... ok
+test hnn::tests::port::every_gain_family_covector_is_the_exact_tangent_on_signed_and_pumped_bases ... ok
+test hnn::tests::port::the_word_return_is_the_exact_adjoint_of_its_tangent_map ... ok
+test hnn::tests::port::the_word_return_pulls_back_through_the_executed_charts ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 1479 filtered out; finished in 8.49s
+

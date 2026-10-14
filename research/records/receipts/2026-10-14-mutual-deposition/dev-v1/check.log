@@ -1,0 +1,200 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling autocfg v1.5.1
+   Compiling crossbeam-utils v0.8.23
+   Compiling num-traits v0.2.19
+   Compiling unicode-ident v1.0.24
+   Compiling crossbeam-epoch v0.9.21
+   Compiling quote v1.0.47
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling syn v3.0.3
+   Compiling num-integer v0.1.46
+   Compiling thiserror v2.0.19
+   Compiling num-bigint v0.4.8
+   Compiling thiserror-impl v2.0.19
+   Compiling either v1.18.0
+   Compiling rayon v1.12.0
+   Compiling num-rational v0.4.2
+   Compiling holonics v0.1.0 (<canonical>/.local/athena-native-publication/mutual/dev-v1/source/crates/holonics)
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7346:14
+     |
+7346 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8070:51
+     |
+8070 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8181:47
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8181:57
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `prior_reading`
+    --> crates/holonics/src/hnn/constitution.rs:8211:33
+     |
+8211 | ...                   prior_reading,
+     |                       ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prior_reading`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:574:9
+    |
+574 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:610:38
+    |
+610 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4257:5
+     |
+4257 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4269:1
+     |
+4269 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> crates/holonics/src/hnn/port.rs:2163:19
+     |
+2048 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+2163 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `seeds` is never used
+    --> crates/holonics/src/hnn/receiving.rs:1891:19
+     |
+1595 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1891 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+    --> crates/holonics/src/hnn/reference.rs:1177:19
+     |
+1124 | impl Resident {
+     | ------------- method in this implementation
+...
+1177 |     pub(crate) fn opens(&self) -> Opens {
+     |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> crates/holonics/src/hnn/reference.rs:4645:15
+     |
+4645 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: method `publish_recorded_source_ingress` is never used
+   --> crates/holonics/src/hnn/reference/ingress.rs:272:19
+    |
+ 52 | impl Resident {
+    | ------------- method in this implementation
+...
+272 |     pub(crate) fn publish_recorded_source_ingress(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `run_live`, `run_recorded_live`, `run_recorded_free_live`, `run_live_with`, and `run_live_with_observer_work` are never used
+    --> crates/holonics/src/hnn/word/variation.rs:972:19
+     |
+ 366 | impl HeldContactVariation {
+     | ------------------------- methods in this implementation
+...
+ 972 |     pub(crate) fn run_live(
+     |                   ^^^^^^^^
+...
+ 987 |     pub(crate) fn run_recorded_live(
+     |                   ^^^^^^^^^^^^^^^^^
+...
+1012 |     pub(crate) fn run_recorded_free_live(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+1153 |     pub(crate) fn run_live_with(
+     |                   ^^^^^^^^^^^^^
+...
+1177 |     pub(crate) fn run_live_with_observer_work(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `run_with_station_response` and `run_recorded_with_station_response` are never used
+   --> crates/holonics/src/hnn/word/variation/gain.rs:523:19
+    |
+506 | impl HeldContactVariation {
+    | ------------------------- methods in this implementation
+...
+523 |     pub(crate) fn run_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+548 |     pub(crate) fn run_recorded_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `from_parts`, `numerators`, and `denominator` are never used
+  --> crates/holonics/src/ratio/linear/vector.rs:45:19
+   |
+31 | impl IntegralVector {
+   | ------------------- associated items in this implementation
+...
+45 |     pub(crate) fn from_parts(numerators: Vec<BigInt>, denominator: BigInt) -> Option<Self> {
+   |                   ^^^^^^^^^^
+...
+53 |     pub(crate) fn numerators(&self) -> &[BigInt] {
+   |                   ^^^^^^^^^^
+...
+58 |     pub(crate) fn denominator(&self) -> &BigInt {
+   |                   ^^^^^^^^^^^
+
+warning: `holonics` (lib) generated 16 warnings (run `cargo fix --lib -p holonics` to apply 7 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 36.66s
+     Running tests/mutual_deposition.rs (<canonical>/.local/athena-native-publication/mutual/dev-v1/target/debug/deps/mutual_deposition-a8d2317eecda33d9)
+
+running 3 tests
+
+thread 'both_own_pullbacks_publish_and_both_constitutions_change_later_matched_readings' (957) panicked at crates/holonics/tests/mutual_deposition.rs:59:59:
+called `Result::unwrap()` on an `Err` value: Unadmitted { reason: "an identity contact shares the complete declared receiving chart and section" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test both_own_pullbacks_publish_and_both_constitutions_change_later_matched_readings ... FAILED
+
+thread 'foreign_producer_clock_shape_and_changed_cut_refuse_before_consuming' (958) panicked at crates/holonics/tests/mutual_deposition.rs:109:54:
+called `Result::unwrap()` on an `Err` value: Unadmitted { reason: "an identity contact shares the complete declared receiving chart and section" }
+test foreign_producer_clock_shape_and_changed_cut_refuse_before_consuming ... FAILED
+
+thread 'one_sided_budget_refusal_keeps_both_materials_and_consumes_both_comparisons_once' (961) panicked at crates/holonics/tests/mutual_deposition.rs:126:54:
+called `Result::unwrap()` on an `Err` value: Unadmitted { reason: "an identity contact shares the complete declared receiving chart and section" }
+test one_sided_budget_refusal_keeps_both_materials_and_consumes_both_comparisons_once ... FAILED
+
+failures:
+
+failures:
+    both_own_pullbacks_publish_and_both_constitutions_change_later_matched_readings
+    foreign_producer_clock_shape_and_changed_cut_refuse_before_consuming
+    one_sided_budget_refusal_keeps_both_materials_and_consumes_both_comparisons_once
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+error: test failed, to rerun pass `-p holonics --test mutual_deposition`

@@ -22,6 +22,7 @@
 
 use super::*;
 use crate::hnn::constitution::DepositReading;
+use crate::hnn::ratio::{Face, ReceivingFaceRatio};
 
 /// [definition; agent-inferred, October 11; the prior certificate record §2, §4a] **The compared
 /// window the first law re-reads** (the arrived operand without its realization's opening): the last
@@ -41,6 +42,9 @@ pub struct ArrivedComparison {
     /// refused ([`HnnError::ReplacedComparison`]). `None` after a restore, which admits no open
     /// staged handle.
     staged: Option<StagedId>,
+    /// Soft observation: actual peer faces on the admitted identity contact. No categorical
+    /// cells or categorical target phases are invented for this receiving comparison.
+    peer: Option<(Vec<Face>, BigInt)>,
 }
 
 /// [definition; agent-inferred, October 10; the prior certificate record §2] **One re-read of the
@@ -50,7 +54,33 @@ pub struct ArrivedComparison {
 #[derive(Clone, Debug)]
 pub struct ArrivedReading {
     pub code: ExactInterval,
-    pub ratio: HolonRatio,
+    pub ratio: ArrivedRatio,
+}
+
+/// The arrived reading's actual ratio, retaining which observation law produced it.
+#[derive(Clone, Debug)]
+pub enum ArrivedRatio {
+    Categorical(HolonRatio),
+    Paired { ratio: ReceivingFaceRatio, excess: Rat },
+}
+
+impl ArrivedRatio {
+    pub fn excess(&self) -> Rat {
+        match self {
+            Self::Categorical(ratio) => ratio.excess(),
+            Self::Paired { excess, .. } => excess.clone(),
+        }
+    }
+
+    fn reading_identity(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Categorical(a), Self::Categorical(b)) =>
+                crate::hnn::word::continuation::reading_identity(a, b),
+            (Self::Paired { ratio: a, .. }, Self::Paired { ratio: b, .. }) =>
+                crate::hnn::word::continuation::receiving_reading_identity(a, b),
+            _ => false,
+        }
+    }
 }
 
 /// The target phases a compared ratio read, every phase a station ([`HolonRatio::compare`]).
@@ -82,6 +112,7 @@ impl ArrivedComparison {
             targets,
             anchors: compared_anchors(holon),
             staged: Some(staged),
+            peer: None,
         }
     }
 
@@ -92,7 +123,31 @@ impl ArrivedComparison {
             targets,
             anchors,
             staged: None,
+            peer: None,
         }
+    }
+
+    pub(super) fn paired(
+        ratio: PendingRatio, peer: Vec<Face>, branch: BigInt, staged: StagedId,
+    ) -> Self {
+        Self {
+            ratio, targets: Vec::new(), anchors: TargetPhases { branch: branch.clone(), phases: Vec::new() },
+            staged: Some(staged), peer: Some((peer, branch)),
+        }
+    }
+
+    pub(super) fn is_paired(&self) -> bool { self.peer.is_some() }
+
+    pub(super) fn read_paired(&self, faces: Faces) -> Result<ArrivedReading, HnnError> {
+        let (peer, branch) = self.peer.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "the actual paired observation for this arrived window",
+        })?;
+        let ratio = ReceivingFaceRatio::compare_partition(
+            faces, peer.iter().cloned().map(Some).collect(), branch.clone(),
+        )?;
+        let code = ratio.code_length()?;
+        let excess = ratio.excess()?;
+        Ok(ArrivedReading { code, ratio: ArrivedRatio::Paired { ratio, excess } })
     }
 
     /// The compared pending ratio.
@@ -141,11 +196,14 @@ impl ArrivedComparison {
         constitution: &Constitution,
         against: Against,
     ) -> Result<ArrivedReading, HnnError> {
+        if self.is_paired() {
+            return Err(HnnError::Unadmitted { reason: "a paired arrival rereads its actual peer faces" });
+        }
         let scored = self.ratio.scored(constitution, &against, &self.targets)?;
         let ratio = HolonRatio::compare(against.faces, &self.targets, &self.anchors)?;
         Ok(ArrivedReading {
             code: window_code_length(&scored.model)?,
-            ratio,
+            ratio: ArrivedRatio::Categorical(ratio),
         })
     }
 
@@ -163,6 +221,9 @@ impl ArrivedComparison {
             + self.anchors.branch.bits()
             + 1
             + self.anchors.phases.iter().map(rat).sum::<u64>()
+            + self.peer.as_ref().map_or(0, |(faces, branch)| {
+                branch.bits() + 1 + faces.iter().map(|face| face.observation().bits()).sum::<u64>()
+            })
     }
 }
 
@@ -255,10 +316,7 @@ impl Successors {
                 &held_read.ratio.excess(),
                 &moved_read.code,
                 &moved_read.ratio.excess(),
-                crate::hnn::word::continuation::reading_identity(
-                    &held_read.ratio,
-                    &moved_read.ratio,
-                ),
+                held_read.ratio.reading_identity(&moved_read.ratio),
             ),
         };
         if certificate.decision.is_ok() {

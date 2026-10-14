@@ -177,9 +177,18 @@ existing arrival/comparison/deposition owners. Exact four-path acceptance separa
 live B/D, narrow cold C/C/distinct faces and actual example space/space; none is
 useful-language or full-generating persistence. The withheld arm discards Pending
 without comparing; budget refusal preserves actual arrival and later continuation.
-Full generating save and mutual/two-participant learning remain separate scopes.
+Full generating save remains separate; the later bounded mutual identity-contact seal has its own source recipe and acceptance.
 This [49-artifact seal](../../research/records/receipts/2026-10-14-co-writing-release-correction/README.md)
 retains its original16b444 recipe rather than inheriting station/current mutual grades.
+
+The two-participant identity contact now consumes each own producing Word and actual
+peer face, staging both complete material candidates before either publication.
+Independent acceptance of six source paths plus the unchanged consequence dependency
+binds46 native controls and repaired Gate/77 docs to base16b's396/397 input recipe and
+[35 indexed payloads](../../research/records/receipts/2026-10-14-mutual-deposition/README.md).
+The failed packaging Gate remains failed. Recorded/World and nonidentity peers, paired
+cold persistence, joint finite decrease/power neutrality and useful output retain their
+own consuming obligations; no combined station/co-writing/current-tree grade follows.
 
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,

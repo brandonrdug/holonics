@@ -532,6 +532,13 @@ impl Arrived {
         charts: &mut Charts,
     ) -> Result<Reread, HnnError> {
         let ratio = self.comparison.ratio();
+        if self.comparison.is_paired() {
+            let (word, faces) = ratio.read_on(field, constitution, charts, &self.opening)?;
+            return Ok(Reread {
+                reading: self.comparison.read_paired(ratio.against(constitution, &faces, &[])?.faces)?,
+                readings: word.operands().charts(),
+            });
+        }
         let (word, against) = match &self.recorded {
             None => ratio.read_against_on(
                 field,
@@ -4210,111 +4217,17 @@ impl ExecutionPort for Reference {
         resident: &mut Resident,
         staged: StagedId,
     ) -> Result<DepositReturn, HnnError> {
-        let recorded = resident.recording.as_ref().map(|carry| carry.ring());
-        if recorded.is_some() {
-            resident.admit_recorded_current()?;
-        } else {
-            resident.admit_exact_current()?;
+        let prepared = mutual::PreparedDepositPublication::prepare(resident, staged);
+        match prepared {
+            Ok(prepared) => Ok(prepared.commit()),
+            Err(refusal @ HnnError::ConstitutionBudget { .. }) => {
+                // Preserve the ordinary budget-refusal disposition: consume only this staged
+                // deposit. Paired publication makes its own explicit two-handle disposition.
+                resident.staged.remove(&staged);
+                Err(refusal)
+            }
+            Err(refusal) => Err(refusal),
         }
-        resident.issuer.admit(&staged)?;
-        let slot = resident
-            .staged
-            .get(&staged)
-            .ok_or(HnnError::UnknownHandle {
-                handle: Handle::Staged(staged),
-            })?;
-        // [agent-inferred, October 12; the ring columns record §5f] A held recording's continuing point
-        // stays valid only while its ring's material does not move: a deposit reaching the recorded ring's
-        // element or resonator is refused before any change.
-        if let Some(ring) = recorded
-            && slot.deposit.loci().iter().any(|locus| {
-                matches!(locus, Locus::Element(g) | Locus::Resonator(g) if *g == ring)
-            })
-        {
-            return Err(HnnError::Unadmitted {
-                reason: "a deposit beside a held recording leaves the recorded ring's material unmoved",
-            });
-        }
-        let field = resident.field.clone();
-        // The deposition step's operand: the arrived targets, re-read at the successor.
-        let arrived = resident.arrived.as_ref().ok_or(HnnError::Shape {
-            what: "the arrived targets a staged deposit was compared on",
-            expected: 1,
-            found: 0,
-        })?;
-        // The deposit's own compared window, bound by identity before any candidate is formed.
-        arrived.comparison.binds(staged)?;
-        let start = Instant::now();
-        let retention = resident.retention();
-        // The checked publication's successors ([`Successors::of`]): the moving pass, the
-        // certified descent with each located receiving prior moved to its member (the candidate
-        // the receiving comparison certifies below), and the held successor where a prior moved. A
-        // successor past `B_Θ` is answered by forgetting inside the constitution's deposit; one no
-        // forgetting fits is refused and its staged deposit discarded, and the resident deposits its
-        // next window on its own (the forgetting record §6): nothing stops.
-        let successors =
-            match Successors::of(&resident.constitution, &slot.deposit, &retention, &resident.issuer) {
-                Ok(successors) => successors,
-                Err(refusal @ HnnError::ConstitutionBudget { .. }) => {
-                    resident.staged.remove(&staged);
-                    return Err(refusal);
-                }
-                Err(refusal) => return Err(refusal),
-            };
-        // Every fallible step is taken on the successor before anything is published, so a refusal
-        // leaves the predecessor, the ledger and the staged deposit as they were (review S12).
-        let deposited = start.elapsed();
-        let start = Instant::now();
-        // The successor re-read can refuse late (for example, a newly certified loaded resonator
-        // chart). Keep its chart and tally writes private until the receipt and first-law ledger
-        // also accept the same reread. Where a prior moved, both successors are re-read, each with
-        // its own charts, and the move commits only when the admission admits it with the held
-        // successor the producing side; otherwise the held successor commits whole
-        // ([`Successors::admitted`]).
-        let charts = &resident.charts;
-        let Successor {
-            constitution: next,
-            reading,
-            reread,
-            read: (readings, next_charts),
-        } = successors.admitted(|successor| {
-            let mut charts = charts.clone();
-            let Reread { reading, readings } = arrived.reread(&field, successor, &mut charts)?;
-            Ok((reading, (readings, charts)))
-        })?;
-        let mut next_tally = resident.tally.clone();
-        next_tally.read(&readings);
-        let reread_time = start.elapsed();
-        let mut work = ExactWork::nothing();
-        work.stepped();
-        work.resident(reading.bits);
-        let zero_ticks = vec![0u64; field.rings().len()];
-        let port_receipt = receipt(
-            &field,
-            &zero_ticks,
-            &Rat::one(),
-            work,
-            ReceiptDetail::Deposit {
-                reading: reading.clone(),
-                reread: reread.clone(),
-            },
-        )?;
-        // The ledger's step refuses before it moves (`EnclosedLedger::deposit`).
-        let mut next_ledger = resident.ledger.clone();
-        next_ledger.deposit(reread)?;
-        resident.staged.remove(&staged);
-        resident.constitution = next;
-        resident.prepared_recorded.invalidate();
-        resident.charts = next_charts;
-        resident.tally = next_tally;
-        resident.ledger = next_ledger;
-        resident.forget_kept_reads();
-        resident.wall.deposited += deposited;
-        resident.wall.reread += reread_time;
-        Ok(DepositReturn {
-            deposit: reading,
-            receipt: port_receipt,
-        })
     }
 
     fn release(
@@ -8071,6 +7984,11 @@ mod ingress;
 pub use interaction::{ForgottenReceivingResponse, ForgottenRecordedSource};
 mod arrived;
 mod consequence;
+mod mutual;
 
-pub use arrived::{ArrivedComparison, ArrivedReading, Successor, Successors};
+pub use arrived::{ArrivedComparison, ArrivedRatio, ArrivedReading, Successor, Successors};
 pub use consequence::ConsequenceCorrection;
+
+pub use mutual::{PairedContact, MutualComparison, MutualDeposition, PairedMaterialRefusal, PairedDisposition, Participant};
+
+pub(crate) use mutual::PairedReturnBinding;

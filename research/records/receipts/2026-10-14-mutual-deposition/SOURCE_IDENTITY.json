@@ -1,0 +1,38 @@
+{
+  "base": "16b96009507ab907ebedc288bfb92feb9e44b37c",
+  "current_head_seen": "2eda3026797a0ce8c1fd309e78aab6ed08629292",
+  "owned_source_paths": [
+    "crates/holonics/src/hnn/port.rs",
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/arrived.rs",
+    "crates/holonics/src/hnn/reference/passage.rs",
+    "crates/holonics/src/hnn/reference/mutual.rs",
+    "crates/holonics/tests/mutual_deposition.rs"
+  ],
+  "shared_reference_dependency": "coordinator-owned consequence module declaration and file retained in live canonical; excluded from own patch",
+  "atlas_row": "hnn.mutual-deposition",
+  "own_patch_sha256": "d96adfbec9010644b46d5cfda1f5d87a5a4e0239c14e56238b46ce35eec6fe8c",
+  "source_sha256": {
+    "crates/holonics/src/hnn/port.rs": "f1737498550a859bbadec580839151930f25c470f97fb4bf544f9d5e129c2439",
+    "crates/holonics/src/hnn/reference.rs": "90ed145adc96263d0e1bbb4fb65e4f1ae79faf0b9ba981770d0ed897e6b47af5",
+    "crates/holonics/src/hnn/reference/arrived.rs": "1f6c85f68605c574ee31d065d99d2c1cb533b53d83d73d91bf70730c5cf4b2c2",
+    "crates/holonics/src/hnn/reference/passage.rs": "7d1bdd12345d4ae118cdc271516093c89bdca2c637cf0f92761756cff4c64551",
+    "crates/holonics/src/hnn/reference/mutual.rs": "8618e0ee7ef948307b463168cc8b2340f54e9f166c2d55b47fba7f4c5698a8a4",
+    "crates/holonics/tests/mutual_deposition.rs": "e4c7e22a75c8057923d658fe79dda43e81b55c48e264bbae72a7d9bca30dbb70"
+  },
+  "native_pin": "final-native-v6",
+  "gate_pin": "final-gate-v8",
+  "git_transaction": "not performed by worker; canonical owner serializes shared Git staging",
+  "scope": "identity-contact host learner deposition only; no GPU/default/performance/useful-output/whole-current-tree acceptance",
+  "public_record": "research/records/2026-10-14_TWO_LEARNING_RESIDENTS_RECEIVE_ONE_RATIO_AND_STAGE_BOTH_DEPOSITIONS.md",
+  "public_receipts": "research/records/receipts/2026-10-14-mutual-deposition",
+  "verification": {
+    "native_controls": 34,
+    "prior_controls": 12,
+    "guard_doctests": 77,
+    "required_gate": "PASS",
+    "identity_contact_only": true,
+    "source_hashes_unchanged": true,
+    "independent_review": "requested through native coordinator; not yet a saved review receipt"
+  }
+}

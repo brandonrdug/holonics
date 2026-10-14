@@ -1,0 +1,17 @@
+{
+  "pin": "final-native-v6",
+  "target": "<isolated-final-native-v6-target>",
+  "binaries": [
+    {
+      "name": "holonics-4ca36bb3d7db439e",
+      "sha256": "fb5ca9614ffad301e1af80165f45b157879f219f78bae269db8805f2164361ca",
+      "bytes": 374024520
+    },
+    {
+      "name": "mutual_deposition-a8d2317eecda33d9",
+      "sha256": "734cd97a2004ece810285fe8b6d09236d31e032d1560f7b748591506db371561",
+      "bytes": 222727144
+    }
+  ],
+  "source_CONFIG_raw_sha256": "4475490411cd404e45dc12e9d980ba5a333b5d2b1367870312d8cd1d0dbd41bf"
+}

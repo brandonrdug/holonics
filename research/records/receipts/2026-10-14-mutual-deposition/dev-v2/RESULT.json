@@ -1,0 +1,76 @@
+{
+  "base": "16b96009507ab907ebedc288bfb92feb9e44b37c",
+  "overlays": [
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/mutual.rs",
+    "crates/holonics/src/hnn/reference/arrived.rs",
+    "crates/holonics/src/hnn/reference/passage.rs",
+    "crates/holonics/src/hnn/reference/consequence.rs",
+    "crates/holonics/src/hnn/port.rs",
+    "crates/holonics/tests/mutual_deposition.rs"
+  ],
+  "threads": 2,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 180000,
+  "projection_upper_ns": 180000000000,
+  "target": "<canonical>/.local/athena-native-publication/mutual/dev-v2/target",
+  "projection_basis": "changed matched lifted-clock input fixture plus new late reread unit control; compile upper36989365355ns before this launch; fixed180s development bound unchanged",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--test",
+      "mutual_deposition",
+      "--",
+      "--nocapture",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--lib",
+      "paired_late_reread_refusal",
+      "--",
+      "--test-threads=2"
+    ]
+  ],
+  "corrects": "dev-v1 sources selected different lifted clock/observability cuts, correctly refused before any paired consumption",
+  "exit": 101,
+  "wall_ns": 36231541395,
+  "source_unchanged": true,
+  "native_started": true,
+  "stages": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--test",
+        "mutual_deposition",
+        "--",
+        "--nocapture",
+        "--test-threads=2"
+      ],
+      "exit": 101,
+      "wall_ns": 36218999499
+    }
+  ],
+  "children_maxrss_KiB": 2125020,
+  "memory_before": {
+    "MemTotal": 32746151936,
+    "MemAvailable": 14113009664
+  },
+  "ceiling_kind": "RLIMIT_AS per child, workload reservation8GiB",
+  "log_sha256": "e9b9fc4bb7857ea2e25dd981bd8d4a04f102917e4a756760bdd7e75de1bb3865",
+  "wall_factorization_ns": "3*5*7*61*5656759",
+  "children_maxrss_factorization_KiB": "2^2*3*5*107*331",
+  "measured_to_projection": {
+    "numerator": 36231541395,
+    "denominator": 180000000000
+  }
+}

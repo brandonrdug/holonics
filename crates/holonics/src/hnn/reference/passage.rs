@@ -29,6 +29,9 @@ impl Resident {
     pub fn continuing_state(&self, ring: usize) -> Result<ContinuingState, HnnError> {
         // A held recording saves its continuing point (version 5).
         self.admit_recorded_current()?;
+        if self.arrived.as_ref().is_some_and(|arrived| arrived.comparison.is_paired()) {
+            return refused("a paired face arrival whose complete passage serialization is not admitted");
+        }
         if self.receiving_chart.is_some() {
             return refused("a receiving codec chart whose passage serialization is not admitted");
         }

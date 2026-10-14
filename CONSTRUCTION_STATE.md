@@ -17,6 +17,20 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 13 Pacific mutual deposition at an identity contact.** Two actual learning
+Residents now compare reciprocal actual receiving faces and return through their OWN
+producing Words and pullbacks. Both comparisons and complete candidate publications
+prepare before either material write; refusal consumes both paired stages once while
+retaining both arrived observations and predecessor materials. Independent acceptance
+binds six Rust paths plus the unchanged consequence dependency, 35 indexed payloads,
+46 native controls and repaired Gate/77 doctests. The original base16b source recipe is
+396 inputs, then397 with only committed smoke PTX. Failed Gate-v7 remains failed.
+This is unrecorded, nongenerating identity-contact scope; nonidentity/recorded/World peers,
+paired cold serialization, joint finite decrease/power neutrality, GPU/performance, useful
+output and #62 remain separate. Existing station/co-writing and active recorded-peer/World
+work receive no combined-tree grade. See [the record](research/records/2026-10-14_TWO_LEARNING_RESIDENTS_RECEIVE_ONE_RATIO_AND_STAGE_BOTH_DEPOSITIONS.md).
+
+
 **October13 Pacific deciding-release correction.** The library and actual co-writing
 consumer now return the observed character to the SAME deciding pending slot after
 committing release. Four independently accepted Rust overrides/444-source recipe and
