@@ -1,0 +1,42 @@
+{
+  "base": "4d73e6192bd9ea6886540373eaf3530aa9112033",
+  "source": "[canonical]/.local/athena-joint-section/native-v2/source",
+  "target": "[canonical]/.local/athena-joint-section/native-v2/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 60,
+  "source_manifest_sha256": "284b188661e9ca3c64c9cdbeb7ab25e87ffe8d7e28980ebf931efc9cd14bf0ca",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "projection": "Native-v1 measured 40,872,091,674 ns including fresh cold compilation and two controls. Current four controls add actual target substitution, foreign chart/scope, complete cold parity and resource refusal, same fields/apertures. Retain fixed 60 s outer command deadline (no failed run or raised deadline). Two CPU threads, 8 GiB reservation, no GPU. Independent active 2 CPU/6GiB native producer reservation acknowledged; headroom checked at launch.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "joint_section_return",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "co_writing_correction",
+      "--",
+      "--test-threads=1"
+    ]
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "base": "4d73e6192bd9ea6886540373eaf3530aa9112033",
+  "accepted_pin": "native-v6",
+  "accepted_source_manifest_sha256": "9ba62384e3a959076a0e866695bdb09cc4a995e373abeecfc727734d68ec456d",
+  "owned_canonical_paths": [
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/section.rs",
+    "crates/holonics/tests/joint_section_return.rs"
+  ],
+  "shared_reference_extent": "ReturnedTarget acknowledged extent/read/bits, complete-only actual section comparison guard, section module/reexport only; mapper source_relation inspector/module/reexport explicitly excluded",
+  "canonical_new_files_equal_pin": {
+    "crates/holonics/src/hnn/reference/section.rs": true,
+    "crates/holonics/tests/joint_section_return.rs": true
+  },
+  "no_gpu_or_joint_generation_acceptance": true,
+  "original_logs": {
+    "native-v1": "61030b046c2c7d2b5924b10ae697adffaf1b9960ff03d01e72a5aa75b1325500",
+    "native-v2": "c200a06450ec7ac57f2d9c7041b8b43e52fc85289e43741cbc2e0630a7f9c100",
+    "native-v3": "db21fb715d5257792396eea148ddf43b2b3be0323e5faeb98c2e7f3e15d514d3",
+    "native-v4": "0beb9ab17dd1cd146d2da151998b4a2821b4457ddf92167220a03586bf3ffcfe",
+    "native-v5": "d4c257da06d21fb1e4d453f93bbc52d9abd75cc5f8180339e81b7a50a500f444",
+    "native-v6": "1122623dcc1f1bab74988af49c63f6317bdbee1709e6eda3fa3b2e22cd5c516b"
+  },
+  "public_log_transform": "absolute canonical prefix replaced with [canonical]; original hashes above bind private raw logs"
+}

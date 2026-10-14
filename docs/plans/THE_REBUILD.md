@@ -227,6 +227,14 @@ then one backend ACK; late refusals publish no member. This closes independent c
 continuation, not peer-coupled motion, World/material return, performance/default/useful or
 whole-library/current union. Later producer World/material source remains protected.
 
+The actual returned-section lifecycle is accepted at three owned Rust paths/original4d73
+plus1191 source inventory: native-v6 six section/three scalar controls and identical Gate77.
+Only an acknowledged complete target seeds its deciding slot; suffix resume never consumes
+the prefix twice. [The indexed association](../../research/records/receipts/2026-10-14-actual-section-return-integration/README.md)
+keeps passive same-slot/cold scope, historical rank/compiler refusals and active mapper source
+seams separate. Correlated same-Word generation/joint release certificate/jointcommit and
+located decoder spans remain their actual missing consumers; scalar release guards stay intact.
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.

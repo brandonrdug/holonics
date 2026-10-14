@@ -17,6 +17,18 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 13 Pacific actual returned section.** The deciding Pending now admits a complete
+native driven target, acknowledges only actual prefix ingress, resumes the same suffix across
+real carryout/aeon close and compares only the completed return at original target phases.
+Three exact Rust paths retain original4d73/1191 source inventory; native-v6 actual6section
++3scalar and identical Gate77 PASS. Matched publication changes later4-coordinate Faces;
+complete passive cold parity/unentered suffix noninterference pass. UTF8 uses4actual aperture4
+comparisons; aperture16/rank4 refusal stays historical. Scalar release remains exactly1region.
+No same-keptWord correlated generation/jointcertificate/jointcommit, locateddecoder/mapper,
+GPU/useful semantic/current-union grade. Active mapper working seams remain protected.
+See [the record](research/records/2026-10-14_THE_ACTUAL_RETURNED_SECTION_ACKNOWLEDGES_ITS_PREFIX_BEFORE_COMPARISON.md).
+
+
 **October 13 Pacific independent native physical cohorts.** Exact eleven native and six
 CUDA paths now compose exclusively borrowed Residents with distinct sources/clocks/private
 issuances. All imports/publication candidates finish before any write, then one backend ACK.

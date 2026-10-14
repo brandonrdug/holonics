@@ -1,0 +1,47 @@
+{
+  "canonical_parent": "5d31bf2100eb6810e8d0345f6ffb7f8cd30885d9",
+  "original_source_base": "4d73e6192bd9ea6886540373eaf3530aa9112033",
+  "owned_paths": {
+    "crates/holonics/src/hnn/reference.rs": "f54a60349511e7af66a90a9cdacad1d17dd5556e0c2c907ae1405a48eeb5ee7d",
+    "crates/holonics/src/hnn/reference/section.rs": "baedc3d6af24cf1130e4e430edfeacc7c4b318339fadd0f44e6f7c498a0eb221",
+    "crates/holonics/tests/joint_section_return.rs": "bff819a346e0e886f33cfa4cec686d05fd3337722b30301810e3108f9bb62947"
+  },
+  "reference_patch_sha256": "8421fdcdc1abf69db49b9aac14dcf52fb7462361c5b9e4e0db7f295189b02dc8",
+  "original_source_inventory_paths": 1191,
+  "source_inventory_not_unique_compiler_or_test_count": true,
+  "original_same_native_Gate_manifest_sha256": "9ba62384e3a959076a0e866695bdb09cc4a995e373abeecfc727734d68ec456d",
+  "original_packet_INDEX_sha256": "d4460ba4d13685867af7ebd458ee8232850394d1ef335ff12ab3242393fa727f",
+  "indexed_payloads": 69,
+  "native_controls": {
+    "actual_section": 6,
+    "existing_scalar": 3
+  },
+  "required_Gate": "workspace/alltargets/lints/all77docs PASS",
+  "binary_provenance": "Two post-run custody hashes; original compiler logs/source associations bind the executed builds, not invented at-launch digests",
+  "independent_review": "read-only ACCEPTED native-v6/Gate-v6 only",
+  "accepted_scope": [
+    "own Pending/issuer and actual source admission",
+    "complete native DrivenEntrance/Field and original-slot complete-aperture target phases before ingress",
+    "prefix acknowledgement, same-target suffix-only resume across genuine carryout/aeon close",
+    "complete-only comparison and returned-target/replay refusal",
+    "unfinished target+extent counted and source retained on failed deposition",
+    "same passive slot original kept Word when material unchanged; contemporary reread when changed",
+    "matched actual publication changes later four-coordinate Faces",
+    "complete passive live/cold equality and unentered suffix noninterference",
+    "UTF8 exterior two-byte chart across four actual aperture4 comparisons"
+  ],
+  "excluded_scope": [
+    "same-kept-Word correlated generation",
+    "joint release certificate or joint commit; scalar commit_release exactly1region unchanged",
+    "located charts/source decoder spans",
+    "mapper monodromy substitution/source relation seams",
+    "GPU",
+    "useful semantic output",
+    "current combined union"
+  ],
+  "canonical_join": "Reference committed parent equals original base; apply only reviewed bounded patch and two new files. Active mapper reference/source_relation working seams are never overwritten or graded. All prior cohort/probe/mutual/World source stays outside the allowlist.",
+  "historical_receipts": "v2 compile failure, v4 aperture16/rank4 refusal and v5 unpinned mapper compile failure remain original failed scopes; earlier positives not regraded",
+  "new_validation_runs": false,
+  "working_source_docs_written": false,
+  "push_or_cleanup": false
+}

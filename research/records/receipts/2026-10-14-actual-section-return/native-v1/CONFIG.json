@@ -1,0 +1,31 @@
+{
+  "base": "4d73e6192bd9ea6886540373eaf3530aa9112033",
+  "source": "[canonical]/.local/athena-joint-section/native-v1/source",
+  "target": "[canonical]/.local/athena-joint-section/native-v1/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 60,
+  "source_manifest_sha256": "c6682f485ae77824e42210da8ab7f03cd422a227ad3e2e320614af165fd6c951",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "projection": "First changed library source correctness read, planned one minute; prior same crate cold compilation upper 26,587,467,501 ns and peak 1,681,708 KiB. Fixed outer 60 s, no increase after launch. Two CPU threads, 8 GiB reservation, no GPU. Shared production reference draft excluded from canonical pending narrow seam resolution.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "joint_section_return",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ]
+}

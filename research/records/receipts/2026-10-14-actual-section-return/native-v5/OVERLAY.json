@@ -1,0 +1,8 @@
+{
+  "base": "4d73e6192bd9ea6886540373eaf3530aa9112033",
+  "overlay": {
+    "crates/holonics/src/hnn/reference.rs": "bc09e55a66c767705c66633226796b977d7fb7ee33e2faa499891f6fc9c3230a",
+    "crates/holonics/src/hnn/reference/section.rs": "baedc3d6af24cf1130e4e430edfeacc7c4b318339fadd0f44e6f7c498a0eb221",
+    "crates/holonics/tests/joint_section_return.rs": "bff819a346e0e886f33cfa4cec686d05fd3337722b30301810e3108f9bb62947"
+  }
+}

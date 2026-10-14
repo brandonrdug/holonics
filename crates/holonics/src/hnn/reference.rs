@@ -246,6 +246,8 @@ struct PendingSlot {
 struct ReturnedTarget {
     cells: Vec<crate::hnn::encoding::PortCell>,
     phases: TargetPhases,
+    /// A section's actual acknowledged extent; absent on the scalar return path.
+    acknowledged: Option<usize>,
 }
 
 impl ReturnedTarget {
@@ -255,6 +257,7 @@ impl ReturnedTarget {
         Ok(Self {
             cells: cells.cells().to_vec(),
             phases: target_phases(field, ratio.anchor(), ratio.phases().ring(), cells)?,
+            acknowledged: None,
         })
     }
 
@@ -264,6 +267,7 @@ impl ReturnedTarget {
         self.cells.iter().map(|cell| u64::from(usize::BITS - cell.class().leading_zeros()) + 1).sum::<u64>()
             + self.phases.branch.bits()
             + self.phases.phases.iter().map(|x| x.numer().bits() + x.denom().bits()).sum::<u64>()
+            + self.acknowledged.map_or(0, |n| u64::from(usize::BITS - n.leading_zeros()) + 1)
     }
 }
 
@@ -4027,8 +4031,24 @@ impl ExecutionPort for Reference {
         // (`Reference::return_consequence`): never against a caller's label, which may be the resident's own emission.
         // The compare consumes a target as its classes and its target phases from the slot's anchor, so the supplied
         // target is read the same way and must equal the returned one.
-        if (resident.generated > 0 || slot.committed)
-            && slot.returned.as_ref() != Some(&ReturnedTarget::read(&field, &slot.ratio, target)?)
+        if slot.returned.as_ref().is_some_and(|returned|
+            returned.acknowledged.is_some_and(|extent| extent < returned.cells.len()))
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "a returned section enters completely before its deciding slot compares",
+            });
+        }
+        let section = slot.returned.as_ref().is_some_and(|returned| returned.acknowledged.is_some());
+        let actual = if section {
+            slot.returned.as_ref().map(|returned| ReturnedTarget {
+                acknowledged: None,
+                ..returned.clone()
+            })
+        } else {
+            slot.returned.clone()
+        };
+        if (resident.generated > 0 || slot.committed || section)
+            && actual.as_ref() != Some(&ReturnedTarget::read(&field, &slot.ratio, target)?)
         {
             return Err(HnnError::Unadmitted {
                 reason: "a generating resident compares a slot only against the exterior consequence returned to it",
@@ -7981,10 +8001,12 @@ mod ingress;
 pub use interaction::{ForgottenReceivingResponse, ForgottenRecordedSource};
 mod arrived;
 mod consequence;
+mod section;
 mod mutual;
 
 pub use arrived::{ArrivedComparison, ArrivedRatio, ArrivedReading, Successor, Successors};
 pub use consequence::ConsequenceCorrection;
+pub use section::SectionAcknowledgement;
 
 pub use mutual::{RecordedPairedContact, PairedContact, MutualComparison, MutualDeposition, PairedMaterialRefusal, PairedDisposition, Participant};
 

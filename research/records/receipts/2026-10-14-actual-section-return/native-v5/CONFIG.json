@@ -1,0 +1,42 @@
+{
+  "base": "4d73e6192bd9ea6886540373eaf3530aa9112033",
+  "source": "[canonical]/.local/athena-joint-section/native-v5/source",
+  "target": "[canonical]/.local/athena-joint-section/native-v5/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 60,
+  "source_manifest_sha256": "4cc3699d98e8a9cc2be6f2966a80175cdb639c3233681b15b3cc11accd3510c0",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "projection": "Native-v1 measured 40,872,091,674 ns including fresh cold compilation and two controls. Current four controls add actual target substitution, foreign chart/scope, complete cold parity and resource refusal, same fields/apertures. Retain fixed 60 s outer command deadline (no failed run or raised deadline). Two CPU threads, 8 GiB reservation, no GPU. Independent active 2 CPU/6GiB native producer reservation acknowledged; headroom checked at launch. V2 compiled in 26,311,537,222 ns then refused the test-only crate-private with_exact_word caller. V3 uses a different declared population for foreign-field admission and explicitly admits only complete native driven charts; no deadline/cap increase. V3 four section controls and all three scalar controls passed, 26,325,052,494 ns/1,205,909,599 ns. V4 adds one actual two-byte UTF8 span at aperture16 and an unentered-suffix noninterference control at aperture4; fixed 60 s unchanged. V4 five native controls passed and aperture16 correctly refused observable rank4; V5 changes exterior UTF8 partition to four admitted aperture4 sections, without changing field rank, resources or limits.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "joint_section_return",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "co_writing_correction",
+      "--",
+      "--test-threads=1"
+    ]
+  ]
+}

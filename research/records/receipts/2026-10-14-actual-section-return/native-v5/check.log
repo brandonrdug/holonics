@@ -1,0 +1,80 @@
+command ["cargo", "test", "--offline", "-p", "holonics", "--test", "joint_section_return", "--", "--nocapture", "--test-threads=1"]
+   Compiling autocfg v1.5.1
+   Compiling proc-macro2 v1.0.107
+   Compiling crossbeam-utils v0.8.23
+   Compiling num-traits v0.2.19
+   Compiling crossbeam-epoch v0.9.21
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.47
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling syn v3.0.3
+   Compiling num-integer v0.1.46
+   Compiling thiserror v2.0.19
+   Compiling num-bigint v0.4.8
+   Compiling thiserror-impl v2.0.19
+   Compiling either v1.18.0
+   Compiling rayon v1.12.0
+   Compiling num-rational v0.4.2
+   Compiling holonics v0.1.0 ([canonical]/.local/athena-joint-section/native-v5/source/crates/holonics)
+error[E0583]: file not found for module `source_relation`
+    --> crates/holonics/src/hnn/reference.rs:8005:1
+     |
+8005 | mod source_relation;
+     | ^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: to create the module `source_relation`, create file "crates/holonics/src/hnn/reference/source_relation.rs" or "crates/holonics/src/hnn/reference/source_relation/mod.rs"
+     = note: if there is a `mod source_relation` elsewhere in the crate already, import it with `use crate::...` instead
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7346:14
+     |
+7346 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8070:51
+     |
+8070 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8181:47
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8181:57
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `prior_reading`
+    --> crates/holonics/src/hnn/constitution.rs:8211:33
+     |
+8211 | ...                   prior_reading,
+     |                       ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prior_reading`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:574:9
+    |
+574 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:610:38
+    |
+610 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+For more information about this error, try `rustc --explain E0583`.
+warning: `holonics` (lib) generated 7 warnings
+error: could not compile `holonics` (lib) due to 1 previous error; 7 warnings emitted
+unit_completed {"command": ["cargo", "test", "--offline", "-p", "holonics", "--test", "joint_section_return", "--", "--nocapture", "--test-threads=1"], "exit": 101, "elapsed_ns": 12321329071}
