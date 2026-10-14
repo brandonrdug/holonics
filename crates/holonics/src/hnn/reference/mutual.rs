@@ -23,6 +23,18 @@ pub(super) struct PreparedDepositPublication<'r> {
 
 impl<'r> PreparedDepositPublication<'r> {
     pub(super) fn prepare(resident: &'r mut Resident, staged: StagedId) -> Result<Self, HnnError> {
+        Self::prepare_with(resident, staged, Successors::of, |_, _| Ok(()))
+    }
+
+    /// The SAME checked publication, with a crate-owned certified candidate former.
+    /// Every native admission, actual arrived reread/chart/tally/ledger check and
+    /// infallible commit remains this owner's; the hook does not publish anything.
+    pub(super) fn prepare_with(
+        resident: &'r mut Resident,
+        staged: StagedId,
+        form: impl FnOnce(&Constitution, &Deposit, &BTreeSet<Locus>, &Issuer) -> Result<Successors, HnnError>,
+        mut validate: impl FnMut(&Constitution, &ArrivedReading) -> Result<(), HnnError>,
+    ) -> Result<Self, HnnError> {
         let recorded = resident.recording.as_ref().map(|carry| carry.ring());
         if recorded.is_some() {
             resident.admit_recorded_current()?;
@@ -67,7 +79,7 @@ impl<'r> PreparedDepositPublication<'r> {
         // successor past `B_Θ` is answered by forgetting inside the constitution's deposit; one no
         // forgetting fits is refused and its staged deposit discarded, and the resident deposits its
         // next window on its own (the forgetting record §6): nothing stops.
-        let successors = Successors::of(
+        let successors = form(
             &resident.constitution,
             &slot.deposit,
             &retention,
@@ -94,6 +106,7 @@ impl<'r> PreparedDepositPublication<'r> {
             #[cfg(test)]
             refuse_test_reread(resident.issuer.occurrence())?;
             let Reread { reading, readings } = arrived.reread(&field, successor, &mut charts)?;
+            validate(successor, &reading)?;
             Ok((reading, (readings, charts)))
         })?;
         let mut next_tally = resident.tally.clone();

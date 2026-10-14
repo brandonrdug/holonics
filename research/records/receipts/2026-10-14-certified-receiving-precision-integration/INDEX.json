@@ -1,0 +1,14 @@
+{
+  "CANONICAL_ASSOCIATION.json": {
+    "bytes": 5242,
+    "sha256": "454f6cea1c78fb6a9c428a15853d94f8bd99f90569134fafe5f57b75f25fbad3"
+  },
+  "README.md": {
+    "bytes": 2065,
+    "sha256": "6ef91b96336cc0622ae8c56064e98cfe381c32d64d78536adaf9382142872dd9"
+  },
+  "REFERENCE_JOIN.json": {
+    "bytes": 682,
+    "sha256": "abd41c16c28584d51606a1a2aacba92e82819dd6a398b137f4ee1a007f26754e"
+  }
+}

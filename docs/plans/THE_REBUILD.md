@@ -272,8 +272,12 @@ suffix precede independent actual return and native deposition; larger complete 
 require their own prospective work/resource admission. Original native-v6 six new/six section/
 three scalar controls and the same-source Gate77 retain their exact eight-path/base6dd scope.
 The mapper's complete chart/clock witness and numeric census are explicit dependencies.
-After the separately accepted precision packet is sealed, its native owner must validate the
-combined source; the present integration does not grade combined behavior or useful output.
+The separately accepted [receiving precision action](../../research/records/2026-10-14_THE_RECEIVING_PRECISION_ACTION_CERTIFIES_ITS_COMPLETE_ACTUAL_ENDPOINT.md)
+is now sealed at its exact409/eight-path scope. It certifies the complete actual Map endpoint
+and retains exact carry through the common native publication; standalone three controls and
+same-source Gate77 are accepted. The native owner must now validate the combined generation/
+actual-return/precision/carry/later-conduct consumer and its new source Gate. These standalone
+seals do not grade combined behavior, larger conversation or useful output.
 
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,

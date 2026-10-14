@@ -1,0 +1,19 @@
+{
+  "base": "fe4404f840e6b8353b18f7bf902327bb294756c8",
+  "source_count": 409,
+  "owned": {
+    "crates/holonics/src/hnn/constitution.rs": "0c7f63444a723e215b5604baa2176394560da95f79046eedc5e189a6f6a39de2",
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "ee79e04e7f4f91d9929101e2630aeb5faa1fae7dd6a1b0948c19f91aa7935f54",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": "b3b100686385214ed753d5e3a65f5cd1d66772680c1c590283432fd108f25426",
+    "crates/holonics/src/hnn/reference.rs": "d148b245d0705eff97973c07c937e52703a8b90ebea51d518bc2c55c082a0e8c",
+    "crates/holonics/src/hnn/reference/arrived.rs": "f09a9190142356afe7be344863315fb50290ddc68006418066acf15deaf3248b",
+    "crates/holonics/src/hnn/reference/mutual.rs": "aca41fb96a7ed59c0eac65fd565cf14e981048604ec6042faa27a4e2901dbc77",
+    "crates/holonics/src/hnn/reference/precision.rs": "a0ad9a786b83233cd66bd00e52a20b7bdf63b8c2f22a1063fdf7c1871a3a5cf0",
+    "crates/holonics/tests/certified_receiving_precision.rs": "30aa8bb17bffcd3289ed1cb93cef6a2db7e0b0ad6790658c4c46cd08dce3cdae"
+  },
+  "patch_sha256": "16f9eab89cecf7871b5d3472b8a908a0ccb56ed63a86c8b637fbf24cc3b913ed",
+  "CONFIG_sha256": "fbe8a95ed9734e65b865f36b282a1350360c05136b0c9436d105cf5d302187f6",
+  "status": "immutable unrun",
+  "excluded": "all current station/World/generation/section/cohort/probe and documentation drafts",
+  "runner_sha256": "e9908cf52059faa81ef7e989162c27ccb0666d6ed62aeb73a3e527eedbe748f9"
+}

@@ -1,0 +1,189 @@
+stage ["cargo", "test", "-p", "holonics", "--test", "certified_receiving_precision", "--", "--nocapture"]
+   Compiling proc-macro2 v1.0.107
+   Compiling thiserror v2.0.19
+   Compiling quote v1.0.47
+   Compiling syn v3.0.3
+   Compiling thiserror-impl v2.0.19
+   Compiling holonics v0.1.0 (<CANONICAL>/.local/athena-priced-precision-action/v1/source/crates/holonics)
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7355:14
+     |
+7355 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8079:51
+     |
+8079 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8190:47
+     |
+8190 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8190:57
+     |
+8190 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `prior_reading`
+    --> crates/holonics/src/hnn/constitution.rs:8220:33
+     |
+8220 | ...                   prior_reading,
+     |                       ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prior_reading`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:589:9
+    |
+589 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:625:38
+    |
+625 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4257:5
+     |
+4257 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4269:1
+     |
+4269 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> crates/holonics/src/hnn/port.rs:2182:19
+     |
+2067 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+2182 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `seeds` is never used
+    --> crates/holonics/src/hnn/receiving.rs:1891:19
+     |
+1595 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1891 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+    --> crates/holonics/src/hnn/reference.rs:1215:19
+     |
+1162 | impl Resident {
+     | ------------- method in this implementation
+...
+1215 |     pub(crate) fn opens(&self) -> Opens {
+     |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> crates/holonics/src/hnn/reference.rs:4699:15
+     |
+4699 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: method `publish_recorded_source_ingress` is never used
+   --> crates/holonics/src/hnn/reference/ingress.rs:272:19
+    |
+ 52 | impl Resident {
+    | ------------- method in this implementation
+...
+272 |     pub(crate) fn publish_recorded_source_ingress(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `run_live`, `run_recorded_live`, `run_recorded_free_live`, `run_live_with`, and `run_live_with_observer_work` are never used
+    --> crates/holonics/src/hnn/word/variation.rs:1000:19
+     |
+ 379 | impl HeldContactVariation {
+     | ------------------------- methods in this implementation
+...
+1000 |     pub(crate) fn run_live(
+     |                   ^^^^^^^^
+...
+1015 |     pub(crate) fn run_recorded_live(
+     |                   ^^^^^^^^^^^^^^^^^
+...
+1040 |     pub(crate) fn run_recorded_free_live(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+1184 |     pub(crate) fn run_live_with(
+     |                   ^^^^^^^^^^^^^
+...
+1208 |     pub(crate) fn run_live_with_observer_work(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `run_with_station_response` and `run_recorded_with_station_response` are never used
+   --> crates/holonics/src/hnn/word/variation/gain.rs:593:19
+    |
+576 | impl HeldContactVariation {
+    | ------------------------- methods in this implementation
+...
+593 |     pub(crate) fn run_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+618 |     pub(crate) fn run_recorded_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `from_parts`, `numerators`, and `denominator` are never used
+  --> crates/holonics/src/ratio/linear/vector.rs:45:19
+   |
+31 | impl IntegralVector {
+   | ------------------- associated items in this implementation
+...
+45 |     pub(crate) fn from_parts(numerators: Vec<BigInt>, denominator: BigInt) -> Option<Self> {
+   |                   ^^^^^^^^^^
+...
+53 |     pub(crate) fn numerators(&self) -> &[BigInt] {
+   |                   ^^^^^^^^^^
+...
+58 |     pub(crate) fn denominator(&self) -> &BigInt {
+   |                   ^^^^^^^^^^^
+
+warning: `holonics` (lib) generated 16 warnings (run `cargo fix --lib -p holonics` to apply 7 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 36.41s
+     Running tests/certified_receiving_precision.rs (<CANONICAL>/.local/athena-priced-precision/v2/target/debug/deps/certified_receiving_precision-aceb9e993d0fd035)
+
+running 2 tests
+certified_precision index=0 cell=Fixed(Lattice { exponent: 0 }) prior=true eta=1 retained_bits=2934 price=Some(ExactInterval { lower: Ratio { numer: 563028174096427568033830716791995, denom: 79228162514264337593543950336 }, upper: Ratio { numer: 563028174096427568033834783578617, denom: 79228162514264337593543950336 } }) phase=Some(Ratio { numer: 0, denom: 1 }) refusal=Some(NullActualEndpoint) pairings=[(Ratio { numer: 23, denom: 65536 }, Ratio { numer: -23, denom: 65536 }, Ratio { numer: 0, denom: 1 }), (Ratio { numer: 808195, denom: 69206016 }, Ratio { numer: -808195, denom: 69206016 }, Ratio { numer: 0, denom: 1 })]
+certified_precision index=1 cell=Fixed(Lattice { exponent: 0 }) prior=false eta=1 retained_bits=2934 price=Some(ExactInterval { lower: Ratio { numer: 563028174096427568033830716791995, denom: 79228162514264337593543950336 }, upper: Ratio { numer: 563028174096427568033834783578617, denom: 79228162514264337593543950336 } }) phase=Some(Ratio { numer: 0, denom: 1 }) refusal=Some(NullActualEndpoint) pairings=[(Ratio { numer: 23, denom: 65536 }, Ratio { numer: -23, denom: 65536 }, Ratio { numer: 0, denom: 1 }), (Ratio { numer: 808195, denom: 69206016 }, Ratio { numer: -808195, denom: 69206016 }, Ratio { numer: 0, denom: 1 })]
+certified_precision index=2 cell=Native prior=true eta=1 retained_bits=2975 price=Some(ExactInterval { lower: Ratio { numer: 284602348318418724383220003287251, denom: 39614081257132168796771975168 }, upper: Ratio { numer: 569204696636837448766446673790571, denom: 79228162514264337593543950336 } }) phase=Some(Ratio { numer: 0, denom: 1 }) refusal=None pairings=[(Ratio { numer: 23, denom: 65536 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 23, denom: 65536 }), (Ratio { numer: 808195, denom: 69206016 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 808195, denom: 69206016 })]
+certified_precision index=3 cell=Native prior=false eta=1 retained_bits=2975 price=Some(ExactInterval { lower: Ratio { numer: 284602348318418724383220003287251, denom: 39614081257132168796771975168 }, upper: Ratio { numer: 569204696636837448766446673790571, denom: 79228162514264337593543950336 } }) phase=Some(Ratio { numer: 0, denom: 1 }) refusal=None pairings=[(Ratio { numer: 23, denom: 65536 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 23, denom: 65536 }), (Ratio { numer: 808195, denom: 69206016 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 808195, denom: 69206016 })]
+certified_precision index=4 cell=Fixed(Lattice { exponent: 8 }) prior=true eta=1 retained_bits=2921 price=Some(ExactInterval { lower: Ratio { numer: 259011651826311343340505307328723, denom: 39614081257132168796771975168 }, upper: Ratio { numer: 518023303652622686681017281873515, denom: 79228162514264337593543950336 } }) phase=Some(Ratio { numer: 0, denom: 1 }) refusal=None pairings=[(Ratio { numer: 23, denom: 65536 }, Ratio { numer: -89, denom: 4194304 }, Ratio { numer: 1383, denom: 4194304 }), (Ratio { numer: 808195, denom: 69206016 }, Ratio { numer: 2973, denom: 23068672 }, Ratio { numer: 408557, denom: 34603008 })]
+certified_precision_selected=Some(4) hold=None complete_work=[("Gram/chart/unit preparation upper bound", 3936), ("complete prox/phase/prior + endpoint/Fisher/pairing/product products", 5248), ("native and precision Map splits", 64), ("own/joint certificate and original target-face reads", 4), ("complete prox/phase/prior + endpoint/Fisher/pairing/product products", 5248), ("native and precision Map splits", 64), ("own/joint certificate and original target-face reads", 4), ("complete prox/phase/prior + endpoint/Fisher/pairing/product products", 5248), ("native and precision Map splits", 64), ("own/joint certificate and original target-face reads", 4), ("complete prox/phase/prior + endpoint/Fisher/pairing/product products", 5248), ("native and precision Map splits", 64), ("own/joint certificate and original target-face reads", 4), ("complete prox/phase/prior + endpoint/Fisher/pairing/product products", 5248), ("native and precision Map splits", 64), ("own/joint certificate and original target-face reads", 4), ("complete prox/phase/prior + endpoint/Fisher/pairing/product products", 5248), ("native and precision Map splits", 64), ("own/joint certificate and original target-face reads", 4)]
+certified_precision_coarse_refusal actual_ray_refused=true native_published=true malformed_and_foreign_zero_writes=true
+test a_coarse_actual_ray_refuses_while_native_and_real_handles_remain_usable ... ok
+
+thread 'an_issued_non_native_endpoint_is_certified_published_and_read_later' (2599947) panicked at crates/holonics/tests/certified_receiving_precision.rs:102:5:
+assertion `left == right` failed: later actual raw Faces include exact codec-bearing material
+  left: HolonRatio { faces: Faces { faces: [Face { grain: 16, cells: [GrainCell { carry: -3, phase: 15, fibre: Ratio { numer: 64139, denom: 1048576 } }, GrainCell { carry: -2, phase: 0, fibre: Ratio { numer: 2617, denom: 1048576 } }, GrainCell { carry: -3, phase: 15, fibre: Ratio { numer: 16001, denom: 262144 } }, GrainCell { carry: -2, phase: 0, fibre: Ratio { numer: 357, denom: 1048576 } }], phases: [Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }], top: -2, normalizer: PhaseField { coordinates: [Ratio { numer: 2, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 1, denom: 1 }] } }, Face { grain: 16, cells: [GrainCell { carry: -3, phase: 8, fibre: Ratio { numer: 30817, denom: 524288 } }, GrainCell { carry: -3, phase: 9, fibre: Ratio { numer: 729, denom: 65536 } }, GrainCell { carry: -3, phase: 13, fibre: Ratio { numer: 61037, denom: 1048576 } }, GrainCell { carry: -2, phase: 9, fibre: Ratio { numer: 62581, denom: 1048576 } }], phases: [Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }], top: -2, normalizer: PhaseField { coordinates: [Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 1, denom: 2 }, Ratio { numer: 3, denom: 2 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 1, denom: 2 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }] } }], logits: [[Ratio { numer: -2098549, denom: 1048576 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -2094535, denom: 1048576 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -524671, denom: 262144 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -2096795, denom: 1048576 }, Ratio { numer: 0, denom: 1 }], [Ratio { numer: -1279903, denom: 524288 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -159015, denom: 65536 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -2232723, denom: 1048576 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -1444747, denom: 1048576 }, Ratio { numer: 0, denom: 1 }]] }, phases: [PhaseRatio { target: 3, target_phase: Ratio { numer: 0, denom: 1 }, produced_phase: Ratio { numer: 0, denom: 1 }, gap: Reading { windings: 0, phase: Ratio { numer: 0, denom: 1 } }, branch: 0, code_length: ExactInterval { lower: Ratio { numer: 39001814421520550016793829535, denom: 19807040628566084398385987584 }, upper: Ratio { numer: 156007257686082200068757949621, denom: 79228162514264337593543950336 } }, excess: Ratio { numer: 0, denom: 1 } }, PhaseRatio { target: 1, target_phase: Ratio { numer: 0, denom: 1 }, produced_phase: Ratio { numer: 0, denom: 1 }, gap: Reading { windings: 0, phase: Ratio { numer: 0, denom: 1 } }, branch: 0, code_length: ExactInterval { lower: Ratio { numer: 187269915089792148450514752951, denom: 79228162514264337593543950336 }, upper: Ratio { numer: 187269915089792148454590778461, denom: 79228162514264337593543950336 } }, excess: Ratio { numer: 0, denom: 1 } }], stations: [0, 1] }
+ right: HolonRatio { faces: Faces { faces: [Face { grain: 16, cells: [GrainCell { carry: -2, phase: 0, fibre: Ratio { numer: 65, denom: 131072 } }, GrainCell { carry: -3, phase: 15, fibre: Ratio { numer: 4071, denom: 65536 } }, GrainCell { carry: -2, phase: 0, fibre: Ratio { numer: 35, denom: 65536 } }, GrainCell { carry: -3, phase: 15, fibre: Ratio { numer: 507, denom: 8192 } }], phases: [Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }], top: -2, normalizer: PhaseField { coordinates: [Ratio { numer: 2, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 1, denom: 1 }] } }, Face { grain: 16, cells: [GrainCell { carry: -3, phase: 9, fibre: Ratio { numer: 337, denom: 262144 } }, GrainCell { carry: -3, phase: 8, fibre: Ratio { numer: 15563, denom: 262144 } }, GrainCell { carry: -3, phase: 14, fibre: Ratio { numer: 1585, denom: 1048576 } }, GrainCell { carry: -2, phase: 10, fibre: Ratio { numer: 363, denom: 1048576 } }], phases: [Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }], top: -2, normalizer: PhaseField { coordinates: [Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 1, denom: 2 }, Ratio { numer: 1, denom: 2 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 1, denom: 2 }, Ratio { numer: 0, denom: 1 }] } }], logits: [[Ratio { numer: -262079, denom: 131072 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -131097, denom: 65536 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -131037, denom: 65536 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -16389, denom: 8192 }, Ratio { numer: 0, denom: 1 }], [Ratio { numer: -638639, denom: 262144 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -639797, denom: 262144 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -2226639, denom: 1048576 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -1441429, denom: 1048576 }, Ratio { numer: 0, denom: 1 }]] }, phases: [PhaseRatio { target: 3, target_phase: Ratio { numer: 1, denom: 2 }, produced_phase: Ratio { numer: 0, denom: 1 }, gap: Reading { windings: 0, phase: Ratio { numer: 1, denom: 2 } }, branch: 0, code_length: ExactInterval { lower: Ratio { numer: 40239754460805930291692953759, denom: 19807040628566084398385987584 }, upper: Ratio { numer: 160959017843223721168354446517, denom: 79228162514264337593543950336 } }, excess: Ratio { numer: 1, denom: 8 } }, PhaseRatio { target: 1, target_phase: Ratio { numer: 1, denom: 2 }, produced_phase: Ratio { numer: 0, denom: 1 }, gap: Reading { windings: 0, phase: Ratio { numer: 1, denom: 2 } }, branch: 0, code_length: ExactInterval { lower: Ratio { numer: 97657605199274149309483766511, denom: 39614081257132168796771975168 }, upper: Ratio { numer: 12207200649909268663933420135, denom: 4951760157141521099596496896 } }, excess: Ratio { numer: 1, denom: 8 } }], stations: [0, 1] }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test an_issued_non_native_endpoint_is_certified_published_and_read_later ... FAILED
+
+failures:
+
+failures:
+    an_issued_non_native_endpoint_is_certified_published_and_read_later
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+error: test failed, to rerun pass `-p holonics --test certified_receiving_precision`

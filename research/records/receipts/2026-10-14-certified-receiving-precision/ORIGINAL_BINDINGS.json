@@ -1,0 +1,262 @@
+{
+  "files": [
+    {
+      "file": "v1/CONFIG.json",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v1/CONFIG.json",
+      "original_bytes": 50511,
+      "original_sha256": "fbe8a95ed9734e65b865f36b282a1350360c05136b0c9436d105cf5d302187f6",
+      "sanitized_bytes": 50475,
+      "sanitized_sha256": "9e80509d62afcc5d2d65575d7d57514d527a154bf83f206c89368e661755a796"
+    },
+    {
+      "file": "v1/RESULT.json",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v1/RESULT.json",
+      "original_bytes": 2373,
+      "original_sha256": "2fba84c3e80e9297fe3df1e592d7df94f40ad5aeaedacc51aeb87ee5b6fb6836",
+      "sanitized_bytes": 2337,
+      "sanitized_sha256": "6429f741bba57b4c3c662b3059f170c18be1f3fef208ef5c22b0cffbf22dd198"
+    },
+    {
+      "file": "v1/check.log",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v1/check.log",
+      "original_bytes": 19148,
+      "original_sha256": "d74601d570002a590645267b8d8a6005787371a23ff67331aa22b5eb235a4b87",
+      "sanitized_bytes": 19076,
+      "sanitized_sha256": "31df2f4f4fea681353df8fe3d9d46c4fe52036190069471132e95f9875b6579e"
+    },
+    {
+      "file": "v1/service.log",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v1/service.log",
+      "original_bytes": 2194,
+      "original_sha256": "ae7b85caa4973914f1be7acf47903b61e78ac0af46904d6a48e5fcbc22134d58",
+      "sanitized_bytes": 2158,
+      "sanitized_sha256": "2ff19bd350851b9f211d0aa252fa0d4a170d9d4eaa687c96973d82de202f171c"
+    },
+    {
+      "file": "v1/run.py",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v1/run.py",
+      "original_bytes": 3372,
+      "original_sha256": "e9908cf52059faa81ef7e989162c27ccb0666d6ed62aeb73a3e527eedbe748f9",
+      "sanitized_bytes": 3356,
+      "sanitized_sha256": "5475e93134b6934b0719a06ec17ce4db515be696dcbb7fc4f3e0c726f510c507"
+    },
+    {
+      "file": "v1/SOURCE_HANDOFF.json",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v1/SOURCE_HANDOFF.json",
+      "original_bytes": 1465,
+      "original_sha256": "2a48f4f7700498330ea2497409834b454d5908ab40390dc73fdf2946ed7b9c65",
+      "sanitized_bytes": 1465,
+      "sanitized_sha256": "2a48f4f7700498330ea2497409834b454d5908ab40390dc73fdf2946ed7b9c65"
+    },
+    {
+      "file": "v1/OWNED_SOURCE.patch",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v1/OWNED_SOURCE.patch",
+      "original_bytes": 59941,
+      "original_sha256": "16f9eab89cecf7871b5d3472b8a908a0ccb56ed63a86c8b637fbf24cc3b913ed",
+      "sanitized_bytes": 59941,
+      "sanitized_sha256": "16f9eab89cecf7871b5d3472b8a908a0ccb56ed63a86c8b637fbf24cc3b913ed"
+    },
+    {
+      "file": "v1/PREPARE.json",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v1/PREPARE.json",
+      "original_bytes": 705,
+      "original_sha256": "52cdac910e74a0995a8cc84ce2e53a2435e8f1197f7b70701fda1d5eec48837e",
+      "sanitized_bytes": 705,
+      "sanitized_sha256": "52cdac910e74a0995a8cc84ce2e53a2435e8f1197f7b70701fda1d5eec48837e"
+    },
+    {
+      "file": "v2/CONFIG.json",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v2/CONFIG.json",
+      "original_bytes": 50515,
+      "original_sha256": "7d40f7430648433f8c688e86151ffe557c71ba83dd9663cd9563387b1273f9de",
+      "sanitized_bytes": 50479,
+      "sanitized_sha256": "d48cc1092105786aaf7dca1f4cab42cd425e1cabaff1e96b347adf7d7004610c"
+    },
+    {
+      "file": "v2/RESULT.json",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v2/RESULT.json",
+      "original_bytes": 2717,
+      "original_sha256": "16335fc84f0676eb6dab0cbab0fa80cfdab3f49d1a0d8f71f14cd9539a3c557d",
+      "sanitized_bytes": 2681,
+      "sanitized_sha256": "a246132406d9f39b8bfdb93c09ee32ecc76ea1e84008ed4016bafa5c3f2977ee"
+    },
+    {
+      "file": "v2/check.log",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v2/check.log",
+      "original_bytes": 17160,
+      "original_sha256": "ecf42349aa45825711c192d3943665da0c8a6c431ac489366409a1d4974f8b22",
+      "sanitized_bytes": 17016,
+      "sanitized_sha256": "1dc293f0a4e0f3c7fd2afec0fceeae0762f66973841f4af0422833f5fec2e439"
+    },
+    {
+      "file": "v2/service.log",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v2/service.log",
+      "original_bytes": 2618,
+      "original_sha256": "16d90947f24ae83c0f9582c55551d6a245e6c4be14e8d535f37a84f7bf140655",
+      "sanitized_bytes": 2582,
+      "sanitized_sha256": "835505df61005b93f5a9b886d01598fbe2247ea1b5c2052ec70108b00c9ba541"
+    },
+    {
+      "file": "v2/run.py",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v2/run.py",
+      "original_bytes": 3372,
+      "original_sha256": "520e16d94554d59173f80fcf3eb42e2d7488cdde39a675f8b6fb4aa6758e90ac",
+      "sanitized_bytes": 3356,
+      "sanitized_sha256": "ae924da23d9201beb2cdffc4d0c9472e162371ede789173a94dc3cd9187a6fc8"
+    },
+    {
+      "file": "v2/SOURCE_HANDOFF.json",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v2/SOURCE_HANDOFF.json",
+      "original_bytes": 1439,
+      "original_sha256": "7d054186b7cbdd7be36c44354dcf7a31fb9b1c629f55c9417bb108b117fcb81d",
+      "sanitized_bytes": 1439,
+      "sanitized_sha256": "7d054186b7cbdd7be36c44354dcf7a31fb9b1c629f55c9417bb108b117fcb81d"
+    },
+    {
+      "file": "v2/OWNED_SOURCE.patch",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v2/OWNED_SOURCE.patch",
+      "original_bytes": 60401,
+      "original_sha256": "b25368236de0f5cb147f4d40a0ff6bf26fc0c7b06a61dc422b41be41f6b514e1",
+      "sanitized_bytes": 60401,
+      "sanitized_sha256": "b25368236de0f5cb147f4d40a0ff6bf26fc0c7b06a61dc422b41be41f6b514e1"
+    },
+    {
+      "file": "v2/SOURCE_MATCH.json",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v2/SOURCE_MATCH.json",
+      "original_bytes": 366,
+      "original_sha256": "683045fbdc1d3b193df648ae37164ab959016cb0e26a2ce0d3dc1c652040312e",
+      "sanitized_bytes": 366,
+      "sanitized_sha256": "683045fbdc1d3b193df648ae37164ab959016cb0e26a2ce0d3dc1c652040312e"
+    },
+    {
+      "file": "v3/CONFIG.json",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v3/CONFIG.json",
+      "original_bytes": 50495,
+      "original_sha256": "2b617a0c5764e6fc7410570039b825094edf7f1fe8f42b20bc8a12d1aebde35e",
+      "sanitized_bytes": 50459,
+      "sanitized_sha256": "595eb87480d209c05dd5635771e0ded1da4335b5d843561e9b09c49bdef89873"
+    },
+    {
+      "file": "v3/RESULT.json",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v3/RESULT.json",
+      "original_bytes": 2692,
+      "original_sha256": "2cb112a2b543927fcb709c09afa59bb94a401d28d14da3b0ea7d04ea4508c435",
+      "sanitized_bytes": 2656,
+      "sanitized_sha256": "09d5b258e59cd7d68533b387a0f9dd38db15a46dc442b020e73bbf3a58e09a0c"
+    },
+    {
+      "file": "v3/check.log",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v3/check.log",
+      "original_bytes": 17016,
+      "original_sha256": "b06605abb1e67d27642b2604931c10935ff2f68d025f4a6021891c9b529b828c",
+      "sanitized_bytes": 16908,
+      "sanitized_sha256": "0697bf3bce89d9ddaa7289e484a712a81af0a224b7d189b862c4d049eef41d9c"
+    },
+    {
+      "file": "v3/service.log",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v3/service.log",
+      "original_bytes": 2590,
+      "original_sha256": "efc9c19cef51cd077ac2c1fdedfae03142f010a812d0cae8d232111c8d36f726",
+      "sanitized_bytes": 2554,
+      "sanitized_sha256": "c8cb93fe59217459ff2f74df624e9fa7e88b8a6ba302da51475c15150fa29b6a"
+    },
+    {
+      "file": "v3/run.py",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v3/run.py",
+      "original_bytes": 3372,
+      "original_sha256": "f81898308b84d70cc51994acf73fe0d5de2b98df3e5becb9ecfa28464916c25f",
+      "sanitized_bytes": 3356,
+      "sanitized_sha256": "aebf2fcdfdeb1bec467dfdd2ca25b4162d3d348b3a0bf5b8d3b94f7dac33bcac"
+    },
+    {
+      "file": "v3/SOURCE_HANDOFF.json",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v3/SOURCE_HANDOFF.json",
+      "original_bytes": 1455,
+      "original_sha256": "0e685bd9a34311a5b18bd64bc5b65190046cc2c2e9de3d9cc0dbd392098c015b",
+      "sanitized_bytes": 1455,
+      "sanitized_sha256": "0e685bd9a34311a5b18bd64bc5b65190046cc2c2e9de3d9cc0dbd392098c015b"
+    },
+    {
+      "file": "v3/OWNED_SOURCE.patch",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v3/OWNED_SOURCE.patch",
+      "original_bytes": 61475,
+      "original_sha256": "e0929d831616be25a47f3bb2d4fdcf17e23e38ac6877d16953f16925ab160289",
+      "sanitized_bytes": 61475,
+      "sanitized_sha256": "e0929d831616be25a47f3bb2d4fdcf17e23e38ac6877d16953f16925ab160289"
+    },
+    {
+      "file": "v3/SOURCE_MATCH.json",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v3/SOURCE_MATCH.json",
+      "original_bytes": 366,
+      "original_sha256": "624208a41770f47b8cd82bcc2c2e91af91620c7bfe93b3e26a9cb6d98736c537",
+      "sanitized_bytes": 366,
+      "sanitized_sha256": "624208a41770f47b8cd82bcc2c2e91af91620c7bfe93b3e26a9cb6d98736c537"
+    },
+    {
+      "file": "v4/CONFIG.json",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v4/CONFIG.json",
+      "original_bytes": 49937,
+      "original_sha256": "c06cb6a1a10857e6cf5a5d6423369ad2d3793ffe379828b64134e9c65c22fdc8",
+      "sanitized_bytes": 49901,
+      "sanitized_sha256": "48d9b2e4c98c39986e1cc644e553c2fe6dc4784127a39a2c3c0211d6116e054e"
+    },
+    {
+      "file": "v4/RESULT.json",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v4/RESULT.json",
+      "original_bytes": 1705,
+      "original_sha256": "b3f4d136007b1e231b281321742855c29e64af5f1daa633d51514cce73f4d9eb",
+      "sanitized_bytes": 1669,
+      "sanitized_sha256": "67bdfc81105a37fcbaa0f013781635645eaaee34b57bafe527f964cec2cc67fe"
+    },
+    {
+      "file": "v4/check.log",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v4/check.log",
+      "original_bytes": 1694560,
+      "original_sha256": "d56e1cb5a25bf64e95ea85e7f6f752f9dfbe9442f142024a2bb37f5f42527919",
+      "sanitized_bytes": 1694416,
+      "sanitized_sha256": "c24cd4e5781a26b4d7845d39288f34a96ef251021f12e02b41ff7e3536db5e8c"
+    },
+    {
+      "file": "v4/service.log",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v4/service.log",
+      "original_bytes": 1620,
+      "original_sha256": "1f6dc9e88c264172c0dc092b549f285fd468290bb098ea5d09368b2c169460c2",
+      "sanitized_bytes": 1584,
+      "sanitized_sha256": "46e88cdf5ba8db226bedf8aeaf45a34ea08e6c9e5ab1575b9ff11639a6592594"
+    },
+    {
+      "file": "v4/run.py",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v4/run.py",
+      "original_bytes": 3382,
+      "original_sha256": "d5d1c64db58017381598a8b6cf2ef0e6506a4262b6a7d1290fd11e5418e4fd0f",
+      "sanitized_bytes": 3366,
+      "sanitized_sha256": "3a425949070e340ec6e5e66920df7d95d65505cdf0c8b331025beb50df2de29b"
+    },
+    {
+      "file": "v4/SOURCE_HANDOFF.json",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v4/SOURCE_HANDOFF.json",
+      "original_bytes": 1355,
+      "original_sha256": "de780aa01c457f58a53e9757d110df468ba0370d76933fc7bf7697a3fd10ff84",
+      "sanitized_bytes": 1355,
+      "sanitized_sha256": "de780aa01c457f58a53e9757d110df468ba0370d76933fc7bf7697a3fd10ff84"
+    },
+    {
+      "file": "v4/OWNED_SOURCE.patch",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v4/OWNED_SOURCE.patch",
+      "original_bytes": 61475,
+      "original_sha256": "e0929d831616be25a47f3bb2d4fdcf17e23e38ac6877d16953f16925ab160289",
+      "sanitized_bytes": 61475,
+      "sanitized_sha256": "e0929d831616be25a47f3bb2d4fdcf17e23e38ac6877d16953f16925ab160289"
+    },
+    {
+      "file": "v4/SOURCE_MATCH.json",
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision-action/v4/SOURCE_MATCH.json",
+      "original_bytes": 366,
+      "original_sha256": "624208a41770f47b8cd82bcc2c2e91af91620c7bfe93b3e26a9cb6d98736c537",
+      "sanitized_bytes": 366,
+      "sanitized_sha256": "624208a41770f47b8cd82bcc2c2e91af91620c7bfe93b3e26a9cb6d98736c537"
+    }
+  ],
+  "private_originals_retained": true,
+  "no_private_inputs": "native exact toy law fixtures only, not Athena corpus vectors"
+}

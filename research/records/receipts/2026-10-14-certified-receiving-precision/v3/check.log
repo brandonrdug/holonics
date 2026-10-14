@@ -1,0 +1,294 @@
+stage ["cargo", "test", "-p", "holonics", "--test", "certified_receiving_precision", "--", "--nocapture"]
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7355:14
+     |
+7355 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8079:51
+     |
+8079 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8190:47
+     |
+8190 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8190:57
+     |
+8190 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `prior_reading`
+    --> crates/holonics/src/hnn/constitution.rs:8220:33
+     |
+8220 | ...                   prior_reading,
+     |                       ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prior_reading`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:589:9
+    |
+589 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:625:38
+    |
+625 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4257:5
+     |
+4257 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4269:1
+     |
+4269 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> crates/holonics/src/hnn/port.rs:2182:19
+     |
+2067 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+2182 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `seeds` is never used
+    --> crates/holonics/src/hnn/receiving.rs:1891:19
+     |
+1595 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1891 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+    --> crates/holonics/src/hnn/reference.rs:1215:19
+     |
+1162 | impl Resident {
+     | ------------- method in this implementation
+...
+1215 |     pub(crate) fn opens(&self) -> Opens {
+     |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> crates/holonics/src/hnn/reference.rs:4699:15
+     |
+4699 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: method `publish_recorded_source_ingress` is never used
+   --> crates/holonics/src/hnn/reference/ingress.rs:272:19
+    |
+ 52 | impl Resident {
+    | ------------- method in this implementation
+...
+272 |     pub(crate) fn publish_recorded_source_ingress(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `run_live`, `run_recorded_live`, `run_recorded_free_live`, `run_live_with`, and `run_live_with_observer_work` are never used
+    --> crates/holonics/src/hnn/word/variation.rs:1000:19
+     |
+ 379 | impl HeldContactVariation {
+     | ------------------------- methods in this implementation
+...
+1000 |     pub(crate) fn run_live(
+     |                   ^^^^^^^^
+...
+1015 |     pub(crate) fn run_recorded_live(
+     |                   ^^^^^^^^^^^^^^^^^
+...
+1040 |     pub(crate) fn run_recorded_free_live(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+1184 |     pub(crate) fn run_live_with(
+     |                   ^^^^^^^^^^^^^
+...
+1208 |     pub(crate) fn run_live_with_observer_work(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `run_with_station_response` and `run_recorded_with_station_response` are never used
+   --> crates/holonics/src/hnn/word/variation/gain.rs:593:19
+    |
+576 | impl HeldContactVariation {
+    | ------------------------- methods in this implementation
+...
+593 |     pub(crate) fn run_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+618 |     pub(crate) fn run_recorded_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `from_parts`, `numerators`, and `denominator` are never used
+  --> crates/holonics/src/ratio/linear/vector.rs:45:19
+   |
+31 | impl IntegralVector {
+   | ------------------- associated items in this implementation
+...
+45 |     pub(crate) fn from_parts(numerators: Vec<BigInt>, denominator: BigInt) -> Option<Self> {
+   |                   ^^^^^^^^^^
+...
+53 |     pub(crate) fn numerators(&self) -> &[BigInt] {
+   |                   ^^^^^^^^^^
+...
+58 |     pub(crate) fn denominator(&self) -> &BigInt {
+   |                   ^^^^^^^^^^^
+
+warning: `holonics` (lib) generated 16 warnings (run `cargo fix --lib -p holonics` to apply 7 suggestions)
+   Compiling holonics v0.1.0 (<CANONICAL>/.local/athena-priced-precision-action/v3/source/crates/holonics)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.46s
+     Running tests/certified_receiving_precision.rs (<CANONICAL>/.local/athena-priced-precision/v2/target/debug/deps/certified_receiving_precision-aceb9e993d0fd035)
+
+running 2 tests
+certified_precision index=0 cell=Fixed(Lattice { exponent: 0 }) prior=true eta=1 retained_bits=2934 price=Some(ExactInterval { lower: Ratio { numer: 563028174096427568033830716791995, denom: 79228162514264337593543950336 }, upper: Ratio { numer: 563028174096427568033834783578617, denom: 79228162514264337593543950336 } }) phase=Some(Ratio { numer: 0, denom: 1 }) refusal=Some(NullActualEndpoint) pairings=[(Ratio { numer: 23, denom: 65536 }, Ratio { numer: -23, denom: 65536 }, Ratio { numer: 0, denom: 1 }), (Ratio { numer: 808195, denom: 69206016 }, Ratio { numer: -808195, denom: 69206016 }, Ratio { numer: 0, denom: 1 })]
+certified_precision index=1 cell=Fixed(Lattice { exponent: 0 }) prior=false eta=1 retained_bits=2934 price=Some(ExactInterval { lower: Ratio { numer: 563028174096427568033830716791995, denom: 79228162514264337593543950336 }, upper: Ratio { numer: 563028174096427568033834783578617, denom: 79228162514264337593543950336 } }) phase=Some(Ratio { numer: 0, denom: 1 }) refusal=Some(NullActualEndpoint) pairings=[(Ratio { numer: 23, denom: 65536 }, Ratio { numer: -23, denom: 65536 }, Ratio { numer: 0, denom: 1 }), (Ratio { numer: 808195, denom: 69206016 }, Ratio { numer: -808195, denom: 69206016 }, Ratio { numer: 0, denom: 1 })]
+certified_precision index=2 cell=Native prior=true eta=1 retained_bits=2975 price=Some(ExactInterval { lower: Ratio { numer: 284602348318418724383220003287251, denom: 39614081257132168796771975168 }, upper: Ratio { numer: 569204696636837448766446673790571, denom: 79228162514264337593543950336 } }) phase=Some(Ratio { numer: 0, denom: 1 }) refusal=None pairings=[(Ratio { numer: 23, denom: 65536 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 23, denom: 65536 }), (Ratio { numer: 808195, denom: 69206016 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 808195, denom: 69206016 })]
+certified_precision index=3 cell=Native prior=false eta=1 retained_bits=2975 price=Some(ExactInterval { lower: Ratio { numer: 284602348318418724383220003287251, denom: 39614081257132168796771975168 }, upper: Ratio { numer: 569204696636837448766446673790571, denom: 79228162514264337593543950336 } }) phase=Some(Ratio { numer: 0, denom: 1 }) refusal=None pairings=[(Ratio { numer: 23, denom: 65536 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 23, denom: 65536 }), (Ratio { numer: 808195, denom: 69206016 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 808195, denom: 69206016 })]
+certified_precision index=4 cell=Fixed(Lattice { exponent: 8 }) prior=true eta=1 retained_bits=2921 price=Some(ExactInterval { lower: Ratio { numer: 259011651826311343340505307328723, denom: 39614081257132168796771975168 }, upper: Ratio { numer: 518023303652622686681017281873515, denom: 79228162514264337593543950336 } }) phase=Some(Ratio { numer: 0, denom: 1 }) refusal=None pairings=[(Ratio { numer: 23, denom: 65536 }, Ratio { numer: -89, denom: 4194304 }, Ratio { numer: 1383, denom: 4194304 }), (Ratio { numer: 808195, denom: 69206016 }, Ratio { numer: 2973, denom: 23068672 }, Ratio { numer: 408557, denom: 34603008 })]
+certified_precision_selected=Some(4) hold=None complete_work=[("Gram/chart/unit preparation upper bound", 3936), ("complete prox/phase/prior + endpoint/Fisher/pairing/product products", 5248), ("native and precision Map splits", 64), ("own/joint certificate and original target-face reads", 4), ("complete prox/phase/prior + endpoint/Fisher/pairing/product products", 5248), ("native and precision Map splits", 64), ("own/joint certificate and original target-face reads", 4), ("complete prox/phase/prior + endpoint/Fisher/pairing/product products", 5248), ("native and precision Map splits", 64), ("own/joint certificate and original target-face reads", 4), ("complete prox/phase/prior + endpoint/Fisher/pairing/product products", 5248), ("native and precision Map splits", 64), ("own/joint certificate and original target-face reads", 4), ("complete prox/phase/prior + endpoint/Fisher/pairing/product products", 5248), ("native and precision Map splits", 64), ("own/joint certificate and original target-face reads", 4), ("complete prox/phase/prior + endpoint/Fisher/pairing/product products", 5248), ("native and precision Map splits", 64), ("own/joint certificate and original target-face reads", 4)]
+certified_precision_coarse_refusal actual_ray_refused=true native_published=true malformed_and_foreign_zero_writes=true
+test a_coarse_actual_ray_refuses_while_native_and_real_handles_remain_usable ... ok
+certified_precision_publication non_native=true actual_delta=true old_release_retained=true restored_material=true later_actual_logits=true
+test an_issued_non_native_endpoint_is_certified_published_and_read_later ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+
+stage ["cargo", "test", "-p", "holonics", "--lib", "exact_map_codec_keeps_signed_ties_and_same_deposit_prior_carry", "--", "--nocapture"]
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7355:14
+     |
+7355 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8079:51
+     |
+8079 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8190:47
+     |
+8190 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8190:57
+     |
+8190 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `n2`
+   --> crates/holonics/src/hnn/physical/contact/../../../../tests/native_physical_cohort.rs:560:9
+    |
+560 |     let n2 = b.declared_contact_steps(r2).unwrap();
+    |         ^^ help: if this is intentional, prefix it with an underscore: `_n2`
+
+warning: unused variable: `run`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:143:16
+    |
+143 |     let (next, run) = held
+    |                ^^^ help: if this is intentional, prefix it with an underscore: `_run`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:888:9
+    |
+888 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1146:22
+     |
+1146 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3371:52
+     |
+3371 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:589:9
+    |
+589 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:625:38
+    |
+625 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4257:5
+     |
+4257 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4269:1
+     |
+4269 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:813:5
+    |
+813 |     drop(observe);
+    |     ^^^^^-------^
+    |          |
+    |          argument has type `{closure@crates/holonics/src/hnn/word/variation/integral/tests.rs:708:23: 708:71}`
+    |
+    = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+    |
+813 -     drop(observe);
+813 +     let _ = observe;
+    |
+
+warning: `holonics` (lib test) generated 14 warnings (run `cargo fix --lib -p holonics --tests` to apply 12 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (<CANONICAL>/.local/athena-priced-precision/v2/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 1 test
+exact_map_codec signed_ties=true nonzero_carry=true same_deposit_prior=true foreign_extent_zero_writes=true
+test hnn::constitution::coarsening::action::codec_tests::exact_map_codec_keeps_signed_ties_and_same_deposit_prior_carry ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1523 filtered out; finished in 0.01s
+

@@ -8059,6 +8059,8 @@ mod generation;
 mod section_binding;
 use section_binding::SectionSourceBinding;
 mod mutual;
+mod precision;
+pub use precision::ReceivingPrecisionReturn;
 
 pub use arrived::{ArrivedComparison, ArrivedRatio, ArrivedReading, Successor, Successors};
 pub use consequence::ConsequenceCorrection;

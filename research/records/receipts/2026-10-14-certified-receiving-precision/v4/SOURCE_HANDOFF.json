@@ -1,0 +1,18 @@
+{
+  "base": "fe4404f840e6b8353b18f7bf902327bb294756c8",
+  "source_count": 409,
+  "CONFIG_sha256": "c06cb6a1a10857e6cf5a5d6423369ad2d3793ffe379828b64134e9c65c22fdc8",
+  "patch_sha256": "e0929d831616be25a47f3bb2d4fdcf17e23e38ac6877d16953f16925ab160289",
+  "owned": {
+    "crates/holonics/src/hnn/constitution.rs": "0c7f63444a723e215b5604baa2176394560da95f79046eedc5e189a6f6a39de2",
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "ee79e04e7f4f91d9929101e2630aeb5faa1fae7dd6a1b0948c19f91aa7935f54",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": "b3b100686385214ed753d5e3a65f5cd1d66772680c1c590283432fd108f25426",
+    "crates/holonics/src/hnn/reference.rs": "d148b245d0705eff97973c07c937e52703a8b90ebea51d518bc2c55c082a0e8c",
+    "crates/holonics/src/hnn/reference/arrived.rs": "f09a9190142356afe7be344863315fb50290ddc68006418066acf15deaf3248b",
+    "crates/holonics/src/hnn/reference/mutual.rs": "aca41fb96a7ed59c0eac65fd565cf14e981048604ec6042faa27a4e2901dbc77",
+    "crates/holonics/src/hnn/reference/precision.rs": "a0ad9a786b83233cd66bd00e52a20b7bdf63b8c2f22a1063fdf7c1871a3a5cf0",
+    "crates/holonics/tests/certified_receiving_precision.rs": "ed38392b26913e713a100a3d7018ddceed4e7972bcb87c56b92c93b9f047f1a9"
+  },
+  "source_equal_v3": true,
+  "workload_delta": "Gate-only partition; native3passed atv3; source identical"
+}

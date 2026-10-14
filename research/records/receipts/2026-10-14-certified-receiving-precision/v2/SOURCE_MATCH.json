@@ -1,0 +1,8 @@
+{
+  "base": "fe4404f840e6b8353b18f7bf902327bb294756c8",
+  "owned_count": 8,
+  "compiler_input_count": 409,
+  "all_nonowned_compiler_bytes_match_base": true,
+  "source_manifest_sha256": "b7ccdb1bd3c1c79d20f03c2c63bf5ddc19f829840a588d7aa8a2cfc12e767b55",
+  "association": "complete accepted Git archive plus8 approved bounded source overrides; no live shared files"
+}

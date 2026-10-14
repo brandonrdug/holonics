@@ -1,0 +1,23 @@
+{
+  "original_base_sha256": "4951bbc96624bd5326c8355bb78a61e4707492d750f04ba0812352cf7ea71d3e",
+  "canonical_parent_sha256": "366fc5768b8281472eeb164853d8f41b08d3efbc44335fb980bddff5dc656066",
+  "reviewed_frozen_sha256": "d148b245d0705eff97973c07c937e52703a8b90ebea51d518bc2c55c082a0e8c",
+  "canonical_joined_sha256": "ae7a57753df71de9f81d6e2f5d062e1ad4a6123841a83d68470ef3c3d771c01f",
+  "exact_parent_and_reviewed_recovery": true,
+  "prior_generation_insert_positions": [
+    229,
+    237,
+    296,
+    298,
+    443,
+    445,
+    1323,
+    2478,
+    8042,
+    8048
+  ],
+  "precision_insert_positions": [
+    8043
+  ],
+  "generation_source_relation_immutableCore_preserved": true
+}

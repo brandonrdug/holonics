@@ -1,0 +1,97 @@
+{
+  "canonical_parent": "9dd4eed9af45ec7d483c2927ad61bfe265836b92",
+  "original_base": "fe4404f840e6b8353b18f7bf902327bb294756c8",
+  "original46_INDEX": "76b4b7f44c2856885554ef49eabfe73aafc39332c45842717257521cb5dc5c69",
+  "VERIFIED_SOURCE_sha256": "8cabd7e8840a3e5287966f19c643e906664e54f9ea78c44cf8b8a913aaa1528d",
+  "source_dictionary_equal_native_v3_Gate_v4_entries": 409,
+  "independent_source_map": "c91e7dfcb6db2928e74c99dac1f28098f208881f06f56403f12108cd0400c4fc",
+  "source_patch_sha256": "e0929d831616be25a47f3bb2d4fdcf17e23e38ac6877d16953f16925ab160289",
+  "reviewed_owners_and_canonical_join": {
+    "crates/holonics/src/hnn/constitution.rs": {
+      "reviewed_sha256": "0c7f63444a723e215b5604baa2176394560da95f79046eedc5e189a6f6a39de2",
+      "canonical_sha256": "0c7f63444a723e215b5604baa2176394560da95f79046eedc5e189a6f6a39de2",
+      "join": "exact frozen blob; canonical parent equals reviewed original base"
+    },
+    "crates/holonics/src/hnn/constitution/coarsening.rs": {
+      "reviewed_sha256": "ee79e04e7f4f91d9929101e2630aeb5faa1fae7dd6a1b0948c19f91aa7935f54",
+      "canonical_sha256": "ee79e04e7f4f91d9929101e2630aeb5faa1fae7dd6a1b0948c19f91aa7935f54",
+      "join": "exact frozen blob; canonical parent equals reviewed original base"
+    },
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": {
+      "reviewed_sha256": "b3b100686385214ed753d5e3a65f5cd1d66772680c1c590283432fd108f25426",
+      "canonical_sha256": "b3b100686385214ed753d5e3a65f5cd1d66772680c1c590283432fd108f25426",
+      "join": "exact frozen blob; canonical parent equals reviewed original base"
+    },
+    "crates/holonics/src/hnn/reference.rs": {
+      "reviewed_sha256": "d148b245d0705eff97973c07c937e52703a8b90ebea51d518bc2c55c082a0e8c",
+      "canonical_sha256": "ae7a57753df71de9f81d6e2f5d062e1ad4a6123841a83d68470ef3c3d771c01f",
+      "join": "pure insert union; removing precision module/export recovers generation parent; removing generation additions recovers reviewed precision Reference"
+    },
+    "crates/holonics/src/hnn/reference/arrived.rs": {
+      "reviewed_sha256": "f09a9190142356afe7be344863315fb50290ddc68006418066acf15deaf3248b",
+      "canonical_sha256": "f09a9190142356afe7be344863315fb50290ddc68006418066acf15deaf3248b",
+      "join": "exact frozen blob; canonical parent equals reviewed original base"
+    },
+    "crates/holonics/src/hnn/reference/mutual.rs": {
+      "reviewed_sha256": "aca41fb96a7ed59c0eac65fd565cf14e981048604ec6042faa27a4e2901dbc77",
+      "canonical_sha256": "aca41fb96a7ed59c0eac65fd565cf14e981048604ec6042faa27a4e2901dbc77",
+      "join": "exact frozen blob; canonical parent equals reviewed original base"
+    },
+    "crates/holonics/src/hnn/reference/precision.rs": {
+      "reviewed_sha256": "a0ad9a786b83233cd66bd00e52a20b7bdf63b8c2f22a1063fdf7c1871a3a5cf0",
+      "canonical_sha256": "a0ad9a786b83233cd66bd00e52a20b7bdf63b8c2f22a1063fdf7c1871a3a5cf0",
+      "join": "exact frozen blob; canonical parent equals reviewed original base"
+    },
+    "crates/holonics/tests/certified_receiving_precision.rs": {
+      "reviewed_sha256": "ed38392b26913e713a100a3d7018ddceed4e7972bcb87c56b92c93b9f047f1a9",
+      "canonical_sha256": "ed38392b26913e713a100a3d7018ddceed4e7972bcb87c56b92c93b9f047f1a9",
+      "join": "exact frozen blob; canonical parent equals reviewed original base"
+    }
+  },
+  "independent_review": "source/native/Gate bounded acceptance relayed by root and authored terminal reviewer report; no reviewer jobs or edits",
+  "native_controls": {
+    "endpoint_integration": 2,
+    "signed_tie_same_deposit_prior_carry": 1
+  },
+  "native_wall_ns": 2697505284,
+  "native_peak_bytes": 1172606976,
+  "Gate_wall_ns": 92099781463,
+  "Gate_peak_bytes": 2528706560,
+  "threads": 2,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 180000,
+  "all_memory_events_zero": true,
+  "original_native_log": "b06605abb1e67d27642b2604931c10935ff2f68d025f4a6021891c9b529b828c",
+  "original_Gate_log": "d56e1cb5a25bf64e95ea85e7f6f752f9dfbe9442f142024a2bb37f5f42527919",
+  "original_public_artifact_associations_verified": 32,
+  "old_pending_README_REVIEW_SCOPE_stamps": "immutable producer-packet historical text retained; terminal native/Gate source receipts and independent acceptance are bound here",
+  "actual_logical_rational_bit_series": [
+    [
+      "Native",
+      2975
+    ],
+    [
+      "selected fine",
+      2921
+    ],
+    [
+      "difference",
+      54
+    ]
+  ],
+  "not_RSS_throughput_or_general_adaptive_benefit": true,
+  "restoration": "actual ordinary material/codec/passage/carry with same later raw Faces; no generating/active-J cold grade",
+  "prior_v1_failure_preserved": "new-ingress cold fixture altered clock/phase; v2 test-only repair and v3 oracle additions, production unchanged",
+  "combined_consumer_validation": "native owner handles generation/actual return/precision/carry/later conduct after this seal; still unexecuted",
+  "new_jobs_push_worktrees_or_cleanup": false,
+  "working_source_docs_written": false,
+  "excluded": [
+    "whole-library/current union",
+    "recorded/J/E",
+    "CKD/World/coupled derivative",
+    "codec derivative",
+    "GPU/new formal theorem",
+    "performance/default/useful/larger conversation",
+    "sustained capacity"
+  ]
+}

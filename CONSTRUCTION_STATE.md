@@ -17,6 +17,17 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 14 certified receiving precision action.** The immutable issued ordinary Anchor
+comparison now previews a finite predeclared raw-Map cell family through the complete native
+prox/phase/prior law and certifies its actual original-producer endpoint before common material
+publication. Exact decoded Map+carry and first native fine release are preserved; real later
+Faces and a next codec-bearing action/fresh certificate pass. Native-v3 two endpoint/one codec
+controls and identical409-source Gate-v4/77docs pass; v1 failed cold fixture remains failed.
+The fixture's logical rational bits are2975 versus2921 (54 fewer); no RSS/performance/default
+or broad adaptive benefit follows. [The record](research/records/2026-10-14_THE_RECEIVING_PRECISION_ACTION_CERTIFIES_ITS_COMPLETE_ACTUAL_ENDPOINT.md)
+keeps actual certificate/work/code/restore scopes. Combined generation/return/precision behavior,
+larger conversation, recorded/J/E/World/GPU and useful output remain unexecuted.
+
 **October 14 bounded whole native section generation.** One producing Word now issues an
 opaque whole-family action at the fixed A=2,H=4 source-placement scope. Complete native point,
 operands, opening, source and clock equality precede authority; whole support holds or releases,

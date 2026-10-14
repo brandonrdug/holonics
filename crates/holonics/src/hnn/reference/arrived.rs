@@ -252,6 +252,16 @@ pub struct Successor<T> {
 }
 
 impl Successors {
+    /// Only the native precision owner constructs this checked token. Source/issuer
+    /// admission and actual candidate certificates precede it; this merely retains
+    /// the same moving/held pair for the existing prior and publication law.
+    pub(super) fn from_precision(
+        candidates: crate::hnn::constitution::coarsening::CertifiedPrecisionSuccessors,
+    ) -> Self {
+        let (moved, held) = candidates.into_parts();
+        Self { moved, held }
+    }
+
     /// **The checked publication's successors** of a staged deposit on `predecessor`: refused
     /// unless `issuer`'s occurrence staged it and it was computed on this material at this commit
     /// ([`Constitution::published`]); a successor past `B_Θ` is answered by forgetting, and one no

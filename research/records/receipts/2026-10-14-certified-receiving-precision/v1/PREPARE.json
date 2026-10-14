@@ -1,0 +1,15 @@
+{
+  "base": "fe4404f840e6b8353b18f7bf902327bb294756c8",
+  "owned_paths": [
+    "crates/holonics/src/hnn/constitution.rs",
+    "crates/holonics/src/hnn/constitution/coarsening.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs",
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/arrived.rs",
+    "crates/holonics/src/hnn/reference/mutual.rs",
+    "crates/holonics/src/hnn/reference/precision.rs",
+    "crates/holonics/tests/certified_receiving_precision.rs"
+  ],
+  "status": "source preparation only; public-update guard awaiting approval; no native_started",
+  "source_archive_sha256": "58849e6b694f81e25c0cd5a1f79abf92f3a4648cbe2448c1cc4712761e4436cf"
+}

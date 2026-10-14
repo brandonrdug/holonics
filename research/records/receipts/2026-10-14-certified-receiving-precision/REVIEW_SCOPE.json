@@ -1,0 +1,58 @@
+{
+  "scope": "actual certified exact ordinary Anchor receiving-only precision action",
+  "base": "fe4404f840e6b8353b18f7bf902327bb294756c8",
+  "source_count": 409,
+  "owned_count": 8,
+  "source_identical_v3_v4": true,
+  "native_v3": {
+    "exit": 0,
+    "actual_named_controls": 3,
+    "log_sha256": "b06605abb1e67d27642b2604931c10935ff2f68d025f4a6021891c9b529b828c",
+    "wall_ns": 2697505284,
+    "peak_bytes": 1172606976
+  },
+  "gate_v4": {
+    "exit": 0,
+    "workspace_alltargets_lints": true,
+    "doctests_pass": 77,
+    "log_sha256": "d56e1cb5a25bf64e95ea85e7f6f752f9dfbe9442f142024a2bb37f5f42527919",
+    "wall_ns": 92099781463,
+    "peak_bytes": 2528706560
+  },
+  "failed_v1": {
+    "exit": 101,
+    "one_pass_one_fail": true,
+    "test_fixture_new_ingress_clock_mismatch": true,
+    "log_sha256": "d74601d570002a590645267b8d8a6005787371a23ff67331aa22b5eb235a4b87"
+  },
+  "corrected_v2": {
+    "exit": 0,
+    "actual_controls": 3,
+    "production_unchanged_v1_v2_v3": true,
+    "log_sha256": "ecf42349aa45825711c192d3943665da0c8a6c431ac489366409a1d4974f8b22"
+  },
+  "actual_bit_series": [
+    [
+      "Native resident logical rational bits",
+      2975
+    ],
+    [
+      "selected fine resident logical rational bits",
+      2921
+    ],
+    [
+      "difference",
+      54
+    ]
+  ],
+  "exclusions": [
+    "whole live tree/whole library",
+    "recorded/conditional/activeJ/E",
+    "CKD/World/coupled derivative",
+    "codec derivative",
+    "GPU/device",
+    "performance/RSS/default adoption",
+    "useful output/indefinite capacity"
+  ],
+  "review": "producer validated exact bounded source; independent review/Git seal pending"
+}

@@ -1,0 +1,886 @@
+--- a/crates/holonics/src/hnn/constitution.rs
++++ b/crates/holonics/src/hnn/constitution.rs
+@@ -2252,6 +2252,8 @@
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub struct NormalLaw {
+     map: ExactRatMatrix,
++    /// An explicitly installed receiving-map codec, independent of the Gram/chart lattice.
++    map_codec: Option<coarsening::MapCodec>,
+     /// Receiving carrier identity, preserved by every normal-law successor. Source and
+     /// contrast laws leave this at Anchor; observer binding is a fresh receiving declaration.
+     carrier: crate::hnn::receiving::ReceivingCarrier,
+@@ -2290,6 +2292,7 @@
+             gram: identity,
+             chart: SolvedChart::identity(),
+             map,
++            map_codec: None,
+             carrier: crate::hnn::receiving::ReceivingCarrier::Anchor,
+             map_carry: Carry::default(),
+             gram_carry: Carry::default(),
+@@ -2325,6 +2328,7 @@
+             gram,
+             chart: SolvedChart::founded(scale),
+             map,
++            map_codec: None,
+             carrier: crate::hnn::receiving::ReceivingCarrier::Anchor,
+             map_carry: Carry::default(),
+             gram_carry: Carry::default(),
+@@ -2713,6 +2717,11 @@
+         rule: &ChartRule,
+         at: &mut BudgetedCarry,
+     ) -> Result<(Self, Option<ChartReading>), HnnError> {
++        if self.map_codec.is_some() {
++            return Err(HnnError::Unadmitted {
++                reason: "an installed receiving Map codec is updated only by its actual endpoint certificate owner",
++            });
++        }
+         match self.prepare(samples, rule, at)? {
+             None => Ok((self.clone(), None)),
+             Some(prepared) => {
+@@ -2736,7 +2745,8 @@
+                 .sum::<u64>()
+                 + self.phase.as_ref().map_or(0, |phase| phase.bits())
+                 + self.symmetry.as_ref().map_or(0, PortSymmetry::bits)
+-                + self.located.as_ref().map_or(0, LocatedPrior::bits),
++                + self.located.as_ref().map_or(0, LocatedPrior::bits)
++                + self.map_codec.map_or(0, coarsening::MapCodec::bits),
+             remainders: self.map_carry.bits() + self.gram_carry.bits(),
+             solved: self.chart.bits(self.gram.len()),
+         }
+@@ -2859,11 +2869,8 @@
+ 
+     /// Whether every entry of `W` and `H` lies on the lattice.
+     fn on_lattice(&self, lattice: &Lattice) -> bool {
+-        self.map
+-            .entries()
+-            .iter()
+-            .chain(self.gram.iter().flatten())
+-            .all(|value| lattice.contains(value))
++        coarsening::map_on_lattice(self, *lattice)
++            && self.gram.iter().flatten().all(|value| lattice.contains(value))
+     }
+ }
+ 
+@@ -3199,12 +3206,13 @@
+             .enumerate()
+             .map(|(i, w)| (&x - Rat::one()) * (w + map_carry.at(i)))
+             .collect();
+-        map_carry.deposit_all(at, Carrier::Map, &mut map, &update);
++        coarsening::deposit_map(&mut map_carry, at, self.map_codec, &mut map, &update)?;
+         let certificate = chart.certificate().clone();
+         // The phase statistics are the readings' own sums: a move of the prior (the ridge, the map's
+         // value, the chart and the pair) changes none of them.
+         let moved = Self {
+             map: flat_matrix(m, n, map)?,
++            map_codec: self.map_codec,
+             carrier: self.carrier,
+             gram,
+             chart,
+@@ -3438,8 +3446,7 @@
+         let mut next = self.law.clone();
+         let update: Vec<Rat> = self.unit.scaled_rows(step).into_iter().flatten().collect();
+         let mut map = next.map.entries().to_vec();
+-        next.map_carry
+-            .deposit_all(at, Carrier::Map, &mut map, &update);
++        coarsening::deposit_map(&mut next.map_carry, at, next.map_codec, &mut map, &update)?;
+         next.map = flat_matrix(m, n, map)?;
+         if let Some(symmetry) = &next.symmetry
+             && let Some((column, partner, row)) = symmetry.first_failure(&next.map)?
+@@ -8814,6 +8821,8 @@
+                 (Carrier::Map, &mut law.map_carry),
+                 (Carrier::Gram, &mut law.gram_carry),
+             ] {
++                // The exact Map codec has no inherited gamma-grid release law.
++                if carrier == Carrier::Map && law.map_codec.is_some() { continue; }
+                 released.extend(
+                     carry
+                         .released_below(&lattice, precision)
+@@ -9026,6 +9035,7 @@
+         mode: DepositMode<'_>, prior: PriorStep)
+         -> Result<DepositOutcome,HnnError>
+     {
++        coarsening::admit_standard_deposit(self, deposit)?;
+         // The displacements the commit holds (the contact cut's change), when the loaded witness
+         // carries them: the held-state energy certificate reads them (F9).
+         let held: Option<Vec<Vec<Rat>>> =
+@@ -13019,6 +13029,7 @@
+ /// `located from A₀ A₁ S` or `located none`, and `phase none` or the phase statistics
+ /// ([`write_phase`]).
+ fn write_law(s: &mut String, law: &NormalLaw) {
++    coarsening::write_map_codec(s, law.map_codec);
+     let join = |values: &mut dyn Iterator<Item = String>| values.collect::<Vec<_>>().join(" ");
+     *s += &format!("gram {}\n", law.gram.len());
+     for row in &law.gram {
+@@ -13174,6 +13185,7 @@
+ /// support is not exactly the Gram's rows that leave the scale's prior `2^k I`, or its lattice is
+ /// coarser than its scale.
+ fn read_law(lines: &mut std::str::Lines<'_>, map: ExactRatMatrix) -> Result<NormalLaw, HnnError> {
++    let map_codec = coarsening::read_map_codec(lines, &map)?;
+     let n = number(
+         head(next(lines, "the Gram's head")?, "gram", "the Gram's head")?.first(),
+         "the Gram's width",
+@@ -13330,6 +13342,7 @@
+     let map_carry = carries.pop().expect("two carries");
+     let law = NormalLaw {
+         map,
++        map_codec,
+         carrier: crate::hnn::receiving::ReceivingCarrier::Anchor,
+         gram,
+         chart: SolvedChart {
+@@ -13345,6 +13358,7 @@
+         phase,
+         symmetry,
+     };
++    coarsening::admit_restored_map_codec(&law)?;
+     // A saved paired law is admitted whole against its symmetry, never repaired.
+     if let Some(symmetry) = &law.symmetry
+         && law.admits_symmetry(symmetry).is_err()
+--- a/crates/holonics/src/hnn/constitution/coarsening.rs
++++ b/crates/holonics/src/hnn/constitution/coarsening.rs
+@@ -16,6 +16,14 @@
+ use crate::hnn::ratio::{Face,Faces,HolonRatio,TargetPhases};
+ use crate::hnn::receiving::ReceivingRead;
+ use crate::ratio::algebraic::interval_sum;
++
++mod action;
++pub use action::{ReceivingPrecisionActionFamily,ReceivingPrecisionActionReading,
++    ReceivingPrecisionActionCandidate,ReceivingPrecisionActionRefusal};
++pub(crate) use action::CertifiedPrecisionSuccessors;
++pub(crate) use action::PreparedPrecisionAction;
++pub(super) use action::{MapCodec,deposit_map,map_on_lattice,write_map_codec,read_map_codec,
++    admit_restored_map_codec,admit_standard_deposit};
+ 
+ fn refuse<T>(reason:&'static str)->Result<T,HnnError> {Err(HnnError::Unadmitted {reason})}
+ fn add(total:&mut u64,part:u64)->Result<(),HnnError> {
+--- a/crates/holonics/src/hnn/constitution/coarsening/action.rs
++++ b/crates/holonics/src/hnn/constitution/coarsening/action.rs
+@@ -0,0 +1,423 @@
++//! A separately framed exact receiving Map carry and its actual endpoint certificate.
++//! Gram, chart and located-pair units remain the locus's. No codec derivative is used.
++
++use super::*;
++use crate::hnn::port::Issuer;
++use crate::ratio::integer;
++
++/// Private numerical descriptor. It is installed only after the complete native
++/// successor, at its declared raw receiving units. It cannot issue a comparison.
++#[derive(Clone,Copy,Debug,PartialEq,Eq)]
++pub(in crate::hnn::constitution) struct MapCodec {
++    mesh:Lattice,grain:u64,rows:usize,columns:usize,
++}
++impl MapCodec {
++    pub(in crate::hnn::constitution) fn bits(self)->u64 {
++        1+natural(self.mesh.exponent() as usize)+natural(self.rows)+natural(self.columns)
++            +u64::from(u64::BITS-self.grain.leading_zeros()).max(1)
++    }
++    fn admits(self,law:&NormalLaw)->bool {
++        let half=self.mesh.unit()/integer(2);
++        self.grain>0 && self.rows>0 && self.rows%2==0 && self.columns>0
++            && (self.rows,self.columns)==(law.map.rows(),law.map.columns())
++            && law.phase.is_some() && law.located.is_some() && law.symmetry.is_none()
++            && law.carrier==crate::hnn::receiving::ReceivingCarrier::Anchor
++            && law.map.entries().iter().all(|x|self.mesh.contains(x))
++            && law.map_carry.0.iter().all(|(&i,r)|i<law.map.entries().len()&&r>=&(-&half)&&r<&half)
++    }
++}
++
++/// Exact contemporary carry at the map's OWN mesh. Prox and prior use this same
++/// owner and same deposit clock. Existing default maps use the original law.
++pub(in crate::hnn::constitution) fn deposit_map(carry:&mut Carry,at:&mut BudgetedCarry,
++    codec:Option<MapCodec>,entries:&mut [Rat],updates:&[Rat])->Result<(),HnnError> {
++    let Some(codec)=codec else {carry.deposit_all(at,Carrier::Map,entries,updates);return Ok(());};
++    let extent=codec.rows.checked_mul(codec.columns).ok_or(HnnError::CountOverflow)?;
++    let half=codec.mesh.unit()/integer(2);
++    if entries.len()!=extent || updates.len()!=extent
++        || entries.iter().any(|x|!codec.mesh.contains(x))
++        || carry.0.iter().any(|(&i,r)|i>=extent||r<&(-&half)||r>=&half)
++        || at.staged.iter().any(|((carrier,i),(e,_))|*carrier==Carrier::Map&&(*i>=extent||!e.is_zero())) {
++        return refuse("an exact receiving Map update keeps its own complete mesh/carry and same-mode staged coordinates");
++    }
++    // All admissions precede writes. A zero update preserves the exact current
++    // remainder, as the existing carry law does; no zero-mode deletion occurs.
++    for (index,(entry,update)) in entries.iter_mut().zip(updates).enumerate() {
++        if update.is_zero() {continue;}
++        let previous=carry.0.remove(&index).unwrap_or_else(Rat::zero);
++        let prior=at.staged.remove(&(Carrier::Map,index)).map_or_else(BigInt::zero,|(_,q)|q);
++        let (q,remainder)=codec.mesh.div_rem(&(update+previous));
++        *entry+=Rat::new(q.clone(),codec.mesh.scale());
++        if !remainder.is_zero() {carry.0.insert(index,remainder);}
++        at.staged.insert((Carrier::Map,index),(Rat::zero(),prior+q));at.moved=true;
++    }
++    Ok(())
++}
++pub(in crate::hnn::constitution) fn map_on_lattice(law:&NormalLaw,lattice:Lattice)->bool {
++    match law.map_codec {Some(codec)=>codec.admits(law),None=>law.map.entries().iter().all(|x|lattice.contains(x))}
++}
++pub(in crate::hnn::constitution) fn admit_restored_map_codec(law:&NormalLaw)->Result<(),HnnError> {
++    if law.map_codec.is_some_and(|codec|!codec.admits(law)) {
++        return refuse("a restored receiving Map codec keeps its exact shape, units, mesh and half-open contemporary carry");
++    }
++    Ok(())
++}
++pub(in crate::hnn::constitution) fn write_map_codec(s:&mut String,codec:Option<MapCodec>) {
++    match codec {None=>*s+="map-codec none\n",Some(c)=>*s+=&format!("map-codec {} {} {} {} {}\n",c.grain,c.rows,c.columns,c.mesh.exponent(),c.mesh.unit())}
++}
++pub(in crate::hnn::constitution) fn read_map_codec(lines:&mut std::str::Lines<'_>,map:&ExactRatMatrix)->Result<Option<MapCodec>,HnnError> {
++    let words=next(lines,"the receiving Map codec")?.split_whitespace().collect::<Vec<_>>();
++    if words==["map-codec","none"] {return Ok(None);}
++    if words.len()!=6 || words[0]!="map-codec" {return refuse("a saved receiving Map codec descriptor");}
++    let codec=MapCodec {grain:words[1].parse().map_err(|_|HnnError::ContinuingState {what:"the Map codec grain"})?,
++        rows:words[2].parse().map_err(|_|HnnError::ContinuingState {what:"the Map codec rows"})?,
++        columns:words[3].parse().map_err(|_|HnnError::ContinuingState {what:"the Map codec columns"})?,
++        mesh:Lattice::new(words[4].parse().map_err(|_|HnnError::ContinuingState {what:"the Map codec mesh"})?)};
++    // The explicit decoder unit binds the exponent before constructing a shifted
++    // denominator. It remains present even when every current map entry is zero;
++    // present-null must not discard its future-sensitive codec or carry.
++    let unit=words[5].parse::<Rat>().map_err(|_|HnnError::ContinuingState {what:"the Map codec decoder unit"})?;
++    if codec.grain==0 || codec.rows==0 || codec.columns==0 || (codec.rows,codec.columns)!=(map.rows(),map.columns())
++        || unit.numer()!=&BigInt::one() || unit.denom().bits()!=u64::from(codec.mesh.exponent())+1
++        || unit.denom().trailing_zeros()!=Some(u64::from(codec.mesh.exponent())) {
++        return refuse("a saved receiving Map codec's finite actual extent and represented mesh");
++    }
++    Ok(Some(codec))
++}
++pub(in crate::hnn::constitution) fn admit_standard_deposit(theta:&Constitution,deposit:&Deposit)->Result<(),HnnError> {
++    if deposit.linear().iter().any(|step|matches!(step.locus,LinearLocus::Receiving(ring)
++        if theta.rings.get(ring).and_then(|ring|ring.receiving.as_ref()).is_some_and(|law|law.map_codec.is_some()))) {
++        return refuse("an installed receiving Map codec is updated only by its actual endpoint certificate owner");
++    }
++    Ok(())
++}
++
++/// A finite predeclared family AND finite preview work. Halving cannot create an
++/// unbounded candidate search, change a mesh or invent a positive reached margin.
++#[derive(Clone,Debug,PartialEq,Eq)]
++pub struct ReceivingPrecisionActionFamily {family:ReceivingPrecisionFamily,max_previews:usize}
++impl ReceivingPrecisionActionFamily {
++    pub fn declare(family:ReceivingPrecisionFamily,max_previews:usize)->Result<Self,HnnError> {
++        if max_previews<family.cells.len().checked_mul(2).ok_or(HnnError::CountOverflow)? {
++            return refuse("a precision action declares at least one actual moved/held preview per fixed cell");
++        }
++        Ok(Self {family,max_previews})
++    }
++}
++#[derive(Clone,Debug,PartialEq,Eq)]
++pub enum ReceivingPrecisionActionRefusal {NoReachedStep,NonpositiveActualAlignment,NullActualEndpoint,
++    PreviewWork,BitWorkspace,MaterialBudget,PriceOrPhase,AmbiguousPrice}
++#[derive(Clone,Debug,PartialEq,Eq)]
++pub struct ReceivingPrecisionActionCandidate {
++    pub cell:ReceivingPrecisionCell,pub prior_moving:bool,pub eta:Rat,
++    /// The actual retained map mesh (distinct from the Gram/chart locus mesh).
++    pub map_mesh:Lattice,
++    pub delta:ExactRatMatrix,pub precision_delta:ExactRatMatrix,
++    pub normal_precision_product:ExactRatMatrix,pub pairings:Vec<ReceivingPrecisionPairing>,
++    pub certificate:Option<CertifiedStep>,pub joint:Option<JointReading>,
++    pub code:Option<ExactInterval>,pub phase:Option<Rat>,pub description_series:Vec<(&'static str,u64)>,
++    pub complete_price:Option<ExactInterval>,pub retained_bits:u64,
++    pub row_products:usize,pub wide_bits_peak:u64,pub refusal:Option<ReceivingPrecisionActionRefusal>,
++    pub finite_box_precision_logits:Vec<Rat>,
++}
++#[derive(Clone,Debug,PartialEq,Eq)]
++pub struct ReceivingPrecisionActionReading {
++    pub candidates:Vec<ReceivingPrecisionActionCandidate>,pub selected:Option<usize>,
++    pub previews:usize,pub setup_bits:u64,pub workspace_bits:u64,pub row_products:usize,
++    /// Complete named algebraic work upper bounds, not wall-time or RSS.
++    pub work_series:Vec<(&'static str,usize)>,pub hold:Option<ReceivingPrecisionActionRefusal>,
++}
++
++/// Private material token; public metadata cannot construct it. The common
++/// publication owner still performs actual moved/held rereads and prior admission.
++pub(crate) struct CertifiedPrecisionSuccessors {
++    moved:(Constitution,DepositReading),held:Option<(Constitution,DepositReading)>,
++}
++impl CertifiedPrecisionSuccessors {
++    pub(crate) fn into_parts(self)->((Constitution,DepositReading),Option<(Constitution,DepositReading)>) {
++        (self.moved,self.held)
++    }
++}
++
++struct Endpoint {theta:Constitution,reading:DepositReading,ratio:HolonRatio,code:ExactInterval,audit:ReceivingPrecisionActionCandidate}
++pub(crate) struct PreparedPrecisionAction {
++    pub(crate) reading:ReceivingPrecisionActionReading,
++    successors:Option<CertifiedPrecisionSuccessors>,expected:Vec<(Constitution,HolonRatio,ExactInterval)>,
++}
++impl PreparedPrecisionAction {
++    pub(crate) fn take_successors(&mut self)->Option<CertifiedPrecisionSuccessors> {self.successors.take()}
++    pub(crate) fn validate(&self,theta:&Constitution,actual:&crate::hnn::reference::ArrivedReading)->Result<(),HnnError> {
++        if self.expected.iter().any(|(expected,reading,code)|expected==theta&&code==&actual.code
++            && matches!(&actual.ratio,crate::hnn::reference::ArrivedRatio::Categorical(ratio) if ratio==reading)) {Ok(())}
++        else {refuse("an actual precision successor reread equals its certified original-producer endpoint ratio")}
++    }
++}
++
++fn product(a:&ExactRatMatrix,b:&[Vec<Rat>])->Result<(ExactRatMatrix,u64),HnnError> {
++    if b.len()!=a.columns()||b.iter().any(|row|row.len()!=b.len()) {return refuse("a precision product defect has the complete actual Gram shape");}
++    let mut peak=0;let mut values=Vec::with_capacity(a.entries().len());
++    for i in 0..a.rows() {for j in 0..a.columns() {
++        let mut value=Rat::zero();let mut wide=0;
++        for (k,row) in b.iter().enumerate() {
++            let x=a.get(i,k)?;add(&mut wide,bits(x).checked_add(bits(&row[j])).ok_or(HnnError::CountOverflow)?)?;
++            value+=x*&row[j];add(&mut wide,bits(&value))?;
++        }
++        peak=peak.max(wide);values.push(value);
++    }}
++    Ok((flat_matrix(a.rows(),a.columns(),values)?,peak))
++}
++fn description(law:&NormalLaw,index:usize)->Result<Vec<(&'static str,u64)>,HnnError> {
++    // A length-prefixed byte code of the complete existing exact law serializer:
++    // map, sparse carries, Gram, chart, prior and phase statistics, codec descriptor.
++    // This is a description code, distinct from resident rational bits and RSS.
++    let mut s=String::new();write_matrix(&mut s,"receiving",law.map());write_law(&mut s,law);
++    Ok(vec![("complete normal-law byte code",u64::try_from(s.len()).ok().and_then(|n|n.checked_mul(8)).ok_or(HnnError::CountOverflow)?),
++        ("byte-code length",gamma_bits(natural(s.len()+1))?),("fixed family choice",gamma_bits(natural(index+1))?)])
++}
++fn price(code:&ExactInterval,series:&[(&'static str,u64)])->Result<ExactInterval,HnnError> {
++    let mut n=0;for (_,term) in series {add(&mut n,*term)?;}
++    interval_sum(code,&ExactInterval::point(Rat::from_integer(BigInt::from(n)))).map_err(Into::into)
++}
++fn actual_code(core:&crate::hnn::reference::ComparisonCore,theta:&Constitution,faces:&Faces)->Result<ExactInterval,HnnError> {
++    let trees=core.ratio.tree_faces(theta,&core.targets)?;
++    let against=crate::hnn::pending::Against {faces:faces.clone(),trees};
++    crate::hnn::reference::window_code_length(&core.ratio.scored(theta,&against,&core.targets)?.model)
++}
++
++impl Constitution {
++    /// A read-only view of the ACTUAL retained Map decoder; no publication authority.
++    pub fn receiving_precision_mesh(&self,ring:usize)->Option<(Lattice,u64)> {
++        self.receiving_law(ring)?.map_codec.map(|c|(c.mesh,c.grain))
++    }
++    pub(crate) fn certified_receiving_precision(&self,comparison:&CompareReturn,
++        declared:&ReceivingPrecisionActionFamily,retained:&BTreeSet<Locus>,issuer:&Issuer)
++        ->Result<PreparedPrecisionAction,HnnError> {
++        let family=&declared.family;let deposit=&comparison.deposit;self.admit_producer(deposit)?;
++        if deposit.cut()!=Some(issuer.occurrence()) {return Err(HnnError::ForeignDeposit {commit:self.commit});}
++        let witness=deposit.comparison_witness().ok_or(HnnError::Unadmitted {reason:"a precision action consumes an issued comparison"})?;
++        crate::receiver::reception::comparison::check_witnessed_publication(witness,
++            &crate::hnn::reference::ComparisonProvenance {occurrence:Some(issuer.occurrence()),commit:self.commit},&())
++            .map_err(|reason|HnnError::Unadmitted {reason})?;
++        let core=witness.payload();core.admit_receiving_precision_return(comparison)?;
++        if deposit.contact_candidate_scope().is_some()||!deposit.joint_uncertainties().is_empty()
++            || comparison.phases.len()!=1||comparison.phases[0].ring()!=family.ring||comparison.phases[0].grain()!=family.grain {
++            return refuse("a precision action keeps its exact unrecorded receiving-only comparison domain");
++        }
++        let linear=deposit.linear().iter().filter(|step|step.locus==LinearLocus::Receiving(family.ring)).collect::<Vec<_>>();
++        if linear.len()!=1 {return refuse("a precision action has one actually reached receiving map");}
++        let step=linear[0];let locus=Locus::ReceivingMap(family.ring);let baseline=self.receiving_law(family.ring)
++            .ok_or(HnnError::MissingReceivingMap {ring:family.ring})?;
++        if !retained.contains(&locus)||family.feature_box.len()!=baseline.map.columns()
++            || baseline.map_codec.is_some_and(|c|c.grain!=family.grain)
++            || step.samples.len()!=core.faces.logits.len()
++            || core.faces.logits.iter().any(|row|row.len()!=baseline.map.rows())
++            || step.samples.iter().any(|sample|sample.feature.len()!=family.feature_box.len()
++                || sample.covector.len()!=baseline.map.rows()
++                || sample.feature.iter().zip(&family.feature_box).any(|(f,b)|f.abs()>*b)) {
++            return refuse("a precision action retains every raw coordinate and its fixed receiver/feature-box units");
++        }
++        admit_restored_map_codec(baseline)?;
++        if baseline.carrier!=crate::hnn::receiving::ReceivingCarrier::Anchor||baseline.phase.is_none()||baseline.located.is_none() {
++            return refuse("the first precision action uses its actual ordinary Anchor receiving law");
++        }
++        let setup_bits=self.exact_bits().checked_mul(3).and_then(|b|b.checked_add(deposit.bits())).ok_or(HnnError::CountOverflow)?;
++        if setup_bits>family.budget.bits {return refuse("the actual precision setup exceeds its pinned bit workspace");}
++        let mut seed=self.clone();let ring=&mut seed.rings[family.ring];
++        let mut material=LocusMaterial::ReceivingMap {receiving:&mut ring.receiving,tree:&mut ring.tree,population:&mut ring.population};
++        let mut carries=Carries::new();let steps=[(0,LocusStep::Linear(step))];
++        let region=self.prepare_at(locus,&steps,Some(&mut material),&mut carries).map_err(|(_,e)|e)?;
++        let mut reading=ReceivingPrecisionActionReading {candidates:Vec::new(),selected:None,previews:0,
++            setup_bits,workspace_bits:0,row_products:0,work_series:Vec::new(),hold:None};
++        let Some((_,_,Some(prepared)))=region.linear.as_ref() else {return Ok(PreparedPrecisionAction {reading,successors:None,expected:Vec::new()});};
++        add(&mut reading.setup_bits,prepared.law.carrier_bits().total())?;
++        reading.workspace_bits=reading.setup_bits;
++        if reading.setup_bits>family.budget.bits {return refuse("the actual precision setup exceeds its pinned bit workspace");}
++        let initial=CertifiedStep::certify(&floor(&prepared.alignment),&(&ceiling(&prepared.moves)*rat(1,2)),
++            &ceiling(&prepared.covector))?;
++        let Some(initial)=initial else {return Ok(PreparedPrecisionAction {reading,successors:None,expected:Vec::new()});};
++        let before_description=description(baseline,0)?;let before=price(&actual_code(core,self,comparison.forward.faces())?,&before_description)?;
++        let before_phase=comparison.forward.excess();
++        let (m,n,s)=(baseline.map.rows(),baseline.map.columns(),step.samples.len());
++        let dense=n.checked_mul(n).and_then(|x|x.checked_mul(n)).ok_or(HnnError::CountOverflow)?;
++        // Newton-Schulz's two products, residual certificate, and a possible
++        // narrow-to-wide retry of each product. The existing rule bounds BOTH
++        // actual initial chart preparation and actual located-prior recertification.
++        let gram_norm=GramBlock::of(&prepared.law.gram,&prepared.law.chart.prior())?.norm;
++        let mut prior_norm=gram_norm;
++        if let (Some(pair),Some(Some(window)))=(&prepared.law.located,&region.terms) {
++            let mut pair=pair.clone();pair.read(window,&prepared.source_pair_unit);
++            let (j,_)=pair.member(prepared.law.chart.scale)?;
++            let to=u32::try_from(i64::from(prepared.law.chart.scale)-j).map_err(|_|HnnError::CountOverflow)?;
++            // Adding the actual prospective ridge shift to each diagonal grows
++            // the row norm by at most the larger ridge plus the old row norm.
++            prior_norm=gram_norm.max(to.max(prepared.law.chart.scale)).checked_add(1).ok_or(HnnError::CountOverflow)?;
++        }
++        let chart_bound=|norm:u32|->Result<usize,HnnError> {
++            usize::try_from(prepared.rule.refinements(n,norm)).ok()
++                .and_then(|r|r.checked_add(1)).and_then(|r|r.checked_mul(6)).and_then(|r|r.checked_mul(dense)).ok_or(HnnError::CountOverflow)
++        };
++        let setup_products=chart_bound(gram_norm)?.checked_add(s.checked_mul(n).and_then(|x|x.checked_mul(n+m)).ok_or(HnnError::CountOverflow)?).ok_or(HnnError::CountOverflow)?;
++        reading.row_products=setup_products;
++        reading.work_series.push(("Gram/chart/unit preparation upper bound",setup_products));
++        if setup_products>family.budget.row_products {return refuse("the actual precision setup exceeds its pinned product-work budget");}
++        let mut endpoints:Vec<[Option<Endpoint>;2]>=Vec::new();
++        for (index,&cell) in family.cells.iter().enumerate() {
++            let mut pair=[None,None];
++            for (side,prior) in [PriorStep::Move,PriorStep::Hold].into_iter().enumerate() {
++                let mut eta=initial.step.clone();let mut exponent=initial.exponent;
++                loop {
++                    if reading.previews==declared.max_previews {reading.hold=Some(ReceivingPrecisionActionRefusal::PreviewWork);break;}
++                    reading.previews+=1;
++                    let products=m.checked_mul(n).and_then(|p|p.checked_mul(n+12*s+4)).ok_or(HnnError::CountOverflow)?;
++                    let prior_products=chart_bound(prior_norm)?;
++                    let products=products.checked_add(prior_products).ok_or(HnnError::CountOverflow)?;
++                    reading.row_products=reading.row_products.checked_add(products).ok_or(HnnError::CountOverflow)?;
++                    if reading.row_products>family.budget.row_products {reading.hold=Some(ReceivingPrecisionActionRefusal::PreviewWork);break;}
++                    reading.work_series.push(("complete prox/phase/prior + endpoint/Fisher/pairing/product products",products));
++                    reading.work_series.push(("native and precision Map splits",2*m*n));
++                    reading.work_series.push(("own/joint certificate and original target-face reads",2+s));
++                    let mut at=region.stroke.clone().ok_or(HnnError::Lattice {locus})?;
++                    let (mut law,chart)=prepared.native_successor(&eta,&mut at,step.locus,&step.samples,&region.terms,prior)?;
++                    let native_map=law.map.clone();let native_total=(0..m*n).map(|i|&law.map.entries()[i]+law.map_carry.at(i)).collect::<Vec<_>>();
++                    let native_mesh=law.map_codec.map_or(self.lattice(locus)?,|codec|codec.mesh);
++                    let (image,mut wide)=encode(&law,cell,native_mesh)?;
++                    if let ReceivingPrecisionCell::Fixed(mesh)=cell {
++                        law.map=image.decode_map()?;law.map_carry=Carry(image.carry.iter().enumerate()
++                            .filter(|(_,r)|!r.is_zero()).map(|(i,r)|(i,r.clone())).collect());
++                        law.map_codec=Some(MapCodec {mesh,grain:family.grain,rows:m,columns:n});
++                        admit_restored_map_codec(&law)?;
++                    }
++                    if (0..m*n).any(|i|&law.map.entries()[i]+law.map_carry.at(i)!=native_total[i]) {
++                        return refuse("precision re-expression conserves the entire completed native map plus carry");
++                    }
++                    let delta=matrix_difference(&law.map,&baseline.map)?;let precision_delta=matrix_difference(&law.map,&native_map)?;
++                    let (normal_precision_product,product_wide)=product(&precision_delta,&law.gram)?;wide=wide.max(product_wide);
++                    let finite_box_precision_logits=precision_delta.to_rows().iter().map(|row|row.iter().zip(&family.feature_box).map(|(d,f)|d.abs()*f).sum::<Rat>()).collect();
++                    let unit=flat_matrix(m,n,delta.entries().iter().map(|x|x/&eta).collect())?;
++                    let (moves,oscillation,alignment)=receiving_fisher_face(&step.samples,&unit.to_rows()).ok_or(HnnError::Unadmitted {reason:"a precision endpoint has its original reached Fisher face"})?;
++                    let defect=odometer_alignment_defect(&step.samples,&unit.to_rows()).ok_or(HnnError::Unadmitted {reason:"a precision endpoint has its original odometer bound"})?;
++                    let lower=&alignment-&defect;
++                    let actual_covector=step.samples.iter().flat_map(|sample|sample.covector.iter().map(move |g|sample.weight.abs()*g.abs())).max().unwrap_or_else(Rat::zero);
++                    let covector=ceiling(&oscillation.max(Rat::one()).max(actual_covector));
++                    let mut logits=comparison.forward.faces().logits.clone();let mut pairings=Vec::new();
++                    let native_delta=matrix_difference(&native_map,&baseline.map)?;
++                    for (station,sample) in step.samples.iter().enumerate() {
++                        let native_logits=native_delta.apply(&sample.feature)?;let neighbor_logits=delta.apply(&sample.feature)?;
++                        let pairing=|x:&[Rat]|sample.covector.iter().zip(x).map(|(g,x)|g*x).sum::<Rat>();
++                        let native=pairing(&native_logits);let neighbor=pairing(&neighbor_logits);
++                        for (x,d) in logits[station].iter_mut().zip(&neighbor_logits) {*x+=d;}
++                        pairings.push(ReceivingPrecisionPairing {station,native:native.clone(),neighbor:neighbor.clone(),precision_change:neighbor-native,
++                            native_logits,phase_displacement:neighbor_logits.iter().skip(1).step_by(2).map(|x|x/integer(2)).collect(),neighbor_logits});
++                    }
++                    let ratio=ratio_at(&comparison.forward,logits,family.grain)?;
++                    let phase=ratio.excess();let series=description(&law,index)?;
++                    let mut next=self.clone();next.rings[family.ring].receiving=Some(law);
++                    next.commit=self.commit.checked_add(1).ok_or(HnnError::CountOverflow)?;
++                    if at.moved {next.clocks.insert(locus,at.clock());}
++                    if !next.on_lattice() {return refuse("a precision candidate retains its complete map/Gram/carry lattice admission");}
++                    let code=actual_code(core,&next,ratio.faces())?;let complete_price=price(&code,&series)?;
++                    let retained_bits=next.bits_within(retained);
++                    let mut payload=next.exact_bits();add(&mut payload,image.stored_bits()?)?;
++                    // The complete byte-code String is actually materialized;
++                    // temporary count images are NOT the retained rational layout.
++                    for (_,term) in &series {add(&mut payload,*term)?;}
++                    for matrix in [&delta,&precision_delta,&normal_precision_product,&unit] {for x in matrix.entries() {add(&mut payload,bits(x))?;}}
++                    for pair in &pairings {for x in pair.native_logits.iter().chain(&pair.neighbor_logits).chain(&pair.phase_displacement) {add(&mut payload,bits(x))?;}}
++                    add(&mut reading.workspace_bits,payload)?;wide=wide.max(payload);
++                    let mut audit=ReceivingPrecisionActionCandidate {cell,prior_moving:side==0,eta:eta.clone(),map_mesh:next.receiving_law(family.ring).expect("actual law").map_codec.map_or(native_mesh,|c|c.mesh),delta:delta.clone(),precision_delta,
++                        normal_precision_product,pairings,certificate:None,joint:None,code:Some(code),phase:Some(phase.clone()),
++                        description_series:series,complete_price:Some(complete_price.clone()),retained_bits,row_products:products,wide_bits_peak:wide,refusal:None,finite_box_precision_logits};
++                    let refusal=if retained_bits>self.budget {Some(ReceivingPrecisionActionRefusal::MaterialBudget)}
++                        else if reading.workspace_bits.checked_add(wide).is_none_or(|b|b>family.budget.bits) {Some(ReceivingPrecisionActionRefusal::BitWorkspace)}
++                        else if delta.entries().iter().all(Zero::is_zero) {Some(ReceivingPrecisionActionRefusal::NullActualEndpoint)}
++                        else if !lower.is_positive() {Some(ReceivingPrecisionActionRefusal::NonpositiveActualAlignment)} else {None};
++                    if let Some(refusal)=refusal {audit.refusal=Some(refusal);reading.candidates.push(audit);break;}
++                    let curvature=rat(1,2)*ceiling(&moves);let mut certified=CertifiedStep::certify(&floor(&lower),&curvature,&covector)?.ok_or(HnnError::Unadmitted {reason:"an actual precision endpoint has positive own alignment"})?;
++                    if certified.step>eta {certified.step=eta.clone();certified.exponent=exponent;}
++                    if certified.step<eta {eta=certified.step;exponent=certified.exponent;continue;}
++                    let bound=root_ceiling(&ceiling(&moves));let joint=JointReading::read(&rat(1,2),[(&eta,&certified.alignment,&bound)]);
++                    if !joint.holds() {eta/=integer(2);exponent=exponent.checked_sub(1).ok_or(HnnError::CountOverflow)?;continue;}
++                    audit.certificate=Some(certified.clone());audit.joint=Some(joint.clone());
++                    if complete_price.upper>&before.lower+&family.code_margin||phase>&before_phase+&family.phase_margin {
++                        audit.refusal=Some(ReceivingPrecisionActionRefusal::PriceOrPhase);reading.candidates.push(audit);break;
++                    }
++                    let old_norm=self.readout_base(family.ring)?;let unit_norm=ceiling(&spectral_norm(m,n,unit.entries()));
++                    let ray=&old_norm+&eta*unit_norm;let readout=&ray*&ray;
++                    let released=at.released().into_iter().map(|(c,i,e)|(locus,c,i,e)).collect::<Vec<_>>();
++                    let released_bits=released.iter().map(|(_,_,_,x)|bits(x)).sum();
++                    let returned=DepositReading {storage_growth:Rat::zero(),storage_product:self.storage_product.clone(),
++                        unresolved_contact_material:self.carries.iter().filter(|((l,c),_)|retained.contains(l)&&matches!(l,Locus::Channel(_))&&matches!(c,Carrier::Factor(_)|Carrier::FactorScale(_)))
++                            .flat_map(|((l,c),carry)|carry.0.iter().map(|(i,r)|(*l,*c,*i,r.clone()))).collect(),
++                        steps:vec![(locus,StepReading {family:Family::Map,step:certified,gain:Rat::one(),moves,bound,readout,amplitude:Rat::one(),actual_null:Some(false),contact_candidate_scope:None})],
++                        joint:Some(joint),amplitude:next.amplitude()?,commit:next.commit,bits:next.exact_bits(),budget:self.budget,loci:vec![locus],
++                        released,released_bits,stepped:at.stepped(),vanished:Vec::new(),refined:Vec::new(),held_certified:Vec::new(),charts:vec![(locus,chart)],
++                        landmarks:0,backtracks:at.backtracks().to_vec(),lobe:None,lock:None,pumped:None,loaded:None,contact_candidate_scope:None,
++                        joint_contact_deltas:Vec::new(),joint_receiver_deltas:vec![(locus,delta)],prior_certificate:None,forgotten:Vec::new(),answer_change:Vec::new()};
++                    pair[side]=Some(Endpoint {theta:next,reading:returned,ratio,code:audit.code.clone().expect("priced"),audit});break;
++                }
++            }
++            endpoints.push(pair);
++        }
++        let mut chosen=Vec::new();
++        for (index,pair) in endpoints.iter().enumerate() {
++            let Some(moved)=pair[0].as_ref() else {continue;};
++            let choice=if moved.reading.prior_moved() {
++                let Some(held)=pair[1].as_ref() else {continue;};
++                if crate::hnn::word::continuation::decide(&held.code,&held.ratio.excess(),&moved.code,&moved.ratio.excess(),crate::hnn::word::continuation::reading_identity(&held.ratio,&moved.ratio)).is_ok() {0} else {1}
++            } else {0};
++            chosen.push((index,choice));
++        }
++        // Every offered family's setup, splits, certificate and re-preview was
++        // executed BEFORE this choice, so the full scan work is common to all.
++        let winner=if reading.hold.is_some() {None} else {chosen.iter().copied().find(|&(i,side)|chosen.iter().all(|&(j,other)|i==j||{
++            let a=&endpoints[i][side].as_ref().expect("eligible").audit;let b=&endpoints[j][other].as_ref().expect("eligible").audit;
++            a.complete_price.as_ref().expect("priced").upper<b.complete_price.as_ref().expect("priced").lower
++                && a.phase<=b.phase&&a.retained_bits<=b.retained_bits
++        }))};
++        if winner.is_none()&&reading.hold.is_none() {reading.hold=Some(ReceivingPrecisionActionRefusal::AmbiguousPrice);}
++        let mut expected=Vec::new();let mut successors=None;
++        for (index,pair) in endpoints.into_iter().enumerate() {
++            if winner.is_some_and(|(i,_)|i==index) {
++                let [Some(moved),held]=pair else {unreachable!("eligible move")};
++                reading.selected=Some(reading.candidates.len()+winner.expect("selected").1);
++                expected.push((moved.theta.clone(),moved.ratio.clone(),moved.code.clone()));reading.candidates.push(moved.audit);
++                let held=if moved.reading.prior_moved() {let held=held.expect("eligible held");expected.push((held.theta.clone(),held.ratio.clone(),held.code.clone()));reading.candidates.push(held.audit);Some((held.theta,held.reading))} else {None};
++                successors=Some(CertifiedPrecisionSuccessors {moved:(moved.theta,moved.reading),held});
++            } else {for endpoint in pair.into_iter().flatten() {reading.candidates.push(endpoint.audit);}}
++        }
++        Ok(PreparedPrecisionAction {reading,successors,expected})
++    }
++}
++
++#[cfg(test)]
++mod codec_tests {
++    use super::*;
++    #[test]
++    fn exact_map_codec_keeps_signed_ties_and_same_deposit_prior_carry() {
++        let codec=MapCodec {mesh:Lattice::new(3),grain:16,rows:2,columns:2};
++        let unit=codec.mesh.unit();let half=&unit/integer(2);
++        // Gram/locus mesh deliberately differs; Map q is in its OWN mesh.
++        for sign in [-1,1] {for old in [Rat::zero(),-&half,rat(1,3)*&unit] {
++            let mut values=vec![Rat::zero();4];let mut carry=Carry::default();
++            if !old.is_zero() {carry.0.insert(0,old.clone());}
++            let mut at=BudgetedCarry::new(Lattice::new(0),7);
++            let first=integer(sign)*&half;
++            deposit_map(&mut carry,&mut at,Some(codec),&mut values,&[first.clone(),Rat::zero(),Rat::zero(),Rat::zero()]).unwrap();
++            assert_eq!(&values[0]+carry.at(0),&old+&first);
++            let expected=codec.mesh.div_rem(&(&old+&first));
++            assert_eq!(values[0],Rat::new(expected.0.clone(),codec.mesh.scale()));assert_eq!(carry.at(0),expected.1);
++            // Actual located-prior formula deposits (x-1)(W+r) into the SAME
++            // current stroke. This is an independent algebraic conservation read.
++            let previous=&values[0]+carry.at(0);let update=integer(2)*&previous;
++            deposit_map(&mut carry,&mut at,Some(codec),&mut values,&[update,Rat::zero(),Rat::zero(),Rat::zero()]).unwrap();
++            assert_eq!(&values[0]+carry.at(0),integer(3)*previous);
++            assert!(carry.at(0)>=-&half&&carry.at(0)<half);
++            assert!(at.released().is_empty());assert_eq!(at.clock(),7);
++            assert_eq!(at.staged[&(Carrier::Map,0)].1,(&values[0]/&unit).to_integer());
++            let before=(values.clone(),carry.clone(),at.clone());
++            assert!(deposit_map(&mut carry,&mut at,Some(codec),&mut values,&[Rat::zero()]).is_err());
++            assert_eq!(before,(values,carry,at));
++        }}
++        eprintln!("exact_map_codec signed_ties=true nonzero_carry=true same_deposit_prior=true foreign_extent_zero_writes=true");
++    }
++}
+--- a/crates/holonics/src/hnn/reference.rs
++++ b/crates/holonics/src/hnn/reference.rs
+@@ -8041,6 +8041,8 @@
+ mod section;
+ mod source_relation;
+ mod mutual;
++mod precision;
++pub use precision::ReceivingPrecisionReturn;
+ 
+ pub use arrived::{ArrivedComparison, ArrivedRatio, ArrivedReading, Successor, Successors};
+ pub use consequence::ConsequenceCorrection;
+--- a/crates/holonics/src/hnn/reference/arrived.rs
++++ b/crates/holonics/src/hnn/reference/arrived.rs
+@@ -252,6 +252,16 @@
+ }
+ 
+ impl Successors {
++    /// Only the native precision owner constructs this checked token. Source/issuer
++    /// admission and actual candidate certificates precede it; this merely retains
++    /// the same moving/held pair for the existing prior and publication law.
++    pub(super) fn from_precision(
++        candidates: crate::hnn::constitution::coarsening::CertifiedPrecisionSuccessors,
++    ) -> Self {
++        let (moved, held) = candidates.into_parts();
++        Self { moved, held }
++    }
++
+     /// **The checked publication's successors** of a staged deposit on `predecessor`: refused
+     /// unless `issuer`'s occurrence staged it and it was computed on this material at this commit
+     /// ([`Constitution::published`]); a successor past `B_Θ` is answered by forgetting, and one no
+--- a/crates/holonics/src/hnn/reference/mutual.rs
++++ b/crates/holonics/src/hnn/reference/mutual.rs
+@@ -23,6 +23,18 @@
+ 
+ impl<'r> PreparedDepositPublication<'r> {
+     pub(super) fn prepare(resident: &'r mut Resident, staged: StagedId) -> Result<Self, HnnError> {
++        Self::prepare_with(resident, staged, Successors::of, |_, _| Ok(()))
++    }
++
++    /// The SAME checked publication, with a crate-owned certified candidate former.
++    /// Every native admission, actual arrived reread/chart/tally/ledger check and
++    /// infallible commit remains this owner's; the hook does not publish anything.
++    pub(super) fn prepare_with(
++        resident: &'r mut Resident,
++        staged: StagedId,
++        form: impl FnOnce(&Constitution, &Deposit, &BTreeSet<Locus>, &Issuer) -> Result<Successors, HnnError>,
++        mut validate: impl FnMut(&Constitution, &ArrivedReading) -> Result<(), HnnError>,
++    ) -> Result<Self, HnnError> {
+         let recorded = resident.recording.as_ref().map(|carry| carry.ring());
+         if recorded.is_some() {
+             resident.admit_recorded_current()?;
+@@ -67,7 +79,7 @@
+         // successor past `B_Θ` is answered by forgetting inside the constitution's deposit; one no
+         // forgetting fits is refused and its staged deposit discarded, and the resident deposits its
+         // next window on its own (the forgetting record §6): nothing stops.
+-        let successors = Successors::of(
++        let successors = form(
+             &resident.constitution,
+             &slot.deposit,
+             &retention,
+@@ -94,6 +106,7 @@
+             #[cfg(test)]
+             refuse_test_reread(resident.issuer.occurrence())?;
+             let Reread { reading, readings } = arrived.reread(&field, successor, &mut charts)?;
++            validate(successor, &reading)?;
+             Ok((reading, (readings, charts)))
+         })?;
+         let mut next_tally = resident.tally.clone();
+--- a/crates/holonics/src/hnn/reference/precision.rs
++++ b/crates/holonics/src/hnn/reference/precision.rs
+@@ -0,0 +1,48 @@
++//! Exact receiving precision candidates enter the existing staged publication law.
++
++use super::*;
++use crate::hnn::constitution::coarsening::{ReceivingPrecisionActionFamily,
++    ReceivingPrecisionActionReading,PreparedPrecisionAction};
++use std::cell::RefCell;
++
++/// The actual selected deposition, or Hold with its complete candidate readings.
++/// This return confers no authority; the method recomputes its own candidates.
++#[derive(Clone,Debug)]
++pub struct ReceivingPrecisionReturn {
++    pub action:ReceivingPrecisionActionReading,
++    pub publication:Option<DepositReturn>,
++}
++const HOLD:&str="the certified receiving precision family has no unambiguously priced admitted endpoint";
++
++impl Reference {
++    /// An actually issued receiving comparison, consumed only through its own staged
++    /// slot and the common native reread/chart/tally/ledger/commit owner. First scope:
++    /// exact unrecorded ordinary Anchor reception; no active J/E or coupled World law.
++    pub fn deposit_receiving_precision(&self,resident:&mut Resident,staged:StagedId,
++        comparison:&CompareReturn,family:&ReceivingPrecisionActionFamily)->Result<ReceivingPrecisionReturn,HnnError> {
++        resident.admit_exact_current()?;
++        let plan:RefCell<Option<PreparedPrecisionAction>>=RefCell::new(None);
++        let result=mutual::PreparedDepositPublication::prepare_with(resident,staged,
++            |theta,deposit,retained,issuer| {
++                if deposit!=&comparison.deposit {return Err(HnnError::Unadmitted {
++                    reason:"a precision action consumes the actual retained deposit of its own staged comparison",
++                });}
++                let mut prepared=theta.certified_receiving_precision(comparison,family,retained,issuer)?;
++                let successors=prepared.take_successors();*plan.borrow_mut()=Some(prepared);
++                successors.map(Successors::from_precision).ok_or(HnnError::Unadmitted {reason:HOLD})
++            },|theta,actual|plan.borrow().as_ref().ok_or(HnnError::Unadmitted {
++                reason:"an actual precision reread retains its privately certified candidate family",
++            })?.validate(theta,actual));
++        match result {
++            Ok(prepared)=>{
++                let action=plan.into_inner().expect("formed by common owner").reading;
++                Ok(ReceivingPrecisionReturn {action,publication:Some(prepared.commit())})
++            }
++            Err(HnnError::Unadmitted {reason:HOLD})=>{
++                let action=plan.into_inner().expect("a candidate Hold has its actual family reading").reading;
++                Ok(ReceivingPrecisionReturn {action,publication:None})
++            }
++            Err(error)=>Err(error),
++        }
++    }
++}
+--- a/crates/holonics/tests/certified_receiving_precision.rs
++++ b/crates/holonics/tests/certified_receiving_precision.rs
+@@ -0,0 +1,184 @@
++//! Actual issued comparisons, actual endpoint certificates and common publication.
++//! Target and finite mesh families are declared before the action. No authored eta/g.
++
++use holonics::compression::landmark::context::{BaseMeasure,StopPrior};
++use holonics::geometry::{RatVec3,screw::ScrewGenerator};
++use holonics::hnn::constitution::coarsening::{ReceivingPrecisionCell,ReceivingPrecisionFamily,
++    ReceivingPrecisionScanBudget,ReceivingPrecisionActionFamily,ReceivingPrecisionActionRefusal};
++use holonics::hnn::constitution::{Lattice,Locus,ContinuingState,gamma_length};
++use holonics::hnn::encoding::{BoundaryIncidence,DrivenEntrance};
++use holonics::hnn::field::{ContactDeclaration,CribDeclaration,ReceiverDeclaration};
++use holonics::hnn::port::{ExecutionPort,Handle};
++use holonics::hnn::receiving::ReceivingPhases;
++use holonics::hnn::reference::{Reception,Reference};
++use holonics::hnn::{Constitution,Current,Field,FieldDeclaration,HnnError,RingDeclaration};
++use holonics::ratio::{integer,rat,Rat};
++use num_traits::{Signed,Zero};
++
++fn field()->Field {
++    let ring=|period,lock|RingDeclaration {period,lock,initial:0,admittance:integer(2),
++        screw:ScrewGenerator::new(RatVec3::from_i64(0,0,1),RatVec3::zero()),
++        placements:(0..period).map(|p|FieldDeclaration::quarter_turn(p,period)).collect(),
++        reflector:(0..period).map(|p|((period-p)%period) as usize).collect()};
++    Field::declare(FieldDeclaration {rings:vec![ring(4,vec![0,2]),ring(3,vec![0]),ring(2,vec![])],
++        contacts:vec![ContactDeclaration {from:0,to:1,channel:vec![(0,0),(1,1)],admittance:integer(2),exponent:integer(2)},
++            ContactDeclaration {from:1,to:2,channel:vec![(0,0),(1,1)],admittance:integer(2),exponent:integer(0)}],
++        loops:vec![],sources:vec![0],offsets:vec![1],alphabet:4,step:integer(1),exponent_grain:1,
++        receivers:vec![ReceiverDeclaration {ring:2,aperture:2,tolerance:rat(1,16),depth:2,
++            prior:StopPrior::half(),mass:1,base:BaseMeasure::Even,receiving_prior:0}],
++        crib:CribDeclaration {window:16,offset:1},population:1<<16,lattice:Default::default(),
++    }.by_lattice_rule()).unwrap()
++}
++fn family(field:&Field,theta:&Constitution,cells:Vec<ReceivingPrecisionCell>)->ReceivingPrecisionActionFamily {
++    let m=2*field.alphabet();let n=field.ring(2).width();let previews=32;
++    let depth=theta.chart_rule(Locus::ReceivingMap(2)).unwrap().target_exponent() as usize;
++    // Fixed workload upper-bound partition: all offered cells, moved/held previews,
++    // complete dense chart preparations/recertifications and two reached stations.
++    let products=previews*(8*m*n*(n+12*2+4)+8*n*n*n*(depth+n+2).pow(2));
++    ReceivingPrecisionActionFamily::declare(ReceivingPrecisionFamily::declare(2,16,cells.clone(),
++        vec![integer(64);n],integer(1<<20),integer(1<<20),ReceivingPrecisionScanBudget {
++            cells:cells.len(),row_products:products,bits:1<<26,
++        }).unwrap(),previews).unwrap()
++}
++
++#[test]
++fn an_issued_non_native_endpoint_is_certified_published_and_read_later() {
++    let field=field();let reference=Reference::new(16,1<<40).with_reception(Reception::Rest);
++    let opening=Constitution::initial(&field,1<<40).unwrap();
++    let mut resident=reference.mount_with(&field,&Current::at_rest(&field),opening.clone()).unwrap();
++    let entrance=DrivenEntrance::found(&field,0,BoundaryIncidence::declared(vec![0,1,2,3]).unwrap()).unwrap();
++    let source=entrance.admit(&field,&[vec![0,2,0]]).unwrap().remove(0);
++    let target=entrance.admit(&field,&[vec![3,1]]).unwrap().remove(0);
++    let (moment,_)=reference.ingest(&mut resident,None,&source).unwrap();
++    // Workload-derived prospective member: the current native carry's fine grid,
++    // known before the reached return, not chosen to force a positive margin.
++    let locus=Locus::ReceivingMap(2);let original=resident.constitution().clone();
++    let fine=original.lattice(locus).unwrap().finer(gamma_length(original.clock(locus)+1)).unwrap();
++    let declared=family(&field,&original,vec![ReceivingPrecisionCell::Native,
++        ReceivingPrecisionCell::Fixed(Lattice::new(0)),ReceivingPrecisionCell::Fixed(fine)]);
++    let later_declared=family(&field,&original,vec![ReceivingPrecisionCell::Native,
++        ReceivingPrecisionCell::Fixed(Lattice::new(0))]);
++    let phases=ReceivingPhases::declare(&field,&original,resident.current(),&field.receivers()[0]).unwrap();
++    let pending=reference.refine(&mut resident,&moment,&phases).unwrap().0;
++    let (staged,actual)=reference.compare(&mut resident,pending,&target).unwrap();
++    // Independent existing native receiving-only owner on the SAME real issued
++    // operands. This reads its old carry/release before installing any codec.
++    let native_family=ReceivingPrecisionFamily::declare(2,16,vec![ReceivingPrecisionCell::Native],
++        vec![integer(64);field.ring(2).width()],integer(1<<20),integer(1<<20),
++        ReceivingPrecisionScanBudget {cells:1,row_products:1<<20,bits:1<<26}).unwrap();
++    let native_oracle=original.receiving_precision_scan(&actual,&native_family).unwrap();
++    let returned=reference.deposit_receiving_precision(&mut resident,staged,&actual,&declared).unwrap();
++    for (i,c) in returned.action.candidates.iter().enumerate() {
++        eprintln!("certified_precision index={i} cell={:?} prior={} eta={} retained_bits={} price={:?} phase={:?} refusal={:?} pairings={:?}",
++            c.cell,c.prior_moving,c.eta,c.retained_bits,c.complete_price,c.phase,c.refusal,
++            c.pairings.iter().map(|p|(&p.native,&p.precision_change,&p.neighbor)).collect::<Vec<_>>());
++    }
++    eprintln!("certified_precision_selected={:?} hold={:?} complete_work={:?}",returned.action.selected,returned.action.hold,returned.action.work_series);
++    let publication=returned.publication.expect("this fixed family supplies an actual certified priced endpoint");
++    let selected=&returned.action.candidates[returned.action.selected.unwrap()];
++    assert_eq!(selected.cell,ReceivingPrecisionCell::Fixed(fine));
++    assert!(selected.precision_delta.entries().iter().any(|x|!x.is_zero()));
++    assert!(selected.certificate.as_ref().unwrap().alignment.is_positive());
++    assert!(selected.joint.as_ref().unwrap().holds());
++    assert_eq!(resident.constitution().receiving_precision_mesh(2),Some((fine,16)));
++    let law=resident.constitution().receiving_law(2).unwrap();let old=original.receiving_law(2).unwrap();
++    assert_ne!(law.map(),old.map());assert_eq!(law.map().entries().len(),old.map().entries().len());
++    assert_eq!(publication.deposit.joint_receiver_deltas[0].1,selected.delta);
++    assert_eq!(publication.deposit.commit,original.commit()+1);
++    assert_eq!(selected.eta,native_oracle.native.linear_step(locus));
++    assert_eq!(publication.deposit.released,native_oracle.native.released);
++    let native_total=native_oracle.candidates[0].image.decode_total().unwrap();
++    let actual_carry=law.map_remainder();
++    for i in 0..law.map().rows() {for j in 0..law.map().columns() {
++        assert_eq!(law.map().get(i,j).unwrap()+actual_carry.get(i,j).unwrap(),*native_total.get(i,j).unwrap(),
++            "the actual retained Map and carry decode to the SAME full native successor");
++    }}
++    assert!(resident.constitution().on_lattice());
++    let gram=law.gram();
++    for i in 0..selected.precision_delta.rows() {for j in 0..selected.precision_delta.columns() {
++        let expected=(0..gram.rows()).map(|k|selected.precision_delta.get(i,k).unwrap()*gram.get(k,j).unwrap()).sum::<Rat>();
++        assert_eq!(selected.normal_precision_product.get(i,j).unwrap(),&expected);
++    }}
++    assert!(publication.deposit.released.iter().any(|(_,carrier,_,_)|*carrier==holonics::hnn::constitution::Carrier::Map),
++        "first installation preserves the completed OLD native fine release");
++    // Whole real material/codec/carry round trip, with no predecessor replay.
++    let text=resident.continuing_state(0).unwrap().to_text();
++    let state=ContinuingState::from_text(&text).unwrap();
++    let restored=opening.continued(&state).unwrap();assert_eq!(&restored,resident.constitution());
++    // Restore the SAME actual source passage. Re-ingesting these source cells
++    // would be a new clock/phase/material encounter, not a cold parity arm.
++    let mut cold=reference.mount_continued(&field,&Current::at_rest(&field),
++        Constitution::initial(&field,1<<40).unwrap(),&state).unwrap();
++    assert_eq!(cold.current(),resident.current());
++    let cold_moment=cold.moments().next().expect("the actual restored source slot");
++    assert_eq!(cold.moment(&cold_moment).unwrap(),resident.moment(&moment).unwrap());
++    assert!(matches!(reference.refine(&mut cold,&moment,&phases),Err(HnnError::ForeignHandle {..})));
++    let phases=ReceivingPhases::declare(&field,resident.constitution(),resident.current(),&field.receivers()[0]).unwrap();
++    let cold_phases=ReceivingPhases::declare(&field,cold.constitution(),cold.current(),&field.receivers()[0]).unwrap();
++    let pending=reference.refine(&mut resident,&moment,&phases).unwrap().0;
++    let cold_pending=reference.refine(&mut cold,&cold_moment,&cold_phases).unwrap().0;
++    let (later_staged,later)=reference.compare(&mut resident,pending,&target).unwrap();
++    let (_,cold_later)=reference.compare(&mut cold,cold_pending,&target).unwrap();
++    assert_eq!(later.forward,cold_later.forward,"later actual raw Faces include exact codec-bearing material");
++    assert_ne!(later.forward.faces().logits,actual.forward.faces().logits);
++    assert_eq!(later.forward.faces().logits.len(),selected.pairings.len());
++    for (station,pair) in selected.pairings.iter().enumerate() {
++        for row in 0..pair.neighbor_logits.len() {
++            assert_eq!(&actual.forward.faces().logits[station][row]+&pair.neighbor_logits[row],later.forward.faces().logits[station][row]);
++            assert!((&pair.neighbor_logits[row]-&pair.native_logits[row]).abs()<=selected.finite_box_precision_logits[row]);
++        }
++    }
++    // The installed codec's NEXT prox/phase/prior action is recertified from
++    // this contemporary producer; ordinary old-certificate publication refuses.
++    let before_later=format!("{:?}",resident);
++    assert!(matches!(reference.deposit(&mut resident,later_staged),Err(HnnError::Unadmitted {
++        reason:"an installed receiving Map codec is updated only by its actual endpoint certificate owner",
++    })));
++    assert_eq!(before_later,format!("{:?}",resident));
++    let next=reference.deposit_receiving_precision(&mut resident,later_staged,&later,&later_declared).unwrap();
++    assert!(next.publication.is_some());
++    assert_eq!(resident.constitution().receiving_precision_mesh(2),Some((fine,16)));
++    assert!(next.publication.as_ref().unwrap().deposit.released.iter().all(|(_,carrier,_,_)|
++        *carrier!=holonics::hnn::constitution::Carrier::Map),"the new exact contemporary Map carry releases no fine residual");
++    eprintln!("certified_precision_publication non_native=true actual_delta=true old_release_retained=true restored_material=true later_actual_logits=true");
++}
++
++#[test]
++fn a_coarse_actual_ray_refuses_while_native_and_real_handles_remain_usable() {
++    let field=field();let reference=Reference::new(16,1<<40).with_reception(Reception::Rest);
++    let theta=Constitution::initial(&field,1<<40).unwrap();
++    let mut resident=reference.mount_with(&field,&Current::at_rest(&field),theta).unwrap();
++    let mut foreign=reference.mount(&field,&Current::at_rest(&field)).unwrap();
++    let entrance=DrivenEntrance::found(&field,0,BoundaryIncidence::declared(vec![0,1,2,3]).unwrap()).unwrap();
++    let source=entrance.admit(&field,&[vec![0,2,0]]).unwrap().remove(0);
++    let target=entrance.admit(&field,&[vec![3,1]]).unwrap().remove(0);
++    let declared=family(&field,resident.constitution(),vec![ReceivingPrecisionCell::Native,ReceivingPrecisionCell::Fixed(Lattice::new(0))]);
++    let (moment,_)=reference.ingest(&mut resident,None,&source).unwrap();
++    let phases=ReceivingPhases::declare(&field,resident.constitution(),resident.current(),&field.receivers()[0]).unwrap();
++    let pending=reference.refine(&mut resident,&moment,&phases).unwrap().0;
++    let (staged,actual)=reference.compare(&mut resident,pending,&target).unwrap();
++    let before=format!("{:?}",resident);let handles=reference.read(&resident).unwrap();
++    let source_before=resident.moment(&moment).unwrap().clone();
++    assert!(handles.2.iter().any(|(h,_)|*h==Handle::Staged(staged)));
++    let mut malformed=actual.clone();malformed.phases.clear();
++    assert!(reference.deposit_receiving_precision(&mut resident,staged,&malformed,&declared).is_err());
++    assert_eq!(before,format!("{:?}",resident));assert_eq!(handles,reference.read(&resident).unwrap());
++    let no_workspace=ReceivingPrecisionActionFamily::declare(ReceivingPrecisionFamily::declare(2,16,
++        vec![ReceivingPrecisionCell::Native],vec![integer(64);field.ring(2).width()],integer(1<<20),integer(1<<20),
++        ReceivingPrecisionScanBudget {cells:1,row_products:1<<20,bits:0}).unwrap(),2).unwrap();
++    assert!(reference.deposit_receiving_precision(&mut resident,staged,&actual,&no_workspace).is_err());
++    assert_eq!(before,format!("{:?}",resident));assert_eq!(handles,reference.read(&resident).unwrap());
++    let other=format!("{:?}",foreign);
++    assert!(reference.deposit_receiving_precision(&mut foreign,staged,&actual,&declared).is_err());
++    assert_eq!(other,format!("{:?}",foreign));
++    let returned=reference.deposit_receiving_precision(&mut resident,staged,&actual,&declared).unwrap();
++    assert!(returned.action.candidates.iter().any(|c|c.cell==ReceivingPrecisionCell::Fixed(Lattice::new(0))
++        && matches!(c.refusal,Some(ReceivingPrecisionActionRefusal::NullActualEndpoint|ReceivingPrecisionActionRefusal::NonpositiveActualAlignment))));
++    let selected=&returned.action.candidates[returned.action.selected.unwrap()];
++    assert_eq!(selected.cell,ReceivingPrecisionCell::Native);
++    assert!(selected.precision_delta.entries().iter().all(Zero::is_zero));
++    assert!(returned.publication.is_some());
++    assert_eq!(resident.constitution().receiving_precision_mesh(2),None);
++    assert_eq!(resident.moment(&moment).unwrap(),&source_before);
++    eprintln!("certified_precision_coarse_refusal actual_ray_refused=true native_published=true malformed_and_foreign_zero_writes=true");
++}

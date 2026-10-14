@@ -2252,6 +2252,8 @@ pub struct Sample {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NormalLaw {
     map: ExactRatMatrix,
+    /// An explicitly installed receiving-map codec, independent of the Gram/chart lattice.
+    map_codec: Option<coarsening::MapCodec>,
     /// Receiving carrier identity, preserved by every normal-law successor. Source and
     /// contrast laws leave this at Anchor; observer binding is a fresh receiving declaration.
     carrier: crate::hnn::receiving::ReceivingCarrier,
@@ -2290,6 +2292,7 @@ impl NormalLaw {
             gram: identity,
             chart: SolvedChart::identity(),
             map,
+            map_codec: None,
             carrier: crate::hnn::receiving::ReceivingCarrier::Anchor,
             map_carry: Carry::default(),
             gram_carry: Carry::default(),
@@ -2325,6 +2328,7 @@ impl NormalLaw {
             gram,
             chart: SolvedChart::founded(scale),
             map,
+            map_codec: None,
             carrier: crate::hnn::receiving::ReceivingCarrier::Anchor,
             map_carry: Carry::default(),
             gram_carry: Carry::default(),
@@ -2713,6 +2717,11 @@ impl NormalLaw {
         rule: &ChartRule,
         at: &mut BudgetedCarry,
     ) -> Result<(Self, Option<ChartReading>), HnnError> {
+        if self.map_codec.is_some() {
+            return Err(HnnError::Unadmitted {
+                reason: "an installed receiving Map codec is updated only by its actual endpoint certificate owner",
+            });
+        }
         match self.prepare(samples, rule, at)? {
             None => Ok((self.clone(), None)),
             Some(prepared) => {
@@ -2736,7 +2745,8 @@ impl NormalLaw {
                 .sum::<u64>()
                 + self.phase.as_ref().map_or(0, |phase| phase.bits())
                 + self.symmetry.as_ref().map_or(0, PortSymmetry::bits)
-                + self.located.as_ref().map_or(0, LocatedPrior::bits),
+                + self.located.as_ref().map_or(0, LocatedPrior::bits)
+                + self.map_codec.map_or(0, coarsening::MapCodec::bits),
             remainders: self.map_carry.bits() + self.gram_carry.bits(),
             solved: self.chart.bits(self.gram.len()),
         }
@@ -2859,11 +2869,8 @@ impl NormalLaw {
 
     /// Whether every entry of `W` and `H` lies on the lattice.
     fn on_lattice(&self, lattice: &Lattice) -> bool {
-        self.map
-            .entries()
-            .iter()
-            .chain(self.gram.iter().flatten())
-            .all(|value| lattice.contains(value))
+        coarsening::map_on_lattice(self, *lattice)
+            && self.gram.iter().flatten().all(|value| lattice.contains(value))
     }
 }
 
@@ -3199,12 +3206,13 @@ impl NormalLaw {
             .enumerate()
             .map(|(i, w)| (&x - Rat::one()) * (w + map_carry.at(i)))
             .collect();
-        map_carry.deposit_all(at, Carrier::Map, &mut map, &update);
+        coarsening::deposit_map(&mut map_carry, at, self.map_codec, &mut map, &update)?;
         let certificate = chart.certificate().clone();
         // The phase statistics are the readings' own sums: a move of the prior (the ridge, the map's
         // value, the chart and the pair) changes none of them.
         let moved = Self {
             map: flat_matrix(m, n, map)?,
+            map_codec: self.map_codec,
             carrier: self.carrier,
             gram,
             chart,
@@ -3438,8 +3446,7 @@ impl PreparedStep {
         let mut next = self.law.clone();
         let update: Vec<Rat> = self.unit.scaled_rows(step).into_iter().flatten().collect();
         let mut map = next.map.entries().to_vec();
-        next.map_carry
-            .deposit_all(at, Carrier::Map, &mut map, &update);
+        coarsening::deposit_map(&mut next.map_carry, at, next.map_codec, &mut map, &update)?;
         next.map = flat_matrix(m, n, map)?;
         if let Some(symmetry) = &next.symmetry
             && let Some((column, partner, row)) = symmetry.first_failure(&next.map)?
@@ -8814,6 +8821,8 @@ impl Constitution {
                 (Carrier::Map, &mut law.map_carry),
                 (Carrier::Gram, &mut law.gram_carry),
             ] {
+                // The exact Map codec has no inherited gamma-grid release law.
+                if carrier == Carrier::Map && law.map_codec.is_some() { continue; }
                 released.extend(
                     carry
                         .released_below(&lattice, precision)
@@ -9026,6 +9035,7 @@ impl Constitution {
         mode: DepositMode<'_>, prior: PriorStep)
         -> Result<DepositOutcome,HnnError>
     {
+        coarsening::admit_standard_deposit(self, deposit)?;
         // The displacements the commit holds (the contact cut's change), when the loaded witness
         // carries them: the held-state energy certificate reads them (F9).
         let held: Option<Vec<Vec<Rat>>> =
@@ -13019,6 +13029,7 @@ fn read_rows(
 /// `located from A₀ A₁ S` or `located none`, and `phase none` or the phase statistics
 /// ([`write_phase`]).
 fn write_law(s: &mut String, law: &NormalLaw) {
+    coarsening::write_map_codec(s, law.map_codec);
     let join = |values: &mut dyn Iterator<Item = String>| values.collect::<Vec<_>>().join(" ");
     *s += &format!("gram {}\n", law.gram.len());
     for row in &law.gram {
@@ -13174,6 +13185,7 @@ fn read_phase(
 /// support is not exactly the Gram's rows that leave the scale's prior `2^k I`, or its lattice is
 /// coarser than its scale.
 fn read_law(lines: &mut std::str::Lines<'_>, map: ExactRatMatrix) -> Result<NormalLaw, HnnError> {
+    let map_codec = coarsening::read_map_codec(lines, &map)?;
     let n = number(
         head(next(lines, "the Gram's head")?, "gram", "the Gram's head")?.first(),
         "the Gram's width",
@@ -13330,6 +13342,7 @@ fn read_law(lines: &mut std::str::Lines<'_>, map: ExactRatMatrix) -> Result<Norm
     let map_carry = carries.pop().expect("two carries");
     let law = NormalLaw {
         map,
+        map_codec,
         carrier: crate::hnn::receiving::ReceivingCarrier::Anchor,
         gram,
         chart: SolvedChart {
@@ -13345,6 +13358,7 @@ fn read_law(lines: &mut std::str::Lines<'_>, map: ExactRatMatrix) -> Result<Norm
         phase,
         symmetry,
     };
+    coarsening::admit_restored_map_codec(&law)?;
     // A saved paired law is admitted whole against its symmetry, never repaired.
     if let Some(symmetry) = &law.symmetry
         && law.admits_symmetry(symmetry).is_err()

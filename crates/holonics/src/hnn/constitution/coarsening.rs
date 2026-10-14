@@ -17,6 +17,14 @@ use crate::hnn::ratio::{Face,Faces,HolonRatio,TargetPhases};
 use crate::hnn::receiving::ReceivingRead;
 use crate::ratio::algebraic::interval_sum;
 
+mod action;
+pub use action::{ReceivingPrecisionActionFamily,ReceivingPrecisionActionReading,
+    ReceivingPrecisionActionCandidate,ReceivingPrecisionActionRefusal};
+pub(crate) use action::CertifiedPrecisionSuccessors;
+pub(crate) use action::PreparedPrecisionAction;
+pub(super) use action::{MapCodec,deposit_map,map_on_lattice,write_map_codec,read_map_codec,
+    admit_restored_map_codec,admit_standard_deposit};
+
 fn refuse<T>(reason:&'static str)->Result<T,HnnError> {Err(HnnError::Unadmitted {reason})}
 fn add(total:&mut u64,part:u64)->Result<(),HnnError> {
     *total=total.checked_add(part).ok_or(HnnError::CountOverflow)?;Ok(())
