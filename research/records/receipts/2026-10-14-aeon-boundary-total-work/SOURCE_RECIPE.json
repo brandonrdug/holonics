@@ -1,0 +1,14 @@
+{
+  "canonical_base": "bfced2ea56d6eee62a22041060d9f323c7c366d7",
+  "base_manifest": "ACCEPTED_SOURCE.json",
+  "base_manifest_sha256": "081db4116228b35c7a8493cfa199b5f1b1fa3199716b5d79275309bb7f717100",
+  "measurement_manifest": "SOURCE.json",
+  "measurement_manifest_sha256": "5a7d0c6f2e1df4fe69be1dc93cf4d796370ea3ea03016a35fa3e84004fb8558e",
+  "reconstruction": "Each base_manifest path from retained canonical Git blob; add aeon_boundary_cost.rs at crates/holonics/src/bin/aeon_boundary_cost.rs. Require every SOURCE.json SHA. Do not copy current working files.",
+  "measurement_bin_only_delta": true,
+  "snapshot_extent": 488,
+  "extent_is_inventory_not_compile_input_count": true,
+  "executed_binary_sha256": "65530ce791d71058f38c649820977ce188a845aa2b99b99465eca4b8df1c6d66",
+  "executed_binary_not_published": true,
+  "public_arm_protocol": "same certified fold -> public Resident.fork -> immediate native reopening OR deferred reopening, quietN plus explicitquiet0 face, separately captured cold path, lateractualingress"
+}

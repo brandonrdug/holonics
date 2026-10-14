@@ -676,3 +676,8 @@ and [actual native aeon consumer](2026-10-14_THE_AEON_RETAINS_ITS_NATIVE_BOUNDAR
 join initialized latent evolution to unloaded certified-lattice Word close, quiet/cold
 continuation and one real new ingress. Separate numerical/consumer grades, larger folded
 storage and exact timing boundaries are retained in the [canonical association](receipts/2026-10-14-aeon-boundary-canonical-integration/README.md).
+
+The October14 [reopening-horizon total-work measurement](2026-10-14_THE_REOPENING_HORIZON_PAYS_FOR_ITS_COMPLETE_BOUNDARY_WORK.md)
+prices both paid certified-close paths, logical cold restore and actual later ingress at
+eight horizons on unchanged native source. It records one sampled crossing16to64 with
+larger folded storage, not a universal speedup or setup-free backend-adoption result.

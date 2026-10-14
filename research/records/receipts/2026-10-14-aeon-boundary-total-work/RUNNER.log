@@ -1,0 +1,28 @@
+compile_begin
+compile_terminal {"exit": 0, "wall_ns": 22947213646, "peak_child_KiB": 1924772, "command": ["/usr/bin/timeout", "--kill-after=5", "120", "cargo", "build", "--locked", "--offline", "-p", "holonics", "--bin", "aeon_boundary_cost", "--message-format=json"]}
+case_terminal {"arm": "immediate", "horizon": 0, "exit": 0, "process_wall_ns": 22329850, "peak_subtree_KiB": 14324}
+case_terminal {"arm": "deferred", "horizon": 0, "exit": 0, "process_wall_ns": 25232778, "peak_subtree_KiB": 14128}
+pair_terminal {"horizon": 0, "all_signature_fields_equal": true, "signature_sha256": "ca2d5f20cae5c4bc05554cbfb382b914c4367ce7b188646f803855989b66acf0", "immediate_primary_ns": 11273048, "deferred_primary_ns": 10967594, "immediate_cold_ns": 3898774, "deferred_cold_ns": 8818390, "immediate_after_quiet_bits": 937, "deferred_after_quiet_bits": 6601, "rational_peak_bits": 3}
+case_terminal {"arm": "deferred", "horizon": 1, "exit": 0, "process_wall_ns": 25127260, "peak_subtree_KiB": 14200}
+case_terminal {"arm": "immediate", "horizon": 1, "exit": 0, "process_wall_ns": 20160726, "peak_subtree_KiB": 14232}
+pair_terminal {"horizon": 1, "all_signature_fields_equal": true, "signature_sha256": "b2d3368acb477c3e4c8d6f0f29fd3e8ba39ec6266c72ab549d224507ddada5d4", "immediate_primary_ns": 11098851, "deferred_primary_ns": 11044200, "immediate_cold_ns": 3830547, "deferred_cold_ns": 8842594, "immediate_after_quiet_bits": 926, "deferred_after_quiet_bits": 6601, "rational_peak_bits": 3}
+case_terminal {"arm": "immediate", "horizon": 2, "exit": 0, "process_wall_ns": 20172088, "peak_subtree_KiB": 14340}
+case_terminal {"arm": "deferred", "horizon": 2, "exit": 0, "process_wall_ns": 25597872, "peak_subtree_KiB": 14172}
+pair_terminal {"horizon": 2, "all_signature_fields_equal": true, "signature_sha256": "25e081b6b55890d3ad018aae6e285ab3fccde20c965f711aafee2f78e57ad3f8", "immediate_primary_ns": 11189893, "deferred_primary_ns": 10875141, "immediate_cold_ns": 3892902, "deferred_cold_ns": 9427261, "immediate_after_quiet_bits": 927, "deferred_after_quiet_bits": 6602, "rational_peak_bits": 3}
+case_terminal {"arm": "deferred", "horizon": 5, "exit": 0, "process_wall_ns": 25112843, "peak_subtree_KiB": 14208}
+case_terminal {"arm": "immediate", "horizon": 5, "exit": 0, "process_wall_ns": 20390236, "peak_subtree_KiB": 14168}
+pair_terminal {"horizon": 5, "all_signature_fields_equal": true, "signature_sha256": "8d4fbcb9e43092adca5a1b9c22dd739fd9f6c008bd56887ef502ce59b7db98ee", "immediate_primary_ns": 11491787, "deferred_primary_ns": 11098078, "immediate_cold_ns": 3869157, "deferred_cold_ns": 8895725, "immediate_after_quiet_bits": 928, "deferred_after_quiet_bits": 6603, "rational_peak_bits": 3}
+case_terminal {"arm": "immediate", "horizon": 16, "exit": 0, "process_wall_ns": 21929279, "peak_subtree_KiB": 14092}
+case_terminal {"arm": "deferred", "horizon": 16, "exit": 0, "process_wall_ns": 25927028, "peak_subtree_KiB": 13952}
+pair_terminal {"horizon": 16, "all_signature_fields_equal": true, "signature_sha256": "7c502b4e7d0fd7f365c172e0faf7b9825b86207dae90c5c8b717c9c223107918", "immediate_primary_ns": 12873368, "deferred_primary_ns": 11504691, "immediate_cold_ns": 3867666, "deferred_cold_ns": 9081180, "immediate_after_quiet_bits": 930, "deferred_after_quiet_bits": 6605, "rational_peak_bits": 3}
+case_terminal {"arm": "deferred", "horizon": 64, "exit": 0, "process_wall_ns": 25757461, "peak_subtree_KiB": 14076}
+case_terminal {"arm": "immediate", "horizon": 64, "exit": 0, "process_wall_ns": 27625610, "peak_subtree_KiB": 14316}
+pair_terminal {"horizon": 64, "all_signature_fields_equal": true, "signature_sha256": "6c48006a57ca468ab25dbe88447effcca50856e6273433dc387da2325b7484a6", "immediate_primary_ns": 18364734, "deferred_primary_ns": 11178742, "immediate_cold_ns": 3836396, "deferred_cold_ns": 9054861, "immediate_after_quiet_bits": 932, "deferred_after_quiet_bits": 6607, "rational_peak_bits": 3}
+case_terminal {"arm": "immediate", "horizon": 256, "exit": 0, "process_wall_ns": 49686145, "peak_subtree_KiB": 14148}
+case_terminal {"arm": "deferred", "horizon": 256, "exit": 0, "process_wall_ns": 26004773, "peak_subtree_KiB": 14132}
+pair_terminal {"horizon": 256, "all_signature_fields_equal": true, "signature_sha256": "d03f55de054aaec512fe214b8484239fccffaf1ce6dcfa105776df8f89fdd313", "immediate_primary_ns": 40535341, "deferred_primary_ns": 11174322, "immediate_cold_ns": 3781433, "deferred_cold_ns": 9464691, "immediate_after_quiet_bits": 934, "deferred_after_quiet_bits": 6609, "rational_peak_bits": 3}
+case_terminal {"arm": "deferred", "horizon": 1024, "exit": 0, "process_wall_ns": 25501882, "peak_subtree_KiB": 14180}
+case_terminal {"arm": "immediate", "horizon": 1024, "exit": 0, "process_wall_ns": 140162892, "peak_subtree_KiB": 17804}
+pair_terminal {"horizon": 1024, "all_signature_fields_equal": true, "signature_sha256": "f9bc55a6eeadeee9bdeefe2915efb4414d22fbefa70356c0b1100ad72a5bf50f", "immediate_primary_ns": 130738396, "deferred_primary_ns": 11072211, "immediate_cold_ns": 3921185, "deferred_cold_ns": 9043271, "immediate_after_quiet_bits": 936, "deferred_after_quiet_bits": 6611, "rational_peak_bits": 3}
+runner_terminal {"status": "completed", "source_unchanged": true, "matched_pairs": 8}
+supervisor_terminal {"exit": 0, "runner_process_wall_ns": 23652883011, "peak_runner_subtree_KiB": 1924772, "boundary": "starts before runner creation and ends after runner process exits; includes runner final source/log binding and RESULT/reservation/output emission. Excludes this supervisor final resource serialization/output and agent/model time."}

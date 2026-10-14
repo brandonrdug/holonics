@@ -1141,3 +1141,12 @@ See [the record](research/records/2026-10-14_THE_AEON_RETAINS_ITS_NATIVE_BOUNDAR
 and [canonical receipt](research/records/receipts/2026-10-14-aeon-boundary-canonical-integration/README.md).
 Contacts/pumps/World/station/CKD, arbitrary changing laws/nonzero splits/driving while
 folded, useful product/device and general relative completeness#62 remain excluded.
+
+**October14 single-run boundary total work.** On unchanged bfced2 source, eight matched
+immediate/deferred reopening horizons[0,1,2,5,16,64,256,1024] have exact parity. Both paths
+pay the same certified fold construction; the observed primary+cold and full-process
+ordering first crosses between sampled16and64ticks. One serial unoptimized sample per
+arm/horizon establishes no exact threshold, distribution, setup-free adoption or universal
+speedup. Folded storage stays larger (at1024:6611vs936bits). Logical in-memory cold costs,
+decoder/copy/ingress work and inclusive process timing are explicit in [the record](research/records/2026-10-14_THE_REOPENING_HORIZON_PAYS_FOR_ITS_COMPLETE_BOUNDARY_WORK.md).
+No production owner, old validation receipt or general capacity/default grade changed.

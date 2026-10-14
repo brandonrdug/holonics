@@ -1,0 +1,67 @@
+{
+  "status": "independently accepted single-run benchmark source/custody/parity/fairness/timing evidence; canonical seal authorized",
+  "canonical_parent": "bfced2ea56d6eee62a22041060d9f323c7c366d7",
+  "production_source_changes": false,
+  "science_paths": [],
+  "original_packet_INDEX": "07aaac20f57a5ea175d08dd7f0f68c22ff5f6211cc45846b26e8df12cf8a2b38",
+  "original_payloads": 54,
+  "base_inventory_sha256": "081db4116228b35c7a8493cfa199b5f1b1fa3199716b5d79275309bb7f717100",
+  "measurement_inventory_sha256": "5a7d0c6f2e1df4fe69be1dc93cf4d796370ea3ea03016a35fa3e84004fb8558e",
+  "inventory_extent": "accepted487 source/build/fixtures plus one snapshot-only public-API measurement bin,488 total; not compiler-input count",
+  "source_recipe": "all original487 Git blobs exactly parent; one source snapshot only inside evidence packet, no new canonical bin/Cargo/library owner",
+  "binary_sha256": "65530ce791d71058f38c649820977ce188a845aa2b99b99465eca4b8df1c6d66",
+  "binary_binding": "new Cargo artifact fresh:false, copied and hashed before all16 bounded arm runs; private custody retained",
+  "parity_pairs": 8,
+  "all_horizons": [
+    0,
+    1,
+    2,
+    5,
+    16,
+    64,
+    256,
+    1024
+  ],
+  "sample_scope": "one serial unoptimized host process per arm/horizon, alternating arm order; no repetitions/distribution/general oscillator/OS/GPU comparison",
+  "baseline": "both arms independently pay identical certified fold construction; immediate versus deferred reopening after that same-future close, not setup-free native-versus-new-fold adoption",
+  "measured_crossing": "last sampled deferred slower16; first sampled faster64; both primary+cold stage sums and full executed-process walls agree; no interpolated exact threshold or universal speedup",
+  "cold_scope": "in-memory logical ContinuingState capture/text/new Resident restore/reopen and own actual ingress; no disk/OS cold-cache/restart claim",
+  "all_folded_storage_larger": true,
+  "bits_at1024": {
+    "immediate": 936,
+    "deferred": 6611,
+    "difference": 5675
+  },
+  "cost_semantics": "setup/fork/deep decoder checks/copies/new source input+actual ingress included in named primary; cold separately counted; process wall includes remaining parity/output/termination; ExactWork/WorkRead are different scopes, not total native arithmetic",
+  "timing_semantics": "compile22947213646ns, horizon through last pair534689524ns; supervisor waits through runner termination including final hashes/receipts/reservation/output, runner-process wall23652883011ns. Supervisor own final emission and agent/model time excluded. Per-arm process timer ends after termination, before parent parsing/hash work.",
+  "no_new_Gate_or_law_regrade": true,
+  "reused_evidence": {
+    "original_boundary_packet": "research/records/receipts/2026-10-14-native-aeon-boundary-memory",
+    "original_boundary_packet_INDEX_sha256": "2dbba5dd421da7831549584126574ff8c6977e42d11ab819433c54af1f7703aa",
+    "canonical_association": "research/records/receipts/2026-10-14-aeon-boundary-canonical-integration/CANONICAL_ASSOCIATION.json",
+    "canonical_association_sha256": "ca073e427327cc38be2eed9fba9a39eb033a4d19c6a9e46b15aac6c411ccc045",
+    "existing_component_laws": {
+      "consumer": 9,
+      "numerical_memory": 6,
+      "legacy_globe": 8,
+      "required_Gate_doctests": 77
+    },
+    "canonical_matches_all_accepted_inventory": 487,
+    "not_compiler_input_count": true,
+    "older_missing_fixture_and_compile_failures": "Retained at original packet/history/native-missing-fixtures-v1 and history/consumer-compile-v1; not rewritten/copied/regraded",
+    "domain": "unloaded contactfree certified lattice; native retained identity/latent zero law in accepted public fixture",
+    "no_repeated_Gate_or_tests": true
+  },
+  "postflight_history": "factor sign parser error/correction retained, no measured source/factor string/result/timer changed",
+  "no_new_build_run_archive_push_cleanup": true,
+  "no_private_checkpoint_generated_payload_or_session_log_opened": true,
+  "independent_final_acceptance": {
+    "packet_INDEX": "07aaac20f57a5ea175d08dd7f0f68c22ff5f6211cc45846b26e8df12cf8a2b38",
+    "payloads": 54,
+    "measurement_inventory_sha256": "5a7d0c6f2e1df4fe69be1dc93cf4d796370ea3ea03016a35fa3e84004fb8558e",
+    "source_bin_sha256": "b4d6f4be764774e2fee6f21789ef53231f857819c9bd8a98ff43361c7bee1098",
+    "binary_sha256": "65530ce791d71058f38c649820977ce188a845aa2b99b99465eca4b8df1c6d66",
+    "conditions": "closed within eight-horizon same-paid-construction immediate/deferred reopening workflow",
+    "reviewer_no_jobs_or_edits": true
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "sha256": "65530ce791d71058f38c649820977ce188a845aa2b99b99465eca4b8df1c6d66",
+  "bytes": 21170672,
+  "build_path": "${WORKSPACE}/.local/coupled-probe-01a13886/aeon-cost-v1/target/debug/aeon_boundary_cost",
+  "executed_path": "${WORKSPACE}/.local/coupled-probe-01a13886/aeon-cost-v1/CUSTODY/aeon_boundary_cost",
+  "fresh": false,
+  "source_manifest_sha256": "5a7d0c6f2e1df4fe69be1dc93cf4d796370ea3ea03016a35fa3e84004fb8558e"
+}

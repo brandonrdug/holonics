@@ -1,0 +1,47 @@
+{
+  "canonical_base": "bfced2ea56d6eee62a22041060d9f323c7c366d7",
+  "source": "${WORKSPACE}/.local/coupled-probe-01a13886/aeon-cost-v1/source",
+  "target": "${WORKSPACE}/.local/coupled-probe-01a13886/aeon-cost-v1/target",
+  "source_manifest_sha256": "5a7d0c6f2e1df4fe69be1dc93cf4d796370ea3ea03016a35fa3e84004fb8558e",
+  "source_inventory_entries": 488,
+  "inventory_not_compilation_input_count": true,
+  "harness": "crates/holonics/src/bin/aeon_boundary_cost.rs",
+  "harness_sha256": "b4d6f4be764774e2fee6f21789ef53231f857819c9bd8a98ff43361c7bee1098",
+  "CPU_threads": 2,
+  "CPU_affinity": [
+    2,
+    3
+  ],
+  "resident_reservation_bytes": 4294967296,
+  "conservative_other_reservation_bytes": 4294967296,
+  "per_child_AS_bytes": 8589934592,
+  "compile_deadline_seconds": 120,
+  "horizon_deadline_seconds": 60,
+  "per_arm_deadline_seconds": 3,
+  "horizons": [
+    0,
+    1,
+    2,
+    5,
+    16,
+    64,
+    256,
+    1024
+  ],
+  "compile_projection": "largest prior accepted consumer complete command70280774883ns included compile+9controls; own prior changedwave compile39573518103ns; inferred compile120s ceiling, not certified exact per-unit upper",
+  "case_projection": "prior complete accepted fold control56149426ns includes3 quiet spans/cold paths; largest quiet5 costs878145ns. Larger native1024 projection is agent-inferred linear-work scale, plus commonfixture12ms, cold7ms; sixteen new arm cases fixed3s each within60s overall. No limitraise. Stop if a case exceeds3s; no retry at a larger bound.",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "baseline": "accepted same certified fold close, immediate reopen native vs deferred reopen boundary; both charge independently constructed common law; not a setup-free native-vs-newfold adoption crossover",
+  "consumer_agreement": "4d6b1b5707f743129f3b6ed56623c159",
+  "native_agreement": "dcda166e62f24b9a80558ee47114b336",
+  "Gate": "reused accepted unchanged081db4/currentcanonical inventory; no library law/source change",
+  "GPU_or_paid_runtime": false,
+  "target_custody": "detachedreflink of only own prior isolatedtarget for cached dependencies; no otherworker targets",
+  "source_recipe": "accepted487 canonicalinventory + one private publicAPIbin; no working scientific overrides"
+}

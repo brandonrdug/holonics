@@ -1,0 +1,11 @@
+{
+  "canonical_base": "bfced2ea56d6eee62a22041060d9f323c7c366d7",
+  "accepted_source_manifest_sha256": "081db4116228b35c7a8493cfa199b5f1b1fa3199716b5d79275309bb7f717100",
+  "accepted_inventory_entries": 487,
+  "all_inventory_matches_canonical": true,
+  "accepted_numerical6plus8_consumer9_Gate77_reused": true,
+  "no_Gate_replay": true,
+  "source_recipe": "materialize accepted inventory from retained canonical commit; add only private public-API measurement bin",
+  "copied_other_worker_targets": false,
+  "new_worktree": false
+}

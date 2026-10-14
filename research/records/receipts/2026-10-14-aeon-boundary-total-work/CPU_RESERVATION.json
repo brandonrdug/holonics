@@ -1,0 +1,17 @@
+{
+  "status": "released",
+  "threads": 2,
+  "affinity": [
+    2,
+    3
+  ],
+  "resident_reservation_bytes": 4294967296,
+  "per_child_AS_bytes": 8589934592,
+  "headroom_bytes": 10753409024,
+  "other_reservation_budget_bytes": 4294967296,
+  "native_consumer_coordination": [
+    "dcda166e62f24b9a80558ee47114b336",
+    "4d6b1b5707f743129f3b6ed56623c159"
+  ],
+  "GPU": false
+}

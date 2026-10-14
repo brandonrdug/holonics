@@ -1,0 +1,9 @@
+{
+  "scope": "postflight exterior factor-string verification only; no measured source/result/timer changed",
+  "initial_check": "failed to parse negative factor strings whose first prime had an even exponent: parser evaluated (-p)^k instead of applying minus to p^k",
+  "first_field": "MEASUREMENT.json/rows/6/deferred_minus_immediate_process_ns",
+  "correction": "strip leading sign before multiplying prime powers, then apply whole sign",
+  "measurement_cases_failed": 0,
+  "new_measurement_or_build": false,
+  "source_or_recorded_factor_strings_changed": false
+}

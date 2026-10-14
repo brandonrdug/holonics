@@ -1,0 +1,6 @@
+{
+  "exit": 0,
+  "runner_process_wall_ns": 23652883011,
+  "peak_runner_subtree_KiB": 1924772,
+  "boundary": "starts before runner creation and ends after runner process exits; includes runner final source/log binding and RESULT/reservation/output emission. Excludes this supervisor final resource serialization/output and agent/model time."
+}

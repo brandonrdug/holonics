@@ -1,0 +1,17 @@
+{
+  "original_boundary_packet": "research/records/receipts/2026-10-14-native-aeon-boundary-memory",
+  "original_boundary_packet_INDEX_sha256": "2dbba5dd421da7831549584126574ff8c6977e42d11ab819433c54af1f7703aa",
+  "canonical_association": "research/records/receipts/2026-10-14-aeon-boundary-canonical-integration/CANONICAL_ASSOCIATION.json",
+  "canonical_association_sha256": "ca073e427327cc38be2eed9fba9a39eb033a4d19c6a9e46b15aac6c411ccc045",
+  "existing_component_laws": {
+    "consumer": 9,
+    "numerical_memory": 6,
+    "legacy_globe": 8,
+    "required_Gate_doctests": 77
+  },
+  "canonical_matches_all_accepted_inventory": 487,
+  "not_compiler_input_count": true,
+  "older_missing_fixture_and_compile_failures": "Retained at original packet/history/native-missing-fixtures-v1 and history/consumer-compile-v1; not rewritten/copied/regraded",
+  "domain": "unloaded contactfree certified lattice; native retained identity/latent zero law in accepted public fixture",
+  "no_repeated_Gate_or_tests": true
+}
