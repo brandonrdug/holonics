@@ -542,6 +542,30 @@ impl Arrived {
         constitution: &Constitution,
         charts: &mut Charts,
     ) -> Result<Reread, HnnError> {
+        self.reread_owned(field, constitution, charts, false)
+            .map(|(read, _, _)| read)
+    }
+
+    /// The full precision candidate prices this SAME actual successor passage.
+    /// Its scratch population and algebraic work are counted before the Word is
+    /// dropped. Ordinary publication keeps its original unmeasured route.
+    fn reread_costed(
+        &self,
+        field: &Field,
+        constitution: &Constitution,
+        charts: &mut Charts,
+    ) -> Result<(ArrivedReading, u64, usize), HnnError> {
+        let (read, bits, products) = self.reread_owned(field, constitution, charts, true)?;
+        Ok((read.reading, bits, products))
+    }
+
+    fn reread_owned(
+        &self,
+        field: &Field,
+        constitution: &Constitution,
+        charts: &mut Charts,
+        costed: bool,
+    ) -> Result<(Reread, u64, usize), HnnError> {
         let ratio = self.comparison.ratio();
         let (word, against) = match &self.recorded {
             None => ratio.read_against_on(
@@ -571,21 +595,102 @@ impl Arrived {
                 // never refuses the re-read: where the ordinary read leaves its carrier, nothing is
                 // recorded.
                 #[cfg(test)]
-                if let Ok((_, ordinary)) = ratio.read_on(field, constitution, &mut charts.clone(), &self.opening) {
+                if let Ok((_, ordinary)) =
+                    ratio.read_on(field, constitution, &mut charts.clone(), &self.opening)
+                {
                     recorded_reread::record(constitution.commit(), wave.clone(), ordinary);
                 }
                 let against = ratio.against(constitution, &wave, self.comparison.targets())?;
                 (word, against)
             }
         };
-        Ok(Reread {
-            reading: if self.comparison.is_paired() {
-                self.comparison.read_paired(against.faces)?
-            } else {
-                self.comparison.read(constitution, against)?
+        let readings = word.operands().charts();
+        let (workspace_bits, products) = if costed {
+            // This temporary code covers the complete actual Word: its executed
+            // operands, carried transients and passage/balance populations. The
+            // code itself is materialized and charged too. It is neither retained
+            // history nor a rational-layout/RSS measurement, and never leaves
+            // this private numeric preview.
+            let scratch = format!("{word:?}");
+            let bytes = u64::try_from(scratch.len()).map_err(|_| HnnError::CountOverflow)?;
+            let scratch_bits = bytes.checked_mul(8).ok_or(HnnError::CountOverflow)?;
+            let workspace = scratch_bits
+                .checked_mul(2)
+                .and_then(|n| n.checked_add(charts.bits()))
+                .and_then(|n| n.checked_add(self.bits()))
+                .ok_or(HnnError::CountOverflow)?;
+            // Dense matrix applications are counted separately from scalar
+            // code/phase arithmetic. The call inventory is the actual native
+            // owner: element contrast/solve/passive/defect (four); contact right
+            // C/K, solve, D, defect, four split-energy forms, two split-bound
+            // forms and four before/after power forms (fifteen); resonator right,
+            // solve, D, defect, pump, six local energy forms, two bounds and four
+            // global power forms (eighteen). Optional absent calls only reduce it.
+            let dense = |width: usize, calls: usize| {
+                width
+                    .checked_mul(width)
+                    .and_then(|n| n.checked_mul(calls))
+                    .ok_or(HnnError::CountOverflow)
+            };
+            let mut tick_products = 0usize;
+            for ring in word.operands().rings() {
+                tick_products = tick_products
+                    .checked_add(dense(ring.width(), 4)?)
+                    .ok_or(HnnError::CountOverflow)?;
+            }
+            for contact in word.operands().contacts() {
+                tick_products = tick_products
+                    .checked_add(dense(contact.width(), 15)?)
+                    .ok_or(HnnError::CountOverflow)?;
+            }
+            for resonator in word.operands().resonators().iter().flatten() {
+                tick_products = tick_products
+                    .checked_add(dense(resonator.width(), 18)?)
+                    .ok_or(HnnError::CountOverflow)?;
+            }
+            let mut products = tick_products
+                .checked_mul(word.ticks())
+                .ok_or(HnnError::CountOverflow)?;
+            for chart in &readings {
+                let dense = chart
+                    .width
+                    .checked_mul(chart.width)
+                    .and_then(|n| n.checked_mul(chart.width))
+                    .and_then(|n| n.checked_mul(6))
+                    .and_then(|n| n.checked_mul(usize::try_from(chart.steps).ok()?.checked_add(1)?))
+                    .ok_or(HnnError::CountOverflow)?;
+                products = products.checked_add(dense).ok_or(HnnError::CountOverflow)?;
+            }
+            for resonator in word.operands().resonators().iter().flatten() {
+                for chart in resonator.charts() {
+                    let dense = resonator
+                        .width()
+                        .checked_mul(resonator.width())
+                        .and_then(|n| n.checked_mul(resonator.width()))
+                        .and_then(|n| n.checked_mul(6))
+                        .and_then(|n| {
+                            n.checked_mul(usize::try_from(chart.steps).ok()?.checked_add(1)?)
+                        })
+                        .ok_or(HnnError::CountOverflow)?;
+                    products = products.checked_add(dense).ok_or(HnnError::CountOverflow)?;
+                }
+            }
+            (workspace, products)
+        } else {
+            (0, 0)
+        };
+        Ok((
+            Reread {
+                reading: if self.comparison.is_paired() {
+                    self.comparison.read_paired(against.faces)?
+                } else {
+                    self.comparison.read(constitution, against)?
+                },
+                readings,
             },
-            readings: word.operands().charts(),
-        })
+            workspace_bits,
+            products,
+        ))
     }
 
     /// The arrived targets' code length at a constitution under its receiver's population (ruling

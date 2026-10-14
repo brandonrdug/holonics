@@ -1,0 +1,30 @@
+--- a/tools/gate.sh
++++ b/tools/gate.sh
+@@ -8,6 +8,27 @@
+ # 1 was `cargo check` alone, and until October 5 the doctests outside `hnn` were filtered out. Run
+ # from the repository root; CARGO_TARGET_DIR should be the worktree's own.
+ set -u -o pipefail
++# These are actual include_str! inputs of the all-targets check. Isolated source
++# freezes query this SAME declaration, include the files and bind their hashes;
++# an omitted fixture refuses before compilation rather than consuming a Gate.
++source_fixtures=(
++  docs/THE_MACHINE.md
++  research/records/receipts/source-observer-20261007/affine-witness.tsv
++)
++if [[ ${1:-} == fixture-paths ]]; then
++  printf '%s\n' "${source_fixtures[@]}"
++  exit 0
++fi
++missing=0
++for fixture in "${source_fixtures[@]}"; do
++  if [[ ! -f "$fixture" ]]; then
++    printf 'gate source-fixtures: missing %s\n' "$fixture" >&2
++    missing=1
++  fi
++done
++if (( missing )); then exit 66; fi
++printf 'gate source-fixtures: ok\n'
++if [[ ${1:-} == fixture-preflight ]]; then exit 0; fi
+ status=0
+ run() { local name=$1; shift; local start; start=$(date +%s%3N)
+   if "$@"; then printf 'gate %s: ok (%s ms)\n' "$name" "$(( $(date +%s%3N) - start ))"

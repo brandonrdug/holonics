@@ -1,0 +1,22 @@
+{
+  "base": "b61192f82a8e746c3efdeef2a197c791efe694cd",
+  "log_sha256": "6928122eabeec001ab8075ab218f50a3098e1be68ee5f31cc4dfcee8219bbca6",
+  "source_unchanged": true,
+  "status": "original numerical FAILED 0PASS1FAIL; no source mutation/timeout/budget failure",
+  "executed_prefix": "first published arm only: same existing two prelude returns; actual0..4 joint emission; complete independent returned section; precision Hold plus unchanged source/current/carry/handles assertions; second arm/later codec/later conduct not executed",
+  "Hold": "AmbiguousPrice",
+  "FineHeld_phase": "105543481186237/140737488355328",
+  "NativeHeld_phase": "1649064079835/2199023255552",
+  "FineHeld_minus_NativeHeld_phase": "3380076797/140737488355328",
+  "FineHeld_retained_bits": 7872,
+  "NativeHeld_retained_bits": 7948,
+  "countertrade": "fine held price and bits lower, exact phase higher; partial-order winner absent",
+  "binary": {
+    "original_path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision/v2/target/debug/deps/generated_receiving_precision-b51538e18f5f3ada",
+    "retained_path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-continuation-01a130a8/precision-generation/combined-v1/binary-custody/generated_receiving_precision-b51538e18f5f3ada",
+    "bytes": 234416064,
+    "sha256": "01a025bc3b049125434d78672d7613801b7f1d3e0e6c6e1b9168c4b1cdefaf10"
+  },
+  "Gate": "not launched",
+  "old_standalone_seals": "unchanged accepted original scopes"
+}

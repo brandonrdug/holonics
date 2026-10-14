@@ -1,0 +1,207 @@
+[
+  {
+    "path": "GATE_FIXTURE_PREFLIGHT.patch",
+    "size": 1179,
+    "sha256": "3f86c6431345d5ef8d8a7f4cfb6426180cc18a4cdb4cc875adaf6aff244605e3"
+  },
+  {
+    "path": "ORIGINAL_BINDINGS.json",
+    "size": 8412,
+    "sha256": "3c71f438e29015230d374ece558771e410aca55da38cee9a0c108061c419cb7d"
+  },
+  {
+    "path": "OWNED_SOURCE.patch",
+    "size": 102120,
+    "sha256": "a793e2bf761782ed94026a902096b8269df9f5a0455a4a68eb17f2b85c18703e"
+  },
+  {
+    "path": "README.md",
+    "size": 2589,
+    "sha256": "bbf6f32db964c5030e25439ee1cc315160ef2094b2ba74d602c4f3558b224c0d"
+  },
+  {
+    "path": "REVIEW_SCOPE.json",
+    "size": 2986,
+    "sha256": "1a1f2221be78b3d135d91160bc983322e11952b0d2e5f3fa451ff1197c71d8ec"
+  },
+  {
+    "path": "SOURCE_RECIPE.json",
+    "size": 1363,
+    "sha256": "3a0ff060a3f201affaf2c2c7ef26f4747001f3da56b7560cf6e1ec860ce9cacd"
+  },
+  {
+    "path": "VERIFIED_SOURCE.json",
+    "size": 114375,
+    "sha256": "3627f51e84f54de31ddee91c00d64c13bd5cbd6b8bf144ea28a74ca5f675fce1"
+  },
+  {
+    "path": "combined-v1/CONFIG.json",
+    "size": 57262,
+    "sha256": "d6176d118054edbecdf898cf03f344c2e141622c2e49d3b3a9b1ee025acf097f"
+  },
+  {
+    "path": "combined-v1/FIRST_FAILURE.json",
+    "size": 1498,
+    "sha256": "560e75b8d72e037e998c48e72fcfdac719dabb2224f8e9b09124f71c6d40b410"
+  },
+  {
+    "path": "combined-v1/RESULT.json",
+    "size": 2215,
+    "sha256": "59227d1a7c943c47889ee47b522e97c6b7d6437a2924de7fe2880de2f1544b1c"
+  },
+  {
+    "path": "combined-v1/check.log",
+    "size": 15224,
+    "sha256": "6928122eabeec001ab8075ab218f50a3098e1be68ee5f31cc4dfcee8219bbca6"
+  },
+  {
+    "path": "combined-v1/run.py",
+    "size": 4250,
+    "sha256": "37a76a166eb3db7098327f454a2e8b14c7021f0b162911f0947d732c8fbce22e"
+  },
+  {
+    "path": "freeze.py",
+    "size": 1487,
+    "sha256": "d7aa6466d4ff839afd4d9a11b916110faf146c8a0d058b5d530f099a2f4d4bb9"
+  },
+  {
+    "path": "full-gate-v3/CONFIG.json",
+    "size": 58564,
+    "sha256": "1da2ad36370cd4b7864f44b6e40cdcfce754bcbd7335c40c0d1b31a0ff523064"
+  },
+  {
+    "path": "full-gate-v3/RESULT.json",
+    "size": 2883,
+    "sha256": "fb5adc3933c2ffed8991149e4950bab7aa0718680e8e9a4b2e44e6d927e93e55"
+  },
+  {
+    "path": "full-gate-v3/check.log",
+    "size": 1618261,
+    "sha256": "bdb54aff08e581b855d53653ffcfb14d00ca045e7883a88bcf78498edb481e04"
+  },
+  {
+    "path": "full-gate-v3/run.py",
+    "size": 4250,
+    "sha256": "37a76a166eb3db7098327f454a2e8b14c7021f0b162911f0947d732c8fbce22e"
+  },
+  {
+    "path": "full-gate-v4/CONFIG.json",
+    "size": 59800,
+    "sha256": "e1a82013cd6581a6515e2d4b2951ebb42ab92da864d34a2ac2226d82fa748568"
+  },
+  {
+    "path": "full-gate-v4/FIXTURE_PREFLIGHT.json",
+    "size": 915,
+    "sha256": "efa8958cb00656cb786cd03beaf8324fc6544a4dcbfde9d694aa6750e4f02435"
+  },
+  {
+    "path": "full-gate-v4/RESULT.json",
+    "size": 4329,
+    "sha256": "512c8f88173be3db2aded247a2942c3156fc70f6891465f234f9ef8e86fe5925"
+  },
+  {
+    "path": "full-gate-v4/check.log",
+    "size": 1714328,
+    "sha256": "46dd0ff15ea3e8cbc71ba783eae075995170b232d3367f21511cb421e29767d8"
+  },
+  {
+    "path": "full-gate-v4/run.py",
+    "size": 4553,
+    "sha256": "e18707b15931ec53dbf8953d87ca6dc193ab40e24d27804b2e96104d9d5c0a6f"
+  },
+  {
+    "path": "full-native-v1/BINARY.json",
+    "size": 429,
+    "sha256": "a9eb2733e9e098f452599d454d1c9978bd81fddd87101723c281dc0f9604b6f7"
+  },
+  {
+    "path": "full-native-v1/CONFIG.json",
+    "size": 58594,
+    "sha256": "da948e0830930ad1a764c5229c403a221ef9d634b42b823788a58d28441c08d8"
+  },
+  {
+    "path": "full-native-v1/OWNED_SOURCE.patch",
+    "size": 91210,
+    "sha256": "2f4501c40fce1057f8b5d888a2b9b14847805a23b71e06b7062ec0e9bf413f25"
+  },
+  {
+    "path": "full-native-v1/POST_RUN_REVIEW.json",
+    "size": 631,
+    "sha256": "7c8dcae5ab40b7d6e852251162dff5eaedf8b0bcf372519a092f2ec58784c4cd"
+  },
+  {
+    "path": "full-native-v1/RESULT.json",
+    "size": 3443,
+    "sha256": "ce8c72c916eca3d8b648737066c3070ccccf1a5dd43effff7ea9c441bb278a5a"
+  },
+  {
+    "path": "full-native-v1/check.log",
+    "size": 40217,
+    "sha256": "ea57d9827d4c7cfcb2fc026977080af720fbb475b381e5cba00aa05b41e0801b"
+  },
+  {
+    "path": "full-native-v1/run.py",
+    "size": 4250,
+    "sha256": "37a76a166eb3db7098327f454a2e8b14c7021f0b162911f0947d732c8fbce22e"
+  },
+  {
+    "path": "full-native-v2/CONFIG.json",
+    "size": 59250,
+    "sha256": "6fbba6d0371587b7a279608bf0b6a93765cb1a55c939e4a9158703637487c51e"
+  },
+  {
+    "path": "full-native-v2/OWNED_SOURCE.patch",
+    "size": 102405,
+    "sha256": "056511e08f4b2eaed227542019d37b9c31127daa6591a30c2d3a8a7a48eff3e4"
+  },
+  {
+    "path": "full-native-v2/RESULT.json",
+    "size": 3678,
+    "sha256": "ebc44d3dfe6fe84d26e8c228436a683341a20a4a9c0aa42980e6aaa9fe251cd9"
+  },
+  {
+    "path": "full-native-v2/TEST_COMPILE_FAILURE.json",
+    "size": 475,
+    "sha256": "3dff69fe2258eba098ac61f12c0ee1902fdd9d0048cc3001a7d2c6fdbbc79863"
+  },
+  {
+    "path": "full-native-v2/check.log",
+    "size": 10069,
+    "sha256": "83abe5f7d652c1cc677ededea3292187e43be1d6ccbb69e5f11b653dc09c827a"
+  },
+  {
+    "path": "full-native-v2/run.py",
+    "size": 4250,
+    "sha256": "37a76a166eb3db7098327f454a2e8b14c7021f0b162911f0947d732c8fbce22e"
+  },
+  {
+    "path": "full-native-v3/BINARIES.json",
+    "size": 983,
+    "sha256": "4c015406d1a07ad160ded0b868bf4e7c44397da889e23cce2a598cc37dabba6c"
+  },
+  {
+    "path": "full-native-v3/CONFIG.json",
+    "size": 59253,
+    "sha256": "0c17401dd3733a968f27857194ba03d6891e6af36170558b983c0e5644e6be8a"
+  },
+  {
+    "path": "full-native-v3/OWNED_SOURCE.patch",
+    "size": 102120,
+    "sha256": "a793e2bf761782ed94026a902096b8269df9f5a0455a4a68eb17f2b85c18703e"
+  },
+  {
+    "path": "full-native-v3/RESULT.json",
+    "size": 4001,
+    "sha256": "2b55a14c529e963e7b4b0a11744378eec378e3cf2bda75e1dbc25fe8beb4daf1"
+  },
+  {
+    "path": "full-native-v3/check.log",
+    "size": 89740,
+    "sha256": "f32d3c3c24612af9c413f1996309727aa8e9f9f10d640620abca347325fb3ed3"
+  },
+  {
+    "path": "full-native-v3/run.py",
+    "size": 4250,
+    "sha256": "37a76a166eb3db7098327f454a2e8b14c7021f0b162911f0947d732c8fbce22e"
+  }
+]

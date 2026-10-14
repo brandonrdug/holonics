@@ -1,0 +1,121 @@
+{
+  "canonical_parent": "13010f666dd6b177404be6db8a7b1e0a045bca94",
+  "original41_INDEX": "ae37ffdef897a50e85b3ae05350149811a2cb199876494db74660d2e2748a314",
+  "science_patch_sha256": "a793e2bf761782ed94026a902096b8269df9f5a0455a4a68eb17f2b85c18703e",
+  "seven_science_hashes": {
+    "crates/holonics/src/hnn/constitution.rs": "9ac6fbb2b9cce4cee9335a93331cc498f42b94ab68dacc7f901c67e6f4b3add4",
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "ba938832d843123a6cd38a97c3d38a09f1eec38dab6bb6d8ad467da88ac65c8a",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": "015c74a1ae884bf382edee1b7f3f66e50f7d64f0264f45e78bc93584e64206f5",
+    "crates/holonics/src/hnn/constitution/coarsening/action/full.rs": "c3dc747e782c90346a83bc1b0393825743b20fbe702bf49e895fed45254a0b06",
+    "crates/holonics/src/hnn/reference.rs": "f4ff8a2555f0a30d1600e5c870503f4442df954c0006d825ff42bd604f0610d8",
+    "crates/holonics/src/hnn/reference/precision.rs": "3b62bef098a4e6f945f7eaed7dbfa0d800f7837a8b95fa839c330109228d2b82",
+    "crates/holonics/tests/generated_receiving_precision.rs": "e93df1407c252b457b9cb40e2588df27a82083619803a61d8b7f7a12f0e8208c"
+  },
+  "reviewed_gate_tooling_patch_sha256": "3f86c6431345d5ef8d8a7f4cfb6426180cc18a4cdb4cc875adaf6aff244605e3",
+  "reviewed_gate_tooling_hash": {
+    "tools/gate.sh": "a27896c12a751177fb1c77fb2f0061c096c95dc68dd7f46e617d430f357605da"
+  },
+  "gate_executable_mode_preserved": "100755",
+  "VERIFIED_SOURCE_sha256": "3627f51e84f54de31ddee91c00d64c13bd5cbd6b8bf144ea28a74ca5f675fce1",
+  "conservative_source_inventories": {
+    "native": 470,
+    "Gate": 472,
+    "inventory_not_unique_compile_count": true
+  },
+  "required_unchanged_committed_fixture_hashes": {
+    "docs/THE_MACHINE.md": {
+      "sha256": "75c69782c93a508c7758af0ad184003d441a57521ee630dca5d8e650988bacdf",
+      "size": 77183,
+      "revision": "13010f666dd6b177404be6db8a7b1e0a045bca94"
+    },
+    "research/records/receipts/source-observer-20261007/affine-witness.tsv": {
+      "sha256": "f4e0e4af6303a5d9fdc361fc8309194bc3387afbd20aa8fb434e7f668c4059ea",
+      "size": 1124,
+      "revision": "13010f666dd6b177404be6db8a7b1e0a045bca94"
+    }
+  },
+  "all_Rust_Toml_lock_equal_native_v3_Gate_v4": true,
+  "original_public_artifact_bindings_verified": 33,
+  "retained_actual_post_run_binaries": [
+    {
+      "test": "generated_receiving_precision.rs",
+      "original_path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision/v2/target/debug/deps/generated_receiving_precision-b51538e18f5f3ada",
+      "retained_path": ".local/athena-continuation-01a130a8/precision-generation/full-native-v3/binary-custody/generated_receiving_precision-b51538e18f5f3ada",
+      "sha256": "3eea79cab6eb0151f2e9bfee7d40c0dab874b2496b040b7ba4ed4caf6277b716",
+      "size": 237130624
+    },
+    {
+      "test": "certified_receiving_precision.rs",
+      "original_path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision/v2/target/debug/deps/certified_receiving_precision-aceb9e993d0fd035",
+      "retained_path": ".local/athena-continuation-01a130a8/precision-generation/full-native-v3/binary-custody/certified_receiving_precision-aceb9e993d0fd035",
+      "sha256": "4ac294d62a29c4a0c760973971c08379be4b78f64b87fb8a486f2f63e1b8bec3",
+      "size": 237031440
+    }
+  ],
+  "native_controls": {
+    "new_full_comparison": 2,
+    "legacy_R_only": 2
+  },
+  "native_wall_ns": 9108527716,
+  "native_peak_bytes": 899129344,
+  "Gate_partition": {
+    "overall_v3_status": "FAILED retained, workspace/lints missing two fixtures",
+    "v3_doctests": 77,
+    "v3_original_log": "bdb54aff08e581b855d53653ffcfb14d00ca045e7883a88bcf78498edb481e04",
+    "v4_workspace_alltargets_guard_lints": "PASS",
+    "v4_original_log": "46dd0ff15ea3e8cbc71ba783eae075995170b232d3367f21511cb421e29767d8",
+    "all_same_Rust": true,
+    "doctests_rerun": false
+  },
+  "Gate_v4_wall_ns": 48394213424,
+  "Gate_v4_peak_bytes": 3101954048,
+  "threads": 2,
+  "fixed_deadline_seconds": 180,
+  "ceiling_bytes": 8589934592,
+  "all_memory_events_zero": true,
+  "existing_independent_acceptance": "2026-10-14T10:54:09Z; exact source41payloads and source-proven Gate partition accepted, no remaining defect in scope; no new review",
+  "actual_sequence": {
+    "returned_sections": 4,
+    "full_publications": 3,
+    "codec_publications_after_install": 2,
+    "held_only_publications": 1,
+    "landmark_passed": [
+      8,
+      12,
+      16,
+      20
+    ],
+    "population_cells": [
+      8,
+      12,
+      16,
+      20
+    ],
+    "other_native_material_changed_at_each_publication": true,
+    "fourth_Hold_preserved": true,
+    "later_whole_conduct_changed_vs_withheld": true
+  },
+  "scientific_scope": "ordinary exact unrecorded Anchor complete original reached Deposit; all native/tree/population updates, actual R inside joint certificate/pass two, full actual successor price, common atomic publication and original staged refusal preservation",
+  "phase_choice": "unchanged receiver phase admission; full entry unique cheaper complete code+description price; explicitly R-only method keeps stricter Pareto choice",
+  "prior_choice": "held-only admitted candidate legal without fabricated prior certificate; actual moving prior still needs admissible held foil/common prior decision",
+  "historical_pending_stamps": "original indexed producer metadata retained; terminal acceptance bound here",
+  "failed_and_intermediate_history_retained": [
+    "combined-v1 R-only AmbiguousPrice",
+    "full-native-v1 branch-limited PASS",
+    "full-native-v2 test-compile failure",
+    "prepared/unrun Gate-v2",
+    "Gate-v3 failed missing fixtures with doc77 PASS"
+  ],
+  "active_stream_Reference_additions_and_generation_working_files_excluded": true,
+  "working_source_or_shared_docs_written": false,
+  "new_native_doc_validation_push_worktree_or_cleanup": false,
+  "excluded": [
+    "later actual-ingress post-codec consumer",
+    "all-family finite-ray/#62 theorem",
+    "feedback-codec derivative",
+    "recorded/J/E/World/GPU",
+    "full generating cold",
+    "whole-library/current union",
+    "useful/class improvement/performance/default precision"
+  ]
+}

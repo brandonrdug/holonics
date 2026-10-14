@@ -1,0 +1,73 @@
+{
+  "status": "native controls and required Gate partition COMPLETE; independent exact package review/integration pending",
+  "base": "13010f666dd6b177404be6db8a7b1e0a045bca94",
+  "scientific_paths": [
+    "crates/holonics/src/hnn/constitution.rs",
+    "crates/holonics/src/hnn/constitution/coarsening.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action/full.rs",
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/precision.rs",
+    "crates/holonics/tests/generated_receiving_precision.rs"
+  ],
+  "tooling_path": "tools/gate.sh",
+  "native_controls": [
+    "full_precision_refusal_keeps_the_original_staged_full_deposit_usable",
+    "generated_actual_return_keeps_full_learning_through_certified_precision"
+  ],
+  "legacy_regressions": [
+    "an_issued_non_native_endpoint_is_certified_published_and_read_later",
+    "a_coarse_actual_ray_refuses_while_native_and_real_handles_remain_usable"
+  ],
+  "actual_sequence": {
+    "returned_sections": 4,
+    "full_publications": 3,
+    "codec_publications_after_install": 2,
+    "held_only_publications": 1,
+    "landmark_passed": [
+      8,
+      12,
+      16,
+      20
+    ],
+    "population_cells": [
+      8,
+      12,
+      16,
+      20
+    ],
+    "other_native_material_changed_at_each_publication": true,
+    "fourth_Hold_preserved": true,
+    "later_whole_conduct_changed_vs_withheld": true
+  },
+  "Gate": {
+    "v3_status": "FAILED workspace/lints for missing fixtures; all77docs PASS",
+    "v4_status": "PASS workspace/alltargets and required guard-lints only",
+    "partition_association": "all Rust bytes identical; two exact committed include_str fixtures + tooling preflight; doc77 not rerun"
+  },
+  "preserved_history": {
+    "combined_v1": "FAILED receiving-only AmbiguousPrice",
+    "unrun_R_only_v2": "uncompiled/unexecuted source retained privately",
+    "full_native_v1": "PASS2 at earlier branch/accounting source; actual2pub2Hold, not final source",
+    "full_native_v2": "FAILED test compile, zero numerical controls",
+    "Gate_v2": "prepared/unrun",
+    "full_Gate_v3": "FAILED fixture preparation, doc77 passed"
+  },
+  "claims": [
+    "ordinary exact unrecorded Anchor full original-comparison publication",
+    "actual R endpoint/Map-plus-carry certificate and inherited ordinary other-family selector",
+    "all reached tree/population/native steps retained",
+    "same actual full successor reread + atomic common ledger/publication",
+    "held-only candidate admitted without fabricated prior certificate",
+    "source/current/primal carry/stage preservation on refusal"
+  ],
+  "exclusions": [
+    "all-family native finite-ray/#62 theorem",
+    "feedback-codec derivative",
+    "recorded/active J/E/World/CUDA",
+    "full generating cold/whole library",
+    "useful output/class improvement",
+    "performance/default precision policy",
+    "later independent generation-worker stream controls"
+  ]
+}

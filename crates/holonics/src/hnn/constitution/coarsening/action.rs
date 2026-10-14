@@ -5,6 +5,9 @@ use super::*;
 use crate::hnn::port::Issuer;
 use crate::ratio::integer;
 
+mod full;
+pub(in crate::hnn::constitution) use full::FullPrecisionEndpoint;
+
 /// Private numerical descriptor. It is installed only after the complete native
 /// successor, at its declared raw receiving units. It cannot issue a comparison.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]

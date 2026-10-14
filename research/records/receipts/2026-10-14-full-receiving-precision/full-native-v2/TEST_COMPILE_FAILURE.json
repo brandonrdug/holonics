@@ -1,0 +1,12 @@
+{
+  "status": "failed test compile; library compiled; 0 numerical tests executed",
+  "errors": [
+    "u64 population cell count + usize step count",
+    "PortPopulation.families returns usize, not Iterator"
+  ],
+  "log_sha256": "83abe5f7d652c1cc677ededea3292187e43be1d6ccbb69e5f11b653dc09c827a",
+  "failed_source_preserved": true,
+  "no_v2_binary_invoked": true,
+  "Gate_v2_unrun": true,
+  "next_delta": "TEST ONLY checked count conversion + actual PortPopulation.reading"
+}

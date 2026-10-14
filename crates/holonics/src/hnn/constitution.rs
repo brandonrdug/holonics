@@ -7352,6 +7352,17 @@ impl Constitution {
         eta: &Rat,
         prior: PriorStep,
     ) -> Result<(ExactRatMatrix, ExactRatMatrix, Rat, Rat, Rat, (Rat, Rat), Rat, Option<PriorMove>), HnnError> {
+        self.preview_receiving_map_delta_with_precision(producer, candidate, eta, prior, None)
+    }
+
+    fn preview_receiving_map_delta_with_precision(
+        &self,
+        producer: &Constitution,
+        candidate: &LinearCandidateInput<'_>,
+        eta: &Rat,
+        prior: PriorStep,
+        precision: Option<&coarsening::FullPrecisionEndpoint>,
+    ) -> Result<(ExactRatMatrix, ExactRatMatrix, Rat, Rat, Rat, (Rat, Rat), Rat, Option<PriorMove>), HnnError> {
         let (locus, kind, prepared, samples, staged, terms) = candidate;
         let LinearLocus::Receiving(ring) = kind else {
             return Err(HnnError::Unadmitted {
@@ -7378,7 +7389,10 @@ impl Constitution {
         let mut at = Option::clone(*staged).ok_or(HnnError::Unadmitted {
             reason: "a finite receiving candidate retains its pass-one staged budgeted carry",
         })?;
-        let (candidate_law, chart_reading) = prepared.native_successor(
+        if let Some(precision) = precision {
+            precision.native_successor_work(prepared, *kind, samples.len(), terms, prior)?;
+        }
+        let (mut candidate_law, chart_reading) = prepared.native_successor(
             eta,
             &mut at,
             *kind,
@@ -7386,6 +7400,10 @@ impl Constitution {
             terms,
             prior,
         )?;
+        if let Some(precision) = precision {
+            precision.native_chart_reading(&chart_reading)?;
+            precision.reexpress(&mut candidate_law, *kind, eta, false)?;
+        }
         let endpoint = candidate_law.map().clone();
         if (endpoint.rows(), endpoint.columns()) != (baseline.rows(), baseline.columns()) {
             return Err(HnnError::Shape {
@@ -7416,7 +7434,11 @@ impl Constitution {
             reason: "a finite receiving-map candidate has a bounded odometer alignment defect",
         })?;
         let robust_alignment = if alignment > defect { alignment - defect } else { Rat::zero() };
-        let covector = oscillation.max(Rat::one());
+        let covector = if precision.is_some() {
+            let actual = samples.iter().flat_map(|sample| sample.covector.iter()
+                .map(move |g| sample.weight.abs() * g.abs())).max().unwrap_or_else(Rat::zero);
+            oscillation.max(Rat::one()).max(actual)
+        } else { oscillation.max(Rat::one()) };
         let (unit_one, unit_infinity) = ceilings(&schur_norms(&unit));
         let delta_unit_norm = ceiling(&spectral_norm(unit.rows(), unit.columns(), unit.entries()));
         // `readout_base + eta * endpoint_norm(Delta_R/eta)` is the triangle bound
@@ -7442,6 +7464,7 @@ impl Constitution {
         source: StepSource<'_>,
         deposit: &Deposit,
         prior: PriorStep,
+        precision: Option<&coarsening::FullPrecisionEndpoint>,
     ) -> Result<Result<CertifiedSteps, DeclaredStepRefusal>, HnnError> {
         /// A normal law's readings at the certificate's faces: its alignment at its floor, its
         /// covector scale, feature moves and unit step's Schur norms at their ceilings, and (the
@@ -8300,7 +8323,69 @@ impl Constitution {
                             });
                         }
                     }
+                    if let Some(precision) = precision {
+                        // Exact full-deposit scope: only R's numerical endpoint is
+                        // re-expressed. Every other native family remains in the
+                        // SAME certificate, whose mixed gains read this actual R.
+                        let mut changed_exponent = false;
+                        for candidate in linear {
+                            let (locus, kind, _, _, _, _) = candidate;
+                            if *kind != LinearLocus::Receiving(precision.ring()) { continue; }
+                            let key = (*locus, Family::Map);
+                            let Some(index) = place.get(&key).copied() else { continue; };
+                            let Some(current) = steps[index].as_ref() else { continue; };
+                            let eta = current.step.clone();
+                            let prior_curvature = current.curvature.clone();
+                            let (delta, _, alignment, covector, moves, unit, norm, _) =
+                                self.preview_receiving_map_delta_with_precision(
+                                    deposit.producer_material(), candidate, &eta, prior, Some(precision),
+                                )?;
+                            let alignment = floor(&alignment);
+                            let covector = ceiling(&covector);
+                            let actual_null = delta.entries().iter().all(Rat::is_zero);
+                            if actual_null {
+                                if &eta * &covector > Rat::one() {
+                                    steps[index] = Some(current.halved());
+                                    changed_exponent = true;
+                                } else {
+                                    steps[index] = Some(CertifiedStep {
+                                        exponent: current.exponent, step: eta,
+                                        alignment: Rat::zero(), curvature: Rat::zero(),
+                                        covector: covector.clone(),
+                                    });
+                                }
+                                actual_linear_faces.borrow_mut().insert(key, LinearFace {
+                                    kind: *kind, alignment: Rat::zero(), covector,
+                                    moves: Rat::zero(), unit: (Rat::zero(), Rat::zero()), norm: Rat::zero(),
+                                });
+                            } else {
+                                let Some(mut replacement) = CertifiedStep::certify(
+                                    &alignment, &Rat::zero(), &covector,
+                                )? else {
+                                    return Err(HnnError::Unadmitted {
+                                        reason: "the full precision candidate has positive actual receiving-map alignment",
+                                    });
+                                };
+                                if replacement.step > eta {
+                                    replacement.step = eta.clone(); replacement.exponent = current.exponent;
+                                }
+                                if replacement.step != eta {
+                                    changed_exponent = true;
+                                } else { replacement.curvature = prior_curvature; }
+                                steps[index] = Some(replacement);
+                                actual_linear_faces.borrow_mut().insert(key, LinearFace {
+                                    kind: *kind, alignment, covector, moves, unit, norm,
+                                });
+                            }
+                            actual_receiver_deltas.insert(*locus, delta);
+                        }
+                        if changed_exponent { continue; }
+                        precision.certificate_pass(parts.len())?;
+                    }
                     let read = reading(&steps)?;
+                    if let Some(precision) = precision {
+                        precision.certificate_values(&read, &steps)?;
+                    }
                     // Each family's own certificate at the rays' ends: a step it no longer admits
                     // is halved.
                     let mut changed = false;
@@ -8610,12 +8695,23 @@ impl Constitution {
         loaded: Option<&crate::hnn::word::finite_gain::FiniteContactSpans>,
         prior: PriorStep,
     ) -> Result<(Self, DepositReading), HnnError> {
+        self.within_budget_with_precision(deposit, retained, loaded, prior, None)
+    }
+
+    fn within_budget_with_precision(
+        &self,
+        deposit: &Deposit,
+        retained: &BTreeSet<Locus>,
+        loaded: Option<&crate::hnn::word::finite_gain::FiniteContactSpans>,
+        prior: PriorStep,
+        precision: Option<&coarsening::FullPrecisionEndpoint>,
+    ) -> Result<(Self, DepositReading), HnnError> {
         let robust = deposit
             .joint_uncertainties()
             .values()
             .any(|bound| bound.epsilon.iter().any(|radius| !radius.is_zero()));
         let attempt = |base: &Self| {
-            base.deposited_in(deposit, retained, loaded, DepositMode::Certified, prior)?
+            base.deposited_in_with_precision(deposit, retained, loaded, DepositMode::Certified, prior, precision)?
                 .published()
         };
         let (mut next, mut reading) = attempt(self)?;
@@ -8644,6 +8740,11 @@ impl Constitution {
         moves.extend(taken);
         let bits = reduced.bits_within(retained);
         if bits <= self.budget {
+            if precision.is_some() && reduced != next {
+                return Err(HnnError::Unadmitted {
+                    reason: "a full precision budget answer cannot reuse a candidate changed after certification and pricing",
+                });
+            }
             if robust && !same_joint_raw_material(&next, &reduced, deposit)? {
                 return Err(HnnError::Unadmitted {
                     reason: "a finite joint candidate is refused when successor forgetting changes its certified R/C/K/D ray",
@@ -9035,7 +9136,18 @@ impl Constitution {
         mode: DepositMode<'_>, prior: PriorStep)
         -> Result<DepositOutcome,HnnError>
     {
-        coarsening::admit_standard_deposit(self, deposit)?;
+        self.deposited_in_with_precision(deposit, retained, loaded, mode, prior, None)
+    }
+
+    fn deposited_in_with_precision(&self, deposit:&Deposit, retained:&BTreeSet<Locus>,
+        loaded:Option<&crate::hnn::word::finite_gain::FiniteContactSpans>,
+        mode: DepositMode<'_>, prior: PriorStep,
+        precision: Option<&coarsening::FullPrecisionEndpoint>)
+        -> Result<DepositOutcome,HnnError>
+    {
+        if let Some(precision) = precision {
+            precision.admit_original(self, deposit, loaded, mode)?;
+        } else { coarsening::admit_standard_deposit(self, deposit)?; }
         // The displacements the commit holds (the contact cut's change), when the loaded witness
         // carries them: the held-state energy certificate reads them (F9).
         let held: Option<Vec<Vec<Rat>>> =
@@ -9145,6 +9257,7 @@ impl Constitution {
         if let Some((_, refusal)) = first {
             return Err(refusal);
         }
+        if let Some(precision) = precision { precision.prepared(self, deposit, &ready)?; }
         // The certificate reads every prepared step at once.
         let (certified, joint, pumped, loaded, mut actual_factor_deltas, mut actual_receiver_deltas) = {
             let linear: Vec<LinearCandidateInput<'_>> = regions
@@ -9196,6 +9309,7 @@ impl Constitution {
                 source,
                 deposit,
                 prior,
+                precision,
             )? {
                 Ok(steps) => steps,
                 Err(refusal) => return Ok(DepositOutcome::Refused(refusal)),
@@ -9321,6 +9435,7 @@ impl Constitution {
                     region,
                     &certified,
                     prior,
+                    precision,
                 )
                 .map(|at| (locus, carries, at))
             })
@@ -9336,6 +9451,9 @@ impl Constitution {
         }
         if let Some((_, refusal)) = refusals.into_iter().min_by_key(|(index, _)| *index) {
             return Err(refusal);
+        }
+        if let Some(precision) = precision {
+            precision.check_published(deposit.producer_material(), &next, &actual_receiver_deltas)?;
         }
         let robust_contact = deposit
             .joint_uncertainties()
@@ -10153,6 +10271,7 @@ impl Constitution {
         prepared: Prepared,
         certified: &BTreeMap<(Locus, Family), StepReading>,
         prior: PriorStep,
+        precision: Option<&coarsening::FullPrecisionEndpoint>,
     ) -> Result<(BudgetedCarry, Vec<ChartReading>), (usize, HnnError)> {
         let Prepared {
             mut stroke,
@@ -10189,7 +10308,11 @@ impl Constitution {
                     // certified step (zero when its alignment was zero: the Gram and chart move,
                     // the map does not).
                     if let Some((_, _, Some(prepared))) = linear.take() {
-                        let (next, reading) = prepared
+                        if let Some(precision) = precision {
+                            precision.native_successor_work(&prepared, step.locus, step.samples.len(), &terms, prior)
+                                .map_err(refused)?;
+                        }
+                        let (mut next, reading) = prepared
                             .native_successor(
                                 &step_of(Family::Map),
                                 at,
@@ -10199,6 +10322,11 @@ impl Constitution {
                                 prior,
                             )
                             .map_err(refused)?;
+                        if let Some(precision) = precision {
+                            precision.native_chart_reading(&reading).map_err(refused)?;
+                            precision.reexpress(&mut next, step.locus, &step_of(Family::Map), true)
+                                .map_err(refused)?;
+                        }
                         *law = next;
                         charts.push(reading);
                     }

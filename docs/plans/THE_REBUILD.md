@@ -290,6 +290,17 @@ admission is retained, and no positive publication is inferred. Full-comparison 
 and subsequent complete learning belong to the producer's new freeze and consuming controls.
 Useful language, generated cold, World/device lowering and performance remain unestablished.
 
+The [complete reached deposition](../../research/records/2026-10-14_THE_COMPLETE_REACHED_DEPOSITION_PRICES_ITS_RECEIVING_REPRESENTATION.md)
+now prices the actual full native/tree/population successor with its certified receiving
+representation. Its ordinary unrecorded Anchor consumer retains three full publications,
+subsequent codec learning, legal held-only admission and staged refusal preservation.
+Native-v3 four controls and the source-proven Gate-v3docs77/Gate-v4workspace+lints partition
+are independently accepted; the failed original Gate is retained. Gate fixture declaration
+and preflight now prevent an incomplete isolated source from reaching compilation.
+Actual-ingress stream post-codec full learning remains the generation owner's new consumer
+and source association, not inherited from the placement-family control. Useful output,
+generating cold, World/device and all-family finite-ray proof remain outside this seal.
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.

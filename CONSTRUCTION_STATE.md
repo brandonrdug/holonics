@@ -17,6 +17,20 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 14 full original-comparison receiving precision.** The complete original reached
+Deposit now keeps tree, population and all other native steps while certifying the actual R
+representation inside the existing joint selector/pass two. Complete same-Arrived/original-
+Charts successor prices and common atomic publication preserve the staged future on refusal.
+The bounded four-return control has three full publications, two after codec installation and
+one held-only candidate; tree/population counts8->12->16->20 and other native material move
+at all three. The fourth Hold preserves the actual arrival; later whole conduct differs from
+withheld. Native-v3 two new/two R-only regressions pass. Failed Gate-v3 keeps its successful
+77 doctests; identical Rust plus two pinned fixtures/preflight passes Gate-v4 workspace/lints.
+Independent exact source/partition acceptance is complete. Later actual-ingress post-codec
+consumption is separate active work; no useful/recorded/J/E/World/GPU/generated-cold/general
+finite-ray/performance/default or whole-library grade. See [the record](research/records/2026-10-14_THE_COMPLETE_REACHED_DEPOSITION_PRICES_ITS_RECEIVING_REPRESENTATION.md)
+and [source association](research/records/receipts/2026-10-14-full-receiving-precision-integration/README.md).
+
 **October 14 native stream-section source checks.** Complete primitive alternatives now
 use actual SourceMoment ingestion, capacity at every carry-stopped prefix, one full Current
 and exact all-ring rechart into the original deciding frame. The same kept operands/opening/

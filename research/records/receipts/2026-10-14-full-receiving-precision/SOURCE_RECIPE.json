@@ -1,0 +1,17 @@
+{
+  "base": "13010f666dd6b177404be6db8a7b1e0a045bca94",
+  "patch_sha256": "a793e2bf761782ed94026a902096b8269df9f5a0455a4a68eb17f2b85c18703e",
+  "owned_paths": {
+    "crates/holonics/src/hnn/constitution.rs": "9ac6fbb2b9cce4cee9335a93331cc498f42b94ab68dacc7f901c67e6f4b3add4",
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "ba938832d843123a6cd38a97c3d38a09f1eec38dab6bb6d8ad467da88ac65c8a",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": "015c74a1ae884bf382edee1b7f3f66e50f7d64f0264f45e78bc93584e64206f5",
+    "crates/holonics/src/hnn/constitution/coarsening/action/full.rs": "c3dc747e782c90346a83bc1b0393825743b20fbe702bf49e895fed45254a0b06",
+    "crates/holonics/src/hnn/reference.rs": "f4ff8a2555f0a30d1600e5c870503f4442df954c0006d825ff42bd604f0610d8",
+    "crates/holonics/src/hnn/reference/precision.rs": "3b62bef098a4e6f945f7eaed7dbfa0d800f7837a8b95fa839c330109228d2b82",
+    "crates/holonics/tests/generated_receiving_precision.rs": "e93df1407c252b457b9cb40e2588df27a82083619803a61d8b7f7a12f0e8208c"
+  },
+  "conservative_inventory_count": 470,
+  "no_whole_working_tree_snapshot": true,
+  "Reference_scope": "only private actual Arrived reread costed helper; retained accepted stream/source_relation/immutable ComparisonCore modules unchanged",
+  "excluded": "active generation drafts, World/cohort/CUDA/Lean/manifests/tools"
+}

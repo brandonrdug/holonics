@@ -1,0 +1,23 @@
+{
+  "negative_old_mirror_exit": 66,
+  "negative_old_mirror_missing": [
+    "docs/THE_MACHINE.md",
+    "research/records/receipts/source-observer-20261007/affine-witness.tsv"
+  ],
+  "positive_corrected_mirror_exit": 0,
+  "fixtures": {
+    "docs/THE_MACHINE.md": {
+      "sha256": "75c69782c93a508c7758af0ad184003d441a57521ee630dca5d8e650988bacdf",
+      "size": 77183,
+      "revision": "13010f666dd6b177404be6db8a7b1e0a045bca94"
+    },
+    "research/records/receipts/source-observer-20261007/affine-witness.tsv": {
+      "sha256": "f4e0e4af6303a5d9fdc361fc8309194bc3387afbd20aa8fb434e7f668c4059ea",
+      "size": 1124,
+      "revision": "13010f666dd6b177404be6db8a7b1e0a045bca94"
+    }
+  },
+  "shared_declaration_owner": "tools/gate.sh fixture-paths/fixture-preflight",
+  "shared_freeze_helper_sha256": "d7aa6466d4ff839afd4d9a11b916110faf146c8a0d058b5d530f099a2f4d4bb9",
+  "all_Rust_hashes_equal_native_v3": true
+}

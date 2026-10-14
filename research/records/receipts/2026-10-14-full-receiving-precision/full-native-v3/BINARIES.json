@@ -1,0 +1,16 @@
+[
+  {
+    "test": "generated_receiving_precision.rs",
+    "original_path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision/v2/target/debug/deps/generated_receiving_precision-b51538e18f5f3ada",
+    "retained_path": ".local/athena-continuation-01a130a8/precision-generation/full-native-v3/binary-custody/generated_receiving_precision-b51538e18f5f3ada",
+    "sha256": "3eea79cab6eb0151f2e9bfee7d40c0dab874b2496b040b7ba4ed4caf6277b716",
+    "size": 237130624
+  },
+  {
+    "test": "certified_receiving_precision.rs",
+    "original_path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-priced-precision/v2/target/debug/deps/certified_receiving_precision-aceb9e993d0fd035",
+    "retained_path": ".local/athena-continuation-01a130a8/precision-generation/full-native-v3/binary-custody/certified_receiving_precision-aceb9e993d0fd035",
+    "sha256": "4ac294d62a29c4a0c760973971c08379be4b78f64b87fb8a486f2f63e1b8bec3",
+    "size": 237031440
+  }
+]
