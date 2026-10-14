@@ -17,6 +17,17 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 14 bounded local constitutive response and publication.** Exact source d5fd7f53
+joins the nine consumer and two numerical owners. Live V7 records22 controls and example
+build PASS; identical-source GateV2 workspace/lints/all77doctests PASS. The corrected native
+response consumes contemporary carried momentum before reading the next material/current
+and retains source/material/issuer/publication guards. The actual saved61→62 consumer
+passage exits0 in467842119ns command/567711544ns harness, publishes changed Pair material
+and saves62; audit is not_requested. Source-matched receipts retain prior failed/provisional
+scopes and private custody. This is one bounded passage, not a new score-decrease certificate
+or whole-workload/useful/stability/default/performance/World/GPU grade. Later consolidation
+and continuation work remain separate.
+
 **October 14 fixed receiving-cell certificate obstruction.** The exact installed-codec
 affine positive-tail law and normalized actual own receiving-map obstruction can refuse
 one fixed-cell candidate without discarding other native/prior candidates. Persisted audit

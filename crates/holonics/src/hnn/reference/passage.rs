@@ -25,7 +25,7 @@
 //! decoder, inferred empty Arrived or borrowed live predecessor is admitted.
 
 use super::*;
-use crate::aeon::EnclosedBalance;
+use crate::aeon::{CodeObservation, EnclosedBalance, ObservedBalance};
 use crate::hnn::constitution::{ContinuingState, Lattice};
 use crate::hnn::state_text::{Next, counted, keyed, refused, value, values};
 
@@ -50,7 +50,8 @@ impl Resident {
             return refused("an exhausted resident handle counter");
         }
         let mut s = String::new();
-        line(&mut s, "resident-passage", [6]);
+        let observational = self.ledger.has_observations();
+        line(&mut s, "resident-passage", [if observational { 7 } else { 6 }]);
         line(&mut s, "opens", [match self.opens {
             Opens::AtRest => "rest",
             Opens::OnMotion => "motion",
@@ -74,7 +75,11 @@ impl Resident {
             u8::from(self.aeon.awaiting), u8::from(self.aeon.keys_admitted),
             self.aeon.cells, self.aeon.closed, self.aeon.contiguous);
         line(&mut s, "aeon-opening", &self.aeon.opening);
-        write_balance(&mut s, self.ledger.balance());
+        if observational {
+            write_observed_balance(&mut s, &self.ledger.observed_balance());
+        } else {
+            write_balance(&mut s, self.ledger.balance());
+        }
         self.charts.write(&mut s);
         self.address.write(&mut s);
         match &self.arrived {
@@ -103,7 +108,7 @@ impl Resident {
     ) -> Result<(Current, Vec<ReceivingPhases>, Opens), HnnError> {
         let mut lines = text.lines();
         let mut next = |what: &'static str| lines.next().ok_or(HnnError::ContinuingState { what });
-        read_opening(field, &mut next)
+        read_opening(field, &mut next).map(|(current, admitted, opens, _)| (current, admitted, opens))
     }
 
     /// Restore only after all saved operands have been read and checked. The resident is owned
@@ -112,7 +117,7 @@ impl Resident {
         let field = self.field.clone();
         let mut lines = text.lines();
         let mut next = |what: &'static str| lines.next().ok_or(HnnError::ContinuingState { what });
-        let (current, admitted, opens) = read_opening(&field, &mut next)?;
+        let (current, admitted, opens, version) = read_opening(&field, &mut next)?;
         if opens != self.opens {
             return refused("the saved passage against the declared reception");
         }
@@ -154,6 +159,11 @@ impl Resident {
         )?;
         Current::at(&field, opening.clone())?;
         let balance = read_balance(&mut next)?;
+        let ledger = if version == 7 {
+            EnclosedLedger::resumed_observed(read_observed_balance(balance, &mut next)?)
+        } else {
+            EnclosedLedger::resumed(balance)
+        };
         let charts = Charts::read(next("the charts")?, &mut next)?;
         let address = self.address.clone()
             .continued(next("the address register")?, &mut next)?;
@@ -229,7 +239,7 @@ impl Resident {
             awaiting: aeon[0] == 1, keys_admitted: aeon[1] == 1,
             opening, cells: aeon[2], closed: aeon[3], contiguous: aeon[4],
         };
-        self.ledger = EnclosedLedger::resumed(balance);
+        self.ledger = ledger;
         self.charts = charts;
         self.address = address;
         self.admitted = admitted;
@@ -242,11 +252,11 @@ impl Resident {
 fn read_opening<'a>(
     field: &Field,
     next: Next<'_, 'a>,
-) -> Result<(Current, Vec<ReceivingPhases>, Opens), HnnError> {
+) -> Result<(Current, Vec<ReceivingPhases>, Opens, u64), HnnError> {
     let version: Vec<u64> = counted(next("the resident passage version")?,
         "resident-passage", 1, "the resident passage version")?;
-    if version[0] != 6 {
-        return refused("the resident passage version (expected 6)");
+    if version[0] != 6 && version[0] != 7 {
+        return refused("the resident passage version (expected 6 or 7)");
     }
     let opens = match keyed(next("the declared opening")?, "opens", "the declared opening")?.as_slice() {
         ["rest"] => Opens::AtRest,
@@ -265,7 +275,7 @@ fn read_opening<'a>(
     let lift: Vec<BigInt> = values(
         &keyed(next("the lift point")?, "lift", "the lift point")?, "the lift point",
     )?;
-    Ok((Current::at(field, lift)?, admitted, opens))
+    Ok((Current::at(field, lift)?, admitted, opens, version[0]))
 }
 
 fn write_opening(s: &mut String, opening: &WordOpening) {
@@ -439,6 +449,37 @@ fn write_balance(s: &mut String, balance: &EnclosedBalance) {
     write_interval(s, "opening", balance.opening.as_ref());
     write_interval(s, "closing", balance.closing.as_ref());
     write_interval(s, "arrived", Some(&balance.arrived));
+}
+
+/// Version 7 saves missing attribution explicitly; no legacy default supplies a score.
+fn write_observed_balance(s: &mut String, balance: &ObservedBalance) {
+    write_balance(s, balance.measured());
+    line(s, "observed-attribution", [balance.missing_depositions(), u64::from(balance.inherited_gap()), balance.unattributed_steps()]);
+    let (kind, last) = match balance.observation() {
+        CodeObservation::NeverRead => ("never", None),
+        CodeObservation::Read(at) => ("read", Some(at)),
+        CodeObservation::Unread { last_observed } => ("unread", last_observed.as_ref()),
+    };
+    line(s, "code-observation", [kind]);
+    write_interval(s, "observed-code", last);
+    write_interval(s, "unattributed-code", balance.unattributed());
+}
+
+fn read_observed_balance<'a>(measured: EnclosedBalance, next: Next<'_, 'a>) -> Result<ObservedBalance, HnnError> {
+    let what = "the explicit code observation and missing attribution";
+    let counts: Vec<u64> = counted(next(what)?, "observed-attribution", 3, what)?;
+    if counts[1] > 1 { return refused(what); }
+    let kind = keyed(next(what)?, "code-observation", what)?;
+    let last = read_interval(next(what)?, "observed-code", what)?;
+    let observation = match (kind.as_slice(), last) {
+        (["never"], None) => CodeObservation::NeverRead,
+        (["read"], Some(at)) => CodeObservation::Read(at),
+        (["unread"], last_observed) => CodeObservation::Unread { last_observed },
+        _ => return refused(what),
+    };
+    let unattributed = read_interval(next(what)?, "unattributed-code", what)?;
+    ObservedBalance::continued(measured, observation, counts[0], counts[1] == 1, unattributed, counts[2])
+        .ok_or(HnnError::ContinuingState { what })
 }
 
 fn read_interval(line: &str, key: &str, what: &'static str) -> Result<Option<ExactInterval>, HnnError> {

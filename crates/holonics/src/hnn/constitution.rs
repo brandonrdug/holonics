@@ -1,10 +1,11 @@
 //! **The constitution `Θ`: its one owner, per locus and factored, and its deposition.**
 //!
 //! [definition] `Θ` is the medium (design (a), "The one object"). [`Constitution`] is its one owner:
-//! every learned map, the standings `q` included, a commit counter and the bit budget `B_Θ`; every
-//! locus's step, a normal law's and a factor family's alike, is certified at each deposit ("The
-//! certified step" below). Its fields are private; only [`Constitution::deposited`] (the
-//! successor of a staged deposit) and the collapse at an aeon boundary change it (guard 4). It holds
+//! every learned map, the standings `q` included, a commit counter and the bit budget `B_Θ`.
+//! The certified deposition below and [`response`]'s declared local material response share the
+//! native numerical writer. The latter bounds its requested metric displacement and reads actual
+//! held material work; it issues no score or joint-step certificate. Its fields are private;
+//! successor formation and the collapse at an aeon boundary are its mutators (guard 4). It holds
 //! the current parameters and their normal statistics, and no list of deposits, updates, gradients
 //! or producers. The guarantee is structural, the struct's own private fields; the doctest shows
 //! only that no field named `deposits` exists (`E0609`, no such field), and the runtime guard
@@ -539,6 +540,7 @@
 //! | `HNN/Ring.gain_backtrack_midpoint` | [`GainBacktrack`], [`DepositReading::backtracks`] |
 
 pub mod coarsening;
+pub mod response;
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
@@ -9466,7 +9468,11 @@ impl Constitution {
                     material.as_mut(),
                     &mut carries,
                     region,
-                    &certified,
+                    |family| {
+                        certified
+                            .get(&(locus, family))
+                            .map_or_else(Rat::zero, |reading| reading.step.step.clone())
+                    },
                     prior,
                     precision,
                 )
@@ -10291,10 +10297,11 @@ impl Constitution {
     /// **One locus's steps of a deposit** (pass 2 of [`Constitution::deposited`]), in the deposit's
     /// order, on the locus's material and carried remainders alone, with the locus's budgeted carry
     /// (opened by its preparation, or here at the clock the deposit would advance it to): its linear
-    /// step taken at its certified step with its normal law's chart reading, and each factor family
-    /// moved by its certified step along its unit step, `Δx = η G_x / h_x′` (zero where its alignment
-    /// certified none: the statistic moved in pass 1, the family does not). A refusal returns with
-    /// the place of the step that met it in the deposit's order.
+    /// step taken at the caller's exact numeric step with its normal law's chart reading, and each
+    /// factor family moved along its prepared unit step, `Δx = η G_x / h_x′`. A zero step still
+    /// consumes the Gram, chart and statistics prepared in pass 1. This numerical writer issues
+    /// no step or joint certificate; its caller owns that admission and its reading. A refusal
+    /// returns with the place of the step that met it in the deposit's order.
     fn deposit_at(
         &self,
         locus: Locus,
@@ -10302,7 +10309,7 @@ impl Constitution {
         mut material: Option<&mut LocusMaterial<'_>>,
         carries: &mut Carries,
         prepared: Prepared,
-        certified: &BTreeMap<(Locus, Family), StepReading>,
+        step_of: impl Fn(Family) -> Rat,
         prior: PriorStep,
         precision: Option<&coarsening::FullPrecisionEndpoint>,
     ) -> Result<(BudgetedCarry, Vec<ChartReading>), (usize, HnnError)> {
@@ -10313,11 +10320,6 @@ impl Constitution {
             terms,
         } = prepared;
         let mut charts = Vec::new();
-        let step_of = |family: Family| {
-            certified
-                .get(&(locus, family))
-                .map_or_else(Rat::zero, |reading| reading.step.step.clone())
-        };
         for (index, step) in steps {
             let refused = |refusal: HnnError| (*index, refusal);
             if self.released.contains(&locus) {
@@ -10686,6 +10688,56 @@ type LinearCandidateInput<'a> = (
     &'a Option<BudgetedCarry>,
     &'a Option<Option<(Rat, Rat)>>,
 );
+
+#[cfg(test)]
+mod numeric_deposition_tests {
+    use super::*;
+
+    /// The full native two-pass writer absorbs an attained feature even when
+    /// every error direction is zero. No positive step or joint certificate is
+    /// manufactured to obtain the Gram and factor-statistic update.
+    #[test]
+    fn zero_error_numeric_deposition_keeps_material_and_absorbs_statistics() {
+        let field = crate::hnn::tests::learning::chain();
+        let theta = crate::hnn::tests::learning::generic(&field, 9);
+        let source = theta.source_law(0).unwrap();
+        let feature = vec![Rat::one(); source.map.columns()];
+        let passive = theta.rings[1].passive.clone();
+        let statistic = theta.rings[1].passive_scale.clone();
+        let deposit = Deposit::new(
+            &theta,
+            vec![LinearStep {
+                locus: LinearLocus::SourcePort(0),
+                samples: vec![Sample {
+                    weight: Rat::one(),
+                    feature,
+                    covector: vec![Rat::zero(); source.map.rows()],
+                    masses: None,
+                }],
+            }],
+            vec![FactorStep {
+                gradient: FactorGradient::Passive {
+                    ring: 1,
+                    gradient: ExactRatMatrix::zero(passive.rows(), passive.columns()).unwrap(),
+                },
+                energy: Rat::one(),
+                covector: Rat::zero(),
+            }],
+            Vec::new(),
+        );
+        let (next, reading) = theta.deposited(&deposit).unwrap();
+        let reached = next.source_law(0).unwrap();
+        assert_eq!(reached.map, source.map);
+        for (old, new) in source.gram.iter().flatten().zip(reached.gram.iter().flatten()) {
+            assert_eq!(new - old, Rat::one());
+        }
+        assert_eq!(next.rings[1].passive, passive);
+        assert_eq!(next.rings[1].passive_scale, statistic + Rat::one());
+        assert_eq!(next.commit, theta.commit + 1);
+        assert!(reading.steps.is_empty() && reading.joint.is_none());
+        assert_eq!(reading.storage_growth, Rat::zero());
+    }
+}
 
 // -------------------------------------------------------------------------------------------
 // the declared first-reach step

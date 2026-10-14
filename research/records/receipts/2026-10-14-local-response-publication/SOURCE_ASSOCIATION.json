@@ -1,0 +1,33 @@
+{
+  "base": "8c55231ed63c7ed08668f7a23f580a50e0682642",
+  "manifest_sha256": "d5fd7f53894649228f430ebf9eb5d58f0e550e92c770593089ea940e2e70a5d6",
+  "source_inputs": 478,
+  "native_hashes": {
+    "constitution.rs": "ff4bd5bc23c51c5ba4bf708a9fddf626b4c4abecf98c91cb3c9c211df863d15c",
+    "response.rs": "4f623980363cb568cf0a54588817c0fb432b961a4fa7f506652f1c2ccc68662c"
+  },
+  "actual_tests": [
+    5,
+    8,
+    4,
+    4,
+    1
+  ],
+  "test_total": 22,
+  "example_build_exit": 0,
+  "gate": "workspace/alltargets+guardlints+all77docPASS SAMEsource",
+  "actual_passage": "ONE61\u219262 actualcontext; retainedcurrent/source/carry withold61unchanged; reallocalpublication counts inPUBLIC_METADATA",
+  "ownership": "9consumerpaths+2nativeowned; ReferencepatchpreservesoriginalactiveWorld/mapperworkingpreimage; no whole-fileGit restore",
+  "exclusions": [
+    "no general intelligence/separate-modality capability/useful semanticoutput",
+    "no complete76trajectory/generalperformance/stability/scored-descent guarantee",
+    "ordinaryunrecordedfirstscope; standing/resonatorStatisticsOnly; noWorld/recordedJ/E/GPU",
+    "newconsolidation NOT joined/gradedinthispacket"
+  ],
+  "privacy": "actualrawCONFIG/input/sourcebinding/checkpoint/generatedpayload/materialcoefflog PRIVATEignored; publicsafeaggregateonly",
+  "record": {
+    "path": "research/records/2026-10-14_LOCAL_RESPONSE_PUBLICATION_RETAINS_NO_SCORE_AND_CONTINUES_FROM_CANONICAL_MOMENTUM.md",
+    "sha256": "bd72126313ae484dba7ad82b97cca2627f7a3c77c859b08daafec027fe2d12ea"
+  },
+  "atlas_row_sha256": "e687ab1335b65a26135b6095513a9cd86fa7bd97b2e77348afdade41e5ff9ea7"
+}

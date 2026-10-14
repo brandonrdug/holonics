@@ -1,0 +1,22 @@
+{
+  "holonics-8e112ef085be1452": {
+    "sha256": "c630e84b0442cd4c18644273efcc1445007690e46aadaa0d323b5a7daf9f0db7",
+    "private_custody": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-joint-stream/full-learning-control/local-publication-live-v7/CUSTODY/holonics-8e112ef085be1452"
+  },
+  "local_response_publication-f5a283bc374fe9da": {
+    "sha256": "9542aca33b49355007eb68b6141f55a62938be8b377c103ab9e6423233b29d01",
+    "private_custody": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-joint-stream/full-learning-control/local-publication-live-v7/CUSTODY/local_response_publication-f5a283bc374fe9da"
+  },
+  "resident_cold_restore-2c761d4aaed42402": {
+    "sha256": "76386ad2b569ac46916a292837826274f6629e4e2f32945161493862e4df5ddc",
+    "private_custody": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-joint-stream/full-learning-control/local-publication-live-v7/CUSTODY/resident_cold_restore-2c761d4aaed42402"
+  },
+  "joint_stream_checkpoint-92cad9adf9c56913": {
+    "sha256": "fab4c84fd6f6407ea2a1229d3c6b4d5a87a6c73ebf7a54380aa1420d1431a923",
+    "private_custody": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-joint-stream/full-learning-control/local-publication-live-v7/CUSTODY/joint_stream_checkpoint-92cad9adf9c56913"
+  },
+  "athena_precision_stream": {
+    "sha256": "2db1fa98eef004b6c7881cb6734372e6372a393c27cd07bfb65b02109db68a67",
+    "private_custody": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-joint-stream/full-learning-control/local-response-actual62-v1/CUSTODY/athena_precision_stream"
+  }
+}

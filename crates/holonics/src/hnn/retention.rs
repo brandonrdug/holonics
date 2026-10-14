@@ -596,7 +596,7 @@ pub fn aeon_readings(
 
 /// [definition] **What the collapse returns at an aeon boundary** (design (c), `AeonBoundary`).
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct AeonBoundary {
+pub struct AeonBoundary<B = EnclosedBalance> {
     /// The admitted family it collapsed onto.
     pub admitted: Vec<ReceivingPhases>,
     /// The constitution's collapse: `V = ⊕V_g` as retained and released loci, entries and bits.
@@ -619,7 +619,7 @@ pub struct AeonBoundary {
     /// The first law of learning over the aeon, read on enclosed code lengths
     /// ([`crate::aeon::EnclosedLedger`]): exchange and deposition, telescoping to the aeon's change
     /// of code length.
-    pub first_law: EnclosedBalance,
+    pub first_law: B,
     /// Beside it, the face against the literal over the aeon's arrivals:
     /// `Σ ℓ_k + Σ g_k = n·log₂|A|`, a reading, not a budget.
     pub literal: LiteralComparison,
@@ -638,7 +638,7 @@ pub struct AeonBoundary {
     pub state_bits: [u64; 2],
 }
 
-impl AeonBoundary {
+impl<B> AeonBoundary<B> {
     /// **The aeon** on the parametric orientation `lift`: the forward word between its two lift
     /// points, which every clock of the lift reads as the motion itself ([`ClockLift::forward`]).
     pub fn aeon(&self, lift: &ClockLift) -> Result<Aeon<ClockLift>, HnnError> {

@@ -1,0 +1,32 @@
+{
+  "base": "8c55231ed63c7ed08668f7a23f580a50e0682642",
+  "source_manifest_sha256": "d5fd7f53894649228f430ebf9eb5d58f0e550e92c770593089ea940e2e70a5d6",
+  "commands": [
+    {
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ],
+      "exit": 0,
+      "elapsed_ns": 84047552457
+    }
+  ],
+  "wall_ns": 84118034018,
+  "peak_child_resident_KiB": 1685064,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "log_sha256": "98902291395b54d726812373b347a0682969a99ad4ac7a33ceabed7410477a1f",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "fixed_deadline_seconds": 180,
+  "started_at_utc": "2026-10-14T18:27:38.389470+00:00",
+  "ended_at_utc": "2026-10-14T18:29:02.623972+00:00",
+  "child_user_cpu_ns": 109411983000,
+  "child_system_cpu_ns": 19643959000,
+  "cpu_usage_scope": "terminatedchildren aggregate; OS timeval precision; notwholeagent/modeltime",
+  "cpu_affinity": [
+    0,
+    1
+  ]
+}

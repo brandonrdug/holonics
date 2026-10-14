@@ -1,0 +1,118 @@
+{
+  "base": "8c55231ed63c7ed08668f7a23f580a50e0682642",
+  "source_manifest_sha256": "d5fd7f53894649228f430ebf9eb5d58f0e550e92c770593089ea940e2e70a5d6",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "local_response_tests",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "elapsed_ns": 38854736565
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "constitution::response::tests",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "elapsed_ns": 227996867
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "local_response_publication",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "elapsed_ns": 22646165636
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "resident_cold_restore",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "elapsed_ns": 1050794601
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "joint_stream_checkpoint",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "elapsed_ns": 3800365425
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--example",
+        "athena_precision_stream"
+      ],
+      "exit": 0,
+      "elapsed_ns": 483842212
+    }
+  ],
+  "wall_ns": 67079989380,
+  "peak_child_resident_KiB": 2460332,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "log_sha256": "83c21c6377a6dca0ff6c43ed76ef4ae740b55ee34a67584cb0abe823b172e7f2",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "fixed_deadline_seconds": 120,
+  "started_at_utc": "2026-10-14T18:24:30.923111+00:00",
+  "ended_at_utc": "2026-10-14T18:25:38.098772+00:00",
+  "child_user_cpu_ns": 75470089000,
+  "child_system_cpu_ns": 10848362999,
+  "cpu_usage_scope": "terminatedchildren aggregate; OS timeval precision; notwholeagent/modeltime",
+  "cpu_affinity": [
+    0,
+    1
+  ]
+}

@@ -6,6 +6,46 @@ use super::*;
 mod recorded;
 pub use recorded::RecordedPairedContact;
 
+/// The ordinary publication's front admission, shared with the local material response.
+/// This borrows the actual issued deposit and arrived comparison; it creates no successor.
+pub(super) struct AdmittedDeposit<'r> {
+    pub(super) slot: &'r StagedSlot,
+    pub(super) arrived: &'r Arrived,
+}
+
+pub(super) fn admit_staged_deposit(
+    resident: &Resident,
+    staged: StagedId,
+) -> Result<AdmittedDeposit<'_>, HnnError> {
+    let recorded = resident.recording.as_ref().map(|carry| carry.ring());
+    if recorded.is_some() {
+        resident.admit_recorded_current()?;
+    } else {
+        resident.admit_exact_current()?;
+    }
+    resident.issuer.admit(&staged)?;
+    let slot = resident.staged.get(&staged).ok_or(HnnError::UnknownHandle {
+        handle: Handle::Staged(staged),
+    })?;
+    // A held recording remains valid only while its ring's material does not move.
+    if let Some(ring) = recorded
+        && slot.deposit.loci().iter().any(
+            |locus| matches!(locus, Locus::Element(g) | Locus::Resonator(g) if *g == ring),
+        )
+    {
+        return Err(HnnError::Unadmitted {
+            reason: "a deposit beside a held recording leaves the recorded ring's material unmoved",
+        });
+    }
+    let arrived = resident.arrived.as_ref().ok_or(HnnError::Shape {
+        what: "the arrived targets a staged deposit was compared on",
+        expected: 1,
+        found: 0,
+    })?;
+    arrived.comparison.binds(staged)?;
+    Ok(AdmittedDeposit { slot, arrived })
+}
+
 /// Every fallible part of the ordinary deposition law, behind the actual exclusive borrow.
 /// Dropping a prepared publication leaves its constitution, charts, tally and ledger unchanged.
 #[must_use = "preparation publishes only when consumed by commit"]
@@ -35,42 +75,8 @@ impl<'r> PreparedDepositPublication<'r> {
         form: impl FnOnce(&Constitution, &Deposit, &BTreeSet<Locus>, &Issuer) -> Result<Successors, HnnError>,
         mut validate: impl FnMut(&Constitution, &ArrivedReading) -> Result<(), HnnError>,
     ) -> Result<Self, HnnError> {
-        let recorded = resident.recording.as_ref().map(|carry| carry.ring());
-        if recorded.is_some() {
-            resident.admit_recorded_current()?;
-        } else {
-            resident.admit_exact_current()?;
-        }
-        resident.issuer.admit(&staged)?;
-        let slot = resident
-            .staged
-            .get(&staged)
-            .ok_or(HnnError::UnknownHandle {
-                handle: Handle::Staged(staged),
-            })?;
-        // [agent-inferred, October 12; the ring columns record §5f] A held recording's continuing point
-        // stays valid only while its ring's material does not move: a deposit reaching the recorded ring's
-        // element or resonator is refused before any change.
-        if let Some(ring) = recorded
-            && slot
-                .deposit
-                .loci()
-                .iter()
-                .any(|locus| matches!(locus, Locus::Element(g) | Locus::Resonator(g) if *g == ring))
-        {
-            return Err(HnnError::Unadmitted {
-                reason: "a deposit beside a held recording leaves the recorded ring's material unmoved",
-            });
-        }
+        let AdmittedDeposit { slot, arrived } = admit_staged_deposit(resident, staged)?;
         let field = resident.field.clone();
-        // The deposition step's operand: the arrived targets, re-read at the successor.
-        let arrived = resident.arrived.as_ref().ok_or(HnnError::Shape {
-            what: "the arrived targets a staged deposit was compared on",
-            expected: 1,
-            found: 0,
-        })?;
-        // The deposit's own compared window, bound by identity before any candidate is formed.
-        arrived.comparison.binds(staged)?;
         let start = Instant::now();
         let retention = resident.retention();
         // The checked publication's successors ([`Successors::of`]): the moving pass, the

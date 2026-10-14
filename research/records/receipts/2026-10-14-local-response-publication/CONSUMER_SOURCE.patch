@@ -1,0 +1,2033 @@
+--- /dev/null
++++ b/crates/holonics/src/hnn/reference/local_response.rs
+@@ -0,0 +1,704 @@
++//! The local material response's publication and optional observation are distinct.
++//!
++//! A successor is formed only from the resident's own issued comparison and held current.
++//! A same-target observation after publication is a diagnostic, not producing joint-move
++//! evidence. Failure of that observation cannot undo or authorize a second material response.
++
++use super::*;
++
++/// An aeon return whose first-law payload is explicit about its observation scope.
++pub type AeonReturnOf<B> = crate::receiver::reception::ValidatedReturn<
++    CloseAeonOperation,
++    InteractionReturn<
++        AeonBoundary<B>,
++        Vec<(PendingId, Transpose)>,
++        (),
++        Vec<ReceivingPhases>,
++        PortReceipt,
++    >,
++>;
++
++pub type ObservedCloseAeonReturn = AeonReturnOf<crate::aeon::ObservedBalance>;
++
++impl Reference {
++    /// Apply the complete reached comparison once through the native local material law.
++    /// Source/material/physical/resource refusal occurs before publication. An optional
++    /// same-target observation is after publication and cannot make it retryable.
++    pub fn respond_locally(
++        &self,
++        resident: &mut Resident,
++        staged: StagedId,
++        law: &crate::hnn::constitution::response::LocalResponseLaw,
++        audit: LocalResponseAuditRequest,
++    ) -> Result<
++        LocalResponseReturn<crate::hnn::constitution::response::ConstitutiveResponseReading>,
++        HnnError,
++    > {
++        let prepared = PreparedLocalResponsePublication::prepare_with(
++            resident,
++            staged,
++            |theta, deposit, retained, _issuer, held| {
++                theta.respond_locally(deposit, retained, held, law)
++            },
++        )?;
++        Ok(prepared.commit(audit))
++    }
++
++    /// Close the ordinary physical aeon while retaining any missing code attribution.
++    /// The collapse, carried current, separator checks and native receipt are unchanged.
++    pub fn close_aeon_observed(
++        &self,
++        resident: &mut Resident,
++        admitted: &[ReceivingPhases],
++    ) -> Result<ObservedCloseAeonReturn, HnnError> {
++        self.close_aeon_with(
++            resident,
++            admitted,
++            |ledger| Ok(ledger.close_observed()),
++            |balance, literal| balance.against_literal(literal),
++        )
++    }
++}
++
++/// Whether to attempt a same-target observation after the material response is published.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum LocalResponseAuditRequest {
++    NotRequested,
++    SameTarget,
++}
++
++/// Work actually observed by the optional audit. Missing arithmetic metering is explicit.
++/// A protocol attempt is not an arithmetic operation or a fabricated zero-cost observation.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct LocalResponseAuditWork {
++    pub same_target_attempts: u64,
++    pub workspace_bits: Option<u64>,
++    pub products: Option<usize>,
++}
++
++/// The audit is returned inside the completed material response, including on failure.
++/// `Completed` contains an actual read at the published successor. It is not a certificate
++/// of descent, a global joint-move inequality, or a storage-growth bound.
++#[derive(Debug)]
++pub enum LocalResponseAudit {
++    NotRequested,
++    Deferred {
++        reason: HnnError,
++        attempted_work: LocalResponseAuditWork,
++    },
++    Completed {
++        actual_reading: ArrivedReading,
++        attempted_work: LocalResponseAuditWork,
++    },
++}
++
++/// One completed material publication, followed by its optional observation.
++/// The native numerical owner supplies `R`; this wrapper mints no certified-step evidence.
++#[derive(Debug)]
++pub struct LocalResponseReturn<R> {
++    pub response: R,
++    pub audit: LocalResponseAudit,
++}
++
++/// The held state of the actual resident, minted only inside reference admission.
++/// Numerical response code may read it but cannot supply an arbitrary `EndChange`.
++pub(crate) struct NativeHeldContext<'r> {
++    field: &'r Field,
++    current: &'r Current,
++    carry: Option<&'r ReceptionCarry>,
++    opening: WordOpening,
++}
++
++impl<'r> NativeHeldContext<'r> {
++    pub(super) fn admitted(resident: &'r Resident) -> Self {
++        Self {
++            field: &resident.field,
++            current: &resident.current,
++            carry: resident.carried.as_ref(),
++            opening: resident.reception_opening(),
++        }
++    }
++
++    pub(crate) fn field(&self) -> &Field {
++        self.field
++    }
++    pub(crate) fn current(&self) -> &Current {
++        self.current
++    }
++    pub(crate) fn carry(&self) -> Option<&ReceptionCarry> {
++        self.carry
++    }
++    pub(crate) fn opening(&self) -> &WordOpening {
++        &self.opening
++    }
++}
++
++/// One crate-owned numerical successor behind the actual exclusive Resident borrow.
++/// The former is private to reference; callers cannot supply material or a producing return.
++#[must_use = "a prepared local response publishes only when committed"]
++pub(super) struct PreparedLocalResponsePublication<'r, R> {
++    owner: &'r mut Resident,
++    staged: StagedId,
++    next: Constitution,
++    response: R,
++    charts: Charts,
++    tally: ChartTally,
++    before_ledger: EnclosedLedger,
++    missing_ledger: EnclosedLedger,
++    deposited: Duration,
++}
++
++impl<'r, R> PreparedLocalResponsePublication<'r, R> {
++    pub(super) fn prepare_with(
++        resident: &'r mut Resident,
++        staged: StagedId,
++        form: impl FnOnce(
++            &Constitution,
++            &Deposit,
++            &BTreeSet<Locus>,
++            &Issuer,
++            &NativeHeldContext<'_>,
++        ) -> Result<(Constitution, R), HnnError>,
++    ) -> Result<Self, HnnError> {
++        let super::mutual::AdmittedDeposit { slot, arrived } =
++            super::mutual::admit_staged_deposit(resident, staged)?;
++        if resident.recording.is_some()
++            || arrived.comparison.is_paired()
++            || resident.receiving_chart.is_some()
++        {
++            return Err(HnnError::Unadmitted {
++                reason: "the first local material response consumes an ordinary unrecorded whole comparison",
++            });
++        }
++        if !slot.deposit.produced_on(&resident.constitution) {
++            return Err(HnnError::ForeignDeposit {
++                commit: slot.deposit.commit(),
++            });
++        }
++        if slot.deposit.cut() != Some(resident.issuer.occurrence()) {
++            return Err(HnnError::ForeignDeposit {
++                commit: slot.deposit.commit(),
++            });
++        }
++        let witness = slot
++            .deposit
++            .comparison_witness()
++            .ok_or(HnnError::Unadmitted {
++                reason: "a local material response consumes its immutable issued comparison",
++            })?;
++        let present = ComparisonProvenance {
++            occurrence: Some(resident.issuer.occurrence()),
++            commit: resident.constitution.commit(),
++        };
++        crate::receiver::reception::comparison::check_witnessed_publication(witness, &present, &())
++            .map_err(|reason| HnnError::Unadmitted { reason })?;
++        let start = Instant::now();
++        let held = NativeHeldContext::admitted(resident);
++        let retained = resident.retention();
++        let (next, response) = form(
++            &resident.constitution,
++            &slot.deposit,
++            &retained,
++            &resident.issuer,
++            &held,
++        )?;
++        if resident.constitution.commit().checked_add(1) != Some(next.commit()) {
++            return Err(HnnError::Unadmitted {
++                reason: "one local response publishes exactly the next material commit",
++            });
++        }
++        if next.budget() != resident.constitution.budget() {
++            return Err(HnnError::Unadmitted {
++                reason: "a local response preserves the actual declared material budget",
++            });
++        }
++        let bits = next.bits_within(&retained);
++        if bits > next.budget() {
++            let before: BTreeMap<_, _> =
++                resident.constitution.bits_by_locus().into_iter().collect();
++            let mut growth: Vec<_> = next
++                .bits_by_locus()
++                .into_iter()
++                .filter_map(|(locus, bits)| {
++                    let old = before.get(&locus).copied().unwrap_or(0);
++                    (retained.contains(&locus) && bits > old).then_some((bits - old, locus))
++                })
++                .collect();
++            growth.sort_by(|a, b| b.0.cmp(&a.0));
++            return Err(HnnError::ConstitutionBudget {
++                bits,
++                budget: next.budget(),
++                commit: next.commit(),
++                loci: growth.into_iter().map(|(_, locus)| locus).collect(),
++            });
++        }
++        // One physical coherence preparation, with no target/candidate score read.
++        resident.field.holarchy(&next)?;
++        let mut charts = resident.charts.clone();
++        let operands = Operands::at_cut_charted(held.field(), &next, held.current(), &mut charts)?;
++        if let WordOpening::Received { carry, absorption } = held.opening() {
++            if *absorption != Absorption::Nothing {
++                return Err(HnnError::Unadmitted {
++                    reason: "the native held response opens its actual unabsorbed continuation",
++                });
++            }
++            PowerForm::read(held.field(), &next, held.current())?.opening(held.field(), carry)?;
++        }
++        let mut tally = resident.tally.clone();
++        tally.read(&operands.charts());
++        let before_ledger = resident.ledger.clone();
++        let mut missing_ledger = before_ledger.clone();
++        // Every fallible ledger admission is also before material publication.
++        missing_ledger.deposit_optional(None)?;
++        Ok(Self {
++            owner: resident,
++            staged,
++            next,
++            response,
++            charts,
++            tally,
++            before_ledger,
++            missing_ledger,
++            deposited: start.elapsed(),
++        })
++    }
++
++    /// Publish once, consume authority, then optionally observe that published successor.
++    /// Any audit error remains inside this successful material response.
++    pub(super) fn commit(self, request: LocalResponseAuditRequest) -> LocalResponseReturn<R> {
++        let Self {
++            owner,
++            staged,
++            next,
++            response,
++            charts,
++            tally,
++            before_ledger,
++            missing_ledger,
++            deposited,
++        } = self;
++        owner.staged.remove(&staged);
++        owner.constitution = next;
++        owner.prepared_recorded.invalidate();
++        owner.charts = charts;
++        owner.tally = tally;
++        owner.ledger = missing_ledger;
++        owner.forget_kept_reads();
++        owner.wall.deposited += deposited;
++        let audit = match request {
++            LocalResponseAuditRequest::NotRequested => LocalResponseAudit::NotRequested,
++            LocalResponseAuditRequest::SameTarget => {
++                let work = LocalResponseAuditWork {
++                    same_target_attempts: 1,
++                    workspace_bits: None,
++                    products: None,
++                };
++                let start = Instant::now();
++                let mut charts = owner.charts.clone();
++                let read = (|| {
++                    #[cfg(test)]
++                    refuse_test_audit(owner.occurrence())?;
++                    owner.arrived.as_ref().ok_or(HnnError::Unadmitted {
++                        reason: "the actual arrived comparison for the published material audit",
++                    })?.reread(&owner.field, &owner.constitution, &mut charts)
++                })();
++                owner.wall.reread += start.elapsed();
++                match read {
++                    Err(reason) => LocalResponseAudit::Deferred {
++                        reason,
++                        attempted_work: work,
++                    },
++                    Ok(Reread { reading, readings }) => {
++                        let mut ledger = before_ledger;
++                        match ledger.deposit(reading.code.clone()) {
++                            Err(reason) => LocalResponseAudit::Deferred {
++                                reason: reason.into(),
++                                attempted_work: work,
++                            },
++                            Ok(()) => {
++                                owner.charts = charts;
++                                owner.tally.read(&readings);
++                                owner.ledger = ledger;
++                                LocalResponseAudit::Completed {
++                                    actual_reading: reading,
++                                    attempted_work: work,
++                                }
++                            }
++                        }
++                    }
++                }
++            }
++        };
++        LocalResponseReturn { response, audit }
++    }
++}
++
++#[cfg(test)]
++thread_local! {
++    static AUDIT_FAULT: std::cell::Cell<Option<Occurrence>> = const { std::cell::Cell::new(None) };
++}
++
++#[cfg(test)]
++fn refuse_test_audit(occurrence: Occurrence) -> Result<(), HnnError> {
++    if AUDIT_FAULT.with(|fault| fault.get()) == Some(occurrence) {
++        return Err(HnnError::Realization {
++            what: "injected post-publication same-target audit refusal",
++        });
++    }
++    Ok(())
++}
++
++#[cfg(test)]
++mod local_response_tests {
++    use super::*;
++    use crate::ratio::rat;
++    use crate::hnn::constitution::ContinuingState;
++    use crate::hnn::tests::{learning::chain, support::encoded};
++
++    fn publish_native(
++        reference: &Reference,
++        resident: &mut Resident,
++        staged: StagedId,
++        audit: LocalResponseAuditRequest,
++    ) -> Result<
++        LocalResponseReturn<crate::hnn::constitution::response::ConstitutiveResponseReading>,
++        HnnError,
++    > {
++        // Unit mobility and squared excursion are explicit material-chart declarations
++        // for this native control, independent of its grain or source cell count.
++        let law = crate::hnn::constitution::response::LocalResponseLaw::new(Rat::one(), Rat::one())
++            .unwrap();
++        reference.respond_locally(resident, staged, &law, audit)
++    }
++
++    fn staged_fixture() -> (Reference, Resident, MomentId, ReceivingPhases, StagedId) {
++        let field = chain();
++        let reference = Reference::new(16, 1 << 40);
++        let mut resident = reference.mount(&field, &Current::at_rest(&field)).unwrap();
++        let (moment, _) = reference
++            .ingest(&mut resident, None, &encoded(&field, &[0, 2, 0]))
++            .unwrap();
++        let phases = ReceivingPhases::declare(
++            &field,
++            resident.constitution(),
++            resident.current(),
++            &field.receivers()[0],
++        )
++        .unwrap();
++        let (pending, _) = reference.refine(&mut resident, &moment, &phases).unwrap();
++        let (staged, _) = reference
++            .compare(&mut resident, pending, &encoded(&field, &[2, 3]))
++            .unwrap();
++        (reference, resident, moment, phases, staged)
++    }
++
++    #[test]
++    fn refused_preparation_keeps_material_current_authority_and_observation() {
++        let (_, mut resident, _, _, staged) = staged_fixture();
++        let before = (
++            resident.constitution.clone(),
++            resident.current.clone(),
++            resident.carried.clone(),
++            resident.charts.clone(),
++            resident.ledger.clone(),
++        );
++        let result = PreparedLocalResponsePublication::<()>::prepare_with(
++            &mut resident,
++            staged,
++            |_, _, _, _, _| {
++                Err(HnnError::Realization {
++                    what: "injected numerical preparation refusal",
++                })
++            },
++        );
++        assert!(result.is_err());
++        assert_eq!(
++            (
++                resident.constitution.clone(),
++                resident.current.clone(),
++                resident.carried.clone(),
++                resident.charts.clone(),
++                resident.ledger.clone()
++            ),
++            before
++        );
++        assert!(resident.staged.contains_key(&staged));
++    }
++
++    #[test]
++    fn post_publication_audit_failure_is_completed_once_and_changes_a_later_read() {
++        let (reference, mut resident, moment, phases, staged) = staged_fixture();
++        let (_, mut withheld, withheld_moment, withheld_phases, withheld_staged) = staged_fixture();
++        let before = resident.constitution.clone();
++        let source = resident.moment(&moment).cloned();
++        let carry = resident.carried.clone();
++        AUDIT_FAULT.with(|fault| fault.set(Some(resident.occurrence())));
++        let returned = publish_native(
++            &reference,
++            &mut resident,
++            staged,
++            LocalResponseAuditRequest::SameTarget,
++        )
++        .unwrap();
++        AUDIT_FAULT.with(|fault| fault.set(None));
++        assert!(matches!(
++            returned.audit,
++            LocalResponseAudit::Deferred {
++                attempted_work: LocalResponseAuditWork {
++                    same_target_attempts: 1,
++                    workspace_bits: None,
++                    products: None
++                },
++                ..
++            }
++        ));
++        assert_eq!(resident.constitution.commit(), before.commit() + 1);
++        assert_ne!(resident.constitution, before);
++        assert_eq!(resident.moment(&moment).cloned(), source);
++        assert_eq!(resident.carried, carry);
++        assert!(resident.ledger.complete_balance().is_none());
++        assert_eq!(resident.ledger.observed_balance().missing_depositions(), 1);
++        assert!(matches!(
++            resident.ledger.observed_balance().observation(),
++            crate::aeon::CodeObservation::Unread { .. }
++        ));
++        let material = resident.constitution.clone();
++        let ledger = resident.ledger.clone();
++        assert!(matches!(
++            publish_native(
++                &reference,
++                &mut resident,
++                staged,
++                LocalResponseAuditRequest::SameTarget
++            ),
++            Err(HnnError::UnknownHandle { .. })
++        ));
++        assert_eq!(resident.constitution, material);
++        assert_eq!(resident.ledger, ledger);
++        reference
++            .discard(&mut withheld, Handle::Staged(withheld_staged))
++            .unwrap();
++        let (later, _) = reference.refine(&mut resident, &moment, &phases).unwrap();
++        let (unchanged, _) = reference
++            .refine(&mut withheld, &withheld_moment, &withheld_phases)
++            .unwrap();
++        let actual_later = encoded(resident.field(), &[0, 1]);
++        let (_, later) = reference
++            .compare(&mut resident, later, &actual_later)
++            .unwrap();
++        let (_, unchanged) = reference
++            .compare(&mut withheld, unchanged, &actual_later)
++            .unwrap();
++        assert_ne!(
++            later.forward, unchanged.forward,
++            "the actual published material must change a later whole receiving observation"
++        );
++    }
++
++    #[test]
++    fn completed_audit_books_only_the_actual_published_successor_reading() {
++        let (reference, mut resident, _, _, staged) = staged_fixture();
++        let returned = publish_native(
++            &reference,
++            &mut resident,
++            staged,
++            LocalResponseAuditRequest::SameTarget,
++        )
++        .unwrap();
++        let LocalResponseAudit::Completed {
++            actual_reading,
++            attempted_work,
++        } = returned.audit
++        else {
++            panic!("the actual same-target read must complete on this control");
++        };
++        assert_eq!(attempted_work.same_target_attempts, 1);
++        assert_eq!(
++            resident.ledger.balance().closing.as_ref(),
++            Some(&actual_reading.code)
++        );
++        assert_eq!(resident.ledger.balance().depositions, 1);
++        assert!(!resident.staged.contains_key(&staged));
++    }
++
++    #[test]
++    fn changed_current_storage_with_attained_momentum_publishes_and_runs_the_next_word() {
++        let (reference, mut resident, moment, phases, first) = staged_fixture();
++        reference
++            .discard(&mut resident, Handle::Staged(first))
++            .unwrap();
++        let (pending, _) = reference.refine(&mut resident, &moment, &phases).unwrap();
++        let carried = resident
++            .carried
++            .clone()
++            .expect("the actual producing Word's carry");
++        let contact = carried
++            .momenta
++            .iter()
++            .position(|p| p.iter().any(|x| !x.is_zero()))
++            .expect("this control must attain a nonzero canonical momentum");
++        // A controlled material declaration changes C while preserving the actual
++        // attained source/current/canonical carry. This is an antecedent fixture,
++        // not a claim that an authored material setter learned anything.
++        let storage =
++            ConstitutionRead::contact_storage(resident.constitution(), contact).scaled(&rat(2, 1));
++        let stiffness =
++            ConstitutionRead::contact_stiffness(resident.constitution(), contact).clone();
++        let dissipation =
++            ConstitutionRead::contact_dissipation(resident.constitution(), contact).clone();
++        resident.constitution = resident
++            .constitution
++            .clone()
++            .with_channel(contact, storage, stiffness, dissipation)
++            .unwrap();
++        resident.forget_kept_reads();
++        resident.ledger.deposit_optional(None).unwrap();
++        let factor = ConstitutionRead::contact_storage(resident.constitution(), contact);
++        let c = factor.multiply(&factor.transpose().unwrap()).unwrap();
++        assert_ne!(
++            c.apply(&carried.change.states[contact][1]).unwrap(),
++            carried.momenta[contact],
++            "stored w must differ from the CURRENT material's actual held rate"
++        );
++        let point = PowerForm::read(
++            resident.field(),
++            resident.constitution(),
++            resident.current(),
++        )
++        .unwrap()
++        .opening(resident.field(), &carried)
++        .unwrap();
++        assert_eq!(
++            c.apply(&point.states[contact][1]).unwrap(),
++            carried.momenta[contact]
++        );
++        let target = encoded(resident.field(), &[2, 3]);
++        let (staged, _) = reference.compare(&mut resident, pending, &target).unwrap();
++        assert_eq!(
++            resident.carried.as_ref(),
++            Some(&carried),
++            "comparison must leave the deferred actual carry held"
++        );
++        let returned = publish_native(
++            &reference,
++            &mut resident,
++            staged,
++            LocalResponseAuditRequest::NotRequested,
++        )
++        .unwrap();
++        assert!(matches!(returned.audit, LocalResponseAudit::NotRequested));
++        assert_eq!(resident.carried.as_ref(), Some(&carried));
++        let before = resident.constitution.commit();
++        assert!(matches!(
++            publish_native(
++                &reference,
++                &mut resident,
++                staged,
++                LocalResponseAuditRequest::SameTarget
++            ),
++            Err(HnnError::UnknownHandle { .. })
++        ));
++        assert_eq!(resident.constitution.commit(), before);
++        let (_, next) = reference.refine(&mut resident, &moment, &phases).unwrap();
++        assert!(!next.forward.present().unwrap().faces.is_empty());
++        assert!(resident.carried.as_ref().unwrap().ticks > carried.ticks);
++    }
++
++    #[test]
++    fn an_unread_published_successor_restores_cold_and_closes_with_its_gap() {
++        let (reference, mut live, old_moment, _, staged) = staged_fixture();
++        let field = live.field.clone();
++        let returned = publish_native(
++            &reference,
++            &mut live,
++            staged,
++            LocalResponseAuditRequest::NotRequested,
++        )
++        .unwrap();
++        assert!(matches!(returned.audit, LocalResponseAudit::NotRequested));
++        let saved = live.continuing_state(field.sources()[0]).unwrap();
++        assert!(saved.passage().unwrap().starts_with("resident-passage 7\n"));
++        let serialized = ContinuingState::from_text(&saved.to_text()).unwrap();
++        let mut cold = reference
++            .mount_continued(
++                &field,
++                &Current::at_rest(&field),
++                Constitution::initial(&field, 1 << 40).unwrap(),
++                &serialized,
++            )
++            .unwrap();
++        assert_eq!(
++            cold.continuing_state(field.sources()[0]).unwrap(),
++            serialized
++        );
++        assert_eq!(cold.constitution, live.constitution);
++        assert_eq!(cold.current, live.current);
++        assert_eq!(cold.carried, live.carried);
++        assert_eq!(
++            cold.ledger.observed_balance(),
++            live.ledger.observed_balance()
++        );
++        assert_eq!(cold.ledger, live.ledger);
++        let cold_moment = cold.moments().next().unwrap();
++        assert!(matches!(
++            reference.ingest(&mut cold, Some(&old_moment), &encoded(&field, &[0])),
++            Err(HnnError::ForeignHandle { .. })
++        ));
++        let extent: usize = field
++            .rings()
++            .iter()
++            .map(|ring| ring.period() as usize)
++            .product();
++        let arrival = encoded(&field, &vec![0; extent]);
++        let (_, a) = reference
++            .ingest(&mut live, Some(&old_moment), &arrival)
++            .unwrap();
++        let (_, b) = reference
++            .ingest(&mut cold, Some(&cold_moment), &arrival)
++            .unwrap();
++        assert!(a.forward.carry_out && b.forward.carry_out);
++        assert_eq!(a.forward, b.forward);
++        let admitted = live.admitted().to_vec();
++        let a = reference.close_aeon_observed(&mut live, &admitted).unwrap();
++        let b = reference.close_aeon_observed(&mut cold, &admitted).unwrap();
++        let a = a.forward.present().unwrap();
++        let b = b.forward.present().unwrap();
++        assert_eq!(a.first_law, b.first_law);
++        assert!(a.first_law.complete().is_none());
++        assert_eq!(a.first_law.missing_depositions(), 1);
++        assert_eq!(a.collapse, b.collapse);
++        assert_eq!(live.constitution, cold.constitution);
++        assert_eq!(live.current, cold.current);
++        assert_eq!(live.carried, cold.carried);
++        assert_eq!(
++            live.continuing_state(field.sources()[0]).unwrap(),
++            cold.continuing_state(field.sources()[0]).unwrap()
++        );
++        let phases = live.admitted()[0].clone();
++        let (a, _) = reference.refine(&mut live, &old_moment, &phases).unwrap();
++        let (b, _) = reference.refine(&mut cold, &cold_moment, &phases).unwrap();
++        let actual_later = encoded(&field, &[0, 1]);
++        let (_, a) = reference.compare(&mut live, a, &actual_later).unwrap();
++        let (_, b) = reference.compare(&mut cold, b, &actual_later).unwrap();
++        assert_eq!(a.forward, b.forward);
++        assert_eq!(
++            live.ledger.observed_balance(),
++            cold.ledger.observed_balance()
++        );
++        assert!(live.ledger.observed_balance().unattributed().is_some());
++        let last = saved.passage().unwrap();
++        let invalid = saved.clone().with_passage(Some(
++            last.replace("code-observation unread", "code-observation read"),
++        ));
++        assert!(
++            reference
++                .mount_continued(
++                    &field,
++                    &Current::at_rest(&field),
++                    Constitution::initial(&field, 1 << 40).unwrap(),
++                    &invalid
++                )
++                .is_err()
++        );
++    }
++}
+--- a/crates/holonics/src/hnn/reference.rs
++++ b/crates/holonics/src/hnn/reference.rs
+@@ -4503,216 +4503,14 @@
+         resident: &mut Resident,
+         admitted: &[ReceivingPhases],
+     ) -> Result<CloseAeonReturn, HnnError> {
+-        // [definition; agent-inferred, October 12; the R6 contract's J1, continuing input across an aeon] A held
+-        // recording closes its aeon when the collapse releases none of the recorded ring's material: the recording's
+-        // continuing point is that ring's exact trajectory under its own resonator operands and its pressure (its
+-        // element output is absorbed), so the close keeps it. Pending slots carry or are refused by the close's
+-        // separator law, and an arrived comparison whose diamond reads a released locus re-reads, as without a
+-        // recording. Checked on the collapse's copies, before anything is published.
+-        let recorded = resident.recording.as_ref().map(crate::hnn::word::RecordingCarry::ring);
+-        match recorded {
+-            Some(_) => resident.admit_recorded_current()?,
+-            None => resident.admit_exact_current()?,
+-        }
+-        if !resident.aeon.awaiting {
+-            return Err(HnnError::NotAtCarryOut);
+-        }
+-        contained(admitted, &resident.admitted)?;
+-        let before = resident.state_bits();
+-        let field = resident.field.clone();
+-        // Nothing the resident holds moves until every step below has succeeded: the collapse, the
+-        // carried motion's release with its material, the handles' separators and the first law's
+-        // re-read are formed on copies and published together, so a refusal leaves the aeon
+-        // awaiting its boundary as it stood.
+-        let mut constitution = resident.constitution.clone();
+-        // The staged deposits the collapse carries, re-bound to the collapsed material (G14 §3).
+-        let staged: Vec<(StagedId, &Deposit)> =
+-            resident.staged.iter().map(|(id, slot)| (*id, &slot.deposit)).collect();
+-        let (collapsed, carried) = crate::hnn::retention::collapse_carrying(
+-            &field,
+-            &mut constitution,
+-            admitted,
+-            self.reception.opens(),
+-            &staged.iter().map(|(_, deposit)| *deposit).collect::<Vec<_>>(),
+-        )?;
+-        if let Some(ring) = recorded
+-            && collapsed
+-                .released
+-                .iter()
+-                .any(|locus| matches!(locus, Locus::Element(g) | Locus::Junction(g) | Locus::SourcePort(g)
+-                    | Locus::Standing(g) | Locus::Resonator(g) if *g == ring))
+-        {
+-            return Err(HnnError::Unadmitted {
+-                reason: "an aeon's collapse under a held recording releases none of the recorded ring's material",
+-            });
+-        }
+-        let carried_staged: Vec<(StagedId, Deposit)> = staged
+-            .iter()
+-            .zip(carried)
+-            .filter_map(|((id, _), carried)| carried.map(|deposit| (*id, deposit)))
+-            .collect();
+-        // The carried motion the released material held leaves with it (record B §8): the next
+-        // opening, each kept pending ratio's re-read and the first law's re-read cross the carry
+-        // onto the collapsed constitution.
+-        let carry = resident
+-            .carried
+-            .as_ref()
+-            .map(|carry| carry.released(&collapsed.released).0);
+-        let mut carried = Vec::new();
+-        let mut refused = Vec::new();
+-        let mut transposes = Vec::new();
+-        for (id, slot) in &resident.pending {
+-            let diamond =
+-                Diamond::opened(&field, slot.ratio.phases(), &slot.opening.support(&field));
+-            let separating = separator(&field, &diamond, &collapsed.retained);
+-            if separating.is_empty() {
+-                // `Vᵀ` on the carried ratio: the retained loci its diamond reads.
+-                let reads: Vec<Locus> = diamond
+-                    .retained(&field)
+-                    .into_iter()
+-                    .filter(|locus| collapsed.retained.contains(locus))
+-                    .collect();
+-                transposes.push((*id, Transpose::Retained(reads)));
+-                carried.push(*id);
+-            } else {
+-                transposes.push((*id, Transpose::Separator(separating.clone())));
+-                refused.push((*id, separating));
++        self.close_aeon_with(resident, admitted, |ledger| {
++            if ledger.complete_balance().is_none() {
++                return Err(HnnError::Unadmitted {
++                    reason: "missing code attribution requires close_aeon_observed",
++                });
+             }
+-        }
+-        // A staged deposit that reaches a released locus is refused with the loci it would reach,
+-        // and discarded; the others are carried (design (c): `close_aeon` carries every open handle
+-        // or refuses it).
+-        let refused_staged: Vec<(StagedId, Vec<Locus>)> = resident
+-            .staged
+-            .iter()
+-            .filter_map(|(id, slot)| {
+-                let separating: Vec<Locus> = slot
+-                    .deposit
+-                    .loci()
+-                    .into_iter()
+-                    .filter(|locus| !collapsed.retained.contains(locus))
+-                    .collect();
+-                (!separating.is_empty()).then_some((*id, separating))
+-            })
+-            .collect();
+-        // The first law across the collapse: it changes no admitted reading, so the arrived
+-        // targets read alike unless their own diamond reads a locus it newly released; then the
+-        // released part is an exchange step.
+-        let (mut ledger, mut tally, mut charts) = (
+-            resident.ledger.clone(),
+-            resident.tally.clone(),
+-            resident.charts.clone(),
+-        );
+-        let arrived = resident.arrived.clone().map(|arrived| Arrived {
+-            opening: arrived.opening.released(&collapsed.released),
+-            ..arrived
+-        });
+-        if let (Some(arrived), Some(held)) = (&arrived, &resident.arrived) {
+-            // The ledger holds the reading on the opening before its release, so the diamond that
+-            // decides whether the collapse moves it is seeded on that opening's support: the motion
+-            // the release removes may be all that put a ring in it.
+-            let reads = Diamond::opened(
+-                &field,
+-                held.comparison.ratio().phases(),
+-                &held.opening.support(&field),
+-            )
+-                .retained(&field);
+-            if collapsed.released.iter().any(|locus| reads.contains(locus)) {
+-                let (reread, readings) = arrived.code_length(&field, &constitution, &mut charts)?;
+-                tally.read(&readings);
+-                ledger.release(reread)?;
+-            }
+-        }
+-        let first_law = ledger.close();
+-        let literal = first_law.against_literal(&code_length(&Rat::new(
+-            BigInt::one(),
+-            BigInt::from(field.alphabet()),
+-        ))?);
+-        let opening = resident.aeon.opening.clone();
+-        let carry_out = resident.current.lift().to_vec();
+-        let (readings, epochs, closing) =
+-            aeon_readings(&resident.parametric, &opening, &carry_out)?;
+-        // Published together.
+-        resident.constitution = constitution;
+-        resident.prepared_recorded.invalidate();
+-        resident.carried = carry;
+-        resident.carried_error = None;
+-        resident.forget_kept_reads();
+-        for (id, _) in &refused {
+-            resident.pending.remove(id);
+-        }
+-        for slot in resident.pending.values_mut() {
+-            slot.opening = slot.opening.released(&collapsed.released);
+-        }
+-        for (id, deposit) in carried_staged {
+-            if let Some(slot) = resident.staged.get_mut(&id) {
+-                slot.deposit = deposit;
+-            }
+-        }
+-        for (id, _) in &refused_staged {
+-            resident.staged.remove(id);
+-        }
+-        resident.released_bits += collapsed.bits[0].saturating_sub(collapsed.bits[1]);
+-        resident.ledger = ledger;
+-        resident.tally = tally;
+-        resident.charts = charts;
+-        resident.arrived = arrived;
+-        let cells = resident.aeon.cells;
+-        // A closing crib reads at most the contiguous encoded suffix since the aeon's last residual.
+-        let closed = resident.aeon.contiguous;
+-        resident.aeon = AeonState {
+-            awaiting: false,
+-            keys_admitted: true,
+-            opening: carry_out.clone(),
+-            cells: 0,
+-            closed,
+-            contiguous: 0,
+-        };
+-        resident.admitted = admitted.to_vec();
+-        let after = resident.state_bits();
+-        let boundary = AeonBoundary {
+-            admitted: admitted.to_vec(),
+-            collapse: collapsed,
+-            value_kernel: Component::Absent(
+-                "the value kernel of a frozen aeon is campaign 3's; campaign 1 aeons all learn",
+-            ),
+-            opening,
+-            carry_out,
+-            readings: readings.clone(),
+-            epochs,
+-            closing,
+-            cells,
+-            first_law,
+-            literal,
+-            view: Component::Absent(
+-                "the field's Holarchy glues its rings and contacts at their ports, with no glued cell \
+-                 complex, so no receiver has regions to view or count; owed with the cellular gluing",
+-            ),
+-            carried,
+-            refused,
+-            refused_staged,
+-            state_bits: [before, after],
+-        };
+-        let zero_ticks = vec![0u64; field.rings().len()];
+-        Ok(InteractionReturn {
+-            forward: Component::Present(boundary),
+-            pullback: Component::Present(transposes),
+-            deposit: Component::Absent("the released loci are the boundary's collapse"),
+-            order: Component::Present(SourceOrder {
+-                rings: readings,
+-                cells,
+-            }),
+-            phases: Component::Present(admitted.to_vec()),
+-            receipt: receipt(
+-                &field,
+-                &zero_ticks,
+-                &Rat::one(),
+-                ExactWork::nothing(),
+-                ReceiptDetail::Boundary,
+-            )?,
+-        }
+-        .issued::<CloseAeonOperation>()
+-        .map_err(crate::holon::HolonError::from)?)
++            Ok(ledger.close())
++        }, |balance, literal| balance.against_literal(literal))
+     }
+ 
+     fn discard(
+@@ -8165,6 +7963,10 @@
+ use section_binding::SectionSourceBinding;
+ mod source_relation;
+ mod mutual;
++mod local_response;
++pub use local_response::{LocalResponseAudit, LocalResponseAuditRequest, LocalResponseAuditWork, LocalResponseReturn};
++pub use local_response::{AeonReturnOf, ObservedCloseAeonReturn};
++pub(crate) use local_response::NativeHeldContext;
+ mod precision;
+ pub use precision::ReceivingPrecisionReturn;
+ 
+@@ -8177,3 +7979,225 @@
+ pub use mutual::{RecordedPairedContact, PairedContact, MutualComparison, MutualDeposition, PairedMaterialRefusal, PairedDisposition, Participant};
+ 
+ pub(crate) use mutual::PairedReturnBinding;
++
++impl Reference {
++    /// The same physical close, with its first-law observation law selected by the caller.
++    fn close_aeon_with<B>(
++        &self,
++        resident: &mut Resident,
++        admitted: &[ReceivingPhases],
++        close_ledger: impl FnOnce(&mut EnclosedLedger) -> Result<B, HnnError>,
++        read_literal: impl FnOnce(&B, &ExactInterval) -> crate::aeon::LiteralComparison,
++    ) -> Result<local_response::AeonReturnOf<B>, HnnError> {
++        // [definition; agent-inferred, October 12; the R6 contract's J1, continuing input across an aeon] A held
++        // recording closes its aeon when the collapse releases none of the recorded ring's material: the recording's
++        // continuing point is that ring's exact trajectory under its own resonator operands and its pressure (its
++        // element output is absorbed), so the close keeps it. Pending slots carry or are refused by the close's
++        // separator law, and an arrived comparison whose diamond reads a released locus re-reads, as without a
++        // recording. Checked on the collapse's copies, before anything is published.
++        let recorded = resident.recording.as_ref().map(crate::hnn::word::RecordingCarry::ring);
++        match recorded {
++            Some(_) => resident.admit_recorded_current()?,
++            None => resident.admit_exact_current()?,
++        }
++        if !resident.aeon.awaiting {
++            return Err(HnnError::NotAtCarryOut);
++        }
++        contained(admitted, &resident.admitted)?;
++        let before = resident.state_bits();
++        let field = resident.field.clone();
++        // Nothing the resident holds moves until every step below has succeeded: the collapse, the
++        // carried motion's release with its material, the handles' separators and the first law's
++        // re-read are formed on copies and published together, so a refusal leaves the aeon
++        // awaiting its boundary as it stood.
++        let mut constitution = resident.constitution.clone();
++        // The staged deposits the collapse carries, re-bound to the collapsed material (G14 §3).
++        let staged: Vec<(StagedId, &Deposit)> =
++            resident.staged.iter().map(|(id, slot)| (*id, &slot.deposit)).collect();
++        let (collapsed, carried) = crate::hnn::retention::collapse_carrying(
++            &field,
++            &mut constitution,
++            admitted,
++            self.reception.opens(),
++            &staged.iter().map(|(_, deposit)| *deposit).collect::<Vec<_>>(),
++        )?;
++        if let Some(ring) = recorded
++            && collapsed
++                .released
++                .iter()
++                .any(|locus| matches!(locus, Locus::Element(g) | Locus::Junction(g) | Locus::SourcePort(g)
++                    | Locus::Standing(g) | Locus::Resonator(g) if *g == ring))
++        {
++            return Err(HnnError::Unadmitted {
++                reason: "an aeon's collapse under a held recording releases none of the recorded ring's material",
++            });
++        }
++        let carried_staged: Vec<(StagedId, Deposit)> = staged
++            .iter()
++            .zip(carried)
++            .filter_map(|((id, _), carried)| carried.map(|deposit| (*id, deposit)))
++            .collect();
++        // The carried motion the released material held leaves with it (record B §8): the next
++        // opening, each kept pending ratio's re-read and the first law's re-read cross the carry
++        // onto the collapsed constitution.
++        let carry = resident
++            .carried
++            .as_ref()
++            .map(|carry| carry.released(&collapsed.released).0);
++        let mut carried = Vec::new();
++        let mut refused = Vec::new();
++        let mut transposes = Vec::new();
++        for (id, slot) in &resident.pending {
++            let diamond =
++                Diamond::opened(&field, slot.ratio.phases(), &slot.opening.support(&field));
++            let separating = separator(&field, &diamond, &collapsed.retained);
++            if separating.is_empty() {
++                // `Vᵀ` on the carried ratio: the retained loci its diamond reads.
++                let reads: Vec<Locus> = diamond
++                    .retained(&field)
++                    .into_iter()
++                    .filter(|locus| collapsed.retained.contains(locus))
++                    .collect();
++                transposes.push((*id, Transpose::Retained(reads)));
++                carried.push(*id);
++            } else {
++                transposes.push((*id, Transpose::Separator(separating.clone())));
++                refused.push((*id, separating));
++            }
++        }
++        // A staged deposit that reaches a released locus is refused with the loci it would reach,
++        // and discarded; the others are carried (design (c): `close_aeon` carries every open handle
++        // or refuses it).
++        let refused_staged: Vec<(StagedId, Vec<Locus>)> = resident
++            .staged
++            .iter()
++            .filter_map(|(id, slot)| {
++                let separating: Vec<Locus> = slot
++                    .deposit
++                    .loci()
++                    .into_iter()
++                    .filter(|locus| !collapsed.retained.contains(locus))
++                    .collect();
++                (!separating.is_empty()).then_some((*id, separating))
++            })
++            .collect();
++        // The first law across the collapse: it changes no admitted reading, so the arrived
++        // targets read alike unless their own diamond reads a locus it newly released; then the
++        // released part is an exchange step.
++        let (mut ledger, mut tally, mut charts) = (
++            resident.ledger.clone(),
++            resident.tally.clone(),
++            resident.charts.clone(),
++        );
++        let arrived = resident.arrived.clone().map(|arrived| Arrived {
++            opening: arrived.opening.released(&collapsed.released),
++            ..arrived
++        });
++        if let (Some(arrived), Some(held)) = (&arrived, &resident.arrived) {
++            // The ledger holds the reading on the opening before its release, so the diamond that
++            // decides whether the collapse moves it is seeded on that opening's support: the motion
++            // the release removes may be all that put a ring in it.
++            let reads = Diamond::opened(
++                &field,
++                held.comparison.ratio().phases(),
++                &held.opening.support(&field),
++            )
++                .retained(&field);
++            if collapsed.released.iter().any(|locus| reads.contains(locus)) {
++                let (reread, readings) = arrived.code_length(&field, &constitution, &mut charts)?;
++                tally.read(&readings);
++                ledger.release(reread)?;
++            }
++        }
++        let first_law = close_ledger(&mut ledger)?;
++        let literal = read_literal(&first_law, &code_length(&Rat::new(
++            BigInt::one(),
++            BigInt::from(field.alphabet()),
++        ))?);
++        let opening = resident.aeon.opening.clone();
++        let carry_out = resident.current.lift().to_vec();
++        let (readings, epochs, closing) =
++            aeon_readings(&resident.parametric, &opening, &carry_out)?;
++        // Published together.
++        resident.constitution = constitution;
++        resident.prepared_recorded.invalidate();
++        resident.carried = carry;
++        resident.carried_error = None;
++        resident.forget_kept_reads();
++        for (id, _) in &refused {
++            resident.pending.remove(id);
++        }
++        for slot in resident.pending.values_mut() {
++            slot.opening = slot.opening.released(&collapsed.released);
++        }
++        for (id, deposit) in carried_staged {
++            if let Some(slot) = resident.staged.get_mut(&id) {
++                slot.deposit = deposit;
++            }
++        }
++        for (id, _) in &refused_staged {
++            resident.staged.remove(id);
++        }
++        resident.released_bits += collapsed.bits[0].saturating_sub(collapsed.bits[1]);
++        resident.ledger = ledger;
++        resident.tally = tally;
++        resident.charts = charts;
++        resident.arrived = arrived;
++        let cells = resident.aeon.cells;
++        // A closing crib reads at most the contiguous encoded suffix since the aeon's last residual.
++        let closed = resident.aeon.contiguous;
++        resident.aeon = AeonState {
++            awaiting: false,
++            keys_admitted: true,
++            opening: carry_out.clone(),
++            cells: 0,
++            closed,
++            contiguous: 0,
++        };
++        resident.admitted = admitted.to_vec();
++        let after = resident.state_bits();
++        let boundary = AeonBoundary {
++            admitted: admitted.to_vec(),
++            collapse: collapsed,
++            value_kernel: Component::Absent(
++                "the value kernel of a frozen aeon is campaign 3's; campaign 1 aeons all learn",
++            ),
++            opening,
++            carry_out,
++            readings: readings.clone(),
++            epochs,
++            closing,
++            cells,
++            first_law,
++            literal,
++            view: Component::Absent(
++                "the field's Holarchy glues its rings and contacts at their ports, with no glued cell \
++                 complex, so no receiver has regions to view or count; owed with the cellular gluing",
++            ),
++            carried,
++            refused,
++            refused_staged,
++            state_bits: [before, after],
++        };
++        let zero_ticks = vec![0u64; field.rings().len()];
++        Ok(InteractionReturn {
++            forward: Component::Present(boundary),
++            pullback: Component::Present(transposes),
++            deposit: Component::Absent("the released loci are the boundary's collapse"),
++            order: Component::Present(SourceOrder {
++                rings: readings,
++                cells,
++            }),
++            phases: Component::Present(admitted.to_vec()),
++            receipt: receipt(
++                &field,
++                &zero_ticks,
++                &Rat::one(),
++                ExactWork::nothing(),
++                ReceiptDetail::Boundary,
++            )?,
++        }
++        .issued::<CloseAeonOperation>()
++        .map_err(crate::holon::HolonError::from)?)
++    }
++}
+--- a/crates/holonics/src/hnn/reference/mutual.rs
++++ b/crates/holonics/src/hnn/reference/mutual.rs
+@@ -5,6 +5,46 @@
+ 
+ mod recorded;
+ pub use recorded::RecordedPairedContact;
++
++/// The ordinary publication's front admission, shared with the local material response.
++/// This borrows the actual issued deposit and arrived comparison; it creates no successor.
++pub(super) struct AdmittedDeposit<'r> {
++    pub(super) slot: &'r StagedSlot,
++    pub(super) arrived: &'r Arrived,
++}
++
++pub(super) fn admit_staged_deposit(
++    resident: &Resident,
++    staged: StagedId,
++) -> Result<AdmittedDeposit<'_>, HnnError> {
++    let recorded = resident.recording.as_ref().map(|carry| carry.ring());
++    if recorded.is_some() {
++        resident.admit_recorded_current()?;
++    } else {
++        resident.admit_exact_current()?;
++    }
++    resident.issuer.admit(&staged)?;
++    let slot = resident.staged.get(&staged).ok_or(HnnError::UnknownHandle {
++        handle: Handle::Staged(staged),
++    })?;
++    // A held recording remains valid only while its ring's material does not move.
++    if let Some(ring) = recorded
++        && slot.deposit.loci().iter().any(
++            |locus| matches!(locus, Locus::Element(g) | Locus::Resonator(g) if *g == ring),
++        )
++    {
++        return Err(HnnError::Unadmitted {
++            reason: "a deposit beside a held recording leaves the recorded ring's material unmoved",
++        });
++    }
++    let arrived = resident.arrived.as_ref().ok_or(HnnError::Shape {
++        what: "the arrived targets a staged deposit was compared on",
++        expected: 1,
++        found: 0,
++    })?;
++    arrived.comparison.binds(staged)?;
++    Ok(AdmittedDeposit { slot, arrived })
++}
+ 
+ /// Every fallible part of the ordinary deposition law, behind the actual exclusive borrow.
+ /// Dropping a prepared publication leaves its constitution, charts, tally and ledger unchanged.
+@@ -35,42 +75,8 @@
+         form: impl FnOnce(&Constitution, &Deposit, &BTreeSet<Locus>, &Issuer) -> Result<Successors, HnnError>,
+         mut validate: impl FnMut(&Constitution, &ArrivedReading) -> Result<(), HnnError>,
+     ) -> Result<Self, HnnError> {
+-        let recorded = resident.recording.as_ref().map(|carry| carry.ring());
+-        if recorded.is_some() {
+-            resident.admit_recorded_current()?;
+-        } else {
+-            resident.admit_exact_current()?;
+-        }
+-        resident.issuer.admit(&staged)?;
+-        let slot = resident
+-            .staged
+-            .get(&staged)
+-            .ok_or(HnnError::UnknownHandle {
+-                handle: Handle::Staged(staged),
+-            })?;
+-        // [agent-inferred, October 12; the ring columns record §5f] A held recording's continuing point
+-        // stays valid only while its ring's material does not move: a deposit reaching the recorded ring's
+-        // element or resonator is refused before any change.
+-        if let Some(ring) = recorded
+-            && slot
+-                .deposit
+-                .loci()
+-                .iter()
+-                .any(|locus| matches!(locus, Locus::Element(g) | Locus::Resonator(g) if *g == ring))
+-        {
+-            return Err(HnnError::Unadmitted {
+-                reason: "a deposit beside a held recording leaves the recorded ring's material unmoved",
+-            });
+-        }
++        let AdmittedDeposit { slot, arrived } = admit_staged_deposit(resident, staged)?;
+         let field = resident.field.clone();
+-        // The deposition step's operand: the arrived targets, re-read at the successor.
+-        let arrived = resident.arrived.as_ref().ok_or(HnnError::Shape {
+-            what: "the arrived targets a staged deposit was compared on",
+-            expected: 1,
+-            found: 0,
+-        })?;
+-        // The deposit's own compared window, bound by identity before any candidate is formed.
+-        arrived.comparison.binds(staged)?;
+         let start = Instant::now();
+         let retention = resident.retention();
+         // The checked publication's successors ([`Successors::of`]): the moving pass, the
+--- a/crates/holonics/src/aeon/first_law.rs
++++ b/crates/holonics/src/aeon/first_law.rs
+@@ -304,6 +304,7 @@
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub struct EnclosedLedger {
+     aeon: EnclosedBalance,
++    observed: Option<ObservedLedger>,
+ }
+ 
+ impl Default for EnclosedLedger {
+@@ -317,18 +318,41 @@
+     pub fn new() -> Self {
+         Self {
+             aeon: EnclosedBalance::opened(None),
++            observed: None,
+         }
+     }
+ 
+     /// The balance of the aeon in progress.
+     pub fn balance(&self) -> &EnclosedBalance {
+-        &self.aeon
++        self.complete_balance().expect("missing code attribution requires observed_balance")
++    }
++
++    /// The legacy first-law balance exists only when every necessary observation exists.
++    pub fn complete_balance(&self) -> Option<&EnclosedBalance> {
++        match &self.observed {
++            Some(observed) => observed.balance().complete(),
++            None => Some(&self.aeon),
++        }
++    }
++
++    /// A bounded copy of the complete observational state, including any missing score.
++    pub fn observed_balance(&self) -> ObservedBalance {
++        match &self.observed {
++            Some(observed) => observed.balance().clone(),
++            None => ObservedLedger::from_certified(self.clone()).aeon,
++        }
++    }
++
++    pub(crate) fn has_observations(&self) -> bool { self.observed.is_some() }
++
++    pub(crate) fn resumed_observed(balance: ObservedBalance) -> Self {
++        Self { aeon: EnclosedBalance::opened(None), observed: Some(ObservedLedger { aeon: balance }) }
+     }
+ 
+     /// [definition; agent-inferred, October 4; the reception carry §10] **The ledger continued at
+     /// an aeon in progress**: its balance as a saved state carried it.
+     pub fn resumed(aeon: EnclosedBalance) -> Self {
+-        Self { aeon }
++        Self { aeon, observed: None }
+     }
+ 
+     /// One step from the occurrence reached to `next`, into exchange or deposition.
+@@ -353,6 +377,10 @@
+     /// cells: an exchange step from the occurrence reached, or the ledger's opening when it has
+     /// read none.
+     pub fn arrive(&mut self, code: ExactInterval, cells: u64) {
++        if let Some(observed) = &mut self.observed {
++            observed.arrive(code, cells);
++            return;
++        }
+         self.aeon.arrived = plus(&self.aeon.arrived, &code);
+         self.aeon.arrivals += 1;
+         self.aeon.cells += cells;
+@@ -367,20 +395,241 @@
+     /// **The constitution moved at the arrived targets**, which now read `reread`: a deposition
+     /// step. Refused before any reading.
+     pub fn deposit(&mut self, reread: ExactInterval) -> Result<(), AeonError> {
++        if let Some(observed) = &mut self.observed {
++            return observed.deposit(Some(reread));
++        }
+         self.step(reread, true)
++    }
++
++    /// An actual material publication with an optional same-target observation.
++    /// Promotion keeps the previous observed endpoint and all measured series.
++    pub(crate) fn deposit_optional(&mut self, reread: Option<ExactInterval>) -> Result<(), AeonError> {
++        if let Some(reread) = reread { return self.deposit(reread); }
++        if let Some(observed) = &mut self.observed { return observed.deposit(None); }
++        let mut observed = ObservedLedger::from_certified(Self::resumed(self.aeon.clone()));
++        observed.deposit(None)?;
++        // The observational owner carries every necessary sum and endpoint. Do not
++        // retain a second, stale legacy closing beside its current Unread state.
++        self.aeon = EnclosedBalance::opened(None);
++        self.observed = Some(observed);
++        Ok(())
+     }
+ 
+     /// **The constitution moved by a release** (the collapse at an aeon boundary), the arrived
+     /// targets now reading `reread`: the released part, counted as exchange. Refused before any
+     /// reading.
+     pub fn release(&mut self, reread: ExactInterval) -> Result<(), AeonError> {
++        if let Some(observed) = &mut self.observed {
++            return observed.release(reread);
++        }
+         self.step(reread, false)
+     }
+ 
+     /// **Close the aeon**: its balance, and the next aeon opened at the occurrence reached.
+     pub fn close(&mut self) -> EnclosedBalance {
++        assert!(self.complete_balance().is_some(), "missing code attribution requires close_observed");
++        if let Some(observed) = &mut self.observed {
++            return observed.close().complete().expect("the complete balance was admitted").clone();
++        }
+         let reached = self.aeon.closing.clone();
+         std::mem::replace(&mut self.aeon, EnclosedBalance::opened(reached))
++    }
++
++    pub(crate) fn close_observed(&mut self) -> ObservedBalance {
++        if let Some(observed) = &mut self.observed { return observed.close(); }
++        let mut observed = ObservedLedger::from_certified(std::mem::take(self));
++        let closed = observed.close();
++        self.observed = Some(observed);
++        closed
++    }
++}
++
++/// The current code observation. An unread material successor keeps no current score.
++/// Its last observed endpoint is an operand for a later, explicitly unattributed bridge.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub enum CodeObservation {
++    NeverRead,
++    Read(ExactInterval),
++    Unread { last_observed: Option<ExactInterval> },
++}
++
++/// Observations over one aeon when same-target material audits may be omitted or fail.
++/// Only measured steps belong to exchange/deposition. A later read across a missing
++/// material observation is recorded separately, without assigning its change to either.
++/// These are bounded sums and the current endpoint, not a sequence kept for replay.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct ObservedBalance {
++    measured: EnclosedBalance,
++    observation: CodeObservation,
++    missing_depositions: u64,
++    inherited_gap: bool,
++    unattributed: Option<ExactInterval>,
++    unattributed_steps: u64,
++}
++
++impl ObservedBalance {
++    /// The old complete first-law balance is available only with all its observations.
++    pub fn complete(&self) -> Option<&EnclosedBalance> {
++        (self.missing_depositions == 0 && !self.inherited_gap).then_some(&self.measured)
++    }
++
++    pub fn observation(&self) -> &CodeObservation { &self.observation }
++    pub fn missing_depositions(&self) -> u64 { self.missing_depositions }
++    pub fn inherited_gap(&self) -> bool { self.inherited_gap }
++    pub fn exchange(&self) -> &ExactInterval { &self.measured.exchange }
++    pub fn deposition(&self) -> &ExactInterval { &self.measured.deposition }
++    pub fn measured_exchanges(&self) -> u64 { self.measured.exchanges }
++    pub fn measured_depositions(&self) -> u64 { self.measured.depositions }
++    pub fn unattributed(&self) -> Option<&ExactInterval> { self.unattributed.as_ref() }
++    pub fn unattributed_steps(&self) -> u64 { self.unattributed_steps }
++
++    pub(crate) fn measured(&self) -> &EnclosedBalance { &self.measured }
++
++    /// Structural validation of a saved observation, without inventing omitted readings.
++    pub(crate) fn continued(
++        measured: EnclosedBalance, observation: CodeObservation, missing_depositions: u64,
++        inherited_gap: bool, unattributed: Option<ExactInterval>, unattributed_steps: u64,
++    ) -> Option<Self> {
++        let gap = missing_depositions > 0 || inherited_gap;
++        let current_agrees = match &observation {
++            CodeObservation::NeverRead => !gap && measured.opening.is_none() && measured.closing.is_none()
++                && measured.arrivals == 0 && measured.exchanges == 0 && measured.depositions == 0,
++            CodeObservation::Read(at) => measured.closing.as_ref() == Some(at),
++            CodeObservation::Unread { .. } => gap && measured.closing.is_none(),
++        };
++        let bridges_agree = unattributed.is_some() == (unattributed_steps > 0)
++            && (gap || unattributed_steps == 0);
++        let valid = |at: &ExactInterval| at.lower <= at.upper;
++        let intervals_agree = [&measured.exchange, &measured.deposition, &measured.arrived].into_iter().all(valid)
++            && measured.opening.iter().chain(measured.closing.iter()).chain(unattributed.iter()).all(valid)
++            && match &observation {
++                CodeObservation::Read(at) => valid(at),
++                CodeObservation::Unread { last_observed } => last_observed.iter().all(valid),
++                CodeObservation::NeverRead => true,
++            };
++        (current_agrees && bridges_agree && intervals_agree).then_some(Self {
++            measured, observation, missing_depositions, inherited_gap, unattributed, unattributed_steps,
++        })
++    }
++
++    /// Arrivals are actual contemporary observations even when attribution is incomplete.
++    pub fn against_literal(&self, per_cell: &ExactInterval) -> LiteralComparison {
++        self.measured.against_literal(per_cell)
++    }
++}
++
++/// An additive observational owner beside the certified [`EnclosedLedger`].
++/// `deposit(None)` means a completed material publication without a same-target score;
++/// the absence neither supplies a zero step nor leaves an old score current. The next
++/// actual arrival may proceed and starts measured attribution from its own observation.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct ObservedLedger {
++    aeon: ObservedBalance,
++}
++
++impl Default for ObservedLedger {
++    fn default() -> Self { Self::from_certified(EnclosedLedger::new()) }
++}
++
++impl ObservedLedger {
++    pub fn from_certified(ledger: EnclosedLedger) -> Self {
++        if let Some(observed) = ledger.observed { return observed; }
++        let measured = ledger.aeon;
++        let observation = measured.closing.clone().map_or(CodeObservation::NeverRead, CodeObservation::Read);
++        Self {
++            aeon: ObservedBalance {
++                measured, observation, missing_depositions: 0, inherited_gap: false,
++                unattributed: None, unattributed_steps: 0,
++            },
++        }
++    }
++
++    pub fn balance(&self) -> &ObservedBalance { &self.aeon }
++
++    fn read(&mut self, next: ExactInterval, deposition: bool) {
++        match &self.aeon.observation {
++            CodeObservation::Read(at) => {
++                let moved = minus(&next, at);
++                if self.aeon.measured.exchanges + self.aeon.measured.depositions > 0 {
++                    self.aeon.measured.widening += width(at);
++                }
++                if deposition {
++                    self.aeon.measured.deposition = plus(&self.aeon.measured.deposition, &moved);
++                    self.aeon.measured.depositions += 1;
++                } else {
++                    self.aeon.measured.exchange = plus(&self.aeon.measured.exchange, &moved);
++                    self.aeon.measured.exchanges += 1;
++                }
++            }
++            CodeObservation::Unread { last_observed: Some(at) } => {
++                let moved = minus(&next, at);
++                self.aeon.unattributed = Some(match &self.aeon.unattributed {
++                    Some(sum) => plus(sum, &moved),
++                    None => moved,
++                });
++                self.aeon.unattributed_steps += 1;
++            }
++            CodeObservation::NeverRead | CodeObservation::Unread { last_observed: None } => {
++                if self.aeon.measured.opening.is_none() {
++                    self.aeon.measured.opening = Some(next.clone());
++                }
++            }
++        }
++        self.aeon.measured.closing = Some(next.clone());
++        self.aeon.observation = CodeObservation::Read(next);
++    }
++
++    pub fn arrive(&mut self, code: ExactInterval, cells: u64) {
++        self.aeon.measured.arrived = plus(&self.aeon.measured.arrived, &code);
++        self.aeon.measured.arrivals += 1;
++        self.aeon.measured.cells += cells;
++        self.read(code, false);
++    }
++
++    /// Book the actual optional observation of an already completed material publication.
++    /// Refuses a missing producing occurrence before changing any observational state.
++    pub fn deposit(&mut self, reread: Option<ExactInterval>) -> Result<(), AeonError> {
++        if self.aeon.observation == CodeObservation::NeverRead {
++            return Err(AeonError::NoOccurrence);
++        }
++        match reread {
++            Some(next) => self.read(next, true),
++            None => {
++                let last_observed = match &self.aeon.observation {
++                    CodeObservation::Read(at) => Some(at.clone()),
++                    CodeObservation::Unread { last_observed } => last_observed.clone(),
++                    CodeObservation::NeverRead => unreachable!("the producing occurrence was admitted"),
++                };
++                self.aeon.observation = CodeObservation::Unread { last_observed };
++                self.aeon.measured.closing = None;
++                self.aeon.missing_depositions += 1;
++            }
++        }
++        Ok(())
++    }
++
++    pub fn release(&mut self, reread: ExactInterval) -> Result<(), AeonError> {
++        if self.aeon.observation == CodeObservation::NeverRead {
++            return Err(AeonError::NoOccurrence);
++        }
++        self.read(reread, false);
++        Ok(())
++    }
++
++    /// Close with explicit missing attribution. An unread closing carries its gap into
++    /// the next aeon; a read closing opens the next aeon at that actual endpoint.
++    pub fn close(&mut self) -> ObservedBalance {
++        let observation = self.aeon.observation.clone();
++        let opening = match &observation {
++            CodeObservation::Read(at) => Some(at.clone()),
++            _ => None,
++        };
++        let next = ObservedBalance {
++            measured: EnclosedBalance::opened(opening),
++            inherited_gap: matches!(observation, CodeObservation::Unread { .. }),
++            observation, missing_depositions: 0, unattributed: None, unattributed_steps: 0,
++        };
++        std::mem::replace(&mut self.aeon, next)
+     }
+ }
+ 
+--- a/crates/holonics/src/aeon/mod.rs
++++ b/crates/holonics/src/aeon/mod.rs
+@@ -55,7 +55,8 @@
+ pub use epoch::{EpochTower, Epochs, Tick, epochs};
+ pub(crate) use first_law::weighted_surprisal;
+ pub use first_law::{
+-    EnclosedBalance, EnclosedLedger, LearningBalance, LiteralComparison, PositiveLaw, deposition,
++    CodeObservation, EnclosedBalance, EnclosedLedger, LearningBalance, LiteralComparison,
++    ObservedBalance, ObservedLedger, PositiveLaw, deposition,
+     exchange, learning_balance,
+ };
+ pub use groupoid::{
+--- a/crates/holonics/src/hnn/reference/passage.rs
++++ b/crates/holonics/src/hnn/reference/passage.rs
+@@ -25,7 +25,7 @@
+ //! decoder, inferred empty Arrived or borrowed live predecessor is admitted.
+ 
+ use super::*;
+-use crate::aeon::EnclosedBalance;
++use crate::aeon::{CodeObservation, EnclosedBalance, ObservedBalance};
+ use crate::hnn::constitution::{ContinuingState, Lattice};
+ use crate::hnn::state_text::{Next, counted, keyed, refused, value, values};
+ 
+@@ -50,7 +50,8 @@
+             return refused("an exhausted resident handle counter");
+         }
+         let mut s = String::new();
+-        line(&mut s, "resident-passage", [6]);
++        let observational = self.ledger.has_observations();
++        line(&mut s, "resident-passage", [if observational { 7 } else { 6 }]);
+         line(&mut s, "opens", [match self.opens {
+             Opens::AtRest => "rest",
+             Opens::OnMotion => "motion",
+@@ -74,7 +75,11 @@
+             u8::from(self.aeon.awaiting), u8::from(self.aeon.keys_admitted),
+             self.aeon.cells, self.aeon.closed, self.aeon.contiguous);
+         line(&mut s, "aeon-opening", &self.aeon.opening);
+-        write_balance(&mut s, self.ledger.balance());
++        if observational {
++            write_observed_balance(&mut s, &self.ledger.observed_balance());
++        } else {
++            write_balance(&mut s, self.ledger.balance());
++        }
+         self.charts.write(&mut s);
+         self.address.write(&mut s);
+         match &self.arrived {
+@@ -103,7 +108,7 @@
+     ) -> Result<(Current, Vec<ReceivingPhases>, Opens), HnnError> {
+         let mut lines = text.lines();
+         let mut next = |what: &'static str| lines.next().ok_or(HnnError::ContinuingState { what });
+-        read_opening(field, &mut next)
++        read_opening(field, &mut next).map(|(current, admitted, opens, _)| (current, admitted, opens))
+     }
+ 
+     /// Restore only after all saved operands have been read and checked. The resident is owned
+@@ -112,7 +117,7 @@
+         let field = self.field.clone();
+         let mut lines = text.lines();
+         let mut next = |what: &'static str| lines.next().ok_or(HnnError::ContinuingState { what });
+-        let (current, admitted, opens) = read_opening(&field, &mut next)?;
++        let (current, admitted, opens, version) = read_opening(&field, &mut next)?;
+         if opens != self.opens {
+             return refused("the saved passage against the declared reception");
+         }
+@@ -154,6 +159,11 @@
+         )?;
+         Current::at(&field, opening.clone())?;
+         let balance = read_balance(&mut next)?;
++        let ledger = if version == 7 {
++            EnclosedLedger::resumed_observed(read_observed_balance(balance, &mut next)?)
++        } else {
++            EnclosedLedger::resumed(balance)
++        };
+         let charts = Charts::read(next("the charts")?, &mut next)?;
+         let address = self.address.clone()
+             .continued(next("the address register")?, &mut next)?;
+@@ -229,7 +239,7 @@
+             awaiting: aeon[0] == 1, keys_admitted: aeon[1] == 1,
+             opening, cells: aeon[2], closed: aeon[3], contiguous: aeon[4],
+         };
+-        self.ledger = EnclosedLedger::resumed(balance);
++        self.ledger = ledger;
+         self.charts = charts;
+         self.address = address;
+         self.admitted = admitted;
+@@ -242,11 +252,11 @@
+ fn read_opening<'a>(
+     field: &Field,
+     next: Next<'_, 'a>,
+-) -> Result<(Current, Vec<ReceivingPhases>, Opens), HnnError> {
++) -> Result<(Current, Vec<ReceivingPhases>, Opens, u64), HnnError> {
+     let version: Vec<u64> = counted(next("the resident passage version")?,
+         "resident-passage", 1, "the resident passage version")?;
+-    if version[0] != 6 {
+-        return refused("the resident passage version (expected 6)");
++    if version[0] != 6 && version[0] != 7 {
++        return refused("the resident passage version (expected 6 or 7)");
+     }
+     let opens = match keyed(next("the declared opening")?, "opens", "the declared opening")?.as_slice() {
+         ["rest"] => Opens::AtRest,
+@@ -265,7 +275,7 @@
+     let lift: Vec<BigInt> = values(
+         &keyed(next("the lift point")?, "lift", "the lift point")?, "the lift point",
+     )?;
+-    Ok((Current::at(field, lift)?, admitted, opens))
++    Ok((Current::at(field, lift)?, admitted, opens, version[0]))
+ }
+ 
+ fn write_opening(s: &mut String, opening: &WordOpening) {
+@@ -441,6 +451,37 @@
+     write_interval(s, "arrived", Some(&balance.arrived));
+ }
+ 
++/// Version 7 saves missing attribution explicitly; no legacy default supplies a score.
++fn write_observed_balance(s: &mut String, balance: &ObservedBalance) {
++    write_balance(s, balance.measured());
++    line(s, "observed-attribution", [balance.missing_depositions(), u64::from(balance.inherited_gap()), balance.unattributed_steps()]);
++    let (kind, last) = match balance.observation() {
++        CodeObservation::NeverRead => ("never", None),
++        CodeObservation::Read(at) => ("read", Some(at)),
++        CodeObservation::Unread { last_observed } => ("unread", last_observed.as_ref()),
++    };
++    line(s, "code-observation", [kind]);
++    write_interval(s, "observed-code", last);
++    write_interval(s, "unattributed-code", balance.unattributed());
++}
++
++fn read_observed_balance<'a>(measured: EnclosedBalance, next: Next<'_, 'a>) -> Result<ObservedBalance, HnnError> {
++    let what = "the explicit code observation and missing attribution";
++    let counts: Vec<u64> = counted(next(what)?, "observed-attribution", 3, what)?;
++    if counts[1] > 1 { return refused(what); }
++    let kind = keyed(next(what)?, "code-observation", what)?;
++    let last = read_interval(next(what)?, "observed-code", what)?;
++    let observation = match (kind.as_slice(), last) {
++        (["never"], None) => CodeObservation::NeverRead,
++        (["read"], Some(at)) => CodeObservation::Read(at),
++        (["unread"], last_observed) => CodeObservation::Unread { last_observed },
++        _ => return refused(what),
++    };
++    let unattributed = read_interval(next(what)?, "unattributed-code", what)?;
++    ObservedBalance::continued(measured, observation, counts[0], counts[1] == 1, unattributed, counts[2])
++        .ok_or(HnnError::ContinuingState { what })
++}
++
+ fn read_interval(line: &str, key: &str, what: &'static str) -> Result<Option<ExactInterval>, HnnError> {
+     let words = keyed(line, key, what)?;
+     match words[..] {
+--- a/crates/holonics/src/hnn/retention.rs
++++ b/crates/holonics/src/hnn/retention.rs
+@@ -596,7 +596,7 @@
+ 
+ /// [definition] **What the collapse returns at an aeon boundary** (design (c), `AeonBoundary`).
+ #[derive(Clone, Debug, PartialEq, Eq)]
+-pub struct AeonBoundary {
++pub struct AeonBoundary<B = EnclosedBalance> {
+     /// The admitted family it collapsed onto.
+     pub admitted: Vec<ReceivingPhases>,
+     /// The constitution's collapse: `V = ⊕V_g` as retained and released loci, entries and bits.
+@@ -619,7 +619,7 @@
+     /// The first law of learning over the aeon, read on enclosed code lengths
+     /// ([`crate::aeon::EnclosedLedger`]): exchange and deposition, telescoping to the aeon's change
+     /// of code length.
+-    pub first_law: EnclosedBalance,
++    pub first_law: B,
+     /// Beside it, the face against the literal over the aeon's arrivals:
+     /// `Σ ℓ_k + Σ g_k = n·log₂|A|`, a reading, not a budget.
+     pub literal: LiteralComparison,
+@@ -638,7 +638,7 @@
+     pub state_bits: [u64; 2],
+ }
+ 
+-impl AeonBoundary {
++impl<B> AeonBoundary<B> {
+     /// **The aeon** on the parametric orientation `lift`: the forward word between its two lift
+     /// points, which every clock of the lift reads as the motion itself ([`ClockLift::forward`]).
+     pub fn aeon(&self, lift: &ClockLift) -> Result<Aeon<ClockLift>, HnnError> {
+--- /dev/null
++++ b/crates/holonics/tests/local_response_publication.rs
+@@ -0,0 +1,104 @@
++//! Independent controls for missing same-target observations after material publication.
++//! These test attribution only; no substitute numerical learner or candidate certificate.
++
++use holonics::aeon::{CodeObservation, EnclosedLedger, ObservedLedger};
++use holonics::ratio::{Rat, algebraic::ExactInterval, integer, rat};
++
++fn point(value: Rat) -> ExactInterval {
++    ExactInterval { lower: value.clone(), upper: value }
++}
++
++#[test]
++fn complete_observations_preserve_the_certified_first_law() {
++    let mut certified = EnclosedLedger::new();
++    let mut observed = ObservedLedger::default();
++    let first = point(integer(7));
++    certified.arrive(first.clone(), 3);
++    observed.arrive(first, 3);
++    let deposited = ExactInterval { lower: rat(21, 4), upper: rat(23, 4) };
++    certified.deposit(deposited.clone()).unwrap();
++    observed.deposit(Some(deposited)).unwrap();
++    let later = point(integer(8));
++    certified.arrive(later.clone(), 4);
++    observed.arrive(later, 4);
++    let released = point(rat(15, 2));
++    certified.release(released.clone()).unwrap();
++    observed.release(released).unwrap();
++    assert_eq!(observed.balance().complete(), Some(certified.balance()));
++    let expected = certified.close();
++    assert_eq!(observed.close().complete(), Some(&expected));
++    assert_eq!(observed.balance().complete(), Some(certified.balance()));
++}
++
++#[test]
++fn an_unread_material_successor_has_no_current_score_or_exchange_claim() {
++    let mut ledger = ObservedLedger::default();
++    let mut withheld = EnclosedLedger::new();
++    ledger.arrive(point(integer(7)), 3);
++    withheld.arrive(point(integer(7)), 3);
++    ledger.deposit(None).unwrap();
++    assert_eq!(ledger.balance().observation(), &CodeObservation::Unread {
++        last_observed: Some(point(integer(7))),
++    });
++    assert!(ledger.balance().complete().is_none());
++    assert_eq!(ledger.balance().missing_depositions(), 1);
++    assert!(ledger.balance().unattributed().is_none());
++    assert_eq!(ledger.balance().measured_depositions(), 0);
++
++    // The unknown material change and this target change are inseparable from these
++    // observations. Their actual endpoint bridge must not be called pure exchange.
++    ledger.arrive(point(integer(11)), 4);
++    withheld.arrive(point(integer(11)), 4);
++    assert_eq!(ledger.balance().unattributed(), Some(&point(integer(4))));
++    assert_eq!(ledger.balance().unattributed_steps(), 1);
++    assert_eq!(ledger.balance().measured_exchanges(), 0);
++    assert_eq!(withheld.balance().exchanges, 1);
++    assert_eq!(withheld.balance().exchange, point(integer(4)));
++    assert_eq!(ledger.balance().observation(), &CodeObservation::Read(point(integer(11))));
++    assert!(ledger.balance().complete().is_none());
++
++    // Further actual observations again distinguish deposition and exchange.
++    ledger.deposit(Some(point(integer(10)))).unwrap();
++    ledger.arrive(point(integer(13)), 2);
++    assert_eq!(ledger.balance().deposition(), &point(integer(-1)));
++    assert_eq!(ledger.balance().exchange(), &point(integer(3)));
++    assert_eq!(ledger.balance().measured_depositions(), 1);
++    assert_eq!(ledger.balance().measured_exchanges(), 1);
++    assert_eq!(ledger.balance().unattributed(), Some(&point(integer(4))));
++    let literal = ledger.balance().against_literal(&point(integer(2)));
++    assert_eq!(literal.cells, 9);
++    assert_eq!(literal.code, point(integer(31)));
++}
++
++#[test]
++fn an_unread_aeon_closing_carries_its_gap_until_a_genuine_read() {
++    let mut ledger = ObservedLedger::default();
++    ledger.arrive(point(integer(7)), 3);
++    ledger.deposit(None).unwrap();
++    ledger.deposit(None).unwrap();
++    let closed = ledger.close();
++    assert_eq!(closed.missing_depositions(), 2);
++    assert!(closed.complete().is_none());
++    assert!(ledger.balance().inherited_gap());
++    assert!(matches!(ledger.balance().observation(), CodeObservation::Unread { .. }));
++    assert!(ledger.balance().complete().is_none());
++
++    ledger.arrive(point(integer(11)), 4);
++    assert_eq!(ledger.balance().unattributed(), Some(&point(integer(4))));
++    assert_eq!(ledger.balance().measured_exchanges(), 0);
++    assert!(ledger.close().complete().is_none());
++    // The next aeon now opens at the actual observed closing. The preceding gap
++    // remains explicit in the returned closed balance.
++    assert!(ledger.balance().complete().is_some());
++    assert_eq!(ledger.balance().observation(), &CodeObservation::Read(point(integer(11))));
++}
++
++#[test]
++fn missing_producing_occurrence_refuses_without_an_observational_write() {
++    let mut ledger = ObservedLedger::default();
++    let before = ledger.clone();
++    assert!(ledger.deposit(None).is_err());
++    assert_eq!(ledger, before);
++    assert!(ledger.deposit(Some(point(integer(7)))).is_err());
++    assert_eq!(ledger, before);
++}
+--- a/crates/holonics/examples/athena_precision_stream.rs
++++ b/crates/holonics/examples/athena_precision_stream.rs
+@@ -5,6 +5,7 @@
+ use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
+ use holonics::geometry::{RatVec3, screw::ScrewGenerator};
+ use holonics::hnn::constitution::FactorGradient;
++use holonics::hnn::constitution::response::LocalResponseLaw;
+ use holonics::hnn::constitution::coarsening::{
+     ReceivingPrecisionActionFamily, ReceivingPrecisionCell, ReceivingPrecisionFamily,
+     ReceivingPrecisionProgress, ReceivingPrecisionScanBudget,
+@@ -16,7 +17,7 @@
+ };
+ use holonics::hnn::port::{ExecutionPort, Handle, MomentId, PendingId};
+ use holonics::hnn::receiving::ReceivingPhases;
+-use holonics::hnn::reference::{JointEmissionAcknowledgement, Reference, Resident};
++use holonics::hnn::reference::{JointEmissionAcknowledgement, LocalResponseAudit, LocalResponseAuditRequest, Reference, Resident};
+ use holonics::hnn::{
+     Constitution, Current, Encoded, Field, FieldDeclaration, HnnError, RingDeclaration,
+ };
+@@ -94,7 +95,11 @@
+ 
+ fn close(reference: &Reference, resident: &mut Resident) -> Result<(), HnnError> {
+     let family = resident.admitted().to_vec();
+-    reference.close_aeon(resident, &family)?;
++    if resident.ledger().complete_balance().is_some() {
++        reference.close_aeon(resident, &family)?;
++    } else {
++        reference.close_aeon_observed(resident, &family)?;
++    }
+     Ok(())
+ }
+ 
+@@ -355,12 +360,13 @@
+     path: &str,
+     binding: &str,
+     withhold: bool,
++    adopt_local: bool,
+ ) -> Result<BoundaryCheckpoint, Box<dyn std::error::Error>> {
+     let text = fs::read_to_string(path)?;
+     let (header, native) = text
+         .split_once("NATIVE_STATE\n")
+         .ok_or("checkpoint has no complete native state")?;
+-    let mut lines = header.lines();
++    let mut lines = header.lines().peekable();
+     if lines.next() != Some("athena-source-boundary 1")
+         || lines.next() != Some(format!("withheld {}", usize::from(withhold)).as_str())
+     {
+@@ -378,6 +384,13 @@
+         return Err("incomplete checkpoint cursor".into());
+     }
+     for expected in binding.lines() {
++        // An explicit change of the exterior control law may adopt a legacy completed
++        // native boundary. Source/cursor/native state still match exactly; an existing
++        // different local declaration is never silently replaced.
++        if adopt_local && expected.starts_with("local-response ")
++            && lines.peek().is_some_and(|line| line.starts_with("decoded ")) {
++            continue;
++        }
+         if lines.next() != Some(expected) {
+             return Err("checkpoint actual source bindings differ".into());
+         }
+@@ -466,11 +479,20 @@
+ fn run() -> Result<(), Box<dyn std::error::Error>> {
+     let args = env::args().skip(1).collect::<Vec<_>>();
+     if args.len() < 3 {
+-        return Err("usage: athena_precision_stream SOURCE SEED_BYTES ACTUAL_SECTIONS [--withhold] [--private-input] [--pair-control LEFT_OFFSET RIGHT_OFFSET BYTES] [--append-source SOURCE SEED_BYTES ACTUAL_SECTIONS] [--warm-parity]".into());
++        return Err("usage: athena_precision_stream SOURCE SEED_BYTES ACTUAL_SECTIONS [--withhold] [--private-input] [--pair-control LEFT_OFFSET RIGHT_OFFSET BYTES] [--append-source SOURCE SEED_BYTES ACTUAL_SECTIONS] [--warm-parity] [--local-response MOBILITY EXCURSION_SQUARED] [--local-audit] [--adopt-local-response]".into());
+     }
+     let seed_bytes = args[1].parse::<usize>()?;
+     let sections = args[2].parse::<usize>()?;
+     let withhold = args.iter().any(|s| s == "--withhold");
++    let local_law = args.iter().position(|s| s == "--local-response").map(|at| {
++        let mobility = args.get(at + 1).ok_or("missing exact local mobility")?.parse::<Rat>()?;
++        let excursion = args.get(at + 2).ok_or("missing exact local squared excursion")?.parse::<Rat>()?;
++        Ok::<_, Box<dyn std::error::Error>>(LocalResponseLaw::new(mobility, excursion)?)
++    }).transpose()?;
++    let local_audit = args.iter().any(|s| s == "--local-audit");
++    if local_audit && local_law.is_none() {
++        return Err("--local-audit requires an explicit --local-response declaration".into());
++    }
+     let path_flag = |name: &str| -> Result<Option<&str>, Box<dyn std::error::Error>> {
+         args.iter()
+             .position(|s| s == name)
+@@ -483,6 +505,10 @@
+     };
+     let checkpoint_path = path_flag("--checkpoint")?;
+     let resume_path = path_flag("--resume-checkpoint")?;
++    let adopt_local = args.iter().any(|s| s == "--adopt-local-response");
++    if adopt_local && (local_law.is_none() || resume_path.is_none()) {
++        return Err("--adopt-local-response requires an explicit local law and a completed checkpoint".into());
++    }
+     let trace_unit = path_flag("--trace-unit")?
+         .map(str::parse::<usize>)
+         .transpose()?;
+@@ -554,9 +580,12 @@
+             .parse::<usize>()?;
+         streams.push((fs::read(path)?, seed, sections));
+     }
+-    let binding = source_binding(&streams);
++    let mut binding = source_binding(&streams);
++    if let Some(law) = &local_law {
++        binding.push_str(&format!("local-response {} {} {}\n", law.mobility(), law.excursion_squared(), usize::from(local_audit)));
++    }
+     let mut resumed = resume_path
+-        .map(|path| load_boundary(path, &binding, withhold))
++        .map(|path| load_boundary(path, &binding, withhold, adopt_local))
+         .transpose()?;
+     let mut resident = if let Some(saved) = &resumed {
+         reference.mount_continued(&field, &Current::at_rest(&field), theta, &saved.state)?
+@@ -699,7 +728,9 @@
+             let prepared = measured(unit, "prepare_joint_stream_section", || {
+                 reference.prepare_joint_stream_section(&resident, pending, &entrance)
+             })?;
+-            let (precision, _) = precision_family(&reference, &resident, &field, pending, &phases);
++            let precision = if local_law.is_none() {
++                Some(precision_family(&reference, &resident, &field, pending, &phases).0)
++            } else { None };
+             let support = prepared.family().support().len();
+             let generated = prepared.family().emitted().map(<[usize]>::to_vec);
+             let commit = measured(unit, "commit_joint_section", || {
+@@ -748,10 +779,41 @@
+                 let carry_before = resident.carried().cloned();
+                 let handles_before = reference.read(&resident)?;
+                 let state_before = format!("{resident:?}");
++                if let Some(law) = &local_law {
++                    let audit = if local_audit { LocalResponseAuditRequest::SameTarget } else { LocalResponseAuditRequest::NotRequested };
++                    let publication = measured(unit, "respond_locally", || reference.respond_locally(&mut resident, staged, law, audit))?;
++                    let tree_steps = u64::try_from(comparison.deposit.landmarks().iter().filter(|s| s.ring == phases.ring()).count())?;
++                    let population_steps = u64::try_from(comparison.deposit.receiving().len())?;
++                    assert_eq!(resident.constitution().landmarks(phases.ring()).unwrap().passed(),
++                        material.landmarks(phases.ring()).unwrap().passed() + tree_steps);
++                    assert_eq!(resident.constitution().population(phases.ring()).unwrap().cells(),
++                        material.population(phases.ring()).unwrap().cells() + population_steps);
++                    let audit_status = match &publication.audit {
++                        LocalResponseAudit::NotRequested => "not_requested",
++                        LocalResponseAudit::Deferred { .. } => "deferred",
++                        LocalResponseAudit::Completed { .. } => "completed",
++                    };
++                    println!("local_publication unit={} commit={} mobility={} excursion_squared={} audit={} landmarks={} receiving={} pair_reached={} pair_moved={} material_bits={} loci={:?}",
++                        unit, publication.response.commit, law.mobility(), law.excursion_squared(), audit_status,
++                        publication.response.landmarks, publication.response.receiving, reached_pair,
++                        material.pair_port(0, 1) != resident.constitution().pair_port(0, 1),
++                        publication.response.bits, publication.response.loci);
++                    for family in &publication.response.families {
++                        println!("local_family unit={} locus={:?} family={:?} quadrance={} requested={} applied={} disposition={:?} actual_delta={:?}",
++                            unit, family.locus, family.family, family.quadrance, family.requested_step,
++                            family.applied_step, family.disposition, family.actual_delta);
++                    }
++                    println!("local_material unit={} work={:?} carries={:?} released={:?}", unit,
++                        publication.response.material_work, publication.response.carries, publication.response.released);
++                    if let LocalResponseAudit::Deferred { reason, attempted_work } = &publication.audit {
++                        println!("local_audit_deferred unit={} completed_material=true reason={:?} attempted_work={:?}", unit, reason, attempted_work);
++                    }
++                } else {
++                let precision = precision.as_ref().ok_or("missing certified precision family")?;
+                 let observation_start = Instant::now();
+                 let returned = measured(unit, "deposit_full_precision", || {
+                     if trace_unit.is_some_and(|selected| selected == unit) {
+-                        reference.deposit_with_receiving_precision_observed(&mut resident, staged, &comparison, &precision,
++                        reference.deposit_with_receiving_precision_observed(&mut resident, staged, &comparison, precision,
+                             Arc::new(move |progress: &ReceivingPrecisionProgress| {
+                                 // Sparse exterior reporting preserves starts and actual counts;
+                                 // nothing observed supplies a native branch or step control.
+@@ -768,7 +830,7 @@
+                             &mut resident,
+                             staged,
+                             &comparison,
+-                            &precision,
++                            precision,
+                         )
+                     }
+                 })?;
+@@ -860,6 +922,7 @@
+                         returned.action.hold
+                     )
+                     .into());
++                }
+                 }
+                 assert_eq!(resident.current(), &current_before);
+                 assert_eq!(resident.moment(moment), Some(&source_before));

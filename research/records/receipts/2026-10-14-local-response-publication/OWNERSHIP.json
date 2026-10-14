@@ -1,0 +1,38 @@
+{
+  "crates/holonics/src/hnn/reference/local_response.rs": {
+    "before": null,
+    "after": "f460ae7de5e26912b72b1c5d413314fb065cf7b27b31491a81c2ffcd6e95cb1d"
+  },
+  "crates/holonics/src/hnn/reference.rs": {
+    "before": "5ec7ed7104a73a2b634ab052663bf54d369c8f15f35eb5fa8767bcfe352fd2bc",
+    "after": "28ff2d7770244dcb8d8701825353c9f039a6aa443d2bf1e6ccb5f67718a356ac"
+  },
+  "crates/holonics/src/hnn/reference/mutual.rs": {
+    "before": "aca41fb96a7ed59c0eac65fd565cf14e981048604ec6042faa27a4e2901dbc77",
+    "after": "e5ff4bd8ff703cf96306a366cf91adfc23b94f6d9f6c7e9960e059fc88a464c3"
+  },
+  "crates/holonics/src/aeon/first_law.rs": {
+    "before": "02e05fd816f29ba72976da44b74df34a9dc023d7ddcacce4c9cae3b73fca1fb2",
+    "after": "43403d1d60496cad1e0909a81da04689df981a0add9bc61c3ac0f15ca6913bf8"
+  },
+  "crates/holonics/src/aeon/mod.rs": {
+    "before": "e2ac911afee55ba27759fe52c144af9381fad5825f938bc5407cb9751d8c1def",
+    "after": "87fa421c2e845e3527a4f649ca31e8392547a1c51c4e31bc3dae7354c9cc31bb"
+  },
+  "crates/holonics/src/hnn/reference/passage.rs": {
+    "before": "505ecf17ca59f55e66e13d1c555efb064ee1b2fb41fdcd5c3d5c55862beacf85",
+    "after": "c1784ad78c98233fe9378db588dfcec1bc1abaa8ec7ab5e351130c3cad0a3ab6"
+  },
+  "crates/holonics/src/hnn/retention.rs": {
+    "before": "067724ed393d0432fa1403ecc737a2ffe0eb186d8468b0261c6f5b9d714782fd",
+    "after": "26b73b98b1c1ba20f6dd2eef4a07623b726466d927b8ea53b6ca006ae0adc456"
+  },
+  "crates/holonics/tests/local_response_publication.rs": {
+    "before": null,
+    "after": "605de014c3755f5ba1e95d4f096500f55dd5515e8b5dc9e33dc5e047993b811d"
+  },
+  "crates/holonics/examples/athena_precision_stream.rs": {
+    "before": "d71dd32fd68e9610a8a1eb09057b192b3fb47f44339dab1ce5c4ffdc3a5aa2ee",
+    "after": "60e2cc08aae6f9aadb247568cc584bd229b84c9034a8bff4c6ba440811297d65"
+  }
+}

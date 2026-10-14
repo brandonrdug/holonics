@@ -1,0 +1,24 @@
+--- a/crates/holonics/src/hnn/reference.rs
++++ b/crates/holonics/src/hnn/reference.rs
+@@ -8160,10 +8160,10 @@
+ mod arrived;
+ mod consequence;
+ mod section;
+-mod source_relation;
+ mod generation;
+ mod section_binding;
+ use section_binding::SectionSourceBinding;
++mod source_relation;
+ mod mutual;
+ mod precision;
+ pub use precision::ReceivingPrecisionReturn;
+@@ -8171,8 +8171,8 @@
+ pub use arrived::{ArrivedComparison, ArrivedRatio, ArrivedReading, Successor, Successors};
+ pub use consequence::ConsequenceCorrection;
+ pub use section::SectionAcknowledgement;
++pub use generation::{JointEmissionAcknowledgement, JointSectionCommit, JointWordFamily, JointWordResponse, PreparedJointSection};
+ pub use source_relation::{SourcePairPhase, SourcePairReading, SourceRelation, SourceRelationReading};
+-pub use generation::{JointEmissionAcknowledgement, JointSectionCommit, JointWordFamily, JointWordResponse, PreparedJointSection};
+ 
+ pub use mutual::{RecordedPairedContact, PairedContact, MutualComparison, MutualDeposition, PairedMaterialRefusal, PairedDisposition, Participant};
+ 

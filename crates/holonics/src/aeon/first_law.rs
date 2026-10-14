@@ -304,6 +304,7 @@ pub struct LiteralComparison {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EnclosedLedger {
     aeon: EnclosedBalance,
+    observed: Option<ObservedLedger>,
 }
 
 impl Default for EnclosedLedger {
@@ -317,18 +318,41 @@ impl EnclosedLedger {
     pub fn new() -> Self {
         Self {
             aeon: EnclosedBalance::opened(None),
+            observed: None,
         }
     }
 
     /// The balance of the aeon in progress.
     pub fn balance(&self) -> &EnclosedBalance {
-        &self.aeon
+        self.complete_balance().expect("missing code attribution requires observed_balance")
+    }
+
+    /// The legacy first-law balance exists only when every necessary observation exists.
+    pub fn complete_balance(&self) -> Option<&EnclosedBalance> {
+        match &self.observed {
+            Some(observed) => observed.balance().complete(),
+            None => Some(&self.aeon),
+        }
+    }
+
+    /// A bounded copy of the complete observational state, including any missing score.
+    pub fn observed_balance(&self) -> ObservedBalance {
+        match &self.observed {
+            Some(observed) => observed.balance().clone(),
+            None => ObservedLedger::from_certified(self.clone()).aeon,
+        }
+    }
+
+    pub(crate) fn has_observations(&self) -> bool { self.observed.is_some() }
+
+    pub(crate) fn resumed_observed(balance: ObservedBalance) -> Self {
+        Self { aeon: EnclosedBalance::opened(None), observed: Some(ObservedLedger { aeon: balance }) }
     }
 
     /// [definition; agent-inferred, October 4; the reception carry §10] **The ledger continued at
     /// an aeon in progress**: its balance as a saved state carried it.
     pub fn resumed(aeon: EnclosedBalance) -> Self {
-        Self { aeon }
+        Self { aeon, observed: None }
     }
 
     /// One step from the occurrence reached to `next`, into exchange or deposition.
@@ -353,6 +377,10 @@ impl EnclosedLedger {
     /// cells: an exchange step from the occurrence reached, or the ledger's opening when it has
     /// read none.
     pub fn arrive(&mut self, code: ExactInterval, cells: u64) {
+        if let Some(observed) = &mut self.observed {
+            observed.arrive(code, cells);
+            return;
+        }
         self.aeon.arrived = plus(&self.aeon.arrived, &code);
         self.aeon.arrivals += 1;
         self.aeon.cells += cells;
@@ -367,20 +395,241 @@ impl EnclosedLedger {
     /// **The constitution moved at the arrived targets**, which now read `reread`: a deposition
     /// step. Refused before any reading.
     pub fn deposit(&mut self, reread: ExactInterval) -> Result<(), AeonError> {
+        if let Some(observed) = &mut self.observed {
+            return observed.deposit(Some(reread));
+        }
         self.step(reread, true)
+    }
+
+    /// An actual material publication with an optional same-target observation.
+    /// Promotion keeps the previous observed endpoint and all measured series.
+    pub(crate) fn deposit_optional(&mut self, reread: Option<ExactInterval>) -> Result<(), AeonError> {
+        if let Some(reread) = reread { return self.deposit(reread); }
+        if let Some(observed) = &mut self.observed { return observed.deposit(None); }
+        let mut observed = ObservedLedger::from_certified(Self::resumed(self.aeon.clone()));
+        observed.deposit(None)?;
+        // The observational owner carries every necessary sum and endpoint. Do not
+        // retain a second, stale legacy closing beside its current Unread state.
+        self.aeon = EnclosedBalance::opened(None);
+        self.observed = Some(observed);
+        Ok(())
     }
 
     /// **The constitution moved by a release** (the collapse at an aeon boundary), the arrived
     /// targets now reading `reread`: the released part, counted as exchange. Refused before any
     /// reading.
     pub fn release(&mut self, reread: ExactInterval) -> Result<(), AeonError> {
+        if let Some(observed) = &mut self.observed {
+            return observed.release(reread);
+        }
         self.step(reread, false)
     }
 
     /// **Close the aeon**: its balance, and the next aeon opened at the occurrence reached.
     pub fn close(&mut self) -> EnclosedBalance {
+        assert!(self.complete_balance().is_some(), "missing code attribution requires close_observed");
+        if let Some(observed) = &mut self.observed {
+            return observed.close().complete().expect("the complete balance was admitted").clone();
+        }
         let reached = self.aeon.closing.clone();
         std::mem::replace(&mut self.aeon, EnclosedBalance::opened(reached))
+    }
+
+    pub(crate) fn close_observed(&mut self) -> ObservedBalance {
+        if let Some(observed) = &mut self.observed { return observed.close(); }
+        let mut observed = ObservedLedger::from_certified(std::mem::take(self));
+        let closed = observed.close();
+        self.observed = Some(observed);
+        closed
+    }
+}
+
+/// The current code observation. An unread material successor keeps no current score.
+/// Its last observed endpoint is an operand for a later, explicitly unattributed bridge.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum CodeObservation {
+    NeverRead,
+    Read(ExactInterval),
+    Unread { last_observed: Option<ExactInterval> },
+}
+
+/// Observations over one aeon when same-target material audits may be omitted or fail.
+/// Only measured steps belong to exchange/deposition. A later read across a missing
+/// material observation is recorded separately, without assigning its change to either.
+/// These are bounded sums and the current endpoint, not a sequence kept for replay.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ObservedBalance {
+    measured: EnclosedBalance,
+    observation: CodeObservation,
+    missing_depositions: u64,
+    inherited_gap: bool,
+    unattributed: Option<ExactInterval>,
+    unattributed_steps: u64,
+}
+
+impl ObservedBalance {
+    /// The old complete first-law balance is available only with all its observations.
+    pub fn complete(&self) -> Option<&EnclosedBalance> {
+        (self.missing_depositions == 0 && !self.inherited_gap).then_some(&self.measured)
+    }
+
+    pub fn observation(&self) -> &CodeObservation { &self.observation }
+    pub fn missing_depositions(&self) -> u64 { self.missing_depositions }
+    pub fn inherited_gap(&self) -> bool { self.inherited_gap }
+    pub fn exchange(&self) -> &ExactInterval { &self.measured.exchange }
+    pub fn deposition(&self) -> &ExactInterval { &self.measured.deposition }
+    pub fn measured_exchanges(&self) -> u64 { self.measured.exchanges }
+    pub fn measured_depositions(&self) -> u64 { self.measured.depositions }
+    pub fn unattributed(&self) -> Option<&ExactInterval> { self.unattributed.as_ref() }
+    pub fn unattributed_steps(&self) -> u64 { self.unattributed_steps }
+
+    pub(crate) fn measured(&self) -> &EnclosedBalance { &self.measured }
+
+    /// Structural validation of a saved observation, without inventing omitted readings.
+    pub(crate) fn continued(
+        measured: EnclosedBalance, observation: CodeObservation, missing_depositions: u64,
+        inherited_gap: bool, unattributed: Option<ExactInterval>, unattributed_steps: u64,
+    ) -> Option<Self> {
+        let gap = missing_depositions > 0 || inherited_gap;
+        let current_agrees = match &observation {
+            CodeObservation::NeverRead => !gap && measured.opening.is_none() && measured.closing.is_none()
+                && measured.arrivals == 0 && measured.exchanges == 0 && measured.depositions == 0,
+            CodeObservation::Read(at) => measured.closing.as_ref() == Some(at),
+            CodeObservation::Unread { .. } => gap && measured.closing.is_none(),
+        };
+        let bridges_agree = unattributed.is_some() == (unattributed_steps > 0)
+            && (gap || unattributed_steps == 0);
+        let valid = |at: &ExactInterval| at.lower <= at.upper;
+        let intervals_agree = [&measured.exchange, &measured.deposition, &measured.arrived].into_iter().all(valid)
+            && measured.opening.iter().chain(measured.closing.iter()).chain(unattributed.iter()).all(valid)
+            && match &observation {
+                CodeObservation::Read(at) => valid(at),
+                CodeObservation::Unread { last_observed } => last_observed.iter().all(valid),
+                CodeObservation::NeverRead => true,
+            };
+        (current_agrees && bridges_agree && intervals_agree).then_some(Self {
+            measured, observation, missing_depositions, inherited_gap, unattributed, unattributed_steps,
+        })
+    }
+
+    /// Arrivals are actual contemporary observations even when attribution is incomplete.
+    pub fn against_literal(&self, per_cell: &ExactInterval) -> LiteralComparison {
+        self.measured.against_literal(per_cell)
+    }
+}
+
+/// An additive observational owner beside the certified [`EnclosedLedger`].
+/// `deposit(None)` means a completed material publication without a same-target score;
+/// the absence neither supplies a zero step nor leaves an old score current. The next
+/// actual arrival may proceed and starts measured attribution from its own observation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ObservedLedger {
+    aeon: ObservedBalance,
+}
+
+impl Default for ObservedLedger {
+    fn default() -> Self { Self::from_certified(EnclosedLedger::new()) }
+}
+
+impl ObservedLedger {
+    pub fn from_certified(ledger: EnclosedLedger) -> Self {
+        if let Some(observed) = ledger.observed { return observed; }
+        let measured = ledger.aeon;
+        let observation = measured.closing.clone().map_or(CodeObservation::NeverRead, CodeObservation::Read);
+        Self {
+            aeon: ObservedBalance {
+                measured, observation, missing_depositions: 0, inherited_gap: false,
+                unattributed: None, unattributed_steps: 0,
+            },
+        }
+    }
+
+    pub fn balance(&self) -> &ObservedBalance { &self.aeon }
+
+    fn read(&mut self, next: ExactInterval, deposition: bool) {
+        match &self.aeon.observation {
+            CodeObservation::Read(at) => {
+                let moved = minus(&next, at);
+                if self.aeon.measured.exchanges + self.aeon.measured.depositions > 0 {
+                    self.aeon.measured.widening += width(at);
+                }
+                if deposition {
+                    self.aeon.measured.deposition = plus(&self.aeon.measured.deposition, &moved);
+                    self.aeon.measured.depositions += 1;
+                } else {
+                    self.aeon.measured.exchange = plus(&self.aeon.measured.exchange, &moved);
+                    self.aeon.measured.exchanges += 1;
+                }
+            }
+            CodeObservation::Unread { last_observed: Some(at) } => {
+                let moved = minus(&next, at);
+                self.aeon.unattributed = Some(match &self.aeon.unattributed {
+                    Some(sum) => plus(sum, &moved),
+                    None => moved,
+                });
+                self.aeon.unattributed_steps += 1;
+            }
+            CodeObservation::NeverRead | CodeObservation::Unread { last_observed: None } => {
+                if self.aeon.measured.opening.is_none() {
+                    self.aeon.measured.opening = Some(next.clone());
+                }
+            }
+        }
+        self.aeon.measured.closing = Some(next.clone());
+        self.aeon.observation = CodeObservation::Read(next);
+    }
+
+    pub fn arrive(&mut self, code: ExactInterval, cells: u64) {
+        self.aeon.measured.arrived = plus(&self.aeon.measured.arrived, &code);
+        self.aeon.measured.arrivals += 1;
+        self.aeon.measured.cells += cells;
+        self.read(code, false);
+    }
+
+    /// Book the actual optional observation of an already completed material publication.
+    /// Refuses a missing producing occurrence before changing any observational state.
+    pub fn deposit(&mut self, reread: Option<ExactInterval>) -> Result<(), AeonError> {
+        if self.aeon.observation == CodeObservation::NeverRead {
+            return Err(AeonError::NoOccurrence);
+        }
+        match reread {
+            Some(next) => self.read(next, true),
+            None => {
+                let last_observed = match &self.aeon.observation {
+                    CodeObservation::Read(at) => Some(at.clone()),
+                    CodeObservation::Unread { last_observed } => last_observed.clone(),
+                    CodeObservation::NeverRead => unreachable!("the producing occurrence was admitted"),
+                };
+                self.aeon.observation = CodeObservation::Unread { last_observed };
+                self.aeon.measured.closing = None;
+                self.aeon.missing_depositions += 1;
+            }
+        }
+        Ok(())
+    }
+
+    pub fn release(&mut self, reread: ExactInterval) -> Result<(), AeonError> {
+        if self.aeon.observation == CodeObservation::NeverRead {
+            return Err(AeonError::NoOccurrence);
+        }
+        self.read(reread, false);
+        Ok(())
+    }
+
+    /// Close with explicit missing attribution. An unread closing carries its gap into
+    /// the next aeon; a read closing opens the next aeon at that actual endpoint.
+    pub fn close(&mut self) -> ObservedBalance {
+        let observation = self.aeon.observation.clone();
+        let opening = match &observation {
+            CodeObservation::Read(at) => Some(at.clone()),
+            _ => None,
+        };
+        let next = ObservedBalance {
+            measured: EnclosedBalance::opened(opening),
+            inherited_gap: matches!(observation, CodeObservation::Unread { .. }),
+            observation, missing_depositions: 0, unattributed: None, unattributed_steps: 0,
+        };
+        std::mem::replace(&mut self.aeon, next)
     }
 }
 

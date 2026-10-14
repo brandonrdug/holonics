@@ -4503,216 +4503,14 @@ impl ExecutionPort for Reference {
         resident: &mut Resident,
         admitted: &[ReceivingPhases],
     ) -> Result<CloseAeonReturn, HnnError> {
-        // [definition; agent-inferred, October 12; the R6 contract's J1, continuing input across an aeon] A held
-        // recording closes its aeon when the collapse releases none of the recorded ring's material: the recording's
-        // continuing point is that ring's exact trajectory under its own resonator operands and its pressure (its
-        // element output is absorbed), so the close keeps it. Pending slots carry or are refused by the close's
-        // separator law, and an arrived comparison whose diamond reads a released locus re-reads, as without a
-        // recording. Checked on the collapse's copies, before anything is published.
-        let recorded = resident.recording.as_ref().map(crate::hnn::word::RecordingCarry::ring);
-        match recorded {
-            Some(_) => resident.admit_recorded_current()?,
-            None => resident.admit_exact_current()?,
-        }
-        if !resident.aeon.awaiting {
-            return Err(HnnError::NotAtCarryOut);
-        }
-        contained(admitted, &resident.admitted)?;
-        let before = resident.state_bits();
-        let field = resident.field.clone();
-        // Nothing the resident holds moves until every step below has succeeded: the collapse, the
-        // carried motion's release with its material, the handles' separators and the first law's
-        // re-read are formed on copies and published together, so a refusal leaves the aeon
-        // awaiting its boundary as it stood.
-        let mut constitution = resident.constitution.clone();
-        // The staged deposits the collapse carries, re-bound to the collapsed material (G14 §3).
-        let staged: Vec<(StagedId, &Deposit)> =
-            resident.staged.iter().map(|(id, slot)| (*id, &slot.deposit)).collect();
-        let (collapsed, carried) = crate::hnn::retention::collapse_carrying(
-            &field,
-            &mut constitution,
-            admitted,
-            self.reception.opens(),
-            &staged.iter().map(|(_, deposit)| *deposit).collect::<Vec<_>>(),
-        )?;
-        if let Some(ring) = recorded
-            && collapsed
-                .released
-                .iter()
-                .any(|locus| matches!(locus, Locus::Element(g) | Locus::Junction(g) | Locus::SourcePort(g)
-                    | Locus::Standing(g) | Locus::Resonator(g) if *g == ring))
-        {
-            return Err(HnnError::Unadmitted {
-                reason: "an aeon's collapse under a held recording releases none of the recorded ring's material",
-            });
-        }
-        let carried_staged: Vec<(StagedId, Deposit)> = staged
-            .iter()
-            .zip(carried)
-            .filter_map(|((id, _), carried)| carried.map(|deposit| (*id, deposit)))
-            .collect();
-        // The carried motion the released material held leaves with it (record B §8): the next
-        // opening, each kept pending ratio's re-read and the first law's re-read cross the carry
-        // onto the collapsed constitution.
-        let carry = resident
-            .carried
-            .as_ref()
-            .map(|carry| carry.released(&collapsed.released).0);
-        let mut carried = Vec::new();
-        let mut refused = Vec::new();
-        let mut transposes = Vec::new();
-        for (id, slot) in &resident.pending {
-            let diamond =
-                Diamond::opened(&field, slot.ratio.phases(), &slot.opening.support(&field));
-            let separating = separator(&field, &diamond, &collapsed.retained);
-            if separating.is_empty() {
-                // `Vᵀ` on the carried ratio: the retained loci its diamond reads.
-                let reads: Vec<Locus> = diamond
-                    .retained(&field)
-                    .into_iter()
-                    .filter(|locus| collapsed.retained.contains(locus))
-                    .collect();
-                transposes.push((*id, Transpose::Retained(reads)));
-                carried.push(*id);
-            } else {
-                transposes.push((*id, Transpose::Separator(separating.clone())));
-                refused.push((*id, separating));
+        self.close_aeon_with(resident, admitted, |ledger| {
+            if ledger.complete_balance().is_none() {
+                return Err(HnnError::Unadmitted {
+                    reason: "missing code attribution requires close_aeon_observed",
+                });
             }
-        }
-        // A staged deposit that reaches a released locus is refused with the loci it would reach,
-        // and discarded; the others are carried (design (c): `close_aeon` carries every open handle
-        // or refuses it).
-        let refused_staged: Vec<(StagedId, Vec<Locus>)> = resident
-            .staged
-            .iter()
-            .filter_map(|(id, slot)| {
-                let separating: Vec<Locus> = slot
-                    .deposit
-                    .loci()
-                    .into_iter()
-                    .filter(|locus| !collapsed.retained.contains(locus))
-                    .collect();
-                (!separating.is_empty()).then_some((*id, separating))
-            })
-            .collect();
-        // The first law across the collapse: it changes no admitted reading, so the arrived
-        // targets read alike unless their own diamond reads a locus it newly released; then the
-        // released part is an exchange step.
-        let (mut ledger, mut tally, mut charts) = (
-            resident.ledger.clone(),
-            resident.tally.clone(),
-            resident.charts.clone(),
-        );
-        let arrived = resident.arrived.clone().map(|arrived| Arrived {
-            opening: arrived.opening.released(&collapsed.released),
-            ..arrived
-        });
-        if let (Some(arrived), Some(held)) = (&arrived, &resident.arrived) {
-            // The ledger holds the reading on the opening before its release, so the diamond that
-            // decides whether the collapse moves it is seeded on that opening's support: the motion
-            // the release removes may be all that put a ring in it.
-            let reads = Diamond::opened(
-                &field,
-                held.comparison.ratio().phases(),
-                &held.opening.support(&field),
-            )
-                .retained(&field);
-            if collapsed.released.iter().any(|locus| reads.contains(locus)) {
-                let (reread, readings) = arrived.code_length(&field, &constitution, &mut charts)?;
-                tally.read(&readings);
-                ledger.release(reread)?;
-            }
-        }
-        let first_law = ledger.close();
-        let literal = first_law.against_literal(&code_length(&Rat::new(
-            BigInt::one(),
-            BigInt::from(field.alphabet()),
-        ))?);
-        let opening = resident.aeon.opening.clone();
-        let carry_out = resident.current.lift().to_vec();
-        let (readings, epochs, closing) =
-            aeon_readings(&resident.parametric, &opening, &carry_out)?;
-        // Published together.
-        resident.constitution = constitution;
-        resident.prepared_recorded.invalidate();
-        resident.carried = carry;
-        resident.carried_error = None;
-        resident.forget_kept_reads();
-        for (id, _) in &refused {
-            resident.pending.remove(id);
-        }
-        for slot in resident.pending.values_mut() {
-            slot.opening = slot.opening.released(&collapsed.released);
-        }
-        for (id, deposit) in carried_staged {
-            if let Some(slot) = resident.staged.get_mut(&id) {
-                slot.deposit = deposit;
-            }
-        }
-        for (id, _) in &refused_staged {
-            resident.staged.remove(id);
-        }
-        resident.released_bits += collapsed.bits[0].saturating_sub(collapsed.bits[1]);
-        resident.ledger = ledger;
-        resident.tally = tally;
-        resident.charts = charts;
-        resident.arrived = arrived;
-        let cells = resident.aeon.cells;
-        // A closing crib reads at most the contiguous encoded suffix since the aeon's last residual.
-        let closed = resident.aeon.contiguous;
-        resident.aeon = AeonState {
-            awaiting: false,
-            keys_admitted: true,
-            opening: carry_out.clone(),
-            cells: 0,
-            closed,
-            contiguous: 0,
-        };
-        resident.admitted = admitted.to_vec();
-        let after = resident.state_bits();
-        let boundary = AeonBoundary {
-            admitted: admitted.to_vec(),
-            collapse: collapsed,
-            value_kernel: Component::Absent(
-                "the value kernel of a frozen aeon is campaign 3's; campaign 1 aeons all learn",
-            ),
-            opening,
-            carry_out,
-            readings: readings.clone(),
-            epochs,
-            closing,
-            cells,
-            first_law,
-            literal,
-            view: Component::Absent(
-                "the field's Holarchy glues its rings and contacts at their ports, with no glued cell \
-                 complex, so no receiver has regions to view or count; owed with the cellular gluing",
-            ),
-            carried,
-            refused,
-            refused_staged,
-            state_bits: [before, after],
-        };
-        let zero_ticks = vec![0u64; field.rings().len()];
-        Ok(InteractionReturn {
-            forward: Component::Present(boundary),
-            pullback: Component::Present(transposes),
-            deposit: Component::Absent("the released loci are the boundary's collapse"),
-            order: Component::Present(SourceOrder {
-                rings: readings,
-                cells,
-            }),
-            phases: Component::Present(admitted.to_vec()),
-            receipt: receipt(
-                &field,
-                &zero_ticks,
-                &Rat::one(),
-                ExactWork::nothing(),
-                ReceiptDetail::Boundary,
-            )?,
-        }
-        .issued::<CloseAeonOperation>()
-        .map_err(crate::holon::HolonError::from)?)
+            Ok(ledger.close())
+        }, |balance, literal| balance.against_literal(literal))
     }
 
     fn discard(
@@ -8160,20 +7958,246 @@ pub use interaction::{ForgottenReceivingResponse, ForgottenRecordedSource};
 mod arrived;
 mod consequence;
 mod section;
-mod source_relation;
 mod generation;
 mod section_binding;
 use section_binding::SectionSourceBinding;
+mod source_relation;
 mod mutual;
+mod local_response;
+pub use local_response::{LocalResponseAudit, LocalResponseAuditRequest, LocalResponseAuditWork, LocalResponseReturn};
+pub use local_response::{AeonReturnOf, ObservedCloseAeonReturn};
+pub(crate) use local_response::NativeHeldContext;
 mod precision;
 pub use precision::ReceivingPrecisionReturn;
 
 pub use arrived::{ArrivedComparison, ArrivedRatio, ArrivedReading, Successor, Successors};
 pub use consequence::ConsequenceCorrection;
 pub use section::SectionAcknowledgement;
-pub use source_relation::{SourcePairPhase, SourcePairReading, SourceRelation, SourceRelationReading};
 pub use generation::{JointEmissionAcknowledgement, JointSectionCommit, JointWordFamily, JointWordResponse, PreparedJointSection};
+pub use source_relation::{SourcePairPhase, SourcePairReading, SourceRelation, SourceRelationReading};
 
 pub use mutual::{RecordedPairedContact, PairedContact, MutualComparison, MutualDeposition, PairedMaterialRefusal, PairedDisposition, Participant};
 
 pub(crate) use mutual::PairedReturnBinding;
+
+impl Reference {
+    /// The same physical close, with its first-law observation law selected by the caller.
+    fn close_aeon_with<B>(
+        &self,
+        resident: &mut Resident,
+        admitted: &[ReceivingPhases],
+        close_ledger: impl FnOnce(&mut EnclosedLedger) -> Result<B, HnnError>,
+        read_literal: impl FnOnce(&B, &ExactInterval) -> crate::aeon::LiteralComparison,
+    ) -> Result<local_response::AeonReturnOf<B>, HnnError> {
+        // [definition; agent-inferred, October 12; the R6 contract's J1, continuing input across an aeon] A held
+        // recording closes its aeon when the collapse releases none of the recorded ring's material: the recording's
+        // continuing point is that ring's exact trajectory under its own resonator operands and its pressure (its
+        // element output is absorbed), so the close keeps it. Pending slots carry or are refused by the close's
+        // separator law, and an arrived comparison whose diamond reads a released locus re-reads, as without a
+        // recording. Checked on the collapse's copies, before anything is published.
+        let recorded = resident.recording.as_ref().map(crate::hnn::word::RecordingCarry::ring);
+        match recorded {
+            Some(_) => resident.admit_recorded_current()?,
+            None => resident.admit_exact_current()?,
+        }
+        if !resident.aeon.awaiting {
+            return Err(HnnError::NotAtCarryOut);
+        }
+        contained(admitted, &resident.admitted)?;
+        let before = resident.state_bits();
+        let field = resident.field.clone();
+        // Nothing the resident holds moves until every step below has succeeded: the collapse, the
+        // carried motion's release with its material, the handles' separators and the first law's
+        // re-read are formed on copies and published together, so a refusal leaves the aeon
+        // awaiting its boundary as it stood.
+        let mut constitution = resident.constitution.clone();
+        // The staged deposits the collapse carries, re-bound to the collapsed material (G14 §3).
+        let staged: Vec<(StagedId, &Deposit)> =
+            resident.staged.iter().map(|(id, slot)| (*id, &slot.deposit)).collect();
+        let (collapsed, carried) = crate::hnn::retention::collapse_carrying(
+            &field,
+            &mut constitution,
+            admitted,
+            self.reception.opens(),
+            &staged.iter().map(|(_, deposit)| *deposit).collect::<Vec<_>>(),
+        )?;
+        if let Some(ring) = recorded
+            && collapsed
+                .released
+                .iter()
+                .any(|locus| matches!(locus, Locus::Element(g) | Locus::Junction(g) | Locus::SourcePort(g)
+                    | Locus::Standing(g) | Locus::Resonator(g) if *g == ring))
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "an aeon's collapse under a held recording releases none of the recorded ring's material",
+            });
+        }
+        let carried_staged: Vec<(StagedId, Deposit)> = staged
+            .iter()
+            .zip(carried)
+            .filter_map(|((id, _), carried)| carried.map(|deposit| (*id, deposit)))
+            .collect();
+        // The carried motion the released material held leaves with it (record B §8): the next
+        // opening, each kept pending ratio's re-read and the first law's re-read cross the carry
+        // onto the collapsed constitution.
+        let carry = resident
+            .carried
+            .as_ref()
+            .map(|carry| carry.released(&collapsed.released).0);
+        let mut carried = Vec::new();
+        let mut refused = Vec::new();
+        let mut transposes = Vec::new();
+        for (id, slot) in &resident.pending {
+            let diamond =
+                Diamond::opened(&field, slot.ratio.phases(), &slot.opening.support(&field));
+            let separating = separator(&field, &diamond, &collapsed.retained);
+            if separating.is_empty() {
+                // `Vᵀ` on the carried ratio: the retained loci its diamond reads.
+                let reads: Vec<Locus> = diamond
+                    .retained(&field)
+                    .into_iter()
+                    .filter(|locus| collapsed.retained.contains(locus))
+                    .collect();
+                transposes.push((*id, Transpose::Retained(reads)));
+                carried.push(*id);
+            } else {
+                transposes.push((*id, Transpose::Separator(separating.clone())));
+                refused.push((*id, separating));
+            }
+        }
+        // A staged deposit that reaches a released locus is refused with the loci it would reach,
+        // and discarded; the others are carried (design (c): `close_aeon` carries every open handle
+        // or refuses it).
+        let refused_staged: Vec<(StagedId, Vec<Locus>)> = resident
+            .staged
+            .iter()
+            .filter_map(|(id, slot)| {
+                let separating: Vec<Locus> = slot
+                    .deposit
+                    .loci()
+                    .into_iter()
+                    .filter(|locus| !collapsed.retained.contains(locus))
+                    .collect();
+                (!separating.is_empty()).then_some((*id, separating))
+            })
+            .collect();
+        // The first law across the collapse: it changes no admitted reading, so the arrived
+        // targets read alike unless their own diamond reads a locus it newly released; then the
+        // released part is an exchange step.
+        let (mut ledger, mut tally, mut charts) = (
+            resident.ledger.clone(),
+            resident.tally.clone(),
+            resident.charts.clone(),
+        );
+        let arrived = resident.arrived.clone().map(|arrived| Arrived {
+            opening: arrived.opening.released(&collapsed.released),
+            ..arrived
+        });
+        if let (Some(arrived), Some(held)) = (&arrived, &resident.arrived) {
+            // The ledger holds the reading on the opening before its release, so the diamond that
+            // decides whether the collapse moves it is seeded on that opening's support: the motion
+            // the release removes may be all that put a ring in it.
+            let reads = Diamond::opened(
+                &field,
+                held.comparison.ratio().phases(),
+                &held.opening.support(&field),
+            )
+                .retained(&field);
+            if collapsed.released.iter().any(|locus| reads.contains(locus)) {
+                let (reread, readings) = arrived.code_length(&field, &constitution, &mut charts)?;
+                tally.read(&readings);
+                ledger.release(reread)?;
+            }
+        }
+        let first_law = close_ledger(&mut ledger)?;
+        let literal = read_literal(&first_law, &code_length(&Rat::new(
+            BigInt::one(),
+            BigInt::from(field.alphabet()),
+        ))?);
+        let opening = resident.aeon.opening.clone();
+        let carry_out = resident.current.lift().to_vec();
+        let (readings, epochs, closing) =
+            aeon_readings(&resident.parametric, &opening, &carry_out)?;
+        // Published together.
+        resident.constitution = constitution;
+        resident.prepared_recorded.invalidate();
+        resident.carried = carry;
+        resident.carried_error = None;
+        resident.forget_kept_reads();
+        for (id, _) in &refused {
+            resident.pending.remove(id);
+        }
+        for slot in resident.pending.values_mut() {
+            slot.opening = slot.opening.released(&collapsed.released);
+        }
+        for (id, deposit) in carried_staged {
+            if let Some(slot) = resident.staged.get_mut(&id) {
+                slot.deposit = deposit;
+            }
+        }
+        for (id, _) in &refused_staged {
+            resident.staged.remove(id);
+        }
+        resident.released_bits += collapsed.bits[0].saturating_sub(collapsed.bits[1]);
+        resident.ledger = ledger;
+        resident.tally = tally;
+        resident.charts = charts;
+        resident.arrived = arrived;
+        let cells = resident.aeon.cells;
+        // A closing crib reads at most the contiguous encoded suffix since the aeon's last residual.
+        let closed = resident.aeon.contiguous;
+        resident.aeon = AeonState {
+            awaiting: false,
+            keys_admitted: true,
+            opening: carry_out.clone(),
+            cells: 0,
+            closed,
+            contiguous: 0,
+        };
+        resident.admitted = admitted.to_vec();
+        let after = resident.state_bits();
+        let boundary = AeonBoundary {
+            admitted: admitted.to_vec(),
+            collapse: collapsed,
+            value_kernel: Component::Absent(
+                "the value kernel of a frozen aeon is campaign 3's; campaign 1 aeons all learn",
+            ),
+            opening,
+            carry_out,
+            readings: readings.clone(),
+            epochs,
+            closing,
+            cells,
+            first_law,
+            literal,
+            view: Component::Absent(
+                "the field's Holarchy glues its rings and contacts at their ports, with no glued cell \
+                 complex, so no receiver has regions to view or count; owed with the cellular gluing",
+            ),
+            carried,
+            refused,
+            refused_staged,
+            state_bits: [before, after],
+        };
+        let zero_ticks = vec![0u64; field.rings().len()];
+        Ok(InteractionReturn {
+            forward: Component::Present(boundary),
+            pullback: Component::Present(transposes),
+            deposit: Component::Absent("the released loci are the boundary's collapse"),
+            order: Component::Present(SourceOrder {
+                rings: readings,
+                cells,
+            }),
+            phases: Component::Present(admitted.to_vec()),
+            receipt: receipt(
+                &field,
+                &zero_ticks,
+                &Rat::one(),
+                ExactWork::nothing(),
+                ReceiptDetail::Boundary,
+            )?,
+        }
+        .issued::<CloseAeonOperation>()
+        .map_err(crate::holon::HolonError::from)?)
+    }
+}

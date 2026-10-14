@@ -1,0 +1,22 @@
+{
+  "scope": "ONE actualsource61\u219262 continuation; no prefixreplay/broader76/generalcapability grade",
+  "selected_readings": [
+    "local_publication unit=62 commit=62 mobility=1 excursion_squared=1 audit=not_requested landmarks=4 receiving=4 pair_reached=true pair_moved=true material_bits=31541 loci=[Element(0), Junction(0), Standing(0), Resonator(0), SourcePort(0), Element(1), Junction(1), Standing(1), Resonator(1), ReceivingMap(1), Channel(0), Conductance(0)]",
+    "unit=62 support=1 released=60 held=2 elapsed_ns=314679068 source_cells=4512 source_pairs=4511 commit=62",
+    "checkpoint_complete unit=62 stream=16 stream_sections=2 native_state=true pending_or_staged=false",
+    "boundary_cost unit=62 native_and_observer_ns=314679068 checkpoint_output_ns=2431543 inclusive_unit_ns=317110611",
+    "declared_boundary_stop complete_sections=62 recoverable_checkpoint=true"
+  ],
+  "whole_command_ns": 467842119,
+  "whole_harness_ns": 567711544,
+  "peak_child_resident_KiB": 21424,
+  "child_user_cpu_ns": 681095999,
+  "child_system_cpu_ns": 13170000,
+  "source_manifest_sha256": "d5fd7f53894649228f430ebf9eb5d58f0e550e92c770593089ea940e2e70a5d6",
+  "binary_sha256": "2db1fa98eef004b6c7881cb6734372e6372a393c27cd07bfb65b02109db68a67",
+  "source_unchanged": true,
+  "protected_inputs_unchanged": true,
+  "boundary_bytes": 18555,
+  "private_policy": "rawinput/config/checkpoint/generatedreading andmaterialcoefficients remainignoredprivate",
+  "timing_qualification": "inclusive_unit_ns isTWO-SPANsum, excludesprintinggap/ownlaterprint; wholecommandaccurate"
+}

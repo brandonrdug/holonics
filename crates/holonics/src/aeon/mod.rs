@@ -55,7 +55,8 @@ mod reading;
 pub use epoch::{EpochTower, Epochs, Tick, epochs};
 pub(crate) use first_law::weighted_surprisal;
 pub use first_law::{
-    EnclosedBalance, EnclosedLedger, LearningBalance, LiteralComparison, PositiveLaw, deposition,
+    CodeObservation, EnclosedBalance, EnclosedLedger, LearningBalance, LiteralComparison,
+    ObservedBalance, ObservedLedger, PositiveLaw, deposition,
     exchange, learning_balance,
 };
 pub use groupoid::{

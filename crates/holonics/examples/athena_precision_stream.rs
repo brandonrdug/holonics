@@ -5,6 +5,7 @@
 use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
 use holonics::geometry::{RatVec3, screw::ScrewGenerator};
 use holonics::hnn::constitution::FactorGradient;
+use holonics::hnn::constitution::response::LocalResponseLaw;
 use holonics::hnn::constitution::coarsening::{
     ReceivingPrecisionActionFamily, ReceivingPrecisionCell, ReceivingPrecisionFamily,
     ReceivingPrecisionProgress, ReceivingPrecisionScanBudget,
@@ -16,7 +17,7 @@ use holonics::hnn::field::{
 };
 use holonics::hnn::port::{ExecutionPort, Handle, MomentId, PendingId};
 use holonics::hnn::receiving::ReceivingPhases;
-use holonics::hnn::reference::{JointEmissionAcknowledgement, Reference, Resident};
+use holonics::hnn::reference::{JointEmissionAcknowledgement, LocalResponseAudit, LocalResponseAuditRequest, Reference, Resident};
 use holonics::hnn::{
     Constitution, Current, Encoded, Field, FieldDeclaration, HnnError, RingDeclaration,
 };
@@ -94,7 +95,11 @@ fn packet(field: &Field, entrance: &DrivenEntrance, values: &[usize]) -> Encoded
 
 fn close(reference: &Reference, resident: &mut Resident) -> Result<(), HnnError> {
     let family = resident.admitted().to_vec();
-    reference.close_aeon(resident, &family)?;
+    if resident.ledger().complete_balance().is_some() {
+        reference.close_aeon(resident, &family)?;
+    } else {
+        reference.close_aeon_observed(resident, &family)?;
+    }
     Ok(())
 }
 
@@ -355,12 +360,13 @@ fn load_boundary(
     path: &str,
     binding: &str,
     withhold: bool,
+    adopt_local: bool,
 ) -> Result<BoundaryCheckpoint, Box<dyn std::error::Error>> {
     let text = fs::read_to_string(path)?;
     let (header, native) = text
         .split_once("NATIVE_STATE\n")
         .ok_or("checkpoint has no complete native state")?;
-    let mut lines = header.lines();
+    let mut lines = header.lines().peekable();
     if lines.next() != Some("athena-source-boundary 1")
         || lines.next() != Some(format!("withheld {}", usize::from(withhold)).as_str())
     {
@@ -378,6 +384,13 @@ fn load_boundary(
         return Err("incomplete checkpoint cursor".into());
     }
     for expected in binding.lines() {
+        // An explicit change of the exterior control law may adopt a legacy completed
+        // native boundary. Source/cursor/native state still match exactly; an existing
+        // different local declaration is never silently replaced.
+        if adopt_local && expected.starts_with("local-response ")
+            && lines.peek().is_some_and(|line| line.starts_with("decoded ")) {
+            continue;
+        }
         if lines.next() != Some(expected) {
             return Err("checkpoint actual source bindings differ".into());
         }
@@ -466,11 +479,20 @@ fn measured<T>(
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let args = env::args().skip(1).collect::<Vec<_>>();
     if args.len() < 3 {
-        return Err("usage: athena_precision_stream SOURCE SEED_BYTES ACTUAL_SECTIONS [--withhold] [--private-input] [--pair-control LEFT_OFFSET RIGHT_OFFSET BYTES] [--append-source SOURCE SEED_BYTES ACTUAL_SECTIONS] [--warm-parity]".into());
+        return Err("usage: athena_precision_stream SOURCE SEED_BYTES ACTUAL_SECTIONS [--withhold] [--private-input] [--pair-control LEFT_OFFSET RIGHT_OFFSET BYTES] [--append-source SOURCE SEED_BYTES ACTUAL_SECTIONS] [--warm-parity] [--local-response MOBILITY EXCURSION_SQUARED] [--local-audit] [--adopt-local-response]".into());
     }
     let seed_bytes = args[1].parse::<usize>()?;
     let sections = args[2].parse::<usize>()?;
     let withhold = args.iter().any(|s| s == "--withhold");
+    let local_law = args.iter().position(|s| s == "--local-response").map(|at| {
+        let mobility = args.get(at + 1).ok_or("missing exact local mobility")?.parse::<Rat>()?;
+        let excursion = args.get(at + 2).ok_or("missing exact local squared excursion")?.parse::<Rat>()?;
+        Ok::<_, Box<dyn std::error::Error>>(LocalResponseLaw::new(mobility, excursion)?)
+    }).transpose()?;
+    let local_audit = args.iter().any(|s| s == "--local-audit");
+    if local_audit && local_law.is_none() {
+        return Err("--local-audit requires an explicit --local-response declaration".into());
+    }
     let path_flag = |name: &str| -> Result<Option<&str>, Box<dyn std::error::Error>> {
         args.iter()
             .position(|s| s == name)
@@ -483,6 +505,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     };
     let checkpoint_path = path_flag("--checkpoint")?;
     let resume_path = path_flag("--resume-checkpoint")?;
+    let adopt_local = args.iter().any(|s| s == "--adopt-local-response");
+    if adopt_local && (local_law.is_none() || resume_path.is_none()) {
+        return Err("--adopt-local-response requires an explicit local law and a completed checkpoint".into());
+    }
     let trace_unit = path_flag("--trace-unit")?
         .map(str::parse::<usize>)
         .transpose()?;
@@ -554,9 +580,12 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             .parse::<usize>()?;
         streams.push((fs::read(path)?, seed, sections));
     }
-    let binding = source_binding(&streams);
+    let mut binding = source_binding(&streams);
+    if let Some(law) = &local_law {
+        binding.push_str(&format!("local-response {} {} {}\n", law.mobility(), law.excursion_squared(), usize::from(local_audit)));
+    }
     let mut resumed = resume_path
-        .map(|path| load_boundary(path, &binding, withhold))
+        .map(|path| load_boundary(path, &binding, withhold, adopt_local))
         .transpose()?;
     let mut resident = if let Some(saved) = &resumed {
         reference.mount_continued(&field, &Current::at_rest(&field), theta, &saved.state)?
@@ -699,7 +728,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             let prepared = measured(unit, "prepare_joint_stream_section", || {
                 reference.prepare_joint_stream_section(&resident, pending, &entrance)
             })?;
-            let (precision, _) = precision_family(&reference, &resident, &field, pending, &phases);
+            let precision = if local_law.is_none() {
+                Some(precision_family(&reference, &resident, &field, pending, &phases).0)
+            } else { None };
             let support = prepared.family().support().len();
             let generated = prepared.family().emitted().map(<[usize]>::to_vec);
             let commit = measured(unit, "commit_joint_section", || {
@@ -748,10 +779,41 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 let carry_before = resident.carried().cloned();
                 let handles_before = reference.read(&resident)?;
                 let state_before = format!("{resident:?}");
+                if let Some(law) = &local_law {
+                    let audit = if local_audit { LocalResponseAuditRequest::SameTarget } else { LocalResponseAuditRequest::NotRequested };
+                    let publication = measured(unit, "respond_locally", || reference.respond_locally(&mut resident, staged, law, audit))?;
+                    let tree_steps = u64::try_from(comparison.deposit.landmarks().iter().filter(|s| s.ring == phases.ring()).count())?;
+                    let population_steps = u64::try_from(comparison.deposit.receiving().len())?;
+                    assert_eq!(resident.constitution().landmarks(phases.ring()).unwrap().passed(),
+                        material.landmarks(phases.ring()).unwrap().passed() + tree_steps);
+                    assert_eq!(resident.constitution().population(phases.ring()).unwrap().cells(),
+                        material.population(phases.ring()).unwrap().cells() + population_steps);
+                    let audit_status = match &publication.audit {
+                        LocalResponseAudit::NotRequested => "not_requested",
+                        LocalResponseAudit::Deferred { .. } => "deferred",
+                        LocalResponseAudit::Completed { .. } => "completed",
+                    };
+                    println!("local_publication unit={} commit={} mobility={} excursion_squared={} audit={} landmarks={} receiving={} pair_reached={} pair_moved={} material_bits={} loci={:?}",
+                        unit, publication.response.commit, law.mobility(), law.excursion_squared(), audit_status,
+                        publication.response.landmarks, publication.response.receiving, reached_pair,
+                        material.pair_port(0, 1) != resident.constitution().pair_port(0, 1),
+                        publication.response.bits, publication.response.loci);
+                    for family in &publication.response.families {
+                        println!("local_family unit={} locus={:?} family={:?} quadrance={} requested={} applied={} disposition={:?} actual_delta={:?}",
+                            unit, family.locus, family.family, family.quadrance, family.requested_step,
+                            family.applied_step, family.disposition, family.actual_delta);
+                    }
+                    println!("local_material unit={} work={:?} carries={:?} released={:?}", unit,
+                        publication.response.material_work, publication.response.carries, publication.response.released);
+                    if let LocalResponseAudit::Deferred { reason, attempted_work } = &publication.audit {
+                        println!("local_audit_deferred unit={} completed_material=true reason={:?} attempted_work={:?}", unit, reason, attempted_work);
+                    }
+                } else {
+                let precision = precision.as_ref().ok_or("missing certified precision family")?;
                 let observation_start = Instant::now();
                 let returned = measured(unit, "deposit_full_precision", || {
                     if trace_unit.is_some_and(|selected| selected == unit) {
-                        reference.deposit_with_receiving_precision_observed(&mut resident, staged, &comparison, &precision,
+                        reference.deposit_with_receiving_precision_observed(&mut resident, staged, &comparison, precision,
                             Arc::new(move |progress: &ReceivingPrecisionProgress| {
                                 // Sparse exterior reporting preserves starts and actual counts;
                                 // nothing observed supplies a native branch or step control.
@@ -768,7 +830,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                             &mut resident,
                             staged,
                             &comparison,
-                            &precision,
+                            precision,
                         )
                     }
                 })?;
@@ -860,6 +922,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         returned.action.hold
                     )
                     .into());
+                }
                 }
                 assert_eq!(resident.current(), &current_before);
                 assert_eq!(resident.moment(moment), Some(&source_before));

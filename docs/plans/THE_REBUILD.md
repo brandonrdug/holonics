@@ -311,6 +311,15 @@ Broader68byte/PreviewWork and withheld startup failures remain incomplete; deriv
 resource budgets and validate that new wrapper at its own source pin. Useful output, generated
 cold, World/device lowering, performance and whole-library regression are not established.
 
+The exact d5fd7f53 [local-response source association](../../research/records/receipts/2026-10-14-local-response-integration/README.md)
+joins its native numerical carry owner and actual Resident publisher/consumer under the
+source-matched liveV7 controls/build and GateV2 acceptance. One genuine saved61→62 passage
+changes Pair material, saves62 and records audit not_requested; no old prefix replay or
+broad benchmark is needed for this seal. Preserve prior provisional/failed receipts and
+keep the later continuation and consolidation exchange outside the accepted pin. Useful
+output, full workload, certified decrease, stability, default/performance and World/GPU
+claims require their own consuming evidence.
+
 The [fixed receiving-cell obstruction](../../research/records/2026-10-14_A_FIXED_RECEIVING_CELL_CARRIES_ITS_EXACT_CERTIFICATE_OBSTRUCTION.md)
 now has final V3 exact positive-tail/own-obstruction and retained-audit accounting acceptance,
 affected controls and Gate77. One actual next-only section50 publication from saved49 closes
