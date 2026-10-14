@@ -301,6 +301,16 @@ Actual-ingress stream post-codec full learning remains the generation owner's ne
 and source association, not inherited from the placement-family control. Useful output,
 generating cold, World/device and all-family finite-ray proof remain outside this seal.
 
+The [actual-ingress post-codec consumer](../../research/records/2026-10-14_THE_ACTUAL_INGRESS_SECTION_KEEPS_FULL_LEARNING_AFTER_ITS_RECEIVING_CODEC.md)
+now has its own accepted two-file/final9fc source and full Gate77, separate from the earlier
+placement-family full-deposition control. Four matched-control publications, three later Pair
+changes and three warm-family parities retain exact source/Current; only first emission enters.
+The CLI completes four sections on its own trajectory, not a matched continuing-output foil.
+The owner final association distinguishes the exterior-only wrapper from historical447ff.
+Broader68byte/PreviewWork and withheld startup failures remain incomplete; derive new prospective
+resource budgets and validate that new wrapper at its own source pin. Useful output, generated
+cold, World/device lowering, performance and whole-library regression are not established.
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.

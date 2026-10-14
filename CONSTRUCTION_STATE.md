@@ -17,6 +17,20 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 14 bounded actual-ingress post-codec consumer.** The two-file consumer now joins
+actual ingress, independent return and full original-comparison deposition after receiving
+codec installation. Its matched control has four full publications, three later Pair raw
+material/covector changes, three warm-family parities and different later whole responses
+versus discarding Pending. Only the first prospective emission enters this matched test;
+later families are read, preserving actual source/Current. The separate CLI completes its
+own four-section emitted-and-returned trajectory; this is not a matched continuing CLI
+comparison. Identical final source/Gate passes workspace/lints/77docs. Final wrapper hash
+is bound explicitly beside the preserved historical association. Broader continuation
+remains incomplete at68public bytes/PreviewWork in this packet; withheld1GiB rustup startup
+has no numerical foil. Active workload-sized budget changes are separate. No useful/cold/
+World/GPU/performance/default/full-library grade. See [the record](research/records/2026-10-14_THE_ACTUAL_INGRESS_SECTION_KEEPS_FULL_LEARNING_AFTER_ITS_RECEIVING_CODEC.md)
+and [canonical association](research/records/receipts/2026-10-14-actual-ingress-full-learning-integration/README.md).
+
 **October 14 full original-comparison receiving precision.** The complete original reached
 Deposit now keeps tree, population and all other native steps while certifying the actual R
 representation inside the existing joint selector/pass two. Complete same-Arrived/original-

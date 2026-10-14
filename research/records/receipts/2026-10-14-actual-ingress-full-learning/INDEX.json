@@ -1,0 +1,30 @@
+{
+  "count": 24,
+  "payloads": {
+    "ATLAS_ROW.tsv": "a4685da2249bb5ce0b7901c5901d9bb273e26271ef97c430a3162239033d72e8",
+    "CANONICAL_SOURCE_ASSOCIATION_HISTORICAL.json": "a06cac55522748124283c305a9e356f94c86eda3c0385717295e2573a9b6aa28",
+    "FINAL_SOURCE_ASSOCIATION.json": "0a5db37041273651656943b06d9691fca29b3dda347a2b68a8ac77423339ba33",
+    "INCOMPLETE_HISTORY.json": "91f164168709296bdc1d4a5e0dc583b7a2b5626788e864765610c73bcfc16c24",
+    "README.md": "b773b2266aa8544f0d2ecdc732ac7d0f04036367a5adb326a67cac0e9587d4bd",
+    "SOURCE.json": "9fc0016c76f60535fed22dfc8c221c82fa70f83b7ee1323c1cab98988c654f70",
+    "SOURCE.patch": "9fa79d6403bf2839ff6f665630afa13cd0c6e7916c09c7ede79d1d8086347e6b",
+    "control-v1/RESULT.json": "bc34fffb141902113976aa2cd64029f6dfb8c27f6726c3cd795ba7ffead81cd1",
+    "control-v1/SOURCE.json": "abb098e77283badbcbf97f93de6bbe2cf5f94f8167339f2a99746ac9d3a5b5c3",
+    "control-v1/check.log": "e2b44a504b1454f0c6259eb21e6e210c782ca57816a1aac903ea78244091c9f5",
+    "control-v2/RESULT.json": "7542b95a69d8ccf7e2d031d76d5830872376061354a64a913d8a565c9ce5b227",
+    "control-v2/SOURCE.json": "447ffb7b12201a91bc84486a55e71eca7d038367fa53310281263a8b8758bc83",
+    "control-v2/check.log": "5fddf74318bc61c9c436c7909ae0cba791559957be61a6ef57742ada554d5723",
+    "final-source/RESULT.json": "8b055aa4411fb2f0c763aba783d2a18c8f8678a49785ae8216c253084dc9e64d",
+    "final-source/SOURCE.json": "9fc0016c76f60535fed22dfc8c221c82fa70f83b7ee1323c1cab98988c654f70",
+    "final-source/check.log": "b9651482e839ccec59fe3fc084eb53c459d882e4be097e59c2362083f12d0393",
+    "gate-final/RESULT.json": "be8a970fd33075c4b0ee9e6f1cc4aa1fb1f162f6a4629792290d872308e18b4d",
+    "gate-final/SOURCE.json": "9fc0016c76f60535fed22dfc8c221c82fa70f83b7ee1323c1cab98988c654f70",
+    "gate-final/check.log": "ad76202309592335f62a4c8a5fd18a9ac47918eeaac54f02ac6914b107514622",
+    "gate-v2/RESULT.json": "65cee1c4512a9fcfdc7db6bc6a79daaa6df855fe8774609e738491b88e7746cb",
+    "gate-v2/SOURCE.json": "447ffb7b12201a91bc84486a55e71eca7d038367fa53310281263a8b8758bc83",
+    "gate-v2/check.log": "069f6596b1e166f6f9c5338212a97c21217d540554bec34cfc933658b1514c4b",
+    "source/crates/holonics/examples/athena_precision_stream.rs": "eceb4b12461999b0aff6e496836a601b1bba2ddb59ac64f786973eddcb88d205",
+    "source/crates/holonics/tests/joint_stream_full_learning.rs": "3402d643871c13451fc6f7e65e7b3180db243c027383535957c2d01d155a14db"
+  },
+  "scope": "independently accepted9fc two-file consumer only; live preview allocation and new ongoing numerical breadth excluded"
+}

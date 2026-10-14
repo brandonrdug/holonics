@@ -1,0 +1,34 @@
+{
+  "base": "dcfbc04ceefb69d43d56146b6aef2e73ce4ad7bb",
+  "source_manifest_sha256": "9fc0016c76f60535fed22dfc8c221c82fa70f83b7ee1323c1cab98988c654f70",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "run",
+        "--offline",
+        "-p",
+        "holonics",
+        "--example",
+        "athena_precision_stream",
+        "--",
+        "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-source-relation/breadth-inputs-v1/public-0.bin",
+        "32",
+        "4",
+        "--output-reading",
+        "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-joint-stream/full-learning-control/final-source/READING.txt"
+      ],
+      "exit": 0,
+      "elapsed_ns": 3684404189
+    }
+  ],
+  "wall_ns": 3696709406,
+  "peak_child_resident_KiB": 292888,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "log_sha256": "b9651482e839ccec59fe3fc084eb53c459d882e4be097e59c2362083f12d0393",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "fixed_deadline_seconds": 180
+}

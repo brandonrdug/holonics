@@ -1,0 +1,149 @@
+{
+  "canonical_parent": "dcfbc04ceefb69d43d56146b6aef2e73ce4ad7bb",
+  "source_paths_and_hashes": {
+    "crates/holonics/tests/joint_stream_full_learning.rs": "3402d643871c13451fc6f7e65e7b3180db243c027383535957c2d01d155a14db",
+    "crates/holonics/examples/athena_precision_stream.rs": "eceb4b12461999b0aff6e496836a601b1bba2ddb59ac64f786973eddcb88d205"
+  },
+  "source_patch_sha256": "9fa79d6403bf2839ff6f665630afa13cd0c6e7916c09c7ede79d1d8086347e6b",
+  "original24_INDEX": "8bcfea334c657a30c2e19a8171905f747ac9835143ebf9da5119bbf5e228dd4b",
+  "original_payload_bytes": {
+    "ATLAS_ROW.tsv": 1153,
+    "CANONICAL_SOURCE_ASSOCIATION_HISTORICAL.json": 1865,
+    "FINAL_SOURCE_ASSOCIATION.json": 1112,
+    "INCOMPLETE_HISTORY.json": 2097,
+    "README.md": 1940,
+    "SOURCE.json": 55763,
+    "SOURCE.patch": 56710,
+    "control-v1/RESULT.json": 824,
+    "control-v1/SOURCE.json": 47090,
+    "control-v1/check.log": 72243,
+    "control-v2/RESULT.json": 819,
+    "control-v2/SOURCE.json": 47090,
+    "control-v2/check.log": 70031,
+    "final-source/RESULT.json": 1075,
+    "final-source/SOURCE.json": 55763,
+    "final-source/check.log": 11461,
+    "gate-final/RESULT.json": 654,
+    "gate-final/SOURCE.json": 55763,
+    "gate-final/check.log": 1732080,
+    "gate-v2/RESULT.json": 654,
+    "gate-v2/SOURCE.json": 47090,
+    "gate-v2/check.log": 1679192,
+    "source/crates/holonics/examples/athena_precision_stream.rs": 28290,
+    "source/crates/holonics/tests/joint_stream_full_learning.rs": 26643
+  },
+  "final_source_manifest": "9fc0016c76f60535fed22dfc8c221c82fa70f83b7ee1323c1cab98988c654f70",
+  "final_inventory_inputs": 474,
+  "owner_explicit_final_wrapper_association": {
+    "base": "dcfbc04ceefb69d43d56146b6aef2e73ce4ad7bb",
+    "final_source_manifest_sha256": "9fc0016c76f60535fed22dfc8c221c82fa70f83b7ee1323c1cab98988c654f70",
+    "historical_control_manifest_sha256": "447ffb7b12201a91bc84486a55e71eca7d038367fa53310281263a8b8758bc83",
+    "owned_sha256": {
+      "crates/holonics/tests/joint_stream_full_learning.rs": "3402d643871c13451fc6f7e65e7b3180db243c027383535957c2d01d155a14db",
+      "crates/holonics/examples/athena_precision_stream.rs": "eceb4b12461999b0aff6e496836a601b1bba2ddb59ac64f786973eddcb88d205"
+    },
+    "common_control_inputs": 399,
+    "changed_common_inputs": [
+      "crates/holonics/examples/athena_precision_stream.rs"
+    ],
+    "delta": "only example exterior fs allowances and main Result; exact unchanged executed test plus all library inputs and required fixtures",
+    "Gate": "gate-final, same SOURCE map byte-for-byte",
+    "acceptance_mailbox": "9c442e7e88b2457f8f45150d17959a6d",
+    "excluded_live_delta": "description-sized preview allocation/diagnostics and unused exterior tail expansion repair belong to separate new offline source a0bec4cb; not included here"
+  },
+  "historical_association_sha256": "a06cac55522748124283c305a9e356f94c86eda3c0385717295e2573a9b6aa28",
+  "historical_association_unchanged": true,
+  "owner_packaging_condition_fulfilled": true,
+  "existing_independent_acceptance": "2026-10-14T11:57:05Z; exact two files and native/finalCLI/Gate checked, no new review",
+  "source_common_native_final_count": 399,
+  "only_common_wrapper_delta": "exterior fs allowances/main Result; test and all common library inputs unchanged",
+  "native_control": {
+    "full_publications": 4,
+    "post_codec_Pair_changes": 3,
+    "warm_family_parities": 3,
+    "matched_actual_source_Current": true,
+    "only_first_emission_entered": true,
+    "later_family_reads_not_emitted": true,
+    "whole_responses_differ_from_withheld": true
+  },
+  "CLI": "own four actual public sections, four publications/three Pair changes; emitted-returned source trajectory differs from matched test; no continuing CLI foil grade",
+  "native_wall_ns": 4459600278,
+  "native_child_RSS_KiB": 298544,
+  "CLI_wall_ns": 3696709406,
+  "CLI_child_RSS_KiB": 292888,
+  "Gate_wall_ns": 82071888622,
+  "Gate_child_RSS_KiB": 1936960,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "native_CLI_memory_bytes": 8589934592,
+  "Gate_memory_bytes": 4294967296,
+  "threads": 2,
+  "fixed_deadline_seconds": 180,
+  "original_terminal_logs": {
+    "control-v2": "5fddf74318bc61c9c436c7909ae0cba791559957be61a6ef57742ada554d5723",
+    "final-source": "b9651482e839ccec59fe3fc084eb53c459d882e4be097e59c2362083f12d0393",
+    "gate-final": "ad76202309592335f62a4c8a5fd18a9ac47918eeaac54f02ac6914b107514622"
+  },
+  "incomplete_history": {
+    "runs": [
+      {
+        "pin": "breadth-v1",
+        "base": "13010f666dd6b177404be6db8a7b1e0a045bca94",
+        "source_manifest_sha256": "447ffb7b12201a91bc84486a55e71eca7d038367fa53310281263a8b8758bc83",
+        "wall_ns": 3199176029,
+        "peak_child_resident_KiB": 28656,
+        "source_unchanged": true,
+        "inputs_unchanged": true,
+        "threads": 2,
+        "reservation_bytes": 8589934592,
+        "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+        "fixed_deadline_seconds": 120,
+        "exit": 1,
+        "command_elapsed_ns": 3186739415
+      },
+      {
+        "pin": "offline-continuing-v1",
+        "base": "dcfbc04ceefb69d43d56146b6aef2e73ce4ad7bb",
+        "source_manifest_sha256": "9fc0016c76f60535fed22dfc8c221c82fa70f83b7ee1323c1cab98988c654f70",
+        "wall_ns": 6415810191,
+        "peak_child_resident_KiB": 38256,
+        "source_unchanged": true,
+        "inputs_unchanged": true,
+        "threads": 2,
+        "reservation_bytes": 8589934592,
+        "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+        "fixed_deadline_seconds": 131,
+        "exit": 1,
+        "command_elapsed_ns": 6402042647
+      },
+      {
+        "pin": "offline-withheld-v1",
+        "base": "dcfbc04ceefb69d43d56146b6aef2e73ce4ad7bb",
+        "source_manifest_sha256": "9fc0016c76f60535fed22dfc8c221c82fa70f83b7ee1323c1cab98988c654f70",
+        "wall_ns": 19741857,
+        "peak_child_resident_KiB": 13104,
+        "source_unchanged": true,
+        "inputs_unchanged": true,
+        "threads": 2,
+        "reservation_bytes": 1073741824,
+        "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+        "fixed_deadline_seconds": 131,
+        "exit": 1,
+        "command_elapsed_ns": 6282588
+      }
+    ],
+    "scope": "breadth-v1 completed only four public sections before exterior timing projection failed; offline-continuing-v1 consumed68publicbytes,8ACKed sections,7full pubs then PreviewWork; offline-withheld-v1 failed in rustup before numerical invocation under1GiB AS; no withheld numerical grade from that startup failure. Separate later completed direct-executable foil is not graded in this accepted packet."
+  },
+  "newer_live_budget_wrapper_restored_or_staged": false,
+  "working_source_shared_docs_written": false,
+  "new_run_review_push_worktree_or_cleanup": false,
+  "excluded": [
+    "broader continuation and new budget wrapper",
+    "matched continuing CLI/source trajectory",
+    "useful/semantic output",
+    "generated cold",
+    "World/GPU",
+    "performance/default",
+    "whole-library/current union",
+    "new formal claim"
+  ]
+}

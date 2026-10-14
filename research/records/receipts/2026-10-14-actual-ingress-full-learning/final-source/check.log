@@ -1,0 +1,184 @@
+command ["cargo", "run", "--offline", "-p", "holonics", "--example", "athena_precision_stream", "--", "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-source-relation/breadth-inputs-v1/public-0.bin", "32", "4", "--output-reading", "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-joint-stream/full-learning-control/final-source/READING.txt"]
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7366:14
+     |
+7366 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8102:51
+     |
+8102 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8213:47
+     |
+8213 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8213:57
+     |
+8213 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `prior_reading`
+    --> crates/holonics/src/hnn/constitution.rs:8243:33
+     |
+8243 | ...                   prior_reading,
+     |                       ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prior_reading`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:589:9
+    |
+589 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:625:38
+    |
+625 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4257:5
+     |
+4257 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4269:1
+     |
+4269 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> crates/holonics/src/hnn/port.rs:2182:19
+     |
+2067 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+2182 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `seeds` is never used
+    --> crates/holonics/src/hnn/receiving.rs:1891:19
+     |
+1595 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1891 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+    --> crates/holonics/src/hnn/reference.rs:1327:19
+     |
+1274 | impl Resident {
+     | ------------- method in this implementation
+...
+1327 |     pub(crate) fn opens(&self) -> Opens {
+     |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> crates/holonics/src/hnn/reference.rs:4819:15
+     |
+4819 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: method `publish_recorded_source_ingress` is never used
+   --> crates/holonics/src/hnn/reference/ingress.rs:272:19
+    |
+ 52 | impl Resident {
+    | ------------- method in this implementation
+...
+272 |     pub(crate) fn publish_recorded_source_ingress(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `extent` is never used
+   --> crates/holonics/src/hnn/reference/section_binding.rs:178:19
+    |
+ 25 | impl SectionSourceBinding {
+    | ------------------------- method in this implementation
+...
+178 |     pub(crate) fn extent(&self) -> usize {
+    |                   ^^^^^^
+
+warning: methods `run_live`, `run_recorded_live`, `run_recorded_free_live`, `run_live_with`, and `run_live_with_observer_work` are never used
+    --> crates/holonics/src/hnn/word/variation.rs:1000:19
+     |
+ 379 | impl HeldContactVariation {
+     | ------------------------- methods in this implementation
+...
+1000 |     pub(crate) fn run_live(
+     |                   ^^^^^^^^
+...
+1015 |     pub(crate) fn run_recorded_live(
+     |                   ^^^^^^^^^^^^^^^^^
+...
+1040 |     pub(crate) fn run_recorded_free_live(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+1184 |     pub(crate) fn run_live_with(
+     |                   ^^^^^^^^^^^^^
+...
+1208 |     pub(crate) fn run_live_with_observer_work(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `run_with_station_response` and `run_recorded_with_station_response` are never used
+   --> crates/holonics/src/hnn/word/variation/gain.rs:593:19
+    |
+576 | impl HeldContactVariation {
+    | ------------------------- methods in this implementation
+...
+593 |     pub(crate) fn run_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+618 |     pub(crate) fn run_recorded_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `from_parts`, `numerators`, and `denominator` are never used
+  --> crates/holonics/src/ratio/linear/vector.rs:45:19
+   |
+31 | impl IntegralVector {
+   | ------------------- associated items in this implementation
+...
+45 |     pub(crate) fn from_parts(numerators: Vec<BigInt>, denominator: BigInt) -> Option<Self> {
+   |                   ^^^^^^^^^^
+...
+53 |     pub(crate) fn numerators(&self) -> &[BigInt] {
+   |                   ^^^^^^^^^^
+...
+58 |     pub(crate) fn denominator(&self) -> &BigInt {
+   |                   ^^^^^^^^^^^
+
+warning: `holonics` (lib) generated 17 warnings (run `cargo fix --lib -p holonics` to apply 7 suggestions)
+   Compiling holonics v0.1.0 (/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-joint-stream/full-learning-control/final-source/source/crates/holonics)
+    Finished `dev` profile [unoptimized] target(s) in 0.58s
+     Running `/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-joint-stream/full-learning-control/final-source/target/debug/examples/athena_precision_stream /home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-source-relation/breadth-inputs-v1/public-0.bin 32 4 --output-reading /home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-joint-stream/full-learning-control/final-source/READING.txt`
+stream=1 source_bytes=77183 seed_bits=256 seed_ns=17359071 sections=4 native_family_responses=17 family_reads_per_section=2 publication=native
+combined_declaration cells=[Native, Fixed(Lattice { exponent: 0 }), Fixed(Lattice { exponent: 8 })] box=[Ratio { numer: 9, denom: 1024 }, Ratio { numer: 37, denom: 4096 }, Ratio { numer: 35, denom: 4096 }, Ratio { numer: 37, denom: 4096 }] preview_units=24 product_budget=7634432 workspace_bits=7569216 phase_margin=0
+full_publication unit=1 selected=Fixed(Lattice { exponent: 8 }) had_codec=false landmarks=4 tree_passed=0->4 population_cells=0->4 pair_reached=false pair_moved=false retained_bits=4999 material_bits=3283 loci=[Element(0), Junction(0), Standing(0), Resonator(0), SourcePort(0), Element(1), Junction(1), Standing(1), Resonator(1), ReceivingMap(1), Channel(0), Conductance(0)]
+unit=1 support=16 released=0 held=1 elapsed_ns=600679702 source_cells=260 source_pairs=259 commit=1
+combined_declaration cells=[Native, Fixed(Lattice { exponent: 0 }), Fixed(Lattice { exponent: 10 })] box=[Ratio { numer: 5, denom: 512 }, Ratio { numer: 7, denom: 512 }, Ratio { numer: 5, denom: 512 }, Ratio { numer: 7, denom: 512 }] preview_units=24 product_budget=34236032 workspace_bits=34702848 phase_margin=0
+full_publication unit=2 selected=Fixed(Lattice { exponent: 10 }) had_codec=true landmarks=4 tree_passed=4->8 population_cells=4->8 pair_reached=true pair_moved=true retained_bits=10917 material_bits=8544 loci=[Element(0), Junction(0), Standing(0), Resonator(0), SourcePort(0), Element(1), Junction(1), Standing(1), Resonator(1), ReceivingMap(1), Channel(0), Conductance(0)]
+unit=2 support=1 released=1 held=1 elapsed_ns=719851271 source_cells=268 source_pairs=267 commit=2
+combined_declaration cells=[Native, Fixed(Lattice { exponent: 0 }), Fixed(Lattice { exponent: 10 })] box=[Ratio { numer: 47, denom: 4096 }, Ratio { numer: 47, denom: 4096 }, Ratio { numer: 3, denom: 256 }, Ratio { numer: 23, denom: 2048 }] preview_units=24 product_budget=84588032 workspace_bits=86061888 phase_margin=0
+full_publication unit=3 selected=Native had_codec=true landmarks=4 tree_passed=8->12 population_cells=8->12 pair_reached=true pair_moved=true retained_bits=13833 material_bits=11380 loci=[Element(0), Junction(0), Standing(0), Resonator(0), SourcePort(0), Element(1), Junction(1), Standing(1), Resonator(1), ReceivingMap(1), Channel(0), Conductance(0)]
+unit=3 support=1 released=2 held=1 elapsed_ns=740160088 source_cells=276 source_pairs=275 commit=3
+combined_declaration cells=[Native, Fixed(Lattice { exponent: 0 }), Fixed(Lattice { exponent: 12 })] box=[Ratio { numer: 53, denom: 4096 }, Ratio { numer: 7, denom: 512 }, Ratio { numer: 29, denom: 2048 }, Ratio { numer: 7, denom: 512 }] preview_units=24 product_budget=111823232 workspace_bits=113841792 phase_margin=0
+full_publication unit=4 selected=Native had_codec=true landmarks=4 tree_passed=12->16 population_cells=12->16 pair_reached=true pair_moved=true retained_bits=15576 material_bits=12979 loci=[Element(0), Junction(0), Standing(0), Resonator(0), SourcePort(0), Element(1), Junction(1), Standing(1), Resonator(1), ReceivingMap(1), Channel(0), Conductance(0)]
+unit=4 support=1 released=3 held=1 elapsed_ns=945508187 source_cells=284 source_pairs=283 commit=4
+source_streams=1 entered_seed_bits=256 complete_source_sections=4 observed_pair_covectors=3 pair_material_changed=true generated_bytes=1 unresolved_bits=4
+actual generated raw bytes [f0]; unresolved bit residue [1, 1, 1, 1]; residues before held regions []
+held source regions remain unglued; no whole UTF8 reading issued
+unit_completed {"command": ["cargo", "run", "--offline", "-p", "holonics", "--example", "athena_precision_stream", "--", "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-source-relation/breadth-inputs-v1/public-0.bin", "32", "4", "--output-reading", "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-joint-stream/full-learning-control/final-source/READING.txt"], "exit": 0, "elapsed_ns": 3684404189}

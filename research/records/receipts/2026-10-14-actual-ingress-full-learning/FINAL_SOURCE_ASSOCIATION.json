@@ -1,0 +1,17 @@
+{
+  "base": "dcfbc04ceefb69d43d56146b6aef2e73ce4ad7bb",
+  "final_source_manifest_sha256": "9fc0016c76f60535fed22dfc8c221c82fa70f83b7ee1323c1cab98988c654f70",
+  "historical_control_manifest_sha256": "447ffb7b12201a91bc84486a55e71eca7d038367fa53310281263a8b8758bc83",
+  "owned_sha256": {
+    "crates/holonics/tests/joint_stream_full_learning.rs": "3402d643871c13451fc6f7e65e7b3180db243c027383535957c2d01d155a14db",
+    "crates/holonics/examples/athena_precision_stream.rs": "eceb4b12461999b0aff6e496836a601b1bba2ddb59ac64f786973eddcb88d205"
+  },
+  "common_control_inputs": 399,
+  "changed_common_inputs": [
+    "crates/holonics/examples/athena_precision_stream.rs"
+  ],
+  "delta": "only example exterior fs allowances and main Result; exact unchanged executed test plus all library inputs and required fixtures",
+  "Gate": "gate-final, same SOURCE map byte-for-byte",
+  "acceptance_mailbox": "9c442e7e88b2457f8f45150d17959a6d",
+  "excluded_live_delta": "description-sized preview allocation/diagnostics and unused exterior tail expansion repair belong to separate new offline source a0bec4cb; not included here"
+}

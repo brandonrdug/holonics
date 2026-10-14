@@ -1,0 +1,23 @@
+{
+  "canonical_base": "dcfbc04ceefb69d43d56146b6aef2e73ce4ad7bb",
+  "historical_freeze_base": "13010f666dd6b177404be6db8a7b1e0a045bca94",
+  "exact_seven_canonical_science_sha256": {
+    "crates/holonics/src/hnn/constitution.rs": "9ac6fbb2b9cce4cee9335a93331cc498f42b94ab68dacc7f901c67e6f4b3add4",
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "ba938832d843123a6cd38a97c3d38a09f1eec38dab6bb6d8ad467da88ac65c8a",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": "015c74a1ae884bf382edee1b7f3f66e50f7d64f0264f45e78bc93584e64206f5",
+    "crates/holonics/src/hnn/constitution/coarsening/action/full.rs": "c3dc747e782c90346a83bc1b0393825743b20fbe702bf49e895fed45254a0b06",
+    "crates/holonics/src/hnn/reference.rs": "f4ff8a2555f0a30d1600e5c870503f4442df954c0006d825ff42bd604f0610d8",
+    "crates/holonics/src/hnn/reference/precision.rs": "3b62bef098a4e6f945f7eaed7dbfa0d800f7837a8b95fa839c330109228d2b82",
+    "crates/holonics/tests/generated_receiving_precision.rs": "e93df1407c252b457b9cb40e2588df27a82083619803a61d8b7f7a12f0e8208c"
+  },
+  "owned_two_overlay_sha256": {
+    "crates/holonics/tests/joint_stream_full_learning.rs": "3402d643871c13451fc6f7e65e7b3180db243c027383535957c2d01d155a14db",
+    "crates/holonics/examples/athena_precision_stream.rs": "2a7d4a046d9162b348e3e69d77890def5aca16f512b1cc5d8c1485e4006cd65d"
+  },
+  "required_fixture_sha256": {
+    "docs/THE_MACHINE.md": "75c69782c93a508c7758af0ad184003d441a57521ee630dca5d8e650988bacdf",
+    "research/records/receipts/source-observer-20261007/affine-witness.tsv": "f4e0e4af6303a5d9fdc361fc8309194bc3387afbd20aa8fb434e7f668c4059ea"
+  },
+  "native_source_manifest": "447ffb7b12201a91bc84486a55e71eca7d038367fa53310281263a8b8758bc83",
+  "scope": "executed actual-ingress consumer adds only own2 paths to exact now-sealed full science; no acceptance of remaining workingtree"
+}

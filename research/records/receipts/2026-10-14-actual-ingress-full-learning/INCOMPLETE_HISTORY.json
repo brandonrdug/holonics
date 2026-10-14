@@ -1,0 +1,50 @@
+{
+  "runs": [
+    {
+      "pin": "breadth-v1",
+      "base": "13010f666dd6b177404be6db8a7b1e0a045bca94",
+      "source_manifest_sha256": "447ffb7b12201a91bc84486a55e71eca7d038367fa53310281263a8b8758bc83",
+      "wall_ns": 3199176029,
+      "peak_child_resident_KiB": 28656,
+      "source_unchanged": true,
+      "inputs_unchanged": true,
+      "threads": 2,
+      "reservation_bytes": 8589934592,
+      "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+      "fixed_deadline_seconds": 120,
+      "exit": 1,
+      "command_elapsed_ns": 3186739415
+    },
+    {
+      "pin": "offline-continuing-v1",
+      "base": "dcfbc04ceefb69d43d56146b6aef2e73ce4ad7bb",
+      "source_manifest_sha256": "9fc0016c76f60535fed22dfc8c221c82fa70f83b7ee1323c1cab98988c654f70",
+      "wall_ns": 6415810191,
+      "peak_child_resident_KiB": 38256,
+      "source_unchanged": true,
+      "inputs_unchanged": true,
+      "threads": 2,
+      "reservation_bytes": 8589934592,
+      "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+      "fixed_deadline_seconds": 131,
+      "exit": 1,
+      "command_elapsed_ns": 6402042647
+    },
+    {
+      "pin": "offline-withheld-v1",
+      "base": "dcfbc04ceefb69d43d56146b6aef2e73ce4ad7bb",
+      "source_manifest_sha256": "9fc0016c76f60535fed22dfc8c221c82fa70f83b7ee1323c1cab98988c654f70",
+      "wall_ns": 19741857,
+      "peak_child_resident_KiB": 13104,
+      "source_unchanged": true,
+      "inputs_unchanged": true,
+      "threads": 2,
+      "reservation_bytes": 1073741824,
+      "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+      "fixed_deadline_seconds": 131,
+      "exit": 1,
+      "command_elapsed_ns": 6282588
+    }
+  ],
+  "scope": "breadth-v1 completed only four public sections before exterior timing projection failed; offline-continuing-v1 consumed68publicbytes,8ACKed sections,7full pubs then PreviewWork; offline-withheld-v1 failed in rustup before numerical invocation under1GiB AS; no withheld numerical grade from that startup failure. Separate later completed direct-executable foil is not graded in this accepted packet."
+}
