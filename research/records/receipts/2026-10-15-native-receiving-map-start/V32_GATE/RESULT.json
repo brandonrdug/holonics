@@ -1,0 +1,24 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "config_sha256": "4f918da59a4e2196ab539a9536839de37814290072e5a143deff8d77ea4d3d8d",
+  "source_manifest_sha256": "40eaea4332e662508e8aa709a8509afea8a33433e567fb7da32d04ce22b61b2b",
+  "commands": [
+    {
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ],
+      "exit": 0,
+      "elapsed_ns": 81423148267
+    }
+  ],
+  "exit": 0,
+  "wall_ns": 81426042434,
+  "peak_child_resident_KiB": 2070712,
+  "source_unchanged": true,
+  "log_sha256": "04f28f27b87442c9377e52277c1491e864baa40ad121b6541348244a9143a0f4",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "scope": "Freshrequiredworkspace/alltargets/guardlints/77doctests at EXACTV31bootstrapsource, no current-live/capacity/CUDAchangedtree grade."
+}

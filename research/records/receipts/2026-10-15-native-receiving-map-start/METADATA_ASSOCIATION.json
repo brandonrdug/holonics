@@ -1,0 +1,17 @@
+{
+  "extractor_sha256": "983672675c298501f8bdbdde68a42639dea866bbf34ab4c6604d6a46fe259a57",
+  "output_sha256": "6b0dc2d86516b77c5222693784aa0473449e90476613e3735628a79c7b41ec56",
+  "old_metadata_value_equal": true,
+  "inputs": [
+    {
+      "boundary": "horizon8193-v28",
+      "sha256": "7a061dd155e279bc04284a6af31af339186c2da1a5315ee458d6540e2122695e"
+    },
+    {
+      "boundary": "next8194-v33",
+      "sha256": "f40acefd4a326b2fe8f2593a4e5d3e56e1d82461918d0adcc9290379cdee9b27"
+    }
+  ],
+  "command": "python3 .local/athena-integrated-native-01a130a8/native-map-bootstrap-handoff/extract_receiving_metadata.py",
+  "scope": "read-only standard-library exact Fraction parsing of actual law serialized matrix+own codec/carry only, no full payload output; same producer extraction reproduced, independent audit may inspect exact script/format owner and opaque point digests"
+}

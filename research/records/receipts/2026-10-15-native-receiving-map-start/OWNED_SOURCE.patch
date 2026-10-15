@@ -1,0 +1,368 @@
+--- a/crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs
++++ b/crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs
+@@ -3,6 +3,42 @@
+ //! Re-expression changes W (and thus its actual read), while W+r stays exact.
+ 
+ use super::*;
++
++/// Prospectively admit the ordinary receiving point's CURRENT decoder before its first
++/// actual nonzero local Map stroke. Nothing is resplit here: W, r, H, chart, phase and prior
++/// remain exact. Historical gamma releases are not reconstructed. The next actual update
++/// uses the existing exact Map carry owner, then owes the same metric/budget publication.
++pub(in crate::hnn::constitution) fn start_native_map(
++    law: &mut NormalLaw,
++    stroke: &BudgetedCarry,
++    rule: &ChartRule,
++) -> Result<bool, HnnError> {
++    if law.map_codec.is_some() {
++        return Ok(false);
++    }
++    // This is the same unpaired Anchor receiving domain as the existing Map codec.
++    // Other linear loci and carriers retain their explicitly different laws.
++    if law.carrier != crate::hnn::receiving::ReceivingCarrier::Anchor
++        || law.phase.is_none() || law.located.is_none() || law.symmetry.is_some()
++    {
++        return Ok(false);
++    }
++    if stroke.lattice() != rule.lattice()
++        || stroke.staged.keys().any(|(carrier, _)| *carrier == Carrier::Map)
++    {
++        return refuse("native Map precision is admitted before its same-lattice Map stroke");
++    }
++    let codec = MapCodec {
++        mesh: stroke.lattice(),
++        grain: u64::try_from(rule.grain()).map_err(|_| HnnError::CountOverflow)?,
++        rows: law.map.rows(), columns: law.map.columns(),
++    };
++    if !codec.admits(law) {
++        return refuse("native Map precision preserves the complete current map and signed cell");
++    }
++    law.map_codec = Some(codec);
++    Ok(true)
++}
+ 
+ pub(in crate::hnn::constitution) struct AdaptiveMap {
+     pub law: NormalLaw,
+--- a/crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs
++++ b/crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs
+@@ -1,4 +1,58 @@
+ use super::*;
++
++#[test]
++fn native_map_start_keeps_current_point_then_retains_and_lands_actual_tiny_stroke() {
++    for sign in [-1, 1] {
++        let mesh = Lattice::new(4);
++        let rule = ChartRule::new(mesh, 16);
++        let mut normal = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(4, 2).unwrap(), 0);
++        let mut stroke = BudgetedCarry::new(mesh, 17);
++        let before = normal.clone();
++        assert!(start_native_map(&mut normal, &stroke, &rule).unwrap());
++        let mut same = normal.clone(); same.map_codec = None;
++        assert_eq!(same, before);
++        let actual = Rat::from_integer(sign.into()) * Lattice::new(100).unit();
++        let mut updates = vec![Rat::zero(); 8]; updates[0] = actual.clone();
++        let mut entries = normal.map.entries().to_vec();
++        deposit_map(&mut normal.map_carry, &mut stroke, normal.map_codec,
++            &mut entries, &updates).unwrap();
++        normal.map = flat_matrix(4, 2, entries).unwrap();
++        assert!(normal.map.entries().iter().all(Rat::is_zero));
++        assert_eq!(normal.map_carry.at(0), actual);
++        assert!(stroke.released().is_empty());
++        let fine = adaptive_map(&normal, &stroke).unwrap().unwrap();
++        assert_ne!(fine.law.map, normal.map);
++        assert_eq!(&fine.law.map.entries()[0] + fine.law.map_carry.at(0), actual);
++        assert_eq!(fine.stroke.clock(), 17);
++        assert_eq!(fine.law.gram, normal.gram);
++        assert_eq!(fine.law.chart, normal.chart);
++        assert_eq!(fine.law.phase, normal.phase);
++        assert_eq!(fine.law.located, normal.located);
++        let mut text = String::new(); write_law(&mut text, &fine.law);
++        assert_eq!(read_law(&mut text.lines(), fine.law.map.clone()).unwrap(), fine.law);
++    }
++}
++
++#[test]
++fn native_map_start_refuses_foreign_mesh_staged_map_and_bad_cell_before_writes() {
++    let mesh = Lattice::new(4);
++    let rule = ChartRule::new(mesh, 16);
++    let mut law = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(4, 2).unwrap(), 0);
++    for bad in 0..3 {
++        let mut stroke = BudgetedCarry::new(mesh, 3);
++        let mut current = law.clone();
++        if bad == 0 { stroke = BudgetedCarry::new(Lattice::new(5), 3); }
++        if bad == 1 { stroke.staged.insert((Carrier::Map, 0), (Rat::zero(), BigInt::zero())); }
++        if bad == 2 { current.map_carry.0.insert(0, mesh.unit() / integer(2)); }
++        let before = (current.clone(), stroke.clone());
++        assert!(start_native_map(&mut current, &stroke, &rule).is_err());
++        assert_eq!((current, stroke), before);
++    }
++    law.carrier = crate::hnn::receiving::ReceivingCarrier::SourceObserver;
++    let before = law.clone();
++    assert!(!start_native_map(&mut law, &BudgetedCarry::new(mesh, 3), &rule).unwrap());
++    assert_eq!(law, before);
++}
+ 
+ fn law(mesh: Lattice) -> NormalLaw {
+     let mut law = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(4, 2).unwrap(), 0);
+--- a/crates/holonics/src/hnn/constitution/coarsening/action.rs
++++ b/crates/holonics/src/hnn/constitution/coarsening/action.rs
+@@ -7,12 +7,13 @@
+ 
+ mod full;
+ mod adaptive;
+-pub(in crate::hnn::constitution) use adaptive::{adaptive_map, adaptive_map_at, excursion_levels, AdaptiveMap};
++pub(in crate::hnn::constitution) use adaptive::{adaptive_map, adaptive_map_at, excursion_levels, start_native_map, AdaptiveMap};
+ pub(in crate::hnn::constitution) use full::FullPrecisionEndpoint;
+ pub(in crate::hnn::constitution) use full::FIXED_TAIL;
+ 
+-/// Private numerical descriptor. It is installed only after the complete native
+-/// successor, at its declared raw receiving units. It cannot issue a comparison.
++/// Private numerical descriptor: a certified complete endpoint installs it, or an actual
++/// local response admits the unchanged native point's current mesh before its first Map
++/// stroke. It cannot issue a comparison or restore a previously released residual.
+ #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+ pub(in crate::hnn::constitution) struct MapCodec {
+     mesh:Lattice,grain:u64,rows:usize,columns:usize,
+--- a/crates/holonics/src/hnn/constitution/coarsening.rs
++++ b/crates/holonics/src/hnn/constitution/coarsening.rs
+@@ -25,7 +25,7 @@
+ pub(crate) use action::PreparedPrecisionAction;
+ pub(super) use action::FullPrecisionEndpoint;
+ pub(super) use action::FIXED_TAIL;
+-pub(super) use action::{adaptive_map, adaptive_map_at, excursion_levels, AdaptiveMap};
++pub(super) use action::{adaptive_map, adaptive_map_at, excursion_levels, start_native_map, AdaptiveMap};
+ pub(super) use action::{MapCodec,deposit_map,map_on_lattice,write_map_codec,read_map_codec,
+     admit_restored_map_codec,admit_standard_deposit};
+ 
+--- a/crates/holonics/src/hnn/constitution/response.rs
++++ b/crates/holonics/src/hnn/constitution/response.rs
+@@ -195,6 +195,9 @@
+     pub loci: Vec<Locus>,
+     pub stepped: u64,
+     pub charts: Vec<(Locus, ChartReading)>,
++    /// Actual native receiving decoders admitted prospectively before their first nonzero
++    /// Map update. Current material/carry is unchanged at admission; no old release is restored.
++    pub map_precision_started: Vec<(usize, Lattice)>,
+     pub released: Vec<(Locus, Carrier, usize, Rat)>,
+     pub carry_before: Vec<(Locus, Carrier, usize, Rat)>,
+     pub carries: Vec<(Locus, Carrier, usize, Rat)>,
+@@ -419,6 +422,7 @@
+         let mut charts = Vec::new();
+         let mut prepared_moved = BTreeMap::new();
+         let mut receiving_metrics = BTreeMap::new();
++        let mut map_precision_started = Vec::new();
+         // The same two passes as certified deposition, with an exact local rate between them.
+         // No station reread, certificate search, candidate halving or second material pass occurs.
+         for (locus, steps) in &groups {
+@@ -433,7 +437,7 @@
+             for key in keys {
+                 carries.insert(key, next.carries.remove(&key).expect("listed key"));
+             }
+-            let prepared = self
++            let mut prepared = self
+                 .prepare_at(*locus, steps, material.as_mut(), &mut carries)
+                 .map_err(|(_, e)| e)?;
+             prepared_moved.insert(
+@@ -441,7 +445,7 @@
+                 prepared.stroke.as_ref().is_some_and(BudgetedCarry::moved),
+             );
+             let mut rates = BTreeMap::new();
+-            if let Some((_, _, Some(normal))) = &prepared.linear {
++            if let Some((_, _, Some(normal))) = &mut prepared.linear {
+                 let rows = normal.unit.to_rows();
+                 let n = normal.law.gram.len();
+                 if rows.iter().any(|row| row.len() != n)
+@@ -453,6 +457,16 @@
+                 }
+                 let q = arithmetic.gram(&rows, &normal.law.gram)?;
+                 let eta = law.rate(&q, rows.iter().flatten().any(|v| !v.is_zero()))?;
++                if let Locus::ReceivingMap(ring) = *locus
++                    && eta.is_positive()
++                    && coarsening::start_native_map(
++                        &mut normal.law,
++                        prepared.stroke.as_ref().ok_or(HnnError::Lattice { locus: *locus })?,
++                        &normal.rule,
++                    )?
++                {
++                    map_precision_started.push((ring, normal.rule.lattice()));
++                }
+                 if let Locus::ReceivingMap(ring) = *locus
+                     && normal.law.map_codec.is_some()
+                 {
+@@ -923,6 +937,7 @@
+             loci: deposit.loci(),
+             stepped,
+             charts,
++            map_precision_started,
+             released,
+             carry_before: self.carried_remainders(),
+             carries: next.carried_remainders(),
+@@ -1399,6 +1414,42 @@
+     fn receiving_masses(rows: usize) -> Vec<Rat> {
+         assert!(rows > 0 && rows % 2 == 0);
+         vec![Rat::new(BigInt::one(), BigInt::from(rows / 2)); rows / 2]
++    }
++
++    #[test]
++    fn ordinary_native_receiving_map_bootstraps_its_actual_tiny_local_response() {
++        let (field, mut theta, current, law, old) = receiving_codec_setup();
++        theta.rings[2].receiving.as_mut().unwrap().map_codec = None;
++        let mut linear = old.linear().to_vec();
++        for sample in &mut linear[0].samples {
++            sample.covector.fill(Rat::zero());
++            sample.covector[0] = Lattice::new(100).unit();
++            sample.covector[2] = -Lattice::new(100).unit();
++        }
++        let deposit = Deposit::new(&theta, linear, Vec::new(), Vec::new());
++        let before = theta.clone();
++        let (next, read) = theta.local_response_on(
++            &deposit, &theta.held(), &field, &current, None, &law).unwrap();
++        assert_eq!(theta, before);
++        assert_eq!(read.map_precision_started.len(), 1);
++        assert_eq!(read.map_precision_started[0].0, 2);
++        assert!(next.receiving_law(2).unwrap().map_codec.is_some());
++        let response = read.families.iter().find(|r| r.locus == Locus::ReceivingMap(2)).unwrap();
++        assert!(response.quadrance.is_positive());
++        assert!(response.applied_step.is_positive());
++        assert!(response.actual_delta.iter().any(|x| !x.is_zero()));
++        assert!(!read.vanished.contains(&(Locus::ReceivingMap(2), Family::Map)));
++        assert!(read.released.iter().all(|(l, c, ..)| *l != Locus::ReceivingMap(2) || *c != Carrier::Map));
++        for i in 0..response.actual_delta.len() {
++            assert_eq!(&response.actual_delta[i] + next.receiving_law(2).unwrap().map_carry.at(i),
++                &response.requested_delta[i] + theta.receiving_law(2).unwrap().map_carry.at(i));
++        }
++        assert_eq!(next.commit(), theta.commit() + 1);
++        assert_ne!(next.receiving_law(2).unwrap().map.apply(&deposit.linear()[0].samples[0].feature).unwrap(),
++            theta.receiving_law(2).unwrap().map.apply(&deposit.linear()[0].samples[0].feature).unwrap());
++        let mut saved = String::new(); write_law(&mut saved, next.receiving_law(2).unwrap());
++        assert_eq!(read_law(&mut saved.lines(), next.receiving_law(2).unwrap().map.clone()).unwrap(),
++            *next.receiving_law(2).unwrap());
+     }
+ 
+     #[test]
+--- a/crates/holonics/src/hnn/reference/local_response/receiving_mesh_admission.rs
++++ b/crates/holonics/src/hnn/reference/local_response/receiving_mesh_admission.rs
+@@ -22,21 +22,33 @@
+     retained: &BTreeSet<Locus>,
+     reading: &ConstitutiveResponseReading,
+ ) -> Result<(), HnnError> {
++    let mut starts = BTreeMap::new();
++    for &(ring, mesh) in &reading.map_precision_started {
++        if ring >= field.rings().len() || starts.insert(ring, mesh).is_some() {
++            return refuse("a native receiving decoder starts once at an actual Field ring");
++        }
++    }
+     for ring in 0..field.rings().len() {
++        let locus = Locus::ReceivingMap(ring);
+         let old = before.receiving_precision_mesh(ring);
+         let new = after.receiving_precision_mesh(ring);
+-        let (Some((old_mesh, old_grain)), Some((new_mesh, new_grain))) = (old, new) else {
+-            if old != new {
+-                return refuse(
+-                    "local mesh refinement neither installs nor removes a receiving codec",
+-                );
++        let started = starts.get(&ring).copied();
++        let ((old_mesh, old_grain), (new_mesh, new_grain)) = match (old, new) {
++            (Some(old), Some(new)) if started.is_none() => (old, new),
++            (None, Some(new)) => {
++                let rule = before.chart_rule(locus)?;
++                let grain = u64::try_from(rule.grain()).map_err(|_| HnnError::CountOverflow)?;
++                if started != Some(rule.lattice()) || grain != new.1 {
++                    return refuse("native receiving precision starts at its own actual rule and grain");
++                }
++                ((rule.lattice(), grain), new)
+             }
+-            continue;
++            (None, None) if started.is_none() => continue,
++            _ => return refuse("local receiving precision never removes or reissues an installed decoder"),
+         };
+         if new_grain != old_grain || new_mesh.exponent() < old_mesh.exponent() {
+             return refuse("local receiving refinement keeps its grain and only refines its mesh");
+         }
+-        let locus = Locus::ReceivingMap(ring);
+         let reached = deposit
+             .linear()
+             .iter()
+@@ -52,7 +64,7 @@
+                 return refuse("the receiving codec keeps its actual comparison ring and grain");
+             }
+         }
+-        if new_mesh == old_mesh {
++        if new_mesh == old_mesh && started.is_none() {
+             continue;
+         }
+         if !reached || !retained.contains(&locus) {
+@@ -69,6 +81,15 @@
+                 != (new_law.map().rows(), new_law.map().columns())
+         {
+             return refuse("a receiving mesh keeps its actual carrier and complete map shape");
++        }
++        if started.is_some() {
++            let half = old_mesh.unit() / crate::ratio::integer(2);
++            if old_law.carrier() != crate::hnn::receiving::ReceivingCarrier::Anchor
++                || old_law.map().entries().iter().any(|x| !old_mesh.contains(x))
++                || old_law.map_remainder().entries().iter().any(|r| r < &(-&half) || r >= &half)
++            {
++                return refuse("a native receiving decoder preserves its original complete point and signed cell");
++            }
+         }
+         if before.clock(locus).checked_add(1) != Some(after.clock(locus)) {
+             return refuse("receiving mesh landing shares the response's sole material clock");
+@@ -96,6 +117,12 @@
+             return refuse(
+                 "receiving landing reports its positive applied response and exact raw endpoint",
+             );
++        }
++        // A prospective admission may keep the coarse mesh (including a withheld optional
++        // remesh). It still owed the original issued comparison, positive actual direction,
++        // exact raw endpoint, full shape/clock and current signed cell checks above.
++        if new_mesh == old_mesh {
++            continue;
+         }
+         let refinement = reading
+             .map_refinements
+--- a/crates/holonics/src/hnn/reference/local_response.rs
++++ b/crates/holonics/src/hnn/reference/local_response.rs
+@@ -452,6 +452,42 @@
+     }
+ 
+     #[test]
++    fn native_map_start_requires_its_actual_mesh_reading_before_any_resident_write() {
++        for fault in 0..4 {
++            let (reference, mut resident, _, _, staged) = staged_fixture();
++            let before = format!("{resident:?}");
++            let handles = reference.read(&resident).unwrap();
++            let law = crate::hnn::constitution::response::LocalResponseLaw::new(
++                Rat::one(), Rat::one()).unwrap();
++            let result = PreparedLocalResponsePublication::prepare_with(
++                &mut resident, staged, |theta, deposit, retained, _issuer, held| {
++                    let (next, mut read) = theta.respond_locally_realized(
++                        deposit, retained, held, &law, None,
++                        &mut crate::hnn::constitution::response::realization::HostLocalResponseArithmetic)?;
++                    assert!(!read.map_precision_started.is_empty());
++                    match fault {
++                        0 => read.map_precision_started.clear(),
++                        1 => read.map_precision_started[0].1 =
++                            read.map_precision_started[0].1.finer(1).unwrap(),
++                        2 => read.map_precision_started.push(read.map_precision_started[0]),
++                        _ => read.map_precision_started[0].0 = held.field().rings().len(),
++                    }
++                    receiving_mesh_admission::admit(
++                        held.field(), theta, &next, deposit, retained, &read)?;
++                    Ok((next, read))
++                });
++            assert!(result.is_err());
++            drop(result);
++            assert_eq!(format!("{resident:?}"), before);
++            assert_eq!(reference.read(&resident).unwrap(), handles);
++            assert!(resident.staged.contains_key(&staged));
++            reference.respond_locally(&mut resident, staged, &law,
++                LocalResponseAuditRequest::NotRequested).unwrap();
++            assert!(resident.constitution().receiving_precision_mesh(2).is_some());
++        }
++    }
++
++    #[test]
+     fn realized_local_gram_refusal_keeps_the_original_comparison_retryable() {
+         use crate::hnn::constitution::response::realization::LocalResponseArithmetic;
+         struct Refused;

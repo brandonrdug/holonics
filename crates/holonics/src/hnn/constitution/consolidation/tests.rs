@@ -518,6 +518,9 @@ fn passive_material_prior_and_complete_precision_are_admitted_exactly() {
     let mut codec = source.clone();
     codec.map_codec =
         coarsening::read_map_codec(&mut "map-codec 16 2 1 4 1/16".lines(), &codec.map).unwrap();
+    // A valid installed codec is supported, but its excluded positive half-cell
+    // endpoint is not. The confidence action cannot bless malformed Map carry.
+    codec.map_carry.0.insert(0, rat(1, 32));
     assert_eq!(
         reason(pair(&codec, &sink, at, &samples, &attained)),
         ConsolidationHold::UnsupportedNormalLaw
@@ -529,6 +532,66 @@ fn passive_material_prior_and_complete_precision_are_admitted_exactly() {
         reason(pair(&paired, &paired, at, &pair_samples, &attained)),
         ConsolidationHold::UnsupportedNormalLaw
     );
+}
+
+#[test]
+fn installed_map_codec_and_signed_map_carry_survive_confidence_exchange_exactly() {
+    let at = rule(4);
+    let mut source = scalar(rat(5, 1), Rat::zero(), 0, at);
+    let mut sink = scalar(Rat::one(), Rat::zero(), 0, at);
+    for law in [&mut source, &mut sink] {
+        law.map = ExactRatMatrix::new(vec![vec![rat(1, 16)], vec![rat(-1, 16)]]).unwrap();
+        law.map_carry.0.insert(0, rat(1, 64));
+        law.map_carry.0.insert(1, rat(-1, 64));
+        law.map_codec =
+            coarsening::read_map_codec(&mut "map-codec 16 2 1 4 1/16".lines(), &law.map).unwrap();
+        coarsening::admit_restored_map_codec(law).unwrap();
+    }
+    let before = [source.clone(), sink.clone()];
+    let samples = [sample(vec![Rat::one()], 2)];
+    let (laws, reading) = prepared(pair(&source, &sink, at, &samples, &contact(rat(1, 2))));
+    assert!(reading.transferred.is_positive());
+    assert_eq!(reading.transferred, rat(4, 3));
+    assert_eq!(full(&laws[0]), vec![vec![rat(11, 3)]]);
+    assert_eq!(full(&laws[1]), vec![vec![rat(7, 3)]]);
+    for (old, new) in before.iter().zip(laws.iter()) {
+        assert_eq!(old.map, new.map);
+        assert_eq!(old.map_carry, new.map_carry);
+        assert_eq!(old.map_codec, new.map_codec);
+        assert_eq!(old.phase, new.phase);
+        assert_eq!(old.located, new.located);
+        assert_eq!(old.prior_scale(), new.prior_scale());
+        assert_ne!(old.gram, new.gram);
+        assert!(new.chart.certificate() <= &at.target());
+        coarsening::admit_restored_map_codec(new).unwrap();
+    }
+    // The same representation admission rejects malformed Map geometry/carry;
+    // a confidence renewal does not bless it or partly change the valid donor.
+    for malformed in 0..4 {
+        let mut invalid = sink.clone();
+        match malformed {
+            0 => {
+                invalid.map_carry.0.insert(0, rat(1, 32));
+            }
+            1 => {
+                invalid.map_carry.0.insert(0, rat(-3, 64));
+            }
+            2 => {
+                invalid.map =
+                    ExactRatMatrix::new(vec![vec![rat(1, 32)], vec![rat(-1, 16)]]).unwrap();
+            }
+            _ => {
+                invalid.map_carry.0.insert(2, rat(1, 64));
+            }
+        }
+        assert!(invalid.map_codec.is_some());
+        let untouched = [source.clone(), invalid.clone()];
+        assert_eq!(
+            reason(pair(&source, &invalid, at, &samples, &contact(rat(1, 2)))),
+            ConsolidationHold::UnsupportedNormalLaw
+        );
+        assert_eq!([source.clone(), invalid], untouched);
+    }
 }
 
 #[test]
@@ -1008,20 +1071,39 @@ fn rounded_gram_chart_and_pair_budget_hold_without_a_partial_successor() {
     // A wide requested numerical chart is now represented with its decoder, not refused
     // at the old primitive width. Every chart still owes the actual target certificate.
     let wide_rule = rule(256);
-    let (wide, _) = prepared(pair(&source, &sink, wide_rule, &samples, &contact(Rat::one())));
-    for law in wide.iter() { assert!(law.chart.certificate() <= &wide_rule.target()); }
+    let (wide, _) = prepared(pair(
+        &source,
+        &sink,
+        wide_rule,
+        &samples,
+        &contact(Rat::one()),
+    ));
+    for law in wide.iter() {
+        assert!(law.chart.certificate() <= &wide_rule.target());
+    }
     // Full source H >= I, but halving its excess and rounding gives [[1,1],[1,2]]:
     // positive definite yet below ChartRule's required 31/32 margin. This is a
     // genuine chart admission refusal, independent of an integer word width.
     let margin_source = law(
-        vec![vec![rat(2,1),rat(1,1)],vec![rat(1,1),rat(4,1)]],
-        vec![vec![rat(-1,5),rat(1,5)],vec![rat(1,5),rat(-1,5)]], 0, at);
-    let margin_sink = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(2,2).unwrap(),0);
-    let margin_samples = vec![sample(vec![Rat::one(),Rat::zero()],2)];
+        vec![vec![rat(2, 1), rat(1, 1)], vec![rat(1, 1), rat(4, 1)]],
+        vec![vec![rat(-1, 5), rat(1, 5)], vec![rat(1, 5), rat(-1, 5)]],
+        0,
+        at,
+    );
+    let margin_sink = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(2, 2).unwrap(), 0);
+    let margin_samples = vec![sample(vec![Rat::one(), Rat::zero()], 2)];
     let original_margin = margin_source.clone();
-    assert_eq!(reason(pair(&margin_source,&margin_sink,at,&margin_samples,&contact(Rat::one()))),
-        ConsolidationHold::ChartUnavailable);
-    assert_eq!(margin_source,original_margin);
+    assert_eq!(
+        reason(pair(
+            &margin_source,
+            &margin_sink,
+            at,
+            &margin_samples,
+            &contact(Rat::one())
+        )),
+        ConsolidationHold::ChartUnavailable
+    );
+    assert_eq!(margin_source, original_margin);
     let e = effort();
     let result = prepare_confidence_exchange(
         input(0, &source, at, &samples, Some(&e)),

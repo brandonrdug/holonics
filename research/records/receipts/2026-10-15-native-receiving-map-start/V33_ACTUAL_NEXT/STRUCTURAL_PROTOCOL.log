@@ -1,0 +1,4 @@
+restored_boundary completed_sections=8193 stream=2 stream_sections=1 actual_source_prefix_replay=false native_occurrence_reissued=true
+local_publication unit=8194 commit=8194 mobility=1 excursion_squared=1 audit=not_requested landmarks=4 receiving=4 pair_reached=false pair_moved=false material_bits=2543580 loci=[Element(0), Junction(0), Standing(0), Resonator(0), SourcePort(0), Element(1), Junction(1), Standing(1), Resonator(1), ReceivingMap(1), Channel(0), Conductance(0)]
+checkpoint_complete unit=8194 stream=2 stream_sections=2 native_state=true pending_or_staged=false
+boundary_cost unit=8194 native_and_observer_ns=811833935 checkpoint_output_ns=53799460 inclusive_unit_ns=865633395

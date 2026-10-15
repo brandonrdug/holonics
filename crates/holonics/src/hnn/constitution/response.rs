@@ -195,6 +195,9 @@ pub struct ConstitutiveResponseReading {
     pub loci: Vec<Locus>,
     pub stepped: u64,
     pub charts: Vec<(Locus, ChartReading)>,
+    /// Actual native receiving decoders admitted prospectively before their first nonzero
+    /// Map update. Current material/carry is unchanged at admission; no old release is restored.
+    pub map_precision_started: Vec<(usize, Lattice)>,
     pub released: Vec<(Locus, Carrier, usize, Rat)>,
     pub carry_before: Vec<(Locus, Carrier, usize, Rat)>,
     pub carries: Vec<(Locus, Carrier, usize, Rat)>,
@@ -419,6 +422,7 @@ impl Constitution {
         let mut charts = Vec::new();
         let mut prepared_moved = BTreeMap::new();
         let mut receiving_metrics = BTreeMap::new();
+        let mut map_precision_started = Vec::new();
         // The same two passes as certified deposition, with an exact local rate between them.
         // No station reread, certificate search, candidate halving or second material pass occurs.
         for (locus, steps) in &groups {
@@ -433,7 +437,7 @@ impl Constitution {
             for key in keys {
                 carries.insert(key, next.carries.remove(&key).expect("listed key"));
             }
-            let prepared = self
+            let mut prepared = self
                 .prepare_at(*locus, steps, material.as_mut(), &mut carries)
                 .map_err(|(_, e)| e)?;
             prepared_moved.insert(
@@ -441,7 +445,7 @@ impl Constitution {
                 prepared.stroke.as_ref().is_some_and(BudgetedCarry::moved),
             );
             let mut rates = BTreeMap::new();
-            if let Some((_, _, Some(normal))) = &prepared.linear {
+            if let Some((_, _, Some(normal))) = &mut prepared.linear {
                 let rows = normal.unit.to_rows();
                 let n = normal.law.gram.len();
                 if rows.iter().any(|row| row.len() != n)
@@ -453,6 +457,16 @@ impl Constitution {
                 }
                 let q = arithmetic.gram(&rows, &normal.law.gram)?;
                 let eta = law.rate(&q, rows.iter().flatten().any(|v| !v.is_zero()))?;
+                if let Locus::ReceivingMap(ring) = *locus
+                    && eta.is_positive()
+                    && coarsening::start_native_map(
+                        &mut normal.law,
+                        prepared.stroke.as_ref().ok_or(HnnError::Lattice { locus: *locus })?,
+                        &normal.rule,
+                    )?
+                {
+                    map_precision_started.push((ring, normal.rule.lattice()));
+                }
                 if let Locus::ReceivingMap(ring) = *locus
                     && normal.law.map_codec.is_some()
                 {
@@ -923,6 +937,7 @@ impl Constitution {
             loci: deposit.loci(),
             stepped,
             charts,
+            map_precision_started,
             released,
             carry_before: self.carried_remainders(),
             carries: next.carried_remainders(),
@@ -1399,6 +1414,42 @@ mod tests {
     fn receiving_masses(rows: usize) -> Vec<Rat> {
         assert!(rows > 0 && rows % 2 == 0);
         vec![Rat::new(BigInt::one(), BigInt::from(rows / 2)); rows / 2]
+    }
+
+    #[test]
+    fn ordinary_native_receiving_map_bootstraps_its_actual_tiny_local_response() {
+        let (field, mut theta, current, law, old) = receiving_codec_setup();
+        theta.rings[2].receiving.as_mut().unwrap().map_codec = None;
+        let mut linear = old.linear().to_vec();
+        for sample in &mut linear[0].samples {
+            sample.covector.fill(Rat::zero());
+            sample.covector[0] = Lattice::new(100).unit();
+            sample.covector[2] = -Lattice::new(100).unit();
+        }
+        let deposit = Deposit::new(&theta, linear, Vec::new(), Vec::new());
+        let before = theta.clone();
+        let (next, read) = theta.local_response_on(
+            &deposit, &theta.held(), &field, &current, None, &law).unwrap();
+        assert_eq!(theta, before);
+        assert_eq!(read.map_precision_started.len(), 1);
+        assert_eq!(read.map_precision_started[0].0, 2);
+        assert!(next.receiving_law(2).unwrap().map_codec.is_some());
+        let response = read.families.iter().find(|r| r.locus == Locus::ReceivingMap(2)).unwrap();
+        assert!(response.quadrance.is_positive());
+        assert!(response.applied_step.is_positive());
+        assert!(response.actual_delta.iter().any(|x| !x.is_zero()));
+        assert!(!read.vanished.contains(&(Locus::ReceivingMap(2), Family::Map)));
+        assert!(read.released.iter().all(|(l, c, ..)| *l != Locus::ReceivingMap(2) || *c != Carrier::Map));
+        for i in 0..response.actual_delta.len() {
+            assert_eq!(&response.actual_delta[i] + next.receiving_law(2).unwrap().map_carry.at(i),
+                &response.requested_delta[i] + theta.receiving_law(2).unwrap().map_carry.at(i));
+        }
+        assert_eq!(next.commit(), theta.commit() + 1);
+        assert_ne!(next.receiving_law(2).unwrap().map.apply(&deposit.linear()[0].samples[0].feature).unwrap(),
+            theta.receiving_law(2).unwrap().map.apply(&deposit.linear()[0].samples[0].feature).unwrap());
+        let mut saved = String::new(); write_law(&mut saved, next.receiving_law(2).unwrap());
+        assert_eq!(read_law(&mut saved.lines(), next.receiving_law(2).unwrap().map.clone()).unwrap(),
+            *next.receiving_law(2).unwrap());
     }
 
     #[test]

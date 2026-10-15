@@ -706,3 +706,6 @@ Held then1111, rawbytes[]/unresolved bits1111, no wholeUTF8/useful or globalMAP 
 - [The normal chart refines and releases precision at its actual receiver](2026-10-15_THE_NORMAL_CHART_REFINES_AND_RELEASES_PRECISION_AT_ITS_ACTUAL_RECEIVER.md): exact native integer chart, finite certified grid, charging-only contact and explicit full-material continuation; fifteen-path source scope and separate CUDA/live-work exclusions.
 
 - [Live mode birth needs a reached port and a whole-state transport](2026-10-15_LIVE_MODE_BIRTH_NEEDS_A_REACHED_PORT_AND_A_WHOLE_STATE_TRANSPORT.md): consumed original opening covectors, declared native closure and construction checkpoint continuity; seven-path fa40722a scope, physical publication remains separate.
+
+- [The ordinary receiving map starts precision on its actual reached response](2026-10-15_THE_ORDINARY_RECEIVING_MAP_STARTS_PRECISION_ON_ITS_ACTUAL_REACHED_RESPONSE.md): prospective exact decoder/carry bootstrap and bounded fresh publication; historical packet retained.
+- [A started receiving codec keeps its confidence and normalized face](2026-10-15_A_STARTED_RECEIVING_CODEC_KEEPS_ITS_CONFIDENCE_AND_NORMALIZED_FACE.md): consuming installed-codec confidence transport and shared-denominator upper enclosure; exact V39/V40 scope.

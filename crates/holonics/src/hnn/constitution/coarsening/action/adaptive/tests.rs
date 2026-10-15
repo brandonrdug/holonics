@@ -1,5 +1,59 @@
 use super::*;
 
+#[test]
+fn native_map_start_keeps_current_point_then_retains_and_lands_actual_tiny_stroke() {
+    for sign in [-1, 1] {
+        let mesh = Lattice::new(4);
+        let rule = ChartRule::new(mesh, 16);
+        let mut normal = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(4, 2).unwrap(), 0);
+        let mut stroke = BudgetedCarry::new(mesh, 17);
+        let before = normal.clone();
+        assert!(start_native_map(&mut normal, &stroke, &rule).unwrap());
+        let mut same = normal.clone(); same.map_codec = None;
+        assert_eq!(same, before);
+        let actual = Rat::from_integer(sign.into()) * Lattice::new(100).unit();
+        let mut updates = vec![Rat::zero(); 8]; updates[0] = actual.clone();
+        let mut entries = normal.map.entries().to_vec();
+        deposit_map(&mut normal.map_carry, &mut stroke, normal.map_codec,
+            &mut entries, &updates).unwrap();
+        normal.map = flat_matrix(4, 2, entries).unwrap();
+        assert!(normal.map.entries().iter().all(Rat::is_zero));
+        assert_eq!(normal.map_carry.at(0), actual);
+        assert!(stroke.released().is_empty());
+        let fine = adaptive_map(&normal, &stroke).unwrap().unwrap();
+        assert_ne!(fine.law.map, normal.map);
+        assert_eq!(&fine.law.map.entries()[0] + fine.law.map_carry.at(0), actual);
+        assert_eq!(fine.stroke.clock(), 17);
+        assert_eq!(fine.law.gram, normal.gram);
+        assert_eq!(fine.law.chart, normal.chart);
+        assert_eq!(fine.law.phase, normal.phase);
+        assert_eq!(fine.law.located, normal.located);
+        let mut text = String::new(); write_law(&mut text, &fine.law);
+        assert_eq!(read_law(&mut text.lines(), fine.law.map.clone()).unwrap(), fine.law);
+    }
+}
+
+#[test]
+fn native_map_start_refuses_foreign_mesh_staged_map_and_bad_cell_before_writes() {
+    let mesh = Lattice::new(4);
+    let rule = ChartRule::new(mesh, 16);
+    let mut law = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(4, 2).unwrap(), 0);
+    for bad in 0..3 {
+        let mut stroke = BudgetedCarry::new(mesh, 3);
+        let mut current = law.clone();
+        if bad == 0 { stroke = BudgetedCarry::new(Lattice::new(5), 3); }
+        if bad == 1 { stroke.staged.insert((Carrier::Map, 0), (Rat::zero(), BigInt::zero())); }
+        if bad == 2 { current.map_carry.0.insert(0, mesh.unit() / integer(2)); }
+        let before = (current.clone(), stroke.clone());
+        assert!(start_native_map(&mut current, &stroke, &rule).is_err());
+        assert_eq!((current, stroke), before);
+    }
+    law.carrier = crate::hnn::receiving::ReceivingCarrier::SourceObserver;
+    let before = law.clone();
+    assert!(!start_native_map(&mut law, &BudgetedCarry::new(mesh, 3), &rule).unwrap());
+    assert_eq!(law, before);
+}
+
 fn law(mesh: Lattice) -> NormalLaw {
     let mut law = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(4, 2).unwrap(), 0);
     law.map_codec = Some(MapCodec {

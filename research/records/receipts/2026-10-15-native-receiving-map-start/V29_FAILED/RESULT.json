@@ -1,0 +1,48 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "config_sha256": "e19c14b429d64e3320660853459782b5d45d258e2a3d7d623b883d5658b6f48c",
+  "source_manifest_sha256": "c5122ebeb8b84e424abc99b2c63031abb9dcb95f6b30a93523df7937fe44a7fb",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::constitution::coarsening::action::adaptive::",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 42043385627
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::constitution::response::tests::",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 101,
+      "elapsed_ns": 1052303196
+    }
+  ],
+  "exit": 101,
+  "wall_ns": 43109473333,
+  "peak_child_resident_KiB": 2706604,
+  "source_unchanged": true,
+  "log_sha256": "e88b0faf42cebb1f80a266c12ce4217acc4222a68f86f54b2c8a2feb0dd233ae",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "scope": "Prospective current-native Map decoder admission before actualnonzero localstroke, no historicalrelease reconstruction; reuse existing exactcarry/leastlevel/originalmetric/fullbudget/publisher. Source start descriptor accounted in material; actualpoint/currentG/H/eta unchanged."
+}

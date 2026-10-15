@@ -1,0 +1,157 @@
+[
+  {
+    "file": "METADATA_ASSOCIATION.json",
+    "size": 881,
+    "sha256": "d1d9189a28f25d95b46ae9c05cadac0b4876228a75e3523848149bd4e643c752"
+  },
+  {
+    "file": "ORIGINAL_BINDINGS.json",
+    "size": 8709,
+    "sha256": "5717bdf5d7622f716e481466ec1266d7473fe1dc4503498573e259ded8fc10eb"
+  },
+  {
+    "file": "OWNED_SOURCE.json",
+    "size": 1746,
+    "sha256": "c62f6df0aa7aa8492583537083ed7671bef491acfa629f5ddb03f3a0c73a87b6"
+  },
+  {
+    "file": "OWNED_SOURCE.patch",
+    "size": 18683,
+    "sha256": "ce1b2e08198f16f02179a266323100463dc218d0baff1fbf575ab9ca60629ed2"
+  },
+  {
+    "file": "README.md",
+    "size": 2332,
+    "sha256": "149f177c519bfa549b9f67b304beabb917f315c31ac1db15f93d519603349fe8"
+  },
+  {
+    "file": "REPRODUCED_RECEIVING_METADATA.json",
+    "size": 936,
+    "sha256": "6b0dc2d86516b77c5222693784aa0473449e90476613e3735628a79c7b41ec56"
+  },
+  {
+    "file": "REVIEW_SCOPE.json",
+    "size": 1462,
+    "sha256": "3ae86d5f0e871643d2a3d6455b36b9b0853e940eb26a6e592b6333e9e30e35a7"
+  },
+  {
+    "file": "V29_FAILED/CONFIG.json",
+    "size": 3051,
+    "sha256": "ab50cc61a063acca16c57d08358ef848dc1ad3b2486b3c65ce9b8cc22060b153"
+  },
+  {
+    "file": "V29_FAILED/RESULT.json",
+    "size": 1440,
+    "sha256": "36c7ef6f3bcf8e175c831a8dc7533633bb49bbd31f08e909289734ea70819157"
+  },
+  {
+    "file": "V29_FAILED/check.log",
+    "size": 17586,
+    "sha256": "051884131fb5a74f0874189515a5b34e46bcbe8e64ebf0ad08df2684b54255b5"
+  },
+  {
+    "file": "V29_FAILED/run.py",
+    "size": 3121,
+    "sha256": "2be770abd54e12827291980e4e3b7d6faf69fee43ca1c1c156cd581dd4e514e5"
+  },
+  {
+    "file": "V31_NATIVE/CONFIG.json",
+    "size": 3200,
+    "sha256": "6035a4e121c72da0ff284d033cf0b7112e8b6356cfcebbe888b71f753a1147aa"
+  },
+  {
+    "file": "V31_NATIVE/CUSTODY.json",
+    "size": 305,
+    "sha256": "f9177ee9bf77fbe02cb45d9d5eac33ca5e12c87159d69a9fa24ae252afdac866"
+  },
+  {
+    "file": "V31_NATIVE/RESULT.json",
+    "size": 2261,
+    "sha256": "7d12161dc6ca89890332ef6cf9701bd7fa6c66f568523a742ce8a5f756e0802f"
+  },
+  {
+    "file": "V31_NATIVE/check.log",
+    "size": 38419,
+    "sha256": "444f4109f3056f3f35dfc782ac7fd5bdff21853f87231841c38c82280a5cd2e7"
+  },
+  {
+    "file": "V31_NATIVE/run.py",
+    "size": 3121,
+    "sha256": "88a9893dc86714dcda2a821f1c497a63d77c7419da76af919303440e955a3203"
+  },
+  {
+    "file": "V32_GATE/CONFIG.json",
+    "size": 2097,
+    "sha256": "3827f673f57f10042c873af61d4bae95dddec7c3516bd76d2381ec7a2436ca73"
+  },
+  {
+    "file": "V32_GATE/RESULT.json",
+    "size": 809,
+    "sha256": "2239ca2c8856507687882b09e1ca4c2d56dc005800ec520badf41c94f4f5013b"
+  },
+  {
+    "file": "V32_GATE/check.log",
+    "size": 1820518,
+    "sha256": "15b29e6d9e9a6925b8093820d8e894d15bcd1d7f1e4025bc47f9e72869d3aca6"
+  },
+  {
+    "file": "V32_GATE/run.py",
+    "size": 3126,
+    "sha256": "d0b75f83a554211a04c39b64755a6b15c26cda20d810c8cdccc3c3770c009cae"
+  },
+  {
+    "file": "V33_ACTUAL_NEXT/CONFIG.json",
+    "size": 2935,
+    "sha256": "f1f48171510bb97138e713386f90c571e1710a25b85fb0240e814fc6900d30b0"
+  },
+  {
+    "file": "V33_ACTUAL_NEXT/RESULT.json",
+    "size": 770,
+    "sha256": "10d07d555594eb93e22075e9de3c3db1228cdef98f6d7fa607c54eb4503544f1"
+  },
+  {
+    "file": "V33_ACTUAL_NEXT/STRUCTURAL_PROTOCOL.log",
+    "size": 692,
+    "sha256": "b0e41f66effe150abbdfcbfd4a5145a5b824ce74d850304b596340be60e7ed75"
+  },
+  {
+    "file": "V33_ACTUAL_NEXT/run.py",
+    "size": 5021,
+    "sha256": "f8a6ca514da7a7f748e5eadf7183bf25c0cf46fa74e76b936080e663e2c3256f"
+  },
+  {
+    "file": "V34_BUILD/CONFIG.json",
+    "size": 2291,
+    "sha256": "c3bdbfa1577e3daf51d61a20931a3bcc4677e3283d87e0358c4880880c24044a"
+  },
+  {
+    "file": "V34_BUILD/CUSTODY.json",
+    "size": 313,
+    "sha256": "4e11ded38a0cb69c8587f47eab5651b814ce03f4384b0a47b6cb858ae98d5ddb"
+  },
+  {
+    "file": "V34_BUILD/RESULT.json",
+    "size": 1001,
+    "sha256": "5d27269a745598149727016b1be2289d84dc6a3fd7b79c368995d64373e42a3b"
+  },
+  {
+    "file": "V34_BUILD/check.log",
+    "size": 7381,
+    "sha256": "681b17ff6148308588e6f54ee5b7d74e547d9b65306e8f5da5edd5a6aebca167"
+  },
+  {
+    "file": "V34_BUILD/run.py",
+    "size": 3121,
+    "sha256": "88a9893dc86714dcda2a821f1c497a63d77c7419da76af919303440e955a3203"
+  },
+  {
+    "file": "VERIFIED_SOURCE.json",
+    "size": 342761,
+    "sha256": "40eaea4332e662508e8aa709a8509afea8a33433e567fb7da32d04ce22b61b2b"
+  },
+  {
+    "file": "extract_receiving_metadata.py",
+    "size": 3251,
+    "sha256": "983672675c298501f8bdbdde68a42639dea866bbf34ab4c6604d6a46fe259a57"
+  }
+]

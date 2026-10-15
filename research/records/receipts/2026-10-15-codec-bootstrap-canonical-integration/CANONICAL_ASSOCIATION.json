@@ -1,0 +1,36 @@
+{
+  "canonical_parent": "7090189f1221f7004c3d3b1c5355371a614f16ea",
+  "science_paths": {
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs": "24f7b509ac5db70d3b7c98e58ecc865cc17d0410608750acef3ab512afc92773",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs": "13858456e28ffc46d89602ebe8cbf7b64643e5f3caa450ae3012d6b91496ab12",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": "db0a4351b3b1a544ec0041014333910ec833abb39b54633cbf3425fb887d1643",
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "37d0dd7981ba3cbd6c44bf985bc27aa632145244339ef14c23e2aff8607df73d",
+    "crates/holonics/src/hnn/constitution/response.rs": "8c6b26405590fc11db4cd36ebf4d59257b5e1032dd5f23c36eee085f3c8781f1",
+    "crates/holonics/src/hnn/reference/local_response/receiving_mesh_admission.rs": "79cc4f9060ee6e337b00fcd57902e81f1c180e8d367faed6419499a3d924703b",
+    "crates/holonics/src/hnn/reference/local_response.rs": "67c1f9e0403a1d53cd5cc778a555402c5375745e8eb37cf59af5aa1cadd57e6e",
+    "crates/holonics/src/hnn/constitution/consolidation.rs": "8792ac4125d7bc733c7437abef27adfbcf6f47ff1e51d7565055f8adf1a923ee",
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs": "4e9cd713849bf9835475dc6f76d000d56f222ebbf94eac704e7ea660b4e919ad",
+    "crates/holonics/src/hnn/reference/consolidation.rs": "30b65695a4d63c191a4adc778ffd1bab165fdfe947ecac148b900215d28d5a4a",
+    "crates/holonics/src/hnn/receiving.rs": "bc2516b4892a9c8c1b6a0f50d0e874959feb54e2890f29b4e818c09a3158d421",
+    "crates/holonics/src/hnn/receiving/face_enclosure_tests.rs": "b34f89dd1660ec529026460d33600d7f1526211dd3ea6b5e1f745cf1d65d7244"
+  },
+  "source_manifest_sha256": "e0cf7d7b46fbc4b52bacb3130dbfaa0227520b1b5679b5a77f9e13c3be31e470",
+  "bootstrap_source_manifest": "40eaea4332e662508e8aa709a8509afea8a33433e567fb7da32d04ce22b61b2b",
+  "bootstrap_packet_INDEX_sha256": "4ccfec23931f4a920d1923da4b58517ec99c768ca45fb398a92ac68bc84acb90",
+  "compatibility_packet_INDEX_sha256": "7e1c661b5f2e65367cadb58caa121f3131156f1f7a69c5bd015e815f414cffa8",
+  "source_projection": "exact7 bootstrap +3 consolidation +2 normalized-face patches over canonical709; no wholesale old foundation replacement",
+  "preserved_git_source": [
+    "current port.rs/reference.rs construction additions",
+    "current accepted caller; optional observer CLI not adopted",
+    "all CUDA/Lean/manifests/tools"
+  ],
+  "excluded_working_source": "newer realized CUDA response preparation, capacity/physical publisher, later caller and component helper changes",
+  "compiler_scope": "V39/V40 coherent source tested; current canonical whole-workspace/current dirty union not regraded",
+  "atlas_key_join": "producer charging-contact-confidence row updates existing canonical storing-contact-charging-credit row to retain one law/owner",
+  "bootstrap_record_original_sha256": "c9222be654a6ebe364b7e83aeb5eb09ca117c430a22ab4c394794627253b73df",
+  "bootstrap_record_public_sha256": "3678968c867d676dfaaf19d2498f46bfc6a42c7288e6d4e028e15ab893244b7d",
+  "record_qualification": "omit private generated-output fragment; label exact checkpoint counts producer-reported; append subsequent compatibility closure. Original authored record and indexed bootstrap packet remain preserved.",
+  "independent_acceptance": "actual reviewer terminal acceptance closes codec compatibility and normalized face; scoped V31 source acceptance reused",
+  "new_validation_runs": false,
+  "push_or_cleanup": false
+}

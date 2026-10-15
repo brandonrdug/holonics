@@ -1,0 +1,151 @@
+{
+  "status": "COMPLETED_FOCUSED_AND_SAME_SOURCE_GATE_PASS",
+  "base": "7090189f1221f7004c3d3b1c5355371a614f16ea",
+  "files": {
+    "crates/holonics/src/hnn/constitution/consolidation.rs": "8792ac4125d7bc733c7437abef27adfbcf6f47ff1e51d7565055f8adf1a923ee",
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs": "4e9cd713849bf9835475dc6f76d000d56f222ebbf94eac704e7ea660b4e919ad",
+    "crates/holonics/src/hnn/reference/consolidation.rs": "30b65695a4d63c191a4adc778ffd1bab165fdfe947ecac148b900215d28d5a4a"
+  },
+  "patch_sha256": "1d691138567d722137bb20ec47e6c2d158e772a2461a1028f2662beb665dfb2d",
+  "coherent_source_manifest": "e0cf7d7b46fbc4b52bacb3130dbfaa0227520b1b5679b5a77f9e13c3be31e470",
+  "coherent_source_config": ".local/athena-integrated-native-01a130a8/normalized-face-consolidation-v39/CONFIG.json",
+  "coherent_overlay_file": ".local/athena-integrated-native-01a130a8/normalized-face-consolidation-v39/OVERLAYS.json",
+  "ownership": "only three consolidation files; normalized-face native join and observer CLI are separately owned compiler dependencies; frozen V31 foundation reused; no live CUDA extension or capacity grade",
+  "contract": "installed Map decoder is admitted by existing complete shape/mesh/half-open signed-carry guard; confidence resplit keeps W+r, descriptor, phase, located frame, prior and own Gram/chart rule; same real comparison then ordinary adaptive response and atomic once-only publication",
+  "source_scope": "narrow checked-codec guard + post-resplit admission; exact numerical invariants and four malformed codec arms; actual bootstrapped storing-contact donation, native chunking, no descriptor restart, post-policy metric and cold later actual continuation",
+  "focused": {
+    "result": ".local/athena-integrated-native-01a130a8/normalized-face-consolidation-v39/RESULT.json",
+    "result_sha256": "ce2caad3ab9379e4be23edeee0524a22c4682a597adf3bffe8dff52b0f96c8fe",
+    "log_sha256": "24000f9ec591d02a949b93d79c9367c17e2b5e3b162862cd5030d3574efeccb7",
+    "source_manifest_sha256": "e0cf7d7b46fbc4b52bacb3130dbfaa0227520b1b5679b5a77f9e13c3be31e470",
+    "wall_ns": 73963196530,
+    "peak_child_resident_KiB": 2060724,
+    "fixed_deadline_seconds": 180,
+    "threads": 2,
+    "reservation_bytes": 4294967296,
+    "commands": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "holonics",
+          "--lib",
+          "hnn::receiving::face_enclosure_tests::",
+          "--",
+          "--nocapture"
+        ],
+        "exit": 0,
+        "elapsed_ns": 44222961536
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "holonics",
+          "--lib",
+          "receiver::population::port_tests::",
+          "--",
+          "--nocapture"
+        ],
+        "exit": 0,
+        "elapsed_ns": 103624513
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "holonics",
+          "--lib",
+          "hnn::constitution::consolidation::",
+          "--",
+          "--nocapture"
+        ],
+        "exit": 0,
+        "elapsed_ns": 146086252
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "holonics",
+          "--lib",
+          "hnn::reference::consolidation::",
+          "--",
+          "--nocapture"
+        ],
+        "exit": 0,
+        "elapsed_ns": 3257010154
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "holonics",
+          "--test",
+          "integrated_learning_lifecycle",
+          "--",
+          "--nocapture"
+        ],
+        "exit": 0,
+        "elapsed_ns": 25497434981
+      },
+      {
+        "command": [
+          "cargo",
+          "build",
+          "--locked",
+          "--offline",
+          "-p",
+          "holonics",
+          "--example",
+          "athena_precision_stream"
+        ],
+        "exit": 0,
+        "elapsed_ns": 732766499
+      }
+    ]
+  },
+  "gate": {
+    "result": ".local/athena-integrated-native-01a130a8/normalized-face-consolidation-gate-v40/RESULT.json",
+    "result_sha256": "142c2dfe04405f7f0978552c8aa2d59d063615f76520bf4eedf18cf6e12c50f7",
+    "log_sha256": "138005b4052c37346d7f6c5796313e57d437405c174ed2ae0fc9a1585ca5df1f",
+    "source_manifest_sha256": "e0cf7d7b46fbc4b52bacb3130dbfaa0227520b1b5679b5a77f9e13c3be31e470",
+    "wall_ns": 88422411981,
+    "peak_child_resident_KiB": 1906528,
+    "fixed_deadline_seconds": 180,
+    "threads": 2,
+    "reservation_bytes": 4294967296,
+    "commands": [
+      {
+        "command": [
+          "bash",
+          "tools/gate.sh"
+        ],
+        "exit": 0,
+        "elapsed_ns": 88413472953
+      }
+    ]
+  },
+  "test_counts": {
+    "constitution_consolidation": 18,
+    "reference_consolidation": 11,
+    "integrated_lifecycle": 1,
+    "doctests": 77
+  },
+  "atlas_row_sha256": "93eb68f738480240226e540933086d91a90b813c4f965b5661a3e7ba00cefa63"
+}

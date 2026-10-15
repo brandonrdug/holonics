@@ -7,12 +7,13 @@ use crate::ratio::integer;
 
 mod full;
 mod adaptive;
-pub(in crate::hnn::constitution) use adaptive::{adaptive_map, adaptive_map_at, excursion_levels, AdaptiveMap};
+pub(in crate::hnn::constitution) use adaptive::{adaptive_map, adaptive_map_at, excursion_levels, start_native_map, AdaptiveMap};
 pub(in crate::hnn::constitution) use full::FullPrecisionEndpoint;
 pub(in crate::hnn::constitution) use full::FIXED_TAIL;
 
-/// Private numerical descriptor. It is installed only after the complete native
-/// successor, at its declared raw receiving units. It cannot issue a comparison.
+/// Private numerical descriptor: a certified complete endpoint installs it, or an actual
+/// local response admits the unchanged native point's current mesh before its first Map
+/// stroke. It cannot issue a comparison or restore a previously released residual.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 pub(in crate::hnn::constitution) struct MapCodec {
     mesh:Lattice,grain:u64,rows:usize,columns:usize,

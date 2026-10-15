@@ -1,0 +1,14 @@
+{
+  "crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs": "24f7b509ac5db70d3b7c98e58ecc865cc17d0410608750acef3ab512afc92773",
+  "crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs": "13858456e28ffc46d89602ebe8cbf7b64643e5f3caa450ae3012d6b91496ab12",
+  "crates/holonics/src/hnn/constitution/coarsening/action.rs": "db0a4351b3b1a544ec0041014333910ec833abb39b54633cbf3425fb887d1643",
+  "crates/holonics/src/hnn/constitution/coarsening.rs": "37d0dd7981ba3cbd6c44bf985bc27aa632145244339ef14c23e2aff8607df73d",
+  "crates/holonics/src/hnn/constitution/response.rs": "8c6b26405590fc11db4cd36ebf4d59257b5e1032dd5f23c36eee085f3c8781f1",
+  "crates/holonics/src/hnn/reference/local_response/receiving_mesh_admission.rs": "79cc4f9060ee6e337b00fcd57902e81f1c180e8d367faed6419499a3d924703b",
+  "crates/holonics/src/hnn/reference/local_response.rs": "67c1f9e0403a1d53cd5cc778a555402c5375745e8eb37cf59af5aa1cadd57e6e",
+  "crates/holonics/src/hnn/constitution/consolidation.rs": "8792ac4125d7bc733c7437abef27adfbcf6f47ff1e51d7565055f8adf1a923ee",
+  "crates/holonics/src/hnn/constitution/consolidation/tests.rs": "4e9cd713849bf9835475dc6f76d000d56f222ebbf94eac704e7ea660b4e919ad",
+  "crates/holonics/src/hnn/reference/consolidation.rs": "30b65695a4d63c191a4adc778ffd1bab165fdfe947ecac148b900215d28d5a4a",
+  "crates/holonics/src/hnn/receiving.rs": "bc2516b4892a9c8c1b6a0f50d0e874959feb54e2890f29b4e818c09a3158d421",
+  "crates/holonics/src/hnn/receiving/face_enclosure_tests.rs": "b34f89dd1660ec529026460d33600d7f1526211dd3ea6b5e1f745cf1d65d7244"
+}

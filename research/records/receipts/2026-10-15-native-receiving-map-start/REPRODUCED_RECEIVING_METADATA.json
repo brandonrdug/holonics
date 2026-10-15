@@ -1,0 +1,41 @@
+[
+  {
+    "boundary": "horizon8193-v28",
+    "point_sha256": "7a061dd155e279bc04284a6af31af339186c2da1a5315ee458d6540e2122695e",
+    "receiving": [
+      {
+        "shape": [
+          4,
+          4
+        ],
+        "nonzero": 0,
+        "max_numerator_bits": 0,
+        "max_denominator_bits": 1,
+        "codec_present": false
+      }
+    ]
+  },
+  {
+    "boundary": "next8194-v33",
+    "point_sha256": "f40acefd4a326b2fe8f2593a4e5d3e56e1d82461918d0adcc9290379cdee9b27",
+    "receiving": [
+      {
+        "shape": [
+          4,
+          4
+        ],
+        "nonzero": 16,
+        "max_numerator_bits": 630,
+        "max_denominator_bits": 1247,
+        "codec_present": true,
+        "grain": 16,
+        "level": 1246,
+        "unit_numerator_bits": 1,
+        "unit_denominator_bits": 1247,
+        "carry_entries": 16,
+        "carry_nonzero": 16,
+        "all_signed_carries_in_own_half_open_cell": true
+      }
+    ]
+  }
+]

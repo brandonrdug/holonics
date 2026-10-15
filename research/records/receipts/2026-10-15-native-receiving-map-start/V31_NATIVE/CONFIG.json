@@ -1,0 +1,100 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "source": "$CANONICAL/.local/athena-integrated-native-01a130a8/native-map-bootstrap-v31/source",
+  "source_manifest_sha256": "40eaea4332e662508e8aa709a8509afea8a33433e567fb7da32d04ce22b61b2b",
+  "owned_paths": [
+    "crates/holonics/src/hnn/constitution/response.rs",
+    "crates/holonics/src/hnn/constitution/coarsening.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs",
+    "crates/holonics/src/hnn/reference/local_response/receiving_mesh_admission.rs",
+    "crates/holonics/src/hnn/reference/local_response.rs"
+  ],
+  "target": "$CANONICAL/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target",
+  "threads": 2,
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "reservation_bytes": 4294967296,
+  "address_space_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "concurrency_admission": {
+    "including_own_bytes": 6442450944,
+    "actual_other_native_demand_bytes": 2147483648,
+    "evidence": "primary1GiB +observer1GiB possibleuntilterminal, V29compilerreleased; CUDAowneralljobsterminal"
+  },
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_PROFILE_RELEASE_DEBUG": "0",
+    "RUSTFLAGS": "--remap-path-prefix=$CANONICAL/.local/athena-integrated-native-01a130a8/extent-diagnostic-v4/source=extent-diagnostic-v4"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::constitution::coarsening::action::adaptive::",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::constitution::response::tests::",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::reference::local_response::",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "integrated_learning_lifecycle",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "build",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--example",
+      "athena_precision_stream"
+    ]
+  ],
+  "projection": "V29compile+adaptive6+response22PASS/1publisher-failure43109473333ns/2706604KiB. Exactnextloop is intrinsicpublisher None->Some admission fromsame nativegrid/actualCore +fourmalformedstart arms; fixed180sCPU2/res4GiB/AS8GiB. Priorfailure preserved, no oldbenchmark rerun.",
+  "scope": "V29native prospectiveMapstart + realReferencepublisher initialization guards and exactold restrictions. No codec removal/reissue/foreigngrain/mesh/ring/shape/clock/positive-direction/retained-locus or endpoint conservation bypass; actualissuance negative controls."
+}

@@ -1,0 +1,98 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "source": "$CANONICAL/.local/athena-integrated-native-01a130a8/native-map-bootstrap-v29/source",
+  "source_manifest_sha256": "c5122ebeb8b84e424abc99b2c63031abb9dcb95f6b30a93523df7937fe44a7fb",
+  "owned_paths": [
+    "crates/holonics/src/hnn/constitution/response.rs",
+    "crates/holonics/src/hnn/constitution/coarsening.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs"
+  ],
+  "target": "$CANONICAL/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target",
+  "threads": 2,
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "reservation_bytes": 4294967296,
+  "address_space_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "concurrency_admission": {
+    "including_own_bytes": 6442450944,
+    "actual_other_native_demand_bytes": 2147483648,
+    "evidence": "primary2CPU/1GiB plus learned4096observer2CPU/1GiB, CUDAandcapacityreportedalljobsreleased; each isolatedfrozenbinary/target custody"
+  },
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_PROFILE_RELEASE_DEBUG": "0",
+    "RUSTFLAGS": "--remap-path-prefix=$CANONICAL/.local/athena-integrated-native-01a130a8/extent-diagnostic-v4/source=extent-diagnostic-v4"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::constitution::coarsening::action::adaptive::",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::constitution::response::tests::",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "realized_local_gram",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "integrated_learning_lifecycle",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "build",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--example",
+      "athena_precision_stream"
+    ]
+  ],
+  "projection": "Prior coherentfocusedcompile+consumers94467043367ns/2190104KiB. New5path native Map-start join with actualzero-R/tiny-u/atomic/coldcontrols and priorregressions, fixed180sCPU2/res4GiB/AS8GiB; no newdata/modelarm/primitivecap.",
+  "scope": "Prospective current-native Map decoder admission before actualnonzero localstroke, no historicalrelease reconstruction; reuse existing exactcarry/leastlevel/originalmetric/fullbudget/publisher. Source start descriptor accounted in material; actualpoint/currentG/H/eta unchanged."
+}

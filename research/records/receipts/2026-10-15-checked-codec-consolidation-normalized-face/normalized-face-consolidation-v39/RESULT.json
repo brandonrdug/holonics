@@ -1,0 +1,110 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "config_sha256": "230f5ab20f40d7e9081ea2aa8ba9502f3cc23fb25f31e0926db0bba6be5418e5",
+  "source_manifest_sha256": "e0cf7d7b46fbc4b52bacb3130dbfaa0227520b1b5679b5a77f9e13c3be31e470",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::receiving::face_enclosure_tests::",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 44222961536
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "receiver::population::port_tests::",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 103624513
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::constitution::consolidation::",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 146086252
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::reference::consolidation::",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 3257010154
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "integrated_learning_lifecycle",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 25497434981
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--example",
+        "athena_precision_stream"
+      ],
+      "exit": 0,
+      "elapsed_ns": 732766499
+    }
+  ],
+  "exit": 0,
+  "wall_ns": 73963196530,
+  "peak_child_resident_KiB": 2060724,
+  "source_unchanged": true,
+  "log_sha256": "24000f9ec591d02a949b93d79c9367c17e2b5e3b162862cd5030d3574efeccb7",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "scope": "NEW coherent V31 Mapstart + component-owned checked-codec confidence preservation + exact normalized probability interval intersection + unchanged V27 completed-point observerhook; affected native tests only, not currentlive CUDA/capacity/birth. Actual original fields/source/receivinggrain unchanged."
+}

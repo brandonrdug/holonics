@@ -1,0 +1,31 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "config_sha256": "6001b3ca2d9ec5077554501f4b35ae1d852c2add2ca9289b563d5503bb64863e",
+  "source_manifest_sha256": "40eaea4332e662508e8aa709a8509afea8a33433e567fb7da32d04ce22b61b2b",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "--release",
+        "-p",
+        "holonics",
+        "--example",
+        "athena_precision_stream"
+      ],
+      "exit": 0,
+      "elapsed_ns": 104001596382
+    }
+  ],
+  "exit": 0,
+  "wall_ns": 104003319422,
+  "peak_child_resident_KiB": 1746944,
+  "source_unchanged": true,
+  "log_sha256": "656ebf708ed80788d8c6efd3b5b5dfa8fdc2cf0dc83508bab89043ed9d2a2c4e",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "scope": "Optimized SAME immutable prospective receiving-map-start V31 source; build-only, source/focused/Gate acceptance stay their own controls. No live capacity/CUDA/caller additions."
+}

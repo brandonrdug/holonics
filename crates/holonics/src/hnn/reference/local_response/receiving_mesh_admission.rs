@@ -22,21 +22,33 @@ pub(in crate::hnn::reference) fn admit(
     retained: &BTreeSet<Locus>,
     reading: &ConstitutiveResponseReading,
 ) -> Result<(), HnnError> {
+    let mut starts = BTreeMap::new();
+    for &(ring, mesh) in &reading.map_precision_started {
+        if ring >= field.rings().len() || starts.insert(ring, mesh).is_some() {
+            return refuse("a native receiving decoder starts once at an actual Field ring");
+        }
+    }
     for ring in 0..field.rings().len() {
+        let locus = Locus::ReceivingMap(ring);
         let old = before.receiving_precision_mesh(ring);
         let new = after.receiving_precision_mesh(ring);
-        let (Some((old_mesh, old_grain)), Some((new_mesh, new_grain))) = (old, new) else {
-            if old != new {
-                return refuse(
-                    "local mesh refinement neither installs nor removes a receiving codec",
-                );
+        let started = starts.get(&ring).copied();
+        let ((old_mesh, old_grain), (new_mesh, new_grain)) = match (old, new) {
+            (Some(old), Some(new)) if started.is_none() => (old, new),
+            (None, Some(new)) => {
+                let rule = before.chart_rule(locus)?;
+                let grain = u64::try_from(rule.grain()).map_err(|_| HnnError::CountOverflow)?;
+                if started != Some(rule.lattice()) || grain != new.1 {
+                    return refuse("native receiving precision starts at its own actual rule and grain");
+                }
+                ((rule.lattice(), grain), new)
             }
-            continue;
+            (None, None) if started.is_none() => continue,
+            _ => return refuse("local receiving precision never removes or reissues an installed decoder"),
         };
         if new_grain != old_grain || new_mesh.exponent() < old_mesh.exponent() {
             return refuse("local receiving refinement keeps its grain and only refines its mesh");
         }
-        let locus = Locus::ReceivingMap(ring);
         let reached = deposit
             .linear()
             .iter()
@@ -52,7 +64,7 @@ pub(in crate::hnn::reference) fn admit(
                 return refuse("the receiving codec keeps its actual comparison ring and grain");
             }
         }
-        if new_mesh == old_mesh {
+        if new_mesh == old_mesh && started.is_none() {
             continue;
         }
         if !reached || !retained.contains(&locus) {
@@ -69,6 +81,15 @@ pub(in crate::hnn::reference) fn admit(
                 != (new_law.map().rows(), new_law.map().columns())
         {
             return refuse("a receiving mesh keeps its actual carrier and complete map shape");
+        }
+        if started.is_some() {
+            let half = old_mesh.unit() / crate::ratio::integer(2);
+            if old_law.carrier() != crate::hnn::receiving::ReceivingCarrier::Anchor
+                || old_law.map().entries().iter().any(|x| !old_mesh.contains(x))
+                || old_law.map_remainder().entries().iter().any(|r| r < &(-&half) || r >= &half)
+            {
+                return refuse("a native receiving decoder preserves its original complete point and signed cell");
+            }
         }
         if before.clock(locus).checked_add(1) != Some(after.clock(locus)) {
             return refuse("receiving mesh landing shares the response's sole material clock");
@@ -96,6 +117,12 @@ pub(in crate::hnn::reference) fn admit(
             return refuse(
                 "receiving landing reports its positive applied response and exact raw endpoint",
             );
+        }
+        // A prospective admission may keep the coarse mesh (including a withheld optional
+        // remesh). It still owed the original issued comparison, positive actual direction,
+        // exact raw endpoint, full shape/clock and current signed cell checks above.
+        if new_mesh == old_mesh {
+            continue;
         }
         let refinement = reading
             .map_refinements

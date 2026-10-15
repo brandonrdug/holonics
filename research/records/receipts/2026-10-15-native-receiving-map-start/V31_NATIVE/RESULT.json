@@ -1,0 +1,94 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "config_sha256": "da08c1698cbcd789db2b6589320f1301e69bc476ccebdf7746e58fded7bac021",
+  "source_manifest_sha256": "40eaea4332e662508e8aa709a8509afea8a33433e567fb7da32d04ce22b61b2b",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::constitution::coarsening::action::adaptive::",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 42949908194
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::constitution::response::tests::",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 2286652937
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::reference::local_response::",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 2704317185
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "integrated_learning_lifecycle",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 25928186207
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--example",
+        "athena_precision_stream"
+      ],
+      "exit": 0,
+      "elapsed_ns": 700053105
+    }
+  ],
+  "exit": 0,
+  "wall_ns": 74585316436,
+  "peak_child_resident_KiB": 2331612,
+  "source_unchanged": true,
+  "log_sha256": "1b0e1b477637e5646a44af580aaa8027bdf5846c8a652700f1f35e202f72ce3c",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "scope": "V29native prospectiveMapstart + realReferencepublisher initialization guards and exactold restrictions. No codec removal/reissue/foreigngrain/mesh/ring/shape/clock/positive-direction/retained-locus or endpoint conservation bypass; actualissuance negative controls."
+}

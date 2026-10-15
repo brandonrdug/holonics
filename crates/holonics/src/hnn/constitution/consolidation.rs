@@ -35,7 +35,9 @@
 //! publication authority. Its consumer must admit the original comparison first,
 //! bind these readings to one attained interval of one Resident, prepare this
 //! pair before the same ordinary response, and publish both loci atomically.
-//! Prior motion, paired ports and installed codecs are outside this first scope.
+//! Prior motion and paired ports are outside this scope. An installed receiving
+//! Map codec is admitted only by its existing complete decoder/carry guard;
+//! confidence transport preserves that descriptor and all of its Map values.
 
 use super::*;
 use crate::holon::element::ContactConstitution;
@@ -226,7 +228,12 @@ fn precision(
             || law.phase.is_none()
             || law.located.is_none()
             || law.carrier != crate::hnn::receiving::ReceivingCarrier::Anchor);
-    if m == 0 || n == 0 || invalid_receiving || law.symmetry.is_some() || law.map_codec.is_some() {
+    if m == 0
+        || n == 0
+        || invalid_receiving
+        || law.symmetry.is_some()
+        || coarsening::admit_restored_map_codec(law).is_err()
+    {
         return Err(ConsolidationHold::UnsupportedNormalLaw);
     }
     if locus.prior_scale != law.chart.scale {
@@ -338,6 +345,10 @@ fn resplit(
         .map_err(|_| ConsolidationHold::ChartUnavailable)?;
     work.completed_chart_refinements += u64::from(refinement.refinements);
     law.chart = chart;
+    // Confidence changes the complete Gram, not the separate Map representation.
+    // Keep its installed decoder and signed Map cell admitted after chart renewal.
+    coarsening::admit_restored_map_codec(&law)
+        .map_err(|_| ConsolidationHold::UnsupportedNormalLaw)?;
     Ok(law)
 }
 

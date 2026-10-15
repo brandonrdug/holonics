@@ -452,6 +452,42 @@ mod local_response_tests {
     }
 
     #[test]
+    fn native_map_start_requires_its_actual_mesh_reading_before_any_resident_write() {
+        for fault in 0..4 {
+            let (reference, mut resident, _, _, staged) = staged_fixture();
+            let before = format!("{resident:?}");
+            let handles = reference.read(&resident).unwrap();
+            let law = crate::hnn::constitution::response::LocalResponseLaw::new(
+                Rat::one(), Rat::one()).unwrap();
+            let result = PreparedLocalResponsePublication::prepare_with(
+                &mut resident, staged, |theta, deposit, retained, _issuer, held| {
+                    let (next, mut read) = theta.respond_locally_realized(
+                        deposit, retained, held, &law, None,
+                        &mut crate::hnn::constitution::response::realization::HostLocalResponseArithmetic)?;
+                    assert!(!read.map_precision_started.is_empty());
+                    match fault {
+                        0 => read.map_precision_started.clear(),
+                        1 => read.map_precision_started[0].1 =
+                            read.map_precision_started[0].1.finer(1).unwrap(),
+                        2 => read.map_precision_started.push(read.map_precision_started[0]),
+                        _ => read.map_precision_started[0].0 = held.field().rings().len(),
+                    }
+                    receiving_mesh_admission::admit(
+                        held.field(), theta, &next, deposit, retained, &read)?;
+                    Ok((next, read))
+                });
+            assert!(result.is_err());
+            drop(result);
+            assert_eq!(format!("{resident:?}"), before);
+            assert_eq!(reference.read(&resident).unwrap(), handles);
+            assert!(resident.staged.contains_key(&staged));
+            reference.respond_locally(&mut resident, staged, &law,
+                LocalResponseAuditRequest::NotRequested).unwrap();
+            assert!(resident.constitution().receiving_precision_mesh(2).is_some());
+        }
+    }
+
+    #[test]
     fn realized_local_gram_refusal_keeps_the_original_comparison_retryable() {
         use crate::hnn::constitution::response::realization::LocalResponseArithmetic;
         struct Refused;

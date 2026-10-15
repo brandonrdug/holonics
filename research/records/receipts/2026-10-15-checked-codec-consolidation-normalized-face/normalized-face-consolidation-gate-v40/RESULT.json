@@ -1,0 +1,24 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "config_sha256": "9ed45f5111214317339855d2c029a1047932a1c92cb05fd43c7400b2153b4b2d",
+  "source_manifest_sha256": "e0cf7d7b46fbc4b52bacb3130dbfaa0227520b1b5679b5a77f9e13c3be31e470",
+  "commands": [
+    {
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ],
+      "exit": 0,
+      "elapsed_ns": 88413472953
+    }
+  ],
+  "exit": 0,
+  "wall_ns": 88422411981,
+  "peak_child_resident_KiB": 1906528,
+  "source_unchanged": true,
+  "log_sha256": "138005b4052c37346d7f6c5796313e57d437405c174ed2ae0fc9a1585ca5df1f",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "scope": "Fresh requiredworkspace/alltargets/lints/77docs at EXACTcoherentV39 normalized-probability+checked-codec-consolidation+V31bootstrap+observercaller, no liveCUDA/capacity/birth adoption."
+}

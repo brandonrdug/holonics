@@ -1,0 +1,37 @@
+{
+  "source_manifest_sha256": "e0cf7d7b46fbc4b52bacb3130dbfaa0227520b1b5679b5a77f9e13c3be31e470",
+  "source_inventory_files": 1971,
+  "inventory_is_compile_input_count": false,
+  "acceptance": "independent read-only terminal source/consuming compatibility and normalized-face acceptance; root dispatched exact bounded local integration",
+  "source_projection": {
+    "bootstrap": 7,
+    "checked_codec_consolidation": 3,
+    "normalized_face": 2,
+    "total": 12,
+    "optional_observer_CLI_excluded": true
+  },
+  "actual_groups": {
+    "normalized_face": 3,
+    "port_population": 4,
+    "consolidation": 18,
+    "reference_consolidation": 11,
+    "lifecycle": 1
+  },
+  "caller_build_passed": true,
+  "same_source_workspace_alltargets_lints_doctests": 77,
+  "codec_scope": "existing complete shape/current mesh/half-open signed Map carry admission before and after confidence resplit; resplit preserves W+r/descriptor/phase/located/prior and changes only full Gram with signed carry and certified chart. Actual bootstrapped donor/sink codecs and nonzero Map carry, charging work and one original publication exercised; cold and later new actual continuation agree.",
+  "normalized_face_scope": "p is a positive term of same Z, so exact p/Z<=1; intersect only derived upper quotient bound with1. Certified lower, phase, grain, fibre and geometry remain; no positive floor or renormalization. Strict population/extinction refusals retained.",
+  "preserved_historical_limits": "V31 packet remains unchanged, including then-unresolved Some-codec guard and later population refusal. V39/V40 closes the named source/consumer defects, not a retrospective corpus result.",
+  "bootstrap_checkpoint_metadata": "producer-reported exact counts with retained extractor/output and opaque hashes; no independent checkpoint recount or checkpoint replay by integrator",
+  "exclusions": [
+    "optional completed-point observer CLI",
+    "newer construction/physical-publication/live CUDA edits",
+    "whole canonical/compiler projection or current dirty union",
+    "CUDA/performance/default adoption",
+    "useful output",
+    "whole-library",
+    "indefinite capacity or stored-mode causal provenance",
+    "old released-gradient recovery"
+  ],
+  "new_integrator_validation_runs": false
+}

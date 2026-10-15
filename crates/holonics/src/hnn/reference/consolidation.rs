@@ -779,6 +779,18 @@ mod tests {
     fn actual_stored_contact_exchanges_its_charging_work_once_under_native_chunking() {
         use crate::hnn::constitution::response::LocalConsolidationReading;
         let (reference, mut whole, entrance) = warmed_source_with_storage(true);
+        // The two actual preceding ordinary returns have already started the
+        // receiving codec. The next genuine donation must compose with it,
+        // rather than become UnsupportedNormalLaw after the first response.
+        let installed = whole.constitution.receiving_precision_mesh(1).unwrap();
+        let installed_law = whole.constitution.receiving_law(1).unwrap();
+        assert!(
+            installed_law
+                .map_remainder()
+                .entries()
+                .iter()
+                .any(|r| !r.is_zero())
+        );
         let field = whole.field.clone();
         assert!(
             whole
@@ -863,6 +875,26 @@ mod tests {
             &work.interval.charging_work[0] / &work.outgoing_energy[0]
         );
         assert!(policy.transferred.is_positive());
+        assert!(wr.response.map_precision_started.is_empty());
+        let continued = whole.constitution.receiving_precision_mesh(1).unwrap();
+        assert_eq!(continued.1, installed.1);
+        assert!(continued.0.exponent() >= installed.0.exponent());
+        assert!(
+            whole
+                .constitution
+                .receiving_law(1)
+                .unwrap()
+                .chart()
+                .certificate()
+                <= &whole
+                    .constitution
+                    .chart_rule(Locus::ReceivingMap(1))
+                    .unwrap()
+                    .target()
+        );
+        assert!(wr.response.families.iter().any(|family|
+            family.locus == Locus::ReceivingMap(1)
+                && family.metric_timing == crate::hnn::constitution::response::LocalMetricTiming::AfterConfidenceTransport));
         assert_eq!(
             &policy.confidence_before[0] + &policy.confidence_before[1],
             &policy.confidence_after[0] + &policy.confidence_after[1]
@@ -883,6 +915,56 @@ mod tests {
                 .is_err()
         );
         assert_eq!(format!("{whole:?}"), once);
+
+        // Reopen the complete contemporary law, including its SAME installed
+        // descriptor, signed Map/Gram carries and chart. A new genuine section
+        // then exercises this policy and ordinary adaptive response again.
+        let state = whole.continuing_state(field.sources()[0]).unwrap();
+        let saved = ContinuingState::from_text(&state.to_text()).unwrap();
+        let mut cold = reference
+            .mount_continued(
+                &field,
+                &Current::at_rest(&field),
+                Constitution::initial(&field, u64::MAX).unwrap(),
+                &saved,
+            )
+            .unwrap();
+        assert_eq!(whole.constitution, cold.constitution);
+        assert_eq!(whole.current, cold.current);
+        assert_eq!(whole.carried, cold.carried);
+        let later = entrance.admit(&field, &[vec![0, 0]]).unwrap().remove(0);
+        let (ws, wf) = actual_section_read(&reference, &mut whole, 0, &later);
+        let (cs, cf) = actual_section_read(&reference, &mut cold, 0, &later);
+        assert_eq!(wf, cf);
+        let wr = reference
+            .respond_locally_consolidating(
+                &mut whole,
+                ws,
+                &law(),
+                LocalResponseAuditRequest::NotRequested,
+            )
+            .unwrap();
+        let cr = reference
+            .respond_locally_consolidating(
+                &mut cold,
+                cs,
+                &law(),
+                LocalResponseAuditRequest::NotRequested,
+            )
+            .unwrap();
+        assert_eq!(wr.response, cr.response);
+        assert!(wr.response.map_precision_started.is_empty());
+        assert!(!matches!(
+            wr.response.consolidation,
+            Some(LocalConsolidationReading::Held {
+                reason:
+                    crate::hnn::constitution::consolidation::ConsolidationHold::UnsupportedNormalLaw,
+                ..
+            })
+        ));
+        assert_eq!(whole.constitution, cold.constitution);
+        assert_eq!(whole.current, cold.current);
+        assert_eq!(whole.carried, cold.carried);
     }
 
     #[test]

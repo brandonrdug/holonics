@@ -4,6 +4,42 @@
 
 use super::*;
 
+/// Prospectively admit the ordinary receiving point's CURRENT decoder before its first
+/// actual nonzero local Map stroke. Nothing is resplit here: W, r, H, chart, phase and prior
+/// remain exact. Historical gamma releases are not reconstructed. The next actual update
+/// uses the existing exact Map carry owner, then owes the same metric/budget publication.
+pub(in crate::hnn::constitution) fn start_native_map(
+    law: &mut NormalLaw,
+    stroke: &BudgetedCarry,
+    rule: &ChartRule,
+) -> Result<bool, HnnError> {
+    if law.map_codec.is_some() {
+        return Ok(false);
+    }
+    // This is the same unpaired Anchor receiving domain as the existing Map codec.
+    // Other linear loci and carriers retain their explicitly different laws.
+    if law.carrier != crate::hnn::receiving::ReceivingCarrier::Anchor
+        || law.phase.is_none() || law.located.is_none() || law.symmetry.is_some()
+    {
+        return Ok(false);
+    }
+    if stroke.lattice() != rule.lattice()
+        || stroke.staged.keys().any(|(carrier, _)| *carrier == Carrier::Map)
+    {
+        return refuse("native Map precision is admitted before its same-lattice Map stroke");
+    }
+    let codec = MapCodec {
+        mesh: stroke.lattice(),
+        grain: u64::try_from(rule.grain()).map_err(|_| HnnError::CountOverflow)?,
+        rows: law.map.rows(), columns: law.map.columns(),
+    };
+    if !codec.admits(law) {
+        return refuse("native Map precision preserves the complete current map and signed cell");
+    }
+    law.map_codec = Some(codec);
+    Ok(true)
+}
+
 pub(in crate::hnn::constitution) struct AdaptiveMap {
     pub law: NormalLaw,
     pub stroke: BudgetedCarry,

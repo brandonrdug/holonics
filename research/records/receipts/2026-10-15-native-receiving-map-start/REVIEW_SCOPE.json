@@ -1,0 +1,27 @@
+{
+  "status": "bounded-source-focused-Gate-fresh-publication accepted; exact sanitized packet check pending",
+  "owned_paths": [
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs",
+    "crates/holonics/src/hnn/constitution/coarsening.rs",
+    "crates/holonics/src/hnn/constitution/response.rs",
+    "crates/holonics/src/hnn/reference/local_response/receiving_mesh_admission.rs",
+    "crates/holonics/src/hnn/reference/local_response.rs"
+  ],
+  "source_manifest_sha256": "40eaea4332e662508e8aa709a8509afea8a33433e567fb7da32d04ce22b61b2b",
+  "prior_source_manifest_sha256": "ea3e968cf2330fea3902fd4fb8cec9c529b141ba8347b6a607a134804cded55c",
+  "review_mailbox": "505fac6bc4704a49a59eda1ce0cde579",
+  "composition_limit": "post-bootstrap confidence-exchange UnsupportedNormalLaw; ordinary learning continues; separate owner repair pending",
+  "structural_counts": "producer-reported exact metadata extractor+opaquehash binding, no reviewer checkpoint-body access claimed",
+  "excluded": [
+    "private corpus/generated payload/checkpoint publication",
+    "historical release recovery",
+    "CUDA arithmetic changes",
+    "capacity/physical-birth/caller edits",
+    "consolidation compatible union",
+    "later observer failure repair",
+    "useful output",
+    "whole-library/current union"
+  ]
+}

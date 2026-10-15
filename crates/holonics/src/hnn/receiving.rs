@@ -1434,9 +1434,14 @@ fn face_enclosure(face: &Face, class: usize) -> Result<ExactInterval, HnnError> 
         .value()?
         .enclosure()?;
     let normalizer = face.normalizer().enclosure()?;
+    // The SAME positive carried term occurs in Z=sum_c power_c. Thus its
+    // normalized mass is <=1 exactly. Independent outward boxes forget this
+    // dependence and can give upper>1 near a dominant algebraic class. Intersect
+    // with the owner's known unit interval; this changes neither the exact
+    // face nor its grain, and introduces no positive floor or artificial death.
     ExactInterval::new(
         &power.lower / &normalizer.upper,
-        &power.upper / &normalizer.lower,
+        (&power.upper / &normalizer.lower).min(Rat::one()),
     )
     .map_err(|_| HnnError::Shape {
         what: "an ordered enclosure of a face",
@@ -1444,6 +1449,9 @@ fn face_enclosure(face: &Face, class: usize) -> Result<ExactInterval, HnnError> 
         found: 1,
     })
 }
+
+#[cfg(test)]
+mod face_enclosure_tests;
 
 // -------------------------------------------------------------------------------------------
 // the receiving phases

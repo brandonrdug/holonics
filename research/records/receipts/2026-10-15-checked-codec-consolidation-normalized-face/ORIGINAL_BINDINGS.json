@@ -1,0 +1,114 @@
+{
+  "normalized-face-consolidation-v39/SOURCE.json": {
+    "original_sha256": "e0cf7d7b46fbc4b52bacb3130dbfaa0227520b1b5679b5a77f9e13c3be31e470",
+    "original_bytes": 342892,
+    "published_sha256": "e0cf7d7b46fbc4b52bacb3130dbfaa0227520b1b5679b5a77f9e13c3be31e470",
+    "published_bytes": 342892,
+    "private_original": ".local/athena-integrated-native-01a130a8/normalized-face-consolidation-v39/SOURCE.json",
+    "transform": "absolute canonical prefix -> $CANONICAL only"
+  },
+  "normalized-face-consolidation-v39/CONFIG.json": {
+    "original_sha256": "230f5ab20f40d7e9081ea2aa8ba9502f3cc23fb25f31e0926db0bba6be5418e5",
+    "original_bytes": 3647,
+    "published_sha256": "7016e1a0902e5754dce2e14b6745ed60a2dacfb5b099e97f97a0d4691832e26e",
+    "published_bytes": 3536,
+    "private_original": ".local/athena-integrated-native-01a130a8/normalized-face-consolidation-v39/CONFIG.json",
+    "transform": "absolute canonical prefix -> $CANONICAL only"
+  },
+  "normalized-face-consolidation-v39/RESULT.json": {
+    "original_sha256": "ce2caad3ab9379e4be23edeee0524a22c4682a597adf3bffe8dff52b0f96c8fe",
+    "original_bytes": 2578,
+    "published_sha256": "ce2caad3ab9379e4be23edeee0524a22c4682a597adf3bffe8dff52b0f96c8fe",
+    "published_bytes": 2578,
+    "private_original": ".local/athena-integrated-native-01a130a8/normalized-face-consolidation-v39/RESULT.json",
+    "transform": "absolute canonical prefix -> $CANONICAL only"
+  },
+  "normalized-face-consolidation-v39/OVERLAYS.json": {
+    "original_sha256": "9b5be3494b7d50e4afc4b1a946bad5a9288809a17dd9ff6a2ba7b1e40f855e2f",
+    "original_bytes": 753,
+    "published_sha256": "9b5be3494b7d50e4afc4b1a946bad5a9288809a17dd9ff6a2ba7b1e40f855e2f",
+    "published_bytes": 753,
+    "private_original": ".local/athena-integrated-native-01a130a8/normalized-face-consolidation-v39/OVERLAYS.json",
+    "transform": "absolute canonical prefix -> $CANONICAL only"
+  },
+  "normalized-face-consolidation-v39/run.py": {
+    "original_sha256": "88a9893dc86714dcda2a821f1c497a63d77c7419da76af919303440e955a3203",
+    "original_bytes": 3121,
+    "published_sha256": "88a9893dc86714dcda2a821f1c497a63d77c7419da76af919303440e955a3203",
+    "published_bytes": 3121,
+    "private_original": ".local/athena-integrated-native-01a130a8/normalized-face-consolidation-v39/run.py",
+    "transform": "absolute canonical prefix -> $CANONICAL only"
+  },
+  "normalized-face-consolidation-v39/check.log": {
+    "original_sha256": "24000f9ec591d02a949b93d79c9367c17e2b5e3b162862cd5030d3574efeccb7",
+    "original_bytes": 48523,
+    "published_sha256": "b1caa70eac05da3e28d769d6968adc61ef73b8eafb7ff2b749bb5fef6834a17a",
+    "published_bytes": 48227,
+    "private_original": ".local/athena-integrated-native-01a130a8/normalized-face-consolidation-v39/check.log",
+    "transform": "absolute canonical prefix -> $CANONICAL only"
+  },
+  "normalized-face-consolidation-gate-v40/SOURCE.json": {
+    "original_sha256": "e0cf7d7b46fbc4b52bacb3130dbfaa0227520b1b5679b5a77f9e13c3be31e470",
+    "original_bytes": 342892,
+    "published_sha256": "e0cf7d7b46fbc4b52bacb3130dbfaa0227520b1b5679b5a77f9e13c3be31e470",
+    "published_bytes": 342892,
+    "private_original": ".local/athena-integrated-native-01a130a8/normalized-face-consolidation-gate-v40/SOURCE.json",
+    "transform": "absolute canonical prefix -> $CANONICAL only"
+  },
+  "normalized-face-consolidation-gate-v40/CONFIG.json": {
+    "original_sha256": "9ed45f5111214317339855d2c029a1047932a1c92cb05fd43c7400b2153b4b2d",
+    "original_bytes": 2284,
+    "published_sha256": "8ab35fa31a92e59395bd5e1fe8fe316c424bf12cb5d3618e943fd9483c69ce33",
+    "published_bytes": 2173,
+    "private_original": ".local/athena-integrated-native-01a130a8/normalized-face-consolidation-gate-v40/CONFIG.json",
+    "transform": "absolute canonical prefix -> $CANONICAL only"
+  },
+  "normalized-face-consolidation-gate-v40/RESULT.json": {
+    "original_sha256": "142c2dfe04405f7f0978552c8aa2d59d063615f76520bf4eedf18cf6e12c50f7",
+    "original_bytes": 862,
+    "published_sha256": "142c2dfe04405f7f0978552c8aa2d59d063615f76520bf4eedf18cf6e12c50f7",
+    "published_bytes": 862,
+    "private_original": ".local/athena-integrated-native-01a130a8/normalized-face-consolidation-gate-v40/RESULT.json",
+    "transform": "absolute canonical prefix -> $CANONICAL only"
+  },
+  "normalized-face-consolidation-gate-v40/run.py": {
+    "original_sha256": "88a9893dc86714dcda2a821f1c497a63d77c7419da76af919303440e955a3203",
+    "original_bytes": 3121,
+    "published_sha256": "88a9893dc86714dcda2a821f1c497a63d77c7419da76af919303440e955a3203",
+    "published_bytes": 3121,
+    "private_original": ".local/athena-integrated-native-01a130a8/normalized-face-consolidation-gate-v40/run.py",
+    "transform": "absolute canonical prefix -> $CANONICAL only"
+  },
+  "normalized-face-consolidation-gate-v40/check.log": {
+    "original_sha256": "138005b4052c37346d7f6c5796313e57d437405c174ed2ae0fc9a1585ca5df1f",
+    "original_bytes": 1820702,
+    "published_sha256": "31774db9719b6741413825bae8a8fff1c6d005bb9719337dce2edaf3f5215048",
+    "published_bytes": 1820554,
+    "private_original": ".local/athena-integrated-native-01a130a8/normalized-face-consolidation-gate-v40/check.log",
+    "transform": "absolute canonical prefix -> $CANONICAL only"
+  },
+  "component/SOURCE_MAP.json": {
+    "original_sha256": "6ee2c5baaf88f4469b5665c5b39e930547a631c1607576724b344993e4e30ffe",
+    "original_bytes": 5178,
+    "published_sha256": "6ee2c5baaf88f4469b5665c5b39e930547a631c1607576724b344993e4e30ffe",
+    "published_bytes": 5178,
+    "private_original": ".local/athena-source-audit/codec-consolidation-v1/SOURCE_MAP.json",
+    "transform": "absolute canonical prefix -> $CANONICAL only"
+  },
+  "component/OWNED_SOURCE.patch": {
+    "original_sha256": "1d691138567d722137bb20ec47e6c2d158e772a2461a1028f2662beb665dfb2d",
+    "original_bytes": 12775,
+    "published_sha256": "1d691138567d722137bb20ec47e6c2d158e772a2461a1028f2662beb665dfb2d",
+    "published_bytes": 12775,
+    "private_original": ".local/athena-source-audit/codec-consolidation-v1/OWNED_SOURCE.patch",
+    "transform": "absolute canonical prefix -> $CANONICAL only"
+  },
+  "component/ATLAS_ROW.tsv": {
+    "original_sha256": "93eb68f738480240226e540933086d91a90b813c4f965b5661a3e7ba00cefa63",
+    "original_bytes": 1809,
+    "published_sha256": "93eb68f738480240226e540933086d91a90b813c4f965b5661a3e7ba00cefa63",
+    "published_bytes": 1809,
+    "private_original": ".local/athena-source-audit/codec-consolidation-v1/ATLAS_ROW.tsv",
+    "transform": "absolute canonical prefix -> $CANONICAL only"
+  }
+}

@@ -1,0 +1,277 @@
+diff --git a/crates/holonics/src/hnn/constitution/consolidation.rs b/crates/holonics/src/hnn/constitution/consolidation.rs
+index 57deff032..4a7575f15 100644
+--- a/crates/holonics/src/hnn/constitution/consolidation.rs
++++ b/crates/holonics/src/hnn/constitution/consolidation.rs
+@@ -35,7 +35,9 @@
+ //! publication authority. Its consumer must admit the original comparison first,
+ //! bind these readings to one attained interval of one Resident, prepare this
+ //! pair before the same ordinary response, and publish both loci atomically.
+-//! Prior motion, paired ports and installed codecs are outside this first scope.
++//! Prior motion and paired ports are outside this scope. An installed receiving
++//! Map codec is admitted only by its existing complete decoder/carry guard;
++//! confidence transport preserves that descriptor and all of its Map values.
+ 
+ use super::*;
+ use crate::holon::element::ContactConstitution;
+@@ -226,7 +228,12 @@ fn precision(
+             || law.phase.is_none()
+             || law.located.is_none()
+             || law.carrier != crate::hnn::receiving::ReceivingCarrier::Anchor);
+-    if m == 0 || n == 0 || invalid_receiving || law.symmetry.is_some() || law.map_codec.is_some() {
++    if m == 0
++        || n == 0
++        || invalid_receiving
++        || law.symmetry.is_some()
++        || coarsening::admit_restored_map_codec(law).is_err()
++    {
+         return Err(ConsolidationHold::UnsupportedNormalLaw);
+     }
+     if locus.prior_scale != law.chart.scale {
+@@ -338,6 +345,10 @@ fn resplit(
+         .map_err(|_| ConsolidationHold::ChartUnavailable)?;
+     work.completed_chart_refinements += u64::from(refinement.refinements);
+     law.chart = chart;
++    // Confidence changes the complete Gram, not the separate Map representation.
++    // Keep its installed decoder and signed Map cell admitted after chart renewal.
++    coarsening::admit_restored_map_codec(&law)
++        .map_err(|_| ConsolidationHold::UnsupportedNormalLaw)?;
+     Ok(law)
+ }
+ 
+diff --git a/crates/holonics/src/hnn/constitution/consolidation/tests.rs b/crates/holonics/src/hnn/constitution/consolidation/tests.rs
+index fa0211d3a..c7c6ed65c 100644
+--- a/crates/holonics/src/hnn/constitution/consolidation/tests.rs
++++ b/crates/holonics/src/hnn/constitution/consolidation/tests.rs
+@@ -518,6 +518,9 @@ fn passive_material_prior_and_complete_precision_are_admitted_exactly() {
+     let mut codec = source.clone();
+     codec.map_codec =
+         coarsening::read_map_codec(&mut "map-codec 16 2 1 4 1/16".lines(), &codec.map).unwrap();
++    // A valid installed codec is supported, but its excluded positive half-cell
++    // endpoint is not. The confidence action cannot bless malformed Map carry.
++    codec.map_carry.0.insert(0, rat(1, 32));
+     assert_eq!(
+         reason(pair(&codec, &sink, at, &samples, &attained)),
+         ConsolidationHold::UnsupportedNormalLaw
+@@ -531,6 +534,66 @@ fn passive_material_prior_and_complete_precision_are_admitted_exactly() {
+     );
+ }
+ 
++#[test]
++fn installed_map_codec_and_signed_map_carry_survive_confidence_exchange_exactly() {
++    let at = rule(4);
++    let mut source = scalar(rat(5, 1), Rat::zero(), 0, at);
++    let mut sink = scalar(Rat::one(), Rat::zero(), 0, at);
++    for law in [&mut source, &mut sink] {
++        law.map = ExactRatMatrix::new(vec![vec![rat(1, 16)], vec![rat(-1, 16)]]).unwrap();
++        law.map_carry.0.insert(0, rat(1, 64));
++        law.map_carry.0.insert(1, rat(-1, 64));
++        law.map_codec =
++            coarsening::read_map_codec(&mut "map-codec 16 2 1 4 1/16".lines(), &law.map).unwrap();
++        coarsening::admit_restored_map_codec(law).unwrap();
++    }
++    let before = [source.clone(), sink.clone()];
++    let samples = [sample(vec![Rat::one()], 2)];
++    let (laws, reading) = prepared(pair(&source, &sink, at, &samples, &contact(rat(1, 2))));
++    assert!(reading.transferred.is_positive());
++    assert_eq!(reading.transferred, rat(4, 3));
++    assert_eq!(full(&laws[0]), vec![vec![rat(11, 3)]]);
++    assert_eq!(full(&laws[1]), vec![vec![rat(7, 3)]]);
++    for (old, new) in before.iter().zip(laws.iter()) {
++        assert_eq!(old.map, new.map);
++        assert_eq!(old.map_carry, new.map_carry);
++        assert_eq!(old.map_codec, new.map_codec);
++        assert_eq!(old.phase, new.phase);
++        assert_eq!(old.located, new.located);
++        assert_eq!(old.prior_scale(), new.prior_scale());
++        assert_ne!(old.gram, new.gram);
++        assert!(new.chart.certificate() <= &at.target());
++        coarsening::admit_restored_map_codec(new).unwrap();
++    }
++    // The same representation admission rejects malformed Map geometry/carry;
++    // a confidence renewal does not bless it or partly change the valid donor.
++    for malformed in 0..4 {
++        let mut invalid = sink.clone();
++        match malformed {
++            0 => {
++                invalid.map_carry.0.insert(0, rat(1, 32));
++            }
++            1 => {
++                invalid.map_carry.0.insert(0, rat(-3, 64));
++            }
++            2 => {
++                invalid.map =
++                    ExactRatMatrix::new(vec![vec![rat(1, 32)], vec![rat(-1, 16)]]).unwrap();
++            }
++            _ => {
++                invalid.map_carry.0.insert(2, rat(1, 64));
++            }
++        }
++        assert!(invalid.map_codec.is_some());
++        let untouched = [source.clone(), invalid.clone()];
++        assert_eq!(
++            reason(pair(&source, &invalid, at, &samples, &contact(rat(1, 2)))),
++            ConsolidationHold::UnsupportedNormalLaw
++        );
++        assert_eq!([source.clone(), invalid], untouched);
++    }
++}
++
+ #[test]
+ fn absent_or_foreign_contact_holds_and_optional_effort_does_not_gate_exchange() {
+     let at = rule(4);
+@@ -1008,20 +1071,39 @@ fn rounded_gram_chart_and_pair_budget_hold_without_a_partial_successor() {
+     // A wide requested numerical chart is now represented with its decoder, not refused
+     // at the old primitive width. Every chart still owes the actual target certificate.
+     let wide_rule = rule(256);
+-    let (wide, _) = prepared(pair(&source, &sink, wide_rule, &samples, &contact(Rat::one())));
+-    for law in wide.iter() { assert!(law.chart.certificate() <= &wide_rule.target()); }
++    let (wide, _) = prepared(pair(
++        &source,
++        &sink,
++        wide_rule,
++        &samples,
++        &contact(Rat::one()),
++    ));
++    for law in wide.iter() {
++        assert!(law.chart.certificate() <= &wide_rule.target());
++    }
+     // Full source H >= I, but halving its excess and rounding gives [[1,1],[1,2]]:
+     // positive definite yet below ChartRule's required 31/32 margin. This is a
+     // genuine chart admission refusal, independent of an integer word width.
+     let margin_source = law(
+-        vec![vec![rat(2,1),rat(1,1)],vec![rat(1,1),rat(4,1)]],
+-        vec![vec![rat(-1,5),rat(1,5)],vec![rat(1,5),rat(-1,5)]], 0, at);
+-    let margin_sink = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(2,2).unwrap(),0);
+-    let margin_samples = vec![sample(vec![Rat::one(),Rat::zero()],2)];
++        vec![vec![rat(2, 1), rat(1, 1)], vec![rat(1, 1), rat(4, 1)]],
++        vec![vec![rat(-1, 5), rat(1, 5)], vec![rat(1, 5), rat(-1, 5)]],
++        0,
++        at,
++    );
++    let margin_sink = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(2, 2).unwrap(), 0);
++    let margin_samples = vec![sample(vec![Rat::one(), Rat::zero()], 2)];
+     let original_margin = margin_source.clone();
+-    assert_eq!(reason(pair(&margin_source,&margin_sink,at,&margin_samples,&contact(Rat::one()))),
+-        ConsolidationHold::ChartUnavailable);
+-    assert_eq!(margin_source,original_margin);
++    assert_eq!(
++        reason(pair(
++            &margin_source,
++            &margin_sink,
++            at,
++            &margin_samples,
++            &contact(Rat::one())
++        )),
++        ConsolidationHold::ChartUnavailable
++    );
++    assert_eq!(margin_source, original_margin);
+     let e = effort();
+     let result = prepare_confidence_exchange(
+         input(0, &source, at, &samples, Some(&e)),
+diff --git a/crates/holonics/src/hnn/reference/consolidation.rs b/crates/holonics/src/hnn/reference/consolidation.rs
+index 9d43660b8..f7bfed085 100644
+--- a/crates/holonics/src/hnn/reference/consolidation.rs
++++ b/crates/holonics/src/hnn/reference/consolidation.rs
+@@ -779,6 +779,18 @@ mod tests {
+     fn actual_stored_contact_exchanges_its_charging_work_once_under_native_chunking() {
+         use crate::hnn::constitution::response::LocalConsolidationReading;
+         let (reference, mut whole, entrance) = warmed_source_with_storage(true);
++        // The two actual preceding ordinary returns have already started the
++        // receiving codec. The next genuine donation must compose with it,
++        // rather than become UnsupportedNormalLaw after the first response.
++        let installed = whole.constitution.receiving_precision_mesh(1).unwrap();
++        let installed_law = whole.constitution.receiving_law(1).unwrap();
++        assert!(
++            installed_law
++                .map_remainder()
++                .entries()
++                .iter()
++                .any(|r| !r.is_zero())
++        );
+         let field = whole.field.clone();
+         assert!(
+             whole
+@@ -863,6 +875,26 @@ mod tests {
+             &work.interval.charging_work[0] / &work.outgoing_energy[0]
+         );
+         assert!(policy.transferred.is_positive());
++        assert!(wr.response.map_precision_started.is_empty());
++        let continued = whole.constitution.receiving_precision_mesh(1).unwrap();
++        assert_eq!(continued.1, installed.1);
++        assert!(continued.0.exponent() >= installed.0.exponent());
++        assert!(
++            whole
++                .constitution
++                .receiving_law(1)
++                .unwrap()
++                .chart()
++                .certificate()
++                <= &whole
++                    .constitution
++                    .chart_rule(Locus::ReceivingMap(1))
++                    .unwrap()
++                    .target()
++        );
++        assert!(wr.response.families.iter().any(|family|
++            family.locus == Locus::ReceivingMap(1)
++                && family.metric_timing == crate::hnn::constitution::response::LocalMetricTiming::AfterConfidenceTransport));
+         assert_eq!(
+             &policy.confidence_before[0] + &policy.confidence_before[1],
+             &policy.confidence_after[0] + &policy.confidence_after[1]
+@@ -883,6 +915,56 @@ mod tests {
+                 .is_err()
+         );
+         assert_eq!(format!("{whole:?}"), once);
++
++        // Reopen the complete contemporary law, including its SAME installed
++        // descriptor, signed Map/Gram carries and chart. A new genuine section
++        // then exercises this policy and ordinary adaptive response again.
++        let state = whole.continuing_state(field.sources()[0]).unwrap();
++        let saved = ContinuingState::from_text(&state.to_text()).unwrap();
++        let mut cold = reference
++            .mount_continued(
++                &field,
++                &Current::at_rest(&field),
++                Constitution::initial(&field, u64::MAX).unwrap(),
++                &saved,
++            )
++            .unwrap();
++        assert_eq!(whole.constitution, cold.constitution);
++        assert_eq!(whole.current, cold.current);
++        assert_eq!(whole.carried, cold.carried);
++        let later = entrance.admit(&field, &[vec![0, 0]]).unwrap().remove(0);
++        let (ws, wf) = actual_section_read(&reference, &mut whole, 0, &later);
++        let (cs, cf) = actual_section_read(&reference, &mut cold, 0, &later);
++        assert_eq!(wf, cf);
++        let wr = reference
++            .respond_locally_consolidating(
++                &mut whole,
++                ws,
++                &law(),
++                LocalResponseAuditRequest::NotRequested,
++            )
++            .unwrap();
++        let cr = reference
++            .respond_locally_consolidating(
++                &mut cold,
++                cs,
++                &law(),
++                LocalResponseAuditRequest::NotRequested,
++            )
++            .unwrap();
++        assert_eq!(wr.response, cr.response);
++        assert!(wr.response.map_precision_started.is_empty());
++        assert!(!matches!(
++            wr.response.consolidation,
++            Some(LocalConsolidationReading::Held {
++                reason:
++                    crate::hnn::constitution::consolidation::ConsolidationHold::UnsupportedNormalLaw,
++                ..
++            })
++        ));
++        assert_eq!(whole.constitution, cold.constitution);
++        assert_eq!(whole.current, cold.current);
++        assert_eq!(whole.carried, cold.carried);
+     }
+ 
+     #[test]

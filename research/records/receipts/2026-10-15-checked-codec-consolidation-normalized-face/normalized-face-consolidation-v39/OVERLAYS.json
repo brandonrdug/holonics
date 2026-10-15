@@ -1,0 +1,8 @@
+{
+  "crates/holonics/src/hnn/receiving.rs": "bc2516b4892a9c8c1b6a0f50d0e874959feb54e2890f29b4e818c09a3158d421",
+  "crates/holonics/src/hnn/receiving/face_enclosure_tests.rs": "b34f89dd1660ec529026460d33600d7f1526211dd3ea6b5e1f745cf1d65d7244",
+  "crates/holonics/src/hnn/constitution/consolidation.rs": "8792ac4125d7bc733c7437abef27adfbcf6f47ff1e51d7565055f8adf1a923ee",
+  "crates/holonics/src/hnn/constitution/consolidation/tests.rs": "4e9cd713849bf9835475dc6f76d000d56f222ebbf94eac704e7ea660b4e919ad",
+  "crates/holonics/src/hnn/reference/consolidation.rs": "30b65695a4d63c191a4adc778ffd1bab165fdfe947ecac148b900215d28d5a4a",
+  "crates/holonics/examples/athena_precision_stream.rs": "305b6edc655d419a1d66a73f9c1eab85cc3775f7c3b25d55aec923b05fb7ac2a"
+}
