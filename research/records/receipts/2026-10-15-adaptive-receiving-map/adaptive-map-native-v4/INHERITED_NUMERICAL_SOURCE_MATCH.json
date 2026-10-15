@@ -1,0 +1,14 @@
+{
+  "helper4": {
+    "receipt": "adaptive-map-native-v2/RESULT.json",
+    "source_original": "ca3495a0d9c6f96b4a542a8775aee9a7d73d2a2d386d471cf24b9956c3a90325",
+    "difference": "only helper commentary at v4; stripped complete helper source equal; no numerical/guard change"
+  },
+  "response22": {
+    "receipt": "adaptive-map-native-v3/RESULT.json",
+    "source_original": "35d7625dda7bf949a25ab3afcbb6c6c79853a13ac3aa517a825fe4da330c7ddb",
+    "difference": "full response owner bytes equal v4"
+  },
+  "old_failed_statuses_preserved": true,
+  "fresh_public_consumer_and_gate_pending": true
+}

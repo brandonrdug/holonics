@@ -25,6 +25,7 @@ pub(crate) use action::CertifiedPrecisionSuccessors;
 pub(crate) use action::PreparedPrecisionAction;
 pub(super) use action::FullPrecisionEndpoint;
 pub(super) use action::FIXED_TAIL;
+pub(super) use action::{adaptive_map, adaptive_map_at, excursion_levels, AdaptiveMap};
 pub(super) use action::{MapCodec,deposit_map,map_on_lattice,write_map_codec,read_map_codec,
     admit_restored_map_codec,admit_standard_deposit};
 

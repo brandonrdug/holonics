@@ -1,0 +1,52 @@
+{
+  "base": "5c0409af2ae15b76f05487bab3aeec4daadae132",
+  "source_manifest_sha256": "35d7625dda7bf949a25ab3afcbb6c6c79853a13ac3aa517a825fe4da330c7ddb",
+  "diagnostic_source_manifest_sha256": "d0291bb0e737ec8be3391a4cd6e178670ca1f39015ff65be47923ecddb493603",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "constitution::response::tests",
+        "--",
+        "--test-threads=2",
+        "--nocapture"
+      ],
+      "cwd": "[CANONICAL]/.local/athena-joint-stream/full-learning-control/adaptive-map-native-v3/source",
+      "exit": 0,
+      "elapsed_ns": 44240866061
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "receiving_mesh_refinement",
+        "--",
+        "--test-threads=2",
+        "--nocapture"
+      ],
+      "cwd": "[CANONICAL]/.local/athena-joint-stream/full-learning-control/adaptive-map-native-v3/source",
+      "exit": 101,
+      "elapsed_ns": 26516389738
+    }
+  ],
+  "wall_ns": 70759863423,
+  "peak_child_resident_KiB": 2902732,
+  "source_unchanged": true,
+  "diagnostic_unchanged": true,
+  "log_sha256": "df7268814658ad15ee6e325a1151779e58ab3bedbdecee7999eeba95a1b22685",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "scope": "production focused controls then changed diagnostic example build; no diagnostic runtime or Gate yet"
+}

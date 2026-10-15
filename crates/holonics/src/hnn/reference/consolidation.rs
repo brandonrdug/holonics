@@ -134,6 +134,9 @@ impl Reference {
                     law,
                     Some(&input),
                 )?;
+                super::local_response::receiving_mesh_admission::admit(
+                    held.field(), theta, &next, deposit, retained, &reading,
+                )?;
                 let policy_bits = match &reading.consolidation {
                     Some(
                         crate::hnn::constitution::response::LocalConsolidationReading::Prepared(r),

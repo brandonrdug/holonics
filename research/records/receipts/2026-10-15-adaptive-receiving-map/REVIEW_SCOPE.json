@@ -1,0 +1,55 @@
+{
+  "status": "production focused numerical/Gate complete; independent final numerical/evidence acceptance pending; actual63_64 runtime pending",
+  "base": "5c0409af2ae15b76f05487bab3aeec4daadae132",
+  "production_source_sha256": "56164152abd041d5e05eb12a65e4ade0b1a711e0922444a886f45dfbead140f2",
+  "owned_paths": {
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "32553c00fb922d6acab13807c0cadd4ad2289e5824566dc4244da39977855ac1",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": "0c945adc35caa5d7cdbe9566a5d37553ff89b189bc1fe68dc4c4214e856b8b78",
+    "crates/holonics/src/hnn/constitution/response.rs": "d13b2b057869a4ba5d8ea163a93cfb6aa8638c75fe4d3f6baf5569ec1a192981",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs": "081e98782dd395a202d8077e0d3c44a3353a704b64a303ef37783c7bad9586c7",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs": "2b4d04dfab370a44781d58451861673a26329d1444f2c5ac007a367c7bfd0cc4",
+    "crates/holonics/src/hnn/reference/local_response/receiving_mesh_admission.rs": "5002c74851b3da837d0185ac36246cfc0dd8af0b1828569c1b351d0d0ce63763",
+    "crates/holonics/tests/receiving_mesh_refinement.rs": "3aa734520ecb94599da369b8a7539b7ee5008a904e34436acb98fbf031e644cb",
+    "crates/holonics/src/hnn/reference/local_response.rs": "3256777e9b6fe58d8c51df486d93f3eebb6023fef1fb6a04caeaca262d2502b2",
+    "crates/holonics/src/hnn/reference/consolidation.rs": "77a99e5455b43fa6fb566c4470e6abb072c8034a098558ae530f573cf2011b02"
+  },
+  "source_inventory_files_not_compile_count": 1955,
+  "numerical_scope": {
+    "map_helper": {
+      "pass": 4,
+      "receipt": "adaptive-map-native-v2",
+      "association": "only comments differ in final helper; exact numerical bodies preserved"
+    },
+    "local_response": {
+      "pass": 22,
+      "receipt": "adaptive-map-native-v3",
+      "association": "full response owner byte-equal finalv4"
+    },
+    "public_consumer": {
+      "pass": 3,
+      "receipt": "adaptive-map-native-v4",
+      "association": "actual publication/cold/foreign-stage/wrong-grain; declared zero-map codec, no Fixed-installation history claim"
+    }
+  },
+  "Gate": {
+    "receipt": "adaptive-map-gate-v6",
+    "workspace_alltargets": true,
+    "guard_lints": true,
+    "doctests_pass": 77
+  },
+  "diagnostic_build": {
+    "receipt": "adaptive-map-diagnostic-build-v5",
+    "source": "a924c19b6ee53b7003d118f72aaae356fd637333037f2f72a8e8e0e5f84a6628",
+    "custody_binary_sha256": "cafd8fbf043987a023d31c237fcffdb7e04acfe8fd2b874b95452eaf18e6f980",
+    "runtime": "UNSTARTED at packaging"
+  },
+  "exclusions": [
+    "actual historical64/current later Faces until own runtime receipt",
+    "native-v7 no-codec argmax repair",
+    "useful output",
+    "whole-library or current unrelated working union",
+    "recorded/World/GPU or new certificate/finite-ray authority",
+    "generic cost or sustained performance"
+  ],
+  "private_custody_required": true
+}

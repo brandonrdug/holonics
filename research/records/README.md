@@ -681,3 +681,8 @@ The October14 [reopening-horizon total-work measurement](2026-10-14_THE_REOPENIN
 prices both paid certified-close paths, logical cold restore and actual later ingress at
 eight horizons on unchanged native source. It records one sampled crossing16to64 with
 larger folded storage, not a universal speedup or setup-free backend-adoption result.
+
+The October15 [adaptive receiving-map record](2026-10-15_THE_RECEIVING_MAP_REFINES_ITS_ATTAINED_CARRY_AT_ITS_ACTUAL_LOCAL_METRIC.md)
+joins attained carry/codec/stroke re-expression to original-metric and common publication
+admission. Its4helper/22response/3publiccold-refusal/Gate77 source partitions preserve
+all failed attempts. The diagnostic matched63to64 reading is a separate empirical scope.

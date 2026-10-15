@@ -108,6 +108,45 @@ pub struct LocalMaterialWork {
     pub disposition: LocalResponseDisposition,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ReceivingMapRefinementWithheld {
+    MetricExcursion,
+    MaterialBudget,
+}
+
+/// A real receiving-material endpoint, NOT an unchanged executed face or a
+/// score/finite-ray certificate. The represented total W+r is unchanged.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReceivingMapRefinement {
+    pub ring: usize,
+    pub from: Lattice,
+    pub to: Lattice,
+    pub levels: u32,
+    /// Least strict landing level, before any original-metric rounding bound.
+    pub landing_levels: u32,
+    pub attempts: usize,
+    pub first_quadrance: Rat,
+    pub total_quadrance: Option<Rat>,
+    pub bound_levels: Option<u32>,
+    pub largest: Rat,
+    /// The attempted complete carry landing, even when withheld.
+    pub landed: Vec<(usize, Rat)>,
+    /// The complete native prox/phase/prior endpoint BEFORE re-expression,
+    /// measured from the original producer, distinct from requested eta D.
+    pub native_delta: Vec<Rat>,
+    /// Exact post-native and proposed post-reexpression carry in full row order.
+    pub native_carry: Vec<Rat>,
+    pub proposed_carry: Vec<Rat>,
+    /// Full producer-to-proposed-map Delta in the ORIGINAL prepared rate metric.
+    pub quadrance: Rat,
+    pub excursion_squared: Rat,
+    pub withheld: Option<ReceivingMapRefinementWithheld>,
+    pub entries_split: usize,
+    pub metric_products: usize,
+    /// Additional numerical helper images/arithmetic, not whole-Resident RSS.
+    pub workspace_bits: u64,
+}
+
 /// Numerical data only. The Resident owns admission of the attained interval,
 /// original comparison, source/current/material, fixed priors and one-use lineage.
 /// This crate-private input cannot issue a contact, comparison or publication.
@@ -142,6 +181,7 @@ pub struct ConstitutiveResponseReading {
     /// The complete fixed-u/fixed-p endpoint of each attempted channel refinement.
     pub refinement_work: Vec<LocalMaterialWork>,
     pub refined: Vec<GrainRefinement>,
+    pub map_refinements: Vec<ReceivingMapRefinement>,
     /// Applied nonzero families whose actual material coordinates still did not move.
     pub vanished: Vec<(Locus, Family)>,
     pub commit: u64,
@@ -157,6 +197,63 @@ pub struct ConstitutiveResponseReading {
     pub receiving: u64,
     pub storage_growth: Rat,
     pub consolidation: Option<LocalConsolidationReading>,
+}
+
+// Exact full endpoint in the ORIGINAL prepared metric; never eta D alone.
+// The returned arithmetic footprint is a conservative logical helper upper bound.
+pub(super) fn local_map_metric(
+    original: &ExactRatMatrix,
+    endpoint: &ExactRatMatrix,
+    metric: &[Vec<Rat>],
+) -> Result<(Rat, usize, u64), HnnError> {
+    let (m, n) = (endpoint.rows(), endpoint.columns());
+    if n == 0
+        || (original.rows(), original.columns()) != (m, n)
+        || metric.len() != n
+        || metric.iter().any(|row| row.len() != n)
+    {
+        return refuse(
+            "adaptive Map precision consumes its complete original prepared metric and raw domain",
+        );
+    }
+    let delta = endpoint
+        .entries()
+        .iter()
+        .zip(original.entries())
+        .map(|(a, b)| a - b)
+        .collect::<Vec<_>>();
+    let mut q = Rat::zero();
+    let mut payload = 0u64;
+    for x in delta.iter().chain(metric.iter().flatten()) {
+        payload = payload
+            .checked_add(bits(x))
+            .ok_or(HnnError::CountOverflow)?;
+    }
+    for row in delta.chunks_exact(n) {
+        for i in 0..n {
+            for j in 0..n {
+                let pair = &row[i] * &metric[i][j];
+                let product = &pair * &row[j];
+                payload = payload
+                    .checked_add(bits(&pair))
+                    .and_then(|b| b.checked_add(bits(&product)))
+                    .ok_or(HnnError::CountOverflow)?;
+                q += product;
+                payload = payload
+                    .checked_add(bits(&q))
+                    .ok_or(HnnError::CountOverflow)?;
+            }
+        }
+    }
+    if q.is_negative() {
+        return refuse("adaptive Map precision keeps its positive original prepared rate metric");
+    }
+    let products = m
+        .checked_mul(n)
+        .and_then(|p| p.checked_mul(n))
+        .and_then(|p| p.checked_mul(2))
+        .ok_or(HnnError::CountOverflow)?;
+    Ok((q, products, payload))
 }
 
 fn refuse<T>(reason: &'static str) -> Result<T, HnnError> {
@@ -307,6 +404,7 @@ impl Constitution {
         let mut readings = Vec::new();
         let mut charts = Vec::new();
         let mut prepared_moved = BTreeMap::new();
+        let mut receiving_metrics = BTreeMap::new();
         // The same two passes as certified deposition, with an exact local rate between them.
         // No station reread, certificate search, candidate halving or second material pass occurs.
         for (locus, steps) in &groups {
@@ -352,15 +450,23 @@ impl Constitution {
                     })
                     .sum();
                 let eta = law.rate(&q, rows.iter().flatten().any(|v| !v.is_zero()))?;
+                if let Locus::ReceivingMap(ring) = *locus
+                    && normal.law.map_codec.is_some()
+                {
+                    receiving_metrics.insert(ring, normal.law.gram.clone());
+                }
                 rates.insert(Family::Map, eta.clone());
                 readings.push(LocalFamilyResponse {
                     locus: *locus,
                     family: Family::Map,
                     quadrance: q,
                     original_alignment: normal.original_alignment.clone(),
-                    metric_timing: if matches!(consolidation, Some(LocalConsolidationReading::Prepared(_)))
-                        && input.is_some_and(|input| input.loci.iter().any(|linear| linear.locus() == *locus))
-                    {
+                    metric_timing: if matches!(
+                        consolidation,
+                        Some(LocalConsolidationReading::Prepared(_))
+                    ) && input.is_some_and(|input| {
+                        input.loci.iter().any(|linear| linear.locus() == *locus)
+                    }) {
                         LocalMetricTiming::AfterConfidenceTransport
                     } else {
                         LocalMetricTiming::OriginalPreparation
@@ -542,6 +648,160 @@ impl Constitution {
             .copied()
             .collect();
         let mut refinement_work = Vec::new();
+        let mut map_refinements = Vec::new();
+        {
+            for &(locus, family) in &vanished {
+                let (Locus::ReceivingMap(ring), Family::Map) = (locus, family) else {
+                    continue;
+                };
+                let Some(metric) = receiving_metrics.get(&ring) else {
+                    continue;
+                };
+                let stroke = strokes.get(&locus).ok_or(HnnError::Lattice { locus })?;
+                let normal = next
+                    .receiving_law(ring)
+                    .ok_or(HnnError::MissingReceivingMap { ring })?;
+                let Some(candidate) = coarsening::adaptive_map(normal, stroke)? else {
+                    continue;
+                };
+                let native_map = normal.map.clone();
+                let native_carry = (0..native_map.entries().len())
+                    .map(|i| normal.map_carry.at(i))
+                    .collect::<Vec<_>>();
+                let original = self
+                    .receiving_law(ring)
+                    .ok_or(HnnError::MissingReceivingMap { ring })?;
+                let mut candidate = candidate;
+                let landing_levels = candidate.levels;
+                let (mut quadrance, mut metric_products, mut metric_bits) =
+                    local_map_metric(&original.map, &candidate.law.map, metric)?;
+                let first_quadrance = quadrance.clone();
+                let mut attempts = 1usize;
+                let mut total_quadrance = None;
+                let mut bound_levels = None;
+                let mut retired_bits = 0u64;
+                let mut entries_split = candidate.entries_split;
+                if quadrance > law.excursion_squared {
+                    if let Some((bound, total, products, payload)) = coarsening::excursion_levels(
+                        normal,
+                        &original.map,
+                        metric,
+                        &law.excursion_squared,
+                    )? {
+                        total_quadrance = Some(total);
+                        bound_levels = Some(bound);
+                        metric_products = metric_products
+                            .checked_add(products)
+                            .ok_or(HnnError::CountOverflow)?;
+                        metric_bits = metric_bits
+                            .checked_add(payload)
+                            .ok_or(HnnError::CountOverflow)?;
+                        if bound > landing_levels {
+                            retired_bits = candidate.workspace_bits;
+                            candidate = coarsening::adaptive_map_at(normal, stroke, bound)?
+                                .ok_or(HnnError::Unadmitted {reason:"the same nonzero attained carry remains present at its metric-derived cell"})?;
+                            entries_split = entries_split
+                                .checked_add(candidate.entries_split)
+                                .ok_or(HnnError::CountOverflow)?;
+                            let (q, products, payload) =
+                                local_map_metric(&original.map, &candidate.law.map, metric)?;
+                            quadrance = q;
+                            metric_products = metric_products
+                                .checked_add(products)
+                                .ok_or(HnnError::CountOverflow)?;
+                            metric_bits = metric_bits
+                                .checked_add(payload)
+                                .ok_or(HnnError::CountOverflow)?;
+                            attempts = 2;
+                        }
+                    }
+                }
+                let coarsening::AdaptiveMap {
+                    law: map,
+                    stroke: map_stroke,
+                    from,
+                    to,
+                    levels,
+                    largest,
+                    landed,
+                    entries_split: _,
+                    mut workspace_bits,
+                } = candidate;
+                workspace_bits = workspace_bits
+                    .checked_add(retired_bits)
+                    .and_then(|b| b.checked_add(metric_bits))
+                    .ok_or(HnnError::CountOverflow)?;
+                let delta = map
+                    .map
+                    .entries()
+                    .iter()
+                    .zip(original.map.entries())
+                    .map(|(a, b)| a - b)
+                    .collect::<Vec<_>>();
+                let native_delta = native_map
+                    .entries()
+                    .iter()
+                    .zip(original.map.entries())
+                    .map(|(a, b)| a - b)
+                    .collect::<Vec<_>>();
+                let proposed_carry = (0..map.map.entries().len())
+                    .map(|i| map.map_carry.at(i))
+                    .collect::<Vec<_>>();
+                for x in delta.iter().chain(metric.iter().flatten()) {
+                    workspace_bits = workspace_bits
+                        .checked_add(bits(x))
+                        .ok_or(HnnError::CountOverflow)?;
+                }
+                for x in native_map
+                    .entries()
+                    .iter()
+                    .chain(&native_delta)
+                    .chain(&native_carry)
+                    .chain(&proposed_carry)
+                {
+                    workspace_bits = workspace_bits
+                        .checked_add(bits(x))
+                        .ok_or(HnnError::CountOverflow)?;
+                }
+                let mut proposed = next.clone();
+                proposed.rings[ring].receiving = Some(map);
+                let mut counted = retained.clone();
+                counted.insert(locus);
+                let withheld = if quadrance > law.excursion_squared {
+                    Some(ReceivingMapRefinementWithheld::MetricExcursion)
+                } else if proposed.bits_within(&counted) > self.budget {
+                    Some(ReceivingMapRefinementWithheld::MaterialBudget)
+                } else {
+                    None
+                };
+                if withheld.is_none() {
+                    next = proposed;
+                    strokes.insert(locus, map_stroke);
+                }
+                map_refinements.push(ReceivingMapRefinement {
+                    ring,
+                    from,
+                    to,
+                    levels,
+                    landing_levels,
+                    attempts,
+                    first_quadrance,
+                    total_quadrance,
+                    bound_levels,
+                    largest,
+                    landed,
+                    native_delta,
+                    native_carry,
+                    proposed_carry,
+                    quadrance,
+                    excursion_squared: law.excursion_squared.clone(),
+                    withheld,
+                    entries_split,
+                    metric_products,
+                    workspace_bits,
+                });
+            }
+        }
         let refined = next.refined_below_grain_admitted(
             &frozen,
             retained,
@@ -589,7 +849,11 @@ impl Constitution {
             }
         }
         vanished.retain(|(locus, family)| {
-            !refined
+            !map_refinements.iter().any(|r| {
+                r.withheld.is_none()
+                    && *locus == Locus::ReceivingMap(r.ring)
+                    && *family == Family::Map
+            }) && !refined
                 .iter()
                 .any(|r| r.locus == *locus && r.landed.iter().any(|(c, ..)| family.carries(c)))
         });
@@ -648,6 +912,7 @@ impl Constitution {
             material_work: work,
             refinement_work,
             refined,
+            map_refinements,
             vanished,
             commit: next.commit,
             bits: next.exact_bits(),
@@ -831,9 +1096,7 @@ impl Constitution {
             deposit
                 .linear()
                 .iter()
-                .find_map(|step| {
-                    (step.locus == locus).then_some(step.samples.as_slice())
-                })
+                .find_map(|step| (step.locus == locus).then_some(step.samples.as_slice()))
                 .unwrap_or(&[])
         };
         let contact_law = crate::holon::element::ContactConstitution::new(
@@ -868,12 +1131,16 @@ impl Constitution {
             }
             ConfidenceExchange::Prepared { laws, reading } => {
                 let [source_next, sink_next] = *laws;
-                *next.confidence_normal_law_mut(input.loci[0]).ok_or(HnnError::Lattice {
-                    locus: input.loci[0].locus(),
-                })? = source_next;
-                *next.confidence_normal_law_mut(input.loci[1]).ok_or(HnnError::Lattice {
-                    locus: input.loci[1].locus(),
-                })? = sink_next;
+                *next
+                    .confidence_normal_law_mut(input.loci[0])
+                    .ok_or(HnnError::Lattice {
+                        locus: input.loci[0].locus(),
+                    })? = source_next;
+                *next
+                    .confidence_normal_law_mut(input.loci[1])
+                    .ok_or(HnnError::Lattice {
+                        locus: input.loci[1].locus(),
+                    })? = sink_next;
                 // One combined material event: ordinary strokes below use these same
                 // original-clock+1 values, so they cannot advance a policy locus twice.
                 for linear in input.loci {
@@ -902,12 +1169,14 @@ impl Constitution {
                 .cloned()
                 .collect(),
             (Locus::Standing(g), Family::Standing) => self.rings[g].standing.clone(),
-            (Locus::Resonator(g), Family::Resonator(f)) => vec![self.rings[g]
-                .resonator
-                .as_ref()
-                .ok_or(HnnError::Lattice { locus })?
-                .gains()[f]
-                .clone()],
+            (Locus::Resonator(g), Family::Resonator(f)) => vec![
+                self.rings[g]
+                    .resonator
+                    .as_ref()
+                    .ok_or(HnnError::Lattice { locus })?
+                    .gains()[f]
+                    .clone(),
+            ],
             (Locus::SourcePort(g), Family::Pair(offset)) => {
                 let pair = &self.rings[g]
                     .pairs
@@ -1081,6 +1350,307 @@ mod tests {
         let current = Current::at_rest(&field);
         let law = LocalResponseLaw::new(Rat::one(), Rat::one()).unwrap();
         (field, theta, current, law)
+    }
+
+    fn receiving_codec_setup() -> (Field, Constitution, Current, LocalResponseLaw, Deposit) {
+        let (field, mut theta, current, law) = setup();
+        let dimensions = theta.receiving_law(2).unwrap().map();
+        let mut normal = NormalLaw::with_receiving_prior(
+            ExactRatMatrix::zero(dimensions.rows(), dimensions.columns()).unwrap(),
+            0,
+        );
+        normal.map_codec = coarsening::read_map_codec(
+            &mut format!(
+                "map-codec 16 {} {} 0 1",
+                dimensions.rows(),
+                dimensions.columns()
+            )
+            .lines(),
+            &normal.map,
+        )
+        .unwrap();
+        theta.rings[2].receiving = Some(normal);
+        let n = theta.receiving_law(2).unwrap().map.columns();
+        let mut feature = vec![Rat::zero(); n];
+        feature[0] = Rat::one();
+        let mut covector = vec![Rat::zero(); theta.receiving_law(2).unwrap().map.rows()];
+        covector[0] = rat(1, 100);
+        covector[2] = rat(-1, 100);
+        let deposit = Deposit::new(
+            &theta,
+            vec![LinearStep {
+                locus: LinearLocus::Receiving(2),
+                samples: vec![Sample {
+                    weight: Rat::one(),
+                    feature,
+                    covector,
+                    masses: Some(receiving_masses(theta.receiving_law(2).unwrap().map.rows())),
+                }],
+            }],
+            Vec::new(),
+            Vec::new(),
+        );
+        (field, theta, current, law, deposit)
+    }
+
+    fn receiving_masses(rows: usize) -> Vec<Rat> {
+        assert!(rows > 0 && rows % 2 == 0);
+        vec![Rat::new(BigInt::one(), BigInt::from(rows / 2)); rows / 2]
+    }
+
+    #[test]
+    fn installed_receiving_map_lands_a_tiny_local_response_in_its_original_metric() {
+        let (field, theta, current, law, deposit) = receiving_codec_setup();
+        let original = theta.clone();
+        let (next, reading) = theta
+            .local_response_on(&deposit, &theta.held(), &field, &current, None, &law)
+            .unwrap();
+        assert_eq!(theta, original);
+        assert_eq!(reading.map_refinements.len(), 1);
+        let refinement = &reading.map_refinements[0];
+        assert_eq!(refinement.withheld, None);
+        assert!(refinement.to.unit() / rat(2, 1) < refinement.largest);
+        assert!(refinement.quadrance <= law.excursion_squared);
+        assert!(refinement.landed.iter().any(|(_, x)| !x.is_zero()));
+        let response = reading
+            .families
+            .iter()
+            .find(|r| r.locus == Locus::ReceivingMap(2))
+            .unwrap();
+        assert!(response.requested_delta.iter().any(|x| !x.is_zero()));
+        assert!(response.requested_delta.iter().all(|x| x.abs() < rat(1, 2)));
+        assert!(response.actual_delta.iter().any(|x| !x.is_zero()));
+        assert_eq!(next.commit(), theta.commit() + 1);
+        assert_eq!(
+            next.clock(Locus::ReceivingMap(2)),
+            theta.clock(Locus::ReceivingMap(2)) + 1
+        );
+        assert!(
+            !reading
+                .vanished
+                .contains(&(Locus::ReceivingMap(2), Family::Map))
+        );
+        assert!(
+            reading
+                .released
+                .iter()
+                .all(|(l, c, ..)| *l != Locus::ReceivingMap(2) || *c != Carrier::Map)
+        );
+        for i in 0..response.actual_delta.len() {
+            assert_eq!(
+                &response.actual_delta[i] + next.receiving_law(2).unwrap().map_carry.at(i),
+                &response.requested_delta[i] + theta.receiving_law(2).unwrap().map_carry.at(i)
+            );
+        }
+    }
+
+    #[test]
+    fn receiving_response_derives_one_finer_cell_when_first_landing_exceeds_excursion() {
+        let (field, mut theta, current, law, old_deposit) = receiving_codec_setup();
+        let n = theta.receiving_law(2).unwrap().map.columns();
+        for row in 0..4 {
+            theta.rings[2]
+                .receiving
+                .as_mut()
+                .unwrap()
+                .map_carry
+                .0
+                .insert(row * n, rat(3, 10));
+        }
+        let deposit = Deposit::new(
+            &theta,
+            old_deposit.linear().to_vec(),
+            Vec::new(),
+            Vec::new(),
+        );
+        let (next, reading) = theta
+            .local_response_on(&deposit, &theta.held(), &field, &current, None, &law)
+            .unwrap();
+        let refinement = &reading.map_refinements[0];
+        assert_eq!(refinement.attempts, 2);
+        assert!(refinement.first_quadrance > law.excursion_squared);
+        assert!(refinement.total_quadrance.as_ref().unwrap() < &law.excursion_squared);
+        assert!(refinement.levels > refinement.landing_levels);
+        assert!(refinement.quadrance <= law.excursion_squared);
+        assert_eq!(refinement.withheld, None);
+        assert_eq!(next.commit(), theta.commit() + 1);
+        for i in 0..refinement.native_carry.len() {
+            let took = refinement
+                .landed
+                .iter()
+                .find(|(j, _)| *j == i)
+                .map_or_else(Rat::zero, |(_, x)| x.clone());
+            assert_eq!(
+                took + &refinement.proposed_carry[i],
+                refinement.native_carry[i]
+            );
+        }
+    }
+
+    #[test]
+    fn old_idle_receiving_carry_is_in_the_full_metric_and_withheld_endpoint_stays_coarse() {
+        let (field, mut theta, current, _, _) = receiving_codec_setup();
+        // This idle column is orthogonal to the new sample. Re-expression must
+        // nevertheless account/admit it, rather than checking only eta D.
+        theta.rings[2]
+            .receiving
+            .as_mut()
+            .unwrap()
+            .map_carry
+            .0
+            .insert(1, rat(2, 5));
+        let mut feature = vec![Rat::zero(); theta.receiving_law(2).unwrap().map.columns()];
+        feature[0] = Rat::one();
+        let mut covector = vec![Rat::zero(); theta.receiving_law(2).unwrap().map.rows()];
+        covector[0] = rat(1, 100);
+        covector[2] = rat(-1, 100);
+        let deposit = Deposit::new(
+            &theta,
+            vec![LinearStep {
+                locus: LinearLocus::Receiving(2),
+                samples: vec![Sample {
+                    weight: Rat::one(),
+                    feature,
+                    covector,
+                    masses: Some(receiving_masses(theta.receiving_law(2).unwrap().map.rows())),
+                }],
+            }],
+            Vec::new(),
+            Vec::new(),
+        );
+        let law = LocalResponseLaw::new(rat(1, 100), rat(1, 100)).unwrap();
+        let (next, reading) = theta
+            .local_response_on(&deposit, &theta.held(), &field, &current, None, &law)
+            .unwrap();
+        let refinement = &reading.map_refinements[0];
+        assert_eq!(
+            refinement.withheld,
+            Some(ReceivingMapRefinementWithheld::MetricExcursion)
+        );
+        assert!(refinement.quadrance > law.excursion_squared);
+        assert!(refinement.landed.iter().any(|(i, _)| *i == 1));
+        assert_eq!(
+            next.receiving_precision_mesh(2),
+            theta.receiving_precision_mesh(2)
+        );
+        assert_eq!(
+            next.receiving_law(2).unwrap().map,
+            theta.receiving_law(2).unwrap().map
+        );
+        assert_eq!(next.receiving_law(2).unwrap().map_carry.at(1), rat(2, 5));
+        assert_eq!(next.commit(), theta.commit() + 1);
+        let response = reading
+            .families
+            .iter()
+            .find(|r| r.locus == Locus::ReceivingMap(2))
+            .unwrap();
+        assert!(
+            &response.requested_step * &response.requested_step * &response.quadrance
+                <= law.excursion_squared
+        );
+        assert!(response.actual_delta.iter().all(Zero::is_zero));
+        assert!(
+            reading
+                .vanished
+                .contains(&(Locus::ReceivingMap(2), Family::Map))
+        );
+    }
+
+    #[test]
+    fn no_reached_or_zero_receiving_response_never_wakes_an_old_map_carry() {
+        let (field, mut theta, current, law, _) = receiving_codec_setup();
+        theta.rings[2]
+            .receiving
+            .as_mut()
+            .unwrap()
+            .map_carry
+            .0
+            .insert(0, rat(1, 7));
+        let n = theta.receiving_law(2).unwrap().map.columns();
+        let mut feature = vec![Rat::zero(); n];
+        feature[0] = Rat::one();
+        for samples in [
+            Vec::new(),
+            vec![Sample {
+                weight: Rat::one(),
+                feature,
+                covector: vec![Rat::zero(); theta.receiving_law(2).unwrap().map.rows()],
+                masses: Some(receiving_masses(theta.receiving_law(2).unwrap().map.rows())),
+            }],
+        ] {
+            let deposit = Deposit::new(
+                &theta,
+                vec![LinearStep {
+                    locus: LinearLocus::Receiving(2),
+                    samples,
+                }],
+                Vec::new(),
+                Vec::new(),
+            );
+            let (next, reading) = theta
+                .local_response_on(&deposit, &theta.held(), &field, &current, None, &law)
+                .unwrap();
+            assert!(reading.map_refinements.is_empty());
+            assert_eq!(
+                next.receiving_precision_mesh(2),
+                theta.receiving_precision_mesh(2)
+            );
+            assert_eq!(next.receiving_law(2).unwrap().map_carry.at(0), rat(1, 7));
+        }
+    }
+
+    #[test]
+    fn receiving_remesh_budget_refusal_keeps_exact_complete_native_coarse_successor() {
+        let (field, mut theta, current, law, deposit) = receiving_codec_setup();
+        let (fine, _) = theta
+            .local_response_on(&deposit, &theta.held(), &field, &current, None, &law)
+            .unwrap();
+        let mut coarse = fine.clone();
+        let normal = coarse.rings[2].receiving.as_mut().unwrap();
+        let total = (0..normal.map.entries().len())
+            .map(|i| &normal.map.entries()[i] + normal.map_carry.at(i))
+            .collect::<Vec<_>>();
+        let mesh = Lattice::new(0);
+        let mut values = Vec::new();
+        let mut rest = Carry::default();
+        for (i, x) in total.into_iter().enumerate() {
+            let (q, r) = mesh.div_rem(&x);
+            values.push(Rat::new(q, mesh.scale()));
+            if !r.is_zero() {
+                rest.0.insert(i, r);
+            }
+        }
+        normal.map = flat_matrix(normal.map.rows(), normal.map.columns(), values).unwrap();
+        normal.map_carry = rest;
+        normal.map_codec = coarsening::read_map_codec(
+            &mut format!(
+                "map-codec 16 {} {} 0 1",
+                normal.map.rows(),
+                normal.map.columns()
+            )
+            .lines(),
+            &normal.map,
+        )
+        .unwrap();
+        let retained = theta.held();
+        let budget = coarse.bits_within(&retained);
+        assert!(
+            fine.bits_within(&retained) > budget,
+            "fixture separates actual refined/coarse bit populations"
+        );
+        theta.budget = budget;
+        let deposit = Deposit::new(&theta, deposit.linear().to_vec(), Vec::new(), Vec::new());
+        let (next, reading) = theta
+            .local_response_on(&deposit, &retained, &field, &current, None, &law)
+            .unwrap();
+        coarse.budget = budget;
+        assert_eq!(
+            reading.map_refinements[0].withheld,
+            Some(ReceivingMapRefinementWithheld::MaterialBudget)
+        );
+        assert_eq!(next, coarse);
+        assert!(next.bits_within(&retained) <= budget);
+        assert_eq!(reading.commit, theta.commit() + 1);
     }
     fn held(field: &Field, theta: &Constitution, u: Vec<Rat>, w: Vec<Rat>) -> ReceptionCarry {
         let states = field
@@ -1281,11 +1851,11 @@ mod tests {
 
     #[test]
     fn actual_issued_tiny_responses_land_carried_d_and_run_a_later_native_comparison() {
+        use crate::hnn::port::ExecutionPort;
+        use crate::hnn::receiving::ReceivingPhases;
         use crate::hnn::reference::LocalResponseAuditRequest;
         use crate::hnn::tests::support::encoded;
         use crate::hnn::{Handle, Reference};
-        use crate::hnn::port::ExecutionPort;
-        use crate::hnn::receiving::ReceivingPhases;
         let field = crate::hnn::tests::learning::chain();
         let mut declared = crate::hnn::tests::learning::generic(&field, 9);
         // A declared purely dissipative contact makes the control's actual C/K

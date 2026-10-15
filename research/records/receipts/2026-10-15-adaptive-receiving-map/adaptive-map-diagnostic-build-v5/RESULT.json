@@ -1,0 +1,31 @@
+{
+  "base": "5c0409af2ae15b76f05487bab3aeec4daadae132",
+  "source_manifest_sha256": "56164152abd041d5e05eb12a65e4ade0b1a711e0922444a886f45dfbead140f2",
+  "diagnostic_source_manifest_sha256": "a924c19b6ee53b7003d118f72aaae356fd637333037f2f72a8e8e0e5f84a6628",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--example",
+        "adaptive_saved_map_consumer"
+      ],
+      "cwd": "[CANONICAL]/.local/athena-joint-stream/full-learning-control/adaptive-map-native-v4/diagnostic-source",
+      "exit": 0,
+      "elapsed_ns": 31136109083
+    }
+  ],
+  "wall_ns": 31138263929,
+  "peak_child_resident_KiB": 1607648,
+  "source_unchanged": true,
+  "diagnostic_unchanged": true,
+  "log_sha256": "be98ea38564b9bd4c3c75b788e4fa6bba202abc73995ad0d69d97c5d7eea12ba",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "scope": "production focused controls then changed diagnostic example build; no diagnostic runtime or Gate yet"
+}

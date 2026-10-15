@@ -1,0 +1,5 @@
+{
+  "original_result_sha256": "43e63e3e5034720cff0fe023f2c53ddc235dc95490704c18b2afff957fefc8b9",
+  "qualification": "Original inherited runner scope string says no Gate yet; actual command is bash tools/gate.sh and complete unchanged-source check.log proves Gate exit0. Preserve original bytes; this qualification names actual command scope, not new validation.",
+  "actual_scope": "same production56164152: workspace/all-target check, required lints, all doctests; no diagnostic runtime or whole-library test"
+}

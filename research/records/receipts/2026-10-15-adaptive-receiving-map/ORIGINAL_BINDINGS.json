@@ -1,0 +1,330 @@
+[
+  {
+    "path": "adaptive-map-native-v2/CONFIG.json",
+    "original_sha256": "ee9e4b4263af6d5863290822e982a62f179de050fcb756bf2890cb017c62c0a2",
+    "original_size": 4049,
+    "sanitized_sha256": "2d6810059d80820670047c8ebde43040017fc7f64b1f93b8dd259d1fc277a06a",
+    "sanitized_size": 3797,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v2/CONFIG.json"
+  },
+  {
+    "path": "adaptive-map-native-v2/RESULT.json",
+    "original_sha256": "a4ccb9b82665ed8a9338e577e57a96a33d97708497759852fb3e5fee04ccb99a",
+    "original_size": 1634,
+    "sanitized_sha256": "1d5d2dfa70859146f98fbccd38fe1fad4acffa64819bc8303681f6dbe7dc2f87",
+    "sanitized_size": 1562,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v2/RESULT.json"
+  },
+  {
+    "path": "adaptive-map-native-v2/SOURCE.json",
+    "original_sha256": "ca3495a0d9c6f96b4a542a8775aee9a7d73d2a2d386d471cf24b9956c3a90325",
+    "original_size": 340840,
+    "sanitized_sha256": "ca3495a0d9c6f96b4a542a8775aee9a7d73d2a2d386d471cf24b9956c3a90325",
+    "sanitized_size": 340840,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v2/SOURCE.json"
+  },
+  {
+    "path": "adaptive-map-native-v2/OWNED_SOURCE.json",
+    "original_sha256": "0c4dd7b8673fd4c5a3908a69bf04ef53a12c30494c0a3ddd452bc6ecb93767e6",
+    "original_size": 1189,
+    "sanitized_sha256": "0c4dd7b8673fd4c5a3908a69bf04ef53a12c30494c0a3ddd452bc6ecb93767e6",
+    "sanitized_size": 1189,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v2/OWNED_SOURCE.json"
+  },
+  {
+    "path": "adaptive-map-native-v2/run.py",
+    "original_sha256": "7f5334294c0c52beb6742389ae493afa11a923da6a82d6d859abc1b184f6c950",
+    "original_size": 3344,
+    "sanitized_sha256": "7f5334294c0c52beb6742389ae493afa11a923da6a82d6d859abc1b184f6c950",
+    "sanitized_size": 3344,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v2/run.py"
+  },
+  {
+    "path": "adaptive-map-native-v2/check.log",
+    "original_sha256": "5c55b1a85b077a687601fbeb7998821266174d736742db7d0e21aa574baf213c",
+    "original_size": 18392,
+    "sanitized_sha256": "ab1dcdbeaf0e8377073debcc435be10cd8b3f577ecdd612b4bb9f0de584ea1fa",
+    "sanitized_size": 18140,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v2/check.log"
+  },
+  {
+    "path": "adaptive-map-native-v2/PRELAUNCH/headroom-refusal-1.json",
+    "original_sha256": "061ea5f4aeac27a16f010f9f26c8583742066e4ae776c160272def5f990cbc1a",
+    "original_size": 116,
+    "sanitized_sha256": "061ea5f4aeac27a16f010f9f26c8583742066e4ae776c160272def5f990cbc1a",
+    "sanitized_size": 116,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v2/PRELAUNCH/headroom-refusal-1.json"
+  },
+  {
+    "path": "adaptive-map-native-v3/CONFIG.json",
+    "original_sha256": "a9c0a96c7c41fc7a451fa62862ddda145900cb663f72a9c3fafda8684123f00d",
+    "original_size": 4464,
+    "sanitized_sha256": "b38447b9708d13f3dbcb09082a7c32d261e7b7b8b7670a33ae7bd3dd489e25f4",
+    "sanitized_size": 4248,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v3/CONFIG.json"
+  },
+  {
+    "path": "adaptive-map-native-v3/RESULT.json",
+    "original_sha256": "6b9b186870b5b0bf5667bb0fb8569e5d0f23d7c0f05ce10e6ec2b58506cacc8a",
+    "original_size": 1612,
+    "sanitized_sha256": "035a111709c6ad340d543cf392317e76fd61e02986cb4e3242c3218aa1da89a5",
+    "sanitized_size": 1540,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v3/RESULT.json"
+  },
+  {
+    "path": "adaptive-map-native-v3/SOURCE.json",
+    "original_sha256": "35d7625dda7bf949a25ab3afcbb6c6c79853a13ac3aa517a825fe4da330c7ddb",
+    "original_size": 340840,
+    "sanitized_sha256": "35d7625dda7bf949a25ab3afcbb6c6c79853a13ac3aa517a825fe4da330c7ddb",
+    "sanitized_size": 340840,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v3/SOURCE.json"
+  },
+  {
+    "path": "adaptive-map-native-v3/OWNED_SOURCE.json",
+    "original_sha256": "5aecf8572a243b56beeb7d291cb3c1598d0f00893ac6ffec70c175b9f34ff94a",
+    "original_size": 1189,
+    "sanitized_sha256": "5aecf8572a243b56beeb7d291cb3c1598d0f00893ac6ffec70c175b9f34ff94a",
+    "sanitized_size": 1189,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v3/OWNED_SOURCE.json"
+  },
+  {
+    "path": "adaptive-map-native-v3/run.py",
+    "original_sha256": "b58ab8c9fb6fc66c6e5ebe4b3ccbf806b5695c5a39d25818b554150653ac2b16",
+    "original_size": 3344,
+    "sanitized_sha256": "b58ab8c9fb6fc66c6e5ebe4b3ccbf806b5695c5a39d25818b554150653ac2b16",
+    "sanitized_size": 3344,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v3/run.py"
+  },
+  {
+    "path": "adaptive-map-native-v3/check.log",
+    "original_sha256": "df7268814658ad15ee6e325a1151779e58ab3bedbdecee7999eeba95a1b22685",
+    "original_size": 18424,
+    "sanitized_sha256": "bec92ddcd2b1f818e76302a785b8d880bfec039e1c5896d43f49e5fc20358f04",
+    "sanitized_size": 18136,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v3/check.log"
+  },
+  {
+    "path": "adaptive-map-native-v4/CONFIG.json",
+    "original_sha256": "a8b99a606d21077ec2087954d6058e1b48856fd5e8be2bb89d5a6ca6a29a9925",
+    "original_size": 3941,
+    "sanitized_sha256": "b0e80b15b1bc5eb7123c482f69d93ee8d08602d3e8236a3c7d94d491a91a058c",
+    "sanitized_size": 3761,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v4/CONFIG.json"
+  },
+  {
+    "path": "adaptive-map-native-v4/RESULT.json",
+    "original_sha256": "684385d0cc9d657ca4b0b5263097429c3f26c6daa9d82cc5ee73579be61b9f13",
+    "original_size": 1559,
+    "sanitized_sha256": "4bb63a4c8ce1461e701f0149bf2171aefb8dcd0879bc9c4caa4abfda6b00379f",
+    "sanitized_size": 1487,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v4/RESULT.json"
+  },
+  {
+    "path": "adaptive-map-native-v4/SOURCE.json",
+    "original_sha256": "56164152abd041d5e05eb12a65e4ade0b1a711e0922444a886f45dfbead140f2",
+    "original_size": 340840,
+    "sanitized_sha256": "56164152abd041d5e05eb12a65e4ade0b1a711e0922444a886f45dfbead140f2",
+    "sanitized_size": 340840,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v4/SOURCE.json"
+  },
+  {
+    "path": "adaptive-map-native-v4/OWNED_SOURCE.json",
+    "original_sha256": "e177431bd15d85a0d623fdc03a26bd2685c293959c61275c25a1337b1a69aad6",
+    "original_size": 1189,
+    "sanitized_sha256": "e177431bd15d85a0d623fdc03a26bd2685c293959c61275c25a1337b1a69aad6",
+    "sanitized_size": 1189,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v4/OWNED_SOURCE.json"
+  },
+  {
+    "path": "adaptive-map-native-v4/run.py",
+    "original_sha256": "657540bdd4d2fa832f43a113b52cb994afbeddba64efdb8e874d8c053ae54b65",
+    "original_size": 3344,
+    "sanitized_sha256": "657540bdd4d2fa832f43a113b52cb994afbeddba64efdb8e874d8c053ae54b65",
+    "sanitized_size": 3344,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v4/run.py"
+  },
+  {
+    "path": "adaptive-map-native-v4/check.log",
+    "original_sha256": "48e1d0b6ab8e197bd17666d49c2e41545333cc3f349a01f83caac0e54bcda3aa",
+    "original_size": 17509,
+    "sanitized_sha256": "84b41d001617701cba91c75b205dcf4b27a76f18ad84f599c24d2972e589152a",
+    "sanitized_size": 17257,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v4/check.log"
+  },
+  {
+    "path": "adaptive-map-native-v4/DIAGNOSTIC_SOURCE.json",
+    "original_sha256": "a924c19b6ee53b7003d118f72aaae356fd637333037f2f72a8e8e0e5f84a6628",
+    "original_size": 341242,
+    "sanitized_sha256": "a924c19b6ee53b7003d118f72aaae356fd637333037f2f72a8e8e0e5f84a6628",
+    "sanitized_size": 341242,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v4/DIAGNOSTIC_SOURCE.json"
+  },
+  {
+    "path": "adaptive-map-native-v4/DIAGNOSTIC_ASSOCIATION.json",
+    "original_sha256": "4a67a5cf18fa8d5d8fda7b7228a40f75bea3c173747e9af0da7ac88e107e5add",
+    "original_size": 1251,
+    "sanitized_sha256": "4a67a5cf18fa8d5d8fda7b7228a40f75bea3c173747e9af0da7ac88e107e5add",
+    "sanitized_size": 1251,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v4/DIAGNOSTIC_ASSOCIATION.json"
+  },
+  {
+    "path": "adaptive-map-native-v4/OWNED_SOURCE.patch",
+    "original_sha256": "f7e801eb5c61e7ea78e6459a95a48fd589f6c87f059b6937eff6eb55d350d2ac",
+    "original_size": 71005,
+    "sanitized_sha256": "f7e801eb5c61e7ea78e6459a95a48fd589f6c87f059b6937eff6eb55d350d2ac",
+    "sanitized_size": 71005,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v4/OWNED_SOURCE.patch"
+  },
+  {
+    "path": "adaptive-map-native-v4/SOURCE_SCOPE.json",
+    "original_sha256": "7e083286e089774504062f68c83e59dde5bbd2ad7ac4732ae5c7109e1dd0f1c5",
+    "original_size": 1859,
+    "sanitized_sha256": "7e083286e089774504062f68c83e59dde5bbd2ad7ac4732ae5c7109e1dd0f1c5",
+    "sanitized_size": 1859,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v4/SOURCE_SCOPE.json"
+  },
+  {
+    "path": "adaptive-map-native-v4/INHERITED_NUMERICAL_SOURCE_MATCH.json",
+    "original_sha256": "d2286cf97d0371e3195b83027ecb47f04b5bb9e5a372c082a681a33b51fb9309",
+    "original_size": 595,
+    "sanitized_sha256": "d2286cf97d0371e3195b83027ecb47f04b5bb9e5a372c082a681a33b51fb9309",
+    "sanitized_size": 595,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-native-v4/INHERITED_NUMERICAL_SOURCE_MATCH.json"
+  },
+  {
+    "path": "adaptive-map-diagnostic-build-v5/CONFIG.json",
+    "original_sha256": "9829f68ca4951a15b45a410760d70be8b0af262c5454bc9f4bb4826aeb3d2445",
+    "original_size": 3695,
+    "sanitized_sha256": "dc37ced9f902d02208380dbe73dca9031aba55fc275ef258f4287593f35bf064",
+    "sanitized_size": 3506,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-diagnostic-build-v5/CONFIG.json"
+  },
+  {
+    "path": "adaptive-map-diagnostic-build-v5/RESULT.json",
+    "original_sha256": "8937f2ba1f93b989d9aa2276a5b9725e7970e02066b621ecfd40fa677535966a",
+    "original_size": 1099,
+    "sanitized_sha256": "ba2d55a8cdc9c81e3c748295fc54b6bc239544aafec39b8f28f8e1a04a49e800",
+    "sanitized_size": 1063,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-diagnostic-build-v5/RESULT.json"
+  },
+  {
+    "path": "adaptive-map-diagnostic-build-v5/SOURCE.json",
+    "original_sha256": "56164152abd041d5e05eb12a65e4ade0b1a711e0922444a886f45dfbead140f2",
+    "original_size": 340840,
+    "sanitized_sha256": "56164152abd041d5e05eb12a65e4ade0b1a711e0922444a886f45dfbead140f2",
+    "sanitized_size": 340840,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-diagnostic-build-v5/SOURCE.json"
+  },
+  {
+    "path": "adaptive-map-diagnostic-build-v5/OWNED_SOURCE.json",
+    "original_sha256": "e177431bd15d85a0d623fdc03a26bd2685c293959c61275c25a1337b1a69aad6",
+    "original_size": 1189,
+    "sanitized_sha256": "e177431bd15d85a0d623fdc03a26bd2685c293959c61275c25a1337b1a69aad6",
+    "sanitized_size": 1189,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-diagnostic-build-v5/OWNED_SOURCE.json"
+  },
+  {
+    "path": "adaptive-map-diagnostic-build-v5/run.py",
+    "original_sha256": "daf03d1bd0b6e9810a0def60c49767c9c32965bbbbdbcbeceaa186ab9fbde48f",
+    "original_size": 3354,
+    "sanitized_sha256": "daf03d1bd0b6e9810a0def60c49767c9c32965bbbbdbcbeceaa186ab9fbde48f",
+    "sanitized_size": 3354,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-diagnostic-build-v5/run.py"
+  },
+  {
+    "path": "adaptive-map-diagnostic-build-v5/check.log",
+    "original_sha256": "be98ea38564b9bd4c3c75b788e4fa6bba202abc73995ad0d69d97c5d7eea12ba",
+    "original_size": 8070,
+    "sanitized_sha256": "489c4ae27c729087e99a04e05c88b351addf698cd52ebc9699803c3aaac2f229",
+    "sanitized_size": 7962,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-diagnostic-build-v5/check.log"
+  },
+  {
+    "path": "adaptive-map-diagnostic-build-v5/DIAGNOSTIC_SOURCE.json",
+    "original_sha256": "a924c19b6ee53b7003d118f72aaae356fd637333037f2f72a8e8e0e5f84a6628",
+    "original_size": 341242,
+    "sanitized_sha256": "a924c19b6ee53b7003d118f72aaae356fd637333037f2f72a8e8e0e5f84a6628",
+    "sanitized_size": 341242,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-diagnostic-build-v5/DIAGNOSTIC_SOURCE.json"
+  },
+  {
+    "path": "adaptive-map-diagnostic-build-v5/DIAGNOSTIC_ASSOCIATION.json",
+    "original_sha256": "4a67a5cf18fa8d5d8fda7b7228a40f75bea3c173747e9af0da7ac88e107e5add",
+    "original_size": 1251,
+    "sanitized_sha256": "4a67a5cf18fa8d5d8fda7b7228a40f75bea3c173747e9af0da7ac88e107e5add",
+    "sanitized_size": 1251,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-diagnostic-build-v5/DIAGNOSTIC_ASSOCIATION.json"
+  },
+  {
+    "path": "adaptive-map-diagnostic-build-v5/BINARY.json",
+    "original_sha256": "de83b4f3eab1d2ac86983678ec59549a14af4214e646112109f001d4698f8742",
+    "original_size": 1133,
+    "sanitized_sha256": "3e8c5653a779bcd40b9a0280fcee78194aa23bc4bf25b97809037abb150dfa85",
+    "sanitized_size": 1016,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-diagnostic-build-v5/BINARY.json"
+  },
+  {
+    "path": "adaptive-map-gate-v6/CONFIG.json",
+    "original_sha256": "31a7957223ec05901b138eab7001c1502fed01bc31c4ef995aae125795454d61",
+    "original_size": 3250,
+    "sanitized_sha256": "4e4f55c35d688aeca26dca52884a05ea631c48dd903c6368e41275f334111d3a",
+    "sanitized_size": 3106,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-gate-v6/CONFIG.json"
+  },
+  {
+    "path": "adaptive-map-gate-v6/RESULT.json",
+    "original_sha256": "43e63e3e5034720cff0fe023f2c53ddc235dc95490704c18b2afff957fefc8b9",
+    "original_size": 962,
+    "sanitized_sha256": "e223de0219e6b4a717905bc339a9f8815f53d5f715a293da70ce8951a978736b",
+    "sanitized_size": 926,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-gate-v6/RESULT.json"
+  },
+  {
+    "path": "adaptive-map-gate-v6/SOURCE.json",
+    "original_sha256": "56164152abd041d5e05eb12a65e4ade0b1a711e0922444a886f45dfbead140f2",
+    "original_size": 340840,
+    "sanitized_sha256": "56164152abd041d5e05eb12a65e4ade0b1a711e0922444a886f45dfbead140f2",
+    "sanitized_size": 340840,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-gate-v6/SOURCE.json"
+  },
+  {
+    "path": "adaptive-map-gate-v6/OWNED_SOURCE.json",
+    "original_sha256": "e177431bd15d85a0d623fdc03a26bd2685c293959c61275c25a1337b1a69aad6",
+    "original_size": 1189,
+    "sanitized_sha256": "e177431bd15d85a0d623fdc03a26bd2685c293959c61275c25a1337b1a69aad6",
+    "sanitized_size": 1189,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-gate-v6/OWNED_SOURCE.json"
+  },
+  {
+    "path": "adaptive-map-gate-v6/run.py",
+    "original_sha256": "52e7a2ed7bc62d8ccb38ba409bfea4b602f942d05e0ede0f42851333d1207229",
+    "original_size": 3342,
+    "sanitized_sha256": "52e7a2ed7bc62d8ccb38ba409bfea4b602f942d05e0ede0f42851333d1207229",
+    "sanitized_size": 3342,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-gate-v6/run.py"
+  },
+  {
+    "path": "adaptive-map-gate-v6/check.log",
+    "original_sha256": "4a4e978a7ea8a8888610f507537a9dde9f045ff53e8eb3d24d00ef0bb928565f",
+    "original_size": 1799922,
+    "sanitized_sha256": "2ef155518520e8427507fda4d2565f835dfc9d399bd7804435e02bfe1cb48f99",
+    "sanitized_size": 1799706,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-gate-v6/check.log"
+  },
+  {
+    "path": "adaptive-map-gate-v6/SCOPE_QUALIFICATION.json",
+    "original_sha256": "19311730cc57a351f7696bc0f45fcc7a08733c14e746ea37876da3d9d747455e",
+    "original_size": 514,
+    "sanitized_sha256": "19311730cc57a351f7696bc0f45fcc7a08733c14e746ea37876da3d9d747455e",
+    "sanitized_size": 514,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-gate-v6/SCOPE_QUALIFICATION.json"
+  },
+  {
+    "path": "adaptive-map-gate-v6/PRELAUNCH/two-full-reservations-refusal.json",
+    "original_sha256": "4d2db9ccfd2f31b3a715f9480cb8f2a3d2f829619e17543a71b9e241696fc5be",
+    "original_size": 116,
+    "sanitized_sha256": "4d2db9ccfd2f31b3a715f9480cb8f2a3d2f829619e17543a71b9e241696fc5be",
+    "sanitized_size": 116,
+    "original_custody": ".local/athena-joint-stream/full-learning-control/adaptive-map-gate-v6/PRELAUNCH/two-full-reservations-refusal.json"
+  }
+]

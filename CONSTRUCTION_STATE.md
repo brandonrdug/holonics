@@ -1150,3 +1150,15 @@ arm/horizon establishes no exact threshold, distribution, setup-free adoption or
 speedup. Folded storage stays larger (at1024:6611vs936bits). Logical in-memory cold costs,
 decoder/copy/ingress work and inclusive process timing are explicit in [the record](research/records/2026-10-14_THE_REOPENING_HORIZON_PAYS_FOR_ITS_COMPLETE_BOUNDARY_WORK.md).
 No production owner, old validation receipt or general capacity/default grade changed.
+
+**October15 adaptive installed receiving map.** Exact56164152 nine-path local response
+automatically re-expresses genuine positive raw-null Map carry at its own codec, with
+least landing plus at most one original-metric-derived extra cell. Complete final raw
+Delta/material budget and original issued comparison/ring/grain/carrier/shape/clock are
+admitted before one common publication; refused refinement keeps the coarse native law
+and its older requested-only bound. Helper4/response22/public3 and final-source Gate77
+pass in explicit partitions, with failed stages retained. Cold controls use a declared
+zero codec, not historical Fixed installation. Diagnostic APIs and matched63to64 are
+separate empirical scope, with no useful/argmax/score/certificate/World/GPU/general cost
+claim. See [the record](research/records/2026-10-15_THE_RECEIVING_MAP_REFINES_ITS_ATTAINED_CARRY_AT_ITS_ACTUAL_LOCAL_METRIC.md)
+and [canonical association](research/records/receipts/2026-10-15-adaptive-map-canonical-integration/README.md).

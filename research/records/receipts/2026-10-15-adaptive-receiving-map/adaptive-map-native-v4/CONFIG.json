@@ -1,0 +1,73 @@
+{
+  "base": "5c0409af2ae15b76f05487bab3aeec4daadae132",
+  "source": "[CANONICAL]/.local/athena-joint-stream/full-learning-control/adaptive-map-native-v4/source",
+  "diagnostic_source": "[CANONICAL]/.local/athena-joint-stream/full-learning-control/adaptive-map-native-v4/diagnostic-source",
+  "source_manifest_sha256": "56164152abd041d5e05eb12a65e4ade0b1a711e0922444a886f45dfbead140f2",
+  "diagnostic_source_manifest_sha256": "a924c19b6ee53b7003d118f72aaae356fd637333037f2f72a8e8e0e5f84a6628",
+  "owned_paths": [
+    "crates/holonics/src/hnn/constitution/coarsening.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs",
+    "crates/holonics/src/hnn/constitution/response.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs",
+    "crates/holonics/src/hnn/reference/local_response/receiving_mesh_admission.rs",
+    "crates/holonics/tests/receiving_mesh_refinement.rs",
+    "crates/holonics/src/hnn/reference/local_response.rs",
+    "crates/holonics/src/hnn/reference/consolidation.rs"
+  ],
+  "target": "[CANONICAL]/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target",
+  "threads": 2,
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "reservation_bytes": 4294967296,
+  "address_space_bytes": 8589934592,
+  "concurrency_admission": {
+    "including_own_bytes": 4294967296,
+    "actual_other_native_demand_bytes": 0,
+    "evidence": "consumer no CPU reserved; component no job; fold-cost reservation released; our v2 terminal. Root directs reconcile stale reservations; no user process touched."
+  },
+  "deadline_seconds": 180,
+  "projection": "Fixed provisional180s for changed bounded controls + instrumented example build. Largest own previous numerical build+14controls59895567374ns/2571364KiB; prior same-sized own3150492KiB supports4GiB resident with8GiB perchildAS. Existing original-observer shadow compile24944370467ns separately; new numerical bound/public controls are unmeasured bounded-law work. No full trajectory/campaign/device runtime. Target is owned warm cache, no generic compile-speed claim. Three production commands then changed-source diagnostic example build are serial dependencies in ONE lease. Diagnostic runtime separately60s under consumer, not run by this job. No limit raise.",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "commands": [
+    {
+      "cwd": "[CANONICAL]/.local/athena-joint-stream/full-learning-control/adaptive-map-native-v4/source",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "receiving_mesh_refinement",
+        "--",
+        "--test-threads=2",
+        "--nocapture"
+      ]
+    },
+    {
+      "cwd": "[CANONICAL]/.local/athena-joint-stream/full-learning-control/adaptive-map-native-v4/diagnostic-source",
+      "argv": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--example",
+        "adaptive_saved_map_consumer"
+      ]
+    }
+  ],
+  "correction": "V3 response22PASS/integration2PASS1FAIL preserved. V4 ONLY helper commentary about bound-derived exponent and integration consumed-Pending discard now precise UnknownHandle assertion; no production arithmetic/guard change. Cold part remained unexecuted in v3 and must execute here. Prior helper4 and response22 inherit exact unchanged numerical bodies, not replayed. SameCPU2/4GiB/AS8GiB/180s guard; newpublic3 and previously unbuilt diagnostic example. No limits raised."
+}

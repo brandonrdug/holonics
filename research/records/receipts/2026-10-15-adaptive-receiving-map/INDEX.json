@@ -1,0 +1,227 @@
+[
+  {
+    "path": "ORIGINAL_BINDINGS.json",
+    "size": 17182,
+    "sha256": "231be89aa38a83989c6337deaa4faa100373a92f0ea296c153f21fb923eba2e6"
+  },
+  {
+    "path": "README.md",
+    "size": 4597,
+    "sha256": "d766f68ca6ce85be021d58a8f85035bbf8e5a7a26d7b0c2c01dc7af002687394"
+  },
+  {
+    "path": "REVIEW_SCOPE.json",
+    "size": 2964,
+    "sha256": "930c0d61ccf8a323834b2ddd6afbb379f989ad5bd011f6928b0d4e1df0053832"
+  },
+  {
+    "path": "VERIFIED_SOURCE.json",
+    "size": 340840,
+    "sha256": "56164152abd041d5e05eb12a65e4ade0b1a711e0922444a886f45dfbead140f2"
+  },
+  {
+    "path": "adaptive-map-diagnostic-build-v5/BINARY.json",
+    "size": 1016,
+    "sha256": "3e8c5653a779bcd40b9a0280fcee78194aa23bc4bf25b97809037abb150dfa85"
+  },
+  {
+    "path": "adaptive-map-diagnostic-build-v5/CONFIG.json",
+    "size": 3506,
+    "sha256": "dc37ced9f902d02208380dbe73dca9031aba55fc275ef258f4287593f35bf064"
+  },
+  {
+    "path": "adaptive-map-diagnostic-build-v5/DIAGNOSTIC_ASSOCIATION.json",
+    "size": 1251,
+    "sha256": "4a67a5cf18fa8d5d8fda7b7228a40f75bea3c173747e9af0da7ac88e107e5add"
+  },
+  {
+    "path": "adaptive-map-diagnostic-build-v5/DIAGNOSTIC_SOURCE.json",
+    "size": 341242,
+    "sha256": "a924c19b6ee53b7003d118f72aaae356fd637333037f2f72a8e8e0e5f84a6628"
+  },
+  {
+    "path": "adaptive-map-diagnostic-build-v5/OWNED_SOURCE.json",
+    "size": 1189,
+    "sha256": "e177431bd15d85a0d623fdc03a26bd2685c293959c61275c25a1337b1a69aad6"
+  },
+  {
+    "path": "adaptive-map-diagnostic-build-v5/RESULT.json",
+    "size": 1063,
+    "sha256": "ba2d55a8cdc9c81e3c748295fc54b6bc239544aafec39b8f28f8e1a04a49e800"
+  },
+  {
+    "path": "adaptive-map-diagnostic-build-v5/SOURCE.json",
+    "size": 340840,
+    "sha256": "56164152abd041d5e05eb12a65e4ade0b1a711e0922444a886f45dfbead140f2"
+  },
+  {
+    "path": "adaptive-map-diagnostic-build-v5/check.log",
+    "size": 7962,
+    "sha256": "489c4ae27c729087e99a04e05c88b351addf698cd52ebc9699803c3aaac2f229"
+  },
+  {
+    "path": "adaptive-map-diagnostic-build-v5/run.py",
+    "size": 3354,
+    "sha256": "daf03d1bd0b6e9810a0def60c49767c9c32965bbbbdbcbeceaa186ab9fbde48f"
+  },
+  {
+    "path": "adaptive-map-gate-v6/CONFIG.json",
+    "size": 3106,
+    "sha256": "4e4f55c35d688aeca26dca52884a05ea631c48dd903c6368e41275f334111d3a"
+  },
+  {
+    "path": "adaptive-map-gate-v6/OWNED_SOURCE.json",
+    "size": 1189,
+    "sha256": "e177431bd15d85a0d623fdc03a26bd2685c293959c61275c25a1337b1a69aad6"
+  },
+  {
+    "path": "adaptive-map-gate-v6/PRELAUNCH/two-full-reservations-refusal.json",
+    "size": 116,
+    "sha256": "4d2db9ccfd2f31b3a715f9480cb8f2a3d2f829619e17543a71b9e241696fc5be"
+  },
+  {
+    "path": "adaptive-map-gate-v6/RESULT.json",
+    "size": 926,
+    "sha256": "e223de0219e6b4a717905bc339a9f8815f53d5f715a293da70ce8951a978736b"
+  },
+  {
+    "path": "adaptive-map-gate-v6/SCOPE_QUALIFICATION.json",
+    "size": 514,
+    "sha256": "19311730cc57a351f7696bc0f45fcc7a08733c14e746ea37876da3d9d747455e"
+  },
+  {
+    "path": "adaptive-map-gate-v6/SOURCE.json",
+    "size": 340840,
+    "sha256": "56164152abd041d5e05eb12a65e4ade0b1a711e0922444a886f45dfbead140f2"
+  },
+  {
+    "path": "adaptive-map-gate-v6/check.log",
+    "size": 1799706,
+    "sha256": "2ef155518520e8427507fda4d2565f835dfc9d399bd7804435e02bfe1cb48f99"
+  },
+  {
+    "path": "adaptive-map-gate-v6/run.py",
+    "size": 3342,
+    "sha256": "52e7a2ed7bc62d8ccb38ba409bfea4b602f942d05e0ede0f42851333d1207229"
+  },
+  {
+    "path": "adaptive-map-native-v2/CONFIG.json",
+    "size": 3797,
+    "sha256": "2d6810059d80820670047c8ebde43040017fc7f64b1f93b8dd259d1fc277a06a"
+  },
+  {
+    "path": "adaptive-map-native-v2/OWNED_SOURCE.json",
+    "size": 1189,
+    "sha256": "0c4dd7b8673fd4c5a3908a69bf04ef53a12c30494c0a3ddd452bc6ecb93767e6"
+  },
+  {
+    "path": "adaptive-map-native-v2/PRELAUNCH/headroom-refusal-1.json",
+    "size": 116,
+    "sha256": "061ea5f4aeac27a16f010f9f26c8583742066e4ae776c160272def5f990cbc1a"
+  },
+  {
+    "path": "adaptive-map-native-v2/RESULT.json",
+    "size": 1562,
+    "sha256": "1d5d2dfa70859146f98fbccd38fe1fad4acffa64819bc8303681f6dbe7dc2f87"
+  },
+  {
+    "path": "adaptive-map-native-v2/SOURCE.json",
+    "size": 340840,
+    "sha256": "ca3495a0d9c6f96b4a542a8775aee9a7d73d2a2d386d471cf24b9956c3a90325"
+  },
+  {
+    "path": "adaptive-map-native-v2/check.log",
+    "size": 18140,
+    "sha256": "ab1dcdbeaf0e8377073debcc435be10cd8b3f577ecdd612b4bb9f0de584ea1fa"
+  },
+  {
+    "path": "adaptive-map-native-v2/run.py",
+    "size": 3344,
+    "sha256": "7f5334294c0c52beb6742389ae493afa11a923da6a82d6d859abc1b184f6c950"
+  },
+  {
+    "path": "adaptive-map-native-v3/CONFIG.json",
+    "size": 4248,
+    "sha256": "b38447b9708d13f3dbcb09082a7c32d261e7b7b8b7670a33ae7bd3dd489e25f4"
+  },
+  {
+    "path": "adaptive-map-native-v3/OWNED_SOURCE.json",
+    "size": 1189,
+    "sha256": "5aecf8572a243b56beeb7d291cb3c1598d0f00893ac6ffec70c175b9f34ff94a"
+  },
+  {
+    "path": "adaptive-map-native-v3/RESULT.json",
+    "size": 1540,
+    "sha256": "035a111709c6ad340d543cf392317e76fd61e02986cb4e3242c3218aa1da89a5"
+  },
+  {
+    "path": "adaptive-map-native-v3/SOURCE.json",
+    "size": 340840,
+    "sha256": "35d7625dda7bf949a25ab3afcbb6c6c79853a13ac3aa517a825fe4da330c7ddb"
+  },
+  {
+    "path": "adaptive-map-native-v3/check.log",
+    "size": 18136,
+    "sha256": "bec92ddcd2b1f818e76302a785b8d880bfec039e1c5896d43f49e5fc20358f04"
+  },
+  {
+    "path": "adaptive-map-native-v3/run.py",
+    "size": 3344,
+    "sha256": "b58ab8c9fb6fc66c6e5ebe4b3ccbf806b5695c5a39d25818b554150653ac2b16"
+  },
+  {
+    "path": "adaptive-map-native-v4/CONFIG.json",
+    "size": 3761,
+    "sha256": "b0e80b15b1bc5eb7123c482f69d93ee8d08602d3e8236a3c7d94d491a91a058c"
+  },
+  {
+    "path": "adaptive-map-native-v4/DIAGNOSTIC_ASSOCIATION.json",
+    "size": 1251,
+    "sha256": "4a67a5cf18fa8d5d8fda7b7228a40f75bea3c173747e9af0da7ac88e107e5add"
+  },
+  {
+    "path": "adaptive-map-native-v4/DIAGNOSTIC_SOURCE.json",
+    "size": 341242,
+    "sha256": "a924c19b6ee53b7003d118f72aaae356fd637333037f2f72a8e8e0e5f84a6628"
+  },
+  {
+    "path": "adaptive-map-native-v4/INHERITED_NUMERICAL_SOURCE_MATCH.json",
+    "size": 595,
+    "sha256": "d2286cf97d0371e3195b83027ecb47f04b5bb9e5a372c082a681a33b51fb9309"
+  },
+  {
+    "path": "adaptive-map-native-v4/OWNED_SOURCE.json",
+    "size": 1189,
+    "sha256": "e177431bd15d85a0d623fdc03a26bd2685c293959c61275c25a1337b1a69aad6"
+  },
+  {
+    "path": "adaptive-map-native-v4/OWNED_SOURCE.patch",
+    "size": 71005,
+    "sha256": "f7e801eb5c61e7ea78e6459a95a48fd589f6c87f059b6937eff6eb55d350d2ac"
+  },
+  {
+    "path": "adaptive-map-native-v4/RESULT.json",
+    "size": 1487,
+    "sha256": "4bb63a4c8ce1461e701f0149bf2171aefb8dcd0879bc9c4caa4abfda6b00379f"
+  },
+  {
+    "path": "adaptive-map-native-v4/SOURCE.json",
+    "size": 340840,
+    "sha256": "56164152abd041d5e05eb12a65e4ade0b1a711e0922444a886f45dfbead140f2"
+  },
+  {
+    "path": "adaptive-map-native-v4/SOURCE_SCOPE.json",
+    "size": 1859,
+    "sha256": "7e083286e089774504062f68c83e59dde5bbd2ad7ac4732ae5c7109e1dd0f1c5"
+  },
+  {
+    "path": "adaptive-map-native-v4/check.log",
+    "size": 17257,
+    "sha256": "84b41d001617701cba91c75b205dcf4b27a76f18ad84f599c24d2972e589152a"
+  },
+  {
+    "path": "adaptive-map-native-v4/run.py",
+    "size": 3344,
+    "sha256": "657540bdd4d2fa832f43a113b52cb994afbeddba64efdb8e874d8c053ae54b65"
+  }
+]

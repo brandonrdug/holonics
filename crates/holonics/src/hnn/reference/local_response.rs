@@ -6,6 +6,8 @@
 
 use super::*;
 
+pub(super) mod receiving_mesh_admission;
+
 /// An aeon return whose first-law payload is explicit about its observation scope.
 pub type AeonReturnOf<B> = crate::receiver::reception::ValidatedReturn<
     CloseAeonOperation,
@@ -38,7 +40,11 @@ impl Reference {
             resident,
             staged,
             |theta, deposit, retained, _issuer, held| {
-                theta.respond_locally(deposit, retained, held, law)
+                let (next, reading) = theta.respond_locally(deposit, retained, held, law)?;
+                receiving_mesh_admission::admit(
+                    held.field(), theta, &next, deposit, retained, &reading,
+                )?;
+                Ok((next, reading))
             },
         )?;
         Ok(prepared.commit(audit))

@@ -6,6 +6,8 @@ use crate::hnn::port::Issuer;
 use crate::ratio::integer;
 
 mod full;
+mod adaptive;
+pub(in crate::hnn::constitution) use adaptive::{adaptive_map, adaptive_map_at, excursion_levels, AdaptiveMap};
 pub(in crate::hnn::constitution) use full::FullPrecisionEndpoint;
 pub(in crate::hnn::constitution) use full::FIXED_TAIL;
 

@@ -1,0 +1,138 @@
+{
+  "status": "independently accepted exact ordinary/consolidation local module source/numerical/public/Gate evidence; canonical seal authorized",
+  "canonical_parent": "5c0409af2ae15b76f05487bab3aeec4daadae132",
+  "production_manifest_sha256": "56164152abd041d5e05eb12a65e4ade0b1a711e0922444a886f45dfbead140f2",
+  "public_source_build_inventory_entries": 1955,
+  "inventory_is_not_compiler_input_count": true,
+  "science_paths": [
+    "crates/holonics/src/hnn/constitution/coarsening.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs",
+    "crates/holonics/src/hnn/constitution/response.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs",
+    "crates/holonics/src/hnn/reference/local_response/receiving_mesh_admission.rs",
+    "crates/holonics/tests/receiving_mesh_refinement.rs",
+    "crates/holonics/src/hnn/reference/local_response.rs",
+    "crates/holonics/src/hnn/reference/consolidation.rs"
+  ],
+  "science_hashes": {
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "32553c00fb922d6acab13807c0cadd4ad2289e5824566dc4244da39977855ac1",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": "0c945adc35caa5d7cdbe9566a5d37553ff89b189bc1fe68dc4c4214e856b8b78",
+    "crates/holonics/src/hnn/constitution/response.rs": "d13b2b057869a4ba5d8ea163a93cfb6aa8638c75fe4d3f6baf5569ec1a192981",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs": "081e98782dd395a202d8077e0d3c44a3353a704b64a303ef37783c7bad9586c7",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs": "2b4d04dfab370a44781d58451861673a26329d1444f2c5ac007a367c7bfd0cc4",
+    "crates/holonics/src/hnn/reference/local_response/receiving_mesh_admission.rs": "5002c74851b3da837d0185ac36246cfc0dd8af0b1828569c1b351d0d0ce63763",
+    "crates/holonics/tests/receiving_mesh_refinement.rs": "3aa734520ecb94599da369b8a7539b7ee5008a904e34436acb98fbf031e644cb",
+    "crates/holonics/src/hnn/reference/local_response.rs": "3256777e9b6fe58d8c51df486d93f3eebb6023fef1fb6a04caeaca262d2502b2",
+    "crates/holonics/src/hnn/reference/consolidation.rs": "77a99e5455b43fa6fb566c4470e6abb072c8034a098558ae530f573cf2011b02"
+  },
+  "source_patch_sha256": "f7e801eb5c61e7ea78e6459a95a48fd589f6c87f059b6937eff6eb55d350d2ac",
+  "all_unowned_inventory_Git_blobs_match_parent": true,
+  "original_packet_INDEX": "a5870ebac872f9bb9a4508127408a7f54ceb4543f4ecf094463e81e4b0da3388",
+  "original_payloads": 45,
+  "scope": "automatic eligible installed receiving-Map local response; least strict carry landing plus at most one sufficient metric-derived finer cell, both from same post-native law/stroke; exact W+r/live-stroke conservation and actual full raw endpoint/original prepared metric/material budget admission",
+  "fallback": "refused remesh preserves complete coarse native law/carry/codec/stroke; coarse fallback keeps older requested-only excursion grade, not new full-Delta certificate",
+  "publication": "both ordinary/consolidation pure adapters bind same immutable comparison/reached ring/grain/carrier/shape/sole locus clock/full carry/raw displacement before one PreparedLocalResponsePublication; no new sample or observation permission",
+  "cold": "declared zero-map codec public fixture validates actual local publication/finer codec persistence/foreign-stage and wrong-grain refusal; not actual Fixed-installation history",
+  "partitioned_validation": {
+    "map_helper": {
+      "pass": 4,
+      "receipt": "adaptive-map-native-v2",
+      "association": "only comments differ in final helper; exact numerical bodies preserved"
+    },
+    "local_response": {
+      "pass": 22,
+      "receipt": "adaptive-map-native-v3",
+      "association": "full response owner byte-equal finalv4"
+    },
+    "public_consumer": {
+      "pass": 3,
+      "receipt": "adaptive-map-native-v4",
+      "association": "actual publication/cold/foreign-stage/wrong-grain; declared zero-map codec, no Fixed-installation history claim"
+    }
+  },
+  "same_final_production_Gate": {
+    "workspace_alltargets": true,
+    "guard_lints": true,
+    "doctests": 77,
+    "wall_ns": 100996392586,
+    "peak_child_resident_KiB": 1747800
+  },
+  "original_bindings": {
+    "adaptive-map-native-v2": {
+      "original_log_sha256": "5c55b1a85b077a687601fbeb7998821266174d736742db7d0e21aa574baf213c",
+      "public_log_sha256": "ab1dcdbeaf0e8377073debcc435be10cd8b3f577ecdd612b4bb9f0de584ea1fa",
+      "original_result_sha256": "a4ccb9b82665ed8a9338e577e57a96a33d97708497759852fb3e5fee04ccb99a"
+    },
+    "adaptive-map-native-v3": {
+      "original_log_sha256": "df7268814658ad15ee6e325a1151779e58ab3bedbdecee7999eeba95a1b22685",
+      "public_log_sha256": "bec92ddcd2b1f818e76302a785b8d880bfec039e1c5896d43f49e5fc20358f04",
+      "original_result_sha256": "6b9b186870b5b0bf5667bb0fb8569e5d0f23d7c0f05ce10e6ec2b58506cacc8a"
+    },
+    "adaptive-map-native-v4": {
+      "original_log_sha256": "48e1d0b6ab8e197bd17666d49c2e41545333cc3f349a01f83caac0e54bcda3aa",
+      "public_log_sha256": "84b41d001617701cba91c75b205dcf4b27a76f18ad84f599c24d2972e589152a",
+      "original_result_sha256": "684385d0cc9d657ca4b0b5263097429c3f26c6daa9d82cc5ee73579be61b9f13"
+    },
+    "adaptive-map-gate-v6": {
+      "original_log_sha256": "4a4e978a7ea8a8888610f507537a9dde9f045ff53e8eb3d24d00ef0bb928565f",
+      "public_log_sha256": "2ef155518520e8427507fda4d2565f835dfc9d399bd7804435e02bfe1cb48f99",
+      "original_result_sha256": "43e63e3e5034720cff0fe023f2c53ddc235dc95490704c18b2afff957fefc8b9"
+    }
+  },
+  "failures_preserved": "v2 helper4 PASS then20responsePASS/2newfixtureFAIL; v3 response22PASS then2publicPASS/1consumed-handleFAIL; v4 public3PASS then diagnostic cached-artifact build101; v5 same diagnostic source builds via explicit identity remap; no failed terminal relabeled",
+  "diagnostic_six_paths_excluded": {
+    "crates/holonics/examples/adaptive_saved_map_consumer.rs": {
+      "production": null,
+      "diagnostic": "bedb2a17ce7241a112192589562bb790a88b0671c96a6dbfe2da6c6c0197cde2"
+    },
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs": {
+      "production": "081e98782dd395a202d8077e0d3c44a3353a704b64a303ef37783c7bad9586c7",
+      "diagnostic": "ee0f253bfbda8d792652ec35b38c71124574b1baa52462c8f4c6034315db4b9c"
+    },
+    "crates/holonics/src/hnn/constitution/response/adaptive_observer.rs": {
+      "production": null,
+      "diagnostic": "9a16ee6a1e985dee5f42a3a695fb919efdddf031be25cc5b690daab558be9333"
+    },
+    "crates/holonics/src/hnn/constitution/response.rs": {
+      "production": "d13b2b057869a4ba5d8ea163a93cfb6aa8638c75fe4d3f6baf5569ec1a192981",
+      "diagnostic": "e0adabba22e9005324fe175ae1ed96e1ecde08a4e0d0bf6341aa83176cb278c7"
+    },
+    "crates/holonics/src/hnn/reference/adaptive_mesh_observer.rs": {
+      "production": null,
+      "diagnostic": "a9d9947f06d143a4f2f64ea39d6cd14013fdac65d41abc35309371a67ccf680e"
+    },
+    "crates/holonics/src/hnn/reference.rs": {
+      "production": "b8baf3e755e013845b250f005dfdfea36fdd4aae79f2b84dc23de634b7659cf3",
+      "diagnostic": "560e40cb5e89d8d3a9527c4ea3e1e7be60f0f09ef4d0bb375c5d2ce0daf8ccb7"
+    }
+  },
+  "diagnostic_binary_custody_sha256": "cafd8fbf043987a023d31c237fcffdb7e04acfe8fd2b874b95452eaf18e6f980",
+  "diagnostic_grade": "post-build source association only; no matched63-to64 runtime/empirical result or diagnostic API installed in canonical",
+  "stale_scope_qualification": "original Gate runner RESULT says noGate yet; actual completed Gate command/log/qualification bind77; original metadata remains immutable",
+  "resource": "fixed180s/CPU2, measured2^32-byte resident reservation and2^33-byte per-child AS guard; headroom refusals unstarted, target reuse explicit, no cap/deadline raise",
+  "timer_extent": "original wall_ns evaluates before final source/diagnostic/log binding and RESULT/reservation emission; tails unmeasured, not full process/agent or speed grade",
+  "record_original_sha256": "c9cf5c29141d426c3e2b79b29e958ff39988b0aec0fb298a59b3d7fb1383cd08",
+  "atlas_original_sha256": "21a533b1e319b27b79b9742171a824df5c8ad259ef9e5ffb74128bb14b732b08",
+  "exclusions": [
+    "actual historical64/current later Faces until own runtime receipt",
+    "native-v7 no-codec argmax repair",
+    "useful output",
+    "whole-library or current unrelated working union",
+    "recorded/World/GPU or new certificate/finite-ray authority",
+    "generic cost or sustained performance"
+  ],
+  "no_new_run_build_Gate_runtime_routing_or_push_cleanup": true,
+  "no_private_checkpoint_input_generated_output_or_raw63to64_log_opened": true,
+  "independent_final_acceptance": {
+    "production_manifest": "56164152abd041d5e05eb12a65e4ade0b1a711e0922444a886f45dfbead140f2",
+    "inventory_entries": 1955,
+    "inventory_is_not_compile_count": true,
+    "packet_INDEX": "a5870ebac872f9bb9a4508127408a7f54ceb4543f4ecf094463e81e4b0da3388",
+    "owned_paths": 9,
+    "payloads": 45,
+    "conditions": "closed in declared ordinary/consolidation LOCAL response scope",
+    "saved63to64_runtime": "separate empirical scope, not prerequisite or graded here",
+    "reviewer_no_builds_runs_edits": true
+  }
+}

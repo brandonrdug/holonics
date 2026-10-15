@@ -1,0 +1,26 @@
+{
+  "crates/holonics/examples/adaptive_saved_map_consumer.rs": {
+    "production": null,
+    "diagnostic": "bedb2a17ce7241a112192589562bb790a88b0671c96a6dbfe2da6c6c0197cde2"
+  },
+  "crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs": {
+    "production": "081e98782dd395a202d8077e0d3c44a3353a704b64a303ef37783c7bad9586c7",
+    "diagnostic": "ee0f253bfbda8d792652ec35b38c71124574b1baa52462c8f4c6034315db4b9c"
+  },
+  "crates/holonics/src/hnn/constitution/response/adaptive_observer.rs": {
+    "production": null,
+    "diagnostic": "9a16ee6a1e985dee5f42a3a695fb919efdddf031be25cc5b690daab558be9333"
+  },
+  "crates/holonics/src/hnn/constitution/response.rs": {
+    "production": "d13b2b057869a4ba5d8ea163a93cfb6aa8638c75fe4d3f6baf5569ec1a192981",
+    "diagnostic": "e0adabba22e9005324fe175ae1ed96e1ecde08a4e0d0bf6341aa83176cb278c7"
+  },
+  "crates/holonics/src/hnn/reference/adaptive_mesh_observer.rs": {
+    "production": null,
+    "diagnostic": "a9d9947f06d143a4f2f64ea39d6cd14013fdac65d41abc35309371a67ccf680e"
+  },
+  "crates/holonics/src/hnn/reference.rs": {
+    "production": "b8baf3e755e013845b250f005dfdfea36fdd4aae79f2b84dc23de634b7659cf3",
+    "diagnostic": "560e40cb5e89d8d3a9527c4ea3e1e7be60f0f09ef4d0bb375c5d2ce0daf8ccb7"
+  }
+}

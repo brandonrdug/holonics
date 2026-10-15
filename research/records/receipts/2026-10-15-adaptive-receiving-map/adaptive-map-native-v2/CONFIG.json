@@ -1,0 +1,102 @@
+{
+  "base": "5c0409af2ae15b76f05487bab3aeec4daadae132",
+  "source": "[CANONICAL]/.local/athena-joint-stream/full-learning-control/adaptive-map-native-v2/source",
+  "diagnostic_source": "[CANONICAL]/.local/athena-joint-stream/full-learning-control/adaptive-map-consumer-v1/source",
+  "source_manifest_sha256": "ca3495a0d9c6f96b4a542a8775aee9a7d73d2a2d386d471cf24b9956c3a90325",
+  "diagnostic_source_manifest_sha256": "9c844545a33a60bc6273270a52be232efcdc7d1b977fac5788e5517f7b284218",
+  "owned_paths": [
+    "crates/holonics/src/hnn/constitution/coarsening.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs",
+    "crates/holonics/src/hnn/constitution/response.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs",
+    "crates/holonics/src/hnn/reference/local_response/receiving_mesh_admission.rs",
+    "crates/holonics/tests/receiving_mesh_refinement.rs",
+    "crates/holonics/src/hnn/reference/local_response.rs",
+    "crates/holonics/src/hnn/reference/consolidation.rs"
+  ],
+  "target": "[CANONICAL]/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target",
+  "threads": 2,
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "reservation_bytes": 4294967296,
+  "address_space_bytes": 8589934592,
+  "concurrency_admission": {
+    "including_own_bytes": 8589934592
+  },
+  "deadline_seconds": 180,
+  "projection": "Fixed provisional180s for changed bounded controls + instrumented example build. Largest own previous numerical build+14controls59895567374ns/2571364KiB; prior same-sized own3150492KiB supports4GiB resident with8GiB perchildAS. Existing original-observer shadow compile24944370467ns separately; new numerical bound/public controls are unmeasured bounded-law work. No full trajectory/campaign/device runtime. Target is owned warm cache, no generic compile-speed claim. Three production commands then changed-source diagnostic example build are serial dependencies in ONE lease. Diagnostic runtime separately60s under consumer, not run by this job. No limit raise.",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "commands": [
+    {
+      "cwd": "[CANONICAL]/.local/athena-joint-stream/full-learning-control/adaptive-map-native-v2/source",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "constitution::coarsening::action::adaptive::tests",
+        "--",
+        "--test-threads=2",
+        "--nocapture"
+      ]
+    },
+    {
+      "cwd": "[CANONICAL]/.local/athena-joint-stream/full-learning-control/adaptive-map-native-v2/source",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "constitution::response::tests",
+        "--",
+        "--test-threads=2",
+        "--nocapture"
+      ]
+    },
+    {
+      "cwd": "[CANONICAL]/.local/athena-joint-stream/full-learning-control/adaptive-map-native-v2/source",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "receiving_mesh_refinement",
+        "--",
+        "--test-threads=2",
+        "--nocapture"
+      ]
+    },
+    {
+      "cwd": "[CANONICAL]/.local/athena-joint-stream/full-learning-control/adaptive-map-consumer-v1/source",
+      "argv": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--example",
+        "adaptive_saved_map_consumer"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+use super::*;
+
+fn law(mesh: Lattice) -> NormalLaw {
+    let mut law = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(4, 2).unwrap(), 0);
+    law.map_codec = Some(MapCodec {
+        mesh,
+        grain: 16,
+        rows: 4,
+        columns: 2,
+    });
+    law
+}
+
+#[test]
+fn adaptive_map_keeps_signed_cells_full_carry_and_live_native_stroke() {
+    for remainder in [rat(-1, 2), rat(-1, 4), rat(1, 4), rat(1, 37)] {
+        let mut old = law(Lattice::new(0));
+        old.map_carry.0.insert(0, remainder);
+        old.map_carry.0.insert(3, rat(-1, 113)); // a distinct idle coordinate is preserved
+        let mut stroke = BudgetedCarry::new(Lattice::new(9), 17);
+        stroke
+            .staged
+            .insert((Carrier::Map, 0), (Rat::zero(), BigInt::from(-3)));
+        stroke
+            .staged
+            .insert((Carrier::Gram, 1), (rat(1, 1024), BigInt::from(5)));
+        stroke.moved = true;
+        let before = (old.clone(), stroke.clone());
+        let next = adaptive_map(&old, &stroke).unwrap().unwrap();
+        assert_eq!((old.clone(), stroke.clone()), before);
+        assert!(next.to.unit() / integer(2) < next.largest);
+        if next.levels > 0 {
+            assert!(next.to.unit() >= next.largest);
+        }
+        assert_eq!(next.stroke.clock(), 17);
+        assert_eq!(next.stroke.lattice(), Lattice::new(9));
+        assert_eq!(
+            next.stroke.staged[&(Carrier::Gram, 1)],
+            stroke.staged[&(Carrier::Gram, 1)]
+        );
+        assert_eq!(next.stroke.released(), stroke.released());
+        assert_eq!(
+            (
+                &next.law.gram,
+                &next.law.gram_carry,
+                &next.law.chart,
+                &next.law.located,
+                &next.law.phase
+            ),
+            (
+                &old.gram,
+                &old.gram_carry,
+                &old.chart,
+                &old.located,
+                &old.phase
+            )
+        );
+        assert_eq!(next.law.map_codec.unwrap().grain, 16);
+        let half = next.to.unit() / integer(2);
+        for i in 0..old.map.entries().len() {
+            assert_eq!(
+                &next.law.map.entries()[i] + next.law.map_carry.at(i),
+                &old.map.entries()[i] + old.map_carry.at(i)
+            );
+            assert!(next.law.map_carry.at(i) >= -&half && next.law.map_carry.at(i) < half);
+            let previous = stroke
+                .staged
+                .get(&(Carrier::Map, i))
+                .map_or_else(BigInt::zero, |(_, q)| q.clone());
+            let current = next
+                .stroke
+                .staged
+                .get(&(Carrier::Map, i))
+                .map_or_else(BigInt::zero, |(_, q)| q.clone());
+            assert_eq!(
+                Rat::new(current, next.to.scale()),
+                Rat::new(previous, next.from.scale()) + &next.law.map.entries()[i]
+                    - &old.map.entries()[i]
+            );
+        }
+        assert_ne!(
+            next.law.map.apply(&[Rat::one(), Rat::zero()]).unwrap(),
+            old.map.apply(&[Rat::one(), Rat::zero()]).unwrap()
+        );
+    }
+}
+
+#[test]
+fn adaptive_map_does_not_wake_zero_carry_or_accept_foreign_extent_or_release_mode() {
+    let zero = law(Lattice::new(0));
+    let stroke = BudgetedCarry::new(Lattice::new(4), 3);
+    assert!(adaptive_map(&zero, &stroke).unwrap().is_none());
+    let mut invalid = zero.clone();
+    invalid.map_carry.0.insert(99, rat(1, 7));
+    assert!(adaptive_map(&invalid, &stroke).is_err());
+    invalid = zero.clone();
+    invalid.map_carry.0.insert(0, rat(1, 2)); // excluded upper tie
+    assert!(adaptive_map(&invalid, &stroke).is_err());
+    invalid = zero;
+    invalid.map_carry.0.insert(0, rat(1, 7));
+    let mut wrong = stroke.clone();
+    wrong
+        .staged
+        .insert((Carrier::Map, 0), (rat(1, 100), BigInt::zero()));
+    let before = (invalid.clone(), wrong.clone());
+    assert!(adaptive_map(&invalid, &wrong).is_err());
+    assert_eq!((invalid, wrong), before);
+}
+
+#[test]
+fn adaptive_map_reexpresses_the_actual_moved_prior_once_without_changing_its_statistics() {
+    let mesh = Lattice::new(0);
+    let rule = ChartRule::new(mesh, 16);
+    let mut old = law(mesh);
+    old.chart = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(4, 2).unwrap(), 1).chart;
+    old.gram = vec![vec![integer(2), Rat::zero()], vec![Rat::zero(), integer(2)]];
+    old.located = Some(LocatedPrior::from_parts(
+        1,
+        Rat::zero(),
+        Rat::one(),
+        Rat::one(),
+        std::array::from_fn(|_| Rat::zero()),
+    ));
+    old.map_carry.0.insert(0, rat(1, 64));
+    let mut stroke = BudgetedCarry::new(mesh, 11);
+    let (native, prior) = old.moved_prior(&rule, &mut stroke).unwrap().unwrap();
+    assert_eq!((prior.from, prior.to, prior.held), (1, 0, None));
+    assert_eq!(native.map_carry.at(0), rat(1, 32));
+    let next = adaptive_map(&native, &stroke).unwrap().unwrap();
+    assert_eq!(
+        (
+            &next.law.gram,
+            &next.law.chart,
+            &next.law.located,
+            &next.law.phase
+        ),
+        (&native.gram, &native.chart, &native.located, &native.phase)
+    );
+    for i in 0..old.map.entries().len() {
+        assert_eq!(
+            &next.law.map.entries()[i] + next.law.map_carry.at(i),
+            integer(2) * (&old.map.entries()[i] + old.map_carry.at(i))
+        );
+    }
+    assert_eq!(next.stroke.clock(), 11);
+}
+
+#[test]
+fn metric_derived_cell_is_finite_and_includes_the_complete_old_total() {
+    let mut native = law(Lattice::new(0));
+    for (i, sign) in [(0, 1), (2, -1), (4, 1), (6, -1)] {
+        native.map_carry.0.insert(i, integer(sign) * rat(2, 5));
+    }
+    let original = native.map.clone();
+    let metric = vec![
+        vec![rat(17, 16), Rat::zero()],
+        vec![Rat::zero(), Rat::one()],
+    ];
+    let stroke = BudgetedCarry::new(Lattice::new(7), 4);
+    let first = adaptive_map(&native, &stroke).unwrap().unwrap();
+    let (first_q, _, _) =
+        crate::hnn::constitution::response::local_map_metric(&original, &first.law.map, &metric)
+            .unwrap();
+    assert_eq!(first_q, rat(17, 16));
+    let (levels, total_q, _, _) = excursion_levels(&native, &original, &metric, &Rat::one())
+        .unwrap()
+        .unwrap();
+    assert_eq!(total_q, rat(17, 25));
+    assert!(levels > first.levels);
+    let next = adaptive_map_at(&native, &stroke, levels).unwrap().unwrap();
+    let (q, _, _) =
+        crate::hnn::constitution::response::local_map_metric(&original, &next.law.map, &metric)
+            .unwrap();
+    assert!(q <= Rat::one());
+    for i in 0..original.entries().len() {
+        assert_eq!(
+            &next.law.map.entries()[i] + next.law.map_carry.at(i),
+            native.map_carry.at(i)
+        );
+    }
+    assert!(
+        excursion_levels(&native, &original, &metric, &rat(1, 2))
+            .unwrap()
+            .is_none()
+    );
+}

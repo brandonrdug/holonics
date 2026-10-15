@@ -1,0 +1,18 @@
+{
+  "path": "[CANONICAL]/.local/athena-joint-stream/full-learning-control/adaptive-map-diagnostic-build-v5/CUSTODY/adaptive_saved_map_consumer",
+  "original_postbuild_path": "[CANONICAL]/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target/debug/examples/adaptive_saved_map_consumer",
+  "sha256": "cafd8fbf043987a023d31c237fcffdb7e04acfe8fd2b874b95452eaf18e6f980",
+  "size": 32669512,
+  "source_sha256": "a924c19b6ee53b7003d118f72aaae356fd637333037f2f72a8e8e0e5f84a6628",
+  "compiler_environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0",
+    "RUSTFLAGS": "--remap-path-prefix=[CANONICAL]/.local/athena-joint-stream/full-learning-control/adaptive-map-native-v4/diagnostic-source=[DIAGNOSTIC_BUILD_ROOT]"
+  },
+  "build_result_sha256": "8937f2ba1f93b989d9aa2276a5b9725e7970e02066b621ecfd40fa677535966a",
+  "at_launch_hash_not_claimed": true
+}
