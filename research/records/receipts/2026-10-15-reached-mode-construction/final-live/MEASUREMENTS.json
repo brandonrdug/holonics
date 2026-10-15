@@ -1,0 +1,223 @@
+{
+  "wall_ns": 122239066297,
+  "wall_factorization": [
+    [
+      31,
+      1
+    ],
+    [
+      14143,
+      1
+    ],
+    [
+      278809,
+      1
+    ]
+  ],
+  "peak_child_resident_KiB": 1846892,
+  "peak_factorization": [
+    [
+      2,
+      2
+    ],
+    [
+      37,
+      1
+    ],
+    [
+      12479,
+      1
+    ]
+  ],
+  "fixed_deadline_seconds": 180,
+  "measured_to_deadline_ratio": {
+    "numerator_ns": 122239066297,
+    "denominator_ns": 180000000000
+  },
+  "ordered_units": [
+    {
+      "unit": "four_public_native_controls",
+      "exit": 0,
+      "elapsed_ns": 29975840789,
+      "factorization": [
+        [
+          19,
+          1
+        ],
+        [
+          1423,
+          1
+        ],
+        [
+          1108697,
+          1
+        ]
+      ]
+    },
+    {
+      "unit": "same_consumer_build",
+      "exit": 0,
+      "elapsed_ns": 642553182,
+      "factorization": [
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          17,
+          1
+        ],
+        [
+          31,
+          1
+        ],
+        [
+          67,
+          1
+        ],
+        [
+          337,
+          1
+        ]
+      ]
+    },
+    {
+      "unit": "pure_native_codec_helper_build",
+      "exit": 0,
+      "elapsed_ns": 240029372,
+      "factorization": [
+        [
+          2,
+          2
+        ],
+        [
+          11,
+          1
+        ],
+        [
+          5455213,
+          1
+        ]
+      ]
+    },
+    {
+      "unit": "construction_create_two",
+      "exit": 0,
+      "elapsed_ns": 329486940,
+      "factorization": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          203387,
+          1
+        ]
+      ]
+    },
+    {
+      "unit": "exact_plain_native_projection",
+      "exit": 0,
+      "elapsed_ns": 8016857,
+      "factorization": [
+        [
+          23,
+          1
+        ],
+        [
+          348559,
+          1
+        ]
+      ]
+    },
+    {
+      "unit": "construction_resume_two_to_four",
+      "exit": 0,
+      "elapsed_ns": 378415160,
+      "factorization": [
+        [
+          2,
+          3
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          9460379,
+          1
+        ]
+      ]
+    },
+    {
+      "unit": "existing_plain_native_resume_two_to_four",
+      "exit": 0,
+      "elapsed_ns": 375001096,
+      "factorization": [
+        [
+          2,
+          3
+        ],
+        [
+          17,
+          1
+        ],
+        [
+          2757361,
+          1
+        ]
+      ]
+    },
+    {
+      "unit": "matched_whole_native_state_identity",
+      "exit": 0,
+      "elapsed_ns": 9848903,
+      "factorization": [
+        [
+          9848903,
+          1
+        ]
+      ]
+    },
+    {
+      "unit": "required_gate",
+      "exit": 0,
+      "elapsed_ns": 90176263120,
+      "factorization": [
+        [
+          2,
+          4
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          1127203289,
+          1
+        ]
+      ]
+    }
+  ],
+  "cpu_affinity": [
+    12,
+    13
+  ],
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "address_space_bytes": 8589934592,
+  "all_resources_released": true,
+  "no_performance_claim": true
+}

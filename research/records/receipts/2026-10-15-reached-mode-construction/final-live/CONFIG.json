@@ -1,0 +1,41 @@
+{
+  "source": "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/source",
+  "target": "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/target",
+  "source_manifest_sha256": "fa40722ab359118dd05c2dad378831edd99ecfa9635326b2075fa32d01c70681",
+  "source_file_count": 491,
+  "cpu_affinity": [
+    12,
+    13
+  ],
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "address_space_bytes": 8589934592,
+  "fixed_deadline_seconds": 180,
+  "policy": [
+    "--population",
+    "174596",
+    "--local-response",
+    "1",
+    "1",
+    "--retain-material-across-aeons",
+    "--generation-after-sections",
+    "4",
+    "--generation-every-sections",
+    "4",
+    "--generation-span-sections",
+    "4",
+    "--checkpoint-every-sections",
+    "2",
+    "--detail-every-sections",
+    "2"
+  ],
+  "scope": "Newly sealed canonical native8d001205 plus exact owned reachedport/construction/test and RELEASED realconsumer adapter2bf6a447; actual sameconsumer create2/resume2to4/currentnative codec parity plus required Gate. No responsebootstrap/CUDAproduction working edits, primarymodelread or physicalbirth.",
+  "projection": "Changed consuming source joins independently accepted newnative8d001205 to our released adapter. Prior workflow29603973818ns peak1809960KiB; samepinGate90491147429ns peak1779016KiB. Fixed180s TOTAL for same8units+requiredGate; CPU2[12,13]/4GiBresident/8GiBAS. No performanceclaim; primary CPU[8,9] remains disjoint.",
+  "helper_sha256": "832e1d1b14c22e9b3fbdf1e8154efbd176ef121283cd6e1f13379580f0c87420",
+  "inherited_native_dependencies": {
+    "canonical_base": "8d00120561fac24822fecc8d82264a1fa0222d30"
+  },
+  "original_baseline_caller_sha256": "8e835327eddf69c8492838cdb4b5736d831eea0d97e75921a3a1f5623e5df27f",
+  "derived_caller_sha256": "2bf6a4470a1a54dba124fc29f870328ac9e414acffaf4297774fbf5249e9fc2e",
+  "canonical_base": "8d00120561fac24822fecc8d82264a1fa0222d30"
+}

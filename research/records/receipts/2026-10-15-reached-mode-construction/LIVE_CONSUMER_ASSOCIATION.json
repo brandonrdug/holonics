@@ -1,0 +1,9 @@
+{
+  "live_preimage_sha256": "43ea72f9470c95afba2f25d47a0a885f5c9935de4107dd37d93068863161267b",
+  "live_proposed_sha256": "2bf6a4470a1a54dba124fc29f870328ac9e414acffaf4297774fbf5249e9fc2e",
+  "consumer_patch_sha256": "5e6173a8a5b8dd639b35ca418f55d3262743360d2c715746a41a32281964c6cb",
+  "frozen_original_baseline_sha256": "8e835327eddf69c8492838cdb4b5736d831eea0d97e75921a3a1f5623e5df27f",
+  "baseline_derived_consumer_sha256": "0e6918dc2f7212996de1cfe0f4f7980ef8e8d9cc75cef587d8abb84d6bbeb6e0",
+  "live_body_written": false,
+  "scope": "same atomiccheckpoint writer/header/cursor; explicit current nativeState/Construction mount; no learning/current/source policy or CUDA arithmetic hook changes"
+}

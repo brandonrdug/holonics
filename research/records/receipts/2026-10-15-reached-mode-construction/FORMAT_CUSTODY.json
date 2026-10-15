@@ -1,0 +1,223 @@
+{
+  "baseline_source_sha256": "8e835327eddf69c8492838cdb4b5736d831eea0d97e75921a3a1f5623e5df27f",
+  "live_before_sha256": "eb47cb5fe0292127d328116adee47500edc7cb24af5c0348aae00f7a414d3b11",
+  "repair_proposal_sha256": "43ea72f9470c95afba2f25d47a0a885f5c9935de4107dd37d93068863161267b",
+  "rustfmt_normalized_source_identical": true,
+  "normalized_source_sha256": "51f256fb7d6258a83885c72c737ab825732f5ee7b1e7dda20455ab3dfef99ce2",
+  "applied_hunks": 27,
+  "skipped_hunks": 3,
+  "changes": [
+    {
+      "baseline_lines": [
+        1360,
+        1366
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        1333,
+        1340
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        1275,
+        1318
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        1247,
+        1261
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        1195,
+        1244
+      ],
+      "action": "normalized-source proof refused; skipped"
+    },
+    {
+      "baseline_lines": [
+        1084,
+        1183
+      ],
+      "action": "changed context skipped"
+    },
+    {
+      "baseline_lines": [
+        1072,
+        1078
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        1052,
+        1058
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        1022,
+        1043
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        1012,
+        1019
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        982,
+        997
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        963,
+        970
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        932,
+        939
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        855,
+        862
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        813,
+        851
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        782,
+        788
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        722,
+        739
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        700,
+        709
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        680,
+        690
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        642,
+        670
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        628,
+        637
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        611,
+        626
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        572,
+        597
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        556,
+        566
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        487,
+        494
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        325,
+        366
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        314,
+        320
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        269,
+        312
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        95,
+        107
+      ],
+      "action": "proven format-only reverse"
+    },
+    {
+      "baseline_lines": [
+        4,
+        23
+      ],
+      "action": "changed context skipped"
+    }
+  ],
+  "applied_to_live": true,
+  "live_after_sha256": "43ea72f9470c95afba2f25d47a0a885f5c9935de4107dd37d93068863161267b"
+}

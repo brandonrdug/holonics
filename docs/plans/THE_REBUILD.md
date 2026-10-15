@@ -3186,3 +3186,5 @@ this closes the bounded lifecycle observation, not useful language or new cold e
 Native dynamics/deposition authority remain existing laws; preserve failed histories.
 
 The exact fifteen-path native adaptive-chart/contact/aeon-continuation join is closed at ea3e968c with focused consumers, same-source Gate77 and restored publication2049. The bounded source projection is accepted; optional CUDA and physical mode-birth work have separate owners and evidence. The declared32768 campaign is not completed by this receipt. [Native receipt](../../research/records/receipts/2026-10-15-native-adaptive-chart-continuation/README.md).
+
+The consumed reached-port/construction-continuation prerequisite is closed at fa40722a on native8d001205, with four controls, actual checkpoint create/resume parity and Gate77. Its acceptance stands independently of the remaining physical publisher; it supplies no physical-birth, unknown-dynamics, automatic-growth or GPU authority. [Receipt](../../research/records/receipts/2026-10-15-reached-mode-construction/README.md).

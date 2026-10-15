@@ -1,0 +1,77 @@
+--- a/crates/holonics/examples/athena_precision_stream.rs
++++ b/crates/holonics/examples/athena_precision_stream.rs
+@@ -7,7 +7,7 @@
+     ReceivingPrecisionProgress, ReceivingPrecisionScanBudget,
+ };
+ use holonics::hnn::constitution::response::LocalResponseLaw;
+-use holonics::hnn::constitution::{ContinuingState, Lattice, Locus, gamma_length, text_residue};
++use holonics::hnn::constitution::{Lattice, Locus, gamma_length, text_residue};
+ use holonics::hnn::constitution::{FactorGradient, LinearLocus};
+ use holonics::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
+ use holonics::hnn::field::{
+@@ -29,6 +29,9 @@
+ #[path = "athena_precision_stream/field.rs"]
+ mod declared_field;
+ pub use declared_field::field;
++#[path = "athena_precision_stream/construction_checkpoint.rs"]
++mod construction_checkpoint;
++use construction_checkpoint::NativeCheckpoint;
+ 
+ fn bits(bytes: &[u8]) -> Vec<usize> {
+     bytes
+@@ -332,7 +335,7 @@
+     decoded: Vec<u8>,
+     residue: Vec<usize>,
+     fragments: Vec<(usize, Vec<usize>)>,
+-    state: ContinuingState,
++    state: NativeCheckpoint,
+ }
+ 
+ fn source_binding(streams: &[(Vec<u8>, usize, usize)]) -> String {
+@@ -409,7 +412,7 @@
+ 
+ #[allow(
+     clippy::disallowed_methods,
+-    reason = "exterior checkpoint decoding delegates native state validation to ContinuingState and mount_continued"
++    reason = "exterior checkpoint decoding delegates to the explicit current native state or declared construction and their native mounts"
+ )]
+ fn load_boundary(
+     path: &str,
+@@ -507,7 +510,7 @@
+         decoded,
+         residue,
+         fragments,
+-        state: ContinuingState::from_text(native)?,
++        state: NativeCheckpoint::from_text(native)?,
+     })
+ }
+ 
+@@ -545,8 +548,8 @@
+         return Err("observer boundaries declare one same-source step and a later unentered seed".into());
+     }
+     let setup = Instant::now();
+-    let mut withheld = reference.mount_continued(field, &Current::at_rest(field), theta.clone(), &old.state)?;
+-    let mut learned = reference.mount_continued(field, &Current::at_rest(field), theta.clone(), &new.state)?;
++    let mut withheld = old.state.mount(reference, field, theta.clone())?;
++    let mut learned = new.state.mount(reference, field, theta.clone())?;
+     let withheld_moment = withheld.moments().next().ok_or("earlier source absent")?;
+     let learned_moment = learned.moments().next().ok_or("later source absent")?;
+     let seed = streams[old.stream].1 * u8::BITS as usize;
+@@ -808,7 +811,7 @@
+         .map(|path| load_boundary(path, &binding, withhold, adopt_local))
+         .transpose()?;
+     let mut resident = if let Some(saved) = &resumed {
+-        reference.mount_continued(&field, &Current::at_rest(&field), theta, &saved.state)?
++        saved.state.mount(&reference, &field, theta)?
+     } else {
+         reference.mount_with(&field, &Current::at_rest(&field), theta)?
+     };
+@@ -1324,7 +1327,7 @@
+             }
+             if boundary_due {
+             if let Some(path) = checkpoint_path {
+-                let state = resident.continuing_state(field.sources()[0])?;
++                let state = NativeCheckpoint::Construction(reference.continuing_construction(&resident, field.sources()[0])?);
+                 save_boundary(
+                     path,
+                     &BoundaryCheckpoint {

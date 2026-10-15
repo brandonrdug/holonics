@@ -1,0 +1,32 @@
+{
+  "canonical_base": "8d00120561fac24822fecc8d82264a1fa0222d30",
+  "source_manifest_sha256": "fa40722ab359118dd05c2dad378831edd99ecfa9635326b2075fa32d01c70681",
+  "source_file_count": 491,
+  "source_unchanged": true,
+  "delta_paths": [
+    "crates/holonics/examples/athena_precision_stream.rs",
+    "crates/holonics/examples/athena_precision_stream/construction_checkpoint.rs",
+    "crates/holonics/src/hnn/port.rs",
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/construction.rs",
+    "crates/holonics/src/hnn/reference/mode_birth.rs",
+    "crates/holonics/tests/reached_mode_construction.rs"
+  ],
+  "source_patch_sha256": "6e5b89bd7ffe108dc90882360fd0b9c34c6b92bdafcddf9aa97e0af94430aec6",
+  "live_caller_sha256": "2bf6a4470a1a54dba124fc29f870328ac9e414acffaf4297774fbf5249e9fc2e",
+  "binary_sha256": "51dab5a8d7cedcf16ed94cf379d7ea895d7098baf1e06b205adf466970b7e65d",
+  "raw_result_sha256": "ef6f2e21298fd67df7f7b0a9d067e1be796ac0ffa599696678c17f3425c59d14",
+  "raw_log_sha256": "d4169c17006c1b2c355f1b295a7218a4698fc97d4ebfbf8ebfbad20b22c5f81e",
+  "original_v1_index_sha256": "a1544a13a33b82a5b33fe9d1850ec7d5df23ce8eb45c0c6d0f8374c221a0ad11",
+  "native_owner_explicit_release": "fdf4fe8d23a64701a4417b0ffee0bdd1",
+  "live_adapter_applied": true,
+  "current_native_State_decoder_and_mount_retained": true,
+  "CUDA_hooks_preserved_but_no_GPU_execution": true,
+  "excluded_working_overlays": [
+    "native response/receiving-map bootstrap",
+    "CUDA crate current working edits",
+    "other owner consolidation tests/contact changes"
+  ],
+  "primary_checkpoint_read_or_modified": false,
+  "physical_birth_published": false
+}

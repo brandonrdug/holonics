@@ -4644,7 +4644,7 @@ pub fn compose(back: &WordReturn, comparison: &Comparison) -> Result<(Pullback, 
     )?;
     Ok((
         pullback,
-        deposit.requested(request).compared_under(comparison.witness()),
+        deposit.requested(request).compared_under(comparison.witness()).with_reached_opening(back),
     ))
 }
 
@@ -8004,6 +8004,10 @@ pub use observation::{ArrivedObservation, PendingContributionObservation};
 mod consolidation;
 mod folding;
 mod aeon_continuation;
+mod construction;
+mod mode_birth;
+pub use construction::ContinuingConstruction;
+pub use mode_birth::{ReachedModeClosure, ReachedModePort};
 pub use folding::BoundaryContinuation;
 pub use consolidation::ConsolidationContact;
 pub use local_response::{LocalResponseAudit, LocalResponseAuditRequest, LocalResponseAuditWork, LocalResponseReturn};

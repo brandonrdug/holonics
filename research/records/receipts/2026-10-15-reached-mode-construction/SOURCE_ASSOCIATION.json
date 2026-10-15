@@ -1,0 +1,33 @@
+{
+  "tested_base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "tested_manifest_sha256": "ba3670af61bca3277d99f2429ade52c0b151c3ef6e29168760a1c80855fc8650",
+  "compiler_fixture_inputs": 486,
+  "tested_patch_sha256": "6a59605b537be801adea3bbfea3410f69e53f6e5ca2ab35d618f776259e040a8",
+  "tested_delta_paths": [
+    "crates/holonics/examples/athena_precision_stream.rs",
+    "crates/holonics/examples/athena_precision_stream/construction_checkpoint.rs",
+    "crates/holonics/examples/athena_precision_stream/field.rs",
+    "crates/holonics/src/hnn/port.rs",
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/aeon_continuation.rs",
+    "crates/holonics/src/hnn/reference/construction.rs",
+    "crates/holonics/src/hnn/reference/mode_birth.rs",
+    "crates/holonics/tests/reached_mode_construction.rs"
+  ],
+  "inherited_native_dependencies": {
+    "crates/holonics/src/hnn/reference.rs": "3b6de2f2091035c4700a2adc8cd3402fbf5b2132d60b252f1a01bad211cccac5",
+    "crates/holonics/src/hnn/reference/aeon_continuation.rs": "d0cd6d5b09b058fdbbecb1e98275bfad1a42edebc7904713559c89356f1e24b0"
+  },
+  "tested_caller_sha256": "0e6918dc2f7212996de1cfe0f4f7980ef8e8d9cc75cef587d8abb84d6bbeb6e0",
+  "new_file_hashes": {
+    "crates/holonics/examples/athena_precision_stream/construction_checkpoint.rs": "26187d4220931f68e2fad451e833fe7a6f3db4f5c3763a7d5f1a96a0db39317c",
+    "crates/holonics/examples/athena_precision_stream/field.rs": "4979174228def6c3d89673bb8a3cb435529f2e893d8eb8d719ffc4568d549a30",
+    "crates/holonics/src/hnn/reference/aeon_continuation.rs": "d0cd6d5b09b058fdbbecb1e98275bfad1a42edebc7904713559c89356f1e24b0",
+    "crates/holonics/src/hnn/reference/construction.rs": "4264d19191b88a536aba7fb60544e0f95498381938240cd5abbb8f8c474e5ae7",
+    "crates/holonics/src/hnn/reference/mode_birth.rs": "4107cb77f5a3ab54e8abbdb87a60643e8fab7a44a9ab4164996d21a69d0874e9",
+    "crates/holonics/tests/reached_mode_construction.rs": "973bca608c9c9f80feee657849bdaa9a618880a8bed2b854a8509c1f56989ece"
+  },
+  "later_canonical_native_main": "8d00120561fac24822fecc8d82264a1fa0222d30",
+  "later_canonical_native_source_not_inherited_into_test_grade": true,
+  "private_checkpoints_or_raw_logs_published": false
+}

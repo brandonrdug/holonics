@@ -1,0 +1,345 @@
+{
+  "complete_reads": {
+    "native_controls": {
+      "wall_ns": 29304980193,
+      "peak_child_resident_KiB": 1699480,
+      "fixed_deadline_seconds": 180,
+      "factorization": {
+        "wall_ns": [
+          [
+            3,
+            1
+          ],
+          [
+            199,
+            1
+          ],
+          [
+            2617,
+            1
+          ],
+          [
+            18757,
+            1
+          ]
+        ],
+        "peak_child_resident_KiB": [
+          [
+            2,
+            3
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            42487,
+            1
+          ]
+        ],
+        "fixed_deadline_seconds": [
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            5,
+            1
+          ]
+        ]
+      },
+      "measured_to_deadline_ratio": {
+        "numerator_ns": 29304980193,
+        "denominator_ns": 180000000000
+      }
+    },
+    "same_consumer": {
+      "wall_ns": 29603973818,
+      "peak_child_resident_KiB": 1809960,
+      "fixed_deadline_seconds": 180,
+      "factorization": {
+        "wall_ns": [
+          [
+            2,
+            1
+          ],
+          [
+            313,
+            1
+          ],
+          [
+            443,
+            1
+          ],
+          [
+            106751,
+            1
+          ]
+        ],
+        "peak_child_resident_KiB": [
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            15083,
+            1
+          ]
+        ],
+        "fixed_deadline_seconds": [
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            5,
+            1
+          ]
+        ]
+      },
+      "measured_to_deadline_ratio": {
+        "numerator_ns": 29603973818,
+        "denominator_ns": 180000000000
+      },
+      "command_series": [
+        {
+          "unit": "four_public_native_controls",
+          "elapsed_ns": 27559093810,
+          "factorization": [
+            [
+              2,
+              1
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              23,
+              1
+            ],
+            [
+              373,
+              1
+            ],
+            [
+              321239,
+              1
+            ]
+          ],
+          "exit": 0
+        },
+        {
+          "unit": "same_consumer_build",
+          "elapsed_ns": 651597901,
+          "factorization": [
+            [
+              2017,
+              1
+            ],
+            [
+              323053,
+              1
+            ]
+          ],
+          "exit": 0
+        },
+        {
+          "unit": "pure_native_codec_helper_build",
+          "elapsed_ns": 224526476,
+          "factorization": [
+            [
+              2,
+              2
+            ],
+            [
+              56131619,
+              1
+            ]
+          ],
+          "exit": 0
+        },
+        {
+          "unit": "construction_create_two",
+          "elapsed_ns": 301976251,
+          "factorization": [
+            [
+              647,
+              1
+            ],
+            [
+              466733,
+              1
+            ]
+          ],
+          "exit": 0
+        },
+        {
+          "unit": "exact_plain_native_projection",
+          "elapsed_ns": 7844415,
+          "factorization": [
+            [
+              3,
+              1
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              522961,
+              1
+            ]
+          ],
+          "exit": 0
+        },
+        {
+          "unit": "construction_resume_two_to_four",
+          "elapsed_ns": 362596244,
+          "factorization": [
+            [
+              2,
+              2
+            ],
+            [
+              90649061,
+              1
+            ]
+          ],
+          "exit": 0
+        },
+        {
+          "unit": "existing_plain_native_resume_two_to_four",
+          "elapsed_ns": 363986150,
+          "factorization": [
+            [
+              2,
+              1
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              11,
+              2
+            ],
+            [
+              17,
+              1
+            ],
+            [
+              3539,
+              1
+            ]
+          ],
+          "exit": 0
+        },
+        {
+          "unit": "matched_whole_native_state_identity",
+          "elapsed_ns": 10336005,
+          "factorization": [
+            [
+              3,
+              5
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              47,
+              1
+            ],
+            [
+              181,
+              1
+            ]
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    "gate": {
+      "wall_ns": 90491147429,
+      "peak_child_resident_KiB": 1779016,
+      "fixed_deadline_seconds": 180,
+      "factorization": {
+        "wall_ns": [
+          [
+            2879,
+            1
+          ],
+          [
+            31431451,
+            1
+          ]
+        ],
+        "peak_child_resident_KiB": [
+          [
+            2,
+            3
+          ],
+          [
+            17,
+            1
+          ],
+          [
+            103,
+            1
+          ],
+          [
+            127,
+            1
+          ]
+        ],
+        "fixed_deadline_seconds": [
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            5,
+            1
+          ]
+        ]
+      },
+      "measured_to_deadline_ratio": {
+        "numerator_ns": 90491147429,
+        "denominator_ns": 180000000000
+      }
+    }
+  },
+  "cpu_overlap_qualification": "The same_consumer read briefly shared CPUs8,9 with primary after its owner announcement was read later; no timing or speed claim. Gate separately used CPU2[12,13].",
+  "gate_reservation_released": {
+    "status": "released",
+    "threads": 2,
+    "affinity": [
+      12,
+      13
+    ],
+    "reservation_bytes": 4294967296,
+    "address_space_bytes": 8589934592,
+    "available_bytes": 9793196032
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "source_manifest_sha256": "fa40722ab359118dd05c2dad378831edd99ecfa9635326b2075fa32d01c70681",
+  "config_sha256": "36e50e907a0e58fa51adddef84297cc28f2a2380220a10190b96dacfb7c0eb02",
+  "source_unchanged": true,
+  "commands": [
+    {
+      "unit": "four_public_native_controls",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "reached_mode_construction",
+        "--",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "elapsed_ns": 29975840789
+    },
+    {
+      "unit": "same_consumer_build",
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--example",
+        "athena_precision_stream"
+      ],
+      "exit": 0,
+      "elapsed_ns": 642553182
+    },
+    {
+      "unit": "pure_native_codec_helper_build",
+      "command": [
+        "rustc",
+        "--edition=2024",
+        "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/PROJECT_HELPER.rs",
+        "--extern",
+        "holonics=<workspace>/.local/athena-live-capacity-13807/construction-live-v2/target/debug/deps/libholonics-4efb9a09b22922ae.rlib",
+        "-L",
+        "dependency=<workspace>/.local/athena-live-capacity-13807/construction-live-v2/target/debug/deps",
+        "-o",
+        "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/project-helper"
+      ],
+      "exit": 0,
+      "elapsed_ns": 240029372
+    },
+    {
+      "unit": "construction_create_two",
+      "command": [
+        "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/target/debug/examples/athena_precision_stream",
+        "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/public-source.bin",
+        "1",
+        "4",
+        "--population",
+        "174596",
+        "--local-response",
+        "1",
+        "1",
+        "--retain-material-across-aeons",
+        "--generation-after-sections",
+        "4",
+        "--generation-every-sections",
+        "4",
+        "--generation-span-sections",
+        "4",
+        "--checkpoint-every-sections",
+        "2",
+        "--detail-every-sections",
+        "2",
+        "--checkpoint",
+        "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/construction-two.checkpoint",
+        "--stop-after-sections",
+        "2"
+      ],
+      "exit": 0,
+      "elapsed_ns": 329486940
+    },
+    {
+      "unit": "exact_plain_native_projection",
+      "command": [
+        "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/project-helper",
+        "project",
+        "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/construction-two.checkpoint",
+        "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/plain-two.checkpoint"
+      ],
+      "exit": 0,
+      "elapsed_ns": 8016857
+    },
+    {
+      "unit": "construction_resume_two_to_four",
+      "command": [
+        "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/target/debug/examples/athena_precision_stream",
+        "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/public-source.bin",
+        "1",
+        "4",
+        "--population",
+        "174596",
+        "--local-response",
+        "1",
+        "1",
+        "--retain-material-across-aeons",
+        "--generation-after-sections",
+        "4",
+        "--generation-every-sections",
+        "4",
+        "--generation-span-sections",
+        "4",
+        "--checkpoint-every-sections",
+        "2",
+        "--detail-every-sections",
+        "2",
+        "--checkpoint",
+        "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/construction-four.checkpoint",
+        "--stop-after-sections",
+        "4",
+        "--resume-checkpoint",
+        "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/construction-two.checkpoint"
+      ],
+      "exit": 0,
+      "elapsed_ns": 378415160
+    },
+    {
+      "unit": "existing_plain_native_resume_two_to_four",
+      "command": [
+        "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/target/debug/examples/athena_precision_stream",
+        "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/public-source.bin",
+        "1",
+        "4",
+        "--population",
+        "174596",
+        "--local-response",
+        "1",
+        "1",
+        "--retain-material-across-aeons",
+        "--generation-after-sections",
+        "4",
+        "--generation-every-sections",
+        "4",
+        "--generation-span-sections",
+        "4",
+        "--checkpoint-every-sections",
+        "2",
+        "--detail-every-sections",
+        "2",
+        "--checkpoint",
+        "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/plain-four.checkpoint",
+        "--stop-after-sections",
+        "4",
+        "--resume-checkpoint",
+        "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/plain-two.checkpoint"
+      ],
+      "exit": 0,
+      "elapsed_ns": 375001096
+    },
+    {
+      "unit": "matched_whole_native_state_identity",
+      "command": [
+        "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/project-helper",
+        "compare",
+        "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/construction-four.checkpoint",
+        "<workspace>/.local/athena-live-capacity-13807/construction-live-v2/plain-four.checkpoint"
+      ],
+      "exit": 0,
+      "elapsed_ns": 9848903
+    },
+    {
+      "unit": "required_gate",
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ],
+      "exit": 0,
+      "elapsed_ns": 90176263120
+    }
+  ],
+  "exit": 0,
+  "failure": null,
+  "wall_ns": 122239066297,
+  "peak_child_resident_KiB": 1846892,
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "scope": "Newly sealed canonical native8d001205 plus exact owned reachedport/construction/test and RELEASED realconsumer adapter2bf6a447; actual sameconsumer create2/resume2to4/currentnative codec parity plus required Gate. No responsebootstrap/CUDAproduction working edits, primarymodelread or physicalbirth.",
+  "log_sha256": "d4169c17006c1b2c355f1b295a7218a4698fc97d4ebfbf8ebfbad20b22c5f81e",
+  "binary_sha256": "51dab5a8d7cedcf16ed94cf379d7ea895d7098baf1e06b205adf466970b7e65d",
+  "private_checkpoints_not_published": true
+}

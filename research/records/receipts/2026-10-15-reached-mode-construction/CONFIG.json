@@ -1,0 +1,41 @@
+{
+  "source": "<workspace>/.local/athena-live-capacity-13807/construction-cli-v1/source",
+  "target": "<workspace>/.local/athena-live-capacity-13807/construction-cli-v1/target",
+  "source_manifest_sha256": "ba3670af61bca3277d99f2429ade52c0b151c3ef6e29168760a1c80855fc8650",
+  "source_file_count": 486,
+  "cpu_affinity": [
+    8,
+    9
+  ],
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "address_space_bytes": 8589934592,
+  "fixed_deadline_seconds": 180,
+  "policy": [
+    "--population",
+    "174596",
+    "--local-response",
+    "1",
+    "1",
+    "--retain-material-across-aeons",
+    "--generation-after-sections",
+    "4",
+    "--generation-every-sections",
+    "4",
+    "--generation-span-sections",
+    "4",
+    "--checkpoint-every-sections",
+    "2",
+    "--detail-every-sections",
+    "2"
+  ],
+  "scope": "Same original8e CPU consumer, exact fieldfactory, native wholeconstruction checkpoint create2 then matchedConstruction/plainNative resumes2to4; original mainmodel untouched. No modebirth policy, usefuloutput, GPU, BigIntQ/currentunion grade.",
+  "projection": "Prior newnative4controls29,205,493,640ns/RSS1,699,480KiB; original samefamily devexample25,523,015,242ns/RSS1,759,400KiB. Fixed180s for changedlibrary4controls+CLIbuild+smallhelper+one2unitcreate+two2unitresumes. NewCLIprotocol path unmeasured; no unit-rate speedclaim. CPU2/resident4GiB/AS8GiB, only ownpublic3byte source, no privateprimarycheckpoint read.",
+  "helper_sha256": "832e1d1b14c22e9b3fbdf1e8154efbd176ef121283cd6e1f13379580f0c87420",
+  "inherited_native_dependencies": {
+    "crates/holonics/src/hnn/reference.rs": "3b6de2f2091035c4700a2adc8cd3402fbf5b2132d60b252f1a01bad211cccac5",
+    "crates/holonics/src/hnn/reference/aeon_continuation.rs": "d0cd6d5b09b058fdbbecb1e98275bfad1a42edebc7904713559c89356f1e24b0"
+  },
+  "original_baseline_caller_sha256": "8e835327eddf69c8492838cdb4b5736d831eea0d97e75921a3a1f5623e5df27f",
+  "derived_caller_sha256": "0e6918dc2f7212996de1cfe0f4f7980ef8e8d9cc75cef587d8abb84d6bbeb6e0"
+}

@@ -1,0 +1,35 @@
+{
+  "canonical_parent": "8d00120561fac24822fecc8d82264a1fa0222d30",
+  "source_manifest_sha256": "fa40722ab359118dd05c2dad378831edd99ecfa9635326b2075fa32d01c70681",
+  "compiler_fixture_inputs": 491,
+  "native_paths": {
+    "crates/holonics/examples/athena_precision_stream.rs": "2bf6a4470a1a54dba124fc29f870328ac9e414acffaf4297774fbf5249e9fc2e",
+    "crates/holonics/examples/athena_precision_stream/construction_checkpoint.rs": "26187d4220931f68e2fad451e833fe7a6f3db4f5c3763a7d5f1a96a0db39317c",
+    "crates/holonics/src/hnn/port.rs": "eace8d26f6c81db4d08ea7c789ce21380a34b973a75d8d8b3bd5c2d560e3cef9",
+    "crates/holonics/src/hnn/reference.rs": "6aaf0e137b47361fa5d18a991b309431db99f6ea5ca683ed70bc163993a94efe",
+    "crates/holonics/src/hnn/reference/construction.rs": "4264d19191b88a536aba7fb60544e0f95498381938240cd5abbb8f8c474e5ae7",
+    "crates/holonics/src/hnn/reference/mode_birth.rs": "4107cb77f5a3ab54e8abbdb87a60643e8fab7a44a9ab4164996d21a69d0874e9",
+    "crates/holonics/tests/reached_mode_construction.rs": "973bca608c9c9f80feee657849bdaa9a618880a8bed2b854a8509c1f56989ece"
+  },
+  "source_patch_sha256": "6e5b89bd7ffe108dc90882360fd0b9c34c6b92bdafcddf9aa97e0af94430aec6",
+  "original_packet_INDEX_sha256": "cd50cffde24dc35204c9f306011b0eb4016fd9c2bdc77e4b4a2807f24285fcaa",
+  "final_live_INDEX_sha256": "4ae61ebc26df7ed2ceadfc6dba80a76960149f421e76237390553771bebe365b",
+  "scope": "actual issued opening covector, occurrence/material/staged binding, declared native transpose/Closure, immutable resonator declaration plus whole native continuation and consuming checkpoint adapter",
+  "execution": "four controls, real create2/current-native projection/two independent2-to4 resumes/whole native-state equality and same-source workspace/alltargets/lints/Gate77",
+  "historical_source_scope": "old ba3670/486 pin retained as history; final fa40722a/491 pin is exact canonical8d001205 plus7 paths",
+  "exclusions": [
+    "actual physical mode birth",
+    "unknown constitutive dynamics or automatic capacity growth",
+    "newer physical publication and response bootstrap",
+    "CUDA production/GPU",
+    "whole dirty working tree",
+    "useful output",
+    "performance"
+  ],
+  "preservation": "index-only frozen seven paths; protected working files snapshotted; private input/checkpoint bodies/raw logs/generated output are neither read nor published",
+  "new_validation_runs": false,
+  "push_or_cleanup": false,
+  "actual_reviewer_authored_terminal_acceptance_verified": true,
+  "actual_reviewer_report_sha256": "3f8ddaa5d1c9114b9e1eab343c305c2ffa0e1f39b2117df31a40ebc76971f357",
+  "direct_authored_acceptance_sha256": "1354c202b6a706b9f4f8031feb48e005194f2ef69df0a23c0899bb5d320efe72"
+}

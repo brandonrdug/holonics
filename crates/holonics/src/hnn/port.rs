@@ -873,6 +873,10 @@ pub struct Pullback {
 #[derive(Clone, Debug)]
 pub struct Deposit {
     commit: u64,
+    /// The original WordReturn's native opening coaction, retained only for
+    /// this issued staged comparison's admitted prospective port actions.
+    /// It is a bounded reached moment, not a replayable source/Word history.
+    reached_opening: Option<Vec<Vec<Rat>>>,
     linear: Vec<LinearStep>,
     factors: Vec<FactorStep>,
     landmarks: Vec<LandmarkStep>,
@@ -914,6 +918,7 @@ impl std::fmt::Debug for Producer {
 impl PartialEq for Deposit {
     fn eq(&self, other: &Self) -> bool {
         self.commit == other.commit
+            && self.reached_opening == other.reached_opening
             && self.linear == other.linear
             && self.factors == other.factors
             && self.landmarks == other.landmarks
@@ -937,6 +942,7 @@ impl Deposit {
     ) -> Self {
         Self {
             commit: producing.commit(),
+            reached_opening: None,
             linear,
             factors,
             landmarks: Vec::new(),
@@ -963,6 +969,7 @@ impl Deposit {
     ) -> Self {
         Self {
             commit: material.commit(),
+            reached_opening: None,
             linear,
             factors,
             landmarks: Vec::new(),
@@ -999,6 +1006,7 @@ impl Deposit {
             .collect();
         Self {
             commit: self.commit,
+            reached_opening: self.reached_opening.clone(),
             linear,
             factors,
             landmarks: Vec::new(),
@@ -1080,6 +1088,17 @@ impl Deposit {
     /// The pending handle whose loan's comparison composed it, when one did.
     pub fn requested_for(&self) -> Option<PendingId> {
         self.producer.request.as_ref().map(|request| request.pending)
+    }
+
+    /// Actual native ring-opening covectors of the original issued comparison.
+    /// A raw/unbound deposit carries none. Only checked compose installs these.
+    pub fn reached_opening(&self) -> Option<&[Vec<Rat>]> {
+        self.reached_opening.as_deref()
+    }
+
+    pub(crate) fn with_reached_opening(mut self, back: &WordReturn) -> Self {
+        self.reached_opening = Some(back.opening().to_vec());
+        self
     }
 
     /// Exact equality with the issued full request, including target encoding and chart.
@@ -1256,6 +1275,7 @@ impl Deposit {
             }
         });
         linear
+            .saturating_add(self.reached_opening.iter().flatten().flatten().map(bits).sum())
             .saturating_add(factors)
             .saturating_add(landmarks)
             .saturating_add(receiving)

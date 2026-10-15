@@ -1,0 +1,16 @@
+{
+  "canonical_base": "8d00120561fac24822fecc8d82264a1fa0222d30",
+  "source_patch_sha256": "6e5b89bd7ffe108dc90882360fd0b9c34c6b92bdafcddf9aa97e0af94430aec6",
+  "fuzz": 0,
+  "exit": 0,
+  "all_seven_final_blobs_reconstructed_exactly": true,
+  "hashes": {
+    "crates/holonics/examples/athena_precision_stream.rs": "2bf6a4470a1a54dba124fc29f870328ac9e414acffaf4297774fbf5249e9fc2e",
+    "crates/holonics/examples/athena_precision_stream/construction_checkpoint.rs": "26187d4220931f68e2fad451e833fe7a6f3db4f5c3763a7d5f1a96a0db39317c",
+    "crates/holonics/src/hnn/port.rs": "eace8d26f6c81db4d08ea7c789ce21380a34b973a75d8d8b3bd5c2d560e3cef9",
+    "crates/holonics/src/hnn/reference.rs": "6aaf0e137b47361fa5d18a991b309431db99f6ea5ca683ed70bc163993a94efe",
+    "crates/holonics/src/hnn/reference/construction.rs": "4264d19191b88a536aba7fb60544e0f95498381938240cd5abbb8f8c474e5ae7",
+    "crates/holonics/src/hnn/reference/mode_birth.rs": "4107cb77f5a3ab54e8abbdb87a60643e8fab7a44a9ab4164996d21a69d0874e9",
+    "crates/holonics/tests/reached_mode_construction.rs": "973bca608c9c9f80feee657849bdaa9a618880a8bed2b854a8509c1f56989ece"
+  }
+}

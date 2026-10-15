@@ -1,0 +1,20 @@
+{
+  "native_controls": {
+    "result_sha256": "0c520472274883a8c6fe0aa90bf681d0bad8093f72f9f53bca018b7c14b86815",
+    "source_manifest_sha256": "4053cfba64d1508297e8ca185c7ca9115c1abb6b0cba58f8d48d65bd12c3620c",
+    "log_sha256": "7c6a52f79e1dda2ffd727e56178acb178cc699cefc8b70b9856af51f4d1eadda",
+    "private_custody_label": "native-consumer-v3"
+  },
+  "same_consumer": {
+    "result_sha256": "7a83bf115ece1a61bf742fad6425334b83bc7e1e760015765d6e66c38de0335a",
+    "source_manifest_sha256": "ba3670af61bca3277d99f2429ade52c0b151c3ef6e29168760a1c80855fc8650",
+    "log_sha256": "e6368675151eeb043da2aa3767928bafecf706429323cbc90a4093b8cbfde912",
+    "private_custody_label": "construction-cli-v1"
+  },
+  "gate": {
+    "result_sha256": "010b73856407d064a8550b1567d9b5eeb48dbf47810d727ac0faab826d51dd77",
+    "source_manifest_sha256": "ba3670af61bca3277d99f2429ade52c0b151c3ef6e29168760a1c80855fc8650",
+    "log_sha256": "02c866f33871eb004490f69c6461630b33d5d16c76ceeb315e20ded6b9854c9a",
+    "private_custody_label": "construction-cli-v1"
+  }
+}

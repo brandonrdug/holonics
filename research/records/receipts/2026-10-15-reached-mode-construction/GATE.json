@@ -1,0 +1,10 @@
+{
+  "exit": 0,
+  "source_unchanged": true,
+  "source_manifest_sha256": "ba3670af61bca3277d99f2429ade52c0b151c3ef6e29168760a1c80855fc8650",
+  "wall_ns": 90491147429,
+  "peak_child_resident_KiB": 1779016,
+  "fixed_deadline_seconds": 180,
+  "projection": "Samefamily Gates measured87–112s. Fixed180s for workspace/alltargets,guardlints,all77doctests. Reuses exactpassed construction-cli-v1 isolatedtarget; CPU2[12,13],4GiBresident/8GiBAS. No speedclaim.",
+  "log_sha256": "02c866f33871eb004490f69c6461630b33d5d16c76ceeb315e20ded6b9854c9a"
+}

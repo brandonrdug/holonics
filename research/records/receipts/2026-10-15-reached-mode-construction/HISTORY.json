@@ -1,0 +1,12 @@
+[
+  {
+    "run": "native-consumer-v1",
+    "scope": "beforecompiler: older canonical field factory lacked population argument; no compiler or test ran",
+    "original_sha256": "87a4a4393de16263dccd1c584c9fbe820ae369a86a74883934e08ed8008a3ac3"
+  },
+  {
+    "run": "native-consumer-v2",
+    "scope": "compilefailure: redundant FieldMaterial/ConstitutionRead ambiguity; zero tests executed; only redundant imports removed",
+    "original_sha256": "04578a15c6afaa9eff55f0be1841637dc3555e09d962b8310748f0a0eb4982c8"
+  }
+]

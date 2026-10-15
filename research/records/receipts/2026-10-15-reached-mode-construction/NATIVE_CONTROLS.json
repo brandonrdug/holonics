@@ -1,0 +1,31 @@
+{
+  "source_manifest_sha256": "4053cfba64d1508297e8ca185c7ca9115c1abb6b0cba58f8d48d65bd12c3620c",
+  "config_sha256": "21a21d1283b0cc07a3e996f1fc7c7b91cd99ca122f14c2f4d010e720af45c137",
+  "source_unchanged": true,
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "reached_mode_construction",
+        "--",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "elapsed_ns": 29205493640
+    }
+  ],
+  "exit": 0,
+  "wall_ns": 29304980193,
+  "peak_child_resident_KiB": 1699480,
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "scope": "4 reached original port and whole native construction controls on exact shared current Athena Field factory. Library bounded source only; no livebirth or currentCLI/currentunion/BigIntQ/CUDA grade.",
+  "log_sha256": "7c6a52f79e1dda2ffd727e56178acb178cc699cefc8b70b9856af51f4d1eadda"
+}

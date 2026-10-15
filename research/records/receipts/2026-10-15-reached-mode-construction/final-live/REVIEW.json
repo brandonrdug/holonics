@@ -1,0 +1,14 @@
+{
+  "reviewer": "GPT-6 Luna independent bounded read-only review",
+  "source_manifest": "fa40722ab359118dd05c2dad378831edd99ecfa9635326b2075fa32d01c70681",
+  "source_file_count": 491,
+  "blocker": null,
+  "accepted_scope": "reached-port and construction persistence plus consuming caller; completed checkpoint creation, matched resume and native-state parity; required Gate source binding",
+  "excluded": [
+    "physical mode birth",
+    "native response bootstrap",
+    "CUDA production realization or GPU execution"
+  ],
+  "raw_checkpoint_bodies_read": false,
+  "source_or_binary_mutation_by_reviewer": false
+}

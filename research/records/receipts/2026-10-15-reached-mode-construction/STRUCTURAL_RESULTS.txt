@@ -1,0 +1,18 @@
+test actual_original_port_binds_native_candidate_transpose_and_existing_closure ... ok
+test construction_keeps_native_open_handle_guards_and_refuses_corruption_or_conflicting_bases ... ok
+test immutable_construction_restores_the_learned_whole_passage_and_later_actual_read ... ok
+test zero_reached_port_refuses_candidate_but_original_failure_still_deposits ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.25s
+unit four_public_native_controls exit=0 elapsed_ns=27559093810
+unit same_consumer_build exit=0 elapsed_ns=651597901
+unit pure_native_codec_helper_build exit=0 elapsed_ns=224526476
+unit construction_create_two exit=0 elapsed_ns=301976251
+unit exact_plain_native_projection exit=0 elapsed_ns=7844415
+unit construction_resume_two_to_four exit=0 elapsed_ns=362596244
+unit existing_plain_native_resume_two_to_four exit=0 elapsed_ns=363986150
+unit matched_whole_native_state_identity exit=0 elapsed_ns=10336005
+gate source-fixtures: ok
+gate check: ok (29360 ms)
+gate guard-lints: ok (31399 ms)
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.41s
+gate guard-doctests: ok (29600 ms)

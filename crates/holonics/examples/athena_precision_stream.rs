@@ -7,7 +7,7 @@ use holonics::hnn::constitution::coarsening::{
     ReceivingPrecisionProgress, ReceivingPrecisionScanBudget,
 };
 use holonics::hnn::constitution::response::LocalResponseLaw;
-use holonics::hnn::constitution::{ContinuingState, Lattice, Locus, gamma_length, text_residue};
+use holonics::hnn::constitution::{Lattice, Locus, gamma_length, text_residue};
 use holonics::hnn::constitution::{FactorGradient, LinearLocus};
 use holonics::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
 use holonics::hnn::field::{
@@ -29,6 +29,9 @@ use std::{env, fs, sync::Arc, time::Instant};
 #[path = "athena_precision_stream/field.rs"]
 mod declared_field;
 pub use declared_field::field;
+#[path = "athena_precision_stream/construction_checkpoint.rs"]
+mod construction_checkpoint;
+use construction_checkpoint::NativeCheckpoint;
 
 fn bits(bytes: &[u8]) -> Vec<usize> {
     bytes
@@ -50,21 +53,13 @@ fn packet(field: &Field, entrance: &DrivenEntrance, values: &[usize]) -> Encoded
 
 fn close(reference: &Reference, resident: &mut Resident) -> Result<(), HnnError> {
     let family = resident.admitted().to_vec();
-    println!(
-        "lifecycle event=aeon_close_begin commit={} state_bits={}",
-        resident.constitution().commit(),
-        resident.state_bits()
-    );
+    println!("lifecycle event=aeon_close_begin commit={} state_bits={}", resident.constitution().commit(), resident.state_bits());
     if resident.ledger().complete_balance().is_some() {
         reference.close_aeon(resident, &family)?;
     } else {
         reference.close_aeon_observed(resident, &family)?;
     }
-    println!(
-        "lifecycle event=aeon_close_complete commit={} state_bits={}",
-        resident.constitution().commit(),
-        resident.state_bits()
-    );
+    println!("lifecycle event=aeon_close_complete commit={} state_bits={}", resident.constitution().commit(), resident.state_bits());
     Ok(())
 }
 
@@ -232,96 +227,44 @@ fn keep_reading(
 // These are the issued comparison's own scored operands, read at its original
 // population. The copies below never become the resident's learned population.
 fn report_temporal_score(
-    role: &str,
-    unit: usize,
-    updates: usize,
-    material: &Constitution,
-    comparison: &CompareReturn,
-    ring: usize,
+    role: &str, unit: usize, updates: usize, material: &Constitution,
+    comparison: &CompareReturn, ring: usize,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let mut population = material
-        .population(ring)
-        .ok_or("missing scored population")?
-        .clone();
+    let mut population = material.population(ring).ok_or("missing scored population")?.clone();
     let mut model = Vec::new();
     let mut tree = Vec::new();
     for step in comparison.deposit.receiving() {
-        if step.ring != ring {
-            return Err("unexpected scored receiving ring".into());
-        }
+        if step.ring != ring { return Err("unexpected scored receiving ring".into()); }
         model.push(population.code_of(&step.faces())?);
-        tree.push(holonics::compression::landmark::context::code_length(
-            &step.tree,
-        )?);
+        tree.push(holonics::compression::landmark::context::code_length(&step.tree)?);
         population.receive(&step.faces())?;
     }
-    let combined: Vec<_> = comparison
-        .forward
-        .phases()
-        .iter()
-        .map(|p| p.code_length.clone())
-        .collect();
-    let phase: Vec<_> = comparison
-        .forward
-        .phases()
-        .iter()
-        .map(|p| p.excess.clone())
-        .collect();
-    println!(
-        "temporal_score role={} unit={} updates_before={} comparison_commit={} scored_stations={} model_series={:?} tree_series={:?} combined_series={:?} phase_excess_series={:?}",
-        role,
-        unit,
-        updates,
-        material.commit(),
-        model.len(),
-        model,
-        tree,
-        combined,
-        phase
-    );
+    let combined: Vec<_> = comparison.forward.phases().iter().map(|p| p.code_length.clone()).collect();
+    let phase: Vec<_> = comparison.forward.phases().iter().map(|p| p.excess.clone()).collect();
+    println!("temporal_score role={} unit={} updates_before={} comparison_commit={} scored_stations={} model_series={:?} tree_series={:?} combined_series={:?} phase_excess_series={:?}",
+        role, unit, updates, material.commit(), model.len(), model, tree, combined, phase);
     Ok(())
 }
 
 // A genuine continuation of the learned point, with no exterior target or
 // comparison supplied. Every released section enters the fork's own source.
 fn autonomous_continuation(
-    reference: &Reference,
-    parent: &Resident,
-    entrance: &DrivenEntrance,
-    phases: &ReceivingPhases,
-    updates: usize,
-    sections: usize,
-    private: bool,
-    output: Option<&str>,
+    reference: &Reference, parent: &Resident, entrance: &DrivenEntrance,
+    phases: &ReceivingPhases, updates: usize, sections: usize,
+    private: bool, output: Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let mut fork = parent.fork()?;
-    let moment = fork
-        .moments()
-        .next()
-        .ok_or("continuation has no reissued source")?;
+    let moment = fork.moments().next().ok_or("continuation has no reissued source")?;
     let mut decoded = Vec::new();
     let mut residue = Vec::new();
     let mut emitted = 0;
     let mut held = false;
-    println!(
-        "autonomous_begin updates={} declared_sections={} parent_commit={} fork_occurrence_fresh={}",
-        updates,
-        sections,
-        parent.constitution().commit(),
-        fork.occurrence() != parent.occurrence()
-    );
+    println!("autonomous_begin updates={} declared_sections={} parent_commit={} fork_occurrence_fresh={}", updates, sections, parent.constitution().commit(), fork.occurrence() != parent.occurrence());
     for section in 0..sections {
         let pending = reference.refine(&mut fork, &moment, phases)?.0;
         let prepared = reference.prepare_joint_stream_section(&fork, pending, entrance)?;
         let word = prepared.family().emitted().map(<[usize]>::to_vec);
-        println!(
-            "autonomous_decision updates={} section={} support={} released={} conditional_work={:?}",
-            updates,
-            section + 1,
-            prepared.family().support().len(),
-            word.is_some(),
-            prepared.family().conditional_work()
-        );
+        println!("autonomous_decision updates={} section={} support={} released={} conditional_work={:?}", updates, section + 1, prepared.family().support().len(), word.is_some(), prepared.family().conditional_work());
         let returned = reference.commit_joint_section(&mut fork, prepared, entrance)?;
         if let Some(emission) = returned.emission {
             finish_emission(reference, &mut fork, entrance, pending, emission)?;
@@ -329,11 +272,7 @@ fn autonomous_continuation(
             residue.extend(word.ok_or("committed continuation has no word")?);
             emitted += 1;
             while residue.len() >= u8::BITS as usize {
-                decoded.push(
-                    residue[..u8::BITS as usize]
-                        .iter()
-                        .fold(0u8, |v, &b| (v << 1) | b as u8),
-                );
+                decoded.push(residue[..u8::BITS as usize].iter().fold(0u8, |v, &b| (v << 1) | b as u8));
                 residue.drain(..u8::BITS as usize);
             }
         } else {
@@ -344,112 +283,42 @@ fn autonomous_continuation(
     }
     let path = output.map(|base| format!("{base}.autonomous-{updates}"));
     keep_reading(path.as_deref(), &decoded, &residue, &[], usize::from(held))?;
-    println!(
-        "autonomous_end updates={} emitted_sections={} output_whole_bytes={} unresolved_bits={} held={} comparison_updates=0 parent_commit={}",
-        updates,
-        emitted,
-        decoded.len(),
-        residue.len(),
-        held,
-        parent.constitution().commit()
-    );
-    if !private {
-        println!(
-            "autonomous_output updates={} raw_bytes={:02x?} unresolved_bits={:?} UTF8={:?}",
-            updates,
-            decoded,
-            residue,
-            std::str::from_utf8(&decoded)
-        );
-    }
+    println!("autonomous_end updates={} emitted_sections={} output_whole_bytes={} unresolved_bits={} held={} comparison_updates=0 parent_commit={}", updates, emitted, decoded.len(), residue.len(), held, parent.constitution().commit());
+    if !private { println!("autonomous_output updates={} raw_bytes={:02x?} unresolved_bits={:?} UTF8={:?}", updates, decoded, residue, std::str::from_utf8(&decoded)); }
     Ok(())
 }
 
 // The evolving physical/source context is a fork; Θ is held throughout this
 // evaluation. Any existing close path that changes it is an explicit failure.
 fn temporal_evaluation(
-    reference: &Reference,
-    parent: &Resident,
-    entrance: &DrivenEntrance,
-    phases: &ReceivingPhases,
-    updates: usize,
-    evaluation: usize,
-    bytes: &[u8],
-    seed_bytes: usize,
-    sections: usize,
+    reference: &Reference, parent: &Resident, entrance: &DrivenEntrance,
+    phases: &ReceivingPhases, updates: usize, evaluation: usize,
+    bytes: &[u8], seed_bytes: usize, sections: usize,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let seed = seed_bytes
-        .checked_mul(u8::BITS as usize)
-        .ok_or("evaluation seed overflow")?;
-    let end = sections
-        .checked_mul(phases.aperture())
-        .and_then(|n| n.checked_add(seed))
-        .ok_or("evaluation extent overflow")?;
-    if seed == 0
-        || end
-            > bytes
-                .len()
-                .checked_mul(u8::BITS as usize)
-                .ok_or("evaluation length overflow")?
-    {
+    let seed = seed_bytes.checked_mul(u8::BITS as usize).ok_or("evaluation seed overflow")?;
+    let end = sections.checked_mul(phases.aperture()).and_then(|n| n.checked_add(seed)).ok_or("evaluation extent overflow")?;
+    if seed == 0 || end > bytes.len().checked_mul(u8::BITS as usize).ok_or("evaluation length overflow")? {
         return Err("declared evaluation exceeds its actual source".into());
     }
     let classes = bits(&bytes[..end.div_ceil(u8::BITS as usize)]);
     let mut fork = parent.fork()?;
     let theta = fork.constitution().clone();
     let previous = fork.moments().next();
-    let moment = enter_with(
-        reference,
-        &mut fork,
-        previous,
-        &packet(parent.field(), entrance, &classes[..seed]),
-    )?;
-    println!(
-        "evaluation_begin id={} updates={} seed_bits={} actual_sections={} parent_commit={} teacher_depositions=false",
-        evaluation,
-        updates,
-        seed,
-        sections,
-        theta.commit()
-    );
+    let moment = enter_with(reference, &mut fork, previous, &packet(parent.field(), entrance, &classes[..seed]))?;
+    println!("evaluation_begin id={} updates={} seed_bits={} actual_sections={} parent_commit={} teacher_depositions=false", evaluation, updates, seed, sections, theta.commit());
     for (section, actual) in classes[seed..end].chunks(phases.aperture()).enumerate() {
-        if fork.constitution() != &theta {
-            return Err("evaluation material changed before prediction".into());
-        }
+        if fork.constitution() != &theta { return Err("evaluation material changed before prediction".into()); }
         let pending = reference.refine(&mut fork, &moment, phases)?.0;
-        println!(
-            "evaluation_prediction id={} section={} updates={} commit={} future_current_class_unentered=true",
-            evaluation,
-            section + 1,
-            updates,
-            fork.constitution().commit()
-        );
+        println!("evaluation_prediction id={} section={} updates={} commit={} future_current_class_unentered=true", evaluation, section + 1, updates, fork.constitution().commit());
         let actual = packet(parent.field(), entrance, actual);
         actual_return(reference, &mut fork, pending, &actual)?;
-        if fork.constitution() != &theta {
-            return Err("evaluation actual return/close changed held material".into());
-        }
+        if fork.constitution() != &theta { return Err("evaluation actual return/close changed held material".into()); }
         let (staged, comparison) = reference.compare(&mut fork, pending, &actual)?;
-        report_temporal_score(
-            "evaluation",
-            section + 1,
-            updates,
-            &theta,
-            &comparison,
-            phases.ring(),
-        )?;
+        report_temporal_score("evaluation", section + 1, updates, &theta, &comparison, phases.ring())?;
         reference.discard(&mut fork, Handle::Staged(staged))?;
-        if fork.constitution() != &theta {
-            return Err("evaluation comparison/discard changed held material".into());
-        }
+        if fork.constitution() != &theta { return Err("evaluation comparison/discard changed held material".into()); }
     }
-    println!(
-        "evaluation_end id={} updates={} scored_actual_sections={} theta_unchanged=true parent_commit={}",
-        evaluation,
-        updates,
-        sections,
-        parent.constitution().commit()
-    );
+    println!("evaluation_end id={} updates={} scored_actual_sections={} theta_unchanged=true parent_commit={}", evaluation, updates, sections, parent.constitution().commit());
     Ok(())
 }
 
@@ -466,7 +335,7 @@ struct BoundaryCheckpoint {
     decoded: Vec<u8>,
     residue: Vec<usize>,
     fragments: Vec<(usize, Vec<usize>)>,
-    state: ContinuingState,
+    state: NativeCheckpoint,
 }
 
 fn source_binding(streams: &[(Vec<u8>, usize, usize)]) -> String {
@@ -543,7 +412,7 @@ fn save_boundary(
 
 #[allow(
     clippy::disallowed_methods,
-    reason = "exterior checkpoint decoding delegates native state validation to ContinuingState and mount_continued"
+    reason = "exterior checkpoint decoding delegates to the explicit current native state or declared construction and their native mounts"
 )]
 fn load_boundary(
     path: &str,
@@ -576,12 +445,8 @@ fn load_boundary(
         // An explicit change of the exterior control law may adopt a legacy completed
         // native boundary. Source/cursor/native state still match exactly; an existing
         // different local declaration is never silently replaced.
-        if adopt_local
-            && expected.starts_with("local-response ")
-            && lines
-                .peek()
-                .is_some_and(|line| line.starts_with("decoded "))
-        {
+        if adopt_local && expected.starts_with("local-response ")
+            && lines.peek().is_some_and(|line| line.starts_with("decoded ")) {
             continue;
         }
         if lines.next() != Some(expected) {
@@ -645,11 +510,15 @@ fn load_boundary(
         decoded,
         residue,
         fragments,
-        state: ContinuingState::from_text(native)?,
+        state: NativeCheckpoint::from_text(native)?,
     })
 }
 
-fn measured<T, E>(unit: usize, name: &str, action: impl FnOnce() -> Result<T, E>) -> Result<T, E> {
+fn measured<T, E>(
+    unit: usize,
+    name: &str,
+    action: impl FnOnce() -> Result<T, E>,
+) -> Result<T, E> {
     let start = Instant::now();
     eprintln!("phase_begin unit={unit} operation={name}");
     let result = action();
@@ -661,39 +530,26 @@ fn measured<T, E>(unit: usize, name: &str, action: impl FnOnce() -> Result<T, E>
     result
 }
 
+
 // [agent-inferred] The already-published saved successor is the learned arm.
 // Reconstruct only the same preceding physical passage in the withheld arm;
 // discard its actual comparison. Neither arm deposits again. Symmetric later
 // observations have identical source exposure and declared native work; control
 // reconstruction and restore costs are reported separately.
 fn observe_boundaries(
-    reference: &Reference,
-    field: &Field,
-    theta: &Constitution,
-    entrance: &DrivenEntrance,
-    phases: &ReceivingPhases,
+    reference: &Reference, field: &Field, theta: &Constitution,
+    entrance: &DrivenEntrance, phases: &ReceivingPhases,
     streams: &[(Vec<u8>, usize, usize)],
-    old: BoundaryCheckpoint,
-    new: BoundaryCheckpoint,
-    future: usize,
+    old: BoundaryCheckpoint, new: BoundaryCheckpoint, future: usize,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    if new.complete != old.complete + 1
-        || new.stream != old.stream
-        || new.section != old.section + 1
-        || new.seed_bits != old.seed_bits
-        || future == 0
-        || future > streams.len()
-        || future - 1 <= old.stream
-    {
-        return Err(
-            "observer boundaries declare one same-source step and a later unentered seed".into(),
-        );
+    if new.complete != old.complete + 1 || new.stream != old.stream
+        || new.section != old.section + 1 || new.seed_bits != old.seed_bits
+        || future == 0 || future > streams.len() || future - 1 <= old.stream {
+        return Err("observer boundaries declare one same-source step and a later unentered seed".into());
     }
     let setup = Instant::now();
-    let mut withheld =
-        reference.mount_continued(field, &Current::at_rest(field), theta.clone(), &old.state)?;
-    let mut learned =
-        reference.mount_continued(field, &Current::at_rest(field), theta.clone(), &new.state)?;
+    let mut withheld = old.state.mount(reference, field, theta.clone())?;
+    let mut learned = new.state.mount(reference, field, theta.clone())?;
     let withheld_moment = withheld.moments().next().ok_or("earlier source absent")?;
     let learned_moment = learned.moments().next().ok_or("later source absent")?;
     let seed = streams[old.stream].1 * u8::BITS as usize;
@@ -713,40 +569,16 @@ fn observe_boundaries(
     let source_equal = withheld.moment(&withheld_moment) == learned.moment(&learned_moment);
     let current_equal = withheld.current() == learned.current();
     let carry_equal = withheld.carried() == learned.carried();
-    println!(
-        "observer_control_setup prior={} published={} no_new_deposition=true source_equal={} current_equal={} carry_equal={} setup_ns={}",
-        old.complete,
-        new.complete,
-        source_equal,
-        current_equal,
-        carry_equal,
-        setup.elapsed().as_nanos()
-    );
+    println!("observer_control_setup prior={} published={} no_new_deposition=true source_equal={} current_equal={} carry_equal={} setup_ns={}", old.complete, new.complete, source_equal, current_equal, carry_equal, setup.elapsed().as_nanos());
     if !(source_equal && current_equal && carry_equal) {
-        return Err(
-            "withheld reconstruction differs from the actual published source/current/carry".into(),
-        );
+        return Err("withheld reconstruction differs from the actual published source/current/carry".into());
     }
     for (label, resident) in [("withheld", &withheld), ("published", &learned)] {
         let before = format!("{resident:?}");
         let start = Instant::now();
         match reference.observe_arrived(resident) {
-            Ok(observed) => println!(
-                "observer_score arm={} lower={} upper={} phase={} workspace_bits={} dense_products={} elapsed_ns={}",
-                label,
-                observed.reading.code.lower,
-                observed.reading.code.upper,
-                observed.reading.ratio.excess(),
-                observed.workspace_bits,
-                observed.dense_products,
-                start.elapsed().as_nanos()
-            ),
-            Err(error) => println!(
-                "observer_score_deferred arm={} reason={:?} elapsed_ns={}",
-                label,
-                error,
-                start.elapsed().as_nanos()
-            ),
+            Ok(observed) => println!("observer_score arm={} lower={} upper={} phase={} workspace_bits={} dense_products={} elapsed_ns={}", label, observed.reading.code.lower, observed.reading.code.upper, observed.reading.ratio.excess(), observed.workspace_bits, observed.dense_products, start.elapsed().as_nanos()),
+            Err(error) => println!("observer_score_deferred arm={} reason={:?} elapsed_ns={}", label, error, start.elapsed().as_nanos()),
         }
         assert_eq!(before, format!("{resident:?}"));
     }
@@ -754,16 +586,10 @@ fn observe_boundaries(
     let future_seed = incoming.1 * u8::BITS as usize;
     let source = bits(&incoming.0[..incoming.1]);
     let input = packet(field, entrance, &source);
-    println!(
-        "observer_future_source stream={} source_prefix_bits={} target_cells_supplied=0 same_input=true",
-        future, future_seed
-    );
+    println!("observer_future_source stream={} source_prefix_bits={} target_cells_supplied=0 same_input=true", future, future_seed);
     let mut observations = Vec::new();
     let mut families = Vec::new();
-    for (label, resident, previous) in [
-        ("withheld", &mut withheld, withheld_moment),
-        ("published", &mut learned, learned_moment),
-    ] {
+    for (label, resident, previous) in [("withheld", &mut withheld, withheld_moment), ("published", &mut learned, learned_moment)] {
         let start = Instant::now();
         let moment = enter_with(reference, resident, Some(previous), &input)?;
         let pending = reference.refine(resident, &moment, phases)?.0;
@@ -774,95 +600,29 @@ fn observe_boundaries(
         let family = prepared.family().clone();
         let raw_leaders = |values: &[Rat]| {
             let top = values.iter().step_by(2).max();
-            values
-                .iter()
-                .step_by(2)
-                .enumerate()
-                .filter_map(|(i, x)| (Some(x) == top).then_some(i))
-                .collect::<Vec<_>>()
+            values.iter().step_by(2).enumerate().filter_map(|(i, x)| (Some(x) == top).then_some(i)).collect::<Vec<_>>()
         };
         let cell_leaders = |face: &holonics::hnn::ratio::Face| {
             let top = face.cells().iter().map(|c| (&c.carry, c.phase)).max();
-            face.cells()
-                .iter()
-                .enumerate()
-                .filter_map(|(i, c)| (Some((&c.carry, c.phase)) == top).then_some(i))
-                .collect::<Vec<_>>()
+            face.cells().iter().enumerate().filter_map(|(i,c)| (Some((&c.carry,c.phase)) == top).then_some(i)).collect::<Vec<_>>()
         };
         for j in 0..observation.native.logits.len() {
             let native = &observation.native.logits[j];
             let tree = holonics::hnn::receiving::grain_logits(&observation.trees[j]);
             let combined = &observation.combined.logits[j];
-            assert!(
-                native
-                    .iter()
-                    .zip(&tree)
-                    .zip(combined)
-                    .all(|((n, t), c)| n + t == *c)
-            );
-            println!(
-                "observer_station arm={} station={} native_real_gap={} tree_real_gap={} combined_real_gap={} native_raw_leaders={:?} native_cell_leaders={:?} combined_raw_leaders={:?} combined_cell_leaders={:?} native_fibres={:?} combined_fibres={:?} native_imag_gap={} combined_imag_gap={}",
-                label,
-                j,
-                &native[0] - &native[2],
-                &tree[0] - &tree[2],
-                &combined[0] - &combined[2],
-                raw_leaders(native),
-                cell_leaders(&observation.native.faces[j]),
-                raw_leaders(combined),
-                cell_leaders(&observation.combined.faces[j]),
-                observation.native.faces[j].fibres(),
-                observation.combined.faces[j].fibres(),
-                &native[1] - &native[3],
-                &combined[1] - &combined[3]
-            );
+            assert!(native.iter().zip(&tree).zip(combined).all(|((n,t),c)| n+t == *c));
+            println!("observer_station arm={} station={} native_real_gap={} tree_real_gap={} combined_real_gap={} native_raw_leaders={:?} native_cell_leaders={:?} combined_raw_leaders={:?} combined_cell_leaders={:?} native_fibres={:?} combined_fibres={:?} native_imag_gap={} combined_imag_gap={}", label,j,&native[0]-&native[2],&tree[0]-&tree[2],&combined[0]-&combined[2],raw_leaders(native),cell_leaders(&observation.native.faces[j]),raw_leaders(combined),cell_leaders(&observation.combined.faces[j]),observation.native.faces[j].fibres(),observation.combined.faces[j].fibres(),&native[1]-&native[3],&combined[1]-&combined[3]);
         }
-        println!(
-            "observer_future arm={} support={:?} emitted={:?} elapsed_ns={} refined_words=1 family_responses=17 family_forward_words=33",
-            label,
-            family.support(),
-            family.emitted(),
-            start.elapsed().as_nanos()
-        );
+        println!("observer_future arm={} support={:?} emitted={:?} elapsed_ns={} refined_words=1 family_responses=17 family_forward_words=33", label,family.support(),family.emitted(),start.elapsed().as_nanos());
         observations.push(observation);
         families.push(family);
         reference.discard(resident, Handle::Pending(pending))?;
     }
-    let changed_native = observations[0]
-        .native
-        .logits
-        .iter()
-        .zip(&observations[1].native.logits)
-        .filter(|(a, b)| a != b)
-        .count();
-    let changed_tree = observations[0]
-        .trees
-        .iter()
-        .zip(&observations[1].trees)
-        .filter(|(a, b)| a != b)
-        .count();
-    let changed_combined = observations[0]
-        .combined
-        .faces
-        .iter()
-        .zip(&observations[1].combined.faces)
-        .filter(|(a, b)| a != b)
-        .count();
-    let changed_family = families[0]
-        .responses()
-        .iter()
-        .zip(families[1].responses())
-        .filter(|(a, b)| a.faces != b.faces)
-        .count();
-    println!(
-        "observer_matched_result native_stations_changed={} tree_stations_changed={} combined_stations_changed={} family_responses_changed={} emitted_equal={} support_equal={} no_new_deposition=true",
-        changed_native,
-        changed_tree,
-        changed_combined,
-        changed_family,
-        families[0].emitted() == families[1].emitted(),
-        families[0].support() == families[1].support()
-    );
+    let changed_native = observations[0].native.logits.iter().zip(&observations[1].native.logits).filter(|(a,b)| a!=b).count();
+    let changed_tree = observations[0].trees.iter().zip(&observations[1].trees).filter(|(a,b)| a!=b).count();
+    let changed_combined = observations[0].combined.faces.iter().zip(&observations[1].combined.faces).filter(|(a,b)| a!=b).count();
+    let changed_family = families[0].responses().iter().zip(families[1].responses()).filter(|(a,b)| a.faces != b.faces).count();
+    println!("observer_matched_result native_stations_changed={} tree_stations_changed={} combined_stations_changed={} family_responses_changed={} emitted_equal={} support_equal={} no_new_deposition=true",changed_native,changed_tree,changed_combined,changed_family,families[0].emitted()==families[1].emitted(),families[0].support()==families[1].support());
     Ok(())
 }
 
@@ -880,21 +640,11 @@ pub fn run_with_arithmetic(
     let seed_bytes = args[1].parse::<usize>()?;
     let sections = args[2].parse::<usize>()?;
     let withhold = args.iter().any(|s| s == "--withhold");
-    let local_law = args
-        .iter()
-        .position(|s| s == "--local-response")
-        .map(|at| {
-            let mobility = args
-                .get(at + 1)
-                .ok_or("missing exact local mobility")?
-                .parse::<Rat>()?;
-            let excursion = args
-                .get(at + 2)
-                .ok_or("missing exact local squared excursion")?
-                .parse::<Rat>()?;
-            Ok::<_, Box<dyn std::error::Error>>(LocalResponseLaw::new(mobility, excursion)?)
-        })
-        .transpose()?;
+    let local_law = args.iter().position(|s| s == "--local-response").map(|at| {
+        let mobility = args.get(at + 1).ok_or("missing exact local mobility")?.parse::<Rat>()?;
+        let excursion = args.get(at + 2).ok_or("missing exact local squared excursion")?.parse::<Rat>()?;
+        Ok::<_, Box<dyn std::error::Error>>(LocalResponseLaw::new(mobility, excursion)?)
+    }).transpose()?;
     let local_audit = args.iter().any(|s| s == "--local-audit");
     if local_audit && local_law.is_none() {
         return Err("--local-audit requires an explicit --local-response declaration".into());
@@ -910,18 +660,10 @@ pub fn run_with_arithmetic(
             .transpose()
     };
     let count_flag = |name: &str, default: usize| -> Result<usize, Box<dyn std::error::Error>> {
-        Ok(path_flag(name)?
-            .map(str::parse::<usize>)
-            .transpose()?
-            .unwrap_or(default))
+        Ok(path_flag(name)?.map(str::parse::<usize>).transpose()?.unwrap_or(default))
     };
-    let population = path_flag("--population")?
-        .map(str::parse::<u64>)
-        .transpose()?
-        .unwrap_or(1 << 16);
-    if population == 0 {
-        return Err("the declared full-workload population must be positive".into());
-    }
+    let population = path_flag("--population")?.map(str::parse::<u64>).transpose()?.unwrap_or(1 << 16);
+    if population == 0 { return Err("the declared full-workload population must be positive".into()); }
     let consolidate = args.iter().any(|s| s == "--consolidate");
     let temporal_scores = args.iter().any(|s| s == "--temporal-scores");
     let retain_material = args.iter().any(|s| s == "--retain-material-across-aeons");
@@ -940,31 +682,18 @@ pub fn run_with_arithmetic(
     let autonomous_sections = count_flag("--autonomous-sections", 0)?;
     let evaluation_every = count_flag("--evaluation-every-sections", 0)?;
     if (autonomous_every == 0) != (autonomous_sections == 0) {
-        return Err(
-            "autonomous continuation requires both its positive cadence and section extent".into(),
-        );
+        return Err("autonomous continuation requires both its positive cadence and section extent".into());
     }
-    if checkpoint_every == 0
-        || detail_every == 0
-        || generation_every == 0
-        || generation_span == 0
-        || generation_span > generation_every
-    {
-        return Err(
-            "positive exterior cadences are required; production span cannot exceed its period"
-                .into(),
-        );
+    if checkpoint_every == 0 || detail_every == 0 || generation_every == 0
+        || generation_span == 0 || generation_span > generation_every {
+        return Err("positive exterior cadences are required; production span cannot exceed its period".into());
     }
-    let scheduled_generation =
-        generation_every != 1 || generation_span != 1 || generation_after != 0;
+    let scheduled_generation = generation_every != 1 || generation_span != 1 || generation_after != 0;
     let checkpoint_path = path_flag("--checkpoint")?;
     let resume_path = path_flag("--resume-checkpoint")?;
     let adopt_local = args.iter().any(|s| s == "--adopt-local-response");
     if adopt_local && (local_law.is_none() || resume_path.is_none()) {
-        return Err(
-            "--adopt-local-response requires an explicit local law and a completed checkpoint"
-                .into(),
-        );
+        return Err("--adopt-local-response requires an explicit local law and a completed checkpoint".into());
     }
     let trace_unit = path_flag("--trace-unit")?
         .map(str::parse::<usize>)
@@ -1013,12 +742,7 @@ pub fn run_with_arithmetic(
     let field = field(population);
     let mut reference = Reference::new(8, u64::MAX);
     if consolidate {
-        reference = reference.with_confidence_transport(
-            &field,
-            0,
-            LinearLocus::SourcePort(0),
-            LinearLocus::Receiving(1),
-        )?;
+        reference = reference.with_confidence_transport(&field, 0, LinearLocus::SourcePort(0), LinearLocus::Receiving(1))?;
     }
     if retain_material {
         reference = reference.with_material_continuation();
@@ -1049,112 +773,50 @@ pub fn run_with_arithmetic(
         streams.push((fs::read(path)?, seed, sections));
     }
     let mut evaluations = Vec::new();
-    for at in args
-        .iter()
-        .enumerate()
-        .filter_map(|(at, flag)| (flag == "--evaluation-source").then_some(at))
-    {
+    for at in args.iter().enumerate().filter_map(|(at, flag)| (flag == "--evaluation-source").then_some(at)) {
         let path = args.get(at + 1).ok_or("missing evaluation source")?;
-        let seed = args
-            .get(at + 2)
-            .ok_or("missing evaluation seed")?
-            .parse::<usize>()?;
-        let count = args
-            .get(at + 3)
-            .ok_or("missing evaluation section extent")?
-            .parse::<usize>()?;
-        if count == 0 {
-            return Err("evaluation requires a nonempty declared passage".into());
-        }
+        let seed = args.get(at + 2).ok_or("missing evaluation seed")?.parse::<usize>()?;
+        let count = args.get(at + 3).ok_or("missing evaluation section extent")?.parse::<usize>()?;
+        if count == 0 { return Err("evaluation requires a nonempty declared passage".into()); }
         evaluations.push((fs::read(path)?, seed, count));
     }
     if evaluations.is_empty() != (evaluation_every == 0) {
         return Err("evaluation requires both its positive cadence and actual source(s)".into());
     }
     let mut binding = source_binding(&streams);
-    if population != 1 << 16 {
-        binding.push_str(&format!("population {population}\n"));
-    }
+    if population != 1 << 16 { binding.push_str(&format!("population {population}\n")); }
     if let Some(law) = &local_law {
-        binding.push_str(&format!(
-            "local-response {} {} {}\n",
-            law.mobility(),
-            law.excursion_squared(),
-            usize::from(local_audit)
-        ));
+        binding.push_str(&format!("local-response {} {} {}\n", law.mobility(), law.excursion_squared(), usize::from(local_audit)));
     }
     if consolidate || retain_material || scheduled_generation {
-        binding.push_str(&format!(
-            "integrated {} {} {} {} {}\n",
-            usize::from(consolidate),
-            usize::from(retain_material),
-            generation_after,
-            generation_every,
-            generation_span
-        ));
+        binding.push_str(&format!("integrated {} {} {} {} {}\n", usize::from(consolidate), usize::from(retain_material), generation_after, generation_every, generation_span));
     }
     if autonomous_every > 0 || evaluation_every > 0 {
-        binding.push_str(&format!(
-            "observations {} {} {}\n",
-            autonomous_every, autonomous_sections, evaluation_every
-        ));
+        binding.push_str(&format!("observations {} {} {}\n", autonomous_every, autonomous_sections, evaluation_every));
         binding.push_str(&source_binding(&evaluations));
     }
-    println!(
-        "run_declaration population={} consolidation={} retain_material={} generation_after_sections={} generation_every_sections={} generation_span_sections={} checkpoint_every_sections={} detail_every_sections={} actual_learning=immediate_after_each_return",
-        population,
-        consolidate,
-        retain_material,
-        generation_after,
-        generation_every,
-        generation_span,
-        checkpoint_every,
-        detail_every
-    );
-    println!(
-        "observation_declaration autonomous_every_sections={} autonomous_sections={} evaluation_every_sections={} evaluation_sources={} temporal_scores={}",
-        autonomous_every,
-        autonomous_sections,
-        evaluation_every,
-        evaluations.len(),
-        temporal_scores
-    );
+    println!("run_declaration population={} consolidation={} retain_material={} generation_after_sections={} generation_every_sections={} generation_span_sections={} checkpoint_every_sections={} detail_every_sections={} actual_learning=immediate_after_each_return",
+        population, consolidate, retain_material, generation_after, generation_every, generation_span, checkpoint_every, detail_every);
+    println!("observation_declaration autonomous_every_sections={} autonomous_sections={} evaluation_every_sections={} evaluation_sources={} temporal_scores={}", autonomous_every, autonomous_sections, evaluation_every, evaluations.len(), temporal_scores);
     if let Some(at) = args.iter().position(|s| s == "--observe-boundaries") {
-        let old_path = args
-            .get(at + 1)
-            .ok_or("missing earlier observer boundary")?;
+        let old_path = args.get(at + 1).ok_or("missing earlier observer boundary")?;
         let new_path = args.get(at + 2).ok_or("missing later observer boundary")?;
-        let future = args
-            .get(at + 3)
-            .ok_or("missing observer source index")?
-            .parse::<usize>()?;
-        if withhold || local_law.is_none() {
-            return Err(
-                "paired observation requires the original local-response source binding".into(),
-            );
-        }
+        let future = args.get(at + 3).ok_or("missing observer source index")?.parse::<usize>()?;
+        if withhold || local_law.is_none() { return Err("paired observation requires the original local-response source binding".into()); }
         let old = load_boundary(old_path, &binding, false, false)?;
         let new = load_boundary(new_path, &binding, false, false)?;
-        return observe_boundaries(
-            &reference, &field, &theta, &entrance, &phases, &streams, old, new, future,
-        );
+        return observe_boundaries(&reference, &field, &theta, &entrance, &phases, &streams, old, new, future);
     }
     let mut resumed = resume_path
         .map(|path| load_boundary(path, &binding, withhold, adopt_local))
         .transpose()?;
     let mut resident = if let Some(saved) = &resumed {
-        reference.mount_continued(&field, &Current::at_rest(&field), theta, &saved.state)?
+        saved.state.mount(&reference, &field, theta)?
     } else {
         reference.mount_with(&field, &Current::at_rest(&field), theta)?
     };
-    println!(
-        "lifecycle event=resident_mounted restored={} commit={} declaration_rings={} alphabet={} station_aperture={}",
-        resume_path.is_some(),
-        resident.constitution().commit(),
-        field.rings().len(),
-        field.alphabet(),
-        phases.aperture()
-    );
+    println!("lifecycle event=resident_mounted restored={} commit={} declaration_rings={} alphabet={} station_aperture={}",
+        resume_path.is_some(), resident.constitution().commit(), field.rings().len(), field.alphabet(), phases.aperture());
     let phases = resident
         .admitted()
         .iter()
@@ -1230,11 +892,8 @@ pub fn run_with_arithmetic(
         }
         // A return to an earlier payload is another source block, not another
         // distinct payload. This exterior count never enters the native field.
-        let distinct_payloads = streams[..=stream]
-            .iter()
-            .map(|(b, _, _)| b.as_slice())
-            .collect::<std::collections::BTreeSet<_>>()
-            .len();
+        let distinct_payloads = streams[..=stream].iter().map(|(b, _, _)| b.as_slice())
+            .collect::<std::collections::BTreeSet<_>>().len();
 
         let seed = seed_bytes
             .checked_mul(u8::BITS as usize)
@@ -1264,16 +923,8 @@ pub fn run_with_arithmetic(
                 &packet(&field, &entrance, &source[..seed]),
             )?);
             entered_seed_bits += seed;
-            println!(
-                "source_begin stream={} distinct_payloads={} source_bytes={} native_seed_bits={} completed_prior_sections={} prior_actual_updates={} material_commit={} material_reinitialized=false",
-                stream + 1,
-                distinct_payloads,
-                bytes.len(),
-                seed,
-                complete_sections,
-                if withhold { 0 } else { complete_sections },
-                resident.constitution().commit()
-            );
+            println!("source_begin stream={} distinct_payloads={} source_bytes={} native_seed_bits={} completed_prior_sections={} prior_actual_updates={} material_commit={} material_reinitialized=false",
+                stream + 1, distinct_payloads, bytes.len(), seed, complete_sections, if withhold { 0 } else { complete_sections }, resident.constitution().commit());
             println!(
                 "stream={} source_bytes={} seed_bits={} seed_ns={} sections={} whole_partition_responses=17 generation_forward_words=33 refine_words=1 publication={}",
                 stream + 1,
@@ -1291,35 +942,16 @@ pub fn run_with_arithmetic(
             // passages after the first genuine seed and before any actual
             // training comparison. Each fork leaves this parent untouched.
             if complete_sections == 0 && autonomous_every > 0 {
-                measured(0, "baseline_autonomous_continuation", || {
-                    autonomous_continuation(
-                        &reference,
-                        &resident,
-                        &entrance,
-                        &phases,
-                        0,
-                        autonomous_sections,
-                        private,
-                        output,
-                    )
-                })?;
+                measured(0, "baseline_autonomous_continuation", || autonomous_continuation(
+                    &reference, &resident, &entrance, &phases, 0, autonomous_sections, private, output
+                ))?;
             }
             if complete_sections == 0 && evaluation_every > 0 {
                 println!("evaluation_baseline updates=0 point=after_first_actual_seed");
                 for (index, (bytes, seed, count)) in evaluations.iter().enumerate() {
-                    measured(0, "baseline_temporal_evaluation", || {
-                        temporal_evaluation(
-                            &reference,
-                            &resident,
-                            &entrance,
-                            &phases,
-                            0,
-                            index + 1,
-                            bytes,
-                            *seed,
-                            *count,
-                        )
-                    })?;
+                    measured(0, "baseline_temporal_evaluation", || temporal_evaluation(
+                        &reference, &resident, &entrance, &phases, 0, index + 1, bytes, *seed, *count
+                    ))?;
                 }
             }
         }
@@ -1340,16 +972,8 @@ pub fn run_with_arithmetic(
             let produce = complete_sections >= generation_after
                 && (complete_sections - generation_after) % generation_every < generation_span;
             let detail = unit % detail_every == 0 || section == 0 || section + 1 == *sections;
-            println!(
-                "exposure_before unit={} stream={} source_section={} updates={} external_bits={} requested_generation={} material_commit={}",
-                unit,
-                stream + 1,
-                section + 1,
-                updates_before,
-                entered_seed_bits + complete_sections * phases.aperture(),
-                produce,
-                resident.constitution().commit()
-            );
+            println!("exposure_before unit={} stream={} source_section={} updates={} external_bits={} requested_generation={} material_commit={}",
+                unit, stream + 1, section + 1, updates_before, entered_seed_bits + complete_sections * phases.aperture(), produce, resident.constitution().commit());
             let pending = measured(unit, "refine", || {
                 reference.refine(&mut resident, moment, &phases)
             })?
@@ -1358,51 +982,22 @@ pub fn run_with_arithmetic(
                 Some(measured(unit, "prepare_joint_stream_section", || {
                     reference.prepare_joint_stream_section(&resident, pending, &entrance)
                 })?)
-            } else {
-                None
-            };
+            } else { None };
             if let Some(prepared) = &prepared {
-                println!(
-                    "conditional_work unit={} {:?}",
-                    unit,
-                    prepared.family().conditional_work()
-                );
+                println!("conditional_work unit={} {:?}", unit, prepared.family().conditional_work());
             }
             let precision = if local_law.is_none() {
                 Some(precision_family(&reference, &resident, &field, pending, &phases).0)
-            } else {
-                None
-            };
+            } else { None };
             let support = prepared.as_ref().map(|p| p.family().support().len());
-            let generated = prepared
-                .as_ref()
-                .and_then(|p| p.family().emitted())
-                .map(<[usize]>::to_vec);
+            let generated = prepared.as_ref().and_then(|p| p.family().emitted()).map(<[usize]>::to_vec);
             if produce {
-                println!(
-                    "prediction unit={} updates_before={} support={} released={} output_bytes_before={} output_residue_bits_before={}",
-                    unit,
-                    updates_before,
-                    support.unwrap(),
-                    generated.is_some(),
-                    decoded.len(),
-                    residue.len()
-                );
-                if !private {
-                    println!(
-                        "prediction_word unit={} actual_generated={:?}",
-                        unit, generated
-                    );
-                }
+                println!("prediction unit={} updates_before={} support={} released={} output_bytes_before={} output_residue_bits_before={}", unit, updates_before, support.unwrap(), generated.is_some(), decoded.len(), residue.len());
+                if !private { println!("prediction_word unit={} actual_generated={:?}", unit, generated); }
             }
             let emission = if let Some(prepared) = prepared {
-                measured(unit, "commit_joint_section", || {
-                    reference.commit_joint_section(&mut resident, prepared, &entrance)
-                })?
-                .emission
-            } else {
-                None
-            };
+                measured(unit, "commit_joint_section", || reference.commit_joint_section(&mut resident, prepared, &entrance))?.emission
+            } else { None };
             if let Some(receipt) = emission {
                 measured(unit, "finish_emission_ACK", || {
                     finish_emission(&reference, &mut resident, &entrance, pending, receipt)
@@ -1417,9 +1012,7 @@ pub fn run_with_arithmetic(
                     residue.drain(..u8::BITS as usize);
                 }
             } else {
-                if produce {
-                    held += 1;
-                }
+                if produce { held += 1; }
                 // A held gap breaks adjacency; never join glyphs across an unproduced region.
                 if !residue.is_empty() {
                     separated_residues.push((complete_sections, std::mem::take(&mut residue)));
@@ -1439,14 +1032,7 @@ pub fn run_with_arithmetic(
                     reference.compare(&mut resident, pending, &actual)
                 })?;
                 if temporal_scores {
-                    report_temporal_score(
-                        "train",
-                        unit,
-                        updates_before,
-                        &material,
-                        &comparison,
-                        phases.ring(),
-                    )?;
+                    report_temporal_score("train", unit, updates_before, &material, &comparison, phases.ring())?;
                 }
                 let reached_pair = comparison.deposit.factors().iter().any(|step| {
                     matches!(&step.gradient, FactorGradient::PairPort {outputs,current,earlier,..}
@@ -1701,34 +1287,15 @@ pub fn run_with_arithmetic(
             let completed = complete_sections + 1;
             let updates_after = if withhold { 0 } else { completed };
             if autonomous_every > 0 && completed % autonomous_every == 0 {
-                measured(unit, "autonomous_continuation", || {
-                    autonomous_continuation(
-                        &reference,
-                        &resident,
-                        &entrance,
-                        &phases,
-                        updates_after,
-                        autonomous_sections,
-                        private,
-                        output,
-                    )
-                })?;
+                measured(unit, "autonomous_continuation", || autonomous_continuation(
+                    &reference, &resident, &entrance, &phases, updates_after, autonomous_sections, private, output
+                ))?;
             }
             if evaluation_every > 0 && completed % evaluation_every == 0 {
                 for (index, (bytes, seed, count)) in evaluations.iter().enumerate() {
-                    measured(unit, "temporal_evaluation", || {
-                        temporal_evaluation(
-                            &reference,
-                            &resident,
-                            &entrance,
-                            &phases,
-                            updates_after,
-                            index + 1,
-                            bytes,
-                            *seed,
-                            *count,
-                        )
-                    })?;
+                    measured(unit, "temporal_evaluation", || temporal_evaluation(
+                        &reference, &resident, &entrance, &phases, updates_after, index + 1, bytes, *seed, *count
+                    ))?;
                 }
             }
             let elapsed_ns = start.elapsed().as_nanos();
@@ -1748,63 +1315,44 @@ pub fn run_with_arithmetic(
             );
             complete_sections += 1;
             let external_bits = entered_seed_bits + complete_sections * phases.aperture();
-            println!(
-                "exposure_after unit={} stream={} source_section={} actual_updates={} source_breadth={} source_blocks={} external_whole_bytes={} external_residue_bits={} compared_actual_bits={} generated_sections={} held_sections={} output_whole_bytes={} output_residue_bits={} output_separated_fragments={} material_commit={}",
-                complete_sections,
-                stream + 1,
-                section + 1,
-                if withhold { 0 } else { complete_sections },
-                distinct_payloads,
-                stream + 1,
-                external_bits / u8::BITS as usize,
-                external_bits % u8::BITS as usize,
-                if withhold {
-                    0
-                } else {
-                    complete_sections * phases.aperture()
-                },
-                released,
-                held,
-                decoded.len(),
-                residue.len(),
-                separated_residues.len(),
-                resident.constitution().commit()
-            );
+            println!("exposure_after unit={} stream={} source_section={} actual_updates={} source_breadth={} source_blocks={} external_whole_bytes={} external_residue_bits={} compared_actual_bits={} generated_sections={} held_sections={} output_whole_bytes={} output_residue_bits={} output_separated_fragments={} material_commit={}",
+                complete_sections, stream + 1, section + 1, if withhold { 0 } else { complete_sections }, distinct_payloads, stream + 1,
+                external_bits / u8::BITS as usize, external_bits % u8::BITS as usize,
+                if withhold { 0 } else { complete_sections * phases.aperture() }, released, held, decoded.len(), residue.len(), separated_residues.len(), resident.constitution().commit());
             let boundary_started = Instant::now();
             let boundary_due = complete_sections % checkpoint_every == 0
-                || section + 1 == *sections
-                || stop_after == Some(complete_sections);
+                || section + 1 == *sections || stop_after == Some(complete_sections);
             if boundary_due || produce {
                 keep_reading(output, &decoded, &residue, &separated_residues, held)?;
             }
             if boundary_due {
-                if let Some(path) = checkpoint_path {
-                    let state = resident.continuing_state(field.sources()[0])?;
-                    save_boundary(
-                        path,
-                        &BoundaryCheckpoint {
-                            stream,
-                            section: section + 1,
-                            complete: complete_sections,
-                            seed_bits: entered_seed_bits,
-                            pair_sections: reached_pair_sections,
-                            released,
-                            held,
-                            decoded: decoded.clone(),
-                            residue: residue.clone(),
-                            fragments: separated_residues.clone(),
-                            state,
-                        },
-                        &binding,
-                        withhold,
-                    )?;
-                    println!(
-                        "checkpoint_complete unit={} stream={} stream_sections={} native_state=true pending_or_staged=false",
-                        complete_sections,
-                        stream + 1,
-                        section + 1
-                    );
-                }
+            if let Some(path) = checkpoint_path {
+                let state = NativeCheckpoint::Construction(reference.continuing_construction(&resident, field.sources()[0])?);
+                save_boundary(
+                    path,
+                    &BoundaryCheckpoint {
+                        stream,
+                        section: section + 1,
+                        complete: complete_sections,
+                        seed_bits: entered_seed_bits,
+                        pair_sections: reached_pair_sections,
+                        released,
+                        held,
+                        decoded: decoded.clone(),
+                        residue: residue.clone(),
+                        fragments: separated_residues.clone(),
+                        state,
+                    },
+                    &binding,
+                    withhold,
+                )?;
+                println!(
+                    "checkpoint_complete unit={} stream={} stream_sections={} native_state=true pending_or_staged=false",
+                    complete_sections,
+                    stream + 1,
+                    section + 1
+                );
+            }
             }
             let boundary_io_ns = boundary_started.elapsed().as_nanos();
             let inclusive_unit_ns = elapsed_ns + boundary_io_ns;
@@ -1825,16 +1373,8 @@ pub fn run_with_arithmetic(
                 return Ok(());
             }
         }
-        println!(
-            "source_end stream={} complete_actual_sections={} cumulative_actual_updates={} output_whole_bytes={} unresolved_output_bits={} held_sections={} material_commit={}",
-            stream + 1,
-            complete_sections,
-            if withhold { 0 } else { complete_sections },
-            decoded.len(),
-            residue.len(),
-            held,
-            resident.constitution().commit()
-        );
+        println!("source_end stream={} complete_actual_sections={} cumulative_actual_updates={} output_whole_bytes={} unresolved_output_bits={} held_sections={} material_commit={}",
+            stream + 1, complete_sections, if withhold { 0 } else { complete_sections }, decoded.len(), residue.len(), held, resident.constitution().commit());
     }
     let pair_changed = resident
         .constitution()
@@ -1860,9 +1400,7 @@ pub fn run_with_arithmetic(
             decoded, residue, separated_residues
         );
         if held > 0 || scheduled_generation {
-            println!(
-                "held or unrequested source regions remain unglued; no whole UTF8 reading issued"
-            );
+            println!("held or unrequested source regions remain unglued; no whole UTF8 reading issued");
         } else {
             match std::str::from_utf8(&decoded) {
                 Ok(text) => println!("actual UTF8 reading {text:?}"),

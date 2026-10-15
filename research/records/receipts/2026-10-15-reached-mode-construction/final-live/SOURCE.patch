@@ -1,0 +1,2200 @@
+--- a/crates/holonics/examples/athena_precision_stream.rs
++++ b/crates/holonics/examples/athena_precision_stream.rs
+@@ -7,7 +7,7 @@
+     ReceivingPrecisionProgress, ReceivingPrecisionScanBudget,
+ };
+ use holonics::hnn::constitution::response::LocalResponseLaw;
+-use holonics::hnn::constitution::{ContinuingState, Lattice, Locus, gamma_length, text_residue};
++use holonics::hnn::constitution::{Lattice, Locus, gamma_length, text_residue};
+ use holonics::hnn::constitution::{FactorGradient, LinearLocus};
+ use holonics::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
+ use holonics::hnn::field::{
+@@ -29,6 +29,9 @@
+ #[path = "athena_precision_stream/field.rs"]
+ mod declared_field;
+ pub use declared_field::field;
++#[path = "athena_precision_stream/construction_checkpoint.rs"]
++mod construction_checkpoint;
++use construction_checkpoint::NativeCheckpoint;
+ 
+ fn bits(bytes: &[u8]) -> Vec<usize> {
+     bytes
+@@ -50,21 +53,13 @@
+ 
+ fn close(reference: &Reference, resident: &mut Resident) -> Result<(), HnnError> {
+     let family = resident.admitted().to_vec();
+-    println!(
+-        "lifecycle event=aeon_close_begin commit={} state_bits={}",
+-        resident.constitution().commit(),
+-        resident.state_bits()
+-    );
++    println!("lifecycle event=aeon_close_begin commit={} state_bits={}", resident.constitution().commit(), resident.state_bits());
+     if resident.ledger().complete_balance().is_some() {
+         reference.close_aeon(resident, &family)?;
+     } else {
+         reference.close_aeon_observed(resident, &family)?;
+     }
+-    println!(
+-        "lifecycle event=aeon_close_complete commit={} state_bits={}",
+-        resident.constitution().commit(),
+-        resident.state_bits()
+-    );
++    println!("lifecycle event=aeon_close_complete commit={} state_bits={}", resident.constitution().commit(), resident.state_bits());
+     Ok(())
+ }
+ 
+@@ -232,96 +227,44 @@
+ // These are the issued comparison's own scored operands, read at its original
+ // population. The copies below never become the resident's learned population.
+ fn report_temporal_score(
+-    role: &str,
+-    unit: usize,
+-    updates: usize,
+-    material: &Constitution,
+-    comparison: &CompareReturn,
+-    ring: usize,
++    role: &str, unit: usize, updates: usize, material: &Constitution,
++    comparison: &CompareReturn, ring: usize,
+ ) -> Result<(), Box<dyn std::error::Error>> {
+-    let mut population = material
+-        .population(ring)
+-        .ok_or("missing scored population")?
+-        .clone();
++    let mut population = material.population(ring).ok_or("missing scored population")?.clone();
+     let mut model = Vec::new();
+     let mut tree = Vec::new();
+     for step in comparison.deposit.receiving() {
+-        if step.ring != ring {
+-            return Err("unexpected scored receiving ring".into());
+-        }
++        if step.ring != ring { return Err("unexpected scored receiving ring".into()); }
+         model.push(population.code_of(&step.faces())?);
+-        tree.push(holonics::compression::landmark::context::code_length(
+-            &step.tree,
+-        )?);
++        tree.push(holonics::compression::landmark::context::code_length(&step.tree)?);
+         population.receive(&step.faces())?;
+     }
+-    let combined: Vec<_> = comparison
+-        .forward
+-        .phases()
+-        .iter()
+-        .map(|p| p.code_length.clone())
+-        .collect();
+-    let phase: Vec<_> = comparison
+-        .forward
+-        .phases()
+-        .iter()
+-        .map(|p| p.excess.clone())
+-        .collect();
+-    println!(
+-        "temporal_score role={} unit={} updates_before={} comparison_commit={} scored_stations={} model_series={:?} tree_series={:?} combined_series={:?} phase_excess_series={:?}",
+-        role,
+-        unit,
+-        updates,
+-        material.commit(),
+-        model.len(),
+-        model,
+-        tree,
+-        combined,
+-        phase
+-    );
++    let combined: Vec<_> = comparison.forward.phases().iter().map(|p| p.code_length.clone()).collect();
++    let phase: Vec<_> = comparison.forward.phases().iter().map(|p| p.excess.clone()).collect();
++    println!("temporal_score role={} unit={} updates_before={} comparison_commit={} scored_stations={} model_series={:?} tree_series={:?} combined_series={:?} phase_excess_series={:?}",
++        role, unit, updates, material.commit(), model.len(), model, tree, combined, phase);
+     Ok(())
+ }
+ 
+ // A genuine continuation of the learned point, with no exterior target or
+ // comparison supplied. Every released section enters the fork's own source.
+ fn autonomous_continuation(
+-    reference: &Reference,
+-    parent: &Resident,
+-    entrance: &DrivenEntrance,
+-    phases: &ReceivingPhases,
+-    updates: usize,
+-    sections: usize,
+-    private: bool,
+-    output: Option<&str>,
++    reference: &Reference, parent: &Resident, entrance: &DrivenEntrance,
++    phases: &ReceivingPhases, updates: usize, sections: usize,
++    private: bool, output: Option<&str>,
+ ) -> Result<(), Box<dyn std::error::Error>> {
+     let mut fork = parent.fork()?;
+-    let moment = fork
+-        .moments()
+-        .next()
+-        .ok_or("continuation has no reissued source")?;
++    let moment = fork.moments().next().ok_or("continuation has no reissued source")?;
+     let mut decoded = Vec::new();
+     let mut residue = Vec::new();
+     let mut emitted = 0;
+     let mut held = false;
+-    println!(
+-        "autonomous_begin updates={} declared_sections={} parent_commit={} fork_occurrence_fresh={}",
+-        updates,
+-        sections,
+-        parent.constitution().commit(),
+-        fork.occurrence() != parent.occurrence()
+-    );
++    println!("autonomous_begin updates={} declared_sections={} parent_commit={} fork_occurrence_fresh={}", updates, sections, parent.constitution().commit(), fork.occurrence() != parent.occurrence());
+     for section in 0..sections {
+         let pending = reference.refine(&mut fork, &moment, phases)?.0;
+         let prepared = reference.prepare_joint_stream_section(&fork, pending, entrance)?;
+         let word = prepared.family().emitted().map(<[usize]>::to_vec);
+-        println!(
+-            "autonomous_decision updates={} section={} support={} released={} conditional_work={:?}",
+-            updates,
+-            section + 1,
+-            prepared.family().support().len(),
+-            word.is_some(),
+-            prepared.family().conditional_work()
+-        );
++        println!("autonomous_decision updates={} section={} support={} released={} conditional_work={:?}", updates, section + 1, prepared.family().support().len(), word.is_some(), prepared.family().conditional_work());
+         let returned = reference.commit_joint_section(&mut fork, prepared, entrance)?;
+         if let Some(emission) = returned.emission {
+             finish_emission(reference, &mut fork, entrance, pending, emission)?;
+@@ -329,11 +272,7 @@
+             residue.extend(word.ok_or("committed continuation has no word")?);
+             emitted += 1;
+             while residue.len() >= u8::BITS as usize {
+-                decoded.push(
+-                    residue[..u8::BITS as usize]
+-                        .iter()
+-                        .fold(0u8, |v, &b| (v << 1) | b as u8),
+-                );
++                decoded.push(residue[..u8::BITS as usize].iter().fold(0u8, |v, &b| (v << 1) | b as u8));
+                 residue.drain(..u8::BITS as usize);
+             }
+         } else {
+@@ -344,112 +283,42 @@
+     }
+     let path = output.map(|base| format!("{base}.autonomous-{updates}"));
+     keep_reading(path.as_deref(), &decoded, &residue, &[], usize::from(held))?;
+-    println!(
+-        "autonomous_end updates={} emitted_sections={} output_whole_bytes={} unresolved_bits={} held={} comparison_updates=0 parent_commit={}",
+-        updates,
+-        emitted,
+-        decoded.len(),
+-        residue.len(),
+-        held,
+-        parent.constitution().commit()
+-    );
+-    if !private {
+-        println!(
+-            "autonomous_output updates={} raw_bytes={:02x?} unresolved_bits={:?} UTF8={:?}",
+-            updates,
+-            decoded,
+-            residue,
+-            std::str::from_utf8(&decoded)
+-        );
+-    }
++    println!("autonomous_end updates={} emitted_sections={} output_whole_bytes={} unresolved_bits={} held={} comparison_updates=0 parent_commit={}", updates, emitted, decoded.len(), residue.len(), held, parent.constitution().commit());
++    if !private { println!("autonomous_output updates={} raw_bytes={:02x?} unresolved_bits={:?} UTF8={:?}", updates, decoded, residue, std::str::from_utf8(&decoded)); }
+     Ok(())
+ }
+ 
+ // The evolving physical/source context is a fork; Θ is held throughout this
+ // evaluation. Any existing close path that changes it is an explicit failure.
+ fn temporal_evaluation(
+-    reference: &Reference,
+-    parent: &Resident,
+-    entrance: &DrivenEntrance,
+-    phases: &ReceivingPhases,
+-    updates: usize,
+-    evaluation: usize,
+-    bytes: &[u8],
+-    seed_bytes: usize,
+-    sections: usize,
++    reference: &Reference, parent: &Resident, entrance: &DrivenEntrance,
++    phases: &ReceivingPhases, updates: usize, evaluation: usize,
++    bytes: &[u8], seed_bytes: usize, sections: usize,
+ ) -> Result<(), Box<dyn std::error::Error>> {
+-    let seed = seed_bytes
+-        .checked_mul(u8::BITS as usize)
+-        .ok_or("evaluation seed overflow")?;
+-    let end = sections
+-        .checked_mul(phases.aperture())
+-        .and_then(|n| n.checked_add(seed))
+-        .ok_or("evaluation extent overflow")?;
+-    if seed == 0
+-        || end
+-            > bytes
+-                .len()
+-                .checked_mul(u8::BITS as usize)
+-                .ok_or("evaluation length overflow")?
+-    {
++    let seed = seed_bytes.checked_mul(u8::BITS as usize).ok_or("evaluation seed overflow")?;
++    let end = sections.checked_mul(phases.aperture()).and_then(|n| n.checked_add(seed)).ok_or("evaluation extent overflow")?;
++    if seed == 0 || end > bytes.len().checked_mul(u8::BITS as usize).ok_or("evaluation length overflow")? {
+         return Err("declared evaluation exceeds its actual source".into());
+     }
+     let classes = bits(&bytes[..end.div_ceil(u8::BITS as usize)]);
+     let mut fork = parent.fork()?;
+     let theta = fork.constitution().clone();
+     let previous = fork.moments().next();
+-    let moment = enter_with(
+-        reference,
+-        &mut fork,
+-        previous,
+-        &packet(parent.field(), entrance, &classes[..seed]),
+-    )?;
+-    println!(
+-        "evaluation_begin id={} updates={} seed_bits={} actual_sections={} parent_commit={} teacher_depositions=false",
+-        evaluation,
+-        updates,
+-        seed,
+-        sections,
+-        theta.commit()
+-    );
++    let moment = enter_with(reference, &mut fork, previous, &packet(parent.field(), entrance, &classes[..seed]))?;
++    println!("evaluation_begin id={} updates={} seed_bits={} actual_sections={} parent_commit={} teacher_depositions=false", evaluation, updates, seed, sections, theta.commit());
+     for (section, actual) in classes[seed..end].chunks(phases.aperture()).enumerate() {
+-        if fork.constitution() != &theta {
+-            return Err("evaluation material changed before prediction".into());
+-        }
++        if fork.constitution() != &theta { return Err("evaluation material changed before prediction".into()); }
+         let pending = reference.refine(&mut fork, &moment, phases)?.0;
+-        println!(
+-            "evaluation_prediction id={} section={} updates={} commit={} future_current_class_unentered=true",
+-            evaluation,
+-            section + 1,
+-            updates,
+-            fork.constitution().commit()
+-        );
++        println!("evaluation_prediction id={} section={} updates={} commit={} future_current_class_unentered=true", evaluation, section + 1, updates, fork.constitution().commit());
+         let actual = packet(parent.field(), entrance, actual);
+         actual_return(reference, &mut fork, pending, &actual)?;
+-        if fork.constitution() != &theta {
+-            return Err("evaluation actual return/close changed held material".into());
+-        }
++        if fork.constitution() != &theta { return Err("evaluation actual return/close changed held material".into()); }
+         let (staged, comparison) = reference.compare(&mut fork, pending, &actual)?;
+-        report_temporal_score(
+-            "evaluation",
+-            section + 1,
+-            updates,
+-            &theta,
+-            &comparison,
+-            phases.ring(),
+-        )?;
++        report_temporal_score("evaluation", section + 1, updates, &theta, &comparison, phases.ring())?;
+         reference.discard(&mut fork, Handle::Staged(staged))?;
+-        if fork.constitution() != &theta {
+-            return Err("evaluation comparison/discard changed held material".into());
+-        }
+-    }
+-    println!(
+-        "evaluation_end id={} updates={} scored_actual_sections={} theta_unchanged=true parent_commit={}",
+-        evaluation,
+-        updates,
+-        sections,
+-        parent.constitution().commit()
+-    );
++        if fork.constitution() != &theta { return Err("evaluation comparison/discard changed held material".into()); }
++    }
++    println!("evaluation_end id={} updates={} scored_actual_sections={} theta_unchanged=true parent_commit={}", evaluation, updates, sections, parent.constitution().commit());
+     Ok(())
+ }
+ 
+@@ -466,7 +335,7 @@
+     decoded: Vec<u8>,
+     residue: Vec<usize>,
+     fragments: Vec<(usize, Vec<usize>)>,
+-    state: ContinuingState,
++    state: NativeCheckpoint,
+ }
+ 
+ fn source_binding(streams: &[(Vec<u8>, usize, usize)]) -> String {
+@@ -543,7 +412,7 @@
+ 
+ #[allow(
+     clippy::disallowed_methods,
+-    reason = "exterior checkpoint decoding delegates native state validation to ContinuingState and mount_continued"
++    reason = "exterior checkpoint decoding delegates to the explicit current native state or declared construction and their native mounts"
+ )]
+ fn load_boundary(
+     path: &str,
+@@ -576,12 +445,8 @@
+         // An explicit change of the exterior control law may adopt a legacy completed
+         // native boundary. Source/cursor/native state still match exactly; an existing
+         // different local declaration is never silently replaced.
+-        if adopt_local
+-            && expected.starts_with("local-response ")
+-            && lines
+-                .peek()
+-                .is_some_and(|line| line.starts_with("decoded "))
+-        {
++        if adopt_local && expected.starts_with("local-response ")
++            && lines.peek().is_some_and(|line| line.starts_with("decoded ")) {
+             continue;
+         }
+         if lines.next() != Some(expected) {
+@@ -645,11 +510,15 @@
+         decoded,
+         residue,
+         fragments,
+-        state: ContinuingState::from_text(native)?,
++        state: NativeCheckpoint::from_text(native)?,
+     })
+ }
+ 
+-fn measured<T, E>(unit: usize, name: &str, action: impl FnOnce() -> Result<T, E>) -> Result<T, E> {
++fn measured<T, E>(
++    unit: usize,
++    name: &str,
++    action: impl FnOnce() -> Result<T, E>,
++) -> Result<T, E> {
+     let start = Instant::now();
+     eprintln!("phase_begin unit={unit} operation={name}");
+     let result = action();
+@@ -661,39 +530,26 @@
+     result
+ }
+ 
++
+ // [agent-inferred] The already-published saved successor is the learned arm.
+ // Reconstruct only the same preceding physical passage in the withheld arm;
+ // discard its actual comparison. Neither arm deposits again. Symmetric later
+ // observations have identical source exposure and declared native work; control
+ // reconstruction and restore costs are reported separately.
+ fn observe_boundaries(
+-    reference: &Reference,
+-    field: &Field,
+-    theta: &Constitution,
+-    entrance: &DrivenEntrance,
+-    phases: &ReceivingPhases,
++    reference: &Reference, field: &Field, theta: &Constitution,
++    entrance: &DrivenEntrance, phases: &ReceivingPhases,
+     streams: &[(Vec<u8>, usize, usize)],
+-    old: BoundaryCheckpoint,
+-    new: BoundaryCheckpoint,
+-    future: usize,
++    old: BoundaryCheckpoint, new: BoundaryCheckpoint, future: usize,
+ ) -> Result<(), Box<dyn std::error::Error>> {
+-    if new.complete != old.complete + 1
+-        || new.stream != old.stream
+-        || new.section != old.section + 1
+-        || new.seed_bits != old.seed_bits
+-        || future == 0
+-        || future > streams.len()
+-        || future - 1 <= old.stream
+-    {
+-        return Err(
+-            "observer boundaries declare one same-source step and a later unentered seed".into(),
+-        );
++    if new.complete != old.complete + 1 || new.stream != old.stream
++        || new.section != old.section + 1 || new.seed_bits != old.seed_bits
++        || future == 0 || future > streams.len() || future - 1 <= old.stream {
++        return Err("observer boundaries declare one same-source step and a later unentered seed".into());
+     }
+     let setup = Instant::now();
+-    let mut withheld =
+-        reference.mount_continued(field, &Current::at_rest(field), theta.clone(), &old.state)?;
+-    let mut learned =
+-        reference.mount_continued(field, &Current::at_rest(field), theta.clone(), &new.state)?;
++    let mut withheld = old.state.mount(reference, field, theta.clone())?;
++    let mut learned = new.state.mount(reference, field, theta.clone())?;
+     let withheld_moment = withheld.moments().next().ok_or("earlier source absent")?;
+     let learned_moment = learned.moments().next().ok_or("later source absent")?;
+     let seed = streams[old.stream].1 * u8::BITS as usize;
+@@ -713,40 +569,16 @@
+     let source_equal = withheld.moment(&withheld_moment) == learned.moment(&learned_moment);
+     let current_equal = withheld.current() == learned.current();
+     let carry_equal = withheld.carried() == learned.carried();
+-    println!(
+-        "observer_control_setup prior={} published={} no_new_deposition=true source_equal={} current_equal={} carry_equal={} setup_ns={}",
+-        old.complete,
+-        new.complete,
+-        source_equal,
+-        current_equal,
+-        carry_equal,
+-        setup.elapsed().as_nanos()
+-    );
++    println!("observer_control_setup prior={} published={} no_new_deposition=true source_equal={} current_equal={} carry_equal={} setup_ns={}", old.complete, new.complete, source_equal, current_equal, carry_equal, setup.elapsed().as_nanos());
+     if !(source_equal && current_equal && carry_equal) {
+-        return Err(
+-            "withheld reconstruction differs from the actual published source/current/carry".into(),
+-        );
++        return Err("withheld reconstruction differs from the actual published source/current/carry".into());
+     }
+     for (label, resident) in [("withheld", &withheld), ("published", &learned)] {
+         let before = format!("{resident:?}");
+         let start = Instant::now();
+         match reference.observe_arrived(resident) {
+-            Ok(observed) => println!(
+-                "observer_score arm={} lower={} upper={} phase={} workspace_bits={} dense_products={} elapsed_ns={}",
+-                label,
+-                observed.reading.code.lower,
+-                observed.reading.code.upper,
+-                observed.reading.ratio.excess(),
+-                observed.workspace_bits,
+-                observed.dense_products,
+-                start.elapsed().as_nanos()
+-            ),
+-            Err(error) => println!(
+-                "observer_score_deferred arm={} reason={:?} elapsed_ns={}",
+-                label,
+-                error,
+-                start.elapsed().as_nanos()
+-            ),
++            Ok(observed) => println!("observer_score arm={} lower={} upper={} phase={} workspace_bits={} dense_products={} elapsed_ns={}", label, observed.reading.code.lower, observed.reading.code.upper, observed.reading.ratio.excess(), observed.workspace_bits, observed.dense_products, start.elapsed().as_nanos()),
++            Err(error) => println!("observer_score_deferred arm={} reason={:?} elapsed_ns={}", label, error, start.elapsed().as_nanos()),
+         }
+         assert_eq!(before, format!("{resident:?}"));
+     }
+@@ -754,16 +586,10 @@
+     let future_seed = incoming.1 * u8::BITS as usize;
+     let source = bits(&incoming.0[..incoming.1]);
+     let input = packet(field, entrance, &source);
+-    println!(
+-        "observer_future_source stream={} source_prefix_bits={} target_cells_supplied=0 same_input=true",
+-        future, future_seed
+-    );
++    println!("observer_future_source stream={} source_prefix_bits={} target_cells_supplied=0 same_input=true", future, future_seed);
+     let mut observations = Vec::new();
+     let mut families = Vec::new();
+-    for (label, resident, previous) in [
+-        ("withheld", &mut withheld, withheld_moment),
+-        ("published", &mut learned, learned_moment),
+-    ] {
++    for (label, resident, previous) in [("withheld", &mut withheld, withheld_moment), ("published", &mut learned, learned_moment)] {
+         let start = Instant::now();
+         let moment = enter_with(reference, resident, Some(previous), &input)?;
+         let pending = reference.refine(resident, &moment, phases)?.0;
+@@ -774,95 +600,29 @@
+         let family = prepared.family().clone();
+         let raw_leaders = |values: &[Rat]| {
+             let top = values.iter().step_by(2).max();
+-            values
+-                .iter()
+-                .step_by(2)
+-                .enumerate()
+-                .filter_map(|(i, x)| (Some(x) == top).then_some(i))
+-                .collect::<Vec<_>>()
++            values.iter().step_by(2).enumerate().filter_map(|(i, x)| (Some(x) == top).then_some(i)).collect::<Vec<_>>()
+         };
+         let cell_leaders = |face: &holonics::hnn::ratio::Face| {
+             let top = face.cells().iter().map(|c| (&c.carry, c.phase)).max();
+-            face.cells()
+-                .iter()
+-                .enumerate()
+-                .filter_map(|(i, c)| (Some((&c.carry, c.phase)) == top).then_some(i))
+-                .collect::<Vec<_>>()
++            face.cells().iter().enumerate().filter_map(|(i,c)| (Some((&c.carry,c.phase)) == top).then_some(i)).collect::<Vec<_>>()
+         };
+         for j in 0..observation.native.logits.len() {
+             let native = &observation.native.logits[j];
+             let tree = holonics::hnn::receiving::grain_logits(&observation.trees[j]);
+             let combined = &observation.combined.logits[j];
+-            assert!(
+-                native
+-                    .iter()
+-                    .zip(&tree)
+-                    .zip(combined)
+-                    .all(|((n, t), c)| n + t == *c)
+-            );
+-            println!(
+-                "observer_station arm={} station={} native_real_gap={} tree_real_gap={} combined_real_gap={} native_raw_leaders={:?} native_cell_leaders={:?} combined_raw_leaders={:?} combined_cell_leaders={:?} native_fibres={:?} combined_fibres={:?} native_imag_gap={} combined_imag_gap={}",
+-                label,
+-                j,
+-                &native[0] - &native[2],
+-                &tree[0] - &tree[2],
+-                &combined[0] - &combined[2],
+-                raw_leaders(native),
+-                cell_leaders(&observation.native.faces[j]),
+-                raw_leaders(combined),
+-                cell_leaders(&observation.combined.faces[j]),
+-                observation.native.faces[j].fibres(),
+-                observation.combined.faces[j].fibres(),
+-                &native[1] - &native[3],
+-                &combined[1] - &combined[3]
+-            );
+-        }
+-        println!(
+-            "observer_future arm={} support={:?} emitted={:?} elapsed_ns={} refined_words=1 family_responses=17 family_forward_words=33",
+-            label,
+-            family.support(),
+-            family.emitted(),
+-            start.elapsed().as_nanos()
+-        );
++            assert!(native.iter().zip(&tree).zip(combined).all(|((n,t),c)| n+t == *c));
++            println!("observer_station arm={} station={} native_real_gap={} tree_real_gap={} combined_real_gap={} native_raw_leaders={:?} native_cell_leaders={:?} combined_raw_leaders={:?} combined_cell_leaders={:?} native_fibres={:?} combined_fibres={:?} native_imag_gap={} combined_imag_gap={}", label,j,&native[0]-&native[2],&tree[0]-&tree[2],&combined[0]-&combined[2],raw_leaders(native),cell_leaders(&observation.native.faces[j]),raw_leaders(combined),cell_leaders(&observation.combined.faces[j]),observation.native.faces[j].fibres(),observation.combined.faces[j].fibres(),&native[1]-&native[3],&combined[1]-&combined[3]);
++        }
++        println!("observer_future arm={} support={:?} emitted={:?} elapsed_ns={} refined_words=1 family_responses=17 family_forward_words=33", label,family.support(),family.emitted(),start.elapsed().as_nanos());
+         observations.push(observation);
+         families.push(family);
+         reference.discard(resident, Handle::Pending(pending))?;
+     }
+-    let changed_native = observations[0]
+-        .native
+-        .logits
+-        .iter()
+-        .zip(&observations[1].native.logits)
+-        .filter(|(a, b)| a != b)
+-        .count();
+-    let changed_tree = observations[0]
+-        .trees
+-        .iter()
+-        .zip(&observations[1].trees)
+-        .filter(|(a, b)| a != b)
+-        .count();
+-    let changed_combined = observations[0]
+-        .combined
+-        .faces
+-        .iter()
+-        .zip(&observations[1].combined.faces)
+-        .filter(|(a, b)| a != b)
+-        .count();
+-    let changed_family = families[0]
+-        .responses()
+-        .iter()
+-        .zip(families[1].responses())
+-        .filter(|(a, b)| a.faces != b.faces)
+-        .count();
+-    println!(
+-        "observer_matched_result native_stations_changed={} tree_stations_changed={} combined_stations_changed={} family_responses_changed={} emitted_equal={} support_equal={} no_new_deposition=true",
+-        changed_native,
+-        changed_tree,
+-        changed_combined,
+-        changed_family,
+-        families[0].emitted() == families[1].emitted(),
+-        families[0].support() == families[1].support()
+-    );
++    let changed_native = observations[0].native.logits.iter().zip(&observations[1].native.logits).filter(|(a,b)| a!=b).count();
++    let changed_tree = observations[0].trees.iter().zip(&observations[1].trees).filter(|(a,b)| a!=b).count();
++    let changed_combined = observations[0].combined.faces.iter().zip(&observations[1].combined.faces).filter(|(a,b)| a!=b).count();
++    let changed_family = families[0].responses().iter().zip(families[1].responses()).filter(|(a,b)| a.faces != b.faces).count();
++    println!("observer_matched_result native_stations_changed={} tree_stations_changed={} combined_stations_changed={} family_responses_changed={} emitted_equal={} support_equal={} no_new_deposition=true",changed_native,changed_tree,changed_combined,changed_family,families[0].emitted()==families[1].emitted(),families[0].support()==families[1].support());
+     Ok(())
+ }
+ 
+@@ -880,21 +640,11 @@
+     let seed_bytes = args[1].parse::<usize>()?;
+     let sections = args[2].parse::<usize>()?;
+     let withhold = args.iter().any(|s| s == "--withhold");
+-    let local_law = args
+-        .iter()
+-        .position(|s| s == "--local-response")
+-        .map(|at| {
+-            let mobility = args
+-                .get(at + 1)
+-                .ok_or("missing exact local mobility")?
+-                .parse::<Rat>()?;
+-            let excursion = args
+-                .get(at + 2)
+-                .ok_or("missing exact local squared excursion")?
+-                .parse::<Rat>()?;
+-            Ok::<_, Box<dyn std::error::Error>>(LocalResponseLaw::new(mobility, excursion)?)
+-        })
+-        .transpose()?;
++    let local_law = args.iter().position(|s| s == "--local-response").map(|at| {
++        let mobility = args.get(at + 1).ok_or("missing exact local mobility")?.parse::<Rat>()?;
++        let excursion = args.get(at + 2).ok_or("missing exact local squared excursion")?.parse::<Rat>()?;
++        Ok::<_, Box<dyn std::error::Error>>(LocalResponseLaw::new(mobility, excursion)?)
++    }).transpose()?;
+     let local_audit = args.iter().any(|s| s == "--local-audit");
+     if local_audit && local_law.is_none() {
+         return Err("--local-audit requires an explicit --local-response declaration".into());
+@@ -910,18 +660,10 @@
+             .transpose()
+     };
+     let count_flag = |name: &str, default: usize| -> Result<usize, Box<dyn std::error::Error>> {
+-        Ok(path_flag(name)?
+-            .map(str::parse::<usize>)
+-            .transpose()?
+-            .unwrap_or(default))
++        Ok(path_flag(name)?.map(str::parse::<usize>).transpose()?.unwrap_or(default))
+     };
+-    let population = path_flag("--population")?
+-        .map(str::parse::<u64>)
+-        .transpose()?
+-        .unwrap_or(1 << 16);
+-    if population == 0 {
+-        return Err("the declared full-workload population must be positive".into());
+-    }
++    let population = path_flag("--population")?.map(str::parse::<u64>).transpose()?.unwrap_or(1 << 16);
++    if population == 0 { return Err("the declared full-workload population must be positive".into()); }
+     let consolidate = args.iter().any(|s| s == "--consolidate");
+     let temporal_scores = args.iter().any(|s| s == "--temporal-scores");
+     let retain_material = args.iter().any(|s| s == "--retain-material-across-aeons");
+@@ -940,31 +682,18 @@
+     let autonomous_sections = count_flag("--autonomous-sections", 0)?;
+     let evaluation_every = count_flag("--evaluation-every-sections", 0)?;
+     if (autonomous_every == 0) != (autonomous_sections == 0) {
+-        return Err(
+-            "autonomous continuation requires both its positive cadence and section extent".into(),
+-        );
+-    }
+-    if checkpoint_every == 0
+-        || detail_every == 0
+-        || generation_every == 0
+-        || generation_span == 0
+-        || generation_span > generation_every
+-    {
+-        return Err(
+-            "positive exterior cadences are required; production span cannot exceed its period"
+-                .into(),
+-        );
+-    }
+-    let scheduled_generation =
+-        generation_every != 1 || generation_span != 1 || generation_after != 0;
++        return Err("autonomous continuation requires both its positive cadence and section extent".into());
++    }
++    if checkpoint_every == 0 || detail_every == 0 || generation_every == 0
++        || generation_span == 0 || generation_span > generation_every {
++        return Err("positive exterior cadences are required; production span cannot exceed its period".into());
++    }
++    let scheduled_generation = generation_every != 1 || generation_span != 1 || generation_after != 0;
+     let checkpoint_path = path_flag("--checkpoint")?;
+     let resume_path = path_flag("--resume-checkpoint")?;
+     let adopt_local = args.iter().any(|s| s == "--adopt-local-response");
+     if adopt_local && (local_law.is_none() || resume_path.is_none()) {
+-        return Err(
+-            "--adopt-local-response requires an explicit local law and a completed checkpoint"
+-                .into(),
+-        );
++        return Err("--adopt-local-response requires an explicit local law and a completed checkpoint".into());
+     }
+     let trace_unit = path_flag("--trace-unit")?
+         .map(str::parse::<usize>)
+@@ -1013,12 +742,7 @@
+     let field = field(population);
+     let mut reference = Reference::new(8, u64::MAX);
+     if consolidate {
+-        reference = reference.with_confidence_transport(
+-            &field,
+-            0,
+-            LinearLocus::SourcePort(0),
+-            LinearLocus::Receiving(1),
+-        )?;
++        reference = reference.with_confidence_transport(&field, 0, LinearLocus::SourcePort(0), LinearLocus::Receiving(1))?;
+     }
+     if retain_material {
+         reference = reference.with_material_continuation();
+@@ -1049,112 +773,50 @@
+         streams.push((fs::read(path)?, seed, sections));
+     }
+     let mut evaluations = Vec::new();
+-    for at in args
+-        .iter()
+-        .enumerate()
+-        .filter_map(|(at, flag)| (flag == "--evaluation-source").then_some(at))
+-    {
++    for at in args.iter().enumerate().filter_map(|(at, flag)| (flag == "--evaluation-source").then_some(at)) {
+         let path = args.get(at + 1).ok_or("missing evaluation source")?;
+-        let seed = args
+-            .get(at + 2)
+-            .ok_or("missing evaluation seed")?
+-            .parse::<usize>()?;
+-        let count = args
+-            .get(at + 3)
+-            .ok_or("missing evaluation section extent")?
+-            .parse::<usize>()?;
+-        if count == 0 {
+-            return Err("evaluation requires a nonempty declared passage".into());
+-        }
++        let seed = args.get(at + 2).ok_or("missing evaluation seed")?.parse::<usize>()?;
++        let count = args.get(at + 3).ok_or("missing evaluation section extent")?.parse::<usize>()?;
++        if count == 0 { return Err("evaluation requires a nonempty declared passage".into()); }
+         evaluations.push((fs::read(path)?, seed, count));
+     }
+     if evaluations.is_empty() != (evaluation_every == 0) {
+         return Err("evaluation requires both its positive cadence and actual source(s)".into());
+     }
+     let mut binding = source_binding(&streams);
+-    if population != 1 << 16 {
+-        binding.push_str(&format!("population {population}\n"));
+-    }
++    if population != 1 << 16 { binding.push_str(&format!("population {population}\n")); }
+     if let Some(law) = &local_law {
+-        binding.push_str(&format!(
+-            "local-response {} {} {}\n",
+-            law.mobility(),
+-            law.excursion_squared(),
+-            usize::from(local_audit)
+-        ));
++        binding.push_str(&format!("local-response {} {} {}\n", law.mobility(), law.excursion_squared(), usize::from(local_audit)));
+     }
+     if consolidate || retain_material || scheduled_generation {
+-        binding.push_str(&format!(
+-            "integrated {} {} {} {} {}\n",
+-            usize::from(consolidate),
+-            usize::from(retain_material),
+-            generation_after,
+-            generation_every,
+-            generation_span
+-        ));
++        binding.push_str(&format!("integrated {} {} {} {} {}\n", usize::from(consolidate), usize::from(retain_material), generation_after, generation_every, generation_span));
+     }
+     if autonomous_every > 0 || evaluation_every > 0 {
+-        binding.push_str(&format!(
+-            "observations {} {} {}\n",
+-            autonomous_every, autonomous_sections, evaluation_every
+-        ));
++        binding.push_str(&format!("observations {} {} {}\n", autonomous_every, autonomous_sections, evaluation_every));
+         binding.push_str(&source_binding(&evaluations));
+     }
+-    println!(
+-        "run_declaration population={} consolidation={} retain_material={} generation_after_sections={} generation_every_sections={} generation_span_sections={} checkpoint_every_sections={} detail_every_sections={} actual_learning=immediate_after_each_return",
+-        population,
+-        consolidate,
+-        retain_material,
+-        generation_after,
+-        generation_every,
+-        generation_span,
+-        checkpoint_every,
+-        detail_every
+-    );
+-    println!(
+-        "observation_declaration autonomous_every_sections={} autonomous_sections={} evaluation_every_sections={} evaluation_sources={} temporal_scores={}",
+-        autonomous_every,
+-        autonomous_sections,
+-        evaluation_every,
+-        evaluations.len(),
+-        temporal_scores
+-    );
++    println!("run_declaration population={} consolidation={} retain_material={} generation_after_sections={} generation_every_sections={} generation_span_sections={} checkpoint_every_sections={} detail_every_sections={} actual_learning=immediate_after_each_return",
++        population, consolidate, retain_material, generation_after, generation_every, generation_span, checkpoint_every, detail_every);
++    println!("observation_declaration autonomous_every_sections={} autonomous_sections={} evaluation_every_sections={} evaluation_sources={} temporal_scores={}", autonomous_every, autonomous_sections, evaluation_every, evaluations.len(), temporal_scores);
+     if let Some(at) = args.iter().position(|s| s == "--observe-boundaries") {
+-        let old_path = args
+-            .get(at + 1)
+-            .ok_or("missing earlier observer boundary")?;
++        let old_path = args.get(at + 1).ok_or("missing earlier observer boundary")?;
+         let new_path = args.get(at + 2).ok_or("missing later observer boundary")?;
+-        let future = args
+-            .get(at + 3)
+-            .ok_or("missing observer source index")?
+-            .parse::<usize>()?;
+-        if withhold || local_law.is_none() {
+-            return Err(
+-                "paired observation requires the original local-response source binding".into(),
+-            );
+-        }
++        let future = args.get(at + 3).ok_or("missing observer source index")?.parse::<usize>()?;
++        if withhold || local_law.is_none() { return Err("paired observation requires the original local-response source binding".into()); }
+         let old = load_boundary(old_path, &binding, false, false)?;
+         let new = load_boundary(new_path, &binding, false, false)?;
+-        return observe_boundaries(
+-            &reference, &field, &theta, &entrance, &phases, &streams, old, new, future,
+-        );
++        return observe_boundaries(&reference, &field, &theta, &entrance, &phases, &streams, old, new, future);
+     }
+     let mut resumed = resume_path
+         .map(|path| load_boundary(path, &binding, withhold, adopt_local))
+         .transpose()?;
+     let mut resident = if let Some(saved) = &resumed {
+-        reference.mount_continued(&field, &Current::at_rest(&field), theta, &saved.state)?
++        saved.state.mount(&reference, &field, theta)?
+     } else {
+         reference.mount_with(&field, &Current::at_rest(&field), theta)?
+     };
+-    println!(
+-        "lifecycle event=resident_mounted restored={} commit={} declaration_rings={} alphabet={} station_aperture={}",
+-        resume_path.is_some(),
+-        resident.constitution().commit(),
+-        field.rings().len(),
+-        field.alphabet(),
+-        phases.aperture()
+-    );
++    println!("lifecycle event=resident_mounted restored={} commit={} declaration_rings={} alphabet={} station_aperture={}",
++        resume_path.is_some(), resident.constitution().commit(), field.rings().len(), field.alphabet(), phases.aperture());
+     let phases = resident
+         .admitted()
+         .iter()
+@@ -1230,11 +892,8 @@
+         }
+         // A return to an earlier payload is another source block, not another
+         // distinct payload. This exterior count never enters the native field.
+-        let distinct_payloads = streams[..=stream]
+-            .iter()
+-            .map(|(b, _, _)| b.as_slice())
+-            .collect::<std::collections::BTreeSet<_>>()
+-            .len();
++        let distinct_payloads = streams[..=stream].iter().map(|(b, _, _)| b.as_slice())
++            .collect::<std::collections::BTreeSet<_>>().len();
+ 
+         let seed = seed_bytes
+             .checked_mul(u8::BITS as usize)
+@@ -1264,16 +923,8 @@
+                 &packet(&field, &entrance, &source[..seed]),
+             )?);
+             entered_seed_bits += seed;
+-            println!(
+-                "source_begin stream={} distinct_payloads={} source_bytes={} native_seed_bits={} completed_prior_sections={} prior_actual_updates={} material_commit={} material_reinitialized=false",
+-                stream + 1,
+-                distinct_payloads,
+-                bytes.len(),
+-                seed,
+-                complete_sections,
+-                if withhold { 0 } else { complete_sections },
+-                resident.constitution().commit()
+-            );
++            println!("source_begin stream={} distinct_payloads={} source_bytes={} native_seed_bits={} completed_prior_sections={} prior_actual_updates={} material_commit={} material_reinitialized=false",
++                stream + 1, distinct_payloads, bytes.len(), seed, complete_sections, if withhold { 0 } else { complete_sections }, resident.constitution().commit());
+             println!(
+                 "stream={} source_bytes={} seed_bits={} seed_ns={} sections={} whole_partition_responses=17 generation_forward_words=33 refine_words=1 publication={}",
+                 stream + 1,
+@@ -1291,35 +942,16 @@
+             // passages after the first genuine seed and before any actual
+             // training comparison. Each fork leaves this parent untouched.
+             if complete_sections == 0 && autonomous_every > 0 {
+-                measured(0, "baseline_autonomous_continuation", || {
+-                    autonomous_continuation(
+-                        &reference,
+-                        &resident,
+-                        &entrance,
+-                        &phases,
+-                        0,
+-                        autonomous_sections,
+-                        private,
+-                        output,
+-                    )
+-                })?;
++                measured(0, "baseline_autonomous_continuation", || autonomous_continuation(
++                    &reference, &resident, &entrance, &phases, 0, autonomous_sections, private, output
++                ))?;
+             }
+             if complete_sections == 0 && evaluation_every > 0 {
+                 println!("evaluation_baseline updates=0 point=after_first_actual_seed");
+                 for (index, (bytes, seed, count)) in evaluations.iter().enumerate() {
+-                    measured(0, "baseline_temporal_evaluation", || {
+-                        temporal_evaluation(
+-                            &reference,
+-                            &resident,
+-                            &entrance,
+-                            &phases,
+-                            0,
+-                            index + 1,
+-                            bytes,
+-                            *seed,
+-                            *count,
+-                        )
+-                    })?;
++                    measured(0, "baseline_temporal_evaluation", || temporal_evaluation(
++                        &reference, &resident, &entrance, &phases, 0, index + 1, bytes, *seed, *count
++                    ))?;
+                 }
+             }
+         }
+@@ -1340,16 +972,8 @@
+             let produce = complete_sections >= generation_after
+                 && (complete_sections - generation_after) % generation_every < generation_span;
+             let detail = unit % detail_every == 0 || section == 0 || section + 1 == *sections;
+-            println!(
+-                "exposure_before unit={} stream={} source_section={} updates={} external_bits={} requested_generation={} material_commit={}",
+-                unit,
+-                stream + 1,
+-                section + 1,
+-                updates_before,
+-                entered_seed_bits + complete_sections * phases.aperture(),
+-                produce,
+-                resident.constitution().commit()
+-            );
++            println!("exposure_before unit={} stream={} source_section={} updates={} external_bits={} requested_generation={} material_commit={}",
++                unit, stream + 1, section + 1, updates_before, entered_seed_bits + complete_sections * phases.aperture(), produce, resident.constitution().commit());
+             let pending = measured(unit, "refine", || {
+                 reference.refine(&mut resident, moment, &phases)
+             })?
+@@ -1358,51 +982,22 @@
+                 Some(measured(unit, "prepare_joint_stream_section", || {
+                     reference.prepare_joint_stream_section(&resident, pending, &entrance)
+                 })?)
+-            } else {
+-                None
+-            };
++            } else { None };
+             if let Some(prepared) = &prepared {
+-                println!(
+-                    "conditional_work unit={} {:?}",
+-                    unit,
+-                    prepared.family().conditional_work()
+-                );
++                println!("conditional_work unit={} {:?}", unit, prepared.family().conditional_work());
+             }
+             let precision = if local_law.is_none() {
+                 Some(precision_family(&reference, &resident, &field, pending, &phases).0)
+-            } else {
+-                None
+-            };
++            } else { None };
+             let support = prepared.as_ref().map(|p| p.family().support().len());
+-            let generated = prepared
+-                .as_ref()
+-                .and_then(|p| p.family().emitted())
+-                .map(<[usize]>::to_vec);
++            let generated = prepared.as_ref().and_then(|p| p.family().emitted()).map(<[usize]>::to_vec);
+             if produce {
+-                println!(
+-                    "prediction unit={} updates_before={} support={} released={} output_bytes_before={} output_residue_bits_before={}",
+-                    unit,
+-                    updates_before,
+-                    support.unwrap(),
+-                    generated.is_some(),
+-                    decoded.len(),
+-                    residue.len()
+-                );
+-                if !private {
+-                    println!(
+-                        "prediction_word unit={} actual_generated={:?}",
+-                        unit, generated
+-                    );
+-                }
++                println!("prediction unit={} updates_before={} support={} released={} output_bytes_before={} output_residue_bits_before={}", unit, updates_before, support.unwrap(), generated.is_some(), decoded.len(), residue.len());
++                if !private { println!("prediction_word unit={} actual_generated={:?}", unit, generated); }
+             }
+             let emission = if let Some(prepared) = prepared {
+-                measured(unit, "commit_joint_section", || {
+-                    reference.commit_joint_section(&mut resident, prepared, &entrance)
+-                })?
+-                .emission
+-            } else {
+-                None
+-            };
++                measured(unit, "commit_joint_section", || reference.commit_joint_section(&mut resident, prepared, &entrance))?.emission
++            } else { None };
+             if let Some(receipt) = emission {
+                 measured(unit, "finish_emission_ACK", || {
+                     finish_emission(&reference, &mut resident, &entrance, pending, receipt)
+@@ -1417,9 +1012,7 @@
+                     residue.drain(..u8::BITS as usize);
+                 }
+             } else {
+-                if produce {
+-                    held += 1;
+-                }
++                if produce { held += 1; }
+                 // A held gap breaks adjacency; never join glyphs across an unproduced region.
+                 if !residue.is_empty() {
+                     separated_residues.push((complete_sections, std::mem::take(&mut residue)));
+@@ -1439,14 +1032,7 @@
+                     reference.compare(&mut resident, pending, &actual)
+                 })?;
+                 if temporal_scores {
+-                    report_temporal_score(
+-                        "train",
+-                        unit,
+-                        updates_before,
+-                        &material,
+-                        &comparison,
+-                        phases.ring(),
+-                    )?;
++                    report_temporal_score("train", unit, updates_before, &material, &comparison, phases.ring())?;
+                 }
+                 let reached_pair = comparison.deposit.factors().iter().any(|step| {
+                     matches!(&step.gradient, FactorGradient::PairPort {outputs,current,earlier,..}
+@@ -1701,34 +1287,15 @@
+             let completed = complete_sections + 1;
+             let updates_after = if withhold { 0 } else { completed };
+             if autonomous_every > 0 && completed % autonomous_every == 0 {
+-                measured(unit, "autonomous_continuation", || {
+-                    autonomous_continuation(
+-                        &reference,
+-                        &resident,
+-                        &entrance,
+-                        &phases,
+-                        updates_after,
+-                        autonomous_sections,
+-                        private,
+-                        output,
+-                    )
+-                })?;
++                measured(unit, "autonomous_continuation", || autonomous_continuation(
++                    &reference, &resident, &entrance, &phases, updates_after, autonomous_sections, private, output
++                ))?;
+             }
+             if evaluation_every > 0 && completed % evaluation_every == 0 {
+                 for (index, (bytes, seed, count)) in evaluations.iter().enumerate() {
+-                    measured(unit, "temporal_evaluation", || {
+-                        temporal_evaluation(
+-                            &reference,
+-                            &resident,
+-                            &entrance,
+-                            &phases,
+-                            updates_after,
+-                            index + 1,
+-                            bytes,
+-                            *seed,
+-                            *count,
+-                        )
+-                    })?;
++                    measured(unit, "temporal_evaluation", || temporal_evaluation(
++                        &reference, &resident, &entrance, &phases, updates_after, index + 1, bytes, *seed, *count
++                    ))?;
+                 }
+             }
+             let elapsed_ns = start.elapsed().as_nanos();
+@@ -1748,63 +1315,44 @@
+             );
+             complete_sections += 1;
+             let external_bits = entered_seed_bits + complete_sections * phases.aperture();
+-            println!(
+-                "exposure_after unit={} stream={} source_section={} actual_updates={} source_breadth={} source_blocks={} external_whole_bytes={} external_residue_bits={} compared_actual_bits={} generated_sections={} held_sections={} output_whole_bytes={} output_residue_bits={} output_separated_fragments={} material_commit={}",
+-                complete_sections,
+-                stream + 1,
+-                section + 1,
+-                if withhold { 0 } else { complete_sections },
+-                distinct_payloads,
+-                stream + 1,
+-                external_bits / u8::BITS as usize,
+-                external_bits % u8::BITS as usize,
+-                if withhold {
+-                    0
+-                } else {
+-                    complete_sections * phases.aperture()
+-                },
+-                released,
+-                held,
+-                decoded.len(),
+-                residue.len(),
+-                separated_residues.len(),
+-                resident.constitution().commit()
+-            );
++            println!("exposure_after unit={} stream={} source_section={} actual_updates={} source_breadth={} source_blocks={} external_whole_bytes={} external_residue_bits={} compared_actual_bits={} generated_sections={} held_sections={} output_whole_bytes={} output_residue_bits={} output_separated_fragments={} material_commit={}",
++                complete_sections, stream + 1, section + 1, if withhold { 0 } else { complete_sections }, distinct_payloads, stream + 1,
++                external_bits / u8::BITS as usize, external_bits % u8::BITS as usize,
++                if withhold { 0 } else { complete_sections * phases.aperture() }, released, held, decoded.len(), residue.len(), separated_residues.len(), resident.constitution().commit());
+             let boundary_started = Instant::now();
+             let boundary_due = complete_sections % checkpoint_every == 0
+-                || section + 1 == *sections
+-                || stop_after == Some(complete_sections);
++                || section + 1 == *sections || stop_after == Some(complete_sections);
+             if boundary_due || produce {
+                 keep_reading(output, &decoded, &residue, &separated_residues, held)?;
+             }
+             if boundary_due {
+-                if let Some(path) = checkpoint_path {
+-                    let state = resident.continuing_state(field.sources()[0])?;
+-                    save_boundary(
+-                        path,
+-                        &BoundaryCheckpoint {
+-                            stream,
+-                            section: section + 1,
+-                            complete: complete_sections,
+-                            seed_bits: entered_seed_bits,
+-                            pair_sections: reached_pair_sections,
+-                            released,
+-                            held,
+-                            decoded: decoded.clone(),
+-                            residue: residue.clone(),
+-                            fragments: separated_residues.clone(),
+-                            state,
+-                        },
+-                        &binding,
+-                        withhold,
+-                    )?;
+-                    println!(
+-                        "checkpoint_complete unit={} stream={} stream_sections={} native_state=true pending_or_staged=false",
+-                        complete_sections,
+-                        stream + 1,
+-                        section + 1
+-                    );
+-                }
++            if let Some(path) = checkpoint_path {
++                let state = NativeCheckpoint::Construction(reference.continuing_construction(&resident, field.sources()[0])?);
++                save_boundary(
++                    path,
++                    &BoundaryCheckpoint {
++                        stream,
++                        section: section + 1,
++                        complete: complete_sections,
++                        seed_bits: entered_seed_bits,
++                        pair_sections: reached_pair_sections,
++                        released,
++                        held,
++                        decoded: decoded.clone(),
++                        residue: residue.clone(),
++                        fragments: separated_residues.clone(),
++                        state,
++                    },
++                    &binding,
++                    withhold,
++                )?;
++                println!(
++                    "checkpoint_complete unit={} stream={} stream_sections={} native_state=true pending_or_staged=false",
++                    complete_sections,
++                    stream + 1,
++                    section + 1
++                );
++            }
+             }
+             let boundary_io_ns = boundary_started.elapsed().as_nanos();
+             let inclusive_unit_ns = elapsed_ns + boundary_io_ns;
+@@ -1825,16 +1373,8 @@
+                 return Ok(());
+             }
+         }
+-        println!(
+-            "source_end stream={} complete_actual_sections={} cumulative_actual_updates={} output_whole_bytes={} unresolved_output_bits={} held_sections={} material_commit={}",
+-            stream + 1,
+-            complete_sections,
+-            if withhold { 0 } else { complete_sections },
+-            decoded.len(),
+-            residue.len(),
+-            held,
+-            resident.constitution().commit()
+-        );
++        println!("source_end stream={} complete_actual_sections={} cumulative_actual_updates={} output_whole_bytes={} unresolved_output_bits={} held_sections={} material_commit={}",
++            stream + 1, complete_sections, if withhold { 0 } else { complete_sections }, decoded.len(), residue.len(), held, resident.constitution().commit());
+     }
+     let pair_changed = resident
+         .constitution()
+@@ -1860,9 +1400,7 @@
+             decoded, residue, separated_residues
+         );
+         if held > 0 || scheduled_generation {
+-            println!(
+-                "held or unrequested source regions remain unglued; no whole UTF8 reading issued"
+-            );
++            println!("held or unrequested source regions remain unglued; no whole UTF8 reading issued");
+         } else {
+             match std::str::from_utf8(&decoded) {
+                 Ok(text) => println!("actual UTF8 reading {text:?}"),
+--- /dev/null
++++ b/crates/holonics/examples/athena_precision_stream/construction_checkpoint.rs
+@@ -0,0 +1,50 @@
++//! Two current native checkpoint operands at the exterior boundary.
++//! Fixed declarations still use ContinuingState; a construction additionally
++//! carries its present immutable resonator bases. No old passage decoder or
++//! inferred missing current is introduced here.
++
++use holonics::hnn::constitution::ContinuingState;
++use holonics::hnn::reference::{ContinuingConstruction, Reference, Resident};
++use holonics::hnn::{Constitution, Current, Field, HnnError};
++
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub enum NativeCheckpoint {
++    State(ContinuingState),
++    Construction(ContinuingConstruction),
++}
++
++impl NativeCheckpoint {
++    pub fn from_text(text: &str) -> Result<Self, HnnError> {
++        if text.starts_with("continuing-construction ") {
++            ContinuingConstruction::from_text(text).map(Self::Construction)
++        } else {
++            ContinuingState::from_text(text).map(Self::State)
++        }
++    }
++
++    pub fn to_text(&self) -> String {
++        match self {
++            Self::State(state) => state.to_text(),
++            Self::Construction(construction) => construction.to_text(),
++        }
++    }
++
++    pub fn mount(
++        &self,
++        reference: &Reference,
++        field: &Field,
++        opening: Constitution,
++    ) -> Result<Resident, HnnError> {
++        match self {
++            Self::State(state) => {
++                reference.mount_continued(field, &Current::at_rest(field), opening, state)
++            }
++            Self::Construction(construction) => reference.mount_construction(
++                field,
++                &Current::at_rest(field),
++                opening,
++                construction,
++            ),
++        }
++    }
++}
+--- a/crates/holonics/src/hnn/port.rs
++++ b/crates/holonics/src/hnn/port.rs
+@@ -873,6 +873,10 @@
+ #[derive(Clone, Debug)]
+ pub struct Deposit {
+     commit: u64,
++    /// The original WordReturn's native opening coaction, retained only for
++    /// this issued staged comparison's admitted prospective port actions.
++    /// It is a bounded reached moment, not a replayable source/Word history.
++    reached_opening: Option<Vec<Vec<Rat>>>,
+     linear: Vec<LinearStep>,
+     factors: Vec<FactorStep>,
+     landmarks: Vec<LandmarkStep>,
+@@ -914,6 +918,7 @@
+ impl PartialEq for Deposit {
+     fn eq(&self, other: &Self) -> bool {
+         self.commit == other.commit
++            && self.reached_opening == other.reached_opening
+             && self.linear == other.linear
+             && self.factors == other.factors
+             && self.landmarks == other.landmarks
+@@ -937,6 +942,7 @@
+     ) -> Self {
+         Self {
+             commit: producing.commit(),
++            reached_opening: None,
+             linear,
+             factors,
+             landmarks: Vec::new(),
+@@ -963,6 +969,7 @@
+     ) -> Self {
+         Self {
+             commit: material.commit(),
++            reached_opening: None,
+             linear,
+             factors,
+             landmarks: Vec::new(),
+@@ -999,6 +1006,7 @@
+             .collect();
+         Self {
+             commit: self.commit,
++            reached_opening: self.reached_opening.clone(),
+             linear,
+             factors,
+             landmarks: Vec::new(),
+@@ -1080,6 +1088,17 @@
+     /// The pending handle whose loan's comparison composed it, when one did.
+     pub fn requested_for(&self) -> Option<PendingId> {
+         self.producer.request.as_ref().map(|request| request.pending)
++    }
++
++    /// Actual native ring-opening covectors of the original issued comparison.
++    /// A raw/unbound deposit carries none. Only checked compose installs these.
++    pub fn reached_opening(&self) -> Option<&[Vec<Rat>]> {
++        self.reached_opening.as_deref()
++    }
++
++    pub(crate) fn with_reached_opening(mut self, back: &WordReturn) -> Self {
++        self.reached_opening = Some(back.opening().to_vec());
++        self
+     }
+ 
+     /// Exact equality with the issued full request, including target encoding and chart.
+@@ -1256,6 +1275,7 @@
+             }
+         });
+         linear
++            .saturating_add(self.reached_opening.iter().flatten().flatten().map(bits).sum())
+             .saturating_add(factors)
+             .saturating_add(landmarks)
+             .saturating_add(receiving)
+--- a/crates/holonics/src/hnn/reference.rs
++++ b/crates/holonics/src/hnn/reference.rs
+@@ -4644,7 +4644,7 @@
+     )?;
+     Ok((
+         pullback,
+-        deposit.requested(request).compared_under(comparison.witness()),
++        deposit.requested(request).compared_under(comparison.witness()).with_reached_opening(back),
+     ))
+ }
+ 
+@@ -8004,6 +8004,10 @@
+ mod consolidation;
+ mod folding;
+ mod aeon_continuation;
++mod construction;
++mod mode_birth;
++pub use construction::ContinuingConstruction;
++pub use mode_birth::{ReachedModeClosure, ReachedModePort};
+ pub use folding::BoundaryContinuation;
+ pub use consolidation::ConsolidationContact;
+ pub use local_response::{LocalResponseAudit, LocalResponseAuditRequest, LocalResponseAuditWork, LocalResponseReturn};
+--- /dev/null
++++ b/crates/holonics/src/hnn/reference/construction.rs
+@@ -0,0 +1,316 @@
++//! A current immutable resonator declaration beside the complete native passage.
++//!
++//! This is not a saved producing constitution. Learned values, Gram statistics,
++//! carries, clocks and Arrived remain solely in the existing ContinuingState.
++//! Restore reconstructs declared bases before invoking the native whole-state
++//! consumer; it never re-founds learned laws or replays source observations.
++
++use super::*;
++use crate::hnn::constitution::{ContinuingState, text_residue};
++use crate::hnn::ring::{PumpDeclaration, PumpStep, ResonatorMaterial};
++use crate::hnn::state_text::{counted, keyed, line, refused, value};
++
++/// A saved whole passage and its current immutable resonator bases. The caller
++/// still supplies the same Field and other declared material. The exact Field
++/// description and the native material identity must both match on restore.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct ContinuingConstruction {
++    field: Vec<bool>,
++    resonators: Vec<(usize, ResonatorMaterial)>,
++    state: ContinuingState,
++}
++
++fn declaration(material: &ResonatorMaterial) -> Result<ResonatorMaterial, HnnError> {
++    let (c, k, d, _) = material.gain_bases();
++    let mut declared = ResonatorMaterial::new(
++        c.clone(),
++        k.clone(),
++        d.clone(),
++        material.base_pump().cloned(),
++    )?;
++    if let Some(law) = material.base_saturation() {
++        declared = declared.with_symmetric_saturation(law.coefficient().clone())?;
++    }
++    Ok(declared)
++}
++
++impl Reference {
++    /// Save an actual completed native passage, including present immutable
++    /// resonator bases. All existing whole-state save guards remain in force.
++    pub fn continuing_construction(
++        &self,
++        resident: &Resident,
++        source: usize,
++    ) -> Result<ContinuingConstruction, HnnError> {
++        let state = resident.continuing_state(source)?;
++        let mut resonators = Vec::new();
++        for ring in 0..resident.field.rings().len() {
++            if let Some(material) = resident.constitution.ring_resonator(ring) {
++                resonators.push((ring, declaration(material)?));
++            }
++        }
++        Ok(ContinuingConstruction {
++            field: resident.field.describe(self.budget, self.pending_capacity),
++            resonators,
++            state,
++        })
++    }
++
++    /// Reconstruct only immutable declarations, then use the SAME native
++    /// mount_continued for all learned material, current, carry and Arrived.
++    /// A conflicting predeclared resonator is refused rather than overwritten.
++    pub fn mount_construction(
++        &self,
++        field: &Field,
++        current: &Current,
++        mut opening: Constitution,
++        construction: &ContinuingConstruction,
++    ) -> Result<Resident, HnnError> {
++        if field.describe(self.budget, self.pending_capacity) != construction.field {
++            return refused(
++                "a continuing construction uses its exact declared Field and resource code",
++            );
++        }
++        for (ring, material) in &construction.resonators {
++            if *ring >= field.rings().len() {
++                return refused("a declared resonator belongs to the continuing Field");
++            }
++            if let Some(existing) = opening.ring_resonator(*ring) {
++                if declaration(existing)? != *material {
++                    return refused(
++                        "a continuing construction does not replace a conflicting immutable resonator",
++                    );
++                }
++            } else {
++                opening = opening.with_ring_resonator(field, *ring, material.clone())?;
++            }
++        }
++        self.mount_continued(field, current, opening, &construction.state)
++    }
++}
++
++struct Reader<'a> {
++    rest: &'a str,
++}
++impl<'a> Reader<'a> {
++    fn line(&mut self, what: &'static str) -> Result<&'a str, HnnError> {
++        let (line, rest) = self
++            .rest
++            .split_once('\n')
++            .ok_or(HnnError::ContinuingState { what })?;
++        self.rest = rest;
++        Ok(line)
++    }
++    fn number(&mut self, key: &str, what: &'static str) -> Result<usize, HnnError> {
++        let values: Vec<usize> = counted(self.line(what)?, key, 1, what)?;
++        Ok(values[0])
++    }
++    fn matrix(&mut self) -> Result<ExactRatMatrix, HnnError> {
++        let shape: Vec<usize> = counted(
++            self.line("a declared material form")?,
++            "form",
++            2,
++            "a declared material form",
++        )?;
++        let [m, n] = [shape[0], shape[1]];
++        m.checked_mul(n).ok_or(HnnError::CountOverflow)?;
++        if m > self.rest.len() || n > self.rest.len() {
++            return refused("a declared material form fits its remaining text");
++        }
++        let mut rows = Vec::new();
++        rows.try_reserve_exact(m)
++            .map_err(|_| HnnError::ContinuingState {
++                what: "the declared form allocation",
++            })?;
++        for _ in 0..m {
++            rows.push(counted(
++                self.line("a declared form row")?,
++                "row",
++                n,
++                "a declared form row",
++            )?);
++        }
++        Ok(ExactRatMatrix::shaped(m, n, rows)?)
++    }
++}
++
++impl ContinuingConstruction {
++    /// The existing native whole state, without changing its serialization law.
++    pub fn state(&self) -> &ContinuingState {
++        &self.state
++    }
++
++    /// Current declared resonators; the gains here are founding units. Actual
++    /// learned gains and all their statistics remain in state().
++    pub fn declared_resonators(&self) -> &[(usize, ResonatorMaterial)] {
++        &self.resonators
++    }
++
++    pub fn to_text(&self) -> String {
++        let mut s = String::from("continuing-construction 1\n");
++        let bits: String = self
++            .field
++            .iter()
++            .map(|b| if *b { '1' } else { '0' })
++            .collect();
++        line(&mut s, "field", [bits]);
++        line(&mut s, "resonators", [self.resonators.len()]);
++        for (ring, material) in &self.resonators {
++            line(&mut s, "ring", [*ring]);
++            let (c, k, d, _) = material.gain_bases();
++            for form in [c, k, d] {
++                line(&mut s, "form", [form.rows(), form.columns()]);
++                for row in form.to_rows() {
++                    line(&mut s, "row", row);
++                }
++            }
++            match material.base_pump() {
++                None => line(&mut s, "pump", ["none".to_string()]),
++                Some(pump) => {
++                    let step = match pump.step() {
++                        PumpStep::Stand => 0,
++                        PumpStep::Quarter => 1,
++                        PumpStep::Half => 2,
++                        PumpStep::ThreeQuarters => 3,
++                    };
++                    line(
++                        &mut s,
++                        "pump",
++                        [
++                            pump.strength().to_string(),
++                            pump.axis().cos().to_string(),
++                            pump.axis().sin().to_string(),
++                            step.to_string(),
++                        ],
++                    );
++                }
++            }
++            line(
++                &mut s,
++                "quartic",
++                [material
++                    .base_saturation()
++                    .map_or_else(|| "none".to_string(), |q| q.coefficient().to_string())],
++            );
++        }
++        let native = self.state.to_text();
++        line(&mut s, "native-state", [native.len()]);
++        s += &native;
++        let count = s.len();
++        let residue = text_residue(&s);
++        line(
++            &mut s,
++            "construction-check",
++            [count.to_string(), residue.to_string()],
++        );
++        s
++    }
++
++    pub fn from_text(text: &str) -> Result<Self, HnnError> {
++        let at = text
++            .rfind("\nconstruction-check ")
++            .ok_or(HnnError::ContinuingState {
++                what: "the continuing construction check",
++            })?
++            + 1;
++        let head = &text[..at];
++        let check = keyed(
++            text[at..].trim_end_matches('\n'),
++            "construction-check",
++            "the continuing construction check",
++        )?;
++        if check.len() != 2
++            || value::<usize>(check.first(), "the construction length")? != head.len()
++            || value::<u128>(check.get(1), "the construction residue")? != text_residue(head)
++        {
++            return refused("the continuing construction check differs");
++        }
++        let mut r = Reader { rest: head };
++        if r.line("the construction version")? != "continuing-construction 1" {
++            return refused("the continuing construction version");
++        }
++        let field_line = keyed(
++            r.line("the construction Field")?,
++            "field",
++            "the construction Field",
++        )?;
++        let [field_bits] = field_line.as_slice() else {
++            return refused("the construction Field code");
++        };
++        let field = field_bits
++            .bytes()
++            .map(|b| match b {
++                b'0' => Ok(false),
++                b'1' => Ok(true),
++                _ => refused("a binary native Field description"),
++            })
++            .collect::<Result<Vec<_>, _>>()?;
++        let count = r.number("resonators", "the declared resonator count")?;
++        if count > r.rest.len() {
++            return refused("the declared resonators fit their text");
++        }
++        let mut resonators = Vec::new();
++        for _ in 0..count {
++            let ring = r.number("ring", "the declared resonator ring")?;
++            if resonators
++                .last()
++                .is_some_and(|(previous, _)| *previous >= ring)
++            {
++                return refused("declared resonators have unique ascending rings");
++            }
++            let c = r.matrix()?;
++            let k = r.matrix()?;
++            let d = r.matrix()?;
++            let fields = keyed(r.line("the declared pump")?, "pump", "the declared pump")?;
++            let pump = match fields.as_slice() {
++                ["none"] => None,
++                [strength, cos, sin, step] => {
++                    let step = match *step {
++                        "0" => PumpStep::Stand,
++                        "1" => PumpStep::Quarter,
++                        "2" => PumpStep::Half,
++                        "3" => PumpStep::ThreeQuarters,
++                        _ => return refused("a declared finite pump step"),
++                    };
++                    let axis = crate::holon::parametron::Carrier::new(
++                        value(Some(cos), "the declared pump cosine")?,
++                        value(Some(sin), "the declared pump sine")?,
++                    )?;
++                    Some(PumpDeclaration::new(
++                        value(Some(strength), "the declared pump strength")?,
++                        axis,
++                        step,
++                    )?)
++                }
++                _ => return refused("the declared pump form"),
++            };
++            let mut material = ResonatorMaterial::new(c, k, d, pump)?;
++            let quartic = keyed(
++                r.line("the declared quartic")?,
++                "quartic",
++                "the declared quartic",
++            )?;
++            match quartic.as_slice() {
++                ["none"] => {}
++                [coefficient] => {
++                    material = material.with_symmetric_saturation(value(
++                        Some(coefficient),
++                        "the declared quartic coefficient",
++                    )?)?
++                }
++                _ => return refused("the declared quartic form"),
++            }
++            resonators.push((ring, material));
++        }
++        let bytes = r.number("native-state", "the complete native state length")?;
++        if r.rest.len() != bytes {
++            return refused("the complete native state extent");
++        }
++        let state = ContinuingState::from_text(r.rest)?;
++        Ok(Self {
++            field,
++            resonators,
++            state,
++        })
++    }
++}
+--- /dev/null
++++ b/crates/holonics/src/hnn/reference/mode_birth.rs
+@@ -0,0 +1,188 @@
++//! Actual reached old ports, and their prospective pullback through a declared
++//! native mode. This prepares a candidate; it does not infer C/K/D, choose a
++//! growth policy, publish new material, or consume the original ordinary deposit.
++
++use super::*;
++use crate::hnn::ring::{Floquet, ResonatorMaterial, ResonatorOperands};
++use crate::receiver::population::birth::Closure;
++
++/// A bounded covector that actually reached a ring's opening port in one own
++/// issued comparison. It is not a parameter-gradient reconstruction or a target.
++/// It grants no material publication authority and expires with its staged handle.
++#[derive(Clone, Debug)]
++pub struct ReachedModePort {
++    staged: StagedId,
++    occurrence: Occurrence,
++    commit: u64,
++    ring: usize,
++    opened_at: usize,
++    covector: Vec<Rat>,
++}
++
++/// The existing native loaded step's transpose applied to an actually reached
++/// port. Its closure uses the candidate's already declared native Floquet maps.
++/// There is no assertion that the predecessor lacks sufficient capacity.
++#[derive(Debug)]
++pub struct ReachedModeClosure {
++    port: ReachedModePort,
++    candidate: ResonatorMaterial,
++    separator: Vec<Rat>,
++    transports: Vec<ExactRatMatrix>,
++    closure: Closure,
++}
++
++fn refuse<T>(reason: &'static str) -> Result<T, HnnError> {
++    Err(HnnError::Unadmitted { reason })
++}
++
++impl ReachedModePort {
++    pub fn ring(&self) -> usize {
++        self.ring
++    }
++    pub fn opened_at(&self) -> usize {
++        self.opened_at
++    }
++    pub fn covector(&self) -> &[Rat] {
++        &self.covector
++    }
++
++    fn admits(&self, resident: &Resident) -> Result<(), HnnError> {
++        if resident.issuer.occurrence() != self.occurrence
++            || resident.constitution.commit() != self.commit
++        {
++            return refuse(
++                "a reached mode port belongs to its original live occurrence and material commit",
++            );
++        }
++        let admitted = mutual::admit_staged_deposit(resident, self.staged)?;
++        if admitted.slot.deposit.producer_material() != &resident.constitution
++            || admitted
++                .slot
++                .deposit
++                .reached_opening()
++                .and_then(|v| v.get(self.ring))
++                .map(Vec::as_slice)
++                != Some(self.covector.as_slice())
++        {
++            return refuse(
++                "a reached mode port remains bound to its exact original producer and covector",
++            );
++        }
++        Ok(())
++    }
++}
++
++impl ReachedModeClosure {
++    pub fn port(&self) -> &ReachedModePort {
++        &self.port
++    }
++    pub fn candidate(&self) -> &ResonatorMaterial {
++        &self.candidate
++    }
++    pub fn separator(&self) -> &[Rat] {
++        &self.separator
++    }
++    pub fn transports(&self) -> &[ExactRatMatrix] {
++        &self.transports
++    }
++    pub fn closure(&self) -> &Closure {
++        &self.closure
++    }
++}
++
++impl Reference {
++    /// Read the actual native opening coaction retained by the SAME issued
++    /// comparison's composition. No Word, predictor or teacher is rerun here.
++    pub fn reached_mode_port(
++        &self,
++        resident: &Resident,
++        staged: StagedId,
++        ring: usize,
++    ) -> Result<ReachedModePort, HnnError> {
++        let admitted = mutual::admit_staged_deposit(resident, staged)?;
++        if admitted.slot.deposit.producer_material() != &resident.constitution {
++            return refuse("a reached mode port is read on its exact producing material");
++        }
++        let covector = admitted
++            .slot
++            .deposit
++            .reached_opening()
++            .and_then(|ports| ports.get(ring))
++            .ok_or(HnnError::Unadmitted {
++                reason: "the issued comparison carries its actual reached ring port",
++            })?;
++        let declared = resident
++            .field
++            .rings()
++            .get(ring)
++            .ok_or(HnnError::Unadmitted {
++                reason: "a reached mode port belongs to the Field",
++            })?;
++        if covector.len() != declared.width() || covector.iter().all(Zero::is_zero) {
++            return refuse(
++                "a mode candidate receives a nonzero, correctly framed actual port covector",
++            );
++        }
++        let opened_at = match &admitted.arrived.opening {
++            WordOpening::Rest => 0,
++            WordOpening::Received { carry, .. } => carry.ticks,
++        };
++        Ok(ReachedModePort {
++            staged,
++            occurrence: resident.issuer.occurrence(),
++            commit: resident.constitution.commit(),
++            ring,
++            opened_at,
++            covector: covector.clone(),
++        })
++    }
++
++    /// Form the observable closure of an explicitly declared new loaded mode
++    /// through its actual native port transpose. Existing material is untouched.
++    /// The declaration, not a nonzero residual, supplies the candidate dynamics.
++    /// No description/price criterion or live birth publication is inferred here.
++    pub fn prepare_reached_mode(
++        &self,
++        resident: &Resident,
++        port: &ReachedModePort,
++        candidate: ResonatorMaterial,
++    ) -> Result<ReachedModeClosure, HnnError> {
++        port.admits(resident)?;
++        if resident.constitution.ring_resonator(port.ring).is_some()
++            || resident
++                .constitution
++                .released()
++                .contains(&Locus::Resonator(port.ring))
++        {
++            return refuse(
++                "this mode founding candidate names a presently absent, unreleased resonator slot",
++            );
++        }
++        let ring = resident.field.ring(port.ring);
++        if candidate.width() != ring.width() {
++            return refuse(
++                "a declared new mode uses the actual reached ring port's complete width",
++            );
++        }
++        let operands = ResonatorOperands::at_cut(
++            port.ring,
++            &candidate,
++            ring.admittance(),
++            resident.field.step(),
++            None,
++        )?;
++        let zero = vec![Rat::zero(); ring.width()];
++        let [_, u, w, _] = operands.step_transpose(port.opened_at, &port.covector, &zero, &zero)?;
++        let separator = [u, w].concat();
++        let transports = Floquet::of(&operands)?.ticks().to_vec();
++        let closure=Closure::found(separator.len(),&transports,&[],&separator)
++            .map_err(|_|HnnError::Unadmitted {reason:"the reached port founds a nonzero exact closure under the declared native mode transports"})?;
++        Ok(ReachedModeClosure {
++            port: port.clone(),
++            candidate,
++            separator,
++            transports,
++            closure,
++        })
++    }
++}
+--- /dev/null
++++ b/crates/holonics/tests/reached_mode_construction.rs
+@@ -0,0 +1,387 @@
++//! Reached-port and full construction continuation on the EXISTING Athena consumer Field.
++//! No new ring count or task predictor; declared mechanics test the native join,
++//! not an automatic founding policy or proof of insufficient predecessor capacity.
++
++#[allow(dead_code)]
++#[path = "../examples/athena_precision_stream/field.rs"]
++mod consumer;
++
++use holonics::hnn::constitution::ContinuingState;
++use holonics::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
++use holonics::hnn::field::ConstitutionRead;
++use holonics::hnn::port::{ExecutionPort, MomentId, PendingId, StagedId};
++use holonics::hnn::receiving::ReceivingPhases;
++use holonics::hnn::reference::{ContinuingConstruction, Reference, Resident};
++use holonics::hnn::ring::{ResonatorMaterial, ResonatorOperands, ResonatorRemainders};
++use holonics::hnn::{Constitution, Current, Encoded, Field};
++use holonics::ratio::Rat;
++use holonics::ratio::linear::ExactRatMatrix;
++use num_traits::{One, Zero};
++
++const BUDGET: u64 = 1 << 40;
++const POPULATION: u64 = 1 << 16; // existing consumer's historical default intake bound, not modal dimension
++
++fn packet(field: &Field, entrance: &DrivenEntrance, values: &[usize]) -> Encoded {
++    entrance.admit(field, &[values.to_vec()]).unwrap().remove(0)
++}
++
++fn actual_return(
++    reference: &Reference,
++    resident: &mut Resident,
++    pending: PendingId,
++    actual: &Encoded,
++) {
++    loop {
++        let r = reference.return_section(resident, pending, actual).unwrap();
++        if r.arrival.as_ref().is_some_and(|r| r.forward.carry_out) {
++            let family = resident.admitted().to_vec();
++            reference.close_aeon(resident, &family).unwrap();
++        }
++        assert!(r.refusal.is_none());
++        if r.complete() {
++            break;
++        }
++    }
++}
++
++fn enter(reference: &Reference, resident: &mut Resident, source: &Encoded) -> MomentId {
++    let mut at = 0;
++    let mut moment = None;
++    while at < source.len() {
++        let (id, r) = reference
++            .ingest(
++                resident,
++                moment.as_ref(),
++                &source.part(at..source.len()).unwrap(),
++            )
++            .unwrap();
++        at += r.forward.cells;
++        moment = Some(id);
++        if r.forward.carry_out {
++            let family = resident.admitted().to_vec();
++            reference.close_aeon(resident, &family).unwrap();
++        }
++    }
++    moment.unwrap()
++}
++
++fn public_bits() -> Vec<usize> {
++    let bytes = include_bytes!(concat!(
++        env!("CARGO_MANIFEST_DIR"),
++        "/../../docs/THE_MACHINE.md"
++    ));
++    bytes[..4]
++        .iter()
++        .flat_map(|b| (0..8).rev().map(move |k| usize::from((b >> k) & 1)))
++        .collect()
++}
++
++// Explicitly DECLARED mechanics, fixed before the actual target is consumed.
++// Capacity uses the existing port's metric; stiffness is the existing native
++// ring parametron's. This is not a rule that infers candidate C/K/D from a target.
++fn known_material(field: &Field, ring: usize) -> ResonatorMaterial {
++    let native =
++        ResonatorMaterial::of_parametron(field.ring(ring).parametron(), &Rat::zero(), None)
++            .unwrap();
++    ResonatorMaterial::new(
++        ExactRatMatrix::identity(field.ring(ring).width())
++            .unwrap()
++            .scaled(field.ring(ring).admittance()),
++        native.forms().1.clone(),
++        native.forms().2.clone(),
++        None,
++    )
++    .unwrap()
++}
++
++fn setup(
++    with_resonator: bool,
++) -> (
++    Reference,
++    Field,
++    Constitution,
++    Resident,
++    DrivenEntrance,
++    ReceivingPhases,
++    MomentId,
++) {
++    let field = consumer::field(POPULATION);
++    let reference = Reference::new(8, BUDGET);
++    let mut opening = Constitution::initial(&field, BUDGET).unwrap();
++    if with_resonator {
++        opening = opening
++            .with_ring_resonator(&field, 1, known_material(&field, 1))
++            .unwrap();
++    }
++    let phases = ReceivingPhases::declare(
++        &field,
++        &opening,
++        &Current::at_rest(&field),
++        &field.receivers()[0],
++    )
++    .unwrap();
++    let entrance =
++        DrivenEntrance::found(&field, 0, BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
++    let mut resident = reference
++        .mount_with(&field, &Current::at_rest(&field), opening.clone())
++        .unwrap();
++    let moment = enter(
++        &reference,
++        &mut resident,
++        &packet(&field, &entrance, &public_bits()[..8]),
++    );
++    (
++        reference, field, opening, resident, entrance, phases, moment,
++    )
++}
++
++fn stage(
++    reference: &Reference,
++    resident: &mut Resident,
++    field: &Field,
++    entrance: &DrivenEntrance,
++    phases: &ReceivingPhases,
++    moment: MomentId,
++    actual: &[usize],
++) -> (StagedId, holonics::hnn::port::CompareReturn) {
++    let pending = reference.refine(resident, &moment, phases).unwrap().0;
++    let actual = packet(field, entrance, actual);
++    actual_return(reference, resident, pending, &actual);
++    reference.compare(resident, pending, &actual).unwrap()
++}
++
++#[test]
++fn zero_reached_port_refuses_candidate_but_original_failure_still_deposits() {
++    let (reference, field, _, mut resident, entrance, phases, moment) = setup(false);
++    let (staged, comparison) = stage(
++        &reference,
++        &mut resident,
++        &field,
++        &entrance,
++        &phases,
++        moment,
++        &public_bits()[8..12],
++    );
++    assert!(
++        comparison
++            .deposit
++            .reached_opening()
++            .unwrap()
++            .iter()
++            .flatten()
++            .all(Zero::is_zero)
++    );
++    let before = format!("{resident:?}");
++    assert!(reference.reached_mode_port(&resident, staged, 0).is_err());
++    assert_eq!(format!("{resident:?}"), before);
++    reference.deposit(&mut resident, staged).unwrap();
++    assert!(resident.constitution().commit() > 0);
++    assert!(
++        resident
++            .constitution()
++            .receiving_map(1)
++            .unwrap()
++            .entries()
++            .iter()
++            .any(|x| !x.is_zero())
++    );
++}
++
++#[test]
++fn actual_original_port_binds_native_candidate_transpose_and_existing_closure() {
++    let (reference, field, _, mut resident, entrance, phases, moment) = setup(false);
++    let raw = public_bits();
++    for actual in raw[8..20].chunks(4) {
++        let (staged, _) = stage(
++            &reference,
++            &mut resident,
++            &field,
++            &entrance,
++            &phases,
++            moment,
++            actual,
++        );
++        reference.deposit(&mut resident, staged).unwrap();
++    }
++    let candidate = known_material(&field, 0);
++    let (staged, comparison) = stage(
++        &reference,
++        &mut resident,
++        &field,
++        &entrance,
++        &phases,
++        moment,
++        &raw[20..24],
++    );
++    let before = format!("{resident:?}");
++    let port = reference.reached_mode_port(&resident, staged, 0).unwrap();
++    assert_eq!(
++        port.covector(),
++        comparison.deposit.reached_opening().unwrap()[0]
++    );
++    let prepared = reference
++        .prepare_reached_mode(&resident, &port, candidate.clone())
++        .unwrap();
++    assert!(prepared.closure().dimension() > 0);
++    assert_eq!(format!("{resident:?}"), before);
++    // Discriminate the actual native port transpose from a parameter-gradient
++    // substitute, using every independent new-state direction under the SAME
++    // declared native law. This runs no prediction or hypothetical source Word.
++    let n = field.ring(0).width();
++    let zero = vec![Rat::zero(); n];
++    let operands = ResonatorOperands::at_cut(
++        0,
++        &candidate,
++        field.ring(0).admittance(),
++        field.step(),
++        None,
++    )
++    .unwrap();
++    for j in 0..2 * n {
++        let mut state = [zero.clone(), zero.clone()];
++        state[j / n][j % n] = Rat::one();
++        let step = operands
++            .step(
++                port.opened_at(),
++                &zero,
++                [&state[0], &state[1]],
++                &ResonatorRemainders::default(),
++                None,
++            )
++            .unwrap();
++        let actual: Rat = port
++            .covector()
++            .iter()
++            .zip(&step.output)
++            .map(|(p, x)| p * x)
++            .sum();
++        assert_eq!(prepared.separator()[j], actual);
++    }
++    let foreign = resident.fork_unstaged().unwrap();
++    assert!(
++        reference
++            .prepare_reached_mode(&foreign, &port, candidate.clone())
++            .is_err()
++    );
++    reference.deposit(&mut resident, staged).unwrap();
++    let published = format!("{resident:?}");
++    assert!(
++        reference
++            .prepare_reached_mode(&resident, &port, candidate)
++            .is_err()
++    );
++    assert_eq!(format!("{resident:?}"), published);
++}
++
++#[test]
++fn immutable_construction_restores_the_learned_whole_passage_and_later_actual_read() {
++    let (reference, field, opening, mut live, entrance, phases, moment) = setup(true);
++    let raw = public_bits();
++    for actual in raw[8..20].chunks(4) {
++        let (staged, _) = stage(
++            &reference, &mut live, &field, &entrance, &phases, moment, actual,
++        );
++        reference.deposit(&mut live, staged).unwrap();
++    }
++    assert!(live.constitution().commit() > 0);
++    let construction = reference.continuing_construction(&live, 0).unwrap();
++    assert_eq!(construction.declared_resonators().len(), 1);
++    assert!(construction.state().carry().is_some());
++    let text = construction.to_text();
++    let decoded = ContinuingConstruction::from_text(&text).unwrap();
++    assert_eq!(decoded, construction);
++    // The old narrower restore cannot reconstruct the missing immutable mode.
++    let bare = Constitution::initial(&field, BUDGET).unwrap();
++    assert!(
++        reference
++            .mount_continued(
++                &field,
++                &Current::at_rest(&field),
++                bare.clone(),
++                construction.state()
++            )
++            .is_err()
++    );
++    let mut cold = reference
++        .mount_construction(&field, &Current::at_rest(&field), bare, &decoded)
++        .unwrap();
++    assert_eq!(cold.constitution(), live.constitution());
++    assert_eq!(cold.current(), live.current());
++    assert_eq!(
++        reference.continuing_construction(&cold, 0).unwrap(),
++        construction
++    );
++    let cold_moment = cold.moments().next().unwrap();
++    let (a, ar) = reference.refine(&mut live, &moment, &phases).unwrap();
++    let (b, br) = reference.refine(&mut cold, &cold_moment, &phases).unwrap();
++    assert_eq!(ar.forward, br.forward);
++    let actual = packet(&field, &entrance, &raw[20..24]);
++    actual_return(&reference, &mut live, a, &actual);
++    actual_return(&reference, &mut cold, b, &actual);
++    let (a, ac) = reference.compare(&mut live, a, &actual).unwrap();
++    let (b, bc) = reference.compare(&mut cold, b, &actual).unwrap();
++    assert_eq!(ac.forward, bc.forward);
++    assert_eq!(ac.deposit, bc.deposit);
++    reference.deposit(&mut live, a).unwrap();
++    reference.deposit(&mut cold, b).unwrap();
++    assert_eq!(
++        reference.continuing_construction(&cold, 0).unwrap(),
++        reference.continuing_construction(&live, 0).unwrap()
++    );
++    // A pristine matching explicit opening remains accepted too.
++    reference
++        .mount_construction(&field, &Current::at_rest(&field), opening, &decoded)
++        .unwrap();
++}
++
++#[test]
++fn construction_keeps_native_open_handle_guards_and_refuses_corruption_or_conflicting_bases() {
++    let (reference, field, _, mut resident, entrance, phases, moment) = setup(true);
++    let pending = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++    assert!(reference.continuing_construction(&resident, 0).is_err());
++    let actual = packet(&field, &entrance, &public_bits()[8..12]);
++    actual_return(&reference, &mut resident, pending, &actual);
++    let (staged, _) = reference.compare(&mut resident, pending, &actual).unwrap();
++    assert!(reference.continuing_construction(&resident, 0).is_err());
++    reference.deposit(&mut resident, staged).unwrap();
++    let saved = reference.continuing_construction(&resident, 0).unwrap();
++    let text = saved.to_text();
++    let mut broken = text.clone().into_bytes();
++    broken[0] = b'X';
++    assert!(ContinuingConstruction::from_text(std::str::from_utf8(&broken).unwrap()).is_err());
++    assert!(ContinuingConstruction::from_text(&(text + "trailing\n")).is_err());
++    let base = known_material(&field, 1);
++    let (c, k, d) = base.forms();
++    let wrong = ResonatorMaterial::new(
++        c.scaled(&holonics::ratio::integer(2)),
++        k.clone(),
++        d.clone(),
++        None,
++    )
++    .unwrap();
++    let opening = Constitution::initial(&field, BUDGET)
++        .unwrap()
++        .with_ring_resonator(&field, 1, wrong)
++        .unwrap();
++    assert!(
++        reference
++            .mount_construction(&field, &Current::at_rest(&field), opening, &saved)
++            .is_err()
++    );
++    let other = consumer::field(POPULATION / 2);
++    assert!(
++        reference
++            .mount_construction(
++                &other,
++                &Current::at_rest(&other),
++                Constitution::initial(&other, BUDGET).unwrap(),
++                &saved
++            )
++            .is_err()
++    );
++    // The existing native representation remains intact inside its envelope.
++    assert_eq!(
++        ContinuingState::from_text(&saved.state().to_text()).unwrap(),
++        *saved.state()
++    );
++}
