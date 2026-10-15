@@ -1,0 +1,30 @@
+{
+  "CANONICAL_ASSOCIATION.json": {
+    "bytes": 2956,
+    "sha256": "dade8ed56121f6952dde21ba0578963d8472bd2fc31f7efd1cb833da62ace7ff"
+  },
+  "CUSTODY_SCOPE.json": {
+    "bytes": 865,
+    "sha256": "3d2c9362fd1e8c4a3d38cde12a97abb820ef4846de73e7fc7f8abcd7d148e5c6"
+  },
+  "DOCUMENTATION_ASSOCIATION.json": {
+    "bytes": 3595,
+    "sha256": "8d90948c65d2cabc8fc0a7139e536a86212653a309f58ad4fd7a4da95d3ef6e3"
+  },
+  "README.md": {
+    "bytes": 3172,
+    "sha256": "749f3bdf15e5a91f3c4290993e9e06b9e6915d672f08aae8b576b2b20ce44e80"
+  },
+  "REVIEW_SCOPE.json": {
+    "bytes": 3125,
+    "sha256": "79ba86499c774039f97f926a57b5b2b3f1746ae6dfc4f4377f4c0dce545a1d5a"
+  },
+  "VALIDATION_SCOPE.json": {
+    "bytes": 1601,
+    "sha256": "4ff83f8e987d4c8bcb1d463b100d57d2d44fdb26c99da774d7e76d84a4e3eff9"
+  },
+  "VERIFICATION.json": {
+    "bytes": 4286,
+    "sha256": "6cd1a2081ab9623f87f5ee2b6d7df94a0da3e0d928e3361739bd4c9733b34c45"
+  }
+}

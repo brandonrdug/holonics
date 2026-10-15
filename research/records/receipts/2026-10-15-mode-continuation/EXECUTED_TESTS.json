@@ -1,0 +1,43 @@
+{
+  "source_sha256": "2a46dabc45c6d0c5f2581867e2d3c818e1a0b01f5b75a7f5972c0c5ea8533b58",
+  "development_tests": [
+    {
+      "name": "hnn::ring::cayley::tests::native_loaded_poles_include_the_port_loss_and_unit_base_gains",
+      "passed": true,
+      "explicit_ignored_execution": false
+    },
+    {
+      "name": "hnn::ring::cayley::tests::zero_onset_energy_does_not_claim_zero_driven_backreaction",
+      "passed": true,
+      "explicit_ignored_execution": false
+    },
+    {
+      "name": "hnn::ring::cayley::tests::mediant_children_reuse_the_existing_address_law",
+      "passed": true,
+      "explicit_ignored_execution": false
+    },
+    {
+      "name": "hnn::ring::cayley::tests::an_inherited_nonscalar_capacity_is_not_silently_replaced",
+      "passed": true,
+      "explicit_ignored_execution": false
+    },
+    {
+      "name": "hnn::reference::mode_navigation::tests::a_native_nomination_is_pretarget_and_bound_to_its_own_actual_pending",
+      "passed": true,
+      "explicit_ignored_execution": false
+    },
+    {
+      "name": "hnn::reference::mode_navigation::tests::actual_prefix_likelihoods_capture_and_cold_continue_with_the_whole_native_current",
+      "passed": true,
+      "explicit_ignored_execution": false
+    },
+    {
+      "name": "hnn::reference::mode_navigation::tests::founded_mode_durably_resumes_remaining_genuine_sections_with_full_local_response",
+      "passed": true,
+      "explicit_ignored_execution": true
+    }
+  ],
+  "development_count": 7,
+  "guard_doctests_passed": 77,
+  "legacy_diagnostic_executed": false
+}

@@ -1,0 +1,52 @@
+{
+  "source_sha256": "2a46dabc45c6d0c5f2581867e2d3c818e1a0b01f5b75a7f5972c0c5ea8533b58",
+  "inputs": 533,
+  "base530_sha256": "86fdf4cc8317a3ac846c91f60b5b38c60736df644283e1b58d52311c89fc3dab",
+  "changed_paths": 6,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 4,
+  "rayon_threads": 2,
+  "estimated_aggregate_peak_bytes": 6220406784,
+  "memory_basis": "two substantial compiler forms at largest prior2742396KiB each+2*256MiB auxiliaries+64MiB controller; actual most recent successful check aggregate2611765248B and nativebuild child2540192KiB. Fresh headroom admission and250ms aggregate monitoring; no8GiBfree threshold.",
+  "compile": {
+    "projection_ns": 180000000000,
+    "fixed_guard_seconds": 180,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "--no-run",
+      "--message-format=json"
+    ]
+  },
+  "affected_and_durable": {
+    "projection_ns": 180000000000,
+    "fixed_guard_seconds": 180,
+    "original_affected_controls": 6,
+    "new_ignored_durable_control": 1,
+    "public_sections": 13,
+    "basis": "FIRST new workload: prior mode6 native~1726222736ns; prior observational5 sections5791383503ns with first-birthstop. New actual13 sections, founded full response plus synced exterior captures/readback/both-arm cold, first sinkACK retries. Unmeasured3minute development scope; no copied per-section forecast stops.",
+    "collector_sha256": "126f5d9a3c137f4f1112b5221d6756df497a880efcfdedbcffda5656ed82b42b",
+    "test": "hnn::reference::mode_navigation::tests::founded_mode_durably_resumes_remaining_genuine_sections_with_full_local_response",
+    "invocation": [
+      "--ignored",
+      "--exact",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "capture_directory": "<validator>/captures"
+  },
+  "Gate_partition": "Only after developmentPASS, fresh plan for workspace/alltargets check+guardlints+77docs on identicalsource; no oldpin inheritance",
+  "stop": "first compile/control/protocol/native failure or fixedphaseguard; preserve all frames/logs; no frozen source edits, no larger-cap retry",
+  "legacy_diagnostic_replay": false,
+  "primary_GPU_default_or_live_Git_edits": false
+}

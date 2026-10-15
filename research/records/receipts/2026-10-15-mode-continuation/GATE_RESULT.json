@@ -1,0 +1,75 @@
+{
+  "complete": true,
+  "source_sha256": "2a46dabc45c6d0c5f2581867e2d3c818e1a0b01f5b75a7f5972c0c5ea8533b58",
+  "inputs": 533,
+  "events": [
+    {
+      "phase": "gate_check",
+      "exit": 0,
+      "wall_ns": 21316491868,
+      "projection_ns": 70842918014,
+      "within_projection": true,
+      "measured_over_projected": {
+        "numerator": 10658245934,
+        "denominator": 35421459007
+      },
+      "peak_child_KiB": 1884300,
+      "aggregate_RSS_peak_bytes": 2475270144,
+      "minimum_host_available_bytes": 7637958656,
+      "memory_forecast_stop": [],
+      "compiler_errors": 0,
+      "passed_counts": [],
+      "log_sha256": "89d57d9d7c7b78a76cdc197980090751fe07db7cf4694e19e843fc2bde811b6b",
+      "collector_error": null
+    },
+    {
+      "phase": "gate_lints",
+      "exit": 0,
+      "wall_ns": 32567506925,
+      "projection_ns": 84834966847,
+      "within_projection": true,
+      "measured_over_projected": {
+        "numerator": 32567506925,
+        "denominator": 84834966847
+      },
+      "peak_child_KiB": 1908220,
+      "aggregate_RSS_peak_bytes": 2446811136,
+      "minimum_host_available_bytes": 7791333376,
+      "memory_forecast_stop": [],
+      "compiler_errors": 0,
+      "passed_counts": [],
+      "log_sha256": "e0414faadcbe2dfa8517826a46c7ee7d9ded50deb90ff5f981834579d3ff0272",
+      "collector_error": null
+    },
+    {
+      "phase": "gate_docs",
+      "exit": 0,
+      "wall_ns": 25801924238,
+      "projection_ns": 67954259392,
+      "within_projection": true,
+      "measured_over_projected": {
+        "numerator": 12900962119,
+        "denominator": 33977129696
+      },
+      "peak_child_KiB": 1606140,
+      "aggregate_RSS_peak_bytes": 1616330752,
+      "minimum_host_available_bytes": 8644694016,
+      "memory_forecast_stop": [],
+      "compiler_errors": 0,
+      "passed_counts": [
+        77
+      ],
+      "log_sha256": "52c182ecb504a06bf9d0acf7c45ff0943c16144b99b748cc831b10d42ff0281a",
+      "collector_error": null
+    }
+  ],
+  "failure": null,
+  "source_changed": [],
+  "wall_ns": 80230390092,
+  "projection_ns": 223632144253,
+  "docs_passed": 77,
+  "forecast_incomplete_units": [],
+  "native_or_legacy_diagnostic_replay": false,
+  "primary_GPU_or_optimized_performance_run": false,
+  "compiler_lane_released": true
+}

@@ -343,6 +343,9 @@ use crate::ratio::linear::vector::{add, common_denominator, dot, scale, sub};
 use crate::ratio::polynomial::{RationalPolynomial, half_plane_count};
 use crate::ratio::{Rat, integer};
 
+mod cayley;
+pub use cayley::{CayleyModeFamily, CayleyModeMember};
+
 // -------------------------------------------------------------------------------------------
 // the pump
 

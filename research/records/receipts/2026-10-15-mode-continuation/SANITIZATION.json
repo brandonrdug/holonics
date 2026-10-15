@@ -1,0 +1,21 @@
+{
+  "method": "whitelisted structural metadata and derived log summaries; no raw payload copying",
+  "excluded": [
+    "all31 native .current frame payloads",
+    "COLLECTION.json payload",
+    "raw durable13.log payload",
+    "all raw numerical vectors and comparison/energy series",
+    "actual dataset bytes and returned-class words",
+    "executables and target caches",
+    "absolute machine/source/runtime paths"
+  ],
+  "kept": [
+    "exact six source blobs/patch/full manifests",
+    "source-bound exterior collector",
+    "plans/outcomes/duration/RSS/ratios",
+    "capture ordering/retry/cold structural assertions",
+    "private originSHA256/bytes only"
+  ],
+  "source_blobs_patch_manifests_and_collector_are_byte_identical": true,
+  "historical_originals_unchanged": true
+}

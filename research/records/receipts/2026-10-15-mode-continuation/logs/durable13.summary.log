@@ -1,0 +1,21 @@
+Derived public validation summary; numerical trace/source-context payload omitted.
+source_sha256=2a46dabc45c6d0c5f2581867e2d3c818e1a0b01f5b75a7f5972c0c5ea8533b58
+private_original_sha256=f19a08d0bb81e52fd9e1889dd1141bba848425aa188d419b34d6d72101548ab3
+phase=durable13 exit=0 wall_ns=23997788104
+test hnn::reference::mode_navigation::tests::founded_mode_durably_resumes_remaining_genuine_sections_with_full_local_response: PASS (explicit --ignored execution)
+publication {"born_now": false, "cold_both": true, "commit": 2, "continued": 0, "elapsed_ns_inside_test": 1566505739, "native_saved_bytes": 12065, "ordinary_saved_bytes": 11512, "unit": 0}
+publication {"born_now": false, "cold_both": true, "commit": 3, "continued": 0, "elapsed_ns_inside_test": 1618065066, "native_saved_bytes": 14883, "ordinary_saved_bytes": 14328, "unit": 1}
+publication {"born_now": false, "cold_both": true, "commit": 4, "continued": 0, "elapsed_ns_inside_test": 1668574485, "native_saved_bytes": 18752, "ordinary_saved_bytes": 18197, "unit": 2}
+publication {"born_now": false, "cold_both": true, "commit": 5, "continued": 0, "elapsed_ns_inside_test": 1680210676, "native_saved_bytes": 20519, "ordinary_saved_bytes": 19964, "unit": 3}
+publication {"born_now": true, "cold_both": true, "commit": 6, "continued": 0, "elapsed_ns_inside_test": 1934899478, "native_saved_bytes": 22832, "ordinary_saved_bytes": 21808, "unit": 4}
+publication {"born_now": false, "cold_both": true, "commit": 7, "continued": 1, "elapsed_ns_inside_test": 1777229015, "native_saved_bytes": 26088, "ordinary_saved_bytes": 25049, "unit": 5}
+publication {"born_now": false, "cold_both": true, "commit": 8, "continued": 2, "elapsed_ns_inside_test": 1795927802, "native_saved_bytes": 28191, "ordinary_saved_bytes": 28427, "unit": 6}
+publication {"born_now": false, "cold_both": true, "commit": 9, "continued": 3, "elapsed_ns_inside_test": 1815057185, "native_saved_bytes": 29590, "ordinary_saved_bytes": 30203, "unit": 7}
+publication {"born_now": false, "cold_both": true, "commit": 10, "continued": 4, "elapsed_ns_inside_test": 1815141057, "native_saved_bytes": 32272, "ordinary_saved_bytes": 31463, "unit": 8}
+publication {"born_now": false, "cold_both": true, "commit": 11, "continued": 5, "elapsed_ns_inside_test": 1865408140, "native_saved_bytes": 33850, "ordinary_saved_bytes": 32923, "unit": 9}
+publication {"born_now": false, "cold_both": true, "commit": 12, "continued": 6, "elapsed_ns_inside_test": 1854745965, "native_saved_bytes": 36586, "ordinary_saved_bytes": 35674, "unit": 10}
+publication {"born_now": false, "cold_both": true, "commit": 13, "continued": 7, "elapsed_ns_inside_test": 1868455912, "native_saved_bytes": 39380, "ordinary_saved_bytes": 38299, "unit": 11}
+publication {"born_now": false, "cold_both": true, "commit": 14, "continued": 8, "elapsed_ns_inside_test": 2003123465, "native_saved_bytes": 42613, "ordinary_saved_bytes": 41539, "unit": 12}
+terminal sections=13 first_birth_unit=4 subsequent_sections=8 final_commit=14 cold_both=true frames=31
+later_responses_changed=true later_family_changed=true support_equal=true emitted_equal=true
+passed_counts=[1]

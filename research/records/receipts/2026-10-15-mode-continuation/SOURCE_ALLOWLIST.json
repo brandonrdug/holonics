@@ -1,0 +1,68 @@
+{
+  "base_commit": "f5c06484f2e68642fe7ec1536c0c285073e417cf",
+  "base530_sha256": "86fdf4cc8317a3ac846c91f60b5b38c60736df644283e1b58d52311c89fc3dab",
+  "source533_sha256": "2a46dabc45c6d0c5f2581867e2d3c818e1a0b01f5b75a7f5972c0c5ea8533b58",
+  "paths": [
+    {
+      "path": "crates/holonics/src/hnn/ring.rs",
+      "after_sha256": "ddbb86f790d64f463444e950aaa4b9ff56b31115ba3a219808e106c04c1759af",
+      "after_git_blob_oid": "674c7b369cf349ed9e6ea10e2973f518b49954b3",
+      "after_bytes": 230877,
+      "public_after_blob": "source/crates/holonics/src/hnn/ring.rs",
+      "before_sha256": "0c112c489db60e928df54beba8b0b2d57e6ffd1fadbeab28e5674cb23c88fd17",
+      "before_git_blob_oid": "32fc445d08e7fdf1d2957e21607677e8bb1ea9f5",
+      "before_bytes": 230810
+    },
+    {
+      "path": "crates/holonics/src/hnn/ring/cayley.rs",
+      "after_sha256": "6b94f641933faef0539d8534f178d99a6644bb828e97eb0e91f8a082ee2c12b3",
+      "after_git_blob_oid": "4ed3e6ccfbb6502c38fa61f2fc4650d1e3d4130b",
+      "after_bytes": 10682,
+      "public_after_blob": "source/crates/holonics/src/hnn/ring/cayley.rs",
+      "before_sha256": null,
+      "before_git_blob_oid": null,
+      "before_bytes": 0
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference.rs",
+      "after_sha256": "d5a90c96eb3728dc3942cbac49bcb26a35e29a643e38885e4d079a8b2da51e8d",
+      "after_git_blob_oid": "6cf5f41b86f5310f53e718485c20861669c79b99",
+      "after_bytes": 399993,
+      "public_after_blob": "source/crates/holonics/src/hnn/reference.rs",
+      "before_sha256": "2887f87eb15bd9ef8af991f16b16bb1b79f97092d3b889a72ff87ed058972763",
+      "before_git_blob_oid": "fac051ec4f4550dae277faf2f575562c3aaeaa0c",
+      "before_bytes": 399944
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/capture.rs",
+      "after_sha256": "6a4f28cf60c22943beb2d44349d940e852ff5a9023b66f8e9b4f4c60fbf22ca0",
+      "after_git_blob_oid": "b07fc3873bbe4bc1af4d2b80ec3b9d82c69176e1",
+      "after_bytes": 21433,
+      "public_after_blob": "source/crates/holonics/src/hnn/reference/capture.rs",
+      "before_sha256": "5cd4db70717e7016ed4c147fb5f00d3dbe8ea594df8155c073e459b5c58b151d",
+      "before_git_blob_oid": "b606bb66d062f37887e1a709bd00eb8b38a271a4",
+      "before_bytes": 21004
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/mode_navigation.rs",
+      "after_sha256": "91b357d0c2a2196d0a7cc55875ece418b7dae1222eb8381aac500ba2ddc6f555",
+      "after_git_blob_oid": "94b8dd165b58eb319e449b4228da402c17083983",
+      "after_bytes": 35900,
+      "public_after_blob": "source/crates/holonics/src/hnn/reference/mode_navigation.rs",
+      "before_sha256": null,
+      "before_git_blob_oid": null,
+      "before_bytes": 0
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/mode_navigation/tests.rs",
+      "after_sha256": "d53bcc041be2fd12876295decc82f224c98c5240892bf0527877a8d5ad9d21b9",
+      "after_git_blob_oid": "37bc6b59236f8ab4ce00fd5a1a2a12d1ec895521",
+      "after_bytes": 57687,
+      "public_after_blob": "source/crates/holonics/src/hnn/reference/mode_navigation/tests.rs",
+      "before_sha256": null,
+      "before_git_blob_oid": null,
+      "before_bytes": 0
+    }
+  ],
+  "other527_identical": true
+}

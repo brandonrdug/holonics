@@ -1,0 +1,273 @@
+{
+  "error_count": 4,
+  "errors": [
+    {
+      "rendered": "error[E0432]: unresolved import `crate::receiver::population::PortReading`\n  --> crates/holonics/src/hnn/reference/mode_navigation.rs:13:5\n   |\n13 | use crate::receiver::population::PortReading;\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `PortReading` in `receiver::population`\n   |\nhelp: a similar name exists in the module\n   |\n13 - use crate::receiver::population::PortReading;\n13 + use crate::receiver::population::PortReader;\n   |\nhelp: consider importing this struct instead\n   |\n13 | use crate::receiver::population::port::PortReading;\n   |                                  ++++++\n\n",
+      "$message_type": "diagnostic",
+      "children": [
+        {
+          "children": [],
+          "code": null,
+          "level": "help",
+          "message": "a similar name exists in the module",
+          "rendered": null,
+          "spans": [
+            {
+              "byte_end": 722,
+              "byte_start": 711,
+              "column_end": 45,
+              "column_start": 34,
+              "expansion": null,
+              "file_name": "crates/holonics/src/hnn/reference/mode_navigation.rs",
+              "is_primary": true,
+              "label": null,
+              "line_end": 13,
+              "line_start": 13,
+              "suggested_replacement": "PortReader",
+              "suggestion_applicability": "MaybeIncorrect",
+              "text": [
+                {
+                  "highlight_end": 45,
+                  "highlight_start": 34,
+                  "text": "use crate::receiver::population::PortReading;"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "children": [],
+          "code": null,
+          "level": "help",
+          "message": "consider importing this struct instead",
+          "rendered": null,
+          "spans": [
+            {
+              "byte_end": 722,
+              "byte_start": 682,
+              "column_end": 45,
+              "column_start": 5,
+              "expansion": null,
+              "file_name": "crates/holonics/src/hnn/reference/mode_navigation.rs",
+              "is_primary": true,
+              "label": null,
+              "line_end": 13,
+              "line_start": 13,
+              "suggested_replacement": "crate::receiver::population::port::PortReading",
+              "suggestion_applicability": "MaybeIncorrect",
+              "text": [
+                {
+                  "highlight_end": 45,
+                  "highlight_start": 5,
+                  "text": "use crate::receiver::population::PortReading;"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "level": "error",
+      "message": "unresolved import `crate::receiver::population::PortReading`",
+      "spans": [
+        {
+          "byte_end": 722,
+          "byte_start": 682,
+          "column_end": 45,
+          "column_start": 5,
+          "expansion": null,
+          "file_name": "crates/holonics/src/hnn/reference/mode_navigation.rs",
+          "is_primary": true,
+          "label": "no `PortReading` in `receiver::population`",
+          "line_end": 13,
+          "line_start": 13,
+          "suggested_replacement": null,
+          "suggestion_applicability": null,
+          "text": [
+            {
+              "highlight_end": 45,
+              "highlight_start": 5,
+              "text": "use crate::receiver::population::PortReading;"
+            }
+          ]
+        }
+      ],
+      "code": {
+        "code": "E0432",
+        "explanation": "An import was unresolved.\n\nErroneous code example:\n\n```compile_fail,E0432\nuse something::Foo; // error: unresolved import `something::Foo`.\n```\n\nIn Rust 2015, paths in `use` statements are relative to the crate root. To\nimport items relative to the current and parent modules, use the `self::` and\n`super::` prefixes, respectively.\n\nIn Rust 2018 or later, paths in `use` statements are relative to the current\nmodule unless they begin with the name of a crate or a literal `crate::`, in\nwhich case they start from the crate root. As in Rust 2015 code, the `self::`\nand `super::` prefixes refer to the current and parent modules respectively.\n\nAlso verify that you didn't misspell the import name and that the import exists\nin the module from where you tried to import it. Example:\n\n```\nuse self::something::Foo; // Ok.\n\nmod something {\n    pub struct Foo;\n}\n# fn main() {}\n```\n\nIf you tried to use a module from an external crate and are using Rust 2015,\nyou may have missed the `extern crate` declaration (which is usually placed in\nthe crate root):\n\n```edition2015\nextern crate core; // Required to use the `core` crate in Rust 2015.\n\nuse core::any;\n# fn main() {}\n```\n\nSince Rust 2018 the `extern crate` declaration is not required and\nyou can instead just `use` it:\n\n```edition2018\nuse core::any; // No extern crate required in Rust 2018.\n# fn main() {}\n```\n"
+      }
+    },
+    {
+      "rendered": "error[E0599]: no method named `as_str` found for struct `std::str::Lines<'a>` in the current scope\n   --> crates/holonics/src/hnn/reference/mode_navigation.rs:739:28\n    |\n739 |         let native = lines.as_str().parse::<PublicationImage>()?;\n    |                            ^^^^^^ method not found in `std::str::Lines<'_>`\n\n",
+      "$message_type": "diagnostic",
+      "children": [],
+      "level": "error",
+      "message": "no method named `as_str` found for struct `std::str::Lines<'a>` in the current scope",
+      "spans": [
+        {
+          "byte_end": 26830,
+          "byte_start": 26824,
+          "column_end": 34,
+          "column_start": 28,
+          "expansion": null,
+          "file_name": "crates/holonics/src/hnn/reference/mode_navigation.rs",
+          "is_primary": true,
+          "label": "method not found in `std::str::Lines<'_>`",
+          "line_end": 739,
+          "line_start": 739,
+          "suggested_replacement": null,
+          "suggestion_applicability": null,
+          "text": [
+            {
+              "highlight_end": 34,
+              "highlight_start": 28,
+              "text": "        let native = lines.as_str().parse::<PublicationImage>()?;"
+            }
+          ]
+        }
+      ],
+      "code": {
+        "code": "E0599",
+        "explanation": "This error occurs when a method is used on a type which doesn't implement it:\n\nErroneous code example:\n\n```compile_fail,E0599\nstruct Mouth;\n\nlet x = Mouth;\nx.chocolate(); // error: no method named `chocolate` found for type `Mouth`\n               //        in the current scope\n```\n\nIn this case, you need to implement the `chocolate` method to fix the error:\n\n```\nstruct Mouth;\n\nimpl Mouth {\n    fn chocolate(&self) { // We implement the `chocolate` method here.\n        println!(\"Hmmm! I love chocolate!\");\n    }\n}\n\nlet x = Mouth;\nx.chocolate(); // ok!\n```\n"
+      }
+    },
+    {
+      "rendered": "error[E0599]: no method named `ok_or_else` found for enum `Result<T, E>` in the current scope\n  --> crates/holonics/src/hnn/ring/cayley.rs:26:10\n   |\n24 |       let c = form\n   |  _____________-\n25 | |         .get(0, 0)\n26 | |         .ok_or_else(|| refuse(\"a scalar mode has a nonempty native port\"))?\n   | |_________-^^^^^^^^^^\n   |\nhelp: there is a method `or_else` with a similar name\n   |\n26 -         .ok_or_else(|| refuse(\"a scalar mode has a nonempty native port\"))?\n26 +         .or_else(|| refuse(\"a scalar mode has a nonempty native port\"))?\n   |\n\n",
+      "$message_type": "diagnostic",
+      "children": [
+        {
+          "children": [],
+          "code": null,
+          "level": "help",
+          "message": "there is a method `or_else` with a similar name",
+          "rendered": null,
+          "spans": [
+            {
+              "byte_end": 1037,
+              "byte_start": 1027,
+              "column_end": 20,
+              "column_start": 10,
+              "expansion": null,
+              "file_name": "crates/holonics/src/hnn/ring/cayley.rs",
+              "is_primary": true,
+              "label": null,
+              "line_end": 26,
+              "line_start": 26,
+              "suggested_replacement": "or_else",
+              "suggestion_applicability": "MaybeIncorrect",
+              "text": [
+                {
+                  "highlight_end": 20,
+                  "highlight_start": 10,
+                  "text": "        .ok_or_else(|| refuse(\"a scalar mode has a nonempty native port\"))?"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "level": "error",
+      "message": "no method named `ok_or_else` found for enum `Result<T, E>` in the current scope",
+      "spans": [
+        {
+          "byte_end": 1027,
+          "byte_start": 994,
+          "column_end": 10,
+          "column_start": 13,
+          "expansion": null,
+          "file_name": "crates/holonics/src/hnn/ring/cayley.rs",
+          "is_primary": false,
+          "label": "",
+          "line_end": 26,
+          "line_start": 24,
+          "suggested_replacement": null,
+          "suggestion_applicability": null,
+          "text": [
+            {
+              "highlight_end": 17,
+              "highlight_start": 13,
+              "text": "    let c = form"
+            },
+            {
+              "highlight_end": 19,
+              "highlight_start": 1,
+              "text": "        .get(0, 0)"
+            },
+            {
+              "highlight_end": 10,
+              "highlight_start": 1,
+              "text": "        .ok_or_else(|| refuse(\"a scalar mode has a nonempty native port\"))?"
+            }
+          ]
+        },
+        {
+          "byte_end": 1037,
+          "byte_start": 1027,
+          "column_end": 20,
+          "column_start": 10,
+          "expansion": null,
+          "file_name": "crates/holonics/src/hnn/ring/cayley.rs",
+          "is_primary": true,
+          "label": null,
+          "line_end": 26,
+          "line_start": 26,
+          "suggested_replacement": null,
+          "suggestion_applicability": null,
+          "text": [
+            {
+              "highlight_end": 20,
+              "highlight_start": 10,
+              "text": "        .ok_or_else(|| refuse(\"a scalar mode has a nonempty native port\"))?"
+            }
+          ]
+        }
+      ],
+      "code": {
+        "code": "E0599",
+        "explanation": "This error occurs when a method is used on a type which doesn't implement it:\n\nErroneous code example:\n\n```compile_fail,E0599\nstruct Mouth;\n\nlet x = Mouth;\nx.chocolate(); // error: no method named `chocolate` found for type `Mouth`\n               //        in the current scope\n```\n\nIn this case, you need to implement the `chocolate` method to fix the error:\n\n```\nstruct Mouth;\n\nimpl Mouth {\n    fn chocolate(&self) { // We implement the `chocolate` method here.\n        println!(\"Hmmm! I love chocolate!\");\n    }\n}\n\nlet x = Mouth;\nx.chocolate(); // ok!\n```\n"
+      }
+    },
+    {
+      "rendered": "error[E0308]: mismatched types\n   --> crates/holonics/src/hnn/ring/cayley.rs:241:59\n    |\n241 |         assert_eq!(member.material().forms().1.get(0, 0), Some(&rat(257, 32)));\n    |                                                           ^^^^^^^^^^^^^^^^^^^ expected `Result<&Ratio<BigInt>, ExactLinearError>`, found `Option<&Ratio<BigInt>>`\n    |\n    = note: expected enum `Result<&Ratio<num_bigint::BigInt>, ratio::linear::ExactLinearError>`\n               found enum `Option<&Ratio<num_bigint::BigInt>>`\n\n",
+      "$message_type": "diagnostic",
+      "children": [
+        {
+          "children": [],
+          "code": null,
+          "level": "note",
+          "message": "expected enum `Result<&Ratio<num_bigint::BigInt>, ratio::linear::ExactLinearError>`\n   found enum `Option<&Ratio<num_bigint::BigInt>>`",
+          "rendered": null,
+          "spans": []
+        }
+      ],
+      "level": "error",
+      "message": "mismatched types",
+      "spans": [
+        {
+          "byte_end": 8791,
+          "byte_start": 8772,
+          "column_end": 78,
+          "column_start": 59,
+          "expansion": null,
+          "file_name": "crates/holonics/src/hnn/ring/cayley.rs",
+          "is_primary": true,
+          "label": "expected `Result<&Ratio<BigInt>, ExactLinearError>`, found `Option<&Ratio<BigInt>>`",
+          "line_end": 241,
+          "line_start": 241,
+          "suggested_replacement": null,
+          "suggestion_applicability": null,
+          "text": [
+            {
+              "highlight_end": 78,
+              "highlight_start": 59,
+              "text": "        assert_eq!(member.material().forms().1.get(0, 0), Some(&rat(257, 32)));"
+            }
+          ]
+        }
+      ],
+      "code": {
+        "code": "E0308",
+        "explanation": "Expected type did not match the received type.\n\nErroneous code examples:\n\n```compile_fail,E0308\nfn plus_one(x: i32) -> i32 {\n    x + 1\n}\n\nplus_one(\"Not a number\");\n//       ^^^^^^^^^^^^^^ expected `i32`, found `&str`\n\nif \"Not a bool\" {\n// ^^^^^^^^^^^^ expected `bool`, found `&str`\n}\n\nlet x: f32 = \"Not a float\";\n//     ---   ^^^^^^^^^^^^^ expected `f32`, found `&str`\n//     |\n//     expected due to this\n```\n\nThis error occurs when an expression was used in a place where the compiler\nexpected an expression of a different type. It can occur in several cases, the\nmost common being when calling a function and passing an argument which has a\ndifferent type than the matching type in the function declaration.\n"
+      }
+    }
+  ]
+}

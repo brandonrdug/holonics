@@ -1,0 +1,129 @@
+{
+  "complete": true,
+  "source_sha256": "2a46dabc45c6d0c5f2581867e2d3c818e1a0b01f5b75a7f5972c0c5ea8533b58",
+  "inputs": 533,
+  "events": [
+    {
+      "phase": "compile",
+      "exit": 0,
+      "wall_ns": 35307966847,
+      "projection_ns": 180000000000,
+      "within_projection": true,
+      "measured_over_projected": {
+        "numerator": 35307966847,
+        "denominator": 180000000000
+      },
+      "peak_child_KiB": 3355944,
+      "aggregate_RSS_peak_bytes": 3441090560,
+      "minimum_host_available_bytes": 6602526720,
+      "memory_forecast_stop": [],
+      "compiler_errors": 0,
+      "passed_counts": [],
+      "log_sha256": "f26c71dbb9c17c1484884c81591e1874859293cb48e85b2ba211f92fd01f9199",
+      "collector_error": null
+    },
+    {
+      "phase": "cayley4",
+      "exit": 0,
+      "wall_ns": 15726431,
+      "projection_ns": 179999977347,
+      "within_projection": true,
+      "measured_over_projected": {
+        "numerator": 15726431,
+        "denominator": 179999977347
+      },
+      "peak_child_KiB": 107556,
+      "aggregate_RSS_peak_bytes": 27201536,
+      "minimum_host_available_bytes": 9947009024,
+      "memory_forecast_stop": [],
+      "compiler_errors": 0,
+      "passed_counts": [
+        4
+      ],
+      "log_sha256": "1f1b4b6d779bf603d213d499585eb73b34d7f2fe08abdf2badbb5db2946d3657",
+      "collector_error": null
+    },
+    {
+      "phase": "mode_original1",
+      "exit": 0,
+      "wall_ns": 588210168,
+      "projection_ns": 179956587095,
+      "within_projection": true,
+      "measured_over_projected": {
+        "numerator": 588210168,
+        "denominator": 179956587095
+      },
+      "peak_child_KiB": 107556,
+      "aggregate_RSS_peak_bytes": 64397312,
+      "minimum_host_available_bytes": 9923719168,
+      "memory_forecast_stop": [],
+      "compiler_errors": 0,
+      "passed_counts": [
+        1
+      ],
+      "log_sha256": "78940e7edeffbf8eb0afa8f5afb49b6a96b3b3efa7a2b39f5f8084a202a2a603",
+      "collector_error": null
+    },
+    {
+      "phase": "mode_original2",
+      "exit": 0,
+      "wall_ns": 1216887208,
+      "projection_ns": 179341114819,
+      "within_projection": true,
+      "measured_over_projected": {
+        "numerator": 1216887208,
+        "denominator": 179341114819
+      },
+      "peak_child_KiB": 107556,
+      "aggregate_RSS_peak_bytes": 67629056,
+      "minimum_host_available_bytes": 9886699520,
+      "memory_forecast_stop": [],
+      "compiler_errors": 0,
+      "passed_counts": [
+        1
+      ],
+      "log_sha256": "c99e1712a7e80f26b45e596097be108a317ec77be42ba41ad800243fe5f68da2",
+      "collector_error": null
+    },
+    {
+      "phase": "durable13",
+      "exit": 0,
+      "wall_ns": 23997788104,
+      "projection_ns": 178097927435,
+      "within_projection": true,
+      "measured_over_projected": {
+        "numerator": 23997788104,
+        "denominator": 178097927435
+      },
+      "peak_child_KiB": 107556,
+      "aggregate_RSS_peak_bytes": 71495680,
+      "minimum_host_available_bytes": 8979791872,
+      "memory_forecast_stop": [],
+      "compiler_errors": 0,
+      "passed_counts": [
+        1
+      ],
+      "log_sha256": "f19a08d0bb81e52fd9e1889dd1141bba848425aa188d419b34d6d72101548ab3",
+      "collector_error": null
+    }
+  ],
+  "failure": null,
+  "binary": {
+    "path": "<validator>/binaries/holonics",
+    "sha256": "e54c0b9851af358ea818377d21bfc81e8780dea466222929f0795cd918d7847b",
+    "bytes": 97107304,
+    "fresh": false,
+    "profile_test": true,
+    "resolved_build_executable": "<target>/debug/deps/holonics-8e112ef085be1452",
+    "manifest_path": "<source>/crates/holonics/Cargo.toml"
+  },
+  "source_changed": [],
+  "whole_controller_wall_ns": 61773505604,
+  "fixed_phase_guards_seconds": [
+    180,
+    180
+  ],
+  "Gate_run": false,
+  "legacy_diagnostic_primary_GPU_or_live_source_run": false,
+  "compiler_lane_released": true
+}

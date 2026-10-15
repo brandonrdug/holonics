@@ -1,0 +1,49 @@
+{
+  "source_sha256": "2a46dabc45c6d0c5f2581867e2d3c818e1a0b01f5b75a7f5972c0c5ea8533b58",
+  "inputs": 533,
+  "six_affected_controls_passed": true,
+  "durable_test_count": 1,
+  "durable_test_ignored_flag_explicitly_executed": true,
+  "durable_genuine_publications": 13,
+  "durable_command_wall_ns": 23997788104,
+  "native_group_wall_ns": 25956704702,
+  "development_controller_wall_ns": 61773505604,
+  "development_phase_guards_seconds": [
+    180,
+    180
+  ],
+  "development_peak_child_KiB": 3355944,
+  "development_aggregate_RSS_peak_bytes": 3441090560,
+  "requiredGate_wall_ns": 80230390092,
+  "requiredGate_projection_ns": 223632144253,
+  "requiredGate_docs_passed": 77,
+  "requiredGate_component_reads": [
+    {
+      "phase": "gate_check",
+      "wall_ns": 21316491868,
+      "projection_ns": 70842918014,
+      "peak_child_KiB": 1884300,
+      "aggregate_RSS_peak_bytes": 2475270144
+    },
+    {
+      "phase": "gate_lints",
+      "wall_ns": 32567506925,
+      "projection_ns": 84834966847,
+      "peak_child_KiB": 1908220,
+      "aggregate_RSS_peak_bytes": 2446811136
+    },
+    {
+      "phase": "gate_docs",
+      "wall_ns": 25801924238,
+      "projection_ns": 67954259392,
+      "peak_child_KiB": 1606140,
+      "aggregate_RSS_peak_bytes": 1616330752
+    }
+  ],
+  "source_unchanged": true,
+  "forecast_misses": [],
+  "no_legacy_diagnostic_primary_GPU_optimized_or_Map_run": true,
+  "compiled_native_executable_sha256": "e54c0b9851af358ea818377d21bfc81e8780dea466222929f0795cd918d7847b",
+  "compiled_native_executable_bytes": 97107304,
+  "no_extra_unique_test_sum_from_section_counts": true
+}

@@ -1,0 +1,32 @@
+{
+  "source_sha256": "2a46dabc45c6d0c5f2581867e2d3c818e1a0b01f5b75a7f5972c0c5ea8533b58",
+  "collector_sha256": "126f5d9a3c137f4f1112b5221d6756df497a880efcfdedbcffda5656ed82b42b",
+  "collector_launches_no_job": true,
+  "native_test_explicitly_ignored_and_actually_executed": true,
+  "invocation": [
+    "hnn::reference::mode_navigation::tests::founded_mode_durably_resumes_remaining_genuine_sections_with_full_local_response",
+    "--ignored",
+    "--exact",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "required_order": [
+    "native exact frame length/residue",
+    "exterior temporary file write and fsync",
+    "atomic rename",
+    "directory fsync",
+    "reread saved bytes and verify length/residue/SHA256",
+    "sync custody metadata",
+    "return saved bytes on stdin",
+    "native admits bytes before learning ACK",
+    "cold restore both arms from saved bytes"
+  ],
+  "partial_frame_acknowledged": false,
+  "first_founded_sink_refusal_retry_asserted": true,
+  "first_founded_ACK_refusal_retry_asserted": true,
+  "same_image_on_sink_retry_asserted": true,
+  "foreign_issuer_detached_mixed_record_and_early_retirement_refusals_asserted": true,
+  "retry_source_owner": "source/crates/holonics/src/hnn/reference/mode_navigation/tests.rs",
+  "no_filesystem_or_process_lint_exception_introduced": true,
+  "raw_states_and_vectors_excluded": true
+}

@@ -1,0 +1,9 @@
+{
+  "projection_ns": 180000000000,
+  "wall_ns": 25956704702,
+  "affected_passed": 6,
+  "new_ignored_control_passed": 1,
+  "frames": 31,
+  "all_capture_hashes_verified": true,
+  "genuine_sections": 13
+}

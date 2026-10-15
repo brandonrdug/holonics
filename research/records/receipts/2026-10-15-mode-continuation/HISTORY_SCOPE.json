@@ -1,0 +1,38 @@
+{
+  "history": [
+    {
+      "pin": "candidate-v3",
+      "source_sha256": "f56add8f0b68d30251d443bc26446f14791230ca515ea80595307b29de100a56",
+      "original_result_sha256": "f95eddedc99f0a153eeffc003e24926a308d3dd37d3472e589248c6549097275",
+      "status": "compile API failure"
+    },
+    {
+      "pin": "candidate-v4",
+      "source_sha256": "6c3197cde1264555d7148dd421ba136ff1009cec7125e4eb4385add25bad28f6",
+      "original_result_sha256": "9d252774b2297c97700612e31e399b1bffdb7ff394db029af0f1292ea0dd4579",
+      "status": "historical scoped PASS; no final-union inheritance"
+    },
+    {
+      "pin": "candidate-v5",
+      "source_sha256": "a545fa47b1a82bb9e6fefc211e78efc6e5ff675bcf24f0a624dc58e9dc11d630",
+      "original_result_sha256": "db5a3c1586e809e34e8dc3e0007e109c9a829684a15ba4fcdce44102bc4e4946",
+      "status": "historical scoped PASS; no final-union inheritance"
+    },
+    {
+      "pin": "diagnostic-v1",
+      "source_sha256": "4e756f6a6ad7abbaede46e566a47a55578344ddaf44f3c067bac658d6f88af32",
+      "original_result_sha256": "1bc21896d3cc731e58a917905ac91c4979a512f2f74df68bd17c14c1c393858c",
+      "status": "historical scoped PASS; no final-union inheritance"
+    }
+  ],
+  "early_V1_V2_compiled": false,
+  "continuation_V1_source_sha256": "ddf021e96ac93182895073ac4cbed423a59d1e7b160bcd2dd56771e8edfc427a",
+  "continuation_V1_compiled": false,
+  "continuation_V1_reason": "guard7 source preflight; no numerical result",
+  "final_V2_only_test_custody_changed_vs_V1": true,
+  "older_normalized_source_not_current_default": true,
+  "current_base_restored86": true,
+  "no_historical_result_replayed_or_regraded": true,
+  "no_historical_source_receipt_or_binary_rewritten": true,
+  "historical_shared_cache_claim_corrected_in_history_addendum": true
+}

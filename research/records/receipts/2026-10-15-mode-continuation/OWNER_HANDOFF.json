@@ -1,0 +1,53 @@
+{
+  "status": "FROZEN UNCOMPILED; guard7 repair source-only reviewed, no numerical grade",
+  "canonical_base": "f5c06484f2e68642fe7ec1536c0c285073e417cf",
+  "restored_base_source": "86fdf4cc8317a3ac846c91f60b5b38c60736df644283e1b58d52311c89fc3dab",
+  "SOURCE_sha256": "2a46dabc45c6d0c5f2581867e2d3c818e1a0b01f5b75a7f5972c0c5ea8533b58",
+  "inputs": 533,
+  "patch_sha256": "366161e7fb49bdaeb1eda0a6e3c6dfaf7716b005aa3f03fac053fac1cbf8e033",
+  "exact_owned_paths": [
+    "crates/holonics/src/hnn/ring.rs",
+    "crates/holonics/src/hnn/ring/cayley.rs",
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/capture.rs",
+    "crates/holonics/src/hnn/reference/mode_navigation.rs",
+    "crates/holonics/src/hnn/reference/mode_navigation/tests.rs"
+  ],
+  "other527_inputs_match_Git_base": true,
+  "Reference_scope": "only mod/reexport insertion over canonical faster86 body; four normalized compare profiling spans excluded",
+  "mechanism": "declared loaded Cayley family + first actual nomination/publisher; founded ordinary full local response; held family quotient; same-resident ephemeral owner; whole-record native text residue; native-release-only terminal capture",
+  "test": "hnn::reference::mode_navigation::tests::founded_mode_durably_resumes_remaining_genuine_sections_with_full_local_response",
+  "test_environment": "No HOLONICS_MODE_CAPTURE_DIR or HNN filesystem use. Source-bound exterior collector owns fresh capture directory and stdout/stdin exchange.",
+  "declaration": "ALL13 remaining complete aperture4 sections of the same first8 public THE_MACHINE bytes; independent NEW trajectory, actual synchronized capture before ACK and cold resume after EVERY publication; no old diagnostic checkpoint claimed",
+  "readings": [
+    "original pretarget native forwards; actual-prefix conditional code series on genuine returned classes",
+    "actual existing R and Gram; mode gains, motion and field/mode storage as separate exact terms",
+    "per-family requested/applied/disposition; no nonexistent new R columns",
+    "whole response-series inequality separately from family metadata/support/emitted words",
+    "capture and ACK retries after founding; foreign issuer/detached-image/mixed-record/early-retirement refusals"
+  ],
+  "positive_native_retirement": "source-only adapter; not forced or graded in retained-ring fixture",
+  "consolidation": "delegates existing true branch; this consumer false, no numerical consolidation grade",
+  "required_execution": [
+    "compile then exact four Cayley and original two ModeNavigation controls on THIS rollback union (do not rerun legacy diagnostic)",
+    "run ONLY new ignored durable13-section control through exterior collector, preserving all raw state frames privately and verifying whole readback/cold lineage",
+    "required workspace/alltargets/guard lints/77 doctests on THIS source after development passes"
+  ],
+  "prior_evidence": "V5a545 six controls and diagnostic4e756f6a remain scoped to their original pins; no inherited final-union grade",
+  "Claude": [
+    "c3083d9a4a174c7da2cb4e5df42ac47d",
+    "237e89bb9f7244e7a0815d4f51f51c4d"
+  ],
+  "no_live_working_source_or_Git_mutations": true,
+  "no_dynamic_found_or_GPU_or_primary": true,
+  "only_change_vs_unrun_V1": [
+    "crates/holonics/src/hnn/reference/mode_navigation/tests.rs"
+  ],
+  "all_production_bytes_identical_to_V1": true,
+  "exterior_capture_sha256": "126f5d9a3c137f4f1112b5221d6756df497a880efcfdedbcffda5656ed82b42b",
+  "exterior_capture": "EXTERIOR_CAPTURE.py collect(child,capture_dir,raw_log); does not launch child. Compiler owns Popen, resource/deadline, RSS, exit and source/binary binding.",
+  "test_invocation": "--ignored --exact --nocapture --test-threads=1; ignored test MUST actually execute (one passed, protocol active, 13 publications and matching frame custody required)",
+  "custody": "child emits exact bytes/residue; exterior fsync file, rename, fsync directory, reread+SHA256 and custody index; only then sends saved bytes; native admits bytes before learning ACK/cold restore",
+  "previous_unrun_pin": "ddf021e96ac93182895073ac4cbed423a59d1e7b160bcd2dd56771e8edfc427a",
+  "preflight": "f6200e08b6c74dd89df1be9a25c15303; no compile launched on V1, guard7 corrected without exception"
+}

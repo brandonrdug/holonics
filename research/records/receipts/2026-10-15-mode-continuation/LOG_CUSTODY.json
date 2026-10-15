@@ -1,0 +1,78 @@
+{
+  "associations": [
+    {
+      "public_path": "logs/compile.summary.log",
+      "private_origin_id": "mode/continuation-v2/compile.log",
+      "original_sha256": "f26c71dbb9c17c1484884c81591e1874859293cb48e85b2ba211f92fd01f9199",
+      "original_bytes": 65431,
+      "public_sha256": "6c5e4ba0ce5d2b9a1aed8caf5d61df400a0b98a29b3ce03cf7efda40805f8acb",
+      "public_bytes": 348,
+      "transform": "derived operational/test/structural summary; no raw numerical payload or native frame"
+    },
+    {
+      "public_path": "logs/cayley4.summary.log",
+      "private_origin_id": "mode/continuation-v2/cayley4.log",
+      "original_sha256": "1f1b4b6d779bf603d213d499585eb73b34d7f2fe08abdf2badbb5db2946d3657",
+      "original_bytes": 493,
+      "public_sha256": "149f5403f578b688b7efa90158e60bb3cb9e4c3ce05ada95f33be93ed1cb9983",
+      "public_bytes": 680,
+      "transform": "derived operational/test/structural summary; no raw numerical payload or native frame"
+    },
+    {
+      "public_path": "logs/mode_original1.summary.log",
+      "private_origin_id": "mode/continuation-v2/mode_original1.log",
+      "original_sha256": "78940e7edeffbf8eb0afa8f5afb49b6a96b3b3efa7a2b39f5f8084a202a2a603",
+      "original_bytes": 236,
+      "public_sha256": "8ac1b5d602f0dca9ce135e76473a07121a544525687ce7fdb9cdf98f27affa72",
+      "public_bytes": 435,
+      "transform": "derived operational/test/structural summary; no raw numerical payload or native frame"
+    },
+    {
+      "public_path": "logs/mode_original2.summary.log",
+      "private_origin_id": "mode/continuation-v2/mode_original2.log",
+      "original_sha256": "c99e1712a7e80f26b45e596097be108a317ec77be42ba41ad800243fe5f68da2",
+      "original_bytes": 5643,
+      "public_sha256": "d52c0875f94fc0e2e5d2dddb540e3af51e0fbfd481e631cc708ea04068d775b9",
+      "public_bytes": 449,
+      "transform": "derived operational/test/structural summary; no raw numerical payload or native frame"
+    },
+    {
+      "public_path": "logs/durable13.summary.log",
+      "private_origin_id": "mode/continuation-v2/durable13.log",
+      "original_sha256": "f19a08d0bb81e52fd9e1889dd1141bba848425aa188d419b34d6d72101548ab3",
+      "original_bytes": 2615761,
+      "public_sha256": "b0fa3993adf5ec35b0775c5e310e92ff24e450ec4bd5b17da22a6216c4bfdad4",
+      "public_bytes": 3135,
+      "transform": "derived operational/test/structural summary; no raw numerical payload or native frame"
+    },
+    {
+      "public_path": "logs/gate_check.summary.log",
+      "private_origin_id": "mode/continuation-v2/gate_check.log",
+      "original_sha256": "89d57d9d7c7b78a76cdc197980090751fe07db7cf4694e19e843fc2bde811b6b",
+      "original_bytes": 189334,
+      "public_sha256": "5f57e1a87040b581f74de3e5024ba915b07a2826d9dfee20d29a12f007b4823e",
+      "public_bytes": 351,
+      "transform": "derived operational/test/structural summary; no raw numerical payload or native frame"
+    },
+    {
+      "public_path": "logs/gate_lints.summary.log",
+      "private_origin_id": "mode/continuation-v2/gate_lints.log",
+      "original_sha256": "e0414faadcbe2dfa8517826a46c7ee7d9ded50deb90ff5f981834579d3ff0272",
+      "original_bytes": 13923468,
+      "public_sha256": "e749dd588eaad347d6f6a383ab51786d32797c6fca60410c9406cfe9438ce6f3",
+      "public_bytes": 353,
+      "transform": "derived operational/test/structural summary; no raw numerical payload or native frame"
+    },
+    {
+      "public_path": "logs/gate_docs.summary.log",
+      "private_origin_id": "mode/continuation-v2/gate_docs.log",
+      "original_sha256": "52c182ecb504a06bf9d0acf7c45ff0943c16144b99b748cc831b10d42ff0281a",
+      "original_bytes": 15268,
+      "public_sha256": "5664dfa660a37e941502894b505bb8f32a7ea3890984a19edadcade49a9452a3",
+      "public_bytes": 8046,
+      "transform": "derived operational/test/structural summary; no raw numerical payload or native frame"
+    }
+  ],
+  "all_original_logs_preserved_unchanged": true,
+  "summaries_are_not_raw_logs": true
+}

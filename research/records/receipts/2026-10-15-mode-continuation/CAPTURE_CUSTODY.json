@@ -1,0 +1,323 @@
+{
+  "source_sha256": "2a46dabc45c6d0c5f2581867e2d3c818e1a0b01f5b75a7f5972c0c5ea8533b58",
+  "frames": [
+    {
+      "unit": 0,
+      "label": "prebirth",
+      "bytes": 7020,
+      "sha256": "e2c9e836cc088eda3aaabbfc6229bde06163830e08f88fd18ed0b7b1aae10ef6",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 0,
+      "label": "ordinary",
+      "bytes": 11512,
+      "sha256": "03018489b5916c27950e7c6b055b2cf97210ebb1cf2927f4daecd0bc0e2e785e",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 0,
+      "label": "born",
+      "bytes": 12065,
+      "sha256": "d483c6e0fc16d50589c215070d00d43c5cb6f9cf101ffe566b92cfdf89aca61b",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 1,
+      "label": "prebirth",
+      "bytes": 11371,
+      "sha256": "93975337601a317baf79ec01544c3cce12dad1dee725e94474096cb305c62564",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 1,
+      "label": "ordinary",
+      "bytes": 14328,
+      "sha256": "1718ed061228a3b1ff95561e2f59f0aa11121f1b6029e4f24e4107a8197d78ac",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 1,
+      "label": "born",
+      "bytes": 14883,
+      "sha256": "986a063d57cc54d3335aa11b65e8c7b8ba399eb9e1c7ec1569e626a88617501d",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 2,
+      "label": "prebirth",
+      "bytes": 14187,
+      "sha256": "f726fbf6ecc10530a6a70b4a07c4c451aade5feb12ac96954ce098c268f2324e",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 2,
+      "label": "ordinary",
+      "bytes": 18197,
+      "sha256": "697362a814627a57baad904db313eeb4d51263594f061225cdeb033a530e4788",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 2,
+      "label": "born",
+      "bytes": 18752,
+      "sha256": "132fb1b05fcb1e56ef0226b3eef5bd077ae2e6bb8c3c92571350f1c05e79b18d",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 3,
+      "label": "prebirth",
+      "bytes": 18056,
+      "sha256": "5932b5cb4334db49d94e3cc2c786f18b34d4d7c25d9f658babe6c3d841e371b9",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 3,
+      "label": "ordinary",
+      "bytes": 19964,
+      "sha256": "2143cc88570befcca9cedb82ba358238c25c5c76b44d614c116ab6d5d9f43863",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 3,
+      "label": "born",
+      "bytes": 20519,
+      "sha256": "e864e3bf0e888c0f3222f5a7b9f66629007691a656837d4598acc2eaf79b0c17",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 4,
+      "label": "prebirth",
+      "bytes": 19822,
+      "sha256": "000a61c3b7b276aa8772db325b79b46a8cb1a99d25d9c2f8ac75974e04cfe159",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 4,
+      "label": "ordinary",
+      "bytes": 21808,
+      "sha256": "b8a1f8cfec867d73cf61619804b4f8f88978ca81124466ae1cfd24bcfe8d42ab",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 4,
+      "label": "born",
+      "bytes": 22832,
+      "sha256": "9401532f02936819553212b5fb3a0dbe4491eabfd2e1545cbe0643d41a6cd5aa",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 5,
+      "label": "ordinary",
+      "bytes": 25049,
+      "sha256": "ed9ff3a906d6a773a2ac713c5751e8e0891a8a4727b273b32dde762a6694a66e",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 5,
+      "label": "born",
+      "bytes": 26088,
+      "sha256": "b0492d12e8e34c555bc0da13f422f688fd55d29548544a6fa825bed3cb9e10a1",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 6,
+      "label": "ordinary",
+      "bytes": 28427,
+      "sha256": "000cbba800184029873ed4d99923a2df9bedb02129e20038d155b8ee87be3b42",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 6,
+      "label": "born",
+      "bytes": 28191,
+      "sha256": "7f6cd68d62cad463c607aa61b2ee0d3022a3b533302b9489f915cebad4366c78",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 7,
+      "label": "ordinary",
+      "bytes": 30203,
+      "sha256": "5ae257b16f1b6dfa0104828260a9bd899e9e6147bfeb1ca66e6a744fb1e6b74d",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 7,
+      "label": "born",
+      "bytes": 29590,
+      "sha256": "0ce7f7684f11a174dce8efbeb5cc7900e82db5f6f6f4c97ded018ddfb96f7745",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 8,
+      "label": "ordinary",
+      "bytes": 31463,
+      "sha256": "71d518292e8dc367c357d2affaeaa8c59a12ac5b356d7812890147e498d584fb",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 8,
+      "label": "born",
+      "bytes": 32272,
+      "sha256": "a31fb9ef9b9f1b59db30dc05ca1393b8cfdd8cac7823c50e52c2f736be5b93a0",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 9,
+      "label": "ordinary",
+      "bytes": 32923,
+      "sha256": "195bdc4256cc27cb1aacdb33c27a334050b76a4caf6189d1bf2adb3c2328edb1",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 9,
+      "label": "born",
+      "bytes": 33850,
+      "sha256": "16ae5c67ce05e5187bcdf6a3fe1748367f3a7cafef29ce13f53a635da8b49d80",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 10,
+      "label": "ordinary",
+      "bytes": 35674,
+      "sha256": "205a4132e594946903be4e4c730498462e86e21ff58e564323839ea7a37a768f",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 10,
+      "label": "born",
+      "bytes": 36586,
+      "sha256": "94e2c5e1a4085d4c81f193856fdee147900fd318d5a791ee15da2448a0ab00cc",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 11,
+      "label": "ordinary",
+      "bytes": 38299,
+      "sha256": "4d1bd80bdc480516fdbba51125fb03b75a8a33519ca70545413fb70bef0dc78b",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 11,
+      "label": "born",
+      "bytes": 39380,
+      "sha256": "5ebe3f9389ab764835f5aa305aacff91377dd93b80d56281885e7227d0f2ce71",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 12,
+      "label": "ordinary",
+      "bytes": 41539,
+      "sha256": "c794c10c11be4861dc91f54b7f67d75cc5dcda88369534f34bddc717c9993091",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    },
+    {
+      "unit": 12,
+      "label": "born",
+      "bytes": 42613,
+      "sha256": "b143b8d93a7469258521153d2310676cf03f88bea488e7300fa175f1372b37b6",
+      "file_sync": true,
+      "rename": true,
+      "directory_sync": true,
+      "readback_before_ACK": true
+    }
+  ],
+  "counts_by_label": {
+    "prebirth": 5,
+    "ordinary": 13,
+    "born": 13
+  },
+  "all_payloads_excluded": true,
+  "no_host_paths": true,
+  "all31_saved_bytecounts_and_hashes_verified": true
+}

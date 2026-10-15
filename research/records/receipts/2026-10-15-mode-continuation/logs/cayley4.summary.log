@@ -1,0 +1,9 @@
+Derived public validation summary; numerical trace/source-context payload omitted.
+source_sha256=2a46dabc45c6d0c5f2581867e2d3c818e1a0b01f5b75a7f5972c0c5ea8533b58
+private_original_sha256=1f1b4b6d779bf603d213d499585eb73b34d7f2fe08abdf2badbb5db2946d3657
+phase=cayley4 exit=0 wall_ns=15726431
+test hnn::ring::cayley::tests::native_loaded_poles_include_the_port_loss_and_unit_base_gains: PASS
+test hnn::ring::cayley::tests::zero_onset_energy_does_not_claim_zero_driven_backreaction: PASS
+test hnn::ring::cayley::tests::mediant_children_reuse_the_existing_address_law: PASS
+test hnn::ring::cayley::tests::an_inherited_nonscalar_capacity_is_not_silently_replaced: PASS
+passed_counts=[4]

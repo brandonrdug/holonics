@@ -1,0 +1,87 @@
+{
+  "canonical_parent": "f5c06484f2e68642fe7ec1536c0c285073e417cf",
+  "source_sha256": "2a46dabc45c6d0c5f2581867e2d3c818e1a0b01f5b75a7f5972c0c5ea8533b58",
+  "compiler_inputs_verified": 533,
+  "exact_six_source_patch_preimages_and_resulting_blobs_verified": true,
+  "other527_inputs_equal_current_main": true,
+  "restored_faster_default86_preserved": true,
+  "MapV3_changes_excluded_from_tested_source": true,
+  "owner_patch_sha256": "366161e7fb49bdaeb1eda0a6e3c6dfaf7716b005aa3f03fac053fac1cbf8e033",
+  "allowlist_sha256": "8f482ff6c60e5da4ce0a5758d1a2c82539f3f33544835a0ffffb9a9a754e9c8c",
+  "final_handoff_sha256": "c1b27d54705311ac66c109819e3f6cdf89605ab847a03aca95bb7e4fe7024c76",
+  "native_binary_sha256": "e54c0b9851af358ea818377d21bfc81e8780dea466222929f0795cd918d7847b",
+  "native_binary_bytes": 97107304,
+  "native_binary_physically_hash_verified": true,
+  "raw_log_digests_verified_by_hash_only": [
+    {
+      "phase": "compile",
+      "raw_log_sha256": "f26c71dbb9c17c1484884c81591e1874859293cb48e85b2ba211f92fd01f9199",
+      "exit": 0,
+      "wall_ns": 35307966847
+    },
+    {
+      "phase": "cayley4",
+      "raw_log_sha256": "1f1b4b6d779bf603d213d499585eb73b34d7f2fe08abdf2badbb5db2946d3657",
+      "exit": 0,
+      "wall_ns": 15726431
+    },
+    {
+      "phase": "mode_original1",
+      "raw_log_sha256": "78940e7edeffbf8eb0afa8f5afb49b6a96b3b3efa7a2b39f5f8084a202a2a603",
+      "exit": 0,
+      "wall_ns": 588210168
+    },
+    {
+      "phase": "mode_original2",
+      "raw_log_sha256": "c99e1712a7e80f26b45e596097be108a317ec77be42ba41ad800243fe5f68da2",
+      "exit": 0,
+      "wall_ns": 1216887208
+    },
+    {
+      "phase": "durable13",
+      "raw_log_sha256": "f19a08d0bb81e52fd9e1889dd1141bba848425aa188d419b34d6d72101548ab3",
+      "exit": 0,
+      "wall_ns": 23997788104
+    },
+    {
+      "phase": "gate_check",
+      "raw_log_sha256": "89d57d9d7c7b78a76cdc197980090751fe07db7cf4694e19e843fc2bde811b6b",
+      "exit": 0,
+      "wall_ns": 21316491868
+    },
+    {
+      "phase": "gate_lints",
+      "raw_log_sha256": "e0414faadcbe2dfa8517826a46c7ee7d9ded50deb90ff5f981834579d3ff0272",
+      "exit": 0,
+      "wall_ns": 32567506925
+    },
+    {
+      "phase": "gate_docs",
+      "raw_log_sha256": "52c182ecb504a06bf9d0acf7c45ff0943c16144b99b748cc831b10d42ff0281a",
+      "exit": 0,
+      "wall_ns": 25801924238
+    }
+  ],
+  "durable_control": "One explicitly executed ignored test with13genuine publications, separate from sixaffected controls",
+  "raw_native_frames_COLLECTION_full_vectors_or_product_output_opened": false,
+  "independent_review": "TERMINAL exact six-path continuation integration acceptance; no source/math/lifecycle blocker within bounded stated exclusions",
+  "source_owner_record_atlas_and_indexed_packet": "RELEASED; exact final five-path docs-v2 patch verified, owner-corrected packet link and separate public technical review; all52 packet payload hashes/sizes verified",
+  "protected_working_paths": 819,
+  "integrator_native_Lean_GPU_jobs": 0,
+  "root_final_dispatch_received": true,
+  "packet_INDEX_sha256": "a668b5f955bfdd354c64fbc01f4cfc85645e76abb22ee95f1cb0ee1f0d483034",
+  "packet_payloads": 52,
+  "docs_released_patch_sha256": "e2e4b8210f5ec0d412c798e32de51acc656044c9b882e503741c74a814bbccf2",
+  "docs_record_link_correction": {
+    "owner": "Source owner final immutable documentation-v2 release",
+    "reason": "Join record to actual compiler packet and separately released public technical review; no source or numerical evidence change",
+    "path": "research/records/2026-10-15_NATIVE_MODE_NOMINATION_CONTINUES_THROUGH_ACTUAL_ARRIVALS_AND_DURABLE_CAPTURE.md",
+    "superseded_docs_v1_patch_sha256": "0c8aac306a8033004a3724cef902371eb6d39a978867e881a61e2cd00b920d63",
+    "superseded_record_sha256": "dccfaf28bd29ec3d0333479f38d1e3aa167f2aefd3c722d089076762ec769630",
+    "packet_link_before": "receipts/2026-10-15-native-mode-continuation/README.md",
+    "packet_link_after": "receipts/2026-10-15-mode-continuation/README.md",
+    "public_review_path": "research/records/receipts/2026-10-15-mode-continuation-review/REVIEW.md",
+    "public_review_sha256": "ed7c04c47c2a2eb75e7101e2d6549e2870cdf9554cd52eb4a81d8a3540e044b2",
+    "committed_sha256": "be1b2d9d4d00ce44b532922d02df8d4f7efdbff9db70f2e6c0922cee94f3af39"
+  }
+}

@@ -1,0 +1,2763 @@
+diff --git a/crates/holonics/src/hnn/ring.rs b/crates/holonics/src/hnn/ring.rs
+--- a/crates/holonics/src/hnn/ring.rs
++++ b/crates/holonics/src/hnn/ring.rs
+@@ -343,6 +343,9 @@
+ use crate::ratio::polynomial::{RationalPolynomial, half_plane_count};
+ use crate::ratio::{Rat, integer};
+ 
++mod cayley;
++pub use cayley::{CayleyModeFamily, CayleyModeMember};
++
+ // -------------------------------------------------------------------------------------------
+ // the pump
+ 
+diff --git a/crates/holonics/src/hnn/ring/cayley.rs b/crates/holonics/src/hnn/ring/cayley.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/holonics/src/hnn/ring/cayley.rs
+@@ -0,0 +1,295 @@
++//! A declared native passive family indexed by the existing Farey address.
++//!
++//! Refs #73, #62. The LOAD belongs to the pole: with C=cI, D=dI and port Y,
++//! gamma=(d+1/Y)/(2c), Omega=2t/h, K=c(gamma^2+Omega^2)I. The native midpoint
++//! map has multipliers (2+h(-gamma +/- iOmega))/(2-h(-gamma +/- iOmega)).
++//! A source locates an address elsewhere; this constructor supplies no teacher,
++//! candidate preference, unknown-dynamics inference or publication authority.
++
++use super::{Floquet, ResonatorMaterial, ResonatorOperands};
++use crate::hnn::HnnError;
++use crate::hnn::constitution::Lattice;
++use crate::hnn::wave::WavePort;
++use crate::navigator::address::LockAddress;
++use crate::ratio::gaussian::GaussianRat;
++use crate::ratio::linear::ExactRatMatrix;
++use crate::ratio::{Rat, integer};
++use num_traits::{One, Signed, Zero};
++
++fn refuse(reason: &'static str) -> HnnError {
++    HnnError::Unadmitted { reason }
++}
++
++fn scalar_identity(form: &ExactRatMatrix) -> Result<Rat, HnnError> {
++    let c = form.get(0, 0)?.clone();
++    if form != &ExactRatMatrix::identity(form.rows())?.scaled(&c) {
++        return Err(refuse(
++            "this Cayley family inherits scalar identity capacity and dissipation; general material is not silently replaced",
++        ));
++    }
++    Ok(c)
++}
++
++/// One native family, declared before its prospective actual observations.
++/// Its immutable capacitive/dissipative bases and actual port/clock are inherited.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct CayleyModeFamily {
++    pub(crate) ring: usize,
++    pub(crate) width: usize,
++    pub(crate) capacity: Rat,
++    pub(crate) dissipation: Rat,
++    pub(crate) admittance: Rat,
++    pub(crate) hop: Rat,
++}
++
++/// An addressed physical hypothesis with the native multiplier identity checked.
++/// Its material uses unit gains; a nonsquare stiffness is in the base form.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct CayleyModeMember {
++    address: LockAddress,
++    tangent: Rat,
++    decay: Rat,
++    angular_rate: Rat,
++    multiplier: GaussianRat,
++    material: ResonatorMaterial,
++    operands: ResonatorOperands,
++}
++
++impl CayleyModeFamily {
++    /// The declaration's immutable bases, not a rate chosen from an attained score.
++    pub fn inherited(
++        ring: usize,
++        declaration: &ResonatorMaterial,
++        admittance: Rat,
++        hop: Rat,
++    ) -> Result<Self, HnnError> {
++        if !admittance.is_positive() || !hop.is_positive() {
++            return Err(HnnError::NonpositiveDeclaration);
++        }
++        if declaration.base_pump().is_some() || declaration.base_saturation().is_some() {
++            return Err(refuse(
++                "the declared Cayley family is unpumped and quadratic",
++            ));
++        }
++        let (c, _, d, _) = declaration.gain_bases();
++        let capacity = scalar_identity(c)?;
++        let dissipation = scalar_identity(d)?;
++        if !capacity.is_positive() || dissipation.is_negative() {
++            return Err(refuse(
++                "the inherited scalar capacity is positive and dissipation nonnegative",
++            ));
++        }
++        Ok(Self {
++            ring,
++            width: declaration.width(),
++            capacity,
++            dissipation,
++            admittance,
++            hop,
++        })
++    }
++
++    pub fn root(&self) -> Result<CayleyModeMember, HnnError> {
++        self.member(
++            &LockAddress::from_ratio(&1.into(), &1.into())
++                .map_err(|_| refuse("a positive Farey root"))?,
++        )
++    }
++
++    /// Actual left/right mediants from the existing address's unimodular matrix.
++    /// No period list, task grain or source-specific address is declared here.
++    pub fn children(&self, address: &LockAddress) -> Result<[CayleyModeMember; 2], HnnError> {
++        let m = address
++            .matrix()
++            .map_err(|_| refuse("a valid Farey address"))?;
++        let [[a, b], [c, d]] = m.rows();
++        let left = LockAddress::from_ratio(&(a + 2 * b), &(c + 2 * d))
++            .map_err(|_| refuse("a positive left mediant"))?;
++        let right = LockAddress::from_ratio(&(2 * a + b), &(2 * c + d))
++            .map_err(|_| refuse("a positive right mediant"))?;
++        Ok([self.member(&left)?, self.member(&right)?])
++    }
++
++    pub fn member(&self, address: &LockAddress) -> Result<CayleyModeMember, HnnError> {
++        let tangent = address
++            .to_ratio()
++            .map_err(|_| refuse("a positive mode address"))?;
++        let decay =
++            (&self.dissipation + Rat::one() / &self.admittance) / (integer(2) * &self.capacity);
++        let angular_rate = integer(2) * &tangent / &self.hop;
++        let stiffness = &self.capacity * (&decay * &decay + &angular_rate * &angular_rate);
++        let id = ExactRatMatrix::identity(self.width)?;
++        let material = ResonatorMaterial::new(
++            id.scaled(&self.capacity),
++            id.scaled(&stiffness),
++            id.scaled(&self.dissipation),
++            None,
++        )?;
++        let operands =
++            ResonatorOperands::at_cut(self.ring, &material, &self.admittance, &self.hop, None)?;
++        let pole = GaussianRat::new(-&decay, angular_rate.clone());
++        let two = GaussianRat::from_i64(2, 0);
++        let multiplier = two
++            .add(&pole.scale(&self.hop))
++            .div(&two.sub(&pole.scale(&self.hop)))
++            .map_err(|_| refuse("the stable native Cayley pole has a nonzero denominator"))?;
++        if multiplier.norm_sq() >= Rat::one() {
++            return Err(refuse(
++                "the loaded passive pole is strictly inside its Cayley circle",
++            ));
++        }
++        let member = CayleyModeMember {
++            address: address.clone(),
++            tangent,
++            decay,
++            angular_rate,
++            multiplier,
++            material,
++            operands,
++        };
++        member.check_native_multiplier()?;
++        Ok(member)
++    }
++}
++
++impl CayleyModeMember {
++    pub fn address(&self) -> &LockAddress {
++        &self.address
++    }
++    pub fn tangent(&self) -> &Rat {
++        &self.tangent
++    }
++    pub fn decay(&self) -> &Rat {
++        &self.decay
++    }
++    pub fn angular_rate(&self) -> &Rat {
++        &self.angular_rate
++    }
++    pub fn multiplier(&self) -> &GaussianRat {
++        &self.multiplier
++    }
++    pub fn material(&self) -> &ResonatorMaterial {
++        &self.material
++    }
++    pub fn operands(&self) -> &ResonatorOperands {
++        &self.operands
++    }
++
++    /// This is the existing bounded matched-port realization, not exact z^n.
++    pub fn port_on_lattice(
++        &self,
++        coordinate: usize,
++        lattice: Lattice,
++    ) -> Result<WavePort, HnnError> {
++        WavePort::on_lattice(self.operands.clone(), coordinate, lattice)
++    }
++
++    /// Check T(1,lambda)=z(1,lambda) against the ACTUAL loaded native map on every
++    /// coordinate, including zero cross-coordinate entries. No spectral float.
++    fn check_native_multiplier(&self) -> Result<(), HnnError> {
++        let native = Floquet::of(&self.operands)?;
++        let t = native.monodromy();
++        let n = self.material.width();
++        let pole = GaussianRat::new(-&self.decay, self.angular_rate.clone());
++        for coordinate in 0..n {
++            let mut re = vec![Rat::zero(); 2 * n];
++            let mut im = re.clone();
++            re[coordinate] = Rat::one();
++            re[n + coordinate] = pole.re.clone();
++            im[n + coordinate] = pole.im.clone();
++            let actual_re = t.apply(&re)?;
++            let actual_im = t.apply(&im)?;
++            for k in 0..2 * n {
++                let expected = self
++                    .multiplier
++                    .mul(&GaussianRat::new(re[k].clone(), im[k].clone()));
++                if expected.re != actual_re[k] || expected.im != actual_im[k] {
++                    return Err(refuse(
++                        "the addressed Cayley multiplier must equal the complete native loaded step",
++                    ));
++                }
++            }
++        }
++        Ok(())
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::ratio::rat;
++    fn family() -> CayleyModeFamily {
++        let id = ExactRatMatrix::identity(2).unwrap();
++        let base = ResonatorMaterial::new(
++            id.scaled(&integer(2)),
++            id.clone(),
++            id.scaled(&Rat::zero()),
++            None,
++        )
++        .unwrap();
++        CayleyModeFamily::inherited(0, &base, integer(2), Rat::one()).unwrap()
++    }
++
++    #[test]
++    fn native_loaded_poles_include_the_port_loss_and_unit_base_gains() {
++        let member = family().root().unwrap();
++        assert_eq!(member.decay(), &rat(1, 8));
++        assert_eq!(member.angular_rate(), &integer(2));
++        assert_eq!(
++            member.material().forms().1.get(0, 0).unwrap(),
++            &rat(257, 32)
++        );
++        assert!(member.material().gains().iter().all(One::is_one));
++        assert!(member.multiplier().norm_sq() < Rat::one());
++        member.check_native_multiplier().unwrap();
++    }
++
++    #[test]
++    fn zero_onset_energy_does_not_claim_zero_driven_backreaction() {
++        let member = family().root().unwrap();
++        let zero = vec![Rat::zero(); 2];
++        let step = member
++            .operands()
++            .step(
++                0,
++                &[Rat::one(), Rat::zero()],
++                [&zero, &zero],
++                &super::super::ResonatorRemainders::default(),
++                None,
++            )
++            .unwrap();
++        assert_eq!(step.before, Rat::zero());
++        assert_eq!(step.rate[0], rat(64, 545));
++        assert_eq!(step.output[0], rat(481, 545));
++        assert_ne!(step.output[0], step.drive[0]);
++        assert!(step.closes());
++    }
++
++    #[test]
++    fn mediant_children_reuse_the_existing_address_law() {
++        let f = family();
++        let root = f.root().unwrap();
++        let [left, right] = f.children(root.address()).unwrap();
++        assert_eq!(left.tangent(), &rat(1, 2));
++        assert_eq!(right.tangent(), &integer(2));
++        let [ll, lr] = f.children(left.address()).unwrap();
++        assert_eq!(ll.tangent(), &rat(1, 3));
++        assert_eq!(lr.tangent(), &rat(2, 3));
++        for m in [left, right, ll, lr] {
++            m.check_native_multiplier().unwrap();
++        }
++    }
++
++    #[test]
++    fn an_inherited_nonscalar_capacity_is_not_silently_replaced() {
++        let c = ExactRatMatrix::shaped(
++            2,
++            2,
++            vec![vec![integer(2), Rat::zero()], vec![Rat::zero(), integer(3)]],
++        )
++        .unwrap();
++        let id = ExactRatMatrix::identity(2).unwrap();
++        let base = ResonatorMaterial::new(c, id.clone(), id.scaled(&Rat::zero()), None).unwrap();
++        assert!(CayleyModeFamily::inherited(0, &base, integer(2), Rat::one()).is_err());
++    }
++}
+diff --git a/crates/holonics/src/hnn/reference.rs b/crates/holonics/src/hnn/reference.rs
+--- a/crates/holonics/src/hnn/reference.rs
++++ b/crates/holonics/src/hnn/reference.rs
+@@ -8042,6 +8042,8 @@
+ mod mode_birth;
+ pub use construction::ContinuingConstruction;
+ pub use mode_birth::{ReachedModeClosure, ReachedModePort};
++mod mode_navigation;
++pub use mode_navigation::*;
+ pub use folding::BoundaryContinuation;
+ pub use consolidation::ConsolidationContact;
+ pub use local_response::{DeclarationReserve, ModeBirthGate, ModeBirthOutcome, ModeBirthReceipt, ModeBirthReturn, LocalResponseAudit, LocalResponseAuditRequest, LocalResponseAuditWork, LocalResponseReturn};
+diff --git a/crates/holonics/src/hnn/reference/capture.rs b/crates/holonics/src/hnn/reference/capture.rs
+--- a/crates/holonics/src/hnn/reference/capture.rs
++++ b/crates/holonics/src/hnn/reference/capture.rs
+@@ -251,6 +251,15 @@
+     }
+ }
+ impl<'r, R> AwaitingCapture<'r, R> {
++    /// Crate-owned composition after the SAME native publisher has completed.
++    /// No public caller can construct a capture barrier from numerical faces.
++    pub(super) fn from_native_publication(
++        reference: &'r Reference, resident: Resident, response: R,
++        staged: StagedId, source: usize, context: CaptureContext,
++    ) -> Self {
++        Self { reference, resident, response, staged, source, context }
++    }
++
+     pub fn commit(&self) -> u64 {
+         self.resident.constitution.commit()
+     }
+diff --git a/crates/holonics/src/hnn/reference/mode_navigation.rs b/crates/holonics/src/hnn/reference/mode_navigation.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/holonics/src/hnn/reference/mode_navigation.rs
+@@ -0,0 +1,972 @@
++//! Prospective native faces nominate a declared mode; the original reached
++//! comparison and finite native publisher alone authorize its construction.
++//!
++//! The helical pair interaction touches faces/placement and the continuing
++//! tube. A fixed declared family is not unknown-dynamics inference or a proof
++//! of deficient predecessor capacity. No source occurrence or teacher is kept.
++
++use super::*;
++use crate::hnn::constitution::response::realization::LocalResponseArithmetic;
++use crate::hnn::constitution::response::{ConstitutiveResponseReading, LocalResponseLaw};
++use crate::hnn::ring::{CayleyModeFamily, CayleyModeMember};
++use crate::navigator::address::LockAddress;
++use crate::receiver::population::port::PortReading;
++use std::fmt;
++use std::str::FromStr;
++
++fn refused(reason: &'static str) -> HnnError {
++    HnnError::Unadmitted { reason }
++}
++fn population_error(_: crate::receiver::population::PopulationError) -> HnnError {
++    refused("the declared native families admit their actual likelihood enclosures")
++}
++
++/// Actually allocated exterior space for the complete attained nomination
++/// representation. Its exact UTF8 chart is the source-bound Debug reading of
++/// these exact objects; this is a capacity admission, not a runtime RSS bound.
++/// Each new reading REPLACES this scratch; no sequence of arrivals is retained.
++#[derive(Debug)]
++pub struct ModeNavigationReserve {
++    packed: Vec<u8>,
++    used: usize,
++}
++impl ModeNavigationReserve {
++    pub fn allocate(bytes: usize) -> Result<Self, HnnError> {
++        let mut packed = Vec::new();
++        packed
++            .try_reserve_exact(bytes)
++            .map_err(|_| refused("the exterior native-mode reserve is actually allocated"))?;
++        packed.resize(bytes, 0);
++        Ok(Self { packed, used: 0 })
++    }
++    pub fn capacity_bytes(&self) -> usize {
++        self.packed.len()
++    }
++    pub fn used_bytes(&self) -> usize {
++        self.used
++    }
++    fn admit(&mut self, value: &impl fmt::Debug) -> Result<(), HnnError> {
++        let chart = format!("{value:?}");
++        if chart.len() > self.packed.len() {
++            return Err(refused(
++                "the complete attained mode reading exceeds its exterior representation reserve",
++            ));
++        }
++        self.packed[..chart.len()].copy_from_slice(chart.as_bytes());
++        self.packed[chart.len()..self.used.max(chart.len())].fill(0);
++        self.used = chart.len();
++        Ok(())
++    }
++}
++
++/// The fixed native family declaration and its future-sufficient likelihoods.
++/// This is additional exterior controller state, not a replacement native
++/// receiving population and not part of ContinuingConstruction by itself.
++#[derive(Clone, Debug)]
++pub struct ModeNavigation {
++    family: CayleyModeFamily,
++    members: Vec<CayleyModeMember>,
++    descriptions: Vec<u64>,
++    population: PortPopulation,
++    commit: u64,
++    founded: Option<usize>,
++    // Capability, not retained mathematical state. Only declaration or a
++    // complete native+navigation image restore binds a live issuer.
++    owner: Option<Occurrence>,
++}
++
++impl PartialEq for ModeNavigation {
++    fn eq(&self, other: &Self) -> bool {
++        self.family == other.family
++            && self.members == other.members
++            && self.descriptions == other.descriptions
++            && self.population == other.population
++            && self.commit == other.commit
++            && self.founded == other.founded
++    }
++}
++impl Eq for ModeNavigation {}
++
++impl ModeNavigation {
++    pub fn family(&self) -> &CayleyModeFamily {
++        &self.family
++    }
++    pub fn members(&self) -> &[CayleyModeMember] {
++        &self.members
++    }
++    pub fn population(&self) -> &PortPopulation {
++        &self.population
++    }
++    pub fn commit(&self) -> u64 {
++        self.commit
++    }
++
++    fn admits_binding(&self, resident: &Resident) -> Result<(), HnnError> {
++        if self.owner != Some(resident.issuer.occurrence()) {
++            return Err(refused(
++                "the mode current belongs to this live Resident occurrence",
++            ));
++        }
++        let ring = resident
++            .field
++            .rings()
++            .get(self.family.ring)
++            .ok_or_else(|| refused("the mode family names an actual Field ring"))?;
++        if self.commit != resident.constitution.commit()
++            || self.family.width != ring.width()
++            || &self.family.admittance != ring.admittance()
++            || &self.family.hop != resident.field.step()
++        {
++            return Err(refused(
++                "the mode population belongs to this complete material, port and clock",
++            ));
++        }
++        Ok(())
++    }
++
++    /// Only the existing certified native release can terminate this
++    /// controller. A quiet mode or a small likelihood is not a death rule.
++    pub fn retired_by_native(&self, resident: &Resident) -> Result<bool, HnnError> {
++        self.admits_binding(resident)?;
++        let ring = self.family.ring;
++        Ok(self.founded.is_some()
++            && resident
++                .constitution
++                .released()
++                .contains(&Locus::Resonator(ring))
++            && resident.constitution.ring_resonator(ring).is_none()
++            && resident.carried.as_ref().is_none_or(|carry| {
++                carry.change.resonators[ring].is_none()
++                    && carry.change.resonator_phases[ring].is_none()
++                    && carry.resonator_momenta[ring].is_none()
++            }))
++    }
++
++    fn admits(&self, resident: &Resident) -> Result<(), HnnError> {
++        self.admits_binding(resident)?;
++        if resident
++            .constitution
++            .released()
++            .contains(&Locus::Resonator(self.family.ring))
++        {
++            return Err(refused(
++                "a released mode controller is terminal, never an absent-slot restart",
++            ));
++        }
++        match (
++            self.founded,
++            resident.constitution.ring_resonator(self.family.ring),
++        ) {
++            (None, None) => {}
++            (Some(j), Some(material))
++                if self.members.get(j).is_some_and(|m| {
++                    m.material().gain_bases() == material.gain_bases()
++                        && material.base_pump().is_none()
++                        && material.base_saturation().is_none()
++                }) => {}
++            _ => {
++                return Err(refused(
++                    "the nomination's founded member matches its actual immutable native declaration",
++                ));
++            }
++        }
++        Ok(())
++    }
++}
++
++/// Transient prospective reads, issued before any target of this pending
++/// comparison has returned. Not Clone: these are discarded after one compare.
++#[derive(Debug)]
++pub struct PreparedModeRead {
++    pending: PendingId,
++    occurrence: Occurrence,
++    ratio: PendingRatio,
++    opening: WordOpening,
++    before: ModeNavigation,
++    raw: Vec<Faces>,
++}
++impl PreparedModeRead {
++    pub fn raw_faces(&self) -> &[Faces] {
++        &self.raw
++    }
++}
++
++/// Actual likelihood series, before/after posterior enclosures and a strictly
++/// separated nominee. A plural posterior never silently chooses a member.
++#[derive(Debug)]
++pub struct ModeNomination {
++    staged: StagedId,
++    occurrence: Occurrence,
++    before: ModeNavigation,
++    after: ModeNavigation,
++    likelihoods: Vec<Vec<ExactInterval>>,
++    weights: Vec<ExactInterval>,
++    selected: Option<usize>,
++}
++impl ModeNomination {
++    pub fn likelihoods(&self) -> &[Vec<ExactInterval>] {
++        &self.likelihoods
++    }
++    pub fn weights(&self) -> &[ExactInterval] {
++        &self.weights
++    }
++    pub fn selected(&self) -> Option<usize> {
++        self.selected
++    }
++}
++
++impl Reference {
++    /// Bind an independently DECLARED material family to its actual native
++    /// port. C/D provenance is the supplied declaration, never an absent slot.
++    /// Priors are the existing Kraft description law, declared before reveal.
++    pub fn declare_mode_navigation(
++        &self,
++        resident: &Resident,
++        family: CayleyModeFamily,
++        addresses: &[LockAddress],
++        descriptions: &[u64],
++        reserve: &mut ModeNavigationReserve,
++    ) -> Result<ModeNavigation, HnnError> {
++        if addresses.len() != descriptions.len() {
++            return Err(refused(
++                "each declared native member has its own prefix description",
++            ));
++        }
++        if addresses
++            .iter()
++            .enumerate()
++            .any(|(j, a)| addresses[..j].contains(a))
++        {
++            return Err(refused(
++                "the declared native family has no duplicate addresses",
++            ));
++        }
++        let population = PortPopulation::new(descriptions).map_err(population_error)?;
++        let members = indexed(addresses.len(), |j| family.member(&addresses[j]))?;
++        let state = ModeNavigation {
++            family,
++            members,
++            descriptions: descriptions.to_vec(),
++            population,
++            commit: resident.constitution.commit(),
++            founded: None,
++            owner: Some(resident.issuer.occurrence()),
++        };
++        state.admits(resident)?;
++        reserve.admit(&state)?;
++        Ok(state)
++    }
++
++    /// Run each prospective native member at the SAME pretarget ratio,
++    /// opening, source, clock and producer Theta, through the EXISTING R.
++    /// Candidate charts and Words are transient; no source or Resident advances.
++    pub fn prepare_mode_read(
++        &self,
++        resident: &Resident,
++        pending: PendingId,
++        state: &ModeNavigation,
++        reserve: &mut ModeNavigationReserve,
++    ) -> Result<PreparedModeRead, HnnError> {
++        state.admits(resident)?;
++        resident.issuer.admit(&pending)?;
++        let slot = resident
++            .pending
++            .get(&pending)
++            .ok_or(HnnError::UnknownHandle {
++                handle: Handle::Pending(pending),
++            })?;
++        if slot.returned.is_some()
++            || slot.return_source.is_some()
++            || slot.recorded.is_some()
++            || slot.ratio.commit() != resident.constitution.commit()
++            || resident
++                .constitution
++                .ring_resonator(state.family.ring)
++                .is_some()
++        {
++            return Err(refused(
++                "native mode reads precede the actual return on their original absent-slot producer",
++            ));
++        }
++        reserve.admit(&state)?;
++        // Shared immutable producer, disjoint local charts/Words/output slots.
++        // Resource reduction and refusal selection retain original index order.
++        let regions = indexed(state.members.len(), |j| {
++            let candidate = resident.constitution.clone().with_ring_resonator(
++                &resident.field,
++                state.family.ring,
++                state.members[j].material().clone(),
++            )?;
++            let mut charts = resident.charts.clone();
++            let (word, faces) =
++                slot.ratio
++                    .read_on(&resident.field, &candidate, &mut charts, &slot.opening)?;
++            let chart = format!("{:?}", (&candidate, &charts, &faces, word.peak_bits()));
++            Ok((faces, chart))
++        })?;
++        reserve.admit(&(state, &regions))?;
++        let raw = regions.into_iter().map(|(faces, _)| faces).collect();
++        let prepared = PreparedModeRead {
++            pending,
++            occurrence: resident.issuer.occurrence(),
++            ratio: slot.ratio.clone(),
++            opening: slot.opening.clone(),
++            before: state.clone(),
++            raw,
++        };
++        reserve.admit(&prepared)?;
++        Ok(prepared)
++    }
++
++    /// Receive only this original issued comparison's actual target sequence.
++    /// At station j, the detached receiving owner gets targets[..j], then the
++    /// attained class mass. No future target contributes to that prediction.
++    pub fn nominate_reached_mode(
++        &self,
++        resident: &Resident,
++        staged: StagedId,
++        prepared: PreparedModeRead,
++        state: &ModeNavigation,
++        reserve: &mut ModeNavigationReserve,
++    ) -> Result<ModeNomination, HnnError> {
++        state.admits(resident)?;
++        let admitted = mutual::admit_staged_deposit(resident, staged)?;
++        if state != &prepared.before
++            || resident.issuer.occurrence() != prepared.occurrence
++            || admitted.slot.deposit.requested_for() != Some(prepared.pending)
++            || admitted.slot.deposit.producer_material() != &resident.constitution
++            || admitted.arrived.comparison.ratio() != &prepared.ratio
++            || admitted.arrived.opening != prepared.opening
++            || admitted.arrived.recorded.is_some()
++            || admitted.arrived.comparison.is_paired()
++        {
++            return Err(refused(
++                "a nomination uses its own pretarget read, unchanged population and original actual comparison",
++            ));
++        }
++        let targets = admitted.arrived.comparison.targets();
++        let mut next = state.clone();
++        let mut likelihoods = Vec::with_capacity(targets.len());
++        let candidates = indexed(state.members.len(), |j| {
++            resident.constitution.clone().with_ring_resonator(
++                &resident.field,
++                state.family.ring,
++                state.members[j].material().clone(),
++            )
++        })?;
++        for (j, &actual) in targets.iter().enumerate() {
++            // Candidate receiving reads commute; actual arrivals and posterior
++            // reduction remain serial in their causal station order.
++            let reads = indexed(candidates.len(), |k| {
++                prepared.ratio.phases().conditional_read(
++                    &candidates[k],
++                    prepared.ratio.address(),
++                    &prepared.raw[k],
++                    &targets[..j],
++                )
++            })?;
++            reserve.admit(&(&prepared, &next, &likelihoods, &reads))?;
++            let row = reads
++                .into_iter()
++                .map(|read| {
++                    read.classes
++                        .get(actual)
++                        .map(|c| c.model.clone())
++                        .ok_or_else(|| {
++                            refused(
++                                "the actual target belongs to the declared receiving class domain",
++                            )
++                        })
++                })
++                .collect::<Result<Vec<_>, HnnError>>()?;
++            next.population.receive(&row).map_err(population_error)?;
++            likelihoods.push(row);
++        }
++        let weights = (0..next.members.len())
++            .map(|j| next.population.weight(j).map_err(population_error))
++            .collect::<Result<Vec<_>, _>>()?;
++        let selected = weights.iter().enumerate().find_map(|(j, w)| {
++            weights
++                .iter()
++                .enumerate()
++                .all(|(k, v)| j == k || w.lower > v.upper)
++                .then_some(j)
++        });
++        let nomination = ModeNomination {
++            staged,
++            occurrence: prepared.occurrence,
++            before: state.clone(),
++            after: next,
++            likelihoods,
++            weights,
++            selected,
++        };
++        reserve.admit(&nomination)?;
++        Ok(nomination)
++    }
++}
++
++/// The native publication and nomination state remain jointly owned through
++/// capture and ACK. Native publication failure returns the unchanged population.
++#[derive(Debug)]
++pub struct UnpublishedModeResponse {
++    pub resident: Resident,
++    pub navigation: ModeNavigation,
++    pub reason: HnnError,
++}
++#[derive(Debug)]
++pub struct ModeNavigationReturn {
++    pub ordinary: LocalResponseReturn<ConstitutiveResponseReading>,
++    pub birth: Option<ModeBirthOutcome>,
++    pub held: Option<HnnError>,
++}
++
++#[must_use = "the mode population resumes only after whole-current capture and ACK"]
++#[derive(Debug)]
++pub struct AwaitingModeCapture<'r> {
++    native: AwaitingCapture<'r, ModeNavigationReturn>,
++    navigation: ModeNavigation,
++}
++
++impl Reference {
++    /// After the existing native collapse has actually released the mode and
++    /// its motion, consume its inactive exterior controller in the next
++    /// ordinary same-comparison publication. Capture now contains native
++    /// current alone; no frozen likelihood family silently resumes later.
++    #[allow(clippy::too_many_arguments)]
++    pub fn retire_released_mode_current_capturable_realized<'r>(
++        &'r self,
++        resident: Resident,
++        staged: StagedId,
++        navigation: ModeNavigation,
++        source: usize,
++        context: CaptureContext,
++        law: &LocalResponseLaw,
++        audit: LocalResponseAuditRequest,
++        consolidate: bool,
++        arithmetic: &mut dyn LocalResponseArithmetic,
++    ) -> Result<
++        AwaitingCapture<'r, LocalResponseReturn<ConstitutiveResponseReading>>,
++        UnpublishedModeResponse,
++    > {
++        let retirement = navigation.retired_by_native(&resident).and_then(|retired| {
++            if retired {
++                Ok(())
++            } else {
++                Err(refused(
++                    "a mode controller retires only with its actual native release",
++                ))
++            }
++        });
++        if let Err(reason) = retirement {
++            return Err(UnpublishedModeResponse {
++                resident,
++                navigation,
++                reason,
++            });
++        }
++        match self.respond_locally_capturable_realized(
++            resident,
++            staged,
++            source,
++            context,
++            law,
++            audit,
++            consolidate,
++            arithmetic,
++        ) {
++            Ok(capture) => Ok(capture),
++            Err(unpublished) => Err(UnpublishedModeResponse {
++                resident: unpublished.resident,
++                navigation,
++                reason: unpublished.reason,
++            }),
++        }
++    }
++
++    /// Continue an already founded native mode through the SAME original
++    /// comparison and ordinary full local response. The born resonator is now
++    /// material; its current, carried remainders and admitted gain motion stay
++    /// with the Resident. The absent-slot nomination family is held, never
++    /// rerun as hypothetical replacements of an occupied ring.
++    ///
++    /// [agent-inferred] The exterior quotient changes only its publication
++    /// commit here. Native state and that quotient remain owned until durable
++    /// capture and native ACK, exactly as at the first founding.
++    #[allow(clippy::too_many_arguments)]
++    pub fn respond_locally_with_mode_current_capturable_realized<'r>(
++        &'r self,
++        mut resident: Resident,
++        staged: StagedId,
++        navigation: ModeNavigation,
++        source: usize,
++        context: CaptureContext,
++        law: &LocalResponseLaw,
++        audit: LocalResponseAuditRequest,
++        consolidate: bool,
++        arithmetic: &mut dyn LocalResponseArithmetic,
++        reserve: &mut ModeNavigationReserve,
++    ) -> Result<AwaitingModeCapture<'r>, UnpublishedModeResponse> {
++        let publication = (|| {
++            navigation.admits(&resident)?;
++            if navigation.founded.is_none() || !resident.field.is_source(source) {
++                return Err(refused(
++                    "a continuing mode capture owns an already founded mode and actual source",
++                ));
++            }
++            let admitted = mutual::admit_staged_deposit(&resident, staged)?;
++            if admitted.slot.deposit.producer_material() != &resident.constitution {
++                return Err(refused(
++                    "a continuing mode uses its unchanged original actual producing material",
++                ));
++            }
++            let mut after = navigation.clone();
++            after.commit = after.commit.checked_add(1).ok_or(HnnError::CountOverflow)?;
++            reserve.admit(&after)?;
++            let ordinary = if consolidate {
++                self.respond_locally_consolidating_realized(
++                    &mut resident,
++                    staged,
++                    law,
++                    audit,
++                    arithmetic,
++                )?
++            } else {
++                self.respond_locally_realized(&mut resident, staged, law, audit, arithmetic)?
++            };
++            after.commit = resident.constitution.commit();
++            Ok((
++                after,
++                ModeNavigationReturn {
++                    ordinary,
++                    birth: None,
++                    held: None,
++                },
++            ))
++        })();
++        match publication {
++            Ok((navigation, response)) => Ok(AwaitingModeCapture {
++                native: AwaitingCapture::from_native_publication(
++                    self, resident, response, staged, source, context,
++                ),
++                navigation,
++            }),
++            Err(reason) => Err(UnpublishedModeResponse {
++                resident,
++                navigation,
++                reason,
++            }),
++        }
++    }
++
++    #[allow(clippy::too_many_arguments)]
++    pub fn respond_locally_navigated_capturable_realized<'r>(
++        &'r self,
++        mut resident: Resident,
++        nomination: ModeNomination,
++        source: usize,
++        context: CaptureContext,
++        law: &LocalResponseLaw,
++        audit: LocalResponseAuditRequest,
++        consolidate: bool,
++        reserve: &mut DeclarationReserve,
++        arithmetic: &mut dyn LocalResponseArithmetic,
++        navigation_reserve: &mut ModeNavigationReserve,
++    ) -> Result<AwaitingModeCapture<'r>, UnpublishedModeResponse> {
++        let ModeNomination {
++            staged,
++            occurrence,
++            before,
++            mut after,
++            selected,
++            ..
++        } = nomination;
++        let publication = (|| {
++            before.admits(&resident)?;
++            // Admit the prospective exterior state before any native mutation.
++            // A later commit/founded tag changes only these bounded metadata.
++            let mut possible = after.clone();
++            possible.commit = possible
++                .commit
++                .checked_add(1)
++                .ok_or(HnnError::CountOverflow)?;
++            possible.founded = selected;
++            navigation_reserve.admit(&possible)?;
++            if occurrence != resident.issuer.occurrence() || !resident.field.is_source(source) {
++                return Err(refused(
++                    "mode publication belongs to its original live occurrence and source",
++                ));
++            }
++            let admitted = mutual::admit_staged_deposit(&resident, staged)?;
++            if admitted.slot.deposit.producer_material() != &resident.constitution {
++                return Err(refused(
++                    "mode publication keeps its original actual producing material",
++                ));
++            }
++            let candidate = selected.map(|j| {
++                self.reached_mode_port(&resident, staged, before.family.ring)
++                    .and_then(|port| {
++                        self.prepare_reached_mode(
++                            &resident,
++                            &port,
++                            before.members[j].material().clone(),
++                        )
++                    })
++            });
++            match candidate {
++                Some(Ok(candidate)) => {
++                    let published = self.respond_locally_with_reached_mode_realized(
++                        &mut resident,
++                        &candidate,
++                        law,
++                        consolidate,
++                        audit,
++                        reserve,
++                        arithmetic,
++                    )?;
++                    if matches!(&published.birth, ModeBirthOutcome::Admitted(_)) {
++                        after.founded = selected;
++                    }
++                    Ok(ModeNavigationReturn {
++                        ordinary: published.ordinary,
++                        birth: Some(published.birth),
++                        held: None,
++                    })
++                }
++                candidate => {
++                    let held = candidate.and_then(Result::err);
++                    let ordinary = if consolidate {
++                        self.respond_locally_consolidating_realized(
++                            &mut resident,
++                            staged,
++                            law,
++                            audit,
++                            arithmetic,
++                        )?
++                    } else {
++                        self.respond_locally_realized(
++                            &mut resident,
++                            staged,
++                            law,
++                            audit,
++                            arithmetic,
++                        )?
++                    };
++                    Ok(ModeNavigationReturn {
++                        ordinary,
++                        birth: None,
++                        held,
++                    })
++                }
++            }
++        })();
++        match publication {
++            Ok(response) => {
++                after.commit = resident.constitution.commit();
++                Ok(AwaitingModeCapture {
++                    native: AwaitingCapture::from_native_publication(
++                        self, resident, response, staged, source, context,
++                    ),
++                    navigation: after,
++                })
++            }
++            Err(reason) => Err(UnpublishedModeResponse {
++                resident,
++                navigation: before,
++                reason,
++            }),
++        }
++    }
++}
++
++/// One complete capture, including the additional exterior nomination current.
++/// A cold restore reconstructs this fixed family; it grants no old handle authority.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct ModeNavigationImage {
++    native: PublicationImage,
++    navigation: ModeNavigation,
++}
++impl ModeNavigationImage {
++    pub fn native(&self) -> &PublicationImage {
++        &self.native
++    }
++    pub fn navigation(&self) -> &ModeNavigation {
++        &self.navigation
++    }
++    pub fn restore(
++        &self,
++        reference: &Reference,
++        field: &Field,
++        current: &Current,
++        opening: Constitution,
++        reserve: &mut ModeNavigationReserve,
++    ) -> Result<(Resident, ModeNavigation), HnnError> {
++        if self.native.stage() != PublicationStage::Learned
++            || self.native.commit() != self.navigation.commit
++        {
++            return Err(refused(
++                "the complete mode capture has one learned publication commit",
++            ));
++        }
++        let resident = self.native.restore(reference, field, current, opening)?;
++        // The complete record was parsed as one integrity-checked envelope;
++        // its native constructor supplies the fresh issuer. No old handle or
++        // a separately supplied same-commit Resident can rebind this current.
++        let mut navigation = self.navigation.clone();
++        navigation.owner = Some(resident.issuer.occurrence());
++        navigation.admits(&resident)?;
++        reserve.admit(&navigation)?;
++        Ok((resident, navigation))
++    }
++}
++
++impl AwaitingModeCapture<'_> {
++    pub fn image(&self) -> Result<ModeNavigationImage, HnnError> {
++        Ok(ModeNavigationImage {
++            native: self.native.image()?,
++            navigation: self.navigation.clone(),
++        })
++    }
++}
++
++#[derive(Debug)]
++pub struct ModeCaptureFailure<'r, E> {
++    native: CaptureFailure<'r, ModeNavigationReturn, E>,
++    navigation: ModeNavigation,
++}
++impl<'r, E> ModeCaptureFailure<'r, E> {
++    pub fn error(&self) -> &CaptureError<E> {
++        self.native.error()
++    }
++    pub fn retry(self) -> AwaitingModeCapture<'r> {
++        AwaitingModeCapture {
++            native: self.native.retry(),
++            navigation: self.navigation,
++        }
++    }
++}
++#[must_use = "the complete mode capture still owes its native acknowledgment"]
++#[derive(Debug)]
++pub struct CapturedModePublication {
++    native: CapturedPublication<ModeNavigationReturn>,
++    navigation: ModeNavigation,
++}
++#[derive(Debug)]
++pub struct ModeAcknowledgmentFailure<E> {
++    native: AcknowledgmentFailure<ModeNavigationReturn, E>,
++    navigation: ModeNavigation,
++}
++impl<E> ModeAcknowledgmentFailure<E> {
++    pub fn error(&self) -> &E {
++        self.native.error()
++    }
++    pub fn retry(self) -> CapturedModePublication {
++        CapturedModePublication {
++            native: self.native.retry(),
++            navigation: self.navigation,
++        }
++    }
++}
++impl<'r> AwaitingModeCapture<'r> {
++    pub fn try_capture<E>(
++        self,
++        sink: impl FnOnce(&ModeNavigationImage) -> Result<(), E>,
++    ) -> Result<CapturedModePublication, ModeCaptureFailure<'r, E>> {
++        let navigation = self.navigation;
++        match self.native.try_capture(|native| {
++            sink(&ModeNavigationImage {
++                native: native.clone(),
++                navigation: navigation.clone(),
++            })
++        }) {
++            Ok(native) => Ok(CapturedModePublication { native, navigation }),
++            Err(native) => Err(ModeCaptureFailure { native, navigation }),
++        }
++    }
++}
++impl CapturedModePublication {
++    pub fn acknowledge<E>(
++        self,
++        ack: impl FnOnce(&ModeNavigationImage) -> Result<(), E>,
++    ) -> Result<
++        (
++            Resident,
++            ModeNavigation,
++            ModeNavigationReturn,
++            LearningAcknowledgment,
++        ),
++        ModeAcknowledgmentFailure<E>,
++    > {
++        let navigation = self.navigation;
++        match self.native.acknowledge(|native| {
++            ack(&ModeNavigationImage {
++                native: native.clone(),
++                navigation: navigation.clone(),
++            })
++        }) {
++            Ok((resident, response, ack)) => Ok((resident, navigation, response, ack)),
++            Err(native) => Err(ModeAcknowledgmentFailure { native, navigation }),
++        }
++    }
++}
++
++impl fmt::Display for ModeNavigationImage {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        let n = &self.navigation;
++        let c = &n.family;
++        use std::fmt::Write;
++        let mut body = format!(
++            "native-mode-current 2\nfamily {} {} {} {} {} {}\ncommit {}\nfounded {}\nmembers {}\n",
++            c.ring,
++            c.width,
++            c.capacity,
++            c.dissipation,
++            c.admittance,
++            c.hop,
++            n.commit,
++            n.founded.map_or_else(|| "-".into(), |j| j.to_string()),
++            n.members.len()
++        );
++        for (member, description) in n.members.iter().zip(&n.descriptions) {
++            writeln!(&mut body, "{} {description}", member.tangent())?;
++        }
++        let mut population = String::new();
++        n.population.reading().write(&mut population);
++        write!(&mut body, "{population}{}", self.native)?;
++        // Reuse the native exact length/residue integrity owner. It covers
++        // BOTH the exterior quotient and complete native image in one record;
++        // this is corruption detection, not cryptographic authentication.
++        let residue = crate::hnn::constitution::text_residue(&body);
++        write!(f, "{body}mode-check {} {residue}\nmode-end\n", body.len())
++    }
++}
++
++impl FromStr for ModeNavigationImage {
++    type Err = HnnError;
++    fn from_str(text: &str) -> Result<Self, HnnError> {
++        // Keep the original byte suffix: the native codec admits its exact
++        // byte count, including its final newline. No normalized rejoining.
++        let bad = || refused("a complete exact typed native-mode current");
++        let (body, check) = text.rsplit_once("mode-check ").ok_or_else(bad)?;
++        let check = check.strip_suffix("\nmode-end\n").ok_or_else(bad)?;
++        let check = check.split_whitespace().collect::<Vec<_>>();
++        if check.len() != 2
++            || check[0].parse::<usize>().ok() != Some(body.len())
++            || check[1].parse::<u128>().ok() != Some(crate::hnn::constitution::text_residue(body))
++        {
++            return Err(bad());
++        }
++        let mut rest = body;
++        let mut lines = std::iter::from_fn(|| {
++            let (line, tail) = rest.split_once('\n')?;
++            rest = tail;
++            Some(line)
++        });
++        if lines.next() != Some("native-mode-current 2") {
++            return Err(bad());
++        }
++        let header = lines
++            .next()
++            .ok_or_else(bad)?
++            .split_whitespace()
++            .collect::<Vec<_>>();
++        let ["family", ring, width, c, d, y, h] = header.as_slice() else {
++            return Err(bad());
++        };
++        let family = CayleyModeFamily {
++            ring: ring.parse().map_err(|_| bad())?,
++            width: width.parse().map_err(|_| bad())?,
++            capacity: c.parse().map_err(|_| bad())?,
++            dissipation: d.parse().map_err(|_| bad())?,
++            admittance: y.parse().map_err(|_| bad())?,
++            hop: h.parse().map_err(|_| bad())?,
++        };
++        // Reuse the same native material validation as an independently declared family.
++        let identity = ExactRatMatrix::identity(family.width)?;
++        let declaration = crate::hnn::ring::ResonatorMaterial::new(
++            identity.scaled(&family.capacity),
++            identity.clone(),
++            identity.scaled(&family.dissipation),
++            None,
++        )?;
++        if CayleyModeFamily::inherited(
++            family.ring,
++            &declaration,
++            family.admittance.clone(),
++            family.hop.clone(),
++        )? != family
++        {
++            return Err(bad());
++        }
++        let commit = lines
++            .next()
++            .and_then(|s| s.strip_prefix("commit "))
++            .ok_or_else(bad)?
++            .parse()
++            .map_err(|_| bad())?;
++        let founded = match lines
++            .next()
++            .and_then(|s| s.strip_prefix("founded "))
++            .ok_or_else(bad)?
++        {
++            "-" => None,
++            j => Some(j.parse::<usize>().map_err(|_| bad())?),
++        };
++        let count: usize = lines
++            .next()
++            .and_then(|s| s.strip_prefix("members "))
++            .ok_or_else(bad)?
++            .parse()
++            .map_err(|_| bad())?;
++        let mut members = Vec::new();
++        let mut descriptions = Vec::new();
++        for _ in 0..count {
++            let words = lines
++                .next()
++                .ok_or_else(bad)?
++                .split_whitespace()
++                .collect::<Vec<_>>();
++            let [t, description] = words.as_slice() else {
++                return Err(bad());
++            };
++            let t: Rat = t.parse().map_err(|_| bad())?;
++            let address = LockAddress::from_ratio(t.numer(), t.denom()).map_err(|_| bad())?;
++            if members
++                .iter()
++                .any(|m: &CayleyModeMember| m.address() == &address)
++            {
++                return Err(bad());
++            }
++            members.push(family.member(&address)?);
++            descriptions.push(description.parse().map_err(|_| bad())?);
++        }
++        let reading = PortReading::read(&mut lines).map_err(|_| bad())?;
++        let population = PortPopulation::new(&descriptions)
++            .map_err(population_error)?
++            .with_reading(&reading)
++            .map_err(population_error)?;
++        drop(lines);
++        let native = rest.parse::<PublicationImage>()?;
++        if native.stage() != PublicationStage::Learned
++            || native.commit() != commit
++            || founded.is_some_and(|j| j >= members.len())
++        {
++            return Err(bad());
++        }
++        Ok(Self {
++            native,
++            navigation: ModeNavigation {
++                family,
++                members,
++                descriptions,
++                population,
++                commit,
++                founded,
++                owner: None,
++            },
++        })
++    }
++}
++
++#[cfg(test)]
++mod tests;
+diff --git a/crates/holonics/src/hnn/reference/mode_navigation/tests.rs b/crates/holonics/src/hnn/reference/mode_navigation/tests.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/holonics/src/hnn/reference/mode_navigation/tests.rs
+@@ -0,0 +1,1437 @@
++use super::*;
++use crate::hnn::constitution::response::realization::HostLocalResponseArithmetic;
++use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
++
++// The existing consumer Field/material declaration, copied operation-for-operation
++// from examples/athena_precision_stream/field.rs; only crate imports are local.
++mod consumer {
++    use crate::compression::landmark::context::{BaseMeasure, StopPrior};
++    use crate::geometry::{RatVec3, screw::ScrewGenerator};
++    use crate::hnn::field::{ContactDeclaration, CribDeclaration, ReceiverDeclaration};
++    use crate::hnn::{Field, FieldDeclaration, RingDeclaration};
++    use crate::ratio::{integer, rat};
++
++    pub fn field(population: u64) -> Field {
++        let ring = |lock| RingDeclaration {
++            period: 2,
++            screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
++            placements: (0..2)
++                .map(|node| FieldDeclaration::quarter_turn(node, 2))
++                .collect(),
++            lock,
++            reflector: vec![0, 1],
++            admittance: integer(2),
++            initial: 0,
++        };
++        Field::declare(
++            FieldDeclaration {
++                rings: vec![ring(vec![0, 1]), ring(vec![])],
++                contacts: vec![ContactDeclaration {
++                    from: 0,
++                    to: 1,
++                    channel: vec![(0, 0), (1, 1)],
++                    admittance: integer(2),
++                    exponent: integer(0),
++                }],
++                loops: vec![],
++                sources: vec![0],
++                offsets: vec![1],
++                alphabet: 2,
++                step: integer(1),
++                exponent_grain: 1,
++                receivers: vec![ReceiverDeclaration {
++                    ring: 1,
++                    aperture: 4,
++                    tolerance: rat(1, 16),
++                    depth: 2,
++                    prior: StopPrior::half(),
++                    mass: 1,
++                    base: BaseMeasure::Even,
++                    receiving_prior: 0,
++                }],
++                crib: CribDeclaration {
++                    window: 16,
++                    offset: 1,
++                },
++                population,
++                lattice: Default::default(),
++            }
++            .by_lattice_rule(),
++        )
++        .expect("the measured native bit boundary")
++    }
++
++    /// One explicitly known passive candidate at an existing physical port. This
++    /// boundary declaration is fixed before any prospective target: the port's
++    /// metric supplies C=Y I, while K and D are the ring's existing parametron law.
++    /// It is neither unknown-mode inference nor a task answer/predictor.
++    pub fn passive_candidate(
++        field: &Field,
++        ring: usize,
++    ) -> Result<crate::hnn::ring::ResonatorMaterial, crate::hnn::HnnError> {
++        use crate::hnn::ring::ResonatorMaterial;
++        use crate::ratio::{Rat, linear::ExactRatMatrix};
++        use num_traits::Zero;
++        let port = field
++            .rings()
++            .get(ring)
++            .ok_or(crate::hnn::HnnError::Unadmitted {
++                reason: "an explicit mode candidate names an existing Field port",
++            })?;
++        let native = ResonatorMaterial::of_parametron(port.parametron(), &Rat::zero(), None)?;
++        ResonatorMaterial::new(
++            ExactRatMatrix::identity(port.width())?.scaled(port.admittance()),
++            native.forms().1.clone(),
++            native.forms().2.clone(),
++            None,
++        )
++    }
++}
++
++const BUDGET: u64 = 1 << 40;
++
++fn bits() -> Vec<usize> {
++    include_bytes!(concat!(
++        env!("CARGO_MANIFEST_DIR"),
++        "/../../docs/THE_MACHINE.md"
++    ))[..8]
++        .iter()
++        .flat_map(|b| (0..8).rev().map(move |k| usize::from((b >> k) & 1)))
++        .collect()
++}
++fn packet(field: &Field, entrance: &DrivenEntrance, values: &[usize]) -> Encoded {
++    entrance.admit(field, &[values.to_vec()]).unwrap().remove(0)
++}
++fn enter(reference: &Reference, resident: &mut Resident, cells: &Encoded) -> MomentId {
++    let mut at = 0;
++    let mut moment = None;
++    while at < cells.len() {
++        let (id, r) = reference
++            .ingest(
++                resident,
++                moment.as_ref(),
++                &cells.part(at..cells.len()).unwrap(),
++            )
++            .unwrap();
++        at += r.forward.cells;
++        moment = Some(id);
++        if r.forward.carry_out {
++            reference
++                .close_aeon_observed(resident, &resident.admitted().to_vec())
++                .unwrap();
++        }
++    }
++    moment.unwrap()
++}
++fn arrived(
++    reference: &Reference,
++    resident: &mut Resident,
++    pending: PendingId,
++    actual: &Encoded,
++) -> StagedId {
++    loop {
++        let r = reference.return_section(resident, pending, actual).unwrap();
++        assert!(r.refusal.is_none());
++        if r.arrival.as_ref().is_some_and(|r| r.forward.carry_out) {
++            reference
++                .close_aeon_observed(resident, &resident.admitted().to_vec())
++                .unwrap();
++        }
++        if r.complete() {
++            break;
++        }
++    }
++    reference.compare(resident, pending, actual).unwrap().0
++}
++fn setup() -> (
++    Reference,
++    Resident,
++    Constitution,
++    DrivenEntrance,
++    ReceivingPhases,
++    MomentId,
++) {
++    let field = consumer::field(1 << 16);
++    let reference = Reference::new(8, BUDGET);
++    let opening = Constitution::initial(&field, BUDGET).unwrap();
++    let phases = ReceivingPhases::declare(
++        &field,
++        &opening,
++        &Current::at_rest(&field),
++        &field.receivers()[0],
++    )
++    .unwrap();
++    let entrance =
++        DrivenEntrance::found(&field, 0, BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
++    let mut resident = reference
++        .mount_with(&field, &Current::at_rest(&field), opening.clone())
++        .unwrap();
++    let moment = enter(
++        &reference,
++        &mut resident,
++        &packet(&field, &entrance, &bits()[..8]),
++    );
++    // One actual ordinary update first: a zero initial R is not fabricated as
++    // evidence that candidate mechanical differences reach a later output.
++    let pending = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++    let staged = arrived(
++        &reference,
++        &mut resident,
++        pending,
++        &packet(&field, &entrance, &bits()[8..12]),
++    );
++    reference.deposit(&mut resident, staged).unwrap();
++    (reference, resident, opening, entrance, phases, moment)
++}
++fn state(reference: &Reference, resident: &Resident) -> (ModeNavigation, ModeNavigationReserve) {
++    let mut reserve = ModeNavigationReserve::allocate(1 << 24).unwrap();
++    let declared = consumer::passive_candidate(&resident.field, 0).unwrap();
++    let family = CayleyModeFamily::inherited(
++        0,
++        &declared,
++        resident.field.ring(0).admittance().clone(),
++        resident.field.step().clone(),
++    )
++    .unwrap();
++    let root = family.root().unwrap();
++    let children = family.children(root.address()).unwrap();
++    let addresses = vec![
++        root.address().clone(),
++        children[0].address().clone(),
++        children[1].address().clone(),
++    ];
++    (
++        reference
++            .declare_mode_navigation(resident, family, &addresses, &[2, 2, 2], &mut reserve)
++            .unwrap(),
++        reserve,
++    )
++}
++
++#[test]
++fn a_native_nomination_is_pretarget_and_bound_to_its_own_actual_pending() {
++    let (reference, mut resident, _, entrance, phases, moment) = setup();
++    let (state, mut reserve) = state(&reference, &resident);
++    let p = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++    let q = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++    let before_read = format!("{resident:?}");
++    assert!(
++        reference
++            .prepare_mode_read(
++                &resident,
++                p,
++                &state,
++                &mut ModeNavigationReserve::allocate(0).unwrap()
++            )
++            .is_err()
++    );
++    assert_eq!(format!("{resident:?}"), before_read);
++    let prepared = reference
++        .prepare_mode_read(&resident, p, &state, &mut reserve)
++        .unwrap();
++    let before = resident.constitution.clone();
++    let actual = packet(&resident.field, &entrance, &bits()[12..16]);
++    let staged = arrived(&reference, &mut resident, q, &actual);
++    assert!(
++        reference
++            .nominate_reached_mode(&resident, staged, prepared, &state, &mut reserve)
++            .is_err()
++    );
++    assert!(
++        reference
++            .prepare_mode_read(&resident, q, &state, &mut reserve)
++            .is_err()
++    );
++    assert_eq!(resident.constitution, before);
++    assert_eq!(state.population().cells(), 0);
++    // Rejected alternative authority never prevents the actual comparison's
++    // ordinary admitted learning from contributing.
++    reference.deposit(&mut resident, staged).unwrap();
++    assert_eq!(resident.constitution.commit(), state.commit() + 1);
++}
++
++#[test]
++fn actual_prefix_likelihoods_capture_and_cold_continue_with_the_whole_native_current() {
++    let total_start = std::time::Instant::now();
++    let (reference, mut resident, opening, entrance, phases, moment) = setup();
++    let mut ordinary = resident.fork().unwrap();
++    let ordinary_moment = ordinary.moments().next().unwrap();
++    let start = std::time::Instant::now();
++    let (state, mut reserve) = state(&reference, &resident);
++    let declaration_ns = start.elapsed().as_nanos();
++    let p = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++    let ordinary_pending = reference
++        .refine(&mut ordinary, &ordinary_moment, &phases)
++        .unwrap()
++        .0;
++    assert_eq!(
++        resident.pending[&p].ratio,
++        ordinary.pending[&ordinary_pending].ratio
++    );
++    assert_eq!(
++        resident.pending[&p].opening,
++        ordinary.pending[&ordinary_pending].opening
++    );
++    let before = format!("{resident:?}");
++    let start = std::time::Instant::now();
++    let prepared = reference
++        .prepare_mode_read(&resident, p, &state, &mut reserve)
++        .unwrap();
++    let prospective_ns = start.elapsed().as_nanos();
++    assert_eq!(format!("{resident:?}"), before);
++    assert_eq!(prepared.raw.len(), 3);
++    let expected = prepared.raw.clone();
++    let saved_ratio = prepared.ratio.clone();
++    let original = resident.constitution.clone();
++    let actual = bits()[12..16].to_vec();
++    let returned = packet(&resident.field, &entrance, &actual);
++    let staged = arrived(&reference, &mut resident, p, &returned);
++    let ordinary_staged = arrived(&reference, &mut ordinary, ordinary_pending, &returned);
++    assert_eq!(resident.constitution, ordinary.constitution);
++    assert_eq!(resident.current, ordinary.current);
++    let start = std::time::Instant::now();
++    let nomination = reference
++        .nominate_reached_mode(&resident, staged, prepared, &state, &mut reserve)
++        .unwrap();
++    let nomination_ns = start.elapsed().as_nanos();
++    assert_eq!(nomination.after.population.cells(), 4);
++    // Independent join control: each mass uses only the preceding ACTUAL
++    // targets through the pre-existing conditional receiving owner.
++    let mut oracle = state.population.clone();
++    for j in 0..actual.len() {
++        let row = state
++            .members
++            .iter()
++            .zip(&expected)
++            .map(|(member, raw)| {
++                let theta = original
++                    .clone()
++                    .with_ring_resonator(&resident.field, 0, member.material().clone())
++                    .unwrap();
++                saved_ratio
++                    .phases()
++                    .conditional_read(&theta, saved_ratio.address(), raw, &actual[..j])
++                    .unwrap()
++                    .classes[actual[j]]
++                    .model
++                    .clone()
++            })
++            .collect::<Vec<_>>();
++        assert_eq!(nomination.likelihoods[j], row);
++        oracle.receive(&row).unwrap();
++    }
++    assert_eq!(nomination.after.population, oracle);
++    println!(
++        "native-mode actual likelihoods={:?} posterior={:?} selected={:?}",
++        nomination.likelihoods(),
++        nomination.weights(),
++        nomination.selected()
++    );
++    let expected_population = nomination.after.population.clone();
++    let law = LocalResponseLaw::new(Rat::one(), Rat::one()).unwrap();
++    let start = std::time::Instant::now();
++    reference
++        .respond_locally_realized(
++            &mut ordinary,
++            ordinary_staged,
++            &law,
++            LocalResponseAuditRequest::NotRequested,
++            &mut HostLocalResponseArithmetic,
++        )
++        .unwrap();
++    let ordinary_publication_ns = start.elapsed().as_nanos();
++    let start = std::time::Instant::now();
++    let awaiting = reference
++        .respond_locally_navigated_capturable_realized(
++            resident,
++            nomination,
++            0,
++            CaptureContext::declare("mode-control-1".into(), vec![]).unwrap(),
++            &law,
++            LocalResponseAuditRequest::NotRequested,
++            false,
++            &mut DeclarationReserve::allocate(1 << 20).unwrap(),
++            &mut HostLocalResponseArithmetic,
++            &mut reserve,
++        )
++        .unwrap();
++    let navigated_publication_ns = start.elapsed().as_nanos();
++    let start = std::time::Instant::now();
++    let image = awaiting.image().unwrap();
++    assert_eq!(image.navigation.population, expected_population);
++    assert_eq!(image.native.commit(), state.commit() + 1);
++    let failed = awaiting.try_capture(|_| Err("disk refusal")).unwrap_err();
++    assert!(matches!(
++        failed.error(),
++        CaptureError::Persistence("disk refusal")
++    ));
++    let retry = failed.retry();
++    assert_eq!(retry.image().unwrap(), image);
++    let captured = retry
++        .try_capture(|candidate| {
++            assert_eq!(candidate, &image);
++            Ok::<_, ()>(())
++        })
++        .unwrap();
++    let failed = captured.acknowledge(|_| Err("device refusal")).unwrap_err();
++    assert_eq!(failed.error(), &"device refusal");
++    let (mut resident, state, response, ack) =
++        failed.retry().acknowledge(|_| Ok::<_, ()>(())).unwrap();
++    println!(
++        "native-mode publication birth={:?} held={:?}",
++        response.birth, response.held
++    );
++    assert_eq!(ack.commit(), state.commit());
++    if !matches!(&response.birth, Some(ModeBirthOutcome::Admitted(_))) {
++        assert_eq!(resident.constitution, ordinary.constitution);
++        assert_eq!(resident.carried, ordinary.carried);
++    }
++    let text = image.to_string();
++    let parsed: ModeNavigationImage = text.parse().unwrap();
++    assert_eq!(parsed, image);
++    let mut conflict = image.clone();
++    conflict.navigation.founded = if image.navigation.founded.is_some() {
++        None
++    } else {
++        Some(0)
++    };
++    assert!(
++        conflict
++            .restore(
++                &reference,
++                &resident.field,
++                &Current::at_rest(&resident.field),
++                opening.clone(),
++                &mut reserve
++            )
++            .is_err()
++    );
++    assert!(
++        format!("{text}trailing")
++            .parse::<ModeNavigationImage>()
++            .is_err()
++    );
++    assert!(
++        text.replacen("commit 2", "commit 3", 1)
++            .parse::<ModeNavigationImage>()
++            .is_err()
++    );
++    let (mut cold, cold_state) = parsed
++        .restore(
++            &reference,
++            &resident.field,
++            &Current::at_rest(&resident.field),
++            opening,
++            &mut reserve,
++        )
++        .unwrap();
++    assert_eq!(cold_state, state);
++    assert_eq!(cold.current, resident.current);
++    assert_eq!(cold.constitution, resident.constitution);
++    assert_eq!(cold.carried, resident.carried);
++    assert_eq!(cold.address, resident.address);
++    assert!(
++        reference
++            .prepare_mode_read(&cold, p, &cold_state, &mut reserve)
++            .is_err()
++    );
++    let capture_cold_ns = start.elapsed().as_nanos();
++    let start = std::time::Instant::now();
++    // A genuinely later, not-yet-returned held section. Complete native source
++    // continuation and whole release are compared, not only a material remount.
++    let next = packet(&resident.field, &entrance, &bits()[16..24]);
++    let warm_moment = enter(&reference, &mut resident, &next);
++    let cold_moment = enter(&reference, &mut cold, &next);
++    let ordinary_moment = enter(&reference, &mut ordinary, &next);
++    let warm = reference
++        .refine(&mut resident, &warm_moment, &phases)
++        .unwrap()
++        .0;
++    let restored = reference
++        .refine(&mut cold, &cold_moment, &phases)
++        .unwrap()
++        .0;
++    let warm = reference
++        .prepare_joint_stream_section(&resident, warm, &entrance)
++        .unwrap();
++    let restored = reference
++        .prepare_joint_stream_section(&cold, restored, &entrance)
++        .unwrap();
++    let ordinary_pending = reference
++        .refine(&mut ordinary, &ordinary_moment, &phases)
++        .unwrap()
++        .0;
++    let ordinary_release = reference
++        .prepare_joint_stream_section(&ordinary, ordinary_pending, &entrance)
++        .unwrap();
++    assert_eq!(warm.family(), restored.family());
++    println!(
++        "native-mode later whole release support={:?} emitted={:?}",
++        warm.family().support(),
++        warm.family().emitted()
++    );
++    println!(
++        "native-mode ordinary-only later whole release support={:?} emitted={:?}; changed_whole_family={}",
++        ordinary_release.family().support(),
++        ordinary_release.family().emitted(),
++        warm.family() != ordinary_release.family()
++    );
++    println!(
++        "native-mode work_ns declaration={} prospective3={} nomination_actual4={} ordinary_publication={} navigated_publication={} capture_cold={} later3wholefamilies={} complete_control={}; exterior_reserved_bytes={} final_attained_bytes={}",
++        declaration_ns,
++        prospective_ns,
++        nomination_ns,
++        ordinary_publication_ns,
++        navigated_publication_ns,
++        capture_cold_ns,
++        start.elapsed().as_nanos(),
++        total_start.elapsed().as_nanos(),
++        reserve.capacity_bytes(),
++        reserve.used_bytes()
++    );
++}
++
++// Exterior observations only. No mechanism, grain, prior, tolerance or family
++// changes. Each exact difference is reported as its base-two leading exponent;
++// None is EXACT equality, not a small-value cutoff or a kernel assertion.
++fn delta_exponent(value: &Rat) -> Option<i64> {
++    if value.is_zero() {
++        return None;
++    }
++    let n = value.numer().magnitude();
++    let d = value.denom().magnitude();
++    let mut e = i64::try_from(n.bits()).unwrap() - i64::try_from(d.bits()).unwrap();
++    let below = if e >= 0 {
++        n < &(d << usize::try_from(e).unwrap())
++    } else {
++        &(n << usize::try_from(-e).unwrap()) < d
++    };
++    if below {
++        e -= 1;
++    }
++    Some(e)
++}
++fn delta_series(left: &[Rat], right: &[Rat]) -> Vec<Option<i64>> {
++    assert_eq!(left.len(), right.len());
++    left.iter()
++        .zip(right)
++        .map(|(a, b)| delta_exponent(&(a - b)))
++        .collect()
++}
++struct ModePhysicalTrace {
++    raw: Faces,
++    anchors: Vec<Vec<Rat>>,
++    ring_anchors: Vec<Vec<Vec<Rat>>>,
++    drives: Vec<Vec<Rat>>,
++    returns: Vec<Vec<Rat>>,
++    zero_onset: bool,
++    rates: Vec<Vec<Rat>>,
++    energies: Vec<Rat>,
++    remainders: Vec<Vec<Rat>>,
++    opened_at: usize,
++    ticks: usize,
++}
++fn mode_physical_trace(
++    resident: &Resident,
++    slot: &PendingSlot,
++    theta: &Constitution,
++    ring: usize,
++) -> ModePhysicalTrace {
++    let (word, raw) = slot
++        .ratio
++        .read_on(
++            &resident.field,
++            theta,
++            &mut resident.charts.clone(),
++            &slot.opening,
++        )
++        .unwrap();
++    let anchors = slot
++        .ratio
++        .phases()
++        .epochs()
++        .map(|e| word.anchor(e, slot.ratio.phases().ring()).unwrap().to_vec())
++        .collect();
++    let ring_anchors = (0..word.ticks())
++        .map(|t| {
++            (0..resident.field.rings().len())
++                .map(|r| word.anchor(t, r).unwrap().to_vec())
++                .collect()
++        })
++        .collect();
++    let mut drives = Vec::new();
++    let mut returns = Vec::new();
++    let mut zero_onset = true;
++    let mut rates = Vec::new();
++    let mut energies = Vec::new();
++    let mut remainders = Vec::new();
++    if let Some(mode) = &word.resonances()[ring] {
++        if let Some(first) = mode.steps.whole().unwrap().first() {
++            zero_onset = first.input.iter().flatten().all(Zero::is_zero);
++        }
++        for tick in mode.steps.whole().unwrap() {
++            assert!(tick.closes());
++            drives.push(tick.drive.clone());
++            returns.push(tick.output.clone());
++            rates.push(tick.rate.clone());
++            energies.push(tick.after.clone());
++            remainders.push(tick.remainders.all().cloned().collect());
++        }
++    }
++    assert!(word.field_balances().unwrap().iter().all(|b| b.closes()));
++    ModePhysicalTrace {
++        raw,
++        anchors,
++        ring_anchors,
++        drives,
++        returns,
++        zero_onset,
++        rates,
++        energies,
++        remainders,
++        opened_at: word.opened_at(),
++        ticks: word.ticks(),
++    }
++}
++
++#[test]
++fn mode_diagnostic_varied_held_public_arrivals_keep_the_mechanism_fixed() {
++    let all_start = std::time::Instant::now();
++    let (reference, mut resident, opening, entrance, phases, moment) = setup();
++    let mut ordinary = resident.fork().unwrap();
++    let ordinary_moment = ordinary.moments().next().unwrap();
++    let (mut state, mut reserve) = state(&reference, &resident);
++    let passage = bits();
++    let aperture = phases.aperture();
++    let law = LocalResponseLaw::new(Rat::one(), Rat::one()).unwrap();
++    let mut previous: Option<ModeNavigationImage> = None;
++    let mut completed = 0;
++    let mut physical_birth = false;
++    // ALL remaining complete sections of the SAME publicly fixed eight bytes.
++    // Nothing is selected because it produces a positive nomination result.
++    for (unit, actual) in passage[12..].chunks_exact(aperture).enumerate() {
++        let start = std::time::Instant::now();
++        let pending = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++        let ordinary_pending = reference
++            .refine(&mut ordinary, &ordinary_moment, &phases)
++            .unwrap()
++            .0;
++        let prepared = reference
++            .prepare_mode_read(&resident, pending, &state, &mut reserve)
++            .unwrap();
++        let slot = &resident.pending[&pending];
++        let source = slot.ratio.moment();
++        let source_counts = (0..resident.field.ring(0).period())
++            .map(|p| source.phase_counts(0, p as usize).unwrap().to_vec())
++            .collect::<Vec<_>>();
++        let source_storage = source
++            .open_storage(
++                &resident.field,
++                &resident.constitution,
++                &slot.ratio.current(&resident.field).unwrap(),
++            )
++            .unwrap();
++        println!(
++            "mode_diagnostic source unit={} commit={} actual_prefix_cells={} phase_counts={:?} source_storage_exponents={:?}",
++            unit,
++            resident.constitution.commit(),
++            source.cells(),
++            source_counts,
++            source_storage
++                .iter()
++                .map(|v| v.iter().map(delta_exponent).collect::<Vec<_>>())
++                .collect::<Vec<_>>()
++        );
++        // Additional pretarget observational reads are explicitly charged; they
++        // rerun only the same prospective computation, never a past teacher.
++        let baseline = mode_physical_trace(&resident, slot, &resident.constitution, 0);
++        assert_eq!(baseline.raw, slot.kept.as_ref().unwrap().faces);
++        let map = resident.constitution.receiving_map(phases.ring()).unwrap();
++        let frame = slot.ratio.current(&resident.field).unwrap();
++        let receiver_ring = resident.field.ring(phases.ring());
++        println!(
++            "mode_diagnostic receiving_population unit={} combined_weight_exponents={:?}",
++            unit,
++            resident
++                .constitution
++                .population(phases.ring())
++                .unwrap()
++                .weight(1)
++                .map(|w| (delta_exponent(&w.lower), delta_exponent(&w.upper)))
++        );
++        let traces=state.members.iter().enumerate().map(|(m,member)| {
++            let theta=resident.constitution.clone().with_ring_resonator(
++                &resident.field,0,member.material().clone()).unwrap();
++            let trace=mode_physical_trace(&resident,slot,&theta,0);
++            assert_eq!(trace.raw,prepared.raw[m]);
++            println!("mode_diagnostic physical unit={} member={} opened_at={} ticks={} zero_onset={} drive_exponents={:?} backreaction_exponents={:?} rate_exponents={:?} energy_exponents={:?} remainder_exponents={:?}",
++                unit,m,trace.opened_at,trace.ticks,trace.zero_onset,
++                trace.drives.iter().map(|v|v.iter().map(delta_exponent).collect::<Vec<_>>()).collect::<Vec<_>>(),
++                trace.returns.iter().zip(&trace.drives).map(|(a,b)|delta_series(a,b)).collect::<Vec<_>>(),
++                trace.rates.iter().map(|v|v.iter().map(delta_exponent).collect::<Vec<_>>()).collect::<Vec<_>>(),
++                trace.energies.iter().map(delta_exponent).collect::<Vec<_>>(),
++                trace.remainders.iter().map(|v|v.iter().map(delta_exponent).collect::<Vec<_>>()).collect::<Vec<_>>());
++            trace
++        }).collect::<Vec<_>>();
++        for (m, trace) in traces.iter().enumerate() {
++            for (b, other) in [(&baseline, "absent"), (&traces[0], "root")] {
++                println!(
++                    "mode_diagnostic propagation unit={} member={} versus={} per_tick_ring_anchor_delta_exp={:?}",
++                    unit,
++                    m,
++                    other,
++                    trace
++                        .ring_anchors
++                        .iter()
++                        .zip(&b.ring_anchors)
++                        .map(|(a, b)| a
++                            .iter()
++                            .zip(b)
++                            .map(|(a, b)| delta_series(a, b))
++                            .collect::<Vec<_>>())
++                        .collect::<Vec<_>>()
++                );
++                for j in 0..aperture {
++                    let native_delta = trace.anchors[j]
++                        .iter()
++                        .zip(&b.anchors[j])
++                        .map(|(a, b)| a - b)
++                        .collect::<Vec<_>>();
++                    let projected = apply_rows(
++                        map,
++                        &receiver_ring.rotate(&native_delta, &frame.lift()[phases.ring()]),
++                    )
++                    .unwrap();
++                    assert_eq!(
++                        projected,
++                        trace.raw.logits[j]
++                            .iter()
++                            .zip(&b.raw.logits[j])
++                            .map(|(a, b)| a - b)
++                            .collect::<Vec<_>>()
++                    );
++                    let left = &trace.raw.faces[j];
++                    let right = &b.raw.faces[j];
++                    let lhs = left.observation();
++                    let rhs = right.observation();
++                    let gap = |logits: &[Rat]| {
++                        logits
++                            .chunks_exact(2)
++                            .skip(1)
++                            .map(|c| &c[0] - &logits[0])
++                            .collect::<Vec<_>>()
++                    };
++                    println!(
++                        "mode_diagnostic layer unit={} member={} versus={} station={} anchors_equal={} logits_equal={} relative_real_equal={} relative_cells_equal={} phases_equal={} anchor_delta_exp={:?} logit_delta_exp={:?} relative_real_delta_exp={:?} grain={}",
++                        unit,
++                        m,
++                        other,
++                        j,
++                        trace.anchors[j] == b.anchors[j],
++                        trace.raw.logits[j] == b.raw.logits[j],
++                        gap(&trace.raw.logits[j]) == gap(&b.raw.logits[j]),
++                        lhs.relative_cells == rhs.relative_cells,
++                        left.phases() == right.phases(),
++                        delta_series(&trace.anchors[j], &b.anchors[j]),
++                        delta_series(&trace.raw.logits[j], &b.raw.logits[j]),
++                        delta_series(&gap(&trace.raw.logits[j]), &gap(&b.raw.logits[j])),
++                        left.grain()
++                    );
++                }
++            }
++        }
++        let wave = reference
++            .prepare_joint_stream_section(&resident, pending, &entrance)
++            .unwrap();
++        let ordinary_wave = reference
++            .prepare_joint_stream_section(&ordinary, ordinary_pending, &entrance)
++            .unwrap();
++        if let Some(image) = &previous {
++            let (mut cold, cold_state) = image
++                .restore(
++                    &reference,
++                    &resident.field,
++                    &Current::at_rest(&resident.field),
++                    opening.clone(),
++                    &mut reserve,
++                )
++                .unwrap();
++            assert_eq!(cold_state, state);
++            let cold_moment = cold.moments().next().unwrap();
++            let cold_pending = reference
++                .refine(&mut cold, &cold_moment, &phases)
++                .unwrap()
++                .0;
++            let cold_wave = reference
++                .prepare_joint_stream_section(&cold, cold_pending, &entrance)
++                .unwrap();
++            assert_eq!(wave.family(), cold_wave.family());
++        }
++        // Commit the existing exterior whole prediction. This enters no
++        // generated source/teacher and preserves the actual intake lineage.
++        let released = reference
++            .commit_joint_prediction(&mut resident, wave, &entrance)
++            .unwrap();
++        let ordinary_released = reference
++            .commit_joint_prediction(&mut ordinary, ordinary_wave, &entrance)
++            .unwrap();
++        println!(
++            "mode_diagnostic whole unit={} native_support={:?} native_emitted={:?} ordinary_support={:?} ordinary_emitted={:?} whole_family_changed={}",
++            unit,
++            released.support(),
++            released.emitted(),
++            ordinary_released.support(),
++            ordinary_released.emitted(),
++            released != ordinary_released
++        );
++        let actual_packet = packet(&resident.field, &entrance, actual);
++        let staged = arrived(&reference, &mut resident, pending, &actual_packet);
++        let ordinary_staged = arrived(&reference, &mut ordinary, ordinary_pending, &actual_packet);
++        // Actual target enters ONLY now. Conditional reads receive only its
++        // preceding prefix and continue to use the unchanged producer Theta.
++        let admitted = mutual::admit_staged_deposit(&resident, staged).unwrap();
++        for (m, trace) in traces.iter().enumerate() {
++            let theta = resident
++                .constitution
++                .clone()
++                .with_ring_resonator(&resident.field, 0, state.members[m].material().clone())
++                .unwrap();
++            for j in 0..aperture {
++                let r = admitted.arrived.comparison.ratio();
++                let read = r
++                    .phases()
++                    .conditional_read(&theta, r.address(), &trace.raw, &actual[..j])
++                    .unwrap();
++                let base = r
++                    .phases()
++                    .conditional_read(
++                        &resident.constitution,
++                        r.address(),
++                        &baseline.raw,
++                        &actual[..j],
++                    )
++                    .unwrap();
++                let root_theta = resident
++                    .constitution
++                    .clone()
++                    .with_ring_resonator(&resident.field, 0, state.members[0].material().clone())
++                    .unwrap();
++                let root = r
++                    .phases()
++                    .conditional_read(&root_theta, r.address(), &traces[0].raw, &actual[..j])
++                    .unwrap();
++                let mass = &read.classes[actual[j]].model;
++                println!(
++                    "mode_diagnostic conditional unit={} member={} station={} actual={} combined_cells_equal_absent={} combined_cells_equal_root={} actual_mass_equal_absent={} actual_mass_equal_root={} mass_lower_delta_exp={:?} mass_upper_delta_exp={:?}",
++                    unit,
++                    m,
++                    j,
++                    actual[j],
++                    read.combined_face.observation().relative_cells
++                        == base.combined_face.observation().relative_cells,
++                    read.combined_face.observation().relative_cells
++                        == root.combined_face.observation().relative_cells,
++                    mass == &base.classes[actual[j]].model,
++                    mass == &root.classes[actual[j]].model,
++                    delta_exponent(&(&mass.lower - &root.classes[actual[j]].model.lower)),
++                    delta_exponent(&(&mass.upper - &root.classes[actual[j]].model.upper))
++                );
++            }
++        }
++        let nomination = reference
++            .nominate_reached_mode(&resident, staged, prepared, &state, &mut reserve)
++            .unwrap();
++        println!(
++            "mode_diagnostic nomination unit={} selected={:?} weights={:?}",
++            unit,
++            nomination.selected(),
++            nomination.weights()
++        );
++        reference
++            .respond_locally_realized(
++                &mut ordinary,
++                ordinary_staged,
++                &law,
++                LocalResponseAuditRequest::NotRequested,
++                &mut HostLocalResponseArithmetic,
++            )
++            .unwrap();
++        let awaiting = reference
++            .respond_locally_navigated_capturable_realized(
++                resident,
++                nomination,
++                0,
++                CaptureContext::declare(
++                    "mode-diagnostic-public-1".into(),
++                    (12 + (unit + 1) * aperture).to_string().into_bytes(),
++                )
++                .unwrap(),
++                &law,
++                LocalResponseAuditRequest::NotRequested,
++                false,
++                &mut DeclarationReserve::allocate(1 << 20).unwrap(),
++                &mut HostLocalResponseArithmetic,
++                &mut reserve,
++            )
++            .unwrap();
++        let text = awaiting.image().unwrap().to_string();
++        let image: ModeNavigationImage = text.parse().unwrap();
++        let (next, next_state, response, _) = awaiting
++            .try_capture(|_| Ok::<_, ()>(()))
++            .unwrap()
++            .acknowledge(|_| Ok::<_, ()>(()))
++            .unwrap();
++        physical_birth = matches!(&response.birth, Some(ModeBirthOutcome::Admitted(_)));
++        println!(
++            "mode_diagnostic publication unit={} actual={:?} commit={} birth={:?} held={:?} elapsed_ns={}",
++            unit,
++            actual,
++            next.constitution.commit(),
++            response.birth,
++            response.held,
++            start.elapsed().as_nanos()
++        );
++        resident = next;
++        state = next_state;
++        previous = Some(image);
++        completed += 1;
++        if physical_birth {
++            break;
++        }
++    }
++    // One genuinely LATER whole prediction from the final published current,
++    // in separate observation forks; generated outputs never become teachers.
++    let mut observed = resident.fork().unwrap();
++    let observed_moment = observed.moments().next().unwrap();
++    let observed_pending = reference
++        .refine(&mut observed, &observed_moment, &phases)
++        .unwrap()
++        .0;
++    let prepared = reference
++        .prepare_joint_stream_section(&observed, observed_pending, &entrance)
++        .unwrap();
++    let final_native = reference
++        .commit_joint_prediction(&mut observed, prepared, &entrance)
++        .unwrap();
++    let mut observed_ordinary = ordinary.fork().unwrap();
++    let om = observed_ordinary.moments().next().unwrap();
++    let op = reference
++        .refine(&mut observed_ordinary, &om, &phases)
++        .unwrap()
++        .0;
++    let prepared = reference
++        .prepare_joint_stream_section(&observed_ordinary, op, &entrance)
++        .unwrap();
++    let final_ordinary = reference
++        .commit_joint_prediction(&mut observed_ordinary, prepared, &entrance)
++        .unwrap();
++    if let Some(image) = &previous {
++        let (mut cold, _) = image
++            .restore(
++                &reference,
++                &resident.field,
++                &Current::at_rest(&resident.field),
++                opening,
++                &mut reserve,
++            )
++            .unwrap();
++        let cm = cold.moments().next().unwrap();
++        let cp = reference.refine(&mut cold, &cm, &phases).unwrap().0;
++        let prepared = reference
++            .prepare_joint_stream_section(&cold, cp, &entrance)
++            .unwrap();
++        let final_cold = reference
++            .commit_joint_prediction(&mut cold, prepared, &entrance)
++            .unwrap();
++        assert_eq!(final_native, final_cold);
++    }
++    println!(
++        "mode_diagnostic later committed_prediction=true native_support={:?} native_emitted={:?} ordinary_support={:?} ordinary_emitted={:?} whole_family_changed={}",
++        final_native.support(),
++        final_native.emitted(),
++        final_ordinary.support(),
++        final_ordinary.emitted(),
++        final_native != final_ordinary
++    );
++    println!(
++        "mode_diagnostic terminal completed={} declared={} physical_birth={} total_ns={} source_public_bytes=8 new_native_mechanism=false",
++        completed,
++        passage[12..].len() / aperture,
++        physical_birth,
++        all_start.elapsed().as_nanos()
++    );
++}
++
++// Exterior test transport, using the existing history-V2 stdin/stdout boundary.
++// HNN owns no filesystem calls (guard 7). The source-bound exterior harness
++// synchronizes the file, rename and directory, then returns EXACT saved bytes.
++// The native learning ACK occurs only after that response is admitted here.
++fn exchange_mode_current(label: &str, unit: usize, text: &str) -> String {
++    let residue = crate::hnn::constitution::text_residue(text);
++    println!(
++        "mode_state_begin unit={unit} label={label} bytes={} residue={residue}",
++        text.len()
++    );
++    print!("{text}");
++    println!("mode_state_end unit={unit} label={label}");
++    std::io::Write::flush(&mut std::io::stdout().lock()).unwrap();
++    let mut input = std::io::stdin().lock();
++    let mut header = String::new();
++    std::io::BufRead::read_line(&mut input, &mut header).unwrap();
++    assert_eq!(
++        header,
++        format!(
++            "mode_saved unit={unit} label={label} bytes={} residue={residue}\n",
++            text.len()
++        )
++    );
++    let mut bytes = vec![0; text.len()];
++    std::io::Read::read_exact(&mut input, &mut bytes).unwrap();
++    let saved = String::from_utf8(bytes).unwrap();
++    assert_eq!(saved, text);
++    assert_eq!(crate::hnn::constitution::text_residue(&saved), residue);
++    saved
++}
++
++fn observe_mode_whole(
++    reference: &Reference,
++    resident: &Resident,
++    phases: &ReceivingPhases,
++    entrance: &DrivenEntrance,
++) -> JointWordFamily {
++    let mut probe = resident.fork().unwrap();
++    let moment = probe.moments().next().unwrap();
++    let pending = reference.refine(&mut probe, &moment, phases).unwrap().0;
++    let prepared = reference
++        .prepare_joint_stream_section(&probe, pending, entrance)
++        .unwrap();
++    reference
++        .commit_joint_prediction(&mut probe, prepared, entrance)
++        .unwrap()
++}
++
++fn print_mode_persistence(resident: &Resident, unit: usize, arm: &str) {
++    let gains = resident.constitution.resonator_gains();
++    let energy = resident
++        .constitution
++        .ring_resonator(0)
++        .and_then(|material| {
++            let carry = resident.carried.as_ref()?;
++            let [u, w] = carry.change.resonators[0].as_ref()?;
++            let phase = carry.change.resonator_phases[0]?;
++            Some(material.energy(phase, u, w).unwrap())
++        });
++    // This denominator is explicitly the source ring's field-storage wave
++    // plus its loaded mode, not the energy of attached contacts or whole Field.
++    let ring_storage = resident.carried.as_ref().map(|carry| {
++        resident.field.ring(0).admittance()
++            * dot(&carry.change.storage[0], &carry.change.storage[0])
++            / integer(4)
++    });
++    let share = energy
++        .as_ref()
++        .zip(ring_storage.as_ref())
++        .and_then(|(mode, storage)| {
++            let sum = mode + storage;
++            (!sum.is_zero()).then(|| mode / sum)
++        });
++    let receiving = resident.constitution.receiving_law(1).unwrap();
++    println!(
++        "mode_continuation persistence unit={} arm={} commit={} ring0_gains={:?} mode_energy={:?} source_ring_field_storage={:?} mode_share_of_declared_two_terms={:?} carry_ticks={:?} carried_resonator={:?} R={:?} receiving_Gram={:?} receiving_prior={}",
++        unit,
++        arm,
++        resident.constitution.commit(),
++        gains,
++        energy,
++        ring_storage,
++        share,
++        resident.carried.as_ref().map(|c| c.ticks),
++        resident.carried.as_ref().map(|c| &c.change.resonators[0]),
++        receiving.map(),
++        receiving.gram(),
++        receiving.prior_scale()
++    );
++}
++
++#[test]
++#[ignore = "requires the exterior durable state-frame/ACK transport"]
++fn founded_mode_durably_resumes_remaining_genuine_sections_with_full_local_response() {
++    let all_start = std::time::Instant::now();
++    let (reference, mut resident, opening, entrance, phases, mut moment) = setup();
++    let mut ordinary = resident.fork().unwrap();
++    let mut ordinary_moment = ordinary.moments().next().unwrap();
++    let (mut state, mut reserve) = state(&reference, &resident);
++    let foreign = resident.fork().unwrap();
++    assert_eq!(foreign.constitution.commit(), state.commit());
++    assert!(state.admits(&foreign).is_err());
++    println!("mode_continuation protocol=exterior_state_frame_ack active=true");
++    let passage = bits();
++    let aperture = phases.aperture();
++    let law = LocalResponseLaw::new(Rat::one(), Rat::one()).unwrap();
++    let mut birth_unit = None;
++    let mut continued = 0;
++    let mut previous_image: Option<ModeNavigationImage> = None;
++    for (unit, actual) in passage[12..].chunks_exact(aperture).enumerate() {
++        let start = std::time::Instant::now();
++        let was_founded = state.founded.is_some();
++        let population_before = state.population.reading();
++        if !was_founded {
++            assert_eq!(resident.constitution, ordinary.constitution);
++            assert_eq!(resident.current, ordinary.current);
++            assert_eq!(resident.carried, ordinary.carried);
++            // A current overwritten before each decision; never an update tape.
++            let prebirth = reference.continuing_construction(&resident, 0).unwrap();
++            exchange_mode_current("prebirth", unit, &prebirth.to_text());
++        }
++        let pending = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++        let op = reference
++            .refine(&mut ordinary, &ordinary_moment, &phases)
++            .unwrap()
++            .0;
++        let prepared = (!was_founded).then(|| {
++            reference
++                .prepare_mode_read(&resident, pending, &state, &mut reserve)
++                .unwrap()
++        });
++        if was_founded {
++            assert!(
++                reference
++                    .prepare_mode_read(&resident, pending, &state, &mut reserve)
++                    .is_err()
++            );
++        }
++        let slot = &resident.pending[&pending];
++        let ratio = slot.ratio.clone();
++        let raw = slot.kept.as_ref().unwrap().faces.clone();
++        let producer = resident.constitution.clone();
++        let oslot = &ordinary.pending[&op];
++        let oratio = oslot.ratio.clone();
++        let oraw = oslot.kept.as_ref().unwrap().faces.clone();
++        let oproducer = ordinary.constitution.clone();
++        if was_founded {
++            let trace = mode_physical_trace(&resident, slot, &producer, 0);
++            assert_eq!(trace.raw, raw);
++            println!(
++                "mode_continuation executed unit={} opened_at={} ticks={} zero_onset={} drive_exponents={:?} rate_exponents={:?} energy_exponents={:?} carried_remainder_exponents={:?}",
++                unit,
++                trace.opened_at,
++                trace.ticks,
++                trace.zero_onset,
++                trace
++                    .drives
++                    .iter()
++                    .map(|v| v.iter().map(delta_exponent).collect::<Vec<_>>())
++                    .collect::<Vec<_>>(),
++                trace
++                    .rates
++                    .iter()
++                    .map(|v| v.iter().map(delta_exponent).collect::<Vec<_>>())
++                    .collect::<Vec<_>>(),
++                trace
++                    .energies
++                    .iter()
++                    .map(delta_exponent)
++                    .collect::<Vec<_>>(),
++                trace
++                    .remainders
++                    .iter()
++                    .map(|v| v.iter().map(delta_exponent).collect::<Vec<_>>())
++                    .collect::<Vec<_>>()
++            );
++        }
++        let wave = reference
++            .prepare_joint_stream_section(&resident, pending, &entrance)
++            .unwrap();
++        let owave = reference
++            .prepare_joint_stream_section(&ordinary, op, &entrance)
++            .unwrap();
++        let released = reference
++            .commit_joint_prediction(&mut resident, wave, &entrance)
++            .unwrap();
++        let oreleased = reference
++            .commit_joint_prediction(&mut ordinary, owave, &entrance)
++            .unwrap();
++        println!(
++            "mode_continuation whole unit={} after_birth={} response_series_changed={} full_family_changed={} native_support={:?} native_emitted={:?} ordinary_support={:?} ordinary_emitted={:?} native_width={:?} ordinary_width={:?}",
++            unit,
++            was_founded,
++            released.responses() != oreleased.responses(),
++            released != oreleased,
++            released.support(),
++            released.emitted(),
++            oreleased.support(),
++            oreleased.emitted(),
++            released.width(),
++            oreleased.width()
++        );
++        let actual_packet = packet(&resident.field, &entrance, actual);
++        let staged = arrived(&reference, &mut resident, pending, &actual_packet);
++        let ostaged = arrived(&reference, &mut ordinary, op, &actual_packet);
++        // Both native forwards above precede target entry. Only the genuine
++        // preceding actual prefix is supplied to detached conditional scoring.
++        for j in 0..aperture {
++            let b = ratio
++                .phases()
++                .conditional_read(&producer, ratio.address(), &raw, &actual[..j])
++                .unwrap();
++            let o = oratio
++                .phases()
++                .conditional_read(&oproducer, oratio.address(), &oraw, &actual[..j])
++                .unwrap();
++            let bc = &b.classes[actual[j]].model_code;
++            let oc = &o.classes[actual[j]].model_code;
++            println!(
++                "mode_continuation novel_code unit={} station={} public_bit_position={} actual={} born={:?} ordinary={:?} born_minus_ordinary={:?}",
++                unit,
++                j,
++                (12 + unit * aperture + j) % 8,
++                actual[j],
++                bc,
++                oc,
++                interval_difference(bc, oc)
++            );
++        }
++        let context = CaptureContext::declare(
++            "mode-current-public-1".into(),
++            (12 + (unit + 1) * aperture).to_string().into_bytes(),
++        )
++        .unwrap();
++        let ordinary_awaiting = reference
++            .respond_locally_capturable_realized(
++                ordinary,
++                ostaged,
++                0,
++                context.clone(),
++                &law,
++                LocalResponseAuditRequest::NotRequested,
++                false,
++                &mut HostLocalResponseArithmetic,
++            )
++            .unwrap();
++        let mut ordinary_saved_text = None;
++        let (ordinary_next, ordinary_response, _) = ordinary_awaiting
++            .try_capture(|image| {
++                ordinary_saved_text =
++                    Some(exchange_mode_current("ordinary", unit, &image.to_string()));
++                Ok::<_, ()>(())
++            })
++            .unwrap()
++            .acknowledge(|_| Ok::<_, ()>(()))
++            .unwrap();
++        let awaiting = if was_founded {
++            assert!(!state.retired_by_native(&resident).unwrap());
++            if continued == 0 {
++                let refused = reference
++                    .retire_released_mode_current_capturable_realized(
++                        resident,
++                        staged,
++                        state.clone(),
++                        0,
++                        context.clone(),
++                        &law,
++                        LocalResponseAuditRequest::NotRequested,
++                        false,
++                        &mut HostLocalResponseArithmetic,
++                    )
++                    .unwrap_err();
++                resident = refused.resident;
++                assert_eq!(refused.navigation, state);
++            }
++            reference
++                .respond_locally_with_mode_current_capturable_realized(
++                    resident,
++                    staged,
++                    state,
++                    0,
++                    context,
++                    &law,
++                    LocalResponseAuditRequest::NotRequested,
++                    false,
++                    &mut HostLocalResponseArithmetic,
++                    &mut reserve,
++                )
++                .unwrap()
++        } else {
++            let nomination = reference
++                .nominate_reached_mode(&resident, staged, prepared.unwrap(), &state, &mut reserve)
++                .unwrap();
++            println!(
++                "mode_continuation nomination unit={} selected={:?} weights={:?}",
++                unit,
++                nomination.selected(),
++                nomination.weights()
++            );
++            reference
++                .respond_locally_navigated_capturable_realized(
++                    resident,
++                    nomination,
++                    0,
++                    context,
++                    &law,
++                    LocalResponseAuditRequest::NotRequested,
++                    false,
++                    &mut DeclarationReserve::allocate(1 << 20).unwrap(),
++                    &mut HostLocalResponseArithmetic,
++                    &mut reserve,
++                )
++                .unwrap()
++        };
++        let image = awaiting.image().unwrap();
++        let text = image.to_string();
++        let retry_capture = if was_founded && continued == 0 {
++            let failure = awaiting
++                .try_capture(|_| Err("injected sink refusal"))
++                .unwrap_err();
++            let retry = failure.retry();
++            assert_eq!(retry.image().unwrap(), image);
++            retry
++        } else {
++            awaiting
++        };
++        let mut native_saved_text = None;
++        let captured = retry_capture
++            .try_capture(|image| {
++                native_saved_text = Some(exchange_mode_current("born", unit, &image.to_string()));
++                Ok::<_, ()>(())
++            })
++            .unwrap();
++        let captured = if was_founded && continued == 0 {
++            captured
++                .acknowledge(|_| Err("injected ACK refusal"))
++                .unwrap_err()
++                .retry()
++        } else {
++            captured
++        };
++        let (next, next_state, response, _) = captured.acknowledge(|_| Ok::<_, ()>(())).unwrap();
++        if was_founded {
++            assert_eq!(population_before, next_state.population.reading());
++            assert!(response.birth.is_none());
++            continued += 1;
++        }
++        let born_now = matches!(&response.birth, Some(ModeBirthOutcome::Admitted(_)));
++        if born_now {
++            assert!(birth_unit.replace(unit).is_none());
++            let member = &next_state.members[next_state.founded.unwrap()];
++            println!(
++                "mode_continuation birth unit={} commit={} address={:?} tangent={:?} decay={:?} angular_rate={:?} multiplier={:?}",
++                unit,
++                next.constitution.commit(),
++                member.address(),
++                member.tangent(),
++                member.decay(),
++                member.angular_rate(),
++                member.multiplier()
++            );
++        }
++        println!(
++            "mode_continuation response unit={} arm=born families={:?} resonator_work={:?} receiving={} landmarks={} birth={:?}",
++            unit,
++            response.ordinary.response.families,
++            response.ordinary.response.resonator_work,
++            response.ordinary.response.receiving,
++            response.ordinary.response.landmarks,
++            response.birth
++        );
++        println!(
++            "mode_continuation response unit={} arm=ordinary families={:?} resonator_work={:?} receiving={} landmarks={}",
++            unit,
++            ordinary_response.response.families,
++            ordinary_response.response.resonator_work,
++            ordinary_response.response.receiving,
++            ordinary_response.response.landmarks
++        );
++        print_mode_persistence(&next, unit, "born");
++        print_mode_persistence(&ordinary_next, unit, "ordinary");
++        // The exterior returned bytes read FROM synchronized files, not an
++        // in-memory echo. Both old handles lose authority on fresh issuers.
++        let native_saved_text = native_saved_text.unwrap();
++        let ordinary_saved_text = ordinary_saved_text.unwrap();
++        let saved: ModeNavigationImage = native_saved_text.parse().unwrap();
++        assert_eq!(saved, image);
++        assert!(saved.navigation.admits(&next).is_err());
++        if born_now {
++            let begin = text.find("publication-current 1\n").unwrap();
++            let end = text.rfind("mode-check ").unwrap();
++            let mixed = format!("{}{}{}", &text[..begin], ordinary_saved_text, &text[end..]);
++            assert!(mixed.parse::<ModeNavigationImage>().is_err());
++        }
++        let ordinary_saved: PublicationImage = ordinary_saved_text.parse().unwrap();
++        let (cold, cold_state) = saved
++            .restore(
++                &reference,
++                &next.field,
++                &Current::at_rest(&next.field),
++                opening.clone(),
++                &mut reserve,
++            )
++            .unwrap();
++        let ordinary_cold = ordinary_saved
++            .restore(
++                &reference,
++                &ordinary_next.field,
++                &Current::at_rest(&ordinary_next.field),
++                opening.clone(),
++            )
++            .unwrap();
++        assert_eq!(
++            observe_mode_whole(&reference, &next, &phases, &entrance),
++            observe_mode_whole(&reference, &cold, &phases, &entrance)
++        );
++        assert_eq!(
++            observe_mode_whole(&reference, &ordinary_next, &phases, &entrance),
++            observe_mode_whole(&reference, &ordinary_cold, &phases, &entrance)
++        );
++        assert_eq!(next.carried, cold.carried);
++        assert_eq!(next.constitution, cold.constitution);
++        assert_eq!(next_state, cold_state);
++        resident = cold;
++        state = cold_state;
++        ordinary = ordinary_cold;
++        let old_moment = moment;
++        assert!(
++            reference
++                .refine(&mut resident, &old_moment, &phases)
++                .is_err()
++        );
++        moment = resident.moments().next().unwrap();
++        ordinary_moment = ordinary.moments().next().unwrap();
++        previous_image = Some(saved);
++        println!(
++            "mode_continuation publication unit={} actual={:?} commit={} born_now={} continued={} saved_native_bytes={} saved_ordinary_bytes={} cold_both=true elapsed_ns={}",
++            unit,
++            actual,
++            resident.constitution.commit(),
++            born_now,
++            continued,
++            native_saved_text.len(),
++            ordinary_saved_text.len(),
++            start.elapsed().as_nanos()
++        );
++    }
++    let b = observe_mode_whole(&reference, &resident, &phases, &entrance);
++    let o = observe_mode_whole(&reference, &ordinary, &phases, &entrance);
++    println!(
++        "mode_continuation terminal sections={} first_birth={:?} subsequent_sections={} final_commit={} later_responses_changed={} later_family_changed={} native_support={:?} native_emitted={:?} ordinary_support={:?} ordinary_emitted={:?} total_ns={} durable_image_present={}",
++        passage[12..].len() / aperture,
++        birth_unit,
++        continued,
++        resident.constitution.commit(),
++        b.responses() != o.responses(),
++        b != o,
++        b.support(),
++        b.emitted(),
++        o.support(),
++        o.emitted(),
++        all_start.elapsed().as_nanos(),
++        previous_image.is_some()
++    );
++    assert!(
++        birth_unit.is_some(),
++        "the declared public passage did not attain the founded continuation scope"
++    );
++    assert!(
++        continued > 0,
++        "no genuinely later section reached founded continuation"
++    );
++}

@@ -1,0 +1,25 @@
+{
+  "scope": "Exterior experiment custody for one finite publicfixture; not HNN event retention",
+  "public_fixture": "first8bytes of docs/THE_MACHINE.md",
+  "initial_source_cells": 8,
+  "actual_teacher_cells": 56,
+  "total_cells": 64,
+  "genuine_publications": 13,
+  "birth_unit": 4,
+  "birth_commit": 6,
+  "later_founded_sections": 8,
+  "final_commit": 14,
+  "cold_both_arms_after_every_publication": true,
+  "private_frames": 31,
+  "frame_partition": {
+    "prebirth": 5,
+    "ordinary": 13,
+    "native_controller": 13
+  },
+  "all_readback_beforeACK_and_hashes_verified_by_collector": true,
+  "sink_andACK_refusal_retries_passed": true,
+  "capture_bytes_raw_frames_vectors_or_COLLECTION_published": false,
+  "integrator_private_payload_opened": false,
+  "not_powerloss_or_killed_process_recovery": true,
+  "current_primary_history_orMap_work_included": false
+}

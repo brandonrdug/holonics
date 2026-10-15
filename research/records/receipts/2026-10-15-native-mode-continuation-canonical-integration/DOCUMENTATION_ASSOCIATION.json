@@ -1,0 +1,40 @@
+{
+  "source_owner_release_sha256": "517e916a1684cebfc356aa1f01b069fbe7d5315031538823c266268b2fa0e64a",
+  "source_owner_patch_sha256": "e2e4b8210f5ec0d412c798e32de51acc656044c9b882e503741c74a814bbccf2",
+  "source_owner_preimages": {
+    "docs/atlas/objects.tsv": "fd7b81527419875ef54604efa48656c9f481a0b3b6bff009e94b5498e78aae8f",
+    "research/records/2026-10-15_NATIVE_MODE_NOMINATION_CONTINUES_THROUGH_ACTUAL_ARRIVALS_AND_DURABLE_CAPTURE.md": null,
+    "research/records/README.md": "b6da0df3c5139ca04e12fc7f6ce68807b57153409254bfb92b34ef08959c9a05",
+    "research/records/receipts/2026-10-15-mode-continuation-review/ASSOCIATION.json": null,
+    "research/records/receipts/2026-10-15-mode-continuation-review/REVIEW.md": null
+  },
+  "source_owner_released_results": {
+    "docs/atlas/objects.tsv": "1c3ef10300dcb4ae2967d70311d04fa66a1aeac8d5a7cd5773794ddf0b539921",
+    "research/records/2026-10-15_NATIVE_MODE_NOMINATION_CONTINUES_THROUGH_ACTUAL_ARRIVALS_AND_DURABLE_CAPTURE.md": "be1b2d9d4d00ce44b532922d02df8d4f7efdbff9db70f2e6c0922cee94f3af39",
+    "research/records/README.md": "5da9a794743035460c51728031430b910869a12c4772cc17f6969223358f022d",
+    "research/records/receipts/2026-10-15-mode-continuation-review/ASSOCIATION.json": "2da5343cea2b3497eff28d975cfabb2f53cd74477aaef393d3e9e41c9f15192b",
+    "research/records/receipts/2026-10-15-mode-continuation-review/REVIEW.md": "ed7c04c47c2a2eb75e7101e2d6549e2870cdf9554cd52eb4a81d8a3540e044b2"
+  },
+  "final_committed_documentation": {
+    "docs/atlas/objects.tsv": "1c3ef10300dcb4ae2967d70311d04fa66a1aeac8d5a7cd5773794ddf0b539921",
+    "research/records/2026-10-15_NATIVE_MODE_NOMINATION_CONTINUES_THROUGH_ACTUAL_ARRIVALS_AND_DURABLE_CAPTURE.md": "be1b2d9d4d00ce44b532922d02df8d4f7efdbff9db70f2e6c0922cee94f3af39",
+    "research/records/README.md": "5da9a794743035460c51728031430b910869a12c4772cc17f6969223358f022d",
+    "research/records/receipts/2026-10-15-mode-continuation-review/ASSOCIATION.json": "2da5343cea2b3497eff28d975cfabb2f53cd74477aaef393d3e9e41c9f15192b",
+    "research/records/receipts/2026-10-15-mode-continuation-review/REVIEW.md": "ed7c04c47c2a2eb75e7101e2d6549e2870cdf9554cd52eb4a81d8a3540e044b2"
+  },
+  "atlas": "Exactly four new rows, no existing owner row replacement",
+  "records_route": "One bounded insertion over canonical HEAD; live unrelated routes preserved",
+  "source_owner_final_metadata_correction": {
+    "owner": "Source owner final immutable documentation-v2 release",
+    "reason": "Join record to actual compiler packet and separately released public technical review; no source or numerical evidence change",
+    "path": "research/records/2026-10-15_NATIVE_MODE_NOMINATION_CONTINUES_THROUGH_ACTUAL_ARRIVALS_AND_DURABLE_CAPTURE.md",
+    "superseded_docs_v1_patch_sha256": "0c8aac306a8033004a3724cef902371eb6d39a978867e881a61e2cd00b920d63",
+    "superseded_record_sha256": "dccfaf28bd29ec3d0333479f38d1e3aa167f2aefd3c722d089076762ec769630",
+    "packet_link_before": "receipts/2026-10-15-native-mode-continuation/README.md",
+    "packet_link_after": "receipts/2026-10-15-mode-continuation/README.md",
+    "public_review_path": "research/records/receipts/2026-10-15-mode-continuation-review/REVIEW.md",
+    "public_review_sha256": "ed7c04c47c2a2eb75e7101e2d6549e2870cdf9554cd52eb4a81d8a3540e044b2",
+    "committed_sha256": "be1b2d9d4d00ce44b532922d02df8d4f7efdbff9db70f2e6c0922cee94f3af39"
+  },
+  "independent_review": "Terminal exact six-path component acceptance; curated scope is in REVIEW_SCOPE.json and final released technical report is separate; private reasoning/session logs excluded"
+}

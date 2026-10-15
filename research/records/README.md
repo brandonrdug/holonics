@@ -7,6 +7,14 @@ They are reading paths, not phases or an inventory of every file. The
 [the rebuild](../../docs/plans/THE_REBUILD.md) and the [current state](../../CONSTRUCTION_STATE.md)
 give the overall object and active operation.
 
+The October 15 [native mode nomination and durable continuation](2026-10-15_NATIVE_MODE_NOMINATION_CONTINUES_THROUGH_ACTUAL_ARRIVALS_AND_DURABLE_CAPTURE.md)
+joins a prior-declared native family to one actual reached-port birth, then eight later
+sections of full ordinary learning. Thirteen publications durably restore both matched
+arms; six affected controls and the required Gate pass on the restored faster baseline.
+Response series change
+while the emitted whole class word stays `0000`; no useful-output, positive retirement
+or combined Map grade follows.
+
 The October 13 [contact wave-codec continuation](2026-10-13_THE_CONTACT_CODECS_GRAIN_IS_CARRIED_THROUGH_ITS_WAVE_DECODER.md)
 recovers the actual wave/solved/state decoders, signed present feedback, prospective canonical
 return and independent intake. Its mapped pressure/bootstrap controls are a boundary witness;

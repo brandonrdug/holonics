@@ -1,0 +1,57 @@
+{
+  "correction": "Earlier target copies preserved a top-level symlink, so those source pins used a serialized shared Cargo cache. Earlier claims of physical per-pin target isolation are withdrawn. This does not replace the unchanged source/build-log/copied-binary bindings or assert any unperformed rerun.",
+  "verified_existing_artifacts": [
+    {
+      "role": "NEW normalized530",
+      "source_sha256": "2af013fc3191d67972a18de77f064a9176b298febc93ff1dc1b609dea266eebc",
+      "copied_binary_sha256": "919050ee9d7b47f62a09706da3d057897b19e5cbacc085045d9a10498d20c44a",
+      "separate_regular_file": true
+    },
+    {
+      "role": "original525 not OLD comparator",
+      "source_sha256": "f3a8c6f39f94ac6a36dfe707e1451f7ed430533197bc432c30c2e92fe31c8b0e",
+      "copied_binary_sha256": "286cedd3ab24243c830cbd7da2227883ee848c671c921067d49a0d077acc2cf3",
+      "separate_regular_file": true
+    },
+    {
+      "role": "modeV5 libtest",
+      "source_sha256": "a545fa47b1a82bb9e6fefc211e78efc6e5ff675bcf24f0a624dc58e9dc11d630",
+      "copied_binary_sha256": "ab55cc3d4ce8bfaf383933514ff8a1b739975cdb52e1defc7dbeb10fde338053",
+      "separate_regular_file": true
+    }
+  ],
+  "sample_raw_Cargo_bindings": [
+    {
+      "role": "normalization NEW release",
+      "build_log_sha256": "9e8f2c2d64bdf1cd7d8dc1000331e25caaab174e2cc64bb74fc3e2a9309922a7",
+      "fresh": true,
+      "own_snapshot_manifest_and_source_path_logged": true,
+      "profile_test": [
+        false
+      ]
+    },
+    {
+      "role": "original525 release",
+      "build_log_sha256": "a3f1b44aefd230a8d4dece5ab1397a46dcd00bc69583cac6eba04b70314ebc07",
+      "fresh": true,
+      "own_snapshot_manifest_and_source_path_logged": true,
+      "profile_test": [
+        false
+      ]
+    },
+    {
+      "role": "modeV5 libtest",
+      "build_log_sha256": "826438f5df8661140140cb053677e15d753b693699d587d4b041640386e2987b",
+      "fresh": true,
+      "own_snapshot_manifest_and_source_path_logged": true,
+      "profile_test": [
+        true
+      ]
+    }
+  ],
+  "baseline_fix": "OLD86 build uses a dereferenced reflink seed in a real independent target directory; resolved build output must remain under that directory, fresh=false codegen and exact530 source hashes are enforced.",
+  "prior_receipts_or_public_packets_rewritten": false,
+  "prior_binaries_source_and_logs_retained": true,
+  "no_test_or_primary_replay": true,
+  "private_addendum_sha256": "989a14df939e457e5bef5eec27ec397bc959d195438425d9116ba8f93f36a338"
+}

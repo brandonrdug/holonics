@@ -251,6 +251,15 @@ impl<'r, R, E> CaptureFailure<'r, R, E> {
     }
 }
 impl<'r, R> AwaitingCapture<'r, R> {
+    /// Crate-owned composition after the SAME native publisher has completed.
+    /// No public caller can construct a capture barrier from numerical faces.
+    pub(super) fn from_native_publication(
+        reference: &'r Reference, resident: Resident, response: R,
+        staged: StagedId, source: usize, context: CaptureContext,
+    ) -> Self {
+        Self { reference, resident, response, staged, source, context }
+    }
+
     pub fn commit(&self) -> u64 {
         self.resident.constitution.commit()
     }

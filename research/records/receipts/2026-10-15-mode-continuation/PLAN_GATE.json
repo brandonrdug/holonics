@@ -1,0 +1,76 @@
+{
+  "source_sha256": "2a46dabc45c6d0c5f2581867e2d3c818e1a0b01f5b75a7f5972c0c5ea8533b58",
+  "inputs": 533,
+  "development_receipt_sha256": "726d3790359e3fa62a395ea0376d4f014201c2b90092bfdb568369ed151b5a5c",
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 4,
+  "rayon_threads": 2,
+  "estimated_aggregate_peak_bytes": 7476953088,
+  "memory_basis": "updated beforeGate from NEW largest measured3355944KiB compiler; two heavy forms+same auxiliaries; actual latest compile aggregate3441090560B. Monitor aggregateRSS250ms, no8GiBfree rule.",
+  "basis": "Each unchanged Gate component prior largest measured cost PLUS one entire newly measured libtest build35307966847ns allowance for fresh checker/clippy/rustdoc source materialization. This is first Gate on changed533, no failedGate retry or oldsource inheritance. Guard equals exact projected upper end.",
+  "components": [
+    {
+      "name": "gate_check",
+      "prior_max_ns": 35534951167,
+      "new_source_build_allowance_ns": 35307966847,
+      "projection_ns": 70842918014,
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "--offline",
+        "--workspace",
+        "--all-targets",
+        "--message-format=json"
+      ]
+    },
+    {
+      "name": "gate_lints",
+      "prior_max_ns": 49527000000,
+      "new_source_build_allowance_ns": 35307966847,
+      "projection_ns": 84834966847,
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--all-targets",
+        "--message-format=json",
+        "--",
+        "-D",
+        "clippy::disallowed_types",
+        "-D",
+        "clippy::disallowed_methods",
+        "-D",
+        "clippy::float_arithmetic"
+      ]
+    },
+    {
+      "name": "gate_docs",
+      "prior_max_ns": 32646292545,
+      "new_source_build_allowance_ns": 35307966847,
+      "projection_ns": 67954259392,
+      "command": [
+        "env",
+        "RUSTC_BOOTSTRAP=1",
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--doc"
+      ]
+    }
+  ],
+  "projection_ns": 223632144253,
+  "scope": "required workspace/alltargets,guardlints,77docs only. No native7 replay,legacy diagnostic,optimized build,primary/GPU/performance",
+  "stop": "first component failure/source mismatch/derived projection or memory miss; preserve receipts, no guardraise"
+}

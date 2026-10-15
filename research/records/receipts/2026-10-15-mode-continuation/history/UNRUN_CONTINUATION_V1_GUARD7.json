@@ -1,0 +1,57 @@
+{
+  "queued_UTC": "2026-10-15T15:19:18.510284+00:00",
+  "status": "QUEUED, prelaunch source guard7 blocker; no compiler run",
+  "source_sha256": "ddf021e96ac93182895073ac4cbed423a59d1e7b160bcd2dd56771e8edfc427a",
+  "inputs": 533,
+  "base530_sha256": "86fdf4cc8317a3ac846c91f60b5b38c60736df644283e1b58d52311c89fc3dab",
+  "all533_hashes_verified": true,
+  "changed_paths": [
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/capture.rs",
+    "crates/holonics/src/hnn/reference/mode_navigation.rs",
+    "crates/holonics/src/hnn/reference/mode_navigation/tests.rs",
+    "crates/holonics/src/hnn/ring.rs",
+    "crates/holonics/src/hnn/ring/cayley.rs"
+  ],
+  "other527_identical": true,
+  "Reference_canonical_body_verified_after_exact_mod_reexport_removal": true,
+  "predecessor_Map_check": "terminal exit101,12APIerrors; lane released; repair not yet assigned to this queue",
+  "source_preflight_blocker": "HNN test has banned filesystem types/methods under module-denied guard7 and cargo clippy --all-targets; same existing filesystem-boundary failure as strain historyV1",
+  "banned_calls": [
+    {
+      "path": "crates/holonics/src/hnn/reference/mode_navigation/tests.rs",
+      "line": 970,
+      "text": "let mut file = std::fs::File::create(&temporary)?;"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/mode_navigation/tests.rs",
+      "line": 974,
+      "text": "std::fs::File::open(path.parent().unwrap())?.sync_all()"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/mode_navigation/tests.rs",
+      "line": 1054,
+      "text": "std::fs::create_dir_all(&directory).unwrap();"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/mode_navigation/tests.rs",
+      "line": 1332,
+      "text": "let saved: ModeNavigationImage = std::fs::read_to_string(&native_path)"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/mode_navigation/tests.rs",
+      "line": 1344,
+      "text": "let ordinary_saved: PublicationImage = std::fs::read_to_string(&ordinary_path)"
+    }
+  ],
+  "guard_owner": "crates/holonics/clippy.toml + crates/holonics/src/hnn/mod.rs module deny + tools/gate.sh all-target lints",
+  "suggested_existing_boundary": "exterior validator durable fsync/rename/dirsync custody, with native-state stdout frames and stdin acknowledgement/resume, as previously used by continuing strain historyV2; no lint exception or source mutation by validator",
+  "compile_tests_Gate_or_runtime_launched": false,
+  "scope_after_repair": [
+    "compile affected4Cayley+2ModeNavigation controls plus new durable13section control",
+    "required workspace/alltargets check,guardlints,77docs on exact repaired source"
+  ],
+  "legacy_diagnostic_replay_planned": false,
+  "no_live_or_Git_or_primary_mutation": true,
+  "compiler_lane": "idle; source owner new pin required before executable acceptance"
+}

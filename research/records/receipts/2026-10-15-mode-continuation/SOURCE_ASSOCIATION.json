@@ -1,0 +1,12 @@
+{
+  "all533_verified": true,
+  "only_changed_vs_unrunV1": [
+    "crates/holonics/src/hnn/reference/mode_navigation/tests.rs"
+  ],
+  "all_production_identical_vsV1": true,
+  "other527_identical_to_base": true,
+  "restored86_Default_preserved": true,
+  "guard7_test_fs_calls_removed_without_exception": true,
+  "collector_sha256": "126f5d9a3c137f4f1112b5221d6756df497a880efcfdedbcffda5656ed82b42b",
+  "Map532_delta_excluded": true
+}

@@ -1,0 +1,40 @@
+{
+  "canonical_parent": "f5c06484f2e68642fe7ec1536c0c285073e417cf",
+  "source_manifest_sha256": "2a46dabc45c6d0c5f2581867e2d3c818e1a0b01f5b75a7f5972c0c5ea8533b58",
+  "compiler_inputs": 533,
+  "science_paths_and_sha256": {
+    "crates/holonics/src/hnn/reference.rs": "d5a90c96eb3728dc3942cbac49bcb26a35e29a643e38885e4d079a8b2da51e8d",
+    "crates/holonics/src/hnn/reference/capture.rs": "6a4f28cf60c22943beb2d44349d940e852ff5a9023b66f8e9b4f4c60fbf22ca0",
+    "crates/holonics/src/hnn/reference/mode_navigation.rs": "91b357d0c2a2196d0a7cc55875ece418b7dae1222eb8381aac500ba2ddc6f555",
+    "crates/holonics/src/hnn/reference/mode_navigation/tests.rs": "d53bcc041be2fd12876295decc82f224c98c5240892bf0527877a8d5ad9d21b9",
+    "crates/holonics/src/hnn/ring.rs": "ddbb86f790d64f463444e950aaa4b9ff56b31115ba3a219808e106c04c1759af",
+    "crates/holonics/src/hnn/ring/cayley.rs": "6b94f641933faef0539d8534f178d99a6644bb828e97eb0e91f8a082ee2c12b3"
+  },
+  "other527_inputs_identical_to_canonical_parent": true,
+  "restored_faster_base530_sha256": "86fdf4cc8317a3ac846c91f60b5b38c60736df644283e1b58d52311c89fc3dab",
+  "source_patch_sha256": "366161e7fb49bdaeb1eda0a6e3c6dfaf7716b005aa3f03fac053fac1cbf8e033",
+  "source_allowlist_sha256": "8f482ff6c60e5da4ce0a5758d1a2c82539f3f33544835a0ffffb9a9a754e9c8c",
+  "owner_packet": "research/records/receipts/2026-10-15-mode-continuation",
+  "owner_packet_INDEX_sha256": "a668b5f955bfdd354c64fbc01f4cfc85645e76abb22ee95f1cb0ee1f0d483034",
+  "owner_packet_payloads": 52,
+  "independent_review": "Terminal exact six-path source and bounded continuation acceptance; positive retirement and numerical consolidate=true remain untested",
+  "review_scope": "REVIEW_SCOPE.json",
+  "native_executable_sha256": "e54c0b9851af358ea818377d21bfc81e8780dea466222929f0795cd918d7847b",
+  "native_executable_bytes": 97107304,
+  "validation": "Six affected controls plus one explicitly executed ignored durable13-publication control; required workspace/alltargets/lints77docs PASS on unchanged533 inputs",
+  "private_custody": "Collector and source owners retain31 raw native frames, COLLECTION/full vectors/raw durable log and executable privately; public packet carries structural metadata and origin digests only. No cleanup or private payload inspection by integrator.",
+  "source_history": "Guard7-refused V1 remained uncompiled; V2 differs only test transport. All earlier failures, diagnostics, target-isolation qualification and original scope retained unchanged.",
+  "MapV3": "Excluded; a later actual merged source needs its own consuming checks and union Gate. Path disjointness is not combined validation.",
+  "protected_working_paths": 819,
+  "working_source_shared_docs_or_original_packets_written": false,
+  "new_build_native_formal_GPU_run": false,
+  "push_new_worktree_or_cleanup": false,
+  "scientific_extent": {
+    "Rust": 6,
+    "Lean": false,
+    "CUDA": false,
+    "PTX": false,
+    "Cargo": false,
+    "tools": false
+  }
+}

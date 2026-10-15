@@ -1,0 +1,39 @@
+{
+  "complete": true,
+  "source_sha256": "4e756f6a6ad7abbaede46e566a47a55578344ddaf44f3c067bac658d6f88af32",
+  "inputs": 533,
+  "events": [
+    {
+      "phase": "compile",
+      "exit": 0,
+      "wall_ns": 48622723576,
+      "projection_ns": 150702861334,
+      "fixed_guard_seconds": 151,
+      "peak_child_KiB": 2376652,
+      "passed": [],
+      "log_sha256": "3e9947ff513e4133bb6d4717068848ca7ebbb674ed4f4b9659cb75f7806cb9df",
+      "within_projection": true
+    },
+    {
+      "phase": "diagnostic",
+      "exit": 0,
+      "wall_ns": 5791383503,
+      "projection_ns": 180000000000,
+      "fixed_guard_seconds": 180,
+      "peak_child_KiB": 111268,
+      "passed": [
+        1
+      ],
+      "log_sha256": "12bbbc68cca842fe787a9adce7c956e937529243e092b420e109166093328a0b",
+      "within_projection": true
+    }
+  ],
+  "failure": null,
+  "diagnostic_tests_passed": 1,
+  "forecast_incomplete_units": [],
+  "publications_completed": 5,
+  "declared_sections": 13,
+  "actual_first_birth_stop": true,
+  "durable_native_checkpoint_retained": false,
+  "new_final_trajectory_resumed_this_old_state": false
+}

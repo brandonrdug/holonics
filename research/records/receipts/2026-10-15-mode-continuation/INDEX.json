@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "public_destination": "research/records/receipts/2026-10-15-mode-continuation",
+  "source_sha256": "2a46dabc45c6d0c5f2581867e2d3c818e1a0b01f5b75a7f5972c0c5ea8533b58",
+  "inputs": 533,
+  "source_paths": 6,
+  "payload_count": 52,
+  "files": {
+    "ACCEPTANCE.json": {
+      "sha256": "c026c26fd31bab4a8bb686bacab632b883c580b1ca11a5f21b84e575f39bbaed",
+      "bytes": 1056
+    },
+    "BASE_SOURCE530.json": {
+      "sha256": "86fdf4cc8317a3ac846c91f60b5b38c60736df644283e1b58d52311c89fc3dab",
+      "bytes": 63183
+    },
+    "BINARY_BINDING.json": {
+      "sha256": "3e2abc8e3de94189c61968b5f4dd6d33e758455b4b87105cc86b0b7e7bf3203c",
+      "bytes": 469
+    },
+    "CAPTURE_ACK_PROTOCOL.json": {
+      "sha256": "ef24a042c32f2496c533b56ed527930ab4418d473108b101b1381b9fdee87c75",
+      "bytes": 1355
+    },
+    "CAPTURE_CUSTODY.json": {
+      "sha256": "473fa609f1edfc806685fd1fd87b4f023490e92aa9d09af65d11e83a3325f744",
+      "bytes": 8749
+    },
+    "COMPILER_DIAGNOSTICS_SUMMARY.json": {
+      "sha256": "55f1da39e74b5c83c9d082b2cb5c0d3bc06d49e73e1c402e922e9657b4f465d1",
+      "bytes": 1671088
+    },
+    "COMPILE_ADMISSION.json": {
+      "sha256": "82814a1f46d7d7b222e8bb3daacd69ee3a3231e62870bcef734d6661b9f71714",
+      "bytes": 148
+    },
+    "DEVELOPMENT_RESULT.json": {
+      "sha256": "4d9254fd4dfce404e48f15d67cc5595e435b9413b7cd45be0f944e662c4515de",
+      "bytes": 3849
+    },
+    "EXECUTED_TESTS.json": {
+      "sha256": "e9d6a80cc39210cb5698d0a9be6914384f5f0e373c73dc0c877a46e70b3f758b",
+      "bytes": 1553
+    },
+    "EXTERIOR_CAPTURE.py": {
+      "sha256": "126f5d9a3c137f4f1112b5221d6756df497a880efcfdedbcffda5656ed82b42b",
+      "bytes": 4887
+    },
+    "GATE_ADMISSION.json": {
+      "sha256": "fe49ef441450200189a99ee4f1edbdd985cb920d458e3d9632f0774bd89baf41",
+      "bytes": 148
+    },
+    "GATE_OWNER.sh": {
+      "sha256": "a27896c12a751177fb1c77fb2f0061c096c95dc68dd7f46e617d430f357605da",
+      "bytes": 2081
+    },
+    "GATE_RESULT.json": {
+      "sha256": "76e6fd15a5b74989687eed3dde4cb1a2fe3a7b2d8a682d543ad334488a3b4f7a",
+      "bytes": 2275
+    },
+    "HISTORY_SCOPE.json": {
+      "sha256": "487a073ae26de2644e903737203a0a2df1fcea00966fdd87c340e56b5e73706a",
+      "bytes": 1775
+    },
+    "LOG_CUSTODY.json": {
+      "sha256": "a51cf31dabe7ea0ebdbbf912b0bd53eb417081bcc0b0012fbb3ebad193e63de7",
+      "bytes": 3957
+    },
+    "NATIVE_ADMISSION.json": {
+      "sha256": "3f88ecc1bcb5cb626088fec9d824d4ceaa27219d015145d7530fee3ecd68b574",
+      "bytes": 148
+    },
+    "NATIVE_GROUP.json": {
+      "sha256": "4054035719e6e87829c1e38a5666efa5afa3ff389721f2b35ed12f1fd018994b",
+      "bytes": 202
+    },
+    "ORIGINAL_CUSTODY.json": {
+      "sha256": "4d24c6a5baeb8f6033d962a556b7f64cb78b75053d12b58d0349155807fb3ccd",
+      "bytes": 28296
+    },
+    "OWNER_HANDOFF.json": {
+      "sha256": "803f410d4c1e6bd7136177c0bff36297da8e2052a63fee41e69b43fdd41463ce",
+      "bytes": 4272
+    },
+    "OWNER_REPAIR_ASSOCIATION.json": {
+      "sha256": "b076a2efdf8d0d8f1119b293ded6178be2ea70c2c3a18ada7413a6c28a27cac9",
+      "bytes": 393
+    },
+    "PLAN_DEVELOPMENT.json": {
+      "sha256": "3a98055e505a38dd51d73791033a73d7bb5b44eba83a5c182faa3f874ef07b04",
+      "bytes": 2220
+    },
+    "PLAN_GATE.json": {
+      "sha256": "f58992b2d2ca0ecb6e7f6d5520f09c4d44d0dd7c434301262fe4606810c064ae",
+      "bytes": 2417
+    },
+    "README.md": {
+      "sha256": "daf7cdcff9c19241b632a5ad9a42df64b12c8204dd08fbe34c420b60640832f9",
+      "bytes": 2538
+    },
+    "SANITIZATION.json": {
+      "sha256": "cce31b6e586b7c04d9f82f288cf37a4f629d6702e9906aa509ad7df058b28627",
+      "bytes": 784
+    },
+    "SOURCE.patch": {
+      "sha256": "366161e7fb49bdaeb1eda0a6e3c6dfaf7716b005aa3f03fac053fac1cbf8e033",
+      "bytes": 109579
+    },
+    "SOURCE533.json": {
+      "sha256": "2a46dabc45c6d0c5f2581867e2d3c818e1a0b01f5b75a7f5972c0c5ea8533b58",
+      "bytes": 63553
+    },
+    "SOURCE_ALLOWLIST.json": {
+      "sha256": "072c5e2536a267f431238109d5827473beb2a48be705b33f8aeac2c2f5f45fc2",
+      "bytes": 3205
+    },
+    "SOURCE_ASSOCIATION.json": {
+      "sha256": "1391eab98416877215a3f3752790f410f20a49143f190ec06a14040e959bd35d",
+      "bytes": 431
+    },
+    "STRUCTURAL_CONTINUATION.json": {
+      "sha256": "05bff876c934b86e89fbae21e5851b8982391f00997b158f3a6b2716e24b200a",
+      "bytes": 4201
+    },
+    "history/API_V3_DIAGNOSTICS.json": {
+      "sha256": "ee32532954d34e207af734784e1e49e561445981b5fb9dbf1c4ee2c8d4252f0e",
+      "bytes": 13610
+    },
+    "history/EARLY_PINS_SUPERSEDED_UNRUN.json": {
+      "sha256": "4e02c22a5058f6a8d35260602e47fbf636fc02bc6ace9454d774c9582c7a9fcc",
+      "bytes": 211
+    },
+    "history/TARGET_ISOLATION_CORRECTION.json": {
+      "sha256": "17f3942a5730c3bbacf70b13ba1e9a4a833064123440ec516678acc9d7d9b009",
+      "bytes": 2491
+    },
+    "history/UNRUN_CONTINUATION_V1_GUARD7.json": {
+      "sha256": "aa6a753d47223c67f6a6a54e6d7862b46c3698d09270ae21084162296ec66a8e",
+      "bytes": 2876
+    },
+    "history/UNRUN_CONTINUATION_V1_SOURCE533.json": {
+      "sha256": "ddf021e96ac93182895073ac4cbed423a59d1e7b160bcd2dd56771e8edfc427a",
+      "bytes": 63553
+    },
+    "history/candidate-v3_RESULT.json": {
+      "sha256": "f0e35b7e93e3a03fbda80a81d050f718b1f788530d0990ed2801a9584861ca5c",
+      "bytes": 844
+    },
+    "history/candidate-v4_RESULT.json": {
+      "sha256": "cf56c03a58a37a7e6a556d64618a64105492a83163504126a8314aa5c65f46a9",
+      "bytes": 1300
+    },
+    "history/candidate-v5_RESULT.json": {
+      "sha256": "0755d25b724d697eea367e237610a2a86977b7c30078a309b08e24136a8128db",
+      "bytes": 1300
+    },
+    "history/diagnostic-v1_RESULT.json": {
+      "sha256": "c9166b5cae9b80a617fe02e1e15606d82a315f4458b97ba255d0c31624bcd3b9",
+      "bytes": 1105
+    },
+    "logs/cayley4.summary.log": {
+      "sha256": "149f5403f578b688b7efa90158e60bb3cb9e4c3ce05ada95f33be93ed1cb9983",
+      "bytes": 680
+    },
+    "logs/compile.summary.log": {
+      "sha256": "6c5e4ba0ce5d2b9a1aed8caf5d61df400a0b98a29b3ce03cf7efda40805f8acb",
+      "bytes": 348
+    },
+    "logs/durable13.summary.log": {
+      "sha256": "b0fa3993adf5ec35b0775c5e310e92ff24e450ec4bd5b17da22a6216c4bfdad4",
+      "bytes": 3135
+    },
+    "logs/gate_check.summary.log": {
+      "sha256": "5f57e1a87040b581f74de3e5024ba915b07a2826d9dfee20d29a12f007b4823e",
+      "bytes": 351
+    },
+    "logs/gate_docs.summary.log": {
+      "sha256": "5664dfa660a37e941502894b505bb8f32a7ea3890984a19edadcade49a9452a3",
+      "bytes": 8046
+    },
+    "logs/gate_lints.summary.log": {
+      "sha256": "e749dd588eaad347d6f6a383ab51786d32797c6fca60410c9406cfe9438ce6f3",
+      "bytes": 353
+    },
+    "logs/mode_original1.summary.log": {
+      "sha256": "8ac1b5d602f0dca9ce135e76473a07121a544525687ce7fdb9cdf98f27affa72",
+      "bytes": 435
+    },
+    "logs/mode_original2.summary.log": {
+      "sha256": "d52c0875f94fc0e2e5d2dddb540e3af51e0fbfd481e631cc708ea04068d775b9",
+      "bytes": 449
+    },
+    "source/crates/holonics/src/hnn/reference/capture.rs": {
+      "sha256": "6a4f28cf60c22943beb2d44349d940e852ff5a9023b66f8e9b4f4c60fbf22ca0",
+      "bytes": 21433
+    },
+    "source/crates/holonics/src/hnn/reference/mode_navigation/tests.rs": {
+      "sha256": "d53bcc041be2fd12876295decc82f224c98c5240892bf0527877a8d5ad9d21b9",
+      "bytes": 57687
+    },
+    "source/crates/holonics/src/hnn/reference/mode_navigation.rs": {
+      "sha256": "91b357d0c2a2196d0a7cc55875ece418b7dae1222eb8381aac500ba2ddc6f555",
+      "bytes": 35900
+    },
+    "source/crates/holonics/src/hnn/reference.rs": {
+      "sha256": "d5a90c96eb3728dc3942cbac49bcb26a35e29a643e38885e4d079a8b2da51e8d",
+      "bytes": 399993
+    },
+    "source/crates/holonics/src/hnn/ring/cayley.rs": {
+      "sha256": "6b94f641933faef0539d8534f178d99a6644bb828e97eb0e91f8a082ee2c12b3",
+      "bytes": 10682
+    },
+    "source/crates/holonics/src/hnn/ring.rs": {
+      "sha256": "ddbb86f790d64f463444e950aaa4b9ff56b31115ba3a219808e106c04c1759af",
+      "bytes": 230877
+    }
+  },
+  "scope": "validation PASS; independent review and canonical integration separate",
+  "native_frames_payloads_excluded": 31,
+  "no_new_workload_or_source_Git_mutation": true
+}

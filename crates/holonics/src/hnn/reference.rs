@@ -8042,6 +8042,8 @@ mod construction;
 mod mode_birth;
 pub use construction::ContinuingConstruction;
 pub use mode_birth::{ReachedModeClosure, ReachedModePort};
+mod mode_navigation;
+pub use mode_navigation::*;
 pub use folding::BoundaryContinuation;
 pub use consolidation::ConsolidationContact;
 pub use local_response::{DeclarationReserve, ModeBirthGate, ModeBirthOutcome, ModeBirthReceipt, ModeBirthReturn, LocalResponseAudit, LocalResponseAuditRequest, LocalResponseAuditWork, LocalResponseReturn};

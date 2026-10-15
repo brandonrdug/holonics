@@ -1,0 +1,166 @@
+{
+  "source_sha256": "2a46dabc45c6d0c5f2581867e2d3c818e1a0b01f5b75a7f5972c0c5ea8533b58",
+  "new_trajectory": true,
+  "genuine_sections": 13,
+  "first_birth_unit": 4,
+  "birth_commit": 6,
+  "subsequent_founded_sections": 8,
+  "final_commit": 14,
+  "publication_metadata": [
+    {
+      "unit": 0,
+      "commit": 2,
+      "born_now": false,
+      "continued": 0,
+      "cold_both": true,
+      "elapsed_ns_inside_test": 1566505739,
+      "native_saved_bytes": 12065,
+      "ordinary_saved_bytes": 11512
+    },
+    {
+      "unit": 1,
+      "commit": 3,
+      "born_now": false,
+      "continued": 0,
+      "cold_both": true,
+      "elapsed_ns_inside_test": 1618065066,
+      "native_saved_bytes": 14883,
+      "ordinary_saved_bytes": 14328
+    },
+    {
+      "unit": 2,
+      "commit": 4,
+      "born_now": false,
+      "continued": 0,
+      "cold_both": true,
+      "elapsed_ns_inside_test": 1668574485,
+      "native_saved_bytes": 18752,
+      "ordinary_saved_bytes": 18197
+    },
+    {
+      "unit": 3,
+      "commit": 5,
+      "born_now": false,
+      "continued": 0,
+      "cold_both": true,
+      "elapsed_ns_inside_test": 1680210676,
+      "native_saved_bytes": 20519,
+      "ordinary_saved_bytes": 19964
+    },
+    {
+      "unit": 4,
+      "commit": 6,
+      "born_now": true,
+      "continued": 0,
+      "cold_both": true,
+      "elapsed_ns_inside_test": 1934899478,
+      "native_saved_bytes": 22832,
+      "ordinary_saved_bytes": 21808
+    },
+    {
+      "unit": 5,
+      "commit": 7,
+      "born_now": false,
+      "continued": 1,
+      "cold_both": true,
+      "elapsed_ns_inside_test": 1777229015,
+      "native_saved_bytes": 26088,
+      "ordinary_saved_bytes": 25049
+    },
+    {
+      "unit": 6,
+      "commit": 8,
+      "born_now": false,
+      "continued": 2,
+      "cold_both": true,
+      "elapsed_ns_inside_test": 1795927802,
+      "native_saved_bytes": 28191,
+      "ordinary_saved_bytes": 28427
+    },
+    {
+      "unit": 7,
+      "commit": 9,
+      "born_now": false,
+      "continued": 3,
+      "cold_both": true,
+      "elapsed_ns_inside_test": 1815057185,
+      "native_saved_bytes": 29590,
+      "ordinary_saved_bytes": 30203
+    },
+    {
+      "unit": 8,
+      "commit": 10,
+      "born_now": false,
+      "continued": 4,
+      "cold_both": true,
+      "elapsed_ns_inside_test": 1815141057,
+      "native_saved_bytes": 32272,
+      "ordinary_saved_bytes": 31463
+    },
+    {
+      "unit": 9,
+      "commit": 11,
+      "born_now": false,
+      "continued": 5,
+      "cold_both": true,
+      "elapsed_ns_inside_test": 1865408140,
+      "native_saved_bytes": 33850,
+      "ordinary_saved_bytes": 32923
+    },
+    {
+      "unit": 10,
+      "commit": 12,
+      "born_now": false,
+      "continued": 6,
+      "cold_both": true,
+      "elapsed_ns_inside_test": 1854745965,
+      "native_saved_bytes": 36586,
+      "ordinary_saved_bytes": 35674
+    },
+    {
+      "unit": 11,
+      "commit": 13,
+      "born_now": false,
+      "continued": 7,
+      "cold_both": true,
+      "elapsed_ns_inside_test": 1868455912,
+      "native_saved_bytes": 39380,
+      "ordinary_saved_bytes": 38299
+    },
+    {
+      "unit": 12,
+      "commit": 14,
+      "born_now": false,
+      "continued": 8,
+      "cold_both": true,
+      "elapsed_ns_inside_test": 2003123465,
+      "native_saved_bytes": 42613,
+      "ordinary_saved_bytes": 41539
+    }
+  ],
+  "later_response_series_changed": true,
+  "later_whole_family_changed": true,
+  "support_equal_between_arms": true,
+  "emitted_equal_between_arms": true,
+  "emitted_length": 4,
+  "discrete_output_improvement_established": false,
+  "all13_both_arm_cold_restore_passed": true,
+  "private_dataset_or_primary_history_used": false,
+  "no_old_RAM_diagnostic_resume": true,
+  "actual_input_bytes_classes_native_values_and_vectors_excluded": true,
+  "positive_native_retirement_not_graded": true,
+  "numerical_consolidation_true_not_graded": true,
+  "dynamic_member_founding_not_graded": true,
+  "observation_count_by_kind": {
+    "protocol=exterior_state_frame_ack": 1,
+    "whole": 13,
+    "novel_code": 52,
+    "nomination": 5,
+    "response": 26,
+    "persistence": 26,
+    "publication": 13,
+    "birth": 1,
+    "executed": 8,
+    "terminal": 1
+  }
+}

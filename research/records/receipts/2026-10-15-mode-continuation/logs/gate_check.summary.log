@@ -1,0 +1,6 @@
+Derived public validation summary; numerical trace/source-context payload omitted.
+source_sha256=2a46dabc45c6d0c5f2581867e2d3c818e1a0b01f5b75a7f5972c0c5ea8533b58
+private_original_sha256=89d57d9d7c7b78a76cdc197980090751fe07db7cf4694e19e843fc2bde811b6b
+phase=gate_check exit=0 wall_ns=21316491868
+compiler_errors=0 warning_emissions=52
+passed_counts=[]
