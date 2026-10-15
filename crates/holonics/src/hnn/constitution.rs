@@ -675,7 +675,7 @@ impl Lattice {
         let (mut quotient, residue) = (&top / &bottom, &top % &bottom);
         if residue.is_negative() { quotient -= 1; }
         let remainder = scaled - denominator * &quotient;
-        (quotient, crate::ratio::canonical_ratio(remainder, denominator << self.exponent as usize))
+        (quotient, Rat::new(remainder, denominator << self.exponent as usize))
     }
 
     /// [definition; agent-inferred, October 11; the library endgame record §6, L1] **The levels a
@@ -1165,8 +1165,7 @@ fn carried_entry(
         // [definition; agent-inferred, October 7] No admitted-future kernel certifies dropping
         // a physical C/K/D direction or its normalization. Keep one exact contemporary
         // remainder in this same constitution. Its actual bits enter B_Theta before publication.
-        let moving = crate::ratio::add_canonical(
-            &crate::ratio::add_canonical(update, &staged), &previous);
+        let moving = update + &staged + previous;
         let (quotient, remainder) = lattice.div_rem(&moving);
         let entry = entry + Rat::new(quotient.clone(), lattice.scale());
         let applied = applied + quotient;
@@ -1182,12 +1181,12 @@ fn carried_entry(
     let mut moving = if staged.is_zero() {
         update.clone()
     } else {
-        crate::ratio::add_canonical(update, &staged)
+        update + &staged
     };
     let carried = match dyadic_coordinate(&previous, exponent) {
         Some(coordinate) => coordinate,
         None => {
-            moving = crate::ratio::add_canonical(&moving, &previous);
+            moving += &previous;
             BigInt::zero()
         }
     };
@@ -2911,18 +2910,18 @@ impl NormalLaw {
             let (sample, feature) = &active[t];
             let (moved, denominator) = unit.apply(feature);
             let (covector, covector_denominator) = &terms[t].1;
-            let alignment = crate::ratio::canonical_ratio(
+            let alignment = Rat::new(
                 integer_dot(covector, &moved),
                 covector_denominator * &denominator,
             );
             let squares: BigInt = moved.iter().map(|x| x * x).sum();
-            let moves = crate::ratio::canonical_ratio(squares, &denominator * &denominator);
+            let moves = Rat::new(squares, &denominator * &denominator);
             Ok((&sample.weight * alignment, &sample.weight * moves))
         })?;
         let (mut alignment, mut moves) = (Rat::zero(), Rat::zero());
         for (a, b) in reads {
-            alignment = crate::ratio::add_canonical(&alignment, &a);
-            moves = crate::ratio::add_canonical(&moves, &b);
+            alignment += a;
+            moves += b;
         }
         let covector = terms
             .iter()
@@ -10961,21 +10960,21 @@ fn receiving_arithmetic(samples: &[Sample], unit: &IntegralMatrix) -> Option<Rec
         let phase: BigInt = delta.iter().skip(1).step_by(2).map(|d| d*d).sum();
         let pd2 = &pd * &pd;
         let numerator = BigInt::from(119) * variance + BigInt::from(20) * &pd2 * phase;
-        let part = crate::ratio::canonical_ratio(sample.weight.numer().abs() * numerator,
+        let part = Rat::new(sample.weight.numer().abs() * numerator,
             sample.weight.denom() * BigInt::from(80) * &pd2 * &zd * &zd);
         curvature = crate::ratio::add_canonical(&curvature, &part);
         let (g, gd) = integral(&sample.covector);
-        let part = crate::ratio::canonical_ratio(sample.weight.numer() * integer_dot(&g, &delta),
+        let part = Rat::new(sample.weight.numer() * integer_dot(&g, &delta),
             sample.weight.denom() * gd * &zd);
         alignment = crate::ratio::add_canonical(&alignment, &part);
         if let (Some(high), Some(low)) = (real.iter().max(), real.iter().min()) {
-            oscillation = oscillation.max(crate::ratio::canonical_ratio(*high - *low, zd.clone()));
+            oscillation = oscillation.max(Rat::new(*high - *low, zd.clone()));
         }
         let spread = real.iter().map(|s| p.iter().zip(&real)
             .map(|(p,d)| p * (*d - *s).abs()).sum::<BigInt>()).min();
         defect = match (defect, spread) {
             (Some(total), Some(spread)) => {
-                let part = crate::ratio::canonical_ratio(sample.weight.numer().abs() * spread,
+                let part = Rat::new(sample.weight.numer().abs() * spread,
                     sample.weight.denom() * pd * &zd);
                 Some(crate::ratio::add_canonical(&total, &part))
             }

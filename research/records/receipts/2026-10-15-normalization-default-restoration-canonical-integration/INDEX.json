@@ -1,0 +1,26 @@
+{
+  "CANONICAL_ASSOCIATION.json": {
+    "bytes": 2951,
+    "sha256": "d5079282f9030f6a00297e973516c8e84ad711296683a62ce9d4442628ea5b25"
+  },
+  "README.md": {
+    "bytes": 2916,
+    "sha256": "928692a5882a1697bbf7b34a79b3d63737c1e83a8f1da2109075c120c8321c44"
+  },
+  "RESTORATION_SCOPE.json": {
+    "bytes": 2340,
+    "sha256": "ff7243b4907c77ae5b850f8d22730094bf27dace9c008e32e59badc3000da350"
+  },
+  "RESTORED_SOURCE530.json": {
+    "bytes": 63183,
+    "sha256": "86fdf4cc8317a3ac846c91f60b5b38c60736df644283e1b58d52311c89fc3dab"
+  },
+  "RUNTIME_REGRESSION.json": {
+    "bytes": 1216,
+    "sha256": "b1a6dea928738853e4d2c64611b5947f2c2019f3a9c3ddb545b56ceee65e610a"
+  },
+  "VERIFICATION.json": {
+    "bytes": 1236,
+    "sha256": "90c68728ee6d5a745abf57b1bab8a6c56da7b652d05bf51bd35ad396287b8404"
+  }
+}

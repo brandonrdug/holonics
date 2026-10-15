@@ -1,0 +1,17 @@
+{
+  "canonical_parent": "1bbea996b4ab4b6faa7ecd973a5eef87d066c3e0",
+  "restored_source_commit": "336d94c455312ec2b495243bd357a7d8c738e261",
+  "restored_source_manifest_sha256": "86fdf4cc8317a3ac846c91f60b5b38c60736df644283e1b58d52311c89fc3dab",
+  "all530_resulting_compiler_Git_blobs_equal_known_faster_source": true,
+  "exact_nine_inverse_source_hashes_preimages_and_patch_verified": true,
+  "source_patch_sha256": "59bddc513a1f3619f0f0822179f1ec6fe3f7efdc5bafe0348e022e8b895b28f0",
+  "source_release_sha256": "6a1d622be641303ab24342e0ade5a5e2bc579cec6f74481ee4d2efb5187befe0",
+  "source_owner_packet_INDEX_sha256": "b024892cf4cd98b0dd83a813212fcdb84328a06d5370a2178f17ac10e10e02ac",
+  "packet_payloads_hashes_sizes_set_verified": 16,
+  "exact_atlas_patch_preimages_and_after_bytes_verified": true,
+  "historical_frozen_receipts_deleted_or_modified": false,
+  "new_native_build_or_review_requested": false,
+  "acceptance_basis": "Root-authorized exact known-tested faster-default restoration, source-owner released inverse. Existing accepted old530/Gate and actual matched OLD-arm evidence reused at identical code; no new union/native/mode grade.",
+  "integrator_raw_private_payload_opened": false,
+  "protected_working_paths": 797
+}

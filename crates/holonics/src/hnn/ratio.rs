@@ -721,8 +721,7 @@ impl HolonRatio {
             for (class, mass) in masses.into_iter().enumerate() {
                 covector[2 * class] = mass;
             }
-            covector[2 * ratio.target] = crate::ratio::add_canonical(
-                &covector[2 * ratio.target], &-Rat::one());
+            covector[2 * ratio.target] -= Rat::one();
             let gap = ratio.gap.turns();
             covector[2 * ratio.target + 1] = -gap / integer(2);
         }
@@ -959,7 +958,7 @@ impl ReceivingFaceRatio {
             let p_mass = p.odometer_masses()?;
             let q_mass = q.odometer_masses()?;
             for class in 0..p.cells().len() {
-                logits[j][2 * class] = crate::ratio::add_canonical(&p_mass[class], &-&q_mass[class]);
+                logits[j][2 * class] = &p_mass[class] - &q_mass[class];
                 let gap = &q.phases()[class] - &p.phases()[class];
                 logits[j][2 * class + 1] = -(&q_mass[class] * gap) / integer(2);
             }

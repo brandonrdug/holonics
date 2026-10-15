@@ -1,0 +1,82 @@
+[
+  {
+    "path": "ATLAS.patch",
+    "bytes": 16026,
+    "sha256": "0c8af85b0dc5ed43830936a6f959d9a08f0b224caf3bc2a214e6b9f5cda4d6a6"
+  },
+  {
+    "path": "README.md",
+    "bytes": 1011,
+    "sha256": "83447e3b5f0a2efcb60943603c4924148503419b418ce7fda43f9f29eb0e3d4c"
+  },
+  {
+    "path": "SOURCE.patch",
+    "bytes": 28290,
+    "sha256": "59bddc513a1f3619f0f0822179f1ec6fe3f7efdc5bafe0348e022e8b895b28f0"
+  },
+  {
+    "path": "SOURCE_RELEASE.json",
+    "bytes": 4790,
+    "sha256": "6a1d622be641303ab24342e0ade5a5e2bc579cec6f74481ee4d2efb5187befe0"
+  },
+  {
+    "path": "documentation/docs/atlas/arithmetic.tsv",
+    "bytes": 80406,
+    "sha256": "963d3d3e815dc9b98c43b5272f9823ddc743a8709d0b82a9a167491cce2d5252"
+  },
+  {
+    "path": "documentation/docs/atlas/information.tsv",
+    "bytes": 229650,
+    "sha256": "04396e5e6a38f29930e1de44f990c9544157c6e97413c0e789d4f76bb25ab4a8"
+  },
+  {
+    "path": "documentation/research/records/2026-10-15_THE_MATCHED_NATIVE_RESPONSE_RESTORES_ITS_MEASURED_FASTER_ARITHMETIC.md",
+    "bytes": 2449,
+    "sha256": "27aab71a1bb05b2b1b9e146fd50b93e27bc2d7a36f13e8fa6328ff3326f970e2"
+  },
+  {
+    "path": "source/crates/holonics/src/hnn/constitution/response.rs",
+    "bytes": 122319,
+    "sha256": "47dfabeb46d74333b8a360db83be4d41ca55cf11b463fedf9b429eb0d664e99f"
+  },
+  {
+    "path": "source/crates/holonics/src/hnn/constitution/response_arithmetic_tests.rs",
+    "bytes": 5365,
+    "sha256": "de8d9d4e797be4481e208d9c13a2bbcf50913ca4c44517aadda4e7af49c2586b"
+  },
+  {
+    "path": "source/crates/holonics/src/hnn/constitution.rs",
+    "bytes": 692810,
+    "sha256": "a726f56a69d6d85143b722883edb5d859ea0e2bd7bcd49654730932412ca88c3"
+  },
+  {
+    "path": "source/crates/holonics/src/hnn/port.rs",
+    "bytes": 137968,
+    "sha256": "d4d86c97c9a8905823d405de55e5fa94005a98cc89d7a531dca002f5f1339f0c"
+  },
+  {
+    "path": "source/crates/holonics/src/hnn/ratio.rs",
+    "bytes": 57129,
+    "sha256": "4d4c4beb43d87c84b341958ee333417eafb8cdfe92182df27be37abcb26ff22a"
+  },
+  {
+    "path": "source/crates/holonics/src/hnn/reference.rs",
+    "bytes": 399944,
+    "sha256": "2887f87eb15bd9ef8af991f16b16bb1b79f97092d3b889a72ff87ed058972763"
+  },
+  {
+    "path": "source/crates/holonics/src/ratio/canonical.rs",
+    "bytes": 3666,
+    "sha256": "e5de4de2305cca7537c82c3b55d7d3e0202b089ef9a4f9da7dff9e0b20b4980e"
+  },
+  {
+    "path": "source/crates/holonics/src/ratio/linear/vector.rs",
+    "bytes": 26401,
+    "sha256": "3a9f2dda4eb074b08ba6104fc55f0ddfa2e0b00dbe0c70c7d02b1128d6aad5ad"
+  },
+  {
+    "path": "source/crates/holonics/src/ratio/mod.rs",
+    "bytes": 7426,
+    "sha256": "834cdb3a24162aea33a7597807692e9ddc759f422d4602135e00b899511a4b4b"
+  }
+]

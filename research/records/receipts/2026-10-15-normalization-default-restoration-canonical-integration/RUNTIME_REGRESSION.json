@@ -1,0 +1,20 @@
+{
+  "matched_runtime_handoff_sha256": "5e68699f4d2cc4dff64d1745b23d724fc7a8752dbb9889a5a251b4916c92df50",
+  "semantic_full_retained_future_parity": true,
+  "performance_default_accepted": false,
+  "old_ns": 40953148235,
+  "new_ns": 178992088055,
+  "new_minus_old_ns": 138038939820,
+  "primary_separate_ns": 179455269754,
+  "primary8465_durable": true,
+  "next8466_started": false,
+  "same_full_capture_bytes_for_all_three": true,
+  "same_exterior_reading_for_all_three": true,
+  "identical_operand_metadata_groups": 29,
+  "runtime_scope": "one fixed-input serial OLD/NEW pair plus one distinct primary publication; isolated controls are not extra primary arrivals",
+  "capture_bytes_or_raw_output_opened": false,
+  "source_scope": "Exact530source86fdf baseline vs normalized2af, nineRustdeltas; not current workingmode union/device/useful grade",
+  "whole_receipt_sha256": "29521d45209ba5df67fa31b7101343ffbfe46a55a7375445e302c12062812274",
+  "final_bindings_sha256": "5bba99ba85407694169872729c7e8b66a9d26d1547093af92436059c383965e3",
+  "historical_shared_target_cache_qualification": "Preserved; see compiler target-isolation correction, no new claim that old copies were rebuilt in physically separate targets"
+}

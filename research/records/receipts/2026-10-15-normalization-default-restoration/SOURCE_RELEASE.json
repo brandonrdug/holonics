@@ -1,0 +1,79 @@
+{
+  "status": "RELEASED_KNOWN_TESTED_FALLBACK; not a new current-union validation",
+  "from_commit": "1bbea996b4ab4b6faa7ecd973a5eef87d066c3e0",
+  "restored_source_commit": "336d94c455312ec2b495243bd357a7d8c738e261",
+  "restored_full530_manifest_sha256": "86fdf4cc8317a3ac846c91f60b5b38c60736df644283e1b58d52311c89fc3dab",
+  "normalization_full530_manifest_sha256": "2af013fc3191d67972a18de77f064a9176b298febc93ff1dc1b609dea266eebc",
+  "scope": "Reverse exactly nine normalization Rust deltas. Preserve prior integer response, Standing/passive/history, all normalization evidence, all live co-owned work, mode navigation and isolated uncompiled bounded-map-demand-v1. Index-only integration by canonical owner; no working-tree reset.",
+  "source_patch_sha256": "59bddc513a1f3619f0f0822179f1ec6fe3f7efdc5bafe0348e022e8b895b28f0",
+  "atlas_patch_sha256": "0c8af85b0dc5ed43830936a6f959d9a08f0b224caf3bc2a214e6b9f5cda4d6a6",
+  "source_allowlist": [
+    {
+      "path": "crates/holonics/src/hnn/constitution.rs",
+      "before_sha256": "6a4e7158760b1671454b6e77d64ed8a017836a3102c58caa8952572c21afd017",
+      "after_sha256": "a726f56a69d6d85143b722883edb5d859ea0e2bd7bcd49654730932412ca88c3",
+      "after_git_blob": "993660d2c03716780689b107c9ca0ba8ee8690f7"
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/response.rs",
+      "before_sha256": "10a068b68a5d2697440d1194cfbf9af5cb07fd76357a285ad791df0956dc713c",
+      "after_sha256": "47dfabeb46d74333b8a360db83be4d41ca55cf11b463fedf9b429eb0d664e99f",
+      "after_git_blob": "7a8e1481adaed75300eb0c61d293695e8e6566d2"
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/response_arithmetic_tests.rs",
+      "before_sha256": "71d014718e844664239edf19e54b4a191d5b64ee8de144388b43a2fc0e3fbc71",
+      "after_sha256": "de8d9d4e797be4481e208d9c13a2bbcf50913ca4c44517aadda4e7af49c2586b",
+      "after_git_blob": "735693f183d6683128daf2f6d9952728958fc877"
+    },
+    {
+      "path": "crates/holonics/src/hnn/port.rs",
+      "before_sha256": "04d6fca4302d025d2a22ceac8f09694c029f14a09fc750e4cb6461ebbe124525",
+      "after_sha256": "d4d86c97c9a8905823d405de55e5fa94005a98cc89d7a531dca002f5f1339f0c",
+      "after_git_blob": "37d411288fbd9bd0276c0896ff8586cfd8c6c15c"
+    },
+    {
+      "path": "crates/holonics/src/hnn/ratio.rs",
+      "before_sha256": "6e4858dc87e64039770d64d063821ab5e6a39de318531e956049fd972c04fd23",
+      "after_sha256": "4d4c4beb43d87c84b341958ee333417eafb8cdfe92182df27be37abcb26ff22a",
+      "after_git_blob": "5b19497f1a24de57e37a73171b07d54e2eeb5a25"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference.rs",
+      "before_sha256": "10231d8649969c1e3c6e0c24510303c6e32daa5b84795c84fe3b03ddf21b90d0",
+      "after_sha256": "2887f87eb15bd9ef8af991f16b16bb1b79f97092d3b889a72ff87ed058972763",
+      "after_git_blob": "fac051ec4f4550dae277faf2f575562c3aaeaa0c"
+    },
+    {
+      "path": "crates/holonics/src/ratio/canonical.rs",
+      "before_sha256": "65936e69356ac18beffd9824020766364257a51f64e3cdaea173bdc5da11a794",
+      "after_sha256": "e5de4de2305cca7537c82c3b55d7d3e0202b089ef9a4f9da7dff9e0b20b4980e",
+      "after_git_blob": "4ca292fb064071f1f42f51671639a28d17f3ac34"
+    },
+    {
+      "path": "crates/holonics/src/ratio/linear/vector.rs",
+      "before_sha256": "4f2c4e6154abd12a1b7c8728101a365ee092a068d8a615bc82fb1422455baae8",
+      "after_sha256": "3a9f2dda4eb074b08ba6104fc55f0ddfa2e0b00dbe0c70c7d02b1128d6aad5ad",
+      "after_git_blob": "2280148b4ee1d5c8c283f2267b7201e213963829"
+    },
+    {
+      "path": "crates/holonics/src/ratio/mod.rs",
+      "before_sha256": "ce5731784d0f077593b03871ee3a93aaa51ddf1344cba97fa2c04d5a9885476e",
+      "after_sha256": "834cdb3a24162aea33a7597807692e9ddc759f422d4602135e00b899511a4b4b",
+      "after_git_blob": "623d59ea3c77769ee47c51224e9c5aabe9830179"
+    }
+  ],
+  "documentation_allowlist": [
+    "docs/atlas/arithmetic.tsv",
+    "docs/atlas/information.tsv"
+  ],
+  "known_tested_extent": "The exact restored 530 source is the previously accepted integer-response union and the complete OLD8465 controlled arm. No new binary, native job or union grade from this packet.",
+  "matched_receipt_sha256": "29521d45209ba5df67fa31b7101343ffbfe46a55a7375445e302c12062812274",
+  "old_ns": 40953148235,
+  "new_ns": 178992088055,
+  "new_minus_old_ns": 138038939820,
+  "primary8465_durable": true,
+  "full_retained_capture_parity": true,
+  "performance_default_decision": "Restore all nine paths. No selective retention has real same-input performance evidence.",
+  "causality": "The nine-file placement as a whole is causally tied to the serial matched regression. Broad new arbitrary-pair Euclidean GCD and expanded canonical-add routing are source hypotheses for the distribution-dependent cost, not independently ablated sole causes."
+}

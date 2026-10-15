@@ -1,0 +1,43 @@
+{
+  "canonical_parent": "1bbea996b4ab4b6faa7ecd973a5eef87d066c3e0",
+  "restored_source_commit": "336d94c455312ec2b495243bd357a7d8c738e261",
+  "source_manifest_sha256": "86fdf4cc8317a3ac846c91f60b5b38c60736df644283e1b58d52311c89fc3dab",
+  "compiler_inputs": 530,
+  "restored_source_paths_and_SHA256": {
+    "crates/holonics/src/hnn/constitution.rs": "a726f56a69d6d85143b722883edb5d859ea0e2bd7bcd49654730932412ca88c3",
+    "crates/holonics/src/hnn/constitution/response.rs": "47dfabeb46d74333b8a360db83be4d41ca55cf11b463fedf9b429eb0d664e99f",
+    "crates/holonics/src/hnn/constitution/response_arithmetic_tests.rs": "de8d9d4e797be4481e208d9c13a2bbcf50913ca4c44517aadda4e7af49c2586b",
+    "crates/holonics/src/hnn/port.rs": "d4d86c97c9a8905823d405de55e5fa94005a98cc89d7a531dca002f5f1339f0c",
+    "crates/holonics/src/hnn/ratio.rs": "4d4c4beb43d87c84b341958ee333417eafb8cdfe92182df27be37abcb26ff22a",
+    "crates/holonics/src/hnn/reference.rs": "2887f87eb15bd9ef8af991f16b16bb1b79f97092d3b889a72ff87ed058972763",
+    "crates/holonics/src/ratio/canonical.rs": "e5de4de2305cca7537c82c3b55d7d3e0202b089ef9a4f9da7dff9e0b20b4980e",
+    "crates/holonics/src/ratio/linear/vector.rs": "3a9f2dda4eb074b08ba6104fc55f0ddfa2e0b00dbe0c70c7d02b1128d6aad5ad",
+    "crates/holonics/src/ratio/mod.rs": "834cdb3a24162aea33a7597807692e9ddc759f422d4602135e00b899511a4b4b"
+  },
+  "other521_inputs_equal_parent": true,
+  "source_patch_sha256": "59bddc513a1f3619f0f0822179f1ec6fe3f7efdc5bafe0348e022e8b895b28f0",
+  "source_release_sha256": "6a1d622be641303ab24342e0ade5a5e2bc579cec6f74481ee4d2efb5187befe0",
+  "owner_packet_INDEX_sha256": "b024892cf4cd98b0dd83a813212fcdb84328a06d5370a2178f17ac10e10e02ac",
+  "owner_packet_payloads": 16,
+  "exact_atlas_patch_sha256": "0c8af85b0dc5ed43830936a6f959d9a08f0b224caf3bc2a214e6b9f5cda4d6a6",
+  "record_sha256": "27aab71a1bb05b2b1b9e146fd50b93e27bc2d7a36f13e8fa6328ff3326f970e2",
+  "historical_record_preimage_sha256": "0ee47fe1ffdfbfda1d29f87ba712a9c89ed280a6381864d5d3dde0cda98935b3",
+  "matched_runtime_handoff_sha256": "5e68699f4d2cc4dff64d1745b23d724fc7a8752dbb9889a5a251b4916c92df50",
+  "matched_receipt_sha256": "29521d45209ba5df67fa31b7101343ffbfe46a55a7375445e302c12062812274",
+  "final_runtime_bindings_sha256": "5bba99ba85407694169872729c7e8b66a9d26d1547093af92436059c383965e3",
+  "private_runtime_custody": "Runtime owner retains full controls, primary8465 and all pending/final receipts. Integrator verified bound metadata hashes only; no capture/private payload was opened.",
+  "known_tested_faster_source_reuse": true,
+  "new_native_validation_or_primary": false,
+  "normalization_semantic_acceptance_preserved_performance_default_rejected": true,
+  "protected_working_paths": 797,
+  "working_source_and_shared_docs_written": false,
+  "push_newworktree_cleanup": false,
+  "scientific_extent": {
+    "Rust_restored": 9,
+    "Lean": false,
+    "CUDA": false,
+    "PTX": false,
+    "Cargo": false,
+    "tools": false
+  }
+}

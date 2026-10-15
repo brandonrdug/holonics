@@ -1203,18 +1203,10 @@ pub(crate) fn compare_phase_for(
             })
         },
         || -> Result<(Scored, HolonRatio, RatioCovector), HnnError> {
-            let score_cost = crate::hnn::constitution::migration_profile::Span::begin("compare.scored", None);
             let scored = ratio.scored(constitution, &against, targets)?;
-            drop(score_cost);
-            let phase_cost = crate::hnn::constitution::migration_profile::Span::begin("compare.target_phases", None);
             let anchors = target_phases(field, ratio.anchor(), phases.ring(), target)?;
-            drop(phase_cost);
-            let ratio_cost = crate::hnn::constitution::migration_profile::Span::begin("compare.holon_ratio", None);
             let holon = HolonRatio::compare(against.faces.clone(), targets, &anchors)?;
-            drop(ratio_cost);
-            let covector_cost = crate::hnn::constitution::migration_profile::Span::begin("compare.covector", None);
             let covector = holon.covector()?;
-            drop(covector_cost);
             Ok((scored, holon, covector))
         },
     );
