@@ -1,0 +1,16 @@
+
+running 11 tests
+test hnn::reference::consolidation::tests::actual_contact_interval_is_attained_and_closes_before_the_word_is_consumed ... ok
+test hnn::reference::consolidation::tests::actual_storing_contact_is_read_even_when_confidence_policy_holds ... ok
+test hnn::reference::consolidation::tests::foreign_fork_and_resource_refusals_do_not_publish_or_lose_the_comparison ... ok
+test hnn::reference::consolidation::tests::held_missing_effort_keeps_the_same_complete_ordinary_learning ... ok
+test hnn::reference::consolidation::tests::actual_stored_contact_exchanges_its_charging_work_once_under_native_chunking ... ok
+test hnn::reference::consolidation::tests::held_publication_cold_continues_and_cannot_reuse_its_interval ... ok
+test hnn::reference::consolidation::tests::late_motion_cannot_reuse_the_earlier_contact_interval ... ok
+test hnn::reference::consolidation::tests::internal_word_subdivision_keeps_one_observation_and_one_transport ... ok
+test hnn::reference::consolidation::tests::registration_requires_both_actual_receiving_loci ... ok
+test hnn::reference::consolidation::tests::source_donor_confidence_is_formed_by_prior_real_section_reception ... ok
+test hnn::reference::consolidation::tests::prior_real_confidence_transports_once_and_changes_a_later_real_update ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 1647 filtered out; finished in 2.22s
+

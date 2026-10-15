@@ -1,0 +1,114 @@
+   Compiling holonics v0.1.0 (/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/capture-union/candidate-v2/source/crates/holonics)
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `super::*`
+  --> crates/holonics/src/hnn/reference/aeon_continuation.rs:29:9
+   |
+29 |     use super::*;
+   |         ^^^^^^^^
+
+error[E0277]: a value of type `Vec<u64>` cannot be built from an iterator over elements of type `usize`
+    --> crates/holonics/src/hnn/receiving/conditional/enclosure/tests.rs:102:35
+     |
+ 102 |         stations: phases.epochs().collect(),
+     |                                   ^^^^^^^ value of type `Vec<u64>` cannot be built from `std::iter::Iterator<Item=usize>`
+     |
+     = help: the trait `FromIterator<usize>` is not implemented for `Vec<u64>`
+             but trait `FromIterator<u64>` is implemented for it
+     = help: for that trait implementation, expected `u64`, found `usize`
+note: the method call chain might not have had the expected associated types
+    --> crates/holonics/src/hnn/receiving/conditional/enclosure/tests.rs:102:26
+     |
+ 102 |         stations: phases.epochs().collect(),
+     |                   ------ ^^^^^^^^ `Iterator::Item` is `usize` here
+     |                   |
+     |                   this expression has type `&ReceivingPhases`
+note: required by a bound in `std::iter::Iterator::collect`
+    --> /home/b/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/iter/traits/iterator.rs:2015:19
+     |
+2015 |     fn collect<B: FromIterator<Self::Item>>(self) -> B
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Iterator::collect`
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7559:14
+     |
+7559 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8301:51
+     |
+8301 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8412:47
+     |
+8412 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8412:57
+     |
+8412 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `n2`
+   --> crates/holonics/src/hnn/physical/contact/../../../../tests/native_physical_cohort.rs:560:9
+    |
+560 |     let n2 = b.declared_contact_steps(r2).unwrap();
+    |         ^^ help: if this is intentional, prefix it with an underscore: `_n2`
+
+warning: unused variable: `run`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:143:16
+    |
+143 |     let (next, run) = held
+    |                ^^^ help: if this is intentional, prefix it with an underscore: `_run`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:888:9
+    |
+888 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1146:22
+     |
+1146 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3371:52
+     |
+3371 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:589:9
+    |
+589 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:625:38
+    |
+625 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+For more information about this error, try `rustc --explain E0277`.
+warning: `holonics` (lib test) generated 13 warnings
+error: could not compile `holonics` (lib test) due to 1 previous error; 13 warnings emitted

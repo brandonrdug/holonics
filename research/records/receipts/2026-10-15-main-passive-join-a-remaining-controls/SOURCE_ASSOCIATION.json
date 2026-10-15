@@ -1,0 +1,9 @@
+{
+  "source_sha256": "90b9235fad34b59888c2dc79cabc92945b27b82d4e827557797d04fe760eded0",
+  "prior_packet_index_sha256": "3d8a37e924ec567cf72a202fdba5d567cd53938f095b8fd7381677ef52496181",
+  "prior_source_archive": "../2026-10-15-main-passive-join-a-preflight/SOURCE.tar.gz",
+  "binaries": "Seven immutable hash-bound binaries listed in prior BINARY_CUSTODY.json, no rebuild",
+  "completed_prior_controls_repeated": false,
+  "required_gate": "not run",
+  "failed_negative_fixture": "preserved prior test failure; no whole union acceptance"
+}

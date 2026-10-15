@@ -13,6 +13,8 @@ proof-integration gates, and fixes the next bounded nonzero reached-deposit rela
 Claude leads the construction and Epime coordinates and reviews. This plan remains the construction
 order and product gates.
 
+The October 15 [bounded current integration](../../research/records/receipts/2026-10-15-main-passive-bounded-canonical-integration/README.md) closes the declared native Map-release, per-member conditional-read, passive-preservation and durable situated-publication source join. Exact bounded reference-family readings remain distinct from executed-point scores. Migration and subsequent primary continuation stay with the runtime owner; runtime ingress is not a durable prefix checkpoint. The retained Gate and changed-control source association does not promote historical timeouts or grant an all-future, whole-library, GPU, performance or useful-output grade. This receipt changes the position of that bounded join, not the order or product acceptance below.
+
 ## The unified plan (September 28)
 
 [definition; agent-inferred] Brandon, September 28: "tie together all of our plans and designs and then

@@ -1,0 +1,15 @@
+{
+  "unix_ns": 1792050910274484711,
+  "reservation_bytes": 4294967296,
+  "largest_observed_own_peak_KiB": 2848880,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 2,
+  "rayon_threads": 4,
+  "active_compilers": [],
+  "available_bytes": 10855849984
+}

@@ -1,0 +1,20 @@
+{
+  "source_sha256": "f02e81705fbc2791a8f34adf6c59ed51d52c52d42408cfa8a0e40f07ca51dcb2",
+  "explicit_binary_build_ns": 48508901324,
+  "direct_41_controls_ns": 8915662587,
+  "gate_aggregate_timeout_ns": 90014691027,
+  "v8_controller_total_ns": 147657429925,
+  "unfinished_77_docs_ns": 22608175360,
+  "final_partitions_controller_total_ns": 170265605285,
+  "peak_child_KiB": 2294356,
+  "reservation_bytes": 4294967296,
+  "build_test_projection_ns": 290000000000,
+  "remaining_docs_projection_ns": 45000000000,
+  "unit_compile_runtime_partition": "Cargo1 explicit build; direct binaries prevent hidden repeated Cargo compilation in timed test units; Gate docs remainder Cargo2",
+  "preserved_prior_pass": {
+    "source": "452a1264f288ed56d844dab8abccf4f3f05f0523847bf45d11da5a917546fc59",
+    "source_manifest_sha256": "9192284ab486be6a33c7704184e4261a6d5c62aa0b84aa7c48af6f1eb66f9c24",
+    "complete34_and_fullGate77": true,
+    "controller_wall_ns": 145990565317
+  }
+}

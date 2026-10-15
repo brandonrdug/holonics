@@ -1,0 +1,37 @@
+{
+  "athena_precision_stream": {
+    "sha256": "d82a739120aa2ef38c11d07a5a5616cc1cf42f509431af6b5f0bf73f9faa719f",
+    "bytes": 4123040,
+    "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/capture-union/handoff/binaries/athena_precision_stream"
+  },
+  "situated_passage": {
+    "sha256": "c42a403bbcfd216ec5731967176f415cc3d8c67afdb8179f7020b5be8be1a8a9",
+    "bytes": 30577256,
+    "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/capture-union/handoff/binaries/situated_passage"
+  },
+  "reached_mode_construction": {
+    "sha256": "74bd181342e28d8aa20b829b0abb5dda4af9fae387ef7ab820796db642037ccb",
+    "bytes": 31213680,
+    "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/capture-union/handoff/binaries/reached_mode_construction"
+  },
+  "joint_section_return": {
+    "sha256": "94104f2c9c8d49dd352cab3baf02ce6ae68a5311d8c23610599d1447e1727075",
+    "bytes": 30595424,
+    "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/capture-union/handoff/binaries/joint_section_return"
+  },
+  "joint_section_generation": {
+    "sha256": "b2c386966aa9b57a525ac80fa3fd43ba83d2c2e192e81b8aae74e626e91b14ac",
+    "bytes": 31890464,
+    "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/capture-union/handoff/binaries/joint_section_generation"
+  },
+  "joint_stream_checkpoint": {
+    "sha256": "732ec9ae52ba3a9b2f4b27078e48886649dbfa8c4490a1325dad7f3e6e38738c",
+    "bytes": 32161712,
+    "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/capture-union/handoff/binaries/joint_stream_checkpoint"
+  },
+  "holonics": {
+    "sha256": "4742b3b5be1fc56a60b8e27672a09a8b8ee39971221e1f92dd7094765457def1",
+    "bytes": 94375120,
+    "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/capture-union/handoff/binaries/holonics"
+  }
+}

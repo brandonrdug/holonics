@@ -23,6 +23,7 @@ impl MapCodec {
         1+natural(self.mesh.exponent() as usize)+natural(self.rows)+natural(self.columns)
             +u64::from(u64::BITS-self.grain.leading_zeros()).max(1)
     }
+    pub(in crate::hnn::constitution) fn mesh(self)->Lattice {self.mesh}
     fn admits(self,law:&NormalLaw)->bool {
         let half=self.mesh.unit()/integer(2);
         self.grain>0 && self.rows>0 && self.rows%2==0 && self.columns>0
@@ -38,14 +39,29 @@ impl MapCodec {
 /// owner and same deposit clock. Existing default maps use the original law.
 pub(in crate::hnn::constitution) fn deposit_map(carry:&mut Carry,at:&mut BudgetedCarry,
     codec:Option<MapCodec>,entries:&mut [Rat],updates:&[Rat])->Result<(),HnnError> {
-    let Some(codec)=codec else {carry.deposit_all(at,Carrier::Map,entries,updates);return Ok(());};
+    deposit_map_releasing(carry,at,codec,false,entries,updates)
+}
+
+/// The declared bounded mode uses the SAME fine/coarse carry law at its OWN Map mesh.
+/// Exact mode remains available as a distinct declared representation.
+pub(in crate::hnn::constitution) fn deposit_map_releasing(carry:&mut Carry,at:&mut BudgetedCarry,
+    codec:Option<MapCodec>,release:bool,entries:&mut [Rat],updates:&[Rat])->Result<(),HnnError> {
+    let Some(codec)=codec else {
+        if release {return refuse("bounded receiving release has an installed Map decoder");}
+        carry.deposit_all(at,Carrier::Map,entries,updates);return Ok(());
+    };
     let extent=codec.rows.checked_mul(codec.columns).ok_or(HnnError::CountOverflow)?;
     let half=codec.mesh.unit()/integer(2);
     if entries.len()!=extent || updates.len()!=extent
         || entries.iter().any(|x|!codec.mesh.contains(x))
         || carry.0.iter().any(|(&i,r)|i>=extent||r<&(-&half)||r>=&half)
-        || at.staged.iter().any(|((carrier,i),(e,_))|*carrier==Carrier::Map&&(*i>=extent||!e.is_zero())) {
+        || at.staged.iter().any(|((carrier,i),(e,_))|*carrier==Carrier::Map&&(*i>=extent||(!release&&!e.is_zero()))) {
         return refuse("an exact receiving Map update keeps its own complete mesh/carry and same-mode staged coordinates");
+    }
+    if release {
+        codec.mesh.finer(at.precision()).ok_or(HnnError::CountOverflow)?;
+        carry.deposit_all_on(at,codec.mesh,Carrier::Map,entries,updates);
+        return Ok(());
     }
     // All admissions precede writes. A zero update preserves the exact current
     // remainder, as the existing carry law does; no zero-mode deletion occurs.
@@ -242,6 +258,9 @@ impl Constitution {
         if linear.len()!=1 {return refuse("a precision action has one actually reached receiving map");}
         let step=linear[0];let locus=Locus::ReceivingMap(family.ring);let baseline=self.receiving_law(family.ring)
             .ok_or(HnnError::MissingReceivingMap {ring:family.ring})?;
+        if baseline.receiving_release.is_some() {
+            return refuse("an exact priced precision action has no bounded-reference family transport; use the ordinary bounded native response");
+        }
         if !retained.contains(&locus)||family.feature_box.len()!=baseline.map.columns()
             || baseline.map_codec.is_some_and(|c|c.grain!=family.grain)
             || step.samples.len()!=core.faces.logits.len()

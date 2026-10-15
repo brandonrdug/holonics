@@ -26,14 +26,14 @@ pub(crate) use action::PreparedPrecisionAction;
 pub(super) use action::FullPrecisionEndpoint;
 pub(super) use action::FIXED_TAIL;
 pub(super) use action::{adaptive_map, adaptive_map_at, excursion_levels, start_native_map, AdaptiveMap};
-pub(super) use action::{MapCodec,deposit_map,map_on_lattice,write_map_codec,read_map_codec,
+pub(super) use action::{MapCodec,deposit_map,deposit_map_releasing,map_on_lattice,write_map_codec,read_map_codec,
     admit_restored_map_codec,admit_standard_deposit};
 
 fn refuse<T>(reason:&'static str)->Result<T,HnnError> {Err(HnnError::Unadmitted {reason})}
 fn add(total:&mut u64,part:u64)->Result<(),HnnError> {
     *total=total.checked_add(part).ok_or(HnnError::CountOverflow)?;Ok(())
 }
-fn natural(n:usize)->u64 {u64::from(usize::BITS-n.leading_zeros()).max(1)}
+pub(super) fn natural(n:usize)->u64 {u64::from(usize::BITS-n.leading_zeros()).max(1)}
 fn gamma_bits(bits:u64)->Result<u64,HnnError> {
     bits.checked_mul(2).and_then(|n|n.checked_sub(1)).ok_or(HnnError::CountOverflow)
 }

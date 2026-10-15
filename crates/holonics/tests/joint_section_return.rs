@@ -129,10 +129,10 @@ fn an_actual_section_acknowledges_its_prefix_and_cannot_compare_or_replay_it() {
     assert!(!first.complete());
     assert!(first.arrival.as_ref().unwrap().forward.carry_out);
     assert_eq!(resident.moment(&moment).unwrap().cells(), 4);
-    assert!(
-        resident.continuing_state(0).is_err(),
-        "an unfinished return is not an admitted cold save"
-    );
+    let saved=resident.continuing_state(0).unwrap();
+    let mut cold=reference.mount_continued(&field,&Current::at_rest(&field),theta.clone(),&saved).unwrap();
+    assert!(reference.return_section(&mut cold,pending,&actual).is_err(),"old authority is not restored");
+    let cold_pending=reference.read(&cold).unwrap().2.into_iter().find_map(|(handle,_)|match handle {Handle::Pending(id)=>Some(id),_=>None}).unwrap();
     assert!(
         matches!(reference.compare(&mut resident,pending,&actual),Err(HnnError::Unadmitted {reason})
         if reason.contains("completely"))
@@ -169,9 +169,18 @@ fn an_actual_section_acknowledges_its_prefix_and_cannot_compare_or_replay_it() {
         matches!(reference.return_section(&mut resident,pending,&actual),Err(HnnError::Unadmitted {reason})
         if reason.contains("once"))
     );
+    let cold_family=cold.admitted().to_vec();
+    reference.close_aeon(&mut cold,&cold_family).unwrap();
+    let cold_last=reference.return_section(&mut cold,cold_pending,&actual).unwrap();
+    assert_eq!(cold_last.entered,3..4,"cold continuation enters only the unacknowledged suffix");
+    let (cold_staged,cold_comparison)=reference.compare(&mut cold,cold_pending,&actual).unwrap();
     let (staged, comparison) = reference.compare(&mut resident, pending, &actual).unwrap();
     assert_eq!(comparison.forward.faces().faces.len(), 4);
+    assert_eq!(cold_comparison.forward,comparison.forward);
     reference.deposit(&mut resident, staged).unwrap();
+    reference.deposit(&mut cold,cold_staged).unwrap();
+    assert_eq!(cold.current(),resident.current());
+    assert_eq!(cold.constitution(),resident.constitution());
     println!(
         "actual returned classes {:?}; acknowledged ranges {:?}, {:?}; comparison coordinates {}",
         actual.classes_read().collect::<Vec<_>>(),

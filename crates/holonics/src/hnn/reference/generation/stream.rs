@@ -98,6 +98,13 @@ impl Reference {
                     faces,
                     conditional: Vec::new(),
                     raw,
+                    enclosures: conditional::wave_enclosures(
+                        field,
+                        &resident.constitution,
+                        &prepared.current,
+                        slot.ratio.phases(),
+                        &anchors,
+                    )?,
                 },
                 future,
             ))

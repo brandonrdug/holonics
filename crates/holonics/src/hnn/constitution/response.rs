@@ -900,18 +900,19 @@ impl Constitution {
         next.carries.retain(|_, c| !c.0.is_empty());
         let mut released = Vec::new();
         let mut stepped = 0;
-        for (locus, stroke) in strokes {
+        for (locus, stroke) in &strokes {
             if stroke.moved() {
-                next.clocks.insert(locus, stroke.clock());
+                next.clocks.insert(*locus, stroke.clock());
             }
             stepped += stroke.stepped();
             released.extend(
                 stroke
                     .released()
                     .into_iter()
-                    .map(|(c, i, r)| (locus, c, i, r)),
+                    .map(|(c, i, r)| (*locus, c, i, r)),
             );
         }
+        next.finalize_receiving_releases(&strokes)?;
         next.commit = self.commit.checked_add(1).ok_or(HnnError::CountOverflow)?;
         next.storage_product = &self.storage_product * (Rat::one() + &growth);
         let bits = next.bits_within(retained);

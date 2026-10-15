@@ -1,0 +1,46 @@
+{
+  "atlas": {
+    "frozen": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v5/documentation/ATLAS_ROWS.tsv",
+    "keys": [
+      "hnn.continuing-resonator-construction",
+      "hnn.durable-publication-current",
+      "hnn.native-receiving-map-release",
+      "hnn.situated-actual-return"
+    ],
+    "mode": "ONLY four keyed rows; preserve every other live/coowned row",
+    "path": "docs/atlas/objects.tsv",
+    "sha256": "367a1a11bd84658b8994c50e3ac4b58b98ac14a2b1dd8a2254a68f20ba62064c"
+  },
+  "new_receipt_directory": "research/records/receipts/2026-10-15-main-passive-bounded-current-union",
+  "no_git_by_producer": true,
+  "record_index": {
+    "frozen": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v5/documentation/RECORD_INDEX_ROUTES.md",
+    "mode": "ONLY three exact route paragraphs; preserve every other route",
+    "path": "research/records/README.md",
+    "sha256": "f72234103e070a5997f8248ca9ef647e5d316496a04405f0530fbcc6d3f338e2"
+  },
+  "records": {
+    "research/records/2026-10-15_THE_RECEIVING_MAP_RELEASE_FOLLOWS_ITS_ACTUAL_PRIOR_AND_DECODER.md": {
+      "bytes": 9942,
+      "git_blob": "c618030b51fdd2af92444349cbec82bdafa80857",
+      "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v5/documentation/files/research/records/2026-10-15_THE_RECEIVING_MAP_RELEASE_FOLLOWS_ITS_ACTUAL_PRIOR_AND_DECODER.md",
+      "scope": "Whole new dated record; mathematical definitions/formal obligations retained, terminal source/validation scope reconciled",
+      "sha256": "517b76b6bc588429e246a3fcf0de3e878a8f842f3a5fd675b629cab89f58ece4"
+    },
+    "research/records/2026-10-15_THE_SHARED_CUDA_PUBLICATION_NEEDS_A_DURABLE_CURRENT_BEFORE_ACK.md": {
+      "bytes": 22359,
+      "git_blob": "66e4fed911eaaec434281ae3d724929b6cc1155a",
+      "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v5/documentation/files/research/records/2026-10-15_THE_SHARED_CUDA_PUBLICATION_NEEDS_A_DURABLE_CURRENT_BEFORE_ACK.md",
+      "scope": "Whole new dated record; mathematical definitions/formal obligations retained, terminal source/validation scope reconciled",
+      "sha256": "bb40f73985d0c2422935f53559d37c22fdd8329a5b8262b9d1c37a01f3464f4e"
+    },
+    "research/records/2026-10-15_THE_SITUATED_RELEASE_MEETS_ITS_ACTUAL_RETURN_BEFORE_THE_NEXT_SECTION.md": {
+      "bytes": 7835,
+      "git_blob": "2ba28f804421bca761bf29c8a4f85a8f5a31c24e",
+      "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v5/documentation/files/research/records/2026-10-15_THE_SITUATED_RELEASE_MEETS_ITS_ACTUAL_RETURN_BEFORE_THE_NEXT_SECTION.md",
+      "scope": "Whole new dated record; mathematical definitions/formal obligations retained, terminal source/validation scope reconciled",
+      "sha256": "c2138177a470e1331a8448feb64adfa6dbdb4a3d8e9bf36a6bceab78dbb6ca2e"
+    }
+  },
+  "source_release_sha256": "55670afabc2e475a8123b38eb7d57c79ab7185369aa7a69e34d00c795da26e93"
+}

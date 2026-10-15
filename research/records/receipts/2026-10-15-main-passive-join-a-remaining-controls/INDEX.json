@@ -1,0 +1,127 @@
+{
+  "files": {
+    "EXECUTED_HARNESS.py": {
+      "bytes": 3352,
+      "sha256": "fea787579b33fc76afb928f703e75570c8675dae736b67b38887b8c9d8978acf"
+    },
+    "PLAN.json": {
+      "bytes": 3320,
+      "sha256": "9b40a668455ca2e403fc447b15ee3a4cc4e9fa6ce5c228af37f6a7ceaf6cfe6b"
+    },
+    "PROGRESS.json": {
+      "bytes": 4817,
+      "sha256": "003f697c5cedd4c9f2bda69206eaa6280127abe153ebd8853f6ec83e540129ec"
+    },
+    "README.md": {
+      "bytes": 1184,
+      "sha256": "db46720ac22d11a5ed2afe78e0f0d49e41ae47a30aae236954156554847cf15a"
+    },
+    "REMAINING_CONTROLLER.log": {
+      "bytes": 9276,
+      "sha256": "00812edcd49436c591b4610f3dcd63dc172bde7a008828d885e992f015dbea3e"
+    },
+    "REMAINING_LAUNCH.json": {
+      "bytes": 223,
+      "sha256": "1c0d118bc6078adeaca30ec5347883d9d2299bb787650684e9e2f14713993a32"
+    },
+    "RESULT.json": {
+      "bytes": 5686,
+      "sha256": "16108fafa9c522f684336819d9bfb3f7710d065955b8b8a3229275ed35ea44d9"
+    },
+    "SELECTED_CONTROLS_SUMMARY.json": {
+      "bytes": 633,
+      "sha256": "5d3f232c07fd3b06a0b8099a05bfd6a86ad1083028f9abd3410152a868855921"
+    },
+    "SOURCE_ASSOCIATION.json": {
+      "bytes": 541,
+      "sha256": "0f8574e63f6f1ef08584390031391f510e9c3eedecf1763c41cbbc262aed280b"
+    },
+    "adaptive.log": {
+      "bytes": 1116,
+      "sha256": "cf2e0ce9c0b009fe2fa84e063c7171ee8e8a5b1f9c728f35314e2a4d697fd24b"
+    },
+    "capture.log": {
+      "bytes": 677,
+      "sha256": "183e565e415ab670a7ce3ea1d2eaae6eae247b56bc7eadbe606e8e721cab3cd3"
+    },
+    "checkpoint.log": {
+      "bytes": 473,
+      "sha256": "35aa6fa3ba3edc0d500ecc15797dac2470072dfb9a974e9679cdad6e56488927"
+    },
+    "cold_receiving.log": {
+      "bytes": 600,
+      "sha256": "19538b1a6199199d4a3577314c37f3b88230f731180c044cb5e17f7dcc95b441"
+    },
+    "consolidating_staged.log": {
+      "bytes": 227,
+      "sha256": "99fc2a4a8d9e6e49eab645848aa6756c1dd8c66f1ec8bb99f53066675edb6e9f"
+    },
+    "construction_pending_staged.log": {
+      "bytes": 207,
+      "sha256": "4c501f96f103b38fb1c1206b1090fb789555d5fe988bbfcab45e3557a97dfccb"
+    },
+    "generated_checkpoint.log": {
+      "bytes": 212,
+      "sha256": "5ad6c468f4bef86fe34d3213de5d2eb1d8cf3ce90b0dd638862da5b66ddf2196"
+    },
+    "interval.log": {
+      "bytes": 1491,
+      "sha256": "62f2e2ea499303b746caf5fcf2dcf42a7c4150352f149380ef0b7de09c0bb30f"
+    },
+    "joint_action_staged.log": {
+      "bytes": 187,
+      "sha256": "0a5ba4ae1d723ff84b81d550a4ce6efdd57b8888d1d0c6238f456ad142903ad0"
+    },
+    "joint_emission_pending.log": {
+      "bytes": 203,
+      "sha256": "a835e73eb6c900a29859a367a937536d9084914f74730c56b99f19d9e6159024"
+    },
+    "map_carry.log": {
+      "bytes": 608,
+      "sha256": "28abc4cb6f6e4494a74d62dff4bff59bf678a07589c171e915f03e66295a019f"
+    },
+    "native_consolidation.log": {
+      "bytes": 2561,
+      "sha256": "8e842992b3a3423401efbab152f10da0e8372f67367ea57670e0eec8b77892fa"
+    },
+    "native_family_enclosures.log": {
+      "bytes": 247,
+      "sha256": "5a750c3a042d6e066bde0f5871f53f4913702a7c119fedb343ae1980393bcc24"
+    },
+    "ordinary_response.log": {
+      "bytes": 1214,
+      "sha256": "e634704e6352c82bd62efa31e75c7c6cd6fc1b70b2fba5a1da85c3ab4d7f0290"
+    },
+    "partial_return_cold.log": {
+      "bytes": 198,
+      "sha256": "2237310617475672e2002f71a5fa668ca33e390d997f625ec1d85173592a0975"
+    },
+    "passive_capture.log": {
+      "bytes": 223,
+      "sha256": "4af2b39ed6b595f8f0d3563f38395006b9d30884e1c9093de5f670270572e130"
+    },
+    "passive_original.log": {
+      "bytes": 195,
+      "sha256": "b7bb862adc8f7e852ca9a4e9f7e0af66203249ffa8383127bd3b3e138956dfa8"
+    },
+    "prior_carry.log": {
+      "bytes": 1291,
+      "sha256": "3f2b15ad18b4f141763238826481a1d46214926581a6635a4565f727962a1254"
+    },
+    "recorded_pending.log": {
+      "bytes": 211,
+      "sha256": "b736364f83fe818ea2e53368f0d35ca501e244de91275ecba53208a5ad40dffe"
+    },
+    "reference_consolidation.log": {
+      "bytes": 1387,
+      "sha256": "ddfed1e1109e4df27b3d67edf5c5a4d7cbd213b998e45f950e715de5aa1d2921"
+    },
+    "situated.log": {
+      "bytes": 521,
+      "sha256": "20568001d78373930575fd110b00eed3fc90cfafefc029190c92820918364498"
+    }
+  },
+  "remaining_selected_complete": true,
+  "source_sha256": "90b9235fad34b59888c2dc79cabc92945b27b82d4e827557797d04fe760eded0",
+  "whole_union_acceptance": false
+}

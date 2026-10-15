@@ -1,0 +1,6 @@
+from pathlib import Path
+import json,shutil,hashlib,time
+p=Path(__file__).resolve().parent;old=p/'candidate-v3';run=p/'candidate-v5';root=Path.cwd();assert not run.exists();run.mkdir();shutil.copytree(old/'source',run/'source');manifest=json.loads((old/'SOURCE.json').read_text())
+name='crates/holonics/src/hnn/reference/capture/tests.rs';data=(root/name).read_bytes();(run/'source'/name).write_bytes(data);manifest[name]=hashlib.sha256(data).hexdigest();(run/'SOURCE.json').write_text(json.dumps(manifest,indent=2,sort_keys=True)+'\n')
+pre=json.loads((old/'PREFLIGHT.json').read_text());pre['source_sha256']=hashlib.sha256((run/'SOURCE.json').read_bytes()).hexdigest();pre['modules'][name]=manifest[name];pre['source_recipe']='Immutable fully-compiling V3 source9e7c6171 +ONLY capture test native-refine fixture correction. Newer live JoinA native storage edits deliberately excluded, preserved for later integration; do not call V4 midwrite a numerical law failure.';(run/'PREFLIGHT.json').write_text(json.dumps(pre,indent=2)+'\n')
+admission=json.loads((old/'ADMISSION.json').read_text());admission['preceding_job_terminal']=True;admission['unix_ns']=time.time_ns();admission['source_recipe']=pre['source_recipe'];(run/'ADMISSION.json').write_text(json.dumps(admission,indent=2)+'\n');print(pre['source_sha256'])

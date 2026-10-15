@@ -1,0 +1,2905 @@
+{
+  "complete": true,
+  "declared_edges": [
+    {
+      "owner": "crates/holonics-cuda/build.rs",
+      "include": "crates/holonics-cuda/build.rs"
+    },
+    {
+      "owner": "crates/holonics-cuda/examples/athena_precision_stream_cuda.rs",
+      "module": "native_consumer",
+      "inputs": [
+        "crates/holonics/examples/athena_precision_stream.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/examples/athena_precision_stream_gram_profile.rs",
+      "module": "native_consumer",
+      "inputs": [
+        "crates/holonics/examples/athena_precision_stream.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/bin/mount-smoke.rs",
+      "include": "accelerators/cuda-smoke/mount_smoke_kernel.ptx"
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/conditional_columns.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/conditional_columns/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/conditional_columns.rs",
+      "module": "native_tests",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/conditional_columns.rs",
+      "module": "native",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/conditional_columns/native.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/conditional_columns.rs",
+      "module": "physical",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+      "module": "cohort",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort.rs",
+      "module": "stations",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort/stations.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort/stations.rs",
+      "module": "fixture",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort/stations/fixture.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+      "module": "law",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+      "module": "resident",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+      "module": "station",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/conditional_columns/physical/station.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/conditional_columns/physical/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+      "module": "host_tests",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/conditional_columns/physical/host_tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/execute.rs",
+      "module": "regions_tests",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/execute_regions_tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/learner.rs",
+      "module": "chart",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/learner/chart.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/learner.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/learner/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/mod.rs",
+      "module": "card",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/card.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/mod.rs",
+      "module": "conditional_columns",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/conditional_columns.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/mod.rs",
+      "module": "carry",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/carry.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/mod.rs",
+      "module": "dyadic",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/dyadic.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/mod.rs",
+      "module": "execute",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/execute.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/mod.rs",
+      "module": "lattice",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/lattice.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/mod.rs",
+      "module": "learner",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/learner.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/mod.rs",
+      "module": "moment",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/moment.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/mod.rs",
+      "module": "port",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/port.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/mod.rs",
+      "module": "publication",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/publication.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/mod.rs",
+      "module": "readout",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/readout.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/mod.rs",
+      "module": "store",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/store.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/mod.rs",
+      "module": "tree",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/tree.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/mod.rs",
+      "module": "word",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/word.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/mod.rs",
+      "module": "physics_tests",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/physics_tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/mod.rs",
+      "module": "port_tests",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/port_tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/mod.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/mod.rs",
+      "module": "word_tests",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/word_tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/lib.rs",
+      "module": "cuda",
+      "inputs": [
+        "crates/holonics-cuda/src/cuda.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/lib.rs",
+      "module": "ffi",
+      "inputs": [
+        "crates/holonics-cuda/src/ffi.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/lib.rs",
+      "module": "hnn",
+      "inputs": [
+        "crates/holonics-cuda/src/hnn/mod.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/examples/acoustic_release.rs",
+      "module": "d1",
+      "inputs": [
+        "crates/holonics/examples/d1/mod.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/examples/athena_precision_stream.rs",
+      "module": "declared_field",
+      "inputs": [
+        "crates/holonics/examples/athena_precision_stream/field.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/examples/athena_precision_stream.rs",
+      "module": "construction_checkpoint",
+      "inputs": [
+        "crates/holonics/examples/athena_precision_stream/construction_checkpoint.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/examples/athena_precision_stream.rs",
+      "module": "atomic_checkpoint",
+      "inputs": [
+        "crates/holonics/examples/athena_precision_stream/atomic_checkpoint.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/examples/athena_precision_stream.rs",
+      "module": "situated_receipts",
+      "inputs": [
+        "crates/holonics/examples/athena_precision_stream/situated.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/examples/bank_kernel.rs",
+      "module": "d1",
+      "inputs": [
+        "crates/holonics/examples/d1/mod.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/aeon/mod.rs",
+      "module": "epoch",
+      "inputs": [
+        "crates/holonics/src/aeon/epoch.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/aeon/mod.rs",
+      "module": "first_law",
+      "inputs": [
+        "crates/holonics/src/aeon/first_law.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/aeon/mod.rs",
+      "module": "groupoid",
+      "inputs": [
+        "crates/holonics/src/aeon/groupoid.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/aeon/mod.rs",
+      "module": "hodge",
+      "inputs": [
+        "crates/holonics/src/aeon/hodge.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/aeon/mod.rs",
+      "module": "join",
+      "inputs": [
+        "crates/holonics/src/aeon/join.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/aeon/mod.rs",
+      "module": "lock",
+      "inputs": [
+        "crates/holonics/src/aeon/lock.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/aeon/mod.rs",
+      "module": "production",
+      "inputs": [
+        "crates/holonics/src/aeon/production.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/aeon/mod.rs",
+      "module": "reading",
+      "inputs": [
+        "crates/holonics/src/aeon/reading.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/cost.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/compression/cost/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/keys.rs",
+      "module": "duplex",
+      "inputs": [
+        "crates/holonics/src/compression/keys/duplex.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/keys.rs",
+      "module": "edges",
+      "inputs": [
+        "crates/holonics/src/compression/keys/edges.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/keys.rs",
+      "module": "frames",
+      "inputs": [
+        "crates/holonics/src/compression/keys/frames.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/keys.rs",
+      "module": "local",
+      "inputs": [
+        "crates/holonics/src/compression/keys/local.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/keys.rs",
+      "module": "repair",
+      "inputs": [
+        "crates/holonics/src/compression/keys/repair.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/keys.rs",
+      "module": "transport",
+      "inputs": [
+        "crates/holonics/src/compression/keys/transport.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/keys.rs",
+      "module": "turns",
+      "inputs": [
+        "crates/holonics/src/compression/keys/turns.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/keys.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/compression/keys/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/keys/duplex.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/compression/keys/duplex/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/keys/local.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/compression/keys/local/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/keys/repair.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/compression/keys/repair/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/keys/transport.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/compression/keys/transport/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/landmark.rs",
+      "module": "context",
+      "inputs": [
+        "crates/holonics/src/compression/landmark/context.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/landmark.rs",
+      "module": "mobius",
+      "inputs": [
+        "crates/holonics/src/compression/landmark/mobius.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/landmark.rs",
+      "module": "quadratic",
+      "inputs": [
+        "crates/holonics/src/compression/landmark/quadratic.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/landmark.rs",
+      "module": "site",
+      "inputs": [
+        "crates/holonics/src/compression/landmark/site.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/landmark/context.rs",
+      "module": "baseline",
+      "inputs": [
+        "crates/holonics/src/compression/landmark/context/baseline.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/landmark/context.rs",
+      "module": "sections",
+      "inputs": [
+        "crates/holonics/src/compression/landmark/context/sections.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/landmark/context.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/compression/landmark/context/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/landmark/context/tests.rs",
+      "module": "full",
+      "inputs": [
+        "crates/holonics/src/compression/landmark/context/tests/full.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/mod.rs",
+      "module": "cost",
+      "inputs": [
+        "crates/holonics/src/compression/cost.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/mod.rs",
+      "module": "keys",
+      "inputs": [
+        "crates/holonics/src/compression/keys.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/mod.rs",
+      "module": "landmark",
+      "inputs": [
+        "crates/holonics/src/compression/landmark.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/compression/mod.rs",
+      "module": "resonance",
+      "inputs": [
+        "crates/holonics/src/compression/resonance.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/geometry/mod.rs",
+      "module": "complex",
+      "inputs": [
+        "crates/holonics/src/geometry/complex.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/geometry/mod.rs",
+      "module": "exact",
+      "inputs": [
+        "crates/holonics/src/geometry/exact.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/geometry/mod.rs",
+      "module": "motion",
+      "inputs": [
+        "crates/holonics/src/geometry/motion.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/geometry/mod.rs",
+      "module": "screw",
+      "inputs": [
+        "crates/holonics/src/geometry/screw.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/geometry/mod.rs",
+      "module": "swing",
+      "inputs": [
+        "crates/holonics/src/geometry/swing.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/geometry/mod.rs",
+      "module": "winding",
+      "inputs": [
+        "crates/holonics/src/geometry/winding.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/geometry/winding.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/geometry/winding/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/constitution.rs",
+      "module": "coarsening",
+      "inputs": [
+        "crates/holonics/src/hnn/constitution/coarsening.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/constitution.rs",
+      "module": "consolidation",
+      "inputs": [
+        "crates/holonics/src/hnn/constitution/consolidation.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/constitution.rs",
+      "module": "response",
+      "inputs": [
+        "crates/holonics/src/hnn/constitution/response.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/constitution.rs",
+      "module": "chart_precision",
+      "inputs": [
+        "crates/holonics/src/hnn/constitution/chart_precision.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/constitution.rs",
+      "module": "gram_frame_tests",
+      "inputs": [
+        "crates/holonics/src/hnn/constitution/gram_frame_tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/constitution/coarsening.rs",
+      "module": "action",
+      "inputs": [
+        "crates/holonics/src/hnn/constitution/coarsening/action.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/constitution/coarsening/action.rs",
+      "module": "full",
+      "inputs": [
+        "crates/holonics/src/hnn/constitution/coarsening/action/full.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/constitution/coarsening/action.rs",
+      "module": "adaptive",
+      "inputs": [
+        "crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/constitution/consolidation.rs",
+      "module": "contact_interval",
+      "inputs": [
+        "crates/holonics/src/hnn/constitution/consolidation/contact_interval.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/constitution/consolidation.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/hnn/constitution/consolidation/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/constitution/response.rs",
+      "module": "realization",
+      "inputs": [
+        "crates/holonics/src/hnn/constitution/response/realization.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/encoding.rs",
+      "module": "passage",
+      "inputs": [
+        "crates/holonics/src/hnn/encoding/passage.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "chart",
+      "inputs": [
+        "crates/holonics/src/hnn/chart.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "constitution",
+      "inputs": [
+        "crates/holonics/src/hnn/constitution.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "contact",
+      "inputs": [
+        "crates/holonics/src/hnn/contact.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "dynamic_section",
+      "inputs": [
+        "crates/holonics/src/hnn/dynamic_section.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "encoding",
+      "inputs": [
+        "crates/holonics/src/hnn/encoding.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "executed",
+      "inputs": [
+        "crates/holonics/src/hnn/executed.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "field",
+      "inputs": [
+        "crates/holonics/src/hnn/field.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "keys",
+      "inputs": [
+        "crates/holonics/src/hnn/keys.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "moment",
+      "inputs": [
+        "crates/holonics/src/hnn/moment.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "paired",
+      "inputs": [
+        "crates/holonics/src/hnn/paired.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "pending",
+      "inputs": [
+        "crates/holonics/src/hnn/pending.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "phase_family",
+      "inputs": [
+        "crates/holonics/src/hnn/phase_family.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "port",
+      "inputs": [
+        "crates/holonics/src/hnn/port.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "prediction",
+      "inputs": [
+        "crates/holonics/src/hnn/prediction.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "physical",
+      "inputs": [
+        "crates/holonics/src/hnn/physical.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "propagation",
+      "inputs": [
+        "crates/holonics/src/hnn/propagation.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "ratio",
+      "inputs": [
+        "crates/holonics/src/hnn/ratio.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "realization",
+      "inputs": [
+        "crates/holonics/src/hnn/realization.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "receiving",
+      "inputs": [
+        "crates/holonics/src/hnn/receiving.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "reference",
+      "inputs": [
+        "crates/holonics/src/hnn/reference.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "retention",
+      "inputs": [
+        "crates/holonics/src/hnn/retention.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "state_text",
+      "inputs": [
+        "crates/holonics/src/hnn/state_text.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "ring",
+      "inputs": [
+        "crates/holonics/src/hnn/ring.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "section_lock",
+      "inputs": [
+        "crates/holonics/src/hnn/section_lock.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "wave",
+      "inputs": [
+        "crates/holonics/src/hnn/wave.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "word",
+      "inputs": [
+        "crates/holonics/src/hnn/word.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/mod.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/mod.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/paired.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/hnn/paired/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/physical.rs",
+      "module": "communication",
+      "inputs": [
+        "crates/holonics/src/hnn/physical/communication.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/physical.rs",
+      "module": "contact",
+      "inputs": [
+        "crates/holonics/src/hnn/physical/contact.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/physical.rs",
+      "module": "action",
+      "inputs": [
+        "crates/holonics/src/hnn/physical/action.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/physical/action.rs",
+      "module": "cycle",
+      "inputs": [
+        "crates/holonics/src/hnn/physical/action/cycle.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/physical/action.rs",
+      "module": "model",
+      "inputs": [
+        "crates/holonics/src/hnn/physical/action/model.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/physical/action.rs",
+      "module": "recorded",
+      "inputs": [
+        "crates/holonics/src/hnn/physical/action/recorded.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/physical/action.rs",
+      "module": "world",
+      "inputs": [
+        "crates/holonics/src/hnn/physical/action/world.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/physical/action/model.rs",
+      "module": "probe",
+      "inputs": [
+        "crates/holonics/src/hnn/physical/action/model/probe.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/physical/action/recorded.rs",
+      "module": "coupled",
+      "inputs": [
+        "crates/holonics/src/hnn/physical/action/recorded/coupled.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/physical/action/world.rs",
+      "module": "tangent",
+      "inputs": [
+        "crates/holonics/src/hnn/physical/action/world/tangent.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/physical/action/world.rs",
+      "module": "future",
+      "inputs": [
+        "crates/holonics/src/hnn/physical/action/world/future.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/physical/contact.rs",
+      "module": "cohort",
+      "inputs": [
+        "crates/holonics/src/hnn/physical/contact/cohort.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/physical/contact/cohort.rs",
+      "include": "crates/holonics/tests/native_physical_cohort.rs"
+    },
+    {
+      "owner": "crates/holonics/src/hnn/prediction.rs",
+      "module": "charted",
+      "inputs": [
+        "crates/holonics/src/hnn/prediction/charted.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/prediction/charted.rs",
+      "module": "linear_radius",
+      "inputs": [
+        "crates/holonics/src/hnn/prediction/charted/linear_radius.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/propagation.rs",
+      "module": "law",
+      "inputs": [
+        "crates/holonics/src/hnn/propagation/law.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/receiving.rs",
+      "module": "declaration",
+      "inputs": [
+        "crates/holonics/src/hnn/receiving/declaration.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/receiving.rs",
+      "module": "conditional",
+      "inputs": [
+        "crates/holonics/src/hnn/receiving/conditional.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/receiving.rs",
+      "module": "face_enclosure_tests",
+      "inputs": [
+        "crates/holonics/src/hnn/receiving/face_enclosure_tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/receiving/conditional.rs",
+      "module": "enclosure",
+      "inputs": [
+        "crates/holonics/src/hnn/receiving/conditional/enclosure.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/receiving/conditional.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/hnn/receiving/conditional/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/receiving/conditional/enclosure.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/hnn/receiving/conditional/enclosure/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "continuation",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/continuation.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "passage",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/passage.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "capture",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/capture.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "interaction",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/interaction.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "ingress",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/ingress.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "arrived",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/arrived.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "consequence",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/consequence.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "section",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/section.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "generation",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/generation.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "situated",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/situated.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "section_binding",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/section_binding.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "source_relation",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/source_relation.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "mutual",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/mutual.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "local_response",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/local_response.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "observation",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/observation.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "consolidation",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/consolidation.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "folding",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/folding.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "aeon_continuation",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/aeon_continuation.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "construction",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/construction.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "mode_birth",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/mode_birth.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference.rs",
+      "module": "precision",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/precision.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference/capture.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/capture/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference/folding.rs",
+      "module": "admission",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/folding/admission.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference/folding.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/folding/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference/generation.rs",
+      "module": "conditional",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/generation/conditional.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference/generation.rs",
+      "module": "stream",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/generation/stream.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference/generation/stream.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/generation/stream/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference/generation/stream/tests.rs",
+      "include": "docs/THE_MACHINE.md"
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference/generation/stream/tests.rs",
+      "include": "docs/THE_MACHINE.md"
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference/interaction.rs",
+      "module": "publication",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/interaction/publication.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference/interaction.rs",
+      "module": "cohort",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/interaction/cohort.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference/local_response.rs",
+      "module": "receiving_mesh_admission",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/local_response/receiving_mesh_admission.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference/mutual.rs",
+      "module": "recorded",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/mutual/recorded.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/reference/passage.rs",
+      "module": "handles",
+      "inputs": [
+        "crates/holonics/src/hnn/reference/passage/handles.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "chart",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/chart.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "constitution",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/constitution.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "contact_residual",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/contact_residual.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "encoding",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/encoding.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "enforcement",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/enforcement.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "executed",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/executed.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "field",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/field.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "finite_decrease",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/finite_decrease.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "floquet",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/floquet.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "forgetting",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/forgetting.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "globe_port",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/globe_port.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "guards",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/guards.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "keys",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/keys.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "lattice_kernel",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/lattice_kernel.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "learning",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/learning.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "loaded_scalar",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/loaded_scalar.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "material_tangent",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/material_tangent.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "merge",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/merge.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "moment",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/moment.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "pending",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/pending.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "prior_carry",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/prior_carry.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "physics",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/physics.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "physical",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/physical.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "physical_charted",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/physical_charted.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "physical_communication",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/physical_communication.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "port",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/port.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "prediction",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/prediction.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "propagation",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/propagation.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "ratio",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/ratio.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "rebase_boundary",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/rebase_boundary.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "receiving",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/receiving.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "region_moment",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/region_moment.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "map_carry",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/map_carry.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "news_face",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/news_face.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "recording",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/recording.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "reference",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/reference.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "target_face",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/target_face.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "resonator_deposit",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/resonator_deposit.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "retention",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/retention.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "strands",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/strands.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "support",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/support.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "wave_digital",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/wave_digital.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "word",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/word.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "source_scope",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/source_scope.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/mod.rs",
+      "module": "recorded_restart",
+      "inputs": [
+        "crates/holonics/src/hnn/tests/recorded_restart.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/tests/physical.rs",
+      "include": "research/records/receipts/source-observer-20261007/affine-witness.tsv"
+    },
+    {
+      "owner": "crates/holonics/src/hnn/wave.rs",
+      "module": "input",
+      "inputs": [
+        "crates/holonics/src/hnn/wave/input.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/wave.rs",
+      "module": "target",
+      "inputs": [
+        "crates/holonics/src/hnn/wave/target.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word.rs",
+      "module": "continuation",
+      "inputs": [
+        "crates/holonics/src/hnn/word/continuation.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word.rs",
+      "module": "kept",
+      "inputs": [
+        "crates/holonics/src/hnn/word/kept.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word.rs",
+      "module": "finite_gain",
+      "inputs": [
+        "crates/holonics/src/hnn/word/finite_gain.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word.rs",
+      "module": "work",
+      "inputs": [
+        "crates/holonics/src/hnn/word/work.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word.rs",
+      "module": "variation",
+      "inputs": [
+        "crates/holonics/src/hnn/word/variation.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word.rs",
+      "module": "action",
+      "inputs": [
+        "crates/holonics/src/hnn/word/action.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word.rs",
+      "module": "realization",
+      "inputs": [
+        "crates/holonics/src/hnn/word/realization.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word.rs",
+      "module": "feedback",
+      "inputs": [
+        "crates/holonics/src/hnn/word/feedback.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word.rs",
+      "module": "action_return",
+      "inputs": [
+        "crates/holonics/src/hnn/word/action_return.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word.rs",
+      "module": "world_boundary",
+      "inputs": [
+        "crates/holonics/src/hnn/word/world_boundary.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word.rs",
+      "module": "recording",
+      "inputs": [
+        "crates/holonics/src/hnn/word/recording.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word/variation.rs",
+      "module": "gain",
+      "inputs": [
+        "crates/holonics/src/hnn/word/variation/gain.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word/variation.rs",
+      "module": "integral",
+      "inputs": [
+        "crates/holonics/src/hnn/word/variation/integral.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word/variation.rs",
+      "module": "rebase",
+      "inputs": [
+        "crates/holonics/src/hnn/word/variation/rebase.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word/variation.rs",
+      "module": "cohort",
+      "inputs": [
+        "crates/holonics/src/hnn/word/variation/cohort.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word/variation.rs",
+      "module": "coupled",
+      "inputs": [
+        "crates/holonics/src/hnn/word/variation/coupled.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word/variation.rs",
+      "module": "region",
+      "inputs": [
+        "crates/holonics/src/hnn/word/variation/region.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word/variation.rs",
+      "module": "ring",
+      "inputs": [
+        "crates/holonics/src/hnn/word/variation/ring.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word/variation/coupled.rs",
+      "module": "station",
+      "inputs": [
+        "crates/holonics/src/hnn/word/variation/coupled/station.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word/variation/gain.rs",
+      "module": "section",
+      "inputs": [
+        "crates/holonics/src/hnn/word/variation/gain/section.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word/variation/gain.rs",
+      "module": "cohort",
+      "inputs": [
+        "crates/holonics/src/hnn/word/variation/gain/cohort.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word/variation/gain.rs",
+      "module": "coupled",
+      "inputs": [
+        "crates/holonics/src/hnn/word/variation/gain/coupled.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/hnn/word/variation/integral.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/hnn/word/variation/integral/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holarchy/mod.rs",
+      "module": "gluing",
+      "inputs": [
+        "crates/holonics/src/holarchy/gluing.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holarchy/mod.rs",
+      "module": "terrain",
+      "inputs": [
+        "crates/holonics/src/holarchy/terrain/mod.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holarchy/mod.rs",
+      "module": "view",
+      "inputs": [
+        "crates/holonics/src/holarchy/view.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holarchy/mod.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/holarchy/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holarchy/terrain/mod.rs",
+      "module": "chase",
+      "inputs": [
+        "crates/holonics/src/holarchy/terrain/chase.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holarchy/terrain/mod.rs",
+      "module": "crib",
+      "inputs": [
+        "crates/holonics/src/holarchy/terrain/crib.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holarchy/terrain/mod.rs",
+      "module": "known",
+      "inputs": [
+        "crates/holonics/src/holarchy/terrain/known.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holarchy/terrain/mod.rs",
+      "module": "moire",
+      "inputs": [
+        "crates/holonics/src/holarchy/terrain/moire.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holarchy/terrain/mod.rs",
+      "module": "pursuit",
+      "inputs": [
+        "crates/holonics/src/holarchy/terrain/pursuit.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holarchy/terrain/mod.rs",
+      "module": "sensing",
+      "inputs": [
+        "crates/holonics/src/holarchy/terrain/sensing.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holarchy/terrain/mod.rs",
+      "module": "source",
+      "inputs": [
+        "crates/holonics/src/holarchy/terrain/source.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holarchy/terrain/mod.rs",
+      "module": "switching",
+      "inputs": [
+        "crates/holonics/src/holarchy/terrain/switching.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holarchy/terrain/mod.rs",
+      "module": "chase_tests",
+      "inputs": [
+        "crates/holonics/src/holarchy/terrain/chase_tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holarchy/terrain/mod.rs",
+      "module": "sensing_tests",
+      "inputs": [
+        "crates/holonics/src/holarchy/terrain/sensing_tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holarchy/terrain/mod.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/holarchy/terrain/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/contact.rs",
+      "module": "menu",
+      "inputs": [
+        "crates/holonics/src/holon/contact/menu.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/element.rs",
+      "module": "contact",
+      "inputs": [
+        "crates/holonics/src/holon/element/contact.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/mod.rs",
+      "module": "conformance",
+      "inputs": [
+        "crates/holonics/src/holon/conformance.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/mod.rs",
+      "module": "contact",
+      "inputs": [
+        "crates/holonics/src/holon/contact.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/mod.rs",
+      "module": "deposition",
+      "inputs": [
+        "crates/holonics/src/holon/deposition.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/mod.rs",
+      "module": "dirac",
+      "inputs": [
+        "crates/holonics/src/holon/dirac.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/mod.rs",
+      "module": "element",
+      "inputs": [
+        "crates/holonics/src/holon/element.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/mod.rs",
+      "module": "law",
+      "inputs": [
+        "crates/holonics/src/holon/law.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/mod.rs",
+      "module": "parametron",
+      "inputs": [
+        "crates/holonics/src/holon/parametron.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/mod.rs",
+      "module": "port",
+      "inputs": [
+        "crates/holonics/src/holon/port.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/mod.rs",
+      "module": "restriction",
+      "inputs": [
+        "crates/holonics/src/holon/restriction.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/mod.rs",
+      "module": "variation",
+      "inputs": [
+        "crates/holonics/src/holon/variation.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/parametron.rs",
+      "module": "loaded",
+      "inputs": [
+        "crates/holonics/src/holon/parametron/loaded.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/parametron.rs",
+      "module": "mounted",
+      "inputs": [
+        "crates/holonics/src/holon/parametron/mounted.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/restriction.rs",
+      "module": "descent",
+      "inputs": [
+        "crates/holonics/src/holon/restriction/descent.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/restriction.rs",
+      "module": "fibre",
+      "inputs": [
+        "crates/holonics/src/holon/restriction/fibre.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/restriction.rs",
+      "module": "linear",
+      "inputs": [
+        "crates/holonics/src/holon/restriction/linear.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/restriction.rs",
+      "module": "tower",
+      "inputs": [
+        "crates/holonics/src/holon/restriction/tower.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/restriction.rs",
+      "module": "tube",
+      "inputs": [
+        "crates/holonics/src/holon/restriction/tube.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/holon/restriction/tower.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/holon/restriction/tower/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/lib.rs",
+      "module": "aeon",
+      "inputs": [
+        "crates/holonics/src/aeon/mod.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/lib.rs",
+      "module": "compression",
+      "inputs": [
+        "crates/holonics/src/compression/mod.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/lib.rs",
+      "module": "geometry",
+      "inputs": [
+        "crates/holonics/src/geometry/mod.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/lib.rs",
+      "module": "hnn",
+      "inputs": [
+        "crates/holonics/src/hnn/mod.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/lib.rs",
+      "module": "holarchy",
+      "inputs": [
+        "crates/holonics/src/holarchy/mod.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/lib.rs",
+      "module": "holon",
+      "inputs": [
+        "crates/holonics/src/holon/mod.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/lib.rs",
+      "module": "navigator",
+      "inputs": [
+        "crates/holonics/src/navigator/mod.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/lib.rs",
+      "module": "physics",
+      "inputs": [
+        "crates/holonics/src/physics/mod.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/lib.rs",
+      "module": "ratio",
+      "inputs": [
+        "crates/holonics/src/ratio/mod.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/lib.rs",
+      "module": "receiver",
+      "inputs": [
+        "crates/holonics/src/receiver/mod.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/lib.rs",
+      "module": "exterior_guards",
+      "inputs": [
+        "crates/holonics/src/exterior_guards.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/navigator/mod.rs",
+      "module": "address",
+      "inputs": [
+        "crates/holonics/src/navigator/address.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/navigator/mod.rs",
+      "module": "trace",
+      "inputs": [
+        "crates/holonics/src/navigator/trace.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/fluid.rs",
+      "module": "body",
+      "inputs": [
+        "crates/holonics/src/physics/fluid/body.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/fluid.rs",
+      "module": "cells",
+      "inputs": [
+        "crates/holonics/src/physics/fluid/cells.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/fluid.rs",
+      "module": "complex",
+      "inputs": [
+        "crates/holonics/src/physics/fluid/complex.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/fluid.rs",
+      "module": "control_volume",
+      "inputs": [
+        "crates/holonics/src/physics/fluid/control_volume.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/fluid.rs",
+      "module": "medium",
+      "inputs": [
+        "crates/holonics/src/physics/fluid/medium.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/fluid.rs",
+      "module": "singularity",
+      "inputs": [
+        "crates/holonics/src/physics/fluid/singularity.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/fluid/medium.rs",
+      "module": "passage",
+      "inputs": [
+        "crates/holonics/src/physics/fluid/medium/passage.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/fluid/medium.rs",
+      "module": "port",
+      "inputs": [
+        "crates/holonics/src/physics/fluid/medium/port.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/fluid/medium.rs",
+      "module": "torus",
+      "inputs": [
+        "crates/holonics/src/physics/fluid/medium/torus.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/fluid/medium.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/physics/fluid/medium/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/fluid/medium/passage.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/physics/fluid/medium/passage/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/information.rs",
+      "module": "apply",
+      "inputs": [
+        "crates/holonics/src/physics/information/apply.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/information.rs",
+      "module": "bath",
+      "inputs": [
+        "crates/holonics/src/physics/information/bath.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/information.rs",
+      "module": "rate",
+      "inputs": [
+        "crates/holonics/src/physics/information/rate.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/information.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/physics/information/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/mod.rs",
+      "module": "fluid",
+      "inputs": [
+        "crates/holonics/src/physics/fluid.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/mod.rs",
+      "module": "information",
+      "inputs": [
+        "crates/holonics/src/physics/information.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/mod.rs",
+      "module": "spacetime",
+      "inputs": [
+        "crates/holonics/src/physics/spacetime.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/mod.rs",
+      "module": "thermal",
+      "inputs": [
+        "crates/holonics/src/physics/thermal.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/mod.rs",
+      "module": "wave",
+      "inputs": [
+        "crates/holonics/src/physics/wave.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/spacetime.rs",
+      "module": "clocks",
+      "inputs": [
+        "crates/holonics/src/physics/spacetime/clocks.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/spacetime.rs",
+      "module": "einstein",
+      "inputs": [
+        "crates/holonics/src/physics/spacetime/einstein.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/spacetime.rs",
+      "module": "lorentz",
+      "inputs": [
+        "crates/holonics/src/physics/spacetime/lorentz.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/spacetime.rs",
+      "module": "source",
+      "inputs": [
+        "crates/holonics/src/physics/spacetime/source.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/spacetime.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/physics/spacetime/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/thermal.rs",
+      "module": "axes",
+      "inputs": [
+        "crates/holonics/src/physics/thermal/axes.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/thermal.rs",
+      "module": "exchange",
+      "inputs": [
+        "crates/holonics/src/physics/thermal/exchange.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/thermal.rs",
+      "module": "neck",
+      "inputs": [
+        "crates/holonics/src/physics/thermal/neck.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/thermal.rs",
+      "module": "port",
+      "inputs": [
+        "crates/holonics/src/physics/thermal/port.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/thermal.rs",
+      "module": "reservoir",
+      "inputs": [
+        "crates/holonics/src/physics/thermal/reservoir.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/thermal.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/physics/thermal/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/wave.rs",
+      "module": "chain",
+      "inputs": [
+        "crates/holonics/src/physics/wave/chain.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/wave.rs",
+      "module": "continuation",
+      "inputs": [
+        "crates/holonics/src/physics/wave/continuation.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/wave.rs",
+      "module": "interference",
+      "inputs": [
+        "crates/holonics/src/physics/wave/interference.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/physics/wave.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/physics/wave/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/exponentiated.rs",
+      "module": "carried",
+      "inputs": [
+        "crates/holonics/src/ratio/exponentiated/carried.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/linear.rs",
+      "module": "inertia",
+      "inputs": [
+        "crates/holonics/src/ratio/linear/inertia.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/linear.rs",
+      "module": "prime_image",
+      "inputs": [
+        "crates/holonics/src/ratio/linear/prime_image.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/linear.rs",
+      "module": "vector",
+      "inputs": [
+        "crates/holonics/src/ratio/linear/vector.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/linear/prime_image.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/ratio/linear/prime_image/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/linear/vector.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/ratio/linear/vector_tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/mod.rs",
+      "module": "algebraic",
+      "inputs": [
+        "crates/holonics/src/ratio/algebraic.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/mod.rs",
+      "module": "canonical",
+      "inputs": [
+        "crates/holonics/src/ratio/canonical.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/mod.rs",
+      "module": "disk",
+      "inputs": [
+        "crates/holonics/src/ratio/disk.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/mod.rs",
+      "module": "exponentiated",
+      "inputs": [
+        "crates/holonics/src/ratio/exponentiated.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/mod.rs",
+      "module": "gaussian",
+      "inputs": [
+        "crates/holonics/src/ratio/gaussian.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/mod.rs",
+      "module": "linear",
+      "inputs": [
+        "crates/holonics/src/ratio/linear.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/mod.rs",
+      "module": "log_ratio",
+      "inputs": [
+        "crates/holonics/src/ratio/log_ratio.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/mod.rs",
+      "module": "polynomial",
+      "inputs": [
+        "crates/holonics/src/ratio/polynomial.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/mod.rs",
+      "module": "presentation",
+      "inputs": [
+        "crates/holonics/src/ratio/presentation.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/mod.rs",
+      "module": "primality",
+      "inputs": [
+        "crates/holonics/src/ratio/primality.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/mod.rs",
+      "module": "ring",
+      "inputs": [
+        "crates/holonics/src/ratio/ring.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/mod.rs",
+      "module": "surprisal",
+      "inputs": [
+        "crates/holonics/src/ratio/surprisal.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/mod.rs",
+      "module": "work",
+      "inputs": [
+        "crates/holonics/src/ratio/work.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/polynomial.rs",
+      "module": "factor",
+      "inputs": [
+        "crates/holonics/src/ratio/polynomial/factor.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/polynomial.rs",
+      "module": "root_separation",
+      "inputs": [
+        "crates/holonics/src/ratio/polynomial/root_separation.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/polynomial.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/ratio/polynomial/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/ring.rs",
+      "module": "section",
+      "inputs": [
+        "crates/holonics/src/ratio/ring/section.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/ratio/ring/section.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/ratio/ring/section/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/globe.rs",
+      "module": "memory",
+      "inputs": [
+        "crates/holonics/src/receiver/globe/memory.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/globe.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/receiver/globe/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/globe/memory.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/receiver/globe/memory/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/mod.rs",
+      "module": "correspondence",
+      "inputs": [
+        "crates/holonics/src/receiver/correspondence.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/mod.rs",
+      "module": "face",
+      "inputs": [
+        "crates/holonics/src/receiver/face.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/mod.rs",
+      "module": "globe",
+      "inputs": [
+        "crates/holonics/src/receiver/globe.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/mod.rs",
+      "module": "population",
+      "inputs": [
+        "crates/holonics/src/receiver/population.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/mod.rs",
+      "module": "receipt",
+      "inputs": [
+        "crates/holonics/src/receiver/receipt.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/mod.rs",
+      "module": "reception",
+      "inputs": [
+        "crates/holonics/src/receiver/reception.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/mod.rs",
+      "module": "release",
+      "inputs": [
+        "crates/holonics/src/receiver/release.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/population.rs",
+      "module": "birth",
+      "inputs": [
+        "crates/holonics/src/receiver/population/birth.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/population.rs",
+      "module": "chase",
+      "inputs": [
+        "crates/holonics/src/receiver/population/chase.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/population.rs",
+      "module": "chaser",
+      "inputs": [
+        "crates/holonics/src/receiver/population/chaser.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/population.rs",
+      "module": "composition",
+      "inputs": [
+        "crates/holonics/src/receiver/population/composition.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/population.rs",
+      "module": "dormancy",
+      "inputs": [
+        "crates/holonics/src/receiver/population/dormancy.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/population.rs",
+      "module": "evolution",
+      "inputs": [
+        "crates/holonics/src/receiver/population/evolution.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/population.rs",
+      "module": "families",
+      "inputs": [
+        "crates/holonics/src/receiver/population/families.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/population.rs",
+      "module": "merge",
+      "inputs": [
+        "crates/holonics/src/receiver/population/merge.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/population.rs",
+      "module": "port",
+      "inputs": [
+        "crates/holonics/src/receiver/population/port.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/population.rs",
+      "module": "species",
+      "inputs": [
+        "crates/holonics/src/receiver/population/species.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/population.rs",
+      "module": "birth_tests",
+      "inputs": [
+        "crates/holonics/src/receiver/population/birth_tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/population.rs",
+      "module": "composition_tests",
+      "inputs": [
+        "crates/holonics/src/receiver/population/composition_tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/population.rs",
+      "module": "evolution_tests",
+      "inputs": [
+        "crates/holonics/src/receiver/population/evolution_tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/population.rs",
+      "module": "port_tests",
+      "inputs": [
+        "crates/holonics/src/receiver/population/port_tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/population.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/receiver/population/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/population/chaser.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/receiver/population/chaser_tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/population/dormancy.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/receiver/population/dormancy_tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/population/merge.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/receiver/population/merge_tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/reception.rs",
+      "module": "comparison",
+      "inputs": [
+        "crates/holonics/src/receiver/reception/comparison.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/reception.rs",
+      "module": "continuation",
+      "inputs": [
+        "crates/holonics/src/receiver/reception/continuation.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/reception/continuation.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/receiver/reception/continuation/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/src/receiver/release.rs",
+      "module": "tests",
+      "inputs": [
+        "crates/holonics/src/receiver/release/tests.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/tests/conditional_receiving_release.rs",
+      "include": "docs/THE_MACHINE.md"
+    },
+    {
+      "owner": "crates/holonics/tests/conditional_receiving_release.rs",
+      "include": "docs/THE_MACHINE.md"
+    },
+    {
+      "owner": "crates/holonics/tests/integrated_learning_lifecycle.rs",
+      "include": "docs/THE_MACHINE.md"
+    },
+    {
+      "owner": "crates/holonics/tests/joint_section_stream.rs",
+      "include": "docs/THE_MACHINE.md"
+    },
+    {
+      "owner": "crates/holonics/tests/joint_section_stream.rs",
+      "include": "docs/THE_MACHINE.md"
+    },
+    {
+      "owner": "crates/holonics/tests/joint_stream_checkpoint.rs",
+      "include": "docs/THE_MACHINE.md"
+    },
+    {
+      "owner": "crates/holonics/tests/joint_stream_full_learning.rs",
+      "include": "docs/THE_MACHINE.md"
+    },
+    {
+      "owner": "crates/holonics/tests/reached_mode_construction.rs",
+      "module": "consumer",
+      "inputs": [
+        "crates/holonics/examples/athena_precision_stream/field.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/tests/reached_mode_construction.rs",
+      "include": "docs/THE_MACHINE.md"
+    },
+    {
+      "owner": "crates/holonics/tests/receiving_mesh_refinement.rs",
+      "include": "docs/THE_MACHINE.md"
+    },
+    {
+      "owner": "crates/holonics/tests/situated_passage.rs",
+      "module": "consumer",
+      "inputs": [
+        "crates/holonics/examples/athena_precision_stream/field.rs"
+      ]
+    },
+    {
+      "owner": "crates/holonics/tests/situated_passage.rs",
+      "include": "docs/THE_MACHINE.md"
+    },
+    {
+      "owner": "crates/holonics/tests/situated_passage.rs",
+      "include": "docs/THE_MACHINE.md"
+    },
+    {
+      "owner": "crates/holonics/tests/situated_passage.rs",
+      "include": "lean/Holonics.lean"
+    },
+    {
+      "owner": "crates/holonics/tests/situated_passage.rs",
+      "include": "crates/holonics/src/lib.rs"
+    },
+    {
+      "owner": "research/notebook/hnn_design/hnn_chase.rs",
+      "module": "exterior",
+      "inputs": [
+        "research/notebook/hnn_design/exterior.rs"
+      ]
+    },
+    {
+      "owner": "research/notebook/hnn_design/hnn_exposure.rs",
+      "module": "exterior",
+      "inputs": [
+        "research/notebook/hnn_design/exterior.rs"
+      ]
+    },
+    {
+      "owner": "research/notebook/hnn_design/hnn_prediction.rs",
+      "module": "exterior",
+      "inputs": [
+        "research/notebook/hnn_design/exterior.rs"
+      ]
+    },
+    {
+      "owner": "research/notebook/hnn_design/hnn_prediction.rs",
+      "module": "executed_loop",
+      "inputs": [
+        "research/notebook/hnn_design/hnn_executed_loop.rs"
+      ]
+    },
+    {
+      "owner": "research/notebook/hnn_design/hnn_prediction.rs",
+      "module": "keys_loop",
+      "inputs": [
+        "research/notebook/hnn_design/hnn_keys_loop.rs"
+      ]
+    },
+    {
+      "owner": "research/notebook/hnn_design/hnn_prediction.rs",
+      "module": "repair_loop",
+      "inputs": [
+        "research/notebook/hnn_design/hnn_repair_loop.rs"
+      ]
+    },
+    {
+      "owner": "research/notebook/hnn_design/hnn_prediction.rs",
+      "module": "physical_receive",
+      "inputs": [
+        "research/notebook/hnn_design/hnn_physical_receive.rs"
+      ]
+    },
+    {
+      "owner": "research/notebook/hnn_design/hnn_prediction.rs",
+      "module": "continuing_behavior",
+      "inputs": [
+        "research/notebook/hnn_design/hnn_continuing_behavior.rs"
+      ]
+    },
+    {
+      "owner": "research/notebook/hnn_design/hnn_prediction.rs",
+      "module": "text_repair",
+      "inputs": [
+        "research/notebook/hnn_design/hnn_text_repair.rs"
+      ]
+    },
+    {
+      "owner": "research/notebook/hnn_design/hnn_prediction.rs",
+      "module": "transport_loop",
+      "inputs": [
+        "research/notebook/hnn_design/hnn_transport_loop.rs"
+      ]
+    }
+  ],
+  "generated_includes": [
+    {
+      "owner": "crates/holonics-cuda/src/hnn/card.rs",
+      "build": "crates/holonics-cuda/build.rs",
+      "kernel_inputs": [
+        "crates/holonics-cuda/kernels/conditional_columns.cuh",
+        "crates/holonics-cuda/kernels/exact_integer.cuh",
+        "crates/holonics-cuda/kernels/hnn.cu",
+        "crates/holonics-cuda/kernels/hnn_word.cuh",
+        "crates/holonics-cuda/kernels/learner_gram.cuh",
+        "crates/holonics-cuda/kernels/physical_section.cuh",
+        "crates/holonics-cuda/kernels/tree.cu"
+      ]
+    },
+    {
+      "owner": "crates/holonics-cuda/src/hnn/tree.rs",
+      "build": "crates/holonics-cuda/build.rs",
+      "kernel_inputs": [
+        "crates/holonics-cuda/kernels/conditional_columns.cuh",
+        "crates/holonics-cuda/kernels/exact_integer.cuh",
+        "crates/holonics-cuda/kernels/hnn.cu",
+        "crates/holonics-cuda/kernels/hnn_word.cuh",
+        "crates/holonics-cuda/kernels/learner_gram.cuh",
+        "crates/holonics-cuda/kernels/physical_section.cuh",
+        "crates/holonics-cuda/kernels/tree.cu"
+      ]
+    }
+  ],
+  "unresolved": [],
+  "source_sha256": "d7ee46aaf5ce478ad1a9ee3333f77d5045beee0cc9103f0d173e01abf0174910",
+  "hash_mismatches": []
+}

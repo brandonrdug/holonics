@@ -1,0 +1,14 @@
+{
+  "all_unexecuted_selected_controls_now_pass": true,
+  "gate": "unrun",
+  "native_pending_failed_control": "actual_native_declaration_feeds_its_bound_to_the_kept_station_reader_and_later_return (negativefixture checksum expectation)",
+  "passing_executions": 109,
+  "remaining_peak_KiB": 142708,
+  "remaining_runtime_ns": 35699365443,
+  "repeated_controls": {
+    "hnn::reference::consolidation::tests::held_publication_cold_continues_and_cannot_reuse_its_interval": 2
+  },
+  "source_sha256": "90b9235fad34b59888c2dc79cabc92945b27b82d4e827557797d04fe760eded0",
+  "unique_passing_controls": 108,
+  "whole_union_acceptance": false
+}

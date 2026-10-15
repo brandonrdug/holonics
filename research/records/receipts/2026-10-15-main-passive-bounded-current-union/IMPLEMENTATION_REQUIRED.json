@@ -1,0 +1,49 @@
+{
+  "status": "TESTED_EXECUTABLE_HANDOFF_READY_FOR_ROOT_INDEPENDENT_ACCEPTANCE",
+  "source": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v5/source",
+  "source_manifest": {
+    "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v5/SOURCE.json",
+    "sha256": "dd60e82d3067db290475cd48038b114ad5a0dcda7b7d2d7a54da0030391d6bfc"
+  },
+  "binary": {
+    "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v5/binaries/athena_precision_stream",
+    "sha256": "728a549edf095e505552c30b7df1ce5bb91f248c0487ae1d7b136c0a4839757c",
+    "bytes": 11042584
+  },
+  "acceptance_bindings": [
+    {
+      "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v5/ACCEPTANCE.json",
+      "sha256": "2fb3df390982246833283404ccfbd8d8306dd8be3b6248b2ceddd2ebffa9ae45"
+    }
+  ],
+  "receiver_tolerance": "1/16",
+  "arithmetic": "same native host arithmetic; no GPU or primary run",
+  "adoption_args": [
+    "--bounded-map",
+    "RING",
+    "--adopt-bounded-map"
+  ],
+  "subsequent_continuation_args": [
+    "--bounded-map",
+    "RING"
+  ],
+  "migration": "Migration-only command: no newrequest/actualcells; native declaration once -> complete samecursor/source/output atomic capture -> return. Repeated adoption refuses. Next command resumes capturedbound.",
+  "measurements": {
+    "bounded_map_migration_capture": "bounded_map_migration_capture",
+    "bounded_map_migration_only": "bounded_map_migration_only",
+    "bounded_map_state": "bounded_map_state",
+    "bounded_map_station": "bounded_map_station",
+    "bounded_map_prefix": "bounded_map_prefix",
+    "bounded_map_release": "bounded_map_release",
+    "situated_release_sealed": "situated_release_sealed",
+    "situated_return": "situated_return",
+    "situated_progress": "situated_progress"
+  },
+  "qualifications": [
+    "Runtime ingress prefix ACK is not durable ingress recovery",
+    "Bounded conditional enclosures read the reference family; executed Wx and actual score stay separate",
+    "Actualbranch telemetry only; one extra readonly prefix observer is explicitly counted",
+    "No useful-output/performance/whole-library/GPU grade",
+    "Kept-only family preparation after a serialized pending still has its existing explicit refusal; completed8431 restore issues a fresh passage"
+  ]
+}

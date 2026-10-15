@@ -542,6 +542,8 @@
 pub mod coarsening;
 pub mod consolidation;
 pub mod response;
+mod release;
+pub use release::ReceivingReleaseState;
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
@@ -706,7 +708,7 @@ impl Lattice {
 /// [definition; agent-inferred] **The precision of the budgeted carry at deposit clock `m`**: the
 /// Elias-gamma length `k_m = 2⌊log₂ m⌋ + 1` of `m` (Lean `HNN/LatticeDeposit.gammaLength`, `k_0 = 1`),
 /// the field's own natural code (`field.rs`, `describe`). Its weights `2^(−k_m)` sum to less than one
-/// over every clock (`gamma_kraft_lt_one`).
+/// over every FINITE positive-clock prefix (`gamma_kraft_lt_one`); the infinite sum is one.
 pub fn gamma_length(clock: u64) -> u32 {
     2 * clock.max(1).ilog2() + 1
 }
@@ -930,6 +932,13 @@ impl Carry {
         entries: &mut [Rat],
         updates: &[Rat],
     ) {
+        self.deposit_all_on(at, at.lattice, carrier, entries, updates);
+    }
+
+    fn deposit_all_on(
+        &mut self, at: &mut BudgetedCarry, lattice: Lattice, carrier: Carrier,
+        entries: &mut [Rat], updates: &[Rat],
+    ) {
         let moving: Vec<(usize, Option<Staged>, Option<Rat>)> =
             (0..entries.len().min(updates.len()))
                 .filter(|&index| !updates[index].is_zero())
@@ -945,7 +954,7 @@ impl Carry {
             return;
         }
         at.moved = true;
-        let (lattice, precision) = (at.lattice, at.precision());
+        let precision = at.precision();
         let current: &[Rat] = entries;
         let carried: Vec<(usize, CarriedEntry)> = moving
             .into_par_iter()
@@ -2366,6 +2375,8 @@ pub struct NormalLaw {
     map: ExactRatMatrix,
     /// An explicitly installed receiving-map codec, independent of the Gram/chart lattice.
     map_codec: Option<coarsening::MapCodec>,
+    /// Explicit prospective bounded release; absent keeps the existing exact Map codec.
+    receiving_release: Option<ReceivingReleaseState>,
     /// Receiving carrier identity, preserved by every normal-law successor. Source and
     /// contrast laws leave this at Anchor; observer binding is a fresh receiving declaration.
     carrier: crate::hnn::receiving::ReceivingCarrier,
@@ -2405,6 +2416,7 @@ impl NormalLaw {
             chart: SolvedChart::identity(),
             map,
             map_codec: None,
+            receiving_release: None,
             carrier: crate::hnn::receiving::ReceivingCarrier::Anchor,
             map_carry: Carry::default(),
             gram_carry: Carry::default(),
@@ -2441,6 +2453,7 @@ impl NormalLaw {
             chart: SolvedChart::founded(scale),
             map,
             map_codec: None,
+            receiving_release: None,
             carrier: crate::hnn::receiving::ReceivingCarrier::Anchor,
             map_carry: Carry::default(),
             gram_carry: Carry::default(),
@@ -2899,7 +2912,8 @@ impl NormalLaw {
                 + self.phase.as_ref().map_or(0, |phase| phase.bits())
                 + self.symmetry.as_ref().map_or(0, PortSymmetry::bits)
                 + self.located.as_ref().map_or(0, LocatedPrior::bits)
-                + self.map_codec.map_or(0, coarsening::MapCodec::bits),
+                + self.map_codec.map_or(0, coarsening::MapCodec::bits)
+                + self.receiving_release.as_ref().map_or(0, ReceivingReleaseState::bits),
             remainders: self.map_carry.bits() + self.gram_carry.bits(),
             solved: self.chart.bits(self.gram.len()),
         }
@@ -2941,6 +2955,10 @@ impl NormalLaw {
         coordinates: &BTreeSet<usize>,
         rule: &ChartRule,
     ) -> Result<Option<(Self, BTreeSet<usize>, Vec<(Carrier, usize, Rat)>)>, HnnError> {
+        // Whole-coordinate confidence erasure is a separate Gram action. The
+        // bounded receiving family has no such reference transport yet; leave
+        // it available to ordinary deposition instead of silently dropping B.
+        if self.receiving_release.is_some() { return Ok(None); }
         let n = self.gram.len();
         if let Some(&outside) = coordinates.iter().find(|&&i| i >= n) {
             return Err(HnnError::Shape {
@@ -3305,9 +3323,11 @@ impl NormalLaw {
     /// **The located prior read and moved** (the prior carry's design §3), after a deposit added its
     /// window's terms: the member the pair locates ([`LocatedPrior::member`]) and, when it differs
     /// from the prior in force, one atomic successor. With `x = 2^(k − k′)`:
-    /// - the map's value `W′ + r′ = x (W + r)`, the map the law located (`L(φ)` is the code along
-    ///   `φ W`), moved through the map's carry by its budgeted deposit `(x − 1)(W + r)` so a
-    ///   remainder is carried, not dropped;
+    /// - the map the law located (`L(φ)` is the code along `φ W`). Exact mode retains its
+    ///   existing carry convention. In bounded mode the live staged residual `s` is part of
+    ///   this publication's value: the update `(x − 1)(W + r + s)` gives
+    ///   `W′ + r′ + e_final = x(W + r + s)`. Its reference error is consequently
+    ///   `E′ = xE + e_final`; only that final residual is emitted and charged;
     /// - the Gram `H′ = H + (2^(k′) − 2^k) I`, the readings' statistic unchanged;
     /// - the chart at scale `k′` ([`SolvedChart::moved`]);
     /// - the pair rebased by `x` ([`LocatedPrior::rebased`]), so its Newton point lands in the unit's
@@ -3363,20 +3383,36 @@ impl NormalLaw {
         let mut map_carry = self.map_carry.clone();
         let mut map = self.map.entries().to_vec();
         // The map's value is its lattice entry with its carried remainder, so the move deposits
-        // `(x − 1)(W + r)` and `W′ + r′ = x (W + r)` (the deposit's staged release is emitted, not
-        // retained, and is not scaled).
+        // `(x − 1)(W + r)`. In Exact mode its existing emitted-stroke convention
+        // is unchanged. Bounded mode transports the still-live staged residual
+        // as well, so the new reference is x(W+r+e_stage)-e_next.
         let update: Vec<Rat> = map
             .iter()
             .enumerate()
-            .map(|(i, w)| (&x - Rat::one()) * (w + map_carry.at(i)))
+            .map(|(i, w)| {
+                let mut value=w+map_carry.at(i);
+                // In bounded mode e is a live same-publication carry, not an
+                // already emitted historical event. Transport it with V. Since
+                // carried_entry reinjects e, this update gives x(V+e)-e_next.
+                if self.receiving_release.is_some() {
+                    value+=at.staged.get(&(Carrier::Map,i))
+                        .map_or_else(Rat::zero,|(e,_)|e.clone());
+                }
+                (&x-Rat::one())*value
+            })
             .collect();
-        coarsening::deposit_map(&mut map_carry, at, self.map_codec, &mut map, &update)?;
+        // Read the staged residual BEFORE the prior step reinjects it. The
+        // resulting candidate owns the transported error family as well as W/r.
+        let mut transported_release = self.receiving_release.clone();
+        if let Some(state)=transported_release.as_mut() { state.transport(&x)?; }
+        coarsening::deposit_map_releasing(&mut map_carry, at, self.map_codec, self.receiving_release.is_some(), &mut map, &update)?;
         let certificate = chart.certificate().clone();
         // The phase statistics are the readings' own sums: a move of the prior (the ridge, the map's
         // value, the chart and the pair) changes none of them.
         let moved = Self {
             map: flat_matrix(m, n, map)?,
             map_codec: self.map_codec,
+            receiving_release: transported_release,
             carrier: self.carrier,
             gram,
             chart,
@@ -3615,7 +3651,7 @@ impl PreparedStep {
         let mut next = self.law.clone();
         let update: Vec<Rat> = self.unit.scaled_rows(step).into_iter().flatten().collect();
         let mut map = next.map.entries().to_vec();
-        coarsening::deposit_map(&mut next.map_carry, at, next.map_codec, &mut map, &update)?;
+        coarsening::deposit_map_releasing(&mut next.map_carry, at, next.map_codec, next.receiving_release.is_some(), &mut map, &update)?;
         next.map = flat_matrix(m, n, map)?;
         if let Some(symmetry) = &next.symmetry
             && let Some((column, partner, row)) = symmetry.first_failure(&next.map)?
@@ -9138,24 +9174,30 @@ impl Constitution {
         let Ok(lattice) = self.lattice(locus) else {
             return Ok(None);
         };
-        let clock = self.clock(locus) + 1;
+        let clock = self.clock(locus).checked_add(1).ok_or(HnnError::CountOverflow)?;
         let precision = gamma_length(clock);
         let before = self.locus_bits(locus);
         let mut released: Vec<(Carrier, usize, Rat)> = Vec::new();
         if let Some(law) = self.law_at_mut(locus) {
+            if let Some(state)=&law.receiving_release {state.admit(law)?;}
+            let codec_mesh=law.map_codec.map(|codec|codec.mesh());
+            let bounded=law.receiving_release.is_some();
             for (carrier, carry) in [
                 (Carrier::Map, &mut law.map_carry),
                 (Carrier::Gram, &mut law.gram_carry),
             ] {
-                // The exact Map codec has no inherited gamma-grid release law.
-                if carrier == Carrier::Map && law.map_codec.is_some() { continue; }
+                // Exact remains a separate baseline. Bounded Map precision is
+                // its own decoder's fine cell, not the Gram locus's coarse cell.
+                if carrier == Carrier::Map && codec_mesh.is_some() && !bounded { continue; }
+                let mesh=if carrier==Carrier::Map {codec_mesh.unwrap_or(lattice)} else {lattice};
                 released.extend(
                     carry
-                        .released_below(&lattice, precision)
+                        .released_below(&mesh, precision)
                         .into_iter()
                         .map(|(entry, part)| (carrier, entry, part)),
                 );
             }
+            law.observe_precision_forgetting(&released,lattice,clock)?;
         }
         for ((at, carrier), carry) in self.carries.iter_mut() {
             if *at == locus {
@@ -9936,6 +9978,7 @@ impl Constitution {
                     .map(|(carrier, entry, residual)| (*locus, carrier, entry, residual)),
             );
         }
+        next.finalize_receiving_releases(&strokes)?;
         let released_bits = released.iter().map(|(.., residual)| bits(residual)).sum();
         let backtracks: Vec<GainBacktrack> = strokes
             .values()
@@ -12853,6 +12896,13 @@ impl Constitution {
         self.clocks = state.clocks.clone();
         self.commit = state.commit;
         self.storage_product = state.storage_product.clone();
+        // Normal-law parsing knows shape/mesh; the complete continuation also
+        // binds each bound to its actual restored locus clock before exposure.
+        for ring in 0..self.rings.len() {
+            if self.rings[ring].receiving.as_ref().is_some_and(|law|law.receiving_release.is_some()) {
+                self.receiving_map_release(ring)?;
+            }
+        }
         if !self.on_lattice() {
             return Err(refuse("the state's material off its loci's lattices"));
         }
@@ -13702,6 +13752,7 @@ fn read_rows(
 /// ([`write_phase`]).
 fn write_law(s: &mut String, law: &NormalLaw) {
     coarsening::write_map_codec(s, law.map_codec);
+    release::write(s, law.receiving_release.as_ref());
     let join = |values: &mut dyn Iterator<Item = String>| values.collect::<Vec<_>>().join(" ");
     *s += &format!("gram {}\n", law.gram.len());
     for row in &law.gram {
@@ -13858,6 +13909,7 @@ fn read_phase(
 /// coarser than its scale.
 fn read_law(lines: &mut std::str::Lines<'_>, map: ExactRatMatrix) -> Result<NormalLaw, HnnError> {
     let map_codec = coarsening::read_map_codec(lines, &map)?;
+    let receiving_release = release::read(lines)?;
     let n = number(
         head(next(lines, "the Gram's head")?, "gram", "the Gram's head")?.first(),
         "the Gram's width",
@@ -14015,6 +14067,7 @@ fn read_law(lines: &mut std::str::Lines<'_>, map: ExactRatMatrix) -> Result<Norm
     let law = NormalLaw {
         map,
         map_codec,
+        receiving_release,
         carrier: crate::hnn::receiving::ReceivingCarrier::Anchor,
         gram,
         chart: SolvedChart {
@@ -14031,6 +14084,7 @@ fn read_law(lines: &mut std::str::Lines<'_>, map: ExactRatMatrix) -> Result<Norm
         symmetry,
     };
     coarsening::admit_restored_map_codec(&law)?;
+    if let Some(state)=&law.receiving_release {state.admit(&law)?;}
     // A saved paired law is admitted whole against its symmetry, never repaired.
     if let Some(symmetry) = &law.symmetry
         && law.admits_symmetry(symmetry).is_err()

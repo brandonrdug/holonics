@@ -1,0 +1,45 @@
+[
+  {
+    "phase": "interval",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::receiving::conditional",
+      "--",
+      "--test-threads=2"
+    ],
+    "exit": 0,
+    "wall_ns": 39201261135,
+    "peak_child_KiB": 2556320,
+    "passed_groups": [
+      11
+    ],
+    "log_sha256": "82f15b12102baa954be573044723abb9aceafde956ce2afae2f1f2b6d0312610"
+  },
+  {
+    "phase": "capture",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::reference::capture::",
+      "--",
+      "--test-threads=2"
+    ],
+    "exit": 101,
+    "wall_ns": 625782825,
+    "peak_child_KiB": 44312,
+    "passed_groups": [],
+    "log_sha256": "71e5c6d85cf4848b78a777195b0834ce40bc3f28199b8b366c9845350e15a0bb",
+    "refusal": "focused tests must actually execute"
+  }
+]

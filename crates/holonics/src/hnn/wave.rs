@@ -958,12 +958,38 @@ impl PhysicalReceiving {
         if carrier.len() != columns {
             return Err(HnnError::Shape { what: "a carrier read by the carried map's enclosure", expected: columns, found: carrier.len() });
         }
-        let centre = (0..self.map.len())
-            .map(|i| (0..columns).map(|j| carried.remainder(i * columns + j) * &carrier[j]).sum())
+        let released = carried.lattice.unit() / integer(2) * carried.release_budget();
+        Self::enclose_carried_coefficients(self.map.len(), columns, carrier, &released,
+            |index| carried.remainder(index)).map(Some)
+    }
+
+    /// The common numerical read of a map's retained remainder and a declared per-entry
+    /// release bound. The caller binds the map, carrier, clock and units; this helper
+    /// issues no source or publication authority. Shared by this physical relation and
+    /// the native receiving Map's interval consumer.
+    pub(crate) fn enclose_carried_coefficients(
+        rows: usize,
+        columns: usize,
+        carrier: &[Rat],
+        released: &Rat,
+        remainder: impl Fn(usize) -> Rat,
+    ) -> Result<(Vec<Rat>, Rat), HnnError> {
+        rows.checked_mul(columns).ok_or(HnnError::CountOverflow)?;
+        if carrier.len() != columns {
+            return Err(HnnError::Shape {
+                what: "a carrier read by a map's coefficient enclosure",
+                expected: columns,
+                found: carrier.len(),
+            });
+        }
+        if released.is_negative() {
+            return Err(HnnError::Unadmitted { reason: "a map's released coefficient radius is nonnegative" });
+        }
+        let centre = (0..rows)
+            .map(|i| (0..columns).map(|j| remainder(i * columns + j) * &carrier[j]).sum())
             .collect();
         let norm: Rat = carrier.iter().map(Signed::abs).sum();
-        let radius = carried.lattice.unit() / integer(2) * carried.release_budget() * norm;
-        Ok(Some((centre, radius)))
+        Ok((centre, released * norm))
     }
 
     /// The learned map's rows.

@@ -1,0 +1,37 @@
+{
+  "athena_precision_stream": {
+    "bytes": 4133816,
+    "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v3/binaries/athena_precision_stream",
+    "sha256": "62ec26e5c47a88ad6a70204e1506ea15d37a320194112faaadd34c42b0a1bd32"
+  },
+  "holonics": {
+    "bytes": 94653656,
+    "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v3/binaries/holonics",
+    "sha256": "a76eccbfc2c9a15a7c03c1d76864aef5a805fc48dbd5b9c23c78864fb815a506"
+  },
+  "joint_section_generation": {
+    "bytes": 32050904,
+    "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v3/binaries/joint_section_generation",
+    "sha256": "074c6cfc6f0530b991def91c3fc6a0433bbd6198ab0c3c507f492e3078dbb058"
+  },
+  "joint_section_return": {
+    "bytes": 30673648,
+    "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v3/binaries/joint_section_return",
+    "sha256": "5060c6b459705f9fecbdbac7475ce7f9fe6e9e54d54cd9c13c3d508c580adc91"
+  },
+  "joint_stream_checkpoint": {
+    "bytes": 32308544,
+    "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v3/binaries/joint_stream_checkpoint",
+    "sha256": "6bf464a9773c5e0b8e6ca36bd7a8b3550ea269c9b822c12c1ef2c26d8f50c02d"
+  },
+  "reached_mode_construction": {
+    "bytes": 33707808,
+    "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v3/binaries/reached_mode_construction",
+    "sha256": "8918bf6c495e6a16afcc864070acd9f7f06396cdc23bbc14da0b0c8bc325c915"
+  },
+  "situated_passage": {
+    "bytes": 30719824,
+    "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v3/binaries/situated_passage",
+    "sha256": "0ac8933a2b6df081e5205a12f8843cad08a951533dec25ddaa60da0a4c7828e8"
+  }
+}

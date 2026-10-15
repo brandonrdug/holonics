@@ -1090,6 +1090,15 @@ impl Deposit {
         self.producer.request.as_ref().map(|request| request.pending)
     }
 
+    /// The full current encoded target of this issued native comparison.
+    /// Paired authority requires its own future codec and is not downgraded.
+    pub(crate) fn capture_target(&self) -> Option<&Encoded> {
+        match &self.producer.request.as_ref()?.target {
+            ReturnTarget::Encoded(target) => Some(target),
+            ReturnTarget::Paired(_) => None,
+        }
+    }
+
     /// Actual native ring-opening covectors of the original issued comparison.
     /// A raw/unbound deposit carries none. Only checked compose installs these.
     pub fn reached_opening(&self) -> Option<&[Vec<Rat>]> {

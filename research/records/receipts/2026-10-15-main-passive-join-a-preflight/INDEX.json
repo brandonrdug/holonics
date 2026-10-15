@@ -1,0 +1,90 @@
+{
+  "complete": false,
+  "files": {
+    "ADMISSION.json": {
+      "bytes": 511,
+      "sha256": "189cd7a41a83995aff23298d7d278f29bb9535f99ae840f642980e9851a55e1f"
+    },
+    "BINARY_CUSTODY.json": {
+      "bytes": 1981,
+      "sha256": "edd9a7352ddeff6d6d33cfdaeedcde3c83b44b5a788b2698d98bf3bf8765d55f"
+    },
+    "CONTROLLER.log": {
+      "bytes": 5307,
+      "sha256": "51c34ef0aeec6110b7fc62f6bad315f4613b1512cec377d51834ef60c3963772"
+    },
+    "EXECUTED_HARNESS.py": {
+      "bytes": 7632,
+      "sha256": "7ae585b62738ae4978a030a4d1446341ce4a904fb1e0e98325a0423fb1a1bcfc"
+    },
+    "FAILURE_DIAGNOSIS.json": {
+      "bytes": 762,
+      "sha256": "02c3e3ce2378efda1b54c7687b5d74b2a7c4849cf56367005b6c9215b8574639"
+    },
+    "LAUNCH.json": {
+      "bytes": 230,
+      "sha256": "04cf6b359ef31469e67bf7434721d1343644e2279a5a609bdfb2e83586af65ea"
+    },
+    "MAIN_REMOVAL_HARNESS.py": {
+      "bytes": 4376,
+      "sha256": "c692e2b68579f77505d1e3481083d9256ce6433a62cba50ab6e3d8ac0b87df82"
+    },
+    "MAIN_REMOVAL_REVIEW.json": {
+      "bytes": 80329,
+      "sha256": "145b2b26d1e1fcb8eb4e3419f14920b42b8d472b5251efe1e3fc012c0a2b5ab2"
+    },
+    "MAIN_SOURCE.json": {
+      "bytes": 60332,
+      "sha256": "58c6df4bee98024d68b8d6342d5cca2aee3217b4eee6458743e0bf1e1e828dff"
+    },
+    "MAIN_TO_CANDIDATE.patch": {
+      "bytes": 282397,
+      "sha256": "d00f920dc2880ed64467a47a234406d6905d2e05ca82b10a7df7b780e2c03a9f"
+    },
+    "MODULE_CLOSURE.json": {
+      "bytes": 77023,
+      "sha256": "781d35f18915472209125a243c9b97d679b60cfca38d7e126a68c97317b492f3"
+    },
+    "OWNER_REMOVAL_REVIEW.json": {
+      "bytes": 11915,
+      "sha256": "e43bd3c8b22477882831a4ad5583dafb47605f71a23ddae1574e666f94f2570f"
+    },
+    "PLAN.json": {
+      "bytes": 3963,
+      "sha256": "76516aa64ea3977272ca10a1b05e2e042af712228a19d549496be9e7e7698470"
+    },
+    "README.md": {
+      "bytes": 1772,
+      "sha256": "f7fd2f3689b0911a7c69a60b93137f7b03caf0b837d6acc778aa56c18b50a34e"
+    },
+    "RECIPE.json": {
+      "bytes": 4954,
+      "sha256": "74779ef4e5cbcfefd0bb7f36390dc61deaf4d63ec9030654be09fba23e8e23db"
+    },
+    "RESULT.json": {
+      "bytes": 4412,
+      "sha256": "2d55cf83a0cb4e045436e4b429f9e831c31ec4892b66a77ddd817434bb284a46"
+    },
+    "SOURCE.json": {
+      "bytes": 62096,
+      "sha256": "90b9235fad34b59888c2dc79cabc92945b27b82d4e827557797d04fe760eded0"
+    },
+    "SOURCE.tar.gz": {
+      "bytes": 4086420,
+      "sha256": "77ba28ecfdaa895c7cc260ce89b8608185cf5ecf32658a0ed45d343555e7b39c"
+    },
+    "V8_REMOVAL_NEGATIVE_CONTROL.json": {
+      "bytes": 80075,
+      "sha256": "e9038d13c329ca94458af9ae17bcea20d24b9da1470ee31f693ca9bcb0f8c781"
+    },
+    "native_pending_read.log": {
+      "bytes": 1065,
+      "sha256": "5fd61b317a6d20ccf413fa5ef428e0dc30285918a07b6f70527b657d669d0e6e"
+    },
+    "native_release.log": {
+      "bytes": 929,
+      "sha256": "c9f4a9f5d9b2292e2b81dc309f0a2ceba31f82353cb27d9faf98908e08388636"
+    }
+  },
+  "source_sha256": "90b9235fad34b59888c2dc79cabc92945b27b82d4e827557797d04fe760eded0"
+}

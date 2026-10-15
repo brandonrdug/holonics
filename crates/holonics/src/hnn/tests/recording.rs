@@ -364,10 +364,24 @@ fn a_held_recording_refuses_the_consumers_without_its_transport() {
     )
     .unwrap();
     assert!(matches!(reference.refine(&mut resident, &moment, &phases), Err(HnnError::Unadmitted { .. })));
-    // A held recording is saved (M7), but not with an open pending slot.
-    assert!(resident.continuing_state(phases.ring()).is_err(), "an open pending slot is not saved");
-    // The W_phys read of the slot stays available.
-    assert!(reference.receiving_carrier(&resident, &id).is_ok());
+    // Save at the ACTUAL source port, keeping the complete recording/pending current.
+    let saved=resident.continuing_state(field.sources()[0]).unwrap();
+    let mut cold=reference.mount_continued(&field,&Current::at_rest(&field),resident.constitution().clone(),&saved).unwrap();
+    assert_eq!(cold.recording(),resident.recording());
+    let cold_id=reference.read(&cold).unwrap().2.into_iter().find_map(|(handle,_)|match handle {
+        crate::hnn::port::Handle::Pending(id)=>Some(id),_=>None,
+    }).unwrap();
+    assert!(reference.receiving_carrier(&cold,&id).is_err(),"old pending authority is not restored");
+    // Kept execution caches follow the existing fork law: a cold compare reads again.
+    // The live W_phys diagnostic remains available until that comparison consumes it.
+    assert!(reference.receiving_carrier(&resident,&id).is_ok());
+    let classes=(0..phases.aperture()).map(|k|k%field.alphabet()).collect::<Vec<_>>();
+    let actual=crate::hnn::tests::support::encoded(&field,&classes);
+    let (_,warm)=reference.compare(&mut resident,id,&actual).unwrap();
+    let (_,restored)=reference.compare(&mut cold,cold_id,&actual).unwrap();
+    assert_eq!(restored.forward,warm.forward);
+    assert_eq!(restored.deposit.linear(),warm.deposit.linear());
+    assert_eq!(restored.deposit.factors(),warm.deposit.factors());
 }
 
 /// **A recorded tick whose joined direction fails exposes no future**: a large pressure

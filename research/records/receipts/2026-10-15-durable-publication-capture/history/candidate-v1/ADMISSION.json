@@ -1,0 +1,22 @@
+{
+  "unix_ns": 1792049628343775529,
+  "host_memory_bytes": {
+    "MemTotal": 32746151936,
+    "MemAvailable": 9210597376
+  },
+  "active_compilers_or_native_jobs": [],
+  "reservation_bytes": 4294967296,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 2,
+  "rayon_threads": 4,
+  "root_single_compiler_authorized": true,
+  "consumer_resources_released": true,
+  "component_resources_released": true,
+  "prior_peak_child_KiB": 2581352,
+  "basis": "4GiB covers own measured child peak2581352KiB plus executable/testing margin; current host available exceeds reservation. Single build, no primary or device run. Native JoinA binding later by direct root instruction."
+}

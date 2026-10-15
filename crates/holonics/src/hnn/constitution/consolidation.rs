@@ -232,6 +232,10 @@ fn precision(
         || n == 0
         || invalid_receiving
         || law.symmetry.is_some()
+        // This first bounded Map scope has no confidence-resplit transport
+        // theorem for its released Gram family. Hold THIS optional exchange
+        // before either endpoint moves; ordinary deposition remains available.
+        || law.receiving_release.is_some()
         || coarsening::admit_restored_map_codec(law).is_err()
     {
         return Err(ConsolidationHold::UnsupportedNormalLaw);

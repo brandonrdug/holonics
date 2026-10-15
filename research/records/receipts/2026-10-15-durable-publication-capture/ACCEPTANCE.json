@@ -1,0 +1,35 @@
+{
+  "complete": true,
+  "source_sha256": "f02e81705fbc2791a8f34adf6c59ed51d52c52d42408cfa8a0e40f07ca51dcb2",
+  "compiler_inputs": 519,
+  "focused_passed": 41,
+  "required_gate": {
+    "workspace_check": true,
+    "guard_lints": true,
+    "doctests_passed": 77,
+    "execution": "same-source partition: completed check+lint from V8 aggregate; only interrupted third Gate command finished separately, same90s guard. Original aggregate timeout remains INCOMPLETE."
+  },
+  "source_changed": [],
+  "core_v6_complete_also_preserved": true,
+  "native_join_a_included": false,
+  "whole_library_or_gpu_grade": false,
+  "build_and_selected_ns": 57424563911,
+  "aggregate_v8_ns": 147657429925,
+  "unfinished_docs_ns": 22608175360,
+  "peak_child_KiB": 2294356,
+  "reservation_bytes": 4294967296,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "core_fixed_guard_seconds": 300,
+  "affected_fixed_subguard_seconds": 240,
+  "gate_component_guard_seconds": 90,
+  "run_projections": {
+    "v8_ns": 290000000000,
+    "remaining_docs_ns": 45000000000
+  },
+  "projections_and_failures_preserved": true
+}

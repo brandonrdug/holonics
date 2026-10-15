@@ -265,6 +265,10 @@ impl<'r, R> PreparedLocalResponsePublication<'r, R> {
             let consumed = slot
                 .deposit
                 .bits()
+                // The same staged owner now carries its current cold-resume
+                // operands; publication consumes those alongside its deposit.
+                .checked_add(slot.capture_resume.as_ref().map_or(0, PendingSlot::bits))
+                .ok_or(HnnError::CountOverflow)?
                 .checked_add(
                     slot.consolidation
                         .as_ref()

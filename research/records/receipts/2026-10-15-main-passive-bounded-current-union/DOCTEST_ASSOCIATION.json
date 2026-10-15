@@ -1,0 +1,33 @@
+{
+  "base_source_sha256": "682cbb8b2097123053a6994b481f75ca112f9986e4bf10a9773227c89c07a33b",
+  "final_source_sha256": "dd60e82d3067db290475cd48038b114ad5a0dcda7b7d2d7a54da0030391d6bfc",
+  "base77_doctests_pass": true,
+  "changed_source_fences": [
+    {
+      "path": "crates/holonics/examples/athena_precision_stream/bounded_map.rs",
+      "doctest_fenced_code_blocks_equal": true,
+      "count": 0
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution.rs",
+      "doctest_fenced_code_blocks_equal": true,
+      "count": 17
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/release.rs",
+      "doctest_fenced_code_blocks_equal": true,
+      "count": 0
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/generation/conditional.rs",
+      "doctest_fenced_code_blocks_equal": true,
+      "count": 0
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/map_release/tests.rs",
+      "doctest_fenced_code_blocks_equal": true,
+      "count": 0
+    }
+  ],
+  "qualification": "No new doctest executed on finalsource;77-pass receipt belongs exact682. All other files byteidentical; modifiedcomments introduce no doctest code. New cfg(test)control compiledandexecuted separately."
+}

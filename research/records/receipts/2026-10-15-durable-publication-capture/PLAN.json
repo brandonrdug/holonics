@@ -1,0 +1,105 @@
+{
+  "fixed_deadline_seconds": 300,
+  "affected_subguard_seconds": 240,
+  "projection_ns": 290000000000,
+  "reservation_bytes": 4294967296,
+  "cargo_jobs": 1,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "rayon_threads": 4,
+  "basis": "Changed partition: explicit binary build110s upper (measured fullunit40.59s +normal lib and selectedtargets), direct test execution90s aggregate (situated4 measured25.70s; all13 groups retained under fixed30s EACH without compilation), Gate90s known upper89.20s. Total290s under same300s coreguard; affected build+selected7 still240s subguard. Cargo1 keeps only one measured<3GiB compiler active. No hidden postGate recompile in runtime units, no fullsuite/primary/device.",
+  "build": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "holonics",
+    "--no-run",
+    "--message-format=json",
+    "--lib",
+    "--test",
+    "situated_passage",
+    "--test",
+    "joint_section_return",
+    "--test",
+    "joint_section_generation",
+    "--test",
+    "joint_stream_checkpoint",
+    "--test",
+    "reached_mode_construction",
+    "--example",
+    "athena_precision_stream"
+  ],
+  "tests": [
+    [
+      "interval",
+      "holonics",
+      "hnn::receiving::conditional"
+    ],
+    [
+      "capture",
+      "holonics",
+      "hnn::reference::capture::"
+    ],
+    [
+      "map_carry",
+      "holonics",
+      "hnn::tests::map_carry"
+    ],
+    [
+      "situated",
+      "situated_passage",
+      ""
+    ],
+    [
+      "cold_receiving",
+      "holonics",
+      "hnn::tests::receiving::cold_"
+    ],
+    [
+      "checkpoint",
+      "athena_precision_stream",
+      "atomic_checkpoint::tests::"
+    ],
+    [
+      "recorded_pending",
+      "holonics",
+      "hnn::tests::recording::a_held_recording_refuses_the_consumers_without_its_transport"
+    ],
+    [
+      "consolidating_staged",
+      "holonics",
+      "held_publication_cold_continues_and_cannot_reuse_its_interval"
+    ],
+    [
+      "partial_return_cold",
+      "joint_section_return",
+      "an_actual_section_acknowledges_its_prefix_and_cannot_compare_or_replay_it"
+    ],
+    [
+      "joint_action_staged",
+      "joint_section_generation",
+      "actual_public_passage_and_return_produce_a_native_joint_action"
+    ],
+    [
+      "joint_emission_pending",
+      "joint_section_generation",
+      "a_supported_complete_cold_restore_preserves_the_whole_family_before_generation"
+    ],
+    [
+      "generated_checkpoint",
+      "joint_stream_checkpoint",
+      "a_generated_full_learning_checkpoint_keeps_the_next_native_future_and_its_own_authority"
+    ],
+    [
+      "construction_pending_staged",
+      "reached_mode_construction",
+      "construction_captures_current_requests_and_refuses_corruption_or_conflicting_bases"
+    ]
+  ]
+}

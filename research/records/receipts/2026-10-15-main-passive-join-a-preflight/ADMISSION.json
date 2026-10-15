@@ -1,0 +1,21 @@
+{
+  "unix_ns": 1792053704180420655,
+  "available_bytes": 9137815552,
+  "reservation_bytes": 6442450944,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs_build": 1,
+  "cargo_jobs_gate": 2,
+  "rayon_threads": 4,
+  "active_compiler_or_athena_rows": [],
+  "priority_native_and_observer_released": true,
+  "source_sha256": "90b9235fad34b59888c2dc79cabc92945b27b82d4e827557797d04fe760eded0",
+  "admitted": true,
+  "fixed_deadline_seconds": 360,
+  "projection_ns": 350000000000,
+  "guard_change": false
+}

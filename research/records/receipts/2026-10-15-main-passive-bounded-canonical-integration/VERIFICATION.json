@@ -1,0 +1,121 @@
+{
+  "source_manifest_sha256": "dd60e82d3067db290475cd48038b114ad5a0dcda7b7d2d7a54da0030391d6bfc",
+  "result_sha256": "a1400acfe0172ccdb2d7e2d6d67a9de969df62df3199cd1f750a76d3eaf310fb",
+  "packet_INDEX_sha256": "048a858b0d40b498a92b33c8bd410c2e046cdd64a444c9a0aaa5c3bd0d97b5d2",
+  "packet_count": 76,
+  "packet_mismatches": [],
+  "packet_unindexed": [],
+  "checked682_source_sha256": "682cbb8b2097123053a6994b481f75ca112f9986e4bf10a9773227c89c07a33b",
+  "checked682_reconstruction_mismatches": [],
+  "all_other_inputs_equal": true,
+  "changed_inputs": [
+    "crates/holonics/examples/athena_precision_stream/bounded_map.rs",
+    "crates/holonics/src/hnn/constitution.rs",
+    "crates/holonics/src/hnn/constitution/release.rs",
+    "crates/holonics/src/hnn/reference/generation/conditional.rs",
+    "crates/holonics/src/hnn/reference/map_release/tests.rs"
+  ],
+  "production_changes_only_comments_or_whitespace": {
+    "crates/holonics/examples/athena_precision_stream/bounded_map.rs": true,
+    "crates/holonics/src/hnn/constitution.rs": true,
+    "crates/holonics/src/hnn/constitution/release.rs": true,
+    "crates/holonics/src/hnn/reference/generation/conditional.rs": true
+  },
+  "event_logs": [
+    {
+      "phase": "stronger_test_build",
+      "exit": 0,
+      "match": true
+    },
+    {
+      "phase": "serialized_pending_native_B",
+      "exit": 0,
+      "match": true
+    },
+    {
+      "phase": "affected_test_lints",
+      "exit": 0,
+      "match": true
+    },
+    {
+      "phase": "optimized_cli_build",
+      "exit": 0,
+      "match": true
+    },
+    {
+      "phase": "build_binaries",
+      "exit": 0,
+      "match": true
+    },
+    {
+      "phase": "native_release",
+      "exit": 0,
+      "match": true
+    },
+    {
+      "phase": "native_pending_read",
+      "exit": 0,
+      "match": true
+    },
+    {
+      "phase": "capture",
+      "exit": 0,
+      "match": true
+    },
+    {
+      "phase": "situated",
+      "exit": 0,
+      "match": true
+    },
+    {
+      "phase": "cold_receiving",
+      "exit": 0,
+      "match": true
+    },
+    {
+      "phase": "checkpoint",
+      "exit": 0,
+      "match": true
+    },
+    {
+      "phase": "bounded_migration",
+      "exit": 0,
+      "match": true
+    },
+    {
+      "phase": "passive_original",
+      "exit": 0,
+      "match": true
+    },
+    {
+      "phase": "passive_capture",
+      "exit": 0,
+      "match": true
+    },
+    {
+      "phase": "native_family_enclosures",
+      "exit": 0,
+      "match": true
+    },
+    {
+      "phase": "gate_check",
+      "exit": 0,
+      "match": true
+    },
+    {
+      "phase": "gate_lints",
+      "exit": 0,
+      "match": true
+    },
+    {
+      "phase": "gate_docs",
+      "exit": 0,
+      "match": true
+    }
+  ],
+  "retained_binaries": {
+    "holonics": true,
+    "athena_precision_stream": true
+  },
+  "final_gate_scope": "32 controls/workspace/lints/77docs exact682; final stronger pending2/lints/optimized CLI actually executed, no new wholeGate ondd60"
+}

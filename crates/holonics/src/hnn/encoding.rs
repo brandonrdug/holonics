@@ -1732,3 +1732,6 @@ impl Encoded {
         self.chart.advances.as_ref()
     }
 }
+
+mod passage;
+pub(crate) use passage::saved_cells;

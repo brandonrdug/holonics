@@ -17,6 +17,8 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 15 bounded main-preserving current.** Exact 45 Rust paths over bc08348f join the native receiving Map release, each-member conditional enclosures, retained passive-mode publication and owned situated capture. Source dd60e82d/523 preserves all other canonical compiler inputs. The 32 affected controls and required check/lints/77docs belong to exact 682cbb8b; final production changes are comments/formatting, and its stronger serialized-pending two controls, affected lints and optimized CLI build passed separately. Runtime ingress-prefix acknowledgement is not durable mid-return recovery. The explicit migration command captures the same source/cursor/output and exits before a new request. Prior timeouts, the failed malformed fixture and the final forecast miss remain recorded. This source seal grants no primary/usefulness, whole-library, GPU or performance grade; runtime remains separately owned. [Source and evidence association](research/records/receipts/2026-10-15-main-passive-bounded-canonical-integration/README.md).
+
 **October 14 coherent ordinary grain/contact partial.** Frozen17b1/482 joins nine exact
 native/component/observer/contact paths;38 named controls and same-source Gate77 pass.
 The native grain files equal standalone de25's sixteen+original-certified-one/Gate source;

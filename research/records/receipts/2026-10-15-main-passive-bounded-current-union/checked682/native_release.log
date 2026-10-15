@@ -1,0 +1,12 @@
+
+running 7 tests
+test hnn::constitution::release::tests::actual_prior_transports_the_staged_residual_before_reinjection ... ok
+test hnn::constitution::release::tests::bounded_confidence_is_explicitly_held_without_erasing_the_material_family ... ok
+test hnn::constitution::release::tests::actual_release_series_is_enclosed_and_the_finite_gamma_budget_is_strict ... ok
+test hnn::constitution::release::tests::exact_adaptive_rebase_uses_the_producing_release_mesh_and_dust_does_not_refine ... ok
+test hnn::constitution::release::tests::exact_mode_keeps_odd_carry_and_bounded_declaration_migrates_idle_entries ... ok
+test hnn::constitution::release::tests::bounded_law_roundtrips_and_refuses_foreign_shape_mesh_and_nondyadic_carry ... ok
+test hnn::constitution::release::tests::same_clock_substeps_emit_only_the_final_residual ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1651 filtered out; finished in 0.01s
+

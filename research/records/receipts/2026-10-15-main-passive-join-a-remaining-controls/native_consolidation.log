@@ -1,0 +1,24 @@
+
+running 19 tests
+test hnn::constitution::consolidation::contact_interval::tests::released_storage_and_positive_defects_never_authorize_charging_credit ... ok
+test hnn::constitution::consolidation::contact_interval::tests::native_atom_grouping_preserves_reversals_storage_and_defect_cancellation ... ok
+test hnn::constitution::consolidation::tests::absent_or_foreign_contact_holds_and_optional_effort_does_not_gate_exchange ... ok
+test hnn::constitution::consolidation::tests::actual_contact_fraction_keeps_defects_and_rejects_unattained_exchange ... ok
+test hnn::constitution::consolidation::tests::bounded_receiving_family_explicitly_holds_confidence_before_any_resplit ... ok
+test hnn::constitution::consolidation::tests::actual_pair_conserves_dimensionless_confidence_and_preserves_all_other_material ... ok
+test hnn::constitution::consolidation::tests::full_gram_remainder_survives_the_coarse_split_without_a_fine_release ... ok
+test hnn::constitution::consolidation::tests::installed_map_codec_and_signed_map_carry_survive_confidence_exchange_exactly ... ok
+test hnn::constitution::consolidation::tests::measured_contact_transfer_retains_relative_phase_and_has_common_phase_invariance ... ok
+test hnn::constitution::consolidation::tests::genuine_observation_is_consumed_once_after_policy_and_later_learning_changes ... ok
+test hnn::constitution::consolidation::tests::native_nonstoring_transit_supplies_the_fraction_to_the_actual_normal_policy ... ok
+test hnn::constitution::consolidation::tests::native_stored_transit_supplies_positive_charging_work_without_spending_its_storage ... ok
+test hnn::constitution::consolidation::tests::no_donor_evidence_holds_but_a_uniform_correlated_comparison_still_learns ... ok
+test hnn::constitution::consolidation::tests::one_observer_cold_sink_uses_prior_donor_evidence_and_consumes_actual_sample_once ... ok
+test hnn::constitution::consolidation::tests::passive_material_prior_and_complete_precision_are_admitted_exactly ... ok
+test hnn::constitution::consolidation::tests::normalized_mass_respects_the_actual_prior_and_observation_direction ... ok
+test hnn::constitution::consolidation::tests::recipient_native_carried_precision_may_have_indefinite_excess ... ok
+test hnn::constitution::consolidation::tests::unsampled_source_or_contrast_donor_uses_its_registered_evidenced_normal_locus ... ok
+test hnn::constitution::consolidation::tests::rounded_gram_chart_and_pair_budget_hold_without_a_partial_successor ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 1639 filtered out; finished in 0.10s
+

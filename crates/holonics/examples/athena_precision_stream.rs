@@ -16,7 +16,8 @@ use holonics::hnn::field::{
 use holonics::hnn::port::{CompareReturn, ExecutionPort, Handle, MomentId, PendingId};
 use holonics::hnn::receiving::ReceivingPhases;
 use holonics::hnn::reference::{
-    DeclarationReserve, ModeBirthOutcome, JointEmissionAcknowledgement, LocalResponseAudit, LocalResponseAuditRequest, Reference,
+    DeclarationReserve, ModeBirthOutcome,
+    JointEmissionAcknowledgement, LocalResponseAudit, LocalResponseAuditRequest, Reference,
     Resident,
 };
 use holonics::hnn::{
@@ -32,6 +33,19 @@ pub use declared_field::field;
 #[path = "athena_precision_stream/construction_checkpoint.rs"]
 mod construction_checkpoint;
 use construction_checkpoint::NativeCheckpoint;
+#[path = "athena_precision_stream/atomic_checkpoint.rs"]
+mod atomic_checkpoint;
+#[path = "athena_precision_stream/situated.rs"]
+mod situated_receipts;
+#[path = "athena_precision_stream/bounded_map.rs"]
+mod bounded_map;
+
+fn report_mode_birth(unit: usize, birth: &ModeBirthOutcome) {
+    match birth {
+        ModeBirthOutcome::Admitted(r) => println!("physical_mode_birth unit={unit} ring={} added_coordinates={} declaration_bits={} retained_bits={} resident_bits={} code_admitted={} phase_admitted={} onset_work={} material_identity={:x} admission_ns={}", r.ring, r.added_state_coordinates, r.declaration_after_bits, r.retained_mutable_bits, r.complete_resident_bits, r.gate.code_certified, r.gate.phase_certified, r.onset_work, r.extended_material_identity, r.admission_ns),
+        ModeBirthOutcome::Held { ring, gate, admission_ns, .. } => println!("physical_mode_held unit={unit} ring={ring} gate_read={} code_admitted={} phase_admitted={} admission_ns={admission_ns}", gate.is_some(), gate.as_ref().is_some_and(|g| g.code_certified), gate.as_ref().is_some_and(|g| g.phase_certified)),
+    }
+}
 
 fn bits(bytes: &[u8]) -> Vec<usize> {
     bytes
@@ -404,9 +418,7 @@ fn save_boundary(
     }
     text.push_str("NATIVE_STATE\n");
     text.push_str(&checkpoint.state.to_text());
-    let temporary = format!("{path}.new");
-    fs::write(&temporary, text)?;
-    fs::rename(&temporary, path)?;
+    atomic_checkpoint::replace(std::path::Path::new(path), text.as_bytes())?;
     Ok(())
 }
 
@@ -419,6 +431,8 @@ fn load_boundary(
     binding: &str,
     withhold: bool,
     adopt_local: bool,
+    adopt_situated: bool,
+    adopt_bounded: bool,
 ) -> Result<BoundaryCheckpoint, Box<dyn std::error::Error>> {
     let text = fs::read_to_string(path)?;
     let (header, native) = text
@@ -442,6 +456,24 @@ fn load_boundary(
         return Err("incomplete checkpoint cursor".into());
     }
     for expected in binding.lines() {
+        if bounded_map::may_adopt_binding(expected, lines.peek().copied(), adopt_bounded) {
+            continue;
+        }
+        if adopt_situated && expected == "situated 1"
+            && lines.peek().is_none_or(|line| !line.starts_with("situated ")) {
+            continue;
+        }
+        if adopt_situated && expected.starts_with("integrated ") {
+            let actual = lines.next().ok_or("checkpoint has no original integrated declaration")?;
+            let actual = actual.split_whitespace().collect::<Vec<_>>();
+            let wanted = expected.split_whitespace().collect::<Vec<_>>();
+            // Only the explicit release cadence changes. Contact policy and
+            // full-material continuation remain the saved declaration's.
+            if actual.len() != 6 || actual[..3] != wanted[..3] {
+                return Err("situated adoption cannot silently change contact/material policy".into());
+            }
+            continue;
+        }
         // An explicit change of the exterior control law may adopt a legacy completed
         // native boundary. Source/cursor/native state still match exactly; an existing
         // different local declaration is never silently replaced.
@@ -633,6 +665,16 @@ fn observe_boundaries(
 pub fn run_with_arithmetic(
     arithmetic: &mut dyn holonics::hnn::constitution::response::realization::LocalResponseArithmetic,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    run_with_arithmetic_and_ack(arithmetic, &mut |_| Ok(()))
+}
+
+/// A full device-continuation consumer supplies its actual publication/layout ACK.
+/// A Gram-only arithmetic placement has no device-owned Resident to acknowledge.
+#[allow(clippy::disallowed_methods, reason = "this exterior stream caller reads source files before passing exact native encodings through the owned publication/capture/ACK lifecycle")]
+pub fn run_with_arithmetic_and_ack(
+    arithmetic: &mut dyn holonics::hnn::constitution::response::realization::LocalResponseArithmetic,
+    acknowledge: &mut dyn FnMut(&holonics::hnn::reference::PublicationImage) -> Result<(), HnnError>,
+) -> Result<(), Box<dyn std::error::Error>> {
     let args = env::args().skip(1).collect::<Vec<_>>();
     if args.len() < 3 {
         return Err("usage: athena_precision_stream SOURCE SEED_BYTES ACTUAL_SECTIONS [--withhold] [--private-input] [--append-source SOURCE SEED_BYTES ACTUAL_SECTIONS] [--local-response MOBILITY EXCURSION_SQUARED] [--consolidate] [--retain-material-across-aeons] [--temporal-scores] [--generation-after-sections N --generation-every-sections N --generation-span-sections N] [--autonomous-every-sections N --autonomous-sections N] [--evaluation-source SOURCE SEED_BYTES ACTUAL_SECTIONS --evaluation-every-sections N] [--checkpoint PATH --checkpoint-every-sections N] [--output-reading PATH] [--detail-every-sections N] [--warm-parity]".into());
@@ -640,6 +682,7 @@ pub fn run_with_arithmetic(
     let seed_bytes = args[1].parse::<usize>()?;
     let sections = args[2].parse::<usize>()?;
     let withhold = args.iter().any(|s| s == "--withhold");
+    let situated = args.iter().any(|s| s == "--situated");
     let local_law = args.iter().position(|s| s == "--local-response").map(|at| {
         let mobility = args.get(at + 1).ok_or("missing exact local mobility")?.parse::<Rat>()?;
         let excursion = args.get(at + 2).ok_or("missing exact local squared excursion")?.parse::<Rat>()?;
@@ -664,13 +707,15 @@ pub fn run_with_arithmetic(
     };
     let population = path_flag("--population")?.map(str::parse::<u64>).transpose()?.unwrap_or(1 << 16);
     if population == 0 { return Err("the declared full-workload population must be positive".into()); }
+    let bounded_map_ring = path_flag("--bounded-map")?.map(str::parse::<usize>).transpose()?;
+    let adopt_bounded = args.iter().any(|s| s == "--adopt-bounded-map");
     let passive_mode_ring = path_flag("--passive-mode")?.map(str::parse::<usize>).transpose()?;
     if passive_mode_ring.is_some() && (withhold || local_law.is_none()) {
         return Err("an explicit passive-mode action requires actual native local learning".into());
     }
     let consolidate = args.iter().any(|s| s == "--consolidate");
     let temporal_scores = args.iter().any(|s| s == "--temporal-scores");
-    let retain_material = args.iter().any(|s| s == "--retain-material-across-aeons");
+    let retain_material = situated || args.iter().any(|s| s == "--retain-material-across-aeons");
     if args.iter().any(|s| s == "--boundary-memory") {
         return Err("the current contact field is outside native boundary-memory admission; material continuation is a separate declared future".into());
     }
@@ -693,8 +738,34 @@ pub fn run_with_arithmetic(
         return Err("positive exterior cadences are required; production span cannot exceed its period".into());
     }
     let scheduled_generation = generation_every != 1 || generation_span != 1 || generation_after != 0;
+    if situated && (local_law.is_none() || scheduled_generation) {
+        return Err("--situated requires --local-response and release before EVERY actual section".into());
+    }
+    if situated {
+        println!("situated_contract release_before_reveal=true target=actual_return next_context=actual_returned_past release_port=exterior_prediction source_cells=actual_return_only actuator_transport=none tolerance=1/16 held_is_separate=true scoring=prequential developer_seen_repository=true cross_reference_code=unsupported");
+    }
     let checkpoint_path = path_flag("--checkpoint")?;
+    if situated && checkpoint_path.is_none() {
+        return Err("--situated requires --checkpoint for its owned publication/capture/ACK boundary".into());
+    }
+    if situated && checkpoint_path.is_some() && checkpoint_every != 1 {
+        return Err("situated durable progress captures each completed learned boundary".into());
+    }
     let resume_path = path_flag("--resume-checkpoint")?;
+    if bounded_map_ring.is_some() && (!situated || withhold || local_law.is_none() || resume_path.is_none()) {
+        return Err("--bounded-map requires an actual situated local continuation from a saved boundary".into());
+    }
+    if adopt_bounded && (bounded_map_ring.is_none() || checkpoint_path.is_none()
+        || args.iter().any(|s| s == "--observe-boundaries")) {
+        return Err("--adopt-bounded-map requires --bounded-map, a durable checkpoint and no observer command".into());
+    }
+    let adopt_situated = args.iter().any(|s| s == "--adopt-situated");
+    if adopt_situated && (!situated || resume_path.is_none()) {
+        return Err("--adopt-situated requires --situated and an existing learned checkpoint".into());
+    }
+    let explicit_situated_journal = path_flag("--situated-journal")?;
+    let default_situated_journal = checkpoint_path.map(|p| format!("{p}.situated-releases"));
+    let situated_journal = explicit_situated_journal.or(default_situated_journal.as_deref());
     let adopt_local = args.iter().any(|s| s == "--adopt-local-response");
     if adopt_local && (local_law.is_none() || resume_path.is_none()) {
         return Err("--adopt-local-response requires an explicit local law and a completed checkpoint".into());
@@ -787,17 +858,6 @@ pub fn run_with_arithmetic(
     if evaluations.is_empty() != (evaluation_every == 0) {
         return Err("evaluation requires both its positive cadence and actual source(s)".into());
     }
-    // A declared one-mode structural action/resource, not a source codec or
-    // changed historical learning policy. Allocate before prospective targets.
-    let passive_candidate = passive_mode_ring.map(|ring| {
-        let candidate=declared_field::passive_candidate(&field,ring)?;
-        let declared=theta.clone().with_ring_resonator(&field,ring,candidate.clone())?;
-        let bits=u64::try_from(declared.describe_physics().len())?;
-        let reserve=DeclarationReserve::allocate(bits)?;
-        println!("physical_declaration_allocation ring={ring} bits={bits} allocated_bytes={} candidate_fixed_before_targets=true",reserve.allocated_bytes());
-        Ok::<_,Box<dyn std::error::Error>>((ring,candidate,reserve))
-    }).transpose()?;
-    let mut passive_candidate=passive_candidate;
     let mut binding = source_binding(&streams);
     if population != 1 << 16 { binding.push_str(&format!("population {population}\n")); }
     if let Some(law) = &local_law {
@@ -806,6 +866,8 @@ pub fn run_with_arithmetic(
     if consolidate || retain_material || scheduled_generation {
         binding.push_str(&format!("integrated {} {} {} {} {}\n", usize::from(consolidate), usize::from(retain_material), generation_after, generation_every, generation_span));
     }
+    if situated { binding.push_str("situated 1\n"); }
+    if let Some(ring) = bounded_map_ring { binding.push_str(&format!("bounded-map {ring}\n")); }
     if autonomous_every > 0 || evaluation_every > 0 {
         binding.push_str(&format!("observations {} {} {}\n", autonomous_every, autonomous_sections, evaluation_every));
         binding.push_str(&source_binding(&evaluations));
@@ -818,12 +880,12 @@ pub fn run_with_arithmetic(
         let new_path = args.get(at + 2).ok_or("missing later observer boundary")?;
         let future = args.get(at + 3).ok_or("missing observer source index")?.parse::<usize>()?;
         if withhold || local_law.is_none() { return Err("paired observation requires the original local-response source binding".into()); }
-        let old = load_boundary(old_path, &binding, false, false)?;
-        let new = load_boundary(new_path, &binding, false, false)?;
+        let old = load_boundary(old_path, &binding, false, false, false, false)?;
+        let new = load_boundary(new_path, &binding, false, false, false, false)?;
         return observe_boundaries(&reference, &field, &theta, &entrance, &phases, &streams, old, new, future);
     }
     let mut resumed = resume_path
-        .map(|path| load_boundary(path, &binding, withhold, adopt_local))
+        .map(|path| load_boundary(path, &binding, withhold, adopt_local, adopt_situated, adopt_bounded))
         .transpose()?;
     let mut resident = if let Some(saved) = &resumed {
         saved.state.mount(&reference, &field, theta)?
@@ -838,6 +900,42 @@ pub fn run_with_arithmetic(
         .find(|p| p.ring() == phases.ring())
         .cloned()
         .ok_or("restored boundary lost its admitted receiver")?;
+    if let Some(ring) = bounded_map_ring {
+        if ring != phases.ring() {
+            return Err("--bounded-map names this continuation's actual receiving ring".into());
+        }
+        if adopt_bounded {
+            let saved = resumed.as_mut().ok_or("bounded Map migration needs its actual saved cursor")?;
+            let start = Instant::now();
+            let declaration = bounded_map::migrate(&reference, &mut resident, ring, saved,
+                checkpoint_path.expect("bounded migration checkpoint declared"), &binding)?;
+            let width_series = declaration.migration.iter().map(|(carrier, coordinate, e)|
+                (*carrier, *coordinate, e.numer().bits(), e.denom().bits())).collect::<Vec<_>>();
+            println!("bounded_map_migration_capture ring={ring} cursor_stream={} cursor_section={} complete={} commit_before={} commit_after={} native_clock={} B={} migration_parts={} migration_width_series={width_series:?} captured=true same_cursor=true prospective_requests=0 learning_publications=0 elapsed_ns={}",
+                saved.stream, saved.section, saved.complete, declaration.before_commit, declaration.commit,
+                declaration.release.clock(), declaration.release.radius(), declaration.migration.len(), start.elapsed().as_nanos());
+            bounded_map::report_state(&resident, ring, saved.complete, "migration")?;
+            println!("bounded_map_migration_only complete={} next_actual_section={} new_source_cells=0 device_learning_ACK=not_issued", saved.complete, saved.complete.checked_add(1).ok_or("section count overflow")?);
+            return Ok(());
+        }
+        if resident.constitution().receiving_map_release(ring)?.is_none() {
+            return Err("bounded Map continuation requires its already captured declaration; explicitly adopt it first".into());
+        }
+    }
+    let mut consolidation_held_counts = std::collections::BTreeMap::new();
+    // Allocate the complete contemporary declaration after mounting, before
+    // prospective actual targets. An existing learned mode is never replaced.
+    let mut passive_candidate = passive_mode_ring.map(|ring| {
+        let candidate = declared_field::passive_candidate(&field, ring)?;
+        let current = resident.constitution();
+        let declared = if current.ring_resonator(ring).is_some() {
+            current.clone()
+        } else { current.clone().with_ring_resonator(&field, ring, candidate.clone())? };
+        let bits = u64::try_from(declared.describe_physics().len())?;
+        let reserve = DeclarationReserve::allocate(bits)?;
+        println!("physical_declaration_allocation ring={ring} bits={bits} allocated_bytes={} candidate_fixed_before_targets=true", reserve.allocated_bytes());
+        Ok::<_, Box<dyn std::error::Error>>((ring, candidate, reserve))
+    }).transpose()?;
 
     let mut moment = None;
     let mut complete_sections = 0;
@@ -880,7 +978,8 @@ pub fn run_with_arithmetic(
         decoded = saved.decoded;
         residue = saved.residue;
         separated_residues = saved.fragments;
-        let expected = entered_seed_bits + phases.aperture() * (complete_sections + released);
+        let source_releases = usize::try_from(resident.native_source_releases())?;
+        let expected = entered_seed_bits + phases.aperture() * (complete_sections + source_releases);
         if resident
             .moment(moment.as_ref().unwrap())
             .ok_or("checkpoint source lost")?
@@ -897,6 +996,7 @@ pub fn run_with_arithmetic(
             saved.stream + 1,
             saved.section
         );
+        if situated { println!("situated_adoption historical_source_release_arrivals={} new_predictions_enter_source=false", source_releases); }
         (Some(saved.stream), saved.section)
     } else {
         (None, 0)
@@ -989,11 +1089,21 @@ pub fn run_with_arithmetic(
             let detail = unit % detail_every == 0 || section == 0 || section + 1 == *sections;
             println!("exposure_before unit={} stream={} source_section={} updates={} external_bits={} requested_generation={} material_commit={}",
                 unit, stream + 1, section + 1, updates_before, entered_seed_bits + complete_sections * phases.aperture(), produce, resident.constitution().commit());
-            let pending = measured(unit, "refine", || {
-                reference.refine(&mut resident, moment, &phases)
-            })?
-            .0;
-            let prepared = if produce {
+            let mut situated_section = if situated {
+                Some(measured(unit, "situated_refine", || {
+                    reference.situated_section(&mut resident, moment, &phases)
+                })?)
+            } else { None };
+            let pending = if let Some(section) = &situated_section {
+                section.pending()
+            } else {
+                measured(unit, "refine", || reference.refine(&mut resident, moment, &phases))?.0
+            };
+            if bounded_map_ring.is_some() {
+                measured(unit, "bounded_map_actual_reference_observation", ||
+                    bounded_map::report_pending(&reference, &resident, pending, unit))?;
+            }
+            let prepared = if produce && !situated {
                 Some(measured(unit, "prepare_joint_stream_section", || {
                     reference.prepare_joint_stream_section(&resident, pending, &entrance)
                 })?)
@@ -1004,8 +1114,22 @@ pub fn run_with_arithmetic(
             let precision = if local_law.is_none() {
                 Some(precision_family(&reference, &resident, &field, pending, &phases).0)
             } else { None };
-            let support = prepared.as_ref().map(|p| p.family().support().len());
-            let generated = prepared.as_ref().and_then(|p| p.family().emitted()).map(<[usize]>::to_vec);
+            if let Some(section) = &mut situated_section {
+                measured(unit, "situated_decide_before_reveal", || {
+                    section.decide(&reference, &resident, &entrance).map(|_| ())
+                })?;
+                let family = section.family().ok_or("situated release has no decision")?;
+                situated_receipts::record(situated_journal, &format!("situated_release_sealed unit={} issuer={:?} comparison_commit={} clock={:?} support={:?} decision={:?} word={:?} family_residue={} conditional_work={:?} restored_learned_cursor={:?}",
+                    unit, section.pending().resident(), section.issuing_commit(), section.issuing_clock(), family.support(), family.decision(), family.emitted(),
+                    text_residue(&format!("{family:?}")), family.conditional_work(), resume_path.map(|_| skip)))?;
+                measured(unit, "situated_prediction_release", || {
+                    section.release(&reference, &mut resident, &entrance).map(|_| ())
+                })?;
+            }
+            let family = situated_section.as_ref().and_then(|s| s.family())
+                .or_else(|| prepared.as_ref().map(|p| p.family()));
+            let support = family.map(|f| f.support().len());
+            let generated = family.and_then(|f| f.emitted()).map(<[usize]>::to_vec);
             if produce {
                 println!("prediction unit={} updates_before={} support={} released={} output_bytes_before={} output_residue_bits_before={}", unit, updates_before, support.unwrap(), generated.is_some(), decoded.len(), residue.len());
                 if !private { println!("prediction_word unit={} actual_generated={:?}", unit, generated); }
@@ -1013,12 +1137,15 @@ pub fn run_with_arithmetic(
             let emission = if let Some(prepared) = prepared {
                 measured(unit, "commit_joint_section", || reference.commit_joint_section(&mut resident, prepared, &entrance))?.emission
             } else { None };
-            if let Some(receipt) = emission {
+            let emitted = if let Some(receipt) = emission {
                 measured(unit, "finish_emission_ACK", || {
                     finish_emission(&reference, &mut resident, &entrance, pending, receipt)
                 })?;
+                true
+            } else { situated && generated.is_some() };
+            if emitted {
                 released += 1;
-                residue.extend(generated.ok_or("emission has no complete native word")?);
+                residue.extend(generated.clone().ok_or("emission has no complete native word")?);
                 while residue.len() >= u8::BITS as usize {
                     let byte = residue[..u8::BITS as usize]
                         .iter()
@@ -1034,19 +1161,34 @@ pub fn run_with_arithmetic(
                 }
             }
             let actual = packet(&field, &entrance, actual_values);
-            measured(unit, "actual_return_ACK", || {
-                actual_return(&reference, &mut resident, pending, &actual)
-            })?;
+            if let Some(situated_step) = &mut situated_section {
+                measured(unit, "situated_actual_return_ACK", || situated_step.receive(&reference, &mut resident, &actual))?;
+                let agreement = generated.as_ref().map(|word| word.iter().zip(actual_values).map(|(a,b)| a == b).collect::<Vec<_>>());
+                let outcome = match &agreement {
+                    None => "Held",
+                    Some(series) if series.iter().all(|a| *a) => "ReleasedAgree",
+                    Some(_) => "ReleasedDisagree",
+                };
+                situated_receipts::record(situated_journal, &format!("situated_return unit={} outcome={} agreement_series={:?} ingress_cursor={} learned_cursor={} actual_bits={} source_span_bits={:?} held_before_native_reveal=true",
+                    unit, outcome, agreement, unit, if withhold { 0 } else { complete_sections }, actual_values.len(),
+                    (seed + section * phases.aperture())..(seed + (section + 1) * phases.aperture())))?;
+            } else {
+                measured(unit, "actual_return_ACK", || actual_return(&reference, &mut resident, pending, &actual))?;
+            }
             if withhold {
                 // Withhold before comparison: no Arrived teaching path is left for a later close.
-                reference.discard(&mut resident, Handle::Pending(pending))?;
+                if let Some(section) = &mut situated_section { section.withhold(&reference, &mut resident)?; }
+                else { reference.discard(&mut resident, Handle::Pending(pending))?; }
             } else {
                 let material = resident.constitution().clone();
                 let had_codec = material.receiving_precision_mesh(phases.ring()).is_some();
-                let (staged, comparison) = measured(unit, "compare_actual", || {
-                    reference.compare(&mut resident, pending, &actual)
-                })?;
-                if temporal_scores {
+                let (staged, comparison) = if let Some(section) = &mut situated_section {
+                    (None, measured(unit, "situated_compare_actual", || section.compare(&reference, &mut resident, &actual))?)
+                } else {
+                    let (staged, comparison) = measured(unit, "compare_actual", || reference.compare(&mut resident, pending, &actual))?;
+                    (Some(staged), comparison)
+                };
+                if temporal_scores || situated {
                     report_temporal_score("train", unit, updates_before, &material, &comparison, phases.ring())?;
                 }
                 let reached_pair = comparison.deposit.factors().iter().any(|step| {
@@ -1068,21 +1210,60 @@ pub fn run_with_arithmetic(
                     } else {
                         LocalResponseAuditRequest::NotRequested
                     };
-                    let publication = measured(unit, "respond_locally", || {
+                    let publication = if let Some(situated_step) = &mut situated_section {
+                        let context = holonics::hnn::reference::CaptureContext::declare(
+                            "athena-source-boundary-1".into(),
+                            format!("binding={binding:?} stream={stream} section={} complete={} seed_bits={entered_seed_bits} pair_sections={reached_pair_sections} released={released} held={held} decoded={decoded:?} residue={residue:?} fragments={separated_residues:?}", section + 1, complete_sections + 1).into_bytes(),
+                        )?;
+                        let staged = situated_step.staged().ok_or("situated actual comparison lost its staged handle")?;
+                        let mode_action = if let Some((ring, material, _)) = &passive_candidate
+                            && resident.constitution().resonator(*ring).is_none() {
+                            if let Ok(port) = reference.reached_mode_port(&resident, staged, *ring) {
+                                Some(reference.prepare_reached_mode(&resident, &port, material.clone())?)
+                            } else {
+                                println!("physical_mode_ineligible unit={unit} ring={ring} actual_reached_port_admitted=false ordinary_learning=true");
+                                None
+                            }
+                        } else { None };
+                        let (next, publication, acknowledgment, birth) = measured(unit, "situated_publish_capture_ACK", || {
+                            let (awaiting, birth) = if let Some(candidate) = &mode_action {
+                                let (_, _, reserve) = passive_candidate.as_mut().expect("declared passive candidate");
+                                let (awaiting, birth) = situated_step.respond_locally_with_reached_mode_capturable(
+                                    &reference, resident, candidate, field.sources()[0], context, law, audit,
+                                    consolidate, reserve, arithmetic,
+                                ).map_err(|failed| format!("unpublished situated passive response: {}", failed.reason))?;
+                                (awaiting, Some(birth))
+                            } else {
+                                (situated_step.respond_locally_capturable(&reference, resident,
+                                    field.sources()[0], context, law, audit, consolidate, arithmetic)
+                                    .map_err(|failed| format!("unpublished situated response: {}", failed.reason))?, None)
+                            };
+                            let captured = awaiting.try_capture(|image| {
+                                save_boundary(checkpoint_path.expect("situated checkpoint declared"), &BoundaryCheckpoint {
+                                    stream, section: section + 1, complete: complete_sections + 1,
+                                    seed_bits: entered_seed_bits, pair_sections: reached_pair_sections,
+                                    released, held, decoded: decoded.clone(), residue: residue.clone(),
+                                    fragments: separated_residues.clone(),
+                                    state: NativeCheckpoint::Publication(image.clone()),
+                                }, &binding, withhold)
+                            }).map_err(|failed| format!("situated capture incomplete: {:?}", failed.error()))?;
+                            let (next, publication, acknowledgment) = captured.acknowledge(|image| acknowledge(image))
+                                .map_err(|failed| format!("situated continuation ACK incomplete: {:?}", failed.error()))?;
+                            Ok::<_, String>((next, publication, acknowledgment, birth))
+                        })?;
+                        resident = next;
+                        situated_step.acknowledge_capture(&acknowledgment)?;
+                        if let Some(birth) = &birth { report_mode_birth(unit, birth); }
+                        publication
+                    } else { measured(unit, "respond_locally", || {
                         if let Some((ring, material, reserve)) = &mut passive_candidate
-                            && resident.constitution().resonator(*ring).is_none()
-                        {
-                            // Eligibility reads only this actual issued return.
-                            // A zero port keeps ordinary learning alive.
-                            if let Ok(port)=reference.reached_mode_port(&resident,staged,*ring) {
-                                let candidate=reference.prepare_reached_mode(&resident,&port,material.clone())?;
-                                let published=reference.respond_locally_with_reached_mode_realized(
-                                    &mut resident,&candidate,law,consolidate,audit,reserve,arithmetic,
+                            && resident.constitution().resonator(*ring).is_none() {
+                            if let Ok(port) = reference.reached_mode_port(&resident, staged.expect("ordinary comparison staged"), *ring) {
+                                let candidate = reference.prepare_reached_mode(&resident, &port, material.clone())?;
+                                let published = reference.respond_locally_with_reached_mode_realized(
+                                    &mut resident, &candidate, law, consolidate, audit, reserve, arithmetic,
                                 )?;
-                                match &published.birth {
-                                    ModeBirthOutcome::Admitted(r)=>println!("physical_mode_birth unit={unit} ring={} added_coordinates={} declaration_bits={} retained_bits={} resident_bits={} code_admitted={} phase_admitted={} onset_work={} material_identity={:x} admission_ns={}",r.ring,r.added_state_coordinates,r.declaration_after_bits,r.retained_mutable_bits,r.complete_resident_bits,r.gate.code_certified,r.gate.phase_certified,r.onset_work,r.extended_material_identity,r.admission_ns),
-                                    ModeBirthOutcome::Held{gate,admission_ns,..}=>println!("physical_mode_held unit={unit} ring={ring} gate_read={} code_admitted={} phase_admitted={} admission_ns={admission_ns}",gate.is_some(),gate.as_ref().is_some_and(|g|g.code_certified),gate.as_ref().is_some_and(|g|g.phase_certified)),
-                                }
+                                report_mode_birth(unit, &published.birth);
                                 return Ok(published.ordinary);
                             }
                             println!("physical_mode_ineligible unit={unit} ring={ring} actual_reached_port_admitted=false ordinary_learning=true");
@@ -1090,7 +1271,7 @@ pub fn run_with_arithmetic(
                         if consolidate {
                             reference.respond_locally_consolidating_realized(
                                 &mut resident,
-                                staged,
+                                staged.expect("ordinary comparison staged"),
                                 law,
                                 audit,
                                 arithmetic,
@@ -1098,13 +1279,13 @@ pub fn run_with_arithmetic(
                         } else {
                             reference.respond_locally_realized(
                                 &mut resident,
-                                staged,
+                                staged.expect("ordinary comparison staged"),
                                 law,
                                 audit,
                                 arithmetic,
                             )
                         }
-                    })?;
+                    })? };
                     if let Some((ring, _, _)) = &passive_candidate
                         && resident.constitution().ring_resonator(*ring).is_some()
                     {
@@ -1116,6 +1297,9 @@ pub fn run_with_arithmetic(
                         println!("physical_mode_motion unit={unit} ring={ring} state_present={} nonzero_state={} nonzero_momentum={} positive_stored_energy={}",
                             state.is_some(),state.is_some_and(|s|s.iter().flatten().any(|q|!q.is_zero())),
                             momentum.is_some_and(|m|m.iter().any(|q|!q.is_zero())),energy>Rat::zero());
+                    }
+                    if let Some(ring) = bounded_map_ring {
+                        bounded_map::report_publication(&resident, ring, unit, &publication.response, &mut consolidation_held_counts)?;
                     }
                     let tree_steps = u64::try_from(
                         comparison
@@ -1204,7 +1388,7 @@ pub fn run_with_arithmetic(
                     let observation_start = Instant::now();
                     let returned = measured(unit, "deposit_full_precision", || {
                         if trace_unit.is_some_and(|selected| selected == unit) {
-                            reference.deposit_with_receiving_precision_observed(&mut resident, staged, &comparison, precision,
+                            reference.deposit_with_receiving_precision_observed(&mut resident, staged.expect("ordinary comparison staged"), &comparison, precision,
                             Arc::new(move |progress: &ReceivingPrecisionProgress| {
                                 // Sparse exterior reporting preserves starts and actual counts;
                                 // nothing observed supplies a native branch or step control.
@@ -1219,7 +1403,7 @@ pub fn run_with_arithmetic(
                         } else {
                             reference.deposit_with_receiving_precision(
                                 &mut resident,
-                                staged,
+                                staged.expect("ordinary comparison staged"),
                                 &comparison,
                                 precision,
                             )
@@ -1344,7 +1528,7 @@ pub fn run_with_arithmetic(
                 }
             }
             let elapsed_ns = start.elapsed().as_nanos();
-            println!(
+            let unit_report = format!(
                 "unit={} support={} released={} held={} elapsed_ns={} source_cells={} source_pairs={} commit={}",
                 complete_sections + 1,
                 support.map_or_else(|| "unrequested".to_owned(), |n| n.to_string()),
@@ -1360,18 +1544,15 @@ pub fn run_with_arithmetic(
             );
             complete_sections += 1;
             let external_bits = entered_seed_bits + complete_sections * phases.aperture();
-            println!("exposure_after unit={} stream={} source_section={} actual_updates={} source_breadth={} source_blocks={} external_whole_bytes={} external_residue_bits={} compared_actual_bits={} generated_sections={} held_sections={} output_whole_bytes={} output_residue_bits={} output_separated_fragments={} material_commit={}",
+            let exposure_report = format!("exposure_after unit={} stream={} source_section={} actual_updates={} source_breadth={} source_blocks={} external_whole_bytes={} external_residue_bits={} compared_actual_bits={} generated_sections={} held_sections={} output_whole_bytes={} output_residue_bits={} output_separated_fragments={} material_commit={}",
                 complete_sections, stream + 1, section + 1, if withhold { 0 } else { complete_sections }, distinct_payloads, stream + 1,
                 external_bits / u8::BITS as usize, external_bits % u8::BITS as usize,
                 if withhold { 0 } else { complete_sections * phases.aperture() }, released, held, decoded.len(), residue.len(), separated_residues.len(), resident.constitution().commit());
             let boundary_started = Instant::now();
             let boundary_due = complete_sections % checkpoint_every == 0
                 || section + 1 == *sections || stop_after == Some(complete_sections);
-            if boundary_due || produce {
-                keep_reading(output, &decoded, &residue, &separated_residues, held)?;
-            }
             if boundary_due {
-            if let Some(path) = checkpoint_path {
+            if let Some(path) = checkpoint_path.filter(|_| !situated || withhold) {
                 let state = NativeCheckpoint::Construction(reference.continuing_construction(&resident, field.sources()[0])?);
                 save_boundary(
                     path,
@@ -1399,7 +1580,20 @@ pub fn run_with_arithmetic(
                 );
             }
             }
+            if let Some(section) = &situated_section {
+                // The native state/cursor replacement precedes any fallible
+                // outward learning ACK. Runtime and durable progress stay explicit.
+                situated_receipts::record(situated_journal, &format!("situated_learning_ACK unit={} ingress_cursor={} learned_cursor={} progress={:?} native_durable={} handles_checkpointed=false", unit, complete_sections,
+                    if section.progress().learned { complete_sections } else { 0 }, section.progress(), checkpoint_path.is_some() && boundary_due))?;
+            }
+            if boundary_due || produce {
+                keep_reading(output, &decoded, &residue, &separated_residues, held)?;
+            }
             let boundary_io_ns = boundary_started.elapsed().as_nanos();
+            // With per-unit checkpoints, outward completed-unit reporting follows
+            // the synchronized whole-current/cursor/output replacement.
+            println!("{unit_report}");
+            println!("{exposure_report}");
             let inclusive_unit_ns = elapsed_ns + boundary_io_ns;
             println!(
                 "boundary_cost unit={} native_and_observer_ns={} checkpoint_output_ns={} inclusive_unit_ns={}",

@@ -496,6 +496,8 @@ fn opening_bits(opening: &WordOpening) -> u64 {
 
 #[derive(Clone, Debug)]
 struct StagedSlot {
+    /// Current compared operands for a legitimate cold in-flight continuation, never a prior material.
+    capture_resume: Option<PendingSlot>,
     deposit: Deposit,
     consolidation: Option<consolidation::ConsolidationWitness>,
 }
@@ -1449,7 +1451,16 @@ impl Resident {
         let staged = self
             .staged
             .iter()
-            .map(|(id, slot)| Ok((issuer.reissued(*id)?, slot.clone())))
+            .map(|(id, slot)| {
+                let mut slot = slot.clone();
+                if let Some(resume) = &mut slot.capture_resume {
+                    resume.moment = resume.moment.map(|h| issuer.reissued(h)).transpose()?;
+                    resume.founded = resume.founded.map(|h| issuer.reissued(h)).transpose()?;
+                    if let Some(binding) = &mut resume.return_source { binding.reissue(&issuer)?; }
+                    if let Some(emission) = &mut resume.emission { emission.reissue(&issuer)?; }
+                }
+                Ok((issuer.reissued(*id)?, slot))
+            })
             .collect::<Result<_, HnnError>>()?;
         let mut arrived = self.arrived.clone();
         if let Some(arrived) = arrived.as_mut() {
@@ -1544,6 +1555,7 @@ impl Resident {
         let moments: u64 = self.moments.values().map(SourceMoment::dense_bits).sum();
         let pending: u64 = self.pending.values().map(PendingSlot::bits).sum();
         let staged: u64 = self.staged.values().map(|slot| slot.deposit.bits()
+            + slot.capture_resume.as_ref().map_or(0, PendingSlot::bits)
             + slot.consolidation.as_ref().map_or(0, consolidation::ConsolidationWitness::bits)).sum();
         let arrived = self.arrived.as_ref().map_or(0, Arrived::bits);
         let carried = self.carried.as_ref().map_or(0, carry_bits);
@@ -3809,7 +3821,7 @@ impl Reference {
             let mut resident =
                 self.mount_with_family(field, &saved_current, constitution, Some(family))?;
             resident.carried = state.carry().cloned();
-            return resident.with_passage(passage);
+            return resident.with_passage(self, passage);
         }
         // A constitution-only save remains a declared narrower material/carry remount.
         match state.carry() {
@@ -3870,6 +3882,7 @@ impl ExecutionPort for Reference {
                 .staged
                 .iter()
                 .map(|(id, slot)| (Handle::Staged(*id), slot.deposit.bits()
+                    + slot.capture_resume.as_ref().map_or(0, PendingSlot::bits)
                     + slot.consolidation.as_ref().map_or(0, consolidation::ConsolidationWitness::bits))),
         );
         Ok((resident.field.clone(), resident.current.clone(), handles))
@@ -4389,6 +4402,7 @@ impl ExecutionPort for Reference {
             .iter()
             .map(|face| face.fibres())
             .collect();
+        let capture_resume = resident.pending.get(&pending).cloned();
         let Some(PendingSlot { ratio, opening, recorded: passage, .. }) = resident.pending.remove(&pending) else {
             return Err(HnnError::UnknownHandle {
                 handle: Handle::Pending(pending),
@@ -4400,6 +4414,7 @@ impl ExecutionPort for Reference {
         resident.staged.insert(
             id,
             StagedSlot {
+                capture_resume,
                 deposit: deposit.clone(),
                 consolidation,
             },
@@ -7987,6 +8002,8 @@ pub fn prequential(
 #[cfg(test)]
 mod continuation;
 mod passage;
+mod capture;
+pub use capture::{AwaitingIngressCapture, CapturedIngress, IngressCaptureFailure, IngressAcknowledgmentFailure, IngressAcknowledgment, PublicationStage, AcknowledgmentFailure, AwaitingCapture, CaptureContext, CaptureError, CaptureFailure, CapturedPublication, LearningAcknowledgment, PublicationImage, UnpublishedLocalResponse};
 mod interaction;
 mod ingress;
 pub use interaction::{ForgottenReceivingResponse, ForgottenRecordedSource};
@@ -7994,6 +8011,8 @@ mod arrived;
 mod consequence;
 mod section;
 mod generation;
+mod situated;
+pub use situated::{SituatedProgress, SituatedSection};
 mod section_binding;
 use section_binding::SectionSourceBinding;
 mod source_relation;
@@ -8015,6 +8034,8 @@ pub use local_response::{AeonReturnOf, ObservedCloseAeonReturn};
 pub(crate) use local_response::NativeHeldContext;
 mod precision;
 pub use precision::ReceivingPrecisionReturn;
+mod map_release;
+pub use map_release::ReceivingReleaseDeclaration;
 
 pub use arrived::{ArrivedComparison, ArrivedRatio, ArrivedReading, Successor, Successors};
 pub use consequence::ConsequenceCorrection;

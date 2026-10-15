@@ -170,7 +170,8 @@ use crate::receiver::population::{PopulationError, PortPopulation};
 
 mod conditional;
 pub use conditional::{
-    ConditionalReceivingClass, ConditionalReceivingRead, ConditionalReceivingWork, conditional_class,
+    ConditionalReceivingClass, ConditionalReceivingEnclosure, ConditionalReceivingRead,
+    ConditionalReceivingWork, ReceivingMapRelease, ReceivingWaveEnclosure, conditional_class,
 };
 
 // -------------------------------------------------------------------------------------------

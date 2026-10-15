@@ -1,0 +1,23 @@
+[
+  {
+    "phase": "interval",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::receiving::conditional",
+      "--",
+      "--test-threads=2"
+    ],
+    "exit": 101,
+    "wall_ns": 17141504699,
+    "peak_child_KiB": 1951024,
+    "passed_groups": [],
+    "log_sha256": "f3393ea81f915add359c91ea30bef989aee46eeaff128585562dd582492faa9b",
+    "refusal": "focused tests must actually execute"
+  }
+]

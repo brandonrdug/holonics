@@ -367,14 +367,14 @@ fn immutable_construction_restores_the_learned_whole_passage_and_later_actual_re
 }
 
 #[test]
-fn construction_keeps_native_open_handle_guards_and_refuses_corruption_or_conflicting_bases() {
+fn construction_captures_current_requests_and_refuses_corruption_or_conflicting_bases() {
     let (reference, field, _, mut resident, entrance, phases, moment) = setup(true);
     let pending = reference.refine(&mut resident, &moment, &phases).unwrap().0;
-    assert!(reference.continuing_construction(&resident, 0).is_err());
+    assert!(reference.continuing_construction(&resident, 0).is_ok());
     let actual = packet(&field, &entrance, &public_bits()[8..12]);
     actual_return(&reference, &mut resident, pending, &actual);
     let (staged, _) = reference.compare(&mut resident, pending, &actual).unwrap();
-    assert!(reference.continuing_construction(&resident, 0).is_err());
+    assert!(reference.continuing_construction(&resident, 0).is_ok());
     reference.deposit(&mut resident, staged).unwrap();
     let saved = reference.continuing_construction(&resident, 0).unwrap();
     let text = saved.to_text();
@@ -532,4 +532,58 @@ fn actual_passive_growth_excites_new_motion_and_keeps_the_complete_cold_future()
     reference.respond_locally(&mut cold, sb, &law, LocalResponseAuditRequest::NotRequested).unwrap();
     assert_eq!(reference.continuing_construction(&live, 0).unwrap(), reference.continuing_construction(&cold, 0).unwrap());
     println!("actual_mode_excited nonzero_state=true positive_energy=true complete_later_cold_equal=true");
+}
+
+
+#[test]
+fn situated_passive_mode_api_remains_callable_and_held_extension_captures_the_same_ordinary_successor() {
+    use holonics::hnn::constitution::response::{LocalResponseLaw, realization::HostLocalResponseArithmetic};
+    use holonics::hnn::reference::{CaptureContext, DeclarationReserve, LocalResponseAuditRequest, ModeBirthGate, ModeBirthOutcome, ModeBirthReceipt, ModeBirthReturn};
+    // These public types are part of the already committed ModeBirth surface.
+    let _: Option<ModeBirthGate> = None;
+    let _: Option<ModeBirthReceipt> = None;
+    let _: Option<ModeBirthReturn<()>> = None;
+    let (reference, field, mut joined, entrance, phases, moment) = train_three();
+    let reference = reference.with_material_continuation();
+    let mut ordinary = joined.fork_unstaged().unwrap();
+    let ordinary_moment = ordinary.reissued(moment).unwrap();
+    let material = consumer::passive_candidate(&field, 0).unwrap();
+    // Matched finite refusal, not a larger budget or weakened admission gate.
+    let mut reserve = DeclarationReserve::allocate(0).unwrap();
+    let law = LocalResponseLaw::new(Rat::one(), Rat::one()).unwrap();
+    let mut section = reference.situated_section(&mut joined, &moment, &phases).unwrap();
+    section.release(&reference, &mut joined, &entrance).unwrap();
+    let p = reference.refine(&mut ordinary, &ordinary_moment, &phases).unwrap().0;
+    let prepared = reference.prepare_joint_stream_section(&ordinary, p, &entrance).unwrap();
+    reference.commit_joint_prediction(&mut ordinary, prepared, &entrance).unwrap();
+    let actual = packet(&field, &entrance, &public_bits()[20..24]);
+    section.receive_and_compare(&reference, &mut joined, &actual).unwrap();
+    actual_return(&reference, &mut ordinary, p, &actual);
+    let (staged, _) = reference.compare(&mut ordinary, p, &actual).unwrap();
+    let port = reference.reached_mode_port(&joined, section.staged().unwrap(), 0).unwrap();
+    let candidate = reference.prepare_reached_mode(&joined, &port, material).unwrap();
+    let source = joined.moment(&moment).unwrap().clone();
+    let commit = joined.constitution().commit();
+    let context = CaptureContext::declare("situated-passive-regression".into(), b"ingress=1 learned=1".to_vec()).unwrap();
+    let (awaiting, birth) = section.respond_locally_with_reached_mode_capturable(
+        &reference, joined, &candidate, 0, context, &law,
+        LocalResponseAuditRequest::NotRequested, false, &mut reserve, &mut HostLocalResponseArithmetic,
+    ).unwrap();
+    assert!(matches!(birth, ModeBirthOutcome::Held { .. }));
+    assert!(!section.progress().learned);
+    assert_eq!(awaiting.commit(), commit + 1);
+    let image = awaiting.image().unwrap();
+    let captured = awaiting.try_capture(|_| Ok::<(), &str>(())).unwrap();
+    let (joined, result, ack) = captured.acknowledge(|_| Ok::<(), &str>(())).unwrap();
+    section.acknowledge_capture(&ack).unwrap();
+    assert!(section.progress().learned);
+    let baseline = reference.respond_locally(&mut ordinary, staged, &law, LocalResponseAuditRequest::NotRequested).unwrap();
+    assert_eq!(result.response, baseline.response);
+    assert_eq!(joined.constitution(), ordinary.constitution());
+    assert_eq!(joined.moment(&moment), Some(&source));
+    assert!(joined.constitution().ring_resonator(0).is_none());
+    assert_eq!(reserve.used_bits(), 0);
+    let cold = image.restore(&reference, &field, &Current::at_rest(&field), Constitution::initial(&field, BUDGET).unwrap()).unwrap();
+    assert_eq!(reference.continuing_construction(&cold, 0).unwrap(), reference.continuing_construction(&joined, 0).unwrap());
+    println!("situated_passive_api retained=true held_extension=ordinary_equal one_commit=true complete_capture=true cold_equal=true");
 }

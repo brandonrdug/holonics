@@ -209,7 +209,16 @@ impl Reference {
     }
 }
 
+impl ConsolidationContact {
+    pub(super) fn capture_signature(&self) -> Vec<u64> {
+        let locus = |l| match l { LinearLocus::SourcePort(g)=>(0,g),LinearLocus::Contrast(g)=>(1,g),LinearLocus::Receiving(g)=>(2,g) };
+        let (a,g)=locus(self.loci[0]); let (b,h)=locus(self.loci[1]);
+        vec![self.contact as u64,self.rings[0] as u64,self.rings[1] as u64,a,g as u64,b,h as u64,self.declared_priors[0] as u64,self.declared_priors[1] as u64]
+    }
+}
+
 impl ConsolidationWitness {
+    pub(super) fn capture_signature(&self) -> Vec<u64> { self.declaration.capture_signature() }
     pub(super) fn capture(
         resident: &Resident,
         declaration: ConsolidationContact,
@@ -1570,7 +1579,7 @@ mod tests {
     fn held_publication_cold_continues_and_cannot_reuse_its_interval() {
         let (reference, mut live, phases) = mounted();
         let staged = compare(&reference, &mut live, &phases);
-        assert!(live.continuing_state(live.field.sources()[0]).is_err());
+        assert!(live.continuing_state(live.field.sources()[0]).is_ok());
         reference
             .respond_locally_consolidating(
                 &mut live,

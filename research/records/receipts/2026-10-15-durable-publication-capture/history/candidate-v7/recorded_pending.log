@@ -1,0 +1,18 @@
+
+running 1 test
+test hnn::tests::recording::a_held_recording_refuses_the_consumers_without_its_transport ... FAILED
+
+failures:
+
+---- hnn::tests::recording::a_held_recording_refuses_the_consumers_without_its_transport stdout ----
+
+thread 'hnn::tests::recording::a_held_recording_refuses_the_consumers_without_its_transport' (277) panicked at crates/holonics/src/hnn/tests/recording.rs:375:60:
+called `Result::unwrap()` on an `Err` value: Unadmitted { reason: "a pending ratio's kept read (a cloned slot reads again)" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    hnn::tests::recording::a_held_recording_refuses_the_consumers_without_its_transport
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1646 filtered out; finished in 0.13s
+

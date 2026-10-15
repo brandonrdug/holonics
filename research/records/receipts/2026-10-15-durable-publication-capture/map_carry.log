@@ -1,0 +1,10 @@
+
+running 5 tests
+test hnn::tests::map_carry::a_carried_candidate_that_raises_its_sample_is_refused_and_publishes_nothing ... ok
+test hnn::tests::map_carry::a_q_zero_carry_keeps_the_map_and_advances_the_clock ... ok
+test hnn::tests::map_carry::a_zero_update_moves_nothing_and_keeps_the_clock ... ok
+test hnn::tests::map_carry::the_enclosure_holds_the_reached_updates_across_the_later_boundary ... ok
+test hnn::tests::map_carry::a_carried_map_accounts_every_entry_and_keeps_its_state_across_the_boundary ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1642 filtered out; finished in 0.01s
+

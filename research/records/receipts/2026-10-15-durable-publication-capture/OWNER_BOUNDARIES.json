@@ -1,0 +1,57 @@
+{
+  "new_capture_owners": [
+    "crates/holonics/src/hnn/reference/capture.rs",
+    "crates/holonics/src/hnn/reference/capture/tests.rs",
+    "crates/holonics/src/hnn/reference/passage/handles.rs",
+    "crates/holonics/src/hnn/encoding/passage.rs"
+  ],
+  "capture_modified_owners": [
+    "crates/holonics/src/hnn/reference/passage.rs",
+    "crates/holonics/examples/athena_precision_stream/atomic_checkpoint.rs",
+    "crates/holonics/examples/athena_precision_stream/construction_checkpoint.rs"
+  ],
+  "shared_narrow_seams": {
+    "crates/holonics/src/hnn/reference.rs": "Capture module+exports; StagedSlot current resume; capture_resume bits and fork nested reissuance; compare takes current PendingSlot; with_passage gets Reference. Preserve consumer situated and all other owner changes.",
+    "crates/holonics/src/hnn/encoding.rs": "mod passage +crate-private saved_cells reexport only.",
+    "crates/holonics/src/hnn/port.rs": "crate-private Deposit capture_target accessor only.",
+    "crates/holonics/src/hnn/reference/mutual.rs": "Paired stage sets capture_resume None, keeping complete paired codec refusal.",
+    "crates/holonics/src/hnn/reference/generation.rs": "JointEmissionState field visibility to parent reference only; preserve consumer zero-back-action prediction port.",
+    "crates/holonics/src/hnn/reference/section_binding.rs": "Field visibility to parent reference only, keeping external authority sealed.",
+    "crates/holonics/src/hnn/reference/consolidation.rs": "Consolidation Contact/Witness exact policy signature and one test capture assertion; preserve all other native owner changes.",
+    "crates/holonics/examples/athena_precision_stream.rs": "Situated sink stores WHOLE NativeCheckpoint::Publication(image.clone()); save_boundary uses atomic replacement; preserve consumer six-source delta and native V4 caller changes."
+  },
+  "affected_test_expectations": [
+    "crates/holonics/src/hnn/tests/recording.rs",
+    "crates/holonics/tests/reached_mode_construction.rs",
+    "crates/holonics/tests/joint_stream_checkpoint.rs",
+    "crates/holonics/tests/joint_section_generation.rs",
+    "crates/holonics/tests/joint_section_return.rs"
+  ],
+  "consumer_source_delta": "canonical .local/athena-situated-13807/handoff-v3/OWNED_DELTA.patch, SHA467876a4abf164ef6c977e124f0efe0449a4be49876a5480a2ae81dad5fc0e0f; preserve only its declared shared seams. All own6 scope joined; source review not a runtime grade.",
+  "interval_source_delta": "canonical .local/athena-source-audit/join-a-interval-v3, five source pins preserved including validator checked test usize/u64 fix. Numerical controls runtime checked on this independent pin.",
+  "native_join_a_dependency": "NOT included. Rejoin newer Constitution release.rs/coarsening/response native payload through its existing native write_law/read_law codec; no alternate uncertainty field. Live partial draft preserved, never whole-copy frozen native owners over it.",
+  "recipe": "Immutable completeV6 production +ONLY recorded pending control at actual source/cold native compare, preserving existing live-only kept-cache diagnostic law. Full519 reproducibility pin f02e8170 excludes newer JoinA module/declarations/callers coherently. Capture seams already live canonical; merge shared hunks and preserve newer JoinA, never copy older native owners wholesale.",
+  "boundary_hashes": {
+    "crates/holonics/examples/athena_precision_stream/construction_checkpoint.rs": "253fa8566bd791796992a904f874ac4929b4148d8f2b6ca59decddb81cf6f893",
+    "crates/holonics/src/hnn/encoding.rs": "914a42019d05c06971db7cc7635fa0d7caf2d048720ea1b874df16f6565d7002",
+    "crates/holonics/src/hnn/reference/consolidation.rs": "c6bf11cf47973aa768d2256a47a77cb71685bee996d3231576936ad97fe42816",
+    "crates/holonics/tests/joint_stream_checkpoint.rs": "5ff026caba1d4acc4d4442709adb7d27fc10d29a2ac20c7c91a4b73b25c0ecd2",
+    "crates/holonics/tests/joint_section_return.rs": "d0d740bf320b827626be29a185474723b089f366aec284ce58b446acca6d9b88",
+    "crates/holonics/src/hnn/reference/capture/tests.rs": "7f67e3a8cf4bbc34e1224690217d4eb5330701c1b413ef4174e9ea5214af664b",
+    "crates/holonics/src/hnn/tests/recording.rs": "6b945f69724b32d82756ab53b9ae8c72fa7b8c9ca0e17b30c58ca5f12f9b1fdc",
+    "crates/holonics/src/hnn/port.rs": "d4d86c97c9a8905823d405de55e5fa94005a98cc89d7a531dca002f5f1339f0c",
+    "crates/holonics/examples/athena_precision_stream/atomic_checkpoint.rs": "d15d8a760bb95c457360ee230540eca99f9aa8fc845175d660f8135300e140bb",
+    "crates/holonics/src/hnn/reference.rs": "2fd816dcc8469b189ca434660f564ca2a512c4b507e5ec7b3dadfaa3942f7087",
+    "crates/holonics/examples/athena_precision_stream.rs": "8893541b2a8456c859e497c828bc24a75b6d17b3faf3443fcb5e8d3514769d43",
+    "crates/holonics/tests/reached_mode_construction.rs": "87e72b1e0080fa8375bd5fe4ff680db5ab24e1d991d6e518779673e6680d4e20",
+    "crates/holonics/src/hnn/reference/generation.rs": "c460de1da40feafc65c1d6992d64cff24430deb7400e6059b06b749155675f41",
+    "crates/holonics/src/hnn/reference/passage.rs": "4d4d42292d557c43aea5362aae6a021e040da35b7b07dbe08f698af7b0aea6ca",
+    "crates/holonics/src/hnn/reference/section_binding.rs": "9e3c54f9d0f6e2133435a334c77d87a296491b1db3378fd0fb1c147f47a1c054",
+    "crates/holonics/src/hnn/reference/passage/handles.rs": "becb2373995920e6b3932d646ea7bc97b1341496ce7c1ff6a6fdaecb3ab38d24",
+    "crates/holonics/src/hnn/reference/capture.rs": "452a1264f288ed56d844dab8abccf4f3f05f0523847bf45d11da5a917546fc59",
+    "crates/holonics/tests/joint_section_generation.rs": "2c93f8d7b77a010deb807924067348f18476c0ab91fb30fac37c904e64bf6aac",
+    "crates/holonics/src/hnn/reference/mutual.rs": "88f21cc9c729c40a229ac2f8f86d6adc1f7c1e7add4c0650f1c9d0624def947c",
+    "crates/holonics/src/hnn/encoding/passage.rs": "80b361ce9dc761420a4ebae3f5f4c3d9b29fb3a18fd63a53d6fe6c1a2427ca76"
+  },
+  "acceptance": "41 focused/affected +required check/lints/77doctests on unchanged exactV8 source, via recorded same-source Gate partition. Raw aggregate timeout remains incomplete. NewerJoinA13 overlay not tested here."
+}

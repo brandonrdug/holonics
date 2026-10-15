@@ -714,3 +714,16 @@ Held then1111, rawbytes[]/unresolved bits1111, no wholeUTF8/useful or globalMAP 
 
 - [The native chart measures its resident certificates with signed precision](2026-10-15_THE_NATIVE_CHART_MEASURES_ITS_RESIDENT_CERTIFICATES_WITH_SIGNED_PRECISION.md): exact optional card products/norms, actual thread layout, coherent native union and retained slower/incomplete scopes.
 - [The Map carry cancels only the common denominator of its next sum](2026-10-15_THE_MAP_CARRY_CANCELS_ONLY_THE_COMMON_DENOMINATOR_OF_ITS_NEXT_SUM.md): private canonical input-domain proof, identical exact native split, current-source functional checks and separately scoped one-update cost/parity.
+
+The October 15 [shared CUDA publication and durable acknowledgment](2026-10-15_THE_SHARED_CUDA_PUBLICATION_NEEDS_A_DURABLE_CURRENT_BEFORE_ACK.md)
+binds final dd60e82d native V5/passive/capture/situated/migration composition, its exact Gate
+and changed-control source associations, optimized executable custody and retained failed receipts.
+Runtime ingress is separate from durable learned progress; no primary or GPU run is inferred.
+
+The October 15 [receiving Map release](2026-10-15_THE_RECEIVING_MAP_RELEASE_FOLLOWS_ITS_ACTUAL_PRIOR_AND_DECODER.md)
+binds signed residual release and prior/mesh transport to actual per-member native features,
+complete ordinary cold continuation and the declared reference family rather than executed-point scores.
+
+The October 15 [situated actual return](2026-10-15_THE_SITUATED_RELEASE_MEETS_ITS_ACTUAL_RETURN_BEFORE_THE_NEXT_SECTION.md)
+keeps observations distinct from predictions and captures its native learned boundary before ACK;
+explicit bounded migration saves the same cursor before the next source section.

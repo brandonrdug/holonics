@@ -1,0 +1,35 @@
+{
+  "source_sha256": "f02e81705fbc2791a8f34adf6c59ed51d52c52d42408cfa8a0e40f07ca51dcb2",
+  "positive_edges": 418,
+  "positive_generated_includes": 2,
+  "added_release_missing_file_refused": [
+    {
+      "owner": "crates/holonics/src/hnn/constitution.rs",
+      "module": "release",
+      "candidates": [
+        "crates/holonics/src/hnn/constitution/release.rs",
+        "crates/holonics/src/hnn/constitution/release/mod.rs"
+      ]
+    }
+  ],
+  "omitted_untracked_passage_module_refused": [
+    {
+      "owner": "crates/holonics/src/hnn/encoding.rs",
+      "module": "passage",
+      "candidates": [
+        "crates/holonics/src/hnn/encoding/passage.rs",
+        "crates/holonics/src/hnn/encoding/passage/mod.rs"
+      ]
+    }
+  ],
+  "historical_incomplete_v4_refused": [
+    {
+      "owner": "crates/holonics/src/hnn/constitution.rs",
+      "module": "release",
+      "candidates": [
+        "crates/holonics/src/hnn/constitution/release.rs",
+        "crates/holonics/src/hnn/constitution/release/mod.rs"
+      ]
+    }
+  ]
+}

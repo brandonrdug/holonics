@@ -1,0 +1,45 @@
+{
+  "complete": true,
+  "scope": "Bounded coherent main/passive/nativeV5/capture/situated/migration source and optimized executable; no primary/GPU/performance or whole-library exhaustive claim",
+  "source_sha256": "dd60e82d3067db290475cd48038b114ad5a0dcda7b7d2d7a54da0030391d6bfc",
+  "owner_native_v5": "7cb1edda41d022f8fb9907309f75a994a086615362d67dfb520a6864e113359f",
+  "owner_consumer_v2": "569e74e7a713bdde29aa8e5597cc65be9373f30c3dadda43c06327a12275bd14",
+  "required_gate": {
+    "source_sha256": "682cbb8b2097123053a6994b481f75ca112f9986e4bf10a9773227c89c07a33b",
+    "result_sha256": "fbf484ff8f9753188ce63813ccf0c0546cabd3ab778c6d668134fe2c9a2682b4",
+    "affected_executions": 32,
+    "workspace_check": "PASS",
+    "guard_lints": "PASS",
+    "doctests_passed": 77
+  },
+  "final_checks": {
+    "result_sha256": "a1400acfe0172ccdb2d7e2d6d67a9de969df62df3199cd1f750a76d3eaf310fb",
+    "serialized_pending_native_B_passed": 2,
+    "affected_test_lints": "PASS",
+    "optimized_cli_build": "PASS",
+    "production_association_sha256": "ea4759901212afbc136d6dc2675e6a378db4762d428d0bb6f5c5f4608d67c8de",
+    "doctest_association_sha256": "ec4b0b1157b705f2e776a122a390e3838899938b6747222f14bbc0d29a1c1082"
+  },
+  "binaries": {
+    "holonics": {
+      "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v5/binaries/holonics",
+      "sha256": "208141d7fcba099748841c2350074151fc2b6259fe8675143c17625eb7c887a1",
+      "bytes": 94658800
+    },
+    "athena_precision_stream": {
+      "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v5/binaries/athena_precision_stream",
+      "sha256": "728a549edf095e505552c30b7df1ce5bb91f248c0487ae1d7b136c0a4839757c",
+      "bytes": 11042584
+    }
+  },
+  "accounting": {
+    "wall_ns": 226358555673,
+    "projection_ns": 224222407772,
+    "fixed_guard_seconds": 240,
+    "peak_child_KiB": 2309708,
+    "projection_exceeded_ns": 2136147901,
+    "qualification": "Functional result complete, fixed240s guard held; final total and reader/lint/release phases exceeded their measurement-based forecasts. Preserve as resource-estimate error; no budget raised or repeat build requested."
+  },
+  "historical_failures": "OldV8 aggregate timeout, incomplete source/compile pins and90 malformednegativefixture failure retained unchanged",
+  "runtime": "8431 unchanged; actual migration/next8432 and primary use remain runtime owner/root actions after independent acceptance; producer performs no primary run"
+}

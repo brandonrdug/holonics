@@ -1,0 +1,202 @@
+{
+  "complete": true,
+  "source_sha256": "682cbb8b2097123053a6994b481f75ca112f9986e4bf10a9773227c89c07a33b",
+  "reviewer": "task01a13dca; source-owner scope review, not independent acceptance",
+  "reviewed_deleted_hunks": [
+    {
+      "path": "crates/holonics/examples/athena_precision_stream.rs",
+      "hunks": [
+        "485343921b2ed0e9e6ef6502fa830ddf223599939243910f693e6172bb87ef39",
+        "5d329fcd1a2b4c1be852c02a2c87ee897763f9c7ea0761daa0970f1aed0d6e3d",
+        "e946156c90e441c141c4643db4861a2831fc4f5be165ec29c546cdcf92434ce7",
+        "af0c9826d032c94744290fa38fb43e45fee148f1c6493369824f2f0c85beb601",
+        "f041e24d1583734c0bcdda957b1bd53c345c2eb10fdc215b56000569fc986e17",
+        "8808a083b976bfde38babae06ae68d95c2abf8e71096b9e4ff41b01d9f65239b",
+        "b11b2bca21d27669437ccfd9102baf7140f26217d1d898858d5e9eab18e070d1",
+        "cb21b82f1a2b0a72513371e2f82b7b049120ab7c648d6aac5b5e5153dd87f670",
+        "890087a479c6cc6a3e53d8e6b27c576e5aebc37c5287956b660d5f92e6ad43e3",
+        "ed9c756b4a3518df454cbe85883be879455d934d963c41f7401d29cd458dbe83",
+        "55faf706659ba08d395226e4a9bcfba0f1a777e50946df18d6f4c9cc6f3e9545",
+        "5fdebf009126ed2f5ed6c49901aa34df58d10ee7506c5c8f7c7b024dc773b4ef",
+        "c92ad45c294f5e96abebacb19043c39f461aae97f4c29c7ec027aac2f7c075db",
+        "b70c0021ce1a640388f61f2b3748753dfddf6f651d2055118f66f426052fc830",
+        "1432136ef4ae0c538283240fc1da37ec3d0e6a5fd0f2b1bb2f7f1b8b59b81204",
+        "9ec6921cbb2090d35ea43a5900e20cf0d82fdec851102382ed017db9a3fed31c",
+        "ece3668a0e64cf830e293d3a3774caa398b1ca2c0d2b3fb8d16c11f5a04a24c9"
+      ],
+      "review": "Main passive imports/parse/action/resource preserved; resource block relocated after actual mount before prospective targets. Existing ordinary branch retains staged ID; situated branch uses original section staged ID and same native passive publisher then whole-image capture/ACK. Native arrival counting uses actual source releases. Atomic capture precedes learned report. Both main carry and full construction warm-parity checks restored exactly; no baseline CLI capability removed. Additional bounded caller: explicit absent-binding adoption only, ring/mode checks before prospective requests, native declaration once at restored completed point, same cursor/source/output atomic capture then return; later invocation requires already captured bound. Exact mode and main complete warm-body preserved. New station/prefix reads are explicitly counted exterior observations."
+    },
+    {
+      "path": "crates/holonics/examples/athena_precision_stream/construction_checkpoint.rs",
+      "hunks": [
+        "bd67c7ef4cb907c208dff15f3e1ba45c4e0f09d1c6d4182adf648f970f5ab212",
+        "f3b9be62edf2fdda65b256f15fcb3793b708e05ed6db1500397bea11989af755"
+      ],
+      "review": "Add WHOLE PublicationImage variant through existing construction restore; completed State/Construction decoders remain."
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution.rs",
+      "hunks": [
+        "7f81494d6e15a425fcfacbc4a4eb18aa8e49faf0b098b40c7b504ebabc05ebfe",
+        "3f677f7262d94ca9a947ba4d5c80a37d64ccde5e8533f567dcc0ee93621f4312",
+        "98592934a4ffef86282e8031ad5ec4ee1377ee1c64b28ad5f290157363329ab7",
+        "f4835f10a0dcbaac0adae9cf25c79e62bfb09e0c9603ea786a7b6b28635518a4",
+        "56240fd6aa1de7ca0f8e077a8938a8b029eb8d04c1422b8bc86803cc05d0380c",
+        "885e9540c4e72247feb66373f7c1f10d4cfccf65e46bc8594a3a5e332c7be53f"
+      ],
+      "review": "Native owner V4: optional bounded release state and its native codec, same-clock signed residual transport, final release charged once at actual producing mesh; Exact None baseline preserved. Native17 full pin and targeted controls required, not acceptance from prose."
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/coarsening.rs",
+      "hunks": [
+        "c66cb0d5186a6df8baf1f5b6d3f8a4b908098fa8adb32dfa3659bac7045c0cb3"
+      ],
+      "review": "Native V4 exports existing arithmetic size helper only inside owner and adds releasing deposit path; exact deposit owner retained."
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/coarsening/action.rs",
+      "hunks": [
+        "47dea1548965af4853ba98a31e78cc5a24f78cfcb34a5b94b3a965737205facc"
+      ],
+      "review": "Native V4 admits staged signed Map residual only for declared bounded branch; original exact branch remains separate."
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs",
+      "hunks": [
+        "14c4e37057c5743d34ffb1c56a3aaf6a9f4f24bc11be23c91c428d9a74a76d71",
+        "a3a16433d52cb81314ca03c94fdd86160363b42742da950e1b0b3ecef03eedd5"
+      ],
+      "review": "Native V4 transports bounded staged residual through native adaptive rebase rather than requiring zero/discarding it; dynamic actual mesh remains owner."
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/response.rs",
+      "hunks": [
+        "7d97347d76e5ece47e4ad9980fd455289c3400e7297346a5382b4d24ff20975a"
+      ],
+      "review": "Native V4 finishes actual release via shared native owner after all staged strokes; same clock and signed residues retained."
+    },
+    {
+      "path": "crates/holonics/src/hnn/receiving.rs",
+      "hunks": [
+        "a0d0b44074e48d52f0e49b87002a21b78e62303d1f1496e6124e8914a3c2d036"
+      ],
+      "review": "Add interval component reexports; original exports retained."
+    },
+    {
+      "path": "crates/holonics/src/hnn/receiving/conditional.rs",
+      "hunks": [
+        "85001e6508d2b8271d359a07d30685a3119315bc5b7979c043031e25ad97a074",
+        "0ad2c8a34d98b8c45ff8c3bfd1c7473f02978e0d10988ee59c94cdb92c399033",
+        "7139d08189b91864a8069e2b47c5bcf04d58f6d4900584d4c7459b4caae457d8"
+      ],
+      "review": "Existing conditional scoring split into shared score_mass and declared enclosure branch; exact point branch unchanged when no bound."
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference.rs",
+      "hunks": [
+        "5cdc9fba5b83bf7db8eaec7545966b26e9182d3054262d24ed24657f46fc8109",
+        "5b93094d15fbe5ebec603033179a87b40d4ba1c794a2f67602590b1e68ae29f5"
+      ],
+      "review": "Keep all main ModeBirth exports; add capture/situated/map_release modules, current-request accounting/fork nested reissuance and native cold passage Reference parameter."
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/consolidation.rs",
+      "hunks": [
+        "b97960537865b87d5f5be038a89b68d9c375aca9a9027facbf5928eea72bad81"
+      ],
+      "review": "Keep main prepare_local_response_consolidating_realized helper; add exact capture policy signatures and capture admission assertion."
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/generation.rs",
+      "hunks": [
+        "f3670fc0871c4060dc43690cd6860ae541d6876b07f17d6100fa112fe34e57d2",
+        "ecb3faff303e02e73cbd377ed39937d2ae6b3d2c06e338da64fbd1a590fded39",
+        "8701fe46c9d2070a3cefa3e137188ead83739630bc10cd6232360c4d0886fabc",
+        "3f8029467537a9d1d437161072e957588927deb75398880b10a5a996762e4427",
+        "1239c6a81fb1b121287459b8bf011fabfaeb375588425b497935635133e53958"
+      ],
+      "review": "Existing prepared admission guard extracted intact for autonomous commit and observed-only prediction. Native V4 uses each forwarded members own transient feature enclosure, never deciding-member substitute. No generic full-family guard bypass; Exact None remains separate."
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/generation/conditional.rs",
+      "hunks": [
+        "27660e007fc2b638b859921e8d612e51a9d626945e7908255b8ec5656bd67ef1",
+        "daa6a01daff4ca418c2c79fe9237dd85595e2d3d66842387adeb2d6ea0bd0c3d",
+        "e4c9d905a2f9fc8925f47da43d32ca6efe71bbb6fbc05683dd816425e0b1894b",
+        "5d14d54f6e03ef3390c9114c5ec72026f1ae6cbfb8e9781f6df2916933deadd1",
+        "60594c57664ef322ac988fa67d2c6487d0ce2c94e019ce36adba4c5b99a07070",
+        "7c968d8f3a9119c892d3b3f06379f4d04914539dc211275eb7eb32f46fcb087b"
+      ],
+      "review": "Existing by-value PendingId API remains issuer/current guarded; same-commit cold ordinary read reconstructs native Word. Existing prefix owner consumes actual member enclosures for both pending and family branches."
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/passage.rs",
+      "hunks": [
+        "a87da6d7c0dbc8911796b3deefc9fb44459bcc84824b3830eb341e4727156f4c",
+        "e42b838fd4535c2dc5d87c1bacb3a4420d959b2e98b4aba24f5d8c3e447f4caf",
+        "0c0c600009ffdb674a009e5d33a0c1f82e3bc17b78fbf555debe0c5e16e281f1",
+        "dfc40e1ad6d2ce28274c624bc74b1e58de68992b418c3975770ee552889b3dd5",
+        "88307f79055cfc2867aad6b0c5b02d5d323dff88dae8b19ed2d5b8ba48b30713",
+        "dce57344e997f3bb6d0917bbd8eb1953ea373b7d7c222d7e4fe9a4a92076f9bb",
+        "142a48f2fcb389119f631da17ab6339a4f8242690f5328c6d436122b6c476675"
+      ],
+      "review": "Explicit new complete codec shape admits current translation charts, all moments, ordinary pending and one contemporary staged native request rederived on same material under fresh issuer. Paired/located/World/held differential refusal guards remain."
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/section_binding.rs",
+      "hunks": [
+        "55d962e327a837698aa2d732ea0855c561164fae62a860624cfce9bb08f65872"
+      ],
+      "review": "Only parent-module visibility of existing current fields, no authority opened externally."
+    },
+    {
+      "path": "crates/holonics/src/hnn/tests/recording.rs",
+      "hunks": [
+        "ed8060a534c511da7390cb9d78be30b00ca247ae099296eb7428e3829a46785d"
+      ],
+      "review": "Replace former pending-save refusal expectation with actual-source cold native comparison equality and stale authority rejection, live-only diagnostic still guarded."
+    },
+    {
+      "path": "crates/holonics/src/hnn/wave.rs",
+      "hunks": [
+        "f15d867ef8fada32118499bdb458b7ce24cbef9fa7b75716b83d2b58373271ff"
+      ],
+      "review": "Shared exact carried coefficient enclosure reduction extracted; original norm/radius relation preserved."
+    },
+    {
+      "path": "crates/holonics/tests/joint_section_generation.rs",
+      "hunks": [
+        "db651bd8af0afd2fd9e1274124e5a7998d614940341a2e812c92c6a118b75b1c",
+        "02f1411d2e5a8f5adb3b6cd5b077dba75a554ff6ef7a23ebc8d4ef442d15a2d7"
+      ],
+      "review": "Old unsupported pending/staged guards superseded by current complete codec acceptance assertions; full original tests preserved."
+    },
+    {
+      "path": "crates/holonics/tests/joint_section_return.rs",
+      "hunks": [
+        "3966b41faf394b56de9ba9f1623d4c17e9f244ce89795ecb234174705efc4584"
+      ],
+      "review": "Replace unsupported partial-return save assertion with actual cold suffix continuation, old authority rejection and equal native comparison/deposition."
+    },
+    {
+      "path": "crates/holonics/tests/joint_stream_checkpoint.rs",
+      "hunks": [
+        "230c665527f87b783ba842e9e3555f576cb5686508f115df03b8664e86abe940",
+        "dbeb330dd18e4b91c01fa38ffbcd712074501567438310fbdf34c253d8add6a7",
+        "3a59ffde412d8826dee03aaa7d836346e1ed2e4620eee8100c2ecf4f53f1f600"
+      ],
+      "review": "Only current pending/staged capture expectation and matching receipt wording change; original continuation controls remain."
+    },
+    {
+      "path": "crates/holonics/tests/reached_mode_construction.rs",
+      "hunks": [
+        "ecc7b0693f786436cebacc2332b653282847ae85d5d36ca3fc30a1358495ec1c"
+      ],
+      "review": "Only explicit capture test rename+expectations; ALL main passive factory/helpers/held and ignored admitted-growth controls retained. New capture+held-passive original-successor/cold equality control added."
+    }
+  ],
+  "baseline_input_deletions": [],
+  "function_rename": "construction_keeps_native_open_handle_guards_and_refuses_corruption_or_conflicting_bases -> construction_captures_current_requests_and_refuses_corruption_or_conflicting_bases; law is explicitly extended supported complete codec",
+  "qualifications": "All main files/modules/public API/flags/control names and warm-branch checks preserved. Runtime controls and required Gate still UNRUN; no device/performance/primary grade.",
+  "new_changes_review": "No native operation body changed: getter byte-removal reconstructs exact oldrelease.rs. Negative fixture now distinguishes rawchecksum damage and semanticclock mismatch underexistingstamp. New private exteriorhelper native-declares once/save samecursor then exits before newrequest; binding change explicit; previous mainwarm/passive capabilities preserved. Actual helper tests/cold reader and Gate required."
+}

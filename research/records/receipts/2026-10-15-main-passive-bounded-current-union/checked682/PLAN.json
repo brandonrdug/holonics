@@ -1,0 +1,89 @@
+{
+  "fixed_deadline_seconds": 360,
+  "projection_ns": 350000000000,
+  "reservation_bytes": 6442450944,
+  "cargo_jobs": 1,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "rayon_threads": 4,
+  "basis": "Final migration-caller composition over tested108 coherent90b923. Only four changed paths: private CLI+helper, checksum negativefixture, immutable meshgetter; all preexisting nativeoperationbodies byte-identical. Mainbc08348 preserved-passive/capture/situated/JoinA complete-source composition. Explicit build110s (prior largest77.26s); selected native/continuation/regression runtime120s; required Gate parts120s (observed check40.023s+lint48.168s+docs25.45s). Total350s under unchanged360s. Each Gate command retains90s guard; no old timed-out command replay to hide its receipt. Restored passive mode module/control is new required regression. No primary/device/performance. Baseline removal review and full module closure are prebuild guards.",
+  "build": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "holonics",
+    "--no-run",
+    "--message-format=json",
+    "--lib",
+    "--test",
+    "situated_passage",
+    "--test",
+    "joint_section_return",
+    "--test",
+    "joint_section_generation",
+    "--test",
+    "joint_stream_checkpoint",
+    "--test",
+    "reached_mode_construction",
+    "--example",
+    "athena_precision_stream"
+  ],
+  "tests": [
+    [
+      "native_release",
+      "holonics",
+      "hnn::constitution::release::tests"
+    ],
+    [
+      "native_pending_read",
+      "holonics",
+      "hnn::reference::map_release::tests"
+    ],
+    [
+      "capture",
+      "holonics",
+      "hnn::reference::capture::"
+    ],
+    [
+      "situated",
+      "situated_passage",
+      ""
+    ],
+    [
+      "cold_receiving",
+      "holonics",
+      "hnn::tests::receiving::cold_"
+    ],
+    [
+      "checkpoint",
+      "athena_precision_stream",
+      "atomic_checkpoint::tests::"
+    ],
+    [
+      "bounded_migration",
+      "athena_precision_stream",
+      "bounded_map::tests::"
+    ],
+    [
+      "passive_original",
+      "reached_mode_construction",
+      "refused_declaration_allocation_publishes_exactly_the_original_response"
+    ],
+    [
+      "passive_capture",
+      "reached_mode_construction",
+      "situated_passive_mode_api_remains_callable_and_held_extension_captures_the_same_ordinary_successor"
+    ],
+    [
+      "native_family_enclosures",
+      "holonics",
+      "bounded_source_families_consume_each_members_actual_native_feature_enclosure"
+    ]
+  ]
+}

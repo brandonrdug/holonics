@@ -1,0 +1,148 @@
+--- a/crates/holonics/examples/athena_precision_stream/bounded_map.rs
++++ b/crates/holonics/examples/athena_precision_stream/bounded_map.rs
+@@ -70,8 +70,7 @@
+         state.gram_bound(),
+         state.migration_bound(),
+         state.release_budget(),
+-        state.founding_mesh(),
+-        state.mesh(),
++        state.founding_mesh(), state.mesh(),
+         widths(law.map().entries()),
+         widths(law.map_remainder().entries()),
+         widths(law.gram_remainder().entries()),
+--- a/crates/holonics/src/hnn/constitution.rs
++++ b/crates/holonics/src/hnn/constitution.rs
+@@ -3323,9 +3323,11 @@
+     /// **The located prior read and moved** (the prior carry's design §3), after a deposit added its
+     /// window's terms: the member the pair locates ([`LocatedPrior::member`]) and, when it differs
+     /// from the prior in force, one atomic successor. With `x = 2^(k − k′)`:
+-    /// - the map's value `W′ + r′ = x (W + r)`, the map the law located (`L(φ)` is the code along
+-    ///   `φ W`), moved through the map's carry by its budgeted deposit `(x − 1)(W + r)` so a
+-    ///   remainder is carried, not dropped;
++    /// - the map the law located (`L(φ)` is the code along `φ W`). Exact mode retains its
++    ///   existing carry convention. In bounded mode the live staged residual `s` is part of
++    ///   this publication's value: the update `(x − 1)(W + r + s)` gives
++    ///   `W′ + r′ + e_final = x(W + r + s)`. Its reference error is consequently
++    ///   `E′ = xE + e_final`; only that final residual is emitted and charged;
+     /// - the Gram `H′ = H + (2^(k′) − 2^k) I`, the readings' statistic unchanged;
+     /// - the chart at scale `k′` ([`SolvedChart::moved`]);
+     /// - the pair rebased by `x` ([`LocatedPrior::rebased`]), so its Newton point lands in the unit's
+--- a/crates/holonics/src/hnn/constitution/release.rs
++++ b/crates/holonics/src/hnn/constitution/release.rs
+@@ -52,7 +52,9 @@
+         &self.release_budget
+     }
+     /// The current native release mesh, distinct from its founding mesh.
+-    pub fn mesh(&self) -> Lattice { self.mesh }
++    pub fn mesh(&self) -> Lattice {
++        self.mesh
++    }
+     pub fn founding_mesh(&self) -> Lattice {
+         self.founding_mesh
+     }
+--- a/crates/holonics/src/hnn/reference/generation/conditional.rs
++++ b/crates/holonics/src/hnn/reference/generation/conditional.rs
+@@ -1,7 +1,10 @@
+ //! A complete finite output partition read through the same conditional law as scoring.
+ //!
+-//! At a fixed producing Word, `read(q[..j]).classes[q[j]].model_code` is the
+-//! actual score of that class at that station. Source placements and OUTPUT
++//! In Exact mode at a fixed producing Word,
++//! `read(q[..j]).classes[q[j]].model_code` is the actual point score of that
++//! class at that station. Bounded mode instead encloses the declared reference
++//! family (W+r+E)x; executed Wx and its actual point score remain separate and
++//! need not lie in that reference enclosure. Source placements and OUTPUT
+ //! prefixes are independent. No hypothetical class enters a native Word or Θ.
+ 
+ use super::*;
+--- a/crates/holonics/src/hnn/reference/map_release/tests.rs
++++ b/crates/holonics/src/hnn/reference/map_release/tests.rs
+@@ -84,12 +84,13 @@
+         saved.to_text(),
+         "the malformed-clock control changes its actual saved native declaration"
+     );
+-    // Raw byte damage is rejected by the complete state's existing checksum.
++    // Raw damage first refuses at the complete state's existing checksum.
+     assert!(crate::hnn::constitution::ContinuingState::from_text(&malformed).is_err());
+-    // A known internal fixture is restamped through the existing state owner so
+-    // the next refusal tests the native clock relation, not that outer checksum.
++    // The native clock control uses that same owner's legitimate complete
++    // stamp, so the next refusal exercises the native clock relation.
+     let opening = Constitution::initial(&field, resident.constitution.budget()).unwrap();
+-    let malformed = crate::hnn::constitution::ContinuingState::stamped(&malformed, &opening).unwrap();
++    let malformed =
++        crate::hnn::constitution::ContinuingState::stamped(&malformed, &opening).unwrap();
+     let malformed = crate::hnn::constitution::ContinuingState::from_text(&malformed).unwrap();
+     assert!(
+         reference
+@@ -111,11 +112,50 @@
+         .conditional_pending_read(&resident, p, &output)
+         .unwrap();
+     assert!(whole.readings.iter().all(|read| read.enclosure.is_some()));
++    // Ordinary pending capture already promises a complete roundtrip with
++    // fresh authority. Exercise that actual codec, not just cache eviction.
++    let saved_pending = reference
++        .continuing_construction(&resident, field.sources()[0])
++        .unwrap();
++    let saved_pending = ContinuingConstruction::from_text(&saved_pending.to_text()).unwrap();
++    let mut cold_pending = reference
++        .mount_construction(
++            &field,
++            &Current::at_rest(&field),
++            Constitution::initial(&field, resident.constitution.budget()).unwrap(),
++            &saved_pending,
++        )
++        .unwrap();
++    assert_eq!(cold_pending.constitution, resident.constitution);
++    assert_eq!(cold_pending.current, resident.current);
++    assert_eq!(cold_pending.carried, resident.carried);
++    assert!(
++        reference
++            .conditional_receiving_read(&cold_pending, p, &[])
++            .is_err()
++    );
++    let fresh = *cold_pending.pending.keys().next().unwrap();
++    assert_ne!(fresh, p);
++    assert!(cold_pending.pending[&fresh].kept.is_none());
++    assert_eq!(
++        reference
++            .conditional_receiving_read(&cold_pending, fresh, &[])
++            .unwrap(),
++        read
++    );
++    assert_eq!(
++        reference
++            .conditional_pending_read(&cold_pending, fresh, &output)
++            .unwrap(),
++        whole
++    );
++    let (_, cold_comparison) = reference
++        .compare(&mut cold_pending, fresh, &target)
++        .unwrap();
+     let cloned = resident.pending.get(&p).unwrap().clone();
+     assert!(cloned.kept.is_none());
+     resident.pending.insert(p, cloned);
+-    // This is the same cache omission as the complete durable cold image.
+-    // It reuses the original numeric passage, not an archived producing Word.
++    // Separately check cache eviction on a warm pending with its original ID.
+     assert_eq!(
+         reference
+             .conditional_receiving_read(&resident, p, &[])
+@@ -139,7 +179,16 @@
+                 .constitution
+                 .clock(Locus::ReceivingMap(phases.ring()))
+     }));
+-    let staged = reference.compare(&mut resident, p, &target).unwrap().0;
++    let (staged, warm_comparison) = reference.compare(&mut resident, p, &target).unwrap();
++    assert_eq!(
++        cold_comparison.deposit.linear(),
++        warm_comparison.deposit.linear()
++    );
++    assert_eq!(
++        cold_comparison.deposit.factors(),
++        warm_comparison.deposit.factors()
++    );
++    assert_eq!(cold_comparison.forward, warm_comparison.forward);
+     reference
+         .respond_locally(
+             &mut resident,

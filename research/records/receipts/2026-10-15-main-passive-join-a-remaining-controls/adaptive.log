@@ -1,0 +1,12 @@
+
+running 7 tests
+test hnn::constitution::coarsening::action::adaptive::tests::adaptive_map_does_not_wake_zero_carry_or_accept_foreign_extent_or_release_mode ... ok
+test hnn::constitution::coarsening::action::adaptive::tests::adaptive_map_keeps_signed_cells_full_carry_and_live_native_stroke ... ok
+test hnn::constitution::coarsening::action::adaptive::tests::metric_derived_cell_is_finite_and_includes_the_complete_old_total ... ok
+test hnn::constitution::coarsening::action::adaptive::tests::native_map_start_keeps_current_point_then_retains_and_lands_actual_tiny_stroke ... ok
+test hnn::constitution::coarsening::action::adaptive::tests::native_map_start_refuses_foreign_mesh_staged_map_and_bad_cell_before_writes ... ok
+test hnn::constitution::coarsening::action::adaptive::tests::adaptive_map_reexpresses_the_actual_moved_prior_once_without_changing_its_statistics ... ok
+test hnn::constitution::coarsening::action::adaptive::tests::wide_exact_map_addition_keeps_the_original_quotient_remainder_and_stroke ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1651 filtered out; finished in 0.01s
+

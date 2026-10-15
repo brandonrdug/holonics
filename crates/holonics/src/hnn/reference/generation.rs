@@ -19,6 +19,9 @@ pub struct JointWordResponse {
     /// Complete conservative OUTPUT-word cover through the scored conditional law.
     pub conditional: Vec<JointConditionalWord>,
     raw: Faces,
+    /// Contemporary transient station enclosures from THIS source member's
+    /// actual native anchors. None is the separately admitted Exact mode.
+    enclosures: Option<Vec<crate::hnn::receiving::ReceivingWaveEnclosure>>,
 }
 
 /// Complete conservative conditional-mode support over the declared finite source family.
@@ -81,10 +84,10 @@ impl PreparedJointSection {
 /// The committed action expression and its acknowledged extent, never a past-input archive.
 #[derive(Clone, Debug)]
 pub(super) struct JointEmissionState {
-    classes: Vec<usize>,
-    extent: usize,
-    incidence: BoundaryIncidence,
-    binding: SectionSourceBinding,
+    pub(super) classes: Vec<usize>,
+    pub(super) extent: usize,
+    pub(super) incidence: BoundaryIncidence,
+    pub(super) binding: SectionSourceBinding,
 }
 
 impl JointEmissionState {
@@ -157,7 +160,7 @@ fn native_words(alphabet: usize, stations: usize) -> Result<Vec<Vec<usize>>, Hnn
 }
 
 fn whole_family(
-    material: &impl crate::hnn::field::ConstitutionRead,
+    material: &Constitution,
     ratio: &PendingRatio,
     responses: Vec<JointWordResponse>,
     words: &[Vec<usize>],
@@ -172,7 +175,7 @@ fn whole_family(
 }
 
 fn whole_family_on(
-    material: &impl crate::hnn::field::ConstitutionRead,
+    material: &Constitution,
     ratio: &PendingRatio,
     mut responses: Vec<JointWordResponse>,
     words: &[Vec<usize>],
@@ -186,8 +189,14 @@ fn whole_family_on(
             partition_words: words.len(),
             ..Default::default()
         };
-        let reads =
-            conditional::supported_words(material, ratio, &responses[i].raw, words, &mut work)?;
+        let reads = conditional::supported_words(
+            material,
+            ratio,
+            &responses[i].raw,
+            responses[i].enclosures.as_deref(),
+            words,
+            &mut work,
+        )?;
         Ok((reads, work))
     })?;
     let mut conditional_work = ConditionalGenerationWork {
@@ -252,33 +261,7 @@ impl Reference {
         prepared: PreparedJointSection,
         entrance: &DrivenEntrance,
     ) -> Result<JointSectionCommit, HnnError> {
-        resident.admit_exact_current()?;
-        resident.issuer.admit(&prepared.pending)?;
-        let slot = resident
-            .pending
-            .get(&prepared.pending)
-            .ok_or(HnnError::UnknownHandle {
-                handle: Handle::Pending(prepared.pending),
-            })?;
-        if slot.committed || slot.returned.is_some() {
-            return Err(HnnError::Unadmitted {
-                reason: "a joint section spends its complete-family decision once",
-            });
-        }
-        if prepared.commit != resident.constitution.commit()
-            || prepared.current != resident.current
-            || resident.moments.get(&prepared.moment) != Some(&prepared.source)
-            || slot.moment != Some(prepared.moment)
-            || entrance.incidence() != &prepared.incidence
-            || slot
-                .kept
-                .as_ref()
-                .is_none_or(|kept| kept.commit != prepared.commit)
-        {
-            return Err(HnnError::Unadmitted {
-                reason: "a joint commit keeps its actual producing source/material/current/entrance and Word",
-            });
-        }
+        self.admit_prepared_joint_section(resident, &prepared, entrance)?;
         let pending = prepared.pending;
         let classes = prepared.family.emitted().map(<[usize]>::to_vec);
         let Some(classes) = classes else {
@@ -335,6 +318,57 @@ impl Reference {
             family: prepared.family,
             emission: Some(emission),
         })
+    }
+
+    /// Spend a prepared complete-family prediction at an exterior receiving
+    /// boundary. This is a zero-back-action reading: it enters no source cell,
+    /// advances no source clock, and claims no actuator/World transport. Only
+    /// its independently actual returned section may teach the deciding slot.
+    pub fn commit_joint_prediction(
+        &self,
+        resident: &mut Resident,
+        prepared: PreparedJointSection,
+        entrance: &DrivenEntrance,
+    ) -> Result<JointWordFamily, HnnError> {
+        self.admit_prepared_joint_section(resident, &prepared, entrance)?;
+        resident.pending.get_mut(&prepared.pending).expect("admitted slot").committed = true;
+        Ok(prepared.family)
+    }
+
+    fn admit_prepared_joint_section(
+        &self,
+        resident: &Resident,
+        prepared: &PreparedJointSection,
+        entrance: &DrivenEntrance,
+    ) -> Result<(), HnnError> {
+        resident.admit_exact_current()?;
+        resident.issuer.admit(&prepared.pending)?;
+        let slot = resident
+            .pending
+            .get(&prepared.pending)
+            .ok_or(HnnError::UnknownHandle {
+                handle: Handle::Pending(prepared.pending),
+            })?;
+        if slot.committed || slot.returned.is_some() {
+            return Err(HnnError::Unadmitted {
+                reason: "a joint section spends its complete-family decision once",
+            });
+        }
+        if prepared.commit != resident.constitution.commit()
+            || prepared.current != resident.current
+            || resident.moments.get(&prepared.moment) != Some(&prepared.source)
+            || slot.moment != Some(prepared.moment)
+            || entrance.incidence() != &prepared.incidence
+            || slot
+                .kept
+                .as_ref()
+                .is_none_or(|kept| kept.commit != prepared.commit)
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "a joint commit keeps its actual producing source/material/current/entrance and Word",
+            });
+        }
+        Ok(())
     }
 
     /// Resume only the unentered suffix of the action already decided. The caller first closes
@@ -562,6 +596,9 @@ impl Reference {
             faces: actual.clone(),
             conditional: Vec::new(),
             raw,
+            enclosures: conditional::wave_enclosures(
+                field, &resident.constitution, &current, slot.ratio.phases(), &anchors,
+            )?,
         }];
         let alternatives = crate::hnn::realization::indexed(words.len(), |index| {
             let placement = &words[index];
@@ -591,6 +628,9 @@ impl Reference {
                 faces,
                 conditional: Vec::new(),
                 raw,
+                enclosures: conditional::wave_enclosures(
+                    field, &resident.constitution, &current, slot.ratio.phases(), &anchors,
+                )?,
             })
         })?;
         responses.extend(alternatives);

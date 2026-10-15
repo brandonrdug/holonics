@@ -1,12 +1,14 @@
 //! A complete finite output partition read through the same conditional law as scoring.
 //!
-//! At a fixed producing Word, `read(q[..j]).classes[q[j]].model_code` is the
-//! actual score of that class at that station. Source placements and OUTPUT
+//! In Exact mode at a fixed producing Word,
+//! `read(q[..j]).classes[q[j]].model_code` is the actual point score of that
+//! class at that station. Bounded mode instead encloses the declared reference
+//! family (W+r+E)x; executed Wx and its actual point score remain separate and
+//! need not lie in that reference enclosure. Source placements and OUTPUT
 //! prefixes are independent. No hypothetical class enters a native Word or Θ.
 
 use super::*;
-use crate::hnn::field::ConstitutionRead;
-use crate::hnn::receiving::ConditionalReceivingRead;
+use crate::hnn::receiving::{ConditionalReceivingRead, ReceivingWaveEnclosure};
 
 /// One complete output word's detached receiving readings. No comparison or
 /// publication authority is carried. Complex phase/fibre stays in each read's
@@ -88,12 +90,25 @@ fn account(
 /// admitted complete action partition. A tie/overlap remains plural. This is
 /// not the global maximum of the joint product and not a sampler.
 pub(super) fn supported_words(
-    material: &impl ConstitutionRead,
+    material: &Constitution,
     ratio: &PendingRatio,
     raw: &Faces,
+    enclosures: Option<&[ReceivingWaveEnclosure]>,
     partition: &[Vec<usize>],
     work: &mut ConditionalGenerationWork,
 ) -> Result<Vec<JointConditionalWord>, HnnError> {
+    match (
+        material.receiving_map_release(ratio.phases().ring())?,
+        enclosures,
+    ) {
+        (None, None) => {}
+        (Some(bound), Some(reads)) if reads.iter().all(|read| read.release() == &bound) => {}
+        _ => {
+            return Err(HnnError::Unadmitted {
+                reason: "every conditional source member keeps its own declared native Map reference family",
+            });
+        }
+    }
     let stations = ratio.phases().aperture();
     if stations == 0 || partition.is_empty() || partition.iter().any(|w| w.len() != stations) {
         return Err(HnnError::Unadmitted {
@@ -161,9 +176,7 @@ pub(super) fn supported_words(
                 reason: "conditional prefix work stays within the complete finite action partition",
             });
         }
-        let read = ratio
-            .phases()
-            .conditional_read(material, ratio.address(), raw, &branch.word)?;
+        let read = prefix_read(material, ratio, raw, enclosures, &branch.word)?;
         if read.station != branch.word.len() || read.leaders.is_empty() {
             return Err(HnnError::Unadmitted {
                 reason: "a conditional prefix has its own next station and nonempty enclosure fibre",
@@ -204,24 +217,21 @@ impl Reference {
             .ok_or(HnnError::UnknownHandle {
                 handle: Handle::Pending(pending),
             })?;
-        let kept = slot
-            .kept
-            .as_ref()
-            .filter(|kept| kept.commit == resident.constitution.commit())
-            .ok_or(HnnError::Unadmitted {
-                reason: "a conditional prefix keeps its own contemporary native producing Word",
-            })?;
-        slot.ratio.phases().conditional_read(
-            &resident.constitution,
-            slot.ratio.address(),
-            &kept.faces,
-            output_prefix,
-        )
+        map_release::with_pending_read(resident, slot, |kept, enclosures| {
+            prefix_read(
+                &resident.constitution,
+                &slot.ratio,
+                &kept.faces,
+                enclosures,
+                output_prefix,
+            )
+        })
     }
 
     /// Read any proposed OUTPUT word at the same contemporary kept native Word.
     /// Only earlier output classes reach detached tree/population copies; this
-    /// issues no target, comparison, action or deposit and performs no forward.
+    /// issues no target, comparison, action or deposit. A cold cache reconstructs
+    /// only the original same-commit numeric passage through its native owner.
     pub fn conditional_pending_read(
         &self,
         resident: &Resident,
@@ -236,13 +246,6 @@ impl Reference {
             .ok_or(HnnError::UnknownHandle {
                 handle: Handle::Pending(pending),
             })?;
-        let kept = slot
-            .kept
-            .as_ref()
-            .filter(|kept| kept.commit == resident.constitution.commit())
-            .ok_or(HnnError::Unadmitted {
-                reason: "a conditional read keeps its own contemporary native producing Word",
-            })?;
         if output_word.len() != slot.ratio.phases().aperture()
             || output_word.iter().any(|&c| c >= resident.field.alphabet())
         {
@@ -250,16 +253,19 @@ impl Reference {
                 reason: "a conditional word is exactly the deciding slot's complete native class aperture",
             });
         }
-        let readings = (0..output_word.len())
-            .map(|j| {
-                slot.ratio.phases().conditional_read(
-                    &resident.constitution,
-                    slot.ratio.address(),
-                    &kept.faces,
-                    &output_word[..j],
-                )
-            })
-            .collect::<Result<Vec<_>, _>>()?;
+        let readings = map_release::with_pending_read(resident, slot, |kept, enclosures| {
+            (0..output_word.len())
+                .map(|j| {
+                    prefix_read(
+                        &resident.constitution,
+                        &slot.ratio,
+                        &kept.faces,
+                        enclosures,
+                        &output_word[..j],
+                    )
+                })
+                .collect::<Result<Vec<_>, _>>()
+        })?;
         let actual_trees = slot.ratio.tree_faces(&resident.constitution, output_word)?;
         if actual_trees.len() != readings.len()
             || actual_trees
@@ -277,6 +283,51 @@ impl Reference {
             full_aperture_tree_faces: actual_trees.len(),
         })
     }
+}
+
+/// One owner for both public pending-prefix readers. The bounded family is
+/// read at its own actual native anchors; Exact keeps the original point law.
+fn prefix_read(
+    material: &Constitution,
+    ratio: &PendingRatio,
+    raw: &Faces,
+    enclosures: Option<&[ReceivingWaveEnclosure]>,
+    prefix: &[usize],
+) -> Result<ConditionalReceivingRead, HnnError> {
+    let phases = ratio.phases();
+    match enclosures {
+        Some(enclosures) => {
+            phases.conditional_enclosed_read(material, ratio.address(), raw, enclosures, prefix)
+        }
+        None => phases.conditional_read(material, ratio.address(), raw, prefix),
+    }
+}
+
+/// Consume the anchors already produced by THIS member's native Word, in the
+/// very same frame as its raw station read. These are transient numerical
+/// readings, not retained Words or future ingress into the Resident.
+pub(super) fn wave_enclosures(
+    field: &Field,
+    material: &Constitution,
+    current: &Current,
+    phases: &ReceivingPhases,
+    anchors: &[Vec<Rat>],
+) -> Result<Option<Vec<ReceivingWaveEnclosure>>, HnnError> {
+    let Some(bound) = material.receiving_map_release(phases.ring())? else {
+        return Ok(None);
+    };
+    if anchors.len() != phases.aperture() {
+        return Err(HnnError::Shape {
+            what: "a source member's enclosure uses its complete actual station partition",
+            expected: phases.aperture(),
+            found: anchors.len(),
+        });
+    }
+    anchors
+        .iter()
+        .map(|anchor| phases.enclose_map_release(field, material, current, anchor, &bound))
+        .collect::<Result<Vec<_>, _>>()
+        .map(Some)
 }
 
 #[cfg(test)]

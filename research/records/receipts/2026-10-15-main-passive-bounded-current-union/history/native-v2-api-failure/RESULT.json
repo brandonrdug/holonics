@@ -1,0 +1,45 @@
+{
+  "complete": false,
+  "events": [
+    {
+      "phase": "build_binaries",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--no-run",
+        "--message-format=json",
+        "--lib",
+        "--test",
+        "situated_passage",
+        "--test",
+        "joint_section_return",
+        "--test",
+        "joint_section_generation",
+        "--test",
+        "joint_stream_checkpoint",
+        "--test",
+        "reached_mode_construction",
+        "--example",
+        "athena_precision_stream"
+      ],
+      "exit": 101,
+      "wall_ns": 10843499554,
+      "peak_child_KiB": 1302756,
+      "passed_groups": [],
+      "log_sha256": "de295efae7a5020f9deaa3283e54b6aabe4228784901d994aa39aca1ba6d304e"
+    }
+  ],
+  "binaries": {},
+  "wall_ns": 10843952554,
+  "peak_child_KiB": 1302756,
+  "source_sha256": "600018e82d7e7a9a39fa47dc45b08c0819bd439bf258c68c328b5ba98d50cc36",
+  "source_changed": [],
+  "projection_ns": 350000000000,
+  "fixed_deadline_seconds": 360,
+  "build_runtime_partition_guard_seconds": 240,
+  "scope": "complete nativeV2 thirteen-file union+accepted capture/situated/interval/continuation controls+required Gate components on identical source; no primary/device/performance/adoption"
+}

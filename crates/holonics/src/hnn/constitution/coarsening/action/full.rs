@@ -436,6 +436,7 @@ impl FullPrecisionEndpoint {
         // A forgetting retry needs a new complete price and original-producer ray.
         // The first full scope refuses that unsupported changed base atomically.
         if theta != deposit.producer_material()
+            || theta.receiving_law(self.ring).is_some_and(|law|law.receiving_release.is_some())
             || loaded.is_some()
             || !matches!(mode, DepositMode::Certified)
             || deposit.contact_candidate_scope().is_some()

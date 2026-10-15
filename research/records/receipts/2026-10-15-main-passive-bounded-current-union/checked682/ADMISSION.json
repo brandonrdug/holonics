@@ -1,0 +1,21 @@
+{
+  "unix_ns": 1792054655834447245,
+  "available_bytes": 8860672000,
+  "reservation_bytes": 6442450944,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs_build": 1,
+  "cargo_jobs_gate": 2,
+  "rayon_threads": 4,
+  "active_compiler_or_runtime_rows": [],
+  "source_sha256": "682cbb8b2097123053a6994b481f75ca112f9986e4bf10a9773227c89c07a33b",
+  "admitted": true,
+  "fixed_deadline_seconds": 360,
+  "projection_ns": 350000000000,
+  "guard_change": false,
+  "no_primary_device": true
+}

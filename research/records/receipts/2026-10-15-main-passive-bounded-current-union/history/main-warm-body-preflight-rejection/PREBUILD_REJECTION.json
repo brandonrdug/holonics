@@ -1,0 +1,7 @@
+{
+  "complete": false,
+  "compiler_launched": false,
+  "reason": "Full baseline deleted-hunk review found two inherited CLI body-level parity checks removed; consumer correcting frozen v2. API/module/flag preflight alone was insufficient.",
+  "source_sha256": "49d9fd56b089abafeac2652a206c6dc8ef19143f35844a610435862f94e7b5af",
+  "old_receipts_unchanged": true
+}

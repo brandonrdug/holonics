@@ -1,0 +1,237 @@
+[
+  {
+    "phase": "build_binaries",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--no-run",
+      "--message-format=json",
+      "--lib",
+      "--test",
+      "situated_passage",
+      "--test",
+      "joint_section_return",
+      "--test",
+      "joint_section_generation",
+      "--test",
+      "joint_stream_checkpoint",
+      "--test",
+      "reached_mode_construction",
+      "--example",
+      "athena_precision_stream"
+    ],
+    "exit": 0,
+    "wall_ns": 79600249148,
+    "peak_child_KiB": 2114288,
+    "passed_groups": [],
+    "log_sha256": "cf8569954b09d164d232b07745bde86651e5f7690e84b39218ca0dae9f338b75"
+  },
+  {
+    "phase": "native_release",
+    "command": [
+      "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+      "hnn::constitution::release::tests",
+      "--test-threads=2"
+    ],
+    "exit": 0,
+    "wall_ns": 18100410,
+    "peak_child_KiB": 26360,
+    "passed_groups": [
+      7
+    ],
+    "log_sha256": "1be8bd88c31679683566a761f31c078b9bf0a1dc05ca2c13549e74055b4f56ec"
+  },
+  {
+    "phase": "native_pending_read",
+    "command": [
+      "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+      "hnn::reference::map_release::tests",
+      "--test-threads=2"
+    ],
+    "exit": 0,
+    "wall_ns": 271766536,
+    "peak_child_KiB": 43456,
+    "passed_groups": [
+      2
+    ],
+    "log_sha256": "fc2b56149bbfb80e814731ad0e861697ba784f8cb3d3ce05244e63236d63ee4c"
+  },
+  {
+    "phase": "capture",
+    "command": [
+      "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+      "hnn::reference::capture::",
+      "--test-threads=2"
+    ],
+    "exit": 0,
+    "wall_ns": 548861106,
+    "peak_child_KiB": 42708,
+    "passed_groups": [
+      5
+    ],
+    "log_sha256": "99b870e7d90e019c1ac4b46d5c5a668d714c3d4419d5a827dd3b26222985c892"
+  },
+  {
+    "phase": "situated",
+    "command": [
+      "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/situated_passage-a580b7d481f86917",
+      "--test-threads=2"
+    ],
+    "exit": 0,
+    "wall_ns": 3458727339,
+    "peak_child_KiB": 29292,
+    "passed_groups": [
+      4
+    ],
+    "log_sha256": "5a27dc067889f858dd345426e6ae638fdbb0569d2c746bf010422287b67fb286"
+  },
+  {
+    "phase": "cold_receiving",
+    "command": [
+      "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+      "hnn::tests::receiving::cold_",
+      "--test-threads=2"
+    ],
+    "exit": 0,
+    "wall_ns": 122531734,
+    "peak_child_KiB": 38908,
+    "passed_groups": [
+      5
+    ],
+    "log_sha256": "19538b1a6199199d4a3577314c37f3b88230f731180c044cb5e17f7dcc95b441"
+  },
+  {
+    "phase": "checkpoint",
+    "command": [
+      "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/examples/athena_precision_stream-9347b7b0b47a1b5d",
+      "atomic_checkpoint::tests::",
+      "--test-threads=2"
+    ],
+    "exit": 0,
+    "wall_ns": 9679984,
+    "peak_child_KiB": 19924,
+    "passed_groups": [
+      4
+    ],
+    "log_sha256": "99872079b33da13c1c721cc21e753c806b59a99c3351b143099a03215dc3e336"
+  },
+  {
+    "phase": "bounded_migration",
+    "command": [
+      "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/examples/athena_precision_stream-9347b7b0b47a1b5d",
+      "bounded_map::tests::",
+      "--test-threads=2"
+    ],
+    "exit": 0,
+    "wall_ns": 38754763,
+    "peak_child_KiB": 19924,
+    "passed_groups": [
+      2
+    ],
+    "log_sha256": "6a27bd8665171771b064f963ecd938cbe9aa48e73a2d2bda29678fcb48052e8c"
+  },
+  {
+    "phase": "passive_original",
+    "command": [
+      "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/reached_mode_construction-d4a21e67e641ce56",
+      "refused_declaration_allocation_publishes_exactly_the_original_response",
+      "--test-threads=2"
+    ],
+    "exit": 0,
+    "wall_ns": 1426362137,
+    "peak_child_KiB": 22576,
+    "passed_groups": [
+      1
+    ],
+    "log_sha256": "a42c41fee2283d0bb256ccbdb1e7d70d5e5a86240357e1d5d5491c8171cf934c"
+  },
+  {
+    "phase": "passive_capture",
+    "command": [
+      "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/reached_mode_construction-d4a21e67e641ce56",
+      "situated_passive_mode_api_remains_callable_and_held_extension_captures_the_same_ordinary_successor",
+      "--test-threads=2"
+    ],
+    "exit": 0,
+    "wall_ns": 1069205350,
+    "peak_child_KiB": 24440,
+    "passed_groups": [
+      1
+    ],
+    "log_sha256": "57c47626e7ce1d06a9677d9968f70a074b0dcd1563f8d5a053042dd1a0b36771"
+  },
+  {
+    "phase": "native_family_enclosures",
+    "command": [
+      "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+      "bounded_source_families_consume_each_members_actual_native_feature_enclosure",
+      "--test-threads=2"
+    ],
+    "exit": 0,
+    "wall_ns": 514756661,
+    "peak_child_KiB": 40832,
+    "passed_groups": [
+      1
+    ],
+    "log_sha256": "120bcc7c616c366ed1e1c3fa82bf3c2bfc8523ce39cc23f58653d9f6ac66eea8"
+  },
+  {
+    "phase": "gate_check",
+    "command": [
+      "cargo",
+      "check",
+      "--workspace",
+      "--all-targets"
+    ],
+    "exit": 0,
+    "wall_ns": 27953069925,
+    "peak_child_KiB": 1663976,
+    "passed_groups": [],
+    "log_sha256": "cee7ccd3e1c159ff0d64794451678ac6db11226d42af4591a6b8ed3d7a980750"
+  },
+  {
+    "phase": "gate_lints",
+    "command": [
+      "cargo",
+      "clippy",
+      "-p",
+      "holonics",
+      "--all-targets",
+      "--",
+      "-D",
+      "clippy::disallowed_types",
+      "-D",
+      "clippy::disallowed_methods",
+      "-D",
+      "clippy::float_arithmetic"
+    ],
+    "exit": 0,
+    "wall_ns": 30178342396,
+    "peak_child_KiB": 1812520,
+    "passed_groups": [],
+    "log_sha256": "d503ad5d2462efdb4801e00f0c57ba10ec54a6117bc13fcde16a8453a74d47e6"
+  },
+  {
+    "phase": "gate_docs",
+    "command": [
+      "env",
+      "RUSTC_BOOTSTRAP=1",
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--doc"
+    ],
+    "exit": 0,
+    "wall_ns": 26179858187,
+    "peak_child_KiB": 1462432,
+    "passed_groups": [
+      77
+    ],
+    "log_sha256": "1fc708f109598e31e797f1d89d8dbcc68f55edfef12034e4c8fdc288ce6f3cdb"
+  }
+]

@@ -213,6 +213,134 @@ fn future_counts(
     (moment, at)
 }
 
+#[test]
+fn bounded_source_families_consume_each_members_actual_native_feature_enclosure() {
+    let (field, theta, entrance, phases) = fixture_aperture(1 << 40, 1 << 16, 2);
+    let reference = Reference::new(16, 1 << 40);
+    let (mut resident, moment) =
+        learned_from_actual_public_bytes(&reference, &field, &theta, &entrance, &phases);
+    reference
+        .declare_receiving_map_release(&mut resident, phases.ring())
+        .unwrap();
+    let pending = reference.refine(&mut resident, &moment, &phases).unwrap().0;
+    let actual_read = reference
+        .conditional_receiving_read(&resident, pending, &[])
+        .unwrap();
+    let point = (
+        resident.constitution.clone(),
+        resident.current.clone(),
+        resident.carried.clone(),
+        resident.address.clone(),
+        resident.moments.clone(),
+    );
+    let words = native_words(field.alphabet(), phases.aperture()).unwrap();
+    for ingress in [false, true] {
+        let prepared = if ingress {
+            reference.prepare_joint_stream_section(&resident, pending, &entrance)
+        } else {
+            reference.prepare_joint_section(&resident, pending, &entrance)
+        }
+        .unwrap();
+        let family = prepared.family();
+        assert_eq!(family.responses().len(), words.len() + 1);
+        let slot = resident.pending.get(&pending).unwrap();
+        let kept = slot.kept.as_ref().unwrap();
+        let mut features = Vec::new();
+        for response in family.responses() {
+            let source = match &response.placement {
+                None => prepared.source.clone(),
+                Some(classes) if ingress => {
+                    future_counts(
+                        &field,
+                        &entrance,
+                        &prepared.source,
+                        &prepared.current,
+                        classes,
+                    )
+                    .0
+                }
+                Some(classes) => prepared
+                    .source
+                    .continued(
+                        &field,
+                        &prepared.current,
+                        field.sources()[0],
+                        &classes.iter().copied().map(Some).collect::<Vec<_>>(),
+                    )
+                    .unwrap(),
+            };
+            let storage = source
+                .open_storage(&field, &resident.constitution, &prepared.current)
+                .unwrap();
+            let mut word = Word::open_received_storage(
+                &field,
+                storage,
+                kept.word.operands().clone(),
+                &slot.opening,
+            )
+            .unwrap();
+            let anchors = word.forward(&phases).unwrap();
+            let enclosures = response.enclosures.as_ref().unwrap();
+            assert_eq!(enclosures.len(), phases.aperture());
+            for (j, enclosure) in enclosures.iter().enumerate() {
+                assert_eq!(
+                    enclosure.feature(),
+                    field
+                        .ring(phases.ring())
+                        .rotate(&anchors[j], &prepared.current.lift()[phases.ring()],)
+                );
+                assert_eq!(enclosure.executed().logits, response.raw.logits[j]);
+                assert_eq!(
+                    enclosure.release(),
+                    &resident
+                        .constitution
+                        .receiving_map_release(phases.ring())
+                        .unwrap()
+                        .unwrap()
+                );
+            }
+            features.push(
+                enclosures
+                    .iter()
+                    .map(|e| e.feature().to_vec())
+                    .collect::<Vec<_>>(),
+            );
+            assert!(!response.conditional.is_empty());
+            for branch in &response.conditional {
+                assert!(branch.readings.iter().all(|read| read.enclosure.is_some()));
+                if response.placement.is_none() {
+                    assert_eq!(branch.readings[0], actual_read);
+                }
+            }
+        }
+        assert!(
+            features.iter().any(|feature| feature != &features[0]),
+            "distinct source members do not borrow the deciding Word's anchors"
+        );
+
+        // The same actual native family with one omitted bound cannot silently
+        // revert to the exact point law, including at a zero-valued bound.
+        let mut missing = family.responses.clone();
+        missing[1].enclosures = None;
+        assert!(matches!(
+            whole_family(&resident.constitution, &slot.ratio, missing, &words),
+            Err(HnnError::Unadmitted {
+                reason: "every conditional source member keeps its own declared native Map reference family"
+            })
+        ));
+    }
+    assert_eq!(
+        (
+            resident.constitution.clone(),
+            resident.current.clone(),
+            resident.carried.clone(),
+            resident.address.clone(),
+            resident.moments.clone(),
+        ),
+        point
+    );
+}
+
 /// A diagnostic receiving split, with no changed selection or admission law.
 /// `combined = R P^lambda anchor + k(address)/grain` at the actual kept Word.
 fn split_read(resident: &Resident, pending: PendingId, source: &SourceMoment) -> (Faces, Faces) {

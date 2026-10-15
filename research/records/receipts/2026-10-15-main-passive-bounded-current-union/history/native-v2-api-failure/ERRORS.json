@@ -1,0 +1,230 @@
+[
+  {
+    "code": "E0425",
+    "message": "cannot find function `natural` in this scope",
+    "locations": [
+      {
+        "path": "crates/holonics/src/hnn/constitution/release.rs",
+        "line": 66,
+        "label": "not found in this scope"
+      }
+    ],
+    "rendered": "error[E0425]: cannot find function `natural` in this scope\n  --> crates/holonics/src/hnn/constitution/release.rs:66:15\n   |\n66 |             + natural(self.mesh.exponent() as usize)\n   |               ^^^^^^^ not found in this scope\n   |\nnote: function `crate::hnn::constitution::coarsening::natural` exists but is inaccessible\n  --> crates/holonics/src/hnn/constitution/coarsening.rs:36:1\n   |\n36 | fn natural(n:usize)->u64 {u64::from(usize::BITS-n.leading_zeros()).max(1)}\n   | ^^^^^^^^^^^^^^^^^^^^^^^^ not accessible\nhelp: consider importing this function\n   |\n13 + use crate::hnn::field::natural;\n   |\n\n"
+  },
+  {
+    "code": "E0425",
+    "message": "cannot find function `natural` in this scope",
+    "locations": [
+      {
+        "path": "crates/holonics/src/hnn/constitution/release.rs",
+        "line": 67,
+        "label": "not found in this scope"
+      }
+    ],
+    "rendered": "error[E0425]: cannot find function `natural` in this scope\n  --> crates/holonics/src/hnn/constitution/release.rs:67:15\n   |\n67 |             + natural(self.founding_mesh.exponent() as usize)\n   |               ^^^^^^^ not found in this scope\n   |\nnote: function `crate::hnn::constitution::coarsening::natural` exists but is inaccessible\n  --> crates/holonics/src/hnn/constitution/coarsening.rs:36:1\n   |\n36 | fn natural(n:usize)->u64 {u64::from(usize::BITS-n.leading_zeros()).max(1)}\n   | ^^^^^^^^^^^^^^^^^^^^^^^^ not accessible\nhelp: consider importing this function\n   |\n13 + use crate::hnn::field::natural;\n   |\n\n"
+  },
+  {
+    "code": "E0425",
+    "message": "cannot find function `natural` in this scope",
+    "locations": [
+      {
+        "path": "crates/holonics/src/hnn/constitution/release.rs",
+        "line": 68,
+        "label": "not found in this scope"
+      }
+    ],
+    "rendered": "error[E0425]: cannot find function `natural` in this scope\n  --> crates/holonics/src/hnn/constitution/release.rs:68:15\n   |\n68 |             + natural(self.rows)\n   |               ^^^^^^^ not found in this scope\n   |\nnote: function `crate::hnn::constitution::coarsening::natural` exists but is inaccessible\n  --> crates/holonics/src/hnn/constitution/coarsening.rs:36:1\n   |\n36 | fn natural(n:usize)->u64 {u64::from(usize::BITS-n.leading_zeros()).max(1)}\n   | ^^^^^^^^^^^^^^^^^^^^^^^^ not accessible\nhelp: consider importing this function\n   |\n13 + use crate::hnn::field::natural;\n   |\n\n"
+  },
+  {
+    "code": "E0425",
+    "message": "cannot find function `natural` in this scope",
+    "locations": [
+      {
+        "path": "crates/holonics/src/hnn/constitution/release.rs",
+        "line": 69,
+        "label": "not found in this scope"
+      }
+    ],
+    "rendered": "error[E0425]: cannot find function `natural` in this scope\n  --> crates/holonics/src/hnn/constitution/release.rs:69:15\n   |\n69 |             + natural(self.columns)\n   |               ^^^^^^^ not found in this scope\n   |\nnote: function `crate::hnn::constitution::coarsening::natural` exists but is inaccessible\n  --> crates/holonics/src/hnn/constitution/coarsening.rs:36:1\n   |\n36 | fn natural(n:usize)->u64 {u64::from(usize::BITS-n.leading_zeros()).max(1)}\n   | ^^^^^^^^^^^^^^^^^^^^^^^^ not accessible\nhelp: consider importing this function\n   |\n13 + use crate::hnn::field::natural;\n   |\n\n"
+  },
+  {
+    "code": "E0425",
+    "message": "cannot find function `integer` in this scope",
+    "locations": [
+      {
+        "path": "crates/holonics/src/hnn/constitution/release.rs",
+        "line": 231,
+        "label": "not found in this scope"
+      }
+    ],
+    "rendered": "error[E0425]: cannot find function `integer` in this scope\n   --> crates/holonics/src/hnn/constitution/release.rs:231:38\n    |\n231 |             if bound > fine.unit() / integer(2) {\n    |                                      ^^^^^^^ not found in this scope\n    |\nnote: function `crate::hnn::word::finite_gain::integer` exists but is inaccessible\n   --> crates/holonics/src/hnn/word/finite_gain.rs:20:1\n    |\n 20 | fn integer(n: usize) -> Rat {\n    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ not accessible\nhelp: consider importing this function\n    |\n 13 + use crate::ratio::integer;\n    |\n\n"
+  },
+  {
+    "code": "E0425",
+    "message": "cannot find function `integer` in this scope",
+    "locations": [
+      {
+        "path": "crates/holonics/src/hnn/constitution/release.rs",
+        "line": 237,
+        "label": "not found in this scope"
+      }
+    ],
+    "rendered": "error[E0425]: cannot find function `integer` in this scope\n   --> crates/holonics/src/hnn/constitution/release.rs:237:51\n    |\n237 |             state.release_budget += fine.unit() / integer(2);\n    |                                                   ^^^^^^^ not found in this scope\n    |\nnote: function `crate::hnn::word::finite_gain::integer` exists but is inaccessible\n   --> crates/holonics/src/hnn/word/finite_gain.rs:20:1\n    |\n 20 | fn integer(n: usize) -> Rat {\n    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ not accessible\nhelp: consider importing this function\n    |\n 13 + use crate::ratio::integer;\n    |\n\n"
+  },
+  {
+    "code": "E0425",
+    "message": "cannot find function `integer` in this scope",
+    "locations": [
+      {
+        "path": "crates/holonics/src/hnn/constitution/release.rs",
+        "line": 238,
+        "label": "not found in this scope"
+      }
+    ],
+    "rendered": "error[E0425]: cannot find function `integer` in this scope\n   --> crates/holonics/src/hnn/constitution/release.rs:238:69\n    |\n238 |             if state.release_budget >= state.founding_mesh.unit() / integer(2) {\n    |                                                                     ^^^^^^^ not found in this scope\n    |\nnote: function `crate::hnn::word::finite_gain::integer` exists but is inaccessible\n   --> crates/holonics/src/hnn/word/finite_gain.rs:20:1\n    |\n 20 | fn integer(n: usize) -> Rat {\n    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ not accessible\nhelp: consider importing this function\n    |\n 13 + use crate::ratio::integer;\n    |\n\n"
+  },
+  {
+    "code": "E0425",
+    "message": "cannot find function `integer` in this scope",
+    "locations": [
+      {
+        "path": "crates/holonics/src/hnn/constitution/release.rs",
+        "line": 443,
+        "label": "not found in this scope"
+      }
+    ],
+    "rendered": "error[E0425]: cannot find function `integer` in this scope\n   --> crates/holonics/src/hnn/constitution/release.rs:443:66\n    |\n443 |             && self.release_budget < self.founding_mesh.unit() / integer(2)\n    |                                                                  ^^^^^^^ not found in this scope\n    |\nnote: function `crate::hnn::word::finite_gain::integer` exists but is inaccessible\n   --> crates/holonics/src/hnn/word/finite_gain.rs:20:1\n    |\n 20 | fn integer(n: usize) -> Rat {\n    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ not accessible\nhelp: consider importing this function\n    |\n 13 + use crate::ratio::integer;\n    |\n\n"
+  },
+  {
+    "code": "E0592",
+    "message": "duplicate definitions with name `conditional_receiving_read`",
+    "locations": [
+      {
+        "path": "crates/holonics/src/hnn/reference/generation/conditional.rs",
+        "line": 193,
+        "label": "duplicate definitions for `conditional_receiving_read`"
+      }
+    ],
+    "rendered": "error[E0592]: duplicate definitions with name `conditional_receiving_read`\n   --> crates/holonics/src/hnn/reference/generation/conditional.rs:193:5\n    |\n193 | /     pub fn conditional_receiving_read(\n194 | |         &self,\n195 | |         resident: &Resident,\n196 | |         pending: PendingId,\n197 | |         output_prefix: &[usize],\n198 | |     ) -> Result<ConditionalReceivingRead, HnnError> {\n    | |___________________________________________________^ duplicate definitions for `conditional_receiving_read`\n    |\n   ::: crates/holonics/src/hnn/reference/map_release.rs:173:5\n    |\n173 | /     pub fn conditional_receiving_read(\n174 | |         &self,\n175 | |         resident: &Resident,\n176 | |         pending: &PendingId,\n177 | |         prefix: &[usize],\n178 | |     ) -> Result<ConditionalReceivingRead, HnnError> {\n    | |___________________________________________________- other definition for `conditional_receiving_read`\n\n"
+  },
+  {
+    "code": "E0599",
+    "message": "no method named `clone` found for enum `hnn::HnnError` in the current scope",
+    "locations": [
+      {
+        "path": "crates/holonics/src/hnn/constitution/release.rs",
+        "line": 403,
+        "label": "method not found in `hnn::HnnError`"
+      }
+    ],
+    "rendered": "error[E0599]: no method named `clone` found for enum `hnn::HnnError` in the current scope\n   --> crates/holonics/src/hnn/constitution/release.rs:403:56\n    |\n403 |         origin_clock: words[1].parse().map_err(|_| bad.clone())?,\n    |                                                        ^^^^^ method not found in `hnn::HnnError`\n    |\n   ::: crates/holonics/src/hnn/mod.rs:250:1\n    |\n250 | pub enum HnnError {\n    | ----------------- method `clone` not found for this enum\n    |\n    = help: items from traits can only be used if the trait is implemented and in scope\n    = note: the following trait defines an item `clone`, perhaps you need to implement it:\n            candidate #1: `Clone`\n\n"
+  },
+  {
+    "code": "E0599",
+    "message": "no method named `clone` found for enum `hnn::HnnError` in the current scope",
+    "locations": [
+      {
+        "path": "crates/holonics/src/hnn/constitution/release.rs",
+        "line": 404,
+        "label": "method not found in `hnn::HnnError`"
+      }
+    ],
+    "rendered": "error[E0599]: no method named `clone` found for enum `hnn::HnnError` in the current scope\n   --> crates/holonics/src/hnn/constitution/release.rs:404:49\n    |\n404 |         clock: words[2].parse().map_err(|_| bad.clone())?,\n    |                                                 ^^^^^ method not found in `hnn::HnnError`\n    |\n   ::: crates/holonics/src/hnn/mod.rs:250:1\n    |\n250 | pub enum HnnError {\n    | ----------------- method `clone` not found for this enum\n    |\n    = help: items from traits can only be used if the trait is implemented and in scope\n    = note: the following trait defines an item `clone`, perhaps you need to implement it:\n            candidate #1: `Clone`\n\n"
+  },
+  {
+    "code": "E0599",
+    "message": "no method named `clone` found for enum `hnn::HnnError` in the current scope",
+    "locations": [
+      {
+        "path": "crates/holonics/src/hnn/constitution/release.rs",
+        "line": 405,
+        "label": "method not found in `hnn::HnnError`"
+      }
+    ],
+    "rendered": "error[E0599]: no method named `clone` found for enum `hnn::HnnError` in the current scope\n   --> crates/holonics/src/hnn/constitution/release.rs:405:61\n    |\n405 |         mesh: Lattice::new(words[3].parse().map_err(|_| bad.clone())?),\n    |                                                             ^^^^^ method not found in `hnn::HnnError`\n    |\n   ::: crates/holonics/src/hnn/mod.rs:250:1\n    |\n250 | pub enum HnnError {\n    | ----------------- method `clone` not found for this enum\n    |\n    = help: items from traits can only be used if the trait is implemented and in scope\n    = note: the following trait defines an item `clone`, perhaps you need to implement it:\n            candidate #1: `Clone`\n\n"
+  },
+  {
+    "code": "E0599",
+    "message": "no method named `clone` found for enum `hnn::HnnError` in the current scope",
+    "locations": [
+      {
+        "path": "crates/holonics/src/hnn/constitution/release.rs",
+        "line": 406,
+        "label": "method not found in `hnn::HnnError`"
+      }
+    ],
+    "rendered": "error[E0599]: no method named `clone` found for enum `hnn::HnnError` in the current scope\n   --> crates/holonics/src/hnn/constitution/release.rs:406:70\n    |\n406 |         founding_mesh: Lattice::new(words[4].parse().map_err(|_| bad.clone())?),\n    |                                                                      ^^^^^ method not found in `hnn::HnnError`\n    |\n   ::: crates/holonics/src/hnn/mod.rs:250:1\n    |\n250 | pub enum HnnError {\n    | ----------------- method `clone` not found for this enum\n    |\n    = help: items from traits can only be used if the trait is implemented and in scope\n    = note: the following trait defines an item `clone`, perhaps you need to implement it:\n            candidate #1: `Clone`\n\n"
+  },
+  {
+    "code": "E0599",
+    "message": "no method named `clone` found for enum `hnn::HnnError` in the current scope",
+    "locations": [
+      {
+        "path": "crates/holonics/src/hnn/constitution/release.rs",
+        "line": 407,
+        "label": "method not found in `hnn::HnnError`"
+      }
+    ],
+    "rendered": "error[E0599]: no method named `clone` found for enum `hnn::HnnError` in the current scope\n   --> crates/holonics/src/hnn/constitution/release.rs:407:48\n    |\n407 |         rows: words[5].parse().map_err(|_| bad.clone())?,\n    |                                                ^^^^^ method not found in `hnn::HnnError`\n    |\n   ::: crates/holonics/src/hnn/mod.rs:250:1\n    |\n250 | pub enum HnnError {\n    | ----------------- method `clone` not found for this enum\n    |\n    = help: items from traits can only be used if the trait is implemented and in scope\n    = note: the following trait defines an item `clone`, perhaps you need to implement it:\n            candidate #1: `Clone`\n\n"
+  },
+  {
+    "code": "E0599",
+    "message": "no method named `clone` found for enum `hnn::HnnError` in the current scope",
+    "locations": [
+      {
+        "path": "crates/holonics/src/hnn/constitution/release.rs",
+        "line": 408,
+        "label": "method not found in `hnn::HnnError`"
+      }
+    ],
+    "rendered": "error[E0599]: no method named `clone` found for enum `hnn::HnnError` in the current scope\n   --> crates/holonics/src/hnn/constitution/release.rs:408:51\n    |\n408 |         columns: words[6].parse().map_err(|_| bad.clone())?,\n    |                                                   ^^^^^ method not found in `hnn::HnnError`\n    |\n   ::: crates/holonics/src/hnn/mod.rs:250:1\n    |\n250 | pub enum HnnError {\n    | ----------------- method `clone` not found for this enum\n    |\n    = help: items from traits can only be used if the trait is implemented and in scope\n    = note: the following trait defines an item `clone`, perhaps you need to implement it:\n            candidate #1: `Clone`\n\n"
+  },
+  {
+    "code": "E0599",
+    "message": "no method named `clone` found for enum `hnn::HnnError` in the current scope",
+    "locations": [
+      {
+        "path": "crates/holonics/src/hnn/constitution/release.rs",
+        "line": 409,
+        "label": "method not found in `hnn::HnnError`"
+      }
+    ],
+    "rendered": "error[E0599]: no method named `clone` found for enum `hnn::HnnError` in the current scope\n   --> crates/holonics/src/hnn/constitution/release.rs:409:59\n    |\n409 |         migration_bound: words[7].parse().map_err(|_| bad.clone())?,\n    |                                                           ^^^^^ method not found in `hnn::HnnError`\n    |\n   ::: crates/holonics/src/hnn/mod.rs:250:1\n    |\n250 | pub enum HnnError {\n    | ----------------- method `clone` not found for this enum\n    |\n    = help: items from traits can only be used if the trait is implemented and in scope\n    = note: the following trait defines an item `clone`, perhaps you need to implement it:\n            candidate #1: `Clone`\n\n"
+  },
+  {
+    "code": "E0599",
+    "message": "no method named `clone` found for enum `hnn::HnnError` in the current scope",
+    "locations": [
+      {
+        "path": "crates/holonics/src/hnn/constitution/release.rs",
+        "line": 410,
+        "label": "method not found in `hnn::HnnError`"
+      }
+    ],
+    "rendered": "error[E0599]: no method named `clone` found for enum `hnn::HnnError` in the current scope\n   --> crates/holonics/src/hnn/constitution/release.rs:410:58\n    |\n410 |         release_budget: words[8].parse().map_err(|_| bad.clone())?,\n    |                                                          ^^^^^ method not found in `hnn::HnnError`\n    |\n   ::: crates/holonics/src/hnn/mod.rs:250:1\n    |\n250 | pub enum HnnError {\n    | ----------------- method `clone` not found for this enum\n    |\n    = help: items from traits can only be used if the trait is implemented and in scope\n    = note: the following trait defines an item `clone`, perhaps you need to implement it:\n            candidate #1: `Clone`\n\n"
+  },
+  {
+    "code": "E0599",
+    "message": "no method named `clone` found for enum `hnn::HnnError` in the current scope",
+    "locations": [
+      {
+        "path": "crates/holonics/src/hnn/constitution/release.rs",
+        "line": 411,
+        "label": "method not found in `hnn::HnnError`"
+      }
+    ],
+    "rendered": "error[E0599]: no method named `clone` found for enum `hnn::HnnError` in the current scope\n   --> crates/holonics/src/hnn/constitution/release.rs:411:53\n    |\n411 |         map_bound: words[9].parse().map_err(|_| bad.clone())?,\n    |                                                     ^^^^^ method not found in `hnn::HnnError`\n    |\n   ::: crates/holonics/src/hnn/mod.rs:250:1\n    |\n250 | pub enum HnnError {\n    | ----------------- method `clone` not found for this enum\n    |\n    = help: items from traits can only be used if the trait is implemented and in scope\n    = note: the following trait defines an item `clone`, perhaps you need to implement it:\n            candidate #1: `Clone`\n\n"
+  },
+  {
+    "code": "E0599",
+    "message": "no method named `clone` found for enum `hnn::HnnError` in the current scope",
+    "locations": [
+      {
+        "path": "crates/holonics/src/hnn/constitution/release.rs",
+        "line": 412,
+        "label": "method not found in `hnn::HnnError`"
+      }
+    ],
+    "rendered": "error[E0599]: no method named `clone` found for enum `hnn::HnnError` in the current scope\n   --> crates/holonics/src/hnn/constitution/release.rs:412:55\n    |\n412 |         gram_bound: words[10].parse().map_err(|_| bad.clone())?,\n    |                                                       ^^^^^ method not found in `hnn::HnnError`\n    |\n   ::: crates/holonics/src/hnn/mod.rs:250:1\n    |\n250 | pub enum HnnError {\n    | ----------------- method `clone` not found for this enum\n    |\n    = help: items from traits can only be used if the trait is implemented and in scope\n    = note: the following trait defines an item `clone`, perhaps you need to implement it:\n            candidate #1: `Clone`\n\n"
+  }
+]

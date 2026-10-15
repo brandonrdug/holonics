@@ -1,0 +1,13 @@
+# Owned complete-current capture and durable ACK
+
+Exact independent source: `f02e81705fbc2791a8f34adf6c59ed51d52c52d42408cfa8a0e40f07ca51dcb2` (519 supplied inputs).
+
+`ACCEPTANCE.json` binds 41 focused/affected controls, workspace check, guard lints and 77 doctests. V8's raw aggregate Gate timed out only after completing check and lints. Only the unfinished third Gate command was completed on identical source under the same guard. `RESULT.json` therefore correctly remains incomplete; `DOCS_RESULT.json` and `ACCEPTANCE.json` bind the completed same-source partition. No deadline was raised. `ACCOUNTING.json` separates build, direct runtime, aggregate timeout and remaining doctests. Earlier V6 full aggregate and all partial/failing versions remain in `history/`.
+
+`PublicationImage` captures the actual native complete current plus explicit ingress/learned stage and exterior current/cursor/output. An owned Resident waits for complete capture then actual continuation ACK; failure returns that same owner and never repeats deposition. The actual situated consumer persists the whole image. Cold pending/staged state uses fresh authority and native comparison rederivation. Current receiving translation charts, multiple moments and partial actual-return extents survive. Existing unsupported paired/located/World/held-differential and live-only kept-cache diagnostic restrictions remain explicit.
+
+`SOURCE.tar.gz` reproduces every manifest byte. `OWNER_BOUNDARIES.json` identifies shared merge seams; capture changes are already in canonical. Do not copy this older native baseline wholesale over newer Join A owners. The newer Join A release module AND its new declarations/callers were deliberately excluded together. Its complete later thirteen-path overlay and cold bounded-reader integration require their separate union validation.
+
+`MODULE_CLOSURE.json` verifies 418 declared module/literal dependency edges and two generated PTX includes bound to their build scripts/kernels. `CLOSURE_CONTROLS.json` shows omission failures caught before compilation. Historical source snapshots are reconstructible from this source and each `history/candidate-v*/FROM_FINAL.patch.gz`, with exact historical manifests and diagnostics. The old V4 omission is an incomplete source capture, never a mathematical defect.
+
+`BINARY_CUSTODY.json` identifies immutable tested binaries retained in the canonical worker's private handoff directory. Those large binary files are not in this receipt directory. Their source, hashes and all timing/control logs are retained here. No primary/private-source or GPU run occurred; no new speedup, useful-output or newer Join A acceptance is claimed. Native runtime remains separately durable at 8431 per the runtime owner/root.

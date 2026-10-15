@@ -1,0 +1,9 @@
+{
+  "original_v8_packet": "research/records/receipts/2026-10-15-durable-publication-capture",
+  "original_v8_index_sha256": "abd3f40a44ce4233e0d4156a5664301c7adc1171d66398fedff04be2df5da37f",
+  "main90_partial_packet": "research/records/receipts/2026-10-15-main-passive-join-a-preflight",
+  "main90_partial_index_sha256": "3d8a37e924ec567cf72a202fdba5d567cd53938f095b8fd7381677ef52496181",
+  "remaining90_packet": "research/records/receipts/2026-10-15-main-passive-join-a-remaining-controls",
+  "remaining90_index_sha256": "234b2ce07427e17c51b4e50906f445c5b8b110aca07c2b261fb633d09fb649be",
+  "qualification": "All historical failed/partial/Gate-timeout grades retained. Final source acceptance is explicit composition, not retroactive success of older runs."
+}

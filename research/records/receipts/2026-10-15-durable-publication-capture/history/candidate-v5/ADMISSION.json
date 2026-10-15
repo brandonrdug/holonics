@@ -1,0 +1,26 @@
+{
+  "unix_ns": 1792050166305624762,
+  "host_memory_bytes": {
+    "MemTotal": 32746151936,
+    "MemAvailable": 9675145216
+  },
+  "active_compilers_or_native_jobs": [],
+  "reservation_bytes": 4294967296,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 2,
+  "rayon_threads": 4,
+  "root_single_compiler_authorized": true,
+  "consumer_resources_released": true,
+  "component_resources_released": true,
+  "prior_peak_child_KiB": 2581352,
+  "basis": "4GiB covers own measured child peak2581352KiB plus executable/testing margin; current host available exceeds reservation. Single build, no primary or device run. Native JoinA binding later by direct root instruction.",
+  "previous_source_compile_terminal": true,
+  "repair": "Native to_text/from_text calls, component Signed/private Reach helper, affected tests now assert the newly admitted complete-current boundary.",
+  "preceding_job_terminal": true,
+  "source_recipe": "Immutable fully-compiling V3 source9e7c6171 +ONLY capture test native-refine fixture correction. Newer live JoinA native storage edits deliberately excluded, preserved for later integration; do not call V4 midwrite a numerical law failure."
+}

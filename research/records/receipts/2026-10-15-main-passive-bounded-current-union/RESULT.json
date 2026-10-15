@@ -1,0 +1,106 @@
+{
+  "complete": true,
+  "source_sha256": "dd60e82d3067db290475cd48038b114ad5a0dcda7b7d2d7a54da0030391d6bfc",
+  "source_changed": [],
+  "events": [
+    {
+      "phase": "stronger_test_build",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "--no-run",
+        "--message-format=json"
+      ],
+      "exit": 0,
+      "wall_ns": 51389612245,
+      "projection_ns": 79600249148,
+      "peak_child_KiB": 2309708,
+      "passed": [],
+      "log_sha256": "5f76500fc2a42dad6ddbbe9b28c15284828cf980895613a9b331f5773bb212e8"
+    },
+    {
+      "phase": "serialized_pending_native_B",
+      "command": [
+        "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+        "hnn::reference::map_release::tests",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "wall_ns": 366837054,
+      "projection_ns": 271766536,
+      "peak_child_KiB": 44144,
+      "passed": [
+        2
+      ],
+      "log_sha256": "59f0185ae035ea051856f2ad709421c58b4bf6b284f3448e05e763e8df10ead0"
+    },
+    {
+      "phase": "affected_test_lints",
+      "command": [
+        "cargo",
+        "clippy",
+        "-p",
+        "holonics",
+        "--lib",
+        "--tests",
+        "--",
+        "-D",
+        "clippy::disallowed_types",
+        "-D",
+        "clippy::disallowed_methods",
+        "-D",
+        "clippy::float_arithmetic"
+      ],
+      "exit": 0,
+      "wall_ns": 47169440551,
+      "projection_ns": 30178342396,
+      "peak_child_KiB": 1761276,
+      "passed": [],
+      "log_sha256": "18bdf97f891ff0b5b95332fee792bef0b23f2b0250f0189bce02d0b0e72ffdbc"
+    },
+    {
+      "phase": "optimized_cli_build",
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "--release",
+        "-p",
+        "holonics",
+        "--example",
+        "athena_precision_stream",
+        "--message-format=json"
+      ],
+      "exit": 0,
+      "wall_ns": 127214882336,
+      "projection_ns": 114172049692,
+      "peak_child_KiB": 1849068,
+      "passed": [],
+      "log_sha256": "710a700f1691e0badcf91672626e22ed58b66f03c7d3a7cb1a01cf7fb702d164"
+    }
+  ],
+  "binaries": {
+    "holonics": {
+      "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v5/binaries/holonics",
+      "sha256": "208141d7fcba099748841c2350074151fc2b6259fe8675143c17625eb7c887a1",
+      "bytes": 94658800
+    },
+    "athena_precision_stream": {
+      "path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/join-a-union/candidate-v5/binaries/athena_precision_stream",
+      "sha256": "728a549edf095e505552c30b7df1ce5bb91f248c0487ae1d7b136c0a4839757c",
+      "bytes": 11042584
+    }
+  },
+  "wall_ns": 226358555673,
+  "projection_ns": 224222407772,
+  "fixed_guard_seconds": 240,
+  "peak_child_KiB": 2309708,
+  "no_primary_or_device_run": true,
+  "scope": "Exact final nativeV5/consumerV2: compile+execute stronger serialized-pending B control, lint new cfg(test) source, then build optimized runnable CLI. Prior682 required Gate32/77 +unchanged-production-token association retained. No primary/GPU/performance or whole-library replay."
+}

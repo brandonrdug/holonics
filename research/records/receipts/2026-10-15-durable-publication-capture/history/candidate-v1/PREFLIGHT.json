@@ -1,0 +1,18 @@
+{
+  "complete": true,
+  "base_git": "bc08348fec528126ed06218ee3cca5f920e9c0a5",
+  "inputs": 519,
+  "source_sha256": "ebbf23fa56bd5a4f30c2dabdb949bb021dcc3d48809c533001d27d64b57bc586",
+  "modules": {
+    "crates/holonics/src/hnn/encoding/passage.rs": "80b361ce9dc761420a4ebae3f5f4c3d9b29fb3a18fd63a53d6fe6c1a2427ca76",
+    "crates/holonics/src/hnn/reference/capture.rs": "b4771323c9b275415c2eb77a043dac7b98bf128796399d77dfee14386af28f4a",
+    "crates/holonics/src/hnn/reference/capture/tests.rs": "41d377c2f385cd339964e74a598aab3812e6eadfac98e922fe041bad4f0d9b05",
+    "crates/holonics/src/hnn/reference/passage/handles.rs": "becb2373995920e6b3932d646ea7bc97b1341496ce7c1ff6a6fdaecb3ab38d24",
+    "crates/holonics/src/hnn/reference/situated.rs": "a57cac96bb5f16fa001d69f67a7749a9d6fd208b455eb2835a97d96d278c5bb4",
+    "crates/holonics/src/hnn/receiving/conditional/enclosure.rs": "14b8233d1ab60c10d51c7e4026b9e6c571f483ec176922c12943ec13441bea7f",
+    "crates/holonics/src/hnn/receiving/conditional/enclosure/tests.rs": "0f8d59c8bed073db9bb9971dbcde839c2dd6f0edffa898f050b022c52f0aeedc",
+    "crates/holonics/examples/athena_precision_stream/atomic_checkpoint.rs": "73cf53a53e42defd12c46f7913b3274c43537032c0732a858c43da4ff4d7fd7f",
+    "crates/holonics/examples/athena_precision_stream/construction_checkpoint.rs": "253fa8566bd791796992a904f874ac4929b4148d8f2b6ca59decddb81cf6f893"
+  },
+  "scope": "capture+consumer-situated+interval numerical code; native Join A storage binding explicitly later"
+}

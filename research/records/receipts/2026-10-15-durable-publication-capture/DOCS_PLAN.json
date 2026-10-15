@@ -1,0 +1,24 @@
+{
+  "scope": "ONLY unfinished Gate doctest command. Workspace check and guardlints already completed at same unchanged source; no full Gate replay.",
+  "projection_ns": 45000000000,
+  "fixed_deadline_seconds": 90,
+  "reservation_bytes": 4294967296,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 2,
+  "rayon_threads": 4,
+  "basis": "Same90s guard, changed declared read: only interrupted third Gate component. Cargo2 restores measured priorGate partition (77docs completed25.45s); explicit build runtime unaffected and no tests repeated. AggregateV8 timeout and original guards remain failed/incomplete.",
+  "command": [
+    "env",
+    "RUSTC_BOOTSTRAP=1",
+    "cargo",
+    "test",
+    "-p",
+    "holonics",
+    "--doc"
+  ]
+}

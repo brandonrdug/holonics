@@ -1,0 +1,12 @@
+{
+  "source_sha256": "90b9235fad34b59888c2dc79cabc92945b27b82d4e827557797d04fe760eded0",
+  "production_binaries_compile": true,
+  "native_release_passed": 7,
+  "valid_cold_mount_and_constitution_equality_passed_before_failure": true,
+  "failed_control": "actual_native_declaration_feeds_its_bound_to_the_kept_station_reader_and_later_return",
+  "failure_location": "reference/map_release/tests.rs:87",
+  "reason": "malformed clock mutation retains old whole-state checksum, but test unwraps parser; whole-state damage guard correctly refuses before native clock validation",
+  "classification": "negative-control fixture/expectation; no production roundtrip defect inferred",
+  "raw_result_preserved": true,
+  "remaining_controls_and_gate": "not yet executed"
+}

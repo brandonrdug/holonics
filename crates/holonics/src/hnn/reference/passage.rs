@@ -1,4 +1,4 @@
-//! [definition; agent-inferred, October 14] The whole resident passage, format version 6.
+//! [definition; agent-inferred, October 15] The whole resident passage, completed and in-flight formats.
 //!
 //! Retain exactly the operands admitted future actions may read: the lift, optional one open
 //! moment, aeon, first-law balance, charts, address including held contact-site kinds,
@@ -19,43 +19,55 @@
 //! Version 5 omitted that guard and is refused rather than interpreted as zero generated arrivals.
 //! Arrived is a bounded contemporary operand, not a history or a frozen material cut.
 //! Immediate close, or ingest then close without another compare, may read it.
+//! Versions 10–13 add a cell-free receiving chart, all current source moments and
+//! pending operands. One staged comparison is stored as its native request and
+//! actual target; cold mount rederives that comparison against the SAME present
+//! material, with a fresh issuer. The old handle/Deposit never becomes authority.
+//! Versions 6–9 remain the current writers for the narrower completed shape.
 //!
 //! An unversioned passage cannot reconstruct omitted arrived operands or held kinds and is
 //! refused at mount. Constitution-only states remain a narrower remount. No legacy passage
 //! decoder, inferred empty Arrived or borrowed live predecessor is admitted.
 
 use super::*;
+mod handles;
 use crate::aeon::{CodeObservation, EnclosedBalance, ObservedBalance};
 use crate::hnn::constitution::{ContinuingState, Lattice};
 use crate::hnn::state_text::{Next, counted, keyed, refused, value, values};
 
 impl Resident {
-    /// Save between windows, refusing open pending/staged handles and multiple open moments. A passage is retained even when no moment is open.
+    /// Save the complete admitted current, including ordinary pending reads and
+    /// one contemporary staged comparison. Cold staging rederives its arithmetic
+    /// under a fresh issuer; no old Deposit or producing material is restored.
+    /// Participating World, held differential and unsupported located charts
+    /// retain their explicit complete-state refusals.
     pub fn continuing_state(&self, ring: usize) -> Result<ContinuingState, HnnError> {
         // A held recording saves its continuing point (version 5).
         if self.folded.is_none() { self.admit_recorded_current()?; }
         if self.arrived.as_ref().is_some_and(|arrived| arrived.comparison.is_paired()) {
             return refused("a paired face arrival whose complete passage serialization is not admitted");
         }
-        if self.receiving_chart.is_some() {
-            return refused("a receiving codec chart whose passage serialization is not admitted");
+        if self.staged.len() > 1 {
+            return refused("one current staged comparison per capture; stale staged authority must be resolved");
         }
-        if !self.pending.is_empty() || !self.staged.is_empty() {
-            return refused("a resident with an open pending ratio or staged deposit");
-        }
-        if self.moments.len() > 1 {
-            return refused("a resident with more than one open moment");
+        for (id,slot) in &self.staged {
+            self.issuer.admit(id)?;
+            self.arrived.as_ref().ok_or(HnnError::ContinuingState {what:"the current staged arrival"})?.comparison.binds(*id)?;
+            if !slot.deposit.produced_on(&self.constitution) || slot.capture_resume.is_none() || slot.deposit.capture_target().is_none() {
+                return refused("a staged capture requires its contemporary native comparison operands");
+            }
         }
         if self.issuer.count() == u64::MAX {
             return refused("an exhausted resident handle counter");
         }
         let mut s = String::new();
         let observational = self.ledger.has_observations();
+        let extended = self.receiving_chart.is_some() || !self.pending.is_empty() || !self.staged.is_empty() || self.moments.len()>1;
         // A folded passage declares its additional current explicitly. The
         // nonfolded 6/7 writers remain current formats, not inferred fold data.
         line(&mut s, "resident-passage", [match (self.folded.is_some(), observational) {
-            (false, false) => 6, (false, true) => 7,
-            (true, false) => 8, (true, true) => 9,
+            (false, false) => if extended {10} else {6}, (false, true) => if extended {11} else {7},
+            (true, false) => if extended {12} else {8}, (true, true) => if extended {13} else {9},
         }]);
         line(&mut s, "opens", [match self.opens {
             Opens::AtRest => "rest",
@@ -69,11 +81,13 @@ impl Resident {
         line(&mut s, "handle-counter", [self.issuer.count()]);
         line(&mut s, "generated-arrivals", [self.generated]);
         line(&mut s, "released-bits", [self.released_bits]);
-        match self.moments.iter().next() {
-            None => line(&mut s, "moment-slot", ["-".to_string()]),
-            Some((id, moment)) => {
-                line(&mut s, "moment-slot", [id.number().to_string()]);
-                moment.write(&mut s);
+        if extended {
+            line(&mut s,"moment-slots",[self.moments.len()]);
+            for (id,moment) in &self.moments {line(&mut s,"moment-slot",[id.number()]);moment.write(&mut s);}
+        } else {
+            match self.moments.iter().next() {
+                None=>line(&mut s,"moment-slot",["-".to_owned()]),
+                Some((id,moment))=>{line(&mut s,"moment-slot",[id.number().to_string()]);moment.write(&mut s);}
             }
         }
         s += &format!("aeon {} {} {} {} {}\n",
@@ -101,6 +115,19 @@ impl Resident {
             }
         }
         write_recording(&mut s, "recording", self.recording.as_ref());
+        if extended {
+            line(&mut s,"receiving-chart",[if self.receiving_chart.is_some() {"some"} else {"none"}]);
+            if let Some(chart)=&self.receiving_chart {chart.write_passage(&mut s,&self.field)?;}
+            line(&mut s,"pending-slots",[self.pending.len()]);
+            for (id,slot) in &self.pending {line(&mut s,"pending-slot",[id.number()]);handles::write_slot(&mut s,slot,&self.field)?;}
+            line(&mut s,"staged-slots",[self.staged.len()]);
+            for (id,slot) in &self.staged {
+                line(&mut s,"staged-slot",[id.number(),slot.deposit.requested_for().ok_or(HnnError::ContinuingState{what:"a staged comparison request"})?.number()]);
+                line(&mut s,"staged-policy",slot.consolidation.as_ref().map_or_else(Vec::new,|w|w.capture_signature()));
+                slot.deposit.capture_target().expect("admitted target").write_passage(&mut s,&self.field)?;
+                handles::write_slot(&mut s,slot.capture_resume.as_ref().expect("admitted current operands"),&self.field)?;
+            }
+        }
         if let Some(memory) = &self.folded { memory.write(self, &mut s)?; }
         Ok(self.constitution.continuing_state(ring)?
             .with_carry(self.carried.clone()).with_passage(Some(s)))
@@ -119,11 +146,13 @@ impl Resident {
 
     /// Restore only after all saved operands have been read and checked. The resident is owned
     /// privately throughout this method; an error publishes no partially restored resident.
-    pub(super) fn with_passage(mut self, text: &str) -> Result<Self, HnnError> {
+    pub(super) fn with_passage(mut self, reference: &Reference, text: &str) -> Result<Self, HnnError> {
         let field = self.field.clone();
         let mut lines = text.lines();
         let mut next = |what: &'static str| lines.next().ok_or(HnnError::ContinuingState { what });
         let (current, admitted, opens, version) = read_opening(&field, &mut next)?;
+        let extended=version>=10;
+        let version=if extended {version-4} else {version};
         if opens != self.opens {
             return refused("the saved passage against the declared reception");
         }
@@ -136,25 +165,23 @@ impl Resident {
             "generated-arrivals", 1, "the generated-arrival guard")?;
         let released: Vec<u64> = counted(next("the released-bit reading")?,
             "released-bits", 1, "the released-bit reading")?;
-        let slot = keyed(next("the open moment slot")?, "moment-slot", "the open moment slot")?;
-        // [definition; agent-inferred, October 11; the enforcement record §2] The remount is a new
-        // occurrence (the endgame record §3h): the saved count continues as a count, never as
-        // identity, so no handle issued before the save is admitted here. The remount's own law
-        // re-issues the moment slot it restores ([`Issuer::restored`]); the caller reads it from
-        // [`Resident::moments`] or `ExecutionPort::read`.
+        // Counts are retained, authority is issued by the new occurrence only.
         let issuer = Issuer::remounted(counter[0], self.issuer.trust())?;
-        let moment = match slot.as_slice() {
-            ["-"] => None,
-            [id] => {
-                let id: u64 = value(Some(id), "the open moment handle")?;
-                if id == 0 || id > counter[0] {
-                    return refused("the open moment handle against the counter");
+        let moment_count=if extended {counted::<usize>(next("moment slots")?,"moment-slots",1,"moment slots")?[0]} else {1};
+        let mut moments=BTreeMap::new();let mut active_numbers=BTreeSet::new();
+        for _ in 0..moment_count {
+            let slot=keyed(next("the open moment slot")?,"moment-slot","the open moment slot")?;
+            match slot.as_slice() {
+                ["-"] if !extended=>{},
+                [id]=>{
+                    let number=value(Some(id),"the open moment handle")?;
+                    if number==0 || number>counter[0] || !active_numbers.insert(number) {return refused("unique current moment handles against their counter");}
+                    let id:MomentId=issuer.restored(number)?;
+                    moments.insert(id,SourceMoment::read(&field,next("the moment")?,&mut next)?);
                 }
-                let id: MomentId = issuer.restored(id)?;
-                Some((id, SourceMoment::read(&field, next("the moment")?, &mut next)?))
+                _=>return refused("the open moment slot"),
             }
-            _ => return refused("the open moment slot"),
-        };
+        }
         let aeon: Vec<u64> = counted(next("the aeon")?, "aeon", 5, "the aeon")?;
         if aeon[0] > 1 || aeon[1] > 1 {
             return refused("the aeon");
@@ -227,14 +254,45 @@ impl Resident {
             _ => return refused("the arrived operand"),
         };
         let recording = read_recording(&mut next, "recording", &operands_for)?;
+        let receiving_chart=if extended {
+            match keyed(next("the receiving chart")?,"receiving-chart","the receiving chart")?.as_slice() {
+                ["none"]=>None,
+                ["some"]=>{let chart=Encoded::read_passage(&field,&mut next)?;self.admit_receiving_chart(&chart)?;Some(chart)},
+                _=>return refused("the receiving chart"),
+            }
+        } else {None};
+        let mut pending=BTreeMap::new();let mut staged_capture=None;
+        if extended {
+            let count=counted::<usize>(next("pending slots")?,"pending-slots",1,"pending slots")?[0];
+            if count>reference.pending_capacity {return refused("saved pending slots against declared capacity");}
+            for _ in 0..count {
+                let number=counted::<u64>(next("pending slot")?,"pending-slot",1,"pending slot")?[0];
+                if number==0 || number>counter[0] || !active_numbers.insert(number) {return refused("unique saved handle identities");}
+                let id:PendingId=issuer.restored(number)?;
+                let slot=handles::read_slot(&field,&address,&issuer,id,&mut next,&operands_for)?;
+                if slot.ratio.commit()>self.constitution.commit(){return refused("a pending producer past its current material");}
+                pending.insert(id,slot);
+            }
+            let count=counted::<usize>(next("staged slots")?,"staged-slots",1,"staged slots")?[0];
+            if count>1 {return refused("one current staged comparison in a capture");}
+            if count==1 {
+                let ids:Vec<u64>=counted(next("staged slot")?,"staged-slot",2,"staged slot")?;
+                if ids[0]==0 || ids[0]>counter[0] || !active_numbers.insert(ids[0]) || ids[1]==0 || ids[1]>=ids[0] || active_numbers.contains(&ids[1]) {return refused("the saved current staged/request identities");}
+                let policy:Vec<u64>=values(&keyed(next("staged policy")?,"staged-policy","staged policy")?,"staged policy")?;
+                if policy!=reference.consolidation.as_ref().map_or_else(Vec::new,|c|c.capture_signature()){return refused("the captured comparison's consolidation declaration");}
+                let target=Encoded::read_passage(&field,&mut next)?;
+                let id:PendingId=issuer.restored(ids[1])?;
+                let resume=handles::read_slot(&field,&address,&issuer,id,&mut next,&operands_for)?;
+                if resume.ratio.commit()!=self.constitution.commit(){return refused("a staged capture uses its contemporary producing material");}
+                staged_capture=Some((id,resume,target));
+            }
+        }
         if arrived.as_ref().is_some_and(|arrived| arrived.recorded.is_some()) && recording.is_none() {
             return refused("a recorded arrival without the recording it continued");
         }
         self.current = current;
-        self.moments.clear();
-        if let Some((id, moment)) = moment {
-            self.moments.insert(id, moment);
-        }
+        self.moments = moments;
+        self.pending = pending;
         self.issuer = issuer;
         self.generated = generated[0];
         self.released_bits = released[0];
@@ -248,9 +306,21 @@ impl Resident {
         self.admitted = admitted;
         self.arrived = arrived;
         self.recording = recording;
+        self.receiving_chart = receiving_chart;
         if version == 8 || version == 9 {
             self.folded = folding::NativeBoundaryMemory::read(&self, &mut next)?;
             if self.folded.is_none() { return refused("a folded passage carries its explicit current"); }
+        }
+        if let Some((id,resume,target))=staged_capture {
+            let saved_ledger=self.ledger.clone();let saved_charts=self.charts.clone();let saved_tally=self.tally.clone();
+            let saved_arrived=self.arrived.clone().ok_or(HnnError::ContinuingState{what:"a staged capture keeps its actual arrival"})?;
+            self.pending.insert(id,resume);
+            reference.compare(&mut self,id,&target)?;
+            if self.charts!=saved_charts || self.arrived.as_ref().is_none_or(|a|a.comparison.targets()!=saved_arrived.comparison.targets() || a.comparison.anchors()!=saved_arrived.comparison.anchors()) {
+                return refused("a cold staged comparison rejoins its saved producing charts and actual target phases");
+            }
+            // Comparison arithmetic was re-derived, not a second actual arrival.
+            self.ledger=saved_ledger;self.tally=saved_tally;
         }
         if next("the passage's end").is_ok() {
             return refused("the passage's end");
@@ -265,8 +335,8 @@ fn read_opening<'a>(
 ) -> Result<(Current, Vec<ReceivingPhases>, Opens, u64), HnnError> {
     let version: Vec<u64> = counted(next("the resident passage version")?,
         "resident-passage", 1, "the resident passage version")?;
-    if !matches!(version[0], 6..=9) {
-        return refused("the resident passage version (expected 6, 7, 8 or 9)");
+    if !matches!(version[0], 6..=13) {
+        return refused("the resident passage version (current completed or in-flight schema)");
     }
     let opens = match keyed(next("the declared opening")?, "opens", "the declared opening")?.as_slice() {
         ["rest"] => Opens::AtRest,

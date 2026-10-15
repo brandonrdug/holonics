@@ -1,0 +1,47 @@
+{
+  "base_source_sha256": "90b9235fad34b59888c2dc79cabc92945b27b82d4e827557797d04fe760eded0",
+  "changes_from_tested108": {
+    "crates/holonics/examples/athena_precision_stream.rs": {
+      "after": "b2ae7fe33e0329019ca3ded5f3132a4afeac3e8a4086852452d53316ad2a238f",
+      "before": "faf27f92f531e9aa10aa2c13e4d9da70fa057032a1286a65bc55519e0fe1cef8"
+    },
+    "crates/holonics/examples/athena_precision_stream/bounded_map.rs": {
+      "after": "38298daa17539e5f8d955ac7f5c7a5f8b0a46a0b137c003690b05225d2d27c30",
+      "before": null
+    },
+    "crates/holonics/src/hnn/constitution/release.rs": {
+      "after": "a756375f4a045308fd1b90cc521f50e02b7128c274c44a3eb4f6089065611e93",
+      "before": "ddf99aed5413a0570db378d70b87c2be7a0f920933a27f9254cde9b822a3de6f"
+    },
+    "crates/holonics/src/hnn/reference/map_release/tests.rs": {
+      "after": "163e4f50d720d276ab4bb43fc0e9ca3e49e57ff2da1dfda44e6108d90fbeeabe",
+      "before": "ca5104f2471d82dd5b603395a055bd7c7e0ebbc126382e0d4d500fee5300f5bb"
+    }
+  },
+  "completed108_controls_associated_by_unchanged_native_operation_bodies": true,
+  "helper_native_mesh_telemetry": "current mesh getter, founding mesh separately labeled",
+  "main_git": "bc08348fec528126ed06218ee3cca5f920e9c0a5",
+  "native_existing_operation_bodies_byte_identical": true,
+  "native_production_only_addition": "    /// The current native release mesh, distinct from its founding mesh.\n    pub fn mesh(&self) -> Lattice { self.mesh }\n",
+  "native_test_only_change": "malformed clock checks raw checksum Err then existing stamped boundary; no production parser/guard weakening",
+  "no_source_input_removed": true,
+  "overlays": [
+    {
+      "paths": {
+        "crates/holonics/examples/athena_precision_stream.rs": "b2ae7fe33e0329019ca3ded5f3132a4afeac3e8a4086852452d53316ad2a238f",
+        "crates/holonics/examples/athena_precision_stream/bounded_map.rs": "5f834f94984767f7d9b3a3ff5e549ff96c89c4b7aea881e2c93383eb6d7fd2ab"
+      },
+      "source_sha256": "981388d32e1aee4745e48ac82d6dddaab414df185233c7a42506cd2a6549b33e"
+    },
+    {
+      "paths": {
+        "crates/holonics/src/hnn/constitution/release.rs": "a756375f4a045308fd1b90cc521f50e02b7128c274c44a3eb4f6089065611e93",
+        "crates/holonics/src/hnn/reference/map_release/tests.rs": "163e4f50d720d276ab4bb43fc0e9ca3e49e57ff2da1dfda44e6108d90fbeeabe"
+      },
+      "source_sha256": "48b0845a3a2838591328b81e092baef05564491ede6cf9993b7e02d31f115a0a"
+    }
+  ],
+  "runnable_cli": "--bounded-map RING --adopt-bounded-map performs same-cursor migration-only; subsequent --bounded-map RING continues next actual section",
+  "source_sha256": "682cbb8b2097123053a6994b481f75ca112f9986e4bf10a9773227c89c07a33b",
+  "validation": "Changed native reader negativecontrol + migration/cold continuation/capture/passive/family seams +required Gate. No broad old control/performance/primary replay."
+}

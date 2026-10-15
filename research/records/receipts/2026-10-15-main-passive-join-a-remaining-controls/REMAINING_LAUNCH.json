@@ -1,0 +1,13 @@
+{
+  "pid": 6061,
+  "unix_ns": 1792054072688433448,
+  "fixed_guard_seconds": 120,
+  "reservation_bytes": 1073741824,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "scope": "unexecuted directcontrols only; no compiler"
+}

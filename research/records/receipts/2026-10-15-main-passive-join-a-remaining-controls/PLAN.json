@@ -1,0 +1,123 @@
+{
+  "source_sha256": "90b9235fad34b59888c2dc79cabc92945b27b82d4e827557797d04fe760eded0",
+  "scope": "Only unexecuted selected controls on immutable already-built90b923 production; failing malformedfixture and completed native7 excluded. No compiler/Gate/primary/device.",
+  "projection_ns": 120000000000,
+  "fixed_guard_seconds": 120,
+  "reservation_bytes": 1073741824,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "test_threads": 2,
+  "rayon_threads": 4,
+  "measured_basis": "Same extents as V8 direct41 in8915662587ns; recent newnative7 in15307238ns+nativepending2 in156425685ns. Existing runtime peaks below1GiB; seven native groups+sourcefamily test are unmeasured and retain prior120s aggregate runtime guard.",
+  "tests": [
+    [
+      "native_consolidation",
+      "holonics",
+      "hnn::constitution::consolidation::"
+    ],
+    [
+      "prior_carry",
+      "holonics",
+      "hnn::tests::prior_carry"
+    ],
+    [
+      "adaptive",
+      "holonics",
+      "hnn::constitution::coarsening::action::adaptive"
+    ],
+    [
+      "ordinary_response",
+      "holonics",
+      "hnn::reference::local_response::"
+    ],
+    [
+      "reference_consolidation",
+      "holonics",
+      "hnn::reference::consolidation::"
+    ],
+    [
+      "interval",
+      "holonics",
+      "hnn::receiving::conditional"
+    ],
+    [
+      "capture",
+      "holonics",
+      "hnn::reference::capture::"
+    ],
+    [
+      "map_carry",
+      "holonics",
+      "hnn::tests::map_carry"
+    ],
+    [
+      "situated",
+      "situated_passage",
+      ""
+    ],
+    [
+      "cold_receiving",
+      "holonics",
+      "hnn::tests::receiving::cold_"
+    ],
+    [
+      "checkpoint",
+      "athena_precision_stream",
+      "atomic_checkpoint::tests::"
+    ],
+    [
+      "recorded_pending",
+      "holonics",
+      "hnn::tests::recording::a_held_recording_refuses_the_consumers_without_its_transport"
+    ],
+    [
+      "consolidating_staged",
+      "holonics",
+      "held_publication_cold_continues_and_cannot_reuse_its_interval"
+    ],
+    [
+      "partial_return_cold",
+      "joint_section_return",
+      "an_actual_section_acknowledges_its_prefix_and_cannot_compare_or_replay_it"
+    ],
+    [
+      "joint_action_staged",
+      "joint_section_generation",
+      "actual_public_passage_and_return_produce_a_native_joint_action"
+    ],
+    [
+      "joint_emission_pending",
+      "joint_section_generation",
+      "a_supported_complete_cold_restore_preserves_the_whole_family_before_generation"
+    ],
+    [
+      "generated_checkpoint",
+      "joint_stream_checkpoint",
+      "a_generated_full_learning_checkpoint_keeps_the_next_native_future_and_its_own_authority"
+    ],
+    [
+      "construction_pending_staged",
+      "reached_mode_construction",
+      "construction_captures_current_requests_and_refuses_corruption_or_conflicting_bases"
+    ],
+    [
+      "passive_original",
+      "reached_mode_construction",
+      "refused_declaration_allocation_publishes_exactly_the_original_response"
+    ],
+    [
+      "passive_capture",
+      "reached_mode_construction",
+      "situated_passive_mode_api_remains_callable_and_held_extension_captures_the_same_ordinary_successor"
+    ],
+    [
+      "native_family_enclosures",
+      "holonics",
+      "bounded_source_families_consume_each_members_actual_native_feature_enclosure"
+    ]
+  ]
+}

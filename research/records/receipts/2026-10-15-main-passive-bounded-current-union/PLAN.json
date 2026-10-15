@@ -1,0 +1,21 @@
+{
+  "source_sha256": "dd60e82d3067db290475cd48038b114ad5a0dcda7b7d2d7a54da0030391d6bfc",
+  "fixed_guard_seconds": 240,
+  "projection_ns": 224222407772,
+  "reservation_bytes": 4294967296,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 1,
+  "rayon_threads": 4,
+  "basis": {
+    "targeted_test_build_upper_ns": 79600249148,
+    "new_reader_control_prior_ns": 271766536,
+    "affected_test_lints_upper_ns": 30178342396,
+    "optimized_cli_build_upper_ns": 114172049692
+  },
+  "scope": "Exact final nativeV5/consumerV2: compile+execute stronger serialized-pending B control, lint new cfg(test) source, then build optimized runnable CLI. Prior682 required Gate32/77 +unchanged-production-token association retained. No primary/GPU/performance or whole-library replay."
+}

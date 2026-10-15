@@ -13,13 +13,13 @@ use super::*;
 /// updates stay inside the native consumer; an exterior cannot certify its own ingress.
 #[derive(Clone, Debug)]
 pub(crate) struct SectionSourceBinding {
-    pending: PendingId,
-    chart: Encoded,
-    cut: Current,
-    actual_opening: Current,
-    actual_at: Current,
-    total: usize,
-    extent: usize,
+    pub(super) pending: PendingId,
+    pub(super) chart: Encoded,
+    pub(super) cut: Current,
+    pub(super) actual_opening: Current,
+    pub(super) actual_at: Current,
+    pub(super) total: usize,
+    pub(super) extent: usize,
 }
 
 impl SectionSourceBinding {

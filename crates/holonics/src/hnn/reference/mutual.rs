@@ -401,6 +401,7 @@ impl PreparedComparison<'_> {
         owner.staged.insert(
             staged,
             StagedSlot {
+                capture_resume: None,
                 deposit: comparison.deposit.clone(),
                 consolidation: None,
             },

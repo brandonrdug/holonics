@@ -1,0 +1,6 @@
+
+running 1 test
+test a_generated_full_learning_checkpoint_keeps_the_next_native_future_and_its_own_authority ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.52s
+

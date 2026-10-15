@@ -1,0 +1,29 @@
+{
+  "base_source": "f02e81705fbc2791a8f34adf6c59ed51d52c52d42408cfa8a0e40f07ca51dcb2",
+  "complete_native_overlay": "acb535e2ae3f098209f741460282bb647ded58e7daf7a88f1138554afdcaa635",
+  "native_paths": {
+    "crates/holonics/src/hnn/constitution.rs": "9215ca23236bc6b07883ef1c220da1fa1a469af0574a552011f6dd39686f624e",
+    "crates/holonics/src/hnn/constitution/release.rs": "d81868de7f5d4eded9b1bcb078a7c9de72f4cb73c2209a8950c8ddc006fbd091",
+    "crates/holonics/src/hnn/constitution/release/tests.rs": "861dd6e713621876d81674ac358a83c1d72ee4c50ed8bf0d24f3ed39cfb95600",
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "86a1f209a08e4e7991e541381e8415179da9547773a9e1cae1817d94fe25c3e0",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": "4f69710c0b49cf62a0b617f4ef8ec490308df54ff73867ab935f6f17233fb05c",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs": "17aec1a6c262af8ccf817bf39ea321cf37be17b20d1d9247f48461abf2cdb112",
+    "crates/holonics/src/hnn/constitution/coarsening/action/full.rs": "03c344f8d808c75ca95bb0b6f38bf57df46da291bfe89b31f059effbc0f801cb",
+    "crates/holonics/src/hnn/constitution/response.rs": "cf4fc12e6c554fad0c315cb37e51da8daae21f1b3de47fd4f986ad582ac4357b",
+    "crates/holonics/src/hnn/constitution/consolidation.rs": "6e2c10321f18ba45e82ed41d00cc42701cf93d984832dd017a23be624eee5a53",
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs": "2de7b2fe35e3718ee7ab10f03f6b6c39944128a50d270de662f3064482b38edc",
+    "crates/holonics/src/hnn/reference.rs": "19fea0664a892752b3cc3dc669682067e48ebdaec48c50d9aaba7748cf3ba3d0",
+    "crates/holonics/src/hnn/reference/map_release.rs": "d402b4f7a1f4ffe57948593a49b37ec6e5c148461cb66b89b7ab42d8c3afa413",
+    "crates/holonics/src/hnn/reference/map_release/tests.rs": "2f28d1c03916993a1db6a84aec436104e05177863441a6b54559c14bf12d10e7"
+  },
+  "shared_reference_seam_only": true,
+  "independent_capture_consumer_interval_preserved": true,
+  "new_modules_present": [
+    "crates/holonics/src/hnn/constitution/release.rs",
+    "crates/holonics/src/hnn/constitution/release/tests.rs",
+    "crates/holonics/src/hnn/reference/map_release.rs",
+    "crates/holonics/src/hnn/reference/map_release/tests.rs"
+  ],
+  "cold_pending_reader_present": true,
+  "private_primary_or_device_run": false
+}

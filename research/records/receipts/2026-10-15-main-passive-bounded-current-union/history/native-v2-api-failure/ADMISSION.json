@@ -1,0 +1,20 @@
+{
+  "unix_ns": 1792052401347229245,
+  "active_compilers": [],
+  "available_bytes": 9076056064,
+  "reservation_bytes": 6442450944,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 1,
+  "gate_cargo_jobs": 2,
+  "rayon_threads": 4,
+  "source_sha256": "600018e82d7e7a9a39fa47dc45b08c0819bd439bf258c68c328b5ba98d50cc36",
+  "native_complete_source": "acb535e2ae3f098209f741460282bb647ded58e7daf7a88f1138554afdcaa635",
+  "independent_pass_evidence_preserved": true,
+  "root_next_join_authorized": true,
+  "basis": "New13 native schemas/controls; explicitCargo1 build covers measured<3GiB percompiler,6GiB reserves secondGate compiler and newtypes. No competing compiler;2GiB free afterreservation. No primary/device/runtime/adoption."
+}

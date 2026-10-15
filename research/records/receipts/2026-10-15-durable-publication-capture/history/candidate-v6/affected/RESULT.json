@@ -1,0 +1,32 @@
+{
+  "complete": false,
+  "events": [
+    {
+      "phase": "recorded_pending",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::tests::recording::a_held_recording_refuses_the_consumers_without_its_transport",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 101,
+      "wall_ns": 40585944225,
+      "peak_child_KiB": 2398604,
+      "passed_groups": [],
+      "log_sha256": "925051b650a8c0ab21253deadc1cb1bde0dcdd49b78ecadae67fd3cb3d0a4a4f",
+      "refusal": "measured unit exceeded fixed30s upper; projection incomplete"
+    }
+  ],
+  "wall_ns": 40652332323,
+  "peak_child_KiB": 2398604,
+  "source_sha256": "9192284ab486be6a33c7704184e4261a6d5c62aa0b84aa7c48af6f1eb66f9c24",
+  "source_changed": [],
+  "projection_ns": 210000000000,
+  "fixed_deadline_seconds": 240
+}

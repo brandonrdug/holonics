@@ -1,0 +1,34 @@
+{
+  "outcome": "bounded independent integration-readiness acceptance; no remaining source/evidence blocker",
+  "source_sha256": "dd60e82d3067db290475cd48038b114ad5a0dcda7b7d2d7a54da0030391d6bfc",
+  "reviewed_source_allowlist": 45,
+  "all_523_inputs_match": true,
+  "main_passive_retention": {
+    "reference_exports": true,
+    "unchanged_local_response_and_mode_birth_helpers": true,
+    "unchanged_field_passive_candidate": true,
+    "CLI_passive_branch_and_whole_warm_parity": true
+  },
+  "previous_independent_native_math_review": {
+    "native_v4_source_manifest": "14c484b2511a44c9d9ec29cd105aa87187697136663d02694c693296f3cbdb41",
+    "scope": "17-path bounded producer source; affine prior residual transport, all-coordinate migration, pre-rebase final release charge, absolute staged residual and each-member native-anchor envelopes; conservative bounded confidence Hold and explicit unsupported reconstruction domains",
+    "contract_corrections_verified": [
+      "bounded reference-family code differs from executed point score",
+      "moved prior includes staged residual and final release"
+    ],
+    "native_v5_owner_source": "7cb1edda41d022f8fb9907309f75a994a086615362d67dfb520a6864e113359f"
+  },
+  "current_independent_checks": [
+    "exact 45-path base/new blob mapping",
+    "complete 523 supplied-source map",
+    "all final packet hashes and retained executable custody",
+    "complete 682 reconstruction in memory",
+    "four non-test changes only comments/whitespace",
+    "stronger cfg(test) control actually executed and linted",
+    "same-cursor migration returns before new request",
+    "original V8 and intermediate failed scopes preserved"
+  ],
+  "test_equivalence_limit": "Direct source-token/comment and doctest-fence association, not a compiler-equivalence theorem; no fresh full Gate on final source",
+  "review_runs": 0,
+  "private_payload_or_product_output_inspected": false
+}

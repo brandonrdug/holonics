@@ -1,0 +1,135 @@
+[
+  {
+    "phase": "build_binaries",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--no-run",
+      "--message-format=json",
+      "--lib",
+      "--test",
+      "situated_passage",
+      "--test",
+      "joint_section_return",
+      "--test",
+      "joint_section_generation",
+      "--test",
+      "joint_stream_checkpoint",
+      "--test",
+      "reached_mode_construction",
+      "--example",
+      "athena_precision_stream"
+    ],
+    "exit": 0,
+    "wall_ns": 77259599213,
+    "peak_child_KiB": 2071464,
+    "passed_groups": [],
+    "log_sha256": "189c0755c7151d2b3de7a147ced6e0c5c987a873a58e25d4778362831cc4bed6"
+  },
+  {
+    "phase": "interval",
+    "command": [
+      "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+      "hnn::receiving::conditional",
+      "--test-threads=2"
+    ],
+    "exit": 0,
+    "wall_ns": 150828264,
+    "peak_child_KiB": 37304,
+    "passed_groups": [
+      11
+    ],
+    "log_sha256": "e1c76c22e89a2def4e77d92707908764b35aabbbaf42aa0620e7a1707a14cec2"
+  },
+  {
+    "phase": "capture",
+    "command": [
+      "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+      "hnn::reference::capture::",
+      "--test-threads=2"
+    ],
+    "exit": 0,
+    "wall_ns": 530750334,
+    "peak_child_KiB": 43220,
+    "passed_groups": [
+      5
+    ],
+    "log_sha256": "e9bd857e7af5486083877fb855c0aad587b50775194efe879e065e7f0aa64f45"
+  },
+  {
+    "phase": "map_carry",
+    "command": [
+      "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+      "hnn::tests::map_carry",
+      "--test-threads=2"
+    ],
+    "exit": 0,
+    "wall_ns": 10414114,
+    "peak_child_KiB": 27724,
+    "passed_groups": [
+      5
+    ],
+    "log_sha256": "f67806b3170265fc410ccaa001e401a44f9d5b64b46d9912f893cede550fadeb"
+  },
+  {
+    "phase": "situated",
+    "command": [
+      "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/situated_passage-a580b7d481f86917",
+      "--test-threads=2"
+    ],
+    "exit": 0,
+    "wall_ns": 3344354005,
+    "peak_child_KiB": 29060,
+    "passed_groups": [
+      4
+    ],
+    "log_sha256": "7b71a45ce52ffa5b7351c84ccaa814f0b3b768fb279839299a93cbda57cb8be1"
+  },
+  {
+    "phase": "cold_receiving",
+    "command": [
+      "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+      "hnn::tests::receiving::cold_",
+      "--test-threads=2"
+    ],
+    "exit": 0,
+    "wall_ns": 124826152,
+    "peak_child_KiB": 39324,
+    "passed_groups": [
+      5
+    ],
+    "log_sha256": "f066f282ab378912958393b40cdba721f458bfd3efc10b25912c3e199171ae93"
+  },
+  {
+    "phase": "checkpoint",
+    "command": [
+      "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/examples/athena_precision_stream-9347b7b0b47a1b5d",
+      "atomic_checkpoint::tests::",
+      "--test-threads=2"
+    ],
+    "exit": 0,
+    "wall_ns": 4563034,
+    "peak_child_KiB": 20048,
+    "passed_groups": [
+      4
+    ],
+    "log_sha256": "35aa6fa3ba3edc0d500ecc15797dac2470072dfb9a974e9679cdad6e56488927"
+  },
+  {
+    "phase": "recorded_pending",
+    "command": [
+      "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+      "hnn::tests::recording::a_held_recording_refuses_the_consumers_without_its_transport",
+      "--test-threads=2"
+    ],
+    "exit": 101,
+    "wall_ns": 132593669,
+    "peak_child_KiB": 40284,
+    "passed_groups": [],
+    "log_sha256": "3a29440cda2c2157271e4392e6ec6c3ccfbe54caabc7fccd07018a05af691180"
+  }
+]

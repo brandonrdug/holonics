@@ -1,0 +1,47 @@
+{
+  "complete": true,
+  "source_sha256": "dd60e82d3067db290475cd48038b114ad5a0dcda7b7d2d7a54da0030391d6bfc",
+  "base_source_sha256": "682cbb8b2097123053a6994b481f75ca112f9986e4bf10a9773227c89c07a33b",
+  "base_result_sha256": "fbf484ff8f9753188ce63813ccf0c0546cabd3ab778c6d668134fe2c9a2682b4",
+  "base32_and_gate_complete": true,
+  "every_other_input_byte_identical": true,
+  "no_doctest_code_fence_added": true,
+  "changed_inputs": [
+    {
+      "path": "crates/holonics/examples/athena_precision_stream/bounded_map.rs",
+      "before_sha256": "38298daa17539e5f8d955ac7f5c7a5f8b0a46a0b137c003690b05225d2d27c30",
+      "after_sha256": "82e991c6964135d46076e27dbf9e083781f66a870bdcf58539e07a3de44874d8",
+      "lexical_tokens_equal_ignoring_comments_whitespace": true,
+      "scope": "contract comments or whitespace formatting; production instruction/string tokens identical"
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution.rs",
+      "before_sha256": "9215ca23236bc6b07883ef1c220da1fa1a469af0574a552011f6dd39686f624e",
+      "after_sha256": "95abbf81d8f4af5068b6de7d043fdb53b4e4136fb6f2cc9beccabe9bfbe027d4",
+      "lexical_tokens_equal_ignoring_comments_whitespace": true,
+      "scope": "contract comments or whitespace formatting; production instruction/string tokens identical"
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/release.rs",
+      "before_sha256": "a756375f4a045308fd1b90cc521f50e02b7128c274c44a3eb4f6089065611e93",
+      "after_sha256": "41c0fbc15fdb1eec87c7b8655ee9a092189ac45667a5400c1079ffbda0c97076",
+      "lexical_tokens_equal_ignoring_comments_whitespace": true,
+      "scope": "contract comments or whitespace formatting; production instruction/string tokens identical"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/generation/conditional.rs",
+      "before_sha256": "4262fb6371ce4f196f751f1bc8760ef844d64604440658e2c118e58fe9814511",
+      "after_sha256": "6ab87c97973f6d257b23d6569a66f6027b76d236b254fb572847546eee3764c6",
+      "lexical_tokens_equal_ignoring_comments_whitespace": true,
+      "scope": "contract comments or whitespace formatting; production instruction/string tokens identical"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/map_release/tests.rs",
+      "before_sha256": "163e4f50d720d276ab4bb43fc0e9ca3e49e57ff2da1dfda44e6108d90fbeeabe",
+      "after_sha256": "18ab2299472c37149a148ad201d7a0ac2581ceb132a0ce8fb30b2fb1bb6db01c",
+      "lexical_tokens_equal_ignoring_comments_whitespace": false,
+      "scope": "ONLY native serialized-pending regression expanded"
+    }
+  ],
+  "qualification": "Conservative source-token association and actual exact diffs, not a compiler-equivalence theorem. Native operation/string tokens match; changed cfg(test) code requires actual new compilation/execution and lint."
+}

@@ -82,7 +82,7 @@ pub(in crate::hnn::constitution) fn adaptive_map_at(
     if stroke
         .staged
         .iter()
-        .any(|((carrier, i), (e, _))| *carrier == Carrier::Map && (*i >= extent || !e.is_zero()))
+        .any(|((carrier, i), (e, _))| *carrier == Carrier::Map && (*i >= extent || (law.receiving_release.is_none() && !e.is_zero())))
     {
         return refuse("adaptive Map precision transports an exact same-mode live Map stroke");
     }
@@ -95,6 +95,13 @@ pub(in crate::hnn::constitution) fn adaptive_map_at(
         .unwrap_or_else(Rat::zero);
     if largest.is_zero() {
         return Ok(None);
+    }
+    if law.receiving_release.is_some() {
+        let fine = codec.mesh.finer(stroke.precision()).ok_or(HnnError::CountOverflow)?;
+        // Released sub-fine dust is not a nomination to chase a smaller mesh.
+        // This bounds the retained coordinate denominator by the ACTUAL mesh+k,
+        // not the future mesh exponent or all future retained bits.
+        if largest <= fine.unit() / integer(2) { return Ok(None); }
     }
     let levels = codec
         .mesh
@@ -149,7 +156,9 @@ pub(in crate::hnn::constitution) fn adaptive_map_at(
         if !took.is_zero() || stroke.staged.contains_key(&(Carrier::Map, i)) {
             next_stroke
                 .staged
-                .insert((Carrier::Map, i), (Rat::zero(), q));
+                .insert((Carrier::Map, i), (
+                    stroke.staged.get(&(Carrier::Map,i))
+                        .map_or_else(Rat::zero, |(e,_)| e.clone()), q));
         }
         if !took.is_zero() {
             landed.push((i, took));

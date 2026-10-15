@@ -1,0 +1,10 @@
+
+running 5 tests
+test hnn::tests::receiving::cold_restore_handle_exhaustion_is_typed_before_new_ingest_work ... ok
+test hnn::tests::receiving::cold_restore_preserves_empty_window_zero_cursor_and_rejects_nonzero ... ok
+test hnn::tests::receiving::cold_restore_refuses_a_checksummed_cursor_at_nonempty_window_end ... ok
+test hnn::tests::receiving::cold_restore_refuses_a_checksummed_exhausted_handle_counter ... ok
+test hnn::tests::receiving::cold_restore_refuses_unversioned_or_unknown_passages ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1653 filtered out; finished in 0.12s
+

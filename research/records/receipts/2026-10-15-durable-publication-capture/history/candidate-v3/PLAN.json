@@ -1,0 +1,114 @@
+{
+  "fixed_deadline_seconds": 300,
+  "projection_ns": 286000000000,
+  "reservation_bytes": 4294967296,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 2,
+  "rayon_threads": 4,
+  "basis": "New combined workload: prior full native compile71210837991ns; interval allowance30s,capture20s,affected Map10s,situated measured28614595204ns,cold controls10s,exterior example25s,Gate known maximum89198832359ns. Total rounded upper286s, fixed300s guard. Single compiler batch against identical pinned source, no native storage dependency/primary/performance/device replay.",
+  "commands": [
+    [
+      "interval",
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::receiving::conditional",
+        "--",
+        "--test-threads=2"
+      ]
+    ],
+    [
+      "capture",
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::reference::capture::",
+        "--",
+        "--test-threads=2"
+      ]
+    ],
+    [
+      "map_carry",
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::tests::map_carry",
+        "--",
+        "--test-threads=2"
+      ]
+    ],
+    [
+      "situated",
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "situated_passage",
+        "--",
+        "--test-threads=2"
+      ]
+    ],
+    [
+      "cold_receiving",
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::tests::receiving::cold_",
+        "--",
+        "--test-threads=2"
+      ]
+    ],
+    [
+      "checkpoint",
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--example",
+        "athena_precision_stream",
+        "atomic_checkpoint::tests::",
+        "--",
+        "--test-threads=2"
+      ]
+    ],
+    [
+      "gate",
+      [
+        "bash",
+        "tools/gate.sh"
+      ]
+    ]
+  ]
+}

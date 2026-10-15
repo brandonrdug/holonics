@@ -1,0 +1,13 @@
+
+running 8 tests
+test hnn::reference::local_response::local_response_tests::changed_current_storage_with_attained_momentum_publishes_and_runs_the_next_word ... ok
+test hnn::reference::local_response::local_response_tests::an_unread_published_successor_restores_cold_and_closes_with_its_gap ... ok
+test hnn::reference::local_response::local_response_tests::completed_audit_books_only_the_actual_published_successor_reading ... ok
+test hnn::reference::local_response::local_response_tests::post_publication_audit_failure_is_completed_once_and_changes_a_later_read ... ok
+test hnn::reference::local_response::local_response_tests::native_map_start_requires_its_actual_mesh_reading_before_any_resident_write ... ok
+test hnn::reference::local_response::local_response_tests::realized_local_gram_refusal_keeps_the_original_comparison_retryable ... ok
+test hnn::reference::local_response::local_response_tests::refused_preparation_keeps_material_current_authority_and_observation ... ok
+test hnn::reference::local_response::local_response_tests::realized_local_gram_is_consumed_by_consecutive_material_publications ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 1650 filtered out; finished in 1.83s
+

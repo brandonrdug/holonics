@@ -1,0 +1,19 @@
+{
+  "unix_ns": 1792055160190690182,
+  "source_sha256": "dd60e82d3067db290475cd48038b114ad5a0dcda7b7d2d7a54da0030391d6bfc",
+  "available_bytes": 9974284288,
+  "reservation_bytes": 4294967296,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 1,
+  "rayon_threads": 4,
+  "active_compiler_or_runtime_rows": [],
+  "admitted": true,
+  "fixed_guard_seconds": 240,
+  "projection_ns": 224222407772,
+  "scope": "New finalowner serializedpending control+affectedtestlint+optimizedCLI artifact; no completednative/Gate/primary replay"
+}

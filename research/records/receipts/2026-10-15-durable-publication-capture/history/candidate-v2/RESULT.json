@@ -1,0 +1,33 @@
+{
+  "complete": false,
+  "source_sha256": "c10099e28d857cc1d0c3c197e098aac47cb59cf46d9d59883efe2f6603d8f1a2",
+  "source_changed": [],
+  "events": [
+    {
+      "phase": "interval",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::receiving::conditional",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 101,
+      "wall_ns": 17141504699,
+      "peak_child_KiB": 1951024,
+      "passed_groups": [],
+      "log_sha256": "f3393ea81f915add359c91ea30bef989aee46eeaff128585562dd582492faa9b",
+      "refusal": "focused tests must actually execute"
+    }
+  ],
+  "wall_ns": 17204344830,
+  "peak_child_KiB": 1951024,
+  "fixed_deadline_seconds": 300,
+  "projection_ns": 286000000000,
+  "scope": "source-coherent capture+situtated lifecycle+interval numerical controls and affected native cold/carry tests then aggregate Gate; JoinA storage binding later; no primary/performance/device run"
+}

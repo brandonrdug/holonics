@@ -1,0 +1,16 @@
+
+running 11 tests
+test hnn::receiving::conditional::enclosure::tests::actual_frame_norm_and_uncertain_feature_cross_term_are_not_dropped ... ok
+test hnn::receiving::conditional::enclosure::tests::cell_boundaries_normalize_the_whole_family_and_keep_lifted_phase_intervals ... ok
+test hnn::receiving::conditional::enclosure::tests::degenerate_enclosure_is_the_existing_scored_conditional_read ... ok
+test hnn::receiving::conditional::enclosure::tests::cold_material_reconstructs_enclosures_and_stale_or_malformed_reads_refuse ... ok
+test hnn::receiving::conditional::enclosure::tests::interval_prefix_updates_use_existing_population_without_sibling_or_material_writes ... ok
+test hnn::receiving::conditional::enclosure::tests::physical_and_native_read_share_the_carried_centre_and_release_transport ... ok
+test hnn::receiving::conditional::tests::conditional_prefix_is_exactly_the_same_score_step_with_phase_and_local_population ... ok
+test hnn::receiving::conditional::tests::equal_and_overlapping_mass_enclosures_keep_their_whole_possible_fibre ... ok
+test hnn::receiving::conditional::tests::conditional_shape_and_prefix_refusals_write_no_context_or_material ... ok
+test hnn::receiving::conditional::tests::retained_population_can_reverse_the_blind_combined_preference ... ok
+test hnn::receiving::conditional::tests::output_prefixes_change_the_tree_without_sibling_or_future_leakage ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 1636 filtered out; finished in 0.14s
+

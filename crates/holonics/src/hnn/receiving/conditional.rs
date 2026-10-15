@@ -4,6 +4,9 @@
 
 use super::*;
 
+mod enclosure;
+pub use enclosure::{ConditionalReceivingEnclosure, ReceivingMapRelease, ReceivingWaveEnclosure};
+
 /// One real population mass enclosure, with its actual code and deposition
 /// operands. It does not invent a complex phase for a real mixture.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -51,6 +54,22 @@ pub(super) fn score_class(
             found: combined.cells().len(),
         });
     }
+    score_mass(
+        population,
+        ring,
+        face_enclosure(combined, class)?,
+        tree,
+        class,
+    )
+}
+
+fn score_mass(
+    population: &PortPopulation,
+    ring: usize,
+    combined: ExactInterval,
+    tree: &LandmarkFace,
+    class: usize,
+) -> Result<(ReceivingStep, ExactInterval, ExactInterval), HnnError> {
     let q_tree = tree
         .probabilities
         .get(class)
@@ -62,7 +81,7 @@ pub(super) fn score_class(
     let step = ReceivingStep {
         ring,
         tree: q_tree,
-        combined: face_enclosure(combined, class)?,
+        combined,
     };
     let code = population
         .code_of(&step.faces())
@@ -94,6 +113,9 @@ pub struct ConditionalReceivingRead {
     pub tree: LandmarkFace,
     pub combined: ReceivingRead,
     pub combined_face: Face,
+    /// The declared reference family, when a Map release enclosure was supplied.
+    /// `combined` and `combined_face` remain the separately executed point reading.
+    pub enclosure: Option<ConditionalReceivingEnclosure>,
     pub classes: Vec<ConditionalReceivingClass>,
     pub leaders: Vec<usize>,
     pub work: ConditionalReceivingWork,
@@ -132,6 +154,17 @@ impl ReceivingPhases {
         address: &ActiveAddress,
         raw_waves: &Faces,
         output_prefix: &[usize],
+    ) -> Result<ConditionalReceivingRead, HnnError> {
+        self.conditional_read_with_enclosures(constitution, address, raw_waves, output_prefix, None)
+    }
+
+    fn conditional_read_with_enclosures(
+        &self,
+        constitution: &impl ConstitutionRead,
+        address: &ActiveAddress,
+        raw_waves: &Faces,
+        output_prefix: &[usize],
+        enclosures: Option<&[ReceivingWaveEnclosure]>,
     ) -> Result<ConditionalReceivingRead, HnnError> {
         let station = output_prefix.len();
         if station >= self.aperture
@@ -183,7 +216,13 @@ impl ReceivingPhases {
             let combined =
                 ReceivingRead::combined(raw_waves.logits[j].clone(), &trees[j], self.grain)?;
             let face = Face::of_read(&combined, self.grain)?;
-            let reading = conditional_class(&population, self.ring, &face, &trees[j], class)?;
+            let reading = match enclosures {
+                Some(enclosures) => {
+                    let enclosure = enclosures[j].combined(&trees[j])?;
+                    enclosed_class(&population, self.ring, &enclosure, &trees[j], class)?
+                }
+                None => conditional_class(&population, self.ring, &face, &trees[j], class)?,
+            };
             population
                 .receive(&reading.step.faces())
                 .map_err(population_refusal)?;
@@ -193,8 +232,14 @@ impl ReceivingPhases {
         let combined =
             ReceivingRead::combined(raw_waves.logits[station].clone(), &tree, self.grain)?;
         let combined_face = Face::of_read(&combined, self.grain)?;
+        let enclosure = enclosures
+            .map(|enclosures| enclosures[station].combined(&tree))
+            .transpose()?;
         let classes = (0..tree.probabilities.len())
-            .map(|class| conditional_class(&population, self.ring, &combined_face, &tree, class))
+            .map(|class| match &enclosure {
+                Some(enclosure) => enclosed_class(&population, self.ring, enclosure, &tree, class),
+                None => conditional_class(&population, self.ring, &combined_face, &tree, class),
+            })
             .collect::<Result<Vec<_>, HnnError>>()?;
         let leaders = possible_leaders(&classes)?;
         class_reads = class_reads
@@ -205,6 +250,7 @@ impl ReceivingPhases {
             tree,
             combined,
             combined_face,
+            enclosure,
             classes,
             leaders,
             work: ConditionalReceivingWork {
@@ -217,6 +263,28 @@ impl ReceivingPhases {
             },
         })
     }
+}
+
+fn enclosed_class(
+    population: &PortPopulation,
+    ring: usize,
+    enclosure: &ConditionalReceivingEnclosure,
+    tree: &LandmarkFace,
+    class: usize,
+) -> Result<ConditionalReceivingClass, HnnError> {
+    let mass = enclosure.masses.get(class).ok_or(HnnError::CellOutside {
+        code: class,
+        alphabet: enclosure.masses.len(),
+    })?;
+    let (step, model_code, tree_code) = score_mass(population, ring, mass.clone(), tree, class)?;
+    Ok(ConditionalReceivingClass {
+        model: population
+            .face_of(&step.faces())
+            .map_err(population_refusal)?,
+        model_code,
+        tree_code,
+        step,
+    })
 }
 
 #[cfg(test)]

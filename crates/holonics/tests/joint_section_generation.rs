@@ -322,13 +322,13 @@ fn actual_public_passage_and_return_produce_a_native_joint_action() {
         let actual = packet(&field, &entrance, classes);
         actual_return(&reference, &mut resident, pending, &actual);
         assert!(
-            resident.continuing_state(0).is_err(),
-            "an open Pending is not a safe boundary"
+            resident.continuing_state(0).is_ok(),
+            "the complete pending current is capturable"
         );
         let (staged, _) = reference.compare(&mut resident, pending, &actual).unwrap();
         assert!(
-            resident.continuing_state(0).is_err(),
-            "an open Staged is not a safe boundary"
+            resident.continuing_state(0).is_ok(),
+            "the contemporary staged request is capturable"
         );
         reference.deposit(&mut resident, staged).unwrap();
     }
@@ -628,7 +628,7 @@ fn a_supported_complete_cold_restore_preserves_the_whole_family_before_generatio
     assert_eq!(cold.current(), live.current());
     assert_eq!(cold.moment(&cold_moment), live.moment(&moment));
     assert!(
-        cold.continuing_state(0).is_err(),
-        "post-generation cold support is still outside the existing contract"
+        cold.continuing_state(0).is_ok(),
+        "the committed action and its acknowledged extent are capturable"
     );
 }

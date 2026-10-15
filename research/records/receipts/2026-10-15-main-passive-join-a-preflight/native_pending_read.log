@@ -1,0 +1,19 @@
+
+running 2 tests
+test hnn::reference::map_release::tests::outstanding_pending_and_reinstallation_refuse_before_any_native_write ... ok
+test hnn::reference::map_release::tests::actual_native_declaration_feeds_its_bound_to_the_kept_station_reader_and_later_return ... FAILED
+
+failures:
+
+---- hnn::reference::map_release::tests::actual_native_declaration_feeds_its_bound_to_the_kept_station_reader_and_later_return stdout ----
+
+thread 'hnn::reference::map_release::tests::actual_native_declaration_feeds_its_bound_to_the_kept_station_reader_and_later_return' (4181254) panicked at crates/holonics/src/hnn/reference/map_release/tests.rs:87:86:
+called `Result::unwrap()` on an `Err` value: ContinuingState { what: "the check (the state is damaged)" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    hnn::reference::map_release::tests::actual_native_declaration_feeds_its_bound_to_the_kept_station_reader_and_later_return
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 1656 filtered out; finished in 0.15s
+

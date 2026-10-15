@@ -1,0 +1,483 @@
+--- a/crates/holonics/examples/athena_precision_stream.rs
++++ b/crates/holonics/examples/athena_precision_stream.rs
+@@ -37,6 +37,8 @@
+ mod atomic_checkpoint;
+ #[path = "athena_precision_stream/situated.rs"]
+ mod situated_receipts;
++#[path = "athena_precision_stream/bounded_map.rs"]
++mod bounded_map;
+ 
+ fn report_mode_birth(unit: usize, birth: &ModeBirthOutcome) {
+     match birth {
+@@ -430,6 +432,7 @@
+     withhold: bool,
+     adopt_local: bool,
+     adopt_situated: bool,
++    adopt_bounded: bool,
+ ) -> Result<BoundaryCheckpoint, Box<dyn std::error::Error>> {
+     let text = fs::read_to_string(path)?;
+     let (header, native) = text
+@@ -453,6 +456,9 @@
+         return Err("incomplete checkpoint cursor".into());
+     }
+     for expected in binding.lines() {
++        if bounded_map::may_adopt_binding(expected, lines.peek().copied(), adopt_bounded) {
++            continue;
++        }
+         if adopt_situated && expected == "situated 1"
+             && lines.peek().is_none_or(|line| !line.starts_with("situated ")) {
+             continue;
+@@ -701,6 +707,8 @@
+     };
+     let population = path_flag("--population")?.map(str::parse::<u64>).transpose()?.unwrap_or(1 << 16);
+     if population == 0 { return Err("the declared full-workload population must be positive".into()); }
++    let bounded_map_ring = path_flag("--bounded-map")?.map(str::parse::<usize>).transpose()?;
++    let adopt_bounded = args.iter().any(|s| s == "--adopt-bounded-map");
+     let passive_mode_ring = path_flag("--passive-mode")?.map(str::parse::<usize>).transpose()?;
+     if passive_mode_ring.is_some() && (withhold || local_law.is_none()) {
+         return Err("an explicit passive-mode action requires actual native local learning".into());
+@@ -744,6 +752,13 @@
+         return Err("situated durable progress captures each completed learned boundary".into());
+     }
+     let resume_path = path_flag("--resume-checkpoint")?;
++    if bounded_map_ring.is_some() && (!situated || withhold || local_law.is_none() || resume_path.is_none()) {
++        return Err("--bounded-map requires an actual situated local continuation from a saved boundary".into());
++    }
++    if adopt_bounded && (bounded_map_ring.is_none() || checkpoint_path.is_none()
++        || args.iter().any(|s| s == "--observe-boundaries")) {
++        return Err("--adopt-bounded-map requires --bounded-map, a durable checkpoint and no observer command".into());
++    }
+     let adopt_situated = args.iter().any(|s| s == "--adopt-situated");
+     if adopt_situated && (!situated || resume_path.is_none()) {
+         return Err("--adopt-situated requires --situated and an existing learned checkpoint".into());
+@@ -852,6 +867,7 @@
+         binding.push_str(&format!("integrated {} {} {} {} {}\n", usize::from(consolidate), usize::from(retain_material), generation_after, generation_every, generation_span));
+     }
+     if situated { binding.push_str("situated 1\n"); }
++    if let Some(ring) = bounded_map_ring { binding.push_str(&format!("bounded-map {ring}\n")); }
+     if autonomous_every > 0 || evaluation_every > 0 {
+         binding.push_str(&format!("observations {} {} {}\n", autonomous_every, autonomous_sections, evaluation_every));
+         binding.push_str(&source_binding(&evaluations));
+@@ -864,12 +880,12 @@
+         let new_path = args.get(at + 2).ok_or("missing later observer boundary")?;
+         let future = args.get(at + 3).ok_or("missing observer source index")?.parse::<usize>()?;
+         if withhold || local_law.is_none() { return Err("paired observation requires the original local-response source binding".into()); }
+-        let old = load_boundary(old_path, &binding, false, false, false)?;
+-        let new = load_boundary(new_path, &binding, false, false, false)?;
++        let old = load_boundary(old_path, &binding, false, false, false, false)?;
++        let new = load_boundary(new_path, &binding, false, false, false, false)?;
+         return observe_boundaries(&reference, &field, &theta, &entrance, &phases, &streams, old, new, future);
+     }
+     let mut resumed = resume_path
+-        .map(|path| load_boundary(path, &binding, withhold, adopt_local, adopt_situated))
++        .map(|path| load_boundary(path, &binding, withhold, adopt_local, adopt_situated, adopt_bounded))
+         .transpose()?;
+     let mut resident = if let Some(saved) = &resumed {
+         saved.state.mount(&reference, &field, theta)?
+@@ -878,6 +894,35 @@
+     };
+     println!("lifecycle event=resident_mounted restored={} commit={} declaration_rings={} alphabet={} station_aperture={}",
+         resume_path.is_some(), resident.constitution().commit(), field.rings().len(), field.alphabet(), phases.aperture());
++    let phases = resident
++        .admitted()
++        .iter()
++        .find(|p| p.ring() == phases.ring())
++        .cloned()
++        .ok_or("restored boundary lost its admitted receiver")?;
++    if let Some(ring) = bounded_map_ring {
++        if ring != phases.ring() {
++            return Err("--bounded-map names this continuation's actual receiving ring".into());
++        }
++        if adopt_bounded {
++            let saved = resumed.as_mut().ok_or("bounded Map migration needs its actual saved cursor")?;
++            let start = Instant::now();
++            let declaration = bounded_map::migrate(&reference, &mut resident, ring, saved,
++                checkpoint_path.expect("bounded migration checkpoint declared"), &binding)?;
++            let width_series = declaration.migration.iter().map(|(carrier, coordinate, e)|
++                (*carrier, *coordinate, e.numer().bits(), e.denom().bits())).collect::<Vec<_>>();
++            println!("bounded_map_migration_capture ring={ring} cursor_stream={} cursor_section={} complete={} commit_before={} commit_after={} native_clock={} B={} migration_parts={} migration_width_series={width_series:?} captured=true same_cursor=true prospective_requests=0 learning_publications=0 elapsed_ns={}",
++                saved.stream, saved.section, saved.complete, declaration.before_commit, declaration.commit,
++                declaration.release.clock(), declaration.release.radius(), declaration.migration.len(), start.elapsed().as_nanos());
++            bounded_map::report_state(&resident, ring, saved.complete, "migration")?;
++            println!("bounded_map_migration_only complete={} next_actual_section={} new_source_cells=0 device_learning_ACK=not_issued", saved.complete, saved.complete.checked_add(1).ok_or("section count overflow")?);
++            return Ok(());
++        }
++        if resident.constitution().receiving_map_release(ring)?.is_none() {
++            return Err("bounded Map continuation requires its already captured declaration; explicitly adopt it first".into());
++        }
++    }
++    let mut consolidation_held_counts = std::collections::BTreeMap::new();
+     // Allocate the complete contemporary declaration after mounting, before
+     // prospective actual targets. An existing learned mode is never replaced.
+     let mut passive_candidate = passive_mode_ring.map(|ring| {
+@@ -891,12 +936,6 @@
+         println!("physical_declaration_allocation ring={ring} bits={bits} allocated_bytes={} candidate_fixed_before_targets=true", reserve.allocated_bytes());
+         Ok::<_, Box<dyn std::error::Error>>((ring, candidate, reserve))
+     }).transpose()?;
+-    let phases = resident
+-        .admitted()
+-        .iter()
+-        .find(|p| p.ring() == phases.ring())
+-        .cloned()
+-        .ok_or("restored boundary lost its admitted receiver")?;
+ 
+     let mut moment = None;
+     let mut complete_sections = 0;
+@@ -1060,6 +1099,10 @@
+             } else {
+                 measured(unit, "refine", || reference.refine(&mut resident, moment, &phases))?.0
+             };
++            if bounded_map_ring.is_some() {
++                measured(unit, "bounded_map_actual_reference_observation", ||
++                    bounded_map::report_pending(&reference, &resident, pending, unit))?;
++            }
+             let prepared = if produce && !situated {
+                 Some(measured(unit, "prepare_joint_stream_section", || {
+                     reference.prepare_joint_stream_section(&resident, pending, &entrance)
+@@ -1254,6 +1297,9 @@
+                         println!("physical_mode_motion unit={unit} ring={ring} state_present={} nonzero_state={} nonzero_momentum={} positive_stored_energy={}",
+                             state.is_some(),state.is_some_and(|s|s.iter().flatten().any(|q|!q.is_zero())),
+                             momentum.is_some_and(|m|m.iter().any(|q|!q.is_zero())),energy>Rat::zero());
++                    }
++                    if let Some(ring) = bounded_map_ring {
++                        bounded_map::report_publication(&resident, ring, unit, &publication.response, &mut consolidation_held_counts)?;
+                     }
+                     let tree_steps = u64::try_from(
+                         comparison
+@@ -1622,19 +1668,19 @@
+         let fork_family = reference.prepare_joint_stream_section(&fork, fork_pending, &entrance)?;
+         if live_family.family() != fork_family.family()
+             || resident.current() != fork.current()
++            || resident.carried() != fork.carried()
+             || resident.constitution() != fork.constitution()
+-            || resident.carried() != fork.carried()
+             || resident.moment(live_moment) != fork.moment(&fork_moment)
+         {
+             return Err("complete warm native source/current/material/family parity failed".into());
+         }
+         reference.discard(&mut resident, Handle::Pending(live_pending))?;
+         reference.discard(&mut fork, Handle::Pending(fork_pending))?;
+-        println!("complete_warm_native_source_current_material_family_parity=PASS");
+         if reference.continuing_construction(&resident, field.sources()[0])?
+             != reference.continuing_construction(&fork, field.sources()[0])? {
+             return Err("complete later cold native construction equality failed".into());
+         }
++        println!("complete_warm_native_source_current_material_family_parity=PASS");
+         println!("complete_cold_construction_later_native_current_carry_family_parity=PASS");
+     }
+     if let Some((offsets, width)) = control {
+--- a/crates/holonics/examples/athena_precision_stream/bounded_map.rs
++++ b/crates/holonics/examples/athena_precision_stream/bounded_map.rs
+@@ -0,0 +1,286 @@
++//! Exterior adoption of the existing native bounded Map declaration.
++//! Migration ends at the same saved cursor, before any new issued request.
++
++use super::*;
++use holonics::hnn::constitution::response::{
++    ConstitutiveResponseReading, LocalConsolidationReading,
++};
++use holonics::hnn::reference::ReceivingReleaseDeclaration;
++
++pub(super) fn may_adopt_binding(expected: &str, actual: Option<&str>, adopt: bool) -> bool {
++    adopt
++        && expected.starts_with("bounded-map ")
++        && actual.is_none_or(|line| !line.starts_with("bounded-map "))
++}
++
++pub(super) fn migrate(
++    reference: &Reference,
++    resident: &mut Resident,
++    ring: usize,
++    checkpoint: &mut BoundaryCheckpoint,
++    path: &str,
++    binding: &str,
++) -> Result<ReceivingReleaseDeclaration, Box<dyn std::error::Error>> {
++    if resident
++        .constitution()
++        .receiving_map_release(ring)?
++        .is_some()
++    {
++        return Err(
++            "bounded Map adoption is once-only; use the already declared continuation".into(),
++        );
++    }
++    // Native declaration refuses outstanding pending/staged requests. It changes
++    // only the material representation at the original current, not source intake.
++    let declaration = reference.declare_receiving_map_release(resident, ring)?;
++    checkpoint.state = NativeCheckpoint::Construction(
++        reference.continuing_construction(resident, resident.field().sources()[0])?,
++    );
++    // No cursor, output or source field is advanced. The caller emits its ACK
++    // only after the existing synchronized atomic replacement returns success.
++    save_boundary(path, checkpoint, binding, false)?;
++    Ok(declaration)
++}
++
++pub(super) fn report_state(
++    resident: &Resident,
++    ring: usize,
++    unit: usize,
++    boundary: &str,
++) -> Result<(), HnnError> {
++    let law = resident
++        .constitution()
++        .receiving_law(ring)
++        .ok_or(HnnError::MissingReceivingMap { ring })?;
++    let state = law.receiving_release().ok_or(HnnError::Unadmitted {
++        reason: "bounded Map telemetry reads an already declared native current",
++    })?;
++    let widths = |entries: &[Rat]| {
++        entries
++            .iter()
++            .map(|x| (x.numer().bits(), x.denom().bits()))
++            .collect::<Vec<_>>()
++    };
++    println!(
++        "bounded_map_state unit={unit} boundary={boundary} ring={ring} commit={} origin_clock={} clock={} map_B={} gram_B={} migration_bound={} release_budget={} founding_mesh={:?} current_map_mesh={:?} map_width_series={:?} map_carry_width_series={:?} gram_carry_width_series={:?} carrier_parts={:?}",
++        resident.constitution().commit(),
++        state.origin_clock(),
++        state.clock(),
++        state.map_bound(),
++        state.gram_bound(),
++        state.migration_bound(),
++        state.release_budget(),
++        state.founding_mesh(),
++        state.mesh(),
++        widths(law.map().entries()),
++        widths(law.map_remainder().entries()),
++        widths(law.gram_remainder().entries()),
++        resident.constitution().carrier_bits_by_locus()
++    );
++    Ok(())
++}
++
++pub(super) fn report_pending(
++    reference: &Reference,
++    resident: &Resident,
++    pending: PendingId,
++    unit: usize,
++) -> Result<(), HnnError> {
++    let waves = reference
++        .receiving_map_enclosures(resident, &pending)?
++        .ok_or(HnnError::Unadmitted {
++            reason: "bounded Map observations keep their actual native station enclosures",
++        })?;
++    for (station, wave) in waves.iter().enumerate() {
++        let widths = wave
++            .reference()
++            .iter()
++            .map(|x| &x.upper - &x.lower)
++            .collect::<Vec<_>>();
++        println!(
++            "bounded_map_station unit={unit} branch=actual station={station} ring={} clock={} B={} feature_norm={} release_radius={} logit_width_series={widths:?}",
++            wave.ring(),
++            wave.release().clock(),
++            wave.release().radius(),
++            wave.feature_norm(),
++            wave.release_radius()
++        );
++    }
++    // This is one additional, explicitly counted read-only observation of the
++    // actual branch's deciding prefix. It is not all hypothetical source faces.
++    let read = reference.conditional_receiving_read(resident, pending, &[])?;
++    let enclosure = read.enclosure.ok_or(HnnError::Unadmitted {
++        reason: "the deciding prefix consumes its native reference enclosure",
++    })?;
++    println!(
++        "bounded_map_prefix unit={unit} branch=actual prefix_len=0 extra_observer_reads=1 station={} leaders={:?} class_mass_series={:?} phase_series={:?} class_cell_series={:?} logit_interval_series={:?}",
++        read.station,
++        read.leaders,
++        read.classes.iter().map(|c| &c.model).collect::<Vec<_>>(),
++        enclosure.phases,
++        enclosure.cells,
++        enclosure.logits
++    );
++    Ok(())
++}
++
++pub(super) fn report_publication(
++    resident: &Resident,
++    ring: usize,
++    unit: usize,
++    reading: &ConstitutiveResponseReading,
++    held: &mut std::collections::BTreeMap<String, usize>,
++) -> Result<(), HnnError> {
++    if let Some(LocalConsolidationReading::Held { reason, .. }) = &reading.consolidation {
++        let count = held.entry(format!("{reason:?}")).or_default();
++        *count = count.checked_add(1).ok_or(HnnError::CountOverflow)?;
++    }
++    println!(
++        "bounded_map_release unit={unit} released_series={:?} carried_before_series={:?} carried_after_series={:?} map_refinements={:?} consolidation_held_counts={held:?}",
++        reading.released, reading.carry_before, reading.carries, reading.map_refinements
++    );
++    report_state(resident, ring, unit, "published")
++}
++
++#[cfg(test)]
++#[allow(
++    clippy::disallowed_methods,
++    clippy::disallowed_types,
++    reason = "exterior checkpoint fixtures verify explicit adoption and synchronized same-cursor capture; filesystem data never enters a native prediction"
++)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn bounded_binding_adoption_is_explicit_and_never_replaces_an_existing_mode() {
++        assert!(!may_adopt_binding("bounded-map 1", Some("decoded "), false));
++        assert!(may_adopt_binding("bounded-map 1", Some("decoded "), true));
++        assert!(!may_adopt_binding(
++            "bounded-map 1",
++            Some("bounded-map 0"),
++            true
++        ));
++        assert!(!may_adopt_binding("source changed", Some("decoded "), true));
++    }
++
++    #[test]
++    fn migration_saves_the_same_actual_cursor_and_next_read_uses_its_native_bound() {
++        let directory =
++            std::env::temp_dir().join(format!("holonics-bounded-cli-{}", std::process::id()));
++        std::fs::create_dir(&directory).unwrap();
++        let path = directory.join("boundary");
++        let path = path.to_str().unwrap();
++        let field = declared_field::field(1 << 16);
++        let reference = Reference::new(8, 1 << 40).with_material_continuation();
++        let opening = Constitution::initial(&field, 1 << 40).unwrap();
++        let mut resident = reference
++            .mount_with(&field, &Current::at_rest(&field), opening)
++            .unwrap();
++        let entrance =
++            DrivenEntrance::found(&field, 0, BoundaryIncidence::declared(vec![0, 1]).unwrap())
++                .unwrap();
++        let bytes = include_bytes!(concat!(
++            env!("CARGO_MANIFEST_DIR"),
++            "/../../docs/THE_MACHINE.md"
++        ));
++        let source = bytes[..2].to_vec();
++        let moment = enter_with(
++            &reference,
++            &mut resident,
++            None,
++            &packet(&field, &entrance, &bits(&source)[..8]),
++        )
++        .unwrap();
++        let phases = resident.admitted()[0].clone();
++        let ring = phases.ring();
++        let old_binding = source_binding(&[(source, 1, 1)]);
++        let binding = format!("{old_binding}bounded-map {ring}\n");
++        let mut checkpoint = BoundaryCheckpoint {
++            stream: 0,
++            section: 0,
++            complete: 0,
++            seed_bits: 8,
++            pair_sections: 0,
++            released: 0,
++            held: 0,
++            decoded: vec![],
++            residue: vec![],
++            fragments: vec![],
++            state: NativeCheckpoint::Construction(
++                reference.continuing_construction(&resident, 0).unwrap(),
++            ),
++        };
++        save_boundary(path, &checkpoint, &old_binding, false).unwrap();
++        assert!(load_boundary(path, &binding, false, false, false, false).is_err());
++        let before = load_boundary(path, &binding, false, false, false, true).unwrap();
++        assert_eq!(
++            (
++                before.stream,
++                before.section,
++                before.complete,
++                before.seed_bits
++            ),
++            (0, 0, 0, 8)
++        );
++        let current = resident.current().clone();
++        let source = resident.moment(&moment).unwrap().clone();
++        let declaration = migrate(
++            &reference,
++            &mut resident,
++            ring,
++            &mut checkpoint,
++            path,
++            &binding,
++        )
++        .unwrap();
++        assert_eq!(declaration.commit, declaration.before_commit + 1);
++        assert_eq!(resident.current(), &current);
++        assert_eq!(resident.moment(&moment), Some(&source));
++        let saved = load_boundary(path, &binding, false, false, false, false).unwrap();
++        assert_eq!(
++            (saved.stream, saved.section, saved.complete, saved.seed_bits),
++            (0, 0, 0, 8)
++        );
++        assert_eq!((saved.pair_sections, saved.released, saved.held), (0, 0, 0));
++        assert!(saved.decoded.is_empty() && saved.residue.is_empty() && saved.fragments.is_empty());
++        let mut cold = saved
++            .state
++            .mount(
++                &reference,
++                &field,
++                Constitution::initial(&field, 1 << 40).unwrap(),
++            )
++            .unwrap();
++        assert_eq!(
++            reference.continuing_construction(&cold, 0).unwrap(),
++            reference.continuing_construction(&resident, 0).unwrap()
++        );
++        let text = std::fs::read(path).unwrap();
++        assert!(
++            migrate(
++                &reference,
++                &mut resident,
++                ring,
++                &mut checkpoint,
++                path,
++                &binding
++            )
++            .is_err()
++        );
++        assert_eq!(std::fs::read(path).unwrap(), text);
++        let cold_moment = cold.moments().next().unwrap();
++        let pending = reference
++            .refine(&mut cold, &cold_moment, &phases)
++            .unwrap()
++            .0;
++        assert!(
++            reference
++                .conditional_receiving_read(&cold, pending, &[])
++                .unwrap()
++                .enclosure
++                .is_some()
++        );
++        std::fs::remove_file(path).unwrap();
++        std::fs::remove_dir(directory).unwrap();
++    }
++}
+--- a/crates/holonics/src/hnn/constitution/release.rs
++++ b/crates/holonics/src/hnn/constitution/release.rs
+@@ -51,6 +51,8 @@
+     pub fn release_budget(&self) -> &Rat {
+         &self.release_budget
+     }
++    /// The current native release mesh, distinct from its founding mesh.
++    pub fn mesh(&self) -> Lattice { self.mesh }
+     pub fn founding_mesh(&self) -> Lattice {
+         self.founding_mesh
+     }
+--- a/crates/holonics/src/hnn/reference/map_release/tests.rs
++++ b/crates/holonics/src/hnn/reference/map_release/tests.rs
+@@ -84,6 +84,12 @@
+         saved.to_text(),
+         "the malformed-clock control changes its actual saved native declaration"
+     );
++    // Raw byte damage is rejected by the complete state's existing checksum.
++    assert!(crate::hnn::constitution::ContinuingState::from_text(&malformed).is_err());
++    // A known internal fixture is restamped through the existing state owner so
++    // the next refusal tests the native clock relation, not that outer checksum.
++    let opening = Constitution::initial(&field, resident.constitution.budget()).unwrap();
++    let malformed = crate::hnn::constitution::ContinuingState::stamped(&malformed, &opening).unwrap();
+     let malformed = crate::hnn::constitution::ContinuingState::from_text(&malformed).unwrap();
+     assert!(
+         reference

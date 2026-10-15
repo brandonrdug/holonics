@@ -286,9 +286,9 @@ fn publish_actual(
     actual_return(reference, resident, pending, actual).unwrap();
     let (staged, comparison) = reference.compare(resident, pending, actual).unwrap();
     assert!(!comparison.deposit.landmarks().is_empty());
-    // This is intentionally a completed-boundary checkpoint contract. A live
-    // comparison keeps its original authority and is NOT cold-serializable.
-    assert!(resident.continuing_state(0).is_err());
+    // A contemporary staged comparison saves its current request/actual target;
+    // cold mount rederives it under a fresh issuer, never the old authority.
+    assert!(resident.continuing_state(0).is_ok());
     let tree = resident
         .constitution()
         .landmarks(phases.ring())
@@ -482,8 +482,8 @@ fn a_generated_full_learning_checkpoint_keeps_the_next_native_future_and_its_own
         .unwrap();
     assert_eq!(cold_future.family(), warm_future.family());
     assert!(
-        cold.continuing_state(0).is_err(),
-        "an open Pending is not a safe boundary"
+        cold.continuing_state(0).is_ok(),
+        "a complete pending request is capturable under fresh cold authority"
     );
     // A restored generated guard must still refuse a caller label offered before
     // return_section has independently admitted the real later consequence.
@@ -545,6 +545,6 @@ fn a_generated_full_learning_checkpoint_keeps_the_next_native_future_and_its_own
             .family()
     );
     println!(
-        "generated_checkpoint actual_public_seed_bytes=32 independent_returned_sections=3 entered_emissions_before_save=1 full_publications=3 next_whole_future_cold_parities=2 old_moment_refused=true old_pending_refused=true old_staged_refused=true missing_or_legacy_generated_guard_refused=true direct_label_after_generated_restore_refused=true pending_and_staged_save_refused=true"
+        "generated_checkpoint actual_public_seed_bytes=32 independent_returned_sections=3 entered_emissions_before_save=1 full_publications=3 next_whole_future_cold_parities=2 old_moment_refused=true old_pending_refused=true old_staged_refused=true missing_or_legacy_generated_guard_refused=true direct_label_after_generated_restore_refused=true pending_and_staged_current_capturable=true"
     );
 }

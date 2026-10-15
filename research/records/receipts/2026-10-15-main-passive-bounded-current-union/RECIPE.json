@@ -1,0 +1,38 @@
+{
+  "base_checked_source": "682cbb8b2097123053a6994b481f75ca112f9986e4bf10a9773227c89c07a33b",
+  "main_git": "bc08348fec528126ed06218ee3cca5f920e9c0a5",
+  "owner_overlays": [
+    {
+      "paths": {
+        "crates/holonics/src/hnn/constitution.rs": "95abbf81d8f4af5068b6de7d043fdb53b4e4136fb6f2cc9beccabe9bfbe027d4",
+        "crates/holonics/src/hnn/constitution/coarsening.rs": "5f1f2e95e9e164af4fcaacb0bc9aff028ac4ad9fbae16a59bfd96fef52bedeef",
+        "crates/holonics/src/hnn/constitution/coarsening/action.rs": "4f69710c0b49cf62a0b617f4ef8ec490308df54ff73867ab935f6f17233fb05c",
+        "crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs": "17aec1a6c262af8ccf817bf39ea321cf37be17b20d1d9247f48461abf2cdb112",
+        "crates/holonics/src/hnn/constitution/coarsening/action/full.rs": "03c344f8d808c75ca95bb0b6f38bf57df46da291bfe89b31f059effbc0f801cb",
+        "crates/holonics/src/hnn/constitution/consolidation.rs": "6e2c10321f18ba45e82ed41d00cc42701cf93d984832dd017a23be624eee5a53",
+        "crates/holonics/src/hnn/constitution/consolidation/tests.rs": "2de7b2fe35e3718ee7ab10f03f6b6c39944128a50d270de662f3064482b38edc",
+        "crates/holonics/src/hnn/constitution/release.rs": "41c0fbc15fdb1eec87c7b8655ee9a092189ac45667a5400c1079ffbda0c97076",
+        "crates/holonics/src/hnn/constitution/release/tests.rs": "861dd6e713621876d81674ac358a83c1d72ee4c50ed8bf0d24f3ed39cfb95600",
+        "crates/holonics/src/hnn/constitution/response.rs": "cf4fc12e6c554fad0c315cb37e51da8daae21f1b3de47fd4f986ad582ac4357b",
+        "crates/holonics/src/hnn/reference.rs": "6f0f33a1e91aaa91584787f694cbff7c9575ff8dcea38b4bfd133715ac689536",
+        "crates/holonics/src/hnn/reference/generation.rs": "f5f0d0ee5f56abb01b493f1ae9daea373f7d06b7c0bf0f363284b90f56d0ec0d",
+        "crates/holonics/src/hnn/reference/generation/conditional.rs": "6ab87c97973f6d257b23d6569a66f6027b76d236b254fb572847546eee3764c6",
+        "crates/holonics/src/hnn/reference/generation/stream.rs": "fad4f5d7e533dbd7bc963e9e9400366af1f7834d0e1ca51f1d99c2bf45c9890e",
+        "crates/holonics/src/hnn/reference/generation/stream/tests.rs": "d0230ce9552d156166426bdd4234ba95789f9e848b2a4473e7018aab8392491c",
+        "crates/holonics/src/hnn/reference/map_release.rs": "19780a274caa46ea693c6f6789f4509c09f7f0888f87276ac5ec636f0128f070",
+        "crates/holonics/src/hnn/reference/map_release/tests.rs": "18ab2299472c37149a148ad201d7a0ac2581ceb132a0ce8fb30b2fb1bb6db01c"
+      },
+      "source_sha256": "7cb1edda41d022f8fb9907309f75a994a086615362d67dfb520a6864e113359f"
+    },
+    {
+      "paths": {
+        "crates/holonics/examples/athena_precision_stream.rs": "b2ae7fe33e0329019ca3ded5f3132a4afeac3e8a4086852452d53316ad2a238f",
+        "crates/holonics/examples/athena_precision_stream/bounded_map.rs": "82e991c6964135d46076e27dbf9e083781f66a870bdcf58539e07a3de44874d8"
+      },
+      "source_sha256": "569e74e7a713bdde29aa8e5597cc65be9373f30c3dadda43c06327a12275bd14"
+    }
+  ],
+  "source_inputs": 523,
+  "source_scope": "Exact nativeV5 full17+finalconsumerV2 twofiles over passed682 main/passive/capture/situated composition. Production tokens unchanged; source association explicit, stronger real pending serialisation control to execute. All prior failures/timeout receipts remain frozen.",
+  "source_sha256": "dd60e82d3067db290475cd48038b114ad5a0dcda7b7d2d7a54da0030391d6bfc"
+}

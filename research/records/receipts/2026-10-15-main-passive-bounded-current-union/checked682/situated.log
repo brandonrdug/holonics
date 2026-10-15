@@ -1,0 +1,9 @@
+
+running 4 tests
+test capture_and_continuation_ack_failures_retry_the_same_publication_without_teacher_replay ... ok
+test matched_actual_alternatives_share_the_blind_release_then_change_the_later_native_response ... ok
+test target_cannot_precede_release_and_publication_refusal_keeps_actual_ingress_and_issued_comparison ... ok
+test situated_release_return_and_consolidating_publication_equal_the_existing_native_path ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.44s
+

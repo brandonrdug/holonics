@@ -1,0 +1,112 @@
+{
+  "fixed_deadline_seconds": 240,
+  "projection_ns": 210000000000,
+  "reservation_bytes": 4294967296,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 2,
+  "rayon_threads": 4,
+  "basis": "Affected existing assertions changed because legitimate pending/staged current is now capturable. Seven selected controls, 30s upper per control including missing test-target compilation (own native build37s amortized already cached from same-source core; prior mode target3675335904ns; actual situated four25522530137ns). Fixed count7*30s=210s under240s guard. Stop on error/projection overrun; no fullsuite/primary/device. Same complete source519 pin, no changes or aggregate Gate replay.",
+  "commands": [
+    [
+      "recorded_pending",
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::tests::recording::a_held_recording_refuses_the_consumers_without_its_transport"
+      ]
+    ],
+    [
+      "consolidating_staged",
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "held_publication_cold_continues_and_cannot_reuse_its_interval"
+      ]
+    ],
+    [
+      "partial_return_cold",
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "joint_section_return",
+        "an_actual_section_acknowledges_its_prefix_and_cannot_compare_or_replay_it"
+      ]
+    ],
+    [
+      "joint_action_staged",
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "joint_section_generation",
+        "actual_public_passage_and_return_produce_a_native_joint_action"
+      ]
+    ],
+    [
+      "joint_emission_pending",
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "joint_section_generation",
+        "a_supported_complete_cold_restore_preserves_the_whole_family_before_generation"
+      ]
+    ],
+    [
+      "generated_checkpoint",
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "joint_stream_checkpoint",
+        "a_generated_full_learning_checkpoint_keeps_the_next_native_future_and_its_own_authority"
+      ]
+    ],
+    [
+      "construction_pending_staged",
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "reached_mode_construction",
+        "construction_captures_current_requests_and_refuses_corruption_or_conflicting_bases"
+      ]
+    ]
+  ]
+}

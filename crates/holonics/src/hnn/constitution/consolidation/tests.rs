@@ -1,6 +1,20 @@
 use super::*;
 use crate::ratio::integer;
 
+#[test]
+fn bounded_receiving_family_explicitly_holds_confidence_before_any_resplit() {
+    let at=rule(4);
+    let mut bounded=scalar(integer(3),rat(1,97),0,at);
+    coarsening::start_native_map(&mut bounded,&BudgetedCarry::new(at.lattice,2),&at).unwrap();
+    bounded.begin_receiving_release(at.lattice,1,at.lattice).unwrap();
+    let before=bounded.clone();
+    let locus=ConfidenceLocus {locus:LinearLocus::Receiving(1),law:&bounded,rule:at,
+        prior_scale:0,samples:&[],effort:None};
+    assert!(matches!(precision(&locus,PrecisionRole::Donor),Err(ConsolidationHold::UnsupportedNormalLaw)));
+    assert!(matches!(precision(&locus,PrecisionRole::Recipient),Err(ConsolidationHold::UnsupportedNormalLaw)));
+    assert_eq!(bounded,before);
+}
+
 fn rule(exponent: u32) -> ChartRule {
     ChartRule::new(Lattice::new(exponent), 16)
 }

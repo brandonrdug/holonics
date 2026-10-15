@@ -1,0 +1,18 @@
+{
+  "CANONICAL_ASSOCIATION.json": {
+    "bytes": 8937,
+    "sha256": "ec5aee20a27f1ea79ded5313541a261806fa9880a15d76472045e29fc1fdd57f"
+  },
+  "INDEPENDENT_ACCEPTANCE.json": {
+    "bytes": 1914,
+    "sha256": "bc814fe77c476ca3b1512873cedf347e69249692a3c483260cf45f1013595453"
+  },
+  "README.md": {
+    "bytes": 2057,
+    "sha256": "8679b65363eb03d62c918586274811206336ce43960855ae708c55ed57084af0"
+  },
+  "VERIFICATION.json": {
+    "bytes": 2962,
+    "sha256": "6d82fdaf085eb1d4c31b865fc0851567197c55b23b8dfb27b75a40ad7131a3bf"
+  }
+}
