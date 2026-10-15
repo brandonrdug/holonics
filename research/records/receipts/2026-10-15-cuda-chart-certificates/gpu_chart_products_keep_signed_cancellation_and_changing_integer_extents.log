@@ -1,0 +1,11 @@
+
+running 1 test
+test hnn::learner::tests::gpu_chart_products_keep_signed_cancellation_and_changing_integer_extents ... chart_product bits=3 timing=LearnerTiming { whole_ns: 3305213, packing_ns: 225382, allocation_ns: 191098, upload_ns: 2401429, submission_ns: 353412, fetch_sync_ns: 111008, decode_ns: 20499, uploaded_bytes: 132, downloaded_bytes: 100, resident_bytes: 516, product_cells: 12, limbs_per_integer: 1, launches: 1, decoder_bits: 0, workspace_replaced: true }
+chart_product bits=257 timing=LearnerTiming { whole_ns: 274574, packing_ns: 4458, allocation_ns: 42901, upload_ns: 136055, submission_ns: 8105, fetch_sync_ns: 73138, decode_ns: 8806, uploaded_bytes: 1156, downloaded_bytes: 868, resident_bytes: 5636, product_cells: 12, limbs_per_integer: 17, launches: 1, decoder_bits: 0, workspace_replaced: true }
+chart_product bits=521 timing=LearnerTiming { whole_ns: 172604, packing_ns: 3717, allocation_ns: 37120, upload_ns: 31319, submission_ns: 3526, fetch_sync_ns: 89117, decode_ns: 7443, uploaded_bytes: 2180, downloaded_bytes: 1636, resident_bytes: 10756, product_cells: 12, limbs_per_integer: 33, launches: 1, decoder_bits: 0, workspace_replaced: true }
+chart_product bits=257 timing=LearnerTiming { whole_ns: 245440, packing_ns: 7144, allocation_ns: 110, upload_ns: 156764, submission_ns: 5971, fetch_sync_ns: 69310, decode_ns: 5601, uploaded_bytes: 1156, downloaded_bytes: 868, resident_bytes: 16196, product_cells: 12, limbs_per_integer: 17, launches: 1, decoder_bits: 0, workspace_replaced: false }
+chart_product bits=3 timing=LearnerTiming { whole_ns: 82695, packing_ns: 2515, allocation_ns: 40, upload_ns: 28223, submission_ns: 2485, fetch_sync_ns: 47168, decode_ns: 1974, uploaded_bytes: 132, downloaded_bytes: 100, resident_bytes: 16196, product_cells: 12, limbs_per_integer: 1, launches: 1, decoder_bits: 0, workspace_replaced: false }
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 80 filtered out; finished in 2.94s
+

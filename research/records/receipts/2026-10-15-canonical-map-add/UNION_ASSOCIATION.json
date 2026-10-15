@@ -1,0 +1,18 @@
+{
+  "native_four_match_v44": true,
+  "source_manifest_sha256": "d537074eb81e705437bd4f08a3854d0f6c4905b174cbc3e7b9e082f6540e84b4",
+  "source_inventory_is_not_compiler_count": true,
+  "owned_source_sha256": {
+    "crates/holonics/src/ratio/mod.rs": "834cdb3a24162aea33a7597807692e9ddc759f422d4602135e00b899511a4b4b",
+    "crates/holonics/src/ratio/canonical.rs": "e5de4de2305cca7537c82c3b55d7d3e0202b089ef9a4f9da7dff9e0b20b4980e",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": "0b1d7e801a631983b7eff290c87f42866ee6369575168083d9f96b0f6fba49f4",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs": "a06ae5e18ebfa651bcdec9ed57ae6246819786bcc2f10faadeb0181d0a9d81f3"
+  },
+  "receipts": {
+    "BUILD_RESULT.json": "90a41a9f18cd313f6f5cfbe7996aca04eef8b774303030fdc5c304cd5383aa8a",
+    "GPU_RESULT.json": "c7d4a2c9825dcc9976087bff2bdcc076e89446d09bf2a5acdede420b1a3f18f5",
+    "JOINS_RESULT.json": "886015c6325a971f0b57ab02df99ad45546f78939bc6aa06488a76a4eeb3f9b8",
+    "DIRECT_JOINS_RESULT.json": "44de1ceaf5e9f1ef26c7088d11bc6c743e8ad55ee68f9b5db7eab2100c310ed1"
+  },
+  "qualification": "BUILD focused groups and required Gate completed; 4 GPU controls completed. Late Cargo addendum was incomplete exit124; exact same-source immutable binary direct joins completed separately. No synthetic single clean240s whole-union terminal, no unique overlap-summed count, no performance or primary adoption grade."
+}

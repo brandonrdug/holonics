@@ -438,7 +438,7 @@ impl Constitution {
                 carries.insert(key, next.carries.remove(&key).expect("listed key"));
             }
             let mut prepared = self
-                .prepare_at(*locus, steps, material.as_mut(), &mut carries)
+                .prepare_at_realized(*locus, steps, material.as_mut(), &mut carries, arithmetic)
                 .map_err(|(_, e)| e)?;
             prepared_moved.insert(
                 *locus,

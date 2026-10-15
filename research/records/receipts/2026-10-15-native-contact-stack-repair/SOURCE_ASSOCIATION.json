@@ -1,0 +1,12 @@
+{
+  "base_native_source": "ea3e968cf2330fea3902fd4fb8cec9c529b141ba8347b6a607a134804cded55c",
+  "base_profile_source": "6d56feb671051097eef31cca856814c7234a5e427fa206ce614f10a967f06a23",
+  "inventory_entries": 1971,
+  "only_overlay": {
+    "crates/holonics/src/hnn/physical/contact.rs": {
+      "before": "7413bbfee6ba45fe9bdf5213d5191b7006bdc036ca19fd283c7b71c8a7b8592f",
+      "after": "7b1bf050b55232836d5788a3c2d5a36eacc445b0acab671735162d237c592d51"
+    }
+  },
+  "scope": "Passing adaptive native source + same profiling example + checked stack repair. Exact newly joined dependency, no live capacity or unpublished caller changes."
+}

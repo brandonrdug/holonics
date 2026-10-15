@@ -1,0 +1,102 @@
+{
+  "final_build": {
+    "projection_upper_ns": 600000000000,
+    "wall_ns": 264819619144,
+    "peak_children_KiB": 2581352,
+    "measured_over_projected": [
+      264819619144,
+      600000000000
+    ]
+  },
+  "final_gpu_controls": {
+    "projection_upper_ns": 26084805160,
+    "deadline_ns": 27000000000,
+    "wall_ns": 6828998154,
+    "peak_children_KiB": 306884,
+    "projection_note": "The launch retained the predecessor five-control upper for four controls. This is a conservative projection bookkeeping defect, not a raised limit or a whole-suite grade.",
+    "measured_over_projected": [
+      6828998154,
+      26084805160
+    ]
+  },
+  "current_width_build": {
+    "projection_upper_ns": 180000000000,
+    "deadline_ns": 180000000000,
+    "wall_ns": 104474852215,
+    "peak_children_KiB": 1869700,
+    "measured_over_projected": [
+      104474852215,
+      180000000000
+    ]
+  },
+  "current_width_update": {
+    "projection_upper_ns": 120000000000,
+    "deadline_ns": 120000000000,
+    "wall_ns": 40190697261,
+    "peak_children_KiB": 52244,
+    "measured_over_projected": [
+      40190697261,
+      120000000000
+    ]
+  },
+  "build_release": {
+    "projection_upper_ns": 180000000000,
+    "deadline_ns": 180000000000,
+    "wall_ns": 114172049692,
+    "peak_children_KiB": 1757060,
+    "measured_over_projected": [
+      114172049692,
+      180000000000
+    ]
+  },
+  "build_cuda_tests_build": {
+    "projection_upper_ns": 120000000000,
+    "deadline_ns": 120000000000,
+    "wall_ns": 28490047361,
+    "peak_children_KiB": 1757060,
+    "measured_over_projected": [
+      28490047361,
+      120000000000
+    ]
+  },
+  "build_native_chart_laws": {
+    "projection_upper_ns": 120000000000,
+    "deadline_ns": 120000000000,
+    "wall_ns": 43463657835,
+    "peak_children_KiB": 2581352,
+    "measured_over_projected": [
+      43463657835,
+      120000000000
+    ]
+  },
+  "build_required_gate": {
+    "projection_upper_ns": 180000000000,
+    "deadline_ns": 180000000000,
+    "wall_ns": 78619499533,
+    "peak_children_KiB": 2581352,
+    "measured_over_projected": [
+      78619499533,
+      180000000000
+    ]
+  },
+  "short_host": {
+    "projection_upper_ns": 4544164471,
+    "deadline_ns": 5000000000,
+    "wall_ns": 482539079,
+    "peak_children_KiB": 32172,
+    "measured_over_projected": [
+      482539079,
+      4544164471
+    ]
+  },
+  "short_cuda": {
+    "projection_upper_ns": 4544164471,
+    "deadline_ns": 5000000000,
+    "wall_ns": 659923511,
+    "peak_children_KiB": 116980,
+    "measured_over_projected": [
+      659923511,
+      4544164471
+    ]
+  }
+}

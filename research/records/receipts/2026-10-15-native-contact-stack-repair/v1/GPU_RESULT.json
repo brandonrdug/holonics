@@ -1,0 +1,94 @@
+{
+  "config": {
+    "tests": [
+      "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_publishes_supplied_free_and_reused_current_together",
+      "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_refusal_publishes_no_member_and_invalidates_all",
+      "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_rebuilds_when_only_a_shared_member_law_changes",
+      "hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_observes_each_actual_clock_and_continues",
+      "hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_noscore_and_malformed_images_keep_the_native_law",
+      "hnn::learner::tests::gpu_contemporary_gram_and_runtime_precision_are_exact",
+      "hnn::port_tests::gpu_local_response_gram_keeps_the_next_material_and_carry_exact"
+    ],
+    "binary": {
+      "path": "$CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v1/cohort-and-gram-controls",
+      "bytes": 48968088,
+      "sha256": "7de84fdd030f43f0d6c6db1135008082298f94429349b5c6991b1e87af561f66"
+    },
+    "threads": 1,
+    "reservation_bytes": 1073741824,
+    "memory_basis": "Prior same-device exact-test max303852KiB, accepted grouped peak224580KiB; one process at a time.1GiB measured reservation, no AS cap on CUDA virtual reservations.",
+    "fixed_deadline_seconds": 36,
+    "per_test_upper_ns": 5022024080,
+    "projection_upper_ns": 35154168560,
+    "projection": "Seven affected existing exact tests, initial upper5022024080ns from accepted physical-member device control. Five cohort/station cases exercise the separated observed and blind paths/refusals; two Gram controls exercise changed meters/storage growth-shrink. No full suite or real learner.",
+    "rust_min_stack": null,
+    "rlimit_stack": [
+      8388608,
+      -1
+    ]
+  },
+  "events": [
+    {
+      "test": "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_publishes_supplied_free_and_reused_current_together",
+      "command": [
+        "$CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v1/cohort-and-gram-controls",
+        "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_publishes_supplied_free_and_reused_current_together",
+        "--exact",
+        "--ignored",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "wall_ns": 3586166116,
+      "log_sha256": "ee4d24fedfb8a0a7ea4af3769e78c907f407056f0c532f151ebc4b423a1b771a"
+    },
+    {
+      "test": "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_refusal_publishes_no_member_and_invalidates_all",
+      "command": [
+        "$CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v1/cohort-and-gram-controls",
+        "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_refusal_publishes_no_member_and_invalidates_all",
+        "--exact",
+        "--ignored",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "wall_ns": 4900462002,
+      "log_sha256": "7943627b3a5f464b8e081b68b17d1695242e0e45a65fd8fcdbc51ee71933d46e"
+    },
+    {
+      "test": "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_rebuilds_when_only_a_shared_member_law_changes",
+      "command": [
+        "$CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v1/cohort-and-gram-controls",
+        "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_rebuilds_when_only_a_shared_member_law_changes",
+        "--exact",
+        "--ignored",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "wall_ns": 2835108840,
+      "log_sha256": "01cc36c8d3c2a976a81718ff1fafaf6af84f51d374cce97744ec081c548f8d64"
+    },
+    {
+      "test": "hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_observes_each_actual_clock_and_continues",
+      "command": [
+        "$CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v1/cohort-and-gram-controls",
+        "hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_observes_each_actual_clock_and_continues",
+        "--exact",
+        "--ignored",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": -6,
+      "wall_ns": 293782526,
+      "log_sha256": "f536b895fed04eea52e7af0dce155c91f40661357746bb8bb83fe61c8b3b245b"
+    }
+  ],
+  "complete": false,
+  "wall_ns": 11615955749,
+  "peak_children_KiB": 221208,
+  "started_utc": "2026-10-15T03:39:58.965458+00:00",
+  "ended_utc": "2026-10-15T03:40:10.581419+00:00",
+  "binary_unchanged": true
+}

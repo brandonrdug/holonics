@@ -1,0 +1,55 @@
+{
+  "scope": "One ordered controlled host comparison8322to8323 on same current input/nativeV4/dependency/timers, ONLYV44 helper delta. No baseline or GPU rerun; not main87/currentprimary or amortized-throughput evidence.",
+  "commands_matched": true,
+  "source_delta_paths": [
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs",
+    "crates/holonics/src/ratio/canonical.rs",
+    "crates/holonics/src/ratio/mod.rs"
+  ],
+  "baseline_source_sha256": "015c7c66024dede4f96b64db11bd34df53c4b432cd24b97e6bf727e7c002d247",
+  "candidate_source_sha256": "7ed9d6eebb783e8d1ec31c50c958514f456b84f8ccbd762063732271e3f64f2f",
+  "baseline_binary_sha256": "768ecc1f88f8e56d0e4bf0e6a91c1a2142b2aa558a1bc7c0d6859c151df7aadc",
+  "candidate_binary_sha256": "98954ccefc2a0e4f6fefc82d2e3cd394cabc0fbb246774920dc085f2f280f764",
+  "input_checkpoint_sha256": "cbc6608500a54db5bf2b23abae879519b356ce7d2686506ee8c25d2208ea66ec",
+  "whole_checkpoint_output_parity": {
+    "BOUNDARY.private": {
+      "equal": true,
+      "candidate_sha256": "d2c39dbe71fe31be96f5e5e8d7ae8931e321ecfc6824b95ba7c2a6b51d7fbc0a",
+      "baseline_sha256": "d2c39dbe71fe31be96f5e5e8d7ae8931e321ecfc6824b95ba7c2a6b51d7fbc0a",
+      "candidate_bytes": 6923863,
+      "baseline_bytes": 6923863
+    },
+    "READING.private": {
+      "equal": true,
+      "candidate_sha256": "0d61d98edee39fda1ee35e4123d06e99763ab85112b15bdc938c83d7d2c72c44",
+      "baseline_sha256": "0d61d98edee39fda1ee35e4123d06e99763ab85112b15bdc938c83d7d2c72c44",
+      "candidate_bytes": 2127,
+      "baseline_bytes": 2127
+    }
+  },
+  "map_add_ns": {
+    "baseline": 21455731211,
+    "candidate": 42192280,
+    "exact_saved": 21413538931
+  },
+  "response_ns": {
+    "baseline": 21822882269,
+    "candidate": 409379682,
+    "exact_saved": 21413502587
+  },
+  "whole_ns": {
+    "baseline": 40190697261,
+    "candidate": 18559612794,
+    "exact_saved": 21631084467
+  },
+  "startup_gcd_cpu_work_ns": {
+    "baseline": 16776436616,
+    "candidate": 16569319496
+  },
+  "remaining": "Cold parse/startup normalization dominates this fresh invocation. New helper uses existing ratio::gcd Euclid outside BigUint timing hooks; those counters alone cannot measure its savings. Remaining native and save phases are in ARITHMETIC_PROFILE/RESULT; no GPU/currentprimary run follows.",
+  "build_guard_seconds": 180,
+  "native_guard_seconds": 120,
+  "primary_adoption": false,
+  "all_reservations_released": true
+}

@@ -1,0 +1,19 @@
+# Exact CUDA chart/native source union
+
+The source is Git `87c3905c15bb064296934171a7c2bf0c91e9f809` plus the accepted CUDA/chart fifteen paths, the explicit prior contact-stack repair, and the pinned V44 four-file canonical-add delta. All twenty overlay SHA256/byte counts and all 15022 Git blobs were verified against the integrator's delivered manifests. The full source manifest is `d537074eb81e705437bd4f08a3854d0f6c4905b174cbc3e7b9e082f6540e84b4`; 15022 is an inventory count, not a compiler-input count. The CPU caller, Reference preparation/consolidation, passive publisher, checked receiving codec and normalized faces retain the delivered Git base. No optional capacity V4/reserve/adoption patch enters.
+
+The consuming equation remains native `XH+P=I`; its actual receiver selects precision, independently checks the selected full signed residual and retains `Delta_X`. Card arithmetic changes neither carries nor material publication. The plain CUDA consumer scope now names Gram and chart certificates and prints the existing chart timing. The all-target Gate type-checks it; structural checks bind that label, getter, one Card and the unchanged native caller. No telemetry learner run occurs.
+
+## Actual checks
+
+`SUMMARY.json` reports each grade without inferring native mathematical/source acceptance. Main CPU groups pass 2 canonical, 7 adaptive, 9 chart, 23 ordinary response, 8 Reference, 2 receiving precision, 6 default construction and 1 lifecycle tests. The ignored public passive-publication/cold-future fixture has its own explicit result. The two requested consolidation filters pass 18 and 11. Four actual local4080Super controls cover changing signed chart widths, contemporary Gram, consecutive complete native publications, and supplied/free/reused physical-cohort current on the default test stack. The Gate passes workspace/alltargets, guard lints and all77 doctests exactly once.
+
+Main CPU/Gate measured 115913280119ns with peak 2019160KiB under the unchanged240s guard; prelaunch projection225247238264ns incorporated supplied mode34122376987/Gate89198832359 maxima. GPU4 measured 6066950222ns with peak 309548KiB under the unchanged21s guard, projection20867844128ns. Exact factorizations and measured/projected ratios are in `EXACT_READINGS.json`.
+
+## Failed and separate attempts remain explicit
+
+The earlier exact-source attempt was operationally cancelled after49 passes when a later optional caller was mistakenly treated as a prerequisite. It never ran Gate/GPU. Its partial receipt stays intact. The admitted final CPU job repeated those49; those repeats are reported, not counted as distinct laws.
+
+The requested codec additions were read after that job started. A late Cargo wrapper attempted recompilation after Gate and hit the original conservative deadline (exit124) before tests. Its receipt is incomplete. The next read changed the partition to the already built, source-bound immutable native test binary, completed29 tests in 2338808900ns under a smaller4s guard, and repeated no compiler or Gate. The public ignored passive fixture's first explicit direct-binary read has its own initial35s guard derived from its known34122376987ns maximum. Original whole admission wall elapsed including coordination gaps is not claimed within240s, and no prior deadline was raised or incomplete result erased.
+
+No performance/private-primary/full-suite replay, browser, cloud allocation, worktree, push or production commit occurs. This packet adds a coherent functional source grade; earlier whole CUDA/chart cost remains slower, and native source/math acceptance remains separate. The original43-payload chart packet and its INDEX5798787363bce684401e71115af6a8b236ada077eb77d7c774349ac478254fa9 remain unchanged. The physical stack attribution remains the prior with/without-Gram failure and native frame/payload repair; Gram is not called its cause.

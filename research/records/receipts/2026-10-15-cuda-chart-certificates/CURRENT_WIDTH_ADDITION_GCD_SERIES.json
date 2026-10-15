@@ -1,0 +1,262 @@
+{
+  "metadata_only_from_existing_profile": true,
+  "groups": [
+    {
+      "index": 0,
+      "addition_ns": 1427088852,
+      "gcds": [
+        {
+          "a_bits": 5159,
+          "b_bits": 658409,
+          "elapsed_ns": 299588609
+        },
+        {
+          "a_bits": 662941,
+          "b_bits": 663568,
+          "elapsed_ns": 1124699037
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "addition_ns": 1434083612,
+      "gcds": [
+        {
+          "a_bits": 5159,
+          "b_bits": 658390,
+          "elapsed_ns": 300994362
+        },
+        {
+          "a_bits": 662921,
+          "b_bits": 663549,
+          "elapsed_ns": 1130321769
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "addition_ns": 1432753002,
+      "gcds": [
+        {
+          "a_bits": 5159,
+          "b_bits": 658410,
+          "elapsed_ns": 302318679
+        },
+        {
+          "a_bits": 662942,
+          "b_bits": 663569,
+          "elapsed_ns": 1127639831
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "addition_ns": 1433140745,
+      "gcds": [
+        {
+          "a_bits": 5159,
+          "b_bits": 658406,
+          "elapsed_ns": 301372265
+        },
+        {
+          "a_bits": 662933,
+          "b_bits": 663565,
+          "elapsed_ns": 1128951958
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "addition_ns": 1350143311,
+      "gcds": [
+        {
+          "a_bits": 5159,
+          "b_bits": 637977,
+          "elapsed_ns": 284865281
+        },
+        {
+          "a_bits": 642487,
+          "b_bits": 643136,
+          "elapsed_ns": 1062402006
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "addition_ns": 1346166384,
+      "gcds": [
+        {
+          "a_bits": 5159,
+          "b_bits": 637983,
+          "elapsed_ns": 283141092
+        },
+        {
+          "a_bits": 642492,
+          "b_bits": 643142,
+          "elapsed_ns": 1060171910
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "addition_ns": 1344819715,
+      "gcds": [
+        {
+          "a_bits": 5159,
+          "b_bits": 637985,
+          "elapsed_ns": 282503495
+        },
+        {
+          "a_bits": 642495,
+          "b_bits": 643144,
+          "elapsed_ns": 1059403657
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "addition_ns": 1352685639,
+      "gcds": [
+        {
+          "a_bits": 5159,
+          "b_bits": 637983,
+          "elapsed_ns": 287179746
+        },
+        {
+          "a_bits": 642490,
+          "b_bits": 643141,
+          "elapsed_ns": 1062544950
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "addition_ns": 1432493249,
+      "gcds": [
+        {
+          "a_bits": 5159,
+          "b_bits": 658409,
+          "elapsed_ns": 301681780
+        },
+        {
+          "a_bits": 662941,
+          "b_bits": 663568,
+          "elapsed_ns": 1127940625
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "addition_ns": 1436707663,
+      "gcds": [
+        {
+          "a_bits": 5159,
+          "b_bits": 658390,
+          "elapsed_ns": 301003257
+        },
+        {
+          "a_bits": 662921,
+          "b_bits": 663549,
+          "elapsed_ns": 1132876492
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "addition_ns": 1448322085,
+      "gcds": [
+        {
+          "a_bits": 5159,
+          "b_bits": 658410,
+          "elapsed_ns": 305342960
+        },
+        {
+          "a_bits": 662942,
+          "b_bits": 663569,
+          "elapsed_ns": 1139885193
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "addition_ns": 1442247172,
+      "gcds": [
+        {
+          "a_bits": 5159,
+          "b_bits": 658406,
+          "elapsed_ns": 301370691
+        },
+        {
+          "a_bits": 662933,
+          "b_bits": 663565,
+          "elapsed_ns": 1138015544
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "addition_ns": 1143713574,
+      "gcds": [
+        {
+          "a_bits": 5159,
+          "b_bits": 586822,
+          "elapsed_ns": 240224772
+        },
+        {
+          "a_bits": 591351,
+          "b_bits": 591981,
+          "elapsed_ns": 900833309
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "addition_ns": 1145206655,
+      "gcds": [
+        {
+          "a_bits": 5159,
+          "b_bits": 586834,
+          "elapsed_ns": 241916826
+        },
+        {
+          "a_bits": 591362,
+          "b_bits": 591993,
+          "elapsed_ns": 900640989
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "addition_ns": 1144508521,
+      "gcds": [
+        {
+          "a_bits": 5159,
+          "b_bits": 586828,
+          "elapsed_ns": 241331013
+        },
+        {
+          "a_bits": 591357,
+          "b_bits": 591987,
+          "elapsed_ns": 900528056
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "addition_ns": 1141651032,
+      "gcds": [
+        {
+          "a_bits": 5159,
+          "b_bits": 586835,
+          "elapsed_ns": 239791129
+        },
+        {
+          "a_bits": 591357,
+          "b_bits": 591994,
+          "elapsed_ns": 899177680
+        }
+      ]
+    }
+  ],
+  "scope": "GCD operand bit widths and time only. No additional native run, no operands exported."
+}

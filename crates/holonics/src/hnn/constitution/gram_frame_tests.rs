@@ -165,8 +165,22 @@ fn certified_codec_compresses_irrelevant_bits_once_and_reports_the_exact_delta()
         block: vec![(BigInt::one() << 159usize) + 1],
         certificate: &epsilon * Rat::from_integer(2.into()),
     };
+    struct Arithmetic { batches: Vec<usize> }
+    impl response::realization::LocalResponseArithmetic for Arithmetic {
+        fn chart_products(&mut self, blocks: &[Vec<BigInt>], gram: &[BigInt], width: usize)
+            -> Result<Vec<Vec<BigInt>>, HnnError> {
+            self.batches.push(blocks.len());
+            response::realization::HostLocalResponseArithmetic.chart_products(blocks, gram, width)
+        }
+        fn gram(&mut self, rows: &[Vec<Rat>], gram: &[Vec<Rat>]) -> Result<Rat, HnnError> {
+            response::realization::HostLocalResponseArithmetic.gram(rows, gram)
+        }
+    }
+    let mut arithmetic = Arithmetic { batches: Vec::new() };
     let mut work = chart_precision::SearchWork::default();
-    let (after, reading) = chart_precision::compress(before.clone(), &gram, &rule, &mut work).unwrap();
+    let (after, reading) = chart_precision::compress(before.clone(), &gram, &rule, &mut work,
+        &mut arithmetic).unwrap();
+    assert_eq!(arithmetic.batches, vec![1, 2]); // Three products, not the 160-grid horizon.
     assert_eq!(after.exponent, 1);
     assert_eq!(after.block, vec![BigInt::one()]);
     assert_eq!(after.certificate, Rat::zero());
@@ -231,4 +245,21 @@ fn adaptive_normal_return_closes_with_both_signed_carries_and_its_actual_chart()
     assert!(reading.residual_workspace_bits >= reading.precision.residual_bits);
     assert_eq!(next.phase, law.phase);
     assert_eq!(next.map_codec, law.map_codec);
+}
+
+#[test]
+fn realized_norm_rejoins_the_selected_charts_independent_native_residual() {
+    struct FalseNorm;
+    impl response::realization::LocalResponseArithmetic for FalseNorm {
+        fn chart_norms(&mut self, blocks: &[Vec<BigInt>], _: &[BigInt], _: usize,
+            _: &[u32]) -> Result<Vec<BigInt>, HnnError> {
+            Ok(vec![BigInt::zero(); blocks.len()])
+        }
+        fn gram(&mut self, rows: &[Vec<Rat>], gram: &[Vec<Rat>]) -> Result<Rat,HnnError> {
+            response::realization::HostLocalResponseArithmetic.gram(rows,gram)
+        }
+    }
+    let result=SolvedChart::identity().deposited_realized(&[vec![rat(2,1)]],&[],
+        &ChartRule::new(Lattice::new(5),16),&mut FalseNorm);
+    assert!(matches!(result,Err(HnnError::Realization {..})));
 }

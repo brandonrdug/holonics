@@ -1,0 +1,4 @@
+{
+  "owned_changed_from_tested": [],
+  "note": "Whole canonical checkout has co-owned later changes; this check names only the exact numerical handoff files. No other owner bytes are overwritten."
+}

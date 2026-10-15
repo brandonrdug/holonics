@@ -1,0 +1,140 @@
+{
+  "binary_sha256": "d4ea9c82ab91319096f531dab3063a3ccab6edb9f307777ed82c32959d5eb2e3",
+  "test": "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_publishes_supplied_free_and_reused_current_together",
+  "fixed_deadline_seconds": 18,
+  "wall_ns": 1053446205,
+  "events": [
+    {
+      "tid": 3821580,
+      "new_thread": 3821581
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821582
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821583
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821584
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821585
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821586
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821587
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821588
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821589
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821590
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821591
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821592
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821593
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821594
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821595
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821596
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821597
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821598
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821599
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821600
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821601
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821602
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821603
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821604
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821605
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821606
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821607
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821608
+    },
+    {
+      "tid": 3821581,
+      "new_thread": 3821609
+    },
+    {
+      "tid": 3821581,
+      "status": 2943
+    }
+  ],
+  "fault": {
+    "tid": 3821581,
+    "status": 2943
+  },
+  "trace": {
+    "exit": 0,
+    "stdout": "TID 3821581:\n#0  0x00005642e0876ea6 holonics::hnn::ring::Phase::of::h5debce8535746884 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#1  0x00005642e0875ec2 holonics::hnn::ring::ResonatorOperands::at_cut::_$u7b$$u7b$closure$u7d$$u7d$::hd9df9e8927ffd8fa - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#2  0x00005642e0559def core::iter::adapters::map::map_try_fold::_$u7b$$u7b$closure$u7d$$u7d$::he525476ed947ac8b - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#3  0x00005642e013d9e7 core::iter::traits::iterator::Iterator::try_fold::h985de55d5cb4f199 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#4  0x00005642e0530340 _$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$::try_fold::h6c9579179450a323 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#5  0x00005642e007b6f7 _$LT$core..iter..adapters..GenericShunt$LT$I$C$R$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$::try_fold::hda5e7c8af7ca868e - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#6  0x00005642e00736cc _$LT$core..iter..adapters..GenericShunt$LT$I$C$R$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$::next::hc9fa63813bbea113 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#7  0x00005642dfdcea3b _$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$::from_iter::h759dc85c142de485 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#8  0x00005642dfeecc8e _$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$::from_iter::h256bc6d756b0d02a - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#9  0x00005642dfee5349 _$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$::from_iter::hd92597e6f7c2ea3c - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#10 0x00005642e02f22f1 _$LT$core..result..Result$LT$V$C$E$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$core..result..Result$LT$A$C$E$GT$$GT$$GT$::from_iter::_$u7b$$u7b$closure$u7d$$u7d$::he6a70010fab6fec5 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#11 0x00005642e00d01b2 core::iter::adapters::try_process::h390c05658f7a1b66 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#12 0x00005642e02f0337 _$LT$core..result..Result$LT$V$C$E$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$core..result..Result$LT$A$C$E$GT$$GT$$GT$::from_iter::hab56424137179842 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#13 0x00005642e054648e core::iter::traits::iterator::Iterator::collect::h8d34252568365b2c - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#14 0x00005642e0875b14 holonics::hnn::ring::ResonatorOperands::at_cut::hfedf374cdd02e795 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#15 0x00005642e04032fd holonics::hnn::propagation::Operands::exact_resonator::hfa82cdd4344065a4 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#16 0x00005642e03f7152 holonics::hnn::propagation::PreparedOperands::prepare::hf67689abb08e0072 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#17 0x00005642e08ca59f holonics::hnn::word::recording::_$LT$impl$u20$holonics..hnn..word..Word$GT$::open_received_recorded_prepared::h5cdac4745ae21e72 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#18 0x00005642e088bace holonics::hnn::word::continuation::_$LT$impl$u20$holonics..hnn..word..Word$GT$::open_source_received_recorded_point_on::h69696091b9c15f3d - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#19 0x00005642e088b565 holonics::hnn::word::continuation::_$LT$impl$u20$holonics..hnn..word..Word$GT$::open_source_received_recorded_on::h5a77fb3559967d22 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#20 0x00005642e088f87e holonics::hnn::word::continuation::_$LT$impl$u20$holonics..hnn..word..Word$GT$::open_source_received_recorded_prepared::h0f0541d1974a3ccd - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#21 0x00005642e0788139 holonics::hnn::physical::contact::_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$::communicate_contact_realized_on::hb57629de72166f28 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#22 0x00005642e07835d3 holonics::hnn::physical::contact::_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$::communicate_contact_on::h25878631ff3a1b97 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#23 0x00005642e07859d2 holonics::hnn::physical::contact::_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$::receive_recorded_contact_blind::hc264d26f59d8cc51 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#24 0x00005642dfd01eb4 holonics_cuda::hnn::conditional_columns::native_tests::station_seed::h054ec25121548d9b - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#25 0x00005642dfc68aa5 holonics_cuda::hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_publishes_supplied_free_and_reused_current_together::h36ba0a5c5493977b - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#26 0x00005642dfc6b263 holonics_cuda::hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_publishes_supplied_free_and_reused_current_together::_$u7b$$u7b$closure$u7d$$u7d$::h3a3bd48c824e2ce8 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#27 0x00005642dfc421e6 core::ops::function::FnOnce::call_once::h9698a0590398faef - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#28 0x00005642dfd761fb test::__rust_begin_short_backtrace::h2b0eed61d2975d00 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#29 0x00005642dfd8a8a8 test::run_test::_$u7b$$u7b$closure$u7d$$u7d$::he1bbe7ada8590d87 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#30 0x00005642dfd636a4 std::sys::backtrace::__rust_begin_short_backtrace::h92d7bd1c79fffba8 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#31 0x00005642dfd66f0a core::ops::function::FnOnce::call_once$u7b$$u7b$vtable.shim$u7d$$u7d$::h60e1da9eb0ad9039 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#32 0x00005642e0b995df std::sys::thread::unix::Thread::new::thread_start::h4637f1bfded3ea68 - $CANONICAL/.local/cuda-learner-profile-20261015/cohort-counterfactual/without-gram-cohort-binary\n#33 0x00007efc176ac6ec - /usr/lib/libc.so.6\n#34 0x00007efc177477bc - /usr/lib/libc.so.6\n",
+    "stderr": ""
+  },
+  "error": null,
+  "rust_min_stack": null,
+  "scope": "Only the owned public exact-test child; default test stack unchanged. No core, raw stack memory, foreign process, or hidden logs read."
+}

@@ -1,0 +1,39 @@
+{
+  "partial_wall_ns": {
+    "integer": 64365461857,
+    "factorization": {
+      "317": 1,
+      "203045621": 1
+    }
+  },
+  "peak_child_KiB": {
+    "integer": 2573728,
+    "factorization": {
+      "2": 5,
+      "80429": 1
+    }
+  },
+  "projected_cpu_ns": {
+    "integer": 210000000000,
+    "factorization": {
+      "2": 10,
+      "3": 1,
+      "5": 10,
+      "7": 1
+    }
+  },
+  "projected_gpu_ns": {
+    "integer": 20867844128,
+    "factorization": {
+      "2": 5,
+      "29": 1,
+      "41": 1,
+      "548461": 1
+    }
+  },
+  "wall_to_projection": {
+    "numerator": 64365461857,
+    "denominator": 210000000000,
+    "status": "operationally cancelled before deadline; not a completion measurement"
+  }
+}

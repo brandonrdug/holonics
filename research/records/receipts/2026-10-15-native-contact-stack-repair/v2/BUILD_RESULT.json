@@ -1,0 +1,67 @@
+{
+  "config": {
+    "threads": 2,
+    "affinity": [
+      12,
+      13
+    ],
+    "reservation_bytes": 8589934592,
+    "available_bytes": 11400339456,
+    "fixed_deadline_seconds": 180,
+    "projection": "One new native call-boundary overlay, same frozen438-file pre-adaptive dependency and metered Gram. Prior apparatus lib compile28343699975ns, Gate79827325354ns; fixed180s for cold own target plus required Gate. No model/GPU execution here.",
+    "commands": [
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics-cuda",
+        "--lib",
+        "--no-run",
+        "--message-format=json"
+      ],
+      [
+        "bash",
+        "tools/gate.sh"
+      ]
+    ]
+  },
+  "events": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics-cuda",
+        "--lib",
+        "--no-run",
+        "--message-format=json"
+      ],
+      "exit": 0,
+      "wall_ns": 39738581225,
+      "log_sha256": "840808d8292b489e2d253483a27229d09ea299d33332a81062ac2bafd5cc3500"
+    },
+    {
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ],
+      "exit": 0,
+      "wall_ns": 91693681843,
+      "log_sha256": "dcc5b55cbede41cf03150f25b65535325ba73c907431d7822aba6a69294537d0"
+    }
+  ],
+  "wall_ns": 131536265096,
+  "peak_children_KiB": 1831648,
+  "source_changed": [],
+  "binaries": [
+    {
+      "path": "$CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v2/cohort-and-gram-controls",
+      "bytes": 48970272,
+      "sha256": "8cb65acf46243b949df2b7c0c6da7e3db816ceb782f072630a6025ef636c6687"
+    }
+  ]
+}

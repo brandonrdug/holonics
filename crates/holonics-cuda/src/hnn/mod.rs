@@ -137,6 +137,7 @@ mod carry;
 mod dyadic;
 mod execute;
 pub mod lattice;
+pub mod learner;
 pub mod moment;
 pub mod port;
 mod publication;

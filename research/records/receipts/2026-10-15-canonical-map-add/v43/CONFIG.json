@@ -1,0 +1,124 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "source": "$WORKSPACE/.local/athena-integrated-native-01a130a8/canonical-map-add-v43/source",
+  "source_manifest_sha256": "0373d1cdb9acd06a501143581e8a623b48007127e1826bd57764863c0394e1ae",
+  "owned_paths": [
+    "crates/holonics/src/hnn/constitution/response.rs",
+    "crates/holonics/src/hnn/constitution/coarsening.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs",
+    "crates/holonics/src/hnn/reference/local_response/receiving_mesh_admission.rs",
+    "crates/holonics/src/hnn/reference/local_response.rs"
+  ],
+  "target": "$WORKSPACE/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target",
+  "threads": 2,
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "reservation_bytes": 3221225472,
+  "address_space_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "concurrency_admission": {
+    "including_own_bytes": 7516192768,
+    "actual_other_native_demand_bytes": 4294967296,
+    "evidence": "launch ONLY afterobserverV42terminaland8GiBreleased; ownhelper3GiB +possiblecapacity4GiB, CUDAcurrentprofileallterminal"
+  },
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_PROFILE_RELEASE_DEBUG": "0",
+    "RUSTFLAGS": "--remap-path-prefix=$WORKSPACE/.local/athena-integrated-native-01a130a8/extent-diagnostic-v4/source=extent-diagnostic-v4"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "ratio::canonical::",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::constitution::coarsening::action::adaptive::",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::constitution::response::tests::",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::reference::local_response::",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "certified_receiving_precision",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "integrated_learning_lifecycle",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "build",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--example",
+      "athena_precision_stream"
+    ]
+  ],
+  "projection": "Prior V39 focused groups73963196530ns/2060724KiB; V31 largestownmodulecompile2331612KiB, so3GiBresident/AS8GiB CPU2[0,1] fixed180s. New small/exact wide addition laws andone certifiedconsumerlink included. Release/Gate separate phases. No width/tolerance/deadlineincrease.",
+  "scope": "ONLY new exact canonical rational addition and native Map update+previous seam over accepted coherent e0cfV39. No carry bits/release/precision/rate/field/publisher/forward changes. Signed/shared-factor/wide canonical and fullMap split/stroke laws plus affected ordinary/certified consumers. Baseline e0cf same complete8328 source/data preserved; candidatecost/primaryadoption pending."
+}

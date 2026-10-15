@@ -1,0 +1,16 @@
+{
+  "base_git": "87c3905c15bb064296934171a7c2bf0c91e9f809",
+  "status": "Delivered exact20 fully verified, admitted for requested functional validation; native math acceptance separate",
+  "source_manifest_sha256": "d537074eb81e705437bd4f08a3854d0f6c4905b174cbc3e7b9e082f6540e84b4",
+  "full_git_blob_manifest_sha256": "e4c2481e9dba4db3cfbcc7a42239667ca996814a0cce92ba2a99e6be27674a07",
+  "frozen_overlay_manifest_sha256": "7522ef1ebfe2617cfc5863fd5ef9fec1b8f83197192aacfb4c4dd1e3e39e4c8a",
+  "inventory_entries": 15022,
+  "inventory_not_compile_count": true,
+  "all_full_git_blobs_verified": true,
+  "all20_overlay_sha256_bytes_verified": true,
+  "immutable_source_path": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v1/source",
+  "reuse": "Source is byte-identical reconstruction from prior candidate-v1; full15022-file Git blob manifest verified before use. Target cache reused, all requested result groups execute again; old partial receipt unchanged.",
+  "combined_delta_sha256": "3642f3bdc184ea1abd1c8b7ea29a1f7d2bddf376fd12967f3c539cfe62b3f6f2",
+  "scope": "Git87 + acceptedCUDA15 + explicit priorcontact1 + pinned nativeV44 four hunks; no capacity working caller patch, no dirty source dependency, no production acceptance inferred",
+  "gate_fixture_preflight": "gate source-fixtures: ok"
+}

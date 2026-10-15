@@ -1,0 +1,118 @@
+{
+  "cpu_wall_ns": {
+    "integer": 115913280119,
+    "factorization": {
+      "7": 1,
+      "13": 1,
+      "67": 1,
+      "19011527": 1
+    }
+  },
+  "cpu_peak_KiB": {
+    "integer": 2019160,
+    "factorization": {
+      "2": 3,
+      "5": 1,
+      "11": 1,
+      "13": 1,
+      "353": 1
+    }
+  },
+  "cpu_projection_ns": {
+    "integer": 225247238264,
+    "factorization": {
+      "2": 3,
+      "31": 1,
+      "908254993": 1
+    }
+  },
+  "gpu_wall_ns": {
+    "integer": 6066950222,
+    "factorization": {
+      "2": 1,
+      "181": 1,
+      "727": 1,
+      "23053": 1
+    }
+  },
+  "gpu_peak_KiB": {
+    "integer": 309548,
+    "factorization": {
+      "2": 2,
+      "19": 1,
+      "4073": 1
+    }
+  },
+  "gpu_projection_ns": {
+    "integer": 20867844128,
+    "factorization": {
+      "2": 5,
+      "29": 1,
+      "41": 1,
+      "548461": 1
+    }
+  },
+  "codec_direct_wall_ns": {
+    "integer": 2338808900,
+    "factorization": {
+      "2": 2,
+      "5": 2,
+      "23388089": 1
+    }
+  },
+  "codec_peak_KiB": {
+    "integer": 111380,
+    "factorization": {
+      "2": 2,
+      "5": 1,
+      "5569": 1
+    }
+  },
+  "codec_projection_ns": {
+    "integer": 3403096406,
+    "factorization": {
+      "2": 1,
+      "223": 1,
+      "7630261": 1
+    }
+  },
+  "passive_wall_ns": {
+    "integer": 1641290393,
+    "factorization": {
+      "41": 1,
+      "40031473": 1
+    }
+  },
+  "passive_peak_KiB": {
+    "integer": 50988,
+    "factorization": {
+      "2": 2,
+      "3": 1,
+      "7": 1,
+      "607": 1
+    }
+  },
+  "passive_projection_ns": {
+    "integer": 34122376987,
+    "factorization": {
+      "47": 1,
+      "726008021": 1
+    }
+  },
+  "cpu_wall_to_projection": {
+    "numerator": 115913280119,
+    "denominator": 225247238264
+  },
+  "gpu_wall_to_projection": {
+    "numerator": 3033475111,
+    "denominator": 10433922064
+  },
+  "codec_wall_to_projection": {
+    "numerator": 1169404450,
+    "denominator": 1701548203
+  },
+  "passive_wall_to_projection": {
+    "numerator": 1641290393,
+    "denominator": 34122376987
+  }
+}

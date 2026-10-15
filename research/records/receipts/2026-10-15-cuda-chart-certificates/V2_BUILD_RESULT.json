@@ -1,0 +1,33 @@
+{
+  "complete": true,
+  "events": [
+    {
+      "name": "cuda_tests_build",
+      "exit": 0,
+      "wall_ns": 28267761885,
+      "peak_children_KiB": 1880964
+    },
+    {
+      "name": "native_chart_laws",
+      "exit": 0,
+      "wall_ns": 41646223499,
+      "peak_children_KiB": 2525332
+    },
+    {
+      "name": "required_gate",
+      "exit": 0,
+      "wall_ns": 81017409669,
+      "peak_children_KiB": 2525332
+    }
+  ],
+  "binaries": [
+    {
+      "kind": "cuda_tests",
+      "path": "$CANONICAL/.local/cuda-response-13dca/implementation-v2/cuda-tests",
+      "sha256": "a0bcc1a940005da9d5d3796efa0bd56434da9eea996aa7b44cc67f63ef66dd50"
+    }
+  ],
+  "wall_ns": 150992007870,
+  "peak_children_KiB": 2525332,
+  "source_changed": []
+}

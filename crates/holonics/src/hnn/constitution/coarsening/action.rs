@@ -53,7 +53,11 @@ pub(in crate::hnn::constitution) fn deposit_map(carry:&mut Carry,at:&mut Budgete
         if update.is_zero() {continue;}
         let previous=carry.0.remove(&index).unwrap_or_else(Rat::zero);
         let prior=at.staged.remove(&(Carrier::Map,index)).map_or_else(BigInt::zero,|(_,q)|q);
-        let (q,remainder)=codec.mesh.div_rem(&(update+previous));
+        // Both operands are canonical: native arithmetic produced update,
+        // and this carrier's integer split (or cold parser) produced previous.
+        // Cancel only their shared denominator factor before the exact split.
+        let carried = crate::ratio::add_canonical(update, &previous);
+        let (q,remainder)=codec.mesh.div_rem(&carried);
         *entry+=Rat::new(q.clone(),codec.mesh.scale());
         if !remainder.is_zero() {carry.0.insert(index,remainder);}
         at.staged.insert((Carrier::Map,index),(Rat::zero(),prior+q));at.moved=true;

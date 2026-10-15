@@ -1,0 +1,113 @@
+command ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--lib", "ratio::canonical::", "--", "--nocapture"]
+   Compiling proc-macro2 v1.0.107
+   Compiling thiserror v2.0.19
+   Compiling quote v1.0.47
+   Compiling syn v3.0.3
+   Compiling thiserror-impl v2.0.19
+   Compiling holonics v0.1.0 ($WORKSPACE/.local/athena-integrated-native-01a130a8/canonical-map-add-v43/source/crates/holonics)
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `super::*`
+  --> crates/holonics/src/hnn/reference/aeon_continuation.rs:29:9
+   |
+29 |     use super::*;
+   |         ^^^^^^^^
+
+error[E0282]: type annotations needed
+  --> crates/holonics/src/ratio/canonical.rs:78:17
+   |
+78 |             let denominator = (BigInt::one() << width) + 43;
+   |                 ^^^^^^^^^^^
+79 |             let numerator = (BigInt::one() << (width - 3)) + 7;
+80 |             let wide = Rat::new(numerator, denominator.clone());
+   |                                            ----------- type must be known at this point
+   |
+help: consider giving `denominator` an explicit type
+   |
+78 |             let denominator: /* Type */ = (BigInt::one() << width) + 43;
+   |                            ++++++++++++
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7535:14
+     |
+7535 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8277:51
+     |
+8277 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8388:47
+     |
+8388 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8388:57
+     |
+8388 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `n2`
+   --> crates/holonics/src/hnn/physical/contact/../../../../tests/native_physical_cohort.rs:560:9
+    |
+560 |     let n2 = b.declared_contact_steps(r2).unwrap();
+    |         ^^ help: if this is intentional, prefix it with an underscore: `_n2`
+
+warning: unused variable: `run`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:143:16
+    |
+143 |     let (next, run) = held
+    |                ^^^ help: if this is intentional, prefix it with an underscore: `_run`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:888:9
+    |
+888 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1146:22
+     |
+1146 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3371:52
+     |
+3371 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:589:9
+    |
+589 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:625:38
+    |
+625 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+For more information about this error, try `rustc --explain E0282`.
+warning: `holonics` (lib test) generated 13 warnings
+error: could not compile `holonics` (lib test) due to 1 previous error; 13 warnings emitted
+unit_completed {"command": ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--lib", "ratio::canonical::", "--", "--nocapture"], "exit": 101, "elapsed_ns": 19651221504}

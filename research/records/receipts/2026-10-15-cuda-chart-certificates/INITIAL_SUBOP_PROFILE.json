@@ -1,0 +1,157 @@
+{
+  "exit": 0,
+  "wall_ns": 5992407614,
+  "peak_child_KiB": 303472,
+  "stop": null,
+  "subops": {
+    "chart_compress_certificates": {
+      "calls": 192,
+      "total_ns": 240036115,
+      "max_ns": 3869625
+    },
+    "chart_compress_residual": {
+      "calls": 192,
+      "total_ns": 3411415,
+      "max_ns": 80841
+    },
+    "response_consolidation": {
+      "calls": 32,
+      "total_ns": 133726461,
+      "max_ns": 4675997
+    },
+    "normal_active": {
+      "calls": 128,
+      "total_ns": 165001,
+      "max_ns": 2515
+    },
+    "normal_gram_sum": {
+      "calls": 128,
+      "total_ns": 3562417,
+      "max_ns": 55103
+    },
+    "normal_gram_carry_positive": {
+      "calls": 128,
+      "total_ns": 37542953,
+      "max_ns": 1051571
+    },
+    "normal_chart": {
+      "calls": 128,
+      "total_ns": 552700200,
+      "max_ns": 15487717
+    },
+    "normal_direction_terms": {
+      "calls": 128,
+      "total_ns": 2177463,
+      "max_ns": 35646
+    },
+    "normal_direction_outer": {
+      "calls": 128,
+      "total_ns": 1339585,
+      "max_ns": 294452
+    },
+    "normal_direction_reads": {
+      "calls": 128,
+      "total_ns": 3711933,
+      "max_ns": 135684
+    },
+    "normal_reading": {
+      "calls": 128,
+      "total_ns": 239426,
+      "max_ns": 6903
+    },
+    "response_prepare_at": {
+      "calls": 224,
+      "total_ns": 678815074,
+      "max_ns": 15971434
+    },
+    "response_rates_factors": {
+      "calls": 224,
+      "total_ns": 38430977,
+      "max_ns": 2927318
+    },
+    "response_deposit_at": {
+      "calls": 224,
+      "total_ns": 27120864,
+      "max_ns": 902682
+    },
+    "response_loci_inclusive": {
+      "calls": 32,
+      "total_ns": 20869,
+      "max_ns": 1152
+    }
+  },
+  "comparison": {
+    "refine_read": {
+      "calls": 32,
+      "total_ns": 0,
+      "max_ns": 0
+    },
+    "release": {
+      "calls": 32,
+      "total_ns": 0,
+      "max_ns": 0
+    },
+    "resonators": {
+      "calls": 32,
+      "total_ns": 0,
+      "max_ns": 0
+    },
+    "compare_read": {
+      "calls": 32,
+      "total_ns": 173131326,
+      "max_ns": 5927833
+    },
+    "tree_transfer": {
+      "calls": 32,
+      "total_ns": 0,
+      "max_ns": 0
+    },
+    "tree_read": {
+      "calls": 32,
+      "total_ns": 1639217,
+      "max_ns": 94367
+    },
+    "holon_and_covector": {
+      "calls": 32,
+      "total_ns": 806635800,
+      "max_ns": 28201683
+    },
+    "pull_back": {
+      "calls": 32,
+      "total_ns": 116531814,
+      "max_ns": 4151604
+    },
+    "compose": {
+      "calls": 32,
+      "total_ns": 12291712,
+      "max_ns": 558356
+    },
+    "deposited": {
+      "calls": 32,
+      "total_ns": 0,
+      "max_ns": 0
+    },
+    "tree_deposit": {
+      "calls": 32,
+      "total_ns": 0,
+      "max_ns": 0
+    },
+    "normal_deposit": {
+      "calls": 32,
+      "total_ns": 0,
+      "max_ns": 0
+    },
+    "re-read": {
+      "calls": 32,
+      "total_ns": 0,
+      "max_ns": 0
+    },
+    "ingest": {
+      "calls": 32,
+      "total_ns": 0,
+      "max_ns": 0
+    }
+  },
+  "binary_sha256": "8f9a74bf36afc48f04d21ddd31d3fd2dc8b90a63a76c336aebbc2a31e0fb26fa",
+  "whole_checkpoint_equal_to_prior_cuda": true
+}

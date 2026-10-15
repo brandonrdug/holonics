@@ -1,0 +1,126 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "config_sha256": "d1c76d30e1bd1d37d907216243abb161ea7fd3520123beab02052dd5465b6d9c",
+  "source_manifest_sha256": "32af46b2ed1b92292bc175c064a351705e96f01e6319197a0d8e7a52e4ac16d4",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "ratio::canonical::",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 40123706681
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::constitution::coarsening::action::adaptive::",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 120618968
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::constitution::response::tests::",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 2034497688
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::reference::local_response::",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 2646542274
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "certified_receiving_precision",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 24253146589
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "integrated_learning_lifecycle",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 1404947488
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--example",
+        "athena_precision_stream"
+      ],
+      "exit": 0,
+      "elapsed_ns": 623040819
+    }
+  ],
+  "exit": 0,
+  "wall_ns": 71210837991,
+  "peak_child_resident_KiB": 2556528,
+  "source_unchanged": true,
+  "log_sha256": "610f92f5c2e75a29ba8380e60dc95593b3655fae73e12156e33bd612b5ae9c3b",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "reservation_bytes": 3221225472,
+  "scope": "V43 production body byte-identical; ONLY two new test fixture BigInt type annotations correct E0282 before numerical execution. First affected canonicalMap numerical/consumer validation, no sourcepolicy/precision/carry change."
+}

@@ -1,0 +1,210 @@
+{
+  "BUILD_CONFIG.json": {
+    "bytes": 769,
+    "sha256": "1970b7c83c8e63a94d2bd171cebec1d9c72b59bd44e67fa07464958f52b74ffe"
+  },
+  "BUILD_RESULT.json": {
+    "bytes": 1761,
+    "sha256": "edf4274d497d4995960e310b3375a51dae1eb75c8c13c57c1c99f938bda7e1cd"
+  },
+  "EXACT_READINGS.json": {
+    "bytes": 1542,
+    "sha256": "1593c5ce93daa521344e5addff3b89d525b120ec9276ed117489b837f60a4bb8"
+  },
+  "GPU_CONFIG.json": {
+    "bytes": 1766,
+    "sha256": "d6cd29e2791df448b030e95a2fc629a3da8bf053223c74adcf5e0985ae3d2cb4"
+  },
+  "GPU_RESULT.json": {
+    "bytes": 5325,
+    "sha256": "ea6d16db6453107e18e163cb5f956f0e9687139b25a96c70727cbd02906dfbd9"
+  },
+  "PATCH_BINDING.json": {
+    "bytes": 556,
+    "sha256": "e2a1b55ef4ef8428e4e08e99d43146dab13efe26b7c6fff6e1055520d44f059b"
+  },
+  "README.md": {
+    "bytes": 3659,
+    "sha256": "c78bfa4f45fe1547f30eaded23a4faf4e38fd6b10091f9bd84f86de146d8ae6c"
+  },
+  "SOURCE.json": {
+    "bytes": 342904,
+    "sha256": "8bbc7a61c4cabbd270b395f3ebeb3b66e8ad5c52330efa2f7d3b541877747bb4"
+  },
+  "SOURCE.patch": {
+    "bytes": 7634,
+    "sha256": "17bbbfb4589eb59bdb7f21a3c6dd6afc27e9557d132780eb6512698813069122"
+  },
+  "SOURCE_ASSOCIATION.json": {
+    "bytes": 640,
+    "sha256": "f48f22fc56c54cbb0a06afc3988e3d02277e62d9c2f014cb8a5850ceee894a2e"
+  },
+  "diagnostic/COHORT_FAULT_RESULT.json": {
+    "bytes": 10270,
+    "sha256": "dd3011bc47b2c0bc88890e055297bafb5d9f02f238894a3d45b0b9bc1cdd304a"
+  },
+  "diagnostic/COHORT_FRAME_PROLOGUES.json": {
+    "bytes": 40998,
+    "sha256": "78976e1afb69310d621866d19c90a295bd1917f7af9e6803026c9a65a4007e47"
+  },
+  "diagnostic/RECEIPT_EXTENTS_AFTER.txt": {
+    "bytes": 288,
+    "sha256": "6bc82e53641cdfbc688621466c673d60dab1f4853055ea7942faba91ec31d36c"
+  },
+  "diagnostic/RECEIPT_EXTENTS_BEFORE.txt": {
+    "bytes": 289,
+    "sha256": "8dbcf56580b8e2945fca4daceb6eb54d35781ad0151c81a18ceb7c19e2f15476"
+  },
+  "diagnostic/REPAIRED_PROLOGUES.json": {
+    "bytes": 1838,
+    "sha256": "c2c9d664796e2dd73fa4da3eaf0b8632d3a433b499ab6c80b9c31a61856f6c1a"
+  },
+  "diagnostic/STATION_FAULT_RESULT.json": {
+    "bytes": 5539,
+    "sha256": "ab7952b7947ac656a1631566a68613c9223214a8451e8db99c14edff3a6e896f"
+  },
+  "diagnostic/STATION_FRAME_PROLOGUES.json": {
+    "bytes": 4678,
+    "sha256": "335672c3dade01959789303522ee916a0a0af087738eef1c087809c924c2060e"
+  },
+  "diagnostic/STATION_V2_FAULT_RESULT.json": {
+    "bytes": 5575,
+    "sha256": "43a580266c898ad4bc833893a1f850039be27aaa38da98ed2687b584967ba85e"
+  },
+  "gpu-0.log": {
+    "bytes": 259,
+    "sha256": "a2fe8d27140951ea111ac8cdb49731cad30bc2f2f400b12b12a330d4528ebe15"
+  },
+  "gpu-1.log": {
+    "bytes": 267,
+    "sha256": "2df22ac52ea569e05b9a92e2a457637320ff2e789d50c4ba2b7ba15db489e61c"
+  },
+  "gpu-2.log": {
+    "bytes": 252,
+    "sha256": "f26ddd08537731cc6e51c3d79cec3dbc82032da59056c564d98539cb6608e09a"
+  },
+  "gpu-3.log": {
+    "bytes": 248,
+    "sha256": "20b8cd6ca7e08e14eecc44dd585e78a6ebb5607a7807904309e81e3bc59272ce"
+  },
+  "gpu-4.log": {
+    "bytes": 247,
+    "sha256": "a91af32a544aeb62343ff5448430baff88746f83d395fa4700072defc1aef799"
+  },
+  "v1/BUILD_CONFIG.json": {
+    "bytes": 661,
+    "sha256": "4f857c97adde9991e803efed1787552afa6d0f37a5a6a0a105c01a623a3b0e3c"
+  },
+  "v1/BUILD_RESULT.json": {
+    "bytes": 1651,
+    "sha256": "3bbbf5a69a5ea1b46deaafbf9c5d3777516347e003eaf52275c53245bbabaa5d"
+  },
+  "v1/GPU_CONFIG.json": {
+    "bytes": 1820,
+    "sha256": "215d56b0b50fadd694eaa08f16b35f3bab8c1a354146169fb0abc39cf900120c"
+  },
+  "v1/GPU_RESULT.json": {
+    "bytes": 4698,
+    "sha256": "6c9d34c4ac596f9c9ce037e71f7b87fc254798b5084f46347bdf4dcde72b364f"
+  },
+  "v1/SOURCE.json": {
+    "bytes": 52011,
+    "sha256": "9a58d4fbf0ffbbbe13687cd26f0dfbbd8938927cbf1a79ed34cfd12b1123d462"
+  },
+  "v1/gpu-0.log": {
+    "bytes": 252,
+    "sha256": "ee4d24fedfb8a0a7ea4af3769e78c907f407056f0c532f151ebc4b423a1b771a"
+  },
+  "v1/gpu-1.log": {
+    "bytes": 248,
+    "sha256": "7943627b3a5f464b8e081b68b17d1695242e0e45a65fd8fcdbc51ee71933d46e"
+  },
+  "v1/gpu-2.log": {
+    "bytes": 247,
+    "sha256": "01cc36c8d3c2a976a81718ff1fafaf6af84f51d374cce97744ec081c548f8d64"
+  },
+  "v1/gpu-3.log": {
+    "bytes": 427,
+    "sha256": "f536b895fed04eea52e7af0dce155c91f40661357746bb8bb83fe61c8b3b245b"
+  },
+  "v2/BUILD_CONFIG.json": {
+    "bytes": 662,
+    "sha256": "77d52dc087ed6c64a29a6241d1e738c028f90ec905d2437cf8556ee62b581b2f"
+  },
+  "v2/BUILD_RESULT.json": {
+    "bytes": 1652,
+    "sha256": "2638e38599e79f5fd122c159225db5c7dab956f8d6b6c80e100a99d8a68ddda9"
+  },
+  "v2/GPU_CONFIG.json": {
+    "bytes": 1649,
+    "sha256": "0ed5b4ce081bf79a4a9c84355f38788ec1000e5a365feaa1e3872c15dffff2a3"
+  },
+  "v2/GPU_RESULT.json": {
+    "bytes": 3226,
+    "sha256": "0d96bd049600bdc6291b5ccab9bbfdb1ff3239b8f079ddd7eaab444c595cd86e"
+  },
+  "v2/SOURCE.json": {
+    "bytes": 52011,
+    "sha256": "b5d3b9310e8a8d83a21c02f52325c945e5a8ac3818934986c6d1964e30db29b7"
+  },
+  "v2/gpu-0.log": {
+    "bytes": 252,
+    "sha256": "f903626ecc40d90195a0c75b00edbfe45c0745e03836de0b57f356accb5c0444"
+  },
+  "v2/gpu-1.log": {
+    "bytes": 248,
+    "sha256": "c90eb199200000b004de8d1a2494e683e46be92d847612066717bbc95c74757b"
+  },
+  "v2/remaining/GPU_CONFIG.json": {
+    "bytes": 1523,
+    "sha256": "01fae3d315886f0670b3cfef4798ce7b3f6033333c3f0d3950e4e8e6960fe79c"
+  },
+  "v2/remaining/GPU_RESULT.json": {
+    "bytes": 2471,
+    "sha256": "fd845a81928bea417d1408b7e3eecbc51c0832ad8ad8408669b96e71befdc65a"
+  },
+  "v2/remaining/gpu-0.log": {
+    "bytes": 427,
+    "sha256": "847ed309f1c8eeb7b56c89a4bd761962daee90af78610d23538a27f780e28c1b"
+  },
+  "v3/BUILD_CONFIG.json": {
+    "bytes": 662,
+    "sha256": "594c0cd17f7067b5ef4fb81db5c87d8fb52b404f5d7971db32de8960075e421d"
+  },
+  "v3/BUILD_RESULT.json": {
+    "bytes": 1652,
+    "sha256": "83dd6ba31beb52cbac3cc35da4a7ee43ee8788b5e8df41ede55b97819da2a9ea"
+  },
+  "v3/GPU_CONFIG.json": {
+    "bytes": 1725,
+    "sha256": "44471f5ed6f207392063bcc6063f68864d57760d2c33fd3ba5276c6652d3c616"
+  },
+  "v3/GPU_RESULT.json": {
+    "bytes": 5274,
+    "sha256": "4b8ad55372aa4ec3b8bab00069b8c4ff59a86f878ebe66d946c554857ad27a4a"
+  },
+  "v3/SOURCE.json": {
+    "bytes": 52011,
+    "sha256": "8cf60f113d0b878c239f69abe2eea4e0d4ef7f2c612b7575b03e51642cccbd3f"
+  },
+  "v3/gpu-0.log": {
+    "bytes": 259,
+    "sha256": "78d39046ef94eda531daa1cbb05e9d109e8fd742fe7e5191fc3facf4a7232d64"
+  },
+  "v3/gpu-1.log": {
+    "bytes": 267,
+    "sha256": "488b00678b5bb181abc411f71f4196c577f332d9f611cfe1d75b58d0e05835f8"
+  },
+  "v3/gpu-2.log": {
+    "bytes": 252,
+    "sha256": "80f9be3b1cf0c40f6e554f714d824ce19afa0a34237b17d0e4a4f8b3e2bd1573"
+  },
+  "v3/gpu-3.log": {
+    "bytes": 248,
+    "sha256": "7ccac60269ecf3ad1be68ca59bc247e409310c01ac72969e36247d3580cac3e2"
+  },
+  "v3/gpu-4.log": {
+    "bytes": 247,
+    "sha256": "6673b852ed5bd98af3bc739c7e4a15f10f50de89f072903b4a2785fbc5c1ed2c"
+  }
+}

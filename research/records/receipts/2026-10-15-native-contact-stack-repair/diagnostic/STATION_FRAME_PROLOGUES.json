@@ -1,0 +1,104 @@
+[
+  {
+    "frame": "#0  0x0000559143c1dc01 holonics::hnn::physical::contact::_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$::communicate_contact_realized_on::hb57629de72166f28",
+    "prologue": [
+      "",
+      " 1c27bf0:\tmov    %rsp,%r11",
+      " 1c27bf3:\tsub    $0x4e000,%r11",
+      " 1c27bfa:\tsub    $0x1000,%rsp",
+      " 1c27c01:\tmovq   $0x0,(%rsp)",
+      " 1c27c09:\tcmp    %r11,%rsp",
+      " 1c27c0c:\tjne    1c27bfa <_ZN8holonics3hnn8physical7contact59_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$31communicate_contact_realized_on17hb57629de72166f28E+0xa>",
+      " 1c27c0e:\tsub    $0x2d8,%rsp",
+      " 1c27c15:\tmov    %r8,0x628(%rsp)",
+      " 1c27c1d:\tmov    %rcx,0x610(%rsp)",
+      " 1c27c25:\tmov    %rdx,%rax",
+      " 1c27c28:\tmov    0x610(%rsp),%rdx"
+    ]
+  },
+  {
+    "frame": "#1  0x0000559143c1b7a3 holonics::hnn::physical::contact::_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$::communicate_contact_on::h25878631ff3a1b97",
+    "prologue": [
+      "",
+      " 1c25770:\tsub    $0x28,%rsp",
+      " 1c25774:\tmov    %r9b,%al",
+      " 1c25777:\tmov    %rdi,%r9",
+      " 1c2577a:\tmov    %r9,0x20(%rsp)",
+      " 1c2577f:\tmov    0x30(%rsp),%r10",
+      " 1c25784:\tmov    %rsp,%r9",
+      " 1c25787:\tmov    %r10,(%r9)",
+      " 1c2578a:\tmovq   $0x0,0x8(%r9)",
+      " 1c25792:\tmovzbl %al,%r9d",
+      " 1c25796:\tand    $0x1,%r9d",
+      " 1c2579a:\tmov    0x1c889f(%rip),%rax        # 1dee040 <_DYNAMIC+0x4278>"
+    ]
+  },
+  {
+    "frame": "#2  0x0000559143c1da72 holonics::hnn::physical::contact::_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$::receive_recorded_contact_blind::hc264d26f59d8cc51",
+    "prologue": [
+      "",
+      " 1c27940:\tmov    %rsp,%r11",
+      " 1c27943:\tsub    $0x4b000,%r11",
+      " 1c2794a:\tsub    $0x1000,%rsp",
+      " 1c27951:\tmovq   $0x0,(%rsp)",
+      " 1c27959:\tcmp    %r11,%rsp",
+      " 1c2795c:\tjne    1c2794a <_ZN8holonics3hnn8physical7contact59_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$30receive_recorded_contact_blind17hc264d26f59d8cc51E+0xa>",
+      " 1c2795e:\tsub    $0xf68,%rsp",
+      " 1c27965:\tmov    %r9,0x8(%rsp)",
+      " 1c2796a:\tmov    %r8,0x10(%rsp)",
+      " 1c2796f:\tmov    %rcx,0x38(%rsp)",
+      " 1c27974:\tmov    %rdx,%rax"
+    ]
+  },
+  {
+    "frame": "#3  0x0000559142c53e67 holonics_cuda::hnn::conditional_columns::native_tests::cohort::stations::fixture::mounted_with_observer::h237d2a6e0b38276a",
+    "prologue": [
+      "",
+      "  c5ce30:\tmov    %rsp,%r11",
+      "  c5ce33:\tsub    $0xe000,%r11",
+      "  c5ce3a:\tsub    $0x1000,%rsp",
+      "  c5ce41:\tmovq   $0x0,(%rsp)",
+      "  c5ce49:\tcmp    %r11,%rsp",
+      "  c5ce4c:\tjne    c5ce3a <_ZN13holonics_cuda3hnn19conditional_columns12native_tests6cohort8stations7fixture21mounted_with_observer17h237d2a6e0b38276aE+0xa>",
+      "  c5ce4e:\tsub    $0x1e8,%rsp",
+      "  c5ce55:\tmov    %r9,0x268(%rsp)",
+      "  c5ce5d:\tmov    %r8,0x270(%rsp)",
+      "  c5ce65:\tmov    %rcx,0x2a8(%rsp)",
+      "  c5ce6d:\tmov    %rdx,0x278(%rsp)"
+    ]
+  },
+  {
+    "frame": "#4  0x0000559142c579b2 holonics_cuda::hnn::conditional_columns::native_tests::cohort::stations::fixture::mounted::hdf6452b89674957c",
+    "prologue": [
+      "",
+      "  c61990:\tsub    $0x18,%rsp",
+      "  c61994:\tmov    %rdi,%rax",
+      "  c61997:\tmov    %rax,0x10(%rsp)",
+      "  c6199c:\tmov    0x20(%rsp),%rax",
+      "  c619a1:\tmov    %rax,(%rsp)",
+      "  c619a5:\tmovl   $0x1,0x8(%rsp)",
+      "  c619ad:\tcall   c5ce30 <_ZN13holonics_cuda3hnn19conditional_columns12native_tests6cohort8stations7fixture21mounted_with_observer17h237d2a6e0b38276aE>",
+      "  c619b2:\tmov    0x10(%rsp),%rax",
+      "  c619b7:\tadd    $0x18,%rsp",
+      "  c619bb:\tret",
+      ""
+    ]
+  },
+  {
+    "frame": "#5  0x0000559142c021b6 holonics_cuda::hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_observes_each_actual_clock_and_continues::h061547c0a2dea56e",
+    "prologue": [
+      "",
+      "  c0bae0:\tmov    %rsp,%r11",
+      "  c0bae3:\tsub    $0x165000,%r11",
+      "  c0baea:\tsub    $0x1000,%rsp",
+      "  c0baf1:\tmovq   $0x0,(%rsp)",
+      "  c0baf9:\tcmp    %r11,%rsp",
+      "  c0bafc:\tjne    c0baea <_ZN13holonics_cuda3hnn19conditional_columns12native_tests6cohort8stations75gpu_native_physical_station_cohort_observes_each_actual_clock_and_continues17h061547c0a2dea56eE+0xa>",
+      "  c0bafe:\tsub    $0xa88,%rsp",
+      "  c0bb05:\tmovb   $0x0,0x165297(%rsp)",
+      "  c0bb0d:\tmovb   $0x0,0x165296(%rsp)",
+      "  c0bb15:\tmovb   $0x0,0x165295(%rsp)",
+      "  c0bb1d:\tmovb   $0x0,0x165294(%rsp)"
+    ]
+  }
+]

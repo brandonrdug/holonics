@@ -1,6 +1,33 @@
 use super::*;
 
 #[test]
+fn wide_exact_map_addition_keeps_the_original_quotient_remainder_and_stroke() {
+    let mesh = Lattice::new(4);
+    for sign in [-1, 1] {
+      for update_denominator in [37, 5] {
+        let mut normal = law(mesh);
+        let denominator = (BigInt::one() << 4096usize) + 43;
+        let previous = Rat::new(BigInt::from(sign), denominator);
+        normal.map_carry.0.insert(0, previous.clone());
+        let update = rat(sign, update_denominator);
+        let expected = mesh.div_rem(&(&update + &previous));
+        let mut entries = normal.map.entries().to_vec();
+        let mut updates = vec![Rat::zero(); entries.len()]; updates[0] = update.clone();
+        let mut stroke = BudgetedCarry::new(mesh, 17);
+        deposit_map(&mut normal.map_carry, &mut stroke, normal.map_codec,
+            &mut entries, &updates).unwrap();
+        assert_eq!(entries[0], Rat::new(expected.0.clone(), mesh.scale()));
+        assert_eq!(normal.map_carry.at(0).numer(), expected.1.numer());
+        assert_eq!(normal.map_carry.at(0).denom(), expected.1.denom());
+        assert_eq!(stroke.staged[&(Carrier::Map, 0)], (Rat::zero(), expected.0));
+        assert_eq!(&entries[0] + normal.map_carry.at(0), &update + previous);
+        assert!(stroke.released().is_empty());
+        assert_eq!(stroke.clock(), 17);
+      }
+    }
+}
+
+#[test]
 fn native_map_start_keeps_current_point_then_retains_and_lands_actual_tiny_stroke() {
     for sign in [-1, 1] {
         let mesh = Lattice::new(4);

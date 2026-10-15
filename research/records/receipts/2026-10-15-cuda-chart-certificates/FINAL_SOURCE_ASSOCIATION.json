@@ -1,0 +1,42 @@
+{
+  "base": "implementation-v3",
+  "changes": {
+    "crates/holonics/src/hnn/constitution.rs": {
+      "before": "00bb6fce91c508d30a8381812fac10ae4f29d97e7d603aa49e11ecd80f92c2e2",
+      "after": "8a16d906738da089ce93d8e5ad51be6fc867d55f6b1d872891654212a40b8a88"
+    },
+    "crates/holonics/src/hnn/constitution/chart_precision.rs": {
+      "before": "4ba73112567fa647a2777a6cb193c4f446fa8474860c0e5c521505e182933c63",
+      "after": "07be18f96e423940fac64dbe9a0d8fd20fa6a1fd7ce3e7f194ca70e3f5350d6b"
+    },
+    "crates/holonics/src/hnn/constitution/response/realization.rs": {
+      "before": "b4bde39791efbf70b7cddb06ab5898f65613c6583d700f3892878aeb36cd1062",
+      "after": "d232c82778f9bc302e1f6df776fd2d018f9fe53867bcef95d6f3876018c2d42c"
+    },
+    "crates/holonics/src/hnn/constitution/gram_frame_tests.rs": {
+      "before": "3e5aefe3c4217231737987e7644145982f342562ebe5c96de4a5cb42ac6ae052",
+      "after": "42f6d833c71fed3e7f92ccddd677f7c5933c2ec66070589939a1f7879bd7bcd2"
+    },
+    "crates/holonics-cuda/src/hnn/learner.rs": {
+      "before": "c653fe25ae793a2190f1cff55d0e88843ffe68b05faa67509fe25bb8dbf2ec90",
+      "after": "a7c1939f6c9ed05705dd47e728e514ed82c26acdab3eb5a382d659b985f810b9"
+    },
+    "crates/holonics-cuda/src/hnn/learner/chart.rs": {
+      "before": "e6e4e20c41cdedca5cdc6a16347e288dda3f63fb52445d871fb3cc61be32b616",
+      "after": "c5745145fab11d083de2a3accd3f3b9800557badf38e78e3a8b437b93527d25d"
+    },
+    "crates/holonics-cuda/src/hnn/learner/tests.rs": {
+      "before": "77917209eed5cbbb45d8e4b3e297eeba7022164643b86876563a75137a7d207f",
+      "after": "e3ccc65b16c26336264641041696389bc99338b3ddd90c979baf1ec0a3cf9217"
+    },
+    "crates/holonics-cuda/kernels/learner_gram.cuh": {
+      "before": "d6fff949e0adee589feedf730f074aa48c642c1564f8e5a6c17ce3662a4e04c8",
+      "after": "9446364399800890d6a25d2685152a9a2eaacf8665a1937ac12f621e613b200f"
+    },
+    "crates/holonics-cuda/examples/athena_precision_stream_gram_profile.rs": {
+      "before": "cf186f649121b6302f4fd11c1b5dee6f1691e69b6695a16bf24e7e915f95e9e4",
+      "after": "75f6bae9d9242027527d2720ed2ac369e919c1fe629c07263da32349291d4406"
+    }
+  },
+  "reason": "V3actualGPUQHcostlongerthantheCPUand23MBtraffic. Newexactnormreductionreturnsonenumeratorpergrid; nativefirstselect+independentfullPcheck. Reuseonecapacityworkspacewithcurrentprefixonly; meteredcapacityisnotmodelprecision. Samefixedguards; no32readretry."
+}

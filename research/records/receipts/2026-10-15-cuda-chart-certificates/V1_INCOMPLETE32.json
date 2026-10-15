@@ -1,0 +1,129 @@
+{
+  "complete": false,
+  "arms": [
+    {
+      "backend": "host",
+      "exit": -9,
+      "wall_ns": 9668542822,
+      "stop": "per_unit_projection",
+      "peak_child_KiB": 32080,
+      "phases": {
+        "refine": {
+          "calls": 12,
+          "total_ns": 216509994,
+          "max_ns": 19071526
+        },
+        "actual_return_ACK": {
+          "calls": 12,
+          "total_ns": 3439868,
+          "max_ns": 322684
+        },
+        "compare_actual": {
+          "calls": 12,
+          "total_ns": 1544715117,
+          "max_ns": 137222978
+        },
+        "respond_locally": {
+          "calls": 12,
+          "total_ns": 7416081208,
+          "max_ns": 1089521060
+        }
+      },
+      "arithmetic": {
+        "chart": {
+          "calls": 48,
+          "inclusive_ns": 194248866,
+          "device_sums": {},
+          "device_max": {}
+        },
+        "gram": {
+          "calls": 48,
+          "inclusive_ns": 644306338,
+          "device_sums": {},
+          "device_max": {}
+        }
+      },
+      "begin": {
+        "setup_ns": 20
+      },
+      "end": {},
+      "units": [
+        {
+          "unit": 8194,
+          "native_and_observer_ns": 341367331,
+          "checkpoint_output_ns": 18362368,
+          "inclusive_unit_ns": 359729699
+        },
+        {
+          "unit": 8195,
+          "native_and_observer_ns": 563382067,
+          "checkpoint_output_ns": 22181496,
+          "inclusive_unit_ns": 585563563
+        },
+        {
+          "unit": 8196,
+          "native_and_observer_ns": 518858105,
+          "checkpoint_output_ns": 22807237,
+          "inclusive_unit_ns": 541665342
+        },
+        {
+          "unit": 8197,
+          "native_and_observer_ns": 577022130,
+          "checkpoint_output_ns": 24479046,
+          "inclusive_unit_ns": 601501176
+        },
+        {
+          "unit": 8198,
+          "native_and_observer_ns": 637473245,
+          "checkpoint_output_ns": 25363632,
+          "inclusive_unit_ns": 662836877
+        },
+        {
+          "unit": 8199,
+          "native_and_observer_ns": 660436518,
+          "checkpoint_output_ns": 26961513,
+          "inclusive_unit_ns": 687398031
+        },
+        {
+          "unit": 8200,
+          "native_and_observer_ns": 766267420,
+          "checkpoint_output_ns": 28608156,
+          "inclusive_unit_ns": 794875576
+        },
+        {
+          "unit": 8201,
+          "native_and_observer_ns": 845244893,
+          "checkpoint_output_ns": 29697484,
+          "inclusive_unit_ns": 874942377
+        },
+        {
+          "unit": 8202,
+          "native_and_observer_ns": 959914611,
+          "checkpoint_output_ns": 31350959,
+          "inclusive_unit_ns": 991265570
+        },
+        {
+          "unit": 8203,
+          "native_and_observer_ns": 1026712180,
+          "checkpoint_output_ns": 33239955,
+          "inclusive_unit_ns": 1059952135
+        },
+        {
+          "unit": 8204,
+          "native_and_observer_ns": 1046612161,
+          "checkpoint_output_ns": 35144049,
+          "inclusive_unit_ns": 1081756210
+        },
+        {
+          "unit": 8205,
+          "native_and_observer_ns": 1244750040,
+          "checkpoint_output_ns": 36176542,
+          "inclusive_unit_ns": 1280926582
+        }
+      ]
+    }
+  ],
+  "whole_checkpoint_byte_equal": false,
+  "output_readings_byte_equal": false,
+  "timing_scope": "Whole command includes one Card setup/destruction across all32 updates and all transfers/synchronization/checkpoints/output; parsing excluded. One ordered pair, no statistical crossover claim."
+}

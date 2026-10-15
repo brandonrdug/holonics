@@ -1,0 +1,19 @@
+{
+  "baseline_source_manifest_sha256": "015c7c66024dede4f96b64db11bd34df53c4b432cd24b97e6bf727e7c002d247",
+  "candidate_source_manifest_sha256": "7ed9d6eebb783e8d1ec31c50c958514f456b84f8ccbd762063732271e3f64f2f",
+  "changed_paths": [
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs",
+    "crates/holonics/src/ratio/canonical.rs",
+    "crates/holonics/src/ratio/mod.rs"
+  ],
+  "native_helper_patch_sha256": "0eb1f67be4380542d8b3576577a5c5da7d13df172f08e07d191e1f6f50129dfd",
+  "native_helper_body_sha256": "e5de4de2305cca7537c82c3b55d7d3e0202b089ef9a4f9da7dff9e0b20b4980e",
+  "native_helper_body_exact": true,
+  "private_clock_seam": "Only let value=update+previous changes to add_canonical(update,&previous); same private before/after map_carry_add timers. Other three native helper hunks exact; no V39/main87 changes adopted.",
+  "vendor_unchanged": true,
+  "checkpoint_input_sha256": "cbc6608500a54db5bf2b23abae879519b356ce7d2686506ee8c25d2208ea66ec",
+  "retained_baseline_checkpoint_sha256": "d2c39dbe71fe31be96f5e5e8d7ae8931e321ecfc6824b95ba7c2a6b51d7fbc0a",
+  "gcd_counter_scope": "Original BigUint GCD hooks are unchanged. New helper calls existing ratio::gcd Euclid, outside those hooks: compare wall/map_carry_add/response directly; reduced hook totals alone are not speed evidence.",
+  "scope": "One controlled sameV4+ONLYnativeV44 helper candidate8322to8323; no baseline or GPU rerun; whole exact checkpoint/output bytes must match retained baseline."
+}

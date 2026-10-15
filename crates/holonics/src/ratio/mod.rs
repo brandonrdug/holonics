@@ -27,6 +27,7 @@ use num_bigint::BigInt;
 use num_rational::BigRational;
 
 pub mod algebraic;
+mod canonical;
 pub mod disk;
 pub mod exponentiated;
 pub mod gaussian;
@@ -42,6 +43,7 @@ pub mod work;
 pub use gaussian::{GaussianError, GaussianRat};
 pub use log_ratio::LogRatio;
 pub use presentation::Presentation;
+pub(crate) use canonical::add_canonical;
 
 /// The exact rational: a ratio of two integers in lowest terms.
 pub type Rat = BigRational;

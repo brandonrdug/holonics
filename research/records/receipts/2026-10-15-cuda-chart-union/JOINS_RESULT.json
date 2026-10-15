@@ -1,0 +1,32 @@
+{
+  "complete": false,
+  "events": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::constitution::consolidation::",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 124,
+      "wall_ns": 17816767137,
+      "peak_child_KiB": 266852,
+      "expected_passes": 18,
+      "actual_expected_count": false,
+      "log_sha256": "d940b90c2170c2045d80f90cbbcc7423341d5b0e5269fb27b458a446d03a13e9",
+      "known_unit_upper_ns": 146086252
+    }
+  ],
+  "wall_ns": 17817872806,
+  "peak_child_KiB": 266852,
+  "completed_before_original_conservative_deadline": false,
+  "fixed_original_cpu_guard_seconds": 240,
+  "no_guard_raise": true,
+  "scope": "Sequential remaining affected physical/codec joins in identical cached target after Gate; original deadline anchored before main run, not reset."
+}

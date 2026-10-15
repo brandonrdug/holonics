@@ -1,0 +1,51 @@
+{
+  "status": "Additional explicitly requested cached codec filters, read after main validator launch. Original main PLAN/projection remains frozen; no guard raise.",
+  "request_message": "59e973e9d4f349e8940fbbae11d4864d",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::constitution::consolidation::",
+      "--",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::reference::consolidation::",
+      "--",
+      "--test-threads=2"
+    ]
+  ],
+  "expected_passes": [
+    18,
+    11
+  ],
+  "known_measured_maxima_ns": [
+    146086252,
+    3257010154
+  ],
+  "additional_projection_ns": 3403096406,
+  "combined_projection_ns": 228650334670,
+  "fixed_original_guard_seconds": 240,
+  "conservative_deadline_unix_ns": 1792043328443193713,
+  "deadline_anchor": "ADMISSION.json was written before main validator launch; this earlier wall-clock anchor enforces completion within original240s, no reset of deadline.",
+  "reservation_bytes": 4294967296,
+  "affinity": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "reuse": "Same immutable source/target as main job; sequential after Gate exits; no competing build."
+}

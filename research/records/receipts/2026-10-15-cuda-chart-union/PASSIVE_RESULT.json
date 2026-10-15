@@ -1,0 +1,13 @@
+{
+  "complete": true,
+  "exit": 0,
+  "wall_ns": 1641290393,
+  "peak_child_KiB": 50988,
+  "binary_sha256": "3005d9eb425aeeaf66a2775645b1586cd1c476629897496190de85b5b4507d03",
+  "binary_unchanged": true,
+  "one_actual_test": true,
+  "log_sha256": "02b364882c3c9e5bc3a960d75772c31309f77c7bc7bcce6fe8f6547be861f1eb",
+  "projection_ns": 34122376987,
+  "fixed_deadline_seconds": 35,
+  "scope": "First explicit run of existing public ignored passive-publication/cold-future fixture on this union. Default mode group passed6 and deliberately ignored this1. Direct source-bound mode test binary, no Cargo rebuild/Gate/performance/primary run. Initial35s guard derives from measured34122376987ns, not an increased prior deadline. Original240s process receipt and late wrapper timeout stay unchanged; this is a separate bounded functional read, no claim that whole admitted wall elapsed fits240s."
+}

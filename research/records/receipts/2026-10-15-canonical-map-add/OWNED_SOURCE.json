@@ -1,0 +1,6 @@
+{
+  "crates/holonics/src/ratio/mod.rs": "834cdb3a24162aea33a7597807692e9ddc759f422d4602135e00b899511a4b4b",
+  "crates/holonics/src/ratio/canonical.rs": "e5de4de2305cca7537c82c3b55d7d3e0202b089ef9a4f9da7dff9e0b20b4980e",
+  "crates/holonics/src/hnn/constitution/coarsening/action.rs": "0b1d7e801a631983b7eff290c87f42866ee6369575168083d9f96b0f6fba49f4",
+  "crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs": "a06ae5e18ebfa651bcdec9ed57ae6246819786bcc2f10faadeb0181d0a9d81f3"
+}

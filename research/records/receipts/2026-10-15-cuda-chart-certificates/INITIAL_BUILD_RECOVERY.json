@@ -1,0 +1,11 @@
+{
+  "exit": 0,
+  "source_changed": [],
+  "binary_sha256": "8f9a74bf36afc48f04d21ddd31d3fd2dc8b90a63a76c336aebbc2a31e0fb26fa",
+  "recovered": true,
+  "metering_complete": false,
+  "compiler_finished_report": "1m45s",
+  "wall_ns": null,
+  "peak_child_KiB": null,
+  "wrapper": "Detached wrapper ended before publishing its timing receipt; compiler-finished success and exact binary/source recovered. No measured build cost claim."
+}

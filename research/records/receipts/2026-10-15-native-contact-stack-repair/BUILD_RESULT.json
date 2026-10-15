@@ -1,0 +1,67 @@
+{
+  "config": {
+    "threads": 2,
+    "affinity": [
+      12,
+      13
+    ],
+    "reservation_bytes": 8589934592,
+    "available_bytes": 10695852032,
+    "fixed_deadline_seconds": 180,
+    "projection": "FINAL NEW JOIN: approved adaptive sourceea3e968c plus same profiling example plus only checked contact receipt/frame repair. Prior repair compile30786036369ns + Gate84510160809ns; fixed180s cold isolated-target bound. Native focused controls are not repeated; required Gate and affected physical cohort only. No model replay or performance rerun.",
+    "commands": [
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics-cuda",
+        "--lib",
+        "--no-run",
+        "--message-format=json"
+      ],
+      [
+        "bash",
+        "tools/gate.sh"
+      ]
+    ]
+  },
+  "events": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics-cuda",
+        "--lib",
+        "--no-run",
+        "--message-format=json"
+      ],
+      "exit": 0,
+      "wall_ns": 30715190927,
+      "log_sha256": "6bf2cef0faa6666c9a44fdb121f9cf63e4adfd5694cec6656833d100cb41e429"
+    },
+    {
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ],
+      "exit": 0,
+      "wall_ns": 83488073768,
+      "log_sha256": "832f2c33a6b3ed43de5882c5b1fb09919f2605fb9de5e65ee0ca176ac4faa1fe"
+    }
+  ],
+  "wall_ns": 114259932417,
+  "peak_children_KiB": 1843160,
+  "source_changed": [],
+  "binaries": [
+    {
+      "path": "$CANONICAL/.local/cuda-learner-profile-20261015/stack-adaptive-v4/cohort-and-gram-controls",
+      "bytes": 49038680,
+      "sha256": "23c92e2a882428ff8959b5f3389d94ddb43785fb3380ee73b271c6d1f6c8cf30"
+    }
+  ]
+}

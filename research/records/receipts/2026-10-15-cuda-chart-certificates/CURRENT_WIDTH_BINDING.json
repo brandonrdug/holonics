@@ -1,0 +1,9 @@
+{
+  "original_num_bigint_version": "0.4.8",
+  "original_biguint_source_sha256": "b2a37538d35c0e7683ce3d311109a7dd59cf498635855598c42b2267c0ce5384",
+  "original_gcd_body_sha256": "0ef4a277d5f19f1f0160a5fb5be6bc93e940501b36c86fe77b9be239bb560404",
+  "original_algorithm_body_present_exactly": true,
+  "original_bigint_file_unchanged": true,
+  "instrumented_manifest_sha256": "015c7c66024dede4f96b64db11bd34df53c4b432cd24b97e6bf727e7c002d247",
+  "scope": "Private timing-only dependency patch; no production Cargo.toml/Cargo.lock/dependency edit. GCD timing covers concrete BigUint calls including lcm. No operand values or checkpoint/output/log payload copied."
+}

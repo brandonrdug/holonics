@@ -1,0 +1,28 @@
+{
+  "tests": [
+    "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_publishes_supplied_free_and_reused_current_together",
+    "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_refusal_publishes_no_member_and_invalidates_all",
+    "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_rebuilds_when_only_a_shared_member_law_changes",
+    "hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_observes_each_actual_clock_and_continues",
+    "hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_noscore_and_malformed_images_keep_the_native_law",
+    "hnn::learner::tests::gpu_contemporary_gram_and_runtime_precision_are_exact",
+    "hnn::port_tests::gpu_local_response_gram_keeps_the_next_material_and_carry_exact"
+  ],
+  "binary": {
+    "path": "$CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v1/cohort-and-gram-controls",
+    "bytes": 48968088,
+    "sha256": "7de84fdd030f43f0d6c6db1135008082298f94429349b5c6991b1e87af561f66"
+  },
+  "threads": 1,
+  "reservation_bytes": 1073741824,
+  "memory_basis": "Prior same-device exact-test max303852KiB, accepted grouped peak224580KiB; one process at a time.1GiB measured reservation, no AS cap on CUDA virtual reservations.",
+  "fixed_deadline_seconds": 36,
+  "per_test_upper_ns": 5022024080,
+  "projection_upper_ns": 35154168560,
+  "projection": "Seven affected existing exact tests, initial upper5022024080ns from accepted physical-member device control. Five cohort/station cases exercise the separated observed and blind paths/refusals; two Gram controls exercise changed meters/storage growth-shrink. No full suite or real learner.",
+  "rust_min_stack": null,
+  "rlimit_stack": [
+    8388608,
+    -1
+  ]
+}

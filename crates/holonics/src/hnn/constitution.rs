@@ -1652,6 +1652,18 @@ fn certified(
     if block.len() != extent || gram.len() != extent {
         return None;
     }
+    let products = (0..extent).into_par_iter().map(|at| {
+        let (i,j) = (at / s, at % s);
+        (0..s).map(|k| &block[i*s+k] * &gram[k*s+j]).sum()
+    }).collect::<Vec<BigInt>>();
+    certified_product(block, gram, s, shift, &products)
+}
+
+// Same exact P, norm and conservative native workspace, from a realized QH.
+fn certified_product(block: &[BigInt], gram: &[BigInt], s: usize, shift: u32,
+    products: &[BigInt]) -> Option<(Vec<BigInt>, Rat, u64)> {
+    let extent = s.checked_mul(s)?;
+    if block.len() != extent || gram.len() != extent || products.len() != extent { return None; }
     let one = BigInt::one() << shift as usize;
     let rows: Vec<(Vec<BigInt>, BigInt)> = (0..s)
         .into_par_iter()
@@ -1659,13 +1671,7 @@ fn certified(
             let mut row = Vec::with_capacity(s);
             let mut sum = BigInt::zero();
             for j in 0..s {
-                let mut product = BigInt::zero();
-                for k in 0..s {
-                    let q = &block[i * s + k];
-                    if !q.is_zero() && !gram[k * s + j].is_zero() {
-                        product += &gram[k * s + j] * q;
-                    }
-                }
+                let product = &products[i * s + j];
                 let value = if i == j { &one - product } else { -product };
                 sum += value.abs();
                 row.push(value);
@@ -1679,6 +1685,12 @@ fn certified(
         widest = widest.max(sum);
         residual.extend(row);
     }
+    Some((residual, Rat::new(widest, one), certificate_workspace(block,gram,s,shift)))
+}
+
+fn certificate_workspace(block: &[BigInt], gram: &[BigInt], s: usize, shift: u32) -> u64 {
+    let extent=s*s;
+    let one=BigInt::one()<<shift as usize;
     let q_bits = block.iter().map(integer_payload_bits).max().unwrap_or(2);
     let g_bits = gram.iter().map(integer_payload_bits).max().unwrap_or(2);
     let add_bits = u64::from(ceil_log2(s as u128));
@@ -1688,10 +1700,9 @@ fn certified(
     let inputs: u64 = gram.iter().map(integer_payload_bits).sum::<u64>()
         + block.iter().map(integer_payload_bits).sum::<u64>()
         + integer_payload_bits(&one);
-    let workspace = inputs + extent as u64 * residual_width
+     inputs + extent as u64 * (residual_width + product_bits)
         + s as u64 * (4 * product_bits + 3 * residual_width + 3 * row_sum_bits)
-        + 2 * row_sum_bits;
-    Some((residual, Rat::new(widest, one), workspace))
+        + 2 * row_sum_bits
 }
 
 /// **One rounded Newton–Schulz refinement, left form** (Lean `nsStep`, `newton_schulz_left`,
@@ -1958,12 +1969,19 @@ impl SolvedChart {
     /// `features` the returns `(w, f)` that reached the locus, in the integral chart. Refused past
     /// a non-dyadic Gram or when refinement does not reach `δ_ℓ` within the rule's count. Host
     /// encoded integer limbs and their exact payload bits do not change the decoded lattice.
+    #[cfg(test)]
     fn deposited(
         &self,
         gram: &[Vec<Rat>],
         features: &[(&Rat, &Chart)],
         rule: &ChartRule,
     ) -> Result<(Self, Refinement), HnnError> {
+        self.deposited_realized(gram, features, rule, &mut response::realization::HostLocalResponseArithmetic)
+    }
+
+    fn deposited_realized(&self, gram: &[Vec<Rat>], features: &[(&Rat, &Chart)], rule: &ChartRule,
+        arithmetic: &mut dyn response::realization::LocalResponseArithmetic)
+        -> Result<(Self, Refinement), HnnError> {
         rule.admit_gram_margin(gram)?;
         let n = gram.len();
         let carried = GramBlock::of(gram, &self.prior())?;
@@ -1976,7 +1994,7 @@ impl SolvedChart {
                 precision: ChartPrecisionReading::default(),
             }));
         }
-        chart_precision::prepare(self, carried, self.scale, n, rule, |exponent| {
+        chart_precision::prepare_realized(self, carried, self.scale, n, rule, arithmetic, |exponent| {
             // Every precision attempt uses the SAME original returns, not an applied update.
             let features: Vec<(&Rat, Vec<BigInt>)> = features.iter()
                 .map(|(weight, (values, denominator))| {
@@ -2663,6 +2681,12 @@ impl NormalLaw {
         rule: &ChartRule,
         at: &mut BudgetedCarry,
     ) -> Result<Option<PreparedStep>, HnnError> {
+        self.prepare_realized(samples, rule, at, &mut response::realization::HostLocalResponseArithmetic)
+    }
+
+    fn prepare_realized(&self, samples: &[Sample], rule: &ChartRule, at: &mut BudgetedCarry,
+        arithmetic: &mut dyn response::realization::LocalResponseArithmetic)
+        -> Result<Option<PreparedStep>, HnnError> {
         let (m, n) = (self.map.rows(), self.map.columns());
         for sample in samples {
             if sample.feature.len() != n || sample.covector.len() != m {
@@ -2718,7 +2742,7 @@ impl NormalLaw {
             .iter()
             .map(|(sample, feature)| (&sample.weight, feature))
             .collect();
-        let (chart, mut refinement) = self.chart.deposited(&law.gram, &features, rule)?;
+        let (chart, mut refinement) = self.chart.deposited_realized(&law.gram, &features, rule, arithmetic)?;
         let chart = match &self.symmetry {
             Some(symmetry) => {
                 let (chart, bits, workspace) = chart.symmetrized(&law.gram, symmetry, rule)?;
@@ -10343,9 +10367,17 @@ impl Constitution {
         &self,
         locus: Locus,
         steps: &[(usize, LocusStep<'_>)],
-        mut material: Option<&mut LocusMaterial<'_>>,
+        material: Option<&mut LocusMaterial<'_>>,
         carries: &mut Carries,
     ) -> Result<Prepared, (usize, HnnError)> {
+        self.prepare_at_realized(locus, steps, material, carries,
+            &mut response::realization::HostLocalResponseArithmetic)
+    }
+
+    fn prepare_at_realized(&self, locus: Locus, steps: &[(usize, LocusStep<'_>)],
+        mut material: Option<&mut LocusMaterial<'_>>, carries: &mut Carries,
+        arithmetic: &mut dyn response::realization::LocalResponseArithmetic)
+        -> Result<Prepared, (usize, HnnError)> {
         let mut prepared = Prepared {
             stroke: None,
             linear: None,
@@ -10386,7 +10418,7 @@ impl Constitution {
                         prepared.terms = Some(prequential_terms(&step.samples, law.map()));
                     }
                     let samples = metric.as_deref().unwrap_or(&step.samples[..]);
-                    let mut step_prepared = law.prepare(samples, &rule, at).map_err(refused)?;
+                    let mut step_prepared = law.prepare_realized(samples, &rule, at, arithmetic).map_err(refused)?;
                     if let (Some(_), Some(prepared_step)) = (&metric, step_prepared.as_mut()) {
                         if let Some((moves, oscillation, alignment)) =
                             receiving_fisher_face(&step.samples, &prepared_step.unit.to_rows())

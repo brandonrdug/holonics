@@ -1,0 +1,48 @@
+{
+  "config": {
+    "tests": [
+      "hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_observes_each_actual_clock_and_continues",
+      "hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_noscore_and_malformed_images_keep_the_native_law",
+      "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_rebuilds_when_only_a_shared_member_law_changes"
+    ],
+    "binary": {
+      "path": "$CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v2/cohort-and-gram-controls",
+      "bytes": 48970272,
+      "sha256": "8cb65acf46243b949df2b7c0c6da7e3db816ceb782f072630a6025ef636c6687"
+    },
+    "threads": 1,
+    "reservation_bytes": 1073741824,
+    "memory_basis": "Prior same-device exact-test max303852KiB, accepted grouped peak224580KiB; one process at a time.1GiB measured reservation, no AS cap on CUDA virtual reservations.",
+    "fixed_deadline_seconds": 16,
+    "per_test_upper_ns": 5216961032,
+    "projection_upper_ns": 15650883096,
+    "projection": "NEW DECLARED READ: only three unattempted tail cases, station failure first. The prior five-case run stopped after two PASS because second5216961032ns exceeded its5022024080ns forecast. That incomplete run is preserved and neither completed case is repeated. Largest actual prelaunch same-source complete case5216961032ns times3, fixed16s (less than prior26s), no raised old workload deadline. No compiler/full suite/learner.",
+    "rust_min_stack": null,
+    "rlimit_stack": [
+      8388608,
+      -1
+    ]
+  },
+  "events": [
+    {
+      "test": "hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_observes_each_actual_clock_and_continues",
+      "command": [
+        "$CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v2/cohort-and-gram-controls",
+        "hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_observes_each_actual_clock_and_continues",
+        "--exact",
+        "--ignored",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": -6,
+      "wall_ns": 951837711,
+      "log_sha256": "847ed309f1c8eeb7b56c89a4bd761962daee90af78610d23538a27f780e28c1b"
+    }
+  ],
+  "complete": false,
+  "wall_ns": 951986168,
+  "peak_children_KiB": 124300,
+  "started_utc": "2026-10-15T03:47:45.329812+00:00",
+  "ended_utc": "2026-10-15T03:47:46.281803+00:00",
+  "binary_unchanged": true
+}

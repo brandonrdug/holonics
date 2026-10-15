@@ -1,0 +1,10 @@
+ContactCommunication bytes=76240
+ContactPublication bytes=30016
+HeldContactPublication bytes=13496
+RecordedContactBlindReception bytes=5504
+HeldContactComparison bytes=24624
+Landing bytes=16240
+ContinuationReceipt bytes=1344
+PhysicalReceiver bytes=15152
+Word bytes=5072
+HnnError bytes=192

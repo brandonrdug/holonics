@@ -711,3 +711,6 @@ Held then1111, rawbytes[]/unresolved bits1111, no wholeUTF8/useful or globalMAP 
 - [A started receiving codec keeps its confidence and normalized face](2026-10-15_A_STARTED_RECEIVING_CODEC_KEEPS_ITS_CONFIDENCE_AND_NORMALIZED_FACE.md): consuming installed-codec confidence transport and shared-denominator upper enclosure; exact V39/V40 scope.
 
 - [The absent passive mode publishes after its own finite comparison](2026-10-15_THE_ABSENT_PASSIVE_MODE_PUBLISHES_AFTER_ITS_OWN_FINITE_COMPARISON.md): original ordinary response plus separately admitted rest-mode extension, coherent V3 union and public cold-continuation control; failed saved-primary trial and unrun CLI repair remain separate.
+
+- [The native chart measures its resident certificates with signed precision](2026-10-15_THE_NATIVE_CHART_MEASURES_ITS_RESIDENT_CERTIFICATES_WITH_SIGNED_PRECISION.md): exact optional card products/norms, actual thread layout, coherent native union and retained slower/incomplete scopes.
+- [The Map carry cancels only the common denominator of its next sum](2026-10-15_THE_MAP_CARRY_CANCELS_ONLY_THE_COMMON_DENOMINATOR_OF_ITS_NEXT_SUM.md): private canonical input-domain proof, identical exact native split, current-source functional checks and separately scoped one-update cost/parity.

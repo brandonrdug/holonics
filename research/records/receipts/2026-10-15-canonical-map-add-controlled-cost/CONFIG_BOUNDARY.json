@@ -1,0 +1,20 @@
+{
+  "start_boundary": 8322,
+  "stop_boundary": 8323,
+  "threads": 2,
+  "affinity": [
+    18,
+    19
+  ],
+  "reservation_bytes": 1073741824,
+  "deadline_seconds": 120,
+  "projection_ns": 120000000000,
+  "basis": "One actual current-width update: native prior19..23s local response plus cold read of6MB exact-current image and fullsave. Initial120s upper from native owner, not a longer rerun of old32update scope. No per-unit kill/ceiling raise, no GPUarm, no primary adoption.",
+  "gcd_filter_min_bits": 1247,
+  "gcd_scope": "Concrete BigUint gcd, including internal lcm calls. Original Stein body unchanged; printed durations are CPU-work sum across threads, not elapsed wall time.",
+  "checkpoint_sha256": "cbc6608500a54db5bf2b23abae879519b356ce7d2686506ee8c25d2208ea66ec",
+  "binary_sha256": "98954ccefc2a0e4f6fefc82d2e3cd394cabc0fbb246774920dc085f2f280f764",
+  "raw_config_sha256": "eea4de168b416d5d9a98a9bcbb78ec2af86a294a528c6772bcb6dcd5b1774108",
+  "raw_command_sha256": "2b63fc34d10bd7abda0111c82ad8f97fee0c6a2cb4f1a0b08ececa690b089e01",
+  "command_parity": "Normalized commands byte-for-byte equal after replacing ONLY executable and isolated checkpoint/output destinations. Resume checkpoint, stop8323, input/policy/options identical. Raw private paths and payload stay private."
+}

@@ -1,0 +1,7 @@
+{
+  "base": "width-profile-v1",
+  "instrumentation_only": true,
+  "change": "Qualify std::eprintln for the no_std dependency and instrument the actual BigUint gcd owner, covering gcd reached through lcm without double counting. Original Stein algorithm body retained unchanged.",
+  "filter": "actual raw-map1247bit bound",
+  "old_failed_build_preserved": true
+}

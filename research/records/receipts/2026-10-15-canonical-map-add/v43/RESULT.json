@@ -1,0 +1,32 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "config_sha256": "586753fec23c9aaadef18029df456b9bb4bce2394f7eedbae59bce1adf3a2a39",
+  "source_manifest_sha256": "0373d1cdb9acd06a501143581e8a623b48007127e1826bd57764863c0394e1ae",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "ratio::canonical::",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 101,
+      "elapsed_ns": 19651221504
+    }
+  ],
+  "exit": 101,
+  "wall_ns": 19654914881,
+  "peak_child_resident_KiB": 1955620,
+  "source_unchanged": true,
+  "log_sha256": "88c50ce227afff0d64e048d5e55911678882668f27548ec53ffbb1f199f85915",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "reservation_bytes": 3221225472,
+  "scope": "ONLY new exact canonical rational addition and native Map update+previous seam over accepted coherent e0cfV39. No carry bits/release/precision/rate/field/publisher/forward changes. Signed/shared-factor/wide canonical and fullMap split/stroke laws plus affected ordinary/certified consumers. Baseline e0cf same complete8328 source/data preserved; candidatecost/primaryadoption pending."
+}

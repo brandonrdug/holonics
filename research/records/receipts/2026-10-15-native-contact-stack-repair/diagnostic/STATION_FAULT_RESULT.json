@@ -1,0 +1,140 @@
+{
+  "binary_sha256": "7de84fdd030f43f0d6c6db1135008082298f94429349b5c6991b1e87af561f66",
+  "test": "hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_observes_each_actual_clock_and_continues",
+  "fixed_deadline_seconds": 18,
+  "wall_ns": 210970246,
+  "events": [
+    {
+      "tid": 3829650,
+      "new_thread": 3829651
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829652
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829653
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829654
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829655
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829656
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829657
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829658
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829659
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829660
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829661
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829662
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829663
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829664
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829665
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829666
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829667
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829668
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829669
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829670
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829671
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829672
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829673
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829674
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829675
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829676
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829677
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829678
+    },
+    {
+      "tid": 3829651,
+      "new_thread": 3829679
+    },
+    {
+      "tid": 3829651,
+      "status": 2943
+    }
+  ],
+  "fault": {
+    "tid": 3829651,
+    "status": 2943
+  },
+  "trace": {
+    "exit": 0,
+    "stdout": "TID 3829651:\n#0  0x0000559143c1dc01 holonics::hnn::physical::contact::_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$::communicate_contact_realized_on::hb57629de72166f28 - $CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v1/cohort-and-gram-controls\n#1  0x0000559143c1b7a3 holonics::hnn::physical::contact::_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$::communicate_contact_on::h25878631ff3a1b97 - $CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v1/cohort-and-gram-controls\n#2  0x0000559143c1da72 holonics::hnn::physical::contact::_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$::receive_recorded_contact_blind::hc264d26f59d8cc51 - $CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v1/cohort-and-gram-controls\n#3  0x0000559142c53e67 holonics_cuda::hnn::conditional_columns::native_tests::cohort::stations::fixture::mounted_with_observer::h237d2a6e0b38276a - $CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v1/cohort-and-gram-controls\n#4  0x0000559142c579b2 holonics_cuda::hnn::conditional_columns::native_tests::cohort::stations::fixture::mounted::hdf6452b89674957c - $CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v1/cohort-and-gram-controls\n#5  0x0000559142c021b6 holonics_cuda::hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_observes_each_actual_clock_and_continues::h061547c0a2dea56e - $CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v1/cohort-and-gram-controls\n#6  0x0000559142c04613 holonics_cuda::hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_observes_each_actual_clock_and_continues::_$u7b$$u7b$closure$u7d$$u7d$::h88912dae0b65eaeb - $CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v1/cohort-and-gram-controls\n#7  0x0000559142bc1526 core::ops::function::FnOnce::call_once::hf273801828cffb8c - $CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v1/cohort-and-gram-controls\n#8  0x0000559142e9583b test::__rust_begin_short_backtrace::h2b0eed61d2975d00 - $CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v1/cohort-and-gram-controls\n#9  0x0000559142ea9ee8 test::run_test::_$u7b$$u7b$closure$u7d$$u7d$::he1bbe7ada8590d87 - $CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v1/cohort-and-gram-controls\n#10 0x0000559142e82ce4 std::sys::backtrace::__rust_begin_short_backtrace::h92d7bd1c79fffba8 - $CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v1/cohort-and-gram-controls\n#11 0x0000559142e8654a core::ops::function::FnOnce::call_once$u7b$$u7b$vtable.shim$u7d$$u7d$::h60e1da9eb0ad9039 - $CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v1/cohort-and-gram-controls\n#12 0x0000559143d2248f std::sys::thread::unix::Thread::new::thread_start::h4637f1bfded3ea68 - $CANONICAL/.local/cuda-learner-profile-20261015/stack-repair-v1/cohort-and-gram-controls\n#13 0x00007f86ec8ac6ec - /usr/lib/libc.so.6\n#14 0x00007f86ec9477bc - /usr/lib/libc.so.6\n",
+    "stderr": ""
+  },
+  "error": null,
+  "rust_min_stack": null,
+  "scope": "Only the owned public exact-test child; default test stack unchanged. No core, raw stack memory, foreign process, or hidden logs read."
+}

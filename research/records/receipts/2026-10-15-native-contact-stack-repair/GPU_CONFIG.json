@@ -1,0 +1,26 @@
+{
+  "tests": [
+    "hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_observes_each_actual_clock_and_continues",
+    "hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_noscore_and_malformed_images_keep_the_native_law",
+    "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_publishes_supplied_free_and_reused_current_together",
+    "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_refusal_publishes_no_member_and_invalidates_all",
+    "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_rebuilds_when_only_a_shared_member_law_changes"
+  ],
+  "binary": {
+    "path": "$CANONICAL/.local/cuda-learner-profile-20261015/stack-adaptive-v4/cohort-and-gram-controls",
+    "bytes": 49038680,
+    "sha256": "23c92e2a882428ff8959b5f3389d94ddb43785fb3380ee73b271c6d1f6c8cf30"
+  },
+  "threads": 1,
+  "reservation_bytes": 1073741824,
+  "memory_basis": "Prior same-device exact-test max303852KiB, accepted grouped peak224580KiB; one process at a time.1GiB measured reservation, no AS cap on CUDA virtual reservations.",
+  "fixed_deadline_seconds": 27,
+  "per_test_upper_ns": 5216961032,
+  "projection_upper_ns": 26084805160,
+  "projection": "FINAL NEW adaptive dependency join with checked contact receipt representation, station failure first. Five exact affected cases; largest same-path completedcase5216961032ns before this source launch times5, fixed27s. V2 forecast error/incomplete stops preserved; no old binary/workload retried with a larger limit. No fullsuite/learner. GPUcontrol CPU12,13 independent of optimized compiler CPU14..17.",
+  "rust_min_stack": null,
+  "rlimit_stack": [
+    8388608,
+    -1
+  ]
+}

@@ -119,6 +119,48 @@ fn chain() -> Field {
     Field::declare(chain_declaration(probe.capacity().n_star())).unwrap()
 }
 
+/// Actual consecutive comparison/publication, with only its prepared Gram
+/// contraction placed on the device. This is not a recorded-packet replay.
+#[test]
+#[ignore = "requires an idle CUDA card; continuing learner publication parity"]
+fn gpu_local_response_gram_keeps_the_next_material_and_carry_exact() {
+    use holonics::hnn::constitution::response::LocalResponseLaw;
+    use holonics::hnn::reference::LocalResponseAuditRequest;
+    let device=card();
+    eprintln!("learner_device {:?}",device.census());
+    let mut arithmetic=super::learner::ResidentGram::new(&device);
+    let field=chain();
+    let reference=Reference::new(16,1<<40);
+    let mut host=reference.mount(&field,&Current::at_rest(&field)).unwrap();
+    let mut actual=reference.mount(&field,&Current::at_rest(&field)).unwrap();
+    let input=source(&field,6,0);
+    let hm=reference.ingest(&mut host,None,&input).unwrap().0;
+    let am=reference.ingest(&mut actual,None,&input).unwrap().0;
+    let phases=ReceivingPhases::declare(&field,host.constitution(),host.current(),&field.receivers()[0]).unwrap();
+    let law=LocalResponseLaw::new(integer(1),integer(1)).unwrap();
+    for tick in 0..2 {
+        let target=word(&field,2,tick);
+        let host_start=std::time::Instant::now();
+        let hp=reference.refine(&mut host,&hm,&phases).unwrap().0;
+        let hs=reference.compare(&mut host,hp,&target).unwrap().0;
+        let expected=reference.respond_locally(&mut host,hs,&law,LocalResponseAuditRequest::NotRequested).unwrap();
+        let host_whole_ns=host_start.elapsed().as_nanos();
+        let device_start=std::time::Instant::now();
+        let ap=reference.refine(&mut actual,&am,&phases).unwrap().0;
+        let staged=reference.compare(&mut actual,ap,&target).unwrap().0;
+        let observed=reference.respond_locally_realized(&mut actual,staged,&law,
+            LocalResponseAuditRequest::NotRequested,&mut arithmetic).unwrap();
+        let device_whole_ns=device_start.elapsed().as_nanos();
+        assert_eq!(observed.response,expected.response);
+        assert_eq!(actual.constitution(),host.constitution());
+        assert_eq!(actual.carried(),host.carried());
+        assert_eq!(actual.current(),host.current());
+        eprintln!("learner_cycle tick={tick} host_whole_ns={host_whole_ns} device_whole_ns={device_whole_ns} contraction={:?}",arithmetic.last_timing());
+    }
+    assert!(arithmetic.total_launches()>0,"an actual nonzero prepared material contraction ran on the card");
+    assert!(arithmetic.total_chart_launches()>0,"actual native chart coarsening products ran on the card");
+}
+
 /// The small chain control with a loaded source ring whose returned wave has a non-unit dyadic
 /// coefficient, and a non-unit hop. It forces the integrated path to carry both splits.
 fn loaded_y4_h2_field() -> Field {

@@ -1,0 +1,162 @@
+{
+  "canonical_base": "87c3905c15bb064296934171a7c2bf0c91e9f809",
+  "status": "FROZEN FOR VALIDATION; no production acceptance of pending native math inferred",
+  "overlay_count": 20,
+  "paths": {
+    "crates/holonics-cuda/build.rs": {
+      "mode": "100644",
+      "git_blob": "3e937ad4497a3f7c994de25608e03b94a4e66926",
+      "sha256": "e26f1424529d7e97745f9fd8c54e44255cd9a61c1c018a5bb95f6b425f2c3132",
+      "bytes": 12034,
+      "canonical_before_git_blob": "f816e92fd90760cf4f01ec47206fd25f9e365da0"
+    },
+    "crates/holonics-cuda/examples/athena_precision_stream_cuda.rs": {
+      "mode": "100644",
+      "git_blob": "8f2d514f9da826b41f755090f02a26ecfd8d1b61",
+      "sha256": "6b96f2dcbcc9d83e27ce6489fa813ea75187cb7030187d6c3a1a08e6068a9cbe",
+      "bytes": 1269,
+      "canonical_before_git_blob": null
+    },
+    "crates/holonics-cuda/examples/athena_precision_stream_gram_profile.rs": {
+      "mode": "100644",
+      "git_blob": "9a81793e686b70f9e453185c58c463a63091693d",
+      "sha256": "75f6bae9d9242027527d2720ed2ac369e919c1fe629c07263da32349291d4406",
+      "bytes": 4011,
+      "canonical_before_git_blob": null
+    },
+    "crates/holonics-cuda/kernels/hnn.cu": {
+      "mode": "100644",
+      "git_blob": "68787347bf18148106fbac8dd2d123e7643a0ee5",
+      "sha256": "5a17eb4ff242a769d9593d01aad8abdedcc2ee9bff64d437f2ea45f55b7d78f0",
+      "bytes": 25305,
+      "canonical_before_git_blob": "5444e771de131f9805de109dec2b7c129c17207b"
+    },
+    "crates/holonics-cuda/kernels/learner_gram.cuh": {
+      "mode": "100644",
+      "git_blob": "2e7b66e1612a30f88a70b1116bf44ba0ac0399ee",
+      "sha256": "9446364399800890d6a25d2685152a9a2eaacf8665a1937ac12f621e613b200f",
+      "bytes": 6837,
+      "canonical_before_git_blob": null
+    },
+    "crates/holonics-cuda/src/hnn/learner.rs": {
+      "mode": "100644",
+      "git_blob": "9a5f1ddb52c58a01a5721bd2d0203d08b1f53646",
+      "sha256": "a7c1939f6c9ed05705dd47e728e514ed82c26acdab3eb5a382d659b985f810b9",
+      "bytes": 14522,
+      "canonical_before_git_blob": null
+    },
+    "crates/holonics-cuda/src/hnn/learner/chart.rs": {
+      "mode": "100644",
+      "git_blob": "2daee01afcab5d718e405138c46a7129a67d97ec",
+      "sha256": "c5745145fab11d083de2a3accd3f3b9800557badf38e78e3a8b437b93527d25d",
+      "bytes": 11778,
+      "canonical_before_git_blob": null
+    },
+    "crates/holonics-cuda/src/hnn/learner/tests.rs": {
+      "mode": "100644",
+      "git_blob": "8fcd59e1062008fbc553705bfa81ddff25defeaf",
+      "sha256": "e3ccc65b16c26336264641041696389bc99338b3ddd90c979baf1ec0a3cf9217",
+      "bytes": 6560,
+      "canonical_before_git_blob": null
+    },
+    "crates/holonics-cuda/src/hnn/mod.rs": {
+      "mode": "100644",
+      "git_blob": "16655a432417ce25dc6e0284d2654c9a8420205f",
+      "sha256": "8a76eb03d46b77288aeb1fd9b2900790662836f7283c2c18685860353459bb77",
+      "bytes": 21110,
+      "canonical_before_git_blob": "4728aed60366951c1171bf2c6336e5fb26ad76d4"
+    },
+    "crates/holonics-cuda/src/hnn/port_tests.rs": {
+      "mode": "100644",
+      "git_blob": "16efe08219ee4a611917196eef22d2dd3b7f756a",
+      "sha256": "633b144d18bf8b678c841ccac5a193e4320d7b05381c123eaecce77456fa7164",
+      "bytes": 102511,
+      "canonical_before_git_blob": "631fe76f3dc3b8ae10c744f2d7e814fecb7bfcfb"
+    },
+    "crates/holonics/src/hnn/constitution.rs": {
+      "mode": "100644",
+      "git_blob": "037ee95ca5b757bf9c912d84c22f85e00745454c",
+      "sha256": "8a16d906738da089ce93d8e5ad51be6fc867d55f6b1d872891654212a40b8a88",
+      "bytes": 677817,
+      "canonical_before_git_blob": "95307a935fba916dc4029d16496e8fba9606bed6"
+    },
+    "crates/holonics/src/hnn/constitution/chart_precision.rs": {
+      "mode": "100644",
+      "git_blob": "a3bd403870812ed08798fb9ac13ab5aa78af111e",
+      "sha256": "07be18f96e423940fac64dbe9a0d8fd20fa6a1fd7ce3e7f194ca70e3f5350d6b",
+      "bytes": 9063,
+      "canonical_before_git_blob": "97a61bc06db2bfcdb8608a5e64acc8699de1ec79"
+    },
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": {
+      "mode": "100644",
+      "git_blob": "c0756b65c20ec4f869efd11f6e6fb2f1032e43da",
+      "sha256": "0b1d7e801a631983b7eff290c87f42866ee6369575168083d9f96b0f6fba49f4",
+      "bytes": 34869,
+      "canonical_before_git_blob": "873e624d96dcfd0e7953fc3083bfe67b266eec53"
+    },
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs": {
+      "mode": "100644",
+      "git_blob": "102b01e770379426dd832e76ee1aaa9084b9a207",
+      "sha256": "a06ae5e18ebfa651bcdec9ed57ae6246819786bcc2f10faadeb0181d0a9d81f3",
+      "bytes": 10951,
+      "canonical_before_git_blob": "39bcc9e629b720422eaa5ac73f118f3fcd7d2d53"
+    },
+    "crates/holonics/src/hnn/constitution/gram_frame_tests.rs": {
+      "mode": "100644",
+      "git_blob": "27853d7d209af535823d439c33b9f7c7ee84f48e",
+      "sha256": "42f6d833c71fed3e7f92ccddd677f7c5933c2ec66070589939a1f7879bd7bcd2",
+      "bytes": 13044,
+      "canonical_before_git_blob": "ba7d0a52b665ef0aed9a0581b55a0aa7308b014f"
+    },
+    "crates/holonics/src/hnn/constitution/response.rs": {
+      "mode": "100644",
+      "git_blob": "d2e0afbba27599e3bae2f4b5f6e514b2610cfb27",
+      "sha256": "da0c966af4cd60c990229bb2cc45dfcaaa0c2f91c60d93feac51dbca2f58a721",
+      "bytes": 118315,
+      "canonical_before_git_blob": "d9faed01558d501e910f4139f7865c1229fef74e"
+    },
+    "crates/holonics/src/hnn/constitution/response/realization.rs": {
+      "mode": "100644",
+      "git_blob": "5e1a89076dcb2f7abb461b89458d0becfb3fca49",
+      "sha256": "d232c82778f9bc302e1f6df776fd2d018f9fe53867bcef95d6f3876018c2d42c",
+      "bytes": 4592,
+      "canonical_before_git_blob": "c8ac9e83441ce53be3993161975805f55a0ff841"
+    },
+    "crates/holonics/src/hnn/physical/contact.rs": {
+      "mode": "100644",
+      "git_blob": "32ae2061a823b6c061d3e4eac12ed6488ee09f6d",
+      "sha256": "7b1bf050b55232836d5788a3c2d5a36eacc445b0acab671735162d237c592d51",
+      "bytes": 153937,
+      "canonical_before_git_blob": "2419cdc5e68b231e43421aae3d834360cf17801e"
+    },
+    "crates/holonics/src/ratio/canonical.rs": {
+      "mode": "100644",
+      "git_blob": "4ca292fb064071f1f42f51671639a28d17f3ac34",
+      "sha256": "e5de4de2305cca7537c82c3b55d7d3e0202b089ef9a4f9da7dff9e0b20b4980e",
+      "bytes": 3666,
+      "canonical_before_git_blob": null
+    },
+    "crates/holonics/src/ratio/mod.rs": {
+      "mode": "100644",
+      "git_blob": "623d59ea3c77769ee47c51224e9c5aabe9830179",
+      "sha256": "834cdb3a24162aea33a7597807692e9ddc759f422d4602135e00b899511a4b4b",
+      "bytes": 7426,
+      "canonical_before_git_blob": "b4c53a9c250e3e590fb109ab45a98dd249dc2c08"
+    }
+  },
+  "source_root": "/home/b/Workspaces/holonics/.local/canonical-integration-01a130ac/maintenance/cuda-chart-union-proposal",
+  "full_git_blob_manifest": "/home/b/Workspaces/holonics/.local/canonical-integration-01a130ac/maintenance/CUDA_CHART_UNION_FULL_BLOB_MANIFEST.json",
+  "full_git_blob_manifest_sha256": "e4c2481e9dba4db3cfbcc7a42239667ca996814a0cce92ba2a99e6be27674a07",
+  "accepted_cuda_paths": 15,
+  "prior_contact_dependency": 1,
+  "pinned_native_V44_paths": 4,
+  "native_V44_source": "32af46b2ed1b92292bc175c064a351705e96f01e6319197a0d8e7a52e4ac16d4",
+  "native_V44_patch": "0eb1f67be4380542d8b3576577a5c5da7d13df172f08e07d191e1f6f50129dfd",
+  "native_V44_functional_pass": true,
+  "native_math_review": "pending separate acceptance; no canonical seal before required source acceptance",
+  "validation_owner": "task01a13dca-b2df-7257-a905-3fb48ab0f00a",
+  "resource_priority": "root confirms native3GiB and observer8GiB released; fresh admission still required",
+  "no_integrator_build": true,
+  "no_git_staging_or_commit": true,
+  "created_utc": "2026-10-15T05:43:37.589853+00:00"
+}

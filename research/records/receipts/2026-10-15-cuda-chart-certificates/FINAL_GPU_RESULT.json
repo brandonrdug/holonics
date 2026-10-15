@@ -1,0 +1,28 @@
+{
+  "complete": true,
+  "events": [
+    {
+      "test": "hnn::learner::tests::gpu_chart_products_keep_signed_cancellation_and_changing_integer_extents",
+      "exit": 0,
+      "wall_ns": 2975057173
+    },
+    {
+      "test": "hnn::learner::tests::gpu_contemporary_gram_and_runtime_precision_are_exact",
+      "exit": 0,
+      "wall_ns": 189383796
+    },
+    {
+      "test": "hnn::port_tests::gpu_local_response_gram_keeps_the_next_material_and_carry_exact",
+      "exit": 0,
+      "wall_ns": 823652554
+    },
+    {
+      "test": "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_publishes_supplied_free_and_reused_current_together",
+      "exit": 0,
+      "wall_ns": 2840707001
+    }
+  ],
+  "wall_ns": 6828998154,
+  "peak_children_KiB": 306884,
+  "binary_sha256": "60c847c0c637e2fa73f57a5196eb3c21a38c87daa44f9578d112f0047bb91c37"
+}

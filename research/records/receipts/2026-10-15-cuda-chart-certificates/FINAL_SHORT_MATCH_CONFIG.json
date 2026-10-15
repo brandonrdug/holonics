@@ -1,0 +1,20 @@
+{
+  "start_boundary": 8193,
+  "stop_boundary": 8194,
+  "count": 1,
+  "affinity": [
+    18,
+    19
+  ],
+  "threads": 2,
+  "reservation_bytes": 1073741824,
+  "projection_ns": 4544164471,
+  "per_unit_upper_ns": 1168565206,
+  "deadline_seconds": 5,
+  "basis": "Largest actual newbootstrap next-only command1168565206ns (includes whole mount/run/save) used conservatively per unit. Largest prior actual new-image Card setup3093513057ns plus prior outside-unit282086208ns. One bounded actual-unit host/CUDA pair, no deadline raises.",
+  "image_cache_scope": "Device law checks populated the driver image cache before this fresh-context pair; no amortized/cold-image speed claim.",
+  "source_sha256": "f7aabf686da90938f879662ef591d0b01402e46b99cbf88eb33d27ac99f7d46d",
+  "binary_sha256": "e9cb2706b1bb537c23f99a384ad62b410c8d90e0a7e9bbc2c500e48dddfe5b6c",
+  "checkpoint_sha256": "7a061dd155e279bc04284a6af31af339186c2da1a5315ee458d6540e2122695e",
+  "scope": "Native-approved diagnostic only; no primarypath/adoption; nativeV31+verifiedstackrepair+new exact QH seam, same optimized binary and source/policy/data."
+}

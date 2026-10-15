@@ -1,0 +1,30 @@
+{
+  "complete": true,
+  "events": [
+    {
+      "filter": "hnn::constitution::consolidation::",
+      "exit": 0,
+      "wall_ns": 101210721,
+      "peak_child_KiB": 111380,
+      "expected_passes": 18,
+      "actual_expected_count": true,
+      "log_sha256": "2818fb6209cb01dfdbc1e220339f4821ed37da9afe4b04f8d67bcf3198fa3e5d"
+    },
+    {
+      "filter": "hnn::reference::consolidation::",
+      "exit": 0,
+      "wall_ns": 2237276468,
+      "peak_child_KiB": 111380,
+      "expected_passes": 11,
+      "actual_expected_count": true,
+      "log_sha256": "3ad2947281c57744dd1dd2796f74bbf0332fe3ef28f3a0169cc065b9ef2eac4b"
+    }
+  ],
+  "wall_ns": 2338808900,
+  "peak_child_KiB": 111380,
+  "fixed_deadline_seconds": 4,
+  "projection_ns": 3403096406,
+  "binary_sha256": "7b946be5f8656aa4fd2f4c411ec3b06e8fdc861a94c755812f2900e4a2fd7955",
+  "binary_unchanged": true,
+  "scope": "Late cargo wrapper was incomplete exit124 because it tried to recompile after Gate. Directly consume already compiled immutable same-source native test binary; no compile/Gate replay. This narrower4s read does not raise original240s guard or erase failed wrapper; original whole admission elapsed is not claimed within240s."
+}

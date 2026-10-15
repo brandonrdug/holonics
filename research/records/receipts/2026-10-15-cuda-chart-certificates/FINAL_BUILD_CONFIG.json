@@ -1,0 +1,68 @@
+{
+  "affinity": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "threads": 4,
+  "cargo_jobs": 2,
+  "reservation_bytes": 4294967296,
+  "phases": [
+    {
+      "name": "release",
+      "deadline_seconds": 180,
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "--release",
+        "-p",
+        "holonics-cuda",
+        "--example",
+        "athena_precision_stream_gram_profile"
+      ]
+    },
+    {
+      "name": "cuda_tests_build",
+      "deadline_seconds": 120,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics-cuda",
+        "--lib",
+        "--no-run",
+        "--message-format=json"
+      ]
+    },
+    {
+      "name": "native_chart_laws",
+      "deadline_seconds": 120,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "gram_frame_tests",
+        "--",
+        "--test-threads=2"
+      ]
+    },
+    {
+      "name": "required_gate",
+      "deadline_seconds": 180,
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ]
+    }
+  ],
+  "projection": "Sequential artifacts in one4GiB reservation; prior same release106227389985ns, CUDA debuglib30715190927ns, requiredGate83488073768ns. Nativecharttest build unmeasured <=120s. Fixed phase upper bounds180+120+120+180s, useful source-bound parity/Gate alongside native primary; no model exposure or whole CUDA suite."
+}

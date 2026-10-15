@@ -1,0 +1,236 @@
+{
+  "complete": true,
+  "events": [
+    {
+      "phase": "focused_00",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "ratio::canonical::",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "wall_ns": 145899610,
+      "peak_child_KiB": 153460,
+      "passed_groups": [
+        2
+      ],
+      "log_sha256": "d9cac8309e0c4e3e08fbe18726407a8122ffdea932e05647d53a241f071771ae"
+    },
+    {
+      "phase": "focused_01",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::constitution::coarsening::action::adaptive::",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "wall_ns": 57696922,
+      "peak_child_KiB": 153460,
+      "passed_groups": [
+        7
+      ],
+      "log_sha256": "1f567c4580f79688bdac5995e7330ca2405ef752780e32985e264d4db0e9d23c"
+    },
+    {
+      "phase": "focused_02",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::constitution::gram_frame_tests::",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "wall_ns": 71182803,
+      "peak_child_KiB": 153460,
+      "passed_groups": [
+        9
+      ],
+      "log_sha256": "6480e200812de6a4c0602bf8c51fe30872fc260257d4ed09e43664f92e4633a1"
+    },
+    {
+      "phase": "focused_03",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::constitution::response::tests::",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "wall_ns": 1666727538,
+      "peak_child_KiB": 153460,
+      "passed_groups": [
+        23
+      ],
+      "log_sha256": "f064d275d406cf445d4ed17a5227d0d3db57d31d590692c2fa516f088ce10e26"
+    },
+    {
+      "phase": "focused_04",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::reference::local_response::",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "wall_ns": 1915294624,
+      "peak_child_KiB": 153460,
+      "passed_groups": [
+        8
+      ],
+      "log_sha256": "bdaac389651b41971866a8ebb06c77e521b85f20f760319290102a053b130d83"
+    },
+    {
+      "phase": "focused_05",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "certified_receiving_precision",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "wall_ns": 21625911470,
+      "peak_child_KiB": 2019160,
+      "passed_groups": [
+        2
+      ],
+      "log_sha256": "06149cdccba96d48c4779c0c6c9487e9515c8048d04c32b5045e6dbe202b7268"
+    },
+    {
+      "phase": "focused_06",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "reached_mode_construction",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "wall_ns": 3675335904,
+      "peak_child_KiB": 305732,
+      "passed_groups": [
+        6
+      ],
+      "log_sha256": "d89d62e6eeadd57f6d858186bc0d01be9b8cd33c7f6ae3dee8064271f55ef6ed"
+    },
+    {
+      "phase": "focused_07",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "integrated_learning_lifecycle",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "wall_ns": 1068948695,
+      "peak_child_KiB": 298080,
+      "passed_groups": [
+        1
+      ],
+      "log_sha256": "0b3953a7038b91b782e3218721aab38ce759610af1471368d60f0cc6f194cf47"
+    },
+    {
+      "phase": "cuda_tests_build",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics-cuda",
+        "--lib",
+        "--no-run",
+        "--message-format=json"
+      ],
+      "exit": 0,
+      "wall_ns": 9914735053,
+      "peak_child_KiB": 563912,
+      "passed_groups": [],
+      "log_sha256": "518fe4c6c854aabdfad5ca426efd0fe236994d07492b58a8237559946bde40d3"
+    },
+    {
+      "phase": "required_gate",
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ],
+      "exit": 0,
+      "wall_ns": 75719434973,
+      "peak_child_KiB": 1869508,
+      "passed_groups": [
+        77
+      ],
+      "log_sha256": "750a9f5c180aa8b6947688fae038bacd74e598837d9de7725c941494f7e859e8"
+    }
+  ],
+  "binaries": [
+    {
+      "kind": "cuda_tests",
+      "sha256": "6c0e907b8e88395b172569c0f070cecc6ad300f06f595b9b5947ea53ccfed8ec",
+      "bytes": 49418296
+    }
+  ],
+  "wall_ns": 115913280119,
+  "peak_child_KiB": 2019160,
+  "source_manifest_sha256": "d537074eb81e705437bd4f08a3854d0f6c4905b174cbc3e7b9e082f6540e84b4",
+  "source_changed": [],
+  "fixed_deadline_seconds": 240,
+  "reservation_bytes": 4294967296,
+  "projection_ns": 225247238264,
+  "scope": "One combined source validation: focused native/chart/carry/codec/passive join, CUDA test binary, required workspace/alltargets/lints/doctests Gate. No performance or primary replay.",
+  "telemetry_structural_checks": {
+    "scope_names_gram_and_chart": true,
+    "prints_existing_chart_timing": true,
+    "same_native_consumer": true,
+    "one_card_lifetime": true,
+    "telemetry_sha256": "6b96f2dcbcc9d83e27ce6489fa813ea75187cb7030187d6c3a1a08e6068a9cbe"
+  }
+}

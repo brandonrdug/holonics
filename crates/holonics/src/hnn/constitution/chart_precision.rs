@@ -45,6 +45,7 @@ impl SearchWork {
 /// This is a present-read numerical policy; it does not prove identical arbitrary future learning.
 pub(super) fn compress(
     mut chart: SolvedChart, gram: &GramBlock, rule: &ChartRule, work: &mut SearchWork,
+    arithmetic: &mut dyn response::realization::LocalResponseArithmetic,
 ) -> Result<(SolvedChart, ChartPrecisionReading), HnnError> {
     let before = chart.clone();
     let mut reading = ChartPrecisionReading {
@@ -53,24 +54,44 @@ pub(super) fn compress(
     let s = chart.support.len();
     let retained_inputs = before.block.iter().map(integer_payload_bits).sum::<u64>()
         + chart.block.iter().map(integer_payload_bits).sum::<u64>();
-    for exponent in chart.scale..before.exponent {
-        reading.coarsening_attempts = reading.coarsening_attempts.checked_add(1)
-            .ok_or(HnnError::CountOverflow)?;
-        let shift_down = before.exponent - exponent;
-        let block: Vec<BigInt> = before.block.iter()
-            .map(|q| nearest_shift_wide(q, shift_down)).collect();
-        let shift = exponent.checked_add(gram.exponent).ok_or(ExactLinearError::ExtentOverflow)?;
-        let Some((_, certificate, workspace)) = work.certify(&block, &gram.coordinates, s, shift) else {
-            return Err(ExactLinearError::InverseCertificateFailure.into());
-        };
-        work.workspace = work.workspace.max(workspace + retained_inputs);
-        if certificate <= rule.target() {
-            chart.block = block;
-            chart.exponent = exponent;
-            chart.certificate = certificate;
-            reading.coarsened_levels = before.exponent - exponent;
-            break;
+    // [agent-inferred] The native search first reads its coarsest grid. After a
+    // refused batch, double the tested span. This is a binary partition of the
+    // SAME ordered grid family, with no monotonicity assumption or fixed bit cap.
+    // It avoids materializing an entire fine horizon when a coarse grid accepts.
+    let mut first = chart.scale;
+    let mut span = 1u32;
+    'search: while first < before.exponent {
+        let end = first.saturating_add(span).min(before.exponent);
+        let blocks = (first..end).map(|exponent| {
+            before.block.iter().map(|q| nearest_shift_wide(q, before.exponent-exponent)).collect()
+        }).collect::<Vec<Vec<BigInt>>>();
+        let shifts=(first..end).map(|e| e.checked_add(gram.exponent).ok_or(ExactLinearError::ExtentOverflow))
+            .collect::<Result<Vec<_>,_>>()?;
+        let norms=arithmetic.chart_norms(&blocks,&gram.coordinates,s,&shifts)?;
+        if norms.len()!=blocks.len() || norms.iter().any(|n| n.is_negative()) {
+            return Err(HnnError::Unadmitted { reason: "every native chart has one nonnegative complete residual norm" });
         }
+        let inputs=blocks.iter().flatten().chain(&norms).map(integer_payload_bits).sum::<u64>();
+        // Conservative common logical product/residual upper bound; actual card traffic and
+        // allocation are separately metered. Both realizations owe the same exact norm.
+        let batch_workspace=blocks.iter().zip(&shifts).map(|(q,shift)| {
+            certificate_workspace(q,&gram.coordinates,s,*shift)
+        }).sum::<u64>() + inputs;
+        for ((exponent, block), norm) in (first..end).zip(blocks).zip(norms) {
+            reading.coarsening_attempts = reading.coarsening_attempts.checked_add(1)
+                .ok_or(HnnError::CountOverflow)?;
+            let shift = exponent.checked_add(gram.exponent).ok_or(ExactLinearError::ExtentOverflow)?;
+            work.certificates = work.certificates.checked_add(1).ok_or(HnnError::CountOverflow)?;
+            let certificate=Rat::new(norm,BigInt::one()<<shift as usize);
+            work.workspace=work.workspace.max(batch_workspace+retained_inputs);
+            if certificate <= rule.target() {
+                chart.block=block;chart.exponent=exponent;chart.certificate=certificate;
+                reading.coarsened_levels=before.exponent-exponent;
+                break 'search;
+            }
+        }
+        first = end;
+        span = span.saturating_mul(2);
     }
     let old_scale = BigInt::one() << before.exponent as usize;
     let new_scale = BigInt::one() << chart.exponent as usize;
@@ -97,8 +118,16 @@ pub(super) fn compress(
 /// refine only on an actual failed certificate, then compress only by actual accepted checks, with each candidate rounded once.
 pub(super) fn prepare<F>(
     current: &SolvedChart, gram: GramBlock, scale: u32, n: usize, rule: &ChartRule,
-    mut warm: F,
+    warm: F,
 ) -> Result<(SolvedChart, Refinement), HnnError>
+where F: FnMut(u32) -> Result<Vec<BigInt>, HnnError> {
+    prepare_realized(current, gram, scale, n, rule,
+        &mut response::realization::HostLocalResponseArithmetic, warm)
+}
+
+pub(super) fn prepare_realized<F>(current: &SolvedChart, gram: GramBlock, scale: u32,
+    n: usize, rule: &ChartRule, arithmetic: &mut dyn response::realization::LocalResponseArithmetic,
+    mut warm: F) -> Result<(SolvedChart, Refinement), HnnError>
 where F: FnMut(u32) -> Result<Vec<BigInt>, HnnError> {
     let upper = rule.exponent(n, gram.norm).max(scale);
     let first = current.exponent.min(upper).max(gram.norm).max(scale);
@@ -109,15 +138,18 @@ where F: FnMut(u32) -> Result<Vec<BigInt>, HnnError> {
         attempts = attempts.checked_add(1).ok_or(HnnError::CountOverflow)?;
         match settled(warm(exponent)?, &gram, exponent, scale, n, rule, &mut work) {
             Ok((chart, mut reading)) => {
-                let (chart, mut precision) = compress(chart, &gram, rule, &mut work)?;
+                let (chart, mut precision) = compress(chart, &gram, rule, &mut work, arithmetic)?;
                 precision.first_exponent = first;
                 precision.lattice_attempts = attempts;
                 precision.certificate_attempts = work.certificates;
                 reading.refinements = work.refinements;
                 let shift = chart.exponent.checked_add(gram.exponent)
                     .ok_or(ExactLinearError::ExtentOverflow)?;
-                let (p, _, _) = work.certify(&chart.block, &gram.coordinates, chart.support.len(), shift)
+                let (p, certificate, _) = work.certify(&chart.block, &gram.coordinates, chart.support.len(), shift)
                     .ok_or(ExactLinearError::InverseCertificateFailure)?;
+                if certificate != chart.certificate || certificate > rule.target() {
+                    return Err(HnnError::Realization { what: "the selected chart independently closes XH+P=I at its actual receiver target" });
+                }
                 reading.residual_bits = residual_bits(&p, shift);
                 // The final check and the exact released codec detail coexist with the chart
                 // reading; neither is an uncounted operation after the search's peak was read.

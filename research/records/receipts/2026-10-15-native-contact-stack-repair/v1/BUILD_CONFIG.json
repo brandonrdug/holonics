@@ -1,0 +1,28 @@
+{
+  "threads": 2,
+  "affinity": [
+    12,
+    13
+  ],
+  "reservation_bytes": 8589934592,
+  "available_bytes": 9943404544,
+  "fixed_deadline_seconds": 180,
+  "projection": "One new native call-boundary overlay, same frozen438-file pre-adaptive dependency and metered Gram. Prior apparatus lib compile28343699975ns, Gate79827325354ns; fixed180s for cold own target plus required Gate. No model/GPU execution here.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics-cuda",
+      "--lib",
+      "--no-run",
+      "--message-format=json"
+    ],
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "threads": 2,
+  "affinity": [
+    12,
+    13
+  ],
+  "reservation_bytes": 8589934592,
+  "available_bytes": 10695852032,
+  "fixed_deadline_seconds": 180,
+  "projection": "FINAL NEW JOIN: approved adaptive sourceea3e968c plus same profiling example plus only checked contact receipt/frame repair. Prior repair compile30786036369ns + Gate84510160809ns; fixed180s cold isolated-target bound. Native focused controls are not repeated; required Gate and affected physical cohort only. No model replay or performance rerun.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics-cuda",
+      "--lib",
+      "--no-run",
+      "--message-format=json"
+    ],
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ]
+}

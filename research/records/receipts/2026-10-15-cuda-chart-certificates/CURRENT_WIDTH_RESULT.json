@@ -1,0 +1,138 @@
+{
+  "exit": 0,
+  "complete": true,
+  "wall_ns": 40190697261,
+  "peak_child_KiB": 52244,
+  "phases": {
+    "response_consolidation": {
+      "calls": 1,
+      "total_ns": 355785,
+      "max_ns": 355785
+    },
+    "response_prepare_at": {
+      "calls": 7,
+      "total_ns": 164797295,
+      "max_ns": 117177799
+    },
+    "response_rate_factors": {
+      "calls": 7,
+      "total_ns": 129972800,
+      "max_ns": 55840198
+    },
+    "map_clone": {
+      "calls": 4,
+      "total_ns": 627642,
+      "max_ns": 620028
+    },
+    "normal_prox_scale": {
+      "calls": 4,
+      "total_ns": 7608780,
+      "max_ns": 3176155
+    },
+    "map_deposit_inclusive": {
+      "calls": 4,
+      "total_ns": 21474292258,
+      "max_ns": 21474171983
+    },
+    "normal_step_inclusive": {
+      "calls": 4,
+      "total_ns": 21485258791,
+      "max_ns": 21476928575
+    },
+    "phase_absorb": {
+      "calls": 4,
+      "total_ns": 5001768,
+      "max_ns": 5001337
+    },
+    "located_prior": {
+      "calls": 4,
+      "total_ns": 2444699,
+      "max_ns": 2444619
+    },
+    "response_deposit_at": {
+      "calls": 7,
+      "total_ns": 21516075210,
+      "max_ns": 21484436927
+    },
+    "map_codec_admission": {
+      "calls": 1,
+      "total_ns": 7342210,
+      "max_ns": 7342210
+    },
+    "map_carry_add": {
+      "calls": 16,
+      "total_ns": 21455731211,
+      "max_ns": 1448322085
+    },
+    "map_div_rem": {
+      "calls": 16,
+      "total_ns": 10677793,
+      "max_ns": 699076
+    },
+    "map_entry_adopt": {
+      "calls": 16,
+      "total_ns": 256519,
+      "max_ns": 18254
+    }
+  },
+  "gcd_by_outer_phase": {
+    "startup": {
+      "calls": 509,
+      "total_ns": 16776436616,
+      "max_ns": 1120765711,
+      "max_a_bits": 657162,
+      "max_b_bits": 658410
+    },
+    "refine": {
+      "calls": 441,
+      "total_ns": 4944357,
+      "max_ns": 40556,
+      "max_a_bits": 1375,
+      "max_b_bits": 1374
+    },
+    "compare_actual": {
+      "calls": 4427,
+      "total_ns": 57498707,
+      "max_ns": 356576,
+      "max_a_bits": 2759,
+      "max_b_bits": 2751
+    },
+    "respond_locally": {
+      "calls": 7673,
+      "total_ns": 21600019880,
+      "max_ns": 1139885193,
+      "max_a_bits": 662942,
+      "max_b_bits": 663569
+    }
+  },
+  "outer_events": [
+    {
+      "unit": 8323,
+      "operation": "refine",
+      "elapsed_ns": 19849763,
+      "succeeded": true
+    },
+    {
+      "unit": 8323,
+      "operation": "actual_return_ACK",
+      "elapsed_ns": 362568,
+      "succeeded": true
+    },
+    {
+      "unit": 8323,
+      "operation": "compare_actual",
+      "elapsed_ns": 160326472,
+      "succeeded": true
+    },
+    {
+      "unit": 8323,
+      "operation": "respond_locally",
+      "elapsed_ns": 21822882269,
+      "succeeded": true
+    }
+  ],
+  "checkpoint_input_unchanged": true,
+  "binary_unchanged": true,
+  "source_changed": [],
+  "scope": "One nonprimary actual update; no generated/model payload in summary. GCD sums are CPU work across threads. Parent timings include nested suboperation time; they are not additive."
+}

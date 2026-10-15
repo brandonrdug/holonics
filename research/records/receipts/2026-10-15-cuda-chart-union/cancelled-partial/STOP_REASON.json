@@ -1,0 +1,5 @@
+{
+  "reason": "Native coordination update2fc21db5 identifies pending capacityV4 caller dependency; stop combined attempt before Gate/GPU rather than duplicate union validation.",
+  "stopped_timeout_pid": 3994536,
+  "scope": "Operational cancellation, not numerical failure or deadline extension. Exact prepared20 source stays bound; final union needs caller patch."
+}

@@ -1,0 +1,135 @@
+diff --git a/crates/holonics/src/hnn/physical/contact.rs b/crates/holonics/src/hnn/physical/contact.rs
+index 2419cdc5e..32ae2061a 100644
+--- a/crates/holonics/src/hnn/physical/contact.rs
++++ b/crates/holonics/src/hnn/physical/contact.rs
+@@ -222,10 +222,12 @@ pub struct ContactCommunication {
+     /// these equal; every value includes its actual port law, clock, state and rate remainders.
+     pub blind_recording: Option<RecordingCarry>,
+     pub recording: Option<RecordingCarry>,
+-    pub comparison: Result<Option<ContactPublication>, HnnError>,
++    /// Optional transient returns are indirect: an absent comparison must not
++    /// reserve its complete native payload in every blind receipt/caller frame.
++    pub comparison: Result<Option<Box<ContactPublication>>, HnnError>,
+     /// Opt-in continuing-material full differential at the actually producing material.
+-    pub held_comparison: Result<Option<HeldContactComparison>, HnnError>,
+-    pub held_publication: Result<Option<HeldContactPublication>, HnnError>,
++    pub held_comparison: Result<Option<Box<HeldContactComparison>>, HnnError>,
++    pub held_publication: Result<Option<Box<HeldContactPublication>>, HnnError>,
+     /// Actual transient raw-factor station matrix, independent of local RHS gain bounds.
+     pub station_response: Option<ContactStationResponse>,
+     pub compared_response: Option<StationResponseReading>,
+@@ -297,6 +299,18 @@ enum NativeContactReaction {
+     Region(RegionContactReaction),
+ }
+ 
++/// Keep the optional observed return's workspace off the blind Word opening's
++/// call chain. This transfers the same operands and transaction guard exactly
++/// once; it changes no admission, numerical law, publication or test stack size.
++/// Agent-inferred from the measured default-stack cohort fault and the earlier
++/// coupled station repair, recorded on October 13.
++#[inline(never)]
++fn complete_contact_observation(
++    observe: impl FnOnce() -> Result<ContactPassage, HnnError>,
++) -> Result<ContactPassage, HnnError> {
++    observe()
++}
++
+ impl ContactCommunication {
+     pub fn closes(&self) -> bool {
+         (&self.opening.after - &self.opening.before + &self.opening_split
+@@ -356,14 +370,16 @@ impl RecordedContactBlindReception {
+ }
+ 
+ enum ContactPassage {
+-    Communicated(ContactCommunication),
+-    Blind(RecordedContactBlindReception),
++    // These are transient receipts. Keeping both private alternatives indirect
++    // prevents an unused communication from enlarging every blind return frame.
++    Communicated(Box<ContactCommunication>),
++    Blind(Box<RecordedContactBlindReception>),
+ }
+ 
+ impl ContactPassage {
+     fn communicated(self) -> Result<ContactCommunication, HnnError> {
+         match self {
+-            Self::Communicated(receipt) => Ok(receipt),
++            Self::Communicated(receipt) => Ok(*receipt),
+             Self::Blind(_) => Err(HnnError::Realization { what: "the named communicating return" }),
+         }
+     }
+@@ -492,7 +508,7 @@ impl PhysicalReceiver<'_> {
+             Some(RecordedContactInput::supplied(wave, from, bind, begin)),
+             false, None)?;
+         match receipt {
+-            ContactPassage::Blind(receipt) => Ok(receipt),
++            ContactPassage::Blind(receipt) => Ok(*receipt),
+             ContactPassage::Communicated(_) => Err(HnnError::Realization {
+                 what: "the named blind recorded return carries no observation",
+             }),
+@@ -582,7 +598,7 @@ impl PhysicalReceiver<'_> {
+         match self.communicate_contact_on(chart, receiver,
+             Some(RecordedContactInput::supplied(wave, from, None, None)), true,
+             None)? {
+-            ContactPassage::Blind(receipt) => Ok(receipt),
++            ContactPassage::Blind(receipt) => Ok(*receipt),
+             ContactPassage::Communicated(_) => Err(HnnError::Realization {
+                 what: "the bound blind recorded return carries no observation",
+             }),
+@@ -656,7 +672,7 @@ impl PhysicalReceiver<'_> {
+         match self.communicate_contact_realized_on(chart, receiver,
+             Some(RecordedContactInput::supplied(wave, from, None, None)), true,
+             None, Some(realization))? {
+-            ContactPassage::Blind(receipt) => Ok(receipt),
++            ContactPassage::Blind(receipt) => Ok(*receipt),
+             ContactPassage::Communicated(_) => Err(HnnError::Realization {
+                 what: "a realized blind passage carries no observation",
+             }),
+@@ -670,7 +686,7 @@ impl PhysicalReceiver<'_> {
+         match self.communicate_contact_realized_on(chart, receiver,
+             Some(RecordedContactInput { drive: RecordedContactDrive::FreeTermination,
+                 bind: None, begin: None }), true, None, Some(realization))? {
+-            ContactPassage::Blind(receipt) => Ok(receipt),
++            ContactPassage::Blind(receipt) => Ok(*receipt),
+             ContactPassage::Communicated(_) => Err(HnnError::Realization {
+                 what: "a realized free blind passage carries no observation",
+             }),
+@@ -696,7 +712,7 @@ impl PhysicalReceiver<'_> {
+         match self.communicate_contact_on(chart, receiver,
+             Some(RecordedContactInput { drive: RecordedContactDrive::FreeTermination,
+                 bind: None, begin: None }), true, None)? {
+-            ContactPassage::Blind(receipt) => Ok(receipt),
++            ContactPassage::Blind(receipt) => Ok(*receipt),
+             ContactPassage::Communicated(_) => Err(HnnError::Realization {
+                 what: "the matched-termination blind return carries no observation",
+             }),
+@@ -934,8 +950,9 @@ impl PhysicalReceiver<'_> {
+                 recording, Some(next), source_operand)?;
+             realization.acknowledged();
+             self.resident.publish_prepared_operands(prepared);
+-            return Ok(ContactPassage::Blind(receipt));
++            return Ok(ContactPassage::Blind(Box::new(receipt)));
+         }
++        complete_contact_observation(move || {
+         // The held columns advance in the Word's live ticks (`run_with_station_response`); with no
+         // held variation the Word simply runs.
+         let held_response = match held.as_ref().zip(held_opening.as_ref()) {
+@@ -1169,12 +1186,16 @@ impl PhysicalReceiver<'_> {
+             self.resident.publish_prepared_operands(prepared);
+         }
+         let recorded_input = recorded.as_ref().map(|input| input.scope(opened_at, phases.junction_steps()));
+-        Ok(ContactPassage::Communicated(ContactCommunication { boundary, opening: blind.opening, opening_split, opening_error,
++        Ok(ContactPassage::Communicated(Box::new(ContactCommunication { boundary, opening: blind.opening, opening_split, opening_error,
+             balances: blind.balances, blind_recording, recording: self.resident.recording().cloned(),
+             word: blind.word, blind_carry: blind.carry,
+             carry: self.resident.carried().expect("the returned physical point was published").clone(),
+-            comparison,held_comparison,held_publication,station_response,compared_response,
+-            station_features, region, observer_refusal, recorded_input }))
++            comparison: comparison.map(|value| value.map(Box::new)),
++            held_comparison: held_comparison.map(|value| value.map(Box::new)),
++            held_publication: held_publication.map(|value| value.map(Box::new)),
++            station_response,compared_response,
++            station_features, region, observer_refusal, recorded_input })))
++        })
+     }
+ 
+     /// Common canonical material publication for full and sealed sparse contact reactions.

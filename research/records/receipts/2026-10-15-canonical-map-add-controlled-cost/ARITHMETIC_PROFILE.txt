@@ -1,0 +1,46 @@
+GRAM_PROFILE_BEGIN backend=host setup_ns=20 census=None
+CHART_PROFILE candidates=1 width=4 inclusive_ns=2505 succeeded=true device=None
+CHART_PROFILE candidates=2 width=4 inclusive_ns=1963 succeeded=true device=None
+CHART_PROFILE candidates=4 width=4 inclusive_ns=3497 succeeded=true device=None
+CHART_PROFILE candidates=8 width=4 inclusive_ns=34755 succeeded=true device=None
+CHART_PROFILE candidates=16 width=4 inclusive_ns=94447 succeeded=true device=None
+CHART_PROFILE candidates=32 width=4 inclusive_ns=200074 succeeded=true device=None
+CHART_PROFILE candidates=64 width=4 inclusive_ns=340859 succeeded=true device=None
+CHART_PROFILE candidates=128 width=4 inclusive_ns=830495 succeeded=true device=None
+CHART_PROFILE candidates=256 width=4 inclusive_ns=2367032 succeeded=true device=None
+CHART_PROFILE candidates=512 width=4 inclusive_ns=7766262 succeeded=true device=None
+CHART_PROFILE candidates=258 width=4 inclusive_ns=4820926 succeeded=true device=None
+GRAM_PROFILE call=1 backend=host rows=4 dimension=4 max_input_integer_bits=3965 inclusive_ns=28731758 succeeded=true device=None
+CHART_PROFILE candidates=1 width=4 inclusive_ns=2274 succeeded=true device=None
+CHART_PROFILE candidates=2 width=4 inclusive_ns=1954 succeeded=true device=None
+CHART_PROFILE candidates=4 width=4 inclusive_ns=3436 succeeded=true device=None
+CHART_PROFILE candidates=8 width=4 inclusive_ns=6842 succeeded=true device=None
+CHART_PROFILE candidates=16 width=4 inclusive_ns=13876 succeeded=true device=None
+CHART_PROFILE candidates=32 width=4 inclusive_ns=27962 succeeded=true device=None
+CHART_PROFILE candidates=64 width=4 inclusive_ns=58830 succeeded=true device=None
+CHART_PROFILE candidates=128 width=4 inclusive_ns=116799 succeeded=true device=None
+CHART_PROFILE candidates=256 width=4 inclusive_ns=240290 succeeded=true device=None
+CHART_PROFILE candidates=512 width=4 inclusive_ns=473497 succeeded=true device=None
+CHART_PROFILE candidates=252 width=4 inclusive_ns=321131 succeeded=true device=None
+GRAM_PROFILE call=2 backend=host rows=4 dimension=4 max_input_integer_bits=3976 inclusive_ns=23956978 succeeded=true device=None
+CHART_PROFILE candidates=1 width=2 inclusive_ns=1784 succeeded=true device=None
+CHART_PROFILE candidates=2 width=2 inclusive_ns=1252 succeeded=true device=None
+CHART_PROFILE candidates=4 width=2 inclusive_ns=1313 succeeded=true device=None
+CHART_PROFILE candidates=8 width=2 inclusive_ns=2454 succeeded=true device=None
+CHART_PROFILE candidates=16 width=2 inclusive_ns=4679 succeeded=true device=None
+CHART_PROFILE candidates=18 width=2 inclusive_ns=7775 succeeded=true device=None
+GRAM_PROFILE call=3 backend=host rows=4 dimension=2 max_input_integer_bits=29 inclusive_ns=9207 succeeded=true device=None
+CHART_PROFILE candidates=1 width=4 inclusive_ns=1824 succeeded=true device=None
+CHART_PROFILE candidates=2 width=4 inclusive_ns=2144 succeeded=true device=None
+CHART_PROFILE candidates=4 width=4 inclusive_ns=3777 succeeded=true device=None
+CHART_PROFILE candidates=8 width=4 inclusive_ns=7394 succeeded=true device=None
+CHART_PROFILE candidates=16 width=4 inclusive_ns=15148 succeeded=true device=None
+CHART_PROFILE candidates=32 width=4 inclusive_ns=29956 succeeded=true device=None
+CHART_PROFILE candidates=64 width=4 inclusive_ns=63810 succeeded=true device=None
+CHART_PROFILE candidates=128 width=4 inclusive_ns=118131 succeeded=true device=None
+CHART_PROFILE candidates=256 width=4 inclusive_ns=240451 succeeded=true device=None
+CHART_PROFILE candidates=512 width=4 inclusive_ns=491000 succeeded=true device=None
+CHART_PROFILE candidates=126 width=4 inclusive_ns=210324 succeeded=true device=None
+GRAM_PROFILE call=4 backend=host rows=4 dimension=4 max_input_integer_bits=2547 inclusive_ns=14297382 succeeded=true device=None
+boundary_cost unit=8323 native_and_observer_ns=587923035 checkpoint_output_ns=498450122 inclusive_unit_ns=1086373157
+GRAM_PROFILE_END backend=host calls=4 contractions_inclusive_ns=66995325 device_launches=0 setup_ns=20 teardown_ns=271 whole_ns=18538364919 succeeded=true

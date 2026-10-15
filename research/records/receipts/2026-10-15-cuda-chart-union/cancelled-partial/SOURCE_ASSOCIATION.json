@@ -1,0 +1,52 @@
+{
+  "status": "PREPARED ONLY; awaiting integrator accepted native scope pin; NO BUILD",
+  "base_git": "87c3905c15bb064296934171a7c2bf0c91e9f809",
+  "source_manifest_sha256": "d537074eb81e705437bd4f08a3854d0f6c4905b174cbc3e7b9e082f6540e84b4",
+  "inventory_entries": 15022,
+  "inventory_not_compile_count": true,
+  "chart_contact_proposal_sha256": "23c6e0d44d5a91e822662960b8b9e44a0672b9972ed1cfed1b62e49d161d015d",
+  "chart_contact_paths": {
+    "crates/holonics-cuda/examples/athena_precision_stream_gram_profile.rs": "75f6bae9d9242027527d2720ed2ac369e919c1fe629c07263da32349291d4406",
+    "crates/holonics-cuda/kernels/learner_gram.cuh": "9446364399800890d6a25d2685152a9a2eaacf8665a1937ac12f621e613b200f",
+    "crates/holonics-cuda/src/hnn/learner.rs": "a7c1939f6c9ed05705dd47e728e514ed82c26acdab3eb5a382d659b985f810b9",
+    "crates/holonics-cuda/src/hnn/learner/chart.rs": "c5745145fab11d083de2a3accd3f3b9800557badf38e78e3a8b437b93527d25d",
+    "crates/holonics-cuda/src/hnn/learner/tests.rs": "e3ccc65b16c26336264641041696389bc99338b3ddd90c979baf1ec0a3cf9217",
+    "crates/holonics-cuda/src/hnn/port_tests.rs": "633b144d18bf8b678c841ccac5a193e4320d7b05381c123eaecce77456fa7164",
+    "crates/holonics/src/hnn/constitution.rs": "8a16d906738da089ce93d8e5ad51be6fc867d55f6b1d872891654212a40b8a88",
+    "crates/holonics/src/hnn/constitution/chart_precision.rs": "07be18f96e423940fac64dbe9a0d8fd20fa6a1fd7ce3e7f194ca70e3f5350d6b",
+    "crates/holonics/src/hnn/constitution/gram_frame_tests.rs": "42f6d833c71fed3e7f92ccddd677f7c5933c2ec66070589939a1f7879bd7bcd2",
+    "crates/holonics/src/hnn/constitution/response.rs": "da0c966af4cd60c990229bb2cc45dfcaaa0c2f91c60d93feac51dbca2f58a721",
+    "crates/holonics/src/hnn/constitution/response/realization.rs": "d232c82778f9bc302e1f6df776fd2d018f9fe53867bcef95d6f3876018c2d42c",
+    "crates/holonics-cuda/build.rs": "e26f1424529d7e97745f9fd8c54e44255cd9a61c1c018a5bb95f6b425f2c3132",
+    "crates/holonics-cuda/kernels/hnn.cu": "5a17eb4ff242a769d9593d01aad8abdedcc2ee9bff64d437f2ea45f55b7d78f0",
+    "crates/holonics-cuda/src/hnn/mod.rs": "8a76eb03d46b77288aeb1fd9b2900790662836f7283c2c18685860353459bb77",
+    "crates/holonics-cuda/examples/athena_precision_stream_cuda.rs": "6b96f2dcbcc9d83e27ce6489fa813ea75187cb7030187d6c3a1a08e6068a9cbe",
+    "crates/holonics/src/hnn/physical/contact.rs": "7b1bf050b55232836d5788a3c2d5a36eacc445b0acab671735162d237c592d51"
+  },
+  "native_delta_patch_sha256": "0eb1f67be4380542d8b3576577a5c5da7d13df172f08e07d191e1f6f50129dfd",
+  "native_complete_file_hashes": {
+    "crates/holonics/src/ratio/mod.rs": "834cdb3a24162aea33a7597807692e9ddc759f422d4602135e00b899511a4b4b",
+    "crates/holonics/src/ratio/canonical.rs": "e5de4de2305cca7537c82c3b55d7d3e0202b089ef9a4f9da7dff9e0b20b4980e",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": "0b1d7e801a631983b7eff290c87f42866ee6369575168083d9f96b0f6fba49f4",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs": "a06ae5e18ebfa651bcdec9ed57ae6246819786bcc2f10faadeb0181d0a9d81f3"
+  },
+  "native_union_file_hashes": {
+    "crates/holonics/src/ratio/mod.rs": "834cdb3a24162aea33a7597807692e9ddc759f422d4602135e00b899511a4b4b",
+    "crates/holonics/src/ratio/canonical.rs": "e5de4de2305cca7537c82c3b55d7d3e0202b089ef9a4f9da7dff9e0b20b4980e",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": "0b1d7e801a631983b7eff290c87f42866ee6369575168083d9f96b0f6fba49f4",
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive/tests.rs": "a06ae5e18ebfa651bcdec9ed57ae6246819786bcc2f10faadeb0181d0a9d81f3"
+  },
+  "protected_base_joins": {
+    "crates/holonics/src/hnn/reference/local_response.rs": "c90c7529477023ec0eb84c8f6537349a8d29e4724bd41bff822835286a2544ab",
+    "crates/holonics/src/hnn/reference/consolidation.rs": "b9e1d4d71e952f4f0e69146e5455071d24d0e1e2bc3cf4e3b6c4a0e68563ef10",
+    "crates/holonics/examples/athena_precision_stream.rs": "148be2f6690969e944ab110f5740777dadc1b7034388feb75044b2857672ca47",
+    "crates/holonics/examples/athena_precision_stream/field.rs": "709665185cc70dfc531204cf4967d03a4f0d1c1c98de5a29211c189d5b597aca",
+    "crates/holonics/src/hnn/reference/mode_birth.rs": "655a4dca91bdd1b8fc074bb8bf112d4d264274dfd026d048f156d2edd7f242b2",
+    "crates/holonics/tests/reached_mode_construction.rs": "5ab3f14078fa76268a81abb70e7a4b19e05b1ee492d313d0a2100c26bb4239d6"
+  },
+  "telemetry_after_sha256": "6b96f2dcbcc9d83e27ce6489fa813ea75187cb7030187d6c3a1a08e6068a9cbe",
+  "gate_fixture_preflight": "gate source-fixtures: ok",
+  "accepted43packet_unchanged": true,
+  "combined_delta_paths": 20,
+  "combined_delta_sha256": "3642f3bdc184ea1abd1c8b7ea29a1f7d2bddf376fd12967f3c539cfe62b3f6f2"
+}

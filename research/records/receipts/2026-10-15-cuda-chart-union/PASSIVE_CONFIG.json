@@ -1,0 +1,16 @@
+{
+  "test": "actual_passive_growth_excites_new_motion_and_keeps_the_complete_cold_future",
+  "binary_sha256": "3005d9eb425aeeaf66a2775645b1586cd1c476629897496190de85b5b4507d03",
+  "binary_bytes": 32287040,
+  "source_manifest_sha256": "d537074eb81e705437bd4f08a3854d0f6c4905b174cbc3e7b9e082f6540e84b4",
+  "projection_ns": 34122376987,
+  "fixed_deadline_seconds": 35,
+  "reservation_bytes": 4294967296,
+  "affinity": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "scope": "First explicit run of existing public ignored passive-publication/cold-future fixture on this union. Default mode group passed6 and deliberately ignored this1. Direct source-bound mode test binary, no Cargo rebuild/Gate/performance/primary run. Initial35s guard derives from measured34122376987ns, not an increased prior deadline. Original240s process receipt and late wrapper timeout stay unchanged; this is a separate bounded functional read, no claim that whole admitted wall elapsed fits240s."
+}

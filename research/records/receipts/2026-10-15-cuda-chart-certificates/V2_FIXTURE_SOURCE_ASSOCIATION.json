@@ -1,0 +1,10 @@
+{
+  "base": "implementation-v1",
+  "changed_only": {
+    "crates/holonics-cuda/src/hnn/learner/tests.rs": {
+      "before": "e40c481e9d569ca0f7013296ea3d5c3e835a4cafe6d7505b3a8f780e52e71bd2",
+      "after": "77917209eed5cbbb45d8e4b3e297eeba7022164643b86876563a75137a7d207f"
+    }
+  },
+  "change": "Explicit BigInt type in cfg(test) fixture only. Release executable retains v1 exact source binding; same runtime code, no performance grade copied to changed code."
+}

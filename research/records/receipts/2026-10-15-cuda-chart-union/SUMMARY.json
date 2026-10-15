@@ -1,0 +1,27 @@
+{
+  "functional_checks": {
+    "cpu_build_gate": true,
+    "gpu4": true,
+    "codec29": true,
+    "explicit_passive": true,
+    "source_unchanged": true,
+    "original43packet_unchanged": true
+  },
+  "complete": true,
+  "source_manifest_sha256": "d537074eb81e705437bd4f08a3854d0f6c4905b174cbc3e7b9e082f6540e84b4",
+  "delivered_overlay_manifest_sha256": "7522ef1ebfe2617cfc5863fd5ef9fec1b8f83197192aacfb4c4dd1e3e39e4c8a",
+  "delivered_full_blob_manifest_sha256": "e4c2481e9dba4db3cfbcc7a42239667ca996814a0cce92ba2a99e6be27674a07",
+  "union_patch_sha256": "3642f3bdc184ea1abd1c8b7ea29a1f7d2bddf376fd12967f3c539cfe62b3f6f2",
+  "native_passes": 88,
+  "gpu_passes": 4,
+  "doctests": 77,
+  "repeated_from_cancelled_source_scope": 49,
+  "late_cargo_wrapper": "Incomplete exit124, no tests executed; retained. Original full admission elapsed including coordination gaps is not claimed within240s. Direct binary partition completed the requested codec filters, no Gate/build replay.",
+  "native_source_math_acceptance": "Separate owner/reviewer outcome; functional checks do not confer production acceptance.",
+  "performance": "No learner timing, primary exposure, model/output private data or speedup claim. Earlier whole CUDA/chart measurements remain slower.",
+  "binaries": {
+    "cuda_tests": "6c0e907b8e88395b172569c0f070cecc6ad300f06f595b9b5947ea53ccfed8ec",
+    "native_tests": "7b946be5f8656aa4fd2f4c411ec3b06e8fdc861a94c755812f2900e4a2fd7955",
+    "mode_tests": "3005d9eb425aeeaf66a2775645b1586cd1c476629897496190de85b5b4507d03"
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "ARITHMETIC_PROFILE.txt": {
+    "bytes": 4032,
+    "sha256": "66b6b78a937912770058ed75e3eaeb8402686a8e2f3b2e52328b58bac62f61f0"
+  },
+  "BASELINE_RESULT.json": {
+    "bytes": 3056,
+    "sha256": "ccdc45e82c67753cc632fe6726b887ca427cefda5e83d5ca5fccf1e9f0f6fd2a"
+  },
+  "BASELINE_SOURCE.json": {
+    "bytes": 348965,
+    "sha256": "015c7c66024dede4f96b64db11bd34df53c4b432cd24b97e6bf727e7c002d247"
+  },
+  "BUILD_CONFIG.json": {
+    "bytes": 626,
+    "sha256": "4c7dfbfc0d686143141715339d008b7f4348dd38a9ca72173c7da55b482d4918"
+  },
+  "BUILD_RESULT.json": {
+    "bytes": 186,
+    "sha256": "b35a3b511950a50c2f9a8e6fd08cb2defeda2005ab04634f50c02a5fe9ea3151"
+  },
+  "COMPARISON.json": {
+    "bytes": 2507,
+    "sha256": "0cca4ad7eab8d6f8360d4cae44239c148eb61f9be5f3221c0155de3f79df3bed"
+  },
+  "CONFIG_BOUNDARY.json": {
+    "bytes": 1292,
+    "sha256": "170f4fc964ced8e8c8da55c4bbf08fa7b7fd3b261414702a44fb02276e4ae236"
+  },
+  "EXACT_READINGS.json": {
+    "bytes": 1210,
+    "sha256": "f41fdbb0b472a4f61532dbe7485120617107f7f1a08ff2302d77242e0995c19f"
+  },
+  "MAP_ADDITION_SERIES.json": {
+    "bytes": 330,
+    "sha256": "3bc15d025390b932ef4a6150244f9f4739c6f4616d57fb358ca54f1ef1a650e6"
+  },
+  "PATCH.log": {
+    "bytes": 187,
+    "sha256": "7fadca1095a25cd537028ee1d84ca470e7a5149cc447fa03ea24722966f0c65e"
+  },
+  "README.md": {
+    "bytes": 3106,
+    "sha256": "db57c06dbd008618364bbdf9ae022b898bbe346969bb0f0bb68ae1e69a450d70"
+  },
+  "RESULT.json": {
+    "bytes": 3778,
+    "sha256": "e30e822d38ce948ac0c3a919a5af0a825d4e7907bfccbb0b6238eb2b98ec9703"
+  },
+  "SOURCE.json": {
+    "bytes": 349077,
+    "sha256": "7ed9d6eebb783e8d1ec31c50c958514f456b84f8ccbd762063732271e3f64f2f"
+  },
+  "SOURCE.patch": {
+    "bytes": 6577,
+    "sha256": "1081125522981014e63aa70ad4a5885c7b24f8bcb59f0fa7c433e3623123ee02"
+  },
+  "SOURCE_ASSOCIATION.json": {
+    "bytes": 1559,
+    "sha256": "0d271ce1d6244689012585fa8360d4c9f8d2c101a81c3c4f8b9cdde477d83ef4"
+  },
+  "build_width_candidate_v44.py": {
+    "bytes": 1908,
+    "sha256": "45188ba3095839fe2cdb3f68a410e0da65a7478483a3a2eb35233cf0918181d4"
+  },
+  "continue_width_candidate_v44.py": {
+    "bytes": 1559,
+    "sha256": "d03f94fa69706238e0d3e8e5281fe7285eea5a06ab5c15d45b17c5552ab40def"
+  },
+  "run_width_candidate_v44.py": {
+    "bytes": 5759,
+    "sha256": "29adcf78a9b47ab5684945743856a26e7f3981702f8b17d31c344ddced8e28d5"
+  }
+}

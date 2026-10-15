@@ -1,0 +1,9 @@
+{
+  "path": "crates/holonics/src/hnn/physical/contact.rs",
+  "input_sha256": "7413bbfee6ba45fe9bdf5213d5191b7006bdc036ca19fd283c7b71c8a7b8592f",
+  "output_sha256": "7b1bf050b55232836d5788a3c2d5a36eacc445b0acab671735162d237c592d51",
+  "patch_sha256": "17bbbfb4589eb59bdb7f21a3c6dd6afc27e9557d132780eb6512698813069122",
+  "reconstructed_exactly": true,
+  "base_native_source_manifest_sha256": "ea3e968cf2330fea3902fd4fb8cec9c529b141ba8347b6a607a134804cded55c",
+  "source_manifest_sha256": "8bbc7a61c4cabbd270b395f3ebeb3b66e8ad5c52330efa2f7d3b541877747bb4"
+}

@@ -1,0 +1,154 @@
+{
+  "exit": 0,
+  "complete": true,
+  "wall_ns": 18559612794,
+  "peak_child_KiB": 52288,
+  "phases": {
+    "response_consolidation": {
+      "calls": 1,
+      "total_ns": 357570,
+      "max_ns": 357570
+    },
+    "response_prepare_at": {
+      "calls": 7,
+      "total_ns": 166728340,
+      "max_ns": 119021121
+    },
+    "response_rate_factors": {
+      "calls": 7,
+      "total_ns": 129524889,
+      "max_ns": 56006098
+    },
+    "map_clone": {
+      "calls": 4,
+      "total_ns": 594803,
+      "max_ns": 588782
+    },
+    "normal_prox_scale": {
+      "calls": 4,
+      "total_ns": 7498750,
+      "max_ns": 3119691
+    },
+    "map_deposit_inclusive": {
+      "calls": 4,
+      "total_ns": 59941418,
+      "max_ns": 59819970
+    },
+    "normal_step_inclusive": {
+      "calls": 4,
+      "total_ns": 70730719,
+      "max_ns": 62516689
+    },
+    "phase_absorb": {
+      "calls": 4,
+      "total_ns": 5064412,
+      "max_ns": 5063982
+    },
+    "located_prior": {
+      "calls": 4,
+      "total_ns": 2345913,
+      "max_ns": 2345692
+    },
+    "response_deposit_at": {
+      "calls": 7,
+      "total_ns": 101040732,
+      "max_ns": 69980013
+    },
+    "map_codec_admission": {
+      "calls": 1,
+      "total_ns": 7369038,
+      "max_ns": 7369038
+    },
+    "map_carry_add": {
+      "calls": 16,
+      "total_ns": 42192280,
+      "max_ns": 2728850
+    },
+    "map_div_rem": {
+      "calls": 16,
+      "total_ns": 9917632,
+      "max_ns": 656680
+    },
+    "map_entry_adopt": {
+      "calls": 16,
+      "total_ns": 192623,
+      "max_ns": 15870
+    }
+  },
+  "gcd_by_outer_phase": {
+    "startup": {
+      "calls": 509,
+      "total_ns": 16569319496,
+      "max_ns": 1105917983,
+      "max_a_bits": 657162,
+      "max_b_bits": 658410
+    },
+    "refine": {
+      "calls": 441,
+      "total_ns": 4902750,
+      "max_ns": 23854,
+      "max_a_bits": 1375,
+      "max_b_bits": 1374
+    },
+    "compare_actual": {
+      "calls": 4427,
+      "total_ns": 57354781,
+      "max_ns": 33873,
+      "max_a_bits": 2759,
+      "max_b_bits": 2751
+    },
+    "respond_locally": {
+      "calls": 7641,
+      "total_ns": 188483531,
+      "max_ns": 2308091,
+      "max_a_bits": 27972,
+      "max_b_bits": 27387
+    }
+  },
+  "outer_events": [
+    {
+      "unit": "8323",
+      "operation": "refine",
+      "elapsed_ns": "19911784",
+      "succeeded": "true"
+    },
+    {
+      "unit": "8323",
+      "operation": "actual_return_ACK",
+      "elapsed_ns": "257252",
+      "succeeded": "true"
+    },
+    {
+      "unit": "8323",
+      "operation": "compare_actual",
+      "elapsed_ns": "157871066",
+      "succeeded": "true"
+    },
+    {
+      "unit": "8323",
+      "operation": "respond_locally",
+      "elapsed_ns": "409379682",
+      "succeeded": "true"
+    }
+  ],
+  "checkpoint_input_unchanged": true,
+  "binary_unchanged": true,
+  "source_changed": [],
+  "scope": "One sameV4+ONLYV44helper actual update; whole checkpoint/output byte comparison with retained baseline follows. GCD hooks omit existing ratio::gcd Euclid used by new helper; use whole/response/map_carry_add for the cost claim, not smaller GCD counters. Nested timings are not additive.",
+  "whole_checkpoint_output_parity": {
+    "BOUNDARY.private": {
+      "equal": true,
+      "candidate_sha256": "d2c39dbe71fe31be96f5e5e8d7ae8931e321ecfc6824b95ba7c2a6b51d7fbc0a",
+      "baseline_sha256": "d2c39dbe71fe31be96f5e5e8d7ae8931e321ecfc6824b95ba7c2a6b51d7fbc0a",
+      "candidate_bytes": 6923863,
+      "baseline_bytes": 6923863
+    },
+    "READING.private": {
+      "equal": true,
+      "candidate_sha256": "0d61d98edee39fda1ee35e4123d06e99763ab85112b15bdc938c83d7d2c72c44",
+      "baseline_sha256": "0d61d98edee39fda1ee35e4123d06e99763ab85112b15bdc938c83d7d2c72c44",
+      "candidate_bytes": 2127,
+      "baseline_bytes": 2127
+    }
+  }
+}

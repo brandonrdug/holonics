@@ -1,0 +1,46 @@
+{
+  "complete": true,
+  "events": [
+    {
+      "test": "hnn::learner::tests::gpu_chart_products_keep_signed_cancellation_and_changing_integer_extents",
+      "exit": 0,
+      "wall_ns": 2605422870,
+      "peak_child_KiB": 309548,
+      "one_actual_test": true,
+      "log_sha256": "c0c80c3f6e1dbc369150e4d2cd599fb7315bdcac20b32451d305474300046cfd"
+    },
+    {
+      "test": "hnn::learner::tests::gpu_contemporary_gram_and_runtime_precision_are_exact",
+      "exit": 0,
+      "wall_ns": 164993990,
+      "peak_child_KiB": 115636,
+      "one_actual_test": true,
+      "log_sha256": "c9c5945b85b66851b827f68cb6599ab9a2a258740697e8760018f61e58cf0fa8"
+    },
+    {
+      "test": "hnn::port_tests::gpu_local_response_gram_keeps_the_next_material_and_carry_exact",
+      "exit": 0,
+      "wall_ns": 727410124,
+      "peak_child_KiB": 127368,
+      "one_actual_test": true,
+      "log_sha256": "c936d04c76f578208e490bdd719f29d4bfd6611360c345018c378d24736d41c7"
+    },
+    {
+      "test": "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_publishes_supplied_free_and_reused_current_together",
+      "exit": 0,
+      "wall_ns": 2568299777,
+      "peak_child_KiB": 217032,
+      "one_actual_test": true,
+      "log_sha256": "ba7f700c82add28072f1e7669c8aa37cc53bd20a3d05b595bec33af7fd2e3508"
+    }
+  ],
+  "wall_ns": 6066950222,
+  "peak_child_KiB": 309548,
+  "binary_sha256": "6c0e907b8e88395b172569c0f070cecc6ad300f06f595b9b5947ea53ccfed8ec",
+  "binary_unchanged": true,
+  "projection_ns": 20867844128,
+  "fixed_deadline_seconds": 21,
+  "per_unit_upper_ns": 5216961032,
+  "reservation_bytes": 1073741824,
+  "scope": "Four exact source-bound GPU controls on actual local4080Super through permitted host route, default stack; no full suite/performance run."
+}

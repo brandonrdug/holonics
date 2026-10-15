@@ -1,0 +1,27 @@
+{
+  "complete": false,
+  "events": [
+    {
+      "name": "release",
+      "exit": 0,
+      "wall_ns": 108921107651,
+      "peak_children_KiB": 1973188
+    },
+    {
+      "name": "cuda_tests_build",
+      "exit": 101,
+      "wall_ns": 28840720420,
+      "peak_children_KiB": 1973188
+    }
+  ],
+  "binaries": [
+    {
+      "kind": "release_consumer",
+      "path": "$CANONICAL/.local/cuda-response-13dca/implementation-v1/profile-consumer",
+      "sha256": "ad51cba08d2d6c4ce7fae0a4b7229814a76f742bfacb212e758efb1be5706e0f"
+    }
+  ],
+  "wall_ns": 137786978526,
+  "peak_children_KiB": 1973188,
+  "source_changed": []
+}

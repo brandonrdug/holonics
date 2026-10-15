@@ -1,0 +1,28 @@
+{
+  "binary_sha256": "7b946be5f8656aa4fd2f4c411ec3b06e8fdc861a94c755812f2900e4a2fd7955",
+  "binary_bytes": 93749896,
+  "binary_origin": "Exact executable named in completed source-bound focused_00 log; copied unchanged after Gate. Source d537074e before/after remains unchanged.",
+  "source_manifest_sha256": "d537074eb81e705437bd4f08a3854d0f6c4905b174cbc3e7b9e082f6540e84b4",
+  "tests": [
+    "hnn::constitution::consolidation::",
+    "hnn::reference::consolidation::"
+  ],
+  "expected_passes": [
+    18,
+    11
+  ],
+  "per_unit_upper_ns": [
+    146086252,
+    3257010154
+  ],
+  "projection_ns": 3403096406,
+  "fixed_deadline_seconds": 4,
+  "reservation_bytes": 536870912,
+  "affinity": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "partition_change": "Late cargo wrapper was incomplete exit124 because it tried to recompile after Gate. Directly consume already compiled immutable same-source native test binary; no compile/Gate replay. This narrower4s read does not raise original240s guard or erase failed wrapper; original whole admission elapsed is not claimed within240s."
+}

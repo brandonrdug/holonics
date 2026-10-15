@@ -1,0 +1,166 @@
+{
+  "complete": true,
+  "arms": [
+    {
+      "backend": "host",
+      "exit": 0,
+      "wall_ns": 482539079,
+      "stop": null,
+      "peak_child_KiB": 32172,
+      "phases": {
+        "refine": {
+          "calls": 1,
+          "total_ns": 17316699,
+          "max_ns": 17316699
+        },
+        "actual_return_ACK": {
+          "calls": 1,
+          "total_ns": 242905,
+          "max_ns": 242905
+        },
+        "compare_actual": {
+          "calls": 1,
+          "total_ns": 54681655,
+          "max_ns": 54681655
+        },
+        "respond_locally": {
+          "calls": 1,
+          "total_ns": 237172668,
+          "max_ns": 237172668
+        }
+      },
+      "arithmetic": {
+        "chart": {
+          "calls": 39,
+          "inclusive_ns": 18460832,
+          "device_sums": {},
+          "device_max": {}
+        },
+        "gram": {
+          "calls": 4,
+          "inclusive_ns": 8722234,
+          "device_sums": {},
+          "device_max": {}
+        }
+      },
+      "begin": {
+        "setup_ns": 20
+      },
+      "end": {
+        "calls": 4,
+        "contractions_inclusive_ns": 8722234,
+        "device_launches": 0,
+        "setup_ns": 20,
+        "teardown_ns": 251,
+        "whole_ns": 459603941
+      },
+      "units": [
+        {
+          "unit": 8194,
+          "native_and_observer_ns": 309808597,
+          "checkpoint_output_ns": 17632320,
+          "inclusive_unit_ns": 327440917
+        }
+      ]
+    },
+    {
+      "backend": "cuda",
+      "exit": 0,
+      "wall_ns": 659923511,
+      "stop": null,
+      "peak_child_KiB": 116980,
+      "phases": {
+        "refine": {
+          "calls": 1,
+          "total_ns": 17538595,
+          "max_ns": 17538595
+        },
+        "actual_return_ACK": {
+          "calls": 1,
+          "total_ns": 243526,
+          "max_ns": 243526
+        },
+        "compare_actual": {
+          "calls": 1,
+          "total_ns": 55668484,
+          "max_ns": 55668484
+        },
+        "respond_locally": {
+          "calls": 1,
+          "total_ns": 242069093,
+          "max_ns": 242069093
+        }
+      },
+      "arithmetic": {
+        "chart": {
+          "calls": 39,
+          "inclusive_ns": 24654662,
+          "device_sums": {
+            "whole_ns": 24652120,
+            "packing_ns": 1926591,
+            "allocation_ns": 889827,
+            "upload_ns": 9636666,
+            "submission_ns": 251936,
+            "fetch_sync_ns": 11512337,
+            "decode_ns": 295651,
+            "uploaded_bytes": 11693100,
+            "downloaded_bytes": 709868,
+            "launches": 78,
+            "workspace_replaced": 10
+          },
+          "device_max": {
+            "resident_bytes": 11918020,
+            "product_cells": 8192,
+            "limbs_per_integer": 79,
+            "decoder_bits": 0
+          }
+        },
+        "gram": {
+          "calls": 4,
+          "inclusive_ns": 1727588,
+          "device_sums": {
+            "whole_ns": 1727348,
+            "packing_ns": 32192,
+            "allocation_ns": 22492,
+            "upload_ns": 1025712,
+            "submission_ns": 45365,
+            "fetch_sync_ns": 574366,
+            "decode_ns": 26600,
+            "uploaded_bytes": 16004,
+            "downloaded_bytes": 480,
+            "launches": 7,
+            "workspace_replaced": 1
+          },
+          "device_max": {
+            "resident_bytes": 76932,
+            "product_cells": 64,
+            "limbs_per_integer": 118,
+            "decoder_bits": 2572
+          }
+        }
+      },
+      "begin": {
+        "setup_ns": 131064074
+      },
+      "end": {
+        "calls": 4,
+        "contractions_inclusive_ns": 1727588,
+        "device_launches": 85,
+        "setup_ns": 131064074,
+        "teardown_ns": 56786910,
+        "whole_ns": 652763545
+      },
+      "units": [
+        {
+          "unit": 8194,
+          "native_and_observer_ns": 315955224,
+          "checkpoint_output_ns": 17753828,
+          "inclusive_unit_ns": 333709052
+        }
+      ]
+    }
+  ],
+  "whole_checkpoint_byte_equal": true,
+  "output_readings_byte_equal": true,
+  "timing_scope": "Whole command includes one Card setup/destruction across one actual update and all transfers/synchronization/checkpoints/output; parsing excluded. One ordered pair after incomplete32read; no32unit or amortized crossover claim."
+}

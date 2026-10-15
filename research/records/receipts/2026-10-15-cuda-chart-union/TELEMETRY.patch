@@ -1,0 +1,31 @@
+--- accepted/athena_precision_stream_cuda.rs
++++ union/athena_precision_stream_cuda.rs
+@@ -1,5 +1,6 @@
+ //! Same continuing source/return/local-publication consumer, with prepared Gram
+-//! arithmetic placed on the card. All other native law owners remain unchanged.
++//! and chart-certificate arithmetic placed on the card. Native precision selection,
++//! the selected full residual check, and material publication keep their owners.
+ //! No separate learner, authored predictor, or recorded-packet replay lives here.
+ 
+ #[path = "../../holonics/examples/athena_precision_stream.rs"]
+@@ -12,16 +13,17 @@
+     let start = Instant::now();
+     let card = Card::open(0)?;
+     eprintln!(
+-        "learner_realization scope=prepared_local_gram census={:?}",
++        "learner_realization scope=prepared_local_gram_and_chart_certificates census={:?}",
+         card.census()
+     );
+     let mut arithmetic = ResidentGram::new(&card);
+     let result = native_consumer::run_with_arithmetic(&mut arithmetic);
+     eprintln!(
+-        "learner_realization whole_ns={} device_launches={} last_contraction={:?} host_laws=preparation_rate_priors_factors_precision_admission_publication",
++        "learner_realization whole_ns={} device_launches={} last_contraction={:?} last_chart_certificates={:?} host_laws=preparation_rate_priors_factors_precision_selection_selected_residual_admission_publication",
+         start.elapsed().as_nanos(),
+         arithmetic.total_launches(),
+-        arithmetic.last_timing()
++        arithmetic.last_timing(),
++        arithmetic.last_chart_timing()
+     );
+     result
+ }

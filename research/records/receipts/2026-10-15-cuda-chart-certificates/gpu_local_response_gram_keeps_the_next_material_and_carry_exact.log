@@ -1,0 +1,9 @@
+
+running 1 test
+test hnn::port_tests::gpu_local_response_gram_keeps_the_next_material_and_carry_exact ... learner_device DeviceCensus { name: "NVIDIA GeForce RTX 4080 SUPER", compute_capability: (8, 9), multiprocessors: 80, warp: 32, max_threads_per_block: 1024, max_threads_per_multiprocessor: 1536, max_blocks_per_multiprocessor: 24, max_grid: Dim3 { x: 2147483647, y: 65535, z: 65535 }, shared_per_block: 49152, shared_per_block_optin: 101376, shared_per_multiprocessor: 102400, registers_per_block: 65536, registers_per_multiprocessor: 65536, memory: MemoryInfo { free_bytes: 15225061376, total_bytes: 16717119488 } }
+learner_cycle tick=0 host_whole_ns=87709079 device_whole_ns=86251498 contraction=LearnerTiming { whole_ns: 278582, packing_ns: 27221, allocation_ns: 22221, upload_ns: 124634, submission_ns: 55324, fetch_sync_ns: 43802, decode_ns: 3907, uploaded_bytes: 820, downloaded_bytes: 16, resident_bytes: 1300, product_cells: 20, limbs_per_integer: 2, launches: 6, decoder_bits: 39, workspace_replaced: true }
+learner_cycle tick=1 host_whole_ns=188081104 device_whole_ns=175595320 contraction=LearnerTiming { whole_ns: 403717, packing_ns: 34224, allocation_ns: 59552, upload_ns: 154209, submission_ns: 25818, fetch_sync_ns: 120737, decode_ns: 7053, uploaded_bytes: 964, downloaded_bytes: 20, resident_bytes: 1476, product_cells: 16, limbs_per_integer: 3, launches: 5, decoder_bits: 48, workspace_replaced: true }
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 80 filtered out; finished in 0.79s
+

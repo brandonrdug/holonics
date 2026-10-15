@@ -1,0 +1,165 @@
+{
+  "base_git": "87c3905c1",
+  "source_recipe": [
+    "Git main87c3905c1 is the base. Keep its passive publisher, receiving codec, normalized face, Reference local_response/consolidation helpers, CPU run_with_arithmetic and relation consumer intact.",
+    "Overlay accepted OWNED_CHANGES eleven chart paths from immutable implementation-v4/source (manifest f7aabf686da90938f879662ef591d0b01402e46b99cbf88eb33d27ac99f7d46d), plus its four prior Gram dependencies: CUDA build.rs, kernels/hnn.cu, src/hnn/mod.rs, examples/athena_precision_stream_cuda.rs.",
+    "Apply previously accepted contact stack repair 17bbbfb4589eb59bdb7f21a3c6dd6afc27e9557d132780eb6512698813069122: contact.rs 7413bbfee6ba45fe9bdf5213d5191b7006bdc036ca19fd283c7b71c8a7b8592f -> 7b1bf050b55232836d5788a3c2d5a36eacc445b0acab671735162d237c592d51.",
+    "Join ONLY native correctedV44 four helper hunks (ratio/canonical.rs, ratio/mod.rs, coarsening/action.rs, adaptive/tests.rs) after native functional/Gate clearance. Preserve other contemporary edits in those owners; no whole older-source replacement.",
+    "Apply bound TELEMETRY.patch to the accepted plain CUDA example. No arithmetic, launch, precision, carry or acceptance changes. Original43-payload accepted packet stays frozen.",
+    "Integrator supplies exact path/blob proposal and full immutable union manifest. Preflight git-base/reference preservation, expected dependencies and gate fixture-paths before compiling."
+  ],
+  "queue": "No launch until native explicitly releases build/memory priority and integrator supplies frozen union. One validator owner, no integrator build.",
+  "cpu_plan": {
+    "cpus": [
+      14,
+      15,
+      16,
+      17
+    ],
+    "cargo_jobs": 2,
+    "rayon_threads": 4,
+    "reservation_bytes": 4294967296,
+    "fixed_outer_deadline_seconds": 240,
+    "projection_ns": 225247238264,
+    "basis": "Prelaunch known measured maxima: native71210837991ns + CUDAdebug30715190927ns + accepted passive mode34122376987ns + Gate89198832359ns =225247238264ns, inside unchanged240s guard. Reserve4GiB against largest measured2573728KiB. Partial candidate-v1 was operationally cancelled before Gate/GPU; exact delivered20 now explicitly scoped and complete. Target reuse consumes only identical pinned-source cache; no previous execution result is transferred.",
+    "commands": [
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "ratio::canonical::",
+        "--",
+        "--test-threads=2"
+      ],
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::constitution::coarsening::action::adaptive::",
+        "--",
+        "--test-threads=2"
+      ],
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::constitution::gram_frame_tests::",
+        "--",
+        "--test-threads=2"
+      ],
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::constitution::response::tests::",
+        "--",
+        "--test-threads=2"
+      ],
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::reference::local_response::",
+        "--",
+        "--test-threads=2"
+      ],
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "certified_receiving_precision",
+        "--",
+        "--test-threads=2"
+      ],
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "reached_mode_construction",
+        "--",
+        "--test-threads=2"
+      ],
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "integrated_learning_lifecycle",
+        "--",
+        "--test-threads=2"
+      ],
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics-cuda",
+        "--lib",
+        "--no-run",
+        "--message-format=json"
+      ],
+      [
+        "bash",
+        "tools/gate.sh"
+      ]
+    ]
+  },
+  "gpu_plan": {
+    "device": "local4080Super via permitted host execution",
+    "cpus": [
+      18,
+      19
+    ],
+    "reservation_bytes": 1073741824,
+    "fixed_outer_deadline_seconds": 21,
+    "per_unit_upper_ns": 5216961032,
+    "projection_ns": 20867844128,
+    "layout": "Actual per-dot/per-candidate threads; source-bound new test binary; default stack, no RUST_MIN_STACK override. Four exact tests sequentially; stop if any unit exceeds largest prior measured unit.",
+    "tests": [
+      "hnn::learner::tests::gpu_chart_products_keep_signed_cancellation_and_changing_integer_extents",
+      "hnn::learner::tests::gpu_contemporary_gram_and_runtime_precision_are_exact",
+      "hnn::port_tests::gpu_local_response_gram_keeps_the_next_material_and_carry_exact",
+      "hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_publishes_supplied_free_and_reused_current_together"
+    ]
+  },
+  "excluded": "No whole CUDA suite, primary exposure, performance replay, runtime allocation, browser, new worktree or push. Separate controlled V4+native-helper cost candidate remains queued independently; not a union validator phase.",
+  "receipts": "Bind source before/after manifest, exact commands, stdout, actual exit codes, wall_ns, peak RSS, projections/deadlines and binary hashes. Gate includes workspace/alltargets, guard lints, all library doctests.",
+  "label_before_sha256": "5ef26125e1e81a8b9fe27d65ca8be2b8659ec1975e79bd09f203b9adfefbf31a",
+  "label_after_sha256": "6b96f2dcbcc9d83e27ce6489fa813ea75187cb7030187d6c3a1a08e6068a9cbe",
+  "label_patch_sha256": "2c558625b40fd05ef7b46682c312a710eb1fa49bc34ffdd2e74b6cd65ed4c318",
+  "delivered_frozen_manifest_sha256": "7522ef1ebfe2617cfc5863fd5ef9fec1b8f83197192aacfb4c4dd1e3e39e4c8a",
+  "delivered_full_blob_manifest_sha256": "e4c2481e9dba4db3cfbcc7a42239667ca996814a0cce92ba2a99e6be27674a07",
+  "fixed_deadline_unchanged": true
+}

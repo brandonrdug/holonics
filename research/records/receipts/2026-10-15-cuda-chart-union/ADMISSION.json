@@ -1,0 +1,19 @@
+{
+  "available_host_bytes": 9767239680,
+  "active_builds_or_known_consumers": [],
+  "own_reservation_bytes": 4294967296,
+  "own_cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "native_priority_release": "root confirmed native3GiB and observer8GiB released; delivered exact20 delegation authorizes sole validator; no coordination wait",
+  "source_manifest_sha256": "d537074eb81e705437bd4f08a3854d0f6c4905b174cbc3e7b9e082f6540e84b4",
+  "native_build_priority_released": true,
+  "exact_native_scope_admitted": true,
+  "manifest_sha256": "d537074eb81e705437bd4f08a3854d0f6c4905b174cbc3e7b9e082f6540e84b4",
+  "delivered_manifest_sha256": "7522ef1ebfe2617cfc5863fd5ef9fec1b8f83197192aacfb4c4dd1e3e39e4c8a",
+  "fixed_deadline_seconds": 240,
+  "scope": "Functional validation only; no production commit/math acceptance inferred"
+}

@@ -1,0 +1,6 @@
+
+running 1 test
+test hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_observes_each_actual_clock_and_continues ... 
+thread 'hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_observes_each_actual_clock_and_continues' (3829159) has overflowed its stack
+fatal runtime error: stack overflow, aborting
+timeout: the monitored command dumped core

@@ -1,0 +1,35 @@
+{
+  "source_manifest_sha256": "32af46b2ed1b92292bc175c064a351705e96f01e6319197a0d8e7a52e4ac16d4",
+  "frozen_source_sha256": {
+    "crates/holonics/src/ratio/canonical.rs": "e5de4de2305cca7537c82c3b55d7d3e0202b089ef9a4f9da7dff9e0b20b4980e",
+    "crates/holonics/src/ratio/linear/vector.rs": "89d32838098e7b519a03215c4c007b2b9929c21cc4a9a7bb318fe16d0ea0ed01",
+    "crates/holonics/src/hnn/constitution.rs": "338bce6f6089a2e3d09fb816f8d705c763f24bad6e83298598d00e9744fde0ad",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": "0b1d7e801a631983b7eff290c87f42866ee6369575168083d9f96b0f6fba49f4"
+  },
+  "input_updates": [
+    {
+      "owner": "PreparedStep::map_successor",
+      "relation": "unit.scaled_rows(step) constructs each nonzero value with Rat::new; zero is canonical Rat::zero"
+    },
+    {
+      "owner": "NormalLaw::moved_prior",
+      "relation": "(x-1)*(w+map_carry.at(i)) uses normalizing canonical rational addition and multiplication"
+    }
+  ],
+  "carry_origin": [
+    {
+      "owner": "Lattice::div_rem",
+      "relation": "input canonical a/b; remainder=(a*2^L-b*q)/(b*2^L); gcd(a,b)=1 leaves only powers of two for cancellation; shared trailing shift returns canonical Rat::new_raw"
+    },
+    {
+      "owner": "read_law map-carry parser",
+      "relation": "value parses as Rat; num-rational 0.4.2 FromStr calls Ratio::new and refuses zero denominator"
+    },
+    {
+      "owner": "absent Carry entry",
+      "relation": "returns canonical zero"
+    }
+  ],
+  "unmodified_behavior": "same mesh quotient/upward ties/remainder/stroke/clock; no release or public raw-pair API",
+  "proof": "g=gcd(b,d), t=a*(d/g)+c*(b/g); t coprime to both b/g and d/g; only gcd(t,g) cancels."
+}

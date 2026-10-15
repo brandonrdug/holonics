@@ -1,0 +1,92 @@
+[
+  {
+    "public": "v43/CONFIG.json",
+    "original_sha256": "586753fec23c9aaadef18029df456b9bb4bce2394f7eedbae59bce1adf3a2a39",
+    "original_bytes": 3835,
+    "sanitized_sha256": "03d4a4173e86e8c73b4eff1fde11e2c37d33e8069feca156a0e987a9a72e3280",
+    "sanitized_bytes": 3724,
+    "original_private_custody": "canonical-map-add-v43/CONFIG.json",
+    "transformation": "literal workspace/repository path redaction only"
+  },
+  {
+    "public": "v43/RESULT.json",
+    "original_sha256": "0cf7b40593d7a5339d373700bb3827773477f55fd03c8bcc6d7af8b08ab06c2b",
+    "original_bytes": 1217,
+    "sanitized_sha256": "0cf7b40593d7a5339d373700bb3827773477f55fd03c8bcc6d7af8b08ab06c2b",
+    "sanitized_bytes": 1217,
+    "original_private_custody": "canonical-map-add-v43/RESULT.json",
+    "transformation": "literal workspace/repository path redaction only"
+  },
+  {
+    "public": "v43/SOURCE.json",
+    "original_sha256": "0373d1cdb9acd06a501143581e8a623b48007127e1826bd57764863c0394e1ae",
+    "original_bytes": 343004,
+    "sanitized_sha256": "0373d1cdb9acd06a501143581e8a623b48007127e1826bd57764863c0394e1ae",
+    "sanitized_bytes": 343004,
+    "original_private_custody": "canonical-map-add-v43/SOURCE.json",
+    "transformation": "literal workspace/repository path redaction only"
+  },
+  {
+    "public": "v43/run.py",
+    "original_sha256": "88a9893dc86714dcda2a821f1c497a63d77c7419da76af919303440e955a3203",
+    "original_bytes": 3121,
+    "sanitized_sha256": "88a9893dc86714dcda2a821f1c497a63d77c7419da76af919303440e955a3203",
+    "sanitized_bytes": 3121,
+    "original_private_custody": "canonical-map-add-v43/run.py",
+    "transformation": "literal workspace/repository path redaction only"
+  },
+  {
+    "public": "v43/check.log",
+    "original_sha256": "88c50ce227afff0d64e048d5e55911678882668f27548ec53ffbb1f199f85915",
+    "original_bytes": 5200,
+    "sanitized_sha256": "50d92eee3237d78f9104be7f6027867a7449d48ee4cb9a042ea2dcb27bbbcb8b",
+    "sanitized_bytes": 5163,
+    "original_private_custody": "canonical-map-add-v43/check.log",
+    "transformation": "literal workspace/repository path redaction only"
+  },
+  {
+    "public": "v44/CONFIG.json",
+    "original_sha256": "d1c76d30e1bd1d37d907216243abb161ea7fd3520123beab02052dd5465b6d9c",
+    "original_bytes": 3677,
+    "sanitized_sha256": "48854f1fef2544efbae9aa69cf780e7eee1ca1219312e8f64ae570731a5dbde8",
+    "sanitized_bytes": 3566,
+    "original_private_custody": "canonical-map-add-v44/CONFIG.json",
+    "transformation": "literal workspace/repository path redaction only"
+  },
+  {
+    "public": "v44/RESULT.json",
+    "original_sha256": "8738ad302e63b4f13ad5fb6c2679233d36f9ccc3f117821ddeca6269637fc501",
+    "original_bytes": 2794,
+    "sanitized_sha256": "8738ad302e63b4f13ad5fb6c2679233d36f9ccc3f117821ddeca6269637fc501",
+    "sanitized_bytes": 2794,
+    "original_private_custody": "canonical-map-add-v44/RESULT.json",
+    "transformation": "literal workspace/repository path redaction only"
+  },
+  {
+    "public": "v44/SOURCE.json",
+    "original_sha256": "32af46b2ed1b92292bc175c064a351705e96f01e6319197a0d8e7a52e4ac16d4",
+    "original_bytes": 343004,
+    "sanitized_sha256": "32af46b2ed1b92292bc175c064a351705e96f01e6319197a0d8e7a52e4ac16d4",
+    "sanitized_bytes": 343004,
+    "original_private_custody": "canonical-map-add-v44/SOURCE.json",
+    "transformation": "literal workspace/repository path redaction only"
+  },
+  {
+    "public": "v44/run.py",
+    "original_sha256": "88a9893dc86714dcda2a821f1c497a63d77c7419da76af919303440e955a3203",
+    "original_bytes": 3121,
+    "sanitized_sha256": "88a9893dc86714dcda2a821f1c497a63d77c7419da76af919303440e955a3203",
+    "sanitized_bytes": 3121,
+    "original_private_custody": "canonical-map-add-v44/run.py",
+    "transformation": "literal workspace/repository path redaction only"
+  },
+  {
+    "public": "v44/check.log",
+    "original_sha256": "610f92f5c2e75a29ba8380e60dc95593b3655fae73e12156e33bd612b5ae9c3b",
+    "original_bytes": 57272,
+    "sanitized_sha256": "ea2ddf661e90e048b01ab939ea2a4f1e7e83743eabcea4e28018b2162b34eb58",
+    "sanitized_bytes": 56902,
+    "original_private_custody": "canonical-map-add-v44/check.log",
+    "transformation": "literal workspace/repository path redaction only"
+  }
+]

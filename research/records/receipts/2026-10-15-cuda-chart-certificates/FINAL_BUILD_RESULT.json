@@ -1,0 +1,44 @@
+{
+  "complete": true,
+  "events": [
+    {
+      "name": "release",
+      "exit": 0,
+      "wall_ns": 114172049692,
+      "peak_children_KiB": 1757060
+    },
+    {
+      "name": "cuda_tests_build",
+      "exit": 0,
+      "wall_ns": 28490047361,
+      "peak_children_KiB": 1757060
+    },
+    {
+      "name": "native_chart_laws",
+      "exit": 0,
+      "wall_ns": 43463657835,
+      "peak_children_KiB": 2581352
+    },
+    {
+      "name": "required_gate",
+      "exit": 0,
+      "wall_ns": 78619499533,
+      "peak_children_KiB": 2581352
+    }
+  ],
+  "binaries": [
+    {
+      "kind": "release_consumer",
+      "path": "$CANONICAL/.local/cuda-response-13dca/implementation-v4/profile-consumer",
+      "sha256": "e9cb2706b1bb537c23f99a384ad62b410c8d90e0a7e9bbc2c500e48dddfe5b6c"
+    },
+    {
+      "kind": "cuda_tests",
+      "path": "$CANONICAL/.local/cuda-response-13dca/implementation-v4/cuda-tests",
+      "sha256": "60c847c0c637e2fa73f57a5196eb3c21a38c87daa44f9578d112f0047bb91c37"
+    }
+  ],
+  "wall_ns": 264819619144,
+  "peak_children_KiB": 2581352,
+  "source_changed": []
+}

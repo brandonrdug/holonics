@@ -1,0 +1,40 @@
+[
+  {
+    "symbol": "_ZN13holonics_cuda3hnn19conditional_columns12native_tests6cohort8stations75gpu_native_physical_station_cohort_observes_each_actual_clock_and_continues17h061547c0a2dea56eE",
+    "prologue": [
+      "",
+      "  b769f0:\tmov    %rsp,%r11",
+      "  b769f3:\tsub    $0x3c000,%r11",
+      "  b769fa:\tsub    $0x1000,%rsp",
+      "  b76a01:\tmovq   $0x0,(%rsp)",
+      "  b76a09:\tcmp    %r11,%rsp",
+      "  b76a0c:\tjne    b769fa <_ZN13holonics_cuda3hnn19conditional_columns12native_tests6cohort8stations75gpu_native_physical_station_cohort_observes_each_actual_clock_and_continues17h061547c0a2dea56eE+0xa>",
+      "  b76a0e:\tsub    $0xba8,%rsp",
+      "  b76a15:\tmovb   $0x0,0x3c3b7(%rsp)",
+      "  b76a1d:\tmovb   $0x0,0x3c3b6(%rsp)",
+      "  b76a25:\tmovb   $0x0,0x3c3b5(%rsp)",
+      "  b76a2d:\tmovb   $0x0,0x3c3b4(%rsp)",
+      "  b76a35:\tmovb   $0x0,0x3c3b3(%rsp)",
+      "  b76a3d:\tmovb   $0x0,0x3c3b2(%rsp)"
+    ]
+  },
+  {
+    "symbol": "_ZN8holonics3hnn8physical7contact59_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$31communicate_contact_realized_on17hb57629de72166f28E",
+    "prologue": [
+      "",
+      " 1931c70:\tmov    %rsp,%r11",
+      " 1931c73:\tsub    $0x3b000,%r11",
+      " 1931c7a:\tsub    $0x1000,%rsp",
+      " 1931c81:\tmovq   $0x0,(%rsp)",
+      " 1931c89:\tcmp    %r11,%rsp",
+      " 1931c8c:\tjne    1931c7a <_ZN8holonics3hnn8physical7contact59_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$31communicate_contact_realized_on17hb57629de72166f28E+0xa>",
+      " 1931c8e:\tsub    $0x938,%rsp",
+      " 1931c95:\tmov    %r8,0x648(%rsp)",
+      " 1931c9d:\tmov    %rcx,0x630(%rsp)",
+      " 1931ca5:\tmov    %rdx,%rax",
+      " 1931ca8:\tmov    0x630(%rsp),%rdx",
+      " 1931cb0:\tmov    %rax,0x638(%rsp)",
+      " 1931cb8:\tmov    %rsi,0x640(%rsp)"
+    ]
+  }
+]

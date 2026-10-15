@@ -1,0 +1,128 @@
+--- a/crates/holonics/src/hnn/constitution.rs
++++ b/crates/holonics/src/hnn/constitution.rs
+@@ -3611,11 +3611,15 @@
+         step: &Rat,
+         at: &mut BudgetedCarry,
+     ) -> Result<NormalLaw, HnnError> {
++        let mut t=std::time::Instant::now();
+         let (m, n) = (self.law.map.rows(), self.law.map.columns());
+         let mut next = self.law.clone();
++        width_mark("map_clone",&mut t);
+         let update: Vec<Rat> = self.unit.scaled_rows(step).into_iter().flatten().collect();
+         let mut map = next.map.entries().to_vec();
++        width_mark("normal_prox_scale",&mut t);
+         coarsening::deposit_map(&mut next.map_carry, at, next.map_codec, &mut map, &update)?;
++        width_mark("map_deposit_inclusive",&mut t);
+         next.map = flat_matrix(m, n, map)?;
+         if let Some(symmetry) = &next.symmetry
+             && let Some((column, partner, row)) = symmetry.first_failure(&next.map)?
+@@ -3641,12 +3645,15 @@
+         terms: &Option<Option<(Rat, Rat)>>,
+         prior: PriorStep,
+     ) -> Result<(NormalLaw, ChartReading), HnnError> {
++        let mut t=std::time::Instant::now();
+         let (mut next, mut reading) = self.stepped(step, at)?;
++        width_mark("normal_step_inclusive",&mut t);
+         if matches!(kind, LinearLocus::Receiving(_))
+             && let Some(phase) = next.phase.as_mut()
+         {
+             absorb_phase(phase, &self.source_map, samples)?;
+         }
++        width_mark("phase_absorb",&mut t);
+         match (&mut next.located, terms) {
+             (Some(pair), Some(Some(window))) => {
+                 pair.read(window, &self.source_pair_unit);
+@@ -3684,6 +3691,7 @@
+             }
+             (None, _) => {}
+         }
++        width_mark("located_prior",&mut t);
+         Ok((next, reading))
+     }
+ 
+@@ -14171,3 +14179,7 @@
+         self.rings[ring].population.as_ref()
+     }
+ }
++
++fn width_mark(stage:&'static str,t:&mut std::time::Instant) {
++ eprintln!("WIDTH_PROFILE phase={} elapsed_ns={}",stage,t.elapsed().as_nanos());*t=std::time::Instant::now();
++}
+--- a/crates/holonics/src/hnn/constitution/coarsening/action.rs
++++ b/crates/holonics/src/hnn/constitution/coarsening/action.rs
+@@ -38,6 +38,7 @@
+ /// owner and same deposit clock. Existing default maps use the original law.
+ pub(in crate::hnn::constitution) fn deposit_map(carry:&mut Carry,at:&mut BudgetedCarry,
+     codec:Option<MapCodec>,entries:&mut [Rat],updates:&[Rat])->Result<(),HnnError> {
++    let mut t=std::time::Instant::now();
+     let Some(codec)=codec else {carry.deposit_all(at,Carrier::Map,entries,updates);return Ok(());};
+     let extent=codec.rows.checked_mul(codec.columns).ok_or(HnnError::CountOverflow)?;
+     let half=codec.mesh.unit()/integer(2);
+@@ -47,16 +48,22 @@
+         || at.staged.iter().any(|((carrier,i),(e,_))|*carrier==Carrier::Map&&(*i>=extent||!e.is_zero())) {
+         return refuse("an exact receiving Map update keeps its own complete mesh/carry and same-mode staged coordinates");
+     }
++    width_mark("map_codec_admission",&mut t);
+     // All admissions precede writes. A zero update preserves the exact current
+     // remainder, as the existing carry law does; no zero-mode deletion occurs.
+     for (index,(entry,update)) in entries.iter_mut().zip(updates).enumerate() {
+         if update.is_zero() {continue;}
+         let previous=carry.0.remove(&index).unwrap_or_else(Rat::zero);
+         let prior=at.staged.remove(&(Carrier::Map,index)).map_or_else(BigInt::zero,|(_,q)|q);
+-        let (q,remainder)=codec.mesh.div_rem(&(update+previous));
++        let mut t=std::time::Instant::now();
++        let value=update+previous;
++        width_mark("map_carry_add",&mut t);
++        let (q,remainder)=codec.mesh.div_rem(&value);
++        width_mark("map_div_rem",&mut t);
+         *entry+=Rat::new(q.clone(),codec.mesh.scale());
+         if !remainder.is_zero() {carry.0.insert(index,remainder);}
+         at.staged.insert((Carrier::Map,index),(Rat::zero(),prior+q));at.moved=true;
++        width_mark("map_entry_adopt",&mut t);
+     }
+     Ok(())
+ }
+--- a/crates/holonics/src/hnn/constitution/response.rs
++++ b/crates/holonics/src/hnn/constitution/response.rs
+@@ -411,11 +411,13 @@
+         let mut next = self.clone();
+         // Stage the optional policy only after original producer/group admission,
+         // on this detached candidate. It neither reissues nor changes the Deposit.
++        let mut t=std::time::Instant::now();
+         let consolidation = input
+             .map(|input| {
+                 self.confidence_before_response(&mut next, deposit, retained, field, input)
+             })
+             .transpose()?;
++        width_mark("response_consolidation",&mut t);
+         let mut materials = LocusMaterial::split(&mut next.rings, &mut next.contacts, &groups);
+         let mut strokes = BTreeMap::new();
+         let mut readings = Vec::new();
+@@ -437,9 +439,11 @@
+             for key in keys {
+                 carries.insert(key, next.carries.remove(&key).expect("listed key"));
+             }
++            let mut t=std::time::Instant::now();
+             let mut prepared = self
+                 .prepare_at_realized(*locus, steps, material.as_mut(), &mut carries, arithmetic)
+                 .map_err(|(_, e)| e)?;
++            width_mark("response_prepare_at",&mut t);
+             prepared_moved.insert(
+                 *locus,
+                 prepared.stroke.as_ref().is_some_and(BudgetedCarry::moved),
+@@ -559,6 +563,7 @@
+                     actual_delta: Vec::new(),
+                 });
+             }
++            width_mark("response_rate_factors",&mut t);
+             let (stroke, read) = self
+                 .deposit_at(
+                     *locus,
+@@ -571,6 +576,7 @@
+                     None,
+                 )
+                 .map_err(|(_, e)| e)?;
++            width_mark("response_deposit_at",&mut t);
+             next.carries.extend(carries);
+             strokes.insert(*locus, stroke);
+             charts.extend(read.into_iter().map(|read| (*locus, read)));

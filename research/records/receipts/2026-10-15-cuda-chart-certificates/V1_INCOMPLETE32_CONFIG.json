@@ -1,0 +1,19 @@
+{
+  "start_boundary": 8193,
+  "stop_boundary": 8225,
+  "count": 32,
+  "affinity": [
+    18,
+    19
+  ],
+  "threads": 2,
+  "reservation_bytes": 1073741824,
+  "projection_ns": 40351006169,
+  "per_unit_upper_ns": 1168565206,
+  "deadline_seconds": 41,
+  "basis": "Largest actual newbootstrap next-only command1168565206ns (includes whole mount/run/save) used conservatively per unit. Prior maximum cold device wholecontrol2674833369ns plus prior outside-unit282086208ns. One initial host/CUDA pair, no deadline raises.",
+  "source_sha256": "0be90d80bf3c4dca4bc814d83b8536e4281e0937198f0d7fb1c7a8241663357b",
+  "binary_sha256": "ad51cba08d2d6c4ce7fae0a4b7229814a76f742bfacb212e758efb1be5706e0f",
+  "checkpoint_sha256": "7a061dd155e279bc04284a6af31af339186c2da1a5315ee458d6540e2122695e",
+  "scope": "Native-approved diagnostic only; no primarypath/adoption; nativeV31+verifiedstackrepair+new exact QH seam, same optimized binary and source/policy/data."
+}
