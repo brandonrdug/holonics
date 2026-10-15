@@ -1,0 +1,18 @@
+{
+  "V2_source_sha256": "9641ccce0e006a903b0cadbcc28b420320d876d8800594985e9c6627152967a7",
+  "V3_source_sha256": "1ff036058ddbc14b40b7398ae0db5a7cbb0af83f7c73e371817f3174d96cd2b0",
+  "V5_source_sha256": "9866c2caa790626f22e794b321f04608723922c4ea1d24380eaf5e68e404eecb",
+  "identical_production_inputs": 526,
+  "only_test_files_changed": [
+    "crates/holonics/src/hnn/constitution/response/strain/tests.rs",
+    "crates/holonics/src/hnn/reference/local_response/strain/tests.rs"
+  ],
+  "old_failures_retained": true,
+  "new_controls_to_execute": {
+    "lower": 6,
+    "consumer": 3
+  },
+  "lower_helper_changed_so_no_lower4_reuse": true,
+  "gamma_unchanged": true,
+  "V4_not_launched": true
+}

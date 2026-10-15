@@ -1,0 +1,15 @@
+{
+  "unix_ns": 1792064290666538044,
+  "available_bytes": 8963719168,
+  "reservation_bytes": 4294967296,
+  "active_compute_rows": [],
+  "admitted": true,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 1,
+  "rayon_threads": 4
+}

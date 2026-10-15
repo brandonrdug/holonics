@@ -1,0 +1,1557 @@
+--- /dev/null
++++ b/crates/holonics/src/hnn/constitution/response/strain/tests.rs
+@@ -0,0 +1,353 @@
++use super::*;
++use crate::hnn::propagation::Operands;
++
++fn fixture() -> (Field, Constitution) {
++    let field = crate::hnn::tests::learning::chain();
++    let theta = Constitution::initial(&field, 1 << 40).unwrap();
++    (field, theta)
++}
++
++fn load(
++    theta: &Constitution,
++    updates: &[(usize, Vec<Rat>)],
++) -> (
++    Constitution,
++    Vec<LocalFamilyResponse>,
++    Option<LocalStandingReading>,
++    Option<StandingProposal>,
++    Vec<(Locus, Carrier, usize, Rat)>,
++) {
++    let mut next = theta.clone();
++    let mut reads = updates
++        .iter()
++        .map(|(g, d)| LocalFamilyResponse {
++            locus: Locus::Standing(*g),
++            family: Family::Standing,
++            quadrance: squared(d),
++            original_alignment: squared(d),
++            metric_timing: LocalMetricTiming::OriginalPreparation,
++            odometer_defect: None,
++            requested_step: Rat::one(),
++            applied_step: Rat::zero(),
++            requested_delta: d.clone(),
++            actual_delta: Vec::new(),
++            disposition: LocalResponseDisposition::StatisticsOnly,
++        })
++        .collect::<Vec<_>>();
++    let mut strokes = updates
++        .iter()
++        .map(|(g, _)| {
++            let l = Locus::Standing(*g);
++            (
++                l,
++                BudgetedCarry::new(theta.lattice(l).unwrap(), theta.clock(l) + 1),
++            )
++        })
++        .collect();
++    let (read, proposal) = theta
++        .load_local_standings(&mut next, &mut reads, &mut strokes, None)
++        .unwrap();
++    let released = strokes
++        .iter()
++        .flat_map(|(l, s)| s.released().into_iter().map(|(c, i, e)| (*l, c, i, e)))
++        .collect();
++    (next, reads, read, proposal, released)
++}
++
++fn classes(field: &Field, theta: &Constitution) -> Vec<Vec<bool>> {
++    Operands::at_cut(field, theta, &Current::at_rest(field))
++        .unwrap()
++        .rings()
++        .iter()
++        .map(|r| r.sheets().to_vec())
++        .collect()
++}
++
++#[test]
++fn signed_subthreshold_load_cancels_in_the_existing_carried_standing() {
++    let (field, theta) = fixture();
++    let ring = 2;
++    let u = theta.lattice(Locus::Standing(ring)).unwrap().unit();
++    let mut d = vec![Rat::zero(); field.ring(ring).width()];
++    d[0] = -&u / integer(2);
++    let (loaded, _, read, proposal, _) = load(&theta, &[(ring, d.clone())]);
++    assert!(proposal.is_none());
++    assert_eq!(read.unwrap().decision, LocalStandingDecision::Loaded);
++    assert_eq!(loaded.rings[ring].standing, theta.rings[ring].standing);
++    assert_eq!(
++        loaded.carries[&(Locus::Standing(ring), Carrier::Standing)].remainder(0),
++        d[0]
++    );
++    assert_eq!(classes(&field, &loaded), classes(&field, &theta));
++    assert_eq!(loaded.clock(Locus::Standing(ring)), 1);
++    d[0] = -&d[0];
++    let (cancelled, _, _, proposal, _) = load(&loaded, &[(ring, d)]);
++    assert!(proposal.is_none());
++    assert_eq!(cancelled.rings[ring].standing, theta.rings[ring].standing);
++    assert!(
++        cancelled
++            .carries
++            .get(&(Locus::Standing(ring), Carrier::Standing))
++            .is_none_or(|c| c.0.is_empty())
++    );
++    assert_eq!(classes(&field, &cancelled), classes(&field, &theta));
++}
++
++#[test]
++fn subthreshold_strain_survives_supported_cold_state_and_zero_request() {
++    let (field, theta) = fixture();
++    let ring = 2;
++    let mut d = vec![Rat::zero(); field.ring(ring).width()];
++    d[0] = -theta.lattice(Locus::Standing(ring)).unwrap().unit() / integer(2);
++    let (loaded, _, _, _, _) = load(&theta, &[(ring, d)]);
++    let saved = loaded.continuing_state(0).unwrap();
++    let text = saved.to_text();
++    let decoded = ContinuingState::from_text(&text).unwrap();
++    let cold = theta.clone().continued(&decoded).unwrap();
++    assert_eq!(cold, loaded);
++    assert_eq!(cold.continuing_state(0).unwrap().to_text(), text);
++    let (quiet, _, read, proposal, _) = load(
++        &cold,
++        &[(ring, vec![Rat::zero(); field.ring(ring).width()])],
++    );
++    assert_eq!(quiet, cold);
++    assert!(read.is_none() && proposal.is_none());
++}
++
++#[test]
++fn joint_carried_endpoint_keeps_every_chart_row_or_defers_the_crossing() {
++    let (field, theta) = fixture();
++    // Independent directed native-chart controls: two touched rings, both signs,
++    // one full field chart. No receiver/target answer enters this arithmetic law.
++    for direction in [Rat::one(), -Rat::one()] {
++        let updates = [
++            (0, vec![direction.clone(); field.ring(0).width()]),
++            (2, vec![-direction; field.ring(2).width()]),
++        ];
++        let (held, _, read, proposal, _) = load(&theta, &updates);
++        let read = read.unwrap();
++        assert!(read.endpoint_evaluations <= 2);
++        assert!(crossings(&theta.standing_contrasts(), &held.standing_contrasts()).is_empty());
++        if let Some(proposal) = proposal {
++            assert_eq!(read.decision, LocalStandingDecision::Held);
++            assert!(!read.crossings.is_empty());
++            let turned = held.local_standing_endpoint(&proposal).unwrap();
++            assert_eq!(turned.commit(), held.commit());
++            assert!(
++                !crossings(&theta.standing_contrasts(), &turned.standing_contrasts()).is_empty()
++            );
++            // Merely forming an offered endpoint cannot alter admitted strain.
++            assert_eq!(classes(&field, &held), classes(&field, &theta));
++        }
++    }
++}
++
++#[test]
++fn passive_d_work_is_zero_and_its_actual_next_tick_changes() {
++    use crate::hnn::ring::{ResonatorMaterial, ResonatorOperands, ResonatorRemainders};
++    use crate::hnn::word::{EndChange, PowerForm};
++    let (field, theta) = fixture();
++    let ring = 0;
++    let n = field.ring(ring).width();
++    let identity = ExactRatMatrix::identity(n).unwrap();
++    let material =
++        ResonatorMaterial::new(identity.clone(), identity.clone(), identity, None).unwrap();
++    let theta = theta.with_ring_resonator(&field, ring, material).unwrap();
++    let mut gains = theta.rings[ring]
++        .resonator
++        .as_ref()
++        .unwrap()
++        .gains()
++        .to_vec();
++    gains[2] = rat(3, 2);
++    let mut next = theta.clone();
++    next.rings[ring].resonator = Some(
++        theta.rings[ring]
++            .resonator
++            .as_ref()
++            .unwrap()
++            .with_gains(gains)
++            .unwrap(),
++    );
++    let change = EndChange {
++        storage: field
++            .rings()
++            .iter()
++            .map(|r| vec![Rat::zero(); r.width()])
++            .collect(),
++        arrivals: field
++            .contacts()
++            .iter()
++            .map(|c| {
++                let (a, b) = c.ends();
++                [
++                    vec![Rat::zero(); field.ring(a).width()],
++                    vec![Rat::zero(); field.ring(b).width()],
++                ]
++            })
++            .collect(),
++        states: field
++            .contacts()
++            .iter()
++            .map(|c| [vec![Rat::zero(); c.width()], vec![Rat::zero(); c.width()]])
++            .collect(),
++        resonators: (0..field.rings().len())
++            .map(|g| (g == ring).then(|| [vec![Rat::one(); n], vec![Rat::one(); n]]))
++            .collect(),
++        resonator_phases: (0..field.rings().len())
++            .map(|g| (g == ring).then_some(0))
++            .collect(),
++    };
++    let current = Current::at_rest(&field);
++    let mut reads = vec![LocalFamilyResponse {
++        locus: Locus::Resonator(ring),
++        family: Family::Resonator(2),
++        quadrance: Rat::one(),
++        original_alignment: Rat::one(),
++        metric_timing: LocalMetricTiming::OriginalPreparation,
++        odometer_defect: None,
++        requested_step: Rat::one(),
++        applied_step: Rat::one(),
++        requested_delta: vec![rat(1, 2)],
++        actual_delta: vec![],
++        disposition: LocalResponseDisposition::Applied,
++    }];
++    let work = theta
++        .admit_local_resonator_d(
++            &mut next,
++            &mut reads,
++            &mut BTreeMap::new(),
++            &BTreeMap::new(),
++            &field,
++            &current,
++            Some(&change),
++        )
++        .unwrap();
++    assert_eq!(work[0].storage_work, Some(Rat::zero()));
++    assert_eq!(work[0].disposition, LocalResponseDisposition::Applied);
++    assert_eq!(
++        PowerForm::read(&field, &theta, &current)
++            .unwrap()
++            .deposition_work(&PowerForm::read(&field, &next, &current).unwrap(), &change)
++            .unwrap(),
++        Rat::zero()
++    );
++    let quiet = vec![Rat::zero(); n];
++    let drive = vec![Rat::one(); n];
++    let step = |m: &ResonatorMaterial| {
++        ResonatorOperands::at_cut(ring, m, field.ring(ring).admittance(), field.step(), None)
++            .unwrap()
++            .step(
++                0,
++                &drive,
++                [&quiet, &quiet],
++                &ResonatorRemainders::default(),
++                None,
++            )
++            .unwrap()
++    };
++    let old = step(theta.rings[ring].resonator.as_ref().unwrap());
++    let new = step(next.rings[ring].resonator.as_ref().unwrap());
++    assert_ne!(old.rate, new.rate);
++    assert_eq!(
++        next.rings[ring].resonator.as_ref().unwrap().forms().2,
++        &ExactRatMatrix::identity(n).unwrap().scaled(&rat(9, 4))
++    );
++    assert_ne!(old.output, new.output);
++    // A missing held continuation refuses only D, preserving admitted old gain.
++    let mut rejected = next.clone();
++    let before = theta.rings[ring].resonator.clone();
++    let work = theta
++        .admit_local_resonator_d(
++            &mut rejected,
++            &mut reads,
++            &mut BTreeMap::new(),
++            &BTreeMap::new(),
++            &field,
++            &current,
++            None,
++        )
++        .unwrap();
++    assert!(matches!(
++        work[0].disposition,
++        LocalResponseDisposition::Reflected { .. }
++    ));
++    assert_eq!(rejected.rings[ring].resonator, before);
++}
++
++#[test]
++fn all_released_nonzero_loads_advance_the_native_clock_and_keep_the_kraft_bound() {
++    let (field, mut theta) = fixture();
++    let ring = 2;
++    let locus = Locus::Standing(ring);
++    let lattice = theta.lattice(locus).unwrap();
++    let count = 8u64;
++    // Smaller than half EVERY fine unit in this declared finite clock range.
++    // This is a mechanism input, independent of any prediction or target.
++    let delta = -Lattice::new(lattice.exponent() + gamma_length(count)).unit() / integer(4);
++    let mut released = Rat::zero();
++    for m in 1..=count {
++        let mut d = vec![Rat::zero(); field.ring(ring).width()];
++        d[0] = delta.clone();
++        let (next, _, read, proposal, released_parts) = load(&theta, &[(ring, d)]);
++        assert_eq!(next.clock(locus), m);
++        assert_eq!(next.rings[ring].standing, theta.rings[ring].standing);
++        assert!(
++            next.carries
++                .get(&(locus, Carrier::Standing))
++                .is_none_or(|c| c.0.is_empty())
++        );
++        assert_eq!(read.unwrap().decision, LocalStandingDecision::Loaded);
++        assert!(proposal.is_none());
++        let actual = released_parts
++            .iter()
++            .filter(|(l, c, ..)| *l == locus && *c == Carrier::Standing)
++            .map(|(_, _, _, e)| e.clone())
++            .sum::<Rat>();
++        assert_eq!(actual, delta);
++        released += actual;
++        assert!(released.abs() < lattice.unit() / integer(2));
++        theta = next;
++    }
++}
++
++#[test]
++fn declared_two_amplitude_impulse_reaches_the_existing_node_without_forcing_a_verdict() {
++    let (field, founding) = fixture();
++    let mut theta = crate::hnn::tests::learning::generic(&field, 9);
++    use crate::hnn::field::ConstitutionRead;
++    for g in 0..field.rings().len() {
++        theta = theta
++            .with_ports(g, Some(founding.standing(g).to_vec()), None, None)
++            .unwrap();
++    }
++    let before = theta.standing_contrasts();
++    let ring = 2;
++    let rho = 0;
++    assert!(before[ring][rho].is_positive());
++    let mut d = vec![Rat::zero(); field.ring(ring).width()];
++    // The chart's own diagonal is -I: two amplitudes pass THIS node exactly.
++    d[rho] = integer(2) * &before[ring][rho];
++    assert!(
++        theta
++            .lattice(Locus::Standing(ring))
++            .unwrap()
++            .contains(&d[rho])
++    );
++    let (held, _, read, proposal, _) = load(&theta, &[(ring, d)]);
++    let proposal = proposal.expect("the declared input demonstrably crosses the node");
++    assert!(read.unwrap().crossings.contains(&(ring, rho)));
++    assert!(crossings(&before, &held.standing_contrasts()).is_empty());
++    let turned = held.local_standing_endpoint(&proposal).unwrap();
++    assert_eq!(turned.standing_contrasts()[ring][rho], -&before[ring][rho]);
++    let old = Operands::at_cut(&field, &held, &Current::at_rest(&field)).unwrap();
++    let new = Operands::at_cut(&field, &turned, &Current::at_rest(&field)).unwrap();
++    assert_ne!(old.rings()[ring].element(), new.rings()[ring].element());
++    assert_eq!(
++        held.commit(),
++        turned.commit(),
++        "forming a proposal is not publication"
++    );
++    // A consuming verdict belongs exclusively to the ORIGINAL comparison gate;
++    // this arithmetic control supplies neither a teacher nor a code ordering.
++}
+--- /dev/null
++++ b/crates/holonics/src/hnn/constitution/response/strain.rs
+@@ -0,0 +1,430 @@
++//! Admitted strain is the standing's position and its existing carried remainder.
++//! No sum of refused requests is retained. One exact joint endpoint either keeps
++//! every reached lobe, or is offered once to the original comparison's lock.
++//! Refs #73, #62: the finite local-response composition theorem remains owed.
++
++use super::*;
++use crate::ratio::integer;
++
++impl Constitution {
++    pub(super) fn admit_local_resonator_d(
++        &self,
++        next: &mut Self,
++        readings: &mut [LocalFamilyResponse],
++        strokes: &mut BTreeMap<Locus, BudgetedCarry>,
++        prepared_moved: &BTreeMap<Locus, bool>,
++        field: &Field,
++        current: &Current,
++        held: Option<&crate::hnn::word::EndChange>,
++    ) -> Result<Vec<LocalResonatorWork>, HnnError> {
++        let mut work = Vec::new();
++        for read in readings
++            .iter_mut()
++            .filter(|r| r.family == Family::Resonator(2) && r.applied_step.is_positive())
++        {
++            let Locus::Resonator(ring) = read.locus else {
++                return refuse("a D gain belongs to its resonator");
++            };
++            let mut storage_work = None;
++            let attempt = (|| {
++                let old = self.rings[ring]
++                    .resonator
++                    .as_ref()
++                    .ok_or(HnnError::Lattice { locus: read.locus })?;
++                let new = next.rings[ring]
++                    .resonator
++                    .as_ref()
++                    .ok_or(HnnError::Lattice { locus: read.locus })?;
++                if new.pump().is_some()
++                    || new.saturation().is_some()
++                    || old
++                        .gains()
++                        .iter()
++                        .zip(new.gains())
++                        .enumerate()
++                        .any(|(i, (a, b))| i != 2 && a != b)
++                    || crate::ratio::linear::inertia::inertia(&crate::hnn::contact::symmetric(
++                        new.forms().1,
++                    )?)
++                    .negative
++                        != 0
++                {
++                    return refuse(
++                        "local D admission keeps a time-invariant passive unsaturated storage law",
++                    );
++                }
++                new.certify(
++                    ring,
++                    next.rings[ring]
++                        .resonator_step
++                        .as_ref()
++                        .ok_or(HnnError::Lattice { locus: read.locus })?,
++                )?;
++                let mut before_d = next.clone();
++                before_d.rings[ring].resonator = Some(old.clone());
++                let before = crate::hnn::word::PowerForm::read(field, &before_d, current)?;
++                let after = crate::hnn::word::PowerForm::read(field, next, current)?;
++                let actual_work = before.deposition_work(
++                    &after,
++                    held.ok_or(HnnError::Unadmitted {
++                        reason: "D admission reads the actual canonical held continuation",
++                    })?,
++                )?;
++                storage_work = Some(actual_work.clone());
++                if !actual_work.is_zero() {
++                    return refuse("local D admission changes no storage at its held point");
++                }
++                Ok(())
++            })();
++            let disposition = if attempt.is_err() {
++                // Only the D action is reflected. Its attained normalization remains.
++                next.rings[ring].resonator = self.rings[ring].resonator.clone();
++                let key = (read.locus, Carrier::Resonator(2));
++                next.carries.remove(&key);
++                if let Some(old) = self.carries.get(&key) {
++                    next.carries.insert(key, old.clone());
++                }
++                if let Some(stroke) = strokes.get_mut(&read.locus) {
++                    stroke
++                        .staged
++                        .retain(|(c, _), _| *c != Carrier::Resonator(2));
++                    stroke.moved = prepared_moved.get(&read.locus).copied().unwrap_or(false);
++                }
++                read.applied_step = Rat::zero();
++                LocalResponseDisposition::Reflected {
++                    reason: "the passive D endpoint failed its actual phase, storage or held-work admission",
++                }
++            } else if strokes
++                .get(&read.locus)
++                .is_some_and(|s| s.backtracks().iter().any(|b| b.family == 2))
++            {
++                // The existing positive-domain midpoint is an admitted partial move;
++                // its excess is reflected and its exact backtrack is reported.
++                LocalResponseDisposition::Reflected {
++                    reason: "the D request exceeded its positive domain; the native midpoint landed",
++                }
++            } else {
++                LocalResponseDisposition::Applied
++            };
++            read.disposition = disposition.clone();
++            work.push(LocalResonatorWork {
++                ring,
++                storage_work,
++                disposition,
++            });
++        }
++        Ok(work)
++    }
++}
++
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub enum LocalStandingDecision {
++    Loaded,
++    Held,
++    Turned,
++}
++
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct LocalStandingReading {
++    pub crossings: Vec<(usize, usize)>,
++    pub decision: LocalStandingDecision,
++    pub load_fraction: Rat,
++    pub endpoint_evaluations: u64,
++    pub held_code: Option<ExactInterval>,
++    pub turned_code: Option<ExactInterval>,
++    pub held_phase: Option<Rat>,
++    pub turned_phase: Option<Rat>,
++    pub refusal: Option<String>,
++    pub same_target_rereads: u64,
++}
++
++#[derive(Clone, Debug, PartialEq, Eq)]
++struct StandingEndpoint {
++    ring: usize,
++    standing: Vec<Rat>,
++    carry: Carry,
++    stroke: BudgetedCarry,
++    additional_stepped: u64,
++}
++
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub(crate) struct StandingProposal {
++    endpoints: Vec<StandingEndpoint>,
++    replaced_stepped: u64,
++}
++
++impl Constitution {
++    /// The complete request is read first. If it crosses, derive ONE common
++    /// joint-ray load fraction from the actual chart, carried position and split
++    /// enclosure. An exact landed check remains authoritative, including ties.
++    /// A failed enclosure endpoint keeps the old admitted position; no search.
++    pub(super) fn load_local_standings(
++        &self,
++        next: &mut Self,
++        readings: &mut [LocalFamilyResponse],
++        strokes: &mut BTreeMap<Locus, BudgetedCarry>,
++        reach: Option<&Reach>,
++    ) -> Result<(Option<LocalStandingReading>, Option<StandingProposal>), HnnError> {
++        let trial = |fraction: &Rat| -> Result<Vec<StandingEndpoint>, HnnError> {
++            let mut endpoints = Vec::new();
++            for read in readings.iter().filter(|r| r.family == Family::Standing) {
++                let Locus::Standing(ring) = read.locus else {
++                    return refuse("a standing response belongs to its declared ring");
++                };
++                let delta = read
++                    .requested_delta
++                    .iter()
++                    .map(|d| d * fraction)
++                    .collect::<Vec<_>>();
++                if delta.iter().all(Rat::is_zero) {
++                    continue;
++                }
++                let mut standing = self.rings[ring].standing.clone();
++                let mut carry = self
++                    .carries
++                    .get(&(read.locus, Carrier::Standing))
++                    .cloned()
++                    .unwrap_or_default();
++                let mut stroke = strokes
++                    .get(&read.locus)
++                    .cloned()
++                    .ok_or(HnnError::Lattice { locus: read.locus })?;
++                let before_steps = stroke.stepped();
++                carry.deposit_all(&mut stroke, Carrier::Standing, &mut standing, &delta);
++                endpoints.push(StandingEndpoint {
++                    ring,
++                    standing,
++                    carry,
++                    additional_stepped: stroke
++                        .stepped()
++                        .checked_sub(before_steps)
++                        .ok_or(HnnError::CountOverflow)?,
++                    stroke,
++                });
++            }
++            Ok(endpoints)
++        };
++        let full = trial(&Rat::one())?;
++        if full.is_empty() {
++            return Ok((None, None));
++        }
++        let old: Vec<_> = self.rings.iter().map(|r| r.standing.as_slice()).collect();
++        let before = self.lock.contrast(&old);
++        let offered = |endpoints: &[StandingEndpoint]| {
++            let mut new = old.clone();
++            for end in endpoints {
++                new[end.ring] = &end.standing;
++            }
++            crossings(&before, &self.lock.contrast(&new))
++                .into_iter()
++                .filter(|&(r, _)| reach.is_none_or(|reach| reach.reads_ring(r)))
++                .collect::<Vec<_>>()
++        };
++        let full_crossings = offered(&full);
++        let mut fraction = Rat::one();
++        let mut evaluations = 1;
++        let mut held = Vec::new();
++        if !full_crossings.is_empty() {
++            // Nearest fine then nearest coarse: |r_new + e| <= (u+f)/2.
++            // Equality CAN be attained at upward ties. The exact check below,
++            // rather than a strict enclosure claim, owns the boundary decision.
++            for (r, rows) in self.lock.rows.iter().enumerate() {
++                if reach.is_some_and(|reach| !reach.reads_ring(r)) {
++                    continue;
++                }
++                for (rho, row) in rows.iter().enumerate() {
++                    let sign = if before[r][rho].is_negative() {
++                        -Rat::one()
++                    } else {
++                        Rat::one()
++                    };
++                    let mut represented = before[r][rho].clone();
++                    let mut drift = Rat::zero();
++                    let mut rounding = Rat::zero();
++                    for (g, j, w) in row {
++                        let Some(read) = readings.iter().find(|read| {
++                            read.locus == Locus::Standing(*g) && read.family == Family::Standing
++                        }) else {
++                            continue;
++                        };
++                        let d = &read.requested_delta[*j];
++                        if d.is_zero() {
++                            continue;
++                        }
++                        let remainder = self
++                            .carries
++                            .get(&(read.locus, Carrier::Standing))
++                            .map_or_else(Rat::zero, |c| c.remainder(*j));
++                        represented += w * remainder;
++                        drift += w * d;
++                        let at = strokes
++                            .get(&read.locus)
++                            .ok_or(HnnError::Lattice { locus: read.locus })?;
++                        let fine = Lattice::new(
++                            at.lattice
++                                .exponent()
++                                .checked_add(at.precision())
++                                .ok_or(HnnError::CountOverflow)?,
++                        )
++                        .unit();
++                        rounding += w.abs() * (at.lattice.unit() + fine) / integer(2);
++                    }
++                    let approach = -&sign * drift;
++                    if approach.is_positive() {
++                        let room = &sign * represented - rounding;
++                        fraction = fraction.min((room / approach).max(Rat::zero()));
++                    }
++                }
++            }
++            if fraction.is_positive() && fraction < Rat::one() {
++                held = trial(&fraction)?;
++                evaluations += 1;
++                if !offered(&held).is_empty() {
++                    fraction = Rat::zero();
++                    held.clear();
++                }
++            } else {
++                fraction = Rat::zero();
++            }
++        }
++        let load = if full_crossings.is_empty() {
++            &full
++        } else {
++            &held
++        };
++        let replaced_stepped = load.iter().map(|e| e.additional_stepped).sum();
++        let load_proposal = StandingProposal {
++            endpoints: load.clone(),
++            replaced_stepped: 0,
++        };
++        next.apply_local_standings(&load_proposal);
++        for end in load {
++            strokes.insert(Locus::Standing(end.ring), end.stroke.clone());
++        }
++        for read in readings.iter_mut().filter(|r| r.family == Family::Standing) {
++            read.applied_step = &read.requested_step * &fraction;
++            read.disposition = if full_crossings.is_empty() {
++                LocalResponseDisposition::Applied
++            } else {
++                LocalResponseDisposition::Reflected {
++                    reason: "the standing load stays in its lobe; overflow awaits the original lock comparison",
++                }
++            };
++        }
++        let reading = LocalStandingReading {
++            crossings: full_crossings.clone(),
++            decision: if full_crossings.is_empty() {
++                LocalStandingDecision::Loaded
++            } else {
++                LocalStandingDecision::Held
++            },
++            load_fraction: fraction,
++            endpoint_evaluations: evaluations,
++            held_code: None,
++            turned_code: None,
++            held_phase: None,
++            turned_phase: None,
++            refusal: None,
++            same_target_rereads: 0,
++        };
++        let proposal = (!full_crossings.is_empty()).then_some(StandingProposal {
++            endpoints: full,
++            replaced_stepped,
++        });
++        Ok((Some(reading), proposal))
++    }
++
++    fn apply_local_standings(&mut self, proposal: &StandingProposal) {
++        for end in &proposal.endpoints {
++            let locus = Locus::Standing(end.ring);
++            self.rings[end.ring].standing = end.standing.clone();
++            self.carries.remove(&(locus, Carrier::Standing));
++            if !end.carry.0.is_empty() {
++                self.carries
++                    .insert((locus, Carrier::Standing), end.carry.clone());
++            }
++            if end.stroke.moved() {
++                self.clocks.insert(locus, end.stroke.clock());
++            }
++        }
++    }
++
++    /// Detached endpoint at the ALREADY selected ordinary commit. Only the
++    /// original Reference comparison may authorize publishing this endpoint.
++    pub(crate) fn local_standing_endpoint(
++        &self,
++        proposal: &StandingProposal,
++    ) -> Result<Self, HnnError> {
++        for end in &proposal.endpoints {
++            if self.released.contains(&Locus::Standing(end.ring)) {
++                return Err(HnnError::ReleasedLocus {
++                    locus: Locus::Standing(end.ring),
++                });
++            }
++        }
++        let mut next = self.clone();
++        next.apply_local_standings(proposal);
++        Ok(next)
++    }
++
++    pub(crate) fn read_admitted_standing_endpoint(
++        &self,
++        original: &Self,
++        response: &mut ConstitutiveResponseReading,
++        proposal: &StandingProposal,
++    ) -> Result<(), HnnError> {
++        for read in response
++            .families
++            .iter_mut()
++            .filter(|r| r.family == Family::Standing)
++        {
++            read.applied_step = read.requested_step.clone();
++            read.disposition = LocalResponseDisposition::Applied;
++            read.actual_delta = self
++                .local_values(read.locus, read.family)?
++                .iter()
++                .zip(original.local_values(read.locus, read.family)?)
++                .map(|(a, b)| a - b)
++                .collect();
++        }
++        response
++            .released
++            .retain(|(_, c, ..)| *c != Carrier::Standing);
++        response.stepped = response
++            .stepped
++            .checked_sub(proposal.replaced_stepped)
++            .ok_or(HnnError::CountOverflow)?;
++        for end in &proposal.endpoints {
++            response.stepped = response
++                .stepped
++                .checked_add(end.additional_stepped)
++                .ok_or(HnnError::CountOverflow)?;
++            response.released.extend(
++                end.stroke
++                    .released()
++                    .into_iter()
++                    .filter(|(c, ..)| *c == Carrier::Standing)
++                    .map(|(c, i, r)| (Locus::Standing(end.ring), c, i, r)),
++            );
++        }
++        response.carries = self.carried_remainders();
++        response.bits = self.exact_bits();
++        response.vanished.retain(|(_, f)| *f != Family::Standing);
++        for read in response
++            .families
++            .iter()
++            .filter(|r| r.family == Family::Standing)
++        {
++            if !read.applied_step.is_zero()
++                && !read.quadrance.is_zero()
++                && read.actual_delta.iter().all(Rat::is_zero)
++            {
++                response.vanished.push((read.locus, read.family));
++            }
++        }
++        Ok(())
++    }
++}
++
++#[cfg(test)]
++mod tests;
+--- a/crates/holonics/src/hnn/constitution/response.rs
++++ b/crates/holonics/src/hnn/constitution/response.rs
+@@ -6,8 +6,10 @@
+ //! station-score certificate, a stability theorem, or a bound on a landed lattice point
+ //! without its old/new carry. Each normal law still applies its phase and prior action.
+ //!
+-//! The first scope keeps discontinuous standing/loaded-gain actions fixed, receives their
+-//! statistics, and reports that disposition. C/K cross at the actual held u and p=Cw.
++//! Standing requests load their existing carried position while the joint endpoint keeps
++//! its reached lobes. Crossings require the original comparison's finite lock admission.
++//! Existing unpumped unsaturated passive resonators admit D at exact zero storage work;
++//! their other gain families remain held. C/K cross at the actual held u and p=Cw.
+ //! A positive-work or unsupported storage crossing reflects that contact's C/K response;
+ //! its original factors and factor carries remain, while attained statistics are absorbed.
+ //! No rejected physical displacement is put in the arithmetic remainder. Other active
+@@ -17,6 +19,10 @@
+ use super::*;
+ use crate::hnn::field::Current;
+ use crate::hnn::reference::NativeHeldContext;
++
++mod strain;
++pub use strain::{LocalStandingDecision, LocalStandingReading};
++use strain::StandingProposal;
+ 
+ pub mod realization;
+ use realization::LocalResponseArithmetic;
+@@ -67,11 +73,19 @@
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub enum LocalResponseDisposition {
+     Applied,
+-    /// Only the normalization/statistics advance in this first continuous response scope.
++    /// The normalization/statistics advance; this physical family is outside the admitted scope.
+     StatisticsOnly,
+     Reflected {
+         reason: &'static str,
+     },
++}
++
++/// A changed passive D endpoint, read at the actual held continuation.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct LocalResonatorWork {
++    pub ring: usize,
++    pub storage_work: Option<Rat>,
++    pub disposition: LocalResponseDisposition,
+ }
+ 
+ /// Both timings include the genuine current normalization. These returned alignments
+@@ -183,6 +197,10 @@
+     pub law: LocalResponseLaw,
+     pub families: Vec<LocalFamilyResponse>,
+     pub material_work: Vec<LocalMaterialWork>,
++    pub resonator_work: Vec<LocalResonatorWork>,
++    pub standing: Option<LocalStandingReading>,
++    pub(crate) standing_proposal: Option<StandingProposal>,
++    pub backtracks: Vec<GainBacktrack>,
+     /// The complete fixed-u/fixed-p endpoint of each attempted channel refinement.
+     pub refinement_work: Vec<LocalMaterialWork>,
+     pub refined: Vec<GrainRefinement>,
+@@ -535,7 +553,13 @@
+                         / &factor.scale
+                 };
+                 let eta = law.rate(&q, entries.iter().any(|v| !v.is_zero()))?;
+-                let fixed = matches!(factor.family, Family::Standing | Family::Resonator(_));
++                let admitted_d = matches!((*locus, factor.family), (Locus::Resonator(_), Family::Resonator(2)))
++                    && canonical.is_some()
++                    && match *locus {
++                        Locus::Resonator(g) => self.rings[g].resonator.as_ref().is_some_and(|r| r.pump().is_none() && r.saturation().is_none()),
++                        _ => false,
++                    };
++                let fixed = matches!(factor.family, Family::Standing | Family::Resonator(_)) && !admitted_d;
+                 let applied = if fixed { Rat::zero() } else { eta.clone() };
+                 rates.insert(factor.family, applied.clone());
+                 readings.push(LocalFamilyResponse {
+@@ -576,6 +600,11 @@
+             charts.extend(read.into_iter().map(|read| (*locus, read)));
+         }
+         drop(materials);
++        let (standing, standing_proposal) = self.load_local_standings(
++            &mut next, &mut readings, &mut strokes, deposit.reach())?;
++        let resonator_work = self.admit_local_resonator_d(
++            &mut next, &mut readings, &mut strokes, &prepared_moved,
++            field, current, canonical.as_ref())?;
+ 
+         let mut work = Vec::new();
+         for contact in 0..next.contacts.len() {
+@@ -928,6 +957,10 @@
+             law: law.clone(),
+             families: readings,
+             material_work: work,
++            resonator_work,
++            standing,
++            standing_proposal,
++            backtracks: strokes.values().flat_map(|s| s.backtracks().iter().cloned()).collect(),
+             refinement_work,
+             refined,
+             map_refinements,
+--- a/crates/holonics/src/hnn/reference/consolidation.rs
++++ b/crates/holonics/src/hnn/reference/consolidation.rs
+@@ -205,7 +205,7 @@
+                 Ok((next, reading))
+             },
+         )?;
+-        Ok(prepared)
++        prepared.admit_standing(self)
+     }
+ }
+ 
+--- /dev/null
++++ b/crates/holonics/src/hnn/reference/local_response/strain/tests.rs
+@@ -0,0 +1,500 @@
++use super::*;
++use crate::hnn::constitution::response::realization::HostLocalResponseArithmetic;
++use crate::hnn::constitution::{ContinuingState, response::LocalResponseLaw};
++use crate::hnn::field::ConstitutionRead;
++use crate::hnn::tests::{
++    learning::{chain, generic},
++    support::encoded,
++};
++use crate::ratio::{Rat, rat};
++
++fn fixture(target: &[usize]) -> (Reference, Resident, MomentId, StagedId) {
++    let field = chain();
++    let founding = Constitution::initial(&field, 1 << 40).unwrap();
++    let mut theta = generic(&field, 9);
++    // A numerical chart fixture: useful nonzero native element/source/readout,
++    // with the field's own canonical standing lobes, independent of the target.
++    for g in 0..field.rings().len() {
++        theta = theta
++            .with_ports(g, Some(founding.standing(g).to_vec()), None, None)
++            .unwrap();
++    }
++    let reference = Reference::new(32, 1 << 40);
++    let mut resident = reference
++        .mount_with(&field, &Current::at_rest(&field), theta)
++        .unwrap();
++    let moment = reference
++        .ingest(&mut resident, None, &encoded(&field, &[0, 2, 0]))
++        .unwrap()
++        .0;
++    let phases = ReceivingPhases::declare(
++        &field,
++        resident.constitution(),
++        resident.current(),
++        &field.receivers()[0],
++    )
++    .unwrap();
++    // Match the existing native held-momentum control: the first physical
++    // carried passage opens from rest. Continue it once before this comparison;
++    // no target/teacher has entered and no material has been deposited.
++    let opening = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++    reference
++        .discard(&mut resident, Handle::Pending(opening))
++        .unwrap();
++    let pending = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++    let staged = reference
++        .compare(&mut resident, pending, &encoded(&field, target))
++        .unwrap()
++        .0;
++    (reference, resident, moment, staged)
++}
++
++fn lock_fixture(target: &[usize]) -> (Reference, Resident, MomentId, StagedId) {
++    use crate::compression::landmark::context::{BaseMeasure, StopPrior};
++    use crate::geometry::{RatVec3, screw::ScrewGenerator};
++    use crate::hnn::field::RingDeclaration;
++    use crate::hnn::field::{CribDeclaration, FieldDeclaration, ReceiverDeclaration};
++    let ring = RingDeclaration {
++        period: 2,
++        screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
++        placements: (0..2)
++            .map(|node| FieldDeclaration::quarter_turn(node, 2))
++            .collect(),
++        lock: vec![0],
++        reflector: vec![0, 1],
++        admittance: rat(2, 1),
++        initial: 0,
++    };
++    use crate::ratio::linear::ExactRatMatrix;
++    let field = Field::declare(
++        FieldDeclaration {
++            rings: vec![ring],
++            contacts: vec![],
++            loops: vec![],
++            sources: vec![0],
++            offsets: vec![],
++            alphabet: 2,
++            step: rat(1, 1),
++            exponent_grain: 1,
++            receivers: vec![ReceiverDeclaration {
++                ring: 0,
++                aperture: 2,
++                tolerance: rat(1, 16),
++                depth: 2,
++                prior: StopPrior::half(),
++                mass: 1,
++                base: BaseMeasure::Even,
++                receiving_prior: 0,
++            }],
++            crib: CribDeclaration {
++                window: 16,
++                offset: 1,
++            },
++            population: 1 << 16,
++            lattice: Default::default(),
++        }
++        .by_lattice_rule(),
++    )
++    .unwrap();
++    let n = field.ring(0).width();
++    let mut u = vec![Rat::zero(); n];
++    u[0] = Rat::one();
++    let mut v = vec![Rat::zero(); n];
++    v[1] = Rat::one();
++    let mut slices = vec![(vec![Rat::zero(); n], vec![Rat::zero(); n]); n];
++    slices[0] = (u, v);
++    let source = ExactRatMatrix::new(vec![
++        vec![rat(1, 1), rat(-1, 1)],
++        vec![Rat::zero(); 2],
++        vec![Rat::zero(); 2],
++        vec![Rat::zero(); 2],
++    ])
++    .unwrap();
++    let receiving = ExactRatMatrix::new(vec![
++        vec![rat(0, 1), rat(1, 1), rat(0, 1), rat(0, 1)],
++        vec![rat(0, 1), rat(-1, 1), rat(0, 1), rat(0, 1)],
++        vec![Rat::zero(); n],
++        vec![Rat::zero(); n],
++    ])
++    .unwrap();
++    let theta = Constitution::initial(&field, 1 << 40)
++        .unwrap()
++        .with_element(
++            0,
++            ExactRatMatrix::zero(n, n).unwrap(),
++            ExactRatMatrix::zero(n, n).unwrap(),
++            slices,
++        )
++        .unwrap()
++        .with_ports(0, None, Some(source), Some(receiving))
++        .unwrap();
++    let reference = Reference::new(32, 1 << 40);
++    let mut resident = reference
++        .mount_with(&field, &Current::at_rest(&field), theta)
++        .unwrap();
++    let moment = reference
++        .ingest(&mut resident, None, &encoded(&field, &[0, 0, 0]))
++        .unwrap()
++        .0;
++    let phases = ReceivingPhases::declare(
++        &field,
++        resident.constitution(),
++        resident.current(),
++        &field.receivers()[0],
++    )
++    .unwrap();
++    let opening = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++    reference
++        .discard(&mut resident, Handle::Pending(opening))
++        .unwrap();
++    let pending = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++    let staged = reference
++        .compare(&mut resident, pending, &encoded(&field, target))
++        .unwrap()
++        .0;
++    (reference, resident, moment, staged)
++}
++
++fn ordinary<'a>(
++    resident: &'a mut Resident,
++    staged: StagedId,
++    law: &LocalResponseLaw,
++) -> PreparedLocalResponsePublication<'a, ConstitutiveResponseReading> {
++    PreparedLocalResponsePublication::prepare_with(
++        resident,
++        staged,
++        |theta, deposit, retained, _issuer, held| {
++            let (next, read) = theta.respond_locally_realized(
++                deposit,
++                retained,
++                held,
++                law,
++                None,
++                &mut HostLocalResponseArithmetic,
++            )?;
++            receiving_mesh_admission::admit(held.field(), theta, &next, deposit, retained, &read)?;
++            Ok((next, read))
++        },
++    )
++    .unwrap()
++}
++
++#[test]
++fn actual_window_reports_first_clock_gamma_release_without_false_lock_grade() {
++    let law = LocalResponseLaw::new(rat(1, 8), Rat::one()).unwrap();
++    let mut admitted = 0;
++    let mut later_changed = 0;
++    let mut offered = 0;
++    // Complete declared two-station target partition. Each arm receives its own
++    // genuine actual comparison; no expected answer or candidate score is inserted.
++    for a in 0..4 {
++        for b in 0..4 {
++            let (reference, mut live, moment, staged) = fixture(&[a, b]);
++            let (_, mut withheld, withheld_moment, withheld_staged) = fixture(&[a, b]);
++            let before = live.constitution.commit();
++            let mut control = ordinary(&mut withheld, withheld_staged, &law);
++            control.response.standing_proposal = None;
++            let control = control.commit(LocalResponseAuditRequest::NotRequested);
++            let out = reference
++                .respond_locally(
++                    &mut live,
++                    staged,
++                    &law,
++                    LocalResponseAuditRequest::NotRequested,
++                )
++                .unwrap();
++            for family in out
++                .response
++                .families
++                .iter()
++                .filter(|f| f.family == crate::hnn::constitution::Family::Standing)
++            {
++                println!(
++                    "standing_drive target={a},{b} locus={:?} q={} requested={} applied={} requested_delta={:?} actual_delta={:?}",
++                    family.locus,
++                    family.quadrance,
++                    family.requested_step,
++                    family.applied_step,
++                    family.requested_delta,
++                    family.actual_delta
++                );
++            }
++            for family in out
++                .response
++                .families
++                .iter()
++                .filter(|f| f.family == crate::hnn::constitution::Family::Standing)
++            {
++                let fine = live
++                    .constitution
++                    .lattice(family.locus)
++                    .unwrap()
++                    .finer(crate::hnn::constitution::gamma_length(1))
++                    .unwrap()
++                    .unit();
++                assert!(
++                    family
++                        .requested_delta
++                        .iter()
++                        .all(|d| !d.is_zero() && d.abs() < &fine / rat(2, 1))
++                );
++                assert_eq!(family.applied_step, family.requested_step);
++                assert!(family.actual_delta.iter().all(Rat::is_zero));
++                assert_eq!(live.constitution.clock(family.locus), 1);
++                assert!(
++                    out.response
++                        .carries
++                        .iter()
++                        .all(|(l, c, ..)| *l != family.locus
++                            || *c != crate::hnn::constitution::Carrier::Standing)
++                );
++                for (i, d) in family.requested_delta.iter().enumerate() {
++                    assert!(
++                        out.response
++                            .released
++                            .iter()
++                            .any(|(l, c, j, e)| *l == family.locus
++                                && *c == crate::hnn::constitution::Carrier::Standing
++                                && *j == i
++                                && e == d)
++                    );
++                }
++            }
++            assert_eq!(live.constitution.commit(), before + 1);
++            assert_eq!(live.current, withheld.current);
++            assert_eq!(live.carried, withheld.carried);
++            assert!(!live.staged.contains_key(&staged));
++            if let Some(gate) = &out.response.standing {
++                if !gate.crossings.is_empty() {
++                    offered += 1;
++                }
++                if gate.decision == LocalStandingDecision::Turned {
++                    admitted += 1;
++                    assert_eq!(gate.same_target_rereads, 2);
++                    assert!(crate::holon::deposition::strictly_better(
++                        gate.held_code.as_ref().unwrap(),
++                        gate.turned_code.as_ref().unwrap()
++                    ));
++                    assert_ne!(live.constitution, withheld.constitution);
++                    assert_eq!(
++                        control.response.standing.as_ref().unwrap().decision,
++                        LocalStandingDecision::Held
++                    );
++                    let phases = ReceivingPhases::declare(
++                        &live.field,
++                        &live.constitution,
++                        &live.current,
++                        &live.field.receivers()[0],
++                    )
++                    .unwrap();
++                    let held_phases = ReceivingPhases::declare(
++                        &withheld.field,
++                        &withheld.constitution,
++                        &withheld.current,
++                        &withheld.field.receivers()[0],
++                    )
++                    .unwrap();
++                    let p = reference.refine(&mut live, &moment, &phases).unwrap().0;
++                    let q = reference
++                        .refine(&mut withheld, &withheld_moment, &held_phases)
++                        .unwrap()
++                        .0;
++                    if reference.release_faces(&live, &p).unwrap()
++                        != reference.release_faces(&withheld, &q).unwrap()
++                    {
++                        later_changed += 1;
++                    }
++                }
++            }
++            assert!(matches!(
++                reference.respond_locally(
++                    &mut live,
++                    staged,
++                    &law,
++                    LocalResponseAuditRequest::NotRequested
++                ),
++                Err(HnnError::UnknownHandle { .. })
++            ));
++        }
++    }
++    println!(
++        "standing_partition offered={offered} admitted={admitted} later_faces_changed={later_changed}"
++    );
++    assert_eq!(
++        offered, 0,
++        "the attained first-clock window is a no-offer control"
++    );
++    assert_eq!(admitted, 0);
++    assert_eq!(later_changed, 0);
++}
++
++#[test]
++fn one_unit_native_lock_consumes_strict_original_code_and_changes_later_flow() {
++    let law = LocalResponseLaw::new(rat(1, 8), Rat::one()).unwrap();
++    let mut admitted = 0;
++    let mut later_changed = 0;
++    let mut offered = 0;
++    // Complete declared two-station target partition. Each arm receives its own
++    // genuine actual comparison; no expected answer or candidate score is inserted.
++    for a in 0..2 {
++        for b in 0..2 {
++            let (reference, mut live, moment, staged) = lock_fixture(&[a, b]);
++            let (_, mut withheld, withheld_moment, withheld_staged) = lock_fixture(&[a, b]);
++            let before = live.constitution.commit();
++            let mut control = ordinary(&mut withheld, withheld_staged, &law);
++            control.response.standing_proposal = None;
++            let control = control.commit(LocalResponseAuditRequest::NotRequested);
++            let out = reference
++                .respond_locally(
++                    &mut live,
++                    staged,
++                    &law,
++                    LocalResponseAuditRequest::NotRequested,
++                )
++                .unwrap();
++            for family in out
++                .response
++                .families
++                .iter()
++                .filter(|f| f.family == crate::hnn::constitution::Family::Standing)
++            {
++                println!(
++                    "standing_drive target={a},{b} locus={:?} q={} requested={} applied={} requested_delta={:?} actual_delta={:?}",
++                    family.locus,
++                    family.quadrance,
++                    family.requested_step,
++                    family.applied_step,
++                    family.requested_delta,
++                    family.actual_delta
++                );
++            }
++            assert_eq!(live.constitution.commit(), before + 1);
++            assert_eq!(live.current, withheld.current);
++            assert_eq!(live.carried, withheld.carried);
++            assert!(!live.staged.contains_key(&staged));
++            if let Some(gate) = &out.response.standing {
++                if !gate.crossings.is_empty() {
++                    offered += 1;
++                }
++                if gate.decision == LocalStandingDecision::Turned {
++                    admitted += 1;
++                    assert_eq!(gate.same_target_rereads, 2);
++                    assert!(crate::holon::deposition::strictly_better(
++                        gate.held_code.as_ref().unwrap(),
++                        gate.turned_code.as_ref().unwrap()
++                    ));
++                    assert_ne!(live.constitution, withheld.constitution);
++                    assert_eq!(
++                        control.response.standing.as_ref().unwrap().decision,
++                        LocalStandingDecision::Held
++                    );
++                    let phases = ReceivingPhases::declare(
++                        &live.field,
++                        &live.constitution,
++                        &live.current,
++                        &live.field.receivers()[0],
++                    )
++                    .unwrap();
++                    let held_phases = ReceivingPhases::declare(
++                        &withheld.field,
++                        &withheld.constitution,
++                        &withheld.current,
++                        &withheld.field.receivers()[0],
++                    )
++                    .unwrap();
++                    let p = reference.refine(&mut live, &moment, &phases).unwrap().0;
++                    let q = reference
++                        .refine(&mut withheld, &withheld_moment, &held_phases)
++                        .unwrap()
++                        .0;
++                    if reference.release_faces(&live, &p).unwrap()
++                        != reference.release_faces(&withheld, &q).unwrap()
++                    {
++                        later_changed += 1;
++                    }
++                }
++            }
++            assert!(matches!(
++                reference.respond_locally(
++                    &mut live,
++                    staged,
++                    &law,
++                    LocalResponseAuditRequest::NotRequested
++                ),
++                Err(HnnError::UnknownHandle { .. })
++            ));
++        }
++    }
++    println!(
++        "standing_partition offered={offered} admitted={admitted} later_faces_changed={later_changed}"
++    );
++    assert!(
++        offered > 0,
++        "the declared partition must exercise the real native lock proposal"
++    );
++    assert!(
++        admitted > 0,
++        "no strict native turn observed; do not grade the admission join"
++    );
++    assert!(
++        later_changed > 0,
++        "admitted turns did not change a later native response"
++    );
++}
++
++#[test]
++fn refused_finite_lock_keeps_held_strain_and_cold_continuation_without_teacher_reuse() {
++    let law = LocalResponseLaw::new(rat(1, 8), Rat::one()).unwrap();
++    let mut exercised = false;
++    for a in 0..2 {
++        let (reference, mut resident, _, staged) = lock_fixture(&[a, 0]);
++        let prepared = ordinary(&mut resident, staged, &law);
++        if prepared.response.standing_proposal.is_none() {
++            continue;
++        }
++        let held = prepared.next.clone();
++        // Deliberately unavailable endpoint description capacity: a resource
++        // refusal, independent of which target or turned face would win.
++        let tight = Reference::new(32, 0);
++        let prepared = prepared.admit_standing(&tight).unwrap();
++        assert_eq!(prepared.next, held);
++        assert_eq!(
++            prepared.response.standing.as_ref().unwrap().decision,
++            LocalStandingDecision::Held
++        );
++        let out = prepared.commit(LocalResponseAuditRequest::NotRequested);
++        assert!(out.response.standing.unwrap().refusal.is_some());
++        assert_eq!(resident.constitution, held);
++        let field = resident.field.clone();
++        let saved = resident.continuing_state(0).unwrap();
++        let decoded = ContinuingState::from_text(&saved.to_text()).unwrap();
++        let cold = reference
++            .mount_continued(
++                &field,
++                &Current::at_rest(&field),
++                Constitution::initial(&field, 1 << 40).unwrap(),
++                &decoded,
++            )
++            .unwrap();
++        assert_eq!(cold.constitution, resident.constitution);
++        assert_eq!(cold.current, resident.current);
++        assert_eq!(cold.carried, resident.carried);
++        assert_eq!(cold.continuing_state(0).unwrap(), decoded);
++        assert!(!cold.staged.contains_key(&staged));
++        assert!(matches!(
++            reference.respond_locally(
++                &mut resident,
++                staged,
++                &law,
++                LocalResponseAuditRequest::NotRequested
++            ),
++            Err(HnnError::UnknownHandle { .. })
++        ));
++        exercised = true;
++        break;
++    }
++    assert!(
++        exercised,
++        "the real native partition must offer a finite endpoint"
++    );
++}
+--- /dev/null
++++ b/crates/holonics/src/hnn/reference/local_response/strain.rs
+@@ -0,0 +1,136 @@
++//! The lock consumes the SAME issued comparison as the ordinary local response.
++//! An endpoint refusal keeps admitted strain and all ordinary reached learning.
++//! Publication remains the existing single PreparedLocalResponsePublication commit.
++//! Refs #73, #62: finite original-comparison composition formalization is owed.
++
++use super::*;
++use crate::hnn::constitution::response::{ConstitutiveResponseReading, LocalStandingDecision};
++
++impl<'r> PreparedLocalResponsePublication<'r, ConstitutiveResponseReading> {
++    pub(in crate::hnn::reference) fn admit_standing(
++        mut self,
++        reference: &Reference,
++    ) -> Result<Self, HnnError> {
++        let Some(proposal) = self.response.standing_proposal.take() else {
++            return Ok(self);
++        };
++        let start = Instant::now();
++        let mut gate = self.response.standing.take().ok_or(HnnError::Unadmitted {
++            reason: "a finite standing proposal keeps its actual joint crossing reading",
++        })?;
++        let attempt = (|| {
++            let field = &self.owner.field;
++            let next = self.next.local_standing_endpoint(&proposal)?;
++            let retained = self.owner.retention();
++            if next.commit() != self.next.commit() || next.budget() != self.next.budget() {
++                return Err(HnnError::Unadmitted {
++                    reason: "the lock endpoint joins the existing one-commit response",
++                });
++            }
++            let bits = next.bits_within(&retained);
++            if bits > next.budget() {
++                return Err(HnnError::ConstitutionBudget {
++                    bits,
++                    budget: next.budget(),
++                    commit: next.commit(),
++                    loci: gate
++                        .crossings
++                        .iter()
++                        .map(|(r, _)| Locus::Standing(*r))
++                        .collect(),
++                });
++            }
++            field.holarchy(&next)?;
++            if let Some(carry) = &self.owner.carried {
++                PowerForm::read(field, &next, &self.owner.current)?.opening(field, carry)?;
++            }
++            let mut charts = self.charts.clone();
++            let operands =
++                Operands::at_cut_charted(field, &next, &self.owner.current, &mut charts)?;
++            let arrived = self.owner.arrived.as_ref().ok_or(HnnError::Unadmitted {
++                reason: "the lock rereads its original actual arrived comparison",
++            })?;
++            let mut held_charts = self.charts.clone();
++            gate.same_target_rereads += 1;
++            let held = arrived.reread(field, &self.next, &mut held_charts)?;
++            gate.same_target_rereads += 1;
++            let turned = arrived.reread(field, &next, &mut charts)?;
++            gate.held_code = Some(held.reading.code.clone());
++            gate.turned_code = Some(turned.reading.code.clone());
++            gate.held_phase = Some(held.reading.ratio.excess());
++            gate.turned_phase = Some(turned.reading.ratio.excess());
++            // Preserve the actual legacy lock law. Phase is read and reported;
++            // a new phase threshold or a score-weighted work supply is not added.
++            if !crate::holon::deposition::strictly_better(&held.reading.code, &turned.reading.code)
++            {
++                return Err(HnnError::Unadmitted {
++                    reason: "the original comparison does not certify a strictly better turned sheet",
++                });
++            }
++            let slot = self
++                .owner
++                .staged
++                .get(&self.staged)
++                .expect("prepared original comparison");
++            let consumed = slot
++                .deposit
++                .bits()
++                .checked_add(slot.capture_resume.as_ref().map_or(0, PendingSlot::bits))
++                .and_then(|b| {
++                    b.checked_add(
++                        slot.consolidation
++                            .as_ref()
++                            .map_or(0, consolidation::ConsolidationWitness::bits),
++                    )
++                })
++                .ok_or(HnnError::CountOverflow)?;
++            let state = self
++                .owner
++                .state_bits()
++                .checked_sub(self.owner.constitution.exact_bits())
++                .and_then(|b| b.checked_sub(self.owner.charts.bits()))
++                .and_then(|b| b.checked_sub(consumed))
++                .and_then(|b| b.checked_add(next.exact_bits()))
++                .and_then(|b| b.checked_add(charts.bits()))
++                .ok_or(HnnError::CountOverflow)?;
++            if state > reference.budget {
++                return Err(HnnError::Unadmitted {
++                    reason: "the lock endpoint and whole native continuation exceed the declared controller budget",
++                });
++            }
++            let mut response = self.response.clone();
++            next.read_admitted_standing_endpoint(
++                &self.owner.constitution,
++                &mut response,
++                &proposal,
++            )?;
++            let mut tally = self.tally.clone();
++            tally.read(&operands.charts());
++            tally.read(&held.readings);
++            tally.read(&turned.readings);
++            let mut ledger = self.before_ledger.clone();
++            ledger.deposit(turned.reading.code)?;
++            Ok((next, response, charts, tally, ledger))
++        })();
++        match attempt {
++            Ok((next, response, charts, tally, ledger)) => {
++                self.next = next;
++                self.response = response;
++                self.charts = charts;
++                self.tally = tally;
++                self.missing_ledger = ledger;
++                gate.decision = LocalStandingDecision::Turned;
++            }
++            Err(reason) => {
++                gate.refusal = Some(format!("{reason:?}"));
++                // self.next remains the held ordinary successor, including prior strain.
++            }
++        }
++        self.response.standing = Some(gate);
++        self.deposited += start.elapsed();
++        Ok(self)
++    }
++}
++
++#[cfg(test)]
++mod tests;
+--- a/crates/holonics/src/hnn/reference/local_response.rs
++++ b/crates/holonics/src/hnn/reference/local_response.rs
+@@ -4,6 +4,7 @@
+ //! A same-target observation after publication is a diagnostic, not producing joint-move
+ //! evidence. Failure of that observation cannot undo or authorize a second material response.
+ 
++mod strain;
+ mod mode_extension;
+ pub use mode_extension::{
+     DeclarationReserve, ModeBirthGate, ModeBirthOutcome, ModeBirthReceipt, ModeBirthReturn,
+@@ -93,7 +94,7 @@
+                 Ok((next, reading))
+             },
+         )?;
+-        Ok(prepared)
++        prepared.admit_standing(self)
+     }
+ 
+     /// Close the ordinary physical aeon while retaining any missing code attribution.

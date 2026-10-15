@@ -1,0 +1,21 @@
+{
+  "source_sha256": "1ff036058ddbc14b40b7398ae0db5a7cbb0af83f7c73e371817f3174d96cd2b0",
+  "owner_manifest_sha256": "3250641b59316e51b895580f85054a2c667750648a7bc1f1dd85fff2d9cb1ad1",
+  "build_projection_ns": 75351430667,
+  "build_fixed_guard_seconds": 76,
+  "new_controls_projection_ns": 120000000000,
+  "new_controls_fixed_guard_seconds": 120,
+  "whole_projection_ns": 195351430667,
+  "whole_fixed_guard_seconds": 196,
+  "basis": "Largest retained prior combined lib/example materialization75351430667ns bounds this libtest-only compile; changed2 consumer controls retain explicitly fixed120s by source owner; lower4 reused through byte identity. Source failures stop the lane; no raises or passed-work replay.",
+  "reservation_bytes": 4294967296,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 1,
+  "rayon_threads": 4,
+  "scope": "Compile exact528 source then2 changed consumer tests only; V2lower4 reused. Existing affected tests and required Gate remain conditional on success. No live source/primary/GPU/model access."
+}

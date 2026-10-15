@@ -1,0 +1,68 @@
+{
+  "released_source_files": {
+    "crates/holonics/src/hnn/constitution/response.rs": {
+      "bytes": 120015,
+      "preimage_sha256": "cf4fc12e6c554fad0c315cb37e51da8daae21f1b3de47fd4f986ad582ac4357b",
+      "sha256": "b5780cdbe9e1df2de8700793d1f8fe78eb237871895372baf495ccfcbc164702"
+    },
+    "crates/holonics/src/hnn/constitution/response/strain.rs": {
+      "bytes": 17137,
+      "preimage_sha256": null,
+      "sha256": "4b5201783d2b78b9321d79f53ccf364520beb666ccc0711b2e57e3ec55efa521"
+    },
+    "crates/holonics/src/hnn/constitution/response/strain/tests.rs": {
+      "bytes": 13090,
+      "preimage_sha256": null,
+      "sha256": "afab9b9a8089fc4f83ffc5adbd53344fcb8a3bdfba0678fc81247aaea026264d"
+    },
+    "crates/holonics/src/hnn/reference/consolidation.rs": {
+      "bytes": 63610,
+      "preimage_sha256": "58b990aac835148fa38b4e7fa89f6f49017a040e83a60456a15bcd8e03dad066",
+      "sha256": "cfe1439a243412c2322a511d5e09bf2f5f5dad11401c338fcae97e0c356b2e18"
+    },
+    "crates/holonics/src/hnn/reference/local_response.rs": {
+      "bytes": 34841,
+      "preimage_sha256": "c90c7529477023ec0eb84c8f6537349a8d29e4724bd41bff822835286a2544ab",
+      "sha256": "edd3ae5bd61cec36ca5a41f545f480af4108cd3968e11507e27516f3dd4f1ea0"
+    },
+    "crates/holonics/src/hnn/reference/local_response/strain.rs": {
+      "bytes": 6111,
+      "preimage_sha256": null,
+      "sha256": "f74c5724cde421513c8136b8e54830d6f6bc1418444977c740c37608f333862e"
+    },
+    "crates/holonics/src/hnn/reference/local_response/strain/tests.rs": {
+      "bytes": 19412,
+      "preimage_sha256": null,
+      "sha256": "c8ebfcbe6a94e88ad992fe7e05ffcc87b11ad45d259aecac768f6cdb9626935d"
+    }
+  },
+  "source_tree": ".local/athena-action-strain-13807/implementation-v5/source",
+  "record": {
+    "path": "research/records/2026-10-15_ADMITTED_STANDING_LOAD_RETURNS_THROUGH_ITS_ORIGINAL_LOCK.md",
+    "sha256": "34fc816ea6434f882a0311fcaa8daeebbec9694e28822bc2c1d2446fa55c35fb"
+  },
+  "packet_directory": "research/records/receipts/2026-10-15-admitted-standing-strain",
+  "packet_index": "INDEX.json",
+  "shared_document_insertions": [
+    {
+      "path": "docs/atlas/objects.tsv",
+      "operation": "append exact2 rows from packet ATLAS_ROWS.tsv, preserving all other working/index bytes",
+      "row_ids": [
+        "hnn.local-standing-load-and-lock",
+        "hnn.local-passive-resonator-d"
+      ]
+    },
+    {
+      "path": "research/records/README.md",
+      "operation": "insert packet RECORDS_README_ENTRY.md at suitable existing route, preserving all other bytes"
+    }
+  ],
+  "protected_shared_seams": [
+    "response.rs unchanged preimage cf4fc12e outside exact owned patch",
+    "local_response.rs unchanged preimage c90c7529 outside exact owned patch",
+    "consolidation.rs unchanged preimage58b990aa outside exact owned patch",
+    "all live Constitution/identity/release/migration/CLI/CUDA/JoinA/other docs and private current work outside explicit allowlist"
+  ],
+  "no_stage_commit_push_or_source_restore_by_source_owner": true,
+  "owner_release": "exact frozen7source +newrecord+packet released for parent/canonical integration; shared-document additions only"
+}

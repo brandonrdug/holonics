@@ -1,0 +1,16 @@
+{
+  "complete": true,
+  "exit": 0,
+  "source_sha256": "9866c2caa790626f22e794b321f04608723922c4ea1d24380eaf5e68e404eecb",
+  "source_changed": [],
+  "doctests_passed": [
+    77
+  ],
+  "wall_ns": 31540296805,
+  "projection_ns": 32373000000,
+  "fixed_guard_seconds": 33,
+  "peak_child_KiB": 1778904,
+  "log_sha256": "591031097e636000ffb6224501215ff55a88138b69a8c0e9bbae56aaefba17ef",
+  "prior_Gate_partial_sha256": "b9121a38c928eb7a21d952cdce3fbbaaaad0d9973be13800fdfc0b0023f9019b",
+  "no_completed_check_lint_focused_or_release_replay": true
+}

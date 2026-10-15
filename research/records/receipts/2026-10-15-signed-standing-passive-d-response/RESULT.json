@@ -1,0 +1,68 @@
+{
+  "complete": true,
+  "source_sha256": "9866c2caa790626f22e794b321f04608723922c4ea1d24380eaf5e68e404eecb",
+  "owner_manifest_sha256": "18e9ac4174e629a5798b0583cc01b9d3ac26da29bb03b121fe49b01583544026",
+  "source_changed": [],
+  "events": [
+    {
+      "phase": "libtest_compile",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "--no-run",
+        "--message-format=json"
+      ],
+      "exit": 0,
+      "wall_ns": 48229905342,
+      "peak_child_KiB": 2664176,
+      "passed": [],
+      "log_sha256": "31ead2d23eadfce3e170fddd532509f1e6572ced402e8794fb9ab99baa584ad8"
+    },
+    {
+      "phase": "lower_owner6",
+      "command": [
+        "<canonical>/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+        "hnn::constitution::response::strain::tests",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "wall_ns": 48492830,
+      "peak_child_KiB": 34612,
+      "passed": [
+        6
+      ],
+      "log_sha256": "94f3ea1813da2f53e8a6415d0dc05451e823503d30fb99dea157dd0ef7f46f62"
+    },
+    {
+      "phase": "same_issued3",
+      "command": [
+        "<canonical>/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+        "hnn::reference::local_response::strain::tests",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "wall_ns": 14086629523,
+      "peak_child_KiB": 43448,
+      "passed": [
+        3
+      ],
+      "log_sha256": "e71ddfe72aff42e0267abd5d903d9cf1fffa569bba8cd14fcc5ab5963ff1ac63"
+    }
+  ],
+  "libtest_binary": "<canonical>/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+  "compiler_errors": 0,
+  "controls_passed": 9,
+  "wall_ns": 62661358152,
+  "projection_ns": 195351430667,
+  "fixed_guard_seconds": 196,
+  "peak_child_KiB": 2664176,
+  "existing_affected_or_Gate_run": false,
+  "primary_GPU_or_private_model_run": false
+}

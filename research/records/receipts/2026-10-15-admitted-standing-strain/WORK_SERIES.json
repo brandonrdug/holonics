@@ -1,0 +1,478 @@
+{
+  "readings": [
+    {
+      "unit": "failed_v1",
+      "wall_ns": {
+        "integer": 19691000115,
+        "prime_factorization": [
+          [
+            3,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            127,
+            1
+          ],
+          [
+            587,
+            1
+          ],
+          [
+            17609,
+            1
+          ]
+        ]
+      },
+      "projection_ns": {
+        "integer": 195351430667,
+        "prime_factorization": [
+          [
+            499,
+            1
+          ],
+          [
+            391485833,
+            1
+          ]
+        ]
+      },
+      "measured_over_projected": {
+        "numerator": 19691000115,
+        "denominator": 195351430667
+      },
+      "guard_seconds": 196,
+      "peak_child_KiB": {
+        "integer": 2205232,
+        "prime_factorization": [
+          [
+            2,
+            4
+          ],
+          [
+            137827,
+            1
+          ]
+        ]
+      },
+      "complete": false,
+      "scope": "original runner aggregate; includes its own compile/tests where declared; no owner analysis or inter-run gaps"
+    },
+    {
+      "unit": "failed_v2",
+      "wall_ns": {
+        "integer": 63815558282,
+        "prime_factorization": [
+          [
+            2,
+            1
+          ],
+          [
+            7,
+            1
+          ],
+          [
+            4558254163,
+            1
+          ]
+        ]
+      },
+      "projection_ns": {
+        "integer": 195351430667,
+        "prime_factorization": [
+          [
+            499,
+            1
+          ],
+          [
+            391485833,
+            1
+          ]
+        ]
+      },
+      "measured_over_projected": {
+        "numerator": 63815558282,
+        "denominator": 195351430667
+      },
+      "guard_seconds": 196,
+      "peak_child_KiB": {
+        "integer": 2395772,
+        "prime_factorization": [
+          [
+            2,
+            2
+          ],
+          [
+            23,
+            1
+          ],
+          [
+            26041,
+            1
+          ]
+        ]
+      },
+      "complete": false,
+      "scope": "original runner aggregate; includes its own compile/tests where declared; no owner analysis or inter-run gaps"
+    },
+    {
+      "unit": "failed_v3",
+      "wall_ns": {
+        "integer": 62115473631,
+        "prime_factorization": [
+          [
+            3,
+            1
+          ],
+          [
+            307,
+            1
+          ],
+          [
+            1789,
+            1
+          ],
+          [
+            37699,
+            1
+          ]
+        ]
+      },
+      "projection_ns": {
+        "integer": 195351430667,
+        "prime_factorization": [
+          [
+            499,
+            1
+          ],
+          [
+            391485833,
+            1
+          ]
+        ]
+      },
+      "measured_over_projected": {
+        "numerator": 62115473631,
+        "denominator": 195351430667
+      },
+      "guard_seconds": 196,
+      "peak_child_KiB": {
+        "integer": 2347904,
+        "prime_factorization": [
+          [
+            2,
+            7
+          ],
+          [
+            13,
+            1
+          ],
+          [
+            17,
+            1
+          ],
+          [
+            83,
+            1
+          ]
+        ]
+      },
+      "complete": false,
+      "scope": "original runner aggregate; includes its own compile/tests where declared; no owner analysis or inter-run gaps"
+    },
+    {
+      "unit": "focused_v5",
+      "wall_ns": {
+        "integer": 62661358152,
+        "prime_factorization": [
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            29,
+            1
+          ],
+          [
+            30010229,
+            1
+          ]
+        ]
+      },
+      "projection_ns": {
+        "integer": 195351430667,
+        "prime_factorization": [
+          [
+            499,
+            1
+          ],
+          [
+            391485833,
+            1
+          ]
+        ]
+      },
+      "measured_over_projected": {
+        "numerator": 62661358152,
+        "denominator": 195351430667
+      },
+      "guard_seconds": 196,
+      "peak_child_KiB": {
+        "integer": 2664176,
+        "prime_factorization": [
+          [
+            2,
+            4
+          ],
+          [
+            269,
+            1
+          ],
+          [
+            619,
+            1
+          ]
+        ]
+      },
+      "complete": true,
+      "scope": "original runner aggregate; includes its own compile/tests where declared; no owner analysis or inter-run gaps"
+    },
+    {
+      "unit": "affected_v5",
+      "wall_ns": {
+        "integer": 7556562943,
+        "prime_factorization": [
+          [
+            1031,
+            1
+          ],
+          [
+            7329353,
+            1
+          ]
+        ]
+      },
+      "projection_ns": {
+        "integer": 120000000000,
+        "prime_factorization": [
+          [
+            2,
+            12
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            5,
+            10
+          ]
+        ]
+      },
+      "measured_over_projected": {
+        "numerator": 7556562943,
+        "denominator": 120000000000
+      },
+      "guard_seconds": 120,
+      "peak_child_KiB": {
+        "integer": 112560,
+        "prime_factorization": [
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            7,
+            1
+          ],
+          [
+            67,
+            1
+          ]
+        ]
+      },
+      "complete": true,
+      "scope": "original runner aggregate; includes its own compile/tests where declared; no owner analysis or inter-run gaps"
+    },
+    {
+      "unit": "partial_gate_v5",
+      "wall_ns": {
+        "integer": 82341585050,
+        "prime_factorization": [
+          [
+            2,
+            1
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            17,
+            1
+          ],
+          [
+            61,
+            1
+          ],
+          [
+            1588073,
+            1
+          ]
+        ]
+      },
+      "projection_ns": {
+        "integer": 116290000000,
+        "prime_factorization": [
+          [
+            2,
+            7
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            29,
+            1
+          ],
+          [
+            401,
+            1
+          ]
+        ]
+      },
+      "measured_over_projected": {
+        "numerator": 1646831701,
+        "denominator": 2325800000
+      },
+      "guard_seconds": 117,
+      "peak_child_KiB": {
+        "integer": 1874108,
+        "prime_factorization": [
+          [
+            2,
+            2
+          ],
+          [
+            468527,
+            1
+          ]
+        ]
+      },
+      "complete": false,
+      "scope": "original runner aggregate; includes its own compile/tests where declared; no owner analysis or inter-run gaps"
+    },
+    {
+      "unit": "remaining_docs_v5",
+      "wall_ns": {
+        "integer": 31540296805,
+        "prime_factorization": [
+          [
+            5,
+            1
+          ],
+          [
+            72859,
+            1
+          ],
+          [
+            86579,
+            1
+          ]
+        ]
+      },
+      "projection_ns": {
+        "integer": 32373000000,
+        "prime_factorization": [
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            11,
+            1
+          ],
+          [
+            109,
+            1
+          ]
+        ]
+      },
+      "measured_over_projected": {
+        "numerator": 6308059361,
+        "denominator": 6474600000
+      },
+      "guard_seconds": 33,
+      "peak_child_KiB": {
+        "integer": 1778904,
+        "prime_factorization": [
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            31,
+            1
+          ],
+          [
+            797,
+            1
+          ]
+        ]
+      },
+      "complete": true,
+      "scope": "original runner aggregate; includes its own compile/tests where declared; no owner analysis or inter-run gaps"
+    }
+  ],
+  "sum_of_listed_runner_walls_ns": {
+    "integer": 329721834978,
+    "prime_factorization": [
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        2081,
+        1
+      ],
+      [
+        978049,
+        1
+      ]
+    ]
+  },
+  "sum_scope": "sum of listed runner observations only, not fully inclusive campaign or end-to-end timing",
+  "overrun": "original guard-lints49527ms exceeded predeclared48985ms; stop was enforced before docs; remaining docs used same32373000000ns projection/33s guard"
+}

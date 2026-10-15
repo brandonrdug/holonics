@@ -1,0 +1,63 @@
+{
+  "base_git": "88e77ffe0cee97256199a7da505f1d393537136e",
+  "base_tested_source_sha256": "71f851aa0515d9b1095a0090a0e295a6e5df0defceea60a842d66e36ef898be3",
+  "owner_manifest_sha256": "18e9ac4174e629a5798b0583cc01b9d3ac26da29bb03b121fe49b01583544026",
+  "full_source_sha256": "9866c2caa790626f22e794b321f04608723922c4ea1d24380eaf5e68e404eecb",
+  "inputs": 528,
+  "seams": [
+    {
+      "path": "crates/holonics/src/hnn/constitution/response.rs",
+      "preimage_sha256": "cf4fc12e6c554fad0c315cb37e51da8daae21f1b3de47fd4f986ad582ac4357b",
+      "after_sha256": "b5780cdbe9e1df2de8700793d1f8fe78eb237871895372baf495ccfcbc164702",
+      "live_preserved": true
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/response/strain.rs",
+      "preimage_sha256": null,
+      "after_sha256": "4b5201783d2b78b9321d79f53ccf364520beb666ccc0711b2e57e3ec55efa521",
+      "live_preserved": true
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/response/strain/tests.rs",
+      "preimage_sha256": null,
+      "after_sha256": "afab9b9a8089fc4f83ffc5adbd53344fcb8a3bdfba0678fc81247aaea026264d",
+      "live_preserved": true
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/consolidation.rs",
+      "preimage_sha256": "58b990aac835148fa38b4e7fa89f6f49017a040e83a60456a15bcd8e03dad066",
+      "after_sha256": "cfe1439a243412c2322a511d5e09bf2f5f5dad11401c338fcae97e0c356b2e18",
+      "live_preserved": true
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/local_response.rs",
+      "preimage_sha256": "c90c7529477023ec0eb84c8f6537349a8d29e4724bd41bff822835286a2544ab",
+      "after_sha256": "edd3ae5bd61cec36ca5a41f545f480af4108cd3968e11507e27516f3dd4f1ea0",
+      "live_preserved": true
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/local_response/strain.rs",
+      "preimage_sha256": null,
+      "after_sha256": "f74c5724cde421513c8136b8e54830d6f6bc1418444977c740c37608f333862e",
+      "live_preserved": true
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/local_response/strain/tests.rs",
+      "preimage_sha256": null,
+      "after_sha256": "c8ebfcbe6a94e88ad992fe7e05ffcc87b11ad45d259aecac768f6cdb9626935d",
+      "live_preserved": true
+    }
+  ],
+  "unknown_live_source_consumed": false,
+  "only_exact_owner_seven_path_overlay": true,
+  "isolated_target": "<canonical>/.local/cuda-response-13dca/coherent-union/candidate-v2/target",
+  "runtime_priority": "Migration first; no compiler/GPU/primary/runtime by source owner or validator before fresh admission",
+  "repair_of_source_sha256": "1ff036058ddbc14b40b7398ae0db5a7cbb0af83f7c73e371817f3174d96cd2b0",
+  "only_repair": "tests-only after exact attained gamma trace; observed window kept as zero-offer read, separate deterministic2-amplitude/native one-Holon strict mechanism controls; private ring helper visibility corrected before anyV4launch",
+  "changed_since_v3": [
+    "crates/holonics/src/hnn/constitution/response/strain/tests.rs",
+    "crates/holonics/src/hnn/reference/local_response/strain/tests.rs"
+  ],
+  "V4_launched": false,
+  "production_all_identical_V2_V3": true
+}

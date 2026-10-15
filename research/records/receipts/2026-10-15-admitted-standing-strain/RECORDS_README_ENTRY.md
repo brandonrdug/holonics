@@ -1,0 +1,1 @@
+The October 15 [admitted Standing load](2026-10-15_ADMITTED_STANDING_LOAD_RETURNS_THROUGH_ITS_ORIGINAL_LOCK.md) joins signed within-lobe carry, the original-comparison lock and passive D to one native publication; its separate mechanism and zero-offer controls retain exact source, failed history and partitioned required-check coverage.

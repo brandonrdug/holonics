@@ -1,0 +1,50 @@
+{
+  "head": "88e77ffe0cee97256199a7da505f1d393537136e",
+  "complete_tested_manifest_sha256": "9866c2caa790626f22e794b321f04608723922c4ea1d24380eaf5e68e404eecb",
+  "inputs": 528,
+  "differences": [
+    {
+      "path": "crates/holonics/src/hnn/constitution/response.rs",
+      "git_sha256": "cf4fc12e6c554fad0c315cb37e51da8daae21f1b3de47fd4f986ad582ac4357b",
+      "tested_sha256": "b5780cdbe9e1df2de8700793d1f8fe78eb237871895372baf495ccfcbc164702",
+      "owned_delta": true
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/response/strain.rs",
+      "git_sha256": null,
+      "tested_sha256": "4b5201783d2b78b9321d79f53ccf364520beb666ccc0711b2e57e3ec55efa521",
+      "owned_delta": true
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/response/strain/tests.rs",
+      "git_sha256": null,
+      "tested_sha256": "afab9b9a8089fc4f83ffc5adbd53344fcb8a3bdfba0678fc81247aaea026264d",
+      "owned_delta": true
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/consolidation.rs",
+      "git_sha256": "58b990aac835148fa38b4e7fa89f6f49017a040e83a60456a15bcd8e03dad066",
+      "tested_sha256": "cfe1439a243412c2322a511d5e09bf2f5f5dad11401c338fcae97e0c356b2e18",
+      "owned_delta": true
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/local_response.rs",
+      "git_sha256": "c90c7529477023ec0eb84c8f6537349a8d29e4724bd41bff822835286a2544ab",
+      "tested_sha256": "edd3ae5bd61cec36ca5a41f545f480af4108cd3968e11507e27516f3dd4f1ea0",
+      "owned_delta": true
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/local_response/strain.rs",
+      "git_sha256": null,
+      "tested_sha256": "f74c5724cde421513c8136b8e54830d6f6bc1418444977c740c37608f333862e",
+      "owned_delta": true
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/local_response/strain/tests.rs",
+      "git_sha256": null,
+      "tested_sha256": "c8ebfcbe6a94e88ad992fe7e05ffcc87b11ad45d259aecac768f6cdb9626935d",
+      "owned_delta": true
+    }
+  ],
+  "unowned_differences": []
+}

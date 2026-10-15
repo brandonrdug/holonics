@@ -1,0 +1,23 @@
+{
+  "source_sha256": "9866c2caa790626f22e794b321f04608723922c4ea1d24380eaf5e68e404eecb",
+  "compile": {
+    "phase": "libtest_compile",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "exit": 0,
+    "wall_ns": 48229905342,
+    "peak_child_KiB": 2664176,
+    "passed": [],
+    "log_sha256": "31ead2d23eadfce3e170fddd532509f1e6572ced402e8794fb9ab99baa584ad8"
+  },
+  "errors": []
+}

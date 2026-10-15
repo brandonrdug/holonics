@@ -4,6 +4,7 @@
 //! A same-target observation after publication is a diagnostic, not producing joint-move
 //! evidence. Failure of that observation cannot undo or authorize a second material response.
 
+mod strain;
 mod mode_extension;
 pub use mode_extension::{
     DeclarationReserve, ModeBirthGate, ModeBirthOutcome, ModeBirthReceipt, ModeBirthReturn,
@@ -93,7 +94,7 @@ impl Reference {
                 Ok((next, reading))
             },
         )?;
-        Ok(prepared)
+        prepared.admit_standing(self)
     }
 
     /// Close the ordinary physical aeon while retaining any missing code attribution.

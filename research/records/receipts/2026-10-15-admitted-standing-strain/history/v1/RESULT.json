@@ -1,0 +1,36 @@
+{
+  "complete": false,
+  "source_sha256": "3ee887817a66c3dbf4dcd4817b28ae6f6ee22403fcdb4986232362f84e77e643",
+  "owner_manifest_sha256": "5b4faa156995e51c277eea1f66a20bd28ef526a4ed3034626454d01669b347b6",
+  "source_changed": [],
+  "events": [
+    {
+      "phase": "libtest_compile",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "--no-run",
+        "--message-format=json"
+      ],
+      "exit": 101,
+      "wall_ns": 19417267855,
+      "peak_child_KiB": 2205232,
+      "passed": [],
+      "log_sha256": "65ba1a7eb2edf27b242b71a8ef77940954191fb80594a5b09ce58986ee50f851"
+    }
+  ],
+  "libtest_binary": null,
+  "compiler_errors": 3,
+  "controls_passed": 0,
+  "wall_ns": 19691000115,
+  "projection_ns": 195351430667,
+  "fixed_guard_seconds": 196,
+  "peak_child_KiB": 2205232,
+  "existing_affected_or_Gate_run": false,
+  "primary_GPU_or_private_model_run": false
+}

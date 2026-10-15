@@ -1,0 +1,11 @@
+
+running 6 tests
+test hnn::constitution::response::strain::tests::all_released_nonzero_loads_advance_the_native_clock_and_keep_the_kraft_bound ... ok
+test hnn::constitution::response::strain::tests::declared_two_amplitude_impulse_reaches_the_existing_node_without_forcing_a_verdict ... ok
+test hnn::constitution::response::strain::tests::joint_carried_endpoint_keeps_every_chart_row_or_defers_the_crossing ... ok
+test hnn::constitution::response::strain::tests::passive_d_work_is_zero_and_its_actual_next_tick_changes ... ok
+test hnn::constitution::response::strain::tests::signed_subthreshold_load_cancels_in_the_existing_carried_standing ... ok
+test hnn::constitution::response::strain::tests::subthreshold_strain_survives_supported_cold_state_and_zero_request ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1665 filtered out; finished in 0.04s
+

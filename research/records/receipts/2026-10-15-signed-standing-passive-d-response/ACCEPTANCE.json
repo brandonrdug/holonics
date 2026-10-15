@@ -1,0 +1,108 @@
+{
+  "status": "PASS scoped focused, affected and required Gate components on identical frozen source",
+  "source_sha256": "9866c2caa790626f22e794b321f04608723922c4ea1d24380eaf5e68e404eecb",
+  "owner_source_sha256": "18e9ac4174e629a5798b0583cc01b9d3ac26da29bb03b121fe49b01583544026",
+  "base_git": "88e77ffe0cee97256199a7da505f1d393537136e",
+  "source_inputs": 528,
+  "source_unchanged": true,
+  "focused_passed": 9,
+  "affected_passed": 42,
+  "required_Gate_components": {
+    "check": {
+      "phase": "check",
+      "status": "ok",
+      "wall_ms": 32714
+    },
+    "alltargets_lints": {
+      "phase": "guard-lints",
+      "status": "ok",
+      "wall_ms": 49527
+    },
+    "doctests_passed": 77,
+    "original_attempt_complete": false,
+    "original_forecast_stop": "component projection exceeded: guard-lints",
+    "original_doc_execution_inspection": {
+      "running_test_headers": [],
+      "test_result_lines": [],
+      "doc_component_terminal": false,
+      "tail": "gate guard-lints: ok (49527 ms)"
+    },
+    "remaining_docs_complete": true,
+    "passed_components_replayed": false,
+    "limits_raised": false
+  },
+  "results": {
+    "RESULT.json": {
+      "sha256": "5748714b70e89cdf4d3115ec536d8eaca153b5dcd123646670c36ff984fb7a6b",
+      "wall_ns": 62661358152,
+      "projection_ns": 195351430667,
+      "fixed_guard_seconds": 196,
+      "peak_child_KiB": 2664176,
+      "measured_over_projected": {
+        "numerator": 62661358152,
+        "denominator": 195351430667
+      }
+    },
+    "affected-v1/RESULT.json": {
+      "sha256": "44b21a60ce590592e6e9ef7af2601ccc0b805bd2ac2c2e99590cb6abc8233a18",
+      "wall_ns": 7556562943,
+      "projection_ns": 120000000000,
+      "fixed_guard_seconds": 120,
+      "peak_child_KiB": 112560,
+      "measured_over_projected": {
+        "numerator": 7556562943,
+        "denominator": 120000000000
+      }
+    },
+    "gate-v1/RESULT.json": {
+      "sha256": "b9121a38c928eb7a21d952cdce3fbbaaaad0d9973be13800fdfc0b0023f9019b",
+      "wall_ns": 82341585050,
+      "projection_ns": 116290000000,
+      "fixed_guard_seconds": 117,
+      "peak_child_KiB": 1874108,
+      "measured_over_projected": {
+        "numerator": 82341585050,
+        "denominator": 116290000000
+      }
+    },
+    "docs-v1/RESULT.json": {
+      "sha256": "88ec0e55450a543f2c9fe8a364098b6d86dd4692e3e4c485f5af371a068840f5",
+      "wall_ns": 31540296805,
+      "projection_ns": 32373000000,
+      "fixed_guard_seconds": 33,
+      "peak_child_KiB": 1778904,
+      "measured_over_projected": {
+        "numerator": 31540296805,
+        "denominator": 32373000000
+      }
+    }
+  },
+  "observed": {
+    "original_16_target_window": {
+      "offered": 0,
+      "admitted": 0,
+      "later_faces_changed": 0
+    },
+    "separate_one_Holon_complete_4_target_mechanism_control": {
+      "offered": 1,
+      "admitted": 1,
+      "later_faces_changed": 1
+    }
+  },
+  "binary": {
+    "path": "<validator>/binaries/holonics",
+    "sha256": "70f0c415a5d547c4cf546f31fc567c3d769fa747ad352a58ac97b9080053fcb4",
+    "bytes": 95265464
+  },
+  "source_archive_sha256": "6eed93da352af9a01105fe797efd7454ee777a030e9deea1d3290dd08fb66729",
+  "limitations": [
+    "Mechanism acceptance only; original observed window has zero offers and is not graded successful learning.",
+    "Some enclosure interval values are assertion-only; exact endpoints were not printed. No rerun authorized for printing.",
+    "No primary, GPU, performance or whole-library test suite run.",
+    "V1-V3 failures and original Gate incomplete receipt retained; V4 never launched."
+  ],
+  "production_identical_V2_V3": true,
+  "live_source_overwrite": false,
+  "stage_commit_push": false,
+  "new_compute_required": false
+}

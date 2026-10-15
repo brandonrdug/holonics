@@ -1,0 +1,66 @@
+{
+  "complete": false,
+  "source_sha256": "9641ccce0e006a903b0cadbcc28b420320d876d8800594985e9c6627152967a7",
+  "owner_manifest_sha256": "26d4c05b1dd371b1a5f465e25116db89c7c1708a938107bf0d05c99e0ac96e3b",
+  "source_changed": [],
+  "events": [
+    {
+      "phase": "libtest_compile",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "--no-run",
+        "--message-format=json"
+      ],
+      "exit": 0,
+      "wall_ns": 48643313411,
+      "peak_child_KiB": 2395772,
+      "passed": [],
+      "log_sha256": "8fdc05916886304ca2e41be400da49282f73922085b0a701d2e86976aed2b137"
+    },
+    {
+      "phase": "lower_owner4",
+      "command": [
+        "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+        "hnn::constitution::response::strain::tests",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "wall_ns": 36754683,
+      "peak_child_KiB": 34948,
+      "passed": [
+        4
+      ],
+      "log_sha256": "6e6dfb0a9bb9d48d267b20cc2a3e0943a97a71e11672d02baa20625769344059"
+    },
+    {
+      "phase": "same_issued2",
+      "command": [
+        "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+        "hnn::reference::local_response::strain::tests",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 101,
+      "wall_ns": 14745202055,
+      "peak_child_KiB": 44436,
+      "passed": [],
+      "log_sha256": "c1e4774f52c537c02ec62b9ab906a063d2bc423ff277686d95f573a2fce21f25"
+    }
+  ],
+  "libtest_binary": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+  "compiler_errors": 0,
+  "controls_passed": 4,
+  "wall_ns": 63815558282,
+  "projection_ns": 195351430667,
+  "fixed_guard_seconds": 196,
+  "peak_child_KiB": 2395772,
+  "existing_affected_or_Gate_run": false,
+  "primary_GPU_or_private_model_run": false
+}

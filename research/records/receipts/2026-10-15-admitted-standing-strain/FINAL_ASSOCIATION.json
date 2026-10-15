@@ -1,0 +1,59 @@
+{
+  "kind": "terminal source and bounded mechanism association; canonical application not performed",
+  "base_git": "88e77ffe0cee97256199a7da505f1d393537136e",
+  "owner_manifest_sha256": "18e9ac4174e629a5798b0583cc01b9d3ac26da29bb03b121fe49b01583544026",
+  "patch_sha256": "6cf6694c56f2d71be1df7b4ca1d4e31a71053f19719627a4d196e768533ed7e8",
+  "compiler_manifest_sha256": "9866c2caa790626f22e794b321f04608723922c4ea1d24380eaf5e68e404eecb",
+  "compiler_inputs": 528,
+  "source_paths": 7,
+  "all_tested_input_differences_from_main_are_exact_owned_paths": true,
+  "focused_controls_passed": 9,
+  "affected_controls_passed": 42,
+  "required_check_coverage": {
+    "workspace_check": "PASS in original Gate",
+    "all_target_guard_lints": "PASS in original Gate",
+    "all_77_doctests": "PASS in remaining-doc-only partition",
+    "whole_original_gate_command": "INCOMPLETE after component projection overrun; original receipt unchanged",
+    "no_replay_of_completed_phases": true,
+    "no_limit_increase": true
+  },
+  "observed_partition": {
+    "fresh_arms": 16,
+    "nonzero_subhalf_fine_coordinates": 288,
+    "offered": 0,
+    "admitted": 0,
+    "later_faces_changed": 0,
+    "successive_updates": false
+  },
+  "distinct_native_mechanism": {
+    "fresh_arms": 4,
+    "offered": 1,
+    "admitted": 1,
+    "later_faces_changed": 1,
+    "admitted_target": [
+      1,
+      0
+    ],
+    "natural_strict_code_refused_proposals": 0,
+    "code_interval_values_retained": false,
+    "strict_code_order_asserted_at_runtime": true,
+    "grade": "same-issued in-sample mechanism"
+  },
+  "separate_refusal": "controller capacity: held strain/whole-current cold parity/one-use PASS; not a strict-code-negative branch",
+  "source_review": "REVIEW.md, source-only acceptance; no reviewer workload",
+  "formal": "finite original-comparison composition and joint enclosure owed #62; existing Lean owners reused, no Lean check rerun",
+  "claude_design_acceptance": "aa5ebe60a48b42d3b6560bbadc1a60eb",
+  "historical_metadata": "HISTORICAL_OWNER_CANDIDATE and focused HISTORICAL_OUTCOME remain unmodified prelaunch/earlier stamps; this terminal association supersedes pending validation wording only",
+  "exclusions": [
+    "held-out or declared-key learning grade",
+    "useful output",
+    "complete admitted-turn cold parity",
+    "primary/private-data continuation",
+    "GPU/device execution",
+    "performance advantage",
+    "C/K/pump/saturation gain action",
+    "global passivity/Floquet/stability certification"
+  ],
+  "source_author_jobs_or_resource_reservation": false,
+  "git_transaction": false
+}

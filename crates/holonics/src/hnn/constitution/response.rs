@@ -6,8 +6,10 @@
 //! station-score certificate, a stability theorem, or a bound on a landed lattice point
 //! without its old/new carry. Each normal law still applies its phase and prior action.
 //!
-//! The first scope keeps discontinuous standing/loaded-gain actions fixed, receives their
-//! statistics, and reports that disposition. C/K cross at the actual held u and p=Cw.
+//! Standing requests load their existing carried position while the joint endpoint keeps
+//! its reached lobes. Crossings require the original comparison's finite lock admission.
+//! Existing unpumped unsaturated passive resonators admit D at exact zero storage work;
+//! their other gain families remain held. C/K cross at the actual held u and p=Cw.
 //! A positive-work or unsupported storage crossing reflects that contact's C/K response;
 //! its original factors and factor carries remain, while attained statistics are absorbed.
 //! No rejected physical displacement is put in the arithmetic remainder. Other active
@@ -17,6 +19,10 @@
 use super::*;
 use crate::hnn::field::Current;
 use crate::hnn::reference::NativeHeldContext;
+
+mod strain;
+pub use strain::{LocalStandingDecision, LocalStandingReading};
+use strain::StandingProposal;
 
 pub mod realization;
 use realization::LocalResponseArithmetic;
@@ -67,11 +73,19 @@ impl LocalResponseLaw {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum LocalResponseDisposition {
     Applied,
-    /// Only the normalization/statistics advance in this first continuous response scope.
+    /// The normalization/statistics advance; this physical family is outside the admitted scope.
     StatisticsOnly,
     Reflected {
         reason: &'static str,
     },
+}
+
+/// A changed passive D endpoint, read at the actual held continuation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LocalResonatorWork {
+    pub ring: usize,
+    pub storage_work: Option<Rat>,
+    pub disposition: LocalResponseDisposition,
 }
 
 /// Both timings include the genuine current normalization. These returned alignments
@@ -183,6 +197,10 @@ pub struct ConstitutiveResponseReading {
     pub law: LocalResponseLaw,
     pub families: Vec<LocalFamilyResponse>,
     pub material_work: Vec<LocalMaterialWork>,
+    pub resonator_work: Vec<LocalResonatorWork>,
+    pub standing: Option<LocalStandingReading>,
+    pub(crate) standing_proposal: Option<StandingProposal>,
+    pub backtracks: Vec<GainBacktrack>,
     /// The complete fixed-u/fixed-p endpoint of each attempted channel refinement.
     pub refinement_work: Vec<LocalMaterialWork>,
     pub refined: Vec<GrainRefinement>,
@@ -535,7 +553,13 @@ impl Constitution {
                         / &factor.scale
                 };
                 let eta = law.rate(&q, entries.iter().any(|v| !v.is_zero()))?;
-                let fixed = matches!(factor.family, Family::Standing | Family::Resonator(_));
+                let admitted_d = matches!((*locus, factor.family), (Locus::Resonator(_), Family::Resonator(2)))
+                    && canonical.is_some()
+                    && match *locus {
+                        Locus::Resonator(g) => self.rings[g].resonator.as_ref().is_some_and(|r| r.pump().is_none() && r.saturation().is_none()),
+                        _ => false,
+                    };
+                let fixed = matches!(factor.family, Family::Standing | Family::Resonator(_)) && !admitted_d;
                 let applied = if fixed { Rat::zero() } else { eta.clone() };
                 rates.insert(factor.family, applied.clone());
                 readings.push(LocalFamilyResponse {
@@ -576,6 +600,11 @@ impl Constitution {
             charts.extend(read.into_iter().map(|read| (*locus, read)));
         }
         drop(materials);
+        let (standing, standing_proposal) = self.load_local_standings(
+            &mut next, &mut readings, &mut strokes, deposit.reach())?;
+        let resonator_work = self.admit_local_resonator_d(
+            &mut next, &mut readings, &mut strokes, &prepared_moved,
+            field, current, canonical.as_ref())?;
 
         let mut work = Vec::new();
         for contact in 0..next.contacts.len() {
@@ -928,6 +957,10 @@ impl Constitution {
             law: law.clone(),
             families: readings,
             material_work: work,
+            resonator_work,
+            standing,
+            standing_proposal,
+            backtracks: strokes.values().flat_map(|s| s.backtracks().iter().cloned()).collect(),
             refinement_work,
             refined,
             map_refinements,

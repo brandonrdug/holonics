@@ -1,0 +1,52 @@
+{
+  "complete": false,
+  "source_sha256": "1ff036058ddbc14b40b7398ae0db5a7cbb0af83f7c73e371817f3174d96cd2b0",
+  "owner_manifest_sha256": "3250641b59316e51b895580f85054a2c667750648a7bc1f1dd85fff2d9cb1ad1",
+  "source_changed": [],
+  "events": [
+    {
+      "phase": "libtest_compile",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "--no-run",
+        "--message-format=json"
+      ],
+      "exit": 0,
+      "wall_ns": 46618179641,
+      "peak_child_KiB": 2347904,
+      "passed": [],
+      "log_sha256": "e6ed42a54b50c266aeb5b08362b1b553e9d01a868c1fa455a40d0a3daea99537"
+    },
+    {
+      "phase": "same_issued2",
+      "command": [
+        "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+        "hnn::reference::local_response::strain::tests",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 101,
+      "wall_ns": 15119097699,
+      "peak_child_KiB": 44688,
+      "passed": [],
+      "log_sha256": "13d84f0b42e9fd96b50d5c38caa95d995b4e6c996c1e41fbed8b15be4b483b50"
+    }
+  ],
+  "libtest_binary": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+  "compiler_errors": 0,
+  "changed_controls_passed": 0,
+  "unchanged_lower_controls_reused": 4,
+  "lower_control_association_sha256": "c9627163ee2674f32037a3831fb7f558da79d865bd94b8ddf4c3f5d330958acb",
+  "wall_ns": 62115473631,
+  "projection_ns": 195351430667,
+  "fixed_guard_seconds": 196,
+  "peak_child_KiB": 2347904,
+  "existing_affected_or_Gate_run": false,
+  "primary_GPU_or_private_model_run": false
+}

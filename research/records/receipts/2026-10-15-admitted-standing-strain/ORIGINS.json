@@ -1,0 +1,314 @@
+{
+  "OWNER_SOURCE.json": {
+    "origin": ".local/athena-action-strain-13807/implementation-v5/SOURCE.json",
+    "original_sha256": "18e9ac4174e629a5798b0583cc01b9d3ac26da29bb03b121fe49b01583544026",
+    "original_bytes": 1577,
+    "transform": "identity"
+  },
+  "SOURCE.patch": {
+    "origin": ".local/athena-action-strain-13807/implementation-v5/SOURCE.patch",
+    "original_sha256": "6cf6694c56f2d71be1df7b4ca1d4e31a71053f19719627a4d196e768533ed7e8",
+    "original_bytes": 63105,
+    "transform": "identity"
+  },
+  "HISTORICAL_OWNER_CANDIDATE.json": {
+    "origin": ".local/athena-action-strain-13807/implementation-v5/CANDIDATE.json",
+    "original_sha256": "89d075280c9e01f280ac6885e8c356e6e0d04efc0547e0f8db6ffda8d4ede100",
+    "original_bytes": 3431,
+    "transform": "identity"
+  },
+  "HEAD_SOURCE_ASSOCIATION.json": {
+    "origin": ".local/athena-action-strain-13807/implementation-v5/HEAD_SOURCE_ASSOCIATION.json",
+    "original_sha256": "ecc0a4678de36890951bf649296a2c578908bf7f797a1b1f7aae7ce587f8c9e6",
+    "original_bytes": 2022,
+    "transform": "identity"
+  },
+  "COMPILER_SOURCE.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/SOURCE.json",
+    "original_sha256": "9866c2caa790626f22e794b321f04608723922c4ea1d24380eaf5e68e404eecb",
+    "original_bytes": 62898,
+    "transform": "identity"
+  },
+  "COMPILER_RECIPE.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/RECIPE.json",
+    "original_sha256": "5588f563ab0e3c9ecc27b7440cbffbda52fd20bbe39d890d471a0b3908766bb4",
+    "original_bytes": 3145,
+    "transform": "identity"
+  },
+  "BINARY_CUSTODY.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/BINARY_CUSTODY.json",
+    "original_sha256": "31770399d02152b878e43672a8e065c6999219a51673d10c7eda6cd95856ded8",
+    "original_bytes": 237,
+    "transform": "identity"
+  },
+  "validation/focused/PLAN.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/PLAN.json",
+    "original_sha256": "a3c449a692dfb254fe03b5e022c7c3c0a6344b0d17cf77cc654b94815d4b05bd",
+    "original_bytes": 1006,
+    "transform": "identity"
+  },
+  "validation/focused/ADMISSION.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/ADMISSION.json",
+    "original_sha256": "68c311cde124e86a4073c9fa8f0216c062f345bc49216030061381747175511a",
+    "original_bytes": 243,
+    "transform": "identity"
+  },
+  "validation/focused/RESULT.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/RESULT.json",
+    "original_sha256": "5748714b70e89cdf4d3115ec536d8eaca153b5dcd123646670c36ff984fb7a6b",
+    "original_bytes": 2181,
+    "transform": "identity"
+  },
+  "validation/focused/HARNESS.py": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/EXECUTED_HARNESS.py",
+    "original_sha256": "df8f7c76265db90e1315575feeb04f8d5b5be5ace9c27f47fad9835d0ae21167",
+    "original_bytes": 5254,
+    "transform": "identity"
+  },
+  "validation/focused/HISTORICAL_OUTCOME.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/FOCUSED_OUTCOME.json",
+    "original_sha256": "5bc4a8723a4c352902986c85ce36913f5904085a2f82f0be43cb39a9676e2f6b",
+    "original_bytes": 646,
+    "transform": "identity"
+  },
+  "validation/affected/TEST_LIST.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/AFFECTED_TEST_LIST.json",
+    "original_sha256": "e8deaa35f0929ddcc063a0d0b872059c561de7e3da7ede3e3822c57fbd371346",
+    "original_bytes": 5850,
+    "transform": "identity"
+  },
+  "validation/affected/HARNESS.py": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/RUN_AFFECTED.py",
+    "original_sha256": "f4f276951d0ef2e537242c7799044e86d55b5a5eade1f56a059b33698f3d379b",
+    "original_bytes": 3800,
+    "transform": "identity"
+  },
+  "validation/gate-partial/HARNESS.py": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/RUN_GATE.py",
+    "original_sha256": "a3cd2b5afd8c48a67aa2471bd4eda251ac483a02f96f52bd346901c24c91af7f",
+    "original_bytes": 3928,
+    "transform": "identity"
+  },
+  "validation/docs/HARNESS.py": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/RUN_REMAINING_DOCS.py",
+    "original_sha256": "3ab72e407a6c174f7e7916d1c3781f8411bb1f0fd1304a74196886b86213717e",
+    "original_bytes": 3414,
+    "transform": "identity"
+  },
+  "validation/focused/compile.log.gz": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/libtest_compile.log",
+    "original_sha256": "31ead2d23eadfce3e170fddd532509f1e6572ced402e8794fb9ab99baa584ad8",
+    "original_bytes": 64883,
+    "transform": "gzip mtime=0; lossless original bytes"
+  },
+  "validation/focused/lower6.log.gz": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/lower_owner6.log",
+    "original_sha256": "94f3ea1813da2f53e8a6415d0dc05451e823503d30fb99dea157dd0ef7f46f62",
+    "original_bytes": 869,
+    "transform": "gzip mtime=0; lossless original bytes"
+  },
+  "validation/focused/consumer3.log.gz": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/same_issued3.log",
+    "original_sha256": "e71ddfe72aff42e0267abd5d903d9cf1fffa569bba8cd14fcc5ab5963ff1ac63",
+    "original_bytes": 130302,
+    "transform": "gzip mtime=0; lossless original bytes"
+  },
+  "validation/affected/PLAN.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/affected-v1/PLAN.json",
+    "original_sha256": "6246c04fbaffb4d9ee8069ea4fc0a0a0e196bcb096cbab9d06a857c7bfcfaa30",
+    "original_bytes": 656,
+    "transform": "identity"
+  },
+  "validation/affected/ADMISSION.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/affected-v1/ADMISSION.json",
+    "original_sha256": "2082563dc0c75588d444201b0dbb43c971e7d6bdcdd8a9fbf8332069e32c7171",
+    "original_bytes": 119,
+    "transform": "identity"
+  },
+  "validation/affected/RESULT.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/affected-v1/RESULT.json",
+    "original_sha256": "44b21a60ce590592e6e9ef7af2601ccc0b805bd2ac2c2e99590cb6abc8233a18",
+    "original_bytes": 1247,
+    "transform": "identity"
+  },
+  "validation/affected/0.log.gz": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/affected-v1/0.log",
+    "original_sha256": "3c568bbd1e9a863ae75e3379afa46c56ce8ccde374598ff5b087a62a868a7e52",
+    "original_bytes": 2954,
+    "transform": "gzip mtime=0; lossless original bytes"
+  },
+  "validation/affected/1.log.gz": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/affected-v1/1.log",
+    "original_sha256": "4218c3b3311c5c95bb3639d91a2775f306331546b04916b8fc6e5ebace8c9391",
+    "original_bytes": 1214,
+    "transform": "gzip mtime=0; lossless original bytes"
+  },
+  "validation/affected/2.log.gz": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/affected-v1/2.log",
+    "original_sha256": "db01e9e322e09130fc9f72cf4e5d39ef49ee1e497f498f4d300fd571fea7b7b8",
+    "original_bytes": 5324,
+    "transform": "gzip mtime=0; lossless original bytes"
+  },
+  "validation/gate-partial/PLAN.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/gate-v1/PLAN.json",
+    "original_sha256": "ed1ea8e1823824b3084abd9fca57925bfa6b4f2c389f240b617f5a4abcec8310",
+    "original_bytes": 593,
+    "transform": "identity"
+  },
+  "validation/gate-partial/ADMISSION.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/gate-v1/ADMISSION.json",
+    "original_sha256": "e32b60426c155439acdec13259aaafd1ffd6e8da7d1a7c753f84eb2c42272560",
+    "original_bytes": 119,
+    "transform": "identity"
+  },
+  "validation/gate-partial/RESULT.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/gate-v1/RESULT.json",
+    "original_sha256": "b9121a38c928eb7a21d952cdce3fbbaaaad0d9973be13800fdfc0b0023f9019b",
+    "original_bytes": 669,
+    "transform": "identity"
+  },
+  "validation/gate-partial/gate.log.gz": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/gate-v1/gate.log",
+    "original_sha256": "65cf9b6743d23f7f81175cad352a8204eedf954f6ac66d10843d3e99d72c7242",
+    "original_bytes": 1885420,
+    "transform": "gzip mtime=0; lossless original bytes"
+  },
+  "validation/docs/PLAN.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/docs-v1/PLAN.json",
+    "original_sha256": "a7f5ac7329a71e9a0ae633ff159c531c8e44b1b2ee6ec480a90656b2c9c38e57",
+    "original_bytes": 581,
+    "transform": "identity"
+  },
+  "validation/docs/ADMISSION.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/docs-v1/ADMISSION.json",
+    "original_sha256": "338cb2fb3620908adf04d3ed8332688be5d3a2c8383ecc8fe8ef19c28ec41327",
+    "original_bytes": 119,
+    "transform": "identity"
+  },
+  "validation/docs/RESULT.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/docs-v1/RESULT.json",
+    "original_sha256": "88ec0e55450a543f2c9fe8a364098b6d86dd4692e3e4c485f5af371a068840f5",
+    "original_bytes": 542,
+    "transform": "identity"
+  },
+  "validation/docs/docs.log.gz": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v5/docs-v1/docs.log",
+    "original_sha256": "591031097e636000ffb6224501215ff55a88138b69a8c0e9bbae56aaefba17ef",
+    "original_bytes": 15245,
+    "transform": "gzip mtime=0; lossless original bytes"
+  },
+  "history/v1/SOURCE.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v1/SOURCE.json",
+    "original_sha256": "3ee887817a66c3dbf4dcd4817b28ae6f6ee22403fcdb4986232362f84e77e643",
+    "original_bytes": 62898,
+    "transform": "identity"
+  },
+  "history/v1/OWNER_SOURCE.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v1/OWNER_SOURCE.json",
+    "original_sha256": "5b4faa156995e51c277eea1f66a20bd28ef526a4ed3034626454d01669b347b6",
+    "original_bytes": 1575,
+    "transform": "identity"
+  },
+  "history/v1/RESULT.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v1/RESULT.json",
+    "original_sha256": "48aea0bb5ce3351998e393156b1fc9823cb6695190a0cc83eab37292b8a49129",
+    "original_bytes": 968,
+    "transform": "identity"
+  },
+  "history/v1/PLAN.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v1/PLAN.json",
+    "original_sha256": "548662ffab25420118670e3dc95145c21d44a763567e3fa1193fc824914051a0",
+    "original_bytes": 968,
+    "transform": "identity"
+  },
+  "history/v1/libtest_compile.log.gz": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v1/libtest_compile.log",
+    "original_sha256": "65ba1a7eb2edf27b242b71a8ef77940954191fb80594a5b09ce58986ee50f851",
+    "original_bytes": 69549,
+    "transform": "gzip mtime=0; lossless original bytes"
+  },
+  "history/v2/SOURCE.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v2/SOURCE.json",
+    "original_sha256": "9641ccce0e006a903b0cadbcc28b420320d876d8800594985e9c6627152967a7",
+    "original_bytes": 62898,
+    "transform": "identity"
+  },
+  "history/v2/OWNER_SOURCE.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v2/OWNER_SOURCE.json",
+    "original_sha256": "26d4c05b1dd371b1a5f465e25116db89c7c1708a938107bf0d05c99e0ac96e3b",
+    "original_bytes": 1575,
+    "transform": "identity"
+  },
+  "history/v2/RESULT.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v2/RESULT.json",
+    "original_sha256": "882c5921a82327ea198f2a583f60ce170a68b6a2883f1b65c8dc252bd3689614",
+    "original_bytes": 2167,
+    "transform": "identity"
+  },
+  "history/v2/PLAN.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v2/PLAN.json",
+    "original_sha256": "10e449ff2030ab8bc7cff1d71dbeb8757ed1bd3278dc4f3863e97116b69777bc",
+    "original_bytes": 968,
+    "transform": "identity"
+  },
+  "history/v2/libtest_compile.log.gz": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v2/libtest_compile.log",
+    "original_sha256": "8fdc05916886304ca2e41be400da49282f73922085b0a701d2e86976aed2b137",
+    "original_bytes": 64883,
+    "transform": "gzip mtime=0; lossless original bytes"
+  },
+  "history/v2/lower_owner4.log.gz": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v2/lower_owner4.log",
+    "original_sha256": "6e6dfb0a9bb9d48d267b20cc2a3e0943a97a71e11672d02baa20625769344059",
+    "original_bytes": 597,
+    "transform": "gzip mtime=0; lossless original bytes"
+  },
+  "history/v2/same_issued2.log.gz": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v2/same_issued2.log",
+    "original_sha256": "c1e4774f52c537c02ec62b9ab906a063d2bc423ff277686d95f573a2fce21f25",
+    "original_bytes": 1425,
+    "transform": "gzip mtime=0; lossless original bytes"
+  },
+  "history/v3/SOURCE.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v3/SOURCE.json",
+    "original_sha256": "1ff036058ddbc14b40b7398ae0db5a7cbb0af83f7c73e371817f3174d96cd2b0",
+    "original_bytes": 62898,
+    "transform": "identity"
+  },
+  "history/v3/OWNER_SOURCE.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v3/OWNER_SOURCE.json",
+    "original_sha256": "3250641b59316e51b895580f85054a2c667750648a7bc1f1dd85fff2d9cb1ad1",
+    "original_bytes": 1575,
+    "transform": "identity"
+  },
+  "history/v3/RESULT.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v3/RESULT.json",
+    "original_sha256": "f80999c0df6f45e550f80def3651fd67a8345160a61d4b213e099e98af633c29",
+    "original_bytes": 1788,
+    "transform": "identity"
+  },
+  "history/v3/PLAN.json": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v3/PLAN.json",
+    "original_sha256": "da80a4d53f6cd5aae2373a91f051a85125a6954f39239f1b78e288478a804920",
+    "original_bytes": 1044,
+    "transform": "identity"
+  },
+  "history/v3/libtest_compile.log.gz": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v3/libtest_compile.log",
+    "original_sha256": "e6ed42a54b50c266aeb5b08362b1b553e9d01a868c1fa455a40d0a3daea99537",
+    "original_bytes": 64883,
+    "transform": "gzip mtime=0; lossless original bytes"
+  },
+  "history/v3/same_issued2.log.gz": {
+    "origin": ".local/cuda-response-13dca/action-strain/candidate-v3/same_issued2.log",
+    "original_sha256": "13d84f0b42e9fd96b50d5c38caa95d995b4e6c996c1e41fbed8b15be4b483b50",
+    "original_bytes": 128569,
+    "transform": "gzip mtime=0; lossless original bytes"
+  },
+  "history/V3_ATTAINED_DRIVE_SPLIT_DIAGNOSIS.json": {
+    "origin": ".local/athena-action-strain-13807/implementation-v5/ATTAINED_DRIVE_SPLIT_DIAGNOSIS.json",
+    "original_sha256": "9a0a9c659f0e7a1f3cb366061bcd1fb83ba6585a86ed2f83ac382b57183485d3",
+    "original_bytes": 25476,
+    "transform": "identity"
+  }
+}

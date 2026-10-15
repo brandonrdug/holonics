@@ -1,0 +1,14 @@
+{
+  "source_sha256": "9866c2caa790626f22e794b321f04608723922c4ea1d24380eaf5e68e404eecb",
+  "observed_window_output": "standing_partition offered=0 admitted=0 later_faces_changed=0",
+  "distinct_native_mechanism_output": "standing_partition offered=1 admitted=1 later_faces_changed=1",
+  "all_new_controls_passed": 9,
+  "existing_affected_controls_passed": 42,
+  "observed_window_no_lock_grade": true,
+  "no_production_change_vs_V2_V3": true,
+  "no_gamma_or_rate_or_threshold_or_guard_increase": true,
+  "V4_not_launched": true,
+  "Gate_pending": true,
+  "synthetic_declared_native_field_only": true,
+  "primary_GPU_or_private_model_run": false
+}

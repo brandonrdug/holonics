@@ -1,0 +1,116 @@
+{
+  "canonical_parent": "88e77ffe0cee97256199a7da505f1d393537136e",
+  "source_manifest_sha256": "9866c2caa790626f22e794b321f04608723922c4ea1d24380eaf5e68e404eecb",
+  "compiler_inputs": 528,
+  "unchanged_canonical_inputs": 521,
+  "owner_source_sha256": "18e9ac4174e629a5798b0583cc01b9d3ac26da29bb03b121fe49b01583544026",
+  "owned_patch_sha256": "6cf6694c56f2d71be1df7b4ca1d4e31a71053f19719627a4d196e768533ed7e8",
+  "science_paths_and_SHA256": {
+    "crates/holonics/src/hnn/constitution/response.rs": "b5780cdbe9e1df2de8700793d1f8fe78eb237871895372baf495ccfcbc164702",
+    "crates/holonics/src/hnn/constitution/response/strain.rs": "4b5201783d2b78b9321d79f53ccf364520beb666ccc0711b2e57e3ec55efa521",
+    "crates/holonics/src/hnn/constitution/response/strain/tests.rs": "afab9b9a8089fc4f83ffc5adbd53344fcb8a3bdfba0678fc81247aaea026264d",
+    "crates/holonics/src/hnn/reference/consolidation.rs": "cfe1439a243412c2322a511d5e09bf2f5f5dad11401c338fcae97e0c356b2e18",
+    "crates/holonics/src/hnn/reference/local_response.rs": "edd3ae5bd61cec36ca5a41f545f480af4108cd3968e11507e27516f3dd4f1ea0",
+    "crates/holonics/src/hnn/reference/local_response/strain.rs": "f74c5724cde421513c8136b8e54830d6f6bc1418444977c740c37608f333862e",
+    "crates/holonics/src/hnn/reference/local_response/strain/tests.rs": "c8ebfcbe6a94e88ad992fe7e05ffcc87b11ad45d259aecac768f6cdb9626935d"
+  },
+  "packet_INDEX_hashes": {
+    "research/records/receipts/2026-10-15-admitted-standing-strain": "4f6a0a1536dad55c4abf489e371fe6f227825d30c290271c501da2e5bbb42078",
+    "research/records/receipts/2026-10-15-signed-standing-passive-d-response": "45badf5ea0bf96af832498e3e39e26c2b84f401b7f4f2fa308d26eb972de2956"
+  },
+  "record_sha256": "34fc816ea6434f882a0311fcaa8daeebbec9694e28822bc2c1d2446fa55c35fb",
+  "narrow_doc_additions": {
+    "atlas_keys": [
+      "hnn.local-standing-load-and-lock",
+      "hnn.local-passive-resonator-d"
+    ],
+    "atlas_rows_sha256": "597100ab3b5ec36a3d24599259d5e1a2314a3101f8ceb75f9f62f409006e9cc7",
+    "records_route_sha256": "8be72e6accb22e825cfd6e58dc2dbbcdeb133240b228298d79182eefd736211c"
+  },
+  "validation": {
+    "focused": 9,
+    "affected": 42,
+    "workspace_alltargets_check": "PASS",
+    "alltargets_guard_lints": "PASS",
+    "docs": 77,
+    "original_Gate_complete": false,
+    "qualification": "Original Gate stopped after passed lints exceeded its component forecast. Only missing docs completed in a separate original 33s partition. No passed work replay or larger guard."
+  },
+  "validation_results_and_time_memory": {
+    "RESULT.json": {
+      "sha256": "5748714b70e89cdf4d3115ec536d8eaca153b5dcd123646670c36ff984fb7a6b",
+      "wall_ns": 62661358152,
+      "projection_ns": 195351430667,
+      "fixed_guard_seconds": 196,
+      "peak_child_KiB": 2664176,
+      "measured_over_projected": {
+        "numerator": 62661358152,
+        "denominator": 195351430667
+      }
+    },
+    "affected-v1/RESULT.json": {
+      "sha256": "44b21a60ce590592e6e9ef7af2601ccc0b805bd2ac2c2e99590cb6abc8233a18",
+      "wall_ns": 7556562943,
+      "projection_ns": 120000000000,
+      "fixed_guard_seconds": 120,
+      "peak_child_KiB": 112560,
+      "measured_over_projected": {
+        "numerator": 7556562943,
+        "denominator": 120000000000
+      }
+    },
+    "gate-v1/RESULT.json": {
+      "sha256": "b9121a38c928eb7a21d952cdce3fbbaaaad0d9973be13800fdfc0b0023f9019b",
+      "wall_ns": 82341585050,
+      "projection_ns": 116290000000,
+      "fixed_guard_seconds": 117,
+      "peak_child_KiB": 1874108,
+      "measured_over_projected": {
+        "numerator": 82341585050,
+        "denominator": 116290000000
+      }
+    },
+    "docs-v1/RESULT.json": {
+      "sha256": "88ec0e55450a543f2c9fe8a364098b6d86dd4692e3e4c485f5af371a068840f5",
+      "wall_ns": 31540296805,
+      "projection_ns": 32373000000,
+      "fixed_guard_seconds": 33,
+      "peak_child_KiB": 1778904,
+      "measured_over_projected": {
+        "numerator": 31540296805,
+        "denominator": 32373000000
+      }
+    }
+  },
+  "original_window": {
+    "offered": 0,
+    "admitted": 0,
+    "later_faces_changed": 0
+  },
+  "separate_mechanism": {
+    "offered": 1,
+    "admitted": 1,
+    "later_faces_changed": 1
+  },
+  "retained_binary": {
+    "sha256": "70f0c415a5d547c4cf546f31fc567c3d769fa747ad352a58ac97b9080053fcb4",
+    "bytes": 95265464,
+    "published": false,
+    "independently_verified": true
+  },
+  "earlier_receipts": "Original V1 compile failure, V2/V3 zero-offer failures/causal trace and original incomplete Gate remain unchanged; V4 unexecuted",
+  "protected_working_paths": 632,
+  "working_source_and_shared_docs_written": false,
+  "response_cost_instrumentation": "Excluded from this exact frozen source grade and preserved byte-for-byte in the working tree",
+  "private_state_corpus_output_inspected": false,
+  "integrator_builds_native_Gpu_formal_runs": 0,
+  "push_worktree_cleanup": false,
+  "scientific_extent": {
+    "Rust": 7,
+    "Lean": false,
+    "CUDA_Rust_kernel": false,
+    "PTX": false,
+    "Cargo": false,
+    "tools": false
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "status": "V5 prelaunch visibility correction to V4 mechanism tests; production unchangedV2/V3",
+  "base_main": "88e77ffe0cee97256199a7da505f1d393537136e",
+  "paths": 7,
+  "source_sha256": "18e9ac4174e629a5798b0583cc01b9d3ac26da29bb03b121fe49b01583544026",
+  "patch_sha256": "6cf6694c56f2d71be1df7b4ca1d4e31a71053f19719627a4d196e768533ed7e8",
+  "controls": [
+    "constitution::response::strain::tests:6 (original4 plus allreleasedclock/Kraft, deterministic2amplitude node)",
+    "reference::local_response::strain::tests:3 (observed16target window reports firstfine zerooffers; native one-unit4target strictgate/laterflow; native resource-refusal/cold/oneuse)"
+  ],
+  "validation_owner": "task01a13dca-b2df-7257-a905-3fb48ab0f00a",
+  "runtime_priority": "native migration first; no job or resources reserved by source owner",
+  "resource_projection": "Compiler owner to bind existing measured same-host compile peak/time and isolated target; six new tests unmeasured planned120s fixed guard, source tests must report incomplete at guard, no raise",
+  "source_ownership": "Compiler561fcd6d confirms all3 shared seams free from their side and exact Git/live preimages. No live shared writes; native response owner separately notified.",
+  "scope": "admitted signed q/carry position, exact joint <=2 endpoint load, same-issued strict lock+one commit, passive unpumped unsaturated D with positivity/phase/actualheldzero-work; no C/K/pump/saturation, no primary/usefulness/GPU/wholeunion grade",
+  "formal": "Refs#73/#62; existing carry/lobe/strict-lock/gain-backtrack lemmas reused; exact finite local-response composition obligation owed",
+  "previous_failed_source": "3250641b59316e51b895580f85054a2c667750648a7bc1f1dd85fff2d9cb1ad1",
+  "repair": "TESTS ONLY after exact attained trace: observed288 coordinates all below firsthalfFine, allreleased; KEEPgamma law. Add explicit allreleased-clock/release-bound and 2-amplitude-threshold controls; small native single-Holon M=-I,k1 source/readout control exercises actual sameissued gate with complete4target partition. No target tuning or changed law/rate/budget/limits.",
+  "previous_compile": {
+    "wall_ns": 19417267855,
+    "peak_child_KiB": 2205232,
+    "result": ".local/cuda-response-13dca/action-strain/candidate-v1/RESULT.json",
+    "controls_run": 0
+  },
+  "previous_validation": {
+    "V2lower4": "PASS36754683ns",
+    "V3compile": "PASS46618179641ns",
+    "V3consumer2": "FAIL zerooffers15119097699ns; exact requested vectors retained; all288subhalfFine",
+    "V3result": ".local/cuda-response-13dca/action-strain/candidate-v3/RESULT.json"
+  },
+  "validation_scope": "Run6lower (helper now also returns actual releasedparts; sourcechanged) +3consumer, then affected ordinary/local/consolidation and requiredGate ifPASS. No primary/GPU. No higher rate, repeated teacher, fine-mode change or larger limit.",
+  "claude": "0ed3c6d5 Keepgamma, assert allreleasedclockadvances/Kraft bound; explicit nearthreshold mechanismcontrol distinct from observedwindow",
+  "root": "latest active delegation requires causaltrace BEFOREnewcandidate and deterministicmechanism input alongside observedwindow; trace49821421/c96830fd completed",
+  "prelaunch_correction": "V4 referenced test-only ring helper private to hnn::tests; replace with public native RingDeclaration. No compiler run requested forV4; preserve its unreleased source. No production or rate/budget/limit changes."
+}

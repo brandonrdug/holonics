@@ -205,7 +205,7 @@ impl Reference {
                 Ok((next, reading))
             },
         )?;
-        Ok(prepared)
+        prepared.admit_standing(self)
     }
 }
 

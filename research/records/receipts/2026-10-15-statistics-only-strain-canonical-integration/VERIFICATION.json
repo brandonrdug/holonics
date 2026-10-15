@@ -1,0 +1,90 @@
+{
+  "canonical_parent": "88e77ffe0cee97256199a7da505f1d393537136e",
+  "full_source_sha256": "9866c2caa790626f22e794b321f04608723922c4ea1d24380eaf5e68e404eecb",
+  "compiler_inputs": 528,
+  "owner_source_sha256": "18e9ac4174e629a5798b0583cc01b9d3ac26da29bb03b121fe49b01583544026",
+  "exact_changed_paths": [
+    "crates/holonics/src/hnn/constitution/response.rs",
+    "crates/holonics/src/hnn/constitution/response/strain.rs",
+    "crates/holonics/src/hnn/constitution/response/strain/tests.rs",
+    "crates/holonics/src/hnn/reference/consolidation.rs",
+    "crates/holonics/src/hnn/reference/local_response.rs",
+    "crates/holonics/src/hnn/reference/local_response/strain.rs",
+    "crates/holonics/src/hnn/reference/local_response/strain/tests.rs"
+  ],
+  "source_patch_reconstructs": true,
+  "packet_checks": [
+    {
+      "path": "research/records/receipts/2026-10-15-admitted-standing-strain",
+      "payloads": 60,
+      "INDEX_sha256": "4f6a0a1536dad55c4abf489e371fe6f227825d30c290271c501da2e5bbb42078",
+      "mismatches": []
+    },
+    {
+      "path": "research/records/receipts/2026-10-15-signed-standing-passive-d-response",
+      "payloads": 47,
+      "INDEX_sha256": "45badf5ea0bf96af832498e3e39e26c2b84f401b7f4f2fa308d26eb972de2956",
+      "mismatches": []
+    }
+  ],
+  "record_sha256": "34fc816ea6434f882a0311fcaa8daeebbec9694e28822bc2c1d2446fa55c35fb",
+  "mathematical_review": {
+    "status": "ACCEPTED bounded seven-path source/mathematical scope; no remaining mechanism blocker",
+    "terminal_review_id": "2dcd824e92994af1b190db2849a0aa84",
+    "no_rerun_requested": true
+  },
+  "original_data_window": {
+    "offers": 0,
+    "admissions": 0,
+    "later_faces_changed": 0
+  },
+  "separate_mechanism": {
+    "offers": 1,
+    "admissions": 1,
+    "later_faces_changed": 1
+  },
+  "new_builds": 0,
+  "all528_frozen_inputs_checked": true,
+  "frozen_mismatches": [],
+  "retained_binary": {
+    "sha256": "70f0c415a5d547c4cf546f31fc567c3d769fa747ad352a58ac97b9080053fcb4",
+    "bytes": 95265464,
+    "verified": true
+  },
+  "exact_results": [
+    {
+      "path": "RESULT.json",
+      "complete": true,
+      "exit": null,
+      "source": "9866c2caa790626f22e794b321f04608723922c4ea1d24380eaf5e68e404eecb",
+      "sha256": "5748714b70e89cdf4d3115ec536d8eaca153b5dcd123646670c36ff984fb7a6b"
+    },
+    {
+      "path": "affected-v1/RESULT.json",
+      "complete": true,
+      "exit": null,
+      "source": "9866c2caa790626f22e794b321f04608723922c4ea1d24380eaf5e68e404eecb",
+      "sha256": "44b21a60ce590592e6e9ef7af2601ccc0b805bd2ac2c2e99590cb6abc8233a18"
+    },
+    {
+      "path": "gate-v1/RESULT.json",
+      "complete": false,
+      "exit": -15,
+      "source": "9866c2caa790626f22e794b321f04608723922c4ea1d24380eaf5e68e404eecb",
+      "sha256": "b9121a38c928eb7a21d952cdce3fbbaaaad0d9973be13800fdfc0b0023f9019b"
+    },
+    {
+      "path": "docs-v1/RESULT.json",
+      "complete": true,
+      "exit": 0,
+      "source": "9866c2caa790626f22e794b321f04608723922c4ea1d24380eaf5e68e404eecb",
+      "sha256": "88ec0e55450a543f2c9fe8a364098b6d86dd4692e3e4c485f5af371a068840f5"
+    }
+  ],
+  "lossless_origin_checks": {
+    "entries": 52,
+    "checked": 52,
+    "bad": []
+  },
+  "validation_scope": "Focused9/affected42, passed workspace/lints in incomplete original Gate, only missing77 docs separately completed on unchanged source; no replay/limitraise"
+}

@@ -1,0 +1,37 @@
+{
+  "crates/holonics/src/hnn/constitution/response.rs": {
+    "bytes": 120015,
+    "preimage_sha256": "cf4fc12e6c554fad0c315cb37e51da8daae21f1b3de47fd4f986ad582ac4357b",
+    "sha256": "b5780cdbe9e1df2de8700793d1f8fe78eb237871895372baf495ccfcbc164702"
+  },
+  "crates/holonics/src/hnn/constitution/response/strain.rs": {
+    "bytes": 17110,
+    "preimage_sha256": null,
+    "sha256": "13db8eb565a1bcfa2305b6f14d1d9c49fb2d17dc9747e1150259f518d2d5c924"
+  },
+  "crates/holonics/src/hnn/constitution/response/strain/tests.rs": {
+    "bytes": 9584,
+    "preimage_sha256": null,
+    "sha256": "ea2be84336cf3c39878647bf9c7fba76d30d1575e82a64bbcf99ebc005a1e7ba"
+  },
+  "crates/holonics/src/hnn/reference/consolidation.rs": {
+    "bytes": 63610,
+    "preimage_sha256": "58b990aac835148fa38b4e7fa89f6f49017a040e83a60456a15bcd8e03dad066",
+    "sha256": "cfe1439a243412c2322a511d5e09bf2f5f5dad11401c338fcae97e0c356b2e18"
+  },
+  "crates/holonics/src/hnn/reference/local_response.rs": {
+    "bytes": 34841,
+    "preimage_sha256": "c90c7529477023ec0eb84c8f6537349a8d29e4724bd41bff822835286a2544ab",
+    "sha256": "edd3ae5bd61cec36ca5a41f545f480af4108cd3968e11507e27516f3dd4f1ea0"
+  },
+  "crates/holonics/src/hnn/reference/local_response/strain.rs": {
+    "bytes": 6111,
+    "preimage_sha256": null,
+    "sha256": "f74c5724cde421513c8136b8e54830d6f6bc1418444977c740c37608f333862e"
+  },
+  "crates/holonics/src/hnn/reference/local_response/strain/tests.rs": {
+    "bytes": 8623,
+    "preimage_sha256": null,
+    "sha256": "864352c9164b8c8a25e0f592f09b95dc379f3f9684e633ec41f9d27fe94d1370"
+  }
+}

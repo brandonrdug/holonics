@@ -1,0 +1,24 @@
+{
+  "source_sha256": "9866c2caa790626f22e794b321f04608723922c4ea1d24380eaf5e68e404eecb",
+  "command": [
+    "env",
+    "RUSTC_BOOTSTRAP=1",
+    "cargo",
+    "test",
+    "-p",
+    "holonics",
+    "--doc"
+  ],
+  "projection_ns": 32373000000,
+  "fixed_guard_seconds": 33,
+  "basis": "Largest previously measured77doc command before launch; only unrun docs after exact-source check/lints PASS and forecast-stop. Original117s Gate receipt retained unchanged.",
+  "reservation_bytes": 4294967296,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 1,
+  "rayon_threads": 4
+}

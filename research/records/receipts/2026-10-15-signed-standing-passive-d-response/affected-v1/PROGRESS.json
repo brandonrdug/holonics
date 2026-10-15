@@ -1,0 +1,35 @@
+[
+  {
+    "prefix": "hnn::constitution::response::tests::",
+    "expected": 23,
+    "exit": 0,
+    "passed": [
+      23
+    ],
+    "wall_ns": 2026686708,
+    "peak_child_KiB": 112560,
+    "log_sha256": "3c568bbd1e9a863ae75e3379afa46c56ce8ccde374598ff5b087a62a868a7e52"
+  },
+  {
+    "prefix": "hnn::reference::local_response::local_response_tests::",
+    "expected": 8,
+    "exit": 0,
+    "passed": [
+      8
+    ],
+    "wall_ns": 2743309676,
+    "peak_child_KiB": 112560,
+    "log_sha256": "4218c3b3311c5c95bb3639d91a2775f306331546b04916b8fc6e5ebace8c9391"
+  },
+  {
+    "prefix": "hnn::reference::consolidation::tests::",
+    "expected": 11,
+    "exit": 0,
+    "passed": [
+      11
+    ],
+    "wall_ns": 2772841115,
+    "peak_child_KiB": 112560,
+    "log_sha256": "db01e9e322e09130fc9f72cf4e5d39ef49ee1e497f498f4d300fd571fea7b7b8"
+  }
+]

@@ -727,3 +727,5 @@ complete ordinary cold continuation and the declared reference family rather tha
 The October 15 [situated actual return](2026-10-15_THE_SITUATED_RELEASE_MEETS_ITS_ACTUAL_RETURN_BEFORE_THE_NEXT_SECTION.md)
 keeps observations distinct from predictions and captures its native learned boundary before ACK;
 explicit bounded migration saves the same cursor before the next source section.
+
+The October 15 [admitted Standing load](2026-10-15_ADMITTED_STANDING_LOAD_RETURNS_THROUGH_ITS_ORIGINAL_LOCK.md) joins signed within-lobe carry, the original-comparison lock and passive D to one native publication; its separate mechanism and zero-offer controls retain exact source, failed history and partitioned required-check coverage.

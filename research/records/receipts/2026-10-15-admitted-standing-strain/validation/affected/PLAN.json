@@ -1,0 +1,20 @@
+{
+  "source_sha256": "9866c2caa790626f22e794b321f04608723922c4ea1d24380eaf5e68e404eecb",
+  "scope_count": 42,
+  "groups": {
+    "hnn::constitution::response::tests::": 23,
+    "hnn::reference::local_response::local_response_tests::": 8,
+    "hnn::reference::consolidation::tests::": 11
+  },
+  "projection_ns": 120000000000,
+  "fixed_guard_seconds": 120,
+  "basis": "First affected42 read on changed production; unmeasured native test workload uses explicit120s development partition, unchanged from focused runtime envelope; no new9/release replay.",
+  "reservation_bytes": 4294967296,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "test_threads": 1
+}
