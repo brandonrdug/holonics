@@ -4199,6 +4199,7 @@ impl ExecutionPort for Reference {
         target: &Encoded,
         capability: ReturnCapability,
     ) -> Result<(StagedId, CompareReturn), HnnError> {
+        let _compare_cost = crate::hnn::constitution::migration_profile::Span::begin("compare.total", None);
         // The loan is for this exact handle, read before any slot is admitted, read or changed.
         capability.admits(&pending)?;
 
@@ -4277,6 +4278,7 @@ impl ExecutionPort for Reference {
         }
         let ratio = &slot.ratio;
         let mut wall = WallTimes::default();
+        let forward_cost = crate::hnn::constitution::migration_profile::Span::begin("compare.forward", None);
         let (word, faces) = match kept {
             Some(KeptRead { word, faces, .. }) => (word.resume(&field), faces),
             // A recorded slot whose kept read was dropped (a clone, or a deposit since its refine) reads its
@@ -4320,10 +4322,14 @@ impl ExecutionPort for Reference {
                 read
             }
         };
+        drop(forward_cost);
+        crate::hnn::constitution::migration_profile::Span::rats("compare.forward", "logits", faces.logits.iter().flatten());
+        let tree_cost = crate::hnn::constitution::migration_profile::Span::begin("compare.tree", None);
         // The tree part of the combined face at each phase's causal address (the landmark tree).
         let start = Instant::now();
         let against = ratio.against(&resident.constitution, &faces, &targets)?;
         wall.tree_read = start.elapsed();
+        drop(tree_cost);
         let start = Instant::now();
         let residual: Vec<Vec<Rat>> = faces
             .logits
@@ -4334,6 +4340,7 @@ impl ExecutionPort for Reference {
         // The tree face at the grain, the receiver's scored face (its population over the tree's
         // and the combined face, ruling A, received phase by phase; beside it the tree's executed
         // face alone), the Holon ratio and its covector ([`compare_phase`]).
+        let holon_cost = crate::hnn::constitution::migration_profile::Span::begin("compare.holon_covector", None);
         let ComparePhase {
             tree_grain,
             scored,
@@ -4341,6 +4348,8 @@ impl ExecutionPort for Reference {
             covector,
             comparison,
         } = capability.prepare(&field, &resident.constitution, ratio, &slot.opening, against, target)?;
+        drop(holon_cost);
+        crate::hnn::constitution::migration_profile::Span::rats("compare.issued", "covector", covector.logits().iter().flatten());
         let map = resident
             .constitution
             .receiving_map(phases.ring())
@@ -4358,12 +4367,16 @@ impl ExecutionPort for Reference {
             (if supported { consolidation::read_contact_interval(&word, declaration) } else { Ok(None) })
                 .map(|contact| (declaration, contact))
         }).transpose()?;
+        let pullback_cost = crate::hnn::constitution::migration_profile::Span::begin("compare.pullback", None);
         let back = word
             .pull_back(&covector, &map, &ratio.anchor()[phases.ring()], &phases)?
             .bound_to(&comparison);
         wall.pull_back = start.elapsed();
+        drop(pullback_cost);
         let start = Instant::now();
+        let compose_cost = crate::hnn::constitution::migration_profile::Span::begin("compare.compose", None);
         let (pullback, deposit) = compose(&back, &comparison)?;
+        drop(compose_cost);
         // The staged deposit is this compare's own: its request names the admitted handle.
         if deposit.requested_for() != Some(pending) {
             return Err(HnnError::Unadmitted {
@@ -4805,6 +4818,8 @@ pub fn compose_return(
     // The receiving map: Σ_j g_j ⊗ P_R^(τ_R) v_R(e_j), by row blocks.
     let receiving = diamond.receiver();
     let width_r = field.ring(receiving).width();
+    crate::hnn::constitution::migration_profile::Span::rats("compose.input", "f", back.reads.iter().flat_map(|(f,_)| f));
+    crate::hnn::constitution::migration_profile::Span::rats("compose.input", "g", back.reads.iter().flat_map(|(_,g)| g));
     let read_charts: Vec<[Chart; 2]> = back
         .reads
         .iter()

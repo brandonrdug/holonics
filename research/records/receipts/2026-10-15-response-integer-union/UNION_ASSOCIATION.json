@@ -1,0 +1,70 @@
+{
+  "canonical_parent": "32d53619c5f135d081970242febe085803612f60",
+  "inputs": 530,
+  "union_source_sha256": "86fdf4cc8317a3ac846c91f60b5b38c60736df644283e1b58d52311c89fc3dab",
+  "integer_overlay_sha256": "85a6bce7cedbb8c71afcd78eb648bf21ea5a8542795b7e14de486179c3ca595e",
+  "profiling_overlay_sha256": "ae4879e20be4376a5d4259d8debbfc3e1f9a8943140929b6099a12e585a9960e",
+  "changed_files": {
+    "crates/holonics/examples/athena_precision_stream.rs": "6aaf77bb756a50753708e0837c50a0e36ffd2ae943739fa34a35580504ddc989",
+    "crates/holonics/src/hnn/constitution.rs": "a726f56a69d6d85143b722883edb5d859ea0e2bd7bcd49654730932412ca88c3",
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "5c9932e4727f7620f6be2bc40ae99ace2f8639fe92a46a242a4359429cbf5e1b",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": "cd194148e504ea8f8e8d056fbec4baddcad05cad7d684e0048b91cce1b60ee6f",
+    "crates/holonics/src/hnn/constitution/migration_profile.rs": "89bed2b370590ad098ad66c412afc8e77be9deacaf57832eb8c8f663aaec6c4e",
+    "crates/holonics/src/hnn/constitution/response.rs": "47dfabeb46d74333b8a360db83be4d41ca55cf11b463fedf9b429eb0d664e99f",
+    "crates/holonics/src/hnn/constitution/response/realization.rs": "58267a94aff9789d6121b90e50b07eadf95e341da2478c14a2331ea8923f5892",
+    "crates/holonics/src/hnn/constitution/response_arithmetic_tests.rs": "de8d9d4e797be4481e208d9c13a2bbcf50913ca4c44517aadda4e7af49c2586b",
+    "crates/holonics/src/hnn/ratio.rs": "4d4c4beb43d87c84b341958ee333417eafb8cdfe92182df27be37abcb26ff22a",
+    "crates/holonics/src/hnn/reference.rs": "2887f87eb15bd9ef8af991f16b16bb1b79f97092d3b889a72ff87ed058972763",
+    "crates/holonics/src/hnn/reference/capture.rs": "5cd4db70717e7016ed4c147fb5f00d3dbe8ea594df8155c073e459b5c58b151d",
+    "crates/holonics/src/hnn/reference/construction.rs": "58d343b50ae15a7d4554d7820ae9feeb48247df1110a89b99a238022459fe933",
+    "crates/holonics/src/hnn/reference/local_response.rs": "b16260817bb45cdb28ec7306107eda00b1204afe2bed65388b0fdb5e0ceb232a",
+    "crates/holonics/src/hnn/reference/passage.rs": "b81f84cc7ee18be78b061a0720f419cca2ba83721f39cdbe0ce54c9baeaaa11c",
+    "crates/holonics/src/ratio/linear/vector.rs": "3a9f2dda4eb074b08ba6104fc55f0ddfa2e0b00dbe0c70c7d02b1128d6aad5ad"
+  },
+  "integer_after_profile_status": [
+    {
+      "path": "crates/holonics/src/ratio/linear/vector.rs",
+      "merge_exit": 0,
+      "exact_integer_when_no_Standing_overlap": true
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution.rs",
+      "merge_exit": 0,
+      "exact_integer_when_no_Standing_overlap": true
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/response.rs",
+      "merge_exit": 0,
+      "exact_integer_when_no_Standing_overlap": false
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/response/realization.rs",
+      "merge_exit": 0,
+      "exact_integer_when_no_Standing_overlap": true
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/coarsening.rs",
+      "merge_exit": 0,
+      "exact_integer_when_no_Standing_overlap": true
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/coarsening/action.rs",
+      "merge_exit": 0,
+      "exact_integer_when_no_Standing_overlap": true
+    },
+    {
+      "path": "crates/holonics/src/hnn/ratio.rs",
+      "merge_exit": 0,
+      "exact_integer_when_no_Standing_overlap": true
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/response_arithmetic_tests.rs",
+      "merge_exit": 0,
+      "exact_integer_when_no_Standing_overlap": true
+    }
+  ],
+  "main_to_union_patch_sha256": "0c13d6bb62410ce3e3b74d7fe7dd0b163fcaee72a1779a669372bea7d43598f0",
+  "recipe": "exact main32d536 + accepted nine-path cfb6 instrumentation delta over71f851 via clean three-way merge + exact eight-path integer delta overcfb6 via clean three-way merge; no manual conflict resolution; all current Standing/passive/cold/history retained",
+  "new_native_work_by_integrator": false,
+  "source_worktree_edits": false
+}

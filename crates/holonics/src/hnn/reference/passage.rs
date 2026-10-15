@@ -42,6 +42,11 @@ impl Resident {
     /// Participating World, held differential and unsupported located charts
     /// retain their explicit complete-state refusals.
     pub fn continuing_state(&self, ring: usize) -> Result<ContinuingState, HnnError> {
+        let _cost = crate::hnn::constitution::migration_profile::Span::begin("capture.resident_state", None);
+        if let Some(carry) = &self.carried {
+            crate::hnn::constitution::migration_profile::Span::rats("capture.held", "storage", carry.change.storage.iter().flatten());
+            crate::hnn::constitution::migration_profile::Span::rats("capture.held", "states", carry.change.states.iter().flat_map(|s| s.iter().flatten()));
+        }
         // A held recording saves its continuing point (version 5).
         if self.folded.is_none() { self.admit_recorded_current()?; }
         if self.arrived.as_ref().is_some_and(|arrived| arrived.comparison.is_paired()) {

@@ -80,6 +80,96 @@ pub(in crate::hnn::constitution) fn deposit_map_releasing(carry:&mut Carry,at:&m
     }
     Ok(())
 }
+
+/// The same admitted Map update from an existing integral direction and rate.
+/// No exact product is first reduced to Rat merely to be divided at the native cell.
+pub(in crate::hnn::constitution) fn deposit_map_parts(carry:&mut Carry,at:&mut BudgetedCarry,
+    codec:Option<MapCodec>,release:bool,entries:&mut [Rat],update:&Chart)->Result<(),HnnError> {
+    if !update.1.is_positive() || update.0.len()!=entries.len() {
+        return refuse("an integral Map update has its complete shape and positive decoder");
+    }
+    let Some(codec)=codec else {
+        if release {return refuse("bounded receiving release has an installed Map decoder");}
+        carry.deposit_map_parts(at,at.lattice,false,entries,update);return Ok(());
+    };
+    let extent=codec.rows.checked_mul(codec.columns).ok_or(HnnError::CountOverflow)?;
+    let half=codec.mesh.unit()/integer(2);
+    if entries.len()!=extent || entries.iter().any(|x|!codec.mesh.contains(x))
+        || carry.0.iter().any(|(&i,r)|i>=extent||r<&(-&half)||r>=&half)
+        || at.staged.iter().any(|((carrier,i),(e,_))|*carrier==Carrier::Map&&(*i>=extent||(!release&&!e.is_zero()))) {
+        return refuse("an exact receiving Map update keeps its own complete mesh/carry and same-mode staged coordinates");
+    }
+    if release {codec.mesh.finer(at.precision()).ok_or(HnnError::CountOverflow)?;}
+    carry.deposit_map_parts(at,codec.mesh,!release,entries,update);
+    Ok(())
+}
+
+#[cfg(test)]
+mod direct_response_tests {
+    use super::*;
+
+    fn pair(carry:&Carry,at:&BudgetedCarry,map:&[Rat],codec:Option<MapCodec>,release:bool,parts:&Chart) {
+        let (mut old_c,mut old_a,mut old_map)=(carry.clone(),at.clone(),map.to_vec());
+        let updates:Vec<_>=parts.0.iter().map(|n|Rat::new(n.clone(),parts.1.clone())).collect();
+        let old=deposit_map_releasing(&mut old_c,&mut old_a,codec,release,&mut old_map,&updates);
+        let (mut new_c,mut new_a,mut new_map)=(carry.clone(),at.clone(),map.to_vec());
+        let new=deposit_map_parts(&mut new_c,&mut new_a,codec,release,&mut new_map,parts);
+        assert_eq!(old.is_ok(),new.is_ok());
+        assert_eq!((&old_c,&old_a,&old_map),(&new_c,&new_a,&new_map));
+        for (a,b) in old_map.iter().zip(&new_map)
+            .chain(old_c.0.values().zip(new_c.0.values()))
+            .chain(old_a.staged.values().map(|(r,_)|r).zip(new_a.staged.values().map(|(r,_)|r))) {
+            assert_eq!((a.numer(),a.denom()),(b.numer(),b.denom()));
+        }
+    }
+
+    #[test]
+    fn direct_response_split_keeps_ties_zero_previous_staged_and_codec_modes() {
+        let mesh=Lattice::new(3);
+        let codec=Some(MapCodec{mesh,grain:8,rows:2,columns:2});
+        let map=vec![Rat::zero(),rat(1,8),rat(-1,4),rat(3,8)];
+        let carry=Carry(BTreeMap::from([(0,rat(1,64)),(1,rat(-1,128)),(2,rat(1,33))]));
+        for declared in [None,codec] {
+            for release in [false,true] {
+                if declared.is_none()&&release {continue;}
+                let mut at=BudgetedCarry::new(mesh,8);
+                at.staged.insert((Carrier::Map,0),(if release||declared.is_none(){rat(1,97)}else{Rat::zero()},BigInt::from(2)));
+                at.staged.insert((Carrier::Map,1),(Rat::zero(),BigInt::from(-1)));
+                for numerator in [-65i64,-64,-63,-1,0,1,63,64,65] {
+                    pair(&carry,&at,&map,declared,release,&(vec![BigInt::from(numerator*6),BigInt::zero(),BigInt::from(-numerator*6),BigInt::from(6)],BigInt::from(768)));
+                }
+            }
+        }
+        let mut at=BudgetedCarry::new(mesh,8);
+        at.staged.insert((Carrier::Map,0),(rat(1,97),BigInt::zero()));
+        pair(&carry,&at,&map,codec,false,&(vec![BigInt::one();4],BigInt::from(13)));
+        let (mut c,mut a,mut m)=(carry.clone(),at.clone(),map.clone());
+        assert!(deposit_map_parts(&mut c,&mut a,codec,true,&mut m,&(vec![BigInt::one();4],BigInt::zero())).is_err());
+        assert_eq!((c,a,m),(carry,at,map));
+    }
+
+    #[test]
+    fn direct_response_split_wide_matched_reference_cost() {
+        let bits=108_285usize;
+        let denominator=((BigInt::one()<<bits)+BigInt::from(43))*BigInt::from(6);
+        let dense=(BigInt::one()<<(bits-1253))+BigInt::from(7);
+        let parts=(vec![-&dense*BigInt::from(6),BigInt::zero(),&dense*BigInt::from(18),dense*BigInt::from(6)],denominator);
+        let mesh=Lattice::new(1265);
+        let codec=Some(MapCodec{mesh,grain:8,rows:2,columns:2});
+        let carry=Carry(BTreeMap::from([(0,Rat::new(BigInt::one(),BigInt::one()<<1270usize))]));
+        let at=BudgetedCarry::new(Lattice::new(7),8464);
+        let map=vec![Rat::zero();4];
+        let (mut c,mut a,mut m)=(carry.clone(),at.clone(),map.clone());
+        let old=std::time::Instant::now();
+        let updates:Vec<_>=parts.0.iter().map(|n|Rat::new(n.clone(),parts.1.clone())).collect();
+        deposit_map_releasing(&mut c,&mut a,codec,true,&mut m,&updates).unwrap();
+        let old_ns=old.elapsed().as_nanos();
+        let (mut c2,mut a2,mut m2)=(carry,at,map);
+        let new=std::time::Instant::now();deposit_map_parts(&mut c2,&mut a2,codec,true,&mut m2,&parts).unwrap();let new_ns=new.elapsed().as_nanos();
+        assert_eq!((c,a,m),(c2,a2,m2));
+        eprintln!("response_integer_operation kind=DirectSplit synthetic_width={bits} old_ns={old_ns} new_ns={new_ns} exact_equal=true");
+    }
+}
 pub(in crate::hnn::constitution) fn map_on_lattice(law:&NormalLaw,lattice:Lattice)->bool {
     match law.map_codec {Some(codec)=>codec.admits(law),None=>law.map.entries().iter().all(|x|lattice.contains(x))}
 }

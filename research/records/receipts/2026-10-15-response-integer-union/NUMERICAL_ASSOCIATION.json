@@ -1,0 +1,27 @@
+{
+  "union_source_sha256": "86fdf4cc8317a3ac846c91f60b5b38c60736df644283e1b58d52311c89fc3dab",
+  "accepted525_source_sha256": "f3a8c6f39f94ac6a36dfe707e1451f7ed430533197bc432c30c2e92fe31c8b0e",
+  "changed_from525": [
+    "crates/holonics/src/hnn/constitution/response.rs",
+    "crates/holonics/src/hnn/constitution/response/strain.rs",
+    "crates/holonics/src/hnn/constitution/response/strain/tests.rs",
+    "crates/holonics/src/hnn/reference/consolidation.rs",
+    "crates/holonics/src/hnn/reference/local_response.rs",
+    "crates/holonics/src/hnn/reference/local_response/strain.rs",
+    "crates/holonics/src/hnn/reference/local_response/strain/tests.rs",
+    "crates/holonics/src/hnn/reference/local_response/strain/tests/history.rs"
+  ],
+  "exact_standalone_numeric_and_test_owners": {
+    "crates/holonics/src/ratio/linear/vector.rs": "3a9f2dda4eb074b08ba6104fc55f0ddfa2e0b00dbe0c70c7d02b1128d6aad5ad",
+    "crates/holonics/src/hnn/constitution.rs": "a726f56a69d6d85143b722883edb5d859ea0e2bd7bcd49654730932412ca88c3",
+    "crates/holonics/src/hnn/constitution/response/realization.rs": "58267a94aff9789d6121b90e50b07eadf95e341da2478c14a2331ea8923f5892",
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "5c9932e4727f7620f6be2bc40ae99ace2f8639fe92a46a242a4359429cbf5e1b",
+    "crates/holonics/src/hnn/constitution/coarsening/action.rs": "cd194148e504ea8f8e8d056fbec4baddcad05cad7d684e0048b91cce1b60ee6f",
+    "crates/holonics/src/hnn/ratio.rs": "4d4c4beb43d87c84b341958ee333417eafb8cdfe92182df27be37abcb26ff22a",
+    "crates/holonics/src/hnn/constitution/response_arithmetic_tests.rs": "de8d9d4e797be4481e208d9c13a2bbcf50913ca4c44517aadda4e7af49c2586b"
+  },
+  "primitive_dependency_association": "All other original525 files remain byte-identical except response.rs, local_response.rs, consolidation.rs; these only join current main Standing/passive consumer paths. Added five files are exact main Standing/history. Six standalone tests call exact owners above and existing exact arithmetic dependencies, not changed consumer/publication paths. Their original receipts remain primitive-only evidence; no old525 Gate or consumer receipt grades union530.",
+  "old_focused_receipt_sha256": "dcc6a4951936813dd278485a8cbc5cdf8b6a6c05d415a1610730b6cff647c75a",
+  "fresh_union_scope": "42 response/local/consolidation plus9 Standing/passive controls, workspace/alltargets, lints,77docs; history compiled only, no first4/continuation replay",
+  "same_producing_Map_shadow": true
+}

@@ -1,0 +1,1181 @@
+--- a/crates/holonics/examples/athena_precision_stream.rs
++++ b/crates/holonics/examples/athena_precision_stream.rs
+@@ -378,6 +378,7 @@
+     binding: &str,
+     withhold: bool,
+ ) -> Result<(), Box<dyn std::error::Error>> {
++    let _cost = migration_profile::Span::begin("capture.save_boundary", None);
+     let mut text = format!(
+         "athena-source-boundary 1\nwithheld {}\ncursor {} {} {} {} {} {} {}\n",
+         usize::from(withhold),
+@@ -419,7 +420,10 @@
+         ));
+     }
+     text.push_str("NATIVE_STATE\n");
++    let to_text_cost = migration_profile::Span::begin("capture.native_to_text", None);
+     text.push_str(&checkpoint.state.to_text());
++    drop(to_text_cost);
++    let _replace_cost = migration_profile::Span::begin("capture.atomic_replace_sync", None);
+     atomic_checkpoint::replace(std::path::Path::new(path), text.as_bytes())?;
+     Ok(())
+ }
+--- a/crates/holonics/src/hnn/constitution.rs
++++ b/crates/holonics/src/hnn/constitution.rs
+@@ -580,7 +580,7 @@
+ };
+ use crate::ratio::linear::{ExactLinearError, ExactRatMatrix};
+ use crate::ratio::algebraic::ExactInterval;
+-use crate::ratio::{Rat, rat};
++use crate::ratio::{Rat, rat, integer};
+ use crate::receiver::population::PortPopulation;
+ use crate::receiver::population::port::PortReading;
+ 
+@@ -663,6 +663,19 @@
+             .unwrap_or(0)
+             .min(whole.trailing_zeros().unwrap_or(0));
+         (quotient, Rat::new_raw(remainder >> shift, whole >> shift))
++    }
++
++    /// The SAME nearest-point split of a positive-denominator integral chart.
++    /// Reduction commutes with its integer quotient. Only the returned exact
++    /// residual is normalized; the large incoming product need not be a Rat first.
++    fn div_rem_parts(&self, numerator: &BigInt, denominator: &BigInt) -> (BigInt, Rat) {
++        let scaled = numerator << self.exponent as usize;
++        let top: BigInt = (&scaled << 1usize) + denominator;
++        let bottom: BigInt = denominator << 1usize;
++        let (mut quotient, residue) = (&top / &bottom, &top % &bottom);
++        if residue.is_negative() { quotient -= 1; }
++        let remainder = scaled - denominator * &quotient;
++        (quotient, Rat::new(remainder, denominator << self.exponent as usize))
+     }
+ 
+     /// [definition; agent-inferred, October 11; the library endgame record §6, L1] **The levels a
+@@ -885,6 +898,54 @@
+ pub(crate) struct Carry(BTreeMap<usize, Rat>);
+ 
+ impl Carry {
++    /// Apply one existing normal direction directly in its integral product chart.
++    /// This is the same exact/gamma carry, not a new precision or response policy.
++    fn deposit_map_parts(&mut self, at: &mut BudgetedCarry, lattice: Lattice,
++        exact: bool, entries: &mut [Rat], (numerators, denominator): &Chart) {
++        let moving: Vec<_> = numerators.iter().enumerate()
++            .filter(|(_,n)| !n.is_zero())
++            .map(|(i,_)| (i, at.staged.remove(&(Carrier::Map,i)), self.0.remove(&i)))
++            .collect();
++        if moving.is_empty() { return; }
++        at.moved = true;
++        let precision = at.precision();
++        let steps: Vec<_> = moving.into_par_iter().map(|(i, staged, previous)| {
++            let (staged, applied) = staged.unwrap_or_else(|| (Rat::zero(),BigInt::zero()));
++            let previous = previous.unwrap_or_else(Rat::zero);
++            let (mut numerator, mut denominator) = (numerators[i].clone(),denominator.clone());
++            // Combine rational addends in one unreduced positive-denominator chart.
++            let add = |numerator: &mut BigInt, denominator: &mut BigInt, value: &Rat| {
++                if value.is_zero() { return; }
++                let common = lcm(denominator, value.denom());
++                *numerator = &*numerator * (&common / &*denominator)
++                    + value.numer() * (&common / value.denom());
++                *denominator = common;
++            };
++            add(&mut numerator,&mut denominator,&staged);
++            let (quotient, remainder, residual) = if exact {
++                add(&mut numerator,&mut denominator,&previous);
++                let (q,r)=lattice.div_rem_parts(&numerator,&denominator);
++                (q,r,Rat::zero())
++            } else {
++                let exponent = lattice.exponent + precision;
++                let carried = match dyadic_coordinate(&previous,exponent) {
++                    Some(p)=>p,
++                    None=>{add(&mut numerator,&mut denominator,&previous);BigInt::zero()}
++                };
++                let (point,residual)=Lattice::new(exponent).div_rem_parts(&numerator,&denominator);
++                let (q,r)=lattice.div_rem_coordinate(&(point+carried),precision);
++                (q,Rat::new(r,BigInt::one()<<exponent as usize),residual)
++            };
++            let entry = &entries[i]+Rat::new(quotient.clone(),lattice.scale());
++            let applied=applied+quotient;
++            let staged=if exact || !residual.is_zero() || !applied.is_zero() {
++                Some((residual,applied))
++            } else {None};
++            (i,CarriedEntry {entry,remainder,staged})
++        }).collect();
++        for (i,step) in steps {self.adopt(at,Carrier::Map,i,&mut entries[i],step);}
++    }
++
+     /// The carried remainder at flat entry `index` (zero where none is stored).
+     pub(crate) fn remainder(&self, index: usize) -> Rat {
+         self.0.get(&index).cloned().unwrap_or_else(Rat::zero)
+@@ -2720,6 +2781,11 @@
+     fn prepare_realized(&self, samples: &[Sample], rule: &ChartRule, at: &mut BudgetedCarry,
+         arithmetic: &mut dyn response::realization::LocalResponseArithmetic)
+         -> Result<Option<PreparedStep>, HnnError> {
++        let _normal_cost = migration_profile::Span::begin("normal.prepare", None);
++        migration_profile::Span::rats("normal.input", "g", samples.iter().flat_map(|s| &s.covector));
++        migration_profile::Span::rats("normal.input", "f", samples.iter().flat_map(|s| &s.feature));
++        migration_profile::Span::rats("normal.input", "G", self.gram.iter().flatten());
++        migration_profile::Span::integers("normal.input", "Xhat", &self.chart.block, self.chart.exponent);
+         let (m, n) = (self.map.rows(), self.map.columns());
+         for sample in samples {
+             if sample.feature.len() != n || sample.covector.len() != m {
+@@ -2749,6 +2815,7 @@
+                 }
+             }
+         }
++        let gram_cost = migration_profile::Span::begin("normal.gram_update", None);
+         let mut law = self.clone();
+         // ΔH = Σ w f fᵀ, carried onto H; on a paired port ½(ΔH + Σ ΔH Σ), so H keeps commuting with Σ.
+         let gram_update = gram_sum(
+@@ -2770,6 +2837,9 @@
+                 reason: "a normal law's full carried Gram positive definite",
+             });
+         }
++        migration_profile::Span::rats("normal.after_gram", "Gprime", law.gram.iter().flatten());
++        drop(gram_cost);
++        let chart_cost = migration_profile::Span::begin("normal.chart", None);
+         // The chart of H', from the previous chart; on a paired port symmetrized and re-certified.
+         let features: Vec<(&Rat, &Chart)> = active
+             .iter()
+@@ -2786,6 +2856,9 @@
+             None => chart,
+         };
+         law.chart = chart;
++        migration_profile::Span::integers("normal.after_chart", "Xhat", &law.chart.block, law.chart.exponent);
++        drop(chart_cost);
++        let direction_cost = migration_profile::Span::begin("normal.direction", None);
+         // The unit step D = Σ w g (X̂f)ᵀ at the successor's chart. Each sample's term reads only its
+         // own covector and reach: the samples run together. Each term's `|w| ‖g‖∞ ‖f‖₁` bounds its
+         // share of the released prox residual at the unit step, and its `|w| ‖g‖∞` the lattice's
+@@ -2830,6 +2903,8 @@
+             Some(symmetry) => unit.projected(symmetry.rows(), symmetry.columns()),
+             None => unit,
+         };
++        drop(direction_cost);
++        let face_cost = migration_profile::Span::begin("normal.alignment_moves", None);
+         // a = Σ w ⟨g, D f⟩ and b = Σ w |D f|², each sample's D f read once in the integral chart.
+         let reads: Vec<(Rat, Rat)> = indexed(active.len(), |t| {
+             let (sample, feature) = &active[t];
+@@ -2854,6 +2929,7 @@
+             .max()
+             .unwrap_or_else(Rat::zero);
+         let shares = terms.iter().map(|(_, _, _, share, _)| share).sum::<Rat>();
++        drop(face_cost);
+         Ok(Some(PreparedStep {
+             original_alignment: alignment.clone(),
+             odometer_defect: None,
+@@ -3667,11 +3743,37 @@
+         step: &Rat,
+         at: &mut BudgetedCarry,
+     ) -> Result<NormalLaw, HnnError> {
++        let _cost=migration_profile::Span::begin("normal.map_successor",None);
+         let (m, n) = (self.law.map.rows(), self.law.map.columns());
+         let mut next = self.law.clone();
+-        let update: Vec<Rat> = self.unit.scaled_rows(step).into_iter().flatten().collect();
++        let scale_cost=migration_profile::Span::begin("normal.scaled_chart",None);
++        let update = self.unit.scaled_parts(step);
++        drop(scale_cost);
+         let mut map = next.map.entries().to_vec();
+-        coarsening::deposit_map_releasing(&mut next.map_carry, at, next.map_codec, next.receiving_release.is_some(), &mut map, &update)?;
++        // Native unit tests compare the SAME producing operands with the original
++        // canonical-Rat writer. Release builds execute only the direct writer below.
++        #[cfg(test)]
++        let reference = {
++            let mut carry = next.map_carry.clone();
++            let mut at = at.clone();
++            let mut map = map.clone();
++            let update:Vec<Rat> = self.unit.scaled_rows(step).into_iter().flatten().collect();
++            coarsening::deposit_map_releasing(&mut carry,&mut at,next.map_codec,
++                next.receiving_release.is_some(),&mut map,&update)?;
++            (carry,at,map)
++        };
++        let split_cost=migration_profile::Span::begin("normal.map_split",None);
++        coarsening::deposit_map_parts(&mut next.map_carry, at, next.map_codec, next.receiving_release.is_some(), &mut map, &update)?;
++        drop(split_cost);
++        #[cfg(test)]
++        {
++            assert_eq!((&next.map_carry,&*at,&map),(&reference.0,&reference.1,&reference.2));
++            for (a,b) in map.iter().zip(&reference.2)
++                .chain(next.map_carry.0.values().zip(reference.0.0.values()))
++                .chain(at.staged.values().map(|(r,_)|r).zip(reference.1.staged.values().map(|(r,_)|r))) {
++                assert_eq!((a.numer(),a.denom()),(b.numer(),b.denom()));
++            }
++        }
+         next.map = flat_matrix(m, n, map)?;
+         if let Some(symmetry) = &next.symmetry
+             && let Some((column, partner, row)) = symmetry.first_failure(&next.map)?
+@@ -3698,11 +3800,14 @@
+         prior: PriorStep,
+     ) -> Result<(NormalLaw, ChartReading), HnnError> {
+         let (mut next, mut reading) = self.stepped(step, at)?;
++        let phase_cost=migration_profile::Span::begin("normal.phase_absorption",None);
+         if matches!(kind, LinearLocus::Receiving(_))
+             && let Some(phase) = next.phase.as_mut()
+         {
+             absorb_phase(phase, &self.source_map, samples)?;
+         }
++        drop(phase_cost);
++        let _prior_cost=migration_profile::Span::begin("normal.located_prior",None);
+         match (&mut next.located, terms) {
+             (Some(pair), Some(Some(window))) => {
+                 pair.read(window, &self.source_pair_unit);
+@@ -10471,30 +10576,40 @@
+                     // §19): the normal law's own step (its `1/n` feature metric unchanged) with its
+                     // covectors' magnitudes taken through the inverse of the readings' mean class
+                     // Fisher, and certified in the readings' own Fisher form, at most the unit step.
++                    let metric_cost = migration_profile::Span::begin("prepare.receiving_metric", Some(*index));
++                    migration_profile::Span::rats("prepare.issued", "g", step.samples.iter().flat_map(|s| &s.covector));
++                    migration_profile::Span::rats("prepare.issued", "f", step.samples.iter().flat_map(|s| &s.feature));
++                    migration_profile::Span::rats("prepare.issued", "masses", step.samples.iter().filter_map(|s| s.masses.as_ref()).flatten());
+                     let metric = match step.locus {
+                         LinearLocus::Receiving(_) => receiving_metric_samples(&step.samples),
+                         _ => None,
+                     };
++                    drop(metric_cost);
++                    let terms_cost = migration_profile::Span::begin("prepare.prequential", Some(*index));
+                     // A located prior's terms read through the map before this window's deposit
+                     // (the prior carry's design §2): no reading meets its own window's deposit.
+                     if law.located.is_some() {
+                         prepared.terms = Some(prequential_terms(&step.samples, law.map()));
+                     }
++                    drop(terms_cost);
+                     let samples = metric.as_deref().unwrap_or(&step.samples[..]);
+                     let mut step_prepared = law.prepare_realized(samples, &rule, at, arithmetic).map_err(refused)?;
+-                    if let (Some(_), Some(prepared_step)) = (&metric, step_prepared.as_mut()) {
+-                        if let Some((moves, oscillation, alignment)) =
+-                            receiving_fisher_face(&step.samples, &prepared_step.unit.to_rows())
+-                        {
+-                            prepared_step.moves = moves;
++                    let face_cost = migration_profile::Span::begin("prepare.fisher_odometer", Some(*index));
++                    let receiving = match (step.locus, step_prepared.as_ref()) {
++                        (LinearLocus::Receiving(_), Some(prepared_step)) =>
++                            receiving_arithmetic(&step.samples, &prepared_step.unit),
++                        _ => None,
++                    };
++                    if let (Some(_), Some(prepared_step), Some(read)) =
++                        (&metric, step_prepared.as_mut(), receiving.as_ref()) {
++                            prepared_step.moves = read.moves.clone();
+                             // The certified decrease pairs the original comparison's covector with
+                             // the move: the metric shapes the direction, never the law it descends
+                             // (Astra's review, October 2).
+-                            prepared_step.original_alignment = alignment.clone();
+-                            prepared_step.alignment = alignment;
++                            prepared_step.original_alignment = read.alignment.clone();
++                            prepared_step.alignment = read.alignment.clone();
+                             // At most the unit step: `η · max(osc, 1) ≤ 1`.
+-                            prepared_step.covector = oscillation.max(Rat::one());
+-                        }
++                            prepared_step.covector = read.oscillation.clone().max(Rat::one());
+                     }
+                     // The receiving step's alignment certified against the smooth face it descends
+                     // ([`odometer_alignment_defect`], October 8): the odometer's misreading is taken
+@@ -10505,10 +10620,7 @@
+                         (step.locus, step_prepared.as_mut())
+                     {
+                         if !prepared_step.alignment.is_negative() {
+-                            let defect = odometer_alignment_defect(
+-                                &step.samples,
+-                                &prepared_step.unit.to_rows(),
+-                            );
++                            let defect = receiving.as_ref().and_then(|read| read.odometer.clone());
+                             prepared_step.odometer_defect = defect.clone();
+                             prepared_step.alignment = match defect {
+                                 Some(defect) if prepared_step.alignment > defect => {
+@@ -10518,6 +10630,7 @@
+                             };
+                         }
+                     }
++                    drop(face_cost);
+                     prepared.linear = Some((*index, step.locus, step_prepared));
+                 }
+                 LocusStep::Factor(step) => {
+@@ -10821,41 +10934,70 @@
+ /// `None`, leaving the worst-case readings, when a covector is not a face's `q − p̃`. Lean
+ /// `HNN/Ratio/Certificate.{codeLength_add_le_fisher, face_mass_le_odometer_on_grain,
+ /// codeLength_add_le_odometer}` (the magnitude part, at half this second-derivative bound).
++
++/// Exact shared reading of the existing prepared integer direction. For masses P/p and
++/// the image d/z, mean=A/(pz), second=B/(pz²), so Var=(pB-A²)/(p²z²).
++/// The odometer spread uses min_s sum_c P_c |d_c-d_s|/(pz). No approximation or
++/// changed certificate is introduced, and the same image serves both readings.
++struct ReceivingArithmetic {
++    moves: Rat,
++    oscillation: Rat,
++    alignment: Rat,
++    odometer: Option<Rat>,
++}
++
++fn receiving_arithmetic(samples: &[Sample], unit: &IntegralMatrix) -> Option<ReceivingArithmetic> {
++    let (mut curvature, mut oscillation, mut alignment) = (Rat::zero(), Rat::zero(), Rat::zero());
++    let mut defect = Some(Rat::zero());
++    for sample in samples.iter().filter(|s| !s.weight.is_zero()) {
++        let masses = face_masses(sample)?;
++        let (p, pd) = integral(&masses);
++        let (delta, zd) = unit.apply(&integral(&sample.feature));
++        let real: Vec<&BigInt> = delta.iter().step_by(2).collect();
++        let mean: BigInt = p.iter().zip(&real).map(|(p,d)| p * *d).sum();
++        let second: BigInt = p.iter().zip(&real).map(|(p,d)| p * *d * *d).sum();
++        let variance = &pd * second - &mean * &mean;
++        let phase: BigInt = delta.iter().skip(1).step_by(2).map(|d| d*d).sum();
++        let pd2 = &pd * &pd;
++        let numerator = BigInt::from(119) * variance + BigInt::from(20) * &pd2 * phase;
++        let part = Rat::new(sample.weight.numer().abs() * numerator,
++            sample.weight.denom() * BigInt::from(80) * &pd2 * &zd * &zd);
++        curvature = crate::ratio::add_canonical(&curvature, &part);
++        let (g, gd) = integral(&sample.covector);
++        let part = Rat::new(sample.weight.numer() * integer_dot(&g, &delta),
++            sample.weight.denom() * gd * &zd);
++        alignment = crate::ratio::add_canonical(&alignment, &part);
++        if let (Some(high), Some(low)) = (real.iter().max(), real.iter().min()) {
++            oscillation = oscillation.max(Rat::new(*high - *low, zd.clone()));
++        }
++        let spread = real.iter().map(|s| p.iter().zip(&real)
++            .map(|(p,d)| p * (*d - *s).abs()).sum::<BigInt>()).min();
++        defect = match (defect, spread) {
++            (Some(total), Some(spread)) => {
++                let part = Rat::new(sample.weight.numer().abs() * spread,
++                    sample.weight.denom() * pd * &zd);
++                Some(crate::ratio::add_canonical(&total, &part))
++            }
++            _ => None,
++        };
++    }
++    Some(ReceivingArithmetic { moves: integer(2) * curvature, oscillation, alignment,
++        odometer: defect.map(|d| d / integer(16)) })
++}
++
++fn receiving_arithmetic_rows(samples: &[Sample], unit: &[Vec<Rat>]) -> Option<ReceivingArithmetic> {
++    if let Some(sample) = samples.iter().find(|s| !s.weight.is_zero()) {
++        let unit = IntegralMatrix::from_exact_rows(unit, sample.feature.len()).ok()?;
++        receiving_arithmetic(samples, &unit)
++    } else {
++        Some(ReceivingArithmetic { moves: Rat::zero(), oscillation: Rat::zero(),
++            alignment: Rat::zero(), odometer: Some(Rat::zero()) })
++    }
++}
++
+ fn receiving_fisher_face(samples: &[Sample], unit: &[Vec<Rat>]) -> Option<(Rat, Rat, Rat)> {
+-    let (mut curvature, mut oscillation, mut alignment) = (Rat::zero(), Rat::zero(), Rat::zero());
+-    for sample in samples.iter().filter(|s| !s.weight.is_zero()) {
+-        let delta: Vec<Rat> = unit
+-            .iter()
+-            .map(|row| row.iter().zip(&sample.feature).map(|(d, f)| d * f).sum())
+-            .collect();
+-        let real: Vec<&Rat> = delta.iter().step_by(2).collect();
+-        let imaginary: Vec<&Rat> = delta.iter().skip(1).step_by(2).collect();
+-        // The covector is the descent `q − p̃`; the masses are the face's own `p̃` where the producer
+-        // carries them, and `p̃ = q − covector` for the one-hot target otherwise.
+-        let masses = face_masses(sample)?;
+-        let mean: Rat = masses.iter().zip(&real).map(|(p, d)| p * *d).sum();
+-        let second: Rat = masses.iter().zip(&real).map(|(p, d)| p * *d * *d).sum();
+-        let variance = second - &mean * &mean;
+-        let phase: Rat = imaginary.iter().map(|d| *d * *d).sum();
+-        alignment += &sample.weight
+-            * sample
+-                .covector
+-                .iter()
+-                .zip(&delta)
+-                .map(|(g, d)| g * d)
+-                .sum::<Rat>();
+-        curvature += sample.weight.abs()
+-            * (Rat::new(BigInt::from(119), BigInt::from(80)) * variance
+-                + phase / Rat::from_integer(BigInt::from(4)));
+-        if let (Some(high), Some(low)) = (real.iter().max(), real.iter().min()) {
+-            oscillation = oscillation.max(*high - *low);
+-        }
+-    }
+-    Some((
+-        Rat::from_integer(BigInt::from(2)) * curvature,
+-        oscillation,
+-        alignment,
+-    ))
++    let read = receiving_arithmetic_rows(samples, unit)?;
++    Some((read.moves, read.oscillation, read.alignment))
+ }
+ 
+ /// The receiving Fisher face's three readings for a test: its curvature, oscillation and the
+@@ -10889,26 +11031,7 @@
+ /// map's step is refused rather than advertised as a descent. The composition of the two Lean
+ /// statements for a soft target is owed (#62).
+ fn odometer_alignment_defect(samples: &[Sample], unit: &[Vec<Rat>]) -> Option<Rat> {
+-    let mut defect = Rat::zero();
+-    for sample in samples.iter().filter(|s| !s.weight.is_zero()) {
+-        let masses = face_masses(sample)?;
+-        let delta: Vec<Rat> = unit
+-            .iter()
+-            .map(|row| row.iter().zip(&sample.feature).map(|(d, f)| d * f).sum())
+-            .collect();
+-        let real: Vec<&Rat> = delta.iter().step_by(2).collect();
+-        let spread = (0..real.len())
+-            .map(|s| {
+-                masses
+-                    .iter()
+-                    .zip(&real)
+-                    .map(|(p, d)| p * (*d - real[s]).abs())
+-                    .sum::<Rat>()
+-            })
+-            .min()?;
+-        defect += sample.weight.abs() * spread;
+-    }
+-    Some(defect / Rat::from_integer(BigInt::from(16)))
++    receiving_arithmetic_rows(samples, unit)?.odometer
+ }
+ 
+ /// The receiving step's odometer defect for a test ([`odometer_alignment_defect`]).
+@@ -14293,3 +14416,7 @@
+         self.rings[ring].population.as_ref()
+     }
+ }
++
++#[cfg(test)]
++#[path = "constitution/response_arithmetic_tests.rs"]
++mod response_arithmetic_tests;
+--- a/crates/holonics/src/hnn/constitution/coarsening.rs
++++ b/crates/holonics/src/hnn/constitution/coarsening.rs
+@@ -26,7 +26,7 @@
+ pub(super) use action::FullPrecisionEndpoint;
+ pub(super) use action::FIXED_TAIL;
+ pub(super) use action::{adaptive_map, adaptive_map_at, excursion_levels, start_native_map, AdaptiveMap};
+-pub(super) use action::{MapCodec,deposit_map,deposit_map_releasing,map_on_lattice,write_map_codec,read_map_codec,
++pub(super) use action::{MapCodec,deposit_map,deposit_map_releasing,deposit_map_parts,map_on_lattice,write_map_codec,read_map_codec,
+     admit_restored_map_codec,admit_standard_deposit};
+ 
+ fn refuse<T>(reason:&'static str)->Result<T,HnnError> {Err(HnnError::Unadmitted {reason})}
+--- a/crates/holonics/src/hnn/constitution/coarsening/action.rs
++++ b/crates/holonics/src/hnn/constitution/coarsening/action.rs
+@@ -79,6 +79,96 @@
+         at.staged.insert((Carrier::Map,index),(Rat::zero(),prior+q));at.moved=true;
+     }
+     Ok(())
++}
++
++/// The same admitted Map update from an existing integral direction and rate.
++/// No exact product is first reduced to Rat merely to be divided at the native cell.
++pub(in crate::hnn::constitution) fn deposit_map_parts(carry:&mut Carry,at:&mut BudgetedCarry,
++    codec:Option<MapCodec>,release:bool,entries:&mut [Rat],update:&Chart)->Result<(),HnnError> {
++    if !update.1.is_positive() || update.0.len()!=entries.len() {
++        return refuse("an integral Map update has its complete shape and positive decoder");
++    }
++    let Some(codec)=codec else {
++        if release {return refuse("bounded receiving release has an installed Map decoder");}
++        carry.deposit_map_parts(at,at.lattice,false,entries,update);return Ok(());
++    };
++    let extent=codec.rows.checked_mul(codec.columns).ok_or(HnnError::CountOverflow)?;
++    let half=codec.mesh.unit()/integer(2);
++    if entries.len()!=extent || entries.iter().any(|x|!codec.mesh.contains(x))
++        || carry.0.iter().any(|(&i,r)|i>=extent||r<&(-&half)||r>=&half)
++        || at.staged.iter().any(|((carrier,i),(e,_))|*carrier==Carrier::Map&&(*i>=extent||(!release&&!e.is_zero()))) {
++        return refuse("an exact receiving Map update keeps its own complete mesh/carry and same-mode staged coordinates");
++    }
++    if release {codec.mesh.finer(at.precision()).ok_or(HnnError::CountOverflow)?;}
++    carry.deposit_map_parts(at,codec.mesh,!release,entries,update);
++    Ok(())
++}
++
++#[cfg(test)]
++mod direct_response_tests {
++    use super::*;
++
++    fn pair(carry:&Carry,at:&BudgetedCarry,map:&[Rat],codec:Option<MapCodec>,release:bool,parts:&Chart) {
++        let (mut old_c,mut old_a,mut old_map)=(carry.clone(),at.clone(),map.to_vec());
++        let updates:Vec<_>=parts.0.iter().map(|n|Rat::new(n.clone(),parts.1.clone())).collect();
++        let old=deposit_map_releasing(&mut old_c,&mut old_a,codec,release,&mut old_map,&updates);
++        let (mut new_c,mut new_a,mut new_map)=(carry.clone(),at.clone(),map.to_vec());
++        let new=deposit_map_parts(&mut new_c,&mut new_a,codec,release,&mut new_map,parts);
++        assert_eq!(old.is_ok(),new.is_ok());
++        assert_eq!((&old_c,&old_a,&old_map),(&new_c,&new_a,&new_map));
++        for (a,b) in old_map.iter().zip(&new_map)
++            .chain(old_c.0.values().zip(new_c.0.values()))
++            .chain(old_a.staged.values().map(|(r,_)|r).zip(new_a.staged.values().map(|(r,_)|r))) {
++            assert_eq!((a.numer(),a.denom()),(b.numer(),b.denom()));
++        }
++    }
++
++    #[test]
++    fn direct_response_split_keeps_ties_zero_previous_staged_and_codec_modes() {
++        let mesh=Lattice::new(3);
++        let codec=Some(MapCodec{mesh,grain:8,rows:2,columns:2});
++        let map=vec![Rat::zero(),rat(1,8),rat(-1,4),rat(3,8)];
++        let carry=Carry(BTreeMap::from([(0,rat(1,64)),(1,rat(-1,128)),(2,rat(1,33))]));
++        for declared in [None,codec] {
++            for release in [false,true] {
++                if declared.is_none()&&release {continue;}
++                let mut at=BudgetedCarry::new(mesh,8);
++                at.staged.insert((Carrier::Map,0),(if release||declared.is_none(){rat(1,97)}else{Rat::zero()},BigInt::from(2)));
++                at.staged.insert((Carrier::Map,1),(Rat::zero(),BigInt::from(-1)));
++                for numerator in [-65i64,-64,-63,-1,0,1,63,64,65] {
++                    pair(&carry,&at,&map,declared,release,&(vec![BigInt::from(numerator*6),BigInt::zero(),BigInt::from(-numerator*6),BigInt::from(6)],BigInt::from(768)));
++                }
++            }
++        }
++        let mut at=BudgetedCarry::new(mesh,8);
++        at.staged.insert((Carrier::Map,0),(rat(1,97),BigInt::zero()));
++        pair(&carry,&at,&map,codec,false,&(vec![BigInt::one();4],BigInt::from(13)));
++        let (mut c,mut a,mut m)=(carry.clone(),at.clone(),map.clone());
++        assert!(deposit_map_parts(&mut c,&mut a,codec,true,&mut m,&(vec![BigInt::one();4],BigInt::zero())).is_err());
++        assert_eq!((c,a,m),(carry,at,map));
++    }
++
++    #[test]
++    fn direct_response_split_wide_matched_reference_cost() {
++        let bits=108_285usize;
++        let denominator=((BigInt::one()<<bits)+BigInt::from(43))*BigInt::from(6);
++        let dense=(BigInt::one()<<(bits-1253))+BigInt::from(7);
++        let parts=(vec![-&dense*BigInt::from(6),BigInt::zero(),&dense*BigInt::from(18),dense*BigInt::from(6)],denominator);
++        let mesh=Lattice::new(1265);
++        let codec=Some(MapCodec{mesh,grain:8,rows:2,columns:2});
++        let carry=Carry(BTreeMap::from([(0,Rat::new(BigInt::one(),BigInt::one()<<1270usize))]));
++        let at=BudgetedCarry::new(Lattice::new(7),8464);
++        let map=vec![Rat::zero();4];
++        let (mut c,mut a,mut m)=(carry.clone(),at.clone(),map.clone());
++        let old=std::time::Instant::now();
++        let updates:Vec<_>=parts.0.iter().map(|n|Rat::new(n.clone(),parts.1.clone())).collect();
++        deposit_map_releasing(&mut c,&mut a,codec,true,&mut m,&updates).unwrap();
++        let old_ns=old.elapsed().as_nanos();
++        let (mut c2,mut a2,mut m2)=(carry,at,map);
++        let new=std::time::Instant::now();deposit_map_parts(&mut c2,&mut a2,codec,true,&mut m2,&parts).unwrap();let new_ns=new.elapsed().as_nanos();
++        assert_eq!((c,a,m),(c2,a2,m2));
++        eprintln!("response_integer_operation kind=DirectSplit synthetic_width={bits} old_ns={old_ns} new_ns={new_ns} exact_equal=true");
++    }
+ }
+ pub(in crate::hnn::constitution) fn map_on_lattice(law:&NormalLaw,lattice:Lattice)->bool {
+     match law.map_codec {Some(codec)=>codec.admits(law),None=>law.map.entries().iter().all(|x|lattice.contains(x))}
+--- a/crates/holonics/src/hnn/constitution/migration_profile.rs
++++ b/crates/holonics/src/hnn/constitution/migration_profile.rs
+@@ -18,7 +18,7 @@
+ }
+ impl Span {
+     pub(crate) fn begin(stage: &'static str, index: Option<usize>) -> Option<Self> {
+-        if !enabled() { return None; }
++        if !enabled() && !(response_enabled() && ["response.", "normal.", "prepare.", "compare.", "compose.", "publication.", "capture."].iter().any(|prefix| stage.starts_with(prefix))) { return None; }
+         eprintln!("migration_operation stage={stage} event=begin index={index:?}");
+         Some(Self { stage, index, started: Instant::now() })
+     }
+@@ -31,3 +31,39 @@
+         eprintln!("migration_operation stage={} event=end index={:?} elapsed_ns={} outcome=scope_exit", self.stage, self.index, self.started.elapsed().as_nanos());
+     }
+ }
++
++
++#[allow(clippy::disallowed_methods, reason = "opt-in exterior width/timing observer only; it never selects arithmetic or admission")]
++fn response_enabled() -> bool {
++    static ENABLED: OnceLock<bool> = OnceLock::new();
++    *ENABLED.get_or_init(|| std::env::var_os("HOLONICS_RESPONSE_PROFILE").is_some())
++}
++
++impl Span {
++    /// Metadata only: no clone, arithmetic, normalization, stringified value or execution.
++    #[allow(dead_code, reason = "the shared observer is also compiled by the checkpoint example, which uses timing but not native operand width access")]
++    pub(crate) fn rats<'a>(stage: &'static str, role: &'static str,
++        values: impl IntoIterator<Item = &'a super::Rat>) {
++        if !enabled() && !response_enabled() { return; }
++        let (mut count, mut zero, mut numerator_bits, mut denominator_bits, mut odd_denominator_bits) = (0usize,0usize,0u64,0u64,0u64);
++        for value in values {
++            count += 1;
++            let n = value.numer().bits();
++            let d = value.denom().bits();
++            zero += usize::from(n == 0);
++            numerator_bits = numerator_bits.max(n);
++            denominator_bits = denominator_bits.max(d);
++            odd_denominator_bits = odd_denominator_bits.max(d.saturating_sub(value.denom().trailing_zeros().unwrap_or(0)));
++        }
++        eprintln!("migration_operation stage={stage} event=width role={role} count={count} zero={zero} numerator_bits={numerator_bits} denominator_bits={denominator_bits} odd_denominator_bits={odd_denominator_bits}");
++    }
++
++    #[allow(dead_code, reason = "the shared observer is also compiled by the checkpoint example, which uses timing but not native operand width access")]
++    pub(crate) fn integers<'a>(stage: &'static str, role: &'static str,
++        values: impl IntoIterator<Item = &'a num_bigint::BigInt>, exponent: u32) {
++        if !enabled() && !response_enabled() { return; }
++        let (mut count, mut numerator_bits) = (0usize,0u64);
++        for value in values { count += 1; numerator_bits = numerator_bits.max(value.bits()); }
++        eprintln!("migration_operation stage={stage} event=width role={role} count={count} numerator_bits={numerator_bits} decoder_exponent={exponent}");
++    }
++}
+--- a/crates/holonics/src/hnn/constitution/response.rs
++++ b/crates/holonics/src/hnn/constitution/response.rs
+@@ -57,6 +57,8 @@
+     }
+ 
+     fn rate(&self, quadrance: &Rat, nonzero: bool) -> Result<Rat, HnnError> {
++        let _cost = migration_profile::Span::begin("response.rate", None);
++        migration_profile::Span::rats("response.rate", "q", std::iter::once(quadrance));
+         if quadrance.is_negative() || (quadrance.is_zero() && nonzero) {
+             return refuse(
+                 "a nonzero local response has a positive actual prepared metric quadrance",
+@@ -66,7 +68,9 @@
+             return Ok(Rat::zero());
+         }
+         let four_l = rat(4, 1) * &self.excursion_squared;
+-        Ok(&self.mobility * &four_l / (&four_l + &self.mobility * &self.mobility * quadrance))
++        let eta = &self.mobility * &four_l / (&four_l + &self.mobility * &self.mobility * quadrance);
++        migration_profile::Span::rats("response.rate", "eta", std::iter::once(&eta));
++        Ok(eta)
+     }
+ }
+ 
+@@ -351,6 +355,7 @@
+         input: Option<&LocalConsolidationInput>,
+         arithmetic: &mut dyn LocalResponseArithmetic,
+     ) -> Result<(Self, ConstitutiveResponseReading), HnnError> {
++        let _response_cost = migration_profile::Span::begin("response.total", None);
+         self.admit_producer(deposit)?;
+         if deposit.contact_candidate_scope().is_some() || !deposit.joint_uncertainties().is_empty()
+         {
+@@ -443,7 +448,8 @@
+         let mut map_precision_started = Vec::new();
+         // The same two passes as certified deposition, with an exact local rate between them.
+         // No station reread, certificate search, candidate halving or second material pass occurs.
+-        for (locus, steps) in &groups {
++        for (group_index, (locus, steps)) in groups.iter().enumerate() {
++            let _locus_cost = migration_profile::Span::begin("response.locus", Some(group_index));
+             let mut material = materials.remove(locus);
+             let mut carries = Carries::new();
+             let keys: Vec<_> = next
+@@ -455,9 +461,11 @@
+             for key in keys {
+                 carries.insert(key, next.carries.remove(&key).expect("listed key"));
+             }
++            let prepare_cost = migration_profile::Span::begin("response.prepare_at", Some(group_index));
+             let mut prepared = self
+                 .prepare_at_realized(*locus, steps, material.as_mut(), &mut carries, arithmetic)
+                 .map_err(|(_, e)| e)?;
++            drop(prepare_cost);
+             prepared_moved.insert(
+                 *locus,
+                 prepared.stroke.as_ref().is_some_and(BudgetedCarry::moved),
+@@ -473,7 +481,11 @@
+                         "the actual normal direction and carried Gram have complete equal dimensions",
+                     );
+                 }
++                migration_profile::Span::rats("response.map", "D", rows.iter().flatten());
++                migration_profile::Span::rats("response.map", "Mprime", normal.law.gram.iter().flatten());
++                let gram_cost = migration_profile::Span::begin("response.gram", Some(group_index));
+                 let q = arithmetic.gram(&rows, &normal.law.gram)?;
++                drop(gram_cost);
+                 let eta = law.rate(&q, rows.iter().flatten().any(|v| !v.is_zero()))?;
+                 if let Locus::ReceivingMap(ring) = *locus
+                     && eta.is_positive()
+@@ -509,7 +521,7 @@
+                     odometer_defect: normal.odometer_defect.clone(),
+                     requested_step: eta.clone(),
+                     applied_step: eta.clone(),
+-                    requested_delta: rows.iter().flatten().map(|v| v * &eta).collect(),
++                    requested_delta: normal.unit.scaled_rows(&eta).into_iter().flatten().collect(),
+                     disposition: LocalResponseDisposition::Applied,
+                     actual_delta: Vec::new(),
+                 });
+@@ -528,8 +540,13 @@
+                     );
+                 }
+                 // FactorPrepared.alignment is a certificate floor; recompute the exact quadrance.
++                let _factor_cost = migration_profile::Span::begin("response.factor", Some(factor.index));
++                migration_profile::Span::rats("response.factor", "issued_g", step.gradient.entries());
++                migration_profile::Span::rats("response.factor", "scale", std::iter::once(&factor.scale));
+                 let entries: Vec<_> = step.gradient.entries().cloned().collect();
++                let quadrance_cost = migration_profile::Span::begin("response.factor_quadrance", Some(factor.index));
+                 let q = squared(&entries) / &factor.scale;
++                drop(quadrance_cost);
+                 let unit_entries = match (&step.gradient, material.as_ref()) {
+                     (
+                         FactorGradient::Stiffness { gradient, .. },
+@@ -583,6 +600,7 @@
+                     actual_delta: Vec::new(),
+                 });
+             }
++            let deposit_cost = migration_profile::Span::begin("response.deposit_at", Some(group_index));
+             let (stroke, read) = self
+                 .deposit_at(
+                     *locus,
+@@ -595,6 +613,7 @@
+                     None,
+                 )
+                 .map_err(|(_, e)| e)?;
++            drop(deposit_cost);
+             next.carries.extend(carries);
+             strokes.insert(*locus, stroke);
+             charts.extend(read.into_iter().map(|read| (*locus, read)));
+@@ -606,6 +625,7 @@
+             &mut next, &mut readings, &mut strokes, &prepared_moved,
+             field, current, canonical.as_ref())?;
+ 
++        let post_cost = migration_profile::Span::begin("response.crossing_refinement_finalize", None);
+         let mut work = Vec::new();
+         for contact in 0..next.contacts.len() {
+             let old = &self.contacts[contact];
+@@ -953,6 +973,14 @@
+                 loci: self.grown(&next, retained),
+             });
+         }
++        drop(post_cost);
++        let reading_cost = migration_profile::Span::begin("response.reading", None);
++        for (index, family) in readings.iter().enumerate() {
++            let _family = migration_profile::Span::begin("response.family_reading", Some(index));
++            migration_profile::Span::rats("response.family_reading", "etaD", &family.requested_delta);
++            migration_profile::Span::rats("response.family_reading", "actual_delta", &family.actual_delta);
++        }
++        migration_profile::Span::rats("response.final", "released", released.iter().map(|(_,_,_,v)|v));
+         let reading = ConstitutiveResponseReading {
+             law: law.clone(),
+             families: readings,
+@@ -980,6 +1008,7 @@
+             storage_growth: growth,
+             consolidation,
+         };
++        drop(reading_cost);
+         Ok((next, reading))
+     }
+ 
+--- a/crates/holonics/src/hnn/constitution/response/realization.rs
++++ b/crates/holonics/src/hnn/constitution/response/realization.rs
+@@ -101,13 +101,56 @@
+                 reason: "the actual normal direction and carried Gram have complete equal dimensions",
+             });
+         }
+-        Ok(rows
+-            .iter()
+-            .map(|r| {
+-                (0..n)
+-                    .map(|i| (0..n).map(|j| &r[i] * &metric[i][j] * &r[j]).sum::<Rat>())
+-                    .sum::<Rat>()
+-            })
+-            .sum())
++        use crate::ratio::linear::vector::IntegralMatrix;
++        let direction = IntegralMatrix::from_exact_rows(rows, n)?;
++        let metric = IntegralMatrix::from_exact_rows(metric, n)?;
++        Ok(direction.quadrance(&metric)?)
+     }
+ }
++
++#[cfg(test)]
++mod integer_response_tests {
++    use super::*;
++    use crate::ratio::{integer, rat};
++    use num_traits::{One, Zero};
++
++    fn reference(rows: &[Vec<Rat>], metric: &[Vec<Rat>]) -> Rat {
++        let n = metric.len();
++        rows.iter().map(|r| (0..n).map(|i|
++            (0..n).map(|j| &r[i] * &metric[i][j] * &r[j]).sum::<Rat>()
++        ).sum::<Rat>()).sum()
++    }
++
++    #[test]
++    fn integer_response_gram_keeps_signed_cancellation_zero_and_shape() {
++        let mut host = HostLocalResponseArithmetic;
++        let rows = vec![vec![rat(1,3), rat(-2,5)], vec![rat(7,11), rat(1,6)]];
++        for metric in [vec![vec![integer(2),rat(-1,3)],vec![rat(-1,3),integer(3)]],
++            vec![vec![Rat::zero(),integer(1)],vec![integer(-1),Rat::zero()]]] {
++            let actual=host.gram(&rows,&metric).unwrap(); let expected=reference(&rows,&metric);
++            assert_eq!((actual.numer(),actual.denom()),(expected.numer(),expected.denom()));
++        }
++        assert_eq!(host.gram(&[],&[]).unwrap(),Rat::zero());
++        assert_eq!(host.gram(&[vec![],vec![]],&[]).unwrap(),Rat::zero());
++        assert!(host.gram(&[vec![integer(1)]],&[vec![integer(1),integer(2)]]).is_err());
++        assert!(host.gram(&[vec![integer(1)]],&[vec![integer(1),integer(2)],vec![integer(3),integer(4)]]).is_err());
++    }
++
++    #[test]
++    fn integer_response_gram_wide_matched_reference_cost() {
++        // Width bound is the actual 8463 D denominator maximum, not a model grain.
++        let bits=54_139usize;
++        let common=(BigInt::one()<<bits)+BigInt::from(43);
++        let rows: Vec<Vec<Rat>>=(0..4).map(|i|(0..4).map(|j|
++            Rat::new((&common >> 1254usize) * (BigInt::from((i*7+j*3)%19)-BigInt::from(9))
++                + BigInt::from(i+j),&common << ((i+j)%4))
++        ).collect()).collect();
++        let metric:Vec<Vec<Rat>>=(0..4).map(|i|(0..4).map(|j|
++            if i==j {rat(9,8)} else {rat(if (i+j)%2==0 {1} else {-1},16)}
++        ).collect()).collect();
++        let old=std::time::Instant::now(); let expected=reference(&rows,&metric); let old_ns=old.elapsed().as_nanos();
++        let new=std::time::Instant::now(); let actual=HostLocalResponseArithmetic.gram(&rows,&metric).unwrap(); let new_ns=new.elapsed().as_nanos();
++        assert_eq!((actual.numer(),actual.denom()),(expected.numer(),expected.denom()));
++        eprintln!("response_integer_operation kind=Gram synthetic_width={bits} old_ns={old_ns} new_ns={new_ns} canonical_equal=true");
++    }
++}
+--- /dev/null
++++ b/crates/holonics/src/hnn/constitution/response_arithmetic_tests.rs
+@@ -0,0 +1,115 @@
++use super::*;
++
++fn assert_parts(actual: &Rat, expected: &Rat) {
++    assert_eq!((actual.numer(), actual.denom()), (expected.numer(), expected.denom()));
++}
++
++fn check(samples: &[Sample], unit: &[Vec<Rat>]) {
++    let expected=reference_fisher(samples,unit);
++    let actual=receiving_fisher_face(samples,unit);
++    match (actual,expected) {
++        (Some((a,b,c)),Some((x,y,z))) => {assert_parts(&a,&x);assert_parts(&b,&y);assert_parts(&c,&z);}
++        (None,None) => (), _ => panic!("Fisher admission changed"),
++    }
++    match (odometer_alignment_defect(samples,unit),reference_odometer(samples,unit)) {
++        (Some(a),Some(b)) => assert_parts(&a,&b),
++        (None,None) => (), _ => panic!("odometer admission changed"),
++    }
++}
++
++fn samples() -> Vec<Sample> {
++    let masses=vec![rat(1,5),rat(2,5),rat(2,5)];
++    [rat(1,1),rat(2,1),rat(-1,2),Rat::zero()].into_iter().enumerate().map(|(i,weight)| {
++        let mut covector=Vec::new();
++        for (class,p) in masses.iter().enumerate() {
++            covector.push(if class==1 {Rat::one()-p} else {-p});
++            covector.push(if class==1 {rat(3,16)} else {Rat::zero()});
++        }
++        Sample {weight,feature:vec![rat((i+1) as i64,4),rat(-2,3),Rat::zero(),rat(7,8)],covector,masses:Some(masses.clone())}
++    }).collect()
++}
++
++#[test]
++fn integer_response_receiving_readings_match_phase_signed_and_soft_faces() {
++    let unit:Vec<Vec<Rat>>=(0..6).map(|i|(0..4).map(|j|rat((i*3+j) as i64-6,17)).collect()).collect();
++    let mut s=samples(); check(&s,&unit);
++    s[0].masses=Some(vec![rat(-1,5),rat(3,5),rat(3,5)]); check(&s,&unit);
++    check(&[],&unit);
++    check(&[Sample {weight:Rat::one(),feature:vec![Rat::one()],covector:vec![Rat::zero(),Rat::zero()],masses:None}],&[vec![rat(2,3)],vec![rat(-5,7)]]);
++}
++
++#[test]
++fn integer_response_receiving_wide_matched_reference_cost() {
++    let bits=54_139usize;
++    let common=(BigInt::one()<<bits)+BigInt::from(43);
++    let unit:Vec<Vec<Rat>>=(0..6).map(|i|(0..4).map(|j|
++        Rat::new((&common>>1254usize)*(BigInt::from(i*3+j)-BigInt::from(6))
++            + BigInt::from(i+j),&common<<((i+j)%3))
++    ).collect()).collect();
++    let s=samples();
++    let old=std::time::Instant::now(); let f=reference_fisher(&s,&unit).unwrap(); let o=reference_odometer(&s,&unit).unwrap(); let old_ns=old.elapsed().as_nanos();
++    let matrix=IntegralMatrix::from_exact_rows(&unit,4).unwrap();
++    let new=std::time::Instant::now(); let actual=receiving_arithmetic(&s,&matrix).unwrap(); let new_ns=new.elapsed().as_nanos();
++    assert_parts(&actual.moves,&f.0);assert_parts(&actual.oscillation,&f.1);assert_parts(&actual.alignment,&f.2);assert_parts(actual.odometer.as_ref().unwrap(),&o);
++    eprintln!("response_integer_operation kind=FisherOdometer synthetic_width={bits} old_ns={old_ns} new_ns={new_ns} canonical_equal=true");
++}
++
++fn reference_fisher(samples: &[Sample], unit: &[Vec<Rat>]) -> Option<(Rat, Rat, Rat)> {
++    let (mut curvature, mut oscillation, mut alignment) = (Rat::zero(), Rat::zero(), Rat::zero());
++    for sample in samples.iter().filter(|s| !s.weight.is_zero()) {
++        let delta: Vec<Rat> = unit
++            .iter()
++            .map(|row| row.iter().zip(&sample.feature).map(|(d, f)| d * f).sum())
++            .collect();
++        let real: Vec<&Rat> = delta.iter().step_by(2).collect();
++        let imaginary: Vec<&Rat> = delta.iter().skip(1).step_by(2).collect();
++        // The covector is the descent `q − p̃`; the masses are the face's own `p̃` where the producer
++        // carries them, and `p̃ = q − covector` for the one-hot target otherwise.
++        let masses = face_masses(sample)?;
++        let mean: Rat = masses.iter().zip(&real).map(|(p, d)| p * *d).sum();
++        let second: Rat = masses.iter().zip(&real).map(|(p, d)| p * *d * *d).sum();
++        let variance = second - &mean * &mean;
++        let phase: Rat = imaginary.iter().map(|d| *d * *d).sum();
++        alignment += &sample.weight
++            * sample
++                .covector
++                .iter()
++                .zip(&delta)
++                .map(|(g, d)| g * d)
++                .sum::<Rat>();
++        curvature += sample.weight.abs()
++            * (Rat::new(BigInt::from(119), BigInt::from(80)) * variance
++                + phase / Rat::from_integer(BigInt::from(4)));
++        if let (Some(high), Some(low)) = (real.iter().max(), real.iter().min()) {
++            oscillation = oscillation.max(*high - *low);
++        }
++    }
++    Some((
++        Rat::from_integer(BigInt::from(2)) * curvature,
++        oscillation,
++        alignment,
++    ))
++}
++
++fn reference_odometer(samples: &[Sample], unit: &[Vec<Rat>]) -> Option<Rat> {
++    let mut defect = Rat::zero();
++    for sample in samples.iter().filter(|s| !s.weight.is_zero()) {
++        let masses = face_masses(sample)?;
++        let delta: Vec<Rat> = unit
++            .iter()
++            .map(|row| row.iter().zip(&sample.feature).map(|(d, f)| d * f).sum())
++            .collect();
++        let real: Vec<&Rat> = delta.iter().step_by(2).collect();
++        let spread = (0..real.len())
++            .map(|s| {
++                masses
++                    .iter()
++                    .zip(&real)
++                    .map(|(p, d)| p * (*d - real[s]).abs())
++                    .sum::<Rat>()
++            })
++            .min()?;
++        defect += sample.weight.abs() * spread;
++    }
++    Some(defect / Rat::from_integer(BigInt::from(16)))
++}
+--- a/crates/holonics/src/hnn/ratio.rs
++++ b/crates/holonics/src/hnn/ratio.rs
+@@ -271,10 +271,17 @@
+     /// **The odometer masses** `p̃_c = 2^(n_c)(L + k_c) / Σ_d 2^(n_d)(L + k_d)`: the covector's
+     /// rational chart of the face (module header). They sum to one exactly.
+     pub fn odometer_masses(&self) -> Result<Vec<Rat>, HnnError> {
++        let profile = crate::hnn::constitution::migration_profile::Span::begin("compare.odometer", None);
+         let weights: Vec<Rat> = (0..self.cells.len())
+             .map(|class| Ok(self.carried(class)?.odometer()?))
+             .collect::<Result<_, HnnError>>()?;
+         let total: Rat = weights.iter().sum();
++        if let Some(profile) = &profile {
++            profile.operand("station_cell_input", self.cells.len(), self.cells.iter().map(|cell|cell.carry.bits()).max().unwrap_or(0), self.cells.iter().map(|cell|u64::from(u64::BITS-cell.phase.leading_zeros())).max().unwrap_or(0));
++            crate::hnn::constitution::migration_profile::Span::rats("compare.odometer", "station_weights", &weights);
++            profile.operand("station_total_odd_numerator", self.cells.len(),
++                total.numer().bits().saturating_sub(total.numer().trailing_zeros().unwrap_or(0)), total.denom().bits());
++        }
+         Ok(weights.iter().map(|weight| weight / &total).collect())
+     }
+ }
+@@ -718,6 +725,8 @@
+             let gap = ratio.gap.turns();
+             covector[2 * ratio.target + 1] = -gap / integer(2);
+         }
++        crate::hnn::constitution::migration_profile::Span::rats("compare.issued", "magnitude_covector", logits.iter().flat_map(|row| row.iter().step_by(2)));
++        crate::hnn::constitution::migration_profile::Span::rats("compare.issued", "phase_covector", logits.iter().flat_map(|row| row.iter().skip(1).step_by(2)));
+         Ok(RatioCovector { logits })
+     }
+ }
+--- a/crates/holonics/src/hnn/reference.rs
++++ b/crates/holonics/src/hnn/reference.rs
+@@ -4199,6 +4199,7 @@
+         target: &Encoded,
+         capability: ReturnCapability,
+     ) -> Result<(StagedId, CompareReturn), HnnError> {
++        let _compare_cost = crate::hnn::constitution::migration_profile::Span::begin("compare.total", None);
+         // The loan is for this exact handle, read before any slot is admitted, read or changed.
+         capability.admits(&pending)?;
+ 
+@@ -4277,6 +4278,7 @@
+         }
+         let ratio = &slot.ratio;
+         let mut wall = WallTimes::default();
++        let forward_cost = crate::hnn::constitution::migration_profile::Span::begin("compare.forward", None);
+         let (word, faces) = match kept {
+             Some(KeptRead { word, faces, .. }) => (word.resume(&field), faces),
+             // A recorded slot whose kept read was dropped (a clone, or a deposit since its refine) reads its
+@@ -4320,10 +4322,14 @@
+                 read
+             }
+         };
++        drop(forward_cost);
++        crate::hnn::constitution::migration_profile::Span::rats("compare.forward", "logits", faces.logits.iter().flatten());
++        let tree_cost = crate::hnn::constitution::migration_profile::Span::begin("compare.tree", None);
+         // The tree part of the combined face at each phase's causal address (the landmark tree).
+         let start = Instant::now();
+         let against = ratio.against(&resident.constitution, &faces, &targets)?;
+         wall.tree_read = start.elapsed();
++        drop(tree_cost);
+         let start = Instant::now();
+         let residual: Vec<Vec<Rat>> = faces
+             .logits
+@@ -4334,6 +4340,7 @@
+         // The tree face at the grain, the receiver's scored face (its population over the tree's
+         // and the combined face, ruling A, received phase by phase; beside it the tree's executed
+         // face alone), the Holon ratio and its covector ([`compare_phase`]).
++        let holon_cost = crate::hnn::constitution::migration_profile::Span::begin("compare.holon_covector", None);
+         let ComparePhase {
+             tree_grain,
+             scored,
+@@ -4341,6 +4348,8 @@
+             covector,
+             comparison,
+         } = capability.prepare(&field, &resident.constitution, ratio, &slot.opening, against, target)?;
++        drop(holon_cost);
++        crate::hnn::constitution::migration_profile::Span::rats("compare.issued", "covector", covector.logits().iter().flatten());
+         let map = resident
+             .constitution
+             .receiving_map(phases.ring())
+@@ -4358,12 +4367,16 @@
+             (if supported { consolidation::read_contact_interval(&word, declaration) } else { Ok(None) })
+                 .map(|contact| (declaration, contact))
+         }).transpose()?;
++        let pullback_cost = crate::hnn::constitution::migration_profile::Span::begin("compare.pullback", None);
+         let back = word
+             .pull_back(&covector, &map, &ratio.anchor()[phases.ring()], &phases)?
+             .bound_to(&comparison);
+         wall.pull_back = start.elapsed();
++        drop(pullback_cost);
+         let start = Instant::now();
++        let compose_cost = crate::hnn::constitution::migration_profile::Span::begin("compare.compose", None);
+         let (pullback, deposit) = compose(&back, &comparison)?;
++        drop(compose_cost);
+         // The staged deposit is this compare's own: its request names the admitted handle.
+         if deposit.requested_for() != Some(pending) {
+             return Err(HnnError::Unadmitted {
+@@ -4805,6 +4818,8 @@
+     // The receiving map: Σ_j g_j ⊗ P_R^(τ_R) v_R(e_j), by row blocks.
+     let receiving = diamond.receiver();
+     let width_r = field.ring(receiving).width();
++    crate::hnn::constitution::migration_profile::Span::rats("compose.input", "f", back.reads.iter().flat_map(|(f,_)| f));
++    crate::hnn::constitution::migration_profile::Span::rats("compose.input", "g", back.reads.iter().flat_map(|(_,g)| g));
+     let read_charts: Vec<[Chart; 2]> = back
+         .reads
+         .iter()
+--- a/crates/holonics/src/hnn/reference/capture.rs
++++ b/crates/holonics/src/hnn/reference/capture.rs
+@@ -258,6 +258,7 @@
+         &self.context
+     }
+     pub fn image(&self) -> Result<PublicationImage, HnnError> {
++        let _cost = crate::hnn::constitution::migration_profile::Span::begin("capture.image", None);
+         Ok(PublicationImage {
+             stage: PublicationStage::Learned,
+             source: self.source,
+@@ -275,6 +276,7 @@
+         self,
+         sink: impl FnOnce(&PublicationImage) -> Result<(), E>,
+     ) -> Result<CapturedPublication<R>, CaptureFailure<'r, R, E>> {
++        let _cost = crate::hnn::constitution::migration_profile::Span::begin("capture.try_capture", None);
+         let image = match self.image() {
+             Ok(image) => image,
+             Err(error) => {
+@@ -345,6 +347,7 @@
+         self,
+         ack: impl FnOnce(&PublicationImage) -> Result<(), E>,
+     ) -> Result<(Resident, R, LearningAcknowledgment), AcknowledgmentFailure<R, E>> {
++        let _cost = crate::hnn::constitution::migration_profile::Span::begin("capture.ack", None);
+         if let Err(error) = ack(&self.image) {
+             return Err(AcknowledgmentFailure {
+                 publication: self,
+@@ -516,6 +519,7 @@
+ }
+ impl<'r> AwaitingIngressCapture<'r> {
+     pub fn image(&self) -> Result<PublicationImage, HnnError> {
++        let _cost = crate::hnn::constitution::migration_profile::Span::begin("capture.image", None);
+         Ok(PublicationImage {
+             stage: PublicationStage::Ingress,
+             source: self.source,
+@@ -531,6 +535,7 @@
+         self,
+         sink: impl FnOnce(&PublicationImage) -> Result<(), E>,
+     ) -> Result<CapturedIngress, IngressCaptureFailure<'r, E>> {
++        let _cost = crate::hnn::constitution::migration_profile::Span::begin("capture.try_capture", None);
+         let image = match self.image() {
+             Ok(image) => image,
+             Err(error) => {
+@@ -563,6 +568,7 @@
+         ack: impl FnOnce(&PublicationImage) -> Result<(), E>,
+     ) -> Result<(Resident, IngestReturn, IngressAcknowledgment), IngressAcknowledgmentFailure<E>>
+     {
++        let _cost = crate::hnn::constitution::migration_profile::Span::begin("capture.ack", None);
+         if let Err(error) = ack(&self.image) {
+             return Err(IngressAcknowledgmentFailure {
+                 publication: self,
+--- a/crates/holonics/src/hnn/reference/construction.rs
++++ b/crates/holonics/src/hnn/reference/construction.rs
+@@ -42,6 +42,7 @@
+         resident: &Resident,
+         source: usize,
+     ) -> Result<ContinuingConstruction, HnnError> {
++        let _cost = crate::hnn::constitution::migration_profile::Span::begin("capture.continuing_construction", None);
+         let state = resident.continuing_state(source)?;
+         let mut resonators = Vec::new();
+         for ring in 0..resident.field.rings().len() {
+@@ -147,6 +148,7 @@
+     }
+ 
+     pub fn to_text(&self) -> String {
++        let _cost = crate::hnn::constitution::migration_profile::Span::begin("capture.construction_to_text", None);
+         let mut s = String::from("continuing-construction 1\n");
+         let bits: String = self
+             .field
+--- a/crates/holonics/src/hnn/reference/local_response.rs
++++ b/crates/holonics/src/hnn/reference/local_response.rs
+@@ -245,9 +245,11 @@
+         };
+         crate::receiver::reception::comparison::check_witnessed_publication(witness, &present, &())
+             .map_err(|reason| HnnError::Unadmitted { reason })?;
++        let _prepare_cost = crate::hnn::constitution::migration_profile::Span::begin("publication.prepare", None);
+         let start = Instant::now();
+         let held = NativeHeldContext::admitted(resident);
+         let retained = resident.retention();
++        let form_cost = crate::hnn::constitution::migration_profile::Span::begin("publication.form", None);
+         let (next, response) = form(
+             &resident.constitution,
+             &slot.deposit,
+@@ -255,6 +257,8 @@
+             &resident.issuer,
+             &held,
+         )?;
++        drop(form_cost);
++        let coherence_cost = crate::hnn::constitution::migration_profile::Span::begin("publication.coherence", None);
+         if resident.constitution.commit().checked_add(1) != Some(next.commit()) {
+             return Err(HnnError::Unadmitted {
+                 reason: "one local response publishes exactly the next material commit",
+@@ -303,6 +307,7 @@
+         let mut missing_ledger = before_ledger.clone();
+         // Every fallible ledger admission is also before material publication.
+         missing_ledger.deposit_optional(None)?;
++        drop(coherence_cost);
+         Ok(Self {
+             owner: resident,
+             staged,
+@@ -319,6 +324,7 @@
+     /// Publish once, consume authority, then optionally observe that published successor.
+     /// Any audit error remains inside this successful material response.
+     pub(super) fn commit(self, request: LocalResponseAuditRequest) -> LocalResponseReturn<R> {
++        let _commit_cost = crate::hnn::constitution::migration_profile::Span::begin("publication.commit", None);
+         let Self {
+             owner,
+             staged,
+--- a/crates/holonics/src/hnn/reference/passage.rs
++++ b/crates/holonics/src/hnn/reference/passage.rs
+@@ -42,6 +42,11 @@
+     /// Participating World, held differential and unsupported located charts
+     /// retain their explicit complete-state refusals.
+     pub fn continuing_state(&self, ring: usize) -> Result<ContinuingState, HnnError> {
++        let _cost = crate::hnn::constitution::migration_profile::Span::begin("capture.resident_state", None);
++        if let Some(carry) = &self.carried {
++            crate::hnn::constitution::migration_profile::Span::rats("capture.held", "storage", carry.change.storage.iter().flatten());
++            crate::hnn::constitution::migration_profile::Span::rats("capture.held", "states", carry.change.states.iter().flat_map(|s| s.iter().flatten()));
++        }
+         // A held recording saves its continuing point (version 5).
+         if self.folded.is_none() { self.admit_recorded_current()?; }
+         if self.arrived.as_ref().is_some_and(|arrived| arrived.comparison.is_paired()) {
+--- a/crates/holonics/src/ratio/linear/vector.rs
++++ b/crates/holonics/src/ratio/linear/vector.rs
+@@ -98,6 +98,29 @@
+ }
+ 
+ impl IntegralMatrix {
++    /// `sum_r D_r M D_r^T`, read entirely in the existing integral charts.
++    /// For `D=A/a` and `M=B/b`, the result is `sum_rij A_ri B_ij A_rj/(a*a*b)`.
++    /// Only the returned scalar is normalized; no termwise rational products exist.
++    pub(crate) fn quadrance(&self, metric: &Self) -> Result<Rat, ExactLinearError> {
++        let n = self.columns;
++        if metric.rows != n || metric.columns != n {
++            return Err(ExactLinearError::ShapeMismatch);
++        }
++        let mut numerator = BigInt::zero();
++        for row in 0..self.rows {
++            let values = &self.numerators[row * n..(row + 1) * n];
++            for (i, left) in values.iter().enumerate() {
++                if left.is_zero() { continue; }
++                let image: BigInt = metric.numerators[i * n..(i + 1) * n]
++                    .iter().zip(values)
++                    .filter(|(a, b)| !a.is_zero() && !b.is_zero())
++                    .map(|(a, b)| a * b).sum();
++                numerator += left * image;
++            }
++        }
++        Ok(Rat::new(numerator, &self.denominator * &self.denominator * &metric.denominator))
++    }
++
+     /// Encode dense exact rows as `N / D`, retaining the declared column count even for `0 × m`.
+     /// Ragged rows are refused instead of truncating at the shortest row.
+     pub(crate) fn from_exact_rows(
+@@ -305,6 +328,12 @@
+     }
+ 
+     /// **The entries times a scale** as normalized rows (`s N / D`).
++    pub(crate) fn scaled_parts(&self, scale: &Rat) -> Chart {
++        (self.numerators.iter().map(|n| n * scale.numer()).collect(),
++            &self.denominator * scale.denom())
++    }
++
++    /// **The entries times a scale** as normalized rows (`s N / D`).
+     pub(crate) fn scaled_rows(&self, scale: &Rat) -> Vec<Vec<Rat>> {
+         let denominator = &self.denominator * scale.denom();
+         (0..self.rows)

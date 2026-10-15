@@ -1,0 +1,88 @@
+[
+  {
+    "phase": "response23",
+    "filter": "hnn::constitution::response::tests::",
+    "skip": "::history::",
+    "names": [
+      "hnn::constitution::response::tests::actual_issued_tiny_responses_land_carried_d_and_run_a_later_native_comparison",
+      "hnn::constitution::response::tests::confidence_pair_changes_both_clocks_once_before_one_genuine_observation",
+      "hnn::constitution::response::tests::direct_rate_has_no_grain_floor_and_obeys_its_declared_metric_excursion",
+      "hnn::constitution::response::tests::held_confidence_keeps_ordinary_learning_and_does_not_move_donor_clock",
+      "hnn::constitution::response::tests::installed_receiving_map_lands_a_tiny_local_response_in_its_original_metric",
+      "hnn::constitution::response::tests::local_exact_canceling_carry_does_not_refine_or_invent_material_movement",
+      "hnn::constitution::response::tests::local_factor_reexpresses_exact_subcell_motion_and_keeps_remaining_carry",
+      "hnn::constitution::response::tests::local_malformed_and_budget_refusals_publish_no_candidate_or_carry",
+      "hnn::constitution::response::tests::local_normal_response_absorbs_zero_error_statistics_and_moves_real_source_material",
+      "hnn::constitution::response::tests::local_positive_work_reflects_material_and_original_carry_but_keeps_statistics",
+      "hnn::constitution::response::tests::local_refinement_of_d_checks_the_old_k_carry_at_the_same_held_point",
+      "hnn::constitution::response::tests::local_refinement_past_the_actual_budget_keeps_coarse_carry_and_zero_applied_work",
+      "hnn::constitution::response::tests::local_refinement_withholds_positive_work_and_keeps_the_null_move_carried",
+      "hnn::constitution::response::tests::local_response_consumes_tree_and_population_evidence_in_the_same_successor",
+      "hnn::constitution::response::tests::local_response_crosses_deferred_nonzero_momentum_before_the_next_material_and_word",
+      "hnn::constitution::response::tests::local_singular_storage_checks_actual_work_instead_of_assuming_small_steps_are_safe",
+      "hnn::constitution::response::tests::no_reached_or_zero_receiving_response_never_wakes_an_old_map_carry",
+      "hnn::constitution::response::tests::old_idle_receiving_carry_is_in_the_full_metric_and_withheld_endpoint_stays_coarse",
+      "hnn::constitution::response::tests::ordinary_native_receiving_map_bootstraps_its_actual_tiny_local_response",
+      "hnn::constitution::response::tests::original_receiving_alignment_is_not_quadrance_or_odometer_corrected_face",
+      "hnn::constitution::response::tests::receiving_remesh_budget_refusal_keeps_exact_complete_native_coarse_successor",
+      "hnn::constitution::response::tests::receiving_response_derives_one_finer_cell_when_first_landing_exceeds_excursion",
+      "hnn::constitution::response::tests::repeated_subcell_responses_keep_full_accounting_and_change_the_next_native_motion"
+    ]
+  },
+  {
+    "phase": "local8",
+    "filter": "hnn::reference::local_response::local_response_tests::",
+    "skip": "::history::",
+    "names": [
+      "hnn::reference::local_response::local_response_tests::an_unread_published_successor_restores_cold_and_closes_with_its_gap",
+      "hnn::reference::local_response::local_response_tests::changed_current_storage_with_attained_momentum_publishes_and_runs_the_next_word",
+      "hnn::reference::local_response::local_response_tests::completed_audit_books_only_the_actual_published_successor_reading",
+      "hnn::reference::local_response::local_response_tests::native_map_start_requires_its_actual_mesh_reading_before_any_resident_write",
+      "hnn::reference::local_response::local_response_tests::post_publication_audit_failure_is_completed_once_and_changes_a_later_read",
+      "hnn::reference::local_response::local_response_tests::realized_local_gram_is_consumed_by_consecutive_material_publications",
+      "hnn::reference::local_response::local_response_tests::realized_local_gram_refusal_keeps_the_original_comparison_retryable",
+      "hnn::reference::local_response::local_response_tests::refused_preparation_keeps_material_current_authority_and_observation"
+    ]
+  },
+  {
+    "phase": "consolidation11",
+    "filter": "hnn::reference::consolidation::tests::",
+    "skip": "::history::",
+    "names": [
+      "hnn::reference::consolidation::tests::actual_contact_interval_is_attained_and_closes_before_the_word_is_consumed",
+      "hnn::reference::consolidation::tests::actual_stored_contact_exchanges_its_charging_work_once_under_native_chunking",
+      "hnn::reference::consolidation::tests::actual_storing_contact_is_read_even_when_confidence_policy_holds",
+      "hnn::reference::consolidation::tests::foreign_fork_and_resource_refusals_do_not_publish_or_lose_the_comparison",
+      "hnn::reference::consolidation::tests::held_missing_effort_keeps_the_same_complete_ordinary_learning",
+      "hnn::reference::consolidation::tests::held_publication_cold_continues_and_cannot_reuse_its_interval",
+      "hnn::reference::consolidation::tests::internal_word_subdivision_keeps_one_observation_and_one_transport",
+      "hnn::reference::consolidation::tests::late_motion_cannot_reuse_the_earlier_contact_interval",
+      "hnn::reference::consolidation::tests::prior_real_confidence_transports_once_and_changes_a_later_real_update",
+      "hnn::reference::consolidation::tests::registration_requires_both_actual_receiving_loci",
+      "hnn::reference::consolidation::tests::source_donor_confidence_is_formed_by_prior_real_section_reception"
+    ]
+  },
+  {
+    "phase": "standing_lower6",
+    "filter": "hnn::constitution::response::strain::tests::",
+    "skip": "::history::",
+    "names": [
+      "hnn::constitution::response::strain::tests::all_released_nonzero_loads_advance_the_native_clock_and_keep_the_kraft_bound",
+      "hnn::constitution::response::strain::tests::declared_two_amplitude_impulse_reaches_the_existing_node_without_forcing_a_verdict",
+      "hnn::constitution::response::strain::tests::joint_carried_endpoint_keeps_every_chart_row_or_defers_the_crossing",
+      "hnn::constitution::response::strain::tests::passive_d_work_is_zero_and_its_actual_next_tick_changes",
+      "hnn::constitution::response::strain::tests::signed_subthreshold_load_cancels_in_the_existing_carried_standing",
+      "hnn::constitution::response::strain::tests::subthreshold_strain_survives_supported_cold_state_and_zero_request"
+    ]
+  },
+  {
+    "phase": "standing_consumer3",
+    "filter": "hnn::reference::local_response::strain::tests::",
+    "skip": "::history::",
+    "names": [
+      "hnn::reference::local_response::strain::tests::actual_window_reports_first_clock_gamma_release_without_false_lock_grade",
+      "hnn::reference::local_response::strain::tests::one_unit_native_lock_consumes_strict_original_code_and_changes_later_flow",
+      "hnn::reference::local_response::strain::tests::refused_finite_lock_keeps_held_strain_and_cold_continuation_without_teacher_reuse"
+    ]
+  }
+]

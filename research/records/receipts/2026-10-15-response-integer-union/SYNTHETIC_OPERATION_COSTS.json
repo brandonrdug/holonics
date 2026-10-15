@@ -1,0 +1,30 @@
+{
+  "source_sha256": "f3a8c6f39f94ac6a36dfe707e1451f7ed430533197bc432c30c2e92fe31c8b0e",
+  "operations": [
+    {
+      "kind": "Gram",
+      "synthetic_width": 54139,
+      "old_ns": 8920394930,
+      "new_ns": 50223160,
+      "canonical_equal": "true",
+      "log_phase": "new_integer4"
+    },
+    {
+      "kind": "FisherOdometer",
+      "synthetic_width": 54139,
+      "old_ns": 9056457704,
+      "new_ns": 431932047,
+      "canonical_equal": "true",
+      "log_phase": "new_integer4"
+    },
+    {
+      "kind": "DirectSplit",
+      "synthetic_width": 108285,
+      "old_ns": 153674235,
+      "new_ns": 11156072,
+      "exact_equal": "true",
+      "log_phase": "new_direct2"
+    }
+  ],
+  "scope": "Single matched synthetic pair per operation; Fisher prepared integer input conversion is outside its timer, matching the production operand boundary. No whole-cycle, GPU, amortized or union performance claim."
+}

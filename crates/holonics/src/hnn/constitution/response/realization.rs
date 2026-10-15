@@ -101,13 +101,56 @@ impl LocalResponseArithmetic for HostLocalResponseArithmetic {
                 reason: "the actual normal direction and carried Gram have complete equal dimensions",
             });
         }
-        Ok(rows
-            .iter()
-            .map(|r| {
-                (0..n)
-                    .map(|i| (0..n).map(|j| &r[i] * &metric[i][j] * &r[j]).sum::<Rat>())
-                    .sum::<Rat>()
-            })
-            .sum())
+        use crate::ratio::linear::vector::IntegralMatrix;
+        let direction = IntegralMatrix::from_exact_rows(rows, n)?;
+        let metric = IntegralMatrix::from_exact_rows(metric, n)?;
+        Ok(direction.quadrance(&metric)?)
+    }
+}
+
+#[cfg(test)]
+mod integer_response_tests {
+    use super::*;
+    use crate::ratio::{integer, rat};
+    use num_traits::{One, Zero};
+
+    fn reference(rows: &[Vec<Rat>], metric: &[Vec<Rat>]) -> Rat {
+        let n = metric.len();
+        rows.iter().map(|r| (0..n).map(|i|
+            (0..n).map(|j| &r[i] * &metric[i][j] * &r[j]).sum::<Rat>()
+        ).sum::<Rat>()).sum()
+    }
+
+    #[test]
+    fn integer_response_gram_keeps_signed_cancellation_zero_and_shape() {
+        let mut host = HostLocalResponseArithmetic;
+        let rows = vec![vec![rat(1,3), rat(-2,5)], vec![rat(7,11), rat(1,6)]];
+        for metric in [vec![vec![integer(2),rat(-1,3)],vec![rat(-1,3),integer(3)]],
+            vec![vec![Rat::zero(),integer(1)],vec![integer(-1),Rat::zero()]]] {
+            let actual=host.gram(&rows,&metric).unwrap(); let expected=reference(&rows,&metric);
+            assert_eq!((actual.numer(),actual.denom()),(expected.numer(),expected.denom()));
+        }
+        assert_eq!(host.gram(&[],&[]).unwrap(),Rat::zero());
+        assert_eq!(host.gram(&[vec![],vec![]],&[]).unwrap(),Rat::zero());
+        assert!(host.gram(&[vec![integer(1)]],&[vec![integer(1),integer(2)]]).is_err());
+        assert!(host.gram(&[vec![integer(1)]],&[vec![integer(1),integer(2)],vec![integer(3),integer(4)]]).is_err());
+    }
+
+    #[test]
+    fn integer_response_gram_wide_matched_reference_cost() {
+        // Width bound is the actual 8463 D denominator maximum, not a model grain.
+        let bits=54_139usize;
+        let common=(BigInt::one()<<bits)+BigInt::from(43);
+        let rows: Vec<Vec<Rat>>=(0..4).map(|i|(0..4).map(|j|
+            Rat::new((&common >> 1254usize) * (BigInt::from((i*7+j*3)%19)-BigInt::from(9))
+                + BigInt::from(i+j),&common << ((i+j)%4))
+        ).collect()).collect();
+        let metric:Vec<Vec<Rat>>=(0..4).map(|i|(0..4).map(|j|
+            if i==j {rat(9,8)} else {rat(if (i+j)%2==0 {1} else {-1},16)}
+        ).collect()).collect();
+        let old=std::time::Instant::now(); let expected=reference(&rows,&metric); let old_ns=old.elapsed().as_nanos();
+        let new=std::time::Instant::now(); let actual=HostLocalResponseArithmetic.gram(&rows,&metric).unwrap(); let new_ns=new.elapsed().as_nanos();
+        assert_eq!((actual.numer(),actual.denom()),(expected.numer(),expected.denom()));
+        eprintln!("response_integer_operation kind=Gram synthetic_width={bits} old_ns={old_ns} new_ns={new_ns} canonical_equal=true");
     }
 }

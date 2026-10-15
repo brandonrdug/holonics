@@ -1,0 +1,18 @@
+{
+  "scope": "Completed actual passage8464, separately reported by root and released source-owner metadata; not union validation or a controlled before/after comparison",
+  "source_inputs": 525,
+  "source_sha256": "f3a8c6f39f94ac6a36dfe707e1451f7ed430533197bc432c30c2e92fe31c8b0e",
+  "original_optimized_executable_sha256": "286cedd3ab24243c830cbd7da2227883ee848c671c921067d49a0d077acc2cf3",
+  "command_wall_ns": 37973905281,
+  "response_ns": 26248951079,
+  "comparison_ns": 9524750748,
+  "Gram_ns": 80473632,
+  "Gram_calls": 4,
+  "deposit_ns": 10493128833,
+  "maximum_transient_denominator_bits": 119111,
+  "timer_relation": "Nested/separate measured scopes; not additive totals",
+  "source_of_report": "Root terminal dispatch and source-owner released DOCUMENTATION_RELEASE wording; integrator did not open raw primary output or checkpoint payloads",
+  "different_input_current_than8463": true,
+  "controlled_speedup_or_union_runtime_grade": false,
+  "further_deposit_comparison_optimization": "Active separately; excluded from this seal and preserved in owner scratch/working files"
+}

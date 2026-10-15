@@ -271,10 +271,17 @@ impl Face {
     /// **The odometer masses** `p̃_c = 2^(n_c)(L + k_c) / Σ_d 2^(n_d)(L + k_d)`: the covector's
     /// rational chart of the face (module header). They sum to one exactly.
     pub fn odometer_masses(&self) -> Result<Vec<Rat>, HnnError> {
+        let profile = crate::hnn::constitution::migration_profile::Span::begin("compare.odometer", None);
         let weights: Vec<Rat> = (0..self.cells.len())
             .map(|class| Ok(self.carried(class)?.odometer()?))
             .collect::<Result<_, HnnError>>()?;
         let total: Rat = weights.iter().sum();
+        if let Some(profile) = &profile {
+            profile.operand("station_cell_input", self.cells.len(), self.cells.iter().map(|cell|cell.carry.bits()).max().unwrap_or(0), self.cells.iter().map(|cell|u64::from(u64::BITS-cell.phase.leading_zeros())).max().unwrap_or(0));
+            crate::hnn::constitution::migration_profile::Span::rats("compare.odometer", "station_weights", &weights);
+            profile.operand("station_total_odd_numerator", self.cells.len(),
+                total.numer().bits().saturating_sub(total.numer().trailing_zeros().unwrap_or(0)), total.denom().bits());
+        }
         Ok(weights.iter().map(|weight| weight / &total).collect())
     }
 }
@@ -718,6 +725,8 @@ impl HolonRatio {
             let gap = ratio.gap.turns();
             covector[2 * ratio.target + 1] = -gap / integer(2);
         }
+        crate::hnn::constitution::migration_profile::Span::rats("compare.issued", "magnitude_covector", logits.iter().flat_map(|row| row.iter().step_by(2)));
+        crate::hnn::constitution::migration_profile::Span::rats("compare.issued", "phase_covector", logits.iter().flat_map(|row| row.iter().skip(1).step_by(2)));
         Ok(RatioCovector { logits })
     }
 }

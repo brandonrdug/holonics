@@ -42,6 +42,7 @@ impl Reference {
         resident: &Resident,
         source: usize,
     ) -> Result<ContinuingConstruction, HnnError> {
+        let _cost = crate::hnn::constitution::migration_profile::Span::begin("capture.continuing_construction", None);
         let state = resident.continuing_state(source)?;
         let mut resonators = Vec::new();
         for ring in 0..resident.field.rings().len() {
@@ -147,6 +148,7 @@ impl ContinuingConstruction {
     }
 
     pub fn to_text(&self) -> String {
+        let _cost = crate::hnn::constitution::migration_profile::Span::begin("capture.construction_to_text", None);
         let mut s = String::from("continuing-construction 1\n");
         let bits: String = self
             .field

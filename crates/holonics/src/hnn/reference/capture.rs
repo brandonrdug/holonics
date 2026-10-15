@@ -258,6 +258,7 @@ impl<'r, R> AwaitingCapture<'r, R> {
         &self.context
     }
     pub fn image(&self) -> Result<PublicationImage, HnnError> {
+        let _cost = crate::hnn::constitution::migration_profile::Span::begin("capture.image", None);
         Ok(PublicationImage {
             stage: PublicationStage::Learned,
             source: self.source,
@@ -275,6 +276,7 @@ impl<'r, R> AwaitingCapture<'r, R> {
         self,
         sink: impl FnOnce(&PublicationImage) -> Result<(), E>,
     ) -> Result<CapturedPublication<R>, CaptureFailure<'r, R, E>> {
+        let _cost = crate::hnn::constitution::migration_profile::Span::begin("capture.try_capture", None);
         let image = match self.image() {
             Ok(image) => image,
             Err(error) => {
@@ -345,6 +347,7 @@ impl<R> CapturedPublication<R> {
         self,
         ack: impl FnOnce(&PublicationImage) -> Result<(), E>,
     ) -> Result<(Resident, R, LearningAcknowledgment), AcknowledgmentFailure<R, E>> {
+        let _cost = crate::hnn::constitution::migration_profile::Span::begin("capture.ack", None);
         if let Err(error) = ack(&self.image) {
             return Err(AcknowledgmentFailure {
                 publication: self,
@@ -516,6 +519,7 @@ impl IngressAcknowledgment {
 }
 impl<'r> AwaitingIngressCapture<'r> {
     pub fn image(&self) -> Result<PublicationImage, HnnError> {
+        let _cost = crate::hnn::constitution::migration_profile::Span::begin("capture.image", None);
         Ok(PublicationImage {
             stage: PublicationStage::Ingress,
             source: self.source,
@@ -531,6 +535,7 @@ impl<'r> AwaitingIngressCapture<'r> {
         self,
         sink: impl FnOnce(&PublicationImage) -> Result<(), E>,
     ) -> Result<CapturedIngress, IngressCaptureFailure<'r, E>> {
+        let _cost = crate::hnn::constitution::migration_profile::Span::begin("capture.try_capture", None);
         let image = match self.image() {
             Ok(image) => image,
             Err(error) => {
@@ -563,6 +568,7 @@ impl CapturedIngress {
         ack: impl FnOnce(&PublicationImage) -> Result<(), E>,
     ) -> Result<(Resident, IngestReturn, IngressAcknowledgment), IngressAcknowledgmentFailure<E>>
     {
+        let _cost = crate::hnn::constitution::migration_profile::Span::begin("capture.ack", None);
         if let Err(error) = ack(&self.image) {
             return Err(IngressAcknowledgmentFailure {
                 publication: self,

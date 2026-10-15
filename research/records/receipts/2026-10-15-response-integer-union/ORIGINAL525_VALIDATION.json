@@ -1,0 +1,187 @@
+{
+  "scope": "Historical exact525 validation only. Standalone6 retained as primitive evidence through NUMERICAL_ASSOCIATION; original42 and Gate do not validate union530.",
+  "focused": {
+    "complete": true,
+    "source_sha256": "f3a8c6f39f94ac6a36dfe707e1451f7ed430533197bc432c30c2e92fe31c8b0e",
+    "overlay_sha256": "85a6bce7cedbb8c71afcd78eb648bf21ea5a8542795b7e14de486179c3ca595e",
+    "source_changed": [],
+    "events": [
+      {
+        "phase": "compile",
+        "exit": 0,
+        "wall_ns": 49192846583,
+        "fixed_guard_seconds": 76,
+        "peak_child_KiB": 2572360,
+        "passed": [],
+        "log_sha256": "1b615caa31f7dc9c5bb6bd099e1175d380463d453f9204c2fc085d93bef51f5c"
+      },
+      {
+        "phase": "new_integer4",
+        "exit": 0,
+        "wall_ns": 18887755463,
+        "fixed_guard_seconds": 119,
+        "peak_child_KiB": 108064,
+        "passed": [
+          4
+        ],
+        "log_sha256": "a1269d944776653849fd60bea6dae7016edd99f1c47d3e9cee684fdd23bf23b5"
+      },
+      {
+        "phase": "new_direct2",
+        "exit": 0,
+        "wall_ns": 171697413,
+        "fixed_guard_seconds": 100,
+        "peak_child_KiB": 108064,
+        "passed": [
+          2
+        ],
+        "log_sha256": "0335b2fa3feba0f712094465a03afdba760bbfe7298f02e0e239ebf3626ac3f9"
+      },
+      {
+        "phase": "affected_response23",
+        "exit": 0,
+        "wall_ns": 2035709270,
+        "fixed_guard_seconds": 119,
+        "peak_child_KiB": 108064,
+        "passed": [
+          23
+        ],
+        "log_sha256": "4a157dffd91032a091dea7483f4622599aad87d667248a4d703a1f7ddabc477b"
+      },
+      {
+        "phase": "affected_local8",
+        "exit": 0,
+        "wall_ns": 2689518298,
+        "fixed_guard_seconds": 117,
+        "peak_child_KiB": 108064,
+        "passed": [
+          8
+        ],
+        "log_sha256": "b7359e9497af51e29d699d088529a4518118d184c96f3eb678c2caff76646473"
+      },
+      {
+        "phase": "affected_consolidation11",
+        "exit": 0,
+        "wall_ns": 2652890130,
+        "fixed_guard_seconds": 115,
+        "peak_child_KiB": 108064,
+        "passed": [
+          11
+        ],
+        "log_sha256": "594530b08993413b886fd141fea2e840e01fd1d7ffe4e30c4a87fcfacba3dfef"
+      }
+    ],
+    "failure": null,
+    "binary": {
+      "path": "original525/binaries/holonics",
+      "sha256": "ec22b1cfa2926c17e4290be7242724f9cf8caf2bee071c36b39ea0e645677802",
+      "bytes": 95297152
+    },
+    "operation_costs": [
+      {
+        "kind": "Gram",
+        "synthetic_width": 54139,
+        "old_ns": 8920394930,
+        "new_ns": 50223160,
+        "canonical_equal": "true",
+        "log_phase": "new_integer4"
+      },
+      {
+        "kind": "FisherOdometer",
+        "synthetic_width": 54139,
+        "old_ns": 9056457704,
+        "new_ns": 431932047,
+        "canonical_equal": "true",
+        "log_phase": "new_integer4"
+      },
+      {
+        "kind": "DirectSplit",
+        "synthetic_width": 108285,
+        "old_ns": 153674235,
+        "new_ns": 11156072,
+        "exact_equal": "true",
+        "log_phase": "new_direct2"
+      }
+    ],
+    "wall_ns": 76645022361,
+    "projection_ns": 315351430667,
+    "fixed_guard_seconds": 316,
+    "peak_child_KiB": 2572360,
+    "new6_passed": 6,
+    "affected42_passed": 42,
+    "Gate_or_optimized_run": false,
+    "primary_GPU_model_or_live_source_run": false
+  },
+  "Gate_and_optimized": {
+    "complete": true,
+    "source_sha256": "f3a8c6f39f94ac6a36dfe707e1451f7ed430533197bc432c30c2e92fe31c8b0e",
+    "source_changed": [],
+    "events": [
+      {
+        "phase": "check",
+        "exit": 0,
+        "wall_ns": 32631464099,
+        "projection_ns": 35534951167,
+        "fixed_guard_seconds": 36,
+        "peak_child_KiB": 1872944,
+        "log_sha256": "00d4e0fe7955a0880ce4ede248c336d4b99a1f14d7325a830a7f464e44ac9070",
+        "within_projection": true,
+        "semantic_pass": true,
+        "operational_receipt_complete": true
+      },
+      {
+        "phase": "lints",
+        "exit": 0,
+        "wall_ns": 48492386342,
+        "projection_ns": 49527000000,
+        "fixed_guard_seconds": 50,
+        "peak_child_KiB": 1780020,
+        "log_sha256": "c1b4f19e1b330052c7f1ba5760e13720da1af1af8950e1114fafde301377981e",
+        "within_projection": true,
+        "semantic_pass": true,
+        "operational_receipt_complete": true
+      },
+      {
+        "phase": "docs",
+        "exit": 0,
+        "wall_ns": 32224485113,
+        "projection_ns": 32646292545,
+        "fixed_guard_seconds": 33,
+        "peak_child_KiB": 1530340,
+        "log_sha256": "4af4da2e9c2f77b4a81c72ac33b48f7085f456c40cfd3b8a2b3aca5c8f524736",
+        "within_projection": true,
+        "semantic_pass": true,
+        "operational_receipt_complete": true
+      },
+      {
+        "phase": "optimized",
+        "exit": 0,
+        "wall_ns": 123179291177,
+        "projection_ns": 127214882336,
+        "fixed_guard_seconds": 128,
+        "peak_child_KiB": 1800240,
+        "log_sha256": "a3f1b44aefd230a8d4dece5ab1397a46dcd00bc69583cac6eba04b70314ebc07",
+        "within_projection": true,
+        "semantic_pass": true,
+        "operational_receipt_complete": true
+      }
+    ],
+    "failure": null,
+    "binary": {
+      "path": "original525/binaries/athena_precision_stream",
+      "sha256": "286cedd3ab24243c830cbd7da2227883ee848c671c921067d49a0d077acc2cf3",
+      "bytes": 11213472,
+      "release_profile_test": false
+    },
+    "wall_ns": 237219325283,
+    "projection_ns": 244923126048,
+    "fixed_guard_seconds": 247,
+    "peak_child_KiB": 1872944,
+    "semantic_components_pass": true,
+    "forecast_incomplete_units": [],
+    "new6_or_affected42_replayed": false,
+    "primary_GPU_model_or_live_source_run": false
+  },
+  "raw_focused_sha256": "dcc6a4951936813dd278485a8cbc5cdf8b6a6c05d415a1610730b6cff647c75a",
+  "raw_Gate_sha256": "0f3768f9b92f0eb7955ae0618821135457e4b46072edfcbcde08f87d11c4408d"
+}

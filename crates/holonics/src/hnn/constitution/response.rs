@@ -57,6 +57,8 @@ impl LocalResponseLaw {
     }
 
     fn rate(&self, quadrance: &Rat, nonzero: bool) -> Result<Rat, HnnError> {
+        let _cost = migration_profile::Span::begin("response.rate", None);
+        migration_profile::Span::rats("response.rate", "q", std::iter::once(quadrance));
         if quadrance.is_negative() || (quadrance.is_zero() && nonzero) {
             return refuse(
                 "a nonzero local response has a positive actual prepared metric quadrance",
@@ -66,7 +68,9 @@ impl LocalResponseLaw {
             return Ok(Rat::zero());
         }
         let four_l = rat(4, 1) * &self.excursion_squared;
-        Ok(&self.mobility * &four_l / (&four_l + &self.mobility * &self.mobility * quadrance))
+        let eta = &self.mobility * &four_l / (&four_l + &self.mobility * &self.mobility * quadrance);
+        migration_profile::Span::rats("response.rate", "eta", std::iter::once(&eta));
+        Ok(eta)
     }
 }
 
@@ -351,6 +355,7 @@ impl Constitution {
         input: Option<&LocalConsolidationInput>,
         arithmetic: &mut dyn LocalResponseArithmetic,
     ) -> Result<(Self, ConstitutiveResponseReading), HnnError> {
+        let _response_cost = migration_profile::Span::begin("response.total", None);
         self.admit_producer(deposit)?;
         if deposit.contact_candidate_scope().is_some() || !deposit.joint_uncertainties().is_empty()
         {
@@ -443,7 +448,8 @@ impl Constitution {
         let mut map_precision_started = Vec::new();
         // The same two passes as certified deposition, with an exact local rate between them.
         // No station reread, certificate search, candidate halving or second material pass occurs.
-        for (locus, steps) in &groups {
+        for (group_index, (locus, steps)) in groups.iter().enumerate() {
+            let _locus_cost = migration_profile::Span::begin("response.locus", Some(group_index));
             let mut material = materials.remove(locus);
             let mut carries = Carries::new();
             let keys: Vec<_> = next
@@ -455,9 +461,11 @@ impl Constitution {
             for key in keys {
                 carries.insert(key, next.carries.remove(&key).expect("listed key"));
             }
+            let prepare_cost = migration_profile::Span::begin("response.prepare_at", Some(group_index));
             let mut prepared = self
                 .prepare_at_realized(*locus, steps, material.as_mut(), &mut carries, arithmetic)
                 .map_err(|(_, e)| e)?;
+            drop(prepare_cost);
             prepared_moved.insert(
                 *locus,
                 prepared.stroke.as_ref().is_some_and(BudgetedCarry::moved),
@@ -473,7 +481,11 @@ impl Constitution {
                         "the actual normal direction and carried Gram have complete equal dimensions",
                     );
                 }
+                migration_profile::Span::rats("response.map", "D", rows.iter().flatten());
+                migration_profile::Span::rats("response.map", "Mprime", normal.law.gram.iter().flatten());
+                let gram_cost = migration_profile::Span::begin("response.gram", Some(group_index));
                 let q = arithmetic.gram(&rows, &normal.law.gram)?;
+                drop(gram_cost);
                 let eta = law.rate(&q, rows.iter().flatten().any(|v| !v.is_zero()))?;
                 if let Locus::ReceivingMap(ring) = *locus
                     && eta.is_positive()
@@ -509,7 +521,7 @@ impl Constitution {
                     odometer_defect: normal.odometer_defect.clone(),
                     requested_step: eta.clone(),
                     applied_step: eta.clone(),
-                    requested_delta: rows.iter().flatten().map(|v| v * &eta).collect(),
+                    requested_delta: normal.unit.scaled_rows(&eta).into_iter().flatten().collect(),
                     disposition: LocalResponseDisposition::Applied,
                     actual_delta: Vec::new(),
                 });
@@ -528,8 +540,13 @@ impl Constitution {
                     );
                 }
                 // FactorPrepared.alignment is a certificate floor; recompute the exact quadrance.
+                let _factor_cost = migration_profile::Span::begin("response.factor", Some(factor.index));
+                migration_profile::Span::rats("response.factor", "issued_g", step.gradient.entries());
+                migration_profile::Span::rats("response.factor", "scale", std::iter::once(&factor.scale));
                 let entries: Vec<_> = step.gradient.entries().cloned().collect();
+                let quadrance_cost = migration_profile::Span::begin("response.factor_quadrance", Some(factor.index));
                 let q = squared(&entries) / &factor.scale;
+                drop(quadrance_cost);
                 let unit_entries = match (&step.gradient, material.as_ref()) {
                     (
                         FactorGradient::Stiffness { gradient, .. },
@@ -583,6 +600,7 @@ impl Constitution {
                     actual_delta: Vec::new(),
                 });
             }
+            let deposit_cost = migration_profile::Span::begin("response.deposit_at", Some(group_index));
             let (stroke, read) = self
                 .deposit_at(
                     *locus,
@@ -595,6 +613,7 @@ impl Constitution {
                     None,
                 )
                 .map_err(|(_, e)| e)?;
+            drop(deposit_cost);
             next.carries.extend(carries);
             strokes.insert(*locus, stroke);
             charts.extend(read.into_iter().map(|read| (*locus, read)));
@@ -606,6 +625,7 @@ impl Constitution {
             &mut next, &mut readings, &mut strokes, &prepared_moved,
             field, current, canonical.as_ref())?;
 
+        let post_cost = migration_profile::Span::begin("response.crossing_refinement_finalize", None);
         let mut work = Vec::new();
         for contact in 0..next.contacts.len() {
             let old = &self.contacts[contact];
@@ -953,6 +973,14 @@ impl Constitution {
                 loci: self.grown(&next, retained),
             });
         }
+        drop(post_cost);
+        let reading_cost = migration_profile::Span::begin("response.reading", None);
+        for (index, family) in readings.iter().enumerate() {
+            let _family = migration_profile::Span::begin("response.family_reading", Some(index));
+            migration_profile::Span::rats("response.family_reading", "etaD", &family.requested_delta);
+            migration_profile::Span::rats("response.family_reading", "actual_delta", &family.actual_delta);
+        }
+        migration_profile::Span::rats("response.final", "released", released.iter().map(|(_,_,_,v)|v));
         let reading = ConstitutiveResponseReading {
             law: law.clone(),
             families: readings,
@@ -980,6 +1008,7 @@ impl Constitution {
             storage_growth: growth,
             consolidation,
         };
+        drop(reading_cost);
         Ok((next, reading))
     }
 

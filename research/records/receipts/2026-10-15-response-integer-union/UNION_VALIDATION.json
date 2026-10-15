@@ -1,0 +1,131 @@
+{
+  "complete": true,
+  "source_sha256": "86fdf4cc8317a3ac846c91f60b5b38c60736df644283e1b58d52311c89fc3dab",
+  "inputs": 530,
+  "events": [
+    {
+      "phase": "compile",
+      "exit": 0,
+      "wall_ns": 51280992772,
+      "projection_ns": 75351430667,
+      "fixed_guard_seconds": 76,
+      "peak_child_KiB": 2406660,
+      "passed": [],
+      "log_sha256": "40f21baf5e4a8e3190bf4db6da60e0dead74c6d163378a7744f9d74439be1ee4",
+      "within_projection": true
+    },
+    {
+      "phase": "response23",
+      "exit": 0,
+      "wall_ns": 2052498374,
+      "projection_ns": null,
+      "peak_child_KiB": 109032,
+      "passed": [
+        23
+      ],
+      "log_sha256": "586e32d2849031d04b7bbe49ba5ce3a2b80fc21d1f6642db073ed97eed5b7ee3",
+      "within_projection": true
+    },
+    {
+      "phase": "local8",
+      "exit": 0,
+      "wall_ns": 2730150929,
+      "projection_ns": null,
+      "peak_child_KiB": 109032,
+      "passed": [
+        8
+      ],
+      "log_sha256": "db806514fa1958fb94f51087fe637fdfe97d65f8e71982227f1c97074b8c6580",
+      "within_projection": true
+    },
+    {
+      "phase": "consolidation11",
+      "exit": 0,
+      "wall_ns": 2740724196,
+      "projection_ns": null,
+      "peak_child_KiB": 109032,
+      "passed": [
+        11
+      ],
+      "log_sha256": "92144be7b4c0ad58fd7c172be86e43661cad3275e56ceeec8bed28c730514c34",
+      "within_projection": true
+    },
+    {
+      "phase": "standing_lower6",
+      "exit": 0,
+      "wall_ns": 43137788,
+      "projection_ns": null,
+      "peak_child_KiB": 109032,
+      "passed": [
+        6
+      ],
+      "log_sha256": "5f438f1fd3e58e1a89969b90bf327efe84b351d7db26c2419bf21416376d55d1",
+      "within_projection": true
+    },
+    {
+      "phase": "standing_consumer3",
+      "exit": 0,
+      "wall_ns": 13909969693,
+      "projection_ns": null,
+      "peak_child_KiB": 109032,
+      "passed": [
+        3
+      ],
+      "log_sha256": "414e6ec556b6fca39dd062084629aba9d916e4fea5c8d442e1db8d96d62e01ac",
+      "within_projection": true
+    },
+    {
+      "phase": "check",
+      "exit": 0,
+      "wall_ns": 34437030766,
+      "projection_ns": 35534951167,
+      "fixed_guard_seconds": 36,
+      "peak_child_KiB": 1900348,
+      "passed": [],
+      "log_sha256": "9ebcfe3aa80f158aab5b167d306cbec72cf360ef222502058d007fe7f4836f90",
+      "within_projection": true
+    },
+    {
+      "phase": "lints",
+      "exit": 0,
+      "wall_ns": 48292404662,
+      "projection_ns": 49527000000,
+      "fixed_guard_seconds": 50,
+      "peak_child_KiB": 1767580,
+      "passed": [],
+      "log_sha256": "677011c5c4f5b193ea83c67edf6a21e73d40943ff93d76025169a61ad958fdc4",
+      "within_projection": true
+    },
+    {
+      "phase": "docs",
+      "exit": 0,
+      "wall_ns": 32500894908,
+      "projection_ns": 32646292545,
+      "fixed_guard_seconds": 33,
+      "peak_child_KiB": 1424316,
+      "passed": [
+        77
+      ],
+      "log_sha256": "601f49212fba1b186617f809be4332842a9cdcb2440f3c4810f7d9c269798113",
+      "within_projection": true
+    }
+  ],
+  "failure": null,
+  "source_changed": [],
+  "libtest_binary": {
+    "path": "validator/binaries/holonics",
+    "sha256": "dc8da796779a147ad0378014df5745022a8fc9358e22467528b0784fc1031059",
+    "bytes": 95842472
+  },
+  "wall_ns": 189108583638,
+  "projection_ns": 313059674379,
+  "fixed_outer_guard_seconds": 315,
+  "peak_child_KiB": 2406660,
+  "affected_passed": 51,
+  "docs_passed": 77,
+  "forecast_incomplete_units": [],
+  "old6_primitive_receipts_associated_not_replayed": true,
+  "history_runtime_or_optimized_primary_GPU_model_or_live_source": false,
+  "old8464_binary_untouched": true,
+  "compiler_lane_released": true
+}

@@ -98,6 +98,29 @@ pub(crate) struct IntegralMatrix {
 }
 
 impl IntegralMatrix {
+    /// `sum_r D_r M D_r^T`, read entirely in the existing integral charts.
+    /// For `D=A/a` and `M=B/b`, the result is `sum_rij A_ri B_ij A_rj/(a*a*b)`.
+    /// Only the returned scalar is normalized; no termwise rational products exist.
+    pub(crate) fn quadrance(&self, metric: &Self) -> Result<Rat, ExactLinearError> {
+        let n = self.columns;
+        if metric.rows != n || metric.columns != n {
+            return Err(ExactLinearError::ShapeMismatch);
+        }
+        let mut numerator = BigInt::zero();
+        for row in 0..self.rows {
+            let values = &self.numerators[row * n..(row + 1) * n];
+            for (i, left) in values.iter().enumerate() {
+                if left.is_zero() { continue; }
+                let image: BigInt = metric.numerators[i * n..(i + 1) * n]
+                    .iter().zip(values)
+                    .filter(|(a, b)| !a.is_zero() && !b.is_zero())
+                    .map(|(a, b)| a * b).sum();
+                numerator += left * image;
+            }
+        }
+        Ok(Rat::new(numerator, &self.denominator * &self.denominator * &metric.denominator))
+    }
+
     /// Encode dense exact rows as `N / D`, retaining the declared column count even for `0 × m`.
     /// Ragged rows are refused instead of truncating at the shortest row.
     pub(crate) fn from_exact_rows(
@@ -302,6 +325,12 @@ impl IntegralMatrix {
             Rat::new(column_max, self.denominator.clone()),
             Rat::new(row_max, self.denominator.clone()),
         )
+    }
+
+    /// **The entries times a scale** as normalized rows (`s N / D`).
+    pub(crate) fn scaled_parts(&self, scale: &Rat) -> Chart {
+        (self.numerators.iter().map(|n| n * scale.numer()).collect(),
+            &self.denominator * scale.denom())
     }
 
     /// **The entries times a scale** as normalized rows (`s N / D`).

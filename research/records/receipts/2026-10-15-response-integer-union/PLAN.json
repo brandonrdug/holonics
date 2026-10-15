@@ -1,0 +1,42 @@
+{
+  "source_sha256": "86fdf4cc8317a3ac846c91f60b5b38c60736df644283e1b58d52311c89fc3dab",
+  "inputs": 530,
+  "units": {
+    "compile": {
+      "projection_ns": 75351430667,
+      "fixed_guard_seconds": 76
+    },
+    "union_affected51": {
+      "projection_ns": 120000000000,
+      "fixed_guard_seconds": 120,
+      "basis": "original affected42 fixed120s guard retained; Standing/passive9 adds previously measured14135122353ns but first integration with cfg(test) native Map shadow is a changed workload, no new numerical/performance claim"
+    },
+    "check": {
+      "projection_ns": 35534951167,
+      "fixed_guard_seconds": 36
+    },
+    "lints": {
+      "projection_ns": 49527000000,
+      "fixed_guard_seconds": 50
+    },
+    "docs": {
+      "projection_ns": 32646292545,
+      "fixed_guard_seconds": 33
+    }
+  },
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "reservation_bytes": 4294967296,
+  "memory_basis_peak_KiB": 2664176,
+  "cargo_jobs": 1,
+  "rayon_threads": 4,
+  "serial_reason": "sole compiler; shared private target only; affected checks depend on newly bound union libtest; required Gate conditional on pass",
+  "fixed_outer_guard_seconds": 315,
+  "projection_ns": 313059674379,
+  "no_optimized_primary_GPU_or_model": true,
+  "old8464_binary_untouched": true
+}

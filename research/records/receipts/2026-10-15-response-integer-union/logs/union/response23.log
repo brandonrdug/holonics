@@ -1,0 +1,28 @@
+
+running 23 tests
+test hnn::constitution::response::tests::actual_issued_tiny_responses_land_carried_d_and_run_a_later_native_comparison ... ok
+test hnn::constitution::response::tests::confidence_pair_changes_both_clocks_once_before_one_genuine_observation ... ok
+test hnn::constitution::response::tests::direct_rate_has_no_grain_floor_and_obeys_its_declared_metric_excursion ... ok
+test hnn::constitution::response::tests::held_confidence_keeps_ordinary_learning_and_does_not_move_donor_clock ... ok
+test hnn::constitution::response::tests::installed_receiving_map_lands_a_tiny_local_response_in_its_original_metric ... ok
+test hnn::constitution::response::tests::local_exact_canceling_carry_does_not_refine_or_invent_material_movement ... ok
+test hnn::constitution::response::tests::local_factor_reexpresses_exact_subcell_motion_and_keeps_remaining_carry ... ok
+test hnn::constitution::response::tests::local_malformed_and_budget_refusals_publish_no_candidate_or_carry ... ok
+test hnn::constitution::response::tests::local_normal_response_absorbs_zero_error_statistics_and_moves_real_source_material ... ok
+test hnn::constitution::response::tests::local_positive_work_reflects_material_and_original_carry_but_keeps_statistics ... ok
+test hnn::constitution::response::tests::local_refinement_of_d_checks_the_old_k_carry_at_the_same_held_point ... ok
+test hnn::constitution::response::tests::local_refinement_past_the_actual_budget_keeps_coarse_carry_and_zero_applied_work ... ok
+test hnn::constitution::response::tests::local_refinement_withholds_positive_work_and_keeps_the_null_move_carried ... ok
+test hnn::constitution::response::tests::local_response_consumes_tree_and_population_evidence_in_the_same_successor ... ok
+test hnn::constitution::response::tests::local_response_crosses_deferred_nonzero_momentum_before_the_next_material_and_word ... ok
+test hnn::constitution::response::tests::local_singular_storage_checks_actual_work_instead_of_assuming_small_steps_are_safe ... ok
+test hnn::constitution::response::tests::no_reached_or_zero_receiving_response_never_wakes_an_old_map_carry ... ok
+test hnn::constitution::response::tests::old_idle_receiving_carry_is_in_the_full_metric_and_withheld_endpoint_stays_coarse ... ok
+test hnn::constitution::response::tests::ordinary_native_receiving_map_bootstraps_its_actual_tiny_local_response ... ok
+test hnn::constitution::response::tests::original_receiving_alignment_is_not_quadrance_or_odometer_corrected_face ... ok
+test hnn::constitution::response::tests::receiving_remesh_budget_refusal_keeps_exact_complete_native_coarse_successor ... ok
+test hnn::constitution::response::tests::receiving_response_derives_one_finer_cell_when_first_landing_exceeds_excursion ... ok
+test hnn::constitution::response::tests::repeated_subcell_responses_keep_full_accounting_and_change_the_next_native_motion ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 1655 filtered out; elapsed_ns recorded in validation receipt
+

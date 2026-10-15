@@ -245,9 +245,11 @@ impl<'r, R> PreparedLocalResponsePublication<'r, R> {
         };
         crate::receiver::reception::comparison::check_witnessed_publication(witness, &present, &())
             .map_err(|reason| HnnError::Unadmitted { reason })?;
+        let _prepare_cost = crate::hnn::constitution::migration_profile::Span::begin("publication.prepare", None);
         let start = Instant::now();
         let held = NativeHeldContext::admitted(resident);
         let retained = resident.retention();
+        let form_cost = crate::hnn::constitution::migration_profile::Span::begin("publication.form", None);
         let (next, response) = form(
             &resident.constitution,
             &slot.deposit,
@@ -255,6 +257,8 @@ impl<'r, R> PreparedLocalResponsePublication<'r, R> {
             &resident.issuer,
             &held,
         )?;
+        drop(form_cost);
+        let coherence_cost = crate::hnn::constitution::migration_profile::Span::begin("publication.coherence", None);
         if resident.constitution.commit().checked_add(1) != Some(next.commit()) {
             return Err(HnnError::Unadmitted {
                 reason: "one local response publishes exactly the next material commit",
@@ -303,6 +307,7 @@ impl<'r, R> PreparedLocalResponsePublication<'r, R> {
         let mut missing_ledger = before_ledger.clone();
         // Every fallible ledger admission is also before material publication.
         missing_ledger.deposit_optional(None)?;
+        drop(coherence_cost);
         Ok(Self {
             owner: resident,
             staged,
@@ -319,6 +324,7 @@ impl<'r, R> PreparedLocalResponsePublication<'r, R> {
     /// Publish once, consume authority, then optionally observe that published successor.
     /// Any audit error remains inside this successful material response.
     pub(super) fn commit(self, request: LocalResponseAuditRequest) -> LocalResponseReturn<R> {
+        let _commit_cost = crate::hnn::constitution::migration_profile::Span::begin("publication.commit", None);
         let Self {
             owner,
             staged,

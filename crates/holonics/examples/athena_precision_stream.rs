@@ -378,6 +378,7 @@ fn save_boundary(
     binding: &str,
     withhold: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    let _cost = migration_profile::Span::begin("capture.save_boundary", None);
     let mut text = format!(
         "athena-source-boundary 1\nwithheld {}\ncursor {} {} {} {} {} {} {}\n",
         usize::from(withhold),
@@ -419,7 +420,10 @@ fn save_boundary(
         ));
     }
     text.push_str("NATIVE_STATE\n");
+    let to_text_cost = migration_profile::Span::begin("capture.native_to_text", None);
     text.push_str(&checkpoint.state.to_text());
+    drop(to_text_cost);
+    let _replace_cost = migration_profile::Span::begin("capture.atomic_replace_sync", None);
     atomic_checkpoint::replace(std::path::Path::new(path), text.as_bytes())?;
     Ok(())
 }

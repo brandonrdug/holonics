@@ -1,0 +1,36 @@
+{
+  "status": "PASS exact530 integration source; original525 optimized executable remains distinct runtime artifact",
+  "union_source_sha256": "86fdf4cc8317a3ac846c91f60b5b38c60736df644283e1b58d52311c89fc3dab",
+  "union_inputs": 530,
+  "compile_errors": 0,
+  "fresh_affected_tests": 51,
+  "fresh_doctests": 77,
+  "fresh_required_Gate": [
+    "workspace/all-targets check",
+    "all-targets guard lints",
+    "all77doc tests"
+  ],
+  "old_six_standalone_numerical_receipts": "associated by exact test/owner/dependency bodies; not replayed",
+  "history_arrival_replay": false,
+  "whole_library_GPU_primary_optimized_runtime_run": false,
+  "union_libtest": {
+    "sha256": "dc8da796779a147ad0378014df5745022a8fc9358e22467528b0784fc1031059",
+    "bytes": 95842472
+  },
+  "original525_optimized": {
+    "sha256": "286cedd3ab24243c830cbd7da2227883ee848c671c921067d49a0d077acc2cf3",
+    "bytes": 11213472,
+    "release_profile_test": false
+  },
+  "original525_optimized_unchanged": true,
+  "no_union_optimized_executable_built": true,
+  "measured_wall_ns": 189108583638,
+  "projected_wall_ns": 313059674379,
+  "measured_to_projected_ratio": {
+    "numerator": 189108583638,
+    "denominator": 313059674379
+  },
+  "peak_child_KiB": 2406660,
+  "forecast_incomplete_units": [],
+  "compiler_lane_released": true
+}

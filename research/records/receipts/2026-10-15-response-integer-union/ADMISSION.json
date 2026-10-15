@@ -1,0 +1,13 @@
+{
+  "unix_ns": 1792071124520891974,
+  "available_bytes": 8530243584,
+  "other_compute": [],
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "reservation_bytes": 4294967296,
+  "admitted": true
+}
