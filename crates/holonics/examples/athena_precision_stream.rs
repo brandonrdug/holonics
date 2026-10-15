@@ -16,7 +16,7 @@ use holonics::hnn::field::{
 use holonics::hnn::port::{CompareReturn, ExecutionPort, Handle, MomentId, PendingId};
 use holonics::hnn::receiving::ReceivingPhases;
 use holonics::hnn::reference::{
-    JointEmissionAcknowledgement, LocalResponseAudit, LocalResponseAuditRequest, Reference,
+    DeclarationReserve, ModeBirthOutcome, JointEmissionAcknowledgement, LocalResponseAudit, LocalResponseAuditRequest, Reference,
     Resident,
 };
 use holonics::hnn::{
@@ -664,6 +664,10 @@ pub fn run_with_arithmetic(
     };
     let population = path_flag("--population")?.map(str::parse::<u64>).transpose()?.unwrap_or(1 << 16);
     if population == 0 { return Err("the declared full-workload population must be positive".into()); }
+    let passive_mode_ring = path_flag("--passive-mode")?.map(str::parse::<usize>).transpose()?;
+    if passive_mode_ring.is_some() && (withhold || local_law.is_none()) {
+        return Err("an explicit passive-mode action requires actual native local learning".into());
+    }
     let consolidate = args.iter().any(|s| s == "--consolidate");
     let temporal_scores = args.iter().any(|s| s == "--temporal-scores");
     let retain_material = args.iter().any(|s| s == "--retain-material-across-aeons");
@@ -783,6 +787,17 @@ pub fn run_with_arithmetic(
     if evaluations.is_empty() != (evaluation_every == 0) {
         return Err("evaluation requires both its positive cadence and actual source(s)".into());
     }
+    // A declared one-mode structural action/resource, not a source codec or
+    // changed historical learning policy. Allocate before prospective targets.
+    let passive_candidate = passive_mode_ring.map(|ring| {
+        let candidate=declared_field::passive_candidate(&field,ring)?;
+        let declared=theta.clone().with_ring_resonator(&field,ring,candidate.clone())?;
+        let bits=u64::try_from(declared.describe_physics().len())?;
+        let reserve=DeclarationReserve::allocate(bits)?;
+        println!("physical_declaration_allocation ring={ring} bits={bits} allocated_bytes={} candidate_fixed_before_targets=true",reserve.allocated_bytes());
+        Ok::<_,Box<dyn std::error::Error>>((ring,candidate,reserve))
+    }).transpose()?;
+    let mut passive_candidate=passive_candidate;
     let mut binding = source_binding(&streams);
     if population != 1 << 16 { binding.push_str(&format!("population {population}\n")); }
     if let Some(law) = &local_law {
@@ -1054,6 +1069,24 @@ pub fn run_with_arithmetic(
                         LocalResponseAuditRequest::NotRequested
                     };
                     let publication = measured(unit, "respond_locally", || {
+                        if let Some((ring, material, reserve)) = &mut passive_candidate
+                            && resident.constitution().resonator(*ring).is_none()
+                        {
+                            // Eligibility reads only this actual issued return.
+                            // A zero port keeps ordinary learning alive.
+                            if let Ok(port)=reference.reached_mode_port(&resident,staged,*ring) {
+                                let candidate=reference.prepare_reached_mode(&resident,&port,material.clone())?;
+                                let published=reference.respond_locally_with_reached_mode_realized(
+                                    &mut resident,&candidate,law,consolidate,audit,reserve,arithmetic,
+                                )?;
+                                match &published.birth {
+                                    ModeBirthOutcome::Admitted(r)=>println!("physical_mode_birth unit={unit} ring={} added_coordinates={} declaration_bits={} retained_bits={} resident_bits={} code_admitted={} phase_admitted={} onset_work={} material_identity={:x} admission_ns={}",r.ring,r.added_state_coordinates,r.declaration_after_bits,r.retained_mutable_bits,r.complete_resident_bits,r.gate.code_certified,r.gate.phase_certified,r.onset_work,r.extended_material_identity,r.admission_ns),
+                                    ModeBirthOutcome::Held{gate,admission_ns,..}=>println!("physical_mode_held unit={unit} ring={ring} gate_read={} code_admitted={} phase_admitted={} admission_ns={admission_ns}",gate.is_some(),gate.as_ref().is_some_and(|g|g.code_certified),gate.as_ref().is_some_and(|g|g.phase_certified)),
+                                }
+                                return Ok(published.ordinary);
+                            }
+                            println!("physical_mode_ineligible unit={unit} ring={ring} actual_reached_port_admitted=false ordinary_learning=true");
+                        }
                         if consolidate {
                             reference.respond_locally_consolidating_realized(
                                 &mut resident,
@@ -1072,6 +1105,18 @@ pub fn run_with_arithmetic(
                             )
                         }
                     })?;
+                    if let Some((ring, _, _)) = &passive_candidate
+                        && resident.constitution().ring_resonator(*ring).is_some()
+                    {
+                        let carry=resident.carried().ok_or("physical publication lost native carry")?;
+                        let state=carry.change.resonators.get(*ring).and_then(Option::as_ref);
+                        let momentum=carry.resonator_momenta.get(*ring).and_then(Option::as_ref);
+                        let energy=holonics::hnn::word::PowerForm::read(&field,resident.constitution(),resident.current())?
+                            .resonator_power(&carry.change)?;
+                        println!("physical_mode_motion unit={unit} ring={ring} state_present={} nonzero_state={} nonzero_momentum={} positive_stored_energy={}",
+                            state.is_some(),state.is_some_and(|s|s.iter().flatten().any(|q|!q.is_zero())),
+                            momentum.is_some_and(|m|m.iter().any(|q|!q.is_zero())),energy>Rat::zero());
+                    }
                     let tree_steps = u64::try_from(
                         comparison
                             .deposit
@@ -1412,7 +1457,14 @@ pub fn run_with_arithmetic(
         }
     }
     if args.iter().any(|s| s == "--warm-parity") {
-        let mut fork = resident.fork()?;
+        let complete = reference.continuing_construction(&resident, field.sources()[0])?;
+        let decoded = holonics::hnn::reference::ContinuingConstruction::from_text(&complete.to_text())?;
+        let mut fork = reference.mount_construction(
+            &field, &Current::at_rest(&field), Constitution::initial(&field, 1 << 40)?, &decoded,
+        )?;
+        if reference.continuing_construction(&fork, field.sources()[0])? != complete {
+            return Err("complete cold native construction equality failed".into());
+        }
         let fork_moment = fork.moments().next().ok_or("fork lost source")?;
         let live_moment = moment.as_ref().ok_or("source lost")?;
         let live_pending = reference.refine(&mut resident, live_moment, &phases)?.0;
@@ -1422,6 +1474,7 @@ pub fn run_with_arithmetic(
         let fork_family = reference.prepare_joint_stream_section(&fork, fork_pending, &entrance)?;
         if live_family.family() != fork_family.family()
             || resident.current() != fork.current()
+            || resident.carried() != fork.carried()
             || resident.constitution() != fork.constitution()
             || resident.moment(live_moment) != fork.moment(&fork_moment)
         {
@@ -1429,7 +1482,12 @@ pub fn run_with_arithmetic(
         }
         reference.discard(&mut resident, Handle::Pending(live_pending))?;
         reference.discard(&mut fork, Handle::Pending(fork_pending))?;
+        if reference.continuing_construction(&resident, field.sources()[0])?
+            != reference.continuing_construction(&fork, field.sources()[0])? {
+            return Err("complete later cold native construction equality failed".into());
+        }
         println!("complete_warm_native_source_current_material_family_parity=PASS");
+        println!("complete_cold_construction_later_native_current_carry_family_parity=PASS");
     }
     if let Some((offsets, width)) = control {
         pair_control(

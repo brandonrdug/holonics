@@ -1,0 +1,12 @@
+{
+  "status": "refused_before_compiler_test_or_reservation",
+  "source_manifest_sha256": "dad4f31b508e16245e2471a1b2ec77094bbdcb998337ede0898930751ee452bc",
+  "available_bytes": 9807147008,
+  "required_headroom_bytes": 12884901888,
+  "own_compiler_reservation_bytes": 4294967296,
+  "priority_observer_reservation_bytes": 8589934592,
+  "fixed_deadline_seconds": 180,
+  "source_changed_after_launch": false,
+  "runtime_or_compiler_executed": false,
+  "limit_raised": false
+}

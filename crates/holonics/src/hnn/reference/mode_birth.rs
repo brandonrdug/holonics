@@ -36,6 +36,7 @@ fn refuse<T>(reason: &'static str) -> Result<T, HnnError> {
 }
 
 impl ReachedModePort {
+    pub(in crate::hnn::reference) fn staged(&self) -> StagedId { self.staged }
     pub fn ring(&self) -> usize {
         self.ring
     }
@@ -46,7 +47,7 @@ impl ReachedModePort {
         &self.covector
     }
 
-    fn admits(&self, resident: &Resident) -> Result<(), HnnError> {
+    pub(in crate::hnn::reference) fn admits(&self, resident: &Resident) -> Result<(), HnnError> {
         if resident.issuer.occurrence() != self.occurrence
             || resident.constitution.commit() != self.commit
         {

@@ -709,3 +709,5 @@ Held then1111, rawbytes[]/unresolved bits1111, no wholeUTF8/useful or globalMAP 
 
 - [The ordinary receiving map starts precision on its actual reached response](2026-10-15_THE_ORDINARY_RECEIVING_MAP_STARTS_PRECISION_ON_ITS_ACTUAL_REACHED_RESPONSE.md): prospective exact decoder/carry bootstrap and bounded fresh publication; historical packet retained.
 - [A started receiving codec keeps its confidence and normalized face](2026-10-15_A_STARTED_RECEIVING_CODEC_KEEPS_ITS_CONFIDENCE_AND_NORMALIZED_FACE.md): consuming installed-codec confidence transport and shared-denominator upper enclosure; exact V39/V40 scope.
+
+- [The absent passive mode publishes after its own finite comparison](2026-10-15_THE_ABSENT_PASSIVE_MODE_PUBLISHES_AFTER_ITS_OWN_FINITE_COMPARISON.md): original ordinary response plus separately admitted rest-mode extension, coherent V3 union and public cold-continuation control; failed saved-primary trial and unrun CLI repair remain separate.

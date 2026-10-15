@@ -1421,6 +1421,12 @@ impl PowerForm {
                         + new.quartic_energy(&state[0])?
                         - old.quartic_energy(&state[0])?;
                 }
+                // A genuinely absent interior opens at rest on the existing
+                // clock (Word::on_change). Its new quadratic/quartic storage
+                // is zero at every pump phase. The structural publisher must
+                // separately admit candidate identity, absent momentum,
+                // resources, and the changed coupled law before publication.
+                (None, Some(_), None, None) => {}
                 (None, None, None, _) | (Some(_), Some(_), None, _) => {}
                 (a, b, _, _) if a == b => {}
                 _ => {

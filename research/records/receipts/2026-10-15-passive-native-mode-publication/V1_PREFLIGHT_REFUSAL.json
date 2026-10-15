@@ -1,0 +1,9 @@
+{
+  "status": "refused_before_compile_or_reservation",
+  "reason": "current declared jobs do not fit",
+  "actual_headroom_bytes": 10549096448,
+  "required_headroom_bytes": 10737418240,
+  "source_manifest_sha256": "8b3963b1db9566db61475e520c4b086e6fa7a2d95fb88ab82c7893a42f2e09b8",
+  "compiler_or_test_executed": false,
+  "reservation_created": false
+}

@@ -1,0 +1,60 @@
+{
+  "base": "0155504e5006fef4beae06df2be7910906be3c55",
+  "complete_source_manifest_sha256": "e5122f9f548644e682abb0866ab7c8e494dab3af33ce98068ea560412c659504",
+  "complete_source_count": 493,
+  "prelaunch_inventory_composition": {
+    "utc": "2026-10-15T05:03:03.366291+00:00",
+    "original_runner_manifest_sha256": "37c3d422dd0c99f29814df294e26d7bb6d01e521f2b2f402690a904800530b0f",
+    "original_runner_count": 492,
+    "prelaunch_overlay_manifest_sha256": "da76f8e4492771f6fa8ee9d2dcbb73a162a63ad9cd98c5fcc3157bd52fdaf8c5",
+    "prelaunch_known_overlay_input_missing_from_runner_manifest": {
+      "crates/holonics/src/hnn/receiving/face_enclosure_tests.rs": "b34f89dd1660ec529026460d33600d7f1526211dd3ea6b5e1f745cf1d65d7244"
+    },
+    "effective_complete_manifest_sha256": "e5122f9f548644e682abb0866ab7c8e494dab3af33ce98068ea560412c659504",
+    "effective_count": 493,
+    "source_content_changed": false,
+    "association": "This composes the original492 runner inputs with one additional compiler test file whose V39 hash was asserted and written in PREPARATION before launch. The runner itself checks492; final association must separately verify this prebound file. No retroactive source/test change or new numerical run."
+  },
+  "paths": {
+    "crates/holonics/examples/athena_precision_stream.rs": {
+      "before_sha256": "2bf6a4470a1a54dba124fc29f870328ac9e414acffaf4297774fbf5249e9fc2e",
+      "after_sha256": "148be2f6690969e944ab110f5740777dadc1b7034388feb75044b2857672ca47"
+    },
+    "crates/holonics/examples/athena_precision_stream/field.rs": {
+      "before_sha256": "4979174228def6c3d89673bb8a3cb435529f2e893d8eb8d719ffc4568d549a30",
+      "after_sha256": "709665185cc70dfc531204cf4967d03a4f0d1c1c98de5a29211c189d5b597aca"
+    },
+    "crates/holonics/src/hnn/reference.rs": {
+      "before_sha256": "6aaf0e137b47361fa5d18a991b309431db99f6ea5ca683ed70bc163993a94efe",
+      "after_sha256": "23c2b60d6ff1f754e99a6fca8bd157943a65fc2eddfc4fb989066362463b8b9c"
+    },
+    "crates/holonics/src/hnn/reference/consolidation.rs": {
+      "before_sha256": "30b65695a4d63c191a4adc778ffd1bab165fdfe947ecac148b900215d28d5a4a",
+      "after_sha256": "b9e1d4d71e952f4f0e69146e5455071d24d0e1e2bc3cf4e3b6c4a0e68563ef10"
+    },
+    "crates/holonics/src/hnn/reference/local_response.rs": {
+      "before_sha256": "67c1f9e0403a1d53cd5cc778a555402c5375745e8eb37cf59af5aa1cadd57e6e",
+      "after_sha256": "c90c7529477023ec0eb84c8f6537349a8d29e4724bd41bff822835286a2544ab"
+    },
+    "crates/holonics/src/hnn/reference/local_response/mode_extension.rs": {
+      "before_sha256": null,
+      "after_sha256": "8be153c9f6f5eed06a645d429ad03b145c3a7a5edb80b2204d8fd0c51bf1b013"
+    },
+    "crates/holonics/src/hnn/reference/mode_birth.rs": {
+      "before_sha256": "4107cb77f5a3ab54e8abbdb87a60643e8fab7a44a9ab4164996d21a69d0874e9",
+      "after_sha256": "655a4dca91bdd1b8fc074bb8bf112d4d264274dfd026d048f156d2edd7f242b2"
+    },
+    "crates/holonics/src/hnn/word.rs": {
+      "before_sha256": "49f17d4d6c4b8b5b73ca49a908e1f633e03f6638098c9fa749daed9407be6c53",
+      "after_sha256": "74b0d446686d12030f739adc7c4d34dff994b3c3c2dfed6c1db5f84405cda674"
+    },
+    "crates/holonics/tests/reached_mode_construction.rs": {
+      "before_sha256": "973bca608c9c9f80feee657849bdaa9a618880a8bed2b854a8509c1f56989ece",
+      "after_sha256": "5ab3f14078fa76268a81abb70e7a4b19e05b1ee492d313d0a2100c26bb4239d6"
+    }
+  },
+  "patch_sha256": "1fb2e362de9b9bd49f4a59bdd3b0fc63cdc713b1a79e10a85a9c3e5c332e9c51",
+  "scope": "physical passive extension + bounded existing prepare extraction + actual consumer, excludes active optional observer/CUDA working owners",
+  "git_mutation": false,
+  "working_source_copy": false
+}

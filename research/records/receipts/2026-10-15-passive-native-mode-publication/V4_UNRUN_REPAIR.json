@@ -1,0 +1,16 @@
+{
+  "status": "prepared_uncompiled_not_graded",
+  "source_manifest_sha256": "dad4f31b508e16245e2471a1b2ec77094bbdcb998337ede0898930751ee452bc",
+  "compiler_inputs": 493,
+  "private_source_pin": ".local/athena-live-capacity-13807/native-birth-v4",
+  "only_changed_path": "crates/holonics/examples/athena_precision_stream.rs",
+  "repairs": [
+    "invoke same complete native cold-parity helper before existing stopped-boundary return",
+    "retain exact existing reached-port refusal and port-present/nonzero-coordinate count; no target/candidate/nativewave rerun"
+  ],
+  "publication_owners_byte_identical_to_V3": true,
+  "resource_admission": "unstarted4GiBcompiler beside planned8GiBobserver requires12GiB freshheadroom; no limit increase or reduced cap",
+  "relative_patch": "V4_UNRUN_CLI_REPAIR.patch",
+  "patch_sha256": "9fae3af4bd04e0c4af7c9612a46a85d6461e98afb3dd5e160a42b578b81b8004",
+  "preflight_refusal": "V4_PREFLIGHT_REFUSAL.json"
+}

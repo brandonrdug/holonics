@@ -8010,7 +8010,7 @@ pub use construction::ContinuingConstruction;
 pub use mode_birth::{ReachedModeClosure, ReachedModePort};
 pub use folding::BoundaryContinuation;
 pub use consolidation::ConsolidationContact;
-pub use local_response::{LocalResponseAudit, LocalResponseAuditRequest, LocalResponseAuditWork, LocalResponseReturn};
+pub use local_response::{DeclarationReserve, ModeBirthGate, ModeBirthOutcome, ModeBirthReceipt, ModeBirthReturn, LocalResponseAudit, LocalResponseAuditRequest, LocalResponseAuditWork, LocalResponseReturn};
 pub use local_response::{AeonReturnOf, ObservedCloseAeonReturn};
 pub(crate) use local_response::NativeHeldContext;
 mod precision;

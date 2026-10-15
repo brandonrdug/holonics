@@ -1,0 +1,113 @@
+--- a/crates/holonics/examples/athena_precision_stream.rs
++++ b/crates/holonics/examples/athena_precision_stream.rs
+@@ -199,6 +199,43 @@
+         right_family.family().emitted(),
+     );
+     println!("actual_pair_opening left={left_pair:?} right={right_pair:?}");
++    Ok(())
++}
++
++fn complete_cold_parity(
++    reference: &Reference, field: &Field, entrance: &DrivenEntrance,
++    phases: &ReceivingPhases, resident: &mut Resident, moment: &MomentId,
++) -> Result<(), Box<dyn std::error::Error>> {
++        let complete = reference.continuing_construction(resident, field.sources()[0])?;
++        let decoded = holonics::hnn::reference::ContinuingConstruction::from_text(&complete.to_text())?;
++        let mut fork = reference.mount_construction(
++            field, &Current::at_rest(field), Constitution::initial(field, 1 << 40)?, &decoded,
++        )?;
++        if reference.continuing_construction(&fork, field.sources()[0])? != complete {
++            return Err("complete cold native construction equality failed".into());
++        }
++        let fork_moment = fork.moments().next().ok_or("fork lost source")?;
++        let live_pending = reference.refine(resident, moment, phases)?.0;
++        let fork_pending = reference.refine(&mut fork, &fork_moment, phases)?.0;
++        let live_family =
++            reference.prepare_joint_stream_section(resident, live_pending, entrance)?;
++        let fork_family = reference.prepare_joint_stream_section(&fork, fork_pending, entrance)?;
++        if live_family.family() != fork_family.family()
++            || resident.current() != fork.current()
++            || resident.carried() != fork.carried()
++            || resident.constitution() != fork.constitution()
++            || resident.moment(moment) != fork.moment(&fork_moment)
++        {
++            return Err("complete warm native source/current/material/family parity failed".into());
++        }
++        reference.discard(resident, Handle::Pending(live_pending))?;
++        reference.discard(&mut fork, Handle::Pending(fork_pending))?;
++        if reference.continuing_construction(resident, field.sources()[0])?
++            != reference.continuing_construction(&fork, field.sources()[0])? {
++            return Err("complete later cold native construction equality failed".into());
++        }
++        println!("complete_warm_native_source_current_material_family_parity=PASS");
++        println!("complete_cold_construction_later_native_current_carry_family_parity=PASS");
+     Ok(())
+ }
+ 
+@@ -1085,7 +1122,11 @@
+                                 }
+                                 return Ok(published.ordinary);
+                             }
+-                            println!("physical_mode_ineligible unit={unit} ring={ring} actual_reached_port_admitted=false ordinary_learning=true");
++                            let refused = reference.reached_mode_port(&resident,staged,*ring)
++                                .expect_err("the unchanged issued comparison just refused this port");
++                            let reached=comparison.deposit.reached_opening().and_then(|ports|ports.get(*ring));
++                            println!("physical_mode_ineligible unit={unit} ring={ring} actual_reached_port_admitted=false ordinary_learning=true port_present={} nonzero_coordinates={} reason={refused:?}",
++                                reached.is_some(), reached.map_or(0,|v|v.iter().filter(|q|!q.is_zero()).count()));
+                         }
+                         if consolidate {
+                             reference.respond_locally_consolidating_realized(
+@@ -1415,6 +1456,10 @@
+                     complete_sections,
+                     checkpoint_path.is_some()
+                 );
++                if args.iter().any(|s| s == "--warm-parity") {
++                    complete_cold_parity(&reference, &field, &entrance, &phases,
++                        &mut resident, moment)?;
++                }
+                 return Ok(());
+             }
+         }
+@@ -1457,38 +1502,10 @@
+         }
+     }
+     if args.iter().any(|s| s == "--warm-parity") {
+-        let complete = reference.continuing_construction(&resident, field.sources()[0])?;
+-        let decoded = holonics::hnn::reference::ContinuingConstruction::from_text(&complete.to_text())?;
+-        let mut fork = reference.mount_construction(
+-            &field, &Current::at_rest(&field), Constitution::initial(&field, 1 << 40)?, &decoded,
+-        )?;
+-        if reference.continuing_construction(&fork, field.sources()[0])? != complete {
+-            return Err("complete cold native construction equality failed".into());
+-        }
+-        let fork_moment = fork.moments().next().ok_or("fork lost source")?;
+-        let live_moment = moment.as_ref().ok_or("source lost")?;
+-        let live_pending = reference.refine(&mut resident, live_moment, &phases)?.0;
+-        let fork_pending = reference.refine(&mut fork, &fork_moment, &phases)?.0;
+-        let live_family =
+-            reference.prepare_joint_stream_section(&resident, live_pending, &entrance)?;
+-        let fork_family = reference.prepare_joint_stream_section(&fork, fork_pending, &entrance)?;
+-        if live_family.family() != fork_family.family()
+-            || resident.current() != fork.current()
+-            || resident.carried() != fork.carried()
+-            || resident.constitution() != fork.constitution()
+-            || resident.moment(live_moment) != fork.moment(&fork_moment)
+-        {
+-            return Err("complete warm native source/current/material/family parity failed".into());
+-        }
+-        reference.discard(&mut resident, Handle::Pending(live_pending))?;
+-        reference.discard(&mut fork, Handle::Pending(fork_pending))?;
+-        if reference.continuing_construction(&resident, field.sources()[0])?
+-            != reference.continuing_construction(&fork, field.sources()[0])? {
+-            return Err("complete later cold native construction equality failed".into());
+-        }
+-        println!("complete_warm_native_source_current_material_family_parity=PASS");
+-        println!("complete_cold_construction_later_native_current_carry_family_parity=PASS");
+-    }
++        complete_cold_parity(&reference, &field, &entrance, &phases, &mut resident,
++            moment.as_ref().ok_or("source lost")?)?;
++    }
++
+     if let Some((offsets, width)) = control {
+         pair_control(
+             &reference,

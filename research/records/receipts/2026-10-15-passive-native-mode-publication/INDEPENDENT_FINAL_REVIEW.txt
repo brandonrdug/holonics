@@ -1,0 +1,5 @@
+V3 passes the bounded source review. I found no structural blocker in the publisher, resource/tally/ledger staging, or ordinary-response fallback.
+
+The inventory composition is acceptable: the runner’s 492-file manifest omits exactly one file; the prelaunch preparation record binds that file’s V39 hash, and the current file matches it. The composed 493-file manifest hashes correctly, and all 493 current files match it. The result’s runner-manifest and log hashes also match. The canonical patch hash matches its association record, and all nine listed paths match both their recorded after-hashes and the complete manifest.
+
+The recorded controls report the actual birth, later positive-energy motion, and full cold continuation parity. One evidence limit: run.py builds the CLI but does not execute --warm-parity, so the modified CLI branch has build evidence; the separate native test supplies the runtime cold-parity evidence. This does not validate the saved primary fork or GPU behavior.

@@ -4,6 +4,11 @@
 //! A same-target observation after publication is a diagnostic, not producing joint-move
 //! evidence. Failure of that observation cannot undo or authorize a second material response.
 
+mod mode_extension;
+pub use mode_extension::{
+    DeclarationReserve, ModeBirthGate, ModeBirthOutcome, ModeBirthReceipt, ModeBirthReturn,
+};
+
 use super::*;
 
 pub(super) mod receiving_mesh_admission;
@@ -53,18 +58,42 @@ impl Reference {
         LocalResponseReturn<crate::hnn::constitution::response::ConstitutiveResponseReading>,
         HnnError,
     > {
+        Ok(self
+            .prepare_local_response_realized(resident, staged, law, arithmetic)?
+            .commit(audit))
+    }
+
+    pub(super) fn prepare_local_response_realized<'r>(
+        &self,
+        resident: &'r mut Resident,
+        staged: StagedId,
+        law: &crate::hnn::constitution::response::LocalResponseLaw,
+        arithmetic: &mut dyn crate::hnn::constitution::response::realization::LocalResponseArithmetic,
+    ) -> Result<
+        PreparedLocalResponsePublication<
+            'r,
+            crate::hnn::constitution::response::ConstitutiveResponseReading,
+        >,
+        HnnError,
+    > {
         let prepared = PreparedLocalResponsePublication::prepare_with(
             resident,
             staged,
             |theta, deposit, retained, _issuer, held| {
-                let (next, reading) = theta.respond_locally_realized(deposit, retained, held, law, None, arithmetic)?;
+                let (next, reading) = theta
+                    .respond_locally_realized(deposit, retained, held, law, None, arithmetic)?;
                 receiving_mesh_admission::admit(
-                    held.field(), theta, &next, deposit, retained, &reading,
+                    held.field(),
+                    theta,
+                    &next,
+                    deposit,
+                    retained,
+                    &reading,
                 )?;
                 Ok((next, reading))
             },
         )?;
-        Ok(prepared.commit(audit))
+        Ok(prepared)
     }
 
     /// Close the ordinary physical aeon while retaining any missing code attribution.

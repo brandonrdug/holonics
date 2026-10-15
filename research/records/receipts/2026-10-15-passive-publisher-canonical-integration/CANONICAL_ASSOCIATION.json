@@ -1,0 +1,57 @@
+{
+  "canonical_parent": "0155504e5006fef4beae06df2be7910906be3c55",
+  "source_paths": {
+    "crates/holonics/examples/athena_precision_stream.rs": "148be2f6690969e944ab110f5740777dadc1b7034388feb75044b2857672ca47",
+    "crates/holonics/examples/athena_precision_stream/field.rs": "709665185cc70dfc531204cf4967d03a4f0d1c1c98de5a29211c189d5b597aca",
+    "crates/holonics/src/hnn/reference.rs": "23c2b60d6ff1f754e99a6fca8bd157943a65fc2eddfc4fb989066362463b8b9c",
+    "crates/holonics/src/hnn/reference/consolidation.rs": "b9e1d4d71e952f4f0e69146e5455071d24d0e1e2bc3cf4e3b6c4a0e68563ef10",
+    "crates/holonics/src/hnn/reference/local_response.rs": "c90c7529477023ec0eb84c8f6537349a8d29e4724bd41bff822835286a2544ab",
+    "crates/holonics/src/hnn/reference/local_response/mode_extension.rs": "8be153c9f6f5eed06a645d429ad03b145c3a7a5edb80b2204d8fd0c51bf1b013",
+    "crates/holonics/src/hnn/reference/mode_birth.rs": "655a4dca91bdd1b8fc074bb8bf112d4d264274dfd026d048f156d2edd7f242b2",
+    "crates/holonics/src/hnn/word.rs": "74b0d446686d12030f739adc7c4d34dff994b3c3c2dfed6c1db5f84405cda674",
+    "crates/holonics/tests/reached_mode_construction.rs": "5ab3f14078fa76268a81abb70e7a4b19e05b1ee492d313d0a2100c26bb4239d6"
+  },
+  "complete_source_manifest_sha256": "e5122f9f548644e682abb0866ab7c8e494dab3af33ce98068ea560412c659504",
+  "complete_source_inputs": 493,
+  "runner_manifest_sha256": "37c3d422dd0c99f29814df294e26d7bb6d01e521f2b2f402690a904800530b0f",
+  "runner_inputs": 492,
+  "additional_prebound_unchanged_V39_test": {
+    "crates/holonics/src/hnn/receiving/face_enclosure_tests.rs": "b34f89dd1660ec529026460d33600d7f1526211dd3ea6b5e1f745cf1d65d7244"
+  },
+  "packet_INDEX_sha256": "0861386b5efbb50fb26169735afa2f5d3514a29a58cdddb41d02af17de71c647",
+  "validation_owner": "producer native-birth-v3 completed exact coherent union",
+  "new_validation_runs": false,
+  "actual_independent_V3_report_sha256": "60807d2ea61cead146733700817667179f64fe34d4e4634c9ce39e3e013ee7bc",
+  "current_consolidation_test_suffix_byte_identical": true,
+  "current_checked_codec_and_normalized_face_dependencies": [
+    "crates/holonics/src/hnn/constitution/consolidation.rs",
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs",
+    "crates/holonics/src/hnn/receiving.rs",
+    "crates/holonics/src/hnn/receiving/face_enclosure_tests.rs",
+    "crates/holonics/src/hnn/port.rs",
+    "crates/holonics/src/hnn/reference/construction.rs"
+  ],
+  "runtime_scope": "seven public native controls with actual same-width passive rest-mode publication, later native motion and full native cold continuation; CLI build and Gate77",
+  "CLI_runtime_scope": "enhanced warm-parity branch built, not executed in V3; saved8194 separate fork failed and V4 repair remains unrun",
+  "physical_scope": "original ordinary response prepared once, separate final-law native/resource/declaration/code/phase admission, one commit of ordinary or extended successor; known candidate before targets",
+  "record_original_private_draft_sha256": "c927dcf6a9764df56934794f620bde00cf65b3f04a1d90c8ce2a2439e4363c8a",
+  "record_public_sha256": "d175432ae4cf6f7d92c68e93818035ea872e4fc7a8cbdf582f62ed6d53be3860",
+  "record_qualifications": [
+    "first excitation may arise from retained source/carry before subsequent target, not isolated fresh packet cause",
+    "202bits is supplemental material declaration, not entire Field+material description",
+    "no theorem of all future/transient RAM",
+    "saved fork failure and unrun CLI repair explicit"
+  ],
+  "preservation": "index-only accepted source; all working co-owner edits protected; private source/output/checkpoint/binary custody retained",
+  "exclusions": [
+    "primary adoption",
+    "unrun V4 CLI repair",
+    "unknown constitutive inference or need-for-capacity proof",
+    "pumped/recorded/World/J transport",
+    "concurrent native canonical-rational or CUDA changes",
+    "useful output",
+    "whole-library/current dirty union",
+    "performance/default policy"
+  ],
+  "push_or_cleanup": false
+}

@@ -1,0 +1,17 @@
+{
+  "parent_pin": ".local/athena-live-capacity-13807/native-birth-v2",
+  "validated_native_manifest": "e0cf7d7b46fbc4b52bacb3130dbfaa0227520b1b5679b5a77f9e13c3be31e470",
+  "exact_dependency_overlays": {
+    "crates/holonics/src/hnn/receiving.rs": "bc2516b4892a9c8c1b6a0f50d0e874959feb54e2890f29b4e818c09a3158d421",
+    "crates/holonics/src/hnn/receiving/face_enclosure_tests.rs": "b34f89dd1660ec529026460d33600d7f1526211dd3ea6b5e1f745cf1d65d7244",
+    "crates/holonics/src/hnn/constitution/consolidation.rs": "8792ac4125d7bc733c7437abef27adfbcf6f47ff1e51d7565055f8adf1a923ee",
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs": "4e9cd713849bf9835475dc6f76d000d56f222ebbf94eac704e7ea660b4e919ad",
+    "crates/holonics/src/hnn/reference/consolidation.rs": "30b65695a4d63c191a4adc778ffd1bab165fdfe947ecac148b900215d28d5a4a"
+  },
+  "new_deltas": [
+    "bounded existing numerical prepare helper extraction preserving new consolidation controls",
+    "structural native mode motion report, no private payload report",
+    "existing warm parity now complete native cold decode/mount plus later current/carry/family and whole construction equality"
+  ],
+  "shared_source_writes": false
+}

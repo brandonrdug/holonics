@@ -132,6 +132,24 @@ impl Reference {
         LocalResponseReturn<crate::hnn::constitution::response::ConstitutiveResponseReading>,
         HnnError,
     > {
+        Ok(self
+            .prepare_local_response_consolidating_realized(resident, staged, law, arithmetic)?
+            .commit(audit))
+    }
+
+    pub(super) fn prepare_local_response_consolidating_realized<'r>(
+        &self,
+        resident: &'r mut Resident,
+        staged: StagedId,
+        law: &LocalResponseLaw,
+        arithmetic: &mut dyn crate::hnn::constitution::response::realization::LocalResponseArithmetic,
+    ) -> Result<
+        super::local_response::PreparedLocalResponsePublication<
+            'r,
+            crate::hnn::constitution::response::ConstitutiveResponseReading,
+        >,
+        HnnError,
+    > {
         let slot = resident
             .staged
             .get(&staged)
@@ -187,7 +205,7 @@ impl Reference {
                 Ok((next, reading))
             },
         )?;
-        Ok(prepared.commit(audit))
+        Ok(prepared)
     }
 }
 

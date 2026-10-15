@@ -1,0 +1,12 @@
+{
+  "accepted_private_source_pin": ".local/athena-live-capacity-13807/native-birth-v3",
+  "accepted_native_manifest": "e5122f9f548644e682abb0866ab7c8e494dab3af33ce98068ea560412c659504",
+  "accepted_v3_binary_sha256": "c47cd78c6df032906d5dc71352d46834c397c2de373dab55dfdb3c656cce2d1a",
+  "private_saved_fork": ".local/athena-live-capacity-13807/saved8194-mode-fork-v1",
+  "fork_log_sha256": "9db1480becf4c909164e92bf3e86fb4d42f8ca7aacd0ab36c1409f530d8b3714",
+  "original_checkpoint_sha256": "f40acefd4a326b2fe8f2593a4e5d3e56e1d82461918d0adcc9290379cdee9b27",
+  "private_payloads_published": false,
+  "primary_writes": false,
+  "unrun_repair_source_pin": ".local/athena-live-capacity-13807/native-birth-v4",
+  "unrun_repair_source_manifest": "dad4f31b508e16245e2471a1b2ec77094bbdcb998337ede0898930751ee452bc"
+}

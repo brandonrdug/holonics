@@ -1,0 +1,882 @@
+--- a/crates/holonics/examples/athena_precision_stream.rs
++++ b/crates/holonics/examples/athena_precision_stream.rs
+@@ -16,7 +16,7 @@
+ use holonics::hnn::port::{CompareReturn, ExecutionPort, Handle, MomentId, PendingId};
+ use holonics::hnn::receiving::ReceivingPhases;
+ use holonics::hnn::reference::{
+-    JointEmissionAcknowledgement, LocalResponseAudit, LocalResponseAuditRequest, Reference,
++    DeclarationReserve, ModeBirthOutcome, JointEmissionAcknowledgement, LocalResponseAudit, LocalResponseAuditRequest, Reference,
+     Resident,
+ };
+ use holonics::hnn::{
+@@ -664,6 +664,10 @@
+     };
+     let population = path_flag("--population")?.map(str::parse::<u64>).transpose()?.unwrap_or(1 << 16);
+     if population == 0 { return Err("the declared full-workload population must be positive".into()); }
++    let passive_mode_ring = path_flag("--passive-mode")?.map(str::parse::<usize>).transpose()?;
++    if passive_mode_ring.is_some() && (withhold || local_law.is_none()) {
++        return Err("an explicit passive-mode action requires actual native local learning".into());
++    }
+     let consolidate = args.iter().any(|s| s == "--consolidate");
+     let temporal_scores = args.iter().any(|s| s == "--temporal-scores");
+     let retain_material = args.iter().any(|s| s == "--retain-material-across-aeons");
+@@ -783,6 +787,17 @@
+     if evaluations.is_empty() != (evaluation_every == 0) {
+         return Err("evaluation requires both its positive cadence and actual source(s)".into());
+     }
++    // A declared one-mode structural action/resource, not a source codec or
++    // changed historical learning policy. Allocate before prospective targets.
++    let passive_candidate = passive_mode_ring.map(|ring| {
++        let candidate=declared_field::passive_candidate(&field,ring)?;
++        let declared=theta.clone().with_ring_resonator(&field,ring,candidate.clone())?;
++        let bits=u64::try_from(declared.describe_physics().len())?;
++        let reserve=DeclarationReserve::allocate(bits)?;
++        println!("physical_declaration_allocation ring={ring} bits={bits} allocated_bytes={} candidate_fixed_before_targets=true",reserve.allocated_bytes());
++        Ok::<_,Box<dyn std::error::Error>>((ring,candidate,reserve))
++    }).transpose()?;
++    let mut passive_candidate=passive_candidate;
+     let mut binding = source_binding(&streams);
+     if population != 1 << 16 { binding.push_str(&format!("population {population}\n")); }
+     if let Some(law) = &local_law {
+@@ -1054,6 +1069,24 @@
+                         LocalResponseAuditRequest::NotRequested
+                     };
+                     let publication = measured(unit, "respond_locally", || {
++                        if let Some((ring, material, reserve)) = &mut passive_candidate
++                            && resident.constitution().resonator(*ring).is_none()
++                        {
++                            // Eligibility reads only this actual issued return.
++                            // A zero port keeps ordinary learning alive.
++                            if let Ok(port)=reference.reached_mode_port(&resident,staged,*ring) {
++                                let candidate=reference.prepare_reached_mode(&resident,&port,material.clone())?;
++                                let published=reference.respond_locally_with_reached_mode_realized(
++                                    &mut resident,&candidate,law,consolidate,audit,reserve,arithmetic,
++                                )?;
++                                match &published.birth {
++                                    ModeBirthOutcome::Admitted(r)=>println!("physical_mode_birth unit={unit} ring={} added_coordinates={} declaration_bits={} retained_bits={} resident_bits={} code_admitted={} phase_admitted={} onset_work={} material_identity={:x} admission_ns={}",r.ring,r.added_state_coordinates,r.declaration_after_bits,r.retained_mutable_bits,r.complete_resident_bits,r.gate.code_certified,r.gate.phase_certified,r.onset_work,r.extended_material_identity,r.admission_ns),
++                                    ModeBirthOutcome::Held{gate,admission_ns,..}=>println!("physical_mode_held unit={unit} ring={ring} gate_read={} code_admitted={} phase_admitted={} admission_ns={admission_ns}",gate.is_some(),gate.as_ref().is_some_and(|g|g.code_certified),gate.as_ref().is_some_and(|g|g.phase_certified)),
++                                }
++                                return Ok(published.ordinary);
++                            }
++                            println!("physical_mode_ineligible unit={unit} ring={ring} actual_reached_port_admitted=false ordinary_learning=true");
++                        }
+                         if consolidate {
+                             reference.respond_locally_consolidating_realized(
+                                 &mut resident,
+@@ -1072,6 +1105,18 @@
+                             )
+                         }
+                     })?;
++                    if let Some((ring, _, _)) = &passive_candidate
++                        && resident.constitution().ring_resonator(*ring).is_some()
++                    {
++                        let carry=resident.carried().ok_or("physical publication lost native carry")?;
++                        let state=carry.change.resonators.get(*ring).and_then(Option::as_ref);
++                        let momentum=carry.resonator_momenta.get(*ring).and_then(Option::as_ref);
++                        let energy=holonics::hnn::word::PowerForm::read(&field,resident.constitution(),resident.current())?
++                            .resonator_power(&carry.change)?;
++                        println!("physical_mode_motion unit={unit} ring={ring} state_present={} nonzero_state={} nonzero_momentum={} positive_stored_energy={}",
++                            state.is_some(),state.is_some_and(|s|s.iter().flatten().any(|q|!q.is_zero())),
++                            momentum.is_some_and(|m|m.iter().any(|q|!q.is_zero())),energy>Rat::zero());
++                    }
+                     let tree_steps = u64::try_from(
+                         comparison
+                             .deposit
+@@ -1412,7 +1457,14 @@
+         }
+     }
+     if args.iter().any(|s| s == "--warm-parity") {
+-        let mut fork = resident.fork()?;
++        let complete = reference.continuing_construction(&resident, field.sources()[0])?;
++        let decoded = holonics::hnn::reference::ContinuingConstruction::from_text(&complete.to_text())?;
++        let mut fork = reference.mount_construction(
++            &field, &Current::at_rest(&field), Constitution::initial(&field, 1 << 40)?, &decoded,
++        )?;
++        if reference.continuing_construction(&fork, field.sources()[0])? != complete {
++            return Err("complete cold native construction equality failed".into());
++        }
+         let fork_moment = fork.moments().next().ok_or("fork lost source")?;
+         let live_moment = moment.as_ref().ok_or("source lost")?;
+         let live_pending = reference.refine(&mut resident, live_moment, &phases)?.0;
+@@ -1422,6 +1474,7 @@
+         let fork_family = reference.prepare_joint_stream_section(&fork, fork_pending, &entrance)?;
+         if live_family.family() != fork_family.family()
+             || resident.current() != fork.current()
++            || resident.carried() != fork.carried()
+             || resident.constitution() != fork.constitution()
+             || resident.moment(live_moment) != fork.moment(&fork_moment)
+         {
+@@ -1429,7 +1482,12 @@
+         }
+         reference.discard(&mut resident, Handle::Pending(live_pending))?;
+         reference.discard(&mut fork, Handle::Pending(fork_pending))?;
++        if reference.continuing_construction(&resident, field.sources()[0])?
++            != reference.continuing_construction(&fork, field.sources()[0])? {
++            return Err("complete later cold native construction equality failed".into());
++        }
+         println!("complete_warm_native_source_current_material_family_parity=PASS");
++        println!("complete_cold_construction_later_native_current_carry_family_parity=PASS");
+     }
+     if let Some((offsets, width)) = control {
+         pair_control(
+--- a/crates/holonics/examples/athena_precision_stream/field.rs
++++ b/crates/holonics/examples/athena_precision_stream/field.rs
+@@ -55,3 +55,21 @@
+     )
+     .expect("the measured native bit boundary")
+ }
++
++/// One explicitly known passive candidate at an existing physical port. This
++/// boundary declaration is fixed before any prospective target: the port's
++/// metric supplies C=Y I, while K and D are the ring's existing parametron law.
++/// It is neither unknown-mode inference nor a task answer/predictor.
++pub fn passive_candidate(field: &Field, ring: usize) -> Result<holonics::hnn::ring::ResonatorMaterial, holonics::hnn::HnnError> {
++    use holonics::hnn::ring::ResonatorMaterial;
++    use holonics::ratio::{Rat, linear::ExactRatMatrix};
++    use num_traits::Zero;
++    let port=field.rings().get(ring).ok_or(holonics::hnn::HnnError::Unadmitted {
++        reason: "an explicit mode candidate names an existing Field port",
++    })?;
++    let native=ResonatorMaterial::of_parametron(port.parametron(), &Rat::zero(), None)?;
++    ResonatorMaterial::new(
++        ExactRatMatrix::identity(port.width())?.scaled(port.admittance()),
++        native.forms().1.clone(), native.forms().2.clone(), None,
++    )
++}
+--- a/crates/holonics/src/hnn/reference.rs
++++ b/crates/holonics/src/hnn/reference.rs
+@@ -8010,7 +8010,7 @@
+ pub use mode_birth::{ReachedModeClosure, ReachedModePort};
+ pub use folding::BoundaryContinuation;
+ pub use consolidation::ConsolidationContact;
+-pub use local_response::{LocalResponseAudit, LocalResponseAuditRequest, LocalResponseAuditWork, LocalResponseReturn};
++pub use local_response::{DeclarationReserve, ModeBirthGate, ModeBirthOutcome, ModeBirthReceipt, ModeBirthReturn, LocalResponseAudit, LocalResponseAuditRequest, LocalResponseAuditWork, LocalResponseReturn};
+ pub use local_response::{AeonReturnOf, ObservedCloseAeonReturn};
+ pub(crate) use local_response::NativeHeldContext;
+ mod precision;
+--- a/crates/holonics/src/hnn/reference/consolidation.rs
++++ b/crates/holonics/src/hnn/reference/consolidation.rs
+@@ -130,6 +130,24 @@
+         arithmetic: &mut dyn crate::hnn::constitution::response::realization::LocalResponseArithmetic,
+     ) -> Result<
+         LocalResponseReturn<crate::hnn::constitution::response::ConstitutiveResponseReading>,
++        HnnError,
++    > {
++        Ok(self
++            .prepare_local_response_consolidating_realized(resident, staged, law, arithmetic)?
++            .commit(audit))
++    }
++
++    pub(super) fn prepare_local_response_consolidating_realized<'r>(
++        &self,
++        resident: &'r mut Resident,
++        staged: StagedId,
++        law: &LocalResponseLaw,
++        arithmetic: &mut dyn crate::hnn::constitution::response::realization::LocalResponseArithmetic,
++    ) -> Result<
++        super::local_response::PreparedLocalResponsePublication<
++            'r,
++            crate::hnn::constitution::response::ConstitutiveResponseReading,
++        >,
+         HnnError,
+     > {
+         let slot = resident
+@@ -187,7 +205,7 @@
+                 Ok((next, reading))
+             },
+         )?;
+-        Ok(prepared.commit(audit))
++        Ok(prepared)
+     }
+ }
+ 
+--- a/crates/holonics/src/hnn/reference/local_response.rs
++++ b/crates/holonics/src/hnn/reference/local_response.rs
+@@ -3,6 +3,11 @@
+ //! A successor is formed only from the resident's own issued comparison and held current.
+ //! A same-target observation after publication is a diagnostic, not producing joint-move
+ //! evidence. Failure of that observation cannot undo or authorize a second material response.
++
++mod mode_extension;
++pub use mode_extension::{
++    DeclarationReserve, ModeBirthGate, ModeBirthOutcome, ModeBirthReceipt, ModeBirthReturn,
++};
+ 
+ use super::*;
+ 
+@@ -53,18 +58,42 @@
+         LocalResponseReturn<crate::hnn::constitution::response::ConstitutiveResponseReading>,
+         HnnError,
+     > {
++        Ok(self
++            .prepare_local_response_realized(resident, staged, law, arithmetic)?
++            .commit(audit))
++    }
++
++    pub(super) fn prepare_local_response_realized<'r>(
++        &self,
++        resident: &'r mut Resident,
++        staged: StagedId,
++        law: &crate::hnn::constitution::response::LocalResponseLaw,
++        arithmetic: &mut dyn crate::hnn::constitution::response::realization::LocalResponseArithmetic,
++    ) -> Result<
++        PreparedLocalResponsePublication<
++            'r,
++            crate::hnn::constitution::response::ConstitutiveResponseReading,
++        >,
++        HnnError,
++    > {
+         let prepared = PreparedLocalResponsePublication::prepare_with(
+             resident,
+             staged,
+             |theta, deposit, retained, _issuer, held| {
+-                let (next, reading) = theta.respond_locally_realized(deposit, retained, held, law, None, arithmetic)?;
++                let (next, reading) = theta
++                    .respond_locally_realized(deposit, retained, held, law, None, arithmetic)?;
+                 receiving_mesh_admission::admit(
+-                    held.field(), theta, &next, deposit, retained, &reading,
++                    held.field(),
++                    theta,
++                    &next,
++                    deposit,
++                    retained,
++                    &reading,
+                 )?;
+                 Ok((next, reading))
+             },
+         )?;
+-        Ok(prepared.commit(audit))
++        Ok(prepared)
+     }
+ 
+     /// Close the ordinary physical aeon while retaining any missing code attribution.
+--- /dev/null
++++ b/crates/holonics/src/hnn/reference/local_response/mode_extension.rs
+@@ -0,0 +1,372 @@
++//! One separately certified finite passive extension AFTER the original native
++//! response has selected its ordinary successor. One staged comparison, one commit.
++//! Old-law response evidence is never relabelled as a new-law joint witness.
++
++use super::*;
++use crate::hnn::reference::{ArrivedRatio, ReachedModeClosure};
++use crate::ratio::linear::inertia::inertia;
++
++/// Actual packed storage reserved at the exterior for the complete contemporary
++/// physics declaration. The total code is checked, not a repeatedly free delta.
++#[derive(Debug)]
++pub struct DeclarationReserve {
++    bits: u64,
++    packed: Vec<u8>,
++    used: u64,
++}
++
++impl DeclarationReserve {
++    pub fn allocate(bits: u64) -> Result<Self, HnnError> {
++        let bytes = usize::try_from(bits.checked_add(7).ok_or(HnnError::CountOverflow)? / 8)
++            .map_err(|_| HnnError::CountOverflow)?;
++        let mut packed = Vec::new();
++        packed
++            .try_reserve_exact(bytes)
++            .map_err(|_| HnnError::Unadmitted {
++                reason: "the declared physical description reserve is actually allocated",
++            })?;
++        packed.resize(bytes, 0);
++        Ok(Self {
++            bits,
++            packed,
++            used: 0,
++        })
++    }
++    pub fn capacity_bits(&self) -> u64 {
++        self.bits
++    }
++    pub fn allocated_bytes(&self) -> usize {
++        self.packed.len()
++    }
++    pub fn used_bits(&self) -> u64 {
++        self.used
++    }
++    fn publish(&mut self, code: &[bool]) {
++        self.packed.fill(0);
++        for (i, &bit) in code.iter().enumerate() {
++            if bit {
++                self.packed[i / 8] |= 1 << (i % 8);
++            }
++        }
++        self.used = code.len() as u64;
++    }
++}
++
++/// Both full native readings remain available as the receiver's series, with
++/// their own phase frames. The booleans are decisions, not collapsed scores.
++#[derive(Clone, Debug)]
++pub struct ModeBirthGate {
++    pub ordinary: ArrivedReading,
++    pub extended: ArrivedReading,
++    pub code_certified: bool,
++    pub phase_certified: bool,
++    pub reading_identity: bool,
++}
++
++#[derive(Debug)]
++pub struct ModeBirthReceipt {
++    pub ring: usize,
++    pub added_state_coordinates: usize,
++    pub observable_dimension: usize,
++    pub ordinary_commit: u64,
++    pub published_commit: u64,
++    /// Point/old-state embedding work; never a uniform bound on new axes.
++    pub onset_work: Rat,
++    pub new_amplitude_scope: Option<Rat>,
++    pub ordinary_material_identity: u128,
++    pub extended_material_identity: u128,
++    pub declaration_before_bits: u64,
++    pub declaration_after_bits: u64,
++    pub declaration_capacity_bits: u64,
++    pub retained_mutable_bits: u64,
++    pub mutable_budget: u64,
++    pub complete_resident_bits: u64,
++    pub controller_budget: u64,
++    pub gate: ModeBirthGate,
++    pub admission_ns: u128,
++}
++
++#[derive(Debug)]
++pub enum ModeBirthOutcome {
++    Admitted(ModeBirthReceipt),
++    Held {
++        ring: usize,
++        reason: HnnError,
++        gate: Option<ModeBirthGate>,
++        admission_ns: u128,
++    },
++}
++
++#[derive(Debug)]
++pub struct ModeBirthReturn<R> {
++    /// The original response witness remains scoped to the original law/factor.
++    pub ordinary: LocalResponseReturn<R>,
++    pub birth: ModeBirthOutcome,
++}
++
++fn absent(carry: &ReceptionCarry, ring: usize) -> bool {
++    carry.change.resonators.get(ring) == Some(&None)
++        && carry.change.resonator_phases.get(ring) == Some(&None)
++        && carry.resonator_momenta.get(ring) == Some(&None)
++}
++
++fn same_code_reading(a: &ArrivedReading, b: &ArrivedReading) -> bool {
++    // The extension constructor changes no tree/population/source/target law.
++    // Gauge identity therefore fixes the SAME retained population code algebra.
++    match (&a.ratio, &b.ratio) {
++        (ArrivedRatio::Categorical(a), ArrivedRatio::Categorical(b)) => {
++            crate::hnn::word::continuation::reading_identity(a, b)
++        }
++        _ => false,
++    }
++}
++
++impl<'r, R> PreparedLocalResponsePublication<'r, R> {
++    fn extend_mode(
++        mut self,
++        reference: &Reference,
++        candidate: &ReachedModeClosure,
++        reserve: &DeclarationReserve,
++    ) -> Result<(Self, ModeBirthOutcome, Option<Vec<bool>>), HnnError> {
++        // Issuance failures refuse the whole request before publication. A valid
++        // request's structural/finite/resource refusal keeps ordinary learning.
++        self.owner.admit_exact_current()?;
++        candidate.port().admits(self.owner)?;
++        if candidate.port().staged() != self.staged {
++            return Err(HnnError::Unadmitted {
++                reason: "a mode action consumes its own original staged comparison",
++            });
++        }
++        let ring = candidate.port().ring();
++        let locus = Locus::Resonator(ring);
++        let start = Instant::now();
++        let mut gate = None;
++        let attempt = (|| {
++            let refuse = |reason| HnnError::Unadmitted { reason };
++            let field = &self.owner.field;
++            let material = candidate.candidate();
++            if self.next.ring_resonator(ring).is_some()
++                || self.next.released().contains(&locus)
++                || !self.owner.retention().contains(&locus)
++                || material.width() != field.ring(ring).width()
++                || material.pump().is_some()
++                || material.saturation().is_some()
++            {
++                return Err(refuse(
++                    "the first mode action is an absent retained same-width unpumped unsaturated native load",
++                ));
++            }
++            if inertia(&crate::hnn::contact::symmetric(material.forms().1)?).negative != 0 {
++                return Err(refuse(
++                    "the explicit native mode is certified passive by exact stiffness inertia",
++                ));
++            }
++            let carry = self.owner.carried.as_ref().ok_or_else(|| {
++                refuse("the bounded mode action continues a genuine native carried point")
++            })?;
++            if !absent(carry, ring)
++                || self.owner.constitution.clock(locus) != 0
++                || self
++                    .owner
++                    .constitution
++                    .carried_remainders()
++                    .iter()
++                    .any(|(l, _, _, _)| *l == locus)
++            {
++                return Err(refuse(
++                    "new state, momentum, phase and carried material are genuinely absent",
++                ));
++            }
++            let arrived = self.owner.arrived.as_ref().ok_or_else(|| {
++                refuse("the mode action keeps its original actual arrived comparison")
++            })?;
++            if arrived.recorded.is_some() || arrived.comparison.is_paired() {
++                return Err(refuse(
++                    "the first mode action admits an ordinary unrecorded categorical comparison",
++                ));
++            }
++            if let WordOpening::Received { carry, absorption } = &arrived.opening
++                && (!absent(carry, ring) || *absorption != Absorption::Nothing)
++            {
++                return Err(refuse(
++                    "the original issued passage has a genuinely absent candidate interior at its own clock",
++                ));
++            }
++            let before_code = self.next.describe_physics();
++            let next = self
++                .next
++                .clone()
++                .with_ring_resonator(field, ring, material.clone())?;
++            let declaration = next.describe_physics();
++            let declaration_bits =
++                u64::try_from(declaration.len()).map_err(|_| HnnError::CountOverflow)?;
++            if declaration_bits > reserve.bits {
++                return Err(refuse(
++                    "the complete exact physical declaration exceeds its actual reserved allocation",
++                ));
++            }
++            let retained = self.owner.retention();
++            let mutable = next.bits_within(&retained);
++            if mutable > next.budget() {
++                return Err(HnnError::ConstitutionBudget {
++                    bits: mutable,
++                    budget: next.budget(),
++                    commit: next.commit(),
++                    loci: vec![locus],
++                });
++            }
++            let before_form = PowerForm::read(field, &self.next, &self.owner.current)?;
++            let after_form = PowerForm::read(field, &next, &self.owner.current)?;
++            let onset_work = before_form.deposition_work(&after_form, &carry.change)?;
++            if !onset_work.is_zero() {
++                return Err(refuse(
++                    "the newly absent native mode adds exactly zero storage at publication",
++                ));
++            }
++            // Recompute actual final-law physical/clock/operand scopes. No old
++            // amplitude or uniform storage statement is transported to new axes.
++            field.holarchy(&next)?;
++            after_form.opening(field, carry)?;
++            let mut final_charts = self.charts.clone();
++            let operands =
++                Operands::at_cut_charted(field, &next, &self.owner.current, &mut final_charts)?;
++            let new_amplitude_scope = next.amplitude()?;
++
++            // Independent complete reads of the SAME original issued passage.
++            // They mint no teacher, gradient or second staged comparison.
++            let mut ordinary_charts = self.charts.clone();
++            let ordinary = arrived.reread(field, &self.next, &mut ordinary_charts)?;
++            let extended = arrived.reread(field, &next, &mut final_charts)?;
++            let identity = same_code_reading(&ordinary.reading, &extended.reading);
++            let code_ok = extended.reading.code.upper <= ordinary.reading.code.lower || identity;
++            let phase_ok = extended.reading.ratio.excess() <= ordinary.reading.ratio.excess();
++            let decision = ModeBirthGate {
++                ordinary: ordinary.reading.clone(),
++                extended: extended.reading.clone(),
++                code_certified: code_ok,
++                phase_certified: phase_ok,
++                reading_identity: identity,
++            };
++            gate = Some(decision.clone());
++            if !code_ok || !phase_ok {
++                return Err(refuse(
++                    "the final-law code and complete phase excess are not both certified no worse",
++                ));
++            }
++            let mut tally = self.tally.clone();
++            tally.read(&operands.charts());
++            tally.read(&ordinary.readings);
++            tally.read(&extended.readings);
++            let slot = self
++                .owner
++                .staged
++                .get(&self.staged)
++                .expect("prepared staged comparison");
++            let consumed = slot
++                .deposit
++                .bits()
++                .checked_add(
++                    slot.consolidation
++                        .as_ref()
++                        .map_or(0, consolidation::ConsolidationWitness::bits),
++                )
++                .ok_or(HnnError::CountOverflow)?;
++            let base = self
++                .owner
++                .state_bits()
++                .checked_sub(self.owner.constitution.exact_bits())
++                .and_then(|v| v.checked_sub(self.owner.charts.bits()))
++                .and_then(|v| v.checked_sub(consumed))
++                .ok_or(HnnError::CountOverflow)?;
++            let state_bits = base
++                .checked_add(next.exact_bits())
++                .and_then(|v| v.checked_add(final_charts.bits()))
++                .ok_or(HnnError::CountOverflow)?;
++            if state_bits > reference.budget {
++                return Err(refuse(
++                    "the complete native current, carry, material and final charts fit the declared controller capacity",
++                ));
++            }
++            let mut ledger = self.before_ledger.clone();
++            ledger.deposit(extended.reading.code.clone())?;
++            let receipt = ModeBirthReceipt {
++                ring,
++                added_state_coordinates: material
++                    .width()
++                    .checked_mul(2)
++                    .ok_or(HnnError::CountOverflow)?,
++                observable_dimension: candidate.closure().dimension(),
++                ordinary_commit: self.next.commit(),
++                published_commit: next.commit(),
++                onset_work,
++                new_amplitude_scope,
++                ordinary_material_identity: self.next.material_identity(),
++                extended_material_identity: next.material_identity(),
++                declaration_before_bits: u64::try_from(before_code.len())
++                    .map_err(|_| HnnError::CountOverflow)?,
++                declaration_after_bits: declaration_bits,
++                declaration_capacity_bits: reserve.bits,
++                retained_mutable_bits: mutable,
++                mutable_budget: next.budget(),
++                complete_resident_bits: state_bits,
++                controller_budget: reference.budget,
++                gate: decision,
++                admission_ns: start.elapsed().as_nanos(),
++            };
++            Ok((next, final_charts, tally, ledger, declaration, receipt))
++        })();
++        match attempt {
++            Ok((next, charts, tally, ledger, declaration, receipt)) => {
++                self.next = next;
++                self.charts = charts;
++                self.tally = tally;
++                self.missing_ledger = ledger;
++                self.deposited += start.elapsed();
++                Ok((self, ModeBirthOutcome::Admitted(receipt), Some(declaration)))
++            }
++            Err(reason) => Ok((
++                self,
++                ModeBirthOutcome::Held {
++                    ring,
++                    reason,
++                    gate,
++                    admission_ns: start.elapsed().as_nanos(),
++                },
++                None,
++            )),
++        }
++    }
++}
++
++impl Reference {
++    /// Same original native response and optional confidence policy, followed
++    /// by one separately admitted passive mode action. A held extension commits
++    /// EXACTLY the ordinary prepared successor and consumes the comparison once.
++    pub fn respond_locally_with_reached_mode_realized(
++        &self,
++        resident: &mut Resident,
++        candidate: &ReachedModeClosure,
++        law: &crate::hnn::constitution::response::LocalResponseLaw,
++        consolidate: bool,
++        audit: LocalResponseAuditRequest,
++        reserve: &mut DeclarationReserve,
++        arithmetic: &mut dyn crate::hnn::constitution::response::realization::LocalResponseArithmetic,
++    ) -> Result<
++        ModeBirthReturn<crate::hnn::constitution::response::ConstitutiveResponseReading>,
++        HnnError,
++    > {
++        candidate.port().admits(resident)?;
++        let staged = candidate.port().staged();
++        let prepared = if consolidate {
++            self.prepare_local_response_consolidating_realized(resident, staged, law, arithmetic)?
++        } else {
++            self.prepare_local_response_realized(resident, staged, law, arithmetic)?
++        };
++        let (prepared, birth, declaration) = prepared.extend_mode(self, candidate, reserve)?;
++        let ordinary = prepared.commit(audit);
++        if let Some(code) = declaration {
++            reserve.publish(&code);
++        }
++        Ok(ModeBirthReturn { ordinary, birth })
++    }
++}
+--- a/crates/holonics/src/hnn/reference/mode_birth.rs
++++ b/crates/holonics/src/hnn/reference/mode_birth.rs
+@@ -36,6 +36,7 @@
+ }
+ 
+ impl ReachedModePort {
++    pub(in crate::hnn::reference) fn staged(&self) -> StagedId { self.staged }
+     pub fn ring(&self) -> usize {
+         self.ring
+     }
+@@ -46,7 +47,7 @@
+         &self.covector
+     }
+ 
+-    fn admits(&self, resident: &Resident) -> Result<(), HnnError> {
++    pub(in crate::hnn::reference) fn admits(&self, resident: &Resident) -> Result<(), HnnError> {
+         if resident.issuer.occurrence() != self.occurrence
+             || resident.constitution.commit() != self.commit
+         {
+--- a/crates/holonics/src/hnn/word.rs
++++ b/crates/holonics/src/hnn/word.rs
+@@ -1421,6 +1421,12 @@
+                         + new.quartic_energy(&state[0])?
+                         - old.quartic_energy(&state[0])?;
+                 }
++                // A genuinely absent interior opens at rest on the existing
++                // clock (Word::on_change). Its new quadratic/quartic storage
++                // is zero at every pump phase. The structural publisher must
++                // separately admit candidate identity, absent momentum,
++                // resources, and the changed coupled law before publication.
++                (None, Some(_), None, None) => {}
+                 (None, None, None, _) | (Some(_), Some(_), None, _) => {}
+                 (a, b, _, _) if a == b => {}
+                 _ => {
+--- a/crates/holonics/tests/reached_mode_construction.rs
++++ b/crates/holonics/tests/reached_mode_construction.rs
+@@ -13,9 +13,9 @@
+ use holonics::hnn::receiving::ReceivingPhases;
+ use holonics::hnn::reference::{ContinuingConstruction, Reference, Resident};
+ use holonics::hnn::ring::{ResonatorMaterial, ResonatorOperands, ResonatorRemainders};
++use holonics::hnn::word::PowerForm;
+ use holonics::hnn::{Constitution, Current, Encoded, Field};
+ use holonics::ratio::Rat;
+-use holonics::ratio::linear::ExactRatMatrix;
+ use num_traits::{One, Zero};
+ 
+ const BUDGET: u64 = 1 << 40;
+@@ -35,7 +35,11 @@
+         let r = reference.return_section(resident, pending, actual).unwrap();
+         if r.arrival.as_ref().is_some_and(|r| r.forward.carry_out) {
+             let family = resident.admitted().to_vec();
+-            reference.close_aeon(resident, &family).unwrap();
++            if resident.ledger().complete_balance().is_some() {
++                reference.close_aeon(resident, &family).unwrap();
++            } else {
++                reference.close_aeon_observed(resident, &family).unwrap();
++            }
+         }
+         assert!(r.refusal.is_none());
+         if r.complete() {
+@@ -59,7 +63,11 @@
+         moment = Some(id);
+         if r.forward.carry_out {
+             let family = resident.admitted().to_vec();
+-            reference.close_aeon(resident, &family).unwrap();
++            if resident.ledger().complete_balance().is_some() {
++                reference.close_aeon(resident, &family).unwrap();
++            } else {
++                reference.close_aeon_observed(resident, &family).unwrap();
++            }
+         }
+     }
+     moment.unwrap()
+@@ -80,18 +88,7 @@
+ // Capacity uses the existing port's metric; stiffness is the existing native
+ // ring parametron's. This is not a rule that infers candidate C/K/D from a target.
+ fn known_material(field: &Field, ring: usize) -> ResonatorMaterial {
+-    let native =
+-        ResonatorMaterial::of_parametron(field.ring(ring).parametron(), &Rat::zero(), None)
+-            .unwrap();
+-    ResonatorMaterial::new(
+-        ExactRatMatrix::identity(field.ring(ring).width())
+-            .unwrap()
+-            .scaled(field.ring(ring).admittance()),
+-        native.forms().1.clone(),
+-        native.forms().2.clone(),
+-        None,
+-    )
+-    .unwrap()
++    consumer::passive_candidate(field, ring).unwrap()
+ }
+ 
+ fn setup(
+@@ -185,6 +182,41 @@
+             .iter()
+             .any(|x| !x.is_zero())
+     );
++}
++
++#[test]
++fn a_genuinely_absent_mode_adds_zero_point_energy_but_changes_its_next_driven_tick() {
++    let (reference, field, _, mut resident, entrance, phases, moment) = setup(false);
++    let (staged, _) = stage(
++        &reference, &mut resident, &field, &entrance, &phases, moment,
++        &public_bits()[8..12],
++    );
++    reference.deposit(&mut resident, staged).unwrap();
++    let carry = resident.carried().unwrap();
++    assert!(carry.change.resonators[0].is_none());
++    assert!(carry.change.resonator_phases[0].is_none());
++    assert!(carry.resonator_momenta[0].is_none());
++    let declared = known_material(&field, 0);
++    let next = resident.constitution().clone()
++        .with_ring_resonator(&field, 0, declared.clone()).unwrap();
++    let before = PowerForm::read(&field, resident.constitution(), resident.current()).unwrap();
++    let after = PowerForm::read(&field, &next, resident.current()).unwrap();
++    assert_eq!(before.deposition_work(&after, &carry.change).unwrap(), Rat::zero());
++
++    // The existing exact native law, not a forecast/teacher: rest energy is
++    // not transport equality. Use one state axis to expose the port law's
++    // general difference, without selecting a candidate to force an output.
++    let n = declared.width();
++    let zero = vec![Rat::zero(); n];
++    let mut drive = zero.clone();
++    drive[0] = Rat::one();
++    let operands = ResonatorOperands::at_cut(
++        0, &declared, field.ring(0).admittance(), field.step(), None,
++    ).unwrap();
++    let tick = operands.step(carry.ticks, &drive, [&zero, &zero],
++        &ResonatorRemainders::default(), None).unwrap();
++    assert_ne!(tick.output, drive);
++    assert!(tick.state.iter().flatten().any(|x| !x.is_zero()));
+ }
+ 
+ #[test]
+@@ -385,3 +417,119 @@
+         *saved.state()
+     );
+ }
++
++fn train_three() -> (Reference, Field, Resident, DrivenEntrance, ReceivingPhases, MomentId) {
++    let (reference, field, _, mut resident, entrance, phases, moment) = setup(false);
++    for actual in public_bits()[8..20].chunks(4) {
++        let (staged, _) = stage(&reference, &mut resident, &field, &entrance, &phases, moment, actual);
++        reference.deposit(&mut resident, staged).unwrap();
++    }
++    (reference, field, resident, entrance, phases, moment)
++}
++
++#[test]
++fn refused_declaration_allocation_publishes_exactly_the_original_response() {
++    use holonics::hnn::reference::{DeclarationReserve, LocalResponseAuditRequest, ModeBirthOutcome};
++    use holonics::hnn::constitution::response::{LocalResponseLaw, realization::HostLocalResponseArithmetic};
++    let (reference, field, mut a, entrance, phases, am) = train_three();
++    let (_, _, mut b, _, _, bm) = train_three();
++    let actual = &public_bits()[20..24];
++    let (sa, _) = stage(&reference, &mut a, &field, &entrance, &phases, am, actual);
++    let (sb, _) = stage(&reference, &mut b, &field, &entrance, &phases, bm, actual);
++    let port = reference.reached_mode_port(&a, sa, 0).unwrap();
++    let candidate = reference.prepare_reached_mode(&a, &port, known_material(&field, 0)).unwrap();
++    let law = LocalResponseLaw::new(Rat::one(), Rat::one()).unwrap();
++    let mut reserve = DeclarationReserve::allocate(0).unwrap();
++    let a_return = reference.respond_locally_with_reached_mode_realized(
++        &mut a, &candidate, &law, false, LocalResponseAuditRequest::NotRequested,
++        &mut reserve, &mut HostLocalResponseArithmetic,
++    ).unwrap();
++    let b_return = reference.respond_locally(&mut b, sb, &law, LocalResponseAuditRequest::NotRequested).unwrap();
++    assert!(matches!(a_return.birth, ModeBirthOutcome::Held { .. }));
++    assert_eq!(a_return.ordinary.response, b_return.response);
++    assert_eq!(a.constitution(), b.constitution());
++    assert_eq!(a.current(), b.current());
++    assert_eq!(a.carried(), b.carried());
++    assert_eq!(reserve.used_bits(), 0);
++    assert!(a.constitution().ring_resonator(0).is_none());
++}
++
++#[test]
++#[ignore = "bounded physical publication and later native/cold dynamics measurement; execute explicitly"]
++fn actual_passive_growth_excites_new_motion_and_keeps_the_complete_cold_future() {
++    use holonics::hnn::reference::{DeclarationReserve, LocalResponseAuditRequest, ModeBirthOutcome};
++    use holonics::hnn::constitution::response::{LocalResponseLaw, realization::HostLocalResponseArithmetic};
++    let (reference, field, mut live, entrance, phases, moment) = train_three();
++    // This one candidate and its exact declaration allocation are fixed BEFORE
++    // any of the prospective actual targets below. No mode/parameter search.
++    let material = known_material(&field, 0);
++    let declared = live.constitution().clone().with_ring_resonator(&field, 0, material.clone()).unwrap();
++    let allocated = u64::try_from(declared.describe_physics().len()).unwrap();
++    let mut reserve = DeclarationReserve::allocate(allocated).unwrap();
++    let law = LocalResponseLaw::new(Rat::one(), Rat::one()).unwrap();
++    let bytes = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/THE_MACHINE.md"));
++    let raw: Vec<usize> = bytes[..8].iter().flat_map(|b|(0..8).rev().map(move |k|usize::from((b>>k)&1))).collect();
++    let mut born_at = None;
++    for at in (20..raw.len()-4).step_by(4) {
++        let (staged, _) = stage(&reference, &mut live, &field, &entrance, &phases, moment, &raw[at..at+4]);
++        let Ok(port) = reference.reached_mode_port(&live, staged, 0) else {
++            reference.respond_locally(&mut live, staged, &law, LocalResponseAuditRequest::NotRequested).unwrap();
++            println!("actual_mode_ineligible offset={at} ordinary_learning=true");
++            continue;
++        };
++        let candidate = reference.prepare_reached_mode(&live, &port, material.clone()).unwrap();
++        let source = live.moment(&moment).unwrap().clone();
++        let current = live.current().clone();
++        let carry = live.carried().cloned();
++        let result = reference.respond_locally_with_reached_mode_realized(
++            &mut live, &candidate, &law, false, LocalResponseAuditRequest::NotRequested,
++            &mut reserve, &mut HostLocalResponseArithmetic,
++        ).unwrap();
++        assert_eq!(live.moment(&moment).unwrap(), &source);
++        assert_eq!(live.current(), &current);
++        assert_eq!(live.carried(), carry.as_ref());
++        match result.birth {
++            ModeBirthOutcome::Admitted(receipt) => {
++                assert!(receipt.gate.code_certified && receipt.gate.phase_certified);
++                assert!(receipt.onset_work.is_zero());
++                assert_eq!(receipt.declaration_after_bits, reserve.used_bits());
++                assert!(receipt.retained_mutable_bits <= receipt.mutable_budget);
++                assert!(receipt.complete_resident_bits <= receipt.controller_budget);
++                born_at = Some(at);
++                println!("actual_mode_birth offset={at} dimensions={} declaration_bits={} code_admitted=true phase_admitted=true onset_work=0", receipt.added_state_coordinates, receipt.declaration_after_bits);
++                break;
++            }
++            ModeBirthOutcome::Held { gate, reason, .. } => {
++                println!("actual_mode_held offset={at} finite_gate_read={} reason={reason:?} gate={gate:?}", gate.is_some());
++                assert!(live.constitution().ring_resonator(0).is_none());
++            }
++        }
++    }
++    let born_at = born_at.expect("this bounded measurement must report an actual birth, not a pending construction");
++    let saved = reference.continuing_construction(&live, 0).unwrap();
++    let decoded = ContinuingConstruction::from_text(&saved.to_text()).unwrap();
++    let mut cold = reference.mount_construction(
++        &field, &Current::at_rest(&field), Constitution::initial(&field, BUDGET).unwrap(), &decoded,
++    ).unwrap();
++    assert_eq!(reference.continuing_construction(&cold, 0).unwrap(), saved);
++    let cm = cold.moments().next().unwrap();
++    let actual = packet(&field, &entrance, &raw[born_at+4..born_at+8]);
++    let (pa, ar) = reference.refine(&mut live, &moment, &phases).unwrap();
++    let (pb, br) = reference.refine(&mut cold, &cm, &phases).unwrap();
++    assert_eq!(ar.forward, br.forward);
++    let moving = live.carried().unwrap();
++    assert!(moving.change.resonators[0].as_ref().unwrap().iter().flatten().any(|x|!x.is_zero()));
++    let power = PowerForm::read(&field, live.constitution(), live.current()).unwrap()
++        .resonator_power(&moving.change).unwrap();
++    assert!(power > Rat::zero());
++    actual_return(&reference, &mut live, pa, &actual);
++    actual_return(&reference, &mut cold, pb, &actual);
++    let (sa, ac) = reference.compare(&mut live, pa, &actual).unwrap();
++    let (sb, bc) = reference.compare(&mut cold, pb, &actual).unwrap();
++    assert_eq!(ac.forward, bc.forward);
++    assert_eq!(ac.deposit, bc.deposit);
++    reference.respond_locally(&mut live, sa, &law, LocalResponseAuditRequest::NotRequested).unwrap();
++    reference.respond_locally(&mut cold, sb, &law, LocalResponseAuditRequest::NotRequested).unwrap();
++    assert_eq!(reference.continuing_construction(&live, 0).unwrap(), reference.continuing_construction(&cold, 0).unwrap());
++    println!("actual_mode_excited nonzero_state=true positive_energy=true complete_later_cold_equal=true");
++}

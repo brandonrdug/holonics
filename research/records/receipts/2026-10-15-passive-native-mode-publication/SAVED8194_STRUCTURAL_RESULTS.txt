@@ -1,0 +1,22 @@
+physical_declaration_allocation ring=0 bits=202 allocated_bytes=26 candidate_fixed_before_targets=true
+physical_mode_ineligible unit=8195 ring=0 actual_reached_port_admitted=false ordinary_learning=true
+checkpoint_complete unit=8195 stream=2 stream_sections=3 native_state=true pending_or_staged=false
+physical_mode_ineligible unit=8196 ring=0 actual_reached_port_admitted=false ordinary_learning=true
+checkpoint_complete unit=8196 stream=2 stream_sections=4 native_state=true pending_or_staged=false
+physical_mode_ineligible unit=8197 ring=0 actual_reached_port_admitted=false ordinary_learning=true
+checkpoint_complete unit=8197 stream=2 stream_sections=5 native_state=true pending_or_staged=false
+physical_mode_ineligible unit=8198 ring=0 actual_reached_port_admitted=false ordinary_learning=true
+checkpoint_complete unit=8198 stream=2 stream_sections=6 native_state=true pending_or_staged=false
+physical_mode_ineligible unit=8199 ring=0 actual_reached_port_admitted=false ordinary_learning=true
+checkpoint_complete unit=8199 stream=2 stream_sections=7 native_state=true pending_or_staged=false
+physical_mode_ineligible unit=8200 ring=0 actual_reached_port_admitted=false ordinary_learning=true
+checkpoint_complete unit=8200 stream=2 stream_sections=8 native_state=true pending_or_staged=false
+physical_mode_ineligible unit=8201 ring=0 actual_reached_port_admitted=false ordinary_learning=true
+checkpoint_complete unit=8201 stream=2 stream_sections=9 native_state=true pending_or_staged=false
+physical_mode_ineligible unit=8202 ring=0 actual_reached_port_admitted=false ordinary_learning=true
+checkpoint_complete unit=8202 stream=2 stream_sections=10 native_state=true pending_or_staged=false
+physical_mode_ineligible unit=8203 ring=0 actual_reached_port_admitted=false ordinary_learning=true
+checkpoint_complete unit=8203 stream=2 stream_sections=11 native_state=true pending_or_staged=false
+physical_mode_ineligible unit=8204 ring=0 actual_reached_port_admitted=false ordinary_learning=true
+checkpoint_complete unit=8204 stream=2 stream_sections=12 native_state=true pending_or_staged=false
+declared_boundary_stop complete_sections=8204 recoverable_checkpoint=true

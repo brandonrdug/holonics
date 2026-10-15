@@ -1,0 +1,18 @@
+{
+  "source_manifest_sha256": "8b3963b1db9566db61475e520c4b086e6fa7a2d95fb88ab82c7893a42f2e09b8",
+  "source_unchanged": true,
+  "exit": 101,
+  "failure": "unit failed: seven_explicit_native_controls",
+  "units": [
+    {
+      "unit": "seven_explicit_native_controls",
+      "exit": 101,
+      "elapsed_ns": 31511157699
+    }
+  ],
+  "wall_ns": 31587002910,
+  "peak_child_resident_KiB": 2009388,
+  "fixed_deadline_seconds": 180,
+  "log_sha256": "a9c9c067996173b1aa0696b602b5aca16c75cac09b0466ed472955363baa111a",
+  "binary_sha256": null
+}

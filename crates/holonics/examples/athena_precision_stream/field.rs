@@ -55,3 +55,21 @@ pub fn field(population: u64) -> Field {
     )
     .expect("the measured native bit boundary")
 }
+
+/// One explicitly known passive candidate at an existing physical port. This
+/// boundary declaration is fixed before any prospective target: the port's
+/// metric supplies C=Y I, while K and D are the ring's existing parametron law.
+/// It is neither unknown-mode inference nor a task answer/predictor.
+pub fn passive_candidate(field: &Field, ring: usize) -> Result<holonics::hnn::ring::ResonatorMaterial, holonics::hnn::HnnError> {
+    use holonics::hnn::ring::ResonatorMaterial;
+    use holonics::ratio::{Rat, linear::ExactRatMatrix};
+    use num_traits::Zero;
+    let port=field.rings().get(ring).ok_or(holonics::hnn::HnnError::Unadmitted {
+        reason: "an explicit mode candidate names an existing Field port",
+    })?;
+    let native=ResonatorMaterial::of_parametron(port.parametron(), &Rat::zero(), None)?;
+    ResonatorMaterial::new(
+        ExactRatMatrix::identity(port.width())?.scaled(port.admittance()),
+        native.forms().1.clone(), native.forms().2.clone(), None,
+    )
+}

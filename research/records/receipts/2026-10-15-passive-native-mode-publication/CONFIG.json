@@ -1,0 +1,17 @@
+{
+  "source": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-live-capacity-13807/native-birth-v3/source",
+  "target": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-live-capacity-13807/native-birth-v3/target",
+  "manifest_sha256": "37c3d422dd0c99f29814df294e26d7bb6d01e521f2b2f402690a904800530b0f",
+  "source_count": 492,
+  "cpu_affinity": [
+    12,
+    13
+  ],
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "address_space_bytes": 8589934592,
+  "required_headroom_bytes": 6442450944,
+  "fixed_deadline_seconds": 180,
+  "projection": "Unmeasured new finite-action consumer, measured samefamily prior compile+4controls29975840789ns and Gate90176263120ns, peakchild1846892KiB; nativeV31measured2331612KiB. Fixed180s total for 7 explicitly executed controls incl bounded10actualcandidate opportunities, realCLIbuild, requiredGate. No perunit throughput or useful-output claim; no primary checkpoint read in this library control. Resource sums primary1GiB+CUDAcompiler4GiB+own4GiB+optionalobserver1GiB=10GiB; latestnativeGatev40authoritativeterminal/released. Capacity update: CUDA owner terminal message157fb9fa618c440c9db3352d05c41155 releases its4GiB compiler reservation. Fresh admission requires primary1GiB+own4GiB+planned short CUDA runtime1GiB=6GiB. Unstarted instrumentation compiler is not admitted beside this reservation. Own resource/deadline/source are unchanged. V1 actual31,587,002,910ns/2009388KiB:6PASS+aeon-close fixture guard failure. V2 changes ONLY own helper to existing complete/missing ledger close branch and prints held gate series; no candidate/threshold/law/deadline/count change. V2samecore sevencontrols+CLI+Gate145069714572ns/1799128KiB. V3changedscientificdependency: exact5V39/V40normalized-face+checked-codec source, preserving allcomponentcontrols; bounded prepareextractions and enhanced existing warm flag performs actual native Construction cold mount/whole parity. Added structural mode-motion reporting. Same7controls+CLI+Gate/fixed180s total; actual savedfork NOT in this run.",
+  "scope": "Canonical7090189 plus exact validated V31bootstrap7 overlays plus new passive finite-extension consumer/local prepare extraction/PowerForm/test/realCLIhook; source-only review no blocker. No live response/native/CUDA shared source overlay mutation by development pin."
+}

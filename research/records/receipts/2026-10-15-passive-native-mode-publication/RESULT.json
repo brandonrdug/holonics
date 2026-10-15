@@ -1,0 +1,28 @@
+{
+  "source_manifest_sha256": "37c3d422dd0c99f29814df294e26d7bb6d01e521f2b2f402690a904800530b0f",
+  "source_unchanged": true,
+  "exit": 0,
+  "failure": null,
+  "units": [
+    {
+      "unit": "seven_explicit_native_controls",
+      "exit": 0,
+      "elapsed_ns": 34122376987
+    },
+    {
+      "unit": "real_same_consumer_build",
+      "exit": 0,
+      "elapsed_ns": 721128724
+    },
+    {
+      "unit": "required_Gate",
+      "exit": 0,
+      "elapsed_ns": 89198832359
+    }
+  ],
+  "wall_ns": 124125052453,
+  "peak_child_resident_KiB": 1801336,
+  "fixed_deadline_seconds": 180,
+  "log_sha256": "dbfbc7e2cbe69b4ee1bab8fda70ad9c1fc0c8cdf59a1e938b5d2170653e1088e",
+  "binary_sha256": "c47cd78c6df032906d5dc71352d46834c397c2de373dab55dfdb3c656cce2d1a"
+}

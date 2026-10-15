@@ -1,0 +1,13 @@
+{
+  "utc": "2026-10-15T05:03:03.366291+00:00",
+  "original_runner_manifest_sha256": "37c3d422dd0c99f29814df294e26d7bb6d01e521f2b2f402690a904800530b0f",
+  "original_runner_count": 492,
+  "prelaunch_overlay_manifest_sha256": "da76f8e4492771f6fa8ee9d2dcbb73a162a63ad9cd98c5fcc3157bd52fdaf8c5",
+  "prelaunch_known_overlay_input_missing_from_runner_manifest": {
+    "crates/holonics/src/hnn/receiving/face_enclosure_tests.rs": "b34f89dd1660ec529026460d33600d7f1526211dd3ea6b5e1f745cf1d65d7244"
+  },
+  "effective_complete_manifest_sha256": "e5122f9f548644e682abb0866ab7c8e494dab3af33ce98068ea560412c659504",
+  "effective_count": 493,
+  "source_content_changed": false,
+  "association": "This composes the original492 runner inputs with one additional compiler test file whose V39 hash was asserted and written in PREPARATION before launch. The runner itself checks492; final association must separately verify this prebound file. No retroactive source/test change or new numerical run."
+}

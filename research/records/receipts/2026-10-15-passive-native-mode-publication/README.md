@@ -1,0 +1,9 @@
+# Finite passive native mode publication
+
+The nine-path source delta against canonical0155504 composes the original response with a separately admitted passive material extension at an actual reached port. Seven explicit public native controls, CLI build and required Gate77 pass at the complete493input source e5122f9f. The source inventory correction explicitly binds the one V39 test input from its prelaunch preparation record; the runner492inventory remains unmodified.
+
+The public continuing control admits a genuine eight-coordinate mode, then observes nonzero driven motion, positive energy and full later live/cold equality. A refused declaration allocation publishes exactly the ordinary successor. Final material/readings/charts/tally/ledger are staged before one commit. Full gates are retained; no code/phase threshold is tuned.
+
+The standalone independent V3 review accepts these bounded controls and their exact nine-path association. It correctly notes that the enhanced CLI cold branch has build evidence here; the separate saved8194 fork has FAILED its physical-growth acceptance: ten actual mode-port refusals still committed ordinary learning, with no birth or later mode motion. Its stopped-boundary return also prevented CLI cold parity. V4 repairs those diagnostics/control-flow only and is unrun; see V4_UNRUN_REPAIR.json. Its private checkpoint and generated output are not copied here.
+
+V1 preflight resource refusal and the V1 unobserved-close fixture failure are retained. V2 fixes that helper through the existing observed close; V3 composes the accepted codec/face dependencies. The public log uses only the public THE_MACHINE fixture. No primary writes, Git operation, new worktree or push occurred. No useful-output, GPU, unknown-dynamics, automatic capacity discovery, #62 completion or performance grade.
