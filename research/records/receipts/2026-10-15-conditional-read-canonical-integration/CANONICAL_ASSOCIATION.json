@@ -1,0 +1,132 @@
+{
+  "status": "independently accepted exact conditional source/partitioned controls and separate bounded public observation; canonical seal authorized",
+  "canonical_parent": "d8c5f05b1df9632053c7191bdcecef931a95e421",
+  "source_manifest_sha256": "9722c8e132b9522e98ae071c7c4754108e32e3044a98c1ff207fea9a01be5a47",
+  "source_inventory_entries": 1959,
+  "inventory_not_compiler_input_count": true,
+  "science_paths": [
+    "crates/holonics/src/hnn/receiving.rs",
+    "crates/holonics/src/hnn/receiving/conditional.rs",
+    "crates/holonics/src/hnn/receiving/conditional/tests.rs",
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/generation.rs",
+    "crates/holonics/src/hnn/reference/generation/stream.rs",
+    "crates/holonics/src/hnn/reference/generation/conditional.rs",
+    "crates/holonics/tests/joint_section_generation.rs",
+    "crates/holonics/tests/conditional_receiving_release.rs",
+    "crates/holonics/examples/athena_precision_stream.rs"
+  ],
+  "science_hashes": {
+    "crates/holonics/examples/athena_precision_stream.rs": "e26997545948a8e58d8a568350cee091d536117461c003c486be53bd44e3b7f0",
+    "crates/holonics/src/hnn/receiving.rs": "fb2f32156d7f3f283677d81e1915e089faa6591d3723a5e9eb50adc1fa906a5f",
+    "crates/holonics/src/hnn/receiving/conditional.rs": "62008041fb42c37662670de242827dde5b75297f2297cd6d8fbc5c923100af0c",
+    "crates/holonics/src/hnn/receiving/conditional/tests.rs": "4282edfba10801a487da1772527db64d2835858597f133a8630531da7e69b308",
+    "crates/holonics/src/hnn/reference.rs": "2187190dfc9553bc2a1e44d14cd8d8b752d18bf0b1fa2bceb0350c22b1879e0f",
+    "crates/holonics/src/hnn/reference/generation.rs": "b8e6ebdfef55293b588c105fe0f04f32e7e969d5bd4f9152bf43f2dd9044ab87",
+    "crates/holonics/src/hnn/reference/generation/conditional.rs": "95e94623cd0124ed2c18d8feb0acb6739e5635caa66dcbcb8694f29b187dc61d",
+    "crates/holonics/src/hnn/reference/generation/stream.rs": "63cd7b008198ac6620357238debec9a57489c684341ce843c89ac16e5a0940d4",
+    "crates/holonics/tests/conditional_receiving_release.rs": "e7973dc93fe89ca4b3ae4751de4b3911292b0ccbef845ffd750e840560f91cb7",
+    "crates/holonics/tests/joint_section_generation.rs": "534a9ed9dace195eacde7a6df4327667ea049891f619ba761eb64f0bfff98f40"
+  },
+  "source_patch_sha256": "d51de44eabd1beb1f4c5ae883ceb896a1a61bdf380f63b026db34467661816d2",
+  "native_packet_INDEX": "67d6482bbf8caaa4ea84b2573d20fee9efaed00be74027b3e9674a410b390253",
+  "native_payloads": 30,
+  "public_original_INDEX": "dfeb446485fb897c1ca67952f7056a08c9b3bdce6e07a4c8c30c1c3553df78aa",
+  "public_final_INDEX": "edd6ce0456008dc3797e3817cfe5c76aca7c5e2976e46413a5f5e9ec9ad7fdf3",
+  "public_final_payloads": 13,
+  "source_extent": "all1949 unowned inventory blobs equal parent; exact10 reviewed overrides only",
+  "law": "same kept Word/address/clocks/raw complex phases/fibres, source placement independent of output prefix; detached causal tree/population and shared ReceivingStep/score_class/code_of; prefixes receive no current/suffix/actual teacher",
+  "generation": "complete conservative conditional enclosure cover inside already admitted finite output partition; every interval tie retained; not coattainable joint outcomes/globalMAP/sampler, no truncated frontier called complete",
+  "validation": {
+    "receiving_v1": 5,
+    "branch_guards_v1": 2,
+    "public_contracts_v1": 2,
+    "corrected_generation_v2": 6,
+    "distinct_names": [
+      "hnn::receiving::conditional::tests::conditional_shape_and_prefix_refusals_write_no_context_or_material",
+      "hnn::receiving::conditional::tests::conditional_prefix_is_exactly_the_same_score_step_with_phase_and_local_population",
+      "hnn::receiving::conditional::tests::equal_and_overlapping_mass_enclosures_keep_their_whole_possible_fibre",
+      "hnn::receiving::conditional::tests::retained_population_can_reverse_the_blind_combined_preference",
+      "hnn::receiving::conditional::tests::output_prefixes_change_the_tree_without_sibling_or_future_leakage",
+      "hnn::reference::generation::conditional::tests::conditional_attempt_counts_never_wrap",
+      "hnn::reference::generation::conditional::tests::a_complete_conditional_partition_overflow_refuses_before_allocation",
+      "a_conditional_tie_stays_plural_and_foreign_malformed_or_stale_reads_are_atomic",
+      "every_detached_output_trace_and_actual_return_use_the_scored_read",
+      "a_supported_complete_cold_restore_preserves_the_whole_family_before_generation",
+      "a_committed_joint_action_acknowledges_only_its_suffix_before_actual_return",
+      "foreign_and_stale_whole_capabilities_refuse_without_an_action",
+      "the_native_complete_family_reproduces_its_kept_word_and_retains_whole_support",
+      "actual_public_passage_and_return_produce_a_native_joint_action",
+      "the_same_emission_and_actual_return_with_withheld_publication_change_later_whole_reads"
+    ],
+    "same_v2_Gate_docs": 77
+  },
+  "failed_history": "v1 overallFAILED generation5PASS/1obsolete completed-save assertionFAIL retained; corrected fixture keeps openPending/Staged refusal and positive completed guard/text roundtrip, no new cold-generation execution",
+  "public_observation": {
+    "actual_returns": 2,
+    "actual_publications": 2,
+    "covers": [
+      2,
+      1
+    ],
+    "returns": [
+      "Held",
+      "1111"
+    ],
+    "whole_raw_bytes": [],
+    "unresolved_residue": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "held_gap": "unglued/no wholeUTF8 reading",
+    "not_claimed": "no useful output/future predictive improvement/causal publication->particular release change; CLI does not print station model/tree series square"
+  },
+  "counts": {
+    "prerequisite_and_primitive_source_responses": 34,
+    "prefix_series": [
+      238,
+      136
+    ],
+    "prefix_bounds": [
+      2176,
+      2176
+    ],
+    "terminal_series": [
+      68,
+      34
+    ],
+    "terminal_bounds": [
+      544,
+      544
+    ],
+    "scope": "owner attempts/conservative-cover traversal, not full exact-rational ops/transient memory or independent joint attainability"
+  },
+  "public_log_summary": "included public summarizer/verifier and FINAL_INDEX bind exact retained public log; canonical does not rerun script or native workload",
+  "custody": "five retained v1/v2 test/caller executable sizes/digests verified; same e66c65a3 caller copied for public run, no invented at-launch identity grade",
+  "record_original_sha256": "b3205784cb64406a157c0067c4b9ceaa4206557ae8d926c95421a5caab607697",
+  "atlas_original_hashes": {
+    "hnn.native-joint-section": "d6d59a500f7f7b4c992d422e6969f4210e93890a07aed8a8eb77c6626f3280c0",
+    "hnn.native-stream-section": "062526d43f1ce2e4f2a26c713ce222f773d5ffdef9fc68e5270e371622cf94a6",
+    "hnn.conditional-receiving-read": "be24d6d1e8a18759065ba0334f9264a5f09ce39b572fb2a5a0b484eb247ed761"
+  },
+  "resource_scope": "native fixed180s/CPU2/2^32B resident/2^33B perchildAS, proposed concurrent reservation not proof running; public fixed120s CPU2affinity2,3, fresh combined2^33B admission, detached launcher no binary/reservation started before one actual command",
+  "timing": "native command spans exclude source/admission checks/final hashes/receipt. Public command666937142ns excludes preparation/copy/before-after source hashes; harness828760831ns includes binding through postrunverification, excludes earlier preparation and later summaries/notification. No inclusive total-work/speed claim",
+  "exclusions": "wholelibrary/currentunion/globaljointMAP/coattainability/complete memory-rationalcost/new coldgeneration/useful/World/GPU/new dynamics/deposition authority",
+  "private_payloads_read_or_published": false,
+  "new_build_test_Gate_native_or_verifier_run": false,
+  "independent_final_acceptance": {
+    "source_manifest": "9722c8e132b9522e98ae071c7c4754108e32e3044a98c1ff207fea9a01be5a47",
+    "inventory_entries": 1959,
+    "not_compiler_count": true,
+    "native_INDEX": "67d6482bbf8caaa4ea84b2573d20fee9efaed00be74027b3e9674a410b390253",
+    "native_payloads": 30,
+    "public_core_INDEX": "dfeb446485fb897c1ca67952f7056a08c9b3bdce6e07a4c8c30c1c3553df78aa",
+    "public_core_payloads": 10,
+    "public_followup_FINAL_INDEX": "edd6ce0456008dc3797e3817cfe5c76aca7c5e2976e46413a5f5e9ec9ad7fdf3",
+    "followup_integrity_checked_by_canonical": true,
+    "conditions": "closed within named same-Word conditional/scored law, finite conservative support and separate public actual-ingress lifecycle scopes",
+    "reviewer_no_builds_replays_source_edits": true
+  }
+}

@@ -153,19 +153,72 @@ fn the_native_complete_family_reproduces_its_kept_word_and_retains_whole_support
     let (field, theta, entrance, phases) = fixture();
     let reference = Reference::new(8, u64::MAX);
     let (resident, _, pending) = opened(&reference, &field, &theta, &entrance, &phases);
+    let before = format!("{resident:?}");
     let prepared = reference
         .prepare_joint_section(&resident, pending, &entrance)
         .unwrap();
-    assert_eq!(prepared.family().responses().len(), 17);
+    assert_eq!(before, format!("{resident:?}"));
+    let partition = field
+        .alphabet()
+        .checked_pow(u32::try_from(phases.aperture()).unwrap())
+        .unwrap();
+    assert_eq!(prepared.family().responses().len(), partition + 1);
     assert_eq!(
         prepared.family().responses()[0].faces,
         reference.release_faces(&resident, &pending).unwrap()
     );
-    assert_eq!(prepared.family().support().len(), 16);
+    // A flat native wave leaves the first conditional population read tied.
+    // Later prefix reception can change its conditional support, so the old
+    // blind Cartesian support count is no longer the generation contract.
+    assert!(prepared.family().support().len() > 1);
+    assert!(prepared.family().support().len() <= partition);
     assert!(
         prepared.family().emitted().is_none(),
-        "a flat native family holds every whole alternative"
+        "the unresolved conditional fibre holds"
     );
+    let mut union = std::collections::BTreeSet::new();
+    for response in prepared.family().responses() {
+        assert!(!response.conditional.is_empty());
+        for trace in &response.conditional {
+            assert_eq!(trace.word.len(), phases.aperture());
+            assert_eq!(trace.readings.len(), phases.aperture());
+            assert_eq!(trace.full_aperture_tree_faces, phases.aperture());
+            for (j, read) in trace.readings.iter().enumerate() {
+                assert_eq!(read.station, j);
+                assert!(read.leaders.contains(&trace.word[j]));
+            }
+            union.insert(trace.word.clone());
+        }
+    }
+    assert_eq!(
+        union.into_iter().collect::<Vec<_>>(),
+        prepared.family().support()
+    );
+    let work = prepared.family().conditional_work();
+    assert_eq!(work.partition_words, partition);
+    assert_eq!(work.source_responses, prepared.family().responses().len());
+    assert!(work.prefix_reads <= work.prefix_read_bound);
+    assert!(work.terminal_words <= work.terminal_word_bound);
+    assert_eq!(
+        work.terminal_words,
+        prepared
+            .family()
+            .responses()
+            .iter()
+            .map(|r| r.conditional.len())
+            .sum::<usize>()
+    );
+    assert_eq!(work.full_aperture_preflights, work.terminal_words);
+    for trace in &prepared.family().responses()[0].conditional {
+        assert_eq!(
+            *trace,
+            reference
+                .conditional_pending_read(&resident, pending, &trace.word)
+                .unwrap()
+        );
+    }
+    assert_eq!(before, format!("{resident:?}"));
+    println!("conditional finite-partition work {work:?}");
     println!(
         "complete native family: {} whole source responses; whole class support {:?}",
         prepared.family().responses().len(),
@@ -268,7 +321,15 @@ fn actual_public_passage_and_return_produce_a_native_joint_action() {
         }
         let actual = packet(&field, &entrance, classes);
         actual_return(&reference, &mut resident, pending, &actual);
+        assert!(
+            resident.continuing_state(0).is_err(),
+            "an open Pending is not a safe boundary"
+        );
         let (staged, _) = reference.compare(&mut resident, pending, &actual).unwrap();
+        assert!(
+            resident.continuing_state(0).is_err(),
+            "an open Staged is not a safe boundary"
+        );
         reference.deposit(&mut resident, staged).unwrap();
     }
     println!("whole actual generated native class sections {:?}", emitted);
@@ -276,9 +337,23 @@ fn actual_public_passage_and_return_produce_a_native_joint_action() {
         !emitted.is_empty(),
         "declared full actual passage must produce an observed robust joint release"
     );
+    // The admitted passage format now retains the generated-arrival guard at
+    // completed boundaries. It still refuses the live authorities above.
+    let saved = resident
+        .continuing_state(0)
+        .expect("completed generated boundary is admitted");
+    assert_eq!(ContinuingState::from_text(&saved.to_text()).unwrap(), saved);
+    let generated: u64 = saved
+        .passage()
+        .unwrap()
+        .lines()
+        .find_map(|line| line.strip_prefix("generated-arrivals "))
+        .expect("the generated guard is retained")
+        .parse()
+        .unwrap();
     assert!(
-        resident.continuing_state(0).is_err(),
-        "generating cold support is not invented"
+        generated > 0,
+        "the observed native emissions cannot restore as a non-generating passage"
     );
 }
 

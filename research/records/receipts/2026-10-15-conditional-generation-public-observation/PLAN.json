@@ -1,0 +1,24 @@
+{
+  "status": "prepared-not-launched",
+  "owner": "task01a13807-af4c-77c4-bd34-f3646b9d5007",
+  "threads": 2,
+  "cpu_affinity": [
+    2,
+    3
+  ],
+  "reservation_bytes": 4294967296,
+  "address_space_bytes": 8589934592,
+  "concurrent_native_bytes": 4294967296,
+  "fixed_deadline_seconds": 120,
+  "projection": "One previously unmeasured two-section actual-ingress consumer read, fixed 120s provisional deadline. New conditional-owner finite partition is the already executed 16-word/aperture4 test law; no per-unit bound or speed claim. Stop at original deadline without raising.",
+  "memory_basis": "The identical new conditional law/full source family and longer four-section public generation control completed in V1 with peak child RSS2573268KiB INCLUDING compiler. FourGiB exceeds that measured peak; AS8GiB is a per-child limit, not aggregate resident enforcement. This two-section CLI loads only77183 source bytes and256 seedbits.",
+  "hypothesis": "Scored conditional release is consumable on actual public byte passage, followed by genuine independent returns and full local responses; actual release/Hold and output may remain unresolved. No expected word or claimed improved code.",
+  "input_sha256": "75c69782c93a508c7758af0ad184003d441a57521ee630dca5d8e650988bacdf",
+  "seed_bytes": 32,
+  "actual_sections": 2,
+  "local_response": [
+    "1",
+    "1"
+  ],
+  "claim": "one public actual-ingress lifecycle observation, separate from exact scored-series square; no useful output/globalMAP/general cost/cold/World/GPU grade"
+}

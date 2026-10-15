@@ -1,0 +1,20 @@
+[
+  {
+    "original": "<CANONICAL>/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target/debug/deps/holonics-8e112ef085be1452",
+    "retained": "<CANONICAL>/.local/athena-joint-stream/full-learning-control/conditional-receiving-v1/CUSTODY/holonics-8e112ef085be1452",
+    "bytes": 92872656,
+    "sha256": "af9b48723afb4d2194685671f684e736c9234ed94ae8cd74c72b5d51b14294aa"
+  },
+  {
+    "original": "<CANONICAL>/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target/debug/deps/conditional_receiving_release-745bdf00a1356cf1",
+    "retained": "<CANONICAL>/.local/athena-joint-stream/full-learning-control/conditional-receiving-v1/CUSTODY/conditional_receiving_release-745bdf00a1356cf1",
+    "bytes": 29218288,
+    "sha256": "303693f2d9fad6d69790f83109fabe33a5e88287f58dadf0c0800f28741436cf"
+  },
+  {
+    "original": "<CANONICAL>/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target/debug/deps/joint_section_generation-b1d8c0566c4f1917",
+    "retained": "<CANONICAL>/.local/athena-joint-stream/full-learning-control/conditional-receiving-v1/CUSTODY/joint_section_generation-b1d8c0566c4f1917",
+    "bytes": 31330240,
+    "sha256": "4c83b947ae9803608d55589be0bd48fe579dd4db8930ed00325be3a9a46276df"
+  }
+]

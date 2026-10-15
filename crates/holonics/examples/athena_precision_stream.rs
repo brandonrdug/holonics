@@ -833,6 +833,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             let prepared = measured(unit, "prepare_joint_stream_section", || {
                 reference.prepare_joint_stream_section(&resident, pending, &entrance)
             })?;
+            println!("conditional_work unit={} {:?}", unit, prepared.family().conditional_work());
             let precision = if local_law.is_none() {
                 Some(precision_family(&reference, &resident, &field, pending, &phases).0)
             } else { None };

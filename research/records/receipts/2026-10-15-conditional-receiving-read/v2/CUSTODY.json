@@ -1,0 +1,14 @@
+[
+  {
+    "original": "<CANONICAL>/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target/debug/deps/joint_section_generation-b1d8c0566c4f1917",
+    "retained": "<CANONICAL>/.local/athena-joint-stream/full-learning-control/conditional-receiving-v2/CUSTODY/joint_section_generation-b1d8c0566c4f1917",
+    "bytes": 31362880,
+    "sha256": "d3f54ec252acc5109e8394ce8f17753346ec409db75b73e974556e452ab7f76f"
+  },
+  {
+    "original": "<CANONICAL>/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target/debug/examples/athena_precision_stream",
+    "retained": "<CANONICAL>/.local/athena-joint-stream/full-learning-control/conditional-receiving-v2/CUSTODY/athena_precision_stream",
+    "bytes": 32836144,
+    "sha256": "e66c65a3b3a3d1738ee70948d1845a8b0bf251eaf33eac256a17ada121f75f6c"
+  }
+]

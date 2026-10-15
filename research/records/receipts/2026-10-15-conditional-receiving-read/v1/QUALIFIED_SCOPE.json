@@ -1,0 +1,40 @@
+{
+  "status": "failed affected generation group; preceding new read/score groups pass at their exact scope",
+  "source_manifest_sha256": "aaa86f62cea46fd2a074a64f530d88107634d49f4ab18c2d033ec533f44181e8",
+  "original_result_sha256": "0a82038fc92f608b5fcfc155af32768a8fa26430100b7a232ee4dcc20ce069ef",
+  "groups": [
+    {
+      "owner": "receiving conditional law",
+      "pass": 5,
+      "fail": 0
+    },
+    {
+      "owner": "generation partition/counter guards",
+      "pass": 2,
+      "fail": 0
+    },
+    {
+      "owner": "public kept Word to actual returned score",
+      "pass": 2,
+      "fail": 0
+    },
+    {
+      "owner": "affected joint generation",
+      "pass": 5,
+      "fail": 1
+    }
+  ],
+  "failure": "actual_public_passage_and_return_produce_a_native_joint_action expects generated continuing_state to refuse after completed boundary; current passage owner admits its saved generated-arrivals guard",
+  "unchanged_controls": "The new shared algebra and actual public same-Word score/ReceivingStep/phase/fibre tests passed. No whole-library or clean all-group result is asserted.",
+  "excluded": [
+    "required Gate not yet run",
+    "example build not reached",
+    "real-data diagnostic runtime",
+    "global joint-MAP",
+    "whole transient memory bound",
+    "useful output",
+    "World",
+    "GPU",
+    "current-union grade"
+  ]
+}

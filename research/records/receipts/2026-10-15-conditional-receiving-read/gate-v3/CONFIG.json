@@ -1,0 +1,50 @@
+{
+  "base": "d8c5f05b1df9632053c7191bdcecef931a95e421",
+  "source": "<CANONICAL>/.local/athena-joint-stream/full-learning-control/conditional-receiving-v2/source",
+  "source_manifest_sha256": "9722c8e132b9522e98ae071c7c4754108e32e3044a98c1ff207fea9a01be5a47",
+  "inventory_entries": 1959,
+  "inventory_scope": "tracked public compiler/support inventory, not a claim every inventoried file is compiled",
+  "owned_paths": [
+    "crates/holonics/src/hnn/receiving.rs",
+    "crates/holonics/src/hnn/receiving/conditional.rs",
+    "crates/holonics/src/hnn/receiving/conditional/tests.rs",
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/generation.rs",
+    "crates/holonics/src/hnn/reference/generation/stream.rs",
+    "crates/holonics/src/hnn/reference/generation/conditional.rs",
+    "crates/holonics/tests/joint_section_generation.rs",
+    "crates/holonics/tests/conditional_receiving_release.rs",
+    "crates/holonics/examples/athena_precision_stream.rs"
+  ],
+  "target": "<CANONICAL>/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target",
+  "threads": 2,
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "reservation_bytes": 4294967296,
+  "address_space_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "concurrency_admission": {
+    "including_own_bytes": 8589934592,
+    "actual_other_native_demand_bytes": 4294967296,
+    "evidence": "separate aeon cost worker proposes CPU2 affinity2,3 resident4GiB; our CPU2 affinity0,1 resident4GiB; no shared target or mutable source. Admit sum before launch, not phantom third reservations."
+  },
+  "projection": "Fixed provisional180s required Gate, sameCPU2/4GiB resident/8GiB perchildAS. Prior own same-size Gate100996392586ns/1747800KiB; changed source includes new checked public target/modules. Source is exactV2; no other job shares owned target. Gates stages use same declared source and warm target; no time limit raise.",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0",
+    "RUSTDOCFLAGS": "--test-args=--test-threads=2"
+  },
+  "commands": [
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ],
+  "scope": "fresh required workspace/all-target check, guard lints and all library doctests on exact corrected conditional source; no real-data runtime or whole-library grade"
+}

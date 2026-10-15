@@ -1,0 +1,47 @@
+{
+  "base": "d8c5f05b1df9632053c7191bdcecef931a95e421",
+  "config_sha256": "6d89c59eb75424ce67778ace898279168c42b4adf1e989157db67c6088d3ae24",
+  "source_manifest_sha256": "9722c8e132b9522e98ae071c7c4754108e32e3044a98c1ff207fea9a01be5a47",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "joint_section_generation",
+        "--",
+        "--test-threads=2",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 25736599246
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--example",
+        "athena_precision_stream"
+      ],
+      "exit": 0,
+      "elapsed_ns": 592430971
+    }
+  ],
+  "exit": 0,
+  "wall_ns": 26335247372,
+  "peak_child_resident_KiB": 1973568,
+  "source_unchanged": true,
+  "log_sha256": "fe3fbf95ed6fe0c32ba6e05b4408a397afb9d21d485ab96f3657e360c4ea843c",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "scope": "corrected affected generation group and changed diagnostic example compilation; no diagnostic runtime or Gate yet"
+}

@@ -168,6 +168,11 @@ use crate::ratio::{Rat, integer};
 use crate::receiver::face::GrainCell;
 use crate::receiver::population::{PopulationError, PortPopulation};
 
+mod conditional;
+pub use conditional::{
+    ConditionalReceivingClass, ConditionalReceivingRead, ConditionalReceivingWork, conditional_class,
+};
+
 // -------------------------------------------------------------------------------------------
 // the grain
 
@@ -1390,23 +1395,9 @@ pub fn score(
         steps: Vec::with_capacity(targets.len()),
     };
     for ((face, tree), &target) in combined.faces.iter().zip(trees).zip(targets) {
-        let q_tree = tree
-            .probabilities
-            .get(target)
-            .ok_or(HnnError::CellOutside {
-                code: target,
-                alphabet: tree.probabilities.len(),
-            })?
-            .clone();
-        scored.tree.push(code_length(&q_tree)?);
-        let step = ReceivingStep {
-            ring,
-            tree: q_tree,
-            combined: face_enclosure(face, target)?,
-        };
-        scored
-            .model
-            .push(local.code_of(&step.faces()).map_err(population_refusal)?);
+        let (step, model_code, tree_code) = conditional::score_class(&local, ring, face, tree, target)?;
+        scored.tree.push(tree_code);
+        scored.model.push(model_code);
         local.receive(&step.faces()).map_err(population_refusal)?;
         scored.steps.push(step);
     }

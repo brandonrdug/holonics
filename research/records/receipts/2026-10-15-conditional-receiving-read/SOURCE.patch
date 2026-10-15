@@ -1,0 +1,1519 @@
+diff --git a/crates/holonics/src/hnn/receiving.rs b/crates/holonics/src/hnn/receiving.rs
+--- a/crates/holonics/src/hnn/receiving.rs
++++ b/crates/holonics/src/hnn/receiving.rs
+@@ -168,6 +168,11 @@
+ use crate::receiver::face::GrainCell;
+ use crate::receiver::population::{PopulationError, PortPopulation};
+ 
++mod conditional;
++pub use conditional::{
++    ConditionalReceivingClass, ConditionalReceivingRead, ConditionalReceivingWork, conditional_class,
++};
++
+ // -------------------------------------------------------------------------------------------
+ // the grain
+ 
+@@ -1390,23 +1395,9 @@
+         steps: Vec::with_capacity(targets.len()),
+     };
+     for ((face, tree), &target) in combined.faces.iter().zip(trees).zip(targets) {
+-        let q_tree = tree
+-            .probabilities
+-            .get(target)
+-            .ok_or(HnnError::CellOutside {
+-                code: target,
+-                alphabet: tree.probabilities.len(),
+-            })?
+-            .clone();
+-        scored.tree.push(code_length(&q_tree)?);
+-        let step = ReceivingStep {
+-            ring,
+-            tree: q_tree,
+-            combined: face_enclosure(face, target)?,
+-        };
+-        scored
+-            .model
+-            .push(local.code_of(&step.faces()).map_err(population_refusal)?);
++        let (step, model_code, tree_code) = conditional::score_class(&local, ring, face, tree, target)?;
++        scored.tree.push(tree_code);
++        scored.model.push(model_code);
+         local.receive(&step.faces()).map_err(population_refusal)?;
+         scored.steps.push(step);
+     }
+diff --git a/crates/holonics/src/hnn/receiving/conditional.rs b/crates/holonics/src/hnn/receiving/conditional.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/holonics/src/hnn/receiving/conditional.rs
+@@ -0,0 +1,223 @@
++//! One shared receiving algebra for scored and hypothetical OUTPUT prefixes.
++//! The wave is already produced. Tree overlays and the likelihood population
++//! are detached; this owner advances no native Word, source or material.
++
++use super::*;
++
++/// One real population mass enclosure, with its actual code and deposition
++/// operands. It does not invent a complex phase for a real mixture.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct ConditionalReceivingClass {
++    pub model: ExactInterval,
++    pub model_code: ExactInterval,
++    pub tree_code: ExactInterval,
++    pub step: ReceivingStep,
++}
++
++/// The elemental read used BOTH by actual scoring and a detached conditional
++/// read. `PortPopulation` owns its exact enclosure and code, not a new log chart.
++pub fn conditional_class(
++    population: &PortPopulation,
++    ring: usize,
++    combined: &Face,
++    tree: &LandmarkFace,
++    class: usize,
++) -> Result<ConditionalReceivingClass, HnnError> {
++    let (step, model_code, tree_code) = score_class(population, ring, combined, tree, class)?;
++    Ok(ConditionalReceivingClass {
++        model: population
++            .face_of(&step.faces())
++            .map_err(population_refusal)?,
++        model_code,
++        tree_code,
++        step,
++    })
++}
++
++// Score and conditional selection share EXACTLY this step/code algebra. Score
++// does not allocate an unused all-class mass vector or materialize a log of an
++// outward face_of box: code_of retains its own existing enclosure realization.
++pub(super) fn score_class(
++    population: &PortPopulation,
++    ring: usize,
++    combined: &Face,
++    tree: &LandmarkFace,
++    class: usize,
++) -> Result<(ReceivingStep, ExactInterval, ExactInterval), HnnError> {
++    if tree.probabilities.len() != combined.cells().len() || tree.grain != combined.grain() {
++        return Err(HnnError::Shape {
++            what: "a conditional tree and combined face keep their full class domain and grain",
++            expected: tree.probabilities.len(),
++            found: combined.cells().len(),
++        });
++    }
++    let q_tree = tree
++        .probabilities
++        .get(class)
++        .ok_or(HnnError::CellOutside {
++            code: class,
++            alphabet: tree.probabilities.len(),
++        })?
++        .clone();
++    let step = ReceivingStep {
++        ring,
++        tree: q_tree,
++        combined: face_enclosure(combined, class)?,
++    };
++    let code = population
++        .code_of(&step.faces())
++        .map_err(population_refusal)?;
++    let tree_code = code_length(&step.tree)?;
++    Ok((step, code, tree_code))
++}
++
++/// Counts of actual owner attempts. These are not a complete rational-operation,
++/// memory, wall-time or native-forward count; native execution is not called here.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub struct ConditionalReceivingWork {
++    pub address_reads: usize,
++    pub raw_face_checks: usize,
++    pub tree_faces: usize,
++    pub combined_faces: usize,
++    pub class_reads: usize,
++    pub population_receives: usize,
++}
++
++/// The original complex combined face remains separate from the REAL population
++/// mass enclosures. `leaders` is a conservative enclosure fibre: a class stays
++/// possible when its upper mass reaches the largest lower mass. Overlap or an
++/// exact tie is not collapsed. A single class has strict separation from all
++/// other upper bounds; multiple classes do not assert independent attainability.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct ConditionalReceivingRead {
++    pub station: usize,
++    pub tree: LandmarkFace,
++    pub combined: ReceivingRead,
++    pub combined_face: Face,
++    pub classes: Vec<ConditionalReceivingClass>,
++    pub leaders: Vec<usize>,
++    pub work: ConditionalReceivingWork,
++}
++
++fn possible_leaders(classes: &[ConditionalReceivingClass]) -> Result<Vec<usize>, HnnError> {
++    let lower = classes
++        .iter()
++        .map(|class| &class.model.lower)
++        .max()
++        .ok_or(HnnError::Shape {
++            what: "a conditional receiving face has a nonempty class domain",
++            expected: 1,
++            found: 0,
++        })?;
++    Ok(classes
++        .iter()
++        .enumerate()
++        .filter_map(|(class, read)| (&read.model.upper >= lower).then_some(class))
++        .collect())
++}
++
++impl ReceivingPhases {
++    /// Read the next station after exactly this hypothetical OUTPUT prefix.
++    /// It is independent of a prospective source placement. Only prefix classes
++    /// are received on transient tree overlays/population copies AFTER their own
++    /// readings. The next class, suffix and future target are not arguments.
++    ///
++    /// The caller owns the producing Word/source/current/clock binding. This
++    /// pure numerical reading carries no pending, comparison or publish token.
++    /// `ConstitutionRead` is required; lower-level `FieldMaterial` stays unable
++    /// to read the tree or population. No blanket word family is constructed.
++    pub fn conditional_read(
++        &self,
++        constitution: &impl ConstitutionRead,
++        address: &ActiveAddress,
++        raw_waves: &Faces,
++        output_prefix: &[usize],
++    ) -> Result<ConditionalReceivingRead, HnnError> {
++        let station = output_prefix.len();
++        if station >= self.aperture
++            || raw_waves.logits.len() != self.aperture
++            || raw_waves.faces.len() != self.aperture
++            || raw_waves
++                .faces
++                .iter()
++                .any(|face| face.grain() != self.grain)
++        {
++            return Err(HnnError::Shape {
++                what: "a conditional read keeps the complete producing wave partition and a strict earlier prefix",
++                expected: self.aperture,
++                found: raw_waves.logits.len(),
++            });
++        }
++        let tree = constitution
++            .landmarks(self.ring)
++            .ok_or(HnnError::MissingReceivingMap { ring: self.ring })?;
++        let width = tree
++            .declaration()
++            .alphabet
++            .checked_mul(2)
++            .ok_or(HnnError::CountOverflow)?;
++        for (logits, face) in raw_waves.logits.iter().zip(&raw_waves.faces) {
++            if logits.len() != width
++                || Face::of_read(
++                    &ReceivingRead::of_logits(logits.clone(), self.grain),
++                    self.grain,
++                )? != *face
++            {
++                return Err(HnnError::Shape {
++                    what: "every producing raw station has the complete class/phase/fibre realization",
++                    expected: width,
++                    found: logits.len(),
++                });
++            }
++        }
++        let mut population = constitution
++            .population(self.ring)
++            .ok_or(HnnError::MissingReceivingMap { ring: self.ring })?
++            .clone();
++        let addresses = self.addresses(address, output_prefix)?;
++        // Only the prefix and CURRENT station are needed, not unknown suffix
++        // faces. Existing Window consumes only earlier classes before each face.
++        let trees = window_faces(tree, &addresses[..station + 1], output_prefix, self.grain)?;
++        let mut class_reads = 0usize;
++        for (j, &class) in output_prefix.iter().enumerate() {
++            let combined =
++                ReceivingRead::combined(raw_waves.logits[j].clone(), &trees[j], self.grain)?;
++            let face = Face::of_read(&combined, self.grain)?;
++            let reading = conditional_class(&population, self.ring, &face, &trees[j], class)?;
++            population
++                .receive(&reading.step.faces())
++                .map_err(population_refusal)?;
++            class_reads = class_reads.checked_add(1).ok_or(HnnError::CountOverflow)?;
++        }
++        let tree = trees[station].clone();
++        let combined =
++            ReceivingRead::combined(raw_waves.logits[station].clone(), &tree, self.grain)?;
++        let combined_face = Face::of_read(&combined, self.grain)?;
++        let classes = (0..tree.probabilities.len())
++            .map(|class| conditional_class(&population, self.ring, &combined_face, &tree, class))
++            .collect::<Result<Vec<_>, HnnError>>()?;
++        let leaders = possible_leaders(&classes)?;
++        class_reads = class_reads
++            .checked_add(classes.len())
++            .ok_or(HnnError::CountOverflow)?;
++        Ok(ConditionalReceivingRead {
++            station,
++            tree,
++            combined,
++            combined_face,
++            classes,
++            leaders,
++            work: ConditionalReceivingWork {
++                tree_faces: station + 1,
++                combined_faces: station + 1,
++                address_reads: self.aperture,
++                raw_face_checks: self.aperture,
++                class_reads,
++                population_receives: station,
++            },
++        })
++    }
++}
++
++#[cfg(test)]
++mod tests;
+diff --git a/crates/holonics/src/hnn/receiving/conditional/tests.rs b/crates/holonics/src/hnn/receiving/conditional/tests.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/holonics/src/hnn/receiving/conditional/tests.rs
+@@ -0,0 +1,212 @@
++use super::*;
++use crate::hnn::constitution::{Constitution, LandmarkStep};
++use crate::hnn::port::Deposit;
++use crate::ratio::{integer, rat};
++
++fn fixture(trained: bool) -> (Constitution, ReceivingPhases, ActiveAddress, Faces) {
++    let field = crate::hnn::tests::learning::chain();
++    let mut theta = Constitution::initial(&field, 1 << 32).unwrap();
++    let current = Current::at_rest(&field);
++    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
++    let address = ActiveAddress::of_field(&field, &current, &theta).unwrap();
++    let ring = phases.ring();
++    if trained {
++        for _ in 0..16 {
++            let landmarks = vec![
++                LandmarkStep {
++                    ring,
++                    address: vec![Letter::Cell(0), Letter::Boundary],
++                    class: 1,
++                },
++                LandmarkStep {
++                    ring,
++                    address: vec![Letter::Cell(1), Letter::Boundary],
++                    class: 0,
++                },
++            ];
++            // Numerical evidence for the declared two-family law, not authored
++            // labels/covectors standing in for a public producing Word.
++            let deposit = Deposit::new(&theta, Vec::new(), Vec::new(), Vec::new())
++                .with_landmarks(landmarks)
++                .with_receiving(vec![ReceivingStep {
++                    ring,
++                    tree: rat(3, 4),
++                    combined: ExactInterval::point(rat(1, 4)),
++                }]);
++            theta = theta.deposited(&deposit).unwrap().0;
++        }
++    }
++    let reads = (0..phases.aperture())
++        .map(|j| {
++            ReceivingRead::of_logits(
++                (0..2 * field.alphabet())
++                    .map(|i| {
++                        if i % 2 == 0 {
++                            rat((i / 2) as i64, 8)
++                        } else {
++                            rat(1, (j + 3) as i64)
++                        }
++                    })
++                    .collect(),
++                phases.grain(),
++            )
++        })
++        .collect::<Vec<_>>();
++    let waves = Faces::of_reads(&reads, phases.grain()).unwrap();
++    (theta, phases, address, waves)
++}
++
++#[test]
++fn conditional_prefix_is_exactly_the_same_score_step_with_phase_and_local_population() {
++    let (theta, phases, address, waves) = fixture(true);
++    let before = (theta.clone(), address.clone(), waves.clone());
++    let targets = vec![0, 1];
++    assert_eq!(targets.len(), phases.aperture());
++    let trees = phases.tree_faces(&theta, &address, &targets).unwrap();
++    let combined = phases.combine(&waves, &trees).unwrap();
++    let population = theta.population(phases.ring()).unwrap();
++    assert!(population.weight(TREE).unwrap().lower > rat(1, 2));
++    let scored = score(population, phases.ring(), &combined, &trees, &targets).unwrap();
++    for j in 0..targets.len() {
++        let read = phases
++            .conditional_read(&theta, &address, &waves, &targets[..j])
++            .unwrap();
++        assert_eq!(read.station, j);
++        assert_eq!(read.tree, trees[j]);
++        assert_eq!(read.combined_face, combined.faces[j]);
++        assert_eq!(read.combined.phases, waves.faces[j].phases());
++        assert_eq!(read.classes[targets[j]].model_code, scored.model[j]);
++        assert_eq!(read.classes[targets[j]].tree_code, scored.tree[j]);
++        assert_eq!(read.classes[targets[j]].step, scored.steps[j]);
++        assert_eq!(read.work.population_receives, j);
++        assert_eq!(read.work.class_reads, j + trees[j].probabilities.len());
++    }
++    assert_eq!((theta, address, waves), before);
++}
++
++#[test]
++fn output_prefixes_change_the_tree_without_sibling_or_future_leakage() {
++    let (theta, phases, address, waves) = fixture(true);
++    let zero = phases
++        .conditional_read(&theta, &address, &waves, &[0])
++        .unwrap();
++    let one = phases
++        .conditional_read(&theta, &address, &waves, &[1])
++        .unwrap();
++    assert_ne!(zero.tree.probabilities, one.tree.probabilities);
++    assert_eq!(
++        zero,
++        phases
++            .conditional_read(&theta, &address, &waves, &[0])
++            .unwrap()
++    );
++    // Each full target's current/suffix class is absent from the same read.
++    for target in [vec![0, 0], vec![0, 1], vec![0, 2], vec![0, 3]] {
++        let trees = phases.tree_faces(&theta, &address, &target).unwrap();
++        assert_eq!(trees[1], zero.tree);
++    }
++}
++
++#[test]
++fn retained_population_can_reverse_the_blind_combined_preference() {
++    let mut population = receiving_population();
++    for _ in 0..4 {
++        population
++            .receive(&[
++                ExactInterval::point(rat(3, 4)),
++                ExactInterval::point(rat(1, 4)),
++            ])
++            .unwrap();
++    }
++    let tree = LandmarkFace {
++        grain: 1,
++        probabilities: vec![rat(3, 4), rat(1, 4)],
++        exponents: vec![(-1).into(), (-2).into()],
++    };
++    let combined = ReceivingRead::combined(
++        vec![integer(0), integer(0), integer(4), integer(0)],
++        &tree,
++        1,
++    )
++    .unwrap();
++    let face = Face::of_read(&combined, 1).unwrap();
++    assert_eq!(crate::hnn::prediction::cell_leaders(face.cells()), vec![1]);
++    let reads = (0..2)
++        .map(|class| conditional_class(&population, 0, &face, &tree, class).unwrap())
++        .collect::<Vec<_>>();
++    assert!(reads[0].model.lower > reads[1].model.upper);
++    assert_eq!(possible_leaders(&reads).unwrap(), vec![0]);
++}
++
++#[test]
++fn equal_and_overlapping_mass_enclosures_keep_their_whole_possible_fibre() {
++    let (theta, phases, address, _) = fixture(false);
++    let waves = Faces::of_reads(
++        &(0..phases.aperture())
++            .map(|_| ReceivingRead::of_logits(vec![Rat::zero(); 8], phases.grain()))
++            .collect::<Vec<_>>(),
++        phases.grain(),
++    )
++    .unwrap();
++    let read = phases
++        .conditional_read(&theta, &address, &waves, &[])
++        .unwrap();
++    assert_eq!(read.leaders, vec![0, 1, 2, 3]);
++    let mut overlap = read.classes[..3].to_vec();
++    overlap[0].model = ExactInterval::new(rat(3, 10), rat(1, 2)).unwrap();
++    overlap[1].model = ExactInterval::new(rat(3, 10), rat(1, 2)).unwrap();
++    overlap[2].model = ExactInterval::new(Rat::zero(), rat(1, 10)).unwrap();
++    let original = overlap.clone();
++    assert_eq!(possible_leaders(&overlap).unwrap(), vec![0, 1]);
++    assert_eq!(overlap, original); // no renormalization of outward boxes
++}
++
++#[test]
++fn conditional_shape_and_prefix_refusals_write_no_context_or_material() {
++    let (theta, phases, address, waves) = fixture(true);
++    let before = (theta.clone(), address.clone(), waves.clone());
++    assert!(
++        phases
++            .conditional_read(&theta, &address, &waves, &vec![0; phases.aperture()])
++            .is_err()
++    );
++    assert!(
++        phases
++            .conditional_read(&theta, &address, &waves, &[99])
++            .is_err()
++    );
++    let mut wrong = waves.clone();
++    wrong.logits.pop();
++    assert!(
++        phases
++            .conditional_read(&theta, &address, &wrong, &[])
++            .is_err()
++    );
++    let mut unused = waves.clone();
++    unused.logits.last_mut().unwrap().pop();
++    assert!(
++        phases
++            .conditional_read(&theta, &address, &unused, &[])
++            .is_err()
++    );
++    let mut foreign_phase = waves.clone();
++    let mut changed = foreign_phase.logits.last().unwrap().clone();
++    changed[1] += rat(1, 7);
++    *foreign_phase.faces.last_mut().unwrap() = Face::of_read(
++        &ReceivingRead::of_logits(changed, phases.grain()),
++        phases.grain(),
++    )
++    .unwrap();
++    assert!(
++        phases
++            .conditional_read(&theta, &address, &foreign_phase, &[])
++            .is_err()
++    );
++    let other = ActiveAddress::boundary(address.depth() + 1);
++    assert!(
++        phases
++            .conditional_read(&theta, &other, &waves, &[])
++            .is_err()
++    );
++    assert_eq!((theta, address, waves), before);
++}
+diff --git a/crates/holonics/src/hnn/reference.rs b/crates/holonics/src/hnn/reference.rs
+--- a/crates/holonics/src/hnn/reference.rs
++++ b/crates/holonics/src/hnn/reference.rs
+@@ -2718,11 +2718,11 @@
+         Ok(self.refine_read(resident, ReadSource::Empty, phases, Some(RecordedRead { wave, from: 0, bind: None, expected: Some(expected) }))?.0)
+     }
+ 
+-    /// [definition; agent-inferred, October 12; R6's M3; Epime 987eeb8a] **The faces a release reads**: the slot's own
+-    /// kept read at the contemporary constitution (refused when absent or stale, with no read substituted), with the
+-    /// contemporary landmark tree read at each phase's causal address and no target known (`PendingRatio::against`
+-    /// with nothing known), the blind combined face [`ExecutionPort::release`] reads. The compare reads the same tree
+-    /// with its targets known.
++    /// The kept native Word's blind combined complex diagnostic, at the contemporary material.
++    /// No read is substituted when absent or stale. This remains the lower release's physical
++    /// fibre reading; it is not the learned conditional output selector. Whole-section
++    /// generation uses [`Reference::conditional_receiving_read`] with detached output prefixes
++    /// and the scored population, retaining the combined phase/fibre separately.
+     pub fn release_faces(&self, resident: &Resident, pending: &PendingId) -> Result<Faces, HnnError> {
+         resident.issuer.admit(pending)?;
+         let commit = resident.constitution.commit();
+@@ -8013,6 +8013,7 @@
+ pub use consequence::ConsequenceCorrection;
+ pub use section::SectionAcknowledgement;
+ pub use generation::{JointEmissionAcknowledgement, JointSectionCommit, JointWordFamily, JointWordResponse, PreparedJointSection};
++pub use generation::{ConditionalGenerationWork, JointConditionalWord};
+ pub use source_relation::{SourcePairPhase, SourcePairReading, SourceRelation, SourceRelationReading};
+ 
+ pub use mutual::{RecordedPairedContact, PairedContact, MutualComparison, MutualDeposition, PairedMaterialRefusal, PairedDisposition, Participant};
+diff --git a/crates/holonics/src/hnn/reference/generation.rs b/crates/holonics/src/hnn/reference/generation.rs
+--- a/crates/holonics/src/hnn/reference/generation.rs
++++ b/crates/holonics/src/hnn/reference/generation.rs
+@@ -2,27 +2,37 @@
+ //! Source placements are the existing SourceMoment::continued law, not future stream ingestion.
+ 
+ use super::*;
++mod conditional;
+ mod stream;
+ use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
+ use crate::receiver::face::{DiameterNorm, ReceiverWidth, WidthWitness};
+ use crate::receiver::release::{BeyondTolerance, WithinTolerance};
++pub use conditional::{ConditionalGenerationWork, JointConditionalWord};
+ 
+ /// One complete response. Its source placement is an initial mode configuration, not observed
+ /// data and never a teacher. `None` is the actual deciding Word, preserved in the common family.
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub struct JointWordResponse {
+     pub placement: Option<Vec<usize>>,
++    /// Blind combined complex diagnostic, not conditional release authority.
+     pub faces: Faces,
+-}
+-
+-/// Complete native action support, retaining the shared source alternative across all stations.
+-/// It is a union of whole responses, never a product of the responses' station marginals.
++    /// Complete conservative OUTPUT-word cover through the scored conditional law.
++    pub conditional: Vec<JointConditionalWord>,
++    raw: Faces,
++}
++
++/// Complete conservative conditional-mode support over the declared finite source family.
++/// Output prefixes retain their shared source alternative across all stations.
++/// Overlapping interval leaders need not be independently attainable; its width
++/// is the diameter of the traversed cover. Only a singleton cover releases.
++/// This is neither a product of station marginals nor a global joint-MAP claim.
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub struct JointWordFamily {
+     responses: Vec<JointWordResponse>,
+     support: Vec<Vec<usize>>,
+     decision: ReleaseReturn,
+     width: Rat,
++    conditional_work: ConditionalGenerationWork,
+ }
+ 
+ impl JointWordFamily {
+@@ -37,6 +47,9 @@
+     }
+     pub fn width(&self) -> &Rat {
+         &self.width
++    }
++    pub fn conditional_work(&self) -> &ConditionalGenerationWork {
++        &self.conditional_work
+     }
+     pub fn emitted(&self) -> Option<&[usize]> {
+         matches!(self.decision, ReleaseReturn::Released { .. }).then(|| self.support[0].as_slice())
+@@ -144,45 +157,55 @@
+ }
+ 
+ fn whole_family(
++    material: &impl crate::hnn::field::ConstitutionRead,
++    ratio: &PendingRatio,
+     responses: Vec<JointWordResponse>,
+     words: &[Vec<usize>],
+ ) -> Result<JointWordFamily, HnnError> {
+     whole_family_on(
++        material,
++        ratio,
+         responses,
+         words,
+-        "complete clocked source placements and the actual source, through the same producing operands/opening/phases and blind tree",
++        "complete clocked source placements and the actual source, through the same producing operands/opening/phases and conservative scored conditional cover",
+     )
+ }
+ 
+ fn whole_family_on(
+-    responses: Vec<JointWordResponse>,
++    material: &impl crate::hnn::field::ConstitutionRead,
++    ratio: &PendingRatio,
++    mut responses: Vec<JointWordResponse>,
+     words: &[Vec<usize>],
+     future: &'static str,
+ ) -> Result<JointWordFamily, HnnError> {
+-    let leaders: Vec<Vec<Vec<usize>>> = responses
+-        .iter()
+-        .map(|response| {
++    // Every source member reads shared immutable material/Word data and writes
++    // its own detached conditional output. These members commute. Support union
++    // and checked integer work addition are the only joined reductions.
++    let members = crate::hnn::realization::indexed(responses.len(), |i| {
++        let mut work = ConditionalGenerationWork {
++            partition_words: words.len(),
++            ..Default::default()
++        };
++        let reads =
++            conditional::supported_words(material, ratio, &responses[i].raw, words, &mut work)?;
++        Ok((reads, work))
++    })?;
++    let mut conditional_work = ConditionalGenerationWork {
++        partition_words: words.len(),
++        ..Default::default()
++    };
++    let mut support = std::collections::BTreeSet::new();
++    for (response, (readings, work)) in responses.iter_mut().zip(members) {
++        conditional_work.include(&work)?;
++        response.conditional = readings;
++        support.extend(
+             response
+-                .faces
+-                .faces
++                .conditional
+                 .iter()
+-                .map(|face| crate::hnn::prediction::cell_leaders(face.cells()))
+-                .collect()
+-        })
+-        .collect();
+-    let support: Vec<_> = words
+-        .iter()
+-        .filter(|word| {
+-            leaders.iter().any(|member| {
+-                member.len() == word.len()
+-                    && member
+-                        .iter()
+-                        .zip(word.iter())
+-                        .all(|(classes, class)| classes.contains(class))
+-            })
+-        })
+-        .cloned()
+-        .collect();
++                .map(|reading| reading.word.clone()),
++        );
++    }
++    let support: Vec<_> = support.into_iter().collect();
+     if support.is_empty() {
+         return Err(HnnError::Unadmitted {
+             reason: "a joint native response has nonempty complete action support",
+@@ -215,6 +238,7 @@
+         support,
+         decision,
+         width: width.diameter().clone(),
++        conditional_work,
+     })
+ }
+ 
+@@ -536,6 +560,8 @@
+         let mut responses = vec![JointWordResponse {
+             placement: None,
+             faces: actual.clone(),
++            conditional: Vec::new(),
++            raw,
+         }];
+         let alternatives = crate::hnn::realization::indexed(words.len(), |index| {
+             let placement = &words[index];
+@@ -563,6 +589,8 @@
+             Ok(JointWordResponse {
+                 placement: Some(placement.clone()),
+                 faces,
++                conditional: Vec::new(),
++                raw,
+             })
+         })?;
+         responses.extend(alternatives);
+@@ -573,7 +601,7 @@
+             moment,
+             source: source.clone(),
+             incidence: entrance.incidence().clone(),
+-            family: whole_family(responses, &words)?,
++            family: whole_family(&resident.constitution, &slot.ratio, responses, &words)?,
+         })
+     }
+ }
+diff --git a/crates/holonics/src/hnn/reference/generation/stream.rs b/crates/holonics/src/hnn/reference/generation/stream.rs
+--- a/crates/holonics/src/hnn/reference/generation/stream.rs
++++ b/crates/holonics/src/hnn/reference/generation/stream.rs
+@@ -25,6 +25,9 @@
+         // This first realization also reads the placement family; its work is charged by the
+         // measured consumer rather than concealed as a cheaper native span producer.
+         let mut prepared = self.prepare_joint_section(resident, pending, entrance)?;
++        // The prerequisite placement read is real work even though this consumer
++        // replaces its family with the native ingress family below.
++        let prerequisite_work = prepared.family.conditional_work.clone();
+         let field = &resident.field;
+         let slot = resident
+             .pending
+@@ -93,6 +96,8 @@
+                 JointWordResponse {
+                     placement: Some(classes.clone()),
+                     faces,
++                    conditional: Vec::new(),
++                    raw,
+                 },
+                 future,
+             ))
+@@ -111,10 +116,16 @@
+         let mut responses = vec![prepared.family.responses()[0].clone()];
+         responses.extend(branches.into_iter().map(|(response, _)| response));
+         prepared.family = whole_family_on(
++            &resident.constitution,
++            &slot.ratio,
+             responses,
+             &words,
+-            "complete native primitive ingress spans, with first/offset/cross-pair counts checked on each reached clone; original deciding frame, same actual operands/opening/phases and blind tree",
++            "complete native primitive ingress spans, with first/offset/cross-pair counts checked on each reached clone; original deciding frame, same actual operands/opening/phases and conservative scored conditional cover",
+         )?;
++        prepared
++            .family
++            .conditional_work
++            .include(&prerequisite_work)?;
+         Ok(prepared)
+     }
+ }
+diff --git a/crates/holonics/src/hnn/reference/generation/conditional.rs b/crates/holonics/src/hnn/reference/generation/conditional.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/holonics/src/hnn/reference/generation/conditional.rs
+@@ -0,0 +1,300 @@
++//! A complete finite output partition read through the same conditional law as scoring.
++//!
++//! At a fixed producing Word, `read(q[..j]).classes[q[j]].model_code` is the
++//! actual score of that class at that station. Source placements and OUTPUT
++//! prefixes are independent. No hypothetical class enters a native Word or Θ.
++
++use super::*;
++use crate::hnn::field::ConstitutionRead;
++use crate::hnn::receiving::ConditionalReceivingRead;
++
++/// One complete output word's detached receiving readings. No comparison or
++/// publication authority is carried. Complex phase/fibre stays in each read's
++/// combined face; the population's real enclosure does not invent a phase.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct JointConditionalWord {
++    pub word: Vec<usize>,
++    pub readings: Vec<ConditionalReceivingRead>,
++    pub full_aperture_tree_faces: usize,
++}
++
++/// Actual conditional-owner attempts and their complete finite partition bound.
++/// No rational-operation, RSS, cost or global joint-MAP claim follows from these
++/// counts. The existing source-family Word executions are not counted again.
++/// The finite frontier and outer-vector allocation checks are not a bound on
++/// nested exact Face/interval payload or the Reference constitution budget.
++#[derive(Clone, Debug, Default, PartialEq, Eq)]
++pub struct ConditionalGenerationWork {
++    pub partition_words: usize,
++    /// Actual response attempts, including any prerequisite family later replaced.
++    pub source_responses: usize,
++    pub prefix_read_bound: usize,
++    pub terminal_word_bound: usize,
++    pub prefix_reads: usize,
++    pub terminal_words: usize,
++    pub tree_faces: usize,
++    pub combined_faces: usize,
++    pub class_reads: usize,
++    pub population_receives: usize,
++    pub full_aperture_preflights: usize,
++    pub address_reads: usize,
++    pub raw_face_checks: usize,
++}
++
++impl ConditionalGenerationWork {
++    pub(super) fn include(&mut self, previous: &Self) -> Result<(), HnnError> {
++        if self.partition_words != previous.partition_words {
++            return Err(HnnError::Unadmitted {
++                reason: "joined conditional work keeps the same complete action partition",
++            });
++        }
++        plus(&mut self.source_responses, previous.source_responses)?;
++        plus(&mut self.prefix_read_bound, previous.prefix_read_bound)?;
++        plus(&mut self.terminal_word_bound, previous.terminal_word_bound)?;
++        plus(&mut self.prefix_reads, previous.prefix_reads)?;
++        plus(&mut self.terminal_words, previous.terminal_words)?;
++        plus(&mut self.tree_faces, previous.tree_faces)?;
++        plus(&mut self.combined_faces, previous.combined_faces)?;
++        plus(&mut self.class_reads, previous.class_reads)?;
++        plus(&mut self.population_receives, previous.population_receives)?;
++        plus(
++            &mut self.full_aperture_preflights,
++            previous.full_aperture_preflights,
++        )?;
++        plus(&mut self.address_reads, previous.address_reads)?;
++        plus(&mut self.raw_face_checks, previous.raw_face_checks)
++    }
++}
++
++fn plus(to: &mut usize, value: usize) -> Result<(), HnnError> {
++    *to = to.checked_add(value).ok_or(HnnError::CountOverflow)?;
++    Ok(())
++}
++
++fn account(
++    work: &mut ConditionalGenerationWork,
++    read: &ConditionalReceivingRead,
++) -> Result<(), HnnError> {
++    plus(&mut work.prefix_reads, 1)?;
++    plus(&mut work.tree_faces, read.work.tree_faces)?;
++    plus(&mut work.combined_faces, read.work.combined_faces)?;
++    plus(&mut work.class_reads, read.work.class_reads)?;
++    plus(&mut work.population_receives, read.work.population_receives)?;
++    plus(&mut work.address_reads, read.work.address_reads)?;
++    plus(&mut work.raw_face_checks, read.work.raw_face_checks)
++}
++
++/// Follow all conservative conditional-mode branches within the ALREADY
++/// admitted complete action partition. A tie/overlap remains plural. This is
++/// not the global maximum of the joint product and not a sampler.
++pub(super) fn supported_words(
++    material: &impl ConstitutionRead,
++    ratio: &PendingRatio,
++    raw: &Faces,
++    partition: &[Vec<usize>],
++    work: &mut ConditionalGenerationWork,
++) -> Result<Vec<JointConditionalWord>, HnnError> {
++    let stations = ratio.phases().aperture();
++    if stations == 0 || partition.is_empty() || partition.iter().any(|w| w.len() != stations) {
++        return Err(HnnError::Unadmitted {
++            reason: "conditional release keeps its complete nonempty finite action partition",
++        });
++    }
++    let bound = partition
++        .len()
++        .checked_mul(stations)
++        .ok_or(HnnError::CountOverflow)?;
++    plus(&mut work.source_responses, 1)?;
++    plus(&mut work.prefix_read_bound, bound)?;
++    plus(&mut work.terminal_word_bound, partition.len())?;
++    let mut stack = Vec::new();
++    let mut complete = Vec::new();
++    stack
++        .try_reserve_exact(partition.len())
++        .map_err(|_| HnnError::Unadmitted {
++            reason: "the complete conditional prefix frontier fits its admitted finite partition",
++        })?;
++    complete
++        .try_reserve_exact(partition.len())
++        .map_err(|_| HnnError::Unadmitted {
++            reason: "the complete conditional word fibre fits its admitted finite partition",
++        })?;
++    stack.push(JointConditionalWord {
++        word: Vec::new(),
++        readings: Vec::new(),
++        full_aperture_tree_faces: 0,
++    });
++    let mut visits = 0usize;
++    while let Some(mut branch) = stack.pop() {
++        if branch.word.len() == stations {
++            if partition.binary_search(&branch.word).is_err() || complete.len() >= partition.len() {
++                return Err(HnnError::Unadmitted {
++                    reason: "every conditional terminal belongs to its original complete action partition",
++                });
++            }
++            // Window admission may depend on the complete declared word even
++            // though a station's numeric face uses only its earlier prefix.
++            // Check the SAME full-aperture domain as compare AFTER reading all
++            // prefixes; refusal is explicit, never a branch silently dropped.
++            let actual_trees = ratio.tree_faces(material, &branch.word)?;
++            if actual_trees.len() != branch.readings.len()
++                || actual_trees
++                    .iter()
++                    .zip(&branch.readings)
++                    .any(|(tree, read)| tree != &read.tree)
++            {
++                return Err(HnnError::Unadmitted {
++                    reason: "conditional release equals its same-word actual full-aperture tree read",
++                });
++            }
++            plus(&mut work.full_aperture_preflights, 1)?;
++            plus(&mut work.tree_faces, actual_trees.len())?;
++            plus(&mut work.address_reads, actual_trees.len())?;
++            branch.full_aperture_tree_faces = actual_trees.len();
++            plus(&mut work.terminal_words, 1)?;
++            complete.push(branch);
++            continue;
++        }
++        plus(&mut visits, 1)?;
++        if visits > bound {
++            return Err(HnnError::Unadmitted {
++                reason: "conditional prefix work stays within the complete finite action partition",
++            });
++        }
++        let read = ratio
++            .phases()
++            .conditional_read(material, ratio.address(), raw, &branch.word)?;
++        if read.station != branch.word.len() || read.leaders.is_empty() {
++            return Err(HnnError::Unadmitted {
++                reason: "a conditional prefix has its own next station and nonempty enclosure fibre",
++            });
++        }
++        account(work, &read)?;
++        let leaders = read.leaders.clone();
++        branch.readings.push(read);
++        for class in leaders.into_iter().rev() {
++            if stack.len() >= partition.len() {
++                return Err(HnnError::Unadmitted {
++                    reason: "a conditional tied frontier remains within its admitted complete word partition",
++                });
++            }
++            let mut next = branch.clone();
++            next.word.push(class);
++            stack.push(next);
++        }
++    }
++    Ok(complete)
++}
++
++impl Reference {
++    /// The next receiving station at a proposed OUTPUT prefix. The current
++    /// class and suffix are absent. This readonly value issues no capability;
++    /// complete-word admission remains the actual comparison's domain.
++    pub fn conditional_receiving_read(
++        &self,
++        resident: &Resident,
++        pending: PendingId,
++        output_prefix: &[usize],
++    ) -> Result<ConditionalReceivingRead, HnnError> {
++        resident.admit_exact_current()?;
++        resident.issuer.admit(&pending)?;
++        let slot = resident
++            .pending
++            .get(&pending)
++            .ok_or(HnnError::UnknownHandle {
++                handle: Handle::Pending(pending),
++            })?;
++        let kept = slot
++            .kept
++            .as_ref()
++            .filter(|kept| kept.commit == resident.constitution.commit())
++            .ok_or(HnnError::Unadmitted {
++                reason: "a conditional prefix keeps its own contemporary native producing Word",
++            })?;
++        slot.ratio.phases().conditional_read(
++            &resident.constitution,
++            slot.ratio.address(),
++            &kept.faces,
++            output_prefix,
++        )
++    }
++
++    /// Read any proposed OUTPUT word at the same contemporary kept native Word.
++    /// Only earlier output classes reach detached tree/population copies; this
++    /// issues no target, comparison, action or deposit and performs no forward.
++    pub fn conditional_pending_read(
++        &self,
++        resident: &Resident,
++        pending: PendingId,
++        output_word: &[usize],
++    ) -> Result<JointConditionalWord, HnnError> {
++        resident.admit_exact_current()?;
++        resident.issuer.admit(&pending)?;
++        let slot = resident
++            .pending
++            .get(&pending)
++            .ok_or(HnnError::UnknownHandle {
++                handle: Handle::Pending(pending),
++            })?;
++        let kept = slot
++            .kept
++            .as_ref()
++            .filter(|kept| kept.commit == resident.constitution.commit())
++            .ok_or(HnnError::Unadmitted {
++                reason: "a conditional read keeps its own contemporary native producing Word",
++            })?;
++        if output_word.len() != slot.ratio.phases().aperture()
++            || output_word.iter().any(|&c| c >= resident.field.alphabet())
++        {
++            return Err(HnnError::Unadmitted {
++                reason: "a conditional word is exactly the deciding slot's complete native class aperture",
++            });
++        }
++        let readings = (0..output_word.len())
++            .map(|j| {
++                slot.ratio.phases().conditional_read(
++                    &resident.constitution,
++                    slot.ratio.address(),
++                    &kept.faces,
++                    &output_word[..j],
++                )
++            })
++            .collect::<Result<Vec<_>, _>>()?;
++        let actual_trees = slot.ratio.tree_faces(&resident.constitution, output_word)?;
++        if actual_trees.len() != readings.len()
++            || actual_trees
++                .iter()
++                .zip(&readings)
++                .any(|(tree, read)| tree != &read.tree)
++        {
++            return Err(HnnError::Unadmitted {
++                reason: "a complete conditional word keeps its actual compare tree domain and readings",
++            });
++        }
++        Ok(JointConditionalWord {
++            word: output_word.to_vec(),
++            readings,
++            full_aperture_tree_faces: actual_trees.len(),
++        })
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn a_complete_conditional_partition_overflow_refuses_before_allocation() {
++        assert!(matches!(
++            native_words(usize::MAX, 2),
++            Err(HnnError::CountOverflow)
++        ));
++    }
++
++    #[test]
++    fn conditional_attempt_counts_never_wrap() {
++        let mut count = usize::MAX;
++        assert!(matches!(plus(&mut count, 1), Err(HnnError::CountOverflow)));
++        assert_eq!(count, usize::MAX);
++    }
++}
+diff --git a/crates/holonics/tests/joint_section_generation.rs b/crates/holonics/tests/joint_section_generation.rs
+--- a/crates/holonics/tests/joint_section_generation.rs
++++ b/crates/holonics/tests/joint_section_generation.rs
+@@ -153,19 +153,72 @@
+     let (field, theta, entrance, phases) = fixture();
+     let reference = Reference::new(8, u64::MAX);
+     let (resident, _, pending) = opened(&reference, &field, &theta, &entrance, &phases);
++    let before = format!("{resident:?}");
+     let prepared = reference
+         .prepare_joint_section(&resident, pending, &entrance)
+         .unwrap();
+-    assert_eq!(prepared.family().responses().len(), 17);
++    assert_eq!(before, format!("{resident:?}"));
++    let partition = field
++        .alphabet()
++        .checked_pow(u32::try_from(phases.aperture()).unwrap())
++        .unwrap();
++    assert_eq!(prepared.family().responses().len(), partition + 1);
+     assert_eq!(
+         prepared.family().responses()[0].faces,
+         reference.release_faces(&resident, &pending).unwrap()
+     );
+-    assert_eq!(prepared.family().support().len(), 16);
++    // A flat native wave leaves the first conditional population read tied.
++    // Later prefix reception can change its conditional support, so the old
++    // blind Cartesian support count is no longer the generation contract.
++    assert!(prepared.family().support().len() > 1);
++    assert!(prepared.family().support().len() <= partition);
+     assert!(
+         prepared.family().emitted().is_none(),
+-        "a flat native family holds every whole alternative"
+-    );
++        "the unresolved conditional fibre holds"
++    );
++    let mut union = std::collections::BTreeSet::new();
++    for response in prepared.family().responses() {
++        assert!(!response.conditional.is_empty());
++        for trace in &response.conditional {
++            assert_eq!(trace.word.len(), phases.aperture());
++            assert_eq!(trace.readings.len(), phases.aperture());
++            assert_eq!(trace.full_aperture_tree_faces, phases.aperture());
++            for (j, read) in trace.readings.iter().enumerate() {
++                assert_eq!(read.station, j);
++                assert!(read.leaders.contains(&trace.word[j]));
++            }
++            union.insert(trace.word.clone());
++        }
++    }
++    assert_eq!(
++        union.into_iter().collect::<Vec<_>>(),
++        prepared.family().support()
++    );
++    let work = prepared.family().conditional_work();
++    assert_eq!(work.partition_words, partition);
++    assert_eq!(work.source_responses, prepared.family().responses().len());
++    assert!(work.prefix_reads <= work.prefix_read_bound);
++    assert!(work.terminal_words <= work.terminal_word_bound);
++    assert_eq!(
++        work.terminal_words,
++        prepared
++            .family()
++            .responses()
++            .iter()
++            .map(|r| r.conditional.len())
++            .sum::<usize>()
++    );
++    assert_eq!(work.full_aperture_preflights, work.terminal_words);
++    for trace in &prepared.family().responses()[0].conditional {
++        assert_eq!(
++            *trace,
++            reference
++                .conditional_pending_read(&resident, pending, &trace.word)
++                .unwrap()
++        );
++    }
++    assert_eq!(before, format!("{resident:?}"));
++    println!("conditional finite-partition work {work:?}");
+     println!(
+         "complete native family: {} whole source responses; whole class support {:?}",
+         prepared.family().responses().len(),
+@@ -268,7 +321,15 @@
+         }
+         let actual = packet(&field, &entrance, classes);
+         actual_return(&reference, &mut resident, pending, &actual);
++        assert!(
++            resident.continuing_state(0).is_err(),
++            "an open Pending is not a safe boundary"
++        );
+         let (staged, _) = reference.compare(&mut resident, pending, &actual).unwrap();
++        assert!(
++            resident.continuing_state(0).is_err(),
++            "an open Staged is not a safe boundary"
++        );
+         reference.deposit(&mut resident, staged).unwrap();
+     }
+     println!("whole actual generated native class sections {:?}", emitted);
+@@ -276,9 +337,23 @@
+         !emitted.is_empty(),
+         "declared full actual passage must produce an observed robust joint release"
+     );
+-    assert!(
+-        resident.continuing_state(0).is_err(),
+-        "generating cold support is not invented"
++    // The admitted passage format now retains the generated-arrival guard at
++    // completed boundaries. It still refuses the live authorities above.
++    let saved = resident
++        .continuing_state(0)
++        .expect("completed generated boundary is admitted");
++    assert_eq!(ContinuingState::from_text(&saved.to_text()).unwrap(), saved);
++    let generated: u64 = saved
++        .passage()
++        .unwrap()
++        .lines()
++        .find_map(|line| line.strip_prefix("generated-arrivals "))
++        .expect("the generated guard is retained")
++        .parse()
++        .unwrap();
++    assert!(
++        generated > 0,
++        "the observed native emissions cannot restore as a non-generating passage"
+     );
+ }
+ 
+diff --git a/crates/holonics/tests/conditional_receiving_release.rs b/crates/holonics/tests/conditional_receiving_release.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/holonics/tests/conditional_receiving_release.rs
+@@ -0,0 +1,350 @@
++//! Candidate OUTPUT conditionals and actual scored returns share one read.
++//! All hypotheses are read before the independently actual next packet is built.
++//! No hypothesis enters source, material, the live tree or its likelihood population.
++
++use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
++use holonics::geometry::{RatVec3, screw::ScrewGenerator};
++use holonics::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
++use holonics::hnn::field::{ContactDeclaration, CribDeclaration, ReceiverDeclaration};
++use holonics::hnn::port::{ExecutionPort, Handle, MomentId, PendingId, ReceiptDetail};
++use holonics::hnn::receiving::{self, ReceivingPhases};
++use holonics::hnn::reference::{Reference, Resident};
++use holonics::hnn::{
++    Constitution, ConstitutionRead, Current, Encoded, Field, FieldDeclaration, RingDeclaration,
++};
++use holonics::ratio::{integer, rat};
++
++fn fixture() -> (Field, Constitution, DrivenEntrance, ReceivingPhases) {
++    // The native-v7 public binary boundary, including its real clocks/contact.
++    let ring = |lock| RingDeclaration {
++        period: 2,
++        lock,
++        initial: 0,
++        admittance: integer(2),
++        screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
++        placements: (0..2)
++            .map(|node| FieldDeclaration::quarter_turn(node, 2))
++            .collect(),
++        reflector: vec![0, 1],
++    };
++    let field = Field::declare(
++        FieldDeclaration {
++            rings: vec![ring(vec![0, 1]), ring(vec![])],
++            contacts: vec![ContactDeclaration {
++                from: 0,
++                to: 1,
++                channel: vec![(0, 0), (1, 1)],
++                admittance: integer(2),
++                exponent: integer(0),
++            }],
++            loops: vec![],
++            sources: vec![0],
++            offsets: vec![1],
++            alphabet: 2,
++            step: integer(1),
++            exponent_grain: 1,
++            receivers: vec![ReceiverDeclaration {
++                ring: 1,
++                aperture: 4,
++                tolerance: rat(1, 16),
++                depth: 2,
++                prior: StopPrior::half(),
++                mass: 1,
++                base: BaseMeasure::Even,
++                receiving_prior: 0,
++            }],
++            crib: CribDeclaration {
++                window: 16,
++                offset: 1,
++            },
++            population: 1 << 16,
++            lattice: Default::default(),
++        }
++        .by_lattice_rule(),
++    )
++    .unwrap();
++    let theta = Constitution::initial(&field, 1 << 40).unwrap();
++    let entrance =
++        DrivenEntrance::found(&field, 0, BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
++    let phases = ReceivingPhases::declare(
++        &field,
++        &theta,
++        &Current::at_rest(&field),
++        &field.receivers()[0],
++    )
++    .unwrap();
++    (field, theta, entrance, phases)
++}
++
++fn bits(byte: u8) -> Vec<usize> {
++    (0..8)
++        .rev()
++        .map(|bit| usize::from((byte >> bit) & 1))
++        .collect()
++}
++
++fn packet(field: &Field, entrance: &DrivenEntrance, values: &[usize]) -> Encoded {
++    entrance.admit(field, &[values.to_vec()]).unwrap().remove(0)
++}
++
++fn enter(reference: &Reference, resident: &mut Resident, input: &Encoded) -> MomentId {
++    let mut at = 0;
++    let mut moment = None;
++    while at < input.len() {
++        let (id, received) = reference
++            .ingest(
++                resident,
++                moment.as_ref(),
++                &input.part(at..input.len()).unwrap(),
++            )
++            .unwrap();
++        at += received.forward.cells;
++        moment = Some(id);
++        if received.forward.carry_out {
++            let family = resident.admitted().to_vec();
++            reference.close_aeon(resident, &family).unwrap();
++        }
++    }
++    moment.unwrap()
++}
++
++fn actual_return(
++    reference: &Reference,
++    resident: &mut Resident,
++    pending: PendingId,
++    actual: &Encoded,
++) {
++    loop {
++        let received = reference.return_section(resident, pending, actual).unwrap();
++        assert!(received.refusal.is_none());
++        if received
++            .arrival
++            .as_ref()
++            .is_some_and(|a| a.forward.carry_out)
++        {
++            let family = resident.admitted().to_vec();
++            reference.close_aeon(resident, &family).unwrap();
++        }
++        if received.complete() {
++            break;
++        }
++    }
++}
++
++fn decide(
++    reference: &Reference,
++    field: &Field,
++    theta: Constitution,
++    entrance: &DrivenEntrance,
++    phases: &ReceivingPhases,
++    learn: bool,
++) -> (Resident, MomentId, PendingId) {
++    let public = include_bytes!(concat!(
++        env!("CARGO_MANIFEST_DIR"),
++        "/../../docs/THE_MACHINE.md"
++    ));
++    let mut resident = reference
++        .mount_with(field, &Current::at_rest(field), theta)
++        .unwrap();
++    let seed = packet(field, entrance, &bits(public[0]));
++    let moment = enter(reference, &mut resident, &seed);
++    if learn {
++        for classes in bits(public[1]).chunks(phases.aperture()) {
++            let pending = reference.refine(&mut resident, &moment, phases).unwrap().0;
++            let actual = packet(field, entrance, classes);
++            actual_return(reference, &mut resident, pending, &actual);
++            let (staged, _) = reference.compare(&mut resident, pending, &actual).unwrap();
++            reference.deposit(&mut resident, staged).unwrap();
++            // Completed comparison publication owns its Pending consumption.
++        }
++    }
++    let pending = reference.refine(&mut resident, &moment, phases).unwrap().0;
++    (resident, moment, pending)
++}
++
++fn words(alphabet: usize, stations: usize) -> Vec<Vec<usize>> {
++    let count = alphabet.checked_pow(stations.try_into().unwrap()).unwrap();
++    (0..count)
++        .map(|mut value| {
++            let mut word = vec![0; stations];
++            for class in word.iter_mut().rev() {
++                *class = value % alphabet;
++                value /= alphabet;
++            }
++            word
++        })
++        .collect()
++}
++
++#[test]
++fn every_detached_output_trace_and_actual_return_use_the_scored_read() {
++    let (field, theta, entrance, phases) = fixture();
++    let reference = Reference::new(8, u64::MAX);
++    let (mut resident, _moment, pending) =
++        decide(&reference, &field, theta, &entrance, &phases, true);
++    let original = format!("{resident:?}");
++    let observation = reference
++        .observe_pending_contribution(&resident, pending)
++        .unwrap();
++    let address = resident.address().clone();
++    let population = resident.constitution().population(phases.ring()).unwrap();
++    assert!(population.cells() > 0);
++    assert_ne!(
++        population.weight(receiving::TREE).unwrap(),
++        population.weight(receiving::COMBINED).unwrap(),
++        "the actual prior passage must exercise retained, non-half likelihood weights"
++    );
++
++    // Source placements are not output prefixes. This is the COMPLETE output
++    // partition at ONE actually kept source Word, without another forward.
++    let hypotheses = words(field.alphabet(), phases.aperture());
++    let traces = hypotheses
++        .iter()
++        .map(|word| {
++            reference
++                .conditional_pending_read(&resident, pending, word)
++                .unwrap()
++        })
++        .collect::<Vec<_>>();
++    let mut nontrivial_overlay = false;
++    for (word, trace) in hypotheses.iter().zip(&traces) {
++        let trees = phases
++            .tree_faces(resident.constitution(), &address, word)
++            .unwrap();
++        let combined = phases.combine(&observation.native, &trees).unwrap();
++        let scored = receiving::score(population, phases.ring(), &combined, &trees, word).unwrap();
++        assert_eq!(&trace.word, word);
++        for (j, &class) in word.iter().enumerate() {
++            let read = &trace.readings[j];
++            assert_eq!(read.station, j);
++            assert_eq!(read.tree, trees[j]);
++            assert_eq!(read.combined_face, combined.faces[j]);
++            assert_eq!(read.classes[class].model_code, scored.model[j]);
++            assert_eq!(read.classes[class].tree_code, scored.tree[j]);
++            assert_eq!(read.classes[class].step, scored.steps[j]);
++            assert_eq!(
++                read.combined_face.phases(),
++                observation.native.faces[j].phases()
++            );
++            assert_eq!(
++                read.combined_face.fibres(),
++                observation.native.faces[j].fibres()
++            );
++            assert_eq!(read.work.population_receives, j);
++            assert_eq!(read.work.class_reads, j + field.alphabet());
++            nontrivial_overlay |= read.tree != observation.trees[j];
++        }
++    }
++    assert!(
++        nontrivial_overlay,
++        "this actual passage must exercise a within-word tree overlay"
++    );
++    for (word, expected) in hypotheses.iter().zip(&traces).rev() {
++        assert_eq!(
++            reference
++                .conditional_pending_read(&resident, pending, word)
++                .unwrap(),
++            *expected,
++            "a sibling's hypothetical observations must not reach another branch"
++        );
++    }
++    // Same earlier output, DIFFERENT current class/suffix: the current all-class
++    // receiving read is identical, not conditioned by the selected current class.
++    let mut nonempty_prefix_pairs = 0;
++    for left in &traces {
++        for right in &traces {
++            for j in 0..phases.aperture() {
++                if left.word[..j] == right.word[..j] {
++                    assert_eq!(left.readings[j], right.readings[j]);
++                    if j > 0 && left.word[j..] != right.word[j..] {
++                        nonempty_prefix_pairs += 1;
++                    }
++                }
++            }
++        }
++    }
++    assert!(nonempty_prefix_pairs > 0);
++    assert_eq!(original, format!("{resident:?}"));
++
++    // Only NOW is the independent actual next section read from the exterior.
++    // It selects an already computed hypothesis; it never taught preparation.
++    let public = include_bytes!(concat!(
++        env!("CARGO_MANIFEST_DIR"),
++        "/../../docs/THE_MACHINE.md"
++    ));
++    let actual_classes = bits(public[2])[..phases.aperture()].to_vec();
++    let expected = &traces[hypotheses.binary_search(&actual_classes).unwrap()];
++    let actual = packet(&field, &entrance, &actual_classes);
++    actual_return(&reference, &mut resident, pending, &actual);
++    let (_, comparison) = reference.compare(&mut resident, pending, &actual).unwrap();
++    let ReceiptDetail::Compare { model, tree, .. } = &comparison.receipt.detail else {
++        panic!("the actual comparison must return its own station code series");
++    };
++    for (j, &class) in actual_classes.iter().enumerate() {
++        let read = &expected.readings[j];
++        assert_eq!(read.classes[class].model_code, model[j]);
++        assert_eq!(read.classes[class].tree_code, tree[j]);
++        assert_eq!(read.classes[class].step, comparison.deposit.receiving()[j]);
++        assert_eq!(read.combined_face, comparison.forward.faces().faces[j]);
++    }
++}
++
++#[test]
++fn a_conditional_tie_stays_plural_and_foreign_malformed_or_stale_reads_are_atomic() {
++    let (field, theta, entrance, phases) = fixture();
++    let reference = Reference::new(8, u64::MAX);
++    let (mut resident, _moment, pending) =
++        decide(&reference, &field, theta, &entrance, &phases, false);
++    let word = vec![0; phases.aperture()];
++    let trace = reference
++        .conditional_pending_read(&resident, pending, &word)
++        .unwrap();
++    assert_eq!(
++        trace.readings[0].leaders,
++        (0..field.alphabet()).collect::<Vec<_>>(),
++        "the exact initial receiving tie must preserve every class"
++    );
++    let before = format!("{resident:?}");
++    assert!(
++        reference
++            .conditional_pending_read(&resident, pending, &word[..word.len() - 1])
++            .is_err()
++    );
++    let mut outside = word.clone();
++    outside[0] = field.alphabet();
++    assert!(
++        reference
++            .conditional_pending_read(&resident, pending, &outside)
++            .is_err()
++    );
++    assert_eq!(before, format!("{resident:?}"));
++
++    let foreign = resident.fork_unstaged().unwrap();
++    let foreign_before = format!("{foreign:?}");
++    assert!(
++        reference
++            .conditional_pending_read(&foreign, pending, &word)
++            .is_err()
++    );
++    assert_eq!(foreign_before, format!("{foreign:?}"));
++    let actual = packet(&field, &entrance, &word);
++    actual_return(&reference, &mut resident, pending, &actual);
++    let (staged, _) = reference.compare(&mut resident, pending, &actual).unwrap();
++    reference.deposit(&mut resident, staged).unwrap();
++    let after = format!("{resident:?}");
++    assert!(
++        reference
++            .conditional_pending_read(&resident, pending, &word)
++            .is_err()
++    );
++    assert_eq!(after, format!("{resident:?}"));
++    // No unread comparison is manufactured to repair the refused stale view.
++    assert!(
++        reference
++            .read(&resident)
++            .unwrap()
++            .2
++            .iter()
++            .all(|(handle, _)| { !matches!(handle, Handle::Staged(_)) })
++    );
++}
+diff --git a/crates/holonics/examples/athena_precision_stream.rs b/crates/holonics/examples/athena_precision_stream.rs
+--- a/crates/holonics/examples/athena_precision_stream.rs
++++ b/crates/holonics/examples/athena_precision_stream.rs
+@@ -833,6 +833,7 @@
+             let prepared = measured(unit, "prepare_joint_stream_section", || {
+                 reference.prepare_joint_stream_section(&resident, pending, &entrance)
+             })?;
++            println!("conditional_work unit={} {:?}", unit, prepared.family().conditional_work());
+             let precision = if local_law.is_none() {
+                 Some(precision_family(&reference, &resident, &field, pending, &phases).0)
+             } else { None };

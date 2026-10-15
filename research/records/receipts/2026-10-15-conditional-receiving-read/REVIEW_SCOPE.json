@@ -1,0 +1,56 @@
+{
+  "status": "bounded numerical/public/affected-generation and required Gate complete; independent final review and Git association pending",
+  "base": "d8c5f05b1df9632053c7191bdcecef931a95e421",
+  "final_source_manifest_sha256": "9722c8e132b9522e98ae071c7c4754108e32e3044a98c1ff207fea9a01be5a47",
+  "inventory_entries": 1959,
+  "inventory_scope": "public compiler/support inventory; not a count of actually compiled inputs",
+  "owned_paths": [
+    "crates/holonics/src/hnn/receiving.rs",
+    "crates/holonics/src/hnn/receiving/conditional.rs",
+    "crates/holonics/src/hnn/receiving/conditional/tests.rs",
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/generation.rs",
+    "crates/holonics/src/hnn/reference/generation/stream.rs",
+    "crates/holonics/src/hnn/reference/generation/conditional.rs",
+    "crates/holonics/tests/joint_section_generation.rs",
+    "crates/holonics/tests/conditional_receiving_release.rs",
+    "crates/holonics/examples/athena_precision_stream.rs"
+  ],
+  "accepted_execution_scopes": [
+    {
+      "receipt": "v1",
+      "receiving_laws": 5,
+      "branch_count_guards": 2,
+      "public_actual_return_controls": 2,
+      "affected_generation": "5 PASS / 1 FAIL; failed overall receipt retained"
+    },
+    {
+      "receipt": "v2",
+      "affected_generation": 6,
+      "example_build": "PASS; one conditional-work print added"
+    },
+    {
+      "receipt": "gate-v3",
+      "same_v2_source": true,
+      "workspace_alltargets": "PASS",
+      "guard_lints": "PASS",
+      "all_doctests": 77
+    }
+  ],
+  "source_partition": "v1->v2 changes exactly generation.rs/stream.rs explanatory strings/comments, corrected generation fixture, and example diagnostic print. New receiving laws/branch-count/public controls keep their original unchanged owner bodies.",
+  "failure_preserved": "v1 old completed-generation save-refusal assertion fails against current completed-boundary passage law; corrected fixture retains Pending/Staged refusal and checks generated-arrival guard/text roundtrip. No new cold-generation execution grade.",
+  "time_boundary": "wall_ns is command-span harness time after source/admission checks, excluding final source/log hashes and receipt emission; no inclusive product cost claim",
+  "resource_qualification": "4GiB resident reservation derived from measured prior own peak, 8GiB per-child AS. Admission conservatively included a proposed independent4GiB reservation; not evidence another job was running.",
+  "exclusions": [
+    "global joint-MAP or coattainability of interval cover",
+    "whole transient-memory or rational-operation bound",
+    "actual-input CLI runtime",
+    "whole-library/current-union",
+    "useful output",
+    "World",
+    "GPU",
+    "new cold continuation",
+    "changed native dynamics or deposition authority"
+  ],
+  "private_custody": "all five executed test/caller binaries remain under original .local/CUSTODY paths; no binary or private payload is published"
+}

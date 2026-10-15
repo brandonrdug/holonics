@@ -1,0 +1,95 @@
+{
+  "grade": "completed bounded public actual-ingress observation",
+  "source_manifest_sha256": "9722c8e132b9522e98ae071c7c4754108e32e3044a98c1ff207fea9a01be5a47",
+  "binary_sha256": "e66c65a3b3a3d1738ee70948d1845a8b0bf251eaf33eac256a17ada121f75f6c",
+  "public_input_sha256": "75c69782c93a508c7758af0ad184003d441a57521ee630dca5d8e650988bacdf",
+  "seed_bytes": 32,
+  "requested_actual_sections": 2,
+  "complete_unit_readings": [
+    {
+      "unit": 1,
+      "support": 2,
+      "released": 0,
+      "held": 1,
+      "elapsed_ns": 269744686,
+      "source_cells": 260,
+      "source_pairs": 259,
+      "commit": 1
+    },
+    {
+      "unit": 2,
+      "support": 1,
+      "released": 1,
+      "held": 1,
+      "elapsed_ns": 334583855,
+      "source_cells": 268,
+      "source_pairs": 267,
+      "commit": 2
+    }
+  ],
+  "conditional_owner_attempts": [
+    {
+      "unit": 1,
+      "partition_words": 16,
+      "source_responses": 34,
+      "prefix_read_bound": 2176,
+      "terminal_word_bound": 544,
+      "prefix_reads": 238,
+      "terminal_words": 68,
+      "tree_faces": 918,
+      "combined_faces": 646,
+      "class_reads": 884,
+      "population_receives": 408,
+      "full_aperture_preflights": 68,
+      "address_reads": 1224,
+      "raw_face_checks": 952
+    },
+    {
+      "unit": 2,
+      "partition_words": 16,
+      "source_responses": 34,
+      "prefix_read_bound": 2176,
+      "terminal_word_bound": 544,
+      "prefix_reads": 136,
+      "terminal_words": 34,
+      "tree_faces": 476,
+      "combined_faces": 340,
+      "class_reads": 476,
+      "population_receives": 204,
+      "full_aperture_preflights": 34,
+      "address_reads": 680,
+      "raw_face_checks": 544
+    }
+  ],
+  "actual_local_publications": [
+    "local_publication unit=1 commit=1 mobility=1 excursion_squared=1 audit=not_requested landmarks=4 receiving=4 pair_reached=false pair_moved=false material_bits=3305 loci=[Element(0), Junction(0), Standing(0), Resonator(0), SourcePort(0), Element(1), Junction(1), Standing(1), Resonator(1), ReceivingMap(1), Channel(0), Conductance(0)]",
+    "local_publication unit=2 commit=2 mobility=1 excursion_squared=1 audit=not_requested landmarks=4 receiving=4 pair_reached=true pair_moved=true material_bits=9903 loci=[Element(0), Junction(0), Standing(0), Resonator(0), SourcePort(0), Element(1), Junction(1), Standing(1), Resonator(1), ReceivingMap(1), Channel(0), Conductance(0)]"
+  ],
+  "whole_output_and_completion_lines": [
+    "source_streams=1 entered_seed_bits=256 complete_source_sections=2 observed_pair_covectors=1 pair_material_changed=true generated_bytes=0 unresolved_bits=4",
+    "actual generated raw bytes []; unresolved bit residue [1, 1, 1, 1]; residues before held regions []",
+    "held source regions remain unglued; no whole UTF8 reading issued"
+  ],
+  "runtime": {
+    "exit": 0,
+    "command_wall_ns": 666937142,
+    "harness_through_verification_ns": 828760831,
+    "peak_child_resident_KiB": 42648,
+    "fixed_deadline_seconds": 120,
+    "config_sha256": "b2542b734a397da16012afa022c74b81d18ccfc1796528945fe67f3a8dab3a61",
+    "log_sha256": "350d7a09ef62a3458fc50a1fda928a3968fd70cbde86f5a42e2da47711565f59",
+    "immutable_bindings_unchanged": true,
+    "source_manifest_sha256": "9722c8e132b9522e98ae071c7c4754108e32e3044a98c1ff207fea9a01be5a47",
+    "base": "d8c5f05b1df9632053c7191bdcecef931a95e421",
+    "threads": 2,
+    "cpu_affinity": [
+      2,
+      3
+    ],
+    "reservation_bytes": 4294967296,
+    "address_space_bytes": 8589934592,
+    "headroom_bytes_at_launch": 11042861056,
+    "scope": "one public actual-ingress lifecycle observation, separate from exact scored-series square; no useful output/globalMAP/general cost/cold/World/GPU grade"
+  },
+  "qualification": "Conservative conditional cover traversal, no global joint-MAP/coattainability/full-memory or rational-op count. Code-series square is independently executed in conditional_receiving_release controls; this CLI prints publication/output/work, not station model/tree code series. No claimed useful language, unseen-family learning, score improvement, cost crossover, cold, World or GPU grade."
+}

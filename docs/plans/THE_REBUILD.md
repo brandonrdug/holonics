@@ -3176,3 +3176,11 @@ actual new ingress; it is not authorization for omitted driving/contact/World dy
 Construction, cold rebuild, decoder checks and larger folded storage remain charged.
 No universal reduction, generic performance/default/useful or new formal/device grade is
 established; source extension must supply its own state/input/read/cold/publication squares.
+
+The [shared conditional receiving read](../../research/records/2026-10-15_THE_OUTPUT_PREFIX_AND_ACTUAL_SCORE_READ_ONE_RECEIVING_LAW.md)
+now joins output-prefix preparation to actual scored tree/population/phase operands at
+frozen9722c8e1,15 distinct controls and Gate77. Its complete finite conservative cover
+does not add globalMAP, coattainability or a whole-memory/rational bound. Public actual
+return/publication observed Held then1111 with no completed bytes or wholeUTF8 output;
+this closes the bounded lifecycle observation, not useful language or new cold execution.
+Native dynamics/deposition authority remain existing laws; preserve failed histories.

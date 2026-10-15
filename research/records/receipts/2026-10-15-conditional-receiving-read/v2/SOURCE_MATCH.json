@@ -1,0 +1,10 @@
+{
+  "prior_source_manifest_sha256": "aaa86f62cea46fd2a074a64f530d88107634d49f4ab18c2d033ec533f44181e8",
+  "changed_paths_from_v1": [
+    "crates/holonics/examples/athena_precision_stream.rs",
+    "crates/holonics/src/hnn/reference/generation.rs",
+    "crates/holonics/src/hnn/reference/generation/stream.rs",
+    "crates/holonics/tests/joint_section_generation.rs"
+  ],
+  "qualifications": "generation explanatory strings/comments plus test completed-boundary contract and one diagnostic example print; unchanged native5/branch2/public2 scopes retained from v1, v1 failed group preserved"
+}

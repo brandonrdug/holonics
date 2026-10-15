@@ -1177,3 +1177,14 @@ exact verifier source and aggregate recomputation of completed outputs. Results 
 original evidence stays unchanged. Full historical equality remains its actual runtime
 predicate, cold checks retain runtime-assertion scope, and all raw private data stay private.
 No native rerun or production change is part of this evidence correction.
+
+**October15 shared conditional receiving/generation.** Frozen9722c8e1 ten-path join
+uses the same actual scored tree/population/phase/fibre law for detached output prefixes
+at the kept Word. Complete conservative conditional cover stays inside the admitted
+finite output partition; no globaljointMAP/coattainability/memory/rational-op claim.
+Fifteen distinct partitioned controls and same-final-source workspace/lints/Gate77 pass;
+v1 failure stays failed, corrected completed guard/text save is not new cold execution.
+Separate public two-return observation is Held then1111, bytes[]/residue1111/unglued gap,
+with two actual publications; no wholeUTF8/useful/predictive-improvement or publication-
+causality grade. See [the record](research/records/2026-10-15_THE_OUTPUT_PREFIX_AND_ACTUAL_SCORE_READ_ONE_RECEIVING_LAW.md)
+and [canonical association](research/records/receipts/2026-10-15-conditional-read-canonical-integration/README.md).

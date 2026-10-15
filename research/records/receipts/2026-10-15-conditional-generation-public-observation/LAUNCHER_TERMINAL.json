@@ -1,0 +1,8 @@
+{
+  "first_launcher": "detached subprocess from transient exec_command",
+  "native_started": false,
+  "reason": "subprocess lifetime ended with command environment; no process persisted",
+  "evidence": "run.py writes CPU_RESERVATION and opens consumer.log before Popen of production binary; both paths absent; launcher log empty",
+  "next_action": "same frozen harness/one command through supported exec session; same fixed120s unchanged",
+  "not_a_numerical_rerun": true
+}

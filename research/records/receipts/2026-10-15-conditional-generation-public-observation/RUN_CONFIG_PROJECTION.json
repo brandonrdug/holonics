@@ -1,0 +1,41 @@
+{
+  "status": "ready",
+  "owner": "task01a13807-af4c-77c4-bd34-f3646b9d5007",
+  "threads": 2,
+  "cpu_affinity": [
+    2,
+    3
+  ],
+  "reservation_bytes": 4294967296,
+  "address_space_bytes": 8589934592,
+  "concurrent_native_bytes": 4294967296,
+  "fixed_deadline_seconds": 120,
+  "projection": "One previously unmeasured two-section actual-ingress consumer read, fixed 120s provisional deadline. New conditional-owner finite partition is the already executed 16-word/aperture4 test law; no per-unit bound or speed claim. Stop at original deadline without raising.",
+  "memory_basis": "The identical new conditional law/full source family and longer four-section public generation control completed in V1 with peak child RSS2573268KiB INCLUDING compiler. FourGiB exceeds that measured peak; AS8GiB is a per-child limit, not aggregate resident enforcement. This two-section CLI loads only77183 source bytes and256 seedbits.",
+  "hypothesis": "Scored conditional release is consumable on actual public byte passage, followed by genuine independent returns and full local responses; actual release/Hold and output may remain unresolved. No expected word or claimed improved code.",
+  "input_sha256": "75c69782c93a508c7758af0ad184003d441a57521ee630dca5d8e650988bacdf",
+  "seed_bytes": 32,
+  "actual_sections": 2,
+  "local_response": [
+    "1",
+    "1"
+  ],
+  "claim": "one public actual-ingress lifecycle observation, separate from exact scored-series square; no useful output/globalMAP/general cost/cold/World/GPU grade",
+  "base": "d8c5f05b1df9632053c7191bdcecef931a95e421",
+  "source_root": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-joint-stream/full-learning-control/conditional-receiving-v2/source",
+  "source_manifest_sha256": "9722c8e132b9522e98ae071c7c4754108e32e3044a98c1ff207fea9a01be5a47",
+  "source_manifest": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-joint-stream/full-learning-control/conditional-receiving-v2/SOURCE.json",
+  "command": [
+    "/home/b/Workspaces/holonics/.local/wt/canonical/.local/conditional-generation-13807/public-stream-v1/CUSTODY/athena_precision_stream",
+    "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-source-relation/breadth-inputs-v1/public-0.bin",
+    "32",
+    "2",
+    "--local-response",
+    "1",
+    "1"
+  ],
+  "immutable_binding_count": 1963,
+  "original_config_sha256": "b2542b734a397da16012afa022c74b81d18ccfc1796528945fe67f3a8dab3a61",
+  "source_inventory_entries": 1959,
+  "configuration_projection": "Full original CONFIG and complete1959-file binding map retained in private harness directory; this public projection omits repeated absolute source filenames only. It is not the bytes whose hash is original_config_sha256."
+}

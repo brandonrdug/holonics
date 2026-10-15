@@ -25,6 +25,9 @@ impl Reference {
         // This first realization also reads the placement family; its work is charged by the
         // measured consumer rather than concealed as a cheaper native span producer.
         let mut prepared = self.prepare_joint_section(resident, pending, entrance)?;
+        // The prerequisite placement read is real work even though this consumer
+        // replaces its family with the native ingress family below.
+        let prerequisite_work = prepared.family.conditional_work.clone();
         let field = &resident.field;
         let slot = resident
             .pending
@@ -93,6 +96,8 @@ impl Reference {
                 JointWordResponse {
                     placement: Some(classes.clone()),
                     faces,
+                    conditional: Vec::new(),
+                    raw,
                 },
                 future,
             ))
@@ -111,10 +116,16 @@ impl Reference {
         let mut responses = vec![prepared.family.responses()[0].clone()];
         responses.extend(branches.into_iter().map(|(response, _)| response));
         prepared.family = whole_family_on(
+            &resident.constitution,
+            &slot.ratio,
             responses,
             &words,
-            "complete native primitive ingress spans, with first/offset/cross-pair counts checked on each reached clone; original deciding frame, same actual operands/opening/phases and blind tree",
+            "complete native primitive ingress spans, with first/offset/cross-pair counts checked on each reached clone; original deciding frame, same actual operands/opening/phases and conservative scored conditional cover",
         )?;
+        prepared
+            .family
+            .conditional_work
+            .include(&prerequisite_work)?;
         Ok(prepared)
     }
 }

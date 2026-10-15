@@ -1,0 +1,12 @@
+{
+  "crates/holonics/examples/athena_precision_stream.rs": "e0af9a8ddcd4bd81e66d7cc2a49dbfa628e9ad3e24cc257c9d1be58286ef388f",
+  "crates/holonics/src/hnn/receiving.rs": "fb2f32156d7f3f283677d81e1915e089faa6591d3723a5e9eb50adc1fa906a5f",
+  "crates/holonics/src/hnn/receiving/conditional.rs": "62008041fb42c37662670de242827dde5b75297f2297cd6d8fbc5c923100af0c",
+  "crates/holonics/src/hnn/receiving/conditional/tests.rs": "4282edfba10801a487da1772527db64d2835858597f133a8630531da7e69b308",
+  "crates/holonics/src/hnn/reference.rs": "2187190dfc9553bc2a1e44d14cd8d8b752d18bf0b1fa2bceb0350c22b1879e0f",
+  "crates/holonics/src/hnn/reference/generation.rs": "7f0985b3d7a0c838a2d4eaa115974f8e1f879b6244796a474b3a00e6703c70e3",
+  "crates/holonics/src/hnn/reference/generation/conditional.rs": "95e94623cd0124ed2c18d8feb0acb6739e5635caa66dcbcb8694f29b187dc61d",
+  "crates/holonics/src/hnn/reference/generation/stream.rs": "ebeccccecca90c4635f277520ee176edefcd8648c69c30fd6affd0ebeb1fe6ce",
+  "crates/holonics/tests/conditional_receiving_release.rs": "e7973dc93fe89ca4b3ae4751de4b3911292b0ccbef845ffd750e840560f91cb7",
+  "crates/holonics/tests/joint_section_generation.rs": "a6c9f15119ae8a0dab254fbcabb767f02c9e9d7516d3d2acfa2d3c0864ed7625"
+}

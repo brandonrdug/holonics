@@ -1,0 +1,40 @@
+{
+  "base": "d8c5f05b1df9632053c7191bdcecef931a95e421",
+  "native_source_manifest_sha256": "9722c8e132b9522e98ae071c7c4754108e32e3044a98c1ff207fea9a01be5a47",
+  "native_manifest_path": ".local/athena-joint-stream/full-learning-control/conditional-receiving-v2/SOURCE.json",
+  "native_binary_custody_sha256": "e66c65a3b3a3d1738ee70948d1845a8b0bf251eaf33eac256a17ada121f75f6c",
+  "public_input_sha256": "75c69782c93a508c7758af0ad184003d441a57521ee630dca5d8e650988bacdf",
+  "public_input_bytes": 77183,
+  "owned_final_source_hashes": {
+    "crates/holonics/src/hnn/reference/generation.rs": "b8e6ebdfef55293b588c105fe0f04f32e7e969d5bd4f9152bf43f2dd9044ab87",
+    "crates/holonics/src/hnn/reference/generation/stream.rs": "63cd7b008198ac6620357238debec9a57489c684341ce843c89ac16e5a0940d4",
+    "crates/holonics/src/hnn/reference/generation/conditional.rs": "95e94623cd0124ed2c18d8feb0acb6739e5635caa66dcbcb8694f29b187dc61d",
+    "crates/holonics/src/hnn/reference.rs": "2187190dfc9553bc2a1e44d14cd8d8b752d18bf0b1fa2bceb0350c22b1879e0f",
+    "crates/holonics/tests/joint_section_generation.rs": "534a9ed9dace195eacde7a6df4327667ea049891f619ba761eb64f0bfff98f40",
+    "crates/holonics/examples/athena_precision_stream.rs": "e26997545948a8e58d8a568350cee091d536117461c003c486be53bd44e3b7f0"
+  },
+  "native_control_evidence": {
+    "v1": {
+      "source": "aaa86f62cea46fd2a074a64f530d88107634d49f4ab18c2d033ec533f44181e8",
+      "log": "e4ad6d0e844212bebddb94118682e0a3496833c7969dd2b3b6ccbe753d29e284",
+      "qualification": "native5/branch2/public2 PASS; full harness FAILED at obsolete completed-boundary refusal assertion. Preserved without rerun."
+    },
+    "v2": {
+      "source": "9722c8e132b9522e98ae071c7c4754108e32e3044a98c1ff207fea9a01be5a47",
+      "log": "fe3fbf95ed6fe0c32ba6e05b4408a397afb9d21d485ab96f3657e360c4ea843c",
+      "qualification": "generation6 and example build PASS; exactly4 changed paths from V1 are explanatory cover strings/comments, checkpoint test, exterior conditional_work print."
+    },
+    "gate_v3": {
+      "source": "9722c8e132b9522e98ae071c7c4754108e32e3044a98c1ff207fea9a01be5a47",
+      "log": "584255d2e0e9bacbcc4a315b69dd6fd96df41fd88c155c01a0c29ae69a996038",
+      "qualification": "fresh workspace/all-target/lints/all77 doctests PASS. Not a whole integration-test suite grade."
+    }
+  },
+  "numerical_workload_repeated": false,
+  "initial_launcher": {
+    "started_production_binary": false,
+    "receipt": "LAUNCHER_TERMINAL.json"
+  },
+  "source_working_bytes_not_replaced": true,
+  "independent_review": "pending"
+}

@@ -2718,11 +2718,11 @@ impl Reference {
         Ok(self.refine_read(resident, ReadSource::Empty, phases, Some(RecordedRead { wave, from: 0, bind: None, expected: Some(expected) }))?.0)
     }
 
-    /// [definition; agent-inferred, October 12; R6's M3; Epime 987eeb8a] **The faces a release reads**: the slot's own
-    /// kept read at the contemporary constitution (refused when absent or stale, with no read substituted), with the
-    /// contemporary landmark tree read at each phase's causal address and no target known (`PendingRatio::against`
-    /// with nothing known), the blind combined face [`ExecutionPort::release`] reads. The compare reads the same tree
-    /// with its targets known.
+    /// The kept native Word's blind combined complex diagnostic, at the contemporary material.
+    /// No read is substituted when absent or stale. This remains the lower release's physical
+    /// fibre reading; it is not the learned conditional output selector. Whole-section
+    /// generation uses [`Reference::conditional_receiving_read`] with detached output prefixes
+    /// and the scored population, retaining the combined phase/fibre separately.
     pub fn release_faces(&self, resident: &Resident, pending: &PendingId) -> Result<Faces, HnnError> {
         resident.issuer.admit(pending)?;
         let commit = resident.constitution.commit();
@@ -8013,6 +8013,7 @@ pub use arrived::{ArrivedComparison, ArrivedRatio, ArrivedReading, Successor, Su
 pub use consequence::ConsequenceCorrection;
 pub use section::SectionAcknowledgement;
 pub use generation::{JointEmissionAcknowledgement, JointSectionCommit, JointWordFamily, JointWordResponse, PreparedJointSection};
+pub use generation::{ConditionalGenerationWork, JointConditionalWord};
 pub use source_relation::{SourcePairPhase, SourcePairReading, SourceRelation, SourceRelationReading};
 
 pub use mutual::{RecordedPairedContact, PairedContact, MutualComparison, MutualDeposition, PairedMaterialRefusal, PairedDisposition, Participant};

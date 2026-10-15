@@ -1,0 +1,21 @@
+{
+  "exit": 0,
+  "command_wall_ns": 666937142,
+  "harness_through_verification_ns": 828760831,
+  "peak_child_resident_KiB": 42648,
+  "fixed_deadline_seconds": 120,
+  "config_sha256": "b2542b734a397da16012afa022c74b81d18ccfc1796528945fe67f3a8dab3a61",
+  "log_sha256": "350d7a09ef62a3458fc50a1fda928a3968fd70cbde86f5a42e2da47711565f59",
+  "immutable_bindings_unchanged": true,
+  "source_manifest_sha256": "9722c8e132b9522e98ae071c7c4754108e32e3044a98c1ff207fea9a01be5a47",
+  "base": "d8c5f05b1df9632053c7191bdcecef931a95e421",
+  "threads": 2,
+  "cpu_affinity": [
+    2,
+    3
+  ],
+  "reservation_bytes": 4294967296,
+  "address_space_bytes": 8589934592,
+  "headroom_bytes_at_launch": 11042861056,
+  "scope": "one public actual-ingress lifecycle observation, separate from exact scored-series square; no useful output/globalMAP/general cost/cold/World/GPU grade"
+}

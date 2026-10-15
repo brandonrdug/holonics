@@ -1,0 +1,379 @@
+command ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--test", "joint_section_generation", "--", "--test-threads=2", "--nocapture"]
+   Compiling holonics v0.1.0 (<CANONICAL>/.local/athena-joint-stream/full-learning-control/conditional-receiving-v2/source/crates/holonics)
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7468:14
+     |
+7468 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8210:51
+     |
+8210 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8321:47
+     |
+8321 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8321:57
+     |
+8321 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `prior_reading`
+    --> crates/holonics/src/hnn/constitution.rs:8351:33
+     |
+8351 | ...                   prior_reading,
+     |                       ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prior_reading`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:589:9
+    |
+589 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:625:38
+    |
+625 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4257:5
+     |
+4257 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4269:1
+     |
+4269 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `local_response_on` is never used
+   --> crates/holonics/src/hnn/constitution/response.rs:295:8
+    |
+263 | impl Constitution {
+    | ----------------- method in this implementation
+...
+295 |     fn local_response_on(
+    |        ^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> crates/holonics/src/hnn/port.rs:2182:19
+     |
+2067 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+2182 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `seeds` is never used
+    --> crates/holonics/src/hnn/receiving.rs:1882:19
+     |
+1586 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1882 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+    --> crates/holonics/src/hnn/reference.rs:1331:19
+     |
+1278 | impl Resident {
+     | ------------- method in this implementation
+...
+1331 |     pub(crate) fn opens(&self) -> Opens {
+     |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> crates/holonics/src/hnn/reference.rs:4651:15
+     |
+4651 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: method `publish_recorded_source_ingress` is never used
+   --> crates/holonics/src/hnn/reference/ingress.rs:288:19
+    |
+ 52 | impl Resident {
+    | ------------- method in this implementation
+...
+288 |     pub(crate) fn publish_recorded_source_ingress(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `extent` is never used
+   --> crates/holonics/src/hnn/reference/section_binding.rs:178:19
+    |
+ 25 | impl SectionSourceBinding {
+    | ------------------------- method in this implementation
+...
+178 |     pub(crate) fn extent(&self) -> usize {
+    |                   ^^^^^^
+
+warning: methods `run_live`, `run_recorded_live`, `run_recorded_free_live`, `run_live_with`, and `run_live_with_observer_work` are never used
+    --> crates/holonics/src/hnn/word/variation.rs:1000:19
+     |
+ 379 | impl HeldContactVariation {
+     | ------------------------- methods in this implementation
+...
+1000 |     pub(crate) fn run_live(
+     |                   ^^^^^^^^
+...
+1015 |     pub(crate) fn run_recorded_live(
+     |                   ^^^^^^^^^^^^^^^^^
+...
+1040 |     pub(crate) fn run_recorded_free_live(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+1184 |     pub(crate) fn run_live_with(
+     |                   ^^^^^^^^^^^^^
+...
+1208 |     pub(crate) fn run_live_with_observer_work(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `run_with_station_response` and `run_recorded_with_station_response` are never used
+   --> crates/holonics/src/hnn/word/variation/gain.rs:593:19
+    |
+576 | impl HeldContactVariation {
+    | ------------------------- methods in this implementation
+...
+593 |     pub(crate) fn run_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+618 |     pub(crate) fn run_recorded_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `from_parts`, `numerators`, and `denominator` are never used
+  --> crates/holonics/src/ratio/linear/vector.rs:45:19
+   |
+31 | impl IntegralVector {
+   | ------------------- associated items in this implementation
+...
+45 |     pub(crate) fn from_parts(numerators: Vec<BigInt>, denominator: BigInt) -> Option<Self> {
+   |                   ^^^^^^^^^^
+...
+53 |     pub(crate) fn numerators(&self) -> &[BigInt] {
+   |                   ^^^^^^^^^^
+...
+58 |     pub(crate) fn denominator(&self) -> &BigInt {
+   |                   ^^^^^^^^^^^
+
+warning: `holonics` (lib) generated 18 warnings (run `cargo fix --lib -p holonics` to apply 7 suggestions)
+    Finished `test` profile [unoptimized] target(s) in 21.46s
+     Running tests/joint_section_generation.rs (<CANONICAL>/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target/debug/deps/joint_section_generation-b1d8c0566c4f1917)
+
+running 6 tests
+actual generated prefix 0..4, total 4
+actual generated prefix 0..4, total 4
+test a_supported_complete_cold_restore_preserves_the_whole_family_before_generation ... ok
+actual joint emission acknowledgement 0..3 then3..4; independent complete return then deposit
+test a_committed_joint_action_acknowledges_only_its_suffix_before_actual_return ... ok
+public source 336 bits, actual section 0, whole native support [[0, 0, 0, 0], [1, 1, 1, 1]]
+public source 336 bits, actual section 1, whole native support [[0, 0, 0, 0], [1, 1, 0, 1]]
+test foreign_and_stale_whole_capabilities_refuse_without_an_action ... ok
+public source 336 bits, actual section 2, whole native support [[1, 1, 1, 1]]
+actual generated prefix 0..4, total 4
+conditional finite-partition work ConditionalGenerationWork { partition_words: 16, source_responses: 17, prefix_read_bound: 1088, terminal_word_bound: 272, prefix_reads: 119, terminal_words: 34, tree_faces: 459, combined_faces: 323, class_reads: 442, population_receives: 204, full_aperture_preflights: 34, address_reads: 612, raw_face_checks: 476 }
+complete native family: 17 whole source responses; whole class support [[0, 0, 0, 0], [1, 1, 1, 1]]
+test the_native_complete_family_reproduces_its_kept_word_and_retains_whole_support ... ok
+public source 336 bits, actual section 3, whole native support [[1, 1, 1, 1]]
+actual generated prefix 0..4, total 4
+actual generated prefix 0..4, total 4
+whole actual generated native class sections [[1, 1, 1, 1], [1, 1, 1, 1]]
+test actual_public_passage_and_return_produce_a_native_joint_action ... ok
+actual generated prefix 0..4, total 4
+matched emitted [1, 1, 1, 1]; publication later point [[Ratio { numer: -655203, denom: 524288 }, Ratio { numer: 77, denom: 524288 }, Ratio { numer: -426141, denom: 524288 }, Ratio { numer: -25, denom: 262144 }], [Ratio { numer: -655845, denom: 524288 }, Ratio { numer: -93, denom: 262144 }, Ratio { numer: -425499, denom: 524288 }, Ratio { numer: -137, denom: 524288 }], [Ratio { numer: -655345, denom: 524288 }, Ratio { numer: 1, denom: 131072 }, Ratio { numer: -425999, denom: 524288 }, Ratio { numer: 39, denom: 524288 }], [Ratio { numer: -327447, denom: 262144 }, Ratio { numer: 47, denom: 131072 }, Ratio { numer: -213225, denom: 262144 }, Ratio { numer: 51, denom: 262144 }]]; withheld later point [[Ratio { numer: -212819, denom: 131072 }, Ratio { numer: 1, denom: 4096 }, Ratio { numer: -82093, denom: 131072 }, Ratio { numer: -29, denom: 131072 }], [Ratio { numer: -852709, denom: 524288 }, Ratio { numer: -89, denom: 262144 }, Ratio { numer: -326939, denom: 524288 }, Ratio { numer: -15, denom: 131072 }], [Ratio { numer: -426137, denom: 262144 }, Ratio { numer: -27, denom: 262144 }, Ratio { numer: -163687, denom: 262144 }, Ratio { numer: 63, denom: 524288 }], [Ratio { numer: -851209, denom: 524288 }, Ratio { numer: 11, denom: 32768 }, Ratio { numer: -328439, denom: 524288 }, Ratio { numer: 33, denom: 524288 }]]
+test the_same_emission_and_actual_return_with_withheld_publication_change_later_whole_reads ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.21s
+
+unit_completed {"command": ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--test", "joint_section_generation", "--", "--test-threads=2", "--nocapture"], "exit": 0, "elapsed_ns": 25736599246}
+command ["cargo", "build", "--locked", "--offline", "-p", "holonics", "--example", "athena_precision_stream"]
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7468:14
+     |
+7468 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8210:51
+     |
+8210 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8321:47
+     |
+8321 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8321:57
+     |
+8321 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `prior_reading`
+    --> crates/holonics/src/hnn/constitution.rs:8351:33
+     |
+8351 | ...                   prior_reading,
+     |                       ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prior_reading`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:589:9
+    |
+589 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:625:38
+    |
+625 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4257:5
+     |
+4257 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4269:1
+     |
+4269 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `local_response_on` is never used
+   --> crates/holonics/src/hnn/constitution/response.rs:295:8
+    |
+263 | impl Constitution {
+    | ----------------- method in this implementation
+...
+295 |     fn local_response_on(
+    |        ^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> crates/holonics/src/hnn/port.rs:2182:19
+     |
+2067 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+2182 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `seeds` is never used
+    --> crates/holonics/src/hnn/receiving.rs:1882:19
+     |
+1586 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1882 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+    --> crates/holonics/src/hnn/reference.rs:1331:19
+     |
+1278 | impl Resident {
+     | ------------- method in this implementation
+...
+1331 |     pub(crate) fn opens(&self) -> Opens {
+     |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> crates/holonics/src/hnn/reference.rs:4651:15
+     |
+4651 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: method `publish_recorded_source_ingress` is never used
+   --> crates/holonics/src/hnn/reference/ingress.rs:288:19
+    |
+ 52 | impl Resident {
+    | ------------- method in this implementation
+...
+288 |     pub(crate) fn publish_recorded_source_ingress(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `extent` is never used
+   --> crates/holonics/src/hnn/reference/section_binding.rs:178:19
+    |
+ 25 | impl SectionSourceBinding {
+    | ------------------------- method in this implementation
+...
+178 |     pub(crate) fn extent(&self) -> usize {
+    |                   ^^^^^^
+
+warning: methods `run_live`, `run_recorded_live`, `run_recorded_free_live`, `run_live_with`, and `run_live_with_observer_work` are never used
+    --> crates/holonics/src/hnn/word/variation.rs:1000:19
+     |
+ 379 | impl HeldContactVariation {
+     | ------------------------- methods in this implementation
+...
+1000 |     pub(crate) fn run_live(
+     |                   ^^^^^^^^
+...
+1015 |     pub(crate) fn run_recorded_live(
+     |                   ^^^^^^^^^^^^^^^^^
+...
+1040 |     pub(crate) fn run_recorded_free_live(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+1184 |     pub(crate) fn run_live_with(
+     |                   ^^^^^^^^^^^^^
+...
+1208 |     pub(crate) fn run_live_with_observer_work(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `run_with_station_response` and `run_recorded_with_station_response` are never used
+   --> crates/holonics/src/hnn/word/variation/gain.rs:593:19
+    |
+576 | impl HeldContactVariation {
+    | ------------------------- methods in this implementation
+...
+593 |     pub(crate) fn run_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+618 |     pub(crate) fn run_recorded_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `from_parts`, `numerators`, and `denominator` are never used
+  --> crates/holonics/src/ratio/linear/vector.rs:45:19
+   |
+31 | impl IntegralVector {
+   | ------------------- associated items in this implementation
+...
+45 |     pub(crate) fn from_parts(numerators: Vec<BigInt>, denominator: BigInt) -> Option<Self> {
+   |                   ^^^^^^^^^^
+...
+53 |     pub(crate) fn numerators(&self) -> &[BigInt] {
+   |                   ^^^^^^^^^^
+...
+58 |     pub(crate) fn denominator(&self) -> &BigInt {
+   |                   ^^^^^^^^^^^
+
+warning: `holonics` (lib) generated 18 warnings (run `cargo fix --lib -p holonics` to apply 7 suggestions)
+   Compiling holonics v0.1.0 (<CANONICAL>/.local/athena-joint-stream/full-learning-control/conditional-receiving-v2/source/crates/holonics)
+    Finished `dev` profile [unoptimized] target(s) in 0.53s
+unit_completed {"command": ["cargo", "build", "--locked", "--offline", "-p", "holonics", "--example", "athena_precision_stream"], "exit": 0, "elapsed_ns": 592430971}

@@ -2,27 +2,37 @@
 //! Source placements are the existing SourceMoment::continued law, not future stream ingestion.
 
 use super::*;
+mod conditional;
 mod stream;
 use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
 use crate::receiver::face::{DiameterNorm, ReceiverWidth, WidthWitness};
 use crate::receiver::release::{BeyondTolerance, WithinTolerance};
+pub use conditional::{ConditionalGenerationWork, JointConditionalWord};
 
 /// One complete response. Its source placement is an initial mode configuration, not observed
 /// data and never a teacher. `None` is the actual deciding Word, preserved in the common family.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct JointWordResponse {
     pub placement: Option<Vec<usize>>,
+    /// Blind combined complex diagnostic, not conditional release authority.
     pub faces: Faces,
+    /// Complete conservative OUTPUT-word cover through the scored conditional law.
+    pub conditional: Vec<JointConditionalWord>,
+    raw: Faces,
 }
 
-/// Complete native action support, retaining the shared source alternative across all stations.
-/// It is a union of whole responses, never a product of the responses' station marginals.
+/// Complete conservative conditional-mode support over the declared finite source family.
+/// Output prefixes retain their shared source alternative across all stations.
+/// Overlapping interval leaders need not be independently attainable; its width
+/// is the diameter of the traversed cover. Only a singleton cover releases.
+/// This is neither a product of station marginals nor a global joint-MAP claim.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct JointWordFamily {
     responses: Vec<JointWordResponse>,
     support: Vec<Vec<usize>>,
     decision: ReleaseReturn,
     width: Rat,
+    conditional_work: ConditionalGenerationWork,
 }
 
 impl JointWordFamily {
@@ -37,6 +47,9 @@ impl JointWordFamily {
     }
     pub fn width(&self) -> &Rat {
         &self.width
+    }
+    pub fn conditional_work(&self) -> &ConditionalGenerationWork {
+        &self.conditional_work
     }
     pub fn emitted(&self) -> Option<&[usize]> {
         matches!(self.decision, ReleaseReturn::Released { .. }).then(|| self.support[0].as_slice())
@@ -144,45 +157,55 @@ fn native_words(alphabet: usize, stations: usize) -> Result<Vec<Vec<usize>>, Hnn
 }
 
 fn whole_family(
+    material: &impl crate::hnn::field::ConstitutionRead,
+    ratio: &PendingRatio,
     responses: Vec<JointWordResponse>,
     words: &[Vec<usize>],
 ) -> Result<JointWordFamily, HnnError> {
     whole_family_on(
+        material,
+        ratio,
         responses,
         words,
-        "complete clocked source placements and the actual source, through the same producing operands/opening/phases and blind tree",
+        "complete clocked source placements and the actual source, through the same producing operands/opening/phases and conservative scored conditional cover",
     )
 }
 
 fn whole_family_on(
-    responses: Vec<JointWordResponse>,
+    material: &impl crate::hnn::field::ConstitutionRead,
+    ratio: &PendingRatio,
+    mut responses: Vec<JointWordResponse>,
     words: &[Vec<usize>],
     future: &'static str,
 ) -> Result<JointWordFamily, HnnError> {
-    let leaders: Vec<Vec<Vec<usize>>> = responses
-        .iter()
-        .map(|response| {
+    // Every source member reads shared immutable material/Word data and writes
+    // its own detached conditional output. These members commute. Support union
+    // and checked integer work addition are the only joined reductions.
+    let members = crate::hnn::realization::indexed(responses.len(), |i| {
+        let mut work = ConditionalGenerationWork {
+            partition_words: words.len(),
+            ..Default::default()
+        };
+        let reads =
+            conditional::supported_words(material, ratio, &responses[i].raw, words, &mut work)?;
+        Ok((reads, work))
+    })?;
+    let mut conditional_work = ConditionalGenerationWork {
+        partition_words: words.len(),
+        ..Default::default()
+    };
+    let mut support = std::collections::BTreeSet::new();
+    for (response, (readings, work)) in responses.iter_mut().zip(members) {
+        conditional_work.include(&work)?;
+        response.conditional = readings;
+        support.extend(
             response
-                .faces
-                .faces
+                .conditional
                 .iter()
-                .map(|face| crate::hnn::prediction::cell_leaders(face.cells()))
-                .collect()
-        })
-        .collect();
-    let support: Vec<_> = words
-        .iter()
-        .filter(|word| {
-            leaders.iter().any(|member| {
-                member.len() == word.len()
-                    && member
-                        .iter()
-                        .zip(word.iter())
-                        .all(|(classes, class)| classes.contains(class))
-            })
-        })
-        .cloned()
-        .collect();
+                .map(|reading| reading.word.clone()),
+        );
+    }
+    let support: Vec<_> = support.into_iter().collect();
     if support.is_empty() {
         return Err(HnnError::Unadmitted {
             reason: "a joint native response has nonempty complete action support",
@@ -215,6 +238,7 @@ fn whole_family_on(
         support,
         decision,
         width: width.diameter().clone(),
+        conditional_work,
     })
 }
 
@@ -536,6 +560,8 @@ impl Reference {
         let mut responses = vec![JointWordResponse {
             placement: None,
             faces: actual.clone(),
+            conditional: Vec::new(),
+            raw,
         }];
         let alternatives = crate::hnn::realization::indexed(words.len(), |index| {
             let placement = &words[index];
@@ -563,6 +589,8 @@ impl Reference {
             Ok(JointWordResponse {
                 placement: Some(placement.clone()),
                 faces,
+                conditional: Vec::new(),
+                raw,
             })
         })?;
         responses.extend(alternatives);
@@ -573,7 +601,7 @@ impl Reference {
             moment,
             source: source.clone(),
             incidence: entrance.incidence().clone(),
-            family: whole_family(responses, &words)?,
+            family: whole_family(&resident.constitution, &slot.ratio, responses, &words)?,
         })
     }
 }

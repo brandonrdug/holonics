@@ -697,3 +697,8 @@ The [saved64 verification companion](receipts/2026-10-15-adaptive-receiving-map-
 retains source-bound recomputation that agrees with the earlier aggregates while openly
 preserving the original hard-coded-extractor/missing-generator gap. It supersedes only
 empirical derivation; original artifacts and private raw data remain unchanged/private.
+
+The October15 [output-prefix/actual-score join](2026-10-15_THE_OUTPUT_PREFIX_AND_ACTUAL_SCORE_READ_ONE_RECEIVING_LAW.md)
+locates the shared conditional tree/population/phase law and complete conservative support
+cover, with15 distinct source-bound controls/Gate77. Its separate public observation is
+Held then1111, rawbytes[]/unresolved bits1111, no wholeUTF8/useful or globalMAP grade.
