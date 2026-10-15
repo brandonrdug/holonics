@@ -1,0 +1,22 @@
+[
+  {
+    "path": "README.md",
+    "size": 5020,
+    "sha256": "3ba66d49b41fae7476424f7e79a79270ceaeb29ef6ef1b485ac7d10eeff943aa"
+  },
+  {
+    "path": "RESULT.json",
+    "size": 717,
+    "sha256": "703bae76c744ad5184833bf1add87976bd0480083e3e48ba4546746f9b61dea0"
+  },
+  {
+    "path": "SOURCE_ASSOCIATION.json",
+    "size": 3177,
+    "sha256": "b57dd6ce8eaf63f7c97bbcc692295253c9b0e987f0dc3ec24b54392727c7d176"
+  },
+  {
+    "path": "SUMMARY.json",
+    "size": 5679,
+    "sha256": "5167b12d08bf763cf0367c681d5ab841674ba5ba4c5077001752687a2bb450bc"
+  }
+]

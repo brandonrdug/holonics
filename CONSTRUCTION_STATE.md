@@ -1162,3 +1162,18 @@ zero codec, not historical Fixed installation. Diagnostic APIs and matched63to64
 separate empirical scope, with no useful/argmax/score/certificate/World/GPU/general cost
 claim. See [the record](research/records/2026-10-15_THE_RECEIVING_MAP_REFINES_ITS_ATTAINED_CARRY_AT_ITS_ACTUAL_LOCAL_METRIC.md)
 and [canonical association](research/records/receipts/2026-10-15-adaptive-map-canonical-integration/README.md).
+
+**October15 one saved64 adaptive-map consumer.** The separate sourcea924 diagnostic,
+bound to production5616, lands all16 map coordinates at1/32 within full original metric
+47505/65536; cold/carry/stroke checks pass. Later native/combined Faces change but
+raw/grain leaders do not. Adaptive normalized actual-class code is worse first/equal3,
+not a useful-learning/score/phase-loss/populationScored improvement. This evidence-only
+receipt adds no production code or law/Gate regrade. Original states/source data/classes/
+Faces/logs remain private; see [the sanitized receipt](research/records/receipts/2026-10-15-adaptive-receiving-map-saved64-consumer/README.md).
+
+The saved64 [verification companion](research/records/receipts/2026-10-15-adaptive-receiving-map-saved64-verification/README.md)
+repairs the disclosed hard-coded-summary/missing-generator provenance gap with retained
+exact verifier source and aggregate recomputation of completed outputs. Results agree;
+original evidence stays unchanged. Full historical equality remains its actual runtime
+predicate, cold checks retain runtime-assertion scope, and all raw private data stay private.
+No native rerun or production change is part of this evidence correction.

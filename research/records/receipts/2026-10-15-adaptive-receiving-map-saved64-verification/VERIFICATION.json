@@ -1,0 +1,194 @@
+{
+  "status": "verifier completed; independent inspection pending",
+  "native_reruns": 0,
+  "verifier_source_sha256": "7425803b7f2c22a274b2dd09b13a115418a69a751a096c808b64c5638d70ee47",
+  "bindings": {
+    "prior_packet_INDEX_sha256": "2b9f970991900377a991fc558a9dc4d8086bb7519ea5b636b24193fec525eece",
+    "original_log_sha256": "18885ee095abd2714e80b513375fa4d8b7aba8cba54eb11d2dde5b00f156843b",
+    "original_runtime_config_sha256": "61ab6563049238c6ea022c3cec3ac4775092d485d6dfaa7b0f273b4c19c21cd8",
+    "original_runtime_result_sha256": "703bae76c744ad5184833bf1add87976bd0480083e3e48ba4546746f9b61dea0",
+    "diagnostic_source_manifest_sha256": "a924c19b6ee53b7003d118f72aaae356fd637333037f2f72a8e8e0e5f84a6628",
+    "source_inventory_files_checked": 1958,
+    "custody_binary_sha256": "cafd8fbf043987a023d31c237fcffdb7e04acfe8fd2b874b95452eaf18e6f980",
+    "input_bindings_checked": 21
+  },
+  "historical_equality": {
+    "fixed_equals_historical_saved64": true,
+    "adaptive_equals_fixed": false,
+    "basis": "parsed actual runtime Constitution equality readings, tied to successful source-bound executable; not a new checkpoint reconstruction",
+    "actual_original_fixed_adaptive_mesh_exponents": {
+      "original": 0,
+      "fixed": 0,
+      "adaptive": 5
+    },
+    "receiver_grain": 16,
+    "mislabelled_pre_substitution_coarse_mesh_not_used": true,
+    "parsed_post_native_nonmap_normal_state_equal": true,
+    "parsed_complete_map_plus_carry_entries_checked": 16,
+    "parsed_complete_map_plus_carry_nonzero_residuals": 0
+  },
+  "station_shape": {
+    "arms": [
+      "adaptive",
+      "fixed"
+    ],
+    "station_payloads": 8,
+    "stations_per_arm": 4,
+    "leader_payloads_recomputed_and_checked": 32
+  },
+  "derived_later_counts": {
+    "native_faces_changed": 4,
+    "native_phase_series_changed": 4,
+    "native_grain_cell_pairs_changed": 1,
+    "native_normalized_grain_code_series_changed": 1,
+    "native_raw_station_leaders_changed": 0,
+    "native_cell_station_leaders_changed": 0,
+    "combined_faces_changed": 4,
+    "combined_phase_series_changed": 4,
+    "combined_grain_cell_pairs_changed": 1,
+    "combined_normalized_grain_code_series_changed": 1,
+    "combined_raw_station_leaders_changed": 0,
+    "combined_cell_station_leaders_changed": 0,
+    "tree_faces_changed": 0,
+    "readout_delta_payloads_checked": 4
+  },
+  "same_anchor": {
+    "delta_payloads_recomputed_from_actual_logits": 4,
+    "deltaW_times_carrier_basis": "successful runtime assertions plus independently checked printed native differences; full carriers are not dumped"
+  },
+  "material": {
+    "from_exponent": 0,
+    "to_exponent": 5,
+    "levels": 5,
+    "landing_levels": 1,
+    "attempts": 2,
+    "first_quadrance": "17/16",
+    "final_quadrance": "47505/65536",
+    "excursion_squared": "1",
+    "withheld": null,
+    "requested_nonzero_entries": 16,
+    "native_landed_nonzero_entries": 0,
+    "final_landed_nonzero_entries": 16,
+    "released_map_nonzero_entries": 0,
+    "exact_map_balance_residuals_checked": 16,
+    "nonzero_map_balance_residuals": 0,
+    "exact_precision_balance_residuals_checked": 16,
+    "nonzero_precision_balance_residuals": 0,
+    "additional_native_non_eta_terms_nonzero": 0,
+    "stroke_unit_conversions_checked": 32,
+    "stroke_context_events_checked": 2,
+    "entries_split_charged": 32,
+    "metric_products_charged": 340,
+    "logical_helper_workspace_bits": 167482,
+    "requested_eta": "19484373427855713894400/19538190751773208993619",
+    "applied_eta": "19484373427855713894400/19538190751773208993619",
+    "metric_timing": {
+      "$enum": "OriginalPreparation"
+    },
+    "prior_move": {
+      "$type": "PriorMove",
+      "from": 0,
+      "to": 0,
+      "held": {
+        "$type": "Some",
+        "$args": [
+          {
+            "$enum": "Floor"
+          }
+        ]
+      },
+      "certificate": null
+    }
+  },
+  "runtime_assertion_evidence": {
+    "publication_events": 1,
+    "cold_events": 2,
+    "publication_reading": {
+      "one_original_comparison": "true",
+      "one_native_response": "true",
+      "one_commit": "true",
+      "original_law_rho": "1",
+      "original_law_L": "1",
+      "audit_not_requested": "true",
+      "source_current_carry_unchanged": "true",
+      "elapsed_ns": "252119104"
+    },
+    "cold_readings": {
+      "fixed": {
+        "complete_constitution": true,
+        "source": true,
+        "current": true,
+        "carry": true,
+        "codec_mesh": true,
+        "map_carry": true,
+        "prediction_repeats": 0
+      },
+      "adaptive": {
+        "complete_constitution": true,
+        "source": true,
+        "current": true,
+        "carry": true,
+        "codec_mesh": true,
+        "map_carry": true,
+        "prediction_repeats": 0
+      }
+    },
+    "source_future_and_matched_target_counts": {
+      "future_target_cells": 0,
+      "future_family_traversals": 0,
+      "matched_future_targets": 0,
+      "matched_family_traversals": 0
+    },
+    "status_basis": "checked event presence/shape/values and original exit0; underlying assertions are inspected in frozen source, not independently repeated"
+  },
+  "actual_next_class_code": {
+    "source_ordinal_one_based": 17,
+    "source_list_index_zero_based": 16,
+    "source_sha256": "4c473d675bdc8132b8fe443017506f10e6fb1a31e02ee2f61027243d78a3838f",
+    "source_length_bytes": 1112,
+    "seed_bits": 256,
+    "actual_bit_range_half_open": [
+      256,
+      260
+    ],
+    "actual_class_count": 4,
+    "source_path_and_classes_published": false,
+    "target_read_stage": "after checking all retained prediction records; no predictor or publication invoked",
+    "orders_aggregate": {
+      "native": {
+        "fixed_shorter": 1,
+        "adaptive_shorter": 0,
+        "equal": 3
+      },
+      "combined": {
+        "fixed_shorter": 1,
+        "adaptive_shorter": 0,
+        "equal": 3
+      },
+      "tree": {
+        "fixed_shorter": 0,
+        "adaptive_shorter": 0,
+        "equal": 4
+      }
+    },
+    "total_order": {
+      "native": "fixed_strictly_shorter",
+      "combined": "fixed_strictly_shorter",
+      "tree": "equal"
+    },
+    "law": "binary normalized mass has class-code log2(1+2^(other-target cell gap)); monotonicity gives exact order from attained grain cells; tree orders use exact executed probabilities",
+    "scope": "normalized grain class code; no numeric logarithm enclosure, population Scored code, physical phase loss or whole-family output claim"
+  },
+  "legacy_private_artifact_verification": {
+    "station_cells_recomputed_equal": true,
+    "future_classes_recomputed_equal": true,
+    "future_orders_recomputed_equal": true,
+    "legacy_cells_sha256": "bf8048e2d7f52f2c68b06c4ea70d71c0c5254d42a2404a812d8a0a9909e4f5f7",
+    "legacy_code_order_sha256": "5f38abfc568c438aca482bf21d4a2d8b8d86ab83123e28b04ae960647c220af1",
+    "legacy_cells_match_original_packet_binding": true,
+    "legacy_code_order_match_original_packet_binding": true,
+    "prior_artifacts_modified": false
+  },
+  "postprocessing_wall_ns": 447926593,
+  "private_recomputed_payload_sha256": "cd93ac196bab932d9b3130854eec474b133e7bba29f967378a729e2ec2b192ac"
+}

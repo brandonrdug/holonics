@@ -166,3 +166,38 @@ no-codec argmax repair, useful output, indefinite capacity, recorded/World/GPU
 authority, certified-path extension or whole-library claim follows here.
 
 The [canonical association](receipts/2026-10-15-adaptive-map-canonical-integration/README.md) binds exact nine production paths and the45 unchanged indexed receipts. Diagnostic-only APIs and the later matched reading are excluded. Public cold controls begin with a declared zero-map codec; no actual Fixed-installation history, raw-private payload, or whole-library grade is supplied.
+
+## Separate sanitized saved64 consumer receipt
+
+The [current-source empirical receipt](receipts/2026-10-15-adaptive-receiving-map-saved64-consumer/README.md)
+now records one same-preparation coarse/adaptive contrast at sourcea924c19b, separately
+bound to production56164152. All16 requested coordinates land at mesh1/32 with unchanged
+receivergrain16 and full original-metric quadrance47505/65536. Exact carry/stroke/native
+displacement checks and both cold endpoints pass. The four later native/combined Faces
+change, while raw/grain leaders remain unchanged. Adaptive normalized actual-class code
+is longer at the first station and equal at the other3; both four-cell series are strictly
+worse in this context. No useful output, score decrease, phase-loss or populationScored
+benefit is inferred. This is not an additional production/diagnostic API or refusal test.
+
+Only sanitized aggregates and source/custody hashes are public. Original source data,
+checkpoints, model coefficients, raw Faces, future classes and exact logs remain private.
+The [canonical evidence association](receipts/2026-10-15-adaptive-map-saved64-integration/README.md)
+preserves the original4 payloads and the mislabeled pre-substitution mesh qualification.
+Reported runtime543205732ns/23288KiB is one bounded read, not matched speed evidence.
+
+### Empirical derivation correction, with original evidence preserved
+
+The earlier summary extractor assigned several outcome fields and had not retained
+the generator of private station/order JSONs. Independent review exposed that provenance
+gap without alleging contradictory values. The [companion verification](receipts/2026-10-15-adaptive-receiving-map-saved64-verification/README.md)
+now retains exact parser/verifier and projection source, derives aggregate material,
+mesh, Face/leader and actual-class code orders from completed outputs, and agrees with
+all earlier reports and private legacy artifacts. It supersedes empirical derivation
+only; original packet/log/binary/config/source and private artifacts remain unchanged.
+
+Historical full Constitution equality is the actual runtime predicate parsed from
+the source-bound log, not a fresh checkpoint reconstruction. Cold and carrier equations
+retain their original successful runtime-assertion basis; unavailable dumps are not
+invented. Original source/classes/Faces/checkpoints/logs and full regenerated payloads
+stay private. The543205732ns reading is command wall excluding pre/postflight hashing;
+companion postprocessing447926593ns is separate. No native/compiler/Gate rerun occurred.

@@ -1,0 +1,49 @@
+{
+  "canonical_base": "5c0409af2ae15b76f05487bab3aeec4daadae132",
+  "production_source_sha256": "56164152abd041d5e05eb12a65e4ade0b1a711e0922444a886f45dfbead140f2",
+  "production_source_inventory_files": 1955,
+  "diagnostic_source_inventory_files": 1958,
+  "inventory_count_is_compiler_input_count": false,
+  "production_packet_INDEX_sha256": "a5870ebac872f9bb9a4508127408a7f54ceb4543f4ecf094463e81e4b0da3388",
+  "diagnostic_source_sha256": "a924c19b6ee53b7003d118f72aaae356fd637333037f2f72a8e8e0e5f84a6628",
+  "binary_sha256": "cafd8fbf043987a023d31c237fcffdb7e04acfe8fd2b874b95452eaf18e6f980",
+  "diagnostic_delta_paths": {
+    "crates/holonics/examples/adaptive_saved_map_consumer.rs": {
+      "production": null,
+      "diagnostic": "bedb2a17ce7241a112192589562bb790a88b0671c96a6dbfe2da6c6c0197cde2"
+    },
+    "crates/holonics/src/hnn/constitution/coarsening/action/adaptive.rs": {
+      "production": "081e98782dd395a202d8077e0d3c44a3353a704b64a303ef37783c7bad9586c7",
+      "diagnostic": "ee0f253bfbda8d792652ec35b38c71124574b1baa52462c8f4c6034315db4b9c"
+    },
+    "crates/holonics/src/hnn/constitution/response/adaptive_observer.rs": {
+      "production": null,
+      "diagnostic": "9a16ee6a1e985dee5f42a3a695fb919efdddf031be25cc5b690daab558be9333"
+    },
+    "crates/holonics/src/hnn/constitution/response.rs": {
+      "production": "d13b2b057869a4ba5d8ea163a93cfb6aa8638c75fe4d3f6baf5569ec1a192981",
+      "diagnostic": "e0adabba22e9005324fe175ae1ed96e1ecde08a4e0d0bf6341aa83176cb278c7"
+    },
+    "crates/holonics/src/hnn/reference/adaptive_mesh_observer.rs": {
+      "production": null,
+      "diagnostic": "a9d9947f06d143a4f2f64ea39d6cd14013fdac65d41abc35309371a67ccf680e"
+    },
+    "crates/holonics/src/hnn/reference.rs": {
+      "production": "b8baf3e755e013845b250f005dfdfea36fdd4aae79f2b84dc23de634b7659cf3",
+      "diagnostic": "560e40cb5e89d8d3a9527c4ea3e1e7be60f0f09ef4d0bb375c5d2ce0daf8ccb7"
+    }
+  },
+  "frozen_original_saved63_sha256": "14570b32b4afe7a94b2db28c136842769565d0525e0949eb6bd37785c65d485c",
+  "frozen_original_saved64_sha256": "6c67fe91c040985d47e9e1ba123d858becc94d5f098161b5e4e27775e179f0e9",
+  "runtime_config_sha256": "61ab6563049238c6ea022c3cec3ac4775092d485d6dfaa7b0f273b4c19c21cd8",
+  "private_exact_log_sha256": "18885ee095abd2714e80b513375fa4d8b7aba8cba54eb11d2dde5b00f156843b",
+  "private_quantities_sha256": "04cac71f5690e9087f56ef262b50524cbfcf0894330e618da5bb1f694335de81",
+  "private_station_cells_sha256": "bf8048e2d7f52f2c68b06c4ea70d71c0c5254d42a2404a812d8a0a9909e4f5f7",
+  "private_future_class_code_order_sha256": "5f38abfc568c438aca482bf21d4a2d8b8d86ab83123e28b04ae960647c220af1",
+  "extraction_source_sha256": "b2e9c73f94b4ac3f2da5090fde73884e518629ad3157da23f23befcda2364a07",
+  "source_inputs_binary_unchanged": true,
+  "private_payloads_published": false,
+  "compiler_invocations_by_consumer": 0,
+  "native_runtime_invocations_by_consumer": 1,
+  "diagnostic_metadata_qualification": "adaptive_control prints coarse_mesh BEFORE substitution, so its label shows exponent5. Actual original/fixed/adaptive law records show exponents0/0/5; full fixed endpoint equals original saved64. Original log remains unchanged."
+}

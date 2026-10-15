@@ -1,0 +1,15 @@
+{
+  "source_manifest_sha256": "a924c19b6ee53b7003d118f72aaae356fd637333037f2f72a8e8e0e5f84a6628",
+  "binary_sha256": "cafd8fbf043987a023d31c237fcffdb7e04acfe8fd2b874b95452eaf18e6f980",
+  "fixed_deadline_s": 60,
+  "deadline_raised": false,
+  "scope": "one current-source original63\u219264 comparison/native response; fixed-counterfactual from same coarse endpoint; one next-source17 four-station read per cold arm; nofuturetarget/nofamilytraversal",
+  "exit": 0,
+  "wall_ns": 543205732,
+  "peak_child_KiB": 23288,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "binary_unchanged": true,
+  "checkpoint_not_written": true,
+  "log_sha256": "18885ee095abd2714e80b513375fa4d8b7aba8cba54eb11d2dde5b00f156843b"
+}

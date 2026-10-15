@@ -1,0 +1,37 @@
+[
+  {
+    "path": "CORRECTED_SUMMARY.json",
+    "size": 6929,
+    "sha256": "704d941619b4d14276e8ab65cdd5ec09e7185a3919a61dd1ff2bae9406ba348b"
+  },
+  {
+    "path": "README.md",
+    "size": 4718,
+    "sha256": "1147da895db782c46576f561a0607cc5b5464565d7710358a5df184686a89799"
+  },
+  {
+    "path": "SOURCE_ASSOCIATION.json",
+    "size": 2776,
+    "sha256": "9c16bf380c04dc97015669581ea4c9c0c02a948d53ac2d0168da327fed7bdeae"
+  },
+  {
+    "path": "VERIFICATION.json",
+    "size": 7128,
+    "sha256": "7275300510a6638089e021f94cc120bb7bb38bc6805c19dba75f44405f68fc87"
+  },
+  {
+    "path": "VERIFY_COMMAND.json",
+    "size": 654,
+    "sha256": "69074bcf728f5473a3f0dc6d1da58d5fca55bd9789ff286e40babaec7f49fdbc"
+  },
+  {
+    "path": "assemble_summary.py",
+    "size": 1970,
+    "sha256": "d0a81a78a69c4fe44c95926bf9cf55ba17f5012e9d81c8ae86c1b98ac48e3053"
+  },
+  {
+    "path": "verify_retained_output.py",
+    "size": 30715,
+    "sha256": "7425803b7f2c22a274b2dd09b13a115418a69a751a096c808b64c5638d70ee47"
+  }
+]

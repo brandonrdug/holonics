@@ -1,0 +1,30 @@
+{
+  "argv_template": [
+    "python3",
+    "verify_retained_output.py",
+    "--log",
+    "[LOG]",
+    "--config",
+    "[CONFIG]",
+    "--runtime-result",
+    "[RUNTIME_RESULT]",
+    "--source-manifest",
+    "[SOURCE_MANIFEST]",
+    "--prior-packet",
+    "[PRIOR_PACKET]",
+    "--legacy-cells",
+    "[LEGACY_CELLS]",
+    "--legacy-code-order",
+    "[LEGACY_CODE_ORDER]",
+    "--public-out",
+    "[PUBLIC_OUT]",
+    "--private-out",
+    "[PRIVATE_OUT]"
+  ],
+  "second_command": [
+    "python3",
+    "assemble_summary.py"
+  ],
+  "private_argv_sha256": "5f6a6180d5f476957ca162aa1460c080ad866786312a2540a96a545e09233bb4",
+  "no_native_runtime_command": true
+}

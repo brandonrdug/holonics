@@ -1,0 +1,187 @@
+{
+  "status": "verifier completed; independent inspection pending",
+  "verifier_source_sha256": "7425803b7f2c22a274b2dd09b13a115418a69a751a096c808b64c5638d70ee47",
+  "verification_result_sha256": "7275300510a6638089e021f94cc120bb7bb38bc6805c19dba75f44405f68fc87",
+  "projection_source_sha256": "d0a81a78a69c4fe44c95926bf9cf55ba17f5012e9d81c8ae86c1b98ac48e3053",
+  "superseded_packet_INDEX_sha256": "2b9f970991900377a991fc558a9dc4d8086bb7519ea5b636b24193fec525eece",
+  "fixed_endpoint_equals_complete_historical_saved64": true,
+  "historical_equality_basis": "parsed actual runtime Constitution equality readings, tied to successful source-bound executable; not a new checkpoint reconstruction",
+  "fixed_adaptive_endpoints_differ": true,
+  "actual_original_fixed_adaptive_mesh_exponents": {
+    "original": 0,
+    "fixed": 0,
+    "adaptive": 5
+  },
+  "later_readings": {
+    "native_faces_changed": 4,
+    "native_phase_series_changed": 4,
+    "native_grain_cell_pairs_changed": 1,
+    "native_normalized_grain_code_series_changed": 1,
+    "native_raw_station_leaders_changed": 0,
+    "native_cell_station_leaders_changed": 0,
+    "combined_faces_changed": 4,
+    "combined_phase_series_changed": 4,
+    "combined_grain_cell_pairs_changed": 1,
+    "combined_normalized_grain_code_series_changed": 1,
+    "combined_raw_station_leaders_changed": 0,
+    "combined_cell_station_leaders_changed": 0,
+    "tree_faces_changed": 0,
+    "readout_delta_payloads_checked": 4,
+    "raw_station_leaders_changed": 0,
+    "grain_station_leaders_changed": 0
+  },
+  "later_actual_class_code_aggregate": {
+    "source_ordinal_one_based": 17,
+    "source_list_index_zero_based": 16,
+    "source_sha256": "4c473d675bdc8132b8fe443017506f10e6fb1a31e02ee2f61027243d78a3838f",
+    "source_length_bytes": 1112,
+    "seed_bits": 256,
+    "actual_bit_range_half_open": [
+      256,
+      260
+    ],
+    "actual_class_count": 4,
+    "source_path_and_classes_published": false,
+    "target_read_stage": "after checking all retained prediction records; no predictor or publication invoked",
+    "orders_aggregate": {
+      "native": {
+        "fixed_shorter": 1,
+        "adaptive_shorter": 0,
+        "equal": 3
+      },
+      "combined": {
+        "fixed_shorter": 1,
+        "adaptive_shorter": 0,
+        "equal": 3
+      },
+      "tree": {
+        "fixed_shorter": 0,
+        "adaptive_shorter": 0,
+        "equal": 4
+      }
+    },
+    "total_order": {
+      "native": "fixed_strictly_shorter",
+      "combined": "fixed_strictly_shorter",
+      "tree": "equal"
+    },
+    "law": "binary normalized mass has class-code log2(1+2^(other-target cell gap)); monotonicity gives exact order from attained grain cells; tree orders use exact executed probabilities",
+    "scope": "normalized grain class code; no numeric logarithm enclosure, population Scored code, physical phase loss or whole-family output claim"
+  },
+  "material_readings": {
+    "from_exponent": 0,
+    "to_exponent": 5,
+    "levels": 5,
+    "landing_levels": 1,
+    "attempts": 2,
+    "first_quadrance": "17/16",
+    "final_quadrance": "47505/65536",
+    "excursion_squared": "1",
+    "withheld": null,
+    "requested_nonzero_entries": 16,
+    "native_landed_nonzero_entries": 0,
+    "final_landed_nonzero_entries": 16,
+    "released_map_nonzero_entries": 0,
+    "exact_map_balance_residuals_checked": 16,
+    "nonzero_map_balance_residuals": 0,
+    "exact_precision_balance_residuals_checked": 16,
+    "nonzero_precision_balance_residuals": 0,
+    "additional_native_non_eta_terms_nonzero": 0,
+    "stroke_unit_conversions_checked": 32,
+    "stroke_context_events_checked": 2,
+    "entries_split_charged": 32,
+    "metric_products_charged": 340,
+    "logical_helper_workspace_bits": 167482,
+    "requested_eta": "19484373427855713894400/19538190751773208993619",
+    "applied_eta": "19484373427855713894400/19538190751773208993619",
+    "metric_timing": {
+      "$enum": "OriginalPreparation"
+    },
+    "prior_move": {
+      "$type": "PriorMove",
+      "from": 0,
+      "to": 0,
+      "held": {
+        "$type": "Some",
+        "$args": [
+          {
+            "$enum": "Floor"
+          }
+        ]
+      },
+      "certificate": null
+    }
+  },
+  "post_native_normal_state_checks": {
+    "fixed_equals_historical_saved64": true,
+    "adaptive_equals_fixed": false,
+    "basis": "parsed actual runtime Constitution equality readings, tied to successful source-bound executable; not a new checkpoint reconstruction",
+    "actual_original_fixed_adaptive_mesh_exponents": {
+      "original": 0,
+      "fixed": 0,
+      "adaptive": 5
+    },
+    "receiver_grain": 16,
+    "mislabelled_pre_substitution_coarse_mesh_not_used": true,
+    "parsed_post_native_nonmap_normal_state_equal": true,
+    "parsed_complete_map_plus_carry_entries_checked": 16,
+    "parsed_complete_map_plus_carry_nonzero_residuals": 0
+  },
+  "runtime_assertion_evidence": {
+    "publication_events": 1,
+    "cold_events": 2,
+    "publication_reading": {
+      "one_original_comparison": "true",
+      "one_native_response": "true",
+      "one_commit": "true",
+      "original_law_rho": "1",
+      "original_law_L": "1",
+      "audit_not_requested": "true",
+      "source_current_carry_unchanged": "true",
+      "elapsed_ns": "252119104"
+    },
+    "cold_readings": {
+      "fixed": {
+        "complete_constitution": true,
+        "source": true,
+        "current": true,
+        "carry": true,
+        "codec_mesh": true,
+        "map_carry": true,
+        "prediction_repeats": 0
+      },
+      "adaptive": {
+        "complete_constitution": true,
+        "source": true,
+        "current": true,
+        "carry": true,
+        "codec_mesh": true,
+        "map_carry": true,
+        "prediction_repeats": 0
+      }
+    },
+    "source_future_and_matched_target_counts": {
+      "future_target_cells": 0,
+      "future_family_traversals": 0,
+      "matched_future_targets": 0,
+      "matched_family_traversals": 0
+    },
+    "status_basis": "checked event presence/shape/values and original exit0; underlying assertions are inspected in frozen source, not independently repeated"
+  },
+  "legacy_artifacts_agree": {
+    "station_cells_recomputed_equal": true,
+    "future_classes_recomputed_equal": true,
+    "future_orders_recomputed_equal": true,
+    "legacy_cells_sha256": "bf8048e2d7f52f2c68b06c4ea70d71c0c5254d42a2404a812d8a0a9909e4f5f7",
+    "legacy_code_order_sha256": "5f38abfc568c438aca482bf21d4a2d8b8d86ab83123e28b04ae960647c220af1",
+    "legacy_cells_match_original_packet_binding": true,
+    "legacy_code_order_match_original_packet_binding": true,
+    "prior_artifacts_modified": false
+  },
+  "limitations": [
+    "no numerical log enclosure or population Scored code",
+    "no physical phase-loss or whole-family output grade",
+    "no new native execution",
+    "full historical Constitution equality is its actual bound runtime predicate; it is not independently reconstructed from checkpoints here"
+  ]
+}

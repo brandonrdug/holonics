@@ -1,0 +1,138 @@
+{
+  "status": "one matched current-source consumer completed exit0",
+  "production_source_sha256": "56164152abd041d5e05eb12a65e4ade0b1a711e0922444a886f45dfbead140f2",
+  "diagnostic_source_sha256": "a924c19b6ee53b7003d118f72aaae356fd637333037f2f72a8e8e0e5f84a6628",
+  "custody_binary_sha256": "cafd8fbf043987a023d31c237fcffdb7e04acfe8fd2b874b95452eaf18e6f980",
+  "original_input_bindings": 21,
+  "native_responses": 1,
+  "comparisons": 1,
+  "publications": 1,
+  "map_encodes": 2,
+  "next_source_seed_bits": 256,
+  "future_target_cells_supplied_to_prediction": 0,
+  "family_traversals": 0,
+  "receiving_refinement": {
+    "from_exponent": 0,
+    "to_exponent": 5,
+    "mesh_from": "1",
+    "mesh_to": "1/32",
+    "receiving_grain_before_after": 16,
+    "least_landing_levels": 1,
+    "derived_levels": 5,
+    "first_quadrance": "17/16",
+    "final_quadrance": "47505/65536",
+    "excursion_squared": "1",
+    "withheld": null,
+    "landed_entries": 16,
+    "coarse_native_landed_entries": 0,
+    "requested_nonzero_entries": 16,
+    "map_released_nonzero_entries": 0,
+    "entries_split_charged": 32,
+    "metric_products_charged": 340,
+    "logical_helper_workspace_bits": 167482
+  },
+  "local_law": {
+    "mobility": "1",
+    "excursion_squared": "1",
+    "requested_eta": "19484373427855713894400/19538190751773208993619",
+    "applied_eta": "19484373427855713894400/19538190751773208993619",
+    "prior_from": 0,
+    "prior_to": 0,
+    "prior_held": "Floor",
+    "metric_timing": "OriginalPreparation",
+    "prior_native_additional_map_term_zero": true
+  },
+  "checks": {
+    "same_source_current_carry": true,
+    "one_commit": true,
+    "native_phase_prior_and_H_chart_unchanged_by_reexpression": true,
+    "map_plus_carry_conserved": true,
+    "requested_landed_carry_balance_all16_zero": true,
+    "native_plus_precision_delta_all16_zero": true,
+    "same_stroke_unit_conversions_verified": 32,
+    "same_locus_lattice_clock_nonmap_staged_backtracks_unchanged_each_attempt": true,
+    "fixed_endpoint_equals_complete_historical_saved64": true,
+    "fixed_adaptive_endpoints_differ": true,
+    "full_budget_and_physical_coherence_admission_passed": true,
+    "declared_material_budget_bits": "2^40",
+    "postresponse_total_material_bits": "not logged; no invented bit count",
+    "both_cold_complete_constitution_source_current_carry_mesh_mapcarry_equal": true
+  },
+  "later_readings": {
+    "native_grain_cell_pairs_changed": 1,
+    "native_normalized_grain_code_series_changed": 1,
+    "combined_grain_cell_pairs_changed": 1,
+    "combined_normalized_grain_code_series_changed": 1,
+    "native_faces_changed": 4,
+    "combined_faces_changed": 4,
+    "tree_faces_changed": 0,
+    "raw_station_leaders_changed": 0,
+    "grain_station_leaders_changed": 0,
+    "readout_delta_equations_exact": 4,
+    "native_phase_series_changed": 4,
+    "combined_phase_series_changed": 4
+  },
+  "later_actual_class_code": {
+    "scope": "algebraic order from attained normalized binary Face cells, actual four cells read AFTER prediction; zero extra native job",
+    "native_orders": [
+      "fixed_shorter",
+      "equal",
+      "equal",
+      "equal"
+    ],
+    "combined_orders": [
+      "fixed_shorter",
+      "equal",
+      "equal",
+      "equal"
+    ],
+    "tree_orders": [
+      "equal",
+      "equal",
+      "equal",
+      "equal"
+    ],
+    "native_total_order": "fixed_strictly_shorter",
+    "combined_total_order": "fixed_strictly_shorter",
+    "numerical_log_enclosure_computed": false,
+    "population_Scored_or_physical_phase_loss": "not inferred or measured",
+    "whole_family_support_release_output": "ungraded; not executed"
+  },
+  "qualification": {
+    "diagnostic_coarse_mesh_print": "adaptive_control prints coarse_mesh BEFORE substitution, so its label shows exponent5. Actual original/fixed/adaptive law records show exponents0/0/5; full fixed endpoint equals original saved64. Original log remains unchanged.",
+    "production_tests": "reuse separately source-bound map4/response22/public3/Gate77; no repeat by consumer",
+    "refusal_tests": "metric/budget coarse-preservation claims remain native test scope; actual saved64 branch ACCEPTED, no manufactured refusal here",
+    "source_scope": "production +six diagnostic-only paths; no inherited full-library/useful/native-v7/World/GPU/performance grade"
+  },
+  "cost": {
+    "source_manifest_sha256": "a924c19b6ee53b7003d118f72aaae356fd637333037f2f72a8e8e0e5f84a6628",
+    "binary_sha256": "cafd8fbf043987a023d31c237fcffdb7e04acfe8fd2b874b95452eaf18e6f980",
+    "fixed_deadline_s": 60,
+    "deadline_raised": false,
+    "scope": "one current-source original63\u219264 comparison/native response; fixed-counterfactual from same coarse endpoint; one next-source17 four-station read per cold arm; nofuturetarget/nofamilytraversal",
+    "exit": 0,
+    "wall_ns": 543205732,
+    "peak_child_KiB": 23288,
+    "source_unchanged": true,
+    "inputs_unchanged": true,
+    "binary_unchanged": true,
+    "checkpoint_not_written": true,
+    "log_sha256": "18885ee095abd2714e80b513375fa4d8b7aba8cba54eb11d2dde5b00f156843b",
+    "wall_ns_factorization": "2^2*37*61*60169",
+    "peak_child_KiB_factorization": "2^3*41*71",
+    "resource_reservation": {
+      "CPU": [
+        0,
+        1
+      ],
+      "threads": 2,
+      "resident_bytes": "2^32",
+      "per_child_AS_bytes": "2^33",
+      "status": "released",
+      "fresh_headroom_bytes": 7849185280
+    },
+    "prior_workload_reference_ns": 888013155,
+    "measured_to_prior_reference_ratio": "543205732/888013155",
+    "reference_scope": "prior older complete observer included candidate-family work; exact ratio is context only, not matched performance evidence"
+  }
+}

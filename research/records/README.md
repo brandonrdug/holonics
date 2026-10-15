@@ -686,3 +686,14 @@ The October15 [adaptive receiving-map record](2026-10-15_THE_RECEIVING_MAP_REFIN
 joins attained carry/codec/stroke re-expression to original-metric and common publication
 admission. Its4helper/22response/3publiccold-refusal/Gate77 source partitions preserve
 all failed attempts. The diagnostic matched63to64 reading is a separate empirical scope.
+
+The October15 [sanitized saved64 consumer](receipts/2026-10-15-adaptive-receiving-map-saved64-consumer/README.md)
+separately measures actual adaptive mesh landing/cold conservation and later changed
+Faces with unchanged leaders; its normalized actual-class code is worse first/equal3.
+Original source data/checkpoints/readings remain private. The native module and this
+single empirical contrast keep distinct scopes and no usefulness/performance claim.
+
+The [saved64 verification companion](receipts/2026-10-15-adaptive-receiving-map-saved64-verification/README.md)
+retains source-bound recomputation that agrees with the earlier aggregates while openly
+preserving the original hard-coded-extractor/missing-generator gap. It supersedes only
+empirical derivation; original artifacts and private raw data remain unchanged/private.
