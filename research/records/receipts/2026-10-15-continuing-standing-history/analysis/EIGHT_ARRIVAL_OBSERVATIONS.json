@@ -1,0 +1,5419 @@
+{
+  "scope": "original first4 -> exactcold4to5 -> explicitly rootauthorized exactcold5to8; no replay/parameterchange",
+  "private_exact_analysis_sha256": "f4453beb0451e10247311bb9e4c1e3f3e61295988bfe688a3868b4b6651b77de",
+  "private_exact_analysis_bytes": 522673,
+  "attained_standing_rows": 24,
+  "per_coordinate_conservation_checked": true,
+  "carry_and_clock_continuity_checked": true,
+  "observations": [
+    {
+      "arrival": 1,
+      "clocks": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "gamma": [
+        1,
+        1,
+        1
+      ],
+      "normalization_h_after": [
+        [
+          133,
+          64
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "incoming_retained_carry": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "outgoing_retained_carry": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "new_carry_changed": [
+        false,
+        false,
+        false
+      ],
+      "raw_coordinate_changed": [
+        false,
+        false,
+        false
+      ],
+      "requested_equals_eta_gradient_over_actual_h": true,
+      "signed_approach_signs": [
+        [
+          1,
+          1,
+          -1,
+          -1,
+          1,
+          1,
+          -1,
+          1
+        ],
+        [
+          -1,
+          -1,
+          1,
+          1,
+          -1,
+          1
+        ],
+        [
+          1,
+          1,
+          -1,
+          -1
+        ]
+      ],
+      "widths": [
+        {
+          "arrival": 1,
+          "locus": "Standing(0)",
+          "clock_before": 0,
+          "clock_after": 1,
+          "gamma": 1,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 190,
+              "largest_denominator_bits": 203,
+              "nonzero_coordinates": 8
+            },
+            "requested": {
+              "largest_numerator_bits": 397,
+              "largest_denominator_bits": 413,
+              "nonzero_coordinates": 8
+            },
+            "accepted": {
+              "largest_numerator_bits": 397,
+              "largest_denominator_bits": 413,
+              "nonzero_coordinates": 8
+            },
+            "q_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 8
+            },
+            "q_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 8
+            },
+            "r_before": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "r_after": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "released": {
+              "largest_numerator_bits": 397,
+              "largest_denominator_bits": 413,
+              "nonzero_coordinates": 8
+            },
+            "h_before": {
+              "numerator_bits": 1,
+              "denominator_bits": 1
+            },
+            "h_after": {
+              "numerator_bits": 8,
+              "denominator_bits": 7
+            },
+            "energy": {
+              "numerator_bits": 83,
+              "denominator_bits": 83
+            },
+            "eta": {
+              "numerator_bits": 408,
+              "denominator_bits": 411
+            },
+            "applied": {
+              "numerator_bits": 408,
+              "denominator_bits": 411
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": false,
+          "raw_q_changed": false
+        },
+        {
+          "arrival": 1,
+          "locus": "Standing(1)",
+          "clock_before": 0,
+          "clock_after": 1,
+          "gamma": 1,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 190,
+              "largest_denominator_bits": 203,
+              "nonzero_coordinates": 6
+            },
+            "requested": {
+              "largest_numerator_bits": 393,
+              "largest_denominator_bits": 408,
+              "nonzero_coordinates": 6
+            },
+            "accepted": {
+              "largest_numerator_bits": 393,
+              "largest_denominator_bits": 408,
+              "nonzero_coordinates": 6
+            },
+            "q_before": {
+              "largest_numerator_bits": 2,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 6
+            },
+            "q_after": {
+              "largest_numerator_bits": 2,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 6
+            },
+            "r_before": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "r_after": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "released": {
+              "largest_numerator_bits": 393,
+              "largest_denominator_bits": 408,
+              "nonzero_coordinates": 6
+            },
+            "h_before": {
+              "numerator_bits": 1,
+              "denominator_bits": 1
+            },
+            "h_after": {
+              "numerator_bits": 1,
+              "denominator_bits": 1
+            },
+            "energy": {
+              "numerator_bits": 70,
+              "denominator_bits": 85
+            },
+            "eta": {
+              "numerator_bits": 405,
+              "denominator_bits": 408
+            },
+            "applied": {
+              "numerator_bits": 405,
+              "denominator_bits": 408
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": false,
+          "raw_q_changed": false
+        },
+        {
+          "arrival": 1,
+          "locus": "Standing(2)",
+          "clock_before": 0,
+          "clock_after": 1,
+          "gamma": 1,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 190,
+              "largest_denominator_bits": 202,
+              "nonzero_coordinates": 4
+            },
+            "requested": {
+              "largest_numerator_bits": 397,
+              "largest_denominator_bits": 412,
+              "nonzero_coordinates": 4
+            },
+            "accepted": {
+              "largest_numerator_bits": 397,
+              "largest_denominator_bits": 412,
+              "nonzero_coordinates": 4
+            },
+            "q_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 7,
+              "nonzero_coordinates": 4
+            },
+            "q_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 7,
+              "nonzero_coordinates": 4
+            },
+            "r_before": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "r_after": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "released": {
+              "largest_numerator_bits": 397,
+              "largest_denominator_bits": 412,
+              "nonzero_coordinates": 4
+            },
+            "h_before": {
+              "numerator_bits": 1,
+              "denominator_bits": 1
+            },
+            "h_after": {
+              "numerator_bits": 1,
+              "denominator_bits": 1
+            },
+            "energy": {
+              "numerator_bits": 61,
+              "denominator_bits": 81
+            },
+            "eta": {
+              "numerator_bits": 409,
+              "denominator_bits": 412
+            },
+            "applied": {
+              "numerator_bits": 409,
+              "denominator_bits": 412
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": false,
+          "raw_q_changed": false
+        }
+      ],
+      "strict_published_same_target_code_below_before": true
+    },
+    {
+      "arrival": 2,
+      "clocks": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "gamma": [
+        3,
+        3,
+        3
+      ],
+      "normalization_h_after": [
+        [
+          551,
+          256
+        ],
+        [
+          257,
+          256
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "incoming_retained_carry": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "outgoing_retained_carry": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "new_carry_changed": [
+        false,
+        false,
+        false
+      ],
+      "raw_coordinate_changed": [
+        false,
+        false,
+        false
+      ],
+      "requested_equals_eta_gradient_over_actual_h": true,
+      "signed_approach_signs": [
+        [
+          -1,
+          1,
+          1,
+          -1,
+          -1,
+          1,
+          -1,
+          -1
+        ],
+        [
+          1,
+          -1,
+          -1,
+          1,
+          1,
+          -1
+        ],
+        [
+          -1,
+          1,
+          1,
+          -1
+        ]
+      ],
+      "widths": [
+        {
+          "arrival": 2,
+          "locus": "Standing(0)",
+          "clock_before": 1,
+          "clock_after": 2,
+          "gamma": 3,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 195,
+              "largest_denominator_bits": 206,
+              "nonzero_coordinates": 8
+            },
+            "requested": {
+              "largest_numerator_bits": 410,
+              "largest_denominator_bits": 426,
+              "nonzero_coordinates": 8
+            },
+            "accepted": {
+              "largest_numerator_bits": 410,
+              "largest_denominator_bits": 426,
+              "nonzero_coordinates": 8
+            },
+            "q_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 8
+            },
+            "q_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 8
+            },
+            "r_before": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "r_after": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "released": {
+              "largest_numerator_bits": 410,
+              "largest_denominator_bits": 426,
+              "nonzero_coordinates": 8
+            },
+            "h_before": {
+              "numerator_bits": 8,
+              "denominator_bits": 7
+            },
+            "h_after": {
+              "numerator_bits": 10,
+              "denominator_bits": 9
+            },
+            "energy": {
+              "numerator_bits": 80,
+              "denominator_bits": 84
+            },
+            "eta": {
+              "numerator_bits": 423,
+              "denominator_bits": 426
+            },
+            "applied": {
+              "numerator_bits": 423,
+              "denominator_bits": 426
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": false,
+          "raw_q_changed": false
+        },
+        {
+          "arrival": 2,
+          "locus": "Standing(1)",
+          "clock_before": 1,
+          "clock_after": 2,
+          "gamma": 3,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 199,
+              "largest_denominator_bits": 209,
+              "nonzero_coordinates": 6
+            },
+            "requested": {
+              "largest_numerator_bits": 411,
+              "largest_denominator_bits": 423,
+              "nonzero_coordinates": 6
+            },
+            "accepted": {
+              "largest_numerator_bits": 411,
+              "largest_denominator_bits": 423,
+              "nonzero_coordinates": 6
+            },
+            "q_before": {
+              "largest_numerator_bits": 2,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 6
+            },
+            "q_after": {
+              "largest_numerator_bits": 2,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 6
+            },
+            "r_before": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "r_after": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "released": {
+              "largest_numerator_bits": 411,
+              "largest_denominator_bits": 423,
+              "nonzero_coordinates": 6
+            },
+            "h_before": {
+              "numerator_bits": 1,
+              "denominator_bits": 1
+            },
+            "h_after": {
+              "numerator_bits": 9,
+              "denominator_bits": 9
+            },
+            "energy": {
+              "numerator_bits": 76,
+              "denominator_bits": 85
+            },
+            "eta": {
+              "numerator_bits": 417,
+              "denominator_bits": 420
+            },
+            "applied": {
+              "numerator_bits": 417,
+              "denominator_bits": 420
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": false,
+          "raw_q_changed": false
+        },
+        {
+          "arrival": 2,
+          "locus": "Standing(2)",
+          "clock_before": 1,
+          "clock_after": 2,
+          "gamma": 3,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 199,
+              "largest_denominator_bits": 209,
+              "nonzero_coordinates": 4
+            },
+            "requested": {
+              "largest_numerator_bits": 411,
+              "largest_denominator_bits": 423,
+              "nonzero_coordinates": 4
+            },
+            "accepted": {
+              "largest_numerator_bits": 411,
+              "largest_denominator_bits": 423,
+              "nonzero_coordinates": 4
+            },
+            "q_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 7,
+              "nonzero_coordinates": 4
+            },
+            "q_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 7,
+              "nonzero_coordinates": 4
+            },
+            "r_before": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "r_after": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "released": {
+              "largest_numerator_bits": 411,
+              "largest_denominator_bits": 423,
+              "nonzero_coordinates": 4
+            },
+            "h_before": {
+              "numerator_bits": 1,
+              "denominator_bits": 1
+            },
+            "h_after": {
+              "numerator_bits": 1,
+              "denominator_bits": 1
+            },
+            "energy": {
+              "numerator_bits": 69,
+              "denominator_bits": 85
+            },
+            "eta": {
+              "numerator_bits": 420,
+              "denominator_bits": 423
+            },
+            "applied": {
+              "numerator_bits": 420,
+              "denominator_bits": 423
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": false,
+          "raw_q_changed": false
+        }
+      ],
+      "strict_published_same_target_code_below_before": true
+    },
+    {
+      "arrival": 3,
+      "clocks": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "gamma": [
+        3,
+        3,
+        3
+      ],
+      "normalization_h_after": [
+        [
+          339,
+          128
+        ],
+        [
+          65,
+          64
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "incoming_retained_carry": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "outgoing_retained_carry": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "new_carry_changed": [
+        false,
+        false,
+        false
+      ],
+      "raw_coordinate_changed": [
+        false,
+        false,
+        false
+      ],
+      "requested_equals_eta_gradient_over_actual_h": true,
+      "signed_approach_signs": [
+        [
+          -1,
+          -1,
+          -1,
+          1,
+          -1,
+          1,
+          1,
+          -1
+        ],
+        [
+          1,
+          1,
+          1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          1
+        ]
+      ],
+      "widths": [
+        {
+          "arrival": 3,
+          "locus": "Standing(0)",
+          "clock_before": 2,
+          "clock_after": 3,
+          "gamma": 3,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 188,
+              "largest_denominator_bits": 201,
+              "nonzero_coordinates": 8
+            },
+            "requested": {
+              "largest_numerator_bits": 395,
+              "largest_denominator_bits": 411,
+              "nonzero_coordinates": 8
+            },
+            "accepted": {
+              "largest_numerator_bits": 395,
+              "largest_denominator_bits": 411,
+              "nonzero_coordinates": 8
+            },
+            "q_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 8
+            },
+            "q_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 8
+            },
+            "r_before": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "r_after": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "released": {
+              "largest_numerator_bits": 395,
+              "largest_denominator_bits": 411,
+              "nonzero_coordinates": 8
+            },
+            "h_before": {
+              "numerator_bits": 10,
+              "denominator_bits": 9
+            },
+            "h_after": {
+              "numerator_bits": 9,
+              "denominator_bits": 8
+            },
+            "energy": {
+              "numerator_bits": 78,
+              "denominator_bits": 80
+            },
+            "eta": {
+              "numerator_bits": 408,
+              "denominator_bits": 411
+            },
+            "applied": {
+              "numerator_bits": 408,
+              "denominator_bits": 411
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": false,
+          "raw_q_changed": false
+        },
+        {
+          "arrival": 3,
+          "locus": "Standing(1)",
+          "clock_before": 2,
+          "clock_after": 3,
+          "gamma": 3,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 191,
+              "largest_denominator_bits": 201,
+              "nonzero_coordinates": 6
+            },
+            "requested": {
+              "largest_numerator_bits": 400,
+              "largest_denominator_bits": 413,
+              "nonzero_coordinates": 6
+            },
+            "accepted": {
+              "largest_numerator_bits": 400,
+              "largest_denominator_bits": 413,
+              "nonzero_coordinates": 6
+            },
+            "q_before": {
+              "largest_numerator_bits": 2,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 6
+            },
+            "q_after": {
+              "largest_numerator_bits": 2,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 6
+            },
+            "r_before": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "r_after": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "released": {
+              "largest_numerator_bits": 400,
+              "largest_denominator_bits": 413,
+              "nonzero_coordinates": 6
+            },
+            "h_before": {
+              "numerator_bits": 9,
+              "denominator_bits": 9
+            },
+            "h_after": {
+              "numerator_bits": 7,
+              "denominator_bits": 7
+            },
+            "energy": {
+              "numerator_bits": 78,
+              "denominator_bits": 85
+            },
+            "eta": {
+              "numerator_bits": 410,
+              "denominator_bits": 413
+            },
+            "applied": {
+              "numerator_bits": 410,
+              "denominator_bits": 413
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": false,
+          "raw_q_changed": false
+        },
+        {
+          "arrival": 3,
+          "locus": "Standing(2)",
+          "clock_before": 2,
+          "clock_after": 3,
+          "gamma": 3,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 191,
+              "largest_denominator_bits": 201,
+              "nonzero_coordinates": 4
+            },
+            "requested": {
+              "largest_numerator_bits": 398,
+              "largest_denominator_bits": 411,
+              "nonzero_coordinates": 4
+            },
+            "accepted": {
+              "largest_numerator_bits": 398,
+              "largest_denominator_bits": 411,
+              "nonzero_coordinates": 4
+            },
+            "q_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 7,
+              "nonzero_coordinates": 4
+            },
+            "q_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 7,
+              "nonzero_coordinates": 4
+            },
+            "r_before": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "r_after": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "released": {
+              "largest_numerator_bits": 398,
+              "largest_denominator_bits": 411,
+              "nonzero_coordinates": 4
+            },
+            "h_before": {
+              "numerator_bits": 1,
+              "denominator_bits": 1
+            },
+            "h_after": {
+              "numerator_bits": 1,
+              "denominator_bits": 1
+            },
+            "energy": {
+              "numerator_bits": 73,
+              "denominator_bits": 84
+            },
+            "eta": {
+              "numerator_bits": 408,
+              "denominator_bits": 411
+            },
+            "applied": {
+              "numerator_bits": 408,
+              "denominator_bits": 411
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": false,
+          "raw_q_changed": false
+        }
+      ],
+      "strict_published_same_target_code_below_before": true
+    },
+    {
+      "arrival": 4,
+      "clocks": [
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "gamma": [
+        5,
+        5,
+        5
+      ],
+      "normalization_h_after": [
+        [
+          365,
+          128
+        ],
+        [
+          263,
+          256
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "incoming_retained_carry": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "outgoing_retained_carry": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            -1,
+            8192
+          ],
+          [
+            1,
+            8192
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "new_carry_changed": [
+        false,
+        true,
+        false
+      ],
+      "raw_coordinate_changed": [
+        false,
+        false,
+        false
+      ],
+      "requested_equals_eta_gradient_over_actual_h": true,
+      "signed_approach_signs": [
+        [
+          -1,
+          1,
+          -1,
+          -1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          -1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          -1,
+          1,
+          -1,
+          1
+        ]
+      ],
+      "widths": [
+        {
+          "arrival": 4,
+          "locus": "Standing(0)",
+          "clock_before": 3,
+          "clock_after": 4,
+          "gamma": 5,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 172,
+              "largest_denominator_bits": 185,
+              "nonzero_coordinates": 4
+            },
+            "requested": {
+              "largest_numerator_bits": 363,
+              "largest_denominator_bits": 379,
+              "nonzero_coordinates": 4
+            },
+            "accepted": {
+              "largest_numerator_bits": 363,
+              "largest_denominator_bits": 379,
+              "nonzero_coordinates": 4
+            },
+            "q_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 8
+            },
+            "q_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 8
+            },
+            "r_before": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "r_after": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "released": {
+              "largest_numerator_bits": 363,
+              "largest_denominator_bits": 379,
+              "nonzero_coordinates": 4
+            },
+            "h_before": {
+              "numerator_bits": 9,
+              "denominator_bits": 8
+            },
+            "h_after": {
+              "numerator_bits": 9,
+              "denominator_bits": 8
+            },
+            "energy": {
+              "numerator_bits": 78,
+              "denominator_bits": 81
+            },
+            "eta": {
+              "numerator_bits": 376,
+              "denominator_bits": 379
+            },
+            "applied": {
+              "numerator_bits": 376,
+              "denominator_bits": 379
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": false,
+          "raw_q_changed": false
+        },
+        {
+          "arrival": 4,
+          "locus": "Standing(1)",
+          "clock_before": 3,
+          "clock_after": 4,
+          "gamma": 5,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 175,
+              "largest_denominator_bits": 185,
+              "nonzero_coordinates": 6
+            },
+            "requested": {
+              "largest_numerator_bits": 363,
+              "largest_denominator_bits": 376,
+              "nonzero_coordinates": 6
+            },
+            "accepted": {
+              "largest_numerator_bits": 363,
+              "largest_denominator_bits": 376,
+              "nonzero_coordinates": 6
+            },
+            "q_before": {
+              "largest_numerator_bits": 2,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 6
+            },
+            "q_after": {
+              "largest_numerator_bits": 2,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 6
+            },
+            "r_before": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "r_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 14,
+              "nonzero_coordinates": 2
+            },
+            "released": {
+              "largest_numerator_bits": 375,
+              "largest_denominator_bits": 389,
+              "nonzero_coordinates": 6
+            },
+            "h_before": {
+              "numerator_bits": 7,
+              "denominator_bits": 7
+            },
+            "h_after": {
+              "numerator_bits": 9,
+              "denominator_bits": 9
+            },
+            "energy": {
+              "numerator_bits": 77,
+              "denominator_bits": 84
+            },
+            "eta": {
+              "numerator_bits": 373,
+              "denominator_bits": 376
+            },
+            "applied": {
+              "numerator_bits": 373,
+              "denominator_bits": 376
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              8192
+            ],
+            [
+              1,
+              8192
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": true,
+          "raw_q_changed": false
+        },
+        {
+          "arrival": 4,
+          "locus": "Standing(2)",
+          "clock_before": 3,
+          "clock_after": 4,
+          "gamma": 5,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 175,
+              "largest_denominator_bits": 185,
+              "nonzero_coordinates": 4
+            },
+            "requested": {
+              "largest_numerator_bits": 365,
+              "largest_denominator_bits": 378,
+              "nonzero_coordinates": 4
+            },
+            "accepted": {
+              "largest_numerator_bits": 365,
+              "largest_denominator_bits": 378,
+              "nonzero_coordinates": 4
+            },
+            "q_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 7,
+              "nonzero_coordinates": 4
+            },
+            "q_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 7,
+              "nonzero_coordinates": 4
+            },
+            "r_before": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "r_after": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "released": {
+              "largest_numerator_bits": 365,
+              "largest_denominator_bits": 378,
+              "nonzero_coordinates": 4
+            },
+            "h_before": {
+              "numerator_bits": 1,
+              "denominator_bits": 1
+            },
+            "h_after": {
+              "numerator_bits": 1,
+              "denominator_bits": 1
+            },
+            "energy": {
+              "numerator_bits": 74,
+              "denominator_bits": 85
+            },
+            "eta": {
+              "numerator_bits": 375,
+              "denominator_bits": 378
+            },
+            "applied": {
+              "numerator_bits": 375,
+              "denominator_bits": 378
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": false,
+          "raw_q_changed": false
+        }
+      ],
+      "strict_published_same_target_code_below_before": true
+    },
+    {
+      "arrival": 5,
+      "clocks": [
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "gamma": [
+        5,
+        5,
+        5
+      ],
+      "normalization_h_after": [
+        [
+          755,
+          256
+        ],
+        [
+          267,
+          256
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "incoming_retained_carry": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            -1,
+            8192
+          ],
+          [
+            1,
+            8192
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "outgoing_retained_carry": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            1,
+            8192
+          ],
+          [
+            1,
+            8192
+          ],
+          [
+            1,
+            8192
+          ],
+          [
+            -1,
+            8192
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            -1,
+            8192
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            -1,
+            4096
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "new_carry_changed": [
+        false,
+        true,
+        true
+      ],
+      "raw_coordinate_changed": [
+        false,
+        false,
+        false
+      ],
+      "requested_equals_eta_gradient_over_actual_h": true,
+      "signed_approach_signs": [
+        [
+          -1,
+          -1,
+          -1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          1
+        ]
+      ],
+      "widths": [
+        {
+          "arrival": 5,
+          "locus": "Standing(0)",
+          "clock_before": 4,
+          "clock_after": 5,
+          "gamma": 5,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 167,
+              "largest_denominator_bits": 181,
+              "nonzero_coordinates": 4
+            },
+            "requested": {
+              "largest_numerator_bits": 352,
+              "largest_denominator_bits": 368,
+              "nonzero_coordinates": 4
+            },
+            "accepted": {
+              "largest_numerator_bits": 352,
+              "largest_denominator_bits": 368,
+              "nonzero_coordinates": 4
+            },
+            "q_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 8
+            },
+            "q_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 8
+            },
+            "r_before": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "r_after": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "released": {
+              "largest_numerator_bits": 352,
+              "largest_denominator_bits": 368,
+              "nonzero_coordinates": 4
+            },
+            "h_before": {
+              "numerator_bits": 9,
+              "denominator_bits": 8
+            },
+            "h_after": {
+              "numerator_bits": 10,
+              "denominator_bits": 9
+            },
+            "energy": {
+              "numerator_bits": 77,
+              "denominator_bits": 81
+            },
+            "eta": {
+              "numerator_bits": 365,
+              "denominator_bits": 368
+            },
+            "applied": {
+              "numerator_bits": 365,
+              "denominator_bits": 368
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": false,
+          "raw_q_changed": false
+        },
+        {
+          "arrival": 5,
+          "locus": "Standing(1)",
+          "clock_before": 4,
+          "clock_after": 5,
+          "gamma": 5,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 169,
+              "largest_denominator_bits": 181,
+              "nonzero_coordinates": 6
+            },
+            "requested": {
+              "largest_numerator_bits": 355,
+              "largest_denominator_bits": 367,
+              "nonzero_coordinates": 6
+            },
+            "accepted": {
+              "largest_numerator_bits": 355,
+              "largest_denominator_bits": 367,
+              "nonzero_coordinates": 6
+            },
+            "q_before": {
+              "largest_numerator_bits": 2,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 6
+            },
+            "q_after": {
+              "largest_numerator_bits": 2,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 6
+            },
+            "r_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 14,
+              "nonzero_coordinates": 2
+            },
+            "r_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 14,
+              "nonzero_coordinates": 5
+            },
+            "released": {
+              "largest_numerator_bits": 366,
+              "largest_denominator_bits": 380,
+              "nonzero_coordinates": 6
+            },
+            "h_before": {
+              "numerator_bits": 9,
+              "denominator_bits": 9
+            },
+            "h_after": {
+              "numerator_bits": 9,
+              "denominator_bits": 9
+            },
+            "energy": {
+              "numerator_bits": 77,
+              "denominator_bits": 84
+            },
+            "eta": {
+              "numerator_bits": 364,
+              "denominator_bits": 367
+            },
+            "applied": {
+              "numerator_bits": 364,
+              "denominator_bits": 367
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              8192
+            ],
+            [
+              1,
+              8192
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              1,
+              8192
+            ],
+            [
+              1,
+              8192
+            ],
+            [
+              1,
+              8192
+            ],
+            [
+              -1,
+              8192
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              8192
+            ]
+          ],
+          "new_carry_changed": true,
+          "raw_q_changed": false
+        },
+        {
+          "arrival": 5,
+          "locus": "Standing(2)",
+          "clock_before": 4,
+          "clock_after": 5,
+          "gamma": 5,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 169,
+              "largest_denominator_bits": 180,
+              "nonzero_coordinates": 4
+            },
+            "requested": {
+              "largest_numerator_bits": 352,
+              "largest_denominator_bits": 366,
+              "nonzero_coordinates": 4
+            },
+            "accepted": {
+              "largest_numerator_bits": 352,
+              "largest_denominator_bits": 366,
+              "nonzero_coordinates": 4
+            },
+            "q_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 7,
+              "nonzero_coordinates": 4
+            },
+            "q_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 7,
+              "nonzero_coordinates": 4
+            },
+            "r_before": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "r_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 13,
+              "nonzero_coordinates": 1
+            },
+            "released": {
+              "largest_numerator_bits": 361,
+              "largest_denominator_bits": 375,
+              "nonzero_coordinates": 4
+            },
+            "h_before": {
+              "numerator_bits": 1,
+              "denominator_bits": 1
+            },
+            "h_after": {
+              "numerator_bits": 1,
+              "denominator_bits": 1
+            },
+            "energy": {
+              "numerator_bits": 73,
+              "denominator_bits": 84
+            },
+            "eta": {
+              "numerator_bits": 363,
+              "denominator_bits": 366
+            },
+            "applied": {
+              "numerator_bits": 363,
+              "denominator_bits": 366
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              4096
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": true,
+          "raw_q_changed": false
+        }
+      ],
+      "strict_published_same_target_code_below_before": true
+    },
+    {
+      "arrival": 6,
+      "clocks": [
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "gamma": [
+        5,
+        5,
+        5
+      ],
+      "normalization_h_after": [
+        [
+          813,
+          256
+        ],
+        [
+          273,
+          256
+        ],
+        [
+          129,
+          128
+        ]
+      ],
+      "incoming_retained_carry": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            1,
+            8192
+          ],
+          [
+            1,
+            8192
+          ],
+          [
+            1,
+            8192
+          ],
+          [
+            -1,
+            8192
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            -1,
+            8192
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            -1,
+            4096
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "outgoing_retained_carry": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            3,
+            8192
+          ],
+          [
+            1,
+            4096
+          ],
+          [
+            -1,
+            8192
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            -1,
+            8192
+          ]
+        ],
+        [
+          [
+            1,
+            4096
+          ],
+          [
+            -1,
+            2048
+          ],
+          [
+            -1,
+            4096
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "new_carry_changed": [
+        false,
+        true,
+        true
+      ],
+      "raw_coordinate_changed": [
+        false,
+        false,
+        false
+      ],
+      "requested_equals_eta_gradient_over_actual_h": true,
+      "signed_approach_signs": [
+        [
+          1,
+          -1,
+          -1,
+          -1,
+          1,
+          -1,
+          -1,
+          1
+        ],
+        [
+          -1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          -1,
+          -1,
+          -1
+        ]
+      ],
+      "widths": [
+        {
+          "arrival": 6,
+          "locus": "Standing(0)",
+          "clock_before": 5,
+          "clock_after": 6,
+          "gamma": 5,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 194,
+              "largest_denominator_bits": 205,
+              "nonzero_coordinates": 8
+            },
+            "requested": {
+              "largest_numerator_bits": 405,
+              "largest_denominator_bits": 420,
+              "nonzero_coordinates": 8
+            },
+            "accepted": {
+              "largest_numerator_bits": 405,
+              "largest_denominator_bits": 420,
+              "nonzero_coordinates": 8
+            },
+            "q_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 8
+            },
+            "q_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 8
+            },
+            "r_before": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "r_after": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "released": {
+              "largest_numerator_bits": 405,
+              "largest_denominator_bits": 420,
+              "nonzero_coordinates": 8
+            },
+            "h_before": {
+              "numerator_bits": 10,
+              "denominator_bits": 9
+            },
+            "h_after": {
+              "numerator_bits": 10,
+              "denominator_bits": 9
+            },
+            "energy": {
+              "numerator_bits": 78,
+              "denominator_bits": 81
+            },
+            "eta": {
+              "numerator_bits": 417,
+              "denominator_bits": 420
+            },
+            "applied": {
+              "numerator_bits": 417,
+              "denominator_bits": 420
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": false,
+          "raw_q_changed": false
+        },
+        {
+          "arrival": 6,
+          "locus": "Standing(1)",
+          "clock_before": 5,
+          "clock_after": 6,
+          "gamma": 5,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 195,
+              "largest_denominator_bits": 205,
+              "nonzero_coordinates": 6
+            },
+            "requested": {
+              "largest_numerator_bits": 406,
+              "largest_denominator_bits": 417,
+              "nonzero_coordinates": 6
+            },
+            "accepted": {
+              "largest_numerator_bits": 406,
+              "largest_denominator_bits": 417,
+              "nonzero_coordinates": 6
+            },
+            "q_before": {
+              "largest_numerator_bits": 2,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 6
+            },
+            "q_after": {
+              "largest_numerator_bits": 2,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 6
+            },
+            "r_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 14,
+              "nonzero_coordinates": 5
+            },
+            "r_after": {
+              "largest_numerator_bits": 2,
+              "largest_denominator_bits": 14,
+              "nonzero_coordinates": 4
+            },
+            "released": {
+              "largest_numerator_bits": 416,
+              "largest_denominator_bits": 430,
+              "nonzero_coordinates": 6
+            },
+            "h_before": {
+              "numerator_bits": 9,
+              "denominator_bits": 9
+            },
+            "h_after": {
+              "numerator_bits": 9,
+              "denominator_bits": 9
+            },
+            "energy": {
+              "numerator_bits": 79,
+              "denominator_bits": 85
+            },
+            "eta": {
+              "numerator_bits": 413,
+              "denominator_bits": 416
+            },
+            "applied": {
+              "numerator_bits": 413,
+              "denominator_bits": 416
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              1,
+              8192
+            ],
+            [
+              1,
+              8192
+            ],
+            [
+              1,
+              8192
+            ],
+            [
+              -1,
+              8192
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              8192
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              3,
+              8192
+            ],
+            [
+              1,
+              4096
+            ],
+            [
+              -1,
+              8192
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              8192
+            ]
+          ],
+          "new_carry_changed": true,
+          "raw_q_changed": false
+        },
+        {
+          "arrival": 6,
+          "locus": "Standing(2)",
+          "clock_before": 5,
+          "clock_after": 6,
+          "gamma": 5,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 195,
+              "largest_denominator_bits": 204,
+              "nonzero_coordinates": 4
+            },
+            "requested": {
+              "largest_numerator_bits": 407,
+              "largest_denominator_bits": 418,
+              "nonzero_coordinates": 4
+            },
+            "accepted": {
+              "largest_numerator_bits": 407,
+              "largest_denominator_bits": 418,
+              "nonzero_coordinates": 4
+            },
+            "q_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 7,
+              "nonzero_coordinates": 4
+            },
+            "q_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 7,
+              "nonzero_coordinates": 4
+            },
+            "r_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 13,
+              "nonzero_coordinates": 1
+            },
+            "r_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 13,
+              "nonzero_coordinates": 3
+            },
+            "released": {
+              "largest_numerator_bits": 417,
+              "largest_denominator_bits": 430,
+              "nonzero_coordinates": 4
+            },
+            "h_before": {
+              "numerator_bits": 1,
+              "denominator_bits": 1
+            },
+            "h_after": {
+              "numerator_bits": 8,
+              "denominator_bits": 8
+            },
+            "energy": {
+              "numerator_bits": 74,
+              "denominator_bits": 84
+            },
+            "eta": {
+              "numerator_bits": 414,
+              "denominator_bits": 417
+            },
+            "applied": {
+              "numerator_bits": 414,
+              "denominator_bits": 417
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              4096
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              1,
+              4096
+            ],
+            [
+              -1,
+              2048
+            ],
+            [
+              -1,
+              4096
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": true,
+          "raw_q_changed": false
+        }
+      ],
+      "strict_published_same_target_code_below_before": true
+    },
+    {
+      "arrival": 7,
+      "clocks": [
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "gamma": [
+        5,
+        5,
+        5
+      ],
+      "normalization_h_after": [
+        [
+          833,
+          256
+        ],
+        [
+          35,
+          32
+        ],
+        [
+          129,
+          128
+        ]
+      ],
+      "incoming_retained_carry": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            3,
+            8192
+          ],
+          [
+            1,
+            4096
+          ],
+          [
+            -1,
+            8192
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            -1,
+            8192
+          ]
+        ],
+        [
+          [
+            1,
+            4096
+          ],
+          [
+            -1,
+            2048
+          ],
+          [
+            -1,
+            4096
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "outgoing_retained_carry": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            4096
+          ],
+          [
+            1,
+            4096
+          ],
+          [
+            -1,
+            8192
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            -1,
+            8192
+          ]
+        ],
+        [
+          [
+            1,
+            4096
+          ],
+          [
+            -1,
+            2048
+          ],
+          [
+            -1,
+            4096
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "new_carry_changed": [
+        false,
+        true,
+        false
+      ],
+      "raw_coordinate_changed": [
+        false,
+        false,
+        false
+      ],
+      "requested_equals_eta_gradient_over_actual_h": true,
+      "signed_approach_signs": [
+        [
+          1,
+          1,
+          -1,
+          -1,
+          1,
+          -1,
+          -1,
+          1
+        ],
+        [
+          -1,
+          -1,
+          1,
+          1,
+          1,
+          -1
+        ],
+        [
+          1,
+          1,
+          -1,
+          -1
+        ]
+      ],
+      "widths": [
+        {
+          "arrival": 7,
+          "locus": "Standing(0)",
+          "clock_before": 6,
+          "clock_after": 7,
+          "gamma": 5,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 198,
+              "largest_denominator_bits": 211,
+              "nonzero_coordinates": 8
+            },
+            "requested": {
+              "largest_numerator_bits": 414,
+              "largest_denominator_bits": 431,
+              "nonzero_coordinates": 8
+            },
+            "accepted": {
+              "largest_numerator_bits": 414,
+              "largest_denominator_bits": 431,
+              "nonzero_coordinates": 8
+            },
+            "q_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 8
+            },
+            "q_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 8
+            },
+            "r_before": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "r_after": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "released": {
+              "largest_numerator_bits": 414,
+              "largest_denominator_bits": 431,
+              "nonzero_coordinates": 8
+            },
+            "h_before": {
+              "numerator_bits": 10,
+              "denominator_bits": 9
+            },
+            "h_after": {
+              "numerator_bits": 10,
+              "denominator_bits": 9
+            },
+            "energy": {
+              "numerator_bits": 81,
+              "denominator_bits": 85
+            },
+            "eta": {
+              "numerator_bits": 428,
+              "denominator_bits": 431
+            },
+            "applied": {
+              "numerator_bits": 428,
+              "denominator_bits": 431
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": false,
+          "raw_q_changed": false
+        },
+        {
+          "arrival": 7,
+          "locus": "Standing(1)",
+          "clock_before": 6,
+          "clock_after": 7,
+          "gamma": 5,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 202,
+              "largest_denominator_bits": 212,
+              "nonzero_coordinates": 6
+            },
+            "requested": {
+              "largest_numerator_bits": 416,
+              "largest_denominator_bits": 430,
+              "nonzero_coordinates": 6
+            },
+            "accepted": {
+              "largest_numerator_bits": 416,
+              "largest_denominator_bits": 430,
+              "nonzero_coordinates": 6
+            },
+            "q_before": {
+              "largest_numerator_bits": 2,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 6
+            },
+            "q_after": {
+              "largest_numerator_bits": 2,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 6
+            },
+            "r_before": {
+              "largest_numerator_bits": 2,
+              "largest_denominator_bits": 14,
+              "nonzero_coordinates": 4
+            },
+            "r_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 14,
+              "nonzero_coordinates": 4
+            },
+            "released": {
+              "largest_numerator_bits": 427,
+              "largest_denominator_bits": 443,
+              "nonzero_coordinates": 6
+            },
+            "h_before": {
+              "numerator_bits": 9,
+              "denominator_bits": 9
+            },
+            "h_after": {
+              "numerator_bits": 6,
+              "denominator_bits": 6
+            },
+            "energy": {
+              "numerator_bits": 79,
+              "denominator_bits": 85
+            },
+            "eta": {
+              "numerator_bits": 424,
+              "denominator_bits": 427
+            },
+            "applied": {
+              "numerator_bits": 424,
+              "denominator_bits": 427
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              3,
+              8192
+            ],
+            [
+              1,
+              4096
+            ],
+            [
+              -1,
+              8192
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              8192
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              4096
+            ],
+            [
+              1,
+              4096
+            ],
+            [
+              -1,
+              8192
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              8192
+            ]
+          ],
+          "new_carry_changed": true,
+          "raw_q_changed": false
+        },
+        {
+          "arrival": 7,
+          "locus": "Standing(2)",
+          "clock_before": 6,
+          "clock_after": 7,
+          "gamma": 5,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 200,
+              "largest_denominator_bits": 212,
+              "nonzero_coordinates": 4
+            },
+            "requested": {
+              "largest_numerator_bits": 418,
+              "largest_denominator_bits": 431,
+              "nonzero_coordinates": 4
+            },
+            "accepted": {
+              "largest_numerator_bits": 418,
+              "largest_denominator_bits": 431,
+              "nonzero_coordinates": 4
+            },
+            "q_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 7,
+              "nonzero_coordinates": 4
+            },
+            "q_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 7,
+              "nonzero_coordinates": 4
+            },
+            "r_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 13,
+              "nonzero_coordinates": 3
+            },
+            "r_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 13,
+              "nonzero_coordinates": 3
+            },
+            "released": {
+              "largest_numerator_bits": 418,
+              "largest_denominator_bits": 431,
+              "nonzero_coordinates": 4
+            },
+            "h_before": {
+              "numerator_bits": 8,
+              "denominator_bits": 8
+            },
+            "h_after": {
+              "numerator_bits": 8,
+              "denominator_bits": 8
+            },
+            "energy": {
+              "numerator_bits": 76,
+              "denominator_bits": 85
+            },
+            "eta": {
+              "numerator_bits": 428,
+              "denominator_bits": 431
+            },
+            "applied": {
+              "numerator_bits": 428,
+              "denominator_bits": 431
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              1,
+              4096
+            ],
+            [
+              -1,
+              2048
+            ],
+            [
+              -1,
+              4096
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              1,
+              4096
+            ],
+            [
+              -1,
+              2048
+            ],
+            [
+              -1,
+              4096
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": false,
+          "raw_q_changed": false
+        }
+      ],
+      "strict_published_same_target_code_below_before": true
+    },
+    {
+      "arrival": 8,
+      "clocks": [
+        [
+          7,
+          8
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "gamma": [
+        7,
+        7,
+        7
+      ],
+      "normalization_h_after": [
+        [
+          869,
+          256
+        ],
+        [
+          287,
+          256
+        ],
+        [
+          129,
+          128
+        ]
+      ],
+      "incoming_retained_carry": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            4096
+          ],
+          [
+            1,
+            4096
+          ],
+          [
+            -1,
+            8192
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            -1,
+            8192
+          ]
+        ],
+        [
+          [
+            1,
+            4096
+          ],
+          [
+            -1,
+            2048
+          ],
+          [
+            -1,
+            4096
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "outgoing_retained_carry": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            5,
+            32768
+          ],
+          [
+            1,
+            4096
+          ],
+          [
+            -3,
+            32768
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            -3,
+            32768
+          ]
+        ],
+        [
+          [
+            1,
+            4096
+          ],
+          [
+            -3,
+            8192
+          ],
+          [
+            -1,
+            4096
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "new_carry_changed": [
+        false,
+        true,
+        true
+      ],
+      "raw_coordinate_changed": [
+        false,
+        false,
+        false
+      ],
+      "requested_equals_eta_gradient_over_actual_h": true,
+      "signed_approach_signs": [
+        [
+          1,
+          1,
+          -1,
+          -1,
+          1,
+          -1,
+          -1,
+          1
+        ],
+        [
+          -1,
+          -1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          -1,
+          -1
+        ]
+      ],
+      "widths": [
+        {
+          "arrival": 8,
+          "locus": "Standing(0)",
+          "clock_before": 7,
+          "clock_after": 8,
+          "gamma": 7,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 201,
+              "largest_denominator_bits": 213,
+              "nonzero_coordinates": 8
+            },
+            "requested": {
+              "largest_numerator_bits": 416,
+              "largest_denominator_bits": 435,
+              "nonzero_coordinates": 8
+            },
+            "accepted": {
+              "largest_numerator_bits": 416,
+              "largest_denominator_bits": 435,
+              "nonzero_coordinates": 8
+            },
+            "q_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 8
+            },
+            "q_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 8
+            },
+            "r_before": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "r_after": {
+              "largest_numerator_bits": 0,
+              "largest_denominator_bits": 1,
+              "nonzero_coordinates": 0
+            },
+            "released": {
+              "largest_numerator_bits": 416,
+              "largest_denominator_bits": 435,
+              "nonzero_coordinates": 8
+            },
+            "h_before": {
+              "numerator_bits": 10,
+              "denominator_bits": 9
+            },
+            "h_after": {
+              "numerator_bits": 10,
+              "denominator_bits": 9
+            },
+            "energy": {
+              "numerator_bits": 82,
+              "denominator_bits": 85
+            },
+            "eta": {
+              "numerator_bits": 432,
+              "denominator_bits": 435
+            },
+            "applied": {
+              "numerator_bits": 432,
+              "denominator_bits": 435
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": false,
+          "raw_q_changed": false
+        },
+        {
+          "arrival": 8,
+          "locus": "Standing(1)",
+          "clock_before": 7,
+          "clock_after": 8,
+          "gamma": 7,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 202,
+              "largest_denominator_bits": 212,
+              "nonzero_coordinates": 6
+            },
+            "requested": {
+              "largest_numerator_bits": 420,
+              "largest_denominator_bits": 434,
+              "nonzero_coordinates": 6
+            },
+            "accepted": {
+              "largest_numerator_bits": 420,
+              "largest_denominator_bits": 434,
+              "nonzero_coordinates": 6
+            },
+            "q_before": {
+              "largest_numerator_bits": 2,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 6
+            },
+            "q_after": {
+              "largest_numerator_bits": 2,
+              "largest_denominator_bits": 9,
+              "nonzero_coordinates": 6
+            },
+            "r_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 14,
+              "nonzero_coordinates": 4
+            },
+            "r_after": {
+              "largest_numerator_bits": 3,
+              "largest_denominator_bits": 16,
+              "nonzero_coordinates": 4
+            },
+            "released": {
+              "largest_numerator_bits": 432,
+              "largest_denominator_bits": 449,
+              "nonzero_coordinates": 6
+            },
+            "h_before": {
+              "numerator_bits": 6,
+              "denominator_bits": 6
+            },
+            "h_after": {
+              "numerator_bits": 9,
+              "denominator_bits": 9
+            },
+            "energy": {
+              "numerator_bits": 79,
+              "denominator_bits": 85
+            },
+            "eta": {
+              "numerator_bits": 428,
+              "denominator_bits": 431
+            },
+            "applied": {
+              "numerator_bits": 428,
+              "denominator_bits": 431
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              4096
+            ],
+            [
+              1,
+              4096
+            ],
+            [
+              -1,
+              8192
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              8192
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              0,
+              1
+            ],
+            [
+              5,
+              32768
+            ],
+            [
+              1,
+              4096
+            ],
+            [
+              -3,
+              32768
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              -3,
+              32768
+            ]
+          ],
+          "new_carry_changed": true,
+          "raw_q_changed": false
+        },
+        {
+          "arrival": 8,
+          "locus": "Standing(2)",
+          "clock_before": 7,
+          "clock_after": 8,
+          "gamma": 7,
+          "widths": {
+            "gradient": {
+              "largest_numerator_bits": 203,
+              "largest_denominator_bits": 213,
+              "nonzero_coordinates": 4
+            },
+            "requested": {
+              "largest_numerator_bits": 420,
+              "largest_denominator_bits": 433,
+              "nonzero_coordinates": 4
+            },
+            "accepted": {
+              "largest_numerator_bits": 420,
+              "largest_denominator_bits": 433,
+              "nonzero_coordinates": 4
+            },
+            "q_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 7,
+              "nonzero_coordinates": 4
+            },
+            "q_after": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 7,
+              "nonzero_coordinates": 4
+            },
+            "r_before": {
+              "largest_numerator_bits": 1,
+              "largest_denominator_bits": 13,
+              "nonzero_coordinates": 3
+            },
+            "r_after": {
+              "largest_numerator_bits": 2,
+              "largest_denominator_bits": 14,
+              "nonzero_coordinates": 3
+            },
+            "released": {
+              "largest_numerator_bits": 431,
+              "largest_denominator_bits": 446,
+              "nonzero_coordinates": 4
+            },
+            "h_before": {
+              "numerator_bits": 8,
+              "denominator_bits": 8
+            },
+            "h_after": {
+              "numerator_bits": 8,
+              "denominator_bits": 8
+            },
+            "energy": {
+              "numerator_bits": 74,
+              "denominator_bits": 84
+            },
+            "eta": {
+              "numerator_bits": 430,
+              "denominator_bits": 433
+            },
+            "applied": {
+              "numerator_bits": 430,
+              "denominator_bits": 433
+            }
+          },
+          "incoming_retained_carry": [
+            [
+              1,
+              4096
+            ],
+            [
+              -1,
+              2048
+            ],
+            [
+              -1,
+              4096
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "outgoing_retained_carry": [
+            [
+              1,
+              4096
+            ],
+            [
+              -3,
+              8192
+            ],
+            [
+              -1,
+              4096
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "new_carry_changed": true,
+          "raw_q_changed": false
+        }
+      ],
+      "strict_published_same_target_code_below_before": true
+    }
+  ],
+  "release_enclosures": [
+    {
+      "arrival": 1,
+      "locus": "Standing(0)",
+      "declared_lattice_exponent": 8,
+      "coarse_unit": [
+        1,
+        256
+      ],
+      "actual_clock": 1,
+      "gamma_weight_sum_over_observed_clocks": [
+        1,
+        2
+      ],
+      "finite_prefix_release_enclosure": [
+        1,
+        1024
+      ],
+      "founding_half_unit": [
+        1,
+        512
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 2,
+      "locus": "Standing(0)",
+      "declared_lattice_exponent": 8,
+      "coarse_unit": [
+        1,
+        256
+      ],
+      "actual_clock": 2,
+      "gamma_weight_sum_over_observed_clocks": [
+        5,
+        8
+      ],
+      "finite_prefix_release_enclosure": [
+        5,
+        4096
+      ],
+      "founding_half_unit": [
+        1,
+        512
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 3,
+      "locus": "Standing(0)",
+      "declared_lattice_exponent": 8,
+      "coarse_unit": [
+        1,
+        256
+      ],
+      "actual_clock": 3,
+      "gamma_weight_sum_over_observed_clocks": [
+        3,
+        4
+      ],
+      "finite_prefix_release_enclosure": [
+        3,
+        2048
+      ],
+      "founding_half_unit": [
+        1,
+        512
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 4,
+      "locus": "Standing(0)",
+      "declared_lattice_exponent": 8,
+      "coarse_unit": [
+        1,
+        256
+      ],
+      "actual_clock": 4,
+      "gamma_weight_sum_over_observed_clocks": [
+        25,
+        32
+      ],
+      "finite_prefix_release_enclosure": [
+        25,
+        16384
+      ],
+      "founding_half_unit": [
+        1,
+        512
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 5,
+      "locus": "Standing(0)",
+      "declared_lattice_exponent": 8,
+      "coarse_unit": [
+        1,
+        256
+      ],
+      "actual_clock": 5,
+      "gamma_weight_sum_over_observed_clocks": [
+        13,
+        16
+      ],
+      "finite_prefix_release_enclosure": [
+        13,
+        8192
+      ],
+      "founding_half_unit": [
+        1,
+        512
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 6,
+      "locus": "Standing(0)",
+      "declared_lattice_exponent": 8,
+      "coarse_unit": [
+        1,
+        256
+      ],
+      "actual_clock": 6,
+      "gamma_weight_sum_over_observed_clocks": [
+        27,
+        32
+      ],
+      "finite_prefix_release_enclosure": [
+        27,
+        16384
+      ],
+      "founding_half_unit": [
+        1,
+        512
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 7,
+      "locus": "Standing(0)",
+      "declared_lattice_exponent": 8,
+      "coarse_unit": [
+        1,
+        256
+      ],
+      "actual_clock": 7,
+      "gamma_weight_sum_over_observed_clocks": [
+        7,
+        8
+      ],
+      "finite_prefix_release_enclosure": [
+        7,
+        4096
+      ],
+      "founding_half_unit": [
+        1,
+        512
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 8,
+      "locus": "Standing(0)",
+      "declared_lattice_exponent": 8,
+      "coarse_unit": [
+        1,
+        256
+      ],
+      "actual_clock": 8,
+      "gamma_weight_sum_over_observed_clocks": [
+        113,
+        128
+      ],
+      "finite_prefix_release_enclosure": [
+        113,
+        65536
+      ],
+      "founding_half_unit": [
+        1,
+        512
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 1,
+      "locus": "Standing(1)",
+      "declared_lattice_exponent": 8,
+      "coarse_unit": [
+        1,
+        256
+      ],
+      "actual_clock": 1,
+      "gamma_weight_sum_over_observed_clocks": [
+        1,
+        2
+      ],
+      "finite_prefix_release_enclosure": [
+        1,
+        1024
+      ],
+      "founding_half_unit": [
+        1,
+        512
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 2,
+      "locus": "Standing(1)",
+      "declared_lattice_exponent": 8,
+      "coarse_unit": [
+        1,
+        256
+      ],
+      "actual_clock": 2,
+      "gamma_weight_sum_over_observed_clocks": [
+        5,
+        8
+      ],
+      "finite_prefix_release_enclosure": [
+        5,
+        4096
+      ],
+      "founding_half_unit": [
+        1,
+        512
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 3,
+      "locus": "Standing(1)",
+      "declared_lattice_exponent": 8,
+      "coarse_unit": [
+        1,
+        256
+      ],
+      "actual_clock": 3,
+      "gamma_weight_sum_over_observed_clocks": [
+        3,
+        4
+      ],
+      "finite_prefix_release_enclosure": [
+        3,
+        2048
+      ],
+      "founding_half_unit": [
+        1,
+        512
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 4,
+      "locus": "Standing(1)",
+      "declared_lattice_exponent": 8,
+      "coarse_unit": [
+        1,
+        256
+      ],
+      "actual_clock": 4,
+      "gamma_weight_sum_over_observed_clocks": [
+        25,
+        32
+      ],
+      "finite_prefix_release_enclosure": [
+        25,
+        16384
+      ],
+      "founding_half_unit": [
+        1,
+        512
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 5,
+      "locus": "Standing(1)",
+      "declared_lattice_exponent": 8,
+      "coarse_unit": [
+        1,
+        256
+      ],
+      "actual_clock": 5,
+      "gamma_weight_sum_over_observed_clocks": [
+        13,
+        16
+      ],
+      "finite_prefix_release_enclosure": [
+        13,
+        8192
+      ],
+      "founding_half_unit": [
+        1,
+        512
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 6,
+      "locus": "Standing(1)",
+      "declared_lattice_exponent": 8,
+      "coarse_unit": [
+        1,
+        256
+      ],
+      "actual_clock": 6,
+      "gamma_weight_sum_over_observed_clocks": [
+        27,
+        32
+      ],
+      "finite_prefix_release_enclosure": [
+        27,
+        16384
+      ],
+      "founding_half_unit": [
+        1,
+        512
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 7,
+      "locus": "Standing(1)",
+      "declared_lattice_exponent": 8,
+      "coarse_unit": [
+        1,
+        256
+      ],
+      "actual_clock": 7,
+      "gamma_weight_sum_over_observed_clocks": [
+        7,
+        8
+      ],
+      "finite_prefix_release_enclosure": [
+        7,
+        4096
+      ],
+      "founding_half_unit": [
+        1,
+        512
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 8,
+      "locus": "Standing(1)",
+      "declared_lattice_exponent": 8,
+      "coarse_unit": [
+        1,
+        256
+      ],
+      "actual_clock": 8,
+      "gamma_weight_sum_over_observed_clocks": [
+        113,
+        128
+      ],
+      "finite_prefix_release_enclosure": [
+        113,
+        65536
+      ],
+      "founding_half_unit": [
+        1,
+        512
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 1,
+      "locus": "Standing(2)",
+      "declared_lattice_exponent": 7,
+      "coarse_unit": [
+        1,
+        128
+      ],
+      "actual_clock": 1,
+      "gamma_weight_sum_over_observed_clocks": [
+        1,
+        2
+      ],
+      "finite_prefix_release_enclosure": [
+        1,
+        512
+      ],
+      "founding_half_unit": [
+        1,
+        256
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 2,
+      "locus": "Standing(2)",
+      "declared_lattice_exponent": 7,
+      "coarse_unit": [
+        1,
+        128
+      ],
+      "actual_clock": 2,
+      "gamma_weight_sum_over_observed_clocks": [
+        5,
+        8
+      ],
+      "finite_prefix_release_enclosure": [
+        5,
+        2048
+      ],
+      "founding_half_unit": [
+        1,
+        256
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 3,
+      "locus": "Standing(2)",
+      "declared_lattice_exponent": 7,
+      "coarse_unit": [
+        1,
+        128
+      ],
+      "actual_clock": 3,
+      "gamma_weight_sum_over_observed_clocks": [
+        3,
+        4
+      ],
+      "finite_prefix_release_enclosure": [
+        3,
+        1024
+      ],
+      "founding_half_unit": [
+        1,
+        256
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 4,
+      "locus": "Standing(2)",
+      "declared_lattice_exponent": 7,
+      "coarse_unit": [
+        1,
+        128
+      ],
+      "actual_clock": 4,
+      "gamma_weight_sum_over_observed_clocks": [
+        25,
+        32
+      ],
+      "finite_prefix_release_enclosure": [
+        25,
+        8192
+      ],
+      "founding_half_unit": [
+        1,
+        256
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 5,
+      "locus": "Standing(2)",
+      "declared_lattice_exponent": 7,
+      "coarse_unit": [
+        1,
+        128
+      ],
+      "actual_clock": 5,
+      "gamma_weight_sum_over_observed_clocks": [
+        13,
+        16
+      ],
+      "finite_prefix_release_enclosure": [
+        13,
+        4096
+      ],
+      "founding_half_unit": [
+        1,
+        256
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 6,
+      "locus": "Standing(2)",
+      "declared_lattice_exponent": 7,
+      "coarse_unit": [
+        1,
+        128
+      ],
+      "actual_clock": 6,
+      "gamma_weight_sum_over_observed_clocks": [
+        27,
+        32
+      ],
+      "finite_prefix_release_enclosure": [
+        27,
+        8192
+      ],
+      "founding_half_unit": [
+        1,
+        256
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 7,
+      "locus": "Standing(2)",
+      "declared_lattice_exponent": 7,
+      "coarse_unit": [
+        1,
+        128
+      ],
+      "actual_clock": 7,
+      "gamma_weight_sum_over_observed_clocks": [
+        7,
+        8
+      ],
+      "finite_prefix_release_enclosure": [
+        7,
+        2048
+      ],
+      "founding_half_unit": [
+        1,
+        256
+      ],
+      "strictly_below_founding_half_unit": true
+    },
+    {
+      "arrival": 8,
+      "locus": "Standing(2)",
+      "declared_lattice_exponent": 7,
+      "coarse_unit": [
+        1,
+        128
+      ],
+      "actual_clock": 8,
+      "gamma_weight_sum_over_observed_clocks": [
+        113,
+        128
+      ],
+      "finite_prefix_release_enclosure": [
+        113,
+        32768
+      ],
+      "founding_half_unit": [
+        1,
+        256
+      ],
+      "strictly_below_founding_half_unit": true
+    }
+  ],
+  "coordinate_and_carry_unchanged_updates": 16,
+  "carry_changed_updates": 8,
+  "ending_nonzero_carry_reads": 9,
+  "pure_interval_control_sets": 3,
+  "pure_interval_types": [
+    "equal",
+    "touching",
+    "overlapping"
+  ],
+  "all_pure_predicate_controls_refused": true,
+  "natural_native_gate_refusals": 0,
+  "no_natural_crossing_or_strict_gate_offer": true,
+  "whole_model_same_target_not_Standing_alone": true,
+  "counter_qualification": "retained_family_reads counts ending nonzero carry, not new retained impulses; explicit r_before/r_after decide actual retention onset.",
+  "no_stationary_coherence_or_finite_turn_inference": true
+}

@@ -1,0 +1,15 @@
+{
+  "unix_ns": 1792068693125748376,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "threads": 4,
+  "reservation_bytes": 1073741824,
+  "available_bytes": 8379338752,
+  "other_compute": [],
+  "overlap": [],
+  "admitted": true
+}

@@ -1,0 +1,50 @@
+{
+  "source_validation_complete": false,
+  "continuation_complete": false,
+  "source_sha256": "2ce4aa2c5d0b81d64a86413548fe722ef396d1912b52f2607ecb3594c30b9c74",
+  "owner_source_sha256": "790d10fcd58086d6976305aaf2288815b1abacf5b0618304e25798a65778f7b3",
+  "source_changed": [],
+  "events": [
+    {
+      "phase": "compile",
+      "exit": 0,
+      "wall_ns": 48002257428,
+      "projection_ns": 75351430667,
+      "fixed_guard_seconds": 76,
+      "peak_child_KiB": 2384772,
+      "log_sha256": "216f9cc2d87daf56df676e60a20f9dd3b152ce582efb6d9bfbab40f3257b194c"
+    },
+    {
+      "phase": "Gate_check",
+      "exit": 0,
+      "wall_ns": 35534951167,
+      "projection_ns": 35117000000,
+      "fixed_guard_seconds": 36,
+      "peak_child_KiB": 1745492,
+      "log_sha256": "24866c62aa2ff883fc5eb3407d8677f5b23f668b5300b57ef26a4ea06f6e8187"
+    }
+  ],
+  "failure": "Gate component forecast miss; completed pass retained: check",
+  "binary": {
+    "path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v2/binaries/holonics",
+    "sha256": "743b732db83cff884d9265f82c5320b86c65e6d2b50156748e5cb953c7730ed0",
+    "bytes": 95345712
+  },
+  "runtime_result_path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v2/CONTINUATION_RESULT.json",
+  "Gate_components": [
+    {
+      "phase": "Gate_check",
+      "exit": 0,
+      "wall_ns": 35534951167,
+      "projection_ns": 35117000000,
+      "fixed_guard_seconds": 36,
+      "peak_child_KiB": 1745492,
+      "log_sha256": "24866c62aa2ff883fc5eb3407d8677f5b23f668b5300b57ef26a4ea06f6e8187"
+    }
+  ],
+  "wall_ns": 84594389501,
+  "peak_child_KiB": 2384772,
+  "first4_old9_42_replayed": false,
+  "no_retry_raise_or_further_extension": true,
+  "no_primary_GPU_live_source_or_V5_packet_change": true
+}

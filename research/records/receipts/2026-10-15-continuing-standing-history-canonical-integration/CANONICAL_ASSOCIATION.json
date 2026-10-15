@@ -1,0 +1,111 @@
+{
+  "canonical_parent": "136b684c433a361a56183e471e4021e0d6a5e4d3",
+  "owner_identity": "Exact V2 candidate explicitly confirmed and released by its source owner before staging",
+  "owner_source_sha256": "790d10fcd58086d6976305aaf2288815b1abacf5b0618304e25798a65778f7b3",
+  "owner_patch_sha256": "3157d5ea7775404a27744c3d8ef5d6810e81d4a526d25b60daffe645a802bde2",
+  "source_manifest_sha256": "2ce4aa2c5d0b81d64a86413548fe722ef396d1912b52f2607ecb3594c30b9c74",
+  "compiler_inputs": 529,
+  "unchanged_canonical_inputs": 527,
+  "test_paths_and_SHA256": {
+    "crates/holonics/src/hnn/reference/local_response/strain/tests.rs": "3535dbc1d3ca979385ec4834c9f136a382acb05aa78dca30b709311885cc32f7",
+    "crates/holonics/src/hnn/reference/local_response/strain/tests/history.rs": "e242edf827a1d651e182aaa5e1fed238caef16b4021d51c483cc0f0965c27f7d"
+  },
+  "packet_INDEX_sha256": "074c1d92744e4942082aaaf9d7457538d93b3495b180c599b413488915828342",
+  "packet_payloads": 62,
+  "independent_review_sha256": "db23fdb3b2b51e23220006d49cb8c0b65d473ad8599c7a9d9e3461014c8b6c62",
+  "record_sha256": "10fd69bf66c067cad99f0826c8c5807a0fbee1a082123974b7f9f90236292aa8",
+  "append_only_docs": {
+    "atlas_key": "hnn.local-standing-continuing-history",
+    "atlas_row_sha256": "50ea02bc3aeeb25348bfebdc4973a7c3032ed56a43dd129c702b936dd5f7f871",
+    "records_route_sha256": "2ca578c2da2d295b5d53e875dfc52cd3734eeba75c361d3c05770b0dabc2a100"
+  },
+  "required_validation": {
+    "complete_on_V2_source": true,
+    "compile": {
+      "phase": "compile",
+      "exit": 0,
+      "wall_ns": 48002257428,
+      "projection_ns": 75351430667,
+      "fixed_guard_seconds": 76,
+      "peak_child_KiB": 2384772,
+      "log_sha256": "216f9cc2d87daf56df676e60a20f9dd3b152ce582efb6d9bfbab40f3257b194c"
+    },
+    "components": {
+      "workspace_alltargets_check": {
+        "phase": "Gate_check",
+        "exit": 0,
+        "wall_ns": 35534951167,
+        "projection_ns": 35117000000,
+        "fixed_guard_seconds": 36,
+        "peak_child_KiB": 1745492,
+        "log_sha256": "24866c62aa2ff883fc5eb3407d8677f5b23f668b5300b57ef26a4ea06f6e8187"
+      },
+      "alltargets_guard_lints": {
+        "phase": "lints",
+        "exit": 0,
+        "wall_ns": 47877999744,
+        "projection_ns": 49527000000,
+        "fixed_guard_seconds": 50,
+        "peak_child_KiB": 1808748,
+        "log_sha256": "3b7a69aed17a6d9d1945c1a268d87a18e877ad53bcda4181d3a0af335a659c81"
+      },
+      "doctests": {
+        "passed": 77,
+        "phase": "docs",
+        "exit": 0,
+        "wall_ns": 31689727274,
+        "projection_ns": 32646292545,
+        "fixed_guard_seconds": 33,
+        "peak_child_KiB": 1695468,
+        "log_sha256": "5ad76dd29fc8d09f003258de57e19bc231d5cbe7f9968b53d572efabeb64a889"
+      }
+    },
+    "original_controller_incomplete_preserved": true,
+    "only_remaining_lints_docs_completed_separately": true,
+    "V1_Gate_acceptance_inherited": false
+  },
+  "retained_V2_binary": {
+    "sha256": "743b732db83cff884d9265f82c5320b86c65e6d2b50156748e5cb953c7730ed0",
+    "bytes": 95345712,
+    "independently_verified": true,
+    "published": false
+  },
+  "original_forecast_stop": {
+    "completed_arrival": 5,
+    "complete": false,
+    "observed_whole_interval_ns": 523922203,
+    "per_unit_upper_ns": 478391101,
+    "wall_ns": 525958919,
+    "projection_ns": 1913564404,
+    "guard_seconds": 2
+  },
+  "separate_authorized_continuation": {
+    "arrivals": [
+      6,
+      7,
+      8
+    ],
+    "same_binary_and_numerical_law": true,
+    "complete": true,
+    "cold_native_state_equal": true,
+    "wall_ns": 1301645622,
+    "projection_ns": 3143533218,
+    "guard_seconds": 4,
+    "peak_child_KiB": 115380,
+    "earlier_arrivals_replayed": false
+  },
+  "protected_working_paths": 689,
+  "working_source_shared_docs_written": false,
+  "private_native_frames_full_vectors_or_corpus_opened": false,
+  "integrator_builds_native_formal_GPU_runs": 0,
+  "push_worktree_cleanup": false,
+  "scientific_extent": {
+    "Rust_test_files": 2,
+    "production_Rust": false,
+    "Lean": false,
+    "CUDA": false,
+    "PTX": false,
+    "Cargo": false,
+    "tools": false
+  }
+}

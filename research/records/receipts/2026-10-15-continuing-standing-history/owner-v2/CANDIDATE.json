@@ -1,0 +1,66 @@
+{
+  "status": "V2 prelaunch guard7 exterior checkpoint transport correction, TESTONLY, UNRUN",
+  "base_git": "136b684c433a361a56183e471e4021e0d6a5e4d3",
+  "accepted_component_owner_manifest": "18e9ac4174e629a5798b0583cc01b9d3ac26da29bb03b121fe49b01583544026",
+  "accepted_full_compiler_manifest": "9866c2caa790626f22e794b321f04608723922c4ea1d24380eaf5e68e404eecb",
+  "source_manifest_sha256": "790d10fcd58086d6976305aaf2288815b1abacf5b0618304e25798a65778f7b3",
+  "patch_sha256": "3157d5ea7775404a27744c3d8ef5d6810e81d4a526d25b60daffe645a802bde2",
+  "paths": {
+    "crates/holonics/src/hnn/reference/local_response/strain/tests.rs": {
+      "sha256": "3535dbc1d3ca979385ec4834c9f136a382acb05aa78dca30b709311885cc32f7",
+      "bytes": 19426,
+      "preimage_sha256": "c8ebfcbe6a94e88ad992fe7e05ffcc87b11ad45d259aecac768f6cdb9626935d"
+    },
+    "crates/holonics/src/hnn/reference/local_response/strain/tests/history.rs": {
+      "sha256": "e242edf827a1d651e182aaa5e1fed238caef16b4021d51c483cc0f0965c27f7d",
+      "bytes": 15626,
+      "preimage_sha256": null
+    }
+  },
+  "existing_path_delta": "tests.rs appends only mod history; accepted7production/oldcontrols remain byte-identical",
+  "new_test": "hnn::reference::local_response::strain::tests::history::one_continuing_reference_reports_release_retention_and_any_natural_turn",
+  "first_read": {
+    "arrivals": 4,
+    "source": "original chain/generic9/canonical Standing/source[0,2,0]",
+    "actual_target": [
+      0,
+      0
+    ],
+    "target_declaration": "fixed a priori, no score selection; compare after each native prediction",
+    "mobility": "1/8",
+    "excursion_squared": "1",
+    "runtime_guard_seconds": 120,
+    "projection": "unmeasured four-arrival development read under repository1-to3-minute protocol; compiler binds compile costs independently",
+    "checkpoint": "HOLONICS_STRAIN_HISTORY_CAPTURE=yes emits history_state_begin/end frames of existing nativewholecurrent to PRIVATEstdout. ExternalPythonvalidator alone atomically saves last COMPLETEframe to its freshprivatefile. Rust unit uses NOfilesystem/process API orlintallow.",
+    "resume": "HOLONICS_STRAIN_HISTORY_RESUME=yes reads exact previous COMPLETEframe payload from STDIN; same native decoder/fullstate equality/reissued moment, noreset/replay.",
+    "remaining_read": "derive from attained per-arrival upper cost/drive/coherence AFTER this read, separately declared; no longer guard or limit raise"
+  },
+  "observations": [
+    "actualFactorStep gradient/energy, h and normalizationcarry, eta/requested/accepted signed vectors",
+    "percoordinateq+r+e conservation each transition, clock and gamma, retained carry and applied coordinates",
+    "existingjointcontrast(Mdelta) signed approach per row",
+    "actualgate held/turned exactcode/phase endpoints and naturalrefusal ifreached",
+    "SameTarget postpublish actualresidualcode/excess; incompleteaudit isexplicitfailure",
+    "laternativependingFaces beforeitsactualtarget; samecontemporaryphysicalelement read withonlysheetcontrasts changed toattribute anysheet effect",
+    "purestrictly_better equal/touching/overlap intervals derived from attainedcode, neverinjectedintoconsumer/teacher",
+    "onecommit/oneusestagedhandle; nativecurrentunchanged; actualcarriedchangeobserved, notassumed"
+  ],
+  "claim": "continuing-history representation/behavioral evidence; no-turn permitted, no fabricatedsuccess",
+  "exclusions": [
+    "privateprimary/current/data",
+    "GPU/performance/usefulness/heldout grade",
+    "planted persist arm without exclusivity proof",
+    "rate/grain/tolerance/threshold changes",
+    "new storage of refused requests",
+    "sealed source mutation or changed old packet"
+  ],
+  "design_messages": [
+    "5e77be93b71441b48d9e38f01e246e06",
+    "e762085feae24a469ba78ca4add3c473",
+    "0e46e2887441422e84b9fa7e1b8953e5"
+  ],
+  "compiler_coordination": "solecompiler13dca AFTER current response-cost instrumentation; no own build/resource reservation",
+  "formal": "existing carry_accounting/releaseBound and exact intervalorder; actuallearned coherentapproach/realisticcrossing unproved until measured",
+  "supersedes_unrun_owner_source": "8f0cfe9d7d2793c15e5afc33a098eaf93f6fd514966641f6155d32b35ebefac6",
+  "prelaunch_correction": "V1fsread/write would violate existingguard7 lint; caughtbeforeknownlaunch, V1immutable retained. V2 replaces ONLYtestcustodytransport, no numerical/target/rate/threshold change orguardraise."
+}

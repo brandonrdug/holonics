@@ -498,3 +498,5 @@ fn refused_finite_lock_keeps_held_strain_and_cold_continuation_without_teacher_r
         "the real native partition must offer a finite endpoint"
     );
 }
+
+mod history;

@@ -1,0 +1,67 @@
+--- V1/crates/holonics/src/hnn/reference/local_response/strain/tests/history.rs
++++ V2/crates/holonics/src/hnn/reference/local_response/strain/tests/history.rs
+@@ -67,12 +67,20 @@
+     }
+ }
+ 
+-fn save_boundary(path: &std::path::Path, resident: &Resident, arrivals: usize) {
++// Exterior test transport only. The validation harness owns filesystem custody;
++// no filesystem/process API or exception is introduced inside HNN (guard 7).
++fn emit_boundary(resident: &Resident, arrivals: usize) {
+     let saved = resident.continuing_state(0).unwrap();
+     let text = format!("test-history-arrivals {arrivals}\n{}", saved.to_text());
+-    let temporary = path.with_extension("new");
+-    std::fs::write(&temporary, text).unwrap();
+-    std::fs::rename(temporary, path).unwrap();
++    println!(
++        "history_state_begin arrival={arrivals}\n{text}\nhistory_state_end arrival={arrivals}"
++    );
++}
++
++fn read_boundary() -> String {
++    let mut text = String::new();
++    std::io::Read::read_to_string(&mut std::io::stdin().lock(), &mut text).unwrap();
++    text
+ }
+ 
+ #[test]
+@@ -84,13 +92,11 @@
+         .map(|v| v.parse().unwrap())
+         .unwrap_or(4);
+     assert!(steps > 0);
+-    let checkpoint =
+-        std::env::var_os("HOLONICS_STRAIN_HISTORY_CHECKPOINT").map(std::path::PathBuf::from);
++    let capture = std::env::var("HOLONICS_STRAIN_HISTORY_CAPTURE").is_ok_and(|v| v == "yes");
+     let resume = std::env::var("HOLONICS_STRAIN_HISTORY_RESUME").is_ok_and(|v| v == "yes");
+     let law = LocalResponseLaw::new(rat(1, 8), Rat::one()).unwrap();
+     let (reference, mut live, mut moment, mut staged, start) = if resume {
+-        let text =
+-            std::fs::read_to_string(checkpoint.as_ref().expect("resume has a checkpoint")).unwrap();
++        let text = read_boundary();
+         let (header, native) = text.split_once('\n').unwrap();
+         let start: usize = header
+             .strip_prefix("test-history-arrivals ")
+@@ -120,12 +126,6 @@
+         );
+         (reference, live, moment, None, start)
+     } else {
+-        if let Some(path) = &checkpoint {
+-            assert!(
+-                !path.exists(),
+-                "fresh history never overwrites an older current"
+-            );
+-        }
+         // The existing unchanged chain/generic9/canonical-Standing fixture has
+         // predicted before receiving this fixed a-priori actual target.
+         let (reference, live, moment, staged) = fixture(&[0, 0]);
+@@ -348,8 +348,8 @@
+             ),
+             Err(HnnError::UnknownHandle { .. })
+         ));
+-        if let Some(path) = &checkpoint {
+-            save_boundary(path, &live, arrival);
++        if capture {
++            emit_boundary(&live, arrival);
+         }
+         println!(
+             "history_progress arrival={arrival} commit={} elapsed_ns={} offered={offered} turned={turned} natural_refusals={natural_refusals} all_released_family_updates={all_released} retained_family_reads={retained} raw_moved_family_updates={raw_moved} sheet_element_changes={sheet_element_changed}",

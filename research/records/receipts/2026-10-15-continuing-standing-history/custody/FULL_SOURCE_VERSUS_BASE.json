@@ -1,0 +1,11 @@
+{
+  "base_git": "136b684c433a361a56183e471e4021e0d6a5e4d3",
+  "compiler_source_manifest": "2ce4aa2c5d0b81d64a86413548fe722ef396d1912b52f2607ecb3594c30b9c74",
+  "source_inputs": 529,
+  "exact_changed_compiler_inputs": [
+    "crates/holonics/src/hnn/reference/local_response/strain/tests.rs",
+    "crates/holonics/src/hnn/reference/local_response/strain/tests/history.rs"
+  ],
+  "all_other_inputs_equal_base": true,
+  "no_live_checkout_restore_or_edit": true
+}

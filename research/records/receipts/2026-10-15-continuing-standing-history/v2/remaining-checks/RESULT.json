@@ -1,0 +1,31 @@
+{
+  "complete": true,
+  "source_sha256": "2ce4aa2c5d0b81d64a86413548fe722ef396d1912b52f2607ecb3594c30b9c74",
+  "source_changed": [],
+  "events": [
+    {
+      "phase": "lints",
+      "exit": 0,
+      "wall_ns": 47877999744,
+      "projection_ns": 49527000000,
+      "fixed_guard_seconds": 50,
+      "peak_child_KiB": 1808748,
+      "log_sha256": "3b7a69aed17a6d9d1945c1a268d87a18e877ad53bcda4181d3a0af335a659c81"
+    },
+    {
+      "phase": "docs",
+      "exit": 0,
+      "wall_ns": 31689727274,
+      "projection_ns": 32646292545,
+      "fixed_guard_seconds": 33,
+      "peak_child_KiB": 1695468,
+      "log_sha256": "5ad76dd29fc8d09f003258de57e19bc231d5cbe7f9968b53d572efabeb64a889"
+    }
+  ],
+  "failure": null,
+  "wall_ns": 79682646391,
+  "projection_ns": 82173292545,
+  "fixed_guard_seconds": 83,
+  "peak_child_KiB": 1808748,
+  "passed_check_compile_history_or_old_controls_replayed": false
+}

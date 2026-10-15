@@ -1,0 +1,12 @@
+{
+  "crates/holonics/src/hnn/reference/local_response/strain/tests.rs": {
+    "sha256": "3535dbc1d3ca979385ec4834c9f136a382acb05aa78dca30b709311885cc32f7",
+    "bytes": 19426,
+    "preimage_sha256": "c8ebfcbe6a94e88ad992fe7e05ffcc87b11ad45d259aecac768f6cdb9626935d"
+  },
+  "crates/holonics/src/hnn/reference/local_response/strain/tests/history.rs": {
+    "sha256": "2638f92c33371366cb455a8e7734dda3a75a53cea421657e92a0e1098d90477a",
+    "bytes": 15673,
+    "preimage_sha256": null
+  }
+}

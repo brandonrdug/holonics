@@ -1,0 +1,25 @@
+{
+  "canonical_parent": "136b684c433a361a56183e471e4021e0d6a5e4d3",
+  "owner_identity_confirmed_by_source_owner": true,
+  "owner_source_sha256": "790d10fcd58086d6976305aaf2288815b1abacf5b0618304e25798a65778f7b3",
+  "full_source_sha256": "2ce4aa2c5d0b81d64a86413548fe722ef396d1912b52f2607ecb3594c30b9c74",
+  "compiler_inputs": 529,
+  "changed_paths": [
+    "crates/holonics/src/hnn/reference/local_response/strain/tests.rs",
+    "crates/holonics/src/hnn/reference/local_response/strain/tests/history.rs"
+  ],
+  "exact_patch_reconstructs_reviewed_source": true,
+  "all_frozen_inputs_match": true,
+  "packet_payloads": 62,
+  "packet_INDEX_sha256": "074c1d92744e4942082aaaf9d7457538d93b3495b180c599b413488915828342",
+  "packet_bad": [],
+  "published_transform_bindings_checked": 55,
+  "published_transform_bad": [],
+  "raw_private_native_frames_or_vectors_opened": false,
+  "retained_V2_binary_sha256": "743b732db83cff884d9265f82c5320b86c65e6d2b50156748e5cb953c7730ed0",
+  "retained_V2_binary_bytes": 95345712,
+  "retained_binary_verified": true,
+  "independent_review_sha256": "db23fdb3b2b51e23220006d49cb8c0b65d473ad8599c7a9d9e3461014c8b6c62",
+  "review_status": "Bounded eight-arrival/cold/accounting scope accepted; no physical Standing turn and whole-response code improvement not attributed to Standing",
+  "new_native_jobs": 0
+}

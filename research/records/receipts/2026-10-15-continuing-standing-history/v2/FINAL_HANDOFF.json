@@ -1,0 +1,39 @@
+{
+  "source_validation": {
+    "path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v2/SOURCE_VALIDATION.json",
+    "sha256": "d4a65b54addd4eb95d8d95f005065b432e202c9920646507ef3ef5b252642f65",
+    "complete": true
+  },
+  "trajectory": {
+    "status": "INCOMPLETE requested5..8; stopped after complete5 at first per-unit forecast miss",
+    "actual_outcome_path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v2/ACTUAL_CONTINUATION_OUTCOME.json",
+    "actual_outcome_sha256": "20a4905cc9141743d790304a8e4e5c5115babfe2d25c9ff665a2c9031cea8795",
+    "raw_result_sha256": "03291b96fdf9184c60c67934fb5b772ca8436a2ed0ffde3bfc611c4a0bcc12a4",
+    "completed_arrivals": [
+      5
+    ],
+    "actual_cold_native_state_equal": true,
+    "cold_marker_proof_path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v2/COLD_RESTORE_OBSERVATION.json",
+    "cold_marker_proof_sha256": "31b5ca6b651fec625eaed841b0bfc2e964879bd9513633e29203a971b9ca12d2",
+    "whole_unit_ns": 523922203,
+    "per_unit_upper_ns": 478391101,
+    "miss_ns": 45531102,
+    "runtime_wall_ns": 525958919,
+    "fixed_runtime_guard_seconds": 2,
+    "input_path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v1/boundaries/arrival-4.private.current",
+    "input_sha256_unchanged": "895920d8d7023cdd12b786d97e23f330e5194d0ef2979ce349390306800a8fb8",
+    "complete_checkpoint": {
+      "arrival": 5,
+      "path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v2/boundaries/arrival-5.private.current",
+      "sha256": "7c790036d95a27dcf96172513a6b92569615457a765d5b9632003c332fb7365b",
+      "bytes": 33237
+    },
+    "exactly_one_frame_separator_LF_removed": true,
+    "raw_frame_bytes_equal_saved_payload": true,
+    "exact_series_path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v2/ARRIVAL5_EXACT_SERIES.private.json",
+    "exact_series_sha256": "a59ef0971dc498dd72807fd75d6a14e84436314f7f5cbc7a2d10d43515fedf8e",
+    "native_frames_remain_private": true
+  },
+  "no_retry_raise_or_further_extension": true,
+  "compiler_lane_released": true
+}

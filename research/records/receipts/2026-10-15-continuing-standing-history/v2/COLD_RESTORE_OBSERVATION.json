@@ -1,0 +1,15 @@
+{
+  "actual_cold_native_state_equal": true,
+  "raw_collector_field": false,
+  "collector_issue": "Rust test harness prepended test name to first history_resumed line; startswith check missed the marker. Original raw result preserved. This exact emitted marker follows the native-state equality assertion.",
+  "actual_marker_line": "test hnn::reference::local_response::strain::tests::history::one_continuing_reference_reports_release_retention_and_any_natural_turn ... history_resumed completed_arrivals=4 commit=4 native_state_equal=true",
+  "actual_marker_line_sha256": "fc2be5406415f2d0ebbdf8151405a8d6bf45cb57ef535bd1b90e663cd06f5c3f",
+  "full_private_log_sha256": "20d9998227c0bf96bc5193eb43013afaa21ea1f60d1ce908fffc688078c82736",
+  "complete_arrival5_frame": {
+    "arrival": 5,
+    "path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v2/boundaries/arrival-5.private.current",
+    "sha256": "7c790036d95a27dcf96172513a6b92569615457a765d5b9632003c332fb7365b",
+    "bytes": 33237
+  },
+  "source_sha256": "2ce4aa2c5d0b81d64a86413548fe722ef396d1912b52f2607ecb3594c30b9c74"
+}

@@ -1,0 +1,123 @@
+{
+  "complete": true,
+  "source_sha256": "fc42d54724e435251b79c027817c3f55091de924605fcc291e7838ebb73d5791",
+  "owner_source_sha256": "8f0cfe9d7d2793c15e5afc33a098eaf93f6fd514966641f6155d32b35ebefac6",
+  "source_changed": [],
+  "events": [
+    {
+      "phase": "compile",
+      "exit": 0,
+      "wall_ns": 51500770350,
+      "peak_child_KiB": 2399040,
+      "log_sha256": "f7b0f57ce497daa26efebf97b054844f5f8a7ade4d99aec0f7cd18166efa0bf0"
+    },
+    {
+      "phase": "first4",
+      "exit": 0,
+      "wall_ns": 1729559253,
+      "peak_child_KiB": 106116,
+      "log_sha256": "200d2a1939d1c35b33eb6a8041516d5097d13ef0b6b5c49c73a0ea1c26c1124f",
+      "completed_arrivals": 4
+    }
+  ],
+  "failure": null,
+  "binary": {
+    "path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v1/binaries/holonics",
+    "sha256": "37b889bc3cbdda3d51ea7201c0f9e6cecbae0057dde465f02346beb5451a534a",
+    "bytes": 95351520
+  },
+  "completed_arrivals": 4,
+  "progress": [
+    {
+      "arrival": 1,
+      "commit": 1,
+      "elapsed_ns": 150521388,
+      "offered": 0,
+      "turned": 0,
+      "natural_refusals": 0,
+      "all_released_family_updates": 3,
+      "retained_family_reads": 0,
+      "raw_moved_family_updates": 0,
+      "sheet_element_changes": 0,
+      "observed_whole_interval_ns": 478391101
+    },
+    {
+      "arrival": 2,
+      "commit": 2,
+      "elapsed_ns": 382412501,
+      "offered": 0,
+      "turned": 0,
+      "natural_refusals": 0,
+      "all_released_family_updates": 6,
+      "retained_family_reads": 0,
+      "raw_moved_family_updates": 0,
+      "sheet_element_changes": 0,
+      "observed_whole_interval_ns": 381449617
+    },
+    {
+      "arrival": 3,
+      "commit": 3,
+      "elapsed_ns": 396141489,
+      "offered": 0,
+      "turned": 0,
+      "natural_refusals": 0,
+      "all_released_family_updates": 9,
+      "retained_family_reads": 0,
+      "raw_moved_family_updates": 0,
+      "sheet_element_changes": 0,
+      "observed_whole_interval_ns": 396250002
+    },
+    {
+      "arrival": 4,
+      "commit": 4,
+      "elapsed_ns": 471012303,
+      "offered": 0,
+      "turned": 0,
+      "natural_refusals": 0,
+      "all_released_family_updates": 11,
+      "retained_family_reads": 1,
+      "raw_moved_family_updates": 0,
+      "sheet_element_changes": 0,
+      "observed_whole_interval_ns": 471139642
+    }
+  ],
+  "boundaries": [
+    {
+      "arrival": 1,
+      "path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v1/boundaries/arrival-1.private.current",
+      "sha256": "38bc8457d371b56667ca8c943cd95ce6d6efb7e4939e2f4bb4603342f12ff258",
+      "bytes": 13747,
+      "header": "test-history-arrivals 1"
+    },
+    {
+      "arrival": 2,
+      "path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v1/boundaries/arrival-2.private.current",
+      "sha256": "62ce844f9aaf710afb985f9c717606bce8f4d8bdbc88d7a82ce3948222ac04ab",
+      "bytes": 22843,
+      "header": "test-history-arrivals 2"
+    },
+    {
+      "arrival": 3,
+      "path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v1/boundaries/arrival-3.private.current",
+      "sha256": "eef5a20b452a6632e48a7a521fcd89f74fdb49d87dcd3e27200b3c20149a8213",
+      "bytes": 27134,
+      "header": "test-history-arrivals 3"
+    },
+    {
+      "arrival": 4,
+      "path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v1/boundaries/arrival-4.private.current",
+      "sha256": "895920d8d7023cdd12b786d97e23f330e5194d0ef2979ce349390306800a8fb8",
+      "bytes": 30956,
+      "header": "test-history-arrivals 4"
+    }
+  ],
+  "largest_observed_arrival_ns": 478391101,
+  "runtime_wall_ns": 1729559253,
+  "whole_wall_ns": 53550667480,
+  "projection_ns": 195351430667,
+  "fixed_guard_seconds": 196,
+  "peak_child_KiB": 2399040,
+  "resume_or_extension_run": false,
+  "old9_42_or_Gate_run": false,
+  "private_primary_or_GPU_run": false
+}

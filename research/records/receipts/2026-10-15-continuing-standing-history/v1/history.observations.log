@@ -1,0 +1,9 @@
+history_publication arrival=1 current_unchanged=true carried_unchanged=true
+history_progress arrival=1 commit=1 elapsed_ns=150521388 offered=0 turned=0 natural_refusals=0 all_released_family_updates=3 retained_family_reads=0 raw_moved_family_updates=0 sheet_element_changes=0
+history_publication arrival=2 current_unchanged=true carried_unchanged=true
+history_progress arrival=2 commit=2 elapsed_ns=382412501 offered=0 turned=0 natural_refusals=0 all_released_family_updates=6 retained_family_reads=0 raw_moved_family_updates=0 sheet_element_changes=0
+history_aeon_close commit_before=2 commit_after=2 source_moment_retained=true
+history_publication arrival=3 current_unchanged=true carried_unchanged=true
+history_progress arrival=3 commit=3 elapsed_ns=396141489 offered=0 turned=0 natural_refusals=0 all_released_family_updates=9 retained_family_reads=0 raw_moved_family_updates=0 sheet_element_changes=0
+history_publication arrival=4 current_unchanged=true carried_unchanged=true
+history_progress arrival=4 commit=4 elapsed_ns=471012303 offered=0 turned=0 natural_refusals=0 all_released_family_updates=11 retained_family_reads=1 raw_moved_family_updates=0 sheet_element_changes=0

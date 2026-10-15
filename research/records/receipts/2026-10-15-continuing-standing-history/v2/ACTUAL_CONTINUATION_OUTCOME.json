@@ -1,0 +1,56 @@
+{
+  "continuation_complete": false,
+  "requested_arrivals": [
+    5,
+    6,
+    7,
+    8
+  ],
+  "completed_arrivals": [
+    5
+  ],
+  "actual_cold_native_state_equal": true,
+  "cold_marker_correction_sha256": "31b5ca6b651fec625eaed841b0bfc2e964879bd9513633e29203a971b9ca12d2",
+  "whole_arrival_ns": 523922203,
+  "Rust_arrival_meter_ns": 486212416,
+  "whole_unit_upper_ns": 478391101,
+  "whole_miss_ns": 45531102,
+  "command_wall_ns": 525958919,
+  "original_fixed_guard_seconds": 2,
+  "retained_family_reads": 2,
+  "all_released_family_updates": 1,
+  "offered": 0,
+  "turned": 0,
+  "raw_moved_family_updates": 0,
+  "sheet_element_changes": 0,
+  "clocks": [
+    {
+      "ring": 0,
+      "clock_before": 4,
+      "clock_after": 5,
+      "gamma": 5
+    },
+    {
+      "ring": 1,
+      "clock_before": 4,
+      "clock_after": 5,
+      "gamma": 5
+    },
+    {
+      "ring": 2,
+      "clock_before": 4,
+      "clock_after": 5,
+      "gamma": 5
+    }
+  ],
+  "complete_frame": {
+    "arrival": 5,
+    "path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v2/boundaries/arrival-5.private.current",
+    "sha256": "7c790036d95a27dcf96172513a6b92569615457a765d5b9632003c332fb7365b",
+    "bytes": 33237
+  },
+  "input_sha256_unchanged": "895920d8d7023cdd12b786d97e23f330e5194d0ef2979ce349390306800a8fb8",
+  "raw_continuation_result_sha256": "03291b96fdf9184c60c67934fb5b772ca8436a2ed0ffde3bfc611c4a0bcc12a4",
+  "no_retry_limit_raise_or_extension": true,
+  "source_checks_pending": false
+}

@@ -1,0 +1,23 @@
+{
+  "source_sha256": "2ce4aa2c5d0b81d64a86413548fe722ef396d1912b52f2607ecb3594c30b9c74",
+  "units": {
+    "lints": {
+      "projection_ns": 49527000000,
+      "fixed_guard_seconds": 50
+    },
+    "docs": {
+      "projection_ns": 32646292545,
+      "fixed_guard_seconds": 33
+    }
+  },
+  "projection_ns": 82173292545,
+  "fixed_guard_seconds": 83,
+  "reservation_bytes": 4294967296,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "scope": "only unrun alltargets guard lints and77docs; keep passedcheck/compile and INCOMPLETEhistory unchanged; no replay or guard raise"
+}

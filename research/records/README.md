@@ -729,3 +729,5 @@ keeps observations distinct from predictions and captures its native learned bou
 explicit bounded migration saves the same cursor before the next source section.
 
 The October 15 [admitted Standing load](2026-10-15_ADMITTED_STANDING_LOAD_RETURNS_THROUGH_ITS_ORIGINAL_LOCK.md) joins signed within-lobe carry, the original-comparison lock and passive D to one native publication; its separate mechanism and zero-offer controls retain exact source, failed history and partitioned required-check coverage.
+
+- [One continuing history retains strain across cold restore without a Standing turn](2026-10-15_ONE_CONTINUING_HISTORY_RETAINS_STRAIN_ACROSS_COLD_RESTORE_WITHOUT_A_STANDING_TURN.md): eight actual arrivals, two exact native cold joins, 24 Standing accounting rows, gamma-bound finite release and retained carry; no physical turn. Original operational forecast stop and separately authorized completion remain distinct. Refs #73, #62.

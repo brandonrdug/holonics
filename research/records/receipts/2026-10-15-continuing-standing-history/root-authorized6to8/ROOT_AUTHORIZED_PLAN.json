@@ -1,0 +1,35 @@
+{
+  "authorization": "root directive after operational forecast stop; preserve stop, revise outer operational budget and finish6..8 safely",
+  "start_arrival": 5,
+  "requested_arrivals": [
+    6,
+    7,
+    8
+  ],
+  "input_sha256": "7c790036d95a27dcf96172513a6b92569615457a765d5b9632003c332fb7365b",
+  "input_bytes": 33237,
+  "same_V2_source": "790d10fcd58086d6976305aaf2288815b1abacf5b0618304e25798a65778f7b3",
+  "same_binary": "743b732db83cff884d9265f82c5320b86c65e6d2b50156748e5cb953c7730ed0",
+  "prior_whole_arrival5_ns": 523922203,
+  "operational_projection_ns": 3143533218,
+  "guard_seconds": 4,
+  "rationale": "three remaining actual arrivals, twice largest attained whole-arrival5 cost per arrival; one4s outerguard from ceiling3.143533218s. Timing forecast operational, not a mathematical admission law. Report per-unit time; do not stop merely on prior478391101ns forecast. Stop on actualerror/memorypressure/outerguard.",
+  "measured_runtime_peak_KiB": 105900,
+  "runtime_reservation_bytes": 1073741824,
+  "threads": 4,
+  "cpus_if_free": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "no_build_or_old_tests": true,
+  "no_replay": true,
+  "numerical_parameters_unchanged": true,
+  "capture": "same V2private stdout framing, remove exactlyone separator LF; saveeach completeframe; preservearrival5 input",
+  "runtime_env": {
+    "HOLONICS_STRAIN_HISTORY_RESUME": "yes",
+    "HOLONICS_STRAIN_HISTORY_STEPS": "3",
+    "HOLONICS_STRAIN_HISTORY_CAPTURE": "yes"
+  }
+}

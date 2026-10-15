@@ -1,0 +1,4 @@
+{
+  "error": "Gate component forecast miss; completed pass retained: check",
+  "traceback": "Traceback (most recent call last):\n  File \"@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v2/RUN.py\", line 69, in <module>\n    if e['wall_ns']>e['projection_ns']:raise RuntimeError('Gate component forecast miss; completed pass retained: '+name)\n                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Gate component forecast miss; completed pass retained: check\n"
+}

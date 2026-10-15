@@ -1,0 +1,21 @@
+{
+  "base_git": "136b684c433a361a56183e471e4021e0d6a5e4d3",
+  "source_scope": "two test files only; old tests.rs gains mod history; no production law delta",
+  "owner_source_sha256": "790d10fcd58086d6976305aaf2288815b1abacf5b0618304e25798a65778f7b3",
+  "owner_patch_sha256": "3157d5ea7775404a27744c3d8ef5d6810e81d4a526d25b60daffe645a802bde2",
+  "full529_source_sha256": "2ce4aa2c5d0b81d64a86413548fe722ef396d1912b52f2607ecb3594c30b9c74",
+  "binary": "743b732db83cff884d9265f82c5320b86c65e6d2b50156748e5cb953c7730ed0",
+  "source_validation_complete": true,
+  "trajectory_complete_through_arrival8": true,
+  "trajectory": "V1 original actual1..4 -> exact cold4to5 V2 -> explicitly rootauthorized exactcold5to8 SAME V2binary; no replay",
+  "original_first5to8_timing_stop_preserved_incomplete": true,
+  "explicit_root_operational_budget_correction": "Timing forecast was operational, not mathematical/physical admission. Parent explicitly authorized safe completion6..8 from saved5 after preserving prior miss. Revised3*2*523922203ns projection/fixed4s; measured1301645622ns, numerical law unchanged.",
+  "V1_runtime_not_Gate_accepted": true,
+  "historical_prelaunch_metadata_correction": "owner-v2 CANDIDATE/DESIGN are immutable prelaunch intent. Their V1 UNRUN/superseded-before-known-launch wording is superseded: V1 had ALREADY completed first4 before correction reached compiler. V1 Gate7 filesystem limitation remains; V2 only changes test custody transport.",
+  "original_V2_check_controller_forecaststop_preserved": true,
+  "passed_check_not_replayed_remaining_only_lints_docs": true,
+  "raw_cold_collector_false_corrected_by_exact_prefixed_marker": true,
+  "private_native_frames_excluded": true,
+  "private_exact_full_vectors_and_codes_excluded": true,
+  "no_useful_generalization_Gpu_primary_or_natural_turn_grade": true
+}

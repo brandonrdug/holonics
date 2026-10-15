@@ -1,0 +1,18 @@
+{
+  "CANONICAL_ASSOCIATION.json": {
+    "bytes": 4129,
+    "sha256": "15fd4254d20e6d747f90b12469579dfb6008abe331d29e46d43ac1b18571963d"
+  },
+  "README.md": {
+    "bytes": 2790,
+    "sha256": "04d75974a7350631fcfabccc8ce4a0dc9e1427e55bfcdf87953a36b238348fa9"
+  },
+  "REVIEW_SCOPE.json": {
+    "bytes": 2854,
+    "sha256": "b599832849831dd5d2ee8a29d0d7b703fc3692c2b86999e19d0779dbb738d00f"
+  },
+  "VERIFICATION.json": {
+    "bytes": 1332,
+    "sha256": "4c202b874881432fb39e83f637960f2528947b35956481f503f03c5938c205e9"
+  }
+}

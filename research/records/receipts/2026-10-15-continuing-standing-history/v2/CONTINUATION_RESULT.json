@@ -1,0 +1,49 @@
+{
+  "complete": false,
+  "requested_arrivals": [
+    5,
+    6,
+    7,
+    8
+  ],
+  "completed_progress_arrivals": [
+    5
+  ],
+  "complete_frame_arrivals": [
+    5
+  ],
+  "stop_reason": "first per-unit forecast miss at arrival 5",
+  "exit": -15,
+  "wall_ns": 525958919,
+  "projection_ns": 1913564404,
+  "fixed_guard_seconds": 2,
+  "per_unit_upper_ns": 478391101,
+  "peak_child_KiB": 105900,
+  "cold_native_state_equal": false,
+  "input_sha256_unchanged": "895920d8d7023cdd12b786d97e23f330e5194d0ef2979ce349390306800a8fb8",
+  "frames": [
+    {
+      "arrival": 5,
+      "path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v2/boundaries/arrival-5.private.current",
+      "sha256": "7c790036d95a27dcf96172513a6b92569615457a765d5b9632003c332fb7365b",
+      "bytes": 33237
+    }
+  ],
+  "progress": [
+    {
+      "arrival": 5,
+      "commit": 5,
+      "elapsed_ns": 486212416,
+      "offered": 0,
+      "turned": 0,
+      "natural_refusals": 0,
+      "all_released_family_updates": 1,
+      "retained_family_reads": 2,
+      "raw_moved_family_updates": 0,
+      "sheet_element_changes": 0,
+      "observed_whole_interval_ns": 523922203
+    }
+  ],
+  "log_sha256": "20d9998227c0bf96bc5193eb43013afaa21ea1f60d1ce908fffc688078c82736",
+  "incomplete_frame_discarded": false
+}

@@ -1,0 +1,60 @@
+{
+  "source_validation_complete": true,
+  "full_source_sha256": "2ce4aa2c5d0b81d64a86413548fe722ef396d1912b52f2607ecb3594c30b9c74",
+  "owner_source_sha256": "790d10fcd58086d6976305aaf2288815b1abacf5b0618304e25798a65778f7b3",
+  "owner_patch_sha256": "3157d5ea7775404a27744c3d8ef5d6810e81d4a526d25b60daffe645a802bde2",
+  "base_git": "136b684c433a361a56183e471e4021e0d6a5e4d3",
+  "source_inputs": 529,
+  "source_unchanged": true,
+  "compile": {
+    "phase": "compile",
+    "exit": 0,
+    "wall_ns": 48002257428,
+    "projection_ns": 75351430667,
+    "fixed_guard_seconds": 76,
+    "peak_child_KiB": 2384772,
+    "log_sha256": "216f9cc2d87daf56df676e60a20f9dd3b152ce582efb6d9bfbab40f3257b194c"
+  },
+  "required_components": {
+    "workspace_alltargets_check": {
+      "phase": "Gate_check",
+      "exit": 0,
+      "wall_ns": 35534951167,
+      "projection_ns": 35117000000,
+      "fixed_guard_seconds": 36,
+      "peak_child_KiB": 1745492,
+      "log_sha256": "24866c62aa2ff883fc5eb3407d8677f5b23f668b5300b57ef26a4ea06f6e8187"
+    },
+    "alltargets_guard_lints": {
+      "phase": "lints",
+      "exit": 0,
+      "wall_ns": 47877999744,
+      "projection_ns": 49527000000,
+      "fixed_guard_seconds": 50,
+      "peak_child_KiB": 1808748,
+      "log_sha256": "3b7a69aed17a6d9d1945c1a268d87a18e877ad53bcda4181d3a0af335a659c81"
+    },
+    "doctests": {
+      "passed": 77,
+      "phase": "docs",
+      "exit": 0,
+      "wall_ns": 31689727274,
+      "projection_ns": 32646292545,
+      "fixed_guard_seconds": 33,
+      "peak_child_KiB": 1695468,
+      "log_sha256": "5ad76dd29fc8d09f003258de57e19bc231d5cbe7f9968b53d572efabeb64a889"
+    }
+  },
+  "original_check_controller_incomplete_forecast_stop_retained": true,
+  "original_result_sha256": "a7faf1eef33fd893208110ee0a0e173dfc830d2472a7196bd9258ea4037cc1b2",
+  "remaining_result_sha256": "34c19fc14be34153f5c92c14b648865c4d0f9f9f14125a4b777ab24fd67cfae2",
+  "binary": {
+    "path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v2/binaries/holonics",
+    "sha256": "743b732db83cff884d9265f82c5320b86c65e6d2b50156748e5cb953c7730ed0",
+    "bytes": 95345712
+  },
+  "V1_Gate_acceptance_inherited": false,
+  "first4_old9_42_replayed": false,
+  "same_production_target_rate_grain_tolerance_threshold": true,
+  "no_primary_GPU_live_source_V5_packet_change": true
+}

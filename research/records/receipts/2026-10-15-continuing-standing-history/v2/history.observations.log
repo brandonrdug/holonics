@@ -1,0 +1,4 @@
+history_resumed completed_arrivals=4 commit=4 native_state_equal=true
+history_aeon_close commit_before=4 commit_after=4 source_moment_retained=true
+history_publication arrival=5 current_unchanged=true carried_unchanged=true
+history_progress arrival=5 commit=5 elapsed_ns=486212416 offered=0 turned=0 natural_refusals=0 all_released_family_updates=1 retained_family_reads=2 raw_moved_family_updates=0 sheet_element_changes=0

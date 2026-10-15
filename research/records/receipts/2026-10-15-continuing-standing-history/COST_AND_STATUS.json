@@ -1,0 +1,783 @@
+{
+  "components": [
+    {
+      "phase": "V1_compile",
+      "projection_ns": {
+        "integer": 75351430667,
+        "prime_powers": [
+          [
+            73,
+            1
+          ],
+          [
+            1032211379,
+            1
+          ]
+        ]
+      },
+      "fixed_guard_seconds": 76,
+      "wall_ns": {
+        "integer": 51500770350,
+        "prime_powers": [
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            41,
+            1
+          ],
+          [
+            8374109,
+            1
+          ]
+        ]
+      },
+      "peak_child_KiB": {
+        "integer": 2399040,
+        "prime_powers": [
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            7,
+            2
+          ],
+          [
+            17,
+            1
+          ]
+        ]
+      },
+      "measured_to_projected": [
+        51500770350,
+        75351430667
+      ]
+    },
+    {
+      "phase": "V1_first4",
+      "projection_ns": {
+        "integer": 120000000000,
+        "prime_powers": [
+          [
+            2,
+            12
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            5,
+            10
+          ]
+        ]
+      },
+      "fixed_guard_seconds": 120,
+      "wall_ns": {
+        "integer": 1729559253,
+        "prime_powers": [
+          [
+            3,
+            1
+          ],
+          [
+            576519751,
+            1
+          ]
+        ]
+      },
+      "peak_child_KiB": {
+        "integer": 106116,
+        "prime_powers": [
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            37,
+            1
+          ],
+          [
+            239,
+            1
+          ]
+        ]
+      },
+      "measured_to_projected": [
+        576519751,
+        40000000000
+      ]
+    },
+    {
+      "phase": "V2_compile",
+      "projection_ns": {
+        "integer": 75351430667,
+        "prime_powers": [
+          [
+            73,
+            1
+          ],
+          [
+            1032211379,
+            1
+          ]
+        ]
+      },
+      "fixed_guard_seconds": 76,
+      "wall_ns": {
+        "integer": 48002257428,
+        "prime_powers": [
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4000188119,
+            1
+          ]
+        ]
+      },
+      "peak_child_KiB": {
+        "integer": 2384772,
+        "prime_powers": [
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            13,
+            1
+          ],
+          [
+            15287,
+            1
+          ]
+        ]
+      },
+      "measured_to_projected": [
+        48002257428,
+        75351430667
+      ]
+    },
+    {
+      "phase": "workspace_alltargets_check",
+      "projection_ns": {
+        "integer": 35117000000,
+        "prime_powers": [
+          [
+            2,
+            6
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            35117,
+            1
+          ]
+        ]
+      },
+      "fixed_guard_seconds": 36,
+      "wall_ns": {
+        "integer": 35534951167,
+        "prime_powers": [
+          [
+            9059,
+            1
+          ],
+          [
+            3922613,
+            1
+          ]
+        ]
+      },
+      "peak_child_KiB": {
+        "integer": 1745492,
+        "prime_powers": [
+          [
+            2,
+            2
+          ],
+          [
+            7,
+            1
+          ],
+          [
+            17,
+            1
+          ],
+          [
+            19,
+            1
+          ],
+          [
+            193,
+            1
+          ]
+        ]
+      },
+      "measured_to_projected": [
+        35534951167,
+        35117000000
+      ]
+    },
+    {
+      "phase": "alltargets_guard_lints",
+      "projection_ns": {
+        "integer": 49527000000,
+        "prime_powers": [
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            5503,
+            1
+          ]
+        ]
+      },
+      "fixed_guard_seconds": 50,
+      "wall_ns": {
+        "integer": 47877999744,
+        "prime_powers": [
+          [
+            2,
+            7
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            8597,
+            1
+          ],
+          [
+            14503,
+            1
+          ]
+        ]
+      },
+      "peak_child_KiB": {
+        "integer": 1808748,
+        "prime_powers": [
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            47,
+            1
+          ],
+          [
+            1069,
+            1
+          ]
+        ]
+      },
+      "measured_to_projected": [
+        249364582,
+        257953125
+      ]
+    },
+    {
+      "phase": "doctests",
+      "projection_ns": {
+        "integer": 32646292545,
+        "prime_powers": [
+          [
+            3,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            2176419503,
+            1
+          ]
+        ]
+      },
+      "fixed_guard_seconds": 33,
+      "wall_ns": {
+        "integer": 31689727274,
+        "prime_powers": [
+          [
+            2,
+            1
+          ],
+          [
+            6397,
+            1
+          ],
+          [
+            2476921,
+            1
+          ]
+        ]
+      },
+      "peak_child_KiB": {
+        "integer": 1695468,
+        "prime_powers": [
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            23,
+            1
+          ],
+          [
+            6143,
+            1
+          ]
+        ]
+      },
+      "measured_to_projected": [
+        31689727274,
+        32646292545
+      ]
+    },
+    {
+      "phase": "V2_requested5to8_firstmiss",
+      "projection_ns": {
+        "integer": 1913564404,
+        "prime_powers": [
+          [
+            2,
+            2
+          ],
+          [
+            17,
+            1
+          ],
+          [
+            19,
+            1
+          ],
+          [
+            31,
+            1
+          ],
+          [
+            47777,
+            1
+          ]
+        ]
+      },
+      "fixed_guard_seconds": 2,
+      "wall_ns": {
+        "integer": 525958919,
+        "prime_powers": [
+          [
+            1601,
+            1
+          ],
+          [
+            328519,
+            1
+          ]
+        ]
+      },
+      "peak_child_KiB": {
+        "integer": 105900,
+        "prime_powers": [
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            353,
+            1
+          ]
+        ]
+      },
+      "measured_to_projected": [
+        525958919,
+        1913564404
+      ]
+    },
+    {
+      "phase": "root_authorized_saved5_to8",
+      "projection_ns": {
+        "integer": 3143533218,
+        "prime_powers": [
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            7,
+            1
+          ],
+          [
+            8179,
+            1
+          ],
+          [
+            9151,
+            1
+          ]
+        ]
+      },
+      "fixed_guard_seconds": 4,
+      "wall_ns": {
+        "integer": 1301645622,
+        "prime_powers": [
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            216940937,
+            1
+          ]
+        ]
+      },
+      "peak_child_KiB": {
+        "integer": 115380,
+        "prime_powers": [
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            641,
+            1
+          ]
+        ]
+      },
+      "measured_to_projected": [
+        216940937,
+        523922203
+      ]
+    }
+  ],
+  "V1_whole_runner_ns": {
+    "integer": 53550667480,
+    "prime_powers": [
+      [
+        2,
+        3
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        43,
+        1
+      ],
+      [
+        449,
+        1
+      ],
+      [
+        69341,
+        1
+      ]
+    ]
+  },
+  "V2_original_controller_ns": {
+    "integer": 84594389501,
+    "prime_powers": [
+      [
+        467,
+        1
+      ],
+      [
+        593,
+        1
+      ],
+      [
+        305471,
+        1
+      ]
+    ]
+  },
+  "V2_remaining_checks_runner_ns": {
+    "integer": 79682646391,
+    "prime_powers": [
+      [
+        2963,
+        1
+      ],
+      [
+        26892557,
+        1
+      ]
+    ]
+  },
+  "first4_whole_arrival_ns": [
+    {
+      "integer": 478391101,
+      "prime_powers": [
+        [
+          17,
+          1
+        ],
+        [
+          19,
+          1
+        ],
+        [
+          31,
+          1
+        ],
+        [
+          47777,
+          1
+        ]
+      ]
+    },
+    {
+      "integer": 381449617,
+      "prime_powers": [
+        [
+          381449617,
+          1
+        ]
+      ]
+    },
+    {
+      "integer": 396250002,
+      "prime_powers": [
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          263,
+          1
+        ],
+        [
+          27901,
+          1
+        ]
+      ]
+    },
+    {
+      "integer": 471139642,
+      "prime_powers": [
+        [
+          2,
+          1
+        ],
+        [
+          235569821,
+          1
+        ]
+      ]
+    }
+  ],
+  "V2_whole_arrival_ns": {
+    "integer": 523922203,
+    "prime_powers": [
+      [
+        7,
+        1
+      ],
+      [
+        8179,
+        1
+      ],
+      [
+        9151,
+        1
+      ]
+    ]
+  },
+  "V2_Rust_arrival_meter_ns": {
+    "integer": 486212416,
+    "prime_powers": [
+      [
+        2,
+        6
+      ],
+      [
+        7597069,
+        1
+      ]
+    ]
+  },
+  "V2_firstmiss_ns": {
+    "integer": 45531102,
+    "prime_powers": [
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        29,
+        1
+      ],
+      [
+        261673,
+        1
+      ]
+    ]
+  },
+  "whole_arrival_measured_to_bound": [
+    523922203,
+    478391101
+  ],
+  "historical_first5to8_read_complete": false,
+  "explicit_root_operational_rebudget": true,
+  "root_authorized6to8_complete": true,
+  "last3_whole_arrival_ns": [
+    {
+      "integer": 478925290,
+      "prime_powers": [
+        [
+          2,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          109,
+          1
+        ],
+        [
+          439381,
+          1
+        ]
+      ]
+    },
+    {
+      "integer": 389541024,
+      "prime_powers": [
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          401,
+          1
+        ],
+        [
+          3373,
+          1
+        ]
+      ]
+    },
+    {
+      "integer": 422286435,
+      "prime_powers": [
+        [
+          3,
+          2
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          9384143,
+          1
+        ]
+      ]
+    }
+  ],
+  "complete_arrivals": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "not_completed": [],
+  "first_Rust_meter_omits_initial_fixture": true,
+  "outer_command_charges_setup_printing_and_custody": true,
+  "same_source_binary_and_numerical_law": true,
+  "all_jobs_terminal": true
+}

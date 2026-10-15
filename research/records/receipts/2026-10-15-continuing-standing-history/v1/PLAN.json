@@ -1,0 +1,33 @@
+{
+  "source_sha256": "fc42d54724e435251b79c027817c3f55091de924605fcc291e7838ebb73d5791",
+  "inputs": 529,
+  "compile": {
+    "command": "cargo test --locked --offline -p holonics --lib --no-run --message-format=json",
+    "projection_ns": 75351430667,
+    "fixed_guard_seconds": 76,
+    "basis": "largest measured combined lib/example compile; new declared read libtest only"
+  },
+  "development": {
+    "actual_arrivals": 4,
+    "projection_ns": 120000000000,
+    "fixed_guard_seconds": 120,
+    "per_arrival_upper_ns": 30000000000,
+    "basis": "unmeasured four-arrival read under sourceowner fixed120s protocol; equal declared per-arrival upper, first interval includes setup",
+    "resume": "UNSET",
+    "fresh_checkpoint": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v1/FIRST4.private.current"
+  },
+  "whole_projection_ns": 195351430667,
+  "whole_fixed_guard_seconds": 196,
+  "reservation_bytes": 4294967296,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 1,
+  "rayon_threads": 4,
+  "runtime8463_may_coexist": "separate8,9CPU/nativepoint and declared1GiB; actualadmissionrecordsotherjobs; no sharedsource/target/checkpoint writes",
+  "old9_42_or_Gate_replayed": false,
+  "primary_GPU_run": false
+}

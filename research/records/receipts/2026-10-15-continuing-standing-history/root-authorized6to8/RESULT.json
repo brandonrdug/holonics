@@ -1,0 +1,100 @@
+{
+  "complete": true,
+  "source_sha256": "2ce4aa2c5d0b81d64a86413548fe722ef396d1912b52f2607ecb3594c30b9c74",
+  "owner_source_sha256": "790d10fcd58086d6976305aaf2288815b1abacf5b0618304e25798a65778f7b3",
+  "binary": {
+    "path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v2/binaries/holonics",
+    "sha256": "743b732db83cff884d9265f82c5320b86c65e6d2b50156748e5cb953c7730ed0",
+    "bytes": 95345712
+  },
+  "explicit_root_operational_rebudget": true,
+  "requested_arrivals": [
+    6,
+    7,
+    8
+  ],
+  "completed_arrivals": [
+    6,
+    7,
+    8
+  ],
+  "cold_native_state_equal": true,
+  "exit": 0,
+  "stop_reason": null,
+  "failure": null,
+  "wall_ns": 1301645622,
+  "projection_ns": 3143533218,
+  "fixed_guard_seconds": 4,
+  "peak_child_KiB": 115380,
+  "frames": [
+    {
+      "arrival": 6,
+      "path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/resume-6-to-8-v1/boundaries/arrival-6.private.current",
+      "sha256": "bf093c887b2f109db74fc2573af0f53a8e37c9f9af35535d998117bd2352cec8",
+      "bytes": 35493,
+      "separator_LF_removed": 1
+    },
+    {
+      "arrival": 7,
+      "path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/resume-6-to-8-v1/boundaries/arrival-7.private.current",
+      "sha256": "4fecf5cb6c8d4556e4911aa099e1b8c2087eb61d7a478f6c2cdc0fcfa8b5cea8",
+      "bytes": 40417,
+      "separator_LF_removed": 1
+    },
+    {
+      "arrival": 8,
+      "path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/resume-6-to-8-v1/boundaries/arrival-8.private.current",
+      "sha256": "7a44ff185afaede9cf0c4487a3bf8cf0d6321c7f7609bfab82d617c5333d4aa9",
+      "bytes": 44521,
+      "separator_LF_removed": 1
+    }
+  ],
+  "progress": [
+    {
+      "arrival": 6,
+      "commit": 6,
+      "elapsed_ns": 429274945,
+      "offered": 0,
+      "turned": 0,
+      "natural_refusals": 0,
+      "all_released_family_updates": 1,
+      "retained_family_reads": 2,
+      "raw_moved_family_updates": 0,
+      "sheet_element_changes": 0,
+      "observed_whole_interval_ns": 478925290
+    },
+    {
+      "arrival": 7,
+      "commit": 7,
+      "elapsed_ns": 388985874,
+      "offered": 0,
+      "turned": 0,
+      "natural_refusals": 0,
+      "all_released_family_updates": 3,
+      "retained_family_reads": 4,
+      "raw_moved_family_updates": 0,
+      "sheet_element_changes": 0,
+      "observed_whole_interval_ns": 389541024
+    },
+    {
+      "arrival": 8,
+      "commit": 8,
+      "elapsed_ns": 422078336,
+      "offered": 0,
+      "turned": 0,
+      "natural_refusals": 0,
+      "all_released_family_updates": 4,
+      "retained_family_reads": 6,
+      "raw_moved_family_updates": 0,
+      "sheet_element_changes": 0,
+      "observed_whole_interval_ns": 422286435
+    }
+  ],
+  "incomplete_frame_discarded": false,
+  "original_input_sha256_unchanged": "7c790036d95a27dcf96172513a6b92569615457a765d5b9632003c332fb7365b",
+  "private_log_sha256": "25a03057b72070e04ed5453fbb9cd260f27da0daa16659b277036e5f4d838c10",
+  "old_per_unit_forecast_used_as_stop": false,
+  "numerical_parameters_changed": false,
+  "rebuild_old_controls_or_first5_replayed": false,
+  "primary_GPU_or_live_source_run": false
+}

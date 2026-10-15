@@ -1,0 +1,57 @@
+{
+  "source_sha256": "2ce4aa2c5d0b81d64a86413548fe722ef396d1912b52f2607ecb3594c30b9c74",
+  "owner_source_sha256": "790d10fcd58086d6976305aaf2288815b1abacf5b0618304e25798a65778f7b3",
+  "inputs": 529,
+  "base_git": "136b684c433a361a56183e471e4021e0d6a5e4d3",
+  "only_V1_delta": [
+    "crates/holonics/src/hnn/reference/local_response/strain/tests/history.rs"
+  ],
+  "compile": {
+    "projection_ns": 75351430667,
+    "fixed_guard_seconds": 76
+  },
+  "runtime": {
+    "requested_arrivals": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "projection_ns": 1913564404,
+    "fixed_guard_seconds": 2,
+    "per_unit_upper_ns": 478391101,
+    "first_unit_includes_cold_setup_and_exterior_frame_custody": true,
+    "stop_after_first_missed_completed_unit": true,
+    "input_path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v1/boundaries/arrival-4.private.current",
+    "input_sha256": "895920d8d7023cdd12b786d97e23f330e5194d0ef2979ce349390306800a8fb8",
+    "input_immutable": true,
+    "native_frames_private": true
+  },
+  "Gate_components": {
+    "check": {
+      "projection_ns": 35117000000,
+      "fixed_guard_seconds": 36
+    },
+    "lints": {
+      "projection_ns": 49527000000,
+      "fixed_guard_seconds": 50
+    },
+    "docs": {
+      "projection_ns": 32646292545,
+      "fixed_guard_seconds": 33
+    }
+  },
+  "reservation_bytes": 4294967296,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 1,
+  "rayon_threads": 4,
+  "numerical_old_controls_replayed": false,
+  "first4_replayed": false,
+  "no_primary_GPU_live_source_or_V5_evidence_change": true,
+  "required_Gate_scope": "Three separately bounded components on corrected V2 after development read; no inherited V1 Gate acceptance. Actual trajectory completeness independent of source Gate."
+}

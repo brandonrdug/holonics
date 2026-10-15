@@ -1,0 +1,16 @@
+{
+  "source_sha256": "2ce4aa2c5d0b81d64a86413548fe722ef396d1912b52f2607ecb3594c30b9c74",
+  "owner_source_sha256": "790d10fcd58086d6976305aaf2288815b1abacf5b0618304e25798a65778f7b3",
+  "binary": {
+    "path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v2/binaries/holonics",
+    "sha256": "743b732db83cff884d9265f82c5320b86c65e6d2b50156748e5cb953c7730ed0",
+    "bytes": 95345712
+  },
+  "source_validation_sha256": "d4a65b54addd4eb95d8d95f005065b432e202c9920646507ef3ef5b252642f65",
+  "input_path": "@PRIVATE_CHECKOUT@/.local/cuda-response-13dca/continuing-strain/candidate-v2/boundaries/arrival-5.private.current",
+  "input_sha256": "7c790036d95a27dcf96172513a6b92569615457a765d5b9632003c332fb7365b",
+  "prior_stopped_result_sha256": "03291b96fdf9184c60c67934fb5b772ca8436a2ed0ffde3bfc611c4a0bcc12a4",
+  "explicit_authorized_operational_rebudget": true,
+  "old_per_unit_forecast_not_stop_condition": true,
+  "no_rebuild_or_tests_replayed": true
+}

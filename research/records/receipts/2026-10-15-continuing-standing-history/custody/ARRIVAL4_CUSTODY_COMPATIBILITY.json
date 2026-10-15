@@ -1,0 +1,11 @@
+{
+  "input_sha256": "895920d8d7023cdd12b786d97e23f330e5194d0ef2979ce349390306800a8fb8",
+  "bytes": 30956,
+  "header_arrivals": 4,
+  "input_unchanged": true,
+  "V1_writer": "format!(test-history-arrivals N newline, saved.to_text())",
+  "V2_reader": "STDIN UTF8String, split_once newline, same native ContinuingState::from_text; no conversion or oldteacher reissue",
+  "resume_compatibility": "same existing native payload format; actual decoder/state-parity assertion executes beforeany new arrival",
+  "V2_output_framing": "emit string has an EXTRA ONE newline framing separator before history_state_end, in addition to native payload finalnewline; EXTERIORcollector removes exactlyONE framingLF, preserving nativepayload otherwise, never rstrip-whitespace.",
+  "native_payload_not_printed_by_sourceowner": true
+}

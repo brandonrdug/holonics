@@ -1,0 +1,31 @@
+{
+  "status": "Independent bounded source/custody/accounting acceptance; no remaining blocker for these two test files and the released evidence",
+  "review_sha256": "db23fdb3b2b51e23220006d49cb8c0b65d473ad8599c7a9d9e3461014c8b6c62",
+  "extent": "Eight actual arrivals in one continuing Reference history; exact native cold joins after arrivals four and five; two test files only, no production law delta",
+  "observed": {
+    "arrivals": 8,
+    "Standing_family_updates": 24,
+    "fully_released_updates": 16,
+    "changed_retained_carry_updates": 8,
+    "nonzero_ending_carry_readings": 9,
+    "first_carry_arrival": 4,
+    "Standing_raw_changes": 0,
+    "offers": 0,
+    "turns": 0,
+    "natural_refusals": 0,
+    "sheet_only_element_changes": 0
+  },
+  "accounting": "All 24 requested-step and q_next+r_next+released=q_old+r_old+accepted relations hold. Nine nonzero ending-carry readings are not nine newly retained impulses.",
+  "release": "Finite-prefix enclosures remain below the founding half-unit through clock eight; bounds 113/65536 for families zero/one and 113/32768 for family two. No future crossing or physical turn follows.",
+  "code_reading": "All eight whole-response in-sample code intervals strictly improve. This is not causal evidence of a Standing effect.",
+  "custody": "The exact native state is restored after four and five, then only new arrivals execute. Each complete frame loses exactly one framing LF, never general trailing whitespace. Original collector false flag and exact native equality correction are both retained.",
+  "operational_history": "The first request for arrivals five through eight stopped after five on its original per-unit forecast miss and remains INCOMPLETE. A separate explicitly root-authorized continuation executed six through eight with the same V2 binary and numerical law. Operational forecast correction is not mathematical admission. No earlier arrival or old control was replayed.",
+  "validation_scope": "V1 filesystem runtime is not Gate-accepted under Guard 7. V2 compile and required workspace/alltargets check, guard lints and all 77 doctests passed on the identical 529 inputs. The original V2 check controller remains incomplete after its forecast stop; only missing lints/docs completed separately, without replaying the passed check.",
+  "excluded": [
+    "Physical Standing turn or isolated causal Standing code improvement",
+    "Natural strict-gate proposal/refusal or new consumer grade from pure equal/touch/overlap predicates",
+    "Future crossing, useful output, generalization, primary/private corpus, GPU or performance adoption",
+    "Whole-library/current working union, changed production laws, complete active-J cold or new formal acceptance"
+  ],
+  "reviewer_execution": "Read-only source/custody/accounting review; no jobs, edits or native payload inspection"
+}

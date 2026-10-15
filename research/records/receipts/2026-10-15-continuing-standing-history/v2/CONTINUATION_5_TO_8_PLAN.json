@@ -1,0 +1,25 @@
+{
+  "source_owner_sha256": "790d10fcd58086d6976305aaf2288815b1abacf5b0618304e25798a65778f7b3",
+  "start_arrivals": 4,
+  "requested_arrivals": [
+    5,
+    6,
+    7,
+    8
+  ],
+  "scientific_question": "Doesactualretainedstrain survive supportedwholecurrentcoldrestore and whatchanges atthenextnativegamma boundary8, underUNCHANGEDfixeddata/law? No-turnpermitted.",
+  "input_checkpoint": ".local/cuda-response-13dca/continuing-strain/candidate-v1/boundaries/arrival-4.private.current",
+  "input_sha256": "895920d8d7023cdd12b786d97e23f330e5194d0ef2979ce349390306800a8fb8",
+  "cold_transport": "supplyexactpayloadviaSTDIN, RESUME=yes, STEPS=4,CAPTURE=yes; nofreshfirst4replay",
+  "largest_measured_whole_arrival_ns": 478391101,
+  "measured_basis": "ALLfirst4whole-arrivalobservations fromlaunch includingfirstfixture setup; max478391101 (not narrowerfirstRustmeter150521388)",
+  "projection_ns": 1913564404,
+  "fixed_guard_seconds": 2,
+  "per_unit_projection_ns": 478391101,
+  "stop_on_first_per_unit_miss": true,
+  "partial_custody": "saveeachCOMPLETEstdoutnativeframebeforeprogressstop; preserveoldarrival4image; donotclaimtarget8completeiftimeout/earlystop",
+  "compile": "soleownerbindexistingmeasuredguard/ownisolatedtarget; nohighercompileguard",
+  "required_checks": "V2changedtesttransportmustgetaffectedalltargets/guard/docscoverage afterread; old9/42unchangednotreplayed",
+  "rate_target_grain_tolerance_threshold_changes": false,
+  "no_further_extension_after_forecast_miss": true
+}

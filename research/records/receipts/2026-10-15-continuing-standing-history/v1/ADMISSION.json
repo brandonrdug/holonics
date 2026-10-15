@@ -1,0 +1,14 @@
+{
+  "unix_ns": 1792066997564938515,
+  "available_bytes": 9727299584,
+  "active_compilers": [],
+  "coexisting_runtime_rows": [],
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "reservation_bytes": 4294967296,
+  "admitted": true
+}

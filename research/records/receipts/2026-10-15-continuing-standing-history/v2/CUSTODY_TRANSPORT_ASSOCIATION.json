@@ -1,0 +1,11 @@
+{
+  "V1owner": "8f0cfe9d7d2793c15e5afc33a098eaf93f6fd514966641f6155d32b35ebefac6",
+  "V2owner": "790d10fcd58086d6976305aaf2288815b1abacf5b0618304e25798a65778f7b3",
+  "changed": "testexterior boundary reads savedstate viaSTDIN and emitsnativeframes instead oftestfilesystem I/O; capture switch gatedbybool instead ofpathpresence; freshpathpreflight movedtooutsideharness",
+  "numerical_test_body_unchanged": "fixture/field/target/law/ingest/refine/compare/response/accounting/audit/oneuse/contrast/element observations unchanged",
+  "V1_executed_before_supersession": true,
+  "V1_Gate_accepted": false,
+  "first4_replay_requested": false,
+  "same_native_boundary_sha256": "895920d8d7023cdd12b786d97e23f330e5194d0ef2979ce349390306800a8fb8",
+  "next_source": "V2 MUSTcompile/Gate beforecanonicalacceptance; do notlabelV1Gatepass"
+}
