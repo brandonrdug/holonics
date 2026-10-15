@@ -12,6 +12,15 @@ the field. THE_REBUILD's [unified plan](plans/THE_REBUILD.md#the-unified-plan-se
 the joins that remain, and [CONSTRUCTION_STATE](../CONSTRUCTION_STATE.md) distinguishes measured
 results from them.
 
+[project-postulate] **The executing library serves independent useful Athena.** The unified Rust
+library is the product. Existing motion, reception, learning, release and retained-current owners
+must reach their actual consumer and its continued use. A named missing join is an owned
+construction task, not a permanent restriction to a fixture, receiving-only path or host backend.
+Keep a refusal when that consumer needs its missing relation; do not make unrelated formal or
+feature completeness a prerequisite. Credit accepted causal capabilities at their stated scope
+and seek useful output on representative use. A correct small control neither establishes nor
+replaces that outcome. [Current construction](../CONSTRUCTION_STATE.md) names the available joins.
+
 ## The top: a Holarchy and its aeons
 
 [definition; Brandon, September 27: "Aeons and Holarchies are at the top"; the construction
@@ -209,6 +218,13 @@ re-executes it with the within-cell index as the complete residual
   ([receipt](ELEMENTARY_OBJECTS.md#10-receipt)). `HolonLaw::receive`'s passive zero-storage case and
   the acoustic fixture's non-participating source are named specializations of it.
 
+[definition] The fixed-operand comments in `hnn::propagation` bind one producing Word at its cut.
+They do not freeze the continuing field: a subsequent admitted Word binds its own actual point,
+phase and constitution. A driven continuation must supply each actual cell once, keep its forced
+source term and crossed-state relation, and bind each return to those executed operands. Extend
+that consuming join rather than either dropping coefficient binding or treating one Word's scope
+as a permanent inability to learn or continue.
+
 [definition] These are compatible parts and declared specializations of one construction. The
 [model formula](HNN_FORMULA.md) supplies the full hypotheses, source maps and variations.
 
@@ -265,14 +281,14 @@ Copson and Newman boundaries have source owners in the
 | Source relation | Lean owner | Current consumer | Remaining construction / history source |
 |---|---|---|---|
 | Rings, contacts, phase connection | `Holon/Complex`, `HNN/Word` | `geometry::complex`, `hnn::field`, `hnn::word` | Richer field declarations; prototype `analytic_field.rs`, `hnn/field_geometry/` |
-| Helical pair and contact variation | `Transport/{HelicalPairInteraction,SerialScrewChain}`, `HNN/Contact` | `geometry::screw`, `holon::contact`, `hnn::contact` | Motor consumer (#27); prototype pair and chain adapters |
+| Helical pair and contact variation | `Transport/{HelicalPairInteraction,SerialScrewChain}`, `HNN/Contact` | `geometry::screw`, slip law `holon::contact`, stored C/K/D law `holon::element::contact::ContactConstitution` through native `ContactOperands`/`ContactTransitLaw` | The native midpoint already executes storage, conservative exchange and resistance; motor consumer (#27) and broader pair/chain adapters remain owned joins. |
 | Winding, carry, lock, trace faces, cell holonomy | `Geometry/{PhaseCarry,PairResonance}`, `Transport/{NavigatorTraceFaces,CellHolonomy}` | `geometry::winding::Odometer`, `navigator::{address,trace}`, `hnn::contact` | Carry tower and continuous-key joins (#62) |
 | Parametron storage, pump, sheets and lock | `Objects/{Parametron,ParametronLock}`, `HNN/{Ring,Floquet}` | `holon::parametron`, `hnn::ring` (the Floquet certificate, the locked sheet, the receiving bank), CUDA resonator kernels | Loaded forward/adjoint connection (`hnn::ring`, built); the constitution's certified step reading the Floquet bound (`FloquetBound::reach`); the rotating pump's tongues and subharmonic multiplier (#62) |
 | Receiving comparison and covectors | `Objects/Ratio`, `HNN/Ratio`, `Compression/Landmark/Context/{Tree,Compaction,Standing,Epoch}` | `hnn::{ratio,receiving}`, `compression::landmark::context`, CUDA compacted tree | Composed lattice drift and the log squaring invariant (#62) |
 | Constitutive current, storage and scattering | `Holon/{Element,Dirac,Law}`, `HNN/{Word,Propagation}` | `holon::{element,dirac,law}`, `hnn::{propagation,word}` | Complete word sensitivity and concrete diamond bridge (#62) |
 | Source moments, retention and release | `Transport/SourceMoment`, `HNN/{Moment,Retention}` | `hnn::{moment,pending,retention}`, `receiver::{standing,release}` | Mode release, founding and moment quotient (campaign 3) |
 | Reuse at future receivers | `Compression`, `Foundation/{ReceiverHistoryCompression,NavigatorModeQuotient,CausalRelevance}`, `HNN/Encoding` | `compression`, structural `hnn::retention`, `hnn::encoding` (the encoding squares, U6) | Value-kernel/mode consumer (campaign 3); the Hankel identification of the founded dimension (#62) |
-| Physical placement | `HNN/LatticeWord` and local law owners | `hnn::realization`, `holonics_cuda::hnn::{card,port,word,tree}` | Host deposition remains authoritative; device debts #76 |
+| Physical placement | `HNN/LatticeWord` and local law owners | `hnn::realization`, native physical/station/cohort publication; `holonics_cuda::hnn::{card,port,word,tree,physical}` | Common native publication owns admission/ACK; accepted device numerical images and parity are usable now. Further resident work is an owned #76 join, not a host-only rule. |
 
 History paths are under `crates/holonics-cuda/src/` at
 [`13f8c734`](https://github.com/brandonrdug/holonics/tree/13f8c734/crates/holonics-cuda/src). Each
@@ -305,6 +321,13 @@ day confirmed the CPU, `MemTotal: 31978668 kB` and `16376 MiB` of VRAM under dri
 the SSD speeds are supplied ratings. Installed, free, allocated and reserved memory are different
 receivers, and decimal MB/s and binary MiB keep their units. Consumer hardware and the 20 W ideal
 are the efficiency direction; neither capacity nor elapsed time measures energy or power.
+
+[project-postulate] Choose execution from the actual partition and complete setup/transfer/
+publication cost. Use justified local CUDA and authorized Colab capacity; preserve host-reference
+equality and backend invalidation/ACK contracts. One small CPU win does not prohibit device work
+at larger measured extents, and a kernel win does not establish a whole-consumer speedup. The
+workstation specification and 20 W ideal do not impose a development job's memory or time limit;
+derive those before launch from its workload and keep each launched deadline fixed.
 
 ## Research is construction material
 

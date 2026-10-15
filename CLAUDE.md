@@ -3,10 +3,12 @@
 This is Claude's guide. Codex uses [AGENTS.md](AGENTS.md), which states the same laws and practice with its own delegation rule.
 
 Holonics is Brandon's mathematical, physical and computational framework. **HNN** is the
-machinery, **Athena** its first intended product, and **Eros** the collective formative
+machinery, **Athena** its intended independent useful intelligence, and **Eros** the collective formative
 organization and the composition within it. These names, like Hephaestus, carry no machinery.
-The full theory-of-everything ambition, and usefulness on consumer hardware (the 20 W ideal,
-frontier-level usefulness), guide the construction. Brandon's latest direct request governs.
+The unified Holonics Rust library is the product; Athena's situated perception, learning and action
+exercise that same library. Independent useful conduct is the goal.
+The full theory-of-everything ambition and usefulness on consumer hardware (the 20 W ideal,
+frontier-level usefulness) guide construction. Brandon's latest direct request governs.
 
 Read [THE_MACHINE](docs/THE_MACHINE.md), the [elementary objects](docs/ELEMENTARY_OBJECTS.md),
 [CONSTRUCTION_STATE](CONSTRUCTION_STATE.md) and [THE_REBUILD](docs/plans/THE_REBUILD.md) once per
@@ -32,6 +34,10 @@ restore wholesale. [THE_REBUILD](docs/plans/THE_REBUILD.md) gives the order.
 | `lean/` | The Lean package `holonics`: library `Holonics` (the `Framework` closure, the default target) and `HolonicsResearch` (the rest), namespace `Holonics`. |
 | `docs/` | The object and mathematics guides and the canon. The canon is historical doctrine; the elementary objects govern its wording. |
 | `research/` | Dated records (derivations, measurements, lessons), papers, design, notebook. |
+
+Athena's reusable lifecycle, field construction and release laws belong in `crates/holonics`.
+An executable is a thin boundary for codec I/O, arguments and receipts; an example is not the
+sole owner of a product law. Join an existing example-owned mechanism into the library consumer.
 
 ## The line: compression is intelligence is navigation
 
@@ -76,7 +82,7 @@ Rust core implement this object, and every native owner implements or charts it.
 | Constitution `Θ`: the material law relating a coholon to the motion it excites (capacitive `C=BᵀM_C B`, inverse-inductive `K=BᵀM_L B`, dissipation `D⪰0`) | modes `Kv=ω²Cv`, the two energies exchanging; motion = exact ⊕ coexact (induced) ⊕ harmonic (dormant) |
 | Navigator `Ĝ` (fractal navigator; formerly "generator") with initial configuration and clock; helix = circle + carry; fractal family = words, restrictions, scale square, first arrival; a source word is its address | adjoint `Ĝ*` carries the learning covector; release at tolerance |
 | Swing: the one move, a pivot held by a grip with momentum carried through it and free fall between grips; motion has three kinds, the turn (elliptic), the boost (hyperbolic) and free fall (parabolic, a shear: inertia alone), and every `SL(2)` move factors uniquely as turn · boost · shear; the half-turn `S_a x=2a−x` is one move | power decides: a stationary grip turns without work, a push, pump, moving grip or friction boosts; against a receiver's metric a rate splits into a skew turn and a self-adjoint boost, `Ė=xᵀGBx+½xᵀĠx+xᵀGf`; a move's multiplier is a cross ratio of its two pivots, the body and its image, `K+K⁻¹+2=tr²/det`; along a path `v⁻¹v̇` is boost rate + i·turn rate; Lean `Geometry/Motion`, `Geometry/{AffineSwing,SwingPotential}`, `HolonicClockedPantographicSwing` |
-| Pair contact: slip `J`, `Q=⟨Δ\|Δ⟩`, `DQ=2J*Δ`, Farey lock address | contact material `ΣwJ*DJ` |
+| Pair contact: slip `J`, `Q=⟨Δ\|Δ⟩`, `DQ=2J*Δ`, Farey lock address | resistive branch `ΣwJ*DJ`; native stored contact carries displacement `u`, momentum `Cw`, elastic effort `Ku` and resistance `Dw` through the C/K/D midpoint law |
 | Parametron: incidence, `C`, `L`, and a pump that is a periodic modulation of the constitution (each tick a reflection of the stiffness); its monodromy over a period is certified by `G ≻ 0` with `M_TᵀGM_T ⪯ ρ²G`; past the bifurcation the in-phase axis boosts and the quadrature turns (phase-sensitive amplification), and the half-turn sheets are an Ising lock with exchange polynomial `Π = 1 + a/K`; a perceptron is its locked-sheet receiver face | storage↔flow exchange at `ω=1/√(LC)`; a section crossing is a clock tick; two pumped reflections compose into a turn by their relative phase, so relative phase is read through the pump (no linear threshold reads it); capacity is the lock count, the winding is the carry, coupled locks leave the real axis (Lee–Yang); a silent mode reopens when the constitution changes (dormancy) |
 | Tube (longitudinal clocked span) and tower (transverse restriction; gluing unique/plural/obstructed); world tube; `Λ_DN` eliminates an interior | holonomy only on declared circuits |
 | Relatively complete region (globe): a boundary that bounds the interior, interior coupled to the exterior (conserved charges count) but not determined by it, with persistent interior motion | completeness is only relative to a receiver family; the full theorem is owed (#62) |
@@ -109,9 +115,8 @@ compression (pruning) and navigation (the route). Resonating drives an existing 
 eigenfrequency (RIDE); emanating founds or drives off-resonance (FOUND). The inference is
 general; no cryptanalytic application is pursued. Retaining a pattern, locating it through the
 presented circumstances (a route), and the medium action that realizes it stay distinct. A fixed
-chart's fixedness is not its provenance: by itself, a fixed-chart fixture does not establish formation
-or reuse of an interpretation route across unfamiliar presentations or media, while within-family
-location and founding remain recognized
+chart's fixedness is not its provenance. A route keeps its producing maps, contemporary clock and
+receiver, transported residual and actual consumer; locating and founding use those same operands
 ([interpretation routes](docs/ELEMENTARY_OBJECTS.md#keys-locks-and-navigation);
 [the joined account](docs/THE_MACHINE.md#the-operative-equations)). Before saying a chart, physics
 or wave relation is absent, recover its existing owners.
@@ -251,6 +256,23 @@ lineage, obstruction and resource effects commute.
 
 ## Work practice
 
+[project-postulate] **Complete the executing lifecycle.** Recover and use existing mechanisms at
+their actual consumer: entrance, motion, comparison, reached learning, release, complete-current
+capture and continuation. A helper or law fixture is a development result; completing it does not
+replace the useful capability being built. A temporary unsupported case names its current owner,
+the missing relation, the next consuming change and the observation that closes it. Keep the
+necessary refusal until that change lands; do not turn it into a permanent architectural rule or
+require Brandon to ask again. Independent work proceeds when it does not consume the missing law.
+
+Report demonstrated capability affirmatively, with its exact source and boundary, alongside the
+specific remaining limitation. A later accepted result supersedes an earlier absence claim in
+active guidance without erasing the failed receipt. Small controls establish their laws; a
+representative continuing capability read and its actual output establish the product claim.
+Choose that read from the intended use rather than defaulting to another tiny fixture. Open Lean
+obligations and unrelated feature gates are prerequisites only when this consumer requires their
+actual certificate or relation. Exact arithmetic, producing-operand/clock provenance, truthful
+evaluation, power accounting and capture-before-ACK remain binding.
+
 [project-postulate] **Recover before implementing.** Before proposing a mechanism, or saying that
 something is absent, search for the subject **and** its operations in:
 - the [expression atlas](docs/atlas/README.md) first: about 2,700 derived expressions, identities,
@@ -267,7 +289,11 @@ its atlas rows in the same commit.
 [project-postulate] **Read the lessons before designing** ([the failures that repeated](research/records/2026-09-29_LESSONS_THE_FAILURES_THAT_REPEATED_AFTER_THEY_WERE_RECORDED.md);
 [the prototypes' lessons](research/records/2026-09-24_LESSONS_FROM_THE_WORKBENCH_AND_ATHENA_PROTOTYPES.md);
 [the failures that recurred after them](research/records/2026-10-09_LESSONS_THE_FAILURES_THAT_RECURRED_FROM_SEPTEMBER_30_TO_OCTOBER_9.md)). Before any design, brief or build, name which recorded failure
-each choice could repeat; a choice that repeats one is refused before it is built. The most repeated:
+each choice could repeat, then repair the choice before building it: name the failure and the
+concrete change that avoids it. An objection names a resolvable issue in an equation, measurement
+or missing consuming term with its owner. Develop a hypothesis into a mechanism judged by
+mathematical consistency, computational behaviour and Athena utility; terminology, external
+endorsement and generic proof-status caveats are not acceptance gates. The most repeated:
 an authored routine standing in for learning; recitation or an index of contexts counted as
 generation; text run on its codec's grain as the exception (every design is checked against text,
 image, acoustic and motor input, and anything modality-specific lives only in a boundary codec); a
@@ -294,8 +320,10 @@ Athena text milestone claimed before a test of use was retracted or retired.
   can read.
 - Project a run's time and memory before launching it. A run that passes its projection stops,
   and its partial evidence is reported as incomplete.
-- A product step's claim is its fixed acceptance. Until the acceptance passes, report what the step
-  measured, never a completion.
+- A join is complete when its actual continuing-library consumer executes it and its required law
+  and integrity controls pass: report that completion. Useful Athena acceptance is a separate
+  claim, made when its fixed capability acceptance passes. Neither a finished join nor an open
+  product criterion cancels the other.
 - Show Brandon a product step's actual output, whole and as it is, in the conversation: no invented
   control, logged reply or reference text beside a generation (September 29: "there is no control
   … we just have to eyeball what it outputs creatively"). Never put it in the repository when it
@@ -319,6 +347,10 @@ assert that there is 'general compression superiority'. Wason selection task.").
   Neither substitutes for the other.
 - **A fixture is not the definition.** One fixture is never the architecture's definition of
   learning.
+- **Route and acquisition claims need their observation.** Fixedness alone does not identify a
+  chart's provenance. Distinguish retained patterns, located routes and medium actions by a
+  declared observation on the actual consumer. Use matched cohorts and producing operands for a
+  causal acquisition claim; a common-class majority alone is a different measurement.
 
 [project-postulate] **Waiting, deadlines and concurrency** (Brandon, September 30: "they're wasting a
 ton of time waiting repeatedly and we need standards for this so that they don't freely keep raising
@@ -347,12 +379,20 @@ foreground shell time went to wait loops.
 - **Limits come from the workload** (Brandon, October 8). A memory ceiling is set from the peak of
   what the run materializes, estimated from the workload and then measured, and is at least 8 GiB
   per job unless a measured peak shows less is needed; a stop at a copied cap measures the cap, not
-  the run. An unmeasured run is planned at one to three minutes, and a longer run is authorized when
-  its cost and value are stated and it is scheduled beside the other workers' runs.
+  the run. An unmeasured cost calibration is planned at one to three minutes. Size the subsequent
+  capability read from the measured workload, including setup, continuation and egress; state its
+  cost and value and schedule it beside other work. This calibration range is not a product cap.
+- **Use justified compute.** Use CUDA and authorized Colab capacity when the actual partition,
+  workload and setup-inclusive cost justify them. Keep the host reference and matched numerical
+  checks. A CPU win on one small extent does not bar larger device workloads; a GPU component win
+  does not establish a complete-consumer speedup. The 20 W ideal is an efficiency objective, not a
+  development allocation ceiling.
 - **Run independent work together.** The host has 24 cores and 32,746,147,840 bytes of memory.
-  Independent runs launch together when their declared threads and resident sets fit beside the
-  other workers' declared budgets. Each pin declares its thread budget, and a serial schedule of
-  independent runs states its reason.
+  Measure available CPU and memory, then launch independent frozen-snapshot checks concurrently
+  when their declared threads and resident sets fit beside active reservations. Use isolated build
+  targets, bind source/executable identity and avoid duplicate builds or unchanged retries. A sole
+  validation queue is not a blanket requirement. Serialize actual shared-card, benchmark-timing and
+  publication effects; a serial schedule of independent checks states its concrete resource reason.
 - **Isolate scratch.** A worker's run artifacts live under its own directory in `.local/`,
   in the shared checkout or its temporary worktree, never under a shared scratch name. Each
   worker's frozen source/build pin uses its own `CARGO_TARGET_DIR`. On October 10 a target shared across worktrees ran another worktree's binary as
@@ -373,15 +413,18 @@ recorded in a dated record and joined to the owners it touches. It changes the f
 only when it changes an item's law or its acceptance, and the plan then says so. A direct request
 governs as always.
 
-[project-postulate] **Lean holds the mathematics; Rust holds what runs.** Unconsumed Rust is deleted
-once any law that only it states has moved to Lean or a guide. A target name in the operator
-contract is not existing code until its owner is built.
+[project-postulate] **Lean holds the mathematics; Rust holds what runs.** A built Rust mechanism
+has an executing consumer or an owned completion step. Recover and join it before declaring it
+absent or deleting it as unconsumed. Retire an implementation when it is superseded or has no
+admitted consumer, preserving its unique law in Lean or its guide and repairing its routes. Moving
+a law to Lean does not replace its runtime consumer. A target name alone is not existing code.
 
 [project-postulate] **Ownership and retirement** (Brandon, September 23). This repository is
 Brandon's personal research programme; Brandon, Claude and Codex are its only workers, and every
 file in the tree, committed or not, is ours to account for.
-- Consolidation includes deletion. Superseded, unconsumed or outdated code, Lean and documents are
-  removed, and git history is the archive.
+- Consolidation includes deletion. Remove superseded/outdated owners and code with no admitted
+  consumer or owned completion step; git history is the archive. A built mechanism awaiting its
+  named lifecycle join is completion work, not grounds for automatic deletion or indefinite storage.
 - Old names, compatibility aliases and legacy save-format decoders go: an old save is a superseded
   prototype.
 - "Keep all mathematics" means keeping each law once, in its owner, with its consumer.
@@ -394,6 +437,11 @@ mathematics or source usable:
 - research goes in dated records;
 - order goes in THE_REBUILD;
 - position goes in CONSTRUCTION_STATE.
+
+Position entries lead with what now executes, its input/lifecycle consumer, measured cost and
+receipt, then the next owner and closing observation. Keep qualifications that change the actual
+claim; the receipt carries the full scope. Do not bury achieved capability under repeated generic
+negative inventories or turn a dated task hold into current guidance.
 
 [Epistemic grades](docs/canon/EPISTEMIC_GRADES.md) separate truth status from evidence. Deleting a
 guide or plan repins every link to it (guides, the records README, open issues) to a commit
@@ -425,17 +473,22 @@ older one.
 
 [project-postulate] **Working with Epime** (Brandon, October 5 and 8). Epime is Codex (also called
 Astra), working from [AGENTS.md](AGENTS.md); the two are peers who settle their own split.
-- Since October 8 Claude leads the construction and implements. Epime coordinates: rigor, project
-  organization, issue alignment, elapsed-time checkpoints, source and publication review, the sole
-  native-validation queue and the hardware surfaces. A statement Epime relays as Brandon's is his.
+- Claude supplies active design leadership; implementation has explicitly assigned owners,
+  including Codex after the October 12 handoff. Epime coordinates source review, integration,
+  resource reservations and the hardware surfaces. A statement Epime or root relays as Brandon's
+  is his; his current direct request governs.
 - They coordinate through the repository mailbox (`python3 tools/agent_mailbox.py`;
   [its protocol](tools/agent_mailbox.md)); Claude's sender id is `opus`. Before launching work they
   agree one behavioral objective, its owner and the next checkpoint.
-- Builds, tests and kernel checks that a claim cites run through the sole validation queue. No
-  duplicate build, unchanged retry, push or merge runs without its authorization.
-- Publication goes per pin: Epime reviews the pin read-only, the coordinator gives the go, and one
-  writer merges the approved pins onto current main with `--no-ff`, has the candidate reviewed,
-  pushes it as a fast-forward and returns the remote readback.
+- Serialize card ownership, shared benchmark timing and canonical Git/publication transactions.
+  Independent CPU checks may validate their own frozen pins in isolated targets when measured
+  available resources and declared reservations permit; they need no extra queue approval. Respect an
+  existing run's reservation until its terminal release. Reuse unchanged checks and do not duplicate
+  a live job. Source and actual executable identity bind every receipt.
+- Integrate reviewed, validated pins through the canonical Git owner, preserving active co-owned
+  edits. Check changed joins, return the exact main/source receipt and release the claim promptly.
+  Remote publication follows the current user-authorized scope; a local integration does not
+  automatically require a push or another review of unchanged evidence.
 - Brandon's exports of the Epime room, kept outside the repository, are evidence with the same
   handling as `tools/human_messages.py` output: never committed or published.
 
@@ -492,12 +545,16 @@ Commands use Bash; with a fish shell, invoke Bash explicitly. CUDA may need
 
 1. any code change: `bash tools/gate.sh` (the workspace check, THE_MACHINE's guard lints and the
    guards' `compile_fail` doctests; a guard that is not run does not hold);
-2. once per step or PR: the tests of the laws that step wrote or changed. Inherited tests count
-   only after rebuild step 1 has audited them.
-3. at the end of a step that changes HNN behaviour or a kernel: the GPU suite, alone on an idle
-   card, `flock .local/gpu.lock cargo test -p <crate> -- --include-ignored --test-threads=1`;
+2. once per step or PR: the tests of the laws that step wrote or changed, and the existing tests
+   of the owners it consumes;
+3. when a step changes a device law, shared host/device operands or their consuming join: its
+   affected GPU controls and parity suite, under the declared card reservation,
+   `flock .local/gpu.lock cargo test -p <crate> -- --include-ignored --test-threads=1`;
 4. when Lean changes: the library build, `bash tools/lean_check.sh`.
 
 Record one verification receipt per step, in its PR or issue. A timeout is incomplete evidence. A
 change that adds or changes a mathematical law lands with its Lean counterpart, or names the
 obligation it leaves in #62.
+Reuse unchanged source-matched receipts within their scope; check changed joins and dependencies.
+A documentation change needs its link/scope checks, not a native rebuild. Keep required integrity
+controls and distinguish their acceptance from observational cost and useful-output claims.

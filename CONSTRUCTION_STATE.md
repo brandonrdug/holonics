@@ -1,6 +1,7 @@
 # Construction state
 
-**September 28, under the [unified plan](docs/plans/THE_REBUILD.md#the-unified-plan-september-28).**
+**Current position, October 15; construction lineage from September 28's
+[unified plan](docs/plans/THE_REBUILD.md#the-unified-plan-september-28).**
 [THE_REBUILD](docs/plans/THE_REBUILD.md) owns the order (U0–U8); each law lives in its guide or owner;
 the [construction record](research/records/2026-09-28_THE_REBUILDS_CONSTRUCTION_RECORD_STEPS_ZERO_TO_FIVE_THE_CAMPAIGNS_AND_THE_FORWARD_PLAN.md)
 keeps the steps, campaigns and forward plan it replaced, and THE_REBUILD's
@@ -13,9 +14,29 @@ the common equations, accepted isolated geometry joins and exact dimensional/dec
 Its pinned public-source update credits whole-material and resident-passage host continuation,
 while keeping card restore, adaptive retention and useful autonomous output under their actual gates.
 Since October 12 Codex carries implementation after Claude’s authored handoff, and Epime
-coordinates and reviews. The product acceptance below is unchanged.
+coordinates and reviews. Dated acceptances below keep their source scopes; they are not permanent
+limits on the current product or prerequisites for unrelated consuming work.
 
 ## Current construction
+
+**Operating priority and accepted lifecycle.** The unified Rust library is the product; independent
+useful Athena perception, learning and action is the goal. Canonical `6d5bb425` joins the actual
+native comparison to full ordinary response after founding and complete-current capture/ACK:
+six affected controls, one explicitly executed thirteen-publication continuation with eight later
+founded sections, and the required Gate/77 docs pass at exact source `2a46dabc`. Both arms resume
+saved bytes after every publication; later response series differ and emitted `0000` remains
+unchanged. This establishes a continuing learned native mechanism, not useful autonomous output.
+See the [source and integration receipt](research/records/receipts/2026-10-15-native-mode-continuation-canonical-integration/README.md).
+
+The existing World consequence, mutual reception and native/device section owners below are
+available mechanisms, not reasons to rebuild smaller parallel demos. The next capability work
+consumes them at the actual application boundary. A held extension names its owner and closing
+observation: the mode-current owner supplies an actual positive retirement/control when needed;
+the arithmetic and application owners freeze and check a changed Map/continuation union before
+adopting it; the Athena consumer shows representative unfamiliar output and continuing learning.
+An untested positive retirement branch or open #62 theorem does not withhold the already accepted
+ordinary continuation. Actual numerical/causal refusal guards stay in force. Size compute from
+the measured workload, using justified CUDA/Colab placement and exact matched checks.
 
 **October 15 bounded main-preserving current.** Exact 45 Rust paths over bc08348f join the native receiving Map release, each-member conditional enclosures, retained passive-mode publication and owned situated capture. Source dd60e82d/523 preserves all other canonical compiler inputs. The 32 affected controls and required check/lints/77docs belong to exact 682cbb8b; final production changes are comments/formatting, and its stronger serialized-pending two controls, affected lints and optimized CLI build passed separately. Runtime ingress-prefix acknowledgement is not durable mid-return recovery. The explicit migration command captures the same source/cursor/output and exits before a new request. Prior timeouts, the failed malformed fixture and the final forecast miss remain recorded. This source seal grants no primary/usefulness, whole-library, GPU or performance grade; runtime remains separately owned. [Source and evidence association](research/records/receipts/2026-10-15-main-passive-bounded-canonical-integration/README.md).
 
@@ -356,8 +377,11 @@ Frozen v7 passes three public pressure/World/intake controls; v8 passes World15/
 required workspace/lints/all77 docs on413 bound inputs with committed optionalCUDA14e.
 Independent review accepts this receiving-only scope. Active contact J/E remains refused; the
 fixture explicitly ends earlier response and does not separately numerically test an active-J
-bind. Coupled World-state/material/finite derivative, later packet/section/GPU work, useful
-output, full generating or active-J cold, and #62 remain open. See [the record](research/records/2026-10-13_RECORDED_PRESSURE_AND_A_PARTICIPATING_WORLD_SHARE_THE_NATIVE_ACTION.md).
+bind. This is the completed v7/v8 receiving-only join. The later
+[coupled station return](research/records/receipts/2026-10-14-coupled-world-station-return/README.md)
+already carries its admitted World tangent through native publication. The native variation owner
+completes broader active-J/recording compositions at their actual source/clock join; that next work
+does not revoke either accepted consumer. See [the original record](research/records/2026-10-13_RECORDED_PRESSURE_AND_A_PARTICIPATING_WORLD_SHARE_THE_NATIVE_ACTION.md).
 
 
 **October 13 observed World consequences.** The optional actual-face consumer now binds each
@@ -369,10 +393,10 @@ partition/release law. Frozen v1 passes its two new face laws and all twelve Wor
 including an actual observation changing the next `Ask` to `Hold` and current-model restore.
 The strengthened same-passage port-only foil control, fresh guards and required Gate pass at
 frozen v3: thirteen World-model checks, two face laws, workspace/lints and all 77 doctests, with
-the separate CUDA candidate excluded. Independent review/sealing and amortized work remain
-separate. General plural grain covers, partial material teaching, recorded
-World composition, useful release and generating cold continuation are not established by this
-[record](research/records/2026-10-13_ACTUAL_WORLD_GRAIN_OBSERVATIONS_CONDITION_THE_NEXT_COUPLED_PROBE.md).
+the separate CUDA candidate excluded. This accepted [consumer](research/records/2026-10-13_ACTUAL_WORLD_GRAIN_OBSERVATIONS_CONDITION_THE_NEXT_COUPLED_PROBE.md)
+is available to the World action owner; the next acceptance is broader admitted grain covers and
+useful subsequent control with measured later work. Later recorded/World joins retain their own
+receipts rather than remaining globally absent because this earlier fixture did not test them.
 
 **October13 requested World consequence.** The prepared coupled-key consumer can now release
 an admitted source control when every compatible key's whole supported fibre agrees on the
@@ -383,8 +407,10 @@ actual receiving-map correction, and repeats an actual consequence after support
 material/carry/model restoration. A false consequence preserves the actual passage and corrects
 identically to a same-control actual-only arm. Frozen v2 all15 World controls and fresh
 workspace/lints77docs PASS with committedada938 CUDA baseline; active device optimization is
-excluded. Review/sealing, broad grain preimages/plural material tangents, active-J cold, amortized
-work and useful Athena output remain separate. See [the consuming record](research/records/2026-10-13_A_REQUESTED_WORLD_CONSEQUENCE_RELEASES_THROUGH_THE_RETAINED_FAMILY.md).
+excluded. The World action owner can consume this completed requested-consequence/cold-continuation
+law now; its next capability read measures broader admitted requests, actual useful conduct and
+later work. [The receipt](research/records/2026-10-13_A_REQUESTED_WORLD_CONSEQUENCE_RELEASES_THROUGH_THE_RETAINED_FAMILY.md)
+keeps the exact fibre and restoration boundary.
 
 **October 13 shared contact decoder and continuing response.** The actual contact codec now
 splits in the existing wave coordinates `(zeta/h,u/(hG),w/G)`, preserving signed solved-output
@@ -632,7 +658,9 @@ numeric point/bits, next faces and receiving-map continuation asserted. Full phy
 all-future retention and broad World serialization do not follow.
 The gain return is now separately accepted through69e01d1ac/2b44476e5. Its exact certified-passive
 fixture asserts gain movement and a later whole-deposit face change; the printed stiffness reading
-is1→129/128. Pumped gain rays remain held, C/D may carry remainders, and longer memory is not established.
+is1→129/128; C/D retain their remainders. The ring material-response owner closes the pumped-ray
+hold by consuming the actual Floquet/reach growth certificate and testing the successor's
+work/growth. Longer-memory capability is measured on continued use, not inferred from this gain.
 
 **October 12 held-contact live producer and return, scoped.** The accepted source `9ac41be98`
 uses one Word tick law, reads its stations and return through the live tick, and keeps only

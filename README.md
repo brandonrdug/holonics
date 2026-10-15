@@ -102,15 +102,35 @@ partial derivations, formal lemmas and located obstructions, each graded.
 [The targets](docs/ELEMENTARY_OBJECTS.md#the-targets) ·
 [the RH work](research/records/2026-09-26_THE_ZERO_GAS_IS_A_COMPLEX_BURGERS_FLOW_AND_RH_NEEDS_A_SOURCE_LAW_AT_TIME_ZERO.md)
 
-**Athena** is the first intended product. It is a local program that takes a person's request and
-conversation context and returns a grounded response, or a justified refusal, together with a
-receipt of what it used. **It does not exist yet** ([below](#what-exists-now)). The names Athena,
-Eros (the collective formative organization) and Hephaestus (a planned solver and code
-application) carry no machinery.
+**The unified Holonics Rust library is the product. Athena is its intended independent useful
+intelligence:** a local, personal, continually learning interface for perception, requests and
+action. Native prediction, actual-return correction, publication and cold continuation already
+execute; useful independent conduct remains the capability to establish. A passed component or
+an output such as `0000` does not establish it, and an unmet product criterion does not make the
+existing machinery absent. The names Athena, Eros (the collective formative organization) and
+Hephaestus (a planned solver and code application) carry no machinery.
 
 ## What exists now
 
-The source and receipt snapshot below is **October 8, 2026**, read at published main
+The current local library includes the following accepted consuming relations, through canonical
+`6d5bb4256cb86f70f559da16c9e3d87f5d0b5acb` on **October 15**. Each linked receipt binds its own
+source and actual workload; their union is not an unperformed whole-tree validation.
+
+| Executing capability | Evidence and next completion |
+|---|---|
+| Native release, actual returned comparison, reached local learning, complete-current capture and acknowledgement | [Publication/current owners](crates/holonics/src/hnn/reference/capture.rs) keep the learned Resident through persistence and ACK failures. [Founded-mode continuation](research/records/receipts/2026-10-15-native-mode-continuation-canonical-integration/README.md) executes thirteen publications, including eight later founded sections, with both arms restored from saved bytes after every publication. Later responses differ; emitted `0000` does not demonstrate useful output. |
+| An actual World observation changes subsequent control, and actual consequences return correction | [Requested-consequence evidence](research/records/2026-10-13_A_REQUESTED_WORLD_CONSEQUENCE_RELEASES_THROUGH_THE_RETAINED_FAMILY.md) and [coupled station return](research/records/receipts/2026-10-14-coupled-world-station-return/README.md) establish their admitted laws, including preserved actual motion on observer refusal. Broader admitted families and useful unfamiliar tasks are continuing consumer work. |
+| Returned characters and recorded peers reach their own producing comparisons and publications | [Co-writing](research/records/receipts/2026-10-14-co-writing-release-correction/README.md) and [recorded mutual deposition](research/records/receipts/2026-10-14-mutual-recorded-deposition/README.md) execute their scoped causal/lifecycle controls. These are existing library capabilities, with their stated identity, recording and restore boundaries. |
+| CUDA physical sections, station images and cohorts join the common native publisher | [Station acceptance](research/records/receipts/2026-10-14-native-resident-station-final/README.md) and [shared numerical-law acceptance](research/records/receipts/2026-10-14-cohort-shared-numerical-law-integration/README.md) retain actual device controls, parity and common acknowledgement. Select placement from the complete workload and matched cost; neither CPU nor GPU has universal cost dominance. |
+
+These mechanisms must reach the same executing library lifecycle and the useful Athena consumer.
+Temporary holds retain their precise integrity guards and an owned completion step, rather than
+becoming a permanent small-fixture or host-only architecture. The consumer-hardware ideal guides
+efficiency; justified CUDA and authorized Colab work remain available for development and exposure.
+
+### Historical source snapshot (October 8)
+
+The following earlier source and receipt snapshot is **October 8, 2026**, read at published main
 [`4323ed14`](https://github.com/brandonrdug/holonics/commit/4323ed146bc186baa1b749ee3c3ac38877796437).
 The September 24 reset retained what functions; earlier implementations remain in git history.
 [CONSTRUCTION_STATE](CONSTRUCTION_STATE.md) owns current position, and
@@ -135,7 +155,7 @@ later records, and each states its own scope.
 | Lean mathematics and the expression atlas | [`lean/`](lean/README.md), [`docs/atlas/`](docs/atlas/README.md); each law keeps its hypotheses, consumer and epistemic grade. |
 | Two current scoped Lean acceptances: the declared future-read score on the continuing source, and the affine Hodge source family entering the geometric degree-four current | Future read: [record](research/records/2026-10-06_A_CURRENTLY_HIDDEN_MODE_CAN_REACH_A_FUTURE_RECEIVER.md), [scoped receipt](research/records/receipts/2026-10-06-future-receiver-score/accepted-terminal-v26/SCOPED_ACCEPTANCE.v1.json); declared finite composed reads and positive receiver metrics only, with no physical-energy or performance claim. Hodge: [record](research/records/2026-10-07_THE_ACCEPTED_DEGREE_THREE_CONE_ENTERS_THE_ACTUAL_GEOMETRIC_DEGREE_FOUR_CURRENT.md), which links its canonical acceptance receipt; sphere filling, unconditional six-pair independence, whole-power spanning and the algebraic-cycle square stay open. This README infers no whole-library build, runtime result, target resolution or product from either. |
 
-**Later local construction, reviewed on October 12 at `07f1a655`.** This local integration follows
+**Earlier local checkpoint, reviewed on October 12 at `07f1a655`.** This local integration follows
 the published snapshot above and has not been pushed. The remote audit pin was
 [`337f351e`](https://github.com/brandonrdug/holonics/commit/337f351e9fb675c5e2498ca6750180542147db29);
 local and published source are distinct. The [paired-deposit receipt](research/records/receipts/2026-10-09-paired-deposit/PUBLICATION.md),
@@ -152,12 +172,12 @@ The [architecture's current consumer distinctions](research/records/2026-10-11_T
 separate physical memory and local learning from the conditional historical derivative required
 by delayed contact credit. No smaller adaptive retention quotient is certified.
 
-**Athena remains incomplete.** Meaningful autonomous physical repair and a useful decoded boundary
-have not passed their acceptance. A native response must join its producing chart, source clock,
-learned receiving material, preserved remainder and continuing carry. Teacher-forced next-cell
-scores, component tests and restore fixtures each establish their own narrower claim. The actual
-output, whole, decides usefulness; the spent diagnostic split stays spent, and the separate
-evaluation partition stays closed.
+**Useful independent Athena conduct remains open.** The executing relations above are progress
+toward it, not a replacement acceptance. Continue them on representative situated requests,
+preserving the producing chart, source clock, learned material, remainder and complete current;
+show the actual output whole and measure later capability and cost. Teacher-forced scores and
+restore fixtures retain their established claims without being promoted to useful autonomy.
+The spent diagnostic split stays spent, and the separate evaluation partition stays closed.
 
 **The next learning receipt must distinguish the relations learned.** Keep each source head,
 producing chart, cohort, seed, damage and mechanism with its own result. The

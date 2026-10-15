@@ -152,6 +152,15 @@ with its consumer. Names identify roles; semantic policing alone establishes nei
 nor failure. Consolidation joins actual Holon data and dynamics at shared relations, rather than
 giving parallel implementations the same label or freezing a library abstraction prematurely.
 
+[project-postulate] **A consumer boundary is not an architectural ceiling.** A bounded owner may
+refuse an interaction for a missing source, derivative, certificate or continuation relation.
+Preserve that numerical/causal check, name its owner and the next consuming implementation that
+closes it, and continue independent work. Do not infer that the corresponding elementary
+composition is forbidden or absent elsewhere. Existing owners must be recovered and joined to
+the executing lifecycle; a Rust helper, a formal statement and useful Athena conduct are distinct
+achievements, each credited when demonstrated. Open #62 obligations do not replace or suspend a
+scoped native capability whose actual admissions are satisfied.
+
 <a id="relation-index"></a>
 
 [project-postulate, October 7; wording agent-inferred] **The common index is organized by
@@ -165,10 +174,12 @@ maps and their commuting relation or complete residual. A speculative bridge rem
 under its stated hypothesis and owed consumer.
 
 The musical reading is generative: learn chord relations, transitions and compositional structure
-from the passage, then use those relations in a new composition. Reproducing a song alone does
-not establish that acquisition. A musical chord and the receiver's causal transfer chord share
-a word; their relationship still needs an explicit producing chart. No musical consumer is
-certified by the analogy.
+from the passage, then use those relations in a new composition. The producing chart joins the
+receiver's transfer chord to the musical chord; its consumer is the continuing lifecycle's release.
+Rhythm is relative clock motion, harmony the commensurate locks, and resonance a mode driven at
+its eigenfrequency (RIDE).
+The frames, clock, transported residual and medium action state the construction. The declared
+capability observation tests acquisition and reuse in that context.
 
 | Operation and relation to recover | Domain aliases and existing operator/source maps |
 |---|---|
@@ -208,7 +219,7 @@ owner updates this contract and its atlas rows in the same change.
 | Complex, frame, clock, carry | `boundary`, `transport`, `transport_rate`, `join_axes` (commuting square or defect), phase lift | Lean `Holon/Complex`, `Geometry/*`; Rust `holonics::geometry::complex`, `holonics::navigator::Clock`, the frame carriers `holonics::geometry::{RatVec3,RatMat3,AffineMap3,Axis}` over `holonics::ratio::Rat`; block transports in `geometry::complex::ConnectionIncidence` (Lean `Holon/Complex.{blockIncidence, blockWalkRead_incidence, block_cell_curvature, block_flat_closed}`) | `holonics::geometry`; `Holonics.Geometry` |
 | Swing (motion) | `move` (`x ↦ Mx + b`: its multiplier, pivot and kind), `split` (turn and boost against a receiver's metric, with the energy law), `compose`, `kind` (turn, boost, free fall, half-turn with a boost; `tr²/det`), `factor` (turn · boost · shear), `half_turn`, `pantograph` (a scalar move about an anchor), `tick` (oriented section crossing), inner fibre of a coarse move, `junction_scattering` (`2P_D − I`) | Lean `Geometry/Motion` (the split, the three kinds, the Iwasawa factors, pivots, the multiplier as a cross ratio, the path jets), `Geometry/{AffineSwing,SwingPotential}` (the half-turn), `HolonicsResearch/Zeta/Seam` (ξ is invariant under the half-turn about ½), `Foundation/FractalPacking.reflect_eq_swing`, `Geometry/{Swing,SwingBridges,Navigation,HolonicPantographicSwingJets,HolonicClockedPantographicSwing,HolonicClockedPantographicSwingApparatus}`, `Compression/Landmark/FixedPoint` (Möbius pivots and multipliers), `Physics/Spacetime/{Boost,Wigner}`; Rust `holonics::geometry::swing` (`half_turn`, `composed_translation`, `pantograph`, `harmonic_conjugate`, `swing_pair`) over `ℚ^d` anchors (`RationalPoint`), which the HNN junction's scattering calls (`hnn::propagation::scattering_about`, about the participation anchor); `holonics::geometry::motion` (`Move`: the move pair `(v, v′)` over `ℤ[i]` carried undivided, its `kind` decided without division where a velocity vanishes, the traction disk, the power and the signed turn), which the chase's traction law, slip test and viable tube read (`holarchy::terrain::{chase, pursuit}`); `holonics::navigator::trace::SiteKind` (the projective kinds) | `holonics::geometry`; `Holonics.Geometry` |
 | Pair and tube charts | `screw_pair` (two motions, relative jet), `tube` (longitudinal transfer), `restrict` (transverse, gluing unique/plural/obstructed), neck, fold, junction | Lean `Transport/{HelicalPairInteraction,ContinuingTube,WorldTube,Neck,Fold,JunctionLaw,JetStaircase}`, `Geometry/PairResonance`, `Foundation/{ContinuingTower,IwasawaTower}`; Rust `holonics::geometry::screw`, `holonics::holon::restriction::{tube,tower}` | `holonics::geometry`; `Holonics.Geometry` |
-| Pair contact | `slip` (`J=[v_a\|−v_b]`), `quadrance` (`Q`, `DQ=2J*Δ`, `D²Q`), `material` (`M_contact=ΣwJ*DJ`), `power` (resistive element on slip), `lock_address` (Farey), `chain` (serial screw words and contact rows) | Lean `Transport/{HelicalPairInteraction,HolonicInteraction,HolonicChain,SerialScrewChain}`, `Geometry/PairResonance`, `Holon/Conformance.pairContact_resistive`; Rust `holonics::geometry::screw::{ScrewPair,PairQuadranceJet,SituatedScrew}` (the pair geometry), `holonics::holon::contact` (`PairContact`, `ContactMaterial`, `Alignment`, `SerialChain`), `holonics::navigator::address::LockAddress` | `holonics::holon::contact`; `Holonics.Holon` |
+| Pair contact | `slip` (`J=[v_a\|−v_b]`), `quadrance` (`Q`, `DQ=2J*Δ`, `D²Q`), resistive material (`M_contact=ΣwJ*DJ`), stored contact (`Cw`, `Ku`, `Dw`, descriptor midpoint on displacement/rate), `lock_address` (Farey), `chain` (serial screw words and contact rows) | Lean `Transport/{HelicalPairInteraction,HolonicInteraction,HolonicChain,SerialScrewChain}`, `Geometry/PairResonance`, `Holon/Conformance.pairContact_resistive`; Rust `holonics::geometry::screw::{ScrewPair,PairQuadranceJet,SituatedScrew}`, `holonics::holon::contact` (`PairContact`, `ContactMaterial`, `Alignment`, `SerialChain`), `holonics::holon::element::contact::ContactConstitution` consumed by `hnn::propagation::{ContactOperands,ContactTransitLaw}`, `holonics::navigator::address::LockAddress` | `holonics::holon::{contact,element::contact}`; `Holonics.Holon` |
 | Parametron | `store`/`exchange` (`C`, `L`, `ω=1/√(LC)`, mode energy), `pump` (a periodic modulation of the constitution: a declared schedule, or one modulated by the crossing cells), `floquet` (the monodromy of one period, the multipliers' placement about a circle, the certificate `M_TᵀGM_T ⪯ ρ²G` by inertia, the exact decision passive/edge/growing, the consumer's bound), `lock` (half-turn sheets, phase-sensitive amplification, the Ising site's exchange polynomial and logistic face, coupled locks), `tick` (section crossing), `read` (the perceptron face; the bank's relative-phase class), `hear` (modal coupling; dormancy) | Lean `Objects/{Parametron,ParametronLock}`, `HNN/{Ring,Floquet}`, `Physics/{PhaseCarrier,CoupledIncidence,HolonicMeasuredParametron,HolonicTorusParametronRealization}`; Rust `holonics::holon::parametron` (`Parametron`, `Carrier`, `Population` (a coupled parametron population), `pump_storage`, `ring_crossings`, `SymmetricQuartic`, `LoadedParametron`, `PeriodicDomain`, `PeriodicLock`, `MountedParametron`), `holonics::holon::law` (`ReferenceHolon::advance`, explicit `Scheme::QuarticKickDrift`), `holonics::hnn::ring` (`PumpSchedule`, `ResonatorOperands::scheduled`, `Floquet`, `attain_metric`, `FloquetCertificate`, `FloquetReading`, `FloquetBound`, `lock`, `ReceivingBank`, `BankReading`), `holonics::hnn::wave` (`MatchedWave`, `WavePort`: a matched wave at a loaded ring's port, the ring continuing across the stream), `holonics::hnn::dynamic_section` (`SectionReader`: the ring's own state crossing its quarter-turn rays, the lift carried), `holonics::hnn::section_lock` (`Lock`, `JointLock`: a ring's lock read from its settled symbols, the observed arrival word kept with the mean-rate face beside it, and the joint period) and the pumped-LC witness of `holonics::holon::conformance` | `holonics::holon::parametron` (the storage, the pump, the period map and the lock: the library spine's S1; `hnn::ring` keeps only the ring's loaded port); `Holonics.Objects.Parametron` |
 | Navigator | `configure` (initial configuration: the key), `advance` (own clock, carry), `restrict` (scale square), `address` (source word), trace faces and the dynamical zeta, lock address, scale zeta and complex dimensions, `release` at tolerance | Lean `Holon/Navigator`, `Foundation/{FractalPacking,FractalString,NavigatorInference}`, `Transport/{NavigatorTraceFaces,SourceMoment,ReflectiveContinuation}`; Rust `holonics::navigator` (`Navigator`, `Transport`, `Clock`, `PhaseLift`, `address`), `holonics::navigator::trace::{SiteFactor,Machine}`; `holonics::navigator::Transport::Map`, a finite-order port map on `ℤ/d` with `order` and `compose` (Lean `Holon/Navigator.{map_pow_mod_order, map_turn_lossless, map_compose_order_pos, map_compose_order_dvd, mapRotor_order}`) | `holonics::navigator`; `Holonics.Holon.Navigator` |
 | Holon | `advance` (state, bond, energy balance), `declare` (scheme, step and solve; the word with its scheme's and chart's storage-equation residuals, read as the balance's defect and residual), a descriptor mass `M` (`M ẋ = (J − R + L)Qx + Bu`, `QᵀM` symmetric, singular included), `interconnect -> Holarchy`, `contact` (a pair contact as element), `continue` (through a tube), `restrict`, `depose`, `pullback` | Lean `Holon/{Law,Port,Dirac,Element,Navigator,Restriction,Deposition,Reaction,Cayley,Conformance}`, `Foundation/{Holon,Lineage,ConnectionLineage}`, `Objects/Deposition` (the descriptor and declared-residual balances owed in #62); Rust `holonics::holon` (`law`, `port`, `dirac`, `element`, `restriction`, `deposition`, `conformance`, `contact`, `parametron`; `reaction` retired September 28), `holonics::navigator`; the law's implementers `holon::law::ReferenceHolon`, `hnn::propagation::{RingElementLaw, ContactTransitLaw}` (the tick's stages) and `physics::wave::WaveChain` (staggered), each checked against its declaration by `holon::conformance::check_declared_advance`, which issues the `CheckedAdvance` continuation (a free function, so no implementation can stand in for it; private fields, no public constructor, not `Clone`, bound to its state and input; `advance` and `declared_advance` return candidates) | `holonics::holon`; `Holonics.Holon` |
@@ -240,7 +251,11 @@ new owner or general theorem.
 Both readings are pinned. Source after `3c67beee`, through published main
 [`4323ed14`](https://github.com/brandonrdug/holonics/commit/4323ed146bc186baa1b749ee3c3ac38877796437),
 adds and changes consumers, such as the charted physical receiver below, and neither table is
-refreshed here. A row is refreshed only by reading its owner at a new pin.
+refreshed here. These historical scopes do not govern current feature availability. A row is
+refreshed by reading its owner at a new pin; [current construction](../CONSTRUCTION_STATE.md)
+and the [current library summary](../README.md#what-exists-now) route the later accepted native
+continuation, World, mutual-reception and device joins with their own exact evidence. Report the
+achieved relation as well as its remaining extension; do not repeat a superseded absence claim.
 
 The [comma/ghost record](../research/records/2026-10-05_THE_GHOST_LIVES_IN_THE_GAP_THE_JOINTS_OF_THE_LENS.md)
 joins ratio nonclosure, turn/boost normality and six owed statements. Recursive coarse-graining and
@@ -258,8 +273,8 @@ which excludes product, erasure and general-boundary acceptance. A learning rece
 It keeps the producing chart, clock, clamps, damaged-cell partition, cohort, seed and mechanism
 fixed across its declared comparison and names each contemporary constitution and its producing
 covector. It reports which distinguishing relations changed after deposition and which persist
-through cold continuation. A common-class majority or a total assembled from different cohorts
-cannot establish acquisition. The
+through cold continuation, using matched cohorts and the actual later receiver to discriminate
+the claimed acquisition. The
 [pair-gain regressions](../research/records/2026-10-05_THE_PAIR_GAIN_IS_THE_JOINED_BANKS_LOG_DETERMINANT.md)
 and [reflection repair](../research/records/2026-10-05_REPAIR_BY_REFLECTION_THE_LOCATED_PAIR_RESTRICTS_THE_ERASED_CELLS_FROM_BOTH_SIDES.md)
 keep their separate claims. #62 retains formal source/receiver squares; #73 consumes the native
@@ -515,7 +530,7 @@ identity (rest) and a shear (free fall) share it.
 `Δ=x_a(s)−x_b(t)`, `Q=⟨Δ|Δ⟩`, slip `J=[v_a|−v_b]`, `DQ=2J*Δ`, contact material `M=Σw J*DJ`. It is
 the constitution restricted to relative motion: it slips, dissipates and addresses. A no-slip lock
 `q·v_a=p·v_b` has a Farey address; the mediant is the cheapest lock between neighbours
-(`PairResonance`). The contact is a resistive element on relative slip: flow `f=Jv`, effort
+(`PairResonance`). Its resistive specialization on relative slip has flow `f=Jv`, effort
 `e=−Df`, power `⟨e,f⟩=−⟨Jv,DJv⟩≤0` for `D⪰0` (`Holon/Conformance.pairContact_resistive`). An ordered family of
 `SituatedScrew`s is a serial chain whose Jacobian columns are recharted Lie generators and whose
 contact rows are pair contacts (`SerialScrewChain`). Owners: Lean `Transport/{HelicalPairInteraction,
@@ -524,6 +539,15 @@ HolonicInteraction,HolonicChain,SerialScrewChain}`, `Geometry/PairResonance`; Ru
 and chain at `13f8c734` ([`helical.rs`](https://github.com/brandonrdug/holonics/blob/13f8c734/crates/holonics-cuda/src/holonic_interaction/helical.rs),
 [`serial.rs`](https://github.com/brandonrdug/holonics/blob/13f8c734/crates/holonics-cuda/src/holonic_chain/serial.rs)) are the port sources for
 `holonics::holon::contact`.
+
+The native stored contact also carries displacement `u` and rate `w`: momentum `Cw`, elastic
+effort `Ku`, resistive effort `Dw`, and energy form `(uᵀKu+wᵀCw)/2`.
+`holon::element::contact::ContactConstitution` owns these C/K/D relations;
+`hnn::propagation::ContactOperands` and `ContactTransitLaw` consume their descriptor-midpoint
+operator in the actual Word, with conservative skew exchange and resistance. Singular C is
+admitted as a descriptor relation. Positivity, signed stiffness and the inverse/step certificate
+belong to the producing material consumer. The simpler slip-resistance law is a specialization,
+not a claim that every interaction or the native library is resistive-only.
 
 ### 5. Parametron
 
@@ -1205,15 +1229,13 @@ drumming, piano, strings and dance while each keeps its own mechanics.
   address register and keeps the winding.
 - **A cross-medium relation** carries `E_next T = U E` and `D E = ρ`, or its complete residual, with its
   source and receiver frames and clocks. It does not equate the media's material laws.
-- **What a route keeps.** By itself, a fixture on a fixed or prefix-located chart does not establish
-  formation or reuse of an interpretation route across unfamiliar presentations or media. The owners'
-  within-family location and founding stay recognized, and a chart fixed for one consumer may have been
-  learned elsewhere, since fixedness is not its provenance. A revised route keeps its producer
-  maps, its contemporary clock and receiver, its transported residual and its actual consumer.
-- **What is not a verdict.** A chart frozen from a prefix is a revisable starting code, and is not the
-  definition of learning. A constitution-only remount at rest (a reset) is a declared narrower state
-  with a changed context. A complete admitted cold restore keeps the whole continuing state, with
-  measured parity (`22042885`). Neither is a context-free judgment of what was retained.
+- **What a route keeps.** Its producing maps, contemporary clock and receiver, transported residual
+  and actual consumer. Within-family location and founding operate on those operands. A chart fixed
+  for one consumer can have been learned elsewhere; fixedness and provenance are separate readings.
+- **Continuation context.** A chart founded from a prefix is a revisable starting code. A
+  constitution-only remount at rest changes the current context; a complete admitted cold restore
+  keeps the whole continuing state, with measured parity (`22042885`). Capability observations state
+  which of these actual contexts they compare.
 - **Measured instance (developer evidence, outside this tree).** The shift record on branch
   `claude/tone-complete-20261010` (at `3f0c67a0`) reads a frozen key meeting a phase-shifted source.
 

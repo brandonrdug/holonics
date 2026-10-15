@@ -1,6 +1,8 @@
 # The rebuild
 
-**Status: active, September 28; its issue order updated October 9.** Tracked in #63. This plan is the one order. The laws live in their
+**Status: active; operating contract corrected October 15.** Tracked in #63. The current owned
+consuming work determines order; dated experiments below retain their original scope and result.
+The laws live in their
 guides and owners; [CONSTRUCTION_STATE](../../CONSTRUCTION_STATE.md) is the position; the
 [construction record](../../research/records/2026-09-28_THE_REBUILDS_CONSTRUCTION_RECORD_STEPS_ZERO_TO_FIVE_THE_CAMPAIGNS_AND_THE_FORWARD_PLAN.md)
 keeps the history this plan replaced: steps 0–8, the step-4 design and its five campaigns, and the
@@ -8,10 +10,10 @@ forward plan F0–F6 as it stood.
 
 The October 4 [HNN/Athena foundation supplement](HNN_ATHENA_FOUNDATION.md) supplies the common
 material, moving geometry, coupled dynamics, power/phase and future-observability equations.
-It credits pinned host passage continuation, retains the exact missing consumers and canonical
-proof-integration gates, and fixes the next bounded nonzero reached-deposit relation. Since October 8
-Claude leads the construction and Epime coordinates and reviews. This plan remains the construction
-order and product gates.
+It credits pinned host passage continuation and the missing consumers at that source. Recover later
+accepted owners before carrying those absences forward. Claude supplies active design input;
+implementation and integration owners complete the actual consumer. Native admission and required
+integrity checks remain binding; open formal obligations are not blanket product prerequisites.
 
 The October 15 [bounded current integration](../../research/records/receipts/2026-10-15-main-passive-bounded-canonical-integration/README.md) closes the declared native Map-release, per-member conditional-read, passive-preservation and durable situated-publication source join. Exact bounded reference-family readings remain distinct from executed-point scores. Migration and subsequent primary continuation stay with the runtime owner; runtime ingress is not a durable prefix checkpoint. The retained Gate and changed-control source association does not promote historical timeouts or grant an all-future, whole-library, GPU, performance or useful-output grade. This receipt changes the position of that bounded join, not the order or product acceptance below.
 
@@ -58,7 +60,13 @@ Its corrections are folded in.
   makes the problem harder. The construction proceeds from the motion. Text is one chart, and its
   product, Athena-0, keeps its independent acceptance (the gates below).
 
-### 2. What exists, read against it
+### 2. The earlier construction baseline
+
+This table preserves the September 28–October 3 diagnostic position, not a current capability
+census. [CONSTRUCTION_STATE](../../CONSTRUCTION_STATE.md) and the
+[current library summary](../../README.md#what-exists-now) credit later accepted continuing
+publication, full ordinary response after founding, World consequences, mutual reception and
+device sections. An earlier row's missing caller or one-Word state is not an architecture rule.
 
 | Part | State |
 |---|---|
@@ -73,8 +81,26 @@ Its corrections are folded in.
 
 ### 3. The order
 
-Each item fixes its owners, its consumer equation, its acceptance and its failure branch before it is
-measured, and keeps every inherited gate below verbatim.
+Each item fixes its owners, consumer equation, acceptance and failure branch before it is measured.
+Apply the integrity tests and evaluation protocol that the changed consumer actually depends on;
+reuse unchanged source-matched receipts. Historical experiment gates do not become prerequisites
+for unrelated capabilities.
+
+**Current completion contract.** Independent useful Athena is the goal; the unified Rust library
+is the product. Complete existing mechanisms through actual entrance, motion, comparison, reached
+learning, release, whole-current capture and continuation in that library. A temporary hold names
+its owner, missing relation, next consuming change and closing observation. Keep necessary guards
+while building that relation; proceed on independent work. The useful outcome is demonstrated on
+representative situated use and actual output, not replaced by another small law fixture or an
+unrelated proof milestone. Credit causal learning and durable continuation already demonstrated,
+with their scope, even while useful independent conduct remains open.
+
+| Current completion | Owner and term that closes the hold |
+|---|---|
+| Actual cell-driven native continuation | Native entrance/Word owner: one cell supply at its actual phase, carried-point opening, free unrevealed forecast and once-only revealed assimilation. Preserve the source term and tick balance. E/medium learning completes when the same live columns carry its exact jet; deferred J1 is not a prerequisite for this driven lineage. |
+| Mode nomination in ordinary continued use | Mode-navigation and native publication owners: keep the fixed declared family and actual reached birth, then full ordinary response/capture/restore. Dynamic populations and positive material retirement need their own consuming relation/control, not a heuristic death rule. |
+| Map precision/cost adoption | Arithmetic, application and integration owners: associate the exact proposed Map changes with the actual current native caller, check that union and measure complete cost before adopting it. A parked candidate is unfinished integration work, not a ban on Map improvement. |
+| Useful independent conduct | Athena library consumer: release before actual return, score the sealed joint next-unit code against its earlier publication and declared prior, learn/publish/restore, and show whole output on continuing material. Text, acoustic, image and motor are boundary charts; the paired acoustic fixture is one consumer, not a universal prerequisite. Code movement is evidence of its declared learning claim; actual useful conduct is judged on its output and subsequent use. |
 
 #### The usable local Athena priority (October 12)
 
@@ -109,20 +135,22 @@ all compatible whole supported fibres releases a source control through the exis
 preparation work and release law; otherwise the counted-information Ask/Hold remains. Its actual
 return supplies correction, including a falsified request, and supported cold material/carry/model
 restoration repeats a new actual consequence. All15 World controls and Gate pass at frozen v2
-against committedada938 CUDA baseline; independent source review/sealing precede acceptance.
-The remaining dependency is broader grain preimages and plural coupled material authority,
-then useful unfamiliar output and measured later-work reduction, with actual recorded/World
-composition still requiring its separate source/clock/differential join.
+against committedada938 CUDA baseline, with independent bounded acceptance. The World action owner
+uses this requested-consequence law for broader admitted requests and useful subsequent control;
+the native variation owner completes broader grain/material composition at its actual differential.
+The later coupled station return has its own accepted source/clock/current join, rather than
+remaining absent because this earlier receipt did not exercise it.
 
 The recorded pressure/World source and clock term now has a scoped receiving-only host
 consumer: two actual source ports, signed source-wave codec fibre, actual World/model return,
 blind acknowledgement, R correction, independent intake and a later requested consequence.
 Frozen v7/v8 source and native groups are independently accepted and indexed. This binding
-refuses active held contact variation; it does not carry World-state columns through the
-contact differential. The next coupled material/finite derivative and native resident section
-must consume the same actual codec, observer and canonical publication before they receive
-that grade. Later live packet and GPU source is outside this seal, and useful unfamiliar
-output or reduced later work still requires its own measured product read.
+refuses active held contact variation at that binding. The later
+[coupled station consumer](../../research/records/receipts/2026-10-14-coupled-world-station-return/README.md)
+and [native station consumer](../../research/records/receipts/2026-10-14-native-resident-station-final/README.md)
+already close their declared current/observer/publication relations. The native variation owner
+extends active recording/World compositions through the same actual codec and derivative; the
+application owner measures useful unfamiliar conduct and subsequent work.
 
 The existing h=G=1 lattice resident Word now has a separately accepted independent
 complete-region path: prepare all members, enqueue one block per Word on one Card,
@@ -375,8 +403,9 @@ at founding; consume exact limb composition and actual packet widths, rather tha
 or falling back to the host. Inclusive host/device parity remains required; legacy full-Word CUDA
 guards stay until their own consuming continuation law is joined.
 The live finite panel now passes the public native pressure/comparison/ContactCut/publication and later free-read consumer with exact per-tick CPU-reference parity on the GPU. Native raw units transport every column into its shared state mesh; runtime uncertainty makes the device unavailable. The combined411-source numerical groups, workspace/lints and unchanged-source77-doc partition pass, with both earlier failed receipts retained. This is the source-bound consuming bridge, not a default accuracy switch, whole primal-on-card or throughput grade; [the record](../../research/records/2026-10-13_THE_NATIVE_CONDITIONAL_COLUMN_OWNER_CONSUMES_ITS_DEVICE_REALIZATION.md) fixes its boundary.
-One native benchmark lane preserves measurement comparability. Independent commuting work may use
-the host and card's measured capacity; prior 8 GiB validation reservations are not a permanent cap.
+Serialize shared native benchmark timing and card/publication ownership to preserve comparability.
+Independent CPU checks use isolated targets and declared resources that fit active reservations;
+they need no extra sole-queue authorization. Prior 8 GiB reservations are not a permanent cap.
 Large exposure follows measured cost, correct release/persistence and workload-derived capacity,
 not a larger limit in response to a refusal. No alpha/beta date is inferred from these checkpoints.
 
@@ -462,7 +491,8 @@ The immediate order, recovered with Claude from the current acoustic and paired 
    and swept covector. The exact certified-passive fixture asserts gain movement and later
    whole-deposit perception; its printed stiffness reading is1→129/128. It does not isolate that
    gain's causal contribution or establish longer memory. C/D retain exact remainders. Pumped
-   gain rays remain held until certified growth is consumed; recover Floquet/reach owners alongside.
+   gain rays keep their growth guard. The ring material-response owner closes that hold by consuming
+   `FloquetBound::reach` at the actual proposed rate and testing the pumped successor's work/growth.
    [Scope and evidence](../../research/records/receipts/2026-10-12-resonator-gain-local-integration/README.md).
    The next actual cost field is existing N4 `joined_field(12)`, with an unpumped recorded source
    and unloaded receiver. It consumes element/receiving returns, not free-resonator adaptation,
@@ -473,7 +503,9 @@ The immediate order, recovered with Claude from the current acoustic and paired 
    receiving-map publication. Full Field is supplied externally; this is not physical identity,
    arbitrary packet authentication, full Constitution equality or an all-future quotient.
    [Scope and evidence](../../research/records/receipts/2026-10-12-recording-cold-local-integration/README.md).
-   Broader participating World/held variation and unsupported states remain refused.
+   This codec's unsupported World/held-variation states retain its refusal. The continuation and
+   native variation owners complete their actual state/jet codec and next-passage equality before
+   admitting those cases; separate accepted World/section paths remain usable.
 6. Measure one prepared paired utterance on this real path before a larger run: listening and learning
    time, exact retained/working bits and peak RSS. Initial offline learning and a declared reduced
    coordinate family keep their own scope; real-time learning needs its measured realization.
@@ -491,9 +523,10 @@ The integer kernel's split-aware variation/learning throughput is a separate con
 measured workload requires it. The other locus returns, dynamic interior elimination, moving charts,
 fluid medium and mathematical research proceed alongside under actual resource ownership. Their
 unfinished general scopes remain recorded, and they do not silently become prerequisites for the next
-usable capability. Listening/paired learning is the next capability to assess, not an already completed
-personal collaborator. The next organizational checkpoint is 06:30 UTC, with Claude's actual
-scope, results and measured expectation; it is not a run deadline.
+usable capability. Listening/paired learning is one capability to assess alongside the current
+driven native lifecycle; it is not a prerequisite for all text, image or motor work. The earlier
+06:30 UTC organizational checkpoint belonged to that dated campaign, not a continuing hold or run
+deadline. Current owners report their actual scope, results and measured next expectation.
 
 #### The library-first order (October 11)
 
@@ -1052,8 +1085,9 @@ tick is `hnn::propagation` (1,634) and `hnn::word` (3,327); the pair contact's m
 boundary adapter that reads it (the loaded port, the exterior chart, the exposure), and the local
 copy is deleted in the same commit. The commit updates the object's operator contract row and its
 atlas rows, and the Lean HNN file imports the object's Lean owner (`Objects/*`, `Holon/*`,
-`Holarchy/*`, `Geometry/Motion`). A new HNN noun that is not an object or a composition of them is
-refused before it is built. Parity (host against the exact law, card against host) is each step's
+`Holarchy/*`, `Geometry/Motion`). A new HNN role is derived as an object or composition, with the
+missing map or relation repaired at its consumer rather than rejected by terminology. Parity
+(host against the exact law, card against host) is each step's
 gate, beside its lane's own acceptance.
 
 | Step (lane) | Single owner | HNN code that becomes its use (deleted local copy) | Consumer equation at the join | Lessons it avoids |
@@ -1109,13 +1143,14 @@ resident card restore retain their respective owners/gates.
 
 #### U6. The text chart
 
-**U6's order from October 5** (Brandon, October 5: review the design for conservatism and
+**Historical U6 repair order from October 5** (Brandon, October 5: review the design for conservatism and
 contamination, then "proceed into your campaign immediately"; the lanes were agreed between Claude
 and Codex as peers in the mailbox, topic `responsibility-split`; restated in the elementary objects
 after Brandon's October 5 lens that the framework is "applied and frayed" in the code). This block
-replaces the September 30 block below as the current order, which stays as history.
+superseded the September 30 repair experiment. The current completion contract above governs the
+continuing library; this history does not prohibit continued prediction, action or learning.
 
-**The task is repair, not continuation** (Brandon, October 5, after the text loop (#363) released
+**That experiment's task was repair** (Brandon, October 5, after the text loop (#363) released
 invalid bytes: "the predicting next tokens is just not a good computational ontology"; the use-case
 is "repairing/decrypting information generally in order to produce codecs/generators about the
 information"). This restates generation as earlier curves had it: the progressive restriction of a
@@ -2435,16 +2470,26 @@ equation extraction (#146).
 | Step 8, F4, F5 | U3, U6 and their gates |
 | F0 | U2's memory experiment, U6 and its gate |
 
-## The gates (inherited verbatim)
+<a id="the-gates-inherited-verbatim"></a>
 
-[definition] The product and terrain gates of the forward plan of September 27, kept word for word:
-the U-items above consume them and change none, except F6's action law, which U3's second loop
-amended explicitly (F6 quotes the superseded text). Owners their receipts name that U0 retired
+## Scoped acceptance protocols
+
+[definition] The following dated product and terrain protocols preserve the forward plan's
+measurements, failures and held-out integrity. Their declared inputs and criteria govern claims
+made under that protocol; they are not immutable global prerequisites for every native release,
+backend or new useful task. Update active implementation dependencies when a later consumer closes
+them, without retrospectively changing a result or reopening a spent evaluation split.
+F6's action law was amended explicitly (F6 quotes the superseded text). Owners their receipts name that U0 retired
 (`LocalMixture`, `hnn_tokens`, F1's word family, `hnn::born`, `Mixture::switching`) are at commit
 `2d34b819`. Their receipts are in the records they cite and in
 the [construction record](../../research/records/2026-09-28_THE_REBUILDS_CONSTRUCTION_RECORD_STEPS_ZERO_TO_FIVE_THE_CAMPAIGNS_AND_THE_FORWARD_PLAN.md).
 
 ### F0. The predictor on unseen families (the release's gate; #73, #148)
+
+[historical scope] This heading names the September 27–28 text protocol's transfer gate, not a
+prohibition on all library release until that historical predictor passes. Contemporary native
+release has its actual source/health/causal/publication guards. Useful transfer still needs its own
+representative evidence; an unrelated F0 failure neither certifies nor cancels that evidence.
 
 [definition; agent-inferred; [audit and diagnosis](../../research/records/2026-09-28_THE_FORWARD_PLAN_STOPPED_AT_TRANSFER_THE_POPULATION_MEMORIZES_FAMILIES_AND_ITS_STANDING_IS_AN_INDEX.md)]
 
@@ -2812,6 +2857,13 @@ terms; this is not F4 acceptance.
 
 ### F5. Athena-0: the first product outcome (step 8; #148)
 
+[project-postulate] Athena's current goal is independent useful situated conduct through the
+unified library, including continued learning, perception and action. The retrospective text
+protocol below is one declared useful-output assessment, not the definition of every capability
+or a reason to keep the executing learner in tiny fixtures. Its spent split, blind judging,
+privacy and restart requirements remain intact. New task acceptance states the actual requested
+consequence, later use, continuation and measured resource envelope before exposure.
+
 [established-bounded; development only] The [F5 pinned diagnostic and gate](../../research/records/2026-09-27_F5_DEVELOPMENT_AND_BLIND_GATE.md)
 have a one-protocol atomic exterior checkpoint/replay fixture, a certified private native
 request path and a 32-request diagnostic pass: 24 provisional UTF-8 candidates, eight typed
@@ -2827,8 +2879,9 @@ restore, a memory-bounded single-file atomic native protocol join and truthful p
 remain open; the JSON/base64 fixture is not the large-state path. Freeze the law
 and pin a fresh untouched development split before F5's acceptance pass or evaluation.
 
-- **Definition.** A local interaction on this machine (one RTX 4080 SUPER of 16 GiB, 20 GB of RAM
-  admitted). It accepts a visible human request and its declared conversation context, and returns
+- **Definition.** A local interaction through the unified library on declared hardware and a
+  workload-derived resource budget (the original protocol admitted one RTX 4080 SUPER of 16 GiB
+  and 20 GB of RAM). It accepts a visible human request and its declared conversation context, and returns
   a relevant, grounded text response or a justified refusal, with a receipt.
 - **Built for it** (the lessons record's requirements):
   - one command vocabulary with human, JSON and JSONL views;
@@ -2982,9 +3035,13 @@ is not shown by F6 and stays owed (audited October 3, the batch item above).
   deadline.
 - **The evaluation partition.** F5 alone opens it, once, after every product gate has passed on
   development.
-- **Budgets.** Each full passage is projected before it runs, against ten minutes, 20 GB of host
-  memory and the card's 16 GiB. A failed projection admits a bounded probe, never a full-passage
-  claim.
+- **Budgets.** Project each passage from its measured units, complete setup/continuation/egress
+  and materialized memory on the actual apparatus. The old ten-minute/20 GB host/16 GiB card
+  envelope belongs to its declared experiment, not every future Athena task. Use justified CUDA
+  and authorized Colab capacity with matched numerical checks and setup-inclusive cost. Fix each
+  launched deadline once; a miss remains incomplete and changes the next workload or law rather
+  than raising that run's limit. A short calibration prepares a representative capability read;
+  it does not replace it or impose a permanent small-experiment ceiling.
 
 
 ## Rules of the rebuild
@@ -3013,21 +3070,26 @@ is not shown by F6 and stays owed (audited October 3, the batch item above).
   execution port only after the host reference exists, with parity per law.
 - **The hardware surfaces advance with the laws** (Brandon, September 25: "you should not have
   been neglecting the hardware surfaces"). The resident realization (step 5, `holonics-cuda`, and
-  later `holonics-apple`) is not scheduled after step 4: each campaign's laws land with their
-  device kernels and host parity checks, and an exposure runs resident. The host reference stays
+  later `holonics-apple`) is not scheduled after step 4: each campaign owns its consuming device
+  kernels and host parity checks alongside the law. Choose exposure placement from the actual
+  admitted workload and complete measured cost; a missing device join has an owner and completion
+  step, not indefinite postponement or an unmeasured fallback. The host reference stays
   the parity target; the measurement that took one core for hours (the lattice word's
   [record](../../research/records/2026-09-25_THE_CLASSICAL_LOSS_IS_THE_PERCEIVED_DIFFERENCE_AND_THE_DEPOSITION_REMAINDER_IS_A_REPRESENTATION_RESIDUAL.md), addendum) is the lesson.
-- **Lean first for new mathematics.** A new law lands with its Lean statement, or names its
-  obligation in #62.
+- **Formalize new mathematics with its consumer.** A new law lands with its Lean statement or
+  names its precise obligation in #62. Build and check a scoped native consumer when its actual
+  admissions are satisfied; do not wait for unrelated global completeness or curation. A formal
+  statement does not replace the executing mechanism or establish its useful outcome.
 - **Tests are written per law** as each owner is built: one fast test per stated law, plus one
   host/device parity check per kernel family. An inherited test stays only if it checks a stated
   law of its owner. The testing protocol (Brandon, September 25: "I wouldn't tolerate this"):
-  - a test proves its law on the smallest fixture that exhibits it; no test builds a campaign's
-    declared field;
-  - a test runs in well under a second in a debug build, and the whole `cargo test -p holonics`
-    stays within seconds; a test that needs longer is a measurement;
-  - measurements (bit curves, timings, real cuts) are notebook examples run once in release,
-    reported with their command and result as receipts, never gates;
+  - a unit control uses the smallest fixture that distinguishes its law; a consuming control
+    uses the actual state, clock, publication or resource extent needed to expose its failure;
+  - record test cost and project the necessary group. A subsecond unit-test target is not a
+    correctness rule or a reason to omit end-to-end, cold, atomicity or device controls;
+  - observational measurements (bit curves, timings, real cuts) carry their command, source,
+    workload and result. A declared capability or cost acceptance needs its actual measurement;
+    it does not turn every historical benchmark into a gate for unrelated changes;
   - a check that an optimization changes no value runs once on the real case as a receipt, and the
     suite keeps only its small-fixture law;
   - cost is a property of the representation: a law that is local and block-sparse is implemented
@@ -3035,10 +3097,10 @@ is not shown by F6 and stays owed (audited October 3, the batch item above).
 - **A development harness decides; the held-out pass confirms once** (Brandon, September 26: "the
   lean needs to consolidate, issue hygiene is also bad, handle the step 4 'behind its own pace'
   thing properly as well"; the rules are agent-inferred, [record](../../research/records/2026-09-26_STEP_FOURS_PACE_AND_THE_LIBRARY_CONSOLIDATING_WHILE_IT_GROWS.md)).
-  - Every predictive hypothesis (a letter family, a depth, a grain, a mixture component) is first
-    measured prequentially on the development cells with `hnn_landmark`. The full exposure, host
-    and card with its held-out pass, runs once per campaign at its end, and otherwise only when a
-    law changes the word itself.
+  - Measure predictive hypotheses first on declared development data through their actual
+    library consumer. `hnn_landmark` remains a reader for its own families, not a required substitute
+    for the native learner. Run representative exposure when the consuming source and cost plan
+    are ready; keep the held-out confirmation separate, unspent and once-only under its protocol.
   - Law gates are the laws' own tests: a worker runs the gates of CLAUDE.md for what it changed,
     lowest first; the primary integrates on those receipts and re-runs only the gates the
     integration itself changes.

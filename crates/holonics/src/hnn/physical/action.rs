@@ -9,16 +9,19 @@
 //! contact tangent. Neither the requested carrier, an old Word nor an earlier R snapshot
 //! is installed as resident retention.
 //!
-//! This is an exact identity-chart, fixed-frame, one-source/one-future consumer. It is
-//! not a general action-selection law: the informative probe below distinguishes the members of
-//! one declared inner family of receiving phase rows over a declared finite lattice of waves, and
-//! is not a certified partition of every retained source or World alternative, which still needs
-//! its own complete finite partition joined to the existing receiver::release.
+//! The native-only informative probe below uses an exact identity-chart, fixed-frame,
+//! one-source/one-future declaration. It distinguishes one retained receiving-phase family over
+//! a complete admitted finite lattice of waves. The World-model consumers additionally use the
+//! retained key/state fibres and their closed coupled return through the same native passage.
+//! The action owner extends admitted source/World alternatives by joining their complete finite
+//! partition to the existing receiver::release.
 //! Model preparation work and actual world-port work are distinct supplies. The world
 //! reflection replaces the nonloaded source storage after each native full tick, before
 //! the next tick, with boundary work equal to minus the actual World port work. The
-//! common Resident keeps the World state and clock. A held HNN-only contact differential
-//! is refused before this coupled future: its World tangent/finite certificate is owed.
+//! common Resident keeps the World state and clock. This ordinary binding refuses a held
+//! HNN-only differential that lacks the World tangent/finite certificate. The native variation
+//! owner supplies that missing World/source jet at the actual executed tick before lifting the
+//! refusal; separately admitted coupled station returns keep their existing consuming scope.
 //!
 //! [definition; agent-inferred, October 8] **The informative probe (`Ask`).** A probe is not a
 //! request: no carrier `y(0) + L u` is formed and no control fibre is sampled. The retained
@@ -47,13 +50,14 @@
 //! [`LeverageSeparation`], [`DecisionRule`] `Hold`/`Ask` at tolerance zero), which `Ask`s exactly
 //! when a candidate exists and `Hold`s, with its typed reason ([`ProbeHold`]), otherwise.
 //!
-//! [definition; agent-inferred, October 8] **What the probe does not claim.** The prediction is of
-//! the NATIVE readout only. The actual World's reflected return replaces the source storage after
-//! every native full tick and is not modelled, so the executed World face may fall outside every
-//! predicted block: [`PreparedPhysicalProbe::encounter`] reports that as a falsification of the
-//! native prediction ([`PhaseDiscrepancy`]) and never asserts containment. Leverage is a declared
-//! convention and not information; the blocks an image meets carry no probability; the declared
-//! family is an inner family of the phase rows and the truth is not claimed to lie in it.
+//! [definition; agent-inferred, October 8] **Native-only probe scope.** This leverage probe
+//! predicts its native readout family. The World's reflected return replaces source storage at
+//! each full tick; the native-only prediction omits that coupled return, so
+//! [`PreparedPhysicalProbe::encounter`] reports an outside-block outcome as
+//! [`PhaseDiscrepancy`]. Leverage is a declared convention, not a probability over the blocks,
+//! and truth membership in the declared inner family is an independent condition. World-model
+//! probing and requested-consequence consumers use `WorldModel` and its correlated coupled
+//! response instead; actual post-step World observations condition the next admitted decision.
 //!
 //! [definition; agent-inferred, October 8] **Consecutive encounters.** A SECOND `prepare_probe` or
 //! `prepare_action` after an
@@ -69,8 +73,9 @@
 //! Lesson 5 (an authored routine standing in for learning): the probe comes only from the retained
 //! family and the release law; no chaser or objective picks a wave. An infinite control fibre is
 //! never sampled: the admitted set is a declared finite lattice by work. A request is never
-//! substituted as a target (the probe forms none). World prediction is not claimed from the native
-//! passage. Lesson 3 (a located cause carried unrepaired): the soft-face mass cause is repaired
+//! substituted as a target (the probe forms none). Native-only leverage and World-model coupled
+//! prediction keep their own producing families and admissions. Lesson 3 (a located cause carried
+//! unrepaired): the soft-face mass cause is repaired
 //! in its owner (`hnn::constitution`) before this consumer. Lesson 9 (a refusal answered with a
 //! larger limit): the lattice capacity refuses; it never raises itself. Lesson 2 (one construction
 //! across modalities): nothing here reads a byte, a pixel or a sample; a class phase is a

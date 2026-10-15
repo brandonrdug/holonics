@@ -1,11 +1,16 @@
 # HNN and Athena: the common foundation and its consuming joins
 
-**Status, October 9:** the pause recorded below ended on October 8, when Brandon handed the lead to
-Claude; Epime coordinates and reviews. The order lives in [THE_REBUILD](THE_REBUILD.md), and the
-briefs of §7 are Claude's to take up or retire.
+**Disposition, October 15:** this is the dated foundation and source reconciliation, not a current
+execution freeze. Its October 4 pause ended October 8. [THE_REBUILD](THE_REBUILD.md) and
+[current construction](../../CONSTRUCTION_STATE.md) own active completion and accepted capability.
+Use the unified Rust library to build independent useful Athena; recover existing consumers before
+reviving a missing-join claim from this snapshot. Claude supplies active design input and the
+implementation owners complete the consuming lifecycle; §7's briefs are dependencies to update
+or retire, not an exclusive or indefinitely deferred work queue.
 
-**Date:** October 4, 2026 (morning source reconciliation). **Disposition:** local consolidation; Claude paused;
-no training, external issue mutation, push or merge. **Refs:** [#63](https://github.com/brandonrdug/holonics/issues/63),
+**Historical date/disposition:** October 4, 2026 morning source reconciliation, local consolidation
+with Claude paused and no training or publication in that task. Those task-local holds have ended;
+current work follows its current scope and resource plan. **Refs:** [#63](https://github.com/brandonrdug/holonics/issues/63),
 [#73](https://github.com/brandonrdug/holonics/issues/73), [#62](https://github.com/brandonrdug/holonics/issues/62),
 [#148](https://github.com/brandonrdug/holonics/issues/148).
 
