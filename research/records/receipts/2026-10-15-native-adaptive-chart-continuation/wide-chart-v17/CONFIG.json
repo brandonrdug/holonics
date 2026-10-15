@@ -1,0 +1,59 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "source": "$CANONICAL/.local/athena-integrated-native-01a130a8/wide-chart-v17/source",
+  "source_manifest_sha256": "38ae84b902d2e3d229c3cdd22247839e49b7bf62155cda871f0837c1cca83b9a",
+  "owned_paths": [
+    "crates/holonics/src/hnn/constitution.rs",
+    "crates/holonics/src/hnn/constitution/gram_frame_tests.rs"
+  ],
+  "target": "$CANONICAL/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target",
+  "threads": 2,
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "reservation_bytes": 4294967296,
+  "address_space_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "concurrency_admission": {
+    "including_own_bytes": 4294967296,
+    "actual_other_native_demand_bytes": 0,
+    "evidence": "own observer complete; sourcecapacity check/Gate fits own actual declared budgets when present; current available memory admitted"
+  },
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_PROFILE_RELEASE_DEBUG": "0",
+    "RUSTFLAGS": "--remap-path-prefix=$CANONICAL/.local/athena-integrated-native-01a130a8/extent-diagnostic-v4/source=extent-diagnostic-v4"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "gram_frame_tests",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "build",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--example",
+      "athena_precision_stream"
+    ]
+  ],
+  "projection": "Prior wideGram3controls+devbuild63094111560ns/2371096KiB, diagnosticdevbuild28594097832ns/1683276KiB. Fixed180s2threads/4GiB fornewhostcarrier4controls+devexample. Ownlearnedobserver1GiB can shareheadroom, no othernativecompile required.",
+  "scope": "host chart limbdecoder:5 focused controls including native normalreturn/cold savedwidecoefficients/narrow originalrounding parity, then devactualcallerbuild; original V16 test Option fixture compilefailure preserved"
+}

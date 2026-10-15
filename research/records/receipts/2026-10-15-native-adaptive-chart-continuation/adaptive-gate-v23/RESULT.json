@@ -1,0 +1,24 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "config_sha256": "0a17a3f3ca95f6e77e6c07eb008d673c20a364b59725dcde81dac4d3e042e7bf",
+  "source_manifest_sha256": "ea3e968cf2330fea3902fd4fb8cec9c529b141ba8347b6a607a134804cded55c",
+  "commands": [
+    {
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ],
+      "exit": 0,
+      "elapsed_ns": 87185084430
+    }
+  ],
+  "exit": 0,
+  "wall_ns": 87187256989,
+  "peak_child_resident_KiB": 1812648,
+  "source_unchanged": true,
+  "log_sha256": "d3711078d26dab278955e470e285e2466582a46833354ed1a4cfb497a3946c69",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "scope": "Fresh required workspace/alltargets/lints/all doctests on EXACT adaptive-coherent-v22 source; no device runtime or whole-library claim."
+}

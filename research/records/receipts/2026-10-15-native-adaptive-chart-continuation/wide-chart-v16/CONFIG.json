@@ -1,0 +1,59 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "source": "$CANONICAL/.local/athena-integrated-native-01a130a8/wide-chart-v16/source",
+  "source_manifest_sha256": "0cfc20efe321b2e52daeca2b3a1b435a65a93a98fd370b828098fd8a7634d7c8",
+  "owned_paths": [
+    "crates/holonics/src/hnn/constitution.rs",
+    "crates/holonics/src/hnn/constitution/gram_frame_tests.rs"
+  ],
+  "target": "$CANONICAL/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target",
+  "threads": 2,
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "reservation_bytes": 4294967296,
+  "address_space_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "concurrency_admission": {
+    "including_own_bytes": 5368709120,
+    "actual_other_native_demand_bytes": 1073741824,
+    "evidence": "capacityV2 terminal, ownobserver1GiB only; currentMemAvailable checkedbeforelaunch"
+  },
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_PROFILE_RELEASE_DEBUG": "0",
+    "RUSTFLAGS": "--remap-path-prefix=$CANONICAL/.local/athena-integrated-native-01a130a8/extent-diagnostic-v4/source=extent-diagnostic-v4"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "gram_frame_tests",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "build",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--example",
+      "athena_precision_stream"
+    ]
+  ],
+  "projection": "Prior wideGram3controls+devbuild63094111560ns/2371096KiB, diagnosticdevbuild28594097832ns/1683276KiB. Fixed180s2threads/4GiB fornewhostcarrier4controls+devexample. Ownlearnedobserver1GiB can shareheadroom, no othernativecompile required.",
+  "scope": "host normal-chart exact retained integer decoder after measured1082 carried_to i128 overflow;4focused exactcommonD/signedties/widenedcoefficient/normalreturn+cold controls then devcallerbuild, same rule/target/resources"
+}

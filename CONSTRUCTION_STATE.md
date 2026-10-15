@@ -1188,3 +1188,5 @@ Separate public two-return observation is Held then1111, bytes[]/residue1111/ung
 with two actual publications; no wholeUTF8/useful/predictive-improvement or publication-
 causality grade. See [the record](research/records/2026-10-15_THE_OUTPUT_PREFIX_AND_ACTUAL_SCORE_READ_ONE_RECEIVING_LAW.md)
 and [canonical association](research/records/receipts/2026-10-15-conditional-read-canonical-integration/README.md).
+
+Native adaptive chart and charging-only contact are accepted at the exact fifteen-path ea3e968c projection, with affected consumers, identical-source Gate77 and restored publication2049. Coarsening changes the executed chart and can change future learning; full-material continuation is explicit identity retention. Eight optional CUDA paths and newer live capacity/stack/caller work remain outside this seal. [Receipt](research/records/receipts/2026-10-15-native-adaptive-chart-continuation/README.md).

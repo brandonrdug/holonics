@@ -1,0 +1,35 @@
+{
+  "independent_acceptance": "Exact native source, focused consumers, same-source Gate and one restored publication accepted by independent read-only review; root dispatched bounded integration.",
+  "source_inventory_files": 1970,
+  "inventory_is_compile_input_count": false,
+  "source_manifest_sha256": "ea3e968cf2330fea3902fd4fb8cec9c529b141ba8347b6a607a134804cded55c",
+  "native_paths": 15,
+  "excluded_optional_CUDA_paths": 8,
+  "focused_groups": {
+    "chart": 8,
+    "consolidation": 17,
+    "reference_consolidation": 11,
+    "integrated_lifecycle": 1,
+    "realized_local_gram": 2
+  },
+  "caller_build_passed": true,
+  "same_source_workspace_alltargets_lints_doctests": 77,
+  "failed_receipts_retained": [
+    "wide-chart-v16 compile refusal",
+    "adaptive-coherent-v20 failed consolidation expectations",
+    "adaptive-coherent-v21 compiler refusal"
+  ],
+  "numerical_scope": "Exact BigInt normal/input coordinates, independent signed residual certificate, finite declared grid search from one certified point and actual receiver target. Coarsening changes the executed chart and may change material and future learning; it is not a lossless same-operator codec. Both signed Gram and map carries remain in the independent balance.",
+  "contact_scope": "Actual original C/K states and RHS, state/wave split and native solve defects, nonnegative heat; charging-only positive-part credit per complete native tick, original observed-family sample and once-only atomic publication. Same-atom chunk invariance only.",
+  "continuation_scope": "Full material identity retention with existing native carry-out/source/receiver/ledger guards and unchanged original staged-comparison lineage; no quotient, fold or invented teacher.",
+  "exclusions": [
+    "whole current-live union",
+    "new whole-library baseline",
+    "eight optional CUDA source changes or GPU runtime/performance/default adoption",
+    "capacity or physical mode birth",
+    "useful output",
+    "arbitrary future learning equality",
+    "generic feedback derivative or #62 theorem"
+  ],
+  "new_integrator_validation_runs": false
+}

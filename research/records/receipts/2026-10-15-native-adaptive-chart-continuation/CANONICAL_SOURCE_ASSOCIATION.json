@@ -1,0 +1,122 @@
+{
+  "head": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "exact_differences": {
+    "crates/holonics-cuda/build.rs": {
+      "head_git_blob": "f816e92fd90760cf4f01ec47206fd25f9e365da0",
+      "frozen_git_blob": "3e937ad4497a3f7c994de25608e03b94a4e66926",
+      "frozen_sha256": "e26f1424529d7e97745f9fd8c54e44255cd9a61c1c018a5bb95f6b425f2c3132"
+    },
+    "crates/holonics-cuda/examples/athena_precision_stream_cuda.rs": {
+      "head_git_blob": null,
+      "frozen_git_blob": "3ae783cce9dfb357366ea235f6698673a2cf6b51",
+      "frozen_sha256": "5ef26125e1e81a8b9fe27d65ca8be2b8659ec1975e79bd09f203b9adfefbf31a"
+    },
+    "crates/holonics-cuda/kernels/hnn.cu": {
+      "head_git_blob": "5444e771de131f9805de109dec2b7c129c17207b",
+      "frozen_git_blob": "68787347bf18148106fbac8dd2d123e7643a0ee5",
+      "frozen_sha256": "5a17eb4ff242a769d9593d01aad8abdedcc2ee9bff64d437f2ea45f55b7d78f0"
+    },
+    "crates/holonics-cuda/kernels/learner_gram.cuh": {
+      "head_git_blob": null,
+      "frozen_git_blob": "d628d900bbbec6b8afcaaf28b36b14f149efebeb",
+      "frozen_sha256": "e34d8900057ce5232e9a2e80104d848c0942c04dda3510f6e549a6ed23422ef8"
+    },
+    "crates/holonics-cuda/src/hnn/learner.rs": {
+      "head_git_blob": null,
+      "frozen_git_blob": "04b4bb76301c93d4c647c6e28fac4eb855be54e9",
+      "frozen_sha256": "f6d7dce60c07e673f5a6be4d76e0fd38253524d6885cac51f3ec39250311e70a"
+    },
+    "crates/holonics-cuda/src/hnn/learner/tests.rs": {
+      "head_git_blob": null,
+      "frozen_git_blob": "49d1133c03fe15536c02b76cd3898e98f5d65c31",
+      "frozen_sha256": "45030cd2858de46e8c0a2a407cc39d3d53683310b25e728356e4e62752918de7"
+    },
+    "crates/holonics-cuda/src/hnn/mod.rs": {
+      "head_git_blob": "4728aed60366951c1171bf2c6336e5fb26ad76d4",
+      "frozen_git_blob": "16655a432417ce25dc6e0284d2654c9a8420205f",
+      "frozen_sha256": "8a76eb03d46b77288aeb1fd9b2900790662836f7283c2c18685860353459bb77"
+    },
+    "crates/holonics-cuda/src/hnn/port_tests.rs": {
+      "head_git_blob": "631fe76f3dc3b8ae10c744f2d7e814fecb7bfcfb",
+      "frozen_git_blob": "e128b567710c96ad17c943fdfda35304fb99fc83",
+      "frozen_sha256": "55b15e94bb05c85b697a30fb8a1fd6a080d3ea42d8b02ad11861cb31400ce15c"
+    },
+    "crates/holonics/examples/athena_precision_stream.rs": {
+      "head_git_blob": "70b9b6b53f006408b2e2cfd361bf44979f41fd9b",
+      "frozen_git_blob": "f6bd640a8c90e89b162c195f2cd4bd49f1dfa37f",
+      "frozen_sha256": "eb47cb5fe0292127d328116adee47500edc7cb24af5c0348aae00f7a414d3b11"
+    },
+    "crates/holonics/examples/athena_precision_stream/field.rs": {
+      "head_git_blob": null,
+      "frozen_git_blob": "a5b46466691aacdcf054341ebc224ca9b59242bf",
+      "frozen_sha256": "4979174228def6c3d89673bb8a3cb435529f2e893d8eb8d719ffc4568d549a30"
+    },
+    "crates/holonics/src/hnn/constitution.rs": {
+      "head_git_blob": "7307b2c162cc7acb68f6b8db6a870d945d04a856",
+      "frozen_git_blob": "95307a935fba916dc4029d16496e8fba9606bed6",
+      "frozen_sha256": "338bce6f6089a2e3d09fb816f8d705c763f24bad6e83298598d00e9744fde0ad"
+    },
+    "crates/holonics/src/hnn/constitution/chart_precision.rs": {
+      "head_git_blob": null,
+      "frozen_git_blob": "97a61bc06db2bfcdb8608a5e64acc8699de1ec79",
+      "frozen_sha256": "41a28524001afe55bbef44a280a00f9d59c2c91bc9ceb3f1f835c9ab81d0db28"
+    },
+    "crates/holonics/src/hnn/constitution/consolidation.rs": {
+      "head_git_blob": "632a8849443ab2e88cef6565b7a1f55e4caedb82",
+      "frozen_git_blob": "57deff03251d5c1f6ff7ecaec6674c054aaa247a",
+      "frozen_sha256": "05fbe216abf120db8d710c99100ef8449507516b770a110662480cf428b3d8ac"
+    },
+    "crates/holonics/src/hnn/constitution/consolidation/contact_interval.rs": {
+      "head_git_blob": null,
+      "frozen_git_blob": "9483d7fff4d13fd9e7a47f223a736db43ad140c7",
+      "frozen_sha256": "c289f74b62b2ca667bdcc6bcd68b9ad424fa899a8d5e6959ef71e6b15eeeafe8"
+    },
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs": {
+      "head_git_blob": "b5677d478931bf02eabb81f761424135ccee086e",
+      "frozen_git_blob": "fa0211d3ab4dc93f5f6b7136538a7747f59ddcfe",
+      "frozen_sha256": "1f80264b67052c8729ed71c1c94dfdd38b81c74c8b3eea7486c15ddb074eab1f"
+    },
+    "crates/holonics/src/hnn/constitution/gram_frame_tests.rs": {
+      "head_git_blob": null,
+      "frozen_git_blob": "ba7d0a52b665ef0aed9a0581b55a0aa7308b014f",
+      "frozen_sha256": "d7fa08eff743203acddf9ae905cf5e422fd643e9a90358817a9ff89978c6362d"
+    },
+    "crates/holonics/src/hnn/constitution/response.rs": {
+      "head_git_blob": "ff4ad71b76314748adb49c0b1608ad2bff3442ee",
+      "frozen_git_blob": "ca3794091a4bb8e78a529bafeb4047160731c8b8",
+      "frozen_sha256": "b56d24e82104cbd30fec997d58dffef9d40a013ca04eb5278b6e438f1cd7a06d"
+    },
+    "crates/holonics/src/hnn/constitution/response/realization.rs": {
+      "head_git_blob": null,
+      "frozen_git_blob": "c8ac9e83441ce53be3993161975805f55a0ff841",
+      "frozen_sha256": "60ebc865d635fa6a57e29fccddee8955755687b26e8f1777a4ff1fad37281214"
+    },
+    "crates/holonics/src/hnn/reference.rs": {
+      "head_git_blob": "62bfacead6e100838acfd9e595271fe57240d52a",
+      "frozen_git_blob": "5e5ec7b79c42dcf7e05947daeed99088ddbfdc39",
+      "frozen_sha256": "3b6de2f2091035c4700a2adc8cd3402fbf5b2132d60b252f1a01bad211cccac5"
+    },
+    "crates/holonics/src/hnn/reference/aeon_continuation.rs": {
+      "head_git_blob": null,
+      "frozen_git_blob": "41cfd348dbf1ef1e07b3ee9fb19a8ecf25e2a821",
+      "frozen_sha256": "d0cd6d5b09b058fdbbecb1e98275bfad1a42edebc7904713559c89356f1e24b0"
+    },
+    "crates/holonics/src/hnn/reference/consolidation.rs": {
+      "head_git_blob": "8bfbd25a8f9dc3699b24e6ca41c86764ee3f4d25",
+      "frozen_git_blob": "9d43660b8654b559f089fd42926e3895bcf99338",
+      "frozen_sha256": "8e9d9b59c1bc3d6fb40dce88b3c0b8ce698716fe86cadbf36b8bf415aadb4d21"
+    },
+    "crates/holonics/src/hnn/reference/local_response.rs": {
+      "head_git_blob": "59d975b1299e8569166fb9ba661a8345fdf5ece9",
+      "frozen_git_blob": "0e255cfe89c2f2609b67bdff7b1bb3c0872ede0f",
+      "frozen_sha256": "0ce18a3e9a2e08b1f8ffdfd075a177d5654f385bff2c5ec49c62f7f63ef70f8e"
+    },
+    "crates/holonics/tests/integrated_learning_lifecycle.rs": {
+      "head_git_blob": null,
+      "frozen_git_blob": "4095b0a100e00ee585b84c4124afeb5f20a78a45",
+      "frozen_sha256": "3b86a65d6378db151338ea70f9547bd8bcc27a17b4ce7811fa5619ede18394f7"
+    }
+  },
+  "patch_sha256": "214716eea48c0f74f6b0eedd6b62021af2bd0536b9e00e7346bc8de6e6b6becd",
+  "note": "all inherited dependencies included; current living capacity/stack/caller formatting deltas excluded"
+}

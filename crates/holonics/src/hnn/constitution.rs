@@ -1230,8 +1230,8 @@ fn ceil_log2(x: u128) -> u32 {
     }
 }
 
-/// The widest shift a residual's coordinates take: `2^(L_s + e_H)` with its sign and one more bit
-/// of headroom stays inside the `i128` carrier.
+/// The existing finite prior-grid scope, retained for prior movement and its saved-state guard.
+/// Host Gram/chart/residual integer decoders are not bounded by this primitive-frame constant.
 pub(crate) const RESIDUAL_SHIFT: u32 = 125;
 
 /// [definition; agent-inferred] **The chart rule of a normal law's locus** (the lattice word; Lean
@@ -1275,11 +1275,14 @@ pub(crate) const RESIDUAL_SHIFT: u32 = 125;
 /// Every certificate is computed exactly, so a refinement the lattice does not carry restarts cold
 /// and, short of `δ_ℓ` within the rule's count, is refused
 /// ([`ExactLinearError::InverseCertificateFailure`]); no chart above `δ_ℓ` is released. The Gram's
-/// own norm is read at each deposit, as the clock's Elias-gamma length is: the lattice refines as
-/// the Gram grows, and a deposit never coarsens it (a coarser chart is a finer one's lattice point).
-/// [agent-inferred, October 11] A forgetting of confidence re-reads the norm after the Gram shrank,
-/// and its rebuilt chart takes the rule's lattice for that norm, which may be coarser
-/// ([`SolvedChart::reduced`]). Brandon may override the rule.
+/// own norm is read at each deposit, as the clock's Elias-gamma length is. [agent-inferred,
+/// October 15] The formula is a sufficient search horizon, not a retained precision requirement.
+/// Actual preparation starts on the current grid, refines after failed certificates, then tests
+/// directly rounded coarser grids against the SAME actual Gram and target. Every accepted codec
+/// change reports `X_fine = X_coarse + Delta_X`; the executed normal step uses the new chart and
+/// reports its own prox/read residual. This is a declared numerical policy, not equality of
+/// arbitrary future learning. Confidence forgetting separately changes the actual Gram
+/// ([`SolvedChart::reduced`]); a numerical coarsening does not perform that material action.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ChartRule {
     lattice: Lattice,
@@ -1369,8 +1372,10 @@ impl ChartRule {
 /// left residual `δ = ‖1 − X̂H‖∞`, computed exactly. The Gram is its prior `2^k I` off its
 /// **support** (the rows where a deposit moved it: `H = 2^k I + Σ w f fᵀ` moves only rows some
 /// feature reached), and the chart is `2^(−k) I` there, exact on its lattice (`L_s ≥ k`); the chart
-/// is carried on the support as integer coordinates (`i128`, with the carrier refused past it), and
-/// every product it takes is an integer product. The founding chart is exact: `H_0 = 2^k I`,
+/// is carried on the support as exact host integer coordinates with their dyadic decoder and
+/// counted reduced-ratio bits. A wide coordinate composes integer limbs; it does not widen the
+/// physical `ChartWords` primitive or change the chart's decoded matrix. Every product is exact.
+/// The founding chart is exact: `H_0 = 2^k I`,
 /// `X̂ = 2^(−k) I`, `δ = 0` ([`SolvedChart::founded`]; `k = 0` is [`SolvedChart::identity`], every
 /// law's but a receiving map's declared otherwise, `ReceiverDeclaration::receiving_prior`, and a
 /// located prior's chart re-founded at each moved `k`, [`SolvedChart::moved`]).
@@ -1409,21 +1414,27 @@ pub struct SolvedChart {
     /// The Gram's support `S`, ascending; off it the chart is `2^(−k) I`.
     support: Vec<usize>,
     /// The chart on `S × S` as integer coordinates at `2^(−L_s)`, row-major and symmetric.
-    block: Vec<i128>,
+    block: Vec<BigInt>,
     /// `δ = ‖1 − X̂H‖∞`, exact.
     certificate: Rat,
 }
 
-/// What one deposit's refinement of a chart read: the warm start's certificate (`None` when it left
-/// the `i128` carrier), the refinements taken, whether it restarted from the scaled identity, and the
-/// bits of the certified residual `1 − X̂H'` (its nonzero entries, reduced).
+/// What one deposit's refinement of a chart read: the warm start's certificate, the refinements
+/// taken, whether it restarted from the scaled identity, the reduced certified residual's bits,
+/// and the certification/refinement integer workspace (including their simultaneous old/new
+/// arrays). A missing certificate denotes an invalid operand extent, not a wide host product.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Refinement {
     warm: Option<Rat>,
     refinements: u32,
     cold: bool,
     residual_bits: u64,
+    residual_workspace_bits: u64,
+    precision: ChartPrecisionReading,
 }
+
+mod chart_precision;
+pub use chart_precision::ChartPrecisionReading;
 
 /// A carried Gram read on its support (the rows that leave its prior `2^k I`): the support, the
 /// finest dyadic exponent `e_H` of its entries there, their integer coordinates at `2^(−e_H)`
@@ -1431,14 +1442,15 @@ struct Refinement {
 struct GramBlock {
     support: Vec<usize>,
     exponent: u32,
-    coordinates: Vec<i128>,
+    coordinates: Vec<BigInt>,
     norm: u32,
 }
 
 impl GramBlock {
     /// Read a carried Gram (every entry on a dyadic lattice) against its prior's diagonal `prior`,
-    /// refusing a coordinate past `i128` and an entry off every dyadic lattice (a Gram that is not
-    /// carried has no chart).
+    /// refusing an entry off every dyadic lattice (a Gram that is not carried has no chart).
+    /// These are host input coordinates. A fine
+    /// common denominator changes their representation, without changing the decoded Gram.
     fn of(gram: &[Vec<Rat>], prior: &Rat) -> Result<Self, HnnError> {
         let support: Vec<usize> = (0..gram.len())
             .filter(|&i| {
@@ -1458,28 +1470,31 @@ impl GramBlock {
                 if denominator.bits() != twos + 1 {
                     return Err(ExactLinearError::InverseCertificateFailure.into());
                 }
-                exponent = exponent.max(twos as u32);
+                exponent = exponent.max(
+                    u32::try_from(twos).map_err(|_| ExactLinearError::ExtentOverflow)?,
+                );
             }
         }
-        let overflow = || HnnError::from(ExactLinearError::ExtentOverflow);
         let mut coordinates = Vec::with_capacity(s * s);
-        let mut widest = 1u128 << exponent;
+        let mut widest = BigInt::one() << exponent as usize;
         for &i in &support {
-            let mut row = 0u128;
+            let mut row = BigInt::zero();
             for &j in &support {
                 let value = &gram[i][j];
                 let twos = value.denom().trailing_zeros().unwrap_or(0) as u32;
-                let coordinate = (value.numer() << (exponent - twos) as usize)
-                    .to_i128()
-                    .ok_or_else(overflow)?;
-                row = row
-                    .checked_add(coordinate.unsigned_abs())
-                    .ok_or_else(overflow)?;
+                let coordinate = value.numer() << (exponent - twos) as usize;
+                row += coordinate.abs();
                 coordinates.push(coordinate);
             }
             widest = widest.max(row);
         }
-        let norm = ceil_log2(widest).saturating_sub(exponent);
+        let ceiling = if widest <= BigInt::one() {
+            0
+        } else {
+            u32::try_from((&widest - BigInt::one()).bits())
+                .map_err(|_| ExactLinearError::ExtentOverflow)?
+        };
+        let norm = ceiling.saturating_sub(exponent);
         Ok(Self {
             support,
             exponent,
@@ -1535,30 +1550,50 @@ impl ProductRow {
         ProductRow::Wide(sums)
     }
 
-    /// Entry `j` with `offset − entry` taken, in the `i128` carrier or `None`.
-    fn subtracted_from(&self, j: usize, offset: i128) -> Option<i128> {
-        match self {
-            ProductRow::Narrow(sums) => offset.checked_sub(sums[j]),
-            ProductRow::Wide(sums) => (BigInt::from(offset) - &sums[j]).to_i128(),
+    /// The same product for host residual coordinates. Use the primitive path where its inputs
+    /// fit, otherwise form the exact integer row before any rounding or retained-carrier check.
+    fn of_wide(row: &[BigInt], matrix: &[BigInt], s: usize) -> Self {
+        if let (Some(left), Some(right)) = (
+            row.iter().map(BigInt::to_i128).collect::<Option<Vec<_>>>(),
+            matrix.iter().map(BigInt::to_i128).collect::<Option<Vec<_>>>(),
+        ) {
+            return Self::of(&left, &right, s);
         }
+        let mut sums = vec![BigInt::zero(); s];
+        for (k, left) in row.iter().enumerate() {
+            if left.is_zero() {
+                continue;
+            }
+            for (sum, right) in sums.iter_mut().zip(&matrix[k * s..(k + 1) * s]) {
+                if !right.is_zero() {
+                    *sum += left * right;
+                }
+            }
+        }
+        Self::Wide(sums)
     }
 
-    /// Entry `j` at the nearest point of `2^(−k)` coarser, ties upward, in the `i128` carrier or
-    /// `None`.
-    fn nearest(&self, j: usize, k: u32) -> Option<i128> {
+    /// Entry `j` at the nearest point of `2^(−k)` coarser, ties upward, with its exact host decoder.
+    fn nearest(&self, j: usize, k: u32) -> BigInt {
         match self {
-            ProductRow::Narrow(sums) => nearest_shift(sums[j], k),
-            ProductRow::Wide(sums) => nearest_shift_wide(&sums[j], k).to_i128(),
+            ProductRow::Narrow(sums) => nearest_shift_wide(&BigInt::from(sums[j]), k),
+            ProductRow::Wide(sums) => nearest_shift_wide(&sums[j], k),
         }
     }
 }
 
 /// `x·2^(−k)` at its nearest integer, ties upward (Lean `quot` at a coordinate).
+#[cfg(test)]
 fn nearest_shift(x: i128, k: u32) -> Option<i128> {
     if k == 0 {
         return Some(x);
     }
-    x.checked_add(1i128 << (k - 1)).map(|y| y >> k)
+    if k < 127
+        && let Some(sum) = x.checked_add(1i128 << (k - 1))
+    {
+        return Some(sum >> k);
+    }
+    nearest_shift_wide(&BigInt::from(x), k).to_i128()
 }
 
 /// `x·2^(−k)` at its nearest integer, ties upward, in bounded-bit integers.
@@ -1581,49 +1616,82 @@ fn nearest_quotient(numerator: &BigInt, denominator: &BigInt) -> BigInt {
 }
 
 /// A symmetric `s × s` block from its upper-triangle rows (row `i` holds columns `i..s`).
-fn mirrored(s: usize, upper: Vec<Vec<i128>>) -> Vec<i128> {
-    let mut block = vec![0i128; s * s];
+fn mirrored(s: usize, upper: Vec<Vec<BigInt>>) -> Vec<BigInt> {
+    let mut block = vec![BigInt::zero(); s * s];
     for (i, row) in upper.into_iter().enumerate() {
         for (offset, value) in row.into_iter().enumerate() {
             let j = i + offset;
-            block[i * s + j] = value;
+            block[i * s + j] = value.clone();
             block[j * s + i] = value;
         }
     }
     block
 }
 
-/// **The certified residual** of a chart block `X` (at `2^(−L_s)`) against a Gram block `H` (at
-/// `2^(−e_H)`): `P = 2^(L_s + e_H)(1 − XH)` exactly, with `δ = max_i Σ_j |P_ij| · 2^(−L_s − e_H)`
-/// (Lean `rowNorm`). Each row reads only the shared blocks and writes only its own: the rows run
-/// together. `None` when an entry leaves the `i128` carrier.
-fn certified(block: &[i128], gram: &[i128], s: usize, shift: u32) -> Option<(Vec<i128>, Rat)> {
-    let one = 1i128 << shift;
-    let rows: Vec<Option<(Vec<i128>, u128)>> = (0..s)
+/// Signed integer payload bits (including zero and sign); allocation headers are separate.
+fn integer_payload_bits(value: &BigInt) -> u64 {
+    value.bits().max(1) + 1
+}
+
+/// **The certified residual** of a retained chart `Q / 2^L` against the host Gram `G / 2^e`:
+/// `P = 2^(L+e) I - QG`, `delta = max_i sum_j |P_ij| / 2^(L+e)` exactly. The common exponent is
+/// an input decoder, not a retained coefficient width. Products, sums and residuals therefore use
+/// exact host integers, as do retained host coefficients with the same dyadic decoder. Parallel rows
+/// read shared operands and write disjoint residuals. Shape disagreement returns `None`.
+///
+/// The last result is a conservative simultaneous integer-payload workspace bound from the ACTUAL
+/// operand bit widths: input Gram/chart, common power, all residuals and parallel row product,
+/// accumulation, subtraction and absolute-sum temporaries. It is not heap/RSS or warm-start cost.
+fn certified(
+    block: &[BigInt],
+    gram: &[BigInt],
+    s: usize,
+    shift: u32,
+) -> Option<(Vec<BigInt>, Rat, u64)> {
+    let extent = s.checked_mul(s)?;
+    if block.len() != extent || gram.len() != extent {
+        return None;
+    }
+    let one = BigInt::one() << shift as usize;
+    let rows: Vec<(Vec<BigInt>, BigInt)> = (0..s)
         .into_par_iter()
         .map(|i| {
-            let product = ProductRow::of(&block[i * s..(i + 1) * s], gram, s);
             let mut row = Vec::with_capacity(s);
-            let mut sum = 0u128;
+            let mut sum = BigInt::zero();
             for j in 0..s {
-                let value = product.subtracted_from(j, if i == j { one } else { 0 })?;
-                sum = sum.checked_add(value.unsigned_abs())?;
+                let mut product = BigInt::zero();
+                for k in 0..s {
+                    let q = &block[i * s + k];
+                    if !q.is_zero() && !gram[k * s + j].is_zero() {
+                        product += &gram[k * s + j] * q;
+                    }
+                }
+                let value = if i == j { &one - product } else { -product };
+                sum += value.abs();
                 row.push(value);
             }
-            Some((row, sum))
+            (row, sum)
         })
         .collect();
-    let mut residual = Vec::with_capacity(s * s);
-    let mut widest = 0u128;
-    for row in rows {
-        let (row, sum) = row?;
+    let mut residual = Vec::with_capacity(extent);
+    let mut widest = BigInt::zero();
+    for (row, sum) in rows {
         widest = widest.max(sum);
         residual.extend(row);
     }
-    Some((
-        residual,
-        Rat::new(BigInt::from(widest), BigInt::one() << shift as usize),
-    ))
+    let q_bits = block.iter().map(integer_payload_bits).max().unwrap_or(2);
+    let g_bits = gram.iter().map(integer_payload_bits).max().unwrap_or(2);
+    let add_bits = u64::from(ceil_log2(s as u128));
+    let product_bits = q_bits + g_bits + add_bits + 1;
+    let residual_width = product_bits.max(u64::from(shift) + 2) + 1;
+    let row_sum_bits = residual_width + add_bits + 1;
+    let inputs: u64 = gram.iter().map(integer_payload_bits).sum::<u64>()
+        + block.iter().map(integer_payload_bits).sum::<u64>()
+        + integer_payload_bits(&one);
+    let workspace = inputs + extent as u64 * residual_width
+        + s as u64 * (4 * product_bits + 3 * residual_width + 3 * row_sum_bits)
+        + 2 * row_sum_bits;
+    Some((residual, Rat::new(widest, one), workspace))
 }
 
 /// **One rounded Newton–Schulz refinement, left form** (Lean `nsStep`, `newton_schulz_left`,
@@ -1631,28 +1699,42 @@ fn certified(block: &[i128], gram: &[i128], s: usize, shift: u32) -> Option<(Vec
 /// the certified residual `P·2^(−L_s−e_H)` read at the chart's lattice. `X + RX = (2 − XH)X` is
 /// symmetric for a symmetric `X` and `H`, so the upper triangle is formed and mirrored; `R̃X` is not,
 /// and the mirror carries the residual's rounding transposed (`ChartRule`, "Why the lattice"). The
-/// rows run together. `None` when an entry leaves the `i128` carrier.
+/// rows run together. `None` on an incomplete matrix extent.
 fn refined(
-    block: &[i128],
-    residual: &[i128],
+    block: &[BigInt],
+    residual: &[BigInt],
     s: usize,
     gram_exponent: u32,
     exponent: u32,
-) -> Option<Vec<i128>> {
-    let rounded: Vec<i128> = residual
+) -> Option<(Vec<BigInt>, u64)> {
+    if block.len() != s.checked_mul(s)? || residual.len() != block.len() {
+        return None;
+    }
+    let rounded: Vec<BigInt> = residual
         .iter()
-        .map(|&p| nearest_shift(p, gram_exponent))
-        .collect::<Option<_>>()?;
-    let upper: Vec<Option<Vec<i128>>> = (0..s)
+        .map(|p| nearest_shift_wide(p, gram_exponent))
+        .collect();
+    let upper: Vec<Vec<BigInt>> = (0..s)
         .into_par_iter()
         .map(|i| {
-            let product = ProductRow::of(&rounded[i * s..(i + 1) * s], block, s);
+            let product = ProductRow::of_wide(&rounded[i * s..(i + 1) * s], block, s);
             (i..s)
-                .map(|j| block[i * s + j].checked_add(product.nearest(j, exponent)?))
+                .map(|j| &block[i * s + j] + product.nearest(j, exponent))
                 .collect()
         })
         .collect();
-    Some(mirrored(s, upper.into_iter().collect::<Option<_>>()?))
+    let q_bits = block.iter().map(integer_payload_bits).max().unwrap_or(2);
+    let r_bits = rounded.iter().map(integer_payload_bits).max().unwrap_or(2);
+    let product_bits = q_bits + r_bits + u64::from(ceil_log2(s as u128)) + 1;
+    let inputs = residual.iter().chain(&rounded).map(integer_payload_bits).sum::<u64>()
+        + block.iter().map(integer_payload_bits).sum::<u64>();
+    // Include the optional narrow-input copy, both mirrored/output blocks, every parallel product
+    // row and the unreduced product/accumulator/rounding/quotient/addition temporaries.
+    let output_bits = q_bits.max(product_bits) + 1;
+    let workspace = inputs + block.len() as u64 * (2 * output_bits + product_bits)
+        + (s as u64 + 1) * block.len() as u64 * 129
+        + s as u64 * (7 * product_bits + 2 * u64::from(exponent) + 4);
+    Some((mirrored(s, upper), workspace))
 }
 
 /// **The warm start's rank-one steps** at the chart's lattice (Sherman–Morrison): for each return
@@ -1661,12 +1743,11 @@ fn refined(
 /// A step whose denominator is not positive is skipped (the certificate then decides). The rows of
 /// each step run together.
 fn corrected(
-    mut block: Vec<i128>,
+    mut block: Vec<BigInt>,
     s: usize,
     exponent: u32,
     features: &[(&Rat, Vec<BigInt>)],
-) -> Result<Vec<i128>, HnnError> {
-    let overflow = || HnnError::from(ExactLinearError::ExtentOverflow);
+) -> Result<Vec<BigInt>, HnnError> {
     let shift = exponent as usize;
     for (weight, feature) in features {
         let reach: Vec<BigInt> = (0..s)
@@ -1674,8 +1755,8 @@ fn corrected(
             .map(|i| {
                 let mut sum = BigInt::zero();
                 for (k, value) in feature.iter().enumerate() {
-                    let c = block[i * s + k];
-                    if c != 0 && !value.is_zero() {
+                    let c = &block[i * s + k];
+                    if !c.is_zero() && !value.is_zero() {
                         sum += value * c;
                     }
                 }
@@ -1692,42 +1773,40 @@ fn corrected(
             .map(|v| (weight.numer() * v) << shift)
             .collect();
         let current = &block;
-        let upper: Vec<Result<Vec<i128>, HnnError>> = (0..s)
+        let upper: Vec<Vec<BigInt>> = (0..s)
             .into_par_iter()
             .map(|i| {
                 (i..s)
                     .map(|j| {
-                        let step = nearest_quotient(&(&scaled[i] * &reach[j]), &denominator)
-                            .to_i128()
-                            .ok_or_else(overflow)?;
-                        current[i * s + j].checked_sub(step).ok_or_else(overflow)
+                        let step = nearest_quotient(&(&scaled[i] * &reach[j]), &denominator);
+                        &current[i * s + j] - step
                     })
                     .collect()
             })
             .collect();
-        block = mirrored(s, upper.into_iter().collect::<Result<_, _>>()?);
+        block = mirrored(s, upper);
     }
     Ok(block)
 }
 
 /// The bits of a residual's nonzero entries `P·2^(−shift)`, each as a reduced ratio.
-fn residual_bits(residual: &[i128], shift: u32) -> u64 {
+fn residual_bits(residual: &[BigInt], shift: u32) -> u64 {
     residual
         .iter()
-        .filter(|p| **p != 0)
-        .map(|&p| lattice_bits(p, shift))
+        .filter(|p| !p.is_zero())
+        .map(|p| {
+            let twos = p.trailing_zeros().unwrap_or(0).min(u64::from(shift));
+            (p >> twos as usize).bits() + u64::from(shift) - twos + 1
+        })
         .sum()
 }
 
 /// The bits of the lattice value `c·2^(−L)` as a reduced ratio (numerator and denominator), as
 /// [`bits`] counts it.
-fn lattice_bits(c: i128, exponent: u32) -> u64 {
-    if c == 0 {
-        return 1;
-    }
-    let twos = c.trailing_zeros().min(exponent);
-    let magnitude = c.unsigned_abs() >> twos;
-    u64::from(128 - magnitude.leading_zeros()) + u64::from(exponent - twos + 1)
+fn lattice_bits(c: &BigInt, exponent: u32) -> u64 {
+    if c.is_zero() { return 1; }
+    let twos = c.trailing_zeros().unwrap_or(0).min(u64::from(exponent));
+    (c >> twos as usize).bits() + u64::from(exponent) - twos + 1
 }
 
 impl SolvedChart {
@@ -1795,7 +1874,7 @@ impl SolvedChart {
         let (s, scale) = (self.support.len(), BigInt::one() << self.exponent as usize);
         for (a, &i) in self.support.iter().enumerate() {
             for (b, &j) in self.support.iter().enumerate() {
-                rows[i][j] = Rat::new(BigInt::from(self.block[a * s + b]), scale.clone());
+                rows[i][j] = Rat::new(self.block[a * s + b].clone(), scale.clone());
             }
         }
         rows
@@ -1810,7 +1889,7 @@ impl SolvedChart {
         let block: u64 = self
             .block
             .iter()
-            .map(|&c| lattice_bits(c, self.exponent))
+            .map(|c| lattice_bits(c, self.exponent))
             .sum();
         outside + block + bits(&self.certificate)
     }
@@ -1825,8 +1904,8 @@ impl SolvedChart {
         for (a, &i) in self.support.iter().enumerate() {
             let mut sum = BigInt::zero();
             for (b, &k) in self.support.iter().enumerate() {
-                let c = self.block[a * s + b];
-                if c != 0 && !values[k].is_zero() {
+                let c = &self.block[a * s + b];
+                if !c.is_zero() && !values[k].is_zero() {
                     sum += &values[k] * c;
                 }
             }
@@ -1838,14 +1917,11 @@ impl SolvedChart {
     /// The chart carried onto another support at a lattice at least as fine: an entry both
     /// supports hold moves by `2^(L − L_s)` exactly, and an index the chart did not hold enters as the
     /// prior's chart `2^(−k)` on the diagonal.
-    fn carried_to(&self, support: &[usize], exponent: u32) -> Result<Vec<i128>, HnnError> {
+    fn carried_to(&self, support: &[usize], exponent: u32) -> Result<Vec<BigInt>, HnnError> {
         let s = support.len();
-        // Every chart and the rule's lattice lie within the residual's shift, so the move fits.
-        let shift = exponent - self.exponent;
-        if exponent > RESIDUAL_SHIFT {
-            return Err(ExactLinearError::ExtentOverflow.into());
-        }
-        let scale = 1i128 << shift;
+        let shift = exponent
+            .checked_sub(self.exponent)
+            .ok_or(ExactLinearError::ExtentOverflow)?;
         let held: BTreeMap<usize, usize> = self
             .support
             .iter()
@@ -1853,25 +1929,35 @@ impl SolvedChart {
             .map(|(a, &i)| (i, a))
             .collect();
         let width = self.support.len();
-        let mut block = vec![0i128; s * s];
+        let mut block = vec![BigInt::zero(); s * s];
         for (a, i) in support.iter().enumerate() {
             for (b, j) in support.iter().enumerate() {
                 let value = match (held.get(i), held.get(j)) {
-                    (Some(&p), Some(&q)) => self.block[p * width + q],
-                    _ if a == b => 1i128 << (self.exponent - self.scale),
-                    _ => 0,
+                    (Some(&p), Some(&q)) => &self.block[p * width + q] << shift as usize,
+                    _ if a == b => BigInt::one() << (exponent - self.scale) as usize,
+                    _ => BigInt::zero(),
                 };
-                block[a * s + b] = value
-                    .checked_mul(scale)
-                    .ok_or(ExactLinearError::ExtentOverflow)?;
+                block[a * s + b] = value;
             }
         }
         Ok(block)
     }
 
+    /// The same chart on a requested grid. Finer transport is lossless; a coarser warm start
+    /// rounds with its signed residual, then owes a fresh certificate before it can be used.
+    fn on_grid(&self, support: &[usize], exponent: u32) -> Result<Vec<BigInt>, HnnError> {
+        if exponent >= self.exponent {
+            return self.carried_to(support, exponent);
+        }
+        let shift = self.exponent - exponent;
+        Ok(self.carried_to(support, self.exponent)?.iter()
+            .map(|q| nearest_shift_wide(q, shift)).collect())
+    }
+
     /// **The successor's chart** (the type's header): the Gram `gram` is the carried successor, and
     /// `features` the returns `(w, f)` that reached the locus, in the integral chart. Refused past
-    /// the `i128` carrier or when the refinement does not reach `δ_ℓ` within the rule's count.
+    /// a non-dyadic Gram or when refinement does not reach `δ_ℓ` within the rule's count. Host
+    /// encoded integer limbs and their exact payload bits do not change the decoded lattice.
     fn deposited(
         &self,
         gram: &[Vec<Rat>],
@@ -1881,51 +1967,27 @@ impl SolvedChart {
         rule.admit_gram_margin(gram)?;
         let n = gram.len();
         let carried = GramBlock::of(gram, &self.prior())?;
-        let s = carried.support.len();
-        let exponent = rule.exponent(n, carried.norm).max(self.exponent);
-        let shift = exponent + carried.exponent;
-        if shift > RESIDUAL_SHIFT {
-            return Err(ExactLinearError::ExtentOverflow.into());
+        let support = carried.support.clone();
+        let width = support.len();
+        if width == 0 {
+            return Ok((Self::founded(self.scale), Refinement {
+                warm: Some(Rat::zero()), refinements: 0, cold: false,
+                residual_bits: 0, residual_workspace_bits: 0,
+                precision: ChartPrecisionReading::default(),
+            }));
         }
-        if s == 0 {
-            let chart = Self {
-                exponent,
-                ..Self::founded(self.scale)
-            };
-            let refinement = Refinement {
-                warm: Some(Rat::zero()),
-                refinements: 0,
-                cold: false,
-                residual_bits: 0,
-            };
-            return Ok((chart, refinement));
-        }
-        // The returns on the support at the chart's lattice.
-        let features: Vec<(&Rat, Vec<BigInt>)> = features
-            .iter()
-            .map(|(weight, (values, denominator))| {
-                let feature = carried
-                    .support
-                    .iter()
-                    .map(|&k| {
+        chart_precision::prepare(self, carried, self.scale, n, rule, |exponent| {
+            // Every precision attempt uses the SAME original returns, not an applied update.
+            let features: Vec<(&Rat, Vec<BigInt>)> = features.iter()
+                .map(|(weight, (values, denominator))| {
+                    let feature = support.iter().map(|&k| {
                         let value = &values[k] << exponent as usize;
-                        if denominator.is_one() {
-                            value
-                        } else {
-                            nearest_quotient(&value, denominator)
-                        }
-                    })
-                    .collect();
-                (*weight, feature)
-            })
-            .collect();
-        let warm = corrected(
-            self.carried_to(&carried.support, exponent)?,
-            s,
-            exponent,
-            &features,
-        )?;
-        settled(warm, carried, exponent, self.scale, n, rule)
+                        if denominator.is_one() { value } else { nearest_quotient(&value, denominator) }
+                    }).collect();
+                    (*weight, feature)
+                }).collect();
+            corrected(self.on_grid(&support, exponent)?, width, exponent, &features)
+        })
     }
 
     /// [definition; agent-inferred, October 4; the
@@ -1947,47 +2009,34 @@ impl SolvedChart {
         let n = gram.len();
         let moved = Self::founded(scale);
         let carried = GramBlock::of(gram, &moved.prior())?;
-        let s = carried.support.len();
-        // x = 2^(k − k′): a halving needs the lattice one level finer per halving.
-        let finer = scale.saturating_sub(self.scale);
-        let exponent = rule
-            .exponent(n, carried.norm)
-            .max(self.exponent + finer)
-            .max(scale);
-        if exponent + carried.exponent > RESIDUAL_SHIFT {
-            return Err(ExactLinearError::ExtentOverflow.into());
+        let support = carried.support.clone();
+        if support.is_empty() {
+            return Ok((moved, Refinement {
+                warm: Some(Rat::zero()), refinements: 0, cold: false,
+                residual_bits: 0, residual_workspace_bits: 0,
+                precision: ChartPrecisionReading::default(),
+            }));
         }
-        if s == 0 {
-            let chart = Self { exponent, ..moved };
-            let refinement = Refinement {
-                warm: Some(Rat::zero()),
-                refinements: 0,
-                cold: false,
-                residual_bits: 0,
-            };
-            return Ok((chart, refinement));
-        }
-        let mut warm = self.carried_to(&carried.support, exponent)?;
-        let overflow = || HnnError::from(ExactLinearError::ExtentOverflow);
-        for value in &mut warm {
-            *value = if scale >= self.scale {
-                *value >> (scale - self.scale)
-            } else {
-                value
-                    .checked_mul(1i128 << (self.scale - scale))
-                    .ok_or_else(overflow)?
-            };
-        }
-        settled(warm, carried, exponent, scale, n, rule)
+        let original = self.carried_to(&support, self.exponent)?;
+        chart_precision::prepare(self, carried, scale, n, rule, |exponent| {
+            // One rounding of x*X at the requested grid; no repeated prior application.
+            let shift = i64::from(exponent) - i64::from(self.exponent)
+                + i64::from(self.scale) - i64::from(scale);
+            original.iter().map(|q| {
+                if shift >= 0 { Ok(q << shift as usize) } else {
+                    let k = u32::try_from(-shift).map_err(|_| ExactLinearError::ExtentOverflow)?;
+                    Ok(nearest_shift_wide(q, k))
+                }
+            }).collect()
+        })
     }
 
     /// [definition; agent-inferred, October 11; the
     /// [forgetting record](../../../../research/records/2026-10-11_A_BUDGET_NEVER_STOPS_DEPOSITION_IT_FORGETS_PRECISION_AND_CONFIDENCE_AT_RETAINED_ADDRESSES.md)
     /// §3] **The chart at a reduced Gram** ([`NormalLaw::confidence_forgotten`]): `gram` is the actual
-    /// carried Gram with its forgotten coordinates returned to the prior `2^k I`, and the chart is rebuilt at
-    /// the rule's lattice for the reduced norm, `L_s = ChartRule::exponent(n, ⌈log₂ ‖H′‖∞⌉)`, at least
-    /// `k`. The norm fell, so the lattice may be coarser than the predecessor's (a deposit re-reads the
-    /// Gram's norm and only refines; a reduction re-reads it after the Gram shrank). A support that
+    /// carried Gram with its forgotten coordinates returned to the prior `2^k I`. The chart is
+    /// rebuilt by the same certificate-directed grid search as a deposit, with the rule's lattice
+    /// for the reduced norm as its sufficient horizon. A support that
     /// emptied founds the exact chart `2^(−k) I` (`δ = 0`). Otherwise the predecessor's chart on the
     /// remaining support, rounded to the lattice (nearest, ties upward), is the warm start, refined and
     /// certified exactly against `H′` as a deposit's chart is ([`SolvedChart`]), restarting cold where
@@ -1997,36 +2046,16 @@ impl SolvedChart {
         rule.admit_gram_margin(gram)?;
         let n = gram.len();
         let carried = GramBlock::of(gram, &self.prior())?;
-        let s = carried.support.len();
-        if s == 0 {
-            let refinement = Refinement {
-                warm: Some(Rat::zero()),
-                refinements: 0,
-                cold: false,
-                residual_bits: 0,
-            };
-            return Ok((Self::founded(self.scale), refinement));
+        let support = carried.support.clone();
+        if support.is_empty() {
+            return Ok((Self::founded(self.scale), Refinement {
+                warm: Some(Rat::zero()), refinements: 0, cold: false,
+                residual_bits: 0, residual_workspace_bits: 0,
+                precision: ChartPrecisionReading::default(),
+            }));
         }
-        let exponent = rule.exponent(n, carried.norm).max(self.scale);
-        if exponent + carried.exponent > RESIDUAL_SHIFT {
-            return Err(ExactLinearError::ExtentOverflow.into());
-        }
-        let warm = if exponent >= self.exponent {
-            self.carried_to(&carried.support, exponent)?
-        } else {
-            let shift = self.exponent - exponent;
-            let half = 1i128 << (shift - 1);
-            self.carried_to(&carried.support, self.exponent)?
-                .into_iter()
-                .map(|value| {
-                    value
-                        .checked_add(half)
-                        .map(|value| value >> shift)
-                        .ok_or(ExactLinearError::ExtentOverflow)
-                })
-                .collect::<Result<Vec<i128>, ExactLinearError>>()?
-        };
-        settled(warm, carried, exponent, self.scale, n, rule)
+        chart_precision::prepare(self, carried, self.scale, n, rule,
+            |exponent| self.on_grid(&support, exponent))
     }
 
     /// [definition; agent-inferred, October 9] **The chart symmetrized by a paired port's pairing**
@@ -2035,7 +2064,7 @@ impl SolvedChart {
     /// lattice that holds the mean (the chart's own, or one level finer), so `X̂_s` commutes with `Σ`
     /// and stays symmetric. The Lean bound gives `‖1 − X̂_s H′‖∞ ≤ ‖1 − X̂H′‖∞` on the actual carried
     /// Gram; the certificate is still computed exactly here, never assumed, and refused above the
-    /// rule's target, as is a lattice past the residual's shift. The Gram commutes with `Σ`, so its
+    /// rule's target. The Gram commutes with `Σ`, so its
     /// support is closed under it; a support that is not is refused. Returns the chart and the bits of
     /// its certified residual.
     fn symmetrized(
@@ -2043,10 +2072,10 @@ impl SolvedChart {
         gram: &[Vec<Rat>],
         symmetry: &PortSymmetry,
         rule: &ChartRule,
-    ) -> Result<(Self, u64), HnnError> {
+    ) -> Result<(Self, u64, u64), HnnError> {
         let s = self.support.len();
         if s == 0 {
-            return Ok((self.clone(), 0));
+            return Ok((self.clone(), 0, 0));
         }
         let overflow = || HnnError::from(ExactLinearError::ExtentOverflow);
         let failure = || HnnError::from(ExactLinearError::InverseCertificateFailure);
@@ -2061,18 +2090,19 @@ impl SolvedChart {
             .iter()
             .map(|&i| position.get(&symmetry.column(i)).copied().ok_or_else(failure))
             .collect::<Result<_, HnnError>>()?;
-        let mut sums = vec![0i128; s * s];
+        let mut sums = vec![BigInt::zero(); s * s];
         for a in 0..s {
             for b in 0..s {
-                sums[a * s + b] = self.block[a * s + b]
-                    .checked_add(self.block[images[a] * s + images[b]])
-                    .ok_or_else(overflow)?;
+                sums[a * s + b] = &self.block[a * s + b]
+                    + &self.block[images[a] * s + images[b]];
             }
         }
         // The mean exactly, on the coarsest lattice that holds it: the chart's own when every sum is
         // even, otherwise one level finer (Epime's review, October 9: a rounded mean adds a residual
         // the averaging theorem does not cover).
-        let (block, exponent) = if sums.iter().all(|sum| sum % 2 == 0) {
+        let mean_inputs_bits = self.block.iter().chain(&sums)
+            .map(integer_payload_bits).sum::<u64>();
+        let (block, exponent) = if sums.iter().all(|sum| (sum % 2u32).is_zero()) {
             (sums.iter().map(|sum| sum / 2).collect(), self.exponent)
         } else {
             (sums, self.exponent + 1)
@@ -2081,12 +2111,12 @@ impl SolvedChart {
         if carried.support != self.support {
             return Err(failure());
         }
-        let shift = exponent + carried.exponent;
-        if shift > RESIDUAL_SHIFT {
-            return Err(overflow());
-        }
-        let (residual, certificate) =
+        let shift = exponent
+            .checked_add(carried.exponent)
+            .ok_or_else(overflow)?;
+        let (residual, certificate, kernel_workspace) =
             certified(&block, &carried.coordinates, s, shift).ok_or_else(overflow)?;
+        let workspace = kernel_workspace + mean_inputs_bits;
         if certificate > rule.target() {
             return Err(failure());
         }
@@ -2098,6 +2128,7 @@ impl SolvedChart {
                 ..self.clone()
             },
             residual_bits(&residual, shift),
+            workspace,
         ))
     }
 }
@@ -2108,47 +2139,66 @@ impl SolvedChart {
 /// contract or a refinement does not lower its certificate; refused when the refinement does not
 /// reach `δ_ℓ` within the rule's count. The chart is at lattice `exponent` and prior scale `scale`.
 fn settled(
-    warm: Vec<i128>,
-    carried: GramBlock,
+    warm: Vec<BigInt>,
+    carried: &GramBlock,
     exponent: u32,
     scale: u32,
     n: usize,
     rule: &ChartRule,
+    work: &mut chart_precision::SearchWork,
 ) -> Result<(SolvedChart, Refinement), HnnError> {
     let s = carried.support.len();
-    let shift = exponent + carried.exponent;
+    let shift = exponent
+        .checked_add(carried.exponent)
+        .ok_or(ExactLinearError::ExtentOverflow)?;
     let target = rule.target();
-    let mut residual = certified(&warm, &carried.coordinates, s, shift);
-    let certificate = residual.as_ref().map(|(_, delta)| delta.clone());
+    let gram_bits: u64 = carried.coordinates.iter().map(integer_payload_bits).sum();
+    let mut residual = work.certify(&warm, &carried.coordinates, s, shift);
+    let certificate = residual.as_ref().map(|(_, delta, _)| delta.clone());
+    let metadata_bits = bits(&target) + certificate.as_ref().map_or(0, bits);
+    let mut workspace = residual.as_ref().map_or(0, |(_, _, bits)| *bits) + metadata_bits;
+    work.workspace = work.workspace.max(workspace);
     let mut block = warm;
     let limit = rule.refinements(n, carried.norm);
     let (mut refinements, mut phase, mut cold, mut stalled) = (0u32, 0u32, false, false);
     loop {
-        if let Some((_, delta)) = &residual
+        if let Some((_, delta, _)) = &residual
             && *delta <= target
         {
             break;
         }
         let contracting = residual
             .as_ref()
-            .is_some_and(|(_, delta)| *delta < Rat::one());
+            .is_some_and(|(_, delta, _)| *delta < Rat::one());
         if !cold && (!contracting || stalled || phase >= limit) {
             // The scaled identity 2^(−a)I: its residual 1 − 2^(−a)H' is contracting.
             cold = true;
             phase = 0;
-            block = vec![0i128; s * s];
+            let previous_residual_bits = residual.as_ref().map_or(0, |(p, delta, _)| {
+                p.iter().map(integer_payload_bits).sum::<u64>() + bits(delta)
+            });
+            block = vec![BigInt::zero(); s * s];
             for a in 0..s {
-                block[a * s + a] = 1i128 << (exponent - carried.norm);
+                block[a * s + a] = BigInt::one() << (exponent - carried.norm) as usize;
             }
-            residual = certified(&block, &carried.coordinates, s, shift);
+            residual = work.certify(&block, &carried.coordinates, s, shift);
+            workspace = workspace.max(
+                residual.as_ref().map_or(0, |(_, _, bits)| *bits)
+                    + previous_residual_bits + metadata_bits,
+            );
+            work.workspace = work.workspace.max(workspace);
             continue;
         }
         let failure = || HnnError::from(ExactLinearError::InverseCertificateFailure);
         if phase >= limit {
             return Err(failure());
         }
-        let (p, delta) = residual.as_ref().ok_or_else(failure)?;
-        let Some(next) = refined(&block, p, s, carried.exponent, exponent) else {
+        let (p, delta, _) = residual.as_ref().ok_or_else(failure)?;
+        let previous_arrays_bits = p.iter().map(integer_payload_bits).sum::<u64>()
+            + block.iter().map(integer_payload_bits).sum::<u64>()
+            + bits(delta);
+        work.refinements = work.refinements.checked_add(1).ok_or(HnnError::CountOverflow)?;
+        let Some((next, refinement_workspace)) = refined(&block, p, s, carried.exponent, exponent) else {
             // A warm refinement that leaves the carrier restarts; a cold one is refused.
             if cold {
                 return Err(failure());
@@ -2156,20 +2206,24 @@ fn settled(
             stalled = true;
             continue;
         };
-        let next_residual = certified(&next, &carried.coordinates, s, shift);
+        let next_residual = work.certify(&next, &carried.coordinates, s, shift);
+        workspace = workspace.max(refinement_workspace + gram_bits + metadata_bits + bits(delta))
+            .max(next_residual.as_ref().map_or(0, |(_, _, bits)| *bits)
+                + previous_arrays_bits + metadata_bits);
+        work.workspace = work.workspace.max(workspace);
         stalled = next_residual
             .as_ref()
-            .is_none_or(|(_, next_delta)| next_delta >= delta);
+            .is_none_or(|(_, next_delta, _)| next_delta >= delta);
         block = next;
         residual = next_residual;
         refinements += 1;
         phase += 1;
     }
-    let (p, delta) = residual.expect("certified above");
+    let (p, delta, _) = residual.expect("certified above");
     let chart = SolvedChart {
         exponent,
         scale,
-        support: carried.support,
+        support: carried.support.clone(),
         block,
         certificate: delta,
     };
@@ -2178,6 +2232,8 @@ fn settled(
         refinements,
         cold,
         residual_bits: residual_bits(&p, shift),
+        residual_workspace_bits: workspace,
+        precision: ChartPrecisionReading::default(),
     };
     Ok((chart, refinement))
 }
@@ -2185,7 +2241,7 @@ fn settled(
 /// **One rounded refinement of a dense chart** (a test fixture's reading of the certified residual
 /// and the refinement): a symmetric chart on `2^(−exponent)ℤ` against a carried Gram, returning the
 /// refined chart with the certificates before and after. `None` when the chart is off its lattice or
-/// an entry leaves the `i128` carrier.
+/// its matrix extent is incomplete.
 #[cfg(test)]
 pub(crate) fn refined_once(
     chart: &[Vec<Rat>],
@@ -2202,13 +2258,13 @@ pub(crate) fn refined_once(
             if !coordinate.is_integer() {
                 return None;
             }
-            block.push(coordinate.to_integer().to_i128()?);
+            block.push(coordinate.to_integer());
         }
     }
     let shift = exponent + carried.exponent;
-    let (residual, before) = certified(&block, &carried.coordinates, s, shift)?;
-    let next = refined(&block, &residual, s, carried.exponent, exponent)?;
-    let (_, after) = certified(&next, &carried.coordinates, s, shift)?;
+    let (residual, before, _) = certified(&block, &carried.coordinates, s, shift)?;
+    let (next, _) = refined(&block, &residual, s, carried.exponent, exponent)?;
+    let (_, after, _) = certified(&next, &carried.coordinates, s, shift)?;
     let chart = SolvedChart {
         exponent,
         scale: 0,
@@ -2221,7 +2277,7 @@ pub(crate) fn refined_once(
 
 /// [definition] **One normal law's solved chart at a deposit** (the lattice word; Lean
 /// `HNN/LatticeWord.prox_chart_certificate`): the chart's lattice `L_s`, the declared target `δ_ℓ`,
-/// the warm start's certificate (`None` when it left the `i128` carrier), the executed chart's
+/// the warm start's certificate (`None` on an invalid extent), the executed chart's
 /// certificate `δ = ‖1 − X̂H'‖∞` (exact), the refinements taken and whether the chart restarted from
 /// the scaled identity; the **released prox residual** `ρ = γ G (1 − X̂H')` by its certificate
 /// `‖ρ‖∞ ≤ Σ_t |wγ| ‖g_t‖∞ ‖f_t‖₁ · δ` (exact; `prox_chart_certificate` per return, summed) and the most
@@ -2239,9 +2295,17 @@ pub struct ChartReading {
     pub released: Rat,
     pub read: Rat,
     pub residual_bits: u64,
+    /// Conservative simultaneous signed integer-payload bound for host Gram certification and
+    /// refinement (actual operand widths, products/sums/rounding included). Excludes allocation
+    /// headers, the Sherman--Morrison warm start and unrelated owners; not heap/RSS.
+    pub residual_workspace_bits: u64,
+    pub precision: ChartPrecisionReading,
     /// A located receiving prior's read at this deposit ([`PriorMove`]); `None` on every other law.
     pub prior: Option<PriorMove>,
 }
+
+#[cfg(test)]
+mod gram_frame_tests;
 
 // -------------------------------------------------------------------------------------------
 // the normal law
@@ -2657,8 +2721,9 @@ impl NormalLaw {
         let (chart, mut refinement) = self.chart.deposited(&law.gram, &features, rule)?;
         let chart = match &self.symmetry {
             Some(symmetry) => {
-                let (chart, bits) = chart.symmetrized(&law.gram, symmetry, rule)?;
+                let (chart, bits, workspace) = chart.symmetrized(&law.gram, symmetry, rule)?;
                 refinement.residual_bits = bits;
+                refinement.residual_workspace_bits = refinement.residual_workspace_bits.max(workspace);
                 chart
             }
             None => chart,
@@ -3618,6 +3683,8 @@ impl PreparedStep {
             read: self.rule.read(&released),
             released,
             residual_bits: self.refinement.residual_bits,
+            residual_workspace_bits: self.refinement.residual_workspace_bits,
+            precision: self.refinement.precision.clone(),
             prior: None,
         };
         Ok((next, reading))
@@ -10827,7 +10894,7 @@ mod chart_admission_tests {
             exponent: 0,
             scale: 0,
             support: vec![0, 1],
-            block: vec![2, -1, -1, 1],
+            block: [2, -1, -1, 1].into_iter().map(BigInt::from).collect(),
             certificate: Rat::zero(),
         };
         let h = rows_matrix(&rounded);
@@ -10930,7 +10997,8 @@ mod chart_admission_tests {
             sink_work: energy(&passed.channel_out.1) - energy(&passed.channel_in.1),
             heat: passed.dissipation,
             solve_defect: Rat::zero(), split_defect: Rat::zero(),
-        };
+            interval: Default::default(),
+        }.accounted_nonstoring();
         let fraction = &contact.sink_work / &contact.outgoing_energy[0];
         assert_eq!(fraction, rat(1, 4));
         let transferred = &fraction * &confidence / (Rat::one() + &fraction);
@@ -13817,7 +13885,7 @@ fn read_law(lines: &mut std::str::Lines<'_>, map: ExactRatMatrix) -> Result<Norm
         "block",
         "the block's head",
     )?;
-    let block: Vec<i128> = next(lines, "the block")?
+    let block: Vec<BigInt> = next(lines, "the block")?
         .split_whitespace()
         .map(|x| {
             x.parse()

@@ -1,4 +1,5 @@
 use super::*;
+use crate::ratio::integer;
 
 fn rule(exponent: u32) -> ChartRule {
     ChartRule::new(Lattice::new(exponent), 16)
@@ -60,7 +61,9 @@ fn contact(fraction: Rat) -> AttainedContact {
         heat: Rat::zero(),
         solve_defect: Rat::zero(),
         split_defect: Rat::zero(),
+        interval: Default::default(),
     }
+    .accounted_nonstoring()
 }
 
 fn input<'a>(
@@ -167,7 +170,9 @@ fn native_resistive_interval(source: Rat, sink: Rat) -> AttainedContact {
         heat: passed.dissipation,
         solve_defect: Rat::zero(),
         split_defect: Rat::zero(),
+        interval: Default::default(),
     }
+    .accounted_nonstoring()
 }
 
 fn reason(result: ConfidenceExchange) -> ConsolidationHold {
@@ -312,14 +317,17 @@ fn genuine_observation_is_consumed_once_after_policy_and_later_learning_changes(
         covector: vec![Rat::one(), Rat::zero()],
         masses: None,
     }];
-    let mut before_carry = BudgetedCarry::new(at.lattice(), 1);
-    let mut after_carry = BudgetedCarry::new(at.lattice(), 1);
+    // A declared finer future distinguishes the two actual carried statistics;
+    // grain-zero chart representatives can lawfully select the same direction.
+    let future_rule = rule(8);
+    let mut before_carry = BudgetedCarry::new(future_rule.lattice(), 1);
+    let mut after_carry = BudgetedCarry::new(future_rule.lattice(), 1);
     let old = source
-        .prepare(&future, &at, &mut before_carry)
+        .prepare(&future, &future_rule, &mut before_carry)
         .unwrap()
         .unwrap();
     let new = next[0]
-        .prepare(&future, &at, &mut after_carry)
+        .prepare(&future, &future_rule, &mut after_carry)
         .unwrap()
         .unwrap();
     assert_ne!(old.law.gram, new.law.gram);
@@ -380,6 +388,7 @@ fn actual_contact_fraction_keeps_defects_and_rejects_unattained_exchange() {
     reading.heat = rat(1, 2);
     reading.solve_defect = rat(1, 8);
     reading.split_defect = rat(1, 8);
+    reading = reading.accounted_nonstoring();
     let e = effort();
     let (_, read) = prepared(prepare_confidence_exchange(
         input(0, &source, at, &samples, Some(&e)),
@@ -388,8 +397,8 @@ fn actual_contact_fraction_keeps_defects_and_rejects_unattained_exchange() {
         Some(&reading),
         u64::MAX,
     ));
-    assert_eq!(read.fraction, rat(1, 2));
-    assert_eq!(read.transferred, rat(4, 3));
+    assert_eq!(read.fraction, rat(1, 4));
+    assert_eq!(read.transferred, rat(4, 5));
     assert_eq!(read.contact, reading);
     reading.split_defect = Rat::zero();
     assert_eq!(
@@ -409,7 +418,7 @@ fn actual_contact_fraction_keeps_defects_and_rejects_unattained_exchange() {
         reading.sink_work = receive;
         assert_eq!(
             reason(pair(&source, &sink, at, &samples, &reading)),
-            ConsolidationHold::InvalidTransmission
+            ConsolidationHold::ContactBalance
         );
     }
     let e = effort();
@@ -427,7 +436,7 @@ fn actual_contact_fraction_keeps_defects_and_rejects_unattained_exchange() {
 }
 
 #[test]
-fn nonstoring_material_prior_and_complete_precision_are_admitted_exactly() {
+fn passive_material_prior_and_complete_precision_are_admitted_exactly() {
     let at = rule(4);
     let source = scalar(rat(5, 1), Rat::zero(), 0, at);
     let sink = scalar(Rat::one(), Rat::zero(), 0, at);
@@ -437,14 +446,14 @@ fn nonstoring_material_prior_and_complete_precision_are_admitted_exactly() {
     for material in [
         passive(rat(-1, 1)),
         ContactConstitution::new(
-            ExactRatMatrix::identity(1).unwrap(),
+            ExactRatMatrix::from_diagonal(vec![integer(-1)]).unwrap(),
             ExactRatMatrix::zero(1, 1).unwrap(),
             ExactRatMatrix::identity(1).unwrap(),
         )
         .unwrap(),
         ContactConstitution::new(
             ExactRatMatrix::zero(1, 1).unwrap(),
-            ExactRatMatrix::identity(1).unwrap(),
+            ExactRatMatrix::from_diagonal(vec![integer(-1)]).unwrap(),
             ExactRatMatrix::identity(1).unwrap(),
         )
         .unwrap(),
@@ -457,7 +466,7 @@ fn nonstoring_material_prior_and_complete_precision_are_admitted_exactly() {
                 Some(&attained),
                 u64::MAX
             )),
-            ConsolidationHold::StoringOrActiveContact
+            ConsolidationHold::NonpassiveContact
         );
     }
     let mut foreign = input(0, &source, at, &samples, Some(&e));
@@ -609,7 +618,9 @@ fn native_nonstoring_transit_supplies_the_fraction_to_the_actual_normal_policy()
         heat: passed.dissipation,
         solve_defect: Rat::zero(),
         split_defect: Rat::zero(),
-    };
+        interval: Default::default(),
+    }
+    .accounted_nonstoring();
     assert_eq!(attained.source_work, rat(3, 4));
     assert_eq!(attained.sink_work, rat(3, 4));
     let at = rule(4);
@@ -628,6 +639,98 @@ fn native_nonstoring_transit_supplies_the_fraction_to_the_actual_normal_policy()
     assert_eq!(read.transferred, rat(12, 7));
     assert_eq!(full(&laws[0]), vec![vec![rat(23, 7)]]);
     assert_eq!(full(&laws[1]), vec![vec![rat(19, 7)]]);
+}
+
+#[test]
+fn native_stored_transit_supplies_positive_charging_work_without_spending_its_storage() {
+    use crate::hnn::propagation::{ContactOperands, ExponentReading, transit};
+    use crate::ratio::linear::vector::dot;
+    let factor = ExactRatMatrix::identity(1).unwrap();
+    let operands = ContactOperands::new(
+        (0, 1),
+        (vec![0], vec![0]),
+        ExponentReading {
+            quadrance: Rat::zero(),
+            exponent: Rat::zero(),
+            carry: BigInt::zero(),
+            phase: 0,
+        },
+        Rat::one(),
+        &Rat::one(),
+        &factor,
+        &factor,
+        &factor,
+    )
+    .unwrap();
+    let passed = transit(
+        &operands,
+        &Rat::one(),
+        &[integer(2)],
+        &[Rat::zero()],
+        &[Rat::zero()],
+        &[Rat::zero()],
+    )
+    .unwrap();
+    let energy = |wave: &[Rat]| wave.iter().map(|v| v * v).sum::<Rat>() / integer(4);
+    let (c, k, d) = operands.forms();
+    let mut interval = ContactInterval::default();
+    interval
+        .record(ContactWorkTick {
+            outgoing_energy: [energy(&passed.channel_in.0), energy(&passed.channel_in.1)],
+            port_work: [
+                energy(&passed.channel_in.0) - energy(&passed.channel_out.0),
+                energy(&passed.channel_out.1) - energy(&passed.channel_in.1),
+            ],
+            storage_change: [
+                dot(&passed.rate, &c.apply(&passed.rate).unwrap()) / integer(2),
+                dot(
+                    &passed.displacement,
+                    &k.apply(&passed.displacement).unwrap(),
+                ) / integer(2),
+            ],
+            heat: dot(&passed.midpoint, &d.apply(&passed.midpoint).unwrap()),
+            solve_defect: Rat::zero(),
+            split_defect: Rat::zero(),
+        })
+        .unwrap();
+    assert!(interval.storage_change().is_positive());
+    assert!(interval.charging_work[0].is_positive());
+    assert_eq!(interval.charging_work[0], interval.sink_work());
+    assert_eq!(interval.releasing_ticks, 0);
+    let attained = AttainedContact {
+        contact: 0,
+        source_ring: 0,
+        sink_ring: 1,
+        outgoing_energy: interval.outgoing_energy.clone(),
+        source_work: interval.source_work(),
+        sink_work: interval.sink_work(),
+        heat: interval.heat.clone(),
+        solve_defect: interval.solve_defect.clone(),
+        split_defect: interval.split_defect.clone(),
+        interval,
+    };
+    let at = rule(4);
+    let source = previously_observed(LinearLocus::Receiving(0), at, integer(2));
+    let sink = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(2, 1).unwrap(), 0);
+    let observation = [sample(vec![Rat::one()], 2)];
+    let material = ContactConstitution::new(c.clone(), k.clone(), d.clone()).unwrap();
+    let (_, read) = prepared(prepare_confidence_exchange(
+        input(0, &source, at, &[], None),
+        input(1, &sink, at, &observation, None),
+        &material,
+        Some(&attained),
+        u64::MAX,
+    ));
+    assert!(read.transferred.is_positive());
+    assert_eq!(
+        read.fraction,
+        &attained.interval.charging_work[0] / &attained.outgoing_energy[0]
+    );
+    assert_eq!(
+        &read.confidence_before[0] + &read.confidence_before[1],
+        &read.confidence_after[0] + &read.confidence_after[1]
+    );
+    assert!(read.transferred <= &read.confidence_before[0] / integer(2));
 }
 
 #[test]
@@ -756,10 +859,7 @@ fn measured_contact_transfer_retains_relative_phase_and_has_common_phase_invaria
     };
     let (_, read) = prepared(apply(&aligned));
     assert_eq!(read.fraction, rat(5, 16));
-    assert_eq!(
-        reason(apply(&opposed)),
-        ConsolidationHold::InvalidTransmission
-    );
+    assert_eq!(reason(apply(&opposed)), ConsolidationHold::NoChargingWork);
     let common_half_turn = native_resistive_interval(rat(-2, 1), rat(-1, 1));
     assert_eq!(aligned, common_half_turn);
     let (_, common) = prepared(apply(&common_half_turn));
@@ -828,7 +928,10 @@ fn recipient_native_carried_precision_may_have_indefinite_excess() {
     assert_eq!(reading.transferred, rat(4, 3));
     assert_eq!(
         full(&next[1]),
-        vec![vec![rat(115, 48), rat(1, 16)], vec![rat(1, 16), rat(33, 32)]]
+        vec![
+            vec![rat(115, 48), rat(1, 16)],
+            vec![rat(1, 16), rat(33, 32)]
+        ]
     );
     assert_eq!(next[1].map, sink.map);
     assert_eq!(next[1].map_carry, sink.map_carry);
@@ -902,16 +1005,23 @@ fn rounded_gram_chart_and_pair_budget_hold_without_a_partial_successor() {
     let source = scalar(rat(5, 1), Rat::zero(), 0, at);
     let sink = scalar(Rat::one(), Rat::zero(), 0, at);
     let samples = vec![sample(vec![Rat::one()], 2)];
-    assert_eq!(
-        reason(pair(
-            &source,
-            &sink,
-            rule(256),
-            &samples,
-            &contact(Rat::one())
-        )),
-        ConsolidationHold::ChartUnavailable
-    );
+    // A wide requested numerical chart is now represented with its decoder, not refused
+    // at the old primitive width. Every chart still owes the actual target certificate.
+    let wide_rule = rule(256);
+    let (wide, _) = prepared(pair(&source, &sink, wide_rule, &samples, &contact(Rat::one())));
+    for law in wide.iter() { assert!(law.chart.certificate() <= &wide_rule.target()); }
+    // Full source H >= I, but halving its excess and rounding gives [[1,1],[1,2]]:
+    // positive definite yet below ChartRule's required 31/32 margin. This is a
+    // genuine chart admission refusal, independent of an integer word width.
+    let margin_source = law(
+        vec![vec![rat(2,1),rat(1,1)],vec![rat(1,1),rat(4,1)]],
+        vec![vec![rat(-1,5),rat(1,5)],vec![rat(1,5),rat(-1,5)]], 0, at);
+    let margin_sink = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(2,2).unwrap(),0);
+    let margin_samples = vec![sample(vec![Rat::one(),Rat::zero()],2)];
+    let original_margin = margin_source.clone();
+    assert_eq!(reason(pair(&margin_source,&margin_sink,at,&margin_samples,&contact(Rat::one()))),
+        ConsolidationHold::ChartUnavailable);
+    assert_eq!(margin_source,original_margin);
     let e = effort();
     let result = prepare_confidence_exchange(
         input(0, &source, at, &samples, Some(&e)),

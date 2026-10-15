@@ -1617,6 +1617,7 @@ pub struct Reference {
     reception: Reception,
     consolidation: Option<ConsolidationContact>,
     boundary_memory: bool,
+    material_continuation: bool,
 }
 
 /// [definition; agent-inferred, October 3; the
@@ -3612,6 +3613,7 @@ impl Reference {
             reception: Reception::Carry(Absorption::Nothing),
             consolidation: None,
             boundary_memory: false,
+            material_continuation: false,
         }
     }
 
@@ -8001,6 +8003,7 @@ mod observation;
 pub use observation::{ArrivedObservation, PendingContributionObservation};
 mod consolidation;
 mod folding;
+mod aeon_continuation;
 pub use folding::BoundaryContinuation;
 pub use consolidation::ConsolidationContact;
 pub use local_response::{LocalResponseAudit, LocalResponseAuditRequest, LocalResponseAuditWork, LocalResponseReturn};
@@ -8064,6 +8067,16 @@ impl Reference {
             // currently unheard loci; an ordinary erasure cannot stand in
             // for this reversible representation.
             (folding::retaining_material(&field, &constitution), Vec::new())
+        } else if self.material_continuation {
+            // Every original material locus is part of the admitted later
+            // learning future. No quotient or numerical fold is claimed here:
+            // the full actual constitution and each original staged deposit
+            // remain unchanged. The common close transaction below still owns
+            // carry, source clocks, separators, ledger and publication.
+            (
+                folding::retaining_material(&field, &constitution),
+                staged.iter().map(|(_, deposit)| Some((*deposit).clone())).collect(),
+            )
         } else { crate::hnn::retention::collapse_carrying(
             &field,
             &mut constitution,

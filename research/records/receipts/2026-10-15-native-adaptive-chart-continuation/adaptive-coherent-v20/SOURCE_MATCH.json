@@ -1,0 +1,89 @@
+{
+  "base_pin": "$CANONICAL/.local/athena-integrated-native-01a130a8/wide-chart-v17",
+  "baseline_manifest": "38ae84b902d2e3d229c3cdd22247839e49b7bf62155cda871f0837c1cca83b9a",
+  "changes": {
+    "crates/holonics-cuda/build.rs": {
+      "old": "ba5e2123d91ab1f69f265fced277a3c30b9b7c1188437316c9bef83b8d5220fd",
+      "new": "e26f1424529d7e97745f9fd8c54e44255cd9a61c1c018a5bb95f6b425f2c3132"
+    },
+    "crates/holonics-cuda/examples/athena_precision_stream_cuda.rs": {
+      "old": null,
+      "new": "5ef26125e1e81a8b9fe27d65ca8be2b8659ec1975e79bd09f203b9adfefbf31a"
+    },
+    "crates/holonics-cuda/kernels/hnn.cu": {
+      "old": "1445986666818b533de69e02b6077cfe5e9a84c848a7d97820a9b477eb6e36a1",
+      "new": "5a17eb4ff242a769d9593d01aad8abdedcc2ee9bff64d437f2ea45f55b7d78f0"
+    },
+    "crates/holonics-cuda/kernels/learner_gram.cuh": {
+      "old": null,
+      "new": "e34d8900057ce5232e9a2e80104d848c0942c04dda3510f6e549a6ed23422ef8"
+    },
+    "crates/holonics-cuda/src/hnn/learner.rs": {
+      "old": null,
+      "new": "f6d7dce60c07e673f5a6be4d76e0fd38253524d6885cac51f3ec39250311e70a"
+    },
+    "crates/holonics-cuda/src/hnn/learner/tests.rs": {
+      "old": null,
+      "new": "45030cd2858de46e8c0a2a407cc39d3d53683310b25e728356e4e62752918de7"
+    },
+    "crates/holonics-cuda/src/hnn/mod.rs": {
+      "old": "bd0fa2b7a7613a08ec06046633d0ecde9c98603c20f9062cb7ca1c32cc55f21b",
+      "new": "8a76eb03d46b77288aeb1fd9b2900790662836f7283c2c18685860353459bb77"
+    },
+    "crates/holonics-cuda/src/hnn/port_tests.rs": {
+      "old": "aae91d1f88b9efe5d73d1e5710aff2a7e92048e21fc7a16a24d7870d3297087c",
+      "new": "55b15e94bb05c85b697a30fb8a1fd6a080d3ea42d8b02ad11861cb31400ce15c"
+    },
+    "crates/holonics/examples/athena_precision_stream.rs": {
+      "old": "8e835327eddf69c8492838cdb4b5736d831eea0d97e75921a3a1f5623e5df27f",
+      "new": "eb47cb5fe0292127d328116adee47500edc7cb24af5c0348aae00f7a414d3b11"
+    },
+    "crates/holonics/src/hnn/constitution.rs": {
+      "old": "a3a763223242345454476bda840c4964658c554c35d9a5b6628a08b14dd2dc83",
+      "new": "338bce6f6089a2e3d09fb816f8d705c763f24bad6e83298598d00e9744fde0ad"
+    },
+    "crates/holonics/src/hnn/constitution/chart_precision.rs": {
+      "old": null,
+      "new": "41a28524001afe55bbef44a280a00f9d59c2c91bc9ceb3f1f835c9ab81d0db28"
+    },
+    "crates/holonics/src/hnn/constitution/consolidation.rs": {
+      "old": "3de0f75d806fddb6859e2ca8b492c05cd39efc41e882d782e959274212cd29e2",
+      "new": "05fbe216abf120db8d710c99100ef8449507516b770a110662480cf428b3d8ac"
+    },
+    "crates/holonics/src/hnn/constitution/consolidation/contact_interval.rs": {
+      "old": null,
+      "new": "c289f74b62b2ca667bdcc6bcd68b9ad424fa899a8d5e6959ef71e6b15eeeafe8"
+    },
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs": {
+      "old": "d7fc9c8971fba3330c5ca798b463e0dfeb6f5104bd38ff09ada33e1ca6ab6e07",
+      "new": "c6534fafb1af21a5be0c344dfc3a75de62fc0887b1e9ba56930767227870c93b"
+    },
+    "crates/holonics/src/hnn/constitution/gram_frame_tests.rs": {
+      "old": "a07ca802ee829eae426c74d7bf218406fbda193e09cf7e43319e392797ac684a",
+      "new": "59b8aed5f07fc5170720cb513b62caf8047622a396069fff4eebfdc97d0702c6"
+    },
+    "crates/holonics/src/hnn/constitution/response.rs": {
+      "old": "d13b2b057869a4ba5d8ea163a93cfb6aa8638c75fe4d3f6baf5569ec1a192981",
+      "new": "b56d24e82104cbd30fec997d58dffef9d40a013ca04eb5278b6e438f1cd7a06d"
+    },
+    "crates/holonics/src/hnn/constitution/response/realization.rs": {
+      "old": null,
+      "new": "60ebc865d635fa6a57e29fccddee8955755687b26e8f1777a4ff1fad37281214"
+    },
+    "crates/holonics/src/hnn/reference/consolidation.rs": {
+      "old": "77a99e5455b43fa6fb566c4470e6abb072c8034a098558ae530f573cf2011b02",
+      "new": "8e9d9b59c1bc3d6fb40dce88b3c0b8ce698716fe86cadbf36b8bf415aadb4d21"
+    },
+    "crates/holonics/src/hnn/reference/local_response.rs": {
+      "old": "3256777e9b6fe58d8c51df486d93f3eebb6023fef1fb6a04caeaca262d2502b2",
+      "new": "0ce18a3e9a2e08b1f8ffdfd075a177d5654f385bff2c5ec49c62f7f63ef70f8e"
+    },
+    "crates/holonics/tests/integrated_learning_lifecycle.rs": {
+      "old": null,
+      "new": "3b86a65d6378db151338ea70f9547bd8bcc27a17b4ce7811fa5619ede18394f7"
+    }
+  },
+  "excluded": "capacity/mode-birth/unreviewed whole-live-tree changes; base reference.rs/port.rs unchanged",
+  "storing": "NEW source-reviewed declared charging-only stored-contact policy, not relabelled old2048 trajectory",
+  "adaptive": "coarse-to-fine direct rounding with exact Delta_X and same actual ChartRule; no arbitrary-future equality theorem"
+}

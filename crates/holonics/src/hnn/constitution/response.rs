@@ -18,6 +18,11 @@ use super::*;
 use crate::hnn::field::Current;
 use crate::hnn::reference::NativeHeldContext;
 
+pub mod realization;
+use realization::LocalResponseArithmetic;
+#[cfg(test)]
+use realization::HostLocalResponseArithmetic;
+
 /// Mobility and squared excursion in the producing raw material/metric chart.
 /// These are constitutive declarations, independent of grain, bit budget and I/O counts.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -263,25 +268,16 @@ fn refuse<T>(reason: &'static str) -> Result<T, HnnError> {
 impl Constitution {
     /// Candidate arithmetic only. The consuming Resident checks its immutable comparison,
     /// issuer, current/source and held context, then prepares its whole publication before writing.
-    pub(crate) fn respond_locally(
-        &self,
-        deposit: &Deposit,
-        retained: &BTreeSet<Locus>,
-        held: &NativeHeldContext<'_>,
-        law: &LocalResponseLaw,
-    ) -> Result<(Self, ConstitutiveResponseReading), HnnError> {
-        self.respond_locally_with_consolidation(deposit, retained, held, law, None)
-    }
-
-    pub(crate) fn respond_locally_with_consolidation(
+    pub(crate) fn respond_locally_realized(
         &self,
         deposit: &Deposit,
         retained: &BTreeSet<Locus>,
         held: &NativeHeldContext<'_>,
         law: &LocalResponseLaw,
         input: Option<&LocalConsolidationInput>,
+        arithmetic: &mut dyn LocalResponseArithmetic,
     ) -> Result<(Self, ConstitutiveResponseReading), HnnError> {
-        self.local_response_on_with_consolidation(
+        self.local_response_on_realized(
             deposit,
             retained,
             held.field(),
@@ -289,9 +285,11 @@ impl Constitution {
             held.carry(),
             law,
             input,
+            arithmetic,
         )
     }
 
+    #[cfg(test)]
     fn local_response_on(
         &self,
         deposit: &Deposit,
@@ -306,6 +304,7 @@ impl Constitution {
         )
     }
 
+    #[cfg(test)]
     fn local_response_on_with_consolidation(
         &self,
         deposit: &Deposit,
@@ -315,6 +314,21 @@ impl Constitution {
         carry: Option<&ReceptionCarry>,
         law: &LocalResponseLaw,
         input: Option<&LocalConsolidationInput>,
+    ) -> Result<(Self, ConstitutiveResponseReading), HnnError> {
+        self.local_response_on_realized(deposit, retained, field, current, carry, law, input,
+            &mut HostLocalResponseArithmetic)
+    }
+
+    fn local_response_on_realized(
+        &self,
+        deposit: &Deposit,
+        retained: &BTreeSet<Locus>,
+        field: &Field,
+        current: &Current,
+        carry: Option<&ReceptionCarry>,
+        law: &LocalResponseLaw,
+        input: Option<&LocalConsolidationInput>,
+        arithmetic: &mut dyn LocalResponseArithmetic,
     ) -> Result<(Self, ConstitutiveResponseReading), HnnError> {
         self.admit_producer(deposit)?;
         if deposit.contact_candidate_scope().is_some() || !deposit.joint_uncertainties().is_empty()
@@ -437,18 +451,7 @@ impl Constitution {
                         "the actual normal direction and carried Gram have complete equal dimensions",
                     );
                 }
-                let q: Rat = rows
-                    .iter()
-                    .map(|row| {
-                        (0..n)
-                            .map(|i| {
-                                (0..n)
-                                    .map(|j| &row[i] * &normal.law.gram[i][j] * &row[j])
-                                    .sum::<Rat>()
-                            })
-                            .sum::<Rat>()
-                    })
-                    .sum();
+                let q = arithmetic.gram(&rows, &normal.law.gram)?;
                 let eta = law.rate(&q, rows.iter().flatten().any(|v| !v.is_zero()))?;
                 if let Locus::ReceivingMap(ring) = *locus
                     && normal.law.map_codec.is_some()
@@ -1071,10 +1074,10 @@ impl Constitution {
             return Ok(held(ConsolidationHold::ForeignPair));
         }
         let material = &self.contacts[contact.contact];
-        // The first contact owner excludes surface and signed-boost supplements.
+        // Surface and signed-boost supplements remain outside this contact-work policy.
         // No absent supplement or nominal passive form substitutes for that scope.
         if material.surface.is_some() || material.boost.is_some() {
-            return Ok(held(ConsolidationHold::StoringOrActiveContact));
+            return Ok(held(ConsolidationHold::ContactSupplement));
         }
         let (Some(source_law), Some(sink_law)) = (
             self.confidence_normal_law(input.loci[0]),
@@ -2742,7 +2745,8 @@ mod tests {
                 heat: Rat::one(),
                 solve_defect: Rat::zero(),
                 split_defect: Rat::zero(),
-            }),
+                interval: Default::default(),
+            }.accounted_nonstoring()),
         };
         let current = Current::at_rest(&field);
         let law = LocalResponseLaw::new(Rat::one(), Rat::one()).unwrap();

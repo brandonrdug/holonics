@@ -6,8 +6,12 @@
 //! that prior. It is a material reading, not calibrated certainty or permission
 //! to act. Absent donor excess holds only this optional donation; ordinary action,
 //! physical transport and genuine reception keep their own admission and continue.
-//! A nonstoring passive contact supplies an attained transmission
-//! fraction `omega = W_sink/L_source`. One directed exchange is
+//! A passive stored contact supplies a charging-tick adjusted two-port work
+//! bound `D`: on each actual native full tick, `f-g=delta_E+heat-s`, so
+//! `g-s^+<=f` when `delta_E>=0`. Sum `min(f^+,(g-s^+)^+)` on these ticks
+//! BEFORE regrouping. Release-tick overlap is diagnostic and never exchanged.
+//! This scalar bound establishes no unique stored-mode energy provenance.
+//! The attained fraction is `omega = D/L_source`. One directed exchange is
 //! `d = omega b_source/(1+omega)`. The donor keeps `P+r(G-P)`, where
 //! `r = (b_source-d)/b_source`; the recipient receives `(d/e) A`, where its genuine
 //! reached feature form is `A = sum w f f^T` and `e = tr(P^-1 A)`.
@@ -36,6 +40,10 @@
 use super::*;
 use crate::holon::element::ContactConstitution;
 
+mod contact_interval;
+pub use contact_interval::ContactInterval;
+pub(crate) use contact_interval::ContactWorkTick;
+
 /// Optional diagnostic of an already-attained comparison's alignment and rate.
 /// The odometer defect is separate; `eta*a` is uncertified first-order
 /// comparison-score pressure, never measured bits removed. Quadrance is not
@@ -48,11 +56,11 @@ pub struct AttainedEffort {
     pub odometer_defect: Rat,
 }
 
-/// Signed readings of one actual nonstoring contact interval, oriented source to
+/// Signed readings of one actual stored contact interval, oriented source to
 /// sink. Energies are sums of `h G_a |wave|^2/4` over that SAME interval.
 /// `source_work` leaves the source ring; `sink_work` enters the sink ring.
 /// Both defects have the native balance's added-work sign:
-/// `source_work - sink_work = heat - solve_defect - split_defect`.
+/// `source_work - sink_work = delta_E + heat - solve_defect - split_defect`.
 /// These are attained readings, not fabricated driving waves or a new observer.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AttainedContact {
@@ -65,6 +73,42 @@ pub struct AttainedContact {
     pub heat: Rat,
     pub solve_defect: Rat,
     pub split_defect: Rat,
+    /// Per-native-tick accounting, distinct from the signed physical port work.
+    pub interval: ContactInterval,
+}
+
+impl AttainedContact {
+    #[cfg(test)]
+    pub(crate) fn accounted_nonstoring(mut self) -> Self {
+        let mut interval = ContactInterval::default();
+        interval
+            .record(ContactWorkTick {
+                outgoing_energy: self.outgoing_energy.clone(),
+                port_work: [self.source_work.clone(), self.sink_work.clone()],
+                storage_change: [Rat::zero(), Rat::zero()],
+                heat: self.heat.clone(),
+                solve_defect: self.solve_defect.clone(),
+                split_defect: self.split_defect.clone(),
+            })
+            .expect("the declared nonstoring test atom closes");
+        self.interval = interval;
+        self
+    }
+
+    fn closes(&self) -> bool {
+        self.interval.closes()
+            && self.outgoing_energy == self.interval.outgoing_energy
+            && self.source_work == self.interval.source_work()
+            && self.sink_work == self.interval.sink_work()
+            && self.heat == self.interval.heat
+            && self.solve_defect == self.interval.solve_defect
+            && self.split_defect == self.interval.split_defect
+            && self
+                .interval
+                .charging_ticks
+                .checked_add(self.interval.releasing_ticks)
+                .is_some_and(|n| n > 0)
+    }
 }
 
 /// An actual normal law and the original incoming samples at its exact locus.
@@ -96,8 +140,11 @@ impl ConfidenceLocus<'_> {
 pub enum ConsolidationHold {
     MissingContact,
     ForeignPair,
-    StoringOrActiveContact,
-    InvalidTransmission,
+    NonpassiveContact,
+    /// Surface and signed-boost supplements need their own work account.
+    ContactSupplement,
+    /// No positive charging-tick adjusted work into the actual observed sink.
+    NoChargingWork,
     ContactBalance,
     UnsupportedNormalLaw,
     RecipientNotReceiving,
@@ -323,32 +370,18 @@ pub fn prepare_confidence_exchange(
         return held(ConsolidationHold::RecipientNotReceiving, work);
     }
     let (c, k, d) = contact_material.forms();
-    let passive =
-        SymmetricForm::from_rows(d.to_rows()).is_ok_and(|form| inertia(&form).negative == 0);
-    if c.rows() == 0
-        || c.entries().iter().any(|v| !v.is_zero())
-        || k.entries().iter().any(|v| !v.is_zero())
-        || !passive
-    {
-        return held(ConsolidationHold::StoringOrActiveContact, work);
+    let passive = [c, k, d].iter().all(|form| {
+        SymmetricForm::from_rows(form.to_rows()).is_ok_and(|f| inertia(&f).negative == 0)
+    });
+    if c.rows() == 0 || !passive {
+        return held(ConsolidationHold::NonpassiveContact, work);
     }
-    // A cold recipient may emit no wave and still receive positive work. The
-    // two outgoing energies remain actual nonnegative coherent readings.
-    if !contact.outgoing_energy[0].is_positive()
-        || contact.outgoing_energy[1].is_negative()
-        || !contact.sink_work.is_positive()
-        || contact.sink_work > contact.source_work
-        || contact.source_work > contact.outgoing_energy[0]
-        || contact.heat.is_negative()
-    {
-        return held(ConsolidationHold::InvalidTransmission, work);
-    }
-    if &contact.source_work - &contact.sink_work - &contact.heat
-        + &contact.solve_defect
-        + &contact.split_defect
-        != Rat::zero()
-    {
+    if !contact.closes() {
         return held(ConsolidationHold::ContactBalance, work);
+    }
+    let delivery = &contact.interval.charging_work[0];
+    if !contact.outgoing_energy[0].is_positive() || !delivery.is_positive() {
+        return held(ConsolidationHold::NoChargingWork, work);
     }
     let effort = [source.effort, sink.effort];
     let (source_g, source_b) = match precision(&source, PrecisionRole::Donor) {
@@ -373,7 +406,7 @@ pub fn prepare_confidence_exchange(
     if !sink_e.is_positive() {
         return held(ConsolidationHold::NoRecipientObservation, work);
     }
-    let fraction = &contact.sink_work / &contact.outgoing_energy[0];
+    let fraction = delivery / &contact.outgoing_energy[0];
     let transferred = &fraction * &source_b / (Rat::one() + &fraction);
     let r = (&source_b - &transferred) / &source_b;
     let p = source.law.chart.prior();
@@ -415,27 +448,28 @@ pub fn prepare_confidence_exchange(
     }
     let before = [source_b, sink_b];
     let after = [&before[0] - &transferred, &before[1] + &transferred];
-    work.reading_ratio_bits = [&fraction, &transferred]
-        .into_iter()
-        .chain(before.iter())
-        .chain(after.iter())
-        .chain([&source_e, &sink_e])
-        .chain(contact.outgoing_energy.iter())
-        .chain([
-            &contact.source_work,
-            &contact.sink_work,
-            &contact.heat,
-            &contact.solve_defect,
-            &contact.split_defect,
-        ])
-        .chain(
-            effort
-                .iter()
-                .flatten()
-                .flat_map(|e| [&e.original_alignment, &e.applied_rate, &e.odometer_defect]),
-        )
-        .map(bits)
-        .sum();
+    work.reading_ratio_bits = contact.interval.ratio_bits()
+        + [&fraction, &transferred]
+            .into_iter()
+            .chain(before.iter())
+            .chain(after.iter())
+            .chain([&source_e, &sink_e])
+            .chain(contact.outgoing_energy.iter())
+            .chain([
+                &contact.source_work,
+                &contact.sink_work,
+                &contact.heat,
+                &contact.solve_defect,
+                &contact.split_defect,
+            ])
+            .chain(
+                effort
+                    .iter()
+                    .flatten()
+                    .flat_map(|e| [&e.original_alignment, &e.applied_rate, &e.odometer_defect]),
+            )
+            .map(bits)
+            .sum::<u64>();
     ConfidenceExchange::Prepared {
         laws: Box::new([source_next, sink_next]),
         reading: Box::new(ConfidenceExchangeReading {

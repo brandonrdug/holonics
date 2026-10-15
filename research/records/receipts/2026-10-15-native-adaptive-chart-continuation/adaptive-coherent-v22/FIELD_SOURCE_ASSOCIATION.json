@@ -1,0 +1,9 @@
+{
+  "old_caller_sha256": "8e835327eddf69c8492838cdb4b5736d831eea0d97e75921a3a1f5623e5df27f",
+  "new_field_sha256": "4979174228def6c3d89673bb8a3cb435529f2e893d8eb8d719ffc4568d549a30",
+  "old_body_sha256": "40a9c94c0223183aacf00a8c0785a1bc36b76526d8af76bf6621a7b8e961e3f2",
+  "new_body_sha256": "40a9c94c0223183aacf00a8c0785a1bc36b76526d8af76bf6621a7b8e961e3f2",
+  "exact_body_equal": true,
+  "geometry_preserved": true,
+  "scope": "existing public boundary factory extracted, all actual declaration operands unchanged"
+}

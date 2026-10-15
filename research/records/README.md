@@ -702,3 +702,5 @@ The October15 [output-prefix/actual-score join](2026-10-15_THE_OUTPUT_PREFIX_AND
 locates the shared conditional tree/population/phase law and complete conservative support
 cover, with15 distinct source-bound controls/Gate77. Its separate public observation is
 Held then1111, rawbytes[]/unresolved bits1111, no wholeUTF8/useful or globalMAP grade.
+
+- [The normal chart refines and releases precision at its actual receiver](2026-10-15_THE_NORMAL_CHART_REFINES_AND_RELEASES_PRECISION_AT_ITS_ACTUAL_RECEIVER.md): exact native integer chart, finite certified grid, charging-only contact and explicit full-material continuation; fifteen-path source scope and separate CUDA/live-work exclusions.

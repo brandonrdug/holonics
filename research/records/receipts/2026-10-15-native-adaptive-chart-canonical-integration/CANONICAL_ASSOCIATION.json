@@ -1,0 +1,39 @@
+{
+  "canonical_parent": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "source_manifest_sha256": "ea3e968cf2330fea3902fd4fb8cec9c529b141ba8347b6a607a134804cded55c",
+  "source_inventory_files": 1970,
+  "native_paths": {
+    "crates/holonics/examples/athena_precision_stream.rs": "eb47cb5fe0292127d328116adee47500edc7cb24af5c0348aae00f7a414d3b11",
+    "crates/holonics/examples/athena_precision_stream/field.rs": "4979174228def6c3d89673bb8a3cb435529f2e893d8eb8d719ffc4568d549a30",
+    "crates/holonics/src/hnn/constitution.rs": "338bce6f6089a2e3d09fb816f8d705c763f24bad6e83298598d00e9744fde0ad",
+    "crates/holonics/src/hnn/constitution/chart_precision.rs": "41a28524001afe55bbef44a280a00f9d59c2c91bc9ceb3f1f835c9ab81d0db28",
+    "crates/holonics/src/hnn/constitution/consolidation.rs": "05fbe216abf120db8d710c99100ef8449507516b770a110662480cf428b3d8ac",
+    "crates/holonics/src/hnn/constitution/consolidation/contact_interval.rs": "c289f74b62b2ca667bdcc6bcd68b9ad424fa899a8d5e6959ef71e6b15eeeafe8",
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs": "1f80264b67052c8729ed71c1c94dfdd38b81c74c8b3eea7486c15ddb074eab1f",
+    "crates/holonics/src/hnn/constitution/gram_frame_tests.rs": "d7fa08eff743203acddf9ae905cf5e422fd643e9a90358817a9ff89978c6362d",
+    "crates/holonics/src/hnn/constitution/response.rs": "b56d24e82104cbd30fec997d58dffef9d40a013ca04eb5278b6e438f1cd7a06d",
+    "crates/holonics/src/hnn/constitution/response/realization.rs": "60ebc865d635fa6a57e29fccddee8955755687b26e8f1777a4ff1fad37281214",
+    "crates/holonics/src/hnn/reference.rs": "3b6de2f2091035c4700a2adc8cd3402fbf5b2132d60b252f1a01bad211cccac5",
+    "crates/holonics/src/hnn/reference/aeon_continuation.rs": "d0cd6d5b09b058fdbbecb1e98275bfad1a42edebc7904713559c89356f1e24b0",
+    "crates/holonics/src/hnn/reference/consolidation.rs": "8e9d9b59c1bc3d6fb40dce88b3c0b8ce698716fe86cadbf36b8bf415aadb4d21",
+    "crates/holonics/src/hnn/reference/local_response.rs": "0ce18a3e9a2e08b1f8ffdfd075a177d5654f385bff2c5ec49c62f7f63ef70f8e",
+    "crates/holonics/tests/integrated_learning_lifecycle.rs": "3b86a65d6378db151338ea70f9547bd8bcc27a17b4ce7811fa5619ede18394f7"
+  },
+  "excluded_optional_CUDA_paths": [
+    "crates/holonics-cuda/build.rs",
+    "crates/holonics-cuda/examples/athena_precision_stream_cuda.rs",
+    "crates/holonics-cuda/kernels/hnn.cu",
+    "crates/holonics-cuda/kernels/learner_gram.cuh",
+    "crates/holonics-cuda/src/hnn/learner.rs",
+    "crates/holonics-cuda/src/hnn/learner/tests.rs",
+    "crates/holonics-cuda/src/hnn/mod.rs",
+    "crates/holonics-cuda/src/hnn/port_tests.rs"
+  ],
+  "source_projection": "base plus exactly15 native blobs; eight optional CUDA compiler dependencies remain unintegrated",
+  "full_compiler_inventory_grade": "reviewed frozen1970 and same-source Gate; no grade of changed canonical whole-workspace projection or current live union",
+  "packet_INDEX_sha256": "0103554304094bc1eff9af8fc13fc18df01d2924cde4f6d98c2c54ab9e4af230",
+  "acceptance": "independent terminal exact native source/focused/Gate/update2049 acceptance and explicit root dispatch",
+  "preservation": "index-only frozen blobs; all active public working paths snapshotted privately; private original custody retained; no cleanup",
+  "new_native_formal_device_run": false,
+  "push": false
+}

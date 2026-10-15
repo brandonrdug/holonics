@@ -1,0 +1,48 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "config_sha256": "d8cceeca683cb196913263ceb1ccfaff8bb2bbdaf87da5478f58a3d898a37a3e",
+  "source_manifest_sha256": "4e0ea617ac35b9b50e11ac7d49e083fd9b8b97eb4c4efc5758fcd0b6d88b9a31",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "gram_frame_tests",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 42968202181
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::constitution::consolidation::",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 101,
+      "elapsed_ns": 275242191
+    }
+  ],
+  "exit": 101,
+  "wall_ns": 43247293963,
+  "peak_child_resident_KiB": 2151684,
+  "source_unchanged": true,
+  "log_sha256": "399999958ee3c0c7113656de11f0d501a5f80491e0bddc284fc6f5f9e9cf7f16",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "scope": "coherent adaptive normal chart + charging-only storing contact + same caller HOST/CUDA bridge; actual focused consumers and devcaller. No capacity/modebirth/wholelibrary/device/performance grade."
+}

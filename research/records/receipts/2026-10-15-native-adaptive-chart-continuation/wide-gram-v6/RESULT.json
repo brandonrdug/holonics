@@ -1,0 +1,46 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "config_sha256": "0868d6deb08f454dba7c9fa46ec9f48a9e2588c5971d12451bdadcc361c4c347",
+  "source_manifest_sha256": "78fabcbd8aafa56a0f35ee12e91d22aa511464e6a35f62e1751110bef9e584ef",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "gram_frame_tests",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 39689388661
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--example",
+        "athena_precision_stream"
+      ],
+      "exit": 0,
+      "elapsed_ns": 23400738271
+    }
+  ],
+  "exit": 0,
+  "wall_ns": 63094111560,
+  "peak_child_resident_KiB": 2371096,
+  "source_unchanged": true,
+  "log_sha256": "6b25003805a8ed8de4a76bc4a24b593dbd94c34892610d0ab64a016892068bdd",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "scope": "exact host Gram/residual frame, same retained chart coefficients/target/refinement; 3 focused controls then actual baseline caller development build"
+}

@@ -1,0 +1,6 @@
+{
+  "retained": "$CANONICAL/.local/athena-integrated-native-01a130a8/adaptive-coherent-v22/CUSTODY/athena_precision_stream",
+  "sha256": "fc0cc97100f444d82eaa896d9e3179b09b6b0d1587a13fd02d5f3b7490a1bd55",
+  "source_manifest_sha256": "ea3e968cf2330fea3902fd4fb8cec9c529b141ba8347b6a607a134804cded55c",
+  "build_result_sha256": "e04b8ce93f34453118632c91c2fbca183f7cd1b5b5ce714864499c3146baefc2"
+}

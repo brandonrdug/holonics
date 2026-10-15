@@ -1,0 +1,24 @@
+{
+  "scope": "independently reviewed completed next-only native publication; structural projection only",
+  "source_manifest_sha256": "ea3e968cf2330fea3902fd4fb8cec9c529b141ba8347b6a607a134804cded55c",
+  "binary_sha256": "fc0cc97100f444d82eaa896d9e3179b09b6b0d1587a13fd02d5f3b7490a1bd55",
+  "original_private_log_sha256": "1ab20aec776f40222f4ddecb43876f30207eb46b54d7e89c5a9f3844e3d8f701",
+  "restored_completed_publications": 2048,
+  "next_actual_publication": 2049,
+  "completed_publications": 2049,
+  "landmark_updates": 4,
+  "receiving_updates": 4,
+  "prefix_teacher_replay": false,
+  "same_target_audit": false,
+  "actual_refine_ack_compare_respond_completed": true,
+  "checkpoint_body_or_input_or_generated_output_published": false,
+  "command_wall_ns": 564812953,
+  "peak_child_resident_KiB": 23204,
+  "fixed_deadline_seconds": 120,
+  "no_claim": [
+    "arbitrary checkpoint authentication",
+    "useful output",
+    "complete 32768-update campaign",
+    "performance adoption"
+  ]
+}

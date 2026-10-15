@@ -1,0 +1,126 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "source": "$CANONICAL/.local/athena-integrated-native-01a130a8/adaptive-coherent-v22/source",
+  "source_manifest_sha256": "ea3e968cf2330fea3902fd4fb8cec9c529b141ba8347b6a607a134804cded55c",
+  "owned_paths": [
+    "crates/holonics-cuda/build.rs",
+    "crates/holonics-cuda/examples/athena_precision_stream_cuda.rs",
+    "crates/holonics-cuda/kernels/hnn.cu",
+    "crates/holonics-cuda/kernels/learner_gram.cuh",
+    "crates/holonics-cuda/src/hnn/learner.rs",
+    "crates/holonics-cuda/src/hnn/learner/tests.rs",
+    "crates/holonics-cuda/src/hnn/mod.rs",
+    "crates/holonics-cuda/src/hnn/port_tests.rs",
+    "crates/holonics/examples/athena_precision_stream.rs",
+    "crates/holonics/examples/athena_precision_stream/field.rs",
+    "crates/holonics/src/hnn/constitution.rs",
+    "crates/holonics/src/hnn/constitution/chart_precision.rs",
+    "crates/holonics/src/hnn/constitution/consolidation.rs",
+    "crates/holonics/src/hnn/constitution/consolidation/contact_interval.rs",
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs",
+    "crates/holonics/src/hnn/constitution/gram_frame_tests.rs",
+    "crates/holonics/src/hnn/constitution/response.rs",
+    "crates/holonics/src/hnn/constitution/response/realization.rs",
+    "crates/holonics/src/hnn/reference/consolidation.rs",
+    "crates/holonics/src/hnn/reference/local_response.rs",
+    "crates/holonics/tests/integrated_learning_lifecycle.rs"
+  ],
+  "target": "$CANONICAL/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target",
+  "threads": 2,
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "reservation_bytes": 4294967296,
+  "address_space_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "concurrency_admission": {
+    "including_own_bytes": 4294967296,
+    "actual_other_native_demand_bytes": 0,
+    "evidence": "own observer complete; sourcecapacity check/Gate fits own actual declared budgets when present; current available memory admitted"
+  },
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_PROFILE_RELEASE_DEBUG": "0",
+    "RUSTFLAGS": "--remap-path-prefix=$CANONICAL/.local/athena-integrated-native-01a130a8/extent-diagnostic-v4/source=extent-diagnostic-v4"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "gram_frame_tests",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::constitution::consolidation::",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::reference::consolidation::",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "integrated_learning_lifecycle",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "realized_local_gram",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "build",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--example",
+      "athena_precision_stream"
+    ]
+  ],
+  "projection": "Prior V20 compile+7chart+17consolidation43247293963ns/2151684KiB. Same fixed180s CPU2/res4GiB AS8GiB, eight chart controls+repaired17consolidation+remaining reference/lifecycle/Gram/callerbuild.",
+  "scope": "V20 same production + new independent both-signed-carry prox control + test-only genuine margin/finer-future controls + omitted exact shared exterior field dependency. Failed V20 retained.; V22 corrects one test-only Box iteration after V21 compile refusal; no numerical production change"
+}

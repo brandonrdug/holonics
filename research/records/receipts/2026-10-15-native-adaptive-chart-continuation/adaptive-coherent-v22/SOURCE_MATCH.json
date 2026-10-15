@@ -1,0 +1,6 @@
+{
+  "base_pin": "$CANONICAL/.local/athena-integrated-native-01a130a8/adaptive-coherent-v21",
+  "only_delta": "crates/holonics/src/hnn/constitution/consolidation/tests.rs",
+  "test_only": "for law in &wide -> for law in wide.iter(); V21 compiler E0277 preserved, no tests executed",
+  "same_production_as": "adaptive-coherent-v20"
+}

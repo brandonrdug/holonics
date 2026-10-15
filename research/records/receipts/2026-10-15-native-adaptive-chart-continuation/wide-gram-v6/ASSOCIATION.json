@@ -1,0 +1,10 @@
+{
+  "baseline_source_manifest": "ee1f2847e2d1f472e15061c571fda5a8aa283086b9c8a3131bd54409805185af",
+  "source_manifest_sha256": "78fabcbd8aafa56a0f35ee12e91d22aa511464e6a35f62e1751110bef9e584ef",
+  "delta": [
+    "crates/holonics/src/hnn/constitution.rs",
+    "crates/holonics/src/hnn/constitution/gram_frame_tests.rs"
+  ],
+  "live_exclusions": "all concurrent storing-contact, CUDA arithmetic, capacity and consumer changes; baseline caller8e unchanged",
+  "equation": "P=2^(L+e)I-QG; delta=max row sum abs(P)/2^(L+e); Q remains i128"
+}

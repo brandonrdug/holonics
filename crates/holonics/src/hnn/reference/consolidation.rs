@@ -110,6 +110,28 @@ impl Reference {
         LocalResponseReturn<crate::hnn::constitution::response::ConstitutiveResponseReading>,
         HnnError,
     > {
+        self.respond_locally_consolidating_realized(
+            resident,
+            staged,
+            law,
+            audit,
+            &mut crate::hnn::constitution::response::realization::HostLocalResponseArithmetic,
+        )
+    }
+
+    /// The original confidence policy and publication with explicitly placed
+    /// prepared Gram arithmetic. Policy admission and all carries remain native.
+    pub fn respond_locally_consolidating_realized(
+        &self,
+        resident: &mut Resident,
+        staged: StagedId,
+        law: &LocalResponseLaw,
+        audit: LocalResponseAuditRequest,
+        arithmetic: &mut dyn crate::hnn::constitution::response::realization::LocalResponseArithmetic,
+    ) -> Result<
+        LocalResponseReturn<crate::hnn::constitution::response::ConstitutiveResponseReading>,
+        HnnError,
+    > {
         let slot = resident
             .staged
             .get(&staged)
@@ -127,15 +149,21 @@ impl Reference {
             resident,
             staged,
             |theta, deposit, retained, _issuer, held| {
-                let (next, reading) = theta.respond_locally_with_consolidation(
+                let (next, reading) = theta.respond_locally_realized(
                     deposit,
                     retained,
                     held,
                     law,
                     Some(&input),
+                    arithmetic,
                 )?;
                 super::local_response::receiving_mesh_admission::admit(
-                    held.field(), theta, &next, deposit, retained, &reading,
+                    held.field(),
+                    theta,
+                    &next,
+                    deposit,
+                    retained,
+                    &reading,
                 )?;
                 let policy_bits = match &reading.consolidation {
                     Some(
@@ -192,17 +220,18 @@ impl ConsolidationWitness {
             contact,
         };
         let ratio_bits = input.contact.as_ref().map_or(0, |c| {
-            c.outgoing_energy
-                .iter()
-                .chain([
-                    &c.source_work,
-                    &c.sink_work,
-                    &c.heat,
-                    &c.solve_defect,
-                    &c.split_defect,
-                ])
-                .map(|q| q.numer().bits() + q.denom().bits())
-                .sum::<u64>()
+            c.interval.ratio_bits()
+                + c.outgoing_energy
+                    .iter()
+                    .chain([
+                        &c.source_work,
+                        &c.sink_work,
+                        &c.heat,
+                        &c.solve_defect,
+                        &c.split_defect,
+                    ])
+                    .map(|q| q.numer().bits() + q.denom().bits())
+                    .sum::<u64>()
         });
         let bits = ratio_bits
             + resident
@@ -335,12 +364,13 @@ pub(super) fn partitioned_read_for_test<'c>(
     Ok(Some((word, Faces::of_reads(&reads, phases.grain())?)))
 }
 
-/// Read the actual kept primal interval once. No solve or transit is rerun.
-/// The next junction's input is the preceding transit's attained carried beta.
+/// Read one actual kept primal interval without rerunning its solves or transits.
+/// Each pair of records is ONE full native tick; the terminal junction contributes none.
 pub(super) fn read_contact_interval(
     word: &crate::hnn::word::Word<'_>,
     declaration: ConsolidationContact,
 ) -> Result<Option<AttainedContact>, HnnError> {
+    use crate::hnn::constitution::consolidation::{ContactInterval, ContactWorkTick};
     let Some(contact) = word.operands().contacts().get(declaration.contact) else {
         return refuse("a contact interval uses the producing Word's registered operands");
     };
@@ -349,13 +379,6 @@ pub(super) fn read_contact_interval(
         || (to, from) == (declaration.rings[0], declaration.rings[1]))
     {
         return refuse("a contact interval keeps the registered orientation");
-    }
-    let (c, k, d) = contact.forms();
-    let nonzero = |m: &ExactRatMatrix| {
-        (0..m.rows()).any(|r| (0..m.columns()).any(|s| !m.get(r, s).expect("in range").is_zero()))
-    };
-    if nonzero(c) || nonzero(k) {
-        return Ok(None);
     }
     if !word.keeps_record() {
         return Ok(None);
@@ -367,11 +390,19 @@ pub(super) fn read_contact_interval(
         .operands()
         .lattice()
         .map_or_else(Rat::zero, |l| l.transient().unit());
+    let solve_scale = contact.wave_scales(step)[0].clone();
     let select = contact.selection();
-    let mut energy = [Rat::zero(), Rat::zero()];
-    let mut work = [Rat::zero(), Rat::zero()];
-    let (mut heat, mut solve_defect, mut split_defect) = (Rat::zero(), Rat::zero(), Rat::zero());
-    let mut ticks = 0usize;
+    let (c, k, d) = contact.forms();
+    let source = usize::from(declaration.rings[0] == to);
+    let sink = 1 - source;
+    let energy = |u: &[Rat], w: &[Rat]| -> Result<[Rat; 2], HnnError> {
+        Ok([
+            dot(w, &c.apply(w)?) / integer(2),
+            dot(u, &k.apply(u)?) / integer(2),
+        ])
+    };
+    let norm = |v: &[Rat]| v.iter().map(|x| x * x).sum::<Rat>();
+    let mut interval = ContactInterval::default();
     for pair in records.windows(2) {
         let (before, after) = (&pair[0], &pair[1]);
         let Some(omega) = before.rates.get(declaration.contact) else {
@@ -411,51 +442,86 @@ pub(super) fn read_contact_interval(
                 .map(|&i| after.arrivals[declaration.contact][1][i].clone())
                 .collect::<Vec<_>>(),
         ];
-        let norm = |v: &[Rat]| v.iter().map(|x| x * x).sum::<Rat>();
-        for end in 0..energy.len() {
-            let outgoing = &quarter_g * norm(&alpha[end]);
-            work[end] += &outgoing - &quarter_g * norm(&beta[end]);
-            energy[end] += outgoing;
-            split_defect += &quarter_g * (norm(&beta[end]) - norm(&raw_beta[end]));
+        let state = &before.states[declaration.contact];
+        let next = &after.states[declaration.contact];
+        let raw_u = state[0]
+            .iter()
+            .zip(omega)
+            .map(|(u, w)| u + step * w)
+            .collect::<Vec<_>>();
+        let raw_w = state[1]
+            .iter()
+            .zip(omega)
+            .map(|(w, o)| integer(2) * o - w)
+            .collect::<Vec<_>>();
+        let old_energy = energy(&state[0], &state[1])?;
+        let new_energy = energy(&next[0], &next[1])?;
+        let raw_energy = energy(&raw_u, &raw_w)?;
+        let mut split = new_energy
+            .iter()
+            .zip(&raw_energy)
+            .map(|(a, b)| a - b)
+            .sum::<Rat>();
+        let outgoing = [&quarter_g * norm(&alpha[0]), &quarter_g * norm(&alpha[1])];
+        let work = [
+            &outgoing[0] - &quarter_g * norm(&beta[0]),
+            &outgoing[1] - &quarter_g * norm(&beta[1]),
+        ];
+        for end in 0..2 {
+            split += &quarter_g * (norm(&beta[end]) - norm(&raw_beta[end]));
         }
-        heat += step * dot(omega, &d.apply(omega)?);
-        let solved: Vec<_> = omega
+        let stored = c.apply(&state[1])?;
+        let stiffened = k.apply(&state[0])?;
+        let right = (0..omega.len())
+            .map(|i| {
+                step * (&alpha[0][i] - &alpha[1][i]) + integer(2) * &stored[i]
+                    - step * &stiffened[i]
+            })
+            .collect::<Vec<_>>();
+        let solved = omega
             .iter()
             .map(|w| integer(2) * step * w / contact.conductance())
-            .collect();
-        let right: Vec<_> = alpha[0]
-            .iter()
-            .zip(&alpha[1])
-            .map(|(a, b)| step * (a - b))
-            .collect();
-        solve_defect +=
-            crate::hnn::propagation::transit_defect(contact, &solved, omega, &right, &unit).0;
-        ticks += 1;
+            .collect::<Vec<_>>();
+        let solve = crate::hnn::propagation::transit_defect(
+            contact,
+            &solved,
+            omega,
+            &right,
+            &(&unit * &solve_scale),
+        )
+        .0;
+        interval.record(ContactWorkTick {
+            outgoing_energy: [outgoing[source].clone(), outgoing[sink].clone()],
+            port_work: [work[source].clone(), -&work[sink]],
+            storage_change: [
+                &new_energy[0] - &old_energy[0],
+                &new_energy[1] - &old_energy[1],
+            ],
+            heat: step * dot(omega, &d.apply(omega)?),
+            solve_defect: solve,
+            split_defect: split,
+        })?;
     }
-    if ticks == 0 {
+    if interval.charging_ticks == 0 && interval.releasing_ticks == 0 {
         return Ok(None);
     }
-    let source = usize::from(declaration.rings[0] == to);
-    let sink = 1 - source;
-    let attained = AttainedContact {
+    if !interval.closes() {
+        return refuse(
+            "the attained stored-contact interval closes at its original native tick partition",
+        );
+    }
+    Ok(Some(AttainedContact {
         contact: declaration.contact,
         source_ring: declaration.rings[0],
         sink_ring: declaration.rings[1],
-        outgoing_energy: [energy[source].clone(), energy[sink].clone()],
-        source_work: work[source].clone(),
-        sink_work: -&work[sink],
-        heat,
-        solve_defect,
-        split_defect,
-    };
-    if &attained.source_work - &attained.sink_work
-        != &attained.heat - &attained.solve_defect - &attained.split_defect
-    {
-        return refuse(
-            "the attained nonstoring contact interval closes with its actual signed solve and split defects",
-        );
-    }
-    Ok(Some(attained))
+        outgoing_energy: interval.outgoing_energy.clone(),
+        source_work: interval.source_work(),
+        sink_work: interval.sink_work(),
+        heat: interval.heat.clone(),
+        solve_defect: interval.solve_defect.clone(),
+        split_defect: interval.split_defect.clone(),
+        interval,
+    }))
 }
 
 #[cfg(test)]
@@ -630,22 +696,32 @@ mod tests {
     }
 
     fn warmed_source() -> (Reference, Resident, crate::hnn::encoding::DrivenEntrance) {
+        warmed_source_with_storage(false)
+    }
+
+    fn warmed_source_with_storage(
+        storing: bool,
+    ) -> (Reference, Resident, crate::hnn::encoding::DrivenEntrance) {
         use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
         // SourcePort is an explicitly allowed donor law, distinct from the
         // receiving maps whose earlier actual controls retained no confidence.
         // Its confidence must come from actual earlier issued comparisons.
         let (reference, field, theta) = declared_contact_at(false, 1, [1, 2]);
-        // The eventual SourcePort(0) -> Receiving(1) policy is on contact 0.
-        // Declare its supported nonstoring material before any real reception.
+        // The stored arm retains the actual initial C/K/D on contact 0.
+        // The earlier nonstoring control remains a separately declared material.
         let width = field.contact(0).width();
-        let theta = theta
-            .with_channel(
-                0,
-                ExactRatMatrix::zero(width, width).unwrap(),
-                ExactRatMatrix::zero(width, width).unwrap(),
-                ExactRatMatrix::identity(width).unwrap(),
-            )
-            .unwrap();
+        let theta = if storing {
+            theta
+        } else {
+            theta
+                .with_channel(
+                    0,
+                    ExactRatMatrix::zero(width, width).unwrap(),
+                    ExactRatMatrix::zero(width, width).unwrap(),
+                    ExactRatMatrix::identity(width).unwrap(),
+                )
+                .unwrap()
+        };
         let reference = reference
             .with_confidence_transport(
                 &field,
@@ -697,6 +773,116 @@ mod tests {
     fn source_donor_confidence_is_formed_by_prior_real_section_reception() {
         let (_, resident, _) = warmed_source();
         assert!(confidence_at(&resident, Locus::SourcePort(0)).is_positive());
+    }
+
+    #[test]
+    fn actual_stored_contact_exchanges_its_charging_work_once_under_native_chunking() {
+        use crate::hnn::constitution::response::LocalConsolidationReading;
+        let (reference, mut whole, entrance) = warmed_source_with_storage(true);
+        let field = whole.field.clone();
+        assert!(
+            whole
+                .constitution
+                .contact_storage(0)
+                .entries()
+                .iter()
+                .any(|x| !x.is_zero())
+        );
+        assert!(
+            whole
+                .constitution
+                .contact_stiffness(0)
+                .entries()
+                .iter()
+                .any(|x| !x.is_zero())
+        );
+        let mut pieces = whole.fork_unstaged().unwrap();
+        let actual = entrance.admit(&field, &[vec![1, 1]]).unwrap().remove(0);
+        let (ws, wf) = actual_section_read(&reference, &mut whole, 0, &actual);
+        struct Reset(Option<usize>);
+        impl Drop for Reset {
+            fn drop(&mut self) {
+                READ_PARTITION.with(|p| p.set(self.0));
+            }
+        }
+        let guard = Reset(READ_PARTITION.with(|p| p.replace(Some(1))));
+        let (ps, pf) = actual_section_read(&reference, &mut pieces, 0, &actual);
+        drop(guard);
+        assert_eq!(wf, pf);
+        let work = whole.staged[&ws]
+            .consolidation
+            .as_ref()
+            .unwrap()
+            .input
+            .contact
+            .clone()
+            .unwrap();
+        assert_eq!(
+            Some(&work),
+            pieces.staged[&ps]
+                .consolidation
+                .as_ref()
+                .unwrap()
+                .input
+                .contact
+                .as_ref()
+        );
+        assert!(work.interval.closes());
+        assert!(work.interval.charging_work[0].is_positive(), "{work:?}");
+        assert!(work.interval.storage_charge.iter().any(|x| x.is_positive()));
+        let before = whole.constitution.clone();
+        let current = whole.current.clone();
+        let carried = whole.carried.clone();
+        let source = whole.moments.clone();
+        let wr = reference
+            .respond_locally_consolidating(
+                &mut whole,
+                ws,
+                &law(),
+                LocalResponseAuditRequest::NotRequested,
+            )
+            .unwrap();
+        let pr = reference
+            .respond_locally_consolidating(
+                &mut pieces,
+                ps,
+                &law(),
+                LocalResponseAuditRequest::NotRequested,
+            )
+            .unwrap();
+        assert_eq!(whole.constitution, pieces.constitution);
+        assert_eq!(wr.response, pr.response);
+        let Some(LocalConsolidationReading::Prepared(policy)) = &wr.response.consolidation else {
+            panic!(
+                "actual storing contact did not exchange: {:?}",
+                wr.response.consolidation
+            );
+        };
+        assert_eq!(
+            policy.fraction,
+            &work.interval.charging_work[0] / &work.outgoing_energy[0]
+        );
+        assert!(policy.transferred.is_positive());
+        assert_eq!(
+            &policy.confidence_before[0] + &policy.confidence_before[1],
+            &policy.confidence_after[0] + &policy.confidence_after[1]
+        );
+        assert_eq!(whole.constitution.commit(), before.commit() + 1);
+        assert_eq!(whole.current, current);
+        assert_eq!(whole.carried, carried);
+        assert_eq!(whole.moments, source);
+        let once = format!("{whole:?}");
+        assert!(
+            reference
+                .respond_locally_consolidating(
+                    &mut whole,
+                    ws,
+                    &law(),
+                    LocalResponseAuditRequest::NotRequested
+                )
+                .is_err()
+        );
+        assert_eq!(format!("{whole:?}"), once);
     }
 
     #[test]
@@ -1241,7 +1427,7 @@ mod tests {
     }
 
     #[test]
-    fn unsupported_storing_contact_holds_policy_and_keeps_ordinary_learning() {
+    fn actual_storing_contact_is_read_even_when_confidence_policy_holds() {
         let (reference, mut joined, phases) = mounted_with_storage(true);
         let mut ordinary = joined.fork_unstaged().unwrap();
         let js = compare(&reference, &mut joined, &phases);
@@ -1253,7 +1439,7 @@ mod tests {
                 .unwrap()
                 .input
                 .contact
-                .is_none()
+                .is_some()
         );
         let returned = reference
             .respond_locally_consolidating(

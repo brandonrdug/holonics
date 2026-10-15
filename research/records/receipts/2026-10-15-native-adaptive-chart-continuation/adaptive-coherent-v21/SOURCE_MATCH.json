@@ -1,0 +1,19 @@
+{
+  "base_pin": "$CANONICAL/.local/athena-integrated-native-01a130a8/adaptive-coherent-v20",
+  "changes": {
+    "crates/holonics/examples/athena_precision_stream/field.rs": {
+      "old": null,
+      "new": "4979174228def6c3d89673bb8a3cb435529f2e893d8eb8d719ffc4568d549a30"
+    },
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs": {
+      "old": "c6534fafb1af21a5be0c344dfc3a75de62fc0887b1e9ba56930767227870c93b",
+      "new": "67a448236e543cf3efc40a0248d73283a8387478dac1ad2dc73492b2a0c3ed36"
+    },
+    "crates/holonics/src/hnn/constitution/gram_frame_tests.rs": {
+      "old": "59b8aed5f07fc5170720cb513b62caf8047622a396069fff4eebfdc97d0702c6",
+      "new": "d7fa08eff743203acddf9ae905cf5e422fd643e9a90358817a9ff89978c6362d"
+    }
+  },
+  "production": "identical to V20; consolidation repairs are TEST ONLY; shared field definition copied unchanged",
+  "missing_dependency": "V20 did not reach caller build, omitted field.rs corrected, no V20 caller/Gate claim"
+}

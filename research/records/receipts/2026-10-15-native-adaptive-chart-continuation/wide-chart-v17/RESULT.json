@@ -1,0 +1,46 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "config_sha256": "bd00d02b7e27568d5d0170d4b5f403daba7adb9bcc4e3c24aca45701e3576f28",
+  "source_manifest_sha256": "38ae84b902d2e3d229c3cdd22247839e49b7bf62155cda871f0837c1cca83b9a",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "gram_frame_tests",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 40420024130
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--example",
+        "athena_precision_stream"
+      ],
+      "exit": 0,
+      "elapsed_ns": 22630429838
+    }
+  ],
+  "exit": 0,
+  "wall_ns": 63054401423,
+  "peak_child_resident_KiB": 2113716,
+  "source_unchanged": true,
+  "log_sha256": "f90fa5ca8fb028ceecd53875961bdfbfc4806d91ac273eec819da0b5fdc5e98b",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "scope": "host chart limbdecoder:5 focused controls including native normalreturn/cold savedwidecoefficients/narrow originalrounding parity, then devactualcallerbuild; original V16 test Option fixture compilefailure preserved"
+}

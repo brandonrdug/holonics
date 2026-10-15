@@ -36,11 +36,28 @@ impl Reference {
         LocalResponseReturn<crate::hnn::constitution::response::ConstitutiveResponseReading>,
         HnnError,
     > {
+        self.respond_locally_realized(resident, staged, law, audit,
+            &mut crate::hnn::constitution::response::realization::HostLocalResponseArithmetic)
+    }
+
+    /// Same one-use local publication with explicitly placed prepared Gram arithmetic.
+    /// Backend refusal leaves the issued comparison and whole Resident unchanged.
+    pub fn respond_locally_realized(
+        &self,
+        resident: &mut Resident,
+        staged: StagedId,
+        law: &crate::hnn::constitution::response::LocalResponseLaw,
+        audit: LocalResponseAuditRequest,
+        arithmetic: &mut dyn crate::hnn::constitution::response::realization::LocalResponseArithmetic,
+    ) -> Result<
+        LocalResponseReturn<crate::hnn::constitution::response::ConstitutiveResponseReading>,
+        HnnError,
+    > {
         let prepared = PreparedLocalResponsePublication::prepare_with(
             resident,
             staged,
             |theta, deposit, retained, _issuer, held| {
-                let (next, reading) = theta.respond_locally(deposit, retained, held, law)?;
+                let (next, reading) = theta.respond_locally_realized(deposit, retained, held, law, None, arithmetic)?;
                 receiving_mesh_admission::admit(
                     held.field(), theta, &next, deposit, retained, &reading,
                 )?;
@@ -396,6 +413,64 @@ mod local_response_tests {
             .compare(&mut resident, pending, &encoded(&field, &[2, 3]))
             .unwrap();
         (reference, resident, moment, phases, staged)
+    }
+
+    #[test]
+    fn realized_local_gram_is_consumed_by_consecutive_material_publications() {
+        use crate::hnn::constitution::response::realization::{
+            HostLocalResponseArithmetic, LocalResponseArithmetic,
+        };
+        #[derive(Default)]
+        struct Observed { operands: Vec<(Vec<Vec<Rat>>, Vec<Vec<Rat>>)> }
+        impl LocalResponseArithmetic for Observed {
+            fn gram(&mut self, d: &[Vec<Rat>], m: &[Vec<Rat>]) -> Result<Rat,HnnError> {
+                self.operands.push((d.to_vec(),m.to_vec()));
+                HostLocalResponseArithmetic.gram(d,m)
+            }
+        }
+        let (reference,mut a,am,ap,mut astaged)=staged_fixture();
+        let (_,mut b,bm,bp,mut bstaged)=staged_fixture();
+        let law=crate::hnn::constitution::response::LocalResponseLaw::new(Rat::one(),Rat::one()).unwrap();
+        let mut observed=Observed::default();
+        for pass in 0..2 {
+            let expected=reference.respond_locally(&mut a,astaged,&law,LocalResponseAuditRequest::NotRequested).unwrap();
+            let actual=reference.respond_locally_realized(&mut b,bstaged,&law,LocalResponseAuditRequest::NotRequested,&mut observed).unwrap();
+            assert_eq!(actual.response,expected.response);
+            assert_eq!(a.constitution,b.constitution);
+            assert_eq!(a.carried,b.carried);
+            if pass==0 {
+                let (p,_)=reference.refine(&mut a,&am,&ap).unwrap();
+                let (q,_)=reference.refine(&mut b,&bm,&bp).unwrap();
+                let target=encoded(a.field(),&[0,1]);
+                astaged=reference.compare(&mut a,p,&target).unwrap().0;
+                bstaged=reference.compare(&mut b,q,&target).unwrap().0;
+            }
+        }
+        assert!(observed.operands.len()>=2);
+        assert!(observed.operands.windows(2).any(|w|w[0]!=w[1]),
+            "the backend consumes contemporary prepared operands rather than a frozen publication");
+    }
+
+    #[test]
+    fn realized_local_gram_refusal_keeps_the_original_comparison_retryable() {
+        use crate::hnn::constitution::response::realization::LocalResponseArithmetic;
+        struct Refused;
+        impl LocalResponseArithmetic for Refused {
+            fn gram(&mut self,_:&[Vec<Rat>],_:&[Vec<Rat>])->Result<Rat,HnnError> {
+                Err(HnnError::Realization {what:"injected exact arithmetic device refusal"})
+            }
+        }
+        let (reference,mut resident,_,_,staged)=staged_fixture();
+        let before=(resident.constitution.clone(),resident.current.clone(),resident.carried.clone(),
+            resident.charts.clone(),resident.ledger.clone());
+        let law=crate::hnn::constitution::response::LocalResponseLaw::new(Rat::one(),Rat::one()).unwrap();
+        assert!(reference.respond_locally_realized(&mut resident,staged,&law,
+            LocalResponseAuditRequest::NotRequested,&mut Refused).is_err());
+        assert_eq!((resident.constitution.clone(),resident.current.clone(),resident.carried.clone(),
+            resident.charts.clone(),resident.ledger.clone()),before);
+        assert!(resident.staged.contains_key(&staged));
+        reference.respond_locally(&mut resident,staged,&law,LocalResponseAuditRequest::NotRequested).unwrap();
+        assert_eq!(resident.constitution.commit(),before.0.commit()+1);
     }
 
     #[test]

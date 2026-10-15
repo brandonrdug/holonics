@@ -1,0 +1,32 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "config_sha256": "9b010b944d5c3edb1f5771ab03ef59f87900202b78639a44b60aef9c28f1d52d",
+  "source_manifest_sha256": "0cfc20efe321b2e52daeca2b3a1b435a65a93a98fd370b828098fd8a7634d7c8",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "gram_frame_tests",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 101,
+      "elapsed_ns": 19293842508
+    }
+  ],
+  "exit": 101,
+  "wall_ns": 19299548035,
+  "peak_child_resident_KiB": 1688048,
+  "source_unchanged": true,
+  "log_sha256": "fb411ba285c3514eb02248aa231ffb0dd7622eefbf84d81a86c86cbafafc18f6",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "scope": "host normal-chart exact retained integer decoder after measured1082 carried_to i128 overflow;4focused exactcommonD/signedties/widenedcoefficient/normalreturn+cold controls then devcallerbuild, same rule/target/resources"
+}

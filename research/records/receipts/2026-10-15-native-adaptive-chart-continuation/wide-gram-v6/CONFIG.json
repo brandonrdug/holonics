@@ -1,0 +1,59 @@
+{
+  "base": "2a794a74d66d88b4a6d18764d7a1a0d2a2bdd509",
+  "source": "$CANONICAL/.local/athena-integrated-native-01a130a8/wide-gram-v6/source",
+  "source_manifest_sha256": "78fabcbd8aafa56a0f35ee12e91d22aa511464e6a35f62e1751110bef9e584ef",
+  "owned_paths": [
+    "crates/holonics/src/hnn/constitution.rs",
+    "crates/holonics/src/hnn/constitution/gram_frame_tests.rs"
+  ],
+  "target": "$CANONICAL/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target",
+  "threads": 2,
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "reservation_bytes": 4294967296,
+  "address_space_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "concurrency_admission": {
+    "including_own_bytes": 4294967296,
+    "actual_other_native_demand_bytes": 0,
+    "evidence": "02:47 process census no cargo/rustc/native; current MemAvailable over10GiB fits6GiB compile reservation; CUDA prior host check terminal"
+  },
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_PROFILE_RELEASE_DEBUG": "0",
+    "RUSTFLAGS": "--remap-path-prefix=$CANONICAL/.local/athena-integrated-native-01a130a8/extent-diagnostic-v4/source=extent-diagnostic-v4"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "gram_frame_tests",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "build",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--example",
+      "athena_precision_stream"
+    ]
+  ],
+  "projection": "Prior same-source-family diagnostic dev example build25523015242ns/1759400KiB and original native build+control64036698648ns/2205068KiB. Fixed180s total for one changed library test compile,3 focused controls and dev example rebuild; no learner time limit increase.",
+  "scope": "exact host Gram/residual frame, same retained chart coefficients/target/refinement; 3 focused controls then actual baseline caller development build"
+}
