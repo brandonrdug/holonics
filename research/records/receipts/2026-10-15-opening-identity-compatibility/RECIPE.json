@@ -1,0 +1,20 @@
+{
+  "base_git": "794444e5bee4b540c6da53524c4d80d37a70e5a3",
+  "base_source_sha256": "dd60e82d3067db290475cd48038b114ad5a0dcda7b7d2d7a54da0030391d6bfc",
+  "owner_source_sha256": "335c42e587ec9eeab0942f22c0cbf5e84ae80565ef2af7b851f6be2255bbd67c",
+  "owner_paths": {
+    "crates/holonics/src/hnn/constitution.rs": "17fae12f5e68c0e66fe438419cbbda5854e8145077eb334796a147be9cba3399",
+    "crates/holonics/src/hnn/constitution/release/tests.rs": "6268b505d0dc551da0a365e7e80bb54ec099829a675ae44cb67a5fb8d8484bba"
+  },
+  "source_sha256": "d7e14cf91e8e7507013efaed2b9df00b87f9468094a91e2ab5a04ba9c2fd9183",
+  "inputs": 523,
+  "only_two_paths_changed": true,
+  "scope": "Native same-opening verified pre-release None identity compatibility; current fingerprint primary; original checksums and all material/locus/shape/carry/clocks retained; no checkpoint rewrite or model restart",
+  "runtime_v52_negative": {
+    "wall_ns": 97114949473,
+    "peak_KiB": 33572,
+    "new_actual_sections": 0,
+    "before_migration": true,
+    "original8431_sha256": "607eaa2c3ec3efa3ed8879e5fef5c9c6bffc30394bb28eea08fb1f6d0eeebf1d"
+  }
+}

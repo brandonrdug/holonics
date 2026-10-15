@@ -1,0 +1,7 @@
+{
+  "available_bytes": 9932021760,
+  "reservation_bytes": 4294967296,
+  "host_read_sha256": "36394826cb755f4c0d297b1c1b8230352eaab97da8ecd532b0f4737f20d80b8d",
+  "admitted": true,
+  "sole_compiler_lane": true
+}

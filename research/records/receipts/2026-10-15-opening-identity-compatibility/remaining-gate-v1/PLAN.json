@@ -1,0 +1,30 @@
+{
+  "source_sha256": "d7e14cf91e8e7507013efaed2b9df00b87f9468094a91e2ab5a04ba9c2fd9183",
+  "command": [
+    "bash",
+    "tools/gate.sh"
+  ],
+  "only_still_unrun_components": [
+    "workspace alltargets check",
+    "holonics alltargets guard lints",
+    "all77 doctests"
+  ],
+  "basis": {
+    "workspace_check_ns": 27953069925,
+    "guard_lints_envelope_ns": 47169440551,
+    "doctests_ns": 26179858187
+  },
+  "basis_explanation": "Largest prior same-command workspace check and77docs; greater latest same-source-family lib/tests clippy peak supplies the alltargets lint envelope before launch. No affected tests or optimized release replay.",
+  "projection_ns": 101302368663,
+  "fixed_guard_seconds": 102,
+  "reservation_bytes": 4294967296,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 1,
+  "rayon_threads": 4,
+  "source_mutation": false
+}

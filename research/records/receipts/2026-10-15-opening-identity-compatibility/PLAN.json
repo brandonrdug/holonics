@@ -1,0 +1,51 @@
+{
+  "source_sha256": "d7e14cf91e8e7507013efaed2b9df00b87f9468094a91e2ab5a04ba9c2fd9183",
+  "fixed_guard_seconds": 240,
+  "projection_ns": 234689597719,
+  "reservation_bytes": 4294967296,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 1,
+  "rayon_threads": 4,
+  "basis": {
+    "same_libtest_build_ns": 51389612245,
+    "larger_prior41_direct_controls_ns": 8915662587,
+    "same_affected_test_lints_ns": 47169440551,
+    "latest_largest_optimized_build_ns": 127214882336
+  },
+  "tests": [
+    [
+      "legacy_same_material",
+      "hnn::constitution::release::tests::pre_release_opening_identity_restores_only_the_same_exact_legacy_material"
+    ],
+    [
+      "foreign_and_damaged",
+      "hnn::tests::executed::a_checkpoint_is_refused_onto_foreign_material_and_when_damaged"
+    ],
+    [
+      "carried_state_checksum",
+      "hnn::tests::executed::a_continuing_state_carries_the_receptions_end_inside_its_check"
+    ],
+    [
+      "declared_resonator_identity",
+      "hnn::tests::resonator_deposit::the_quartic_gain_is_deposited_saved_and_counted_in_its_declared_family"
+    ],
+    [
+      "capture_current",
+      "hnn::reference::capture::"
+    ],
+    [
+      "bounded_pending",
+      "hnn::reference::map_release::tests"
+    ],
+    [
+      "consolidating_cold",
+      "held_publication_cold_continues_and_cannot_reuse_its_interval"
+    ]
+  ],
+  "scope": "One focused compatibility regression/affected native restore/checksum/material/capture controls, library-test guard lints and optimized CLI refresh over Git794444e5+native two-path335c42 patch. No model/checkpoint body read or write, source replay, primary, GPU or broad suite."
+}

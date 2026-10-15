@@ -1,0 +1,73 @@
+{
+  "canonical_parent": "794444e5bee4b540c6da53524c4d80d37a70e5a3",
+  "source_manifest_sha256": "d7e14cf91e8e7507013efaed2b9df00b87f9468094a91e2ab5a04ba9c2fd9183",
+  "source_inputs": 523,
+  "unchanged_inputs": 521,
+  "science_paths_and_SHA256": {
+    "crates/holonics/src/hnn/constitution.rs": "17fae12f5e68c0e66fe438419cbbda5854e8145077eb334796a147be9cba3399",
+    "crates/holonics/src/hnn/constitution/release/tests.rs": "6268b505d0dc551da0a365e7e80bb54ec099829a675ae44cb67a5fb8d8484bba"
+  },
+  "owner_two_path_source_sha256": "335c42e587ec9eeab0942f22c0cbf5e84ae80565ef2af7b851f6be2255bbd67c",
+  "owner_final_release_sha256": "1e8a7751441ecb47b440e8a06a29d1c6598141f2d9663a66122158c5a8916710",
+  "focused_result_sha256": "75806479abed4a14c42ed1f5afcc8df70a824aad474d9772e6d46b56362dda1f",
+  "required_gate_result_sha256": "30ebcdbc7fc7a0d852da37e37d037e5f89c3bb9598f1ffe287cf18a8a4ac06dc",
+  "acceptance_sha256": "71a705f611ca130c85defc8ecbef255cdc527511070884bba8170b06e17f42af",
+  "original_packet_INDEX_sha256": "8e742c8bbf04e92e7e0146fc0351c6cda4111bfbafde38c1f27fdeefdc43458d",
+  "original_source_archive_sha256": "2e6ef979889cbdd36eb7c70701925b0921a195e73ae1a4a9549b2333f2d1cf7c",
+  "exact_scope": "Current material fingerprint remains primary. The verified pre-receiving-release Debug fingerprint is recomputed from the same canonical opening and admitted only when every saved normal law has no release declaration. Foreign material and bounded Some, including zero bound, cannot use this alias.",
+  "retained_guards": [
+    "original complete text checksum",
+    "declared opening and material",
+    "ring/contact shapes and native loci",
+    "lattice/carry admission",
+    "actual restored bound clock",
+    "fresh Resident authority on mount"
+  ],
+  "source_provenance": "Actual original writer material/blank/identity owners equal historical bc08348. Current structure differs only by the NormalLaw optional release field. Actual Field and Constitution::initial bodies are byte-identical. No private checkpoint payload was opened by integration.",
+  "validation": {
+    "focused_named_controls": 12,
+    "affected_lints": true,
+    "optimized_CLI_build": true,
+    "workspace_alltargets_check": true,
+    "alltargets_guard_lints": true,
+    "doctests": 77,
+    "all_on_same_source": true,
+    "integrator_runs": 0
+  },
+  "resource_qualification": {
+    "focused_wall_ns": 214781977642,
+    "focused_projection_ns": 234689597719,
+    "focused_guard_seconds": 240,
+    "Gate_wall_ns": 70107785031,
+    "Gate_projection_ns": 101302368663,
+    "Gate_guard_seconds": 102,
+    "component_projection_misses": [
+      {
+        "phase": "check",
+        "measured_ns_from_ms": 34932000000,
+        "projected_ns": 27953069925
+      },
+      {
+        "phase": "guard-doctests",
+        "measured_ns_from_ms": 32373000000,
+        "projected_ns": 26179858187
+      }
+    ],
+    "early_component_stop_implemented": false,
+    "qualification": "Low component forecasts and missing component early-stop retained; all completed under the original aggregate guards, without replay or limit raise"
+  },
+  "runtime_qualification": "Original 8431 restore, bounded migration and subsequent actual learning remain runtime-owned acceptance. Source/validator tests do not claim that actual transition, useful output, performance, whole library, GPU, all old layouts or identity-independent continuation.",
+  "protected_working_paths": 481,
+  "index_only": true,
+  "source_or_shared_document_working_bytes_written": false,
+  "private_custody_preserved": true,
+  "no_push_worktree_cleanup_or_compiler_job": true,
+  "scientific_extent": {
+    "Rust": 2,
+    "Lean": false,
+    "CUDA_Rust_or_kernel": false,
+    "PTX": false,
+    "Cargo": false,
+    "tools": false
+  }
+}

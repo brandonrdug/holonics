@@ -1,0 +1,50 @@
+{
+  "status": "TESTED_EXECUTABLE_AND_EXACT_GATE_READY_FOR_ROOT_ACCEPTANCE",
+  "source": "<frozen-source>",
+  "source_manifest": {
+    "path": "<validator>/SOURCE.json",
+    "sha256": "d7e14cf91e8e7507013efaed2b9df00b87f9468094a91e2ab5a04ba9c2fd9183"
+  },
+  "binary": {
+    "path": "<validator>/binaries/athena_precision_stream",
+    "sha256": "0ffcfe0610be3a074679af66be68caaf2e44be5a8087f5cf714f45a6b7bb835a",
+    "bytes": 11018272
+  },
+  "acceptance_bindings": [
+    {
+      "path": "<validator>/ACCEPTANCE.json",
+      "sha256": "71a705f611ca130c85defc8ecbef255cdc527511070884bba8170b06e17f42af"
+    }
+  ],
+  "receiver_tolerance": "1/16",
+  "arithmetic": "same native host arithmetic; no GPU or primary run",
+  "adoption_args": [
+    "--bounded-map",
+    "RING",
+    "--adopt-bounded-map"
+  ],
+  "subsequent_continuation_args": [
+    "--bounded-map",
+    "RING"
+  ],
+  "migration": "Migration-only command: no newrequest/actualcells; native declaration once -> complete samecursor/source/output atomic capture -> return. Repeated adoption refuses. Next command resumes capturedbound.",
+  "measurements": {
+    "bounded_map_migration_capture": "bounded_map_migration_capture",
+    "bounded_map_migration_only": "bounded_map_migration_only",
+    "bounded_map_state": "bounded_map_state",
+    "bounded_map_station": "bounded_map_station",
+    "bounded_map_prefix": "bounded_map_prefix",
+    "bounded_map_release": "bounded_map_release",
+    "situated_release_sealed": "situated_release_sealed",
+    "situated_return": "situated_return",
+    "situated_progress": "situated_progress"
+  },
+  "qualifications": [
+    "Runtime ingress prefix ACK is not durable ingress recovery",
+    "Bounded conditional enclosures read the reference family; executed Wx and actual score stay separate",
+    "Actualbranch telemetry only; one extra readonly prefix observer is explicitly counted",
+    "No useful-output/performance/whole-library/GPU grade",
+    "Kept-only family preparation after a serialized pending still has its existing explicit refusal; completed8431 restore issues a fresh passage",
+    "Exact-source focused12 and required workspace/alltargets check, alltargets guard lints and77docs PASS. Actual8431 restore and bounded migration remain runtime acceptance; no identity override or restamp."
+  ]
+}

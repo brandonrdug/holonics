@@ -1,0 +1,181 @@
+--- a/crates/holonics/src/hnn/constitution.rs
++++ b/crates/holonics/src/hnn/constitution.rs
+@@ -12789,9 +12789,14 @@
+     /// in it: [`Constitution::continued`] releases the opening's before it reads the identity. Any
+     /// move leaves it unchanged, so a state and the declared opening it continues share it, and a
+     /// state written against another declared material (another field, declaration or founding
+-    /// member) is refused. The written form follows the constitution's layout, so a change of that
+-    /// layout changes every identity: an earlier save is then refused, never mounted.
++    /// member) is refused. This layout fingerprint remains the current identity. The sole legacy
++    /// exception in `continued` reconstructs the pre-receiving-release fingerprint of the SAME
++    /// canonical material and admits only saved Exact laws with no release declaration.
+     pub fn material_identity(&self) -> u128 {
++        text_residue(&format!("{:?}", self.identity_material()))
++    }
++
++    fn identity_material(&self) -> Self {
+         let mut material = self.clone();
+         for ring in &mut material.rings {
+             ring.blank();
+@@ -12804,7 +12809,41 @@
+         material.clocks.clear();
+         material.commit = 0;
+         material.storage_product = Rat::one();
+-        text_residue(&format!("{material:?}"))
++        material
++    }
++
++    /// The precise layout delta from bc08348's opening identity is one empty
++    /// `NormalLaw::receiving_release` field. It is NOT declared material. Recreate
++    /// only that historical fingerprint, from this opening's complete canonical
++    /// material, with structural/count checks. No saved value or identity is
++    /// rewritten, and no other old layout is accepted by this compatibility law.
++    fn pre_receiving_release_material_identity(&self) -> Option<u128> {
++        let material = self.identity_material();
++        let mut expected = 0usize;
++        for ring in &material.rings {
++            for law in std::iter::once(&ring.contrast)
++                .chain(ring.source.iter())
++                .chain(ring.receiving.iter())
++            {
++                if law.receiving_release.is_some() {
++                    return None;
++                }
++                expected = expected.checked_add(1)?;
++            }
++        }
++        let text = format!("{material:?}");
++        const INSERTED: &str = ", receiving_release: None, carrier: ";
++        if text.matches("NormalLaw {").count() != expected
++            || text.matches(INSERTED).count() != expected
++        {
++            return None;
++        }
++        let legacy = text.replace(INSERTED, ", carrier: ");
++        // A future field/layout change must not broaden this one-field adapter.
++        if legacy.contains("receiving_release:") {
++            return None;
++        }
++        Some(text_residue(&legacy))
+     }
+ 
+     /// Whether this constitution declares a locus (its ring or contact exists).
+@@ -12862,7 +12901,16 @@
+             ));
+         }
+         self.release(&state.released)?;
+-        if self.material_identity() != state.material {
++        let exact_legacy = state.rings.iter().all(|ring| {
++            std::iter::once(&ring.contrast)
++                .chain(ring.source.iter())
++                .chain(ring.receiving.iter())
++                .all(|law| law.receiving_release.is_none())
++        });
++        let compatible = self.material_identity() == state.material
++            || (exact_legacy
++                && self.pre_receiving_release_material_identity() == Some(state.material));
++        if !compatible {
+             return Err(refuse("the state continues another opening's material"));
+         }
+         for (material, saved) in self.rings.iter_mut().zip(&state.rings) {
+--- a/crates/holonics/src/hnn/constitution/release/tests.rs
++++ b/crates/holonics/src/hnn/constitution/release/tests.rs
+@@ -198,3 +198,98 @@
+     );
+     assert_eq!(law, before);
+ }
++
++#[test]
++fn pre_release_opening_identity_restores_only_the_same_exact_legacy_material() {
++    use crate::hnn::constitution::response::LocalResponseLaw;
++    use crate::hnn::port::ExecutionPort;
++    use crate::hnn::reference::{LocalResponseAuditRequest, Reference};
++    use crate::hnn::tests::{learning::chain, support::encoded};
++    use crate::hnn::{Current, ReceivingPhases};
++
++    let field = chain();
++    let opening = Constitution::initial(&field, 1 << 40).unwrap();
++    let reference = Reference::new(16, 1 << 40);
++    let mut resident = reference
++        .mount_with(&field, &Current::at_rest(&field), opening.clone())
++        .unwrap();
++    let moment = reference
++        .ingest(&mut resident, None, &encoded(&field, &[0, 1]))
++        .unwrap()
++        .0;
++    let phases =
++        ReceivingPhases::declare(&field, &opening, resident.current(), &field.receivers()[0])
++            .unwrap();
++    let pending = reference.refine(&mut resident, &moment, &phases).unwrap().0;
++    let staged = reference
++        .compare(&mut resident, pending, &encoded(&field, &[1, 0]))
++        .unwrap()
++        .0;
++    reference
++        .respond_locally(
++            &mut resident,
++            staged,
++            &LocalResponseLaw::new(Rat::one(), Rat::one()).unwrap(),
++            LocalResponseAuditRequest::NotRequested,
++        )
++        .unwrap();
++    let learned = resident.constitution().clone();
++    assert_ne!(learned, opening);
++    assert!(learned.commit() > opening.commit());
++
++    // Exact write_law omits receiving-release, exactly the pre-addition save
++    // shape. Its old stamp is the actual old layout of this canonical opening;
++    // the entire native owner writes and checks the complete fixture text.
++    let old_identity = opening.pre_receiving_release_material_identity().unwrap();
++    assert_ne!(old_identity, opening.material_identity());
++    let mut legacy = learned.continuing_state(field.sources()[0]).unwrap();
++    legacy.material = old_identity;
++    let text = legacy.to_text();
++    assert!(
++        !text
++            .lines()
++            .any(|line| line.starts_with("receiving-release "))
++    );
++    let parsed = ContinuingState::from_text(&text).unwrap();
++    assert_eq!(opening.clone().continued(&parsed).unwrap(), learned);
++
++    // A genuine declared physical change cannot be hidden by the adapter.
++    let mut foreign = opening.clone();
++    foreign.hop *= integer(2);
++    assert_ne!(
++        foreign.pre_receiving_release_material_identity(),
++        Some(old_identity)
++    );
++    assert!(matches!(foreign.continued(&parsed),
++        Err(HnnError::ContinuingState {what}) if what.contains("another opening")));
++
++    // The original whole-body checksum still rejects changed legacy bytes.
++    let damaged = text.replacen(
++        &format!("material {old_identity}"),
++        &format!("material {}", old_identity ^ 1),
++        1,
++    );
++    assert_ne!(damaged, text);
++    assert!(ContinuingState::from_text(&damaged).is_err());
++
++    // A present bounded declaration is not a legacy absent field, even at B=0.
++    let bounded = learned
++        .with_receiving_map_release(
++            phases.ring(),
++            &BTreeSet::from([Locus::ReceivingMap(phases.ring())]),
++        )
++        .unwrap();
++    let mut not_legacy = bounded.continuing_state(field.sources()[0]).unwrap();
++    not_legacy.material = old_identity;
++    let not_legacy = ContinuingState::from_text(&not_legacy.to_text()).unwrap();
++    assert!(matches!(opening.clone().continued(&not_legacy),
++        Err(HnnError::ContinuingState {what}) if what.contains("another opening")));
++    let current = ContinuingState::from_text(
++        &bounded
++            .continuing_state(field.sources()[0])
++            .unwrap()
++            .to_text(),
++    )
++    .unwrap();
++    assert_eq!(opening.continued(&current).unwrap(), bounded);
++}

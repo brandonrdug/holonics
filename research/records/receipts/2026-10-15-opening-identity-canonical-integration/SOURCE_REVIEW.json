@@ -1,0 +1,46 @@
+{
+  "base": "794444e5bee4b540c6da53524c4d80d37a70e5a3",
+  "source_manifest_sha256": "335c42e587ec9eeab0942f22c0cbf5e84ae80565ef2af7b851f6be2255bbd67c",
+  "owned_paths": {
+    "crates/holonics/src/hnn/constitution.rs": "17fae12f5e68c0e66fe438419cbbda5854e8145077eb334796a147be9cba3399",
+    "crates/holonics/src/hnn/constitution/release/tests.rs": "6268b505d0dc551da0a365e7e80bb54ec099829a675ae44cb67a5fb8d8484bba"
+  },
+  "types": {
+    "Constitution": {
+      "writer_equals_historical": true,
+      "old_sha256": "e9b436943e751ceef9f80c522f4bea8c6c9376dc2bf05c3b9ad7ce1b74c983e4",
+      "new_sha256": "e9b436943e751ceef9f80c522f4bea8c6c9376dc2bf05c3b9ad7ce1b74c983e4",
+      "same_fields_except_verified_empty_release_insertion": true
+    },
+    "RingMaterial": {
+      "writer_equals_historical": true,
+      "old_sha256": "c94cc47cee5c94b44543781d4243ca7525c539266a03b6ddfa4b07713e1c9fce",
+      "new_sha256": "c94cc47cee5c94b44543781d4243ca7525c539266a03b6ddfa4b07713e1c9fce",
+      "same_fields_except_verified_empty_release_insertion": true
+    },
+    "ContactMaterial": {
+      "writer_equals_historical": true,
+      "old_sha256": "fc47ac229b284f80e18670725ae2dc7445849f2ddf31f2b4f06bdb3f4dc482a7",
+      "new_sha256": "fc47ac229b284f80e18670725ae2dc7445849f2ddf31f2b4f06bdb3f4dc482a7",
+      "same_fields_except_verified_empty_release_insertion": true
+    },
+    "NormalLaw": {
+      "writer_equals_historical": true,
+      "old_sha256": "3cf09f7df518cdb7da9dc70e1cd5ac136e8977a27a72ac7d544e948bcd7825ea",
+      "new_sha256": "1351fd3cddaf7b399e216308512c9b89361fdfb28c60a66a28034aad5cc739d6",
+      "same_fields_except_verified_empty_release_insertion": true
+    }
+  },
+  "initial_body_equal": true,
+  "initial_sha256": "bb9641d6ef825ad9124c3f01bd9057ed0f02932e3c5e7f1b207d96bd3ac32ef0",
+  "writer_identity_equals_historical": true,
+  "canonical_blank_functions_unchanged": true,
+  "source_review": "ACCEPTED SOURCE-ONLY: no mechanism blocker. Old fingerprint recomputed from same canonical opening by deleting only verified absent-field Debug layout; Exact/None guard covers every saved law, bounded aliases refuse even zero bound; material/shape/lattice/clock and checksum readers unchanged. Acceptance remains conditional on exact native/required Gate validation.",
+  "runtime_original_evidence_sha256": "a2922cae11b201a1955879827b41cb834a3946910b3df826a1a781e5097769ac",
+  "private_state_payload_opened": false,
+  "compile_jobs": 0,
+  "actual_writer_field_body_matches_canonical": true,
+  "actual_writer_field_body_sha256": "d724f050d518cf81d25299c6e1c3e54d7ecd44408fe124d8b5c3de3041936765",
+  "identity_refactor_exact_blank_body_preserved": true,
+  "ContinuingState_stamp_and_parser_source_unchanged": true
+}

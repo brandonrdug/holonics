@@ -1,0 +1,70 @@
+diff --git a/research/records/2026-10-15_THE_RECEIVING_MAP_RELEASE_FOLLOWS_ITS_ACTUAL_PRIOR_AND_DECODER.md b/research/records/2026-10-15_THE_RECEIVING_MAP_RELEASE_FOLLOWS_ITS_ACTUAL_PRIOR_AND_DECODER.md
+index c618030b5..352e87286 100644
+--- a/research/records/2026-10-15_THE_RECEIVING_MAP_RELEASE_FOLLOWS_ITS_ACTUAL_PRIOR_AND_DECODER.md
++++ b/research/records/2026-10-15_THE_RECEIVING_MAP_RELEASE_FOLLOWS_ITS_ACTUAL_PRIOR_AND_DECODER.md
+@@ -150,6 +150,37 @@ prior moves preserve the Freeze bound; expanding moves require the actual
+ transported per-read series. No universal all-future theorem, usefulness,
+ bounded total amplitude or indefinitely bounded mesh is claimed.
+ 
++## The pre-release opening identity
++
++The first controlled transition of the authentic completed current at 8431
++refused before migration: `ContinuingState` reported another opening's material.
++There were zero new actual sections and no bounded declaration. The opening's
++canonical material identity included Rust's derived `Debug` layout. Comparing
++the actual pre-release source `bc08348fec528126ed06218ee3cca5f920e9c0a5` with the
++new source found one layout addition in that identity: the empty
++`NormalLaw.receiving_release` field. The enclosing `Constitution`, `RingMaterial`
++and `ContactMaterial` layouts and the declared material were unchanged.
++
++The correction is one narrowly checked identity adapter in the existing
++`Constitution::continued` owner. Its current fingerprint is unchanged. For the
++known pre-release layout it computes the old fingerprint from the supplied
++opening's complete canonical material, omitting only that structural empty-field
++insertion. Exact NormalLaw count and adjacent-field checks delimit the adapter.
++Every saved normal law must have no release declaration; a present bounded
++declaration, including a zero bound, cannot use that legacy identity. The absent
++field therefore denotes the existing Exact state, never inferred Bounded state.
++
++The original saved text, complete checksum, learned values and authority are
++not rewritten. Foreign declared material still refuses, and all existing shape,
++locus, carry, clock and subsequent bound admissions remain. This does not admit
++other old layouts or establish a general version-independent material codec.
++The native regression learns through an actual ordinary return, loads the exact
++historical absent-release/stamp shape and requires complete learned Constitution
++equality. It also rejects a genuinely changed physical hop, damaged bytes and a
++bounded save presented with the legacy fingerprint. The independently reviewed
++source correction and its control pass the matched validation below; the failed transition remains preserved. The authentic saved
++current's retry remains the runtime owner's separate acceptance.
++
+ ## Terminal shared validation
+ 
+ [native-checked, bounded composition] Exact native V5 is consumed by final
+@@ -164,3 +195,27 @@ executed separately. The optimized migration caller is built and handed off;
+ no primary migration, GPU or runtime performance run occurred. Formal obligations
+ and unsupported domains above remain. Exact receipts and qualification:
+ [the final union packet](receipts/2026-10-15-main-passive-bounded-current-union/README.md).
++
++## Matched opening-identity validation
++
++[native-checked] Git `794444e5` plus only the two native compatibility paths
++produces the exact 523-input source
++`d7e14cf91e8e7507013efaed2b9df00b87f9468094a91e2ab5a04ba9c2fd9183`.
++All 12 focused controls, affected test lints and the optimized CLI build pass.
++The new control requires full learned Constitution equality for the matching
++pre-release state, and rejects foreign material, damaged bytes and a bounded
++state carrying the prior fingerprint. The same source passes the complete
++required workspace/all-targets check, all-targets guard lints and all 77 doctests.
++
++The focused job used 214781977642 ns against its 234689597719 ns projection
++and fixed 240 s guard, with peak 2342092 KiB. The remaining Gate used
++70107785031 ns against 101302368663 ns and its separately fixed 102 s guard.
++Their measured/projected ratios remain those exact pairs. Gate check and
++doctest component projections were low, and the controller did not stop at
++either component miss; all completed before the aggregate guard. The receipt
++retains that forecast/control limitation. No guard was raised, no affected test
++or release build replayed, and no private model or primary run was performed.
++The executable was handed off immediately; the authentic8431 restore and
++bounded migration remain runtime acceptance.
++
++[Exact source and terminal receipts](receipts/2026-10-15-opening-identity-compatibility/README.md).

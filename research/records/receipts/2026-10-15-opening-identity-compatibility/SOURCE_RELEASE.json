@@ -1,0 +1,23 @@
+{
+  "base_commit": "794444e5bee4b540c6da53524c4d80d37a70e5a3",
+  "full_source_sha256": "d7e14cf91e8e7507013efaed2b9df00b87f9468094a91e2ab5a04ba9c2fd9183",
+  "scope": "Only frozen native two-path legacy opening compatibility patch; no canonical stage or commit. All live co-owned bytes protected.",
+  "paths": [
+    {
+      "path": "crates/holonics/src/hnn/constitution.rs",
+      "before_sha256": "95abbf81d8f4af5068b6de7d043fdb53b4e4136fb6f2cc9beccabe9bfbe027d4",
+      "after_sha256": "17fae12f5e68c0e66fe438419cbbda5854e8145077eb334796a147be9cba3399",
+      "bytes": 683165,
+      "before_blob": "b58a0e75e9ca6cc77a10915a244e28fdaabeac92",
+      "after_blob": "6df8bb885f14433f50ea88df2a624f2d8bda5902"
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/release/tests.rs",
+      "before_sha256": "861dd6e713621876d81674ac358a83c1d72ee4c50ed8bf0d24f3ed39cfb95600",
+      "after_sha256": "6268b505d0dc551da0a365e7e80bb54ec099829a675ae44cb67a5fb8d8484bba",
+      "bytes": 11686,
+      "before_blob": "7ec0014292c7a7cba90236e27dc1fa39b1e8942d",
+      "after_blob": "ed60618d12b240999e8706f0bc0cdd9ef8faf3db"
+    }
+  ]
+}

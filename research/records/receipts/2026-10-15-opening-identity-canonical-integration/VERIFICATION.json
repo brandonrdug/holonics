@@ -1,0 +1,27 @@
+{
+  "source_sha256": "d7e14cf91e8e7507013efaed2b9df00b87f9468094a91e2ab5a04ba9c2fd9183",
+  "focused_result_sha256": "75806479abed4a14c42ed1f5afcc8df70a824aad474d9772e6d46b56362dda1f",
+  "gate_result_sha256": "30ebcdbc7fc7a0d852da37e37d037e5f89c3bb9598f1ffe287cf18a8a4ac06dc",
+  "acceptance_sha256": "71a705f611ca130c85defc8ecbef255cdc527511070884bba8170b06e17f42af",
+  "descriptor_sha256": "12eeb76ef13f2a8ff712f88b4ff715fd51b8afdc11ed7b03e11e68379b9823d9",
+  "optimized_binary_sha256": "0ffcfe0610be3a074679af66be68caaf2e44be5a8087f5cf714f45a6b7bb835a",
+  "optimized_binary_bytes": 11018272,
+  "focused_passed": 12,
+  "required_Gate77": true,
+  "source_changed": false,
+  "forecast_misses_preserved": [
+    {
+      "phase": "check",
+      "measured_ns_from_ms": 34932000000,
+      "projected_ns": 27953069925
+    },
+    {
+      "phase": "guard-doctests",
+      "measured_ns_from_ms": 32373000000,
+      "projected_ns": 26179858187
+    }
+  ],
+  "early_component_stop_implemented": false,
+  "runtime_original8431_executed_by_validation": false,
+  "independent_acceptance": "CLOSED for narrow same-opening verified legacyNone compatibility; no payload reset/identity bypass or bounded alias acceptance; actual primary restore/migration remains runtime-owned"
+}

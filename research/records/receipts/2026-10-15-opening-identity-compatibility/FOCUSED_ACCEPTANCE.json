@@ -1,0 +1,24 @@
+{
+  "status": "FOCUSED_CONTROLS_LINTS_AND_OPTIMIZED_BUILD_PASS_REQUIRED_REMAINING_GATE_PENDING",
+  "source_sha256": "d7e14cf91e8e7507013efaed2b9df00b87f9468094a91e2ab5a04ba9c2fd9183",
+  "result_sha256": "75806479abed4a14c42ed1f5afcc8df70a824aad474d9772e6d46b56362dda1f",
+  "focused_controls_passed": 12,
+  "source_inputs_verified": 523,
+  "source_changed": [],
+  "wall_ns": 214781977642,
+  "projection_ns": 234689597719,
+  "measured_to_projected": {
+    "numerator": 214781977642,
+    "denominator": 234689597719
+  },
+  "fixed_guard_seconds": 240,
+  "peak_child_KiB": 2342092,
+  "independent_source_review_mailbox": "12fe20f8aa454040b5f331da568e6763",
+  "required_remaining_gate": [
+    "workspace alltargets check",
+    "workspace alltargets guard lints",
+    "all77 doctests"
+  ],
+  "no_actual8431_restore_or_migration_run": true,
+  "no_model_or_private_source_read_or_write": true
+}

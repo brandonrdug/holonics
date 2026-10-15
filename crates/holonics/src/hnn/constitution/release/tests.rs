@@ -198,3 +198,98 @@ fn bounded_confidence_is_explicitly_held_without_erasing_the_material_family() {
     );
     assert_eq!(law, before);
 }
+
+#[test]
+fn pre_release_opening_identity_restores_only_the_same_exact_legacy_material() {
+    use crate::hnn::constitution::response::LocalResponseLaw;
+    use crate::hnn::port::ExecutionPort;
+    use crate::hnn::reference::{LocalResponseAuditRequest, Reference};
+    use crate::hnn::tests::{learning::chain, support::encoded};
+    use crate::hnn::{Current, ReceivingPhases};
+
+    let field = chain();
+    let opening = Constitution::initial(&field, 1 << 40).unwrap();
+    let reference = Reference::new(16, 1 << 40);
+    let mut resident = reference
+        .mount_with(&field, &Current::at_rest(&field), opening.clone())
+        .unwrap();
+    let moment = reference
+        .ingest(&mut resident, None, &encoded(&field, &[0, 1]))
+        .unwrap()
+        .0;
+    let phases =
+        ReceivingPhases::declare(&field, &opening, resident.current(), &field.receivers()[0])
+            .unwrap();
+    let pending = reference.refine(&mut resident, &moment, &phases).unwrap().0;
+    let staged = reference
+        .compare(&mut resident, pending, &encoded(&field, &[1, 0]))
+        .unwrap()
+        .0;
+    reference
+        .respond_locally(
+            &mut resident,
+            staged,
+            &LocalResponseLaw::new(Rat::one(), Rat::one()).unwrap(),
+            LocalResponseAuditRequest::NotRequested,
+        )
+        .unwrap();
+    let learned = resident.constitution().clone();
+    assert_ne!(learned, opening);
+    assert!(learned.commit() > opening.commit());
+
+    // Exact write_law omits receiving-release, exactly the pre-addition save
+    // shape. Its old stamp is the actual old layout of this canonical opening;
+    // the entire native owner writes and checks the complete fixture text.
+    let old_identity = opening.pre_receiving_release_material_identity().unwrap();
+    assert_ne!(old_identity, opening.material_identity());
+    let mut legacy = learned.continuing_state(field.sources()[0]).unwrap();
+    legacy.material = old_identity;
+    let text = legacy.to_text();
+    assert!(
+        !text
+            .lines()
+            .any(|line| line.starts_with("receiving-release "))
+    );
+    let parsed = ContinuingState::from_text(&text).unwrap();
+    assert_eq!(opening.clone().continued(&parsed).unwrap(), learned);
+
+    // A genuine declared physical change cannot be hidden by the adapter.
+    let mut foreign = opening.clone();
+    foreign.hop *= integer(2);
+    assert_ne!(
+        foreign.pre_receiving_release_material_identity(),
+        Some(old_identity)
+    );
+    assert!(matches!(foreign.continued(&parsed),
+        Err(HnnError::ContinuingState {what}) if what.contains("another opening")));
+
+    // The original whole-body checksum still rejects changed legacy bytes.
+    let damaged = text.replacen(
+        &format!("material {old_identity}"),
+        &format!("material {}", old_identity ^ 1),
+        1,
+    );
+    assert_ne!(damaged, text);
+    assert!(ContinuingState::from_text(&damaged).is_err());
+
+    // A present bounded declaration is not a legacy absent field, even at B=0.
+    let bounded = learned
+        .with_receiving_map_release(
+            phases.ring(),
+            &BTreeSet::from([Locus::ReceivingMap(phases.ring())]),
+        )
+        .unwrap();
+    let mut not_legacy = bounded.continuing_state(field.sources()[0]).unwrap();
+    not_legacy.material = old_identity;
+    let not_legacy = ContinuingState::from_text(&not_legacy.to_text()).unwrap();
+    assert!(matches!(opening.clone().continued(&not_legacy),
+        Err(HnnError::ContinuingState {what}) if what.contains("another opening")));
+    let current = ContinuingState::from_text(
+        &bounded
+            .continuing_state(field.sources()[0])
+            .unwrap()
+            .to_text(),
+    )
+    .unwrap();
+    assert_eq!(opening.continued(&current).unwrap(), bounded);
+}

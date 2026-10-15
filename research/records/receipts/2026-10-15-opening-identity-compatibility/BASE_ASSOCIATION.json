@@ -1,0 +1,8 @@
+{
+  "base_git": "794444e5bee4b540c6da53524c4d80d37a70e5a3",
+  "accepted_source": "dd60e82d3067db290475cd48038b114ad5a0dcda7b7d2d7a54da0030391d6bfc",
+  "inputs": 523,
+  "differences": [],
+  "base_source_sha256": "dd60e82d3067db290475cd48038b114ad5a0dcda7b7d2d7a54da0030391d6bfc",
+  "live_dirty_source_not_used": true
+}

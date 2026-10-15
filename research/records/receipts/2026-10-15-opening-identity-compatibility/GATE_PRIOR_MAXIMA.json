@@ -1,0 +1,59 @@
+{
+  "aggregate_gate": {
+    "wall_ns": 90014691027,
+    "path": ".local/cuda-response-13dca/capture-union/handoff/RESULT.json",
+    "name": "gate",
+    "command": [
+      "bash",
+      "tools/gate.sh"
+    ],
+    "peak": 1779316
+  },
+  "workspace_check": {
+    "wall_ns": 27953069925,
+    "path": ".local/cuda-response-13dca/join-a-union/candidate-v4/PROGRESS.json",
+    "name": "gate_check",
+    "command": [
+      "cargo",
+      "check",
+      "--workspace",
+      "--all-targets"
+    ],
+    "peak": 1663976
+  },
+  "alltargets_lints": {
+    "wall_ns": 30178342396,
+    "path": ".local/cuda-response-13dca/join-a-union/candidate-v4/PROGRESS.json",
+    "name": "gate_lints",
+    "command": [
+      "cargo",
+      "clippy",
+      "-p",
+      "holonics",
+      "--all-targets",
+      "--",
+      "-D",
+      "clippy::disallowed_types",
+      "-D",
+      "clippy::disallowed_methods",
+      "-D",
+      "clippy::float_arithmetic"
+    ],
+    "peak": 1812520
+  },
+  "doctests": {
+    "wall_ns": 26179858187,
+    "path": ".local/cuda-response-13dca/join-a-union/candidate-v4/PROGRESS.json",
+    "name": "gate_docs",
+    "command": [
+      "env",
+      "RUSTC_BOOTSTRAP=1",
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--doc"
+    ],
+    "peak": 1462432
+  }
+}

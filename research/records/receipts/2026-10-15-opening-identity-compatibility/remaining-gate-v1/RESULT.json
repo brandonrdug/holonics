@@ -1,0 +1,34 @@
+{
+  "complete": true,
+  "exit": 0,
+  "source_sha256": "d7e14cf91e8e7507013efaed2b9df00b87f9468094a91e2ab5a04ba9c2fd9183",
+  "source_changed": [],
+  "phases": [
+    {
+      "phase": "check",
+      "status": "ok",
+      "wall_ms": 34932
+    },
+    {
+      "phase": "guard-lints",
+      "status": "ok",
+      "wall_ms": 2690
+    },
+    {
+      "phase": "guard-doctests",
+      "status": "ok",
+      "wall_ms": 32373
+    }
+  ],
+  "doctests_passed": [
+    77
+  ],
+  "wall_ns": 70107785031,
+  "projection_ns": 101302368663,
+  "fixed_guard_seconds": 102,
+  "peak_child_KiB": 1710576,
+  "log_sha256": "1e640536af502600471325890668cb35cc3dd6beede3c50753ac752ceef460cb",
+  "affected_test_or_release_replay": false,
+  "primary_or_gpu_run": false,
+  "model_or_checkpoint_changed": false
+}

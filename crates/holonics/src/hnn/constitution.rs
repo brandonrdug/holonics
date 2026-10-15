@@ -12789,9 +12789,14 @@ impl Constitution {
     /// in it: [`Constitution::continued`] releases the opening's before it reads the identity. Any
     /// move leaves it unchanged, so a state and the declared opening it continues share it, and a
     /// state written against another declared material (another field, declaration or founding
-    /// member) is refused. The written form follows the constitution's layout, so a change of that
-    /// layout changes every identity: an earlier save is then refused, never mounted.
+    /// member) is refused. This layout fingerprint remains the current identity. The sole legacy
+    /// exception in `continued` reconstructs the pre-receiving-release fingerprint of the SAME
+    /// canonical material and admits only saved Exact laws with no release declaration.
     pub fn material_identity(&self) -> u128 {
+        text_residue(&format!("{:?}", self.identity_material()))
+    }
+
+    fn identity_material(&self) -> Self {
         let mut material = self.clone();
         for ring in &mut material.rings {
             ring.blank();
@@ -12804,7 +12809,41 @@ impl Constitution {
         material.clocks.clear();
         material.commit = 0;
         material.storage_product = Rat::one();
-        text_residue(&format!("{material:?}"))
+        material
+    }
+
+    /// The precise layout delta from bc08348's opening identity is one empty
+    /// `NormalLaw::receiving_release` field. It is NOT declared material. Recreate
+    /// only that historical fingerprint, from this opening's complete canonical
+    /// material, with structural/count checks. No saved value or identity is
+    /// rewritten, and no other old layout is accepted by this compatibility law.
+    fn pre_receiving_release_material_identity(&self) -> Option<u128> {
+        let material = self.identity_material();
+        let mut expected = 0usize;
+        for ring in &material.rings {
+            for law in std::iter::once(&ring.contrast)
+                .chain(ring.source.iter())
+                .chain(ring.receiving.iter())
+            {
+                if law.receiving_release.is_some() {
+                    return None;
+                }
+                expected = expected.checked_add(1)?;
+            }
+        }
+        let text = format!("{material:?}");
+        const INSERTED: &str = ", receiving_release: None, carrier: ";
+        if text.matches("NormalLaw {").count() != expected
+            || text.matches(INSERTED).count() != expected
+        {
+            return None;
+        }
+        let legacy = text.replace(INSERTED, ", carrier: ");
+        // A future field/layout change must not broaden this one-field adapter.
+        if legacy.contains("receiving_release:") {
+            return None;
+        }
+        Some(text_residue(&legacy))
     }
 
     /// Whether this constitution declares a locus (its ring or contact exists).
@@ -12862,7 +12901,16 @@ impl Constitution {
             ));
         }
         self.release(&state.released)?;
-        if self.material_identity() != state.material {
+        let exact_legacy = state.rings.iter().all(|ring| {
+            std::iter::once(&ring.contrast)
+                .chain(ring.source.iter())
+                .chain(ring.receiving.iter())
+                .all(|law| law.receiving_release.is_none())
+        });
+        let compatible = self.material_identity() == state.material
+            || (exact_legacy
+                && self.pre_receiving_release_material_identity() == Some(state.material));
+        if !compatible {
             return Err(refuse("the state continues another opening's material"));
         }
         for (material, saved) in self.rings.iter_mut().zip(&state.rings) {

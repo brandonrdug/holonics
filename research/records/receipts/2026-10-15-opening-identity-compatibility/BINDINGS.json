@@ -1,0 +1,14 @@
+{
+  "source_sha256": "d7e14cf91e8e7507013efaed2b9df00b87f9468094a91e2ab5a04ba9c2fd9183",
+  "raw_private_result_sha256": "75806479abed4a14c42ed1f5afcc8df70a824aad474d9772e6d46b56362dda1f",
+  "raw_private_source_review_sha256": "5481ef2c9733bd8dfbed6ddfcef0ca70734a1546a8f46ccf08fed3f589df4590",
+  "source_archive_sha256": "2e6ef979889cbdd36eb7c70701925b0921a195e73ae1a4a9549b2333f2d1cf7c",
+  "optimized_binary": {
+    "sha256": "0ffcfe0610be3a074679af66be68caaf2e44be5a8087f5cf714f45a6b7bb835a",
+    "bytes": 11018272
+  },
+  "policy": "Repository packet omits executable and private payload; source path prefixes in logs/harness/results are replaced with placeholders. Raw private hashes remain bound here; INDEX hashes published bytes.",
+  "raw_private_gate_result_sha256": "30ebcdbc7fc7a0d852da37e37d037e5f89c3bb9598f1ffe287cf18a8a4ac06dc",
+  "raw_private_acceptance_sha256": "71a705f611ca130c85defc8ecbef255cdc527511070884bba8170b06e17f42af",
+  "raw_private_descriptor_sha256": "12eeb76ef13f2a8ff712f88b4ff715fd51b8afdc11ed7b03e11e68379b9823d9"
+}

@@ -1,0 +1,52 @@
+{
+  "status": "FOCUSED12_REQUIRED_GATE77_AND_OPTIMIZED_EXECUTABLE_PASS",
+  "source_sha256": "d7e14cf91e8e7507013efaed2b9df00b87f9468094a91e2ab5a04ba9c2fd9183",
+  "source_inputs_verified": 523,
+  "source_changed": [],
+  "native_two_path_source_sha256": "335c42e587ec9eeab0942f22c0cbf5e84ae80565ef2af7b851f6be2255bbd67c",
+  "independent_source_review_mailbox": "12fe20f8aa454040b5f331da568e6763",
+  "focused_result_sha256": "75806479abed4a14c42ed1f5afcc8df70a824aad474d9772e6d46b56362dda1f",
+  "gate_result_sha256": "30ebcdbc7fc7a0d852da37e37d037e5f89c3bb9598f1ffe287cf18a8a4ac06dc",
+  "focused_controls_passed": 12,
+  "gate_doctests_passed": 77,
+  "gate_phases": [
+    {
+      "phase": "check",
+      "status": "ok",
+      "wall_ms": 34932
+    },
+    {
+      "phase": "guard-lints",
+      "status": "ok",
+      "wall_ms": 2690
+    },
+    {
+      "phase": "guard-doctests",
+      "status": "ok",
+      "wall_ms": 32373
+    }
+  ],
+  "focused_wall_ns": 214781977642,
+  "focused_projection_ns": 234689597719,
+  "focused_guard_seconds": 240,
+  "gate_wall_ns": 70107785031,
+  "gate_projection_ns": 101302368663,
+  "gate_guard_seconds": 102,
+  "peak_child_KiB": 2342092,
+  "component_projection_misses": [
+    {
+      "phase": "check",
+      "measured_ns_from_ms": 34932000000,
+      "projected_ns": 27953069925
+    },
+    {
+      "phase": "guard-doctests",
+      "measured_ns_from_ms": 32373000000,
+      "projected_ns": 26179858187
+    }
+  ],
+  "projection_qualification": "Gate check and doctest component projections were low. Controller completed all components before aggregate fixed guard; no early component stop was implemented. Report the forecast misses without changing the completed guard or replaying passed work.",
+  "actual8431_restore_or_migration_executed": false,
+  "private_model_or_checkpoint_changed": false,
+  "primary_or_gpu_run": false
+}

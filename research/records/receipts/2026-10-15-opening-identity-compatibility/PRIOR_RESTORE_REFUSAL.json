@@ -1,0 +1,15 @@
+{
+  "status": "INCOMPLETE_BEFORE_MIGRATION",
+  "source_manifest_sha256": "dd60e82d3067db290475cd48038b114ad5a0dcda7b7d2d7a54da0030391d6bfc",
+  "binary_sha256": "728a549edf095e505552c30b7df1ce5bb91f248c0487ae1d7b136c0a4839757c",
+  "first_mechanism": "restore opening-material identity refusal",
+  "native_exit": 1,
+  "wall_ns": 97114949473,
+  "peak_KiB": 33572,
+  "migration_completed": false,
+  "new_actual_sections": 0,
+  "original8431_sha256": "607eaa2c3ec3efa3ed8879e5fef5c9c6bffc30394bb28eea08fb1f6d0eeebf1d",
+  "native_law_refused_before_bounded_declaration": true,
+  "no_timeout_or_cap_stop": true,
+  "no_next_invocation": true
+}

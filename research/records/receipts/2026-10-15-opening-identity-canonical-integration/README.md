@@ -1,0 +1,11 @@
+# Same-opening identity canonical integration
+
+This seal adds only the two verified Rust compatibility paths over 794444e5. Complete supplied source d7e14cf91e8e7507013efaed2b9df00b87f9468094a91e2ab5a04ba9c2fd9183 has 523 inputs, with every other 521 already equal to canonical.
+
+The current material fingerprint remains primary. The single historical layout alias is reconstructed from the same canonical opening, removing only its verified absent receiving-release field. Every saved normal law must be Exact/empty; a present bounded declaration, including a zero bound, refuses that legacy alias. Original checksum, material, shape, lattice, carry and clock checks remain unchanged. No identity/checksum is rewritten and no general old-layout decoder is admitted.
+
+Independent review verified the actual writer's type, founding/blank and identity definitions against the historical source, plus byte-identical Field and initial constructor bodies. The [producer packet](../2026-10-15-opening-identity-compatibility/README.md) binds all 12 focused controls, affected lints, optimized executable and full required workspace/all-targets check, all-targets guard lints and 77 doctests on identical source. No integrator compile or duplicate release build occurred.
+
+The Gate's check and doctest component forecasts were low and its controller did not stop at those component misses. That limitation is retained; completed work stayed inside the original aggregate guard and was not replayed. The failed authentic 8431 transition remains negative evidence. The corrected artifact was sent to runtime immediately upon acceptance before this Git packaging; actual checkpoint restoration, migration and subsequent learning remain runtime acceptance. No private checkpoint/source/output payload was read or changed by integration, and no useful-output, performance, whole-library or GPU grade follows.
+
+Only the released record sections and continuing-state atlas row are staged with the exact source and indexed evidence. All co-owned working bytes and private custody remain protected. The terminal integration receipt provides the resulting full main hash, empty-index check and protected-path verification. No push, new worktree or cleanup occurred.
