@@ -1,0 +1,9 @@
+{
+  "crates/holonics/examples/athena_precision_stream.rs": "6085ed102e45a196b45be3f1c027ad97bf413ffb5d2b2a29df4d99b967d21449",
+  "crates/holonics/examples/athena_precision_stream/bounded_map.rs": "2c2e8cd833a9955ad2bcf6cccd3abd651f640179536bbe60643e9c753a05e321",
+  "crates/holonics/src/hnn/constitution.rs": "72e63f078d5866e40bada0eb9dcb4967eaa39ed5e5e873fe64a86ca70949e280",
+  "crates/holonics/src/hnn/constitution/migration_profile.rs": "56edb805e0d5c6220934d479e464818952cceab4bccc58b0d107a33a2279061c",
+  "crates/holonics/src/hnn/constitution/release.rs": "10952a7a5c36d39466877f6a7ffeef9e0999b6eded21556641655fc2c0421881",
+  "crates/holonics/src/hnn/constitution/release/tests.rs": "614fee6ca02874a45a5e10f2009f9499877808e692a20e0690e15f86764bff3d",
+  "crates/holonics/src/hnn/reference/map_release.rs": "49c7bb078354e34e67c7a6ccd76c20fb58f98fc9243d5b24b01a25790b07d76e"
+}

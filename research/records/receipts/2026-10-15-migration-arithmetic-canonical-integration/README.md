@@ -1,0 +1,11 @@
+# Single-split migration canonical integration
+
+This seal integrates the exact tested seven-path arithmetic/diagnostic source over 71cb3bfb. The complete 524-input manifest is 71f851aa0515d9b1095a0090a0e295a6e5df0defceea60a842d66e36ef898be3. The independently reviewed four-path arithmetic proposal is 19d19b03; adding the released payload-free observer and constructive-width patch reproduces all seven exact blobs. A stripped or later drive-admission union is not assigned this Gate grade.
+
+The correction retains the native signed split once, composes its positive-edge clamp correction exactly, computes the same outward bound through integer max-ceil, and passes the same transient signed parts to the native Reference receipt. Material, mesh, clock, GramPD/chart, checksum, identity and capacity guards remain. INDEPENDENT_ACCEPTANCE records the arithmetic association; VERIFICATION binds exact sources, logs and optimized artifact without another build.
+
+The [producer packet](../2026-10-15-single-split-migration-authentic-width/README.md) preserves all 25 focused controls and the required Gate components. The original Gate stopped after its passed lints exceeded the declared component forecast and remains INCOMPLETE. Only its unrun 77 doctests then completed on the same source under a separate 33s guard. No completed work was replayed or limit raised. A corrected optimized-controller prelaunch SyntaxError is retained at its actual no-command grade.
+
+The synthetic fixture has authentic structural widths, returns 16 signed Map parts, zero Gram parts and outward B=1/2^1273. Its development-libtest timings include diagnostics and exact reconstruction, and exclude actual saved-state decoding, complete controller admission and durable capture. They do not certify an authentic migration or speedup. The old 180s timeout has no phase attribution. Runtime owns the authentic retry and following section; the integrator reads no private state, corpus or generated output.
+
+Only the released record additions and keyed atlas row accompany the frozen sources and indexed evidence. All active drive-admission and unrelated co-owned working bytes remain protected. No integrator compiler/native/formal/GPU run, push, new worktree or cleanup occurred. The terminal receipt gives full resulting main hash, empty index and protected-change check.

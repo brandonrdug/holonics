@@ -543,6 +543,7 @@ pub mod coarsening;
 pub mod consolidation;
 pub mod response;
 mod release;
+pub(crate) mod migration_profile;
 pub use release::ReceivingReleaseState;
 
 use std::cell::RefCell;
@@ -1025,16 +1026,35 @@ impl Carry {
         let edge = BigInt::one() << (precision.max(1) - 1) as usize;
         let mut released = Vec::new();
         for (index, remainder) in std::mem::take(&mut self.0) {
+            let entry_profile = migration_profile::Span::begin("carry.entry", Some(index));
+            if let Some(profile) = &entry_profile { profile.operand("before", index, remainder.numer().bits(), remainder.denom().bits()); }
             if dyadic_coordinate(&remainder, exponent).is_some() {
                 self.0.insert(index, remainder);
                 continue;
             }
-            let (mut point, _) = fine.div_rem(&remainder);
+            // div_rem already returns the canonical exact released part,
+            // reduced by powers of two only. Recomputing r-kept would ask the
+            // generic rational subtractor to normalize the old wide archive.
+            let split_profile = migration_profile::Span::begin("carry.fine_div_rem", Some(index));
+            let (mut point, mut release) = fine.div_rem(&remainder);
+            drop(split_profile);
             if point >= edge {
-                point = &edge - 1;
+                let clamp_profile = migration_profile::Span::begin("carry.positive_clamp", Some(index));
+                let clamped = &edge - 1;
+                let correction = Rat::new(&point - &clamped, fine.scale());
+                release = crate::ratio::add_canonical(&release, &correction);
+                point = clamped;
+                drop(clamp_profile);
             }
             let kept = Rat::new(point, fine.scale());
-            let release = &remainder - &kept;
+            if let Some(profile) = &entry_profile {
+                let check_profile = migration_profile::Span::begin("carry.exact_reconstruction", Some(index));
+                let reconstructed = crate::ratio::add_canonical(&kept, &release);
+                assert!(reconstructed.numer() == remainder.numer() && reconstructed.denom() == remainder.denom(), "migration split keeps its original exact signed operand");
+                profile.operand("kept", index, kept.numer().bits(), kept.denom().bits());
+                profile.operand("signed_release", index, release.numer().bits(), release.denom().bits());
+                drop(check_profile);
+            }
             if !kept.is_zero() {
                 self.0.insert(index, kept);
             }

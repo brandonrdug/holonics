@@ -1,0 +1,10 @@
+
+running 5 tests
+test hnn::reference::capture::tests::capture_and_ack_failures_retain_the_same_once_published_current ... ok
+test hnn::reference::capture::tests::common_published_translation_chart_and_multiple_moments_are_not_dropped ... ok
+test hnn::reference::capture::tests::ingress_capture_has_its_own_ack_and_does_not_publish_learning ... ok
+test hnn::reference::capture::tests::pending_current_roundtrips_and_compares_with_fresh_authority ... ok
+test hnn::reference::capture::tests::staged_capture_rederives_its_native_comparison_and_keeps_one_material_publication ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1657 filtered out; finished in 0.73s
+

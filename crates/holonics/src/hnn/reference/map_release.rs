@@ -103,41 +103,29 @@ impl Reference {
         resident: &mut Resident,
         ring: usize,
     ) -> Result<ReceivingReleaseDeclaration, HnnError> {
+        let admission_profile = crate::hnn::constitution::migration_profile::Span::begin("reference.current_admission", None);
         resident.admit_exact_current()?;
+        drop(admission_profile);
         if !resident.pending.is_empty() || !resident.staged.is_empty() {
             return Err(HnnError::Unadmitted {
                 reason: "a Map release declaration has no outstanding issued return",
             });
         }
-        let before = resident
+        let declaration_profile = crate::hnn::constitution::migration_profile::Span::begin("reference.native_declaration", None);
+        let (next, migration) = resident
             .constitution
-            .receiving_law(ring)
-            .ok_or(HnnError::MissingReceivingMap { ring })?;
-        let next = resident
-            .constitution
-            .with_receiving_map_release(ring, &resident.retention())?;
-        let after = next.receiving_law(ring).expect("admitted receiving locus");
-        let mut migration = Vec::new();
-        for (carrier, old, new) in [
-            (Carrier::Map, before.map_remainder(), after.map_remainder()),
-            (
-                Carrier::Gram,
-                before.gram_remainder(),
-                after.gram_remainder(),
-            ),
-        ] {
-            for (i, (old, new)) in old.entries().iter().zip(new.entries()).enumerate() {
-                let e = old - new;
-                if !e.is_zero() {
-                    migration.push((carrier, i, e));
-                }
-            }
-        }
+            .with_receiving_map_release_reading(ring, &resident.retention())?;
+        drop(declaration_profile);
         let release = next.receiving_map_release(ring)?.expect("declared bound");
+        let field_profile = crate::hnn::constitution::migration_profile::Span::begin("reference.field_admission", None);
         resident.field.holarchy(&next)?;
+        drop(field_profile);
         let mut charts = resident.charts.clone();
+        let chart_profile = crate::hnn::constitution::migration_profile::Span::begin("reference.chart_admission", None);
         let operands =
             Operands::at_cut_charted(&resident.field, &next, &resident.current, &mut charts)?;
+        drop(chart_profile);
+        let capacity_profile = crate::hnn::constitution::migration_profile::Span::begin("reference.capacity", None);
         let bits = resident
             .state_bits()
             .checked_sub(resident.constitution.exact_bits())
@@ -150,6 +138,7 @@ impl Reference {
                 reason: "a complete bounded Map current fits its declared controller capacity",
             });
         }
+        drop(capacity_profile);
         let mut tally = resident.tally.clone();
         tally.read(&operands.charts());
         let reading = ReceivingReleaseDeclaration {

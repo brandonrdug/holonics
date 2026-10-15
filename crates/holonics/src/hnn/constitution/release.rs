@@ -84,13 +84,26 @@ impl ReceivingReleaseState {
 /// migration may emit up to ONE fine unit at the positive open cell edge;
 /// the ordinary fine split emits at most a HALF. We measure both, not conflate.
 fn outward_max<'a>(values: impl Iterator<Item = &'a Rat>, fine: Lattice) -> Rat {
-    let largest = values.map(Signed::abs).max().unwrap_or_else(Rat::zero);
-    if largest.is_zero() {
-        return largest;
-    }
-    let n = largest.numer() * fine.scale();
-    let d = largest.denom();
-    Rat::new((n + d - BigInt::one()) / d, fine.scale())
+    let _profile = migration_profile::Span::begin("release.outward_bound", None);
+    // ceil(max_i |e_i|/u) = max_i ceil(|e_i|/u). Read each canonical
+    // numerator/positive denominator once, without comparing the wide odd
+    // denominators or forming/reducing a new exact maximum's product.
+    let units = values
+        .map(|value| {
+            let scaled = value.numer().abs() << fine.exponent() as usize;
+            if scaled.is_zero() {
+                BigInt::zero()
+            } else if scaled <= *value.denom() {
+                // Every ordinary nonzero fine-split residual (including its
+                // legal positive-edge clamp) takes one outward fine unit.
+                BigInt::one()
+            } else {
+                (scaled + value.denom() - BigInt::one()) / value.denom()
+            }
+        })
+        .max()
+        .unwrap_or_else(BigInt::zero);
+    Rat::new(units, fine.scale())
 }
 
 impl NormalLaw {
@@ -155,7 +168,7 @@ impl NormalLaw {
         mesh: Lattice,
         clock: u64,
         gram_mesh: Lattice,
-    ) -> Result<(), HnnError> {
+    ) -> Result<Vec<(Carrier, usize, Rat)>, HnnError> {
         if self.receiving_release.is_some() {
             return Err(HnnError::Unadmitted {
                 reason: "a receiving release origin is declared once, never reset",
@@ -166,8 +179,14 @@ impl NormalLaw {
         let gram_fine = gram_mesh.finer(precision).ok_or(HnnError::CountOverflow)?;
         // Whole contemporary carries, INCLUDING zero-update coordinates. No
         // point, Gram, chart, recording, feature or receiver tolerance changes.
+        let map_profile = migration_profile::Span::begin("release.map_split", None);
         let map = self.map_carry.released_below(&mesh, precision);
+        drop(map_profile);
+        let gram_profile = migration_profile::Span::begin("release.gram_split", None);
         let gram = self.gram_carry.released_below(&gram_mesh, precision);
+        drop(gram_profile);
+        let map_bound = outward_max(map.iter().map(|(_, e)| e), fine);
+        let gram_bound = outward_max(gram.iter().map(|(_, e)| e), gram_fine);
         self.receiving_release = Some(ReceivingReleaseState {
             origin_clock: clock,
             clock,
@@ -175,12 +194,16 @@ impl NormalLaw {
             founding_mesh: mesh,
             rows: self.map.rows(),
             columns: self.map.columns(),
-            migration_bound: outward_max(map.iter().map(|(_, e)| e), fine),
+            migration_bound: map_bound.clone(),
             release_budget: Rat::zero(),
-            map_bound: outward_max(map.iter().map(|(_, e)| e), fine),
-            gram_bound: outward_max(gram.iter().map(|(_, e)| e), gram_fine),
+            map_bound,
+            gram_bound,
         });
-        Ok(())
+        Ok(map
+            .into_iter()
+            .map(|(i, e)| (Carrier::Map, i, e))
+            .chain(gram.into_iter().map(|(i, e)| (Carrier::Gram, i, e)))
+            .collect())
     }
 
     fn finalize_receiving_release(
@@ -270,6 +293,18 @@ impl Constitution {
         ring: usize,
         retained: &BTreeSet<Locus>,
     ) -> Result<Self, HnnError> {
+        self.with_receiving_map_release_reading(ring, retained)
+            .map(|(next, _)| next)
+    }
+
+    /// The existing declaration and its SAME exact split parts. The native
+    /// consumer carries them once to its transient receipt; it does not rebuild
+    /// each old-minus-new difference after discarding the wide carry.
+    pub(crate) fn with_receiving_map_release_reading(
+        &self,
+        ring: usize,
+        retained: &BTreeSet<Locus>,
+    ) -> Result<(Self, Vec<(Carrier, usize, Rat)>), HnnError> {
         let locus = Locus::ReceivingMap(ring);
         if self.receiving_law(ring).is_none() {
             return Err(HnnError::MissingReceivingMap { ring });
@@ -284,7 +319,9 @@ impl Constitution {
         }
         let rule = self.chart_rule(locus)?;
         let clock = self.clock(locus);
+        let clone_profile = migration_profile::Span::begin("constitution.clone", None);
         let mut next = self.clone();
+        drop(clone_profile);
         let normal = next
             .rings
             .get_mut(ring)
@@ -301,18 +338,24 @@ impl Constitution {
                 });
             }
         }
+        let codec_profile = migration_profile::Span::begin("constitution.codec_admission", None);
         coarsening::admit_restored_map_codec(normal)?;
+        drop(codec_profile);
         let mesh = normal.map_codec.expect("admitted Map decoder").mesh();
-        normal.begin_receiving_release(mesh, clock, rule.lattice())?;
+        let migration = normal.begin_receiving_release(mesh, clock, rule.lattice())?;
+        let gram_profile = migration_profile::Span::begin("constitution.gram_positive", None);
         if !normal.carried_gram_positive(&normal.gram) {
             return Err(HnnError::Unadmitted {
                 reason: "the migrated full carried Gram remains positive definite",
             });
         }
+        drop(gram_profile);
         next.commit = self.commit.checked_add(1).ok_or(HnnError::CountOverflow)?;
         let mut counted = retained.clone();
         counted.insert(locus);
+        let bits_profile = migration_profile::Span::begin("constitution.capacity", None);
         let bits = next.bits_within(&counted);
+        drop(bits_profile);
         if bits > self.budget {
             return Err(HnnError::ConstitutionBudget {
                 bits,
@@ -321,7 +364,7 @@ impl Constitution {
                 loci: self.grown(&next, &counted),
             });
         }
-        Ok(next)
+        Ok((next, migration))
     }
 
     /// Native-owned B and actual receiving clock for the existing interval and

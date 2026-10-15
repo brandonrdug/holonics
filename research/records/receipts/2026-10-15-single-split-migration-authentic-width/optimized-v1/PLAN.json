@@ -1,0 +1,27 @@
+{
+  "source_sha256": "71f851aa0515d9b1095a0090a0e295a6e5df0defceea60a842d66e36ef898be3",
+  "command": [
+    "cargo",
+    "build",
+    "--locked",
+    "--offline",
+    "--release",
+    "-p",
+    "holonics",
+    "--example",
+    "athena_precision_stream",
+    "--message-format=json"
+  ],
+  "projection_ns": 127214882336,
+  "fixed_guard_seconds": 128,
+  "basis": "Largest previously measured identical optimized CLI build command before launch; no guard increase, no model action.",
+  "reservation_bytes": 4294967296,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 1,
+  "rayon_threads": 4
+}

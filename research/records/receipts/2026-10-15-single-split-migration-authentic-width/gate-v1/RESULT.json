@@ -1,0 +1,26 @@
+{
+  "complete": false,
+  "exit": -15,
+  "source_sha256": "71f851aa0515d9b1095a0090a0e295a6e5df0defceea60a842d66e36ef898be3",
+  "source_changed": [],
+  "phases": [
+    {
+      "phase": "check",
+      "status": "ok",
+      "wall_ms": 34618
+    },
+    {
+      "phase": "guard-lints",
+      "status": "ok",
+      "wall_ms": 48985
+    }
+  ],
+  "doctests_passed": [],
+  "wall_ns": 83713289646,
+  "projection_ns": 114474440551,
+  "fixed_guard_seconds": 115,
+  "peak_child_KiB": 1779404,
+  "refusal": "component projection exceeded: guard-lints",
+  "log_sha256": "f46bf0d89c43419db2fd2788162f6087081927c01bde2d3b47940432f5f4ae12",
+  "primary_or_actual8431_or_gpu_run": false
+}

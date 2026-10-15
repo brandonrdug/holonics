@@ -1,0 +1,7 @@
+
+running 2 tests
+test bounded_map::tests::bounded_binding_adoption_is_explicit_and_never_replaces_an_existing_mode ... ok
+test bounded_map::tests::migration_saves_the_same_actual_cursor_and_next_read_uses_its_native_bound ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.04s
+

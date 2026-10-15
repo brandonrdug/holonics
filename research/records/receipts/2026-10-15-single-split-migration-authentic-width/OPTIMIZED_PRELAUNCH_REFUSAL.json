@@ -1,0 +1,10 @@
+{
+  "first_launch": {
+    "pid": 109341,
+    "unix_ns": 1792060302194662635,
+    "guard_seconds": 128
+  },
+  "reason": "controller SyntaxError before any command, plan or compiler launch",
+  "same_source": true,
+  "same_fixed_guard_seconds": 128
+}

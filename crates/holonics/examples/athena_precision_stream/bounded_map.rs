@@ -32,13 +32,20 @@ pub(super) fn migrate(
     }
     // Native declaration refuses outstanding pending/staged requests. It changes
     // only the material representation at the original current, not source intake.
+    let _profile = migration_profile::Span::begin("cli.migration", None);
+    let native_profile = migration_profile::Span::begin("cli.native_declaration", None);
     let declaration = reference.declare_receiving_map_release(resident, ring)?;
+    drop(native_profile);
+    let capture_profile = migration_profile::Span::begin("cli.native_capture", None);
     checkpoint.state = NativeCheckpoint::Construction(
         reference.continuing_construction(resident, resident.field().sources()[0])?,
     );
+    drop(capture_profile);
     // No cursor, output or source field is advanced. The caller emits its ACK
     // only after the existing synchronized atomic replacement returns success.
+    let save_profile = migration_profile::Span::begin("cli.complete_format_sync", None);
     save_boundary(path, checkpoint, binding, false)?;
+    drop(save_profile);
     Ok(declaration)
 }
 

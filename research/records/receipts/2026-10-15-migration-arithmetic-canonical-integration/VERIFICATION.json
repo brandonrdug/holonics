@@ -1,0 +1,71 @@
+{
+  "source_manifest_sha256": "71f851aa0515d9b1095a0090a0e295a6e5df0defceea60a842d66e36ef898be3",
+  "source_inputs": 524,
+  "declared_changed_paths": [
+    "crates/holonics/examples/athena_precision_stream.rs",
+    "crates/holonics/examples/athena_precision_stream/bounded_map.rs",
+    "crates/holonics/src/hnn/constitution.rs",
+    "crates/holonics/src/hnn/constitution/migration_profile.rs",
+    "crates/holonics/src/hnn/constitution/release.rs",
+    "crates/holonics/src/hnn/constitution/release/tests.rs",
+    "crates/holonics/src/hnn/reference/map_release.rs"
+  ],
+  "source_mismatches": [],
+  "native4_source_sha256": "19d19b03f24cc6793dbb3a0162ec2caeabcafc76d5c88fb70ceaafc4e66ebdd9",
+  "native_plus_profile_overlay_reconstructs_all7": true,
+  "independent_arithmetic_acceptance": "19d19 source accepted by athena-source-audit, signed split/clamp/outward-max/exactly-once consumption; direct review message900bfca1d905412384979ad9593377a2 read",
+  "packet_count": 52,
+  "packet_INDEX_sha256": "2ee373ecc0bb8661315d5ad9269af35e3eb8b4e379f0dbde8fad7f044b51d3cc",
+  "packet_bad": [],
+  "scope": "Exact seven-path tested diagnostic composition; no Gate acceptance asserted for an uncompiled stripped native4 or current drive-admission union",
+  "no_build": true,
+  "focused_controls": 25,
+  "focused_log_hashes": [
+    {
+      "phase": "focused_build",
+      "exit": 0,
+      "hash_match": true
+    },
+    {
+      "phase": "small_native_release",
+      "exit": 0,
+      "hash_match": true
+    },
+    {
+      "phase": "authentic_width",
+      "exit": 0,
+      "hash_match": true
+    },
+    {
+      "phase": "native_pending",
+      "exit": 0,
+      "hash_match": true
+    },
+    {
+      "phase": "native_capture",
+      "exit": 0,
+      "hash_match": true
+    },
+    {
+      "phase": "foreign_checksum",
+      "exit": 0,
+      "hash_match": true
+    },
+    {
+      "phase": "cli_migration",
+      "exit": 0,
+      "hash_match": true
+    },
+    {
+      "phase": "atomic_checkpoint",
+      "exit": 0,
+      "hash_match": true
+    }
+  ],
+  "optimized_binary": {
+    "sha256": "c5eaa5c922e9fc04a2ec8008d90f52a69c337037a79c82587ff06eb72d444525",
+    "bytes": 11086456
+  },
+  "Gate_scope": "Original partial exit-15 remains incomplete after passed check/lints; only unfinished77 docs run under separate33s guard on identical524 source. No completed build/control replay.",
+  "artifact_checks_pass": true
+}

@@ -1,0 +1,284 @@
+--- a/crates/holonics/src/hnn/constitution.rs
++++ b/crates/holonics/src/hnn/constitution.rs
+@@ -1029,12 +1029,17 @@
+                 self.0.insert(index, remainder);
+                 continue;
+             }
+-            let (mut point, _) = fine.div_rem(&remainder);
++            // div_rem already returns the canonical exact released part,
++            // reduced by powers of two only. Recomputing r-kept would ask the
++            // generic rational subtractor to normalize the old wide archive.
++            let (mut point, mut release) = fine.div_rem(&remainder);
+             if point >= edge {
+-                point = &edge - 1;
++                let clamped = &edge - 1;
++                let correction = Rat::new(&point - &clamped, fine.scale());
++                release = crate::ratio::add_canonical(&release, &correction);
++                point = clamped;
+             }
+             let kept = Rat::new(point, fine.scale());
+-            let release = &remainder - &kept;
+             if !kept.is_zero() {
+                 self.0.insert(index, kept);
+             }
+--- a/crates/holonics/src/hnn/constitution/release.rs
++++ b/crates/holonics/src/hnn/constitution/release.rs
+@@ -84,13 +84,25 @@
+ /// migration may emit up to ONE fine unit at the positive open cell edge;
+ /// the ordinary fine split emits at most a HALF. We measure both, not conflate.
+ fn outward_max<'a>(values: impl Iterator<Item = &'a Rat>, fine: Lattice) -> Rat {
+-    let largest = values.map(Signed::abs).max().unwrap_or_else(Rat::zero);
+-    if largest.is_zero() {
+-        return largest;
+-    }
+-    let n = largest.numer() * fine.scale();
+-    let d = largest.denom();
+-    Rat::new((n + d - BigInt::one()) / d, fine.scale())
++    // ceil(max_i |e_i|/u) = max_i ceil(|e_i|/u). Read each canonical
++    // numerator/positive denominator once, without comparing the wide odd
++    // denominators or forming/reducing a new exact maximum's product.
++    let units = values
++        .map(|value| {
++            let scaled = value.numer().abs() << fine.exponent() as usize;
++            if scaled.is_zero() {
++                BigInt::zero()
++            } else if scaled <= *value.denom() {
++                // Every ordinary nonzero fine-split residual (including its
++                // legal positive-edge clamp) takes one outward fine unit.
++                BigInt::one()
++            } else {
++                (scaled + value.denom() - BigInt::one()) / value.denom()
++            }
++        })
++        .max()
++        .unwrap_or_else(BigInt::zero);
++    Rat::new(units, fine.scale())
+ }
+ 
+ impl NormalLaw {
+@@ -155,7 +167,7 @@
+         mesh: Lattice,
+         clock: u64,
+         gram_mesh: Lattice,
+-    ) -> Result<(), HnnError> {
++    ) -> Result<Vec<(Carrier, usize, Rat)>, HnnError> {
+         if self.receiving_release.is_some() {
+             return Err(HnnError::Unadmitted {
+                 reason: "a receiving release origin is declared once, never reset",
+@@ -168,6 +180,8 @@
+         // point, Gram, chart, recording, feature or receiver tolerance changes.
+         let map = self.map_carry.released_below(&mesh, precision);
+         let gram = self.gram_carry.released_below(&gram_mesh, precision);
++        let map_bound = outward_max(map.iter().map(|(_, e)| e), fine);
++        let gram_bound = outward_max(gram.iter().map(|(_, e)| e), gram_fine);
+         self.receiving_release = Some(ReceivingReleaseState {
+             origin_clock: clock,
+             clock,
+@@ -175,12 +189,16 @@
+             founding_mesh: mesh,
+             rows: self.map.rows(),
+             columns: self.map.columns(),
+-            migration_bound: outward_max(map.iter().map(|(_, e)| e), fine),
++            migration_bound: map_bound.clone(),
+             release_budget: Rat::zero(),
+-            map_bound: outward_max(map.iter().map(|(_, e)| e), fine),
+-            gram_bound: outward_max(gram.iter().map(|(_, e)| e), gram_fine),
++            map_bound,
++            gram_bound,
+         });
+-        Ok(())
++        Ok(map
++            .into_iter()
++            .map(|(i, e)| (Carrier::Map, i, e))
++            .chain(gram.into_iter().map(|(i, e)| (Carrier::Gram, i, e)))
++            .collect())
+     }
+ 
+     fn finalize_receiving_release(
+@@ -270,6 +288,18 @@
+         ring: usize,
+         retained: &BTreeSet<Locus>,
+     ) -> Result<Self, HnnError> {
++        self.with_receiving_map_release_reading(ring, retained)
++            .map(|(next, _)| next)
++    }
++
++    /// The existing declaration and its SAME exact split parts. The native
++    /// consumer carries them once to its transient receipt; it does not rebuild
++    /// each old-minus-new difference after discarding the wide carry.
++    pub(crate) fn with_receiving_map_release_reading(
++        &self,
++        ring: usize,
++        retained: &BTreeSet<Locus>,
++    ) -> Result<(Self, Vec<(Carrier, usize, Rat)>), HnnError> {
+         let locus = Locus::ReceivingMap(ring);
+         if self.receiving_law(ring).is_none() {
+             return Err(HnnError::MissingReceivingMap { ring });
+@@ -303,7 +333,7 @@
+         }
+         coarsening::admit_restored_map_codec(normal)?;
+         let mesh = normal.map_codec.expect("admitted Map decoder").mesh();
+-        normal.begin_receiving_release(mesh, clock, rule.lattice())?;
++        let migration = normal.begin_receiving_release(mesh, clock, rule.lattice())?;
+         if !normal.carried_gram_positive(&normal.gram) {
+             return Err(HnnError::Unadmitted {
+                 reason: "the migrated full carried Gram remains positive definite",
+@@ -321,7 +351,7 @@
+                 loci: self.grown(&next, &counted),
+             });
+         }
+-        Ok(next)
++        Ok((next, migration))
+     }
+ 
+     /// Native-owned B and actual receiving clock for the existing interval and
+--- a/crates/holonics/src/hnn/constitution/release/tests.rs
++++ b/crates/holonics/src/hnn/constitution/release/tests.rs
+@@ -200,6 +200,112 @@
+ }
+ 
+ #[test]
++fn one_native_split_keeps_the_old_canonical_release_including_the_positive_clamp() {
++    let mesh = Lattice::new(4);
++    let precision = gamma_length(37);
++    let fine = mesh.finer(precision).unwrap();
++    for width in [257usize, 4096usize] {
++        let odd = (BigInt::one() << width) + BigInt::from(37);
++        let small = Rat::new(BigInt::one(), odd);
++        let half = mesh.unit() / integer(2);
++        let values = vec![
++            -&half,
++            -&half + &small,
++            -&small,
++            Rat::zero(),
++            small.clone(),
++            &half - &small,
++            &half - fine.unit() / integer(4),
++            fine.unit(),
++        ];
++        let original = Carry(
++            values
++                .iter()
++                .enumerate()
++                .filter(|(_, r)| !r.is_zero())
++                .map(|(i, r)| (i, r.clone()))
++                .collect(),
++        );
++        let mut carried = original.clone();
++        let actual = carried.released_below(&mesh, precision);
++        let edge = BigInt::one() << (precision - 1) as usize;
++        let mut expected = Vec::new();
++        for (i, before) in &original.0 {
++            // The OLD consuming law: independently form its clamped point and
++            // generic exact r-kept. This oracle is kept at bounded test widths.
++            let (mut point, _) = fine.div_rem(before);
++            if point >= edge {
++                point = &edge - 1;
++            }
++            let kept = Rat::new(point, fine.scale());
++            assert_eq!(carried.at(*i), kept);
++            let e = before - &kept;
++            if !e.is_zero() {
++                expected.push((*i, e));
++            }
++        }
++        assert_eq!(actual.len(), expected.len());
++        for ((i, actual), (j, expected)) in actual.iter().zip(&expected) {
++            assert_eq!(i, j);
++            assert_eq!(actual.numer(), expected.numer());
++            assert_eq!(actual.denom(), expected.denom());
++        }
++        let old_max = expected.iter().map(|(_, e)| e.abs()).max().unwrap();
++        let old_n = old_max.numer() * fine.scale();
++        let old_d = old_max.denom();
++        let old_bound = Rat::new((old_n + old_d - BigInt::one()) / old_d, fine.scale());
++        assert_eq!(outward_max(actual.iter().map(|(_, e)| e), fine), old_bound);
++    }
++}
++
++#[test]
++fn migration_receipt_uses_the_same_single_split_parts_and_outward_bound() {
++    let mesh = Lattice::new(4);
++    let mut law = native(mesh, 0);
++    law.map_carry.0.insert(0, rat(1, 997));
++    law.map_carry
++        .0
++        .insert(1, mesh.unit() / integer(2) - rat(1, 65537));
++    law.gram_carry.0.insert(0, rat(-1, 1009));
++    let before = law.clone();
++    let parts = law.begin_receiving_release(mesh, 37, mesh).unwrap();
++    let mut expected = Vec::new();
++    for (carrier, old, next) in [
++        (Carrier::Map, &before.map_carry, &law.map_carry),
++        (Carrier::Gram, &before.gram_carry, &law.gram_carry),
++    ] {
++        for (i, old) in &old.0 {
++            let e = old - next.at(*i);
++            if !e.is_zero() {
++                expected.push((carrier, *i, e));
++            }
++        }
++    }
++    assert_eq!(parts, expected);
++    assert_eq!(law.map, before.map);
++    assert_eq!(law.gram, before.gram);
++    let fine = mesh.finer(gamma_length(38)).unwrap();
++    assert_eq!(
++        *law.receiving_release().unwrap().map_bound(),
++        outward_max(
++            expected
++                .iter()
++                .filter_map(|(c, _, e)| (*c == Carrier::Map).then_some(e)),
++            fine
++        )
++    );
++    assert_eq!(
++        *law.receiving_release().unwrap().gram_bound(),
++        outward_max(
++            expected
++                .iter()
++                .filter_map(|(c, _, e)| (*c == Carrier::Gram).then_some(e)),
++            fine
++        )
++    );
++}
++
++#[test]
+ fn pre_release_opening_identity_restores_only_the_same_exact_legacy_material() {
+     use crate::hnn::constitution::response::LocalResponseLaw;
+     use crate::hnn::port::ExecutionPort;
+--- a/crates/holonics/src/hnn/reference/map_release.rs
++++ b/crates/holonics/src/hnn/reference/map_release.rs
+@@ -109,30 +109,9 @@
+                 reason: "a Map release declaration has no outstanding issued return",
+             });
+         }
+-        let before = resident
++        let (next, migration) = resident
+             .constitution
+-            .receiving_law(ring)
+-            .ok_or(HnnError::MissingReceivingMap { ring })?;
+-        let next = resident
+-            .constitution
+-            .with_receiving_map_release(ring, &resident.retention())?;
+-        let after = next.receiving_law(ring).expect("admitted receiving locus");
+-        let mut migration = Vec::new();
+-        for (carrier, old, new) in [
+-            (Carrier::Map, before.map_remainder(), after.map_remainder()),
+-            (
+-                Carrier::Gram,
+-                before.gram_remainder(),
+-                after.gram_remainder(),
+-            ),
+-        ] {
+-            for (i, (old, new)) in old.entries().iter().zip(new.entries()).enumerate() {
+-                let e = old - new;
+-                if !e.is_zero() {
+-                    migration.push((carrier, i, e));
+-                }
+-            }
+-        }
++            .with_receiving_map_release_reading(ring, &resident.retention())?;
+         let release = next.receiving_map_release(ring)?.expect("declared bound");
+         resident.field.holarchy(&next)?;
+         let mut charts = resident.charts.clone();

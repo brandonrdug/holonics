@@ -1,0 +1,66 @@
+{
+  "status": "FOCUSED25_AUTHENTIC_WIDTH_OPTIMIZED_AND_REQUIRED_GATE_COMPONENTS_PASS",
+  "source_sha256": "71f851aa0515d9b1095a0090a0e295a6e5df0defceea60a842d66e36ef898be3",
+  "inputs_verified": 524,
+  "source_changed": [],
+  "native_arithmetic_source_sha256": "19d19b03f24cc6793dbb3a0162ec2caeabcafc76d5c88fb70ceaafc4e66ebdd9",
+  "focused_result_sha256": "3531785db4f9836fece85f352baf069717811752f50d592a9dc308d68bdfd400",
+  "optimized_result_sha256": "25e79b59a24b63a8aa4c719f1f549ba9a0ca4d48cd287757bb112c173beca515",
+  "Gate_partial_result_sha256": "00a3a7f453e9c3d928dd7b78937bbe28810d4e7ce6798080ffa54b3fce8d438c",
+  "remaining_docs_result_sha256": "b0a2ceab9e3425cb065e4b699038e06c1a8924ebb57e99070a2ffc9764106ab3",
+  "focused_controls_passed": 25,
+  "required_Gate_components": [
+    {
+      "phase": "check",
+      "status": "ok",
+      "wall_ms": 34618
+    },
+    {
+      "phase": "guard-lints",
+      "status": "ok",
+      "wall_ms": 48985
+    },
+    {
+      "phase": "guard-doctests",
+      "passed": 77,
+      "exit": 0,
+      "wall_ns": 29592716165
+    }
+  ],
+  "authentic_width_output": [
+    "migration_profile fixture=authentic_width_synthetic map_entries=16 gram_entries=16 map_denominator_bits_min=1408032 map_denominator_bits_max=1552424 map_mesh=1246 gram_mesh=7 fine_map=1273 fine_gram=34 map_parts=16 gram_parts=0 positive_parts=15 negative_parts=1 setup_ns=4302968 migration_ns=68562663 whole_ns=98794546"
+  ],
+  "timings": {
+    "focused": {
+      "wall_ns": 77184588132,
+      "projection_ns": 171694887077,
+      "fixed_guard_seconds": 172,
+      "peak_child_KiB": 2296148
+    },
+    "optimized": {
+      "wall_ns": 119805449635,
+      "projection_ns": 127214882336,
+      "fixed_guard_seconds": 128,
+      "peak_child_KiB": 1847424
+    },
+    "Gate_partial": {
+      "wall_ns": 83713289646,
+      "projection_ns": 114474440551,
+      "fixed_guard_seconds": 115,
+      "peak_child_KiB": 1779404
+    },
+    "remaining_docs": {
+      "wall_ns": 29592716165,
+      "projection_ns": 32373000000,
+      "fixed_guard_seconds": 33,
+      "peak_child_KiB": 1687540
+    }
+  },
+  "forecast_qualification": "Gate v1 stopped after passed alltargets lints48985ms exceeded47169440551ns projection. Partial remains INCOMPLETE. Only unrun77docs executed in a separately declared33s read; no completed test/check/lint/release replay and no guard raised.",
+  "original_checkpoint_sha256_from_runtime_metadata": "607eaa2c3ec3efa3ed8879e5fef5c9c6bffc30394bb28eea08fb1f6d0eeebf1d",
+  "actual8431_model_opened_or_changed": false,
+  "actual8431_restore_or_migration_executed": false,
+  "primary_or_gpu_run": false,
+  "runtime_owner": "task01a130a8-d83c-71fe-a42d-2c4e570f502c",
+  "cost_scope": "Development libtest synthetic-width native begin/split/B+opt-in instrumentation; excludes actual saved-text decode, full Constitution/Reference admissions and durable save. No actual migration/speedup acceptance."
+}

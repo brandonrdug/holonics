@@ -1,0 +1,25 @@
+{
+  "source_sha256": "71f851aa0515d9b1095a0090a0e295a6e5df0defceea60a842d66e36ef898be3",
+  "command": [
+    "bash",
+    "tools/gate.sh"
+  ],
+  "projection_ns": 114474440551,
+  "fixed_guard_seconds": 115,
+  "component_maxima_ns": {
+    "check": 34932000000,
+    "guard-lints": 47169440551,
+    "guard-doctests": 32373000000
+  },
+  "reservation_bytes": 4294967296,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 1,
+  "rayon_threads": 4,
+  "stop_on_component_forecast_miss": true,
+  "scope": "Only required Gate check, alltargets lints, all77docs; no affected/release replay."
+}

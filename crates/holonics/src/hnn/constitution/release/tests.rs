@@ -200,6 +200,112 @@ fn bounded_confidence_is_explicitly_held_without_erasing_the_material_family() {
 }
 
 #[test]
+fn one_native_split_keeps_the_old_canonical_release_including_the_positive_clamp() {
+    let mesh = Lattice::new(4);
+    let precision = gamma_length(37);
+    let fine = mesh.finer(precision).unwrap();
+    for width in [257usize, 4096usize] {
+        let odd = (BigInt::one() << width) + BigInt::from(37);
+        let small = Rat::new(BigInt::one(), odd);
+        let half = mesh.unit() / integer(2);
+        let values = vec![
+            -&half,
+            -&half + &small,
+            -&small,
+            Rat::zero(),
+            small.clone(),
+            &half - &small,
+            &half - fine.unit() / integer(4),
+            fine.unit(),
+        ];
+        let original = Carry(
+            values
+                .iter()
+                .enumerate()
+                .filter(|(_, r)| !r.is_zero())
+                .map(|(i, r)| (i, r.clone()))
+                .collect(),
+        );
+        let mut carried = original.clone();
+        let actual = carried.released_below(&mesh, precision);
+        let edge = BigInt::one() << (precision - 1) as usize;
+        let mut expected = Vec::new();
+        for (i, before) in &original.0 {
+            // The OLD consuming law: independently form its clamped point and
+            // generic exact r-kept. This oracle is kept at bounded test widths.
+            let (mut point, _) = fine.div_rem(before);
+            if point >= edge {
+                point = &edge - 1;
+            }
+            let kept = Rat::new(point, fine.scale());
+            assert_eq!(carried.at(*i), kept);
+            let e = before - &kept;
+            if !e.is_zero() {
+                expected.push((*i, e));
+            }
+        }
+        assert_eq!(actual.len(), expected.len());
+        for ((i, actual), (j, expected)) in actual.iter().zip(&expected) {
+            assert_eq!(i, j);
+            assert_eq!(actual.numer(), expected.numer());
+            assert_eq!(actual.denom(), expected.denom());
+        }
+        let old_max = expected.iter().map(|(_, e)| e.abs()).max().unwrap();
+        let old_n = old_max.numer() * fine.scale();
+        let old_d = old_max.denom();
+        let old_bound = Rat::new((old_n + old_d - BigInt::one()) / old_d, fine.scale());
+        assert_eq!(outward_max(actual.iter().map(|(_, e)| e), fine), old_bound);
+    }
+}
+
+#[test]
+fn migration_receipt_uses_the_same_single_split_parts_and_outward_bound() {
+    let mesh = Lattice::new(4);
+    let mut law = native(mesh, 0);
+    law.map_carry.0.insert(0, rat(1, 997));
+    law.map_carry
+        .0
+        .insert(1, mesh.unit() / integer(2) - rat(1, 65537));
+    law.gram_carry.0.insert(0, rat(-1, 1009));
+    let before = law.clone();
+    let parts = law.begin_receiving_release(mesh, 37, mesh).unwrap();
+    let mut expected = Vec::new();
+    for (carrier, old, next) in [
+        (Carrier::Map, &before.map_carry, &law.map_carry),
+        (Carrier::Gram, &before.gram_carry, &law.gram_carry),
+    ] {
+        for (i, old) in &old.0 {
+            let e = old - next.at(*i);
+            if !e.is_zero() {
+                expected.push((carrier, *i, e));
+            }
+        }
+    }
+    assert_eq!(parts, expected);
+    assert_eq!(law.map, before.map);
+    assert_eq!(law.gram, before.gram);
+    let fine = mesh.finer(gamma_length(38)).unwrap();
+    assert_eq!(
+        *law.receiving_release().unwrap().map_bound(),
+        outward_max(
+            expected
+                .iter()
+                .filter_map(|(c, _, e)| (*c == Carrier::Map).then_some(e)),
+            fine
+        )
+    );
+    assert_eq!(
+        *law.receiving_release().unwrap().gram_bound(),
+        outward_max(
+            expected
+                .iter()
+                .filter_map(|(c, _, e)| (*c == Carrier::Gram).then_some(e)),
+            fine
+        )
+    );
+}
+
+#[test]
 fn pre_release_opening_identity_restores_only_the_same_exact_legacy_material() {
     use crate::hnn::constitution::response::LocalResponseLaw;
     use crate::hnn::port::ExecutionPort;
@@ -292,4 +398,68 @@ fn pre_release_opening_identity_restores_only_the_same_exact_legacy_material() {
     )
     .unwrap();
     assert_eq!(opening.continued(&current).unwrap(), bounded);
+}
+
+
+#[test]
+fn authentic_width_migration_keeps_exact_signed_parts_and_skips_fine_gram_carries() {
+    // Structural metadata from authentic8431 only; no saved values are copied.
+    // n is odd and d = (n*2^gap+1)*2^v, so gcd(n,d)=1 is constructive.
+    // This fixture must not spend the old wide GCD while constructing its input.
+    let started = std::time::Instant::now();
+    let mesh = Lattice::new(1246);
+    let gram_mesh = Lattice::new(7);
+    let clock = 8431;
+    let precision = gamma_length(clock + 1);
+    assert_eq!(precision, 27);
+    let fine = mesh.finer(precision).unwrap();
+    let mut law = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(4, 4).unwrap(), 0);
+    assert!(coarsening::start_native_map(&mut law, &BudgetedCarry::new(mesh, clock), &ChartRule::new(mesh, 16)).unwrap());
+    for i in 0..16usize {
+        let width = 1408032 + (1552424 - 1408032) * i / 15;
+        let nbits = width - if i == 0 { 1248 } else { 1247 };
+        let v = 1240 + i % 7;
+        let gap = width - nbits - v;
+        let n = (BigInt::one() << (nbits - 1)) + BigInt::one();
+        let d = ((&n << gap) + BigInt::one()) << v;
+        assert_eq!(n.bits(), nbits as u64);
+        assert_eq!(d.bits(), width as u64);
+        let signed = if i % 2 == 0 { n } else { -n };
+        law.map_carry.0.insert(i, Rat::new_raw(signed, d));
+        let exponent = 28 + (i / 4 + i % 4) % 7;
+        let numerator = (BigInt::one() << (exponent - 9)) + BigInt::one();
+        law.gram_carry.0.insert(i, Rat::new_raw(numerator, BigInt::one() << exponent));
+    }
+    let original_map = law.map.clone();
+    let original_gram = law.gram.clone();
+    let before = law.map_carry.clone();
+    let before_gram = law.gram_carry.clone();
+    let setup_ns = started.elapsed().as_nanos();
+    let migration_start = std::time::Instant::now();
+    let parts = law.begin_receiving_release(mesh, clock, gram_mesh).unwrap();
+    let migration_ns = migration_start.elapsed().as_nanos();
+    assert_eq!(law.map, original_map);
+    assert_eq!(law.gram, original_gram);
+    assert_eq!(law.gram_carry.0, before_gram.0);
+    assert_eq!(parts.len(), 16);
+    assert!(parts.iter().all(|(carrier, _, _)| *carrier == Carrier::Map));
+    let mut positive = 0;
+    let mut negative = 0;
+    for (_, i, e) in &parts {
+        let kept = law.map_carry.at(*i);
+        let old = before.at(*i);
+        let reconstructed = crate::ratio::add_canonical(&kept, e);
+        assert!(reconstructed.numer() == old.numer() && reconstructed.denom() == old.denom(), "the exact signed split reconstructs its original canonical operand");
+        assert!(dyadic_coordinate(&kept, fine.exponent()).is_some());
+        assert!((e.numer().abs() << fine.exponent() as usize) <= *e.denom());
+        positive += usize::from(e.is_positive());
+        negative += usize::from(e.is_negative());
+    }
+    assert!(positive > 0 && negative > 0);
+    let state = law.receiving_release().unwrap();
+    assert_eq!(state.map_bound().numer(), &BigInt::one());
+    assert_eq!(state.map_bound().denom(), &fine.scale());
+    assert!(state.gram_bound().is_zero());
+    assert!(state.release_budget().is_zero());
+    println!("migration_profile fixture=authentic_width_synthetic map_entries=16 gram_entries=16 map_denominator_bits_min=1408032 map_denominator_bits_max=1552424 map_mesh=1246 gram_mesh=7 fine_map=1273 fine_gram=34 map_parts={} gram_parts=0 positive_parts={positive} negative_parts={negative} setup_ns={setup_ns} migration_ns={migration_ns} whole_ns={}", parts.len(), started.elapsed().as_nanos());
 }

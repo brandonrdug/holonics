@@ -1,0 +1,318 @@
+--- a/crates/holonics/examples/athena_precision_stream.rs
++++ b/crates/holonics/examples/athena_precision_stream.rs
+@@ -39,6 +39,8 @@
+ mod situated_receipts;
+ #[path = "athena_precision_stream/bounded_map.rs"]
+ mod bounded_map;
++#[path = "../src/hnn/constitution/migration_profile.rs"]
++mod migration_profile;
+ 
+ fn report_mode_birth(unit: usize, birth: &ModeBirthOutcome) {
+     match birth {
+@@ -434,6 +436,7 @@
+     adopt_situated: bool,
+     adopt_bounded: bool,
+ ) -> Result<BoundaryCheckpoint, Box<dyn std::error::Error>> {
++    let _profile = migration_profile::Span::begin("restore.load_decode", None);
+     let text = fs::read_to_string(path)?;
+     let (header, native) = text
+         .split_once("NATIVE_STATE\n")
+@@ -542,7 +545,10 @@
+         decoded,
+         residue,
+         fragments,
+-        state: NativeCheckpoint::from_text(native)?,
++        state: {
++            let _profile = migration_profile::Span::begin("restore.native_decode", None);
++            NativeCheckpoint::from_text(native)?
++        },
+     })
+ }
+ 
+@@ -887,11 +893,13 @@
+     let mut resumed = resume_path
+         .map(|path| load_boundary(path, &binding, withhold, adopt_local, adopt_situated, adopt_bounded))
+         .transpose()?;
++    let mount_profile = migration_profile::Span::begin("restore.native_mount", None);
+     let mut resident = if let Some(saved) = &resumed {
+         saved.state.mount(&reference, &field, theta)?
+     } else {
+         reference.mount_with(&field, &Current::at_rest(&field), theta)?
+     };
++    drop(mount_profile);
+     println!("lifecycle event=resident_mounted restored={} commit={} declaration_rings={} alphabet={} station_aperture={}",
+         resume_path.is_some(), resident.constitution().commit(), field.rings().len(), field.alphabet(), phases.aperture());
+     let phases = resident
+--- a/crates/holonics/examples/athena_precision_stream/bounded_map.rs
++++ b/crates/holonics/examples/athena_precision_stream/bounded_map.rs
+@@ -32,13 +32,20 @@
+     }
+     // Native declaration refuses outstanding pending/staged requests. It changes
+     // only the material representation at the original current, not source intake.
++    let _profile = migration_profile::Span::begin("cli.migration", None);
++    let native_profile = migration_profile::Span::begin("cli.native_declaration", None);
+     let declaration = reference.declare_receiving_map_release(resident, ring)?;
++    drop(native_profile);
++    let capture_profile = migration_profile::Span::begin("cli.native_capture", None);
+     checkpoint.state = NativeCheckpoint::Construction(
+         reference.continuing_construction(resident, resident.field().sources()[0])?,
+     );
++    drop(capture_profile);
+     // No cursor, output or source field is advanced. The caller emits its ACK
+     // only after the existing synchronized atomic replacement returns success.
++    let save_profile = migration_profile::Span::begin("cli.complete_format_sync", None);
+     save_boundary(path, checkpoint, binding, false)?;
++    drop(save_profile);
+     Ok(declaration)
+ }
+ 
+--- a/crates/holonics/src/hnn/constitution.rs
++++ b/crates/holonics/src/hnn/constitution.rs
+@@ -543,6 +543,7 @@
+ pub mod consolidation;
+ pub mod response;
+ mod release;
++pub(crate) mod migration_profile;
+ pub use release::ReceivingReleaseState;
+ 
+ use std::cell::RefCell;
+@@ -1025,6 +1026,8 @@
+         let edge = BigInt::one() << (precision.max(1) - 1) as usize;
+         let mut released = Vec::new();
+         for (index, remainder) in std::mem::take(&mut self.0) {
++            let entry_profile = migration_profile::Span::begin("carry.entry", Some(index));
++            if let Some(profile) = &entry_profile { profile.operand("before", index, remainder.numer().bits(), remainder.denom().bits()); }
+             if dyadic_coordinate(&remainder, exponent).is_some() {
+                 self.0.insert(index, remainder);
+                 continue;
+@@ -1032,14 +1035,26 @@
+             // div_rem already returns the canonical exact released part,
+             // reduced by powers of two only. Recomputing r-kept would ask the
+             // generic rational subtractor to normalize the old wide archive.
++            let split_profile = migration_profile::Span::begin("carry.fine_div_rem", Some(index));
+             let (mut point, mut release) = fine.div_rem(&remainder);
++            drop(split_profile);
+             if point >= edge {
++                let clamp_profile = migration_profile::Span::begin("carry.positive_clamp", Some(index));
+                 let clamped = &edge - 1;
+                 let correction = Rat::new(&point - &clamped, fine.scale());
+                 release = crate::ratio::add_canonical(&release, &correction);
+                 point = clamped;
++                drop(clamp_profile);
+             }
+             let kept = Rat::new(point, fine.scale());
++            if let Some(profile) = &entry_profile {
++                let check_profile = migration_profile::Span::begin("carry.exact_reconstruction", Some(index));
++                let reconstructed = crate::ratio::add_canonical(&kept, &release);
++                assert!(reconstructed.numer() == remainder.numer() && reconstructed.denom() == remainder.denom(), "migration split keeps its original exact signed operand");
++                profile.operand("kept", index, kept.numer().bits(), kept.denom().bits());
++                profile.operand("signed_release", index, release.numer().bits(), release.denom().bits());
++                drop(check_profile);
++            }
+             if !kept.is_zero() {
+                 self.0.insert(index, kept);
+             }
+--- a/crates/holonics/src/hnn/constitution/migration_profile.rs
++++ b/crates/holonics/src/hnn/constitution/migration_profile.rs
+@@ -0,0 +1,33 @@
++//! Opt-in exterior cost readings for the owned migration diagnostic.
++//! Only operation names, indices, widths and integer elapsed nanoseconds leave.
++//! This observer cannot choose a mesh, alter a value or bypass an admission.
++
++use std::sync::OnceLock;
++use std::time::Instant;
++
++#[allow(clippy::disallowed_methods, reason = "an opt-in exterior diagnostic flag controls payload-free cost readings only, never native arithmetic or admission")]
++fn enabled() -> bool {
++    static ENABLED: OnceLock<bool> = OnceLock::new();
++    *ENABLED.get_or_init(|| std::env::var_os("HOLONICS_MIGRATION_PROFILE").is_some())
++}
++
++pub(crate) struct Span {
++    stage: &'static str,
++    index: Option<usize>,
++    started: Instant,
++}
++impl Span {
++    pub(crate) fn begin(stage: &'static str, index: Option<usize>) -> Option<Self> {
++        if !enabled() { return None; }
++        eprintln!("migration_operation stage={stage} event=begin index={index:?}");
++        Some(Self { stage, index, started: Instant::now() })
++    }
++    pub(crate) fn operand(&self, role: &'static str, index: usize, numerator_bits: u64, denominator_bits: u64) {
++        eprintln!("migration_operation stage={} event=width index={index} role={role} numerator_bits={numerator_bits} denominator_bits={denominator_bits}", self.stage);
++    }
++}
++impl Drop for Span {
++    fn drop(&mut self) {
++        eprintln!("migration_operation stage={} event=end index={:?} elapsed_ns={} outcome=scope_exit", self.stage, self.index, self.started.elapsed().as_nanos());
++    }
++}
+--- a/crates/holonics/src/hnn/constitution/release.rs
++++ b/crates/holonics/src/hnn/constitution/release.rs
+@@ -84,6 +84,7 @@
+ /// migration may emit up to ONE fine unit at the positive open cell edge;
+ /// the ordinary fine split emits at most a HALF. We measure both, not conflate.
+ fn outward_max<'a>(values: impl Iterator<Item = &'a Rat>, fine: Lattice) -> Rat {
++    let _profile = migration_profile::Span::begin("release.outward_bound", None);
+     // ceil(max_i |e_i|/u) = max_i ceil(|e_i|/u). Read each canonical
+     // numerator/positive denominator once, without comparing the wide odd
+     // denominators or forming/reducing a new exact maximum's product.
+@@ -178,8 +179,12 @@
+         let gram_fine = gram_mesh.finer(precision).ok_or(HnnError::CountOverflow)?;
+         // Whole contemporary carries, INCLUDING zero-update coordinates. No
+         // point, Gram, chart, recording, feature or receiver tolerance changes.
++        let map_profile = migration_profile::Span::begin("release.map_split", None);
+         let map = self.map_carry.released_below(&mesh, precision);
++        drop(map_profile);
++        let gram_profile = migration_profile::Span::begin("release.gram_split", None);
+         let gram = self.gram_carry.released_below(&gram_mesh, precision);
++        drop(gram_profile);
+         let map_bound = outward_max(map.iter().map(|(_, e)| e), fine);
+         let gram_bound = outward_max(gram.iter().map(|(_, e)| e), gram_fine);
+         self.receiving_release = Some(ReceivingReleaseState {
+@@ -314,7 +319,9 @@
+         }
+         let rule = self.chart_rule(locus)?;
+         let clock = self.clock(locus);
++        let clone_profile = migration_profile::Span::begin("constitution.clone", None);
+         let mut next = self.clone();
++        drop(clone_profile);
+         let normal = next
+             .rings
+             .get_mut(ring)
+@@ -331,18 +338,24 @@
+                 });
+             }
+         }
++        let codec_profile = migration_profile::Span::begin("constitution.codec_admission", None);
+         coarsening::admit_restored_map_codec(normal)?;
++        drop(codec_profile);
+         let mesh = normal.map_codec.expect("admitted Map decoder").mesh();
+         let migration = normal.begin_receiving_release(mesh, clock, rule.lattice())?;
++        let gram_profile = migration_profile::Span::begin("constitution.gram_positive", None);
+         if !normal.carried_gram_positive(&normal.gram) {
+             return Err(HnnError::Unadmitted {
+                 reason: "the migrated full carried Gram remains positive definite",
+             });
+         }
++        drop(gram_profile);
+         next.commit = self.commit.checked_add(1).ok_or(HnnError::CountOverflow)?;
+         let mut counted = retained.clone();
+         counted.insert(locus);
++        let bits_profile = migration_profile::Span::begin("constitution.capacity", None);
+         let bits = next.bits_within(&counted);
++        drop(bits_profile);
+         if bits > self.budget {
+             return Err(HnnError::ConstitutionBudget {
+                 bits,
+--- a/crates/holonics/src/hnn/constitution/release/tests.rs
++++ b/crates/holonics/src/hnn/constitution/release/tests.rs
+@@ -399,3 +399,67 @@
+     .unwrap();
+     assert_eq!(opening.continued(&current).unwrap(), bounded);
+ }
++
++
++#[test]
++fn authentic_width_migration_keeps_exact_signed_parts_and_skips_fine_gram_carries() {
++    // Structural metadata from authentic8431 only; no saved values are copied.
++    // n is odd and d = (n*2^gap+1)*2^v, so gcd(n,d)=1 is constructive.
++    // This fixture must not spend the old wide GCD while constructing its input.
++    let started = std::time::Instant::now();
++    let mesh = Lattice::new(1246);
++    let gram_mesh = Lattice::new(7);
++    let clock = 8431;
++    let precision = gamma_length(clock + 1);
++    assert_eq!(precision, 27);
++    let fine = mesh.finer(precision).unwrap();
++    let mut law = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(4, 4).unwrap(), 0);
++    assert!(coarsening::start_native_map(&mut law, &BudgetedCarry::new(mesh, clock), &ChartRule::new(mesh, 16)).unwrap());
++    for i in 0..16usize {
++        let width = 1408032 + (1552424 - 1408032) * i / 15;
++        let nbits = width - if i == 0 { 1248 } else { 1247 };
++        let v = 1240 + i % 7;
++        let gap = width - nbits - v;
++        let n = (BigInt::one() << (nbits - 1)) + BigInt::one();
++        let d = ((&n << gap) + BigInt::one()) << v;
++        assert_eq!(n.bits(), nbits as u64);
++        assert_eq!(d.bits(), width as u64);
++        let signed = if i % 2 == 0 { n } else { -n };
++        law.map_carry.0.insert(i, Rat::new_raw(signed, d));
++        let exponent = 28 + (i / 4 + i % 4) % 7;
++        let numerator = (BigInt::one() << (exponent - 9)) + BigInt::one();
++        law.gram_carry.0.insert(i, Rat::new_raw(numerator, BigInt::one() << exponent));
++    }
++    let original_map = law.map.clone();
++    let original_gram = law.gram.clone();
++    let before = law.map_carry.clone();
++    let before_gram = law.gram_carry.clone();
++    let setup_ns = started.elapsed().as_nanos();
++    let migration_start = std::time::Instant::now();
++    let parts = law.begin_receiving_release(mesh, clock, gram_mesh).unwrap();
++    let migration_ns = migration_start.elapsed().as_nanos();
++    assert_eq!(law.map, original_map);
++    assert_eq!(law.gram, original_gram);
++    assert_eq!(law.gram_carry.0, before_gram.0);
++    assert_eq!(parts.len(), 16);
++    assert!(parts.iter().all(|(carrier, _, _)| *carrier == Carrier::Map));
++    let mut positive = 0;
++    let mut negative = 0;
++    for (_, i, e) in &parts {
++        let kept = law.map_carry.at(*i);
++        let old = before.at(*i);
++        let reconstructed = crate::ratio::add_canonical(&kept, e);
++        assert!(reconstructed.numer() == old.numer() && reconstructed.denom() == old.denom(), "the exact signed split reconstructs its original canonical operand");
++        assert!(dyadic_coordinate(&kept, fine.exponent()).is_some());
++        assert!((e.numer().abs() << fine.exponent() as usize) <= *e.denom());
++        positive += usize::from(e.is_positive());
++        negative += usize::from(e.is_negative());
++    }
++    assert!(positive > 0 && negative > 0);
++    let state = law.receiving_release().unwrap();
++    assert_eq!(state.map_bound().numer(), &BigInt::one());
++    assert_eq!(state.map_bound().denom(), &fine.scale());
++    assert!(state.gram_bound().is_zero());
++    assert!(state.release_budget().is_zero());
++    println!("migration_profile fixture=authentic_width_synthetic map_entries=16 gram_entries=16 map_denominator_bits_min=1408032 map_denominator_bits_max=1552424 map_mesh=1246 gram_mesh=7 fine_map=1273 fine_gram=34 map_parts={} gram_parts=0 positive_parts={positive} negative_parts={negative} setup_ns={setup_ns} migration_ns={migration_ns} whole_ns={}", parts.len(), started.elapsed().as_nanos());
++}
+--- a/crates/holonics/src/hnn/reference/map_release.rs
++++ b/crates/holonics/src/hnn/reference/map_release.rs
+@@ -103,20 +103,29 @@
+         resident: &mut Resident,
+         ring: usize,
+     ) -> Result<ReceivingReleaseDeclaration, HnnError> {
++        let admission_profile = crate::hnn::constitution::migration_profile::Span::begin("reference.current_admission", None);
+         resident.admit_exact_current()?;
++        drop(admission_profile);
+         if !resident.pending.is_empty() || !resident.staged.is_empty() {
+             return Err(HnnError::Unadmitted {
+                 reason: "a Map release declaration has no outstanding issued return",
+             });
+         }
++        let declaration_profile = crate::hnn::constitution::migration_profile::Span::begin("reference.native_declaration", None);
+         let (next, migration) = resident
+             .constitution
+             .with_receiving_map_release_reading(ring, &resident.retention())?;
++        drop(declaration_profile);
+         let release = next.receiving_map_release(ring)?.expect("declared bound");
++        let field_profile = crate::hnn::constitution::migration_profile::Span::begin("reference.field_admission", None);
+         resident.field.holarchy(&next)?;
++        drop(field_profile);
+         let mut charts = resident.charts.clone();
++        let chart_profile = crate::hnn::constitution::migration_profile::Span::begin("reference.chart_admission", None);
+         let operands =
+             Operands::at_cut_charted(&resident.field, &next, &resident.current, &mut charts)?;
++        drop(chart_profile);
++        let capacity_profile = crate::hnn::constitution::migration_profile::Span::begin("reference.capacity", None);
+         let bits = resident
+             .state_bits()
+             .checked_sub(resident.constitution.exact_bits())
+@@ -129,6 +138,7 @@
+                 reason: "a complete bounded Map current fits its declared controller capacity",
+             });
+         }
++        drop(capacity_profile);
+         let mut tally = resident.tally.clone();
+         tally.read(&operands.charts());
+         let reading = ReceivingReleaseDeclaration {

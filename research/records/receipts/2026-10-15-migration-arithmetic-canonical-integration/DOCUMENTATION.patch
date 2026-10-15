@@ -1,0 +1,65 @@
+--- a/research/records/2026-10-15_THE_RECEIVING_MAP_RELEASE_FOLLOWS_ITS_ACTUAL_PRIOR_AND_DECODER.md
++++ b/research/records/2026-10-15_THE_RECEIVING_MAP_RELEASE_FOLLOWS_ITS_ACTUAL_PRIOR_AND_DECODER.md
+@@ -37,6 +37,27 @@
+ separate from the subsequent half-fine release allowance. It is not labelled a
+ fictitious earlier gamma deposit.
+ 
++The later v53 attempt restored the authentic 8431 current but reached its fixed
++180-second guard before a migrated checkpoint existed. No new actual section
++or migration is graded from it. Source tracing found redundant arithmetic in
++the migration: `released_below` discarded the exact remainder already returned
++by `Lattice::div_rem`, reformed `r-kept`, and the Reference reformed that same
++difference again for its receipt. The corrected candidate reuses that canonical
++split result, adjusts the existing positive-edge clamp through `add_canonical`,
++and passes the signed parts once through the native declaration. It changes
++neither the retained point nor the error contract. For canonical `r=a/b`, the
++odd part of `b` is coprime to `a*2^L-q*b`; only powers of two can cancel, which
++is exactly the existing split's normalization law.
++
++The outward reading now uses
++`ceil(max_i |e_i|*2^L) = max_i ceil(|e_i|*2^L)` and divides by `2^L` once.
++Zero and one-unit cases are integer comparisons. It never needs to compare
++wide error denominators, and the returned bound is numerically identical.
++The independent old arithmetic oracle includes negative entries, odd wide
++denominators and the positive half-open clamp. Authentic operand-width/stage
++localization and matched native validation remain required before claiming
++that this removes the observed migration cost; no deadline is raised.
++
+ ## Fine split, actual prior and finer rebase
+ 
+ At positive native locus clock `m`, `k_m=gamma_length(m)` and the installed Map
+@@ -219,3 +240,34 @@
+ bounded migration remain runtime acceptance.
+ 
+ [Exact source and terminal receipts](receipts/2026-10-15-opening-identity-compatibility/README.md).
++
++
++## Single native migration split at the saved width
++
++[definition; native-checked correction] The receiving migration now consumes
++`Lattice::div_rem`'s exact signed residual once. For canonical a/b, the numerator
++of e=(a*2^L-q*b)/(b*2^L) is coprime to b's odd part, so only powers of two cancel.
++The existing positive-edge clamp adds its exact dyadic kept-coordinate change
++through `add_canonical`. The same parts pass to the Reference receipt; neither
++owner reconstructs old-minus-new with a general wide rational subtraction.
++Integer max-ceil gives exactly the former outward bound, including zero, signed,
++one-unit and general larger-error cases. Migration stays separate from the
++subsequent Kraft allowance. Mesh, clock, material, GramPD, chart, checksum,
++identity and resource admissions are unchanged.
++
++[native-checked diagnostic] Exact524-input source71f851aa, native arithmetic
++baseline19d19b03 plus payload-free observers and a constructive width fixture,
++passes25 focused controls and every required Gate component (workspace/alltargets,
++alltargets guard lints and77docs). At the authentic metadata's16-entry Map width,
++1408032..1552424 denominator bits, the synthetic migration returns16 exact signed
++Map parts, zero Gram parts and B=1/2^1273. Native migration time is68562663ns;
++whole fixture98794546ns, including observer and reconstruction cost. This is a
++development-libtest reading, not an authentic-state migration or speedup claim.
++The optimized instrumented CLI is built and handed off before packaging.
++
++The Gate controller stopped after passed lints exceeded their component
++projection; its incomplete receipt remains. Only the still-unrun77docs were then
++executed under their separately fixed33s guard. No completed work was replayed
++and no guard raised. The authentic saved current and failed180s transition stay
++under runtime custody, without payload reads or writes by this validator.
++[Exact source, whole timings and output](receipts/2026-10-15-single-split-migration-authentic-width/README.md).

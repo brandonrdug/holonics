@@ -1,0 +1,19 @@
+{
+  "base_git": "71cb3bfbed5d9a52c5b7553099ad9f602bac61b3",
+  "base_source_sha256": "d7e14cf91e8e7507013efaed2b9df00b87f9468094a91e2ab5a04ba9c2fd9183",
+  "native_source_sha256": "19d19b03f24cc6793dbb3a0162ec2caeabcafc76d5c88fb70ceaafc4e66ebdd9",
+  "source_sha256": "71f851aa0515d9b1095a0090a0e295a6e5df0defceea60a842d66e36ef898be3",
+  "inputs": 524,
+  "changed_paths": [
+    "crates/holonics/examples/athena_precision_stream.rs",
+    "crates/holonics/examples/athena_precision_stream/bounded_map.rs",
+    "crates/holonics/src/hnn/constitution.rs",
+    "crates/holonics/src/hnn/constitution/release.rs",
+    "crates/holonics/src/hnn/constitution/release/tests.rs",
+    "crates/holonics/src/hnn/reference/map_release.rs",
+    "crates/holonics/src/hnn/constitution/migration_profile.rs"
+  ],
+  "instrumentation": "opt-in HOLONICS_MIGRATION_PROFILE=1; begin/end scope readings + index/widths only; exact reconstruction uses add_canonical and never logs operands",
+  "authentic_width": "Constructively canonical synthetic16 odd-denominator carries match metadata range; original state not opened",
+  "runtime_only_owner": "task01a130a8-d83c-71fe-a42d-2c4e570f502c"
+}

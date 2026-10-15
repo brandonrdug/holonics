@@ -1,0 +1,23 @@
+{
+  "source_sha256": "71f851aa0515d9b1095a0090a0e295a6e5df0defceea60a842d66e36ef898be3",
+  "phase_result": {
+    "phase": "authentic_width",
+    "command": [
+      "<canonical>/.local/cuda-response-13dca/coherent-union/candidate-v2/target/debug/deps/holonics-8e112ef085be1452",
+      "authentic_width_migration_keeps_exact_signed_parts_and_skips_fine_gram_carries",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "exit": 0,
+    "wall_ns": 103543830,
+    "peak_child_KiB": 32548,
+    "passed": [
+      1
+    ],
+    "log_sha256": "7348bc8d95818150ba35edac30c6ad7bc70fe0b85ed3a73a3d301905abb3eb66"
+  },
+  "output": [
+    "migration_profile fixture=authentic_width_synthetic map_entries=16 gram_entries=16 map_denominator_bits_min=1408032 map_denominator_bits_max=1552424 map_mesh=1246 gram_mesh=7 fine_map=1273 fine_gram=34 map_parts=16 gram_parts=0 positive_parts=15 negative_parts=1 setup_ns=4302968 migration_ns=68562663 whole_ns=98794546"
+  ],
+  "fixture": "Constructively canonical synthetic authenticated-width metadata only; not actual8431 migration"
+}

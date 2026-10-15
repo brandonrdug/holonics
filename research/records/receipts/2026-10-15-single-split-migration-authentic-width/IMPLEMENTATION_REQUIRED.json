@@ -1,0 +1,60 @@
+{
+  "status": "FOCUSED25_AUTHENTIC_WIDTH_OPTIMIZED_AND_REQUIRED_GATE_COMPONENTS_PASS",
+  "source": "<frozen-source>",
+  "source_manifest": {
+    "path": "<validator>/SOURCE.json",
+    "sha256": "71f851aa0515d9b1095a0090a0e295a6e5df0defceea60a842d66e36ef898be3"
+  },
+  "binary": {
+    "path": "<validator>/binaries/athena_precision_stream",
+    "sha256": "c5eaa5c922e9fc04a2ec8008d90f52a69c337037a79c82587ff06eb72d444525",
+    "bytes": 11086456
+  },
+  "acceptance_bindings": [
+    {
+      "path": "<validator>/ACCEPTANCE.json",
+      "sha256": "477212f05a510e58981743a43b07046e39087a8dcc6d94e11a1e10c63bdb2c03"
+    }
+  ],
+  "receiver_tolerance": "1/16",
+  "arithmetic": "same native host arithmetic; no GPU or primary run",
+  "adoption_args": [
+    "--bounded-map",
+    "RING",
+    "--adopt-bounded-map"
+  ],
+  "subsequent_continuation_args": [
+    "--bounded-map",
+    "RING"
+  ],
+  "migration": "Migration-only command: no newrequest/actualcells; native declaration once -> complete samecursor/source/output atomic capture -> return. Repeated adoption refuses. Next command resumes capturedbound.",
+  "measurements": {
+    "bounded_map_migration_capture": "bounded_map_migration_capture",
+    "bounded_map_migration_only": "bounded_map_migration_only",
+    "bounded_map_state": "bounded_map_state",
+    "bounded_map_station": "bounded_map_station",
+    "bounded_map_prefix": "bounded_map_prefix",
+    "bounded_map_release": "bounded_map_release",
+    "situated_release_sealed": "situated_release_sealed",
+    "situated_return": "situated_return",
+    "situated_progress": "situated_progress"
+  },
+  "qualifications": [
+    "Runtime ingress prefix ACK is separate from durable ingress recovery",
+    "Bounded reference family remains separate from executed Wx/actual scores",
+    "Focused25, optimized CLI and required Gate components check/alltargets lints/77docs passed on same524-source71f851",
+    "Original115s Gate attempt remains incomplete at correct forecast stop; only unrun77docs completed in separate33s partition",
+    "Synthetic-width cost output is development libtest evidence, not the actual8431 model, whole migration or measured speedup",
+    "Run HOLONICS_MIGRATION_PROFILE=1 for ONE runtime-owned instrumented migration; operation spans inclusive/nested, not summable; end outcome=scope_exit is not success",
+    "No original checkpoint rewrite/restamp/reseed/restart, duplicate actual run or GPU action by validator"
+  ],
+  "instrumentation": {
+    "environment": {
+      "HOLONICS_MIGRATION_PROFILE": "1"
+    },
+    "output_prefix": "migration_operation",
+    "fields": "stage,event,index,elapsed_ns,role,numerator_bits,denominator_bits; no operand payload",
+    "scope_exit_is_not_success": true,
+    "actual_equation_check": "kept+signed_release reconstructs original canonical numerator/denominator through add_canonical; no generic old-kept"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "source_sha256": "71f851aa0515d9b1095a0090a0e295a6e5df0defceea60a842d66e36ef898be3",
+  "projection_ns": 171694887077,
+  "fixed_guard_seconds": 172,
+  "build_projection_ns": 102779224490,
+  "small_controls_projection_ns": 8915662587,
+  "new_authentic_width_development_guard_ns": 60000000000,
+  "basis": "Two measured library compiler materializations at51389612245ns each cover libtest+normal-library/example; prior larger41 direct controls8915662587ns; one unmeasured authentic-width cost read has fixed60s development partition. No actual8431 replay.",
+  "reservation_bytes": 4294967296,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "cargo_jobs": 1,
+  "rayon_threads": 4,
+  "scope": "Compile/test only: native small mathematical controls, authenticated-width synthetic carry, native cold/capture/foreign and CLI migration/atomic controls. Optimized build/Gate are separate remaining work."
+}

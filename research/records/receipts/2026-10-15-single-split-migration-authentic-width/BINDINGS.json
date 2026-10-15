@@ -1,0 +1,19 @@
+{
+  "source_sha256": "71f851aa0515d9b1095a0090a0e295a6e5df0defceea60a842d66e36ef898be3",
+  "native_arithmetic_sha256": "19d19b03f24cc6793dbb3a0162ec2caeabcafc76d5c88fb70ceaafc4e66ebdd9",
+  "profile_and_width_patch_sha256": "f6685d5368402ad91d116d3717310c0d47ad971dbc68483b3b59814ca9e3b764",
+  "raw_focused_result_sha256": "3531785db4f9836fece85f352baf069717811752f50d592a9dc308d68bdfd400",
+  "raw_optimized_result_sha256": "25e79b59a24b63a8aa4c719f1f549ba9a0ca4d48cd287757bb112c173beca515",
+  "raw_first_width_outcome_sha256": "26714aae72d41e677e6b361d4205d0817425c5f0a55b1fb866900be399319b90",
+  "metadata_sha256": "e0d4704b6c8e7d4364a1fb1dec373039a1495a38786310c59209249af01f1eb1",
+  "archive_sha256": "b44055c9da4a48ac05544b0941008ad9aa1d8438a4916304324e54b117364b52",
+  "binary": {
+    "sha256": "c5eaa5c922e9fc04a2ec8008d90f52a69c337037a79c82587ff06eb72d444525",
+    "bytes": 11086456
+  },
+  "policy": "Private path prefixes redacted in published text receipts; raw local hashes bind originals. No saved payload, corpus, executable or private traffic published. Native arithmetic baseline and instrumentation/test overlay remain separately bound.",
+  "raw_acceptance_sha256": "477212f05a510e58981743a43b07046e39087a8dcc6d94e11a1e10c63bdb2c03",
+  "raw_descriptor_sha256": "4e8026bd45224d3acb8258071ac96bcf7245c2ebbf771e3e2e18bbc98ecb2fe6",
+  "raw_Gate_partial_sha256": "00a3a7f453e9c3d928dd7b78937bbe28810d4e7ce6798080ffa54b3fce8d438c",
+  "raw_remaining_docs_sha256": "b0a2ceab9e3425cb065e4b699038e06c1a8924ebb57e99070a2ffc9764106ab3"
+}

@@ -1,0 +1,6 @@
+{
+  "crates/holonics/src/hnn/constitution.rs": "2359a89575d5ee30beb106fd7c263ca5d2a0826e5c1900bbfb684edda7fc1eba",
+  "crates/holonics/src/hnn/constitution/release.rs": "790bed17f6ae02ff5230337bfeb93fd0cd230383ce675732a7ecf03ccaff532f",
+  "crates/holonics/src/hnn/constitution/release/tests.rs": "30926a0f1e74f2471d46ac1f5e5bdd62c1af96c7753948f049790c40afcd6e76",
+  "crates/holonics/src/hnn/reference/map_release.rs": "d981a52284fb726f43bdfb051c0ac49d6ea4742a0c5aab6bfa2216089ac03a62"
+}

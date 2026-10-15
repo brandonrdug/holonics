@@ -39,6 +39,8 @@ mod atomic_checkpoint;
 mod situated_receipts;
 #[path = "athena_precision_stream/bounded_map.rs"]
 mod bounded_map;
+#[path = "../src/hnn/constitution/migration_profile.rs"]
+mod migration_profile;
 
 fn report_mode_birth(unit: usize, birth: &ModeBirthOutcome) {
     match birth {
@@ -434,6 +436,7 @@ fn load_boundary(
     adopt_situated: bool,
     adopt_bounded: bool,
 ) -> Result<BoundaryCheckpoint, Box<dyn std::error::Error>> {
+    let _profile = migration_profile::Span::begin("restore.load_decode", None);
     let text = fs::read_to_string(path)?;
     let (header, native) = text
         .split_once("NATIVE_STATE\n")
@@ -542,7 +545,10 @@ fn load_boundary(
         decoded,
         residue,
         fragments,
-        state: NativeCheckpoint::from_text(native)?,
+        state: {
+            let _profile = migration_profile::Span::begin("restore.native_decode", None);
+            NativeCheckpoint::from_text(native)?
+        },
     })
 }
 
@@ -887,11 +893,13 @@ pub fn run_with_arithmetic_and_ack(
     let mut resumed = resume_path
         .map(|path| load_boundary(path, &binding, withhold, adopt_local, adopt_situated, adopt_bounded))
         .transpose()?;
+    let mount_profile = migration_profile::Span::begin("restore.native_mount", None);
     let mut resident = if let Some(saved) = &resumed {
         saved.state.mount(&reference, &field, theta)?
     } else {
         reference.mount_with(&field, &Current::at_rest(&field), theta)?
     };
+    drop(mount_profile);
     println!("lifecycle event=resident_mounted restored={} commit={} declaration_rings={} alphabet={} station_aperture={}",
         resume_path.is_some(), resident.constitution().commit(), field.rings().len(), field.alphabet(), phases.aperture());
     let phases = resident

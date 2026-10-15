@@ -1,0 +1,221 @@
+
+running 1 test
+test hnn::constitution::release::tests::authentic_width_migration_keeps_exact_signed_parts_and_skips_fine_gram_carries ... migration_operation stage=release.map_split event=begin index=None
+migration_operation stage=carry.entry event=begin index=Some(0)
+migration_operation stage=carry.entry event=width index=0 role=before numerator_bits=1406784 denominator_bits=1408032
+migration_operation stage=carry.fine_div_rem event=begin index=Some(0)
+migration_operation stage=carry.fine_div_rem event=end index=Some(0) elapsed_ns=1934343 outcome=scope_exit
+migration_operation stage=carry.exact_reconstruction event=begin index=Some(0)
+migration_operation stage=carry.entry event=width index=0 role=kept numerator_bits=1 denominator_bits=1249
+migration_operation stage=carry.entry event=width index=0 role=signed_release numerator_bits=1 denominator_bits=1408040
+migration_operation stage=carry.exact_reconstruction event=end index=Some(0) elapsed_ns=1588946 outcome=scope_exit
+migration_operation stage=carry.entry event=end index=Some(0) elapsed_ns=3624177 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(1)
+migration_operation stage=carry.entry event=width index=1 role=before numerator_bits=1416411 denominator_bits=1417658
+migration_operation stage=carry.fine_div_rem event=begin index=Some(1)
+migration_operation stage=carry.fine_div_rem event=end index=Some(1) elapsed_ns=1739908 outcome=scope_exit
+migration_operation stage=carry.exact_reconstruction event=begin index=Some(1)
+migration_operation stage=carry.entry event=width index=1 role=kept numerator_bits=1 denominator_bits=1248
+migration_operation stage=carry.entry event=width index=1 role=signed_release numerator_bits=1 denominator_bits=1417664
+migration_operation stage=carry.exact_reconstruction event=end index=Some(1) elapsed_ns=1771858 outcome=scope_exit
+migration_operation stage=carry.entry event=end index=Some(1) elapsed_ns=3598709 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(2)
+migration_operation stage=carry.entry event=width index=2 role=before numerator_bits=1426037 denominator_bits=1427284
+migration_operation stage=carry.fine_div_rem event=begin index=Some(2)
+migration_operation stage=carry.fine_div_rem event=end index=Some(2) elapsed_ns=1719170 outcome=scope_exit
+migration_operation stage=carry.positive_clamp event=begin index=Some(2)
+migration_operation stage=carry.positive_clamp event=end index=Some(2) elapsed_ns=1588044 outcome=scope_exit
+migration_operation stage=carry.exact_reconstruction event=begin index=Some(2)
+migration_operation stage=carry.entry event=width index=2 role=kept numerator_bits=26 denominator_bits=1274
+migration_operation stage=carry.entry event=width index=2 role=signed_release numerator_bits=1426041 denominator_bits=1427315
+migration_operation stage=carry.exact_reconstruction event=end index=Some(2) elapsed_ns=1630534 outcome=scope_exit
+migration_operation stage=carry.entry event=end index=Some(2) elapsed_ns=5056479 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(3)
+migration_operation stage=carry.entry event=width index=3 role=before numerator_bits=1435663 denominator_bits=1436910
+migration_operation stage=carry.fine_div_rem event=begin index=Some(3)
+migration_operation stage=carry.fine_div_rem event=end index=Some(3) elapsed_ns=1679495 outcome=scope_exit
+migration_operation stage=carry.exact_reconstruction event=begin index=Some(3)
+migration_operation stage=carry.entry event=width index=3 role=kept numerator_bits=1 denominator_bits=1248
+migration_operation stage=carry.entry event=width index=3 role=signed_release numerator_bits=1 denominator_bits=1436914
+migration_operation stage=carry.exact_reconstruction event=end index=Some(3) elapsed_ns=1706656 outcome=scope_exit
+migration_operation stage=carry.entry event=end index=Some(3) elapsed_ns=3471551 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(4)
+migration_operation stage=carry.entry event=width index=4 role=before numerator_bits=1445289 denominator_bits=1446536
+migration_operation stage=carry.fine_div_rem event=begin index=Some(4)
+migration_operation stage=carry.fine_div_rem event=end index=Some(4) elapsed_ns=1698901 outcome=scope_exit
+migration_operation stage=carry.positive_clamp event=begin index=Some(4)
+migration_operation stage=carry.positive_clamp event=end index=Some(4) elapsed_ns=1604565 outcome=scope_exit
+migration_operation stage=carry.exact_reconstruction event=begin index=Some(4)
+migration_operation stage=carry.entry event=width index=4 role=kept numerator_bits=26 denominator_bits=1274
+migration_operation stage=carry.entry event=width index=4 role=signed_release numerator_bits=1445291 denominator_bits=1446565
+migration_operation stage=carry.exact_reconstruction event=end index=Some(4) elapsed_ns=1745979 outcome=scope_exit
+migration_operation stage=carry.entry event=end index=Some(4) elapsed_ns=5183918 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(5)
+migration_operation stage=carry.entry event=width index=5 role=before numerator_bits=1454915 denominator_bits=1456162
+migration_operation stage=carry.fine_div_rem event=begin index=Some(5)
+migration_operation stage=carry.fine_div_rem event=end index=Some(5) elapsed_ns=1740609 outcome=scope_exit
+migration_operation stage=carry.exact_reconstruction event=begin index=Some(5)
+migration_operation stage=carry.entry event=width index=5 role=kept numerator_bits=1 denominator_bits=1248
+migration_operation stage=carry.entry event=width index=5 role=signed_release numerator_bits=1 denominator_bits=1456164
+migration_operation stage=carry.exact_reconstruction event=end index=Some(5) elapsed_ns=1671340 outcome=scope_exit
+migration_operation stage=carry.entry event=end index=Some(5) elapsed_ns=3499052 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(6)
+migration_operation stage=carry.entry event=width index=6 role=before numerator_bits=1464541 denominator_bits=1465788
+migration_operation stage=carry.fine_div_rem event=begin index=Some(6)
+migration_operation stage=carry.fine_div_rem event=end index=Some(6) elapsed_ns=1742162 outcome=scope_exit
+migration_operation stage=carry.positive_clamp event=begin index=Some(6)
+migration_operation stage=carry.positive_clamp event=end index=Some(6) elapsed_ns=1723407 outcome=scope_exit
+migration_operation stage=carry.exact_reconstruction event=begin index=Some(6)
+migration_operation stage=carry.entry event=width index=6 role=kept numerator_bits=26 denominator_bits=1274
+migration_operation stage=carry.entry event=width index=6 role=signed_release numerator_bits=1464541 denominator_bits=1465815
+migration_operation stage=carry.exact_reconstruction event=end index=Some(6) elapsed_ns=1659929 outcome=scope_exit
+migration_operation stage=carry.entry event=end index=Some(6) elapsed_ns=5247457 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(7)
+migration_operation stage=carry.entry event=width index=7 role=before numerator_bits=1474167 denominator_bits=1475414
+migration_operation stage=carry.fine_div_rem event=begin index=Some(7)
+migration_operation stage=carry.fine_div_rem event=end index=Some(7) elapsed_ns=1788559 outcome=scope_exit
+migration_operation stage=carry.exact_reconstruction event=begin index=Some(7)
+migration_operation stage=carry.entry event=width index=7 role=kept numerator_bits=1 denominator_bits=1248
+migration_operation stage=carry.entry event=width index=7 role=signed_release numerator_bits=1 denominator_bits=1475421
+migration_operation stage=carry.exact_reconstruction event=end index=Some(7) elapsed_ns=1692129 outcome=scope_exit
+migration_operation stage=carry.entry event=end index=Some(7) elapsed_ns=3568844 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(8)
+migration_operation stage=carry.entry event=width index=8 role=before numerator_bits=1483794 denominator_bits=1485041
+migration_operation stage=carry.fine_div_rem event=begin index=Some(8)
+migration_operation stage=carry.fine_div_rem event=end index=Some(8) elapsed_ns=1620966 outcome=scope_exit
+migration_operation stage=carry.positive_clamp event=begin index=Some(8)
+migration_operation stage=carry.positive_clamp event=end index=Some(8) elapsed_ns=1668875 outcome=scope_exit
+migration_operation stage=carry.exact_reconstruction event=begin index=Some(8)
+migration_operation stage=carry.entry event=width index=8 role=kept numerator_bits=26 denominator_bits=1274
+migration_operation stage=carry.entry event=width index=8 role=signed_release numerator_bits=1483799 denominator_bits=1485073
+migration_operation stage=carry.exact_reconstruction event=end index=Some(8) elapsed_ns=1694483 outcome=scope_exit
+migration_operation stage=carry.entry event=end index=Some(8) elapsed_ns=5112654 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(9)
+migration_operation stage=carry.entry event=width index=9 role=before numerator_bits=1493420 denominator_bits=1494667
+migration_operation stage=carry.fine_div_rem event=begin index=Some(9)
+migration_operation stage=carry.fine_div_rem event=end index=Some(9) elapsed_ns=1656272 outcome=scope_exit
+migration_operation stage=carry.exact_reconstruction event=begin index=Some(9)
+migration_operation stage=carry.entry event=width index=9 role=kept numerator_bits=1 denominator_bits=1248
+migration_operation stage=carry.entry event=width index=9 role=signed_release numerator_bits=1 denominator_bits=1494672
+migration_operation stage=carry.exact_reconstruction event=end index=Some(9) elapsed_ns=1720703 outcome=scope_exit
+migration_operation stage=carry.entry event=end index=Some(9) elapsed_ns=3464989 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(10)
+migration_operation stage=carry.entry event=width index=10 role=before numerator_bits=1503046 denominator_bits=1504293
+migration_operation stage=carry.fine_div_rem event=begin index=Some(10)
+migration_operation stage=carry.fine_div_rem event=end index=Some(10) elapsed_ns=1451939 outcome=scope_exit
+migration_operation stage=carry.positive_clamp event=begin index=Some(10)
+migration_operation stage=carry.positive_clamp event=end index=Some(10) elapsed_ns=1559821 outcome=scope_exit
+migration_operation stage=carry.exact_reconstruction event=begin index=Some(10)
+migration_operation stage=carry.entry event=width index=10 role=kept numerator_bits=26 denominator_bits=1274
+migration_operation stage=carry.entry event=width index=10 role=signed_release numerator_bits=1503049 denominator_bits=1504323
+migration_operation stage=carry.exact_reconstruction event=end index=Some(10) elapsed_ns=1727364 outcome=scope_exit
+migration_operation stage=carry.entry event=end index=Some(10) elapsed_ns=4860092 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(11)
+migration_operation stage=carry.entry event=width index=11 role=before numerator_bits=1512672 denominator_bits=1513919
+migration_operation stage=carry.fine_div_rem event=begin index=Some(11)
+migration_operation stage=carry.fine_div_rem event=end index=Some(11) elapsed_ns=1353144 outcome=scope_exit
+migration_operation stage=carry.exact_reconstruction event=begin index=Some(11)
+migration_operation stage=carry.entry event=width index=11 role=kept numerator_bits=1 denominator_bits=1248
+migration_operation stage=carry.entry event=width index=11 role=signed_release numerator_bits=1 denominator_bits=1513922
+migration_operation stage=carry.exact_reconstruction event=end index=Some(11) elapsed_ns=1684104 outcome=scope_exit
+migration_operation stage=carry.entry event=end index=Some(11) elapsed_ns=3126355 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(12)
+migration_operation stage=carry.entry event=width index=12 role=before numerator_bits=1522298 denominator_bits=1523545
+migration_operation stage=carry.fine_div_rem event=begin index=Some(12)
+migration_operation stage=carry.fine_div_rem event=end index=Some(12) elapsed_ns=1588665 outcome=scope_exit
+migration_operation stage=carry.positive_clamp event=begin index=Some(12)
+migration_operation stage=carry.positive_clamp event=end index=Some(12) elapsed_ns=1600036 outcome=scope_exit
+migration_operation stage=carry.exact_reconstruction event=begin index=Some(12)
+migration_operation stage=carry.entry event=width index=12 role=kept numerator_bits=26 denominator_bits=1274
+migration_operation stage=carry.entry event=width index=12 role=signed_release numerator_bits=1522299 denominator_bits=1523573
+migration_operation stage=carry.exact_reconstruction event=end index=Some(12) elapsed_ns=1687340 outcome=scope_exit
+migration_operation stage=carry.entry event=end index=Some(12) elapsed_ns=5014761 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(13)
+migration_operation stage=carry.entry event=width index=13 role=before numerator_bits=1531924 denominator_bits=1533171
+migration_operation stage=carry.fine_div_rem event=begin index=Some(13)
+migration_operation stage=carry.fine_div_rem event=end index=Some(13) elapsed_ns=1620325 outcome=scope_exit
+migration_operation stage=carry.exact_reconstruction event=begin index=Some(13)
+migration_operation stage=carry.entry event=width index=13 role=kept numerator_bits=1 denominator_bits=1248
+migration_operation stage=carry.entry event=width index=13 role=signed_release numerator_bits=1 denominator_bits=1533172
+migration_operation stage=carry.exact_reconstruction event=end index=Some(13) elapsed_ns=1723768 outcome=scope_exit
+migration_operation stage=carry.entry event=end index=Some(13) elapsed_ns=3431166 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(14)
+migration_operation stage=carry.entry event=width index=14 role=before numerator_bits=1541550 denominator_bits=1542797
+migration_operation stage=carry.fine_div_rem event=begin index=Some(14)
+migration_operation stage=carry.fine_div_rem event=end index=Some(14) elapsed_ns=1641053 outcome=scope_exit
+migration_operation stage=carry.positive_clamp event=begin index=Some(14)
+migration_operation stage=carry.positive_clamp event=end index=Some(14) elapsed_ns=1659819 outcome=scope_exit
+migration_operation stage=carry.exact_reconstruction event=begin index=Some(14)
+migration_operation stage=carry.entry event=width index=14 role=kept numerator_bits=26 denominator_bits=1274
+migration_operation stage=carry.entry event=width index=14 role=signed_release numerator_bits=1541556 denominator_bits=1542830
+migration_operation stage=carry.exact_reconstruction event=end index=Some(14) elapsed_ns=1810411 outcome=scope_exit
+migration_operation stage=carry.entry event=end index=Some(14) elapsed_ns=5232579 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(15)
+migration_operation stage=carry.entry event=width index=15 role=before numerator_bits=1551177 denominator_bits=1552424
+migration_operation stage=carry.fine_div_rem event=begin index=Some(15)
+migration_operation stage=carry.fine_div_rem event=end index=Some(15) elapsed_ns=1586351 outcome=scope_exit
+migration_operation stage=carry.exact_reconstruction event=begin index=Some(15)
+migration_operation stage=carry.entry event=width index=15 role=kept numerator_bits=1 denominator_bits=1248
+migration_operation stage=carry.entry event=width index=15 role=signed_release numerator_bits=1 denominator_bits=1552430
+migration_operation stage=carry.exact_reconstruction event=end index=Some(15) elapsed_ns=1699623 outcome=scope_exit
+migration_operation stage=carry.entry event=end index=Some(15) elapsed_ns=3372405 outcome=scope_exit
+migration_operation stage=release.map_split event=end index=None elapsed_ns=67419342 outcome=scope_exit
+migration_operation stage=release.gram_split event=begin index=None
+migration_operation stage=carry.entry event=begin index=Some(0)
+migration_operation stage=carry.entry event=width index=0 role=before numerator_bits=20 denominator_bits=29
+migration_operation stage=carry.entry event=end index=Some(0) elapsed_ns=20077 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(1)
+migration_operation stage=carry.entry event=width index=1 role=before numerator_bits=21 denominator_bits=30
+migration_operation stage=carry.entry event=end index=Some(1) elapsed_ns=30828 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(2)
+migration_operation stage=carry.entry event=width index=2 role=before numerator_bits=22 denominator_bits=31
+migration_operation stage=carry.entry event=end index=Some(2) elapsed_ns=19567 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(3)
+migration_operation stage=carry.entry event=width index=3 role=before numerator_bits=23 denominator_bits=32
+migration_operation stage=carry.entry event=end index=Some(3) elapsed_ns=19476 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(4)
+migration_operation stage=carry.entry event=width index=4 role=before numerator_bits=21 denominator_bits=30
+migration_operation stage=carry.entry event=end index=Some(4) elapsed_ns=19436 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(5)
+migration_operation stage=carry.entry event=width index=5 role=before numerator_bits=22 denominator_bits=31
+migration_operation stage=carry.entry event=end index=Some(5) elapsed_ns=19346 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(6)
+migration_operation stage=carry.entry event=width index=6 role=before numerator_bits=23 denominator_bits=32
+migration_operation stage=carry.entry event=end index=Some(6) elapsed_ns=19416 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(7)
+migration_operation stage=carry.entry event=width index=7 role=before numerator_bits=24 denominator_bits=33
+migration_operation stage=carry.entry event=end index=Some(7) elapsed_ns=19716 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(8)
+migration_operation stage=carry.entry event=width index=8 role=before numerator_bits=22 denominator_bits=31
+migration_operation stage=carry.entry event=end index=Some(8) elapsed_ns=19447 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(9)
+migration_operation stage=carry.entry event=width index=9 role=before numerator_bits=23 denominator_bits=32
+migration_operation stage=carry.entry event=end index=Some(9) elapsed_ns=19496 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(10)
+migration_operation stage=carry.entry event=width index=10 role=before numerator_bits=24 denominator_bits=33
+migration_operation stage=carry.entry event=end index=Some(10) elapsed_ns=19446 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(11)
+migration_operation stage=carry.entry event=width index=11 role=before numerator_bits=25 denominator_bits=34
+migration_operation stage=carry.entry event=end index=Some(11) elapsed_ns=20468 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(12)
+migration_operation stage=carry.entry event=width index=12 role=before numerator_bits=23 denominator_bits=32
+migration_operation stage=carry.entry event=end index=Some(12) elapsed_ns=19566 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(13)
+migration_operation stage=carry.entry event=width index=13 role=before numerator_bits=24 denominator_bits=33
+migration_operation stage=carry.entry event=end index=Some(13) elapsed_ns=19526 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(14)
+migration_operation stage=carry.entry event=width index=14 role=before numerator_bits=25 denominator_bits=34
+migration_operation stage=carry.entry event=end index=Some(14) elapsed_ns=19497 outcome=scope_exit
+migration_operation stage=carry.entry event=begin index=Some(15)
+migration_operation stage=carry.entry event=width index=15 role=before numerator_bits=26 denominator_bits=35
+migration_operation stage=carry.entry event=end index=Some(15) elapsed_ns=19596 outcome=scope_exit
+migration_operation stage=release.gram_split event=end index=None elapsed_ns=851435 outcome=scope_exit
+migration_operation stage=release.outward_bound event=begin index=None
+migration_operation stage=release.outward_bound event=end index=None elapsed_ns=110356 outcome=scope_exit
+migration_operation stage=release.outward_bound event=begin index=None
+migration_operation stage=release.outward_bound event=end index=None elapsed_ns=1162 outcome=scope_exit
+migration_profile fixture=authentic_width_synthetic map_entries=16 gram_entries=16 map_denominator_bits_min=1408032 map_denominator_bits_max=1552424 map_mesh=1246 gram_mesh=7 fine_map=1273 fine_gram=34 map_parts=16 gram_parts=0 positive_parts=15 negative_parts=1 setup_ns=4302968 migration_ns=68562663 whole_ns=98794546
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1661 filtered out; finished in 0.10s
+

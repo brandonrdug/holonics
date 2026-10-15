@@ -1,0 +1,5 @@
+  File "<validator>/BUILD_OPTIMIZED.py", line 21
+    sys.exit(0 if result['complete']else1)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: expected 'else' after 'if' expression
+{"complete": true, "exit": 0, "source_sha256": "71f851aa0515d9b1095a0090a0e295a6e5df0defceea60a842d66e36ef898be3", "source_changed": [], "binary": {"path": "<validator>/binaries/athena_precision_stream", "sha256": "c5eaa5c922e9fc04a2ec8008d90f52a69c337037a79c82587ff06eb72d444525", "bytes": 11086456}, "wall_ns": 119805449635, "projection_ns": 127214882336, "fixed_guard_seconds": 128, "peak_child_KiB": 1847424, "log_sha256": "351c2bde20e016e04c3f85f709b58cf8780eb4e80e426de3177e80316cf3a22d", "model_or_actual8431_run": false}

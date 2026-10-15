@@ -1,0 +1,13 @@
+{
+  "outcome": "accepted source/evidence association; no runtime discrepancy found",
+  "native_arithmetic_source_sha256": "19d19b03f24cc6793dbb3a0162ec2caeabcafc76d5c88fb70ceaafc4e66ebdd9",
+  "reviewed_native_scope": "Four-path signed residual reuse, exact positive-edge clamp correction through add_canonical, integer max-ceil outward bound and exactly-once transient receipt consumption",
+  "review_basis": "Independent arithmetic source acceptance read, with exact four native hashes verified. Native proposal plus released profile/width patch reconstructs all seven tested source blobs.",
+  "signed_split": "Lattice div_rem keeps the existing floor(r/h+1/2) negative convention. Coprimality to the odd denominator leaves only power-of-two cancellation, matching the old canonical signed r-kept.",
+  "positive_clamp": "Changing q to edge-1 adds (q-edge+1)h to signed release; the same exact value is composed by add_canonical.",
+  "outward_bound": "max_i ceil(abs(e_i)*2^L) / 2^L equals the prior ceil(max_i abs(e_i)*2^L) / 2^L, including zero and general larger-error cases.",
+  "single_consumption": "Native begin computes each Map/Gram split and bound once and returns the same signed parts to Reference. No separate dense old-minus-new reconstruction remains.",
+  "diagnostic_overlay": "Opt-in payload-free stage/index/width/elapsed readings and an exact reconstruction check plus constructive authentic-width cfg(test) fixture. End scope_exit is not operation success; nested spans are not additive.",
+  "scope_limit": "Exact tested seven-path diagnostic composition is integrated; no claim that an uncompiled stripped native-four or later drive-admission union shares this Gate result.",
+  "integrator_builds_or_private_payload_reads": 0
+}

@@ -1,0 +1,111 @@
+{
+  "checkpoint_sha256": "607eaa2c3ec3efa3ed8879e5fef5c9c6bffc30394bb28eea08fb1f6d0eeebf1d",
+  "checkpoint_bytes": 15295321,
+  "scope": "authenticated boundary 8431, receiving ring 1; structural metadata only",
+  "method": "exact decimal prefix integer bounds for bit lengths; exact suffix valuation; no Rat reconstruction or normalization",
+  "shape": [
+    4,
+    4
+  ],
+  "families": {
+    "map": {
+      "count": 16,
+      "nonzero_count": 16,
+      "numerator_bits_min_max": [
+        615,
+        625
+      ],
+      "denominator_bits_min_max": [
+        1241,
+        1247
+      ],
+      "denominator_v2_min_max": [
+        1240,
+        1246
+      ],
+      "all_denominators_power_of_two": true,
+      "power_of_two_denominator_count": 16
+    },
+    "gram": {
+      "count": 16,
+      "nonzero_count": 16,
+      "numerator_bits_min_max": [
+        1279,
+        1287
+      ],
+      "denominator_bits_min_max": [
+        5,
+        8
+      ],
+      "denominator_v2_min_max": [
+        4,
+        7
+      ],
+      "all_denominators_power_of_two": true,
+      "power_of_two_denominator_count": 16
+    },
+    "map-carry": {
+      "count": 16,
+      "nonzero_count": 16,
+      "numerator_bits_min_max": [
+        1406784,
+        1551177
+      ],
+      "denominator_bits_min_max": [
+        1408032,
+        1552424
+      ],
+      "denominator_v2_min_max": [
+        1240,
+        1246
+      ],
+      "all_denominators_power_of_two": false,
+      "power_of_two_denominator_count": 0
+    },
+    "gram-carry": {
+      "count": 16,
+      "nonzero_count": 16,
+      "numerator_bits_min_max": [
+        20,
+        26
+      ],
+      "denominator_bits_min_max": [
+        29,
+        35
+      ],
+      "denominator_v2_min_max": [
+        28,
+        34
+      ],
+      "all_denominators_power_of_two": true,
+      "power_of_two_denominator_count": 16
+    }
+  },
+  "receiving_carry_owner": "receiving NormalLaw map-carry and gram-carry; no duplicate receiving entries in outer carries",
+  "saved_map_codec": {
+    "grain": 16,
+    "rows": 4,
+    "columns": 4,
+    "mesh_exponent": 1246
+  },
+  "saved_receiving_release_present": false,
+  "declared_locus_mesh_exponent": 7,
+  "actual_map_mesh_exponent": 1246,
+  "actual_gram_mesh_exponent": 7,
+  "actual_locus_clock": 8431,
+  "next_clock": 8432,
+  "next_gamma_length": 27,
+  "prospective_map_migration_fine_exponent": 1273,
+  "prospective_gram_migration_fine_exponent": 34,
+  "chart_exponent": 1291,
+  "last_completed_native_stage": "lifecycle event=resident_mounted",
+  "migration_resource_result": {
+    "exit": 124,
+    "whole_command_wall_ns": 180004023350,
+    "phase_time_attribution_available": false,
+    "migration_capture": false,
+    "next_8432_started": false
+  },
+  "cli_migration_use": "count and (Carrier,index,numerator bits,denominator bits) telemetry only; exact signed vector remains the library API reading",
+  "metadata_read_wall_ns": 516669696
+}
