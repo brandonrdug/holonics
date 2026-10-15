@@ -1,0 +1,268 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling syn v3.0.3
+   Compiling thiserror v2.0.19
+   Compiling thiserror-impl v2.0.19
+   Compiling holonics v0.1.0 (validator/source/crates/holonics)
+warning: unused import: `deposit_map`
+  --> crates/holonics/src/hnn/constitution/coarsening.rs:29:34
+   |
+29 | pub(super) use action::{MapCodec,deposit_map,deposit_map_releasing,deposit_map_parts,map_on_lattice,write_map_codec,read_map_codec,
+   |                                  ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7721:14
+     |
+7721 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8463:51
+     |
+8463 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8574:47
+     |
+8574 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8574:57
+     |
+8574 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `prior_reading`
+    --> crates/holonics/src/hnn/constitution.rs:8604:33
+     |
+8604 | ...                   prior_reading,
+     |                       ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prior_reading`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:589:9
+    |
+589 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:625:38
+    |
+625 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4257:5
+     |
+4257 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4269:1
+     |
+4269 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: function `deposit_map` is never used
+  --> crates/holonics/src/hnn/constitution/coarsening/action.rs:40:37
+   |
+40 | pub(in crate::hnn::constitution) fn deposit_map(carry:&mut Carry,at:&mut BudgetedCarry,
+   |                                     ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> crates/holonics/src/hnn/port.rs:2214:19
+     |
+2096 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+2214 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `seeds` is never used
+    --> crates/holonics/src/hnn/receiving.rs:1891:19
+     |
+1595 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1891 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+    --> crates/holonics/src/hnn/reference.rs:1341:19
+     |
+1288 | impl Resident {
+     | ------------- method in this implementation
+...
+1341 |     pub(crate) fn opens(&self) -> Opens {
+     |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> crates/holonics/src/hnn/reference.rs:4689:15
+     |
+4689 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: method `publish_recorded_source_ingress` is never used
+   --> crates/holonics/src/hnn/reference/ingress.rs:288:19
+    |
+ 52 | impl Resident {
+    | ------------- method in this implementation
+...
+288 |     pub(crate) fn publish_recorded_source_ingress(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `extent` is never used
+   --> crates/holonics/src/hnn/reference/section_binding.rs:178:19
+    |
+ 25 | impl SectionSourceBinding {
+    | ------------------------- method in this implementation
+...
+178 |     pub(crate) fn extent(&self) -> usize {
+    |                   ^^^^^^
+
+warning: methods `run_live`, `run_recorded_live`, `run_recorded_free_live`, `run_live_with`, and `run_live_with_observer_work` are never used
+    --> crates/holonics/src/hnn/word/variation.rs:1000:19
+     |
+ 379 | impl HeldContactVariation {
+     | ------------------------- methods in this implementation
+...
+1000 |     pub(crate) fn run_live(
+     |                   ^^^^^^^^
+...
+1015 |     pub(crate) fn run_recorded_live(
+     |                   ^^^^^^^^^^^^^^^^^
+...
+1040 |     pub(crate) fn run_recorded_free_live(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+1184 |     pub(crate) fn run_live_with(
+     |                   ^^^^^^^^^^^^^
+...
+1208 |     pub(crate) fn run_live_with_observer_work(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `run_with_station_response` and `run_recorded_with_station_response` are never used
+   --> crates/holonics/src/hnn/word/variation/gain.rs:593:19
+    |
+576 | impl HeldContactVariation {
+    | ------------------------- methods in this implementation
+...
+593 |     pub(crate) fn run_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+618 |     pub(crate) fn run_recorded_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `from_parts`, `numerators`, and `denominator` are never used
+  --> crates/holonics/src/ratio/linear/vector.rs:45:19
+   |
+31 | impl IntegralVector {
+   | ------------------- associated items in this implementation
+...
+45 |     pub(crate) fn from_parts(numerators: Vec<BigInt>, denominator: BigInt) -> Option<Self> {
+   |                   ^^^^^^^^^^
+...
+53 |     pub(crate) fn numerators(&self) -> &[BigInt] {
+   |                   ^^^^^^^^^^
+...
+58 |     pub(crate) fn denominator(&self) -> &BigInt {
+   |                   ^^^^^^^^^^^
+
+warning: `holonics` (lib) generated 19 warnings (run `cargo fix --lib -p holonics` to apply 8 suggestions)
+    Finished `test` profile [unoptimized] target(s) in 29.43s
+   Doc-tests holonics
+
+running 77 tests
+test crates/holonics/src/compression/keys/repair.rs - compression::keys::repair::DamagedPassage (line 135) - compile fail ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 101) - compile fail ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 15) - compile fail ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 112) ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 123) ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 28) - compile fail ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 250) ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 181) ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 40) - compile fail ... ok
+test crates/holonics/src/hnn/constitution.rs - hnn::constitution (line 14) - compile fail ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 65) - compile ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 51) - compile fail ... ok
+test crates/holonics/src/hnn/constitution.rs - hnn::constitution::Constitution::with_element (line 5794) - compile fail ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 85) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::Encoded (line 1109) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::Encoded (line 1116) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::Encoded (line 1124) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::Encoded (line 1140) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::Encoded (line 1133) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::Encoded (line 1155) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::Encoded (line 1147) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::PortCell (line 1034) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::PortCell (line 1049) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::PortCell (line 1041) - compile fail ... ok
+test crates/holonics/src/hnn/field.rs - hnn::field::Current (line 2869) - compile fail ... ok
+test crates/holonics/src/hnn/field.rs - hnn::field::Current (line 2876) - compile fail ... ok
+test crates/holonics/src/hnn/field.rs - hnn::field::Current (line 2885) - compile fail ... ok
+test crates/holonics/src/hnn/field.rs - hnn::field::Field::selective_step (line 1759) - compile fail ... ok
+test crates/holonics/src/hnn/field.rs - hnn::field::FieldMaterial (line 226) - compile fail ... ok
+test crates/holonics/src/hnn/field.rs - hnn::field::Field::selective_step (line 1767) - compile fail ... ok
+test crates/holonics/src/hnn/field.rs - hnn::field::RingDeclaration (line 348) - compile fail ... ok
+test crates/holonics/src/hnn/field.rs - hnn::field::FieldMaterial (line 234) - compile fail ... ok
+test crates/holonics/src/hnn/keys.rs - hnn::keys::station_pairs (line 475) - compile fail ... ok
+test crates/holonics/src/hnn/keys.rs - hnn::keys::locate_keys (line 391) - compile fail ... ok
+test crates/holonics/src/hnn/field.rs - hnn::field::FieldMaterial (line 244) ... ok
+test crates/holonics/src/hnn/moment.rs - hnn::moment::SourceMoment::ingest (line 1599) - compile fail ... ok
+test crates/holonics/src/hnn/moment.rs - hnn::moment::SourceMoment (line 1465) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::Encoded (line 1166) ... ok
+test crates/holonics/src/hnn/pending.rs - hnn::pending (line 45) - compile fail ... ok
+test crates/holonics/src/hnn/pending.rs - hnn::pending (line 29) - compile fail ... ok
+test crates/holonics/src/hnn/moment.rs - hnn::moment::SourceMoment::ingest (line 1606) - compile fail ... ok
+test crates/holonics/src/hnn/port.rs - hnn::port (line 61) - compile fail ... ok
+test crates/holonics/src/hnn/port.rs - hnn::port::ExecutionPort (line 1544) - compile fail ... ok
+test crates/holonics/src/hnn/port.rs - hnn::port::CompareReturn (line 1330) - compile fail ... ok
+test crates/holonics/src/hnn/port.rs - hnn::port::ExecutionPort (line 1551) - compile fail ... ok
+test crates/holonics/src/hnn/port.rs - hnn::port::ExecutionPort (line 1558) - compile fail ... ok
+test crates/holonics/src/hnn/port.rs - hnn::port::Handle (line 241) - compile fail ... ok
+test crates/holonics/src/hnn/port.rs - hnn::port::ExecutionPort (line 1566) - compile fail ... ok
+test crates/holonics/src/hnn/port.rs - hnn::port::Handle (line 245) - compile fail ... ok
+test crates/holonics/src/hnn/port.rs - hnn::port::Handle (line 254) - compile fail ... ok
+test crates/holonics/src/hnn/port.rs - hnn::port::ReturnCapability (line 1806) - compile fail ... ok
+test crates/holonics/src/hnn/port.rs - hnn::port::ReturnCapability (line 1800) - compile fail ... ok
+test crates/holonics/src/hnn/port.rs - hnn::port::WordReturn (line 1727) - compile fail ... ok
+test crates/holonics/src/hnn/wave.rs - hnn::wave (line 100) - compile fail ... ok
+test crates/holonics/src/hnn/ratio.rs - hnn::ratio::RatioCovector (line 976) - compile fail ... ok
+test crates/holonics/src/hnn/prediction.rs - hnn::prediction::CurrentSourceReceivingReturn (line 3719) - compile fail ... ok
+test crates/holonics/src/hnn/wave.rs - hnn::wave (line 108) - compile fail ... ok
+test crates/holonics/src/hnn/wave.rs - hnn::wave (line 116) - compile fail ... ok
+test crates/holonics/src/hnn/wave.rs - hnn::wave (line 124) - compile fail ... ok
+test crates/holonics/src/hnn/wave.rs - hnn::wave (line 133) - compile fail ... ok
+test crates/holonics/src/hnn/word.rs - hnn::word (line 102) - compile fail ... ok
+test crates/holonics/src/holon/conformance.rs - holon::conformance::CheckedAdvance (line 260) - compile fail ... ok
+test crates/holonics/src/hnn/word.rs - hnn::word (line 93) - compile fail ... ok
+test crates/holonics/src/holon/conformance.rs - holon::conformance::CheckedAdvance (line 277) - compile fail ... ok
+test crates/holonics/src/physics/wave/chain.rs - physics::wave::chain::WaveChain::return_material (line 563) - compile fail ... ok
+test crates/holonics/src/receiver/face.rs - receiver::face::DeclaredWidth (line 661) - compile fail ... ok
+test crates/holonics/src/receiver/face.rs - receiver::face::ReceiverWidth (line 558) - compile fail ... ok
+test crates/holonics/src/holon/conformance.rs - holon::conformance::CheckedAdvance (line 314) ... ok
+test crates/holonics/src/receiver/population.rs - receiver::population::Emitters (line 629) - compile fail ... ok
+test crates/holonics/src/receiver/population.rs - receiver::population::Family (line 496) - compile fail ... ok
+test crates/holonics/src/receiver/population.rs - receiver::population::Family (line 516) - compile fail ... ok
+test crates/holonics/src/receiver/population/composition.rs - receiver::population::composition::Keystone (line 107) - compile fail ... ok
+test crates/holonics/src/receiver/population/composition.rs - receiver::population::composition::PortReader (line 197) - compile fail ... ok
+test crates/holonics/src/hnn/wave.rs - hnn::wave (line 144) ... ok
+test crates/holonics/src/receiver/population/dormancy.rs - receiver::population::dormancy::Layered (line 86) - compile fail ... ok
+test crates/holonics/src/receiver/reception.rs - receiver::reception::ValidatedReturn (line 817) - compile fail ... ok
+test crates/holonics/src/receiver/face.rs - receiver::face::DeclaredWidth (line 681) ... ok
+
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; exact elapsed_ns is in the validation receipt
+
+all doctests ran in 1.33s; merged doctests compilation took 0.02s

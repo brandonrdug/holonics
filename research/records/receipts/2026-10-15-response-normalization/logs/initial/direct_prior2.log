@@ -1,0 +1,8 @@
+
+running 2 tests
+test hnn::constitution::coarsening::action::direct_response_tests::direct_response_split_keeps_ties_zero_previous_staged_and_codec_modes ... ok
+test hnn::constitution::coarsening::action::direct_response_tests::direct_response_split_wide_matched_reference_cost ... response_integer_operation kind=DirectSplit synthetic_width=108285 old_ns=154122958 new_ns=468488 exact_equal=true
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1684 filtered out; exact elapsed_ns is in the validation receipt
+

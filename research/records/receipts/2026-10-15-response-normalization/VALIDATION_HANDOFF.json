@@ -1,0 +1,112 @@
+{
+  "status": "PASS source/equivalence and finite synthetic cost through exact partitions; original whole receipt operationally INCOMPLETE",
+  "source_sha256": "2af013fc3191d67972a18de77f064a9176b298febc93ff1dc1b609dea266eebc",
+  "inputs": 530,
+  "initial_receipt": {
+    "path": "validator/RESULT.json",
+    "sha256": "6f2fe2152e77d85979f9f715ca0b6388fb94c30edb1f474f0048c8b5450ce8ff",
+    "complete": false,
+    "new8_semantic_passed": 8,
+    "prior6_semantic_passed": 6,
+    "forecast_incomplete_units": [
+      "prior6"
+    ],
+    "prior6_measured_ns": 19789452108,
+    "prior6_projection_ns": 19059452876,
+    "fixed_guard_seconds": 20,
+    "no_retry_or_raise": true
+  },
+  "operational_addendum": {
+    "path": "validator/OPERATIONAL_ADDENDUM.json",
+    "sha256": "5106525b4d479540149ff198e2444cb86c315886cee795e8ef686c255a0b55a1",
+    "explicit_prior6_forecast_incomplete": true
+  },
+  "unrun_partition": {
+    "path": "validator/unrun-checks-v1/RESULT.json",
+    "sha256": "d64912c1cf0df67ebfb29d4fa2c7f8a4ef9d0227bf9a8102af0ea50b8a9186d6",
+    "complete": true,
+    "affected_passed": 90,
+    "workspace_alltargets_check": "PASS",
+    "alltargets_guard_lints": "PASS",
+    "docs_passed": 77,
+    "wall_ns": 137845453713,
+    "projection_ns": 237708243712,
+    "fixed_outer_guard_seconds": 241,
+    "peak_child_KiB": 1853272,
+    "forecast_incomplete_units": [],
+    "compile_new8_prior6_replayed": false
+  },
+  "new8_costs": [
+    {
+      "kind": "LocalRate",
+      "synthetic_width": 119111,
+      "count": 4,
+      "old_ns": 526844760,
+      "new_ns": 1170393,
+      "canonical_equal": "true",
+      "phase": "normalization_new8",
+      "family": "response_normalization_operation"
+    },
+    {
+      "kind": "FactorCarry",
+      "synthetic_width": 119111,
+      "count": 8,
+      "old_ns": 319958265,
+      "new_ns": 1710456,
+      "canonical_equal": "true",
+      "phase": "normalization_new8",
+      "family": "response_normalization_operation"
+    },
+    {
+      "kind": "IntegralRow",
+      "synthetic_width": 30144,
+      "count": 16,
+      "old_ns": 59772747,
+      "new_ns": 4301082,
+      "canonical_equal": "true",
+      "phase": "normalization_new8",
+      "family": "response_normalization_operation"
+    },
+    {
+      "kind": "CanonicalPair",
+      "synthetic_width": 30144,
+      "count": 8,
+      "old_ns": 5378200,
+      "new_ns": 79719,
+      "canonical_equal": "true",
+      "phase": "normalization_new8",
+      "family": "response_normalization_operation"
+    },
+    {
+      "kind": "CanonicalPair",
+      "synthetic_width": 119111,
+      "count": 8,
+      "old_ns": 50570148,
+      "new_ns": 392726,
+      "canonical_equal": "true",
+      "phase": "normalization_new8",
+      "family": "response_normalization_operation"
+    }
+  ],
+  "cost_scope": "single synthetic same-input canonical equivalence development pair per role/width; IntegralRow original uses preencoded rows while new timing includes encoding, so boundaries are intentionally asymmetric/conservative for new path; no whole-cycle/GPU/amortized/usefulness/future-width claim",
+  "libtest_binary": {
+    "path": "validator/binaries/holonics",
+    "sha256": "92689e894f92e72b1563ba3aa02468c792af8556620a656dfe8904c8297c8afc",
+    "bytes": 96019792
+  },
+  "compile_errors": 0,
+  "max_peak_child_KiB": 2684088,
+  "source_and_raw_log_and_binary_hashes_verified": true,
+  "source_release": {
+    "path": "validator/SOURCE_RELEASE.json",
+    "sha256": "0ef9a8db289be430693d2074c4a8eb52bbab0054d9248a46eda0ff76aed3c49d"
+  },
+  "remaining_conditions": [
+    "No optimized executable built or accepted; explicit optimized-build follow-up required",
+    "Root owns any next actual8465 authority",
+    "Integration requires exact9path association preserving newer co-owned files; no productionGitseal here"
+  ],
+  "no_whole_clean455s_grade": true,
+  "optimized_primary_GPU_or_history_runtime_run": false,
+  "compiler_lane_released_for_queued_modeV3": true
+}

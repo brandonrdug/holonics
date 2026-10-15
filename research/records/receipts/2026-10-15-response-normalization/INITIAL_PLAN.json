@@ -1,0 +1,53 @@
+{
+  "source_sha256": "2af013fc3191d67972a18de77f064a9176b298febc93ff1dc1b609dea266eebc",
+  "inputs": 530,
+  "overlay_sha256": "2c687bbf8fdb3d498436a7879d615896549f051a6896d3060ea59c9c453bd95e",
+  "units": {
+    "compile": {
+      "projection_ns": 75351430667,
+      "fixed_guard_seconds": 76
+    },
+    "new8": {
+      "projection_ns": 120000000000,
+      "fixed_guard_seconds": 120,
+      "basis": "first execution of eight signed/canonical/zero/dyadic/wide/carry/rate development controls at declared8464 widths"
+    },
+    "prior6": {
+      "projection_ns": 19059452876,
+      "fixed_guard_seconds": 20,
+      "basis": "largest completed integer4 group18887755463ns plus direct2 group171697413ns; re-executed because canonical dependency changed"
+    },
+    "affected90": {
+      "projection_ns": 120000000000,
+      "fixed_guard_seconds": 120,
+      "basis": "fresh51 current Standing/passive consumers plus31 exact-linear,2 existing canonical,6 actual packet-phase mass-minus-target controls; added downstream group first execution under changed normalizer, retains existing affected120s development guard"
+    },
+    "check": {
+      "projection_ns": 35534951167,
+      "fixed_guard_seconds": 36
+    },
+    "lints": {
+      "projection_ns": 49527000000,
+      "fixed_guard_seconds": 50
+    },
+    "docs": {
+      "projection_ns": 32646292545,
+      "fixed_guard_seconds": 33
+    }
+  },
+  "projection_ns": 452119127255,
+  "fixed_outer_guard_seconds": 455,
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "reservation_bytes": 4294967296,
+  "memory_basis_peak_KiB": 2664176,
+  "cargo_jobs": 1,
+  "rayon_threads": 4,
+  "serial_reason": "sole compiler with dependent source-bound controls and conditional Gate, no other builder; mode-navigation533 queued after this pin",
+  "history_runtime_or_optimized_primary_GPU_model_or_live_source": false,
+  "do_not_edit_frozen_candidate": true
+}

@@ -2130,7 +2130,10 @@ impl<'c> Word<'c> {
         lift: &BigInt,
         phases: &ReceivingPhases,
     ) -> Result<WordReturn, HnnError> {
+        let ring_cost = crate::hnn::constitution::migration_profile::Span::begin("compare.ring_return", None);
         let rings = self.ring_returns(covector)?;
+        drop(ring_cost);
+        let _reverse_cost = crate::hnn::constitution::migration_profile::Span::begin("compare.reverse", None);
         if self.is_recorded() {
             return recorded_return(&self, covector, lift, phases, rings);
         }

@@ -1,0 +1,8 @@
+{
+  "phase": "prior6",
+  "wall_ns": 19789452108,
+  "projection_ns": 19059452876,
+  "fixed_guard_seconds": 20,
+  "within_projection": false,
+  "passed": 6
+}

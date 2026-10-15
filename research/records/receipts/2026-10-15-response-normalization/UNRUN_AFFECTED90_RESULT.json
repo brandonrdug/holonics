@@ -1,0 +1,8 @@
+{
+  "complete": true,
+  "source_sha256": "2af013fc3191d67972a18de77f064a9176b298febc93ff1dc1b609dea266eebc",
+  "passed": 90,
+  "wall_ns": 21218154380,
+  "projection_ns": 120000000000,
+  "fixed_guard_seconds": 120
+}

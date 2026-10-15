@@ -1,0 +1,162 @@
+{
+  "complete": true,
+  "source_sha256": "2af013fc3191d67972a18de77f064a9176b298febc93ff1dc1b609dea266eebc",
+  "events": [
+    {
+      "phase": "response23",
+      "exit": 0,
+      "wall_ns": 1965363828,
+      "projection_ns": null,
+      "outer_guard_ns": 119999998838,
+      "peak_child_KiB": 114960,
+      "passed": [
+        23
+      ],
+      "log_sha256": "002082c87d24b1360716320d9cca98300e38c9eb422af41797d92bc44bf17ac7",
+      "within_projection": true
+    },
+    {
+      "phase": "local8",
+      "exit": 0,
+      "wall_ns": 2656601529,
+      "projection_ns": null,
+      "outer_guard_ns": 118008447736,
+      "peak_child_KiB": 114960,
+      "passed": [
+        8
+      ],
+      "log_sha256": "09447261e7484ef5f359f5297db4b703a29ec65680e318df0c51fd512d0dcb83",
+      "within_projection": true
+    },
+    {
+      "phase": "consolidation11",
+      "exit": 0,
+      "wall_ns": 2629943884,
+      "projection_ns": null,
+      "outer_guard_ns": 115326911061,
+      "peak_child_KiB": 114960,
+      "passed": [
+        11
+      ],
+      "log_sha256": "fef5835eddb77f528aace62297ac7431ff4c92b5fb26768505dd572b9374d282",
+      "within_projection": true
+    },
+    {
+      "phase": "standing_lower6",
+      "exit": 0,
+      "wall_ns": 43345276,
+      "projection_ns": null,
+      "outer_guard_ns": 112672496080,
+      "peak_child_KiB": 114960,
+      "passed": [
+        6
+      ],
+      "log_sha256": "e3505b3ef7c8fe431784b3ff14f69191f94cd455ccf0619854c1d47e4f469ecd",
+      "within_projection": true
+    },
+    {
+      "phase": "standing_consumer3",
+      "exit": 0,
+      "wall_ns": 13468455662,
+      "projection_ns": null,
+      "outer_guard_ns": 112604590209,
+      "peak_child_KiB": 114960,
+      "passed": [
+        3
+      ],
+      "log_sha256": "77dee9dff413fc2220d5503abc386be97ad86eaeb31685923f0d7edf2ccd44d8",
+      "within_projection": true
+    },
+    {
+      "phase": "exact_linear31",
+      "exit": 0,
+      "wall_ns": 63871289,
+      "projection_ns": null,
+      "outer_guard_ns": 99111477872,
+      "peak_child_KiB": 114960,
+      "passed": [
+        31
+      ],
+      "log_sha256": "d8a2c2e9407ec0b6737451413c2d6c85a6d704d87fe5cca3b156900351d9a9ca",
+      "within_projection": true
+    },
+    {
+      "phase": "canonical_existing2",
+      "exit": 0,
+      "wall_ns": 13939251,
+      "projection_ns": null,
+      "outer_guard_ns": 99024076539,
+      "peak_child_KiB": 114960,
+      "passed": [
+        2
+      ],
+      "log_sha256": "309729555c265052208045c617e71045152b3a1951a9c309b935ec4f59ca09af",
+      "within_projection": true
+    },
+    {
+      "phase": "packet_phase6",
+      "exit": 0,
+      "wall_ns": 181354933,
+      "projection_ns": null,
+      "outer_guard_ns": 98987116189,
+      "peak_child_KiB": 114960,
+      "passed": [
+        6
+      ],
+      "log_sha256": "eeef48eb50579e0fbacfb284830927e05496d28bd8bf3aa3c7ac198ff019bb3f",
+      "within_projection": true
+    },
+    {
+      "phase": "check",
+      "exit": 0,
+      "wall_ns": 34569976721,
+      "projection_ns": 35534951167,
+      "outer_guard_ns": 36000000000,
+      "peak_child_KiB": 1791980,
+      "passed": [],
+      "log_sha256": "18e8b927968eae7f88bf0778b20803690f65b5cc84edbf072768e1d53fe45387",
+      "within_projection": true
+    },
+    {
+      "phase": "lints",
+      "exit": 0,
+      "wall_ns": 49237308867,
+      "projection_ns": 49527000000,
+      "outer_guard_ns": 50000000000,
+      "peak_child_KiB": 1853272,
+      "passed": [],
+      "log_sha256": "b7a2672b79b7344b2e475093abb66d935d5aabc1d4067719ff856e3682ad4bd9",
+      "within_projection": true
+    },
+    {
+      "phase": "docs",
+      "exit": 0,
+      "wall_ns": 32124874765,
+      "projection_ns": 32646292545,
+      "outer_guard_ns": 33000000000,
+      "peak_child_KiB": 1527780,
+      "passed": [
+        77
+      ],
+      "log_sha256": "56240279ae2ea9ddba63c888a23278b21036f55e4a2b42ecfdcf2e59acdaa5a5",
+      "within_projection": true
+    }
+  ],
+  "failure": null,
+  "source_changed": [],
+  "wall_ns": 137845453713,
+  "projection_ns": 237708243712,
+  "fixed_outer_guard_seconds": 241,
+  "peak_child_KiB": 1853272,
+  "affected_passed": 90,
+  "docs_passed": 77,
+  "forecast_incomplete_units": [],
+  "initial_whole_receipt_retained_INCOMPLETE": true,
+  "initial_forecast_incomplete_units": [
+    "prior6"
+  ],
+  "no_whole_clean455s_grade": true,
+  "compile_new8_prior6_replayed": false,
+  "optimized_primary_GPU_or_history_runtime": false,
+  "compiler_lane_released": true
+}

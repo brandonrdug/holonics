@@ -1,0 +1,19 @@
+{
+  "initial_RESULT_sha256": "6f2fe2152e77d85979f9f715ca0b6388fb94c30edb1f474f0048c8b5450ce8ff",
+  "initial_status": "INCOMPLETE operational forecast; all8new+6prior semantic/canonical assertions PASS",
+  "forecast_incomplete_units": [
+    "prior6"
+  ],
+  "prior6": {
+    "phase": "prior6",
+    "wall_ns": 19789452108,
+    "projection_ns": 19059452876,
+    "fixed_guard_seconds": 20,
+    "within_projection": false,
+    "passed": 6
+  },
+  "original_forecast_incomplete_units_field_omits_group_level_forecast_miss": true,
+  "original_RESULT_and_PLAN_unchanged": true,
+  "no_prior6_replay_or_projection_guard_increase": true,
+  "next": "separately named unrun-checks-v1: ONLY original affected90/check/lints77docs components at original120/36/50/33 guards and projections; no replacement clean455s grade"
+}

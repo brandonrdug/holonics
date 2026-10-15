@@ -1,0 +1,34 @@
+{
+  "status": "source/equivalence+finite synthetic component cost PASS in explicit partitions; initial operational receipt remains INCOMPLETE",
+  "source_sha256": "2af013fc3191d67972a18de77f064a9176b298febc93ff1dc1b609dea266eebc",
+  "inputs": 530,
+  "compile_errors": 0,
+  "new8_passed": 8,
+  "prior6_semantic_passed": 6,
+  "forecast_incomplete_units": [
+    "prior6"
+  ],
+  "prior6_projection_ns": 19059452876,
+  "prior6_wall_ns": 19789452108,
+  "prior6_fixed_guard_seconds": 20,
+  "original_RESULT_forecast_list_omission_explicit_in_addendum": true,
+  "original_initial_receipt_unchanged_private": true,
+  "remaining90_passed": 90,
+  "fresh_Gate": "workspace/all-targets check, all-targets guard lints, all77docs PASS",
+  "remaining_wall_ns": 137845453713,
+  "remaining_projection_ns": 237708243712,
+  "remaining_wall_to_projection": {
+    "numerator": 137845453713,
+    "denominator": 237708243712
+  },
+  "max_peak_child_KiB": 2684088,
+  "remaining_forecast_incomplete_units": [],
+  "no_prior6_retry_raise_or_clean_whole455_grade": true,
+  "no_compile_or14_replay": true,
+  "libtest": {
+    "sha256": "92689e894f92e72b1563ba3aa02468c792af8556620a656dfe8904c8297c8afc",
+    "bytes": 96019792
+  },
+  "packet_scope_excludes_later_optimized_mode_or_runtime_work": true,
+  "no_native_private_payload_or_machine_paths": true
+}

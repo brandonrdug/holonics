@@ -43,7 +43,7 @@ pub mod work;
 pub use gaussian::{GaussianError, GaussianRat};
 pub use log_ratio::LogRatio;
 pub use presentation::Presentation;
-pub(crate) use canonical::add_canonical;
+pub(crate) use canonical::{add_canonical, canonical_ratio};
 
 /// The exact rational: a ratio of two integers in lowest terms.
 pub type Rat = BigRational;

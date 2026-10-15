@@ -1,0 +1,8 @@
+{
+  "phase": "new8",
+  "wall_ns": 2206914154,
+  "projection_ns": 120000000000,
+  "fixed_guard_seconds": 120,
+  "within_projection": true,
+  "passed": 8
+}

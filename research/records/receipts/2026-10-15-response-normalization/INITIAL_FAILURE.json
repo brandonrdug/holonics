@@ -1,0 +1,4 @@
+{
+  "error": "forecast incomplete prior6 {\"phase\": \"prior6\", \"wall_ns\": 19789452108, \"projection_ns\": 19059452876, \"fixed_guard_seconds\": 20, \"within_projection\": false, \"passed\": 6}",
+  "traceback": "Traceback (most recent call last):\n  File \"validator/RUN_NORMALIZATION.py\", line 120, in <module>\n    if not e['within_projection']:raise AssertionError('forecast incomplete '+group+' '+json.dumps(e))\n                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: forecast incomplete prior6 {\"phase\": \"prior6\", \"wall_ns\": 19789452108, \"projection_ns\": 19059452876, \"fixed_guard_seconds\": 20, \"within_projection\": false, \"passed\": 6}\n"
+}

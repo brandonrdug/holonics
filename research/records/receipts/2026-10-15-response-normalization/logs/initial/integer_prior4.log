@@ -1,0 +1,11 @@
+
+running 4 tests
+test hnn::constitution::response::realization::integer_response_tests::integer_response_gram_keeps_signed_cancellation_zero_and_shape ... ok
+test hnn::constitution::response::realization::integer_response_tests::integer_response_gram_wide_matched_reference_cost ... response_integer_operation kind=Gram synthetic_width=54139 old_ns=9272414475 new_ns=28315143 canonical_equal=true
+ok
+test hnn::constitution::response_arithmetic_tests::integer_response_receiving_readings_match_phase_signed_and_soft_faces ... ok
+test hnn::constitution::response_arithmetic_tests::integer_response_receiving_wide_matched_reference_cost ... response_integer_operation kind=FisherOdometer synthetic_width=54139 old_ns=9036626943 new_ns=213636036 canonical_equal=true
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1682 filtered out; exact elapsed_ns is in the validation receipt
+

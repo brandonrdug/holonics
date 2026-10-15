@@ -1,0 +1,156 @@
+{
+  "complete": false,
+  "source_sha256": "2af013fc3191d67972a18de77f064a9176b298febc93ff1dc1b609dea266eebc",
+  "inputs": 530,
+  "events": [
+    {
+      "phase": "compile",
+      "exit": 0,
+      "wall_ns": 49081189644,
+      "projection_ns": 75351430667,
+      "fixed_guard_seconds": 76,
+      "peak_child_KiB": 2684088,
+      "passed": [],
+      "log_sha256": "3936a185400bf2a4a06c4806f056ec6c7633120884ac55a0b1749f013fca2030",
+      "within_projection": true
+    },
+    {
+      "phase": "normalization_new8",
+      "exit": 0,
+      "wall_ns": 1188306133,
+      "projection_ns": null,
+      "fixed_guard_seconds": "119.999667477s",
+      "peak_child_KiB": 108508,
+      "passed": [
+        8
+      ],
+      "log_sha256": "4eda07ab3055635f0f9274b60aeee1a842e1117901f4c94e683218eee9fe91e5",
+      "within_projection": true
+    },
+    {
+      "phase": "integer_prior4",
+      "exit": 0,
+      "wall_ns": 18983218896,
+      "projection_ns": null,
+      "fixed_guard_seconds": "19.999798542s",
+      "peak_child_KiB": 108508,
+      "passed": [
+        4
+      ],
+      "log_sha256": "7c740d07c9d28ba7008bcaf0b0eacea18c5f9ae183bbc6674cf835aac9b7c105",
+      "within_projection": true
+    },
+    {
+      "phase": "direct_prior2",
+      "exit": 0,
+      "wall_ns": 161438250,
+      "projection_ns": null,
+      "fixed_guard_seconds": "0.597154302s",
+      "peak_child_KiB": 108508,
+      "passed": [
+        2
+      ],
+      "log_sha256": "8782eff596c78e5fdb9cf42ec98bb7a9c8d2192fcb9eaa29698c528555ff6b98",
+      "within_projection": true
+    }
+  ],
+  "failure": "forecast incomplete prior6 {\"phase\": \"prior6\", \"wall_ns\": 19789452108, \"projection_ns\": 19059452876, \"fixed_guard_seconds\": 20, \"within_projection\": false, \"passed\": 6}",
+  "source_changed": [],
+  "libtest_binary": {
+    "path": "validator/binaries/holonics",
+    "sha256": "92689e894f92e72b1563ba3aa02468c792af8556620a656dfe8904c8297c8afc",
+    "bytes": 96019792
+  },
+  "wall_ns": 71938176655,
+  "projection_ns": 452119127255,
+  "fixed_outer_guard_seconds": 455,
+  "peak_child_KiB": 2684088,
+  "affected_passed": 0,
+  "docs_passed": 0,
+  "forecast_incomplete_units": [],
+  "new8_passed": 8,
+  "prior6_rerun_passed": 6,
+  "operation_costs": [
+    {
+      "kind": "LocalRate",
+      "synthetic_width": 119111,
+      "count": 4,
+      "old_ns": 526844760,
+      "new_ns": 1170393,
+      "canonical_equal": "true",
+      "phase": "normalization_new8",
+      "family": "response_normalization_operation"
+    },
+    {
+      "kind": "FactorCarry",
+      "synthetic_width": 119111,
+      "count": 8,
+      "old_ns": 319958265,
+      "new_ns": 1710456,
+      "canonical_equal": "true",
+      "phase": "normalization_new8",
+      "family": "response_normalization_operation"
+    },
+    {
+      "kind": "IntegralRow",
+      "synthetic_width": 30144,
+      "count": 16,
+      "old_ns": 59772747,
+      "new_ns": 4301082,
+      "canonical_equal": "true",
+      "phase": "normalization_new8",
+      "family": "response_normalization_operation"
+    },
+    {
+      "kind": "CanonicalPair",
+      "synthetic_width": 30144,
+      "count": 8,
+      "old_ns": 5378200,
+      "new_ns": 79719,
+      "canonical_equal": "true",
+      "phase": "normalization_new8",
+      "family": "response_normalization_operation"
+    },
+    {
+      "kind": "CanonicalPair",
+      "synthetic_width": 119111,
+      "count": 8,
+      "old_ns": 50570148,
+      "new_ns": 392726,
+      "canonical_equal": "true",
+      "phase": "normalization_new8",
+      "family": "response_normalization_operation"
+    },
+    {
+      "kind": "Gram",
+      "synthetic_width": 54139,
+      "old_ns": 9272414475,
+      "new_ns": 28315143,
+      "canonical_equal": "true",
+      "phase": "integer_prior4",
+      "family": "response_integer_operation"
+    },
+    {
+      "kind": "FisherOdometer",
+      "synthetic_width": 54139,
+      "old_ns": 9036626943,
+      "new_ns": 213636036,
+      "canonical_equal": "true",
+      "phase": "integer_prior4",
+      "family": "response_integer_operation"
+    },
+    {
+      "kind": "DirectSplit",
+      "synthetic_width": 108285,
+      "old_ns": 154122958,
+      "new_ns": 468488,
+      "exact_equal": "true",
+      "phase": "direct_prior2",
+      "family": "response_integer_operation"
+    }
+  ],
+  "old6_reused": false,
+  "history_runtime_or_optimized_primary_GPU_model_or_live_source": false,
+  "old8464_binary_untouched": true,
+  "compiler_lane_released": true
+}

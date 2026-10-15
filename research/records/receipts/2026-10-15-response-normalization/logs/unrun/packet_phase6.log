@@ -1,0 +1,11 @@
+
+running 6 tests
+test hnn::ratio::packet_phase_tests::packet_phase_foreign_or_malformed_frame_consumes_no_cursor_state ... ok
+test hnn::ratio::packet_phase_tests::packet_phase_full_region_and_existing_full_comparison_have_the_same_law ... ok
+test hnn::ratio::packet_phase_tests::packet_phase_projection_is_not_undone_by_masks_no_score_or_comparison_refusal ... ok
+test hnn::ratio::packet_phase_tests::packet_phase_regions_keep_original_turns_under_changing_receiving_frames ... ok
+test hnn::ratio::packet_phase_tests::packet_phase_sparse_tail_preserves_native_faces_and_zeroes_absent_return ... ok
+test hnn::ratio::packet_phase_tests::packet_phase_windows_exhaust_each_delivered_occurrence_including_the_tail ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1680 filtered out; exact elapsed_ns is in the validation receipt
+

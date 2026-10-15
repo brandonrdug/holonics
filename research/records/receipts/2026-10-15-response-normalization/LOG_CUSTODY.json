@@ -1,0 +1,107 @@
+[
+  {
+    "scope": "initial",
+    "phase": "compile",
+    "raw_sha256": "3936a185400bf2a4a06c4806f056ec6c7633120884ac55a0b1749f013fca2030",
+    "raw_private_retained": true,
+    "public_diagnostics": "COMPILE_DIAGNOSTICS.json"
+  },
+  {
+    "scope": "initial",
+    "phase": "normalization_new8",
+    "raw_sha256": "4eda07ab3055635f0f9274b60aeee1a842e1117901f4c94e683218eee9fe91e5",
+    "sanitized_path": "logs/initial/normalization_new8.log",
+    "sanitized_sha256": "64aabf0069c9a06a927a3e5856a0225b5ead2e8308868b8e207b84d243d62630"
+  },
+  {
+    "scope": "initial",
+    "phase": "integer_prior4",
+    "raw_sha256": "7c740d07c9d28ba7008bcaf0b0eacea18c5f9ae183bbc6674cf835aac9b7c105",
+    "sanitized_path": "logs/initial/integer_prior4.log",
+    "sanitized_sha256": "55dc50a07a9dfba9d741dd37a17957059d6ddf1e6170026eafca872a94b50bc2"
+  },
+  {
+    "scope": "initial",
+    "phase": "direct_prior2",
+    "raw_sha256": "8782eff596c78e5fdb9cf42ec98bb7a9c8d2192fcb9eaa29698c528555ff6b98",
+    "sanitized_path": "logs/initial/direct_prior2.log",
+    "sanitized_sha256": "d068f26ae2889708fd201656608acc6b74b11befeba15f1946810d609995e78c"
+  },
+  {
+    "scope": "unrun",
+    "phase": "response23",
+    "raw_sha256": "002082c87d24b1360716320d9cca98300e38c9eb422af41797d92bc44bf17ac7",
+    "sanitized_path": "logs/unrun/response23.log",
+    "sanitized_sha256": "430c94e7fa1c0dea424497e106aba0feaaaa93e235d9208231115b179cbe87d4"
+  },
+  {
+    "scope": "unrun",
+    "phase": "local8",
+    "raw_sha256": "09447261e7484ef5f359f5297db4b703a29ec65680e318df0c51fd512d0dcb83",
+    "sanitized_path": "logs/unrun/local8.log",
+    "sanitized_sha256": "efe7d540b890a06890acf8d181d0413a45b4a4a64e81c84ed25435b615310e6d"
+  },
+  {
+    "scope": "unrun",
+    "phase": "consolidation11",
+    "raw_sha256": "fef5835eddb77f528aace62297ac7431ff4c92b5fb26768505dd572b9374d282",
+    "sanitized_path": "logs/unrun/consolidation11.log",
+    "sanitized_sha256": "32745296c9b69c8f91f99c64f8c2008ca27dccb81d19db879dbcc1b1705e5074"
+  },
+  {
+    "scope": "unrun",
+    "phase": "standing_lower6",
+    "raw_sha256": "e3505b3ef7c8fe431784b3ff14f69191f94cd455ccf0619854c1d47e4f469ecd",
+    "sanitized_path": "logs/unrun/standing_lower6.log",
+    "sanitized_sha256": "b7be050abeae823919ac62d092ddfe8b25e3bc9422e2768c70958a6ff75a617f"
+  },
+  {
+    "scope": "unrun",
+    "phase": "standing_consumer3",
+    "raw_sha256": "77dee9dff413fc2220d5503abc386be97ad86eaeb31685923f0d7edf2ccd44d8",
+    "sanitized_path": "logs/unrun/standing_consumer3.log",
+    "sanitized_sha256": "4f86c6998c8fd9ca960fb4d6502ea542538bcf507ff3268f5007057467fe5f2c"
+  },
+  {
+    "scope": "unrun",
+    "phase": "exact_linear31",
+    "raw_sha256": "d8a2c2e9407ec0b6737451413c2d6c85a6d704d87fe5cca3b156900351d9a9ca",
+    "sanitized_path": "logs/unrun/exact_linear31.log",
+    "sanitized_sha256": "deb16ce1559320743c53c65e6d40b1e2edbf57a7eb2742637332aef56d185849"
+  },
+  {
+    "scope": "unrun",
+    "phase": "canonical_existing2",
+    "raw_sha256": "309729555c265052208045c617e71045152b3a1951a9c309b935ec4f59ca09af",
+    "sanitized_path": "logs/unrun/canonical_existing2.log",
+    "sanitized_sha256": "d99f05246c337340b3ba2e95c8b44ae6d67de19477b957125ab2d391a2d9769d"
+  },
+  {
+    "scope": "unrun",
+    "phase": "packet_phase6",
+    "raw_sha256": "eeef48eb50579e0fbacfb284830927e05496d28bd8bf3aa3c7ac198ff019bb3f",
+    "sanitized_path": "logs/unrun/packet_phase6.log",
+    "sanitized_sha256": "d083433705f32dc70ce2c543397fdb54233588bfa282a47fb7a7155ff72d9c6c"
+  },
+  {
+    "scope": "unrun",
+    "phase": "check",
+    "raw_sha256": "18e8b927968eae7f88bf0778b20803690f65b5cc84edbf072768e1d53fe45387",
+    "sanitized_path": "logs/unrun/check.log",
+    "sanitized_sha256": "e0d8c4e2cc098a1c37ca012698afd6901f2831ea9ece69b43fc054d66810eb95"
+  },
+  {
+    "scope": "unrun",
+    "phase": "lints",
+    "raw_sha256": "b7a2672b79b7344b2e475093abb66d935d5aabc1d4067719ff856e3682ad4bd9",
+    "sanitized_path": "logs/unrun/lints.log",
+    "sanitized_sha256": "32601c7ec1d292850f5d296f6be28c4f9a8f06bf15809267f971a2ba8786eb4a"
+  },
+  {
+    "scope": "unrun",
+    "phase": "docs",
+    "raw_sha256": "56240279ae2ea9ddba63c888a23278b21036f55e4a2b42ecfdcf2e59acdaa5a5",
+    "sanitized_path": "logs/unrun/docs.log",
+    "sanitized_sha256": "bbbeec0035141ec7ab760748a544ee60d0dc66072d8afc00e34afcd4b86f2e4e"
+  }
+]

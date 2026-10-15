@@ -1,0 +1,64 @@
+{
+  "canonical_parent": "336d94c455312ec2b495243bd357a7d8c738e261",
+  "source_manifest_sha256": "2af013fc3191d67972a18de77f064a9176b298febc93ff1dc1b609dea266eebc",
+  "compiler_inputs": 530,
+  "unchanged_canonical_inputs": 521,
+  "science_paths_and_SHA256": {
+    "crates/holonics/src/hnn/constitution.rs": "6a4e7158760b1671454b6e77d64ed8a017836a3102c58caa8952572c21afd017",
+    "crates/holonics/src/hnn/constitution/response.rs": "10a068b68a5d2697440d1194cfbf9af5cb07fd76357a285ad791df0956dc713c",
+    "crates/holonics/src/hnn/constitution/response_arithmetic_tests.rs": "71d014718e844664239edf19e54b4a191d5b64ee8de144388b43a2fc0e3fbc71",
+    "crates/holonics/src/hnn/port.rs": "04d6fca4302d025d2a22ceac8f09694c029f14a09fc750e4cb6461ebbe124525",
+    "crates/holonics/src/hnn/ratio.rs": "6e4858dc87e64039770d64d063821ab5e6a39de318531e956049fd972c04fd23",
+    "crates/holonics/src/hnn/reference.rs": "10231d8649969c1e3c6e0c24510303c6e32daa5b84795c84fe3b03ddf21b90d0",
+    "crates/holonics/src/ratio/canonical.rs": "65936e69356ac18beffd9824020766364257a51f64e3cdaea173bdc5da11a794",
+    "crates/holonics/src/ratio/linear/vector.rs": "4f2c4e6154abd12a1b7c8728101a365ee092a068d8a615bc82fb1422455baae8",
+    "crates/holonics/src/ratio/mod.rs": "ce5731784d0f077593b03871ee3a93aaa51ddf1344cba97fa2c04d5a9885476e"
+  },
+  "owner_patch_sha256": "acf16f39d0b60ba0781093f071ecb471fbd39559ce69b559eb9271767e60e054",
+  "owner_overlay_sha256": "2c687bbf8fdb3d498436a7879d615896549f051a6896d3060ea59c9c453bd95e",
+  "packet_INDEX_sha256": "9e98ac18ea500ca5dda0776feaa0f45d8ddf9f90071c4fc554748a7d5cea5858",
+  "packet_payload_count": 50,
+  "independent_terminal_acceptance": true,
+  "validation_scope": {
+    "new8_semantic_passed": 8,
+    "prior6_semantic_passed_forecast_incomplete": true,
+    "later_unrun_affected_passed": 90,
+    "workspace_alltargets_check": "PASS",
+    "alltargets_guard_lints": "PASS",
+    "docs": 77,
+    "source_unchanged": true,
+    "whole_run_complete": false,
+    "no_completed_phase_replay_or_limit_raise": true
+  },
+  "compiled_native_binary": {
+    "sha256": "92689e894f92e72b1563ba3aa02468c792af8556620a656dfe8904c8297c8afc",
+    "bytes": 96019792,
+    "physically_verified": true,
+    "published": false
+  },
+  "source_owner_documentation_sha256": "f1bda7ea2898af781bd4c6c947fecc563786391708a1481903a0fc5af8930719",
+  "bounded_docs": {
+    "record": "research/records/2026-10-15_THE_NATIVE_INTEGER_IMAGE_NORMALIZES_ITS_COMPLETE_RATIO_ONCE.md",
+    "new_atlas_key": "ratio.canonical-integer-output",
+    "updated_atlas_keys": [
+      "linalg.integral-chart",
+      "receiver.integer-response-chart"
+    ],
+    "records_route": true
+  },
+  "protected_working_paths": 745,
+  "mode_navigation_and_other_working_edits": "Preserved and excluded; frozen source grade is not a whole-live-tree grade",
+  "optimized_match_runtime_followthrough": "Separate root/compiler/runtime work; not a seal prerequisite or acceptance inherited here",
+  "working_source_shared_docs_written": false,
+  "raw_primary_checkpoint_vector_or_active_output_opened": false,
+  "integrator_native_formal_GPU_jobs": 0,
+  "push_worktree_cleanup": false,
+  "scientific_extent": {
+    "Rust": 9,
+    "Lean": false,
+    "CUDA": false,
+    "PTX": false,
+    "Cargo": false,
+    "tools": false
+  }
+}

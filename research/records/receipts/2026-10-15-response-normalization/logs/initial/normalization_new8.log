@@ -1,0 +1,22 @@
+
+running 8 tests
+test hnn::constitution::response::normalization_rate_tests::normalization_response_rate_keeps_original_formula_refusals_and_cost ... response_normalization_operation kind=LocalRate synthetic_width=119111 count=4 old_ns=526844760 new_ns=1170393 canonical_equal=true
+ok
+test hnn::constitution::response_arithmetic_tests::normalization_response_carried_steps_match_original_physical_and_fine_cells ... ok
+test hnn::constitution::response_arithmetic_tests::normalization_response_factor_requested_series_keeps_original_exact_parts ... ok
+test hnn::constitution::response_arithmetic_tests::normalization_response_wide_factor_carry_matches_current_remainder_cost ... response_normalization_operation kind=FactorCarry synthetic_width=119111 count=8 old_ns=319958265 new_ns=1710456 canonical_equal=true
+ok
+test ratio::canonical::tests::normalization_response_even_zero_has_no_zero_denominator - should panic ... 
+thread 'ratio::canonical::tests::normalization_response_even_zero_has_no_zero_denominator' (320880) panicked at crates/holonics/src/ratio/canonical.rs:25:5:
+a rational denominator is nonzero
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test ratio::canonical::tests::normalization_response_integer_pairs_keep_sign_zero_and_all_common_factors ... ok
+test ratio::canonical::tests::normalization_response_integral_row_image_keeps_the_original_contraction_and_cost ... response_normalization_operation kind=IntegralRow synthetic_width=30144 count=16 old_ns=59772747 new_ns=4301082 canonical_equal=true
+ok
+test ratio::canonical::tests::normalization_response_wide_pairs_and_equal_denominator_addition_match_cost ... response_normalization_operation kind=CanonicalPair synthetic_width=30144 count=8 old_ns=5378200 new_ns=79719 canonical_equal=true
+response_normalization_operation kind=CanonicalPair synthetic_width=119111 count=8 old_ns=50570148 new_ns=392726 canonical_equal=true
+ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 1678 filtered out; exact elapsed_ns is in the validation receipt
+

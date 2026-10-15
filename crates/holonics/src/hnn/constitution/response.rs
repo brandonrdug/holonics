@@ -67,10 +67,54 @@ impl LocalResponseLaw {
         if !nonzero {
             return Ok(Rat::zero());
         }
-        let four_l = rat(4, 1) * &self.excursion_squared;
-        let eta = &self.mobility * &four_l / (&four_l + &self.mobility * &self.mobility * quadrance);
+        // rho=r/s, L=l/m, q=a/b:
+        // 4 rho L/(4 L+rho^2 q)=4 r l s b/(4 l s^2 b+r^2 a m).
+        // Keep the same rate, normalizing its one complete integer pair once.
+        let (r,s)=(self.mobility.numer(),self.mobility.denom());
+        let (l,m)=(self.excursion_squared.numer(),self.excursion_squared.denom());
+        let (a,b)=(quadrance.numer(),quadrance.denom());
+        let eta = crate::ratio::canonical_ratio(
+            BigInt::from(4)*r*l*s*b,
+            BigInt::from(4)*l*s*s*b+r*r*a*m);
         migration_profile::Span::rats("response.rate", "eta", std::iter::once(&eta));
         Ok(eta)
+    }
+}
+
+#[cfg(test)]
+mod normalization_rate_tests {
+    use super::*;
+
+    #[test]
+    fn normalization_response_rate_keeps_original_formula_refusals_and_cost() {
+        let original=|rho:&Rat,l:&Rat,q:&Rat| {
+            let four_l=rat(4,1)*l;
+            rho*&four_l/(&four_l+rho*rho*q)
+        };
+        let same=|a:&Rat,b:&Rat|assert_eq!((a.numer(),a.denom()),(b.numer(),b.denom()));
+        for mobility in [rat(1,64),rat(3,2)] {
+            for excursion in [rat(1,32),rat(9,5)] {
+                let law=LocalResponseLaw::new(mobility.clone(),excursion.clone()).unwrap();
+                for q in [rat(1,9),rat(5,7),rat(17,4)] {
+                    same(&law.rate(&q,true).unwrap(),&original(&mobility,&excursion,&q));
+                }
+                same(&law.rate(&Rat::zero(),false).unwrap(),&Rat::zero());
+                assert!(law.rate(&Rat::zero(),true).is_err());
+                assert!(law.rate(&rat(-1,2),true).is_err());
+            }
+        }
+        let law=LocalResponseLaw::new(rat(1,64),rat(1,32)).unwrap();
+        let numer:BigInt=(BigInt::one()<<119_111usize)-1;
+        let denom:BigInt=(BigInt::one()<<113_948usize)+43;
+        let quadrances:Vec<_>=(1..=4).map(|k|Rat::new(&numer+k,denom.clone())).collect();
+        let start=std::time::Instant::now();
+        let old:Vec<_>=quadrances.iter().map(|q|original(&law.mobility,&law.excursion_squared,q)).collect();
+        let old_ns=start.elapsed().as_nanos();
+        let start=std::time::Instant::now();
+        let new:Vec<_>=quadrances.iter().map(|q|law.rate(q,true).unwrap()).collect();
+        let new_ns=start.elapsed().as_nanos();
+        for (a,b) in new.iter().zip(&old) {same(a,b);}
+        eprintln!("response_normalization_operation kind=LocalRate synthetic_width=119111 count=4 old_ns={old_ns} new_ns={new_ns} canonical_equal=true");
     }
 }
 
@@ -570,6 +614,7 @@ impl Constitution {
                         / &factor.scale
                 };
                 let eta = law.rate(&q, entries.iter().any(|v| !v.is_zero()))?;
+                let requested_rate = &eta / &factor.scale;
                 let admitted_d = matches!((*locus, factor.family), (Locus::Resonator(_), Family::Resonator(2)))
                     && canonical.is_some()
                     && match *locus {
@@ -590,7 +635,7 @@ impl Constitution {
                     applied_step: applied,
                     requested_delta: unit_entries
                         .iter()
-                        .map(|g| g / &factor.scale * &eta)
+                        .map(|g| rate_times(&requested_rate, g))
                         .collect(),
                     disposition: if fixed {
                         LocalResponseDisposition::StatisticsOnly

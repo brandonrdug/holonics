@@ -1,0 +1,83 @@
+{
+  "source_sha256": "2af013fc3191d67972a18de77f064a9176b298febc93ff1dc1b609dea266eebc",
+  "operations": [
+    {
+      "kind": "LocalRate",
+      "synthetic_width": 119111,
+      "count": 4,
+      "old_ns": 526844760,
+      "new_ns": 1170393,
+      "canonical_equal": "true",
+      "phase": "normalization_new8",
+      "family": "response_normalization_operation"
+    },
+    {
+      "kind": "FactorCarry",
+      "synthetic_width": 119111,
+      "count": 8,
+      "old_ns": 319958265,
+      "new_ns": 1710456,
+      "canonical_equal": "true",
+      "phase": "normalization_new8",
+      "family": "response_normalization_operation"
+    },
+    {
+      "kind": "IntegralRow",
+      "synthetic_width": 30144,
+      "count": 16,
+      "old_ns": 59772747,
+      "new_ns": 4301082,
+      "canonical_equal": "true",
+      "phase": "normalization_new8",
+      "family": "response_normalization_operation"
+    },
+    {
+      "kind": "CanonicalPair",
+      "synthetic_width": 30144,
+      "count": 8,
+      "old_ns": 5378200,
+      "new_ns": 79719,
+      "canonical_equal": "true",
+      "phase": "normalization_new8",
+      "family": "response_normalization_operation"
+    },
+    {
+      "kind": "CanonicalPair",
+      "synthetic_width": 119111,
+      "count": 8,
+      "old_ns": 50570148,
+      "new_ns": 392726,
+      "canonical_equal": "true",
+      "phase": "normalization_new8",
+      "family": "response_normalization_operation"
+    },
+    {
+      "kind": "Gram",
+      "synthetic_width": 54139,
+      "old_ns": 9272414475,
+      "new_ns": 28315143,
+      "canonical_equal": "true",
+      "phase": "integer_prior4",
+      "family": "response_integer_operation"
+    },
+    {
+      "kind": "FisherOdometer",
+      "synthetic_width": 54139,
+      "old_ns": 9036626943,
+      "new_ns": 213636036,
+      "canonical_equal": "true",
+      "phase": "integer_prior4",
+      "family": "response_integer_operation"
+    },
+    {
+      "kind": "DirectSplit",
+      "synthetic_width": 108285,
+      "old_ns": 154122958,
+      "new_ns": 468488,
+      "exact_equal": "true",
+      "phase": "direct_prior2",
+      "family": "response_integer_operation"
+    }
+  ],
+  "scope": "finite same-input canonical-part equality; IntegralRow new includes row encoding while reference begins preencoded; no identical complete-consumer timing or whole-model/amortized/GPU/usefulness/future-width grade"
+}

@@ -1,0 +1,36 @@
+
+running 31 tests
+test ratio::linear::inertia::tests::a_singular_change_of_basis_is_refused ... ok
+test ratio::linear::inertia::tests::inertia_is_a_congruence_invariant_under_every_pivot_order ... ok
+test ratio::linear::inertia::tests::the_inertia_of_a_direct_sum_is_the_sum_and_e10_has_the_hodge_index_signature ... ok
+test ratio::linear::inertia::tests::the_zero_diagonal_block_contributes_one_of_each_sign_and_both_crossed_terms ... ok
+test ratio::linear::prime_image::tests::a_certificate_does_not_transfer_to_another_matrix ... ok
+test ratio::linear::prime_image::tests::a_consistent_system_returns_the_fibre_and_an_inconsistent_one_returns_the_rank_increase ... ok
+test ratio::linear::prime_image::tests::a_map_with_a_bad_chart_still_returns_and_names_the_chart_it_refused ... ok
+test ratio::linear::prime_image::tests::a_rational_entry_reconstructs_and_the_square_root_bound_is_the_one_that_admits_it ... ok
+test ratio::linear::prime_image::tests::a_singular_map_returns_a_certified_rank_and_an_independent_exhibited_kernel ... ok
+test ratio::linear::prime_image::tests::a_vanishing_minor_is_refused_rather_than_read_as_a_rank ... ok
+test ratio::linear::prime_image::tests::a_zero_or_duplicated_kernel_vector_certifies_nothing_and_is_refused ... ok
+test ratio::linear::prime_image::tests::clearing_denominators_records_a_nonzero_scale_and_the_decoder_returns_the_original_row ... ok
+test ratio::linear::prime_image::tests::the_charts_arithmetic_is_the_rings_and_inversion_is_exact ... ok
+test ratio::linear::prime_image::tests::the_echelon_form_the_certificate_determines_is_the_carriers_own ... ok
+test ratio::linear::prime_image::tests::the_first_chart_is_the_mersenne61_ring_and_a_composite_modulus_is_refused ... ok
+test ratio::linear::prime_image::tests::the_leftmost_greedy_clause_is_what_separates_the_two_bases_of_one_kernel ... ok
+test ratio::linear::prime_image::tests::the_scaled_target_is_the_one_the_cleared_map_solves_against ... ok
+test ratio::linear::tests::a_rectangular_map_returns_an_affine_fibre_or_an_exhibited_obstruction ... ok
+test ratio::linear::tests::a_singular_map_returns_its_kernel_and_cokernel_instead_of_an_inverse ... ok
+test ratio::linear::tests::the_certified_fibre_agrees_with_the_rational_one_at_the_crossover ... ok
+test ratio::linear::tests::the_certified_path_and_the_rational_path_return_the_same_reduction ... ok
+test ratio::linear::tests::the_inverse_composes_to_the_identity_on_both_sides ... ok
+test ratio::linear::tests::the_metric_adjoint_satisfies_its_pairing_and_the_bare_transpose_does_not ... ok
+test ratio::linear::tests::the_minimal_polynomial_drops_a_repeated_semisimple_eigenvalue ... ok
+test ratio::linear::tests::the_minimal_polynomial_of_a_nilpotent_jordan_block_is_x_squared ... ok
+test ratio::linear::tests::the_rank_factorization_reconstructs_the_map ... ok
+test ratio::linear::vector::tests::affine_integral_decoder_matches_exact_matrix_image_plus_forcing ... ok
+test ratio::linear::vector::tests::checked_integral_matrix_image_refuses_wrong_column_extent ... ok
+test ratio::linear::vector::tests::exact_matrix_codec_refuses_ragged_rows_and_preserves_empty_shape ... ok
+test ratio::linear::vector::tests::integral_parts_require_positive_denominator_and_keep_the_actual_dimension ... ok
+test ratio::linear::vector::tests::integral_vector_codec_round_trips_mixed_denominators_and_zeros ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 1655 filtered out; exact elapsed_ns is in the validation receipt
+

@@ -1,0 +1,35 @@
+{
+  "source_sha256": "2af013fc3191d67972a18de77f064a9176b298febc93ff1dc1b609dea266eebc",
+  "initial_incomplete_result_sha256": "6f2fe2152e77d85979f9f715ca0b6388fb94c30edb1f474f0048c8b5450ce8ff",
+  "units": {
+    "affected90": {
+      "projection_ns": 120000000000,
+      "fixed_guard_seconds": 120,
+      "basis": "fresh51 current Standing/passive consumers plus31 exact-linear,2 existing canonical,6 actual packet-phase mass-minus-target controls; added downstream group first execution under changed normalizer, retains existing affected120s development guard"
+    },
+    "check": {
+      "projection_ns": 35534951167,
+      "fixed_guard_seconds": 36
+    },
+    "lints": {
+      "projection_ns": 49527000000,
+      "fixed_guard_seconds": 50
+    },
+    "docs": {
+      "projection_ns": 32646292545,
+      "fixed_guard_seconds": 33
+    }
+  },
+  "projection_ns": 237708243712,
+  "fixed_outer_guard_seconds": 241,
+  "scope": "ONLY previously unrun affected90 plus required Gate; no compile/new8/prior6 replay; not a replacement clean whole455s run",
+  "cpus": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "reservation_bytes": 4294967296,
+  "cargo_jobs": 1,
+  "rayon_threads": 4
+}

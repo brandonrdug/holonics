@@ -9,7 +9,7 @@
 //! A resident chart owes "exact reference value ∈ returned ball" (`Holon/Element.ball_image` for a
 //! bounded linear step).
 
-use crate::ratio::Rat;
+use crate::ratio::{Rat, canonical_ratio};
 use num_bigint::BigInt;
 use num_traits::{One, Zero};
 
@@ -74,7 +74,7 @@ impl IntegralVector {
         self.chart
             .0
             .iter()
-            .map(|numerator| Rat::new(numerator.clone(), self.chart.1.clone()))
+            .map(|numerator| canonical_ratio(numerator.clone(), self.chart.1.clone()))
             .collect()
     }
 
@@ -118,7 +118,7 @@ impl IntegralMatrix {
                 numerator += left * image;
             }
         }
-        Ok(Rat::new(numerator, &self.denominator * &self.denominator * &metric.denominator))
+        Ok(canonical_ratio(numerator, &self.denominator * &self.denominator * &metric.denominator))
     }
 
     /// Encode dense exact rows as `N / D`, retaining the declared column count even for `0 × m`.
@@ -322,8 +322,8 @@ impl IntegralMatrix {
         }
         let column_max = columns.into_iter().max().unwrap_or_else(BigInt::zero);
         (
-            Rat::new(column_max, self.denominator.clone()),
-            Rat::new(row_max, self.denominator.clone()),
+            canonical_ratio(column_max, self.denominator.clone()),
+            canonical_ratio(row_max, self.denominator.clone()),
         )
     }
 
@@ -344,7 +344,7 @@ impl IntegralMatrix {
                         if n.is_zero() {
                             Rat::zero()
                         } else {
-                            Rat::new(n * scale.numer(), denominator.clone())
+                            canonical_ratio(n * scale.numer(), denominator.clone())
                         }
                     })
                     .collect()
@@ -358,7 +358,7 @@ impl IntegralMatrix {
             .map(|i| {
                 self.numerators[i * self.columns..(i + 1) * self.columns]
                     .iter()
-                    .map(|n| Rat::new(n.clone(), self.denominator.clone()))
+                    .map(|n| canonical_ratio(n.clone(), self.denominator.clone()))
                     .collect()
             })
             .collect()
@@ -394,7 +394,7 @@ impl IntegralMatrix {
             }
             rows.push(
                 sums.into_iter()
-                    .map(|sum| Rat::new(if negate { -sum } else { sum }, denominator.clone()))
+                    .map(|sum| canonical_ratio(if negate { -sum } else { sum }, denominator.clone()))
                     .collect(),
             );
         }
@@ -440,7 +440,7 @@ pub(crate) fn ints(values: &[i64]) -> Vec<Rat> {
 pub(crate) fn dot(a: &[Rat], b: &[Rat]) -> Rat {
     let (left, left_denominator) = integral(a);
     let (right, right_denominator) = integral(b);
-    Rat::new(
+    canonical_ratio(
         integer_dot(&left, &right),
         left_denominator * right_denominator,
     )
@@ -538,7 +538,7 @@ pub(crate) fn row_dot(row: &[Rat], values: &[BigInt], denominator: &BigInt) -> R
             sum += entry.numer() * (&row_denominator / entry.denom()) * value;
         }
     }
-    Rat::new(sum, row_denominator * denominator)
+    canonical_ratio(sum, row_denominator * denominator)
 }
 
 pub(crate) fn add(a: &[Rat], b: &[Rat]) -> Vec<Rat> {
