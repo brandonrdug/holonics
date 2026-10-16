@@ -4,7 +4,9 @@
 //!
 //! `cargo run --release -p holonics --example listener -- --learn LEARN.hlsn [--learn-count N]
 //! [--release RELEASE.hlsn --keys KEYS.bin [--release-count N]] [--population N]
-//! [--max-release-octets N] [--reception carry|rest] [--arrival-context]`
+//! [--max-release-octets N] [--reception carry|rest] [--checkpoint-dir DIR
+//! --checkpoint-every 1,2,4,...] [--checkpoint-latest STATE --wall-seconds SECS]
+//! [--checkpoint-in STATE --population N --learn-from N] [--arrival-context]`
 //!
 //! The receiving layout stays at the original single-map default unless `--arrival-context`
 //! explicitly selects the paired finite-candidate layout used by the v26 MNIST comparison.
@@ -41,7 +43,10 @@ fn main() -> std::result::Result<(), Box<dyn Error>> {
         args.drain(at..at + 2);
     }
     println!("execution_backend=host_reference gpu_used=false reception={reception}");
-    octets::run(&port, &args, |field, current, material| {
-        port.mount_with(field, current, material)
-    })
+    octets::run(
+        &port,
+        &args,
+        |field, current, material| port.mount_with(field, current, material),
+        |field, current, material, state| port.mount_continued(field, current, material, state),
+    )
 }

@@ -73,9 +73,14 @@ fn run() -> Result<()> {
                 Reference::new(4, octets::BUDGET)
             };
             println!("execution_backend=host_reference gpu_used=false explicit_parity_mode=true");
-            octets::run(&port, &args, |field, current, material| {
-                port.mount_with(field, current, material)
-            })
+            octets::run(
+                &port,
+                &args,
+                |field, current, material| port.mount_with(field, current, material),
+                |field, current, material, state| {
+                    port.mount_continued(field, current, material, state)
+                },
+            )
         }
         Backend::Cuda => {
             // An unavailable card is a visible error. There is no silent fallback to host.
@@ -87,9 +92,14 @@ fn run() -> Result<()> {
             };
             let label = if reception_rest { "rest" } else { "carry" };
             println!("execution_backend=cuda card_ordinal=0 gpu_used=true reception={label}");
-            octets::run(&port, &args, |field, current, material| {
-                port.mount_with(field, current, material)
-            })
+            octets::run(
+                &port,
+                &args,
+                |field, current, material| port.mount_with(field, current, material),
+                |field, current, material, state| {
+                    port.mount_continued(field, current, material, state)
+                },
+            )
         }
     }
 }

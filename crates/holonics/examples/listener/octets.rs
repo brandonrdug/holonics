@@ -41,7 +41,9 @@ use num_bigint::{BigInt, BigUint};
 use num_traits::{One, Signed, Zero};
 
 use holonics::geometry::{RatVec3, screw::ScrewGenerator};
-use holonics::hnn::constitution::{Carrier, Constitution, DepositReading, LinearLocus, Locus};
+use holonics::hnn::constitution::{
+    Carrier, Constitution, ContinuingState, DepositReading, LinearLocus, Locus,
+};
 use holonics::hnn::encoding::Encoded;
 use holonics::hnn::encoding::observed::PairedObservation;
 use holonics::hnn::field::{ContactDeclaration, Current, Field, FieldDeclaration, RingDeclaration};
@@ -73,6 +75,120 @@ type Result<T> = std::result::Result<T, Box<dyn Error>>;
 )]
 fn read(path: &str) -> Result<Vec<u8>> {
     Ok(std::fs::read(path)?)
+}
+
+#[allow(
+    clippy::disallowed_methods,
+    reason = "full resident checkpoints are exterior example I/O"
+)]
+fn write_checkpoint(path: &str, bytes: &[u8]) -> Result<Vec<u8>> {
+    if let Some(parent) = std::path::Path::new(path).parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let temporary = format!("{path}.tmp");
+    std::fs::write(&temporary, bytes)?;
+    let staged = std::fs::read(&temporary)?;
+    if staged != bytes {
+        return Err(
+            format!("staged checkpoint {temporary:?} differed after write/read-back").into(),
+        );
+    }
+    std::fs::rename(&temporary, path)?;
+    let committed = std::fs::read(path)?;
+    if committed != bytes {
+        return Err(format!("committed checkpoint {path:?} differed after atomic rename").into());
+    }
+    Ok(committed)
+}
+
+fn checkpoint_path(directory: &str, completed: usize) -> String {
+    format!(
+        "{}/step-{completed:06}.state",
+        directory.trim_end_matches('/')
+    )
+}
+
+fn checkpoint_counts(value: &str) -> Result<Vec<usize>> {
+    let mut counts = value
+        .split(',')
+        .map(str::parse::<usize>)
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    counts.sort_unstable();
+    counts.dedup();
+    if counts.is_empty() || counts.contains(&0) {
+        return Err("--checkpoint-every requires positive comma-separated section counts".into());
+    }
+    Ok(counts)
+}
+
+fn save_checkpoint<R: ExposedResident>(
+    resident: &R,
+    opening: &Constitution,
+    source: usize,
+    directory: &str,
+    completed: usize,
+) -> Result<()> {
+    let state = resident.continuing_state(source)?;
+    if state.passage().is_none() {
+        return Err("checkpoint lacks the resident passage required for resume/evaluation".into());
+    }
+    let path = checkpoint_path(directory, completed);
+    let text = state.to_text();
+    let read_back = write_checkpoint(&path, text.as_bytes())?;
+    if read_back != text.as_bytes() {
+        return Err(format!("checkpoint {path:?} differed after write/read-back").into());
+    }
+    let read_back_text = std::str::from_utf8(&read_back)?;
+    let parsed = ContinuingState::from_text(read_back_text)?;
+    if parsed != state {
+        return Err(
+            format!("checkpoint {path:?} did not parse to its exact resident state").into(),
+        );
+    }
+    let restored = opening.clone().continued(&parsed)?;
+    if &restored != resident.constitution() {
+        return Err(
+            format!("checkpoint {path:?} does not restore the resident constitution").into(),
+        );
+    }
+    println!(
+        "checkpoint completed_sections={completed} kind=full_resident path={path:?} source_ring={source} bytes={} byte_roundtrip_equal=true state_parse_equal=true constitution_equal=true passage_included=true",
+        read_back.len(),
+    );
+    Ok(())
+}
+
+#[allow(
+    clippy::disallowed_methods,
+    reason = "full resident checkpoints are exterior example I/O"
+)]
+fn save_latest_checkpoint<R: ExposedResident>(
+    resident: &R,
+    opening: &Constitution,
+    source: usize,
+    path: &str,
+    completed: usize,
+) -> Result<()> {
+    let state = resident.continuing_state(source)?;
+    if state.passage().is_none() {
+        return Err("checkpoint lacks the resident passage required for resume/evaluation".into());
+    }
+    let text = state.to_text();
+    let read_back = write_checkpoint(path, text.as_bytes())?;
+    if read_back != text.as_bytes() {
+        return Err(format!("latest checkpoint {path:?} differed after write/read-back").into());
+    }
+    let parsed = ContinuingState::from_text(std::str::from_utf8(&read_back)?)?;
+    if parsed != state || opening.clone().continued(&parsed)? != *resident.constitution() {
+        return Err(
+            format!("latest checkpoint {path:?} failed state/constitution round-trip").into(),
+        );
+    }
+    println!(
+        "checkpoint_latest completed_sections={completed} kind=full_resident path={path:?} source_ring={source} bytes={} byte_roundtrip_equal=true state_parse_equal=true constitution_equal=true passage_included=true",
+        read_back.len(),
+    );
+    Ok(())
 }
 
 fn field(population: u64) -> Result<Field> {
@@ -556,6 +672,12 @@ struct Options {
     keys: Option<String>,
     population: Option<u64>,
     max_release_octets: usize,
+    checkpoint_dir: Option<String>,
+    checkpoint_every: Vec<usize>,
+    checkpoint_in: Option<String>,
+    learn_from: usize,
+    checkpoint_latest: Option<String>,
+    wall_seconds: Option<u64>,
 }
 
 fn options(args: &[String]) -> Result<Options> {
@@ -573,6 +695,12 @@ fn options(args: &[String]) -> Result<Options> {
         // [agent-inferred, October 16] The longest solution of the GSM8K learning partition, in
         // octets: a release longer than every target it learned from is held by declaration.
         max_release_octets: 1_228,
+        checkpoint_dir: None,
+        checkpoint_every: Vec::new(),
+        checkpoint_in: None,
+        learn_from: 0,
+        checkpoint_latest: None,
+        wall_seconds: None,
     };
     let mut at = 0;
     while at < args.len() {
@@ -596,6 +724,12 @@ fn options(args: &[String]) -> Result<Options> {
             "--keys" => options.keys = Some(value),
             "--population" => options.population = Some(value.parse()?),
             "--max-release-octets" => options.max_release_octets = value.parse()?,
+            "--checkpoint-dir" => options.checkpoint_dir = Some(value),
+            "--checkpoint-every" => options.checkpoint_every = checkpoint_counts(&value)?,
+            "--checkpoint-in" => options.checkpoint_in = Some(value),
+            "--learn-from" => options.learn_from = value.parse()?,
+            "--checkpoint-latest" => options.checkpoint_latest = Some(value),
+            "--wall-seconds" => options.wall_seconds = Some(value.parse()?),
             other => return Err(format!("unknown argument {other}").into()),
         }
         at += 2;
@@ -603,6 +737,31 @@ fn options(args: &[String]) -> Result<Options> {
     if options.read.is_some() && options.release.is_some() {
         return Err(
             "teacher-forced read and question-only release require separate processes".into(),
+        );
+    }
+    if !options.checkpoint_every.is_empty() && options.checkpoint_dir.is_none() {
+        return Err("--checkpoint-every requires --checkpoint-dir".into());
+    }
+    if options.wall_seconds == Some(0) {
+        return Err("--wall-seconds must be positive".into());
+    }
+    if options.wall_seconds.is_some() && options.checkpoint_latest.is_none() {
+        return Err("--wall-seconds requires --checkpoint-latest for safe boundary resume".into());
+    }
+    if options.checkpoint_latest.is_some() && options.learn.is_none() {
+        return Err("--checkpoint-latest requires a learning frame".into());
+    }
+    if options.learn_from > 0 && options.checkpoint_in.is_none() {
+        return Err("--learn-from requires --checkpoint-in".into());
+    }
+    if options.checkpoint_in.is_some() && options.learn.is_some() && options.learn_from == 0 {
+        return Err(
+            "resuming a learning frame with --checkpoint-in requires --learn-from N".into(),
+        );
+    }
+    if options.checkpoint_in.is_some() && options.population.is_none() {
+        return Err(
+            "--checkpoint-in requires --population from the original field declaration".into(),
         );
     }
     Ok(options)
@@ -664,6 +823,48 @@ mod boundary_tests {
         assert!(super::options(&args[..2]).is_ok());
         assert!(super::options(&args[2..]).is_ok());
     }
+
+    #[test]
+    fn full_resident_checkpoint_options_are_explicit_and_ordered() {
+        let args = [
+            "--checkpoint-dir",
+            "checkpoints",
+            "--checkpoint-every",
+            "64,16,64",
+        ]
+        .map(str::to_owned);
+        let parsed = super::options(&args).unwrap();
+        assert_eq!(parsed.checkpoint_every, [16, 64]);
+
+        let invalid = ["--checkpoint-in", "state"].map(str::to_owned);
+        assert!(super::options(&invalid).is_err());
+        let resumable = [
+            "--checkpoint-in",
+            "state",
+            "--population",
+            "80",
+            "--learn",
+            "learn.hlsn",
+            "--learn-from",
+            "16",
+        ]
+        .map(str::to_owned);
+        assert_eq!(super::options(&resumable).unwrap().learn_from, 16);
+        let bounded = [
+            "--learn",
+            "learn.hlsn",
+            "--checkpoint-latest",
+            "latest.state",
+            "--wall-seconds",
+            "3600",
+        ]
+        .map(str::to_owned);
+        let parsed = super::options(&bounded).unwrap();
+        assert_eq!(parsed.wall_seconds, Some(3600));
+        assert_eq!(parsed.checkpoint_latest.as_deref(), Some("latest.state"));
+        assert!(super::options(&["--wall-seconds", "0"].map(str::to_owned)).is_err());
+        assert!(super::options(&["--wall-seconds", "60"].map(str::to_owned)).is_err());
+    }
 }
 
 fn sections_of(path: Option<&String>, count: Option<usize>) -> Result<Vec<Section>> {
@@ -677,14 +878,28 @@ fn sections_of(path: Option<&String>, count: Option<usize>) -> Result<Vec<Sectio
     Ok(sections)
 }
 
-pub fn run<P, Mount>(port: &P, args: &[String], mount_with: Mount) -> Result<()>
+pub fn run<P, Mount, Restore>(
+    port: &P,
+    args: &[String],
+    mount_with: Mount,
+    mount_continued: Restore,
+) -> Result<()>
 where
     P: ExecutionPort,
     P::Resident: ExposedResident,
     Mount: Fn(&Field, &Current, Constitution) -> std::result::Result<P::Resident, HnnError>,
+    Restore: Fn(
+        &Field,
+        &Current,
+        Constitution,
+        &ContinuingState,
+    ) -> std::result::Result<P::Resident, HnnError>,
 {
     let options = options(args)?;
-    let learn = sections_of(options.learn.as_ref(), options.learn_count)?;
+    // Keep the whole learning frame for a stable field population across resumed suffix chunks.
+    // `--learn-count` is the global exclusive end index; `--learn-from` is the global start.
+    let learn = sections_of(options.learn.as_ref(), None)?;
+    let learn_end = options.learn_count.unwrap_or(learn.len());
     let release = sections_of(options.release.as_ref(), options.release_count)?;
     if release.iter().any(|section| !section.target.is_empty()) {
         return Err("question-only release sections must have empty targets".into());
@@ -710,6 +925,31 @@ where
     }
     let located =
         holonics::hnn::moment::capacity_located(&PERIODS, &[0], CLASSES, &OFFSETS)?.n_star();
+    if learn_end > learn.len() {
+        return Err(format!(
+            "--learn-count {learn_end} exceeds the available {} learning sections",
+            learn.len()
+        )
+        .into());
+    }
+    if options.learn_from > learn_end {
+        return Err(format!(
+            "--learn-from {} is after the requested training endpoint {learn_end}",
+            options.learn_from,
+        )
+        .into());
+    }
+    if options
+        .checkpoint_every
+        .iter()
+        .any(|&count| count <= options.learn_from || count > learn_end)
+    {
+        return Err(format!(
+            "checkpoint counts must lie in the current global training interval ({}, {learn_end}]",
+            options.learn_from,
+        )
+        .into());
+    }
     let population = options
         .population
         .unwrap_or(longest as u64)
@@ -739,11 +979,31 @@ where
         pairing,
         observation,
     };
-    let mut resident = mount_with(&field, &Current::at_rest(&field), material)?;
+    let mut resident = if let Some(path) = &options.checkpoint_in {
+        let text = String::from_utf8(read(path)?)?;
+        let state = ContinuingState::from_text(&text)?;
+        if state.ring() != 0 || state.passage().is_none() {
+            return Err("--checkpoint-in requires a full source-0 resident continuation".into());
+        }
+        let restored = material.clone().continued(&state)?;
+        let resident =
+            mount_continued(&field, &Current::at_rest(&field), material.clone(), &state)?;
+        if resident.constitution() != &restored {
+            return Err("continued mount did not reproduce the saved constitution".into());
+        }
+        println!(
+            "checkpoint_input path={path:?} bytes={} kind=full_resident passage_included=true mount_continued=true learned_sections_before_resume={}",
+            text.len(),
+            options.learn_from,
+        );
+        resident
+    } else {
+        mount_with(&field, &Current::at_rest(&field), material.clone())?
+    };
     println!(
         "listener chart=octet_nibbles places={PLACES} classes={CLASSES} end_letter={:?} rings={PERIODS:?} offsets={OFFSETS:?} exponent={EXPONENT} depth={DEPTH} sources=[0] receiver_ring=2 aperture=1 tolerance=1/{CLASSES} pairing=c^1 population={population} longest_section_cells={longest} located_n_star={located} learn_sections={} release_sections={} keys={} max_release_octets={}",
         sections::end_cells(),
-        learn.len(),
+        learn_end,
         release.len(),
         options.keys.as_deref().unwrap_or("none"),
         options.max_release_octets,
@@ -753,7 +1013,10 @@ where
     let mut run_code = CodeSum::default();
     let mut run_cost = Cost::default();
     let run_started = Instant::now();
-    for (index, section) in learn.iter().enumerate() {
+    let mut completed_sections = options.learn_from;
+    let mut stop_reason = "requested_end";
+    for index in options.learn_from..learn_end {
+        let section = &learn[index];
         let started = Instant::now();
         let mut cost = Cost::default();
         let mut code = CodeSum::default();
@@ -912,15 +1175,50 @@ where
             elapsed(started) / 1_000_000,
             cost.line(),
         );
+        if options.checkpoint_every.binary_search(&(index + 1)).is_ok() {
+            let directory = options
+                .checkpoint_dir
+                .as_deref()
+                .ok_or("checkpoint directory disappeared after option validation")?;
+            save_checkpoint(
+                &resident,
+                &material,
+                field.sources()[0],
+                directory,
+                index + 1,
+            )?;
+        }
         run_code.merge(&code);
         run_cost.merge(&cost);
+        completed_sections = index + 1;
+        if let Some(path) = options.checkpoint_latest.as_deref() {
+            save_latest_checkpoint(
+                &resident,
+                &material,
+                field.sources()[0],
+                path,
+                completed_sections,
+            )?;
+        }
+        if options
+            .wall_seconds
+            .is_some_and(|seconds| run_started.elapsed().as_secs() >= seconds)
+        {
+            stop_reason = "wall_budget_boundary";
+            break;
+        }
     }
-    if !learn.is_empty() {
+    println!(
+        "train_progress completed_sections={completed_sections} requested_end={learn_end} total_sections={} stop_reason={stop_reason} elapsed_wall_ns={}",
+        learn.len(),
+        elapsed(run_started),
+    );
+    if options.learn_from < learn_end {
         let cells = u128::from(run_code.cells.max(1));
         let learning = run_cost.refine + run_cost.compare + run_cost.deposit;
         println!(
             "learned sections={} target_cells={} sealed_bits={} {} learning_ns_per_target_cell={} rem {} wall_ns={} {}",
-            learn.len(),
+            completed_sections - options.learn_from,
             run_code.cells,
             run_code.bits(),
             stream.bits(),

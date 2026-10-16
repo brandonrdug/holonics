@@ -27,3 +27,19 @@ operand overflow. GPU correctness requires measured host/card parity, not compil
 
 Run the synthetic partition/framing/scoring checks with
 `python3 tools/gsm8k/test_tools.py`. They require neither GSM8K files nor a model.
+
+For a sustained pass with full-resident checkpoints and isolated question-only releases, build the
+CUDA listener once, then use `python3 -I tools/gsm8k/sustained.py --help`. The runner trains the
+complete `partition.train_indices` list (6,726 rows for the standard 7,473-row train split) until
+the first completed section boundary at or after its one-hour wall budget. It writes an atomic
+rolling `latest.state` at every completed section and durable named checkpoints at 1, 2, 4, 8, 16,
+64, 256, 1,024 and the final train count. Only after training stops does it evaluate a fixed prompt
+from a seen training row and one held-out development row per available checkpoint. Each prompt
+and checkpoint runs in a separate process restored with `mount_continued`, uses an empty-target
+frame, and restarts the same declared key bytes from byte zero. The manifest records source-row
+identities, hashes, actual training offset, wall-stop reason, reset exterior KT counters, and
+release/completion/framing/extracted-answer/no-answer/error counts. This is selected-prompt
+behavior, not a generalization claim. Resume a saved state using `--checkpoint-in STATE
+--population ORIGINAL_POPULATION --learn FRAME --learn-from N --learn-count 6726`; the frame must
+contain the same full training population. `--learn-count` is the global exclusive endpoint and
+`--learn-from` is the global starting section index.
