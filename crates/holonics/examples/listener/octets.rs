@@ -40,16 +40,20 @@ use std::{error::Error, time::Instant};
 use num_bigint::{BigInt, BigUint};
 use num_traits::{One, Signed, Zero};
 
+use holonics::compression::landmark::context::code_length;
 use holonics::geometry::{RatVec3, screw::ScrewGenerator};
 use holonics::hnn::constitution::{
     Carrier, Constitution, ContinuingState, DepositReading, LinearLocus, Locus,
 };
 use holonics::hnn::encoding::Encoded;
 use holonics::hnn::encoding::observed::PairedObservation;
-use holonics::hnn::field::{ContactDeclaration, Current, Field, FieldDeclaration, RingDeclaration};
+use holonics::hnn::field::{
+    ConstitutionRead, ContactDeclaration, Current, Field, FieldDeclaration, RingDeclaration,
+};
 use holonics::hnn::paired::{PairedCarrier, PairingDeclaration};
 use holonics::hnn::port::{Deposit, Handle, MomentId, ReceiptDetail};
 use holonics::hnn::receiving::cells::{CellDecision, CellLaw};
+use holonics::hnn::receiving::{COMBINED, TREE};
 use holonics::hnn::reference::ExposedResident;
 use holonics::hnn::{ExecutionPort, HnnError};
 use holonics::ratio::algebraic::ExactInterval;
@@ -580,20 +584,213 @@ where
         if consumed.carry_out {
             let admitted = resident.admitted().to_vec();
             let started = Instant::now();
-            port.close_aeon(resident, &admitted)?;
+            let closed = port.close_aeon(resident, &admitted)?;
             cost.close_aeon += elapsed(started);
             cost.close_aeons += 1;
+            if let Some(boundary) = closed.forward.present() {
+                println!(
+                    "aeon cells={} released={:?} constitution_bits=[{},{}] state_bits=[{},{}]",
+                    boundary.cells,
+                    boundary.collapse.released,
+                    boundary.collapse.bits[0],
+                    boundary.collapse.bits[1],
+                    boundary.state_bits[0],
+                    boundary.state_bits[1],
+                );
+            }
         }
     }
     moment.ok_or_else(|| "an empty passage opened no moment".into())
 }
 
-/// The compare's code length at its target: the receiver population's scored face (the wave's faces
-/// combined with the tree's at the causal address), the face the release draws from.
-fn scored_code(detail: &ReceiptDetail) -> Result<ExactInterval> {
+/// The compare's code lengths at its target: the receiver population's scored face (the wave's faces
+/// combined with the tree's at the causal address), the face the release draws from, and beside it
+/// the tree's executed face alone (the population's first family).
+fn scored_code(detail: &ReceiptDetail) -> Result<(ExactInterval, Option<ExactInterval>)> {
     match detail {
-        ReceiptDetail::Compare { code_length, .. } => Ok(code_length.clone()),
+        ReceiptDetail::Compare {
+            code_length, tree, ..
+        } => Ok((code_length.clone(), tree.first().cloned())),
         _ => Err("a compare returned no compare receipt".into()),
+    }
+}
+
+/// An exact code-length enclosure with integer endpoints `[⌊lower⌋, ⌈upper⌉]`.
+fn enclosure(interval: &ExactInterval) -> String {
+    format!(
+        "[{},{}]",
+        interval.lower.floor().to_integer(),
+        interval.upper.ceil().to_integer()
+    )
+}
+
+/// Accumulated likelihood codes since the population opening, excluding prior costs.
+/// A positive combined-minus-tree gap means the combined family's likelihood trails.
+/// No posterior-weight claim is made: priors, charging, and unresolved intervals remain distinct.
+fn population_line(constitution: &Constitution, ring: usize) -> String {
+    let Some(population) = constitution.population(ring) else {
+        return "population_tree=unavailable population_combined=unavailable population_gap=unavailable".to_owned();
+    };
+    let tree = population.family_code(TREE).ok().flatten();
+    let combined = population.family_code(COMBINED).ok().flatten();
+    let display = |value: &Option<ExactInterval>| {
+        value
+            .as_ref()
+            .map_or_else(|| "unavailable".to_owned(), enclosure)
+    };
+    let gap = match (&tree, &combined) {
+        (Some(tree), Some(combined)) => enclosure(&ExactInterval {
+            lower: &combined.lower - &tree.upper,
+            upper: &combined.upper - &tree.lower,
+        }),
+        _ => "unavailable".to_owned(),
+    };
+    format!(
+        "population_tree={} population_combined={} population_gap={gap}",
+        display(&tree),
+        display(&combined)
+    )
+}
+
+/// The current deposit receipt's prior exponent reading, `from->to`, with its held reason.
+/// This reports the active law's receipt; it does not infer monotonicity or recompute an old prior rule.
+fn prior_move(reading: &DepositReading) -> String {
+    reading
+        .charts
+        .iter()
+        .filter(|(locus, _)| matches!(locus, Locus::ReceivingMap(_)))
+        .filter_map(|(_, chart)| chart.prior.as_ref())
+        .map(|moved| match &moved.held {
+            Some(held) => format!("{}->{}/{held:?}", moved.from, moved.to),
+            None => format!("{}->{}", moved.from, moved.to),
+        })
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+/// The kind of the target octet a cell belongs to, read on the exterior octet chart: an observer's
+/// split of the read, never a law. The cells past the target's octets are its end letter.
+fn octet_kind(target: &[u8], j: usize) -> &'static str {
+    match target.get(j / PLACES) {
+        None => "end",
+        Some(b'0'..=b'9') => "digit",
+        Some(b'a'..=b'z' | b'A'..=b'Z') => "letter",
+        Some(b' ') => "space",
+        Some(b'\n') => "newline",
+        Some(b'<' | b'>') => "angle",
+        Some(b'=') => "equals",
+        Some(b'#') => "hash",
+        Some(_) => "other",
+    }
+}
+
+/// The drawn class's own code under the scored face it was drawn from, `−log₂ p(c)` enclosed by
+/// the face's mass enclosure: the release's surprise, comparable with a reference's teacher-forced
+/// code per cell.
+fn drawn_code(cell: &CellDecision, class: usize) -> Result<ExactInterval> {
+    let mass = cell
+        .face
+        .get(class)
+        .ok_or("the draw's face has no mass for its class")?;
+    if !mass.lower.is_positive() {
+        return Err("the drawn class's mass enclosure reaches zero".into());
+    }
+    Ok(ExactInterval {
+        lower: code_length(&mass.upper)?.lower,
+        upper: code_length(&mass.lower)?.upper,
+    })
+}
+
+/// Missing diagnostic enclosures never stop the listener or masquerade as zero code.
+#[derive(Default)]
+struct DiagnosticCode {
+    code: CodeSum,
+    missing: u64,
+}
+
+impl DiagnosticCode {
+    fn add(&mut self, interval: Option<&ExactInterval>) {
+        match interval {
+            Some(value) => self.code.add(value),
+            None => self.missing += 1,
+        }
+    }
+    fn merge(&mut self, other: &Self) {
+        self.code.merge(&other.code);
+        self.missing += other.missing;
+    }
+    fn bits(&self) -> String {
+        if self.missing == 0 {
+            self.code.bits()
+        } else {
+            format!("unavailable(missing={})", self.missing)
+        }
+    }
+}
+
+/// One kind's read: its cells' sealed and tree codes and the commit arm's outcomes against the
+/// target (a certified single class equal to it, a certified single class other than it, a hold).
+#[derive(Default)]
+struct KindRead {
+    sealed: CodeSum,
+    tree: DiagnosticCode,
+    right: u64,
+    wrong: u64,
+    hold: u64,
+}
+
+#[cfg(test)]
+mod diagnostic_tests {
+    use super::*;
+
+    #[test]
+    fn diagnostic_code_keeps_unavailable_distinct_from_zero() {
+        let mut code = DiagnosticCode::default();
+        code.add(Some(&ExactInterval::point(integer(2))));
+        assert_eq!(code.bits(), "[2,2]");
+        code.add(None);
+        assert_eq!(code.bits(), "unavailable(missing=1)");
+        let mut total = DiagnosticCode::default();
+        total.merge(&code);
+        assert_eq!(total.bits(), code.bits());
+    }
+
+    #[test]
+    fn drawn_surprise_uses_the_scored_mass_without_mutating_the_decision() {
+        let mut cell = CellDecision {
+            phase: 0,
+            release: ReleaseReturn::Hold,
+            classes: vec![0],
+            key: None,
+            bits: 4,
+            face: vec![ExactInterval::point(rat(1, 4))],
+        };
+        let before = cell.clone();
+        let code = drawn_code(&cell, 0).unwrap();
+        assert!(code.lower <= integer(2) && code.upper >= integer(2));
+        assert_eq!(cell, before);
+        cell.face[0].lower = integer(0);
+        let mut code = DiagnosticCode::default();
+        code.add(drawn_code(&cell, 0).ok().as_ref());
+        assert_eq!(code.bits(), "unavailable(missing=1)");
+        assert!(drawn_code(&cell, 1).is_err());
+    }
+
+    #[test]
+    fn exterior_kind_counts_both_nibbles_and_the_end_separately() {
+        let target = b"A1 \n<=>#?";
+        for (i, kind) in [
+            "letter", "digit", "space", "newline", "angle", "equals", "angle", "hash", "other",
+        ]
+        .iter()
+        .enumerate()
+        {
+            for place in 0..PLACES {
+                assert_eq!(octet_kind(target, i * PLACES + place), *kind);
+            }
+        }
+        assert_eq!(octet_kind(target, target.len() * PLACES), "end");
+        assert_eq!(octet_kind(target, target.len() * PLACES + 1), "end");
     }
 }
 
@@ -603,7 +800,7 @@ fn committed_classes<P: ExecutionPort>(
     resident: &mut P::Resident,
     pending: &holonics::hnn::port::PendingId,
     cost: &mut Cost,
-) -> Result<(String, Vec<usize>)>
+) -> Result<(String, Vec<usize>, bool)>
 where
     P::Resident: ExposedResident,
 {
@@ -618,7 +815,11 @@ where
         .cells
         .first()
         .ok_or("the commit decided no cell")?;
-    Ok((arm(cell), cell.classes.clone()))
+    Ok((
+        arm(cell),
+        cell.classes.clone(),
+        matches!(cell.release, ReleaseReturn::Released { .. }),
+    ))
 }
 
 fn arm(cell: &CellDecision) -> String {
@@ -1011,6 +1212,7 @@ where
     let mut stream = Stream::new();
     let mut factor_releases = FactorReleases::default();
     let mut run_code = CodeSum::default();
+    let mut run_tree = DiagnosticCode::default();
     let mut run_cost = Cost::default();
     let run_started = Instant::now();
     let mut completed_sections = options.learn_from;
@@ -1039,6 +1241,7 @@ where
         let mut features = Vec::new();
         let mut maximal_runs: BTreeMap<Vec<usize>, u64> = BTreeMap::new();
         let mut wave = CodeSum::default();
+        let mut tree_code = DiagnosticCode::default();
         for (j, &class) in target.iter().enumerate() {
             let cell_started = Instant::now();
             let phases = resident
@@ -1066,7 +1269,8 @@ where
             }
             let wave_code = face.code_length(class)?;
             wave.add(&wave_code);
-            let (committed, maximal) = committed_classes(port, &mut resident, &pending, &mut cost)?;
+            let (committed, maximal, _) =
+                committed_classes(port, &mut resident, &pending, &mut cost)?;
             *maximal_runs.entry(maximal.clone()).or_default() += 1;
             let kt = stream.code(class);
             let target_cell = boundary.observation.encode(&[class])?;
@@ -1074,8 +1278,9 @@ where
             let (staged, compared) = port.compare(&mut resident, pending, &target_cell)?;
             let compare_ns = elapsed(compare_started);
             cost.compare += compare_ns;
-            let sealed = scored_code(&compared.receipt.detail)?;
+            let (sealed, tree) = scored_code(&compared.receipt.detail)?;
             code.add(&sealed);
+            tree_code.add(tree.as_ref());
             features.extend(
                 compared
                     .deposit
@@ -1091,6 +1296,11 @@ where
                 .present()
                 .map(stepped_families)
                 .unwrap_or_default();
+            let prior = deposited
+                .deposit
+                .present()
+                .map(prior_move)
+                .unwrap_or_default();
             if let Some(reading) = deposited.deposit.present() {
                 factor_releases.add(reading, resident.constitution())?;
             }
@@ -1100,9 +1310,11 @@ where
             moment = ingest(port, &mut resident, Some(moment), &next, &mut cost)?;
             stream.count(class);
             println!(
-                "cell section={index} j={j} class={class} sealed=[{},{}] wave=[{},{}] commit={committed} kt0={}/{} kt2={}/{} kt4={}/{} refine_ns={refine_ns} compare_ns={compare_ns} deposit_ns={deposit_ns} cell_ns={} steps={stepped}",
+                "cell section={index} j={j} class={class} sealed=[{},{}] tree={} wave=[{},{}] commit={committed} kt0={}/{} kt2={}/{} kt4={}/{} refine_ns={refine_ns} compare_ns={compare_ns} deposit_ns={deposit_ns} cell_ns={} steps={stepped} prior={prior}",
                 sealed.lower,
                 sealed.upper,
+                tree.as_ref()
+                    .map_or_else(|| "unavailable".to_owned(), enclosure),
                 wave_code.lower,
                 wave_code.upper,
                 kt[0].0,
@@ -1163,11 +1375,13 @@ where
             .collect::<Vec<_>>()
             .join(",");
         println!(
-            "section index={index} source_cells={} target_cells={} sealed_bits={} wave_bits={} {section_baselines} committed_classes={maximal_runs:?} precision_event={precision_applied} commit={} exact_constitution_bits={} bits_by_locus=[{by_locus}] factor_release={} resident_state_bits={} elapsed_ms={} {}",
+            "section index={index} source_cells={} target_cells={} sealed_bits={} tree_bits={} wave_bits={} {} {section_baselines} committed_classes={maximal_runs:?} precision_event={precision_applied} commit={} exact_constitution_bits={} bits_by_locus=[{by_locus}] factor_release={} resident_state_bits={} elapsed_ms={} {}",
             source.len(),
             target.len(),
             code.bits(),
+            tree_code.bits(),
             wave.bits(),
+            population_line(resident.constitution(), phases.ring()),
             resident.constitution().commit(),
             resident.constitution().exact_bits(),
             factor_releases.line(),
@@ -1189,6 +1403,7 @@ where
             )?;
         }
         run_code.merge(&code);
+        run_tree.merge(&tree_code);
         run_cost.merge(&cost);
         completed_sections = index + 1;
         if let Some(path) = options.checkpoint_latest.as_deref() {
@@ -1217,10 +1432,15 @@ where
         let cells = u128::from(run_code.cells.max(1));
         let learning = run_cost.refine + run_cost.compare + run_cost.deposit;
         println!(
-            "learned sections={} target_cells={} sealed_bits={} {} learning_ns_per_target_cell={} rem {} wall_ns={} {}",
+            "learned sections={} target_cells={} sealed_bits={} tree_bits={} {} {} learning_ns_per_target_cell={} rem {} wall_ns={} {}",
             completed_sections - options.learn_from,
             run_code.cells,
             run_code.bits(),
+            run_tree.bits(),
+            resident.admitted().first().map_or_else(
+                || "population=unavailable".to_owned(),
+                |phase| population_line(resident.constitution(), phase.ring())
+            ),
             stream.bits(),
             learning / cells,
             learning % cells,
@@ -1228,9 +1448,9 @@ where
             run_cost.line(),
         );
     }
-    // The read: each section's target read teacher-forced through the learned constitution, with no
-    // compare and no deposit, so the material and the observation chart hold still across the
-    // section and the code is the learned face's on that passage.
+    // Teacher-forced read: compare stages the target only to read its receipt, then the staged
+    // deposit is discarded. No target deposit is applied; the passage still ingests each target.
+    // The diagnostics observe those existing receipts and add no native operation.
     for (index, section) in reads.iter().enumerate() {
         let started = Instant::now();
         let mut cost = Cost::default();
@@ -1247,6 +1467,8 @@ where
         }
         let mut single_hits = 0u64;
         let mut wave = CodeSum::default();
+        let mut tree_code = DiagnosticCode::default();
+        let mut kinds: BTreeMap<&'static str, KindRead> = BTreeMap::new();
         for (j, &class) in target.iter().enumerate() {
             let phases = resident
                 .admitted()
@@ -1265,8 +1487,17 @@ where
                     format!("expected one receiving phase, got {}", faces.faces.len()).into(),
                 );
             };
-            wave.add(&face.code_length(class)?);
-            let (_, maximal) = committed_classes(port, &mut resident, &pending, &mut cost)?;
+            let wave_code = face.code_length(class)?;
+            wave.add(&wave_code);
+            let (committed, maximal, certified) =
+                committed_classes(port, &mut resident, &pending, &mut cost)?;
+            let kind = octet_kind(&section.target, j);
+            let read = kinds.entry(kind).or_default();
+            match (certified, maximal.as_slice()) {
+                (true, [single]) if *single == class => read.right += 1,
+                (true, _) => read.wrong += 1,
+                (false, _) => read.hold += 1,
+            }
             if maximal == [class] {
                 single_hits += 1;
             }
@@ -1274,9 +1505,22 @@ where
             let compare_started = Instant::now();
             let (staged, compared) = port.compare(&mut resident, pending, &target_cell)?;
             cost.compare += elapsed(compare_started);
-            let sealed = scored_code(&compared.receipt.detail)?;
+            let (sealed, tree) = scored_code(&compared.receipt.detail)?;
             code.add(&sealed);
+            tree_code.add(tree.as_ref());
             phase_bits[j % 2].add(&sealed);
+            let read = kinds.entry(kind).or_default();
+            read.sealed.add(&sealed);
+            read.tree.add(tree.as_ref());
+            println!(
+                "read_cell section={index} j={j} class={class} kind={kind} sealed=[{},{}] tree={} wave=[{},{}] commit={committed}",
+                sealed.lower,
+                sealed.upper,
+                tree.as_ref()
+                    .map_or_else(|| "unavailable".to_owned(), enclosure),
+                wave_code.lower,
+                wave_code.upper,
+            );
             frozen.code(class);
             frozen.advance(class);
             port.discard(&mut resident, Handle::Staged(staged))?;
@@ -1285,10 +1529,11 @@ where
         }
         port.discard(&mut resident, Handle::Moment(moment))?;
         println!(
-            "read section={index} source_cells={} target_cells={} sealed_bits={} wave_bits={} frozen_{} high_nibble_bits={} low_nibble_bits={} single_committed_hits={single_hits} elapsed_ms={} {}",
+            "read section={index} source_cells={} target_cells={} sealed_bits={} tree_bits={} wave_bits={} frozen_{} high_nibble_bits={} low_nibble_bits={} single_committed_hits={single_hits} elapsed_ms={} {}",
             source.len(),
             target.len(),
             code.bits(),
+            tree_code.bits(),
             wave.bits(),
             frozen.bits().replace(" kt", " frozen_kt"),
             phase_bits[0].bits(),
@@ -1296,6 +1541,17 @@ where
             elapsed(started) / 1_000_000,
             cost.line(),
         );
+        for (kind, read) in &kinds {
+            println!(
+                "read_kind section={index} kind={kind} cells={} sealed_bits={} tree_bits={} certified_right={} certified_wrong={} hold={}",
+                read.sealed.cells,
+                read.sealed.bits(),
+                read.tree.bits(),
+                read.right,
+                read.wrong,
+                read.hold,
+            );
+        }
     }
     for (index, section) in release.iter().enumerate() {
         let started = Instant::now();
@@ -1306,6 +1562,7 @@ where
         let encoded = boundary.observation.encode(&source)?;
         let mut moment = ingest(port, &mut resident, None, &encoded, &mut cost)?;
         let mut released: Vec<usize> = Vec::new();
+        let mut release_code = DiagnosticCode::default();
         let mut stop = "maximum";
         while released.len() < 2 * options.max_release_octets {
             let phases = resident
@@ -1347,6 +1604,7 @@ where
                 stop = "held";
                 break;
             };
+            release_code.add(drawn_code(draw_cell, class).ok().as_ref());
             released.push(class);
             let next = boundary.observation.encode(&[class])?;
             moment = ingest(port, &mut resident, Some(moment), &next, &mut cost)?;
@@ -1366,9 +1624,10 @@ where
             .filter(|piece| matches!(piece, Piece::Slip(_)))
             .count();
         println!(
-            "released section={index} cells={} octets={} slips={slips} stop={stop} keys_read={} elapsed_ms={} {}",
+            "released section={index} cells={} octets={} slips={slips} stop={stop} release_code_bits={} keys_read={} elapsed_ms={} {}",
             released.len(),
             pieces.len() - slips,
+            release_code.bits(),
             keys.keys_read(),
             elapsed(started) / 1_000_000,
             cost.line(),
