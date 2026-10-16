@@ -34,6 +34,9 @@
 //! stream (every ingested cell counted, target cells coded before they are counted), each code the
 //! exact product `Π (2N + 16)/(2n + 1)` reported as a bit enclosure with integer endpoints.
 
+#[path = "continuing.rs"]
+pub mod continuing;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::{error::Error, time::Instant};
 

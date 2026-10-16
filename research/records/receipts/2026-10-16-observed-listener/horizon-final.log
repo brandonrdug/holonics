@@ -1,0 +1,17 @@
+
+running 1 test
+declared horizon=23799; native ingestion only fills refusal fixture
+aeon cells=2541 released={} constitution_bits=[70685,70685] state_bits=[208633,208633]
+aeon cells=2541 released={} constitution_bits=[70685,70685] state_bits=[208735,208735]
+aeon cells=2541 released={} constitution_bits=[70685,70685] state_bits=[208736,208736]
+aeon cells=2541 released={} constitution_bits=[70685,70685] state_bits=[208837,208837]
+aeon cells=2541 released={} constitution_bits=[70685,70685] state_bits=[208837,208837]
+aeon cells=2541 released={} constitution_bits=[70685,70685] state_bits=[208838,208838]
+aeon cells=2541 released={} constitution_bits=[70685,70685] state_bits=[208939,208939]
+aeon cells=2541 released={} constitution_bits=[70685,70685] state_bits=[208939,208939]
+aeon cells=2541 released={} constitution_bits=[70685,70685] state_bits=[208939,208939]
+test octets::continuing::tests::horizon_refuses_both_observation_and_fork_without_trunk_change ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 10.19s
+
+receipt elapsed_ms=10198 peak_rss_kib=67192 exit=0

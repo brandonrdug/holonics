@@ -1,0 +1,9 @@
+{
+  "native_api_base": "ae62c2cf33078ac99515369fe1aa6019eebbedf6",
+  "sha256": {
+    "crates/holonics/examples/listener.rs": "ee8c8dafc9d66aba71e4b02072d497d46ee12932c86dbbecd0db077816123d73",
+    "crates/holonics/examples/listener/octets.rs": "3ad2421cec16f3ac542057cd117790271a017c45fe4d6358fc293fbdfdca2666",
+    "crates/holonics/examples/listener/continuing.rs": "98776a8e005bbc535975645089c3daca2c569ca2e99bf5e7836810cf5d95a4f4",
+    "crates/holonics/src/hnn/reference/observed.rs": "59261d203191b40c95010dd5aac7d19f1bb882269f894d0d80050b9dd26f16fe"
+  }
+}

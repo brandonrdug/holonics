@@ -8,6 +8,14 @@
 //! --checkpoint-every 1,2,4,...] [--checkpoint-latest STATE --wall-seconds SECS]
 //! [--checkpoint-in STATE --population N --learn-from N] [--arrival-context]`
 //!
+//! Host-only opt-in: `--observed-continuing --learn STREAM.hlsn --population N
+//! --max-release-octets N --keys KEYS.bin [--learn-count N] [--reception carry|rest]`.
+//! This bounded fixed-precision route teaches every delivered source and answer class on one
+//! resident/moment across sections. At each question end it draws only on a clone of that moment.
+//! Population and release cap must be explicit before frames are read. Precision/checkpoint
+//! options are refused; there is no serialized-resume, GPU or indefinite-capacity claim.
+//! Generation is capped raw classes, with no answer comparison or delimiter validation/repair.
+//!
 //! The receiving layout stays at the original single-map default unless `--arrival-context`
 //! explicitly selects the paired finite-candidate layout used by the v26 MNIST comparison.
 //! Teacher-forced `--read` and question-only `--release` require separate processes; release
@@ -43,6 +51,10 @@ fn main() -> std::result::Result<(), Box<dyn Error>> {
         args.drain(at..at + 2);
     }
     println!("execution_backend=host_reference gpu_used=false reception={reception}");
+    if let Some(at) = args.iter().position(|arg| arg == "--observed-continuing") {
+        args.remove(at);
+        return octets::continuing::run(&port, &args);
+    }
     octets::run(
         &port,
         &args,

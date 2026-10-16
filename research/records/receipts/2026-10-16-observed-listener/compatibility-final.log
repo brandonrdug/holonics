@@ -1,0 +1,16 @@
+
+running 10 tests
+test octets::boundary_tests::arrival_context_is_explicit_and_compatible_with_paired_observation ... ok
+test octets::boundary_tests::full_resident_checkpoint_options_are_explicit_and_ordered ... ok
+test octets::boundary_tests::teacher_forced_read_and_question_only_release_cannot_share_a_process ... ok
+test octets::continuing::tests::explicit_bounds_and_incompatible_options_refuse_before_io ... ok
+test octets::diagnostic_tests::diagnostic_code_keeps_unavailable_distinct_from_zero ... ok
+test octets::diagnostic_tests::drawn_surprise_uses_the_scored_mass_without_mutating_the_decision ... ok
+test octets::diagnostic_tests::exterior_kind_counts_both_nibbles_and_the_end_separately ... ok
+test octets::diagnostic_tests::face_spread_distinguishes_normalized_cells_and_fibres ... ok
+test sections::tests::a_cell_out_of_place_is_shown_as_a_slip ... ok
+test sections::tests::the_chart_reads_back_every_octet_and_its_end ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 3.60s
+
+receipt elapsed_ms=3603 peak_rss_kib=19308 exit=0

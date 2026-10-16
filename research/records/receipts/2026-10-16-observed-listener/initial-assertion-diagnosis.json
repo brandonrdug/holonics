@@ -1,0 +1,9 @@
+{
+  "initial_test_exit": 101,
+  "elapsed_ms": 44651,
+  "peak_rss_kib": 113272,
+  "per_cell_receipts_equal": true,
+  "whole_debug_equal": false,
+  "only_wall_times_differ": true,
+  "correction": "Exclude only exterior WallTimes between independent runs; preserve exact full Debug equality before/after operations on same trunk."
+}

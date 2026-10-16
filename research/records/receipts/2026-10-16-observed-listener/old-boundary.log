@@ -1,0 +1,9 @@
+
+running 3 tests
+test octets::boundary_tests::teacher_forced_read_and_question_only_release_cannot_share_a_process ... ok
+test octets::boundary_tests::full_resident_checkpoint_options_are_explicit_and_ordered ... ok
+test octets::boundary_tests::arrival_context_is_explicit_and_compatible_with_paired_observation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 2.56s
+
+receipt elapsed_ms=2565 peak_rss_kib=19224 exit=0

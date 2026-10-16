@@ -1,0 +1,3 @@
+{"args": ["--observed-continuing", "--learn", "absent.hlsn", "--keys", "absent.keys"], "exit": 1, "stderr": "Error: \"--observed-continuing requires explicit --population before frames are read\"\n"}
+{"args": ["--observed-continuing", "--learn", "absent.hlsn", "--keys", "absent.keys", "--population", "65536"], "exit": 1, "stderr": "Error: \"--observed-continuing requires explicit --max-release-octets before frames are read\"\n"}
+{"args": ["--read", "absent.hlsn", "--release", "absent.hlsn"], "exit": 1, "stderr": "Error: \"teacher-forced read and question-only release require separate processes\"\n"}
