@@ -34,8 +34,143 @@ pub struct PairedObservation {
     ports: Vec<ObservationPort>,
 }
 
+/// Invert the Gram in the exact even/odd sectors of its complete class pairing.
+/// A nonpairable matrix uses the original general inverse. The reconstructed inverse
+/// is certified on the complete original domain in both directions, as the general
+/// inverse is; no approximate inverse or alternative left decoder is substituted.
+fn paired_gram_inverse(
+    gram: &ExactRatMatrix,
+    pairs: &[(usize, usize)],
+) -> Result<ExactRatMatrix, crate::ratio::linear::ExactLinearError> {
+    let n = gram.rows();
+    if gram.columns() != n || pairs.len().checked_mul(2) != Some(n) || n == 0 {
+        return gram.inverse();
+    }
+    let mut covered = vec![false; n];
+    for &(a, b) in pairs {
+        if a >= n || b >= n || a == b || covered[a] || covered[b] {
+            return gram.inverse();
+        }
+        covered[a] = true;
+        covered[b] = true;
+    }
+    let mut plus = Vec::with_capacity(pairs.len());
+    let mut minus = Vec::with_capacity(pairs.len());
+    for &(a, b) in pairs {
+        let mut positive = Vec::with_capacity(pairs.len());
+        let mut negative = Vec::with_capacity(pairs.len());
+        for &(c, d) in pairs {
+            let ac = gram.get(a, c)?;
+            let ad = gram.get(a, d)?;
+            if ac != gram.get(b, d)? || ad != gram.get(b, c)? {
+                return gram.inverse();
+            }
+            positive.push(ac + ad);
+            negative.push(ac - ad);
+        }
+        plus.push(positive);
+        minus.push(negative);
+    }
+    let plus = ExactRatMatrix::new(plus)?.inverse()?;
+    let minus = ExactRatMatrix::new(minus)?.inverse()?;
+    let mut rows = vec![vec![integer(0); n]; n];
+    let two = integer(2);
+    for (i, &(a, b)) in pairs.iter().enumerate() {
+        for (j, &(c, d)) in pairs.iter().enumerate() {
+            let same = (plus.get(i, j)? + minus.get(i, j)?) / &two;
+            let cross = (plus.get(i, j)? - minus.get(i, j)?) / &two;
+            rows[a][c] = same.clone();
+            rows[b][d] = same;
+            rows[a][d] = cross.clone();
+            rows[b][c] = cross;
+        }
+    }
+    let inverse = ExactRatMatrix::new(rows)?;
+    let identity = ExactRatMatrix::identity(n)?;
+    if gram.multiply(&inverse)? != identity || inverse.multiply(gram)? != identity {
+        return Err(crate::ratio::linear::ExactLinearError::InverseCertificateFailure);
+    }
+    Ok(inverse)
+}
+
 impl PairedObservation {
     pub fn admit(
+        field: &Field,
+        material: &impl ConstitutionRead,
+        pairing: &PairingDeclaration,
+    ) -> Result<Self, EncodingError> {
+        let classes = field.alphabet();
+        let sources = holding_sources(field, classes)?;
+        if sources.is_empty() {
+            return Err(chart_refusal("observations require a source ring"));
+        }
+        let mut ports = Vec::new();
+        for &(ring, _) in &sources {
+            let injection = material
+                .source_port(ring)
+                .ok_or_else(|| chart_refusal("the observation has no producing source port"))?
+                .clone();
+            let carrier = PairedCarrier::admit(field, ring, pairing, &injection).map_err(|_| {
+                chart_refusal("the producing observation port does not carry the declared dyad")
+            })?;
+            if carrier.sigma().table().iter().any(Option::is_none) {
+                return Err(chart_refusal(
+                    "the observation pairing covers every boundary class",
+                ));
+            }
+            let transpose = injection.transpose()?;
+            let gram = transpose.multiply(&injection)?;
+            let decoder =
+                paired_gram_inverse(&gram, carrier.sigma().pairs())?.multiply(&transpose)?;
+            if decoder.multiply(&injection)? != ExactRatMatrix::identity(classes)? {
+                return Err(chart_refusal(
+                    "the observation decoder does not recover every class",
+                ));
+            }
+            let width = carrier.width();
+            // Read the actual ring owner's rotor, rather than duplicating its permutation law.
+            let columns: Vec<_> = (0..width)
+                .map(|column| {
+                    let unit: Vec<_> = (0..width)
+                        .map(|row| integer(i64::from(row == column)))
+                        .collect();
+                    field.ring(ring).rotate(&unit, &num_bigint::BigInt::from(1))
+                })
+                .collect();
+            let rotor = ExactRatMatrix::shaped(
+                width,
+                width,
+                (0..width)
+                    .map(|row| columns.iter().map(|column| column[row].clone()).collect())
+                    .collect(),
+            )?;
+            let advanced = rotor.multiply(&injection)?;
+            let reduced = decoder.multiply(&advanced)?;
+            let residual = advanced.subtract(&injection.multiply(&reduced)?)?;
+            // Both squares checked on their complete domain, without dropping the remainder.
+            if injection.multiply(&reduced)?.add(&residual)? != advanced {
+                return Err(chart_refusal(
+                    "the observation rotor square lost its residual",
+                ));
+            }
+            ports.push(ObservationPort {
+                carrier,
+                injection,
+                decoder,
+                rotor,
+                reduced,
+                residual,
+            });
+        }
+        Ok(Self {
+            classes,
+            sources,
+            ports,
+        })
+    }
+
+    #[cfg(test)]
+    fn admit_reference(
         field: &Field,
         material: &impl ConstitutionRead,
         pairing: &PairingDeclaration,
@@ -439,5 +574,185 @@ mod tests {
             .with_symmetric_source(0, port, carrier.symmetry())
             .unwrap();
         assert!(PairedObservation::admit(&field, &material, &pairing).is_err());
+    }
+    #[test]
+    fn paired_gram_inverse_matches_general_oracle_and_falls_back() {
+        use crate::ratio::rat;
+        for n in [2, 4, 6, 10, 16, 32] {
+            // Reverse-oriented, non-adjacent pairs: never assume c xor 1.
+            let pairs: Vec<_> = (0..n / 2).map(|i| (n - 1 - i, i)).collect();
+            let mut rows = vec![vec![integer(0); n]; n];
+            for (i, &(a, b)) in pairs.iter().enumerate() {
+                for (j, &(c, d)) in pairs.iter().enumerate() {
+                    let same = if i == j {
+                        integer((n * 4) as i64)
+                    } else {
+                        rat((i + j + 1) as i64, 8)
+                    };
+                    let cross = rat((i + j + 2) as i64, 16);
+                    rows[a][c] = same.clone();
+                    rows[b][d] = same;
+                    rows[a][d] = cross.clone();
+                    rows[b][c] = cross;
+                }
+            }
+            let gram = ExactRatMatrix::new(rows.clone()).unwrap();
+            assert_eq!(
+                paired_gram_inverse(&gram, &pairs).unwrap(),
+                gram.inverse().unwrap()
+            );
+            // Break commutation without breaking invertibility: exact generic fallback.
+            rows[0][0] += rat(1, 32);
+            let unpaired = ExactRatMatrix::new(rows).unwrap();
+            assert_eq!(
+                paired_gram_inverse(&unpaired, &pairs).unwrap(),
+                unpaired.inverse().unwrap()
+            );
+            assert_eq!(
+                paired_gram_inverse(&gram, &[]).unwrap(),
+                gram.inverse().unwrap()
+            );
+            assert_eq!(
+                paired_gram_inverse(&gram, &vec![(0, 0); n / 2]).unwrap(),
+                gram.inverse().unwrap()
+            );
+        }
+        let zero = ExactRatMatrix::zero(4, 4).unwrap();
+        assert_eq!(
+            paired_gram_inverse(&zero, &[(0, 1), (2, 3)]),
+            zero.inverse()
+        );
+    }
+
+    #[test]
+    fn paired_observation_matches_independent_original_admission() {
+        let (field, material, pairing) = fixture();
+        assert_eq!(
+            PairedObservation::admit(&field, &material, &pairing).unwrap(),
+            PairedObservation::admit_reference(&field, &material, &pairing).unwrap()
+        );
+        let port = ExactRatMatrix::zero(10, 4).unwrap();
+        let carrier = PairedCarrier::admit(&field, 0, &pairing, &port).unwrap();
+        let singular = Constitution::initial(&field, 1 << 40)
+            .unwrap()
+            .with_symmetric_source(0, port, carrier.symmetry())
+            .unwrap();
+        assert_eq!(
+            format!(
+                "{:?}",
+                PairedObservation::admit(&field, &singular, &pairing)
+            ),
+            format!(
+                "{:?}",
+                PairedObservation::admit_reference(&field, &singular, &pairing)
+            )
+        );
+    }
+
+    /// Explicit local diagnostic only. Reads an exported exact E, without running training.
+    #[test]
+    #[ignore = "set HOLONICS_OBSERVATION_PORTS to colon-separated exported E checkpoints"]
+    #[allow(clippy::disallowed_methods)]
+    fn paired_observation_checkpoint_oracle_and_timing() {
+        use crate::geometry::{RatVec3, screw::ScrewGenerator};
+        use crate::hnn::field::{ContactDeclaration, RingDeclaration};
+        use crate::ratio::rat;
+        use std::{str::FromStr, time::Instant};
+        let paths = std::env::var("HOLONICS_OBSERVATION_PORTS").unwrap();
+        for path in paths.split(':') {
+            let text = std::fs::read_to_string(path).unwrap();
+            let mut words = text.split_whitespace();
+            assert_eq!(words.next(), Some("E"));
+            let rows: usize = words.next().unwrap().parse().unwrap();
+            let classes: usize = words.next().unwrap().parse().unwrap();
+            assert_eq!(rows % 2, 0);
+            let port = ExactRatMatrix::new(
+                (0..rows)
+                    .map(|_| {
+                        (0..classes)
+                            .map(|_| Rat::from_str(words.next().unwrap()).unwrap())
+                            .collect()
+                    })
+                    .collect(),
+            )
+            .unwrap();
+            let periods = [rows as u64 / 2, 7, 11];
+            let axis = ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero());
+            let mut d = FieldDeclaration::campaign_one(1 << 17);
+            d.rings = periods
+                .iter()
+                .enumerate()
+                .map(|(g, &period)| RingDeclaration {
+                    period,
+                    screw: axis.clone(),
+                    placements: (0..period)
+                        .map(|n| FieldDeclaration::quarter_turn(n, period))
+                        .collect(),
+                    lock: if g == 0 {
+                        (0..classes as u64).collect()
+                    } else {
+                        Vec::new()
+                    },
+                    reflector: (0..period)
+                        .map(|p| ((period - p) % period) as usize)
+                        .collect(),
+                    admittance: integer(2),
+                    initial: 0,
+                })
+                .collect();
+            d.contacts = [(0, 1), (1, 2)]
+                .iter()
+                .map(|&(from, to)| ContactDeclaration {
+                    from,
+                    to,
+                    channel: (0..periods[from].min(periods[to]) as usize)
+                        .map(|i| (i, i))
+                        .collect(),
+                    admittance: integer(2),
+                    exponent: integer(2),
+                })
+                .collect();
+            d.sources = vec![0];
+            d.loops.clear();
+            d.alphabet = classes;
+            d.offsets = vec![1, 2];
+            d.receivers[0].ring = 2;
+            d.receivers[0].aperture = 1;
+            d.receivers[0].depth = 6;
+            d.receivers[0].tolerance = rat(1, classes as i64);
+            d.lattice.clear();
+            let field = Field::declare(d.by_lattice_rule()).unwrap();
+            let pairing = PairingDeclaration::Family {
+                table: (0..classes).map(|c| (c, c ^ 1)).collect(),
+            };
+            let carrier = PairedCarrier::admit(&field, 0, &pairing, &port).unwrap();
+            let material = Constitution::initial(&field, 1 << 40)
+                .unwrap()
+                .with_symmetric_source(0, port.clone(), carrier.symmetry())
+                .unwrap();
+            let transpose = port.transpose().unwrap();
+            let gram = transpose.multiply(&port).unwrap();
+            let start = Instant::now();
+            let old_inverse = gram.inverse().unwrap();
+            let old_ns = start.elapsed().as_nanos();
+            let start = Instant::now();
+            let new_inverse = paired_gram_inverse(&gram, carrier.sigma().pairs()).unwrap();
+            let new_ns = start.elapsed().as_nanos();
+            assert_eq!(old_inverse, new_inverse);
+            let start = Instant::now();
+            let old = PairedObservation::admit_reference(&field, &material, &pairing).unwrap();
+            let admission_old_ns = start.elapsed().as_nanos();
+            let start = Instant::now();
+            let new = PairedObservation::admit(&field, &material, &pairing).unwrap();
+            let admission_new_ns = start.elapsed().as_nanos();
+            assert_eq!(old, new);
+            assert_eq!(
+                old.encode(&(0..classes).collect::<Vec<_>>()).unwrap(),
+                new.encode(&(0..classes).collect::<Vec<_>>()).unwrap()
+            );
+            println!(
+                "checkpoint={path} rows={rows} classes={classes} full_inverse_ns={old_ns} paired_inverse_ns={new_ns} reference_admission_ns={admission_old_ns} paired_admission_ns={admission_new_ns} exact_observation_equal=true"
+            );
+        }
     }
 }
