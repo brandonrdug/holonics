@@ -34,7 +34,7 @@
 //! stream (every ingested cell counted, target cells coded before they are counted), each code the
 //! exact product `Π (2N + 16)/(2n + 1)` reported as a bit enclosure with integer endpoints.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::{error::Error, time::Instant};
 
 use num_bigint::{BigInt, BigUint};
@@ -52,6 +52,7 @@ use holonics::hnn::field::{
 };
 use holonics::hnn::paired::{PairedCarrier, PairingDeclaration};
 use holonics::hnn::port::{Deposit, Handle, MomentId, ReceiptDetail};
+use holonics::hnn::ratio::Face;
 use holonics::hnn::receiving::cells::{CellDecision, CellLaw};
 use holonics::hnn::receiving::{COMBINED, TREE};
 use holonics::hnn::reference::ExposedResident;
@@ -652,6 +653,48 @@ fn population_line(constitution: &Constitution, ring: usize) -> String {
     )
 }
 
+/// The wave face's exact spread over the classes: the number of distinct grain cells
+/// `(carry, phase)` and the number of distinct fibres. A face's mass reads only its grain cell
+/// (`p̂_c = 2^(n_c − n_top) θ^(k_c) / Z`, `hnn::ratio::Face`), so the face is exactly uniform iff the
+/// first count is 1: Face validates 0 <= phase < grain, making carry + phase/grain injective.
+/// Distinct fibres under one grain cell are motion that stays below the grain.
+fn face_spread(face: &Face) -> (usize, usize) {
+    let cells: BTreeSet<(&BigInt, u64)> = face
+        .cells()
+        .iter()
+        .map(|cell| (&cell.carry, cell.phase))
+        .collect();
+    let fibres: BTreeSet<&Rat> = face.cells().iter().map(|cell| &cell.fibre).collect();
+    (cells.len(), fibres.len())
+}
+
+/// The count of exactly uniform wave faces over a run of cells, and of those whose fibres differ.
+#[derive(Default)]
+struct Flatness {
+    faces: u64,
+    flat: u64,
+    flat_fibred: u64,
+}
+
+impl Flatness {
+    fn add(&mut self, (cells, fibres): (usize, usize)) {
+        self.faces += 1;
+        if cells == 1 {
+            self.flat += 1;
+            if fibres > 1 {
+                self.flat_fibred += 1;
+            }
+        }
+    }
+
+    fn line(&self) -> String {
+        format!(
+            "wave_flat_faces={}/{} wave_flat_fibred={}",
+            self.flat, self.faces, self.flat_fibred
+        )
+    }
+}
+
 /// The current deposit receipt's prior exponent reading, `from->to`, with its held reason.
 /// This reports the active law's receipt; it does not infer monotonicity or recompute an old prior rule.
 fn prior_move(reading: &DepositReading) -> String {
@@ -742,6 +785,29 @@ struct KindRead {
 #[cfg(test)]
 mod diagnostic_tests {
     use super::*;
+
+    #[test]
+    fn face_spread_distinguishes_normalized_cells_and_fibres() {
+        use holonics::hnn::receiving::ReceivingRead;
+        fn face(values: &[Rat]) -> Face {
+            let logits = values
+                .iter()
+                .flat_map(|x| [x.clone(), integer(0)])
+                .collect();
+            Face::of_read(&ReceivingRead::of_logits(logits, 4), 4).unwrap()
+        }
+        assert_eq!(face_spread(&face(&[integer(0)])), (1, 1));
+        let f = face(&[rat(1, 16), rat(1, 8)]);
+        assert_eq!(face_spread(&f), (1, 2));
+        assert_eq!(f.mass(0).unwrap(), f.mass(1).unwrap());
+        assert_eq!(face_spread(&face(&[integer(0), rat(1, 4)])), (2, 1));
+        assert_eq!(face_spread(&face(&[integer(0), integer(1)])), (2, 1));
+        let mut counts = Flatness::default();
+        counts.add((1, 1));
+        counts.add((1, 2));
+        counts.add((2, 1));
+        assert_eq!(counts.line(), "wave_flat_faces=2/3 wave_flat_fibred=1");
+    }
 
     #[test]
     fn diagnostic_code_keeps_unavailable_distinct_from_zero() {
@@ -1242,6 +1308,7 @@ where
         let mut maximal_runs: BTreeMap<Vec<usize>, u64> = BTreeMap::new();
         let mut wave = CodeSum::default();
         let mut tree_code = DiagnosticCode::default();
+        let mut flatness = Flatness::default();
         for (j, &class) in target.iter().enumerate() {
             let cell_started = Instant::now();
             let phases = resident
@@ -1269,6 +1336,8 @@ where
             }
             let wave_code = face.code_length(class)?;
             wave.add(&wave_code);
+            let (wave_cells, wave_fibres) = face_spread(face);
+            flatness.add((wave_cells, wave_fibres));
             let (committed, maximal, _) =
                 committed_classes(port, &mut resident, &pending, &mut cost)?;
             *maximal_runs.entry(maximal.clone()).or_default() += 1;
@@ -1310,7 +1379,7 @@ where
             moment = ingest(port, &mut resident, Some(moment), &next, &mut cost)?;
             stream.count(class);
             println!(
-                "cell section={index} j={j} class={class} sealed=[{},{}] tree={} wave=[{},{}] commit={committed} kt0={}/{} kt2={}/{} kt4={}/{} refine_ns={refine_ns} compare_ns={compare_ns} deposit_ns={deposit_ns} cell_ns={} steps={stepped} prior={prior}",
+                "cell section={index} j={j} class={class} sealed=[{},{}] tree={} wave=[{},{}] commit={committed} kt0={}/{} kt2={}/{} kt4={}/{} refine_ns={refine_ns} compare_ns={compare_ns} deposit_ns={deposit_ns} cell_ns={} steps={stepped} prior={prior} wave_cells={wave_cells} wave_fibres={wave_fibres}",
                 sealed.lower,
                 sealed.upper,
                 tree.as_ref()
@@ -1375,12 +1444,13 @@ where
             .collect::<Vec<_>>()
             .join(",");
         println!(
-            "section index={index} source_cells={} target_cells={} sealed_bits={} tree_bits={} wave_bits={} {} {section_baselines} committed_classes={maximal_runs:?} precision_event={precision_applied} commit={} exact_constitution_bits={} bits_by_locus=[{by_locus}] factor_release={} resident_state_bits={} elapsed_ms={} {}",
+            "section index={index} source_cells={} target_cells={} sealed_bits={} tree_bits={} wave_bits={} {} {} {section_baselines} committed_classes={maximal_runs:?} precision_event={precision_applied} commit={} exact_constitution_bits={} bits_by_locus=[{by_locus}] factor_release={} resident_state_bits={} elapsed_ms={} {}",
             source.len(),
             target.len(),
             code.bits(),
             tree_code.bits(),
             wave.bits(),
+            flatness.line(),
             population_line(resident.constitution(), phases.ring()),
             resident.constitution().commit(),
             resident.constitution().exact_bits(),
@@ -1468,6 +1538,7 @@ where
         let mut single_hits = 0u64;
         let mut wave = CodeSum::default();
         let mut tree_code = DiagnosticCode::default();
+        let mut flatness = Flatness::default();
         let mut kinds: BTreeMap<&'static str, KindRead> = BTreeMap::new();
         for (j, &class) in target.iter().enumerate() {
             let phases = resident
@@ -1489,6 +1560,8 @@ where
             };
             let wave_code = face.code_length(class)?;
             wave.add(&wave_code);
+            let (wave_cells, wave_fibres) = face_spread(face);
+            flatness.add((wave_cells, wave_fibres));
             let (committed, maximal, certified) =
                 committed_classes(port, &mut resident, &pending, &mut cost)?;
             let kind = octet_kind(&section.target, j);
@@ -1513,7 +1586,7 @@ where
             read.sealed.add(&sealed);
             read.tree.add(tree.as_ref());
             println!(
-                "read_cell section={index} j={j} class={class} kind={kind} sealed=[{},{}] tree={} wave=[{},{}] commit={committed}",
+                "read_cell section={index} j={j} class={class} kind={kind} sealed=[{},{}] tree={} wave=[{},{}] commit={committed} wave_cells={wave_cells} wave_fibres={wave_fibres}",
                 sealed.lower,
                 sealed.upper,
                 tree.as_ref()
@@ -1529,12 +1602,13 @@ where
         }
         port.discard(&mut resident, Handle::Moment(moment))?;
         println!(
-            "read section={index} source_cells={} target_cells={} sealed_bits={} tree_bits={} wave_bits={} frozen_{} high_nibble_bits={} low_nibble_bits={} single_committed_hits={single_hits} elapsed_ms={} {}",
+            "read section={index} source_cells={} target_cells={} sealed_bits={} tree_bits={} wave_bits={} {} frozen_{} high_nibble_bits={} low_nibble_bits={} single_committed_hits={single_hits} elapsed_ms={} {}",
             source.len(),
             target.len(),
             code.bits(),
             tree_code.bits(),
             wave.bits(),
+            flatness.line(),
             frozen.bits().replace(" kt", " frozen_kt"),
             phase_bits[0].bits(),
             phase_bits[1].bits(),
