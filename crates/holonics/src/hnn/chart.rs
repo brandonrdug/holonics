@@ -750,6 +750,76 @@ impl Charts {
         Self::default()
     }
 
+    /// Import kept charts from another realization without translating through text.
+    ///
+    /// This is the checked counterpart to [`Charts::read`]: it preserves each exact key and
+    /// `ChartWords` value and refuses malformed shapes or duplicate keys. A realization should
+    /// still validate that the keys and chart exponents belong to its declared field/material.
+    pub fn from_entries(
+        entries: impl IntoIterator<Item = (ChartKey, ChartWords)>,
+    ) -> Result<Self, HnnError> {
+        let mut charts = BTreeMap::new();
+        for (key, chart) in entries {
+            let Some(expected) = chart.rows.checked_mul(chart.columns) else {
+                return Err(HnnError::Unadmitted {
+                    reason: "a kept chart whose shape overflows its coordinate count",
+                });
+            };
+            if expected != chart.words.len() {
+                return Err(HnnError::Shape {
+                    what: "a kept chart's words against its shape",
+                    expected,
+                    found: chart.words.len(),
+                });
+            }
+            if charts.insert(key, chart).is_some() {
+                return Err(HnnError::Unadmitted {
+                    reason: "duplicate kept chart keys",
+                });
+            }
+        }
+        Ok(Self { charts })
+    }
+
+    /// Check that every persisted chart names a solve of this field and its declared word grid.
+    pub fn validate_for(&self, field: &crate::hnn::field::Field) -> Result<(), HnnError> {
+        if self.is_empty() {
+            return Ok(());
+        }
+        let Some(lattice) = field.word_lattice() else {
+            return Err(HnnError::Unadmitted {
+                reason: "kept charts on a field without a declared word lattice",
+            });
+        };
+        for (key, chart) in &self.charts {
+            let width = match key {
+                ChartKey::Ring(ring) => field.rings().get(*ring).map(|ring| ring.width()),
+                ChartKey::Contact { contact, .. } => field
+                    .contacts()
+                    .get(*contact)
+                    .map(|contact| contact.width()),
+            }
+            .ok_or(HnnError::Unadmitted {
+                reason: "a kept chart key outside its field",
+            })?;
+            if chart.rows != width || chart.columns != width {
+                return Err(HnnError::Shape {
+                    what: "a kept chart's dimensions against its field operator",
+                    expected: width,
+                    found: chart.rows.max(chart.columns),
+                });
+            }
+            if chart.exponent != lattice.chart_exponent() {
+                return Err(HnnError::Shape {
+                    what: "a kept chart's exponent against the field word lattice",
+                    expected: lattice.chart_exponent() as usize,
+                    found: chart.exponent as usize,
+                });
+            }
+        }
+        Ok(())
+    }
+
     pub fn get(&self, key: &ChartKey) -> Option<&ChartWords> {
         self.charts.get(key)
     }
@@ -795,15 +865,20 @@ impl Charts {
 
     /// **The charts read back from their text** ([`Charts::write`]); refused, typed, on any line out
     /// of its form or a chart whose words are not `rows × columns`.
-    pub fn read<'a>(head: &str, next: crate::hnn::state_text::Next<'_, 'a>) -> Result<Self, HnnError> {
+    pub fn read<'a>(
+        head: &str,
+        next: crate::hnn::state_text::Next<'_, 'a>,
+    ) -> Result<Self, HnnError> {
         use crate::hnn::state_text::{keyed, refused, value, values};
         let what = "the charts";
         let count: usize = value(keyed(head, "charts", what)?.first(), what)?;
-        let mut charts = BTreeMap::new();
+        let mut charts = Vec::with_capacity(count);
         for _ in 0..count {
             let words: Vec<&str> = next("a chart's key")?.split_whitespace().collect();
             let (key, shape) = match words.first().copied() {
-                Some("ring") if words.len() == 5 => (ChartKey::Ring(value(words.get(1), what)?), &words[2..]),
+                Some("ring") if words.len() == 5 => {
+                    (ChartKey::Ring(value(words.get(1), what)?), &words[2..])
+                }
                 Some("contact") if words.len() == 6 => (
                     ChartKey::Contact {
                         contact: value(words.get(1), what)?,
@@ -822,9 +897,17 @@ impl Charts {
             if Some(words.len()) != rows.checked_mul(columns) {
                 return refused("a chart's words against its shape");
             }
-            charts.insert(key, ChartWords { rows, columns, exponent, words });
+            charts.push((
+                key,
+                ChartWords {
+                    rows,
+                    columns,
+                    exponent,
+                    words,
+                },
+            ));
         }
-        Ok(Self { charts })
+        Self::from_entries(charts)
     }
 }
 
@@ -922,7 +1005,9 @@ mod witness {
     fn two_certified_charts_of_one_operator_split_one_image_differently() {
         let lattice = WordLattice::new(28, 12, 12);
         let entries = |rows: [[i64; 2]; 2]| -> Vec<Vec<Rat>> {
-            rows.iter().map(|row| row.iter().map(|&x| integer(x)).collect()).collect()
+            rows.iter()
+                .map(|row| row.iter().map(|&x| integer(x)).collect())
+                .collect()
         };
         let operator_matrix = ExactRatMatrix::shaped(2, 2, entries([[3, 1], [1, 2]])).unwrap();
         let operator = Operator::of(&operator_matrix).unwrap();
@@ -935,10 +1020,14 @@ mod witness {
         .unwrap();
         assert!(certificate_of(&operator, &exact).unwrap() <= target);
         // A second certified chart of the same operator: its first coordinate one chart unit lower.
-        let mut coordinates: Vec<BigInt> =
-            exact.words().iter().map(|&word| BigInt::from(word)).collect();
+        let mut coordinates: Vec<BigInt> = exact
+            .words()
+            .iter()
+            .map(|&word| BigInt::from(word))
+            .collect();
         coordinates[0] -= BigInt::one();
-        let other = ChartWords::of_coordinates(2, 2, lattice.chart_exponent(), &coordinates).unwrap();
+        let other =
+            ChartWords::of_coordinates(2, 2, lattice.chart_exponent(), &coordinates).unwrap();
         assert!(certificate_of(&operator, &other).unwrap() <= target);
         assert_ne!(exact, other);
         // A right side whose first image under the first chart lies exactly on a tie of the
@@ -958,10 +1047,81 @@ mod witness {
         assert!(read_cold[0].is_zero());
         assert_ne!(read_kept, read_cold);
         // Each split is exact: representative plus remainder is the chart's image.
-        for (read, (rest, image)) in [(&read_kept, (&kept, &first)), (&read_cold, (&cold, &second))] {
+        for (read, (rest, image)) in [
+            (&read_kept, (&kept, &first)),
+            (&read_cold, (&cold, &second)),
+        ] {
             for i in 0..2 {
                 assert_eq!(&read[i] + &rest[i], image[i].clone());
             }
         }
+    }
+}
+
+/// A same-return cotangent chart refinement, chosen from the actual transported seed groups.
+/// Each nonzero group's largest coordinate is resolved at the declared unit-scale precision.
+/// This changes no forward Word operand, phase, sample, or next-Word carry. It is not an exact
+/// adjoint certificate: the executed return still releases its measured rounding residual.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReturnPrecision {
+    declared: Option<Lattice>,
+    lattice: Option<Lattice>,
+    levels: u32,
+    seed_groups: usize,
+    smallest_nonzero_group_peak: Rat,
+}
+impl ReturnPrecision {
+    pub fn for_seeds(declared: Option<Lattice>, seeds: &[Vec<Rat>]) -> Result<Self, HnnError> {
+        let peaks: Vec<Rat> = seeds
+            .iter()
+            .filter_map(|seed| {
+                seed.iter()
+                    .map(Signed::abs)
+                    .max()
+                    .filter(|peak| !peak.is_zero())
+            })
+            .collect();
+        let smallest = peaks.iter().min().cloned().unwrap_or_else(Rat::zero);
+        let mut levels = 0;
+        if declared.is_some() && !smallest.is_zero() && smallest < Rat::one() {
+            let difference = smallest
+                .denom()
+                .bits()
+                .saturating_sub(smallest.numer().bits());
+            levels = u32::try_from(difference).map_err(|_| HnnError::CountOverflow)?;
+            if (smallest.numer() << levels as usize) < *smallest.denom() {
+                levels = levels.checked_add(1).ok_or(HnnError::CountOverflow)?;
+            }
+        }
+        let lattice = declared
+            .map(|at| {
+                at.exponent()
+                    .checked_add(levels)
+                    .map(Lattice::new)
+                    .ok_or(HnnError::CountOverflow)
+            })
+            .transpose()?;
+        Ok(Self {
+            declared,
+            lattice,
+            levels,
+            seed_groups: peaks.len(),
+            smallest_nonzero_group_peak: smallest,
+        })
+    }
+    pub fn levels(&self) -> u32 {
+        self.levels
+    }
+    pub fn lattice(&self) -> Option<Lattice> {
+        self.lattice
+    }
+    pub fn declared_lattice(&self) -> Option<Lattice> {
+        self.declared
+    }
+    pub fn seed_groups(&self) -> usize {
+        self.seed_groups
+    }
+    pub fn smallest_nonzero_group_peak(&self) -> &Rat {
+        &self.smallest_nonzero_group_peak
     }
 }
