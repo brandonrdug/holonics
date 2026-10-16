@@ -148,6 +148,7 @@ pub use comparison::{
 };
 
 pub mod cohort;
+pub mod observed;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
