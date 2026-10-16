@@ -1,0 +1,13 @@
+
+running 6 tests
+test hnn::tests::observed_continuing::observed_continuation_is_blind_and_preserves_occurrence_placement ... ok
+test hnn::tests::observed_continuing::observed_continuation_keeps_its_cumulative_count_across_joint_clock_closure ... ok
+test hnn::tests::observed_continuing::observed_continuation_reencodes_the_same_cell_after_a_source_deposit ... ok
+test hnn::tests::observed_continuing::observed_continuation_refuses_past_the_predeclared_population_atomically ... ok
+test hnn::tests::observed_continuing::observed_continuation_refuses_wider_apertures_without_state_change ... ok
+test hnn::tests::observed_continuing::observed_continuation_two_external_chunks_equal_one_and_fork_leaves_trunk_exact ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1344 filtered out; finished in 0.91s
+
+
+receipt elapsed_ms=912 peak_rss_kib=30560 exit=0

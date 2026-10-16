@@ -1,0 +1,24 @@
+
+running 6 tests
+test hnn::tests::observed_continuing::observed_continuation_is_blind_and_preserves_occurrence_placement ... ok
+test hnn::tests::observed_continuing::observed_continuation_keeps_its_cumulative_count_across_joint_clock_closure ... ok
+test hnn::tests::observed_continuing::observed_continuation_reencodes_the_same_cell_after_a_source_deposit ... 
+thread 'hnn::tests::observed_continuing::observed_continuation_reencodes_the_same_cell_after_a_source_deposit' (11) panicked at crates/holonics/src/hnn/tests/observed_continuing.rs:70:5:
+assertion `left != right` failed: the fixture must actually change E, not merely reencode an unchanged boundary
+  left: ExactRatMatrix { rows: 8, columns: 4, entries: [Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 1, denom: 1 }] }
+ right: ExactRatMatrix { rows: 8, columns: 4, entries: [Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 1, denom: 1 }] }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test hnn::tests::observed_continuing::observed_continuation_refuses_past_the_predeclared_population_atomically ... ok
+test hnn::tests::observed_continuing::observed_continuation_refuses_wider_apertures_without_state_change ... ok
+test hnn::tests::observed_continuing::observed_continuation_two_external_chunks_equal_one_and_fork_leaves_trunk_exact ... ok
+
+failures:
+
+failures:
+    hnn::tests::observed_continuing::observed_continuation_reencodes_the_same_cell_after_a_source_deposit
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 1344 filtered out; finished in 0.99s
+
+
+receipt elapsed_ms=999 peak_rss_kib=32356 exit=101

@@ -1,0 +1,43 @@
+   Compiling holonics v0.1.0 ($WORKTREE/crates/holonics)
+error[E0425]: cannot find value `receiver` in this scope
+  --> crates/holonics/src/hnn/tests/observed_continuing.rs:24:37
+   |
+24 |     declaration.receivers[0].ring = receiver;
+   |                                     ^^^^^^^^ not found in this scope
+   |
+note: these functions exist but are inaccessible
+  --> crates/holonics/src/hnn/tests/finite_decrease.rs:45:1
+   |
+45 | fn receiver() -> ReceiverDeclaration {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::hnn::tests::finite_decrease::receiver`: not accessible
+   |
+  ::: crates/holonics/src/hnn/tests/material_tangent.rs:29:1
+   |
+29 | fn receiver() -> ReceiverDeclaration {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::hnn::tests::material_tangent::receiver`: not accessible
+   |
+  ::: crates/holonics/src/hnn/tests/physical.rs:16:1
+   |
+16 | fn receiver(aperture: usize) -> ReceiverDeclaration {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::hnn::tests::physical::receiver`: not accessible
+   |
+  ::: crates/holonics/src/hnn/tests/physical_charted.rs:22:1
+   |
+22 | fn receiver() -> ReceiverDeclaration {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::hnn::tests::physical_charted::receiver`: not accessible
+   |
+  ::: crates/holonics/src/hnn/tests/physical_communication.rs:16:1
+   |
+16 | fn receiver() -> ReceiverDeclaration {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::hnn::tests::physical_communication::receiver`: not accessible
+
+error[E0425]: cannot find function `fixture_receiver` in this scope
+  --> crates/holonics/src/hnn/tests/observed_continuing.rs:59:46
+   |
+59 |     let (reference, mut resident, pairing) = fixture_receiver(1, 1 << 16, 0);
+   |                                              ^^^^^^^^^^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `holonics` (lib test) due to 2 previous errors
+
+receipt elapsed_ms=24642 peak_rss_kib=1604944 exit=101

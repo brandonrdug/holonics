@@ -1,0 +1,32 @@
+   Compiling holonics v0.1.0 ($WORKTREE/crates/holonics)
+warning: method `bits` is never used
+   --> crates/holonics/src/hnn/constitution/receiving_material.rs:645:19
+    |
+127 | impl ReceivingMaterial {
+    | ---------------------- method in this implementation
+...
+645 |     pub(super) fn bits(&self) -> u64 {
+    |                   ^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `tick_error` is never used
+   --> crates/holonics/src/hnn/prediction/charted.rs:963:4
+    |
+963 | fn tick_error(
+    |    ^^^^^^^^^^
+
+warning: method `advanced` is never used
+   --> crates/holonics/src/hnn/word/variation.rs:473:19
+    |
+236 | impl HeldContactVariation {
+    | ------------------------- method in this implementation
+...
+473 |     pub(crate) fn advanced(&self, word: &Word<'_>, opened: &[EndChange]) -> Result<Self, HnnError> {
+    |                   ^^^^^^^^
+
+warning: `holonics` (lib test) generated 3 warnings
+    Finished `test` profile [unoptimized] target(s) in 1m 02s
+  Executable unittests src/lib.rs ($TARGET/debug/deps/holonics-44d467d5c1b701d8)
+
+receipt elapsed_ms=62314 peak_rss_kib=2453712 exit=0

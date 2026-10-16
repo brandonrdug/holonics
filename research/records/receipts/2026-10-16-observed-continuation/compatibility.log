@@ -1,0 +1,14 @@
+
+running 1 test
+test hnn::tests::reference::the_exposure_stops_at_its_deadline_and_changes_nothing_it_read ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1349 filtered out; finished in 0.83s
+
+
+running 1 test
+test hnn::tests::reference::a_saved_passage_continues_at_its_epoch_as_the_whole_run ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1349 filtered out; finished in 6.31s
+
+
+receipt elapsed_ms=7146 peak_rss_kib=32388 exits=[0, 0]
