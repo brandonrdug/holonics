@@ -1,0 +1,92 @@
+   Compiling holonics v0.1.0 (<worktree>/crates/holonics)
+warning: methods `read`, `rebased`, and `member` are never used
+    --> crates/holonics/src/hnn/constitution.rs:2712:19
+     |
+2690 | impl LocatedPrior {
+     | ----------------- methods in this implementation
+...
+2712 |     pub(crate) fn read(&mut self, (alignment, curvature): &(Rat, Rat)) {
+     |                   ^^^^
+...
+2720 |     pub(crate) fn rebased(&self, x: &Rat) -> Self {
+     |                   ^^^^^^^
+...
+2740 |     pub(crate) fn member(&self, k: u32) -> Result<(i64, Option<PriorHeld>), HnnError> {
+     |                   ^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `prior_after_window` and `moved_prior` are never used
+    --> crates/holonics/src/hnn/constitution.rs:2985:19
+     |
+2978 | impl NormalLaw {
+     | -------------- methods in this implementation
+...
+2985 |     pub(crate) fn prior_after_window(
+     |                   ^^^^^^^^^^^^^^^^^^
+...
+3029 |     pub(crate) fn moved_prior(
+     |                   ^^^^^^^^^^^
+
+warning: method `admit` is never used
+    --> crates/holonics/src/hnn/constitution.rs:9566:19
+     |
+9339 | impl ComparisonCandidate {
+     | ------------------------ method in this implementation
+...
+9566 |     pub(crate) fn admit(
+     |                   ^^^^^
+
+warning: methods `add_remainder`, `clear_carries`, and `bits` are never used
+   --> crates/holonics/src/hnn/constitution/receiving_material.rs:292:19
+    |
+127 | impl ReceivingMaterial {
+    | ---------------------- methods in this implementation
+...
+292 |     pub(super) fn add_remainder(
+    |                   ^^^^^^^^^^^^^
+...
+367 |     pub(super) fn clear_carries(&mut self) -> Result<(), HnnError> {
+    |                   ^^^^^^^^^^^^^
+...
+645 |     pub(super) fn bits(&self) -> u64 {
+    |                   ^^^^
+
+warning: method `anchor_differential_joined` is never used
+    --> crates/holonics/src/hnn/port.rs:1189:19
+     |
+1074 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+1189 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `seeds` is never used
+    --> crates/holonics/src/hnn/receiving.rs:1849:19
+     |
+1544 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1849 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opened_at` is never used
+   --> crates/holonics/src/hnn/word/trajectory.rs:143:19
+    |
+ 22 | impl<'a, 'c> TrajectoryView<'a, 'c> {
+    | ----------------------------------- method in this implementation
+...
+143 |     pub(crate) fn opened_at(&self) -> usize {
+    |                   ^^^^^^^^^
+
+warning: method `advanced` is never used
+   --> crates/holonics/src/hnn/word/variation.rs:473:19
+    |
+236 | impl HeldContactVariation {
+    | ------------------------- method in this implementation
+...
+473 |     pub(crate) fn advanced(&self, word: &Word<'_>, opened: &[EndChange]) -> Result<Self, HnnError> {
+    |                   ^^^^^^^^
+
+warning: `holonics` (lib) generated 8 warnings
+    Finished `dev` profile [unoptimized] target(s) in 34.93s
