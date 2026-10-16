@@ -1575,7 +1575,9 @@ impl Field {
         }
         if let Some(observation) = encoded.observation() {
             for port in observation.ports() {
-                if self.ring(port.carrier.ring()).reflector().images() != port.carrier.reflector() {
+                if self.ring(port.carrier().ring()).reflector().images()
+                    != port.carrier().reflector()
+                {
                     return Err(HnnError::Unadmitted {
                         reason: "its observed boundary was admitted on another source dyad",
                     });

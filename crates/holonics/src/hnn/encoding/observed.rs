@@ -4,6 +4,9 @@
 //! are the constitution's ports E, their admitted dyads B, and the exact left decoders D.
 //! DE=I is required: a singular observation port is refused, never silently quotiented.
 //! The rotor's reduced action U=DPE carries its FULL residual R=PE-EU, so PE=EU+R.
+//! U and R are functions of the admitted operands D, P and E, so they are formed exactly on their
+//! first read (`ObservationPort::square`), where the square is checked; admission certifies the
+//! dyad, DE=I and the rotor, and no consumer that never reads U or R pays for them.
 //! No zero residual, learned spatial invariance, or inferred latent structure is asserted.
 //! The Lean obligation joining these checked identities to observation admission is open (#62).
 
@@ -12,17 +15,77 @@ use crate::hnn::field::{ConstitutionRead, Field};
 use crate::hnn::paired::{PairedCarrier, PairingDeclaration};
 use crate::ratio::linear::ExactRatMatrix;
 use crate::ratio::{Rat, integer};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
-/// Producing operands for one source ring. Residual is retained, not treated as zero.
+/// The rotor's reduced action `U = DPE` and its full residual `R = PE - EU`, so `PE = EU + R`.
 #[derive(Clone, Debug, PartialEq)]
-pub struct ObservationPort {
-    pub carrier: PairedCarrier,
-    pub injection: ExactRatMatrix,
-    pub decoder: ExactRatMatrix,
-    pub rotor: ExactRatMatrix,
+pub struct RotorSquare {
     pub reduced: ExactRatMatrix,
     pub residual: ExactRatMatrix,
+}
+
+/// Producing operands for one source ring. Residual is retained, not treated as zero.
+/// The operands are immutable after admission, so the square formed from them on first read is
+/// shared by every clone of the admitted port (every passage the boundary encodes carries one).
+#[derive(Clone, Debug)]
+pub struct ObservationPort {
+    carrier: PairedCarrier,
+    injection: ExactRatMatrix,
+    decoder: ExactRatMatrix,
+    rotor: ExactRatMatrix,
+    square: Arc<OnceLock<RotorSquare>>,
+}
+
+/// Equality is over the admitted operands: the square is their function, so whether it has been
+/// read yet never separates two ports.
+impl PartialEq for ObservationPort {
+    fn eq(&self, other: &Self) -> bool {
+        self.carrier == other.carrier
+            && self.injection == other.injection
+            && self.decoder == other.decoder
+            && self.rotor == other.rotor
+    }
+}
+
+impl ObservationPort {
+    pub fn carrier(&self) -> &PairedCarrier {
+        &self.carrier
+    }
+    pub fn injection(&self) -> &ExactRatMatrix {
+        &self.injection
+    }
+    pub fn decoder(&self) -> &ExactRatMatrix {
+        &self.decoder
+    }
+    pub fn rotor(&self) -> &ExactRatMatrix {
+        &self.rotor
+    }
+    /// The complete rotor square, formed exactly from `D`, `P` and `E` on its first read and
+    /// checked on its complete domain there, without dropping the remainder.
+    pub fn square(&self) -> Result<&RotorSquare, EncodingError> {
+        if let Some(square) = self.square.get() {
+            return Ok(square);
+        }
+        let advanced = self.rotor.multiply(&self.injection)?;
+        let reduced = self.decoder.multiply(&advanced)?;
+        let carried = self.injection.multiply(&reduced)?;
+        let residual = advanced.subtract(&carried)?;
+        if carried.add(&residual)? != advanced {
+            return Err(chart_refusal(
+                "the observation rotor square lost its residual",
+            ));
+        }
+        // A concurrent first read forms the same exact square; the one that lands first stands.
+        Ok(self
+            .square
+            .get_or_init(|| RotorSquare { reduced, residual }))
+    }
+    pub fn reduced(&self) -> Result<&ExactRatMatrix, EncodingError> {
+        Ok(&self.square()?.reduced)
+    }
+    pub fn residual(&self) -> Result<&ExactRatMatrix, EncodingError> {
+        Ok(&self.square()?.residual)
+    }
 }
 
 /// A checked boundary at a particular material, before any observations enter.
@@ -144,22 +207,12 @@ impl PairedObservation {
                     .map(|row| columns.iter().map(|column| column[row].clone()).collect())
                     .collect(),
             )?;
-            let advanced = rotor.multiply(&injection)?;
-            let reduced = decoder.multiply(&advanced)?;
-            let residual = advanced.subtract(&injection.multiply(&reduced)?)?;
-            // Both squares checked on their complete domain, without dropping the remainder.
-            if injection.multiply(&reduced)?.add(&residual)? != advanced {
-                return Err(chart_refusal(
-                    "the observation rotor square lost its residual",
-                ));
-            }
             ports.push(ObservationPort {
                 carrier,
                 injection,
                 decoder,
                 rotor,
-                reduced,
-                residual,
+                square: Arc::new(OnceLock::new()),
             });
         }
         Ok(Self {
@@ -235,8 +288,7 @@ impl PairedObservation {
                 injection,
                 decoder,
                 rotor,
-                reduced,
-                residual,
+                square: Arc::new(OnceLock::from(RotorSquare { reduced, residual })),
             });
         }
         Ok(Self {
@@ -402,32 +454,48 @@ mod tests {
         let boundary = PairedObservation::admit(&field, &material, &pairing).unwrap();
         let port = &boundary.ports()[0];
         assert_eq!(
-            port.decoder.multiply(&port.injection).unwrap(),
+            port.decoder().multiply(port.injection()).unwrap(),
             ExactRatMatrix::identity(4).unwrap()
         );
+        let unread = PairedObservation::admit(&field, &material, &pairing).unwrap();
+        let encoded = boundary.encode(&[0]).unwrap();
+        assert!(port.square.get().is_none(), "admission forms no square");
         assert_eq!(
-            port.rotor.multiply(&port.injection).unwrap(),
-            port.injection
-                .multiply(&port.reduced)
+            port.rotor().multiply(port.injection()).unwrap(),
+            port.injection()
+                .multiply(port.reduced().unwrap())
                 .unwrap()
-                .add(&port.residual)
+                .add(port.residual().unwrap())
                 .unwrap()
         );
+        assert!(unread.ports()[0].square.get().is_none());
+        assert_eq!(
+            boundary, unread,
+            "reading the square never changes the port's identity"
+        );
         assert!(
-            port.residual
+            encoded.observation().unwrap().ports()[0]
+                .square
+                .get()
+                .is_some(),
+            "an encoded passage shares the square its boundary formed"
+        );
+        assert!(
+            port.residual()
+                .unwrap()
                 .entries()
                 .iter()
                 .any(|entry| entry != &integer(0)),
             "this fixture has a genuinely nonzero retained rotor residual"
         );
-        for column in 0..port.carrier.width() {
-            let unit: Vec<_> = (0..port.carrier.width())
+        for column in 0..port.carrier().width() {
+            let unit: Vec<_> = (0..port.carrier().width())
                 .map(|row| integer(i64::from(row == column)))
                 .collect();
             assert_eq!(
-                port.rotor.apply(&unit).unwrap(),
+                port.rotor().apply(&unit).unwrap(),
                 field
-                    .ring(port.carrier.ring())
+                    .ring(port.carrier().ring())
                     .rotate(&unit, &num_bigint::BigInt::from(1))
             );
         }
@@ -435,7 +503,7 @@ mod tests {
             let unit: Vec<_> = (0..4).map(|i| integer(i64::from(i == c))).collect();
             assert_eq!(
                 boundary
-                    .decode(&port.injection.apply(&unit).unwrap())
+                    .decode(&port.injection().apply(&unit).unwrap())
                     .unwrap(),
                 unit
             );
@@ -454,7 +522,7 @@ mod tests {
         let (field, material, pairing) = fixture();
         let boundary = PairedObservation::admit(&field, &material, &pairing).unwrap();
         let old = boundary.encode(&[0, 1]).unwrap();
-        let changed = boundary.ports()[0].injection.scaled(&integer(2));
+        let changed = boundary.ports()[0].injection().scaled(&integer(2));
         let carrier = PairedCarrier::admit(&field, 0, &pairing, &changed).unwrap();
         let successor = Constitution::initial(&field, 1 << 40)
             .unwrap()
@@ -625,12 +693,44 @@ mod tests {
     }
 
     #[test]
+    fn lazy_square_failure_is_not_cached_and_concurrent_clones_share_success() {
+        let (field, material, pairing) = fixture();
+        let boundary = PairedObservation::admit(&field, &material, &pairing).unwrap();
+        let port = &boundary.ports()[0];
+        let cloned = port.clone();
+        assert!(Arc::ptr_eq(&port.square, &cloned.square));
+        std::thread::scope(|scope| {
+            let first = scope.spawn(|| port.square().unwrap());
+            let second = scope.spawn(|| cloned.square().unwrap());
+            assert!(std::ptr::eq(first.join().unwrap(), second.join().unwrap()));
+        });
+        // Only this owner-module test can forge invalid immutable operands. A shape failure
+        // must neither install a partial square nor poison a later read.
+        let mut invalid = port.clone();
+        invalid.square = Arc::new(OnceLock::new());
+        invalid.rotor = ExactRatMatrix::identity(1).unwrap();
+        assert!(invalid.square().is_err());
+        assert!(invalid.square.get().is_none());
+        assert!(invalid.square().is_err());
+        invalid.rotor = port.rotor.clone();
+        assert_eq!(invalid.square().unwrap(), port.square().unwrap());
+    }
+
+    #[test]
     fn paired_observation_matches_independent_original_admission() {
         let (field, material, pairing) = fixture();
+        let lazy = PairedObservation::admit(&field, &material, &pairing).unwrap();
+        let eager = PairedObservation::admit_reference(&field, &material, &pairing).unwrap();
+        assert_eq!(lazy, eager);
         assert_eq!(
-            PairedObservation::admit(&field, &material, &pairing).unwrap(),
-            PairedObservation::admit_reference(&field, &material, &pairing).unwrap()
+            lazy.encode(&[0, 1, 2, 3]).unwrap(),
+            eager.encode(&[0, 1, 2, 3]).unwrap()
         );
+        for (lazy, eager) in lazy.ports().iter().zip(eager.ports()) {
+            assert!(lazy.square.get().is_none());
+            assert!(eager.square.get().is_some());
+            assert_eq!(lazy.square().unwrap(), eager.square().unwrap());
+        }
         let port = ExactRatMatrix::zero(10, 4).unwrap();
         let carrier = PairedCarrier::admit(&field, 0, &pairing, &port).unwrap();
         let singular = Constitution::initial(&field, 1 << 40)
