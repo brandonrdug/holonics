@@ -48,6 +48,8 @@ consumer wires its schedule. Ordinary cut and section APIs are not replaced.
 
 ## Verification
 
+`SOURCE_PINS.json` pins the tested implementation and test source by SHA-256.
+
 Initial host test build passed (63,766 ms; peak RSS 2,420,716 KiB; fixed
 180 s ceiling; one build job, no debug information or incremental compilation).
 Five mechanism tests passed; the initial source-change test failed its nonvacuity
