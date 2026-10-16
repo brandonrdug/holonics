@@ -7524,6 +7524,76 @@ impl Constitution {
         )))
     }
 
+    /// Read a member's existing propagation admission before a restricted receiving-only cohort.
+    /// No trajectory reaches are combined; this preserves the stricter native guard per member.
+    pub(crate) fn admit_receiving_cohort_reach(
+        &self,
+        reach: &Reach,
+    ) -> Result<Option<PumpedReading>, HnnError> {
+        if let Some(contact) = (0..self.contacts.len())
+            .find(|&a| self.contacts[a].boost.is_some() && reach.loci.contains(&Locus::Channel(a)))
+        {
+            return Err(HnnError::ActiveContact { contact });
+        }
+        let span = reach.stations.iter().max().copied().unwrap_or(0);
+        let rings = self.ring_reaches(span, |ring| reach.reads_ring(ring))?;
+        if rings.is_empty() {
+            return Ok(None);
+        }
+        let factor = Self::factors_of(&rings, span)
+            .last()
+            .cloned()
+            .unwrap_or_else(Rat::one);
+        Ok(Some(PumpedReading {
+            rings,
+            span,
+            factor,
+            held: Vec::new(),
+        }))
+    }
+
+    /// Reproduce the native receiving pass-1 preparation on private material, retaining its exact
+    /// joint direction for the cohort's tagged-member checks. No statistics are published here.
+    pub(crate) fn receiving_cohort_direction(
+        &self,
+        step: &LinearStep,
+    ) -> Result<Option<(ExactRatMatrix, Rat, Rat, Rat)>, HnnError> {
+        let LinearLocus::Receiving(_) = step.locus else {
+            return Err(HnnError::Unadmitted {
+                reason: "a cohort direction reads one receiving map",
+            });
+        };
+        let locus = step.locus.locus();
+        let groups = BTreeMap::from([(locus, vec![(0, LocusStep::Linear(step))])]);
+        let mut next = self.clone();
+        let mut carries = next
+            .carries
+            .iter()
+            .filter(|((at, _), _)| *at == locus)
+            .map(|(key, carry)| (*key, carry.clone()))
+            .collect();
+        let mut materials = LocusMaterial::split(&mut next.rings, &mut next.contacts, &groups);
+        let mut material = materials.remove(&locus);
+        let prepared = self
+            .prepare_at(locus, &groups[&locus], material.as_mut(), &mut carries)
+            .map_err(|(_, error)| error)?;
+        prepared
+            .linear
+            .and_then(|(_, _, prepared)| prepared)
+            .map(|prepared| {
+                let direction = prepared.direction();
+                let rows = direction.unit.to_rows();
+                let columns = rows.first().map_or(0, Vec::len);
+                Ok((
+                    flat_matrix(rows.len(), columns, rows.into_iter().flatten().collect())?,
+                    direction.alignment.clone(),
+                    direction.moves.clone(),
+                    direction.covector.clone(),
+                ))
+            })
+            .transpose()
+    }
+
     /// **The successor of a staged deposit** (design (c), `deposit`): each linear locus's step
     /// prepared at its unit step (its Gram carried and its chart refined) and each factor family's
     /// (its statistic carried, its unit step `G_x / h_x′` read), all certified together against every
@@ -8897,7 +8967,10 @@ pub fn receiving_class_metric(samples: &[Sample]) -> Option<Rat> {
 /// `None`, leaving the worst-case readings, when a covector is not a face's `q − p̃`. Lean
 /// `HNN/Ratio/Certificate.{codeLength_add_le_fisher, face_mass_le_odometer_on_grain,
 /// codeLength_add_le_odometer}` (the magnitude part, at half this second-derivative bound).
-fn receiving_fisher_face(samples: &[Sample], unit: &[Vec<Rat>]) -> Option<(Rat, Rat, Rat)> {
+pub(crate) fn receiving_fisher_face(
+    samples: &[Sample],
+    unit: &[Vec<Rat>],
+) -> Option<(Rat, Rat, Rat)> {
     let (mut curvature, mut oscillation, mut alignment) = (Rat::zero(), Rat::zero(), Rat::zero());
     for sample in samples.iter().filter(|s| !s.weight.is_zero()) {
         let delta: Vec<Rat> = unit

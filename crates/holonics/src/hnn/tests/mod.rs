@@ -2,6 +2,7 @@
 //! learning half (design (d), campaign 1, "Tests"), and the guards (design (g)).
 
 mod chart;
+mod cohort;
 mod constitution;
 mod contact_residual;
 mod encoding;

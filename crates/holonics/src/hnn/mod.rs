@@ -164,6 +164,7 @@
 )]
 
 pub mod chart;
+pub mod cohort;
 pub mod constitution;
 pub mod contact;
 pub mod dynamic_section;

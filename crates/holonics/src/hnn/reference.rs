@@ -147,6 +147,8 @@ pub use comparison::{
     FrozenComparison,
 };
 
+pub mod cohort;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 use std::time::{Duration, Instant};
