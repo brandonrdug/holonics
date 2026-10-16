@@ -1044,8 +1044,8 @@ fn a_collapse_releasing_a_standings_neighbours_changes_no_lobe_hold() {
         Deposit::new(
             commit,
             Vec::new(),
-            vec![FactorStep {
-                gradient: FactorGradient::Standing {
+            vec![FactorStep::new(
+                FactorGradient::Standing {
                     ring: 3,
                     gradient: vec![
                         integer(1 << 12),
@@ -1055,9 +1055,9 @@ fn a_collapse_releasing_a_standings_neighbours_changes_no_lobe_hold() {
                     ],
                     reach: vec![(3, Rat::zero()), (2, integer(1)), (4, Rat::zero())],
                 },
-                energy: Rat::zero(),
-                covector: integer(1),
-            }],
+                Rat::zero(),
+                integer(1),
+            )],
             Vec::new(),
         )
         .with_reach(Reach {

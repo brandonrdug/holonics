@@ -868,14 +868,14 @@ fn a_native_contact_successor_carries_its_publication_and_reflected_work() {
     let deposit = Deposit::new(
         theta.commit(),
         Vec::new(),
-        vec![FactorStep {
-            gradient: FactorGradient::Storage {
+        vec![FactorStep::new(
+            FactorGradient::Storage {
                 contact: 0,
                 gradient: ExactRatMatrix::identity(field.contact(0).width()).unwrap(),
             },
-            energy: Rat::zero(),
-            covector: Rat::one(),
-        }],
+            Rat::zero(),
+            Rat::one(),
+        )],
         vec![Locus::Channel(0)],
     )
     .with_reach(chain_reach());

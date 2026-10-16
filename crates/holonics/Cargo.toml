@@ -5,6 +5,10 @@ edition = "2024"
 publish = false
 license.workspace = true
 
+[features]
+# Bounded proposal-norm experiment; no change to the statistic, direction or checkpoint schema.
+pair-proposal-norm = []
+
 [dependencies]
 num-rational = { workspace = true }
 num-bigint = { workspace = true }

@@ -346,15 +346,15 @@ fn loaded_comparison_composes_a_certified_gain_deposit() {
         .deposit
         .factors()
         .iter()
-        .filter(|step| matches!(&step.gradient, FactorGradient::Resonator { ring: 0, .. }))
+        .filter(|step| matches!(step.gradient(), FactorGradient::Resonator { ring: 0, .. }))
         .cloned()
         .collect();
     let capacity = factors
         .iter()
-        .find(|step| matches!(&step.gradient, FactorGradient::Resonator { family: 0, .. }))
+        .find(|step| matches!(step.gradient(), FactorGradient::Resonator { family: 0, .. }))
         .expect("the comparison composed the capacity gain's step")
         .clone();
-    let FactorGradient::Resonator { gradient, .. } = &capacity.gradient else {
+    let FactorGradient::Resonator { gradient, .. } = capacity.gradient() else {
         unreachable!()
     };
     let isolated = Deposit::new(
@@ -1753,7 +1753,7 @@ fn a_quartic_comparison_returns_all_five_reached_gain_features() {
     let reached: Vec<_> = deposit
         .factors()
         .iter()
-        .filter_map(|step| match &step.gradient {
+        .filter_map(|step| match step.gradient() {
             FactorGradient::Resonator {
                 ring: 0,
                 family,

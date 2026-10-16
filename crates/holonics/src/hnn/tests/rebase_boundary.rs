@@ -35,22 +35,22 @@ fn stage(theta: &Constitution, width: usize) -> Deposit {
         theta.commit(),
         Vec::new(),
         vec![
-            FactorStep {
-                gradient: FactorGradient::Storage {
+            FactorStep::new(
+                FactorGradient::Storage {
                     contact: 0,
                     gradient: gradient.clone(),
                 },
-                energy: integer(2),
-                covector: Rat::one(),
-            },
-            FactorStep {
-                gradient: FactorGradient::Stiffness {
+                integer(2),
+                Rat::one(),
+            ),
+            FactorStep::new(
+                FactorGradient::Stiffness {
                     contact: 0,
                     gradient,
                 },
-                energy: integer(2),
-                covector: Rat::one(),
-            },
+                integer(2),
+                Rat::one(),
+            ),
         ],
         vec![Locus::Channel(0)],
     )

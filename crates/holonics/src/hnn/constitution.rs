@@ -4090,9 +4090,102 @@ impl Family {
 /// finite decrease assertion for the historical comparison or the learner's discrete policy.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FactorStep {
-    pub gradient: FactorGradient,
+    gradient: FactorGradient,
     pub energy: Rat,
     pub covector: Rat,
+    pair_operand: Option<PairOperandNorm>,
+}
+
+/// Ephemeral exact norm of the SAME normalized phase entries that produced this return.
+/// Kept inside its immutable gradient owner, never in the constitution or checkpoint.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct PairOperandNorm {
+    commit: u64,
+    energy: Rat,
+    entry_one_squared: Rat,
+}
+
+impl FactorStep {
+    /// Explicit legacy path: an unwitnessed step uses the Frobenius certificate.
+    pub fn new(gradient: FactorGradient, energy: Rat, covector: Rat) -> Self {
+        Self {
+            gradient,
+            energy,
+            covector,
+            pair_operand: None,
+        }
+    }
+
+    pub fn gradient(&self) -> &FactorGradient {
+        &self.gradient
+    }
+
+    /// Any edit, including a subfamily projection, relinquishes the operand witness.
+    pub fn gradient_mut(&mut self) -> &mut FactorGradient {
+        self.pair_operand = None;
+        &mut self.gradient
+    }
+
+    /// Read-only diagnostic; presence does not bypass commit/energy validation.
+    pub fn pair_operand_norm(&self) -> Option<&Rat> {
+        self.pair_operand
+            .as_ref()
+            .map(|operand| &operand.entry_one_squared)
+    }
+
+    /// The common host/card composition calls this immediately on the exact phase entries
+    /// it contracted, before relinquishing them. No external caller can attach or replace a witness.
+    /// The optional feature isolates the experiment, not a model parameter.
+    #[cfg(any(test, feature = "pair-proposal-norm"))]
+    pub(crate) fn with_pair_operand(
+        mut self,
+        commit: u64,
+        phases: &[Vec<(usize, usize, Rat)>],
+    ) -> Result<Self, HnnError> {
+        if !matches!(self.gradient, FactorGradient::PairPort { .. }) {
+            return Err(HnnError::Carrier {
+                what: "a pair operand belongs to a pair return",
+            });
+        }
+        let mut energy = Rat::zero();
+        let mut entry_one_squared = Rat::zero();
+        for phase in phases {
+            let mut one = Rat::zero();
+            for (_, _, value) in phase {
+                energy += value * value;
+                one += value.abs();
+            }
+            entry_one_squared += &one * &one;
+        }
+        if energy != self.energy {
+            return Err(HnnError::Carrier {
+                what: "a pair operand must reproduce its return's exact feature energy",
+            });
+        }
+        self.pair_operand = Some(PairOperandNorm {
+            commit,
+            energy,
+            entry_one_squared,
+        });
+        Ok(self)
+    }
+
+    fn validate_pair_operand(&self, commit: u64) -> Result<(), HnnError> {
+        if let Some(operand) = &self.pair_operand {
+            if operand.commit != commit {
+                return Err(HnnError::StaleDeposit {
+                    staged: operand.commit,
+                    published: commit,
+                });
+            }
+            if operand.energy != self.energy {
+                return Err(HnnError::Carrier {
+                    what: "a pair return's operand energy changed after composition",
+                });
+            }
+        }
+        Ok(())
+    }
 }
 
 /// [definition; agent-inferred] **A deposit's reach** (module header, "The certified step"): what
@@ -7781,6 +7874,7 @@ impl Constitution {
         let linear = deposit.linear().len();
         let mut families: BTreeSet<(Locus, Family)> = BTreeSet::new();
         for (index, step) in deposit.factors().iter().enumerate() {
+            step.validate_pair_operand(deposit.commit())?;
             let locus = step.gradient.locus();
             if !families.insert((locus, step.gradient.family())) {
                 return Err(HnnError::RepeatedFactorStep {
@@ -9818,8 +9912,14 @@ enum Moves {
     Resonator { unit: Rat, gain: Rat },
     /// A pair port, per rank `(|De_ρ|², |Da_ρ|², |Db_ρ|², |e_ρ|², |a_ρ|², |b_ρ|²)`;
     /// `b(η) = 3 k e Σ_ρ (|De_ρ|² A_ρ B_ρ + E_ρ |Da_ρ|² B_ρ + E_ρ A_ρ |Db_ρ|²)`,
-    /// `X_ρ = 2|x_ρ|² + 2η²|Dx_ρ|²`.
-    Pair { ranks: Vec<[Rat; 6]> },
+    /// `X_ρ = 2|x_ρ|² + 2η²|Dx_ρ|²`. With a sealed operand witness each complete
+    /// derivative term takes the minimum with its entrywise-one/infinity certificate;
+    /// e and De stay Euclidean. The October 16 two-norm record gives the proof and #62 scope.
+    Pair {
+        ranks: Vec<[Rat; 6]>,
+        /// (squared l-infinity Da, Db, a, b), rounded only upward.
+        entry_one: Option<(Rat, Vec<[Rat; 4]>)>,
+    },
 }
 
 impl Moves {
@@ -9847,17 +9947,37 @@ impl Moves {
                 let reached = (gain + step * unit) / gain;
                 unit * unit * energy * &reached * &reached
             }
-            Moves::Pair { ranks } => {
+            Moves::Pair { ranks, entry_one } => {
                 let square = step * step;
                 let bound = |x: &Rat, dx: &Rat| integer(2) * x + integer(2) * &square * dx;
                 let sum: Rat = ranks
                     .iter()
-                    .map(|[de, da, db, e, a, b]| {
+                    .enumerate()
+                    .map(|(rho, [de, da, db, e, a, b])| {
                         let (big_e, big_a, big_b) = (bound(e, de), bound(a, da), bound(b, db));
-                        de * &big_a * &big_b + &big_e * da * &big_b + &big_e * &big_a * db
+                        let old = [
+                            de * &big_a * &big_b * energy,
+                            &big_e * da * &big_b * energy,
+                            &big_e * &big_a * db * energy,
+                        ];
+                        if let Some((one, infinity)) = entry_one {
+                            let [da_inf, db_inf, a_inf, b_inf] = &infinity[rho];
+                            let (ai, bi) = (bound(a_inf, da_inf), bound(b_inf, db_inf));
+                            let new = [
+                                de * &ai * &bi * one,
+                                &big_e * da_inf * &bi * one,
+                                &big_e * &ai * db_inf * one,
+                            ];
+                            old.into_iter()
+                                .zip(new)
+                                .map(|(old, new)| old.min(new))
+                                .sum::<Rat>()
+                        } else {
+                            old.into_iter().sum::<Rat>()
+                        }
                     })
                     .sum();
-                integer(3) * integer(ranks.len() as i64) * energy * sum
+                integer(3) * integer(ranks.len() as i64) * sum
             }
             Moves::Standing { .. } => {
                 return Err(HnnError::Carrier {
@@ -10109,7 +10229,29 @@ fn factor_prepared(
                 .flatten()
                 .map(|row| squared(row))
                 .sum();
-            (scale.clone(), total / &scale, Moves::Pair { ranks })
+            let entry_one = step.pair_operand.as_ref().map(|operand| {
+                let infinity = (0..slot.1.rank())
+                    .map(|rho| {
+                        let inf_squared = |values: &[Rat]| {
+                            let max = widest(values);
+                            &max * &max
+                        };
+                        [
+                            inf_squared(&current[rho]) / &square_scale,
+                            inf_squared(&earlier[rho]) / &square_scale,
+                            inf_squared(&slot.1.current_reads()[rho]),
+                            inf_squared(&slot.1.earlier_reads()[rho]),
+                        ]
+                        .map(|x| ceiling(&x))
+                    })
+                    .collect();
+                (ceiling(&operand.entry_one_squared), infinity)
+            });
+            (
+                scale.clone(),
+                total / &scale,
+                Moves::Pair { ranks, entry_one },
+            )
         }
         (
             FactorGradient::Storage { gradient, .. }
@@ -13005,3 +13147,6 @@ fn factor_first_reach_skips_zero_updates_with_legacy_rational_carry() {
         }
     }
 }
+
+#[cfg(test)]
+mod pair_norm_tests;

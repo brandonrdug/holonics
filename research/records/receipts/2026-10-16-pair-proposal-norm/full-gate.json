@@ -1,0 +1,11 @@
+{
+  "returncode": 1,
+  "wall_ns": 83760122723,
+  "deadline_seconds": 180,
+  "peak_rss_kib": 1657760,
+  "jobs": 1,
+  "debug": 0,
+  "incremental": false,
+  "projection_ns": 180000000000,
+  "measured_to_projection_ratio": "83760122723/180000000000"
+}

@@ -20,6 +20,8 @@ git grep -n '<term>' 13f8c734 -- crates docs
 
 ## HNN, the continuing object and its consumer
 
+The [two-norm pair proposal experiment](2026-10-16_THE_PAIR_PROPOSAL_CERTIFICATE_READS_TWO_NORMS_OF_ONE_OPERAND.md) derives a tighter bound from one normalized predecessor operand, preserves the old fallback and measures actual carries/publication; its Lean lift and nonlinear descent remain owed.
+
 Read [THE_MACHINE](../../docs/THE_MACHINE.md), [HNN_FORMULA](../../docs/HNN_FORMULA.md) and the
 objects' [receiving storage](../../docs/ELEMENTARY_OBJECTS.md#the-receiving-storage). The route is split at
 the September 24 reset: the current records build and measure the rebuilt machine; the pre-reset

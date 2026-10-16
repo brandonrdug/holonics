@@ -1,0 +1,51 @@
+{
+  "base_commit": "c36c40e3eb832ceb6c00a43acc7709e10602f2e2",
+  "experiment_branch": "codex/pair-proposal-norm-experiment",
+  "feature": "pair-proposal-norm",
+  "enabled_by_default": false,
+  "pre_experiment_baseline_binary_sha256": "fe4731692375976f0a9fd17d6372c2e9ed5befdf3f91ed92a5eb25bd69482f0b",
+  "source_sha256": {
+    "crates/holonics/Cargo.toml": "f9aa00d024d991e2c67f37a83bc4fba33a93df0ef7758b1dd9d0348da0b725a9",
+    "crates/holonics/examples/listener/octets.rs": "7cd9b7b35b92a50d82e343c12a24f343d6dbdabfe76a58cab3c5c59bb68dccf6",
+    "crates/holonics/src/hnn/constitution.rs": "44e532d8b95306f82011b86a6a55d7aafd5c275c199e437bf2aecf693460f0a8",
+    "crates/holonics/src/hnn/physical/action.rs": "b09b77aef7e339bbd731a7dce1ea3e0a6e99540aeb4ee75d40bff6a650a2e029",
+    "crates/holonics/src/hnn/port.rs": "5a61cac412b76143a4a1b4a753854b6821a155a029d6583ced3b4873fbac761e",
+    "crates/holonics/src/hnn/prediction.rs": "3449a12fc7e66e74d7fae1ba7a8c3db4c94ae52cc50f3d422817c6c192cf9ffa",
+    "crates/holonics/src/hnn/reference.rs": "b0e0cb9b72f1027dfc60c0933ad1674d8924303904d84f65385d17f328293811",
+    "crates/holonics/src/hnn/reference/continuation.rs": "5b179129494adb6941b9b0d0d605ff72f9a9e30c619b512741488140268c580a",
+    "crates/holonics/src/hnn/tests/constitution.rs": "71414137c3b03518d195795b866a5cf1e96508e5d7b51987ea809c023d6f8ddc",
+    "crates/holonics/src/hnn/tests/contact_residual.rs": "768724b4e4527b8cad938107c08369d8984670d9ecd93c0ff3a9c74d9e9d646b",
+    "crates/holonics/src/hnn/tests/finite_decrease.rs": "7865058f5a0a44842eea57f39d71a7d76db222be34f6fbf1abff2e8017b624ed",
+    "crates/holonics/src/hnn/tests/guards.rs": "af7431ace3de34237f72be093935ae7c867ed3a494307a9129fafdf6ebe2fd1e",
+    "crates/holonics/src/hnn/tests/physical_communication.rs": "4c14609f6a8700ff585bd1d075236a23ded4e380d3b7389fd552e7cdd6fa14bf",
+    "crates/holonics/src/hnn/tests/port.rs": "64d29588365fc7a37debd75dcc55a1392314a1fe7e9aa6597825f80e8688c13e",
+    "crates/holonics/src/hnn/tests/prediction.rs": "ee92b9b3df18befc80e785762d93f42c86dce24fefde3f082058973285b6a8b6",
+    "crates/holonics/src/hnn/tests/rebase_boundary.rs": "67597e7841e1807f96b048c5b1c09202476c6c50419aadcafe072f72ade9197d",
+    "crates/holonics/src/hnn/tests/reference.rs": "80aeadd93c852db2d4395c4c40eab159f024044e4f0fa4a0d13d9a4ad8e1e9b6",
+    "crates/holonics/src/hnn/tests/resonator_deposit.rs": "7309901968ba72eaab956c3ebeb850113bf06f345cf8ed57ddd61ba8cb4dee97",
+    "crates/holonics/src/hnn/tests/retention.rs": "a893bfe8c23e499160aaf8107bd5e7a70a0749d265cc1acf81e1c7591023f4a6",
+    "crates/holonics/src/hnn/word/action_return.rs": "9e2841d9635cc32be4eaeec0ead8089c3db26eb710408a7926991c614c56fb25",
+    "crates/holonics/src/hnn/word/continuation.rs": "142e6c3a6a8c37a4683aeea2b38b74382753a8a8849d954bcfd130104b6c81d9",
+    "crates/holonics/src/hnn/word/variation.rs": "bfa3cafe4210354da772203c9d9663c6cba38fe63b22980ab3f61cc3028b28e2",
+    "crates/holonics/tests/material_tangent_world.rs": "8b21dd8822578d1a6ded156b4cd28f200fbc50491bdc8db850cace66fcefba08",
+    "crates/holonics/src/hnn/constitution/pair_norm_tests.rs": "f3521bb76978de1876b5ab3b3d727f6ab99f5548624dc07ffec873482b802aba"
+  },
+  "diagnostic_source_origin": "19d3c3f6734da86a19513cb54b77db115bc28ddb, hunks applied to current listener and extended with frozen-predecessor pair trace",
+  "build_profile": {
+    "jobs": 1,
+    "debug": 0,
+    "incremental": false,
+    "existing_target_reused": true
+  },
+  "tests_feature_on": 7,
+  "gate_feature_off": {
+    "workspace_all_targets": true,
+    "guard_lints": true,
+    "doctests": 64
+  },
+  "gate_feature_on_full_workspace": false,
+  "gpu_run": false,
+  "formal_uniform_bound_lift": "owed #62",
+  "general_nonlinear_descent": "still owed #62",
+  "baseline_checkpoints_preserved": true
+}

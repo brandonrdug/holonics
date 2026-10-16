@@ -881,8 +881,8 @@ impl<'f> PhysicalReceiver<'f> {
         for encounter in &reading.encounters {
             for step in &encounter.world_contacts {
                 match held.iter_mut().find(|h| {
-                    h.gradient.locus() == step.gradient.locus()
-                        && h.gradient.family() == step.gradient.family()
+                    h.gradient().locus() == step.gradient().locus()
+                        && h.gradient().family() == step.gradient().family()
                 }) {
                     Some(h) => {
                         h.energy = &h.energy + &step.energy;
@@ -1425,7 +1425,7 @@ impl<'f> PhysicalReceiver<'f> {
             });
         }
         let theta = self.constitution().clone();
-        let mut loci: Vec<Locus> = steps.iter().map(|s| s.gradient.locus()).collect();
+        let mut loci: Vec<Locus> = steps.iter().map(|s| s.gradient().locus()).collect();
         loci.sort();
         loci.dedup();
         let deposit = Deposit::new(theta.commit(), vec![], steps, loci).with_reach(reach.clone());

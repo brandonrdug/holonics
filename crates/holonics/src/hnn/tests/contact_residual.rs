@@ -376,7 +376,7 @@ impl ContactCut {
         {
             return Err(Refusal::Producer);
         }
-        let contact = match &deposit.factors()[0].gradient {
+        let contact = match deposit.factors()[0].gradient() {
             FactorGradient::Storage { contact, .. }
             | FactorGradient::Stiffness { contact, .. }
             | FactorGradient::Dissipation { contact, .. } => *contact,

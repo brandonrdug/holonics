@@ -529,6 +529,254 @@ fn stepped_families(reading: &DepositReading) -> String {
     format!("[{}]", out.join(","))
 }
 
+/// `⌊log₂ x⌋` of a positive rational, the exponent `e` of its dyadic enclosure `2^e ≤ x < 2^(e+1)`;
+/// zero is written `z`.
+fn dyadic(x: &Rat) -> String {
+    if x.is_zero() {
+        return "z".into();
+    }
+    let (p, r) = (x.numer().magnitude(), x.denom().magnitude());
+    let k = p.bits() as i64 - r.bits() as i64;
+    let at_least = if k >= 0 {
+        *p >= (r << k as usize)
+    } else {
+        (p << (-k) as usize) >= *r
+    };
+    let e = if at_least { k } else { k - 1 };
+    if x.is_negative() {
+        format!("negative({e})")
+    } else {
+        e.to_string()
+    }
+}
+
+/// Published-ray dyadic context only. Equality with a bound does not reconstruct
+/// selection history or rule out earlier joint cuts. Exact terms are printed separately.
+fn step_certificates(reading: &DepositReading) -> String {
+    let out: Vec<String> = reading
+        .steps
+        .iter()
+        .map(|(locus, read)| {
+            let step = &read.step;
+            let own = |bound: &Rat| {
+                if bound.is_zero() {
+                    "-".to_string()
+                } else {
+                    dyadic(&(Rat::one() / bound))
+                }
+            };
+            let curvature_bound = if step.curvature.is_zero() {
+                "-".to_string()
+            } else {
+                dyadic(&(&step.alignment / &step.curvature))
+            };
+            format!(
+                "{locus:?}/{:?}:{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}",
+                read.family,
+                step.exponent,
+                curvature_bound,
+                own(&step.covector),
+                dyadic(&step.alignment),
+                dyadic(&step.curvature),
+                dyadic(&step.covector),
+                dyadic(&read.gain),
+                dyadic(&read.moves),
+                dyadic(&read.bound),
+                dyadic(&read.readout),
+                dyadic(&read.amplitude),
+            )
+        })
+        .collect();
+    format!("[{}]", out.join(","))
+}
+
+/// Exact certificate observation, without changing or re-certifying the returned step.
+/// `eta_bound` is an upper bound on displacement, never a realized displacement.
+fn exact_certificate(
+    locus: Locus,
+    read: &holonics::hnn::constitution::StepReading,
+    vanished: bool,
+) -> String {
+    let step = &read.step;
+    format!(
+        "locus={locus:?} family={:?} k={} eta={} a={} C={} c={} kappa2={} b={} m={} readout2={} amplitude={} eta_bound={} vanished={vanished}",
+        read.family,
+        step.exponent,
+        step.step,
+        step.alignment,
+        step.curvature,
+        step.covector,
+        read.gain,
+        read.moves,
+        read.bound,
+        read.readout,
+        read.amplitude,
+        &step.step * &read.bound,
+    )
+}
+
+/// Frozen comparison predecessor, used only by the opt-in diagnostic trace. Never read
+/// the live post-ingest moment as the compared operand or reconstruct a delta from eta.
+struct PairTrace {
+    ring: usize,
+    offset: usize,
+    pair: holonics::hnn::moment::PairPort,
+    table: Option<holonics::hnn::moment::OffsetTable>,
+    remainders: Vec<(Locus, Carrier, usize, Rat)>,
+}
+
+fn pair_trace_before(
+    field: &Field,
+    constitution: &Constitution,
+    moment: &holonics::hnn::moment::SourceMoment,
+    deposit: &Deposit,
+    section: usize,
+    cell: usize,
+) -> Result<Vec<PairTrace>> {
+    use holonics::hnn::constitution::FactorGradient;
+    let mut traces = Vec::new();
+    for step in deposit.factors() {
+        let FactorGradient::PairPort {
+            ring,
+            offset,
+            outputs,
+            current,
+            earlier,
+        } = step.gradient()
+        else {
+            continue;
+        };
+        let table = moment.offset_table(field, *ring, *offset)?;
+        let (mut e2, mut e1) = (Rat::zero(), Rat::zero());
+        if let Some(table) = &table {
+            for c in 0..field.ring(*ring).placements().len() {
+                let mut one = Rat::zero();
+                for (_, value) in table.normalized(c, field.alphabet()) {
+                    e2 += &value * &value;
+                    one += value.abs();
+                }
+                e1 += &one * &one;
+            }
+        }
+        if e2 != step.energy || step.pair_operand_norm().is_some_and(|norm| norm != &e1) {
+            return Err("pair trace differs from the frozen comparison operand".into());
+        }
+        let gradient2: Vec<Rat> = [outputs, current, earlier]
+            .iter()
+            .map(|rows| rows.iter().flatten().map(|x| x * x).sum())
+            .collect();
+        println!(
+            "pair_operand section={section} j={cell} ring={ring} offset={offset} source_cells={} commit={} e2={e2} e1={e1} witnessed={} gradient_e2={} gradient_a2={} gradient_b2={}",
+            moment.cells(),
+            deposit.commit(),
+            step.pair_operand_norm().is_some(),
+            gradient2[0],
+            gradient2[1],
+            gradient2[2]
+        );
+        traces.push(PairTrace {
+            ring: *ring,
+            offset: *offset,
+            pair: constitution
+                .pair_port(*ring, *offset)
+                .ok_or("missing pair trace predecessor")?
+                .clone(),
+            table,
+            remainders: constitution
+                .carried_remainders()
+                .into_iter()
+                .filter(|(l, c, _, _)| {
+                    *l == Locus::SourcePort(*ring)
+                        && matches!(c, Carrier::Pair { offset: declared, .. } if declared == offset)
+                })
+                .collect(),
+        });
+    }
+    Ok(traces)
+}
+
+fn pair_trace_after(
+    field: &Field,
+    after: &Constitution,
+    traces: &[PairTrace],
+    section: usize,
+    cell: usize,
+) -> Result<()> {
+    let remainders = after.carried_remainders();
+    for trace in traces {
+        let ring = trace.ring;
+        let offset = trace.offset;
+        let locus = Locus::SourcePort(ring);
+        let new = after
+            .pair_port(ring, offset)
+            .ok_or("missing pair trace successor")?;
+        let unit = after.lattice(locus)?.unit();
+        let old_families = [
+            trace.pair.outputs(),
+            trace.pair.current_reads(),
+            trace.pair.earlier_reads(),
+        ];
+        let new_families = [new.outputs(), new.current_reads(), new.earlier_reads()];
+        for family in 0..3 {
+            let mut max_delta = Rat::zero();
+            let mut max_entry = 0;
+            let mut changed = 0;
+            for (entry, (old, new)) in old_families[family]
+                .iter()
+                .flatten()
+                .zip(new_families[family].iter().flatten())
+                .enumerate()
+            {
+                let delta = (new - old).abs();
+                if !delta.is_zero() {
+                    changed += 1;
+                }
+                if delta > max_delta {
+                    max_delta = delta;
+                    max_entry = entry;
+                }
+            }
+            let carrier = Carrier::Pair { offset, family };
+            let max_remainder = |rs: &[(Locus, Carrier, usize, Rat)]| {
+                rs.iter()
+                    .filter(|(l, c, _, _)| *l == locus && *c == carrier)
+                    .map(|(_, _, _, x)| x.abs())
+                    .max()
+                    .unwrap_or_else(Rat::zero)
+            };
+            let before_remainder = max_remainder(&trace.remainders);
+            let after_remainder = max_remainder(&remainders);
+            println!(
+                "pair_applied section={section} j={cell} ring={ring} offset={offset} family={family} changed={changed} max_entry={max_entry} max_delta={max_delta} unit={unit} delta_units={} predecessor_remainder={before_remainder} successor_remainder={after_remainder} remainder_units={}",
+                &max_delta / &unit,
+                &after_remainder / &unit
+            );
+        }
+        let (mut output2, mut output_max) = (Rat::zero(), Rat::zero());
+        if let Some(table) = &trace.table {
+            for phase in 0..field.ring(ring).placements().len() {
+                let old = trace.pair.apply_table(
+                    table,
+                    phase,
+                    field.alphabet(),
+                    field.ring(ring).width(),
+                );
+                let next =
+                    new.apply_table(table, phase, field.alphabet(), field.ring(ring).width());
+                for (old, next) in old.iter().zip(next) {
+                    let delta = next - old;
+                    output2 += &delta * &delta;
+                    output_max = output_max.max(delta.abs());
+                }
+            }
+        }
+        println!(
+            "pair_output_applied section={section} j={cell} ring={ring} offset={offset} frozen_operand_output2={output2} max_output_delta={output_max}"
+        );
+    }
+    Ok(())
+}
+
 /// The exact receiving operands of one staged deposit: each linear sample's feature, nothing else.
 fn receiving_features(deposit: &Deposit, ring: usize) -> Vec<Vec<Rat>> {
     deposit
@@ -790,6 +1038,72 @@ mod diagnostic_tests {
     use super::*;
 
     #[test]
+    fn certificate_exact_fields_and_observation_are_preserved() {
+        use holonics::hnn::constitution::{Family, StepReading};
+        use holonics::holon::deposition::CertifiedStep;
+        let read = StepReading {
+            family: Family::Pair(1),
+            step: CertifiedStep {
+                exponent: -3,
+                step: rat(1, 8),
+                alignment: rat(2, 3),
+                curvature: rat(5, 7),
+                covector: rat(11, 13),
+            },
+            gain: rat(17, 19),
+            moves: rat(23, 29),
+            bound: rat(31, 37),
+            readout: rat(41, 43),
+            amplitude: rat(47, 53),
+        };
+        let before = read.clone();
+        let line = exact_certificate(Locus::SourcePort(0), &read, true);
+        assert_eq!(
+            line,
+            "locus=SourcePort(0) family=Pair(1) k=-3 eta=1/8 a=2/3 C=5/7 c=11/13 kappa2=17/19 b=23/29 m=31/37 readout2=41/43 amplitude=47/53 eta_bound=31/296 vanished=true"
+        );
+        assert_eq!(read, before);
+    }
+
+    #[test]
+    fn diagnostic_prefix_options_require_an_isolated_bounded_snapshot() {
+        let args = |cap: &str, output: &str| {
+            [
+                "--learn",
+                "input",
+                "--learn-from",
+                "4",
+                "--learn-count",
+                "5",
+                "--checkpoint-in",
+                "input-state",
+                "--population",
+                "23803",
+                "--diagnostic-target-cells",
+                cap,
+                "--diagnostic-state",
+                output,
+            ]
+            .map(str::to_owned)
+        };
+        assert!(options(&args("2", "nonexistent-diagnostic-fixture.state")).is_ok());
+        assert!(options(&args("0", "nonexistent-diagnostic-fixture.state")).is_err());
+        assert!(options(&args("5", "nonexistent-diagnostic-fixture.state")).is_err());
+        assert!(options(&args("2", "input-state")).is_err());
+        assert!(options(&args("2", "Cargo.toml")).is_err());
+    }
+
+    #[test]
+    fn certificate_exponents_keep_zero_and_boundaries_explicit() {
+        assert_eq!(dyadic(&integer(0)), "z");
+        assert_eq!(dyadic(&integer(1)), "0");
+        assert_eq!(dyadic(&rat(1, 8)), "-3");
+        assert_eq!(dyadic(&rat(7, 8)), "-1");
+        assert_eq!(dyadic(&rat(9, 8)), "0");
+        assert_eq!(dyadic(&rat(-1, 8)), "negative(-3)");
+    }
+
+    #[test]
     fn face_spread_distinguishes_normalized_cells_and_fibres() {
         use holonics::hnn::receiving::ReceivingRead;
         fn face(values: &[Rat]) -> Face {
@@ -948,6 +1262,9 @@ struct Options {
     learn_from: usize,
     checkpoint_latest: Option<String>,
     wall_seconds: Option<u64>,
+    certificate_trace: bool,
+    diagnostic_target_cells: Option<usize>,
+    diagnostic_state: Option<String>,
 }
 
 fn options(args: &[String]) -> Result<Options> {
@@ -971,9 +1288,17 @@ fn options(args: &[String]) -> Result<Options> {
         learn_from: 0,
         checkpoint_latest: None,
         wall_seconds: None,
+        certificate_trace: false,
+        diagnostic_target_cells: None,
+        diagnostic_state: None,
     };
     let mut at = 0;
     while at < args.len() {
+        if args[at] == "--certificate-trace" {
+            options.certificate_trace = true;
+            at += 1;
+            continue;
+        }
         if args[at] == "--arrival-context" {
             options.arrival_context = true;
             at += 1;
@@ -1000,9 +1325,30 @@ fn options(args: &[String]) -> Result<Options> {
             "--learn-from" => options.learn_from = value.parse()?,
             "--checkpoint-latest" => options.checkpoint_latest = Some(value),
             "--wall-seconds" => options.wall_seconds = Some(value.parse()?),
+            "--diagnostic-target-cells" => options.diagnostic_target_cells = Some(value.parse()?),
+            "--diagnostic-state" => options.diagnostic_state = Some(value),
             other => return Err(format!("unknown argument {other}").into()),
         }
         at += 2;
+    }
+    if options.diagnostic_target_cells.is_some() || options.diagnostic_state.is_some() {
+        if !matches!(options.diagnostic_target_cells, Some(1..=4))
+            || options.diagnostic_state.is_none()
+            || options.learn.is_none()
+            || options.checkpoint_in.is_none()
+            || options.checkpoint_dir.is_some()
+            || options.checkpoint_latest.is_some()
+            || options.read.is_some()
+            || options.release.is_some()
+        {
+            return Err("diagnostic prefix requires 1..=4 cells, a separate --diagnostic-state, --learn and --checkpoint-in, with no ordinary checkpoint/read/release outputs".into());
+        }
+        if options.diagnostic_state == options.checkpoint_in {
+            return Err("diagnostic state must not overwrite its input checkpoint".into());
+        }
+        if std::path::Path::new(options.diagnostic_state.as_ref().unwrap()).exists() {
+            return Err("diagnostic state destination already exists".into());
+        }
     }
     if options.read.is_some() && options.release.is_some() {
         return Err(
@@ -1301,6 +1647,12 @@ where
         if target.is_empty() {
             return Err(format!("learning section {index} has no target").into());
         }
+        if options
+            .diagnostic_target_cells
+            .is_some_and(|cap| target.len() < cap)
+        {
+            return Err("diagnostic cap must fit entirely in its first section".into());
+        }
         boundary.current(&field, resident.constitution(), &mut cost)?;
         let encoded = boundary.observation.encode(&source)?;
         let mut moment = ingest(port, &mut resident, None, &encoded, &mut cost)?;
@@ -1360,6 +1712,21 @@ where
                     .map(|deposit| receiving_features(deposit, phases.ring()))
                     .ok_or("compare returned no staged deposit")?,
             );
+            let pair_traces = if options.certificate_trace {
+                pair_trace_before(
+                    &field,
+                    resident.constitution(),
+                    resident.moment(&moment).ok_or("missing compared moment")?,
+                    compared
+                        .deposit
+                        .present()
+                        .ok_or("missing compared deposit")?,
+                    index,
+                    j,
+                )?
+            } else {
+                Vec::new()
+            };
             let deposit_started = Instant::now();
             let deposited = port.deposit(&mut resident, staged)?;
             let deposit_ns = elapsed(deposit_started);
@@ -1375,6 +1742,26 @@ where
                 .unwrap_or_default();
             if let Some(reading) = deposited.deposit.present() {
                 factor_releases.add(reading, resident.constitution())?;
+                if options.certificate_trace {
+                    pair_trace_after(&field, resident.constitution(), &pair_traces, index, j)?;
+                    if let ReceiptDetail::Deposit { reread, .. } = &deposited.receipt.detail {
+                        println!(
+                            "reread_exact section={index} j={j} lower={} upper={} native_deposit_accepted=true",
+                            reread.lower, reread.upper
+                        );
+                    }
+                    println!("cert section={index} j={j} {}", step_certificates(reading));
+                    for (locus, read) in &reading.steps {
+                        println!(
+                            "cert_exact section={index} j={j} {}",
+                            exact_certificate(
+                                *locus,
+                                read,
+                                reading.vanished.contains(&(*locus, read.family))
+                            )
+                        );
+                    }
+                }
             }
             cost.deposit += deposit_ns;
             boundary.current(&field, resident.constitution(), &mut cost)?;
@@ -1397,6 +1784,28 @@ where
                 kt[2].1,
                 elapsed(cell_started),
             );
+            if options
+                .diagnostic_target_cells
+                .is_some_and(|cap| j + 1 == cap)
+            {
+                // Observe exactly after the ordinary ingest, before section-end precision.
+                // This full native state includes its open moment; it is a diagnostic
+                // partial-section snapshot, not a completed-section listener checkpoint.
+                let state = resident.continuing_state(0)?;
+                let text = state.to_text();
+                let path = options.diagnostic_state.as_ref().unwrap();
+                let bytes = write_checkpoint(path, text.as_bytes())?;
+                let parsed = ContinuingState::from_text(std::str::from_utf8(&bytes)?)?;
+                if bytes != text.as_bytes() || parsed != state {
+                    return Err("diagnostic full-state round trip failed".into());
+                }
+                println!(
+                    "diagnostic_prefix section={index} target_cells={} completed_section=false section_precision_applied=false full_native_state=true ordinary_section_resume=false bytes={}",
+                    j + 1,
+                    bytes.len()
+                );
+                return Ok(());
+            }
         }
         port.discard(&mut resident, Handle::Moment(moment))?;
         let precision_started = Instant::now();

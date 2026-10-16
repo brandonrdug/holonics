@@ -334,15 +334,15 @@ fn the_carry_splits_its_ties_upward_at_both_lattices() {
         Deposit::new(
             commit,
             Vec::new(),
-            vec![FactorStep {
-                gradient: FactorGradient::Standing {
+            vec![FactorStep::new(
+                FactorGradient::Standing {
                     ring: 1,
                     gradient: updates,
                     reach: vec![(1, Rat::zero())],
                 },
-                energy: Rat::zero(),
-                covector: Rat::one(),
-            }],
+                Rat::zero(),
+                Rat::one(),
+            )],
             Vec::new(),
         )
         .with_reach(chain_reach())
@@ -939,9 +939,9 @@ fn updates_at(
         out.push(((locus, Carrier::Map), map));
     }
     for step in deposit.factors() {
-        let locus = step.gradient.locus();
+        let locus = step.gradient().locus();
         let flat = |m: &ExactRatMatrix| m.entries().to_vec();
-        let (scale, index, family): (Carrier, Rat, Vec<(Carrier, Vec<Rat>)>) = match &step.gradient
+        let (scale, index, family): (Carrier, Rat, Vec<(Carrier, Vec<Rat>)>) = match step.gradient()
         {
             FactorGradient::Passive { ring, gradient } => (
                 Carrier::PassiveScale,
@@ -999,7 +999,7 @@ fn updates_at(
             FactorGradient::Storage { contact, gradient }
             | FactorGradient::Stiffness { contact, gradient }
             | FactorGradient::Dissipation { contact, gradient } => {
-                let i = match &step.gradient {
+                let i = match step.gradient() {
                     FactorGradient::Storage { .. } => 0,
                     FactorGradient::Stiffness { .. } => 1,
                     _ => 2,
@@ -1011,7 +1011,7 @@ fn updates_at(
                 )
             }
         };
-        let rate = reading.family_step(locus, step.gradient.family()) / index;
+        let rate = reading.family_step(locus, step.gradient().family()) / index;
         out.push(((locus, scale), vec![step.energy.clone()]));
         for (carrier, gradient) in family {
             out.push((
@@ -1171,15 +1171,15 @@ fn the_release_since_the_founding_stays_below_half_a_unit() {
         let deposit = Deposit::new(
             theta.commit(),
             Vec::new(),
-            vec![FactorStep {
-                gradient: FactorGradient::Standing {
+            vec![FactorStep::new(
+                FactorGradient::Standing {
                     ring: 0,
                     gradient: vec![update.clone(); n],
                     reach: vec![(0, Rat::zero())],
                 },
-                energy: Rat::zero(),
-                covector: Rat::one(),
-            }],
+                Rat::zero(),
+                Rat::one(),
+            )],
             Vec::new(),
         )
         .with_reach(chain_reach());
@@ -1479,14 +1479,14 @@ fn an_october_7_rational_factor_remainder_folds_into_the_lattice_law_at_its_next
         Deposit::new(
             theta.commit(),
             vec![],
-            vec![FactorStep {
-                gradient: FactorGradient::Storage {
+            vec![FactorStep::new(
+                FactorGradient::Storage {
                     contact: 0,
                     gradient: theta.contact_storage(0).scaled(&tiny),
                 },
-                energy: tiny.clone(),
-                covector: Rat::one(),
-            }],
+                tiny.clone(),
+                Rat::one(),
+            )],
             vec![],
         )
         .with_reach(chain_reach())
@@ -1609,14 +1609,14 @@ fn a_contact_factor_successor_past_the_budget_is_refused_atomically() {
         Deposit::new(
             theta.commit(),
             vec![],
-            vec![FactorStep {
-                gradient: FactorGradient::Storage {
+            vec![FactorStep::new(
+                FactorGradient::Storage {
                     contact: 0,
                     gradient: theta.contact_storage(0).scaled(scale),
                 },
-                energy: Rat::zero(),
-                covector: Rat::one(),
-            }],
+                Rat::zero(),
+                Rat::one(),
+            )],
             vec![],
         )
         .with_reach(chain_reach())
@@ -1653,15 +1653,15 @@ fn a_zero_update_advances_nothing() {
         Deposit::new(
             commit,
             Vec::new(),
-            vec![FactorStep {
-                gradient: FactorGradient::Standing {
+            vec![FactorStep::new(
+                FactorGradient::Standing {
                     ring: 1,
                     gradient,
                     reach: vec![(1, Rat::zero())],
                 },
-                energy: Rat::zero(),
-                covector: Rat::one(),
-            }],
+                Rat::zero(),
+                Rat::one(),
+            )],
             Vec::new(),
         )
         .with_reach(chain_reach())
@@ -1710,38 +1710,38 @@ fn the_factor_carriers_stay_positive_semidefinite_with_no_clamp() {
     let mut draw = Draw::new(8);
     let big = |draw: &mut Draw, k: usize| draw.matrix(k, k).scaled(&integer(-40));
     let factors = vec![
-        FactorStep {
-            gradient: FactorGradient::Storage {
+        FactorStep::new(
+            FactorGradient::Storage {
                 contact: 0,
                 gradient: big(&mut draw, field.contact(0).width()),
             },
-            energy: Rat::zero(),
-            covector: Rat::one(),
-        },
-        FactorStep {
-            gradient: FactorGradient::Stiffness {
+            Rat::zero(),
+            Rat::one(),
+        ),
+        FactorStep::new(
+            FactorGradient::Stiffness {
                 contact: 1,
                 gradient: big(&mut draw, field.contact(1).width()),
             },
-            energy: Rat::zero(),
-            covector: Rat::one(),
-        },
-        FactorStep {
-            gradient: FactorGradient::Dissipation {
+            Rat::zero(),
+            Rat::one(),
+        ),
+        FactorStep::new(
+            FactorGradient::Dissipation {
                 contact: 1,
                 gradient: big(&mut draw, field.contact(1).width()),
             },
-            energy: Rat::zero(),
-            covector: Rat::one(),
-        },
-        FactorStep {
-            gradient: FactorGradient::Passive {
+            Rat::zero(),
+            Rat::one(),
+        ),
+        FactorStep::new(
+            FactorGradient::Passive {
                 ring: 1,
                 gradient: big(&mut draw, field.ring(1).width()),
             },
-            energy: Rat::zero(),
-            covector: Rat::one(),
-        },
+            Rat::zero(),
+            Rat::one(),
+        ),
     ];
     let deposit = Deposit::new(0, Vec::new(), factors, Vec::new()).with_reach(chain_reach());
     let (next, _) = theta.deposited(&deposit).unwrap();
@@ -1825,9 +1825,9 @@ fn every_family_steps_by_its_certificate() {
                 let factor = deposit
                     .factors()
                     .iter()
-                    .find(|factor| factor.gradient.locus() == *locus)
+                    .find(|factor| factor.gradient().locus() == *locus)
                     .unwrap();
-                let FactorGradient::Standing { gradient, .. } = &factor.gradient else {
+                let FactorGradient::Standing { gradient, .. } = factor.gradient() else {
                     unreachable!()
                 };
                 let after = resident.constitution();
@@ -1874,14 +1874,14 @@ fn a_channel_step_through_an_unbounded_conductance_is_refused() {
         Deposit::new(
             0,
             Vec::new(),
-            vec![FactorStep {
-                gradient: FactorGradient::Storage {
+            vec![FactorStep::new(
+                FactorGradient::Storage {
                     contact,
                     gradient: ExactRatMatrix::identity(k).unwrap(),
                 },
-                energy: Rat::zero(),
-                covector: Rat::one(),
-            }],
+                Rat::zero(),
+                Rat::one(),
+            )],
             Vec::new(),
         )
         .with_reach(chain_reach())
@@ -1935,14 +1935,14 @@ fn a_storage_growth_outside_its_range_is_refused() {
     let deposit = Deposit::new(
         0,
         Vec::new(),
-        vec![FactorStep {
-            gradient: FactorGradient::Storage {
+        vec![FactorStep::new(
+            FactorGradient::Storage {
                 contact: 0,
                 gradient,
             },
-            energy: Rat::zero(),
-            covector: Rat::one(),
-        }],
+            Rat::zero(),
+            Rat::one(),
+        )],
         Vec::new(),
     )
     .with_reach(chain_reach());
@@ -1970,14 +1970,14 @@ fn reaction_deposits_have_zero_storage_growth() {
             locus: LinearLocus::Contrast(1),
             samples: vec![sample(Rat::one(), draw.vector(n), draw.vector(n))],
         }],
-        vec![FactorStep {
-            gradient: FactorGradient::Slices {
+        vec![FactorStep::new(
+            FactorGradient::Slices {
                 ring: 1,
                 gradient: (0..n).map(|_| (draw.vector(n), draw.vector(n))).collect(),
             },
-            energy: Rat::one(),
-            covector: Rat::one(),
-        }],
+            Rat::one(),
+            Rat::one(),
+        )],
         Vec::new(),
     )
     .with_reach(chain_reach());
@@ -1990,14 +1990,14 @@ fn reaction_deposits_have_zero_storage_growth() {
     let storage = Deposit::new(
         0,
         Vec::new(),
-        vec![FactorStep {
-            gradient: FactorGradient::Storage {
+        vec![FactorStep::new(
+            FactorGradient::Storage {
                 contact: 0,
                 gradient: ExactRatMatrix::identity(k).unwrap(),
             },
-            energy: Rat::zero(),
-            covector: Rat::one(),
-        }],
+            Rat::zero(),
+            Rat::one(),
+        )],
         Vec::new(),
     )
     .with_reach(chain_reach());
@@ -2097,15 +2097,15 @@ fn the_standing_moves_only_by_deposit_and_a_class_only_across_zero() {
         Deposit::new(
             0,
             Vec::new(),
-            vec![FactorStep {
-                gradient: FactorGradient::Standing {
+            vec![FactorStep::new(
+                FactorGradient::Standing {
                     ring: 2,
                     gradient: vec![amount; 4],
                     reach: vec![(2, Rat::zero()), (1, Rat::zero())],
                 },
-                energy: Rat::zero(),
-                covector: Rat::one(),
-            }],
+                Rat::zero(),
+                Rat::one(),
+            )],
             Vec::new(),
         )
         .with_reach(chain_reach())
@@ -3626,4 +3626,65 @@ fn a_receiving_step_its_alignment_cannot_certify_is_refused() {
         .deposited(&receiving_window(&theta, vec![face(rat(1, 8))]))
         .unwrap();
     assert_eq!(map_steps(&reading), 1);
+}
+
+#[test]
+fn pair_norm_public_admission_refuses_stale_energy_and_keeps_equal_eta_state_bytes() {
+    let field = chain();
+    let theta = Constitution::initial(&field, OPEN_BUDGET).unwrap();
+    let pair = theta.pair_port(0, 1).unwrap();
+    let width = field.ring(0).width();
+    let alphabet = field.alphabet();
+    let phases = vec![
+        (0..alphabet)
+            .flat_map(|i| (0..alphabet).map(move |j| (i, j, Rat::one())))
+            .collect::<Vec<_>>(),
+    ];
+    let energy = integer((alphabet * alphabet) as i64);
+    let old = FactorStep::new(
+        FactorGradient::PairPort {
+            ring: 0,
+            offset: 1,
+            outputs: vec![vec![rat(1, 3); width]; pair.rank()],
+            current: vec![vec![Rat::zero(); alphabet]; pair.rank()],
+            earlier: vec![vec![Rat::zero(); alphabet]; pair.rank()],
+        },
+        energy,
+        Rat::one(),
+    );
+    let deposit = |step| {
+        Deposit::new(
+            theta.commit(),
+            vec![],
+            vec![step],
+            vec![Locus::SourcePort(0)],
+        )
+        .with_reach(chain_reach())
+    };
+    let new = old
+        .clone()
+        .with_pair_operand(theta.commit(), &phases)
+        .unwrap();
+    let stale = old
+        .clone()
+        .with_pair_operand(theta.commit() + 1, &phases)
+        .unwrap();
+    assert!(matches!(
+        theta.deposited(&deposit(stale)),
+        Err(HnnError::StaleDeposit { .. })
+    ));
+    let mut changed = new.clone();
+    changed.energy += Rat::one();
+    assert!(matches!(
+        theta.deposited(&deposit(changed)),
+        Err(HnnError::Carrier { .. })
+    ));
+    let (old_state, old_reading) = theta.deposited(&deposit(old)).unwrap();
+    let (new_state, new_reading) = theta.deposited(&deposit(new)).unwrap();
+    assert_eq!(old_reading, new_reading);
+    assert_eq!(old_state, new_state);
+    assert_eq!(
+        old_state.continuing_state(0).unwrap().to_text().as_bytes(),
+        new_state.continuing_state(0).unwrap().to_text().as_bytes()
+    );
 }

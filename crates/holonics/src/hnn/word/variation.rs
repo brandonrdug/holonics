@@ -727,7 +727,7 @@ impl Word<'_> {
                 let family_tag = crate::hnn::constitution::Family::Factor(family);
                 let now = current_steps
                     .iter()
-                    .find(|s| s.gradient.family() == family_tag);
+                    .find(|s| s.gradient().family() == family_tag);
                 let mut descent = vec![vec![Rat::zero(); factor.columns()]; factor.rows()];
                 let mut column_power = Rat::zero();
                 for (i, coordinate) in held.coordinates.iter().enumerate() {
@@ -765,11 +765,11 @@ impl Word<'_> {
                             gradient,
                         },
                     };
-                    steps.push(FactorStep {
+                    steps.push(FactorStep::new(
                         gradient,
-                        energy: energy + column_power,
-                        covector: covector + &dual_bound,
-                    });
+                        energy + column_power,
+                        covector + &dual_bound,
+                    ));
                     loci.insert(Locus::Channel(a));
                 }
                 metric.push(reading);
@@ -794,7 +794,7 @@ impl Word<'_> {
                 .into_iter()
                 .max()
                 .unwrap_or(0);
-            let reached = steps.iter().map(|s| s.gradient.locus()).collect();
+            let reached = steps.iter().map(|s| s.gradient().locus()).collect();
             let deposit = Deposit::new(theta.commit(), vec![], steps, reached).with_reach(Reach {
                 receiver: phases.ring(),
                 stations: ratio

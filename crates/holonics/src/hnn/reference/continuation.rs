@@ -583,7 +583,7 @@ fn a_zero_receiving_map_returns_no_covector_to_the_contact() {
     for step in deposit.factors() {
         let (FactorGradient::Storage { gradient, .. }
         | FactorGradient::Stiffness { gradient, .. }
-        | FactorGradient::Dissipation { gradient, .. }) = &step.gradient
+        | FactorGradient::Dissipation { gradient, .. }) = step.gradient()
         else {
             panic!("the contact return composes C/K/D alone");
         };
@@ -733,7 +733,7 @@ fn reached_contact_storage_reacts_together_and_reenters_on_actual_support() {
     let storage = deposit
         .factors()
         .iter()
-        .find(|step| matches!(step.gradient, FactorGradient::Storage { contact: 1, .. }))
+        .find(|step| matches!(step.gradient(), FactorGradient::Storage { contact: 1, .. }))
         .unwrap();
     assert_eq!(storage.energy, energy(&opened));
     assert!(energy(&opened) > energy(&rest));

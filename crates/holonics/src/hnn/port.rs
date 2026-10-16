@@ -632,7 +632,7 @@ impl Deposit {
         let factors: u64 = self
             .factors
             .iter()
-            .map(|step| step.gradient.entries().map(bits).sum::<u64>() + bits(&step.energy))
+            .map(|step| step.gradient().entries().map(bits).sum::<u64>() + bits(&step.energy))
             .sum();
         let natural = |x: usize| u64::from(usize::BITS - x.leading_zeros()).max(1);
         let landmarks: u64 = self

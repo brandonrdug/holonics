@@ -100,7 +100,7 @@ impl Word<'_> {
                 let mut steps: Vec<FactorStep> = composed
                     .factors
                     .into_iter()
-                    .filter(|step| matches!(step.gradient.locus(), Locus::Channel(_)))
+                    .filter(|step| matches!(step.gradient().locus(), Locus::Channel(_)))
                     .collect();
                 for crossing in &crossings {
                     crate::hnn::reference::join_crossing(&theta, crossing, &mut steps)?;
@@ -121,7 +121,7 @@ impl Word<'_> {
         let contacts: Vec<_> = composed
             .factors
             .iter()
-            .filter(|step| matches!(step.gradient.locus(), Locus::Channel(_)))
+            .filter(|step| matches!(step.gradient().locus(), Locus::Channel(_)))
             .cloned()
             .collect();
         let mut linear: Vec<_> = composed

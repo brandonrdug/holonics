@@ -1,0 +1,142 @@
+{
+  "pair_rows": [
+    {
+      "cell": 0,
+      "offset": 1,
+      "source_cells": 208,
+      "energy2": "22888086903/4398046511104",
+      "energy1": "133941495105/4398046511104",
+      "old_new_bound_ratio": "228352/1305",
+      "old_exponent": -24,
+      "new_exponent": -17,
+      "eta_ratio": "128",
+      "eta_bound_ratio": "60403515976/6242368511",
+      "unchanged_alignment_covector_gain": true
+    },
+    {
+      "cell": 0,
+      "offset": 2,
+      "source_cells": 208,
+      "energy2": "744857875/137438953472",
+      "energy1": "2092079075/68719476736",
+      "old_new_bound_ratio": "58880/323",
+      "old_exponent": -24,
+      "new_exponent": -17,
+      "eta_ratio": "128",
+      "eta_bound_ratio": "9151752008/965332467",
+      "unchanged_alignment_covector_gain": true
+    },
+    {
+      "cell": 1,
+      "offset": 1,
+      "source_cells": 209,
+      "energy2": "177881767/34359738368",
+      "energy1": "16746297779/549755813888",
+      "old_new_bound_ratio": "114688/659",
+      "old_exponent": -23,
+      "new_exponent": -16,
+      "eta_ratio": "128",
+      "eta_bound_ratio": "30466988972/3140044827",
+      "unchanged_alignment_covector_gain": true
+    },
+    {
+      "cell": 1,
+      "offset": 2,
+      "source_cells": 209,
+      "energy2": "23709184191/4398046511104",
+      "energy1": "133941495105/4398046511104",
+      "old_new_bound_ratio": "78848/435",
+      "old_exponent": -23,
+      "new_exponent": -16,
+      "eta_ratio": "128",
+      "eta_bound_ratio": "7470575997/785768891",
+      "unchanged_alignment_covector_gain": true
+    }
+  ],
+  "all_published_pair_factor_deltas_zero": true,
+  "all_frozen_operand_pair_output_deltas_zero": true,
+  "full_native_own_and_joint_path": true,
+  "native_reread_and_ledger_admission_accepted": true,
+  "feature_off_instrumentation_state_bytes_equal": true,
+  "feature_off_state_sha256": "4bc8a2d61259cd696d09d66880aa4014616e960d77c626c5f05ed4702fcfd8ce",
+  "feature_on_state_sha256": "e6e0a96b4404841be2fa52e9bfee543d8b7ed76ebb3ae1a61a6f90497d08364a",
+  "candidate_remainders": [
+    {
+      "j": "0",
+      "offset": "1",
+      "family": "0",
+      "unit": "1/2097152",
+      "predecessor_remainder": "106707/2199023255552",
+      "successor_remainder": "217531/4398046511104",
+      "remainder_units": "217531/2097152"
+    },
+    {
+      "j": "0",
+      "offset": "2",
+      "family": "0",
+      "unit": "1/2097152",
+      "predecessor_remainder": "239611/4398046511104",
+      "successor_remainder": "60887/1099511627776",
+      "remainder_units": "60887/524288"
+    },
+    {
+      "j": "1",
+      "offset": "1",
+      "family": "0",
+      "unit": "1/2097152",
+      "predecessor_remainder": "217531/4398046511104",
+      "successor_remainder": "218757/4398046511104",
+      "remainder_units": "218757/2097152"
+    },
+    {
+      "j": "1",
+      "offset": "2",
+      "family": "0",
+      "unit": "1/2097152",
+      "predecessor_remainder": "60887/1099511627776",
+      "successor_remainder": "121805/2199023255552",
+      "remainder_units": "121805/1048576"
+    }
+  ],
+  "baseline_remainders": [
+    {
+      "j": "0",
+      "offset": "1",
+      "family": "0",
+      "unit": "1/2097152",
+      "predecessor_remainder": "106707/2199023255552",
+      "successor_remainder": "106723/2199023255552",
+      "remainder_units": "106723/1048576"
+    },
+    {
+      "j": "0",
+      "offset": "2",
+      "family": "0",
+      "unit": "1/2097152",
+      "predecessor_remainder": "239611/4398046511104",
+      "successor_remainder": "119821/2199023255552",
+      "remainder_units": "119821/1048576"
+    },
+    {
+      "j": "1",
+      "offset": "1",
+      "family": "0",
+      "unit": "1/2097152",
+      "predecessor_remainder": "106723/2199023255552",
+      "successor_remainder": "13341/274877906944",
+      "remainder_units": "13341/131072"
+    },
+    {
+      "j": "1",
+      "offset": "2",
+      "family": "0",
+      "unit": "1/2097152",
+      "predecessor_remainder": "119821/2199023255552",
+      "successor_remainder": "239641/4398046511104",
+      "remainder_units": "239641/2097152"
+    }
+  ],
+  "scope": "Two target cells from a cloned four-section checkpoint. No completed training section, ordinary partial-section resume, GPU parity, useful output or full nonlinear descent claim.",
+  "only_state_changes_are_two_pair_output_carry_blocks_and_checksum": true,
+  "unchanged_full_material_nonpair_carries_ledger_charts_and_passage": true
+}

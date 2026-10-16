@@ -2714,7 +2714,7 @@ fn physical_pair_output_certificate(
             offset,
             outputs,
             ..
-        } = &step.gradient
+        } = step.gradient()
         else {
             return Err(HnnError::Unadmitted {
                 reason: "the pair-output certificate contains another factor relation",
@@ -4055,14 +4055,15 @@ impl PhysicalPrediction<'_, '_> {
             let mut factors = Vec::new();
             if learning == PhysicalLearning::PairOutputs {
                 for mut step in composed.factors {
+                    let no_energy = step.energy.is_zero();
                     if let FactorGradient::PairPort {
                         outputs,
                         current,
                         earlier,
                         ..
-                    } = &mut step.gradient
+                    } = step.gradient_mut()
                     {
-                        if step.energy.is_zero() || outputs.iter().flatten().all(Zero::is_zero) {
+                        if no_energy || outputs.iter().flatten().all(Zero::is_zero) {
                             continue;
                         }
                         // The chosen general subfamily changes output rows only. A comparison-free
@@ -4123,7 +4124,7 @@ impl PhysicalPrediction<'_, '_> {
             let reached: Vec<_> = linear
                 .iter()
                 .map(|step| step.locus.locus())
-                .chain(factors.iter().map(|step| step.gradient.locus()))
+                .chain(factors.iter().map(|step| step.gradient().locus()))
                 .collect::<std::collections::BTreeSet<_>>()
                 .into_iter()
                 .collect();
@@ -4175,7 +4176,7 @@ impl PhysicalPrediction<'_, '_> {
                     deposit
                         .factors()
                         .iter()
-                        .map(|step| (step.gradient.locus(), step.energy.clone())),
+                        .map(|step| (step.gradient().locus(), step.energy.clone())),
                 )
                 .collect();
             let (constitution, publication) = contemporary.deposited(&deposit)?;
@@ -4290,7 +4291,7 @@ impl PhysicalPrediction<'_, '_> {
                 let selected: Vec<_> = deposit
                     .factors()
                     .iter()
-                    .filter_map(|step| match &step.gradient {
+                    .filter_map(|step| match step.gradient() {
                         FactorGradient::PairPort { ring, offset, .. } => Some((*ring, *offset)),
                         _ => None,
                     })

@@ -193,9 +193,9 @@ fn gradient(deposit: &Deposit, family: Family) -> &crate::ratio::linear::ExactRa
     let step = deposit
         .factors()
         .iter()
-        .find(|s| s.gradient.locus() == Locus::Channel(0) && s.gradient.family() == family)
+        .find(|s| s.gradient().locus() == Locus::Channel(0) && s.gradient().family() == family)
         .expect("the deposit returns the family");
-    match &step.gradient {
+    match step.gradient() {
         FactorGradient::Storage { gradient, .. }
         | FactorGradient::Stiffness { gradient, .. }
         | FactorGradient::Dissipation { gradient, .. } => gradient,

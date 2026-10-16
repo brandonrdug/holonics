@@ -554,10 +554,10 @@ fn continuing_contact_comparison_deposits_and_rebases_without_resetting_delayed_
         for (i, coordinate) in credit.coordinates.iter().enumerate() {
             assert_eq!(credit.total[i], &credit.within_word[i] + &credit.carried[i]);
             if let Some(step) = publication.comparison_return.factors().iter().find(|s| {
-                s.gradient.locus() == crate::hnn::constitution::Locus::Channel(coordinate.contact)
-                    && s.gradient.family() == Family::Factor(coordinate.family)
+                s.gradient().locus() == crate::hnn::constitution::Locus::Channel(coordinate.contact)
+                    && s.gradient().family() == Family::Factor(coordinate.family)
             }) {
-                let gradient = match &step.gradient {
+                let gradient = match step.gradient() {
                     FactorGradient::Storage { gradient, .. }
                     | FactorGradient::Stiffness { gradient, .. }
                     | FactorGradient::Dissipation { gradient, .. } => gradient,
@@ -977,7 +977,7 @@ fn contact_causal_receipt(
         .comparison_return
         .factors()
         .iter()
-        .filter(|s| matches!(s.gradient, FactorGradient::Storage { contact: 0, .. }))
+        .filter(|s| matches!(s.gradient(), FactorGradient::Storage { contact: 0, .. }))
         .collect::<Vec<_>>();
     assert_eq!(
         steps.len(),
@@ -985,7 +985,7 @@ fn contact_causal_receipt(
         "compose_contact emits one complete Storage return per contact"
     );
     let step = steps[0];
-    let FactorGradient::Storage { gradient, .. } = &step.gradient else {
+    let FactorGradient::Storage { gradient, .. } = step.gradient() else {
         unreachable!()
     };
     let eta = publication
@@ -1148,10 +1148,10 @@ fn all_reached_contact_families_return_through_the_same_continuing_field() {
         };
         for family in 0..3 {
             let step = &publication.comparison_return.factors()[family];
-            assert_eq!(step.gradient.family(), Family::Factor(family));
+            assert_eq!(step.gradient().family(), Family::Factor(family));
             let (FactorGradient::Storage { gradient, .. }
             | FactorGradient::Stiffness { gradient, .. }
-            | FactorGradient::Dissipation { gradient, .. }) = &step.gradient
+            | FactorGradient::Dissipation { gradient, .. }) = step.gradient()
             else {
                 panic!("the actual comparison returns C/K/D factors");
             };
@@ -1776,9 +1776,11 @@ fn landing_tangent_reading(
                 .comparison_return
                 .factors()
                 .iter()
-                .find(|s| s.gradient.locus() == locus && s.gradient.family() == Family::Factor(f))
+                .find(|s| {
+                    s.gradient().locus() == locus && s.gradient().family() == Family::Factor(f)
+                })
                 .unwrap_or_else(|| panic!("the actual deposit returned no family-{f} gradient"));
-            match &step.gradient {
+            match step.gradient() {
                 FactorGradient::Storage { gradient, .. }
                 | FactorGradient::Stiffness { gradient, .. }
                 | FactorGradient::Dissipation { gradient, .. } => gradient,
@@ -2492,9 +2494,9 @@ fn the_learned_change_acceptance_is_read_on_the_complete_contact_return() {
             .comparison_return
             .factors()
             .iter()
-            .find(|s| s.gradient.locus() == locus && s.gradient.family() == family)
+            .find(|s| s.gradient().locus() == locus && s.gradient().family() == family)
             .unwrap_or_else(|| panic!("the actual deposit returned no family-{f} gradient"));
-        let gradient = match &reached.gradient {
+        let gradient = match reached.gradient() {
             FactorGradient::Storage { gradient, .. }
             | FactorGradient::Stiffness { gradient, .. }
             | FactorGradient::Dissipation { gradient, .. } => gradient,
@@ -3640,9 +3642,9 @@ fn the_finite_decrease_landing_is_read_on_the_complete_contact_return() {
             .comparison_return
             .factors()
             .iter()
-            .find(|s| s.gradient.locus() == locus && s.gradient.family() == family)
+            .find(|s| s.gradient().locus() == locus && s.gradient().family() == family)
             .unwrap_or_else(|| panic!("the actual deposit returned no family-{f} gradient"));
-        let gradient = match &reached.gradient {
+        let gradient = match reached.gradient() {
             FactorGradient::Storage { gradient, .. }
             | FactorGradient::Stiffness { gradient, .. }
             | FactorGradient::Dissipation { gradient, .. } => gradient,

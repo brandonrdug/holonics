@@ -428,7 +428,7 @@ impl<'c> Word<'c> {
         // `compose_return` reads them: a contact returns one step per form (C, K and D).
         let mut reached = Vec::new();
         for step in &steps {
-            let locus = step.gradient.locus();
+            let locus = step.gradient().locus();
             if !reached.contains(&locus) {
                 reached.push(locus);
             }
@@ -810,10 +810,10 @@ impl ContactCut {
         // contacts act through the next full coupled Word; none is removed by a local surrogate.
         let mut material = Vec::new();
         for step in deposit.factors() {
-            let (contact, family) = match step.gradient {
-                FactorGradient::Storage { contact, .. } => (contact, Family::Factor(0)),
-                FactorGradient::Stiffness { contact, .. } => (contact, Family::Factor(1)),
-                FactorGradient::Dissipation { contact, .. } => (contact, Family::Factor(2)),
+            let (contact, family) = match step.gradient() {
+                FactorGradient::Storage { contact, .. } => (*contact, Family::Factor(0)),
+                FactorGradient::Stiffness { contact, .. } => (*contact, Family::Factor(1)),
+                FactorGradient::Dissipation { contact, .. } => (*contact, Family::Factor(2)),
                 _ => unreachable!("the bound contact deposit was admitted above"),
             };
             material.push(ContactMaterialMove::between(
@@ -1009,7 +1009,7 @@ fn contact_only(deposit: &Deposit) -> bool {
         && deposit.receiving().is_empty()
         && deposit.factors().iter().all(|step| {
             matches!(
-                step.gradient,
+                step.gradient(),
                 FactorGradient::Storage { .. }
                     | FactorGradient::Stiffness { .. }
                     | FactorGradient::Dissipation { .. }
@@ -2588,7 +2588,7 @@ pub fn descent_from_credits(
             let tag = Family::Factor(family);
             let reached = held
                 .iter()
-                .find(|s| s.gradient.locus() == Locus::Channel(a) && s.gradient.family() == tag)
+                .find(|s| s.gradient().locus() == Locus::Channel(a) && s.gradient().family() == tag)
                 .ok_or(HnnError::Unadmitted {
                     reason: "a World-sensitive descent is normalized by its family's reached within-Word metric",
                 })?;
@@ -2607,11 +2607,7 @@ pub fn descent_from_credits(
                     gradient,
                 },
             };
-            Ok(crate::hnn::constitution::FactorStep {
-                gradient,
-                energy: reached.energy.clone(),
-                covector: reached.covector.clone(),
-            })
+            Ok(crate::hnn::constitution::FactorStep::new(gradient,reached.energy.clone(),reached.covector.clone()))
         })
         .collect()
 }

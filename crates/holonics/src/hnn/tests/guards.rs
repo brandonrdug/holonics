@@ -163,25 +163,21 @@ fn guard_four_the_constitution_keeps_no_journal() {
                     reach: vec![(g, Rat::zero())],
                 },
             ] {
-                factors.push(FactorStep {
-                    gradient,
-                    energy: Rat::zero(),
-                    covector: Rat::zero(),
-                });
+                factors.push(FactorStep::new(gradient, Rat::zero(), Rat::zero()));
             }
         }
         let pair = initial.pair_port(0, 1).unwrap();
-        factors.push(FactorStep {
-            gradient: FactorGradient::PairPort {
+        factors.push(FactorStep::new(
+            FactorGradient::PairPort {
                 ring: 0,
                 offset: 1,
                 outputs: zero(pair.rank(), field.ring(0).width()),
                 current: zero(pair.rank(), alphabet),
                 earlier: zero(pair.rank(), alphabet),
             },
-            energy: Rat::zero(),
-            covector: Rat::zero(),
-        });
+            Rat::zero(),
+            Rat::zero(),
+        ));
         for a in 0..field.contacts().len() {
             let k = field.contact(a).width();
             for gradient in [
@@ -198,11 +194,7 @@ fn guard_four_the_constitution_keeps_no_journal() {
                     gradient: matrix(k, k),
                 },
             ] {
-                factors.push(FactorStep {
-                    gradient,
-                    energy: Rat::zero(),
-                    covector: Rat::zero(),
-                });
+                factors.push(FactorStep::new(gradient, Rat::zero(), Rat::zero()));
             }
         }
         (linear, factors)
@@ -292,14 +284,14 @@ fn guard_fifteen_the_budget_is_refused_never_rounded() {
     let deposit = Deposit::new(
         0,
         Vec::new(),
-        vec![FactorStep {
-            gradient: FactorGradient::Storage {
+        vec![FactorStep::new(
+            FactorGradient::Storage {
                 contact: 0,
                 gradient: draw.matrix(k, k).scaled(&rat(1, 997)),
             },
-            energy: rat(3, 7),
-            covector: Rat::one(),
-        }],
+            rat(3, 7),
+            Rat::one(),
+        )],
         Vec::new(),
     )
     .with_reach(chain_reach());

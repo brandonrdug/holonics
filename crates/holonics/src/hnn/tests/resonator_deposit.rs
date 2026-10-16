@@ -61,15 +61,15 @@ fn declared(field: &Field, seed: u64) -> Constitution {
 }
 
 fn gain_step(ring: usize, family: usize, gradient: Rat, energy: Rat) -> FactorStep {
-    FactorStep {
-        gradient: FactorGradient::Resonator {
+    FactorStep::new(
+        FactorGradient::Resonator {
             ring,
             family,
             gradient,
         },
         energy,
-        covector: integer(COVECTOR),
-    }
+        integer(COVECTOR),
+    )
 }
 
 fn gain_deposit(commit: u64, ring: usize, steps: Vec<FactorStep>) -> Deposit {

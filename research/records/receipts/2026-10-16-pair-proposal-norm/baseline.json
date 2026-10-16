@@ -1,0 +1,26 @@
+{
+  "arm": "baseline",
+  "returncode": 0,
+  "wall_ns": 18766532024,
+  "deadline_seconds": 60,
+  "projection": "new exact frozen-operand diagnostic: two cells plus load/save within 60s",
+  "cell_times_ns": [
+    2169563248,
+    2222946023
+  ],
+  "stop_reasons": [],
+  "peak_rss_kib": 105056,
+  "rayon_threads": 2,
+  "input_checkpoint_sha256": "60ac5588103a53afeedf0d0c06c3b9e9fb7d8360416719cc6053a11a6744e51d",
+  "input_unchanged": true,
+  "state_sha256": "4bc8a2d61259cd696d09d66880aa4014616e960d77c626c5f05ed4702fcfd8ce",
+  "state_bytes": 2018019,
+  "log_sha256": "d78c925aaa2c06b5338c6f9d7a42f49505d9361f49b2831c52e7de7dbd549910",
+  "binary_sha256": "2fe0944ca164a0149b36f9c674ec9b9acb35cfebf1f0cb15f29ec03f8c515962",
+  "frame_sha256": "6a8d7fdfebc1355cbeccdf204d18643577cb13e5b374b8e7b6af61af1f120eb0",
+  "complete_diagnostic_prefix": true,
+  "completed_training_section": false,
+  "ordinary_section_resume_supported": false,
+  "projection_ns": 60000000000,
+  "measured_to_projection_ratio": "2345816503/7500000000"
+}

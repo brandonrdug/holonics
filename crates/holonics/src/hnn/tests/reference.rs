@@ -548,7 +548,7 @@ fn a_reached_contact_family_moves_or_is_named_a_rounding_refusal() {
             let step = deposit
                 .factors()
                 .iter()
-                .find(|s| s.gradient.locus() == key.0 && s.gradient.family() == key.1)
+                .find(|s| s.gradient().locus() == key.0 && s.gradient().family() == key.1)
                 .unwrap()
                 .clone();
             let alone = Deposit::new(deposit.commit(), Vec::new(), vec![step], vec![key.0])
@@ -1360,4 +1360,25 @@ fn a_saved_passage_continues_at_its_epoch_as_the_whole_run() {
     let mut damaged = state.to_text();
     damaged = damaged.replacen("\nmoment ", "\nmoment 1", 1);
     assert!(ContinuingState::from_text(&damaged).is_err());
+}
+
+#[test]
+fn pair_norm_native_composition_routes_the_optional_witness() {
+    use crate::hnn::constitution::FactorGradient;
+    let field = super::learning::chain_two();
+    let reference = Reference::new(4, 1 << 40);
+    let (_, deposit, _) = reached_contacts(&reference, &field);
+    let mut pairs = 0;
+    for step in deposit.factors() {
+        if matches!(step.gradient(), FactorGradient::PairPort { .. }) {
+            pairs += 1;
+            assert_eq!(
+                step.pair_operand_norm().is_some(),
+                cfg!(feature = "pair-proposal-norm")
+            );
+        } else {
+            assert!(step.pair_operand_norm().is_none());
+        }
+    }
+    assert!(pairs > 0);
 }

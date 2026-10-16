@@ -761,8 +761,8 @@ fn the_world_landing_reads_the_next_encounter() {
     for step in proposal.steps() {
         println!(
             "world descent: family {:?}, entries {:?}",
-            step.gradient.family(),
-            step.gradient
+            step.gradient().family(),
+            step.gradient()
                 .entries()
                 .map(|x| x.to_string())
                 .collect::<Vec<_>>()
@@ -3067,11 +3067,11 @@ fn the_world_return_is_the_tangents_credit() {
             .world_contacts
             .iter()
             .find(|s| {
-                s.gradient.family()
+                s.gradient().family()
                     == holonics::hnn::constitution::Family::Factor(coordinate.family)
             })
             .unwrap();
-        let entries: Vec<Rat> = step.gradient.entries().cloned().collect();
+        let entries: Vec<Rat> = step.gradient().entries().cloned().collect();
         let columns = match coordinate.family {
             0 => present.contact_storage(0).columns(),
             1 => present.contact_stiffness(0).columns(),
@@ -3234,7 +3234,9 @@ fn the_cycle_blocker_is_classified() {
             .encounters
             .iter()
             .flat_map(|e| &e.world_contacts)
-            .filter(|s| s.gradient.family() == holonics::hnn::constitution::Family::Factor(family))
+            .filter(|s| {
+                s.gradient().family() == holonics::hnn::constitution::Family::Factor(family)
+            })
             .map(|s| s.covector.clone())
             .max()
             .unwrap_or_else(Rat::zero);

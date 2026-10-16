@@ -2709,8 +2709,8 @@ pub fn compose_return_view(
                 .map(|&r| element_covector[r].clone())
                 .max()
                 .unwrap_or_else(Rat::zero);
-            factors.push(FactorStep {
-                gradient: FactorGradient::Standing {
+            factors.push(FactorStep::new(
+                FactorGradient::Standing {
                     ring: g,
                     gradient: negated(&standing),
                     reach: rings
@@ -2718,9 +2718,9 @@ pub fn compose_return_view(
                         .map(|&r| (r, midpoint_energy[r].clone()))
                         .collect(),
                 },
-                energy: midpoint_energy[g].clone(),
+                midpoint_energy[g].clone(),
                 covector,
-            });
+            ));
         }
         ring_pullbacks[g].standing = standing;
     }
@@ -2855,8 +2855,8 @@ pub fn compose_return_view(
                 .flat_map(|(_, h)| h.iter().map(Signed::abs))
                 .max()
                 .unwrap_or_else(Rat::zero);
-            pair_steps.push(FactorStep {
-                gradient: FactorGradient::PairPort {
+            let pair_step = FactorStep::new(
+                FactorGradient::PairPort {
                     ring: g,
                     offset,
                     outputs: outputs.iter().map(|x| negated(x)).collect(),
@@ -2865,7 +2865,10 @@ pub fn compose_return_view(
                 },
                 energy,
                 covector,
-            });
+            );
+            #[cfg(feature = "pair-proposal-norm")]
+            let pair_step = pair_step.with_pair_operand(constitution.commit(), &nonzero)?;
+            pair_steps.push(pair_step);
             pair_pullbacks.push((offset, [outputs, current_reads, earlier_reads]));
         }
         phases = phases.max(source_samples.len() as u64);
@@ -2939,15 +2942,15 @@ pub fn compose_return_view(
         };
         if retained(Locus::Resonator(g)) && reached {
             for family in 0..material.gain_count() {
-                factors.push(FactorStep {
-                    gradient: FactorGradient::Resonator {
+                factors.push(FactorStep::new(
+                    FactorGradient::Resonator {
                         ring: g,
                         family,
                         gradient: -loss_gradients[family].clone(),
                     },
-                    energy: energies[family].clone(),
-                    covector: covector.clone(),
-                });
+                    energies[family].clone(),
+                    covector.clone(),
+                ));
             }
         }
         resonator_pullbacks.push(pullback);
@@ -3128,28 +3131,28 @@ fn compose_ring(
             locus: LinearLocus::Contrast(g),
             samples: contrast_samples,
         });
-        factors.push(FactorStep {
-            gradient: FactorGradient::Passive {
+        factors.push(FactorStep::new(
+            FactorGradient::Passive {
                 ring: g,
                 gradient: matrix_of(
                     passive_gradient.iter().map(|row| negated(row)).collect(),
                     passive.columns(),
                 )?,
             },
-            energy: energy.clone(),
-            covector: covector.clone(),
-        });
-        factors.push(FactorStep {
-            gradient: FactorGradient::Slices {
+            energy.clone(),
+            covector.clone(),
+        ));
+        factors.push(FactorStep::new(
+            FactorGradient::Slices {
                 ring: g,
                 gradient: slice_gradient
                     .iter()
                     .map(|(du, dv)| (negated(du), negated(dv)))
                     .collect(),
             },
-            energy: energy.clone(),
-            covector: covector.clone(),
-        });
+            energy.clone(),
+            covector.clone(),
+        ));
     }
     Ok(RingPart {
         contrast,
@@ -3256,30 +3259,30 @@ pub(crate) fn compose_contact(
                 forms[index].columns(),
             )
         };
-        steps.push(FactorStep {
-            gradient: FactorGradient::Storage {
+        steps.push(FactorStep::new(
+            FactorGradient::Storage {
                 contact: a,
                 gradient: descent(0)?,
             },
-            energy: energies[0].clone(),
-            covector: covector.clone(),
-        });
-        steps.push(FactorStep {
-            gradient: FactorGradient::Stiffness {
+            energies[0].clone(),
+            covector.clone(),
+        ));
+        steps.push(FactorStep::new(
+            FactorGradient::Stiffness {
                 contact: a,
                 gradient: descent(1)?,
             },
-            energy: energies[1].clone(),
-            covector: covector.clone(),
-        });
-        steps.push(FactorStep {
-            gradient: FactorGradient::Dissipation {
+            energies[1].clone(),
+            covector.clone(),
+        ));
+        steps.push(FactorStep::new(
+            FactorGradient::Dissipation {
                 contact: a,
                 gradient: descent(2)?,
             },
-            energy: energies[2].clone(),
+            energies[2].clone(),
             covector,
-        });
+        ));
     }
     // λ_Q: G_a = 2^(−β Q / 2) Y_a, so ∂ℓ/∂Q = −(β/2) G_a λ_G in units of ln 2.
     let exponent = contact_exponent(field, a, anchor)?;
@@ -3320,7 +3323,7 @@ pub(crate) fn join_crossing(
     use crate::ratio::linear::vector::{IntegralMatrix, integral};
     let a = crossing.contact;
     let Some(step) = steps.iter_mut().find(
-        |step| matches!(&step.gradient, FactorGradient::Storage { contact, .. } if *contact == a),
+        |step| matches!(step.gradient(), FactorGradient::Storage { contact, .. } if *contact == a),
     ) else {
         return Ok(());
     };
@@ -3330,7 +3333,7 @@ pub(crate) fn join_crossing(
     let (solved, rate) = (integral(&crossing.solved), integral(&crossing.rate));
     let pulled =
         IntegralMatrix::outer_sum(k, k, [(&two, &solved, &rate)]).symmetric_times(factor, true)?;
-    let FactorGradient::Storage { gradient, .. } = &mut step.gradient else {
+    let FactorGradient::Storage { gradient, .. } = step.gradient_mut() else {
         unreachable!("the step was found as a storage step");
     };
     let mut joined = Vec::with_capacity(gradient.rows());
@@ -4416,11 +4419,11 @@ pub fn contact_ablation(
             let contacts: Vec<FactorStep> = deposit
                 .factors()
                 .iter()
-                .filter(|s| matches!(s.gradient.locus(), Locus::Channel(_)))
+                .filter(|s| matches!(s.gradient().locus(), Locus::Channel(_)))
                 .cloned()
                 .collect();
             if !contacts.is_empty() {
-                let loci: Vec<Locus> = contacts.iter().map(|s| s.gradient.locus()).collect();
+                let loci: Vec<Locus> = contacts.iter().map(|s| s.gradient().locus()).collect();
                 let mut alone = Deposit::new(deposit.commit(), Vec::new(), contacts, loci);
                 if let Some(reach) = deposit.reach() {
                     alone = alone.with_reach(reach.clone());
