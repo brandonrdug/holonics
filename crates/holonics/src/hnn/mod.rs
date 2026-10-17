@@ -171,6 +171,7 @@ pub mod dynamic_section;
 pub mod encoding;
 pub mod executed;
 pub mod field;
+pub mod founding;
 pub mod keys;
 pub mod moment;
 pub mod paired;
@@ -247,6 +248,8 @@ use crate::receiver::face::WidthRefusal;
 /// `?` from its owner's error.
 #[derive(Debug, Error, PartialEq)]
 pub enum HnnError {
+    #[error("founding refused: {what}")]
+    Founding { what: &'static str },
     #[error(transparent)]
     Linear(#[from] ExactLinearError),
     /// A solved receiver-chart carrier refused an exact integer conversion. This is kept
