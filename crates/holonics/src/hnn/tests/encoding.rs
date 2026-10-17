@@ -7,6 +7,7 @@
 //! The passage's own transports, the charged founding and the founded port chart were retired on
 //! September 29 (the lessons record); their tests are at `96d8940b`.
 
+use crate::compression::landmark::context::TreeFounding;
 use num_bigint::BigInt;
 use num_traits::{One, Zero};
 
@@ -180,7 +181,7 @@ fn crib_field() -> Field {
                 ring: 1,
                 aperture: 1,
                 tolerance: rat(1, 16),
-                depth: 2,
+                founding: TreeFounding::FirstArrival { depth: 2 },
                 prior: StopPrior::half(),
                 mass: 1,
                 base: crate::compression::landmark::context::BaseMeasure::Even,
@@ -414,7 +415,7 @@ fn sixty_field() -> Field {
                 ring: 0,
                 aperture: 3,
                 tolerance: rat(1, 16),
-                depth: 1,
+                founding: TreeFounding::FirstArrival { depth: 1 },
                 prior: StopPrior::half(),
                 mass: 1,
                 base: crate::compression::landmark::context::BaseMeasure::Even,

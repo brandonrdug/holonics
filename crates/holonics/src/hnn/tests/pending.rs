@@ -150,7 +150,10 @@ fn after_a_deposit_the_compare_returns_the_residual_against_the_emitted_face() {
         .compare(&mut resident, first, &encoded(&chain(), &[2, 0]))
         .unwrap();
     let ratio = delayed.forward.present().unwrap();
-    let address = resident.address().truncated(phases.depth()).unwrap();
+    let address = resident
+        .address()
+        .truncated(phases.founding().opening())
+        .unwrap();
     let trees = phases
         .tree_faces(resident.constitution(), &address, &[2, 0])
         .unwrap();

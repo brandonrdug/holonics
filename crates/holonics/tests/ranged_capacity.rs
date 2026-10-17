@@ -1,6 +1,7 @@
 //! Bounded native invariants, not a curriculum or scientific validation.
 
 use holonics::compression::keys::transport::{CarryHelix, SteppedTerrain, TransportLocation};
+use holonics::compression::landmark::context::TreeFounding;
 use holonics::geometry::RatVec3;
 use holonics::geometry::screw::ScrewGenerator;
 use holonics::hnn::encoding::{Encoded, Encoding, PassageChart};
@@ -70,7 +71,7 @@ fn field_at(
                 ring: 2,
                 aperture: 5,
                 tolerance: rat(1, 16),
-                depth: 2,
+                founding: TreeFounding::FirstArrival { depth: 2 },
                 prior: holonics::compression::landmark::context::StopPrior::half(),
                 mass: 1,
                 base: holonics::compression::landmark::context::BaseMeasure::Even,

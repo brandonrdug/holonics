@@ -1,5 +1,6 @@
 //! Exact action-law controls. These physical fixtures are not acquired task solutions.
 
+use holonics::compression::landmark::context::TreeFounding;
 use std::sync::Arc;
 
 use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
@@ -51,7 +52,7 @@ fn fixture() -> (Field, Constitution, Current) {
                 ring: 1,
                 aperture: 2,
                 tolerance: rat(1, 16),
-                depth: 2,
+                founding: TreeFounding::FirstArrival { depth: 2 },
                 prior: StopPrior::half(),
                 mass: 1,
                 base: BaseMeasure::Even,

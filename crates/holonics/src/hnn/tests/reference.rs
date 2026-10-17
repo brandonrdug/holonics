@@ -16,6 +16,7 @@
 //! its second commit, [`two_deposits`]), which is the stop rule's own case and keeps the exact
 //! deposits few, and the rest of the cut runs on the last published constitution.
 
+use crate::compression::landmark::context::TreeFounding;
 use num_bigint::BigInt;
 use num_traits::{One, Zero};
 
@@ -416,7 +417,7 @@ fn one_worker_and_many_return_the_same_values() {
 fn tree_declaration(alphabet: usize, depth: usize) -> LandmarkDeclaration {
     LandmarkDeclaration {
         alphabet,
-        depth,
+        founding: TreeFounding::FirstArrival { depth },
         forced: 0,
         population: 64,
         grain: 16,

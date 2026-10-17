@@ -9,6 +9,8 @@
 //! without its actual feature/forcing map. No observed gain authorizes a step.
 
 use super::*;
+#[cfg(test)]
+use crate::compression::landmark::context::TreeFounding;
 use crate::hnn::field::FieldMaterial;
 use crate::hnn::propagation::participation;
 use crate::hnn::ratio::RatioCovector;
@@ -345,7 +347,7 @@ mod tests {
                     ring: 1,
                     aperture: 2,
                     tolerance: rat(1, 16),
-                    depth: 2,
+                    founding: TreeFounding::FirstArrival { depth: 2 },
                     prior: StopPrior::half(),
                     mass: 1,
                     base: BaseMeasure::Even,

@@ -6,10 +6,13 @@
 //! [--release RELEASE.hlsn --keys KEYS.bin [--release-count N]] [--population N]
 //! [--max-release-octets N] [--reception carry|rest] [--checkpoint-dir DIR
 //! --checkpoint-every 1,2,4,...] [--checkpoint-latest STATE --wall-seconds SECS]
-//! [--checkpoint-in STATE --population N --learn-from N] [--arrival-context]`
+//! [--checkpoint-in STATE --population N --learn-from N] [--arrival-context]
+//! [--first-arrival-depth D] [--tree-receipt PATH]`
 //!
 //! Host-only opt-in: `--observed-continuing --learn STREAM.hlsn --population N
-//! --max-release-octets N --keys KEYS.bin [--learn-count N] [--reception carry|rest]`.
+//! --max-release-octets N --keys KEYS.bin [--learn-count N] [--reception carry|rest]
+//! [--first-arrival-depth D] [--tree-receipt PATH]`.
+//! Trees use residual founding by default; the explicit depth selects the first-arrival sibling.
 //! This bounded route teaches every delivered source and answer class on one resident/moment
 //! across sections and derives receiving publication from each actual comparison's operands.
 //! `--fixed-precision-control` selects the historical experimental control. At each question end

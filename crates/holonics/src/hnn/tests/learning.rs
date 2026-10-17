@@ -3,6 +3,7 @@
 //! and generic exact constitutions (control charts).
 
 use super::support::{Draw, contact, ring};
+use crate::compression::landmark::context::TreeFounding;
 use crate::hnn::constitution::{Constitution, Reach};
 use crate::hnn::field::{
     ContactDeclaration, CribDeclaration, Current, Field, FieldDeclaration, ReceiverDeclaration,
@@ -48,7 +49,7 @@ pub(super) fn path_with(aperture: usize, junctions: &[Rat], contacts: &[Rat]) ->
                 ring: 2,
                 aperture,
                 tolerance: rat(1, 16),
-                depth: 2,
+                founding: TreeFounding::FirstArrival { depth: 2 },
                 prior: crate::compression::landmark::context::StopPrior::half(),
                 mass: 1,
                 base: crate::compression::landmark::context::BaseMeasure::Even,
@@ -116,7 +117,7 @@ pub(crate) fn chain_declaration(population: u64) -> FieldDeclaration {
             ring: 2,
             aperture: 2,
             tolerance: rat(1, 16),
-            depth: 2,
+            founding: TreeFounding::FirstArrival { depth: 2 },
             prior: crate::compression::landmark::context::StopPrior::half(),
             mass: 1,
             base: crate::compression::landmark::context::BaseMeasure::Even,

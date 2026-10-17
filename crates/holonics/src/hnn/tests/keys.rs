@@ -4,6 +4,7 @@
 //! per orbit, adding an edge only shrinks the fibre, an empty fibre falls back, a ring is located
 //! under the earlier rings' configurations, and re-keying leaves the open moment untouched.
 
+use crate::compression::landmark::context::TreeFounding;
 use num_bigint::BigUint;
 
 use super::support::{Draw, contact, ring};
@@ -46,7 +47,7 @@ fn rotor_field(rings: &[(u64, Vec<u64>)]) -> Field {
                 ring: rings.len() - 1,
                 aperture: 1,
                 tolerance: rat(1, 16),
-                depth: 2,
+                founding: TreeFounding::FirstArrival { depth: 2 },
                 prior: crate::compression::landmark::context::StopPrior::half(),
                 mass: 1,
                 base: crate::compression::landmark::context::BaseMeasure::Even,

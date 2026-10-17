@@ -5,6 +5,7 @@
 //! item tight, `deposit_descends`, whole-locus deletion, the pending ratios reached, and the
 //! boundary's refusals.
 
+use crate::compression::landmark::context::TreeFounding;
 use std::collections::BTreeSet;
 
 use num_traits::{Signed, Zero};
@@ -328,7 +329,7 @@ fn deposit_descends() {
     let pending = PendingRatio::produce(
         &current,
         &open,
-        &ActiveAddress::boundary(phases.depth()),
+        &ActiveAddress::boundary(phases.founding().opening()),
         &phases,
         0,
     )
@@ -338,7 +339,7 @@ fn deposit_descends() {
     let pending = PendingRatio::produce(
         &current,
         &open,
-        &ActiveAddress::boundary(phases.depth()),
+        &ActiveAddress::boundary(phases.founding().opening()),
         &phases,
         1,
     )
@@ -381,7 +382,7 @@ fn the_collapse_keeps_the_retained_remainders_and_clocks() {
     let pending = PendingRatio::produce(
         &current,
         &open,
-        &ActiveAddress::boundary(phases.depth()),
+        &ActiveAddress::boundary(phases.founding().opening()),
         &phases,
         0,
     )
@@ -390,7 +391,7 @@ fn the_collapse_keeps_the_retained_remainders_and_clocks() {
     let pending = PendingRatio::produce(
         &current,
         &open,
-        &ActiveAddress::boundary(phases.depth()),
+        &ActiveAddress::boundary(phases.founding().opening()),
         &phases,
         1,
     )
@@ -426,7 +427,7 @@ fn the_collapse_keeps_the_retained_remainders_and_clocks() {
             ring: phases.ring(),
             aperture: 1,
             tolerance: crate::ratio::rat(1, 16),
-            depth: 2,
+            founding: TreeFounding::FirstArrival { depth: 2 },
             prior: crate::compression::landmark::context::StopPrior::half(),
             mass: 1,
             base: crate::compression::landmark::context::BaseMeasure::Even,
@@ -549,7 +550,7 @@ fn two_receiver_path() -> Field {
         ring: 5,
         aperture: 1,
         tolerance: crate::ratio::rat(1, 16),
-        depth: 2,
+        founding: TreeFounding::FirstArrival { depth: 2 },
         prior: crate::compression::landmark::context::StopPrior::half(),
         mass: 1,
         base: crate::compression::landmark::context::BaseMeasure::Even,
@@ -629,7 +630,7 @@ fn the_boundary_reaches_the_pending_ratios_and_refuses_out_of_turn() {
             ring: 3,
             aperture: 1,
             tolerance: crate::ratio::rat(1, 16),
-            depth: 2,
+            founding: TreeFounding::FirstArrival { depth: 2 },
             prior: crate::compression::landmark::context::StopPrior::half(),
             mass: 1,
             base: crate::compression::landmark::context::BaseMeasure::Even,
@@ -939,7 +940,7 @@ fn collapse_changes_no_step(
     let pending = PendingRatio::produce(
         &current,
         &open,
-        &ActiveAddress::boundary(phases.depth()),
+        &ActiveAddress::boundary(phases.founding().opening()),
         &phases,
         0,
     )
@@ -1095,7 +1096,7 @@ fn six_path_at_rest(theta: &Constitution) -> (Field, PendingRatio, [ReceivingPha
     let pending = PendingRatio::produce(
         &current,
         &open,
-        &ActiveAddress::boundary(phases.depth()),
+        &ActiveAddress::boundary(phases.founding().opening()),
         &phases,
         0,
     )

@@ -8,6 +8,7 @@
 //! keys the World's tangent is not located, and the teaching encounter is refused before any
 //! physical work.
 
+use holonics::compression::landmark::context::TreeFounding;
 use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
 use holonics::geometry::{RatVec3, screw::ScrewGenerator};
 use holonics::hnn::HnnError;
@@ -72,7 +73,7 @@ fn fixture() -> (Field, Constitution, Encoded) {
                 ring: 1,
                 aperture: 2,
                 tolerance: rat(1, 16),
-                depth: 2,
+                founding: TreeFounding::FirstArrival { depth: 2 },
                 prior: StopPrior::half(),
                 mass: 1,
                 base: BaseMeasure::Even,

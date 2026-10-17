@@ -100,6 +100,7 @@
 //! | `HNN/Contact.contact_signed_storage_balance` (a boost's signed stiffness in the chart) | [`Field::holarchy`] through `hnn::contact::signed_stiffness` |
 //! | `HNN/Moment.moment_capacity` | [`Field::declare`] through [`crate::hnn::moment::capacity`] |
 
+use crate::compression::landmark::context::TreeFounding;
 use std::collections::BTreeMap;
 
 use num_bigint::{BigInt, BigUint};
@@ -406,9 +407,10 @@ pub struct ContactDeclaration {
 
 /// [definition] **An admitted receiver as declared**: its receiving ring, its aperture `A`, its
 /// code tolerance `ε_bits` per cell, from which its grain `L_R = ⌈1/ε_bits⌉` is derived, the
-/// depth `D` of its landmark tree's address (the landmark tree; `hnn::receiving::landmark_declaration`):
-/// the receiving parametron's storage is the tree over the last `D` cells, and `D = 1` with the
-/// root's split forced is the region table; the tree's declared stop-weight law
+/// founding of its landmark tree (`hnn::receiving::landmark_declaration`): first arrival declares
+/// a depth `D`, while residual founding reads the causal letters its tree has founded and its next
+/// letter. A first-arrival `D = 1` tree with its root's split forced is the region table;
+/// the tree's declared stop-weight law
 /// (the declared stop prior; `compression::landmark::context::StopPrior`, the `½` stop prior at `StopPrior::half`);
 /// and its nodes' prior mass exponent `j`, each digit's masses starting at `2^(−j)`
 /// (`compression::landmark::context::LandmarkDeclaration::mass`; KT at `j = 1`), the base
@@ -430,7 +432,8 @@ pub struct ReceiverDeclaration {
     pub ring: usize,
     pub aperture: usize,
     pub tolerance: Rat,
-    pub depth: usize,
+    /// The receiving tree's first-arrival or residual node founding rule.
+    pub founding: TreeFounding,
     pub prior: StopPrior,
     pub mass: u32,
     pub base: BaseMeasure,
@@ -553,7 +556,7 @@ impl FieldDeclaration {
                 ring: 2,
                 aperture: 2,
                 tolerance: rat(1, 16),
-                depth: 63,
+                founding: TreeFounding::FirstArrival { depth: 63 },
                 prior: StopPrior::half(),
                 mass: 3,
                 base: BaseMeasure::Root,
@@ -1148,6 +1151,16 @@ impl Field {
     /// class enters only where it injects into every source ring's ports, which the encoding checks
     /// (`hnn::encoding::Encoded`, `EncodingError::Fold`; guard 9) and [`Field::admit`] reads.
     pub fn declare(declared: FieldDeclaration) -> Result<Self, HnnError> {
+        // One receiving register carries one founding law throughout the field.
+        if let Some(first) = declared.receivers.first()
+            && declared.receivers.iter().any(|receiver| {
+                receiver.founding.declared().is_some() != first.founding.declared().is_some()
+            })
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "one founding for every receiver of a field",
+            });
+        }
         if declared.rings.is_empty() {
             return Err(HnnError::Shape {
                 what: "rings",
@@ -1370,7 +1383,8 @@ impl Field {
     }
 
     /// Admit a label-free partition of an attained receiving wave as a separate landmark
-    /// context prefix. Causal source letters and their clocks are unchanged.
+    /// context prefix. Causal source letters and their clocks are unchanged. A residual tree
+    /// refuses `ReceivingSection`: refining observation letters require a declared causal depth.
     pub fn with_receiving_context(
         mut self,
         ring: usize,
@@ -1380,6 +1394,18 @@ impl Field {
             return Err(HnnError::Unadmitted {
                 reason: "an observation context requires a declared receiver",
             });
+        }
+        if partition == crate::hnn::receiving::ObservationPartition::ReceivingSection
+            && self.receivers.iter().any(|receiver| {
+                receiver.ring == ring && receiver.founding == TreeFounding::Residual
+            })
+        {
+            return Err(
+                crate::compression::landmark::context::ContextError::Founding {
+                    what: "a residual tree reads no refining observation letters",
+                }
+                .into(),
+            );
         }
         self.receiving_contexts.insert(ring, partition);
         Ok(self)
@@ -2283,7 +2309,7 @@ impl Field {
             natural(&mut code, receiver.ring as u64);
             natural(&mut code, receiver.aperture as u64);
             rational(&mut code, &receiver.tolerance);
-            natural(&mut code, receiver.depth as u64);
+            natural(&mut code, receiver.founding.word());
             // The stop-weight law's rungs from the root (the declared stop prior; `[1]` is the `½` stop prior).
             let rungs: Vec<u64> = receiver
                 .prior
@@ -2348,10 +2374,28 @@ impl Field {
         // contact's reading), the ring or contact, and the grain or the lock bound `(P, Q)`. The
         // cell-only family keeps `RECEIVING_LAW` and its code is unchanged (the online-learning
         // record §10).
+        let residual = self
+            .receivers
+            .first()
+            .is_some_and(|receiver| receiver.founding == TreeFounding::Residual);
         if self.letters.is_empty() {
-            natural(&mut code, RECEIVING_LAW);
+            natural(
+                &mut code,
+                if residual {
+                    RECEIVING_LAW_RESIDUAL
+                } else {
+                    RECEIVING_LAW
+                },
+            );
         } else {
-            natural(&mut code, RECEIVING_LAW_LETTERED);
+            natural(
+                &mut code,
+                if residual {
+                    RECEIVING_LAW_LETTERED_RESIDUAL
+                } else {
+                    RECEIVING_LAW_LETTERED
+                },
+            );
             natural(&mut code, self.letters.slots() as u64);
             for feature in self.letters.features() {
                 match feature {
@@ -2409,6 +2453,12 @@ pub const RECEIVING_LAW: u64 = 3;
 /// letter family (`Field::with_letter_family`) beside each cell, the family coded after this code in
 /// [`Field::describe`].
 pub const RECEIVING_LAW_LETTERED: u64 = 4;
+
+/// The receiving law of code [`RECEIVING_LAW`] with residual founding (R3): a node founds
+/// its next child only when its context is contradicted, down to `residual_bound`.
+pub const RECEIVING_LAW_RESIDUAL: u64 = 5;
+/// The receiving law of code [`RECEIVING_LAW_LETTERED`] with residual founding (R3).
+pub const RECEIVING_LAW_LETTERED_RESIDUAL: u64 = 6;
 
 /// **The word's precisions by rule** ([`WordLattice::by_rule`]): the finest receiver grain
 /// `L_R = ⌈1/ε_bits⌉`, the widest receiving fan-in `X_w = 2d_R`, the widest local solve (a ring's

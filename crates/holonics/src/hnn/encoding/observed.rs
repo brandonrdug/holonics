@@ -20,6 +20,8 @@
 //! gives (EᵀE)⁻¹EᵀE = I.
 
 use super::{Encoded, EncodedChart, EncodingError, PortCell, chart_refusal, holding_sources};
+#[cfg(test)]
+use crate::compression::landmark::context::TreeFounding;
 use crate::hnn::field::{ConstitutionRead, Field};
 use crate::hnn::paired::{PairedCarrier, PairingDeclaration};
 use crate::ratio::linear::ExactRatMatrix;
@@ -897,7 +899,7 @@ mod tests {
             d.offsets = vec![1, 2];
             d.receivers[0].ring = 2;
             d.receivers[0].aperture = 1;
-            d.receivers[0].depth = 6;
+            d.receivers[0].founding = TreeFounding::FirstArrival { depth: 6 };
             d.receivers[0].tolerance = rat(1, classes as i64);
             d.lattice.clear();
             let field = Field::declare(d.by_lattice_rule()).unwrap();

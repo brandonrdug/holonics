@@ -1,6 +1,7 @@
 //! Exact cold-continuation equivalence for the one arrived comparison.
 //! Fixed law fixtures only; no generated training, private data or unseen-family claim.
 
+use holonics::compression::landmark::context::TreeFounding;
 use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
 use holonics::geometry::{RatVec3, screw::ScrewGenerator};
 use holonics::hnn::Encoded;
@@ -47,7 +48,7 @@ fn chain() -> Field {
             ring: 2,
             aperture: 2,
             tolerance: rat(1, 16),
-            depth: 2,
+            founding: TreeFounding::FirstArrival { depth: 2 },
             prior: StopPrior::half(),
             mass: 1,
             base: BaseMeasure::Even,
@@ -84,8 +85,9 @@ fn target(field: &Field) -> Encoded {
 /// fixture's retained causal loci. Depth is not part of containment or the causal diamond.
 fn changed_future_family(field: &Field, resident: &Resident) -> Vec<ReceivingPhases> {
     let mut declaration = field.receivers()[0].clone();
-    assert!(declaration.depth > 0);
-    declaration.depth -= 1;
+    let depth = declaration.founding.declared().unwrap();
+    assert!(depth > 0);
+    declaration.founding = TreeFounding::FirstArrival { depth: depth - 1 };
     let phases = ReceivingPhases::declare(
         field,
         resident.constitution(),

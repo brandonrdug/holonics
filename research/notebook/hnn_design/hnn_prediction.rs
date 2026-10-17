@@ -76,6 +76,7 @@ mod text_repair;
 #[path = "hnn_transport_loop.rs"]
 mod transport_loop;
 
+use holonics::compression::landmark::context::TreeFounding;
 use std::collections::BTreeMap;
 use std::time::Instant;
 
@@ -163,7 +164,7 @@ fn declare_with_offsets(declared: &Declared, offsets: Vec<usize>) -> Field {
                 ring: 0,
                 aperture: declared.words * declared.span + 1,
                 tolerance: rat(TOLERANCE.0, TOLERANCE.1),
-                depth: 1,
+                founding: TreeFounding::FirstArrival { depth: 1 },
                 prior: StopPrior::half(),
                 mass: 1,
                 base: holonics::compression::landmark::context::BaseMeasure::Even,

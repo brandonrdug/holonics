@@ -5,6 +5,7 @@
 //! state of a deposited constitution, restored and continued exactly. One test per stated law and
 //! per refusal.
 
+use crate::compression::landmark::context::TreeFounding;
 use num_bigint::BigInt;
 use num_traits::{One, Signed, Zero};
 
@@ -313,7 +314,7 @@ pub(super) fn pair_field(alphabet: usize) -> crate::hnn::field::Field {
                 ring: 0,
                 aperture: 1,
                 tolerance: rat(1, 16),
-                depth: 1,
+                founding: TreeFounding::FirstArrival { depth: 1 },
                 prior: crate::compression::landmark::context::StopPrior::half(),
                 mass: 1,
                 base: crate::compression::landmark::context::BaseMeasure::Even,

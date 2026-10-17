@@ -14,7 +14,7 @@ use num_traits::{One, Zero};
 use super::learning::{OPEN_BUDGET, chain, chain_declaration, moment, phases};
 use super::support::{Draw, Medium, Parts, small_field};
 use crate::compression::landmark::context::{
-    Landmarks, Letter, LetterFamily, Widths, address, letter_address,
+    Landmarks, Letter, LetterFamily, TreeFounding, Widths, address, letter_address,
 };
 use crate::hnn::HnnError;
 use crate::hnn::constitution::{CAMPAIGN_ONE_BUDGET, Constitution, Locus};
@@ -26,7 +26,7 @@ use crate::hnn::propagation::Operands;
 use crate::hnn::ratio::{HolonRatio, target_phases};
 use crate::hnn::receiving::{
     ActiveAddress, Feature, FeatureFamily, LetterReader, RankScope, ReceivingPhases, ReceivingRead,
-    clock_letters, grain_logits, landmark_declaration, tree_code_length,
+    address_need, clock_letters, grain_logits, landmark_declaration, tree_code_length,
 };
 use crate::hnn::reference::{Reference, compose};
 use crate::hnn::ring::ResonatorMaterial;
@@ -49,13 +49,13 @@ fn the_grain_is_derived_from_the_receivers_code_tolerance() {
     assert_eq!(phases.grain(), 16);
     assert_eq!(phases.first_epoch(), 2);
     assert_eq!(phases.epochs(), 2..4);
-    assert_eq!(phases.depth(), 2);
+    assert_eq!(phases.founding(), TreeFounding::FirstArrival { depth: 2 });
     assert!(phases.rank() >= phases.aperture());
     let coarse = ReceiverDeclaration {
         ring: 2,
         aperture: 2,
         tolerance: rat(3, 40),
-        depth: 2,
+        founding: TreeFounding::FirstArrival { depth: 2 },
         prior: crate::compression::landmark::context::StopPrior::half(),
         mass: 1,
         base: crate::compression::landmark::context::BaseMeasure::Even,
@@ -88,7 +88,7 @@ fn an_aperture_beyond_the_observability_rank_is_refused() {
         ring: 1,
         aperture: 5,
         tolerance: rat(1, 16),
-        depth: 2,
+        founding: TreeFounding::FirstArrival { depth: 2 },
         prior: crate::compression::landmark::context::StopPrior::half(),
         mass: 1,
         base: crate::compression::landmark::context::BaseMeasure::Even,
@@ -239,6 +239,258 @@ fn the_phase_address_is_the_trees_causal_address() {
     assert_eq!(register.bits(256), 27);
 }
 
+/// A residual field of the chain's own rings and contacts. Its one-phase receiver lets each
+/// deposit's newly founded level meet the next ingest directly; the passage and encoding stay
+/// the same across founding laws.
+fn residual_receiving_field() -> Field {
+    let mut declared = chain_declaration(1 << 16);
+    declared.receivers[0].aperture = 1;
+    declared.receivers[0].founding = TreeFounding::Residual;
+    Field::declare(declared.by_lattice_rule()).unwrap()
+}
+
+/// The register is the receiver's standing for the founded paths: it retains its oldest held
+/// letter when a contradiction opens the next level, grows by one tick's letter, and never
+/// reconstructs a letter it dropped. This checks retention/growth, not generation.
+#[test]
+fn the_register_grows_to_the_trees_need() {
+    let field = residual_receiving_field();
+    let current = Current::at_rest(&field);
+    let ring = field.receivers()[0].ring;
+    let mut medium = Medium::initial(&field, 4);
+    let mut register = ActiveAddress::of_field(&field, &current, &medium).unwrap();
+    assert_eq!(register.letters(), &[Letter::Boundary]);
+    assert_eq!((register.depth(), register.need()), (1, 1));
+    assert_eq!(address_need(&field, &medium), 1);
+    let phases =
+        ReceivingPhases::declare(&field, &medium, &current, &field.receivers()[0]).unwrap();
+    assert_eq!(phases.founding(), TreeFounding::Residual);
+
+    medium.trees[ring]
+        .as_mut()
+        .unwrap()
+        .deposit(register.letters(), 0)
+        .unwrap();
+    register.meet(address_need(&field, &medium)).unwrap();
+    register.receive(0).unwrap();
+    assert_eq!(register.letters(), &[Letter::Cell(0)]);
+    assert_eq!(register.need(), 1);
+
+    medium.trees[ring]
+        .as_mut()
+        .unwrap()
+        .deposit(register.letters(), 3)
+        .unwrap();
+    assert_eq!(address_need(&field, &medium), 2);
+    register.meet(address_need(&field, &medium)).unwrap();
+    assert_eq!(
+        register.letters(),
+        &[Letter::Cell(0)],
+        "meet reads no past letter"
+    );
+    register.receive(3).unwrap();
+    assert_eq!(register.letters(), &[Letter::Cell(3), Letter::Cell(0)]);
+    assert_eq!((register.depth(), register.need()), (2, 2));
+    let before = register.clone();
+    assert!(matches!(
+        register.meet(1),
+        Err(HnnError::Shape {
+            what: "an address need below the register's",
+            expected: 2,
+            found: 1,
+        })
+    ));
+    assert_eq!(register, before);
+
+    for cell in [0, 3, 2, 1, 3, 0, 1, 2, 0, 3, 1, 2] {
+        let old = register.letters().to_vec();
+        medium.trees[ring]
+            .as_mut()
+            .unwrap()
+            .deposit(register.letters(), cell)
+            .unwrap();
+        register.meet(address_need(&field, &medium)).unwrap();
+        register.receive(cell).unwrap();
+        assert_eq!(register.depth(), (old.len() + 1).min(register.need()));
+        assert_eq!(
+            &register.letters()[1..],
+            &old[..register.depth() - 1],
+            "each retained letter remains at the next causal depth"
+        );
+        assert!(register.depth() <= register.need());
+    }
+    let known = [1, 2, 3];
+    assert_eq!(
+        register.phase(&known, 2).unwrap(),
+        [
+            vec![Letter::Cell(2), Letter::Cell(1)],
+            register.letters().to_vec()
+        ]
+        .concat()
+    );
+    assert_eq!(
+        register.phase(&known, 10).unwrap(),
+        [
+            vec![Letter::Cell(3), Letter::Cell(2), Letter::Cell(1)],
+            register.letters().to_vec()
+        ]
+        .concat()
+    );
+    assert_eq!(
+        phases.addresses(&register, &known).unwrap()[0],
+        register.letters()
+    );
+    let cut = register.truncated(1).unwrap();
+    assert_eq!(cut.need(), 1);
+    assert!(
+        cut.clone().meet(2).is_err(),
+        "truncation is a fixed register"
+    );
+    assert_eq!(cut.phase(&known, 2).unwrap(), vec![Letter::Cell(2)]);
+
+    let mut saved = String::new();
+    register.write(&mut saved);
+    let mut lines = saved.lines();
+    let head = lines.next().unwrap();
+    let mut next = |what: &'static str| lines.next().ok_or(HnnError::ContinuingState { what });
+    let restored = ActiveAddress::of_field(&field, &current, &medium)
+        .unwrap()
+        .continued(head, &mut next)
+        .unwrap();
+    assert_eq!(restored, register);
+    assert!(lines.next().is_none());
+    let mut no_lines = |what: &'static str| Err(HnnError::ContinuingState { what });
+    // Empty growing registers are refused, including when their clock text otherwise fits.
+    let empty = saved.replacen(head, "address", 1);
+    let mut empty_lines = empty.lines();
+    let empty_head = empty_lines.next().unwrap();
+    let mut next =
+        |what: &'static str| empty_lines.next().ok_or(HnnError::ContinuingState { what });
+    assert!(
+        ActiveAddress::of_field(&field, &current, &medium)
+            .unwrap()
+            .continued(empty_head, &mut next)
+            .is_err()
+    );
+    assert!(
+        register
+            .clone()
+            .continued("address", &mut no_lines)
+            .is_err()
+    );
+
+    let mut fixed = ActiveAddress::boundary(2);
+    fixed.meet(2).unwrap();
+    for cell in [0, 3, 1] {
+        fixed.receive(cell).unwrap();
+        assert_eq!((fixed.depth(), fixed.need()), (2, 2));
+    }
+    assert_eq!(fixed.letters(), &[Letter::Cell(1), Letter::Cell(3)]);
+    assert!(fixed.meet(1).is_err());
+    assert!(fixed.meet(3).is_err());
+    let mut fixed_saved = String::new();
+    fixed.write(&mut fixed_saved);
+    assert!(fixed_saved.starts_with("address c1 c3\n"));
+    let held = medium.trees[ring].take().unwrap();
+    assert_eq!(
+        address_need(&field, &medium),
+        1,
+        "the founding's opening without a tree"
+    );
+    medium.trees[ring] = Some(held);
+}
+
+/// A cold continuation retains the residual tree, its grown register and the arrived pending
+/// ratio's whole producing register. The next actual compare/deposit/ingest agrees exactly with
+/// the warm continuation; no frozen material or history is retained.
+#[test]
+fn a_residual_resident_saves_and_restores() {
+    use crate::hnn::constitution::ContinuingState;
+
+    let field = residual_receiving_field();
+    let source = field.sources()[0];
+    let ring = field.receivers()[0].ring;
+    let reference = Reference::new(64, u64::MAX);
+    let opening = Constitution::initial(&field, u64::MAX).unwrap();
+    let mut resident = reference
+        .mount_with(&field, &Current::at_rest(&field), opening.clone())
+        .unwrap();
+    let (moment, _) = reference
+        .ingest(&mut resident, None, &encoded(&field, &[]))
+        .unwrap();
+    let phases = resident.admitted()[0].clone();
+    let mut producing_address = resident.address().clone();
+    for cell in [0, 3, 0] {
+        producing_address = resident.address().clone();
+        let (pending, _) = reference.refine(&mut resident, &moment, &phases).unwrap();
+        let (staged, _) = reference
+            .compare(&mut resident, pending, &encoded(&field, &[cell]))
+            .unwrap();
+        reference.deposit(&mut resident, staged).unwrap();
+        let (_, ingested) = reference
+            .ingest(&mut resident, Some(&moment), &encoded(&field, &[cell]))
+            .unwrap();
+        assert_eq!(ingested.forward.present().unwrap().cells, 1);
+        assert!(!ingested.forward.present().unwrap().carry_out);
+    }
+    assert_eq!(resident.address().depth(), 2);
+    assert_eq!(resident.address().need(), 2);
+    assert_eq!(producing_address.depth(), 2);
+    assert_eq!(resident.constitution().landmarks(ring).unwrap().need(), 2);
+
+    let saved = resident.continuing_state(source).unwrap();
+    let text = saved.to_text();
+    assert!(text.lines().any(|line| line.starts_with("tree-residual ")));
+    assert!(saved.passage().unwrap().lines().any(|line| {
+        line.starts_with("phases ") && line.split_whitespace().nth(6) == Some("residual")
+    }));
+    let saved = ContinuingState::from_text(&text).unwrap();
+    let passage = saved.resident_passage(&field, &opening).unwrap().unwrap();
+    assert_eq!(&passage.parts().address, resident.address());
+    let ratio = &passage.parts().arrived.as_ref().unwrap().ratio;
+    assert_eq!(ratio.address(), &producing_address);
+    assert_eq!(ratio.phases().founding(), TreeFounding::Residual);
+    assert_eq!(
+        ratio.addresses(&[1]).unwrap()[0],
+        producing_address.letters()
+    );
+    let mut restored = reference
+        .mount_continued(&field, &Current::at_rest(&field), opening, &saved)
+        .unwrap();
+    assert_eq!(restored.address(), resident.address());
+    assert_eq!(restored.constitution(), resident.constitution());
+    assert_eq!(restored.continuing_state(source).unwrap().to_text(), text);
+
+    let next = encoded(&field, &[1]);
+    let (warm_pending, warm_read) = reference.refine(&mut resident, &moment, &phases).unwrap();
+    let (cold_pending, cold_read) = reference.refine(&mut restored, &moment, &phases).unwrap();
+    assert_eq!(warm_pending, cold_pending);
+    assert_eq!(warm_read.forward, cold_read.forward);
+    let (warm_staged, warm_compare) = reference
+        .compare(&mut resident, warm_pending, &next)
+        .unwrap();
+    let (cold_staged, cold_compare) = reference
+        .compare(&mut restored, cold_pending, &next)
+        .unwrap();
+    assert_eq!(warm_compare.forward, cold_compare.forward);
+    assert_eq!(warm_compare.pullback, cold_compare.pullback);
+    reference.deposit(&mut resident, warm_staged).unwrap();
+    reference.deposit(&mut restored, cold_staged).unwrap();
+    reference
+        .ingest(&mut resident, Some(&moment), &next)
+        .unwrap();
+    reference
+        .ingest(&mut restored, Some(&moment), &next)
+        .unwrap();
+    assert_eq!(resident.current(), restored.current());
+    assert_eq!(resident.address(), restored.address());
+    assert_eq!(resident.constitution(), restored.constitution());
+    assert_eq!(
+        resident.continuing_state(source).unwrap().to_text(),
+        restored.continuing_state(source).unwrap().to_text()
+    );
+}
+
 /// **The receiver declares its tree, and the field codes it** (guard 13): the tree's declaration
 /// is the field's `|A|` and population, the receiver's depth and grain, the cell emitted as its odometer digits, with
 /// no forced split; campaign 1 declares `D = 63`, the prior mass `2^(−3)` and the root's base, and on
@@ -251,18 +503,25 @@ fn the_phase_address_is_the_trees_causal_address() {
 fn the_field_declares_the_tree_and_codes_it() {
     let deep = chain();
     let mut shallow = chain_declaration(1 << 20);
-    shallow.receivers[0].depth = 1;
+    shallow.receivers[0].founding = TreeFounding::FirstArrival { depth: 1 };
     let shallow = Field::declare(shallow).unwrap();
     assert_ne!(
         deep.describe(OPEN_BUDGET, 64),
         shallow.describe(OPEN_BUDGET, 64)
     );
     let campaign = Field::declare(FieldDeclaration::campaign_one(6_148)).unwrap();
-    assert_eq!(campaign.receivers()[0].depth, 63);
+    assert_eq!(
+        campaign.receivers()[0].founding,
+        TreeFounding::FirstArrival { depth: 63 }
+    );
     assert_eq!(campaign.capacity().n_star(), 190);
     let declared = landmark_declaration(&campaign, &campaign.receivers()[0]).unwrap();
     assert_eq!(
-        (declared.alphabet, declared.depth, declared.forced),
+        (
+            declared.alphabet,
+            declared.depth().unwrap(),
+            declared.forced
+        ),
         (5, 63, 0)
     );
     assert_eq!(
@@ -985,7 +1244,7 @@ fn the_address_restricts_by_whole_bundles_and_the_sheets_are_a_scale_square() {
     let declared =
         |family: LetterFamily| crate::compression::landmark::context::LandmarkDeclaration {
             alphabet: 256,
-            depth: 4,
+            founding: TreeFounding::FirstArrival { depth: 4 },
             forced: 0,
             population: 6_148,
             grain: 16,
@@ -1386,7 +1645,7 @@ fn saved_contact_address_preserves_the_producing_site_kinds() {
     let field = chain();
     let current = crate::hnn::Current::at_rest(&field);
     let family = FeatureFamily::new(vec![Feature::contact(&field, 0)]).unwrap();
-    let depth = field.receivers()[0].depth;
+    let depth = field.receivers()[0].founding.opening();
     let mut reader = LetterReader::of(&field, family.clone(), &current).unwrap();
     reader
         .hold_kinds(vec![SiteKind::Rotation; field.contacts().len()])
@@ -1807,7 +2066,7 @@ fn the_receiving_maps_descent_and_its_priors_move_are_read_apart() {
                 ring: 1,
                 aperture: 1,
                 tolerance: rat(1, 16),
-                depth: 2,
+                founding: TreeFounding::FirstArrival { depth: 2 },
                 prior: StopPrior::half(),
                 mass: 1,
                 base: BaseMeasure::Even,
@@ -2101,4 +2360,59 @@ fn receiving_section_reads_each_mode_over_its_cycle() {
     let read = section_bits(&field, receiver, &anchor).unwrap();
     let flags = |bits: &[bool]| bits.iter().map(|&b| u8::from(b)).collect::<Vec<_>>();
     assert_eq!(flags(&read), [0, 0, 0, 0, 0, 0, 0, 1, 1]);
+}
+
+/// A saved residual address may be longer than its tree's present need. Its refused meet
+/// must happen before the ingest changes a handle, a source moment or the shared Current.
+#[test]
+fn a_refused_residual_address_meet_preserves_the_resident() {
+    let field = residual_receiving_field();
+    let source = field.sources()[0];
+    let reference = Reference::new(64, u64::MAX);
+    let opening = Constitution::initial(&field, u64::MAX).unwrap();
+    let mut resident = reference
+        .mount_with(&field, &Current::at_rest(&field), opening.clone())
+        .unwrap();
+    reference
+        .ingest(&mut resident, None, &encoded(&field, &[]))
+        .unwrap();
+    let saved = resident.continuing_state(source).unwrap();
+    let mut changed = false;
+    let passage = saved
+        .passage()
+        .unwrap()
+        .lines()
+        .map(|line| {
+            if !changed && line.starts_with("address ") {
+                changed = true;
+                format!("{line} b")
+            } else {
+                line.to_string()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+        + "\n";
+    assert!(changed);
+    let saved = saved.with_passage(Some(passage));
+    let mut restored = reference
+        .mount_continued(&field, &Current::at_rest(&field), opening, &saved)
+        .unwrap();
+    assert_eq!(restored.address().depth(), 2);
+    let before = restored.continuing_state(source).unwrap().to_text();
+    let read = reference.read(&restored).unwrap();
+    let bits = restored.state_bits();
+    let error = reference
+        .ingest(&mut restored, None, &encoded(&field, &[0]))
+        .unwrap_err();
+    assert!(matches!(
+        error,
+        HnnError::Shape {
+            what: "an address need below the register's",
+            ..
+        }
+    ));
+    assert_eq!(restored.continuing_state(source).unwrap().to_text(), before);
+    assert_eq!(reference.read(&restored).unwrap(), read);
+    assert_eq!(restored.state_bits(), bits);
 }

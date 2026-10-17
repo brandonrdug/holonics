@@ -948,7 +948,7 @@ fn exact_relation(
                     p.ring() != receiver.ring
                         || p.aperture() != receiver.aperture
                         || p.tolerance() != &receiver.tolerance
-                        || p.depth() != receiver.depth
+                        || p.founding() != receiver.founding
                 })
             {
                 publish(

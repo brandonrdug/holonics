@@ -160,7 +160,7 @@ use crate::aeon::{ClockLift, epochs};
 use crate::compression::cost::ceil_log2;
 use crate::compression::landmark::context::{
     Bundle, LandmarkDeclaration, LandmarkFace, Landmarks, Letter, LetterFamily, ObservationPath,
-    ObservationRole, Splits, code_length,
+    ObservationRole, Splits, TreeFounding, code_length,
 };
 use crate::hnn::HnnError;
 use crate::hnn::contact::{ContactReading, LockDeclaration, lock_address, site_kinds};
@@ -810,12 +810,18 @@ impl LetterReader {
 }
 
 /// [definition; agent-inferred] **The receiving parametron's active suffix address** (module
-/// header): the last `D` ticks' letters received, newest bundle first, `Boundary` before the
-/// passage's first cell, and the reader of the next letters (the clock at the register's cut).
+/// header): the ticks' letters the receiving trees read, newest bundle first, `Boundary` before
+/// the passage's first cell, and the reader of the next letters (the clock at the register's cut).
+/// A first-arrival tree keeps its declared depth; a residual tree's register grows toward its
+/// founded paths' need, retaining each still-held letter and never recovering a dropped one.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ActiveAddress {
     letters: Vec<Letter>,
     reader: LetterReader,
+    /// The length the receiving trees read (`Landmarks::need`), at least the register's length.
+    need: usize,
+    /// Whether the register grows toward `need` or stays at its declared depth.
+    grows: bool,
 }
 
 impl ActiveAddress {
@@ -824,12 +830,15 @@ impl ActiveAddress {
         Self {
             letters: vec![Letter::Boundary; depth],
             reader: LetterReader::cells(),
+            need: depth,
+            grows: false,
         }
     }
 
     /// **The resident's address register** for a field at a lift point and its constitution: at
-    /// the deepest declared receiver's depth, each receiver reading its own first `D` letters, with
-    /// the field's declared letter family ([`letter_family`]) and the constitution's site kinds.
+    /// the deepest declared receiver's depth under first-arrival founding, or one boundary letter
+    /// under residual founding, growing to the trees' need. Its reader holds the field's declared
+    /// letter family ([`letter_family`]) and the constitution's site kinds.
     pub fn of_field(
         field: &Field,
         current: &Current,
@@ -838,14 +847,20 @@ impl ActiveAddress {
         let depth = field
             .receivers()
             .iter()
-            .map(|receiver| receiver.depth)
+            .map(|receiver| receiver.founding.opening())
             .max()
             .unwrap_or(0);
+        let grows = field
+            .receivers()
+            .iter()
+            .any(|receiver| receiver.founding == TreeFounding::Residual);
         let mut reader = LetterReader::of(field, letter_family(field), current)?;
         reader.refresh(field, constitution)?;
         Ok(Self {
             letters: vec![Letter::Boundary; depth],
             reader,
+            need: depth,
+            grows,
         })
     }
 
@@ -855,10 +870,31 @@ impl ActiveAddress {
         Self {
             letters: vec![Letter::Boundary; depth],
             reader,
+            need: depth,
+            grows: false,
         }
     }
 
-    /// `D`.
+    /// The receiving trees' address need. A growing register may not yet hold this many letters.
+    pub fn need(&self) -> usize {
+        self.need
+    }
+
+    /// **Meet the trees' address need** without recovering any letter already dropped. A fixed
+    /// register keeps its depth, and a growing register's need never falls.
+    pub fn meet(&mut self, need: usize) -> Result<(), HnnError> {
+        if need < self.need || (!self.grows && need != self.need) {
+            return Err(HnnError::Shape {
+                what: "an address need below the register's",
+                expected: self.need,
+                found: need,
+            });
+        }
+        self.need = need;
+        Ok(())
+    }
+
+    /// The number of letters currently held.
     pub fn depth(&self) -> usize {
         self.letters.len()
     }
@@ -874,7 +910,8 @@ impl ActiveAddress {
     }
 
     /// **Receive one cell**: its tick's letter, read by the register's reader after the tick (its
-    /// contacts' readings included), becomes the newest, and the oldest leaves.
+    /// contacts' readings included), becomes the newest, and the oldest leaves only when the
+    /// register passes its need. A growing register adds at most one letter each tick.
     pub fn receive(&mut self, cell: usize) -> Result<(), HnnError> {
         self.receive_at(cell, None)
     }
@@ -883,9 +920,9 @@ impl ActiveAddress {
     /// route), so the register's clock stays the lift point's on the located route.
     pub fn receive_at(&mut self, cell: usize, digits: Option<&[u64]>) -> Result<(), HnnError> {
         let letter = self.reader.tick_at(cell, digits)?;
-        if !self.letters.is_empty() {
+        self.letters.insert(0, letter);
+        if self.letters.len() > self.need {
             self.letters.pop();
-            self.letters.insert(0, letter);
         }
         Ok(())
     }
@@ -948,8 +985,9 @@ impl ActiveAddress {
     }
 
     /// **The register continued from its text** ([`ActiveAddress::write`]) on a register of the
-    /// same field: refused, typed, where the depth or the clocks' count differs or a letter is out
-    /// of its form.
+    /// same field: a fixed register refuses a different depth; a growing register accepts any
+    /// nonempty saved address and takes its length as the need (the next `meet` raises it). A
+    /// different clocks' count or a letter out of its form is refused, typed.
     pub fn continued<'a>(
         mut self,
         head: &str,
@@ -980,7 +1018,10 @@ impl ActiveAddress {
             &keyed(next("the register's clocks")?, "clocks", what)?,
             what,
         )?;
-        if letters.len() != self.letters.len() || ticks.len() != self.reader.clocks.len() {
+        if (self.grows && letters.is_empty())
+            || (!self.grows && letters.len() != self.letters.len())
+            || ticks.len() != self.reader.clocks.len()
+        {
             return refused("the address register against the field's declaration");
         }
         let advance_words = keyed(next("the register's advance law")?, "advances", what)?;
@@ -1038,6 +1079,7 @@ impl ActiveAddress {
         } else {
             self.reader.kinds = None;
         }
+        self.need = letters.len();
         self.letters = letters;
         for ((clock, ring), ticks) in self
             .reader
@@ -1075,13 +1117,16 @@ impl ActiveAddress {
         Ok(Self {
             letters: self.letters[..depth].to_vec(),
             reader: self.reader.clone(),
+            need: depth,
+            grows: false,
         })
     }
 
     /// **Phase `j`'s address** (module header; Lean `Compression/Landmark/Context/Address.bundle_causal`): the
     /// letters of the epoch's cells before phase `j` that are known, newest first (read by a copy
     /// of the register's reader, its clock and held site kinds, stepped over `known[0], …,
-    /// known[j−1]`, at most the `known.len()` of them), then this suffix, truncated to its depth. At
+    /// known[j−1]`, at most the `known.len()` of them), then this suffix. A fixed register truncates
+    /// to its depth; a growing register keeps all those known letters and its whole suffix. At
     /// a compare every earlier target is known, so this is `compression::landmark::context::letter_address` of the
     /// passage's letters at `p + j`, contact letters included (the register reads the same kinds at
     /// the epoch's ingest: [`LetterReader`]); at a release no cell of the epoch is known and every
@@ -1110,11 +1155,11 @@ impl ActiveAddress {
             })
             .collect::<Result<Vec<Letter>, HnnError>>()?;
         window.reverse();
-        Ok(window
-            .into_iter()
-            .chain(self.letters.iter().copied())
-            .take(depth)
-            .collect())
+        window.extend(self.letters.iter().copied());
+        if !self.grows {
+            window.truncate(depth);
+        }
+        Ok(window)
     }
 
     /// **Its exact bits**: each letter one of the family's bundle codes with the boundary
@@ -1232,7 +1277,7 @@ pub fn landmark_declaration_with(
 ) -> Result<LandmarkDeclaration, HnnError> {
     Ok(LandmarkDeclaration {
         alphabet: field.alphabet(),
-        depth: receiver.depth,
+        founding: receiver.founding,
         forced: 0,
         population: field.population(),
         grain: grain_of(&receiver.tolerance)?,
@@ -1242,6 +1287,21 @@ pub fn landmark_declaration_with(
         mass: receiver.mass,
         base: receiver.base,
     })
+}
+
+/// **The address the field's receiving trees need**, in causal letters. A ring without a tree
+/// reads its founding's opening: the declared depth, or one letter under residual founding.
+pub fn address_need(field: &Field, constitution: &impl ConstitutionRead) -> usize {
+    field
+        .receivers()
+        .iter()
+        .map(|receiver| {
+            constitution
+                .landmarks(receiver.ring)
+                .map_or_else(|| receiver.founding.opening(), Landmarks::need)
+        })
+        .max()
+        .unwrap_or(0)
 }
 
 /// `L_R = ⌈1/ε_bits⌉`, refused at a tolerance that is not positive or whose grain passes the word.
@@ -2154,7 +2214,7 @@ pub struct ReceivingPhases {
     aperture: usize,
     grain: u64,
     tolerance: Rat,
-    depth: usize,
+    founding: TreeFounding,
     rank: usize,
     rank_scope: RankScope,
     observation_partition: Option<ObservationPartition>,
@@ -2165,14 +2225,22 @@ impl ReceivingPhases {
     /// exact tolerance, rank scope and optional observation-partition tag.
     pub fn saved_bits(&self) -> u64 {
         [
-            self.ring as u64, self.first_epoch as u64, self.aperture as u64,
-            self.grain, self.depth as u64, self.rank as u64,
+            self.ring as u64,
+            self.first_epoch as u64,
+            self.aperture as u64,
+            self.grain,
+            self.founding.word(),
+            self.rank as u64,
         ]
         .into_iter()
         .map(|n| u64::from(u64::BITS - n.leading_zeros()))
         .sum::<u64>()
-            + self.tolerance.numer().bits() + 1 + self.tolerance.denom().bits()
-            + 1 + 1 + u64::from(self.observation_partition.is_some())
+            + self.tolerance.numer().bits()
+            + 1
+            + self.tolerance.denom().bits()
+            + 1
+            + 1
+            + u64::from(self.observation_partition.is_some())
     }
 
     /// [definition; agent-inferred, October 4] The saved declaring phases. The rank belongs
@@ -2184,7 +2252,10 @@ impl ReceivingPhases {
             self.aperture.to_string(),
             self.grain.to_string(),
             self.tolerance.to_string(),
-            self.depth.to_string(),
+            match self.founding {
+                TreeFounding::FirstArrival { depth } => depth.to_string(),
+                TreeFounding::Residual => "residual".to_owned(),
+            },
             self.rank.to_string(),
             match self.rank_scope {
                 RankScope::Linear => "linear".to_owned(),
@@ -2214,16 +2285,31 @@ impl ReceivingPhases {
         if words.len() != 8 && words.len() != 9 {
             return refused(what);
         }
-        let [ring, first, aperture, grain, tolerance, depth, rank, scope] = words[..8] else {
+        let [
+            ring,
+            first,
+            aperture,
+            grain,
+            tolerance,
+            founding,
+            rank,
+            scope,
+        ] = words[..8]
+        else {
             return refused(what);
         };
-        let (ring, first_epoch, aperture, grain, tolerance, depth, rank): (
+        let founding = match founding {
+            "residual" => TreeFounding::Residual,
+            depth => TreeFounding::FirstArrival {
+                depth: value(Some(&depth), what)?,
+            },
+        };
+        let (ring, first_epoch, aperture, grain, tolerance, rank): (
             usize,
             usize,
             usize,
             u64,
             Rat,
-            usize,
             usize,
         ) = (
             value(Some(&ring), what)?,
@@ -2231,7 +2317,6 @@ impl ReceivingPhases {
             value(Some(&aperture), what)?,
             value(Some(&grain), what)?,
             value(Some(&tolerance), what)?,
-            value(Some(&depth), what)?,
             value(Some(&rank), what)?,
         );
         let rank_scope = match scope {
@@ -2268,7 +2353,7 @@ impl ReceivingPhases {
             aperture,
             grain,
             tolerance,
-            depth,
+            founding,
             rank,
             rank_scope,
             observation_partition,
@@ -2324,7 +2409,7 @@ impl ReceivingPhases {
             aperture: receiver.aperture,
             grain,
             tolerance: receiver.tolerance.clone(),
-            depth: receiver.depth,
+            founding: receiver.founding,
             rank: 0,
             rank_scope: RankScope::Linear,
             observation_partition: field.receiving_context(receiver.ring),
@@ -2502,9 +2587,9 @@ impl ReceivingPhases {
         &self.tolerance
     }
 
-    /// `D`, the depth of the landmark tree's address (the landmark tree).
-    pub fn depth(&self) -> usize {
-        self.depth
+    /// How the receiving tree founds its paths: to a declared depth or where contradicted.
+    pub fn founding(&self) -> TreeFounding {
+        self.founding
     }
 
     /// **The observability rank reported at declaration**: a reading at the declaring medium
@@ -2623,17 +2708,19 @@ impl ReceivingPhases {
     }
 
     /// **The epoch's phase addresses** (module header): phase `j` at
-    /// [`ActiveAddress::phase`] of the epoch's known targets. Refused when the suffix is not of
-    /// the receiver's depth.
+    /// [`ActiveAddress::phase`] of the epoch's known targets. A first-arrival tree refuses a
+    /// suffix of another depth; a residual tree reads the whole growing register.
     pub fn addresses(
         &self,
         address: &ActiveAddress,
         known: &[usize],
     ) -> Result<Vec<Vec<Letter>>, HnnError> {
-        if address.depth() != self.depth {
+        if let TreeFounding::FirstArrival { depth } = self.founding
+            && address.depth() != depth
+        {
             return Err(HnnError::Shape {
                 what: "the active suffix address against the receiver's depth",
-                expected: self.depth,
+                expected: depth,
                 found: address.depth(),
             });
         }

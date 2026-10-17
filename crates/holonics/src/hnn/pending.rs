@@ -51,7 +51,7 @@
 
 use num_bigint::BigInt;
 
-use crate::compression::landmark::context::{LandmarkFace, Letter, ObservedAddress};
+use crate::compression::landmark::context::{LandmarkFace, Letter, ObservedAddress, TreeFounding};
 use crate::hnn::HnnError;
 use crate::hnn::chart::Charts;
 use crate::hnn::field::{ConstitutionRead, Current, Field};
@@ -195,9 +195,11 @@ impl PendingRatio {
         } else {
             None
         };
-        let address = prototype
-            .truncated(phases.depth())?
-            .continued(next("the producing address")?, next)?;
+        let prototype = match phases.founding() {
+            TreeFounding::FirstArrival { depth } => prototype.truncated(depth)?,
+            TreeFounding::Residual => prototype.clone(),
+        };
+        let address = prototype.continued(next("the producing address")?, next)?;
         Self::produce(&current, &moment, &address, &phases, commit[0]).map(|mut ratio| {
             ratio.view = view;
             ratio.observation = observation;
@@ -206,9 +208,9 @@ impl PendingRatio {
     }
 
     /// **Produce a pending ratio at the cut**: the lift point, a copy of the moment's counts, the
-    /// receiver's first `D` letters of the active suffix address, the receiving phases and the
-    /// commit. These are operands only. Refused when the address register is shallower than the
-    /// receiver's depth.
+    /// receiver's first `D` letters under first-arrival founding or its whole register under
+    /// residual founding, the receiving phases and the commit. These are operands only. A
+    /// first-arrival tree refuses a register shallower than its declared depth.
     pub fn produce(
         current: &Current,
         moment: &SourceMoment,
@@ -219,7 +221,10 @@ impl PendingRatio {
         Ok(Self {
             anchor: current.lift().to_vec(),
             moment: moment.clone(),
-            address: address.truncated(phases.depth())?,
+            address: match phases.founding() {
+                TreeFounding::FirstArrival { depth } => address.truncated(depth)?,
+                TreeFounding::Residual => address.clone(),
+            },
             phases: phases.clone(),
             commit,
             view: crate::hnn::ring::modes::ModeView::whole(),

@@ -1,6 +1,7 @@
 //! Declared fields and a test constitution for the forward laws. The constitution here is a test
 //! implementor of [`ConstitutionRead`]; the owner of `Θ` is the learning side's `Constitution`.
 
+use crate::compression::landmark::context::TreeFounding;
 use num_bigint::BigInt;
 use num_traits::{One, Zero};
 
@@ -163,7 +164,7 @@ pub(crate) fn small_field_of(
                 ring: receiver,
                 aperture: 1,
                 tolerance: rat(1, 16),
-                depth: 2,
+                founding: TreeFounding::FirstArrival { depth: 2 },
                 prior: crate::compression::landmark::context::StopPrior::half(),
                 mass: 1,
                 base: crate::compression::landmark::context::BaseMeasure::Even,

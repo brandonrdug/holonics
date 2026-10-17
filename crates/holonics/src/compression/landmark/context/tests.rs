@@ -29,6 +29,7 @@
 //! within its certificate; and its windows in cell order.
 
 mod full;
+mod residual;
 
 use num_bigint::{BigInt, BigUint};
 use num_traits::{One, Zero};
@@ -65,7 +66,7 @@ fn window_faces(
 fn declaration(alphabet: usize, depth: usize) -> LandmarkDeclaration {
     LandmarkDeclaration {
         alphabet,
-        depth,
+        founding: super::TreeFounding::FirstArrival { depth },
         forced: 0,
         population: 64,
         grain: 16,
@@ -2577,8 +2578,8 @@ fn observed_prefix_preserves_nonconstant_causal_prior_schedule() {
     }
 
     let stream = [0, 2, 1, 0, 1, 2, 2, 0, 1, 1, 0];
-    for position in declared.depth..stream.len() {
-        let suffix = address(&stream, position, declared.depth);
+    for position in declared.depth().unwrap()..stream.len() {
+        let suffix = address(&stream, position, declared.depth().unwrap());
         let conditioned = ObservedAddress::new(observation.clone(), suffix.clone());
         for class in 0..declared.alphabet {
             let causal_score = causal.score(&suffix, class).unwrap().executed;

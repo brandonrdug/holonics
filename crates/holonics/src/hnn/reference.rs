@@ -790,8 +790,8 @@ impl Resident {
         &self.current
     }
 
-    /// The receiving parametron's active suffix address (the landmark tree): the last cells ingested,
-    /// newest first, at the deepest declared receiver's depth.
+    /// The receiving parametron's causal address, newest first: fixed at the deepest declared
+    /// first-arrival depth, or growing to what the residual trees read.
     pub fn address(&self) -> &ActiveAddress {
         &self.address
     }
@@ -1302,6 +1302,13 @@ impl ExecutionPort for Reference {
         let field = resident.field.clone();
         field.admit(cells)?;
         cells.check_observed_material(&resident.constitution)?;
+        // The register's meet is a preflight: a saved residual register may hold a larger
+        // need than this tree. Refuse it before a handle, moment or Current is changed.
+        let mut address = resident.address.clone();
+        address.meet(crate::hnn::receiving::address_need(
+            &field,
+            &resident.constitution,
+        ))?;
         // [definition; agent-inferred, October 6] **The capacity preflight, before anything moves**
         // (`hnn::moment`, "The checked reading"): a nonempty passage's clock family must have a
         // certificate this field admits (`Field::capacity_for`: a located passage on a field whose
@@ -1403,6 +1410,7 @@ impl ExecutionPort for Reference {
         // since the aeon's opening, which the carry-out moves to its own lift point), and its
         // contact letters' site kinds then refresh from the published constitution, after the
         // ingest and never inside it (`hnn::receiving::LetterReader`).
+        resident.address = address;
         for (at, code) in cells.classes_read().take(ingested.cells).enumerate() {
             resident.address.receive_at(code, cells.advance(at))?;
         }
@@ -1864,8 +1872,12 @@ impl ExecutionPort for Reference {
             .map(|face| face.fibres())
             .collect();
         let Some(PendingSlot {
-            ratio, producing_receiver, opening, ..
-        }) = resident.pending.remove(&pending) else {
+            ratio,
+            producing_receiver,
+            opening,
+            ..
+        }) = resident.pending.remove(&pending)
+        else {
             return Err(HnnError::UnknownHandle {
                 handle: Handle::Pending(pending),
             });
@@ -4673,6 +4685,8 @@ pub fn contact_ablation(
 /// phase. The host reference's [`Resident`] answers them, and so does a device's resident, so the
 /// exposure protocol is stated once ([`expose`]) for every realization of the port.
 pub trait ExposedResident {
+    /// The resident's causal address register, including its current length and tree need.
+    fn address(&self) -> &ActiveAddress;
     fn admitted(&self) -> &[ReceivingPhases];
     fn constitution(&self) -> &Constitution;
     fn stopped(&self) -> Option<&BudgetStop>;
@@ -4723,6 +4737,9 @@ pub trait ExposedResident {
 }
 
 impl ExposedResident for Resident {
+    fn address(&self) -> &ActiveAddress {
+        Resident::address(self)
+    }
     fn admitted(&self) -> &[ReceivingPhases] {
         Resident::admitted(self)
     }
@@ -5383,7 +5400,7 @@ fn run_tree(
     let mut codes = [PassageCode::new(), PassageCode::new()];
     let mut largest_residual = Rat::zero();
     for (position, &class) in cells.iter().enumerate() {
-        let reading = tree.receive(&letter_address(letters, position, declaration.depth), class)?;
+        let reading = tree.receive(&letter_address(letters, position, tree.need()), class)?;
         codes[usize::from(held_out(position))].face(&reading.executed)?;
         if reading.residual > largest_residual {
             largest_residual = reading.residual;

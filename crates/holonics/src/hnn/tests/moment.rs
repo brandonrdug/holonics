@@ -4,6 +4,7 @@
 //! equals the moment accumulated across every split, and nothing of the source is discarded by
 //! length.
 
+use crate::compression::landmark::context::TreeFounding;
 use num_bigint::{BigInt, BigUint};
 use num_traits::{Signed, Zero};
 
@@ -746,7 +747,7 @@ fn wide_field() -> Field {
                 ring: 0,
                 aperture: 1,
                 tolerance: crate::ratio::rat(1, 16),
-                depth: 2,
+                founding: TreeFounding::FirstArrival { depth: 2 },
                 prior: crate::compression::landmark::context::StopPrior::half(),
                 mass: 1,
                 base: crate::compression::landmark::context::BaseMeasure::Even,
@@ -857,7 +858,7 @@ fn helix_field() -> Field {
                 ring: 2,
                 aperture: 5,
                 tolerance: rat(1, 16),
-                depth: 2,
+                founding: TreeFounding::FirstArrival { depth: 2 },
                 prior: crate::compression::landmark::context::StopPrior::half(),
                 mass: 1,
                 base: crate::compression::landmark::context::BaseMeasure::Even,

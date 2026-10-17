@@ -16,6 +16,8 @@
 //! immediate comparison; the resident retains Theta, frame, charts, carry and its current box.
 
 use super::*;
+#[cfg(test)]
+use crate::compression::landmark::context::TreeFounding;
 use crate::hnn::chart::{ChartReading, Charts, Remainders};
 use crate::hnn::constitution::{Constitution, LinearLocus, Locus, Reach};
 use crate::hnn::field::ReceiverDeclaration;
@@ -1366,7 +1368,7 @@ mod tests {
                     ring: 0,
                     aperture: 3,
                     tolerance: rat(1, 16),
-                    depth: 1,
+                    founding: TreeFounding::FirstArrival { depth: 1 },
                     prior: StopPrior::half(),
                     mass: 1,
                     base: BaseMeasure::Even,

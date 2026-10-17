@@ -1758,7 +1758,7 @@ struct TreeAlone {
 fn tree_alone(field: &Field, cut: &Cut, scored: usize) -> TreeAlone {
     let declaration =
         landmark_declaration(field, &field.receivers()[0]).expect("the receiver's declared tree");
-    let depth = declaration.depth;
+    let depth = declaration.depth().expect("the receiver's admitted depth");
     let classes: Vec<usize> = cut.cells.classes_read().take(scored).collect();
     let cells = &classes[..];
     let letters = cell_letters(cells);
@@ -1811,7 +1811,8 @@ fn prior_mass_ladder(
     let mut base =
         landmark_declaration(field, &field.receivers()[0]).expect("the receiver's declared tree");
     if let Some(depth) = depth {
-        base.depth = depth;
+        base.founding =
+            holonics::compression::landmark::context::TreeFounding::FirstArrival { depth };
     }
     if let Some(root) = root {
         base.base = if root {
@@ -1827,7 +1828,7 @@ fn prior_mass_ladder(
     println!(
         "prior-mass ladder over the cut's {} cells (B = {digits}, depth {}, base {:?})",
         cut.cells.len(),
-        base.depth,
+        base.depth().expect("the receiver's admitted depth"),
         base.base
     );
     for mass in (1..=digits).filter(|j| only.is_none_or(|o| o == *j)) {
@@ -1841,7 +1842,14 @@ fn prior_mass_ladder(
         let (mut training, mut held_out) = (zero.clone(), zero);
         for (position, &class) in classes.iter().enumerate() {
             let reading = tree
-                .receive(&letter_address(&letters, position, base.depth), class)
+                .receive(
+                    &letter_address(
+                        &letters,
+                        position,
+                        base.depth().expect("the receiver's admitted depth"),
+                    ),
+                    class,
+                )
                 .expect("the tree receives the cell");
             let code = holonics::compression::landmark::context::code_length(&reading.executed)
                 .expect("a positive face has a code");

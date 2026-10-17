@@ -5,6 +5,8 @@
 //! remain fixed. In particular a target's newly deposited tree count cannot certify its own fit.
 use super::*;
 use crate::compression::landmark::context::LandmarkFace;
+#[cfg(test)]
+use crate::compression::landmark::context::TreeFounding;
 use crate::hnn::constitution::ComparisonCandidate;
 use crate::hnn::ratio::TargetPhases;
 
@@ -463,7 +465,7 @@ mod tests {
         d.loops.clear();
         d.alphabet = 2;
         d.receivers[0].ring = 1;
-        d.receivers[0].depth = 2;
+        d.receivers[0].founding = TreeFounding::FirstArrival { depth: 2 };
         d.receivers[0].aperture = 1;
         d.crib.window = 2;
         d.lattice.clear();

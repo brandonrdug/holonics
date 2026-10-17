@@ -260,7 +260,7 @@ pub(super) fn cut_at(field: Field, theta: Constitution) -> Cut {
     let pending = PendingRatio::produce(
         &current,
         &open,
-        &ActiveAddress::boundary(phases.depth()),
+        &ActiveAddress::boundary(phases.founding().opening()),
         &phases,
         0,
     )
@@ -1719,7 +1719,7 @@ fn a_quartic_comparison_returns_all_five_reached_gain_features() {
     let pending = PendingRatio::produce(
         &current,
         &open,
-        &ActiveAddress::boundary(phases.depth()),
+        &ActiveAddress::boundary(phases.founding().opening()),
         &phases,
         0,
     )

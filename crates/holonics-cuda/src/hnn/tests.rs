@@ -7,6 +7,7 @@
 //! flock .local/gpu.lock cargo test -p holonics-cuda -- --include-ignored --test-threads=1
 //! ```
 
+use holonics::compression::landmark::context::TreeFounding;
 use std::time::Instant;
 
 use holonics::geometry::RatVec3;
@@ -175,7 +176,7 @@ fn chain() -> Field {
                 ring: 2,
                 aperture: 2,
                 tolerance: rat(1, 16),
-                depth: 2,
+                founding: TreeFounding::FirstArrival { depth: 2 },
                 prior: holonics::compression::landmark::context::StopPrior::half(),
                 mass: 1,
                 base: holonics::compression::landmark::context::BaseMeasure::Even,
@@ -852,7 +853,7 @@ fn tree_declared(
     use holonics::compression::landmark::context::{LandmarkDeclaration, LetterFamily, StopPrior};
     LandmarkDeclaration {
         alphabet,
-        depth,
+        founding: TreeFounding::FirstArrival { depth },
         forced,
         population,
         grain: 16,
@@ -934,7 +935,7 @@ fn tree_parity(
     use holonics::compression::landmark::context::{
         Capacity, LandmarkDeclaration, Landmarks, letter_address,
     };
-    let depth = tree.declaration().depth;
+    let depth = tree.declaration().depth().unwrap();
     let mut twin = (tree.declaration().capacity != Capacity::Unbounded).then(|| {
         Landmarks::new(LandmarkDeclaration {
             capacity: Capacity::Unbounded,

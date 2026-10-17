@@ -3,6 +3,7 @@
 //! reading-identity witness, the admission and the binding. Exact expectations only; the 0279
 //! fixture's admission is a measurement, never forced.
 
+use crate::compression::landmark::context::TreeFounding;
 use std::sync::Arc;
 
 use num_bigint::BigInt;
@@ -47,7 +48,7 @@ fn receiver() -> ReceiverDeclaration {
         ring: 0,
         aperture: 3,
         tolerance: rat(1, 16),
-        depth: 1,
+        founding: TreeFounding::FirstArrival { depth: 1 },
         prior: StopPrior::half(),
         mass: 1,
         base: BaseMeasure::Even,

@@ -4,9 +4,9 @@
 //! This is an exterior example boundary: the octet chart and the section framing are authored codec
 //! law (`sections`), and nothing it reports is a gate.
 //!
-//! **The field** [agent-inferred, October 16]: MNIST's serial template, rings `[17, 7, 11]` with the
-//! source on ring 0 locking all 16 classes, contacts `0 → 1 → 2`, the receiver on ring 2 at aperture
-//! one, depth six and tolerance `1/16`, the pairing `c ↦ c ⊕ 1`. The template is MNIST's so that a
+//! **The field** [agent-inferred, October 16]: MNIST's serial template, rings `[33, 7, 11]` with the
+//! source on ring 0 locking all 32 placed classes, contacts `0 → 1 → 2`, the receiver on ring 2 at
+//! aperture one, residual founding and tolerance `1/32`, the pairing `c ↦ c ⊕ 1`. The template is MNIST's so that a
 //! text section and an image section are read by the same parametrons; the offsets are the text's
 //! own, `{1, 2}`: offset 1 joins the two nibbles of an octet and an octet's low nibble to the next
 //! octet's high nibble, offset 2 joins a nibble to the same nibble of the previous octet. The
@@ -37,6 +37,7 @@
 #[path = "continuing.rs"]
 pub mod continuing;
 
+use holonics::compression::landmark::context::TreeFounding;
 use std::collections::{BTreeMap, BTreeSet};
 use std::{error::Error, time::Instant};
 
@@ -71,7 +72,6 @@ pub const BUDGET: u64 = 1u64 << 40; // native exact-bit address budget, not a RA
 const PERIODS: [u64; 3] = [CLASSES as u64 + 1, 7, 11];
 const OFFSETS: [usize; 2] = [1, 2];
 const EXPONENT: i64 = 2;
-const DEPTH: usize = 6;
 /// The bytes of one declared release key, as `mnist_observed` reads them.
 const RELEASE_KEY_BYTES: usize = 32;
 const KT_ORDERS: [usize; 3] = [0, 2, 4];
@@ -199,7 +199,7 @@ fn save_latest_checkpoint<R: ExposedResident>(
     Ok(())
 }
 
-fn field(population: u64) -> Result<Field> {
+fn field(population: u64, founding: TreeFounding) -> Result<Field> {
     let mut declared = FieldDeclaration::campaign_one(population);
     let axis = ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero());
     declared.rings = PERIODS
@@ -241,7 +241,7 @@ fn field(population: u64) -> Result<Field> {
     declared.offsets = OFFSETS.to_vec();
     declared.receivers[0].ring = 2;
     declared.receivers[0].aperture = 1;
-    declared.receivers[0].depth = DEPTH;
+    declared.receivers[0].founding = founding;
     declared.receivers[0].tolerance = rat(1, CLASSES as i64);
     declared.lattice.clear();
     Ok(Field::declare(declared.by_lattice_rule())?)
@@ -930,7 +930,70 @@ fn shown(pieces: &[Piece]) -> String {
     text
 }
 
+/// Exterior tree readings, written after each complete cell without changing its law.
+struct TreeReceipt {
+    file: std::io::BufWriter<std::fs::File>,
+    cells: u64,
+}
+
+impl TreeReceipt {
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "tree receipts are explicitly requested exterior example I/O"
+    )]
+    fn open(path: Option<&str>) -> Result<Option<Self>> {
+        path.map(|path| {
+            Ok(Self {
+                file: std::io::BufWriter::new(std::fs::File::create(path)?),
+                cells: 0,
+            })
+        })
+        .transpose()
+    }
+
+    fn cell(&mut self, resident: &impl ExposedResident, ns: u128) -> Result<()> {
+        use std::io::Write;
+        let ring = resident
+            .admitted()
+            .first()
+            .ok_or("no admitted tree receiver")?
+            .ring();
+        let tree = resident
+            .constitution()
+            .landmarks(ring)
+            .ok_or("no receiving landmark tree")?;
+        writeln!(
+            self.file,
+            "cell={} ns={ns} register={} need={} deepest={:?} nodes={} labels={} bits={} bounded={}",
+            self.cells,
+            resident.address().depth(),
+            tree.need(),
+            tree.deepest(),
+            tree.nodes(),
+            tree.held(),
+            tree.bits(),
+            tree.bounded(),
+        )?;
+        // Each measured cell is available to the exterior deadline reader immediately.
+        self.file.flush()?;
+        self.cells += 1;
+        Ok(())
+    }
+}
+
+fn founding_header(material: &Constitution, ring: usize) -> Result<String> {
+    let tree = material
+        .landmarks(ring)
+        .ok_or("no receiving landmark tree")?;
+    Ok(match tree.declaration().founding {
+        TreeFounding::Residual => format!("founding=residual bound={}", tree.bound()),
+        TreeFounding::FirstArrival { depth } => format!("founding=first-arrival depth={depth}"),
+    })
+}
+
 struct Options {
+    founding: TreeFounding,
+    tree_receipt: Option<String>,
     arrival_context: bool,
     learn: Option<String>,
     learn_count: Option<usize>,
@@ -952,6 +1015,8 @@ struct Options {
 
 fn options(args: &[String]) -> Result<Options> {
     let mut options = Options {
+        founding: TreeFounding::Residual,
+        tree_receipt: None,
         arrival_context: false,
         learn: None,
         learn_count: None,
@@ -993,6 +1058,12 @@ fn options(args: &[String]) -> Result<Options> {
             "--read-from" => options.read_from = value.parse()?,
             "--keys" => options.keys = Some(value),
             "--population" => options.population = Some(value.parse()?),
+            "--first-arrival-depth" => {
+                options.founding = TreeFounding::FirstArrival {
+                    depth: value.parse()?,
+                }
+            }
+            "--tree-receipt" => options.tree_receipt = Some(value),
             "--max-release-octets" => options.max_release_octets = value.parse()?,
             "--checkpoint-dir" => options.checkpoint_dir = Some(value),
             "--checkpoint-every" => options.checkpoint_every = checkpoint_counts(&value)?,
@@ -1004,6 +1075,7 @@ fn options(args: &[String]) -> Result<Options> {
         }
         at += 2;
     }
+
     if options.read.is_some() && options.release.is_some() {
         return Err(
             "teacher-forced read and question-only release require separate processes".into(),
@@ -1040,6 +1112,22 @@ fn options(args: &[String]) -> Result<Options> {
 #[cfg(test)]
 mod boundary_tests {
     #[test]
+    fn residual_is_default_and_first_arrival_and_tree_receipt_are_explicit() {
+        use super::*;
+        assert_eq!(options(&[]).unwrap().founding, TreeFounding::Residual);
+        let args = ["--first-arrival-depth", "6", "--tree-receipt", "tree.txt"].map(str::to_owned);
+        let parsed = options(&args).unwrap();
+        assert_eq!(parsed.founding, TreeFounding::FirstArrival { depth: 6 });
+        assert_eq!(parsed.tree_receipt.as_deref(), Some("tree.txt"));
+        assert_eq!(
+            options(&["--first-arrival-depth", "0"].map(str::to_owned))
+                .unwrap()
+                .founding,
+            TreeFounding::FirstArrival { depth: 0 }
+        );
+    }
+
+    #[test]
     fn arrival_context_is_explicit_and_compatible_with_paired_observation() {
         use super::*;
         use holonics::hnn::constitution::ReceivingLayout;
@@ -1052,7 +1140,7 @@ mod boundary_tests {
         let population = holonics::hnn::moment::capacity_located(&PERIODS, &[0], CLASSES, &OFFSETS)
             .unwrap()
             .n_star();
-        let field = field(u64::try_from(population).unwrap()).unwrap();
+        let field = field(u64::try_from(population).unwrap(), TreeFounding::Residual).unwrap();
         let pairing = PairingDeclaration::Family {
             table: (0..CLASSES).map(|c| (c, c ^ 1)).collect(),
         };
@@ -1224,7 +1312,7 @@ where
         .population
         .unwrap_or(longest as u64)
         .max(u64::try_from(located).map_err(|_| "the located capacity does not fit u64")?);
-    let field = field(population)?;
+    let field = field(population, options.founding)?;
     let pairing = PairingDeclaration::Family {
         table: (0..CLASSES).map(|c| (c, c ^ 1)).collect(),
     };
@@ -1271,13 +1359,15 @@ where
         mount_with(&field, &Current::at_rest(&field), material.clone())?
     };
     println!(
-        "listener chart=octet_nibbles places={PLACES} classes={CLASSES} end_letter={:?} rings={PERIODS:?} offsets={OFFSETS:?} exponent={EXPONENT} depth={DEPTH} sources=[0] receiver_ring=2 aperture=1 tolerance=1/{CLASSES} pairing=c^1 population={population} longest_section_cells={longest} located_n_star={located} learn_sections={} release_sections={} keys={} max_release_octets={}",
+        "listener chart=octet_nibbles places={PLACES} classes={CLASSES} end_letter={:?} rings={PERIODS:?} offsets={OFFSETS:?} exponent={EXPONENT} {} sources=[0] receiver_ring=2 aperture=1 tolerance=1/{CLASSES} pairing=c^1 population={population} longest_section_cells={longest} located_n_star={located} learn_sections={} release_sections={} keys={} max_release_octets={}",
         sections::end_cells(),
+        founding_header(resident.constitution(), 2)?,
         learn_end,
         release.len(),
         options.keys.as_deref().unwrap_or("none"),
         options.max_release_octets,
     );
+    let mut tree_receipt = TreeReceipt::open(options.tree_receipt.as_deref())?;
     let mut stream = Stream::new();
     let mut factor_releases = FactorReleases::default();
     let mut run_code = CodeSum::default();
@@ -1381,6 +1471,10 @@ where
             let next = boundary.observation.encode(&[class])?;
             moment = ingest(port, &mut resident, Some(moment), &next, &mut cost)?;
             stream.count(class);
+            let cell_ns = elapsed(cell_started);
+            if let Some(receipt) = tree_receipt.as_mut() {
+                receipt.cell(&resident, cell_ns)?;
+            }
             println!(
                 "cell section={index} j={j} class={class} sealed=[{},{}] tree={} wave=[{},{}] commit={committed} kt0={}/{} kt2={}/{} kt4={}/{} refine_ns={refine_ns} compare_ns={compare_ns} deposit_ns={deposit_ns} cell_ns={} steps={stepped} prior={prior} wave_cells={wave_cells} wave_fibres={wave_fibres}",
                 sealed.lower,
@@ -1395,7 +1489,7 @@ where
                 kt[1].1,
                 kt[2].0,
                 kt[2].1,
-                elapsed(cell_started),
+                cell_ns,
             );
         }
         port.discard(&mut resident, Handle::Moment(moment))?;

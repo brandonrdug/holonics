@@ -4,6 +4,7 @@
 //! rate, passage code and weighting bound, the shift closure of Lean's unclosed tree, a drawn tree
 //! source's closure and depth, the recovered tree, and the switch epochs and the dormant grating.
 
+use crate::compression::landmark::context::TreeFounding;
 use num_bigint::{BigInt, BigUint};
 use num_traits::{One, Zero};
 
@@ -293,7 +294,7 @@ fn a_drawn_tree_source_is_closed_full_depth_and_its_truth_is_a_law() {
 fn standing_of(cells: &[usize]) -> Landmarks {
     let declaration = LandmarkDeclaration {
         alphabet: 2,
-        depth: 3,
+        founding: TreeFounding::FirstArrival { depth: 3 },
         forced: 0,
         population: cells.len() as u64,
         grain: 16,
@@ -344,6 +345,43 @@ fn the_two_leaf_source_is_recovered_from_its_passage() {
         .unwrap();
     assert_eq!(recovery.agree_minimal, 8);
     assert!(recovery.exact_minimal && !recovery.exact);
+}
+
+#[test]
+fn residual_recovery_is_refused_before_enumeration() {
+    let source = two_leaf_source();
+    let declared = LandmarkDeclaration {
+        alphabet: 2,
+        founding: TreeFounding::Residual,
+        forced: 0,
+        population: 64,
+        grain: 16,
+        family: LetterFamily::cells(),
+        prior: StopPrior::half(),
+        capacity: Capacity::Unbounded,
+        mass: 1,
+        base: crate::compression::landmark::context::BaseMeasure::Even,
+    };
+    let standing = Landmarks::new(declared).unwrap();
+    let before = super::source::address_enumerations();
+    assert!(matches!(
+        source.recovery(&standing),
+        Err(TerrainError::Declaration {
+            what: "a recovered tree",
+            reason: "a recovered tree reads a first-arrival standing; a residual standing's founded-path recovery is owed",
+        })
+    ));
+    assert_eq!(super::source::address_enumerations(), before);
+
+    // Keep the existing first-arrival recovery fixture and actually observe its enumeration.
+    let first = standing_of(&source.emit(1 << 11, &mut Draw::new(23)));
+    let recovery = source.recovery(&first).unwrap();
+    assert_eq!(super::source::address_enumerations(), before + 1);
+    assert_eq!(recovery.addresses, 8);
+    assert_eq!(recovery.unvisited, 0);
+    assert_eq!(recovery.recovered, vec![vec![0], vec![1]]);
+    assert_eq!(recovery.agree, 8);
+    assert!(recovery.exact);
 }
 
 /// The switch epochs are the aeon owner's: lengths `3, 2, 4` over nine cells switch at cells 3

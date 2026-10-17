@@ -1,6 +1,7 @@
 //! Bounded law controls of the production complex communication boundary, not task accuracy.
 
 use super::support::{contact, encoded, ring};
+use crate::compression::landmark::context::TreeFounding;
 use crate::compression::landmark::context::{BaseMeasure, StopPrior};
 use crate::hnn::constitution::{CAMPAIGN_ONE_BUDGET, Constitution};
 use crate::hnn::field::{
@@ -18,7 +19,7 @@ fn receiver() -> ReceiverDeclaration {
         ring: 0,
         aperture: 3,
         tolerance: rat(1, 16),
-        depth: 1,
+        founding: TreeFounding::FirstArrival { depth: 1 },
         prior: StopPrior::half(),
         mass: 1,
         base: BaseMeasure::Even,

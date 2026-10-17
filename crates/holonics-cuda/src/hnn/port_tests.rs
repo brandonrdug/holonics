@@ -20,6 +20,7 @@
 //! Every lockstep reads a known truth's cells through its declared identity (`KnownTruth`,
 //! `Encoded::identity`).
 
+use holonics::compression::landmark::context::TreeFounding;
 use std::ops::Range;
 
 use holonics::compression::landmark::context::Letter;
@@ -97,7 +98,7 @@ fn chain_declaration(population: u64) -> FieldDeclaration {
             ring: 2,
             aperture: 2,
             tolerance: rat(1, 16),
-            depth: 2,
+            founding: TreeFounding::FirstArrival { depth: 2 },
             prior: holonics::compression::landmark::context::StopPrior::half(),
             mass: 1,
             base: holonics::compression::landmark::context::BaseMeasure::Even,
@@ -166,7 +167,7 @@ fn paired_candidate_field() -> Field {
     declaration.loops.clear();
     declaration.alphabet = 2;
     declaration.receivers[0].ring = 1;
-    declaration.receivers[0].depth = 2;
+    declaration.receivers[0].founding = TreeFounding::FirstArrival { depth: 2 };
     declaration.receivers[0].aperture = 1;
     declaration.crib.window = 2;
     declaration.lattice.clear();
@@ -245,7 +246,7 @@ fn generic(field: &Field, seed: u64) -> Constitution {
         theta = theta.with_ports(g, standing, source, receiving).unwrap();
         if let Some(empty) = theta.landmarks(g) {
             let mut tree = empty.clone();
-            let depth = tree.declaration().depth;
+            let depth = tree.declaration().depth().unwrap();
             for _ in 0..24 {
                 let address: Vec<Letter> = (0..depth)
                     .map(|_| match draw.below(a + 1) {
@@ -773,7 +774,7 @@ fn the_tree_is_read_at_each_phases_address_in_cell_order() {
         holonics::hnn::ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0])
             .unwrap();
     let moment = holonics::hnn::SourceMoment::open(&field, &current);
-    let mut address = holonics::hnn::ActiveAddress::boundary(phases.depth());
+    let mut address = holonics::hnn::ActiveAddress::boundary(phases.founding().opening());
     address.receive(3).unwrap();
     let pending =
         holonics::hnn::PendingRatio::produce(&current, &moment, &address, &phases, 0).unwrap();
@@ -3048,4 +3049,59 @@ fn the_card_class_grain_release_matches_scored_prefix_and_preserves_opening() {
         assert!(code.lower <= -upper.lower);
         assert!(-lower.upper <= code.upper);
     }
+}
+
+/// Residual founding is host-only until its child-founding law is ported to the kernels.
+#[test]
+#[ignore = "needs the CUDA card; run alone with --include-ignored --test-threads=1"]
+fn the_card_refuses_a_residual_tree_before_mutation() {
+    use super::tree::CardTree;
+    use crate::hnn::DeviceError;
+
+    let card = card();
+    let mut declared = chain_declaration(1 << 16);
+    declared.receivers[0].founding = TreeFounding::Residual;
+    let field = Field::declare(declared).unwrap();
+    let current = Current::at_rest(&field);
+    let material = Constitution::initial(&field, CAMPAIGN_ONE_BUDGET).unwrap();
+    let host = Reference::new(4, CAMPAIGN_ONE_BUDGET)
+        .mount_with(&field, &current, material.clone())
+        .unwrap();
+    let before = host
+        .continuing_state(field.sources()[0])
+        .unwrap()
+        .to_text()
+        .into_bytes();
+    let tree = host
+        .constitution()
+        .landmarks(field.receivers()[0].ring)
+        .unwrap();
+    assert!(matches!(
+        CardTree::mirror(&card, tree, 1),
+        Err(DeviceError::Launch {
+            entry: "hnn_tree",
+            clause: "a residual-founding tree, which the kernels do not found",
+        })
+    ));
+    let device = Resident::new(&card, 4, CAMPAIGN_ONE_BUDGET);
+    let traffic = device.traffic();
+    assert!(matches!(
+        device.mount_with(&field, &current, material),
+        Err(HnnError::Realization {
+            what: "a residual-founding tree, which the kernels do not found",
+        })
+    ));
+    assert_eq!(
+        device.traffic(),
+        traffic,
+        "the refused mount uploads nothing"
+    );
+    assert_eq!(
+        host.continuing_state(field.sources()[0])
+            .unwrap()
+            .to_text()
+            .into_bytes(),
+        before,
+        "the host resident is byte-equal after both device refusals",
+    );
 }

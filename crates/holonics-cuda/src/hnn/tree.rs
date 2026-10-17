@@ -323,6 +323,13 @@ impl<'c> CardTree<'c> {
     /// kernels' paths, or at a split whose integers pass 512 bits
     /// (`5W + 3S + 5`, `S` a branch's summed rung to its depth).
     pub fn mirror(card: &'c Card, tree: &Landmarks, window: usize) -> Result<Self, DeviceError> {
+        if tree.declaration().founding
+            == holonics::compression::landmark::context::TreeFounding::Residual
+        {
+            return Err(launch_error(
+                "a residual-founding tree, which the kernels do not found",
+            ));
+        }
         let declaration = tree.declaration().clone();
         // The kernel mixes with the host's split operands (`tree_mix`, `context::lattice_mix`) and
         // decides the stop weight before any division, so every width the host's tree admits

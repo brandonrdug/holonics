@@ -1,6 +1,7 @@
 //! Public native source entrance and its actual continuing field consumer.
 //! Fixed physical law fixtures only: no training, private data or scientific repair claim.
 
+use holonics::compression::landmark::context::TreeFounding;
 use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
 use holonics::geometry::{RatVec3, screw::ScrewGenerator};
 use holonics::hnn::constitution::CAMPAIGN_ONE_BUDGET;
@@ -39,7 +40,7 @@ fn receiver(ring: usize, aperture: usize) -> ReceiverDeclaration {
         ring,
         aperture,
         tolerance: rat(1, 16),
-        depth: 2,
+        founding: TreeFounding::FirstArrival { depth: 2 },
         prior: StopPrior::half(),
         mass: 1,
         base: BaseMeasure::Even,

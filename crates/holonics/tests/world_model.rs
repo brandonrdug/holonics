@@ -9,6 +9,7 @@
 //! second, model-free receiver run in lockstep. They are unit controls, not learning evidence, and
 //! they claim no identification beyond the declared keys.
 
+use holonics::compression::landmark::context::TreeFounding;
 use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
 use holonics::geometry::{RatVec3, screw::ScrewGenerator};
 use holonics::hnn::HnnError;
@@ -76,7 +77,7 @@ fn fixture() -> (Field, Constitution, Encoded) {
                 ring: 1,
                 aperture: 2,
                 tolerance: rat(1, 16),
-                depth: 2,
+                founding: TreeFounding::FirstArrival { depth: 2 },
                 prior: StopPrior::half(),
                 mass: 1,
                 base: BaseMeasure::Even,

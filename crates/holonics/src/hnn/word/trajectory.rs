@@ -6,6 +6,8 @@
 //! The reverse-core consumer is joined after the passage-frame (F1) integration.
 
 use super::{Passage, Resonance, SourceWaveReturn, Word};
+#[cfg(test)]
+use crate::compression::landmark::context::TreeFounding;
 use crate::hnn::propagation::Operands;
 use crate::hnn::{Field, HnnError};
 
@@ -170,7 +172,7 @@ mod tests {
         d.loops.clear();
         d.alphabet = 2;
         d.receivers[0].ring = 1;
-        d.receivers[0].depth = 2;
+        d.receivers[0].founding = TreeFounding::FirstArrival { depth: 2 };
         d.crib.window = 2;
         d.lattice.clear();
         Field::declare(d.by_lattice_rule()).unwrap()

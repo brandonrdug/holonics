@@ -2263,7 +2263,7 @@ fn a_deposit_reaches_only_the_diamond_and_sums_only_its_window() {
     let pending = PendingRatio::produce(
         &current,
         &open,
-        &ActiveAddress::boundary(phases.depth()),
+        &ActiveAddress::boundary(phases.founding().opening()),
         &phases,
         0,
     )
@@ -2389,7 +2389,11 @@ fn the_initial_constitution_is_the_declared_one() {
     assert!(map.entries().iter().all(Zero::is_zero));
     let tree = theta.landmarks(2).unwrap();
     assert_eq!(
-        (tree.nodes(), tree.passed(), tree.declaration().depth),
+        (
+            tree.nodes(),
+            tree.passed(),
+            tree.declaration().depth().unwrap()
+        ),
         (0, 0, 2)
     );
     let pair = theta.pair_port(0, 1).unwrap();
@@ -2633,7 +2637,7 @@ fn a_contacts_channel_rebases_with_its_carried_remainders() {
         let pending = PendingRatio::produce(
             &current,
             &open,
-            &ActiveAddress::boundary(phases.depth()),
+            &ActiveAddress::boundary(phases.founding().opening()),
             &phases,
             0,
         )

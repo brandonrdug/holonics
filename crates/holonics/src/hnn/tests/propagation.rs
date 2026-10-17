@@ -1,6 +1,7 @@
 //! The local tick's laws: the junction Swing, the ring element, the contact two-port, the global
 //! power balance, the causal cone and the contact exponent.
 
+use crate::compression::landmark::context::TreeFounding;
 use num_bigint::BigInt;
 use num_traits::{One, Signed, Zero};
 
@@ -777,7 +778,7 @@ fn quarter_turn_path(periods: &[u64], exponents: &[i64], grain: u64) -> FieldDec
             ring: periods.len() - 1,
             aperture: 1,
             tolerance: rat(1, 16),
-            depth: 2,
+            founding: TreeFounding::FirstArrival { depth: 2 },
             prior: crate::compression::landmark::context::StopPrior::half(),
             mass: 1,
             base: crate::compression::landmark::context::BaseMeasure::Even,

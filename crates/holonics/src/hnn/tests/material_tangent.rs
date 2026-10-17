@@ -8,6 +8,7 @@
 //! at `O(1)`, and the ladder fails. The crossing into the next opening (eq. 3) is checked the same
 //! way against the next Word's actual opening change.
 
+use crate::compression::landmark::context::TreeFounding;
 use std::sync::Arc;
 
 use num_traits::{Signed, Zero};
@@ -31,7 +32,7 @@ fn receiver() -> ReceiverDeclaration {
         ring: 0,
         aperture: 3,
         tolerance: rat(1, 16),
-        depth: 1,
+        founding: TreeFounding::FirstArrival { depth: 1 },
         prior: StopPrior::half(),
         mass: 1,
         base: BaseMeasure::Even,

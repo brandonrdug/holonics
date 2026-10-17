@@ -63,6 +63,16 @@ use crate::ratio::algebraic::{ExactInterval, interval_sum, log2_enclosure};
 use crate::ratio::linear::ExactRatMatrix;
 use crate::ratio::surprisal::SymbolicSurprisal;
 
+#[cfg(test)]
+std::thread_local! {
+    static ADDRESS_ENUMERATIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(test)]
+pub(super) fn address_enumerations() -> usize {
+    ADDRESS_ENUMERATIONS.with(std::cell::Cell::get)
+}
+
 /// One node of a context tree: its context (newest first) and its children, one a letter, when it
 /// splits.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -245,6 +255,8 @@ impl ContextTree {
 
     /// Every address of `depth` letters, in order.
     fn addresses(&self, depth: usize) -> Vec<Vec<usize>> {
+        #[cfg(test)]
+        ADDRESS_ENUMERATIONS.with(|calls| calls.set(calls.get() + 1));
         let mut addresses = vec![Vec::new()];
         for _ in 0..depth {
             addresses = addresses
@@ -668,10 +680,16 @@ impl TreeSource {
     }
 
     /// **The tree the receiver's standing recovers** (module header): binary only, the standing
-    /// declared over the cell-only family at a depth at least the tree's.
+    /// declared over the cell-only family at a first-arrival depth at least the tree's.
+    /// Residual founded-path recovery is owed with its first consumer, not enumerated at its bound.
     pub fn recovery(&self, standing: &Landmarks) -> Result<Recovery, TerrainError> {
         let declaration = standing.declaration();
-        let depth = declaration.depth;
+        let depth = declaration.founding.declared().ok_or_else(|| {
+            refuse(
+                "a recovered tree",
+                "a recovered tree reads a first-arrival standing; a residual standing's founded-path recovery is owed",
+            )
+        })?;
         if self.tree.alphabet != 2 || declaration.alphabet != 2 || depth < self.tree.depth() {
             return Err(refuse(
                 "a recovered tree",

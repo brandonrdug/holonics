@@ -1,6 +1,7 @@
 //! The continuing consumer is tested through actual native words and reached deposits.
 
 use super::support::{contact, encoded, ring};
+use crate::compression::landmark::context::TreeFounding;
 use crate::compression::landmark::context::{BaseMeasure, StopPrior};
 use crate::hnn::constitution::{CAMPAIGN_ONE_BUDGET, Constitution};
 use crate::hnn::field::{
@@ -18,7 +19,7 @@ fn receiver(aperture: usize) -> ReceiverDeclaration {
         ring: 0,
         aperture,
         tolerance: rat(1, 16),
-        depth: 1,
+        founding: TreeFounding::FirstArrival { depth: 1 },
         prior: StopPrior::half(),
         mass: 1,
         base: BaseMeasure::Even,

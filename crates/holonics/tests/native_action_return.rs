@@ -4,6 +4,7 @@
 //! observations come only from the coupled Holon's executed states. No expected class
 //! or request is installed as a teacher, and no acquired task relation is asserted.
 
+use holonics::compression::landmark::context::TreeFounding;
 use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
 use holonics::geometry::{RatVec3, screw::ScrewGenerator};
 use holonics::hnn::constitution::CAMPAIGN_ONE_BUDGET;
@@ -62,7 +63,7 @@ fn fixture() -> (Field, Constitution, Encoded) {
                 ring: 1,
                 aperture: 2,
                 tolerance: rat(1, 16),
-                depth: 2,
+                founding: TreeFounding::FirstArrival { depth: 2 },
                 prior: StopPrior::half(),
                 mass: 1,
                 base: BaseMeasure::Even,

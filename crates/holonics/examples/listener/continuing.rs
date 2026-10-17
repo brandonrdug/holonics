@@ -13,6 +13,8 @@ struct ContinuingOptions {
     release_cells: usize,
     keys: String,
     precision: PrecisionPath,
+    founding: TreeFounding,
+    tree_receipt: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -28,6 +30,8 @@ fn parse(args: &[String]) -> Result<ContinuingOptions> {
     let mut cap = None;
     let mut keys = None;
     let mut precision = PrecisionPath::ObservedReceivingPublication;
+    let mut founding = TreeFounding::Residual;
+    let mut tree_receipt = None;
     let mut at = 0;
     while at < args.len() {
         let option = args[at].as_str();
@@ -38,7 +42,13 @@ fn parse(args: &[String]) -> Result<ContinuingOptions> {
         }
         if !matches!(
             option,
-            "--learn" | "--learn-count" | "--population" | "--max-release-octets" | "--keys"
+            "--learn"
+                | "--learn-count"
+                | "--population"
+                | "--max-release-octets"
+                | "--keys"
+                | "--first-arrival-depth"
+                | "--tree-receipt"
         ) {
             return Err(format!("{option} is unsupported in --observed-continuing: bounded mode has no precision level/rate knob; checkpoint/resume and section read/release options are incompatible with its open moment").into());
         }
@@ -51,10 +61,17 @@ fn parse(args: &[String]) -> Result<ContinuingOptions> {
             "--population" => population = Some(value.parse()?),
             "--max-release-octets" => cap = Some(value.parse::<usize>()?),
             "--keys" => keys = Some(value.clone()),
+            "--first-arrival-depth" => {
+                founding = TreeFounding::FirstArrival {
+                    depth: value.parse()?,
+                }
+            }
+            "--tree-receipt" => tree_receipt = Some(value.clone()),
             _ => unreachable!(),
         }
         at += 2;
     }
+
     let population = population
         .ok_or("--observed-continuing requires explicit --population before frames are read")?;
     if population == 0 {
@@ -73,12 +90,23 @@ fn parse(args: &[String]) -> Result<ContinuingOptions> {
         release_cells: cap.checked_mul(2).ok_or("release cap overflows cells")?,
         keys: keys.ok_or("--observed-continuing requires --keys for native release draws")?,
         precision,
+        founding,
+        tree_receipt,
     })
 }
 
+#[cfg(test)]
 fn mounted(port: &Reference, population: u64) -> Result<(Resident, PairingDeclaration)> {
+    mounted_with_founding(port, population, TreeFounding::Residual)
+}
+
+fn mounted_with_founding(
+    port: &Reference,
+    population: u64,
+    founding: TreeFounding,
+) -> Result<(Resident, PairingDeclaration)> {
     // Do not scan content or silently raise the declared horizon to located capacity.
-    let field = field(population)?;
+    let field = field(population, founding)?;
     let pairing = PairingDeclaration::Family {
         table: (0..CLASSES).map(|c| (c, c ^ 1)).collect(),
     };
@@ -90,6 +118,7 @@ fn mounted(port: &Reference, population: u64) -> Result<(Resident, PairingDeclar
     ))
 }
 
+#[cfg(test)]
 fn deliver(
     port: &Reference,
     resident: &mut Resident,
@@ -98,7 +127,31 @@ fn deliver(
     cells: &[usize],
     mut receipt: impl FnMut(usize, &ObservedCellReceipt),
 ) -> Result<()> {
+    deliver_recorded(
+        port,
+        resident,
+        pairing,
+        precision,
+        cells,
+        None,
+        |class, native| {
+            receipt(class, native);
+            Ok(())
+        },
+    )
+}
+
+fn deliver_recorded(
+    port: &Reference,
+    resident: &mut Resident,
+    pairing: &PairingDeclaration,
+    precision: PrecisionPath,
+    cells: &[usize],
+    mut tree_receipt: Option<&mut TreeReceipt>,
+    mut receipt: impl FnMut(usize, &ObservedCellReceipt) -> Result<()>,
+) -> Result<()> {
     for &class in cells {
+        let started = Instant::now();
         let native = match precision {
             PrecisionPath::ObservedReceivingPublication => port
                 .observe_cell_continuing_with_receiving_precision(resident, pairing, class, None)?,
@@ -106,7 +159,11 @@ fn deliver(
                 port.observe_cell_continuing(resident, pairing, class, None)?
             }
         };
-        receipt(class, &native);
+        let ns = elapsed(started);
+        if let Some(reading) = tree_receipt.as_deref_mut() {
+            reading.cell(resident, ns)?;
+        }
+        receipt(class, &native)?;
     }
     Ok(())
 }
@@ -173,6 +230,7 @@ fn release_fork(
     Ok((classes, "declared_cap"))
 }
 
+#[cfg(test)]
 fn section(
     port: &Reference,
     resident: &mut Resident,
@@ -184,23 +242,54 @@ fn section(
     keys: &mut KeyStream,
     mut receipt: impl FnMut(&str, usize, &ObservedCellReceipt),
 ) -> Result<(Vec<usize>, &'static str)> {
+    section_recorded(
+        port,
+        resident,
+        pairing,
+        precision,
+        input,
+        index,
+        cap,
+        keys,
+        None,
+        |role, class, native| {
+            receipt(role, class, native);
+            Ok(())
+        },
+    )
+}
+
+fn section_recorded(
+    port: &Reference,
+    resident: &mut Resident,
+    pairing: &PairingDeclaration,
+    precision: PrecisionPath,
+    input: &Section,
+    index: usize,
+    cap: usize,
+    keys: &mut KeyStream,
+    mut tree_receipt: Option<&mut TreeReceipt>,
+    mut receipt: impl FnMut(&str, usize, &ObservedCellReceipt) -> Result<()>,
+) -> Result<(Vec<usize>, &'static str)> {
     // Only the delivered source is charted before release. The answer is not encoded,
     // counted or used to choose any operand until after this fork has returned.
-    deliver(
+    deliver_recorded(
         port,
         resident,
         pairing,
         precision,
         &input.source_cells(index)?,
+        tree_receipt.as_deref_mut(),
         |class, native| receipt("source", class, native),
     )?;
     let released = release_fork(port, resident, pairing, cap, keys)?;
-    deliver(
+    deliver_recorded(
         port,
         resident,
         pairing,
         precision,
         &input.target_cells(index)?,
+        tree_receipt,
         |class, native| receipt("answer", class, native),
     )?;
     Ok(released)
@@ -208,17 +297,24 @@ fn section(
 
 pub fn run(port: &Reference, args: &[String]) -> Result<()> {
     let options = parse(args)?;
-    let (mut resident, pairing) = mounted(port, options.population)?;
+    let (mut resident, pairing) =
+        mounted_with_founding(port, options.population, options.founding)?;
+    let mut tree_receipt = TreeReceipt::open(options.tree_receipt.as_deref())?;
     let mut keys = KeyStream::new(read(&options.keys)?, RELEASE_KEY_BYTES)?;
     // Both horizon and release cap are fixed before even parsing a frame.
     let frames = sections_of(Some(&options.learn), options.count)?;
     println!(
-        "observed_continuing bounded=true precision_path={:?} open_moment=true checkpoint_resume=false gpu=false population={} max_release_cells={} provenance=exterior",
-        options.precision, options.population, options.release_cells
+        "observed_continuing bounded=true precision_path={:?} open_moment=true checkpoint_resume=false gpu=false population={} max_release_cells={} provenance=exterior {}",
+        options.precision,
+        options.population,
+        options.release_cells,
+        founding_header(resident.constitution(), 2)?
     );
     for (index, input) in frames.iter().enumerate() {
         let started = Instant::now();
-        let (released, stop) = section(
+        let mut code = CodeSum::default();
+        let mut tree_code = DiagnosticCode::default();
+        let (released, stop) = section_recorded(
             port,
             &mut resident,
             &pairing,
@@ -227,13 +323,30 @@ pub fn run(port: &Reference, args: &[String]) -> Result<()> {
             index,
             options.release_cells,
             &mut keys,
+            tree_receipt.as_mut(),
             |role, class, native| {
+                let (sealed, tree) = scored_code(&native.compare.detail)?;
+                code.add(&sealed);
+                tree_code.add(tree.as_ref());
                 println!(
                     "observed section={index} role={role} class={class} delivered={} native={native:?}",
                     native.cells
                 );
+                Ok(())
             },
         )?;
+        let tree_exact = if tree_code.missing == 0 {
+            format!("[{},{}]", tree_code.code.lower, tree_code.code.upper)
+        } else {
+            format!("unavailable(missing={})", tree_code.missing)
+        };
+        println!(
+            "observed_code section={index} cells={} sealed=[{},{}] tree={} tree_exact={tree_exact}",
+            code.cells,
+            code.lower,
+            code.upper,
+            tree_code.bits(),
+        );
         println!(
             "observed_release section={index} classes={released:?} stop={stop} text={:?}",
             shown(&sections::pieces_of(&released))
@@ -269,7 +382,29 @@ mod tests {
         assert!(parse(&args(&["--population", "65536"])).is_err());
         assert!(parse(&args(&["--max-release-octets", "1"])).is_err());
         let valid = args(&["--population", "65536", "--max-release-octets", "1"]);
-        assert!(parse(&valid).is_ok());
+        assert_eq!(parse(&valid).unwrap().founding, TreeFounding::Residual);
+        let sibling = [
+            valid.clone(),
+            vec![
+                "--first-arrival-depth".into(),
+                "6".into(),
+                "--tree-receipt".into(),
+                "tree.txt".into(),
+            ],
+        ]
+        .concat();
+        let parsed = parse(&sibling).unwrap();
+        assert_eq!(parsed.founding, TreeFounding::FirstArrival { depth: 6 });
+        assert_eq!(parsed.tree_receipt.as_deref(), Some("tree.txt"));
+        let zero = [
+            valid.clone(),
+            vec!["--first-arrival-depth".into(), "0".into()],
+        ]
+        .concat();
+        assert_eq!(
+            parse(&zero).unwrap().founding,
+            TreeFounding::FirstArrival { depth: 0 }
+        );
         assert_eq!(
             parse(&valid).unwrap().precision,
             PrecisionPath::ObservedReceivingPublication

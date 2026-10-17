@@ -27,6 +27,7 @@
 use holonics::compression::keys::frames::{
     FrameFamily, FrameLocation, FrameReading, FrameRefusal, FrameTally,
 };
+use holonics::compression::landmark::context::TreeFounding;
 use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
 use holonics::geometry::{RatVec3, screw::ScrewGenerator};
 use holonics::hnn::field::{ContactDeclaration, CribDeclaration, ReceiverDeclaration};
@@ -167,7 +168,7 @@ fn receiver(ring: usize, aperture: usize) -> ReceiverDeclaration {
         ring,
         aperture,
         tolerance: rat(1, 16),
-        depth: 2,
+        founding: TreeFounding::FirstArrival { depth: 2 },
         prior: StopPrior::half(),
         mass: 1,
         base: BaseMeasure::Even,

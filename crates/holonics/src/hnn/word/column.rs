@@ -6,6 +6,8 @@
 //! additionally requires a propagated column defect certificate (owned by the paired read).
 
 use super::*;
+#[cfg(test)]
+use crate::compression::landmark::context::TreeFounding;
 
 #[derive(Debug)]
 pub(crate) struct ResponseColumn {
@@ -311,7 +313,7 @@ mod tests {
         d.loops.clear();
         d.alphabet = 2;
         d.receivers[0].ring = 1;
-        d.receivers[0].depth = 2;
+        d.receivers[0].founding = TreeFounding::FirstArrival { depth: 2 };
         d.crib.window = 2;
         d.lattice.clear();
         Field::declare(d.by_lattice_rule()).unwrap()
@@ -547,7 +549,7 @@ mod tests {
         let ratio = crate::hnn::pending::PendingRatio::produce(
             &current,
             &moment,
-            &crate::hnn::receiving::ActiveAddress::boundary(phases.depth()),
+            &crate::hnn::receiving::ActiveAddress::boundary(phases.founding().opening()),
             &phases,
             theta.commit(),
         )

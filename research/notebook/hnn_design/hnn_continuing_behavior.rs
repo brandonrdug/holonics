@@ -27,6 +27,7 @@
 //! Lessons 3/6/7/9 are consumers here: unrepaired owner refusal ends the whole run, deposition
 //! must be the native certified return, actual output decides behavior, and no budget is raised.
 
+use holonics::compression::landmark::context::TreeFounding;
 use std::io::{BufWriter, Write};
 use std::time::Instant;
 
@@ -132,7 +133,7 @@ fn declare() -> Result<(Field, ReceiverDeclaration), holonics::hnn::HnnError> {
         ring: 0,
         aperture: APERTURE,
         tolerance: rat(1, 16),
-        depth: 1,
+        founding: TreeFounding::FirstArrival { depth: 1 },
         prior: StopPrior::half(),
         mass: 1,
         base: BaseMeasure::Even,

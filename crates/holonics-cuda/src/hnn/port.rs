@@ -693,6 +693,9 @@ impl<'c> Mounted<'c> {
 }
 
 impl ExposedResident for Mounted<'_> {
+    fn address(&self) -> &ActiveAddress {
+        &self.address
+    }
     fn admitted(&self) -> &[ReceivingPhases] {
         &self.admitted
     }
@@ -1055,6 +1058,13 @@ impl<'c> Resident<'c> {
         constitution: Constitution,
         family: Option<Vec<ReceivingPhases>>,
     ) -> Result<Mounted<'c>, HnnError> {
+        if field.receivers().iter().any(|receiver| {
+            receiver.founding == holonics::compression::landmark::context::TreeFounding::Residual
+        }) {
+            return Err(HnnError::Realization {
+                what: "a residual-founding tree, which the kernels do not found",
+            });
+        }
         reject_navigator_material(&constitution)?;
         let parametric = field.holarchy(&constitution)?.parametric();
         if parametric != field.parametric() {

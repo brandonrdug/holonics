@@ -434,6 +434,40 @@
 //! paths grew one depth a recurrence, so its early cells read shallow and its late cells deep); its
 //! memory saving is had without changing the prior by the storage where paths part.
 //!
+//! ## Founding where the coarser reading is contradicted (residual founding)
+//!
+//! [definition; agent-inferred] The context tower restricts by dropping the deepest letter.
+//! A one-sided node leaves no residual for a finer level: every child routes a subset of the
+//! same digit. [proved-derived] For the masses `2^j n_b + 1`, the factor
+//! `(2^j i + 1)/(2^j i + 2)` grows with `i`, so `KT(m + m') ≥ KT(m) KT(m')` on
+//! one-symbol counts; consequently every finer subtree has `∏_b W_(s b) ≤ E_s`.
+//! The own face alone codes those arrivals at least as shortly as any finer subtree.
+//!
+//! [definition; agent-inferred] [`TreeFounding::Residual`] therefore founds one child exactly
+//! where a stopped node is contradicted (the other digit has been seen), and only if its address
+//! reaches the next letter. The child opens with this arrival's count and its depth's founding
+//! chart. A missing child stops at the deepest founded node, whose own face is read alone;
+//! above that stop the same mixture and `β' = β e/q'` step act, and at it β stays unchanged.
+//! The forced routing observation prefix is still founded as a chain. No pending arrival or
+//! second-arrival recurrence rule is retained. Refining observations are refused, typed.
+//!
+//! [`residual_bound`] bisects the downward-closed carrier caps, then descends to the largest
+//! depth admitted by the *same* full admission as a declared first-arrival tree, within the
+//! declared population: each deposit
+//! deepens a digit tree by at most one. Bound stops are counted. [`Landmarks::need`] is the
+//! deepest founded causal bottom plus the next letter, restricted by that bound and each
+//! branch's bundle width. The receiving register grows toward that need one tick at a time,
+//! keeps held letters, and never recovers a dropped one. Its contents are this receiver's
+//! standing, not a source tape.
+//!
+//! [proved-derived] `ConvergenceFounding.stopping_rule_normalized` and
+//! `prequential_code_complete` apply to any stopping rule decided by the past;
+//! `conv_mixture_over_trees` and `conv_kraft_and_dominance` supply the absent-child mixture;
+//! `conv_weight_step` and `conv_ratio_step` supply the stopped step (items 1–3).
+//! The residual instance (`residual_is_probability`), `one_sided_stop_dominates`,
+//! `residual_register_standing`, and the residual founding/depth bounds are named obligations
+//! in #62. The independent exact word-to-count reference tests the executed instance.
+//!
 //! [definition; agent-inferred] **The arena** (the layout the card ports, [`ArenaView`]). Nodes are
 //! numbered in founding order, `u32`; every per-node value is a flat vector indexed by the node:
 //! its depth word (its bottom depth, with its branch in the top bit), its two half-unit masses
@@ -640,6 +674,7 @@
 //! | the stop-weight mixture per digit tree: the mixture over (law, pruned tree), its prior complete, within `−log₂ π_k − log₂ prior_(w_k)(S)`; the joins telescope to the Bayesian mixture, the executed chart's drift once | `Compression/Landmark/Context/LocalWeighing.{stop_mixture_per_tree, static_mixture, forward_executed}` | [`StopMixture`], [`JoinTree`], [`FaceJoins`] |
 //! | an epoch's phases in cell order: each reads the standing after the earlier phases' deposits | `Compression/Landmark/Context/Tree.{landmark_step, treeWeight_arrive_off}` | [`Landmarks::window`], [`Window`] |
 //! | founding where paths converge (second-arrival founding, measured and retired): the stopped path normalized under any stopping rule decided before the digit (a complete code); the tree with absent children, its Kraft form and dominance; the stopped step (`β` still at the stop); the second arrival opening with the first count; the first-arrival tree its case | `Compression/Landmark/Context/ConvergenceFounding.{stopping_rule_normalized, prequential_code_complete, conv_mixture_over_trees, conv_kraft_and_dominance, conv_weight_step, conv_ratio_step, second_arrival_opens_with_the_first_count, convergence_step, convergence_is_probability, first_arrival_is_the_full_tree}` | retired (its realization is at commit `d137e8a6`; the development cells kept the first arrival) |
+//! | residual founding: causal stopped-path normalization, absent-child Kraft/dominance and stopped β step (residual instance and one-sided dominance owed in #62) | `Compression/Landmark/Context/ConvergenceFounding.{stopping_rule_normalized, prequential_code_complete, conv_mixture_over_trees, conv_kraft_and_dominance, conv_weight_step, conv_ratio_step}` (items 1–3) | [`TreeFounding::Residual`], [`residual_bound`], [`Landmarks::need`], `Law::apply_branch`, [`IdealLandmarks`] |
 //! | a landmark's storage has a capacity: the tree weighting over any node law whose state is a function of the arrivals reaching the node (its Kraft form, dominance, step and prequential code), the compacted tree for that law, and the capped register as an instance (positive, normalized, the carry lowering the register and keeping each reached symbol, KT below its ceiling, `c = ∞` KT) | `Compression/Landmark/Context/Tree.{NodeLaw, own_mixture_over_trees, own_kraft_and_dominance, own_weight_step₀, law_standing_is_routed, ktLaw_standing}`; `Compression/Landmark/Context/Compaction.{MassRouted, own_weight_prequential, compacted_node_law}`; `Compression/Landmark/Context/Capacity.{capLaw, cap_face_pos, cap_face_sum, cap_carry_laws, cap_carry_half_units, cap_run_total_le, cap_unbounded_is_kt, cap_below_ceiling_is_kt, capped_tree_laws}` | [`Capacity`], [`Capacity::carry`], [`LandmarkDeclaration::capacity`], `Law::apply_branch`, [`IdealLandmarks`] |
 //! | stored where paths part: a chain with its bottom is one node at the summed rung (`1 − ρ_top = 2^(−S)(1 − ρ_bottom)`, founded at `2^S − 1`), a chain to `D` one KT node, the split's two ratios, the landmark tree's face exactly, at most `2n − 1` nodes a tree | `Compression/Landmark/Context/Compaction.{chain_ratio, chain_ratio_dyadic, leaf_chain_is_one_node, chain_split, compacted_is_the_full_tree, compacted_node_bound}` | [`Landmarks`], [`LandmarkDeclaration::rung_sums`], the split ([`Beta::split`], `Law::part`, `Law::chain`), [`Landmarks::face_rule`], [`Landmarks::tree_sizes`], [`IdealLandmarks`] |
 //! | which merges and releases are future-sufficient: equal present faces do not merge; a coarser receiver is priced by its code-length pair within a margin | `Compression/Landmark/Context/Merge.{square_iff_no_separator, equal_present_faces_do_not_merge, coarsening_within_margin_iff}`; `Tree.{release_rule, budget_eviction_changes_face}` | the section above; the census `hnn_population f0-census` |
@@ -687,6 +722,8 @@ pub use sections::{Section, SectionChart};
 /// return, never a panic; a reader (the HNN, `hnn::HnnError::Context`) converts at its boundary.
 #[derive(Clone, Debug, Error, PartialEq, Eq)]
 pub enum ContextError {
+    #[error("{what}")]
+    Founding { what: &'static str },
     #[error("{what}: expected {expected}, found {found}")]
     Extent {
         what: &'static str,
@@ -1356,8 +1393,36 @@ fn base_sixteenths(base: BaseMeasure, root: Option<[u32; 2]>) -> [u64; 2] {
     }
 }
 
-/// [definition] **A landmark tree's declaration**: the exterior chart's `|A|`, the address depth
-/// `D` in bundles, the forced splits of the cell tree (context depths `d < forced` mix nothing,
+/// [definition; agent-inferred] **How the tree founds its nodes.**
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum TreeFounding {
+    /// Every arrival founds its path to the declared depth `D ≥ 0` (zero is root-only).
+    FirstArrival { depth: usize },
+    /// A node founds its next child only where its own reading is contradicted.
+    Residual,
+}
+
+impl TreeFounding {
+    /// The declared depth, or none for the residual tree.
+    pub fn declared(self) -> Option<usize> {
+        match self {
+            Self::FirstArrival { depth } => Some(depth),
+            Self::Residual => None,
+        }
+    }
+    /// The declaration's word: the depth, or zero for residual founding.
+    pub fn word(self) -> u64 {
+        self.declared().map_or(0, |depth| depth as u64)
+    }
+    /// The register's length before any cell: the depth, or one.
+    pub fn opening(self) -> usize {
+        self.declared().unwrap_or(1)
+    }
+}
+
+/// [definition] **A landmark tree's declaration**: the exterior chart's `|A|`, its founding rule
+/// (a fixed address depth `D` in bundles under first-arrival founding, or the carrier-and-passage
+/// bound under residual founding), the forced splits of the cell tree (context depths `d < forced` mix nothing,
 /// `λ_d = 0`), the declared population `n*` bounding the passage, the receiver's grain `L_R`, the
 /// declared letter family, the declared stop-weight law ([`StopPrior`], read at each node's
 /// depth in its branch's letters; the joins of an enlarged tree keep their own `β = 1`), and the
@@ -1368,7 +1433,7 @@ fn base_sixteenths(base: BaseMeasure, root: Option<[u32; 2]>) -> [u64; 2] {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LandmarkDeclaration {
     pub alphabet: usize,
-    pub depth: usize,
+    pub founding: TreeFounding,
     pub forced: usize,
     pub population: u64,
     pub grain: u64,
@@ -1380,24 +1445,43 @@ pub struct LandmarkDeclaration {
 }
 
 impl LandmarkDeclaration {
+    /// The cell branch's depth: the declaration, or the carrier-and-passage residual bound.
+    pub fn depth(&self) -> Result<usize, ContextError> {
+        match self.founding {
+            TreeFounding::FirstArrival { depth } => Ok(depth),
+            TreeFounding::Residual => residual_bound(self, 0, ObservationRole::Route),
+        }
+    }
+
+    fn at_depth(&self, depth: usize) -> Self {
+        let mut declaration = self.clone();
+        declaration.founding = TreeFounding::FirstArrival { depth };
+        declaration
+    }
+
     /// **The branches' depths in letters**: the cell tree's `D`, then, with features declared, the
     /// bundle tree's `D(1 + r)`.
     pub fn branch_depths(&self) -> Vec<usize> {
+        let depth = self.depth().expect("the tree's depth was admitted");
         if self.family.is_empty() {
-            vec![self.depth]
+            vec![depth]
         } else {
-            vec![self.depth, self.depth * (1 + self.family.slots())]
+            vec![depth, depth * (1 + self.family.slots())]
         }
     }
 
     /// **Each branch's letters of an address** (the tree's keys under their parents): the cells'
     /// codes, then, with features declared, the flattened bundles (module header, "branches").
     pub fn letters(&self, address: &[Letter]) -> Vec<Vec<u32>> {
-        self.branch_depths()
-            .iter()
-            .enumerate()
-            .map(|(branch, &depth)| {
-                let mut flat = Vec::with_capacity(depth);
+        let branches = if self.family.is_empty() { 1 } else { 2 };
+        (0..branches)
+            .map(|branch| {
+                let slots = if branch == 0 {
+                    1
+                } else {
+                    1 + self.family.slots()
+                };
+                let mut flat = Vec::with_capacity(address.len() * slots);
                 for &letter in address {
                     if branch == 0 {
                         flat.push(letter.code() as u32);
@@ -1446,8 +1530,14 @@ impl LandmarkDeclaration {
         &self,
         observation_bits: usize,
     ) -> Result<Vec<usize>, ContextError> {
+        let depth = match self.founding {
+            TreeFounding::FirstArrival { depth } => depth,
+            TreeFounding::Residual => {
+                residual_bound(self, observation_bits, ObservationRole::Route)?
+            }
+        };
         let cell_depth =
-            self.depth
+            depth
                 .checked_add(observation_bits)
                 .ok_or(ContextError::ExtentOverflow {
                     what: "cell-branch depth",
@@ -1455,8 +1545,7 @@ impl LandmarkDeclaration {
         if self.family.is_empty() {
             Ok(vec![cell_depth])
         } else {
-            let causal_bundle_depth = self
-                .depth
+            let causal_bundle_depth = depth
                 .checked_mul(1usize.checked_add(self.family.slots()).ok_or(
                     ContextError::ExtentOverflow {
                         what: "bundle slot count",
@@ -2107,7 +2196,7 @@ fn key(parent: u32, letter: u32) -> u64 {
 /// read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Stop {
-    /// The path's last node is a leaf at the branch's depth and reads its own KT face alone.
+    /// The path's last node reads its own face alone: a leaf at D, or the deepest residual node.
     Node,
     /// The depth below the path's last matched depth is unfounded and reads the prior `½`.
     Prior,
@@ -2158,7 +2247,7 @@ trait Topology {
     /// bottom (a one-depth chain compares nothing); the first letter that differs parts the path
     /// at the depth above it; a leaf at `D` stops the walk at its own face; a missing child stops
     /// it at the prior.
-    fn walk(&self, tree: usize, letters: &[u32]) -> Walk {
+    fn walk(&self, tree: usize, letters: &[u32], founding: TreeFounding, branch: &Branch) -> Walk {
         let mut nodes = Vec::new();
         let Some(mut node) = self.root(tree) else {
             return Walk {
@@ -2184,7 +2273,7 @@ trait Topology {
                     }
                 }
             }
-            if bottom == letters.len() {
+            if bottom == letters.len() || bottom == branch.depth {
                 return Walk {
                     nodes,
                     parting: None,
@@ -2200,7 +2289,11 @@ trait Topology {
                     return Walk {
                         nodes,
                         parting: None,
-                        stop: Stop::Prior,
+                        stop: if founding == TreeFounding::Residual && bottom >= branch.forced {
+                            Stop::Node
+                        } else {
+                            Stop::Prior
+                        },
                     };
                 }
             }
@@ -2386,6 +2479,7 @@ trait Standing: Topology {
     fn pass(&mut self);
     fn rebased(&mut self);
     fn released(&mut self);
+    fn bounded(&mut self);
 }
 
 /// The executed tree's own standing: the arena, each node's chart, each dyadic cell's join chart
@@ -2399,6 +2493,8 @@ struct Nodes {
     rebases: u64,
     releases: u64,
     passed: u64,
+    deepest: Vec<usize>,
+    bounded: u64,
 }
 
 impl Nodes {
@@ -2417,6 +2513,8 @@ impl Nodes {
             rebases: 0,
             releases: 0,
             passed: 0,
+            deepest: vec![0; law.branches.len()],
+            bounded: 0,
         }
     }
 }
@@ -2425,16 +2523,37 @@ impl Nodes {
 /// standing as a saved state carries it** ([`Landmarks::standing`]): the arena, each node's chart,
 /// each join's chart, and the rebases, releases and cells passed. Its law is the declared
 /// opening's, so the standing is placed back on it ([`Landmarks::with_standing`]).
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug)]
 pub struct TreeStanding {
+    residual: bool,
     nodes: Nodes,
     observation_bits: usize,
     observation_role: ObservationRole,
 }
 
+// Deepest is reconstructed from the arena and is deliberately absent from the standing text.
+impl PartialEq for TreeStanding {
+    fn eq(&self, other: &Self) -> bool {
+        self.residual == other.residual
+            && self.observation_bits == other.observation_bits
+            && self.observation_role == other.observation_role
+            && self.nodes.arena == other.nodes.arena
+            && self.nodes.charts == other.nodes.charts
+            && self.nodes.joins == other.nodes.joins
+            && self.nodes.rebases == other.nodes.rebases
+            && self.nodes.releases == other.nodes.releases
+            && self.nodes.passed == other.nodes.passed
+            && self.nodes.bounded == other.nodes.bounded
+    }
+}
+impl Eq for TreeStanding {}
+
 impl TreeStanding {
     /// **The standing as text**, every value exact:
     /// `tree R N L C J rebases releases passed [obs [forced]]` (roots, nodes, labels, children,
+    /// joins), unchanged for first-arrival founding. Residual founding writes `tree-residual`
+    /// and inserts `bounded` after `passed`; its deepest bottoms are recomputed, never written.
+    /// The remaining layout is unchanged (roots, nodes, labels, children,
     /// joins). The optional ninth value is the positive observation width; width zero keeps the
     /// causal header. A routing prefix forces all its letters and keeps the nine-value head; a
     /// refining suffix writes a tenth value, its forced letters, zero. The roots are on one line
@@ -2445,6 +2564,16 @@ impl TreeStanding {
     pub fn write(&self, s: &mut String) {
         let nodes = &self.nodes;
         let arena = &nodes.arena;
+        let keyword = if self.residual {
+            "tree-residual"
+        } else {
+            "tree"
+        };
+        let bounded = if self.residual {
+            format!(" {}", nodes.bounded)
+        } else {
+            String::new()
+        };
         let chart = |c: &Chart| {
             format!(
                 "{} {} {} {} {} {} {}",
@@ -2459,7 +2588,7 @@ impl TreeStanding {
         };
         if self.observation_bits == 0 {
             *s += &format!(
-                "tree {} {} {} {} {} {} {} {}\n",
+                "{keyword} {} {} {} {} {} {} {} {}{bounded}\n",
                 arena.roots.len(),
                 arena.depths.len(),
                 arena.letters.len(),
@@ -2471,7 +2600,7 @@ impl TreeStanding {
             );
         } else {
             *s += &format!(
-                "tree {} {} {} {} {} {} {} {} {}{}\n",
+                "{keyword} {} {} {} {} {} {} {} {}{bounded} {}{}\n",
                 arena.roots.len(),
                 arena.depths.len(),
                 arena.letters.len(),
@@ -2547,10 +2676,20 @@ impl TreeStanding {
                 excess: number(6)?,
             })
         }
-        let head: Vec<u64> = words(
-            lines.next().and_then(|line| line.strip_prefix("tree ")),
+        let line = lines.next().ok_or("the tree's head")?;
+        let residual = line.starts_with("tree-residual ");
+        let mut head: Vec<u64> = words(
+            line.strip_prefix(if residual { "tree-residual " } else { "tree " }),
             "the tree's head",
         )?;
+        let bounded = if residual {
+            if !(9..=10).contains(&head.len()) {
+                return Err("the tree's head");
+            }
+            head.remove(8)
+        } else {
+            0
+        };
         let observation_role = match head.len() {
             8 | 9 => ObservationRole::Route,
             10 if head[8] > 0 && head[9] == 0 => ObservationRole::Refine,
@@ -2627,6 +2766,7 @@ impl TreeStanding {
             })
             .collect::<Result<Vec<Chart>, _>>()?;
         Ok(Self {
+            residual,
             nodes: Nodes {
                 arena,
                 charts,
@@ -2634,6 +2774,8 @@ impl TreeStanding {
                 rebases,
                 releases,
                 passed,
+                deepest: Vec::new(),
+                bounded,
             },
             observation_bits,
             observation_role,
@@ -2707,6 +2849,7 @@ impl Standing for Nodes {
     }
 
     fn found(&mut self, node: Founded) -> u32 {
+        self.deepest[node.branch] = self.deepest[node.branch].max(node.bottom);
         let founded = self
             .arena
             .push(node.branch, node.bottom, node.halves, node.end);
@@ -2736,6 +2879,9 @@ impl Standing for Nodes {
 
     fn released(&mut self) {
         self.releases += 1;
+    }
+    fn bounded(&mut self) {
+        self.bounded += 1;
     }
 }
 
@@ -2927,6 +3073,7 @@ impl Standing for Working<'_> {
     fn rebased(&mut self) {}
 
     fn released(&mut self) {}
+    fn bounded(&mut self) {}
 }
 
 fn check(
@@ -2934,10 +3081,19 @@ fn check(
     address: &[Letter],
     class: usize,
 ) -> Result<(), ContextError> {
-    if address.len() != declaration.depth {
+    if let Some(depth) = declaration.founding.declared() {
+        if address.len() != depth {
+            return Err(shape(
+                "an address of the declared depth",
+                depth,
+                address.len(),
+            ));
+        }
+    }
+    if declaration.founding == TreeFounding::Residual && address.len() < declaration.forced {
         return Err(shape(
-            "an address of the declared depth",
-            declaration.depth,
+            "an address reaching the forced causal depth",
+            declaration.forced,
             address.len(),
         ));
     }
@@ -3008,12 +3164,14 @@ fn check_declaration(declaration: &LandmarkDeclaration) -> Result<(), ContextErr
             declaration.mass as usize,
         ));
     }
-    if declaration.forced > declaration.depth {
-        return Err(shape(
-            "forced splits within the address depth",
-            declaration.depth,
-            declaration.forced,
-        ));
+    if let Some(depth) = declaration.founding.declared() {
+        if declaration.forced > depth {
+            return Err(shape(
+                "forced splits within the address depth",
+                depth,
+                declaration.forced,
+            ));
+        }
     }
     let largest = declaration
         .family
@@ -3256,14 +3414,18 @@ struct Branch {
     forced: usize,
 }
 
-/// The branches of a tree whose addresses carry `bits` observation letters in `role`, refused
-/// where a branch's forced depths pass its depth (the executed tree's and the ideal tree's one
-/// law).
-fn observed_branches(
+/// Branch shapes before their forced-depth admission. The carrier caps depend only on their
+/// depths; `forced <= depth` is a lower threshold and is not part of that downward-closed search.
+fn branch_shapes(
     declaration: &LandmarkDeclaration,
     bits: usize,
     role: ObservationRole,
 ) -> Result<Vec<Branch>, ContextError> {
+    if declaration.founding == TreeFounding::Residual && role == ObservationRole::Refine {
+        return Err(ContextError::Founding {
+            what: "a residual tree reads no refining observation letters",
+        });
+    }
     declaration
         .branch_depths_with_observation(bits)?
         .into_iter()
@@ -3274,16 +3436,134 @@ fn observed_branches(
                     what: "observed forced depth",
                 },
             )?;
-            if forced > depth {
-                return Err(shape(
-                    "forced splits within the observed branch depth",
-                    depth,
-                    forced,
-                ));
-            }
             Ok(Branch { depth, forced })
         })
         .collect()
+}
+
+/// The branches of the executed and ideal laws, with their forced-depth admission unchanged.
+fn observed_branches(
+    declaration: &LandmarkDeclaration,
+    bits: usize,
+    role: ObservationRole,
+) -> Result<Vec<Branch>, ContextError> {
+    let branches = branch_shapes(declaration, bits, role)?;
+    for branch in &branches {
+        if branch.forced > branch.depth {
+            return Err(shape(
+                "forced splits within the observed branch depth",
+                branch.depth,
+                branch.forced,
+            ));
+        }
+    }
+    Ok(branches)
+}
+
+/// The downward-closed admission: the operand caps and each branch's depth word.
+fn widths_fit(
+    declaration: &LandmarkDeclaration,
+    widths: &Widths,
+    branches: &[Branch],
+) -> Result<(), ContextError> {
+    if !(2..=63).contains(&widths.carrier)
+        || widths.face > 62
+        || widths.certificate > 126
+        || !widths.admitted(declaration.population)
+    {
+        return Err(shape(
+            "derived widths whose operands fit u128",
+            u128::BITS as usize,
+            usize::try_from(widths.operand_bits(declaration.population)).unwrap_or(usize::MAX),
+        ));
+    }
+    if let Some(branch) = branches
+        .iter()
+        .find(|branch| branch.depth >= BRANCH_BIT as usize)
+    {
+        return Err(shape(
+            "a tree branch's depth word",
+            BRANCH_BIT as usize - 1,
+            branch.depth,
+        ));
+    }
+    Ok(())
+}
+
+/// The whole carrier admission, including the base's per-depth stop-prior rung check.
+fn widths_admit(
+    declaration: &LandmarkDeclaration,
+    widths: &Widths,
+    branches: &[Branch],
+    observation_bits: usize,
+    role: ObservationRole,
+) -> Result<(), ContextError> {
+    widths_fit(declaration, widths, branches)?;
+    let widest = branches
+        .iter()
+        .flat_map(|branch| 0..branch.depth)
+        .map(|at| {
+            declaration
+                .prior
+                .rung(role.prior_depth(observation_bits, at))
+        })
+        .max()
+        .unwrap_or(0);
+    if u64::from(widest) > widths.carrier {
+        return Err(shape(
+            "a stop prior whose founding ratio 2^j − 1 fits the carrier's W bits",
+            widths.carrier as usize,
+            widest as usize,
+        ));
+    }
+    Ok(())
+}
+
+/// [proved-derived; agent-inferred] **The residual tree's depth bound in cells.**
+/// The least of the declared population and the greatest depth admitted by the same carriers.
+pub fn residual_bound(
+    declaration: &LandmarkDeclaration,
+    observation_bits: usize,
+    role: ObservationRole,
+) -> Result<usize, ContextError> {
+    check_declaration(declaration)?;
+    if role == ObservationRole::Refine {
+        return Err(ContextError::Founding {
+            what: "a residual tree reads no refining observation letters",
+        });
+    }
+    let fit = |depth| {
+        let declared = declaration.at_depth(depth);
+        let branches = branch_shapes(&declared, observation_bits, role)?;
+        let path_depth = declared.path_depth_with_observation(observation_bits)?;
+        let widths = Widths::at_depth(&declared, path_depth, None);
+        widths_fit(&declared, &widths, &branches)
+    };
+    let admit = |depth| {
+        let declared = declaration.at_depth(depth);
+        let branches = observed_branches(&declared, observation_bits, role)?;
+        let path_depth = declared.path_depth_with_observation(observation_bits)?;
+        let widths = Widths::at_depth(&declared, path_depth, None);
+        widths_admit(&declared, &widths, &branches, observation_bits, role)
+    };
+    fit(1)?;
+    let mut lo = 1usize;
+    let mut hi = usize::try_from(declaration.population).unwrap_or(usize::MAX);
+    while lo < hi {
+        let mid = lo + (hi - lo).div_ceil(2);
+        if fit(mid).is_ok() {
+            lo = mid;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    for depth in (1..=lo).rev() {
+        if admit(depth).is_ok() {
+            return Ok(depth);
+        }
+    }
+    // Preserve the full admission's own error at one when no depth is admitted.
+    admit(1).map(|()| 1)
 }
 
 /// Each branch's summed rungs from the root, `Σ_(i<d, i ≥ forced) j_(prior depth of i)`.
@@ -3721,7 +4001,12 @@ impl Law {
             nodes: path,
             parting,
             stop,
-        } = nodes.walk(tree, letters);
+        } = nodes.walk(
+            tree,
+            letters,
+            self.declaration.founding,
+            &self.branches[branch],
+        );
         let mut bottoms: Vec<usize> = path.iter().map(|&node| nodes.bottom(node)).collect();
         let parting = parting.map(|depth| {
             let last = path.len() - 1;
@@ -3972,7 +4257,7 @@ impl Law {
         nodes: &mut impl Standing,
         letters: &[u32],
         read: LatticeRead,
-        run: Option<u32>,
+        run: Option<(u32, usize)>,
     ) -> u128 {
         let face = self.widths.face;
         let forced = self.branches[read.branch].forced;
@@ -4042,7 +4327,8 @@ impl Law {
             parting,
             ..
         } = read;
-        let depth = letters.len();
+        let residual = self.declaration.founding == TreeFounding::Residual;
+        let depth = if residual { forced } else { letters.len() };
         if let Some(parting) = parting {
             // The parting chain splits: its upper part is founded above its lower part.
             let chain = path.pop().expect("a parting chain");
@@ -4081,12 +4367,34 @@ impl Law {
                 branch,
                 bottom: depth,
                 halves: [1, 1],
-                end: run.expect("an arrival's label run"),
+                end: {
+                    let (end, hi) = run.expect("an arrival's label run");
+                    end - u32::try_from(hi - depth).expect("a depth")
+                },
                 chart: self.founding[depth],
             });
             let parent = path.last().map(|&parent| (parent, letters[leaf_top - 1]));
             nodes.link(tree, parent, leaf);
             path.push(leaf);
+        } else if residual {
+            let parent = *path.last().expect("a node stop");
+            let bottom = nodes.bottom(parent);
+            if nodes.halves(parent)[1 - symbol] > 1 {
+                if bottom == self.branches[branch].depth {
+                    nodes.bounded();
+                } else if letters.len() > bottom {
+                    let (end, hi) = run.expect("a residual child's label run");
+                    let child = nodes.found(Founded {
+                        branch,
+                        bottom: bottom + 1,
+                        halves: [1, 1],
+                        end: end - u32::try_from(hi - bottom - 1).expect("a depth"),
+                        chart: self.founding[bottom + 1],
+                    });
+                    nodes.link(tree, Some((parent, letters[bottom])), child);
+                    path.push(child);
+                }
+            }
         }
         for &node in &path {
             if nodes.bottom(node) >= forced {
@@ -4115,6 +4423,34 @@ impl Law {
         self.apply_flat(nodes, &letters, digits, admitted)
     }
 
+    /// The label interval this read founds, decided before the deposit.
+    fn founding_range(
+        &self,
+        nodes: &impl Topology,
+        letters: &[u32],
+        read: &LatticeRead,
+    ) -> Option<(usize, usize)> {
+        if read.stop == Stop::Prior {
+            let bottom = if self.declaration.founding == TreeFounding::Residual {
+                self.branches[read.branch].forced
+            } else {
+                letters.len()
+            };
+            return Some((read.leaf_top(), bottom));
+        }
+        if self.declaration.founding == TreeFounding::Residual {
+            let node = *read.nodes.last()?;
+            let bottom = nodes.bottom(node);
+            if nodes.halves(node)[1 - read.symbol] > 1
+                && letters.len() > bottom
+                && bottom < self.branches[read.branch].depth
+            {
+                return Some((bottom, bottom + 1));
+            }
+        }
+        None
+    }
+
     fn apply_flat(
         &self,
         nodes: &mut impl Standing,
@@ -4130,15 +4466,17 @@ impl Law {
         let founding: usize = letters.iter().map(|l| l.len() + 1).sum();
         let held: usize = letters.iter().map(Vec::len).sum();
         nodes.founded_within(digits.len() * founding, held)?;
-        let runs: Vec<Option<u32>> = (0..self.branches.len())
+        let runs: Vec<Option<(u32, usize)>> = (0..self.branches.len())
             .map(|branch| {
-                let top = digits
+                let ranges = digits
                     .iter()
-                    .map(|digit| &digit.reads[branch])
-                    .filter(|read| read.stop == Stop::Prior)
-                    .map(LatticeRead::leaf_top)
-                    .min()?;
-                Some(nodes.hold(&letters[branch][top..]))
+                    .filter_map(|digit| {
+                        self.founding_range(nodes, &letters[branch], &digit.reads[branch])
+                    })
+                    .collect::<Vec<_>>();
+                let lo = ranges.iter().map(|&(lo, _)| lo).min()?;
+                let hi = ranges.iter().map(|&(_, hi)| hi).max()?;
+                Some((nodes.hold(&letters[branch][lo..hi]), hi))
             })
             .collect();
         let face = self.widths.face;
@@ -4201,6 +4539,7 @@ impl Landmarks {
     /// mixing depth past the carrier `W` (its founding ratio `2^j − 1` would not be carried exactly).
     pub fn new(declaration: LandmarkDeclaration) -> Result<Self, ContextError> {
         check_declaration(&declaration)?;
+        declaration.depth()?;
         let widths = Widths::derived(&declaration);
         Self::with_widths(declaration, widths)
     }
@@ -4224,6 +4563,11 @@ impl Landmarks {
         observation_bits: usize,
         role: ObservationRole,
     ) -> Result<Self, ContextError> {
+        if declaration.founding == TreeFounding::Residual && role == ObservationRole::Refine {
+            return Err(ContextError::Founding {
+                what: "a residual tree reads no refining observation letters",
+            });
+        }
         if observation_bits == 0 {
             return Err(ContextError::Extent {
                 what: "an observed tree's binary letters",
@@ -4245,6 +4589,7 @@ impl Landmarks {
         carrier: u64,
     ) -> Result<Self, ContextError> {
         check_declaration(&declaration)?;
+        declaration.depth()?;
         let widths = Widths::with_carrier(&declaration, carrier);
         Self::with_widths(declaration, widths)
     }
@@ -4267,47 +4612,14 @@ impl Landmarks {
         observation_role: ObservationRole,
         path_depth: u64,
     ) -> Result<Self, ContextError> {
-        let operands = widths.operand_bits(declaration.population);
-        if !(2..=63).contains(&widths.carrier)
-            || widths.face > 62
-            || widths.certificate > 126
-            || !widths.admitted(declaration.population)
-        {
-            return Err(shape(
-                "derived widths whose operands fit u128",
-                u128::BITS as usize,
-                usize::try_from(operands).unwrap_or(usize::MAX),
-            ));
-        }
-        // The mixing depths' founding ratios are stepped on the carrier: each within `W` bits.
         let branches = observed_branches(&declaration, observation_bits, observation_role)?;
-        if let Some(branch) = branches
-            .iter()
-            .find(|branch| branch.depth >= BRANCH_BIT as usize)
-        {
-            return Err(ContextError::Extent {
-                what: "a tree branch's depth word",
-                expected: BRANCH_BIT as usize - 1,
-                found: branch.depth,
-            });
-        }
-        let widest = branches
-            .iter()
-            .flat_map(|branch| 0..branch.depth)
-            .map(|at| {
-                declaration
-                    .prior
-                    .rung(observation_role.prior_depth(observation_bits, at))
-            })
-            .max()
-            .unwrap_or(0);
-        if u64::from(widest) > widths.carrier {
-            return Err(shape(
-                "a stop prior whose founding ratio 2^j − 1 fits the carrier's W bits",
-                widths.carrier as usize,
-                widest as usize,
-            ));
-        }
+        widths_admit(
+            &declaration,
+            &widths,
+            &branches,
+            observation_bits,
+            observation_role,
+        )?;
         let law = Law::new(
             declaration,
             widths,
@@ -4335,6 +4647,7 @@ impl Landmarks {
     /// declared opening.
     pub fn standing(&self) -> TreeStanding {
         TreeStanding {
+            residual: self.law.declaration.founding == TreeFounding::Residual,
             nodes: self.nodes.clone(),
             observation_bits: self.law.observation_bits,
             observation_role: self.law.observation_role,
@@ -4345,6 +4658,11 @@ impl Landmarks {
     /// this law's shape (its trees and joins), or a root, a child, a node's chart or a label end
     /// lies outside the arena.
     pub fn with_standing(&self, standing: &TreeStanding) -> Result<Self, ContextError> {
+        if standing.residual != (self.law.declaration.founding == TreeFounding::Residual) {
+            return Err(ContextError::Founding {
+                what: "a saved tree of the law's founding",
+            });
+        }
         if standing.observation_bits != self.law.observation_bits {
             return Err(shape(
                 "a saved tree's observation-prefix width against its law",
@@ -4404,8 +4722,22 @@ impl Landmarks {
                 held,
             ));
         }
+        let mut nodes = nodes.clone();
+        nodes.deepest = vec![0; self.law.branches.len()];
+        for &word in &nodes.arena.depths {
+            let branch = usize::from(word & BRANCH_BIT != 0);
+            let bottom = (word & !BRANCH_BIT) as usize;
+            if branch >= nodes.deepest.len() || bottom > self.law.branches[branch].depth {
+                return Err(shape(
+                    "a saved tree's nodes within its branch bounds",
+                    self.bound(),
+                    bottom,
+                ));
+            }
+            nodes.deepest[branch] = nodes.deepest[branch].max(bottom);
+        }
         Ok(Self {
-            nodes: nodes.clone(),
+            nodes,
             law: self.law.clone(),
         })
     }
@@ -4513,6 +4845,47 @@ impl Landmarks {
     /// The stored nodes (stored where paths part: each a chain).
     pub fn nodes(&self) -> usize {
         self.nodes.len()
+    }
+
+    /// The cell branch's depth bound, below any routing observation letters.
+    pub fn bound(&self) -> usize {
+        self.law.branches[0].depth - self.law.observation_bits
+    }
+
+    /// The deepest founded bottom per branch, below routing observation letters.
+    pub fn deepest(&self) -> Vec<usize> {
+        self.nodes
+            .deepest
+            .iter()
+            .map(|&bottom| bottom.saturating_sub(self.law.observation_bits))
+            .collect()
+    }
+
+    /// The causal address the tree can read, including the letter that can found its next child.
+    pub fn need(&self) -> usize {
+        if let Some(depth) = self.law.declaration.founding.declared() {
+            return depth;
+        }
+        self.deepest()
+            .iter()
+            .enumerate()
+            .map(|(branch, &bottom)| {
+                let k = if branch == 0 {
+                    1
+                } else {
+                    1 + self.law.declaration.family.slots()
+                };
+                (bottom + 1).div_ceil(k)
+            })
+            .max()
+            .unwrap_or(1)
+            .max(1)
+            .min(self.bound())
+    }
+
+    /// Contradicted stops at the carrier-and-passage bound, with or without a next address letter.
+    pub fn bounded(&self) -> u64 {
+        self.nodes.bounded
     }
 
     /// The cells passed (deposited).
@@ -4962,39 +5335,44 @@ impl Landmarks {
         class: usize,
     ) -> Result<(Vec<u32>, Vec<usize>), ContextError> {
         self.check_causal_address(address, class)?;
-        let (mut nodes, mut dyadic) = (Vec::new(), Vec::new());
-        for digit in self.law.reads(&self.nodes, address, class) {
-            dyadic.push(digit.dyadic);
-            for read in digit.reads {
-                nodes.extend(read.nodes);
-            }
-        }
-        nodes.sort_unstable();
-        nodes.dedup();
-        dyadic.sort_unstable();
-        dyadic.dedup();
-        Ok((nodes, dyadic))
+        let letters = self.law.flatten(address);
+        Ok(self.touched_flat(&letters, class))
     }
 
-    /// The nodes and dyadic cells read by one observation-conditioned deposit.
+    /// The nodes and dyadic cells read or founded by an observation-conditioned deposit.
     pub fn touched_observed(
         &self,
         address: &ObservedAddress,
         class: usize,
     ) -> Result<(Vec<u32>, Vec<usize>), ContextError> {
         let letters = self.checked_observed_letters(address, class)?;
+        Ok(self.touched_flat(&letters, class))
+    }
+
+    fn touched_flat(&self, letters: &[Vec<u32>], class: usize) -> (Vec<u32>, Vec<usize>) {
         let (mut nodes, mut dyadic) = (Vec::new(), Vec::new());
-        for digit in self.law.reads_flat(&self.nodes, &letters, class) {
+        let mut next = self.nodes.len() as u32;
+        for digit in self.law.reads_flat(&self.nodes, letters, class) {
             dyadic.push(digit.dyadic);
             for read in digit.reads {
+                let founded = usize::from(read.parting.is_some())
+                    + usize::from(
+                        self.law
+                            .founding_range(&self.nodes, &letters[read.branch], &read)
+                            .is_some(),
+                    );
                 nodes.extend(read.nodes);
+                for _ in 0..founded {
+                    nodes.push(next);
+                    next += 1;
+                }
             }
         }
         nodes.sort_unstable();
         nodes.dedup();
         dyadic.sort_unstable();
         dyadic.dedup();
-        Ok((nodes, dyadic))
+        (nodes, dyadic)
     }
 
     /// **The arena as flat words** (module header, "The arena"; the layout the card ports): the
@@ -5560,7 +5938,12 @@ impl IdealLandmarks {
             nodes,
             parting,
             stop,
-        } = self.arena.walk(tree, letters);
+        } = self.arena.walk(
+            tree,
+            letters,
+            self.declaration.founding,
+            &self.branches[branch],
+        );
         let mut bottoms: Vec<usize> = nodes.iter().map(|&n| self.arena.bottom(n)).collect();
         let parting = parting.map(|depth| {
             let last = nodes.len() - 1;
@@ -5727,15 +6110,37 @@ impl IdealLandmarks {
         let face = digits.iter().map(|digit| digit.face.clone()).product();
         let cells = 1usize << self.odometer.digits;
         // The storage where paths part: each branch's label run, held once and shared by the leaves it founds.
-        let runs: Vec<Option<u32>> = (0..self.branches.len())
+        let runs: Vec<Option<(u32, usize)>> = (0..self.branches.len())
             .map(|branch| {
-                let top = digits
+                let ranges = digits
                     .iter()
-                    .map(|digit| &digit.reads[branch])
-                    .filter(|read| read.stop == Stop::Prior)
-                    .map(|read| read.bottoms.last().map_or(0, |bottom| bottom + 1))
-                    .min()?;
-                Some(self.arena.hold(&letters[branch][top..]))
+                    .filter_map(|digit| {
+                        let read = &digit.reads[branch];
+                        if read.stop == Stop::Prior {
+                            let lo = read.bottoms.last().map_or(0, |bottom| bottom + 1);
+                            let hi = if self.declaration.founding == TreeFounding::Residual {
+                                self.branches[branch].forced
+                            } else {
+                                letters[branch].len()
+                            };
+                            return Some((lo, hi));
+                        }
+                        if self.declaration.founding == TreeFounding::Residual {
+                            let node = *read.nodes.last()?;
+                            let bottom = self.arena.bottom(node);
+                            if self.arena.halves(node)[1 - digit.symbol] > 1
+                                && letters[branch].len() > bottom
+                                && bottom < self.branches[branch].depth
+                            {
+                                return Some((bottom, bottom + 1));
+                            }
+                        }
+                        None
+                    })
+                    .collect::<Vec<_>>();
+                let lo = ranges.iter().map(|&(lo, _)| lo).min()?;
+                let hi = ranges.iter().map(|&(_, hi)| hi).max()?;
+                Some((self.arena.hold(&letters[branch][lo..hi]), hi))
             })
             .collect();
         for digit in digits {
@@ -5758,7 +6163,7 @@ impl IdealLandmarks {
         &mut self,
         read: IdealRead,
         letters: &[Vec<u32>],
-        runs: &[Option<u32>],
+        runs: &[Option<(u32, usize)>],
         dyadic: usize,
         symbol: usize,
         cells: usize,
@@ -5791,7 +6196,8 @@ impl IdealLandmarks {
             ..
         } = read;
         let letters = &letters[branch];
-        let depth = letters.len();
+        let residual = self.declaration.founding == TreeFounding::Residual;
+        let depth = if residual { forced } else { letters.len() };
         let tree = branch * cells + dyadic;
         if let Some((at, _, lower)) = parting {
             let chain = nodes.pop().expect("a parting chain");
@@ -5817,7 +6223,8 @@ impl IdealLandmarks {
         }
         if stop == Stop::Prior {
             let leaf_top = nodes.last().map_or(0, |&p| self.arena.bottom(p) + 1);
-            let run = runs[branch].expect("an arrival's label run");
+            let (end, hi) = runs[branch].expect("an arrival's label run");
+            let run = end - u32::try_from(hi - depth).expect("a depth");
             let leaf = self.arena.push(branch, depth, [1, 1], run);
             let founding = self.declaration.prior.founding(
                 self.observation_role
@@ -5827,6 +6234,25 @@ impl IdealLandmarks {
             let parent = nodes.last().map(|&p| (p, letters[leaf_top - 1]));
             self.arena.link(tree, parent, leaf);
             nodes.push(leaf);
+        } else if residual {
+            let parent = *nodes.last().expect("a node stop");
+            let bottom = self.arena.bottom(parent);
+            if self.arena.halves(parent)[1 - symbol] > 1
+                && letters.len() > bottom
+                && bottom < self.branches[branch].depth
+            {
+                let (end, hi) = runs[branch].expect("a residual child's label run");
+                let end = end - u32::try_from(hi - bottom - 1).expect("a depth");
+                let child = self.arena.push(branch, bottom + 1, [1, 1], end);
+                let founding = self.declaration.prior.founding(
+                    self.observation_role
+                        .prior_depth(self.observation_bits, bottom + 1),
+                );
+                self.beta.push(Rat::from_integer(BigInt::from(founding)));
+                self.arena
+                    .link(tree, Some((parent, letters[bottom])), child);
+                nodes.push(child);
+            }
         }
         let ceiling = self.declaration.capacity.ceiling_halves();
         let unit = 1u32 << self.declaration.mass;

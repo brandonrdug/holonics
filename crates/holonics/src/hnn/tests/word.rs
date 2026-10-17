@@ -134,7 +134,11 @@ fn the_initial_constitution_opens_an_empty_word() {
     // of this moment is zero.
     let phases = phases.unwrap();
     let tree = phases
-        .tree_faces(&medium, &ActiveAddress::boundary(phases.depth()), &[])
+        .tree_faces(
+            &medium,
+            &ActiveAddress::boundary(phases.founding().opening()),
+            &[],
+        )
         .unwrap();
     let mut word = Word::open(field, &medium, &current, &moment).unwrap();
     assert_eq!(word.power().unwrap(), Rat::zero());

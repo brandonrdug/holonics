@@ -2,6 +2,7 @@
 //! section, the partition law, the receiving bank's placement and its locks, and the release of a
 //! located pair on equal material.
 
+use crate::compression::landmark::context::TreeFounding;
 use num_bigint::BigInt;
 use num_traits::{One, Signed, Zero};
 
@@ -251,7 +252,7 @@ pub(super) fn joint() -> Field {
                 ring: 0,
                 aperture: 3,
                 tolerance: rat(1, 16),
-                depth: 1,
+                founding: TreeFounding::FirstArrival { depth: 1 },
                 prior: crate::compression::landmark::context::StopPrior::half(),
                 mass: 1,
                 base: crate::compression::landmark::context::BaseMeasure::Even,
@@ -1380,7 +1381,7 @@ fn sixty_field() -> Field {
                 ring: 0,
                 aperture: 3,
                 tolerance: rat(1, 16),
-                depth: 1,
+                founding: TreeFounding::FirstArrival { depth: 1 },
                 prior: crate::compression::landmark::context::StopPrior::half(),
                 mass: 1,
                 base: crate::compression::landmark::context::BaseMeasure::Even,
@@ -1643,7 +1644,7 @@ fn the_release_reads_a_located_map_that_fixes_its_antecedent_at_seed_42() {
 
 mod physical_repair {
     use super::super::support::{contact, ring};
-    use crate::compression::landmark::context::{BaseMeasure, StopPrior};
+    use crate::compression::landmark::context::{BaseMeasure, StopPrior, TreeFounding};
     use crate::hnn::constitution::{CAMPAIGN_ONE_BUDGET, Constitution};
     use crate::hnn::encoding::Encoded;
     use crate::hnn::field::{
@@ -1667,7 +1668,7 @@ mod physical_repair {
             ring: 0,
             aperture,
             tolerance: rat(1, 16),
-            depth: 1,
+            founding: TreeFounding::FirstArrival { depth: 1 },
             prior: StopPrior::half(),
             mass: 1,
             base: BaseMeasure::Even,

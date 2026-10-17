@@ -1,6 +1,7 @@
 //! Shared host/CUDA MNIST observed runner. This is an exterior example boundary: its IDX and
 //! label codec is authored, and no spatial invariance or learned-image claim follows from it.
 
+use holonics::compression::landmark::context::TreeFounding;
 use std::{error::Error, time::Instant};
 
 use holonics::geometry::spatial::idx::{Images, Labels};
@@ -116,7 +117,7 @@ fn field(
     periods: [u64; 3],
     offsets: Vec<usize>,
     exponent: i64,
-    depth: usize,
+    founding: TreeFounding,
     sources: &[usize],
     population: u64,
 ) -> Result<Field> {
@@ -168,7 +169,7 @@ fn field(
     declared.offsets = offsets;
     declared.receivers[0].ring = 2;
     declared.receivers[0].aperture = 1;
-    declared.receivers[0].depth = depth;
+    declared.receivers[0].founding = founding;
     declared.receivers[0].tolerance = rat(1, 16);
     declared.lattice.clear();
     Ok(Field::declare(declared.by_lattice_rule())?)
@@ -1248,6 +1249,8 @@ where
     Mount: Fn(&Field, &Current, Constitution) -> std::result::Result<P::Resident, HnnError>,
 {
     let mut arrival_context = false;
+    let mut depth_override = None;
+    let mut residual = false;
     let mut chart = InputChart::Serial;
     let mut mode_view_spec: Option<String> = None;
     let mut explore_mode_view_spec: Option<String> = None;
@@ -1267,6 +1270,26 @@ where
     let mut arg_at = 0;
     while let Some(option) = args.get(arg_at).map(String::as_str) {
         match option {
+            "--depth" => {
+                depth_override = Some(
+                    args.get(arg_at + 1)
+                        .ok_or("--depth requires a positive depth")?
+                        .parse::<usize>()?,
+                );
+                arg_at += 2;
+            }
+            "--founding" => {
+                let name = args
+                    .get(arg_at + 1)
+                    .ok_or("--founding requires `residual`")?;
+                residual = match name.as_str() {
+                    "residual" => true,
+                    other => {
+                        return Err(format!("unknown founding {other:?}; choose `residual`").into());
+                    }
+                };
+                arg_at += 2;
+            }
             "--arrival-context" => {
                 arrival_context = true;
                 arg_at += 1;
@@ -1407,7 +1430,7 @@ where
     if arrival_context && run_fixed_state_probe {
         return Err("--fixed-state-probe does not yet support --arrival-context".into());
     }
-    let dir = args.first().ok_or("usage: mnist_observed [--arrival-context] [--mode-view SOURCE:PERIOD[,SOURCE:PERIOD] | --explore-mode-view SOURCE:PERIOD[,SOURCE:PERIOD]] [--profile-proposals] [--same-full-state-view-probe] [--post-deposit-replay] [--fixed-state-probe] [--verbose-faces] [--verbose-priors] [--checkpoint-out PATH] [--checkpoint-every N --checkpoint-prefix PREFIX] [--chart serial|placed] [--release-keys PATH] [--checkpoint-in PATH [--checkpoint-layout-migration]] [--observation maximum-set|section] DATA_DIR [TRAIN=60000] [TEST=10000] [PERIODS] [OFFSETS] [EXPONENT=2] [DEPTH=6]")?;
+    let dir = args.first().ok_or("usage: mnist_observed [--arrival-context] [--mode-view SOURCE:PERIOD[,SOURCE:PERIOD] | --explore-mode-view SOURCE:PERIOD[,SOURCE:PERIOD]] [--profile-proposals] [--same-full-state-view-probe] [--post-deposit-replay] [--fixed-state-probe] [--verbose-faces] [--verbose-priors] [--checkpoint-out PATH] [--checkpoint-every N --checkpoint-prefix PREFIX] [--chart serial|placed] [--release-keys PATH] [--checkpoint-in PATH [--checkpoint-layout-migration]] [--observation maximum-set|section] [--depth D | --founding residual] DATA_DIR [TRAIN=60000] [TEST=10000] [PERIODS] [OFFSETS] [EXPONENT=2] [DEPTH=6]")?;
     let mut exterior_cost = cost::CostLedger::default();
     let setup_owner_before = holonics::hnn::word::work::read();
     let train_count = args
@@ -1490,11 +1513,17 @@ where
     let exponent = args.get(5).map(|x| x.parse()).transpose()?.unwrap_or(2i64);
     // Serial passage has 4704 digits; placed x/y passage has 1568. Depth six is a configurable
     // pilot horizon, not a claim that the model learned a six-cell image structure.
-    let depth = args
-        .get(6)
-        .map(|x| x.parse())
-        .transpose()?
+    let depth = depth_override
+        .or(args.get(6).map(|x| x.parse()).transpose()?)
         .unwrap_or(6usize);
+    if residual && (depth_override.is_some() || args.get(6).is_some()) {
+        return Err("--founding residual and an explicit depth are mutually exclusive".into());
+    }
+    let founding = if residual {
+        TreeFounding::Residual
+    } else {
+        TreeFounding::FirstArrival { depth }
+    };
     if chart == InputChart::Placed && (periods[0] < 28 || periods[1] < 28) {
         return Err("the placed MNIST x=column/y=row chart needs source-ring periods at least 28, without coordinate aliasing".into());
     }
@@ -1512,7 +1541,7 @@ where
         periods,
         offsets.clone(),
         exponent,
-        depth,
+        founding,
         sources,
         population,
     )?;
@@ -1624,7 +1653,7 @@ where
     println!("{}", cost::exact_state_summary("initial_mount", &resident));
     let started = Instant::now();
     println!(
-        "chart={} digits_per_image={} alphabet={} rings={periods:?} offsets={offsets:?} sources={sources:?} train={train_count}/60000 test={test_count}/10000 depth={depth} population={} identity_n_star={} located_n_star={} spatial_equivariance=false coordinate_orientation={} mode_view_selections={:?} mode_view_bits={} mode_view_default_whole={} explore_menu={:?} explore_budget={main_explorer_budget:?} explore_menu_order=[Whole,authored_view] exploration_policy=input_only_unmeasured_then_contextual_novelty post_deposit_replay={}",
+        "chart={} digits_per_image={} alphabet={} rings={periods:?} offsets={offsets:?} sources={sources:?} train={train_count}/60000 test={test_count}/10000 founding={founding:?} population={} identity_n_star={} located_n_star={} spatial_equivariance=false coordinate_orientation={} mode_view_selections={:?} mode_view_bits={} mode_view_default_whole={} explore_menu={:?} explore_budget={main_explorer_budget:?} explore_menu_order=[Whole,authored_view] exploration_policy=input_only_unmeasured_then_contextual_novelty post_deposit_replay={}",
         chart.label(),
         chart.digits_per_image(),
         field.alphabet(),
@@ -2581,7 +2610,15 @@ mod arrival_context_tests {
 
     #[test]
     fn explicit_arrival_context_founds_zero_independent_blocks_after_source_admission() {
-        let field = field([28, 28, 11], vec![1], 2, 2, &[0], 60_000).unwrap();
+        let field = field(
+            [28, 28, 11],
+            vec![1],
+            2,
+            TreeFounding::FirstArrival { depth: 2 },
+            &[0],
+            60_000,
+        )
+        .unwrap();
         let pairing = PairingDeclaration::Family {
             table: (0..MNIST_ALPHABET).map(|c| (c, c ^ 1)).collect(),
         };

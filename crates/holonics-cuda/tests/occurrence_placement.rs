@@ -1,4 +1,5 @@
 //! Exact occurrence-placement host/GPU parity, separate from the MNIST learning claim.
+use holonics::compression::landmark::context::TreeFounding;
 use holonics::geometry::{RatVec3, screw::ScrewGenerator};
 use holonics::hnn::constitution::Constitution;
 use holonics::hnn::encoding::{observed::PairedObservation, placement::OccurrencePlacement};
@@ -51,7 +52,7 @@ fn field() -> Field {
                 ring: 2,
                 aperture: 1,
                 tolerance: rat(1, 16),
-                depth: 2,
+                founding: TreeFounding::FirstArrival { depth: 2 },
                 prior: holonics::compression::landmark::context::StopPrior::half(),
                 mass: 1,
                 base: holonics::compression::landmark::context::BaseMeasure::Even,

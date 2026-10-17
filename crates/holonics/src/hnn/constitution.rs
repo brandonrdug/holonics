@@ -5847,9 +5847,9 @@ impl Constitution {
             .ok_or(HnnError::MissingReceivingMap { ring })?;
         if slot.declaration() != tree.declaration() {
             return Err(HnnError::Shape {
-                what: "a landmark tree against the receiving ring's declared tree (its depth)",
-                expected: slot.declaration().depth,
-                found: tree.declaration().depth,
+                what: "a landmark tree against the receiving ring's declared tree (its founding)",
+                expected: slot.declaration().founding.word() as usize,
+                found: tree.declaration().founding.word() as usize,
             });
         }
         *slot = tree;
