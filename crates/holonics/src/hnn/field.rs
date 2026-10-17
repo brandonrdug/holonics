@@ -153,6 +153,11 @@ pub trait ConstitutionRead: Sync {
     fn slices(&self, ring: usize) -> &[(Vec<Rat>, Vec<Rat>)];
     /// The source port `E_g` (`2d_g × |A|`) on a source ring; `None` elsewhere.
     fn source_port(&self, ring: usize) -> Option<&ExactRatMatrix>;
+    /// An opt-in independent navigator carrier `E^ν_g` on a source ring. `None` keeps the
+    /// established field material unchanged.
+    fn navigator_port(&self, _ring: usize) -> Option<&ExactRatMatrix> {
+        None
+    }
     /// The source port's paired symmetry (`hnn::paired`, "The paired deposit"), which completes its
     /// founding prior (`hnn::constitution::founding_prior`); `None` unless the port is paired.
     fn source_symmetry(&self, _ring: usize) -> Option<&crate::hnn::paired::PortSymmetry> {
@@ -260,6 +265,10 @@ pub trait FieldMaterial: Sync {
     fn slices(&self, ring: usize) -> &[(Vec<Rat>, Vec<Rat>)];
     /// The source port `E_g` on a source ring. ([`ConstitutionRead::source_port`])
     fn source_port(&self, ring: usize) -> Option<&ExactRatMatrix>;
+    /// The independent navigator carrier `E^ν_g`, when declared. ([`ConstitutionRead::navigator_port`])
+    fn navigator_port(&self, _ring: usize) -> Option<&ExactRatMatrix> {
+        None
+    }
     /// The source port's paired symmetry. ([`ConstitutionRead::source_symmetry`])
     fn source_symmetry(&self, _ring: usize) -> Option<&crate::hnn::paired::PortSymmetry> {
         None
@@ -309,6 +318,9 @@ impl<T: ConstitutionRead + ?Sized> FieldMaterial for T {
     }
     fn source_port(&self, ring: usize) -> Option<&ExactRatMatrix> {
         ConstitutionRead::source_port(self, ring)
+    }
+    fn navigator_port(&self, ring: usize) -> Option<&ExactRatMatrix> {
+        ConstitutionRead::navigator_port(self, ring)
     }
     fn source_symmetry(&self, ring: usize) -> Option<&crate::hnn::paired::PortSymmetry> {
         ConstitutionRead::source_symmetry(self, ring)

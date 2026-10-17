@@ -119,6 +119,34 @@ fn chain() -> Field {
     Field::declare(chain_declaration(probe.capacity().n_star())).unwrap()
 }
 
+#[test]
+fn cuda_publication_guards_refuse_the_opt_in_navigator_material_and_state() {
+    let field = chain();
+    let ring = field.sources()[0];
+    let opening = Constitution::initial(&field, CAMPAIGN_ONE_BUDGET).unwrap();
+    let plain_state = opening.continuing_state(ring).unwrap();
+    assert!(super::port::reject_navigator_material(&opening).is_ok());
+    assert!(super::port::reject_navigator_state(&plain_state).is_ok());
+
+    let width = field.ring(ring).width();
+    let initial =
+        ExactRatMatrix::shaped(width, 1, (0..width).map(|_| vec![integer(1)]).collect()).unwrap();
+    let enabled = opening.with_navigator_port(ring, initial).unwrap();
+    let enabled_state = enabled.continuing_state(ring).unwrap();
+    assert!(matches!(
+        super::port::reject_navigator_material(&enabled),
+        Err(HnnError::Unadmitted {
+            reason: "CUDA resident publication does not yet carry the independent navigator law"
+        })
+    ));
+    assert!(matches!(
+        super::port::reject_navigator_state(&enabled_state),
+        Err(HnnError::Unadmitted {
+            reason: "CUDA continued-state mount does not yet carry the independent navigator law"
+        })
+    ));
+}
+
 /// The tiny native finite-comparison fixture: two source/receiver stations and a one-class
 /// aperture, with no pre-existing receiving material so the paired layout can be bound lawfully.
 fn paired_candidate_field() -> Field {
@@ -2932,7 +2960,6 @@ fn the_card_receiving_precision_refuses_until_arrived_accounting_is_transactiona
     assert_eq!(d.continuing_state(field.sources()[0]).unwrap(), before);
     assert_eq!(d.current(), &current);
     assert_ne!(h.constitution(), d.constitution());
-
 }
 
 /// The card reads one fixed producing window per call, and receives its own released prefix

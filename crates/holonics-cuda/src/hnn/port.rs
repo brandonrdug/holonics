@@ -764,6 +764,26 @@ pub struct Resident<'c> {
     tree_times: Rc<Cell<TreeTimes>>,
 }
 
+/// The card's current publication format does not yet carry the independent navigator law. Refuse
+/// it before constructing or mutating a resident; host continuations remain fully supported.
+pub(super) fn reject_navigator_material(constitution: &Constitution) -> Result<(), HnnError> {
+    if constitution.has_navigator_port() {
+        return Err(HnnError::Unadmitted {
+            reason: "CUDA resident publication does not yet carry the independent navigator law",
+        });
+    }
+    Ok(())
+}
+
+pub(super) fn reject_navigator_state(state: &ContinuingState) -> Result<(), HnnError> {
+    if state.has_navigator_port() {
+        return Err(HnnError::Unadmitted {
+            reason: "CUDA continued-state mount does not yet carry the independent navigator law",
+        });
+    }
+    Ok(())
+}
+
 impl<'c> Resident<'c> {
     /// Campaign 1's declarations on a card: `B_Θ = 2^33` and a pending capacity of 64 (the
     /// reference's), every locus's step certified at its deposit.
@@ -937,6 +957,8 @@ impl<'c> Resident<'c> {
         opening: Constitution,
         state: &ContinuingState,
     ) -> Result<Mounted<'c>, HnnError> {
+        reject_navigator_state(state)?;
+        reject_navigator_material(&opening)?;
         let constitution = opening.continued(state)?;
         if let Some(carry) = state.carry() {
             if !matches!(self.reception, Reception::Carry(_)) || !carry.fits(field) {
@@ -1022,6 +1044,7 @@ impl<'c> Resident<'c> {
         current: &Current,
         constitution: Constitution,
     ) -> Result<Mounted<'c>, HnnError> {
+        reject_navigator_material(&constitution)?;
         self.mount_with_family(field, current, constitution, None)
     }
 
@@ -1032,6 +1055,7 @@ impl<'c> Resident<'c> {
         constitution: Constitution,
         family: Option<Vec<ReceivingPhases>>,
     ) -> Result<Mounted<'c>, HnnError> {
+        reject_navigator_material(&constitution)?;
         let parametric = field.holarchy(&constitution)?.parametric();
         if parametric != field.parametric() {
             return Err(HnnError::Shape {
@@ -2931,6 +2955,7 @@ fn normal_law(
 ) -> Option<&holonics::hnn::NormalLaw> {
     match locus {
         LinearLocus::SourcePort(g) => constitution.source_law(g),
+        LinearLocus::NavigatorPort(g) => constitution.navigator_law(g),
         LinearLocus::Contrast(g) => Some(constitution.contrast_law(g)),
         LinearLocus::Receiving(g) => constitution.receiving_law(g),
     }

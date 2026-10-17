@@ -781,10 +781,13 @@ fn chain_run() -> &'static [Deposited] {
 
 /// One carried array of a locus, flat in the carry's entry order.
 fn entries(theta: &Constitution, locus: Locus, carrier: Carrier) -> Vec<Rat> {
-    let ring = |g: usize| match locus {
-        Locus::SourcePort(_) => theta.source_law(g).unwrap(),
-        Locus::ReceivingMap(_) => theta.receiving_law(g).unwrap(),
-        _ => theta.contrast_law(g),
+    let ring = |g: usize| match (locus, carrier) {
+        (Locus::SourcePort(_), Carrier::NavigatorMap | Carrier::NavigatorGram) => {
+            theta.navigator_law(g).unwrap()
+        }
+        (Locus::SourcePort(_), _) => theta.source_law(g).unwrap(),
+        (Locus::ReceivingMap(_), _) => theta.receiving_law(g).unwrap(),
+        (_, _) => theta.contrast_law(g),
     };
     match (locus, carrier) {
         (Locus::Element(g) | Locus::SourcePort(g) | Locus::ReceivingMap(g), Carrier::Map) => {
@@ -792,6 +795,12 @@ fn entries(theta: &Constitution, locus: Locus, carrier: Carrier) -> Vec<Rat> {
         }
         (Locus::Element(g) | Locus::SourcePort(g) | Locus::ReceivingMap(g), Carrier::Gram) => {
             ring(g).gram().entries().to_vec()
+        }
+        (Locus::SourcePort(g), Carrier::NavigatorMap) => {
+            theta.navigator_law(g).unwrap().map().entries().to_vec()
+        }
+        (Locus::SourcePort(g), Carrier::NavigatorGram) => {
+            theta.navigator_law(g).unwrap().gram().entries().to_vec()
         }
         (Locus::Element(g), Carrier::Passive) => theta.passive_factor(g).entries().to_vec(),
         (Locus::Element(g), Carrier::PassiveScale) => vec![theta.ring_scales(g)[1].clone()],
@@ -899,6 +908,7 @@ fn updates_at(
         let certified = reading.linear_step(locus);
         let law = match step.locus {
             LinearLocus::SourcePort(g) => next.source_law(g).unwrap(),
+            LinearLocus::NavigatorPort(g) => next.navigator_law(g).unwrap(),
             LinearLocus::Contrast(g) => next.contrast_law(g),
             LinearLocus::Receiving(g) => next.receiving_law(g).unwrap(),
         };
@@ -935,8 +945,13 @@ fn updates_at(
                 }
             }
         }
-        out.push(((locus, Carrier::Gram), gram));
-        out.push(((locus, Carrier::Map), map));
+        let (map_carrier, gram_carrier) = if matches!(step.locus, LinearLocus::NavigatorPort(_)) {
+            (Carrier::NavigatorMap, Carrier::NavigatorGram)
+        } else {
+            (Carrier::Map, Carrier::Gram)
+        };
+        out.push(((locus, gram_carrier), gram));
+        out.push(((locus, map_carrier), map));
     }
     for step in deposit.factors() {
         let locus = step.gradient.locus();
