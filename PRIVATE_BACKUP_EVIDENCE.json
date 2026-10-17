@@ -1,0 +1,49 @@
+{
+  "scope": "Sanitized source/verification pointers for REQ20261017-036; no raw CLI logs or private messages.",
+  "current_colab_run": {
+    "run_name": "holonics-navigator-guard-20261017",
+    "status": "PASS_SCOPED_EXISTING_GPU_AND_GUARD",
+    "claim": "Real CUDA baseline regressions and unsupported-navigator guard passed; no independent navigator device execution claim",
+    "runtime": "Colab CLI 0.7.4; NVIDIA L4; CUDA 8.9; 23034 MiB reported",
+    "tests": [
+      {
+        "name": "cuda_publication_guards_refuse_the_opt_in_navigator_material_and_state",
+        "passed": true,
+        "elapsed_ms": 109526
+      },
+      {
+        "name": "the_card_class_grain_release_matches_scored_prefix_and_preserves_opening",
+        "passed": true,
+        "elapsed_ms": 9855
+      },
+      {
+        "name": "the_card_port_returns_the_reference_on_the_chain",
+        "passed": true,
+        "elapsed_ms": 54352
+      }
+    ],
+    "observed_consumption_CU": "0.30",
+    "final_active_assignments": 0,
+    "remote_outputs": {
+      "receipt": "/content/navigator-validation/receipt.json",
+      "results_archive": "/content/navigator-validation-results.tar.gz"
+    },
+    "receipt_sha256": "d7f8875e37afa9e2baab7095f12a1eec903d35eccea8eb68e739df73b5a39005",
+    "results_archive_sha256": "ada5c60d588991fe30123098d25daab711e186829d6efba90f0556a70b034aa4",
+    "uploaded_archive_sha256": "afd889369b53e4e740cf9a31df86b092b882eb3bf4874aa8466f69f309f7f671",
+    "full_frozen_source_archive_sha256": "b5d8a65f89a1ea30fe10e4b59c4e60a177ab1c5f32e2ae9ac65b80a700ff6739",
+    "limitation": "These are an existing scoped GPU baseline and refusal-guard run, not a positive independent navigator GPU result."
+  },
+  "historical_static_records": [
+    {
+      "record": "outage-recovery-20261015/listener-v26-integration/gsm8k-v27/execute_v27.py",
+      "remote_paths": [
+        "/content/holonics-gsm8k-v27",
+        "/content/gsm8k-v27-bundle.tar.gz"
+      ],
+      "source_archive_sha256": "42020badabf4510799a7b47f447dcd95d72f79912336626835a7960bccb2be91",
+      "verification_status": "Static run script/record only; no current Colab session or Drive notebook URL verified."
+    }
+  ],
+  "inventory_limitation": "Record inventory is incomplete: this scan found one current authenticated Colab result and the historical static gsm8k-v27 record above; no Drive notebook URL or additional post-Oct-16 remote run identity was located in existing manifests/docs."
+}

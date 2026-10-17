@@ -1,0 +1,51 @@
+{
+  "bundle": "REQ20261017-036 private-source backup",
+  "as_of_utc": "2026-10-17T17:35Z",
+  "target": {
+    "repository": "brandonrdug/laboratory",
+    "visibility": "private",
+    "write_permission": "verified via GitHub connector",
+    "remote_update": "not yet completed; local Git push lacked interactive HTTPS credentials"
+  },
+  "branches": {
+    "epime/base-20261017": "c36c40e3eb832ceb6c00a43acc7709e10602f2e2",
+    "epime/pair-norm-20261017": "134a03cf51dc1c9c62508be95a4fa25eabac988e",
+    "epime/holonics-campaign-20261017": "tip is the manifest commit itself; resolve from bundle ref header (parent code commit 31728b9bd1ac74ccb19b63ca485e37a6dbd222aa)",
+    "epime/navigator-cuda-wip-20261017": "d65d555ead61015ff394f85fe6a57e2bb8a95654"
+  },
+  "provenance": {
+    "base": "c36c40e3eb832ceb6c00a43acc7709e10602f2e2, 13 pre-existing commits after public ancestor 337f351e9fb675c5e2498ca6750180542147db29; these commits are not new authorship in this backup.",
+    "pair_norm": "Branch points at 134a03c; includes 0748f79 opt-in pair proposal norm and sanitized validation logs. b9762f2 is a distinct width-one cohort prototype and is not the pair-norm branch.",
+    "staged_overlay": "34-path staged accepted overlay snapshot in campaign commit 5bbc0ff; 4 path-bearing JSON files sanitized. Raw-generation model output (13 lines) retained as research output; scanner found no credential assignment, PEM, or role-labeled chat lines in these 35 added files.",
+    "independent_port": "Commit 448e0c2. Existing builder report: attempt-14, 4 host tests pass, exit 0; no new run performed here.",
+    "phase_increment": "Commit 31728b9; patch SHA-256 16bf2a5a93ff5bbe36eb5d4a882d32b0ebf17f38ee7af1889e44f1090dd9030a. Phase evidence archive SHA-256 d6915175634e425efd27c197c6ea22ff70922a4e408f94543c0fc961431514a1; builder reports focused test plus repo/format/clippy gates passed in 61.37 s.",
+    "raw_cuda_wip": "Commit d65d555 based directly on CUDA worker HEAD c36c40e3eb832ceb6c00a43acc7709e10602f2e2. Current tracked WIP delta SHA-256 051a42498e99db0467f085df5b01f7aeeb0bbeb0e440241da4079f0d9693db70; checkpoint patch SHA-256 26022ec87e877e62a65aaf6d1bdda2d1eb954fa6ceaa150d65a6696d26b09d05. Worktree source does not include 14 accepted overlay paths or their latest contents; 7 files overlap intentional WIP. Explicit raw/uncompiled only; no compile or positive navigator GPU run."
+  },
+  "excluded_artifacts": [
+    {
+      "name": "navigator-port-material-source-20261017T1655Z.tar.gz",
+      "sha256": "b5d8a65f89a1ea30fe10e4b59c4e60a177ab1c5f32e2ae9ac65b80a700ff6739",
+      "reason": "Large whole-tree snapshot; contains machine-local paths and duplicate historical material. Exact source excerpts/patch and Git refs are retained instead."
+    },
+    {
+      "name": "navigator-port-material-evidence-20261017T1655Z.tar.gz",
+      "sha256": "9552c7e31703c33b1d43c66ae838f6771d7923cb2abc04fee1444445f8d8ea00",
+      "reason": "Contains machine-local paths and raw run logs; replaced by curated evidence pointers."
+    },
+    {
+      "name": "fluid-native-navigator-final-20261017T0428Z.tar.gz",
+      "sha256": "bb0ba36b746401a9c2f670e284e66639e675658fec929888f7f7e56e718edee0",
+      "reason": "Duplicate archive with learned-model output; not needed to read source."
+    },
+    {
+      "name": "received-opening-seam-final-20261017T0635Z.tar.gz",
+      "sha256": "2eff202dd8da02a5eb9cc04ea5337e026a55f80f9c5f94a3ffe380e64068fb68",
+      "reason": "Duplicate ancestor/archive with learned-model output; not needed to read source."
+    },
+    {
+      "name": "raw Colab CLI logs",
+      "reason": "Not included; only curated summary, result hashes, test names/statuses, and confirmed remote output paths are recorded."
+    }
+  ],
+  "sanitization": "See BACKUP_SANITIZATION.json for original and sanitized SHA-256 mapping of the four changed JSON receipts."
+}
