@@ -1,4 +1,4 @@
-//! [definition; agent-inferred, October 4] The whole resident passage, format version 2.
+//! [definition; agent-inferred, October 16] The whole resident passage, format version 4.
 //!
 //! Retain exactly the operands admitted future actions may read: the lift, optional one open
 //! moment, aeon, first-law balance, charts, address including held contact-site kinds,
@@ -6,9 +6,20 @@
 //! Arrived is a bounded contemporary operand, not a history or a frozen material cut.
 //! Immediate close, or ingest then close without another compare, may read it.
 //!
-//! An unversioned passage cannot reconstruct omitted arrived operands or held kinds and is
-//! refused at mount. Constitution-only states remain a narrower remount. No legacy passage
-//! decoder, inferred empty Arrived or borrowed live predecessor is admitted.
+//! Version 2 is explicitly migrated: its old deposition interval becomes the deposited subtotal,
+//! while published and its count start at zero to represent the absence of recorded publication
+//! bookkeeping, not to claim no publication occurred. Re-saving writes version 4, so this is a
+//! semantic migration, not byte identity.
+//! Version 4 retains the exact receiver executed by the successful refine, separately from
+//! the admitted future family. Close may narrow that family while the arrived operand remains
+//! needed by the continuous first law and carried staged deposits. This replaces the old
+//! current-family allowlist with structurally validated producer consistency. The duplicate
+//! detects inconsistent operands, not coordinated edits or authenticated historical execution.
+//! In particular it does not recompute historical rank at contemporary material. Versions 2/3
+//! still require their original exact saved-family match; an orphan is refused, not reconstructed.
+//! An unversioned passage cannot reconstruct omitted arrived operands or held kinds and is refused
+//! at mount. Constitution-only states remain a narrower remount. No inferred empty Arrived or
+//! borrowed live predecessor is admitted.
 
 use super::*;
 use crate::aeon::EnclosedBalance;
@@ -29,13 +40,16 @@ pub struct ResidentAeon {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ResidentArrived {
     pub ratio: PendingRatio,
+    /// Exact receiver executed at refine; distinct from the current future family.
+    pub producing_receiver: ReceivingPhases,
     pub targets: Vec<usize>,
     pub opening: WordOpening,
 }
 
 /// Validated resident passage fields shared by host and device realizations.
 ///
-/// Construct with [`ResidentPassage::new`] or read the existing version-2 text with
+/// Construct with [`ResidentPassage::new`] or read version-4 text (with explicit version-2/3
+/// migration) through
 /// [`ResidentPassage::from_text`]. Both routes validate by the same parser; `to_text` is the sole
 /// passage serializer used by host and CUDA.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -70,7 +84,8 @@ impl ResidentPassage {
         Self::from_text(field, constitution, &text)
     }
 
-    /// Read the one native version-2 passage format against its field and contemporary material.
+    /// Read the native version-4 passage format, or explicitly migrate versions 2/3, against its
+    /// field and contemporary material.
     pub fn from_text(
         field: &Field,
         constitution: &Constitution,
@@ -78,7 +93,7 @@ impl ResidentPassage {
     ) -> Result<Self, HnnError> {
         let mut lines = text.lines();
         let mut next = |what: &'static str| lines.next().ok_or(HnnError::ContinuingState { what });
-        let (current, admitted, opens) = read_opening(field, &mut next)?;
+        let (current, admitted, opens, version) = read_opening(field, &mut next)?;
         let counter: Vec<u64> = counted(
             next("the handle counter")?,
             "handle-counter",
@@ -129,7 +144,7 @@ impl ResidentPassage {
             "the aeon's opening",
         )?;
         Current::at(field, opening.clone())?;
-        let balance = read_balance(&mut next)?;
+        let balance = read_balance(version, &mut next)?;
         let charts = Charts::read(next("the charts")?, &mut next)?;
         charts.validate_for(field)?;
         let prototype = ActiveAddress::of_field(field, &current, constitution)?;
@@ -157,11 +172,28 @@ impl ResidentPassage {
             ["none"] => None,
             ["some"] => {
                 let ratio = PendingRatio::read_saved(field, &address, &mut next)?;
-                if !admitted.iter().any(|phases| phases == ratio.phases()) {
-                    return refused(
-                        "the arrived ratio's receiver outside the resident's admitted family",
-                    );
-                }
+                let producing_receiver = if version >= 4 {
+                    let phases = ReceivingPhases::read_saved(
+                        field,
+                        next("the arrived producing receiver")?,
+                    )?;
+                    if phases.observation_partition() != field.receiving_context(phases.ring()) {
+                        return refused(
+                            "the producing receiver's observation partition against its field",
+                        );
+                    }
+                    if &phases != ratio.phases() {
+                        return refused("the arrived ratio against its exact producing receiver");
+                    }
+                    phases
+                } else {
+                    // Legacy text has no independent producer operand. Preserve its old strict
+                    // acceptance, and never fabricate an orphan's missing historical witness.
+                    admitted.iter().find(|phases| *phases == ratio.phases()).cloned()
+                        .ok_or(HnnError::ContinuingState {
+                            what: "the legacy arrived ratio's receiver outside its saved admitted family",
+                        })?
+                };
                 validate_address(field, ratio.address())?;
                 let ratio_current = ratio.current(field)?;
                 SourceCapacity::checked_of(ratio.moment(), field, &ratio_current)?;
@@ -185,6 +217,7 @@ impl ResidentPassage {
                 // reader must therefore retain one realized outcome for every phase.
                 ratio.observed_addresses(&targets)?;
                 Some(ResidentArrived {
+                    producing_receiver,
                     ratio,
                     targets,
                     opening: read_word_opening(field, &mut next)?,
@@ -218,7 +251,7 @@ impl ResidentPassage {
         })
     }
 
-    /// The exact native v2 passage text, including all arrived and mode-view operands.
+    /// The exact native v4 passage text, including all arrived and mode-view operands.
     pub fn to_text(&self) -> String {
         write_passage(&self.parts)
     }
@@ -258,7 +291,7 @@ impl ContinuingState {
 
 fn write_passage(parts: &ResidentPassageParts) -> String {
     let mut s = String::new();
-    line(&mut s, "resident-passage", [2]);
+    line(&mut s, "resident-passage", [4]);
     line(
         &mut s,
         "opens",
@@ -297,6 +330,7 @@ fn write_passage(parts: &ResidentPassageParts) -> String {
         Some(arrived) => {
             line(&mut s, "arrived", ["some"]);
             arrived.ratio.write_saved(&mut s);
+            arrived.producing_receiver.write_saved(&mut s);
             line(&mut s, "targets", &arrived.targets);
             write_opening(&mut s, &arrived.opening);
         }
@@ -347,6 +381,7 @@ impl Resident {
             address: self.address.clone(),
             arrived: self.arrived.as_ref().map(|arrived| ResidentArrived {
                 ratio: arrived.ratio.clone(),
+                producing_receiver: arrived.producing_receiver.clone(),
                 targets: arrived.targets.clone(),
                 opening: arrived.opening.clone(),
             }),
@@ -386,6 +421,7 @@ impl Resident {
         self.admitted = parts.admitted;
         self.arrived = parts.arrived.map(|arrived| Arrived {
             ratio: arrived.ratio,
+            producing_receiver: arrived.producing_receiver,
             targets: arrived.targets,
             opening: arrived.opening,
         });
@@ -396,15 +432,15 @@ impl Resident {
 fn read_opening<'a>(
     field: &Field,
     next: Next<'_, 'a>,
-) -> Result<(Current, Vec<ReceivingPhases>, Opens), HnnError> {
+) -> Result<(Current, Vec<ReceivingPhases>, Opens, u64), HnnError> {
     let version: Vec<u64> = counted(
         next("the resident passage version")?,
         "resident-passage",
         1,
         "the resident passage version",
     )?;
-    if version[0] != 2 {
-        return refused("the resident passage version (expected 2)");
+    if version[0] != 2 && version[0] != 3 && version[0] != 4 {
+        return refused("the resident passage version (expected 2, 3 or 4)");
     }
     let opens = match keyed(
         next("the declared opening")?,
@@ -436,7 +472,7 @@ fn read_opening<'a>(
         &keyed(next("the lift point")?, "lift", "the lift point")?,
         "the lift point",
     )?;
-    Ok((Current::at(field, lift)?, admitted, opens))
+    Ok((Current::at(field, lift)?, admitted, opens, version[0]))
 }
 
 fn validate_address(field: &Field, address: &ActiveAddress) -> Result<(), HnnError> {
@@ -501,16 +537,26 @@ fn write_interval(s: &mut String, key: &str, interval: Option<&ExactInterval>) {
     }
 }
 
-/// The first law's balance of the aeon in progress: `ledger exchanges depositions arrivals cells
-/// widening`, then its enclosures `exchange`, `deposition`, `opening`, `closing`, `arrived`, each
-/// `lower upper` (or `-` before any reading).
+/// The first law's balance of the aeon in progress. Version 3 writes
+/// `ledger exchanges depositions publications arrivals cells widening`, followed by `exchange`,
+/// inclusive `deposition`, independent `deposited` and `published` subtotals, then `opening`,
+/// `closing`, `arrived` enclosures. Version 2 omitted publication and its subtotal: migration maps
+/// its old deposition interval to `deposited`, and sets `published` and `publications` to zero to
+/// indicate no recorded publication bookkeeping, not to assert none occurred.
 fn write_balance(s: &mut String, balance: &EnclosedBalance) {
     *s += &format!(
-        "ledger {} {} {} {} {}\n",
-        balance.exchanges, balance.depositions, balance.arrivals, balance.cells, balance.widening
+        "ledger {} {} {} {} {} {}\n",
+        balance.exchanges,
+        balance.depositions,
+        balance.publications,
+        balance.arrivals,
+        balance.cells,
+        balance.widening
     );
     write_interval(s, "exchange", Some(&balance.exchange));
     write_interval(s, "deposition", Some(&balance.deposition));
+    write_interval(s, "deposited", Some(&balance.deposited));
+    write_interval(s, "published", Some(&balance.published));
     write_interval(s, "opening", balance.opening.as_ref());
     write_interval(s, "closing", balance.closing.as_ref());
     write_interval(s, "arrived", Some(&balance.arrived));
@@ -532,24 +578,416 @@ fn read_interval(
     }
 }
 
-fn read_balance<'a>(next: Next<'_, 'a>) -> Result<EnclosedBalance, HnnError> {
+fn read_balance<'a>(version: u64, next: Next<'_, 'a>) -> Result<EnclosedBalance, HnnError> {
     let what = "the first law's balance";
     let words = keyed(next(what)?, "ledger", what)?;
-    let [exchanges, depositions, arrivals, cells, widening] = words[..] else {
-        return refused(what);
-    };
     let whole =
         |interval: Option<ExactInterval>| interval.ok_or(HnnError::ContinuingState { what });
-    Ok(EnclosedBalance {
-        exchanges: value(Some(&exchanges), what)?,
-        depositions: value(Some(&depositions), what)?,
-        arrivals: value(Some(&arrivals), what)?,
-        cells: value(Some(&cells), what)?,
-        widening: value(Some(&widening), what)?,
-        exchange: whole(read_interval(next(what)?, "exchange", what)?)?,
-        deposition: whole(read_interval(next(what)?, "deposition", what)?)?,
-        opening: read_interval(next(what)?, "opening", what)?,
-        closing: read_interval(next(what)?, "closing", what)?,
-        arrived: whole(read_interval(next(what)?, "arrived", what)?)?,
-    })
+    match version {
+        2 => {
+            let [exchanges, depositions, arrivals, cells, widening] = words[..] else {
+                return refused(what);
+            };
+            let exchange = whole(read_interval(next(what)?, "exchange", what)?)?;
+            let deposition = whole(read_interval(next(what)?, "deposition", what)?)?;
+            let opening = read_interval(next(what)?, "opening", what)?;
+            let closing = read_interval(next(what)?, "closing", what)?;
+            let arrived = whole(read_interval(next(what)?, "arrived", what)?)?;
+            Ok(EnclosedBalance {
+                exchanges: value(Some(&exchanges), what)?,
+                depositions: value(Some(&depositions), what)?,
+                publications: 0,
+                arrivals: value(Some(&arrivals), what)?,
+                cells: value(Some(&cells), what)?,
+                widening: value(Some(&widening), what)?,
+                exchange,
+                deposited: deposition.clone(),
+                published: zero_interval(),
+                deposition,
+                opening,
+                closing,
+                arrived,
+            })
+        }
+        3 | 4 => {
+            let [
+                exchanges,
+                depositions,
+                publications,
+                arrivals,
+                cells,
+                widening,
+            ] = words[..]
+            else {
+                return refused(what);
+            };
+            let exchange = whole(read_interval(next(what)?, "exchange", what)?)?;
+            let deposition = whole(read_interval(next(what)?, "deposition", what)?)?;
+            let deposited = whole(read_interval(next(what)?, "deposited", what)?)?;
+            let published = whole(read_interval(next(what)?, "published", what)?)?;
+            if exact_plus(&deposited, &published) != deposition {
+                return refused("the v3 deposition subtotals against their inclusive total");
+            }
+            let opening = read_interval(next(what)?, "opening", what)?;
+            let closing = read_interval(next(what)?, "closing", what)?;
+            let arrived = whole(read_interval(next(what)?, "arrived", what)?)?;
+            Ok(EnclosedBalance {
+                exchanges: value(Some(&exchanges), what)?,
+                depositions: value(Some(&depositions), what)?,
+                publications: value(Some(&publications), what)?,
+                arrivals: value(Some(&arrivals), what)?,
+                cells: value(Some(&cells), what)?,
+                widening: value(Some(&widening), what)?,
+                exchange,
+                deposition,
+                deposited,
+                published,
+                opening,
+                closing,
+                arrived,
+            })
+        }
+        _ => refused("the resident passage version for its first-law balance"),
+    }
+}
+
+fn exact_plus(a: &ExactInterval, b: &ExactInterval) -> ExactInterval {
+    ExactInterval {
+        lower: &a.lower + &b.lower,
+        upper: &a.upper + &b.upper,
+    }
+}
+
+fn zero_interval() -> ExactInterval {
+    ExactInterval::point(Rat::zero())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ratio::rat;
+
+    fn balance_text(version: u64, text: &str) -> Result<EnclosedBalance, HnnError> {
+        let mut lines = text.lines();
+        let mut next = |what| lines.next().ok_or(HnnError::ContinuingState { what });
+        read_balance(version, &mut next)
+    }
+
+    fn version_two_passage(text: &str) -> String {
+        let mut old = String::new();
+        for line in text.lines() {
+            if line.starts_with("resident-passage ") {
+                old.push_str("resident-passage 2\n");
+            } else if line.starts_with("ledger ") {
+                let fields: Vec<_> = line.split_whitespace().collect();
+                assert_eq!(fields.len(), 7);
+                old.push_str(&format!(
+                    "ledger {} {} {} {} {}\n",
+                    fields[1], fields[2], fields[4], fields[5], fields[6]
+                ));
+            } else if line.starts_with("deposited ") || line.starts_with("published ") {
+                continue;
+            } else {
+                old.push_str(line);
+                old.push('\n');
+            }
+        }
+        old
+    }
+
+    fn arrived_resident(outside_future: bool) -> (Reference, Resident) {
+        use crate::hnn::tests::{learning, support};
+        let field = learning::chain();
+        let reference = Reference::campaign_one();
+        let mut resident = reference.mount(&field, &Current::at_rest(&field)).unwrap();
+        let (moment, _) = reference
+            .ingest(&mut resident, None, &support::encoded(&field, &[0]))
+            .unwrap();
+        let phases = if outside_future {
+            let mut declaration = field.receivers()[0].clone();
+            declaration.tolerance /= crate::ratio::integer(2);
+            ReceivingPhases::declare(
+                &field,
+                resident.constitution(),
+                resident.current(),
+                &declaration,
+            )
+            .unwrap()
+        } else {
+            resident.admitted()[0].clone()
+        };
+        let (pending, _) = reference.refine(&mut resident, &moment, &phases).unwrap();
+        let targets = support::encoded(&field, &vec![0; phases.aperture()]);
+        let (staged, _) = reference.compare(&mut resident, pending, &targets).unwrap();
+        reference
+            .discard(&mut resident, Handle::Staged(staged))
+            .unwrap();
+        (reference, resident)
+    }
+
+    fn legacy_three(text: &str) -> String {
+        // The last phases line is v4's producer witness, after the complete ratio.
+        let last = text
+            .lines()
+            .collect::<Vec<_>>()
+            .iter()
+            .rposition(|line| line.starts_with("phases "))
+            .unwrap();
+        text.lines()
+            .enumerate()
+            .filter_map(|(i, line)| {
+                if i == last {
+                    None
+                } else if line.starts_with("resident-passage ") {
+                    Some("resident-passage 3".to_owned())
+                } else {
+                    Some(line.to_owned())
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+            + "\n"
+    }
+
+    #[test]
+    fn producing_receiver_allows_native_non_future_receiver_but_legacy_refuses_orphan() {
+        let (_, resident) = arrived_resident(true);
+        let state = resident
+            .continuing_state(resident.field.sources()[0])
+            .unwrap();
+        let text = state.passage().unwrap();
+        let passage =
+            ResidentPassage::from_text(&resident.field, resident.constitution(), text).unwrap();
+        let arrived = passage.parts().arrived.as_ref().unwrap();
+        assert!(
+            !passage
+                .parts()
+                .admitted
+                .contains(&arrived.producing_receiver)
+        );
+        assert_eq!(&arrived.producing_receiver, arrived.ratio.phases());
+        let old = legacy_three(text);
+        assert!(
+            ResidentPassage::from_text(&resident.field, resident.constitution(), &old).is_err()
+        );
+        let old = version_two_passage(&old);
+        assert!(
+            ResidentPassage::from_text(&resident.field, resident.constitution(), &old).is_err()
+        );
+    }
+
+    #[test]
+    fn producing_receiver_legacy_matching_family_migrates_exactly() {
+        let (_, resident) = arrived_resident(false);
+        let state = resident
+            .continuing_state(resident.field.sources()[0])
+            .unwrap();
+        let old = legacy_three(state.passage().unwrap());
+        for text in [old.clone(), version_two_passage(&old)] {
+            let passage =
+                ResidentPassage::from_text(&resident.field, resident.constitution(), &text)
+                    .unwrap();
+            let arrived = passage.parts().arrived.as_ref().unwrap();
+            assert_eq!(&arrived.producing_receiver, arrived.ratio.phases());
+            assert!(passage.to_text().starts_with("resident-passage 4\n"));
+        }
+    }
+
+    #[test]
+    fn producing_receiver_rejects_shape_valid_one_sided_changes() {
+        let (_, resident) = arrived_resident(false);
+        let state = resident
+            .continuing_state(resident.field.sources()[0])
+            .unwrap();
+        let text = state.passage().unwrap();
+        let lines: Vec<_> = text.lines().collect();
+        let witness = lines
+            .iter()
+            .rposition(|line| line.starts_with("phases "))
+            .unwrap();
+        let original: Vec<_> = lines[witness]
+            .split_whitespace()
+            .map(str::to_owned)
+            .collect();
+        let mut variants = Vec::new();
+        let mut depth = original.clone();
+        depth[6] = (depth[6].parse::<usize>().unwrap() + 1).to_string();
+        variants.push(depth);
+        let mut aperture = original.clone();
+        aperture[3] = "1".into();
+        variants.push(aperture);
+        let mut rank = original.clone();
+        let old_rank = rank[7].parse::<usize>().unwrap();
+        let aperture = rank[3].parse::<usize>().unwrap();
+        rank[7] = if old_rank > aperture {
+            old_rank - 1
+        } else {
+            old_rank + 1
+        }
+        .to_string();
+        variants.push(rank);
+        let mut tolerance = original.clone();
+        let tol: Rat = tolerance[5].parse().unwrap();
+        tolerance[5] = (&tol / crate::ratio::integer(2)).to_string();
+        tolerance[4] = (tolerance[4].parse::<u64>().unwrap() * 2).to_string();
+        variants.push(tolerance);
+        let mut scope = original.clone();
+        scope[8] = if scope[8] == "linear" {
+            "tangent-at-rest"
+        } else {
+            "linear"
+        }
+        .into();
+        variants.push(scope);
+        for words in variants {
+            let changed = words.join(" ");
+            assert!(
+                ReceivingPhases::read_saved(&resident.field, &changed).is_ok(),
+                "{changed}"
+            );
+            let mut bad = lines.clone();
+            bad[witness] = &changed;
+            assert!(matches!(
+                ResidentPassage::from_text(
+                    &resident.field,
+                    resident.constitution(),
+                    &bad.join("\n")
+                ),
+                Err(HnnError::ContinuingState {
+                    what: "the arrived ratio against its exact producing receiver"
+                })
+            ));
+        }
+        for (index, invalid) in [
+            (1, resident.field.rings().len().to_string()),
+            (2, (original[2].parse::<usize>().unwrap() + 1).to_string()),
+        ] {
+            let mut words = original.clone();
+            words[index] = invalid;
+            let changed = words.join(" ");
+            assert!(ReceivingPhases::read_saved(&resident.field, &changed).is_err());
+            let mut bad = lines.clone();
+            bad[witness] = &changed;
+            assert!(
+                ResidentPassage::from_text(
+                    &resident.field,
+                    resident.constitution(),
+                    &bad.join("\n")
+                )
+                .is_err()
+            );
+        }
+        let mut bad_partition = original;
+        bad_partition.push("receiving-section-v1".into());
+        let changed = bad_partition.join(" ");
+        assert!(ReceivingPhases::read_saved(&resident.field, &changed).is_ok());
+        let mut bad = lines;
+        bad[witness] = &changed;
+        assert!(matches!(
+            ResidentPassage::from_text(&resident.field, resident.constitution(), &bad.join("\n")),
+            Err(HnnError::ContinuingState {
+                what: "the producing receiver's observation partition against its field"
+            })
+        ));
+    }
+
+    #[test]
+    fn version_two_balance_migrates_without_inventing_publication_bookkeeping() {
+        let exchange = ExactInterval::new(rat(-1, 4), rat(1, 8)).unwrap();
+        let old_deposition = ExactInterval::new(rat(1, 2), rat(3, 4)).unwrap();
+        let opening = ExactInterval::point(rat(2, 1));
+        let closing = ExactInterval::point(rat(3, 1));
+        let arrived = ExactInterval::point(rat(5, 1));
+        let mut legacy = format!("ledger 4 2 3 7 {}\n", rat(1, 16));
+        write_interval(&mut legacy, "exchange", Some(&exchange));
+        write_interval(&mut legacy, "deposition", Some(&old_deposition));
+        write_interval(&mut legacy, "opening", Some(&opening));
+        write_interval(&mut legacy, "closing", Some(&closing));
+        write_interval(&mut legacy, "arrived", Some(&arrived));
+
+        let migrated = balance_text(2, &legacy).unwrap();
+        assert_eq!(migrated.exchanges, 4);
+        assert_eq!(migrated.depositions, 2);
+        assert_eq!(migrated.publications, 0);
+        assert_eq!(migrated.deposition, old_deposition);
+        assert_eq!(migrated.deposited, old_deposition);
+        assert_eq!(migrated.published, zero_interval());
+
+        // Saving a migrated balance emits the v3 shape. It is a semantic migration, not a
+        // byte-for-byte preservation of the old passage representation.
+        let mut current = String::new();
+        write_balance(&mut current, &migrated);
+        assert!(current.starts_with(&format!("ledger 4 2 0 3 7 {}\n", rat(1, 16))));
+        assert_eq!(balance_text(3, &current).unwrap(), migrated);
+    }
+
+    #[test]
+    fn version_three_rejects_deposition_subtotals_that_do_not_add_to_the_total() {
+        let exchange = ExactInterval::point(rat(0, 1));
+        let inclusive = ExactInterval::point(rat(3, 4));
+        let mut bad = EnclosedBalance {
+            exchange,
+            deposition: inclusive.clone(),
+            deposited: inclusive,
+            published: ExactInterval::point(rat(1, 4)),
+            opening: Some(ExactInterval::point(rat(1, 1))),
+            closing: Some(ExactInterval::point(rat(7, 4))),
+            widening: Rat::zero(),
+            exchanges: 0,
+            depositions: 1,
+            publications: 1,
+            arrivals: 1,
+            cells: 1,
+            arrived: ExactInterval::point(rat(1, 1)),
+        };
+        let mut encoded = String::new();
+        write_balance(&mut encoded, &bad);
+        assert!(balance_text(3, &encoded).is_err());
+
+        bad.deposition = exact_plus(&bad.deposited, &bad.published);
+        let mut encoded = String::new();
+        write_balance(&mut encoded, &bad);
+        assert_eq!(balance_text(3, &encoded).unwrap(), bad);
+    }
+
+    #[test]
+    fn a_continuing_state_loads_a_version_two_passage_and_migrates_its_balance() {
+        use crate::aeon::EnclosedLedger;
+        use crate::hnn::constitution::{CAMPAIGN_ONE_BUDGET, Constitution, ContinuingState};
+        use crate::hnn::field::Current;
+        use crate::hnn::reference::Reference;
+
+        let field = crate::hnn::tests::learning::chain();
+        let reference = Reference::campaign_one();
+        let resident = reference.mount(&field, &Current::at_rest(&field)).unwrap();
+        let state = resident.continuing_state(field.sources()[0]).unwrap();
+        let opening = Constitution::initial(&field, CAMPAIGN_ONE_BUDGET).unwrap();
+        let passage = state.resident_passage(&field, &opening).unwrap().unwrap();
+        let mut parts = passage.into_parts();
+
+        let mut ledger = EnclosedLedger::new();
+        ledger.arrive(ExactInterval::point(rat(1, 1)), 2);
+        ledger.deposit(ExactInterval::point(rat(2, 1))).unwrap();
+        ledger.publish(ExactInterval::point(rat(3, 1))).unwrap();
+        parts.balance = ledger.close();
+        let v3 = ResidentPassage::new(&field, resident.constitution(), parts)
+            .unwrap()
+            .to_text();
+        let v2 = version_two_passage(&v3);
+
+        // The outer continuing-state text load retains its v2 passage, then the passage reader
+        // receives version 2 and applies the explicit first-law migration.
+        let old_state = state.with_passage(Some(v2.clone()));
+        let loaded = ContinuingState::from_text(&old_state.to_text()).unwrap();
+        let migrated = loaded.resident_passage(&field, &opening).unwrap().unwrap();
+        let balance = &migrated.parts().balance;
+        assert_eq!(balance.publications, 0);
+        assert_eq!(balance.deposition, ExactInterval::point(rat(2, 1)));
+        assert_eq!(balance.deposited, ExactInterval::point(rat(2, 1)));
+        assert_eq!(balance.published, zero_interval());
+        assert_eq!(
+            migrated.to_text().lines().next(),
+            Some("resident-passage 4")
+        );
+    }
 }

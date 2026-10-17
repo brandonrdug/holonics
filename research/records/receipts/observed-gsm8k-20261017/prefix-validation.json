@@ -1,0 +1,17 @@
+{
+  "all_pins_match": true,
+  "valid_recovered_gzip": true,
+  "complete_lines": 626,
+  "complete_source_receipts": 312,
+  "source_classes_exactly_match_unchanged_question": true,
+  "sequential_delivered_counts": true,
+  "answer_receipts": 0,
+  "natural_publications": 3,
+  "resource_samples": 657,
+  "last_elapsed_s": 687.8607870929991,
+  "peak_sampled_rss_bytes": 96239616,
+  "min_disk_free_bytes": 7058792448,
+  "min_mem_available_bytes": 4687515648,
+  "guard_threshold_crossing_observed": false,
+  "terminal_status": "incomplete; producer exit and interruption cause unavailable"
+}

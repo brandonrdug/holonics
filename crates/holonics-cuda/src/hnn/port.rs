@@ -241,6 +241,7 @@ struct KeptRead<'c> {
 
 struct PendingSlot<'c> {
     ratio: PendingRatio,
+    producing_receiver: ReceivingPhases,
     emitted: Vec<Vec<Rat>>,
     moment: MomentSnapshot<'c>,
     kept: Option<KeptRead<'c>>,
@@ -252,6 +253,7 @@ struct PendingSlot<'c> {
 impl PendingSlot<'_> {
     fn bits(&self) -> u64 {
         self.ratio.bits()
+            + self.producing_receiver.saved_bits()
             + self
                 .emitted
                 .iter()
@@ -265,6 +267,7 @@ impl PendingSlot<'_> {
 /// The first law's arrived operand (the reference's `Arrived`), with its counts on the card.
 struct Arrived<'c> {
     ratio: PendingRatio,
+    producing_receiver: ReceivingPhases,
     targets: Vec<usize>,
     moment: MomentSnapshot<'c>,
     /// The opening the compared word opened on, so the successor's re-read opens on it too.
@@ -274,6 +277,7 @@ struct Arrived<'c> {
 impl Arrived<'_> {
     fn bits(&self) -> u64 {
         self.ratio.bits()
+            + self.producing_receiver.saved_bits()
             + self.opening.bits()
             + self
                 .targets
@@ -400,6 +404,7 @@ impl<'c> Mounted<'c> {
             address: self.address.clone(),
             arrived: self.arrived.as_ref().map(|a| ResidentArrived {
                 ratio: a.ratio.clone(),
+                producing_receiver: a.producing_receiver.clone(),
                 targets: a.targets.clone(),
                 opening: a.opening.host(),
             }),
@@ -723,33 +728,13 @@ impl ExposedResident for Mounted<'_> {
     }
     fn publish_receiving_precision(&mut self, event: &ReceivingPrecision) -> Result<(), HnnError> {
         event.check_constitution(&self.constitution)?;
-        if !self.pending.is_empty() || !self.staged.is_empty() || !self.moments.is_empty() {
-            return Err(HnnError::Unadmitted {
-                reason: "receiving precision publication requires consumed sample handles",
-            });
-        }
-        let retention = retained(&self.field, &self.admitted, self.opens);
-        let next = self.constitution.rebased(
-            holonics::hnn::Locus::ReceivingMap(event.ring()),
-            event.levels(),
-            &retention,
-        )?;
-        // Build and publish the successor before mutating host state. The receiving map is packed
-        // at its new constitutional exponent; all other loci, current/address, tree, ledger and
-        // reception carry remain the resident's existing state.
-        let publication = Publication::publish(
-            self.publication.words.card(),
-            Loci::of(&self.field, &next)?,
-            Some(&self.publication),
-        )?;
-        self.count(|traffic| traffic.publications += publication.octets as u64);
-        self.constitution = next;
-        self.publication = Rc::new(publication);
-        // The compare's arrived operand was already deposited and reread. It was formed at the
-        // predecessor commit and must not survive this constitutive publication.
-        self.arrived = None;
-        self.forget_kept_reads();
-        Ok(())
+        // Host-only accounting tranche: arrived_code_length mutates the resident chart store
+        // and tree. Publishing a cloned ledger alone is not a transaction. Until the device
+        // stages or restores those writes and passes its gate, refuse before any mutation,
+        // including at a fresh mount (the old path silently discarded Arrived).
+        Err(HnnError::Unadmitted {
+            reason: "device receiving precision publication awaits transactional arrived accounting",
+        })
     }
 }
 
@@ -1007,6 +992,7 @@ impl<'c> Resident<'c> {
             };
             resident.arrived = Some(Arrived {
                 ratio: arrived.ratio,
+                producing_receiver: arrived.producing_receiver,
                 targets: arrived.targets,
                 moment,
                 opening,
@@ -1999,6 +1985,7 @@ impl<'c> ExecutionPort for Resident<'c> {
         resident.pending.insert(
             id,
             PendingSlot {
+                producing_receiver: phases.clone(),
                 ratio,
                 emitted: faces.logits.clone(),
                 moment: snapshot,
@@ -2080,6 +2067,7 @@ impl<'c> ExecutionPort for Resident<'c> {
                     .map(|_| resident.store.continuing_charts())
                     .transpose()?;
                 let PendingSlot {
+                    producing_receiver,
                     ratio,
                     moment,
                     opening,
@@ -2098,6 +2086,7 @@ impl<'c> ExecutionPort for Resident<'c> {
                     },
                 );
                 resident.arrived = Some(Arrived {
+                    producing_receiver,
                     ratio,
                     targets,
                     moment,

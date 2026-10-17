@@ -2161,6 +2161,20 @@ pub struct ReceivingPhases {
 }
 
 impl ReceivingPhases {
+    /// Bits retained by an explicit producing-receiver witness: its unsigned operands,
+    /// exact tolerance, rank scope and optional observation-partition tag.
+    pub fn saved_bits(&self) -> u64 {
+        [
+            self.ring as u64, self.first_epoch as u64, self.aperture as u64,
+            self.grain, self.depth as u64, self.rank as u64,
+        ]
+        .into_iter()
+        .map(|n| u64::from(u64::BITS - n.leading_zeros()))
+        .sum::<u64>()
+            + self.tolerance.numer().bits() + 1 + self.tolerance.denom().bits()
+            + 1 + 1 + u64::from(self.observation_partition.is_some())
+    }
+
     /// [definition; agent-inferred, October 4] The saved declaring phases. The rank belongs
     /// to the declaring medium; restoring it does not execute a new observability experiment.
     pub(crate) fn write_saved(&self, s: &mut String) {

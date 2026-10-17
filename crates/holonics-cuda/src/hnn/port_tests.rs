@@ -2849,11 +2849,11 @@ fn full_resident_continuation_case(field: Field) {
     );
 }
 
-/// Every erased receiver component survives the same admitted precision publication, including
-/// turns, while a previously published component cannot discharge another row's demand.
+/// This host-only accounting tranche deliberately refuses device precision publication before
+/// mutating any state. Device arrived accounting still needs its chart-store/tree transaction.
 #[test]
 #[ignore = "needs the CUDA card; run alone with --include-ignored --test-threads=1"]
-fn the_card_receiving_component_precision_preserves_outputs_and_cold_continuation() {
+fn the_card_receiving_precision_refuses_until_arrived_accounting_is_transactional() {
     use holonics::hnn::Locus;
     use holonics::hnn::constitution::{ContinuingState, Lattice};
     let field = chain();
@@ -2921,66 +2921,18 @@ fn the_card_receiving_component_precision_preserves_outputs_and_cold_continuatio
     let device = Resident::campaign_one(&card);
     let mut h = host.mount_with(&field, &current, theta.clone()).unwrap();
     let mut d = device.mount_with(&field, &current, theta).unwrap();
-    same(
-        "component precision publication",
-        h.publish_receiving_precision(&event),
+    let before = d.continuing_state(field.sources()[0]).unwrap();
+    h.publish_receiving_precision(&event).unwrap();
+    assert!(matches!(
         d.publish_receiving_precision(&event),
-    )
-    .unwrap();
-    assert_eq!(h.constitution(), d.constitution());
-    assert_eq!(h.current(), &current);
+        Err(HnnError::Unadmitted {
+            reason: "device receiving precision publication awaits transactional arrived accounting"
+        })
+    ));
+    assert_eq!(d.continuing_state(field.sources()[0]).unwrap(), before);
     assert_eq!(d.current(), &current);
-    let actual = d
-        .constitution()
-        .receiving_map(ring)
-        .unwrap()
-        .apply(&feature)
-        .unwrap();
-    assert_eq!(actual[0], Rat::one());
-    assert!(!actual[2].is_zero());
-    assert!(!actual[3].is_zero());
-    assert!(
-        d.publish_receiving_precision(&event).is_err(),
-        "stale event must refuse"
-    );
-    let saved = d.continuing_state(field.sources()[0]).unwrap();
-    assert_eq!(
-        saved.to_text(),
-        h.continuing_state(field.sources()[0]).unwrap().to_text()
-    );
-    let mut cold = device
-        .mount_continued(&field, &current, opening, &saved)
-        .unwrap();
-    assert_eq!(cold.constitution(), d.constitution());
-    let input = word(&field, 8, 0xC0_19);
-    let ingested = same(
-        "component publication input",
-        host.ingest(&mut h, None, &input),
-        device.ingest(&mut d, None, &input),
-    )
-    .unwrap();
-    assert_eq!(device.ingest(&mut cold, None, &input).unwrap(), ingested);
-    let phases = h.admitted()[0].clone();
-    let refined = same(
-        "component publication actual word",
-        host.refine(&mut h, &ingested.0, &phases),
-        device.refine(&mut d, &ingested.0, &phases),
-    )
-    .unwrap();
-    assert_eq!(
-        device.refine(&mut cold, &ingested.0, &phases).unwrap(),
-        refined
-    );
-    let released = same(
-        "component publication actual release",
-        host.release(&mut h, &refined.0, &releasing()),
-        device.release(&mut d, &refined.0, &releasing()),
-    )
-    .unwrap();
-    assert_eq!(
-        device.release(&mut cold, &refined.0, &releasing()).unwrap(),
-        released
-    );
+    assert_ne!(h.constitution(), d.constitution());
+
 }
 
 /// The card reads one fixed producing window per call, and receives its own released prefix

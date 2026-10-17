@@ -365,6 +365,10 @@ pub enum HnnError {
     /// THE_MACHINE guard 9: an encoded passage this field does not read.
     #[error("the encoded passage does not enter this field: {reason}")]
     Unadmitted { reason: &'static str },
+    /// A receiving publication cannot move a ledger occurrence without its bounded operand,
+    /// or account an operand that has no matching reached occurrence.
+    #[error("receiving precision occurrence mismatch: ledger={occurrence}, arrived={arrived}")]
+    PrecisionOccurrence { occurrence: bool, arrived: bool },
     #[error(
         "finite comparison unresolved after {attempts} candidate reads; next halving {next_halving}, unchanged={unchanged}, smallest step={smallest_step:?}: {reason}"
     )]

@@ -1,0 +1,145 @@
+{
+  "scope": "private exterior durability harness only; no production resume and no new full-row run",
+  "base_production_tree": "ee58aabbeb853c061c97c999603fdfe1a70e8db6",
+  "source_review": "accepted by independent read-only reviewer",
+  "final_gates": {
+    "durable-final-early-refusal": {
+      "command": [
+        "<test-binaries>/observed_durable_harness-e5d5a4a29870be20",
+        "source_or_fork_marker_write_failure_prevents_release_and_answer_phases",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "projection_ns": 60000000000,
+      "deadline_s": 60,
+      "wall_ns": 7290063966,
+      "peak_kib": 54440,
+      "exit": 0
+    },
+    "durable-final-parity": {
+      "command": [
+        "<test-binaries>/observed_durable_harness-e5d5a4a29870be20",
+        "durable_and_none_section_paths_match_native_receipts_raw_artifacts_and_cursors",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "projection_ns": 60000000000,
+      "deadline_s": 60,
+      "wall_ns": 22756002567,
+      "peak_kib": 82424,
+      "exit": 0
+    },
+    "durable-final-snapshot": {
+      "command": [
+        "<test-binaries>/observed_durable_harness-e5d5a4a29870be20",
+        "durable_source_snapshot_matches_native_text_and_preserves_whole_trunk_debug",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "projection_ns": 60000000000,
+      "deadline_s": 60,
+      "wall_ns": 7667831631,
+      "peak_kib": 86836,
+      "exit": 0
+    },
+    "durable-final-no-overwrite": {
+      "command": [
+        "<test-binaries>/observed_durable_harness-e5d5a4a29870be20",
+        "atomic_publication_refuses_existing_final_without_overwrite",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "projection_ns": 60000000000,
+      "deadline_s": 60,
+      "wall_ns": 3674230,
+      "peak_kib": 8704,
+      "exit": 0
+    },
+    "durable-final-cold": {
+      "command": [
+        "<test-binaries>/observed_durable_harness-e5d5a4a29870be20",
+        "saved_native_state_cold_mount_matches_warm_fork_and_next_cell",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "projection_ns": 60000000000,
+      "deadline_s": 60,
+      "wall_ns": 12838813630,
+      "peak_kib": 93524,
+      "exit": 0
+    },
+    "durable-final-test-build": {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--manifest-path",
+        ".local/observed-durable/Cargo.toml",
+        "--no-run"
+      ],
+      "projection_ns": 180000000000,
+      "deadline_s": 180,
+      "wall_ns": 1309877642,
+      "peak_kib": 313568,
+      "exit": 0
+    },
+    "durable-final-late-refusal": {
+      "command": [
+        "<test-binaries>/observed_durable_harness-e5d5a4a29870be20",
+        "fork_result_write_failure_preserves_source_trunk_and_prevents_answer_after_one_fork",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "projection_ns": 60000000000,
+      "deadline_s": 60,
+      "wall_ns": 11105234932,
+      "peak_kib": 64968,
+      "exit": 0
+    },
+    "durable-clippy": {
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--manifest-path",
+        ".local/observed-durable/Cargo.toml",
+        "--all-targets",
+        "--",
+        "-D",
+        "clippy::disallowed_types",
+        "-D",
+        "clippy::disallowed_methods",
+        "-D",
+        "clippy::float_arithmetic"
+      ],
+      "projection_ns": 180000000000,
+      "deadline_s": 180,
+      "wall_ns": 12585226287,
+      "peak_kib": 1044544,
+      "exit": 0
+    }
+  },
+  "pins": {
+    "src/main.rs": "c85fd3358c5e5f8f7e587485f4bf556e57aa816e6c6c6734b5ff36a7586d13e3",
+    "src/listener/durable.rs": "3024874a41990184dc930b13646893b59f8561116fbd7bbe781375d1419e12c3",
+    "src/listener/octets.rs": "9e4da8caabf3d5fdfefcc2f61557a3fb8880215376ddf676605d25f3ec4291ef",
+    "src/listener/continuing.rs": "4753fd8382b4c7813a96af92e18016045ed188be5653586eb05e4970b3a7618f",
+    "Cargo.toml": "caf6bb323da39b08cb9308e0e78c768e2f60ada0f626abe122d6554a1149d5b4",
+    "Cargo.lock": "ebab5ed58abdc39a56a9ef25d1724edc6b4ce29b296d27c39064257650148cf8",
+    "features.txt": "6dce47357089fd87bcb861e2a41fd5ca452a7ac008b72125851fa33931729504",
+    "continuing-instrumentation.diff": "5ab232f3719244d857f6a507c46e30ed35f9cd97f080aa347b9a8148113ea2da",
+    "durable-helper.diff": "960cd85c244fa2cf7c3286d64f3219d0692e7333381af3a93993cc9282a6398e",
+    "src_main.rs.diff": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src_listener_continuing.rs.diff": "5ab232f3719244d857f6a507c46e30ed35f9cd97f080aa347b9a8148113ea2da",
+    "src_listener_durable.rs.diff": "960cd85c244fa2cf7c3286d64f3219d0692e7333381af3a93993cc9282a6398e",
+    "Cargo.lock.diff": "28229906f61f1d0681b0ef889e3cdb69da2c9156c887fe3f35e211c4e0de6d4b",
+    "Cargo.toml.diff": "68c411cc9022ca11e1604c37c9e00c88b54a2d430731b2b6dd820d28537532f4"
+  },
+  "test_binary_sha256": "69e08b1d09e771b4fa7b5e2bfd65881f701ddb24ab6697a7e07c6e8699845c87",
+  "rust_toolchain": "1.99.1-x86_64-unknown-linux-gnu",
+  "build_jobs": 1,
+  "rayon_threads": 1,
+  "incremental": false,
+  "pair_norm_feature": false,
+  "earlier_failed_receipts": "preserved in receipts; test-only corrections exclude reconstructed cold cache ordering/exterior tally and clone identical opening for strict failure check"
+}

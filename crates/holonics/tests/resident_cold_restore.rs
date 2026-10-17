@@ -7,7 +7,8 @@ use holonics::hnn::Encoded;
 use holonics::hnn::constitution::ContinuingState;
 use holonics::hnn::field::{ContactDeclaration, CribDeclaration, ReceiverDeclaration};
 use holonics::hnn::port::{ExecutionPort, Handle};
-use holonics::hnn::reference::Reference;
+use holonics::hnn::receiving::ReceivingPhases;
+use holonics::hnn::reference::{Reference, Resident};
 use holonics::hnn::{Constitution, Current, Field, FieldDeclaration, RingDeclaration};
 use holonics::holarchy::terrain::{CyclicLaw, KnownTruth};
 use holonics::ratio::{integer, rat};
@@ -77,6 +78,35 @@ fn target(field: &Field) -> Encoded {
     let truth = KnownTruth::cyclic(CyclicLaw::Line, 2, 2_026_100_983, 1, 2).unwrap();
     assert_eq!(truth.passages(), &[vec![1, 0]]);
     Encoded::identity(&truth, field).unwrap().remove(0)
+}
+
+/// A contained future receiver that changes the exact family witness without changing this
+/// fixture's retained causal loci. Depth is not part of containment or the causal diamond.
+fn changed_future_family(field: &Field, resident: &Resident) -> Vec<ReceivingPhases> {
+    let mut declaration = field.receivers()[0].clone();
+    assert!(declaration.depth > 0);
+    declaration.depth -= 1;
+    let phases = ReceivingPhases::declare(
+        field,
+        resident.constitution(),
+        resident.current(),
+        &declaration,
+    )
+    .unwrap();
+    assert_ne!(phases, resident.admitted()[0]);
+    vec![phases]
+}
+
+fn assert_same_endpoint(reference: &Reference, left: &Resident, right: &Resident) {
+    let (_, left_current, left_handles) = reference.read(left).unwrap();
+    let (_, right_current, right_handles) = reference.read(right).unwrap();
+    assert_eq!(right_current, left_current);
+    assert_eq!(right_handles, left_handles);
+    assert_eq!(right.constitution(), left.constitution());
+    assert_eq!(right.carried(), left.carried());
+    assert_eq!(right.address(), left.address());
+    assert_eq!(right.admitted(), left.admitted());
+    assert_eq!(right.ledger().balance(), left.ledger().balance());
 }
 
 fn compare_twice(
@@ -191,6 +221,22 @@ fn cold_equivalence(ingest_after_restore: bool, discard_moment: bool, remount_af
             )
             .unwrap();
         assert_eq!(resumed_again.continuing_state(source).unwrap(), state);
+        assert_same_endpoint(&reference, &restored, &resumed_again);
+
+        // Repeat the cold mount from the post-close endpoint and check the same exact operands.
+        let state =
+            ContinuingState::from_text(&resumed_again.continuing_state(source).unwrap().to_text())
+                .unwrap();
+        let resumed_twice = reference
+            .mount_continued(
+                &field,
+                &Current::at_rest(&field),
+                Constitution::initial(&field, u64::MAX).unwrap(),
+                &state,
+            )
+            .unwrap();
+        assert_eq!(resumed_twice.continuing_state(source).unwrap(), state);
+        assert_same_endpoint(&reference, &resumed_again, &resumed_twice);
     }
 }
 
@@ -215,4 +261,135 @@ fn cold_restore_preserves_arrived_without_an_open_moment() {
 #[test]
 fn post_close_save_remounts() {
     cold_equivalence(false, false, true);
+}
+
+#[test]
+fn pending_producer_survives_close_under_a_changed_future_family() {
+    let field = chain();
+    let reference = Reference::new(64, u64::MAX);
+    let mut resident = reference.mount(&field, &Current::at_rest(&field)).unwrap();
+    let producing_phases = resident.admitted()[0].clone();
+    let future = changed_future_family(&field, &resident);
+    let count = usize::try_from(field.population()).unwrap();
+    let (moment, ingested) = reference
+        .ingest(&mut resident, None, &zeros(&field, count))
+        .unwrap();
+    assert!(ingested.forward.present().unwrap().carry_out);
+
+    let (pending, _) = reference
+        .refine(&mut resident, &moment, &producing_phases)
+        .unwrap();
+    let closed = reference.close_aeon(&mut resident, &future).unwrap();
+    let boundary = closed.forward.present().unwrap();
+    assert_eq!(boundary.carried, vec![pending]);
+    assert!(boundary.refused.is_empty());
+    assert!(boundary.collapse.released.is_empty());
+    assert_eq!(resident.admitted(), future);
+
+    // The carried comparison still executes at the exact receiver that produced it, even though
+    // the boundary has admitted a different future family.
+    let (staged, compared) = reference
+        .compare(&mut resident, pending, &target(&field))
+        .unwrap();
+    assert_eq!(compared.phases.present().unwrap(), &[producing_phases]);
+    // Open pending and staged handles are deliberately not passage-saveable. Retire the stage;
+    // its Arrived operand remains the resident's first-law endpoint and is saved below.
+    reference
+        .discard(&mut resident, Handle::Staged(staged))
+        .unwrap();
+
+    let source = field.sources()[0];
+    let state =
+        ContinuingState::from_text(&resident.continuing_state(source).unwrap().to_text()).unwrap();
+    let restored = reference
+        .mount_continued(
+            &field,
+            &Current::at_rest(&field),
+            Constitution::initial(&field, u64::MAX).unwrap(),
+            &state,
+        )
+        .unwrap();
+    assert_eq!(restored.continuing_state(source).unwrap(), state);
+    assert_same_endpoint(&reference, &resident, &restored);
+    let mut restored = restored;
+    let future_phases = restored.admitted()[0].clone();
+    let (future_pending, _) = reference
+        .refine(&mut restored, &moment, &future_phases)
+        .unwrap();
+    reference
+        .discard(&mut restored, Handle::Pending(future_pending))
+        .unwrap();
+}
+
+#[test]
+fn staged_survivor_deposits_after_close_with_arrived_intact() {
+    let field = chain();
+    let reference = Reference::new(64, u64::MAX);
+    let mut resident = reference.mount(&field, &Current::at_rest(&field)).unwrap();
+    let producing_phases = resident.admitted()[0].clone();
+    let future = changed_future_family(&field, &resident);
+    let count = usize::try_from(field.population()).unwrap();
+    let (moment, ingested) = reference
+        .ingest(&mut resident, None, &zeros(&field, count))
+        .unwrap();
+    assert!(ingested.forward.present().unwrap().carry_out);
+    let (pending, _) = reference
+        .refine(&mut resident, &moment, &producing_phases)
+        .unwrap();
+    let (staged, _) = reference
+        .compare(&mut resident, pending, &target(&field))
+        .unwrap();
+
+    let before_close = resident.constitution().clone();
+    let closed = reference.close_aeon(&mut resident, &future).unwrap();
+    let boundary = closed.forward.present().unwrap();
+    assert!(boundary.refused_staged.is_empty());
+    assert!(boundary.collapse.released.is_empty());
+    assert_eq!(resident.constitution(), &before_close);
+    assert!(
+        reference
+            .read(&resident)
+            .unwrap()
+            .2
+            .iter()
+            .any(|(handle, _)| *handle == Handle::Staged(staged))
+    );
+
+    // A successful successor needs the sealed Arrived operand. This proves close carried both
+    // the staged survivor and its original receipt rather than clearing the endpoint.
+    let before_deposit = resident.ledger().balance().clone();
+    assert_eq!(before_deposit.closing, boundary.first_law.closing);
+    reference.deposit(&mut resident, staged).unwrap();
+    assert_eq!(
+        resident.ledger().balance().depositions,
+        before_deposit.depositions + 1
+    );
+    assert_eq!(
+        resident.ledger().balance().arrivals,
+        before_deposit.arrivals
+    );
+    assert_eq!(resident.ledger().balance().arrived, before_deposit.arrived);
+    assert_eq!(resident.ledger().balance().opening, before_deposit.opening);
+
+    let source = field.sources()[0];
+    let state =
+        ContinuingState::from_text(&resident.continuing_state(source).unwrap().to_text()).unwrap();
+    let restored = reference
+        .mount_continued(
+            &field,
+            &Current::at_rest(&field),
+            Constitution::initial(&field, u64::MAX).unwrap(),
+            &state,
+        )
+        .unwrap();
+    assert_eq!(restored.continuing_state(source).unwrap(), state);
+    assert_same_endpoint(&reference, &resident, &restored);
+    let mut restored = restored;
+    let future_phases = restored.admitted()[0].clone();
+    let (future_pending, _) = reference
+        .refine(&mut restored, &moment, &future_phases)
+        .unwrap();
+    reference
+        .discard(&mut restored, Handle::Pending(future_pending))
+        .unwrap();
 }

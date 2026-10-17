@@ -1,0 +1,286 @@
+{
+  "initial": {
+    "equal": true,
+    "integrated_sha256": "eb38487d9f0bbd4ef36c22b82ee97b4149068bbaae17566ef4074511b9114c85",
+    "fixed_sha256": "eb38487d9f0bbd4ef36c22b82ee97b4149068bbaae17566ef4074511b9114c85"
+  },
+  "final": {
+    "equal": true,
+    "integrated_sha256": "35539760b13302413f326ee5c973d48d165caaa5318908e588185fb33ff3ef7a",
+    "fixed_sha256": "35539760b13302413f326ee5c973d48d165caaa5318908e588185fb33ff3ef7a"
+  },
+  "receipts_equal_except_checked_flag": true,
+  "arms": {
+    "integrated": {
+      "run": {
+        "command": [
+          "<WORKSPACE_ROOT>/cloud-rust-tools/target/debug/observed-matched-harness",
+          "--observed-continuing",
+          "--learn",
+          "<WORKSPACE_ROOT>/precision-publication/.local/observed-matched/fixtures/two_sections.hlsn",
+          "--population",
+          "65536",
+          "--max-release-octets",
+          "1",
+          "--keys",
+          "<WORKSPACE_ROOT>/precision-publication/.local/observed-matched/fixtures/keys.bin"
+        ],
+        "environment": {
+          "RAYON_NUM_THREADS": "1",
+          "OBSERVED_MATCHED_ARM_DIR": "<WORKSPACE_ROOT>/precision-publication/.local/observed-matched/arms/integrated"
+        },
+        "started_utc": "2026-10-17T00:10:49.434436+00:00",
+        "wall_ns": 25327740433,
+        "deadline_s": 60,
+        "projection_ns": 60000000000,
+        "peak_kib": 54828,
+        "exit": 0
+      },
+      "delivered": 16,
+      "events": 0,
+      "checked": 16,
+      "releases": [
+        "observed_release section=0 classes=[0, 0] stop=declared_cap raw_pieces=[End] text=\"⟨end⟩\"",
+        "observed_release section=1 classes=[0, 0] stop=declared_cap raw_pieces=[End] text=\"⟨end⟩\""
+      ],
+      "stepped_entries": [
+        0,
+        554,
+        2136,
+        2596,
+        2314,
+        1714,
+        2387,
+        2244,
+        2156,
+        1955,
+        2497,
+        2126,
+        1940,
+        1706,
+        2784,
+        2302
+      ],
+      "comparison_ingestion_commits": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          15,
+          16
+        ]
+      ],
+      "cell_elapsed_ns": [
+        568650170,
+        546172515,
+        858802174,
+        1220141895,
+        1137500819,
+        1163457523,
+        1168338423,
+        1367259720,
+        1382931671,
+        1365738388,
+        1233384313,
+        1422346155,
+        1329566716,
+        1435434533,
+        1313732423,
+        1379847368
+      ]
+    },
+    "fixed-control": {
+      "run": {
+        "command": [
+          "<WORKSPACE_ROOT>/cloud-rust-tools/target/debug/observed-matched-harness",
+          "--observed-continuing",
+          "--learn",
+          "<WORKSPACE_ROOT>/precision-publication/.local/observed-matched/fixtures/two_sections.hlsn",
+          "--population",
+          "65536",
+          "--max-release-octets",
+          "1",
+          "--keys",
+          "<WORKSPACE_ROOT>/precision-publication/.local/observed-matched/fixtures/keys.bin",
+          "--fixed-precision-control"
+        ],
+        "environment": {
+          "RAYON_NUM_THREADS": "1",
+          "OBSERVED_MATCHED_ARM_DIR": "<WORKSPACE_ROOT>/precision-publication/.local/observed-matched/arms/fixed-control"
+        },
+        "started_utc": "2026-10-17T00:11:14.762596+00:00",
+        "wall_ns": 24891272790,
+        "deadline_s": 60,
+        "projection_ns": 60000000000,
+        "peak_kib": 54828,
+        "exit": 0
+      },
+      "delivered": 16,
+      "events": 0,
+      "checked": 0,
+      "releases": [
+        "observed_release section=0 classes=[0, 0] stop=declared_cap raw_pieces=[End] text=\"⟨end⟩\"",
+        "observed_release section=1 classes=[0, 0] stop=declared_cap raw_pieces=[End] text=\"⟨end⟩\""
+      ],
+      "stepped_entries": [
+        0,
+        554,
+        2136,
+        2596,
+        2314,
+        1714,
+        2387,
+        2244,
+        2156,
+        1955,
+        2497,
+        2126,
+        1940,
+        1706,
+        2784,
+        2302
+      ],
+      "comparison_ingestion_commits": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          15,
+          16
+        ]
+      ],
+      "cell_elapsed_ns": [
+        538172927,
+        544361616,
+        843523369,
+        1190954866,
+        1087057478,
+        1075652827,
+        1103251176,
+        1384851724,
+        1351135965,
+        1432286449,
+        1284238012,
+        1495503768,
+        1356052228,
+        1437767000,
+        1288981028,
+        1363937142
+      ]
+    }
+  }
+}

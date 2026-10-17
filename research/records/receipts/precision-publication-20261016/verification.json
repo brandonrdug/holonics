@@ -1,0 +1,169 @@
+{
+  "base_commit": "c36c40e3eb832ceb6c00a43acc7709e10602f2e2",
+  "scope": "Host-only receiving precision publication accounting; no live training or activation",
+  "host_build": {
+    "exit": 0,
+    "elapsed_ns": 63117643002,
+    "peak_kib": 2413488,
+    "deadline_seconds": 180,
+    "threads": 1
+  },
+  "checks": {
+    "host-publication": {
+      "result": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0
+    },
+    "ledger": {
+      "result": "ok",
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0
+    },
+    "passage": {
+      "result": "ok",
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0
+    },
+    "cold-guards": {
+      "result": "ok",
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0
+    },
+    "old-output": {
+      "result": "ok",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    },
+    "prequential": {
+      "result": "ok",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    },
+    "exposure": {
+      "result": "ok",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    },
+    "cold-integration": {
+      "result": "FAILED",
+      "passed": 3,
+      "failed": 1,
+      "ignored": 0
+    }
+  },
+  "focused_runs": [
+    {
+      "name": "ledger",
+      "exit": 0,
+      "elapsed_ns": 272929767,
+      "peak_kib": 16048,
+      "deadline_seconds": 180,
+      "threads": 1
+    },
+    {
+      "name": "passage",
+      "exit": 0,
+      "elapsed_ns": 109103671,
+      "peak_kib": 29248,
+      "deadline_seconds": 180,
+      "threads": 1
+    },
+    {
+      "name": "cold-guards",
+      "exit": 0,
+      "elapsed_ns": 397511077,
+      "peak_kib": 30136,
+      "deadline_seconds": 180,
+      "threads": 1
+    },
+    {
+      "name": "old-output",
+      "exit": 0,
+      "elapsed_ns": 500003992,
+      "peak_kib": 31528,
+      "deadline_seconds": 180,
+      "threads": 1
+    },
+    {
+      "name": "prequential",
+      "exit": 0,
+      "elapsed_ns": 14679564,
+      "peak_kib": 31528,
+      "deadline_seconds": 180,
+      "threads": 1
+    },
+    {
+      "name": "exposure",
+      "exit": 0,
+      "elapsed_ns": 1416099283,
+      "peak_kib": 32308,
+      "deadline_seconds": 180,
+      "threads": 1
+    },
+    {
+      "name": "cold-integration",
+      "exit": 101,
+      "elapsed_ns": 35561177034,
+      "peak_kib": 1545844,
+      "deadline_seconds": 180,
+      "threads": 1
+    }
+  ],
+  "cp4_migration": {
+    "native_load_and_mount": "pass",
+    "all_nonpassage_state_equal": true,
+    "all_parsed_passage_parts_equal": true,
+    "original_sha256_before_and_after": "60ac5588103a53afeedf0d0c06c3b9e9fb7d8360416719cc6053a11a6744e51d",
+    "migrated_scratch_sha256": "328b5026f11c9239447e40fde55f5b4408a2255b046afd16aa80cde50b34b190",
+    "old_passage_version": 2,
+    "new_passage_version": 3,
+    "bytes_equal": false,
+    "recorded_publications": 0,
+    "historical_publications_reconstructed": false
+  },
+  "known_failure": {
+    "test": "post_close_save_remounts",
+    "reason": "The existing parser requires Arrived phases in the currently admitted family, but close_aeon with an empty future family retains the arrived accounting operand.",
+    "preexisting_guard_commit": "b80da90",
+    "introduced_by_this_tranche": false,
+    "evidence": "Independent source/blame review; test performs no precision publication. Predecessor binary was not rerun.",
+    "action": "Preserved strict producer admission; separate provenance/release-certificate correction required."
+  },
+  "cuda": {
+    "all_targets_typecheck": "pass",
+    "precision_publication": "explicit unsupported guard before mutation",
+    "device_test": "not run",
+    "gpu_parity_claimed": false
+  },
+  "setup_failures": [
+    {
+      "kind": "sparse fixture missing",
+      "action": "Restored tracked affine-witness.tsv receipt directory and reran same fixed deadline."
+    },
+    {
+      "kind": "private cp4 probe passed contemporary constitution where API required declared opening",
+      "action": "Corrected probe argument; original checkpoint remained unchanged."
+    }
+  ],
+  "full_gate": {
+    "exit": 0,
+    "elapsed_ns": 131147176569,
+    "peak_kib": 1697348,
+    "deadline_seconds": 180,
+    "threads": 1,
+    "projection_basis": "pair norm full gate 129 seconds",
+    "phases_ms": {
+      "workspace_all_targets": 44975,
+      "guard_lints": 44841,
+      "guard_doctests": 41322
+    },
+    "doctests_passed": 64
+  }
+}

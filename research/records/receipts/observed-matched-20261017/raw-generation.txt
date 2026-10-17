@@ -1,0 +1,13 @@
+Fresh matched observed-continuation diagnostic
+Fixture: A → B, then C → D. Each release occurred before delivering its answer.
+
+integrated
+observed_release section=0 classes=[0, 0] stop=declared_cap raw_pieces=[End] text="⟨end⟩"
+observed_release section=1 classes=[0, 0] stop=declared_cap raw_pieces=[End] text="⟨end⟩"
+
+fixed-control
+observed_release section=0 classes=[0, 0] stop=declared_cap raw_pieces=[End] text="⟨end⟩"
+observed_release section=1 classes=[0, 0] stop=declared_cap raw_pieces=[End] text="⟨end⟩"
+
+Both arms completed 16 delivered classes. Integrated checked precision 16 times; no event arose.
+Initial and final native states match exactly between arms. Raw output is not evidence of useful generation.

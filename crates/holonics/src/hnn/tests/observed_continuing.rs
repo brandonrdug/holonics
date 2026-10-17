@@ -1,6 +1,6 @@
 //! Bounded host observed continuation, using the same source/learning/retention owners.
 use super::learning::{OPEN_BUDGET, chain_declaration};
-use crate::hnn::constitution::Constitution;
+use crate::hnn::constitution::{Constitution, ContinuingState};
 use crate::hnn::encoding::observed::PairedObservation;
 use crate::hnn::encoding::placement::OccurrencePlacement;
 use crate::hnn::field::{ConstitutionRead, Current, Field};
@@ -282,4 +282,179 @@ fn observed_continuation_refuses_past_the_predeclared_population_atomically() {
             .is_err()
     );
     assert_eq!(format!("{resident:?}"), before);
+}
+
+#[test]
+fn integrated_observation_keeps_refine_blind_and_reencodes_same_placed_class_after_deposit() {
+    let (reference, trunk, pairing) = fixture_receiver(1, 1 << 16, 0);
+    let field = trunk.field();
+    let placement = OccurrencePlacement::at(field, trunk.current(), &[vec![1, 1, 1]]).unwrap();
+
+    // The delivered class and its placement enter after the same blind refine.
+    let mut zero = trunk.clone();
+    let mut two = trunk.clone();
+    let zero_receipt = reference
+        .observe_cell_continuing_with_receiving_precision(&mut zero, &pairing, 0, Some(&placement))
+        .unwrap();
+    let two_receipt = reference
+        .observe_cell_continuing_with_receiving_precision(&mut two, &pairing, 2, Some(&placement))
+        .unwrap();
+    assert_eq!(zero_receipt.prediction, two_receipt.prediction);
+    assert_eq!(zero_receipt.refine, two_receipt.refine);
+    assert!(zero_receipt.precision.checked && two_receipt.precision.checked);
+    assert_eq!(zero.current().lift(), placement.arrivals()[0]);
+    assert_eq!(two.current().lift(), placement.arrivals()[0]);
+    let (zero_moment, _) = zero.continuing().unwrap();
+    let (two_moment, _) = two.continuing().unwrap();
+    assert_eq!(
+        zero.moment(&zero_moment)
+            .unwrap()
+            .phase_counts(0, 1)
+            .unwrap(),
+        &[1, 0, 0, 0]
+    );
+    assert_eq!(
+        two.moment(&two_moment).unwrap().phase_counts(0, 1).unwrap(),
+        &[0, 0, 1, 0]
+    );
+
+    // On the source-local paired fixture, class 2 changes the actual source material. The
+    // observation compared below was admitted at the old material and must be encoded again
+    // with the same class and placement after its deposit/publication.
+    let mut continuing = trunk.clone();
+    reference
+        .observe_cell_continuing_with_receiving_precision(&mut continuing, &pairing, 0, None)
+        .unwrap();
+    let before = continuing.constitution().clone();
+    let next_placement =
+        OccurrencePlacement::at(field, continuing.current(), &[vec![2, 1, 0]]).unwrap();
+    let stale = PairedObservation::admit(field, &before, &pairing)
+        .unwrap()
+        .encode_placed(&[2], &next_placement)
+        .unwrap();
+    stale.check_observed_material(&before).unwrap();
+    let before_port = before.source_port(0).unwrap().clone();
+    let receipt = reference
+        .observe_cell_continuing_with_receiving_precision(
+            &mut continuing,
+            &pairing,
+            2,
+            Some(&next_placement),
+        )
+        .unwrap();
+    assert_eq!(receipt.cells, 2);
+    assert_eq!(continuing.current().lift(), next_placement.arrivals()[0]);
+    assert_ne!(
+        continuing.constitution().source_port(0).unwrap(),
+        &before_port,
+        "the comparison's reached source material must actually change"
+    );
+    assert!(
+        stale
+            .check_observed_material(continuing.constitution())
+            .is_err()
+    );
+    assert_eq!(receipt.comparison_commit, before.commit());
+    assert_ne!(receipt.precision.before_commit, receipt.comparison_commit);
+    assert_eq!(receipt.ingestion_commit, receipt.precision.after_commit);
+    let (moment, _) = continuing.continuing().unwrap();
+    assert_eq!(
+        continuing
+            .moment(&moment)
+            .unwrap()
+            .phase_counts(0, 1)
+            .unwrap(),
+        &[1, 0, 0, 0]
+    );
+    assert_eq!(
+        continuing
+            .moment(&moment)
+            .unwrap()
+            .phase_counts(0, 2)
+            .unwrap(),
+        &[0, 0, 1, 0]
+    );
+}
+
+#[test]
+fn integrated_natural_no_event_leaves_precision_accounting_unchanged() {
+    // This unmodified paired receiver-2 fixture is a natural no-event control. No carried map
+    // remainder or feature is seeded by the test.
+    let (reference, mut resident, pairing) = fixture(1);
+    let receipt = reference
+        .observe_cell_continuing_with_receiving_precision(&mut resident, &pairing, 0, None)
+        .unwrap();
+    let precision = &receipt.precision;
+    assert!(precision.checked);
+    assert!(precision.event.is_none());
+    assert_eq!(precision.before_commit, precision.after_commit);
+    assert_eq!(precision.before_exponent, precision.after_exponent);
+    assert_eq!(precision.balance_before, precision.balance_after);
+    assert_eq!(precision.balance_after.publications, 0);
+}
+
+#[test]
+fn integrated_precision_continuation_restores_v4_provenance_through_carryout() {
+    use num_bigint::BigInt;
+
+    let (reference, mounted, pairing) = fixture(1);
+    let field = mounted.field();
+    let opening = Current::at(
+        field,
+        field
+            .rings()
+            .iter()
+            .map(|ring| BigInt::from(ring.period() - 1))
+            .collect(),
+    )
+    .unwrap();
+    let mut warm = reference
+        .mount_with(field, &opening, mounted.constitution().clone())
+        .unwrap();
+    let first = reference
+        .observe_cell_continuing_with_receiving_precision(&mut warm, &pairing, 0, None)
+        .unwrap();
+    assert!(
+        first.close.is_some(),
+        "the first cell crosses the joint clock"
+    );
+
+    // The carried passage, including the producing receiver of the retained arrived operand,
+    // is restored from v4 rather than reconstructed from the still-admitted family.
+    let state = warm.continuing_state(field.sources()[0]).unwrap();
+    let cold_state = ContinuingState::from_text(&state.to_text()).unwrap();
+    assert!(
+        cold_state
+            .passage()
+            .unwrap()
+            .starts_with("resident-passage 4\n")
+    );
+    let mut cold = reference
+        .mount_continued(
+            field,
+            &Current::at_rest(field),
+            mounted.constitution().clone(),
+            &cold_state,
+        )
+        .unwrap();
+    assert_eq!(cold.charts(), warm.charts());
+    assert_eq!(cold.address(), warm.address());
+    assert_eq!(cold.current(), warm.current());
+    assert_eq!(cold.continuing(), warm.continuing());
+
+    let warm_next = reference
+        .observe_cell_continuing_with_receiving_precision(&mut warm, &pairing, 2, None)
+        .unwrap();
+    let cold_next = reference
+        .observe_cell_continuing_with_receiving_precision(&mut cold, &pairing, 2, None)
+        .unwrap();
+    assert_eq!(warm_next, cold_next);
+    assert_eq!(
+        warm.continuing_state(0).unwrap(),
+        cold.continuing_state(0).unwrap()
+    );
+    assert_eq!(warm.constitution(), cold.constitution());
+    assert_eq!(warm.current(), cold.current());
+    assert_eq!(warm.carried(), cold.carried());
+    assert_eq!(warm.charts(), cold.charts());
 }

@@ -1,0 +1,265 @@
+{
+  "base_commit": "c36c40e3eb832ceb6c00a43acc7709e10602f2e2",
+  "prior_verified_tree": "60b85f958fb277b7ad1dd30ae3d76e9e64fedb18",
+  "scope": "Host observed continuing derived receiving precision; no diagnostic run or live activation in this receipt",
+  "checks": {
+    "final-transactions": {
+      "command": [
+        "<WORKSPACE_ROOT>/cloud-rust-tools/target/debug/deps/holonics-44d467d5c1b701d8",
+        "hnn::reference::observed::precision_tests",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "projection_ns": 60000000000,
+      "deadline_s": 60,
+      "wall_ns": 562457582,
+      "peak_kib": 30948,
+      "exit": 0,
+      "passed": 3,
+      "failed": 0
+    },
+    "final-continuation": {
+      "command": [
+        "<WORKSPACE_ROOT>/cloud-rust-tools/target/debug/deps/holonics-44d467d5c1b701d8",
+        "hnn::tests::observed_continuing",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "projection_ns": 60000000000,
+      "deadline_s": 60,
+      "wall_ns": 1436072065,
+      "peak_kib": 31464,
+      "exit": 0,
+      "passed": 9,
+      "failed": 0
+    },
+    "final-publication": {
+      "command": [
+        "<WORKSPACE_ROOT>/cloud-rust-tools/target/debug/deps/holonics-44d467d5c1b701d8",
+        "hnn::reference::precision_publication_tests",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "projection_ns": 60000000000,
+      "deadline_s": 60,
+      "wall_ns": 296208743,
+      "peak_kib": 28832,
+      "exit": 0,
+      "passed": 6,
+      "failed": 0
+    },
+    "final-passage": {
+      "command": [
+        "<WORKSPACE_ROOT>/cloud-rust-tools/target/debug/deps/holonics-44d467d5c1b701d8",
+        "hnn::reference::passage::tests",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "projection_ns": 60000000000,
+      "deadline_s": 60,
+      "wall_ns": 556224452,
+      "peak_kib": 29880,
+      "exit": 0,
+      "passed": 6,
+      "failed": 0
+    },
+    "final-ledger": {
+      "command": [
+        "<WORKSPACE_ROOT>/cloud-rust-tools/target/debug/deps/holonics-44d467d5c1b701d8",
+        "aeon::first_law::tests",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "projection_ns": 60000000000,
+      "deadline_s": 60,
+      "wall_ns": 274500903,
+      "peak_kib": 16132,
+      "exit": 0,
+      "passed": 9,
+      "failed": 0
+    },
+    "final-old-output": {
+      "command": [
+        "<WORKSPACE_ROOT>/cloud-rust-tools/target/debug/deps/holonics-44d467d5c1b701d8",
+        "a_compare_returns_the_same_with_and_without_the_refines_kept_read",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "projection_ns": 60000000000,
+      "deadline_s": 60,
+      "wall_ns": 577673876,
+      "peak_kib": 30260,
+      "exit": 0,
+      "passed": 1,
+      "failed": 0
+    },
+    "final-prequential": {
+      "command": [
+        "<WORKSPACE_ROOT>/cloud-rust-tools/target/debug/deps/holonics-44d467d5c1b701d8",
+        "landmark_prequential_partitions_the_cut",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "projection_ns": 60000000000,
+      "deadline_s": 60,
+      "wall_ns": 15266470,
+      "peak_kib": 23432,
+      "exit": 0,
+      "passed": 1,
+      "failed": 0
+    },
+    "listener-integrated": {
+      "command": [
+        "<WORKSPACE_ROOT>/cloud-rust-tools/target/debug/examples/listener-785dd9e17b5cc32f",
+        "integrated_two_sections_match_direct_primitive_and_release_keeps_trunk_exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "projection_ns": 60000000000,
+      "deadline_s": 60,
+      "wall_ns": 43360992437,
+      "peak_kib": 111336,
+      "exit": 0,
+      "passed": 1,
+      "failed": 0
+    },
+    "listener-fixed": {
+      "command": [
+        "<WORKSPACE_ROOT>/cloud-rust-tools/target/debug/examples/listener-785dd9e17b5cc32f",
+        "fixed_control_two_sections_match_direct_primitive_and_release_keeps_trunk_exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "projection_ns": 60000000000,
+      "deadline_s": 60,
+      "wall_ns": 43158949841,
+      "peak_kib": 110200,
+      "exit": 0,
+      "passed": 1,
+      "failed": 0
+    },
+    "listener-leakage": {
+      "command": [
+        "<WORKSPACE_ROOT>/cloud-rust-tools/target/debug/examples/listener-785dd9e17b5cc32f",
+        "answer_variants_cannot_leak_before_question_end_release",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "projection_ns": 60000000000,
+      "deadline_s": 60,
+      "wall_ns": 23665137366,
+      "peak_kib": 63040,
+      "exit": 0,
+      "passed": 1,
+      "failed": 0
+    },
+    "listener-horizon": {
+      "command": [
+        "<WORKSPACE_ROOT>/cloud-rust-tools/target/debug/examples/listener-785dd9e17b5cc32f",
+        "horizon_refuses_both_observation_and_fork_without_trunk_change",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "projection_ns": 60000000000,
+      "deadline_s": 60,
+      "wall_ns": 10161601766,
+      "peak_kib": 67512,
+      "exit": 0,
+      "passed": 1,
+      "failed": 0
+    },
+    "listener-options": {
+      "command": [
+        "<WORKSPACE_ROOT>/cloud-rust-tools/target/debug/examples/listener-785dd9e17b5cc32f",
+        "explicit_bounds_and_incompatible_options_refuse_before_io",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "projection_ns": 60000000000,
+      "deadline_s": 60,
+      "wall_ns": 1510702259,
+      "peak_kib": 12648,
+      "exit": 0,
+      "passed": 1,
+      "failed": 0
+    },
+    "listener-compatibility": {
+      "command": [
+        "<WORKSPACE_ROOT>/cloud-rust-tools/target/debug/examples/listener-785dd9e17b5cc32f",
+        "--skip",
+        "octets::continuing::tests",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "projection_ns": 60000000000,
+      "deadline_s": 60,
+      "wall_ns": 2370130815,
+      "peak_kib": 19540,
+      "exit": 0,
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "full_gate": {
+    "command": [
+      "bash",
+      "tools/gate.sh"
+    ],
+    "projection_ns": 180000000000,
+    "deadline_s": 180,
+    "wall_ns": 125613943608,
+    "peak_kib": 1701812,
+    "exit": 0,
+    "phases_ms": {
+      "check": 43041,
+      "guard-lints": 42941,
+      "guard-doctests": 39618
+    },
+    "doctests_passed": 64
+  },
+  "builds": {
+    "listener-test-build": {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--example",
+        "listener",
+        "--no-run"
+      ],
+      "projection_ns": 180000000000,
+      "deadline_s": 180,
+      "wall_ns": 35493074287,
+      "peak_kib": 1542052,
+      "exit": 0
+    },
+    "final-source-native-build": {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--lib",
+        "--no-run"
+      ],
+      "projection_ns": 180000000000,
+      "deadline_s": 180,
+      "wall_ns": 58724309746,
+      "peak_kib": 2464160,
+      "exit": 0
+    }
+  },
+  "cp4_original_sha256": "60ac5588103a53afeedf0d0c06c3b9e9fb7d8360416719cc6053a11a6744e51d",
+  "seeded_controls": "Three native publication controls seed legal carried material; distinct from unchanged fresh diagnostic",
+  "cuda": "Shared workspace all-target typecheck only; receiving publication explicitly unsupported; no GPU execution/parity claim",
+  "refusal_policy": "All errors including budget propagate and roll back entire observed cell",
+  "serialization": "Inherited accepted v4 producer consistency; native warm/cold continuation tested after actual publication+close; listener CLI resume remains unsupported",
+  "fixture_corrections": [
+    "same-placement phase-count assertion matched actual shared phase1",
+    "period2 ring cannot accept phase2; source-change placement corrected to [2,1,0]",
+    "implicit class2 locks need not tick every ring; combined close control explicitly places same class at next joint zero"
+  ],
+  "failed_receipts_preserved": true,
+  "raw_logs": ".local/observed-precision-receipts"
+}

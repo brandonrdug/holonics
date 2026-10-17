@@ -1,0 +1,12 @@
+{
+  "<WORKSPACE_ROOT>/cloud-rust-tools/target/debug/observed-matched-harness": "408fcf2a97451e030502b33268131b609332d0426fc94e62136981e85bf13fe1",
+  ".local/observed-matched/Cargo.lock": "88870a11878eac9383d7b14e0c5d61d258c65bfe81e4a4b387d91b4f28721801",
+  ".local/observed-matched/Cargo.toml": "5f23f5dac4c4ef667bf16329fd2e3a110668173495f781e295a93d72d534b081",
+  ".local/observed-matched/instrumentation.diff": "0d974db96924497d4c6c6f8dd616a2c8a72d00550d3673c4cfc01ab099a4dbf9",
+  ".local/observed-matched/routing.diff": "f6753bce5d0944d2ca071a6d006f086f32c1ea59028e8c84ec80ab9b8ab45b10",
+  ".local/observed-matched/source_hashes.tsv": "87cb20319cc8549ce73ff739f1f537ac4963563930f66fb48c6f7f3ab1fafcb9",
+  ".local/observed-matched/features.txt": "08facbf4d394f9fece2ea6a0dfb02ad4557185a1c1dc1f7a66062ab283888b60",
+  ".local/observed-matched/fixtures/two_sections.hlsn": "4a2e97c7a70e20e2af815e8e2b546da071008812e0bca01e6d202a7080e027d8",
+  ".local/observed-matched/fixtures/keys.bin": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+  ".local/observed-precision-receipts/observed-precision-integration.patch": "e87c22b03a4802ff4e4b8c339b5e1561fa5e15928d47f17dbe968a6143fd2b0a"
+}

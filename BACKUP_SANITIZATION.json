@@ -1,0 +1,29 @@
+{
+  "scope": "34-path staged overlay",
+  "sanitized_receipts": [
+    {
+      "path": "research/records/receipts/observed-gsm8k-20261017/run-pins.json",
+      "original_sha256": "a2ddfaa8ab6032d0b8eaf5c13ff0338a888ed4779435ab94358a493ae650ee58",
+      "sanitized_sha256": "c9199a5476664365d0506941b4a43288fd5d62f74489f5b90e94820b97e1aab4",
+      "transformation": "replace /workspace/scratch/f9ddc71ceef2 with <WORKSPACE_ROOT> recursively in JSON strings"
+    },
+    {
+      "path": "research/records/receipts/observed-matched-20261017/execution-pins.json",
+      "original_sha256": "c17fc1e88a6953415e4dc26ba89a89a7a2fa71d51c64b4d39fc41747bda049e6",
+      "sanitized_sha256": "5d3e9df839de233b46a986508cb64da3c2898c862150bbc8a953fb6767df0f3c",
+      "transformation": "replace /workspace/scratch/f9ddc71ceef2 with <WORKSPACE_ROOT> recursively in JSON strings"
+    },
+    {
+      "path": "research/records/receipts/observed-matched-20261017/summary.json",
+      "original_sha256": "ec43c38267c3491bcdf58e5f1713f2e600fbbb27bfa27f1ac889253c563b4b39",
+      "sanitized_sha256": "fb9c816d3091b494056b46ddb81961fb021c330feaf9a0c5bc1508f32d10eab0",
+      "transformation": "replace /workspace/scratch/f9ddc71ceef2 with <WORKSPACE_ROOT> recursively in JSON strings"
+    },
+    {
+      "path": "research/records/receipts/observed-precision-20261017/verification.json",
+      "original_sha256": "79a3a0ee2219d37c453e30208860d25ce6cd72d03d0b52a5d8fbbda0d9bbec8f",
+      "sanitized_sha256": "27cace626f3bf18d82337c8dc7c9be58d44d040a5b04fc73b93760eb5cab6e8d",
+      "transformation": "replace /workspace/scratch/f9ddc71ceef2 with <WORKSPACE_ROOT> recursively in JSON strings"
+    }
+  ]
+}

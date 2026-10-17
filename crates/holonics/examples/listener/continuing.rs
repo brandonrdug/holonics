@@ -1,6 +1,7 @@
-//! Bounded fixed-precision host consumer of the native observed-cell path.
+//! Bounded host consumer of the native observed-cell path with receiving-precision publication.
 //! Section/role labels are exterior provenance, never native semantic IDs.
-//! No precision publication, checkpoint resume, GPU or indefinite-capacity claim.
+//! The fixed-precision control is matched and explicit. No checkpoint resume, GPU or
+//! indefinite-capacity claim.
 use super::*;
 use holonics::hnn::reference::observed::ObservedCellReceipt;
 use holonics::hnn::reference::{Reference, Resident};
@@ -11,6 +12,13 @@ struct ContinuingOptions {
     population: u64,
     release_cells: usize,
     keys: String,
+    precision: PrecisionPath,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum PrecisionPath {
+    ObservedReceivingPublication,
+    FixedPrecisionControl,
 }
 
 fn parse(args: &[String]) -> Result<ContinuingOptions> {
@@ -19,14 +27,20 @@ fn parse(args: &[String]) -> Result<ContinuingOptions> {
     let mut population = None;
     let mut cap = None;
     let mut keys = None;
+    let mut precision = PrecisionPath::ObservedReceivingPublication;
     let mut at = 0;
     while at < args.len() {
         let option = args[at].as_str();
+        if option == "--fixed-precision-control" {
+            precision = PrecisionPath::FixedPrecisionControl;
+            at += 1;
+            continue;
+        }
         if !matches!(
             option,
             "--learn" | "--learn-count" | "--population" | "--max-release-octets" | "--keys"
         ) {
-            return Err(format!("{option} is unsupported in --observed-continuing: bounded fixed-precision mode; precision changes, checkpoint/resume and section read/release options are incompatible with its open moment").into());
+            return Err(format!("{option} is unsupported in --observed-continuing: bounded mode has no precision level/rate knob; checkpoint/resume and section read/release options are incompatible with its open moment").into());
         }
         let value = args
             .get(at + 1)
@@ -58,6 +72,7 @@ fn parse(args: &[String]) -> Result<ContinuingOptions> {
         population,
         release_cells: cap.checked_mul(2).ok_or("release cap overflows cells")?,
         keys: keys.ok_or("--observed-continuing requires --keys for native release draws")?,
+        precision,
     })
 }
 
@@ -79,11 +94,18 @@ fn deliver(
     port: &Reference,
     resident: &mut Resident,
     pairing: &PairingDeclaration,
+    precision: PrecisionPath,
     cells: &[usize],
     mut receipt: impl FnMut(usize, &ObservedCellReceipt),
 ) -> Result<()> {
     for &class in cells {
-        let native = port.observe_cell_continuing(resident, pairing, class, None)?;
+        let native = match precision {
+            PrecisionPath::ObservedReceivingPublication => port
+                .observe_cell_continuing_with_receiving_precision(resident, pairing, class, None)?,
+            PrecisionPath::FixedPrecisionControl => {
+                port.observe_cell_continuing(resident, pairing, class, None)?
+            }
+        };
         receipt(class, &native);
     }
     Ok(())
@@ -155,6 +177,7 @@ fn section(
     port: &Reference,
     resident: &mut Resident,
     pairing: &PairingDeclaration,
+    precision: PrecisionPath,
     input: &Section,
     index: usize,
     cap: usize,
@@ -167,6 +190,7 @@ fn section(
         port,
         resident,
         pairing,
+        precision,
         &input.source_cells(index)?,
         |class, native| receipt("source", class, native),
     )?;
@@ -175,6 +199,7 @@ fn section(
         port,
         resident,
         pairing,
+        precision,
         &input.target_cells(index)?,
         |class, native| receipt("answer", class, native),
     )?;
@@ -188,8 +213,8 @@ pub fn run(port: &Reference, args: &[String]) -> Result<()> {
     // Both horizon and release cap are fixed before even parsing a frame.
     let frames = sections_of(Some(&options.learn), options.count)?;
     println!(
-        "observed_continuing bounded=true precision=fixed open_moment=true checkpoint_resume=false gpu=false population={} max_release_cells={} provenance=exterior",
-        options.population, options.release_cells
+        "observed_continuing bounded=true precision_path={:?} open_moment=true checkpoint_resume=false gpu=false population={} max_release_cells={} provenance=exterior",
+        options.precision, options.population, options.release_cells
     );
     for (index, input) in frames.iter().enumerate() {
         let started = Instant::now();
@@ -197,6 +222,7 @@ pub fn run(port: &Reference, args: &[String]) -> Result<()> {
             port,
             &mut resident,
             &pairing,
+            options.precision,
             input,
             index,
             options.release_cells,
@@ -244,6 +270,17 @@ mod tests {
         assert!(parse(&args(&["--max-release-octets", "1"])).is_err());
         let valid = args(&["--population", "65536", "--max-release-octets", "1"]);
         assert!(parse(&valid).is_ok());
+        assert_eq!(
+            parse(&valid).unwrap().precision,
+            PrecisionPath::ObservedReceivingPublication
+        );
+        let fixed = [valid.clone(), vec!["--fixed-precision-control".into()]].concat();
+        assert_eq!(
+            parse(&fixed).unwrap().precision,
+            PrecisionPath::FixedPrecisionControl
+        );
+        let fixed_with_value = [fixed.clone(), vec!["60".into()]].concat();
+        assert!(parse(&fixed_with_value).is_err(), "no precision knob");
         assert!(
             mounted(&Reference::new(4, BUDGET), 1).is_err(),
             "never silently enlarge population"
@@ -267,11 +304,8 @@ mod tests {
         assert_eq!(super::super::options(&[]).unwrap().max_release_octets, 1228);
         assert!(super::super::options(&["--population".into(), "65536".into()]).is_ok());
     }
-    #[test]
-    fn two_sections_equal_raw_delivery_and_release_keeps_trunk_exact() {
+    fn two_sections_match_direct_primitive_and_release_keeps_trunk_exact(precision: PrecisionPath) {
         let port = Reference::new(4, BUDGET);
-        let (mut split, pairing) = mounted(&port, 65536).unwrap();
-        let mut raw = split.clone();
         let inputs = [
             Section {
                 passages: vec![sections::Passage::Octets(vec![b'A'])],
@@ -282,27 +316,6 @@ mod tests {
                 target: vec![b'D'],
             },
         ];
-        let mut keys = KeyStream::new(vec![0; 256], RELEASE_KEY_BYTES).unwrap();
-        let mut received = Vec::new();
-        let mut roles = [0; 2];
-        for (index, input) in inputs.iter().enumerate() {
-            let released = section(
-                &port,
-                &mut split,
-                &pairing,
-                input,
-                index,
-                2,
-                &mut keys,
-                |role, _, native| {
-                    roles[usize::from(role == "answer")] += 1;
-                    received.push(native.clone());
-                },
-            )
-            .unwrap();
-            assert_eq!(released.0.len(), 2);
-            assert_eq!(released.1, "declared_cap");
-        }
         let sequence: Vec<_> = inputs
             .iter()
             .enumerate()
@@ -313,35 +326,85 @@ mod tests {
                     .chain(s.target_cells(i).unwrap())
             })
             .collect();
-        let raw_receipts: Vec<_> = sequence
-            .iter()
-            .map(|&class| {
-                port.observe_cell_continuing(&mut raw, &pairing, class, None)
-                    .unwrap()
-            })
-            .collect();
-        assert_eq!(roles, [8, 8]);
-        assert_eq!(received, raw_receipts);
-        // Independent executions accrue different exterior wall-clock timings.
-        // Compare every other resident field, including handles, caches and carry.
-        fn without_wall(resident: &Resident) -> String {
-            let text = format!("{resident:?}");
-            let (before, rest) = text.split_once("wall: WallTimes {").unwrap();
-            let (_, after) = rest.split_once('}').unwrap();
-            format!("{before}wall: <exterior timing>{after}")
+        // Each arm is the same two-section resident and is replayed through its exact direct
+        // primitive. This keeps both precision paths on the same delivered classes and moment.
+        {
+            let (mut split, pairing) = mounted(&port, 65536).unwrap();
+            let mut direct = split.clone();
+            let mut keys = KeyStream::new(vec![0; 256], RELEASE_KEY_BYTES).unwrap();
+            let mut received = Vec::new();
+            let mut roles = [0; 2];
+            for (index, input) in inputs.iter().enumerate() {
+                let released = section(
+                    &port,
+                    &mut split,
+                    &pairing,
+                    precision,
+                    input,
+                    index,
+                    2,
+                    &mut keys,
+                    |role, _, native| {
+                        roles[usize::from(role == "answer")] += 1;
+                        received.push(native.clone());
+                    },
+                )
+                .unwrap();
+                assert_eq!(released.0.len(), 2);
+                assert_eq!(released.1, "declared_cap");
+            }
+            let direct_receipts: Vec<_> = sequence
+                .iter()
+                .map(|&class| match precision {
+                    PrecisionPath::ObservedReceivingPublication => port
+                        .observe_cell_continuing_with_receiving_precision(
+                            &mut direct,
+                            &pairing,
+                            class,
+                            None,
+                        )
+                        .unwrap(),
+                    PrecisionPath::FixedPrecisionControl => port
+                        .observe_cell_continuing(&mut direct, &pairing, class, None)
+                        .unwrap(),
+                })
+                .collect();
+            assert_eq!(roles, [8, 8]);
+            assert_eq!(received, direct_receipts, "{precision:?} receipt replay");
+            // Independent executions accrue different exterior wall-clock timings.
+            // Compare every other resident field, including handles, caches and carry.
+            fn without_wall(resident: &Resident) -> String {
+                let text = format!("{resident:?}");
+                let (before, rest) = text.split_once("wall: WallTimes {").unwrap();
+                let (_, after) = rest.split_once('}').unwrap();
+                format!("{before}wall: <exterior timing>{after}")
+            }
+            assert!(
+                without_wall(&split) == without_wall(&direct),
+                "{precision:?} native resident fields differ"
+            );
+            assert_eq!(received.last().unwrap().cells, 16);
+            let before = format!("{split:?}");
+            let released = release_fork(&port, &split, &pairing, 2, &mut keys).unwrap();
+            assert_eq!(released.0.len(), 2);
+            assert_eq!(released.1, "declared_cap");
+            assert_eq!(
+                format!("{split:?}"),
+                before,
+                "{precision:?} fork changed trunk"
+            );
         }
-        assert!(
-            without_wall(&split) == without_wall(&raw),
-            "native resident fields differ"
+    }
+    #[test]
+    fn integrated_two_sections_match_direct_primitive_and_release_keeps_trunk_exact() {
+        two_sections_match_direct_primitive_and_release_keeps_trunk_exact(
+            PrecisionPath::ObservedReceivingPublication,
         );
-        assert_eq!(received.last().unwrap().cells, 16);
-        let before = format!("{split:?}");
-        let released = release_fork(&port, &split, &pairing, 2, &mut keys).unwrap();
-        assert_eq!(released.0.len(), 2);
-        assert_eq!(released.1, "declared_cap");
-        assert!(
-            before == format!("{split:?}"),
-            "fork changed the exact trunk"
+    }
+    #[test]
+    fn fixed_control_two_sections_match_direct_primitive_and_release_keeps_trunk_exact() {
+        two_sections_match_direct_primitive_and_release_keeps_trunk_exact(
+            PrecisionPath::FixedPrecisionControl,
         );
     }
     #[test]
@@ -365,23 +428,38 @@ mod tests {
             before == format!("{trunk:?}"),
             "near-horizon fork changed trunk"
         );
-        deliver(&port, &mut trunk, &pairing, &[0], |_, r| {
-            assert_eq!(r.cells, horizon)
-        })
+        deliver(
+            &port,
+            &mut trunk,
+            &pairing,
+            PrecisionPath::ObservedReceivingPublication,
+            &[0],
+            |_, r| assert_eq!(r.cells, horizon),
+        )
         .unwrap();
         let before = format!("{trunk:?}");
         assert_eq!(
             release_fork(&port, &trunk, &pairing, 2, &mut keys).unwrap(),
             (Vec::new(), "population_refusal")
         );
-        assert!(deliver(&port, &mut trunk, &pairing, &[0], |_, _| {}).is_err());
+        assert!(
+            deliver(
+                &port,
+                &mut trunk,
+                &pairing,
+                PrecisionPath::ObservedReceivingPublication,
+                &[0],
+                |_, _| {}
+            )
+            .is_err()
+        );
         assert!(
             before == format!("{trunk:?}"),
             "horizon refusal changed trunk"
         );
     }
     #[test]
-    fn unseen_answer_suffix_cannot_change_question_release() {
+    fn answer_variants_cannot_leak_before_question_end_release() {
         let port = Reference::new(4, BUDGET);
         let (opening, pairing) = mounted(&port, 65536).unwrap();
         let mut releases = Vec::new();
@@ -394,24 +472,25 @@ mod tests {
                 target: answer,
             };
             let mut prefix = Vec::new();
-            releases.push(
-                section(
-                    &port,
-                    &mut trunk,
-                    &pairing,
-                    &input,
-                    0,
-                    2,
-                    &mut keys,
-                    |role, _, r| {
-                        if role == "source" {
-                            prefix.push(r.clone());
-                        }
-                    },
-                )
-                .unwrap(),
-            );
+            let released = section(
+                &port,
+                &mut trunk,
+                &pairing,
+                PrecisionPath::ObservedReceivingPublication,
+                &input,
+                0,
+                2,
+                &mut keys,
+                |role, _, receipt| {
+                    if role == "source" {
+                        prefix.push(receipt.clone());
+                    }
+                },
+            )
+            .unwrap();
+            // section releases from the source before obtaining/encoding any target class.
             prefixes.push(prefix);
+            releases.push(released);
         }
         assert_eq!(prefixes[0], prefixes[1]);
         assert_eq!(releases[0], releases[1]);

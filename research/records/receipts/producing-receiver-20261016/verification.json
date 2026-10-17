@@ -1,0 +1,124 @@
+{
+  "base_commit": "c36c40e3eb832ceb6c00a43acc7709e10602f2e2",
+  "scope": "Producing-receiver continuation repair atop host receiving precision publication accounting; no live activation or training",
+  "contract": "v4 structural native-producer consistency, not historical authentication; arbitrary native declared refine API preserved; v2/v3 exact saved-family migration retained",
+  "producer_build": {
+    "projection_ns": 180000000000,
+    "deadline_s": 180,
+    "wall_ns": 61623622338,
+    "peak_kib": 2465840,
+    "exit": 0,
+    "measured_over_projected": "61623622338/180000000000",
+    "threads": 1
+  },
+  "integration_build": {
+    "projection_ns": 180000000000,
+    "deadline_s": 180,
+    "wall_ns": 40649823171,
+    "peak_kib": 1543464,
+    "exit": 0,
+    "measured_over_projected": "40649823171/180000000000",
+    "threads": 1
+  },
+  "checks": {
+    "publication": {
+      "result": "ok",
+      "passed": 6,
+      "failed": 0
+    },
+    "ledger": {
+      "result": "ok",
+      "passed": 9,
+      "failed": 0
+    },
+    "passage": {
+      "result": "ok",
+      "passed": 6,
+      "failed": 0
+    },
+    "cold-guards": {
+      "result": "ok",
+      "passed": 5,
+      "failed": 0
+    },
+    "old-output": {
+      "result": "ok",
+      "passed": 1,
+      "failed": 0
+    },
+    "prequential": {
+      "result": "ok",
+      "passed": 1,
+      "failed": 0
+    },
+    "exposure": {
+      "result": "ok",
+      "passed": 1,
+      "failed": 0
+    },
+    "cold-restore-final": {
+      "result": "ok",
+      "passed": 6,
+      "failed": 0
+    }
+  },
+  "full_gate": {
+    "projection_ns": 180000000000,
+    "deadline_s": 180,
+    "wall_ns": 121152948187,
+    "peak_kib": 1698148,
+    "exit": 0,
+    "measured_over_projected": "121152948187/180000000000",
+    "threads": 1,
+    "phases_ms": {
+      "check": 41295,
+      "guard-lints": 42370,
+      "guard-doctests": 37481
+    },
+    "doctests_passed": 64
+  },
+  "cp4": {
+    "native_load_mount_and_semantic_roundtrip": "pass",
+    "original_sha256_before_and_after": "60ac5588103a53afeedf0d0c06c3b9e9fb7d8360416719cc6053a11a6744e51d",
+    "migrated_sha256": "2714f77cfd4151dfb4c42ff2c66e51c702d63bad58dd93dcfdd4f7728e0b72c3",
+    "old_passage_version": 2,
+    "new_passage_version": 4,
+    "bytes_equal": false,
+    "recorded_publications": 0,
+    "historical_publications_reconstructed": false,
+    "run": {
+      "projection_ns": 180000000000,
+      "deadline_s": 180,
+      "wall_ns": 12878626352,
+      "peak_kib": 105428,
+      "exit": 0,
+      "measured_over_projected": "12878626352/180000000000",
+      "threads": 1
+    }
+  },
+  "source_review": "Independent final read-only review accepted with explicit coordinated-edit authentication limitation",
+  "known_inherited_failure": {
+    "test": "post_close_save_remounts",
+    "status": "resolved; original assertions preserved and strengthened by repeat remount controls"
+  },
+  "setup_failure": {
+    "gate": {
+      "projection_ns": 180000000000,
+      "deadline_s": 180,
+      "wall_ns": 70582098931,
+      "peak_kib": 1542524,
+      "exit": 1,
+      "measured_over_projected": "70582098931/180000000000",
+      "threads": 1
+    },
+    "cause": "two temporary close-receipt borrows in new integration test source",
+    "repair": "retain receipt binding before borrowing forward; no production-law change; same fixed deadline"
+  },
+  "cuda": {
+    "shared_format_and_constructors": "workspace all-target typecheck passed",
+    "receiving_precision_publication": "explicit unsupported guard unchanged",
+    "device_execution": "not run",
+    "gpu_parity_claimed": false
+  },
+  "publication_only_receipt": "research/records/receipts/precision-publication-20261016/verification.json"
+}

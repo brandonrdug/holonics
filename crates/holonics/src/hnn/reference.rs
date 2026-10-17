@@ -70,7 +70,9 @@
 //! arrived targets' diamond reads re-reads them, the released part counted as exchange (otherwise
 //! the collapse changes no admitted reading, exactly). The steps chain, so they telescope to the
 //! aeon's change of code length, and `close_aeon` returns the aeon's balance with the face against
-//! the literal beside it.
+//! the literal beside it. Receiving-only precision publication rereads the same arrived operand
+//! transactionally and adds its receiver-coordinate motion to deposition, separately counted and
+//! subtotaled as publication. It leaves the sealed arrival score and sample count unchanged.
 //!
 //! [definition] **The exposure** ([`Reference::expose`], design (d), campaign 1's protocol under
 //! prequential scoring): the cut, exactly the field's declared population (so the `n*` guard holds), is
@@ -215,6 +217,8 @@ use crate::receiver::release::{DecisionRule, LawfulOptions, ReleaseReturn, relea
 #[derive(Debug)]
 struct PendingSlot {
     ratio: PendingRatio,
+    /// Complete receiver actually executed at refine, carried across future-family restriction.
+    producing_receiver: ReceivingPhases,
     emitted: Vec<Vec<Rat>>,
     kept: Option<KeptRead>,
     /// The opening the refine's word opened on (the resident's carried change at the refine, under a
@@ -238,6 +242,7 @@ impl Clone for PendingSlot {
     fn clone(&self) -> Self {
         Self {
             ratio: self.ratio.clone(),
+            producing_receiver: self.producing_receiver.clone(),
             emitted: self.emitted.clone(),
             kept: None,
             opening: self.opening.clone(),
@@ -353,6 +358,7 @@ impl PendingSlot {
     /// and dropping it changes no value.
     fn bits(&self) -> u64 {
         self.ratio.bits()
+            + self.producing_receiver.saved_bits()
             + self
                 .emitted
                 .iter()
@@ -429,12 +435,14 @@ impl StagedSlot {
 /// next step reads: a deposit re-reads it at the successor (the deposition step), a collapse that
 /// releases a locus its diamond reads re-reads it at the collapsed constitution (the release, an
 /// exchange step), and the next compare replaces it. It is bounded (one), counted in
-/// [`Resident::state_bits`], and no other method reads it. [agent-inferred] It is kept in the
+/// [`Resident::state_bits`]; receiving-only precision publication also rereads it transactionally. [agent-inferred] It is kept in the
 /// resident rather than in a [`StagedSlot`]: the collapse's re-read needs it after the staged deposit
 /// is consumed or discarded.
 #[derive(Clone, Debug)]
 struct Arrived {
     ratio: PendingRatio,
+    /// Transferred from the producing pending slot, never inferred from a later future family.
+    producing_receiver: ReceivingPhases,
     targets: Vec<usize>,
     /// The opening the compared word opened on, so the successor's re-read opens on it too.
     opening: WordOpening,
@@ -464,6 +472,7 @@ impl Arrived {
 
     fn bits(&self) -> u64 {
         self.ratio.bits()
+            + self.producing_receiver.saved_bits()
             + opening_bits(&self.opening)
             + self
                 .targets
@@ -1681,6 +1690,7 @@ impl ExecutionPort for Reference {
         resident.pending.insert(
             id,
             PendingSlot {
+                producing_receiver: phases.clone(),
                 ratio,
                 emitted: faces.logits.clone(),
                 kept: Some(kept),
@@ -1850,7 +1860,9 @@ impl ExecutionPort for Reference {
             .iter()
             .map(|face| face.fibres())
             .collect();
-        let Some(PendingSlot { ratio, opening, .. }) = resident.pending.remove(&pending) else {
+        let Some(PendingSlot {
+            ratio, producing_receiver, opening, ..
+        }) = resident.pending.remove(&pending) else {
             return Err(HnnError::UnknownHandle {
                 handle: Handle::Pending(pending),
             });
@@ -1868,6 +1880,7 @@ impl ExecutionPort for Reference {
             },
         );
         resident.arrived = Some(Arrived {
+            producing_receiver,
             ratio,
             targets,
             opening,
@@ -4696,8 +4709,9 @@ pub trait ExposedResident {
             found: 0,
         })
     }
-    /// Publish a label-free receiving-map precision event at its bound commit. This is called
-    /// only after the comparison's deposit and all handles for that sample have been consumed.
+    /// Publish a label-free receiving-map precision event at its bound material/commit. Pending
+    /// ratios and staged deposits must be consumed; open source moments may continue unchanged.
+    /// A held arrived operand is reread and accounted at the successor, without a new arrival.
     fn publish_receiving_precision(&mut self, _event: &ReceivingPrecision) -> Result<(), HnnError> {
         Err(HnnError::Unadmitted {
             reason: "receiving-map precision publication on this realization",
@@ -4727,9 +4741,20 @@ impl ExposedResident for Resident {
     }
     fn publish_receiving_precision(&mut self, event: &ReceivingPrecision) -> Result<(), HnnError> {
         event.check_constitution(&self.constitution)?;
-        if !self.pending.is_empty() || !self.staged.is_empty() || !self.moments.is_empty() {
+        if !self.pending.is_empty() || !self.staged.is_empty() {
             return Err(HnnError::Unadmitted {
-                reason: "receiving precision publication requires consumed sample handles",
+                reason: "receiving precision publication requires consumed pending and staged handles",
+            });
+        }
+        // A receiving-only rebase writes W, Gram, their carried remainders/chart, the
+        // receiving lattice and commit. SourceMoment, Current, address, phases and
+        // ReceptionCarry read none of these terms: their transport is the identity.
+        // The arrived face DOES read W. Its occurrence must move with the successor.
+        let occurrence = self.ledger.balance().closing.is_some();
+        if occurrence != self.arrived.is_some() {
+            return Err(HnnError::PrecisionOccurrence {
+                occurrence,
+                arrived: self.arrived.is_some(),
             });
         }
         let retention = self.retention();
@@ -4738,10 +4763,20 @@ impl ExposedResident for Resident {
             event.levels(),
             &retention,
         )?;
+        let mut next_charts = self.charts.clone();
+        let mut next_tally = self.tally.clone();
+        let mut next_ledger = self.ledger.clone();
+        if let Some(arrived) = &self.arrived {
+            let (reread, readings) = arrived.code_length(&self.field, &next, &mut next_charts)?;
+            next_tally.read(&readings);
+            next_ledger.publish(reread)?;
+        }
+        // No fallible operation follows publication. The sealed arrival score/cell counts
+        // stay untouched; retain the contemporary operand for the next compare or close.
         self.constitution = next;
-        // The arrived comparison belongs to the prior publication/commit; all of its effects are
-        // already in the deposited successor and its handles have been consumed.
-        self.arrived = None;
+        self.charts = next_charts;
+        self.tally = next_tally;
+        self.ledger = next_ledger;
         self.forget_kept_reads();
         Ok(())
     }
@@ -5435,3 +5470,6 @@ pub fn prequential(
 mod continuation;
 mod interaction;
 pub mod passage;
+
+#[cfg(test)]
+mod precision_publication_tests;

@@ -1,0 +1,60 @@
+{
+  "command": [
+    "<WORKSPACE_ROOT>/cloud-rust-tools/target/debug/observed-gsm8k-harness",
+    "--observed-continuing",
+    "--learn",
+    "<WORKSPACE_ROOT>/outage-recovery-20261015/listener-v26-integration/frames/smoke_train_row0.hlsn",
+    "--learn-count",
+    "1",
+    "--population",
+    "65536",
+    "--max-release-octets",
+    "32",
+    "--keys",
+    "<WORKSPACE_ROOT>/outage-recovery-20261015/listener-v26-integration/native-sustained-20261016/diagnostics/keys/segment1.bin",
+    "--reception",
+    "carry"
+  ],
+  "sha256": {
+    "<WORKSPACE_ROOT>/cloud-rust-tools/target/debug/observed-gsm8k-harness": "e7458749ce7b2b093e8271bb1b67fa946b7a59173c580d875aa61cbcb94aed53",
+    "<WORKSPACE_ROOT>/outage-recovery-20261015/listener-v26-integration/frames/smoke_train_row0.hlsn": "c813b9037a61c128b0fe75c7ac8ed310adc4c8b3b163c832a76c624c758106a6",
+    "<WORKSPACE_ROOT>/outage-recovery-20261015/listener-v26-integration/native-sustained-20261016/diagnostics/keys/segment1.bin": "bfc60829a3ed30226b596244bb000a94c858d146b9955e8e3b6feeb38bf54f7c",
+    "<WORKSPACE_ROOT>/precision-publication/.local/observed-precision-receipts/observed-precision-integration.patch": "e87c22b03a4802ff4e4b8c339b5e1561fa5e15928d47f17dbe968a6143fd2b0a",
+    "<WORKSPACE_ROOT>/precision-publication/crates/holonics/src/hnn/reference/observed.rs": "1e83cc290cb8815f547379c7042399192586465b83c35af601546634fe7883d4",
+    "<WORKSPACE_ROOT>/precision-publication/crates/holonics/examples/listener/sections.rs": "95fab115f6b7786a2dd8bda2ac0470aaa6ff638837a43e5fedb61f002ed8e0f5",
+    "<WORKSPACE_ROOT>/precision-publication/.local/observed-gsm8k/run_guarded.py": "ef2b1fadd3c75108356d79dda669d24259b46a2e4c51ba15605750c0c78c1953",
+    "<WORKSPACE_ROOT>/precision-publication/.local/observed-gsm8k/Cargo.toml": "c967ab70b6c99d881f94def7b9e134bf67c60c2dcac23399bbb34b628fe6369d",
+    "<WORKSPACE_ROOT>/precision-publication/.local/observed-gsm8k/features.txt": "75cdba570fb4bc88a0864468980bc449efae2780b5ed8ee845b347ef131e6bb7",
+    "<WORKSPACE_ROOT>/precision-publication/.local/observed-gsm8k/input-pins.json": "e86af0db38028282b5c32ee20777a15b1daa4261fde3deccaeb997c51f620870",
+    "<WORKSPACE_ROOT>/precision-publication/.local/observed-gsm8k/incremental-instrumentation.diff": "b3f81bac3b7a4d2be188bdcf5a306cff6461489f187ccccc0aea76998f524ba0",
+    "<WORKSPACE_ROOT>/precision-publication/.local/observed-gsm8k/instrumentation.diff": "f448913cadbf83cf4b39d4b983fec7a5af87395ae9a8cd5626540938a855d9eb",
+    "<WORKSPACE_ROOT>/precision-publication/.local/observed-gsm8k/Cargo.lock": "16ed66a66bfef8d86375fbf96aefd1b1b76ca29355a7676f400e3938f2feeb63",
+    "<WORKSPACE_ROOT>/precision-publication/.local/observed-gsm8k/lock-resolution.log": "0c52b62cc34c6dff5775451a384d913f8ee31e65c74962283acbf96e01d80a31",
+    "<WORKSPACE_ROOT>/precision-publication/.local/observed-gsm8k/PLAN.md": "c75a5d9f0a8cef824ef9af954379d07b112b1baa8a326ce5a11945362ac7dd76",
+    "<WORKSPACE_ROOT>/precision-publication/.local/observed-gsm8k/src/main.rs": "c85fd3358c5e5f8f7e587485f4bf556e57aa816e6c6c6734b5ff36a7586d13e3",
+    "<WORKSPACE_ROOT>/precision-publication/.local/observed-gsm8k/sources/listener.rs": "35ae6108092fa81861bfd9f1b838c9de285022c669681c55d29fd8fdedbb8935",
+    "<WORKSPACE_ROOT>/precision-publication/.local/observed-gsm8k/sources/octets.rs": "3ad2421cec16f3ac542057cd117790271a017c45fe4d6358fc293fbdfdca2666",
+    "<WORKSPACE_ROOT>/precision-publication/.local/observed-gsm8k/sources/continuing.rs": "397e9910cd92c50842b592c38dfb89ac91071a33c1035995e7edd2a407b40f78",
+    "<WORKSPACE_ROOT>/precision-publication/.local/observed-gsm8k/src/listener/octets.rs": "3ad2421cec16f3ac542057cd117790271a017c45fe4d6358fc293fbdfdca2666",
+    "<WORKSPACE_ROOT>/precision-publication/.local/observed-gsm8k/src/listener/continuing.rs": "ad6ae6a9ff08158e59844c6fa93908b06c86bda6e8cc1a8eb8a0144d5d5e79ec",
+    "<WORKSPACE_ROOT>/precision-publication/.local/observed-gsm8k/sources/listener/sections.rs": "95fab115f6b7786a2dd8bda2ac0470aaa6ff638837a43e5fedb61f002ed8e0f5"
+  },
+  "input": {
+    "frame": {
+      "path": "<WORKSPACE_ROOT>/outage-recovery-20261015/listener-v26-integration/frames/smoke_train_row0.hlsn",
+      "bytes": 300,
+      "sha256": "c813b9037a61c128b0fe75c7ac8ed310adc4c8b3b163c832a76c624c758106a6",
+      "question_bytes": 155,
+      "solution_bytes": 126,
+      "delivered_classes": 566
+    },
+    "keys": {
+      "path": "<WORKSPACE_ROOT>/outage-recovery-20261015/listener-v26-integration/native-sustained-20261016/diagnostics/keys/segment1.bin",
+      "bytes": 78592,
+      "sha256": "bfc60829a3ed30226b596244bb000a94c858d146b9955e8e3b6feeb38bf54f7c",
+      "first_2048_sha256": "699a00720f011eb4ba2131a05e2fad0aaee2d69afe891acb9c288171682d3233",
+      "unique_byte_values": 256
+    }
+  },
+  "producer_deadline_seconds": 2400
+}

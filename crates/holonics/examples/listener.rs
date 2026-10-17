@@ -10,10 +10,12 @@
 //!
 //! Host-only opt-in: `--observed-continuing --learn STREAM.hlsn --population N
 //! --max-release-octets N --keys KEYS.bin [--learn-count N] [--reception carry|rest]`.
-//! This bounded fixed-precision route teaches every delivered source and answer class on one
-//! resident/moment across sections. At each question end it draws only on a clone of that moment.
-//! Population and release cap must be explicit before frames are read. Precision/checkpoint
-//! options are refused; there is no serialized-resume, GPU or indefinite-capacity claim.
+//! This bounded route teaches every delivered source and answer class on one resident/moment
+//! across sections and derives receiving publication from each actual comparison's operands.
+//! `--fixed-precision-control` selects the historical experimental control. At each question end
+//! it draws only on a clone of that moment. Population and release cap must be explicit before
+//! frames are read. Precision-level/checkpoint options are refused; there is no serialized-resume,
+//! GPU or indefinite-capacity claim.
 //! Generation is capped raw classes, with no answer comparison or delimiter validation/repair.
 //!
 //! The receiving layout stays at the original single-map default unless `--arrival-context`

@@ -1,0 +1,53 @@
+{
+  "recovery_time_utc": "2026-10-17T00:39:05.867750+00:00",
+  "original_compressed_sha256": "6aa6e59883b78dbea52956dd1f2f9fafaa7c6d55cc9cbb5fbc952f1d0a79b47f",
+  "original_gzip_trailer_complete": false,
+  "decoded_bytes": 611407340,
+  "complete_lines": 626,
+  "partial_last_line_bytes": 0,
+  "complete_cell_receipts": 312,
+  "last_cell": {
+    "role": "source",
+    "class": 0,
+    "delivered": 312
+  },
+  "events": [
+    {
+      "cell": 118,
+      "commits_exponents": [
+        118,
+        119,
+        11,
+        12
+      ],
+      "receipt_sha256": "11665b8bb448cfda9ca0204cf0aee4c14ffad47f21f997ba8f2c74e29f455f1c"
+    },
+    {
+      "cell": 245,
+      "commits_exponents": [
+        246,
+        247,
+        12,
+        13
+      ],
+      "receipt_sha256": "7488f65d7efc2c026bd0af5bf98501a8a82058cf24614809af04d48cde6b9f90"
+    },
+    {
+      "cell": 295,
+      "commits_exponents": [
+        297,
+        298,
+        13,
+        14
+      ],
+      "receipt_sha256": "d987a177fe49173d91181a2b0d16af33d3105dce3497649af0747c5c3d5a7d49"
+    }
+  ],
+  "raw_fork_lines": [],
+  "final_state_present": false,
+  "producer_receipt_present": false,
+  "exit_code": null,
+  "cause": "unknown; exec transport loss; no matching process visible after access recovered",
+  "recovered_compressed_sha256": "9e229847b97e01d1f3c2c337ad0bc14aa505aa2aa3e34a86d770284d5deec70c",
+  "restart_performed": false
+}
