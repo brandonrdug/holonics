@@ -11,13 +11,15 @@ Markdown targets are exact block bytes from the blob, including line endings.
 A block is a maximal nonblank-line run; a fenced block is kept intact, including
 blank lines through a matching closer or EOF. Heading lines update the literal
 heading path and are omitted from targets; every other kind of block is retained
-without grammar filtering. Each atlas TSV row is an exact-byte target, with the
-atlas README title and its listed shard filename as passage context.
+without grammar filtering. Leading front matter, delimited by exact ``---``
+lines, is the verbatim title in every passage and is omitted from targets.
+An opening delimiter without a closing delimiter is refused. Each atlas TSV row
+is an exact-byte target, with the atlas README title and its listed shard filename
+as passage context.
 
-Release checks that a record blob is absent from the complete frozen public
-manifest. The caller/design must also establish subject-level unseenness,
-including overlap with any optional private notes; a changed blob for an
-already-learned subject is not automatically unseen.
+Release checks that a record path and blob are absent from the complete frozen
+public manifest. The caller/design must also establish subject-level unseenness,
+including overlap with any optional private notes.
 
 Optional private Markdown may be appended after the public slice with its own
 path/SHA-256 manifest. It is a private-laboratory output and must not be
@@ -126,6 +128,16 @@ def _line_content(line):
     return line
 
 
+def _front_matter(lines):
+    """Return the exact leading front matter and its line count, if present."""
+    if not lines or _line_content(lines[0]) != b"---":
+        return None, 0
+    for index, line in enumerate(lines[1:], 1):
+        if _line_content(line) == b"---":
+            return b"".join(lines[:index + 1]), index + 1
+    raise ValueError("Markdown front matter has no closing --- line")
+
+
 def _heading(line):
     match = HEADING.match(line)
     if not match:
@@ -157,11 +169,11 @@ def _advance_html_comment(content, in_comment):
 
 
 def _markdown_structure(lines):
-    """Return the title/index and heading lines outside fences and HTML comments."""
+    """Return the title/index and headings outside front matter, fences and comments."""
     headings = {}
     fence_starts = {}
     fence_closers = set()
-    title = None
+    title, front_matter_lines = _front_matter(lines)
     title_index = None
     first_plain = None
     fence_marker = None
@@ -169,6 +181,8 @@ def _markdown_structure(lines):
     in_html_comment = False
 
     for index, line in enumerate(lines):
+        if index < front_matter_lines:
+            continue
         content = _line_content(line)
         if fence_marker is not None:
             if _fence_closes(content, fence_marker, fence_width):
@@ -209,7 +223,7 @@ def _lines(data):
 
 
 def _title_and_index(lines):
-    """Find the first H1 outside fenced code/comments, or first plain line."""
+    """Find leading front matter, an H1, or a plain line; blocks have no index."""
     title, title_index, _, _, _ = _markdown_structure(lines)
     return title, title_index
 
@@ -253,6 +267,7 @@ def _document_sections(data):
     if not lines and data:
         lines = [data]
     title, title_index, headings, fence_starts, fence_closers = _markdown_structure(lines)
+    _, front_matter_lines = _front_matter(lines)
     heading_stack = []
 
     def current_path():
@@ -264,6 +279,8 @@ def _document_sections(data):
             continue
         target = []
         for index, line in indexed_lines:
+            if index < front_matter_lines:
+                continue
             heading = headings.get(index)
             if heading:
                 if target:
@@ -464,7 +481,7 @@ def frame_learning(repository, commit_ref, out_dir, private_manifest=None, priva
     return total_count, public_count[0], private_count[0], out_dir
 
 
-def _load_manifest_blobs(path, repository):
+def _load_learning_manifest(path, repository):
     manifest = json.loads(Path(path).read_text(encoding="utf-8"))
     if not isinstance(manifest, dict) or set(manifest) != {"commit", "files"} or \
             not isinstance(manifest["commit"], str) or \
@@ -487,7 +504,7 @@ def _load_manifest_blobs(path, repository):
     complete_entries = _tree_files(repository, commit)
     if not complete_entries or manifest_entries != complete_entries:
         raise ValueError("learning manifest does not match the complete public tree at its commit")
-    return set(manifest_entries.values())
+    return manifest_entries
 
 
 def _validate_record_paths(paths):
@@ -505,9 +522,12 @@ def frame_release(repository, commit_ref, learning_manifest, records, out_dir):
     commit = _resolve_commit(repository, commit_ref)
     available = _tree_files(repository, commit)
     _validate_record_paths(records)
-    learned_blobs = _load_manifest_blobs(learning_manifest, repository)
+    learned_entries = _load_learning_manifest(learning_manifest, repository)
+    learned_blobs = set(learned_entries.values())
     selected = []
     for record in records:
+        if record in learned_entries:
+            raise ValueError(f"release record path was learned: {record}")
         blob_id = available.get(record)
         if blob_id is None:
             raise ValueError(f"release record is absent from selected commit: {record}")

@@ -1,6 +1,7 @@
 """Synthetic boundary-contract tests; never opens the project corpus or real exclusions."""
 
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import struct
@@ -11,6 +12,9 @@ import unittest
 
 
 TOOL = Path(__file__).with_name("frame_corpus.py")
+spec = importlib.util.spec_from_file_location("frame_corpus", TOOL)
+frame_corpus = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(frame_corpus)
 
 
 def run(*args, check=True):
@@ -109,6 +113,62 @@ def init_repo(root):
 
 
 class CorpusFraming(unittest.TestCase):
+    def test_front_matter_is_verbatim_title_and_never_a_target(self):
+        for ending in (b"\n", b"\r\n", b"\r"):
+            with self.subTest(line_ending=ending):
+                front_matter = ending.join((
+                    b"---", b"name: Synthetic note", b"description: Boundary fixture",
+                    b"", b"# Metadata is not an H1", b"```not-a-body-fence", b"---", b""))
+                first = b"First body line." + ending + b"Wrapped body line." + ending
+                second = b"- first item" + ending + b"- second item" + ending
+                heading = b"## Scope" + ending
+                last = b"Last body paragraph." + ending
+                data = (front_matter + ending + first + ending + second + ending +
+                        heading + last)
+                expected = [(front_matter, b"", first),
+                            (front_matter, b"", second),
+                            (front_matter, b"## Scope", last)]
+                self.assertEqual(list(frame_corpus.paragraphs(data)), expected)
+                passages = [frame_corpus._passage(title, path)
+                            for title, path, _ in expected]
+                self.assertTrue(all(passage.startswith(front_matter) for passage in passages))
+                lines = frame_corpus._lines(data)
+                _, _, headings, _, _ = frame_corpus._markdown_structure(lines)
+                self.assertEqual(list(headings.values()), [(2, b"## Scope")])
+                _, front_matter_lines = frame_corpus._front_matter(lines)
+                heading_octets = len(front_matter) + sum(len(lines[i]) for i in headings)
+                blank_octets = sum(len(line) for i, line in enumerate(lines)
+                                   if i >= front_matter_lines and
+                                   not frame_corpus._line_content(line).strip())
+                target_octets = sum(len(target) for _, _, target in expected)
+                self.assertEqual(len(data), heading_octets + blank_octets + target_octets)
+
+        mixed = b"---\r\nname: Mixed endings\n---\r\n"
+        self.assertEqual(list(frame_corpus.paragraphs(mixed + b"First.\n\nSecond.\r\n")), [
+            (mixed, b"", b"First.\n"), (mixed, b"", b"Second.\r\n")])
+        self.assertEqual(list(frame_corpus.paragraphs(mixed + b"# Body heading\nBody.\n")), [
+            (mixed, b"# Body heading", b"Body.\n")])
+        self.assertEqual(list(frame_corpus.paragraphs(b"--- \n\nBody.\n")), [
+            (b"--- ", b"", b"Body.\n")])
+
+    def test_unclosed_front_matter_is_a_typed_refusal_without_output(self):
+        invalid = b"---\r\nname: Unclosed\n--- \r\n\nBody.\n"
+        with self.assertRaisesRegex(ValueError, "front matter has no closing --- line"):
+            list(frame_corpus.paragraphs(invalid))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            repo = root / "source"
+            repo.mkdir()
+            subprocess.run(["git", "-C", str(repo), "init", "-q"], check=True)
+            write(repo / "AGENTS.md", invalid)
+            commit_id = commit(repo, "synthetic unclosed front matter")
+            out_dir = repo / ".local" / "bad-front-matter"
+            result = run("learn", "--repo", repo, "--commit", commit_id,
+                         "--out-dir", out_dir, check=False)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("front matter has no closing --- line", result.stderr)
+            self.assertFalse(out_dir.exists())
+
     def test_learning_is_pinned_verbatim_blocks_then_private_slice(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -119,15 +179,19 @@ class CorpusFraming(unittest.TestCase):
             private_root.mkdir()
             private_text = b"# Private note\n\nPrivate paragraph\r\n"
             write(private_root / "note.md", private_text)
+            front_matter = b"---\r\nname: Synthetic concept\ndescription: No H1\r\n---\r\n"
+            concept_text = front_matter + b"\r\nFirst concept block.\r\n\r\nSecond block.\n"
+            write(private_root / "concept.md", concept_text)
             private_manifest = root / "private-input.json"
             private_manifest.write_text(json.dumps({"files": [{
-                "path": "note.md", "sha256": hashlib.sha256(private_text).hexdigest()}]}))
+                "path": "note.md", "sha256": hashlib.sha256(private_text).hexdigest()}, {
+                "path": "concept.md", "sha256": hashlib.sha256(concept_text).hexdigest()}]}))
             out_dir = repo / ".local" / "framed"
             result = run("learn", "--repo", repo, "--commit", commit_id,
                          "--out-dir", out_dir, "--private-root", private_root,
                          "--private-manifest", private_manifest)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("sections=28 public_sections=27 private_sections=1", result.stdout)
+            self.assertIn("sections=30 public_sections=27 private_sections=3", result.stdout)
             framed = sections(out_dir / "learn.hlsn")
             self.assertEqual(framed, [
                 (b"# Agent guide", b"A synthetic root paragraph.\n"),
@@ -161,6 +225,8 @@ class CorpusFraming(unittest.TestCase):
                 (b"# Lesson", b"Public record.\n"),
                 (b"# Nested record", b"Nested public record.\n"),
                 (b"# Private note", b"Private paragraph\r\n"),
+                (front_matter, b"First concept block.\r\n"),
+                (front_matter, b"Second block.\n"),
             ])
             manifest = json.loads((out_dir / "public-manifest.json").read_text())
             paths = [entry["path"] for entry in manifest["files"]]
@@ -177,7 +243,8 @@ class CorpusFraming(unittest.TestCase):
             self.assertEqual(manifest["commit"], commit_id)
             private_written = json.loads((out_dir / "private-manifest.json").read_text())
             self.assertEqual(private_written, {"files": [{
-                "path": "note.md", "sha256": hashlib.sha256(private_text).hexdigest()}]})
+                "path": "note.md", "sha256": hashlib.sha256(private_text).hexdigest()}, {
+                "path": "concept.md", "sha256": hashlib.sha256(concept_text).hexdigest()}]})
             framed_bytes = (out_dir / "learn.hlsn").read_bytes()
             self.assertNotIn(b"SYNTHETIC EXCLUDED", framed_bytes)
             self.assertNotIn(b"Dirty replacement", framed_bytes)
@@ -217,8 +284,19 @@ class CorpusFraming(unittest.TestCase):
                          "--record", "research/records/lesson.md",
                          "--out-dir", repo / ".local" / "bad-release", check=False)
             self.assertEqual(result.returncode, 2)
-            self.assertIn("included in the learning manifest", result.stderr)
+            self.assertIn("release record path was learned", result.stderr)
             self.assertFalse((repo / ".local" / "bad-release").exists())
+
+            renamed_record = "research/records/renamed-lesson.md"
+            write(repo / renamed_record, (repo / "research/records/lesson.md").read_bytes())
+            renamed_commit = commit(repo, "copy learned blob to unseen path")
+            result = run("release", "--repo", repo, "--commit", renamed_commit,
+                         "--learn-manifest", learn_dir / "public-manifest.json",
+                         "--record", renamed_record,
+                         "--out-dir", repo / ".local" / "bad-release-blob", check=False)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("release record blob was included in the learning manifest", result.stderr)
+            self.assertFalse((repo / ".local" / "bad-release-blob").exists())
 
             private_style = root / "private-style-manifest.json"
             private_style.write_text(json.dumps({"files": [{
@@ -242,6 +320,30 @@ class CorpusFraming(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertIn("complete public tree", result.stderr)
             self.assertFalse((repo / ".local" / "bad-release-subset").exists())
+
+    def test_release_refuses_edited_learned_path_without_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            repo, learning_commit = init_repo(root)
+            learn_dir = repo / ".local" / "learn"
+            result = run("learn", "--repo", repo, "--commit", learning_commit,
+                         "--out-dir", learn_dir)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            record = "research/records/lesson.md"
+            learned_blob = subprocess.check_output(
+                ["git", "-C", str(repo), "rev-parse", f"{learning_commit}:{record}"]).strip()
+            write(repo / record, "# Edited lesson\n\nChanged body at the learned path.\n")
+            edited_commit = commit(repo, "edit learned record")
+            edited_blob = subprocess.check_output(
+                ["git", "-C", str(repo), "rev-parse", f"{edited_commit}:{record}"]).strip()
+            self.assertNotEqual(learned_blob, edited_blob)
+            out_dir = repo / ".local" / "bad-edited-release"
+            result = run("release", "--repo", repo, "--commit", edited_commit,
+                         "--learn-manifest", learn_dir / "public-manifest.json",
+                         "--record", record, "--out-dir", out_dir, check=False)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn(f"release record path was learned: {record}", result.stderr)
+            self.assertFalse(out_dir.exists())
 
     def test_empty_public_and_nonroot_repo_invocations_fail_closed(self):
         with tempfile.TemporaryDirectory() as directory:
