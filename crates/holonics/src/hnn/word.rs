@@ -2322,6 +2322,65 @@ impl<'c> Word<'c> {
         Self::open_exact_received_with_storage(field, material, current, combined, opening)
     }
 
+    /// Open the native `SourceMoment` baseline plus a phase-placed independent navigator carrier.
+    ///
+    /// The carrier is placed as `P_g^(λ_g) E^ν_g x`, where `λ_g` is read once from this opening's
+    /// current lift. The decoder is checked only after subtracting the complete SourceMoment
+    /// baseline and applying the inverse native ring rotation:
+    /// `D_g P_g^(-λ_g) (s_g - s0_g) = c x`. The current-lift placement is therefore bound to the
+    /// Word being opened, rather than supplied as an unrelated phase. The unrotated
+    /// `open_exact_received_with_navigator_face` API remains available with its existing convention.
+    /// The exact work receipt is formed on the single combined storage, including its cross term.
+    pub fn open_exact_received_with_placed_navigator_face(
+        field: &'c Field,
+        material: &dyn crate::hnn::field::FieldMaterial,
+        current: &Current,
+        source: &SourceMoment,
+        face: &ExactNavigatorReadFace,
+        opening: &WordOpening,
+    ) -> Result<(Self, SourceOpeningReceipt), HnnError> {
+        let baseline = source.open_storage(field, material, current)?;
+        validate_source_storage(field, &baseline)?;
+        let unrotated_carrier = face.navigator_storage(field, material)?;
+        let ring = face.ring();
+        let geometry = field.rings().get(ring).ok_or(HnnError::RingOutside {
+            ring,
+            rings: field.rings().len(),
+        })?;
+        let phase = current.lift().get(ring).ok_or(HnnError::RingOutside {
+            ring,
+            rings: field.rings().len(),
+        })?;
+        let placed_carrier = geometry.rotate(&unrotated_carrier[ring], phase);
+
+        let mut combined = baseline.clone();
+        for (value, addend) in combined[ring].iter_mut().zip(&placed_carrier) {
+            *value += addend;
+        }
+        let difference: Vec<Rat> = combined[ring]
+            .iter()
+            .zip(&baseline[ring])
+            .map(|(combined, baseline)| combined - baseline)
+            .collect();
+        let inverse_phase = -phase;
+        let unrotated_difference = geometry.rotate(&difference, &inverse_phase);
+        let expected: Rat = face
+            .scalar
+            .iter()
+            .zip(&face.coordinates)
+            .map(|(c, x)| c * x)
+            .sum();
+        if face.decoder.apply(&unrotated_difference)? != vec![expected]
+            || face.port.apply(&face.coordinates)? != unrotated_difference
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "inverse phase rotation of the baseline-subtracted navigator opening must recover Eν_g x and c x",
+            });
+        }
+        validate_source_storage(field, &combined)?;
+        Self::open_exact_received_with_storage(field, material, current, combined, opening)
+    }
+
     /// Open the exact physical field on a previously admitted source read face `E_g x`.
     /// The face is re-read against the current material before the Word is created, and its
     /// support is restricted to its one named source ring. The existing SourceMoment entrypoint

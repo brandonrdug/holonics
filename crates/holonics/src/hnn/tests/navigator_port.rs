@@ -7,10 +7,11 @@ use crate::hnn::constitution::{
     Carrier, Constitution, ContinuingState, LinearLocus, LinearStep, Locus, Sample, text_residue,
 };
 use crate::hnn::field::{ConstitutionRead, Current, Field};
-use crate::hnn::moment::SourceMoment;
+use crate::hnn::moment::{PairPort, SourceMoment};
 use crate::hnn::port::Deposit;
+use crate::hnn::propagation::Operands;
 use crate::hnn::ratio::{HolonRatio, target_phases};
-use crate::hnn::word::{ExactNavigatorReadFace, PowerForm, Word, WordOpening};
+use crate::hnn::word::{Absorption, ExactNavigatorReadFace, PowerForm, Word, WordOpening};
 use crate::ratio::linear::ExactRatMatrix;
 use crate::ratio::{Rat, integer, rat};
 use num_traits::{One, Zero};
@@ -48,6 +49,49 @@ fn state_selector(index: usize) -> Vec<Rat> {
     let mut row = vec![Rat::zero(); 4];
     row[index] = Rat::one();
     row
+}
+
+fn material_with_nonzero_pair_response(
+    field: &Field,
+    base: Constitution,
+) -> (Constitution, Constitution) {
+    let initial = base.pair_port(0, 1).unwrap();
+    let rank = initial.rank();
+    let width = field.ring(0).width();
+    let alphabet = field.alphabet();
+    let outputs = (0..rank)
+        .map(|row| {
+            (0..width)
+                .map(|column| {
+                    if column == row % width {
+                        Rat::one()
+                    } else {
+                        Rat::zero()
+                    }
+                })
+                .collect()
+        })
+        .collect();
+    let reads = (0..rank)
+        .map(|_| vec![integer(1); alphabet])
+        .collect::<Vec<_>>();
+    let with_pair = base
+        .clone()
+        .with_pair(
+            0,
+            1,
+            PairPort::new(outputs, reads.clone(), reads.clone()).unwrap(),
+        )
+        .unwrap();
+    let zero_outputs = (0..rank).map(|_| vec![Rat::zero(); width]).collect();
+    let count_only = base
+        .with_pair(
+            0,
+            1,
+            PairPort::new(zero_outputs, reads.clone(), reads).unwrap(),
+        )
+        .unwrap();
+    (with_pair, count_only)
 }
 
 fn opening_with_nav<'a>(
@@ -740,4 +784,334 @@ fn actual_word_adjoint_deposits_only_the_independent_navigator_law() {
         .unwrap();
     assert_eq!(restored.navigator_law(0), next.navigator_law(0));
     assert_eq!(restored.source_law(0).unwrap().map(), &old_source);
+}
+
+#[test]
+fn phase_placed_opening_uses_current_ring_lift_and_inverse_rotated_adjoint() {
+    let field = chain();
+    let initial_port = identity_port(field.ring(0).width());
+    let (base, count_only_pair) = material_with_nonzero_pair_response(
+        &field,
+        Constitution::initial(&field, OPEN_BUDGET).unwrap(),
+    );
+    let (current, source) = moment(&field, 813, 5);
+    assert!(
+        !current.lift()[0].is_zero(),
+        "fixture requires nonzero source lift"
+    );
+
+    let receiver_ring = field.receivers()[0].ring;
+    let receiver_width = field.ring(receiver_ring).width();
+    let mut receiver_rows = vec![vec![Rat::zero(); receiver_width]; 2 * field.alphabet()];
+    for index in 0..receiver_width.min(2 * field.alphabet()) {
+        receiver_rows[index][index] = Rat::one();
+    }
+    let receiver_map = ExactRatMatrix::new(receiver_rows).unwrap();
+    let material = base
+        .with_ports(receiver_ring, None, None, Some(receiver_map))
+        .unwrap()
+        .with_navigator_port(0, initial_port.clone())
+        .unwrap();
+
+    let baseline = source.open_storage(&field, &material, &current).unwrap();
+    let count_only_baseline = source
+        .open_storage(&field, &count_only_pair, &current)
+        .unwrap();
+    assert_ne!(
+        baseline, count_only_baseline,
+        "fixture must retain a nonzero native pair response"
+    );
+    let coordinates = baseline[0][..4].to_vec();
+    let unrotated_carrier = initial_port.apply(&coordinates).unwrap();
+    let phase = &current.lift()[0];
+    let inverse_phase = -phase;
+    let source_ring = field.ring(0);
+    let placed_carrier = source_ring.rotate(&unrotated_carrier, phase);
+    assert_ne!(
+        placed_carrier, unrotated_carrier,
+        "fixture requires a nonzero phase class modulo the source rotor order"
+    );
+
+    // At zero lift, the placed API is exactly the legacy unrotated API on the same received
+    // SourceMoment baseline and admitted carrier face.
+    let zero_current = Current::at_rest(&field);
+    assert!(zero_current.lift()[0].is_zero());
+    let zero_source = SourceMoment::open(&field, &zero_current);
+    let zero_coordinates = vec![integer(1), integer(2), integer(3), integer(4)];
+    let zero_face = ExactNavigatorReadFace::admit(
+        &field,
+        &material,
+        0,
+        zero_coordinates,
+        selector(source_ring.width(), 0),
+        state_selector(0),
+    )
+    .unwrap();
+    let (zero_legacy, zero_legacy_receipt) = Word::open_exact_received_with_navigator_face(
+        &field,
+        &material,
+        &zero_current,
+        &zero_source,
+        &zero_face,
+        &WordOpening::Rest,
+    )
+    .unwrap();
+    let (zero_placed, zero_placed_receipt) = Word::open_exact_received_with_placed_navigator_face(
+        &field,
+        &material,
+        &zero_current,
+        &zero_source,
+        &zero_face,
+        &WordOpening::Rest,
+    )
+    .unwrap();
+    assert_eq!(zero_legacy.change().unwrap(), zero_placed.change().unwrap());
+    assert_eq!(zero_legacy_receipt, zero_placed_receipt);
+    assert!(zero_placed_receipt.closes());
+
+    let scalar_index = coordinates
+        .iter()
+        .position(|value| !value.is_zero())
+        .expect("the opened fixture has a nonzero navigator coordinate");
+    let face = ExactNavigatorReadFace::admit(
+        &field,
+        &material,
+        0,
+        coordinates.clone(),
+        selector(source_ring.width(), scalar_index),
+        state_selector(scalar_index),
+    )
+    .unwrap();
+    let baseline_receipt =
+        Word::open_exact_received(&field, &material, &current, &source, &WordOpening::Rest)
+            .unwrap()
+            .1;
+    let (mut word, receipt) = Word::open_exact_received_with_placed_navigator_face(
+        &field,
+        &material,
+        &current,
+        &source,
+        &face,
+        &WordOpening::Rest,
+    )
+    .unwrap();
+    assert!(baseline_receipt.closes());
+    assert!(receipt.closes());
+    let (mut carry_producer, carry_producer_receipt) =
+        Word::open_exact_received_with_placed_navigator_face(
+            &field,
+            &material,
+            &current,
+            &source,
+            &face,
+            &WordOpening::Rest,
+        )
+        .unwrap();
+    assert!(carry_producer_receipt.closes());
+
+    let form = PowerForm::read(&field, &material, &current).unwrap();
+    let mut combined = baseline.clone();
+    for (value, addend) in combined[0].iter_mut().zip(&placed_carrier) {
+        *value += addend;
+    }
+    let cross = form.ring_power(0, &combined[0])
+        - form.ring_power(0, &baseline[0])
+        - form.ring_power(0, &placed_carrier);
+    assert_ne!(
+        cross,
+        Rat::zero(),
+        "placed opening must exercise combined-work cross term"
+    );
+    assert_eq!(
+        receipt.imposed,
+        baseline_receipt.imposed + form.ring_power(0, &placed_carrier) + &cross
+    );
+
+    let receiver_phases = phases(&field, &material, &current);
+    let anchors = word.forward(&receiver_phases).unwrap();
+    let reads: Vec<_> = anchors
+        .iter()
+        .map(|anchor| receiver_phases.read(&field, &material, anchor).unwrap())
+        .collect();
+    let observed = vec![0usize, 0];
+    let faces = crate::hnn::ratio::Faces::of_reads(&reads, receiver_phases.grain()).unwrap();
+    let target = target_phases(
+        &field,
+        current.lift(),
+        receiver_ring,
+        &encoded(&field, &observed),
+    )
+    .unwrap();
+    let target_covector = HolonRatio::compare(faces, &observed, &target)
+        .unwrap()
+        .covector()
+        .unwrap();
+    let back = word
+        .pull_back(
+            &target_covector,
+            material.receiving_map(receiver_ring).unwrap(),
+            &receiver_phases,
+        )
+        .unwrap();
+    let physical_adjoint = &back.opening[0];
+    let carrier_adjoint = source_ring.rotate(physical_adjoint, &inverse_phase);
+
+    let dot =
+        |left: &[Rat], right: &[Rat]| -> Rat { left.iter().zip(right).map(|(a, b)| a * b).sum() };
+    let placed_pairing = dot(physical_adjoint, &placed_carrier);
+    let pulled_back_pairing = dot(&carrier_adjoint, &unrotated_carrier);
+    let omitted_rotation_pairing = dot(physical_adjoint, &unrotated_carrier);
+    assert_eq!(placed_pairing, pulled_back_pairing);
+    assert_ne!(placed_pairing, omitted_rotation_pairing);
+
+    // NavigatorMap's actual Word sample is the negative inverse-rotated source covector paired
+    // with the retained full x. This tests the existing native law with an actual Word adjoint.
+    let sample = Sample {
+        weight: Rat::one(),
+        feature: coordinates.clone(),
+        covector: carrier_adjoint.iter().map(|value| -value).collect(),
+        masses: None,
+    };
+    println!(
+        "phase-placed opening: lift={:?}, P^lift Eνx={placed_carrier:?}, -P^-lift h={:?}, work-cross={cross}",
+        current.lift(),
+        sample.covector
+    );
+    // Produce a real one-tick carried interior from the placed Word. Its absolute opening tick is
+    // checked after the actual navigator deposit and fresh face admission below.
+    carry_producer.tick().unwrap();
+    let carry = carry_producer.reception_end().unwrap();
+    assert_eq!(carry.ticks, 1);
+    let carried_interior = carry.interior(&field);
+    assert!(
+        carried_interior
+            .storage
+            .iter()
+            .skip(1)
+            .flatten()
+            .any(|value| !value.is_zero())
+            || carried_interior
+                .arrivals
+                .iter()
+                .flatten()
+                .flatten()
+                .any(|value| !value.is_zero())
+            || carried_interior
+                .states
+                .iter()
+                .flatten()
+                .flatten()
+                .any(|value| !value.is_zero()),
+        "fixture must carry a nonzero interior"
+    );
+    let received_opening = WordOpening::Received {
+        carry: carry.clone(),
+        absorption: Absorption::Nothing,
+    };
+
+    let old_current_lift = current.lift().to_vec();
+    let old_source = material.source_law(0).unwrap().map().clone();
+    let old_nav = material.navigator_law(0).unwrap().map().clone();
+    let source_before = source.clone();
+    let deposit = Deposit::new(
+        material.commit(),
+        vec![LinearStep {
+            locus: LinearLocus::NavigatorPort(0),
+            samples: vec![sample],
+        }],
+        Vec::new(),
+        vec![Locus::SourcePort(0)],
+    )
+    .with_reach(chain_reach());
+    let (next, reading) = material.deposited(&deposit).unwrap();
+    assert!(reading.loci.contains(&Locus::SourcePort(0)));
+    assert_ne!(next.navigator_law(0).unwrap().map(), &old_nav);
+    assert_eq!(next.source_law(0).unwrap().map(), &old_source);
+    assert!(next.on_lattice());
+
+    assert!(
+        Word::open_exact_received_with_placed_navigator_face(
+            &field,
+            &next,
+            &current,
+            &source,
+            &face,
+            &received_opening,
+        )
+        .is_err()
+    );
+    assert_eq!(current.lift(), old_current_lift);
+    assert_eq!(source, source_before);
+
+    // The actual deposited Eν changed the old face. Recompute only its decoder from that map,
+    // preserving the same full x and scalar c, then reopen the same real carried interior.
+    let next_port = next.navigator_port(0).unwrap();
+    let scalar = ExactRatMatrix::new(vec![face.scalar().to_vec()]).unwrap();
+    let decoder_row = next_port
+        .transpose()
+        .unwrap()
+        .preimage_fibre(&face.scalar().to_vec())
+        .unwrap()
+        .expect("the actual next map retains the fixture scalar in its row space")
+        .0;
+    let decoder = ExactRatMatrix::new(vec![decoder_row]).unwrap();
+    assert_eq!(decoder.multiply(next_port).unwrap(), scalar);
+    let fresh_face = ExactNavigatorReadFace::admit(
+        &field,
+        &next,
+        0,
+        face.coordinates().to_vec(),
+        decoder,
+        face.scalar().to_vec(),
+    )
+    .unwrap();
+    let (mut received, received_receipt) = Word::open_exact_received_with_placed_navigator_face(
+        &field,
+        &next,
+        &current,
+        &source,
+        &fresh_face,
+        &received_opening,
+    )
+    .unwrap();
+    assert_eq!(received.opened_at(), carry.ticks);
+    assert_eq!(current.lift(), old_current_lift);
+    assert!(received_receipt.closes());
+
+    let operands = Operands::exact_at_cut(&field, &next, &current).unwrap();
+    let conductances = operands
+        .contacts()
+        .iter()
+        .map(|contact| contact.conductance().clone())
+        .collect::<Vec<_>>();
+    let capacities = operands
+        .contacts()
+        .iter()
+        .map(|contact| contact.forms().0)
+        .collect::<Vec<_>>();
+    let resonators = operands
+        .resonators()
+        .iter()
+        .map(|resonator| resonator.as_ref().map(|r| r.material().forms().0))
+        .collect::<Vec<_>>();
+    let crossed = carry
+        .crossed(&conductances, &capacities, &resonators)
+        .unwrap();
+    let next_baseline = source.open_storage(&field, &next, &current).unwrap();
+    let next_unrotated = next_port.apply(face.coordinates()).unwrap();
+    let next_placed = source_ring.rotate(&next_unrotated, &current.lift()[0]);
+    let mut expected = crossed;
+    for &source_ring_index in field.sources() {
+        expected.storage[source_ring_index] =
+            vec![Rat::zero(); field.ring(source_ring_index).width()];
+    }
+    expected.storage[0] = next_baseline[0]
+        .iter()
+        .zip(&next_placed)
+        .map(|(baseline, carrier)| baseline + carrier)
+        .collect();
+    assert_eq!(received.change().unwrap(), expected);
+    assert!(received.tick().unwrap().closes());
+    assert_eq!(received.opened_at(), carry.ticks);
+    assert_eq!(current.lift(), old_current_lift);
 }
