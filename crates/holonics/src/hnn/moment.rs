@@ -1068,7 +1068,7 @@ impl PairPort {
 }
 
 /// A pair port's fixed rational factors in one shared-denominator integer chart. The chart is
-/// compiled once per port by `moment_parts`, then applied to every occupied phase of that passage.
+/// compiled once per port by `SourceMoment::pair_read`, then applied to every phase of that passage.
 /// Denominator growth is exact and unbounded; no approximation or truncation is introduced.
 #[derive(Clone, Debug)]
 pub(crate) struct ExactPairContraction {
@@ -2599,6 +2599,62 @@ impl SourceMoment {
         ))
     }
 
+    /// **One offset's pair read before the lift**:
+    /// `pi_delta(P) = sum_c P_g^(-c) contraction(P, table_delta, c)`, the summand of the pair
+    /// contribution to the open. The table is the whole normalized offset moment, including its
+    /// transported counts when present; no address or held cell is read. The lift is a rotation
+    /// and therefore a permutation, so it cannot change which components are erased.
+    ///
+    /// The executed open and source precision event share this one contraction law. Factors are
+    /// charted once and read across the ring's phases. An empty offset table returns `None`.
+    pub fn pair_read(
+        &self,
+        field: &Field,
+        ring: usize,
+        offset: usize,
+        port: &PairPort,
+    ) -> Result<Option<Vec<Rat>>, HnnError> {
+        let Some(table) = self.offset_table(field, ring, offset)? else {
+            return Ok(None);
+        };
+        let geometry = field
+            .rings()
+            .get(ring)
+            .ok_or(HnnError::MissingSourcePort { ring })?;
+        let width = geometry.width();
+        for (rows, expected, what) in [
+            (port.outputs(), width, "pair port outputs"),
+            (
+                port.current_reads(),
+                self.alphabet,
+                "pair port current reads",
+            ),
+            (
+                port.earlier_reads(),
+                self.alphabet,
+                "pair port earlier reads",
+            ),
+        ] {
+            if let Some(row) = rows.iter().find(|row| row.len() != expected) {
+                return Err(HnnError::Shape {
+                    what,
+                    expected,
+                    found: row.len(),
+                });
+            }
+        }
+        let contraction = ExactPairContraction::of(port);
+        let mut read = vec![Rat::zero(); width];
+        for phase in 0..self.counts(ring)?.period {
+            let driven = contraction.apply_table(&table, phase, self.alphabet, width);
+            let carried = geometry.rotate(&driven, &-BigInt::from(phase));
+            for (entry, add) in read.iter_mut().zip(carried) {
+                *entry += add;
+            }
+        }
+        Ok(Some(read))
+    }
+
     /// The moment's two ports before the lift: each occupied phase's `P^(−c) E M[c]` on the raw
     /// counts, and `Σ_c P^(−c) Σ_δ Σ_(x,a) C(δ)[c, x, a] ν̂(n_δ) E^(δ)(e_x ⊗ e_a)` on the whole
     /// normalized offset moments.
@@ -2610,29 +2666,6 @@ impl SourceMoment {
         ring: usize,
     ) -> Result<(Vec<(usize, Vec<Rat>)>, Vec<Rat>), HnnError> {
         let counts = self.counts(ring)?;
-        let tables = self
-            .offsets
-            .iter()
-            .map(|&offset| self.offset_table(field, ring, offset))
-            .collect::<Result<Vec<_>, _>>()?;
-        // Pair factors are fixed across phases. Chart each declared port once instead of
-        // rebuilding its denominator lattice in every phase's contraction.
-        let pair_contractions = self
-            .offsets
-            .iter()
-            .zip(&tables)
-            .map(|(&offset, table)| {
-                table
-                    .as_ref()
-                    .map(|_| {
-                        constitution
-                            .pair_port(ring, offset)
-                            .ok_or(HnnError::MissingSourcePort { ring })
-                            .map(ExactPairContraction::of)
-                    })
-                    .transpose()
-            })
-            .collect::<Result<Vec<_>, _>>()?;
         let geometry = field.ring(ring);
         let width = geometry.width();
         let port = constitution
@@ -2664,23 +2697,17 @@ impl SourceMoment {
             if occupied {
                 reads.push((phase, geometry.rotate(&binned, &-BigInt::from(phase))));
             }
-            let mut driven_sum: Option<Vec<Rat>> = None;
-            for ((_, table), contraction) in
-                self.offsets.iter().zip(&tables).zip(&pair_contractions)
-            {
-                let (Some(table), Some(contraction)) = (table, contraction) else {
-                    continue;
-                };
-                let driven = contraction.apply_table(table, phase, a, width);
-                driven_sum = Some(match driven_sum {
-                    Some(sum) => sum.iter().zip(driven).map(|(s, d)| s + d).collect(),
-                    None => driven,
-                });
+        }
+        for &offset in &self.offsets {
+            if self.pair_population(ring, offset)? == 0 {
+                continue;
             }
-            if let Some(driven) = driven_sum {
-                let carried = geometry.rotate(&driven, &-BigInt::from(phase));
-                for (value, add) in pairs.iter_mut().zip(carried) {
-                    *value += add;
+            let port = constitution
+                .pair_port(ring, offset)
+                .ok_or(HnnError::MissingSourcePort { ring })?;
+            if let Some(read) = self.pair_read(field, ring, offset, port)? {
+                for (entry, add) in pairs.iter_mut().zip(read) {
+                    *entry += add;
                 }
             }
         }
@@ -3048,4 +3075,97 @@ fn earlier(window: &[Option<usize>], cursor: usize, offset: usize) -> Option<usi
         return None;
     }
     window[(cursor + window.len() - offset) % window.len()]
+}
+
+#[cfg(test)]
+mod pair_read_tests {
+    use super::*;
+    use crate::hnn::constitution::Constitution;
+    use crate::hnn::field::ConstitutionRead;
+    use crate::hnn::tests::learning::{OPEN_BUDGET, chain_declaration};
+    use crate::hnn::tests::support::encoded;
+    use crate::ratio::rat;
+
+    #[test]
+    fn the_shared_pair_read_is_the_rotated_phase_sum_used_by_the_open() {
+        let mut declaration = chain_declaration(1 << 16);
+        declaration.offsets = vec![1, 2];
+        declaration.lattice.clear();
+        let field = Field::declare(declaration.by_lattice_rule()).unwrap();
+        let width = field.ring(0).width();
+        let alphabet = field.alphabet();
+        let mut constitution = Constitution::initial(&field, OPEN_BUDGET).unwrap();
+        for &offset in field.offsets() {
+            let rows = |columns: usize, multiplier: usize| -> Vec<Vec<Rat>> {
+                (0..width)
+                    .map(|rho| {
+                        (0..columns)
+                            .map(|column| {
+                                rat(((rho + multiplier * column + offset) % 7) as i64 - 3, 4)
+                            })
+                            .collect()
+                    })
+                    .collect()
+            };
+            constitution = constitution
+                .with_pair(
+                    0,
+                    offset,
+                    PairPort::new(rows(width, 2), rows(alphabet, 3), rows(alphabet, 4)).unwrap(),
+                )
+                .unwrap();
+        }
+        let mut current = Current::at_rest(&field);
+        let mut moment = SourceMoment::open(&field, &current);
+        let cells = encoded(&field, &[0, 1, 2, 3, 0, 2, 1]);
+        assert_eq!(
+            moment.ingest(&field, &mut current, &cells).unwrap().cells,
+            cells.len()
+        );
+        let geometry = field.ring(0);
+        let mut total = vec![Rat::zero(); width];
+        for &offset in field.offsets() {
+            let port = ConstitutionRead::pair_port(&constitution, 0, offset).unwrap();
+            let table = moment.offset_table(&field, 0, offset).unwrap().unwrap();
+            let mut expected = vec![Rat::zero(); width];
+            let mut unrotated = vec![Rat::zero(); width];
+            let mut occupied_phases = 0;
+            for phase in 0..moment.counts(0).unwrap().period {
+                occupied_phases +=
+                    usize::from(table.phase(phase, alphabet).iter().any(|&n| n != 0));
+                let driven = port.apply_table_termwise(&table, phase, alphabet, width);
+                for (entry, add) in unrotated.iter_mut().zip(&driven) {
+                    *entry += add;
+                }
+                let carried = geometry.rotate(&driven, &-BigInt::from(phase));
+                for (entry, add) in expected.iter_mut().zip(carried) {
+                    *entry += add;
+                }
+            }
+            assert!(
+                occupied_phases > 1,
+                "the fixture must read more than one phase"
+            );
+            assert_ne!(
+                expected, unrotated,
+                "the phase rotations must matter to this read"
+            );
+            let shared = moment.pair_read(&field, 0, offset, port).unwrap().unwrap();
+            assert_eq!(shared, expected);
+            for (entry, add) in total.iter_mut().zip(shared) {
+                *entry += add;
+            }
+        }
+        assert_eq!(
+            moment.moment_parts(&field, &constitution, 0).unwrap().1,
+            total
+        );
+        assert_eq!(
+            moment
+                .open_parts(&field, &constitution, &current, 0)
+                .unwrap()
+                .1,
+            geometry.rotate(&total, &current.lift()[0]),
+        );
+    }
 }

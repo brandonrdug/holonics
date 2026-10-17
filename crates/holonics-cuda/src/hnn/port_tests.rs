@@ -2962,6 +2962,72 @@ fn the_card_receiving_precision_refuses_until_arrived_accounting_is_transactiona
     assert_ne!(h.constitution(), d.constitution());
 }
 
+/// The source event uses the trait's default refusal: the card gains no host fallback or
+/// partial publication while its arrived endpoint lacks a transactional device realization.
+#[test]
+#[ignore = "needs the CUDA card; run alone with --include-ignored --test-threads=1"]
+fn the_card_source_precision_refuses_before_mutation() {
+    use holonics::hnn::Locus;
+    use holonics::hnn::constitution::ContinuingState;
+
+    let field = chain();
+    let ring = field.sources()[0];
+    let width = field.ring(ring).width();
+    let pair = PairPort::new(
+        vec![vec![Rat::zero(); width]; width],
+        vec![vec![Rat::one(); field.alphabet()]; width],
+        vec![vec![Rat::one(); field.alphabet()]; width],
+    )
+    .unwrap();
+    let opening = generic(&field, 0xC0_19).with_pair(ring, 1, pair).unwrap();
+    let unit = opening.lattice(Locus::SourcePort(ring)).unwrap().unit();
+    let text = opening.continuing_state(ring).unwrap().to_text();
+    assert!(text.contains("carries 0\n"));
+    let text = text.replacen(
+        "carries 0\n",
+        &format!(
+            "carries 1\nsource {ring} pair 1 0 1\n0 {}\n",
+            unit / integer(4)
+        ),
+        1,
+    );
+    let text = text.replacen("clocks 0\n", &format!("clocks 1\nsource {ring} 4\n"), 1);
+    let text = ContinuingState::stamped(&text, &opening).unwrap();
+    let state = ContinuingState::from_text(&text).unwrap();
+    let theta = opening.continued(&state).unwrap();
+    let mut current = Current::at_rest(&field);
+    let mut moment = SourceMoment::open(&field, &current);
+    assert_eq!(
+        moment
+            .ingest(&field, &mut current, &word(&field, 2, 0xC0_20))
+            .unwrap()
+            .cells,
+        2
+    );
+    let event = theta
+        .source_precision_event(&field, ring, &moment)
+        .unwrap()
+        .unwrap();
+    let card = card();
+    let host = Reference::campaign_one();
+    let device = Resident::campaign_one(&card);
+    let mut h = host.mount_with(&field, &current, theta.clone()).unwrap();
+    let mut d = device.mount_with(&field, &current, theta).unwrap();
+    let before = d.continuing_state(ring).unwrap();
+    let before_material = d.constitution().clone();
+    h.publish_source_precision(&event).unwrap();
+    assert!(matches!(
+        d.publish_source_precision(&event),
+        Err(HnnError::Unadmitted {
+            reason: "source precision publication on this realization"
+        })
+    ));
+    assert_eq!(d.continuing_state(ring).unwrap(), before);
+    assert_eq!(d.constitution(), &before_material);
+    assert_eq!(d.current(), &current);
+    assert_ne!(h.constitution(), d.constitution());
+}
+
 /// The card reads one fixed producing window per call, and receives its own released prefix
 /// through the same tree/population sequence as comparison without changing live carry.
 #[test]

@@ -426,9 +426,17 @@ pub enum HnnError {
         staged: usize,
     },
     #[error(
-        "locus {locus:?} reads its lattice outside its deposits, so its re-base is not this move: only a contact's channel re-bases"
+        "locus {locus:?} has no declared re-base: only a contact channel, receiving map or source port re-bases"
     )]
     RebaseLocus { locus: Locus },
+    #[error(
+        "ring {ring}'s source port at exponent {exponent} cannot separate every erased pair read within its own {precision} carried levels"
+    )]
+    SourcePrecision {
+        ring: usize,
+        exponent: u32,
+        precision: u32,
+    },
     #[error(
         "ring {ring}'s transport modulus {modulus} is not a passive modulus on the source port's lattice (0 < ρ ≤ 1)"
     )]

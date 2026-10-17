@@ -172,7 +172,7 @@ use crate::hnn::chart::{ChartReading, ChartStart, Charts, Remainders};
 use crate::hnn::constitution::{
     CAMPAIGN_ONE_BUDGET, Carrier, CarrierBits, Constitution, ContinuingState, DepositReading,
     FactorGradient, FactorStep, Family, LandmarkStep, LinearLocus, LinearStep, Locus, Reach,
-    ReceivingPrecision, Sample,
+    ReceivingPrecision, Sample, SourcePrecision,
 };
 use crate::hnn::contact::{SiteReading, site_readings};
 use crate::hnn::encoding::Encoded;
@@ -1864,8 +1864,12 @@ impl ExecutionPort for Reference {
             .map(|face| face.fibres())
             .collect();
         let Some(PendingSlot {
-            ratio, producing_receiver, opening, ..
-        }) = resident.pending.remove(&pending) else {
+            ratio,
+            producing_receiver,
+            opening,
+            ..
+        }) = resident.pending.remove(&pending)
+        else {
             return Err(HnnError::UnknownHandle {
                 handle: Handle::Pending(pending),
             });
@@ -4720,6 +4724,16 @@ pub trait ExposedResident {
             reason: "receiving-map precision publication on this realization",
         })
     }
+    /// Publish a source-port precision event after the same cell's source deposit and before
+    /// ingest. SourceMoment counts read neither E nor pair factors, so moments, Current,
+    /// address, phases and ReceptionCarry transport exactly as across that deposit. The held
+    /// arrived operand is reread at the successor and accounted without another arrival.
+    /// A realization without transactional arrived accounting refuses before mutation.
+    fn publish_source_precision(&mut self, _event: &SourcePrecision) -> Result<(), HnnError> {
+        Err(HnnError::Unadmitted {
+            reason: "source precision publication on this realization",
+        })
+    }
 }
 
 impl ExposedResident for Resident {
@@ -4776,6 +4790,47 @@ impl ExposedResident for Resident {
         }
         // No fallible operation follows publication. The sealed arrival score/cell counts
         // stay untouched; retain the contemporary operand for the next compare or close.
+        self.constitution = next;
+        self.charts = next_charts;
+        self.tally = next_tally;
+        self.ledger = next_ledger;
+        self.forget_kept_reads();
+        Ok(())
+    }
+    fn publish_source_precision(&mut self, event: &SourcePrecision) -> Result<(), HnnError> {
+        event.check_constitution(&self.constitution)?;
+        if !self.pending.is_empty() || !self.staged.is_empty() {
+            return Err(HnnError::Unadmitted {
+                reason: "source precision publication requires consumed pending and staged handles",
+            });
+        }
+        // This rebase occupies the source deposit's boundary, after deposit and before ingest.
+        // SourceMoment counts read neither E nor the pair factors. Current, address, phases
+        // and ReceptionCarry transport as across that deposit, with no sample or clock move.
+        // The arrived face does read the source port: carry its occurrence to the successor.
+        let occurrence = self.ledger.balance().closing.is_some();
+        if occurrence != self.arrived.is_some() {
+            return Err(HnnError::PrecisionOccurrence {
+                occurrence,
+                arrived: self.arrived.is_some(),
+            });
+        }
+        let retention = self.retention();
+        let next = self.constitution.rebased(
+            Locus::SourcePort(event.ring()),
+            event.levels(),
+            &retention,
+        )?;
+        let mut next_charts = self.charts.clone();
+        let mut next_tally = self.tally.clone();
+        let mut next_ledger = self.ledger.clone();
+        if let Some(arrived) = &self.arrived {
+            let (reread, readings) = arrived.code_length(&self.field, &next, &mut next_charts)?;
+            next_tally.read(&readings);
+            next_ledger.publish(reread)?;
+        }
+        // Nothing fallible follows publication. Sealed arrivals, cell counts and the producing
+        // operand stay held; the next compare or close reads that operand at its successor.
         self.constitution = next;
         self.charts = next_charts;
         self.tally = next_tally;

@@ -534,9 +534,13 @@
 pub mod receiving_blocks;
 mod receiving_material;
 mod receiving_prepared;
+mod source_precision;
+#[cfg(test)]
+mod source_rebase_tests;
 pub use receiving_material::ReceivingBlock;
 use receiving_material::ReceivingMaterial;
 use receiving_prepared::PreparedReceivingBlocks;
+pub use source_precision::{SourcePrecision, SourcePrecisionRead};
 pub mod receiving_window;
 pub use receiving_blocks::ReceivingLayout;
 
@@ -6310,8 +6314,9 @@ impl Constitution {
     /// A channel's lattice is read only by its deposits, so its re-base is this move alone. The ring
     /// loci also read their lattice outside the deposit (the solved charts' rule, the founding
     /// modulus, the standing's fine half unit, the resonator's Floquet grain), and their re-base is
-    /// refused except the receiving map, whose Gram chart is re-certified while its prior and
-    /// phase statistics remain unchanged. Other ring loci return [`HnnError::RebaseLocus`]; a released locus is refused
+    /// supported for the receiving map and source port, whose Gram charts are re-certified.
+    /// The receiving prior and phase statistics, and the source transport modulus, are kept.
+    /// Other ring loci return [`HnnError::RebaseLocus`]; a released locus is refused
     /// ([`HnnError::ReleasedLocus`]).
     ///
     /// [definition; agent-inferred] A re-base by `j > 0` levels is published as a commit, since an
@@ -6335,6 +6340,9 @@ impl Constitution {
     ) -> Result<Self, HnnError> {
         if let Locus::ReceivingMap(ring) = locus {
             return self.rebased_receiving(ring, levels, retained);
+        }
+        if let Locus::SourcePort(ring) = locus {
+            return self.rebased_source(ring, levels, retained);
         }
         let Locus::Channel(contact) = locus else {
             return Err(HnnError::RebaseLocus { locus });
@@ -6643,6 +6651,129 @@ impl Constitution {
         }
         receiving.rebuild_published()?;
         next.lattices.insert(locus, finer);
+        let mut counted = retained.clone();
+        counted.insert(locus);
+        let bits = next.bits_within(&counted);
+        if bits > self.budget {
+            return Err(HnnError::ConstitutionBudget {
+                bits,
+                budget: self.budget,
+                commit: self.commit,
+                loci: vec![locus],
+            });
+        }
+        next.commit += 1;
+        Ok(next)
+    }
+
+    /// Refine every carrier of a source locus, conserving each entry plus its remainder.
+    /// The source and navigator maps and Grams take the same `BudgetedCarry::rebase` law as
+    /// the pair families and pair scale. Their charts are re-certified at the finer rule,
+    /// including the paired symmetry predicate. No sample or clock is advanced and nothing
+    /// is released. The transport modulus already lies on the coarser lattice and is kept.
+    fn rebased_source(
+        &self,
+        ring: usize,
+        levels: u32,
+        retained: &BTreeSet<Locus>,
+    ) -> Result<Self, HnnError> {
+        let locus = Locus::SourcePort(ring);
+        if self.released.contains(&locus) {
+            return Err(HnnError::ReleasedLocus { locus });
+        }
+        if levels == 0 {
+            return Ok(self.clone());
+        }
+        let old_lattice = self.lattice(locus)?;
+        let finer = Lattice::new(old_lattice.exponent().checked_add(levels).ok_or(
+            HnnError::Rebase {
+                exponent: old_lattice.exponent(),
+                levels,
+                staged: 0,
+            },
+        )?);
+        let material = self.rings.get(ring).ok_or(HnnError::Lattice { locus })?;
+        let pairs = material
+            .pairs
+            .iter()
+            .map(|(offset, _)| {
+                self.rebase_pair(ring, *offset, levels)
+                    .map(|(port, carries)| (*offset, port, carries))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut next = self.clone();
+        let rebase_law = |law: &mut NormalLaw| -> Result<(), HnnError> {
+            let mut at = BudgetedCarry::new(old_lattice, self.clock(locus));
+            let (rows, columns) = (law.map.rows(), law.map.columns());
+            let mut map = law.map.entries().to_vec();
+            let mut gram: Vec<Rat> = law.gram.iter().flatten().cloned().collect();
+            at.rebase(
+                levels,
+                &mut [
+                    (&mut law.map_carry, map.as_mut_slice()),
+                    (&mut law.gram_carry, gram.as_mut_slice()),
+                ],
+            )?;
+            law.map = flat_matrix(rows, columns, map)?;
+            law.gram = gram.chunks(columns).map(<[Rat]>::to_vec).collect();
+            let signature = inertia(&crate::hnn::contact::symmetric(&rows_matrix(&law.gram))?);
+            if signature.positive != columns {
+                return Err(HnnError::Unadmitted {
+                    reason: "a refined source Gram must remain positive definite",
+                });
+            }
+            let rule = ChartRule::new(at.lattice(), self.grain);
+            law.chart = law.chart.moved(&law.gram, law.chart.scale, &rule)?.0;
+            if let Some(symmetry) = &law.symmetry {
+                law.admits_symmetry(symmetry)?;
+            }
+            Ok(())
+        };
+        let material = next
+            .rings
+            .get_mut(ring)
+            .ok_or(HnnError::Lattice { locus })?;
+        if let Some(source) = material.source.as_mut() {
+            rebase_law(source)?;
+        }
+        if let Some(navigator) = material.navigator.as_mut() {
+            rebase_law(navigator)?;
+        }
+        material.pairs = pairs
+            .iter()
+            .map(|(offset, pair, _)| (*offset, pair.clone()))
+            .collect();
+        for (offset, _, carries) in pairs {
+            for (family, carry) in carries.into_iter().enumerate() {
+                let key = (locus, Carrier::Pair { offset, family });
+                next.carries.remove(&key);
+                if !carry.0.is_empty() {
+                    next.carries.insert(key, carry);
+                }
+            }
+        }
+        let mut scale_carry = next
+            .carries
+            .remove(&(locus, Carrier::PairScale))
+            .unwrap_or_default();
+        let mut at = BudgetedCarry::new(old_lattice, self.clock(locus));
+        at.rebase(
+            levels,
+            &mut [(
+                &mut scale_carry,
+                std::slice::from_mut(&mut next.rings[ring].pair_scale),
+            )],
+        )?;
+        if !scale_carry.0.is_empty() {
+            next.carries
+                .insert((locus, Carrier::PairScale), scale_carry);
+        }
+        next.lattices.insert(locus, finer);
+        if !next.on_lattice() {
+            return Err(HnnError::Unadmitted {
+                reason: "a refined source constitution must remain on its lattice",
+            });
+        }
         let mut counted = retained.clone();
         counted.insert(locus);
         let bits = next.bits_within(&counted);

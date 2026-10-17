@@ -294,10 +294,10 @@ fn integrated_observation_keeps_refine_blind_and_reencodes_same_placed_class_aft
     let mut zero = trunk.clone();
     let mut two = trunk.clone();
     let zero_receipt = reference
-        .observe_cell_continuing_with_receiving_precision(&mut zero, &pairing, 0, Some(&placement))
+        .observe_cell_continuing_with_precision(&mut zero, &pairing, 0, Some(&placement))
         .unwrap();
     let two_receipt = reference
-        .observe_cell_continuing_with_receiving_precision(&mut two, &pairing, 2, Some(&placement))
+        .observe_cell_continuing_with_precision(&mut two, &pairing, 2, Some(&placement))
         .unwrap();
     assert_eq!(zero_receipt.prediction, two_receipt.prediction);
     assert_eq!(zero_receipt.refine, two_receipt.refine);
@@ -323,7 +323,7 @@ fn integrated_observation_keeps_refine_blind_and_reencodes_same_placed_class_aft
     // with the same class and placement after its deposit/publication.
     let mut continuing = trunk.clone();
     reference
-        .observe_cell_continuing_with_receiving_precision(&mut continuing, &pairing, 0, None)
+        .observe_cell_continuing_with_precision(&mut continuing, &pairing, 0, None)
         .unwrap();
     let before = continuing.constitution().clone();
     let next_placement =
@@ -335,12 +335,7 @@ fn integrated_observation_keeps_refine_blind_and_reencodes_same_placed_class_aft
     stale.check_observed_material(&before).unwrap();
     let before_port = before.source_port(0).unwrap().clone();
     let receipt = reference
-        .observe_cell_continuing_with_receiving_precision(
-            &mut continuing,
-            &pairing,
-            2,
-            Some(&next_placement),
-        )
+        .observe_cell_continuing_with_precision(&mut continuing, &pairing, 2, Some(&next_placement))
         .unwrap();
     assert_eq!(receipt.cells, 2);
     assert_eq!(continuing.current().lift(), next_placement.arrivals()[0]);
@@ -382,7 +377,7 @@ fn integrated_natural_no_event_leaves_precision_accounting_unchanged() {
     // remainder or feature is seeded by the test.
     let (reference, mut resident, pairing) = fixture(1);
     let receipt = reference
-        .observe_cell_continuing_with_receiving_precision(&mut resident, &pairing, 0, None)
+        .observe_cell_continuing_with_precision(&mut resident, &pairing, 0, None)
         .unwrap();
     let precision = &receipt.precision;
     assert!(precision.checked);
@@ -412,7 +407,7 @@ fn integrated_precision_continuation_restores_v4_provenance_through_carryout() {
         .mount_with(field, &opening, mounted.constitution().clone())
         .unwrap();
     let first = reference
-        .observe_cell_continuing_with_receiving_precision(&mut warm, &pairing, 0, None)
+        .observe_cell_continuing_with_precision(&mut warm, &pairing, 0, None)
         .unwrap();
     assert!(
         first.close.is_some(),
@@ -443,10 +438,10 @@ fn integrated_precision_continuation_restores_v4_provenance_through_carryout() {
     assert_eq!(cold.continuing(), warm.continuing());
 
     let warm_next = reference
-        .observe_cell_continuing_with_receiving_precision(&mut warm, &pairing, 2, None)
+        .observe_cell_continuing_with_precision(&mut warm, &pairing, 2, None)
         .unwrap();
     let cold_next = reference
-        .observe_cell_continuing_with_receiving_precision(&mut cold, &pairing, 2, None)
+        .observe_cell_continuing_with_precision(&mut cold, &pairing, 2, None)
         .unwrap();
     assert_eq!(warm_next, cold_next);
     assert_eq!(
@@ -457,4 +452,159 @@ fn integrated_precision_continuation_restores_v4_provenance_through_carryout() {
     assert_eq!(warm.current(), cold.current());
     assert_eq!(warm.carried(), cold.carried());
     assert_eq!(warm.charts(), cold.charts());
+}
+
+#[test]
+fn the_fixed_precision_control_is_unchanged() {
+    // Captured before this change on the exact R1 base 59bb0724134154deaa1f444ea0728dbeb3f841ca.
+    // Compare every old receipt field exactly, omitting only the newly added, empty evidence.
+    let baseline = include_str!("observed_continuing_fixed_precision_59bb072.txt");
+    let (reference, mut resident, pairing) = fixture(1);
+    let mut actual = String::new();
+    for (cell, class) in [0, 2, 0, 2].into_iter().enumerate() {
+        let receipt = reference
+            .observe_cell_continuing(&mut resident, &pairing, class, None)
+            .unwrap();
+        assert!(!receipt.precision.checked);
+        assert!(receipt.precision.source.is_empty());
+        assert!(receipt.precision.source_exponent_before.is_empty());
+        assert!(receipt.precision.source_exponent_after.is_empty());
+        assert!(receipt.precision.pair_read_after.is_empty());
+        let added = ", source: [], source_exponent_before: [], source_exponent_after: [], pair_read_after: []";
+        let debug = format!("{receipt:?}");
+        assert_eq!(debug.matches(added).count(), 1);
+        actual.push_str(&format!(
+            "FIXED_PRECISION_BASELINE_CELL_{cell}={}\n",
+            debug.replacen(added, "", 1)
+        ));
+    }
+    assert_eq!(
+        actual, baseline,
+        "all exact R1 control receipts must stay equal"
+    );
+}
+
+#[test]
+fn observed_continuation_publishes_the_pair_port() {
+    use num_traits::Zero;
+
+    // The smallest ordinary observed fixture: its distant receiver starts at W = 0.
+    // The source-local E-deposit control instead declares W = I and can already publish pairs
+    // on the coarse grain. No pair remainder or nonzero receiving map is seeded here.
+    let (reference, mut resident, pairing) = fixture(1);
+    let field = resident.field().clone();
+    let mut published = false;
+    let mut later_deposit_changed_pairs = false;
+    for class in [0, 2, 0, 2, 0, 2, 0, 2] {
+        let before: Vec<_> = field
+            .offsets()
+            .iter()
+            .map(|&offset| {
+                (
+                    offset,
+                    resident
+                        .constitution()
+                        .pair_port(0, offset)
+                        .unwrap()
+                        .clone(),
+                )
+            })
+            .collect();
+        let receipt = reference
+            .observe_cell_continuing_with_precision(&mut resident, &pairing, class, None)
+            .unwrap();
+        for event in &receipt.precision.source {
+            let (_, reads) = receipt
+                .precision
+                .pair_read_after
+                .iter()
+                .find(|(ring, _)| *ring == event.ring())
+                .unwrap();
+            for &(offset, row) in event.erased() {
+                let (_, read) = reads
+                    .iter()
+                    .find(|(declared, _)| *declared == offset)
+                    .unwrap();
+                assert!(
+                    !read[row].is_zero(),
+                    "each erased offset row must be published"
+                );
+            }
+        }
+        if published && receipt.precision.source.is_empty() {
+            // With no source rebase in this cell, only its actual pair deposit changes these
+            // published factors. This witnesses a later deposit reaching the finer grain.
+            later_deposit_changed_pairs |= before.iter().any(|(offset, pair)| {
+                resident.constitution().pair_port(0, *offset).unwrap() != pair
+            });
+        }
+        published |= !receipt.precision.source.is_empty();
+        println!(
+            "natural_pair_publication cell={} events={:?} pair_read_after={:?}",
+            receipt.cells, receipt.precision.source, receipt.precision.pair_read_after
+        );
+    }
+    assert!(
+        published,
+        "the unmodified observed fixture must derive its first source event"
+    );
+    assert!(
+        later_deposit_changed_pairs,
+        "a later pair deposit must publish a nonzero factor delta without another rebase"
+    );
+}
+
+#[test]
+fn source_precision_save_restore_preserves_the_next_observed_cell() {
+    let (reference, mut warm, pairing) = fixture(1);
+    let field = warm.field().clone();
+    let opening = warm.constitution().clone();
+    let mut first_publication = None;
+    for (index, class) in [0, 2, 0, 2, 0, 2, 0, 2].into_iter().enumerate() {
+        let receipt = reference
+            .observe_cell_continuing_with_precision(&mut warm, &pairing, class, None)
+            .unwrap();
+        if !receipt.precision.source.is_empty() {
+            first_publication = Some(index);
+            break;
+        }
+    }
+    let index = first_publication.expect("a natural source rebase precedes the save");
+    let state = warm.continuing_state(0).unwrap();
+    let state = ContinuingState::from_text(&state.to_text()).unwrap();
+    let mut cold = reference
+        .mount_continued(&field, &Current::at_rest(&field), opening, &state)
+        .unwrap();
+    // Whole-constitution equality includes every pair factor and its carried remainder.
+    assert_eq!(warm.constitution(), cold.constitution());
+    assert_eq!(
+        warm.constitution()
+            .lattice(crate::hnn::Locus::SourcePort(0))
+            .unwrap(),
+        cold.constitution()
+            .lattice(crate::hnn::Locus::SourcePort(0))
+            .unwrap(),
+    );
+    for &offset in field.offsets() {
+        assert_eq!(
+            warm.constitution().pair_port(0, offset),
+            cold.constitution().pair_port(0, offset)
+        );
+    }
+    assert_eq!(
+        warm.continuing_state(0).unwrap(),
+        cold.continuing_state(0).unwrap()
+    );
+    let next = [0, 2][(index + 1) % 2];
+    let warm_next = reference
+        .observe_cell_continuing_with_precision(&mut warm, &pairing, next, None)
+        .unwrap();
+    let cold_next = reference
+        .observe_cell_continuing_with_precision(&mut cold, &pairing, next, None)
+        .unwrap();
+    assert_eq!(warm_next, cold_next);
+    assert_eq!(
+        warm.continuing_state(0).unwrap(),
+        cold.continuing_state(0).unwrap()
+    );
 }

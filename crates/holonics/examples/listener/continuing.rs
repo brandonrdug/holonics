@@ -1,4 +1,4 @@
-//! Bounded host consumer of the native observed-cell path with receiving-precision publication.
+//! Bounded host consumer of the native observed-cell path with receiving/source precision publication.
 //! Section/role labels are exterior provenance, never native semantic IDs.
 //! The fixed-precision control is matched and explicit. No checkpoint resume, GPU or
 //! indefinite-capacity claim.
@@ -17,7 +17,7 @@ struct ContinuingOptions {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PrecisionPath {
-    ObservedReceivingPublication,
+    ObservedPublication,
     FixedPrecisionControl,
 }
 
@@ -27,7 +27,7 @@ fn parse(args: &[String]) -> Result<ContinuingOptions> {
     let mut population = None;
     let mut cap = None;
     let mut keys = None;
-    let mut precision = PrecisionPath::ObservedReceivingPublication;
+    let mut precision = PrecisionPath::ObservedPublication;
     let mut at = 0;
     while at < args.len() {
         let option = args[at].as_str();
@@ -99,13 +99,58 @@ fn deliver(
     mut receipt: impl FnMut(usize, &ObservedCellReceipt),
 ) -> Result<()> {
     for &class in cells {
-        let native = match precision {
-            PrecisionPath::ObservedReceivingPublication => port
-                .observe_cell_continuing_with_receiving_precision(resident, pairing, class, None)?,
+        let next_cell = resident
+            .continuing()
+            .and_then(|(moment, _)| resident.moment(&moment))
+            .map_or(1, |moment| moment.cells().saturating_add(1));
+        let started = Instant::now();
+        let result = match precision {
+            PrecisionPath::ObservedPublication => {
+                port.observe_cell_continuing_with_precision(resident, pairing, class, None)
+            }
             PrecisionPath::FixedPrecisionControl => {
-                port.observe_cell_continuing(resident, pairing, class, None)?
+                port.observe_cell_continuing(resident, pairing, class, None)
             }
         };
+        let cell_ns = started.elapsed().as_nanos();
+        let native = match result {
+            Ok(native) => native,
+            Err(error) => {
+                println!("observed_cell cell={next_cell} cell_ns={cell_ns} refusal={error}");
+                return Err(error.into());
+            }
+        };
+        let events: Vec<_> = native
+            .precision
+            .source
+            .iter()
+            .map(|event| (event.ring(), event.levels(), event.erased().len()))
+            .collect();
+        let nonzero: Vec<_> = native
+            .precision
+            .pair_read_after
+            .iter()
+            .map(|(ring, offsets)| {
+                (
+                    *ring,
+                    offsets
+                        .iter()
+                        .map(|(offset, read)| {
+                            (
+                                *offset,
+                                read.iter().filter(|entry| !entry.is_zero()).count(),
+                            )
+                        })
+                        .collect::<Vec<_>>(),
+                )
+            })
+            .collect();
+        println!(
+            "observed_cell cell={} cell_ns={cell_ns} source_exponents={:?}→{:?} source_events_ring_levels_erased={events:?} pair_read_nonzero={nonzero:?}",
+            native.cells,
+            native.precision.source_exponent_before,
+            native.precision.source_exponent_after
+        );
         receipt(class, &native);
     }
     Ok(())
@@ -216,9 +261,10 @@ pub fn run(port: &Reference, args: &[String]) -> Result<()> {
         "observed_continuing bounded=true precision_path={:?} open_moment=true checkpoint_resume=false gpu=false population={} max_release_cells={} provenance=exterior",
         options.precision, options.population, options.release_cells
     );
+    let mut source_trajectory = Vec::new();
     for (index, input) in frames.iter().enumerate() {
         let started = Instant::now();
-        let (released, stop) = section(
+        let section_result = section(
             port,
             &mut resident,
             &pairing,
@@ -227,13 +273,18 @@ pub fn run(port: &Reference, args: &[String]) -> Result<()> {
             index,
             options.release_cells,
             &mut keys,
-            |role, class, native| {
-                println!(
-                    "observed section={index} role={role} class={class} delivered={} native={native:?}",
-                    native.cells
-                );
+            |_, _, native| {
+                source_trajectory
+                    .push((native.cells, native.precision.source_exponent_after.clone()));
             },
-        )?;
+        );
+        let (released, stop) = match section_result {
+            Ok(released) => released,
+            Err(error) => {
+                println!("observed_source_exponent_trajectory={source_trajectory:?}");
+                return Err(error);
+            }
+        };
         println!(
             "observed_release section={index} classes={released:?} stop={stop} text={:?}",
             shown(&sections::pieces_of(&released))
@@ -250,6 +301,7 @@ pub fn run(port: &Reference, args: &[String]) -> Result<()> {
             started.elapsed().as_millis()
         );
     }
+    println!("observed_source_exponent_trajectory={source_trajectory:?}");
     Ok(())
 }
 
@@ -272,7 +324,7 @@ mod tests {
         assert!(parse(&valid).is_ok());
         assert_eq!(
             parse(&valid).unwrap().precision,
-            PrecisionPath::ObservedReceivingPublication
+            PrecisionPath::ObservedPublication
         );
         let fixed = [valid.clone(), vec!["--fixed-precision-control".into()]].concat();
         assert_eq!(
@@ -356,13 +408,8 @@ mod tests {
             let direct_receipts: Vec<_> = sequence
                 .iter()
                 .map(|&class| match precision {
-                    PrecisionPath::ObservedReceivingPublication => port
-                        .observe_cell_continuing_with_receiving_precision(
-                            &mut direct,
-                            &pairing,
-                            class,
-                            None,
-                        )
+                    PrecisionPath::ObservedPublication => port
+                        .observe_cell_continuing_with_precision(&mut direct, &pairing, class, None)
                         .unwrap(),
                     PrecisionPath::FixedPrecisionControl => port
                         .observe_cell_continuing(&mut direct, &pairing, class, None)
@@ -398,7 +445,7 @@ mod tests {
     #[test]
     fn integrated_two_sections_match_direct_primitive_and_release_keeps_trunk_exact() {
         two_sections_match_direct_primitive_and_release_keeps_trunk_exact(
-            PrecisionPath::ObservedReceivingPublication,
+            PrecisionPath::ObservedPublication,
         );
     }
     #[test]
@@ -432,7 +479,7 @@ mod tests {
             &port,
             &mut trunk,
             &pairing,
-            PrecisionPath::ObservedReceivingPublication,
+            PrecisionPath::ObservedPublication,
             &[0],
             |_, r| assert_eq!(r.cells, horizon),
         )
@@ -447,7 +494,7 @@ mod tests {
                 &port,
                 &mut trunk,
                 &pairing,
-                PrecisionPath::ObservedReceivingPublication,
+                PrecisionPath::ObservedPublication,
                 &[0],
                 |_, _| {}
             )
@@ -476,7 +523,7 @@ mod tests {
                 &port,
                 &mut trunk,
                 &pairing,
-                PrecisionPath::ObservedReceivingPublication,
+                PrecisionPath::ObservedPublication,
                 &input,
                 0,
                 2,

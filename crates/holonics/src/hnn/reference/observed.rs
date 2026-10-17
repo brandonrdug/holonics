@@ -11,10 +11,11 @@ use crate::hnn::encoding::observed::PairedObservation;
 use crate::hnn::encoding::placement::OccurrencePlacement;
 use crate::hnn::paired::PairingDeclaration;
 
-/// Exterior evidence for the post-deposit receiving-publication interval.
+/// Exterior evidence for the post-deposit receiving/source precision-publication interval.
 /// The resident retains none of these receipts. A checked interval with no event is a complete
 /// natural outcome; it is distinct from the historical fixed-precision experimental control.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[allow(clippy::type_complexity)]
 pub struct ObservedPrecisionReceipt {
     pub checked: bool,
     /// Only this comparison's actual Receiving(ring) sample features, never covectors/targets.
@@ -27,6 +28,14 @@ pub struct ObservedPrecisionReceipt {
     /// Captured before ingest/close can reset the local aeon's counters.
     pub balance_before: crate::aeon::EnclosedBalance,
     pub balance_after: crate::aeon::EnclosedBalance,
+    /// Source events in publication order, each bound to the preceding published material.
+    pub source: Vec<SourcePrecision>,
+    /// (source ring, lattice exponent); empty on the unchecked fixed-precision control.
+    pub source_exponent_before: Vec<(usize, u32)>,
+    pub source_exponent_after: Vec<(usize, u32)>,
+    /// (source ring, [(declared offset, published pair read)]) after all cell events.
+    /// Empty offset populations contribute no reading. The control derives/reads no event.
+    pub pair_read_after: Vec<(usize, Vec<(usize, Vec<Rat>)>)>,
 }
 
 /// Exterior receipt for one delivered cell. The resident retains no receipt history.
@@ -50,7 +59,7 @@ pub struct ObservedCellReceipt {
 
 impl Reference {
     /// Historical fixed-precision experimental control for one delivered observation.
-    /// The integrated observed path is [`Self::observe_cell_continuing_with_receiving_precision`].
+    /// The integrated observed path is [`Self::observe_cell_continuing_with_precision`].
     ///
     /// Exactly one admitted receiver is required; no selection among receivers is inferred.
     /// Call repeatedly across external chunk boundaries on the same resident. Its single
@@ -65,7 +74,7 @@ impl Reference {
     /// Every refusal leaves the supplied resident unchanged. A full host clone per cell pays
     /// for this first correctness tranche; this is not a device implementation or performance
     /// strategy. Forking a resident for generation similarly owns its private state changes.
-    /// This control does not derive a receiving precision event. Contact-grain scheduling
+    /// This control does not derive any precision event. Contact-grain scheduling
     /// refuses rather than ignoring a requested refining configuration. Cut deadlines do not
     /// schedule this one-cell primitive. No listener serialized-resume claim is made.
     pub fn observe_cell_continuing(
@@ -78,14 +87,14 @@ impl Reference {
         self.observe_cell_continuing_impl(resident, pairing, class, placement, false)
     }
 
-    /// Compare, deposit, derive receiving precision from this actual comparison, and ingest
-    /// the same raw observation into the same moment. No target or placement reaches blind
-    /// refine. The event belongs to post-deposit material and is published before the observation
-    /// is reencoded. Its tolerance is the declared receiver's; no user resolution knob is added.
+    /// Compare and deposit, publish the actual receiving event, then each source port's pair-read
+    /// precision event, before admitting and reencoding the same observation for the same moment.
+    /// No target or placement reaches blind refine. Every event belongs to its current producer;
+    /// the receiving tolerance and each source carrier's own precision bound introduce no knob.
     ///
     /// Every refusal, including a publication budget refusal or a later encode/ingest/close
     /// refusal, rolls back the whole cell. The one outer clone is published only on success.
-    pub fn observe_cell_continuing_with_receiving_precision(
+    pub fn observe_cell_continuing_with_precision(
         &self,
         resident: &mut Resident,
         pairing: &PairingDeclaration,
@@ -101,7 +110,7 @@ impl Reference {
         pairing: &PairingDeclaration,
         class: usize,
         placement: Option<&OccurrencePlacement>,
-        receiving_precision: bool,
+        precision: bool,
     ) -> Result<ObservedCellReceipt, HnnError> {
         resident.admit_exact_current()?;
         if self.refining {
@@ -176,7 +185,7 @@ impl Reference {
             .lattice(Locus::ReceivingMap(phases.ring()))?
             .exponent();
         let balance_before = next.ledger.balance().clone();
-        let event = if receiving_precision {
+        let event = if precision {
             next.constitution.receiving_precision_event(
                 phases.ring(),
                 &features,
@@ -189,8 +198,57 @@ impl Reference {
             // No handle or moment is cleared, and every refusal stays inside this cell's clone.
             next.publish_receiving_precision(event)?;
         }
+        let mut source = Vec::new();
+        let mut source_exponent_before = Vec::new();
+        let mut source_exponent_after = Vec::new();
+        let mut pair_read_after = Vec::new();
+        if precision {
+            for &ring in field.sources() {
+                source_exponent_before.push((
+                    ring,
+                    next.constitution
+                        .lattice(Locus::SourcePort(ring))?
+                        .exponent(),
+                ));
+                let event = next.constitution.source_precision_event(
+                    &field,
+                    ring,
+                    next.moment(&moment)
+                        .expect("the continuing moment remains open"),
+                )?;
+                if let Some(event) = event {
+                    next.publish_source_precision(&event)?;
+                    source.push(event);
+                }
+                source_exponent_after.push((
+                    ring,
+                    next.constitution
+                        .lattice(Locus::SourcePort(ring))?
+                        .exponent(),
+                ));
+            }
+            // All source events precede the readings and successor admission. For each offset
+            // use the same contraction the event and SourceMoment::moment_parts consume.
+            for &ring in field.sources() {
+                let mut reads = Vec::new();
+                for &offset in field.offsets() {
+                    let port = next
+                        .constitution
+                        .pair_port(ring, offset)
+                        .ok_or(HnnError::MissingSourcePort { ring })?;
+                    if let Some(read) = next
+                        .moment(&moment)
+                        .expect("the continuing moment remains open")
+                        .pair_read(&field, ring, offset, port)?
+                    {
+                        reads.push((offset, read));
+                    }
+                }
+                pair_read_after.push((ring, reads));
+            }
+        }
         let precision = ObservedPrecisionReceipt {
-            checked: receiving_precision,
+            checked: precision,
             features,
             event,
             before_commit,
@@ -202,6 +260,10 @@ impl Reference {
                 .exponent(),
             balance_before,
             balance_after: next.ledger.balance().clone(),
+            source,
+            source_exponent_before,
+            source_exponent_after,
+            pair_read_after,
         };
         // Same raw observation, NEW producing operands. Reencoding only the next cell is wrong.
         let successor = PairedObservation::admit(&field, &next.constitution, pairing)?;
@@ -435,7 +497,7 @@ mod precision_tests {
         assert!(manual.publish_receiving_precision(&event).is_err());
         assert_eq!(format!("{manual:?}"), held);
         let receipt = port
-            .observe_cell_continuing_with_receiving_precision(&mut entry, &pairing, 2, None)
+            .observe_cell_continuing_with_precision(&mut entry, &pairing, 2, None)
             .unwrap();
         assert_eq!(receipt.precision.features, features);
         assert_eq!(receipt.precision.event.as_ref(), Some(&event));
@@ -469,10 +531,100 @@ mod precision_tests {
         ));
         let unchanged = format!("{entry:?}");
         assert!(matches!(
-            port.observe_cell_continuing_with_receiving_precision(&mut entry, &pairing, 2, None),
+            port.observe_cell_continuing_with_precision(&mut entry, &pairing, 2, None),
             Err(HnnError::AeonAwaitingClose)
         ));
         assert_eq!(format!("{entry:?}"), unchanged);
+    }
+
+    #[test]
+    fn observed_source_publication_late_ingest_refusal_rolls_back_the_whole_cell() {
+        let (port, mut entry, pairing, moment) = prepared_at(Some(2));
+        let field = entry.field.clone();
+        let width = field.ring(0).width();
+        // Keep the paired normal law and actual moment. A separate fixed carried-state control
+        // puts all pair outputs at zero and retains one legal sub-lattice output coordinate.
+        let pair = crate::hnn::moment::PairPort::new(
+            vec![vec![Rat::zero(); width]; width],
+            vec![vec![Rat::one(); field.alphabet()]; width],
+            vec![vec![Rat::one(); field.alphabet()]; width],
+        )
+        .unwrap();
+        entry.constitution = entry.constitution.clone().with_pair(0, 1, pair).unwrap();
+        let unit = entry
+            .constitution
+            .lattice(Locus::SourcePort(0))
+            .unwrap()
+            .unit();
+        let text = entry.constitution.continuing_state(0).unwrap().to_text();
+        assert!(text.contains("carries 0\n"));
+        let text = text.replacen(
+            "carries 0\n",
+            &format!("carries 1\nsource 0 pair 1 0 1\n0 {}\n", unit / integer(4)),
+            1,
+        );
+        let text = text.replacen("clocks 0\n", "clocks 1\nsource 0 4\n", 1);
+        let text = ContinuingState::stamped(&text, &entry.constitution).unwrap();
+        let state = ContinuingState::from_text(&text).unwrap();
+        entry.constitution = entry.constitution.clone().continued(&state).unwrap();
+        let placement =
+            OccurrencePlacement::at(&field, &entry.current, &[vec![0; field.rings().len()]])
+                .unwrap();
+        let cell = PairedObservation::admit(&field, &entry.constitution, &pairing)
+            .unwrap()
+            .encode_placed(&[0], &placement)
+            .unwrap();
+        port.ingest(&mut entry, Some(&moment), &cell).unwrap();
+        assert!(entry.awaiting_boundary());
+        assert_eq!(entry.moment(&moment).unwrap().cells(), 2);
+
+        // Show that the same candidate really publishes a source event before its late refusal.
+        let mut candidate = entry.clone();
+        let phases = candidate.admitted[0].clone();
+        let boundary = PairedObservation::admit(&field, &candidate.constitution, &pairing).unwrap();
+        let (pending, _) = port.refine(&mut candidate, &moment, &phases).unwrap();
+        let (staged, compared) = port
+            .compare(&mut candidate, pending, &boundary.encode(&[2]).unwrap())
+            .unwrap();
+        let features: Vec<Vec<Rat>> = compared
+            .deposit
+            .present()
+            .unwrap()
+            .linear()
+            .iter()
+            .filter(|step| step.locus == LinearLocus::Receiving(phases.ring()))
+            .flat_map(|step| step.samples.iter().map(|sample| sample.feature.clone()))
+            .collect();
+        port.deposit(&mut candidate, staged).unwrap();
+        if let Some(event) = candidate
+            .constitution
+            .receiving_precision_event(phases.ring(), &features, phases.tolerance())
+            .unwrap()
+        {
+            candidate.publish_receiving_precision(&event).unwrap();
+        }
+        let source = candidate
+            .constitution
+            .source_precision_event(&field, 0, candidate.moment(&moment).unwrap())
+            .unwrap()
+            .expect("the late-refusal candidate must actually have a source event");
+        let before_publication = candidate.constitution.commit();
+        candidate.publish_source_precision(&source).unwrap();
+        assert_eq!(candidate.constitution.commit(), before_publication + 1);
+        let ingestion = PairedObservation::admit(&field, &candidate.constitution, &pairing)
+            .unwrap()
+            .encode(&[2])
+            .unwrap();
+        assert!(matches!(
+            port.ingest(&mut candidate, Some(&moment), &ingestion),
+            Err(HnnError::AeonAwaitingClose)
+        ));
+        let before = format!("{entry:?}");
+        assert!(matches!(
+            port.observe_cell_continuing_with_precision(&mut entry, &pairing, 2, None,),
+            Err(HnnError::AeonAwaitingClose)
+        ));
+        assert_eq!(format!("{entry:?}"), before);
     }
 
     #[test]
@@ -488,12 +640,7 @@ mod precision_tests {
         )
         .unwrap();
         let receipt = port
-            .observe_cell_continuing_with_receiving_precision(
-                &mut entry,
-                &pairing,
-                2,
-                Some(&placement),
-            )
+            .observe_cell_continuing_with_precision(&mut entry, &pairing, 2, Some(&placement))
             .unwrap();
         assert!(
             receipt.precision.event.is_some(),
@@ -525,10 +672,10 @@ mod precision_tests {
             .unwrap();
         assert_eq!(cold.ledger.balance(), entry.ledger.balance());
         let warm_next = port
-            .observe_cell_continuing_with_receiving_precision(&mut entry, &pairing, 0, None)
+            .observe_cell_continuing_with_precision(&mut entry, &pairing, 0, None)
             .unwrap();
         let cold_next = port
-            .observe_cell_continuing_with_receiving_precision(&mut cold, &pairing, 0, None)
+            .observe_cell_continuing_with_precision(&mut cold, &pairing, 0, None)
             .unwrap();
         assert_eq!(warm_next, cold_next);
         assert_eq!(

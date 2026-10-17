@@ -371,3 +371,223 @@ fn receiving_precision_at_carry_out_accounts_before_immediate_close() {
     assert_eq!(balance.published, published);
     telescope(balance);
 }
+
+/// A source-port carried-state control. Its moment and arrived operand are real reads; legal
+/// pair-output and positive Gram remainders are seeded independently of any target/covector.
+fn source_fixture() -> (Reference, Resident, MomentId, SourcePrecision) {
+    source_fixture_with_budget(1 << 40)
+}
+
+fn source_fixture_with_budget(budget: u64) -> (Reference, Resident, MomentId, SourcePrecision) {
+    use crate::hnn::moment::PairPort;
+
+    let field = support::small_field(&[3], vec![], 0);
+    let reference = Reference::new(64, budget);
+    let width = field.ring(0).width();
+    let pair = PairPort::new(
+        vec![vec![Rat::zero(); width]; width],
+        vec![vec![Rat::one(); field.alphabet()]; width],
+        vec![vec![Rat::one(); field.alphabet()]; width],
+    )
+    .unwrap();
+    let founding = learning::generic_within(&field, 81, budget)
+        .with_pair(0, 1, pair)
+        .unwrap();
+    let unit = founding.lattice(Locus::SourcePort(0)).unwrap().unit();
+    let text = founding.continuing_state(0).unwrap().to_text();
+    assert!(text.contains("carries 0\n"));
+    let text = text.replacen(
+        "carries 0\n",
+        &format!("carries 1\nsource 0 pair 1 0 1\n0 {}\n", &unit / integer(4)),
+        1,
+    );
+    // A lawful carried Gram entry makes the finer source chart's actual bit cost observable.
+    // This positive diagonal remainder preserves definiteness and is unrelated to the target.
+    let text = text.replacen(
+        "gram-carry 0\n",
+        &format!("gram-carry 1\n0 {}\n", &unit / integer(8)),
+        1,
+    );
+    // clock 4 owns a gamma grid fine enough for both declared remainders.
+    let text = text.replacen("clocks 0\n", "clocks 1\nsource 0 4\n", 1);
+    let text = ContinuingState::stamped(&text, &founding).unwrap();
+    let state = ContinuingState::from_text(&text).unwrap();
+    let theta = founding.continued(&state).unwrap();
+    let mut resident = reference
+        .mount_with(&field, &Current::at_rest(&field), theta)
+        .unwrap();
+    let (moment, ingested) = reference
+        .ingest(&mut resident, None, &support::encoded(&field, &[0, 0]))
+        .unwrap();
+    assert_eq!(ingested.forward.present().unwrap().cells, 2);
+    compare(&reference, &mut resident, moment);
+    compare(&reference, &mut resident, moment);
+    let event = resident
+        .constitution
+        .source_precision_event(&field, 0, resident.moment(&moment).unwrap())
+        .unwrap()
+        .expect("the retained pair output is erased at its published grain");
+    (reference, resident, moment, event)
+}
+
+#[test]
+fn source_rebase_refusals_are_typed() {
+    let (reference, resident, moment, event) = source_fixture();
+
+    let mut pending = resident.clone();
+    let phases = pending.admitted[0].clone();
+    let (id, _) = reference.refine(&mut pending, &moment, &phases).unwrap();
+    let before = format!("{pending:?}");
+    assert!(matches!(
+        pending.publish_source_precision(&event),
+        Err(HnnError::Unadmitted {
+            reason: "source precision publication requires consumed pending and staged handles"
+        })
+    ));
+    assert_eq!(format!("{pending:?}"), before);
+
+    let target = support::encoded(&pending.field, &[0]);
+    reference.compare(&mut pending, id, &target).unwrap();
+    let before = format!("{pending:?}");
+    assert!(matches!(
+        pending.publish_source_precision(&event),
+        Err(HnnError::Unadmitted {
+            reason: "source precision publication requires consumed pending and staged handles"
+        })
+    ));
+    assert_eq!(format!("{pending:?}"), before);
+
+    let mut different = resident.clone();
+    let pair = different.constitution.pair_port(0, 1).unwrap();
+    let mut reads = pair.current_reads().to_vec();
+    reads[0][0] += Rat::one();
+    let pair = crate::hnn::moment::PairPort::new(
+        pair.outputs().to_vec(),
+        reads,
+        pair.earlier_reads().to_vec(),
+    )
+    .unwrap();
+    different.constitution = different
+        .constitution
+        .clone()
+        .with_pair(0, 1, pair)
+        .unwrap();
+    assert_eq!(different.constitution.commit(), event.commit());
+    let before = format!("{different:?}");
+    assert!(matches!(
+        different.publish_source_precision(&event),
+        Err(HnnError::Unadmitted { .. })
+    ));
+    assert_eq!(format!("{different:?}"), before);
+
+    let mut missing = resident.clone();
+    missing.arrived = None;
+    let before = format!("{missing:?}");
+    assert!(matches!(
+        missing.publish_source_precision(&event),
+        Err(HnnError::PrecisionOccurrence {
+            occurrence: true,
+            arrived: false
+        })
+    ));
+    assert_eq!(format!("{missing:?}"), before);
+
+    let mut missing = resident.clone();
+    missing.ledger = EnclosedLedger::new();
+    let before = format!("{missing:?}");
+    assert!(matches!(
+        missing.publish_source_precision(&event),
+        Err(HnnError::PrecisionOccurrence {
+            occurrence: false,
+            arrived: true
+        })
+    ));
+    assert_eq!(format!("{missing:?}"), before);
+
+    let mut invalid = resident.clone();
+    invalid.arrived.as_mut().unwrap().targets[0] = resident.field.alphabet();
+    let before = format!("{invalid:?}");
+    assert!(invalid.publish_source_precision(&event).is_err());
+    assert_eq!(
+        format!("{invalid:?}"),
+        before,
+        "a failed arrived reread publishes nothing"
+    );
+
+    let mut stale = resident;
+    stale.publish_source_precision(&event).unwrap();
+    let before = format!("{stale:?}");
+    assert!(matches!(
+        stale.publish_source_precision(&event),
+        Err(HnnError::StaleDeposit { .. })
+    ));
+    assert_eq!(format!("{stale:?}"), before);
+}
+
+#[test]
+fn source_precision_accounts_the_arrived_endpoint_and_transports_the_passage() {
+    let (_, mut resident, moment, event) = source_fixture();
+    let before = resident.clone();
+    resident.publish_source_precision(&event).unwrap();
+    let balance = resident.ledger.balance();
+    let now = fresh(&resident);
+    assert_eq!(balance.closing.as_ref(), Some(&now));
+    assert_eq!(
+        balance.published,
+        interval_sum(
+            &before.ledger.balance().published,
+            &difference(&now, before.ledger.balance().closing.as_ref().unwrap()),
+        )
+        .unwrap()
+    );
+    assert_eq!(
+        balance.publications,
+        before.ledger.balance().publications + 1
+    );
+    assert_eq!(balance.depositions, before.ledger.balance().depositions);
+    assert_eq!(balance.exchange, before.ledger.balance().exchange);
+    assert_eq!(balance.arrived, before.ledger.balance().arrived);
+    assert_eq!(
+        (balance.arrivals, balance.cells),
+        (
+            before.ledger.balance().arrivals,
+            before.ledger.balance().cells
+        )
+    );
+    assert_eq!(resident.current, before.current);
+    assert_eq!(resident.moments, before.moments);
+    assert_eq!(resident.address, before.address);
+    assert_eq!(resident.carried, before.carried);
+    assert_eq!(resident.admitted, before.admitted);
+    assert_eq!(
+        format!("{:?}", resident.arrived),
+        format!("{:?}", before.arrived)
+    );
+    assert_eq!(resident.moment(&moment), before.moment(&moment));
+    telescope(balance);
+}
+
+#[test]
+fn source_precision_budget_refusal_is_atomic() {
+    let (_, resident, _, event) = source_fixture();
+    let next = resident
+        .constitution
+        .rebased(
+            Locus::SourcePort(event.ring()),
+            event.levels(),
+            &resident.retention(),
+        )
+        .unwrap();
+    let budget = next.bits_within(&resident.retention()) - 1;
+    assert!(
+        budget >= resident.constitution.exact_bits(),
+        "the carried source fixture must fit while its refined chart does not"
+    );
+    let (_, mut limited, _, event) = source_fixture_with_budget(budget);
+    let before = format!("{limited:?}");
+    assert!(matches!(
+        limited.publish_source_precision(&event),
+        Err(HnnError::ConstitutionBudget { .. })
+    ));
+    assert_eq!(format!("{limited:?}"), before);
+}
