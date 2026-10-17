@@ -28,6 +28,7 @@ mod ratio;
 mod rebase_boundary;
 mod receiving;
 mod reference;
+mod observed_continuing;
 mod resonator_deposit;
 mod retention;
 pub(crate) mod support;
