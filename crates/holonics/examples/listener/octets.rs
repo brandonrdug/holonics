@@ -36,6 +36,8 @@
 
 #[path = "continuing.rs"]
 pub mod continuing;
+#[path = "readings.rs"]
+pub mod readings;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::{error::Error, time::Instant};

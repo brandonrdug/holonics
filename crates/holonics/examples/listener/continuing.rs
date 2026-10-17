@@ -13,6 +13,7 @@ struct ContinuingOptions {
     release_cells: usize,
     keys: String,
     precision: PrecisionPath,
+    stop_above_ns_per_cell: Option<u128>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -28,6 +29,7 @@ fn parse(args: &[String]) -> Result<ContinuingOptions> {
     let mut cap = None;
     let mut keys = None;
     let mut precision = PrecisionPath::ObservedReceivingPublication;
+    let mut stop_above_ns_per_cell = None;
     let mut at = 0;
     while at < args.len() {
         let option = args[at].as_str();
@@ -38,7 +40,12 @@ fn parse(args: &[String]) -> Result<ContinuingOptions> {
         }
         if !matches!(
             option,
-            "--learn" | "--learn-count" | "--population" | "--max-release-octets" | "--keys"
+            "--learn"
+                | "--learn-count"
+                | "--population"
+                | "--max-release-octets"
+                | "--keys"
+                | "--stop-above-ns-per-cell"
         ) {
             return Err(format!("{option} is unsupported in --observed-continuing: bounded mode has no precision level/rate knob; checkpoint/resume and section read/release options are incompatible with its open moment").into());
         }
@@ -51,6 +58,13 @@ fn parse(args: &[String]) -> Result<ContinuingOptions> {
             "--population" => population = Some(value.parse()?),
             "--max-release-octets" => cap = Some(value.parse::<usize>()?),
             "--keys" => keys = Some(value.clone()),
+            "--stop-above-ns-per-cell" => {
+                let value = value.parse::<u128>()?;
+                if value == 0 {
+                    return Err("--stop-above-ns-per-cell must be positive".into());
+                }
+                stop_above_ns_per_cell = Some(value);
+            }
             _ => unreachable!(),
         }
         at += 2;
@@ -73,6 +87,7 @@ fn parse(args: &[String]) -> Result<ContinuingOptions> {
         release_cells: cap.checked_mul(2).ok_or("release cap overflows cells")?,
         keys: keys.ok_or("--observed-continuing requires --keys for native release draws")?,
         precision,
+        stop_above_ns_per_cell,
     })
 }
 
@@ -90,6 +105,7 @@ fn mounted(port: &Reference, population: u64) -> Result<(Resident, PairingDeclar
     ))
 }
 
+#[cfg(test)]
 fn deliver(
     port: &Reference,
     resident: &mut Resident,
@@ -98,7 +114,27 @@ fn deliver(
     cells: &[usize],
     mut receipt: impl FnMut(usize, &ObservedCellReceipt),
 ) -> Result<()> {
-    for &class in cells {
+    deliver_measured(
+        port,
+        resident,
+        pairing,
+        precision,
+        cells,
+        |_, class, native, _| receipt(class, native),
+    )
+}
+
+fn deliver_measured(
+    port: &Reference,
+    resident: &mut Resident,
+    pairing: &PairingDeclaration,
+    precision: PrecisionPath,
+    cells: &[usize],
+    mut receipt: impl FnMut(usize, usize, &ObservedCellReceipt, readings::CellCost),
+) -> Result<()> {
+    for (at, &class) in cells.iter().enumerate() {
+        let before = *resident.wall();
+        let started = Instant::now();
         let native = match precision {
             PrecisionPath::ObservedReceivingPublication => port
                 .observe_cell_continuing_with_receiving_precision(resident, pairing, class, None)?,
@@ -106,7 +142,9 @@ fn deliver(
                 port.observe_cell_continuing(resident, pairing, class, None)?
             }
         };
-        receipt(class, &native);
+        let ns = started.elapsed().as_nanos();
+        let cost = readings::CellCost::between(&before, resident.wall(), ns);
+        receipt(at, class, &native, cost);
     }
     Ok(())
 }
@@ -173,6 +211,7 @@ fn release_fork(
     Ok((classes, "declared_cap"))
 }
 
+#[cfg(test)]
 fn section(
     port: &Reference,
     resident: &mut Resident,
@@ -184,41 +223,90 @@ fn section(
     keys: &mut KeyStream,
     mut receipt: impl FnMut(&str, usize, &ObservedCellReceipt),
 ) -> Result<(Vec<usize>, &'static str)> {
+    let (released, stop, _) = section_measured(
+        port,
+        resident,
+        pairing,
+        precision,
+        input,
+        index,
+        cap,
+        keys,
+        |role, _, class, native, _| receipt(role, class, native),
+        |_, _, _| {},
+    )?;
+    Ok((released, stop))
+}
+
+fn section_measured(
+    port: &Reference,
+    resident: &mut Resident,
+    pairing: &PairingDeclaration,
+    precision: PrecisionPath,
+    input: &Section,
+    index: usize,
+    cap: usize,
+    keys: &mut KeyStream,
+    mut receipt: impl FnMut(&str, usize, usize, &ObservedCellReceipt, readings::CellCost),
+    mut release_receipt: impl FnMut(&[usize], &'static str, u128),
+) -> Result<(Vec<usize>, &'static str, u128)> {
     // Only the delivered source is charted before release. The answer is not encoded,
     // counted or used to choose any operand until after this fork has returned.
-    deliver(
+    deliver_measured(
         port,
         resident,
         pairing,
         precision,
         &input.source_cells(index)?,
-        |class, native| receipt("source", class, native),
+        |at, class, native, cost| receipt("source", at, class, native, cost),
     )?;
+    let started = Instant::now();
     let released = release_fork(port, resident, pairing, cap, keys)?;
-    deliver(
+    let release_ns = started.elapsed().as_nanos();
+    // Publish the completed exterior release before any later answer refusal can obscure it.
+    release_receipt(&released.0, released.1, release_ns);
+    deliver_measured(
         port,
         resident,
         pairing,
         precision,
         &input.target_cells(index)?,
-        |class, native| receipt("answer", class, native),
+        |at, class, native, cost| receipt("answer", at, class, native, cost),
     )?;
-    Ok(released)
+    Ok((released.0, released.1, release_ns))
 }
 
 pub fn run(port: &Reference, args: &[String]) -> Result<()> {
     let options = parse(args)?;
+    let started = Instant::now();
     let (mut resident, pairing) = mounted(port, options.population)?;
     let mut keys = KeyStream::new(read(&options.keys)?, RELEASE_KEY_BYTES)?;
     // Both horizon and release cap are fixed before even parsing a frame.
-    let frames = sections_of(Some(&options.learn), options.count)?;
+    let mut frames = sections_of(Some(&options.learn), None)?;
+    if let Some(count) = options.count {
+        if count > frames.len() {
+            return Err("--learn-count exceeds the declared file's sections".into());
+        }
+        frames.truncate(count);
+    }
+    println!("observed_mount elapsed_ns={}", started.elapsed().as_nanos());
+    let started = Instant::now();
+    let (mut previous, lines) = readings::lines(&resident, resident.field(), "mount", None)?;
+    for line in lines {
+        println!("{line}");
+    }
+    println!(
+        "observed_readings section=mount elapsed_ns={}",
+        started.elapsed().as_nanos()
+    );
     println!(
         "observed_continuing bounded=true precision_path={:?} open_moment=true checkpoint_resume=false gpu=false population={} max_release_cells={} provenance=exterior",
         options.precision, options.population, options.release_cells
     );
     for (index, input) in frames.iter().enumerate() {
-        let started = Instant::now();
-        let (released, stop) = section(
+        let mut cost = readings::CellCost::default();
+        let mut cells = 0u64;
+        section_measured(
             port,
             &mut resident,
             &pairing,
@@ -227,28 +315,46 @@ pub fn run(port: &Reference, args: &[String]) -> Result<()> {
             index,
             options.release_cells,
             &mut keys,
-            |role, class, native| {
+            |role, at, class, native, measured| {
+                println!("{}", measured.cell_line(index, role, at, class, native));
+                cost = cost.add(measured);
+                cells += 1;
+            },
+            |released, stop, release_ns| {
                 println!(
-                    "observed section={index} role={role} class={class} delivered={} native={native:?}",
-                    native.cells
-                );
+                    "observed_release section={index} classes={released:?} stop={stop} text={:?} elapsed_ns={release_ns}",
+                    shown(&sections::pieces_of(released))
+                )
             },
         )?;
+        if cells > 0 {
+            println!("{}", cost.section_line(index, cells));
+        }
+        let started = Instant::now();
+        let (snapshot, lines) = readings::lines(
+            &resident,
+            resident.field(),
+            &index.to_string(),
+            Some(&previous),
+        )?;
+        previous = snapshot;
+        for line in lines {
+            println!("{line}");
+        }
         println!(
-            "observed_release section={index} classes={released:?} stop={stop} text={:?}",
-            shown(&sections::pieces_of(&released))
+            "observed_readings section={index} elapsed_ns={}",
+            started.elapsed().as_nanos()
         );
-        let (moment, _) = resident
-            .continuing()
-            .ok_or("continuing moment disappeared")?;
-        println!(
-            "observed_section section={index} delivered={} elapsed_ms={}",
-            resident
-                .moment(&moment)
-                .ok_or("continuing moment disappeared")?
-                .cells(),
-            started.elapsed().as_millis()
-        );
+        if let Some(bound) = options.stop_above_ns_per_cell {
+            if readings::stops(cost.ns, cells, bound) {
+                println!(
+                    "observed_stop section={index} measured_ns={} bound_ns={}",
+                    cost.ns,
+                    bound * u128::from(cells)
+                );
+                return Err("section exceeded its declared per-cell bound".into());
+            }
+        }
     }
     Ok(())
 }
@@ -494,5 +600,182 @@ mod tests {
         }
         assert_eq!(prefixes[0], prefixes[1]);
         assert_eq!(releases[0], releases[1]);
+    }
+}
+
+#[cfg(test)]
+mod reading_tests {
+    use super::*;
+
+    #[test]
+    fn an_observed_cells_wall_lies_inside_its_call() {
+        let port = Reference::new(4, BUDGET);
+        let (mut resident, pairing) = mounted(&port, 65536).unwrap();
+        let before = *resident.wall();
+        let started = Instant::now();
+        port.observe_cell_continuing_with_receiving_precision(&mut resident, &pairing, 0, None)
+            .unwrap();
+        assert!(resident.wall().total() - before.total() <= started.elapsed());
+        assert!(resident.wall().clone > before.clone);
+        assert!(resident.wall().admission > before.admission);
+    }
+
+    #[test]
+    fn stops_is_an_exact_ordering() {
+        for (u, n) in [(1, 1), (123456789, 566), (u128::MAX / 10, 9)] {
+            assert!(!readings::stops(u * n as u128, n, u));
+            assert!(readings::stops(u * n as u128 + 1, n, u));
+        }
+        assert!(!readings::stops(u128::MAX, 2, u128::MAX));
+    }
+
+    #[test]
+    fn readings_are_exact_and_repeat() {
+        let execute = || {
+            let port = Reference::new(4, BUDGET);
+            let (mut resident, pairing) = mounted(&port, 65536).unwrap();
+            let mut previous = None;
+            let mut all = Vec::new();
+            let (snapshot, lines) =
+                readings::lines(&resident, resident.field(), "mount", None).unwrap();
+            all.extend(lines);
+            previous.replace(snapshot);
+            let mut keys = KeyStream::new(vec![0; 256], RELEASE_KEY_BYTES).unwrap();
+            for (index, input) in [
+                Section {
+                    passages: vec![sections::Passage::Octets(vec![b'A'])],
+                    target: vec![b'B'],
+                },
+                Section {
+                    passages: vec![sections::Passage::Octets(vec![b'C'])],
+                    target: vec![b'D'],
+                },
+            ]
+            .iter()
+            .enumerate()
+            {
+                section_measured(
+                    &port,
+                    &mut resident,
+                    &pairing,
+                    PrecisionPath::ObservedReceivingPublication,
+                    input,
+                    index,
+                    2,
+                    &mut keys,
+                    |role, at, class, native, cost| {
+                        let line = cost.cell_line(index, role, at, class, native);
+                        all.push(line.split(" ns=").next().unwrap().to_owned());
+                    },
+                    |_, _, _| {},
+                )
+                .unwrap();
+                let (snapshot, lines) = readings::lines(
+                    &resident,
+                    resident.field(),
+                    &index.to_string(),
+                    previous.as_ref(),
+                )
+                .unwrap();
+                previous = Some(snapshot);
+                all.extend(lines);
+            }
+            all
+        };
+        assert_eq!(execute(), execute());
+    }
+
+    #[test]
+    fn contact_census_partitions_the_rotations() {
+        let port = Reference::new(4, BUDGET);
+        let (mut resident, pairing) = mounted(&port, 65536).unwrap();
+        let inputs = [
+            Section {
+                passages: vec![sections::Passage::Octets(vec![b'A'])],
+                target: vec![b'B'],
+            },
+            Section {
+                passages: vec![sections::Passage::Octets(vec![b'C'])],
+                target: vec![b'D'],
+            },
+        ];
+        let mut keys = KeyStream::new(vec![0; 256], RELEASE_KEY_BYTES).unwrap();
+        for i in 0..=inputs.len() {
+            let readings =
+                holonics::hnn::contact::turn_censuses(resident.field(), resident.constitution())
+                    .unwrap();
+            assert_eq!(readings.len(), 2);
+            for read in readings {
+                assert_eq!(read.closed.total() + read.open(), read.site.census.rotation);
+                assert_eq!(read.site.census.boost, 0);
+            }
+            let (_, lines) = readings::lines(&resident, resident.field(), "check", None).unwrap();
+            assert_eq!(
+                lines
+                    .iter()
+                    .filter(|x| x.starts_with("observed_ring ") && x.ends_with("resonator=none"))
+                    .count(),
+                resident.field().rings().len()
+            );
+            if let Some(input) = inputs.get(i) {
+                section(
+                    &port,
+                    &mut resident,
+                    &pairing,
+                    PrecisionPath::ObservedReceivingPublication,
+                    input,
+                    i,
+                    2,
+                    &mut keys,
+                    |_, _, _| {},
+                )
+                .unwrap();
+            }
+        }
+    }
+
+    #[test]
+    fn founded_pair_outputs_are_unpublished() {
+        let port = Reference::new(4, BUDGET);
+        let (resident, _) = mounted(&port, 65536).unwrap();
+        let (_, lines) = readings::lines(&resident, resident.field(), "mount", None).unwrap();
+        let outputs: Vec<_> = lines
+            .iter()
+            .filter(|line| line.contains(" family=e "))
+            .collect();
+        assert!(!outputs.is_empty());
+        assert!(
+            outputs
+                .iter()
+                .all(|line| line.contains(" published_nonzero=0 "))
+        );
+    }
+
+    #[test]
+    fn stop_bound_is_positive_and_requires_a_value() {
+        let args = |tail: &[&str]| {
+            [
+                "--learn",
+                "unread.hlsn",
+                "--keys",
+                "unread.keys",
+                "--population",
+                "12552",
+                "--max-release-octets",
+                "64",
+            ]
+            .into_iter()
+            .chain(tail.iter().copied())
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            parse(&args(&["--stop-above-ns-per-cell", "15"]))
+                .unwrap()
+                .stop_above_ns_per_cell,
+            Some(15)
+        );
+        assert!(parse(&args(&["--stop-above-ns-per-cell", "0"])).is_err());
+        assert!(parse(&args(&["--stop-above-ns-per-cell"])).is_err());
     }
 }

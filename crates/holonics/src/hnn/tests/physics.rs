@@ -1456,3 +1456,242 @@ fn every_refusal_is_typed() {
         Err(HnnError::Shape { .. })
     ));
 }
+
+fn closed_turn_factor(rows: &[&[i64]]) -> ExactRatMatrix {
+    ExactRatMatrix::shaped(
+        rows.len(),
+        rows[0].len(),
+        rows.iter()
+            .map(|r| r.iter().copied().map(integer).collect())
+            .collect(),
+    )
+    .unwrap()
+}
+
+fn closed_turn_fixtures() -> Vec<(u64, Rat, ExactRatMatrix, ExactRatMatrix)> {
+    vec![
+        (
+            5,
+            integer(1),
+            closed_turn_factor(&[&[1, 0], &[0, 1]]),
+            closed_turn_factor(&[&[2, 0, 0], &[4, 4, 2]]),
+        ),
+        (
+            10,
+            integer(1),
+            closed_turn_factor(&[&[1, 0, 0], &[0, 1, 2]]),
+            closed_turn_factor(&[&[2, 0], &[4, 2]]),
+        ),
+        (
+            8,
+            integer(1),
+            closed_turn_factor(&[&[1, 0, 0], &[0, 1, 1]]),
+            closed_turn_factor(&[&[2, 2, 2], &[4, 2, 2]]),
+        ),
+        (
+            12,
+            integer(1),
+            closed_turn_factor(&[&[1, 0, 0, 0], &[0, 1, 1, 1]]),
+            closed_turn_factor(&[&[5, 1, 1, 1], &[9, 1, 1, 1]]),
+        ),
+        (
+            7,
+            integer(2),
+            identity(3),
+            closed_turn_factor(&[&[1, 1, 1, 0], &[1, 1, 2, -1], &[0, 1, 3, -1]]),
+        ),
+    ]
+}
+
+#[test]
+fn closed_turn_polynomials_are_the_real_cyclotomic_images() {
+    use crate::hnn::contact::{closed_turn_orders, closed_turn_polynomial};
+    use crate::ratio::polynomial::RationalPolynomial as P;
+    let table: [(u64, &[i64]); 8] = [
+        (3, &[12, -1]),
+        (4, &[8, -2]),
+        (5, &[80, -40, 1]),
+        (6, &[4, -3]),
+        (7, &[448, -560, 84, -1]),
+        (8, &[32, -48, 2]),
+        (10, &[16, -40, 5]),
+        (12, &[16, -56, 1]),
+    ];
+    for (n, coefficients) in table {
+        assert_eq!(
+            closed_turn_polynomial(n, &integer(1)).unwrap(),
+            P::new(coefficients.iter().copied().map(integer).collect()),
+            "n={n}"
+        );
+    }
+    assert_eq!(
+        closed_turn_polynomial(7, &integer(2)).unwrap().made_monic(),
+        P::new([-7, 35, -21, 1].into_iter().map(integer).collect())
+    );
+    for (m, orders) in [
+        (1, vec![3, 4, 6]),
+        (2, vec![3, 4, 5, 6, 8, 10, 12]),
+        (3, vec![3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 18]),
+        (
+            4,
+            vec![3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 18, 20, 24, 30],
+        ),
+    ] {
+        assert_eq!(closed_turn_orders(m), orders, "m={m}");
+    }
+    assert!(closed_turn_orders(0).is_empty());
+    assert!(closed_turn_polynomial(2, &integer(1)).is_err());
+    assert!(closed_turn_polynomial(5, &integer(0)).is_err());
+}
+
+#[test]
+fn closed_turns_return_to_the_identity() {
+    use crate::hnn::contact::turn_census;
+    use crate::ratio::polynomial::RationalPolynomial;
+    for h in [integer(1), integer(2), rat(1, 3)] {
+        let h2 = &h * &h;
+        for (mu, order) in [
+            (integer(12) / &h2, 3),
+            (integer(4) / &h2, 4),
+            (rat(4, 3) / &h2, 6),
+            (integer(1) / &h2, 0),
+        ] {
+            let transfer = transfer(&integer(1), &mu, &integer(0), &integer(0), &h).unwrap();
+            let t =
+                ExactRatMatrix::shaped(2, 2, transfer.matrix.into_iter().map(Vec::from).collect())
+                    .unwrap();
+            let mut power = identity(2);
+            for k in 1..=12 {
+                power = power.multiply(&t).unwrap();
+                assert_eq!(
+                    power == identity(2),
+                    order != 0 && k % order == 0,
+                    "h={h} order={order} k={k}"
+                );
+            }
+        }
+    }
+    // Whole rational transport oracle, including algebraic mode planes.
+    for (order, h, storage, stiffness) in closed_turn_fixtures() {
+        let modes = storage.rows();
+        let a = gram(&storage)
+            .unwrap()
+            .inverse()
+            .unwrap()
+            .multiply(&signed_stiffness(&stiffness, None).unwrap())
+            .unwrap();
+        let h2 = &h * &h;
+        let m = identity(modes)
+            .scaled(&integer(2))
+            .add(&a.scaled(&(&h2 / integer(2))))
+            .unwrap();
+        let inverse = m.inverse().unwrap();
+        let blocks = [
+            inverse
+                .multiply(&m.subtract(&a.scaled(&h2)).unwrap())
+                .unwrap(),
+            inverse.scaled(&(integer(2) * &h)),
+            inverse.multiply(&a).unwrap().scaled(&(integer(-2) * &h)),
+            inverse
+                .multiply(&identity(modes).scaled(&integer(4)).subtract(&m).unwrap())
+                .unwrap(),
+        ];
+        let t = ExactRatMatrix::shaped(
+            2 * modes,
+            2 * modes,
+            (0..2 * modes)
+                .map(|i| {
+                    (0..2 * modes)
+                        .map(|j| {
+                            blocks[2 * (i / modes) + j / modes]
+                                .get(i % modes, j % modes)
+                                .unwrap()
+                                .clone()
+                        })
+                        .collect()
+                })
+                .collect(),
+        )
+        .unwrap();
+        let mut power = identity(2 * modes);
+        for exponent in 1..=order {
+            power = power.multiply(&t).unwrap();
+            if order.is_multiple_of(exponent) {
+                assert_eq!(
+                    power == identity(2 * modes),
+                    exponent == order,
+                    "order={order}, exponent={exponent}"
+                );
+            }
+        }
+        assert_eq!(
+            t.minimal_polynomial().unwrap(),
+            RationalPolynomial::cyclotomic(order).unwrap()
+        );
+    }
+    let storage = closed_turn_factor(&[&[1]]);
+    for (values, order) in [
+        (vec![integer(2); 3], 3),
+        (vec![integer(2)], 4),
+        (vec![rat(2, 3); 3], 6),
+        (vec![integer(1)], 0),
+    ] {
+        let stiffness = ExactRatMatrix::shaped(1, values.len(), vec![values]).unwrap();
+        let read = turn_census(&storage, &stiffness, None, &integer(1)).unwrap();
+        assert_eq!(read.closed.of_order(order), usize::from(order != 0));
+        assert_eq!(read.open(), usize::from(order == 0));
+        assert_eq!(read.closed.orders.is_empty(), order == 0);
+    }
+}
+
+#[test]
+fn irrational_closed_turns_are_counted_by_their_minimal_polynomial() {
+    use crate::hnn::contact::turn_census;
+    for (order, h, storage, stiffness) in closed_turn_fixtures() {
+        let read = turn_census(&storage, &stiffness, None, &h).unwrap();
+        assert_eq!(read.closed.orders, vec![(order, storage.rows())]);
+        assert_eq!(read.open(), 0);
+    }
+}
+
+#[test]
+fn closed_turns_count_multiplicity_and_exclude_nulls_and_boosts() {
+    use crate::hnn::contact::turn_census;
+    let read = turn_census(
+        &identity(3),
+        &closed_turn_factor(&[&[2, 0, 0], &[0, 2, 0], &[0, 0, 1]]),
+        None,
+        &integer(1),
+    )
+    .unwrap();
+    assert_eq!(read.closed.orders, vec![(4, 2)]);
+    assert_eq!(read.open(), 1);
+    let read = turn_census(
+        &identity(2),
+        &closed_turn_factor(&[&[1, 0], &[0, 0]]),
+        None,
+        &integer(1),
+    )
+    .unwrap();
+    assert_eq!(read.site.census.null, 1);
+    assert_eq!(read.open(), 1);
+    assert!(read.closed.orders.is_empty());
+    let read = turn_census(
+        &closed_turn_factor(&[&[1]]),
+        &closed_turn_factor(&[&[1]]),
+        Some(&[false]),
+        &integer(1),
+    )
+    .unwrap();
+    assert_eq!(read.site.census.boost, 1);
+    assert!(read.closed.orders.is_empty());
+    let read = turn_census(
+        &closed_turn_factor(&[&[1, 0], &[1, 0]]),
+        &identity(2),
+        None,
+        &integer(1),
+    )
+    .unwrap();
+    assert_eq!(read.site.kind, SiteKind::Degenerate);
+    assert!(read.closed.orders.is_empty());
+}

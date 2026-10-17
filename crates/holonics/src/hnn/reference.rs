@@ -606,6 +606,10 @@ impl ChartTally {
 /// here. Each phase is timed only when it completes.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct WallTimes {
+    /// The observed continuation's clone of the resident and its field.
+    pub clone: Duration,
+    /// Both contemporary paired-observation admissions of an observed cell.
+    pub admission: Duration,
     /// `refine`: the word opened at the cut, run over its window and read at the grain.
     pub refine_read: Duration,
     /// `refine`: the word's end read (the released change), the path at the cut and the loci
@@ -643,14 +647,20 @@ pub struct WallTimes {
     pub normal_deposit: Duration,
     /// `deposit`: the arrived targets re-read at the successor.
     pub reread: Duration,
+    /// The observed receiving precision event and its publication.
+    pub precision: Duration,
     /// `ingest`: the cells taken into the moment.
     pub ingest: Duration,
+    /// The observed continuation's carry-out aeon close, excluding its nested phases.
+    pub close: Duration,
 }
 
 impl WallTimes {
     /// The phases by name, in the order the methods run them.
-    pub fn phases(&self) -> [(&'static str, Duration); 14] {
+    pub fn phases(&self) -> [(&'static str, Duration); 18] {
         [
+            ("clone", self.clone),
+            ("admission", self.admission),
             ("refine read", self.refine_read),
             ("release", self.release),
             ("resonators", self.resonators),
@@ -664,7 +674,9 @@ impl WallTimes {
             ("tree deposit", self.tree_deposit),
             ("normal deposit", self.normal_deposit),
             ("re-read", self.reread),
+            ("precision", self.precision),
             ("ingest", self.ingest),
+            ("close", self.close),
         ]
     }
 
@@ -676,6 +688,8 @@ impl WallTimes {
 
 impl std::ops::AddAssign for WallTimes {
     fn add_assign(&mut self, other: Self) {
+        self.clone += other.clone;
+        self.admission += other.admission;
         self.refine_read += other.refine_read;
         self.release += other.release;
         self.resonators += other.resonators;
@@ -689,7 +703,9 @@ impl std::ops::AddAssign for WallTimes {
         self.tree_deposit += other.tree_deposit;
         self.normal_deposit += other.normal_deposit;
         self.reread += other.reread;
+        self.precision += other.precision;
         self.ingest += other.ingest;
+        self.close += other.close;
     }
 }
 
@@ -1864,8 +1880,12 @@ impl ExecutionPort for Reference {
             .map(|face| face.fibres())
             .collect();
         let Some(PendingSlot {
-            ratio, producing_receiver, opening, ..
-        }) = resident.pending.remove(&pending) else {
+            ratio,
+            producing_receiver,
+            opening,
+            ..
+        }) = resident.pending.remove(&pending)
+        else {
             return Err(HnnError::UnknownHandle {
                 handle: Handle::Pending(pending),
             });

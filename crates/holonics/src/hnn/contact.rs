@@ -112,6 +112,7 @@ use crate::navigator::trace::{SiteFactor, SiteKind};
 use crate::ratio::linear::ExactRatMatrix;
 use crate::ratio::linear::inertia::{SymmetricForm, inertia};
 use crate::ratio::linear::vector::dot;
+use crate::ratio::polynomial::RationalPolynomial;
 use crate::ratio::{Rat, integer};
 
 // -------------------------------------------------------------------------------------------
@@ -686,6 +687,158 @@ pub fn site_readings(
     (0..field.contacts().len())
         .map(|contact| {
             site_reading_of_factors(
+                constitution.contact_storage(contact),
+                constitution.contact_stiffness(contact),
+                constitution.contact_stiffness_signature(contact),
+                field.step(),
+            )
+        })
+        .collect()
+}
+
+/// [definition; agent-inferred, October 17] Orders n ≥ 3 with φ(n) ≤ 2·modes,
+/// ascending. The finite search n ≤ 8·modes² follows from φ(n) ≥ √(n/2).
+pub fn closed_turn_orders(modes: usize) -> Vec<u64> {
+    if modes == 0 {
+        return Vec::new();
+    }
+    let modes = u64::try_from(modes).expect("the contact dimension fits the order carrier");
+    let upper = modes
+        .checked_mul(modes)
+        .and_then(|n| n.checked_mul(8))
+        .expect("the contact dimension's finite order bound fits the order carrier");
+    let bound = modes
+        .checked_mul(2)
+        .expect("the contact's doubled dimension fits the order carrier");
+    (3..=upper)
+        .filter(|&n| {
+            let mut remaining = n;
+            let mut totient = n;
+            let mut prime = 2;
+            while prime <= remaining / prime {
+                if remaining.is_multiple_of(prime) {
+                    totient -= totient / prime;
+                    while remaining.is_multiple_of(prime) {
+                        remaining /= prime;
+                    }
+                }
+                prime += 1;
+            }
+            if remaining > 1 {
+                totient -= totient / remaining;
+            }
+            totient <= bound
+        })
+        .collect()
+}
+
+/// [definition; agent-inferred, October 17] The rational Möbius image P_n(μ) of Ψ_n:
+/// Σ_k ψ_k (8−2h²μ)^k (4+h²μ)^(e−k). Refuses n<3 and a zero hop.
+pub fn closed_turn_polynomial(n: u64, step: &Rat) -> Result<RationalPolynomial, HnnError> {
+    if step.is_zero() {
+        return Err(HnnError::Unadmitted {
+            reason: "a closed-turn reading requires a nonzero hop",
+        });
+    }
+    let real = RationalPolynomial::real_cyclotomic(n)?;
+    let degree = real
+        .degree()
+        .expect("a real cyclotomic polynomial is nonconstant");
+    let h2 = step * step;
+    let numerator = RationalPolynomial::new(vec![integer(8), integer(-2) * &h2]);
+    let denominator = RationalPolynomial::new(vec![integer(4), h2]);
+    let mut numerator_powers = vec![RationalPolynomial::one()];
+    let mut denominator_powers = vec![RationalPolynomial::one()];
+    for k in 1..=degree {
+        numerator_powers.push(numerator_powers[k - 1].times(&numerator));
+        denominator_powers.push(denominator_powers[k - 1].times(&denominator));
+    }
+    Ok((0..=degree).fold(RationalPolynomial::zero(), |sum, k| {
+        sum.plus(
+            &numerator_powers[k]
+                .times(&denominator_powers[degree - k])
+                .scaled(&real.coefficient(k)),
+        )
+    }))
+}
+
+/// [definition; agent-inferred, October 17] Every closed-turn order and its mode count,
+/// in ascending order; orders with no closed mode are absent.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ClosedTurns {
+    pub orders: Vec<(u64, usize)>,
+}
+
+impl ClosedTurns {
+    pub fn total(&self) -> usize {
+        self.orders.iter().map(|(_, count)| count).sum()
+    }
+    pub fn of_order(&self, n: u64) -> usize {
+        self.orders
+            .iter()
+            .find(|(order, _)| *order == n)
+            .map_or(0, |(_, count)| *count)
+    }
+}
+
+/// The lossless site and the finite orders among its rotating mode planes.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TurnCensus {
+    pub site: SiteReading,
+    pub closed: ClosedTurns,
+}
+
+impl TurnCensus {
+    /// Rotations whose eigenvalues are not roots of unity.
+    pub fn open(&self) -> usize {
+        self.site.census.rotation - self.closed.total()
+    }
+}
+
+/// Read every finite-order lossless mode from the characteristic polynomial of C⁻¹K.
+/// Rational Möbius images of the real cyclotomic polynomials have disjoint irreducible roots;
+/// repeated exact gcd division counts each mode's multiplicity. No law consumes the census.
+pub fn turn_census(
+    storage: &ExactRatMatrix,
+    stiffness: &ExactRatMatrix,
+    signature: Option<&[bool]>,
+    step: &Rat,
+) -> Result<TurnCensus, HnnError> {
+    let site = site_reading_of_factors(storage, stiffness, signature, step)?;
+    let mut closed = ClosedTurns::default();
+    if site.kind != SiteKind::Degenerate {
+        let c = gram(storage)?;
+        let k = signed_stiffness(stiffness, signature)?;
+        let characteristic = c.inverse()?.multiply(&k)?.characteristic_polynomial()?;
+        for order in closed_turn_orders(storage.rows()) {
+            let polynomial = closed_turn_polynomial(order, step)?;
+            let mut remaining = characteristic.clone();
+            let mut count = 0;
+            loop {
+                let common = remaining.monic_gcd(&polynomial)?;
+                let degree = common.degree().unwrap_or(0);
+                if degree == 0 {
+                    break;
+                }
+                count += degree;
+                remaining = remaining.divided_exactly_by(&common)?;
+            }
+            if count > 0 {
+                closed.orders.push((order, count));
+            }
+        }
+    }
+    Ok(TurnCensus { site, closed })
+}
+
+/// The closed-turn readings of every declared contact, in contact order.
+pub fn turn_censuses(
+    field: &Field,
+    constitution: &impl ConstitutionRead,
+) -> Result<Vec<TurnCensus>, HnnError> {
+    (0..field.contacts().len())
+        .map(|contact| {
+            turn_census(
                 constitution.contact_storage(contact),
                 constitution.contact_stiffness(contact),
                 constitution.contact_stiffness_signature(contact),

@@ -104,6 +104,74 @@ pub struct RationalPolynomial {
 }
 
 impl RationalPolynomial {
+    /// [definition] The n-th cyclotomic polynomial: tⁿ − 1 divided exactly by the
+    /// cyclotomic polynomials of its proper divisors, ascending. Order zero is refused.
+    pub fn cyclotomic(n: u64) -> Result<Self, ExactPolynomialError> {
+        if n == 0 {
+            return Err(ExactPolynomialError::CyclotomicOrder { n });
+        }
+        let mut divisors = Vec::new();
+        let mut divisor = 1;
+        while divisor <= n / divisor {
+            if n.is_multiple_of(divisor) {
+                divisors.push(divisor);
+                if divisor != n / divisor {
+                    divisors.push(n / divisor);
+                }
+            }
+            divisor += 1;
+        }
+        divisors.sort_unstable();
+        let mut built: Vec<(u64, Self)> = Vec::new();
+        for order in divisors {
+            let degree =
+                usize::try_from(order).map_err(|_| ExactPolynomialError::DegreeTooLarge)?;
+            let extent = degree
+                .checked_add(1)
+                .ok_or(ExactPolynomialError::DegreeTooLarge)?;
+            let mut coefficients = Vec::new();
+            coefficients
+                .try_reserve_exact(extent)
+                .map_err(|_| ExactPolynomialError::DegreeTooLarge)?;
+            coefficients.resize(extent, Rat::zero());
+            coefficients[0] = -Rat::one();
+            coefficients[degree] = Rat::one();
+            let mut polynomial = Self::new(coefficients);
+            for (proper, factor) in &built {
+                if order.is_multiple_of(*proper) {
+                    polynomial = polynomial.divided_exactly_by(factor)?;
+                }
+            }
+            built.push((order, polynomial));
+        }
+        Ok(built.pop().expect("a positive order divides itself").1)
+    }
+
+    /// [definition] The minimal polynomial Ψ_n of 2cos(2π/n), for n ≥ 3.
+    /// With e=φ(n)/2, t^e Ψ_n(t+t⁻¹)=Φ_n(t). The trace sequence D₀=2,
+    /// D₁=t, Dₖ₊₁=tDₖ−Dₖ₋₁ reads the reciprocal coefficient pairs exactly.
+    pub fn real_cyclotomic(n: u64) -> Result<Self, ExactPolynomialError> {
+        if n < 3 {
+            return Err(ExactPolynomialError::CyclotomicOrder { n });
+        }
+        let cyclotomic = Self::cyclotomic(n)?;
+        let half = cyclotomic
+            .degree()
+            .expect("a cyclotomic polynomial is nonconstant")
+            / 2;
+        let variable = Self::variable();
+        let mut previous = Self::constant(Rat::from_integer(BigInt::from(2)));
+        let mut current = variable.clone();
+        let mut real = Self::constant(cyclotomic.coefficient(half));
+        for k in 1..=half {
+            real = real.plus(&current.scaled(&cyclotomic.coefficient(half + k)));
+            let next = variable.times(&current).minus(&previous);
+            previous = current;
+            current = next;
+        }
+        Ok(real)
+    }
+
     pub fn new(mut coefficients: Vec<Rat>) -> Self {
         while coefficients.last().is_some_and(Zero::is_zero) {
             coefficients.pop();
@@ -2161,6 +2229,8 @@ pub fn half_plane_count(
 
 #[derive(Clone, Debug, Error, PartialEq, Eq)]
 pub enum ExactPolynomialError {
+    #[error("cyclotomic order {n} is outside this polynomial's declared domain")]
+    CyclotomicOrder { n: u64 },
     #[error("the zero polynomial has no degree, no primitive form, and no root census")]
     ZeroPolynomial,
     #[error("a constant polynomial has no roots to census")]

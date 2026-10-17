@@ -1361,3 +1361,46 @@ fn a_saved_passage_continues_at_its_epoch_as_the_whole_run() {
     damaged = damaged.replacen("\nmoment ", "\nmoment 1", 1);
     assert!(ContinuingState::from_text(&damaged).is_err());
 }
+
+#[test]
+fn wall_times_carry_the_observed_steps() {
+    use std::time::Duration;
+    let wall = WallTimes {
+        clone: Duration::from_nanos(1),
+        admission: Duration::from_nanos(2),
+        precision: Duration::from_nanos(3),
+        close: Duration::from_nanos(4),
+        ..WallTimes::default()
+    };
+    let names: Vec<_> = wall.phases().into_iter().map(|(name, _)| name).collect();
+    assert_eq!(
+        names,
+        [
+            "clone",
+            "admission",
+            "refine read",
+            "release",
+            "resonators",
+            "compare read",
+            "tree transfer",
+            "tree read",
+            "holon and covector",
+            "pull_back",
+            "compose",
+            "deposited",
+            "tree deposit",
+            "normal deposit",
+            "re-read",
+            "precision",
+            "ingest",
+            "close"
+        ]
+    );
+    assert_eq!(wall.total(), Duration::from_nanos(10));
+    let mut sum = wall;
+    sum += wall;
+    for ((a, x), (b, y)) in sum.phases().into_iter().zip(wall.phases()) {
+        assert_eq!(a, b);
+        assert_eq!(x, y + y);
+    }
+}

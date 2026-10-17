@@ -142,9 +142,21 @@ impl Reference {
                 reason: "the observed passage reached its predeclared finite population",
             });
         }
+        let started = Instant::now();
+        let wall_before = resident.wall.total();
         let mut next = resident.clone();
         let field = next.field.clone();
+        next.wall.clone += started
+            .elapsed()
+            .checked_sub(next.wall.total() - wall_before)
+            .expect("a nested phase lies inside its step");
+        let started = Instant::now();
+        let wall_before = next.wall.total();
         let boundary = PairedObservation::admit(&field, &next.constitution, pairing)?;
+        next.wall.admission += started
+            .elapsed()
+            .checked_sub(next.wall.total() - wall_before)
+            .expect("a nested phase lies inside its step");
         let moment = match next.moments.keys().next().copied() {
             Some(moment) => moment,
             None => self.ingest(&mut next, None, &boundary.encode(&[])?)?.0,
@@ -176,6 +188,8 @@ impl Reference {
             .lattice(Locus::ReceivingMap(phases.ring()))?
             .exponent();
         let balance_before = next.ledger.balance().clone();
+        let started = Instant::now();
+        let wall_before = next.wall.total();
         let event = if receiving_precision {
             next.constitution.receiving_precision_event(
                 phases.ring(),
@@ -189,6 +203,10 @@ impl Reference {
             // No handle or moment is cleared, and every refusal stays inside this cell's clone.
             next.publish_receiving_precision(event)?;
         }
+        next.wall.precision += started
+            .elapsed()
+            .checked_sub(next.wall.total() - wall_before)
+            .expect("a nested phase lies inside its step");
         let precision = ObservedPrecisionReceipt {
             checked: receiving_precision,
             features,
@@ -204,7 +222,13 @@ impl Reference {
             balance_after: next.ledger.balance().clone(),
         };
         // Same raw observation, NEW producing operands. Reencoding only the next cell is wrong.
+        let started = Instant::now();
+        let wall_before = next.wall.total();
         let successor = PairedObservation::admit(&field, &next.constitution, pairing)?;
+        next.wall.admission += started
+            .elapsed()
+            .checked_sub(next.wall.total() - wall_before)
+            .expect("a nested phase lies inside its step");
         let ingestion = encode(&successor)?;
         let ingestion_commit = next.constitution.commit();
         let (_, ingested) = self.ingest(&mut next, Some(&moment), &ingestion)?;
@@ -219,7 +243,13 @@ impl Reference {
         }
         let (close, closed_balance) = if consumed.carry_out {
             let admitted = next.admitted.clone();
+            let started = Instant::now();
+            let wall_before = next.wall.total();
             let closed = self.close_aeon(&mut next, &admitted)?;
+            next.wall.close += started
+                .elapsed()
+                .checked_sub(next.wall.total() - wall_before)
+                .expect("a nested phase lies inside its step");
             let balance = closed
                 .forward
                 .present()
@@ -535,5 +565,29 @@ mod precision_tests {
             entry.continuing_state(0).unwrap(),
             cold.continuing_state(0).unwrap()
         );
+    }
+
+    #[test]
+    fn observed_close_wall_lies_inside_its_call() {
+        let (port, mut resident, pairing, _) = prepared_at(Some(2));
+        let placement = OccurrencePlacement::at(
+            &resident.field,
+            &resident.current,
+            &[vec![0; resident.field.rings().len()]],
+        )
+        .unwrap();
+        let before = resident.wall;
+        let started = Instant::now();
+        let receipt = port
+            .observe_cell_continuing_with_receiving_precision(
+                &mut resident,
+                &pairing,
+                2,
+                Some(&placement),
+            )
+            .unwrap();
+        assert!(receipt.close.is_some());
+        assert!(resident.wall.close > before.close);
+        assert!(resident.wall.total() - before.total() <= started.elapsed());
     }
 }

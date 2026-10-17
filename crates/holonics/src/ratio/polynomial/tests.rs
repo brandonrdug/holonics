@@ -472,3 +472,75 @@ fn the_squarefree_factorization_the_lean_theorem_assumes_is_checked() {
         }
     }
 }
+
+#[test]
+fn cyclotomic_polynomials_multiply_to_the_power_difference() {
+    for n in 1..=30 {
+        let product = (1..=n)
+            .filter(|d| n % d == 0)
+            .try_fold(RationalPolynomial::one(), |product, d| {
+                RationalPolynomial::cyclotomic(d).map(|factor| product.times(&factor))
+            })
+            .unwrap();
+        let mut expected = vec![integer(0); n as usize + 1];
+        expected[0] = integer(-1);
+        expected[n as usize] = integer(1);
+        assert_eq!(product, RationalPolynomial::new(expected), "n={n}");
+    }
+    for (n, expected) in [
+        (5, polynomial(&[1, 1, 1, 1, 1])),
+        (8, polynomial(&[1, 0, 0, 0, 1])),
+        (10, polynomial(&[1, -1, 1, -1, 1])),
+        (12, polynomial(&[1, 0, -1, 0, 1])),
+    ] {
+        assert_eq!(RationalPolynomial::cyclotomic(n).unwrap(), expected);
+    }
+    assert_eq!(
+        RationalPolynomial::cyclotomic(0),
+        Err(ExactPolynomialError::CyclotomicOrder { n: 0 })
+    );
+}
+
+#[test]
+fn real_cyclotomic_substitution_is_exact() {
+    let variable = RationalPolynomial::variable();
+    let quadratic = polynomial(&[1, 0, 1]);
+    for n in 3..=30 {
+        let real = RationalPolynomial::real_cyclotomic(n).unwrap();
+        let degree = real.degree().unwrap();
+        let mut variable_powers = vec![RationalPolynomial::one()];
+        let mut quadratic_powers = vec![RationalPolynomial::one()];
+        for k in 1..=degree {
+            variable_powers.push(variable_powers[k - 1].times(&variable));
+            quadratic_powers.push(quadratic_powers[k - 1].times(&quadratic));
+        }
+        let substituted = (0..=degree).fold(RationalPolynomial::zero(), |sum, k| {
+            sum.plus(
+                &quadratic_powers[k]
+                    .times(&variable_powers[degree - k])
+                    .scaled(&real.coefficient(k)),
+            )
+        });
+        assert_eq!(
+            substituted,
+            RationalPolynomial::cyclotomic(n).unwrap(),
+            "n={n}"
+        );
+    }
+    for (n, expected) in [
+        (3, polynomial(&[1, 1])),
+        (4, polynomial(&[0, 1])),
+        (5, polynomial(&[-1, 1, 1])),
+        (6, polynomial(&[-1, 1])),
+        (7, polynomial(&[-1, -2, 1, 1])),
+        (8, polynomial(&[-2, 0, 1])),
+        (10, polynomial(&[-1, -1, 1])),
+        (12, polynomial(&[-3, 0, 1])),
+    ] {
+        assert_eq!(RationalPolynomial::real_cyclotomic(n).unwrap(), expected);
+    }
+    assert_eq!(
+        RationalPolynomial::real_cyclotomic(2),
+        Err(ExactPolynomialError::CyclotomicOrder { n: 2 })
+    );
+}
