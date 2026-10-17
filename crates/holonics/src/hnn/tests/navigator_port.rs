@@ -213,17 +213,17 @@ fn independent_navigator_law_is_opt_in_and_retains_its_founding_identity() {
     let current_material = material.clone();
     let state = current_material.continuing_state(0).unwrap();
     let text = state.to_text();
-    assert!(text.starts_with("schema 3\n"));
+    assert!(text.starts_with("schema 4\n"));
     // A schema-2 legacy-shaped state with a valid recomputed check is refused by the schema gate
     // itself, rather than failing early as damaged text.
-    let schema_two = text.replacen("schema 3\n", "schema 2\n", 1);
+    let schema_two = text.replacen("schema 4\n", "schema 2\n", 1);
     let check_at = schema_two.rfind("\ncheck ").unwrap();
     let body = &schema_two[..check_at + 1];
     let legacy_text = format!("{body}check {} {}\nend\n", body.len(), text_residue(body));
     assert!(matches!(
         ContinuingState::from_text(&legacy_text),
         Err(HnnError::ContinuingState {
-            what: "the explicit state schema (version 3 required)"
+            what: "the explicit state schema (version 4 required)"
         })
     ));
 
@@ -273,7 +273,7 @@ fn independent_navigator_law_is_opt_in_and_retains_its_founding_identity() {
             .continuing_state(0)
             .unwrap()
             .to_text()
-            .starts_with("schema 3\n")
+            .starts_with("schema 4\n")
     );
     let released_state = released.continuing_state(0).unwrap();
     let released_restored = base
