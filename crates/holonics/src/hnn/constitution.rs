@@ -2175,6 +2175,10 @@ pub struct Sample {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NormalLaw {
     map: ExactRatMatrix,
+    /// The budgeted carrying labels for the map and Gram. Navigator laws share a source locus but
+    /// retain distinct carrier provenance in released remainders and continuing states.
+    map_carrier: Carrier,
+    gram_carrier: Carrier,
     /// Receiving carrier identity, preserved by every normal-law successor. Source and
     /// contrast laws leave this at Anchor; observer binding is a fresh receiving declaration.
     carrier: crate::hnn::receiving::ReceivingCarrier,
@@ -2213,6 +2217,8 @@ impl NormalLaw {
             gram: identity,
             chart: SolvedChart::identity(),
             map,
+            map_carrier: Carrier::Map,
+            gram_carrier: Carrier::Gram,
             carrier: crate::hnn::receiving::ReceivingCarrier::Anchor,
             map_carry: Carry::default(),
             gram_carry: Carry::default(),
@@ -2220,6 +2226,14 @@ impl NormalLaw {
             phase: None,
             symmetry: None,
         }
+    }
+
+    /// The independent navigator law uses the same exact normal-law algebra on its own carrier
+    /// labels while sharing the source locus's lattice and clock.
+    fn with_navigator_carriers(mut self) -> Self {
+        self.map_carrier = Carrier::NavigatorMap;
+        self.gram_carrier = Carrier::NavigatorGram;
+        self
     }
 
     /// **The scaled prior at a map**: `H_0 = 2^k I` (so `B_0 = 2^k W_0`), no remainder, and the
@@ -2248,6 +2262,8 @@ impl NormalLaw {
             gram,
             chart: SolvedChart::founded(scale),
             map,
+            map_carrier: Carrier::Map,
+            gram_carrier: Carrier::Gram,
             carrier: crate::hnn::receiving::ReceivingCarrier::Anchor,
             map_carry: Carry::default(),
             gram_carry: Carry::default(),
@@ -2501,7 +2517,7 @@ impl NormalLaw {
         };
         let mut gram: Vec<Rat> = self.gram.iter().flatten().cloned().collect();
         law.gram_carry
-            .deposit_all(at, Carrier::Gram, &mut gram, &gram_update);
+            .deposit_all(at, self.gram_carrier, &mut gram, &gram_update);
         law.gram = gram.chunks(n).map(<[Rat]>::to_vec).collect();
         // The chart of H', from the previous chart; on a paired port symmetrized and re-certified.
         let features: Vec<(&Rat, &Chart)> = active
@@ -3081,12 +3097,14 @@ impl NormalLaw {
             .enumerate()
             .map(|(i, w)| (&x - Rat::one()) * (w + map_carry.at(i)))
             .collect();
-        map_carry.deposit_all(at, Carrier::Map, &mut map, &update);
+        map_carry.deposit_all(at, self.map_carrier, &mut map, &update);
         let certificate = chart.certificate().clone();
         // The phase statistics are the readings' own sums: a move of the prior (the ridge, the map's
         // value, the chart and the pair) changes none of them.
         let moved = Self {
             map: flat_matrix(m, n, map)?,
+            map_carrier: self.map_carrier,
+            gram_carrier: self.gram_carrier,
             carrier: self.carrier,
             gram,
             chart,
@@ -3548,7 +3566,7 @@ impl PreparedStep {
         let update: Vec<Rat> = self.unit.scaled_rows(step).into_iter().flatten().collect();
         let mut map = next.map.entries().to_vec();
         next.map_carry
-            .deposit_all(at, Carrier::Map, &mut map, &update);
+            .deposit_all(at, next.map_carrier, &mut map, &update);
         next.map = flat_matrix(m, n, map)?;
         // A paired port is re-admitted after every step (Lean `HNN/PairedDeposit.deposit_stays_equivariant`).
         if let Some(symmetry) = &next.symmetry
@@ -3719,6 +3737,9 @@ struct RingMaterial {
     slices: Vec<(Vec<Rat>, Vec<Rat>)>,
     slice_scale: Rat,
     source: Option<NormalLaw>,
+    /// The independent navigator law's current state and its immutable authored founding map.
+    navigator: Option<NormalLaw>,
+    navigator_initial: Option<ExactRatMatrix>,
     pairs: Vec<(usize, PairPort)>,
     pair_scale: Rat,
     receiving: Option<ReceivingMaterial>,
@@ -3826,6 +3847,10 @@ pub(crate) fn signed_columns(
 pub enum Carrier {
     Map,
     Gram,
+    /// The independent navigator-port law's map, exported at its shared source locus.
+    NavigatorMap,
+    /// The independent navigator-port law's Gram, exported at its shared source locus.
+    NavigatorGram,
     Passive,
     PassiveScale,
     Slices,
@@ -3898,6 +3923,9 @@ fn carried_rows(
 pub enum LinearLocus {
     /// `E_g`: feature the phase-binned counts `M_g[c]`, covector `P^(c−τ)` of the open's covector.
     SourcePort(usize),
+    /// `E^ν_g`: an independent learned carrier at the source ring, using the shared source
+    /// locus, lattice and clock. It cannot be deposited in the same transaction as `SourcePort(g)`.
+    NavigatorPort(usize),
     /// `W_c,g`: feature the contrast `c_t`, covector the element adjoint's `u_t`.
     Contrast(usize),
     /// `R` on ring `g`: feature the rotated anchor, covector the logit covector.
@@ -3907,7 +3935,7 @@ pub enum LinearLocus {
 impl LinearLocus {
     pub fn locus(&self) -> Locus {
         match *self {
-            LinearLocus::SourcePort(g) => Locus::SourcePort(g),
+            LinearLocus::SourcePort(g) | LinearLocus::NavigatorPort(g) => Locus::SourcePort(g),
             LinearLocus::Contrast(g) => Locus::Element(g),
             LinearLocus::Receiving(g) => Locus::ReceivingMap(g),
         }
@@ -4064,6 +4092,7 @@ impl Family {
     fn carries(self, carrier: &Carrier) -> bool {
         match (self, carrier) {
             (Family::Map, Carrier::Map)
+            | (Family::Map, Carrier::NavigatorMap)
             | (Family::Passive, Carrier::Passive)
             | (Family::Slices, Carrier::Slices)
             | (Family::Standing, Carrier::Standing) => true,
@@ -4902,6 +4931,8 @@ impl Constitution {
                         .collect(),
                     slice_scale: Rat::one(),
                     source,
+                    navigator: None,
+                    navigator_initial: None,
                     pairs,
                     pair_scale: Rat::one(),
                     receiving,
@@ -4983,9 +5014,24 @@ impl Constitution {
         self.clocks.get(&locus).copied().unwrap_or(0)
     }
 
+    /// Whether this constitution carries any opt-in independent navigator law.
+    pub fn has_navigator_port(&self) -> bool {
+        self.rings.iter().any(|ring| ring.navigator.is_some())
+    }
+
     /// Ring `g`'s source-port normal law `E_g`.
     pub fn source_law(&self, ring: usize) -> Option<&NormalLaw> {
         self.rings[ring].source.as_ref()
+    }
+
+    /// Ring `g`'s independent navigator-carrier normal law `E^ν_g`, when explicitly declared.
+    pub fn navigator_law(&self, ring: usize) -> Option<&NormalLaw> {
+        self.rings.get(ring)?.navigator.as_ref()
+    }
+
+    /// The immutable authored founding matrix of ring `g`'s independent navigator carrier.
+    pub fn navigator_founding(&self, ring: usize) -> Option<&ExactRatMatrix> {
+        self.rings.get(ring)?.navigator_initial.as_ref()
     }
 
     /// Ring `g`'s contrast-port normal law `W_c,g`.
@@ -5645,6 +5691,57 @@ impl Constitution {
         Ok(self)
     }
 
+    /// Declare an independent navigator carrier on a source ring at its founding. The matrix
+    /// rows are the ring's realified width and its columns are the declared navigator coordinates
+    /// (not a promise of full matrix rank); its exact entries and unit Gram must lie on the existing
+    /// source lattice, and the same source-locus clock governs it. Replacing or re-founding a moved
+    /// law is refused.
+    pub fn with_navigator_port(
+        mut self,
+        ring: usize,
+        initial: ExactRatMatrix,
+    ) -> Result<Self, HnnError> {
+        let ring_count = self.rings.len();
+        let locus = Locus::SourcePort(ring);
+        let Some(material) = self.rings.get(ring) else {
+            return Err(HnnError::RingOutside {
+                ring,
+                rings: ring_count,
+            });
+        };
+        if material.source.is_none() {
+            return Err(HnnError::MissingSourcePort { ring });
+        }
+        let clock = self.clock(locus);
+        let source_lattice = self.lattice(locus)?;
+        if self.commit != 0
+            || clock != 0
+            || self.released.contains(&locus)
+            || material.navigator_initial.is_some()
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "a navigator carrier is declared once, at the source locus's founding",
+            });
+        }
+        if initial.rows() != self.rings[ring].standing.len() || initial.columns() == 0 {
+            return Err(HnnError::Shape {
+                what: "navigator carrier Eν_g (ring width × declared coordinate dimension)",
+                expected: self.rings[ring].standing.len(),
+                found: initial.rows(),
+            });
+        }
+        let law = NormalLaw::with_prior(initial.clone()).with_navigator_carriers();
+        if !law.on_lattice(&source_lattice) {
+            return Err(HnnError::Unadmitted {
+                reason: "the founding navigator carrier and unit Gram must lie on the source lattice",
+            });
+        }
+        let material = &mut self.rings[ring];
+        material.navigator = Some(law);
+        material.navigator_initial = Some(initial);
+        Ok(self)
+    }
+
     /// **Place a paired source port** (`hnn::paired::PairedCarrier::found`): ring `ring`'s source
     /// law founded at `source` with the carrier's symmetry, so every later deposit of the port is
     /// projected onto its paired subspace (`hnn::paired`, "The paired deposit"). Refused where the
@@ -5818,12 +5915,18 @@ impl Constitution {
                     ..CarrierBits::default()
                 },
             ));
-            if material.source.is_some() || !material.pairs.is_empty() {
+            if material.source.is_some()
+                || material.navigator.is_some()
+                || !material.pairs.is_empty()
+            {
                 let mut source = material
                     .source
                     .as_ref()
                     .map(NormalLaw::carrier_bits)
                     .unwrap_or_default();
+                if let Some(navigator) = &material.navigator {
+                    source.add(navigator.carrier_bits());
+                }
                 source.entries += values(
                     &mut material
                         .pairs
@@ -5898,6 +6001,12 @@ impl Constitution {
                     law.chart_coordinate_storage(),
                 ));
             }
+            if let Some(law) = &material.navigator {
+                readings.push((
+                    LinearLocus::NavigatorPort(ring),
+                    law.chart_coordinate_storage(),
+                ));
+            }
             if let Some(law) = &material.receiving {
                 readings.push((LinearLocus::Receiving(ring), law.chart_coordinate_storage()));
             }
@@ -5962,14 +6071,30 @@ impl Constitution {
             })
             .collect();
         for (g, material) in self.rings.iter().enumerate() {
-            for (locus, law) in [
-                (Locus::Element(g), Some(&material.contrast)),
-                (Locus::SourcePort(g), material.source.as_ref()),
+            for (locus, law, map_carrier, gram_carrier) in [
+                (
+                    Locus::Element(g),
+                    Some(&material.contrast),
+                    Carrier::Map,
+                    Carrier::Gram,
+                ),
+                (
+                    Locus::SourcePort(g),
+                    material.source.as_ref(),
+                    Carrier::Map,
+                    Carrier::Gram,
+                ),
+                (
+                    Locus::SourcePort(g),
+                    material.navigator.as_ref(),
+                    Carrier::NavigatorMap,
+                    Carrier::NavigatorGram,
+                ),
             ] {
                 if let Some(law) = law {
                     for (array, carry) in [
-                        (Carrier::Map, &law.map_carry),
-                        (Carrier::Gram, &law.gram_carry),
+                        (map_carrier, &law.map_carry),
+                        (gram_carrier, &law.gram_carry),
                     ] {
                         carried.extend(
                             carry
@@ -6080,7 +6205,10 @@ impl Constitution {
                     let [outputs, current, earlier] = families;
                     slot.1 = PairPort::new(outputs, current, earlier)?;
                 }
-                (_, Carrier::Map | Carrier::Gram) => {
+                (
+                    _,
+                    Carrier::Map | Carrier::Gram | Carrier::NavigatorMap | Carrier::NavigatorGram,
+                ) => {
                     let material = &mut exact.rings[ring];
                     if matches!(locus, Locus::ReceivingMap(_)) {
                         material
@@ -6090,12 +6218,14 @@ impl Constitution {
                             .add_remainder(array, entry, &r)?;
                         continue;
                     }
+                    let navigator = matches!(array, Carrier::NavigatorMap | Carrier::NavigatorGram);
                     let law = match locus {
+                        Locus::SourcePort(_) if navigator => material.navigator.as_mut(),
                         Locus::SourcePort(_) => material.source.as_mut(),
                         _ => Some(&mut material.contrast),
                     }
                     .ok_or(HnnError::MissingSourcePort { ring })?;
-                    if array == Carrier::Map {
+                    if matches!(array, Carrier::Map | Carrier::NavigatorMap) {
                         add_matrix(&mut law.map)?;
                     } else {
                         let n = law.gram.len();
@@ -6133,9 +6263,13 @@ impl Constitution {
         }
         exact.carries.clear();
         for material in &mut exact.rings {
-            for law in [Some(&mut material.contrast), material.source.as_mut()]
-                .into_iter()
-                .flatten()
+            for law in [
+                Some(&mut material.contrast),
+                material.source.as_mut(),
+                material.navigator.as_mut(),
+            ]
+            .into_iter()
+            .flatten()
             {
                 law.map_carry = Carry::default();
                 law.gram_carry = Carry::default();
@@ -6562,7 +6696,9 @@ impl Constitution {
                         &mut material.standing.iter().chain([&material.standing_scale]),
                     ))
                 && (!retained(Locus::SourcePort(g))
-                    || material.source.is_none() && material.pairs.is_empty()
+                    || material.source.is_none()
+                        && material.navigator.is_none()
+                        && material.pairs.is_empty()
                     || (all(
                         source,
                         &mut material
@@ -6579,7 +6715,11 @@ impl Constitution {
                     ) && material
                         .source
                         .as_ref()
-                        .is_none_or(|law| source.is_some_and(|l| law.on_lattice(l)))))
+                        .is_none_or(|law| source.is_some_and(|l| law.on_lattice(l)))
+                        && material
+                            .navigator
+                            .as_ref()
+                            .is_none_or(|law| source.is_some_and(|l| law.on_lattice(l)))))
                 && material
                     .receiving
                     .as_ref()
@@ -6827,7 +6967,9 @@ impl Constitution {
     fn gain(&self, locus: LinearLocus, reach: &Reach, readout: &Rat, sums: &(Rat, Rat)) -> Rat {
         match locus {
             LinearLocus::Receiving(_) => Rat::one(),
-            LinearLocus::SourcePort(g) => self.source_gain(g, reach, readout, &sums.1),
+            LinearLocus::SourcePort(g) | LinearLocus::NavigatorPort(g) => {
+                self.source_gain(g, reach, readout, &sums.1)
+            }
             LinearLocus::Contrast(r) => self.element_gain(r, reach, readout, &sums.0),
         }
     }
@@ -8568,6 +8710,7 @@ impl Constitution {
                         .ok_or(HnnError::MissingSourcePort {
                             ring: match step.locus {
                                 LinearLocus::SourcePort(g)
+                                | LinearLocus::NavigatorPort(g)
                                 | LinearLocus::Contrast(g)
                                 | LinearLocus::Receiving(g) => g,
                             },
@@ -8741,6 +8884,7 @@ impl Constitution {
                         .ok_or(HnnError::MissingSourcePort {
                             ring: match step.locus {
                                 LinearLocus::SourcePort(g)
+                                | LinearLocus::NavigatorPort(g)
                                 | LinearLocus::Contrast(g)
                                 | LinearLocus::Receiving(g) => g,
                             },
@@ -8825,7 +8969,9 @@ impl Constitution {
 
     /// **Release loci** (the collapse's only mutator, `hnn::retention`): each released locus's
     /// learned material becomes the zero map (an element's contrast law and a source port's normal
-    /// law return to their prior), and its carried remainders and clock leave with it; it counts no
+    /// and independent navigator maps are reset with their normal-law statistics). The declared
+    /// navigator founding matrix remains material identity but is no longer readable. Its carried
+    /// remainders and clock leave with the locus; it counts no
     /// bits and no reading reads it. The scale statistics stay where they are (the standing's,
     /// the passive map's, the slices', the pair ports' and a channel's three), except a released
     /// resonator's, which return to zero as the resonator leaves (Lean `HNN/LocusStatistics`: the
@@ -8855,6 +9001,13 @@ impl Constitution {
                     if let Some(source) = &material.source {
                         let (m, n) = (source.map.rows(), source.map.columns());
                         material.source = Some(NormalLaw::with_prior(ExactRatMatrix::zero(m, n)?));
+                    }
+                    if let Some(navigator) = &material.navigator {
+                        let (m, n) = (navigator.map.rows(), navigator.map.columns());
+                        material.navigator = Some(
+                            NormalLaw::with_prior(ExactRatMatrix::zero(m, n)?)
+                                .with_navigator_carriers(),
+                        );
                     }
                     for (_, pair) in &mut material.pairs {
                         let zero = |family: &[Vec<Rat>]| -> Vec<Vec<Rat>> {
@@ -9300,6 +9453,15 @@ impl ComparisonCandidate {
             if let (Some(a), Some(b)) = (&before.source, &after.source) {
                 matrix_delta(Locus::SourcePort(ring), "source", a.map(), b.map());
             }
+            if let (Some(a), Some(b)) = (&before.navigator, &after.navigator) {
+                matrix_delta(Locus::SourcePort(ring), "navigator", a.map(), b.map());
+                matrix_delta(
+                    Locus::SourcePort(ring),
+                    "navigator_gram",
+                    &a.gram(),
+                    &b.gram(),
+                );
+            }
             if let (Some(a), Some(b)) = (&before.receiving, &after.receiving) {
                 matrix_delta(
                     Locus::ReceivingMap(ring),
@@ -9338,6 +9500,9 @@ impl ComparisonCandidate {
                 || before.pairs != after.pairs
                 || before.transport != after.transport
             {
+                loci.insert(Locus::SourcePort(ring));
+            }
+            if before.navigator != after.navigator {
                 loci.insert(Locus::SourcePort(ring));
             }
             if before.receiving.as_ref().map(ReceivingMaterial::map)
@@ -10218,6 +10383,7 @@ enum LocusMaterial<'a> {
     },
     SourcePort {
         source: &'a mut Option<NormalLaw>,
+        navigator: &'a mut Option<NormalLaw>,
         pairs: &'a mut Vec<(usize, PairPort)>,
         scale: &'a mut Rat,
     },
@@ -10253,6 +10419,8 @@ impl<'a> LocusMaterial<'a> {
                 slices,
                 slice_scale,
                 source,
+                navigator,
+                navigator_initial: _,
                 pairs,
                 pair_scale,
                 receiving,
@@ -10291,6 +10459,7 @@ impl<'a> LocusMaterial<'a> {
                     Locus::SourcePort(g),
                     LocusMaterial::SourcePort {
                         source,
+                        navigator,
                         pairs,
                         scale: pair_scale,
                     },
@@ -10333,6 +10502,9 @@ impl<'a> LocusMaterial<'a> {
         match (locus, self) {
             (LinearLocus::SourcePort(_), LocusMaterial::SourcePort { source, .. }) => {
                 source.as_mut()
+            }
+            (LinearLocus::NavigatorPort(_), LocusMaterial::SourcePort { navigator, .. }) => {
+                navigator.as_mut()
             }
             (LinearLocus::Contrast(_), LocusMaterial::Element { contrast, .. }) => Some(contrast),
             (LinearLocus::Receiving(_), LocusMaterial::ReceivingMap { receiving, .. }) => {
@@ -10599,8 +10771,9 @@ pub(crate) fn certify_storage_growth(
 /// - every ring's learned material ([`LearnedRing`]): its standing, its element (the passive map,
 ///   the contrast's normal law, the slices) with their statistics, its source port's normal law
 ///   whole (the map `E`, the carried Gram `H`, the solved chart `X̂` with its lattice, support and
-///   certificate, and the carried remainders) with its pair ports and the navigator's transport
-///   modulus `ρ`, its receiving map's normal law whole with its located prior's pair and its phase
+///   certificate, and the carried remainders), the independent navigator port's normal law whole
+///   where declared, its pair ports and the navigator's transport modulus `ρ`, its receiving map's
+///   normal law whole with its located prior's pair and its phase
 ///   statistics, its landmark
 ///   tree's executed standing, its population's reading, and its resonator's declared gains with their
 ///   statistics;
@@ -10671,6 +10844,7 @@ struct LearnedRing {
     slices: Vec<(Vec<Rat>, Vec<Rat>)>,
     slice_scale: Rat,
     source: Option<NormalLaw>,
+    navigator: Option<NormalLaw>,
     transport: Rat,
     pairs: Vec<PairPort>,
     pair_scale: Rat,
@@ -10725,6 +10899,7 @@ impl LearnedRing {
             slices: material.slices.clone(),
             slice_scale: material.slice_scale.clone(),
             source: material.source.clone(),
+            navigator: material.navigator.clone(),
             transport: material.transport.clone(),
             pairs: material
                 .pairs
@@ -10765,6 +10940,11 @@ impl LearnedRing {
                 .zip(&material.pairs)
                 .any(|(pair, (_, declared))| !same_pair_shape(pair, declared))
             || match (&self.source, &material.source) {
+                (None, None) => false,
+                (Some(saved), Some(declared)) => !same_law_shape(saved, declared),
+                _ => true,
+            }
+            || match (&self.navigator, &material.navigator) {
                 (None, None) => false,
                 (Some(saved), Some(declared)) => !same_law_shape(saved, declared),
                 _ => true,
@@ -10827,6 +11007,7 @@ impl LearnedRing {
         material.slices = self.slices.clone();
         material.slice_scale = self.slice_scale.clone();
         material.source = self.source.clone();
+        material.navigator = self.navigator.clone();
         for ((_, pair), saved) in material.pairs.iter_mut().zip(&self.pairs) {
             *pair = saved.clone();
         }
@@ -10868,10 +11049,11 @@ impl LearnedContact {
 }
 
 impl RingMaterial {
-    /// **The ring's learned material at its canonical founding** (the identity's blank): every
-    /// learned value zero, no source law and the unit modulus, the receiving law founded under its
-    /// declared member, the tree and the population at their founding, the resonator at unit gains.
-    /// The declared material is left as it is.
+    /// **The ring's learned material at its canonical founding** (the identity's blank): its
+    /// source law is absent, the navigator law is restored to its declared founding matrix, and
+    /// other learned values are zero; the receiving law is founded under its declared member, the
+    /// tree and population are at their founding, and the resonator is at unit gains. The declared
+    /// material is left as it is.
     fn blank(&mut self) {
         let zero = Rat::zero();
         self.standing = vec![zero.clone(); self.standing.len()];
@@ -10886,6 +11068,10 @@ impl RingMaterial {
             .collect();
         self.slice_scale = zero.clone();
         self.source = None;
+        self.navigator = self
+            .navigator_initial
+            .as_ref()
+            .map(|initial| NormalLaw::with_prior(initial.clone()).with_navigator_carriers());
         self.transport = Rat::one();
         for (_, pair) in &mut self.pairs {
             if let Ok(blank) = PairPort::new(
@@ -10995,8 +11181,9 @@ impl Constitution {
     /// in it: [`Constitution::continued`] releases the opening's before it reads the identity. Any
     /// move leaves it unchanged, so a state and the declared opening it continues share it, and a
     /// state written against another declared material (another field, declaration or founding
-    /// member) is refused. The written form follows the constitution's layout, so a change of that
-    /// layout changes every identity: an earlier save is then refused, never mounted.
+    /// member) is refused. The independent navigator founding matrix remains part of that identity.
+    /// The written form follows the constitution's layout, so a change of that layout changes
+    /// every identity: an earlier save is then refused, never mounted.
     pub fn material_identity(&self) -> u128 {
         let mut material = self.clone();
         for ring in &mut material.rings {
@@ -11162,6 +11349,8 @@ fn write_carrier(carrier: &Carrier) -> String {
     match *carrier {
         Carrier::Map => "map".into(),
         Carrier::Gram => "gram".into(),
+        Carrier::NavigatorMap => "navigator-map".into(),
+        Carrier::NavigatorGram => "navigator-gram".into(),
         Carrier::Passive => "passive".into(),
         Carrier::PassiveScale => "passive-scale".into(),
         Carrier::Slices => "slices".into(),
@@ -11187,6 +11376,8 @@ fn read_carrier(words: &[&str]) -> Result<Carrier, HnnError> {
     Ok(match words {
         ["map"] => Carrier::Map,
         ["gram"] => Carrier::Gram,
+        ["navigator-map"] => Carrier::NavigatorMap,
+        ["navigator-gram"] => Carrier::NavigatorGram,
         ["passive"] => Carrier::Passive,
         ["passive-scale"] => Carrier::PassiveScale,
         ["slices"] => Carrier::Slices,
@@ -11305,6 +11496,7 @@ impl LearnedRing {
         } else {
             write_optional_law(s, "source", self.source.as_ref());
         }
+        write_optional_law(s, "navigator", self.navigator.as_ref());
         write_keyed(s, "transport", [&self.transport].into_iter());
         *s += &format!("pairs {}\n", self.pairs.len());
         for pair in &self.pairs {
@@ -11392,6 +11584,15 @@ impl LearnedRing {
                 );
             }
         }
+        let navigator = read_optional_law(lines, "navigator", "a ring's navigator law")?
+            .map(NormalLaw::with_navigator_carriers);
+        if let Some(law) = &navigator {
+            if law.located.is_some() || law.phase.is_some() || law.chart.scale != 0 {
+                return refuse(
+                    "a navigator law (founded at the unit prior, with no located pair or phase statistics)",
+                );
+            }
+        }
         let transport = scalar(lines, "transport", "a ring's transport modulus")?;
         let count = number(
             head(next(lines, "a ring's pairs")?, "pairs", "a ring's pairs")?.first(),
@@ -11465,6 +11666,7 @@ impl LearnedRing {
             slices,
             slice_scale,
             source,
+            navigator,
             transport,
             pairs,
             pair_scale,
@@ -11478,6 +11680,11 @@ impl LearnedRing {
 }
 
 impl ContinuingState {
+    /// Whether the saved learned material contains an independent navigator law.
+    pub fn has_navigator_port(&self) -> bool {
+        self.rings.iter().any(|ring| ring.navigator.is_some())
+    }
+
     /// The source ring whose port heads the state.
     pub fn ring(&self) -> usize {
         self.ring
@@ -11531,7 +11738,7 @@ impl ContinuingState {
         Self { passage, ..self }
     }
 
-    /// **The state as text**, every value exact (the type's header): `E rows cols`, the rows,
+    /// **The state as text**, every value exact (schema 3): `E rows cols`, the rows,
     /// `rho ρ`, then `state g` and the head's source law's parts ([`write_law`]); `rings n contacts
     /// k`, each ring as `ring h` with its learned material ([`LearnedRing::write`]), each contact as
     /// `contact a` with its factors and `scales`; `lattices n` with `locus exponent` lines; `carries
@@ -11544,7 +11751,9 @@ impl ContinuingState {
     /// length and residue of every line before it, [`text_residue`]), `end`.
     pub fn to_text(&self) -> String {
         let law = self.head_law();
-        let mut s = String::new();
+        // Schema 3 adds each ring's independent navigator normal law to the continuing material.
+        // Schema 2 is intentionally refused; the opening identity cannot make an older layout safe.
+        let mut s = String::from("schema 3\n");
         write_matrix(&mut s, "E", &law.map);
         s += &format!("rho {}\n", self.transport());
         s += &format!("state {}\n", self.ring);
@@ -11661,6 +11870,9 @@ impl ContinuingState {
             return refuse("the check (the state is damaged)");
         }
         let mut lines = text.lines();
+        if next(&mut lines, "the explicit state schema")? != "schema 3" {
+            return refuse("the explicit state schema (version 3 required)");
+        }
         let map = read_matrix(&mut lines, "E", "the port's head")?;
         let rho = head(next(&mut lines, "the modulus")?, "rho", "the modulus")?;
         let transport =
@@ -12288,6 +12500,8 @@ fn read_law(lines: &mut std::str::Lines<'_>, map: ExactRatMatrix) -> Result<Norm
     let map_carry = carries.pop().expect("two carries");
     let law = NormalLaw {
         map,
+        map_carrier: Carrier::Map,
+        gram_carrier: Carrier::Gram,
         carrier: crate::hnn::receiving::ReceivingCarrier::Anchor,
         gram,
         chart: SolvedChart {
@@ -12410,6 +12624,12 @@ impl ConstitutionRead for Constitution {
     }
     fn source_port(&self, ring: usize) -> Option<&ExactRatMatrix> {
         self.rings[ring].source.as_ref().map(NormalLaw::map)
+    }
+    fn navigator_port(&self, ring: usize) -> Option<&ExactRatMatrix> {
+        if self.released.contains(&Locus::SourcePort(ring)) {
+            return None;
+        }
+        self.rings.get(ring)?.navigator.as_ref().map(NormalLaw::map)
     }
     fn source_symmetry(&self, ring: usize) -> Option<&PortSymmetry> {
         self.rings

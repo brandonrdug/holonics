@@ -703,6 +703,13 @@ pub enum NormalDeposit {
     Declined(Decline),
 }
 
+/// Carrier provenance for the two source-ring normal laws that share a physical lattice.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum NormalCarrierSet {
+    SourcePort,
+    NavigatorPort,
+}
+
 /// [definition] **Why the card declined a prox step.**
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Decline {
@@ -804,9 +811,14 @@ pub fn normal_deposit_on_card(
     lattice: Lattice,
     precision: u32,
     released: &[(holonics::hnn::constitution::Carrier, usize, Rat)],
+    carrier_set: NormalCarrierSet,
 ) -> Result<NormalDeposit, holonics::hnn::HnnError> {
     use holonics::hnn::HnnError;
     use holonics::hnn::constitution::Carrier;
+    let (map_carrier, gram_carrier) = match carrier_set {
+        NormalCarrierSet::SourcePort => (Carrier::Map, Carrier::Gram),
+        NormalCarrierSet::NavigatorPort => (Carrier::NavigatorMap, Carrier::NavigatorGram),
+    };
     let defect = || HnnError::Realization {
         what: "the card's normal-law prox step against the host's successor",
     };
@@ -885,7 +897,7 @@ pub fn normal_deposit_on_card(
     let (gram, gram_remainder, gram_released) = split_values(&gram_split, &gram_update);
     if gram != after.gram().entries()
         || gram_remainder != after.gram_remainder().entries()
-        || gram_released != staged(Carrier::Gram)
+        || gram_released != staged(gram_carrier)
     {
         return Err(defect());
     }
@@ -929,7 +941,7 @@ pub fn normal_deposit_on_card(
     let (map, map_remainder, map_released) = split_values(&map_split, &map_update);
     if map != after.map().entries()
         || map_remainder != after.map_remainder().entries()
-        || map_released != staged(Carrier::Map)
+        || map_released != staged(map_carrier)
     {
         return Err(defect());
     }

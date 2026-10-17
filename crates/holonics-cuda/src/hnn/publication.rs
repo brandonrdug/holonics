@@ -98,6 +98,8 @@ pub(crate) struct PairLoci {
 pub(crate) struct SourceLoci {
     pub(crate) ring: usize,
     pub(crate) port: Placed,
+    /// Independent navigator carrier `Eν`, placed on the same physical source-ring chart.
+    pub(crate) navigator: Option<Placed>,
     pub(crate) pairs: Vec<PairLoci>,
 }
 
@@ -356,6 +358,13 @@ impl Loci {
                 sp,
                 "a source port entry off its lattice or past the word",
             )?);
+            let navigator = constitution.navigator_law(g).map(|law| {
+                DyadicMatrix::at(
+                    law.map(),
+                    sp,
+                    "a navigator port entry off its source lattice or past the word",
+                )
+            }).transpose()?.map(|matrix| words.place(matrix));
             let mut pairs = Vec::with_capacity(field.offsets().len());
             for &offset in field.offsets() {
                 let pair = constitution
@@ -389,6 +398,7 @@ impl Loci {
             sources.push(SourceLoci {
                 ring: g,
                 port,
+                navigator,
                 pairs,
             });
         }

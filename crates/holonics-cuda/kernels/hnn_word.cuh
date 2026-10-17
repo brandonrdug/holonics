@@ -163,7 +163,7 @@
 #define WA_COORD 3
 #define WA_CHANNEL 4
 
-#define WS_STRIDE 10
+#define WS_STRIDE 16
 #define WS_RING 0
 #define WS_PHASES 1
 #define WS_E 2
@@ -174,6 +174,12 @@
 #define WS_PAIRS 7
 #define WS_PAIR_BASE 8
 #define WS_NU 9
+#define WS_NAVIGATOR 10
+#define WS_NAVIGATOR_EXP 11
+#define WS_NAVIGATOR_X_EXP 12
+#define WS_NAVIGATOR_X 13
+#define WS_NAVIGATOR_DIM 14
+#define WS_NAVIGATOR_SHIFT 15
 
 #define WQ_STRIDE 8
 #define WQ_RANK 0
@@ -741,6 +747,9 @@ extern "C" __global__ void hnn_word_forward(
             const long long *gather = plan + src[WS_GATHER];
             // The marginal's population chart numerator (ruling B): M[c, x] ν̂ on the lattice.
             const long long nu = src[WS_NU];
+            const long long nav_offset = src[WS_NAVIGATOR];
+            const int64_t *Enu = nav_offset >= 0 ? published + nav_offset : 0;
+            const int64_t *xnu = src[WS_NAVIGATOR_X] >= 0 ? plan + src[WS_NAVIGATOR_X] : 0;
             for (long long i = t; i < n; i += T) {
                 uint32_t st = 0;
                 HnnSum image = hnn_sum();
@@ -767,6 +776,19 @@ extern "C" __global__ void hnn_word_forward(
                         }
                         hnn_add(image, hnn_shifted(hnn_read(driven, &st), pair[WQ_SHIFT], &st));
                     }
+                }
+                // The independent carrier is in the physical source-ring coordinates. Its
+                // exact matrix-vector product joins the same wide numerator before the one
+                // transient split; it does not pass through the baseline's ring gather.
+                if (Enu != 0 && xnu != 0) {
+                    HnnSum navigator = hnn_sum();
+                    const long long r = src[WS_NAVIGATOR_DIM];
+                    const int64_t *row = Enu + i * r;
+                    for (long long j = 0; j < r; ++j) {
+                        hnn_add_words(navigator, row[j], xnu[j]);
+                    }
+                    hnn_add(image, hnn_shifted(
+                        hnn_read(navigator, &st), src[WS_NAVIGATOR_SHIFT], &st));
                 }
                 const wide value = hnn_read(image, &st);
                 source_opening[base + i] = value;

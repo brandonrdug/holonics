@@ -67,7 +67,7 @@ use holonics::hnn::ratio::{HolonRatio, PhaseRatio};
 use holonics::hnn::receiving::cells::{CellLaw, CellRelease, release_cells};
 use holonics::hnn::receiving::faces_of_splits;
 use holonics::hnn::reference::passage::{
-    ResidentAeon, ResidentArrived, ResidentPassage, ResidentPassageParts,
+    ResidentAeon, ResidentArrived, ResidentNavigatorOpen, ResidentPassage, ResidentPassageParts,
 };
 use holonics::hnn::reference::{
     BudgetStop, ChartTally, ComparePhase, ComparisonTrialReading, Cut, Declared, ExposedResident,
@@ -77,7 +77,7 @@ use holonics::hnn::reference::{
 use holonics::hnn::retention::{
     Diamond, Opens, aeon_readings, collapse, contained, retained, separator,
 };
-use holonics::hnn::word::{EndChange, PowerForm, WordOpening};
+use holonics::hnn::word::{EndChange, ExactNavigatorReadFace, PowerForm, WordOpening};
 use holonics::hnn::{
     Absorption, ActiveAddress, AeonBoundary, ChartKey, ChartReading, Charts, Constitution,
     ConstitutionRead, Current, Faces, Field, HnnError, Locus, PendingRatio, ReceivingPhases,
@@ -96,7 +96,7 @@ use crate::hnn::DeviceError;
 use crate::hnn::card::{Card, Layout};
 use crate::hnn::carry::{CardCarry, CardOpening};
 use crate::hnn::execute::{ResidentWord, SourceOpen, WordPlan};
-use crate::hnn::lattice::{NormalMirror, normal_deposit_on_card};
+use crate::hnn::lattice::{NormalCarrierSet, NormalMirror, normal_deposit_on_card};
 use crate::hnn::moment::{MomentSnapshot, ResidentMoment};
 use crate::hnn::publication::{ContactOperator, Loci, Publication};
 use crate::hnn::readout::{self, Executed};
@@ -247,6 +247,7 @@ struct PendingSlot<'c> {
     /// The opening the refine's word opened on (the reference's), so a compare that reads again
     /// opens on the same change.
     opening: CardOpening<'c>,
+    navigator: Option<ResidentNavigatorOpen>,
 }
 
 impl PendingSlot<'_> {
@@ -259,6 +260,9 @@ impl PendingSlot<'_> {
                 .map(|x| x.numer().bits() + x.denom().bits())
                 .sum::<u64>()
             + self.opening.bits()
+            + self.navigator.as_ref().map_or(0, |open| {
+                open.coordinates.iter().map(|x| x.numer().bits() + x.denom().bits()).sum()
+            })
     }
 }
 
@@ -269,12 +273,16 @@ struct Arrived<'c> {
     moment: MomentSnapshot<'c>,
     /// The opening the compared word opened on, so the successor's re-read opens on it too.
     opening: CardOpening<'c>,
+    navigator: Option<ResidentNavigatorOpen>,
 }
 
 impl Arrived<'_> {
     fn bits(&self) -> u64 {
         self.ratio.bits()
             + self.opening.bits()
+            + self.navigator.as_ref().map_or(0, |open| {
+                open.coordinates.iter().map(|x| x.numer().bits() + x.denom().bits()).sum()
+            })
             + self
                 .targets
                 .iter()
@@ -347,9 +355,27 @@ pub struct Mounted<'c> {
     /// under a declared reception carry (`crate::hnn::carry`): its words on the card and the
     /// reference's carry mirrored on the host. `None` at rest and at the mount.
     carried: Option<Rc<CardCarry<'c>>>,
+    /// The optional exact navigator coordinate vector explicitly bound for the next source word.
+    navigator: Option<ResidentNavigatorOpen>,
 }
 
 impl<'c> Mounted<'c> {
+    /// Bind a face's exact navigator coordinates to this resident's current publication. The
+    /// coordinates are retained for its word, candidate rereads and arrived continuation.
+    pub fn bind_navigator_face(&mut self, face: &ExactNavigatorReadFace) -> Result<(), HnnError> {
+        face.validate_for(&self.field, &self.constitution)?;
+        self.navigator = Some(ResidentNavigatorOpen {
+            ring: face.ring(),
+            coordinates: face.coordinates().to_vec(),
+        });
+        Ok(())
+    }
+
+    /// Clear a navigator coordinate binding before the next source word.
+    pub fn clear_navigator_face(&mut self) {
+        self.navigator = None;
+    }
+
     pub fn field(&self) -> &Field {
         &self.field
     }
@@ -369,6 +395,11 @@ impl<'c> Mounted<'c> {
         if self.stop.is_some() || self.moments.len() > 1 || self.next == u64::MAX {
             return Err(HnnError::ContinuingState {
                 what: "a stopped, multiply-open or exhausted device resident",
+            });
+        }
+        if self.navigator.is_some() && self.arrived.is_none() {
+            return Err(HnnError::ContinuingState {
+                what: "a bound navigator coordinate vector without its arrived source word",
             });
         }
         for moment in self.moments.values() {
@@ -402,6 +433,7 @@ impl<'c> Mounted<'c> {
                 ratio: a.ratio.clone(),
                 targets: a.targets.clone(),
                 opening: a.opening.host(),
+                navigator: a.navigator.clone(),
             }),
         };
         let passage = ResidentPassage::new(&self.field, &self.constitution, parts)?;
@@ -483,6 +515,7 @@ impl<'c> Mounted<'c> {
         publication: &Rc<Publication<'c>>,
         card: &'c Card,
         opening: &CardOpening<'c>,
+        navigator: Option<&ResidentNavigatorOpen>,
     ) -> Result<(ExecutedWord<'c>, Faces, Rc<Publication<'c>>), HnnError> {
         let field = &self.field;
         let current = ratio.current(field)?;
@@ -508,7 +541,7 @@ impl<'c> Mounted<'c> {
         };
         // The normalized open (it reads no held cell), read from the pending ratio's copy of the
         // moment.
-        let opens = SourceOpen::of(field, ratio.moment())?;
+        let opens = SourceOpen::of_with_navigator(field, ratio.moment(), navigator)?;
         // The host's declared resonator operands and charts at this publication, formed once per
         // publication (`Loci::resonator_operands`); ring/contact chart refinement remains resident
         // below.
@@ -668,6 +701,7 @@ impl<'c> Mounted<'c> {
             publication,
             card,
             &arrived.opening,
+            arrived.navigator.as_ref(),
         );
         if let Some(prior) = prior_constitution {
             self.constitution = prior;
@@ -723,33 +757,13 @@ impl ExposedResident for Mounted<'_> {
     }
     fn publish_receiving_precision(&mut self, event: &ReceivingPrecision) -> Result<(), HnnError> {
         event.check_constitution(&self.constitution)?;
-        if !self.pending.is_empty() || !self.staged.is_empty() || !self.moments.is_empty() {
-            return Err(HnnError::Unadmitted {
-                reason: "receiving precision publication requires consumed sample handles",
-            });
-        }
-        let retention = retained(&self.field, &self.admitted, self.opens);
-        let next = self.constitution.rebased(
-            holonics::hnn::Locus::ReceivingMap(event.ring()),
-            event.levels(),
-            &retention,
-        )?;
-        // Build and publish the successor before mutating host state. The receiving map is packed
-        // at its new constitutional exponent; all other loci, current/address, tree, ledger and
-        // reception carry remain the resident's existing state.
-        let publication = Publication::publish(
-            self.publication.words.card(),
-            Loci::of(&self.field, &next)?,
-            Some(&self.publication),
-        )?;
-        self.count(|traffic| traffic.publications += publication.octets as u64);
-        self.constitution = next;
-        self.publication = Rc::new(publication);
-        // The compare's arrived operand was already deposited and reread. It was formed at the
-        // predecessor commit and must not survive this constitutive publication.
-        self.arrived = None;
-        self.forget_kept_reads();
-        Ok(())
+        // Host-only accounting tranche: arrived_code_length mutates the resident chart store
+        // and tree. Publishing a cloned ledger alone is not a transaction. Until the device
+        // stages or restores those writes and passes its gate, refuse before any mutation,
+        // including at a fresh mount (the old path silently discarded Arrived).
+        Err(HnnError::Unadmitted {
+            reason: "device receiving precision publication awaits transactional arrived accounting",
+        })
     }
 }
 
@@ -1010,6 +1024,7 @@ impl<'c> Resident<'c> {
                 targets: arrived.targets,
                 moment,
                 opening,
+                navigator: arrived.navigator.clone(),
             });
         }
         resident.current = passage.current;
@@ -1119,6 +1134,7 @@ impl<'c> Resident<'c> {
             tree,
             tree_times: Rc::clone(&self.tree_times),
             carried: None,
+            navigator: None,
         })
     }
 }
@@ -1207,6 +1223,7 @@ impl<'c> Resident<'c> {
         moment: &MomentSnapshot<'c>,
         opening: &CardOpening<'c>,
         trial_charts: &Charts,
+        navigator: Option<&ResidentNavigatorOpen>,
     ) -> Result<(Faces, Charts, Vec<ChartReading>), HnnError> {
         let field = resident.field.clone();
         let base_publication = Rc::clone(&resident.publication);
@@ -1228,7 +1245,7 @@ impl<'c> Resident<'c> {
 
         let candidate_publication = Rc::clone(&resident.publication);
         let result = resident
-            .execute(ratio, moment, &candidate_publication, self.card, opening)
+            .execute(ratio, moment, &candidate_publication, self.card, opening, navigator)
             .and_then(|(word, faces, _)| {
                 let charts = resident.store.continuing_charts()?;
                 Ok((faces, charts, word.readings))
@@ -1268,6 +1285,7 @@ impl<'c> Resident<'c> {
                     &publication,
                     self.card,
                     &slot.opening,
+                    slot.navigator.as_ref(),
                 )?;
                 resident.tally.read(&word.readings);
                 wall.compare_read = start.elapsed();
@@ -1907,8 +1925,19 @@ impl<'c> ExecutionPort for Resident<'c> {
         let snapshot = source.card.snapshot().map_err(device)?;
         let start = Instant::now();
         let publication = Rc::clone(&resident.publication);
+        let navigator = resident.navigator.clone();
         let (word, faces, active_publication) =
-            resident.execute(&ratio, &snapshot, &publication, self.card, &opening)?;
+            resident.execute(
+                &ratio,
+                &snapshot,
+                &publication,
+                self.card,
+                &opening,
+                navigator.as_ref(),
+            )?;
+        // The binding was validated against this publication and is now held by the pending
+        // operand for exact compare/candidate rereads; it is not silently reused by a later word.
+        resident.navigator = None;
         ratio.admit_observed_read(
             &resident.field,
             &readout::anchors(&word.word.plan, &word.word.record),
@@ -2004,6 +2033,7 @@ impl<'c> ExecutionPort for Resident<'c> {
                 moment: snapshot,
                 kept: Some(kept),
                 opening,
+                navigator,
             },
         );
         // The word ran: its end is the motion the next refine opens on (the reference's).
@@ -2083,6 +2113,7 @@ impl<'c> ExecutionPort for Resident<'c> {
                     ratio,
                     moment,
                     opening,
+                    navigator,
                     ..
                 } = slot;
                 resident.ledger.arrive(code_length, targets.len() as u64);
@@ -2102,6 +2133,7 @@ impl<'c> ExecutionPort for Resident<'c> {
                     targets,
                     moment,
                     opening,
+                    navigator,
                 });
                 Ok((
                     id,
@@ -2205,6 +2237,7 @@ impl<'c> ExecutionPort for Resident<'c> {
                         slot.trial_charts.as_ref().ok_or(HnnError::Unadmitted {
                             reason: "a paired staged comparison retains post-read charts",
                         })?,
+                        arrived.navigator.as_ref(),
                     )?;
                     // Preserve exact candidate-material and executed-wave diagnostics for every
                     // trial, including a terminal plateau/precision refusal. The candidate is
@@ -2361,6 +2394,10 @@ impl<'c> ExecutionPort for Resident<'c> {
                     resident.constitution.lattice(locus)?,
                     gamma_length(resident.constitution.clock(locus) + 1),
                     &released,
+                    match step.locus {
+                        LinearLocus::NavigatorPort(_) => NormalCarrierSet::NavigatorPort,
+                        _ => NormalCarrierSet::SourcePort,
+                    },
                 )?);
             }
             mirror.set(tally);
@@ -2547,6 +2584,7 @@ impl<'c> ExecutionPort for Resident<'c> {
             &publication,
             self.card,
             &slot.opening,
+            slot.navigator.as_ref(),
         );
         let ratio = slot.ratio.clone();
         resident.pending.insert(*pending, slot);
@@ -2642,6 +2680,7 @@ impl<'c> ExecutionPort for Resident<'c> {
             &publication,
             self.card,
             &slot.opening,
+            slot.navigator.as_ref(),
         );
         let ratio = slot.ratio.clone();
         resident.pending.insert(*pending, slot);
@@ -2942,6 +2981,7 @@ fn normal_law(
 ) -> Option<&holonics::hnn::NormalLaw> {
     match locus {
         LinearLocus::SourcePort(g) => constitution.source_law(g),
+        LinearLocus::NavigatorPort(g) => constitution.navigator_law(g),
         LinearLocus::Contrast(g) => Some(constitution.contrast_law(g)),
         LinearLocus::Receiving(g) => constitution.receiving_law(g),
     }

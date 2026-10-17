@@ -1,4 +1,4 @@
-//! [definition; agent-inferred, October 4] The whole resident passage, format version 2.
+//! [definition; agent-inferred, October 17] The whole resident passage, format version 3.
 //!
 //! Retain exactly the operands admitted future actions may read: the lift, optional one open
 //! moment, aeon, first-law balance, charts, address including held contact-site kinds,
@@ -31,6 +31,15 @@ pub struct ResidentArrived {
     pub ratio: PendingRatio,
     pub targets: Vec<usize>,
     pub opening: WordOpening,
+    /// Exact navigator coordinates used by the arrived source word, if one was placed.
+    pub navigator: Option<ResidentNavigatorOpen>,
+}
+
+/// An exact navigator coordinate vector retained with the execution that admitted it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ResidentNavigatorOpen {
+    pub ring: usize,
+    pub coordinates: Vec<Rat>,
 }
 
 /// Validated resident passage fields shared by host and device realizations.
@@ -53,7 +62,7 @@ pub struct ResidentPassageParts {
     pub arrived: Option<ResidentArrived>,
 }
 
-/// The complete, validated resident continuation carried inside `ContinuingState` v2.
+/// The complete, validated resident continuation carried inside `ContinuingState` v3.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ResidentPassage {
     parts: ResidentPassageParts,
@@ -188,6 +197,7 @@ impl ResidentPassage {
                     ratio,
                     targets,
                     opening: read_word_opening(field, &mut next)?,
+                    navigator: read_navigator_open(&mut next, field, constitution)?,
                 })
             }
             _ => return refused("the arrived operand"),
@@ -258,7 +268,7 @@ impl ContinuingState {
 
 fn write_passage(parts: &ResidentPassageParts) -> String {
     let mut s = String::new();
-    line(&mut s, "resident-passage", [2]);
+    line(&mut s, "resident-passage", [3]);
     line(
         &mut s,
         "opens",
@@ -299,6 +309,7 @@ fn write_passage(parts: &ResidentPassageParts) -> String {
             arrived.ratio.write_saved(&mut s);
             line(&mut s, "targets", &arrived.targets);
             write_opening(&mut s, &arrived.opening);
+            write_navigator_open(&mut s, arrived.navigator.as_ref());
         }
     }
     s
@@ -403,8 +414,8 @@ fn read_opening<'a>(
         1,
         "the resident passage version",
     )?;
-    if version[0] != 2 {
-        return refused("the resident passage version (expected 2)");
+    if version[0] != 3 {
+        return refused("the resident passage version (expected 3)");
     }
     let opens = match keyed(
         next("the declared opening")?,
@@ -437,6 +448,45 @@ fn read_opening<'a>(
         "the lift point",
     )?;
     Ok((Current::at(field, lift)?, admitted, opens))
+}
+
+fn read_navigator_open(
+    next: &mut Next<'_, '_>,
+    field: &Field,
+    constitution: &Constitution,
+) -> Result<Option<ResidentNavigatorOpen>, HnnError> {
+    let kind = keyed(next("the arrived navigator open")?, "navigator-open", "the arrived navigator open")?;
+    match kind.as_slice() {
+        ["none"] => Ok(None),
+        ["some", ring] => {
+            let ring: usize = value(Some(ring), "the navigator source ring")?;
+            if !field.is_source(ring) {
+                return refused("the saved navigator open names a declared source ring");
+            }
+            let law = constitution.navigator_law(ring).ok_or(HnnError::Unadmitted {
+                reason: "the saved navigator coordinates have a current independent navigator law",
+            })?;
+            let coordinates: Vec<Rat> = values(
+                &keyed(next("the arrived navigator coordinates")?, "navigator-coordinates", "the arrived navigator coordinates")?,
+                "the arrived navigator coordinates",
+            )?;
+            if coordinates.len() != law.map().columns() {
+                return refused("the saved navigator coordinates match the current carrier dimension");
+            }
+            Ok(Some(ResidentNavigatorOpen { ring, coordinates }))
+        }
+        _ => refused("the arrived navigator open"),
+    }
+}
+
+fn write_navigator_open(s: &mut String, open: Option<&ResidentNavigatorOpen>) {
+    match open {
+        None => line(s, "navigator-open", ["none"]),
+        Some(open) => {
+            line(s, "navigator-open", ["some", &open.ring.to_string()]);
+            line(s, "navigator-coordinates", &open.coordinates);
+        }
+    }
 }
 
 fn validate_address(field: &Field, address: &ActiveAddress) -> Result<(), HnnError> {

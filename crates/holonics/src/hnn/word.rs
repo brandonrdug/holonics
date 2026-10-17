@@ -899,6 +899,348 @@ pub enum Absorption {
     Nothing,
 }
 
+/// A source-only read face `E_g x` admitted on one material's existing source port.
+///
+/// `coordinates` live in the field's class chart. `decoder` is an exact left decoder for the
+/// admitted material port, certified by `D E_g = I`; it does not imply that the port is a
+/// learned source law or that the coordinates were learned. The placement convention is
+/// deliberately unrotated `E_g x`: this face carries no phase-gradient term. A new material
+/// port requires a newly admitted face.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ExactSourceReadFace {
+    ring: usize,
+    coordinates: Vec<Rat>,
+    port: ExactRatMatrix,
+    decoder: ExactRatMatrix,
+}
+
+impl ExactSourceReadFace {
+    /// Admit coordinates through one source ring's actual material port, verifying an exact
+    /// decoder square before any word is opened.
+    pub fn admit(
+        field: &Field,
+        material: &dyn crate::hnn::field::FieldMaterial,
+        ring: usize,
+        coordinates: Vec<Rat>,
+    ) -> Result<Self, HnnError> {
+        let (port, decoder) = Self::read_port(field, material, ring)?;
+        if coordinates.len() != field.alphabet() || coordinates.len() != port.columns() {
+            return Err(HnnError::Shape {
+                what: "source read-face coordinates",
+                expected: field.alphabet(),
+                found: coordinates.len(),
+            });
+        }
+        Ok(Self {
+            ring,
+            coordinates,
+            port,
+            decoder,
+        })
+    }
+
+    /// The named source ring whose material port admitted this read face.
+    pub fn ring(&self) -> usize {
+        self.ring
+    }
+
+    /// The admitted class-coordinate vector, before its material port `E_g`.
+    pub fn coordinates(&self) -> &[Rat] {
+        &self.coordinates
+    }
+
+    /// The exact left decoder `D`, with `D E_g = I` on the full class chart.
+    pub fn decoder(&self) -> &ExactRatMatrix {
+        &self.decoder
+    }
+
+    fn read_port(
+        field: &Field,
+        material: &dyn crate::hnn::field::FieldMaterial,
+        ring: usize,
+    ) -> Result<(ExactRatMatrix, ExactRatMatrix), HnnError> {
+        let Some(geometry) = field.rings().get(ring) else {
+            return Err(HnnError::RingOutside {
+                ring,
+                rings: field.rings().len(),
+            });
+        };
+        if !field.is_source(ring) {
+            return Err(HnnError::Unadmitted {
+                reason: "an exact source read face names a declared source ring",
+            });
+        }
+        let port = material
+            .source_port(ring)
+            .ok_or(HnnError::MissingSourcePort { ring })?;
+        if port.rows() != geometry.width() || port.columns() != field.alphabet() {
+            return Err(HnnError::Shape {
+                what: "source read-face material port E_g",
+                expected: geometry.width() * field.alphabet(),
+                found: port.rows() * port.columns(),
+            });
+        }
+        let transpose = port.transpose()?;
+        let gram = transpose.multiply(port)?;
+        let decoder = gram.inverse()?.multiply(&transpose)?;
+        if decoder.multiply(port)? != ExactRatMatrix::identity(field.alphabet())? {
+            return Err(HnnError::Unadmitted {
+                reason: "the source read-face decoder does not recover every class",
+            });
+        }
+        Ok((port.clone(), decoder))
+    }
+
+    fn source_storage(
+        &self,
+        field: &Field,
+        material: &dyn crate::hnn::field::FieldMaterial,
+    ) -> Result<Vec<Vec<Rat>>, HnnError> {
+        let (port, decoder) = Self::read_port(field, material, self.ring)?;
+        if port != self.port || decoder != self.decoder {
+            return Err(HnnError::Unadmitted {
+                reason: "the exact source read face must be admitted on the current material port",
+            });
+        }
+        let injection = port.apply(&self.coordinates)?;
+        if decoder.apply(&injection)? != self.coordinates {
+            return Err(HnnError::Unadmitted {
+                reason: "the source read-face decoder square does not recover its coordinates",
+            });
+        }
+        let mut storage: Vec<Vec<Rat>> = field
+            .rings()
+            .iter()
+            .map(|geometry| vec![Rat::zero(); geometry.width()])
+            .collect();
+        storage[self.ring] = injection;
+        validate_source_storage(field, &storage)?;
+        Ok(storage)
+    }
+}
+
+/// A scalar-readable face of the independent navigator carrier `E^ν_g x` on one source ring.
+/// The full coordinate vector is retained on the face even when the physical scalar only reads a
+/// quotient of it. The placement is deliberately unrotated; it carries no phase-gradient term.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ExactNavigatorReadFace {
+    ring: usize,
+    coordinates: Vec<Rat>,
+    field_widths: Vec<usize>,
+    field_sources: Vec<usize>,
+    alphabet: usize,
+    source_port: ExactRatMatrix,
+    port: ExactRatMatrix,
+    decoder: ExactRatMatrix,
+    scalar: Vec<Rat>,
+}
+
+impl ExactNavigatorReadFace {
+    /// Admit a full navigator coordinate vector and one scalar decoder `D`, requiring the exact
+    /// square `D E^ν_g = c` and the equivalent scalar row-space condition
+    /// `rank([E^ν_g; c]) = rank(E^ν_g)`. This certifies only the declared scalar, not recovery of
+    /// the complete state.
+    pub fn admit(
+        field: &Field,
+        material: &dyn crate::hnn::field::FieldMaterial,
+        ring: usize,
+        coordinates: Vec<Rat>,
+        decoder: ExactRatMatrix,
+        scalar: Vec<Rat>,
+    ) -> Result<Self, HnnError> {
+        let geometry = field.rings().get(ring).ok_or(HnnError::RingOutside {
+            ring,
+            rings: field.rings().len(),
+        })?;
+        if !field.is_source(ring) {
+            return Err(HnnError::Unadmitted {
+                reason: "an exact navigator read face names a declared source ring",
+            });
+        }
+        let source_port = material
+            .source_port(ring)
+            .ok_or(HnnError::MissingSourcePort { ring })?;
+        if source_port.rows() != geometry.width() || source_port.columns() != field.alphabet() {
+            return Err(HnnError::Shape {
+                what: "navigator read-face existing source port E_g",
+                expected: geometry.width() * field.alphabet(),
+                found: source_port.rows() * source_port.columns(),
+            });
+        }
+        let port = material.navigator_port(ring).ok_or(HnnError::Unadmitted {
+            reason: "the source ring has no declared independent navigator carrier",
+        })?;
+        if port.columns() == 0
+            || coordinates.len() != port.columns()
+            || port.rows() != geometry.width()
+            || scalar.len() != port.columns()
+            || decoder.rows() != 1
+            || decoder.columns() != port.rows()
+        {
+            return Err(HnnError::Shape {
+                what: "navigator read-face port, coordinates, scalar and decoder extents",
+                expected: geometry.width() * port.columns(),
+                found: port.rows() * port.columns(),
+            });
+        }
+        let mut augmented_rows = port.to_rows();
+        augmented_rows.push(scalar.clone());
+        let augmented = ExactRatMatrix::shaped(port.rows() + 1, port.columns(), augmented_rows)?;
+        if augmented.rank()? != port.rank()? {
+            return Err(HnnError::Unadmitted {
+                reason: "the declared scalar is not readable from the navigator carrier row space",
+            });
+        }
+        let declared_scalar = ExactRatMatrix::new(vec![scalar.clone()])?;
+        if decoder.multiply(port)? != declared_scalar {
+            return Err(HnnError::Unadmitted {
+                reason: "the scalar decoder must satisfy D Eν_g = c exactly",
+            });
+        }
+        Ok(Self {
+            ring,
+            coordinates,
+            field_widths: field.rings().iter().map(|ring| ring.width()).collect(),
+            field_sources: field.sources().to_vec(),
+            alphabet: field.alphabet(),
+            source_port: source_port.clone(),
+            port: port.clone(),
+            decoder,
+            scalar,
+        })
+    }
+
+    /// The named source ring.
+    pub fn ring(&self) -> usize {
+        self.ring
+    }
+
+    /// The complete navigator coordinate vector, retained independently of its scalar reading.
+    pub fn coordinates(&self) -> &[Rat] {
+        &self.coordinates
+    }
+
+    /// The scalar decoder `D`, one row on the physical ring coordinates.
+    pub fn decoder(&self) -> &ExactRatMatrix {
+        &self.decoder
+    }
+
+    /// The declared scalar row `c` in navigator coordinates.
+    pub fn scalar(&self) -> &[Rat] {
+        &self.scalar
+    }
+
+    /// Validate that this exact face still names the same field and independent navigator map.
+    /// This checks its binding without evaluating `Eνx`; device realizations use it before
+    /// transferring the retained coordinates to their native word.
+    pub fn validate_for(
+        &self,
+        field: &Field,
+        material: &dyn crate::hnn::field::FieldMaterial,
+    ) -> Result<(), HnnError> {
+        let geometry = field.rings().get(self.ring).ok_or(HnnError::RingOutside {
+            ring: self.ring,
+            rings: field.rings().len(),
+        })?;
+        if !field.is_source(self.ring)
+            || field.rings().iter().map(|ring| ring.width()).collect::<Vec<_>>() != self.field_widths
+            || field.sources() != self.field_sources
+            || field.alphabet() != self.alphabet
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "the navigator read face must be used with its admitted field chart",
+            });
+        }
+        let source_port = material.source_port(self.ring).ok_or(HnnError::MissingSourcePort {
+            ring: self.ring,
+        })?;
+        let port = material.navigator_port(self.ring).ok_or(HnnError::Unadmitted {
+            reason: "the current source material has no independent navigator carrier",
+        })?;
+        if source_port != &self.source_port
+            || source_port.rows() != geometry.width()
+            || source_port.columns() != field.alphabet()
+            || port != &self.port
+            || port.columns() == 0
+            || port.rows() != geometry.width()
+            || port.columns() != self.coordinates.len()
+            || self.scalar.len() != port.columns()
+            || self.decoder.rows() != 1
+            || self.decoder.columns() != port.rows()
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "the navigator read face must be admitted on the current carrier matrix",
+            });
+        }
+        let mut augmented_rows = port.to_rows();
+        augmented_rows.push(self.scalar.clone());
+        let augmented = ExactRatMatrix::shaped(port.rows() + 1, port.columns(), augmented_rows)?;
+        let declared_scalar = ExactRatMatrix::new(vec![self.scalar.clone()])?;
+        if augmented.rank()? != port.rank()? || self.decoder.multiply(port)? != declared_scalar {
+            return Err(HnnError::Unadmitted {
+                reason: "the navigator read face's scalar decoder square is no longer admitted",
+            });
+        }
+        Ok(())
+    }
+
+    fn navigator_storage(
+        &self,
+        field: &Field,
+        material: &dyn crate::hnn::field::FieldMaterial,
+    ) -> Result<Vec<Vec<Rat>>, HnnError> {
+        self.validate_for(field, material)?;
+        let port = material.navigator_port(self.ring).expect("validated above");
+        let injection = port.apply(&self.coordinates)?;
+        let expected: Rat = self
+            .scalar
+            .iter()
+            .zip(&self.coordinates)
+            .map(|(c, x)| c * x)
+            .sum();
+        if self.decoder.apply(&injection)? != vec![expected] {
+            return Err(HnnError::Unadmitted {
+                reason: "the navigator scalar decoder does not recover c x from Eν_g x",
+            });
+        }
+        let mut storage: Vec<Vec<Rat>> = field
+            .rings()
+            .iter()
+            .map(|geometry| vec![Rat::zero(); geometry.width()])
+            .collect();
+        storage[self.ring] = injection;
+        validate_source_storage(field, &storage)?;
+        Ok(storage)
+    }
+}
+
+/// Check the common source-open boundary, including for legacy SourceMoment material reads.
+fn validate_source_storage(field: &Field, storage: &[Vec<Rat>]) -> Result<(), HnnError> {
+    if storage.len() != field.rings().len() {
+        return Err(HnnError::Shape {
+            what: "source opening ring count",
+            expected: field.rings().len(),
+            found: storage.len(),
+        });
+    }
+    for (ring, wave) in storage.iter().enumerate() {
+        let width = field.rings()[ring].width();
+        if wave.len() != width {
+            return Err(HnnError::Shape {
+                what: "source opening ring width",
+                expected: width,
+                found: wave.len(),
+            });
+        }
+        if !field.is_source(ring) && wave.iter().any(|value| !value.is_zero()) {
+            return Err(HnnError::Unadmitted {
+                reason: "a source opening has support only on declared source rings",
+            });
+        }
+    }
+    Ok(())
+}
+
 /// The source port's exact imposition after the declared boundary absorption and crossing.
 /// Both energy readings include contact storage and loaded resonator energy. This receipt
 /// measures no earlier deposition, reflection, pump advance or complete-absorption emission.
@@ -1883,6 +2225,125 @@ impl<'c> Word<'c> {
         opening: &WordOpening,
     ) -> Result<(Self, SourceOpeningReceipt), HnnError> {
         let injection = source.open_storage(field, material, current)?;
+        Self::open_exact_received_with_storage(field, material, current, injection, opening)
+    }
+
+    /// Open the complete SourceMoment baseline, optionally augmented by a carrier vector through
+    /// an already admitted read face on that same existing source port E_g.
+    ///
+    /// With `Some(face)`, the carrier injection is the explicitly unrotated `E_g x` and is added
+    /// *after* SourceMoment has formed its phase/count and offset-pair response in the current
+    /// lift frame. The exact decoder reads
+    /// only the difference `combined - baseline`, and the work receipt is computed on the single
+    /// combined vector, including its quadratic cross term. With `None`, this is exactly the
+    /// established SourceMoment opening. This bounded consumer reuses E_g; it is not an
+    /// independently learned carrier material law or a receiver-admission policy.
+    pub fn open_exact_received_with_carrier(
+        field: &'c Field,
+        material: &dyn crate::hnn::field::FieldMaterial,
+        current: &Current,
+        source: &SourceMoment,
+        carrier: Option<&ExactSourceReadFace>,
+        opening: &WordOpening,
+    ) -> Result<(Self, SourceOpeningReceipt), HnnError> {
+        let baseline = source.open_storage(field, material, current)?;
+        validate_source_storage(field, &baseline)?;
+        let Some(face) = carrier else {
+            return Self::open_exact_received_with_storage(
+                field, material, current, baseline, opening,
+            );
+        };
+
+        // Re-read the admitted face against the live material before composing the source.
+        let carrier_storage = face.source_storage(field, material)?;
+        validate_source_storage(field, &carrier_storage)?;
+        let ring = face.ring();
+        let mut combined = baseline.clone();
+        for (wave, extra) in combined.iter_mut().zip(&carrier_storage) {
+            for (value, addend) in wave.iter_mut().zip(extra) {
+                *value += addend;
+            }
+        }
+
+        let residual: Vec<Rat> = combined[ring]
+            .iter()
+            .zip(&baseline[ring])
+            .map(|(combined, baseline)| combined - baseline)
+            .collect();
+        let decoded = face.decoder.apply(&residual)?;
+        if decoded != face.coordinates || face.port.apply(&decoded)? != residual {
+            return Err(HnnError::Unadmitted {
+                reason: "subtracting the SourceMoment baseline must recover the admitted carrier coordinates",
+            });
+        }
+        validate_source_storage(field, &combined)?;
+        Self::open_exact_received_with_storage(field, material, current, combined, opening)
+    }
+
+    /// Open the SourceMoment baseline plus an independently admitted, unrotated navigator
+    /// carrier `E^ν_g x`. The scalar decoder is checked on the exact carrier difference before
+    /// constructing the same native crossing and work receipt. The face retains the full `x`; this
+    /// does not claim recovery of the complete navigator state from its scalar output.
+    pub fn open_exact_received_with_navigator_face(
+        field: &'c Field,
+        material: &dyn crate::hnn::field::FieldMaterial,
+        current: &Current,
+        source: &SourceMoment,
+        face: &ExactNavigatorReadFace,
+        opening: &WordOpening,
+    ) -> Result<(Self, SourceOpeningReceipt), HnnError> {
+        let baseline = source.open_storage(field, material, current)?;
+        validate_source_storage(field, &baseline)?;
+        let carrier = face.navigator_storage(field, material)?;
+        let mut combined = baseline.clone();
+        for (wave, extra) in combined.iter_mut().zip(&carrier) {
+            for (value, addend) in wave.iter_mut().zip(extra) {
+                *value += addend;
+            }
+        }
+        let residual: Vec<Rat> = combined[face.ring]
+            .iter()
+            .zip(&baseline[face.ring])
+            .map(|(combined, baseline)| combined - baseline)
+            .collect();
+        let expected: Rat = face
+            .scalar
+            .iter()
+            .zip(&face.coordinates)
+            .map(|(c, x)| c * x)
+            .sum();
+        if face.decoder.apply(&residual)? != vec![expected] {
+            return Err(HnnError::Unadmitted {
+                reason: "subtracting the SourceMoment baseline must recover c x from Eν_g x",
+            });
+        }
+        validate_source_storage(field, &combined)?;
+        Self::open_exact_received_with_storage(field, material, current, combined, opening)
+    }
+
+    /// Open the exact physical field on a previously admitted source read face `E_g x`.
+    /// The face is re-read against the current material before the Word is created, and its
+    /// support is restricted to its one named source ring. The existing SourceMoment entrypoint
+    /// remains unchanged and shares the same crossing, work receipt and state construction.
+    pub fn open_exact_received_from_face(
+        field: &'c Field,
+        material: &dyn crate::hnn::field::FieldMaterial,
+        current: &Current,
+        face: &ExactSourceReadFace,
+        opening: &WordOpening,
+    ) -> Result<(Self, SourceOpeningReceipt), HnnError> {
+        let injection = face.source_storage(field, material)?;
+        Self::open_exact_received_with_storage(field, material, current, injection, opening)
+    }
+
+    fn open_exact_received_with_storage(
+        field: &'c Field,
+        material: &dyn crate::hnn::field::FieldMaterial,
+        current: &Current,
+        injection: Vec<Vec<Rat>>,
+        opening: &WordOpening,
+    ) -> Result<(Self, SourceOpeningReceipt), HnnError> {
+        validate_source_storage(field, &injection)?;
         let operands = Operands::exact_at_cut(field, material, current)?;
         let (change, opened_at) = match opening {
             WordOpening::Rest => (EndChange::rest(field, &operands), 0),
@@ -3532,5 +3993,53 @@ impl KeptWord {
             source_returns,
             opened_at,
         }
+    }
+}
+
+#[cfg(test)]
+mod received_source_storage_tests {
+    use super::validate_source_storage;
+    use crate::hnn::HnnError;
+    use crate::hnn::tests::support::{contact, small_field_of};
+    use crate::ratio::integer;
+
+    #[test]
+    fn source_storage_boundary_checks_ring_shape_and_non_source_support() {
+        let field = small_field_of(&[4, 3], vec![contact(0, 1, 3, 0)], 1, 4);
+        let valid = vec![
+            vec![integer(0); field.ring(0).width()],
+            vec![integer(0); field.ring(1).width()],
+        ];
+        assert!(validate_source_storage(&field, &valid).is_ok());
+        assert!(matches!(
+            validate_source_storage(&field, &valid[..1]),
+            Err(HnnError::Shape {
+                what: "source opening ring count",
+                expected: 2,
+                found: 1,
+            })
+        ));
+        let wrong_width = vec![
+            vec![integer(0); field.ring(0).width()],
+            vec![integer(0); field.ring(1).width() - 1],
+        ];
+        assert!(matches!(
+            validate_source_storage(&field, &wrong_width),
+            Err(HnnError::Shape {
+                what: "source opening ring width",
+                expected: 6,
+                found: 5,
+            })
+        ));
+        let leaked_support = vec![
+            vec![integer(0); field.ring(0).width()],
+            vec![integer(1); field.ring(1).width()],
+        ];
+        assert!(matches!(
+            validate_source_storage(&field, &leaked_support),
+            Err(HnnError::Unadmitted {
+                reason: "a source opening has support only on declared source rings",
+            })
+        ));
     }
 }

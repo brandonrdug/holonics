@@ -31,6 +31,7 @@ use holonics::hnn::moment::PopulationChart;
 use holonics::hnn::prediction::charted::ResponseTube;
 use holonics::hnn::propagation::{Operands, contact_exponent, junction_weights};
 use holonics::hnn::word::EndChange;
+use holonics::hnn::reference::passage::ResidentNavigatorOpen;
 use holonics::hnn::{Current, Field, HnnError, ReceivingPhases, SourceMoment, WordLattice};
 use holonics::ratio::Rat;
 use holonics::ratio::exponentiated::power_of_two as rat_power_of_two;
@@ -145,7 +146,7 @@ const WC_SHIFT_GAIN: usize = 17;
 const WC_SHIFT_GAIN_EXP: usize = 18;
 const WC_ZETA_EXP: usize = 19;
 
-const WS_STRIDE: usize = 10;
+const WS_STRIDE: usize = 16;
 const WQ_STRIDE: usize = 8;
 
 /// The word buffer's arrays, in the kernels' `WL_*` order.
@@ -444,7 +445,11 @@ impl WordPlan {
                 .sources
                 .iter()
                 .find(|source| source.ring == g)
-                .map(|source| open_exponent(source, population))
+                .map(|source| {
+                    let open = opens.iter().find(|open| open.ring == g)
+                        .ok_or_else(|| refused("the source ring has a normalized open"))?;
+                    open_exponent(source, population, open)
+                })
                 .transpose()?;
             let storage_exp = (lc + swc + lw).max(open_exp.unwrap_or(0));
             let anchor_exp = lw + swc.max(h_shift);
@@ -645,6 +650,7 @@ impl WordPlan {
         plan.resize(source_at + WS_STRIDE * loci.sources.len(), 0);
         let mut pair_entries: Vec<[i64; WQ_STRIDE]> = Vec::new();
         let mut pairs = Vec::new();
+        let mut navigator_words: Vec<(usize, Vec<i64>)> = Vec::new();
         let mut pair_weights = 0usize;
         for (s, source) in loci.sources.iter().enumerate() {
             let g = source.ring;
@@ -653,11 +659,11 @@ impl WordPlan {
             for c in 0..phases_g {
                 plan.extend(gather(field, g, &(&lift[g] - BigInt::from(c))));
             }
-            let open_exp = open_exponent(source, population)?;
             let open = opens
                 .get(s)
                 .filter(|open| open.ring == g && open.pairs.len() == source.pairs.len())
                 .ok_or_else(|| refused("the source's normalized open against its loci"))?;
+            let open_exp = open_exponent(source, population, open)?;
             let first_pair = pair_entries.len();
             for (o, pair) in source.pairs.iter().enumerate() {
                 let rank = pair.rank;
@@ -692,6 +698,49 @@ impl WordPlan {
             record[8] = first_pair as i64;
             record[9] = i64::try_from(open.marginal)
                 .map_err(|_| refused("a population chart numerator past the signed word"))?;
+            record[10] = -1;
+            if let Some(navigator) = open.navigator.as_ref() {
+                if navigator.ring != g {
+                    return Err(refused("the navigator coordinates are bound to their source ring"));
+                }
+                let carrier = source.navigator.as_ref().ok_or_else(|| {
+                    refused("a placed navigator coordinate vector has a published Eν carrier")
+                })?;
+                if navigator.coordinates.len() != carrier.matrix.columns {
+                    return Err(refused("the navigator coordinate count matches the published Eν width"));
+                }
+                let x_exp = crate::hnn::dyadic::common_exponent(
+                    &navigator.coordinates,
+                    "navigator coordinates off the exact dyadic chart (OffDyadic)",
+                )?;
+                let x_words = navigator
+                    .coordinates
+                    .iter()
+                    .map(|x| crate::hnn::dyadic::word(x, x_exp,
+                        "navigator coordinate past the signed word (PastWord)"))
+                    .collect::<Result<Vec<_>, _>>()?;
+                let matrix_x_exp = carrier.matrix.exponent.checked_add(x_exp)
+                    .ok_or_else(|| refused("the navigator product exponent fits u32 (PastWord)"))?;
+                record[10] = i64::try_from(carrier.offset)
+                    .map_err(|_| refused("the navigator carrier offset fits the plan word"))?;
+                record[11] = i64::from(carrier.matrix.exponent);
+                record[12] = i64::from(x_exp);
+                record[13] = -1; // Filled with the exact plan offset after all source rows are formed.
+                record[14] = i64::try_from(x_words.len())
+                    .map_err(|_| refused("the navigator dimension fits the plan word"))?;
+                record[15] = i64::from(open_exp.checked_sub(matrix_x_exp)
+                    .ok_or_else(|| refused("the navigator product fits the common source exponent"))?);
+                // The plan's `navigator_words` table binds the exact x used by this execution.
+                navigator_words.push((source_at + s * WS_STRIDE + 13, x_words));
+            } else if source.navigator.is_some() {
+                record[10] = -1;
+            }
+        }
+        for (offset_word, x_words) in navigator_words {
+            let x_at = plan.len();
+            plan[offset_word] = i64::try_from(x_at)
+                .map_err(|_| refused("the navigator coordinate placement fits the plan word"))?;
+            plan.extend_from_slice(&x_words);
         }
         let pair_at = plan.len();
         for entry in &pair_entries {
@@ -987,10 +1036,29 @@ fn pair_population_shift(
 fn open_exponent(
     source: &crate::hnn::publication::SourceLoci,
     population: u32,
+    open: &SourceOpen,
 ) -> Result<u32, HnnError> {
     let mut largest = source.port.matrix.exponent;
     for pair in &source.pairs {
         largest = largest.max(pair_product_exponent(pair)?);
+    }
+    if let Some(navigator) = open.navigator.as_ref() {
+        let carrier = source.navigator.as_ref().ok_or_else(|| {
+            refused("navigator coordinates require a placed independent source carrier")
+        })?;
+        if navigator.ring != source.ring
+            || navigator.coordinates.len() != carrier.matrix.columns
+        {
+            return Err(refused("navigator coordinates agree with the exact source publication"));
+        }
+        let x_exponent = crate::hnn::dyadic::common_exponent(
+            &navigator.coordinates,
+            "navigator coordinates off the exact dyadic chart (OffDyadic)",
+        )?;
+        largest = largest.max(
+            carrier.matrix.exponent.checked_add(x_exponent)
+                .ok_or_else(|| refused("the navigator product exponent fits u32 (PastWord)"))?,
+        );
     }
     largest
         .checked_add(population)
@@ -1007,6 +1075,7 @@ pub(crate) struct SourceOpen {
     pub(crate) ring: usize,
     pub(crate) marginal: u64,
     pub(crate) pairs: Vec<u64>,
+    pub(crate) navigator: Option<ResidentNavigatorOpen>,
 }
 
 impl SourceOpen {
@@ -1027,9 +1096,26 @@ impl SourceOpen {
                     ring,
                     marginal: chart.numerator(moment.population(ring)?),
                     pairs,
+                    navigator: None,
                 })
             })
             .collect()
+    }
+
+    /// The exact normalized source opens, plus the retained navigator coordinates for one source
+    /// publication. No carrier product is formed here; the device forms `Eν x` in its source ring.
+    pub(crate) fn of_with_navigator(
+        field: &Field,
+        moment: &SourceMoment,
+        navigator: Option<&ResidentNavigatorOpen>,
+    ) -> Result<Vec<Self>, HnnError> {
+        let mut opens = Self::of(field, moment)?;
+        if let Some(navigator) = navigator {
+            let open = opens.iter_mut().find(|open| open.ring == navigator.ring)
+                .ok_or_else(|| refused("navigator coordinates name a declared source ring"))?;
+            open.navigator = Some(navigator.clone());
+        }
+        Ok(opens)
     }
 }
 
