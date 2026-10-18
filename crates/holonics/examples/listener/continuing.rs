@@ -113,10 +113,11 @@ fn deliver(
             }
         };
         let cell_ns = started.elapsed().as_nanos();
+        let state_bits = resident.state_bits();
         let native = match result {
             Ok(native) => native,
             Err(error) => {
-                println!("observed_cell cell={next_cell} cell_ns={cell_ns} refusal={error}");
+                println!("observed_cell cell={next_cell} cell_ns={cell_ns} state_bits={state_bits} refusal={error}");
                 return Err(error.into());
             }
         };
@@ -146,7 +147,7 @@ fn deliver(
             })
             .collect();
         println!(
-            "observed_cell cell={} cell_ns={cell_ns} source_exponents={:?}→{:?} source_events_ring_levels_erased={events:?} pair_read_nonzero={nonzero:?}",
+            "observed_cell cell={} cell_ns={cell_ns} state_bits={state_bits} source_exponents={:?}→{:?} source_events_ring_levels_erased={events:?} pair_read_nonzero={nonzero:?}",
             native.cells,
             native.precision.source_exponent_before,
             native.precision.source_exponent_after
@@ -239,7 +240,11 @@ fn section(
         &input.source_cells(index)?,
         |class, native| receipt("source", class, native),
     )?;
-    let released = release_fork(port, resident, pairing, cap, keys)?;
+    let (released, stop) = release_fork(port, resident, pairing, cap, keys)?;
+    println!(
+        "observed_release section={index} classes={released:?} stop={stop} text={:?}",
+        shown(&sections::pieces_of(&released))
+    );
     deliver(
         port,
         resident,
@@ -248,7 +253,7 @@ fn section(
         &input.target_cells(index)?,
         |class, native| receipt("answer", class, native),
     )?;
-    Ok(released)
+    Ok((released, stop))
 }
 
 pub fn run(port: &Reference, args: &[String]) -> Result<()> {
@@ -278,17 +283,13 @@ pub fn run(port: &Reference, args: &[String]) -> Result<()> {
                     .push((native.cells, native.precision.source_exponent_after.clone()));
             },
         );
-        let (released, stop) = match section_result {
+        let (_released, _stop) = match section_result {
             Ok(released) => released,
             Err(error) => {
                 println!("observed_source_exponent_trajectory={source_trajectory:?}");
                 return Err(error);
             }
         };
-        println!(
-            "observed_release section={index} classes={released:?} stop={stop} text={:?}",
-            shown(&sections::pieces_of(&released))
-        );
         let (moment, _) = resident
             .continuing()
             .ok_or("continuing moment disappeared")?;
