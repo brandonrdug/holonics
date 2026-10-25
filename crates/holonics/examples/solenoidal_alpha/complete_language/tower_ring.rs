@@ -547,7 +547,7 @@ fn survey(p: &Passage) -> Result<(Scale, Coupling, Vec<Stream>)> {
             let mut state = p.tower.rest();
             let mut at = open;
             p.tower
-                .read_input_covectors(&mut state, &p.text[open..end], p.section, |cell| {
+                .read_input_transport(&mut state, &p.text[open..end], p.section, |cell| {
                     let i = at;
                     at += 1;
                     let m = &cell.moves[mv..mv + 4];
