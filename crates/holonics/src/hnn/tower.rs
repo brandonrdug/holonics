@@ -683,6 +683,16 @@ pub struct InputCovector<'a> {
     pub moves: &'a [i64],
 }
 
+/// The selective input reading used by consumers that need the input tension and the actual
+/// placement, but do not consume the per-mode tensions `G_h`.
+#[derive(Clone, Copy, Debug)]
+pub struct InputTransport<'a> {
+    pub class: usize,
+    pub carried: &'a [i64],
+    pub covector: &'a [i64],
+    pub moves: &'a [i64],
+}
+
 /// The carried state as one face: level by level, each mode's `(re, im)` released from the
 /// state's `2^(−24)` to the face's `2^(−16)`.
 pub fn carried_face(modes: &[Vec<(i64, i64)>]) -> Result<Vec<i64>> {
@@ -2551,14 +2561,14 @@ impl Tower {
         Ok(())
     }
 
-    /// [agent-inferred, October 24] **The input covectors**: the frozen tower reads `classes` from
-    /// the state in sections of `section` cells, as a learner's stream does (each section's last
-    /// coded class arrives first in the next), and each cell's [`InputCovector`] is handed to
-    /// `each`: the state the arriving class meets, and the covector the section's reverse
-    /// (`reverse_joined`, every face compared with the class that arrives) sends to its input. A
-    /// reading beside the code: the tower is not moved, and the receiver keeps only its moment sums,
-    /// never the cells.
-    pub fn read_input_covectors(&self, state: &mut TowerState, classes: &[usize], section: usize, mut each: impl FnMut(InputCovector) -> Result<()>) -> Result<()> {
+    fn read_input_readings(
+        &self,
+        state: &mut TowerState,
+        classes: &[usize],
+        section: usize,
+        retain_modes: bool,
+        mut each: impl FnMut(InputTransport, Option<&[i64]>) -> Result<()>,
+    ) -> Result<()> {
         if section == 0 {
             return refuse("a section of at least one cell");
         }
@@ -2570,10 +2580,12 @@ impl Tower {
             let opening = state.clone();
             let cells = self.forward(state, part, &reaches)?;
             let mut placed = Vec::new();
-            let (_, dx) = self.reverse_joined(&opening, &cells, part, None, None, Some(&mut placed))?;
+            let (_, dx) = self.reverse_joined(&opening, &cells, part, None, None, if retain_modes { Some(&mut placed) } else { None })?;
             let mut carried = carried_face(&opening.modes)?;
             for (i, (cell, covector)) in cells.iter().zip(&dx).enumerate() {
-                let modes: Vec<i64> = placed.iter().flat_map(|level| level[i].iter().flat_map(|&(re, im)| [re, im])).collect();
+                let modes: Option<Vec<i64>> = retain_modes.then(|| {
+                    placed.iter().flat_map(|level| level[i].iter().flat_map(|&(re, im)| [re, im])).collect()
+                });
                 let moves: Vec<i64> = cell
                     .levels
                     .iter()
@@ -2586,13 +2598,41 @@ impl Tower {
                         })
                     })
                     .collect();
-                each(InputCovector { class: part[i], carried: &carried, covector, modes: &modes, moves: &moves })?;
+                each(
+                    InputTransport { class: part[i], carried: &carried, covector, moves: &moves },
+                    modes.as_deref(),
+                )?;
                 let after: Vec<Vec<(i64, i64)>> = cell.levels.iter().map(|lc| lc.state.clone()).collect();
                 carried = carried_face(&after)?;
             }
             start += part.len() - 1;
         }
         Ok(())
+    }
+
+    /// [agent-inferred, October 24] **The input covectors**: the frozen tower reads `classes` from
+    /// the state in sections of `section` cells, as a learner's stream does (each section's last
+    /// coded class arrives first in the next), and each cell's [`InputCovector`] is handed to
+    /// `each`: the state the arriving class meets, and the covector the section's reverse
+    /// (`reverse_joined`, every face compared with the class that arrives) sends to its input. A
+    /// reading beside the code: the tower is not moved, and the receiver keeps only its moment sums,
+    /// never the cells.
+    pub fn read_input_covectors(&self, state: &mut TowerState, classes: &[usize], section: usize, mut each: impl FnMut(InputCovector) -> Result<()>) -> Result<()> {
+        self.read_input_readings(state, classes, section, true, |reading, modes| {
+            each(InputCovector {
+                class: reading.class,
+                carried: reading.carried,
+                covector: reading.covector,
+                modes: modes.expect("full input-covector reading retains mode tensions"),
+                moves: reading.moves,
+            })
+        })
+    }
+
+    /// Read the same section transport as [`Tower::read_input_covectors`] without retaining or
+    /// copying its per-mode `G_h` output. The reverse pass and its rounded recurrence are shared.
+    pub fn read_input_transport(&self, state: &mut TowerState, classes: &[usize], section: usize, mut each: impl FnMut(InputTransport) -> Result<()>) -> Result<()> {
+        self.read_input_readings(state, classes, section, false, |reading, _| each(reading))
     }
 
     /// [definition; agent-inferred with the mathematics thread, October 24] **Where the pair
