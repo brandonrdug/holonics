@@ -188,6 +188,8 @@ use crate::hnn::keyed_modes::{dyadic_turn, ln2_face, log2_face, release, Exponen
 use num_bigint::BigUint;
 use rayon::prelude::*;
 
+pub mod continuing;
+pub mod growth;
 pub mod duplex;
 pub mod realization;
 

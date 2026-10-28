@@ -1,0 +1,19 @@
+{
+  "source_workspace": "/home/b/Workspaces/holonic-inference",
+  "original_file_sha256": {
+    "src/gguf.rs": "281462b500fd54b2fc35c4958358ab30f4c8c81f60110ff92d454741fdc7823e",
+    "src/numeric.rs": "af94105d91f775da3b3ad921150d8fa3fda598157077025edd8a08f76871be0c",
+    "src/weights.rs": "e712715c256d0a378140dda63ee3048e1b286088de1524feaf251fb920654c09",
+    "src/main.rs": "762b88f8e77213edc58be7a6d53ec1088da3c55829171b02cf169afad135a97d"
+  },
+  "scope": "Additive Q4_K/Q5_K/Q6_K and F16 intake and grouped native contraction. No GPU K-block implementation or complete Soulkiller return is claimed.",
+  "soulkiller_recovery": {
+    "revision": "13f8c734",
+    "guide": "docs/SOULKILLER.md",
+    "realization": "crates/holonics-cuda/src/holonic_intelligence/operative_atlas.rs",
+    "identification": "crates/holonics-cuda/src/holonic_intelligence/operative_identification.rs",
+    "native_return": "crates/holonics-cuda/src/holonic_intelligence/operative_condensation.rs",
+    "boundary": "crates/holonics-cuda/src/soulkiller/boundary.rs"
+  },
+  "user_direction": "Open weights are inherited material for native equation extraction. Do not use Ollama or replace this with an external model-service wrapper."
+}
