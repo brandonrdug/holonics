@@ -1,0 +1,25 @@
+{
+  "prior_case": "pair_eps_0.2",
+  "actual_changed_epsilon": 0.16,
+  "selected_probe": "pulse_and_release_0.35",
+  "logdet_gain_over_impulse": 6.61407468883171,
+  "all_protocol_efforts": [
+    4.0,
+    3.9999999999999987
+  ],
+  "frozen_model_nrmse": 0.12089086975655328,
+  "impulse": {
+    "median_nrmse": 0.3898468195569549,
+    "resolved": 0,
+    "trials": 32,
+    "two_mode_count": 11
+  },
+  "selected": {
+    "median_nrmse": 0.029209527927069698,
+    "resolved": 13,
+    "trials": 32,
+    "two_mode_count": 32
+  },
+  "paired_selected_wins": 32
+}
+finished elapsed_seconds=1.418

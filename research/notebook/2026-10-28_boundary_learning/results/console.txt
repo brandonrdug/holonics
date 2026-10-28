@@ -1,0 +1,39 @@
+pair_eps_0.2: order=2 forecast=0.00067158 endpoint=0.00012808 gap_error=0.0042096 elapsed_ms=105
+pair_eps_0.4: order=2 forecast=0.00024318 endpoint=0.0001691 gap_error=0.00086627 elapsed_ms=103
+pair_eps_0.8: order=2 forecast=0.0002106 endpoint=0.00011929 gap_error=0.00078112 elapsed_ms=90
+pair_eps_1.6: order=2 forecast=0.0001292 endpoint=9.2039e-05 gap_error=8.6188e-05 elapsed_ms=91
+chambers_40_bridge_0.015: order=4 forecast=0.0029698 endpoint=0.00035284 gap_error=0.0080016 elapsed_ms=98
+chambers_40_bridge_0.04: order=4 forecast=0.0012195 endpoint=0.00012132 gap_error=0.0031541 elapsed_ms=94
+chambers_40_bridge_0.1: order=4 forecast=0.0022719 endpoint=0.00024435 gap_error=0.007037 elapsed_ms=94
+chambers_40_bridge_0.3: order=4 forecast=0.00080607 endpoint=0.00042398 gap_error=0.0032655 elapsed_ms=96
+chambers_41_bridge_0.015: order=3 forecast=0.00093507 endpoint=0.00044584 gap_error=0.0023506 elapsed_ms=95
+chambers_41_bridge_0.04: order=3 forecast=0.0017852 endpoint=0.00015516 gap_error=0.0045199 elapsed_ms=93
+chambers_41_bridge_0.1: order=4 forecast=0.0011689 endpoint=7.9219e-05 gap_error=0.0040386 elapsed_ms=96
+chambers_41_bridge_0.3: order=4 forecast=0.00063661 endpoint=0.00012577 gap_error=0.0027916 elapsed_ms=94
+chambers_42_bridge_0.015: order=3 forecast=0.0030975 endpoint=0.00033933 gap_error=0.0076372 elapsed_ms=92
+chambers_42_bridge_0.04: order=4 forecast=0.0023134 endpoint=0.00020337 gap_error=0.0058139 elapsed_ms=93
+chambers_42_bridge_0.1: order=4 forecast=0.0013534 endpoint=0.00016064 gap_error=0.0045253 elapsed_ms=94
+chambers_42_bridge_0.3: order=4 forecast=0.00032139 endpoint=0.00048689 gap_error=0.00055101 elapsed_ms=95
+{
+  "summary": {
+    "same_face_max_forecast_nrmse": 0.0009491782389134429,
+    "hidden_bridge_max_forecast_nrmse": 0.004011202151330079,
+    "max_endpoint_error": 0.00048689412852698233,
+    "same_face_max_rate_error": 0.004209574323087439,
+    "median_dynamic_nrmse": 0.0010503183934014,
+    "median_one_mode_dc_nrmse": 0.13158721570557572,
+    "median_one_mode_hankel_nrmse": 0.2678379848716068,
+    "median_static_nrmse": 3.0585578842586827,
+    "changed_medium_frozen_nrmse": 0.40793042824563597,
+    "changed_medium_renewed_nrmse": 0.001540483171748304,
+    "elapsed_seconds_before_plotting": 1.6429547269981413
+  },
+  "criteria": {
+    "same_face_forecasts_below_2_percent": true,
+    "hidden_bridge_forecasts_below_5_percent": true,
+    "all_endpoint_errors_below_3_percent": true,
+    "same_face_rate_errors_below_10_percent": true,
+    "new_probes_improve_changed_medium": true
+  }
+}
+finished elapsed_seconds=3.272

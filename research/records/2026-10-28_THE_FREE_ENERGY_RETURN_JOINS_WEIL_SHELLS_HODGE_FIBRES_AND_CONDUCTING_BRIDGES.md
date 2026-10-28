@@ -549,3 +549,25 @@ The new research results in this record are the consuming joins and the explicit
 variations. The classical linear-algebra, spectral, control and forest identities keep their stated
 hypotheses. The record contains no learning run and no claim that the unbuilt kinetic or
 contact-selected-grain consumers already execute.
+
+
+## Independent numerical instantiation, later October 28
+
+At Brandon's explicit instruction to work outside the repository's usual operator constraints,
+the [boundary-learning laboratory](../notebook/2026-10-28_boundary_learning/README.md) now executes
+an independent numerical instance of the response/clock and information-volume route. It uses
+classical floating-point identification and experimental design, with an executable learned model.
+
+From noisy boundary returns alone, the learner identifies two modes in the identical-static-face
+family and three or four resolved modes in sixteen-cell networks. Across sixteen media, the worst
+new-drive prediction NRMSE is 0.4011%. Its delayed-action controller correctly classifies all 64
+finite-effort requests (54 attainable, 10 not); the largest error against the attainable endpoint
+is 0.2344%, with actuation ending halfway through every passage.
+
+The determinant now selects an actual next observation. A learned prior chooses a pulse plus a
+held drive and release by local parameter-information log determinant. After the hidden material
+changes, at the same probing effort and 5% sensor noise, it beats the impulse in all 32 paired
+trials: median new-drive NRMSE 2.9210% against 38.9847%. Fine slow-rate recovery remains partial
+(13/32 meet both the 5% prediction and 10% rate criteria). The source, all cases, failures,
+figures, analytic derivation and saved models are in the laboratory. This is a measured linear
+response-and-action loop; it does not implement the conjectural target closures above.

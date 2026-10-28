@@ -1,0 +1,18 @@
+{
+  "impulse": {
+    "median_nrmse": 0.15493922950016203,
+    "resolved": 0,
+    "trials": 24,
+    "two_modes_selected": 15,
+    "effort": 4.0
+  },
+  "sustained": {
+    "median_nrmse": 0.04000605504819758,
+    "resolved": 8,
+    "trials": 24,
+    "two_modes_selected": 24,
+    "effort": 4.0
+  },
+  "paired_sustained_wins": 24
+}
+finished elapsed_seconds=1.795

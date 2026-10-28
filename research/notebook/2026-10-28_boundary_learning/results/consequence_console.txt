@@ -1,0 +1,50 @@
+{
+  "control_cases": 64,
+  "true_reachable": 54,
+  "true_unreachable": 10,
+  "dynamic_feasibility_correct": 64,
+  "one_mode_feasibility_correct": 61,
+  "maximum_effort": 1.0000000000000004,
+  "max_dynamic_normalized_endpoint_error": 0.002343957191328766,
+  "median_dynamic_normalized_endpoint_error": 0.00042429157694499897,
+  "median_one_mode_normalized_endpoint_error": 0.053109486823929644,
+  "min_dynamic_fraction_of_optimal_effort_return": 0.9999987614947603,
+  "all_controls_unforced_after_release": true
+}
+frontier median errors and resolution:
+noise=1e-05 duration=4 resolved=1.000 median_error=0.009892988758710631
+noise=1e-05 duration=8 resolved=1.000 median_error=0.0009009401753393323
+noise=1e-05 duration=16 resolved=1.000 median_error=0.0003972854704233609
+noise=1e-05 duration=32 resolved=1.000 median_error=6.262493547892589e-05
+noise=1e-05 duration=64 resolved=1.000 median_error=4.4695833177519224e-05
+noise=1e-05 duration=128 resolved=1.000 median_error=4.271881036877742e-05
+noise=1e-05 duration=256 resolved=1.000 median_error=3.0165580502851795e-05
+noise=1e-04 duration=4 resolved=0.167 median_error=0.06283225324328418
+noise=1e-04 duration=8 resolved=1.000 median_error=0.007227893038013314
+noise=1e-04 duration=16 resolved=1.000 median_error=0.002063323132071663
+noise=1e-04 duration=32 resolved=1.000 median_error=0.0008625304786473746
+noise=1e-04 duration=64 resolved=1.000 median_error=0.00029153593281823085
+noise=1e-04 duration=128 resolved=1.000 median_error=0.0002903585113278463
+noise=1e-04 duration=256 resolved=1.000 median_error=0.0002525393618133503
+noise=1e-03 duration=4 resolved=0.000 median_error=0.4244284362501486
+noise=1e-03 duration=8 resolved=0.167 median_error=0.10467222820587542
+noise=1e-03 duration=16 resolved=0.583 median_error=0.02262451956019896
+noise=1e-03 duration=32 resolved=1.000 median_error=0.009294603528893806
+noise=1e-03 duration=64 resolved=1.000 median_error=0.004709207461797638
+noise=1e-03 duration=128 resolved=1.000 median_error=0.002696838188733568
+noise=1e-03 duration=256 resolved=1.000 median_error=0.002104265557557318
+noise=1e-02 duration=4 resolved=0.000 median_error=0.4108977839951209
+noise=1e-02 duration=8 resolved=0.083 median_error=0.34106784595089096
+noise=1e-02 duration=16 resolved=0.000 median_error=0.20837993232371363
+noise=1e-02 duration=32 resolved=0.500 median_error=0.04176192883008615
+noise=1e-02 duration=64 resolved=0.333 median_error=0.03189602506037116
+noise=1e-02 duration=128 resolved=0.667 median_error=0.03256395746499781
+noise=1e-02 duration=256 resolved=0.750 median_error=0.016931332424300265
+noise=5e-02 duration=4 resolved=0.000 median_error=0.42458233538473733
+noise=5e-02 duration=8 resolved=0.000 median_error=0.4253782795257409
+noise=5e-02 duration=16 resolved=0.000 median_error=0.4168666080879614
+noise=5e-02 duration=32 resolved=0.000 median_error=0.419660827425141
+noise=5e-02 duration=64 resolved=0.000 median_error=0.40537553318944286
+noise=5e-02 duration=128 resolved=0.000 median_error=0.40474912395215834
+noise=5e-02 duration=256 resolved=0.000 median_error=0.40976823239941923
+finished elapsed_seconds=4.104

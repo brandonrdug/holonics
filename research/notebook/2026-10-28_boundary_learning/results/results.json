@@ -1,0 +1,3333 @@
+{
+  "configuration": {
+    "dt": 0.5,
+    "observations_per_probe": 1024,
+    "probe_repetitions": 8,
+    "test_steps": 2048,
+    "hankel_size": 96,
+    "maximum_order": 12,
+    "noise_fraction": 0.0005,
+    "seed": 20261028
+  },
+  "summary": {
+    "same_face_max_forecast_nrmse": 0.0009491782389134429,
+    "hidden_bridge_max_forecast_nrmse": 0.004011202151330079,
+    "max_endpoint_error": 0.00048689412852698233,
+    "same_face_max_rate_error": 0.004209574323087439,
+    "median_dynamic_nrmse": 0.0010503183934014,
+    "median_one_mode_dc_nrmse": 0.13158721570557572,
+    "median_one_mode_hankel_nrmse": 0.2678379848716068,
+    "median_static_nrmse": 3.0585578842586827,
+    "changed_medium_frozen_nrmse": 0.40793042824563597,
+    "changed_medium_renewed_nrmse": 0.001540483171748304,
+    "elapsed_seconds_before_plotting": 1.6429547269981413
+  },
+  "criteria": {
+    "same_face_forecasts_below_2_percent": true,
+    "hidden_bridge_forecasts_below_5_percent": true,
+    "all_endpoint_errors_below_3_percent": true,
+    "same_face_rate_errors_below_10_percent": true,
+    "new_probes_improve_changed_medium": true
+  },
+  "cases": [
+    {
+      "name": "pair_eps_0.2",
+      "family": "same_static_face",
+      "parameter": 0.2,
+      "cells": 2,
+      "exact_dc": 0.9999999999999946,
+      "learned_dc": 1.0011166102934184,
+      "true_slow_rate": 0.019800019996001002,
+      "learned_slow_rate": 0.01971667034022922,
+      "relative_slow_rate_error": 0.004209574323087439,
+      "selection": {
+        "selected_order": 2,
+        "validation_mse": 6.095721197502933e-09,
+        "validation_noise_variance": 6.045938324403163e-09,
+        "hankel_eigenvalues": [
+          0.3824078153499476,
+          0.19471154465206175,
+          0.0015878596329496502,
+          0.0015202604499521151,
+          0.0013870411934160404,
+          0.0013121374206719904,
+          0.0012751958480611888,
+          0.001238292703106108,
+          0.0011688675654831333,
+          0.001122633844317843,
+          0.0010858837213266396,
+          0.0010127813234321495
+        ],
+        "candidates": [
+          {
+            "order": 1,
+            "mse": 1.7558335542293153e-06
+          },
+          {
+            "order": 2,
+            "mse": 6.095721197502933e-09
+          }
+        ]
+      },
+      "forecast_nrmse": {
+        "random_blocks": {
+          "dynamic": 0.0005355906281002815,
+          "one_mode_exact_dc": 0.7470718135945194,
+          "one_mode_hankel": 0.2344464939571354,
+          "static_exact_dc": 0.9331212803579553
+        },
+        "new_pulses": {
+          "dynamic": 0.0009491782389134429,
+          "one_mode_exact_dc": 0.3296102021219883,
+          "one_mode_hankel": 0.40292671759639587,
+          "static_exact_dc": 0.5195070035482426
+        },
+        "chirp": {
+          "dynamic": 0.0005299602971571078,
+          "one_mode_exact_dc": 0.7522825194168145,
+          "one_mode_hankel": 0.23341398222368093,
+          "static_exact_dc": 0.9021942885359647
+        }
+      },
+      "controls": {
+        "2.0": {
+          "dynamic": {
+            "time": 2.0,
+            "endpoint": 1.000122916202748,
+            "relative_endpoint_error": 0.00012291620274806903,
+            "effort": 4.282490229270414,
+            "oracle_minimum_effort": 4.2814376418094,
+            "effort_ratio": 1.0002458490696526
+          },
+          "one_mode_exact_dc": {
+            "time": 2.0,
+            "endpoint": 5.810350791236848,
+            "relative_endpoint_error": 4.810350791236848,
+            "effort": 257.4172979123211,
+            "oracle_minimum_effort": 4.2814376418094,
+            "effort_ratio": 60.124032964668544
+          },
+          "one_mode_hankel": {
+            "time": 2.0,
+            "endpoint": 1.0213418044520184,
+            "relative_endpoint_error": 0.021341804452018387,
+            "effort": 4.4897685690361,
+            "oracle_minimum_effort": 4.2814376418094,
+            "effort_ratio": 1.0486591058088275
+          }
+        },
+        "8.0": {
+          "dynamic": {
+            "time": 8.0,
+            "endpoint": 1.0001262214811912,
+            "relative_endpoint_error": 0.00012622148119123544,
+            "effort": 4.269031502945352,
+            "oracle_minimum_effort": 4.267953996224161,
+            "effort_ratio": 1.0002524644647397
+          },
+          "one_mode_exact_dc": {
+            "time": 8.0,
+            "endpoint": 2.073025678190948,
+            "relative_endpoint_error": 1.0730256781909482,
+            "effort": 83.09295728942674,
+            "oracle_minimum_effort": 4.267953996224161,
+            "effort_ratio": 19.469037708217726
+          },
+          "one_mode_hankel": {
+            "time": 8.0,
+            "endpoint": 1.0214070694920299,
+            "relative_endpoint_error": 0.021407069492029862,
+            "effort": 4.4832597045413,
+            "oracle_minimum_effort": 4.267953996224161,
+            "effort_ratio": 1.0504470546092153
+          }
+        },
+        "32.0": {
+          "dynamic": {
+            "time": 32.0,
+            "endpoint": 1.0001280796386807,
+            "relative_endpoint_error": 0.00012807963868066707,
+            "effort": 4.248185105705907,
+            "oracle_minimum_effort": 4.247097069568183,
+            "effort_ratio": 1.0002561834871917
+          },
+          "one_mode_exact_dc": {
+            "time": 32.0,
+            "endpoint": 1.293120168503366,
+            "relative_endpoint_error": 0.293120168503366,
+            "effort": 45.75693312950071,
+            "oracle_minimum_effort": 4.247097069568183,
+            "effort_ratio": 10.77369609876917
+          },
+          "one_mode_hankel": {
+            "time": 32.0,
+            "endpoint": 1.021407112519349,
+            "relative_endpoint_error": 0.021407112519348903,
+            "effort": 4.483259704521498,
+            "oracle_minimum_effort": 4.247097069568183,
+            "effort_ratio": 1.0556056598389278
+          }
+        },
+        "128.0": {
+          "dynamic": {
+            "time": 128.0,
+            "endpoint": 1.0001199294266114,
+            "relative_endpoint_error": 0.00011992942661143147,
+            "effort": 4.235363259420228,
+            "oracle_minimum_effort": 4.234347389565747,
+            "effort_ratio": 1.000239911788292
+          },
+          "one_mode_exact_dc": {
+            "time": 128.0,
+            "endpoint": 1.2626631388604765,
+            "relative_endpoint_error": 0.26266313886047654,
+            "effort": 43.36651294525282,
+            "oracle_minimum_effort": 4.234347389565747,
+            "effort_ratio": 10.241604893381282
+          },
+          "one_mode_hankel": {
+            "time": 128.0,
+            "endpoint": 1.021407112519349,
+            "relative_endpoint_error": 0.021407112519348903,
+            "effort": 4.483259704521498,
+            "oracle_minimum_effort": 4.234347389565747,
+            "effort_ratio": 1.0587841034415644
+          }
+        }
+      },
+      "learned_A": [
+        [
+          0.44173332015421396,
+          -0.20615584650843638
+        ],
+        [
+          -0.20615584650843638,
+          0.9126995204613146
+        ]
+      ],
+      "learned_b": [
+        -0.5473633156941163,
+        -0.13009776910022372
+      ],
+      "learned_c": [
+        -0.5473633156941163,
+        -0.13009776910022372
+      ]
+    },
+    {
+      "name": "pair_eps_0.4",
+      "family": "same_static_face",
+      "parameter": 0.4,
+      "cells": 2,
+      "exact_dc": 1.0000000000000004,
+      "learned_dc": 1.000349733854335,
+      "true_slow_rate": 0.07680510368124382,
+      "learned_slow_rate": 0.0767385696776227,
+      "relative_slow_rate_error": 0.0008662706048448987,
+      "selection": {
+        "selected_order": 2,
+        "validation_mse": 5.885036476708307e-09,
+        "validation_noise_variance": 6.231683343205209e-09,
+        "hankel_eigenvalues": [
+          0.42984421092777403,
+          0.1853229249723415,
+          0.0014332200255950578,
+          0.0014089390668737714,
+          0.0013420751373778227,
+          0.0013344442614092239,
+          0.0012690935471135582,
+          0.0012217851905752316,
+          0.001180115662512666,
+          0.001155892786378198,
+          0.0011206860589997082,
+          0.0010641103428657118
+        ],
+        "candidates": [
+          {
+            "order": 1,
+            "mse": 7.674530728105723e-06
+          },
+          {
+            "order": 2,
+            "mse": 5.885036476708307e-09
+          },
+          {
+            "order": 3,
+            "mse": 5.886815296060923e-09
+          },
+          {
+            "order": 4,
+            "mse": 5.885120015020357e-09
+          },
+          {
+            "order": 5,
+            "mse": 5.883443848396288e-09
+          },
+          {
+            "order": 6,
+            "mse": 5.896632120908828e-09
+          },
+          {
+            "order": 7,
+            "mse": 5.89146784953735e-09
+          },
+          {
+            "order": 8,
+            "mse": 5.903058581381116e-09
+          }
+        ]
+      },
+      "forecast_nrmse": {
+        "random_blocks": {
+          "dynamic": 0.00022794615199866214,
+          "one_mode_exact_dc": 0.3106434047421441,
+          "one_mode_hankel": 0.3204754589090796,
+          "static_exact_dc": 0.6054910890029153
+        },
+        "new_pulses": {
+          "dynamic": 0.00031093235643006367,
+          "one_mode_exact_dc": 0.11718769057043389,
+          "one_mode_hankel": 0.35158956300897015,
+          "static_exact_dc": 0.27857117625981354
+        },
+        "chirp": {
+          "dynamic": 0.00019066215621411307,
+          "one_mode_exact_dc": 0.3242017411119077,
+          "one_mode_hankel": 0.31250851994345985,
+          "static_exact_dc": 0.6247417416595746
+        }
+      },
+      "controls": {
+        "2.0": {
+          "dynamic": {
+            "time": 2.0,
+            "endpoint": 1.0001691006715063,
+            "relative_endpoint_error": 0.00016910067150632813,
+            "effort": 4.139777711477606,
+            "oracle_minimum_effort": 4.138377472221894,
+            "effort_ratio": 1.0003383546486786
+          },
+          "one_mode_exact_dc": {
+            "time": 2.0,
+            "endpoint": 2.043242408492453,
+            "relative_endpoint_error": 1.043242408492453,
+            "effort": 26.107631970363602,
+            "oracle_minimum_effort": 4.138377472221894,
+            "effort_ratio": 6.308663756654954
+          },
+          "one_mode_hankel": {
+            "time": 2.0,
+            "endpoint": 1.0340298962797376,
+            "relative_endpoint_error": 0.034029896279737626,
+            "effort": 4.604070958645261,
+            "oracle_minimum_effort": 4.138377472221894,
+            "effort_ratio": 1.1125304517408696
+          }
+        },
+        "8.0": {
+          "dynamic": {
+            "time": 8.0,
+            "endpoint": 1.0001628950678552,
+            "relative_endpoint_error": 0.00016289506785516217,
+            "effort": 4.0477141985527165,
+            "oracle_minimum_effort": 4.046395310629479,
+            "effort_ratio": 1.000325941442195
+          },
+          "one_mode_exact_dc": {
+            "time": 8.0,
+            "endpoint": 1.2392395959795541,
+            "relative_endpoint_error": 0.23923959597955413,
+            "effort": 13.427344997483228,
+            "oracle_minimum_effort": 4.046395310629479,
+            "effort_ratio": 3.3183473108054784
+          },
+          "one_mode_hankel": {
+            "time": 8.0,
+            "endpoint": 1.0336232632238702,
+            "relative_endpoint_error": 0.033623263223870214,
+            "effort": 4.547658665436192,
+            "oracle_minimum_effort": 4.046395310629479,
+            "effort_ratio": 1.1238789876732864
+          }
+        },
+        "32.0": {
+          "dynamic": {
+            "time": 32.0,
+            "endpoint": 1.0001542639804042,
+            "relative_endpoint_error": 0.0001542639804041901,
+            "effort": 3.9960183667994844,
+            "oracle_minimum_effort": 3.9947852475800922,
+            "effort_ratio": 1.0003086822301999
+          },
+          "one_mode_exact_dc": {
+            "time": 32.0,
+            "endpoint": 1.1970930672553184,
+            "relative_endpoint_error": 0.1970930672553184,
+            "effort": 12.41029604040354,
+            "oracle_minimum_effort": 3.9947852475800922,
+            "effort_ratio": 3.1066240789592596
+          },
+          "one_mode_hankel": {
+            "time": 32.0,
+            "endpoint": 1.0336323860457612,
+            "relative_endpoint_error": 0.03363238604576124,
+            "effort": 4.547658562937575,
+            "oracle_minimum_effort": 3.9947852475800922,
+            "effort_ratio": 1.138398757653467
+          }
+        },
+        "128.0": {
+          "dynamic": {
+            "time": 128.0,
+            "endpoint": 1.0001535058593025,
+            "relative_endpoint_error": 0.00015350585930251626,
+            "effort": 3.9947028898437287,
+            "oracle_minimum_effort": 3.9934762236616597,
+            "effort_ratio": 1.0003071675185646
+          },
+          "one_mode_exact_dc": {
+            "time": 128.0,
+            "endpoint": 1.1972249243736273,
+            "relative_endpoint_error": 0.19722492437362726,
+            "effort": 12.409886885551794,
+            "oracle_minimum_effort": 3.9934762236616597,
+            "effort_ratio": 3.1075399452793135
+          },
+          "one_mode_hankel": {
+            "time": 128.0,
+            "endpoint": 1.0336323860457612,
+            "relative_endpoint_error": 0.03363238604576124,
+            "effort": 4.547658562937575,
+            "oracle_minimum_effort": 3.9934762236616597,
+            "effort_ratio": 1.1387719140513073
+          }
+        }
+      },
+      "learned_A": [
+        [
+          0.5768050670937749,
+          -0.2935909022954583
+        ],
+        [
+          -0.2935909022954583,
+          0.738793554102989
+        ]
+      ],
+      "learned_b": [
+        -0.5204453767528678,
+        -0.21708700031371017
+      ],
+      "learned_c": [
+        -0.5204453767528678,
+        -0.21708700031371017
+      ]
+    },
+    {
+      "name": "pair_eps_0.8",
+      "family": "same_static_face",
+      "parameter": 0.8,
+      "cells": 2,
+      "exact_dc": 0.9999999999999981,
+      "learned_dc": 1.000049540586515,
+      "true_slow_rate": 0.27004762012746514,
+      "learned_slow_rate": 0.27025856013218474,
+      "relative_slow_rate_error": 0.0007811215096804602,
+      "selection": {
+        "selected_order": 2,
+        "validation_mse": 6.435281033413722e-09,
+        "validation_noise_variance": 6.646957848291703e-09,
+        "hankel_eigenvalues": [
+          0.5040396393250282,
+          0.11034433877580824,
+          0.0014244596153275186,
+          0.0013934183309069921,
+          0.001293712739660494,
+          0.0012602886253435437,
+          0.0011616007843582438,
+          0.0011443652001267544,
+          0.0011009499313249169,
+          0.001046755234113551,
+          0.0010106106669526976,
+          0.00099955100103153
+        ],
+        "candidates": [
+          {
+            "order": 1,
+            "mse": 7.285357368190479e-06
+          },
+          {
+            "order": 2,
+            "mse": 6.435281033413722e-09
+          }
+        ]
+      },
+      "forecast_nrmse": {
+        "random_blocks": {
+          "dynamic": 0.0002541945416834836,
+          "one_mode_exact_dc": 0.0880266040964301,
+          "one_mode_hankel": 0.1940827274330883,
+          "static_exact_dc": 0.39686289368775374
+        },
+        "new_pulses": {
+          "dynamic": 0.00012095270945321859,
+          "one_mode_exact_dc": 0.03548964319354462,
+          "one_mode_hankel": 0.1935290170676674,
+          "static_exact_dc": 0.16629411628434806
+        },
+        "chirp": {
+          "dynamic": 0.00025665051228177606,
+          "one_mode_exact_dc": 0.0593977883714871,
+          "one_mode_hankel": 0.1948163922294721,
+          "static_exact_dc": 0.3303899552024689
+        }
+      },
+      "controls": {
+        "2.0": {
+          "dynamic": {
+            "time": 2.0,
+            "endpoint": 0.9998807061522619,
+            "relative_endpoint_error": 0.00011929384773812224,
+            "effort": 3.643956072264671,
+            "oracle_minimum_effort": 3.644825095604891,
+            "effort_ratio": 0.9997615733766573
+          },
+          "one_mode_exact_dc": {
+            "time": 2.0,
+            "endpoint": 1.1797569400490528,
+            "relative_endpoint_error": 0.17975694004905285,
+            "effort": 5.853230727097822,
+            "oracle_minimum_effort": 3.644825095604891,
+            "effort_ratio": 1.6059016752699422
+          },
+          "one_mode_hankel": {
+            "time": 2.0,
+            "endpoint": 0.9942388580654369,
+            "relative_endpoint_error": 0.005761141934563119,
+            "effort": 3.7242540193595897,
+            "oracle_minimum_effort": 3.644825095604891,
+            "effort_ratio": 1.021792245628049
+          }
+        },
+        "8.0": {
+          "dynamic": {
+            "time": 8.0,
+            "endpoint": 0.9998844331632513,
+            "relative_endpoint_error": 0.00011556683674873724,
+            "effort": 3.4046984330426233,
+            "oracle_minimum_effort": 3.4054850141935935,
+            "effort_ratio": 0.9997690252202868
+          },
+          "one_mode_exact_dc": {
+            "time": 8.0,
+            "endpoint": 1.0904264911896737,
+            "relative_endpoint_error": 0.09042649118967372,
+            "effort": 4.772752319568416,
+            "oracle_minimum_effort": 3.4054850141935935,
+            "effort_ratio": 1.401489743656554
+          },
+          "one_mode_hankel": {
+            "time": 8.0,
+            "endpoint": 1.0040607617733142,
+            "relative_endpoint_error": 0.004060761773314159,
+            "effort": 3.6070846273908668,
+            "oracle_minimum_effort": 3.4054850141935935,
+            "effort_ratio": 1.0591985025207964
+          }
+        },
+        "32.0": {
+          "dynamic": {
+            "time": 32.0,
+            "endpoint": 0.9998881896116267,
+            "relative_endpoint_error": 0.00011181038837326795,
+            "effort": 3.395905152939311,
+            "oracle_minimum_effort": 3.3966641622444524,
+            "effort_ratio": 0.9997765427287224
+          },
+          "one_mode_exact_dc": {
+            "time": 32.0,
+            "endpoint": 1.0911600057217483,
+            "relative_endpoint_error": 0.09116000572174832,
+            "effort": 4.767093509688118,
+            "oracle_minimum_effort": 3.3966641622444524,
+            "effort_ratio": 1.4034633045788405
+          },
+          "one_mode_hankel": {
+            "time": 32.0,
+            "endpoint": 1.004104153672801,
+            "relative_endpoint_error": 0.004104153672801036,
+            "effort": 3.607081093051436,
+            "oracle_minimum_effort": 3.3966641622444524,
+            "effort_ratio": 1.061948111663752
+          }
+        },
+        "128.0": {
+          "dynamic": {
+            "time": 128.0,
+            "endpoint": 0.9998881896508309,
+            "relative_endpoint_error": 0.00011181034916907251,
+            "effort": 3.3959051325603373,
+            "oracle_minimum_effort": 3.396664141593697,
+            "effort_ratio": 0.9997765428073782
+          },
+          "one_mode_exact_dc": {
+            "time": 128.0,
+            "endpoint": 1.0911600058463367,
+            "relative_endpoint_error": 0.09116000584633666,
+            "effort": 4.767093509678699,
+            "oracle_minimum_effort": 3.396664141593697,
+            "effort_ratio": 1.4034633131087266
+          },
+          "one_mode_hankel": {
+            "time": 128.0,
+            "endpoint": 1.004104153672801,
+            "relative_endpoint_error": 0.004104153672801036,
+            "effort": 3.607081093051436,
+            "oracle_minimum_effort": 3.396664141593697,
+            "effort_ratio": 1.0619481181200954
+          }
+        }
+      },
+      "learned_A": [
+        [
+          0.6489683212161566,
+          -0.2775030578036096
+        ],
+        [
+          -0.2775030578036096,
+          0.5307887586592948
+        ]
+      ],
+      "learned_b": [
+        -0.5322224384556675,
+        -0.2010908392900932
+      ],
+      "learned_c": [
+        -0.5322224384556675,
+        -0.2010908392900932
+      ]
+    },
+    {
+      "name": "pair_eps_1.6",
+      "family": "same_static_face",
+      "parameter": 1.6,
+      "cells": 2,
+      "exact_dc": 1.0000000000000007,
+      "learned_dc": 1.000129203555859,
+      "true_slow_rate": 0.6556847596602439,
+      "learned_slow_rate": 0.6557412720855799,
+      "relative_slow_rate_error": 8.618840762020241e-05,
+      "selection": {
+        "selected_order": 2,
+        "validation_mse": 6.997272942571679e-09,
+        "validation_noise_variance": 7.1486743737444275e-09,
+        "hankel_eigenvalues": [
+          0.5778352494238487,
+          0.03476226960499981,
+          0.0015758820136975982,
+          0.0014304734380086608,
+          0.0013726140963954176,
+          0.0013082657267323421,
+          0.0011705384332717898,
+          0.001107703494413843,
+          0.0010835146775705728,
+          0.0010610885985854654,
+          0.0010402617993545205,
+          0.0010274752699006432
+        ],
+        "candidates": [
+          {
+            "order": 1,
+            "mse": 1.1276051370267312e-06
+          },
+          {
+            "order": 2,
+            "mse": 6.997272942571679e-09
+          }
+        ]
+      },
+      "forecast_nrmse": {
+        "random_blocks": {
+          "dynamic": 0.00012951644909165025,
+          "one_mode_exact_dc": 0.014164221215866725,
+          "one_mode_hankel": 0.04642937636094979,
+          "static_exact_dc": 0.2723707679682093
+        },
+        "new_pulses": {
+          "dynamic": 0.00012928536918212233,
+          "one_mode_exact_dc": 0.006427484249392547,
+          "one_mode_hankel": 0.04524286173547033,
+          "static_exact_dc": 0.12376003655459751
+        },
+        "chirp": {
+          "dynamic": 0.00012881037345825695,
+          "one_mode_exact_dc": 0.005411601485313768,
+          "one_mode_hankel": 0.04568009499976771,
+          "static_exact_dc": 0.18425671163713034
+        }
+      },
+      "controls": {
+        "2.0": {
+          "dynamic": {
+            "time": 2.0,
+            "endpoint": 0.9999241406269823,
+            "relative_endpoint_error": 7.585937301768375e-05,
+            "effort": 2.7852207699406173,
+            "oracle_minimum_effort": 2.7856432144722714,
+            "effort_ratio": 0.9998483493760223
+          },
+          "one_mode_exact_dc": {
+            "time": 2.0,
+            "endpoint": 1.0219734052186251,
+            "relative_endpoint_error": 0.02197340521862512,
+            "effort": 2.9404632647964286,
+            "oracle_minimum_effort": 2.7856432144722714,
+            "effort_ratio": 1.0555778462653866
+          },
+          "one_mode_hankel": {
+            "time": 2.0,
+            "endpoint": 0.9932117370063307,
+            "relative_endpoint_error": 0.006788262993669303,
+            "effort": 2.7599744455740596,
+            "oracle_minimum_effort": 2.7856432144722714,
+            "effort_ratio": 0.9907853350476277
+          }
+        },
+        "8.0": {
+          "dynamic": {
+            "time": 8.0,
+            "endpoint": 0.9999079612357009,
+            "relative_endpoint_error": 9.203876429908497e-05,
+            "effort": 2.6461135134290075,
+            "oracle_minimum_effort": 2.6466005005484647,
+            "effort_ratio": 0.9998159952288392
+          },
+          "one_mode_exact_dc": {
+            "time": 8.0,
+            "endpoint": 1.0196590213280468,
+            "relative_endpoint_error": 0.019659021328046755,
+            "effort": 2.7801733005961706,
+            "oracle_minimum_effort": 2.6466005005484647,
+            "effort_ratio": 1.0504695740894876
+          },
+          "one_mode_hankel": {
+            "time": 8.0,
+            "endpoint": 0.9999344077709043,
+            "relative_endpoint_error": 6.559222909574558e-05,
+            "effort": 2.6623509396372222,
+            "oracle_minimum_effort": 2.6466005005484647,
+            "effort_ratio": 1.0059511962933179
+          }
+        },
+        "32.0": {
+          "dynamic": {
+            "time": 32.0,
+            "endpoint": 0.9999079615412755,
+            "relative_endpoint_error": 9.203845872451932e-05,
+            "effort": 2.6460629779192626,
+            "oracle_minimum_effort": 2.6465499541237962,
+            "effort_ratio": 0.9998159958387429
+          },
+          "one_mode_exact_dc": {
+            "time": 32.0,
+            "endpoint": 1.0196633090392901,
+            "relative_endpoint_error": 0.019663309039290144,
+            "effort": 2.7801487365241777,
+            "oracle_minimum_effort": 2.6465499541237962,
+            "effort_ratio": 1.0504803554500117
+          },
+          "one_mode_hankel": {
+            "time": 32.0,
+            "endpoint": 0.9999382884874495,
+            "relative_endpoint_error": 6.171151255052187e-05,
+            "effort": 2.662346771549724,
+            "oracle_minimum_effort": 2.6465499541237962,
+            "effort_ratio": 1.0059688340291153
+          }
+        },
+        "128.0": {
+          "dynamic": {
+            "time": 128.0,
+            "endpoint": 0.9999079615412755,
+            "relative_endpoint_error": 9.203845872451932e-05,
+            "effort": 2.6460629779192626,
+            "oracle_minimum_effort": 2.6465499541237962,
+            "effort_ratio": 0.9998159958387429
+          },
+          "one_mode_exact_dc": {
+            "time": 128.0,
+            "endpoint": 1.0196633090392901,
+            "relative_endpoint_error": 0.019663309039290144,
+            "effort": 2.7801487365241777,
+            "oracle_minimum_effort": 2.6465499541237962,
+            "effort_ratio": 1.0504803554500117
+          },
+          "one_mode_hankel": {
+            "time": 128.0,
+            "endpoint": 0.9999382884874495,
+            "relative_endpoint_error": 6.171151255052187e-05,
+            "effort": 2.662346771549724,
+            "oracle_minimum_effort": 2.6465499541237962,
+            "effort_ratio": 1.0059688340291153
+          }
+        }
+      },
+      "learned_A": [
+        [
+          0.6585420104406149,
+          -0.1791500955414467
+        ],
+        [
+          -0.1791500955414467,
+          0.20208152038141072
+        ]
+      ],
+      "learned_b": [
+        -0.5710738639825168,
+        -0.12157705226452345
+      ],
+      "learned_c": [
+        -0.5710738639825168,
+        -0.12157705226452345
+      ]
+    },
+    {
+      "name": "chambers_40_bridge_0.015",
+      "family": "hidden_bridge",
+      "parameter": 0.015,
+      "cells": 16,
+      "exact_dc": 71.52444167060929,
+      "learned_dc": 71.00486078329307,
+      "true_slow_rate": 0.0018913531528912144,
+      "learned_slow_rate": 0.001906487086879292,
+      "relative_slow_rate_error": 0.008001643672385095,
+      "selection": {
+        "selected_order": 4,
+        "validation_mse": 2.4579498912581384e-08,
+        "validation_noise_variance": 8.006209442165169e-09,
+        "hankel_eigenvalues": [
+          5.90663095308443,
+          0.41530191350753737,
+          0.04437588083263564,
+          0.0022427071733674337,
+          0.0015429933473055906,
+          0.0015328057318619534,
+          0.001465395600689521,
+          0.0014380002602205862,
+          0.001392374089301459,
+          0.0012835890019535477,
+          0.00122179108584369,
+          0.00111826033083769
+        ],
+        "candidates": [
+          {
+            "order": 1,
+            "mse": 0.00039130756167650617
+          },
+          {
+            "order": 2,
+            "mse": 7.105381465260628e-06
+          },
+          {
+            "order": 3,
+            "mse": 6.018432913097815e-08
+          },
+          {
+            "order": 4,
+            "mse": 2.4579498912581384e-08
+          },
+          {
+            "order": 5,
+            "mse": 2.4386736138271852e-08
+          },
+          {
+            "order": 6,
+            "mse": 2.4373543332981113e-08
+          },
+          {
+            "order": 7,
+            "mse": 2.4241542381540154e-08
+          }
+        ]
+      },
+      "forecast_nrmse": {
+        "random_blocks": {
+          "dynamic": 0.001742418964128111,
+          "one_mode_exact_dc": 0.20900977136874271,
+          "one_mode_hankel": 0.3096246582243044,
+          "static_exact_dc": 20.454076805540282
+        },
+        "new_pulses": {
+          "dynamic": 0.003155866990295295,
+          "one_mode_exact_dc": 0.05394802381479032,
+          "one_mode_hankel": 0.3875921592371938,
+          "static_exact_dc": 4.986283881928688
+        },
+        "chirp": {
+          "dynamic": 0.004011202151330079,
+          "one_mode_exact_dc": 0.1631539367650579,
+          "one_mode_hankel": 0.4586037301658144,
+          "static_exact_dc": 15.388618674562464
+        }
+      },
+      "controls": {
+        "2.0": {
+          "dynamic": {
+            "time": 2.0,
+            "endpoint": 1.0000278227752768,
+            "relative_endpoint_error": 2.7822775276797884e-05,
+            "effort": 2.28549888580981,
+            "oracle_minimum_effort": 2.2853716118398406,
+            "effort_ratio": 1.000055690711003
+          },
+          "one_mode_exact_dc": {
+            "time": 2.0,
+            "endpoint": 3.131374674067555,
+            "relative_endpoint_error": 2.131374674067555,
+            "effort": 26.3372872159465,
+            "oracle_minimum_effort": 2.2853716118398406,
+            "effort_ratio": 11.524290876591243
+          },
+          "one_mode_hankel": {
+            "time": 2.0,
+            "endpoint": 2.4918661526039045,
+            "relative_endpoint_error": 1.4918661526039045,
+            "effort": 16.65288013830163,
+            "oracle_minimum_effort": 2.2853716118398406,
+            "effort_ratio": 7.286727485380467
+          }
+        },
+        "8.0": {
+          "dynamic": {
+            "time": 8.0,
+            "endpoint": 1.000050700365648,
+            "relative_endpoint_error": 5.070036564802649e-05,
+            "effort": 1.6666147917067884,
+            "oracle_minimum_effort": 1.6664454376298345,
+            "effort_ratio": 1.000101625935737
+          },
+          "one_mode_exact_dc": {
+            "time": 8.0,
+            "endpoint": 1.6801933937718923,
+            "relative_endpoint_error": 0.6801933937718923,
+            "effort": 6.66076780140571,
+            "oracle_minimum_effort": 1.6664454376298345,
+            "effort_ratio": 3.9969912311556026
+          },
+          "one_mode_hankel": {
+            "time": 8.0,
+            "endpoint": 1.3550512332999203,
+            "relative_endpoint_error": 0.3550512332999203,
+            "effort": 4.29928741669838,
+            "oracle_minimum_effort": 1.6664454376298345,
+            "effort_ratio": 2.5799149012722586
+          }
+        },
+        "32.0": {
+          "dynamic": {
+            "time": 32.0,
+            "endpoint": 1.0001096950342394,
+            "relative_endpoint_error": 0.00010969503423940985,
+            "effort": 0.9990451356048125,
+            "oracle_minimum_effort": 0.9988257738492411,
+            "effort_ratio": 1.0002196196386943
+          },
+          "one_mode_exact_dc": {
+            "time": 32.0,
+            "endpoint": 1.1581479185658257,
+            "relative_endpoint_error": 0.15814791856582566,
+            "effort": 1.7431034900459026,
+            "oracle_minimum_effort": 0.9988257738492411,
+            "effort_ratio": 1.745152693976237
+          },
+          "one_mode_hankel": {
+            "time": 32.0,
+            "endpoint": 0.9755302270720592,
+            "relative_endpoint_error": 0.024469772927940836,
+            "effort": 1.2180984956394552,
+            "oracle_minimum_effort": 0.9988257738492411,
+            "effort_ratio": 1.2195305002444903
+          }
+        },
+        "128.0": {
+          "dynamic": {
+            "time": 128.0,
+            "endpoint": 1.0003528361664646,
+            "relative_endpoint_error": 0.0003528361664646429,
+            "effort": 0.43930591975344674,
+            "oracle_minimum_effort": 0.438995975351729,
+            "effort_ratio": 1.0007060301668356
+          },
+          "one_mode_exact_dc": {
+            "time": 128.0,
+            "endpoint": 1.027529336502213,
+            "relative_endpoint_error": 0.027529336502212898,
+            "effort": 0.5195185798667483,
+            "oracle_minimum_effort": 0.438995975351729,
+            "effort_ratio": 1.183424470920271
+          },
+          "one_mode_hankel": {
+            "time": 128.0,
+            "endpoint": 0.9863509930188925,
+            "relative_endpoint_error": 0.013649006981107492,
+            "effort": 0.4754871713599765,
+            "oracle_minimum_effort": 0.438995975351729,
+            "effort_ratio": 1.0831242153849139
+          }
+        }
+      },
+      "learned_A": [
+        [
+          0.9972992364932887,
+          -0.02530352787199058,
+          -0.006081919091551525,
+          0.0004621942113802943
+        ],
+        [
+          -0.02530352787199058,
+          0.5944944134930154,
+          -0.23005006081479723,
+          0.022692946707582796
+        ],
+        [
+          -0.006081919091551525,
+          -0.23005006081479723,
+          0.43340326481454344,
+          0.15417068830059832
+        ],
+        [
+          0.0004621942113802943,
+          0.022692946707582796,
+          0.15417068830059832,
+          0.4935432857924928
+        ]
+      ],
+      "learned_b": [
+        0.29494026360656556,
+        0.5125351217905131,
+        0.11749798805555123,
+        -0.007788196223111269
+      ],
+      "learned_c": [
+        0.29494026360656556,
+        0.5125351217905131,
+        0.11749798805555123,
+        -0.007788196223111269
+      ]
+    },
+    {
+      "name": "chambers_40_bridge_0.04",
+      "family": "hidden_bridge",
+      "parameter": 0.04,
+      "cells": 16,
+      "exact_dc": 29.857775004005287,
+      "learned_dc": 29.803072152991046,
+      "true_slow_rate": 0.004654325154153487,
+      "learned_slow_rate": 0.004669005343665062,
+      "relative_slow_rate_error": 0.0031540962492651037,
+      "selection": {
+        "selected_order": 4,
+        "validation_mse": 1.0469525108127415e-08,
+        "validation_noise_variance": 8.591243102112147e-09,
+        "hankel_eigenvalues": [
+          5.283443989386373,
+          0.4091334926658315,
+          0.04380030569594829,
+          0.002680555413833407,
+          0.0015761079206287336,
+          0.0015431006809118197,
+          0.0013734625007704377,
+          0.0013048186660107328,
+          0.0012447352137098218,
+          0.0012103447385981903,
+          0.0011699452922467846,
+          0.0011579919207510845
+        ],
+        "candidates": [
+          {
+            "order": 1,
+            "mse": 0.00018256077639925854
+          },
+          {
+            "order": 2,
+            "mse": 2.931563393585419e-06
+          },
+          {
+            "order": 3,
+            "mse": 2.9022917109224685e-08
+          },
+          {
+            "order": 4,
+            "mse": 1.0469525108127415e-08
+          }
+        ]
+      },
+      "forecast_nrmse": {
+        "random_blocks": {
+          "dynamic": 0.001215757310408674,
+          "one_mode_exact_dc": 0.13927161080983458,
+          "one_mode_hankel": 0.2988266092351524,
+          "static_exact_dc": 5.765001013567377
+        },
+        "new_pulses": {
+          "dynamic": 0.0011976805198030674,
+          "one_mode_exact_dc": 0.07114241211136545,
+          "one_mode_hankel": 0.2841706083246906,
+          "static_exact_dc": 2.815515758328839
+        },
+        "chirp": {
+          "dynamic": 0.0012452088362826068,
+          "one_mode_exact_dc": 0.2205606571446499,
+          "one_mode_hankel": 0.3305676489105898,
+          "static_exact_dc": 8.679720044212203
+        }
+      },
+      "controls": {
+        "2.0": {
+          "dynamic": {
+            "time": 2.0,
+            "endpoint": 0.9999545090703779,
+            "relative_endpoint_error": 4.549092962213841e-05,
+            "effort": 2.285171371752361,
+            "oracle_minimum_effort": 2.285378605167734,
+            "effort_ratio": 0.9999093220637909
+          },
+          "one_mode_exact_dc": {
+            "time": 2.0,
+            "endpoint": 3.0305792183940796,
+            "relative_endpoint_error": 2.0305792183940796,
+            "effort": 24.638274884728215,
+            "oracle_minimum_effort": 2.285378605167734,
+            "effort_ratio": 10.78082853712543
+          },
+          "one_mode_hankel": {
+            "time": 2.0,
+            "endpoint": 2.4018268641566825,
+            "relative_endpoint_error": 1.4018268641566825,
+            "effort": 15.446237478496535,
+            "oracle_minimum_effort": 2.285378605167734,
+            "effort_ratio": 6.758721484295538
+          }
+        },
+        "8.0": {
+          "dynamic": {
+            "time": 8.0,
+            "endpoint": 1.000070278189913,
+            "relative_endpoint_error": 7.027818991289791e-05,
+            "effort": 1.668693469574825,
+            "oracle_minimum_effort": 1.66845813578105,
+            "effort_ratio": 1.000141048665668
+          },
+          "one_mode_exact_dc": {
+            "time": 8.0,
+            "endpoint": 1.6419277969963952,
+            "relative_endpoint_error": 0.6419277969963952,
+            "effort": 6.337859907037389,
+            "oracle_minimum_effort": 1.66845813578105,
+            "effort_ratio": 3.7986328641506293
+          },
+          "one_mode_hankel": {
+            "time": 8.0,
+            "endpoint": 1.3228912850630083,
+            "relative_endpoint_error": 0.32289128506300835,
+            "effort": 4.075573828338591,
+            "oracle_minimum_effort": 1.66845813578105,
+            "effort_ratio": 2.442718663978168
+          }
+        },
+        "32.0": {
+          "dynamic": {
+            "time": 32.0,
+            "endpoint": 1.0000580489504822,
+            "relative_endpoint_error": 5.804895048222569e-05,
+            "effort": 1.0327216657927374,
+            "oracle_minimum_effort": 1.0326014353702386,
+            "effort_ratio": 1.0001164344909668
+          },
+          "one_mode_exact_dc": {
+            "time": 32.0,
+            "endpoint": 1.1451310560954224,
+            "relative_endpoint_error": 0.14513105609542243,
+            "effort": 1.7711507141244107,
+            "oracle_minimum_effort": 1.0326014353702386,
+            "effort_ratio": 1.715231698752545
+          },
+          "one_mode_hankel": {
+            "time": 32.0,
+            "endpoint": 0.9718669630728632,
+            "relative_endpoint_error": 0.028133036927136756,
+            "effort": 1.2517192442189626,
+            "oracle_minimum_effort": 1.0326014353702386,
+            "effort_ratio": 1.2121997910744329
+          }
+        },
+        "128.0": {
+          "dynamic": {
+            "time": 128.0,
+            "endpoint": 0.9998786801305589,
+            "relative_endpoint_error": 0.0001213198694410833,
+            "effort": 0.545945124567403,
+            "oracle_minimum_effort": 0.5460774758447565,
+            "effort_ratio": 0.9997576327843429
+          },
+          "one_mode_exact_dc": {
+            "time": 128.0,
+            "endpoint": 1.026074376358378,
+            "relative_endpoint_error": 0.02607437635837795,
+            "effort": 0.6619884974986239,
+            "oracle_minimum_effort": 0.5460774758447565,
+            "effort_ratio": 1.2122611292006842
+          },
+          "one_mode_hankel": {
+            "time": 128.0,
+            "endpoint": 0.9918837675382707,
+            "relative_endpoint_error": 0.008116232461729322,
+            "effort": 0.6130923287611365,
+            "oracle_minimum_effort": 0.5460774758447565,
+            "effort_ratio": 1.1227204121772485
+          }
+        }
+      },
+      "learned_A": [
+        [
+          0.9954459272575805,
+          -0.028532401073844832,
+          -0.006908454943202994,
+          0.0007297035769031039
+        ],
+        [
+          -0.028532401073844832,
+          0.5918688825515489,
+          -0.229675524207059,
+          0.02342419647526055
+        ],
+        [
+          -0.006908454943202994,
+          -0.229675524207059,
+          0.4416147753836165,
+          0.15277935472250403
+        ],
+        [
+          0.0007297035769031039,
+          0.02342419647526055,
+          0.15277935472250403,
+          0.6679309002813595
+        ]
+      ],
+      "learned_b": [
+        0.3009559373815653,
+        0.5094094559031394,
+        0.11566637574820285,
+        -0.008151304040186264
+      ],
+      "learned_c": [
+        0.3009559373815653,
+        0.5094094559031394,
+        0.11566637574820285,
+        -0.008151304040186264
+      ]
+    },
+    {
+      "name": "chambers_40_bridge_0.1",
+      "family": "hidden_bridge",
+      "parameter": 0.1,
+      "cells": 16,
+      "exact_dc": 14.857775004000812,
+      "learned_dc": 14.807105671372545,
+      "true_slow_rate": 0.009721539284098113,
+      "learned_slow_rate": 0.00978994951497497,
+      "relative_slow_rate_error": 0.007036975202965978,
+      "selection": {
+        "selected_order": 4,
+        "validation_mse": 1.1927298577643627e-08,
+        "validation_noise_variance": 8.213054050830898e-09,
+        "hankel_eigenvalues": [
+          4.329007573376436,
+          0.3982359717804475,
+          0.04443331114896593,
+          0.005205269862198463,
+          0.0018575737380705146,
+          0.0017413634174664949,
+          0.0017241852170791817,
+          0.0015967246577915089,
+          0.0014124578202991045,
+          0.001357614962944579,
+          0.0013312157111088987,
+          0.001278556145373753
+        ],
+        "candidates": [
+          {
+            "order": 1,
+            "mse": 0.0001185533998980425
+          },
+          {
+            "order": 2,
+            "mse": 1.838197498197637e-06
+          },
+          {
+            "order": 3,
+            "mse": 3.6003310782743816e-08
+          },
+          {
+            "order": 4,
+            "mse": 1.1927298577643627e-08
+          }
+        ]
+      },
+      "forecast_nrmse": {
+        "random_blocks": {
+          "dynamic": 0.002376363679442641,
+          "one_mode_exact_dc": 0.16340870920172468,
+          "one_mode_hankel": 0.23607383475535582,
+          "static_exact_dc": 3.3775419784731064
+        },
+        "new_pulses": {
+          "dynamic": 0.0024202444518926806,
+          "one_mode_exact_dc": 0.08414536285510776,
+          "one_mode_hankel": 0.21305668561500654,
+          "static_exact_dc": 1.7093390030242575
+        },
+        "chirp": {
+          "dynamic": 0.002018964571980979,
+          "one_mode_exact_dc": 0.2637957007039843,
+          "one_mode_hankel": 0.3001151804667791,
+          "static_exact_dc": 5.139220845862527
+        }
+      },
+      "controls": {
+        "2.0": {
+          "dynamic": {
+            "time": 2.0,
+            "endpoint": 1.0001883438563892,
+            "relative_endpoint_error": 0.00018834385638921702,
+            "effort": 2.2862576723746675,
+            "oracle_minimum_effort": 2.2853948332023446,
+            "effort_ratio": 1.000377544903746
+          },
+          "one_mode_exact_dc": {
+            "time": 2.0,
+            "endpoint": 2.8589258600786907,
+            "relative_endpoint_error": 1.8589258600786907,
+            "effort": 21.874292842170732,
+            "oracle_minimum_effort": 2.2853948332023446,
+            "effort_ratio": 9.571340813578368
+          },
+          "one_mode_hankel": {
+            "time": 2.0,
+            "endpoint": 2.240683606734669,
+            "relative_endpoint_error": 1.240683606734669,
+            "effort": 13.399150860637304,
+            "oracle_minimum_effort": 2.2853948332023446,
+            "effort_ratio": 5.862947909907595
+          }
+        },
+        "8.0": {
+          "dynamic": {
+            "time": 8.0,
+            "endpoint": 1.0001993762941963,
+            "relative_endpoint_error": 0.0001993762941963073,
+            "effort": 1.6734749137257159,
+            "oracle_minimum_effort": 1.672805588142497,
+            "effort_ratio": 1.000400121561025
+          },
+          "one_mode_exact_dc": {
+            "time": 8.0,
+            "endpoint": 1.576982888201435,
+            "relative_endpoint_error": 0.576982888201435,
+            "effort": 5.810369107042252,
+            "oracle_minimum_effort": 1.672805588142497,
+            "effort_ratio": 3.4734276046352486
+          },
+          "one_mode_hankel": {
+            "time": 8.0,
+            "endpoint": 1.2660334802195505,
+            "relative_endpoint_error": 0.26603348021955053,
+            "effort": 3.6936445535881735,
+            "oracle_minimum_effort": 1.672805588142497,
+            "effort_ratio": 2.208053691218021
+          }
+        },
+        "32.0": {
+          "dynamic": {
+            "time": 32.0,
+            "endpoint": 1.0001845480193905,
+            "relative_endpoint_error": 0.0001845480193904958,
+            "effort": 1.0978670485253654,
+            "oracle_minimum_effort": 1.0974607591967633,
+            "effort_ratio": 1.0003702085247215
+          },
+          "one_mode_exact_dc": {
+            "time": 32.0,
+            "endpoint": 1.1227450449605842,
+            "relative_endpoint_error": 0.12274504496058425,
+            "effort": 1.8280245105252286,
+            "oracle_minimum_effort": 1.0974607591967633,
+            "effort_ratio": 1.6656855338164147
+          },
+          "one_mode_hankel": {
+            "time": 32.0,
+            "endpoint": 0.9678157432009421,
+            "relative_endpoint_error": 0.0321842567990579,
+            "effort": 1.320414588406262,
+            "oracle_minimum_effort": 1.0974607591967633,
+            "effort_ratio": 1.2031542607251666
+          }
+        },
+        "128.0": {
+          "dynamic": {
+            "time": 128.0,
+            "endpoint": 1.00024435131073,
+            "relative_endpoint_error": 0.0002443513107299733,
+            "effort": 0.7428573632018853,
+            "oracle_minimum_effort": 0.7424934813992053,
+            "effort_ratio": 1.0004900808044728
+          },
+          "one_mode_exact_dc": {
+            "time": 128.0,
+            "endpoint": 1.0290293037641955,
+            "relative_endpoint_error": 0.029029303764195546,
+            "effort": 0.9495920492793981,
+            "oracle_minimum_effort": 0.7424934813992053,
+            "effort_ratio": 1.278923078879995
+          },
+          "one_mode_hankel": {
+            "time": 128.0,
+            "endpoint": 0.9979145031103008,
+            "relative_endpoint_error": 0.0020854968896991677,
+            "effort": 0.8805922407312431,
+            "oracle_minimum_effort": 0.7424934813992053,
+            "effort_ratio": 1.185993227942951
+          }
+        }
+      },
+      "learned_A": [
+        [
+          0.9916581765360732,
+          -0.035358523721864335,
+          -0.008791604039200377,
+          0.0010888125325771369
+        ],
+        [
+          -0.035358523721864335,
+          0.5891959823114233,
+          -0.23097975950136576,
+          0.03081540487634745
+        ],
+        [
+          -0.008791604039200377,
+          -0.23097975950136576,
+          0.4659569968255529,
+          0.16889774466480106
+        ],
+        [
+          0.0010888125325771369,
+          0.03081540487634745,
+          0.16889774466480106,
+          0.8038794849603608
+        ]
+      ],
+      "learned_b": [
+        0.3127286284610966,
+        0.5025011604017429,
+        0.11439679892629595,
+        -0.01101163856613364
+      ],
+      "learned_c": [
+        0.3127286284610966,
+        0.5025011604017429,
+        0.11439679892629595,
+        -0.01101163856613364
+      ]
+    },
+    {
+      "name": "chambers_40_bridge_0.3",
+      "family": "hidden_bridge",
+      "parameter": 0.3,
+      "cells": 16,
+      "exact_dc": 8.191108337335242,
+      "learned_dc": 8.186733237108617,
+      "true_slow_rate": 0.01818066578662396,
+      "learned_slow_rate": 0.01824003434864428,
+      "relative_slow_rate_error": 0.0032654778827736486,
+      "selection": {
+        "selected_order": 4,
+        "validation_mse": 8.884378828855875e-09,
+        "validation_noise_variance": 8.204658126036573e-09,
+        "hankel_eigenvalues": [
+          3.130781123453109,
+          0.3820039689837387,
+          0.05172128429301301,
+          0.010950175564115518,
+          0.0018305096989663235,
+          0.0014800616346650156,
+          0.0014584464206888908,
+          0.0013702543965534557,
+          0.0013014236177857055,
+          0.0011958728367968754,
+          0.0011726798998681234,
+          0.0011342622592452616
+        ],
+        "candidates": [
+          {
+            "order": 1,
+            "mse": 9.595904881146317e-05
+          },
+          {
+            "order": 2,
+            "mse": 1.7761366191580532e-06
+          },
+          {
+            "order": 3,
+            "mse": 6.407708874692601e-08
+          },
+          {
+            "order": 4,
+            "mse": 8.884378828855875e-09
+          }
+        ]
+      },
+      "forecast_nrmse": {
+        "random_blocks": {
+          "dynamic": 0.0008318258678975638,
+          "one_mode_exact_dc": 0.2371620514842012,
+          "one_mode_hankel": 0.2616544293778586,
+          "static_exact_dc": 2.6523748591448775
+        },
+        "new_pulses": {
+          "dynamic": 0.0005893101097579193,
+          "one_mode_exact_dc": 0.09579420332281527,
+          "one_mode_hankel": 0.19066196524617174,
+          "static_exact_dc": 1.0827885983958319
+        },
+        "chirp": {
+          "dynamic": 0.0009970649250701767,
+          "one_mode_exact_dc": 0.29520187215218496,
+          "one_mode_hankel": 0.30151023525554826,
+          "static_exact_dc": 3.0803184764379012
+        }
+      },
+      "controls": {
+        "2.0": {
+          "dynamic": {
+            "time": 2.0,
+            "endpoint": 1.0004239814470188,
+            "relative_endpoint_error": 0.00042398144701882856,
+            "effort": 2.2873833351676827,
+            "oracle_minimum_effort": 2.2854438034109226,
+            "effort_ratio": 1.0008486455689112
+          },
+          "one_mode_exact_dc": {
+            "time": 2.0,
+            "endpoint": 2.634909624792306,
+            "relative_endpoint_error": 1.6349096247923058,
+            "effort": 18.500012920356372,
+            "oracle_minimum_effort": 2.2854438034109226,
+            "effort_ratio": 8.09471354874092
+          },
+          "one_mode_hankel": {
+            "time": 2.0,
+            "endpoint": 1.9790440578391362,
+            "relative_endpoint_error": 0.9790440578391362,
+            "effort": 10.380304670943945,
+            "oracle_minimum_effort": 2.2854438034109226,
+            "effort_ratio": 4.541920766308848
+          }
+        },
+        "8.0": {
+          "dynamic": {
+            "time": 8.0,
+            "endpoint": 1.0001919921644413,
+            "relative_endpoint_error": 0.0001919921644413236,
+            "effort": 1.6843102357976405,
+            "oracle_minimum_effort": 1.6836617244470846,
+            "effort_ratio": 1.000385179125438
+          },
+          "one_mode_exact_dc": {
+            "time": 8.0,
+            "endpoint": 1.4986788027537632,
+            "relative_endpoint_error": 0.4986788027537632,
+            "effort": 5.207934894771531,
+            "oracle_minimum_effort": 1.6836617244470846,
+            "effort_ratio": 3.0932192727026684
+          },
+          "one_mode_hankel": {
+            "time": 8.0,
+            "endpoint": 1.17768789197322,
+            "relative_endpoint_error": 0.1776878919732201,
+            "effort": 3.133222314604162,
+            "oracle_minimum_effort": 1.6836617244470846,
+            "effort_ratio": 1.8609571442464867
+          }
+        },
+        "32.0": {
+          "dynamic": {
+            "time": 32.0,
+            "endpoint": 1.0001198760830878,
+            "relative_endpoint_error": 0.00011987608308783315,
+            "effort": 1.220278164514327,
+            "oracle_minimum_effort": 1.2199837571128898,
+            "effort_ratio": 1.0002413207550682
+          },
+          "one_mode_exact_dc": {
+            "time": 32.0,
+            "endpoint": 1.100281156885743,
+            "relative_endpoint_error": 0.1002811568857429,
+            "effort": 1.9924130108727056,
+            "oracle_minimum_effort": 1.2199837571128898,
+            "effort_ratio": 1.6331471622112261
+          },
+          "one_mode_hankel": {
+            "time": 32.0,
+            "endpoint": 0.969931868974415,
+            "relative_endpoint_error": 0.030068131025585032,
+            "effort": 1.4673084535157124,
+            "oracle_minimum_effort": 1.2199837571128898,
+            "effort_ratio": 1.2027278600725966
+          }
+        },
+        "128.0": {
+          "dynamic": {
+            "time": 128.0,
+            "endpoint": 1.000041456996566,
+            "relative_endpoint_error": 4.145699656610269e-05,
+            "effort": 1.0351605927011767,
+            "oracle_minimum_effort": 1.0350732759933288,
+            "effort_ratio": 1.0000843579965526
+          },
+          "one_mode_exact_dc": {
+            "time": 128.0,
+            "endpoint": 1.0462643844918,
+            "relative_endpoint_error": 0.04626438449180004,
+            "effort": 1.4630356385408074,
+            "oracle_minimum_effort": 1.0350732759933288,
+            "effort_ratio": 1.4134609331274406
+          },
+          "one_mode_hankel": {
+            "time": 128.0,
+            "endpoint": 0.99941370579913,
+            "relative_endpoint_error": 0.0005862942008699745,
+            "effort": 1.2927944584456146,
+            "oracle_minimum_effort": 1.0350732759933288,
+            "effort_ratio": 1.2489883454917319
+          }
+        }
+      },
+      "learned_A": [
+        [
+          0.9835148143475371,
+          -0.0499563863258017,
+          -0.013675490028550114,
+          0.003361553757342325
+        ],
+        [
+          -0.0499563863258017,
+          0.5946726059684965,
+          -0.23109334570091877,
+          0.06541187516481894
+        ],
+        [
+          -0.013675490028550114,
+          -0.23109334570091877,
+          0.5661057559166394,
+          0.23946615546316058
+        ],
+        [
+          0.003361553757342325,
+          0.06541187516481894,
+          0.23946615546316058,
+          0.720295811089191
+        ]
+      ],
+      "learned_b": [
+        0.3353623547749423,
+        0.4864258024040362,
+        0.11671380637888629,
+        -0.02485357162159053
+      ],
+      "learned_c": [
+        0.3353623547749423,
+        0.4864258024040362,
+        0.11671380637888629,
+        -0.02485357162159053
+      ]
+    },
+    {
+      "name": "chambers_41_bridge_0.015",
+      "family": "hidden_bridge",
+      "parameter": 0.015,
+      "cells": 16,
+      "exact_dc": 71.09157625303693,
+      "learned_dc": 70.95398373344312,
+      "true_slow_rate": 0.0016891687383095934,
+      "learned_slow_rate": 0.0016931393627577917,
+      "relative_slow_rate_error": 0.0023506381323228354,
+      "selection": {
+        "selected_order": 3,
+        "validation_mse": 7.034414859002499e-09,
+        "validation_noise_variance": 5.922289967615521e-09,
+        "hankel_eigenvalues": [
+          5.2972264231137896,
+          0.35969954817428657,
+          0.023847934506140415,
+          0.001417491245600765,
+          0.0013413203684907247,
+          0.0012126850642128822,
+          0.0011785875674237634,
+          0.0011710969789338595,
+          0.0011418661376665514,
+          0.0011259435523992348,
+          0.0010718821979365382,
+          0.0010656351778257588
+        ],
+        "candidates": [
+          {
+            "order": 1,
+            "mse": 0.00030479397534323113
+          },
+          {
+            "order": 2,
+            "mse": 1.8264070238229537e-06
+          },
+          {
+            "order": 3,
+            "mse": 7.034414859002499e-09
+          },
+          {
+            "order": 4,
+            "mse": 6.37303428485489e-09
+          },
+          {
+            "order": 5,
+            "mse": 6.253970661911907e-09
+          }
+        ]
+      },
+      "forecast_nrmse": {
+        "random_blocks": {
+          "dynamic": 0.0010395562995323463,
+          "one_mode_exact_dc": 0.05492804730352707,
+          "one_mode_hankel": 0.4777463051690895,
+          "static_exact_dc": 6.372872969886053
+        },
+        "new_pulses": {
+          "dynamic": 0.0007045809266655753,
+          "one_mode_exact_dc": 0.0487822073099357,
+          "one_mode_hankel": 0.3782738398426797,
+          "static_exact_dc": 5.381909417405071
+        },
+        "chirp": {
+          "dynamic": 0.0010610804872704536,
+          "one_mode_exact_dc": 0.1481108942490592,
+          "one_mode_hankel": 0.45841028670829936,
+          "static_exact_dc": 16.573512652565643
+        }
+      },
+      "controls": {
+        "2.0": {
+          "dynamic": {
+            "time": 2.0,
+            "endpoint": 1.0003871088571203,
+            "relative_endpoint_error": 0.00038710885712034404,
+            "effort": 3.0180756211066675,
+            "oracle_minimum_effort": 3.0157379679226017,
+            "effort_ratio": 1.000775151292629
+          },
+          "one_mode_exact_dc": {
+            "time": 2.0,
+            "endpoint": 3.1009878367039554,
+            "relative_endpoint_error": 2.1009878367039554,
+            "effort": 33.5143864990362,
+            "oracle_minimum_effort": 3.0157379679226017,
+            "effort_ratio": 11.113162633994579
+          },
+          "one_mode_hankel": {
+            "time": 2.0,
+            "endpoint": 2.5076431751435195,
+            "relative_endpoint_error": 1.5076431751435195,
+            "effort": 21.887174906349156,
+            "oracle_minimum_effort": 3.0157379679226017,
+            "effort_ratio": 7.2576514071035785
+          }
+        },
+        "8.0": {
+          "dynamic": {
+            "time": 8.0,
+            "endpoint": 1.0004458417868536,
+            "relative_endpoint_error": 0.00044584178685358467,
+            "effort": 2.220601807067875,
+            "oracle_minimum_effort": 2.218619536540184,
+            "effort_ratio": 1.0008934702390577
+          },
+          "one_mode_exact_dc": {
+            "time": 8.0,
+            "endpoint": 1.6409177265518484,
+            "relative_endpoint_error": 0.6409177265518484,
+            "effort": 8.465314992678259,
+            "oracle_minimum_effort": 2.218619536540184,
+            "effort_ratio": 3.8155775937497847
+          },
+          "one_mode_hankel": {
+            "time": 8.0,
+            "endpoint": 1.3432229211305124,
+            "relative_endpoint_error": 0.34322292113051245,
+            "effort": 5.632658253844021,
+            "oracle_minimum_effort": 2.218619536540184,
+            "effort_ratio": 2.538812158225129
+          }
+        },
+        "32.0": {
+          "dynamic": {
+            "time": 32.0,
+            "endpoint": 1.000299094401937,
+            "relative_endpoint_error": 0.00029909440193698345,
+            "effort": 1.30086075536647,
+            "oracle_minimum_effort": 1.3000815696987216,
+            "effort_ratio": 1.0005993359846868
+          },
+          "one_mode_exact_dc": {
+            "time": 32.0,
+            "endpoint": 1.1478887830741162,
+            "relative_endpoint_error": 0.14788878307411624,
+            "effort": 2.2045306673433642,
+            "oracle_minimum_effort": 1.3000815696987216,
+            "effort_ratio": 1.6956864236251252
+          },
+          "one_mode_hankel": {
+            "time": 32.0,
+            "endpoint": 0.9771695510656675,
+            "relative_endpoint_error": 0.022830448934332503,
+            "effort": 1.5767186452813378,
+            "oracle_minimum_effort": 1.3000815696987216,
+            "effort_ratio": 1.212784399094838
+          }
+        },
+        "128.0": {
+          "dynamic": {
+            "time": 128.0,
+            "endpoint": 1.0000613008006358,
+            "relative_endpoint_error": 6.130080063582177e-05,
+            "effort": 0.5522339036173229,
+            "oracle_minimum_effort": 0.552165931242935,
+            "effort_ratio": 1.0001231013551215
+          },
+          "one_mode_exact_dc": {
+            "time": 128.0,
+            "endpoint": 1.0255367571698162,
+            "relative_endpoint_error": 0.025536757169816182,
+            "effort": 0.6452438081531894,
+            "oracle_minimum_effort": 0.552165931242935,
+            "effort_ratio": 1.168568670473266
+          },
+          "one_mode_hankel": {
+            "time": 128.0,
+            "endpoint": 0.9855895185759735,
+            "relative_endpoint_error": 0.014410481424026456,
+            "effort": 0.5924886718473462,
+            "oracle_minimum_effort": 0.552165931242935,
+            "effort_ratio": 1.073026491354952
+          }
+        }
+      },
+      "learned_A": [
+        [
+          0.9975686245106579,
+          -0.024429465158683085,
+          -0.0047256074402648625
+        ],
+        [
+          -0.024429465158683085,
+          0.600997190104402,
+          -0.18567175636291783
+        ],
+        [
+          -0.0047256074402648625,
+          -0.18567175636291783,
+          0.39734652891408845
+        ]
+      ],
+      "learned_b": [
+        0.27540472162355717,
+        0.4754213661428186,
+        0.08675969153344551
+      ],
+      "learned_c": [
+        0.27540472162355717,
+        0.4754213661428186,
+        0.08675969153344551
+      ]
+    },
+    {
+      "name": "chambers_41_bridge_0.04",
+      "family": "hidden_bridge",
+      "parameter": 0.04,
+      "cells": 16,
+      "exact_dc": 29.42490958641061,
+      "learned_dc": 29.34317529018777,
+      "true_slow_rate": 0.004169132429179323,
+      "learned_slow_rate": 0.004187976495006426,
+      "relative_slow_rate_error": 0.004519900997918658,
+      "selection": {
+        "selected_order": 3,
+        "validation_mse": 9.423942948618381e-09,
+        "validation_noise_variance": 6.091516454116311e-09,
+        "hankel_eigenvalues": [
+          4.778683264475488,
+          0.3558500306658744,
+          0.023975590637113794,
+          0.002098657161543447,
+          0.0014294696479107995,
+          0.0014108891098228186,
+          0.0013662426707359897,
+          0.0013359653024371569,
+          0.001172414869548472,
+          0.0011224111363815942,
+          0.0011082121726578127,
+          0.0010279741346134617
+        ],
+        "candidates": [
+          {
+            "order": 1,
+            "mse": 0.00014609884106505462
+          },
+          {
+            "order": 2,
+            "mse": 9.156842309706711e-07
+          },
+          {
+            "order": 3,
+            "mse": 9.423942948618381e-09
+          },
+          {
+            "order": 4,
+            "mse": 6.541127887508921e-09
+          }
+        ]
+      },
+      "forecast_nrmse": {
+        "random_blocks": {
+          "dynamic": 0.0016767761000143655,
+          "one_mode_exact_dc": 0.11436981889518744,
+          "one_mode_hankel": 0.29974557573300836,
+          "static_exact_dc": 5.577840022814049
+        },
+        "new_pulses": {
+          "dynamic": 0.001726122490674921,
+          "one_mode_exact_dc": 0.06492141696570117,
+          "one_mode_hankel": 0.2838275461693969,
+          "static_exact_dc": 3.026951487420434
+        },
+        "chirp": {
+          "dynamic": 0.0019527621199098043,
+          "one_mode_exact_dc": 0.20327208975258204,
+          "one_mode_hankel": 0.3278647957733509,
+          "static_exact_dc": 9.38823845176294
+        }
+      },
+      "controls": {
+        "2.0": {
+          "dynamic": {
+            "time": 2.0,
+            "endpoint": 1.0001055374531078,
+            "relative_endpoint_error": 0.00010553745310781792,
+            "effort": 3.0163879488758343,
+            "oracle_minimum_effort": 3.0157468755542527,
+            "effort_ratio": 1.000212575308219
+          },
+          "one_mode_exact_dc": {
+            "time": 2.0,
+            "endpoint": 3.0228682671485294,
+            "relative_endpoint_error": 2.0228682671485294,
+            "effort": 31.813115058616596,
+            "oracle_minimum_effort": 3.0157468755542527,
+            "effort_ratio": 10.549000420590598
+          },
+          "one_mode_hankel": {
+            "time": 2.0,
+            "endpoint": 2.4312442313579266,
+            "relative_endpoint_error": 1.4312442313579266,
+            "effort": 20.545753707220495,
+            "oracle_minimum_effort": 3.0157468755542527,
+            "effort_ratio": 6.81282433673896
+          }
+        },
+        "8.0": {
+          "dynamic": {
+            "time": 8.0,
+            "endpoint": 1.0000908946107872,
+            "relative_endpoint_error": 9.089461078715111e-05,
+            "effort": 2.221949229964582,
+            "oracle_minimum_effort": 2.221539843578298,
+            "effort_ratio": 1.000184280460901
+          },
+          "one_mode_exact_dc": {
+            "time": 8.0,
+            "endpoint": 1.6131504930718874,
+            "relative_endpoint_error": 0.6131504930718874,
+            "effort": 8.158611708739338,
+            "oracle_minimum_effort": 2.221539843578298,
+            "effort_ratio": 3.672502985855986
+          },
+          "one_mode_hankel": {
+            "time": 8.0,
+            "endpoint": 1.3168831553150275,
+            "relative_endpoint_error": 0.31688315531502753,
+            "effort": 5.390522317298222,
+            "oracle_minimum_effort": 2.221539843578298,
+            "effort_ratio": 2.4264801429874665
+          }
+        },
+        "32.0": {
+          "dynamic": {
+            "time": 32.0,
+            "endpoint": 1.0001376296701685,
+            "relative_endpoint_error": 0.00013762967016850425,
+            "effort": 1.3436440075191505,
+            "oracle_minimum_effort": 1.3432717233136497,
+            "effort_ratio": 1.0002771473552516
+          },
+          "one_mode_exact_dc": {
+            "time": 32.0,
+            "endpoint": 1.138457010487972,
+            "relative_endpoint_error": 0.1384570104879721,
+            "effort": 2.253633059699899,
+            "oracle_minimum_effort": 1.3432717233136497,
+            "effort_ratio": 1.6777194223522582
+          },
+          "one_mode_hankel": {
+            "time": 32.0,
+            "endpoint": 0.9736787644225553,
+            "relative_endpoint_error": 0.0263212355774447,
+            "effort": 1.6217669482721746,
+            "oracle_minimum_effort": 1.3432717233136497,
+            "effort_ratio": 1.2073260533405101
+          }
+        },
+        "128.0": {
+          "dynamic": {
+            "time": 128.0,
+            "endpoint": 0.9998448434208252,
+            "relative_endpoint_error": 0.00015515657917475334,
+            "effort": 0.6788780343610299,
+            "oracle_minimum_effort": 0.6790879868121392,
+            "effort_ratio": 0.999690831740236
+          },
+          "one_mode_exact_dc": {
+            "time": 128.0,
+            "endpoint": 1.0245695721413703,
+            "relative_endpoint_error": 0.024569572141370344,
+            "effort": 0.8110984728670019,
+            "oracle_minimum_effort": 0.6790879868121392,
+            "effort_ratio": 1.1943937878721178
+          },
+          "one_mode_hankel": {
+            "time": 128.0,
+            "endpoint": 0.9908880132223229,
+            "relative_endpoint_error": 0.009111986777677106,
+            "effort": 0.7528939239568517,
+            "oracle_minimum_effort": 0.6790879868121392,
+            "effort_ratio": 1.1086839092695213
+          }
+        }
+      },
+      "learned_A": [
+        [
+          0.9959293258939239,
+          -0.027266237003145122,
+          0.005320954805071493
+        ],
+        [
+          -0.027266237003145122,
+          0.6000562523998629,
+          0.1860868280627186
+        ],
+        [
+          0.005320954805071493,
+          0.1860868280627186,
+          0.40971747380846524
+        ]
+      ],
+      "learned_b": [
+        -0.28013738944248573,
+        -0.4728402893440722,
+        0.08632267457820439
+      ],
+      "learned_c": [
+        -0.28013738944248573,
+        -0.4728402893440722,
+        0.08632267457820439
+      ]
+    },
+    {
+      "name": "chambers_41_bridge_0.1",
+      "family": "hidden_bridge",
+      "parameter": 0.1,
+      "cells": 16,
+      "exact_dc": 14.424909586414941,
+      "learned_dc": 14.397136282841977,
+      "true_slow_rate": 0.00875771959061452,
+      "learned_slow_rate": 0.008793088363947635,
+      "relative_slow_rate_error": 0.0040385825290660815,
+      "selection": {
+        "selected_order": 4,
+        "validation_mse": 6.6503618351703394e-09,
+        "validation_noise_variance": 5.980470261520044e-09,
+        "hankel_eigenvalues": [
+          3.9606816038435775,
+          0.3488979711017627,
+          0.024934758097646545,
+          0.0045435236370751034,
+          0.0014547566438603916,
+          0.0013038549386116072,
+          0.0011819699679645138,
+          0.0011723782435641846,
+          0.001096402300199863,
+          0.0010453541045631206,
+          0.0010389886189788263,
+          0.000982569778022911
+        ],
+        "candidates": [
+          {
+            "order": 1,
+            "mse": 9.182651760936124e-05
+          },
+          {
+            "order": 2,
+            "mse": 6.398216121625847e-07
+          },
+          {
+            "order": 3,
+            "mse": 2.166560097606706e-08
+          },
+          {
+            "order": 4,
+            "mse": 6.6503618351703394e-09
+          },
+          {
+            "order": 5,
+            "mse": 6.57975815011279e-09
+          },
+          {
+            "order": 6,
+            "mse": 6.118052495926173e-09
+          }
+        ]
+      },
+      "forecast_nrmse": {
+        "random_blocks": {
+          "dynamic": 0.0009491890394049126,
+          "one_mode_exact_dc": 0.22810316094144503,
+          "one_mode_hankel": 0.27402154036535503,
+          "static_exact_dc": 5.346280788500279
+        },
+        "new_pulses": {
+          "dynamic": 0.0013631572339264722,
+          "one_mode_exact_dc": 0.07916791705574146,
+          "one_mode_hankel": 0.21272195252494516,
+          "static_exact_dc": 1.8442127750341641
+        },
+        "chirp": {
+          "dynamic": 0.0011944741398672144,
+          "one_mode_exact_dc": 0.25002619809939397,
+          "one_mode_hankel": 0.2932658345219104,
+          "static_exact_dc": 5.595369918068741
+        }
+      },
+      "controls": {
+        "2.0": {
+          "dynamic": {
+            "time": 2.0,
+            "endpoint": 1.0000034691803394,
+            "relative_endpoint_error": 3.469180339443767e-06,
+            "effort": 3.0157893348792912,
+            "oracle_minimum_effort": 3.0157676676621006,
+            "effort_ratio": 1.000007184644037
+          },
+          "one_mode_exact_dc": {
+            "time": 2.0,
+            "endpoint": 2.885502066980919,
+            "relative_endpoint_error": 1.8855020669809188,
+            "effort": 28.928471196153907,
+            "oracle_minimum_effort": 3.0157676676621006,
+            "effort_ratio": 9.592407102958296
+          },
+          "one_mode_hankel": {
+            "time": 2.0,
+            "endpoint": 2.2935805802398552,
+            "relative_endpoint_error": 1.2935805802398552,
+            "effort": 18.234412087700694,
+            "oracle_minimum_effort": 3.0157676676621006,
+            "effort_ratio": 6.04635837277096
+          }
+        },
+        "8.0": {
+          "dynamic": {
+            "time": 8.0,
+            "endpoint": 1.0000140486737603,
+            "relative_endpoint_error": 1.4048673760314045e-05,
+            "effort": 2.2279881349129074,
+            "oracle_minimum_effort": 2.2279243991417665,
+            "effort_ratio": 1.0000286076902634
+          },
+          "one_mode_exact_dc": {
+            "time": 8.0,
+            "endpoint": 1.564140211317513,
+            "relative_endpoint_error": 0.5641402113175129,
+            "effort": 7.63599964336636,
+            "oracle_minimum_effort": 2.2279243991417665,
+            "effort_ratio": 3.4274051876750726
+          },
+          "one_mode_hankel": {
+            "time": 8.0,
+            "endpoint": 1.2701099027695044,
+            "relative_endpoint_error": 0.2701099027695044,
+            "effort": 4.973112964049892,
+            "oracle_minimum_effort": 2.2279243991417665,
+            "effort_ratio": 2.232173123094131
+          }
+        },
+        "32.0": {
+          "dynamic": {
+            "time": 32.0,
+            "endpoint": 1.0000792192862367,
+            "relative_endpoint_error": 7.921928623666474e-05,
+            "effort": 1.4283968556496298,
+            "oracle_minimum_effort": 1.428169975163931,
+            "effort_ratio": 1.000158860982687
+          },
+          "one_mode_exact_dc": {
+            "time": 32.0,
+            "endpoint": 1.1204259952962468,
+            "relative_endpoint_error": 0.12042599529624676,
+            "effort": 2.3486381040146442,
+            "oracle_minimum_effort": 1.428169975163931,
+            "effort_ratio": 1.6445088083755983
+          },
+          "one_mode_hankel": {
+            "time": 32.0,
+            "endpoint": 0.9691775490956162,
+            "relative_endpoint_error": 0.030822450904383847,
+            "effort": 1.7153202434689971,
+            "oracle_minimum_effort": 1.428169975163931,
+            "effort_ratio": 1.2010616896438435
+          }
+        },
+        "128.0": {
+          "dynamic": {
+            "time": 128.0,
+            "endpoint": 1.0000591881603225,
+            "relative_endpoint_error": 5.918816032246532e-05,
+            "effort": 0.9216785751708239,
+            "oracle_minimum_effort": 0.9215691050373771,
+            "effort_ratio": 1.0001187866789896
+          },
+          "one_mode_exact_dc": {
+            "time": 128.0,
+            "endpoint": 1.0261031538477352,
+            "relative_endpoint_error": 0.026103153847735205,
+            "effort": 1.1545893097642066,
+            "oracle_minimum_effort": 0.9215691050373771,
+            "effort_ratio": 1.2528515804762994
+          },
+          "one_mode_hankel": {
+            "time": 128.0,
+            "endpoint": 0.9969480521086772,
+            "relative_endpoint_error": 0.0030519478913227926,
+            "effort": 1.077109581078128,
+            "oracle_minimum_effort": 0.9215691050373771,
+            "effort_ratio": 1.1687778758972638
+          }
+        }
+      },
+      "learned_A": [
+        [
+          0.992590845087183,
+          -0.033249380382654195,
+          0.006693773913174552,
+          -0.000981108147685723
+        ],
+        [
+          -0.033249380382654195,
+          0.6000382571344416,
+          0.18691370596171988,
+          -0.02786538531274651
+        ],
+        [
+          0.006693773913174552,
+          0.18691370596171988,
+          0.447467543392203,
+          0.1865217131307918
+        ],
+        [
+          -0.000981108147685723,
+          -0.02786538531274651,
+          0.1865217131307918,
+          0.8463847330957166
+        ]
+      ],
+      "learned_b": [
+        -0.28934224827419275,
+        -0.4671859544519055,
+        0.08613658665475295,
+        -0.010660163805595048
+      ],
+      "learned_c": [
+        -0.28934224827419275,
+        -0.4671859544519055,
+        0.08613658665475295,
+        -0.010660163805595048
+      ]
+    },
+    {
+      "name": "chambers_41_bridge_0.3",
+      "family": "hidden_bridge",
+      "parameter": 0.3,
+      "cells": 16,
+      "exact_dc": 7.7582429197401765,
+      "learned_dc": 7.753154469871099,
+      "true_slow_rate": 0.01654350652625852,
+      "learned_slow_rate": 0.016589688982919324,
+      "relative_slow_rate_error": 0.0027915760535712764,
+      "selection": {
+        "selected_order": 4,
+        "validation_mse": 6.452503071324453e-09,
+        "validation_noise_variance": 6.040576419498738e-09,
+        "hankel_eigenvalues": [
+          2.878275564894444,
+          0.33926196009440895,
+          0.033219774265579184,
+          0.008768691893405232,
+          0.0015526334802077578,
+          0.0014148157335679597,
+          0.0012289712980568057,
+          0.0012022540191733372,
+          0.001197185806211047,
+          0.001102430759326926,
+          0.0010766631574806523,
+          0.0010650620678566386
+        ],
+        "candidates": [
+          {
+            "order": 1,
+            "mse": 7.478355861180946e-05
+          },
+          {
+            "order": 2,
+            "mse": 7.154424816097906e-07
+          },
+          {
+            "order": 3,
+            "mse": 4.774798334062185e-08
+          },
+          {
+            "order": 4,
+            "mse": 6.452503071324453e-09
+          }
+        ]
+      },
+      "forecast_nrmse": {
+        "random_blocks": {
+          "dynamic": 0.0006422674515498242,
+          "one_mode_exact_dc": 0.19057808768977383,
+          "one_mode_hankel": 0.23596220965301112,
+          "static_exact_dc": 2.3057826633310494
+        },
+        "new_pulses": {
+          "dynamic": 0.0005644616955974204,
+          "one_mode_exact_dc": 0.09392471438307429,
+          "one_mode_hankel": 0.19194919817964876,
+          "static_exact_dc": 1.1630006433895577
+        },
+        "chirp": {
+          "dynamic": 0.0007031149095850608,
+          "one_mode_exact_dc": 0.29152082390365014,
+          "one_mode_hankel": 0.3033457683835588,
+          "static_exact_dc": 3.34848458911993
+        }
+      },
+      "controls": {
+        "2.0": {
+          "dynamic": {
+            "time": 2.0,
+            "endpoint": 0.9998742326268513,
+            "relative_endpoint_error": 0.00012576737314873299,
+            "effort": 3.0150733550458635,
+            "oracle_minimum_effort": 3.015831478516141,
+            "effort_ratio": 0.999748618755498
+          },
+          "one_mode_exact_dc": {
+            "time": 2.0,
+            "endpoint": 2.715680774237268,
+            "relative_endpoint_error": 1.715680774237268,
+            "effort": 25.527865894752054,
+            "oracle_minimum_effort": 3.015831478516141,
+            "effort_ratio": 8.464619484412424
+          },
+          "one_mode_hankel": {
+            "time": 2.0,
+            "endpoint": 2.060199501960906,
+            "relative_endpoint_error": 1.060199501960906,
+            "effort": 14.625311858188162,
+            "oracle_minimum_effort": 3.015831478516141,
+            "effort_ratio": 4.849512302784291
+          }
+        },
+        "8.0": {
+          "dynamic": {
+            "time": 8.0,
+            "endpoint": 0.9999692661360134,
+            "relative_endpoint_error": 3.073386398655398e-05,
+            "effort": 2.2442138310542528,
+            "oracle_minimum_effort": 2.2443506769645887,
+            "effort_ratio": 0.9999390265025245
+          },
+          "one_mode_exact_dc": {
+            "time": 8.0,
+            "endpoint": 1.5112419868115072,
+            "relative_endpoint_error": 0.5112419868115072,
+            "effort": 7.101691476908179,
+            "oracle_minimum_effort": 2.2443506769645887,
+            "effort_ratio": 3.164252159788588
+          },
+          "one_mode_hankel": {
+            "time": 8.0,
+            "endpoint": 1.193786788034534,
+            "relative_endpoint_error": 0.19378678803453409,
+            "effort": 4.327936769326621,
+            "oracle_minimum_effort": 2.2443506769645887,
+            "effort_ratio": 1.9283692222197715
+          }
+        },
+        "32.0": {
+          "dynamic": {
+            "time": 32.0,
+            "endpoint": 1.000045959632028,
+            "relative_endpoint_error": 4.595963202791431e-05,
+            "effort": 1.5963277613411502,
+            "oracle_minimum_effort": 1.596180116308191,
+            "effort_ratio": 1.0000924989801907
+          },
+          "one_mode_exact_dc": {
+            "time": 32.0,
+            "endpoint": 1.1034045760501345,
+            "relative_endpoint_error": 0.10340457605013453,
+            "effort": 2.6158794847822584,
+            "oracle_minimum_effort": 1.596180116308191,
+            "effort_ratio": 1.6388372828703899
+          },
+          "one_mode_hankel": {
+            "time": 32.0,
+            "endpoint": 0.9683738292832176,
+            "relative_endpoint_error": 0.03162617071678242,
+            "effort": 1.9205308786149846,
+            "oracle_minimum_effort": 1.596180116308191,
+            "effort_ratio": 1.203204362084766
+          }
+        },
+        "128.0": {
+          "dynamic": {
+            "time": 128.0,
+            "endpoint": 0.9999915704135163,
+            "relative_endpoint_error": 8.429586483726936e-06,
+            "effort": 1.3134821422149403,
+            "oracle_minimum_effort": 1.3135035402386595,
+            "effort_ratio": 0.9999837091998128
+          },
+          "one_mode_exact_dc": {
+            "time": 128.0,
+            "endpoint": 1.0424228585136204,
+            "relative_endpoint_error": 0.042422858513620376,
+            "effort": 1.825224539863946,
+            "oracle_minimum_effort": 1.3135035402386595,
+            "effort_ratio": 1.389584789038565
+          },
+          "one_mode_hankel": {
+            "time": 128.0,
+            "endpoint": 0.9992279701289452,
+            "relative_endpoint_error": 0.0007720298710548468,
+            "effort": 1.6317436916398287,
+            "oracle_minimum_effort": 1.3135035402386595,
+            "effort_ratio": 1.2422834363608537
+          }
+        }
+      },
+      "learned_A": [
+        [
+          0.9853293920933408,
+          -0.046484708387099026,
+          -0.010154859351218147,
+          0.003779659275030149
+        ],
+        [
+          -0.046484708387099026,
+          0.6089517089205817,
+          -0.18342256963168457,
+          0.07285841366538633
+        ],
+        [
+          -0.010154859351218147,
+          -0.18342256963168457,
+          0.6291892684670471,
+          0.27565259343771487
+        ],
+        [
+          0.003779659275030149,
+          0.07285841366538633,
+          0.27565259343771487,
+          0.6328896988880475
+        ]
+      ],
+      "learned_b": [
+        -0.30740141321058145,
+        -0.45424329885645603,
+        -0.08815000130656363,
+        0.02936757706823705
+      ],
+      "learned_c": [
+        -0.30740141321058145,
+        -0.45424329885645603,
+        -0.08815000130656363,
+        0.02936757706823705
+      ]
+    },
+    {
+      "name": "chambers_42_bridge_0.015",
+      "family": "hidden_bridge",
+      "parameter": 0.015,
+      "cells": 16,
+      "exact_dc": 71.17763682505804,
+      "learned_dc": 70.70282519541662,
+      "true_slow_rate": 0.0018108054143011075,
+      "learned_slow_rate": 0.0018246348638998105,
+      "relative_slow_rate_error": 0.007637181493650669,
+      "selection": {
+        "selected_order": 3,
+        "validation_mse": 1.6585568752627527e-08,
+        "validation_noise_variance": 5.318392916837509e-09,
+        "hankel_eigenvalues": [
+          5.6580816163715895,
+          0.2865372623900069,
+          0.030485379890672588,
+          0.0013546478837863423,
+          0.0013078977689326124,
+          0.0012529517541327749,
+          0.0012187151234324119,
+          0.0011631840077159985,
+          0.0011204373959125364,
+          0.0010264214821479791,
+          0.0010152889349283238,
+          0.0009721749211310009
+        ],
+        "candidates": [
+          {
+            "order": 1,
+            "mse": 0.00020604198179525232
+          },
+          {
+            "order": 2,
+            "mse": 3.3081100462232406e-06
+          },
+          {
+            "order": 3,
+            "mse": 1.6585568752627527e-08
+          }
+        ]
+      },
+      "forecast_nrmse": {
+        "random_blocks": {
+          "dynamic": 0.002927655013988093,
+          "one_mode_exact_dc": 0.030400756313176028,
+          "one_mode_hankel": 0.30163869093947726,
+          "static_exact_dc": 4.542644883705127
+        },
+        "new_pulses": {
+          "dynamic": 0.0027299073752047247,
+          "one_mode_exact_dc": 0.03600696751833848,
+          "one_mode_hankel": 0.29371641984849084,
+          "static_exact_dc": 5.157718062490115
+        },
+        "chirp": {
+          "dynamic": 0.003635054899972755,
+          "one_mode_exact_dc": 0.11038496665055086,
+          "one_mode_hankel": 0.3654023405776228,
+          "static_exact_dc": 16.027400949059682
+        }
+      },
+      "controls": {
+        "2.0": {
+          "dynamic": {
+            "time": 2.0,
+            "endpoint": 1.000339325697467,
+            "relative_endpoint_error": 0.0003393256974670855,
+            "effort": 3.6900906162862914,
+            "oracle_minimum_effort": 3.687581444596183,
+            "effort_ratio": 1.000680438311074
+          },
+          "one_mode_exact_dc": {
+            "time": 2.0,
+            "endpoint": 2.5681767302758365,
+            "relative_endpoint_error": 1.5681767302758365,
+            "effort": 29.39193389259385,
+            "oracle_minimum_effort": 3.687581444596183,
+            "effort_ratio": 7.970517894774926
+          },
+          "one_mode_hankel": {
+            "time": 2.0,
+            "endpoint": 2.202230127210974,
+            "relative_endpoint_error": 1.2022301272109739,
+            "effort": 21.58992656035743,
+            "oracle_minimum_effort": 3.687581444596183,
+            "effort_ratio": 5.854766026115983
+          }
+        },
+        "8.0": {
+          "dynamic": {
+            "time": 8.0,
+            "endpoint": 1.00017401357533,
+            "relative_endpoint_error": 0.00017401357533008976,
+            "effort": 2.553329773421,
+            "oracle_minimum_effort": 2.5524359223210498,
+            "effort_ratio": 1.0003501953142617
+          },
+          "one_mode_exact_dc": {
+            "time": 8.0,
+            "endpoint": 1.463462754560082,
+            "relative_endpoint_error": 0.463462754560082,
+            "effort": 7.429116831231523,
+            "oracle_minimum_effort": 2.5524359223210498,
+            "effort_ratio": 2.9105987602916503
+          },
+          "one_mode_hankel": {
+            "time": 8.0,
+            "endpoint": 1.2652270068073128,
+            "relative_endpoint_error": 0.2652270068073128,
+            "effort": 5.529521703509344,
+            "oracle_minimum_effort": 2.5524359223210498,
+            "effort_ratio": 2.166370428794581
+          }
+        },
+        "32.0": {
+          "dynamic": {
+            "time": 32.0,
+            "endpoint": 0.9999999540729806,
+            "relative_endpoint_error": 4.5927019409752745e-08,
+            "effort": 1.3187140783912534,
+            "oracle_minimum_effort": 1.3187126391876043,
+            "effort_ratio": 1.000001091370179
+          },
+          "one_mode_exact_dc": {
+            "time": 32.0,
+            "endpoint": 1.1069616302287344,
+            "relative_endpoint_error": 0.1069616302287344,
+            "effort": 1.9398924743427357,
+            "oracle_minimum_effort": 1.3187126391876043,
+            "effort_ratio": 1.4710501868988004
+          },
+          "one_mode_hankel": {
+            "time": 32.0,
+            "endpoint": 0.9832168314569344,
+            "relative_endpoint_error": 0.016783168543065607,
+            "effort": 1.519695762153178,
+            "oracle_minimum_effort": 1.3187126391876043,
+            "effort_ratio": 1.1524085816674887
+          }
+        },
+        "128.0": {
+          "dynamic": {
+            "time": 128.0,
+            "endpoint": 1.000110679379229,
+            "relative_endpoint_error": 0.00011067937922892845,
+            "effort": 0.5152781135818855,
+            "oracle_minimum_effort": 0.5151637882200244,
+            "effort_ratio": 1.0002219204153617
+          },
+          "one_mode_exact_dc": {
+            "time": 128.0,
+            "endpoint": 1.0184681161021623,
+            "relative_endpoint_error": 0.018468116102162258,
+            "effort": 0.5734776824669282,
+            "oracle_minimum_effort": 0.5151637882200244,
+            "effort_ratio": 1.1131948626443404
+          },
+          "one_mode_hankel": {
+            "time": 128.0,
+            "endpoint": 0.9878774853913966,
+            "relative_endpoint_error": 0.012122514608603363,
+            "effort": 0.5378574143381235,
+            "oracle_minimum_effort": 0.5151637882200244,
+            "effort_ratio": 1.0440512835665514
+          }
+        }
+      },
+      "learned_A": [
+        [
+          0.9979742789187427,
+          0.02242854025905463,
+          0.004093055195859783
+        ],
+        [
+          0.02242854025905463,
+          0.4970735545734461,
+          -0.24299650643452206
+        ],
+        [
+          0.004093055195859783,
+          -0.24299650643452206,
+          0.4722420067310853
+        ]
+      ],
+      "learned_b": [
+        0.27626386583168894,
+        -0.45961100203719035,
+        -0.0816671741813878
+      ],
+      "learned_c": [
+        0.27626386583168894,
+        -0.45961100203719035,
+        -0.0816671741813878
+      ]
+    },
+    {
+      "name": "chambers_42_bridge_0.04",
+      "family": "hidden_bridge",
+      "parameter": 0.04,
+      "cells": 16,
+      "exact_dc": 29.510970158549238,
+      "learned_dc": 29.39372013876117,
+      "true_slow_rate": 0.004450474905848227,
+      "learned_slow_rate": 0.004476349451446057,
+      "relative_slow_rate_error": 0.005813884168592631,
+      "selection": {
+        "selected_order": 4,
+        "validation_mse": 1.1072281902836016e-08,
+        "validation_noise_variance": 5.283513987093536e-09,
+        "hankel_eigenvalues": [
+          5.069727928816173,
+          0.2833445145394504,
+          0.030193309254554254,
+          0.0016000692911138483,
+          0.0014489586600723789,
+          0.001256451864712137,
+          0.0011232471672787273,
+          0.0010851983335118578,
+          0.0010728585501270005,
+          0.0010351484732749995,
+          0.0010180550605346469,
+          0.0009661361107080843
+        ],
+        "candidates": [
+          {
+            "order": 1,
+            "mse": 9.98940908417068e-05
+          },
+          {
+            "order": 2,
+            "mse": 1.454840938890205e-06
+          },
+          {
+            "order": 3,
+            "mse": 1.7802731247503683e-08
+          },
+          {
+            "order": 4,
+            "mse": 1.1072281902836016e-08
+          }
+        ]
+      },
+      "forecast_nrmse": {
+        "random_blocks": {
+          "dynamic": 0.001989867969782826,
+          "one_mode_exact_dc": 0.12390282060131685,
+          "one_mode_hankel": 0.2185612066027798,
+          "static_exact_dc": 7.675619598668827
+        },
+        "new_pulses": {
+          "dynamic": 0.0024428956860739637,
+          "one_mode_exact_dc": 0.048170618003944767,
+          "one_mode_hankel": 0.2130611241871208,
+          "static_exact_dc": 2.9267783179742017
+        },
+        "chirp": {
+          "dynamic": 0.0025073053498607845,
+          "one_mode_exact_dc": 0.1523185727328331,
+          "one_mode_hankel": 0.24836977129531831,
+          "static_exact_dc": 9.180230256222522
+        }
+      },
+      "controls": {
+        "2.0": {
+          "dynamic": {
+            "time": 2.0,
+            "endpoint": 0.9997966319557081,
+            "relative_endpoint_error": 0.00020336804429188504,
+            "effort": 3.6860975910885276,
+            "oracle_minimum_effort": 3.687595793578377,
+            "effort_ratio": 0.9995937183537148
+          },
+          "one_mode_exact_dc": {
+            "time": 2.0,
+            "endpoint": 2.513750808684843,
+            "relative_endpoint_error": 1.513750808684843,
+            "effort": 28.123880944630923,
+            "oracle_minimum_effort": 3.687595793578377,
+            "effort_ratio": 7.626617047781154
+          },
+          "one_mode_hankel": {
+            "time": 2.0,
+            "endpoint": 2.1470483077853437,
+            "relative_endpoint_error": 1.1470483077853437,
+            "effort": 20.490617795833995,
+            "oracle_minimum_effort": 3.687595793578377,
+            "effort_ratio": 5.556633357570425
+          }
+        },
+        "8.0": {
+          "dynamic": {
+            "time": 8.0,
+            "endpoint": 0.9998998001986584,
+            "relative_endpoint_error": 0.00010019980134157169,
+            "effort": 2.5564940428259137,
+            "oracle_minimum_effort": 2.557005328321761,
+            "effort_ratio": 0.9998000451973313
+          },
+          "one_mode_exact_dc": {
+            "time": 8.0,
+            "endpoint": 1.444260000925096,
+            "relative_endpoint_error": 0.4442600009250961,
+            "effort": 7.223582076086998,
+            "oracle_minimum_effort": 2.557005328321761,
+            "effort_ratio": 2.8250164346853555
+          },
+          "one_mode_hankel": {
+            "time": 8.0,
+            "endpoint": 1.2460209461165195,
+            "relative_endpoint_error": 0.24602094611651948,
+            "effort": 5.348961076695708,
+            "oracle_minimum_effort": 2.557005328321761,
+            "effort_ratio": 2.0918849943134026
+          }
+        },
+        "32.0": {
+          "dynamic": {
+            "time": 32.0,
+            "endpoint": 1.0000345846581535,
+            "relative_endpoint_error": 3.458465815353584e-05,
+            "effort": 1.3731651879754119,
+            "oracle_minimum_effort": 1.3730697613451204,
+            "effort_ratio": 1.0000694987487002
+          },
+          "one_mode_exact_dc": {
+            "time": 32.0,
+            "endpoint": 1.1004077710778917,
+            "relative_endpoint_error": 0.10040777107789167,
+            "effort": 2.0071023154795586,
+            "oracle_minimum_effort": 1.3730697613451204,
+            "effort_ratio": 1.4617628120462807
+          },
+          "one_mode_hankel": {
+            "time": 32.0,
+            "endpoint": 0.9805271820095849,
+            "relative_endpoint_error": 0.019472817990415114,
+            "effort": 1.579579907927391,
+            "oracle_minimum_effort": 1.3730697613451204,
+            "effort_ratio": 1.150400330992625
+          }
+        },
+        "128.0": {
+          "dynamic": {
+            "time": 128.0,
+            "endpoint": 1.0000225905160678,
+            "relative_endpoint_error": 2.2590516067788613e-05,
+            "effort": 0.6505015174954343,
+            "oracle_minimum_effort": 0.6504719163386777,
+            "effort_ratio": 1.0000455072017915
+          },
+          "one_mode_exact_dc": {
+            "time": 128.0,
+            "endpoint": 1.0178829112763785,
+            "relative_endpoint_error": 0.017882911276378533,
+            "effort": 0.7363829762392313,
+            "oracle_minimum_effort": 0.6504719163386777,
+            "effort_ratio": 1.1320749716361662
+          },
+          "one_mode_hankel": {
+            "time": 128.0,
+            "endpoint": 0.9922682004098483,
+            "relative_endpoint_error": 0.007731799590151689,
+            "effort": 0.6968747102036792,
+            "oracle_minimum_effort": 0.6504719163386777,
+            "effort_ratio": 1.0713371210953881
+          }
+        }
+      },
+      "learned_A": [
+        [
+          0.9963598499332144,
+          0.025195273705510363,
+          0.004632343197842791,
+          -0.0002993882942244034
+        ],
+        [
+          0.025195273705510363,
+          0.4935640704371989,
+          -0.2434644377192492,
+          0.020178730360497832
+        ],
+        [
+          0.004632343197842791,
+          -0.2434644377192492,
+          0.4739463958029294,
+          0.1156452955701747
+        ],
+        [
+          -0.0002993882942244034,
+          0.020178730360497832,
+          0.1156452955701747,
+          0.6950885923621629
+        ]
+      ],
+      "learned_b": [
+        0.28023538118827607,
+        -0.45766906389758355,
+        -0.08059133358862368,
+        0.0042818890624662575
+      ],
+      "learned_c": [
+        0.28023538118827607,
+        -0.45766906389758355,
+        -0.08059133358862368,
+        0.0042818890624662575
+      ]
+    },
+    {
+      "name": "chambers_42_bridge_0.1",
+      "family": "hidden_bridge",
+      "parameter": 0.1,
+      "cells": 16,
+      "exact_dc": 14.510970158536347,
+      "learned_dc": 14.47922839731885,
+      "true_slow_rate": 0.009261766415572036,
+      "learned_slow_rate": 0.009303678395394373,
+      "relative_slow_rate_error": 0.004525268500819468,
+      "selection": {
+        "selected_order": 4,
+        "validation_mse": 6.951918602135083e-09,
+        "validation_noise_variance": 5.194903172315724e-09,
+        "hankel_eigenvalues": [
+          4.161913661863376,
+          0.2779942486482198,
+          0.03144097843268823,
+          0.0050692063397375035,
+          0.0013275679294180262,
+          0.0012632366247055946,
+          0.0012338053040285585,
+          0.0011813153240865658,
+          0.001137618677379431,
+          0.001072394758147747,
+          0.0010377779626474612,
+          0.0010246262360933318
+        ],
+        "candidates": [
+          {
+            "order": 1,
+            "mse": 6.649461126297524e-05
+          },
+          {
+            "order": 2,
+            "mse": 9.270566358705435e-07
+          },
+          {
+            "order": 3,
+            "mse": 3.3155830371142866e-08
+          },
+          {
+            "order": 4,
+            "mse": 6.951918602135083e-09
+          },
+          {
+            "order": 5,
+            "mse": 6.457371121615563e-09
+          }
+        ]
+      },
+      "forecast_nrmse": {
+        "random_blocks": {
+          "dynamic": 0.0012235425265890714,
+          "one_mode_exact_dc": 0.1406414789856081,
+          "one_mode_hankel": 0.19287034900269107,
+          "static_exact_dc": 4.367038359784879
+        },
+        "new_pulses": {
+          "dynamic": 0.0015005004576506894,
+          "one_mode_exact_dc": 0.059525603300906116,
+          "one_mode_hankel": 0.16029688334778006,
+          "static_exact_dc": 1.8001210594630503
+        },
+        "chirp": {
+          "dynamic": 0.0013360440113580375,
+          "one_mode_exact_dc": 0.18923483708841407,
+          "one_mode_hankel": 0.22289413668185443,
+          "static_exact_dc": 5.551657999450328
+        }
+      },
+      "controls": {
+        "2.0": {
+          "dynamic": {
+            "time": 2.0,
+            "endpoint": 1.0000442361323885,
+            "relative_endpoint_error": 4.4236132388464355e-05,
+            "effort": 3.6879581509400032,
+            "oracle_minimum_effort": 3.6876291731798685,
+            "effort_ratio": 1.0000892111827642
+          },
+          "one_mode_exact_dc": {
+            "time": 2.0,
+            "endpoint": 2.4276358251475383,
+            "relative_endpoint_error": 1.4276358251475383,
+            "effort": 26.168333550231075,
+            "oracle_minimum_effort": 3.6876291731798685,
+            "effort_ratio": 7.096248652265092
+          },
+          "one_mode_hankel": {
+            "time": 2.0,
+            "endpoint": 2.0485805837231057,
+            "relative_endpoint_error": 1.0485805837231057,
+            "effort": 18.598769460803318,
+            "oracle_minimum_effort": 3.6876291731798685,
+            "effort_ratio": 5.043557415174007
+          }
+        },
+        "8.0": {
+          "dynamic": {
+            "time": 8.0,
+            "endpoint": 0.9999937149548938,
+            "relative_endpoint_error": 6.285045106246834e-06,
+            "effort": 2.566900232307506,
+            "oracle_minimum_effort": 2.5669304263392254,
+            "effort_ratio": 0.9999882373003143
+          },
+          "one_mode_exact_dc": {
+            "time": 8.0,
+            "endpoint": 1.4154563811756045,
+            "relative_endpoint_error": 0.41545638117560446,
+            "effort": 6.924294637248181,
+            "oracle_minimum_effort": 2.5669304263392254,
+            "effort_ratio": 2.6974999268379554
+          },
+          "one_mode_hankel": {
+            "time": 8.0,
+            "endpoint": 1.2121838421552777,
+            "relative_endpoint_error": 0.21218384215527775,
+            "effort": 5.039810104376313,
+            "oracle_minimum_effort": 2.5669304263392254,
+            "effort_ratio": 1.9633606165024637
+          }
+        },
+        "32.0": {
+          "dynamic": {
+            "time": 32.0,
+            "endpoint": 1.0001495205877926,
+            "relative_endpoint_error": 0.00014952058779260646,
+            "effort": 1.4809897008846762,
+            "oracle_minimum_effort": 1.480546008030352,
+            "effort_ratio": 1.0002996819091858
+          },
+          "one_mode_exact_dc": {
+            "time": 32.0,
+            "endpoint": 1.0900578479947136,
+            "relative_endpoint_error": 0.09005784799471361,
+            "effort": 2.1485920944948447,
+            "oracle_minimum_effort": 1.480546008030352,
+            "effort_ratio": 1.4512160262775147
+          },
+          "one_mode_hankel": {
+            "time": 32.0,
+            "endpoint": 0.976332129737801,
+            "relative_endpoint_error": 0.023667870262198965,
+            "effort": 1.7004311272671429,
+            "oracle_minimum_effort": 1.480546008030352,
+            "effort_ratio": 1.148516235256556
+          }
+        },
+        "128.0": {
+          "dynamic": {
+            "time": 128.0,
+            "endpoint": 1.000160639519868,
+            "relative_endpoint_error": 0.00016063951986811098,
+            "effort": 0.9166599307892587,
+            "oracle_minimum_effort": 0.9163649926610327,
+            "effort_ratio": 1.000321856607998
+          },
+          "one_mode_exact_dc": {
+            "time": 128.0,
+            "endpoint": 1.0203302159905878,
+            "relative_endpoint_error": 0.02033021599058782,
+            "effort": 1.0796280086119399,
+            "oracle_minimum_effort": 0.9163649926610327,
+            "effort_ratio": 1.178163741804243
+          },
+          "one_mode_hankel": {
+            "time": 128.0,
+            "endpoint": 0.997593414998169,
+            "relative_endpoint_error": 0.0024065850018309964,
+            "effort": 1.0251866365962,
+            "oracle_minimum_effort": 0.9163649926610327,
+            "effort_ratio": 1.118753602338256
+          }
+        }
+      },
+      "learned_A": [
+        [
+          0.9931522944294537,
+          -0.031002767231920296,
+          -0.005836605031139522,
+          0.00095143542016289
+        ],
+        [
+          -0.031002767231920296,
+          0.4916402305929532,
+          -0.24245476877757854,
+          0.03753540169726058
+        ],
+        [
+          -0.005836605031139522,
+          -0.24245476877757854,
+          0.5182166451791296,
+          0.1605634989333608
+        ],
+        [
+          0.00095143542016289,
+          0.03753540169726058,
+          0.1605634989333608,
+          0.8644473343752159
+        ]
+      ],
+      "learned_b": [
+        0.2877940080424629,
+        0.452876347879414,
+        0.08000674367122858,
+        -0.00888181913184558
+      ],
+      "learned_c": [
+        0.2877940080424629,
+        0.452876347879414,
+        0.08000674367122858,
+        -0.00888181913184558
+      ]
+    },
+    {
+      "name": "chambers_42_bridge_0.3",
+      "family": "hidden_bridge",
+      "parameter": 0.3,
+      "cells": 16,
+      "exact_dc": 7.844303491871267,
+      "learned_dc": 7.844508741991863,
+      "true_slow_rate": 0.017137970217230215,
+      "learned_slow_rate": 0.01714741345298333,
+      "relative_slow_rate_error": 0.0005510124964287488,
+      "selection": {
+        "selected_order": 4,
+        "validation_mse": 5.5379576703480924e-09,
+        "validation_noise_variance": 5.452479473871973e-09,
+        "hankel_eigenvalues": [
+          3.000245505435382,
+          0.2719082810455185,
+          0.04246773356774521,
+          0.010025121950219883,
+          0.0016930579210104187,
+          0.0014489987629959663,
+          0.0013838837602528605,
+          0.0013298571264036604,
+          0.001313899621212835,
+          0.0012484508368693589,
+          0.0012204917935733472,
+          0.0011497520549401926
+        ],
+        "candidates": [
+          {
+            "order": 1,
+            "mse": 5.662230600708283e-05
+          },
+          {
+            "order": 2,
+            "mse": 1.015057019851153e-06
+          },
+          {
+            "order": 3,
+            "mse": 5.744850898707651e-08
+          },
+          {
+            "order": 4,
+            "mse": 5.5379576703480924e-09
+          },
+          {
+            "order": 5,
+            "mse": 5.354121619351496e-09
+          }
+        ]
+      },
+      "forecast_nrmse": {
+        "random_blocks": {
+          "dynamic": 0.0003651678305199855,
+          "one_mode_exact_dc": 0.18957799379313847,
+          "one_mode_hankel": 0.2128359184870066,
+          "static_exact_dc": 3.0367972920794637
+        },
+        "new_pulses": {
+          "dynamic": 0.00019281184545350376,
+          "one_mode_exact_dc": 0.0740259626252686,
+          "one_mode_hankel": 0.15223910196469204,
+          "static_exact_dc": 1.160588127475481
+        },
+        "chirp": {
+          "dynamic": 0.00040619146759769106,
+          "one_mode_exact_dc": 0.22819209766384996,
+          "one_mode_hankel": 0.23859408429605225,
+          "static_exact_dc": 3.4093906838003054
+        }
+      },
+      "controls": {
+        "2.0": {
+          "dynamic": {
+            "time": 2.0,
+            "endpoint": 1.000486894128527,
+            "relative_endpoint_error": 0.00048689412852698233,
+            "effort": 3.6913244032771018,
+            "oracle_minimum_effort": 3.687730620681616,
+            "effort_ratio": 1.000974524162728
+          },
+          "one_mode_exact_dc": {
+            "time": 2.0,
+            "endpoint": 2.336222285619531,
+            "relative_endpoint_error": 1.336222285619531,
+            "effort": 24.134542929926514,
+            "oracle_minimum_effort": 3.687730620681616,
+            "effort_ratio": 6.544551490440926
+          },
+          "one_mode_hankel": {
+            "time": 2.0,
+            "endpoint": 1.8893867712458905,
+            "relative_endpoint_error": 0.8893867712458905,
+            "effort": 15.725351277824577,
+            "oracle_minimum_effort": 3.687730620681616,
+            "effort_ratio": 4.264235351040366
+          }
+        },
+        "8.0": {
+          "dynamic": {
+            "time": 8.0,
+            "endpoint": 1.000415588693591,
+            "relative_endpoint_error": 0.0004155886935910402,
+            "effort": 2.594205323848219,
+            "oracle_minimum_effort": 2.592048722403075,
+            "effort_ratio": 1.0008320065230658
+          },
+          "one_mode_exact_dc": {
+            "time": 8.0,
+            "endpoint": 1.3936932969447315,
+            "relative_endpoint_error": 0.39369329694473154,
+            "effort": 6.726241916856237,
+            "oracle_minimum_effort": 2.592048722403075,
+            "effort_ratio": 2.594951961636112
+          },
+          "one_mode_hankel": {
+            "time": 8.0,
+            "endpoint": 1.159938383380448,
+            "relative_endpoint_error": 0.15993838338044797,
+            "effort": 4.589820704323488,
+            "oracle_minimum_effort": 2.592048722403075,
+            "effort_ratio": 1.7707308757947609
+          }
+        },
+        "32.0": {
+          "dynamic": {
+            "time": 32.0,
+            "endpoint": 1.0002457096023174,
+            "relative_endpoint_error": 0.000245709602317401,
+            "effort": 1.6961113811656272,
+            "oracle_minimum_effort": 1.6952771715707207,
+            "effort_ratio": 1.0004920785868505
+          },
+          "one_mode_exact_dc": {
+            "time": 32.0,
+            "endpoint": 1.0821473834718036,
+            "relative_endpoint_error": 0.08214738347180361,
+            "effort": 2.4921344051797654,
+            "oracle_minimum_effort": 1.6952771715707207,
+            "effort_ratio": 1.470045398458787
+          },
+          "one_mode_hankel": {
+            "time": 32.0,
+            "endpoint": 0.9731947155531323,
+            "relative_endpoint_error": 0.026805284446867694,
+            "effort": 1.9586463745943843,
+            "oracle_minimum_effort": 1.6952771715707207,
+            "effort_ratio": 1.155354656713536
+          }
+        },
+        "128.0": {
+          "dynamic": {
+            "time": 128.0,
+            "endpoint": 1.0001348781969857,
+            "relative_endpoint_error": 0.00013487819698565495,
+            "effort": 1.3647541913301708,
+            "oracle_minimum_effort": 1.3643853753375332,
+            "effort_ratio": 1.0002703165830595
+          },
+          "one_mode_exact_dc": {
+            "time": 128.0,
+            "endpoint": 1.0339200175580978,
+            "relative_endpoint_error": 0.033920017558097815,
+            "effort": 1.7534196079283242,
+            "oracle_minimum_effort": 1.3643853753375332,
+            "effort_ratio": 1.2851351528849013
+          },
+          "one_mode_hankel": {
+            "time": 128.0,
+            "endpoint": 0.9995988181002823,
+            "relative_endpoint_error": 0.00040118189971771745,
+            "effort": 1.612876303194282,
+            "oracle_minimum_effort": 1.3643853753375332,
+            "effort_ratio": 1.1821266427714934
+          }
+        }
+      },
+      "learned_A": [
+        [
+          0.9865781462300123,
+          -0.04357419588845684,
+          0.009170090566769176,
+          -0.0030164586645703368
+        ],
+        [
+          -0.04357419588845684,
+          0.5021301178427401,
+          0.23902209897456184,
+          -0.09231394285752825
+        ],
+        [
+          0.009170090566769176,
+          0.23902209897456184,
+          0.6678354772247147,
+          0.2325904987432837
+        ],
+        [
+          -0.0030164586645703368,
+          -0.09231394285752825,
+          0.2325904987432837,
+          0.6910926772181156
+        ]
+      ],
+      "learned_b": [
+        0.30159854277867887,
+        0.44197986382603643,
+        -0.08559346604228191,
+        0.023887265833433858
+      ],
+      "learned_c": [
+        0.30159854277867887,
+        0.44197986382603643,
+        -0.08559346604228191,
+        0.023887265833433858
+      ]
+    }
+  ]
+}
