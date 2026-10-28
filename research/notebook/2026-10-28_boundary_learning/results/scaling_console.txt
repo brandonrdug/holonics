@@ -1,0 +1,60 @@
+regions=4 physical=64 retained=16 error=0.000783122 speedup=1.03 full_s=0.00512 learned_s=0.00498
+regions=16 physical=256 retained=61 error=0.000713088 speedup=0.826 full_s=0.0061 learned_s=0.00739
+regions=64 physical=1024 retained=241 error=0.00068555 speedup=1.06 full_s=0.00937 learned_s=0.00881
+regions=256 physical=4096 retained=961 error=0.000609933 speedup=1.56 full_s=0.0234 learned_s=0.015
+regions=1024 physical=16384 retained=3841 error=0.000617567 speedup=1.93 full_s=0.0775 learned_s=0.0402
+{
+  "contact_selection": {
+    "source_port": 56,
+    "target_port": 63,
+    "selected_row": 7,
+    "actual_best_row": 7,
+    "before_response": 2.065814309982033e-05,
+    "selected_response": 0.02645151510939659,
+    "all_candidate_readings": [
+      {
+        "row": 1,
+        "predicted_dc_gain": 0.0003312960485452403,
+        "actual_terminal_gain": 0.0002820016430720344,
+        "actual_terminal_response": 0.00030265978617185477
+      },
+      {
+        "row": 2,
+        "predicted_dc_gain": 0.0007809197497778375,
+        "actual_terminal_gain": 0.000707968363312572,
+        "actual_terminal_response": 0.0007286265064123923
+      },
+      {
+        "row": 3,
+        "predicted_dc_gain": 0.001970232103606927,
+        "actual_terminal_gain": 0.0018663376883637501,
+        "actual_terminal_response": 0.0018869958314635706
+      },
+      {
+        "row": 4,
+        "predicted_dc_gain": 0.004800002330728369,
+        "actual_terminal_gain": 0.004665554855650092,
+        "actual_terminal_response": 0.004686212998749912
+      },
+      {
+        "row": 5,
+        "predicted_dc_gain": 0.010779668350512233,
+        "actual_terminal_gain": 0.01063186553293622,
+        "actual_terminal_response": 0.01065252367603604
+      },
+      {
+        "row": 6,
+        "predicted_dc_gain": 0.02041880307191487,
+        "actual_terminal_gain": 0.02029006617518409,
+        "actual_terminal_response": 0.02031072431828391
+      },
+      {
+        "row": 7,
+        "predicted_dc_gain": 0.026532128224386105,
+        "actual_terminal_gain": 0.02643085696629677,
+        "actual_terminal_response": 0.02645151510939659
+      }
+    ]
+  }
+}
+finished elapsed_seconds=1.927

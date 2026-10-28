@@ -189,3 +189,10 @@ The determinant's immediate practical role is choosing informative contacts/prob
 resource expenditure. The experiment does not yet grow its physical contact graph or learn a
 nonlinear parametron medium; those are distinguishable extensions of this running loop, not
 premises smuggled into its reported result.
+
+
+The subsequent [scaling and composition study](SCALING.md) now joins up to 1,024 learned regions
+without global retraining: 16,384 physical state coordinates become 3,841 retained coordinates,
+with 0.0618% whole-output NRMSE and a measured 1.93× CPU speedup at that size. It also selects and
+executes a new contact from the learned regional responses. `composition.py` is the executing
+join, and `scaling.py` records its resource behavior and contact-selection outcome.
