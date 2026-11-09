@@ -85,3 +85,22 @@ clocks' reading, not to the bands). Receipts: `parity.sh`, `parity.out`, `parity
 - A deposit's step outside the certificate is held on its mode, not refused as a whole (ring.rs refuses the candidate).
 - The balance is printed on the held regions at each lap's end (every read's ticks are checked, but only that read's sums are
   printed), and the bands' state opens at rest in every read: the stored amount does not carry across reads.
+
+## 4. The writer as one passage, and the walk's heat (theory, November 9 19:02 and 19:05)
+
+[definition; theory, November 9 19:02] Theory's scope correction: the measured drain lives between reads (each refine read
+reopens a place, reads the region afresh from its contents and redraws it at T = 1), so a join confined to one read's K ticks
+never reaches the walk. Built so far, of its three parts:
+
+- **(b1) The bands carry across the writer's reads** (`Field::sample_runs_carried`, the `carried-field` command; `BandState`,
+  `Field::faces_carried`, `FieldRealization::read_faces_carried`, the card's own): every read of the release, the sweeps' and
+  the refine passes', opens each problem's turned bands where its last read left them instead of at rest, so a changed letter
+  enters through the currents at the bands' ports and the question drives there at every read. The draws are the release's
+  own. The release as it was (`length-field`) stands beside it: the two are separate writers, not a switch.
+- (b2) still modes as the `ω = 0` resonator charged by class counts, and (b3) a letter changed at its band's transition, are
+  not built: theory's law for the charge and for the transition was asked for (19:15) and has not arrived.
+
+[measurement; theory, November 9 19:05] **The walk's Landauer heat** (`PassDrive::heat`, both writers): at each redraw of a
+place, `log f(new | rest) − log f(old | rest)` read on that read's own whole face at the place, on the codes' `2^(−20)` bits;
+`FIELD_HEAT` prints each refine pass's sum over the problems (in nats) with its changed places, `FIELD_HEAT_TOTAL` each
+problem's running total, and `PASSES.tsv` gains a heat column. A reading only.

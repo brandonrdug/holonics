@@ -733,6 +733,29 @@ pub(super) const UNSEEN_DRAW: u64 = 1 << 61;
 /// context, foil]`. A reading of completion only (§16.23): no decision of the run reads it.
 /// [retired, November 2, §16.19] The split of each into its digits and its text: a class sorted by
 /// the codec's own byte kind was the numeral matcher's partition, read beside the field's own.
+/// [measurement; theory, November 9 19:05] `FIELD_HEAT`: the refine walk's Landauer heat ([`PassDrive::heat`]), one line a
+/// refine pass (its heat summed over the problems, in nats and on 2^(−20) bits, and its changed places), then each problem's
+/// running total over its passes. A reading only.
+fn heat_lines(drives: &[Vec<holonics::hnn::tower::field::PassDrive>]) {
+    // Nats on 2^(−50): bits on 2^(−20) times ln 2 on 2^(−30); written in decimal with six places, integers alone.
+    let nats = |bits: i128| -> String {
+        let v = bits * LN2_Q30;
+        let m = v.unsigned_abs();
+        let f = ((m & ((1u128 << 50) - 1)) * 1_000_000 + (1u128 << 49)) >> 50;
+        let (whole, f) = if f == 1_000_000 { ((m >> 50) + 1, 0) } else { (m >> 50, f) };
+        format!("{}{whole}.{f:06}", if v < 0 { "-" } else { "" })
+    };
+    let passes = drives.iter().map(Vec::len).max().unwrap_or(0);
+    for p in 0..passes {
+        let (heat, changed, redrawn) = drives.iter().filter_map(|d| d.get(p)).fold((0i128, 0usize, 0usize), |(h, c, r), d| (h + d.heat, c + d.changes, r + d.redrawn));
+        println!("FIELD_HEAT pass={} heat_nats={} heat_bits_q20={heat} changed={changed} redrawn={redrawn}", p + 1, nats(heat));
+    }
+    for (k, d) in drives.iter().enumerate() {
+        let (heat, changed) = d.iter().fold((0i128, 0usize), |(h, c), p| (h + p.heat, c + p.changes));
+        println!("FIELD_HEAT_TOTAL problem={k} passes={} heat_nats={} heat_bits_q20={heat} changed={changed}", d.len(), nats(heat));
+    }
+}
+
 /// [measurement; theory, November 9 18:05] `FIELD_BALANCE`: each turned band's balance over the held regions `held_out` reads
 /// ([`FieldRealization::read_balance`]), summed over their ticks and sites on `2^(−57)`: the work `Σ (pump + port −
 /// dissipation)` against the stored amount's change `E_Q(K) − E_Q(0)` (the bands open at rest, so `E_Q(0) = 0`), the
@@ -2740,6 +2763,17 @@ pub(super) fn opening_field(args: &[String], realization: &mut dyn FieldRealizat
 /// drifts are paired, and it stops at its sweep `READS` (`0`, never), so reads `0` to `READS` are the whole writer's, its
 /// last sweep then drawing every place left and its ends not the written answer's. A reading only.
 pub(super) fn length_field(args: &[String], realization: &mut dyn FieldRealization) -> Result<()> {
+    length_walk(args, realization, false)
+}
+
+/// [definition; theory, November 9 19:02] `carried-field`: [`length_field`]'s writer as one passage, each problem's turned bands
+/// carried across every read of the release ([`holonics::hnn::tower::field::Field::sample_runs_carried`]); the same arguments,
+/// reads and files.
+pub(super) fn carried_field(args: &[String], realization: &mut dyn FieldRealization) -> Result<()> {
+    length_walk(args, realization, true)
+}
+
+fn length_walk(args: &[String], realization: &mut dyn FieldRealization, carried: bool) -> Result<()> {
     if args.len() != 14 && args.len() != 16 {
         return Err("length-field STATE STATE_SHA CODEC CODEC_SHA UNITS UNITS_SHA HELD HELD_SHA COUNT SWEEPS REFINE STOP_MS OUT [READS KEY]".into());
     }
@@ -2809,8 +2843,10 @@ pub(super) fn length_field(args: &[String], realization: &mut dyn FieldRealizati
     let mut pending: Option<(usize, Vec<Vec<(usize, holonics::hnn::tower::TowerFace)>>)> = None;
     let mut passes: std::collections::BTreeMap<(usize, usize), (usize, i64)> = std::collections::BTreeMap::new();
     let mut drives: Vec<Vec<holonics::hnn::tower::field::PassDrive>> = Vec::new();
-    let answers = field
-        .sample_runs(
+    let walk = if carried { Field::sample_runs_carried } else { Field::sample_runs };
+    println!("FIELD_WALK carried={carried}");
+    let answers = walk(
+            field,
             &problems,
             sweeps,
             refine,
@@ -2892,11 +2928,12 @@ pub(super) fn length_field(args: &[String], realization: &mut dyn FieldRealizati
     if let Some(why) = failed {
         return Err(why.into());
     }
-    let mut pass_rows = rows_file(&out.join("PASSES.tsv"), "problem\tpass\tredrawn\tcode\tstanding\tentropy\tdrive\tvarentropy\tchanges\tequilibrium\n")?;
+    let mut pass_rows = rows_file(&out.join("PASSES.tsv"), "problem\tpass\tredrawn\tcode\tstanding\tentropy\tdrive\tvarentropy\tchanges\tequilibrium\theat\n")?;
     for ((k, pass), (redrawn, code)) in &passes {
         let d = drives.get(*k).and_then(|d| d.get(pass - 1)).copied().unwrap_or_default();
-        row(&mut pass_rows, &format!("{k}\t{pass}\t{redrawn}\t{code}\t{}\t{}\t{}\t{}\t{}\t{}\n", d.standing, d.entropy, d.drive(), d.varentropy, d.changes, d.equilibrium))?;
+        row(&mut pass_rows, &format!("{k}\t{pass}\t{redrawn}\t{code}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n", d.standing, d.entropy, d.drive(), d.varentropy, d.changes, d.equilibrium, d.heat))?;
     }
+    heat_lines(&drives);
     let mut ends = rows_file(&out.join("ENDS.tsv"), "problem\theld\twritten\tfirst_void_read\tfirst_void_place\tlast_letter_place\tlast_letter_read\n")?;
     let mut file = rows_file(&out.join("SAMPLE.tsv"), "")?;
     for (k, places) in answers.iter().enumerate() {

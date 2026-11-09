@@ -1956,20 +1956,20 @@ fn the_writer_reads_its_region_to_the_near_field_past_its_void() {
         open[t] = false;
     }
     let whole = Region { classes: &classes, unresolved: &open, faces: &[], locked: &[], echo: &[], domain: None, port: None };
-    let read = field.read_active(&[q.len()], std::slice::from_ref(&classes), std::slice::from_ref(&open), &[0], 0, true, &mut HostField).unwrap().remove(0);
+    let read = field.read_active(&[q.len()], std::slice::from_ref(&classes), std::slice::from_ref(&open), &[0], 0, true, None, &mut HostField).unwrap().remove(0);
     assert_eq!(read, field.faces(&whole).unwrap(), "before any void the region is read whole");
     let end = 8;
     for t in end..classes.len() {
         classes[t] = 0;
         open[t] = false;
     }
-    let read = field.read_active(&[q.len()], std::slice::from_ref(&classes), std::slice::from_ref(&open), &[0], 0, true, &mut HostField).unwrap().remove(0);
+    let read = field.read_active(&[q.len()], std::slice::from_ref(&classes), std::slice::from_ref(&open), &[0], 0, true, None, &mut HostField).unwrap().remove(0);
     let cut = Region { classes: &classes[..end + NEAR], unresolved: &open[..end + NEAR], faces: &[], locked: &[], echo: &[], domain: None, port: None };
     let short = field.faces(&cut).unwrap();
     assert_eq!(read.len(), classes.len());
     assert_eq!(&read[..end + NEAR], &short[..], "the faces are the cut region's");
     assert!(read[end + NEAR..].iter().all(Option::is_none), "no face past the cut");
-    let room = field.read_active(&[q.len()], std::slice::from_ref(&classes), std::slice::from_ref(&open), &[0], 0, false, &mut HostField).unwrap().remove(0);
+    let room = field.read_active(&[q.len()], std::slice::from_ref(&classes), std::slice::from_ref(&open), &[0], 0, false, None, &mut HostField).unwrap().remove(0);
     assert_eq!(room, field.faces(&Region { classes: &classes, unresolved: &open, faces: &[], locked: &[], echo: &[], domain: None, port: None }).unwrap(), "the whole room, declared");
 }
 
@@ -3944,4 +3944,30 @@ fn a_state_before_the_join_opens_its_resonators_at_their_founding() {
     assert!(before.iter().any(|l| l.starts_with("hnn-field-v15 ")));
     let read = FieldLearner::from_text(&(before.join("\n") + "\n")).unwrap();
     assert_eq!(read.to_text(), text);
+}
+
+/// [definition; theory, November 9 19:02] **A carried read opens its bands where the last read left them** ([`BandState`]):
+/// from rest it reads the plain read's faces; the state it hands on is the one its next read opens from (its first tick's
+/// bands are that state), whose faces then differ from the plain read's; every band still closes each tick within its bound;
+/// and the release carried across its reads writes every place of its answer.
+#[test]
+fn a_carried_read_opens_its_bands_where_the_last_read_left_them() {
+    for still in [0usize, 1] {
+        let field = shaped(still);
+        let r = region();
+        let plain = field.read_faces(&[r]).unwrap();
+        let (first, after) = field.faces_carried(&[r], &[BandState::default()]).unwrap();
+        assert_eq!(first, plain, "still {still}: from rest the carried read is the plain read");
+        assert!(after[0].u.iter().chain(&after[0].w).any(|&v| v != 0), "the bands hold an amount after a read");
+        let (second, _) = field.faces_carried(&[r], &after).unwrap();
+        assert_ne!(second, first, "the carried amount moves the faces");
+        let pass = field.pass_from(&r, true, Some(&after[0])).unwrap();
+        assert_eq!((&pass.ticks[0].u_in, &pass.ticks[0].w_in), (&after[0].u, &after[0].w), "the next read opens from the state handed on");
+        assert!(pass.balance.iter().all(BandBalance::closes));
+    }
+    let field = shaped(1);
+    let question = [1usize, 4, 0, 2, 2, 3];
+    let problems: Vec<(&[usize], usize)> = vec![(&question, 6)];
+    let carried = field.sample_runs_carried(&problems, 2, 2, 0, 7, 0, true, false, None, false, false, false, None, RefineOrder::Keyed, &mut HostField, &mut |_, _| true, &mut |_| {}).unwrap();
+    assert_eq!(carried[0].len(), 6);
 }

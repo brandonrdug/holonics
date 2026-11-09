@@ -10,7 +10,8 @@
 #      on the held regions: work = sum over ticks of (pump + port - dissipation) against change = E_Q(K) - E_Q(0), the chart
 #      terms (their difference) and the summed certified bound, on 2^-57 and in real units. Every tick of every read (training's
 #      too) is checked on the card to close within its bound, or the read is refused.
-#   2. The keyed writer given held's lengths with 10 refine passes on held problems 0-31 (as orders115/refine2.sh), judged.
+#   2. The writers given held's lengths on held problems 0-31 (as orders115/refine2.sh), judged: keyed, refine10 and refine40,
+#      each through the release as it was and as one passage (the bands carried across its reads), with the walk's heat.
 # Projection: long114's seg10 read 1,634 s for two laps (807 s its lap 0); the bands add one kernel a tick and its return
 # (agent-inferred: a few percent), and three balance reads of the 128 held regions (forward only): about 1,750 s; the
 # segment's own bound 2 x 1,074,568 ms + 300 s, outer 2,509 s. The writer: orders115's refine10 ran under its 900 s deadline,
@@ -50,8 +51,23 @@ grep -E '^FIELD_BALANCE' $O/seg.log | sed -E 's/ (before|after|pump|port|dissipa
 grep -E '^FIELD_SECTION' $O/seg.log | sed -E 's/.* ms=([0-9]+)$/\1/' | awk '{n++; s+=$1} END {if (n) printf "sections mean ms %.0f over %d\n", s/n, n}'
 S=$(ls -t $O/seg/STATE.* 2>/dev/null | grep -v stopped | head -1)
 [ -n "$S" ] || { echo "MAIN no state"; exit 1; }
-echo "# writer from $(basename $S) $(sha $S) started $(date -u +%H:%M:%S)"
-rm -rf $O/refine10
-FIELD_WRITER_LENGTHS=$E FIELD_WRITER_RUN_BITS=1 $M refine10 timeout 900 $BIN train complete-language length-field $S $(sha $S) $CODEC $(sha $CODEC) $U $P/HELD128.txt $(sha $P/HELD128.txt) 32 2062 10 3000000 $O/refine10 > $O/refine10.log 2>&1
-echo "== refine 10 (keyed, held's lengths, held problems 0-31)"; judge_write $O refine10
+echo "# writers from $(basename $S) $(sha $S) started $(date -u +%H:%M:%S)"
+# The writers on held problems 0-31 given held's lengths (as orders115/refine2.sh): the keyed sweeps alone, then 10 and 40
+# refine passes; each through the release as it was (length-field, every read's bands at rest) and as one passage
+# (carried-field, every read's bands carried from the last). FIELD_HEAT: the walk's Landauer heat a refine pass and a problem.
+# Projection (orders115 and the November 9 resume, the old walk): the sweeps 36 s, a refine pass 10.5 s: keyed 40 s, refine10
+# 145 s, refine40 460 s; the carried walk moves each read's bands to and from the card (about 70 MB a read each way), measured
+# in CARRIED_TIMING below. Deadlines: 300 s, 900 s and 1,800 s, the carried walk's twice those.
+for walk in length carried; do
+  for rf in 0 10 40; do
+    case $rf in 0) D=300;; 10) D=900;; *) D=1800;; esac
+    [ $walk = carried ] && D=$((2 * D))
+    N=${walk}_r$rf
+    rm -rf $O/$N
+    FIELD_WRITER_LENGTHS=$E FIELD_WRITER_RUN_BITS=1 $M $N timeout $D $BIN train complete-language $walk-field $S $(sha $S) $CODEC $(sha $CODEC) $U $P/HELD128.txt $(sha $P/HELD128.txt) 32 2062 $rf 3000000 $O/$N > $O/$N.log 2>&1
+    echo "== $walk walk, refine $rf (keyed, held's lengths, held problems 0-31)"; judge_write $O $N
+    grep -E '^FIELD_HEAT ' $O/$N.log | cut -c1-160
+    grep -E '^FIELD_HEAT_TOTAL' $O/$N.log | awk '{print $2, $4, $6}' | tr '\n' ' '; echo
+  done
+done
 echo "MAIN exit $(date -u +%H:%M:%S)"

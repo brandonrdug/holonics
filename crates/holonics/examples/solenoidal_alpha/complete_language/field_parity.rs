@@ -439,6 +439,16 @@ pub(super) fn parity(args: &[String], card: &mut dyn FieldRealization) -> Result
         println!("FIELD_PARITY_WRITE problem={i} question={} places={} written={} equal={equal}", questions[i].0.len(), h.len(), h.iter().filter(|&&k| k != p.codec.void()).count());
     }
     println!("FIELD_PARITY_WRITES problems={} sweeps={sweeps} host_ms={}", hosted.len(), ms(t0.elapsed().as_nanos()));
+    // [theory, November 9 19:02] The writer as one passage through both, its bands carried across every read, two refine passes
+    // past the sweeps: each answer's places agree class for class.
+    let carried = |f: &Field, r: &mut dyn FieldRealization| f.sample_runs_carried(&questions, sweeps, 2, p.codec.void(), p.seed, 0, true, false, None, false, false, false, None, holonics::hnn::tower::field::RefineOrder::Keyed, r, &mut |_, _| true, &mut |_| {});
+    let carded = carried(&card_learner.field, card).map_err(|e| e.to_string())?;
+    let hosted = carried(&host_learner.field, &mut HostField).map_err(|e| e.to_string())?;
+    for (i, (h, c)) in hosted.iter().zip(&carded).enumerate() {
+        let equal = h == c;
+        releases_unequal += usize::from(!equal);
+        println!("FIELD_PARITY_CARRIED_WRITE problem={i} places={} written={} equal={equal}", h.len(), h.iter().filter(|&&k| k != p.codec.void()).count());
+    }
     println!(
         "FIELD_PARITY_DONE sections={} reads={reads_all} reads_unequal={reads_unequal} faces_unequal={faces_unequal} covector_unequal={entries_unequal} learners_unequal={learners_unequal} releases={} releases_unequal={releases_unequal} card_release_ms={card_release_ms} host_ms={} card_ms={} elapsed_ms={}",
         steps.len(),

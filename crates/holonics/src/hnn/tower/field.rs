@@ -1163,6 +1163,10 @@ pub struct PassDrive {
     pub varentropy: i128,
     pub changes: usize,
     pub equilibrium: i128,
+    /// [measurement; theory, November 9 19:05] **The pass's Landauer heat**: `Σ (log₂ f(new | rest) − log₂ f(old | rest))`
+    /// over its redraws on the codes' `2^(−20)` bits, each read on the redraw's own whole face at the place (an unchanged
+    /// letter adds zero). A reading only: nothing in the walk reads it.
+    pub heat: i128,
 }
 
 impl PassDrive {
@@ -1276,6 +1280,25 @@ impl Field {
         let d = &self.declaration;
         let cells = sites * 2 * d.complex();
         Ok(ResonanceReturn { dbase: vec![0; sites * d.width], du: vec![0; cells], dw: vec![0; cells], mats: self.resonator_materials()? })
+    }
+}
+
+/// [definition; theory, November 9 19:02] **The bands' state over a region** (`[t][2M]` each): every turned band's
+/// displacement, velocity and carried remainder, which a carried read opens from and hands on ([`Field::faces_carried`],
+/// [`FieldRealization::read_faces_carried`]). Empty is at rest; a state shorter or longer than its region is at rest past its
+/// end or cut there.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct BandState {
+    pub u: Vec<i64>,
+    pub w: Vec<i64>,
+    pub rem: Vec<i64>,
+}
+
+impl BandState {
+    /// The state over `cells` entries: cut, or at rest past its end.
+    pub fn fitted(&self, cells: usize) -> Self {
+        let fit = |v: &[i64]| -> Vec<i64> { let mut out = v[..v.len().min(cells)].to_vec(); out.resize(cells, 0); out };
+        Self { u: fit(&self.u), w: fit(&self.w), rem: fit(&self.rem) }
     }
 }
 
@@ -1716,6 +1739,8 @@ struct FieldPass {
     tower: Option<scale::ScalePass>,
     /// [theory, November 9 18:05] Each turned band's balance over the ticks and sites ([`resonator`]).
     balance: Vec<BandBalance>,
+    /// [theory, November 9 19:02] The bands' state after the last tick, which a carried read hands to the next.
+    bands: BandState,
 }
 
 /// The round trips `Σ_j p_ji^(t) p_ij^(t+1)` of each site over consecutive ticks' rows (`[h][i]`), each
@@ -2664,6 +2689,11 @@ impl Field {
     /// The region's forward: `K` ticks, then each unresolved site's face. `keep` holds each tick's
     /// temporaries for the reverse.
     fn pass(&self, region: &Region, keep: bool) -> Result<FieldPass> {
+        self.pass_from(region, keep, None)
+    }
+
+    /// [`Field::pass`] with the bands opened from `from` (at rest where none is given, [`BandState::fitted`] to the region).
+    fn pass_from(&self, region: &Region, keep: bool, from: Option<&BandState>) -> Result<FieldPass> {
         if self.declaration.energy {
             // [definition; the unified-theory reading of November 6, 22:52] An energy field's forward ([`energy`]).
             return self.energy_pass(region).map(|(pass, _)| pass);
@@ -2676,6 +2706,10 @@ impl Field {
         let moment = self.moments_of(region, &paces)?;
         let mut x = self.open(region, &moment)?;
         let mut res = self.resonance(&x)?;
+        if let Some(from) = from {
+            let carried = from.fitted(res.u.len());
+            (res.u, res.w, res.rem) = (carried.u, carried.w, carried.rem);
+        }
         let definite: Vec<bool> = (0..region.classes.len()).map(|t| Self::definite(region, t)).collect();
         let keyed: Vec<bool> = (0..region.classes.len()).map(|t| !region.unresolved[t] || Self::carried(region, t).is_some()).collect();
         let mut out = FieldPass::default();
@@ -2724,6 +2758,7 @@ impl Field {
             }
         }
         out.balance = res.balance;
+        out.bands = BandState { u: res.u, w: res.w, rem: res.rem };
         let read = (d.ticks.saturating_sub(1) * d.heads).max(1) as u128;
         out.echo = trips.iter().map(|&t| ((t + read / 2) / read) as u64).collect();
         out.paces = paces;
@@ -3740,6 +3775,17 @@ impl Field {
         regions.par_iter().map(|r| self.faces(r)).collect()
     }
 
+    /// [definition; theory, November 9 19:02] **Each region's faces with its bands carried** ([`BandState`]): the bands open
+    /// from `states` (one a region) instead of at rest, and each region's state after its last tick is returned beside its
+    /// faces, read in parallel.
+    pub fn faces_carried(&self, regions: &[Region], states: &[BandState]) -> Result<(Vec<Vec<Option<TowerFace>>>, Vec<BandState>)> {
+        if regions.len() != states.len() {
+            return refuse("a carried read with one state a region");
+        }
+        let reads: Vec<(Vec<Option<TowerFace>>, BandState)> = regions.par_iter().zip(states).map(|(r, s)| self.pass_from(r, false, Some(s)).map(|p| (p.faces, p.bands))).collect::<Result<_>>()?;
+        Ok(reads.into_iter().unzip())
+    }
+
     /// Each region's unresolved sites' logits, read in parallel.
     pub fn read_logits(&self, regions: &[Region]) -> Result<Vec<FieldRead>> {
         regions.par_iter().map(|r| self.pass(r, false).map(|p| FieldRead { logits: p.logits, echo: p.echo })).collect()
@@ -3772,7 +3818,8 @@ impl Field {
     /// `NEAR` places past its lowest resolved void**, as every training region and the withheld read do: the places past it are
     /// the void, resolved, and no field trained under the near tail met them (a refine pass redrew each place beside up to
     /// 2,000 of them). Its faces past the cut are none; every open place stands before it.
-    fn read_active(&self, starts: &[usize], classes: &[Vec<usize>], open: &[Vec<bool>], active: &[usize], void: usize, near_tail: bool, realization: &mut dyn FieldRealization) -> Result<Vec<Vec<Option<TowerFace>>>> {
+    #[allow(clippy::too_many_arguments)]
+    fn read_active(&self, starts: &[usize], classes: &[Vec<usize>], open: &[Vec<bool>], active: &[usize], void: usize, near_tail: bool, states: Option<&mut Vec<BandState>>, realization: &mut dyn FieldRealization) -> Result<Vec<Vec<Option<TowerFace>>>> {
         let cut = |k: usize| -> usize {
             let len = classes[k].len();
             match (near_tail, (starts[k]..len).find(|&t| !open[k][t] && classes[k][t] == void)) {
@@ -3785,7 +3832,20 @@ impl Field {
         if regions.is_empty() {
             return Ok(faces);
         }
-        for (mut read, &k) in realization.read_faces(self, &regions)?.into_iter().zip(active) {
+        // [theory, November 9 19:02] A carried walk's bands open where the problem's last read left them and are handed on.
+        let reads = match states {
+            Some(states) => {
+                let cells = 2 * self.declaration.complex();
+                let from: Vec<BandState> = active.iter().map(|&k| states[k].fitted(cut(k) * cells)).collect();
+                let (reads, after) = realization.read_faces_carried(self, &regions, &from)?;
+                for (state, &k) in after.into_iter().zip(active) {
+                    states[k] = state;
+                }
+                reads
+            }
+            None => realization.read_faces(self, &regions)?,
+        };
+        for (mut read, &k) in reads.into_iter().zip(active) {
             read.resize(classes[k].len(), None);
             faces[k] = read;
         }
@@ -3798,7 +3858,7 @@ impl Field {
     /// faces. A reading only: nothing in the release reads it.
     #[allow(clippy::too_many_arguments)]
     pub fn sample_observed(&self, problems: &[(&[usize], usize)], sweeps: usize, refine: usize, void: usize, seed: u64, realization: &mut dyn FieldRealization, sweep: &mut dyn FnMut(usize, usize) -> bool, observe: &mut dyn FnMut(ReleaseRead)) -> Result<Vec<Vec<usize>>> {
-        self.release(problems, sweeps, refine, void, seed, 0, true, false, None, false, false, false, None, RefineOrder::Keyed, realization, sweep, observe)
+        self.release(problems, sweeps, refine, void, seed, 0, true, false, None, false, false, false, None, RefineOrder::Keyed, false, realization, sweep, observe)
     }
 
     /// [definition; agent-inferred, November 5, the unified-theory reading of 17:41, its bound read without a maximum]
@@ -3823,11 +3883,22 @@ impl Field {
     /// answers instead of the sweeps, its first refine pass read without drawing ([`Field::release`]). `refine_order` is the
     /// order a single-place refine pass walks each answer in ([`RefineOrder`]).
     pub fn sample_runs(&self, problems: &[(&[usize], usize)], sweeps: usize, refine: usize, void: usize, seed: u64, run_bound: i128, near_tail: bool, place_order: bool, lengths: Option<&[usize]>, one_end: bool, rest: bool, spans: bool, from: Option<&[Vec<usize>]>, refine_order: RefineOrder, realization: &mut dyn FieldRealization, sweep: &mut dyn FnMut(usize, usize) -> bool, observe: &mut dyn FnMut(ReleaseRead)) -> Result<Vec<Vec<usize>>> {
-        self.release(problems, sweeps, refine, void, seed, run_bound, near_tail, place_order, lengths, one_end, rest, spans, from, refine_order, realization, sweep, observe)
+        self.release(problems, sweeps, refine, void, seed, run_bound, near_tail, place_order, lengths, one_end, rest, spans, from, refine_order, false, realization, sweep, observe)
+    }
+
+    /// [definition; theory, November 9 19:02] **The release as one passage** ([`Field::sample_runs`] with its bands carried): every
+    /// read of the release, the sweeps' and the refine passes', opens each problem's turned bands where its last read left them
+    /// ([`BandState`]) instead of at rest, so the walk's reads are one passage of the bands: a changed letter enters through the
+    /// currents at the bands' ports, and the question drives there at every read. The draws are the release's own.
+    #[allow(clippy::too_many_arguments)]
+    pub fn sample_runs_carried(&self, problems: &[(&[usize], usize)], sweeps: usize, refine: usize, void: usize, seed: u64, run_bound: i128, near_tail: bool, place_order: bool, lengths: Option<&[usize]>, one_end: bool, rest: bool, spans: bool, from: Option<&[Vec<usize>]>, refine_order: RefineOrder, realization: &mut dyn FieldRealization, sweep: &mut dyn FnMut(usize, usize) -> bool, observe: &mut dyn FnMut(ReleaseRead)) -> Result<Vec<Vec<usize>>> {
+        self.release(problems, sweeps, refine, void, seed, run_bound, near_tail, place_order, lengths, one_end, rest, spans, from, refine_order, true, realization, sweep, observe)
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn release(&self, problems: &[(&[usize], usize)], sweeps: usize, refine: usize, void: usize, seed: u64, run_bound: i128, near_tail: bool, place_order: bool, lengths: Option<&[usize]>, one_end: bool, rest: bool, spans: bool, from: Option<&[Vec<usize>]>, refine_order: RefineOrder, realization: &mut dyn FieldRealization, sweep: &mut dyn FnMut(usize, usize) -> bool, observe: &mut dyn FnMut(ReleaseRead)) -> Result<Vec<Vec<usize>>> {
+    fn release(&self, problems: &[(&[usize], usize)], sweeps: usize, refine: usize, void: usize, seed: u64, run_bound: i128, near_tail: bool, place_order: bool, lengths: Option<&[usize]>, one_end: bool, rest: bool, spans: bool, from: Option<&[Vec<usize>]>, refine_order: RefineOrder, carried: bool, realization: &mut dyn FieldRealization, sweep: &mut dyn FnMut(usize, usize) -> bool, observe: &mut dyn FnMut(ReleaseRead)) -> Result<Vec<Vec<usize>>> {
+        // [theory, November 9 19:02] Each problem's bands across the release's reads where they are carried, at rest at the first.
+        let mut states: Option<Vec<BandState>> = carried.then(|| vec![BandState::default(); problems.len()]);
         if sweeps == 0 || void >= self.declaration.alphabet || problems.iter().any(|&(_, n)| n == 0) {
             return refuse("a sample needs a sweep, an answer place and a void class in the alphabet");
         }
@@ -3855,7 +3926,7 @@ impl Field {
         // letter mass past 1,200 on held and training alike, where the length law holds under one).
         let drawn_lengths: Option<Vec<usize>> = if one_end && lengths.is_none() {
             let active: Vec<usize> = (0..problems.len()).collect();
-            let faces = self.read_active(&starts, &classes, &open, &active, void, near_tail, realization)?;
+            let faces = self.read_active(&starts, &classes, &open, &active, void, near_tail, states.as_mut(), realization)?;
             Some(
                 problems
                     .iter()
@@ -3933,7 +4004,7 @@ impl Field {
         for done in 0..swept {
             let last = done + 1 == sweeps || !sweep(done, sweeps);
             let active: Vec<usize> = (0..problems.len()).filter(|&k| open[k].iter().any(|&u| u)).collect();
-            let faces = self.read_active(&starts, &classes, &open, &active, void, near_tail, realization)?;
+            let faces = self.read_active(&starts, &classes, &open, &active, void, near_tail, states.as_mut(), realization)?;
             let (mut bound, mut passed) = (0i128, 0usize);
             let mut runs: Vec<Vec<usize>> = Vec::with_capacity(problems.len());
             for (k, &(q, n)) in problems.iter().enumerate() {
@@ -4207,7 +4278,7 @@ impl Field {
                     }
                 }
                 let active: Vec<usize> = (0..problems.len()).filter(|&k| places[k].is_some()).collect();
-                let faces = self.read_active(&starts, &classes, &open, &active, void, near_tail, realization)?;
+                let faces = self.read_active(&starts, &classes, &open, &active, void, near_tail, states.as_mut(), realization)?;
                 // What the read certifies is its own faces' sum past each run's first place.
                 let (mut bound, mut passed) = (0i128, 0usize);
                 for (k, place) in places.iter().enumerate() {
@@ -4257,6 +4328,7 @@ impl Field {
                         classes[k][t] = was;
                     }
                     moved[k].changes += usize::from(classes[k][t] != was);
+                    moved[k].heat += face.code(was) as i128 - face.code(classes[k][t]) as i128;
                     open[k][t] = false;
                     }
                     // A run's draws read one boundary: where its last letter was drawn the void, the closing law resolves every
@@ -4799,6 +4871,11 @@ pub trait FieldRealization {
     fn read_balance(&mut self, field: &Field, regions: &[Region]) -> Result<Vec<BandBalance>> {
         field.balance(regions)
     }
+    /// [theory, November 9 19:02] Each region's faces with its bands carried ([`Field::faces_carried`]), read on the host where a
+    /// realization reads none of its own.
+    fn read_faces_carried(&mut self, field: &Field, regions: &[Region], states: &[BandState]) -> Result<(Vec<Vec<Option<TowerFace>>>, Vec<BandState>)> {
+        field.faces_carried(regions, states)
+    }
     fn read_and_return(&mut self, field: &Field, regions: &[Region]) -> Result<(Vec<Vec<Option<TowerFace>>>, Vec<i128>)>;
     fn read_faces(&mut self, field: &Field, regions: &[Region]) -> Result<Vec<Vec<Option<TowerFace>>>>;
     /// Each unresolved site's readout logits on `2^(−16)` bits ([`Field::logits`]), the release's read.
@@ -4994,6 +5071,9 @@ impl<'a> LanesField<'a> {
 impl FieldRealization for LanesField<'_> {
     fn read_balance(&mut self, field: &Field, regions: &[Region]) -> Result<Vec<BandBalance>> {
         self.card.read_balance(field, regions)
+    }
+    fn read_faces_carried(&mut self, field: &Field, regions: &[Region], states: &[BandState]) -> Result<(Vec<Vec<Option<TowerFace>>>, Vec<BandState>)> {
+        self.card.read_faces_carried(field, regions, states)
     }
     fn read_and_return(&mut self, field: &Field, regions: &[Region]) -> Result<(Vec<Vec<Option<TowerFace>>>, Vec<i128>)> {
         self.card.read_and_return(field, regions)

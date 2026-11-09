@@ -30,7 +30,7 @@
 use core::ffi::c_void;
 use std::time::Instant;
 
-use holonics::hnn::tower::field::{band_bits, landmarks_of, BandBalance, BlankClocks, Field, FieldDeclaration, FieldRead, FieldRealization, HeldRows, NearOffsets, RowCurrent, Region, Scale, TickRead, NEAR, SHARE_BITS, STATE_BITS};
+use holonics::hnn::tower::field::{band_bits, landmarks_of, BandBalance, BandState, BlankClocks, Field, FieldDeclaration, FieldRead, FieldRealization, HeldRows, NearOffsets, RowCurrent, Region, Scale, TickRead, NEAR, SHARE_BITS, STATE_BITS};
 use holonics::hnn::tower::{TowerError, TowerFace, MATERIAL_BITS};
 
 use crate::cuda::{Dim3, Module};
@@ -730,6 +730,9 @@ pub struct CardField<'c> {
     /// [theory, November 9 18:05] While the bands' balance is read: each turned band's seven sums on `2^(−57)` (before, after,
     /// pump, port, dissipation, chart, bound) over the batches.
     balance: std::cell::RefCell<Option<Vec<i128>>>,
+    /// [theory, November 9 19:02] While a carried read runs: each region's bands' state it opens from, and the state each
+    /// region's last tick leaves, by region over the batches ([`BandState`]).
+    carried: std::cell::RefCell<Option<(Vec<BandState>, Vec<BandState>)>>,
     /// [measurement, §16.42] While a near field is read: the named sites of the batch's one region, and each one's near field
     /// by offset at every kept tick and head.
     near_sites: std::cell::RefCell<Option<Vec<usize>>>,
@@ -840,7 +843,7 @@ impl<'c> CardField<'c> {
         let (free, total) = (memory.free_bytes as u64, memory.total_bytes as u64);
         let used = total.saturating_sub(free);
         let budget = free.min(total.saturating_sub(BOARD_RESERVE).saturating_sub(used)).saturating_sub(MARGIN);
-        Ok(Self { card, module, budget, times: FieldTimes::default(), profile: None, pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), balance: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, stamps: None, batch_regions: None })
+        Ok(Self { card, module, budget, times: FieldTimes::default(), profile: None, pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), balance: Default::default(), carried: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, stamps: None, batch_regions: None })
     }
 
     /// Time every launch on the card's own clock from here on ([`Stamps`]).
@@ -1907,6 +1910,21 @@ impl<'c> CardField<'c> {
         // [theory, November 9 18:05] The bands at rest, the faces' standing part the opening.
         let bands = self.bands(field, sites)?;
         self.copy64(bands.base.device_ptr(), words.x, sites * dw)?;
+        // [theory, November 9 19:02] A carried read's bands open where each region's last read left them.
+        if let Some((from, _)) = self.carried.borrow().as_ref() {
+            let (mut u, mut w, mut rem) = (Vec::with_capacity(sites * m2), Vec::with_capacity(sites * m2), Vec::with_capacity(sites * m2));
+            for r in 0..regions.len() {
+                let cells = (region_off[r + 1] - region_off[r]) as usize * m2;
+                let state = from.get(at_region + r).ok_or(TowerError::Refused("a carried read with one state a region"))?.fitted(cells);
+                u.extend(state.u);
+                w.extend(state.w);
+                rem.extend(state.rem);
+            }
+            for (dst, values) in [(bands.su.device_ptr(), u), (bands.sw.device_ptr(), w), (bands.srem.device_ptr(), rem)] {
+                let up = self.timed(Kind::Copy, || self.take_up(&values)).map_err(device)?;
+                self.copy64(dst, up.device_ptr(), sites * m2)?;
+            }
+        }
         let balance = match self.balance.borrow().as_ref() {
             Some(_) => Some(self.timed(Kind::Alloc, || self.take_zeroed::<i128>((7 * d.paced_heads()).max(1))).map_err(device)?),
             None => None,
@@ -1935,6 +1953,17 @@ impl<'c> CardField<'c> {
             }
         }
         set_clock(words, None, base_clock);
+        // [theory, November 9 19:02] A carried read hands each region's bands on as its last tick left them.
+        if self.carried.borrow().is_some() {
+            let fetch = |b: &Pooled<'c, i64>| self.timed(Kind::Copy, || card.fetch_range(b, 0, sites * m2)).map_err(device);
+            let (u, w, rem) = (fetch(&bands.su)?, fetch(&bands.sw)?, fetch(&bands.srem)?);
+            if let Some((_, out)) = self.carried.borrow_mut().as_mut() {
+                for r in 0..regions.len() {
+                    let (a0, a1) = (region_off[r] as usize * m2, region_off[r + 1] as usize * m2);
+                    out[at_region + r] = BandState { u: u[a0..a1].to_vec(), w: w[a0..a1].to_vec(), rem: rem[a0..a1].to_vec() };
+                }
+            }
+        }
         // [theory, November 9 18:05] The bands' balance over the batch, where it is read.
         if let Some(b) = balance.as_ref() {
             let sums = self.timed(Kind::Copy, || card.fetch_range(b, 0, 7 * d.paced_heads())).map_err(device)?;
@@ -3026,6 +3055,16 @@ impl FieldRealization for CardField<'_> {
     fn read_and_return(&mut self, field: &Field, regions: &[Region]) -> Result<(Vec<Vec<Option<TowerFace>>>, Vec<i128>)> {
         let (faces, _, g, _, _) = self.run(field, regions, true, false, None)?;
         Ok((faces, g))
+    }
+
+    fn read_faces_carried(&mut self, field: &Field, regions: &[Region], states: &[BandState]) -> Result<(Vec<Vec<Option<TowerFace>>>, Vec<BandState>)> {
+        if regions.len() != states.len() || field.declaration.energy {
+            return Err(TowerError::Refused("a carried read of a tick field, with one state a region"));
+        }
+        *self.carried.borrow_mut() = Some((states.to_vec(), vec![BandState::default(); regions.len()]));
+        let read = self.run(field, regions, false, false, None);
+        let out = self.carried.borrow_mut().take().map(|(_, out)| out).unwrap_or_default();
+        Ok((read?.0, out))
     }
 
     fn read_faces(&mut self, field: &Field, regions: &[Region]) -> Result<Vec<Vec<Option<TowerFace>>>> {
