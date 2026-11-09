@@ -493,20 +493,23 @@ struct FieldWords {
     // [the unified-theory reading of November 6, 10:31] Where set, past the last arrival a silent place runs at the bare rate
     // (`Field::bare_stretch`): no clamp to the stretch's first place, and no fold of its covector there.
     uint64_t bare_stretch;
-    // [definition; theory, November 9 08:13, 14:17 and 14:26] Where set (an energy field), the class map is the band-edge law
-    // (the host's `ClassLists::banded`, `mode_band`, `pair_gate`): each source is listed in its own class's run and in the
-    // runs of the classes across its key word's seams within the band (`members` then holds `2^b` places a site), its
-    // classes `scls[h][t][2^b]` (its own first) and their number `sn[h][t]`; each site's seams as a source and as a receiver
-    // `kset`, `pset` `[h][t]` (the class with every near-cone digit crossed in the low 16 bits, the near-cone modes' mask at
-    // bit 16); each class's definite sources by their own class `ocnt[h][r][3^b]` (a still head's falloff); and the opening's
-    // bands of the key and probe words `kband`, `pband` `[h][t][b][3]` (`band_of`: the weight, the slope, the digits), which
-    // the lock rows' gates read.
+    // [definition; theory, November 9 08:13, 14:17, 14:26, 15:56 and 15:57] Where set (an energy field), the class map is the
+    // band-edge law (the host's `ClassLists::banded`, `mode_band`, `pair_gate`, `still_multiplier`): each source is listed in
+    // its own class's run and in the runs of the classes across its key word's seams within the band (`members` then holds
+    // `2^b` places a site), its classes `scls[h][t][2^b]` (its own first) and their number `sn[h][t]`; each site's seams as a
+    // source and as a receiver `kset`, `pset` `[h][t]` (the class with every near-cone digit crossed in the low 16 bits, the
+    // near-cone modes' mask at bit 16); the opening's bands of the key and probe words `kband`, `pband` `[h][t][b][3]`
+    // (`band_of`: the weight, the slope, the digits), which the lock rows' multipliers read; each still head's faces' soft
+    // counts `scnt[h][r][3^b]` on `2^(−62)` (`field_energy_counts`); and each pair's bare share `eb` at the cell's dense
+    // address (`[h][E]` on `2^(−63)`, the term at the unit multiplier over the row's gated mass), which the class map's
+    // covector reads.
     uint64_t banded;
     uint32_t *scls;
     uint32_t *sn;
     uint32_t *kset;
     uint32_t *pset;
-    uint32_t *ocnt;
+    const uwide *scnt;
+    uwide *eb;
     const uint64_t *kband;
     const uint64_t *pband;
 };
@@ -1485,20 +1488,26 @@ __device__ __forceinline__ bool class_member(uint32_t c, uint32_t own, uint32_t 
     return true;
 }
 
-// The binary length of a 128-bit magnitude (`0` for zero).
-__device__ __forceinline__ uint32_t ulen128(uwide v) {
-    const uint64_t hi = (uint64_t)(v >> 64), lo = (uint64_t)v;
-    return hi != 0 ? 128 - __clzll((long long)hi) : (lo != 0 ? 64 - __clzll((long long)lo) : 0);
+// The nearest quotient of magnitudes `n 2^bits / d` formed in full width (the host's `wide_ratio`, `d > 0`, the quotient
+// below `2^128`): the whole part, then a bit a step on the remainder (its carry past 128 bits kept), then
+// `⌊(n 2^bits + ⌊d/2⌋)/d⌋`, up where the remainder reaches `d − ⌊d/2⌋`.
+__device__ __forceinline__ uwide wide_ratio(uwide n, uwide d, uint32_t bits) {
+    uwide q = n / d, r = n % d;
+    for (uint32_t k = 0; k < bits; k++) {
+        const bool top = (r >> 127) != 0;
+        r <<= 1;
+        q <<= 1;
+        if (top || r >= d) {
+            r -= d;
+            q += 1;
+        }
+    }
+    return q + (r >= d - d / 2 ? 1 : 0);
 }
 
-// A ratio `n/d` of magnitudes (`0 ≤ n ≤ d`, `d > 0`) on `2^(−bits)` from the denominator's leading 63 bits (the host's
-// `band_ratio`): both shifted by `max(0, len(d) − 63)` places, then the nearest quotient.
-__device__ __forceinline__ uint64_t band_ratio(uwide n, uwide d, uint32_t bits) {
-    const uint32_t len = ulen128(d);
-    const uint32_t s = len > 63 ? len - 63 : 0;
-    n >>= s;
-    d >>= s;
-    return (uint64_t)(((n << bits) + d / 2) / d);
+// `x` released `bits` coarser on a magnitude, to the nearest (the host's `release_u`).
+__device__ __forceinline__ uwide urel(uwide x, uint32_t bits) {
+    return bits == 0 ? x : (x + ((uwide)1 << (bits - 1))) >> bits;
 }
 
 // The band weight's slope grain (the host's `SLOPE_BITS`).
@@ -1506,10 +1515,13 @@ __device__ __forceinline__ uint64_t band_ratio(uwide n, uwide d, uint32_t bits) 
 // A band's words (`kband`, `pband`): the weight on `2^(−62)`, the slope on `2^(−30)` and the digits.
 #define BAND_WORDS 3
 
-// [definition; theory, November 9 08:13, 14:17 and 14:26] **A mode's band** (the host's `mode_band`), as its three words:
-// the across class's weight `1 − φ = (P − 2^k D)/P` on `2^(−62)` within the band (`2^k D < P`, `D ≤ ⌊(P − 1)/2^k⌋`), the
-// weight's slope in the phase `2^(k+1) sgn(re² − im²) · div_nearest((re·im ≫ s) 2^31, P ≫ s)` on `2^(−30)`, and the digits
-// `shell | across << 2 | near << 4`; zero weight and slope outside the band (and a zero mode, which has no phase).
+// [definition; theory, November 9 15:56 and 16:00] **A mode's band** (the host's `mode_band`), as its three words: with
+// `q = re² − im²` and `P = re² + im²` in full width (never shifted before squaring), within the band (`2^k |q| < P`, read as
+// `|q| ≤ ⌊(P − 1)/2^k⌋`) the ratio `r = |q|/P` on `2^(−62)` (`wide_ratio`), `φ² = 2^(2k) r²` and the across class's weight
+// `u = (1 − φ²)²` each released to `2^(−62)`; the weight's slope in the phase `2^(2k+3) (1 − φ²) cos 2θ sin 2θ`, read as
+// `(1 − φ²) r` and then `|sin 2θ|` (`2 |re im|/P` on `2^(−62)`) each released to `2^(−62)`, times `2^(2k+3)` released to
+// `2^(−30)`, signed by `sgn q · sgn(re im)`; and the digits `shell | across << 2 | near << 4`. Zero weight and slope outside
+// the band (and a zero mode, which has no phase).
 __device__ __forceinline__ void band_of(int64_t re, int64_t im, uint32_t band, uint64_t *out) {
     const uint64_t quadrature = mag64(im), inphase = mag64(re);
     const uint32_t s = (re > 0 && inphase > quadrature) ? 2u : (re < 0 && inphase > quadrature) ? 0u : 1u;
@@ -1520,66 +1532,93 @@ __device__ __forceinline__ void band_of(int64_t re, int64_t im, uint32_t band, u
     uint64_t weight = 0;
     int64_t slope = 0;
     if (near) {
-        weight = band_ratio(power - (gap << band), power, UNIT_BITS);
-        const uint32_t len = ulen128(power), sh = len > 63 ? len - 63 : 0;
-        const wide x = ((wide)re * (wide)im) >> sh;
-        const wide sine = div_nearest(x << (SLOPE_BITS + 1), (wide)(power >> sh));
-        const wide sign = rr > ii ? 1 : (rr < ii ? -1 : 0);
-        slope = (int64_t)(sign * (sine << (band + 1)));
+        const uwide one = (uwide)1 << UNIT_BITS;
+        const uwide ratio = wide_ratio(gap, power, UNIT_BITS);
+        uwide phi2 = urel((ratio << band) * (ratio << band), UNIT_BITS);
+        phi2 = phi2 < one ? phi2 : one;
+        const uwide v = one - phi2;
+        weight = (uint64_t)urel(v * v, UNIT_BITS);
+        const uwide sine = wide_ratio(2 * (uwide)inphase * (uwide)quadrature, power, UNIT_BITS);
+        const uwide t2 = urel(urel(v * ratio, UNIT_BITS) * sine, UNIT_BITS);
+        const wide sign = (rr == ii || re == 0 || im == 0) ? 0 : (((rr > ii) == ((re > 0) == (im > 0))) ? 1 : -1);
+        slope = (int64_t)(sign * rel((wide)t2 << (2 * band + 3), UNIT_BITS - SLOPE_BITS));
     }
     out[0] = weight;
     out[1] = (uint64_t)slope;
     out[2] = (uint64_t)(s | (across << 2) | ((near ? 1u : 0u) << 4));
 }
 
-// [definition; theory, November 9 08:13 and 14:17] **One mode's gate of a pair** (the host's `mode_gate`): `2^62` on one
-// side; otherwise the first of the largest of the source's across digit against the receiver's own, the receiver's across
-// against the source's own, and both across (`(1 − φ_i)(1 − φ_j)` released to `2^(−62)`); zero where they share no digit.
-// `reads_r`, `reads_s` say which roles' weights it reads.
-__device__ __forceinline__ uint64_t mode_gate(const uint64_t *rb, const uint64_t *sb, bool *reads_r, bool *reads_s) {
+// [definition; theory, November 9 15:56] **One mode's gate of a pair** (the host's `mode_gate`), the union of the digits the
+// receiver's probe band `rb` and the source's key band `sb` share, `1 − Π_d (1 − w_r(d) w_s(d))`: `2^62` on one side;
+// `u_r + u_s − u_r u_s` where the source's across digit meets the receiver's own and the receiver's across the source's own;
+// `u_s` or `u_r` where one alone; `u_r u_s` on a common across digit (each product released to `2^(−62)`); zero where they
+// share none. Its partials `∂g/∂u_r`, `∂g/∂u_s` on `2^(−62)` into `dr`, `ds`.
+__device__ __forceinline__ uint64_t mode_gate(const uint64_t *rb, const uint64_t *sb, uint64_t *dr, uint64_t *ds) {
     const uint32_t rd = (uint32_t)rb[2], sd = (uint32_t)sb[2];
     const uint32_t rs = rd & 3u, ra = (rd >> 2) & 3u, rn = (rd >> 4) & 1u;
     const uint32_t ss = sd & 3u, sa = (sd >> 2) & 3u, sn = (sd >> 4) & 1u;
-    *reads_r = false;
-    *reads_s = false;
+    const uint64_t one = (uint64_t)1 << UNIT_BITS;
+    *dr = 0;
+    *ds = 0;
     if (rs == ss) {
-        return (uint64_t)1 << UNIT_BITS;
+        return one;
     }
-    bool any = false;
-    uint64_t best = 0;
-    if (sn && sa == rs) {
-        best = sb[0];
-        *reads_s = true;
-        any = true;
+    const uint64_t ur = rb[0], us = sb[0];
+    const bool a = sn && sa == rs, b = rn && ra == ss, c = rn && sn && ra == sa;
+    if (a && b) {
+        const uint64_t rest = (uint64_t)rel((wide)(one - us) * (wide)(one - ur), UNIT_BITS);
+        *dr = one - us;
+        *ds = one - ur;
+        return one - rest;
     }
-    if (rn && ra == ss && (!any || rb[0] > best)) {
-        best = rb[0];
-        *reads_r = true;
-        *reads_s = false;
-        any = true;
+    if (a) {
+        *ds = one;
+        return us;
     }
-    if (rn && sn && ra == sa) {
-        const uint64_t both = (uint64_t)rel((wide)rb[0] * (wide)sb[0], UNIT_BITS);
-        if (!any || both > best) {
-            best = both;
-            *reads_r = true;
-            *reads_s = true;
-        }
+    if (b) {
+        *dr = one;
+        return ur;
     }
-    return best;
+    if (c) {
+        *dr = us;
+        *ds = ur;
+        return (uint64_t)rel((wide)ur * (wide)us, UNIT_BITS);
+    }
+    return 0;
 }
 
-// [definition; theory, November 9 08:13 and 14:17] **A pair's gate** on `2^(−62)` (the host's `pair_gate`): each mode's gate
-// multiplied in, released to `2^(−62)` after each mode in ascending order, the receiver's probe bands `rb` against the source's
-// key bands `sb` (`b` modes of `BAND_WORDS` words each).
-__device__ __forceinline__ uint64_t pair_gate(const uint64_t *rb, const uint64_t *sb, uint32_t b) {
+// [definition; theory, November 9 15:56] **A pair's gate** on `2^(−62)` (the host's `pair_gate`; with `skip < b` its
+// `pair_gate_but`, the product but that mode's): each mode's union gate multiplied in, released to `2^(−62)` after each mode
+// in ascending order, the receiver's probe bands `rb` against the source's key bands `sb` (`b` modes of `BAND_WORDS` words).
+__device__ __forceinline__ uint64_t pair_gate(const uint64_t *rb, const uint64_t *sb, uint32_t b, uint32_t skip = UINT32_MAX) {
     uint64_t g = (uint64_t)1 << UNIT_BITS;
     for (uint32_t l = 0; l < b; l++) {
-        bool r, s;
-        const uint64_t gl = mode_gate(rb + BAND_WORDS * l, sb + BAND_WORDS * l, &r, &s);
+        if (l == skip) {
+            continue;
+        }
+        uint64_t dr, ds;
+        const uint64_t gl = mode_gate(rb + BAND_WORDS * l, sb + BAND_WORDS * l, &dr, &ds);
         g = (uint64_t)rel((wide)g * (wide)gl, UNIT_BITS);
     }
     return g;
+}
+
+// [definition; theory, November 9 15:56] **A word's weight in class `c`** on `2^(−62)` (the host's `class_weight`): the
+// product over its `b` modes' bands of each digit's weight (its own digit `2^62`, the digit across its cone within the band
+// its weight `u`, else zero), released to `2^(−62)` after each mode in ascending order; with `skip < b`, but that mode's.
+__device__ __forceinline__ uint64_t class_weight(const uint64_t *bands, uint32_t c, uint32_t b, uint32_t skip = UINT32_MAX) {
+    const uint64_t one = (uint64_t)1 << UNIT_BITS;
+    uint64_t w = one;
+    for (uint32_t l = 0; l < b; l++) {
+        const uint32_t digit = c % 3, d = (uint32_t)bands[BAND_WORDS * l + 2];
+        c /= 3;
+        if (l == skip) {
+            continue;
+        }
+        const uint64_t dw = digit == (d & 3u) ? one : ((((d >> 4) & 1u) != 0 && digit == ((d >> 2) & 3u)) ? bands[BAND_WORDS * l] : 0);
+        w = (uint64_t)rel((wide)w * (wide)dw, UNIT_BITS);
+    }
+    return w;
 }
 
 // A head's and region's class lists' places (`members`): one place a site under the sharp map, `2^b` under the band-edge
@@ -1606,8 +1645,8 @@ __device__ __forceinline__ uint32_t *members_of(const FieldWords &w, uint32_t h,
 // `ClassLists::banded`): a source is listed in the run of each of its classes, its key word's own and those across its
 // seams within the band (`probe_classes` of the key word, kept as `scls`, `sn`), each membership counted and placed by the
 // same sort, one round of the warp's ranks a membership (a site's own first): a run's members are its places in the rounds'
-// order, which no consumer reads (every one sums over them, or sorts them); each site's seams as a source and a receiver
-// (`seams_of`: `kset`, `pset`), and each class's definite sources by their own class (`ocnt`, a still head's falloff).
+// order, which no consumer reads (every one sums over them, or sorts them); and each site's seams as a source and a receiver
+// (`seams_of`: `kset`, `pset`). A still head's faces' soft counts are read from the bands (`field_energy_counts`).
 extern "C" __global__ void field_classes(FieldWords w) {
     extern __shared__ uint32_t buckets[];
     const uint32_t lane = threadIdx.x & 31;
@@ -1622,12 +1661,6 @@ extern "C" __global__ void field_classes(FieldWords w) {
         const uint32_t sites = w.region_off[r + 1] - (uint32_t)first;
         for (uint32_t c = lane; c < 3 * classes; c += 32) {
             buckets[c] = 0;
-        }
-        uint32_t *ocnt = banded ? w.ocnt + ((uint64_t)h * w.R + r) * classes : nullptr;
-        if (banded) {
-            for (uint32_t c = lane; c < classes; c += 32) {
-                ocnt[c] = 0;
-            }
         }
         __syncwarp();
         for (uint32_t i = lane; i < sites; i += 32) {
@@ -1650,9 +1683,6 @@ extern "C" __global__ void field_classes(FieldWords w) {
                 }
                 w.kset[hg] = seams_of(key, w.M, b, w.band);
                 w.pset[hg] = seams_of(probe, w.M, b, w.band);
-                if (def) {
-                    atomicAdd(&ocnt[c], 1u);
-                }
             } else {
                 atomicAdd(&buckets[2 * c + (def ? 0u : 1u)], 1u);
             }
@@ -2272,11 +2302,12 @@ extern "C" __global__ void __launch_bounds__(CONTACT_ROWS * 32, 8) field_exposur
                 // not weighed by its distance; a turned head reads place, and the octave of its distance lowers its score.
                 uint32_t falloff = (uint32_t)octave(gap);
                 if (still_head(w, h)) {
-                    // The source's own class's definite count (the host's `ClassLists::own_count`): under the band-edge
-                    // law a run also lists the classes' across members, which the falloff does not count.
+                    // The sharp map's falloff is the octave of the source's class's definite count; [definition; theory,
+                    // November 9 15:57] under the band-edge law the share is the term's multiplier (the soft count,
+                    // `row_mult`), so the score carries none.
                     const uint32_t cj = w.cls[(uint64_t)h * w.T + first + j];
-                    const uint32_t count = w.banded != 0 ? w.ocnt[((uint64_t)h * w.R + r) * classes + cj] : off[2 * cj + 1] - off[2 * cj];
-                    falloff = (uint32_t)octave(count > 1 ? count : 1);
+                    const uint32_t count = off[2 * cj + 1] - off[2 * cj];
+                    falloff = w.banded != 0 ? 0u : (uint32_t)octave(count > 1 ? count : 1);
                 }
                 const int64_t z = scored(w, temper, base, falloff);
                 erow[j] = (uint64_t)z;

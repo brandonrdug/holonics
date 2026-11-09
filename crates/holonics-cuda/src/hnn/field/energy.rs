@@ -28,15 +28,17 @@
 //! tick's letters' covectors, and the opening's; the face adds them to the partial face at the last state. The learner's
 //! return (the material's covector through the ticks) is not built: an energy field is read on the card, not trained.
 //!
-//! [definition; theory, November 9 08:13, 14:17 and 14:26] **The class map is the band-edge law** (the host's
+//! [definition; theory, November 9 08:13, 14:17, 14:26, 15:56 and 15:57] **The class map is the band-edge law** (the host's
 //! `ClassLists::banded`, `energy_gates`, `gate_last`, `gate_tick`, `gate_finish`): `field_classes` lists each source in the
 //! run of each of its classes (its key word's own and those across its seams within the band, `2^b` places a site) and each
-//! receiver reads each source once; the opening's bands of the key and probe words are read at every batch's own opening
-//! (`field_energy_bands`) and held through the ticks; each lock row's pair term is gated at its pair's largest shared product
-//! (`row_gate`, the term's mass multiplier in place of `2^62`); and the reverse gathers the gates' covector, the last state's
-//! shares and each stood tick's share tangents (`field_energy_gate_back`), carries it to the opening's words
-//! (`field_energy_gate_words`) and through their charts onto `λ⁰` and the moments, and the material reads it against the
-//! opening's chart.
+//! receiver reads each source once; the opening's bands of the key and probe words (the smooth gate `(1 − φ²)²`) are read at
+//! every batch's own opening (`field_energy_bands`) and held through the ticks, with each still head's faces' soft counts
+//! (`field_energy_counts`); each lock row's pair term carries its multiplier (`row_mult`, in place of `2^62`): at a turned
+//! head the pair's gate, the product over the modes of each mode's union over the digits the two words share, and at a still
+//! head the soft count's share `Σ_c w_i(c) w_j(c)/n_c`; and the reverse gathers the class map's covector from each pair's
+//! bare share (`eb`, the last state's, and each stood tick's bare share tangents, `field_energy_gate_back`, a still head's
+//! faces' counts spread by `field_energy_gate_spread`), carries it to the opening's words (`field_energy_gate_words`) and
+//! through their charts onto `λ⁰` and the moments, and the material reads it against the opening's chart.
 
 use super::*;
 use holonics::hnn::tower::field::{BaseHold, EnergyHeldClasses, EnergyLead, EnergyOpeningWords, EnergyRead, EnergySquare, HeldSite, Shares, SquareCorners, FIRST_HALVINGS, STEP_CARRIER_HALVINGS};
@@ -72,6 +74,9 @@ pub(super) struct EnergyCell<'c> {
     sc: Pooled<'c, u64>,
     amin: Pooled<'c, i64>,
     e: Pooled<'c, u64>,
+    /// [definition; theory, November 9 15:57] Each pair's bare share at `e`'s dense address (`[h][E]` on `2^(−63)`, the host's
+    /// `EnergyCell::bare`).
+    eb: Pooled<'c, u128>,
     ce: Pooled<'c, u64>,
     pa: Pooled<'c, i64>,
     pb: Pooled<'c, i64>,
@@ -86,12 +91,15 @@ pub(super) struct EnergyCell<'c> {
 /// contraction at every site, and a zero covector of the current (the columns' value part reads it).
 struct EnergyHeld<'c> {
     /// The resonance classes and their lists the rows read (`cls`, `class_off`, `members`, `pn`, `pcls`, `poff`, `pmem`, and the
-    /// band-edge law's `scls`, `sn`, `kset`, `pset`, `ocnt`): the batch's own ([`EnergyLists`]) or a base's.
+    /// band-edge law's `scls`, `sn`, `kset`, `pset`): the batch's own ([`EnergyLists`]) or a base's.
     lists: [u64; LIST_POINTERS],
     /// [definition; theory, November 9] The opening's bands of the key and probe words (`[h][t][b][3]`, `field_energy_bands`),
     /// read at the batch's own opening whatever lists it holds: the lock rows' gates (the host's `OpeningGate`).
     kband: Pooled<'c, u64>,
     pband: Pooled<'c, u64>,
+    /// [definition; theory, November 9 15:57] Each still head's faces' soft counts over the held lists' definite members at
+    /// the opening's key bands (`[h][r][3^b]` on `2^(−62)`, `field_energy_counts`; the host's `OpeningGate::counts`).
+    scnt: Pooled<'c, u128>,
     own: Pooled<'c, i64>,
     before: Pooled<'c, i64>,
     after: Pooled<'c, i64>,
@@ -115,18 +123,17 @@ pub(super) struct EnergyLists<'c> {
     poff: Pooled<'c, u32>,
     pmem: Pooled<'c, u32>,
     /// [definition; theory, November 9] The band-edge law's lists (`field_classes` under `banded`): each source's classes and
-    /// their number, each site's seams as a source and a receiver, each class's own definite count.
+    /// their number, and each site's seams as a source and a receiver.
     scls: Pooled<'c, u32>,
     sn: Pooled<'c, u32>,
     kset: Pooled<'c, u32>,
     pset: Pooled<'c, u32>,
-    ocnt: Pooled<'c, u32>,
     definite: Vec<u8>,
     lengths: Vec<usize>,
 }
 
 /// The class lists' pointers the words carry ([`EnergyLists::pointers`]).
-const LIST_POINTERS: usize = 12;
+const LIST_POINTERS: usize = 11;
 
 impl<'c> EnergyLists<'c> {
     fn pointers(&self) -> [u64; LIST_POINTERS] {
@@ -142,20 +149,19 @@ impl<'c> EnergyLists<'c> {
             self.sn.device_ptr(),
             self.kset.device_ptr(),
             self.pset.device_ptr(),
-            self.ocnt.device_ptr(),
         ]
     }
 
     /// Point the words at the lists.
     fn point(words: &mut Words, p: [u64; LIST_POINTERS]) {
-        [words.cls, words.class_off, words.members, words.pn, words.pcls, words.poff, words.pmem, words.scls, words.sn, words.kset, words.pset, words.ocnt] = p;
+        [words.cls, words.class_off, words.members, words.pn, words.pcls, words.poff, words.pmem, words.scls, words.sn, words.kset, words.pset] = p;
     }
 }
 
 impl<'c> CardField<'c> {
     /// [definition; theory, November 9] **A batch's class lists at the declaration's bounds** (the host's `ClassLists::banded`):
     /// a head's classes, offsets, members (`2^b` places a site: a source is listed in each of its classes' runs), probed
-    /// classes and their probers, each source's classes, each site's seams and each class's own definite count.
+    /// classes and their probers, each source's classes and each site's seams.
     fn energy_lists_alloc(&self, d: &FieldDeclaration, sites: usize, regions: usize, definite: Vec<u8>, lengths: Vec<usize>) -> Result<EnergyLists<'c>> {
         let (classes, stride, heads) = (d.classes(), 1usize << d.class_trits(), d.heads);
         let u32s = |len: usize| self.timed(Kind::Alloc, || self.take::<u32>(len.max(1))).map_err(device);
@@ -171,7 +177,6 @@ impl<'c> CardField<'c> {
             sn: u32s(heads * sites)?,
             kset: u32s(heads * sites)?,
             pset: u32s(heads * sites)?,
-            ocnt: u32s(heads * regions * classes)?,
             definite,
             lengths,
         })
@@ -252,13 +257,17 @@ struct EnergyTangent<'c> {
 /// A band's words on the card (`BAND_WORDS` in `kernels/field.cu`): the weight, the slope and the digits.
 const BAND_WORDS: usize = 3;
 
-/// [definition; theory, November 9] **The class map's gates' covector on the card** (the host's `GateCovector` and
+/// [definition; theory, November 9 15:56 and 15:57] **The class map's covector on the card** (the host's `GateCovector` and
 /// `gate_finish`, [`CardField::energy_reverse`]): each head's sites' class modes' phase covectors of the key and the probe words
-/// (`[h][t][b]` on 128 bits, `field_energy_gate_back`), one head's pairs' share tangents at their dense address (`dpg`, the
-/// tangent rows'), the opening's words' covectors (`[t][2M]`, `field_energy_gate_words`) and their charts' transposes `[t][D]`.
+/// (`[h][t][b]` on 128 bits, `field_energy_gate_back`), each still head's faces' counts', one head's pairs' bare share tangents
+/// at their dense address (`dpg`, the tangent rows'), the opening's words' covectors (`[t][2M]`, `field_energy_gate_words`) and
+/// their charts' transposes `[t][D]`.
 struct GateBack<'c> {
     thq: Pooled<'c, i128>,
     thp: Pooled<'c, i128>,
+    /// [definition; theory, November 9 15:57] Each still head's faces' counts' covector (`[h][r][3^b]` on `2^(−63)`, the host's
+    /// `GateCovector::faces`), spread onto their members' key modes before the words read `thq`.
+    sface: Pooled<'c, i128>,
     dpg: Pooled<'c, i128>,
     gq: Pooled<'c, i64>,
     gp: Pooled<'c, i64>,
@@ -341,8 +350,9 @@ pub fn energy_octets(d: &FieldDeclaration, sites: usize) -> u64 {
     let reverse_site = d.ticks as u64 * 8 * dw + 2 * 8 * m2 + 4 * 8 * h * span + 2 * 16 * h * span + 8 * h + 2 * difference * span + 6 * 8 * m2 + 4 * 8 * f + 8 * dw + 8 * 8 * dw + 2 * 8 * m2;
     // The gates' covector: the phase covectors of both roles, the opening words' covectors and their transposes.
     let gate_site = 2 * 16 * h * trits + 2 * 8 * m2 + 8 * dw;
-    // One head's pairs' share tangents beside the reverse's own (`dpg`).
-    cells * (h * 8 * pairs + s * cell_site + cell_fixed) + (8 + 8 + 16 + 16) * pairs + s * (held_site + force_site + face_site + reverse_site + gate_site) + 4 * h * (4 * classes + 2)
+    // One head's pairs' bare share tangents beside the reverse's own (`dpg`); each still head's soft counts and their faces'
+    // covector a region (`scnt`, `sface`); each cell's bare shares beside its shares (`eb`, 16 octets a pair).
+    cells * (h * (8 + 16) * pairs + s * cell_site + cell_fixed) + (8 + 8 + 16 + 16) * pairs + s * (held_site + force_site + face_site + reverse_site + gate_site) + 4 * h * (4 * classes + 2) + 2 * 16 * h * classes
 }
 
 /// A region's class lists' bounds: a receiver's probe stride `2^b` and the `3^b` classes `class_off` is laid out at.
@@ -540,6 +550,7 @@ impl<'c> CardField<'c> {
             sc: self.timed(Kind::Alloc, || self.take::<u64>((heads * rows).max(1))).map_err(device)?,
             amin: i64s(heads * sites)?,
             e: self.timed(Kind::Alloc, || self.take::<u64>((heads * pairs).max(1))).map_err(device)?,
+            eb: self.timed(Kind::Alloc, || self.take::<u128>((heads * pairs).max(1))).map_err(device)?,
             ce: self.timed(Kind::Alloc, || self.take::<u64>((heads * sites * slots).max(1))).map_err(device)?,
             pa: i64s(sites * f)?,
             pb: i64s(sites * f)?,
@@ -566,14 +577,15 @@ impl<'c> CardField<'c> {
         words.sc = c.sc.device_ptr();
         words.amin = c.amin.device_ptr();
         words.e = c.e.device_ptr();
+        words.eb = c.eb.device_ptr();
         words.ce = c.ce.device_ptr();
         words.pa = c.pa.device_ptr();
         words.pb = c.pb.device_ptr();
         words.bits = c.bits.device_ptr();
         words.sb = 0;
         EnergyLists::point(words, held.lists);
-        // An energy field's class map is the band-edge law, its gates the opening's bands.
-        (words.banded, words.kband, words.pband) = (1, held.kband.device_ptr(), held.pband.device_ptr());
+        // An energy field's class map is the band-edge law, its multipliers the opening's bands and soft counts.
+        (words.banded, words.kband, words.pband, words.scnt) = (1, held.kband.device_ptr(), held.pband.device_ptr(), held.scnt.device_ptr());
     }
 
     /// [definition; agent-inferred, November 6] **A state's energy read** (the host's `energy_cell`) at the cell's state
@@ -602,6 +614,9 @@ impl<'c> CardField<'c> {
         if bands {
             let (mut qp, mut pp, mut kb, mut pb) = (c.qkv.device_ptr(), c.pr.device_ptr(), held.kband.device_ptr(), held.pband.device_ptr());
             self.launch("field_energy_bands", Self::cells((heads * sites * d.class_trits()) as u64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut pp), arg(&mut kb), arg(&mut pb)])?;
+            // Each still head's faces' soft counts over the held lists at these bands (the host's `soft_counts`).
+            let mut sc = held.scnt.device_ptr();
+            self.launch("field_energy_counts", Self::cells((heads * regions * d.classes()) as u64), THREADS, &mut [arg(words), arg(&mut sc)])?;
         }
         card.zero_octets(&c.bits, 0, 16).map_err(device)?;
         // The frame and the unit power, by head.
@@ -752,7 +767,7 @@ impl<'c> CardField<'c> {
     /// along `v` (`[t][D]` on `2^(−24)`, at `v`), into `tb.t`, and the probes' share of it `tb.cp` (unframed, `[t][2M]`): the
     /// host's `energy_tangent` and `lock_words` with a tangent, launch for launch (`kernels/field_energy.cuh`). [definition;
     /// theory, November 9] With `gate` (a stood tick of the reverse: its regions' halvings and the gates' covector), each head's
-    /// pairs' share tangents are held (`dpg`) and carried into the gates' covector (`field_energy_gate_back`, the host's
+    /// pairs' bare share tangents are held (`dpg`) and carried into the class map's covector (`field_energy_gate_back`, the host's
     /// `gate_tick`).
     #[allow(clippy::too_many_arguments)]
     fn energy_tangent(&self, field: &Field, words: &mut Words, c: &EnergyCell<'c>, held: &EnergyHeld<'c>, tb: &EnergyTangent<'c>, v: u64, sites: usize, regions: usize, gate: Option<(&Pooled<'c, u32>, &GateBack<'c>)>) -> Result<()> {
@@ -802,8 +817,8 @@ impl<'c> CardField<'c> {
             let mut dpgp = gate.map_or(0, |(_, gb)| gb.dpg.device_ptr());
             self.launch("field_energy_tangent_rows", Self::rows_grid(sites as u64, REV_ROWS), (REV_ROWS * 32) as u32, &mut [arg(words), arg(&mut hh), arg(&mut uqp), arg(&mut upp), arg(&mut tswp), arg(&mut dsp), arg(&mut tdsp), arg(&mut dqp), arg(&mut tqp), arg(&mut tpp), arg(&mut tcwp), arg(&mut blocked), arg(&mut dpgp)])?;
             if let Some((at_c, gb)) = gate {
-                let (mut hh, mut dpgp, mut hp, mut tq_, mut tp_) = (h as u32, gb.dpg.device_ptr(), at_c.device_ptr(), gb.thq.device_ptr(), gb.thp.device_ptr());
-                self.launch("field_energy_gate_back", Self::rows_grid(sites as u64, CONTACT_ROWS), (CONTACT_ROWS * 32) as u32, &mut [arg(words), arg(&mut hh), arg(&mut dpgp), arg(&mut hp), arg(&mut tq_), arg(&mut tp_)])?;
+                let (mut hh, mut dpgp, mut hp, mut tq_, mut tp_, mut sfp) = (h as u32, gb.dpg.device_ptr(), at_c.device_ptr(), gb.thq.device_ptr(), gb.thp.device_ptr(), gb.sface.device_ptr());
+                self.launch("field_energy_gate_back", Self::rows_grid(sites as u64, CONTACT_ROWS), (CONTACT_ROWS * 32) as u32, &mut [arg(words), arg(&mut hh), arg(&mut dpgp), arg(&mut hp), arg(&mut tq_), arg(&mut tp_), arg(&mut sfp)])?;
             }
             let (mut hh, mut uqp, mut upp, mut dsp, mut tdsp, mut dqp, mut tqp) = (h as u32, tb.uq.device_ptr(), tb.up.device_ptr(), tb.ds.device_ptr(), tb.tds.device_ptr(), tb.fdq.device_ptr(), tb.tq.device_ptr());
             self.launch("field_energy_tangent_columns", Self::rows_grid(sites as u64, CONTACT_ROWS), (CONTACT_ROWS * 32) as u32, &mut [arg(words), arg(&mut hh), arg(&mut uqp), arg(&mut upp), arg(&mut dsp), arg(&mut tdsp), arg(&mut dqp), arg(&mut tqp)])?;
@@ -852,6 +867,7 @@ impl<'c> CardField<'c> {
         let gate = GateBack {
             thq: zeroed128(heads * sites * trits)?,
             thp: zeroed128(heads * sites * trits)?,
+            sface: zeroed128(heads * regions * d.classes())?,
             dpg: self.timed(Kind::Alloc, || self.take::<i128>(pairs.max(1))).map_err(device)?,
             gq: zeroed(sites * m2)?,
             gp: zeroed(sites * m2)?,
@@ -866,8 +882,8 @@ impl<'c> CardField<'c> {
         self.launch("field_energy_negate", Self::cells(cells_n), THREADS, &mut [arg(words), arg(&mut lp), arg(&mut cells_n)])?;
         // The gates' covector begun at the last state's shares (`χ = −p`).
         for h in 0..heads {
-            let (mut hh, mut none, mut no_halvings, mut tq_, mut tp_) = (h as u32, 0u64, 0u64, rb.gate.thq.device_ptr(), rb.gate.thp.device_ptr());
-            self.launch("field_energy_gate_back", Self::rows_grid(sites as u64, CONTACT_ROWS), (CONTACT_ROWS * 32) as u32, &mut [arg(words), arg(&mut hh), arg(&mut none), arg(&mut no_halvings), arg(&mut tq_), arg(&mut tp_)])?;
+            let (mut hh, mut none, mut no_halvings, mut tq_, mut tp_, mut sfp) = (h as u32, 0u64, 0u64, rb.gate.thq.device_ptr(), rb.gate.thp.device_ptr(), rb.gate.sface.device_ptr());
+            self.launch("field_energy_gate_back", Self::rows_grid(sites as u64, CONTACT_ROWS), (CONTACT_ROWS * 32) as u32, &mut [arg(words), arg(&mut hh), arg(&mut none), arg(&mut no_halvings), arg(&mut tq_), arg(&mut tp_), arg(&mut sfp)])?;
         }
         let tb = self.energy_tangent_alloc(field, sites, pairs, regions)?;
         for k in (0..forces.len()).rev() {
@@ -910,6 +926,9 @@ impl<'c> CardField<'c> {
             let opening = &cells[0];
             Self::energy_point(words, opening, held);
             let g = &rb.gate;
+            // Each still head's faces' counts onto their definite members' key modes (the host's `gate_finish`).
+            let (mut sfp, mut tq_) = (g.sface.device_ptr(), g.thq.device_ptr());
+            self.launch("field_energy_gate_spread", Self::cells((heads * sites) as u64), THREADS, &mut [arg(words), arg(&mut sfp), arg(&mut tq_)])?;
             let (mut tq_, mut tp_, mut qp, mut pp, mut gqp, mut gpp) = (g.thq.device_ptr(), g.thp.device_ptr(), opening.qkv.device_ptr(), opening.pr.device_ptr(), g.gq.device_ptr(), g.gp.device_ptr());
             self.launch("field_energy_gate_words", Self::cells((heads * sites * trits) as u64), THREADS, &mut [arg(words), arg(&mut tq_), arg(&mut tp_), arg(&mut qp), arg(&mut pp), arg(&mut gqp), arg(&mut gpp)])?;
             self.transposed(words, words.q, m2, dw, g.gq.device_ptr(), m2, g.rv.device_ptr(), false, false)?;
@@ -1370,6 +1389,7 @@ impl<'c> CardField<'c> {
             },
             kband: bands()?,
             pband: bands()?,
+            scnt: self.timed(Kind::Alloc, || self.take::<u128>((heads * rn * d.classes()).max(1))).map_err(device)?,
             own: i64s(sites * dw)?,
             before: i64s(sites * dw)?,
             after: i64s(sites * dw)?,

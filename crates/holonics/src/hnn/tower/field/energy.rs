@@ -79,6 +79,8 @@ pub(super) struct EnergyCell {
     pq: Vec<i64>,
     pscale: Vec<i128>,
     rows: Vec<Vec<Source>>,
+    /// Each row's sources' bare shares (`[h·S + i][k]` on `2^(−63)`, [`RowRead::bare`]).
+    bare: Vec<Vec<u128>>,
     crowds: Vec<Vec<Crowd>>,
     sums: Vec<Sums>,
     a: Vec<i64>,
@@ -109,34 +111,39 @@ struct Held {
     gate: OpeningGate,
 }
 
-/// [definition; theory, November 9 08:13 and 14:17] **The class map's gates, read at the opening and held through the
-/// ticks** (the band-edge law, [`pair_gate`]): each lock row's gate a support entry `[h·S + i][k]` on `2^(−62)` (`2^62` in
-/// the near field and on an open receiver's listen-to-all, where no class is read), each head's key and probe words'
-/// bands `[h][t][b]` ([`mode_band`]), and the opening's chart and unframed words, through which the gates' covector
-/// returns. A replay under a base's supports reads its own opening's gates over them, so `G` is continuous in the words
-/// wherever the base's support holds the pairs.
+/// [definition; theory, November 9 08:13, 14:17, 15:56 and 15:57] **The class map read at the opening and held through the
+/// ticks** (the band-edge law): each lock row's term multiplier `μ` a support entry `[h·S + i][k]` on `2^(−62)`, each head's
+/// key and probe words' bands `[h][t][b]` ([`mode_band`]), each still head's soft counts `n_c` (`[h][3^b]` on `2^(−62)`, empty
+/// at a turned head), and the opening's chart and unframed words, through which the map's covector returns. At a turned head
+/// `μ` is the pair's gate ([`pair_gate`]; `2^62` in the near field and on an open receiver's listen-to-all, where no class is
+/// read); at a still head it is the source's share of the faces the receiver hears, `Σ_c w_i(c) w_j(c)/n_c`
+/// ([`Field::still_multiplier`]). A replay under a base's supports reads its own opening's map over them, so `G` is
+/// continuous in the words wherever the base's support holds the pairs.
 struct OpeningGate {
-    gates: Vec<Vec<u64>>,
+    mults: Vec<Vec<u128>>,
     keys: Vec<ModeBand>,
     probes: Vec<ModeBand>,
+    counts: Vec<Vec<u128>>,
     read: Vec<i32>,
     scale: Vec<i128>,
     q: Vec<i64>,
     p: Vec<i64>,
 }
 
-/// [definition; theory, November 9] **The gates' covector in the modes' phases** (`Θ`, `[h][t][b]` on `2^(−40)` before
-/// the `1/ln 2`): for each gated pair and each mode whose gate reads a role's weight, `Σ χ · ∂(1 − φ)/∂θ / (1 − φ)` with
-/// `χ = ∂G/∂log₂ g` (the last state's `−p`, each stood tick's `2^(−h) δp`), the key role's at the source and the probe
-/// role's at the receiver ([`Field::gate_add`]).
+/// [definition; theory, November 9 15:56 and 15:57] **The class map's covector in the modes' phases** (`Θ`, `[h][t][b]` on
+/// `2^(−40)` before the `1/ln 2`), and at each still head the faces' counts' (`A_c`, `[h][3^b]` on `2^(−63)`, spread onto
+/// the counted members' key words at the end): for each pair, `χ̃ = ln 2 · ∂G/∂μ` read from its bare share (the ungated term
+/// over the gated sum: the last state's `−p̃`, each stood tick's `2^(−h) ln 2 · p̃ (δz − Σ p δz)`) times `∂μ` in each mode's
+/// across weight times that weight's slope ([`Field::gate_add`]).
 struct GateCovector {
     keys: Vec<i128>,
     probes: Vec<i128>,
+    faces: Vec<Vec<i128>>,
 }
 
 /// The energy's force on the chart reads and on the words it is read through, or their tangents: `[t][D]` on the reads,
 /// the keys' and probes' unframed `[t][2M]`, the pair drives' `[t][f]`, all on `2^(−24)`; with a tangent, each row's
-/// sources' share tangents `δp` (`[h·S + i][k]` on `2^(−63)`, [`LockWords::shares`]).
+/// sources' bare share tangents `ln 2 · p̃ (δz − Σ p δz)` (`[h·S + i][k]` on `2^(−63)`, [`LockWords::shares`]).
 struct ForceParts {
     force: Vec<i64>,
     keys: Vec<i64>,
@@ -147,8 +154,9 @@ struct ForceParts {
 }
 
 /// The locks' force on the words and its tangent ([`Field::lock_words`]), each `[t][2M]` on `2^(−24)` in the framed unit
-/// chart: the keys' and the probes', and their tangents (empty without one); with a tangent, each row's sources' share
-/// tangents `δp = ln 2 · p (δz − Σ p δz)` on `2^(−63)`, `[h·S + i][k]` (the gates' covector reads them).
+/// chart: the keys' and the probes', and their tangents (empty without one); with a tangent, each row's sources' bare share
+/// tangents `ln 2 · p̃ (δz − Σ p δz)` on `2^(−63)`, `[h·S + i][k]`, `p̃` the source's bare share (the class map's covector
+/// reads them).
 struct LockWords {
     dq: Vec<i64>,
     dp: Vec<i64>,
@@ -195,21 +203,102 @@ fn log2_big(m: &BigInt) -> i128 {
     super::super::log2_reading_at(top, ENERGY_BITS) + ((shift as i128) << ENERGY_BITS)
 }
 
-/// A lock row's terms `(a, face, μ)` (each `face · μ · 2^(a − 123)`, [`Field::face`]; `μ` a gated source's gate, a crowd's
-/// count at `2^62`): each term's share of the row on `2^(−63)` and `log₂ Z` on `2^(−32)` bits, the sums whole as
-/// [`SeriesRow::release`]'s. A row whose mass is zero (no term, or every term gated out) reads no logarithm and forms no
-/// share; its least whole bit is read over every term, gated or not, as the card's exposure reads it.
-fn log_row(terms: &[(i64, u128, u128)]) -> Option<(Vec<u64>, i128)> {
+/// A lock row read whole ([`log_row`]): each term's share of the row on `2^(−63)`, each term's bare share (its term at the
+/// unit multiplier `2^62` over the row's gated sum, `μ₁ 2^z/Σ`, on `2^(−63)`; it passes one where a gated term outweighs
+/// the rest of its row), and `log₂ Z` on `2^(−32)` bits.
+struct RowRead {
+    shares: Vec<u64>,
+    bare: Vec<u128>,
+    log: i128,
+}
+
+/// A lock row's terms `(a, face, μ)` (each `face · μ · 2^(a − 123)`, [`Field::face`]; `μ` a source's multiplier, a crowd's
+/// count at `2^62`), read whole ([`RowRead`]), the sums whole as [`SeriesRow::release`]'s; each share and bare share the
+/// nearest quotient of its term over the mass. A row whose mass is zero (no term, or every term's multiplier zero) reads no
+/// logarithm and forms no share; its least whole bit is read over every term, as the card's exposure reads it.
+fn log_row(terms: &[(i64, u128, u128)]) -> Option<RowRead> {
     let a0 = terms.iter().map(|t| t.0).min().unwrap_or(0);
-    let mass_of = |t: &(i64, u128, u128)| (BigInt::from(t.1) * BigInt::from(t.2)) << ((t.0 - a0) as usize);
-    let masses: Vec<BigInt> = terms.iter().map(mass_of).collect();
+    let mass_of = |t: &(i64, u128, u128), mult: u128| (BigInt::from(t.1) * BigInt::from(mult)) << ((t.0 - a0) as usize);
+    let masses: Vec<BigInt> = terms.iter().map(|t| mass_of(t, t.2)).collect();
     let mass: BigInt = masses.iter().sum();
     if mass.bits() == 0 {
         return None;
     }
     let half: BigInt = &mass / 2;
     let shares = masses.iter().map(|m| (((m << SHARE_BITS as usize) + &half) / &mass).to_u64().unwrap_or(u64::MAX)).collect();
-    Some((shares, log2_big(&mass) + (((a0 - 123) as i128) << ENERGY_BITS)))
+    let bare = terms.iter().map(|t| (((mass_of(t, 1 << WEIGHT_BITS) << SHARE_BITS as usize) + &half) / &mass).to_u128().unwrap_or(u128::MAX)).collect();
+    Some(RowRead { shares, bare, log: log2_big(&mass) + (((a0 - 123) as i128) << ENERGY_BITS) })
+}
+
+/// The class map's covector grain: `Θ` on `2^(−40)` per radian, before the `1/ln 2` ([`Field::gate_words`]).
+const GATE_COVECTOR_BITS: u32 = 40;
+
+fn gate_carried(v: Option<i128>) -> Result<i128> {
+    v.ok_or(TowerError::Refused("a gate's covector past its 128-bit carrier"))
+}
+
+/// [definition; theory, November 9 15:57] `release(a · b, bits)` with the product formed in full width (the carrier widens at
+/// the product where it passes 128 bits, and the released value is read back on 128): `None` only where the released value
+/// passes the carrier. A bare share passes one by the ratio of its gated term to the rest of its row, so the class map's
+/// covector carries products past 128 bits whose released readings fit (the card forms the same, `mul_rel` in
+/// `kernels/field_energy.cuh`).
+pub(super) fn mul_release(a: i128, b: i128, bits: u32) -> Option<i128> {
+    if let Some(v) = a.checked_mul(b) {
+        return Some(release(v, bits));
+    }
+    let v = BigInt::from(a) * BigInt::from(b);
+    let negative = v.sign() == num_bigint::Sign::Minus;
+    let magnitude = BigInt::from(v.magnitude().clone());
+    let released: BigInt = if bits == 0 { magnitude } else { (magnitude + (BigInt::from(1) << (bits - 1) as usize)) >> bits as usize };
+    let r = released.to_i128()?;
+    Some(if negative { -r } else { r })
+}
+
+/// [definition; theory, November 9 15:57] `div_nearest(a · b, d)` (`d > 0`) with the product formed in full width, `None` only
+/// where the quotient passes the 128-bit carrier (the card's `muldiv_nearest`).
+pub(super) fn mul_div_nearest(a: i128, b: i128, d: i128) -> Option<i128> {
+    if let Some(v) = a.checked_mul(b) {
+        return Some(div_nearest(v, d));
+    }
+    let v = BigInt::from(a) * BigInt::from(b);
+    let negative = v.sign() == num_bigint::Sign::Minus;
+    let den = BigInt::from(d);
+    let q: BigInt = (BigInt::from(v.magnitude().clone()) + &den / 2) / &den;
+    let r = q.to_i128()?;
+    Some(if negative { -r } else { r })
+}
+
+/// `χ̃ · m · slope` into a mode's covector slot: `χ̃` on `2^(−63)`, `m` (the multiplier's partial in the mode's weight) on
+/// `2^(−62)`, the weight's slope on `2^(−30)` (`m · slope` released to `2^(−30)`), the slot on `2^(−40)` (`χ̃ · f` formed in
+/// full width, [`mul_release`]).
+fn gate_slot(slot: &mut i128, x: i128, m: i128, slope: i64) -> Result<()> {
+    if x == 0 || m == 0 || slope == 0 {
+        return Ok(());
+    }
+    let f = release(gate_carried(m.checked_mul(slope as i128))?, WEIGHT_BITS);
+    *slot = gate_carried(slot.checked_add(gate_carried(mul_release(x, f, SHARE_BITS + SLOPE_BITS - GATE_COVECTOR_BITS))?))?;
+    Ok(())
+}
+
+/// [definition; theory, November 9 15:57] **A class weight's covector in its word's modes**: `χ̃ · e · ∂w(c)/∂θ_l` into each
+/// mode `l` whose digit in class `c` is the word's across digit within the band, `∂w(c)/∂u_l` the word's weight in `c` but
+/// mode `l`'s ([`class_weight`]) and `e` the multiplier's partial in `w(c)` on `2^(−62)` (`e · ∂w(c)/∂u_l` released to
+/// `2^(−62)`, then [`gate_slot`]).
+fn weight_covector(bands: &[ModeBand], c: u32, x: i128, e: i128, slots: &mut [i128]) -> Result<()> {
+    if x == 0 || e == 0 {
+        return Ok(());
+    }
+    let mut rest = c;
+    for (l, b) in bands.iter().enumerate() {
+        let digit = rest % 3;
+        rest /= 3;
+        if !b.near || b.slope == 0 || digit != b.across {
+            continue;
+        }
+        let m = release(gate_carried(e.checked_mul(class_weight(bands, c, Some(l)) as i128))?, WEIGHT_BITS);
+        gate_slot(&mut slots[l], x, m, b.slope)?;
+    }
+    Ok(())
 }
 
 impl Field {
@@ -279,10 +368,12 @@ impl Field {
             .collect())
     }
 
-    /// [definition; theory, November 9 08:13, 14:17 and 14:26] **The opening's gates over the held supports**
+    /// [definition; theory, November 9 15:56 and 15:57] **The opening's class map over the held supports**
     /// ([`OpeningGate`]): every head's key and probe words' bands at the opening's chart ([`mode_band`] over the class
-    /// modes), and each support entry's gate: `2^62` in the near field and on an open receiver's listen-to-all (no class is
-    /// read there), and [`pair_gate`] of the receiver's probe bands against the source's key bands past the near field.
+    /// modes); at each still head the faces' soft counts ([`soft_counts`]); and each support entry's multiplier `μ`: at a
+    /// turned head `2^62` in the near field and on an open receiver's listen-to-all (no class is read there) and the pair's
+    /// gate ([`pair_gate`]) past the near field; at a still head the source's share of the faces the receiver hears
+    /// ([`still_multiplier`]).
     fn energy_gates(&self, read: &[i32], scale: &[i128], moment: &[i64], classes: &[ClassLists], reaches: &Reaches) -> Result<OpeningGate> {
         let d = &self.declaration;
         let (m, n, heads) = (d.complex(), d.modes, d.heads);
@@ -292,53 +383,106 @@ impl Field {
         let (q, p) = self.energy_words(read, moment, reaches)?;
         let bands = |word: &[i64]| -> Vec<ModeBand> { (0..heads).flat_map(|h| (0..sites).flat_map(move |t| (0..trits).map(move |li| (h, t, li)))).map(|(h, t, li)| mode_band(word[t * m2 + h * n + li], word[t * m2 + m + h * n + li], band)).collect() };
         let (keys, probes) = (bands(&q), bands(&p));
-        let one = 1u64 << WEIGHT_BITS;
-        let gates = (0..heads)
-            .flat_map(|h| (0..sites).map(move |i| (h, i)))
-            .map(|(h, i)| {
-                let lists = &classes[h];
+        let one = 1u128 << WEIGHT_BITS;
+        let mut mults = Vec::with_capacity(heads * sites);
+        let mut counts = Vec::with_capacity(heads);
+        for (h, lists) in classes.iter().enumerate() {
+            let kh = &keys[h * sites * trits..(h + 1) * sites * trits];
+            let ph = &probes[h * sites * trits..(h + 1) * sites * trits];
+            let still = !d.carries_moment(h);
+            let n_c = if still { soft_counts(lists, kh, trits, d.classes()) } else { Vec::new() };
+            for i in 0..sites {
                 let open = !lists.definite[i];
-                let r = &probes[(h * sites + i) * trits..(h * sites + i + 1) * trits];
-                lists.support(i).map(|j| if open || j.abs_diff(i) < NEAR { one } else { pair_gate(r, &keys[(h * sites + j) * trits..(h * sites + j + 1) * trits]) }).collect()
-            })
-            .collect();
-        Ok(OpeningGate { gates, keys, probes, read: read.to_vec(), scale: scale.to_vec(), q, p })
+                let r = &ph[i * trits..(i + 1) * trits];
+                mults.push(
+                    lists
+                        .support(i)
+                        .map(|j| {
+                            let s = &kh[j * trits..(j + 1) * trits];
+                            let far = !open && j.abs_diff(i) >= NEAR;
+                            if still {
+                                still_multiplier(lists, &n_c, far.then_some(r), s, j)
+                            } else if far {
+                                pair_gate(r, s) as u128
+                            } else {
+                                one
+                            }
+                        })
+                        .collect(),
+                );
+            }
+            counts.push(n_c);
+        }
+        Ok(OpeningGate { mults, keys, probes, counts, read: read.to_vec(), scale: scale.to_vec(), q, p })
     }
 
-    /// [definition; theory, November 9] **A row's gated pairs into the gates' covector** ([`GateCovector`]): for each
-    /// source `k` of receiver `i`'s row past the near field (a definite receiver's: only there is a class read), with
-    /// `χ_k = ∂G/∂log₂ g` on `2^(−63)`, each mode whose gate reads a role's weight `w > 0` adds
-    /// `div_nearest(χ · slope · 2^9, w)` (`2^(−63) · 2^(−30) · 2^9 / 2^(−62)`, on `2^(−40)` per radian) at that role: the
-    /// receiver's probe word's mode, the source's key word's. `∂log g/∂θ = Σ_l ∂g_l/∂θ / g_l`, each mode's gate a role's
-    /// weight or a product of both, so each role's term is its slope over its own weight; a pair whose gate is zero carries
-    /// none (its `χ` is zero with its share).
-    fn gate_add(&self, held: &Held, h: usize, i: usize, rows: &[Source], chi: &dyn Fn(usize, &Source) -> i128, acc: &mut GateCovector) -> Result<()> {
-        let trits = self.declaration.class_trits();
+    /// A covector of the class map ([`GateCovector`]) at zero: each head's modes, and each still head's faces.
+    fn gate_covector(&self, held: &Held) -> GateCovector {
+        let d = &self.declaration;
+        let cells = d.heads * held.definite.len() * d.class_trits();
+        let faces = (0..d.heads).map(|h| if d.carries_moment(h) { Vec::new() } else { vec![0i128; d.classes()] }).collect();
+        GateCovector { keys: vec![0i128; cells], probes: vec![0i128; cells], faces }
+    }
+
+    /// [definition; theory, November 9 15:56 and 15:57] **A row's pairs into the class map's covector** ([`GateCovector`]):
+    /// with `χ̃_k = ln 2 · ∂G/∂μ_k` on `2^(−63)` for each source `k` of receiver `i`'s row (formed from its bare share, the
+    /// ungated term over the gated sum, never from a share over its multiplier), `μ`'s partials in each mode's across weight
+    /// times that weight's slope ([`weight_covector`]):
+    /// - at a turned head, past the near field of a definite receiver, mode `l`'s role `ρ` (the receiver's probe word, the
+    ///   source's key word) takes `χ̃ · (Π_(l'≠l) g_l') ∂g_l/∂u_ρ · ∂u_ρ/∂θ`;
+    /// - at a still head, for each class `c` the source is listed in: the receiver's probe word (past the near field of a
+    ///   definite receiver) takes `χ̃ · w_j/n'_c · ∂w_i(c)/∂θ`, the source's key word `χ̃ · w_i/n'_c · ∂w_j(c)/∂θ`, and where
+    ///   `n_c > 1` the face's count `A_c −= χ̃ · w_i w_j/n_c²` (spread onto its definite members' key words at the end,
+    ///   [`Field::gate_finish`]).
+    ///
+    /// Under the smooth gate a weight's slope is zero where the weight meets zero, so a pair whose multiplier is zero
+    /// carrying none is the law.
+    fn gate_add(&self, held: &Held, h: usize, i: usize, chi: &[i128], acc: &mut GateCovector) -> Result<()> {
+        let d = &self.declaration;
+        let trits = d.class_trits();
         let lists = &held.classes[h];
-        if !lists.definite[i] {
-            return Ok(());
-        }
         let sites = held.definite.len();
         let g = &held.gate;
-        let gates = &g.gates[h * sites + i];
-        let carried = |v: Option<i128>| v.ok_or(TowerError::Refused("a gate's covector past its 128-bit carrier"));
-        for (k, src) in rows.iter().enumerate() {
-            let j = src.j as usize;
-            if j.abs_diff(i) < NEAR || gates[k] == 0 {
-                continue;
-            }
-            let x = chi(k, src);
+        let open = !lists.definite[i];
+        let still = !d.carries_moment(h);
+        let one = 1i128 << WEIGHT_BITS;
+        let at = |t: usize| (h * sites + t) * trits;
+        let rb = &g.probes[at(i)..at(i) + trits];
+        for ((_, j), &x) in lists.support(i).enumerate().zip(chi) {
             if x == 0 {
                 continue;
             }
-            for li in 0..trits {
-                let (rb, sb) = (&g.probes[(h * sites + i) * trits + li], &g.keys[(h * sites + j) * trits + li]);
-                let (_, reads_r, reads_s) = mode_gate(rb, sb);
-                for (reads, band, slot) in [(reads_r, rb, &mut acc.probes[(h * sites + i) * trits + li]), (reads_s, sb, &mut acc.keys[(h * sites + j) * trits + li])] {
-                    if reads && band.weight > 0 && band.slope != 0 {
-                        let v = div_nearest(carried(x.checked_mul(band.slope as i128).and_then(|v| v.checked_mul(1 << 9)))?, band.weight as i128);
-                        *slot = carried(slot.checked_add(v))?;
+            let far = !open && j.abs_diff(i) >= NEAR;
+            let sb = &g.keys[at(j)..at(j) + trits];
+            if !still {
+                if !far {
+                    continue;
+                }
+                for l in 0..trits {
+                    let (_, dr, ds) = mode_gate(&rb[l], &sb[l]);
+                    if dr == 0 && ds == 0 {
+                        continue;
                     }
+                    let rest = pair_gate_but(rb, sb, l) as i128;
+                    gate_slot(&mut acc.probes[at(i) + l], x, release(rest * dr as i128, WEIGHT_BITS), rb[l].slope)?;
+                    gate_slot(&mut acc.keys[at(j) + l], x, release(rest * ds as i128, WEIGHT_BITS), sb[l].slope)?;
+                }
+                continue;
+            }
+            let counts = &g.counts[h];
+            for c in lists.memberships(j) {
+                let wj = class_weight(sb, c, None) as i128;
+                let wi = if far { class_weight(rb, c, None) as i128 } else { one };
+                let nc = counts[c as usize] as i128;
+                let np = nc.max(one);
+                if far {
+                    weight_covector(rb, c, x, div_nearest(wj << WEIGHT_BITS, np), &mut acc.probes[at(i)..at(i) + trits])?;
+                }
+                weight_covector(sb, c, x, div_nearest(wi << WEIGHT_BITS, np), &mut acc.keys[at(j)..at(j) + trits])?;
+                if nc > one && wi > 0 && wj > 0 {
+                    let a2 = div_nearest(div_nearest(wi * wj, nc) << WEIGHT_BITS, nc);
+                    let face = &mut acc.faces[h][c as usize];
+                    *face = gate_carried(face.checked_sub(gate_carried(mul_release(x, a2, WEIGHT_BITS))?))?;
                 }
             }
         }
@@ -348,28 +492,28 @@ impl Field {
     /// [definition; theory, November 9] **The gates' covector on the opening's unframed words** (`[t][2M]` on `2^(−24)`, the
     /// keys' and the probes'): at each class mode, `∂G/∂θ = Θ/ln 2` (`τ = div_nearest(Θ 2^30, ln 2)` on `2^(−40)`), and
     /// `∂θ/∂(re, im) = (−im, re)/P`, so `∂G/∂re = −div_nearest(τ·im, P)` and `∂G/∂im = div_nearest(τ·re, P)` (the words on
-    /// `2^(−16)`, `P` on `2^(−32)`: `2^(−40) · 2^16 = 2^(−24)`); a zero mode has no phase and carries none.
-    fn gate_words(&self, g: &OpeningGate, acc: &GateCovector) -> Result<(Vec<i64>, Vec<i64>)> {
+    /// `2^(−16)`, `P` on `2^(−32)`: `2^(−40) · 2^16 = 2^(−24)`), each product formed in full width ([`mul_div_nearest`]); a
+    /// zero mode has no phase and carries none.
+    fn gate_words(&self, g: &OpeningGate, keys: &[i128], probes: &[i128]) -> Result<(Vec<i64>, Vec<i64>)> {
         let d = &self.declaration;
         let (m, n, heads, trits) = (d.complex(), d.modes, d.heads, d.class_trits());
         let m2 = 2 * m;
         let sites = g.q.len() / m2.max(1);
         let ln2 = ln2_face();
-        let carried = |v: Option<i128>| v.ok_or(TowerError::Refused("a gate's covector past its 128-bit carrier"));
         let mut out = (vec![0i64; sites * m2], vec![0i64; sites * m2]);
-        for (word, theta, cov) in [(&g.q, &acc.keys, &mut out.0), (&g.p, &acc.probes, &mut out.1)] {
+        for (word, theta, cov) in [(&g.q, keys, &mut out.0), (&g.p, probes, &mut out.1)] {
             for h in 0..heads {
                 for t in 0..sites {
                     for li in 0..trits {
                         let th = theta[(h * sites + t) * trits + li];
                         let (re, im) = (word[t * m2 + h * n + li] as i128, word[t * m2 + m + h * n + li] as i128);
-                        let power = carried((re * re).checked_add(im * im))?;
+                        let power = gate_carried((re * re).checked_add(im * im))?;
                         if th == 0 || power == 0 {
                             continue;
                         }
-                        let tau = div_nearest(carried(th.checked_mul(1 << LN2_GRAIN))?, ln2);
-                        cov[t * m2 + h * n + li] = fit64(-div_nearest(carried(tau.checked_mul(im))?, power))?;
-                        cov[t * m2 + m + h * n + li] = fit64(div_nearest(carried(tau.checked_mul(re))?, power))?;
+                        let tau = gate_carried(mul_div_nearest(th, 1 << LN2_GRAIN, ln2))?;
+                        cov[t * m2 + h * n + li] = fit64(-gate_carried(mul_div_nearest(tau, im, power))?)?;
+                        cov[t * m2 + m + h * n + li] = fit64(gate_carried(mul_div_nearest(tau, re, power))?)?;
                     }
                 }
             }
@@ -398,83 +542,52 @@ impl Field {
         Ok(out)
     }
 
-    /// [measurement; a test's reading] **The smooth piece of the class map's gates** a held read stands on: for every
-    /// gated pair of the held supports (past the near field of a definite receiver) and each class mode, the two words'
-    /// shells and band flags and the roles its gate reads ([`mode_gate`]). The gate is continuous everywhere and smooth
-    /// between its seams (the cone, where `|re² − im²|` turns; the band's edge; a switch of the largest product), so a
-    /// central difference reads `G`'s slope only where both of its ends stand on one piece.
-    #[cfg(test)]
-    fn gate_piece(&self, held: &Held) -> Vec<u8> {
-        let trits = self.declaration.class_trits();
-        let sites = held.definite.len();
-        let g = &held.gate;
-        let mut out = Vec::new();
-        for (h, lists) in held.classes.iter().enumerate() {
-            for i in (0..sites).filter(|&i| lists.definite[i]) {
-                for j in lists.support(i).filter(|&j| j.abs_diff(i) >= NEAR) {
-                    for li in 0..trits {
-                        let (r, s) = (&g.probes[(h * sites + i) * trits + li], &g.keys[(h * sites + j) * trits + li]);
-                        let (_, reads_r, reads_s) = mode_gate(r, s);
-                        out.push((r.shell | s.shell << 2 | u32::from(r.near) << 4 | u32::from(s.near) << 5 | u32::from(reads_r) << 6 | u32::from(reads_s) << 7) as u8);
-                    }
-                }
-            }
-        }
-        out
-    }
-
-    /// [measurement; a test's reading] [`Field::gate_piece`] at the opening of [`Field::energy_g_at`]'s replay: site `t`
-    /// carrying `shares` (locked) under the base read's supports.
-    #[cfg(test)]
-    pub(super) fn energy_gate_piece_at(&self, region: &Region, t: usize, shares: &Shares) -> Result<Vec<u8>> {
-        let base = self.energy_relax(region, 0, None, None)?;
-        let (mut faces, mut locked) = self.energy_sites(region);
-        (faces[t], locked[t]) = (Some(shares.clone()), true);
-        let set = Region { faces: &faces, locked: &locked, ..*region };
-        Ok(self.gate_piece(&self.energy_relax(&set, 0, None, Some(&base.held))?.held))
-    }
-
-    /// [measurement; a test's reading] [`Field::gate_piece`] at `region`'s opening under the supports `base`'s opening holds
-    /// (a square's corner read at its base).
-    #[cfg(test)]
-    pub(super) fn energy_gate_piece_under(&self, base: &Region, region: &Region) -> Result<Vec<u8>> {
-        let held = self.energy_relax(base, 0, None, None)?.held;
-        Ok(self.gate_piece(&self.energy_relax(region, 0, None, Some(&held))?.held))
-    }
-
-    /// [measurement; a test's reading] [`Field::gate_piece`] at the opening of [`Field::energy_g_replayed`]'s replay: this
-    /// field's material under the base field's supports.
-    #[cfg(test)]
-    pub(super) fn energy_gate_piece_replayed(&self, base_field: &Field, region: &Region) -> Result<Vec<u8>> {
-        let base = base_field.energy_relax(region, 0, None, None)?;
-        Ok(self.gate_piece(&self.energy_relax(region, 0, None, Some(&base.held))?.held))
-    }
-
     /// [measurement; a test's reading] **The opening's energy under the band-edge law, or under the sharp map it replaced**:
-    /// `Φ(x⁰)` with the classes and gates read at this opening; with `sharp`, every pair of the same supports gated as the
-    /// sharp map met it (`2^62` where the source's own class is one of the receiver's, the across run at its full weight;
-    /// zero where only the band-edge law lists it), the counterfactual a continuity test must refuse. On `2^(−32)` bits.
+    /// `Φ(x⁰)` with the classes and multipliers read at this opening; with `sharp`, every pair of the same supports weighed
+    /// as the sharp map met it: at a turned head `2^62` where the source's own class is one of the receiver's (the across run
+    /// at its full weight) and zero where only the band-edge law lists it; at a still head the same pairs at the sharp limit
+    /// of the soft count, `1/|c|` over the source's own class's definite count. The counterfactual a continuity test must
+    /// refuse. On `2^(−32)` bits.
     #[cfg(test)]
     pub(super) fn energy_opening_phi(&self, region: &Region, sharp: bool) -> Result<i128> {
         let Relaxed { x, mut held, paces, window, .. } = self.energy_relax(region, 0, None, None)?;
         if sharp {
+            let d = &self.declaration;
             let sites = held.definite.len();
-            let one = 1u64 << WEIGHT_BITS;
+            let one = 1u128 << WEIGHT_BITS;
             for (h, lists) in held.classes.iter().enumerate() {
+                let mut own = vec![0u128; d.classes()];
+                for t in (0..sites).filter(|&t| lists.definite[t]) {
+                    own[lists.class[t] as usize] += 1;
+                }
+                let still = !d.carries_moment(h);
                 for i in 0..sites {
                     let open = !lists.definite[i];
                     let classes: Vec<u32> = lists.receiver_classes(i).collect();
-                    held.gate.gates[h * sites + i] = lists.support(i).map(|j| if open || j.abs_diff(i) < NEAR || classes.contains(&lists.class[j]) { one } else { 0 }).collect();
+                    held.gate.mults[h * sites + i] = lists
+                        .support(i)
+                        .map(|j| {
+                            let heard = open || j.abs_diff(i) < NEAR || classes.contains(&lists.class[j]);
+                            let count = own[lists.class[j] as usize].max(1);
+                            if !heard {
+                                0
+                            } else if still {
+                                (one + count / 2) / count
+                            } else {
+                                one
+                            }
+                        })
+                        .collect();
                 }
             }
         }
         Ok(self.energy_cell(&x, &held, &paces, &self.reaches(), window.as_deref())?.phi)
     }
 
-    /// [measurement; a test's reading] The gates a region's opening holds, `[h·S + i][k]` over each row's support.
+    /// [measurement; a test's reading] The multipliers a region's opening holds, `[h·S + i][k]` over each row's support.
     #[cfg(test)]
-    pub(super) fn energy_held_gates(&self, region: &Region) -> Result<Vec<Vec<u64>>> {
-        Ok(self.energy_relax(region, 0, None, None)?.held.gate.gates)
+    pub(super) fn energy_held_mults(&self, region: &Region) -> Result<Vec<Vec<u128>>> {
+        Ok(self.energy_relax(region, 0, None, None)?.held.gate.mults)
     }
 
     /// [measurement; a test's reading] The bands a region's opening holds: the key words' and the probe words', `[h][t][b]`.
@@ -484,39 +597,49 @@ impl Field {
         Ok((held.gate.keys, held.gate.probes))
     }
 
-    /// The gates' covector begun at the last state: `χ = ∂Φ/∂log₂ g = −p`, each gated source's share of its row.
+    /// The class map's covector begun at the last state: `χ̃ = ln 2 · ∂Φ/∂μ = −p̃`, each source's bare share of its row.
     fn gate_last(&self, cell: &EnergyCell, held: &Held) -> Result<GateCovector> {
-        let d = &self.declaration;
         let sites = held.definite.len();
-        let cells = d.heads * sites * d.class_trits();
-        let mut acc = GateCovector { keys: vec![0i128; cells], probes: vec![0i128; cells] };
-        for h in 0..d.heads {
-            for i in 0..sites {
-                self.gate_add(held, h, i, &cell.rows[h * sites + i], &|_, s| -(s.p as i128), &mut acc)?;
-            }
+        let mut acc = self.gate_covector(held);
+        for (hs, bare) in cell.bare.iter().enumerate() {
+            let chi = bare.iter().map(|&p| i128::try_from(p).map(|p| -p).map_err(|_| TowerError::Refused("a bare share past its 128-bit carrier"))).collect::<Result<Vec<i128>>>()?;
+            self.gate_add(held, hs / sites, hs % sites, &chi, &mut acc)?;
         }
         Ok(acc)
     }
 
-    /// A stood tick's part of the gates' covector: `χ = 2^(−h) ⟨w, ∂F/∂log₂ g⟩ = release(δp, h)`, each gated source's share
-    /// tangent along `w` (the tick's [`LockWords::shares`]).
-    fn gate_tick(&self, c: &EnergyCell, held: &Held, shares: &[Vec<i128>], halvings: u32, acc: &mut GateCovector) -> Result<()> {
+    /// A stood tick's part of the class map's covector: `χ̃ = 2^(−h) ln 2 ⟨w, ∂F/∂μ⟩ = release(δp̃, h)`, each source's bare
+    /// share tangent along `w` (the tick's [`LockWords::shares`]).
+    fn gate_tick(&self, held: &Held, shares: &[Vec<i128>], halvings: u32, acc: &mut GateCovector) -> Result<()> {
         let sites = held.definite.len();
-        for h in 0..self.declaration.heads {
-            for i in 0..sites {
-                let row = &shares[h * sites + i];
-                self.gate_add(held, h, i, &c.rows[h * sites + i], &|k, _| release(row[k], halvings), acc)?;
-            }
+        for (hs, row) in shares.iter().enumerate() {
+            let chi: Vec<i128> = row.iter().map(|&s| release(s, halvings)).collect();
+            self.gate_add(held, hs / sites, hs % sites, &chi, acc)?;
         }
         Ok(())
     }
 
-    /// The gates' covector carried to the opening: the key and probe words' (`[t][2M]`, [`Field::gate_words`]) and the
-    /// opening state's (`[t][D]`, [`Field::gate_opening`]), all on `2^(−24)`. The probe word reads its moment, so the probes'
-    /// covector is also the moments'.
+    /// The class map's covector carried to the opening: each still head's faces' counts spread onto their definite members'
+    /// key words (`∂n_c/∂w_l(c) = 1`, [`weight_covector`]), then the key and probe words' (`[t][2M]`, [`Field::gate_words`])
+    /// and the opening state's (`[t][D]`, [`Field::gate_opening`]), all on `2^(−24)`. The probe word reads its moment, so
+    /// the probes' covector is also the moments'.
     fn gate_finish(&self, held: &Held, acc: &GateCovector) -> Result<(Vec<i64>, Vec<i64>, Vec<i64>)> {
-        let (gq, gp) = self.gate_words(&held.gate, acc)?;
-        let opened = self.gate_opening(&held.gate, &gq, &gp)?;
+        let trits = self.declaration.class_trits();
+        let sites = held.definite.len();
+        let g = &held.gate;
+        let one = 1i128 << WEIGHT_BITS;
+        let mut keys = acc.keys.clone();
+        for (h, faces) in acc.faces.iter().enumerate().filter(|(_, f)| !f.is_empty()) {
+            let lists = &held.classes[h];
+            for l in (0..sites).filter(|&l| lists.definite[l]) {
+                let at = (h * sites + l) * trits;
+                for c in lists.memberships(l) {
+                    weight_covector(&g.keys[at..at + trits], c, faces[c as usize], one, &mut keys[at..at + trits])?;
+                }
+            }
+        }
+        let (gq, gp) = self.gate_words(g, &keys, &acc.probes)?;
+        let opened = self.gate_opening(g, &gq, &gp)?;
         Ok((gq, gp, opened))
     }
 
@@ -580,18 +703,14 @@ impl Field {
         for h in 0..heads {
             let lists = &held.classes[h];
             let sums = Sums::of(&c.q[h * sites * span..(h + 1) * sites * span], &zeros, &held.definite, span);
-            let shared = !d.carries_moment(h);
-            // [agent-inferred, November 9] A still head's class falloff reads its source's own class's definite count, as
-            // before the band-edge law (the law gates the terms; it does not recount the faces).
-            let falloff = |gap: usize, j: usize| -> i128 {
-                if !shared {
-                    return octave(gap) as i128;
-                }
-                octave(lists.own_count(lists.class[j] as usize).max(1)) as i128
-            };
+            // [definition; theory, November 9 15:57] A still head's class falloff is its multiplier's soft count
+            // ([`still_multiplier`], the ratio `1/|c|` in the sharp limit, replacing the `⌊log₂ |c|⌋` shift); a turned head's
+            // falloff is the pair's distance.
+            let still = !d.carries_moment(h);
             for i in 0..sites {
                 if window.is_some_and(|w| !w[i]) {
                     c.rows.push(Vec::new());
+                    c.bare.push(Vec::new());
                     c.crowds.push(Vec::new());
                     continue;
                 }
@@ -599,7 +718,7 @@ impl Field {
                 let temper = self.temper(h, lists.listens(i))?;
                 let mut terms: Vec<(i64, u128, u128)> = Vec::new();
                 let mut row: Vec<Source> = Vec::new();
-                let gates = &held.gate.gates[h * sites + i];
+                let mults = &held.gate.mults[h * sites + i];
                 for (k, j) in lists.support(i).enumerate() {
                     let wj = &c.q[(h * sites + j) * span..(h * sites + j + 1) * span];
                     let gap = i.abs_diff(j);
@@ -609,9 +728,10 @@ impl Field {
                         s = carried(s.checked_add(lock((wi[li] as i128, wi[n + li] as i128), (wj[li] as i128, wj[n + li] as i128), 1, decay)?))?;
                     }
                     let base = fit64(release(s, FACE_BITS + 2 * self.decay(h, 0, gap).1 + 1))?;
-                    let z = fit64(release(temper * base as i128, MATERIAL_BITS) - (falloff(gap, j) << FACE_BITS))?;
+                    let fall = if still { 0 } else { octave(gap) as i128 };
+                    let z = fit64(release(temper * base as i128, MATERIAL_BITS) - (fall << FACE_BITS))?;
                     let (a, face) = self.face(z);
-                    terms.push((a, face, gates[k] as u128));
+                    terms.push((a, face, mults[k]));
                     row.push(Source { j: j as u32, p: 0, s: base });
                 }
                 let mut crowds: Vec<Crowd> = Vec::new();
@@ -632,7 +752,8 @@ impl Field {
                     terms.push((a, face, (count as u128) << WEIGHT_BITS));
                     crowds.push(Crowd { lo, hi: hi_, level, count, z, e: 0, s: base });
                 }
-                if let Some((shares, log)) = log_row(&terms) {
+                let mut bare = vec![0u128; row.len()];
+                if let Some(RowRead { shares, bare: tilde, log }) = log_row(&terms) {
                     phi_lock -= log;
                     c.logs += 1;
                     for (src, &share) in row.iter_mut().zip(&shares) {
@@ -641,8 +762,10 @@ impl Field {
                     for (cr, &share) in crowds.iter_mut().zip(&shares[row.len()..]) {
                         cr.e = share;
                     }
+                    bare.copy_from_slice(&tilde[..row.len()]);
                 }
                 c.pairs += row.len() as u64;
+                c.bare.push(bare);
                 c.rows.push(row);
                 c.crowds.push(crowds);
             }
@@ -780,7 +903,16 @@ impl Field {
                 let dp: Vec<i128> = shares.iter().zip(&dz).map(|(&p, &z)| release(ln2 * release(p * (z - mean), CONTACT_BITS), MOVE_BITS)).collect();
                 tds.push(dp[..rows[i].len()].iter().map(|&p| force(p)).collect());
                 tdsc.push(dp[rows[i].len()..].iter().map(|&p| force(p)).collect());
-                out.shares[h * sites + i] = dp[..rows[i].len()].to_vec();
+                // The bare shares' tangents on 2^(−63): `ln 2 · p̃ (δz − Σ p δz)` (the class map's covector reads them).
+                const BARE: &str = "a bare share's tangent past its 128-bit carrier";
+                out.shares[h * sites + i] = c.bare[h * sites + i]
+                    .iter()
+                    .zip(&dz)
+                    .map(|(&b, &z)| {
+                        let v = i128::try_from(b).ok().and_then(|b| mul_release(b, z - mean, CONTACT_BITS));
+                        carry(BARE, v.and_then(|v| mul_release(v, ln2, MOVE_BITS)))
+                    })
+                    .collect::<Result<Vec<i128>>>()?;
             }
             let prefixed = |diff: &[i128]| -> Vec<i128> {
                 let mut out = diff[..sites * span].to_vec();
@@ -1363,7 +1495,7 @@ impl Field {
                 *slot = fit64(release(c.scale[t * lanes + i / w] * lambda[k] as i128, FACE_BITS))?;
             }
             let ForceParts { force: tangent, probes: probe, shares, .. } = self.energy_tangent_parts(c, held, paces, &reaches, &wv)?;
-            self.gate_tick(c, held, &shares, h, &mut gates)?;
+            self.gate_tick(held, &shares, h, &mut gates)?;
             for t in 0..sites {
                 let wt = &wv[t * dw..(t + 1) * dw];
                 affine(&self.theta[l.read..l.read + dw * dw], reaches.read, dw, wt, None, 0, MATERIAL_BITS, &mut lift)?;
@@ -1957,7 +2089,7 @@ impl Field {
             }
             let fp = self.energy_force_parts(c, held, paces, &reaches)?;
             let tp = self.energy_tangent_parts(c, held, paces, &reaches, &wv)?;
-            self.gate_tick(c, held, &tp.shares, h, &mut gates)?;
+            self.gate_tick(held, &tp.shares, h, &mut gates)?;
             // The tick's material, `2^(−h) Σ (δF ⊗ r̂ + F ⊗ w)` for each chart and drive, gathered on 2^(−40) and released by `h`.
             let mut tick = vec![0i128; self.theta.len()];
             for t in 0..sites {
@@ -2425,20 +2557,36 @@ impl Field {
         Ok(out)
     }
 
-    /// [measurement; theory, November 9] **A region's lock pairs by their gates** ([`EnergyGateRead`]), read at its opening as
-    /// its relaxation holds them (the band-edge law, [`pair_gate`]). A reading only.
+    /// [measurement; theory, November 9 15:56 and 15:57] **A region's lock pairs by their multipliers** ([`EnergyGateRead`]),
+    /// read at its opening as its relaxation holds them: at a turned head by the pair's gate ([`pair_gate`]), at a still
+    /// head counted whole (its multiplier the soft count's share, [`still_multiplier`]). A reading only.
     pub fn energy_gate_read(&self, region: &Region) -> Result<EnergyGateRead> {
         if !self.declaration.energy {
             return refuse("an energy read of a field whose faces are not one energy's forces");
         }
         let held = self.energy_relax(region, 0, None, None)?.held;
         let sites = held.definite.len();
-        let one = 1u64 << WEIGHT_BITS;
+        let trits = self.declaration.class_trits();
+        let one = 1u128 << WEIGHT_BITS;
         let mut out = EnergyGateRead::default();
         for (h, lists) in held.classes.iter().enumerate() {
+            let still = !self.declaration.carries_moment(h);
+            let bands = |word: &[ModeBand], t: usize| -> Vec<ModeBand> { word[(h * sites + t) * trits..(h * sites + t + 1) * trits].to_vec() };
             for i in 0..sites {
-                for (j, &g) in lists.support(i).zip(&held.gate.gates[h * sites + i]) {
-                    let slot = if !lists.definite[i] || j.abs_diff(i) < NEAR {
+                for (j, &g) in lists.support(i).zip(&held.gate.mults[h * sites + i]) {
+                    if still {
+                        // A still pair reads a partial weight where its source's key word or its receiver's probe word weighs
+                        // one of the source's classes strictly between zero and one.
+                        let far = lists.definite[i] && j.abs_diff(i) >= NEAR;
+                        let (kb, pb) = (bands(&held.gate.keys, j), bands(&held.gate.probes, i));
+                        let partial = |w: u64| w > 0 && (w as u128) < one;
+                        if lists.memberships(j).any(|c| partial(class_weight(&kb, c, None)) || (far && partial(class_weight(&pb, c, None)))) {
+                            out.partial += 1;
+                        }
+                    }
+                    let slot = if still {
+                        &mut out.counted
+                    } else if !lists.definite[i] || j.abs_diff(i) < NEAR {
                         &mut out.unread
                     } else if g == one {
                         &mut out.whole
@@ -3225,16 +3373,21 @@ pub enum RestEnd {
     AtTheLine { slack: i128 },
 }
 
-/// [measurement; theory, November 9] **A region's lock pairs by their gates** ([`Field::energy_gate_read`]), summed over its
-/// heads: the entries that read no class (the near field and an open receiver's listen-to-all, gate 1), and past the near
-/// field of a definite receiver those whose gate is whole (one side of every class mode), strictly between zero and one
-/// (a word within its band), and zero (a held support's pair that shares no class at this opening).
+/// [measurement; theory, November 9 15:56 and 15:57] **A region's lock pairs by their multipliers**
+/// ([`Field::energy_gate_read`]), summed over its heads: at the turned heads the entries that read no class (the near field
+/// and an open receiver's listen-to-all, gate 1), and past the near field of a definite receiver those whose gate is whole
+/// (one side of every class mode), strictly between zero and one (a word within its band), and zero (a held support's pair
+/// that shares no class at this opening); at the still heads every entry, each carrying its soft count's share, and of them
+/// those that read a partial weight (a source's or a far receiver's weight in one of the source's classes strictly between
+/// zero and one).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct EnergyGateRead {
     pub unread: u64,
     pub whole: u64,
     pub gated: u64,
     pub zero: u64,
+    pub counted: u64,
+    pub partial: u64,
 }
 
 /// [measurement; theory, November 7 23:05] A region's pairs by kind ([`Field::energy_pair_kinds`]), summed over its heads.

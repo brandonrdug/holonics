@@ -364,8 +364,8 @@ fn the_falloff_weighs_a_source_by_the_octave_of_its_distance() {
 /// [definition; theory, November 9 08:13 and 14:17] **The band-edge law's lists list a source in each of its classes, and a
 /// receiver hears each source once**: with sources carrying classes across their seams and receivers probing theirs, a
 /// definite receiver's far support is every definite source sharing one of its classes with it, each once (the dedupe reads
-/// the first shared class), its near field as the sharp map's; a run lists its own and its across members; the falloff's own
-/// counts are the sharp map's definite runs.
+/// the first shared class), its near field as the sharp map's; a run lists its own and its across members, and a source's
+/// memberships are its own class and then those across its seams.
 #[test]
 fn the_band_edge_lists_hold_each_shared_source_once() {
     let sites = 24;
@@ -375,9 +375,10 @@ fn the_band_edge_lists_hold_each_shared_source_once() {
     let probe_class: Vec<u32> = (0..sites).map(|t| (t as u32 * 2) % 9).collect();
     let probed: Vec<Vec<u32>> = (0..sites).map(|t| if t % 4 == 1 { vec![(probe_class[t] + 1) % 9] } else { Vec::new() }).collect();
     let lists = ClassLists::banded(class.clone(), sources.clone(), definite.clone(), 9).probing(probe_class.clone(), probed.clone());
-    let sharp = ClassLists::of(class.clone(), definite.clone(), 9);
+    for t in 0..sites {
+        assert_eq!(lists.memberships(t).collect::<Vec<u32>>(), std::iter::once(class[t]).chain(sources[t].iter().copied()).collect::<Vec<u32>>(), "site {t}: its memberships");
+    }
     for c in 0..9 {
-        assert_eq!(lists.own_count(c), sharp.own_count(c), "class {c}: the own definite count");
         let run: Vec<u32> = lists.members[lists.off[2 * c] as usize..lists.off[2 * c + 1] as usize].to_vec();
         let expected: Vec<u32> = (0..sites as u32).filter(|&t| definite[t as usize] && lists.member(t as usize, c as u32)).collect();
         assert_eq!(run, expected, "class {c}: its definite run, ascending");
@@ -2332,24 +2333,17 @@ fn each_energy_tick_falls() {
     }
 }
 
-/// [definition; theory, November 9 08:13 and 14:17] **A central difference reads `G`'s slope on one smooth piece of the
-/// class map**: the band-edge law's gate is continuous but has seams (the cone, where `|re² − im²|` turns; the band's edge;
-/// a switch of the largest product), so a difference whose two ends stand on different pieces ([`Field::gate_piece`])
-/// averages two slopes. The largest of `2^shift`, …, `2^(shift − STRADDLE_HALVINGS)` whose both ends stand on the base's
-/// piece (`piece(±ε)` against `piece(0)`), or `None` where every one straddles a seam.
-fn unstraddled_step(shift: u32, piece: &dyn Fn(i128) -> Vec<u8>) -> Option<i128> {
-    let base = piece(0);
-    (0..=STRADDLE_HALVINGS).map(|h| 1i128 << (shift - h)).find(|&eps| piece(eps) == base && piece(-eps) == base)
-}
-
 /// [definition; the unified-theory reading of November 7, 00:02] **The face is the total derivative of one scalar**:
 /// `z_t(a) = −dG/de_t(a)`, `G(e) = Φ(x^K(e); e)` read through the opening and the ticks at the base's halvings and supports,
 /// so at every open site a central difference of `G` across the site's mixture moved by `±ε(δ_b − δ_a)` reads
-/// `−2ε(z_t(b) − z_t(a))` to the difference's own curvature, on every ring set. [theory, November 9] The class map's gates
-/// enter through the opening's words, and each difference is read on one of their smooth pieces ([`unstraddled_step`]).
+/// `−2ε(z_t(b) − z_t(a))` to the difference's own curvature, on every ring set. [measurement; theory, November 9 15:56, the
+/// smooth gate] The step is `2^7` (a five-hundred-twelfth of a letter's share): the band-edge law's gate is `C¹` with a
+/// curvature that grows as `2^(2k)/|w|²` on a class mode's word `w`, and at `2^9` the difference read that curvature where a
+/// small word lies near its cone (still 1, site 6, letters 2 and 4: `0.17` of `−2εΔz` at `2^9`, `1.047` at `2^7`, `1.058` at
+/// `2^5`, the face itself unchanged).
 #[test]
 fn an_energy_face_is_the_total_derivative() {
-    let mut read = 0;
+    let eps = 1i128 << 7;
     for still in 0..=2 {
         let field = energetic(still);
         let r = region();
@@ -2359,19 +2353,16 @@ fn an_energy_face_is_the_total_derivative() {
         for t in (0..OPEN.len()).filter(|&t| OPEN[t]) {
             let z = logits[t].as_ref().unwrap();
             for (a, b) in [(0u32, 1u32), (2, 4), (3, 1)] {
-                let moved = |eps: i128| -> Shares { (0..alphabet).map(|c| (c, (base as i128 + if c == b { eps } else if c == a { -eps } else { 0 }) as u32)).collect() };
-                let Some(eps) = unstraddled_step(9, &|eps| field.energy_gate_piece_at(&r, t, &moved(eps)).unwrap()) else { continue };
-                let dg = field.energy_g_at(&r, t, &moved(eps)).unwrap() - field.energy_g_at(&r, t, &moved(-eps)).unwrap();
+                let moved = |sign: i128| -> Shares { (0..alphabet).map(|c| (c, (base as i128 + if c == b { sign * eps } else if c == a { -sign * eps } else { 0 }) as u32)).collect() };
+                let dg = field.energy_g_at(&r, t, &moved(1)).unwrap() - field.energy_g_at(&r, t, &moved(-1)).unwrap();
                 let predicted = -2 * eps * (z[b as usize] - z[a as usize]) as i128;
                 // A tenth of the reading for the difference's curvature, and 2^23 (2^(−9) bits) for the replayed states'
                 // rounding at the state's grain (measured: the gap falls with ε where the reading is large, and scatters by
                 // about 2^21 where it is small).
-                assert!(10 * (dg - predicted).abs() <= predicted.abs() + (10 << 23), "still {still} site {t} letters {a}, {b} at ε {eps}: ΔG {dg} against −2ε Δz {predicted} (2^(−32) bits)");
-                read += 1;
+                assert!(10 * (dg - predicted).abs() <= predicted.abs() + (10 << 23), "still {still} site {t} letters {a}, {b}: ΔG {dg} against −2ε Δz {predicted} (2^(−32) bits)");
             }
         }
     }
-    assert!(read >= 18, "{read} differences read off the seams");
 }
 
 /// [definition; the unified-theory reading of November 6, 22:52] **The force is the energy's slope**: at the opening, a
@@ -2408,32 +2399,14 @@ fn the_force_tangent_is_the_energy_hessian() {
     }
 }
 
-/// A square's corners (`i`'s or `j`'s mixture moved by `±eps` from a letter to another, both open and locked, the rest
-/// resolved at `classes`) against its base (both at the uniform mixture): whether every corner stands on the base's piece of
-/// the class map's gates ([`Field::gate_piece`]), so its second difference reads `G`'s smooth law and no seam's kink.
-fn square_on_piece(field: &Field, classes: &[usize], (i, ai, ai2): (usize, usize, usize), (j, bj, bj2): (usize, usize, usize), eps: u32) -> bool {
-    let alphabet = field.declaration.alphabet as u32;
-    let base_w = (1u32 << 16) / alphabet;
-    let mixture = |shift: Option<(usize, usize)>| -> Shares { (0..alphabet).map(|c| (c, match shift { Some((up, _)) if c as usize == up => base_w + eps, Some((_, down)) if c as usize == down => base_w - eps, _ => base_w })).collect() };
-    let mut unresolved = vec![false; classes.len()];
-    (unresolved[i], unresolved[j]) = (true, true);
-    let mut locked = vec![false; classes.len()];
-    (locked[i], locked[j]) = (true, true);
-    let faces_of = |si: Option<(usize, usize)>, sj: Option<(usize, usize)>| -> Vec<Option<Shares>> {
-        let mut faces = vec![None; classes.len()];
-        (faces[i], faces[j]) = (Some(mixture(si)), Some(mixture(sj)));
-        faces
-    };
-    let base_faces = faces_of(None, None);
-    let base = Region { classes, unresolved: &unresolved, faces: &base_faces, locked: &locked, echo: &[], domain: None, port: None };
-    let at = field.energy_gate_piece_under(&base, &base).unwrap();
-    [faces_of(Some((ai2, ai)), None), faces_of(None, Some((bj2, bj))), faces_of(Some((ai, ai2)), None), faces_of(None, Some((bj, bj2)))].iter().all(|faces| field.energy_gate_piece_under(&base, &Region { faces, ..base }).unwrap() == at)
-}
-
 /// [definition; the unified-theory reading of November 7, 00:02] **A square agrees at one base** (theory's build identity):
-/// as the face is one scalar's gradient, a square read at one base reads `λ_i = λ_j` to first order, so from `ε = 2^(−6)` to
-/// `2^(−4)` the readings grow four times and the curl, third order, grows more slowly than they do. [theory, November 9] A
-/// square is read where its corners stand on one smooth piece of the class map's gates at both steps ([`square_on_piece`]).
+/// as the face is one scalar's gradient, a square read at one base reads `λ_i = λ_j` to first order, so from `ε` to `4ε` the
+/// readings grow four times and the curl, third order, grows more slowly than they do. [measurement; theory, November 9
+/// 15:56 and 15:57, the smooth gate and the soft count] The steps are `2^6` and `2^8` (they were `2^10` and `2^12`): past
+/// `2^9` the gate's curvature at a small word reads (still 0 at `2^10`: curl `0.59` of the readings, `0.054` at `2^6`); and
+/// where the curl sits at the replayed states' rounding (still 1: about `800` units at every step to `2^8`, `0.034` and
+/// `0.011` of the readings) its share cannot fall, so a square there is read as agreeing where its curl stays under a
+/// twentieth of the readings at both steps.
 #[test]
 fn a_square_agrees_at_one_base() {
     let classes = [1usize, 4, 0, 2, 2, 3, 1];
@@ -2442,20 +2415,21 @@ fn a_square_agrees_at_one_base() {
     for still in 0..=2 {
         let field = energetic(still);
         let mut sums = [(0i128, 0i128); 2];
-        for (k, eps) in [1u32 << 10, 1 << 12].into_iter().enumerate() {
+        for (k, eps) in [1u32 << 6, 1 << 8].into_iter().enumerate() {
             for i in 0..classes.len() {
-                let on = |j: usize| [1u32 << 10, 1 << 12].iter().all(|&e| square_on_piece(&field, &classes, (i, classes[i], (classes[i] + 1) % 5), (j, classes[j], (classes[j] + 2) % 5), e));
-                for j in ((i + 1)..classes.len().min(i + 4)).filter(|&j| on(j)) {
+                for j in (i + 1)..classes.len().min(i + 4) {
                     let (li, lj) = field.energy_square(&r, (i, classes[i], (classes[i] + 1) % 5), (j, classes[j], (classes[j] + 2) % 5), eps).unwrap();
                     sums[k].0 += (li - lj).abs();
                     sums[k].1 += li.abs() + lj.abs();
                 }
             }
         }
-        println!("still {still}: curl/readings {}/{} at 2^-6, {}/{} at 2^-4", sums[0].0, sums[0].1, sums[1].0, sums[1].1);
-        // The readings grow about four times, and the curl's share of them falls as ε falls.
+        println!("still {still}: curl/readings {}/{} at 2^-10, {}/{} at 2^-8", sums[0].0, sums[0].1, sums[1].0, sums[1].1);
+        // The readings grow about four times, and the curl's share of them falls as ε falls (or stays under a twentieth of
+        // them at both steps, at the rounding's floor).
         assert!(3 * sums[0].1 <= sums[1].1 && sums[1].1 <= 5 * sums[0].1, "still {still}: readings {sums:?}");
-        assert!(sums[0].0 * sums[1].1 <= sums[1].0 * sums[0].1, "still {still}: the curl's share does not fall with ε, {sums:?}");
+        let floor = 20 * sums[0].0 <= sums[0].1 && 20 * sums[1].0 <= sums[1].1;
+        assert!(floor || sums[0].0 * sums[1].1 <= sums[1].0 * sums[0].1, "still {still}: the curl's share does not fall with ε, {sums:?}");
     }
 }
 
@@ -2497,7 +2471,12 @@ fn the_letters_read_the_energy_at_one_temperature() {
 /// An energy field shaped as the line's (four heads on four ring sets, two still, four ticks) on a small width, every family
 /// drawn as [`shaped`]'s, its clocks plain, the families the energy does not read at zero and its letters at `T = 1`.
 fn energetic_line() -> Field {
-    let d = FieldDeclaration { alphabet: 5, width: 8, heads: 4, modes: 3, still: 2, contacts: 4, ticks: 4, frames: 4, reach: 64, lanes: 1, depth: 0, energy: true };
+    energetic_line_still(2)
+}
+
+/// [`energetic_line`] with `still` of its four ring sets still.
+fn energetic_line_still(still: usize) -> Field {
+    let d = FieldDeclaration { alphabet: 5, width: 8, heads: 4, modes: 3, still, contacts: 4, ticks: 4, frames: 4, reach: 64, lanes: 1, depth: 0, energy: true };
     let mut field = shaped_with(d);
     let (l, d) = (field.layout.clone(), field.declaration);
     let (dw, m2) = (d.width, 2 * d.complex());
@@ -2511,7 +2490,9 @@ fn energetic_line() -> Field {
 
 /// [definition; the unified-theory reading of November 7, 00:02] **The total derivative holds on a line-shaped field**: on 40
 /// sites (crowds past the near field, far supports by class, four heads, four ticks), a central difference of `G` across an
-/// open site's mixture reads `−2ε(z_b − z_a)`, each on one smooth piece of the class map's gates ([`unstraddled_step`]).
+/// open site's mixture reads `−2ε(z_b − z_a)`. [measurement; theory, November 9 15:56, the smooth gate] The step is `2^7`, as
+/// the face's ([`an_energy_face_is_the_total_derivative`]): at `2^9` site 4's letters 0 and 1 read `0.84` of `−2εΔz` (the
+/// gate's curvature at a small word), at `2^8` `0.95` and at `2^7` `0.986`.
 #[test]
 fn the_total_derivative_holds_on_a_line_shaped_field() {
     let field = energetic_line();
@@ -2521,19 +2502,16 @@ fn the_total_derivative_holds_on_a_line_shaped_field() {
     let logits = field.logits(&r).unwrap();
     let alphabet = 5u32;
     let base = (1u32 << 16) / alphabet;
-    let mut read = 0;
+    let eps = 1i128 << 7;
     for t in (0..40).filter(|&t| open[t]) {
         let z = logits[t].as_ref().unwrap();
         for (a, b) in [(0u32, 1u32), (2, 4)] {
-            let moved = |eps: i128| -> Shares { (0..alphabet).map(|c| (c, (base as i128 + if c == b { eps } else if c == a { -eps } else { 0 }) as u32)).collect() };
-            let Some(eps) = unstraddled_step(9, &|eps| field.energy_gate_piece_at(&r, t, &moved(eps)).unwrap()) else { continue };
-            let dg = field.energy_g_at(&r, t, &moved(eps)).unwrap() - field.energy_g_at(&r, t, &moved(-eps)).unwrap();
+            let moved = |sign: i128| -> Shares { (0..alphabet).map(|c| (c, (base as i128 + if c == b { sign * eps } else if c == a { -sign * eps } else { 0 }) as u32)).collect() };
+            let dg = field.energy_g_at(&r, t, &moved(1)).unwrap() - field.energy_g_at(&r, t, &moved(-1)).unwrap();
             let predicted = -2 * eps * (z[b as usize] - z[a as usize]) as i128;
-            assert!(10 * (dg - predicted).abs() <= predicted.abs() + (10 << 23), "site {t} letters {a}, {b} at ε {eps}: ΔG {dg} against −2ε Δz {predicted} (2^(−32) bits)");
-            read += 1;
+            assert!(10 * (dg - predicted).abs() <= predicted.abs() + (10 << 23), "site {t} letters {a}, {b}: ΔG {dg} against −2ε Δz {predicted} (2^(−32) bits)");
         }
     }
-    assert!(read >= 6, "{read} differences read off the seams");
 }
 
 /// [definition; the unified-theory reading of November 7, 02:00] **Squares agree at one base on a line-shaped field**: at `ε`
@@ -2550,12 +2528,6 @@ fn squares_agree_at_one_base_on_a_line_shaped_field() {
         for i in (2..33).step_by(5) {
             for d in [1usize, 2, 5] {
                 let Some(sq) = field.energy_square_corners(&truth, (i, i + d), 4, eps).unwrap() else { continue };
-                // [theory, November 9] Read where the attribution's corners stand on one smooth piece of the class map's
-                // gates at both steps ([`square_on_piece`]).
-                let ((a2, b2), (a, b)) = (sq.runners, (truth[i], truth[i + d]));
-                if ![eps, 4 * eps].iter().all(|&e| square_on_piece(&field, &truth, (i, a, a2), (i + d, b, b2), e)) {
-                    continue;
-                }
                 curl += (sq.small_i - sq.small_j).abs();
                 size += sq.small_i.abs() + sq.small_j.abs();
                 wcurl += (sq.wide_i - sq.wide_j).abs();
@@ -2570,14 +2542,11 @@ fn squares_agree_at_one_base_on_a_line_shaped_field() {
 
 /// [definition; agent-inferred, November 7] **The energy's material covector is `G`'s slope in its material**: at each family's
 /// largest entry, a central difference of `G` (replayed at the base's halvings under its supports) across `±δ` of the entry
-/// reads `2δ ∂G/∂θ`, on the tiny and the line-shaped fields. [theory, November 9] The key and probe charts' entries move the
-/// class map's gates at the opening's words, and each difference is read on one of their smooth pieces
-/// ([`unstraddled_step`]).
+/// reads `2δ ∂G/∂θ`, on the tiny and the line-shaped fields.
 #[test]
 fn the_energy_material_is_g_slope() {
     let line_classes: Vec<usize> = (0..40).map(|t| (t * 7 + t / 3) % 5).collect();
     let line_open: Vec<bool> = (0..40).map(|t| t % 9 == 4).collect();
-    let mut read = 0;
     for (name, field, classes, open) in [("tiny", energetic(1), CLASSES.to_vec(), OPEN.to_vec()), ("line", energetic_line(), line_classes, line_open)] {
         let r = Region { classes: &classes, unresolved: &open, faces: &[], locked: &[], echo: &[], domain: None, port: None };
         let (g, _) = field.energy_material(&r).unwrap();
@@ -2591,27 +2560,19 @@ fn the_energy_material_is_g_slope() {
                 report.push(format!("{fam}: zero"));
                 continue;
             }
-            let shifted = |delta: i128| {
+            let delta = 1i32 << grain.saturating_sub(10);
+            let moved = |sign: i32| -> i128 {
                 let mut f2 = field.clone();
-                f2.theta[k] += delta as i32;
-                f2
+                f2.theta[k] += sign * delta;
+                f2.energy_g_replayed(&field, &r).unwrap()
             };
-            let Some(delta) = unstraddled_step(grain.saturating_sub(10), &|delta| shifted(delta).energy_gate_piece_replayed(&field, &r).unwrap()) else {
-                report.push(format!("{fam}: on a seam"));
-                continue;
-            };
-            let dg = shifted(delta).energy_g_replayed(&field, &r).unwrap() - shifted(-delta).energy_g_replayed(&field, &r).unwrap();
-            let predicted = div_nearest(g[k] * delta, 1i128 << (grain + 7));
-            report.push(format!("{fam}: ΔG {dg} against {predicted} at δ {delta}"));
-            // A tenth of the reading for the difference's curvature, and 2^23 (2^(−9) bits) for the replayed states' rounding
-            // at the state's grain, as the face's difference reads it (measured November 9 on the line at a step of one
-            // unit, where the reading is small: the difference scatters by 2^22 to 2^23 about its first order).
-            assert!(10 * (dg - predicted).abs() <= predicted.abs() + (10 << 23), "{name} {fam} entry {k} at δ {delta}: ΔG {dg} against 2δ ∂G/∂θ {predicted}");
-            read += 1;
+            let dg = moved(1) - moved(-1);
+            let predicted = div_nearest(g[k] * delta as i128, 1i128 << (grain + 7));
+            report.push(format!("{fam}: ΔG {dg} against {predicted}"));
+            assert!(10 * (dg - predicted).abs() <= predicted.abs() + (10 << 16), "{name} {fam} entry {k}: ΔG {dg} against 2δ ∂G/∂θ {predicted}");
         }
         println!("{name}: {}", report.join("; "));
     }
-    assert!(read >= 30, "{read} families read off the seams");
 }
 
 /// [definition; the unified-theory reading of November 7, 04:05, route (b)] **A contrast step lowers the truth's energy
@@ -3591,9 +3552,10 @@ fn a_places_opening_words_are_what_its_classes_are_read_from() {
 fn an_energy_held_under_a_base_holds_the_bases_maps() {
     let long: Vec<usize> = (0..13).map(|t| (t * 3 + t / 4) % 5).collect();
     let mut configurations: Vec<Vec<usize>> = vec![CLASSES.to_vec(), long.clone()];
-    // [agent-inferred, November 9] Letters moved at three places (one before the band-edge law): the paired base's halvings
+    // [agent-inferred, November 9] Letters moved at every inner place (one before the band-edge law; three under its first
+    // gate, at places 7, 2 and 11, none of which differ under the smooth gate and the soft count): the paired base's halvings
     // differ from the field's at some of them.
-    for at in [7usize, 2, 11] {
+    for at in 1..long.len() - 1 {
         for c in 0..5 {
             let mut x = long.clone();
             x[at] = c;
@@ -3785,7 +3747,12 @@ fn line_region_parts() -> (Vec<usize>, Vec<bool>) {
 /// coordinate at half gain with no imaginary part and no bias, and no moment (the moment encodings at zero). Every class
 /// mode then stands at `λ = 1`, outside every band, while the sites' classes still differ (the coordinate's sign).
 fn off_band_line() -> Field {
-    let mut field = energetic_line();
+    off_band_line_still(2)
+}
+
+/// [`off_band_line`] with `still` of its four ring sets still.
+fn off_band_line_still(still: usize) -> Field {
+    let mut field = energetic_line_still(still);
     let (l, d) = (field.layout.clone(), field.declaration);
     let (dw, m, n, b) = (d.width, d.complex(), d.modes, d.class_trits());
     for h in 0..d.heads {
@@ -3806,12 +3773,15 @@ fn off_band_line() -> Field {
     field
 }
 
-/// [definition; theory, November 9 08:13 and 14:17] **A same-side pair keeps gate 1, and where no word is near its cone the
-/// energy is the sharp map's bit for bit**: a mode outside the band weighs nothing across its cone; a pair on one side of
-/// every mode reads `2^62`, opposite plates outside the band read zero, and at the cone both sheets weigh `2^62`. On
-/// the line-shaped field read on the real axis ([`off_band_line`]: every class mode at `λ = 1`, the classes differing by
-/// sign), every held gate is `2^62`, and the energy, its descent, its faces and its material covector are the sharp map's
-/// bits, as read on this fixture at `6e5e38ef` before the law (the readings below).
+/// [definition; theory, November 9 08:13, 14:17, 15:56 and 15:57] **A same-side pair keeps gate 1, and where no word is near
+/// its cone a turned head's energy is the sharp map's bit for bit**: a mode outside the band weighs nothing across its
+/// cone; a pair on one side of every mode reads `2^62`, opposite plates outside the band read zero, and at the cone both
+/// sheets weigh `2^62`. On the line-shaped field read on the real axis with every head turned ([`off_band_line_still`]
+/// at 0: every class mode at `r = 1`, the classes differing by sign), every held multiplier is `2^62`, and the energy, its
+/// descent, its faces and its material covector are the sharp map's bits (the readings below, recorded at `e263d0d1`,
+/// whose same-side pairs read `6e5e38ef`'s bits before the law). A still head's multiplier is the soft count's share, so
+/// its bits move with the law (the `⌊log₂ |c|⌋` shift is the ratio `1/|c|` now): on the same fixture with two still heads
+/// every still multiplier is `2^62/|c|` to the nearest, `|c|` its source's class's definite count.
 #[test]
 fn a_same_side_pair_keeps_gate_one_and_the_sharp_energy_bit_for_bit() {
     let k = band_bits(2);
@@ -3823,36 +3793,131 @@ fn a_same_side_pair_keeps_gate_one_and_the_sharp_energy_bit_for_bit() {
     assert_eq!((pair_gate(&ours, &ours), pair_gate(&ours, &theirs)), (one, one), "a same-side pair keeps gate 1");
     assert_eq!(pair_gate(&[mode_band(1 << 16, 0, k)], &[mode_band(-(1 << 16), 0, k)]), 0, "opposite plates outside the band");
     let cone = mode_band(1 << 16, 1 << 16, k);
-    assert!(cone.near && cone.weight == one && (cone.shell, cone.across) == (1, 2), "{cone:?}");
+    assert!(cone.near && cone.weight == one && cone.slope == 0 && (cone.shell, cone.across) == (1, 2), "{cone:?}");
     assert!(!mode_band(0, 0, k).near, "a zero mode has no phase and keeps its own class alone");
-    let field = off_band_line();
+    let field = off_band_line_still(0);
     let (classes, open) = line_region_parts();
     let r = Region { classes: &classes, unresolved: &open, faces: &[], locked: &[], echo: &[], domain: None, port: None };
     let words = field.energy_opening_words(&classes, 20).unwrap();
     let d = field.declaration;
     let (m, n, b) = (d.complex(), d.modes, d.class_trits());
     assert!(words.keys.iter().chain(&words.probes).all(|w| (0..d.heads).all(|h| (0..b).all(|li| w[m + h * n + li] == 0))), "the class modes on the real axis");
-    let gates = field.energy_held_gates(&r).unwrap();
-    assert!(gates.iter().flatten().all(|&g| g == one) && gates.iter().map(Vec::len).sum::<usize>() > 0, "every held gate is 1");
+    let mults = field.energy_held_mults(&r).unwrap();
+    assert!(mults.iter().flatten().all(|&g| g == one as u128) && mults.iter().map(Vec::len).sum::<usize>() > 0, "every held multiplier is 1");
     let read = field.energy_read(&r).unwrap();
-    assert_eq!((read.opening, read.last, read.halvings.clone(), read.pairs), (-1_379_144_463_341, -2_678_747_700_968, vec![Some(2), Some(1), Some(1), Some(1)], 18_886), "{read:?}");
+    assert_eq!((read.opening, read.last, read.halvings.clone(), read.pairs), (-2_608_092_704_391, -3_008_443_373_505, vec![Some(2), Some(1), Some(0), Some(0)], 15_640), "{read:?}");
     let logits = field.logits(&r).unwrap();
     let lsum: i128 = logits.iter().flatten().flatten().enumerate().map(|(k, &z)| (k as i128 + 1) * z as i128).sum();
     let (g, phi) = field.energy_material(&r).unwrap();
     let gsum = g.iter().enumerate().fold(0i128, |a, (k, &v)| a.wrapping_add(v.wrapping_mul(k as i128 + 1)));
-    assert_eq!((lsum, phi, gsum, field.energy_g(&classes).unwrap()), (49_564_869, -2_678_747_700_968, 1_298_696_150_490_965_938, -2_711_011_246_780));
+    assert_eq!((lsum, phi, gsum, field.energy_g(&classes).unwrap()), (69_593_152, -3_008_443_373_505, -21_155_427_062_027_420_961, -3_090_334_542_538));
+    // Two still heads: each still multiplier is the sharp limit of its soft count.
+    let still = off_band_line_still(2);
+    let held = still.energy_held_mults(&r).unwrap();
+    let sites = classes.len();
+    let one_ = one as u128;
+    let shares: Vec<u128> = (1..=sites as u128).map(|c| (one_ * one_ + c * one_ / 2) / (c * one_)).collect();
+    for (hs, row) in held.iter().enumerate().take(2 * sites) {
+        assert!(row.iter().all(|g| shares.contains(g)), "still head {} site {}: {row:?}", hs / sites, hs % sites);
+    }
+    assert!(held[..2 * sites].iter().flatten().any(|&g| g < one as u128), "some still face is shared");
 }
 
-/// [definition; theory, November 9 08:13, 14:17 and 14:26] **`G` is continuous through the cone and the band's edge, for
-/// keys as for probes, and the sharp map is not**: on the line-shaped field, one class mode's bias swept in 384 steps of
-/// `2^7` (`2^(−9)` of a unit), the sites' words crossing their cones and band edges along it, the opening's energy read
-/// afresh at each step (its classes and gates its own, no tick: the class map is read at the opening) moves between
-/// consecutive steps by at most twice the larger of its two ends' slopes (the material covector) times the step, with a
-/// slack of `2^12` units (`2^(−20)` bits) for the integer chart's rounding. The same path read under the sharp map (the
-/// multi-probe's across run at full weight, a source in its own class alone) jumps past that bound: a probe crossing its
-/// band's edge switches its across run on whole, a key crossing its cone moves its source to another run. The key path moves
-/// a turned head's word, whose falloff reads distance; a still head's falloff reads its source's own class's count, which
-/// the law does not soften.
+/// [definition; theory, November 9 15:56 and 15:57] **A mode's gate is the union of the digits a pair shares, and a still
+/// head's faces share their weight among their members**: where the source's across digit meets the receiver's own and the
+/// receiver's across the source's own, `g = u_r + u_s − u_r u_s` (`1 − (1 − u_r)(1 − u_s)`) with partials `1 − u_s` and
+/// `1 − u_r`; on a common across digit `u_r u_s`; one partial digit alone its weight. A face with an own member and a
+/// partial member shares the receiver's weight among them in proportion to their weights (`Σ_j w_j/n_c = 1`), and a face
+/// whose only member is partial gives it its weight (`n'_c = max(n_c, 1)`).
+#[test]
+fn the_mode_gate_is_the_union_of_the_shared_digits_and_a_still_face_shares_its_weight() {
+    let k = band_bits(2);
+    let one = 1i128 << WEIGHT_BITS;
+    let (bridge, sky, ground) = (mode_band(1000, 1010, k), mode_band(1010, 1000, k), mode_band(-1010, 1000, k));
+    assert!(bridge.near && sky.near && ground.near && (bridge.shell, bridge.across, sky.shell, sky.across, ground.shell, ground.across) == (1, 2, 2, 1, 0, 1));
+    assert!([bridge, sky, ground].iter().all(|b| 0 < b.weight && (b.weight as i128) < one && b.slope != 0), "{bridge:?} {sky:?} {ground:?}");
+    let (ur, us) = (bridge.weight as i128, sky.weight as i128);
+    let (g, dr, ds) = mode_gate(&bridge, &sky);
+    assert_eq!((g as i128, dr as i128, ds as i128), (one - release((one - us) * (one - ur), WEIGHT_BITS), one - us, one - ur), "two partial digits: the union");
+    let (g, dr, ds) = mode_gate(&ground, &sky);
+    assert_eq!((g as i128, dr as i128, ds as i128), (release(ground.weight as i128 * us, WEIGHT_BITS), us, ground.weight as i128), "a common across digit");
+    let plate = mode_band(1 << 16, 0, k);
+    assert_eq!(mode_gate(&plate, &bridge), (bridge.weight, 0, one as u64), "the source's across digit alone");
+    // A still face: sites 0 and 1 of class 0, sites 2 and 3 of class 1, site 4 of class 1 across into class 0 at half weight.
+    let flat = |shell: u32| ModeBand { shell, across: 1, ..ModeBand::default() };
+    let half = ModeBand { shell: 1, across: 0, near: true, weight: 1 << (WEIGHT_BITS - 1), ..ModeBand::default() };
+    let keys = [flat(0), flat(0), flat(1), flat(1), half];
+    let lists = ClassLists::banded(vec![0, 0, 1, 1, 1], vec![vec![], vec![], vec![], vec![], vec![0]], vec![true; 5], 3);
+    let counts = soft_counts(&lists, &keys, 1, 3);
+    assert_eq!(counts, vec![(5 * one as u128) / 2, 3 * one as u128, 0], "n_c over the definite members' weights");
+    let hears = [flat(0)];
+    let mu: Vec<u128> = (0..5).map(|j| still_multiplier(&lists, &counts, Some(&hears), &keys[j..j + 1], j)).collect();
+    let nearest = |num: u128, den: u128| (num + den / 2) / den;
+    let fifth = |parts: u128| nearest(parts * (one as u128) * (one as u128), 5 * (one as u128));
+    assert_eq!(mu, vec![fifth(2), fifth(2), 0, 0, fifth(1)], "shares in proportion to the members' weights");
+    assert!(mu.iter().sum::<u128>().abs_diff(one as u128) <= 2, "the face's shares sum to its weight: {mu:?}");
+    let alone = ClassLists::banded(vec![1, 1], vec![vec![], vec![0]], vec![true; 2], 3);
+    let lone = [flat(1), half];
+    let counts = soft_counts(&alone, &lone, 1, 3);
+    assert_eq!(still_multiplier(&alone, &counts, Some(&hears), &lone[1..2], 1), half.weight as u128, "a face of one partial member gives it its weight");
+}
+
+/// [definition; theory, November 9 16:00] **The smooth gate lies within its grain**: against the wide reference
+/// `u = (P² − 2^(2k) q²)²/P⁴` read in ratio arithmetic on the integers, over words swept through each band `ε = 2^(−k)`
+/// (`k` 1 to 4) at four magnitudes, the gate on `2^(−62)` lies within `2^(k+1) + 2` units: `r`'s half unit becomes at most
+/// `2^k` units of `φ²` (its slope `2^(2k+1) r < 2^(k+1)`), `φ²`'s release adds a half, the outer square's slope `2(1 − φ²) ≤ 2`
+/// doubles both, and `u`'s release adds a half. The slope lies within one unit of `2^(−30)` of
+/// `2^(2k+3) (1 − φ²) cos 2θ sin 2θ`, and outside the band the gate and its slope are zero.
+#[test]
+fn the_smooth_gate_lies_within_its_grain() {
+    use num_bigint::BigInt;
+    use num_traits::Signed;
+    for k in 1u32..=4 {
+        let (mut worst, mut worst_slope, mut read) = (BigInt::from(0), BigInt::from(0), 0usize);
+        for scale in [1i64 << 8, 1 << 16, 1 << 24, 3 << 29] {
+            for step in -600i64..=600 {
+                // Through the cone at `re = im`, past the band's edge on both sides, in every quadrant.
+                let (re, im) = (scale, scale + scale * step / (300 << k));
+                for (re, im) in [(re, im), (-re, im), (re, -im), (im, re), (-im, -re)] {
+                    let band = mode_band(re, im, k);
+                    let (r2, i2) = (BigInt::from(re) * re, BigInt::from(im) * im);
+                    let (q, p) = (&r2 - &i2, &r2 + &i2);
+                    let p4 = p.pow(4);
+                    let inside = (q.abs() << k as usize) < p;
+                    assert_eq!(band.near, inside, "k {k} word ({re}, {im})");
+                    if !inside {
+                        assert!(band.weight == 0 && band.slope == 0, "k {k} word ({re}, {im}): {band:?}");
+                        continue;
+                    }
+                    read += 1;
+                    let gap = &p * &p - ((&q * &q) << (2 * k) as usize);
+                    let reference = (&gap * &gap) << WEIGHT_BITS as usize;
+                    let err = (BigInt::from(band.weight) * &p4 - &reference).abs();
+                    assert!(err <= BigInt::from((1u64 << (k + 1)) + 2) * &p4, "k {k} word ({re}, {im}): the gate {} lies {err}/{p4} units from its reference", band.weight);
+                    worst = worst.max(&err * 1000 / &p4);
+                    // The slope, `2^(2k+3) gap q (2 re im)/P⁴` on `2^(−30)`.
+                    let slope_ref = (&gap * &q * (BigInt::from(2) * re * im)) << (2 * k + 3 + SLOPE_BITS) as usize;
+                    let serr = (BigInt::from(band.slope) * &p4 - slope_ref).abs();
+                    assert!(serr <= p4, "k {k} word ({re}, {im}): the slope {} lies {serr}/{p4} units from its reference", band.slope);
+                    worst_slope = worst_slope.max(&serr * 1000 / &p4);
+                }
+            }
+        }
+        println!("k {k}: {read} words in band; the gate's largest error {worst}/1000 units of 2^-62 (bound {}), the slope's {worst_slope}/1000 units of 2^-30", (1u64 << (k + 1)) + 2);
+        assert!(read > 1000, "k {k}: {read} words in band");
+    }
+}
+
+/// [definition; theory, November 9 08:13, 14:17, 14:26, 15:56 and 15:57] **`G` is continuous through the cone and the band's
+/// edge, for keys as for probes, on turned and still heads, and the sharp map is not**: on the line-shaped field, one class
+/// mode's bias swept in 384 steps of `2^7` (`2^(−9)` of a unit), the sites' words crossing their cones and band edges along
+/// it, the opening's energy read afresh at each step (its classes and multipliers its own, no tick: the class map is read
+/// at the opening) moves between consecutive steps by at most twice the larger of its two ends' slopes (the material
+/// covector, the class map's covector in it) times the step, with a slack of `2^12` units (`2^(−20)` bits) for the integer
+/// chart's rounding. The same path read under the sharp map (the multi-probe's across run at full weight, a source in its
+/// own class alone, a still face at `1/|c|` of its own class) jumps past that bound: a probe crossing its band's edge
+/// switches its across run on whole, a key crossing its cone moves its source to another run. The paths move a still
+/// head's key and probe (heads 0 and 1 are still, the soft count) and a turned head's (heads 2 and 3, the union gate).
 #[test]
 fn the_gate_is_continuous_through_the_cone_and_the_band_edge_and_the_sharp_map_is_not() {
     let field = energetic_line();
@@ -3861,7 +3926,8 @@ fn the_gate_is_continuous_through_the_cone_and_the_band_edge_and_the_sharp_map_i
     let (l, d) = (field.layout.clone(), field.declaration);
     let (n, trits, sites) = (d.modes, d.class_trits(), classes.len());
     let (steps, step) = (384i32, 1i32 << 7);
-    for (name, family, head) in [("key", l.q_bias, 2usize), ("probe", l.probe_bias, 0usize), ("probe", l.probe_bias, 3usize)] {
+    for (name, family, head) in [("key", l.q_bias, 0usize), ("key", l.q_bias, 2), ("probe", l.probe_bias, 0), ("probe", l.probe_bias, 3)] {
+        assert_eq!(d.carries_moment(head), head >= 2, "head {head}: turned past the still ring sets");
         let entry = family + head * n;
         let grain = l.families.iter().find(|(s, len, _)| (*s..*s + *len).contains(&entry)).unwrap().2;
         let at = |s: i32| {

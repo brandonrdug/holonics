@@ -239,15 +239,16 @@ struct Words {
     // [the unified-theory reading of November 6, 10:31] Past the last arrival a silent place runs at the bare rate (the host's
     // `Field::bare_stretch`).
     bare_stretch: u64,
-    // [definition; theory, November 9] The band-edge class map (`FieldWords`' tail, field for field): set for an energy field;
-    // each source's classes and their number, each site's seams as a source and a receiver, each class's own definite count,
-    // and the opening's key and probe bands.
+    // [definition; theory, November 9 15:56 and 15:57] The band-edge class map (`FieldWords`' tail, field for field): set for
+    // an energy field; each source's classes and their number, each site's seams as a source and a receiver, each still
+    // head's faces' soft counts, each pair's bare share at the cell's dense address, and the opening's key and probe bands.
     banded: u64,
     scls: u64,
     sn: u64,
     kset: u64,
     pset: u64,
-    ocnt: u64,
+    scnt: u64,
+    eb: u64,
     kband: u64,
     pband: u64,
 }

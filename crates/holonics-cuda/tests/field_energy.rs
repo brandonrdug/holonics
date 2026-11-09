@@ -121,11 +121,12 @@ fn host(field: &Field, regions: &[Region]) -> (Vec<Vec<Option<TowerFace>>>, Vec<
     (faces, logits, reads)
 }
 
-/// [measurement; theory, November 9 08:13 and 14:17] **The regions' lock pairs by their gates on the host** (the band-edge
-/// law, `Field::energy_gate_read`), summed: a parity read exercises the law where some pair's gate stands strictly between
-/// zero and one (a word within its band), beside the whole gates and the near field's unread ones.
+/// [measurement; theory, November 9 08:13, 14:17, 15:56 and 15:57] **The regions' lock pairs by their multipliers on the
+/// host** (the band-edge law, `Field::energy_gate_read`), summed: a parity read exercises the law where some turned pair's gate
+/// stands strictly between zero and one (a word within its band), beside the whole gates, the near field's unread ones and the
+/// still heads' soft-counted ones.
 fn gates(field: &Field, regions: &[Region]) -> EnergyGateRead {
-    regions.iter().map(|r| field.energy_gate_read(r).unwrap()).fold(EnergyGateRead::default(), |a, g| EnergyGateRead { unread: a.unread + g.unread, whole: a.whole + g.whole, gated: a.gated + g.gated, zero: a.zero + g.zero })
+    regions.iter().map(|r| field.energy_gate_read(r).unwrap()).fold(EnergyGateRead::default(), |a, g| EnergyGateRead { unread: a.unread + g.unread, whole: a.whole + g.whole, gated: a.gated + g.gated, zero: a.zero + g.zero, counted: a.counted + g.counted, partial: a.partial + g.partial })
 }
 
 /// The first place two reads differ, for the receipt.
@@ -166,7 +167,7 @@ fn the_tiny_energy_forward_on_the_card_is_the_hosts() {
         // [theory, November 9] The band-edge law's gates are read: some pair stands within its band.
         let g = gates(&field, &regions);
         println!("ENERGY_GATES tiny still={still} {g:?}");
-        assert!(g.gated > 0, "still {still}: no pair's gate stands within its band ({g:?})");
+        assert!(g.gated + g.partial > 0, "still {still}: no turned pair's gate and no still pair's weight stands within its band ({g:?})");
         for (r, region) in regions.iter().enumerate() {
             let alone = card.energy_read(&field, std::slice::from_ref(region)).unwrap();
             let expected = (vec![reference.0[r].clone()], vec![reference.1[r].clone()], vec![reference.2[r].clone()]);
@@ -321,7 +322,7 @@ fn the_lines_energy_forward_on_the_card_is_the_hosts_at_1500_sites() {
     // [theory, November 9] The band-edge law's gates are read: some pair stands within its band.
     let g = gates(&field, std::slice::from_ref(&region));
     println!("ENERGY_GATES line sites=1500 {g:?}");
-    assert!(g.gated > 0, "no pair's gate stands within its band ({g:?})");
+    assert!(g.gated > 0 && g.partial > 0, "no turned pair's gate or no still pair's weight stands within its band ({g:?})");
     let opened = Card::open(0).unwrap();
     let mut card = CardField::open(&opened).unwrap();
     let started = Instant::now();

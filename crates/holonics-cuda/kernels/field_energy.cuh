@@ -82,16 +82,101 @@ __device__ __forceinline__ wide energy_log2(const Big<L> &M, int64_t a0) {
     return ((wide)(width - 1) << ENERGY_BITS) + fraction + ((wide)(a0 - TERM_EXPONENT) << ENERGY_BITS);
 }
 
-// [definition; theory, November 9 08:13 and 14:17] **A lock row's entry's gate** (the host's `OpeningGate::gates`): `2^62` in
-// the near field (`k < NEAR_SLOTS`) and on an open receiver's listen-to-all, where no class is read, and under the sharp map;
-// past the near field of a definite receiver the pair's gate (`pair_gate`) of the receiver's probe bands against the
-// source's key bands, read at the opening (`kband`, `pband`).
-__device__ __forceinline__ uint64_t row_gate(const FieldWords &w, uint32_t h, uint64_t gi, uint64_t gj, uint32_t k, bool open) {
-    if (w.banded == 0 || open || k < NEAR_SLOTS) {
-        return (uint64_t)1 << UNIT_BITS;
+// [definition; theory, November 9 15:57] **A still head's term multiplier** on `2^(−62)` (the host's `still_multiplier`):
+// `Σ_c w_i(c) w_j(c)/max(n_c, 1)` over source `hj`'s classes (`scls`, its own first; the sum of nearest quotients is the
+// host's in any order), the receiver's weight `w_i(c)` from its probe bands `rb` (`2^62` where `rb` is null: the near field
+// and an open receiver's listen-to-all), `counts` the head's and region's soft counts.
+__device__ __forceinline__ uwide still_mult(const FieldWords &w, const uwide *counts, const uint64_t *rb, const uint64_t *sb, uint64_t hj) {
+    const uint32_t b = w.ctrits;
+    const uwide one = (uwide)1 << UNIT_BITS;
+    const uint32_t *sc = w.scls + hj * probe_stride(w);
+    uwide mu = 0;
+    for (uint32_t k = 0; k < w.sn[hj]; k++) {
+        const uint32_t c = sc[k];
+        const uwide wj = class_weight(sb, c, b);
+        const uwide wi = rb != nullptr ? (uwide)class_weight(rb, c, b) : one;
+        const uwide np = counts[c] > one ? counts[c] : one;
+        mu += (wi * wj + np / 2) / np;
+    }
+    return mu;
+}
+
+// [definition; theory, November 9 15:56 and 15:57] **A lock row's entry's multiplier** (the host's `OpeningGate::mults`):
+// under the sharp map `2^62`; at a still head the soft count's share (`still_mult`, the receiver reading no class in the near
+// field, `k < NEAR_SLOTS`, and on an open receiver's listen-to-all); at a turned head `2^62` there and past the near field of a
+// definite receiver the pair's gate (`pair_gate`) of the receiver's probe bands against the source's key bands, read at the
+// opening (`kband`, `pband`).
+__device__ __forceinline__ uwide row_mult(const FieldWords &w, uint32_t h, uint32_t r, uint64_t gi, uint64_t gj, uint32_t k, bool open) {
+    const uwide one = (uwide)1 << UNIT_BITS;
+    if (w.banded == 0) {
+        return one;
     }
     const uint32_t b = w.ctrits;
-    return pair_gate(w.pband + ((uint64_t)h * w.T + gi) * b * BAND_WORDS, w.kband + ((uint64_t)h * w.T + gj) * b * BAND_WORDS, b);
+    const bool far = !open && k >= NEAR_SLOTS;
+    const uint64_t hi = (uint64_t)h * w.T + gi, hj = (uint64_t)h * w.T + gj;
+    const uint64_t *rb = w.pband + hi * b * BAND_WORDS, *sb = w.kband + hj * b * BAND_WORDS;
+    if (still_head(w, h)) {
+        return still_mult(w, w.scnt + ((uint64_t)h * w.R + r) * w.nclasses, far ? rb : nullptr, sb, hj);
+    }
+    return far ? (uwide)pair_gate(rb, sb, b) : one;
+}
+
+// One limb of a row's quotient: `⌊xn/mn⌋` for a dividend `xn` at the divisor's shift (`xn < mn 2^64`), its remainder (at the
+// same shift) left in `xn` (Knuth's algorithm D, one digit, as `rowdiv_nearest` reads it).
+template <int L>
+__device__ __forceinline__ uint64_t rowdiv_limb(Big<L + 1> &xn, const RowDiv<L> &d) {
+    const uint64_t u1 = xn.v[L], u0 = xn.v[L - 1];
+    uint64_t qh;
+    if (u1 >= d.mn.v[L - 1]) {
+        qh = UINT64_MAX;
+    } else {
+        uint64_t rem;
+        qh = divide_word(u1, u0, d.top, &rem);
+    }
+    const Big<L + 1> mm = big_embed<L, L + 1>(d.mn);
+    Big<L + 1> prod = big_mul_limb(mm, qh);
+    Big<L + 1> t;
+    while (big_sub(t, xn, prod) != 0) {
+        qh -= 1;
+        Big<L + 1> next;
+        big_sub(next, prod, mm);
+        prod = next;
+    }
+    xn = t;
+    return qh;
+}
+
+// [definition; theory, November 9 15:57] `⌊(x + ⌊M/2⌋)/M⌋` to two limbs (a bare share, which passes one where a gated term
+// outweighs the rest of its row): the high limb `⌊X_hi/M⌋` of `X = x + ⌊M/2⌋`, then the low over the remainder beside `X`'s
+// low limb; false past `2^128`.
+template <int L>
+__device__ bool rowdiv_nearest_wide(Big<L> x, const RowDiv<L> &d, uwide *quotient) {
+    big_add(x, d.half);
+    const uint32_t xb = big_bits(x);
+    if (xb < d.mbits) {
+        *quotient = 0;
+        return true;
+    }
+    if (xb > d.mbits + 127) {
+        return false;
+    }
+    Big<L> hi = big_zero<L>(), lo = big_zero<L>();
+#pragma unroll
+    for (int k = 1; k < L; k++) {
+        hi.v[k - 1] = x.v[k];
+    }
+    lo.v[0] = x.v[0];
+    Big<L + 1> hn = big_shl(big_embed<L, L + 1>(hi), d.sh);
+    const uint64_t qh = rowdiv_limb<L>(hn, d);
+    Big<L + 1> ln = big_zero<L + 1>();
+#pragma unroll
+    for (int k = 1; k < L + 1; k++) {
+        ln.v[k] = hn.v[k - 1];
+    }
+    big_add(ln, big_shl(big_embed<L, L + 1>(lo), d.sh));
+    const uint64_t ql = rowdiv_limb<L>(ln, d);
+    *quotient = ((uwide)qh << 64) | (uwide)ql;
+    return true;
 }
 
 // [definition; agent-inferred, November 6] **Each receiver's lock partition over the held supports** (the host's
@@ -100,8 +185,9 @@ __device__ __forceinline__ uint64_t row_gate(const FieldWords &w, uint32_t h, ui
 // as the contact sums it; the row's `log₂ Z` into `rowlog[h][t]` and its negative into the region's locks' sum, one
 // logarithm counted; each term's share of the mass on `2^(−63)` over its score (a crowd's at `ce[h][t][slot]`); the
 // site pairs met counted (the region's, and the card's over every read). A row whose mass is zero reads no logarithm and
-// its terms' shares are zero. [definition; theory, November 9] Each pair's term is gated (`row_gate`): the gate is its mass's
-// multiplier `μ` on `2^(−62)` in place of the sharp map's `2^62`, never its exponent.
+// its terms' shares are zero. [definition; theory, November 9 15:56 and 15:57] Each pair's term carries its multiplier
+// (`row_mult`): `μ` on `2^(−62)` in place of the sharp map's `2^62`, never its exponent; and each pair's bare share (its term
+// at the unit multiplier over the gated mass, `eb`, on `2^(−63)` to two limbs) is kept beside its share.
 template <int L>
 __device__ void energy_rows_body(const FieldWords &w, wide *rowlog, wide *esum) {
     __shared__ RowCls rcs[CONTACT_ROWS];
@@ -132,6 +218,7 @@ __device__ void energy_rows_body(const FieldWords &w, wide *rowlog, wide *esum) 
         const wide temper = temper_of(w, h, rcs[warp].open != 0);
         const int64_t amin = w.amin[hg];
         uint64_t *erow = w.e + (uint64_t)h * w.E + w.region_eoff[r] + (uint64_t)i * sites;
+        uwide *ebrow = w.eb + (uint64_t)h * w.E + w.region_eoff[r] + (uint64_t)i * sites;
         Big<L> M = big_zero<L>();
         uint64_t met = 0;
         for (uint32_t k = lane; k < K; k += 32) {
@@ -149,7 +236,7 @@ __device__ void energy_rows_body(const FieldWords &w, wide *rowlog, wide *esum) 
             } else {
                 s = (uint32_t)sh;
             }
-            big_add(M, big_shl(big_of<L>(coef_of(face, (uwide)row_gate(w, h, g, first + j, k, rcs[warp].open != 0))), s));
+            big_add(M, big_shl(big_of<L>(coef_of(face, row_mult(w, h, r, g, first + j, k, rcs[warp].open != 0))), s));
             met += 1;
         }
         uint32_t lo = 0, hi_ = 0, lv = 0;
@@ -194,6 +281,7 @@ __device__ void energy_rows_body(const FieldWords &w, wide *rowlog, wide *esum) 
                 const uint32_t j = support_at(members, off, rcs[warp], i, sites, k);
                 if (j != UINT32_MAX) {
                     erow[j] = 0;
+                    ebrow[j] = 0;
                 }
             }
             if (lane < nslots) {
@@ -212,12 +300,19 @@ __device__ void energy_rows_body(const FieldWords &w, wide *rowlog, wide *esum) 
             int64_t a;
             uint64_t face;
             term_of(w, (int64_t)erow[j], &a, &face);
-            const Big<L> x = big_shl(big_of<L>(coef_of(face, (uwide)row_gate(w, h, g, first + j, k, rcs[warp].open != 0))), (uint32_t)(a - amin) + SHARE_BITS);
+            const Big<L> x = big_shl(big_of<L>(coef_of(face, row_mult(w, h, r, g, first + j, k, rcs[warp].open != 0))), (uint32_t)(a - amin) + SHARE_BITS);
             uint64_t p = 0;
             if (!rowdiv_nearest(x, rd, &p)) {
                 p = UINT64_MAX;
             }
+            // [definition; theory, November 9 15:57] Its bare share: the term at the unit multiplier over the gated mass.
+            const Big<L> xb = big_shl(big_of<L>(coef_of(face, (uwide)1 << UNIT_BITS)), (uint32_t)(a - amin) + SHARE_BITS);
+            uwide pb = 0;
+            if (!rowdiv_nearest_wide(xb, rd, &pb)) {
+                pb = ~(uwide)0;
+            }
             erow[j] = p;
+            ebrow[j] = pb;
         }
         if (lane < nslots) {
             uint64_t p = 0;
@@ -792,6 +887,84 @@ __device__ __forceinline__ wide energy_dp(const FieldWords &w, uint64_t p, wide 
     return rel(ln2 * rel((wide)p * (dz - mean), CONTACT_BITS), MOVE_BITS);
 }
 
+// The 256-bit magnitude of `a · b` as two 128-bit halves (`mul_fits`'s product).
+__device__ __forceinline__ void mul256(uwide ua, uwide ub, uwide *hi, uwide *lo) {
+    const uint64_t a0 = (uint64_t)ua, a1 = (uint64_t)(ua >> 64), b0 = (uint64_t)ub, b1 = (uint64_t)(ub >> 64);
+    const uwide p00 = (uwide)a0 * b0, p01 = (uwide)a0 * b1, p10 = (uwide)a1 * b0, p11 = (uwide)a1 * b1;
+    const uwide mid = (p00 >> 64) + (uint64_t)p01 + (uint64_t)p10;
+    *lo = (uwide)(uint64_t)p00 | (mid << 64);
+    *hi = p11 + (p01 >> 64) + (p10 >> 64) + (mid >> 64);
+}
+
+// [definition; theory, November 9 15:57] `release(a · b, bits)` with the product formed in 256 bits (the host's
+// `mul_release`, `1 ≤ bits < 128`): false only where the released value passes the 128-bit carrier.
+__device__ __forceinline__ bool mul_rel(wide a, wide b, uint32_t bits, wide *r) {
+    wide p = 0;
+    if (mul_fits(a, b, &p)) {
+        *r = rel(p, bits);
+        return true;
+    }
+    const bool neg = (a < 0) != (b < 0);
+    uwide hi, lo;
+    mul256((uwide)(a < 0 ? -a : a), (uwide)(b < 0 ? -b : b), &hi, &lo);
+    const uwide lo2 = lo + ((uwide)1 << (bits - 1));
+    const uwide hi2 = hi + (lo2 < lo ? 1 : 0);
+    const uwide q = (lo2 >> bits) | (hi2 << (128 - bits));
+    if ((hi2 >> bits) != 0 || q > (((uwide)1 << 127) - 1)) {
+        return false;
+    }
+    *r = neg ? -(wide)q : (wide)q;
+    return true;
+}
+
+// [definition; theory, November 9 15:57] `div_nearest(a · b, d)` (`d > 0`) with the product formed in 256 bits (the host's
+// `mul_div_nearest`): a bit a step over the low half once the high half's remainder is read; false only where the quotient
+// passes the 128-bit carrier.
+__device__ __forceinline__ bool muldiv_nearest(wide a, wide b, wide d, wide *r) {
+    wide p = 0;
+    if (mul_fits(a, b, &p)) {
+        *r = div_nearest(p, d);
+        return true;
+    }
+    const bool neg = (a < 0) != (b < 0);
+    uwide hi, lo;
+    mul256((uwide)(a < 0 ? -a : a), (uwide)(b < 0 ? -b : b), &hi, &lo);
+    const uwide ud = (uwide)d;
+    const uwide lo2 = lo + ud / 2;
+    const uwide hi2 = hi + (lo2 < lo ? 1 : 0);
+    if (hi2 >= ud) {
+        return false;
+    }
+    uwide rem = hi2, q = 0;
+    for (int k = 127; k >= 0; k--) {
+        const bool top = (rem >> 127) != 0;
+        rem = (rem << 1) | ((lo2 >> k) & 1);
+        q <<= 1;
+        if (top || rem >= ud) {
+            rem -= ud;
+            q |= 1;
+        }
+    }
+    if (q > (((uwide)1 << 127) - 1)) {
+        return false;
+    }
+    *r = neg ? -(wide)q : (wide)q;
+    return true;
+}
+
+// [definition; theory, November 9 15:57] A bare share's tangent on `2^(−63)`, `ln 2 · p̃ (δz − Σ p δz)` (the host's
+// `lock_words`, its `shares`; the class map's covector reads it), each product checked (`REFUSED_KEY` past the carrier, a
+// bare share past `2^127` among them).
+__device__ __forceinline__ wide energy_dp_bare(const FieldWords &w, uwide pb, wide dz, wide mean) {
+    const wide ln2 = (wide)(((uwide)w.ln2_hi << 64) | (uwide)w.ln2_lo);
+    wide prod = 0, out = 0;
+    if (pb > (uwide)(((uwide)1 << 127) - 1) || !mul_rel((wide)pb, dz - mean, CONTACT_BITS, &prod) || !mul_rel(prod, ln2, MOVE_BITS, &out)) {
+        atomicOr(w.status, REFUSED_KEY);
+        return 0;
+    }
+    return out;
+}
+
 // A share's tangent carried to the score covector as a share is (`energy_ds`'s law).
 __device__ __forceinline__ wide energy_tds(const FieldWords &w, wide temper, uint64_t p, wide dz, wide mean) {
     return rel(temper * rel(energy_dp(w, p, dz, mean), SHARE_BITS - CONTACT_BITS), MATERIAL_BITS);
@@ -846,8 +1019,9 @@ extern "C" __global__ void field_energy_unit_tangent(FieldWords w, const int64_t
 // line's 18 crowds and span 16), past the shared memory that keeps four blocks an SM. The crowds' key roles go to the
 // difference arrays as limbs by atomics that return nothing (`add_difference`).
 //
-// [definition; theory, November 9] Where `dpg` is given (the reverse through the ticks, the class map's gates), each pair's
-// share tangent `δp` itself (`energy_dp`, on `2^(−63)`) is held at its dense address there for `field_energy_gate_back`.
+// [definition; theory, November 9 15:57] Where `dpg` is given (the reverse through the ticks, the class map's covector), each
+// pair's bare share tangent `δp̃` (`energy_dp_bare`, on `2^(−63)`) is held at its dense address there for
+// `field_energy_gate_back`.
 extern "C" __global__ void __launch_bounds__(REV_ROWS * 32, 4) field_energy_tangent_rows(FieldWords w, uint32_t h, const int64_t *uq, const int64_t *up, const wide *tsw, int64_t *ds, wide *tds, int64_t *dq, int64_t *tq, int64_t *tp, uint64_t *tcw, uint32_t blocked, wide *dpg) {
     __shared__ uint32_t stj[REV_ROWS][32];
     __shared__ int64_t dss[REV_ROWS][32];
@@ -954,7 +1128,7 @@ extern "C" __global__ void __launch_bounds__(REV_ROWS * 32, 4) field_energy_tang
                 dsr[j] = dsv;
                 tdsr[j] = tdsv;
                 if (dpg != nullptr) {
-                    dpg[w.region_eoff[r] + (uint64_t)i * sites + j] = dpv;
+                    dpg[w.region_eoff[r] + (uint64_t)i * sites + j] = energy_dp_bare(w, w.eb[(uint64_t)h * w.E + w.region_eoff[r] + (uint64_t)i * sites + j], dz, mean);
                 }
             }
             dss[warp][lane] = dsv;
@@ -1280,14 +1454,16 @@ extern "C" __global__ void field_energy_opening_letters(FieldWords w, const int6
 }
 
 // -------------------------------------------------------------------------------------------
-// the class map's gates (theory, November 9 08:13, 14:17 and 14:26: the band-edge law)
+// the class map (theory, November 9 08:13, 14:17, 14:26, 15:56 and 15:57: the band-edge law)
 //
-// [definition; theory, November 9] The gates are read at the opening and held through the ticks (the host's `OpeningGate`):
-// each head's key and probe words' bands (`field_energy_bands`), each lock row's pair's gate formed from them where the row
-// reads it (`row_gate`). Their covector (the host's `gate_last`, `gate_tick`, `gate_finish`): `χ = ∂G/∂log₂ g`, the last
-// state's `−p` and each stood tick's `2^(−h) δp`, carried to each mode's phase over its role's weight
-// (`field_energy_gate_back`, into `Θ`), then to the opening's unframed words (`field_energy_gate_words`), through the key and
-// probe charts' transposes and each lane's chart onto `x⁰`, the probes' also onto the moments.
+// [definition; theory, November 9 15:56 and 15:57] The class map is read at the opening and held through the ticks (the host's
+// `OpeningGate`): each head's key and probe words' bands (`field_energy_bands`), each still head's faces' soft counts
+// (`field_energy_counts`), each lock row's pair's multiplier formed from them where the row reads it (`row_mult`). Its
+// covector (the host's `gate_last`, `gate_tick`, `gate_finish`): `χ̃ = ln 2 · ∂G/∂μ` from each pair's bare share (the last
+// state's `−p̃`, each stood tick's `2^(−h) δp̃`), times the multiplier's partials in each mode's across weight and that
+// weight's slope (`field_energy_gate_back`, into `Θ`, a still head's faces' counts into `A`, spread onto their members' key
+// modes by `field_energy_gate_spread`), then to the opening's unframed words (`field_energy_gate_words`), through the key
+// and probe charts' transposes and each lane's chart onto `x⁰`, the probes' also onto the moments.
 
 // The opening's bands `[h][t][b][BAND_WORDS]` of the key words (`qkv`) and the probe words (`pr`, its moment read), one thread
 // a head, site and class mode (the host's `energy_gates`).
@@ -1306,36 +1482,96 @@ extern "C" __global__ void field_energy_bands(FieldWords w, const int64_t *qkv, 
     }
 }
 
-// A role's term of the gates' phase covector (the host's `gate_add`): `div_nearest(χ · slope · 2^9, w)` into `at` (`Z/2^128`)
-// where the role's weight `w` and its slope are nonzero, each product checked (`REFUSED_KEY` past the carrier).
-__device__ __forceinline__ void gate_term(const FieldWords &w, wide chi, const uint64_t *band, wide *at) {
-    const uint64_t weight = band[0];
-    const int64_t slope = (int64_t)band[1];
-    if (weight == 0 || slope == 0) {
+// [definition; theory, November 9 15:57] **A still head's faces' soft counts** (the host's `soft_counts`), one thread a head,
+// region and class `c`: `n_c = Σ_l w_l(c)` over the region's definite sites `l` listing `c` among their classes (`scls`) at
+// their key bands, in place order; zero at a turned head (which reads none).
+extern "C" __global__ void field_energy_counts(FieldWords w, uwide *scnt) {
+    const uint32_t classes = w.nclasses, b = w.ctrits, pstride = probe_stride(w);
+    const uint64_t cells = (uint64_t)w.H * w.R * classes;
+    for (uint64_t u = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; u < cells; u += (uint64_t)gridDim.x * blockDim.x) {
+        const uint32_t c = u % classes;
+        const uint64_t hr = u / classes;
+        const uint32_t h = hr / w.R, r = hr % w.R;
+        uwide n = 0;
+        if (still_head(w, h)) {
+            for (uint64_t g = w.region_off[r]; g < w.region_off[r + 1]; g++) {
+                if (!definite_site(w, g)) {
+                    continue;
+                }
+                const uint64_t hg = (uint64_t)h * w.T + g;
+                for (uint32_t k = 0; k < w.sn[hg]; k++) {
+                    if (w.scls[hg * pstride + k] == c) {
+                        n += class_weight(w.kband + hg * b * BAND_WORDS, c, b);
+                    }
+                }
+            }
+        }
+        scnt[u] = n;
+    }
+}
+
+// `χ̃ · m · slope` into a mode's covector slot (the host's `gate_slot`): `χ̃` on `2^(−63)`, `m` (the multiplier's partial in the
+// mode's weight) on `2^(−62)`, the slope on `2^(−30)` (`m · slope` released to `2^(−30)`), the slot on `2^(−40)` (`Z/2^128`),
+// each product checked (`REFUSED_KEY` past the carrier).
+#define GATE_COVECTOR_BITS 40
+__device__ __forceinline__ void gate_slot(const FieldWords &w, wide *slot, wide x, wide m, int64_t slope) {
+    if (x == 0 || m == 0 || slope == 0) {
         return;
     }
-    wide prod = 0, lifted = 0;
-    if (!mul_fits(chi, (wide)slope, &prod) || !mul_fits(prod, (wide)1 << 9, &lifted)) {
+    wide ms = 0, xf = 0;
+    if (!mul_fits(m, (wide)slope, &ms) || !mul_rel(x, rel(ms, UNIT_BITS), SHARE_BITS + SLOPE_BITS - GATE_COVECTOR_BITS, &xf)) {
         atomicOr(w.status, REFUSED_KEY);
         return;
     }
-    add_wide(at, div_nearest(lifted, (wide)weight));
+    add_wide(slot, xf);
 }
 
-// [definition; theory, November 9] **The class map's gates' covector over one head's rows** (the host's `gate_add`), one warp
-// a receiving site `i` (a definite receiver's row past its near field: only there is a class read): each source whose gate is
-// nonzero, `χ` its `∂G/∂log₂ g` (the last state's `−p` where `dpg` is null; else a stood tick's `release(δp, h_r)` at its
-// region's halvings, none where the region did not stand there), and each mode whose gate reads a role's weight adds its term
-// (`gate_term`) at that role: the receiver's probe word's mode in `thp[h][i][l]`, the source's key word's in `thq[h][j][l]`.
-extern "C" __global__ void __launch_bounds__(CONTACT_ROWS * 32) field_energy_gate_back(FieldWords w, uint32_t h, const wide *dpg, const uint32_t *halvings, wide *thq, wide *thp) {
+// [definition; theory, November 9 15:57] **A class weight's covector in its word's modes** (the host's `weight_covector`):
+// `χ̃ · e · ∂w(c)/∂θ_l` into each mode `l` whose digit in class `c` is the word's across digit within the band (`∂w(c)/∂u_l` the
+// word's weight in `c` but mode `l`'s), `e` the multiplier's partial in `w(c)` on `2^(−62)`.
+__device__ __forceinline__ void weight_covector(const FieldWords &w, const uint64_t *bands, uint32_t c, wide x, wide e, wide *slots) {
+    if (x == 0 || e == 0) {
+        return;
+    }
+    const uint32_t b = w.ctrits;
+    uint32_t rest = c;
+    for (uint32_t l = 0; l < b; l++) {
+        const uint32_t digit = rest % 3, d = (uint32_t)bands[BAND_WORDS * l + 2];
+        rest /= 3;
+        const int64_t slope = (int64_t)bands[BAND_WORDS * l + 1];
+        if (((d >> 4) & 1u) == 0 || slope == 0 || digit != ((d >> 2) & 3u)) {
+            continue;
+        }
+        wide em = 0;
+        if (!mul_fits(e, (wide)class_weight(bands, c, b, l), &em)) {
+            atomicOr(w.status, REFUSED_KEY);
+            continue;
+        }
+        gate_slot(w, slots + l, x, rel(em, UNIT_BITS), slope);
+    }
+}
+
+// [definition; theory, November 9 15:56 and 15:57] **The class map's covector over one head's rows** (the host's `gate_add`),
+// one warp a receiving site `i`: each source `j` of its row, `χ̃` its `ln 2 · ∂G/∂μ` (the last state's `−p̃` from `w.eb` where
+// `dpg` is null; else a stood tick's `release(δp̃, h_r)` at its region's halvings, none where the region did not stand there):
+// - at a turned head, past the near field of a definite receiver, each mode `l` whose gate reads a role's weight adds
+//   `χ̃ · (Π_(l'≠l) g_l') ∂g_l/∂u_ρ · slope_ρ` (`gate_slot`) at that role: the receiver's probe word's mode in `thp[h][i][l]`, the
+//   source's key word's in `thq[h][j][l]`;
+// - at a still head, for each class `c` of the source (`scls`): the receiver's probe modes (past the near field of a definite
+//   receiver) `χ̃ · w_j/n'_c · ∂w_i(c)/∂θ`, the source's key modes `χ̃ · w_i/n'_c · ∂w_j(c)/∂θ` (`weight_covector`), and where
+//   `n_c > 1` the face's count `A[h][r][c] −= χ̃ · w_i w_j/n_c²` (`sface`).
+extern "C" __global__ void __launch_bounds__(CONTACT_ROWS * 32) field_energy_gate_back(FieldWords w, uint32_t h, const wide *dpg, const uint32_t *halvings, wide *thq, wide *thp, wide *sface) {
     __shared__ RowCls rcs[CONTACT_ROWS];
     const uint32_t warp = threadIdx.x >> 5, lane = threadIdx.x & 31;
-    const uint32_t classes = w.nclasses, b = w.ctrits;
+    const uint32_t classes = w.nclasses, b = w.ctrits, pstride = probe_stride(w);
+    const bool still = still_head(w, h);
+    const wide one = (wide)1 << UNIT_BITS;
     for (uint64_t g = ((uint64_t)blockIdx.x * blockDim.x + threadIdx.x) >> 5; g < w.T; g += (uint64_t)gridDim.x * (blockDim.x >> 5)) {
         const uint64_t hg = (uint64_t)h * w.T + g;
         const uint32_t r = w.site_region[g];
         const uint32_t hr = halvings != nullptr ? halvings[r] : 0u;
-        if (skipped_row(w, g) || !definite_site(w, g) || hr == UINT32_MAX) {
+        const bool open = !definite_site(w, g);
+        if (skipped_row(w, g) || hr == UINT32_MAX || (open && !still)) {
             continue;
         }
         const uint64_t first = w.region_off[r];
@@ -1343,33 +1579,87 @@ extern "C" __global__ void __launch_bounds__(CONTACT_ROWS * 32) field_energy_gat
         const uint32_t *members = members_of(w, h, first);
         const uint32_t *off = w.class_off + ((uint64_t)h * w.R + r) * (2 * classes + 1);
         const uint32_t K = row_prepare(w, hg, off, rcs[warp], lane);
-        const uint64_t *e = w.e + (uint64_t)h * w.E + w.region_eoff[r] + (uint64_t)i * sites;
+        const uwide *eb = w.eb + (uint64_t)h * w.E + w.region_eoff[r] + (uint64_t)i * sites;
         const wide *dprow = dpg != nullptr ? dpg + w.region_eoff[r] + (uint64_t)i * sites : nullptr;
         const uint64_t *rb = w.pband + hg * b * BAND_WORDS;
-        for (uint32_t k = NEAR_SLOTS + lane; k < K; k += 32) {
+        const uwide *counts = w.scnt + ((uint64_t)h * w.R + r) * classes;
+        wide *faces = sface + ((uint64_t)h * w.R + r) * classes;
+        for (uint32_t k = (still ? 0u : NEAR_SLOTS) + lane; k < K; k += 32) {
             const uint32_t j = support_at(members, off, rcs[warp], i, sites, k);
             if (j == UINT32_MAX) {
                 continue;
             }
-            const uint64_t hj = (uint64_t)h * w.T + first + j;
-            const uint64_t *sb = w.kband + hj * b * BAND_WORDS;
-            if (pair_gate(rb, sb, b) == 0) {
+            wide chi;
+            if (dprow != nullptr) {
+                chi = rel(dprow[j], hr);
+            } else if (eb[j] > (uwide)(((uwide)1 << 127) - 1)) {
+                atomicOr(w.status, REFUSED_KEY);
                 continue;
+            } else {
+                chi = -(wide)eb[j];
             }
-            const wide chi = dprow != nullptr ? rel(dprow[j], hr) : -(wide)e[j];
             if (chi == 0) {
                 continue;
             }
-            for (uint32_t l = 0; l < b; l++) {
-                bool reads_r, reads_s;
-                mode_gate(rb + BAND_WORDS * l, sb + BAND_WORDS * l, &reads_r, &reads_s);
-                if (reads_r) {
-                    gate_term(w, chi, rb + BAND_WORDS * l, thp + hg * b + l);
+            const uint64_t hj = (uint64_t)h * w.T + first + j;
+            const uint64_t *sb = w.kband + hj * b * BAND_WORDS;
+            if (!still) {
+                for (uint32_t l = 0; l < b; l++) {
+                    uint64_t dr, ds;
+                    mode_gate(rb + BAND_WORDS * l, sb + BAND_WORDS * l, &dr, &ds);
+                    if (dr == 0 && ds == 0) {
+                        continue;
+                    }
+                    const wide rest = (wide)pair_gate(rb, sb, b, l);
+                    gate_slot(w, thp + hg * b + l, chi, rel(rest * (wide)dr, UNIT_BITS), (int64_t)rb[BAND_WORDS * l + 1]);
+                    gate_slot(w, thq + hj * b + l, chi, rel(rest * (wide)ds, UNIT_BITS), (int64_t)sb[BAND_WORDS * l + 1]);
                 }
-                if (reads_s) {
-                    gate_term(w, chi, sb + BAND_WORDS * l, thq + hj * b + l);
+                continue;
+            }
+            const bool far = !open && k >= NEAR_SLOTS;
+            const uint32_t *sc = w.scls + hj * pstride;
+            for (uint32_t q = 0; q < w.sn[hj]; q++) {
+                const uint32_t c = sc[q];
+                const wide wj = (wide)class_weight(sb, c, b);
+                const wide wi = far ? (wide)class_weight(rb, c, b) : one;
+                const wide nc = (wide)counts[c];
+                const wide np = nc > one ? nc : one;
+                if (far) {
+                    weight_covector(w, rb, c, chi, div_nearest(wj << UNIT_BITS, np), thp + hg * b);
+                }
+                weight_covector(w, sb, c, chi, div_nearest(wi << UNIT_BITS, np), thq + hj * b);
+                if (nc > one && wi > 0 && wj > 0) {
+                    const wide a2 = div_nearest(div_nearest(wi * wj, nc) << UNIT_BITS, nc);
+                    wide xa = 0;
+                    if (!mul_rel(chi, a2, UNIT_BITS, &xa)) {
+                        atomicOr(w.status, REFUSED_KEY);
+                        continue;
+                    }
+                    add_wide(faces + c, -xa);
                 }
             }
+        }
+    }
+}
+
+// [definition; theory, November 9 15:57] **A still head's faces' counts spread onto their members** (the host's
+// `gate_finish`, its first part): one thread a head and a definite site `l` of a still head, each class `c` it is listed in
+// (`scls`) taking `A[h][r][c]` (`∂n_c/∂w_l(c) = 1`) through its key word's weight in `c` (`weight_covector` at `e = 2^62`) into
+// `thq[h][l]`.
+extern "C" __global__ void field_energy_gate_spread(FieldWords w, const wide *sface, wide *thq) {
+    const uint32_t classes = w.nclasses, b = w.ctrits, pstride = probe_stride(w);
+    const uint64_t rows = (uint64_t)w.H * w.T;
+    for (uint64_t hg = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; hg < rows; hg += (uint64_t)gridDim.x * blockDim.x) {
+        const uint32_t h = hg / w.T;
+        const uint64_t g = hg % w.T;
+        if (!still_head(w, h) || !definite_site(w, g)) {
+            continue;
+        }
+        const uint32_t r = w.site_region[g];
+        const wide *faces = sface + ((uint64_t)h * w.R + r) * classes;
+        for (uint32_t q = 0; q < w.sn[hg]; q++) {
+            const uint32_t c = w.scls[hg * pstride + q];
+            weight_covector(w, w.kband + hg * b * BAND_WORDS, c, faces[c], (wide)1 << UNIT_BITS, thq + hg * b);
         }
     }
 }
@@ -1377,7 +1667,8 @@ extern "C" __global__ void __launch_bounds__(CONTACT_ROWS * 32) field_energy_gat
 // [definition; theory, November 9] **The gates' covector on the opening's unframed words** (the host's `gate_words`), one thread
 // a head, site and class mode: `τ = div_nearest(Θ 2^30, ln 2)`, `∂G/∂re = −div_nearest(τ·im, P)` and `∂G/∂im = div_nearest(τ·re, P)`
 // at the opening's word (`P = re² + im²`; a zero mode carries none), into `gq` (the key words', `[t][2M]`) and `gp` (the probe
-// words'), which the caller zeroes; each product checked (`REFUSED_KEY` past the carrier).
+// words'), which the caller zeroes; each product formed in 256 bits (`muldiv_nearest`, `REFUSED_KEY` where a quotient passes
+// the carrier).
 extern "C" __global__ void field_energy_gate_words(FieldWords w, const wide *thq, const wide *thp, const int64_t *qkv, const int64_t *pr, int64_t *gq, int64_t *gp) {
     const uint32_t b = w.ctrits;
     const uint64_t cells = (uint64_t)w.H * w.T * b;
@@ -1392,7 +1683,7 @@ extern "C" __global__ void field_energy_gate_words(FieldWords w, const wide *thq
             const int64_t *word = role == 0 ? qkv + g * 2 * w.M2 + (uint64_t)h * w.n : pr + g * w.M2 + (uint64_t)h * w.n;
             int64_t *out = role == 0 ? gq : gp;
             const wide re = word[l], im = word[w.M + l];
-            wide power = 0, lifted = 0, pre = 0, pim = 0;
+            wide power = 0, pre = 0, pim = 0;
             if (!add_fits(re * re, im * im, &power)) {
                 atomicOr(w.status, REFUSED_KEY);
                 continue;
@@ -1400,18 +1691,14 @@ extern "C" __global__ void field_energy_gate_words(FieldWords w, const wide *thq
             if (th == 0 || power == 0) {
                 continue;
             }
-            if (!mul_fits(th, (wide)1 << LN2_FACE_BITS, &lifted)) {
-                atomicOr(w.status, REFUSED_KEY);
-                continue;
-            }
-            const wide tau = div_nearest(lifted, ln2);
-            if (!mul_fits(tau, im, &pim) || !mul_fits(tau, re, &pre)) {
+            wide tau = 0;
+            if (!muldiv_nearest(th, (wide)1 << LN2_FACE_BITS, ln2, &tau) || !muldiv_nearest(tau, im, power, &pim) || !muldiv_nearest(tau, re, power, &pre)) {
                 atomicOr(w.status, REFUSED_KEY);
                 continue;
             }
             const uint64_t slot = g * w.M2 + (uint64_t)h * w.n + l;
-            out[slot] = fit64(-div_nearest(pim, power), w.status);
-            out[slot + w.M] = fit64(div_nearest(pre, power), w.status);
+            out[slot] = fit64(-pim, w.status);
+            out[slot + w.M] = fit64(pre, w.status);
         }
     }
 }
