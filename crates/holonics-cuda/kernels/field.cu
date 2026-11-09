@@ -2436,6 +2436,7 @@ CONTACT_ENTRY(20)
 // -------------------------------------------------------------------------------------------
 // the site moments and the echo (§15.1, §15.3)
 
+#include "field_resonator.cuh"
 #include "field_moment.cuh"
 
 // [definition; agent-inferred, November 1] **The moment modes are batched** (§15.1): a launch carries every

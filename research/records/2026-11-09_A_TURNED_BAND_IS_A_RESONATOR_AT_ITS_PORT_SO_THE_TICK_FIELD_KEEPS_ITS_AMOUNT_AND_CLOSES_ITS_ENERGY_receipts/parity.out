@@ -1,0 +1,9 @@
+# binary sha a1177bd562c8c0f58b6ccd9908bf2bb70339fbdd17433e47aa4ec7a5b9719d42 lock taken 18:58:25
+FIELD_PARITY section=1 withheld=false regions=26 length=1550 sites=15920 faces_unequal=0 covector_unequal=0 learner_equal=false near_equal=true clocks_equal=false rows_equal=true shares_equal=true currents_equal=true host_ms=48551 card_ms=347
+FIELD_PARITY section=2 withheld=false regions=29 length=1653 sites=20456 faces_unequal=0 covector_unequal=0 learner_equal=true near_equal=true clocks_equal=true rows_equal=true shares_equal=true currents_equal=true host_ms=82765 card_ms=569
+FIELD_PARITY section=3 withheld=false regions=30 length=1819 sites=25228 faces_unequal=0 covector_unequal=0 learner_equal=true near_equal=true clocks_equal=true rows_equal=true shares_equal=true currents_equal=true host_ms=110674 card_ms=736
+FIELD_PARITY section=4 withheld=true regions=32 length=839 sites=0 faces_unequal=0 covector_unequal=0 learner_equal=true near_equal=true clocks_equal=true rows_equal=true shares_equal=true currents_equal=true host_ms=9618 card_ms=73
+FIELD_PARITY_WRITES problems=1 sweeps=8 host_ms=103018
+FIELD_PARITY_DONE sections=4 reads_unequal=0 faces_unequal=0 covector_unequal=0 learners_unequal=1 releases=1 releases_unequal=0 card_release_ms=122 host_ms=251609 card_ms=1727 elapsed_ms=611052
+MEASURE lap=parity rc=1 wall_s=632.5 peak_rss_kib=4140964
+PARITY exit 19:08:57

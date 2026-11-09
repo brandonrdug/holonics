@@ -30,7 +30,7 @@
 use core::ffi::c_void;
 use std::time::Instant;
 
-use holonics::hnn::tower::field::{band_bits, landmarks_of, BlankClocks, Field, FieldDeclaration, FieldRead, FieldRealization, HeldRows, NearOffsets, RowCurrent, Region, Scale, TickRead, NEAR, SHARE_BITS, STATE_BITS};
+use holonics::hnn::tower::field::{band_bits, landmarks_of, BandBalance, BlankClocks, Field, FieldDeclaration, FieldRead, FieldRealization, HeldRows, NearOffsets, RowCurrent, Region, Scale, TickRead, NEAR, SHARE_BITS, STATE_BITS};
 use holonics::hnn::tower::{TowerError, TowerFace, MATERIAL_BITS};
 
 use crate::cuda::{Dim3, Module};
@@ -445,6 +445,8 @@ struct TowerBatch<'c> {
     read1: Pooled<'c, i32>,
     scale1: Pooled<'c, i128>,
     pad: Pooled<'c, i64>,
+    /// The packets' bands (their standing part the restriction).
+    bands: Bands<'c>,
 }
 
 /// A level's reverse buffers ([`CardField::back_buffers`]).
@@ -471,6 +473,23 @@ struct Back<'c> {
     gsig: Pooled<'c, i128>,
     cds: Pooled<'c, i64>,
     pr_back: Pooled<'c, i64>,
+    /// [theory, November 9 18:05] The bands' covectors across the ticks: each turned band's next state's (`[t][2M]`, zero
+    /// past the last tick) and the faces' standing part's, summed over the ticks.
+    bdu: Pooled<'c, i64>,
+    bdw: Pooled<'c, i64>,
+    dbase: Pooled<'c, i64>,
+}
+
+/// [definition; theory, November 9 18:05] **A level's bands over a batch** (the host's `Resonance`): the faces' standing
+/// part `[t][D]` (the opening, and a tower's return), every turned band's state and carried remainder `[t][2M]` at rest, and
+/// the resonator material's place (`res`, four families of `rl` entries).
+struct Bands<'c> {
+    base: Pooled<'c, i64>,
+    su: Pooled<'c, i64>,
+    sw: Pooled<'c, i64>,
+    srem: Pooled<'c, i64>,
+    res: u64,
+    rl: u64,
 }
 
 /// A batch's staged tables ([`CardField::stage`]).
@@ -532,6 +551,12 @@ struct Tick<'c> {
     sc: Pooled<'c, u64>,
     ce: Pooled<'c, u64>,
     y: Pooled<'c, i64>,
+    /// [theory, November 9 18:05] The bands' tick (`field_resonator`): the emission `[t][2M]`, and on a return the rate and
+    /// the state each turned band began the tick from.
+    emit: Pooled<'c, i64>,
+    rate: Pooled<'c, i64>,
+    u_in: Pooled<'c, i64>,
+    w_in: Pooled<'c, i64>,
     read2: Pooled<'c, i32>,
     scale2: Pooled<'c, i128>,
     pa: Pooled<'c, i64>,
@@ -702,6 +727,9 @@ pub struct CardField<'c> {
     held_cells: std::cell::RefCell<Vec<i128>>,
     /// [measurement, November 4] While the ticks are read: each region's tick reads, region by region.
     tick_reads: std::cell::RefCell<Option<Vec<Vec<TickRead>>>>,
+    /// [theory, November 9 18:05] While the bands' balance is read: each turned band's seven sums on `2^(−57)` (before, after,
+    /// pump, port, dissipation, chart, bound) over the batches.
+    balance: std::cell::RefCell<Option<Vec<i128>>>,
     /// [measurement, §16.42] While a near field is read: the named sites of the batch's one region, and each one's near field
     /// by offset at every kept tick and head.
     near_sites: std::cell::RefCell<Option<Vec<usize>>>,
@@ -812,7 +840,7 @@ impl<'c> CardField<'c> {
         let (free, total) = (memory.free_bytes as u64, memory.total_bytes as u64);
         let used = total.saturating_sub(free);
         let budget = free.min(total.saturating_sub(BOARD_RESERVE).saturating_sub(used)).saturating_sub(MARGIN);
-        Ok(Self { card, module, budget, times: FieldTimes::default(), profile: None, pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, stamps: None, batch_regions: None })
+        Ok(Self { card, module, budget, times: FieldTimes::default(), profile: None, pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), balance: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, stamps: None, batch_regions: None })
     }
 
     /// Time every launch on the card's own clock from here on ([`Stamps`]).
@@ -1434,6 +1462,10 @@ impl<'c> CardField<'c> {
             sc: self.timed(Kind::Alloc, || self.take::<u64>((heads * rows).max(1))).map_err(device)?,
             ce: self.timed(Kind::Alloc, || self.take::<u64>(if stored { (heads * sites * slots).max(1) } else { 1 })).map_err(device)?,
             y: alloc64(sites * m2)?,
+            emit: alloc64(sites * m2)?,
+            rate: alloc64(if returning { sites * m2 } else { 1 })?,
+            u_in: alloc64(if returning { sites * m2 } else { 1 })?,
+            w_in: alloc64(if returning { sites * m2 } else { 1 })?,
             read2: self.timed(Kind::Alloc, || self.take::<i32>((sites * dw).max(1))).map_err(device)?,
             scale2: self.timed(Kind::Alloc, || self.take::<i128>((sites * lanes).max(1))).map_err(device)?,
             pa: alloc64(sites * f)?,
@@ -1592,7 +1624,7 @@ impl<'c> CardField<'c> {
     /// One tick of the constitution on the card over the staged sites of `words` (the host's `Field::tick`), its temporaries in
     /// `ticks[k]` (or the one shared tick where none is kept).
     #[allow(clippy::too_many_arguments)]
-    fn tick_forward(&self, field: &Field, words: &mut Words, ticks: &[Tick<'c>], k: usize, kept: bool, stored: bool, keep_last: bool, logits: bool, returning: bool, pr: u64, sites: usize, pairs: usize, regions: usize) -> Result<()> {
+    fn tick_forward(&self, field: &Field, words: &mut Words, ticks: &[Tick<'c>], k: usize, kept: bool, stored: bool, keep_last: bool, logits: bool, returning: bool, pr: u64, sites: usize, pairs: usize, regions: usize, bands: &Bands<'c>, balance: u64) -> Result<()> {
         let card = self.card;
         let d = field.declaration;
         let (dw, m2, f, n, heads) = (d.width, 2 * d.complex(), d.contacts, d.modes, d.heads);
@@ -1649,7 +1681,17 @@ impl<'c> CardField<'c> {
             words.e_prev = ticks[k - 1].e.device_ptr();
             self.launch("field_echo_trips", Self::rows_grid((heads * sites) as u64, rows_per_block), (rows_per_block * 32) as u32, &mut [arg(words)])?;
         }
-        self.affine("field_affine_x64", words, words.out, words.out_bias, words.rout, dw, m2, tick.y.device_ptr(), m2, 0, dw, words.x, false)?;
+        // [definition; theory, November 9 18:05] **The bands' tick** (the host's `Field::bands_tick`): the current is the wave at
+        // each band's port, each turned band keeps its amount by its Cayley turn and changes it through its port, dissipation
+        // and pump; the faces are their standing part with the emissions returned, `x = base + O s′ + b_o`.
+        {
+            let (rate, u_in, w_in) = if returning { (tick.rate.device_ptr(), tick.u_in.device_ptr(), tick.w_in.device_ptr()) } else { (0, 0, 0) };
+            let (mut res, mut rl, mut yp, mut ep, mut rp, mut up, mut wp) = (bands.res, bands.rl, tick.y.device_ptr(), tick.emit.device_ptr(), rate, u_in, w_in);
+            let (mut sup, mut swp, mut srp, mut bal) = (bands.su.device_ptr(), bands.sw.device_ptr(), bands.srem.device_ptr(), balance);
+            self.launch("field_resonator", Self::cells((heads * sites) as u64), THREADS, &mut [arg(words), arg(&mut res), arg(&mut rl), arg(&mut yp), arg(&mut ep), arg(&mut rp), arg(&mut up), arg(&mut wp), arg(&mut sup), arg(&mut swp), arg(&mut srp), arg(&mut bal)])?;
+            self.copy64(words.x, bands.base.device_ptr(), sites * dw)?;
+        }
+        self.affine("field_affine_x64", words, words.out, words.out_bias, words.rout, dw, m2, tick.emit.device_ptr(), m2, 0, dw, words.x, false)?;
         self.chart(words, words.x, &tick.read2, &tick.scale2, false)?;
         self.affine("field_affine_x32", words, words.wa, words.a_bias, words.ra, f, dw, tick.read2.device_ptr(), dw, tick.pa.device_ptr(), f, 0, false)?;
         self.affine("field_affine_x32", words, words.wb, words.b_bias, words.rb, f, dw, tick.read2.device_ptr(), dw, tick.pb.device_ptr(), f, 0, false)?;
@@ -1731,13 +1773,14 @@ impl<'c> CardField<'c> {
         let read1 = self.timed(Kind::Alloc, || self.take::<i32>((sites * cd.width).max(1))).map_err(device)?;
         let scale1 = self.timed(Kind::Alloc, || self.take::<i128>((sites * cd.lanes).max(1))).map_err(device)?;
         let pad = alloc64(sites * period * d0)?;
-        Ok(TowerBatch { st, ticks, _trips: trips, _moment: moment, pr, _clocks: clocks, _plain: plain, split_read, split_scale, pad_read, read1, scale1, pad })
+        let bands = self.bands(coarse, sites)?;
+        Ok(TowerBatch { st, ticks, _trips: trips, _moment: moment, pr, _clocks: clocks, _plain: plain, split_read, split_scale, pad_read, read1, scale1, pad, bands })
     }
 
     /// The tower's forward at the split (the host's `scale_forward`): the fine faces read, restricted to their packets, the
     /// packets' ticks, and the prolongation added back into the fine faces.
     #[allow(clippy::too_many_arguments)]
-    fn tower_forward(&self, field: &Field, words: &mut Words, tr: &mut TowerRun<'c>, tb: &TowerBatch<'c>, regions: usize, stored: bool, returning: bool, kept: bool) -> Result<()> {
+    fn tower_forward(&self, field: &Field, words: &mut Words, tr: &mut TowerRun<'c>, tb: &TowerBatch<'c>, regions: usize, stored: bool, returning: bool, kept: bool, fine_base: u64) -> Result<()> {
         let s = field.scale.as_deref().ok_or(TowerError::Refused("a tower forward of a field without a scale"))?;
         let (d0, d1, period) = (field.declaration.width, s.coarse.declaration.width, tr.period);
         let (a, ab, b, bb, _) = tr.offsets;
@@ -1748,8 +1791,10 @@ impl<'c> CardField<'c> {
         let mut gwords = tr.cwords;
         gwords.theta = tr.glue_at;
         self.affine("field_affine_x32", &mut gwords, a as u64, ab as u64, tr.reach_a, d1, period * d0, tb.pad_read.device_ptr(), period * d0, tr.cwords.x, d1, 0, false)?;
+        // [theory, November 9 18:05] The packets' bands open at rest, their standing part the restriction.
+        self.copy64(tb.bands.base.device_ptr(), tr.cwords.x, packets * d1)?;
         for k in 0..s.coarse.declaration.ticks {
-            self.tick_forward(&s.coarse, &mut tr.cwords, &tb.ticks, k, kept, stored, false, false, returning, tb.pr.device_ptr(), packets, tb.st.pairs, regions)?;
+            self.tick_forward(&s.coarse, &mut tr.cwords, &tb.ticks, k, kept, stored, false, false, returning, tb.pr.device_ptr(), packets, tb.st.pairs, regions, &tb.bands, 0)?;
         }
         let x1 = tr.cwords.x;
         self.chart(&mut tr.cwords, x1, &tb.read1, &tb.scale1, false)?;
@@ -1757,6 +1802,9 @@ impl<'c> CardField<'c> {
         gwords.theta = tr.glue_at;
         self.affine("field_affine_x32", &mut gwords, b as u64, bb as u64, tr.reach_b, period * d0, d1, tb.read1.device_ptr(), d1, tb.pad.device_ptr(), period * d0, 0, false)?;
         let (mut src, mut dst, mut off, mut width, mut per, mut add) = (tb.pad.device_ptr(), words.x, tr.cwords.region_off, d0 as u32, period as u32, 1u32);
+        self.launch("field_scale_scatter", Self::cells((tb_fine_sites(words) * d0) as u64), THREADS, &mut [arg(words), arg(&mut src), arg(&mut dst), arg(&mut off), arg(&mut width), arg(&mut per), arg(&mut add)])?;
+        // [theory, November 9 18:05] The packets' return joins the faces' standing part as it joins the faces.
+        let (mut src, mut dst, mut off, mut width, mut per, mut add) = (tb.pad.device_ptr(), fine_base, tr.cwords.region_off, d0 as u32, period as u32, 1u32);
         self.launch("field_scale_scatter", Self::cells((tb_fine_sites(words) * d0) as u64), THREADS, &mut [arg(words), arg(&mut src), arg(&mut dst), arg(&mut off), arg(&mut width), arg(&mut per), arg(&mut add)])
     }
 
@@ -1783,8 +1831,10 @@ impl<'c> CardField<'c> {
         self.ratio_adjoint(&mut tr.cwords, tb.read1.device_ptr(), tb.scale1.device_ptr(), cb.dr.device_ptr(), 0, cb.dx.device_ptr(), false)?;
         // The packets' ticks, in reverse.
         for (at, tick) in tb.ticks.iter().enumerate().rev() {
-            self.tick_back(&s.coarse, &mut tr.cwords, tick, at, cg, cb, cb.dm.device_ptr(), packets, false)?;
+            self.tick_back(&s.coarse, &mut tr.cwords, tick, at, cg, cb, cb.dm.device_ptr(), packets, false, &tb.bands)?;
         }
+        // [theory, November 9 18:05] The packets' opening (the restriction) is their standing part, read by every tick.
+        self.accumulate64(&mut tr.cwords, cb.dx.device_ptr(), cb.dbase.device_ptr(), packets * d1)?;
         // The restriction: `δb_A`, `δA` and `δ[r̂] = Aᵀ δs`, each place's part through its read's adjoint into `δx`.
         self.outer(&mut tr.cwords, gg, ab as u64, d1, 0, cb.dx.device_ptr(), d1, 0, 0, false, false)?;
         self.outer(&mut tr.cwords, gg, a as u64, d1, period * d0, cb.dx.device_ptr(), d1, tb.pad_read.device_ptr(), period * d0, false, false)?;
@@ -1854,6 +1904,13 @@ impl<'c> CardField<'c> {
         // The moment's chart into the face (§16.22, the host's `Field::open`): `x⁰ += release(C s + b, 24)`.
         let (mface, mface_bias, rmface) = moment_face(field);
         self.affine("field_affine_x64", words, mface, mface_bias, rmface, dw, m2, words.moment, m2, 0, dw, words.x, false)?;
+        // [theory, November 9 18:05] The bands at rest, the faces' standing part the opening.
+        let bands = self.bands(field, sites)?;
+        self.copy64(bands.base.device_ptr(), words.x, sites * dw)?;
+        let balance = match self.balance.borrow().as_ref() {
+            Some(_) => Some(self.timed(Kind::Alloc, || self.take_zeroed::<i128>((7 * d.paced_heads()).max(1))).map_err(device)?),
+            None => None,
+        };
         let tb = match tower.as_deref_mut() {
             Some(tr) => Some(self.tower_batch(field, tr, &st, regions.len(), stored, returning, kept)?),
             None => None,
@@ -1868,16 +1925,25 @@ impl<'c> CardField<'c> {
             set_clock(words, clocks[k].as_ref(), base_clock);
             if let (Some(tr), Some(tb)) = (tower.as_deref_mut(), tb.as_ref()) {
                 if k == tr.split {
-                    self.tower_forward(field, words, tr, tb, regions.len(), stored, returning, kept)?;
+                    self.tower_forward(field, words, tr, tb, regions.len(), stored, returning, kept, bands.base.device_ptr())?;
                 }
             }
-            self.tick_forward(field, words, &ticks, k, kept, stored, keep.is_some(), logits, returning, pr.device_ptr(), sites, pairs, regions.len())?;
+            self.tick_forward(field, words, &ticks, k, kept, stored, keep.is_some(), logits, returning, pr.device_ptr(), sites, pairs, regions.len(), &bands, balance.as_ref().map_or(0, |b| b.device_ptr()))?;
             if k + 1 < d.ticks {
                 let next = if blanks { Some(self.blank_clock(field, words, regions.len(), sites)?) } else { None };
                 clocks.push(next);
             }
         }
         set_clock(words, None, base_clock);
+        // [theory, November 9 18:05] The bands' balance over the batch, where it is read.
+        if let Some(b) = balance.as_ref() {
+            let sums = self.timed(Kind::Copy, || card.fetch_range(b, 0, 7 * d.paced_heads())).map_err(device)?;
+            if let Some(acc) = self.balance.borrow_mut().as_mut() {
+                for (a, v) in acc.iter_mut().zip(sums) {
+                    *a = a.wrapping_add(v);
+                }
+            }
+        }
         // Each named site's clocks by tick (a reading, §16.44), the batch's one region.
         if let Some(named) = self.clock_sites.borrow().as_ref() {
             let mut out = self.clock_out.borrow_mut();
@@ -2064,7 +2130,7 @@ impl<'c> CardField<'c> {
                     }
                 }
             }
-            self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb.as_ref()))?;
+            self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb.as_ref()), &bands)?;
             if let Some(cov) = self.row_cov.borrow_mut().take() {
                 let span = 2 * n;
                 let mut out = self.row_out.borrow_mut();
@@ -2349,7 +2415,7 @@ impl<'c> CardField<'c> {
     /// carried back to the covector of its input faces, the level's material covector added into `g`.
     #[allow(clippy::too_many_arguments)]
     #[allow(clippy::too_many_arguments)]
-    fn tick_back(&self, field: &Field, words: &mut Words, tick: &Tick<'c>, at: usize, g: &CardBuffer<'c, i128>, b: &Back<'c>, dm: u64, sites: usize, readings: bool) -> Result<()> {
+    fn tick_back(&self, field: &Field, words: &mut Words, tick: &Tick<'c>, at: usize, g: &CardBuffer<'c, i128>, b: &Back<'c>, dm: u64, sites: usize, readings: bool, bands: &Bands<'c>) -> Result<()> {
         let card = self.card;
         let d = field.declaration;
         let (dw, m, n, f, heads) = (d.width, d.complex(), d.modes, d.contacts, d.heads);
@@ -2397,10 +2463,17 @@ impl<'c> CardField<'c> {
         let (mut rap, mut rbp, mut cells) = (ra.device_ptr(), rb.device_ptr(), (sites * dw) as u64);
         self.launch("field_add", Self::cells(cells), THREADS, &mut [arg(words), arg(&mut rap), arg(&mut rbp), arg(&mut cells)])?;
         self.ratio_adjoint(words, tick.read2.device_ptr(), tick.scale2.device_ptr(), rb.device_ptr(), dx.device_ptr(), dmid.device_ptr(), false)?;
-        // The current: x_mid = x_in + O y + b_o.
+        // [theory, November 9 18:05] The emissions returned: x_mid = base + O s′ + b_o, the standing part's covector summed over
+        // the ticks; then the bands' tick back to the current, the wave at their ports (the host's `Field::bands_return`).
         self.outer(words, g, words.out_bias, dw, 0, dmid.device_ptr(), dw, 0, 0, false, false)?;
-        self.outer(words, g, words.out, dw, m2, dmid.device_ptr(), dw, tick.y.device_ptr(), m2, true, false)?;
+        self.outer(words, g, words.out, dw, m2, dmid.device_ptr(), dw, tick.emit.device_ptr(), m2, true, false)?;
         self.transposed(words, words.out, dw, m2, dmid.device_ptr(), dw, dy.device_ptr(), false, false)?;
+        self.accumulate64(words, b.dbase.device_ptr(), dmid.device_ptr(), sites * dw)?;
+        {
+            let (mut res, mut rl, mut dyp, mut dup, mut dwp) = (bands.res, bands.rl, dy.device_ptr(), b.bdu.device_ptr(), b.bdw.device_ptr());
+            let (mut up, mut wp, mut rp, mut gp) = (tick.u_in.device_ptr(), tick.w_in.device_ptr(), tick.rate.device_ptr(), g.device_ptr());
+            self.launch("field_resonator_back", Self::cells((heads * sites) as u64), THREADS, &mut [arg(words), arg(&mut res), arg(&mut rl), arg(&mut dyp), arg(&mut dup), arg(&mut dwp), arg(&mut up), arg(&mut wp), arg(&mut rp), arg(&mut gp)])?;
+        }
         // The weights and the contact over each site's support, head by head: the rows' return
         // first, then the columns', which adds the word's second role into the same slots.
         let (mut dyp, mut dyhp) = (dy.device_ptr(), dyh.device_ptr());
@@ -2458,7 +2531,8 @@ impl<'c> CardField<'c> {
             self.outer(words, g, bias, m2, 0, chart.device_ptr(), m2, 0, 0, false, false)?;
             self.transposed(words, weight, m2, dw, chart.device_ptr(), m2, dr.device_ptr(), true, false)?;
         }
-        self.ratio_adjoint(words, tick.read.device_ptr(), tick.scale.device_ptr(), dr.device_ptr(), dmid.device_ptr(), dx.device_ptr(), false)?;
+        // The tick's input face is read only through its chart: the standing part took `x_mid`'s covector.
+        self.ratio_adjoint(words, tick.read.device_ptr(), tick.scale.device_ptr(), dr.device_ptr(), 0, dx.device_ptr(), false)?;
         Ok(())
     }
 
@@ -2508,11 +2582,39 @@ impl<'c> CardField<'c> {
         words.gtau = gtau.device_ptr();
         words.gsig = gsig.device_ptr();
         words.cds = cds.device_ptr();
-        Ok(Back { dx, dr, dc, da, db, ra, rb, dmid, dy, dyh, dq, dv, dp, ds, dpb, cv, cw, dm, gtau, gsig, cds, pr_back })
+        let zeroed = |len: usize| self.timed(Kind::Alloc, || self.take_zeroed::<i64>(len.max(1))).map_err(device);
+        let (bdu, bdw, dbase) = (zeroed(sites * m2)?, zeroed(sites * m2)?, zeroed(sites * dw)?);
+        Ok(Back { dx, dr, dc, da, db, ra, rb, dmid, dy, dyh, dq, dv, dp, ds, dpb, cv, cw, dm, gtau, gsig, cds, pr_back, bdu, bdw, dbase })
+    }
+
+    /// [theory, November 9 18:05] A level's bands at rest over `sites`, its standing part `x` (read when the level opens).
+    fn bands(&self, field: &Field, sites: usize) -> Result<Bands<'c>> {
+        let d = field.declaration;
+        let m2 = 2 * d.complex();
+        let zeroed = |len: usize| self.timed(Kind::Alloc, || self.take_zeroed::<i64>(len.max(1))).map_err(device);
+        Ok(Bands { base: zeroed(sites * d.width)?, su: zeroed(sites * m2)?, sw: zeroed(sites * m2)?, srem: zeroed(sites * m2)?, res: field.layout().res_c as u64, rl: d.resonator_len() as u64 })
+    }
+
+    /// `cells` words copied from `src` to `dst` on the card.
+    fn copy64(&self, dst: u64, src: u64, cells: usize) -> Result<()> {
+        let (mut dp, mut sp, mut n) = (dst, src, cells as u64);
+        self.launch("field_copy64", Self::cells(cells as u64), THREADS, &mut [arg(&mut dp), arg(&mut sp), arg(&mut n)])
+    }
+
+    /// `acc += src` over `cells` words, checked.
+    fn accumulate64(&self, words: &mut Words, acc: u64, src: u64, cells: usize) -> Result<()> {
+        let (mut ap, mut sp, mut n) = (acc, src, cells as u64);
+        self.launch("field_accumulate64", Self::cells(cells as u64), THREADS, &mut [arg(words), arg(&mut ap), arg(&mut sp), arg(&mut n)])
+    }
+
+    /// `out = a − b` over `cells` words, checked.
+    fn difference64(&self, words: &mut Words, out: u64, a: u64, b: u64, cells: usize) -> Result<()> {
+        let (mut op, mut ap, mut bp, mut n) = (out, a, b, cells as u64);
+        self.launch("field_difference64", Self::cells(cells as u64), THREADS, &mut [arg(words), arg(&mut op), arg(&mut ap), arg(&mut bp), arg(&mut n)])
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn reverse(&self, field: &Field, words: &mut Words, ticks: &[Tick<'c>], (clocks, base_clock): (&[Option<CardClock<'c>>], [u64; 6]), g: &CardBuffer<'c, i128>, fread: &CardBuffer<'c, i32>, fscale: &CardBuffer<'c, i128>, lift: &CardBuffer<'c, i64>, masses: &CardBuffer<'c, u64>, totals: &CardBuffer<'c, i128>, classes: &[u32], unresolved: &[u8], site_pos: &[u32], mix_off: &[u32], mix_class: &[u32], mix_share: &[u32], site_weight: &[(u64, u64)], ported: &(Vec<u32>, Vec<i64>), sites: usize, pairs: usize, mut tower: Option<(&mut TowerRun<'c>, &TowerBatch<'c>)>) -> Result<()> {
+    fn reverse(&self, field: &Field, words: &mut Words, ticks: &[Tick<'c>], (clocks, base_clock): (&[Option<CardClock<'c>>], [u64; 6]), g: &CardBuffer<'c, i128>, fread: &CardBuffer<'c, i32>, fscale: &CardBuffer<'c, i128>, lift: &CardBuffer<'c, i64>, masses: &CardBuffer<'c, u64>, totals: &CardBuffer<'c, i128>, classes: &[u32], unresolved: &[u8], site_pos: &[u32], mix_off: &[u32], mix_class: &[u32], mix_share: &[u32], site_weight: &[(u64, u64)], ported: &(Vec<u32>, Vec<i64>), sites: usize, pairs: usize, mut tower: Option<(&mut TowerRun<'c>, &TowerBatch<'c>)>, bands: &Bands<'c>) -> Result<()> {
         let card = self.card;
         let d = field.declaration;
         let (dw, m, n, f, a, heads) = (d.width, d.complex(), d.modes, d.contacts, d.alphabet, d.heads);
@@ -2581,10 +2683,14 @@ impl<'c> CardField<'c> {
             set_clock(words, clocks.get(at).and_then(Option::as_ref), base_clock);
             let [dmp, gtp, gsp] = covectors(at);
             (words.gtau, words.gsig) = (gtp, gsp);
-            self.tick_back(field, words, tick, at, g, &back, dmp, sites, true)?;
+            self.tick_back(field, words, tick, at, g, &back, dmp, sites, true, bands)?;
             if let (Some((tr, tb)), Some(cb)) = (tower.as_mut(), cback.as_ref()) {
                 if at == tr.split {
+                    // [theory, November 9 18:05] The prolongation fed the faces and their standing part: its output's covector is
+                    // both, and the faces before it take their own through the identity.
+                    self.accumulate64(words, dx.device_ptr(), back.dbase.device_ptr(), sites * dw)?;
                     self.tower_back(field, words, tr, tb, &back, cb)?;
+                    self.difference64(words, dx.device_ptr(), dx.device_ptr(), back.dbase.device_ptr(), sites * dw)?;
                 }
             }
             // [§16.44] A tick's own clock was read off the state this tick began from: its moments and rates return now,
@@ -2602,6 +2708,8 @@ impl<'c> CardField<'c> {
         }
         set_clock(words, None, base_clock);
         (words.gtau, words.gsig) = (gtau.device_ptr(), gsig.device_ptr());
+        // [theory, November 9 18:05] The opening is the faces' standing part, read by every tick.
+        self.accumulate64(words, dx.device_ptr(), back.dbase.device_ptr(), sites * dw)?;
         // The moment's chart into the face (§16.22, the host's `returned_with`): `δC += Σ_t δx⁰_t s_tᵀ`, `δb += Σ_t δx⁰_t`,
         // and the moments' covector `δs_t += Cᵀ δx⁰_t` (formed in `dq`, free past the ticks) joined to the values' and probes'.
         let (mface, mface_bias, _) = moment_face(field);
@@ -2767,7 +2875,9 @@ pub fn read_octets(d: &FieldDeclaration, returning: bool, echo: bool, sites: usi
     let probe_site = 4 * h * (1 + 2 * (1u64 << d.class_trits()));
     // The chart's and the pair contact's scales are one a lane (§16.40).
     let lanes = d.lanes as u64;
-    let tick_site = 4 * dw + 16 * lanes + 8 * 2 * m2 + 2 * 8 * h * span + 16 * h + 8 * h + 4 * h + 4 * h + 8 * m2 + 4 * dw + 16 * lanes + 3 * 8 * f + (2 * 16 * span + 8) * h + 8 * h * slots + probe_site + 4 * h * span + 8 * h * span + 4 * h * span + 16 * h;
+    // [theory, November 9 18:05] The bands' emission a tick, and on a return their rate and the state each tick began from.
+    let band_tick = 8 * m2 + if returning { 3 * 8 * m2 } else { 0 };
+    let tick_site = band_tick + 4 * dw + 16 * lanes + 8 * 2 * m2 + 2 * 8 * h * span + 16 * h + 8 * h + 4 * h + 4 * h + 8 * m2 + 4 * dw + 16 * lanes + 3 * 8 * f + (2 * 16 * span + 8) * h + 8 * h * slots + probe_site + 4 * h * span + 8 * h * span + 4 * h * span + 16 * h;
     let tick_fixed = tick_fixed_octets(d);
     // The face: its read, scale, logits, masses and total, and (§16.26) the lift and its covector.
     let face_site = 8 * dw + 4 * dw + 16 * lanes + 8 * a + 8 * a + 16 + 16 + 2 * 8 * dw;
@@ -2783,7 +2893,10 @@ pub fn read_octets(d: &FieldDeclaration, returning: bool, echo: bool, sites: usi
     let (s, pairs) = (sites as u64, (sites * sites) as u64);
     // The shares are kept for a return and an echo; the reverse holds one head's covector a pair on 64 bits.
     let weights = h * 8 * pairs * if returning { 2 } else { 1 };
-    ticks_kept * (weights + s * tick_site + tick_fixed) + s * (face_site + mixture_site + moment_site + reverse_site + 8 * m2) + if returning { 24 * pairs } else { 0 }
+    // [theory, November 9 18:05] The bands over the batch: the faces' standing part and each band's state and remainder, and on
+    // a return their covectors across the ticks.
+    let band_site = 8 * dw + 3 * 8 * m2 + if returning { 8 * dw + 2 * 8 * m2 } else { 0 };
+    ticks_kept * (weights + s * tick_site + tick_fixed) + s * (face_site + mixture_site + moment_site + reverse_site + band_site + 8 * m2) + if returning { 24 * pairs } else { 0 }
 }
 
 /// A kept tick's octets a region beside its sites': the carrier's width (one word), the class
@@ -2964,6 +3077,22 @@ impl FieldRealization for CardField<'_> {
         let total = self.covector_shares.borrow_mut().take().unwrap_or_default();
         read?;
         Ok(total.chunks_exact(2).map(|c| [c[0] as u128, c[1] as u128]).collect())
+    }
+
+    fn read_balance(&mut self, field: &Field, regions: &[Region]) -> Result<Vec<BandBalance>> {
+        // [theory, November 9 18:05] Each batch's forward adds its bands' sums; the ticks are the regions' sites times K.
+        let bands = field.declaration.paced_heads();
+        *self.balance.borrow_mut() = Some(vec![0i128; 7 * bands]);
+        let read = self.run(field, regions, false, false, None);
+        let sums = self.balance.borrow_mut().take().unwrap_or_default();
+        read?;
+        let ticks = regions.iter().map(|r| r.classes.len() as u64).sum::<u64>() * field.declaration.ticks as u64;
+        Ok((0..bands)
+            .map(|b| {
+                let v = &sums[7 * b..7 * b + 7];
+                BandBalance { before: v[0], after: v[1], pump: v[2], port: v[3], dissipation: v[4], chart: v[5], bound: v[6], ticks }
+            })
+            .collect())
     }
 
     fn read_ticks(&mut self, field: &Field, regions: &[Region]) -> Result<Vec<Vec<TickRead>>> {

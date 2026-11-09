@@ -178,9 +178,11 @@ impl Field {
         out.paces = plain_paces(&s.coarse.declaration, packets)?;
         let moment = vec![0i64; packets * 2 * s.coarse.declaration.complex()];
         let reaches = s.coarse.reaches();
+        // [theory, November 9 18:05] The packets' bands at rest, their standing part the restriction.
+        let mut res = s.coarse.resonance(&x1)?;
         for _ in 0..s.coarse.declaration.ticks {
             let mut cell = TickCell::default();
-            s.coarse.tick(&mut x1, &out.definite, &keyed1, &out.paces, &moment, &reaches, None, &mut cell)?;
+            s.coarse.tick(&mut x1, &out.definite, &keyed1, &out.paces, &moment, &reaches, None, &mut res, &mut cell)?;
             if keep {
                 out.ticks.push(cell);
             }
@@ -242,8 +244,12 @@ impl Field {
         let paced = pass.paces.kappa.len();
         let (mut gtau, mut gsig) = (vec![vec![0i128; packets]; paced], vec![vec![0i128; packets]; paced]);
         let mut dm = vec![0i128; packets * 2 * s.coarse.declaration.complex()];
+        let mut res = s.coarse.resonance_return(packets)?;
         for cell in pass.ticks.iter().rev() {
-            s.coarse.tick_return(cell, &mut dx1, gc, &pass.paces, &pass.definite, &mut dm, &mut gtau, &mut gsig, None, None)?;
+            s.coarse.tick_return(cell, &mut dx1, gc, &pass.paces, &pass.definite, &mut dm, &mut gtau, &mut gsig, &mut res, None, None)?;
+        }
+        for (slot, &b) in dx1.iter_mut().zip(&res.dbase) {
+            *slot = fit64(*slot as i128 + b as i128)?;
         }
         // The restriction: `δb_A += Σ_j δs_j`, `δA += δs_j [r̂]_jᵀ` and `δ[r̂]_j = Aᵀ δs_j`, each place's part through its
         // read's adjoint into `δx_t`.

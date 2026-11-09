@@ -1,0 +1,7 @@
+# binary sha 8f08f2296e535c438975a9374f01cf45760ed7012f581bcd420d711ba70ccb65 lock taken 19:09:15
+FIELD_PARITY section=1 withheld=false regions=26 length=1550 sites=15920 faces_unequal=0 covector_unequal=0 learner_equal=false near_equal=true clocks_equal=false rows_equal=true shares_equal=true currents_equal=true host_ms=41385 card_ms=345
+FIELD_PARITY section=2 withheld=true regions=32 length=839 sites=0 faces_unequal=0 covector_unequal=0 learner_equal=true near_equal=true clocks_equal=true rows_equal=true shares_equal=true currents_equal=true host_ms=11911 card_ms=69
+FIELD_PARITY_WRITES problems=1 sweeps=8 host_ms=98808
+FIELD_PARITY_DONE sections=2 reads_unequal=0 faces_unequal=0 covector_unequal=0 learners_unequal=1 releases=1 releases_unequal=0 card_release_ms=118 host_ms=53296 card_ms=415 elapsed_ms=238544
+MEASURE lap=parity rc=1 wall_s=239.4 peak_rss_kib=2548116
+PARITY exit 19:13:15

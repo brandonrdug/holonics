@@ -43,7 +43,50 @@ fn shaped_with(d: FieldDeclaration) -> Field {
         let grain = field.layout.families.iter().find(|(s, l, _)| (*s..*s + *l).contains(&n)).unwrap().2;
         *v = ((k << grain) >> 32) as i32;
     }
+    certified_draw(&mut field);
     field
+}
+
+/// [theory, November 9 18:05] The resonators' draws moved inside their certificate ([`resonator`]): each mode's capacity
+/// about its founding's `½`, its stiffness about `2`, its dissipation and pump `2^(−3)` above zero with a quarter and an
+/// eighth of the draw's size, so `2C + D + K/2 − p ≥ 0` holds at every draw and a probe's step (at most `2^(−5)`) stays
+/// inside the certificate.
+fn certified_draw(field: &mut Field) {
+    let l = field.layout.clone();
+    for at in 0..field.declaration.resonator_len() {
+        let draw = |start: usize| field.theta[start + at];
+        let (c, k, d, p) = (draw(l.res_c), draw(l.res_k), draw(l.res_d), draw(l.res_p));
+        field.theta[l.res_c + at] = (1 << 23) + c / 2;
+        field.theta[l.res_k + at] = (2 << 24) + k;
+        field.theta[l.res_d + at] = (1 << 21) + d.abs() / 4;
+        field.theta[l.res_p + at] = (1 << 21) + p.abs() / 8;
+    }
+    if let Some(s) = field.scale.as_deref_mut() {
+        certified_draw(&mut s.coarse);
+    }
+}
+
+/// [theory, November 9 18:05] Whether material entry `i` ([`Field::material_len`]) is a band's resonator (the field's or its
+/// packets' field's).
+fn band_material(field: &Field, i: usize) -> bool {
+    let (l, rl) = (&field.layout, field.declaration.resonator_len());
+    if (l.res_c..l.res_p + rl).contains(&i) {
+        return true;
+    }
+    field.scale.as_deref().is_some_and(|s| i >= field.theta.len() && band_material(&s.coarse, i - field.theta.len()))
+}
+
+/// [theory, November 9 18:05] A band's material entry's code difference over `±δ` read as the slope fitted to 17 reads at
+/// `k δ/8` (a band's material moves that band at every site at once, so one difference sums every site's rate carry, as a
+/// temperature's sums every row's rounding).
+fn fitted_difference(field: &Field, r: &Region, i: usize, delta: i32) -> i64 {
+    let at = |k: i32| {
+        let mut f = field.clone();
+        *f.material_mut().nth(i).unwrap() += k * (delta / 8);
+        f.code(r).unwrap().0 as i128
+    };
+    let weighted: i128 = (-8..=8).map(|k| k as i128 * at(k)).sum();
+    div_nearest(16 * weighted, 408) as i64
 }
 
 /// The field with its strand contacts silent (`E₋ = E₊ = 0`, as founded): a site opens on its own
@@ -297,7 +340,10 @@ fn covector_matches_the_codes_difference() {
             read += 1;
             // A temperature moves every row's every score at once, so one difference stands near the code's own
             // rounding (about ±50 a read, §16.13): its slope is fitted over 17 reads in `±δ`, as the pace's is.
-            let measured = if start == l.temper {
+            // [theory, November 9 18:05] A band's material moves that band at every site at once (the resonators' four families),
+            // so its difference sums every site's rate carry, as a temperature's sums every row's rounding: fitted alike.
+            let shared = [l.temper, l.res_c, l.res_k, l.res_d, l.res_p].contains(&start);
+            let measured = if shared {
                 let at = |k: i32| { let mut f = field.clone(); f.theta[i] += k * (delta / 8); f.code(&r).unwrap().0 as i128 };
                 let weighted: i128 = (-8..=8).map(|k| k as i128 * at(k)).sum();
                 div_nearest(16 * weighted, 408) as i64
@@ -914,6 +960,7 @@ fn the_covector_matches_the_code_across_the_far_support() {
             let grain = field.layout.families.iter().find(|(s, l, _)| (*s..*s + *l).contains(&k)).unwrap().2;
             *v = (((i32::from_be_bytes([word[0], word[1], word[2], word[3]]) as i64) << grain) >> 32) as i32;
         }
+        certified_draw(&mut field);
         far += field.pass(&r, true).unwrap().ticks.iter().flat_map(|c| c.rows.iter().enumerate()).filter(|(hi, row)| row.iter().any(|src| (src.j as usize).abs_diff(hi % 26) >= NEAR)).count();
         {
             let g = covector_of(&field, &r);
@@ -1049,6 +1096,7 @@ fn the_pace_covector_matches_the_code_at_two_steps() {
             let grain = field.layout.families.iter().find(|(s, l, _)| (*s..*s + *l).contains(&k)).unwrap().2;
             *v = (((i32::from_be_bytes([word[0], word[1], word[2], word[3]]) as i64) << grain) >> 32) as i32;
         }
+        certified_draw(&mut field);
         for r in [region(), Region { classes: &long, unresolved: &long_open, faces: &[], locked: &[], echo: &[], domain: None, port: None }, Region { classes: &long, unresolved: &stretch_open, faces: &[], locked: &[], echo: &[], domain: None, port: None }] {
             let pass = field.pass(&r, true).unwrap();
             assert!(pass.paces.plain.iter().all(|&p| !p), "the shaped clocks are no byte place");
@@ -2022,6 +2070,7 @@ fn towered_live(still: usize) -> Field {
         let grain = families.iter().find(|(s, l, _)| (*s..*s + *l).contains(&n)).unwrap().2;
         *v = ((k << grain) >> 32) as i32;
     }
+    certified_draw(&mut field);
     field
 }
 
@@ -2088,7 +2137,7 @@ fn the_towers_covector_matches_its_codes_difference() {
                     continue;
                 };
                 read += 1;
-                let measured = moved(delta).code(&r).unwrap().0 - moved(-delta).code(&r).unwrap().0;
+                let measured = if band_material(&field, i) { fitted_difference(&field, &r, i, delta) } else { moved(delta).code(&r).unwrap().0 - moved(-delta).code(&r).unwrap().0 };
                 let predicted = (g[i] * 2 * delta as i128) >> shift;
                 let tolerance = predicted.abs() / 8 + (64 << h);
                 assert!((measured as i128 - predicted).abs() <= tolerance, "still {still} family at {start} (grain {grain}) entry {i} at {h} halvings: measured {measured}, predicted {predicted}");
@@ -2182,7 +2231,7 @@ fn the_laned_fields_covector_matches_its_codes_difference() {
                     continue;
                 };
                 read += 1;
-                let measured = moved(delta).code(&r).unwrap().0 - moved(-delta).code(&r).unwrap().0;
+                let measured = if band_material(&field, i) { fitted_difference(&field, &r, i, delta) } else { moved(delta).code(&r).unwrap().0 - moved(-delta).code(&r).unwrap().0 };
                 let predicted = (g[i] * 2 * delta as i128) >> shift;
                 let tolerance = predicted.abs() / 8 + (64 << h);
                 assert!((measured as i128 - predicted).abs() <= tolerance, "still {still} family at {start} (grain {grain}) entry {i} at {h} halvings: measured {measured}, predicted {predicted}");
@@ -2264,18 +2313,21 @@ fn energetic(still: usize) -> Field {
 fn an_energy_head_line_states_its_law() {
     let d = FieldDeclaration { energy: true, ..tiny_declaration(1) };
     let text = d.to_text();
-    assert!(text.starts_with("hnn-field-v15 ") && text.ends_with(" 1"), "{text}");
+    assert!(text.starts_with("hnn-field-v16 ") && text.ends_with(" 1"), "{text}");
     assert_eq!(FieldDeclaration::from_text(&text).unwrap(), d);
     let plain = tiny_declaration(1).to_text();
-    let v14 = plain[..plain.rfind(' ').unwrap()].replace("hnn-field-v15", "hnn-field-v14");
+    let v14 = plain[..plain.rfind(' ').unwrap()].replace("hnn-field-v16", "hnn-field-v14");
     assert_eq!(FieldDeclaration::from_text(&v14).unwrap(), tiny_declaration(1));
-    assert_eq!(FieldLayout::new(&d).len, FieldLayout::new(&tiny_declaration(1)).len + d.contacts + 1);
+    // [theory, November 9 18:05] A tick field carries its turned bands' resonators past the line's families; an energy field
+    // carries the pair's contraction and its temperature there instead.
+    let rl = tiny_declaration(1).resonator_len();
+    assert_eq!(FieldLayout::new(&d).len + 4 * rl, FieldLayout::new(&tiny_declaration(1)).len + d.contacts + 1);
     let (e, f) = (Field::found(d, &keys(1 << 14)).unwrap(), Field::found(tiny_declaration(1), &keys(1 << 14)).unwrap());
     let l = e.layout.clone();
     let vlen = 2 * d.complex() * d.width;
     assert!(e.theta[l.v..l.v + vlen].iter().all(|&v| v == 0));
     assert_eq!(e.theta[..l.v], f.theta[..l.v]);
-    assert_eq!(e.theta[l.v + vlen..l.pair_c], f.theta[l.v + vlen..]);
+    assert_eq!(e.theta[l.v + vlen..l.pair_c], f.theta[l.v + vlen..f.layout.res_c]);
     assert!(e.theta[l.pair_c..].iter().all(|&v| v == 0));
 }
 
@@ -3676,4 +3728,220 @@ fn a_state_under_the_retired_width_law_is_refused() {
     lines.insert(3, "widen 47");
     let refused = FieldLearner::from_text(&lines.join("\n")).unwrap_err().to_string();
     assert!(refused.contains("retired"), "{refused}");
+}
+
+/// [definition; theory, November 9 18:05] **A band's return is its tick's derivative** ([`resonator`]): at a side's
+/// producing state, a linear reading `ℓ = a s′ + b u′ + c w′` of the tick, the return's covectors on `β`, `u`, `w` and its
+/// four material covectors match the reading's central differences, each at a step that moves the rate by many grains.
+#[test]
+fn a_band_s_return_matches_its_central_differences() {
+    use resonator::{side_return, side_tick, ModeMaterial, PORT};
+    let mut next = mixer(0xBA5D);
+    let mut draw = |span: i64| (next() % (2 * span as u64 + 1)) as i64 - span;
+    for trial in 0..64 {
+        let mat = ModeMaterial { c: (1 << 23) + draw(1 << 22), k: (2 << 24) + draw(1 << 23), d: (1 << 21) + draw(1 << 20), p: (1 << 21) + draw(1 << 20) };
+        let side = trial % 2;
+        let (beta, u, w) = (draw(1 << 20), draw(1 << 20), draw(1 << 20));
+        // The reading's weights on the covectors' grain.
+        let (a, b, c) = (draw(1 << 12), draw(1 << 12), draw(1 << 12));
+        let read = |m: &ModeMaterial, beta: i64, u: i64, w: i64| -> i128 {
+            let s = side_tick(m, side, PORT, beta, u, w, 0).unwrap();
+            a as i128 * s.emit as i128 + b as i128 * s.u as i128 + c as i128 * s.w as i128
+        };
+        let s = side_tick(&mat, side, PORT, beta, u, w, 0).unwrap();
+        let (dbeta, du, dw, g) = side_return(&mat, side, PORT, u, w, s.rate, a, b, c).unwrap();
+        // The state's and the drive's covectors: a step of 2^12 on 2^(−16).
+        let step = 1i64 << 12;
+        for (name, got, plus, minus) in [
+            ("beta", dbeta, read(&mat, beta + step, u, w), read(&mat, beta - step, u, w)),
+            ("u", du, read(&mat, beta, u + step, w), read(&mat, beta, u - step, w)),
+            ("w", dw, read(&mat, beta, u, w + step), read(&mat, beta, u, w - step)),
+        ] {
+            let measured = (plus - minus) / (2 * step as i128);
+            assert!((measured - got as i128).abs() <= 2 + measured.abs() / 256, "trial {trial} {name}: measured {measured}, returned {got}");
+        }
+        // The material's covectors on 2^(−40) a real unit: a step of 2^14 on 2^(−24).
+        let mstep = 1i64 << 14;
+        for (k, name) in ["c", "k", "d", "p"].iter().enumerate() {
+            let moved = |sign: i64| { let mut m = mat; match k { 0 => m.c += sign * mstep, 1 => m.k += sign * mstep, 2 => m.d += sign * mstep, _ => m.p += sign * mstep } m };
+            // ℓ on the covectors' grain times 2^(−16): its change over 2 δ on 2^(−24) is the covector on 2^(−40).
+            let measured = ((read(&moved(1), beta, u, w) - read(&moved(-1), beta, u, w)) << 24) / (2 * mstep as i128);
+            assert!((measured - g[k]).abs() <= (1 << 25) + measured.abs() / 128, "trial {trial} material {name}: measured {measured}, returned {}", g[k]);
+        }
+    }
+}
+
+
+/// A dyadic integer as the exact rational `v 2^(−bits)`.
+fn dyadic(v: i128, bits: u32) -> crate::ratio::Rat {
+    crate::ratio::Rat::new(num_bigint::BigInt::from(v), num_bigint::BigInt::from(1) << bits as usize)
+}
+
+/// [definition; theory, November 9 18:05] **A band's tick is ring.rs's executed tick, bit for bit** ([`resonator`], Lean
+/// `HNN/Ring.ring_tick_executed_energy_balance`): a band of three modes, its capacity, stiffness and dissipation a mode and
+/// one standing pump on the in-phase axis, driven four ticks from rest by drawn waves; at every tick the field's integers
+/// read as exact rationals are `ResonatorOperands::step`'s on the faces' lattice `2^(−16)` with the exact solve: the rate,
+/// its carried remainder, the state, the emission (`output`), the stored amount before and after, the pump's, port's and
+/// dissipation's work, the chart term and its bound, the split zero, and the step closes.
+#[test]
+fn a_band_s_tick_is_ring_s_executed_tick_bit_for_bit() {
+    use crate::hnn::constitution::Lattice;
+    use crate::hnn::ring::{PumpDeclaration, PumpStep, ResonatorMaterial, ResonatorOperands, ResonatorRemainders};
+    use crate::holon::parametron::Carrier;
+    use crate::ratio::linear::ExactRatMatrix;
+    use crate::ratio::{integer, Rat};
+    use num_traits::Zero;
+    use resonator::{side_tick, ModeMaterial, PORT};
+    let mut next = mixer(0x2196);
+    let mut draw = |span: i64| (next() % (2 * span as u64 + 1)) as i64 - span;
+    for trial in 0..8 {
+        let p = (1 << 20) + draw(1 << 19);
+        let mats: Vec<ModeMaterial> = (0..3).map(|_| ModeMaterial { c: (1 << 23) + draw(1 << 22), k: (2 << 24) + draw(1 << 23), d: (1 << 20) + draw(1 << 19), p }).collect();
+        // Realified: node l's real part (the in-phase side) at 2l, its imaginary part at 2l + 1.
+        let diag = |f: &dyn Fn(&ModeMaterial) -> i64| -> ExactRatMatrix {
+            let n = 2 * mats.len();
+            ExactRatMatrix::new((0..n).map(|i| (0..n).map(|j| if i == j { dyadic(f(&mats[i / 2]) as i128, MATERIAL_BITS) } else { Rat::zero() }).collect()).collect()).unwrap()
+        };
+        let pump = PumpDeclaration::new(dyadic(p as i128, MATERIAL_BITS), Carrier::at(&Rat::zero()), PumpStep::Stand).unwrap();
+        let material = ResonatorMaterial::new(diag(&|m| m.c), diag(&|m| m.k), diag(&|m| m.d), Some(pump)).unwrap();
+        let operands = ResonatorOperands::at_cut(0, &material, &integer(1), &integer(1), None).unwrap();
+        let lattice = Lattice::new(FACE_BITS);
+        let (mut u, mut w, mut rem) = (vec![0i64; 6], vec![0i64; 6], vec![0i64; 6]);
+        let mut remainders = ResonatorRemainders::default();
+        for tick in 0..4 {
+            let beta: Vec<i64> = (0..6).map(|_| draw(1 << 18)).collect();
+            let rats = |v: &[i64]| -> Vec<Rat> { v.iter().map(|&x| dyadic(x as i128, FACE_BITS)).collect() };
+            let step = operands.step(tick, &rats(&beta), [&rats(&u), &rats(&w)], &remainders, Some(&lattice)).unwrap();
+            assert!(step.closes() && step.split.is_zero() && step.integration.is_zero(), "trial {trial} tick {tick}: ring's step closes with no split");
+            let (mut before, mut after, mut port, mut dissipation, mut chart, mut norm, mut top) = (0i128, 0i128, 0i128, 0i128, 0i128, 0i128, 0i128);
+            for i in 0..6 {
+                let s = side_tick(&mats[i / 2], i % 2, PORT, beta[i], u[i], w[i], rem[i]).unwrap();
+                assert_eq!(step.rate[i], dyadic(s.rate as i128, FACE_BITS), "trial {trial} tick {tick} coordinate {i}: the rate");
+                assert_eq!(step.output[i], dyadic(s.emit as i128, FACE_BITS), "the emission");
+                assert_eq!(step.state[0][i], dyadic(s.u as i128, FACE_BITS), "the displacement");
+                assert_eq!(step.state[1][i], dyadic(s.w as i128, FACE_BITS), "the velocity");
+                // The remainder in units of `1/M` of the grain: `rem / (M 2^16)` with `M` on `2^(−25)` read as `M_int`.
+                let carried = Rat::new(num_bigint::BigInt::from(s.rem), num_bigint::BigInt::from(s.operator) << FACE_BITS as usize);
+                assert_eq!(step.remainders().rate[i], carried, "the carried remainder");
+                (u[i], w[i], rem[i]) = (s.u, s.w, s.rem);
+                before += s.before;
+                after += s.after;
+                port += s.port;
+                dissipation += s.dissipation;
+                chart += s.chart;
+                norm += (s.rate as i128).abs();
+                top = top.max(s.operator);
+            }
+            remainders = step.remainders().clone();
+            let at = |v: i128| dyadic(v, resonator::BALANCE_BITS);
+            assert_eq!((step.before.clone(), step.after.clone()), (at(before), at(after)), "the stored amount");
+            assert_eq!((step.pump.clone(), step.port.clone(), step.dissipation.clone(), step.chart.clone()), (Rat::zero(), at(port), at(dissipation), at(chart)), "the balance's terms");
+            assert_eq!(step.chart_bound, at(norm * top), "the chart's bound");
+        }
+    }
+}
+
+/// [definition; theory, November 9 18:05] **A closed, lossless, unpumped tick conserves its storage, bit for bit with
+/// ring.rs** (Lean `HNN/Ring.ring_tick_conserves_mode_energy`: `UᵀQU = Q`): at the founding's mode (`C = ½`, `K = 2`, the
+/// quarter turn) with no port and no drive, a state whose rate lands on the grain keeps `E_Q` exactly, and both stored
+/// amounts are ring.rs's `ResonatorMaterial::energy` of the same state; a state whose rate does not land on it changes
+/// `E_Q` by its chart term alone, within the certified bound.
+#[test]
+fn a_closed_lossless_unpumped_tick_conserves_its_storage_bit_for_bit_with_ring() {
+    use crate::hnn::ring::ResonatorMaterial;
+    use crate::ratio::linear::ExactRatMatrix;
+    use crate::ratio::Rat;
+    use num_traits::Zero;
+    use resonator::{side_tick, ModeMaterial, FOUNDED};
+    let mat = ModeMaterial { c: FOUNDED[0] as i64, k: FOUNDED[1] as i64, d: 0, p: 0 };
+    // ring.rs's realified width is two (one node); its second coordinate at rest adds nothing.
+    let two = |v: i64| ExactRatMatrix::new(vec![vec![dyadic(v as i128, MATERIAL_BITS), Rat::zero()], vec![Rat::zero(), dyadic(v as i128, MATERIAL_BITS)]]).unwrap();
+    let material = ResonatorMaterial::new(two(mat.c), two(mat.k), two(0), None).unwrap();
+    let ring = |u: i64, w: i64| -> Rat { material.energy(0, &[dyadic(u as i128, FACE_BITS), Rat::zero()], &[dyadic(w as i128, FACE_BITS), Rat::zero()]).unwrap() };
+    let mut next = mixer(0xC105);
+    let (mut exact, mut charted) = (0usize, 0usize);
+    for _ in 0..256 {
+        let (u, w) = ((next() % (1 << 20)) as i64 - (1 << 19), (next() % (1 << 20)) as i64 - (1 << 19));
+        for side in 0..2 {
+            let s = side_tick(&mat, side, 0, 0, u, w, 0).unwrap();
+            assert_eq!((s.port, s.dissipation), (0, 0), "closed and lossless");
+            assert_eq!(dyadic(s.before, resonator::BALANCE_BITS), ring(u, w), "E_Q before, against ring.rs");
+            assert_eq!(dyadic(s.after, resonator::BALANCE_BITS), ring(s.u, s.w), "E_Q after, against ring.rs");
+            assert_eq!(s.after - s.before, s.chart, "the storage changes by the chart term alone");
+            assert!(s.chart.abs() <= (s.rate as i128).abs() * s.operator, "within its bound");
+            if s.rem == 0 {
+                assert_eq!(s.after, s.before, "a rate on the grain conserves E_Q exactly");
+                exact += 1;
+            } else {
+                charted += 1;
+            }
+        }
+    }
+    // The closed quarter turn's rate is `(w − 2u)/2`: on the grain exactly where `w` is even.
+    assert!(exact > 128 && charted > 128, "exact {exact}, charted {charted}");
+}
+
+/// [definition; theory, November 9 18:05] **Every band closes each tick within its bound** ([`resonator`], `Field::balance`):
+/// on the small field (one turned ring set beside a still one, and none still) and on a line-shaped one (forty sites, four
+/// heads, four ticks), each turned band's balance over the region reads `E(K) − E(0) = pump + port − dissipation + chart`
+/// with `|chart|` within the summed bound, its stored amount at rest before the first tick, and its port's work nonzero.
+#[test]
+fn each_band_closes_its_ticks_within_its_bound_on_a_small_field_and_a_line_shaped_one() {
+    let line = shaped_with(FieldDeclaration { alphabet: 5, width: 8, heads: 4, modes: 3, still: 2, contacts: 4, ticks: 4, frames: 4, reach: 64, lanes: 1, depth: 0, energy: false });
+    let classes: Vec<usize> = (0..40).map(|t| (t * 7 + t / 3) % 5).collect();
+    let open: Vec<bool> = (0..40).map(|t| t % 9 == 4).collect();
+    let long = Region { classes: &classes, unresolved: &open, faces: &[], locked: &[], echo: &[], domain: None, port: None };
+    for (field, r) in [(shaped(0), region()), (shaped(1), region()), (line, long)] {
+        let d = field.declaration;
+        let balance = field.balance(&[r]).unwrap();
+        assert_eq!(balance.len(), d.paced_heads());
+        for (band, b) in balance.iter().enumerate() {
+            eprintln!("BAND_BALANCE band={band} ticks={} work={} change={} chart={} bound={} (2^-57)", b.ticks, b.work(), b.after - b.before, b.chart, b.bound);
+            assert!(b.closes(), "band {band}: {b:?}");
+            assert_eq!(b.ticks as usize, r.classes.len() * d.ticks);
+            assert!(b.port != 0, "band {band} did work at its port");
+            assert_eq!(b.pump, 0, "a standing pump does no work");
+        }
+        // The first tick's stored amount is the bands' at rest.
+        let pass = field.pass(&r, true).unwrap();
+        assert!(pass.ticks[0].u_in.iter().chain(&pass.ticks[0].w_in).all(|&v| v == 0));
+    }
+}
+
+/// [definition; theory, November 9 18:05] **A state written before the join opens its resonators at their founding**:
+/// a learner's text with its resonators removed and its head line before v16 reads as the learner it was written from, the
+/// resonators at their founding and their moments, remainders and lengths opened.
+#[test]
+fn a_state_before_the_join_opens_its_resonators_at_their_founding() {
+    let field = Field::found(tiny_declaration(1), &keys(1 << 14)).unwrap();
+    let mut learner = FieldLearner::new(field, 12);
+    let l = learner.field.layout.clone();
+    for (i, v) in learner.first.iter_mut().enumerate().filter(|(i, _)| *i < l.res_c) {
+        *v = i as i128 - 300;
+    }
+    learner.average_section();
+    learner.open_family_rates();
+    let text = learner.to_text();
+    // The state as a v15 field wrote it: every line over the material without the resonators' entries, and each family's
+    // length without the resonators' four.
+    let families = learner.field.families_all().len();
+    let before: Vec<String> = text
+        .lines()
+        .map(|line| {
+            let words: Vec<&str> = line.split(' ').collect();
+            let numeric = words[0].parse::<i128>().is_ok();
+            let rest = if numeric { &words[..] } else { &words[1..] };
+            let head: Vec<&str> = if numeric { Vec::new() } else { vec![words[0]] };
+            if rest.len() == l.len {
+                head.into_iter().chain(rest[..l.res_c].iter().copied()).collect::<Vec<_>>().join(" ")
+            } else if words[0] == "family-lengths" && rest.len() == 3 * families + 1 {
+                head.into_iter().chain(rest[..1 + 3 * (families - 4)].iter().copied()).collect::<Vec<_>>().join(" ")
+            } else {
+                line.replace("hnn-field-v16", "hnn-field-v15")
+            }
+        })
+        .collect();
+    assert!(before.iter().any(|l| l.starts_with("hnn-field-v15 ")));
+    let read = FieldLearner::from_text(&(before.join("\n") + "\n")).unwrap();
+    assert_eq!(read.to_text(), text);
 }

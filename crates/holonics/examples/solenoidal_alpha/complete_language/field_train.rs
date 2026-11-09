@@ -733,6 +733,44 @@ pub(super) const UNSEEN_DRAW: u64 = 1 << 61;
 /// context, foil]`. A reading of completion only (§16.23): no decision of the run reads it.
 /// [retired, November 2, §16.19] The split of each into its digits and its text: a class sorted by
 /// the codec's own byte kind was the numeral matcher's partition, read beside the field's own.
+/// [measurement; theory, November 9 18:05] `FIELD_BALANCE`: each turned band's balance over the held regions `held_out` reads
+/// ([`FieldRealization::read_balance`]), summed over their ticks and sites on `2^(−57)`: the work `Σ (pump + port −
+/// dissipation)` against the stored amount's change `E_Q(K) − E_Q(0)` (the bands open at rest, so `E_Q(0) = 0`), the
+/// executed solve's chart terms (their difference) and the summed certified bound, each also in real units. Every tick was
+/// checked to close within its bound in the forward, or the read was refused.
+fn balance_read(field: &Field, codec: &FieldCodec, problems: &Problems, realization: &mut dyn FieldRealization, lap: i64) -> Result<()> {
+    let regions = held_regions(codec, problems);
+    let views: Vec<Region> = regions.iter().map(|(c, u, _)| Region { classes: c, unresolved: u, faces: &[], locked: &[], echo: &[], domain: None, port: None }).collect();
+    let mut sums: Vec<holonics::hnn::tower::field::BandBalance> = Vec::new();
+    for chunk in views.chunks(64) {
+        let read = realization.read_balance(field, chunk).map_err(|e| e.to_string())?;
+        if sums.is_empty() {
+            sums = read;
+        } else {
+            for (s, b) in sums.iter_mut().zip(&read) {
+                s.add(b).map_err(|e| e.to_string())?;
+            }
+        }
+    }
+    // A value on 2^(−57) written in decimal: its whole part and `digits` decimals, the last to the nearest (integers alone).
+    let real = |v: i128, digits: u32| -> String {
+        let bits = holonics::hnn::tower::field::BALANCE_BITS;
+        let m = v.unsigned_abs();
+        let scale = 10u128.pow(digits);
+        let frac = (m & ((1u128 << bits) - 1)) * scale;
+        let (whole, mut f) = (m >> bits, (frac + (1u128 << (bits - 1))) >> bits);
+        let whole = if f == scale { f = 0; whole + 1 } else { whole };
+        format!("{}{whole}.{f:0width$}", if v < 0 { "-" } else { "" }, width = digits as usize)
+    };
+    for (band, b) in sums.iter().enumerate() {
+        println!(
+            "FIELD_BALANCE lap={lap} band={band} ticks={} pump={} port={} dissipation={} work={} change={} before={} after={} chart={} bound={} closes={} work_real={} change_real={} chart_real={} bound_real={}",
+            b.ticks, b.pump, b.port, b.dissipation, b.work(), b.after - b.before, b.before, b.after, b.chart, b.bound, b.closes(), real(b.work(), 6), real(b.after - b.before, 6), real(b.chart, 12), real(b.bound, 12)
+        );
+    }
+    Ok(())
+}
+
 fn held_out(field: &Field, codec: &FieldCodec, problems: &Problems, realization: &mut dyn FieldRealization) -> Result<[(i64, usize); 3]> {
     let regions = held_regions(codec, problems);
     let views: Vec<Region> = regions.iter().map(|(c, u, _)| Region { classes: c, unresolved: u, faces: &[], locked: &[], echo: &[], domain: None, port: None }).collect();
@@ -1274,6 +1312,7 @@ pub(super) fn train(args: &[String], realization: &mut dyn FieldRealization) -> 
     }
     let held = held_out(&learner.field, &codec, &dev_set, realization)?;
     println!("FIELD_HELD lap=-1 {} ms={}", held_text(&held), started.elapsed().as_millis());
+    balance_read(&learner.field, &codec, &dev_set, realization, -1)?;
     held_rows_text(&learner.field, &codec, &dev_set, realization, -1)?;
     let mut joint_rows = rows_file(&out.join("JOINT.tsv"), "lap\tproblem\tanswer_sites\town_bits\tfoil_bits\tinformation_bits\tinformation_millibits_by_site\n")?;
     joint_read(&learner.field, &codec, &dev_set, seed, realization, -1, &mut joint_rows)?;
@@ -1421,6 +1460,7 @@ pub(super) fn train(args: &[String], realization: &mut dyn FieldRealization) -> 
         }
         let held = held_out(&learner.field, &codec, &dev_set, realization)?;
         println!("FIELD_HELD lap={lap} {} ms={}", held_text(&held), started.elapsed().as_millis());
+        balance_read(&learner.field, &codec, &dev_set, realization, lap as i64)?;
         held_rows_text(&learner.field, &codec, &dev_set, realization, lap as i64)?;
         joint_read(&learner.field, &codec, &dev_set, seed, realization, lap as i64, &mut joint_rows)?;
         // [retired, November 2, §16.23] The early stop on the context read's question effect: that read sees the question
@@ -4756,7 +4796,11 @@ fn held_field(learner: &FieldLearner, averaging: bool) -> Field {
 
 fn family_names(field: &Field) -> Vec<(&'static str, usize)> {
     let l = field.layout();
-    vec![("enc", l.enc), ("before", l.before), ("after", l.after), ("q", l.q), ("q_bias", l.q_bias), ("v", l.v), ("v_bias", l.v_bias), ("out", l.out), ("out_bias", l.out_bias), ("a", l.a), ("a_bias", l.a_bias), ("b", l.b), ("b_bias", l.b_bias), ("w", l.w), ("w_bias", l.w_bias), ("read", l.read), ("read_bias", l.read_bias), ("moment_before", l.moment_before), ("moment_after", l.moment_after), ("temper", l.temper), ("probe", l.probe), ("probe_bias", l.probe_bias), ("pace", l.pace), ("moment_face", l.moment_face), ("moment_face_bias", l.moment_face_bias), ("lift_bias", l.lift_bias), ("pair_c", l.pair_c), ("face_temper", l.face_temper)]
+    let mut names = vec![("enc", l.enc), ("before", l.before), ("after", l.after), ("q", l.q), ("q_bias", l.q_bias), ("v", l.v), ("v_bias", l.v_bias), ("out", l.out), ("out_bias", l.out_bias), ("a", l.a), ("a_bias", l.a_bias), ("b", l.b), ("b_bias", l.b_bias), ("w", l.w), ("w_bias", l.w_bias), ("read", l.read), ("read_bias", l.read_bias), ("moment_before", l.moment_before), ("moment_after", l.moment_after), ("temper", l.temper), ("probe", l.probe), ("probe_bias", l.probe_bias), ("pace", l.pace), ("moment_face", l.moment_face), ("moment_face_bias", l.moment_face_bias), ("lift_bias", l.lift_bias)];
+    // An energy field's pair contraction and temperature, a tick field's resonators ([`holonics::hnn::tower::field::resonator`]).
+    let tail = if field.declaration.energy { vec![("pair_c", l.pair_c), ("face_temper", l.face_temper)] } else { vec![("res_c", l.res_c), ("res_k", l.res_k), ("res_d", l.res_d), ("res_p", l.res_p)] };
+    names.extend(tail);
+    names
 }
 
 /// `ln 2` on `2^(−30)` (`⌊ln 2 · 2^30⌉`), the readings' carrier from bits to nats.

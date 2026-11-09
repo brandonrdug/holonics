@@ -16,7 +16,8 @@
 //!
 //! **The object.** A problem is one relatively complete region: its question's sites are resolved
 //! (their classes arrived), its answer's are unresolved (a held operand, the encoding's last row).
-//! Each site carries a face `x_t` on `2^(−16)` and is framed by its place. The heads come in ring
+//! Each site carries a face `x_t` on `2^(−16)` and is framed by its place, and each turned band at a site keeps its amount
+//! in a resonator ([`resonator`], theory's statement of November 9, 18:05: the tick field's faces had only accumulated). The heads come in ring
 //! sets: a **still** set's modes carry `U = 1` and read a site's content wherever it stands (the
 //! word), a **turned** set's mode `m` carries the ring phasor `U_(t,m) = e^(2πi (t mod n_m)/n_m)`,
 //! `n_m` a closure of the solenoid's dyadic or triadic tower ([`ring_periods`]: each ring reads the
@@ -36,7 +37,9 @@
 //! values     v_t += s_t, p_t += s_t at a turned mode                         linear in the moment (§15.1, §16.20)
 //! contact    z_ij = 2^(−β) Σ_m [D_m Re(conj(p̃_im) k̃_jm) − D_m² |k̃_jm|²/2] − ⌊log₂ |i − j|⌋   the head's lock, j ∈ S_i^h
 //! weights    e_ij = 2^(z_ij), each term keeping its own exponent, zero outside S_i^h   the Gibbs face, in bits
-//! current    y_i = conj(U_i) ⊙ Σ_(j∈S_i) e_ij D(|i−j|) ṽ_j / Σ_(j∈S_i) e_ij (one series, released once),   x ← x + O y + b_o
+//! current    y_i = conj(U_i) ⊙ Σ_(j∈S_i) e_ij D(|i−j|) ṽ_j / Σ_(j∈S_i) e_ij (one series, released once)
+//! bands      M ω = 2C w + β − K_t u,  u ← u + ω,  w ← 2ω − w,  s′ = β − 2ω   β = y at each turned band's port ([`resonator`])
+//! emission   x ← x⁰ + O s′ + b_o                                          the standing part with the emissions, never accumulated
 //! pair       r̂'_t = x_t / ‖x_t‖_rms,   a_t = W_a r̂'_t + b_a,   b_t = W_b r̂'_t + b_b,   x_t ← x_t + W_c (a_t · b_(s(t))) + b_c
 //!            s(t) the site's strand mate, t − 1 at an even contact and t + 1 at an odd (§16.34)   complex pairs along the strand
 //! face       z_t(a) = ⟨E(a), R r̂(x^K_t) + b_R⟩ + c_a,   p̂_t(a) = 2^(z_a) / Σ_b 2^(z_b)   at the unresolved sites; read through the encoding (§16.26)
@@ -451,18 +454,20 @@ impl FieldDeclaration {
     }
 
     fn to_text(self) -> String {
-        format!("hnn-field-v15 {} {} {} {} {} {} {} {} {} {} {} {}", self.alphabet, self.width, self.heads, self.modes, self.still, self.contacts, self.ticks, self.frames, self.reach, self.lanes, self.depth, u8::from(self.energy))
+        format!("hnn-field-v16 {} {} {} {} {} {} {} {} {} {} {} {}", self.alphabet, self.width, self.heads, self.modes, self.still, self.contacts, self.ticks, self.frames, self.reach, self.lanes, self.depth, u8::from(self.energy))
     }
 
     fn from_text(line: &str) -> Result<Self> {
         let words: Vec<&str> = line.split(' ').collect();
         // A v13 head line is a field with no depth ring (the line before the depth rings, its states the line's own), and a
         // v14 one a field whose faces are read through the readout (the line before the energy, its states the line's own).
+        // [theory, November 9 18:05] A v16 head line carries the turned bands' resonators; a v15 or earlier one is a field
+        // before the join, its material read with its resonators opened at their founding ([`Field::from_lines`]).
         let (depth_word, energy_word) = match (words.first().copied(), words.len()) {
-            (Some("hnn-field-v15"), 13) => (Some(words[11]), Some(words[12])),
+            (Some("hnn-field-v16" | "hnn-field-v15"), 13) => (Some(words[11]), Some(words[12])),
             (Some("hnn-field-v14"), 12) => (Some(words[11]), None),
             (Some("hnn-field-v13"), 11) => (None, None),
-            _ => return refuse("a field's head line that is not hnn-field-v15"),
+            _ => return refuse("a field's head line that is not hnn-field-v16"),
         };
         let energy = match energy_word {
             None | Some("0") => false,
@@ -529,6 +534,13 @@ pub struct FieldLayout {
     /// energy field's face is `z_t(a) = −(1/T) dG/de_t(a)`, one `T` for the whole field, held as `log₂ T` (one entry on the
     /// material's grain). Absent (zero long) otherwise.
     pub face_temper: usize,
+    /// [definition; theory, November 9 18:05] **The turned bands' resonator material** ([`resonator`]): each turned band's
+    /// modes' capacity `C`, stiffness `K`, dissipation `D` and standing pump `p` (`[band][mode]`, on the material's grain).
+    /// Absent (zero long) in an energy field.
+    pub res_c: usize,
+    pub res_k: usize,
+    pub res_d: usize,
+    pub res_p: usize,
     pub len: usize,
     pub families: Vec<(usize, usize, u32)>,
 }
@@ -570,8 +582,19 @@ impl FieldLayout {
         let moment_face = push(dw * m2, MATERIAL_BITS);
         let moment_face_bias = push(dw, FACE_BITS);
         let lift_bias = push(dw, FACE_BITS);
-        let (pair_c, face_temper) = if d.energy { (push(f, MATERIAL_BITS), push(1, MATERIAL_BITS)) } else { (at, at) };
-        Self { enc, before, after, q, q_bias, v, v_bias, out, out_bias, a: a_, a_bias, b, b_bias, w, w_bias, read, read_bias, moment_before, moment_after, temper, probe, probe_bias, pace, moment_face, moment_face_bias, lift_bias, pair_c, face_temper, len: at, families }
+        // [theory, November 9 18:05] A tick field's turned bands' resonators, after every family a state before the join carried
+        // (an energy field carries none: its families end at the face temperature).
+        let rl = d.resonator_len();
+        let (pair_c, face_temper, res_c, res_k, res_d, res_p) = if d.energy {
+            let (pair_c, face_temper) = (push(f, MATERIAL_BITS), push(1, MATERIAL_BITS));
+            (pair_c, face_temper, face_temper + 1, face_temper + 1, face_temper + 1, face_temper + 1)
+        } else if rl > 0 {
+            let (res_c, res_k, res_d, res_p) = (push(rl, MATERIAL_BITS), push(rl, MATERIAL_BITS), push(rl, MATERIAL_BITS), push(rl, MATERIAL_BITS));
+            (res_c, res_c, res_c, res_k, res_d, res_p)
+        } else {
+            (at, at, at, at, at, at)
+        };
+        Self { enc, before, after, q, q_bias, v, v_bias, out, out_bias, a: a_, a_bias, b, b_bias, w, w_bias, read, read_bias, moment_before, moment_after, temper, probe, probe_bias, pace, moment_face, moment_face_bias, lift_bias, pair_c, face_temper, res_c, res_k, res_d, res_p, len: at, families }
     }
 }
 
@@ -1202,13 +1225,58 @@ struct TickCell {
     /// words and values ([`Sums`], §14.10).
     crowds: Vec<Vec<Crowd>>,
     sums: Vec<Sums>,
-    /// The current `[t][2M]`, back in each site's own frame.
+    /// The current `[t][2M]`, back in each site's own frame: the wave arriving at each band's port.
     y: Vec<i64>,
+    /// [theory, November 9 18:05] The bands' tick ([`resonator`]), `[t][2M]` each: the state each turned band began the
+    /// tick from, its executed rate, and the emission every band passes on (a still head's its current).
+    u_in: Vec<i64>,
+    w_in: Vec<i64>,
+    rate: Vec<i64>,
+    emit: Vec<i64>,
     read2: Vec<i32>,
     scale2: Vec<i128>,
     a: Vec<i64>,
     b: Vec<i64>,
     c: Vec<i64>,
+}
+
+/// [definition; theory, November 9 18:05] **A level's bands over a region's ticks** ([`resonator`]): the faces' standing
+/// part (the opening, and a tower's return at its split), every turned band's state and carried remainder (`[t][2M]`, at rest
+/// at the first tick), its material, and each band's balance over the ticks.
+#[derive(Clone, Debug, Default)]
+struct Resonance {
+    base: Vec<i64>,
+    u: Vec<i64>,
+    w: Vec<i64>,
+    rem: Vec<i64>,
+    mats: Vec<ModeMaterial>,
+    balance: Vec<BandBalance>,
+}
+
+/// The bands' covectors across a region's ticks, read backward: the standing part's, summed over the ticks that read it, and
+/// each turned band's next state's (`[t][2M]`, zero past the last tick).
+#[derive(Clone, Debug, Default)]
+struct ResonanceReturn {
+    dbase: Vec<i64>,
+    du: Vec<i64>,
+    dw: Vec<i64>,
+    mats: Vec<ModeMaterial>,
+}
+
+impl Field {
+    /// The bands at rest over `x`'s sites, their standing part `x` (the opening).
+    fn resonance(&self, x: &[i64]) -> Result<Resonance> {
+        let d = &self.declaration;
+        let cells = x.len() / d.width * 2 * d.complex();
+        Ok(Resonance { base: x.to_vec(), u: vec![0; cells], w: vec![0; cells], rem: vec![0; cells], mats: self.resonator_materials()?, balance: vec![BandBalance::default(); d.paced_heads()] })
+    }
+
+    /// The bands' covectors at zero over `sites`.
+    fn resonance_return(&self, sites: usize) -> Result<ResonanceReturn> {
+        let d = &self.declaration;
+        let cells = sites * 2 * d.complex();
+        Ok(ResonanceReturn { dbase: vec![0; sites * d.width], du: vec![0; cells], dw: vec![0; cells], mats: self.resonator_materials()? })
+    }
 }
 
 /// [definition; agent-inferred, November 1] **A head's resonance classes over a region** (the
@@ -1646,6 +1714,8 @@ struct FieldPass {
     moment: Vec<i64>,
     /// A tower's forward at its split, for the reverse.
     tower: Option<scale::ScalePass>,
+    /// [theory, November 9 18:05] Each turned band's balance over the ticks and sites ([`resonator`]).
+    balance: Vec<BandBalance>,
 }
 
 /// The round trips `Σ_j p_ji^(t) p_ij^(t+1)` of each site over consecutive ticks' rows (`[h][i]`), each
@@ -1750,6 +1820,9 @@ impl Field {
                 theta[layout.temper + 2 * h + kind] = fit32((-beta as i128) << MATERIAL_BITS, "a founded temperature outgrew its 32-bit carrier")?;
             }
         }
+        // [definition; theory, November 9 18:05] The turned bands' resonators open at their founding ([`resonator::FOUNDED`]),
+        // drawn from no key, so every earlier draw stands.
+        resonator::found(&layout, declaration.resonator_len(), &mut theta);
         Ok(Self::with_theta(declaration, theta))
     }
 
@@ -2324,7 +2397,7 @@ impl Field {
     /// One tick of the constitution over the region's faces `x` (`[t][D]`), its temporaries
     /// written to `cell`.
     #[allow(clippy::too_many_arguments)]
-    fn tick(&self, x: &mut [i64], definite: &[bool], keyed: &[bool], paces: &Paces, moment: &[i64], reaches: &Reaches, window: Option<&[bool]>, cell: &mut TickCell) -> Result<()> {
+    fn tick(&self, x: &mut [i64], definite: &[bool], keyed: &[bool], paces: &Paces, moment: &[i64], reaches: &Reaches, window: Option<&[bool]>, res: &mut Resonance, cell: &mut TickCell) -> Result<()> {
         let d = &self.declaration;
         let (dw, m, n, f, heads) = (d.width, d.complex(), d.modes, d.contacts, d.heads);
         let m2 = 2 * m;
@@ -2536,11 +2609,19 @@ impl Field {
             }
             cell.sums.push(sums);
         }
+        // [definition; theory, November 9 18:05] **The bands' tick** ([`resonator`]): the current is the wave at each band's
+        // port; each turned band keeps its amount by its Cayley turn and changes it through its port, dissipation and pump,
+        // and its emission is what the site passes on. The face is its standing part with the emissions returned, never
+        // accumulated: `x = base + O s′ + b_o`.
+        cell.u_in = res.u.clone();
+        cell.w_in = res.w.clone();
+        cell.rate = vec![0i64; sites * m2];
+        cell.emit = self.bands_tick(&res.mats, &cell.y, &mut res.u, &mut res.w, &mut res.rem, &mut cell.rate, &mut res.balance)?;
         let mut o = vec![0i64; dw];
         for t in 0..sites {
-            affine(&self.theta[l.out..l.out + dw * m2], reaches.out, m2, &cell.y[t * m2..(t + 1) * m2], Some(&self.theta[l.out_bias..l.out_bias + dw]), MATERIAL_BITS, MATERIAL_BITS, &mut o)?;
-            for (xv, ov) in x[t * dw..(t + 1) * dw].iter_mut().zip(&o) {
-                *xv = fit64(*xv as i128 + *ov as i128)?;
+            affine(&self.theta[l.out..l.out + dw * m2], reaches.out, m2, &cell.emit[t * m2..(t + 1) * m2], Some(&self.theta[l.out_bias..l.out_bias + dw]), MATERIAL_BITS, MATERIAL_BITS, &mut o)?;
+            for ((xv, &bv), ov) in x[t * dw..(t + 1) * dw].iter_mut().zip(&res.base[t * dw..(t + 1) * dw]).zip(&o) {
+                *xv = fit64(bv as i128 + *ov as i128)?;
             }
         }
         // The pair contact.
@@ -2594,6 +2675,7 @@ impl Field {
         let paces = self.paces(region)?;
         let moment = self.moments_of(region, &paces)?;
         let mut x = self.open(region, &moment)?;
+        let mut res = self.resonance(&x)?;
         let definite: Vec<bool> = (0..region.classes.len()).map(|t| Self::definite(region, t)).collect();
         let keyed: Vec<bool> = (0..region.classes.len()).map(|t| !region.unresolved[t] || Self::carried(region, t).is_some()).collect();
         let mut out = FieldPass::default();
@@ -2607,12 +2689,17 @@ impl Field {
         let mut clock: Option<Box<TickClock>> = None;
         for k in 0..d.ticks {
             if let Some(s) = self.scale.as_deref().filter(|s| s.split == k) {
+                // [theory, November 9 18:05] The packets' return joins the faces' standing part as it joins the faces.
+                let before = x.clone();
                 out.tower = Some(self.scale_forward(s, &mut x, &definite, &keyed, keep)?);
+                for ((b, &after), &was) in res.base.iter_mut().zip(&x).zip(&before) {
+                    *b = fit64(*b as i128 + after as i128 - was as i128)?;
+                }
             }
             let own = clock.take();
             let (tick_paces, tick_moment) = own.as_ref().map_or((&paces, &moment), |c| (&c.paces, &c.moment));
             let mut cell = TickCell::default();
-            self.tick(&mut x, &definite, &keyed, tick_paces, tick_moment, &reaches, window.as_deref(), &mut cell)?;
+            self.tick(&mut x, &definite, &keyed, tick_paces, tick_moment, &reaches, window.as_deref(), &mut res, &mut cell)?;
             cell.clock = own;
             if blanks && k + 1 < d.ticks {
                 // [the unified-theory reading of November 6, 08:16] Only the blanks a clock reads are read: every silent place up
@@ -2636,6 +2723,7 @@ impl Field {
                 out.ticks.push(cell);
             }
         }
+        out.balance = res.balance;
         let read = (d.ticks.saturating_sub(1) * d.heads).max(1) as u128;
         out.echo = trips.iter().map(|&t| ((t + read / 2) / read) as u64).collect();
         out.paces = paces;
@@ -2918,6 +3006,21 @@ impl Field {
         Ok(self.pass(region, false)?.pairs)
     }
 
+    /// [definition; theory, November 9 18:05] **Each turned band's balance over the regions** ([`resonator`]): every
+    /// band-tick's stored amount before and after, the pump's, port's and dissipation's work and the chart term with its
+    /// bound, summed over the ticks, sites and regions, `[band]`. Every tick closed within its bound in the forward, or it
+    /// was refused.
+    pub fn balance(&self, regions: &[Region]) -> Result<Vec<BandBalance>> {
+        let reads: Vec<Vec<BandBalance>> = regions.par_iter().map(|r| self.pass(r, false).map(|p| p.balance)).collect::<Result<_>>()?;
+        let mut out = vec![BandBalance::default(); self.declaration.resonator_len() / self.declaration.modes.max(1)];
+        for read in &reads {
+            for (o, b) in out.iter_mut().zip(read) {
+                o.add(b)?;
+            }
+        }
+        Ok(out)
+    }
+
     /// [definition; agent-inferred, November 1] **A face tempered at `β`** (the pump, §4):
     /// `p(a) = 2^(β ℓ(a)) / Σ_b 2^(β ℓ(b))` from logits `ℓ` on `2^(−16)` bits, the masses
     /// `2^(β(ℓ(a) − peak))` on the exponential's `2^(−62)`; at `β = 1` it is the field's own face.
@@ -2979,7 +3082,7 @@ impl Field {
     /// shares and the currents' covectors where read). A region's reverse reads its ticks through it in reverse order; a
     /// tower of scales reads each level's ticks through it.
     #[allow(clippy::too_many_arguments)]
-    fn tick_return(&self, cell: &TickCell, dx: &mut [i64], g: &mut [i128], paces: &Paces, definite: &[bool], dm: &mut [i128], gtau: &mut [Vec<i128>], gsig: &mut [Vec<i128>], mut shares: Option<&mut [u128]>, mut currents: Option<&mut Vec<Vec<i64>>>) -> Result<()> {
+    fn tick_return(&self, cell: &TickCell, dx: &mut [i64], g: &mut [i128], paces: &Paces, definite: &[bool], dm: &mut [i128], gtau: &mut [Vec<i128>], gsig: &mut [Vec<i128>], res: &mut ResonanceReturn, mut shares: Option<&mut [u128]>, mut currents: Option<&mut Vec<Vec<i64>>>) -> Result<()> {
         let d = &self.declaration;
         let (dw, m, n, f, heads, lanes) = (d.width, d.complex(), d.modes, d.contacts, d.heads, d.lanes);
         let m2 = 2 * m;
@@ -3041,19 +3144,24 @@ impl Field {
                 dmid[t * dw + i] = fit64(dx[t * dw + i] as i128 + back[i] as i128)?;
             }
         }
-        // The current: x_mid = x_in + O y + b_o.
+        // [theory, November 9 18:05] The emissions returned: x_mid = base + O s′ + b_o, the standing part's covector summed
+        // over the ticks; then the bands' tick back to the current, the wave at their ports ([`resonator`]).
         let dms: Vec<&[i64]> = dmid.chunks_exact(dw).collect();
         for dmt in &dms {
             for (i, &v) in dmt.iter().enumerate() {
                 g[l.out_bias + i] += v as i128;
             }
         }
-        let ys: Vec<&[i64]> = cell.y.chunks_exact(m2).collect();
+        let ys: Vec<&[i64]> = cell.emit.chunks_exact(m2).collect();
         outer_sum(&mut g[l.out..l.out + dw * m2], m2, &dms, &ys)?;
         let mut dy = vec![0i64; sites * m2];
         for t in 0..sites {
             transposed(&self.theta[l.out..l.out + dw * m2], reaches.out, m2, dms[t], MATERIAL_BITS, &mut dy[t * m2..(t + 1) * m2])?;
         }
+        for (b, &v) in res.dbase.iter_mut().zip(&dmid) {
+            *b = fit64(*b as i128 + v as i128)?;
+        }
+        self.bands_return(&res.mats, &cell.u_in, &cell.w_in, &cell.rate, &mut dy, &mut res.du, &mut res.dw, g)?;
         // The weights and the contact over each site's support, head by head.
         let mut dq = vec![0i64; sites * m2];
         let mut dv = vec![0i64; sites * m2];
@@ -3370,11 +3478,10 @@ impl Field {
                 }
             }
         }
+        // The tick's input face is read only through its chart: the standing part took `x_mid`'s covector.
         for t in 0..sites {
             let back = lane_adjoint(reads[t], &cell.scale[t * lanes..(t + 1) * lanes], &dr_all[t * dw..(t + 1) * dw])?;
-            for i in 0..dw {
-                dx[t * dw + i] = fit64(dmid[t * dw + i] as i128 + back[i] as i128)?;
-            }
+            dx[t * dw..(t + 1) * dw].copy_from_slice(&back);
         }
         Ok(())
     }
@@ -3456,13 +3563,20 @@ impl Field {
             }
             outer_sum(&mut g[l.read..l.read + dw * dw], dw, &ys, &xs)?;
         }
+        let mut res = self.resonance_return(sites)?;
         for (k, cell) in pass.ticks.iter().enumerate().rev() {
             let at = if cell.clock.is_some() { k + 1 } else { 0 };
             let r = returns[at].get_or_insert_with(|| ClockReturn::new(paced, sites, m2));
-            self.tick_return(cell, &mut dx, g, pass.paces_at(cell), &definite, &mut r.dm, &mut r.gtau, &mut r.gsig, shares.as_deref_mut(), currents.as_deref_mut())?;
+            self.tick_return(cell, &mut dx, g, pass.paces_at(cell), &definite, &mut r.dm, &mut r.gtau, &mut r.gsig, &mut res, shares.as_deref_mut(), currents.as_deref_mut())?;
             if let Some(s) = self.scale.as_deref().filter(|s| s.split == k) {
                 let sp = pass.tower.as_ref().ok_or(TowerError::Refused("a tower's reverse reads a forward that held its scale"))?;
-                self.scale_return(s, sp, &mut dx, g)?;
+                // [theory, November 9 18:05] The prolongation fed the faces and their standing part: its output's covector
+                // is both, and the faces before it take their own through the identity.
+                let mut both: Vec<i64> = dx.iter().zip(&res.dbase).map(|(&a, &b)| fit64(a as i128 + b as i128)).collect::<Result<_>>()?;
+                self.scale_return(s, sp, &mut both, g)?;
+                for ((slot, &v), &b) in dx.iter_mut().zip(&both).zip(&res.dbase) {
+                    *slot = fit64(v as i128 - b as i128)?;
+                }
             }
             // [§16.44] A tick's own clock was read off the state this tick began from: its moments and rates return now,
             // and each blank's clock returns through its face into that state's covector.
@@ -3471,6 +3585,10 @@ impl Field {
                     self.clock_return(region, &c.paces, &c.blank, Some((&c.reads, &mut dx)), &mut r, g)?;
                 }
             }
+        }
+        // [theory, November 9 18:05] The opening is the faces' standing part, read by every tick.
+        for (slot, &b) in dx.iter_mut().zip(&res.dbase) {
+            *slot = fit64(*slot as i128 + b as i128)?;
         }
         // The moment's chart into the face (§16.22): `δC += Σ_t δx⁰_t s_tᵀ`, `δb += Σ_t δx⁰_t`, and the moments'
         // covector `δs_t += Cᵀ δx⁰_t`, joined to the values' and the probes' before the strands' return.
@@ -4255,9 +4373,26 @@ impl Field {
 
     /// A field read from its text's lines ([`Field::to_text`]), the lines after it left unread.
     pub fn from_lines<'a>(lines: &mut std::iter::Peekable<impl Iterator<Item = &'a str>>) -> Result<Self> {
-        let d = FieldDeclaration::from_text(lines.next().unwrap_or(""))?;
-        let theta = read_numbers::<i32>(lines.next())?;
-        if theta.len() != FieldLayout::new(&d).len {
+        Self::from_lines_opened(lines).map(|(field, _)| field)
+    }
+
+    /// [`Field::from_lines`], with the places in the material ([`Field::material_len`]) where a state written before the
+    /// join (a head line before v16) had its turned bands' resonators opened at their founding, and how many entries each:
+    /// the stored amount opens at rest and the constitution's resonators at their founding, every learned family as it was
+    /// saved ([`FieldLearner::from_text`] opens the learner's lines there alike).
+    pub fn from_lines_opened<'a>(lines: &mut std::iter::Peekable<impl Iterator<Item = &'a str>>) -> Result<(Self, Vec<(usize, usize)>)> {
+        let head = lines.next().unwrap_or("");
+        let d = FieldDeclaration::from_text(head)?;
+        let mut theta = read_numbers::<i32>(lines.next())?;
+        let layout = FieldLayout::new(&d);
+        let joined = head.starts_with("hnn-field-v16 ");
+        let mut opened = Vec::new();
+        if !joined && d.resonator_len() > 0 && theta.len() == layout.res_c {
+            opened.push((theta.len(), layout.len - theta.len()));
+            theta.resize(layout.len, 0);
+            resonator::found(&layout, d.resonator_len(), &mut theta);
+        }
+        if theta.len() != layout.len {
             return refuse("a field's material that is not its declaration's length");
         }
         let mut field = Self::with_theta(d, theta);
@@ -4271,7 +4406,9 @@ impl Field {
             lines.next();
             let words: Vec<usize> = head.split(' ').skip(1).map(|w| w.parse::<usize>().map_err(|_| TowerError::Refused("a scale's line that is not two counts"))).collect::<Result<_>>()?;
             let [period, split] = words[..] else { return refuse("a scale's line that is not two counts") };
-            let coarse = Self::from_lines(lines)?;
+            let (coarse, coarse_opened) = Self::from_lines_opened(lines)?;
+            let base = field.theta.len();
+            opened.extend(coarse_opened.into_iter().map(|(at, len)| (base + at, len)));
             let glue = read_numbers::<i32>(lines.next())?;
             let (.., len) = scale::glue_len(period, field.declaration.width, coarse.declaration.width);
             if glue.len() != len || split == 0 || split >= field.declaration.ticks {
@@ -4279,7 +4416,7 @@ impl Field {
             }
             field.scale = Some(Box::new(Scale { period, split, coarse, glue }));
         }
-        Ok(field)
+        Ok((field, opened))
     }
 }
 
@@ -4473,6 +4610,11 @@ impl Field {
             (ol.q_bias, layout.q_bias, 2 * m),
             (ol.v_bias, layout.v_bias, 2 * m),
             (ol.probe_bias, layout.probe_bias, 2 * m),
+            // [theory, November 9 18:05] The bands' resonators: a band is a head, kept.
+            (ol.res_c, layout.res_c, old.resonator_len()),
+            (ol.res_k, layout.res_k, old.resonator_len()),
+            (ol.res_d, layout.res_d, old.resonator_len()),
+            (ol.res_p, layout.res_p, old.resonator_len()),
         ] {
             for i in 0..len {
                 new[new_at + i] = self.theta[old_at + i];
@@ -4558,6 +4700,10 @@ impl Field {
             (ol.moment_after, layout.moment_after, ol.temper - ol.moment_after),
             (ol.temper, layout.temper, 2 * old.heads),
             (ol.pace, layout.pace, ol.moment_face - ol.pace),
+            (ol.res_c, layout.res_c, old.resonator_len()),
+            (ol.res_k, layout.res_k, old.resonator_len()),
+            (ol.res_d, layout.res_d, old.resonator_len()),
+            (ol.res_p, layout.res_p, old.resonator_len()),
         ] {
             place(o, n, 1, len, len);
         }
@@ -4593,6 +4739,29 @@ impl Field {
     }
 }
 
+/// [theory, November 9 18:05] A line over the material with entries opened at each `(at, len)` of `opened` (ascending, the
+/// places in the line as it is read after them), each opened entry `fill(i)` at its place `i` in the opened line.
+fn open_material<T: Copy>(v: Vec<T>, opened: &[(usize, usize)], fill: impl Fn(usize) -> T) -> Vec<T> {
+    if opened.is_empty() {
+        return v;
+    }
+    let mut out = Vec::with_capacity(v.len() + opened.iter().map(|&(_, n)| n).sum::<usize>());
+    let mut from = v.into_iter();
+    for &(at, len) in opened {
+        while out.len() < at {
+            match from.next() {
+                Some(x) => out.push(x),
+                None => return out,
+            }
+        }
+        for i in at..at + len {
+            out.push(fill(i));
+        }
+    }
+    out.extend(from);
+    out
+}
+
 fn read_numbers<T: std::str::FromStr>(line: Option<&str>) -> Result<Vec<T>> {
     let line = line.ok_or(TowerError::Refused("a field's text ended before its material"))?;
     if line.is_empty() {
@@ -4625,6 +4794,11 @@ impl Field {
 /// ([`HostField`]). The card's realization is one such; a realization that cannot read a region
 /// refuses, never substitutes.
 pub trait FieldRealization {
+    /// [theory, November 9 18:05] Each turned band's balance over the regions ([`Field::balance`]), read on the host where a
+    /// realization reads none of its own.
+    fn read_balance(&mut self, field: &Field, regions: &[Region]) -> Result<Vec<BandBalance>> {
+        field.balance(regions)
+    }
     fn read_and_return(&mut self, field: &Field, regions: &[Region]) -> Result<(Vec<Vec<Option<TowerFace>>>, Vec<i128>)>;
     fn read_faces(&mut self, field: &Field, regions: &[Region]) -> Result<Vec<Vec<Option<TowerFace>>>>;
     /// Each unresolved site's readout logits on `2^(−16)` bits ([`Field::logits`]), the release's read.
@@ -4818,6 +4992,9 @@ impl<'a> LanesField<'a> {
 }
 
 impl FieldRealization for LanesField<'_> {
+    fn read_balance(&mut self, field: &Field, regions: &[Region]) -> Result<Vec<BandBalance>> {
+        self.card.read_balance(field, regions)
+    }
     fn read_and_return(&mut self, field: &Field, regions: &[Region]) -> Result<(Vec<Vec<Option<TowerFace>>>, Vec<i128>)> {
         self.card.read_and_return(field, regions)
     }
@@ -4989,6 +5166,7 @@ pub fn line_point(field: &Field, direction: &[i128], eta: u32) -> Result<(Field,
             *slot = fit32(*slot as i128 - d, "a line's point outgrew its 32-bit carrier")?;
         }
     }
+    resonator::certified_step(field, &mut point);
     Ok((point, moved))
 }
 
@@ -5846,6 +6024,11 @@ fn stepped(base: &Field, step: &[i128], halvings: u32) -> Result<(Field, bool)> 
             moved = true;
             *slot = fit32(*slot as i128 - s, "a deposited parameter outgrew its 32-bit carrier")?;
         }
+    }
+    // [theory, November 9 18:05] A turned band's resonator stays inside its certificate ([`resonator::certified_step`]).
+    resonator::certified_step(base, &mut candidate);
+    if let Some((s, c)) = base.scale.as_deref().zip(candidate.scale.as_deref_mut()) {
+        resonator::certified_step(&s.coarse, &mut c.coarse);
     }
     Ok((candidate, moved))
 }
@@ -7363,9 +7546,13 @@ impl FieldLearner {
         let drawn = head[2].parse::<usize>().map_err(|_| TowerError::Refused("a learner's drawn keys that are not a count"))?;
         let laps = head[3].parse::<u64>().map_err(|_| TowerError::Refused("a learner's laps that are not a count"))?;
         let mut lines = lines.peekable();
-        let field = Field::from_lines(&mut lines)?;
-        let first = read_numbers::<i128>(lines.next())?;
-        let second = read_numbers::<i128>(lines.next())?;
+        let (field, opened) = Field::from_lines_opened(&mut lines)?;
+        // [theory, November 9 18:05] A state written before the join opens its resonators at their founding: each line over
+        // the material gains their entries where the field opened them (moments, remainders and steps at zero, the average
+        // at the founding, each family's length at the learner's rate).
+        let open = |v: Vec<i128>| -> Vec<i128> { open_material(v, &opened, |_| 0) };
+        let first = open(read_numbers::<i128>(lines.next())?);
+        let second = open(read_numbers::<i128>(lines.next())?);
         if first.len() != field.material_len() || second.len() != field.material_len() {
             return refuse("a learner's moments that are not its field's length");
         }
@@ -7373,7 +7560,7 @@ impl FieldLearner {
             "-" => None,
             h => {
                 let halvings = h.parse::<u32>().map_err(|_| TowerError::Refused("a learner's held halvings that are not a count"))?;
-                let step = read_numbers::<i128>(lines.next())?;
+                let step = open(read_numbers::<i128>(lines.next())?);
                 if step.len() != field.material_len() {
                     return refuse("a learner's held step that is not its field's length");
                 }
@@ -7389,9 +7576,26 @@ impl FieldLearner {
         // before the length law priced the carried step has none and kept them on the codes' 2^(−20), lifted here to the
         // price's grain so the averages continue (the transfer and the price lift alike, so their ratio is the one the state
         // read).
+        // A family opened with the resonators reads its length at the learner's rate, its averages at zero.
+        let opened_families: Vec<(usize, usize)> = {
+            let all = field.families_all();
+            let mut at = Vec::new();
+            for &(start, len) in &opened {
+                let k = all.iter().position(|&(s, _, _)| s == start).ok_or(TowerError::Refused("an opened resonator that is no family's start"))?;
+                let count = all[k..].iter().take_while(|&&(s, _, _)| s < start + len).count();
+                at.push((3 * k, 3 * count));
+            }
+            at
+        };
         let (family_rates, family_transfer, family_price) = match lengths_line.and_then(|l| l.strip_prefix("family-lengths ")) {
             Some(rest) => {
                 let v = read_numbers::<i128>(Some(rest))?;
+                let v = if opened_families.is_empty() { v } else {
+                    let skip = usize::from(v.len() % 3 == 1);
+                    let rate = (rate_bits as i128) << MATERIAL_BITS;
+                    let shifted: Vec<(usize, usize)> = opened_families.iter().map(|&(k, n)| (k + skip, n)).collect();
+                    open_material(v, &shifted, |i| if (i - skip) % 3 == 0 { rate } else { 0 })
+                };
                 let (bits, v) = match v.len() {
                     n if n == 3 * families => (20, &v[..]),
                     n if n == 3 * families + 1 => (v[0], &v[1..]),
@@ -7413,8 +7617,10 @@ impl FieldLearner {
         };
         let average = match average_line.and_then(|l| l.strip_prefix("average ")) {
             Some(rest) => {
-                let v = read_numbers::<i64>(Some(rest))?;
-                if v.len() != field.theta.len() {
+                let theta_len = field.theta.len();
+                let fine: Vec<(usize, usize)> = opened.iter().copied().filter(|&(at, _)| at < theta_len).collect();
+                let v = open_material(read_numbers::<i64>(Some(rest))?, &fine, |i| (field.theta[i] as i64) << Self::AVERAGE_RATE);
+                if v.len() != theta_len {
                     return refuse("a learner's averaged constitution that is not its field's length");
                 }
                 Some(v)
@@ -7428,7 +7634,7 @@ impl FieldLearner {
         // [definition; theory, November 9 05:00] A state without a `carried` line opens its remainders at zero.
         let carried = match carried_line.and_then(|l| l.strip_prefix("carried ")) {
             Some(rest) => {
-                let v = read_numbers::<i64>(Some(rest))?;
+                let v = open_material(read_numbers::<i64>(Some(rest))?, &opened, |_| 0);
                 if v.len() != field.material_len() {
                     return refuse("a learner's carried remainders that are not its material's length");
                 }
@@ -7465,8 +7671,9 @@ impl FieldLearner {
                 let (moved, beside) = line.split_once(" | ").map_or((line, None), |(m, c)| (m, Some(c)));
                 let mut parts = moved.splitn(2, ' ');
                 let halvings = parts.next().unwrap_or("").parse::<u32>().map_err(|_| TowerError::Refused("a learner's last halvings that are not a count"))?;
-                let step = read_numbers::<i128>(parts.next())?;
+                let step = open(read_numbers::<i128>(parts.next())?);
                 let formed = beside.map_or(Ok(Vec::new()), |c| read_numbers::<i128>(Some(c)))?;
+                let formed = if formed.is_empty() { formed } else { open(formed) };
                 if step.len() != field.material_len() || !(formed.is_empty() || formed.len() == step.len()) {
                     return refuse("a learner's last step that is not its material's length");
                 }
@@ -7490,8 +7697,10 @@ impl FieldLearner {
 
 mod energy;
 pub mod moment;
+pub mod resonator;
 mod scale;
 pub use energy::{BaseHold, EnergyHeldClasses, EnergyLead, EnergyOpeningWords, EnergyPairKinds, EnergyRead, EnergyRest, HeldSite, RestEnd, RestMode, RestTick, RestTry, EnergySquare, EnergyTangentRead, SquareCorners, ENERGY_BITS, FIRST_HALVINGS, STEP_CARRIER_HALVINGS};
+pub use resonator::{BandBalance, ModeMaterial, BALANCE_BITS};
 pub use scale::Scale;
 
 #[cfg(test)]
