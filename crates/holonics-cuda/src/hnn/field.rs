@@ -239,6 +239,17 @@ struct Words {
     // [the unified-theory reading of November 6, 10:31] Past the last arrival a silent place runs at the bare rate (the host's
     // `Field::bare_stretch`).
     bare_stretch: u64,
+    // [definition; theory, November 9] The band-edge class map (`FieldWords`' tail, field for field): set for an energy field;
+    // each source's classes and their number, each site's seams as a source and a receiver, each class's own definite count,
+    // and the opening's key and probe bands.
+    banded: u64,
+    scls: u64,
+    sn: u64,
+    kset: u64,
+    pset: u64,
+    ocnt: u64,
+    kband: u64,
+    pband: u64,
 }
 
 /// The moments' covector returned to the strands ([`CardField::moment_strands_back`]): each mode's 64-bit covector, the
@@ -386,6 +397,8 @@ fn set_clock(w: &mut Words, clock: Option<&CardClock>, base: [u64; 6]) {
 }
 
 fn set_tick(w: &mut Words, tick: &Tick, returning: bool) {
+    // The tick field's class map is the sharp one (`ClassLists::of`): its lists hold one place a site.
+    w.banded = 0;
     w.qkv = tick.qkv.device_ptr();
     w.qf = tick.qf.device_ptr();
     w.qf32 = tick.qf32.device_ptr();
@@ -1289,6 +1302,9 @@ impl<'c> CardField<'c> {
             per_blank: u64::from(field.per_blank_clock),
             depth: d.depth as u64,
             bare_stretch: u64::from(field.bare_stretch),
+            // An energy field's class map is the band-edge law (the host's `energy_classes` and `energy_gates`); the tick
+            // field keeps the sharp map.
+            banded: u64::from(d.energy),
             ..Words::default()
         };
         // The exponential's resident face, read once by its own loop on the card (a tower's packets read the fine field's).

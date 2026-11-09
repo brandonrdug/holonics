@@ -1226,18 +1226,28 @@ struct TickCell {
 /// bipartite rule, under which an open answer site met the question only through the class of the
 /// unresolved row or of a near-flat mixture: on GSM8K the class of the space.)
 ///
-/// [measurement, November 1] **The address is sharp and a class member is heard whole** (§15.2's
-/// memberships were built, measured and retired): a mode's membership split across its cone within a
-/// band `ε` of it, as amplitudes whose squares are a partition of unity, with the far weight their
-/// overlap, kept the code continuous across every seam, and its covector matched the code's difference
-/// across the far support; but on the learned fixtures (one row a head) it coded the cue's successor
-/// at 3.307, 2.935, 3.224 and 0.599 bits and the recall at 2.461, 1.679, 0.862 and under its bar at
-/// bands `2^(−3)`, `2^(−5)`, `2^(−8)` and `2^(−12)`, where the sharp address passes both bars; and
-/// §15.2's `½(1 ± λ)` everywhere would give every site a share of the all-bridge class (the bridge
-/// borders both plates), so every far row would be dense. §14.2's least hold had coded the cue at 2.12
-/// bits. A seam is crossed at a jump; the held step's certificate reads the code exactly, so a step
-/// across one is certified or refused on what it does. (The cue and recall fixtures these reads used are
-/// retired as copy-shaped acceptances, §16.19; the reads stand as history.)
+/// [measurement, November 1] **The address was sharp** (§15.2's memberships were built, measured and retired; the
+/// reads stand as history): a mode's membership split across its cone within a band `ε` of it, as amplitudes whose
+/// squares are a partition of unity, with the far weight their overlap, kept the code continuous across every seam; but
+/// on the learned fixtures (one row a head) it coded the cue's successor at 3.307, 2.935, 3.224 and 0.599 bits and the
+/// recall at 2.461, 1.679, 0.862 and under its bar at bands `2^(−3)`, `2^(−5)`, `2^(−8)` and `2^(−12)`, where the sharp
+/// address passed both bars; and §15.2's `½(1 ± λ)` everywhere would give every site a share of the all-bridge class
+/// (the bridge borders both plates), so every far row would be dense. (The cue and recall fixtures are retired as
+/// copy-shaped acceptances, §16.19.)
+///
+/// [definition; theory, November 9 08:13, 14:17 and 14:26] **An energy field's class map is the band-edge law**
+/// ([`ClassLists::banded`], [`mode_band`], [`pair_gate`]). Measured on the main line (sections 239 → 249): the sharp class
+/// redraws scrambled each held place's code by about 0.47 nats RMS, and 91 % of the twin's moved words sat inside the
+/// receiver's band half-width `½ arcsin ε` (median `|Δφ|` 0.016 rad): a word near its cone flipped its class under a tiny
+/// move and its lock support jumped. Per mode where the class is read, `λ = |re² − im²|/(re² + im²)` and `φ = λ/ε`;
+/// inside the band (`λ < ε`) a word's own class weighs 1 and the class across its cone `1 − φ`, outside it the own class
+/// weighs 1 and the other 0, for sources (key words) as for receivers (probe words). A pair's gate is the largest
+/// product of their weights over the classes they share, and it scales the term's mass `μ`, never its exponent. At the
+/// cone both sheets weigh 1, at the band's edge the across weight is 0, and the weight is affine in `λ` between (the
+/// fewest terms that join them). A same-side pair keeps gate 1, so nothing fades; a row stays within `2^c` classes, `c`
+/// the near-cone modes; the covector crosses a seam inside the band, so learning can recruit a far source. Unlike §15.2
+/// the own sheet is never shared out, so the sharp rows stand bit for bit wherever no word is near its cone. The tick
+/// field ([`Field::pass`]) keeps the sharp map ([`ClassLists::of`]): the law was decided for the energy field's lock rows.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ClassLists {
     /// Each site's class as a source, read from its key word: the class whose run lists it.
@@ -1252,6 +1262,16 @@ pub struct ClassLists {
     pub members: Vec<u32>,
     /// Each receiver's other probed classes (§15.2's multi-probe, [`probes`]), empty where none.
     pub probes: Vec<Vec<u32>>,
+    /// [definition; theory, November 9] Each source's other classes under the band-edge law: the classes across its key
+    /// word's cones within the band ([`probes`] of its key word), in whose runs it is listed beside its own; empty where
+    /// none, and everywhere under the sharp map ([`ClassLists::of`]).
+    pub sources: Vec<Vec<u32>>,
+    /// Whether the lists are the band-edge law's ([`ClassLists::banded`]): a source is listed in its own run and in its
+    /// other classes' runs, and a receiver reads each of its sources once.
+    pub banded: bool,
+    /// Each class's definite sources counted by their own class alone (a still head's class falloff reads it); empty
+    /// under the sharp map, whose definite runs are these counts.
+    pub own: Vec<u32>,
 }
 
 impl ClassLists {
@@ -1274,7 +1294,61 @@ impl ClassLists {
         let probes = vec![Vec::new(); class.len()];
         let probe_class = class.clone();
         let keyed = vec![true; class.len()];
-        Self { class, probe_class, definite, keyed, off, members, probes }
+        let sources = vec![Vec::new(); class.len()];
+        Self { class, probe_class, definite, keyed, off, members, probes, sources, banded: false, own: Vec::new() }
+    }
+
+    /// [definition; theory, November 9 08:13 and 14:17] **The lists under the band-edge law**: each site listed in the
+    /// run of its own class `class` and of each of its other classes `sources` (the classes across its key word's cones
+    /// within the band), each run's definite sites first, then the rest, each in ascending place, by one stable counting
+    /// sort over the memberships (a site's own first); `own` counts each class's definite sites by their own class.
+    pub fn banded(class: Vec<u32>, sources: Vec<Vec<u32>>, definite: Vec<bool>, buckets: usize) -> Self {
+        let memberships = |t: usize| std::iter::once(class[t]).chain(sources[t].iter().copied());
+        let mut off = vec![0u32; 2 * buckets + 1];
+        let mut own = vec![0u32; buckets];
+        for t in 0..class.len() {
+            for c in memberships(t) {
+                off[2 * c as usize + usize::from(!definite[t]) + 1] += 1;
+            }
+            if definite[t] {
+                own[class[t] as usize] += 1;
+            }
+        }
+        for k in 0..2 * buckets {
+            off[k + 1] += off[k];
+        }
+        let mut filled = off.clone();
+        let mut members = vec![0u32; off[2 * buckets] as usize];
+        for t in 0..class.len() {
+            for c in memberships(t) {
+                let key = 2 * c as usize + usize::from(!definite[t]);
+                members[filled[key] as usize] = t as u32;
+                filled[key] += 1;
+            }
+        }
+        let probes = vec![Vec::new(); class.len()];
+        let probe_class = class.clone();
+        let keyed = vec![true; class.len()];
+        Self { class, probe_class, definite, keyed, off, members, probes, sources, banded: true, own }
+    }
+
+    /// Whether source `j` is a member of class `c`: its own, or under the band-edge law one across its cones.
+    pub fn member(&self, j: usize, c: u32) -> bool {
+        self.class[j] == c || self.sources[j].contains(&c)
+    }
+
+    /// Class `c`'s definite sources counted by their own class alone (a still head's class falloff, §16.38).
+    pub fn own_count(&self, c: usize) -> usize {
+        if self.banded {
+            self.own[c] as usize
+        } else {
+            (self.off[2 * c + 1] - self.off[2 * c]) as usize
+        }
+    }
+
+    /// Receiver `i`'s classes in its row's order: its probe's own class, then those across its seams.
+    fn receiver_classes(&self, i: usize) -> impl Iterator<Item = u32> + '_ {
+        std::iter::once(self.probe_class[i]).chain(self.probes.get(i).into_iter().flatten().copied())
     }
 
     /// The lists with each site's key (§16.20): the sources a near field holds.
@@ -1292,15 +1366,22 @@ impl ClassLists {
 
     /// [definition; agent-inferred, November 1] **Site `i`'s support** (§2.5, §14.1, §15.9, §16.20): its near
     /// field's keyed sites (`0 < |i − j| < NEAR`, nearest first, before then after) and, past it, the definite sites
-    /// it hears sharply, each site once: a definite receiver the definite members of its probe's class
+    /// it hears through their classes, each site once: a definite receiver the definite members of its probe's class
     /// and of the classes it probes across its seams, an open receiver (not definite) every definite site. The
-    /// support is directional: only definite sources are heard far.
+    /// support is directional: only definite sources are heard far. [definition; theory, November 9] Under the
+    /// band-edge law a source is a member of the classes across its cones within the band too, and a receiver reads it in
+    /// the run of the first of its own classes they share, each site once; the pair's gate ([`pair_gate`]) is its row's.
     pub fn support(&self, i: usize) -> impl Iterator<Item = usize> + '_ {
         let sites = self.class.len();
         let near = (1..NEAR).flat_map(move |d| [i.checked_sub(d), Some(i + d).filter(|&j| j < sites)]).flatten().filter(move |&j| self.keyed[j]);
         let open = !self.definite[i];
-        let runs = std::iter::once(self.probe_class[i]).chain(self.probes.get(i).into_iter().flatten().copied()).filter(move |_| !open);
-        let far = runs.flat_map(move |c| self.members[self.off[2 * c as usize] as usize..self.off[2 * c as usize + 1] as usize].iter().map(|&j| j as usize).filter(move |&j| j.abs_diff(i) >= NEAR));
+        let runs = self.receiver_classes(i).enumerate().filter(move |_| !open);
+        let far = runs.flat_map(move |(q, c)| {
+            self.members[self.off[2 * c as usize] as usize..self.off[2 * c as usize + 1] as usize]
+                .iter()
+                .map(|&j| j as usize)
+                .filter(move |&j| j.abs_diff(i) >= NEAR && !(self.banded && self.receiver_classes(i).take(q).any(|c0| self.member(j, c0))))
+        });
         let listened = (0..sites).filter(move |&j| open && self.definite[j] && j.abs_diff(i) >= NEAR);
         near.chain(far).chain(listened)
     }
@@ -1311,30 +1392,26 @@ impl ClassLists {
     }
 }
 
-/// [definition; agent-inferred, November 1] **A receiver's probes across its seams** (§15.2's
-/// multi-probe): for each address mode whose word lies within the band `ε = 2^(−k)` of its light cone,
-/// `|re² − im²| 2^k < re² + im²` exactly, the shell across that cone (a plate's is the bridge, the
-/// bridge's the plate on its in-phase side), and the classes every combination of those crossings
-/// reaches, the receiver's own excluded. Sources stay in their own class alone and enter a probed
-/// run at their full score: nothing is weighted by membership, the lock decides. Why (measured
-/// November 1): with the sharp address the cue fixture's held successor codes 0.177 bits, 80 % of it in
-/// 5 of its 64 problems, where the successor's earlier site shared the reader's class in at most one
-/// of its four head and tick rows and was heard only blurred through its octave's crowd; with the
-/// probes it codes 0.022 bits, and over six further foundings 0.026 to 0.060 bits (0.021 to 0.212
-/// without), every one inside the fixture's bar of 0.0625. (That fixture is retired, a far-copy recall met
-/// only through the founding's equal-word concentration; under the honest founding it coded 3.312 bits at
-/// 600 sections, §16.19.)
+/// [definition; agent-inferred, November 1] **A word's classes across its seams** (§15.2's multi-probe): for each
+/// address mode whose word lies within the band `ε = 2^(−k)` of its light cone, `|re² − im²| 2^k < re² + im²`, the shell
+/// across that cone (a plate's is the bridge, the bridge's the plate on its in-phase side), and the classes every
+/// combination of those crossings reaches, the word's own excluded; a zero mode has no phase and keeps its own class
+/// alone. A receiver probes these classes with its probe word; [definition; theory, November 9 08:13, 14:17 and 14:26,
+/// superseding November 1's "sources stay in their own class alone and enter a probed run at their full score: nothing
+/// is weighted by membership"] under the band-edge law a source is a member of the classes across its key word's seams
+/// too, and each crossing weighs `1 − φ` ([`mode_band`]), the pair's gate the largest product over the classes it shares
+/// ([`pair_gate`]): the across run is no longer switched on at full weight inside the band, which jumped at the band's
+/// edge. Why the probes (measured November 1): with the sharp address the cue fixture's held successor coded 0.177 bits,
+/// 80 % of it in 5 of its 64 problems, where the successor's earlier site shared the reader's class in at most one of its
+/// four head and tick rows; with the probes it coded 0.022 bits. (That fixture is retired, §16.19.)
 pub fn probes(modes: impl Iterator<Item = (i64, i64)>, band: u32) -> Vec<u32> {
     let mut out = vec![0u32];
     let mut own = 0u32;
     for (l, (re, im)) in modes.enumerate() {
         let place = 3u32.pow(l as u32);
-        let s = shell(re, im);
-        own += place * s;
-        let (rr, ii) = (re as i128 * re as i128, im as i128 * im as i128);
-        let near_cone = rr + ii > 0 && ((rr - ii).abs() << band) < rr + ii;
-        let across = if s != 1 { 1 } else if re >= 0 { 2 } else { 0 };
-        out = out.iter().flat_map(|&c| std::iter::once(c + place * s).chain(near_cone.then_some(c + place * across))).collect();
+        let b = mode_band(re, im, band);
+        own += place * b.shell;
+        out = out.iter().flat_map(|&c| std::iter::once(c + place * b.shell).chain(b.near.then_some(c + place * b.across))).collect();
     }
     out.retain(|&c| c != own);
     out
@@ -1360,6 +1437,95 @@ pub fn shell(re: i64, im: i64) -> u32 {
     } else {
         1
     }
+}
+
+/// The band weight's slope grain, `∂(1 − φ)/∂θ` on `2^(−30)` per radian ([`ModeBand::slope`]).
+pub const SLOPE_BITS: u32 = MOVE_BITS;
+
+/// [definition; theory, November 9 08:13, 14:17 and 14:26] **A mode's place against its cone** under the band-edge law
+/// ([`mode_band`]): its shell digit and the digit across its cone, whether it lies within the band, the across class's
+/// weight `1 − φ` on the multiplier's grain `2^(−62)` ([`WEIGHT_BITS`]; zero outside the band) and that weight's slope in
+/// the mode's phase on `2^(−30)` ([`SLOPE_BITS`]; zero outside the band and on the cone).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ModeBand {
+    pub shell: u32,
+    pub across: u32,
+    pub near: bool,
+    pub weight: u64,
+    pub slope: i64,
+}
+
+/// A ratio `n/d` of magnitudes (`0 ≤ n ≤ d`, `d > 0`, each below `2^128`) on `2^(−bits)`, `bits ≤ 62`, read from the
+/// denominator's leading 63 bits: both shifted by the same `s = max(0, len(d) − 63)` places, then the nearest quotient.
+/// The card reads the same integers (`band_ratio` in `kernels/field.cu`).
+fn band_ratio(n: u128, d: u128, bits: u32) -> u64 {
+    let s = (128 - d.leading_zeros()).saturating_sub(63);
+    let (n, d) = (n >> s, d >> s);
+    (((n << bits) + d / 2) / d) as u64
+}
+
+/// [definition; theory, November 9 08:13, 14:17 and 14:26] **A mode's band** at the band `ε = 2^(−k)`: with power
+/// `P = re² + im²` and `D = |re² − im²|`, the mode is within the band where `2^k D < P` (`D ≤ ⌊(P − 1)/2^k⌋`), its across
+/// class weighing `1 − φ = (P − 2^k D)/P` ([`band_ratio`] on `2^(−62)`); at the cone (`D = 0`) both sheets weigh 1, at the
+/// band's edge the across weight is 0. With `θ` the mode's phase, `1 − φ = 1 − 2^k |cos 2θ|`, so its slope is
+/// `2^(k+1) sgn(re² − im²) sin 2θ`, `sin 2θ = 2 re im/P` read on `2^(−30)` from the power's leading 63 bits as the weight is
+/// (each shifted by the same places, arithmetically for the signed product). A zero mode has no phase: it keeps its own
+/// class alone. The weight depends on the mode's phase alone, so its slope in the word grows as `1/|w|`.
+pub fn mode_band(re: i64, im: i64, band: u32) -> ModeBand {
+    let s = shell(re, im);
+    let across = if s != 1 {
+        1
+    } else if re >= 0 {
+        2
+    } else {
+        0
+    };
+    let (rr, ii) = ((re as i128).unsigned_abs().pow(2), (im as i128).unsigned_abs().pow(2));
+    let power = rr + ii;
+    let gap = rr.abs_diff(ii);
+    let near = power > 0 && gap <= (power - 1) >> band;
+    if !near {
+        return ModeBand { shell: s, across, near: false, weight: 0, slope: 0 };
+    }
+    let weight = band_ratio(power - (gap << band), power, WEIGHT_BITS);
+    let shift = (128 - power.leading_zeros()).saturating_sub(63);
+    let sine = div_nearest(((re as i128 * im as i128) >> shift) << (SLOPE_BITS + 1), (power >> shift) as i128);
+    let sign: i128 = match rr.cmp(&ii) {
+        std::cmp::Ordering::Greater => 1,
+        std::cmp::Ordering::Less => -1,
+        std::cmp::Ordering::Equal => 0,
+    };
+    ModeBand { shell: s, across, near: true, weight, slope: (sign * (sine << (band + 1))) as i64 }
+}
+
+/// [definition; theory, November 9 08:13 and 14:17] **One mode's gate of a pair** (`receiver`'s probe word against
+/// `source`'s key word): `1` (`2^62`) on one side; otherwise the largest product of their weights over the digits they
+/// share, read in the order the source's across digit against the receiver's own (`1 · (1 − φ_j)`), the receiver's across
+/// digit against the source's own (`(1 − φ_i) · 1`), and both across digits (`(1 − φ_i)(1 − φ_j)` released to `2^(−62)`),
+/// the first of the largest standing; zero where they share none. Returns the gate and whether it reads the receiver's
+/// weight and the source's (the roles its slope reaches).
+pub fn mode_gate(receiver: &ModeBand, source: &ModeBand) -> (u64, bool, bool) {
+    if receiver.shell == source.shell {
+        return (1 << WEIGHT_BITS, false, false);
+    }
+    let candidates = [
+        (source.near && source.across == receiver.shell).then_some((source.weight, false, true)),
+        (receiver.near && receiver.across == source.shell).then_some((receiver.weight, true, false)),
+        (receiver.near && source.near && receiver.across == source.across).then(|| (release(receiver.weight as i128 * source.weight as i128, WEIGHT_BITS) as u64, true, true)),
+    ];
+    candidates.into_iter().flatten().fold(None, |best: Option<(u64, bool, bool)>, c| match best {
+        Some(b) if b.0 >= c.0 => Some(b),
+        _ => Some(c),
+    })
+    .unwrap_or((0, false, false))
+}
+
+/// [definition; theory, November 9 08:13 and 14:17] **A pair's gate** on the multiplier's grain `2^(−62)`: the largest
+/// product of their weights over the classes they share, which factors mode by mode into the product of each mode's gate
+/// ([`mode_gate`]), released to `2^(−62)` after each mode in ascending order. A same-side pair (every mode on one side)
+/// reads `2^62` with no remainder, so its term is the sharp map's bit for bit; a pair that shares no class reads zero.
+pub fn pair_gate(receiver: &[ModeBand], source: &[ModeBand]) -> u64 {
+    receiver.iter().zip(source).fold(1u64 << WEIGHT_BITS, |g, (r, s)| release(g as i128 * mode_gate(r, s).0 as i128, WEIGHT_BITS) as u64)
 }
 
 /// A source's and a crowd's value multiplier, `1` on `2^(−62)`; a crowd's mass multiplier is its count.
@@ -7483,7 +7649,7 @@ impl FieldLearner {
 mod energy;
 pub mod moment;
 mod scale;
-pub use energy::{BaseHold, EnergyHeldClasses, EnergyLead, EnergyOpeningWords, EnergyPairKinds, EnergyRead, EnergyRest, HeldSite, RestEnd, RestMode, RestTick, RestTry, EnergySquare, EnergyTangentRead, SquareCorners, ENERGY_BITS, FIRST_HALVINGS, STEP_CARRIER_HALVINGS};
+pub use energy::{BaseHold, EnergyGateRead, EnergyHeldClasses, EnergyLead, EnergyOpeningWords, EnergyPairKinds, EnergyRead, EnergyRest, HeldSite, RestEnd, RestMode, RestTick, RestTry, EnergySquare, EnergyTangentRead, SquareCorners, ENERGY_BITS, FIRST_HALVINGS, STEP_CARRIER_HALVINGS};
 pub use scale::Scale;
 
 #[cfg(test)]

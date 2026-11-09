@@ -3,11 +3,14 @@
 //! the ticks and the opening), logits and energy read (the opening's and the last
 //! tick's energy, every tick's halvings, the reads and the site pairs met), on the tiny `energetic` fixtures of every ring
 //! set (open, carried and locked sites, regions of several lengths read in one batch), and on a founding of the line's
-//! declaration on a synthetic region of 1,500 sites, timed against the host. Run alone under the card's lock:
+//! declaration on a synthetic region of 1,500 sites, timed against the host. [theory, November 9] The class map is the
+//! band-edge law (each lock term gated at its pair's largest shared weight product, read at the opening): the forward fixtures
+//! assert that some pair's gate stands within its band (`gates`), so every parity read here, forward, material, held classes
+//! and held-under, reads it. Run alone under the card's lock:
 //! `flock -w 900 .local/gpu.lock cargo test --release -p holonics-cuda --test field_energy -- --include-ignored --test-threads=1`.
 use std::time::Instant;
 
-use holonics::hnn::tower::field::{EnergyLead, EnergyRead, EnergySquare, Field, FieldDeclaration, FieldRealization, Region, Shares};
+use holonics::hnn::tower::field::{EnergyGateRead, EnergyLead, EnergyRead, EnergySquare, Field, FieldDeclaration, FieldRealization, Region, Shares};
 use rayon::prelude::*;
 use holonics::hnn::tower::TowerFace;
 use holonics_cuda::hnn::{Card, CardField};
@@ -118,6 +121,13 @@ fn host(field: &Field, regions: &[Region]) -> (Vec<Vec<Option<TowerFace>>>, Vec<
     (faces, logits, reads)
 }
 
+/// [measurement; theory, November 9 08:13 and 14:17] **The regions' lock pairs by their gates on the host** (the band-edge
+/// law, `Field::energy_gate_read`), summed: a parity read exercises the law where some pair's gate stands strictly between
+/// zero and one (a word within its band), beside the whole gates and the near field's unread ones.
+fn gates(field: &Field, regions: &[Region]) -> EnergyGateRead {
+    regions.iter().map(|r| field.energy_gate_read(r).unwrap()).fold(EnergyGateRead::default(), |a, g| EnergyGateRead { unread: a.unread + g.unread, whole: a.whole + g.whole, gated: a.gated + g.gated, zero: a.zero + g.zero })
+}
+
 /// The first place two reads differ, for the receipt.
 fn first_difference(host: &(Vec<Vec<Option<TowerFace>>>, Vec<Vec<Option<Vec<i64>>>>, Vec<EnergyRead>), card: &(Vec<Vec<Option<TowerFace>>>, Vec<Vec<Option<Vec<i64>>>>, Vec<EnergyRead>)) -> Option<String> {
     for (r, (h, c)) in host.2.iter().zip(&card.2).enumerate() {
@@ -153,6 +163,10 @@ fn the_tiny_energy_forward_on_the_card_is_the_hosts() {
     for still in 0..=2 {
         let field = energetic(still);
         let reference = host(&field, &regions);
+        // [theory, November 9] The band-edge law's gates are read: some pair stands within its band.
+        let g = gates(&field, &regions);
+        println!("ENERGY_GATES tiny still={still} {g:?}");
+        assert!(g.gated > 0, "still {still}: no pair's gate stands within its band ({g:?})");
         for (r, region) in regions.iter().enumerate() {
             let alone = card.energy_read(&field, std::slice::from_ref(region)).unwrap();
             let expected = (vec![reference.0[r].clone()], vec![reference.1[r].clone()], vec![reference.2[r].clone()]);
@@ -304,6 +318,10 @@ fn the_lines_energy_forward_on_the_card_is_the_hosts_at_1500_sites() {
     let field = Field::found(d, &keys(d.founding_draws())).unwrap();
     let owned = synthetic(1500, d.alphabet);
     let region = owned.region();
+    // [theory, November 9] The band-edge law's gates are read: some pair stands within its band.
+    let g = gates(&field, std::slice::from_ref(&region));
+    println!("ENERGY_GATES line sites=1500 {g:?}");
+    assert!(g.gated > 0, "no pair's gate stands within its band ({g:?})");
     let opened = Card::open(0).unwrap();
     let mut card = CardField::open(&opened).unwrap();
     let started = Instant::now();

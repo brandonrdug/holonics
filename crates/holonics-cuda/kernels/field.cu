@@ -493,6 +493,22 @@ struct FieldWords {
     // [the unified-theory reading of November 6, 10:31] Where set, past the last arrival a silent place runs at the bare rate
     // (`Field::bare_stretch`): no clamp to the stretch's first place, and no fold of its covector there.
     uint64_t bare_stretch;
+    // [definition; theory, November 9 08:13, 14:17 and 14:26] Where set (an energy field), the class map is the band-edge law
+    // (the host's `ClassLists::banded`, `mode_band`, `pair_gate`): each source is listed in its own class's run and in the
+    // runs of the classes across its key word's seams within the band (`members` then holds `2^b` places a site), its
+    // classes `scls[h][t][2^b]` (its own first) and their number `sn[h][t]`; each site's seams as a source and as a receiver
+    // `kset`, `pset` `[h][t]` (the class with every near-cone digit crossed in the low 16 bits, the near-cone modes' mask at
+    // bit 16); each class's definite sources by their own class `ocnt[h][r][3^b]` (a still head's falloff); and the opening's
+    // bands of the key and probe words `kband`, `pband` `[h][t][b][3]` (`band_of`: the weight, the slope, the digits), which
+    // the lock rows' gates read.
+    uint64_t banded;
+    uint32_t *scls;
+    uint32_t *sn;
+    uint32_t *kset;
+    uint32_t *pset;
+    uint32_t *ocnt;
+    const uint64_t *kband;
+    const uint64_t *pband;
 };
 
 // [definition; agent-inferred, November 2] **A head's pace index** (§16, `Field::paces`): the heads that carry a moment
@@ -1397,6 +1413,14 @@ __device__ __forceinline__ uint64_t difference_plane(const FieldWords &w) {
 // across that cone (a plate's is the bridge, the bridge's the plate on its in-phase side), and the classes
 // every non-empty combination of those crossings reaches. Returns the receiver's own class, the probed
 // classes in `out` (their number returned), none of them its own.
+// Whether a mode lies within the band `ε = 2^(−band)` of its light cone (the host's `mode_band`): `2^band D < P` with
+// `P = re² + im²`, `D = |re² − im²|`, read as `D ≤ ⌊(P − 1)/2^band⌋` (no carrier passed); a zero mode never.
+__device__ __forceinline__ bool near_cone_of(int64_t re, int64_t im, uint32_t band) {
+    const uwide rr = (uwide)mag64(re) * (uwide)mag64(re), ii = (uwide)mag64(im) * (uwide)mag64(im);
+    const uwide power = rr + ii, gap = rr > ii ? rr - ii : ii - rr;
+    return power > 0 && gap <= ((power - 1) >> band);
+}
+
 __device__ __forceinline__ uint32_t probe_classes(const int64_t *word, uint32_t M, uint32_t b, uint32_t band, uint32_t *own_out, uint32_t *out) {
     uint32_t own = 0, place = 1, cmask = 0;
     int32_t delta[MAX_CLASS_TRITS];
@@ -1405,10 +1429,7 @@ __device__ __forceinline__ uint32_t probe_classes(const int64_t *word, uint32_t 
         const uint64_t quadrature = mag64(im);
         const uint32_t s = (re > 0 && mag64(re) > quadrature) ? 2u : (re < 0 && mag64(re) > quadrature) ? 0u : 1u;
         own += place * s;
-        const wide rr = (wide)re * (wide)re, ii = (wide)im * (wide)im;
-        const wide diff = rr - ii;
-        const uwide mag = (uwide)(diff < 0 ? -diff : diff);
-        const bool near_cone = rr + ii > 0 && (mag << band) < (uwide)(rr + ii);
+        const bool near_cone = near_cone_of(re, im, band);
         const uint32_t across = s != 1 ? 1u : (re >= 0 ? 2u : 0u);
         if (near_cone) {
             cmask |= (uint32_t)1 << l;
@@ -1430,22 +1451,170 @@ __device__ __forceinline__ uint32_t probe_classes(const int64_t *word, uint32_t 
     return count;
 }
 
+// [definition; theory, November 9] **A word's seams** (`kset`, `pset`): the class with every near-cone digit crossed (the
+// digit across its cone) in the low 16 bits and the near-cone modes' mask at bit 16; with the word's own class they give its
+// classes, `c` a member where every digit is its own or, at a near-cone mode, the one across (`class_member`).
+__device__ __forceinline__ uint32_t seams_of(const int64_t *word, uint32_t M, uint32_t b, uint32_t band) {
+    uint32_t across = 0, place = 1, mask = 0;
+    for (uint32_t l = 0; l < b; l++) {
+        const int64_t re = word[l], im = word[M + l];
+        const uint64_t quadrature = mag64(im);
+        const uint32_t s = (re > 0 && mag64(re) > quadrature) ? 2u : (re < 0 && mag64(re) > quadrature) ? 0u : 1u;
+        const bool near_cone = near_cone_of(re, im, band);
+        across += place * (near_cone ? (s != 1 ? 1u : (re >= 0 ? 2u : 0u)) : s);
+        mask |= near_cone ? (uint32_t)1 << l : 0u;
+        place *= 3;
+    }
+    return across | (mask << 16);
+}
+
+// Whether class `c` is one of a word's classes (its own `own`, or one across its near-cone seams, `set` as `seams_of`): the
+// host's `ClassLists::member`.
+__device__ __forceinline__ bool class_member(uint32_t c, uint32_t own, uint32_t set, uint32_t b) {
+    const uint32_t mask = set >> 16;
+    uint32_t across = set & 0xFFFFu;
+    for (uint32_t l = 0; l < b; l++) {
+        const uint32_t dc = c % 3, d0 = own % 3, da = across % 3;
+        if (dc != d0 && !(((mask >> l) & 1u) != 0 && dc == da)) {
+            return false;
+        }
+        c /= 3;
+        own /= 3;
+        across /= 3;
+    }
+    return true;
+}
+
+// The binary length of a 128-bit magnitude (`0` for zero).
+__device__ __forceinline__ uint32_t ulen128(uwide v) {
+    const uint64_t hi = (uint64_t)(v >> 64), lo = (uint64_t)v;
+    return hi != 0 ? 128 - __clzll((long long)hi) : (lo != 0 ? 64 - __clzll((long long)lo) : 0);
+}
+
+// A ratio `n/d` of magnitudes (`0 ≤ n ≤ d`, `d > 0`) on `2^(−bits)` from the denominator's leading 63 bits (the host's
+// `band_ratio`): both shifted by `max(0, len(d) − 63)` places, then the nearest quotient.
+__device__ __forceinline__ uint64_t band_ratio(uwide n, uwide d, uint32_t bits) {
+    const uint32_t len = ulen128(d);
+    const uint32_t s = len > 63 ? len - 63 : 0;
+    n >>= s;
+    d >>= s;
+    return (uint64_t)(((n << bits) + d / 2) / d);
+}
+
+// The band weight's slope grain (the host's `SLOPE_BITS`).
+#define SLOPE_BITS MOVE_BITS
+// A band's words (`kband`, `pband`): the weight on `2^(−62)`, the slope on `2^(−30)` and the digits.
+#define BAND_WORDS 3
+
+// [definition; theory, November 9 08:13, 14:17 and 14:26] **A mode's band** (the host's `mode_band`), as its three words:
+// the across class's weight `1 − φ = (P − 2^k D)/P` on `2^(−62)` within the band (`2^k D < P`, `D ≤ ⌊(P − 1)/2^k⌋`), the
+// weight's slope in the phase `2^(k+1) sgn(re² − im²) · div_nearest((re·im ≫ s) 2^31, P ≫ s)` on `2^(−30)`, and the digits
+// `shell | across << 2 | near << 4`; zero weight and slope outside the band (and a zero mode, which has no phase).
+__device__ __forceinline__ void band_of(int64_t re, int64_t im, uint32_t band, uint64_t *out) {
+    const uint64_t quadrature = mag64(im), inphase = mag64(re);
+    const uint32_t s = (re > 0 && inphase > quadrature) ? 2u : (re < 0 && inphase > quadrature) ? 0u : 1u;
+    const uint32_t across = s != 1 ? 1u : (re >= 0 ? 2u : 0u);
+    const uwide rr = (uwide)inphase * (uwide)inphase, ii = (uwide)quadrature * (uwide)quadrature;
+    const uwide power = rr + ii, gap = rr > ii ? rr - ii : ii - rr;
+    const bool near = power > 0 && gap <= ((power - 1) >> band);
+    uint64_t weight = 0;
+    int64_t slope = 0;
+    if (near) {
+        weight = band_ratio(power - (gap << band), power, UNIT_BITS);
+        const uint32_t len = ulen128(power), sh = len > 63 ? len - 63 : 0;
+        const wide x = ((wide)re * (wide)im) >> sh;
+        const wide sine = div_nearest(x << (SLOPE_BITS + 1), (wide)(power >> sh));
+        const wide sign = rr > ii ? 1 : (rr < ii ? -1 : 0);
+        slope = (int64_t)(sign * (sine << (band + 1)));
+    }
+    out[0] = weight;
+    out[1] = (uint64_t)slope;
+    out[2] = (uint64_t)(s | (across << 2) | ((near ? 1u : 0u) << 4));
+}
+
+// [definition; theory, November 9 08:13 and 14:17] **One mode's gate of a pair** (the host's `mode_gate`): `2^62` on one
+// side; otherwise the first of the largest of the source's across digit against the receiver's own, the receiver's across
+// against the source's own, and both across (`(1 − φ_i)(1 − φ_j)` released to `2^(−62)`); zero where they share no digit.
+// `reads_r`, `reads_s` say which roles' weights it reads.
+__device__ __forceinline__ uint64_t mode_gate(const uint64_t *rb, const uint64_t *sb, bool *reads_r, bool *reads_s) {
+    const uint32_t rd = (uint32_t)rb[2], sd = (uint32_t)sb[2];
+    const uint32_t rs = rd & 3u, ra = (rd >> 2) & 3u, rn = (rd >> 4) & 1u;
+    const uint32_t ss = sd & 3u, sa = (sd >> 2) & 3u, sn = (sd >> 4) & 1u;
+    *reads_r = false;
+    *reads_s = false;
+    if (rs == ss) {
+        return (uint64_t)1 << UNIT_BITS;
+    }
+    bool any = false;
+    uint64_t best = 0;
+    if (sn && sa == rs) {
+        best = sb[0];
+        *reads_s = true;
+        any = true;
+    }
+    if (rn && ra == ss && (!any || rb[0] > best)) {
+        best = rb[0];
+        *reads_r = true;
+        *reads_s = false;
+        any = true;
+    }
+    if (rn && sn && ra == sa) {
+        const uint64_t both = (uint64_t)rel((wide)rb[0] * (wide)sb[0], UNIT_BITS);
+        if (!any || both > best) {
+            best = both;
+            *reads_r = true;
+            *reads_s = true;
+        }
+    }
+    return best;
+}
+
+// [definition; theory, November 9 08:13 and 14:17] **A pair's gate** on `2^(−62)` (the host's `pair_gate`): each mode's gate
+// multiplied in, released to `2^(−62)` after each mode in ascending order, the receiver's probe bands `rb` against the source's
+// key bands `sb` (`b` modes of `BAND_WORDS` words each).
+__device__ __forceinline__ uint64_t pair_gate(const uint64_t *rb, const uint64_t *sb, uint32_t b) {
+    uint64_t g = (uint64_t)1 << UNIT_BITS;
+    for (uint32_t l = 0; l < b; l++) {
+        bool r, s;
+        const uint64_t gl = mode_gate(rb + BAND_WORDS * l, sb + BAND_WORDS * l, &r, &s);
+        g = (uint64_t)rel((wide)g * (wide)gl, UNIT_BITS);
+    }
+    return g;
+}
+
+// A head's and region's class lists' places (`members`): one place a site under the sharp map, `2^b` under the band-edge
+// law (a source is listed in each of its classes' runs).
+__device__ __forceinline__ uint32_t member_stride(const FieldWords &w) {
+    return w.banded != 0 ? probe_stride(w) : 1u;
+}
+
+__device__ __forceinline__ uint32_t *members_of(const FieldWords &w, uint32_t h, uint64_t first) {
+    return w.members + ((uint64_t)h * w.T + first) * member_stride(w);
+}
+
 // [definition; agent-inferred, November 1] **The resonance classes, the probes and their lists** (the
 // dispersing field's §2.2, §6, §12 and §15.2; the host's `ClassLists::of` and `probes`): one block of one
 // warp a head and a region. Each site's class is `Σ_l 3^l σ_l` over the shells of its unframed key word's first
-// `b` modes (the sharp address: §15.2's memberships were measured and retired), listed under the key `2c`
-// where it is definite (known or locked) and `2c + 1` otherwise; a definite receiver's probed classes, its
-// unframed probe word's own class and those across its seams (`probe_classes`, §16.19), are kept beside it
-// and counted by class. The counts are summed in the block's buckets, read as offsets in
+// `b` modes, listed under the key `2c` where it is definite (known or locked) and `2c + 1` otherwise; a definite
+// receiver's probed classes, its unframed probe word's own class and those across its seams (`probe_classes`,
+// §16.19), are kept beside it and counted by class. The counts are summed in the block's buckets, read as offsets in
 // order, and the members placed by a stable counting sort, the region's sites in chunks of 32 in order, a
 // lane its rank among the earlier lanes of its class (`__match_any_sync`), so class `c`'s members stand in
 // ascending place exactly as the host lists them; the receivers that probe each class follow, in any order.
+//
+// [definition; theory, November 9 08:13 and 14:17] **Under the band-edge law** (`w.banded`, an energy field; the host's
+// `ClassLists::banded`): a source is listed in the run of each of its classes, its key word's own and those across its
+// seams within the band (`probe_classes` of the key word, kept as `scls`, `sn`), each membership counted and placed by the
+// same sort, one round of the warp's ranks a membership (a site's own first): a run's members are its places in the rounds'
+// order, which no consumer reads (every one sums over them, or sorts them); each site's seams as a source and a receiver
+// (`seams_of`: `kset`, `pset`), and each class's definite sources by their own class (`ocnt`, a still head's falloff).
 extern "C" __global__ void field_classes(FieldWords w) {
     extern __shared__ uint32_t buckets[];
     const uint32_t lane = threadIdx.x & 31;
     const uint32_t classes = w.nclasses;
     const uint32_t b = w.ctrits;
     const uint32_t pstride = probe_stride(w);
+    const bool banded = w.banded != 0;
     uint32_t *pbuckets = buckets + 2 * classes;
     for (uint64_t u = blockIdx.x; u < (uint64_t)w.H * w.R; u += gridDim.x) {
         const uint32_t h = u / w.R, r = u % w.R;
@@ -1454,25 +1623,48 @@ extern "C" __global__ void field_classes(FieldWords w) {
         for (uint32_t c = lane; c < 3 * classes; c += 32) {
             buckets[c] = 0;
         }
+        uint32_t *ocnt = banded ? w.ocnt + ((uint64_t)h * w.R + r) * classes : nullptr;
+        if (banded) {
+            for (uint32_t c = lane; c < classes; c += 32) {
+                ocnt[c] = 0;
+            }
+        }
         __syncwarp();
         for (uint32_t i = lane; i < sites; i += 32) {
             const uint64_t g = first + i;
             const uint64_t hg = (uint64_t)h * w.T + g;
             const int64_t *key = w.qkv + g * 2 * w.M2 + (uint64_t)h * w.n;
             const int64_t *probe = w.pr + g * w.M2 + (uint64_t)h * w.n;
+            const bool def = definite_site(w, g);
             uint32_t c, pc, probed[MAX_PROBES];
-            probe_classes(key, w.M, b, w.band, &c, probed);
+            const uint32_t seams = probe_classes(key, w.M, b, w.band, &c, probed);
+            w.cls[hg] = c;
+            if (banded) {
+                // Every class of the source: its own, then those across its seams.
+                w.sn[hg] = 1 + seams;
+                w.scls[hg * pstride] = c;
+                atomicAdd(&buckets[2 * c + (def ? 0u : 1u)], 1u);
+                for (uint32_t k = 0; k < seams; k++) {
+                    w.scls[hg * pstride + 1 + k] = probed[k];
+                    atomicAdd(&buckets[2 * probed[k] + (def ? 0u : 1u)], 1u);
+                }
+                w.kset[hg] = seams_of(key, w.M, b, w.band);
+                w.pset[hg] = seams_of(probe, w.M, b, w.band);
+                if (def) {
+                    atomicAdd(&ocnt[c], 1u);
+                }
+            } else {
+                atomicAdd(&buckets[2 * c + (def ? 0u : 1u)], 1u);
+            }
             // (an open site reads no class run, §15.9: its probes are not kept, nor listed among the probers)
             const uint32_t count = probe_classes(probe, w.M, b, w.band, &pc, probed);
-            const uint32_t kept = definite_site(w, g) ? 1 + count : 0;
-            w.cls[hg] = c;
+            const uint32_t kept = def ? 1 + count : 0;
             w.pn[hg] = kept;
             for (uint32_t k = 0; k < kept; k++) {
                 const uint32_t q = k == 0 ? pc : probed[k - 1];
                 w.pcls[hg * pstride + k] = q;
                 atomicAdd(&pbuckets[q], 1u);
             }
-            atomicAdd(&buckets[2 * c + (definite_site(w, g) ? 0u : 1u)], 1u);
         }
         __syncwarp();
         uint32_t *off = w.class_off + ((uint64_t)h * w.R + r) * (2 * classes + 1);
@@ -1496,23 +1688,35 @@ extern "C" __global__ void field_classes(FieldWords w) {
             poff[classes] = at;
         }
         __syncwarp();
-        uint32_t *members = w.members + (uint64_t)h * w.T + first;
+        uint32_t *members = members_of(w, h, first);
         uint32_t *pmem = w.pmem + ((uint64_t)h * w.T + first) * pstride;
+        const uint32_t rounds = banded ? pstride : 1u;
         for (uint32_t i0 = 0; i0 < sites; i0 += 32) {
             const uint32_t i = i0 + lane;
             const bool live = i < sites;
-            const uint32_t c = live ? 2 * w.cls[(uint64_t)h * w.T + first + i] + (definite_site(w, first + i) ? 0u : 1u) : 0xFFFFFFFFu;
-            const uint32_t peers = __match_any_sync(0xFFFFFFFFu, c);
-            const uint32_t rank = __popc(peers & ((1u << lane) - 1u));
-            const uint32_t base = live ? buckets[c] : 0;
-            __syncwarp();
-            if (live) {
-                members[base + rank] = i;
-                if (rank == 0) {
-                    buckets[c] = base + __popc(peers);
+            const uint64_t hg = (uint64_t)h * w.T + first + i;
+            const uint32_t dk = live && definite_site(w, first + i) ? 0u : 1u;
+            for (uint32_t k = 0; k < rounds; k++) {
+                uint32_t c = 0xFFFFFFFFu;
+                if (live) {
+                    if (!banded) {
+                        c = 2 * w.cls[hg] + dk;
+                    } else if (k < w.sn[hg]) {
+                        c = 2 * w.scls[hg * pstride + k] + dk;
+                    }
                 }
+                const uint32_t peers = __match_any_sync(0xFFFFFFFFu, c);
+                const uint32_t rank = __popc(peers & ((1u << lane) - 1u));
+                const uint32_t base = c != 0xFFFFFFFFu ? buckets[c] : 0;
+                __syncwarp();
+                if (c != 0xFFFFFFFFu) {
+                    members[base + rank] = i;
+                    if (rank == 0) {
+                        buckets[c] = base + __popc(peers);
+                    }
+                }
+                __syncwarp();
             }
-            __syncwarp();
         }
         // The probers of each class (every receiver that probes it), placed by a shared counter: their order
         // within a class is the atomic's, and every consumer sums over them (an exact integer sum, in any order).
@@ -1582,6 +1786,13 @@ struct RowCls {
     // is keyed, known or carrying a face (§16.20).
     const uint8_t *unres;
     const uint32_t *mixo;
+    // [definition; theory, November 9] Under the band-edge law (`banded`), the region's sources' own classes and seams from
+    // its first site (`kc`, `ks`) and the classes' trits `b`: a source listed in several of the receiver's runs is read in
+    // the first of them it shares (the host's `ClassLists::support`).
+    uint32_t banded;
+    uint32_t b;
+    const uint32_t *kc;
+    const uint32_t *ks;
 };
 
 // A keyed site (§16.20): known, or carrying a face. A site that carries neither has no word to be met by and is
@@ -1602,6 +1813,10 @@ __device__ __forceinline__ uint32_t row_prepare(const FieldWords &w, uint64_t hg
         rc.dl = w.dlist + w.dstart[r];
         rc.unres = w.unresolved + w.region_off[r];
         rc.mixo = w.mix_off + w.region_off[r];
+        rc.banded = w.banded != 0 ? 1u : 0u;
+        rc.b = w.ctrits;
+        rc.kc = w.cls + (hg - g) + w.region_off[r];
+        rc.ks = rc.banded ? w.kset + (hg - g) + w.region_off[r] : nullptr;
         const uint32_t pstride = probe_stride(w);
         rc.nc = rc.open ? 0 : w.pn[hg];
         for (uint32_t k = 0; k < rc.nc; k++) {
@@ -1640,14 +1855,28 @@ __device__ __forceinline__ uint32_t support_at(const uint32_t *members, const ui
     }
     const uint32_t j = members[off[2 * rc.cl[q]] + (e - rc.cum[q])];
     const uint32_t gap = j > i ? j - i : i - j;
-    return gap >= NEAR ? j : UINT32_MAX;
+    if (gap < NEAR) {
+        return UINT32_MAX;
+    }
+    // Under the band-edge law a source is read once, in the first of the receiver's runs it shares.
+    if (rc.banded) {
+        const uint32_t own = rc.kc[j], set = rc.ks[j];
+        for (uint32_t q0 = 0; q0 < q; q0++) {
+            if (class_member(rc.cl[q0], own, set, rc.b)) {
+                return UINT32_MAX;
+            }
+        }
+    }
+    return j;
 }
 
-// Source `j`'s receiver entry `k`: the near field, and where `j` is definite every definite receiver whose
-// support holds it past the near field (the receivers that probe its key's class, their own probe's class
-// among them, §16.19) and every open site of the region (§15.9: an open receiver hears every definite site). The support is
-// directional: `j` is in `S_i` exactly when `j` is near `i`, or definite and heard by `i`.
-__device__ __forceinline__ uint32_t receiver_at(const uint32_t *members, const uint32_t *off, const uint32_t *pmem, const uint32_t *poff, const uint32_t *olist, uint32_t c, uint32_t j, uint32_t sites, uint32_t k) {
+// Source `j`'s receiver entry `k` (the batch's site `g`, head `h`, the region's first site `first`): the near field, and
+// where `j` is definite every definite receiver whose support holds it past the near field (the receivers that probe its
+// key's class, their own probe's class among them, §16.19; under the band-edge law the receivers that probe any of its
+// classes, each once, at the first of its classes it probes) and every open site of the region (§15.9: an open receiver
+// hears every definite site). The support is directional: `j` is in `S_i` exactly when `j` is near `i`, or definite and
+// heard by `i`.
+__device__ __forceinline__ uint32_t receiver_at(const FieldWords &w, uint32_t h, uint64_t g, uint64_t first, const uint32_t *pmem, const uint32_t *poff, const uint32_t *olist, uint32_t j, uint32_t sites, uint32_t k) {
     if (k < NEAR_SLOTS) {
         const uint32_t d = k / 2 + 1;
         if (k % 2 == 0) {
@@ -1655,15 +1884,60 @@ __device__ __forceinline__ uint32_t receiver_at(const uint32_t *members, const u
         }
         return j + d < sites ? j + d : UINT32_MAX;
     }
-    const uint32_t e = k - NEAR_SLOTS;
-    const uint32_t probed = poff[c + 1] - poff[c];
-    const uint32_t i = e < probed ? pmem[poff[c] + e] : olist[e - probed];
+    uint32_t e = k - NEAR_SLOTS;
+    const uint64_t hg = (uint64_t)h * w.T + g;
+    if (w.banded == 0) {
+        const uint32_t c = w.cls[hg];
+        const uint32_t probed = poff[c + 1] - poff[c];
+        const uint32_t i = e < probed ? pmem[poff[c] + e] : olist[e - probed];
+        const uint32_t gap = j > i ? j - i : i - j;
+        return gap >= NEAR ? i : UINT32_MAX;
+    }
+    const uint32_t pstride = probe_stride(w);
+    const uint32_t *sc = w.scls + hg * pstride;
+    const uint32_t n = w.sn[hg];
+    for (uint32_t q = 0; q < n; q++) {
+        const uint32_t cq = sc[q];
+        const uint32_t count = poff[cq + 1] - poff[cq];
+        if (e < count) {
+            const uint32_t i = pmem[poff[cq] + e];
+            const uint32_t gap = j > i ? j - i : i - j;
+            if (gap < NEAR) {
+                return UINT32_MAX;
+            }
+            const uint64_t hi = (uint64_t)h * w.T + first + i;
+            const uint32_t own = w.pcls[hi * pstride], set = w.pset[hi];
+            for (uint32_t q0 = 0; q0 < q; q0++) {
+                if (class_member(sc[q0], own, set, w.ctrits)) {
+                    return UINT32_MAX;
+                }
+            }
+            return i;
+        }
+        e -= count;
+    }
+    const uint32_t i = olist[e];
     const uint32_t gap = j > i ? j - i : i - j;
     return gap >= NEAR ? i : UINT32_MAX;
 }
 
-__device__ __forceinline__ uint32_t receiver_len(const uint32_t *off, const uint32_t *poff, uint32_t nopen, uint32_t c, bool definite) {
-    return NEAR_SLOTS + (definite ? poff[c + 1] - poff[c] + nopen : 0);
+// Source `g`'s receiver entries (head `h`): the near field's slots, and where it is definite the probers of its classes
+// (its key's class under the sharp map, every class of its under the band-edge law) and the region's `nopen` open sites.
+__device__ __forceinline__ uint32_t receiver_len(const FieldWords &w, uint32_t h, uint64_t g, const uint32_t *poff, uint32_t nopen, bool definite) {
+    if (!definite) {
+        return NEAR_SLOTS;
+    }
+    const uint64_t hg = (uint64_t)h * w.T + g;
+    if (w.banded == 0) {
+        const uint32_t c = w.cls[hg];
+        return NEAR_SLOTS + poff[c + 1] - poff[c] + nopen;
+    }
+    const uint32_t *sc = w.scls + hg * probe_stride(w);
+    uint32_t probed = 0;
+    for (uint32_t q = 0; q < w.sn[hg]; q++) {
+        probed += poff[sc[q] + 1] - poff[sc[q]];
+    }
+    return NEAR_SLOTS + probed + nopen;
 }
 
 // Receiver `i`'s crowd `slot` in a region of `sites` (the host's `crowd_ranges`, §14.10): octave
@@ -1956,7 +2230,7 @@ extern "C" __global__ void __launch_bounds__(CONTACT_ROWS * 32, 8) field_exposur
         const uint32_t r = w.site_region[g];
         const uint64_t first = w.region_off[r];
         const uint32_t sites = w.region_off[r + 1] - (uint32_t)first, i = w.site_pos[g];
-        const uint32_t *members = w.members + (uint64_t)h * w.T + first;
+        const uint32_t *members = members_of(w, h, first);
         const uint32_t *off = w.class_off + ((uint64_t)h * w.R + r) * (2 * classes + 1);
         const uint32_t c = w.cls[hg];
         const uint32_t K = row_prepare(w, hg, off, rcs[warp], lane);
@@ -1998,8 +2272,10 @@ extern "C" __global__ void __launch_bounds__(CONTACT_ROWS * 32, 8) field_exposur
                 // not weighed by its distance; a turned head reads place, and the octave of its distance lowers its score.
                 uint32_t falloff = (uint32_t)octave(gap);
                 if (still_head(w, h)) {
+                    // The source's own class's definite count (the host's `ClassLists::own_count`): under the band-edge
+                    // law a run also lists the classes' across members, which the falloff does not count.
                     const uint32_t cj = w.cls[(uint64_t)h * w.T + first + j];
-                    const uint32_t count = off[2 * cj + 1] - off[2 * cj];
+                    const uint32_t count = w.banded != 0 ? w.ocnt[((uint64_t)h * w.R + r) * classes + cj] : off[2 * cj + 1] - off[2 * cj];
                     falloff = (uint32_t)octave(count > 1 ? count : 1);
                 }
                 const int64_t z = scored(w, temper, base, falloff);
@@ -2122,7 +2398,7 @@ __device__ void contact_body(const FieldWords &w, uint32_t store) {
         const uint32_t r = w.site_region[g];
         const uint64_t first = w.region_off[r];
         const uint32_t sites = w.region_off[r + 1] - (uint32_t)first, i = w.site_pos[g];
-        const uint32_t *members = w.members + (uint64_t)h * w.T + first;
+        const uint32_t *members = members_of(w, h, first);
         const uint32_t *off = w.class_off + ((uint64_t)h * w.R + r) * (2 * classes + 1);
         const uint32_t c = w.cls[hg];
         const uint32_t K = row_prepare(w, hg, off, rcs[warp], lane);
@@ -2640,7 +2916,7 @@ extern "C" __global__ void __launch_bounds__(CONTACT_ROWS * 32) field_echo_trips
         const uint32_t r = w.site_region[g];
         const uint64_t first = w.region_off[r];
         const uint32_t sites = w.region_off[r + 1] - (uint32_t)first, i = w.site_pos[g];
-        const uint32_t *members = w.members + (uint64_t)h * w.T + first;
+        const uint32_t *members = members_of(w, h, first);
         const uint32_t *off = w.class_off + ((uint64_t)h * w.R + r) * (2 * classes + 1);
         const uint32_t c = w.cls[hg];
         const uint32_t K = row_prepare(w, hg, off, rcs[warp], lane);
@@ -3007,7 +3283,7 @@ extern "C" __global__ void __launch_bounds__(REV_ROWS * 32, 6) field_contact_row
         const uint32_t i = w.site_pos[g];
         const uint64_t first = w.region_off[r];
         const uint32_t sites = w.region_off[r + 1] - (uint32_t)first;
-        const uint32_t *members = w.members + (uint64_t)h * w.T + first;
+        const uint32_t *members = members_of(w, h, first);
         const uint32_t *off = w.class_off + ((uint64_t)h * w.R + r) * (2 * classes + 1);
         const uint32_t c = w.cls[hg];
         const uint32_t K = row_prepare(w, hg, off, rcs[warp], lane);
@@ -3235,14 +3511,11 @@ extern "C" __global__ void __launch_bounds__(CONTACT_ROWS * 32) field_contact_co
         const uint32_t j = w.site_pos[g];
         const uint64_t first = w.region_off[r];
         const uint32_t sites = w.region_off[r + 1] - (uint32_t)first;
-        const uint32_t *members = w.members + (uint64_t)h * w.T + first;
-        const uint32_t *off = w.class_off + ((uint64_t)h * w.R + r) * (2 * classes + 1);
-        const uint32_t c = w.cls[(uint64_t)h * w.T + g];
         const uint32_t *poff = w.poff + ((uint64_t)h * w.R + r) * (classes + 1);
         const uint32_t *pmem = w.pmem + ((uint64_t)h * w.T + first) * probe_stride(w);
         const uint32_t *olist = w.olist + w.ostart[r];
         // A source with no key is in no receiver's support (§16.20).
-        const uint32_t K = keyed_site(w, g) ? receiver_len(off, poff, w.ostart[r + 1] - w.ostart[r], c, definite_site(w, g)) : 0;
+        const uint32_t K = keyed_site(w, g) ? receiver_len(w, h, g, poff, w.ostart[r + 1] - w.ostart[r], definite_site(w, g)) : 0;
         const uint64_t *e = w.e + (uint64_t)h * w.E + w.region_eoff[r] + j;
         const int64_t *dsc = ds + w.region_eoff[r] + j;
         const int64_t *words = w.qf + ((uint64_t)h * w.T + first) * S;
@@ -3250,7 +3523,7 @@ extern "C" __global__ void __launch_bounds__(CONTACT_ROWS * 32) field_contact_co
         wide sk = 0, sv = 0;
         if (part < parts) {
             for (uint32_t k = part; k < K; k += parts) {
-                const uint32_t i = receiver_at(members, off, pmem, poff, olist, c, j, sites, k);
+                const uint32_t i = receiver_at(w, h, g, first, pmem, poff, olist, j, sites, k);
                 if (i == UINT32_MAX || skipped_row(w, first + i)) {
                     continue;
                 }
@@ -3286,10 +3559,8 @@ extern "C" __global__ void field_column_lengths(FieldWords w, uint32_t h, uint64
     uint64_t longest = 0, walked = 0;
     for (uint64_t g = threadIdx.x; g < w.T; g += blockDim.x) {
         const uint32_t r = w.site_region[g];
-        const uint32_t *off = w.class_off + ((uint64_t)h * w.R + r) * (2 * classes + 1);
-        const uint32_t c = w.cls[(uint64_t)h * w.T + g];
         const uint32_t *poff = w.poff + ((uint64_t)h * w.R + r) * (classes + 1);
-        const uint64_t K = keyed_site(w, g) ? receiver_len(off, poff, w.ostart[r + 1] - w.ostart[r], c, definite_site(w, g)) : 0;
+        const uint64_t K = keyed_site(w, g) ? receiver_len(w, h, g, poff, w.ostart[r + 1] - w.ostart[r], definite_site(w, g)) : 0;
         longest = K > longest ? K : longest;
         walked += K;
     }
@@ -4391,7 +4662,7 @@ extern "C" __global__ void __launch_bounds__(CONTACT_ROWS * 32) field_pace_skin_
         const uint32_t r = w.site_region[g];
         const uint64_t first = w.region_off[r];
         const uint32_t sites = w.region_off[r + 1] - (uint32_t)first, i = w.site_pos[g];
-        const uint32_t *members = w.members + (uint64_t)h * w.T + first;
+        const uint32_t *members = members_of(w, h, first);
         const uint32_t *off = w.class_off + ((uint64_t)h * w.R + r) * (2 * classes + 1);
         const uint32_t K = row_prepare(w, hg, off, rcs[warp], lane);
         const uint64_t *e = w.e + (uint64_t)h * w.E + w.region_eoff[r] + (uint64_t)i * sites;
