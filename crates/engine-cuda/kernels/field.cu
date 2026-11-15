@@ -2248,10 +2248,13 @@ __device__ bool rowdiv_nearest(Big<L> x, const RowDiv<L> &d, uint64_t *quotient)
 // The contact carriers up to this many limbs add each numerator term where it stands (`add_window`); wider ones
 // (rare: a row spread past 512 bits) shift and complement it whole.
 #define WINDOW_LIMBS 8
-// Blocks a multiprocessor keeps resident (the register file shared among them): 6 blocks of 4 warps, for the forward contact and the
+// Blocks a multiprocessor keeps resident (the register file shared among them): 4 blocks of 4 warps, for the forward contact and the
 // exposure. [realization; G191, November 14] At 8 both spilled under a 64-register bound (778 and 220 spill stores, the engine audit's
 // finding 4); timed with the outer sums' walk of 64 (above), the pair reads about 3 ms a section under 8 and 512 with the card warmed.
-#define CONTACT_MIN_BLOCKS 6
+// [realization; November 15] At 6 (an 80-register bound) the forward contact still spilled: ptxas at sm_89 read 300, 408 and 464 octets of
+// spill stores and 684, 860 and 940 of spill loads at three, four and five limbs, the exposure 36 and 76 at 5; at 4 (128 registers) the
+// three- and four-limb contacts and the exposure spill nothing (the four-limb 8 octets), at 120 to 128 registers.
+#define CONTACT_MIN_BLOCKS 4
 // The block of `field_spread` (a region a block).
 #define SPREAD_THREADS 256
 // The most address modes a head's class carries, and the most classes a receiver probes across its seams
