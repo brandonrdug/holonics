@@ -3102,9 +3102,15 @@ __device__ __forceinline__ void add_window_at(Big<L> &N, uint32_t q, uint64_t a0
 
 // A value carried across `d` sites by its skin decay on 64 bits (`carried`, whose result is below `2^63` in
 // magnitude: `D ≤ 2^30`): `release(D v, 30)` from the 64-bit halves of the product, half away from zero.
+// [realization; theory, November 15 21:51Z] Where the value and the decay each stand under `2^32` (a framed value reads 23 bits, a decay
+// `D ≤ 2^30`) the product is one 32 × 32 → 64 product under `2^62` and its high word is zero: the same bits on one wide multiply.
 __device__ __forceinline__ int64_t carry_d(uint64_t D, int64_t v) {
     const bool neg = v < 0;
     const uint64_t m = neg ? (uint64_t)0 - (uint64_t)v : (uint64_t)v;
+    if (((m | D) >> 32) == 0) {
+        const uint64_t r = ((uint64_t)(uint32_t)m * (uint64_t)(uint32_t)D + ((uint64_t)1 << (MOVE_BITS - 1))) >> MOVE_BITS;
+        return neg ? -(int64_t)r : (int64_t)r;
+    }
     const uint64_t lo = m * D + ((uint64_t)1 << (MOVE_BITS - 1));
     const uint64_t hi = __umul64hi(m, D) + (lo < ((uint64_t)1 << (MOVE_BITS - 1)) ? 1 : 0);
     const uint64_t r = (lo >> MOVE_BITS) | (hi << (64 - MOVE_BITS));
@@ -3194,11 +3200,31 @@ __device__ void contact_body(const FieldWords &w, uint32_t store) {
                         const int64_t v = still_h ? raw : paced_h ? carry_d((uint64_t)pair_skin_word(w, paced_index(w, h), srow + stk[warp][pos], m), raw) : w.n == 8 ? carry_d((uint64_t)w.decay_t[((uint64_t)h * w.dreach + gap) * 8 + m], raw) : carried_s(w, h, m, gap, raw);
                         const bool neg = v < 0;
                         const uint64_t mag = neg ? (uint64_t)0 - (uint64_t)v : (uint64_t)v;
-                        const uwide lo = (uwide)st0[warp][pos] * (uwide)mag;
-                        const uwide mid = (uwide)st1[warp][pos] * (uwide)mag + (lo >> 64);
+                        // [realization; theory, November 15 21:51Z] `face |v| 2^b` in three words. Where `|v|` stands under `2^32` (a framed
+                        // value reads 23 bits) the 62 × 32-bit product is two 32 × 32 → 64 products and the shift is applied to it; past
+                        // `2^32` the face shifted to its place times `|v|` as two 64 × 64 products. The same three words either way.
+                        const uint64_t face = st0[warp][pos];
+                        const uint32_t b = (uint32_t)st1[warp][pos];
+                        uint64_t w0, w1, w2;
+                        if ((mag >> 32) == 0) {
+                            const uint64_t p0 = (uint64_t)(uint32_t)face * (uint64_t)(uint32_t)mag;
+                            const uint64_t p1 = (uint64_t)(uint32_t)(face >> 32) * (uint64_t)(uint32_t)mag;
+                            const uint64_t q0 = p0 + (p1 << 32);
+                            const uint64_t q1 = (p1 >> 32) + (q0 < p0 ? 1 : 0);
+                            w0 = q0 << b;
+                            w1 = b == 0 ? q1 : (q1 << b) | (q0 >> (64 - b));
+                            w2 = b == 0 ? 0 : q1 >> (64 - b);
+                        } else {
+                            const uint64_t s0 = face << b, s1 = b == 0 ? 0 : face >> (64 - b);
+                            const uwide lo = (uwide)s0 * (uwide)mag;
+                            const uwide mid = (uwide)s1 * (uwide)mag + (lo >> 64);
+                            w0 = (uint64_t)lo;
+                            w1 = (uint64_t)mid;
+                            w2 = (uint64_t)(mid >> 64);
+                        }
                         const uwide mask = neg ? ~(uwide)0 : 0;
-                        *xlo = ((mid << 64) | (uwide)(uint64_t)lo) ^ mask;
-                        *xhi = (uwide)(uint64_t)(mid >> 64) ^ mask;
+                        *xlo = ((((uwide)w1) << 64) | (uwide)w0) ^ mask;
+                        *xhi = (uwide)w2 ^ mask;
                         *negative = neg ? 1u : 0u;
                     };
                     const auto accumulate = [&](uint32_t pos, uwide xlo, uwide xhi, uint32_t neg) {
@@ -3297,7 +3323,7 @@ __device__ void contact_body(const FieldWords &w, uint32_t store) {
             uint32_t nvalid = 32;
             if constexpr (L <= WINDOW_LIMBS) {
                 // The numerators add `face |v| 2^s` by the limb `q` it stands at: the lanes rank their
-                // terms by `q` (ballots), and stage the face shifted by its bits within the limb in that order.
+                // terms by `q` (ballots), and stage the face and its bits within the limb in that order.
                 const uint32_t t = s, b = t & 63;
                 const uint32_t key = (j != UINT32_MAX && (t >> 6) < (uint32_t)L) ? (t >> 6) : 0xFFFFFFFFu;
                 const uint32_t below = lane == 0 ? 0u : 0xFFFFFFFFu >> (32 - lane);
@@ -3310,8 +3336,8 @@ __device__ void contact_body(const FieldWords &w, uint32_t store) {
                     nvalid += __popc(mk);
                 }
                 if (key != 0xFFFFFFFFu) {
-                    st0[warp][rank] = face << b;
-                    st1[warp][rank] = b == 0 ? 0 : face >> (64 - b);
+                    st0[warp][rank] = face;
+                    st1[warp][rank] = b;
                     sts[warp][rank] = key;
                     stj[warp][rank] = j;
                     stk[warp][rank] = k;
