@@ -6860,3 +6860,36 @@ fn the_lattice_deposit_keeps_the_whole_word_and_reads_the_read_part() {
     }
     assert_eq!(a.field, b.field, "a lattice finer than every grain changes nothing");
 }
+
+/// [definition; the lead, November 21, E6 of #1088] **One guard law for both series**: the half turn at its counted guard is the face the
+/// picked guard of 16 places gave at the field's grain `2^(−46)`; the turn's series at its counted guard stands within half a grain of
+/// a far finer sum of the same series (its nearest face) at every angle of a sweep, and its guard is the count of its terms'.
+#[test]
+fn one_guard_law_for_both_series() {
+    use crate::ratio::{exp_series, half_turn, series_guard};
+    assert_eq!(half_turn(MOVE_BITS + 16), 221_069_929_750_889, "the half turn's face at 2^-46 as the picked guard gave it");
+    assert_eq!((series_guard(1), series_guard(2), series_guard(22), series_guard(33)), (1, 2, 6, 7));
+    // The nearest face, from a sum forty places finer released once.
+    let reference = |b: i128| -> (i128, i128) {
+        let fine = MOVE_BITS + 40;
+        let (mut tr, mut ti) = (1i128 << fine, 0i128);
+        let (mut sr, mut si, mut k) = (tr, ti, 1i128);
+        loop {
+            let (re, im) = (release(-ti * b, MOVE_BITS), release(tr * b, MOVE_BITS));
+            (tr, ti) = (div_nearest(re, k), div_nearest(im, k));
+            if (tr, ti) == (0, 0) {
+                return (release(sr, 40), release(si, 40));
+            }
+            (sr, si, k) = (sr + tr, si + ti, k + 1);
+        }
+    };
+    let pi = half_turn(MOVE_BITS);
+    let mut off = 0usize;
+    for step in -400i128..=400 {
+        let b = div_nearest(pi * step, 400);
+        let (got, want) = (exp_series(0, b), reference(b));
+        off += usize::from(got != want);
+        assert!((got.0 - want.0).abs() <= 1 && (got.1 - want.1).abs() <= 1, "angle {step}/400 of a half turn: {got:?} against {want:?}");
+    }
+    assert_eq!(off, 0, "every angle of the sweep at its nearest face");
+}

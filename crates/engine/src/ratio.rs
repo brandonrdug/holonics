@@ -117,10 +117,21 @@ pub fn div_nearest(x: i128, k: i128) -> i128 {
     if x >= 0 { (x + k / 2) / k } else { -((-x + k / 2) / k) }
 }
 
-/// `e^(a + i b)` on `2^(−30)`, `a`, `b` on `2^(−30)`: the series summed until its term releases
-/// to zero at the grain.
-pub fn exp_series(a: i128, b: i128) -> (i128, i128) {
-    let mut term = (1i128 << MOVE_BITS, 0i128);
+/// [definition; the lead, November 21, E6 of #1088 (the precision record §6; the lattice rule at fan-in `n`)] **A series' guard**: a sum of
+/// `n` terms, each released to the nearest of a grain `g` places finer, stands within `n` units of `2^(−g)` of its value, so its release
+/// to the value's grain is within half a grain plus `n 2^(−g)`; `g = ⌈log₂ n⌉ + 1` keeps that excess under half a grain, and Ziv's test
+/// ([`exp_series`]) reads the few values whose fine sum stands within `n` units of a cut again `PLANE` places finer. One law for every series.
+pub fn series_guard(terms: u64) -> u32 {
+    crate::number::Count::new(terms).ceil_log2() + 1
+}
+
+/// The places Ziv's test widens a series by when its fine sum stands within its error of a cut: one byte plane.
+pub const PLANE: u32 = 8;
+
+/// `e^(a + i b)` summed on `2^(−(30 + guard))` until its term releases to zero there, with the count of its terms.
+fn exp_terms(a: i128, b: i128, guard: u32) -> ((i128, i128), u64) {
+    let fine = MOVE_BITS + guard;
+    let mut term = (1i128 << fine, 0i128);
     let mut sum = term;
     let mut k = 1i128;
     loop {
@@ -128,29 +139,80 @@ pub fn exp_series(a: i128, b: i128) -> (i128, i128) {
         let im = release(term.0 * b + term.1 * a, MOVE_BITS);
         term = (div_nearest(re, k), div_nearest(im, k));
         if term == (0, 0) {
-            return sum;
+            return (sum, k as u64);
         }
         sum = (sum.0 + term.0, sum.1 + term.1);
         k += 1;
     }
 }
 
-/// `π` on `2^(−bits)` by Machin's series `π = 16 atan(1/5) − 4 atan(1/239)`, each term an exact
-/// quotient sixteen grains finer, released once: the half turn's navigator face.
-pub fn half_turn(bits: u32) -> i128 {
-    const GUARD: u32 = 16;
-    let one = 1i128 << (bits + GUARD);
-    let atan_inverse = |k: i128| -> i128 {
-        let (mut power, mut sum, mut n) = (one / k, 0i128, 0i128);
-        while power != 0 {
-            let term = power / (2 * n + 1);
-            sum += if n % 2 == 0 { term } else { -term };
-            power /= k * k;
-            n += 1;
+/// `e^(a + i b)` on `2^(−30)`, `a`, `b` on `2^(−30)`: the series summed on a grain [`series_guard`] places finer than its value, the guard
+/// counted from the terms the series takes there (read again until the count's guard is the one it was summed at), and released once to the
+/// nearest face; where a part's fine sum stands within its error (one unit a term) of a cut between two faces, Ziv's test reads it again
+/// [`PLANE`] places finer. [the lead, November 21, E6 of #1088] Until then the series was summed at the value's own grain with no guard and
+/// stood up to 2.89 grains from its value (`receipts/2026-11-21_widths/series_guard.txt`).
+pub fn exp_series(a: i128, b: i128) -> (i128, i128) {
+    let mut guard = series_guard(1);
+    loop {
+        let (sum, terms) = exp_terms(a, b, guard);
+        let need = series_guard(terms);
+        if need > guard {
+            guard = need;
+            continue;
         }
-        sum
+        let err = i128::from(terms);
+        let half = 1i128 << (guard - 1);
+        let near_cut = |s: i128| {
+            let f = s - (release(s, guard) << guard);
+            half - f.abs() <= err
+        };
+        if near_cut(sum.0) || near_cut(sum.1) {
+            if guard >= MOVE_BITS {
+                return (release(sum.0, guard), release(sum.1, guard));
+            }
+            guard += PLANE;
+            continue;
+        }
+        return (release(sum.0, guard), release(sum.1, guard));
+    }
+}
+
+/// `π` on `2^(−bits)` by Machin's series `π = 16 atan(1/5) − 4 atan(1/239)`, each term an exact quotient [`series_guard`] places finer,
+/// released once: the half turn's navigator face. [the lead, November 21, E6 of #1088] The guard is the series' own: each term's floor and
+/// each power's floor stand within a unit, so the sum stands within `16 n₅ + 4 n₂₃₉` units for `n₅` and `n₂₃₉` terms, and the guard is
+/// [`series_guard`] of that count (read again until the count's guard is the one it was summed at), with Ziv's test at the cut; it stood as a
+/// picked 16 places, and the face at `2^(−46)` is the same at the counted guard.
+pub fn half_turn(bits: u32) -> i128 {
+    let machin = |guard: u32| -> (i128, u64) {
+        let one = 1i128 << (bits + guard);
+        let atan_inverse = |k: i128| -> (i128, u64) {
+            let (mut power, mut sum, mut n) = (one / k, 0i128, 0i128);
+            while power != 0 {
+                let term = power / (2 * n + 1);
+                sum += if n % 2 == 0 { term } else { -term };
+                power /= k * k;
+                n += 1;
+            }
+            (sum, n as u64)
+        };
+        let ((a5, n5), (a239, n239)) = (atan_inverse(5), atan_inverse(239));
+        (16 * a5 - 4 * a239, 16 * n5 + 4 * n239)
     };
-    release(16 * atan_inverse(5) - 4 * atan_inverse(239), GUARD)
+    let mut guard = series_guard(1);
+    loop {
+        let (sum, units) = machin(guard);
+        let need = series_guard(units);
+        if need > guard {
+            guard = need;
+            continue;
+        }
+        let f = sum - (release(sum, guard) << guard);
+        if (1i128 << (guard - 1)) - f.abs() <= i128::from(units) && guard < MOVE_BITS {
+            guard += PLANE;
+            continue;
+        }
+        return release(sum, guard);
+    }
 }
 
 /// `r̂ = r / ‖r‖_rms` on `2^(−16)` and `‖r‖_rms` on `2^(−16)`, `r` on `2^(−16)`; a zero face reads

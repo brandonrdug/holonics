@@ -10,7 +10,7 @@
 # law it could not derive. The campaign (#1088; the record of November 21) ends when picked, carrier, literal
 # and dead read zero.
 #
-# ceiling picked 13
+# ceiling picked 12
 # ceiling carrier 13
 # ceiling literal 0
 # ceiling dead 0
@@ -59,12 +59,10 @@ BLANK_HELD	crates/engine/src/navigator.rs	16	identity	STATE_BITS
 TEMPER_TOP	crates/engine/src/navigator.rs	7	carrier	the temperature's top place, from an additive chart held on 32 bits; a temperature is a store's state and its top grows by its carry
 LOCK_BACK_BITS	crates/engine/src/navigator.rs	33	derived	the lock's covector through its base: two faces and one place (its text)
 PACE_BITS	crates/engine/src/navigator.rs	24	identity	MATERIAL_BITS
-GUARD	crates/engine/src/ratio.rs	16	picked	Machin's guard for the half turn. Its law: a constant is read at the width its readers' cuts decide (radix.face-width-from-readers: 12 places past the faces on the field of November 11). The turn's series beside it (exp_series) carries no guard and stands up to 2.89 grains from its value over the rings' 15,368 angles (receipts/2026-11-21_widths/series_guard.txt)
 LN2_BITS	crates/engine/src/ratio.rs	30	identity	MOVE_BITS: ln 2's face on the moves' grain (E2 of #1088)
 OPEN_GRAIN_LEAST	crates/engine/src/ruler.rs	10	ruler	a ruler's coarsest grain, six places above the face's
 MIN_LIMBS	crates/engine-cuda/src/hnn/contact.rs	3	realization	the series row's carrier in limbs of 64 bits, read a row before its launch (field_exposure): the one width the engine reads from its value today
 MAX_LIMBS	crates/engine-cuda/src/hnn/contact.rs	20	realization	the widest contact kernel compiled (field_contact_l20); a wider row is refused, where number law N2 asks that the top grow
-SERIES_STEPS	crates/engine-cuda/kernels/field.cu	64	realization	the reciprocals' resident face holds 64 steps; the terms release to zero by the 25th and past it the division gives the same integer
 WINDOW_LIMBS	crates/engine-cuda/kernels/field.cu	8	realization	the contact carriers that add a term where it stands; wider ones shift it whole, the same bits
 MOMENT_COEFFICIENT_BITS	crates/engine-cuda/kernels/field_moment.cuh	90	twin	= COEFFICIENT_BITS @ crates/engine/src/field/moment.rs
 MOMENT_RETURN_BITS	crates/engine-cuda/kernels/field_moment.cuh	84	twin	= RETURN_BITS @ crates/engine/src/field/moment.rs
