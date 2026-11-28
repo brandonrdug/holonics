@@ -176,6 +176,32 @@ fn epoch_face(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, 
     EpochFace { code, escape, rings }
 }
 
+/// [definition; Fable's check and the formal thread's order of November 28 20:43 UTC, its step (a)] **The face's covector on the level's
+/// read** (`Scale::face_through`): one compared epoch's `δx̂¹_c = release(Σ_i Σ_r (π_i − q_i)(r) W_i(r, c) + (p_esc − 1[esc]) w_esc(c), 24)`
+/// on `2^(−24)`, what the level's lane chart's adjoint carries into its ticks and restriction.
+#[allow(clippy::too_many_arguments)]
+pub fn face_back(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits, target: Option<usize>) -> Vec<i64> {
+    let f = epoch_face(field, glue, off, d1, x, fu, target, true);
+    let mut dr = vec![0i128; d1];
+    for (c, slot) in dr.iter_mut().enumerate() {
+        *slot += f.escape * glue[off.we + c] as i128;
+    }
+    if let Some(pi) = f.rings.as_ref() {
+        for i in 0..2 {
+            for (slot, &gr) in pi[i].iter().enumerate() {
+                if gr == 0 {
+                    continue;
+                }
+                let r = fu.residues[i][slot];
+                for (d, &w) in dr.iter_mut().zip(&glue[off.w[i] + r * d1..off.w[i] + (r + 1) * d1]) {
+                    *d += gr as i128 * w as i128;
+                }
+            }
+        }
+    }
+    dr.into_iter().map(|v| release(v, MATERIAL_BITS) as i64).collect()
+}
+
 /// [definition] **One compared epoch through the face** ([module](self)): the code of its successor on `2^(−20)` bits, and, where `g`
 /// is given (the glue's covector), the face's covector added into its own blocks. `target` is the successor's held index, `None` where
 /// it escapes.
@@ -336,5 +362,21 @@ mod unit_face_tests {
         let mut batch = vec![0i128; glue.len()];
         assert_eq!(face_batch(&field, &glue, &off, d1, &read, &jobs, &fu, Some(&mut batch)), (code, 4, 2));
         assert_eq!(batch, one);
+        // the covector on the level's read moves the code as a small step of the read does (a held successor and an escape): the code's
+        // change over a step of 2^(−10) in one coordinate against the covector's prediction, both on 2^(−20) bits
+        for t in [Some(target), None] {
+            let dr = face_back(&field, &glue, &off, d1, &x, &fu, t);
+            for c in 0..d1 {
+                let step = 1i32 << (FACE_BITS - 10);
+                let mut up = x;
+                up[c] += step;
+                let mut down = x;
+                down[c] -= step;
+                let moved = face_read(&field, &glue, &off, d1, &up, &fu, t, None).unwrap() - face_read(&field, &glue, &off, d1, &down, &fu, t, None).unwrap();
+                // dr on 2^(−24) a unit of the read (2^(−16)): the code moves by dr · 2·step, read on 2^(−20)
+                let predicted = (dr[c] as i128 * 2 * step as i128) >> (COVECTOR_BITS + FACE_BITS - READ_BITS);
+                assert!((moved as i128 - predicted).abs() <= 1 + predicted.abs() / 8, "coordinate {c}: moved {moved} against {predicted}");
+            }
+        }
     }
 }

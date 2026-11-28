@@ -47,6 +47,9 @@ pub(crate) struct TowerRun<'c> {
     pub(crate) face_code: (i64, usize, usize),
     /// [the review's step 3] The level's read after its ticks, fetched for the face, kept for the join (`Scale::join`) once her faces stand.
     pub(crate) face_read: Vec<i32>,
+    /// [step (a), `Scale::face_through`] The face's covector on the level's read (`[j][D₁]` on `2^(−24)` over the batch's epochs), formed on
+    /// the host beside the face and run through the level's ticks and restriction on the card.
+    pub(crate) face_dr: Vec<i64>,
 }
 
 /// A site that reads no epoch (`LEVEL_NONE` in `kernels/field.cu`).
@@ -142,7 +145,7 @@ impl<'c> Resident<'c> {
             None
         };
         let face_g = (returning && s.face.is_some()).then(|| vec![0i128; s.glue.len()]);
-        Ok(TowerRun { cwords, glue_at: glue.device_ptr(), _cup: cup, _glue: glue, cg, gg, harmonics: s.harmonics, split: s.split, section: level_section(field.declaration.alphabet), pi: field.half_turn(), offsets, reach_a: reach(a, offsets.1), reach_b: reach(b, offsets.3), before, face_g, face_code: (0, 0, 0), face_read: Vec::new() })
+        Ok(TowerRun { cwords, glue_at: glue.device_ptr(), _cup: cup, _glue: glue, cg, gg, harmonics: s.harmonics, split: s.split, section: level_section(field.declaration.alphabet), pi: field.half_turn(), offsets, reach_a: reach(a, offsets.1), reach_b: reach(b, offsets.3), before, face_g, face_code: (0, 0, 0), face_read: Vec::new(), face_dr: Vec::new() })
     }
 
     /// A batch's epochs staged as the level's field's regions (an epoch definite where its every place is, keyed where any is: unresolved
@@ -533,6 +536,18 @@ impl<'c> Resident<'c> {
         // residue's row on a thread of its own; bit for bit the epochs' single reads. The face keeps its own comparison where the level joins
         // her face (`unit_join_host`); the level's read is kept for the join.
         let (code, n, esc) = holonics_engine::field::unit_face::face_batch(field, &s.glue, &off, d1, &read, &jobs, &fu, tr.face_g.as_deref_mut());
+        // [step (a)] Where the face's covector reaches the level's own loci, its covector on the level's read, each compared epoch's.
+        if s.face_through && tr.face_g.is_some() {
+            use rayon::prelude::*;
+            let backs: Vec<(usize, Vec<i64>)> = jobs.par_iter().map(|&(e, t)| (e, holonics_engine::field::unit_face::face_back(field, &s.glue, &off, d1, &read[e * d1..(e + 1) * d1], &fu, t))).collect();
+            let mut dr = vec![0i64; tb.st.sites.max(epochs) * d1];
+            for (e, back) in backs {
+                for (slot, v) in dr[e * d1..(e + 1) * d1].iter_mut().zip(back) {
+                    *slot += v;
+                }
+            }
+            tr.face_dr = dr;
+        }
         tr.face_read = read;
         tr.face_code.0 += code;
         tr.face_code.1 += n;
@@ -616,7 +631,23 @@ impl<'c> Resident<'c> {
                 self.level_stream_back(field, words, tr, tb, sum.device_ptr(), Some(back), cb)
             }
             None => self.level_stream_back(field, words, tr, tb, back.dx.device_ptr(), Some(back), cb),
+        }?;
+        // [step (a), `Scale::face_through`] The face's own comparison, a stream of its own through the level's read, its ticks and its
+        // restriction's material, stopping there (the host's `level_face_stream`).
+        if s.face_through && !tr.face_dr.is_empty() {
+            let (d1, h) = (s.coarse.declaration.width, tr.harmonics);
+            let (a, ab, ..) = tr.offsets;
+            let epochs = tb.st.sites;
+            let cg = tr.cg.as_deref().ok_or(TowerError::Refused("a level's reverse without its levels' covectors"))?;
+            let gg = tr.gg.as_deref().ok_or(TowerError::Refused("a level's reverse without its levels' covectors"))?;
+            let dr = self.timed(Kind::Copy, || self.take_up(&tr.face_dr[..epochs * d1])).map_err(device)?;
+            self.ratio_adjoint(&mut tr.cwords, tb.read1.device_ptr(), tb.scale1.device_ptr(), dr.device_ptr(), 0, cb.dx.device_ptr(), false)?;
+            for (at, tick) in tb.ticks.iter().enumerate().rev() {
+                self.tick_back(&s.coarse, &mut tr.cwords, tick, at, cg, cb, cb.dm.device_ptr(), epochs, false)?;
+            }
+            self.outer_biased(&mut tr.cwords, gg, a as u64, ab as u64, d1, h * field.declaration.width, cb.dx.device_ptr(), d1, tb.restricted.device_ptr(), h * field.declaration.width, true, false)?;
         }
+        Ok(())
     }
 
     /// One stream of the level's reverse ([`Resident::tower_back`]; the host's `level_stream_before`): the covector at `from` of the fine

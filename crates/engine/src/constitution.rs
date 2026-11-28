@@ -320,7 +320,7 @@ impl Constitution {
         if let Some(s) = &self.scale {
             let glue: Vec<String> = s.glue.iter().map(i32::to_string).collect();
             let bank = if s.bank.is_empty() { String::new() } else { format!(" bank {}", s.bank.iter().map(u32::to_string).collect::<Vec<_>>().join(",")) };
-            let face = s.face.map_or(String::new(), |p| format!(" face {} {}{}", p[0], p[1], if s.join { " join" } else { "" }));
+            let face = s.face.map_or(String::new(), |p| format!(" face {} {}{}{}", p[0], p[1], if s.join { " join" } else { "" }, if s.face_through { " through" } else { "" }));
             out.push_str(&format!("level {} {}{}{}{}{face}{bank}\n{}{}\n", s.harmonics, s.split, if s.strand { " strand" } else { "" }, if s.receipt { if s.inside { " receipt inside" } else { " receipt" } } else { "" }, if s.lane { " lane" } else { "" }, s.coarse.to_text(), glue.join(" ")));
             // [the lead, November 27] The level's founded units on their own lines after the glue, where it holds them ([`Scale::units`]).
             if let Some(u) = &s.units {
@@ -356,15 +356,19 @@ impl Constitution {
             };
             // [the lead, November 28] The word `face` and its two periods before `bank`, where the level has its face ([`Scale::face`]).
             // [the lead, November 28] The word `join` after the face's periods, where the level joins her face ([`Scale::join`]).
-            let (head, face, join) = match head.rsplit_once(" face ") {
+            // [the lead, November 28] The word `through` last after them, where the face's covector reaches the level's own loci
+            // ([`Scale::face_through`]).
+            let (head, face, join, face_through) = match head.rsplit_once(" face ") {
                 Some((h, p)) => {
+                    let face_through = p.ends_with(" through");
+                    let p = p.strip_suffix(" through").unwrap_or(p);
                     let join = p.ends_with(" join");
                     let p = p.strip_suffix(" join").unwrap_or(p);
                     let w: Vec<usize> = p.split(' ').map(|x| x.parse::<usize>().map_err(|_| TowerError::Refused("a level's face that is not two periods"))).collect::<Result<_>>()?;
                     let [p0, p1] = w[..] else { return refuse("a level's face that is not two periods") };
-                    (h, Some([p0, p1]), join)
+                    (h, Some([p0, p1]), join, face_through)
                 }
-                None => (head, None, false),
+                None => (head, None, false, false),
             };
             // [the lead, November 24] The word `lane` last, where the fine field's last lane is the level's own ([`Scale::lane`]).
             let lane = head.ends_with(" lane");
@@ -392,7 +396,7 @@ impl Constitution {
             if face.is_some() && units.as_ref().map(|u| u.periods) != face {
                 return refuse("a level's face whose periods are not its unit store's rings");
             }
-            field.scale = Some(Box::new(Scale { harmonics, split, coarse, glue, receipt, inside, strand, bank, lane, units, face, join }));
+            field.scale = Some(Box::new(Scale { harmonics, split, coarse, glue, receipt, inside, strand, bank, lane, units, face, join, face_through }));
         }
         Ok(field)
     }

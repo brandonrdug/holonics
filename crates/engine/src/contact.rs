@@ -1627,6 +1627,28 @@ impl Constitution {
         Ok(pass.faces.iter().enumerate().map(|(t, f)| (t > 0 && classes[t] < self.declaration.alphabet).then(|| (face_code(f.masses[classes[t]].max(1), f.total), joined(t)))).collect())
     }
 
+    /// [measurement; the review's step 2] [`Constitution::strand_face_codes`] with each epoch's successor coded from another epoch's state
+    /// (`ScalePass::face_codes_shuffled`). A reading.
+    #[allow(clippy::type_complexity)]
+    pub fn strand_face_codes_shuffled(&self, classes: &[usize], past: bool) -> Result<Option<Vec<(usize, Option<usize>, i64)>>> {
+        let pass = self.strand_pass(classes, false, past)?;
+        match (self.scale.as_deref(), pass.tower.as_ref()) {
+            (Some(s), Some(t)) => Ok(Some(t.face_codes_shuffled(self, s)?)),
+            _ => Ok(None),
+        }
+    }
+
+    /// [measurement; the review's step 2, read at its consumer] [`Constitution::strand_face_codes`] with each compared epoch's successor's
+    /// span in the known stream, `[start, end)`. A reading.
+    #[allow(clippy::type_complexity)]
+    pub fn strand_face_spans(&self, classes: &[usize], past: bool) -> Result<Option<Vec<(usize, Option<usize>, i64, usize, usize)>>> {
+        let pass = self.strand_pass(classes, false, past)?;
+        Ok(pass.tower.as_ref().map(|t| {
+            let a = t.anchors();
+            t.face_codes().iter().map(|&(j, u, c)| (j, u, c, a[j + 1], a.get(j + 2).copied().unwrap_or(classes.len()))).collect()
+        }))
+    }
+
     pub fn strand_face_codes(&self, classes: &[usize], past: bool) -> Result<Option<Vec<(usize, Option<usize>, i64)>>> {
         if self.scale.as_deref().is_none_or(|s| s.face.is_none()) {
             return Ok(None);
