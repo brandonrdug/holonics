@@ -621,3 +621,10 @@ the named-in-time cut closes on them less often and the yardstick moved with the
 Fixed 2026-11-28T15:56Z (date -u 15:56:47), before the read.
 G-Z80 (0.5). With units refounded between W136e's own ends at a crossing on its end, the same ruler reads an escape share under 0.45
   and a gain over the escaped unigram of at least 0.36 bits an epoch.
+
+Scored 2026-11-28T16:08Z on the lead's read of 16:09 UTC: G-Z75 held. At the second lap W136c's forward code reads 1.0905 against
+W136p2's 1.0823, +0.0082 ±0.0015 (lap 1 +0.0070); by class first letters +0.0066, letters inside +0.0079, spaces +0.0048, marks
++0.0164, digits +0.0020; the first 100 places past the reach cut at 256 read 1.377 against 1.336; the held cavity −0.0287 (card,
+e5rc). G-U4 (a) and (b) missed, (c) held. W136e reads 1.0906. Read beside the score: the first letters' excess fell from +0.0156 to
++0.0066 while the closed classes rose (spaces +0.0019 to +0.0048), so the second lap spread the excess across the classes, the flat
+part of the row's capacity price, with the part drawn at her open places shedding.
