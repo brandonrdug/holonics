@@ -1,6 +1,6 @@
 # A unit is founded by its saving over its pool's choice, held by a leaky count, and moved at its own mean's rate
 
-[interpretation at weight 0.65, with four finite statements in Lean and the guesses G-Z58 to G-Z80 fixed before their reads;
+[interpretation at weight 0.65, with eight finite statements in Lean and the guesses G-Z58 to G-Z80 fixed before their reads;
 the formal thread, November 27, on the lead's question of 22:51 UTC] Status: the description charge and the store's upkeep for
 the first step of Fable's whole-project review (units founded on the card by October's lap law), written as one composition, with
 what it predicts for the lead's build.
@@ -366,10 +366,58 @@ through step 3's join, where the two codes become one comparison at her face. Be
 reaching her loci, is the pull through the shared fine field that cost every register
 ([the record of November 23](2026-11-23_THE_LEVELS_RECEIPT_AT_EVERY_PLACE_ASKS_THE_WORD_BEFORE_FOR_A_LAW_IT_DOES_NOT_HOLD_AND_ITS_PULL_RUNS_THROUGH_THE_SHARED_FINE_FIELD_SO_IT_COSTS_EVERY_REGISTER.md)).
 
-## 11. Owners
+## 11. The join at her face is the level's two paths read a letter at a time (the lead's step 3 questions, 18:27 UTC)
+
+Step 2's face is built (#1227): its lap W137f runs beside its control W137q, and on the 100 held cut rows it opens at 5.40 bits an
+epoch, 10.25 at held successors over 48% of the epochs and 0.90 at escapes, its held successors 0.013 cheaper after 30 sections.
+The review's third step joins the level to her face, `p ∝ p_her · p_level^λ` with `λ` the level's own confidence, and takes out
+the row the level adds into her states. The lead asked the factor's form, the confidence's law, the covectors and the order.
+
+**The composition (0.65).** At a place `t` inside epoch `j + 1`, with the epoch's letters `π` before it, the level holds two
+paths: a held unit that continues `π`, and the escape with the units that end at `π`, whose next letter is her face's.
+
+```
+f(x)    = Σ_(u ⊐ πx) p_j(u) / Σ_(u ⊐ π) p_j(u)                       the held units' next letter, over units strictly continuing π
+ρ_t     = log Σ_(u ⊐ π) p_j(u) − log( Σ_(u = π) p_j(u) + p_esc · P_her(π) )      the level's read power, its posterior log-odds
+α_t     = σ(a ρ_t + g)                                                the confidence, odds' = e^g · odds^a
+p(x)    = (1 − α_t) p_her(x) + α_t f(x) = p_her(x) · (1 − α_t + α_t f(x) / p_her(x))
+β_t     = α_t f(x_t) / p(x_t)                                         the held path's share of the letter that came
+```
+
+with `P_her(π)` her spelling of the prefix as it ran. The factor sums to one against her face (Lean `two_path_join_normalizes`,
+`two_path_join_factor`), so it needs no partition at each place, and it is flat at `α = 0`, where no held unit continues the
+prefix. At `a = 1`, `g = 0` it is the level's two-paths code of §2 read letter by letter: over an epoch the chain rule gives
+`−log(p(u*) + p_esc · P_her(w))`, the two paths' joint code of the word `w` (Lean `two_paths_code_le`), and the epoch's units that
+end inside it hand their letters to her. The depths join by a product, her face times the factor, as §23 of the word record found
+(G-Z56, G-Z57); the mixture inside the factor is over one depth's listed paths at their posterior, where a unit that does not
+continue the prefix weighs nothing, never a depth whose unmet addresses read at the background, which is what `mixture_with_flat_le`
+prices. A factor `f^λ` alone is zero at every letter an escaped word spells and no held unit continues, and a mixture weighted by
+the prior `p_esc` never learns from the prefix. The confidence is §23's exponent law, `λ = g + a ρ`, written on the level's odds:
+`a` is the exponent on its evidence and `g` the shift of its prior, located by the one comparison and never set by hand.
+
+**The covectors (0.65).** On the confidence's logit the descent is `β_t − α_t` (Lean `two_path_confidence_covector`), so `(g, a)`
+descend by `(β_t − α_t)(1, ρ_t)`, the held path's share of the letter that came less the confidence it was given. Her logits take
+`(1 − β_t)(p_her − q)` (Lean `two_path_her_share`): she learns a letter by the share of it the level did not spell, all of it at an
+escape and none where a unit spelled it: the receiver's news, `κ = S ⊖ E`, where what the receiver already predicts cancels. `P_her(π)`
+is held as read (`agent-inferred`, 0.6): its covector into her past faces would ask her to spell a held unit's prefix worse to raise
+the level's confidence. The level's face takes the joined covector alone. Summed over an epoch it is the gradient of its own
+two-paths code, so a second comparison on `C¹` beside it counts the word twice, as two rings on their own covectors held a word
+near `P(u)²` (§10), and `C¹` stays a reading of the level in its own unit.
+
+**The order (0.6).** Taking out the row is taking out the prolongation `B⁻` with `b_B⁻` and the slow store's `B_bank`, which add
+`v⁻(j)` into her fine states at the sites that read epoch `j`, so that the level reaches her only through the factor. It runs as
+two arms: the join with the row still in, beside W137f continued, and then the row out from that arm's state, beside it continued.
+In the second the adjoint moves with the forward: the level's ticks and restriction take the joined covector through `x̂¹` where
+they took her comparison through the row, one change of the route. The row's net without the factor stands on record (+0.0056
+nats a place, W136k against W136p2), so an arm that took it out first would read what the records hold; with the factor in, its
+removal reads the row's net beside the unit news the factor carries, which G-Z78 named. Guesses on the join are fixed once its first
+sections are read at their owner.
+
+## 12. Owners
 
 - Lean: `HolonicsResearch/HNN/OwnCycleCells.lean`, `leaky_count_fixed`, `leaky_count_rises_below_fixed`,
-  `cooled_rate_is_mean` and `cut_at_background_is_news` (checked); §6 composes `cooled_rate_is_mean` and `flat_factor_normalizes`
+  `cooled_rate_is_mean` and `cut_at_background_is_news` (checked), and for §11 `two_path_join_normalizes`, `two_path_join_factor`,
+  `two_path_confidence_covector` and `two_path_her_share` (checked); §6 composes `cooled_rate_is_mean` and `flat_factor_normalizes`
   and adds no statement; §7 composes `cooled_rate_is_mean` and adds none.
 - Atlas: `tower.chain-becomes-a-part-held-beside-its-pieces` (objects).
 - Guesses: G-Z58 to G-Z80.
