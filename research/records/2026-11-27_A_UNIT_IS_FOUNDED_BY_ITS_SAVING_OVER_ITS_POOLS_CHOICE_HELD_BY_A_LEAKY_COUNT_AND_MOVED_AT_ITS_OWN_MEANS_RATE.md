@@ -416,14 +416,46 @@ W137f's own comparison and its blocks in this arm, and the join's covector reach
 the face take the joined covector only held for the mixture, whose covector summed over an epoch is the two paths' code; at
 `λ = 0` it would stop the face. The join's reach into the face is an arm of its own.
 
-**The order (0.6).** Taking out the row is taking out the prolongation `B⁻` with `b_B⁻` and the slow store's `B_bank`, which add
-`v⁻(j)` into her fine states at the sites that read epoch `j`, so that the level reaches her only through the factor. It runs as
-two arms: the join with the row still in, beside W137f continued, and then the row out from that arm's state, beside it continued.
-In the second the adjoint moves with the forward: the level's ticks and restriction take the joined covector through `x̂¹` where
-they took her comparison through the row, one change of the route. The row's net without the factor stands on record (+0.0056
-nats a place, W136k against W136p2), so an arm that took it out first would read what the records hold; with the factor in, its
-removal reads the row's net beside the unit news the factor carries, which G-Z78 named. Guesses on the join are fixed once its first
-sections are read at their owner.
+**The order (0.7, Fable's milestone check of 20:35 UTC).** Taking out the row is taking out the prolongation `B⁻` with `b_B⁻` and
+the slow store's `B_bank`, which add `v⁻(j)` into her fine states at the sites that read epoch `j`, so that the level reaches her
+only through the factor. The order given at 18:35 UTC, the join first and then the row out with the level's ticks and restriction
+taking the joined covector through `x̂¹`, starves the level: that covector is `λ` times the factor's, and W137f's level (no receipt,
+no inside, no slow store) is trained only by her comparison through the row, its face's covector stopping at the face's blocks, so
+its state learns to help her letters and its face codes a held successor near 9.1 bits where she spells that unit for about 5 or
+less (Fable's estimate from the lead's class means). A factor with no news past hers is flat, and `λ` stays near zero. The level
+deposits from its own comparison at its own loci (the review's F6), and the order is three arms of one change each: the face's own
+covector reaches the level's ticks and restriction, kept inside the level (the `inside` route of November 26), with the row in;
+then the row out; then the join, on a level that has news. The join's lap may run beside them, its guess fixed as flat and its
+number at its first sections, and it reads the level's news past hers as its located `λ`. Before the first, step 2's pass is read
+at its consumer: per held unit where a word opens, the face's code `−log₂ p_level(u)` against her spelled code of the same unit at
+that place, at W137f's and W137q's means. The join has news only where the first stands under the second, since `r` at the unit's
+letters is that comparison made letter by letter; with half the epochs escaping, the level speaks on half its clock until the
+crossings grow its vocabulary.
+
+**The level's news past her is a unit she has not met, named from its vocabulary (0.65; the lead's consumer read of 20:55 UTC and
+its partition of 21:00 UTC).** On W137f's lap mean over 100 held cut rows, at the 5,493 epochs whose successor is held, the face
+codes the unit at 9.007 bits where her spelling, the sum of her own codes over the unit's span, is 4.741: the face is 4.27 bits
+dearer, it codes under her for 9.5% of held units, and the summed news `n = E_u max(0, s(u) − c(u))`, with `s` her spelling and `c`
+the face's code, is 0.131 bits a unit. The share under is flat in the unit's length (0.090 to 0.099 from two letters to five, 0.08
+to 0.19 from six to eight); the opening face on the same cut reads 10.250, 5.0% under and 0.094 of news. Step 2's own readings on
+that mean: 4.879 bits an epoch against the opening's 5.411, 5.047 for a count of single units fitted on the other half of the rows,
+and 5.290 with the states deranged within each row, so the state carries 0.41 bits an epoch. The guess fixed on it at 20:59 UTC
+read the level's news as address, a unit of the row recurring where her letter readout could not conjoin it (G-Z81), and missed the
+reverse way: of the 522 units the face codes under her, 0.218 were met earlier in the row against 0.386 of the other 4,971 (0.258
+against 0.441 among the top third by count), so the face's share under is 11.8% at a unit new to the row and 5.6% at one met in
+it. She copies: a unit her reach holds she spells cheaply from her own past, and the level's unit prior beats her only where her
+reach holds no copy and her constitution must spell the unit letter by letter. Her spelling is therefore two terms, her copy where
+her skins hold the unit and her constitution's spelled prior where they do not, and the level's news past her is the second term's
+excess over a unit named from the level's vocabulary. The rows are about 375 places and her skins 650 to 1,040, so on these rows
+every recurrence is hers to copy, and the level's own reach, a unit met beyond her skins, cannot show: it is read on passages longer
+than her skins, against units new to the passage (G-Z84). The join's gain is bounded by the news, `n` times the held units a place,
+about `0.131 × 0.146 ≈ 0.019` bits a place, reached only if `λ` picked out exactly the units under her; `λ = g + aρ` cannot tell a
+copy from a new unit, so it opens flat. Her copy is legible at the place from her own face, whose spread falls where she copies, so
+the exponent's next term is her face's entropy, `λ = g + aρ + b·h_her`, opened at `b = 0` and descending
+`(log r(x_t) − E_p log r)·h_her` (`agent-inferred`, 0.6: a path's exponent in a product is its precision, and each path reads its
+own precision by its own spread). A uniform fall `Δf` of the face's code raises the news by `Δn ≈ s_under·Δf`; a level whose ticks
+learn to copy lowers its code most where she is already cheap, which also keeps `Δn/Δf` small, so G-Z82's ratio clause no longer
+parts naming from copying. G-Z81 to G-Z83 (fixed 20:59 UTC) and G-Z84 (21:03 UTC) score the readings.
 
 ## 12. Owners
 
