@@ -35,7 +35,8 @@
 # W135c's end at every hardware thread it took 423 s and 310 s for its first two sections, held 14.2 GB resident and 17.4 GB of swap
 # beside the lead's runs, and the kernel killed it in its third (16:43 UTC), so a LINE whose parity reads such a state names
 # PARITY_THREADS: each thread folds its own covector over the material and holds its region's pass, so the resident set falls with
-# the threads (about 1.3 GB a thread there).
+# the threads. Read on that state: 31.6 GB at 24 threads and about 17 GB at 10 (20:11 UTC, 847 s for the 3 sections), so about
+# 6.6 GB beside about 1 GB a thread.
 set -u -o pipefail
 [ $# -eq 3 ] || { echo "usage: bash tools/gate_engine.sh LINE BIN OUT"; exit 2; }
 LINE=$1; BIN=$2; OUT=$3
