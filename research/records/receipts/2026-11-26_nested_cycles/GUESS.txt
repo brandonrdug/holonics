@@ -628,3 +628,9 @@ W136p2's 1.0823, +0.0082 ±0.0015 (lap 1 +0.0070); by class first letters +0.006
 e5rc). G-U4 (a) and (b) missed, (c) held. W136e reads 1.0906. Read beside the score: the first letters' excess fell from +0.0156 to
 +0.0066 while the closed classes rose (spaces +0.0019 to +0.0048), so the second lap spread the excess across the classes, the flat
 part of the row's capacity price, with the part drawn at her open places shedding.
+
+Scored 2026-11-28T16:40Z on the lead's read of 16:40 UTC: G-Z78 held. Both arms from W135c's end with the repair, differing by the
+cut alone: W136e (named in time, e5rf) 1.0906 against W136k (the peaks a place late, e5rg) 1.0879, +0.0027 ±0.0011; by class first
+letters +0.0130 ±0.0039, letters inside +0.0016 ±0.0011, spaces −0.0020 ±0.0019, marks +0.0066 ±0.0070, digits −0.0019 ±0.0055.
+Beside it W136k stands +0.0056 over the plain line's W136p2 (1.0823), where W136c, the same cut reading class 0 at open places, stood
++0.0082: the repair to written classes took about a third of the store's forward cost.
