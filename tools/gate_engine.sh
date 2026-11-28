@@ -10,7 +10,8 @@
 #   PLACES          the read's places (the line's read script's count);
 #   TRAINS          the state the line trains now (its last lap's end, or the state its running arm trained from);
 #   PARITY_FROM     optional: the state the parity reads, carrying every part of TRAINS (default FROM), with PARITY_S and PARITY_C2
-#                   its store and training codec (default S and C2) and PARITY_LAP_LOG the log of a lap that trained from it.
+#                   its store and training codec (default S and C2) and PARITY_LAP_LOG the log of a lap that trained from it;
+#   PARITY_THREADS  optional: the host threads of the parity's reference (RAYON_NUM_THREADS; default every hardware thread).
 # BIN is the athena build under test (release, the card's). OUT is a new scratch directory.
 #
 # Beside whatever else the card runs (Brandon, November 15 16:20: only a timing hold takes the card alone; a gate checks bits, which
@@ -30,7 +31,11 @@
 # Prints GATE_ENGINE EQUAL or DIFFERS; exits 0 or 1. Parity alone cannot see a change of law made on both realizations, and the
 # reproduction alone cannot see a realization that agrees with the line by luck of the sections it read, so both are run.
 # Projection (November 14): parity about 70 s a section on the host's side, the training 20 s, the read 310 s; about 9 minutes, and the
-# deadline 30 minutes a step. On W134's state (November 28) the parity's host side took 272 s a section, 14 minutes for its 3.
+# deadline 30 minutes a step. On W134's state (November 28) the parity's host side took 272 s a section, 14 minutes for its 3; on
+# W135c's end at every hardware thread it took 423 s and 310 s for its first two sections, held 14.2 GB resident and 17.4 GB of swap
+# beside the lead's runs, and the kernel killed it in its third (16:43 UTC), so a LINE whose parity reads such a state names
+# PARITY_THREADS: each thread folds its own covector over the material and holds its region's pass, so the resident set falls with
+# the threads (about 1.3 GB a thread there).
 set -u -o pipefail
 [ $# -eq 3 ] || { echo "usage: bash tools/gate_engine.sh LINE BIN OUT"; exit 2; }
 LINE=$1; BIN=$2; OUT=$3
@@ -47,7 +52,8 @@ mkdir "$OUT" || exit 2
 status=0
 (
   echo "# gate begun $(date -u +%H:%M:%S)"
-  env -i HOME="$HOME" PATH="$PATH" $M parity timeout 1800 "$BIN" parity complete-language parity-store "$U0" "$(sha "$U0")" "$PARITY_S" "$(sha "$PARITY_S/STORE.tsv")" prefix "$K" "$(sha "$K")" "$PARITY_C2" "$(sha "$PARITY_C2")" "$H" "$(sha "$H")" 3 3 1800000 "$OUT/parity" "$PARITY_FROM" "$(sha "$PARITY_FROM")" > "$OUT/parity.log" 2>&1
+  echo "# parity: host threads ${PARITY_THREADS:-all}"
+  env -i HOME="$HOME" PATH="$PATH" ${PARITY_THREADS:+RAYON_NUM_THREADS=$PARITY_THREADS} $M parity timeout 1800 "$BIN" parity complete-language parity-store "$U0" "$(sha "$U0")" "$PARITY_S" "$(sha "$PARITY_S/STORE.tsv")" prefix "$K" "$(sha "$K")" "$PARITY_C2" "$(sha "$PARITY_C2")" "$H" "$(sha "$H")" 3 3 1800000 "$OUT/parity" "$PARITY_FROM" "$(sha "$PARITY_FROM")" > "$OUT/parity.log" 2>&1
   echo "# parity: exit $? $(date -u +%H:%M:%S)"
   env -i HOME="$HOME" PATH="$PATH" $M repro timeout 1800 "$BIN" train complete-language train-store "$U0" "$(sha "$U0")" "$S" "$(sha "$S/STORE.tsv")" prefix "$K" "$(sha "$K")" "$C2" "$(sha "$C2")" "$H" "$(sha "$H")" 24 24 1800000 "$OUT/repro" "$FROM" "$(sha "$FROM")" > "$OUT/repro.log" 2>&1
   echo "# repro: exit $? $(date -u +%H:%M:%S)"

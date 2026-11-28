@@ -1,0 +1,26 @@
+# card tests: lock taken 14:32:12
+pid, used_gpu_memory [MiB]
+## unfixed
+test hnn::field::tests::the_opening_compared_in_a_field_that_reads_twice_returns_its_fades_on_the_card ... FADES_TWICE_PARITY faded regions unequal=16 first=Some(("fade 0", 1915300374, 1005256740)) opening_nonzero=1024 fades=[(1915300374, 1005256740), (8683515766, 8222145648), (4987330803, 3735024246), (-3814928746, -990425114)]
+thread 'hnn::field::tests::the_opening_compared_in_a_field_that_reads_twice_returns_its_fades_on_the_card' (1636650) panicked at crates/engine-cuda/src/hnn/field.rs:624:17:
+assertion `left == right` failed: faded, regions: every covector entry
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 38 filtered out; finished in 1.63s
+## fixed
+test hnn::field::tests::the_classes_fade_rates_on_the_card_read_the_hosts_bits ... FADE_RATE_PARITY strands unequal=0 first=None rates=[(910557184, 910557184), (490602496, 490602496), (628948992, 628948992), (1354432512, 1354432512)]
+FADE_RATE_PARITY regions unequal=0 first=None rates=[(829227008, 829227008), (233439232, 233439232), (-310706176, -310706176), (0, 0)]
+test hnn::field::tests::the_opening_compared_in_a_field_that_reads_twice_returns_its_fades_on_the_card ... FADES_TWICE_PARITY faded regions unequal=0 first=None opening_nonzero=1024 fades=[(1915300374, 1915300374), (8683515766, 8683515766), (4987330803, 4987330803), (-3814928746, -3814928746)]
+FADES_TWICE_PARITY faded strands unequal=0 first=None opening_nonzero=1024 fades=[(-1296142722, -1296142722), (953857129, 953857129), (12411771599, 12411771599), (-8319380197, -8319380197)]
+FADES_TWICE_PARITY faded, rated regions unequal=0 first=None opening_nonzero=1024 fades=[(1326805344, 1326805344), (8326165728, 8326165728), (4500255331, 4500255331), (-1525958984, -1525958984)]
+FADES_TWICE_PARITY faded, rated strands unequal=0 first=None opening_nonzero=1024 fades=[(-911525605, -911525605), (1743129841, 1743129841), (14234431099, 14234431099), (-8272540223, -8272540223)]
+FADES_TWICE_PARITY faded, twinned regions unequal=0 first=None opening_nonzero=1024 fades=[(1327532160, 1327532160), (8753517402, 8753517402), (4273232619, 4273232619), (-176298638, -176298638)]
+FADES_TWICE_PARITY faded, twinned strands unequal=0 first=None opening_nonzero=1024 fades=[(-1247082533, -1247082533), (1010230890, 1010230890), (12440617142, 12440617142), (-8187462821, -8187462821)]
+test hnn::field::tests::the_rings_fades_on_the_card_read_the_hosts_bits ... FADE_PARITY strands unequal=0 first=None fades=[(-3966288509, -3966288509), (-3529334906, -3529334906), (6467858009, 6467858009), (1559068936, 1559068936)]
+FADE_PARITY regions unequal=0 first=None fades=[(-1014773513, -1014773513), (1429195734, 1429195734), (1829626772, 1829626772), (-6544219322, -6544219322)]
+test hnn::field::tests::the_rings_second_fades_on_the_card_read_the_hosts_bits ... TWIN_PARITY carried strands unequal=0 first=None chart_nonzero=1024 fades=[(897029080, 897029080), (-534438000, -534438000), (521900381, 521900381), (459757493, 459757493)]
+TWIN_PARITY carried regions unequal=0 first=None chart_nonzero=1024 fades=[(145181789, 145181789), (301674685, 301674685), (-77224385, -77224385), (956582653, 956582653)]
+TWIN_PARITY opened strands unequal=0 first=None chart_nonzero=1024 fades=[(897029080, 897029080), (-534438000, -534438000), (521900381, 521900381), (459757493, 459757493)]
+TWIN_PARITY opened regions unequal=0 first=None chart_nonzero=1024 fades=[(145181789, 145181789), (301674685, 301674685), (-77224385, -77224385), (956582653, 956582653)]
+TWIN_PARITY opened, marked, faded strands unequal=0 first=None chart_nonzero=1024 fades=[(898210145, 898210145), (-524489673, -524489673), (530031676, 530031676), (447129053, 447129053)]
+TWIN_PARITY opened, marked, faded regions unequal=0 first=None chart_nonzero=1024 fades=[(155130120, 155130120), (307670944, 307670944), (-72409208, -72409208), (956673502, 956673502)]
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 35 filtered out; finished in 24.52s
+# card tests: done 14:32:39
