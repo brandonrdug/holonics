@@ -442,8 +442,10 @@ impl Constitution {
     /// [definition; the lead, November 27, the review's build step 1; the rise store and the marks on residues, November 28] **A
     /// crossing's founding on the level** ([`Units::charge_rise`], [`Units::found`]): the level's unit store founded where it has none
     /// (`circles`, `longest`); its rise store charged from every place of a sample read through the state (each row's classes, the
-    /// anchors the level cut on it and her code at each place); each row cut again by the charged store ([`Units::anchors`]); and its
-    /// closed epochs, each with her code over its places, founding units in the sample's order. Refused on a field without a level, or
+    /// anchors the level cut on it and her code at each place); and the closed epochs of the cut that stands, each with her code over its
+    /// places, founding units in the sample's order. The cut that stands is the one the level read on each row where the store was
+    /// charged before this crossing (the formal thread, November 28 15:57 UTC: units are their cut's vocabulary, founded at every
+    /// crossing from the cut that stands), and the freshly charged store's peaks at a first crossing ([`Units::anchors`]). Refused on a field without a level, or
     /// where a store stands with another shape. Returns the founding's read and the closed epochs read.
     pub fn found_units(&mut self, rows: &[(Vec<usize>, Vec<usize>, Vec<i64>)], circles: usize, longest: usize, fade: i64, spelled: bool) -> Result<(Founding, usize)> {
         let alphabet = self.declaration.alphabet;
@@ -453,6 +455,9 @@ impl Constitution {
             Some(_) => return refuse("a unit store founded again with another shape"),
             None => Units::new(circles, longest)?,
         };
+        // the cut that stands: where the store was charged before this crossing, the anchors the level read on each row (its peaks as the
+        // stream names them, in time where the build reads her face's expectation); at a first crossing, the freshly charged store's peaks
+        let stood = units.charged();
         let charged: Vec<(&[usize], &[i64])> = rows.iter().map(|(c, _, codes)| (c.as_slice(), codes.as_slice())).collect();
         if let Err(e) = units.charge_rise(&charged, alphabet, fade) {
             s.units = Some(units);
@@ -460,7 +465,7 @@ impl Constitution {
         }
         let mut epochs: Vec<(Vec<usize>, i64)> = Vec::new();
         for (classes, anchors, codes) in rows {
-            let cut = units.anchors(anchors, classes, alphabet);
+            let cut = if stood { anchors.clone() } else { units.anchors(anchors, classes, alphabet) };
             // the closed epochs: each run between two anchors (the last, open at the row's end, is not closed)
             for w in cut.windows(2) {
                 epochs.push((classes[w[0]..w[1]].to_vec(), codes[w[0]..w[1]].iter().sum()));

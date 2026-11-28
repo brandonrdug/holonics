@@ -377,3 +377,25 @@ of it (+0.0082 to +0.0056). Naming the close in time moved the newest added row 
 open, and the letter got dearer: the price of a handed row (atlas `code.handed-row-enters-at-its-capacity-price`; the formal thread's
 law of 10:51 UTC), whose repair is the factor join of step 3 with the row removed, never a better-timed cut. The line's state stays
 W135p's line (W136p2); the store's laps are the base step 2 and 3 build from.
+
+## 16. The premise on the cut named in time, and units founded from the cut that stands
+
+On W136e's end (its ends named in time) the same premise read, over W134q's units (founded between the peak's ends), escapes more and
+gains less; on the epochs whose successor is held it gains more. The crossing then founded from the peak again: `found_units` cut each
+row by the freshly charged store's peaks whatever the level read. It now founds from the cut that stands, the anchors the level read on
+each row, wherever the store was charged before the crossing (`e5rh`; the formal thread, 15:57 UTC: units are their cut's vocabulary;
+at a first crossing on a build that names its ends in time the freshly charged store's expected peak is the cut its level will read,
+which needs her faces at the crossing and is owed). Refounded on W136e's end from the first 2,000 founding rows at the lap's fade
+(W136eq): 157,354 closed epochs, 541 units founded, 2,697 held ([`found_eq.log`](receipts/2026-11-27_founded_units/found_eq.log)).
+
+| state, units | epochs read | escape share | escaped unigram | level | gain | on held successors |
+|---|---|---|---|---|---|---|
+| W135c, W134q's (its own cut's) | 45,406 | 0.378 | 6.526 | 6.165 | +0.3605 (±0.0036) | +0.459 |
+| W136e, W134q's (the peak's) | 38,141 | 0.563 | 4.627 | 4.333 | +0.2940 (±0.0071) | +0.705 |
+| W136eq, refounded on its own cut | 38,133 | 0.533 | 5.028 | 4.703 | +0.3256 (±0.0038) | +0.521 |
+
+([`next_unit_W136e.txt`](receipts/2026-11-27_founded_units/next_unit_W136e.txt), [`next_unit_W136eq.txt`](receipts/2026-11-27_founded_units/next_unit_W136eq.txt).)
+G-Z79 missed (+0.294, at least 0.3 and within 0.06 of +0.3605), and G-Z80 missed on both clauses (escape 0.533, under 0.45; gain
++0.326, at least 0.36). The cut named in time holds epochs of 3.29 places, more distinct spellings than one crossing from 2,000 rows
+founds, so fresh rows escape more; a vocabulary grows crossing by crossing under the band's upkeep. Step 2's premise stands on every
+cut: about a third of a bit an epoch, half a bit and more where the successor is held.
