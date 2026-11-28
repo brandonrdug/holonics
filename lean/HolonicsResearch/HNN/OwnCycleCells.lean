@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# A cell of whole periods counts its source's pulses once, a frame's count beats, counts cross a join one for one, a moved site turns the face, a push costs where the face is open, agreement costs its span, a ring is heard over its skin, a chain held two ways costs the cheaper and a bit, holding it whole is a new presentation of one ring, a carried key pairs as a conjunction, a charge is its news, a nested store's depths are read on the graded pieces of its flag, its depths join by a product, where a flat factor costs nothing, a founded unit holds by a leaky count whose rate is its own mean, and where no unit speaks the cut is the news
+# A cell of whole periods counts its source's pulses once, a frame's count beats, counts cross a join one for one, a moved site turns the face, a push costs where the face is open, agreement costs its span, a ring is heard over its skin, a chain held two ways costs the cheaper and a bit, holding it whole is a new presentation of one ring, a carried key pairs as a conjunction, a charge is its news, a nested store's depths are read on the graded pieces of its flag, its depths join by a product, where a flat factor costs nothing, a founded unit holds by a leaky count whose rate is its own mean, where no unit speaks the cut is the news, and the level's two paths are a ratio to her face that sums to one against it
 
 Atlas: `aeon.own-cycle-cell-counts-once`, `pair.count-crosses-a-join-one-for-one`. Record:
 `research/records/2026-11-26_A_READER_HOLDS_A_STREAM_AS_NESTED_CYCLES_IT_LOCATES_…`.
@@ -75,6 +75,17 @@ finite statements those rows do not.
     that it is the last boundary and its key's ratio, ending against continuing, with the news's anchor `ν` at a positive
     weight `c`. Where every key reads at the background, the two sides carry the same weight for each start and the cut stands
     exactly where the news anchors.
+15. **The level joins her face as its own two paths, read a letter at a time** (`two_path_join_normalizes`,
+    `two_path_join_factor`, `two_path_confidence_covector`, `two_path_her_share`). At a place inside an epoch the level holds two
+    paths: a held unit continuing the prefix, whose next letter has density `f`, at its posterior `α`, and the escape (or a unit
+    that has ended), whose letter is her face's `p`. Their mixture `(1 − α) p + α f` sums to one wherever `p` and `f` do, and it is
+    her face times the factor `1 − α + α f / p`, so the factor needs no partition of its own and is flat at `α = 0`. On the
+    confidence's logit the code's descent is `β − α`, with `β = α f(x) / ((1 − α) p(x) + α f(x))` the held path's share of the
+    letter that came, and her own share of it is `1 − β`, the weight the mixture's covector on her takes. Read over an epoch's
+    letters the mixture is the chain rule of the level's two-paths code (`two_paths_code_le`). It is still a mixture: where the held
+    units' letter density stands under her face it gives the target no more than her face (`mixture_with_flat_le`), and it opened at
+    +0.134 bits a place over her own code. The join takes the factor under a located exponent, `p_her r^λ`, which at `λ = 0` is
+    flat (`flat_factor_normalizes`) and at `λ = 1` is this mixture.
 -/
 
 namespace Holonics.HNN.OwnCycleCells
@@ -299,5 +310,29 @@ theorem cut_at_background_is_news {ι : Type*} (s : Finset ι) (x : ι → ℝ) 
     (∑ d ∈ s, x d) < (∑ d ∈ s, x d) + c * ν ↔ 0 < ν := by
   rw [lt_add_iff_pos_right]
   exact mul_pos_iff_of_pos_left hc
+
+/-- The level's two paths at a letter, a held unit's density `f` at weight `α` and her face `p` beside it, sum to one wherever
+both faces do. -/
+theorem two_path_join_normalizes {ι : Type*} (s : Finset ι) (p f : ι → ℝ) (α : ℝ) (hp : ∑ x ∈ s, p x = 1)
+    (hf : ∑ x ∈ s, f x = 1) : ∑ x ∈ s, ((1 - α) * p x + α * f x) = 1 := by
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hp, hf]
+  ring
+
+/-- The two paths' mixture is her face times the factor `1 − α + α f / p`. -/
+theorem two_path_join_factor (p f α : ℝ) (hp : p ≠ 0) : p * (1 - α + α * f / p) = (1 - α) * p + α * f := by
+  field_simp
+
+/-- On the confidence's logit, the descent of the joined code is the held path's share of the letter that came less the
+confidence given: `α (1 − α) (f − p) / P = α f / P − α`. -/
+theorem two_path_confidence_covector (p f α : ℝ) (hP : (1 - α) * p + α * f ≠ 0) :
+    α * (1 - α) * (f - p) / ((1 - α) * p + α * f) = α * f / ((1 - α) * p + α * f) - α := by
+  field_simp
+  ring
+
+/-- Her share of the letter that came is the rest: `(1 − α) p / P = 1 − α f / P`. -/
+theorem two_path_her_share (p f α : ℝ) (hP : (1 - α) * p + α * f ≠ 0) :
+    (1 - α) * p / ((1 - α) * p + α * f) = 1 - α * f / ((1 - α) * p + α * f) := by
+  field_simp
+  ring
 
 end Holonics.HNN.OwnCycleCells
