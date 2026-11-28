@@ -634,3 +634,10 @@ cut alone: W136e (named in time, e5rf) 1.0906 against W136k (the peaks a place l
 letters +0.0130 ±0.0039, letters inside +0.0016 ±0.0011, spaces −0.0020 ±0.0019, marks +0.0066 ±0.0070, digits −0.0019 ±0.0055.
 Beside it W136k stands +0.0056 over the plain line's W136p2 (1.0823), where W136c, the same cut reading class 0 at open places, stood
 +0.0082: the repair to written classes took about a third of the store's forward cost.
+
+Scored 2026-11-28T17:14Z on the lead's read of 17:08 UTC: G-Z80 missed on both clauses. Refounded on W136e's own cut (W136eq: 541
+units founded, 2,697 held), the premise ruler read an escape share of 0.533 and a gain of +0.3256 ±0.0038 bits an epoch (+0.521
+where the successor is held, planted −0.019). The clauses were one guess: the gain is (1 − s)·g_h + s·g_e, held part 0.243 and
+escape part 0.082 (g_e = +0.154 at an escaped epoch), so at these parts 0.36 needed s ≤ 0.44. Read beside the score: the ruler
+chose its shared spread at 16 on W135c and W136eq and at 8 on W136e, whose part trade (g_h 0.705, g_e −0.025, planted −0.084) is
+that narrower spread; and it folds a held unit its fitted half never met into the escape (1,358 classes read against 2,697 held).

@@ -271,12 +271,14 @@ The review's second step gives the level its own face: after epoch `j` the level
 word, keyed as the word's residues on two coprime rings (4,093 and 4,091, the addressing of the marks and the rise store), compared
 with the word that comes, its covector deposited by the one law.
 
-**The composition (0.65 on the join of the rings, 0.6 on the normalization, 0.6 on the order).**
+**The composition (0.65 on the join of the rings, 0.6 on the normalization, 0.6 on the order, 0.7 on the escape's lane).**
 
 ```
-p(u)    = F₀(r₀(u)) F₁(r₁(u)) / Z        over the held units u, and p(esc) for an epoch no held unit matches
-Z       = p(esc) + Σ_(u held) F₀(r₀(u)) F₁(r₁(u))
-δ_i(r)  = q_i(r) − π_i(p)(r)             each ring's descent at residue r, π_i(p) the joint density's marginal on ring i
+p(u)    = (1 − p_esc) F₀(r₀(u)) F₁(r₁(u)) / Z        over the held units u
+Z       = Σ_(u held) F₀(r₀(u)) F₁(r₁(u))
+p_esc   = σ(w_esc · x̂¹_j + b_esc)             an epoch no held unit matches, read from the level's state (below, G-Z80)
+δ_i(r)  = q_i(r) − π_i(p)(r)             each ring's descent at residue r, π_i(p) the held density's marginal on ring i (zero at an escape)
+δ_esc   = 1[esc] − p_esc                  the escape's descent
 C¹_j    = −log p(u_(j+1))                 a held word
 C¹_j    = −log p(esc) + Σ her code over the epoch's places      an unheld word, spelled by her face
 ```
@@ -285,8 +287,8 @@ Each ring trained on its own covector counts the word twice: where a held word i
 so their product stands near `P(u)²`; the joint covector, the joint charge of the suffix store's ruler, lets the two factors share
 what they both carry, as the depths of §23 of the word record join by a product. Normalized over the whole grid of residue pairs,
 the product spends its mass on pairs no word holds and codes a held word near twice its unigram code; normalized over the held units
-alone, it pays without bound at the first new word, which is the cache's failure. With an escape whose mass is the level's own leaky
-count of epochs no held unit matched, an unheld word is coded by her spelling, the two paths of §2 (Lean `two_paths_code_le`), and
+alone, it pays without bound at the first new word, which is the cache's failure. With an escape whose mass opens at the level's own
+leaky count of epochs no held unit matched and moves with its state (below), an unheld word is coded by her spelling, the two paths of §2 (Lean `two_paths_code_le`), and
 the unigram the face must beat takes the same escape.
 
 The product join to her face waits on this face's pass and enters as its own arm from its state, since a factor that carries no news
@@ -325,6 +327,44 @@ had been founded between the shifted peak's ends. **A face trains over the units
 and the yardstick with it, and a face trained there learns the escape more than the words; the founding law founds at each
 crossing from the cut that stands (§3, atlas `code.rank-one-founding`), and two premise reads compare only at a held set founded on
 each one's own cut. G-Z80 reads the units refounded between the named-in-time ends.
+
+G-Z80 missed on both clauses (the lead's read of 17:08 UTC, its record of November 28 §16): refounded on W136e's own cut (W136eq,
+541 units founded, 2,697 held), the read escaped 0.533 of the epochs and gained +0.3256 ±0.0038 bits an epoch, +0.521 where the
+successor is held. The clauses were one guess, since the gain is a mean over two parts:
+
+```
+G = (1 − s)·g_h + s·g_e       s the escape share, g_h the gain where the successor is held, g_e where it escapes
+```
+
+| state, units | s | g_h | g_e | held part | escape part | ruler's spread | planted |
+|---|---|---|---|---|---|---|---|
+| W135c, its own cut's | 0.378 | 0.459 | +0.198 | 0.286 | +0.075 | 16 | −0.020 |
+| W136e, the peak's | 0.563 | 0.705 | −0.025 | 0.308 | −0.014 | 8 | −0.084 |
+| W136eq, its own cut's | 0.533 | 0.521 | +0.154 | 0.243 | +0.082 | 16 | −0.019 |
+
+At W136eq's parts a gain of 0.36 needed `s ≤ 0.44`. The ruler (`tools/next_unit_ruler.py`) gives the escape a class of its own,
+with a mean read from the level's state and the one spherical spread every class shares, chosen on the even rows from 1 to 128, and
+it reads a held unit its fitted half never met as the escape (1,358 classes against W136eq's 2,697 held units). W136e's trade of
+parts, and its planted floor, are its spread chosen at half the others' width: a narrow spread codes the broad class (every unheld
+word) worse and the tight ones better. W135c and W136eq compare at one spread: on the cut named in time more of the epochs escape
+and an escape is a little less foreseen, while a held successor is better foreseen. The premise stands on every cut.
+
+**The escape is a lane of the level's state (0.7).** Whether the next word is one the level holds is news its state carries
+(+0.154 bits at an escaped epoch, 0.082 of W136eq's 0.326). The face reads it as `p_esc = σ(w_esc · x̂¹_j + b_esc)`, descending
+`1[esc] − p_esc` at every closed epoch as the comparisons run, with the rings trained on held targets alone. A bias that descends
+`1[esc] − σ(b)` at the deposit's rate has the escape's mean as its fixed point, so it is the leaky count of unmatched epochs in the
+logit chart, and the count and the comparison are one store (`cooled_rate_is_mean` read in that chart, `agent-inferred`); a
+crossing that founds units opens it again at the new count's logit. An escape held at its count codes every escape at its unigram
+and gives up the escape part, so the face's gain would stand at most at the held part (0.243 on W136eq). **The face opens at the
+escaped unigram (0.7):** each ring's bias opens at the held units' leaky counts (`b₀(r₀(u)) + b₁(r₁(u)) ≈ log n_u`, half on each
+ring where a unit is alone at its residues), the escape's at its count's logit, and `w_esc` and the rings' weights at zero. Opened
+at zero, the face is uniform over the held units, 12.5 bits a held epoch on W136eq against the unigram's 9.64, about 1.3 bits an
+epoch paid before any news, and a lap would spend itself on the counts. **The face's covector stops at its own blocks first
+(0.7):** the premise read the level's state as it stands, so the first arm takes what was read with one change, and the reach into
+the level's ticks and restriction is a second arm with the first as its control. Her fine loci take the level's comparison only
+through step 3's join, where the two codes become one comparison at her face. Before the join, a comparison the line does not take,
+reaching her loci, is the pull through the shared fine field that cost every register
+([the record of November 23](2026-11-23_THE_LEVELS_RECEIPT_AT_EVERY_PLACE_ASKS_THE_WORD_BEFORE_FOR_A_LAW_IT_DOES_NOT_HOLD_AND_ITS_PULL_RUNS_THROUGH_THE_SHARED_FINE_FIELD_SO_IT_COSTS_EVERY_REGISTER.md)).
 
 ## 11. Owners
 
