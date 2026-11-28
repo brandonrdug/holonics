@@ -6,5 +6,6 @@ late), trained under G-U4.
 G-Z78: with the added row as it stands, W136e codes a word's first letters dearer than W136c on the hundred held cut rows (her
 forward code, tools/forward_class_ruler.py).
 Amended 2026-11-28T12:09Z (date -u), before W136e trains, on the formal thread's note of 12:05Z: the arm runs on e5rf (the store's
-cut over the written classes alone, the repair of 12:05Z) and its control is W136s, W135c's end on e5rg (the same repair, the peaks
-read a place late as W136c's), so the two differ by the named-in-time cut alone; G-Z78 reads W136e's first letters against W136s's.
+cut over the written classes alone, the repair of 12:05Z) and its control is W136k, W135c's end on e5rg (the same repair, the peaks
+read a place late as W136c's), so the two differ by the named-in-time cut alone; G-Z78 reads W136e's first letters against W136k's.
+Amended 2026-11-28T14:18Z (date -u): the control is named W136k (W136s names a lap of November 27's slow-store line).

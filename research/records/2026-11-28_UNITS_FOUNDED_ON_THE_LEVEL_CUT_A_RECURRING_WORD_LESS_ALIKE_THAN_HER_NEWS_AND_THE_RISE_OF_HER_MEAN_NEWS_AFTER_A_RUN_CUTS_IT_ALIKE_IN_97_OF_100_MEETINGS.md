@@ -327,3 +327,23 @@ thread of its own. The store builds are held to the line's own parity: every fac
 ([`GUESS_U5.txt`](receipts/2026-11-27_founded_units/GUESS_U5.txt)), beside the plain line's second lap W136p2. The kernel committed
 here reduces the warp's sums by the wide butterfly (`shfl_wide`) where the laps' binaries shuffled down; the sums are integer sums, so
 both give the same bits. Gate 3 of `e5rf` against the line reproduces 24 of 24 sections and its lap's read ([`gate3_e5rf.txt`](receipts/2026-11-27_founded_units/gate3_e5rf.txt)); `e5rg`'s line runs the same bits.
+
+## 14. Step 2's premise: the level's state holds the next unit
+
+The review's step 2 gives the level its own face over the next unit's key; the formal thread's law of 10:58 UTC reads it on the rings,
+joined by a product trained by the joint covector, over the held units with an escape, and its premise first. On W135c's end (its own
+strand cut, `e5rg`), 1,000 rows of the second founding sample read link by link (`read-strand-cut … past links`, 1,410 s at eight
+threads against 1,400 projected, a peak of 4.7 GiB), each closed epoch's level read after its ticks `x¹_j` (64 words) is set beside the
+next epoch's word among W134q's 2,156 held units, any other word the escape (`tools/next_unit_ruler.py`: a linear discriminant, the
+classes' means shrunk by their counts, one shared spread at a scale chosen on a split of the fitted half, the unigram the prior; a
+softmax fit stood past its time on the host and was stopped). Of 90,839 epochs with a closed successor, 45,433 fitted on the even rows
+and 45,406 read on the odd, 0.378 of these escaping:
+
+| reader | bits an epoch | on the 28,245 whose successor is held |
+|---|---|---|
+| the escaped unigram | 6.526 | 9.590 |
+| the level's read | 6.165 (+0.3605 ± 0.0036) | 9.132 (+0.459) |
+| the level's read on shuffled states (planted floor) | 6.546 (−0.020) | |
+
+([`next_unit_W135c.txt`](receipts/2026-11-27_founded_units/next_unit_W135c.txt).) G-Z76 held (at least 0.3 bits). The level's state
+holds about a third of a bit of the next unit through a linear read, so step 2's law enters at the face.
