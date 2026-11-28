@@ -1,6 +1,6 @@
 # A unit is founded by its saving over its pool's choice, held by a leaky count, and moved at its own mean's rate
 
-[interpretation at weight 0.65, with four finite statements in Lean and the guesses G-Z58 to G-Z78 fixed before their reads;
+[interpretation at weight 0.65, with four finite statements in Lean and the guesses G-Z58 to G-Z79 fixed before their reads;
 the formal thread, November 27, on the lead's question of 22:51 UTC] Status: the description charge and the store's upkeep for
 the first step of Fable's whole-project review (units founded on the card by October's lap law), written as one composition, with
 what it predicts for the lead's build.
@@ -306,11 +306,18 @@ there. The forward reads went through the two streams, whose known stream holds 
 is a host region read, so its credit to the store's arm carried the target as well. The repair reads only written classes on both
 realizations, and the arm and its control (the peaks read a place late) both run on it.
 
+The premise held (G-Z76, the lead's read of 15:26 UTC): on W135c's end, a linear discriminant from the level's state after an epoch
+(64 words) over the 2,156 held units and an escape codes the next epoch's word at 6.165 bits against the escaped unigram's 6.526,
+a gain of 0.3605 ±0.0036 bits an epoch (0.459 where the successor is held), its shuffle −0.020, so the face's law enters at the
+face. On a cut read a place late, an end after `t` stands only where `x_(t+1)` does not continue the rise, so where an epoch ends
+is a function of the next epoch's first symbol and its word carries part of it; the same read on the cut named in time is the
+premise with that removed (G-Z79), and a reason to train the face from that cut.
+
 ## 11. Owners
 
 - Lean: `HolonicsResearch/HNN/OwnCycleCells.lean`, `leaky_count_fixed`, `leaky_count_rises_below_fixed`,
   `cooled_rate_is_mean` and `cut_at_background_is_news` (checked); §6 composes `cooled_rate_is_mean` and `flat_factor_normalizes`
   and adds no statement; §7 composes `cooled_rate_is_mean` and adds none.
 - Atlas: `tower.chain-becomes-a-part-held-beside-its-pieces` (objects).
-- Guesses: G-Z58 to G-Z78.
+- Guesses: G-Z58 to G-Z79.
 - The engine: the founding build is the lead's; this record changes no code.

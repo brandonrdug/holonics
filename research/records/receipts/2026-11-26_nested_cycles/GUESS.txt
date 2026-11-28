@@ -599,3 +599,15 @@ whose known stream holds only written classes, so no target entered them, and G-
 the region path alone: the card's training regions (class 0 at open places) and the host's region reads, the held cavity among them
 (the target at open places), so the cavity's credit to the store's arm carried its target. G-Z78's control is W136s, W135c's end on
 e5rg (the same repair, the peaks read a place late), beside W136e on e5rf (the peaks named in time by expectation).
+
+Scored 2026-11-28T15:24Z on the lead's read of 15:26 UTC: G-Z76 held. On W135c's end (e5rg) over 1,000 rows, 90,839 epochs with a
+successor, fitted on the even rows and read on the odd, a linear discriminant from x¹_j (64 words) over the 2,156 held units and an
+escape (0.378 of epochs escape; class means shrunk by count, a shared spherical spread, the unigram the prior;
+tools/next_unit_ruler.py) codes the next epoch's word at 6.165 bits against the escaped unigram's 6.526, +0.3605 ±0.0036 (+0.459 on
+the 28,245 epochs with a held successor), its shuffle −0.020.
+Read beside the score: on a cut read a place late, an end after t stands only where the next symbol x_(t+1) does not continue the
+rise, so where epoch j ends is a function of the next epoch's first symbol, and its word carries part of that symbol.
+
+Fixed 2026-11-28T15:24Z (date -u 15:24:22), before the read.
+G-Z79 (0.55). The same ruler on W136e's end, whose ends are named from x_≤t and her face, reads the level's gain over the escaped
+  unigram at least 0.3 bits an epoch, and within 0.06 of W135c's.
