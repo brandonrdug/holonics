@@ -1,0 +1,14 @@
+# Gate 3 of the fade's parity fix: tools/gate_engine.sh on LINE_W109 with its parity on W135c's end (TRAINS = PARITY_FROM), 10 host threads.
+# Lock taken 19:56:49 UTC; parity 19:56:50 to 20:11:05, reproduction to 20:11:25, read to 20:30:15.
+GATE_PARITY_FAMILIES covered
+# parity: host threads 10
+STORE_PARITY method=read_and_return_opening calls=3 unequal=0 card_ms=3504 host_ms=847028
+STORE_PARITY_DONE calls=3 unequal=0 unequal_sites=0 unequal_entries=0 first=- EQUAL
+GATE_PARITY_SECTIONS unread: no lap trained from the parity's state (the 24 sections below are the reproduction)
+GATE_REPRO sections=24 line_lines=24 equal=24 EQUAL
+GATE_SAVE aside (a run shorter than the line's first save)
+GATE_READ cavity.tsv EQUAL
+MEASURE lap=parity rc=0 wall_s=855.7 peak_rss_kib=18015084
+MEASURE lap=repro rc=0 wall_s=19.5 peak_rss_kib=1019672
+GATE_ENGINE EQUAL
+# The read's own MEASURE line was lost (see the README): its wall time was 20:11:25 to 20:30:15, 1,130 s.
