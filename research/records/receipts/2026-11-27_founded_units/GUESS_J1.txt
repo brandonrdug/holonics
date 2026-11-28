@@ -1,0 +1,32 @@
+Fixed 2026-11-28T18:52Z (date -u), the lead, before e5s0's parity and before W138j trains. Refs #404. Step 3 of the review of November 27, its first
+arm: the level joins her face by its two paths (crates/engine/src/field/unit_join.rs; the formal thread's law of 18:32 UTC), the row
+added into her state still in. W138j: W137f's end with the join opened (found-join, g = 0, a = 1) on e5s1, 3,000 sections; its control
+W138f: W137f's end on e5s1, 3,000 sections. The two differ by the join alone. At the opening on W136ef_STATE the join read +0.134 bits a
+place over her own on 20 dev rows (2.2878 against 2.4223; 4,703 of 6,000 places reached). Weights are the lead's.
+G-J1 (0.75): e5s0's parity on W136efj_STATE over 3 sections reads unequal_sites=0 with the line's own 48 entries at family 35 as the only
+  difference, and on W136ef_STATE the same (the face's batch realization).
+G-J2 (0.6): at W138j's lap mean the slope g stands under zero: the join's weight came down where the level's face does not earn it.
+G-J3 (0.4): at the lap means, W138j's joined code on the hundred held cut rows stands at or under W138f's own code, over all places.
+G-J4 (0.3): no register of the five (books, code, science, web, wikidata) codes dearer under W138j's join than under W138f by more than
+  0.002 nats a place (the step's pass, read with the row still in).
+Amended 2026-11-28T19:06Z (date -u), before any card read of the join and before W138j trains, on the formal thread's note of 18:54 UTC: the form is
+changed. The join is her face times the level's news under a located exponent, p ∝ p_her · r^λ, r = 1 − α + α f / p_her, λ = g + a ρ,
+opened at g = a = 0 (every face hers bit for bit; read on 20 dev rows, the joined code equals hers, 2.2878 bits a place); her covector
+is the joined face's p − q, the exponent's (E_p[log₂ r] − log₂ r(x_t))(1, ρ), and the face keeps its own comparison. The build is e5s1.
+The guesses above are replaced:
+G-J1 (0.8): e5s1's parity over 3 sections on W136ef_STATE and on W136efj_STATE reads unequal_sites=0 with the line's own 48 entries at
+  family 35 as the only difference.
+G-J2 (0.6): at W138j's lap mean the exponent's g stands above zero: the level's news earns a positive exponent.
+G-J3 (0.55): at the lap means, W138j's joined code on the hundred held cut rows stands at or under W138f's own code, over all places.
+G-J4 (0.5): no register of the five (books, code, science, web, wikidata) codes dearer under W138j than under W138f by more than 0.002
+  nats a place.
+Amended 2026-11-28T20:35Z (date -u), before any card read of the join and before W138j trains: the fade's fix of #1228 merged at 20:33 UTC, so the
+arms W138j and W138f both run on e5s2 (the join's build with that fix; W137f ran without it). Both arms carry the fix, so they still
+differ by the join alone. G-J1 now reads e5s2's parity, where the fix should also make the line's 48 fade entries equal: G-J1 holds
+with unequal=0, or with those 48 entries as the only difference.
+Amended 2026-11-28T20:55Z (date -u), before any card read of the join and before W138j trains, on Fable's check and the formal thread's note of
+20:43 and 20:44 UTC and the read at the consumer that followed (W137f's mean: the face codes a held unit at 9.01 bits where she spells
+it at 4.74, under her spelling on 9.5% of held units, news 0.131 bits a unit): the join's lap runs in the gap while the level's own
+comparison is built, and its guess is flat. G-J2 and G-J3 are replaced:
+G-J2' (0.7): at W138j's lap mean the exponent λ = g + a ρ stands within 0.05 of zero at the mean ρ of its reached places (flat).
+G-J3' (0.7): W138j's joined code on the hundred held cut rows stands within 0.002 nats a place of W138f's own code, over all places.
