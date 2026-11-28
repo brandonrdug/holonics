@@ -822,6 +822,14 @@ impl Constitution {
             let xs: Vec<&[i32]> = reads.iter().map(|r| r.read.as_slice()).collect();
             outer_sum(&mut g[l.read..l.read + dw * dw], dw, &ys, &xs)?;
         }
+        // [the review's step 3] The join's exponent takes its covector at its own entries of the level's glue.
+        if let (Some(j), Some(s)) = (pass.join.as_ref(), self.scale.as_deref()) {
+            if let Some(at) = s.join_at() {
+                let base = self.theta.len() + s.coarse.theta.len() + at;
+                g[base] += j.slopes[0];
+                g[base + 1] += j.slopes[1];
+            }
+        }
         // The known stream's own clocks and moments take every tick's covectors and return once, at the end.
         let mut whole = ClockReturn::new(paced, n, m2);
         // The open places' moments are read on one clock at every tick (the bare one), so their covectors are summed over the ticks and
