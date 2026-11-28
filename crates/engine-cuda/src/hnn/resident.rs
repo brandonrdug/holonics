@@ -2313,6 +2313,31 @@ impl<'c> Resident<'c> {
         let (mut zp, mut mp, mut tp) = (z.device_ptr(), masses.device_ptr(), totals.device_ptr());
         self.launch("field_face", Self::warps(t64), THREADS, &mut [arg(words), arg(&mut zp), arg(&mut mp), arg(&mut tp)])?;
         self.mark("face_launch");
+        // [the review's step 3] The level's join (`Scale::join`), on the host once her faces stand: each joined place's covector row (set
+        // over her own in the reverse, as a port's) and its share at its letter (the comparison's code).
+        let mut join_rows: (Vec<u32>, Vec<i64>) = (Vec::new(), Vec::new());
+        let mut joined_share: Vec<Option<(u128, u128)>> = Vec::new();
+        let mut joined_face: Vec<Option<TowerFace>> = Vec::new();
+        if let (Some(tr), Some(tb)) = (tower.as_deref_mut(), tb) {
+            if field.scale.as_deref().is_some_and(|s| s.join) && !tb.unit_face.is_empty() {
+                if (0..sites).any(|t| unresolved[t] != 0 && classes[t] as usize >= a) {
+                    return Err(TowerError::Refused("a joined open site whose class is outside the alphabet"));
+                }
+                let ms = self.timed(Kind::Copy, || card.fetch_range(&masses, 0, sites * a)).map_err(device)?;
+                let ts = self.timed(Kind::Copy, || card.fetch_range(&totals, 0, sites)).map_err(device)?;
+                let (rows, shares, faces) = self.unit_join_host(field, tr, tb, &ms, &ts, classes, unresolved, site_weight)?;
+                join_rows = rows;
+                joined_share = vec![None; sites];
+                for (site, p) in shares {
+                    joined_share[site] = Some(p);
+                }
+                joined_face = vec![None; sites];
+                for (site, f) in faces {
+                    joined_face[site] = Some(f);
+                }
+                self.mark("join_host");
+            }
+        }
         // [the ring record §4] A first read's faces give each silent site's shares (the host's `shares`), which stay on the card for the second
         // read's marks; nothing is fetched. [G180] Where the pass returns, the first read then returns from those faces (below), its readings off.
         let marks = match first.as_ref() {
@@ -2365,6 +2390,9 @@ impl<'c> Resident<'c> {
                     }
                 }
             }
+            // [the review's step 3] The join's rows set over her own covector at the places it reaches.
+            ported.0.extend_from_slice(&join_rows.0);
+            ported.1.extend_from_slice(&join_rows.1);
             self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)))?;
             if let Some(cov) = self.row_cov.borrow_mut().take() {
                 let span = 2 * n;
@@ -2407,9 +2435,10 @@ impl<'c> Resident<'c> {
             let picked = self.timed(Kind::Copy, || card.fetch_range(&picked, 0, sites)).map_err(device)?;
             let totals = self.timed(Kind::Copy, || card.fetch_range(&totals, 0, sites)).map_err(device)?;
             let mut out = self.narrow_out.borrow_mut();
+            // [the review's step 3] a joined place is read at its joined share
             for r in 0..regions.len() {
                 let span = region_off[r] as usize..region_off[r + 1] as usize;
-                out.push(span.map(|t| (unresolved[t] != 0).then(|| (u128::from(picked[t]), totals[t] as u128))).collect());
+                out.push(span.map(|t| (unresolved[t] != 0).then(|| joined_share.get(t).copied().flatten().unwrap_or((u128::from(picked[t]), totals[t] as u128)))).collect());
             }
             return Ok((Vec::new(), Vec::new(), Rows::new(), Vec::new()));
         }
@@ -2446,7 +2475,8 @@ impl<'c> Resident<'c> {
         let (mut out, mut out_z) = (Vec::with_capacity(regions.len()), Vec::new());
         for r in 0..regions.len() {
             let span = region_off[r] as usize..region_off[r + 1] as usize;
-            out.push(span.clone().map(|t| (unresolved[t] != 0).then(|| TowerFace { masses: masses[t * a..(t + 1) * a].iter().map(|&v| v as u128).collect(), total: totals[t] as u128 })).collect());
+            // [the review's step 3] a joined place reads its joined face
+            out.push(span.clone().map(|t| (unresolved[t] != 0).then(|| joined_face.get_mut(t).and_then(Option::take).unwrap_or_else(|| TowerFace { masses: masses[t * a..(t + 1) * a].iter().map(|&v| v as u128).collect(), total: totals[t] as u128 }))).collect());
             if logits {
                 out_z.push(span.map(|t| (unresolved[t] != 0).then(|| zs[t * a..(t + 1) * a].to_vec())).collect());
             }

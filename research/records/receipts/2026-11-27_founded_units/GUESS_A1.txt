@@ -1,0 +1,16 @@
+Fixed 2026-11-28T21:01Z (date -u), the lead, before e5s4's parity and before W138t trains. Refs #404. Step (a) of the formal thread's order of
+20:44 UTC (Fable's check of 20:43): the face's covector carried through the level's read into its ticks and its restriction's
+material, a stream of its own that stops there (Scale::face_through; crates/engine/src/field/scale.rs level_face_stream, the card's
+tower_back), the row still in. W138t: W137f's end with the word through on e5s4, 3,000 sections; its control W138f: W137f's end on
+e5s4, 3,000 sections; they differ by the face's stream alone. W138j (the join's exponent lap, GUESS_J1) shares the control.
+The formal thread's guesses, fixed 20:59:38 UTC and recorded here: G-Z82 on W138t against W138f, same cut and rows: the fall in the
+face's code of a held unit Δf at least 0.2 bits a unit (0.55), and the rise in the summed news over it, Δn/Δf, at most 0.15 (0.55).
+G-Z83 on W138j: its lap mean codes at most 0.01 bits a place under her own on the held rows (0.7).
+The lead's, weights the lead's:
+G-A1 (0.8): e5s4's parity over 3 sections on W136eft_STATE and W136efj_STATE reads unequal_sites=0, with unequal=0 or the line's 48
+  fade entries as the only difference.
+G-A2 (0.6): her own forward code on the hundred held cut rows at W138t's lap mean stands within 0.003 nats a place of W138f's (the
+  face's stream stops at the restriction's material, so her fine loci learn as the control's, and the row it hands down moves).
+G-Z81, read at 21:00 UTC before this file on W137f's mean (the formal thread's, fixed 20:59): missed on both clauses. Among the 522
+  held units the face codes under her spelling, 0.218 met earlier in the same row against 0.386 among the other 4,971 (ratio 0.57,
+  at least 1.5 guessed); in the top third by count 0.258 against 0.441 (0.58, at least 1.2).

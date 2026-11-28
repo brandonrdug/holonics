@@ -423,3 +423,96 @@ faces', `w_esc` on the material's), so the one deposit law steps them from their
 level forward and reverse form the lanes, the joint, the code and the covector into the glue's; the card's level forms the same into
 its glue covector, with its parity against the host; then gate 1 and gate 3 (a line with no face runs as before), and a lap from
 W136eq's end beside W136e.
+
+## 18. Step 2's face built: the card agrees with the host, and a lap reads it beside its control
+
+The face of §17 stands in `crates/engine/src/field/unit_face.rs` (#1227). `found-face` opened it on W136eq's units at the founding
+crossing's counts, 73,046 held epochs of 157,354 (`W136ef_STATE`, the level's glue 792,825 entries of which the face's 532,553), and
+`read-face` codes a set of rows through a state's face. On the card the face runs on the host beside the forward, on the read the
+level's ticks formed, and its covector joins the glue's before the deposit.
+
+- **Card against host** on `W136ef_STATE`, 3 sections: the faces equal at every site, and the 48 unequal entries all at family 35, the
+  turned rings' fades, the line's own difference before the face ([`parity_e5ry.txt`](receipts/2026-11-27_founded_units/parity_e5ry.txt)).
+  G-F1 held. The fades' first unequal entry reads card 212,520,178,537,368 against host 49,668,377,644,978 on this state, where on
+  W134q's it read −775,226,963,425,759 against −795,464,461,505,341: the same family's defect at another state, carried to its thread.
+- **Gate 3** of `e5ry` on the line without a face: 24 of 24 sections reproduced and the lap's read equal
+  ([`gate3_e5ry.txt`](receipts/2026-11-27_founded_units/gate3_e5ry.txt)).
+- **The development read**, 30 sections from `W136ef_STATE`: 1,986 ms a section at the median and 2,136 at the largest, against W136e's
+  1,150: the face's host part takes about 0.84 s a section while the card waits for it
+  ([`dev_W137f.txt`](receipts/2026-11-27_founded_units/dev_W137f.txt)). Its count: each compared epoch reads its lanes at the held
+  units' residues (about 5,400 rows of 64 words) and returns as many, about 8,000 epochs a section. The build that runs the batch as
+  one (`face_batch`: the epochs' faces on the host's threads, then each residue's row on a thread of its own, bit for bit the single
+  reads' sum) is `e5rz`; the lap runs on `e5ry`.
+- **The face on the hundred held cut rows** ([`face_dev.txt`](receipts/2026-11-27_founded_units/face_dev.txt)):
+
+| state | compared epochs | bits an epoch | held successors | their bits | escapes | their bits |
+|---|---|---|---|---|---|---|
+| `W136ef_STATE`, the opening | 11,394 | 5.4019 | 5,486 | 10.2498 | 5,908 | 0.9003 |
+| after 30 sections | 11,644 | 5.4531 | 5,670 | 10.2370 | 5,974 | 0.9126 |
+
+The 30 sections moved the cut as well as the face (11,644 epochs against 11,394), so the two rows read different epochs: a held
+successor costs 0.013 bits less and an escape 0.012 more, and the mean rose with the held share. G-F2 missed as written (all compared
+epochs under the opening by 0.01). A face read across two cuts compares two partitions; the lap's read sets its face beside the
+opening's on the same cut (the control's lap mean with the face opened at the same counts: the face's covector reaches its own
+blocks alone, so the two lines' other blocks part only where the deposit couples them, which G-F4 reads).
+
+## 19. Step 2 scored; the read at the consumer; the join's two forms; step (a) built
+
+**Step 2's lap.** W137f (`W136ef_STATE`, the face opened at the escaped unigram, on `e5ry`) trained 3,000 sections in 5,910 s (1.97 s a
+section against W136e's 1.15: the face's host part, about 0.84 s a section while the card waits); its control W137q (`W136eq_STATE`,
+no face) in 3,481 s. The face on the hundred held cut rows, read on the lap mean's own cut (11,385 epochs, 5,493 held successors) beside
+the opening face set on the same state (the face's 532,025 glue entries replaced by `W136ef_STATE`'s; her code there 1.757473 bits a
+place, the mean's own):
+
+| face | bits an epoch | held successors | escapes |
+|---|---|---|---|
+| the opening (the escaped unigram at the founding crossing's counts) | 5.4111 | 10.2496 | 0.9003 |
+| W137f's mean at sections 1,000 / 2,000 (their own cuts) | 5.2118 / 4.9881 | 9.6341 / 9.1270 | 1.0596 / 1.1064 |
+| W137f's lap mean | 4.8785 | 9.0073 | 1.0294 |
+| the same face, each successor coded from another epoch's state (`(j + E/2) mod E` within a row) | 5.2896 | 9.8171 | |
+
+A count of single units fitted on the even rows (each unit's count and one, the escape among them) codes the odd rows' 5,732 epochs at
+5.0468 bits, the lap mean's face at 4.9032 (−0.144 bits, −0.100 nats a unit). Both clauses of the review's pass hold: the face beats a
+count of single units, and the level's state beats its shuffle by 0.41 bits an epoch. G-F1 held (§18). G-F2 missed as written: the
+30 sections moved the cut, so its two reads compared two partitions. G-F3 held (−0.533 and −1.242 against at least 0.15 and 0.3).
+G-F4 held exactly: every entry of W137f's mean outside the face's blocks equals W137q's (the level's glue's first 260,800, the whole
+material and the learner's lines), her forward code 1.0931 nats a place in both and in every class of place
+([`w148_reads.txt`](receipts/2026-11-27_founded_units/w148_reads.txt)). The deposit steps each family from its own covector, so the face's
+comparison reaches nothing else. W137f's writes: the long panel 170 of 248 words in the lexicon (68%), 2 of 20 writes loop; the
+theory panel's logic prompts 89 of 102 (87%), its theory prompts 126 of 151 (83%), none looping.
+
+**The read at the consumer** (Fable's check and the formal thread, 20:43 and 20:44 UTC): the face's code of each held successor,
+`−log₂ (1 − p_esc) − log₂ p(u)`, against her spelled code of the same unit at those places (the sum of her own codes over its span)
+([`face_vs_spelled_W137f.txt`](receipts/2026-11-27_founded_units/face_vs_spelled_W137f.txt), `tools/face_vs_spelled.py`):
+
+| W137f's mean | units | face | her spelling | face under her | news a unit, `Σ max(0, spelled − face)` |
+|---|---|---|---|---|---|
+| a unit met earlier in the row | 2,035 | 7.907 | 2.900 | 0.056 | 0.060 |
+| a unit new to the row | 3,458 | 9.655 | 5.825 | 0.118 | 0.173 |
+| all held | 5,493 | 9.007 | 4.741 | 0.095 | 0.131 |
+| the opening face, all held | 5,493 | 10.250 | 4.741 | 0.051 | 0.094 |
+
+The face codes a held unit 4.27 bits dearer than she spells it. Its wins fall where the unit is new to the row (G-Z81 missed on both
+clauses, the reverse way: 0.218 of its wins met earlier in the row against 0.386 of the rest), and over the lap its fall was
+`Δf = 1.242` bits a unit with the news rising `Δn = 0.037` (`Δn/Δf = 0.030`). The formal thread's reading (21:05 UTC, 0.65): her
+spelling is her copy where her skins hold the unit and her letter prior where they do not, rows of 375 places stand inside skins of 650
+to 1,040, so every recurrence is hers to copy and the level's news is a unit named from its vocabulary where her prior is wide.
+
+**The join's first form, withdrawn.** As relayed at 18:32 UTC: `p = (1 − α') p_her + α' f` with `α' = σ₂(a ρ + g)` opened at `a = 1`,
+`g = 0`. On 20 dev rows at `W136ef_STATE` it read +0.134 bits a place over her own (2.2878 → 2.4223; 4,703 of 6,000 places reached,
+2.4254 → 2.5970 there): the price a mixture pays for a component under the face it mixes with (Lean `mixture_with_flat_le`), since `f`
+is the level's letter density without her context. **The form built** (18:54 UTC): her face times the level's news under a located
+exponent, `p ∝ p_her · r^λ`, `r = 1 − α + α f / p_her`, `λ = g + a ρ` on the material's grain, opened at `g = a = 0`, where every
+face is hers bit for bit (read: the joined code equals hers on the 20 rows, 2.287844 bits a place) and the exponent's covector
+`(E_p[log₂ r] − log₂ r(x_t))(1, ρ)` is live. Her covector is the joined face's `p − q`; the face keeps its own comparison
+(`crates/engine/src/field/unit_join.rs`; the card sets the join's rows over her covector as a port's, and a joined place reads its
+joined face). Its lap runs in the gap, guessed flat (G-J2', G-J3', G-Z83).
+
+**Step (a), built** (`Scale::face_through`, the word `through`; `e5s4`, which carries the fade's fix of #1228): the face's covector
+on the level's read, `δx̂¹_c = release(Σ_i Σ_r (π_i − q_i)(r) W_i(r, c) + (p_esc − 1[esc]) w_esc(c), 24)` (checked against small
+steps of the read), runs through the level's lane chart's adjoint, its ticks in reverse and its restriction's `A` and `b_A`, a stream of
+its own that stops there. Her fine states take none of it. Its parity on `W136eft_STATE` over 3 sections at 10 host threads:
+`unequal=0`, every read and every entry equal, the fades included
+([`parity_e5s4.txt`](receipts/2026-11-27_founded_units/parity_e5s4.txt)). W138t (through), W138f (W137f continued, the control of
+both) and W138j (the join) train from W137f's end on `e5s4` under [`GUESS_A1.txt`](receipts/2026-11-27_founded_units/GUESS_A1.txt)
+and [`GUESS_J1.txt`](receipts/2026-11-27_founded_units/GUESS_J1.txt).

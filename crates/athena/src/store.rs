@@ -1444,6 +1444,63 @@ pub fn found_bank(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [definition; step (a) of the formal thread's order of November 28 20:44 UTC] `found-through STATE STATE_SHA OUT`: **the state whose
+/// face's covector reaches the level's own loci** ([`holonics_engine::field::Scale::face_through`]): the word `through` on the level's line
+/// and nothing else, so every face and every entry is the source's and only the return changes. Written and read back.
+pub fn found_through(args: &[String]) -> Result<()> {
+    if args.len() != 4 {
+        return Err("found-through STATE STATE_SHA OUT".into());
+    }
+    let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
+    let mut end = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
+    if end.to_text().as_bytes() != text.as_slice() {
+        return Err("a state that does not read and write back byte for byte".into());
+    }
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err("a founded state's path that exists".into());
+    }
+    let s = end.field.scale.as_deref_mut().ok_or("a state with no level")?;
+    if s.face.is_none() || s.face_through {
+        return Err("a level with no face, or one whose face's covector reaches its loci already".into());
+    }
+    s.face_through = true;
+    let written = end.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    std::fs::write(out, &written)?;
+    println!("FOUND_THROUGH entries={} lattice={}", end.field.material_len(), end.lattice.is_some());
+    Ok(())
+}
+
+/// [definition; the review's step 3, the lead, November 28] `found-join STATE STATE_SHA OUT`: **the state whose level joins her face**
+/// ([`holonics_engine::field::Learner::with_join`]): the join's slopes after the face's blocks at `g = a = 0`, so its exponent opens at
+/// zero and every face is hers. Every other line of the state is kept. Written and read back.
+pub fn found_join(args: &[String]) -> Result<()> {
+    if args.len() != 4 {
+        return Err("found-join STATE STATE_SHA OUT".into());
+    }
+    let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
+    let end = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
+    if end.to_text().as_bytes() != text.as_slice() {
+        return Err("a state that does not read and write back byte for byte".into());
+    }
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err("a founded state's path that exists".into());
+    }
+    let founded = end.with_join().map_err(|e| e.to_string())?;
+    let written = founded.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    std::fs::write(out, &written)?;
+    let s = founded.field.scale.as_deref().ok_or("a joined state with no level")?;
+    println!("FOUND_JOIN join_at={:?} glue={} entries={} lattice={}", s.join_at(), s.glue.len(), founded.field.material_len(), founded.lattice.is_some());
+    Ok(())
+}
+
 /// [definition; the review's step 2, the lead, November 28] `found-face STATE STATE_SHA HELD EPOCHS OUT`: **the state whose level has its
 /// face** ([`holonics_engine::field::Learner::with_face`]): the face's blocks on the unit store's rings, its lanes at zero, each ring's bias
 /// at half the logarithm of its residue's leaky count, the escape at `log₂ (EPOCHS − HELD)/HELD` (the founding crossing's closed epochs and
@@ -1480,8 +1537,11 @@ pub fn found_face(args: &[String]) -> Result<()> {
 /// the successor's held index or `-` where it escapes, its code on `2^(−20)` bits), and a `READ_FACE` line with the code an epoch in bits,
 /// over every compared epoch and over the held and the escaped apart. On the host's threads; the state is read, never written.
 pub fn read_face(args: &[String]) -> Result<()> {
+    // [measurement; the review's step 2] With the last word `shuffle`, each epoch's successor is also coded from another epoch's state.
+    let shuffle = args.last().map(String::as_str) == Some("shuffle");
+    let args = if shuffle { &args[..args.len() - 1] } else { args };
     if args.len() != 10 {
-        return Err("read-face UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA OUT".into());
+        return Err("read-face UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA OUT [shuffle]".into());
     }
     use rayon::prelude::*;
     let started = std::time::Instant::now();
@@ -1509,14 +1569,15 @@ pub fn read_face(args: &[String]) -> Result<()> {
         rows.push(classes);
     }
     let field = &learner.field;
-    let read: Vec<Option<Vec<(usize, Option<usize>, i64)>>> = rows.par_iter().map(|c| field.strand_face_codes(c, true).map_err(|e| e.to_string())).collect::<std::result::Result<_, _>>()?;
+    let read: Vec<Option<Vec<(usize, Option<usize>, i64, usize, usize)>>> = rows.par_iter().map(|c| field.strand_face_spans(c, true).map_err(|e| e.to_string())).collect::<std::result::Result<_, _>>()?;
     std::fs::create_dir_all(out)?;
     let mut text = String::new();
     let (mut all, mut held, mut esc) = ((0i128, 0usize), (0i128, 0usize), (0i128, 0usize));
     for (r, f) in read.iter().enumerate() {
         let Some(f) = f else { return Err("a face read on a state whose level has no face".into()) };
-        for &(j, t, code) in f {
-            text.push_str(&format!("{r}\t{j}\t{}\t{code}\n", t.map_or("-".to_string(), |u| u.to_string())));
+        for &(j, t, code, start, end) in f {
+            // row, epoch, its successor's held index or `-`, the face's code, and the successor's span [start, end)
+            text.push_str(&format!("{r}\t{j}\t{}\t{code}\t{start}\t{end}\n", t.map_or("-".to_string(), |u| u.to_string())));
             all = (all.0 + code as i128, all.1 + 1);
             if t.is_some() { held = (held.0 + code as i128, held.1 + 1) } else { esc = (esc.0 + code as i128, esc.1 + 1) }
         }
@@ -1525,6 +1586,43 @@ pub fn read_face(args: &[String]) -> Result<()> {
     // in millionths of a bit an epoch
     let bits = |(s, n): (i128, usize)| micro_signed(s, n);
     println!("READ_FACE rows={} epochs={} micro_bits={} held={} held_micro_bits={} escaped={} escaped_micro_bits={} ms={}", rows.len(), all.1, bits(all), held.1, bits(held), esc.1, bits(esc), started.elapsed().as_millis());
+    if shuffle {
+        let read: Vec<Option<Vec<(usize, Option<usize>, i64)>>> = rows.par_iter().map(|c| field.strand_face_codes_shuffled(c, true).map_err(|e| e.to_string())).collect::<std::result::Result<_, _>>()?;
+        let (mut all, mut held) = ((0i128, 0usize), (0i128, 0usize));
+        let mut text = String::new();
+        for (r, f) in read.iter().enumerate() {
+            for &(j, t, code) in f.iter().flatten() {
+                text.push_str(&format!("{r}\t{j}\t{}\t{code}\n", t.map_or("-".to_string(), |u| u.to_string())));
+                all = (all.0 + code as i128, all.1 + 1);
+                if t.is_some() {
+                    held = (held.0 + code as i128, held.1 + 1);
+                }
+            }
+        }
+        std::fs::write(out.join("face_shuffled.tsv"), text)?;
+        println!("READ_FACE_SHUFFLED epochs={} micro_bits={} held={} held_micro_bits={} ms={}", all.1, bits(all), held.1, bits(held), started.elapsed().as_millis());
+    }
+    // [the review's step 3] Her own code and, where the level joins her face, the joined code at every compared place (`join.tsv`: row,
+    // place, her code, the joined code or `-`), over every place and over the places the join reaches.
+    {
+        let joined: Vec<Vec<Option<(i64, Option<i64>)>>> = rows.par_iter().map(|c| field.strand_join_codes(c, true).map_err(|e| e.to_string())).collect::<std::result::Result<_, _>>()?;
+        let mut text = String::new();
+        let (mut own, mut both, mut own_at, mut joined_at) = ((0i128, 0usize), (0i128, 0usize), (0i128, 0usize), (0i128, 0usize));
+        for (r, j) in joined.iter().enumerate() {
+            for (t, p) in j.iter().enumerate() {
+                let Some((h, c)) = p else { continue };
+                text.push_str(&format!("{r}\t{t}\t{h}\t{}\n", c.map_or("-".to_string(), |c| c.to_string())));
+                own = (own.0 + *h as i128, own.1 + 1);
+                both = (both.0 + c.unwrap_or(*h) as i128, both.1 + 1);
+                if let Some(c) = c {
+                    own_at = (own_at.0 + *h as i128, own_at.1 + 1);
+                    joined_at = (joined_at.0 + *c as i128, joined_at.1 + 1);
+                }
+            }
+        }
+        std::fs::write(out.join("join.tsv"), text)?;
+        println!("READ_JOIN places={} her_micro_bits={} joined_micro_bits={} reached={} her_there={} joined_there={} ms={}", own.1, bits(own), bits(both), own_at.1, bits(own_at), bits(joined_at), started.elapsed().as_millis());
+    }
     Ok(())
 }
 

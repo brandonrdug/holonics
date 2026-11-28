@@ -93,6 +93,22 @@ pub struct Scale {
     /// the next unit 0.29 to 0.36 bits an epoch under the escaped unigram through a linear read (the record of November 28 §14, §16), and
     /// a level with no face of its own has no news at its own grain.
     pub face: Option<[usize; 2]>,
+    /// [definition; the review of November 27, its step 3; the formal thread's law of November 28 18:32 UTC] **The level joins her face**
+    /// ([`super::unit_join`]): where set (on a level with a face), the join's slopes `g` and `a` stand after the face's blocks, and at each
+    /// known place a held unit continues her face is joined to the level's news over it, `p ∝ p_her · r^λ`, `λ = g + a ρ`; her covector is
+    /// the joined face's, and the face keeps its own comparison. Written as the word `join` after the face's periods, only where set. Why:
+    /// three arms whose level added a row into her state cost every register 0.025 to 0.036 nats (the review of November 27), a mixture
+    /// with the level's two paths cost +0.134 bits a place at its opening (the record of November 28 §19), and under a product a factor
+    /// that knows nothing costs nothing (Lean `flat_factor_normalizes`).
+    pub join: bool,
+    /// [definition; Fable's check and the formal thread's order of November 28 20:43 UTC, step (a)] **The face's covector reaches the
+    /// level's own loci**: where set (on a level with a face), the face's comparison returns through the level's read into its ticks and
+    /// its restriction's material (`A`, `b_A`) as a stream of its own that stops there (the `inside` route of November 26), so the level
+    /// learns to foresee its next unit from its own comparison (the review's F6); her fine states take none of it. Written as the word
+    /// `through` after the face's periods (and `join`), only where set. Why: on W137f's mean the face coded a held unit at 9.01 bits
+    /// where she spelled it at 4.74, under her spelling on 9.5% of held units: the level's ticks and restriction were trained only by her
+    /// comparison through the row it adds into her state, so it learned to help her letters and never to foresee units.
+    pub face_through: bool,
     /// [definition; the lead, November 24, the record of the evening of November 23 §7; the formal thread's reading of the join,
     /// `agent-inferred`] **The level's own lane**: where set, the fine field's last face lane is the level's. The prolongation writes it
     /// alone (`B⁻`'s and `b_B⁻`'s rows of every other coordinate are held at zero) and nothing else writes it (the encodings' and the strand
@@ -131,7 +147,13 @@ impl Scale {
 
     /// The length of the face's blocks in the glue ([`Scale::face`]), none where the level has no face.
     pub fn face_len(&self) -> usize {
-        self.face.map_or(0, |p| super::unit_face::face_len(p, self.coarse.declaration.width))
+        self.face.map_or(0, |p| super::unit_face::face_len(p, self.coarse.declaration.width) + if self.join { super::unit_join::JOIN_LEN } else { 0 })
+    }
+
+    /// The join's slopes' offset in the glue ([`Scale::join`]): after the face's blocks.
+    pub fn join_at(&self) -> Option<usize> {
+        let p = self.face.filter(|_| self.join)?;
+        Some(self.glue.len() - self.face_len() + super::unit_face::face_len(p, self.coarse.declaration.width))
     }
 
     /// The face's blocks' offsets in the glue ([`Scale::face`]): laid last, after the slow store.
@@ -573,6 +595,38 @@ impl ScalePass {
         &self.face
     }
 
+    /// The level's cut: each epoch's first place in the known stream.
+    pub(crate) fn anchors(&self) -> &[usize] {
+        &self.cut.anchors
+    }
+
+    /// [measurement; the review's step 2, its pass "a second level beats its shuffle"] **The face read on another epoch's state**: each
+    /// compared epoch `j`'s successor coded through the face from the level's read after epoch `(j + E/2) mod E` (`E` the region's epochs),
+    /// a fixed derangement of the epochs within the region, so the face keeps its biases and loses what the state holds of the next unit.
+    /// A reading.
+    pub(crate) fn face_codes_shuffled(&self, field: &Constitution, s: &Scale) -> Result<Vec<(usize, Option<usize>, i64)>> {
+        let (Some(off), Some(fu)) = (s.face_offsets(), self.face_units.as_ref()) else { return Ok(Vec::new()) };
+        let d1 = s.coarse.declaration.width;
+        let e = self.coarse_read.len() / d1.max(1);
+        self.face
+            .iter()
+            .map(|&(j, target, _)| {
+                let k = (j + e / 2) % e.max(1);
+                Ok((j, target, super::unit_face::face_read(field, &s.glue, &off, d1, &self.coarse_read[k * d1..(k + 1) * d1], fu, target, None)?))
+            })
+            .collect()
+    }
+
+    /// [definition; the review's step 3] **The strand's join** ([`super::unit_join::strand_join`]) through this pass's level, where the level
+    /// joins her face: `her` each place's own face at its target, the known stream `classes` and the `targets` compared.
+    pub(crate) fn join(&self, field: &Constitution, s: &Scale, classes: &[usize], targets: &[usize], faces: &[TowerFace]) -> Option<super::unit_join::StrandJoin> {
+        let (off, at, fu) = (s.face_offsets()?, s.join_at()?, self.face_units.as_ref()?);
+        let trie = super::unit_join::UnitTrie::of(fu, field.declaration.alphabet);
+        let her = |t: usize, x: usize| faces[t].masses[x];
+        let totals: Vec<Option<u128>> = faces.iter().enumerate().map(|(t, f)| (t > 0).then_some(f.total)).collect();
+        Some(super::unit_join::strand_join(field, &s.glue, &off, at, s.coarse.declaration.width, fu, &trie, &self.cut.anchors, classes, targets, &her, &totals, field.declaration.alphabet, &self.coarse_read, 0))
+    }
+
     /// The level's receipt's code ([`Scale::receipt`]): the summed code of the written symbols at the prolonged rows' faces, on the
     /// codes' grain, and the count of places it compared (a reading: the tests read it against the covector).
     #[cfg(test)]
@@ -746,6 +800,9 @@ impl Constitution {
             if let (Some(off), Some(p)) = (s.face_offsets(), s.face) {
                 out.extend(off.families(p, d1, at));
             }
+            if let Some(j) = s.join_at() {
+                out.extend(super::unit_join::join_families(j, at));
+            }
         }
         out
     }
@@ -777,6 +834,10 @@ impl Constitution {
             }
             if s.face.is_some() {
                 out.extend([d1, d1, 1, 1, d1, 1]);
+            }
+            // the join's slopes, each read by one term (`a`'s by the odds ρ)
+            if s.join_at().is_some() {
+                out.extend([1, 1]);
             }
         }
         out
@@ -870,7 +931,7 @@ impl Constitution {
             *v = fit32((k * ((three << MATERIAL_BITS) / pd) as i128) >> 31, "a founded value outgrew its 32-bit carrier")?;
         }
         let mut out = self.clone();
-        out.scale = Some(Box::new(Scale { units: None, face: None, harmonics, split, coarse, glue, receipt: false, inside: false, strand: false, bank: Vec::new(), lane: false }));
+        out.scale = Some(Box::new(Scale { units: None, face: None, join: false, face_through: false, harmonics, split, coarse, glue, receipt: false, inside: false, strand: false, bank: Vec::new(), lane: false }));
         Ok((out, at))
     }
 
@@ -1231,7 +1292,8 @@ impl Constitution {
     pub(crate) fn scale_return_before(&self, s: &Scale, pass: &ScalePass, dx: &mut [i64], g: &mut [i128]) -> Result<()> {
         let d0 = self.declaration.width;
         let n = pass.cut.epoch.len();
-        // [`Scale::face`] The face's covector, into its own blocks of the glue alone: the level's read is read as it stands.
+        // [`Scale::face`] The face's covector, into its own blocks of the glue alone: the level's read is read as it stands. Where the level
+        // joins her face (`Scale::join`) the face keeps its own comparison: the join's covector reaches her and its exponent alone.
         if let (Some(off), Some(fu)) = (s.face_offsets(), pass.face_units.as_ref()) {
             let d1 = s.coarse.declaration.width;
             let at = self.theta.len() + s.coarse.theta.len();
@@ -1268,11 +1330,59 @@ impl Constitution {
             let places = dx.to_vec();
             let none = vec![0i64; 2 * n * d0];
             self.level_stream_before(s, pass, &places, &none, Some(dx), g)?;
-            self.level_stream_before(s, pass, &own, &none, None, g)
+            self.level_stream_before(s, pass, &own, &none, None, g)?;
         } else {
             let places = dx.to_vec();
-            self.level_stream_before(s, pass, &places, &own, Some(dx), g)
+            self.level_stream_before(s, pass, &places, &own, Some(dx), g)?;
         }
+        // [`Scale::face_through`] The face's own comparison, a stream of its own through the level's read, its ticks and its restriction's
+        // material, stopping there.
+        if let (true, Some(off), Some(fu)) = (s.face_through, s.face_offsets(), pass.face_units.as_ref()) {
+            let d1 = s.coarse.declaration.width;
+            let epochs = pass.definite.len();
+            let mut dr = vec![0i64; epochs * d1];
+            for &(j, target, _) in &pass.face {
+                let back = super::unit_face::face_back(self, &s.glue, &off, d1, &pass.coarse_read[j * d1..(j + 1) * d1], fu, target);
+                for (slot, v) in dr[j * d1..(j + 1) * d1].iter_mut().zip(back) {
+                    *slot += v;
+                }
+            }
+            self.level_face_stream(s, pass, &dr, g)?;
+        }
+        Ok(())
+    }
+
+    /// [`Scale::face_through`] The face's stream through the level ([`Constitution::scale_return_before`]): `dr`, the covector of the
+    /// level's read after its ticks (`[j][D₁]` on `2^(−24)`), through its lane chart's adjoint, its ticks in reverse and its restriction's
+    /// material (`A`, `b_A`), the level's field's and the glue's covectors added into `g`. It returns into no fine state.
+    fn level_face_stream(&self, s: &Scale, pass: &ScalePass, dr: &[i64], g: &mut [i128]) -> Result<()> {
+        let (d0, d1, h) = (self.declaration.width, s.coarse.declaration.width, s.harmonics);
+        let epochs = pass.definite.len();
+        let (a, ab, _, _, _) = glue_layout(h, d0, d1);
+        let len0 = self.theta.len();
+        let len1 = s.coarse.theta.len();
+        let (_, rest) = g.split_at_mut(len0);
+        let (gc, gg) = rest.split_at_mut(len1);
+        let l1 = s.coarse.declaration.lanes;
+        let mut dx1 = vec![0i64; epochs * d1];
+        for j in 0..epochs {
+            let back = lane_adjoint(&pass.coarse_read[j * d1..(j + 1) * d1], &pass.coarse_scale[j * l1..(j + 1) * l1], &dr[j * d1..(j + 1) * d1])?;
+            dx1[j * d1..(j + 1) * d1].copy_from_slice(&back);
+        }
+        let paced = pass.paces.kappa.len();
+        let (mut gtau, mut gsig) = (vec![vec![0i128; epochs]; paced], vec![vec![0i128; epochs]; paced]);
+        let mut dm = vec![0i128; epochs * 2 * s.coarse.declaration.complex()];
+        for cell in pass.ticks.iter().rev() {
+            s.coarse.tick_return(cell, &mut dx1, gc, &pass.paces, &pass.definite, &mut dm, &mut gtau, &mut gsig, None, None, None, None)?;
+        }
+        for j in 0..epochs {
+            for (i, &v) in dx1[j * d1..(j + 1) * d1].iter().enumerate() {
+                gg[ab + i] += v as i128;
+            }
+        }
+        let ds: Vec<&[i64]> = dx1.chunks_exact(d1).collect();
+        let ms: Vec<&[i64]> = pass.restricted.chunks_exact(h * d0).collect();
+        outer_sum(&mut gg[a..ab], h * d0, &ds, &ms)
     }
 
     /// One stream of [`Constitution::scale_return_before`]: the covector `src + extra` of the `2n` sites' states after the prolongation,

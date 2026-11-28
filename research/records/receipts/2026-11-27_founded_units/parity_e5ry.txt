@@ -1,0 +1,16 @@
+FIELD_COMMAND parity-store /home/b/Workspaces/holonics/.local/wt/section-edge/.local/run/gsm8k/UNITS0 b438ff77a9eb70d7c5a1aafad3463b99ef2b5c8e36d4ca5eca49abb23873b333 /home/b/Workspaces/holonics/.local/corpus/store-2026-11-25-wide-wave 60d01527ea70af49601b41b0c74fbe62089fcc54a39ce55050d5323497117e9c prefix /home/b/Workspaces/holonics/.local/wt/field-card/.local/run/KEYS8 633ddcd64a096e33024e9b2ac1
+FIELD_CARD_OPEN card=NVIDIA GeForce RTX 4080 SUPER free=15887433728 total=16769024000 batch_budget=13613924352
+STORE_STATE_TEXT bytes=116322549 roundtrip=equal pass=present
+STORE_DECLARATION alphabet=257 void=99 lanes=7 lane_width=32 heads=4 still=2 modes=8 contacts=1088 carry=512 triads=0 ticks=4 frames=4 reach=3771 rate_bits=12 material=2403029 enc=57792 before=57792 after=57792 read_bias=257 moment_before=8256 moment_after=8256 pace=516 least=4 octaves=7 pairs_bound=15606223 sites_bound=41490
+STORE_PASS_AT stretches=118059929 code_piece=49756 code_cursor=19825 code_taken=210536326 web_piece=27291 web_cursor=50 web_taken=105306516 science_piece=17219 science_cursor=3409 science_taken=105184395 books_piece=1557 books_cursor=40807 books_taken=63095379 wikidata_piece=6877 wikidata_cursor=24706 wikidata_taken=42150381 theory_piece=5642 theory_cursor=3462 theory_taken=82663917 logic_piece=59
+STORE_TERRAIN n=0 regions=316 records=632 budget=11204 met=119186224 world_code=1310905 passage_code=3255158 next_share=11911
+STORE_TERRAIN n=1 regions=330 records=660 budget=11911 met=119186884 world_code=1329871 passage_code=3462102 next_share=11514
+STORE_TERRAIN n=2 regions=327 records=654 budget=11514 met=119187538 world_code=1314099 passage_code=3410729 next_share=11539
+STORE_LATTICE k=3 refounded=64 places=15,15,16,15,15,16,16,16,15,15,15,15,16,15,16,15,15,15,16,16,15,15,15,16,16,15,15,15,15,15,17,15,15,16,16,15,15,-,-,-,15,16,15,16,15,16,15,15,15,15,15,15,-,-,-,-,15,15,16,-,-,-,-,15,16,16,16,15,15,14,14,14,14,13,13
+STORE_SAVE k=3 sections=3 states=3 moved=2079966 square=124528688979561 priced=2 transfer=-438464113 external=-363205323 curvature=-75258790 octave=1 rate=12 reads=0 returns=6 pairs=397575719 batches=18 peak_store=10883668344 ms=732303
+STORE_PASS role=prefix sections=3 stretches_read=118060348 ended=false code_pieces=49757 web_pieces=27292 science_pieces=17219 books_pieces=1558 wikidata_pieces=6877 theory_pieces=5642 logic_pieces=5979 dialogue_pieces=176 acts_pieces=11990 harness_pieces=133 wave_pieces=185 ms=732305
+STORE_PARITY method=read_and_return_opening calls=3 unequal=3 card_ms=5713 host_ms=722185
+STORE_PARITY_DONE calls=3 unequal=3 unequal_sites=0 unequal_entries=48 first=read_and_return_opening_call_1:_covector_entry_1559032_(family_35)_card_212520178537368_host_49668377644978 DIFFERS
+FIELD_CARD reads=0 read_ms=0 returns=6 return_ms=5673 pairs=397575719 batches=18 peak_store=10883668344 landmarks=0 landmark_ms=0 elapsed_ms=732321
+FIELD_SKIN octets_a_entry=64 octets_a_site=1280 clock_octets_a_site=1920 entries=87814056 dense_pairs=169796409 peak_batch_entries=8509446 peak_batch_dense_pairs=16902692 peak_skin_store=563196544 peak_store=10883668344 batch_cut=10890720048 free_at_open=15887433728
+field_pass: parity-store: 3 reads of the card differ from the host's

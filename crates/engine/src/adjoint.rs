@@ -791,7 +791,12 @@ impl Constitution {
             for (t, read) in (1..n).zip(&reads) {
                 // A place read and not compared ([`UNCOMPARED`]) takes no covector: its face's covector is zero, so every term it adds is
                 // (its row of the readout's outer sum stands beside the others', as the card's weight zero leaves it).
-                let dz = if targets[t] == UNCOMPARED { vec![0i64; read.face.masses.len()] } else { covector(&read.face, targets[t]) };
+                // [the review's step 3] Where the level's join reaches a place her covector is the joined face against its letter, `p − q`.
+                let dz = match pass.join.as_ref().and_then(|j| j.rows[t].clone()) {
+                    Some(row) => row,
+                    None if targets[t] == UNCOMPARED => vec![0i64; read.face.masses.len()],
+                    None => covector(&read.face, targets[t]),
+                };
                 for (o, &dzo) in dz.iter().enumerate() {
                     g[l.read_bias + o] += dzo as i128;
                 }
@@ -816,6 +821,14 @@ impl Constitution {
             }
             let xs: Vec<&[i32]> = reads.iter().map(|r| r.read.as_slice()).collect();
             outer_sum(&mut g[l.read..l.read + dw * dw], dw, &ys, &xs)?;
+        }
+        // [the review's step 3] The join's exponent takes its covector at its own entries of the level's glue.
+        if let (Some(j), Some(s)) = (pass.join.as_ref(), self.scale.as_deref()) {
+            if let Some(at) = s.join_at() {
+                let base = self.theta.len() + s.coarse.theta.len() + at;
+                g[base] += j.slopes[0];
+                g[base + 1] += j.slopes[1];
+            }
         }
         // The known stream's own clocks and moments take every tick's covectors and return once, at the end.
         let mut whole = ClockReturn::new(paced, n, m2);
