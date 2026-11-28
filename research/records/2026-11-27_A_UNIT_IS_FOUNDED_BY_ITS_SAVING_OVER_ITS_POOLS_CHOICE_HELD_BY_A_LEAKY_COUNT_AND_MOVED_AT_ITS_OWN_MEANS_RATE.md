@@ -306,7 +306,10 @@ join alone (G-Z78). The lead's parity of 12:05 UTC found the law of §8 broken i
 host's regions were cut over classes holding each open place's target, and the card's training regions over a spurious class 0
 there. The forward reads went through the two streams, whose known stream holds only written classes, and stand; the held cavity
 is a host region read, so its credit to the store's arm carried the target as well. The repair reads only written classes on both
-realizations, and the arm and its control (the peaks read a place late) both run on it.
+realizations, and the arm and its control (the peaks read a place late) both run on it. The arm held the law (G-Z78, the lead's
+read of 16:40 UTC): naming the close in time cost +0.0027 ±0.0011 nats a place, +0.0130 ±0.0039 at first letters and nothing
+beyond its noise elsewhere, so the repair is the factor join, never a better-timed cut; and the repair to written classes took
+about a third of the store's forward cost (+0.0056 over the plain line against +0.0082).
 
 The premise held (G-Z76, the lead's read of 15:26 UTC): on W135c's end, a linear discriminant from the level's state after an epoch
 (64 words) over the 2,156 held units and an escape codes the next epoch's word at 6.165 bits against the escaped unigram's 6.526,
