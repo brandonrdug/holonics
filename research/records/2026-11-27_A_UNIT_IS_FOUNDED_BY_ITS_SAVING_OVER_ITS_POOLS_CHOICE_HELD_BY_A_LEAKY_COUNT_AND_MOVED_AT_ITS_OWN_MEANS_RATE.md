@@ -416,14 +416,21 @@ W137f's own comparison and its blocks in this arm, and the join's covector reach
 the face take the joined covector only held for the mixture, whose covector summed over an epoch is the two paths' code; at
 `λ = 0` it would stop the face. The join's reach into the face is an arm of its own.
 
-**The order (0.6).** Taking out the row is taking out the prolongation `B⁻` with `b_B⁻` and the slow store's `B_bank`, which add
-`v⁻(j)` into her fine states at the sites that read epoch `j`, so that the level reaches her only through the factor. It runs as
-two arms: the join with the row still in, beside W137f continued, and then the row out from that arm's state, beside it continued.
-In the second the adjoint moves with the forward: the level's ticks and restriction take the joined covector through `x̂¹` where
-they took her comparison through the row, one change of the route. The row's net without the factor stands on record (+0.0056
-nats a place, W136k against W136p2), so an arm that took it out first would read what the records hold; with the factor in, its
-removal reads the row's net beside the unit news the factor carries, which G-Z78 named. Guesses on the join are fixed once its first
-sections are read at their owner.
+**The order (0.7, Fable's milestone check of 20:35 UTC).** Taking out the row is taking out the prolongation `B⁻` with `b_B⁻` and
+the slow store's `B_bank`, which add `v⁻(j)` into her fine states at the sites that read epoch `j`, so that the level reaches her
+only through the factor. The order given at 18:35 UTC, the join first and then the row out with the level's ticks and restriction
+taking the joined covector through `x̂¹`, starves the level: that covector is `λ` times the factor's, and W137f's level (no receipt,
+no inside, no slow store) is trained only by her comparison through the row, its face's covector stopping at the face's blocks, so
+its state learns to help her letters and its face codes a held successor near 9.1 bits where she spells that unit for about 5 or
+less (Fable's estimate from the lead's class means). A factor with no news past hers is flat, and `λ` stays near zero. The level
+deposits from its own comparison at its own loci (the review's F6), and the order is three arms of one change each: the face's own
+covector reaches the level's ticks and restriction, kept inside the level (the `inside` route of November 26), with the row in;
+then the row out; then the join, on a level that has news. The join's lap may run beside them, its guess fixed as flat and its
+number at its first sections, and it reads the level's news past hers as its located `λ`. Before the first, step 2's pass is read
+at its consumer: per held unit where a word opens, the face's code `−log₂ p_level(u)` against her spelled code of the same unit at
+that place, at W137f's and W137q's means. The join has news only where the first stands under the second, since `r` at the unit's
+letters is that comparison made letter by letter; with half the epochs escaping, the level speaks on half its clock until the
+crossings grow its vocabulary.
 
 ## 12. Owners
 
