@@ -647,3 +647,24 @@ the level's two paths mixed at her face at a = 1, g = 0, missed. Opened on W136e
 2.4223 bits a place against her own 2.2878 (+0.134), 2.5970 against 2.4254 at the 4,703 places it reaches: the mixture prices a
 held-unit letter density under her face (mixture_with_flat_le). The join is the paths' ratio to her face under a located exponent,
 opened at zero (founding record §11).
+
+Fixed 2026-11-28T20:59Z (date -u 20:59:38), on the lead's consumer read of 20:55 UTC (W137f's lap mean, 100 held cut rows,
+5,493 epochs whose successor is held: the face codes a held unit at 9.007 bits, her spelling 4.741, 9.5% under, summed news
+Σ max(0, spelled − face) 0.131 bits a unit), before any read of the guesses below.
+G-Z81 (0.6). On W137f's read, among held units the face codes under her spelling, the share that occurred earlier in the same row
+  stands at least 1.5 times its share among the rest. (0.4) Within the top third of units by held count the ratio stays at least 1.2.
+G-Z82. On (a)'s first lap (the face's covector through x̂¹ into the level's ticks and restriction, the inside route, the row in)
+  against W137f continued on the same cut and rows, with Δf the fall in the face's code of a held unit and Δn the rise in the summed
+  news: (0.55) Δf ≥ 0.2 bits a unit; (0.55) Δn/Δf ≤ 0.15 (a uniform shift gives Δn ≈ 0.095·Δf).
+G-Z83 (0.7). The join's exponent lap codes at most 0.01 bits a place under her own at its lap mean on the held rows (the news bounds
+  it near 0.131 × 0.146 ≈ 0.019 bits a place).
+
+Scored 2026-11-28T21:03Z on the lead's read of 21:00 UTC: G-Z81 missed on both clauses, the reverse way. "Met earlier" is an
+earlier compared epoch of the row whose successor is the same held unit. Of the 522 units the face codes under her spelling, 0.218
+were met earlier in the row against 0.386 of the other 4,971 (ratio 0.57); in the top third by count (267 units, 4,540 epochs)
+0.258 against 0.441 (0.58); in the other two thirds (953 epochs) 0.033 against 0.126. The face's share under is 11.8% at a unit new
+to the row and 5.6% at one met in it: she copies a unit her reach holds, and the face wins where it is new and frequent.
+
+Fixed 2026-11-28T21:03Z (date -u 21:03:15), before any read of it.
+G-Z84 (0.35). On held passages longer than 2,000 places, at held units last met in the passage more than 1,040 places earlier, the
+  face's share under her spelling stands at least 1.2 times its share at units new to the passage (the level's reach past her skins).
