@@ -366,43 +366,55 @@ through step 3's join, where the two codes become one comparison at her face. Be
 reaching her loci, is the pull through the shared fine field that cost every register
 ([the record of November 23](2026-11-23_THE_LEVELS_RECEIPT_AT_EVERY_PLACE_ASKS_THE_WORD_BEFORE_FOR_A_LAW_IT_DOES_NOT_HOLD_AND_ITS_PULL_RUNS_THROUGH_THE_SHARED_FINE_FIELD_SO_IT_COSTS_EVERY_REGISTER.md)).
 
-## 11. The join at her face is the level's two paths read a letter at a time (the lead's step 3 questions, 18:27 UTC)
+## 11. The join at her face is the level's two paths as a ratio to her face, raised to a located exponent (the lead's step 3 questions, 18:27 UTC, and its opening read, 18:52 UTC)
 
 Step 2's face is built (#1227): its lap W137f runs beside its control W137q, and on the 100 held cut rows it opens at 5.40 bits an
 epoch, 10.25 at held successors over 48% of the epochs and 0.90 at escapes, its held successors 0.013 cheaper after 30 sections.
 The review's third step joins the level to her face, `p ∝ p_her · p_level^λ` with `λ` the level's own confidence, and takes out
 the row the level adds into her states. The lead asked the factor's form, the confidence's law, the covectors and the order.
 
-**The composition (0.65).** At a place `t` inside epoch `j + 1`, with the epoch's letters `π` before it, the level holds two
+**The level's two paths (0.65).** At a place `t` inside epoch `j + 1`, with the epoch's letters `π` before it, the level holds two
 paths: a held unit that continues `π`, and the escape with the units that end at `π`, whose next letter is her face's.
 
 ```
 f(x)    = Σ_(u ⊐ πx) p_j(u) / Σ_(u ⊐ π) p_j(u)                       the held units' next letter, over units strictly continuing π
 ρ_t     = log Σ_(u ⊐ π) p_j(u) − log( Σ_(u = π) p_j(u) + p_esc · P_her(π) )      the level's read power, its posterior log-odds
-α_t     = σ(a ρ_t + g)                                                the confidence, odds' = e^g · odds^a
-p(x)    = (1 − α_t) p_her(x) + α_t f(x) = p_her(x) · (1 − α_t + α_t f(x) / p_her(x))
-β_t     = α_t f(x_t) / p(x_t)                                         the held path's share of the letter that came
+α_t     = σ(ρ_t)                                                      its posterior that a held unit continues π
+r_t(x)  = 1 − α_t + α_t f(x) / p_her(x)                               the two paths' predictive as a ratio to her face
 ```
 
-with `P_her(π)` her spelling of the prefix as it ran. The factor sums to one against her face (Lean `two_path_join_normalizes`,
-`two_path_join_factor`), so it needs no partition at each place, and it is flat at `α = 0`, where no held unit continues the
-prefix. At `a = 1`, `g = 0` it is the level's two-paths code of §2 read letter by letter: over an epoch the chain rule gives
-`−log(p(u*) + p_esc · P_her(w))`, the two paths' joint code of the word `w` (Lean `two_paths_code_le`), and the epoch's units that
-end inside it hand their letters to her. The depths join by a product, her face times the factor, as §23 of the word record found
-(G-Z56, G-Z57); the mixture inside the factor is over one depth's listed paths at their posterior, where a unit that does not
-continue the prefix weighs nothing, never a depth whose unmet addresses read at the background, which is what `mixture_with_flat_le`
-prices. A factor `f^λ` alone is zero at every letter an escaped word spells and no held unit continues, and a mixture weighted by
-the prior `p_esc` never learns from the prefix. The confidence is §23's exponent law, `λ = g + a ρ`, written on the level's odds:
-`a` is the exponent on its evidence and `g` the shift of its prior, located by the one comparison and never set by hand.
+with `P_her(π)` her spelling of the prefix as it ran. The two paths' predictive is `p_her · r = (1 − α) p_her + α f`, which sums
+to one wherever her face does (Lean `two_path_join_normalizes`, `two_path_join_factor`); over an epoch the chain rule gives
+`−log(p(u*) + p_esc · P_her(w))`, the two paths' joint code of the word `w` (Lean `two_paths_code_le`). The ratio `r` is the
+level's news relative to her: where she already gives the unit's letter, `f / p_her` stands near one and `r` near flat.
 
-**The covectors (0.65).** On the confidence's logit the descent is `β_t − α_t` (Lean `two_path_confidence_covector`), so `(g, a)`
-descend by `(β_t − α_t)(1, ρ_t)`, the held path's share of the letter that came less the confidence it was given. Her logits take
-`(1 − β_t)(p_her − q)` (Lean `two_path_her_share`): she learns a letter by the share of it the level did not spell, all of it at an
-escape and none where a unit spelled it: the receiver's news, `κ = S ⊖ E`, where what the receiver already predicts cancels. `P_her(π)`
-is held as read (`agent-inferred`, 0.6): its covector into her past faces would ask her to spell a held unit's prefix worse to raise
-the level's confidence. The level's face takes the joined covector alone. Summed over an epoch it is the gradient of its own
-two-paths code, so a second comparison on `C¹` beside it counts the word twice, as two rings on their own covectors held a word
-near `P(u)²` (§10), and `C¹` stays a reading of the level in its own unit.
+**The first form, read at its opening (scored a miss).** The answer of 18:35 UTC joined the paths as their mixture, `p = p_her · r`
+with slopes on the confidence (`α' = σ(a ρ + g)`, descending `(β − α')(1, ρ)` with `β = α' f(x_t) / p(x_t)`, Lean
+`two_path_confidence_covector`, `two_path_her_share`), and read the mixture as a Bayes mixture over one depth's listed paths that
+§23 of the word record did not reach. The lead built it, host and card sharing one function, and opened it on W136ef's state, the
+face at its step-2 opening (18:52 UTC): over 20 dev rows (6,000 places) her own face codes 2.2878 bits a place and the joined
+2.4223, +0.134, and at the 4,703 places the join reaches (78%) 2.4254 against 2.5970. §23 reaches it: `f` is the level's letter
+density without her context, standing under her face wherever she already spells the word, and a mixture with a component under
+the face it mixes with gives the target no more than that face (Lean `mixture_with_flat_le`). Written as her face times a ratio, a
+mixture is still a mixture.
+
+**The join (0.65).** §23's law (G-Z57) joins the two paths by their ratio raised to a located exponent:
+
+```
+p(x)    ∝ p_her(x) · r_t(x)^(λ_t),   Z_λ = Σ_x p_her(x) r_t(x)^(λ_t)          a sum over the alphabet at each place
+λ_t     = g + a ρ_t                                                     opened at λ = 0, g = a = 0
+δ(g, a) = ( log r_t(x_t) − E_p[log r_t] ) (1, ρ_t)                      the exponent's descent
+```
+
+At `λ = 0` the factor is one, so the join is her face exactly and costs nothing (Lean `flat_factor_normalizes`); `λ = 1` is the
+mixture, which the exponent reaches only as far as the level's news pays. The exponent's descent is live at its opening, where a
+sigmoid opened at a negative shift would carry a covector proportional to its own confidence and start asleep. With `r`'s `p_her`
+and `P_her(π)` held as read (`agent-inferred`, 0.6: their covectors into her faces would ask her to spell a held unit worse to
+raise the level's news), her logits take `p − q` exactly, so at a letter the level spells whole she learns nothing of it and at an
+escape she learns as before: the receiver's news, `κ = S ⊖ E`, where what the receiver already predicts cancels. The face keeps
+W137f's own comparison and its blocks in this arm, and the join's covector reaches her and `(g, a)` alone. The 18:35 UTC answer that
+the face take the joined covector only held for the mixture, whose covector summed over an epoch is the two paths' code; at
+`λ = 0` it would stop the face. The join's reach into the face is an arm of its own.
 
 **The order (0.6).** Taking out the row is taking out the prolongation `B⁻` with `b_B⁻` and the slow store's `B_bank`, which add
 `v⁻(j)` into her fine states at the sites that read epoch `j`, so that the level reaches her only through the factor. It runs as
