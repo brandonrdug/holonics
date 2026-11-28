@@ -347,3 +347,33 @@ and 45,406 read on the odd, 0.378 of these escaping:
 
 ([`next_unit_W135c.txt`](receipts/2026-11-27_founded_units/next_unit_W135c.txt).) G-Z76 held (at least 0.3 bits). The level's state
 holds about a third of a bit of the next unit through a linear read, so step 2's law enters at the face.
+
+## 15. The second laps: the forward cost stands, and the cut named in time moves it onto first letters
+
+Her forward code on the hundred held cut rows (19,200 places past the ruler's cut at 256, at the lap means;
+[`forward_class_lap2.txt`](receipts/2026-11-27_founded_units/forward_class_lap2.txt), the tables beside it):
+
+| lap | build | nats a place | less W136p2 | first letters | inside a word | spaces |
+|---|---|---|---|---|---|---|
+| W136p2, the plain line's second lap (W135p's end) | `e5rc` | 1.0823 | | 2.503 | 0.766 | 0.343 |
+| W136c, the store's second lap, its peaks a place late (W135c's end) | `e5rc` | 1.0905 | +0.0082 (±0.0015) | +0.0066 | +0.0079 | +0.0048 |
+| W136k, the same with the cut over written classes (W135c's end) | `e5rg` | 1.0879 | +0.0056 | | | |
+| W136e, the same with the ends named in time (W135c's end) | `e5rf` | 1.0906 | +0.0083 | | | |
+
+W136e against W136k, the two differing by the cut alone: +0.0027 (±0.0011) over all, first letters +0.0130 (±0.0039), inside a word
++0.0016 (±0.0011), spaces −0.0020 (±0.0019), marks +0.0066 (±0.0070), digits −0.0019 (±0.0055). The held cavity of W136c against
+W136p2, paired: −0.0287 (±0.0009) (read on the card, whose cut read class 0 at open places in `e5rc`).
+
+| guess | read | score |
+|---|---|---|
+| G-U4 (a) the forward gap under +0.0035 at the second lap | +0.0082 | missed |
+| G-U4 (b) the first octave's excess under +0.03 | +0.041 (100 places) | missed |
+| G-U4 (c) the cavity's gap below zero | −0.0287 | held |
+| G-Z75 the gap above +0.0035 at the second lap | +0.0082 | held |
+| G-Z78 named in time, first letters dearer than its control's | +0.0130 (±0.0039) | held |
+
+The store's forward cost did not close with a second lap: it is no switch price. The repair of the cut's classes took about a third
+of it (+0.0082 to +0.0056). Naming the close in time moved the newest added row onto an epoch's first letter, where her face is most
+open, and the letter got dearer: the price of a handed row (atlas `code.handed-row-enters-at-its-capacity-price`; the formal thread's
+law of 10:51 UTC), whose repair is the factor join of step 3 with the row removed, never a better-timed cut. The line's state stays
+W135p's line (W136p2); the store's laps are the base step 2 and 3 build from.
