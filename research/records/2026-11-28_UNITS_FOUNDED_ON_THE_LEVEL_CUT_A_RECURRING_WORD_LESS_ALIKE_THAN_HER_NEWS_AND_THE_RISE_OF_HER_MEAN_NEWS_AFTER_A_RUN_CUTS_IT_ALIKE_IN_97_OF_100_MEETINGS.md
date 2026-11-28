@@ -423,3 +423,35 @@ faces', `w_esc` on the material's), so the one deposit law steps them from their
 level forward and reverse form the lanes, the joint, the code and the covector into the glue's; the card's level forms the same into
 its glue covector, with its parity against the host; then gate 1 and gate 3 (a line with no face runs as before), and a lap from
 W136eq's end beside W136e.
+
+## 18. Step 2's face built: the card agrees with the host, and a lap reads it beside its control
+
+The face of §17 stands in `crates/engine/src/field/unit_face.rs` (#1227). `found-face` opened it on W136eq's units at the founding
+crossing's counts, 73,046 held epochs of 157,354 (`W136ef_STATE`, the level's glue 792,825 entries of which the face's 532,553), and
+`read-face` codes a set of rows through a state's face. On the card the face runs on the host beside the forward, on the read the
+level's ticks formed, and its covector joins the glue's before the deposit.
+
+- **Card against host** on `W136ef_STATE`, 3 sections: the faces equal at every site, and the 48 unequal entries all at family 35, the
+  turned rings' fades, the line's own difference before the face ([`parity_e5ry.txt`](receipts/2026-11-27_founded_units/parity_e5ry.txt)).
+  G-F1 held. The fades' first unequal entry reads card 212,520,178,537,368 against host 49,668,377,644,978 on this state, where on
+  W134q's it read −775,226,963,425,759 against −795,464,461,505,341: the same family's defect at another state, carried to its thread.
+- **Gate 3** of `e5ry` on the line without a face: 24 of 24 sections reproduced and the lap's read equal
+  ([`gate3_e5ry.txt`](receipts/2026-11-27_founded_units/gate3_e5ry.txt)).
+- **The development read**, 30 sections from `W136ef_STATE`: 1,986 ms a section at the median and 2,136 at the largest, against W136e's
+  1,150: the face's host part takes about 0.84 s a section while the card waits for it
+  ([`dev_W137f.txt`](receipts/2026-11-27_founded_units/dev_W137f.txt)). Its count: each compared epoch reads its lanes at the held
+  units' residues (about 5,400 rows of 64 words) and returns as many, about 8,000 epochs a section. The build that runs the batch as
+  one (`face_batch`: the epochs' faces on the host's threads, then each residue's row on a thread of its own, bit for bit the single
+  reads' sum) is `e5rz`; the lap runs on `e5ry`.
+- **The face on the hundred held cut rows** ([`face_dev.txt`](receipts/2026-11-27_founded_units/face_dev.txt)):
+
+| state | compared epochs | bits an epoch | held successors | their bits | escapes | their bits |
+|---|---|---|---|---|---|---|
+| `W136ef_STATE`, the opening | 11,394 | 5.4019 | 5,486 | 10.2498 | 5,908 | 0.9003 |
+| after 30 sections | 11,644 | 5.4531 | 5,670 | 10.2370 | 5,974 | 0.9126 |
+
+The 30 sections moved the cut as well as the face (11,644 epochs against 11,394), so the two rows read different epochs: a held
+successor costs 0.013 bits less and an escape 0.012 more, and the mean rose with the held share. G-F2 missed as written (all compared
+epochs under the opening by 0.01). A face read across two cuts compares two partitions; the lap's read sets its face beside the
+opening's on the same cut (the control's lap mean with the face opened at the same counts: the face's covector reaches its own
+blocks alone, so the two lines' other blocks part only where the deposit couples them, which G-F4 reads).

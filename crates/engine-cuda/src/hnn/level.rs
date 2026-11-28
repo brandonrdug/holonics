@@ -522,39 +522,17 @@ impl<'c> Resident<'c> {
         let read: Vec<i32> = self.timed(Kind::Copy, || card.fetch_range(&tb.read1, 0, epochs * d1)).map_err(device)?;
         let fu = holonics_engine::field::unit_face::FaceUnits::of(units);
         let alphabet = field.declaration.alphabet;
-        use rayon::prelude::*;
         let jobs: Vec<(usize, Option<usize>)> = tb
             .unit_face
             .iter()
             .flat_map(|(base, anchors, classes)| holonics_engine::field::unit_face::compared_epochs(anchors, classes, alphabet, &fu).into_iter().map(move |(j, t)| (base + j, t)))
             .collect();
-        let returning = tr.face_g.is_some();
-        let glue_len = s.glue.len();
-        // one accumulator a thread's share of the jobs, summed after: integer sums, so any partition gives the same bits
-        let parts: Vec<(Vec<i128>, i64, usize, usize)> = jobs
-            .par_chunks(jobs.len().div_ceil(rayon::current_num_threads().max(1)).max(1))
-            .map(|chunk| -> Result<(Vec<i128>, i64, usize, usize)> {
-                let mut g = if returning { vec![0i128; glue_len] } else { Vec::new() };
-                let (mut code, mut n, mut esc) = (0i64, 0usize, 0usize);
-                for &(e, target) in chunk {
-                    let x = &read[e * d1..(e + 1) * d1];
-                    code += holonics_engine::field::unit_face::face_read(field, &s.glue, &off, d1, x, &fu, target, returning.then_some(g.as_mut_slice()))?;
-                    n += 1;
-                    esc += usize::from(target.is_none());
-                }
-                Ok((g, code, n, esc))
-            })
-            .collect::<Result<_>>()?;
-        for (g, code, n, esc) in parts {
-            if let Some(fg) = tr.face_g.as_mut() {
-                for (a, b) in fg[off.w[0]..off.end].iter_mut().zip(&g[off.w[0]..off.end]) {
-                    *a += *b;
-                }
-            }
-            tr.face_code.0 += code;
-            tr.face_code.1 += n;
-            tr.face_code.2 += esc;
-        }
+        // [the lead, November 28] The batch's realization of the face (`face_batch`): the epochs' faces on the host's threads, then each
+        // residue's row on a thread of its own; bit for bit the epochs' single reads.
+        let (code, n, esc) = holonics_engine::field::unit_face::face_batch(field, &s.glue, &off, d1, &read, &jobs, &fu, tr.face_g.as_deref_mut());
+        tr.face_code.0 += code;
+        tr.face_code.1 += n;
+        tr.face_code.2 += esc;
         Ok(())
     }
 

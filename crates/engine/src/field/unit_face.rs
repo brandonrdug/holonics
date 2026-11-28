@@ -106,19 +106,24 @@ fn mass(field: &Constitution, z: i64) -> u128 {
     }
 }
 
-/// [definition] **One compared epoch through the face** ([module](self)): the code of its successor on `2^(−20)` bits, and, where `g`
-/// is given (the glue's covector), the face's covector added into its own blocks. `target` is the successor's held index, `None` where
-/// it escapes.
+/// One compared epoch's face: its code on `2^(−20)` bits, and where asked its covector's parts: the escape's `p_esc − 1[esc]` and, where
+/// the successor is held, each ring's `π_i − q_i` at its held residues (in the order of [`FaceUnits::residues`]), all on `2^(−24)`.
+struct EpochFace {
+    code: i64,
+    escape: i128,
+    rings: Option<[Vec<i64>; 2]>,
+}
+
 #[allow(clippy::too_many_arguments)]
-pub fn face_read(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits, target: Option<usize>, g: Option<&mut [i128]>) -> Result<i64> {
-    // the lanes at the held units' residues
+fn epoch_face(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits, target: Option<usize>, returning: bool) -> EpochFace {
+    // the lanes at the held units' residues; a product of two 32-bit words fits 64 bits whole, summed in 128
     let mut lanes: [Vec<i64>; 2] = [Vec::new(), Vec::new()];
     for i in 0..2 {
         lanes[i] = fu.residues[i]
             .iter()
             .map(|&r| {
                 let row = &glue[off.w[i] + r * d1..off.w[i] + (r + 1) * d1];
-                let s: i128 = row.iter().zip(x).map(|(&w, &v)| w as i128 * v as i128).sum();
+                let s: i128 = row.iter().zip(x).map(|(&w, &v)| (w as i64 * v as i64) as i128).sum();
                 release(s, MATERIAL_BITS) as i64 + glue[off.b[i] + r] as i64
             })
             .collect();
@@ -128,7 +133,7 @@ pub fn face_read(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usiz
     let m: Vec<u128> = z.iter().map(|&v| mass(field, v - zmax)).collect();
     let total: u128 = m.iter().sum::<u128>().max(1);
     // the escape's lane, its odds on 2^(−16) bits
-    let es: i128 = glue[off.we..off.we + d1].iter().zip(x).map(|(&w, &v)| w as i128 * v as i128).sum();
+    let es: i128 = glue[off.we..off.we + d1].iter().zip(x).map(|(&w, &v)| (w as i64 * v as i64) as i128).sum();
     let e = release(es, MATERIAL_BITS) as i64 + glue[off.be] as i64;
     let top = e.max(0);
     let (m_esc, m_hold) = (mass(field, e - top).max(1), mass(field, -top).max(1));
@@ -137,35 +142,112 @@ pub fn face_read(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usiz
         Some(u) => face_code(m_hold, both) + face_code(m[u].max(1), total),
         None => face_code(m_esc, both),
     };
-    if let Some(g) = g {
-        let one = 1i128 << COVECTOR_BITS;
-        let p_esc = ((m_esc << COVECTOR_BITS) + both / 2) / both;
-        let ge = p_esc as i128 - if target.is_none() { one } else { 0 };
-        for (c, &v) in x.iter().enumerate() {
-            g[off.we + c] += ge * v as i128;
+    if !returning {
+        return EpochFace { code, escape: 0, rings: None };
+    }
+    let one = 1i128 << COVECTOR_BITS;
+    let p_esc = ((m_esc << COVECTOR_BITS) + both / 2) / both;
+    let escape = p_esc as i128 - if target.is_none() { one } else { 0 };
+    let rings = target.map(|u| {
+        // each held unit's share on 2^(−24), once for both rings; a ring's difference at a residue is at most one on 2^(−24)
+        let share: Vec<i64> = m.iter().map(|&mn| (((mn << COVECTOR_BITS) + total / 2) / total) as i64).collect();
+        let mut pi = [vec![0i64; fu.residues[0].len()], vec![0i64; fu.residues[1].len()]];
+        for (i, p) in pi.iter_mut().enumerate() {
+            for (s, &sh) in fu.unit.iter().zip(&share) {
+                p[s[i]] += sh;
+            }
+            p[fu.unit[u][i]] -= one as i64;
         }
-        g[off.be] += ge;
-        if let Some(u) = target {
-            for i in 0..2 {
-                let mut pi = vec![0i128; fu.residues[i].len()];
-                for (n, s) in fu.unit.iter().enumerate() {
-                    pi[s[i]] += (((m[n] << COVECTOR_BITS) + total / 2) / total) as i128;
+        pi
+    });
+    EpochFace { code, escape, rings }
+}
+
+/// [definition] **One compared epoch through the face** ([module](self)): the code of its successor on `2^(−20)` bits, and, where `g`
+/// is given (the glue's covector), the face's covector added into its own blocks. `target` is the successor's held index, `None` where
+/// it escapes.
+#[allow(clippy::too_many_arguments)]
+pub fn face_read(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits, target: Option<usize>, g: Option<&mut [i128]>) -> Result<i64> {
+    let f = epoch_face(field, glue, off, d1, x, fu, target, g.is_some());
+    if let Some(g) = g {
+        add_epoch(g, off, d1, x, fu, &f);
+    }
+    Ok(f.code)
+}
+
+/// One epoch's covector into the face's blocks.
+fn add_epoch(g: &mut [i128], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits, f: &EpochFace) {
+    for (c, &v) in x.iter().enumerate() {
+        g[off.we + c] += f.escape * v as i128;
+    }
+    g[off.be] += f.escape;
+    if let Some(pi) = f.rings.as_ref() {
+        for i in 0..2 {
+            for (slot, &gr) in pi[i].iter().enumerate() {
+                if gr == 0 {
+                    continue;
                 }
-                pi[fu.unit[u][i]] -= one;
-                for (slot, &gr) in pi.iter().enumerate() {
-                    if gr == 0 {
-                        continue;
-                    }
-                    let r = fu.residues[i][slot];
-                    for (c, &v) in x.iter().enumerate() {
-                        g[off.w[i] + r * d1 + c] += gr * v as i128;
-                    }
-                    g[off.b[i] + r] += gr;
+                let r = fu.residues[i][slot];
+                // a ring's difference is at most one on 2^(−24) and a read a 32-bit word: their product fits 64 bits whole
+                for (gv, &v) in g[off.w[i] + r * d1..off.w[i] + (r + 1) * d1].iter_mut().zip(x) {
+                    *gv += (gr * v as i64) as i128;
                 }
+                g[off.b[i] + r] += gr as i128;
             }
         }
     }
-    Ok(code)
+}
+
+/// [the lead, November 28; a realization of [`face_read`] over many epochs] **A batch of compared epochs through the face**: `jobs` are
+/// `(e, target)` with `e` an epoch's place in `read` (`D₁` words an epoch). Returns the code summed on `2^(−20)` bits, the epochs and the
+/// escapes, and adds the covector into `g`'s face blocks, bit for bit the sum of [`face_read`] over the jobs: the epochs' faces are read
+/// on the host's threads, then each residue's row of `W_i` sums its epochs' products on a thread of its own. Integer sums, so any
+/// partition gives the same bits.
+#[allow(clippy::too_many_arguments)]
+pub fn face_batch(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, read: &[i32], jobs: &[(usize, Option<usize>)], fu: &FaceUnits, g: Option<&mut [i128]>) -> (i64, usize, usize) {
+    use rayon::prelude::*;
+    let x = |e: usize| &read[e * d1..(e + 1) * d1];
+    let returning = g.is_some();
+    let faces: Vec<EpochFace> = jobs.par_iter().map(|&(e, t)| epoch_face(field, glue, off, d1, x(e), fu, t, returning)).collect();
+    let code = faces.iter().map(|f| f.code).sum();
+    let escapes = jobs.iter().filter(|(_, t)| t.is_none()).count();
+    if let Some(g) = g {
+        for ((e, _), f) in jobs.iter().zip(&faces) {
+            for (c, &v) in x(*e).iter().enumerate() {
+                g[off.we + c] += f.escape * v as i128;
+            }
+            g[off.be] += f.escape;
+        }
+        let held: Vec<(&[i32], &[Vec<i64>; 2])> = jobs.iter().zip(&faces).filter_map(|((e, _), f)| f.rings.as_ref().map(|r| (x(*e), r))).collect();
+        for i in 0..2 {
+            let rows: Vec<(Vec<i128>, i128)> = (0..fu.residues[i].len())
+                .into_par_iter()
+                .map(|slot| {
+                    let mut row = vec![0i128; d1];
+                    let mut bias = 0i128;
+                    for (xe, pi) in &held {
+                        let gr = pi[i][slot];
+                        if gr == 0 {
+                            continue;
+                        }
+                        for (a, &v) in row.iter_mut().zip(*xe) {
+                            *a += (gr * v as i64) as i128;
+                        }
+                        bias += gr as i128;
+                    }
+                    (row, bias)
+                })
+                .collect();
+            for (slot, (row, bias)) in rows.into_iter().enumerate() {
+                let r = fu.residues[i][slot];
+                for (gv, v) in g[off.w[i] + r * d1..off.w[i] + (r + 1) * d1].iter_mut().zip(row) {
+                    *gv += v;
+                }
+                g[off.b[i] + r] += bias;
+            }
+        }
+    }
+    (code, jobs.len(), escapes)
 }
 
 /// The compared epochs of a stream cut at `anchors` over its written `classes`: each closed epoch `j` whose successor `j + 1` is
@@ -230,5 +312,16 @@ mod unit_face_tests {
         }
         let after = face_read(&field, &glue, &off, d1, &x, &fu, Some(target), None).unwrap();
         assert!(after < before - (1 << (READ_BITS - 2)), "the target's code fell by a quarter bit: {before} to {after}");
+        // the batch's realization is the single reads' sum bit for bit, held and escaped epochs together
+        let read: Vec<i32> = [x, [-(1 << (FACE_BITS - 2)), 1 << (FACE_BITS - 1), 0, -(1 << FACE_BITS)]].concat();
+        let jobs = [(0, Some(target)), (1, None), (1, Some(fu.index[&(2, 171)])), (0, None)];
+        let mut one = vec![0i128; glue.len()];
+        let mut code = 0;
+        for &(e, t) in &jobs {
+            code += face_read(&field, &glue, &off, d1, &read[e * d1..(e + 1) * d1], &fu, t, Some(&mut one)).unwrap();
+        }
+        let mut batch = vec![0i128; glue.len()];
+        assert_eq!(face_batch(&field, &glue, &off, d1, &read, &jobs, &fu, Some(&mut batch)), (code, 4, 2));
+        assert_eq!(batch, one);
     }
 }
