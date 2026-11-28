@@ -611,3 +611,13 @@ rise, so where epoch j ends is a function of the next epoch's first symbol, and 
 Fixed 2026-11-28T15:24Z (date -u 15:24:22), before the read.
 G-Z79 (0.55). The same ruler on W136e's end, whose ends are named from x_≤t and her face, reads the level's gain over the escaped
   unigram at least 0.3 bits an epoch, and within 0.06 of W135c's.
+
+Scored 2026-11-28T15:56Z on the lead's read of 15:56 UTC: G-Z79 missed. On W136e's end (e5rf, the cut named in time), over the same
+1,000 rows (76,202 epochs, 38,141 read), the level codes the next word at 4.333 bits an epoch against the escaped unigram's 4.627,
++0.294 ±0.007, 0.066 under W135c's (planted floor −0.084); 0.563 of the read epochs escape against W135c's 0.378, and on the 16,658
+epochs whose successor is held the gain is +0.705 against W135c's +0.459. The units were founded between the shifted peak's ends, so
+the named-in-time cut closes on them less often and the yardstick moved with the escape share; the read shows no hand-over.
+
+Fixed 2026-11-28T15:56Z (date -u 15:56:47), before the read.
+G-Z80 (0.5). With units refounded between W136e's own ends at a crossing on its end, the same ruler reads an escape share under 0.45
+  and a gain over the escaped unigram of at least 0.36 bits an epoch.

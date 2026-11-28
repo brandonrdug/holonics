@@ -1,6 +1,6 @@
 # A unit is founded by its saving over its pool's choice, held by a leaky count, and moved at its own mean's rate
 
-[interpretation at weight 0.65, with four finite statements in Lean and the guesses G-Z58 to G-Z79 fixed before their reads;
+[interpretation at weight 0.65, with four finite statements in Lean and the guesses G-Z58 to G-Z80 fixed before their reads;
 the formal thread, November 27, on the lead's question of 22:51 UTC] Status: the description charge and the store's upkeep for
 the first step of Fable's whole-project review (units founded on the card by October's lap law), written as one composition, with
 what it predicts for the lead's build.
@@ -313,11 +313,19 @@ face. On a cut read a place late, an end after `t` stands only where `x_(t+1)` d
 is a function of the next epoch's first symbol and its word carries part of it; the same read on the cut named in time is the
 premise with that removed (G-Z79), and a reason to train the face from that cut.
 
+On the cut named in time (W136e, the lead's read of 15:56 UTC) the same ruler read +0.294 ±0.007 bits an epoch, with 0.563 of the
+epochs escaping against 0.378, and +0.705 where the successor is held against +0.459 (G-Z79 missed, and no hand-over): the units
+had been founded between the shifted peak's ends. **A face trains over the units its own cut founds (0.7).** Its code is
+`C¹ = s_esc (−log p(esc) + her spelling) + (1 − s_esc)(−log p(u))`, so a vocabulary founded on another cut moves the escape share
+and the yardstick with it, and a face trained there learns the escape more than the words; the founding law founds at each
+crossing from the cut that stands (§3, atlas `code.rank-one-founding`), and two premise reads compare only at a held set founded on
+each one's own cut. G-Z80 reads the units refounded between the named-in-time ends.
+
 ## 11. Owners
 
 - Lean: `HolonicsResearch/HNN/OwnCycleCells.lean`, `leaky_count_fixed`, `leaky_count_rises_below_fixed`,
   `cooled_rate_is_mean` and `cut_at_background_is_news` (checked); §6 composes `cooled_rate_is_mean` and `flat_factor_normalizes`
   and adds no statement; §7 composes `cooled_rate_is_mean` and adds none.
 - Atlas: `tower.chain-becomes-a-part-held-beside-its-pieces` (objects).
-- Guesses: G-Z58 to G-Z79.
+- Guesses: G-Z58 to G-Z80.
 - The engine: the founding build is the lead's; this record changes no code.
