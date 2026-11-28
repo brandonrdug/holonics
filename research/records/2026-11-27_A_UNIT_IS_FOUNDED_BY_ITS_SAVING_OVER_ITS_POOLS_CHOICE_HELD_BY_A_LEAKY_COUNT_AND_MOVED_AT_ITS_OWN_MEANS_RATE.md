@@ -432,6 +432,31 @@ that place, at W137f's and W137q's means. The join has news only where the first
 letters is that comparison made letter by letter; with half the epochs escaping, the level speaks on half its clock until the
 crossings grow its vocabulary.
 
+**The level's news past her is a unit she has not met, named from its vocabulary (0.65; the lead's consumer read of 20:55 UTC and
+its partition of 21:00 UTC).** On W137f's lap mean over 100 held cut rows, at the 5,493 epochs whose successor is held, the face
+codes the unit at 9.007 bits where her spelling, the sum of her own codes over the unit's span, is 4.741: the face is 4.27 bits
+dearer, it codes under her for 9.5% of held units, and the summed news `n = E_u max(0, s(u) − c(u))`, with `s` her spelling and `c`
+the face's code, is 0.131 bits a unit. The share under is flat in the unit's length (0.090 to 0.099 from two letters to five, 0.08
+to 0.19 from six to eight); the opening face on the same cut reads 10.250, 5.0% under and 0.094 of news. Step 2's own readings on
+that mean: 4.879 bits an epoch against the opening's 5.411, 5.047 for a count of single units fitted on the other half of the rows,
+and 5.290 with the states deranged within each row, so the state carries 0.41 bits an epoch. The guess fixed on it at 20:59 UTC
+read the level's news as address, a unit of the row recurring where her letter readout could not conjoin it (G-Z81), and missed the
+reverse way: of the 522 units the face codes under her, 0.218 were met earlier in the row against 0.386 of the other 4,971 (0.258
+against 0.441 among the top third by count), so the face's share under is 11.8% at a unit new to the row and 5.6% at one met in
+it. She copies: a unit her reach holds she spells cheaply from her own past, and the level's unit prior beats her only where her
+reach holds no copy and her constitution must spell the unit letter by letter. Her spelling is therefore two terms, her copy where
+her skins hold the unit and her constitution's spelled prior where they do not, and the level's news past her is the second term's
+excess over a unit named from the level's vocabulary. The rows are about 375 places and her skins 650 to 1,040, so on these rows
+every recurrence is hers to copy, and the level's own reach, a unit met beyond her skins, cannot show: it is read on passages longer
+than her skins, against units new to the passage (G-Z84). The join's gain is bounded by the news, `n` times the held units a place,
+about `0.131 × 0.146 ≈ 0.019` bits a place, reached only if `λ` picked out exactly the units under her; `λ = g + aρ` cannot tell a
+copy from a new unit, so it opens flat. Her copy is legible at the place from her own face, whose spread falls where she copies, so
+the exponent's next term is her face's entropy, `λ = g + aρ + b·h_her`, opened at `b = 0` and descending
+`(log r(x_t) − E_p log r)·h_her` (`agent-inferred`, 0.6: a path's exponent in a product is its precision, and each path reads its
+own precision by its own spread). A uniform fall `Δf` of the face's code raises the news by `Δn ≈ s_under·Δf`; a level whose ticks
+learn to copy lowers its code most where she is already cheap, which also keeps `Δn/Δf` small, so G-Z82's ratio clause no longer
+parts naming from copying. G-Z81 to G-Z83 (fixed 20:59 UTC) and G-Z84 (21:03 UTC) score the readings.
+
 ## 12. Owners
 
 - Lean: `HolonicsResearch/HNN/OwnCycleCells.lean`, `leaky_count_fixed`, `leaky_count_rises_below_fixed`,
