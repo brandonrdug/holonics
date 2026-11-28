@@ -327,3 +327,75 @@ thread of its own. The store builds are held to the line's own parity: every fac
 ([`GUESS_U5.txt`](receipts/2026-11-27_founded_units/GUESS_U5.txt)), beside the plain line's second lap W136p2. The kernel committed
 here reduces the warp's sums by the wide butterfly (`shfl_wide`) where the laps' binaries shuffled down; the sums are integer sums, so
 both give the same bits. Gate 3 of `e5rf` against the line reproduces 24 of 24 sections and its lap's read ([`gate3_e5rf.txt`](receipts/2026-11-27_founded_units/gate3_e5rf.txt)); `e5rg`'s line runs the same bits.
+
+## 14. Step 2's premise: the level's state holds the next unit
+
+The review's step 2 gives the level its own face over the next unit's key; the formal thread's law of 10:58 UTC reads it on the rings,
+joined by a product trained by the joint covector, over the held units with an escape, and its premise first. On W135c's end (its own
+strand cut, `e5rg`), 1,000 rows of the second founding sample read link by link (`read-strand-cut … past links`, 1,410 s at eight
+threads against 1,400 projected, a peak of 4.7 GiB), each closed epoch's level read after its ticks `x¹_j` (64 words) is set beside the
+next epoch's word among W134q's 2,156 held units, any other word the escape (`tools/next_unit_ruler.py`: a linear discriminant, the
+classes' means shrunk by their counts, one shared spread at a scale chosen on a split of the fitted half, the unigram the prior; a
+softmax fit stood past its time on the host and was stopped). Of 90,839 epochs with a closed successor, 45,433 fitted on the even rows
+and 45,406 read on the odd, 0.378 of these escaping:
+
+| reader | bits an epoch | on the 28,245 whose successor is held |
+|---|---|---|
+| the escaped unigram | 6.526 | 9.590 |
+| the level's read | 6.165 (+0.3605 ± 0.0036) | 9.132 (+0.459) |
+| the level's read on shuffled states (planted floor) | 6.546 (−0.020) | |
+
+([`next_unit_W135c.txt`](receipts/2026-11-27_founded_units/next_unit_W135c.txt).) G-Z76 held (at least 0.3 bits). The level's state
+holds about a third of a bit of the next unit through a linear read, so step 2's law enters at the face.
+
+## 15. The second laps: the forward cost stands, and the cut named in time moves it onto first letters
+
+Her forward code on the hundred held cut rows (19,200 places past the ruler's cut at 256, at the lap means;
+[`forward_class_lap2.txt`](receipts/2026-11-27_founded_units/forward_class_lap2.txt), the tables beside it):
+
+| lap | build | nats a place | less W136p2 | first letters | inside a word | spaces |
+|---|---|---|---|---|---|---|
+| W136p2, the plain line's second lap (W135p's end) | `e5rc` | 1.0823 | | 2.503 | 0.766 | 0.343 |
+| W136c, the store's second lap, its peaks a place late (W135c's end) | `e5rc` | 1.0905 | +0.0082 (±0.0015) | +0.0066 | +0.0079 | +0.0048 |
+| W136k, the same with the cut over written classes (W135c's end) | `e5rg` | 1.0879 | +0.0056 | +0.0051 | +0.0049 | +0.0005 |
+| W136e, the same with the ends named in time (W135c's end) | `e5rf` | 1.0906 | +0.0083 | +0.0181 | +0.0065 | -0.0015 |
+
+W136e against W136k, the two differing by the cut alone: +0.0027 (±0.0011) over all, first letters +0.0130 (±0.0039), inside a word
++0.0016 (±0.0011), spaces −0.0020 (±0.0019), marks +0.0066 (±0.0070), digits −0.0019 (±0.0055). The held cavity of W136c against
+W136p2, paired: −0.0287 (±0.0009) (read on the card, whose cut read class 0 at open places in `e5rc`).
+
+| guess | read | score |
+|---|---|---|
+| G-U4 (a) the forward gap under +0.0035 at the second lap | +0.0082 | missed |
+| G-U4 (b) the first octave's excess under +0.03 | +0.041 (100 places) | missed |
+| G-U4 (c) the cavity's gap below zero | −0.0287 | held |
+| G-Z75 the gap above +0.0035 at the second lap | +0.0082 | held |
+| G-Z78 named in time, first letters dearer than its control's | +0.0130 (±0.0039) | held |
+
+The store's forward cost did not close with a second lap: it is no switch price. The repair of the cut's classes took about a third
+of it (+0.0082 to +0.0056). Naming the close in time moved the newest added row onto an epoch's first letter, where her face is most
+open, and the letter got dearer: the price of a handed row (atlas `code.handed-row-enters-at-its-capacity-price`; the formal thread's
+law of 10:51 UTC), whose repair is the factor join of step 3 with the row removed, never a better-timed cut. The line's state stays
+W135p's line (W136p2); the store's laps are the base step 2 and 3 build from.
+
+## 16. The premise on the cut named in time, and units founded from the cut that stands
+
+On W136e's end (its ends named in time) the same premise read, over W134q's units (founded between the peak's ends), escapes more and
+gains less; on the epochs whose successor is held it gains more. The crossing then founded from the peak again: `found_units` cut each
+row by the freshly charged store's peaks whatever the level read. It now founds from the cut that stands, the anchors the level read on
+each row, wherever the store was charged before the crossing (`e5rh`; the formal thread, 15:57 UTC: units are their cut's vocabulary;
+at a first crossing on a build that names its ends in time the freshly charged store's expected peak is the cut its level will read,
+which needs her faces at the crossing and is owed). Refounded on W136e's end from the first 2,000 founding rows at the lap's fade
+(W136eq): 157,354 closed epochs, 541 units founded, 2,697 held ([`found_eq.log`](receipts/2026-11-27_founded_units/found_eq.log)).
+
+| state, units | epochs read | escape share | escaped unigram | level | gain | on held successors |
+|---|---|---|---|---|---|---|
+| W135c, W134q's (its own cut's) | 45,406 | 0.378 | 6.526 | 6.165 | +0.3605 (±0.0036) | +0.459 |
+| W136e, W134q's (the peak's) | 38,141 | 0.563 | 4.627 | 4.333 | +0.2940 (±0.0071) | +0.705 |
+| W136eq, refounded on its own cut | 38,133 | 0.533 | 5.028 | 4.703 | +0.3256 (±0.0038) | +0.521 |
+
+([`next_unit_W136e.txt`](receipts/2026-11-27_founded_units/next_unit_W136e.txt), [`next_unit_W136eq.txt`](receipts/2026-11-27_founded_units/next_unit_W136eq.txt).)
+G-Z79 missed (+0.294, at least 0.3 and within 0.06 of +0.3605), and G-Z80 missed on both clauses (escape 0.533, under 0.45; gain
++0.326, at least 0.36). The cut named in time holds epochs of 3.29 places, more distinct spellings than one crossing from 2,000 rows
+founds, so fresh rows escape more; a vocabulary grows crossing by crossing under the band's upkeep. Step 2's premise stands on every
+cut: about a third of a bit an epoch, half a bit and more where the successor is held.
