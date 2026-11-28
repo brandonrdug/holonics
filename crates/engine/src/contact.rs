@@ -244,6 +244,9 @@ pub(crate) struct StrandForward {
     /// [measurement; the lead, November 27] The last tick's carry gates over the joined sites (`[sites][2C]`, the tick cell's `gam`),
     /// kept where the ticks are not, for [`Constitution::strand_carry_gates`].
     pub(crate) gates: Vec<i64>,
+    /// [definition; the review's step 3] The level's join at her face ([`crate::field::Scale::join`]), where the level joins it: each
+    /// place's weight, joined share and code, the face's covector by epoch and the slopes'. Formed once the open places' faces stand.
+    pub(crate) join: Option<crate::field::unit_join::StrandJoin>,
 }
 
 /// [definition; agent-inferred, November 1] **A head's resonance classes over a region** (the
@@ -1220,7 +1223,13 @@ impl Constitution {
             }
             self.admit_region(region)?;
             let mut strand = self.strand_pass_joined(region.classes, keep, self.past(region), self.second(region), region.stretches.unwrap_or(&[]))?;
-            let faces: Vec<Option<TowerFace>> = std::mem::take(&mut strand.faces).into_iter().enumerate().map(|(t, f)| (t > 0).then_some(f)).collect();
+            // [the review's step 3] The level's join at her faces: where it reaches a place (its exponent off zero) the joined face stands
+            // for hers in every reading and in the comparison's code, and its covector in her return.
+            if let (Some(s), Some(tp)) = (self.scale.as_deref().filter(|s| s.join), strand.tower.as_ref()) {
+                strand.join = tp.join(self, s, region.classes, region.targets.unwrap_or(region.classes), &strand.faces);
+            }
+            let joined = strand.join.as_ref().map(|j| j.faces.clone());
+            let faces: Vec<Option<TowerFace>> = std::mem::take(&mut strand.faces).into_iter().enumerate().map(|(t, f)| (t > 0).then(|| joined.as_ref().and_then(|j| j[t].clone()).unwrap_or(f))).collect();
             return Ok(Forward { faces, strand: Some(Box::new(strand)), ..Forward::default() });
         }
         // [measurement] A ruler's forward at `3` or `4` ([`Constitution::ruler_far`]) is one read, and so is a known stream's ([`Region::before`]).
@@ -1603,6 +1612,21 @@ impl Constitution {
     /// of the known stream, its successor's held index (`None` where it escapes) and its code at the level's face on `2^(−20)` bits
     /// ([`crate::field::Scale::face`]), from one pass. `None` on a field whose level has no face. A reading: the state is the same with it.
     #[allow(clippy::type_complexity)]
+    /// [measurement; the review's step 3] **Her code and the joined code at each place of a passage read by two streams**
+    /// ([`crate::field::Scale::join`]): each compared place's own code at its symbol and, where the level's join reaches it, the joined
+    /// code, both on `2^(−20)` bits (`None` at the first place; the joined code `None` everywhere where the level does not join). A
+    /// reading.
+    #[allow(clippy::type_complexity)]
+    pub fn strand_join_codes(&self, classes: &[usize], past: bool) -> Result<Vec<Option<(i64, Option<i64>)>>> {
+        let pass = self.strand_pass(classes, false, past)?;
+        let join = match (self.scale.as_deref().filter(|s| s.join), pass.tower.as_ref()) {
+            (Some(s), Some(tp)) => tp.join(self, s, classes, classes, &pass.faces),
+            _ => None,
+        };
+        let joined = |t: usize| join.as_ref().and_then(|j| j.share[t]).map(|(m, tot)| face_code(m.max(1), tot));
+        Ok(pass.faces.iter().enumerate().map(|(t, f)| (t > 0 && classes[t] < self.declaration.alphabet).then(|| (face_code(f.masses[classes[t]].max(1), f.total), joined(t)))).collect())
+    }
+
     pub fn strand_face_codes(&self, classes: &[usize], past: bool) -> Result<Option<Vec<(usize, Option<usize>, i64)>>> {
         if self.scale.as_deref().is_none_or(|s| s.face.is_none()) {
             return Ok(None);

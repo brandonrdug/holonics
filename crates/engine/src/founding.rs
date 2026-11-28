@@ -399,7 +399,7 @@ impl Constitution {
             debug_assert_eq!((len0, gfrom.len()), (bb0 + h * dw, total1));
             debug_assert_eq!(ng, from.len());
             from.extend(gfrom);
-            out.scale = Some(Box::new(Scale { units: sc.units.clone(), face: sc.face, harmonics: h, split: sc.split, coarse: sc.coarse.clone(), glue, receipt: sc.receipt, inside: sc.inside, strand: sc.strand, bank: sc.bank.clone(), lane: sc.lane }));
+            out.scale = Some(Box::new(Scale { units: sc.units.clone(), face: sc.face, join: sc.join, harmonics: h, split: sc.split, coarse: sc.coarse.clone(), glue, receipt: sc.receipt, inside: sc.inside, strand: sc.strand, bank: sc.bank.clone(), lane: sc.lane }));
         }
         Ok((out, from))
     }
@@ -988,6 +988,26 @@ impl Constitution {
             }
         }
         sc.glue[off.be] = fit32(log2((epochs - held) as u128, FACE_BITS) - log2(held as u128, FACE_BITS), "a face's opening escape")?;
+        out.scale = Some(Box::new(sc));
+        let mut from: Vec<Option<usize>> = (0..total).map(Some).collect();
+        from.resize(out.material_len(), None);
+        Ok((out, from))
+    }
+
+    /// [definition; the review of November 27, its step 3] **The field whose level joins her face** ([`crate::field::Scale::join`]): the
+    /// join's slopes laid after the face's blocks at `g = a = 0`, so its exponent opens at zero and every face is hers bit for bit, the
+    /// exponent's covector live there (the formal thread, 18:54 UTC). Every other entry is kept. Also the map over the whole material from each new entry to the old one
+    /// it copies. Refused on a level with no face or one that joins.
+    pub fn with_join(&self) -> Result<(Self, Vec<Option<usize>>)> {
+        let Some(s) = self.scale.as_deref() else { return refuse("a join on a field with no level") };
+        if s.face.is_none() || s.join {
+            return refuse("a join on a level with no face, or one that joins already");
+        }
+        let total = self.material_len();
+        let mut out = self.clone();
+        let mut sc = s.clone();
+        sc.join = true;
+        sc.glue.extend([0; crate::field::unit_join::JOIN_LEN]);
         out.scale = Some(Box::new(sc));
         let mut from: Vec<Option<usize>> = (0..total).map(Some).collect();
         from.resize(out.material_len(), None);
@@ -1922,6 +1942,33 @@ impl Learner {
                 spread.extend([0; 6]);
                 if spread.len() != field.families_all().len() {
                     return refuse("a lattice whose families do not meet the faced level's");
+                }
+                Some(Lattice { spread, rest: mapped(&l.rest) })
+            }
+            None => None,
+        };
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+    }
+
+    /// [definition; the review of November 27, its step 3] **The learner whose level joins her face** ([`Constitution::with_join`]), every
+    /// other line of the state kept as [`Learner::with_face`] keeps them. Refused while a step is held.
+    pub fn with_join(&self) -> Result<Self> {
+        if self.held.is_some() {
+            return refuse("a learner joins its level's face after its held step is read");
+        }
+        let (field, from_map) = self.field.with_join()?;
+        let mapped = |v: &[i32]| -> Vec<i32> { from_map.iter().map(|o| o.map_or(0, |i| v[i])).collect() };
+        let first = from_map.iter().map(|o| o.map_or(0, |i| self.first[i])).collect();
+        let second = from_map.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();
+        let own_rates = self.own_rates.as_ref().map(|own| from_map.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect());
+        let remainder = self.remainder.as_ref().map(|r| from_map.iter().map(|o| o.map_or(0, |i| r[i])).collect());
+        let carried = self.carried.as_ref().map(|(a, b)| (mapped(a), mapped(b)));
+        let lattice = match &self.lattice {
+            Some(l) => {
+                let mut spread = l.spread.clone();
+                spread.extend([0; crate::field::unit_join::JOIN_LEN]);
+                if spread.len() != field.families_all().len() {
+                    return refuse("a lattice whose families do not meet the joined level's");
                 }
                 Some(Lattice { spread, rest: mapped(&l.rest) })
             }

@@ -96,7 +96,7 @@ impl FaceUnits {
 }
 
 /// `2^z` for `z ≤ 0` on `2^(−16)` bits as a mass on `2^(−62)` (the engine's exponential face, [`Constitution::face`]).
-fn mass(field: &Constitution, z: i64) -> u128 {
+pub(crate) fn mass(field: &Constitution, z: i64) -> u128 {
     let (whole, frac) = field.face(z);
     let down = (-whole) as u32;
     if down >= 120 {
@@ -114,9 +114,16 @@ struct EpochFace {
     rings: Option<[Vec<i64>; 2]>,
 }
 
-#[allow(clippy::too_many_arguments)]
-fn epoch_face(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits, target: Option<usize>, returning: bool) -> EpochFace {
-    // the lanes at the held units' residues; a product of two 32-bit words fits 64 bits whole, summed in 128
+/// [`epoch_face`]'s masses: each held unit's mass, their total, the escape's and the held path's (the two summing to the escape's total).
+pub(crate) struct FaceMasses {
+    pub(crate) m: Vec<u128>,
+    pub(crate) total: u128,
+    pub(crate) m_esc: u128,
+    pub(crate) m_hold: u128,
+}
+
+/// The face's masses after one epoch.
+pub(crate) fn face_masses(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits) -> FaceMasses {
     let mut lanes: [Vec<i64>; 2] = [Vec::new(), Vec::new()];
     for i in 0..2 {
         lanes[i] = fu.residues[i]
@@ -132,11 +139,17 @@ fn epoch_face(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, 
     let zmax = z.iter().copied().max().unwrap_or(0);
     let m: Vec<u128> = z.iter().map(|&v| mass(field, v - zmax)).collect();
     let total: u128 = m.iter().sum::<u128>().max(1);
-    // the escape's lane, its odds on 2^(−16) bits
     let es: i128 = glue[off.we..off.we + d1].iter().zip(x).map(|(&w, &v)| (w as i64 * v as i64) as i128).sum();
     let e = release(es, MATERIAL_BITS) as i64 + glue[off.be] as i64;
     let top = e.max(0);
     let (m_esc, m_hold) = (mass(field, e - top).max(1), mass(field, -top).max(1));
+    FaceMasses { m, total, m_esc, m_hold }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn epoch_face(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits, target: Option<usize>, returning: bool) -> EpochFace {
+    // the lanes at the held units' residues (a product of two 32-bit words fits 64 bits whole, summed in 128), the joint and the escape
+    let FaceMasses { m, total, m_esc, m_hold } = face_masses(field, glue, off, d1, x, fu);
     let both = m_esc + m_hold;
     let code = match target {
         Some(u) => face_code(m_hold, both) + face_code(m[u].max(1), total),

@@ -791,7 +791,12 @@ impl Constitution {
             for (t, read) in (1..n).zip(&reads) {
                 // A place read and not compared ([`UNCOMPARED`]) takes no covector: its face's covector is zero, so every term it adds is
                 // (its row of the readout's outer sum stands beside the others', as the card's weight zero leaves it).
-                let dz = if targets[t] == UNCOMPARED { vec![0i64; read.face.masses.len()] } else { covector(&read.face, targets[t]) };
+                // [the review's step 3] Where the level's join reaches a place her covector is the joined face against its letter, `p − q`.
+                let dz = match pass.join.as_ref().and_then(|j| j.rows[t].clone()) {
+                    Some(row) => row,
+                    None if targets[t] == UNCOMPARED => vec![0i64; read.face.masses.len()],
+                    None => covector(&read.face, targets[t]),
+                };
                 for (o, &dzo) in dz.iter().enumerate() {
                     g[l.read_bias + o] += dzo as i128;
                 }

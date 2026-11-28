@@ -45,6 +45,8 @@ pub(crate) struct TowerRun<'c> {
     /// engine's own `face_read` on the level's read the card formed; every bit the host's).
     pub(crate) face_g: Option<Vec<i128>>,
     pub(crate) face_code: (i64, usize, usize),
+    /// [the review's step 3] The level's read after its ticks, fetched for the face, kept for the join (`Scale::join`) once her faces stand.
+    pub(crate) face_read: Vec<i32>,
 }
 
 /// A site that reads no epoch (`LEVEL_NONE` in `kernels/field.cu`).
@@ -101,8 +103,8 @@ pub(crate) struct TowerBatch<'c> {
     /// lanes' scales, written by the forward and read by the reverse.
     pub(crate) bank: Option<BankBuffers<'c>>,
     /// [the lead, November 28] The level's face (`Scale::face`): each strand region's first epoch in the batch, its known stream's anchors
-    /// and its known classes, for the host's face beside the card.
-    pub(crate) unit_face: Vec<(usize, Vec<usize>, Vec<usize>)>,
+    /// and its known classes, for the host's face beside the card, and the region's first site in the batch.
+    pub(crate) unit_face: Vec<(usize, Vec<usize>, Vec<usize>, usize)>,
 }
 
 /// The level's slow store's buffers on the card ([`TowerBatch::bank`]).
@@ -140,7 +142,7 @@ impl<'c> Resident<'c> {
             None
         };
         let face_g = (returning && s.face.is_some()).then(|| vec![0i128; s.glue.len()]);
-        Ok(TowerRun { cwords, glue_at: glue.device_ptr(), _cup: cup, _glue: glue, cg, gg, harmonics: s.harmonics, split: s.split, section: level_section(field.declaration.alphabet), pi: field.half_turn(), offsets, reach_a: reach(a, offsets.1), reach_b: reach(b, offsets.3), before, face_g, face_code: (0, 0, 0) })
+        Ok(TowerRun { cwords, glue_at: glue.device_ptr(), _cup: cup, _glue: glue, cg, gg, harmonics: s.harmonics, split: s.split, section: level_section(field.declaration.alphabet), pi: field.half_turn(), offsets, reach_a: reach(a, offsets.1), reach_b: reach(b, offsets.3), before, face_g, face_code: (0, 0, 0), face_read: Vec::new() })
     }
 
     /// A batch's epochs staged as the level's field's regions (an epoch definite where its every place is, keyed where any is: unresolved
@@ -170,7 +172,7 @@ impl<'c> Resident<'c> {
         }
         let (mut own, mut lo, mut hi, mut lo1, mut hi1, mut lo2, mut hi2): (Vec<u32>, Vec<u32>, Vec<u32>, Vec<u32>, Vec<u32>, Vec<u32>, Vec<u32>) = Default::default();
         let mut receipt_sites: Vec<u8> = Vec::new();
-        let mut unit_face: Vec<(usize, Vec<usize>, Vec<usize>)> = Vec::new();
+        let mut unit_face: Vec<(usize, Vec<usize>, Vec<usize>, usize)> = Vec::new();
         let d0 = field.declaration.width;
         let (mut face_terms, mut face_reads): (Vec<i64>, Vec<i32>) = (Vec::new(), Vec::new());
         // [`Scale::bank`] Each region's epochs' turns on the slow store's rings, from the level's clock.
@@ -205,7 +207,7 @@ impl<'c> Resident<'c> {
                 let sc = strand_cuts[r].take().ok_or(TowerError::Refused("a strand region's cut taken twice"))?;
                 let base = off.len() as u32;
                 if s.face.is_some() {
-                    unit_face.push((base as usize, sc.cut.anchors.clone(), fine.classes[first..first + n].iter().map(|&c| c as usize).collect()));
+                    unit_face.push((base as usize, sc.cut.anchors.clone(), fine.classes[first..first + n].iter().map(|&c| c as usize).collect(), first));
                 }
                 let epochs = sc.cut.anchors.len();
                 let ends = |j: usize| sc.cut.anchors.get(j + 1).copied().unwrap_or(n);
@@ -517,7 +519,7 @@ impl<'c> Resident<'c> {
             return Ok(());
         }
         let d1 = s.coarse.declaration.width;
-        let epochs = tb.unit_face.iter().map(|(b, a, _)| b + a.len()).max().unwrap_or(0);
+        let epochs = tb.unit_face.iter().map(|(b, a, _, _)| b + a.len()).max().unwrap_or(0);
         let card = self.card;
         let read: Vec<i32> = self.timed(Kind::Copy, || card.fetch_range(&tb.read1, 0, epochs * d1)).map_err(device)?;
         let fu = holonics_engine::field::unit_face::FaceUnits::of(units);
@@ -525,15 +527,73 @@ impl<'c> Resident<'c> {
         let jobs: Vec<(usize, Option<usize>)> = tb
             .unit_face
             .iter()
-            .flat_map(|(base, anchors, classes)| holonics_engine::field::unit_face::compared_epochs(anchors, classes, alphabet, &fu).into_iter().map(move |(j, t)| (base + j, t)))
+            .flat_map(|(base, anchors, classes, _)| holonics_engine::field::unit_face::compared_epochs(anchors, classes, alphabet, &fu).into_iter().map(move |(j, t)| (base + j, t)))
             .collect();
         // [the lead, November 28] The batch's realization of the face (`face_batch`): the epochs' faces on the host's threads, then each
-        // residue's row on a thread of its own; bit for bit the epochs' single reads.
+        // residue's row on a thread of its own; bit for bit the epochs' single reads. The face keeps its own comparison where the level joins
+        // her face (`unit_join_host`); the level's read is kept for the join.
         let (code, n, esc) = holonics_engine::field::unit_face::face_batch(field, &s.glue, &off, d1, &read, &jobs, &fu, tr.face_g.as_deref_mut());
+        tr.face_read = read;
         tr.face_code.0 += code;
         tr.face_code.1 += n;
         tr.face_code.2 += esc;
         Ok(())
+    }
+
+    /// [the review's step 3; the formal thread's laws of November 28 18:32 and 18:54 UTC] **The level's join beside the card** (`Scale::join`):
+    /// once her faces stand, each strand region's places read whole (`masses`, `totals`, the batch's sites), the engine's own `strand_join`
+    /// run there on the level's read the forward formed. Returns each joined site's covector row (the joined face against its letter, set
+    /// over her own covector there), its share at its letter and its joined face (what a reading of the site reads); the exponent's
+    /// covector is added into the run's glue covector where it returns. A place whose exponent is zero is her own and is set over by
+    /// nothing.
+    #[allow(clippy::type_complexity)]
+    pub(crate) fn unit_join_host(&self, field: &Constitution, tr: &mut TowerRun<'c>, tb: &TowerBatch<'c>, masses: &[u64], totals: &[i128], classes: &[u32], unresolved: &[u8], staged: &[(u64, u64)]) -> Result<((Vec<u32>, Vec<i64>), Vec<(usize, (u128, u128))>, Vec<(usize, TowerFace)>)> {
+        use rayon::prelude::*;
+        let none = || ((Vec::new(), Vec::new()), Vec::new(), Vec::new());
+        let Some(s) = field.scale.as_deref() else { return Ok(none()) };
+        let (Some(off), Some(at), Some(units)) = (s.face_offsets(), s.join_at(), s.units.as_ref()) else { return Ok(none()) };
+        if tb.unit_face.is_empty() || tr.face_read.is_empty() {
+            return Ok(none());
+        }
+        let d1 = s.coarse.declaration.width;
+        let a = field.declaration.alphabet;
+        let fu = holonics_engine::field::unit_face::FaceUnits::of(units);
+        let trie = holonics_engine::field::unit_join::UnitTrie::of(&fu, a);
+        let read = &tr.face_read;
+        // each strand region's open places: place i (from 1) at site first + n + i, compared with the class staged there unless its weight is zero
+        let joins: Vec<(usize, usize, holonics_engine::field::unit_join::StrandJoin)> = tb
+            .unit_face
+            .par_iter()
+            .map(|(base, anchors, known, first)| {
+                let n = known.len();
+                let open = |i: usize| first + n + i;
+                let compared = |i: usize| i > 0 && unresolved[open(i)] != 0;
+                let targets: Vec<usize> = (0..n).map(|i| if compared(i) && staged[open(i)].0 != 0 { classes[open(i)] as usize } else { holonics_engine::field::UNCOMPARED }).collect();
+                let tots: Vec<Option<u128>> = (0..n).map(|i| compared(i).then(|| totals[open(i)] as u128)).collect();
+                let her = |i: usize, x: usize| u128::from(masses[open(i) * a + x]);
+                (*first, n, holonics_engine::field::unit_join::strand_join(field, &s.glue, &off, at, d1, &fu, &trie, anchors, known, &targets, &her, &tots, a, read, *base))
+            })
+            .collect();
+        let (mut sites, mut rows, mut shares, mut faces) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+        for (first, n, j) in &joins {
+            for i in 0..*n {
+                if let (Some(row), Some(p)) = (j.rows[i].as_ref(), j.share[i]) {
+                    sites.push((first + n + i) as u32);
+                    rows.extend_from_slice(row);
+                    shares.push((first + n + i, p));
+                }
+                if let Some(f) = j.faces[i].as_ref() {
+                    faces.push((first + n + i, f.clone()));
+                }
+            }
+        }
+        if let Some(g) = tr.face_g.as_mut() {
+            for (_, _, j) in &joins {
+                g[at] += j.slopes[0];
+                g[at + 1] += j.slopes[1];
+            }
+        }
+        Ok(((sites, rows), shares, faces))
     }
 
     pub(crate) fn tower_back(&self, field: &Constitution, words: &mut Words, tr: &mut TowerRun<'c>, tb: &TowerBatch<'c>, back: &Back<'c>, cb: &Back<'c>) -> Result<()> {

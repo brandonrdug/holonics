@@ -1444,6 +1444,33 @@ pub fn found_bank(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [definition; the review's step 3, the lead, November 28] `found-join STATE STATE_SHA OUT`: **the state whose level joins her face**
+/// ([`holonics_engine::field::Learner::with_join`]): the join's slopes after the face's blocks at `g = a = 0`, so its exponent opens at
+/// zero and every face is hers. Every other line of the state is kept. Written and read back.
+pub fn found_join(args: &[String]) -> Result<()> {
+    if args.len() != 4 {
+        return Err("found-join STATE STATE_SHA OUT".into());
+    }
+    let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
+    let end = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
+    if end.to_text().as_bytes() != text.as_slice() {
+        return Err("a state that does not read and write back byte for byte".into());
+    }
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err("a founded state's path that exists".into());
+    }
+    let founded = end.with_join().map_err(|e| e.to_string())?;
+    let written = founded.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    std::fs::write(out, &written)?;
+    let s = founded.field.scale.as_deref().ok_or("a joined state with no level")?;
+    println!("FOUND_JOIN join_at={:?} glue={} entries={} lattice={}", s.join_at(), s.glue.len(), founded.field.material_len(), founded.lattice.is_some());
+    Ok(())
+}
+
 /// [definition; the review's step 2, the lead, November 28] `found-face STATE STATE_SHA HELD EPOCHS OUT`: **the state whose level has its
 /// face** ([`holonics_engine::field::Learner::with_face`]): the face's blocks on the unit store's rings, its lanes at zero, each ring's bias
 /// at half the logarithm of its residue's leaky count, the escape at `log₂ (EPOCHS − HELD)/HELD` (the founding crossing's closed epochs and
@@ -1525,6 +1552,27 @@ pub fn read_face(args: &[String]) -> Result<()> {
     // in millionths of a bit an epoch
     let bits = |(s, n): (i128, usize)| micro_signed(s, n);
     println!("READ_FACE rows={} epochs={} micro_bits={} held={} held_micro_bits={} escaped={} escaped_micro_bits={} ms={}", rows.len(), all.1, bits(all), held.1, bits(held), esc.1, bits(esc), started.elapsed().as_millis());
+    // [the review's step 3] Her own code and, where the level joins her face, the joined code at every compared place (`join.tsv`: row,
+    // place, her code, the joined code or `-`), over every place and over the places the join reaches.
+    {
+        let joined: Vec<Vec<Option<(i64, Option<i64>)>>> = rows.par_iter().map(|c| field.strand_join_codes(c, true).map_err(|e| e.to_string())).collect::<std::result::Result<_, _>>()?;
+        let mut text = String::new();
+        let (mut own, mut both, mut own_at, mut joined_at) = ((0i128, 0usize), (0i128, 0usize), (0i128, 0usize), (0i128, 0usize));
+        for (r, j) in joined.iter().enumerate() {
+            for (t, p) in j.iter().enumerate() {
+                let Some((h, c)) = p else { continue };
+                text.push_str(&format!("{r}\t{t}\t{h}\t{}\n", c.map_or("-".to_string(), |c| c.to_string())));
+                own = (own.0 + *h as i128, own.1 + 1);
+                both = (both.0 + c.unwrap_or(*h) as i128, both.1 + 1);
+                if let Some(c) = c {
+                    own_at = (own_at.0 + *h as i128, own_at.1 + 1);
+                    joined_at = (joined_at.0 + *c as i128, joined_at.1 + 1);
+                }
+            }
+        }
+        std::fs::write(out.join("join.tsv"), text)?;
+        println!("READ_JOIN places={} her_micro_bits={} joined_micro_bits={} reached={} her_there={} joined_there={} ms={}", own.1, bits(own), bits(both), own_at.1, bits(own_at), bits(joined_at), started.elapsed().as_millis());
+    }
     Ok(())
 }
 
