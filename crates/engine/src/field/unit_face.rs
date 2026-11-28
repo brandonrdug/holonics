@@ -1,0 +1,234 @@
+//! [definition; the review of November 27, its build step 2; the formal thread's laws of November 28 10:58 and 17:13 UTC; `agent-inferred`
+//! in its grains and layout] **The level's face over the next unit**: after a closed epoch the level's read after its ticks reads a
+//! lane on each of the unit store's rings, and the held units' joint over those lanes, with an escape of its own, codes the next epoch.
+//!
+//! ```text
+//! lanes    L_i(r) = release(Σ_c W_i(r, c) x̂¹_c, 24) + b_i(r)       over the residues r of p_i, on 2^(−16) bits (W on the material's grain)
+//! joint    z(u) = L₀(w_u mod p₀) + L₁(w_u mod p₁),  p(u) = 2^z(u) / Σ_(v held) 2^z(v)     over the held units (`Units::held_units`)
+//! escape   e = release(Σ_c w_esc(c) x̂¹_c, 24) + b_esc,  p_esc = 2^e / (1 + 2^e)
+//! code     a held successor u: −log₂ (1 − p_esc) − log₂ p(u);  any other: −log₂ p_esc (her spelling is coded where it stands)
+//! covector each lane π_i − q_i at its residues (π_i the joint's marginal on ring i, q_i the target's), nothing where the target
+//!          escapes; the escape's p_esc − 1[esc]; both on 2^(−24), into the face's own blocks alone: x̂¹ is read as it stands
+//! ```
+//!
+//! Why the covector stops at the face's blocks: the premise read the face from `x̂¹` as it stands (the record of November 28 §14), and a
+//! second comparison's covector through the level's restriction into her fine states cost every register on W101r (the formal thread,
+//! 17:13 UTC: her fine loci take the level's comparison only through the join of step 3). Why the escape is a lane: its class has its own
+//! mean read from `x̂¹` (the ruler's escape part, +0.08 bits an epoch of W136eq's +0.33).
+
+use super::*;
+use std::collections::HashMap;
+
+/// The face's blocks in the level's glue, after its slow store: `W₀`, `W₁` (`p_i × D₁` on the material's grain), `b₀`, `b₁` (on the
+/// faces'), `w_esc` (`D₁` on the material's) and `b_esc` (on the faces').
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FaceOffsets {
+    pub w: [usize; 2],
+    pub b: [usize; 2],
+    pub we: usize,
+    pub be: usize,
+    pub end: usize,
+}
+
+/// The face's length in the glue for rings `periods` over a level of width `d1`.
+pub fn face_len(periods: [usize; 2], d1: usize) -> usize {
+    (periods[0] + periods[1]) * d1 + periods[0] + periods[1] + d1 + 1
+}
+
+impl FaceOffsets {
+    /// The blocks laid from `base`.
+    pub fn at(base: usize, periods: [usize; 2], d1: usize) -> Self {
+        let w0 = base;
+        let w1 = w0 + periods[0] * d1;
+        let b0 = w1 + periods[1] * d1;
+        let b1 = b0 + periods[0];
+        let we = b1 + periods[1];
+        let be = we + d1;
+        Self { w: [w0, w1], b: [b0, b1], we, be, end: be + 1 }
+    }
+
+    /// Its families, `(start, len, grain)`, for the deposit.
+    pub fn families(&self, periods: [usize; 2], d1: usize, glue_at: usize) -> [(usize, usize, u32); 6] {
+        [
+            (glue_at + self.w[0], periods[0] * d1, MATERIAL_BITS),
+            (glue_at + self.w[1], periods[1] * d1, MATERIAL_BITS),
+            (glue_at + self.b[0], periods[0], FACE_BITS),
+            (glue_at + self.b[1], periods[1], FACE_BITS),
+            (glue_at + self.we, d1, MATERIAL_BITS),
+            (glue_at + self.be, 1, FACE_BITS),
+        ]
+    }
+}
+
+/// The held units the face is normalized over, by their residues: each ring's distinct residues, each unit's place in them, and each
+/// held word's index.
+#[derive(Clone, Debug, Default)]
+pub struct FaceUnits {
+    pub periods: [usize; 2],
+    pub residues: [Vec<usize>; 2],
+    pub unit: Vec<[usize; 2]>,
+    pub index: HashMap<(usize, u128), usize>,
+}
+
+impl FaceUnits {
+    /// The held units of a store, listed by peeling its cells.
+    pub fn of(units: &super::units::Units) -> Self {
+        let (held, _) = units.held_units();
+        let periods = units.periods;
+        let mut residues: [Vec<usize>; 2] = [Vec::new(), Vec::new()];
+        let mut at: [HashMap<usize, usize>; 2] = [HashMap::new(), HashMap::new()];
+        let mut unit = Vec::with_capacity(held.len());
+        let mut index = HashMap::new();
+        for (n, &(k, w)) in held.iter().enumerate() {
+            let mut slot = [0usize; 2];
+            for i in 0..2 {
+                let r = (w % periods[i] as u128) as usize;
+                slot[i] = *at[i].entry(r).or_insert_with(|| {
+                    residues[i].push(r);
+                    residues[i].len() - 1
+                });
+            }
+            unit.push(slot);
+            index.insert((k, w), n);
+        }
+        Self { periods, residues, unit, index }
+    }
+}
+
+/// `2^z` for `z ≤ 0` on `2^(−16)` bits as a mass on `2^(−62)` (the engine's exponential face, [`Constitution::face`]).
+fn mass(field: &Constitution, z: i64) -> u128 {
+    let (whole, frac) = field.face(z);
+    let down = (-whole) as u32;
+    if down >= 120 {
+        0
+    } else {
+        (frac >> 1) >> down.min(127)
+    }
+}
+
+/// [definition] **One compared epoch through the face** ([module](self)): the code of its successor on `2^(−20)` bits, and, where `g`
+/// is given (the glue's covector), the face's covector added into its own blocks. `target` is the successor's held index, `None` where
+/// it escapes.
+#[allow(clippy::too_many_arguments)]
+pub fn face_read(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits, target: Option<usize>, g: Option<&mut [i128]>) -> Result<i64> {
+    // the lanes at the held units' residues
+    let mut lanes: [Vec<i64>; 2] = [Vec::new(), Vec::new()];
+    for i in 0..2 {
+        lanes[i] = fu.residues[i]
+            .iter()
+            .map(|&r| {
+                let row = &glue[off.w[i] + r * d1..off.w[i] + (r + 1) * d1];
+                let s: i128 = row.iter().zip(x).map(|(&w, &v)| w as i128 * v as i128).sum();
+                release(s, MATERIAL_BITS) as i64 + glue[off.b[i] + r] as i64
+            })
+            .collect();
+    }
+    let z: Vec<i64> = fu.unit.iter().map(|s| lanes[0][s[0]] + lanes[1][s[1]]).collect();
+    let zmax = z.iter().copied().max().unwrap_or(0);
+    let m: Vec<u128> = z.iter().map(|&v| mass(field, v - zmax)).collect();
+    let total: u128 = m.iter().sum::<u128>().max(1);
+    // the escape's lane, its odds on 2^(−16) bits
+    let es: i128 = glue[off.we..off.we + d1].iter().zip(x).map(|(&w, &v)| w as i128 * v as i128).sum();
+    let e = release(es, MATERIAL_BITS) as i64 + glue[off.be] as i64;
+    let top = e.max(0);
+    let (m_esc, m_hold) = (mass(field, e - top).max(1), mass(field, -top).max(1));
+    let both = m_esc + m_hold;
+    let code = match target {
+        Some(u) => face_code(m_hold, both) + face_code(m[u].max(1), total),
+        None => face_code(m_esc, both),
+    };
+    if let Some(g) = g {
+        let one = 1i128 << COVECTOR_BITS;
+        let p_esc = ((m_esc << COVECTOR_BITS) + both / 2) / both;
+        let ge = p_esc as i128 - if target.is_none() { one } else { 0 };
+        for (c, &v) in x.iter().enumerate() {
+            g[off.we + c] += ge * v as i128;
+        }
+        g[off.be] += ge;
+        if let Some(u) = target {
+            for i in 0..2 {
+                let mut pi = vec![0i128; fu.residues[i].len()];
+                for (n, s) in fu.unit.iter().enumerate() {
+                    pi[s[i]] += (((m[n] << COVECTOR_BITS) + total / 2) / total) as i128;
+                }
+                pi[fu.unit[u][i]] -= one;
+                for (slot, &gr) in pi.iter().enumerate() {
+                    if gr == 0 {
+                        continue;
+                    }
+                    let r = fu.residues[i][slot];
+                    for (c, &v) in x.iter().enumerate() {
+                        g[off.w[i] + r * d1 + c] += gr * v as i128;
+                    }
+                    g[off.b[i] + r] += gr;
+                }
+            }
+        }
+    }
+    Ok(code)
+}
+
+/// The compared epochs of a stream cut at `anchors` over its written `classes`: each closed epoch `j` whose successor `j + 1` is
+/// closed too, with the successor's held index or `None` where it escapes. An epoch whose successor holds a class outside the alphabet
+/// is not compared.
+pub fn compared_epochs(anchors: &[usize], classes: &[usize], alphabet: usize, fu: &FaceUnits) -> Vec<(usize, Option<usize>)> {
+    let mut out = Vec::new();
+    for j in 0..anchors.len().saturating_sub(2) {
+        let run = &classes[anchors[j + 1]..anchors[j + 2]];
+        if run.iter().any(|&c| c >= alphabet) {
+            continue;
+        }
+        let mut w = 0u128;
+        for &a in run {
+            w = w.wrapping_mul(alphabet as u128).wrapping_add(a as u128);
+        }
+        out.push((j, fu.index.get(&(run.len(), w)).copied()));
+    }
+    out
+}
+
+#[cfg(test)]
+mod unit_face_tests {
+    use super::*;
+
+    /// A face opened flat codes a held successor at the escape's and the units' uniform share; its covector, stepped against the
+    /// target, lowers the target's code.
+    #[test]
+    fn the_face_learns_the_next_unit_from_its_own_covector() {
+        let d = Declaration { alphabet: 5, width: 8, heads: 2, modes: 3, still: 0, contacts: 4, ticks: 2, frames: 2, reach: 16, lanes: 1, depth: 0, carry: 0, triads: 0, opening: false, junction: false, mark: false, loud: false, crossing: false, closed: 0, pump: false, lane_leak: false, friction: false, friction_gate: false, fade: false, fade_rate: false, twin: false };
+        // one key octet a draw, a multiplicative hash's top octet
+        let keys: Vec<u8> = (0..1u32 << (FACE_BITS - 1)).map(|i| i.wrapping_mul(2654435761).to_be_bytes()[0]).collect();
+        let field = Constitution::found(d, &keys).unwrap();
+        let mut u = super::super::units::Units::new(64, 4).unwrap();
+        // three held units of length two
+        for w in [171u128, 1000, 2000] {
+            u.charge_cells(2, w, 1, 0, 0);
+        }
+        u.founded[2] = 3;
+        let fu = FaceUnits::of(&u);
+        assert_eq!(fu.unit.len(), 3);
+        let d1 = 4;
+        let off = FaceOffsets::at(0, u.periods, d1);
+        let mut glue = vec![0i32; face_len(u.periods, d1)];
+        // the level's read on 2^(−16): one, zero, a half against and a quarter
+        let x = [1i32 << FACE_BITS, 0, -(1 << (FACE_BITS - 1)), 1 << (FACE_BITS - 2)];
+        let target = fu.index[&(2, 1000)];
+        let before = face_read(&field, &glue, &off, d1, &x, &fu, Some(target), None).unwrap();
+        // flat: one bit for the escape's half and log₂ 3 for the units, on 2^(−20) bits (the engine's own chart of a share's code)
+        let flat = face_code(1, 2) + face_code(1, 3);
+        // within sixteen grains of the lanes' 2^(−16) bits, read on 2^(−20)
+        assert!((before - flat).abs() < 16 << (READ_BITS - FACE_BITS), "{before} against {flat}");
+        for _ in 0..50 {
+            let mut g = vec![0i128; glue.len()];
+            face_read(&field, &glue, &off, d1, &x, &fu, Some(target), Some(&mut g)).unwrap();
+            for (n, (w, &gv)) in glue.iter_mut().zip(&g).enumerate() {
+                // a plain descent, for the test alone: a matrix's covector on 2^(−40) stepped onto its 2^(−24) at 2^(−4), a bias's on 2^(−24)
+                // onto its 2^(−16) at 2^(−2)
+                let bias = (off.b[0]..off.we).contains(&n) || n == off.be;
+                *w -= (if bias { gv >> (COVECTOR_BITS - FACE_BITS + 2) } else { gv >> (COVECTOR_BITS + FACE_BITS - MATERIAL_BITS + 4) }) as i32;
+            }
+        }
+        let after = face_read(&field, &glue, &off, d1, &x, &fu, Some(target), None).unwrap();
+        assert!(after < before - (1 << (READ_BITS - 2)), "the target's code fell by a quarter bit: {before} to {after}");
+    }
+}

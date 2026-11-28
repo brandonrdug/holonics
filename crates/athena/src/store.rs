@@ -1444,6 +1444,90 @@ pub fn found_bank(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [definition; the review's step 2, the lead, November 28] `found-face STATE STATE_SHA HELD EPOCHS OUT`: **the state whose level has its
+/// face** ([`holonics_engine::field::Learner::with_face`]): the face's blocks on the unit store's rings, its lanes at zero, each ring's bias
+/// at half the logarithm of its residue's leaky count, the escape at `log₂ (EPOCHS − HELD)/HELD` (the founding crossing's closed epochs and
+/// those it met held, from its `FOUND_UNITS` line), so the face opens at the escaped unigram. Every other line of the state is kept.
+/// Written and read back.
+pub fn found_face(args: &[String]) -> Result<()> {
+    if args.len() != 6 {
+        return Err("found-face STATE STATE_SHA HELD EPOCHS OUT".into());
+    }
+    let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
+    let end = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
+    if end.to_text().as_bytes() != text.as_slice() {
+        return Err("a state that does not read and write back byte for byte".into());
+    }
+    let (held, epochs): (u64, u64) = (args[3].parse()?, args[4].parse()?);
+    let out = Path::new(&args[5]);
+    if out.exists() {
+        return Err("a founded state's path that exists".into());
+    }
+    let founded = end.with_face(held, epochs).map_err(|e| e.to_string())?;
+    let written = founded.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    std::fs::write(out, &written)?;
+    let s = founded.field.scale.as_deref().ok_or("a faced state with no level")?;
+    println!("FOUND_FACE periods={:?} glue={} entries={} lattice={}", s.face, s.glue.len(), founded.field.material_len(), founded.lattice.is_some());
+    Ok(())
+}
+
+/// [measurement; the review's step 2, the lead, November 28] `read-face UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA OUT`:
+/// **the level's face's code of each next unit** on rows read as passages by two streams (one-sided, as the line trains), from one host
+/// pass a row ([`holonics_engine::field::Constitution::strand_face_codes`]): `OUT/face.tsv` a line a compared epoch (`row`, the epoch,
+/// the successor's held index or `-` where it escapes, its code on `2^(−20)` bits), and a `READ_FACE` line with the code an epoch in bits,
+/// over every compared epoch and over the held and the escaped apart. On the host's threads; the state is read, never written.
+pub fn read_face(args: &[String]) -> Result<()> {
+    if args.len() != 10 {
+        return Err("read-face UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA OUT".into());
+    }
+    use rayon::prelude::*;
+    let started = std::time::Instant::now();
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let out = Path::new(&args[9]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let unescape = |t: &str| -> std::result::Result<Vec<u8>, String> {
+        match t.strip_prefix("hex:") {
+            Some(h) if h.len() % 2 == 0 => (0..h.len()).step_by(2).map(|k| u8::from_str_radix(&h[k..k + 2], 16).map_err(|e| e.to_string())).collect(),
+            Some(_) => Err("a hex row of an odd count of digits".into()),
+            None => Ok(t.replace("\\n", "\n").into_bytes()),
+        }
+    };
+    let mut rows: Vec<Vec<usize>> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let [_, known, next] = w[..] else { return Err("a row that is not its label, its known text and its next symbol".into()) };
+        let mut classes = codec.encode(&unescape(known)?)?;
+        classes.extend(codec.encode(&unescape(next)?)?.into_iter().take(1));
+        rows.push(classes);
+    }
+    let field = &learner.field;
+    let read: Vec<Option<Vec<(usize, Option<usize>, i64)>>> = rows.par_iter().map(|c| field.strand_face_codes(c, true).map_err(|e| e.to_string())).collect::<std::result::Result<_, _>>()?;
+    std::fs::create_dir_all(out)?;
+    let mut text = String::new();
+    let (mut all, mut held, mut esc) = ((0i128, 0usize), (0i128, 0usize), (0i128, 0usize));
+    for (r, f) in read.iter().enumerate() {
+        let Some(f) = f else { return Err("a face read on a state whose level has no face".into()) };
+        for &(j, t, code) in f {
+            text.push_str(&format!("{r}\t{j}\t{}\t{code}\n", t.map_or("-".to_string(), |u| u.to_string())));
+            all = (all.0 + code as i128, all.1 + 1);
+            if t.is_some() { held = (held.0 + code as i128, held.1 + 1) } else { esc = (esc.0 + code as i128, esc.1 + 1) }
+        }
+    }
+    std::fs::write(out.join("face.tsv"), text)?;
+    // in millionths of a bit an epoch
+    let bits = |(s, n): (i128, usize)| micro_signed(s, n);
+    println!("READ_FACE rows={} epochs={} micro_bits={} held={} held_micro_bits={} escaped={} escaped_micro_bits={} ms={}", rows.len(), all.1, bits(all), held.1, bits(held), esc.1, bits(esc), started.elapsed().as_millis());
+    Ok(())
+}
+
 /// [definition; the lead, November 27, the formal thread's slow store] `found-level-fade STATE STATE_SHA FROM TO MILLI OUT`: **the state whose
 /// level's rings hold their fades** ([`holonics_engine::field::Learner::with_level_fade`]), founded at `2^(MILLI/1000)` of the skin's fade on
 /// the level's rings of period `FROM` to `TO` and at the skin's on the others (one e-fold a turn is `MILLI = −2651`, `log₂ 1/2π`). Every other

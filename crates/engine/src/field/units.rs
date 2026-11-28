@@ -161,8 +161,44 @@ impl Units {
         }
     }
 
+    /// [definition; `agent-inferred` in its realization, November 28] **The held units listed by peeling their cells**: a cell that holds
+    /// one unit on a ring names it (its word sum, checked against its square sum); the unit is taken from its cells on both rings, which
+    /// may leave another cell holding one, and so on until no cell holds one (an invertible table's listing: its sums are a quotient,
+    /// so any order of the peel takes the same units). By length then word; a unit that shares every cell with others on both rings
+    /// is left unlisted (`unlisted`, its count).
+    pub fn held_units(&self) -> (Vec<(usize, u128)>, usize) {
+        let mut out = Vec::new();
+        let mut unlisted = 0usize;
+        for k in 2..=self.longest {
+            let mut rings: Vec<Cells> = self.cells[k].clone();
+            // a worklist of the cells that hold one unit, kept as the peel empties others
+            let mut work: Vec<(usize, usize)> = (0..2).flat_map(|i| (0..self.periods[i]).map(move |a| (i, a))).filter(|&(i, a)| rings[i].count[a] == 1).collect();
+            while let Some((i, a)) = work.pop() {
+                let r = &rings[i];
+                if r.count[a] != 1 || r.squares[a] != r.words[a].wrapping_mul(r.words[a]) {
+                    continue;
+                }
+                let w = r.words[a];
+                out.push((k, w));
+                for (i2, &p) in self.periods.iter().enumerate() {
+                    let a2 = (w % p as u128) as usize;
+                    let r = &mut rings[i2];
+                    r.count[a2] = r.count[a2].saturating_sub(1);
+                    r.words[a2] = r.words[a2].wrapping_sub(w);
+                    r.squares[a2] = r.squares[a2].wrapping_sub(w.wrapping_mul(w));
+                    if r.count[a2] == 1 {
+                        work.push((i2, a2));
+                    }
+                }
+            }
+            unlisted += rings[0].count.iter().map(|&c| c as usize).sum::<usize>();
+        }
+        out.sort();
+        (out, unlisted)
+    }
+
     /// Charge a unit's cells on both rings: `units` more units there (one at a founding, none at a meeting), its evidence and saving.
-    fn charge_cells(&mut self, k: usize, w: u128, units: u32, evidence: i64, saving: i64) {
+    pub(crate) fn charge_cells(&mut self, k: usize, w: u128, units: u32, evidence: i64, saving: i64) {
         for (i, &p) in self.periods.iter().enumerate() {
             let a = (w % p as u128) as usize;
             let r = &mut self.cells[k][i];
@@ -219,6 +255,11 @@ impl Units {
         (den > 0).then_some((num, den))
     }
 
+    /// Whether the rise store holds any meeting.
+    pub fn charged(&self) -> bool {
+        self.meetings.iter().any(|r| r[0].iter().any(|&m| m != 0))
+    }
+
     /// [definition] **The rise cut** ([module](self)): an end at `t + 1` where `ν̂` rises at `t` and does not rise at `t + 1` (a peak),
     /// with the first place's anchor; `None` where the store holds no meeting. Increasing, the first `0`.
     pub fn rise_anchors(&self, classes: &[usize], alphabet: usize) -> Option<Vec<usize>> {
@@ -248,6 +289,46 @@ impl Units {
         self.rise_anchors(classes, alphabet).unwrap_or_else(|| anchors.to_vec())
     }
 
+    /// [definition; the formal thread, November 28 10:58 UTC] **The rise store's table for the expected peak**: for each previous class
+    /// `a` (and a last row, index `A`, for no previous class) and each next class `x`, her mean news after the run `x` and the run `a x`
+    /// joined by their counts, `(S₁(x) + S₂(a x)) / (N₁(x) + N₂(a x))` released once at her code's grain (`2^(−20)` bits), each depth
+    /// read at its least-counted ring; `−1` where neither run was met. `[(A + 1) A]`, row-major by the previous class.
+    pub fn rise_table(&self, alphabet: usize) -> Vec<i64> {
+        let mut out = vec![-1i64; (alphabet + 1) * alphabet];
+        for prev in 0..=alphabet {
+            for x in 0..alphabet {
+                let row: Vec<usize> = if prev < alphabet { vec![prev, x] } else { vec![x] };
+                if let Some((num, den)) = self.rise_read(&row, row.len() - 1, alphabet) {
+                    out[prev * alphabet + x] = div_nearest(num, den) as i64;
+                }
+            }
+        }
+        out
+    }
+
+    /// [definition; the formal thread, November 28 10:58 UTC (G-Z77 held at 11:30 UTC); the strand's open-news law of November 18] **The
+    /// peak named in time**: an end at `t + 1` where `ν̂` rises at `t` and the rise is not expected to continue under her face at `t + 1`,
+    /// `E_(p_(t+1)) ν̂(t + 1 | x) ≤ ν̂(t)`, so the end is named from `x_(≤t)` and her face before `x_(t+1)` arrives. `expect[t]` is that
+    /// expectation at the face of place `t` as its pair `(Σ_x m_t(x) V(x_(t−1), x), Σ_x m_t(x))` over the `x` the table has met
+    /// ([`Units::rise_table`]); a place whose pair has no mass names no end. `None` where the store holds no meeting.
+    pub fn expected_anchors(&self, classes: &[usize], alphabet: usize, expect: &[(i128, i128)]) -> Option<Vec<usize>> {
+        if self.meetings.iter().all(|r| r[0].iter().all(|&m| m == 0)) || expect.len() != classes.len() {
+            return None;
+        }
+        let n = classes.len();
+        let nu: Vec<Option<(i128, i128)>> = (0..n).map(|t| self.rise_read(classes, t, alphabet)).collect();
+        let mut out = vec![0usize];
+        for t in 1..n.saturating_sub(1) {
+            let rises = matches!((nu[t], nu[t - 1]), (Some((a, b)), Some((c, d))) if a * d > c * b);
+            let (Some((a, b)), (e, m)) = (nu[t], expect[t + 1]) else { continue };
+            // the expectation e/m against ν̂(t) = a/b, both on her code's grain, as pairs
+            if rises && m > 0 && e * b <= a * m {
+                out.push(t + 1);
+            }
+        }
+        Some(out)
+    }
+
     /// [definition; the formal thread, November 28 08:46 UTC; `agent-inferred` in its realization] **The cut as the level reads it**:
     /// where the rise store holds meetings and the region is read with both sides of each place (`before` false: a region the trainer
     /// owns, or a cavity), each peak's end `a` stands at `a + 1`, so a site at `t` reads only the ends that `x_(<t)` names and stands in
@@ -256,7 +337,12 @@ impl Units {
     /// at `a` reads the class at `a` (a rise at `a − 1` with none at `a`), so a site read at the peaks' own places reads a phase its own
     /// symbol placed; the store's lap W135r coded the held cavity 0.0235 nats a place under its control and her forward code 0.0085 over
     /// it, most at an epoch's first place (+0.048; the record of November 28 §10).
-    pub fn read_anchors(&self, anchors: &[usize], classes: &[usize], alphabet: usize, before: bool) -> Vec<usize> {
+    /// Where `expect` is given (her face's expectation at every place, [`Units::expected_anchors`]), the store's ends are the peaks named
+    /// in time, read as they stand on both sides and on one.
+    pub fn read_anchors(&self, anchors: &[usize], classes: &[usize], alphabet: usize, before: bool, expect: Option<&[(i128, i128)]>) -> Vec<usize> {
+        if let Some(e) = expect.and_then(|e| self.expected_anchors(classes, alphabet, e)) {
+            return e;
+        }
         let n = classes.len();
         match self.rise_anchors(classes, alphabet) {
             Some(peaks) if !before => {
@@ -392,8 +478,10 @@ impl Constitution {
     /// [definition; the lead, November 27, the review's build step 1; the rise store and the marks on residues, November 28] **A
     /// crossing's founding on the level** ([`Units::charge_rise`], [`Units::found`]): the level's unit store founded where it has none
     /// (`circles`, `longest`); its rise store charged from every place of a sample read through the state (each row's classes, the
-    /// anchors the level cut on it and her code at each place); each row cut again by the charged store ([`Units::anchors`]); and its
-    /// closed epochs, each with her code over its places, founding units in the sample's order. Refused on a field without a level, or
+    /// anchors the level cut on it and her code at each place); and the closed epochs of the cut that stands, each with her code over its
+    /// places, founding units in the sample's order. The cut that stands is the one the level read on each row where the store was
+    /// charged before this crossing (the formal thread, November 28 15:57 UTC: units are their cut's vocabulary, founded at every
+    /// crossing from the cut that stands), and the freshly charged store's peaks at a first crossing ([`Units::anchors`]). Refused on a field without a level, or
     /// where a store stands with another shape. Returns the founding's read and the closed epochs read.
     pub fn found_units(&mut self, rows: &[(Vec<usize>, Vec<usize>, Vec<i64>)], circles: usize, longest: usize, fade: i64, spelled: bool) -> Result<(Founding, usize)> {
         let alphabet = self.declaration.alphabet;
@@ -403,6 +491,9 @@ impl Constitution {
             Some(_) => return refuse("a unit store founded again with another shape"),
             None => Units::new(circles, longest)?,
         };
+        // the cut that stands: where the store was charged before this crossing, the anchors the level read on each row (its peaks as the
+        // stream names them, in time where the build reads her face's expectation); at a first crossing, the freshly charged store's peaks
+        let stood = units.charged();
         let charged: Vec<(&[usize], &[i64])> = rows.iter().map(|(c, _, codes)| (c.as_slice(), codes.as_slice())).collect();
         if let Err(e) = units.charge_rise(&charged, alphabet, fade) {
             s.units = Some(units);
@@ -410,7 +501,7 @@ impl Constitution {
         }
         let mut epochs: Vec<(Vec<usize>, i64)> = Vec::new();
         for (classes, anchors, codes) in rows {
-            let cut = units.anchors(anchors, classes, alphabet);
+            let cut = if stood { anchors.clone() } else { units.anchors(anchors, classes, alphabet) };
             // the closed epochs: each run between two anchors (the last, open at the row's end, is not closed)
             for w in cut.windows(2) {
                 epochs.push((classes[w[0]..w[1]].to_vec(), codes[w[0]..w[1]].iter().sum()));
@@ -455,6 +546,26 @@ mod founded_unit_tests {
         assert_eq!(Units::from_lines(&mut text.lines()).unwrap(), u);
     }
 
+    /// The held units are listed by peeling their cells, two at one cell on both rings among them.
+    #[test]
+    fn the_held_units_are_listed_by_peeling() {
+        let mut u = Units::new(8, 4).unwrap();
+        // 171 and 206 share both cells; 172 stands alone at 4 mod 7 and 2 mod 5, so the peel takes it, then needs a lone cell for the pair
+        for w in [171u128, 206, 172] {
+            u.charge_cells(3, w, 1, 0, 0);
+        }
+        u.founded[3] = 3;
+        let (held, unlisted) = u.held_units();
+        assert_eq!(unlisted, 2, "a pair sharing every cell on both rings stays unlisted: {held:?}");
+        assert_eq!(held, vec![(3, 172)]);
+        let mut v = Units::new(64, 4).unwrap();
+        for w in [171u128, 206, 172, 1000, 2000] {
+            v.charge_cells(3, w, 1, 0, 0);
+        }
+        let (held, unlisted) = v.held_units();
+        assert_eq!((held.len(), unlisted), (5, 0));
+    }
+
     /// Two units at one cell on both rings are each held, and a third word there is not.
     #[test]
     fn two_units_at_one_cell_are_told_apart_by_their_sums() {
@@ -490,8 +601,20 @@ mod founded_unit_tests {
         u.charge_rise(&[(&row, &codes)], alphabet, 0).unwrap();
         assert_eq!(u.rise_anchors(&[0, 1, 2, 0, 1, 2, 0, 1, 2], alphabet), Some(vec![0, 3, 6]));
         assert_eq!(u.anchors(&[0, 4], &[1, 2, 0, 1, 2, 0, 1], alphabet), vec![0, 2, 5], "its peaks are the cut");
-        assert_eq!(u.read_anchors(&[0, 4], &[1, 2, 0, 1, 2, 0, 1], alphabet, false), vec![0, 3, 6], "read with both sides, a place late");
-        assert_eq!(u.read_anchors(&[0, 4], &[1, 2, 0, 1, 2, 0, 1], alphabet, true), vec![0, 2, 5], "a one-sided stream keeps the peaks");
+        assert_eq!(u.read_anchors(&[0, 4], &[1, 2, 0, 1, 2, 0, 1], alphabet, false, None), vec![0, 3, 6], "read with both sides, a place late");
+        assert_eq!(u.read_anchors(&[0, 4], &[1, 2, 0, 1, 2, 0, 1], alphabet, true, None), vec![0, 2, 5], "a one-sided stream keeps the peaks");
+        // the peak named in time: a face that expects a `0` after every `2` (the low news there) names the end after each `2` before it
+        // arrives; a face that expects a `2` after a `1` (the high news after it) names none after the `1`
+        let table = u.rise_table(alphabet);
+        let classes = [1usize, 2, 0, 1, 2, 0, 1];
+        let expect: Vec<(i128, i128)> = (0..classes.len())
+            .map(|t| if t == 0 { (0, 0) } else {
+                let x = match classes[t - 1] { 2 => 0, 1 => 2, _ => 1 };
+                (table[classes[t - 1] * alphabet + x] as i128, 1)
+            })
+            .collect();
+        assert_eq!(u.expected_anchors(&classes, alphabet, &expect), Some(vec![0, 2, 5]));
+        assert_eq!(u.read_anchors(&[0, 4], &classes, alphabet, false, Some(&expect)), vec![0, 2, 5], "named in time, read as it stands");
         let text = u.to_text();
         assert_eq!(Units::from_lines(&mut text.lines()).unwrap(), u);
         // a leak common to the sums and the counts keeps the mean, and so the cut

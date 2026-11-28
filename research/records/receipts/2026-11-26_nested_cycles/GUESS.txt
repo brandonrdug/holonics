@@ -599,3 +599,51 @@ whose known stream holds only written classes, so no target entered them, and G-
 the region path alone: the card's training regions (class 0 at open places) and the host's region reads, the held cavity among them
 (the target at open places), so the cavity's credit to the store's arm carried its target. G-Z78's control is W136s, W135c's end on
 e5rg (the same repair, the peaks read a place late), beside W136e on e5rf (the peaks named in time by expectation).
+
+Scored 2026-11-28T15:24Z on the lead's read of 15:26 UTC: G-Z76 held. On W135c's end (e5rg) over 1,000 rows, 90,839 epochs with a
+successor, fitted on the even rows and read on the odd, a linear discriminant from x¹_j (64 words) over the 2,156 held units and an
+escape (0.378 of epochs escape; class means shrunk by count, a shared spherical spread, the unigram the prior;
+tools/next_unit_ruler.py) codes the next epoch's word at 6.165 bits against the escaped unigram's 6.526, +0.3605 ±0.0036 (+0.459 on
+the 28,245 epochs with a held successor), its shuffle −0.020.
+Read beside the score: on a cut read a place late, an end after t stands only where the next symbol x_(t+1) does not continue the
+rise, so where epoch j ends is a function of the next epoch's first symbol, and its word carries part of that symbol.
+
+Fixed 2026-11-28T15:24Z (date -u 15:24:22), before the read.
+G-Z79 (0.55). The same ruler on W136e's end, whose ends are named from x_≤t and her face, reads the level's gain over the escaped
+  unigram at least 0.3 bits an epoch, and within 0.06 of W135c's.
+
+Scored 2026-11-28T15:56Z on the lead's read of 15:56 UTC: G-Z79 missed. On W136e's end (e5rf, the cut named in time), over the same
+1,000 rows (76,202 epochs, 38,141 read), the level codes the next word at 4.333 bits an epoch against the escaped unigram's 4.627,
++0.294 ±0.007, 0.066 under W135c's (planted floor −0.084); 0.563 of the read epochs escape against W135c's 0.378, and on the 16,658
+epochs whose successor is held the gain is +0.705 against W135c's +0.459. The units were founded between the shifted peak's ends, so
+the named-in-time cut closes on them less often and the yardstick moved with the escape share; the read shows no hand-over.
+
+Fixed 2026-11-28T15:56Z (date -u 15:56:47), before the read.
+G-Z80 (0.5). With units refounded between W136e's own ends at a crossing on its end, the same ruler reads an escape share under 0.45
+  and a gain over the escaped unigram of at least 0.36 bits an epoch.
+
+Scored 2026-11-28T16:08Z on the lead's read of 16:09 UTC: G-Z75 held. At the second lap W136c's forward code reads 1.0905 against
+W136p2's 1.0823, +0.0082 ±0.0015 (lap 1 +0.0070); by class first letters +0.0066, letters inside +0.0079, spaces +0.0048, marks
++0.0164, digits +0.0020; the first 100 places past the reach cut at 256 read 1.377 against 1.336; the held cavity −0.0287 (card,
+e5rc). G-U4 (a) and (b) missed, (c) held. W136e reads 1.0906. Read beside the score: the first letters' excess fell from +0.0156 to
++0.0066 while the closed classes rose (spaces +0.0019 to +0.0048), so the second lap spread the excess across the classes, the flat
+part of the row's capacity price, with the part drawn at her open places shedding.
+
+Scored 2026-11-28T16:40Z on the lead's read of 16:40 UTC: G-Z78 held. Both arms from W135c's end with the repair, differing by the
+cut alone: W136e (named in time, e5rf) 1.0906 against W136k (the peaks a place late, e5rg) 1.0879, +0.0027 ±0.0011; by class first
+letters +0.0130 ±0.0039, letters inside +0.0016 ±0.0011, spaces −0.0020 ±0.0019, marks +0.0066 ±0.0070, digits −0.0019 ±0.0055.
+Beside it W136k stands +0.0056 over the plain line's W136p2 (1.0823), where W136c, the same cut reading class 0 at open places, stood
++0.0082: the repair to written classes took about a third of the store's forward cost.
+
+Scored 2026-11-28T17:14Z on the lead's read of 17:08 UTC: G-Z80 missed on both clauses. Refounded on W136e's own cut (W136eq: 541
+units founded, 2,697 held), the premise ruler read an escape share of 0.533 and a gain of +0.3256 ±0.0038 bits an epoch (+0.521
+where the successor is held, planted −0.019). The clauses were one guess: the gain is (1 − s)·g_h + s·g_e, held part 0.243 and
+escape part 0.082 (g_e = +0.154 at an escaped epoch), so at these parts 0.36 needed s ≤ 0.44. Read beside the score: the ruler
+chose its shared spread at 16 on W135c and W136eq and at 8 on W136e, whose part trade (g_h 0.705, g_e −0.025, planted −0.084) is
+that narrower spread; and it folds a held unit its fitted half never met into the escape (1,358 classes read against 2,697 held).
+
+Scored 2026-11-28T18:55Z on the lead's read of 18:52 UTC (a law's form, no fixed guess): the formal thread's join of 18:35 UTC,
+the level's two paths mixed at her face at a = 1, g = 0, missed. Opened on W136ef's state over 20 dev rows (6,000 places) it codes
+2.4223 bits a place against her own 2.2878 (+0.134), 2.5970 against 2.4254 at the 4,703 places it reaches: the mixture prices a
+held-unit letter density under her face (mixture_with_flat_le). The join is the paths' ratio to her face under a located exponent,
+opened at zero (founding record §11).

@@ -1,6 +1,6 @@
 # A unit is founded by its saving over its pool's choice, held by a leaky count, and moved at its own mean's rate
 
-[interpretation at weight 0.65, with four finite statements in Lean and the guesses G-Z58 to G-Z78 fixed before their reads;
+[interpretation at weight 0.65, with eight finite statements in Lean and the guesses G-Z58 to G-Z80 fixed before their reads;
 the formal thread, November 27, on the lead's question of 22:51 UTC] Status: the description charge and the store's upkeep for
 the first step of Fable's whole-project review (units founded on the card by October's lap law), written as one composition, with
 what it predicts for the lead's build.
@@ -261,7 +261,9 @@ unit just closed, which lies inside her hearing, so its news is near zero. A
 second lap sheds the price's transient, about 0.68 of it a doubling of sections on W133s's fit, over a floor that only the row's
 news lowers. The repair is the review's steps 2 and 3: the level reads by its own face, joined to hers as a factor,
 `p ∝ p_her · p_level^w`, so that where it knows nothing past her the factor is flat and costs nothing (Lean
-`flat_factor_normalizes`), with `w` its news over its price, and the added row removed. G-Z75 reads the second lap.
+`flat_factor_normalizes`), with `w` its news over its price, and the added row removed. At the second lap the gap stood at
++0.0082 ±0.0015 (G-Z75 held): the first letters' excess fell to +0.0066 while the closed classes rose (spaces +0.0048, marks
++0.0164), the part drawn at her open places shedding and the price's flat part, alike in every class, standing.
 
 ## 10. The level's own face is a product of its rings over the units it holds, with an escape that her spelling codes (the lead's step 2, 11:20 UTC)
 
@@ -269,12 +271,14 @@ The review's second step gives the level its own face: after epoch `j` the level
 word, keyed as the word's residues on two coprime rings (4,093 and 4,091, the addressing of the marks and the rise store), compared
 with the word that comes, its covector deposited by the one law.
 
-**The composition (0.65 on the join of the rings, 0.6 on the normalization, 0.6 on the order).**
+**The composition (0.65 on the join of the rings, 0.6 on the normalization, 0.6 on the order, 0.7 on the escape's lane).**
 
 ```
-p(u)    = F₀(r₀(u)) F₁(r₁(u)) / Z        over the held units u, and p(esc) for an epoch no held unit matches
-Z       = p(esc) + Σ_(u held) F₀(r₀(u)) F₁(r₁(u))
-δ_i(r)  = q_i(r) − π_i(p)(r)             each ring's descent at residue r, π_i(p) the joint density's marginal on ring i
+p(u)    = (1 − p_esc) F₀(r₀(u)) F₁(r₁(u)) / Z        over the held units u
+Z       = Σ_(u held) F₀(r₀(u)) F₁(r₁(u))
+p_esc   = σ(w_esc · x̂¹_j + b_esc)             an epoch no held unit matches, read from the level's state (below, G-Z80)
+δ_i(r)  = q_i(r) − π_i(p)(r)             each ring's descent at residue r, π_i(p) the held density's marginal on ring i (zero at an escape)
+δ_esc   = 1[esc] − p_esc                  the escape's descent
 C¹_j    = −log p(u_(j+1))                 a held word
 C¹_j    = −log p(esc) + Σ her code over the epoch's places      an unheld word, spelled by her face
 ```
@@ -283,8 +287,8 @@ Each ring trained on its own covector counts the word twice: where a held word i
 so their product stands near `P(u)²`; the joint covector, the joint charge of the suffix store's ruler, lets the two factors share
 what they both carry, as the depths of §23 of the word record join by a product. Normalized over the whole grid of residue pairs,
 the product spends its mass on pairs no word holds and codes a held word near twice its unigram code; normalized over the held units
-alone, it pays without bound at the first new word, which is the cache's failure. With an escape whose mass is the level's own leaky
-count of epochs no held unit matched, an unheld word is coded by her spelling, the two paths of §2 (Lean `two_paths_code_le`), and
+alone, it pays without bound at the first new word, which is the cache's failure. With an escape whose mass opens at the level's own
+leaky count of epochs no held unit matched and moves with its state (below), an unheld word is coded by her spelling, the two paths of §2 (Lean `two_paths_code_le`), and
 the unigram the face must beat takes the same escape.
 
 The product join to her face waits on this face's pass and enters as its own arm from its state, since a factor that carries no news
@@ -304,13 +308,129 @@ join alone (G-Z78). The lead's parity of 12:05 UTC found the law of §8 broken i
 host's regions were cut over classes holding each open place's target, and the card's training regions over a spurious class 0
 there. The forward reads went through the two streams, whose known stream holds only written classes, and stand; the held cavity
 is a host region read, so its credit to the store's arm carried the target as well. The repair reads only written classes on both
-realizations, and the arm and its control (the peaks read a place late) both run on it.
+realizations, and the arm and its control (the peaks read a place late) both run on it. The arm held the law (G-Z78, the lead's
+read of 16:40 UTC): naming the close in time cost +0.0027 ±0.0011 nats a place, +0.0130 ±0.0039 at first letters and nothing
+beyond its noise elsewhere, so the repair is the factor join, never a better-timed cut; and the repair to written classes took
+about a third of the store's forward cost (+0.0056 over the plain line against +0.0082).
 
-## 11. Owners
+The premise held (G-Z76, the lead's read of 15:26 UTC): on W135c's end, a linear discriminant from the level's state after an epoch
+(64 words) over the 2,156 held units and an escape codes the next epoch's word at 6.165 bits against the escaped unigram's 6.526,
+a gain of 0.3605 ±0.0036 bits an epoch (0.459 where the successor is held), its shuffle −0.020, so the face's law enters at the
+face. On a cut read a place late, an end after `t` stands only where `x_(t+1)` does not continue the rise, so where an epoch ends
+is a function of the next epoch's first symbol and its word carries part of it; the same read on the cut named in time is the
+premise with that removed (G-Z79), and a reason to train the face from that cut.
+
+On the cut named in time (W136e, the lead's read of 15:56 UTC) the same ruler read +0.294 ±0.007 bits an epoch, with 0.563 of the
+epochs escaping against 0.378, and +0.705 where the successor is held against +0.459 (G-Z79 missed, and no hand-over): the units
+had been founded between the shifted peak's ends. **A face trains over the units its own cut founds (0.7).** Its code is
+`C¹ = s_esc (−log p(esc) + her spelling) + (1 − s_esc)(−log p(u))`, so a vocabulary founded on another cut moves the escape share
+and the yardstick with it, and a face trained there learns the escape more than the words; the founding law founds at each
+crossing from the cut that stands (§3, atlas `code.rank-one-founding`), and two premise reads compare only at a held set founded on
+each one's own cut. G-Z80 reads the units refounded between the named-in-time ends.
+
+G-Z80 missed on both clauses (the lead's read of 17:08 UTC, its record of November 28 §16): refounded on W136e's own cut (W136eq,
+541 units founded, 2,697 held), the read escaped 0.533 of the epochs and gained +0.3256 ±0.0038 bits an epoch, +0.521 where the
+successor is held. The clauses were one guess, since the gain is a mean over two parts:
+
+```
+G = (1 − s)·g_h + s·g_e       s the escape share, g_h the gain where the successor is held, g_e where it escapes
+```
+
+| state, units | s | g_h | g_e | held part | escape part | ruler's spread | planted |
+|---|---|---|---|---|---|---|---|
+| W135c, its own cut's | 0.378 | 0.459 | +0.198 | 0.286 | +0.075 | 16 | −0.020 |
+| W136e, the peak's | 0.563 | 0.705 | −0.025 | 0.308 | −0.014 | 8 | −0.084 |
+| W136eq, its own cut's | 0.533 | 0.521 | +0.154 | 0.243 | +0.082 | 16 | −0.019 |
+
+At W136eq's parts a gain of 0.36 needed `s ≤ 0.44`. The ruler (`tools/next_unit_ruler.py`) gives the escape a class of its own,
+with a mean read from the level's state and the one spherical spread every class shares, chosen on the even rows from 1 to 128, and
+it reads a held unit its fitted half never met as the escape (1,358 classes against W136eq's 2,697 held units). W136e's trade of
+parts, and its planted floor, are its spread chosen at half the others' width: a narrow spread codes the broad class (every unheld
+word) worse and the tight ones better. W135c and W136eq compare at one spread: on the cut named in time more of the epochs escape
+and an escape is a little less foreseen, while a held successor is better foreseen. The premise stands on every cut.
+
+**The escape is a lane of the level's state (0.7).** Whether the next word is one the level holds is news its state carries
+(+0.154 bits at an escaped epoch, 0.082 of W136eq's 0.326). The face reads it as `p_esc = σ(w_esc · x̂¹_j + b_esc)`, descending
+`1[esc] − p_esc` at every closed epoch as the comparisons run, with the rings trained on held targets alone. A bias that descends
+`1[esc] − σ(b)` at the deposit's rate has the escape's mean as its fixed point, so it is the leaky count of unmatched epochs in the
+logit chart, and the count and the comparison are one store (`cooled_rate_is_mean` read in that chart, `agent-inferred`); a
+crossing that founds units opens it again at the new count's logit. An escape held at its count codes every escape at its unigram
+and gives up the escape part, so the face's gain would stand at most at the held part (0.243 on W136eq). **The face opens at the
+escaped unigram (0.7):** each ring's bias opens at the held units' leaky counts (`b₀(r₀(u)) + b₁(r₁(u)) ≈ log n_u`, half on each
+ring where a unit is alone at its residues), the escape's at its count's logit, and `w_esc` and the rings' weights at zero. Opened
+at zero, the face is uniform over the held units, 12.5 bits a held epoch on W136eq against the unigram's 9.64, about 1.3 bits an
+epoch paid before any news, and a lap would spend itself on the counts. **The face's covector stops at its own blocks first
+(0.7):** the premise read the level's state as it stands, so the first arm takes what was read with one change, and the reach into
+the level's ticks and restriction is a second arm with the first as its control. Her fine loci take the level's comparison only
+through step 3's join, where the two codes become one comparison at her face. Before the join, a comparison the line does not take,
+reaching her loci, is the pull through the shared fine field that cost every register
+([the record of November 23](2026-11-23_THE_LEVELS_RECEIPT_AT_EVERY_PLACE_ASKS_THE_WORD_BEFORE_FOR_A_LAW_IT_DOES_NOT_HOLD_AND_ITS_PULL_RUNS_THROUGH_THE_SHARED_FINE_FIELD_SO_IT_COSTS_EVERY_REGISTER.md)).
+
+## 11. The join at her face is the level's two paths as a ratio to her face, raised to a located exponent (the lead's step 3 questions, 18:27 UTC, and its opening read, 18:52 UTC)
+
+Step 2's face is built (#1227): its lap W137f runs beside its control W137q, and on the 100 held cut rows it opens at 5.40 bits an
+epoch, 10.25 at held successors over 48% of the epochs and 0.90 at escapes, its held successors 0.013 cheaper after 30 sections.
+The review's third step joins the level to her face, `p ∝ p_her · p_level^λ` with `λ` the level's own confidence, and takes out
+the row the level adds into her states. The lead asked the factor's form, the confidence's law, the covectors and the order.
+
+**The level's two paths (0.65).** At a place `t` inside epoch `j + 1`, with the epoch's letters `π` before it, the level holds two
+paths: a held unit that continues `π`, and the escape with the units that end at `π`, whose next letter is her face's.
+
+```
+f(x)    = Σ_(u ⊐ πx) p_j(u) / Σ_(u ⊐ π) p_j(u)                       the held units' next letter, over units strictly continuing π
+ρ_t     = log Σ_(u ⊐ π) p_j(u) − log( Σ_(u = π) p_j(u) + p_esc · P_her(π) )      the level's read power, its posterior log-odds
+α_t     = σ(ρ_t)                                                      its posterior that a held unit continues π
+r_t(x)  = 1 − α_t + α_t f(x) / p_her(x)                               the two paths' predictive as a ratio to her face
+```
+
+with `P_her(π)` her spelling of the prefix as it ran. The two paths' predictive is `p_her · r = (1 − α) p_her + α f`, which sums
+to one wherever her face does (Lean `two_path_join_normalizes`, `two_path_join_factor`); over an epoch the chain rule gives
+`−log(p(u*) + p_esc · P_her(w))`, the two paths' joint code of the word `w` (Lean `two_paths_code_le`). The ratio `r` is the
+level's news relative to her: where she already gives the unit's letter, `f / p_her` stands near one and `r` near flat.
+
+**The first form, read at its opening (scored a miss).** The answer of 18:35 UTC joined the paths as their mixture, `p = p_her · r`
+with slopes on the confidence (`α' = σ(a ρ + g)`, descending `(β − α')(1, ρ)` with `β = α' f(x_t) / p(x_t)`, Lean
+`two_path_confidence_covector`, `two_path_her_share`), and read the mixture as a Bayes mixture over one depth's listed paths that
+§23 of the word record did not reach. The lead built it, host and card sharing one function, and opened it on W136ef's state, the
+face at its step-2 opening (18:52 UTC): over 20 dev rows (6,000 places) her own face codes 2.2878 bits a place and the joined
+2.4223, +0.134, and at the 4,703 places the join reaches (78%) 2.4254 against 2.5970. §23 reaches it: `f` is the level's letter
+density without her context, standing under her face wherever she already spells the word, and a mixture with a component under
+the face it mixes with gives the target no more than that face (Lean `mixture_with_flat_le`). Written as her face times a ratio, a
+mixture is still a mixture.
+
+**The join (0.65).** §23's law (G-Z57) joins the two paths by their ratio raised to a located exponent:
+
+```
+p(x)    ∝ p_her(x) · r_t(x)^(λ_t),   Z_λ = Σ_x p_her(x) r_t(x)^(λ_t)          a sum over the alphabet at each place
+λ_t     = g + a ρ_t                                                     opened at λ = 0, g = a = 0
+δ(g, a) = ( log r_t(x_t) − E_p[log r_t] ) (1, ρ_t)                      the exponent's descent
+```
+
+At `λ = 0` the factor is one, so the join is her face exactly and costs nothing (Lean `flat_factor_normalizes`); `λ = 1` is the
+mixture, which the exponent reaches only as far as the level's news pays. The exponent's descent is live at its opening, where a
+sigmoid opened at a negative shift would carry a covector proportional to its own confidence and start asleep. With `r`'s `p_her`
+and `P_her(π)` held as read (`agent-inferred`, 0.6: their covectors into her faces would ask her to spell a held unit worse to
+raise the level's news), her logits take `p − q` exactly, so at a letter the level spells whole she learns nothing of it and at an
+escape she learns as before: the receiver's news, `κ = S ⊖ E`, where what the receiver already predicts cancels. The face keeps
+W137f's own comparison and its blocks in this arm, and the join's covector reaches her and `(g, a)` alone. The 18:35 UTC answer that
+the face take the joined covector only held for the mixture, whose covector summed over an epoch is the two paths' code; at
+`λ = 0` it would stop the face. The join's reach into the face is an arm of its own.
+
+**The order (0.6).** Taking out the row is taking out the prolongation `B⁻` with `b_B⁻` and the slow store's `B_bank`, which add
+`v⁻(j)` into her fine states at the sites that read epoch `j`, so that the level reaches her only through the factor. It runs as
+two arms: the join with the row still in, beside W137f continued, and then the row out from that arm's state, beside it continued.
+In the second the adjoint moves with the forward: the level's ticks and restriction take the joined covector through `x̂¹` where
+they took her comparison through the row, one change of the route. The row's net without the factor stands on record (+0.0056
+nats a place, W136k against W136p2), so an arm that took it out first would read what the records hold; with the factor in, its
+removal reads the row's net beside the unit news the factor carries, which G-Z78 named. Guesses on the join are fixed once its first
+sections are read at their owner.
+
+## 12. Owners
 
 - Lean: `HolonicsResearch/HNN/OwnCycleCells.lean`, `leaky_count_fixed`, `leaky_count_rises_below_fixed`,
-  `cooled_rate_is_mean` and `cut_at_background_is_news` (checked); §6 composes `cooled_rate_is_mean` and `flat_factor_normalizes`
+  `cooled_rate_is_mean` and `cut_at_background_is_news` (checked), and for §11 `two_path_join_normalizes`, `two_path_join_factor`,
+  `two_path_confidence_covector` and `two_path_her_share` (checked); §6 composes `cooled_rate_is_mean` and `flat_factor_normalizes`
   and adds no statement; §7 composes `cooled_rate_is_mean` and adds none.
 - Atlas: `tower.chain-becomes-a-part-held-beside-its-pieces` (objects).
-- Guesses: G-Z58 to G-Z78.
+- Guesses: G-Z58 to G-Z80.
 - The engine: the founding build is the lead's; this record changes no code.
