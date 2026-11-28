@@ -1,6 +1,6 @@
 # A unit is founded by its saving over its pool's choice, held by a leaky count, and moved at its own mean's rate
 
-[interpretation at weight 0.65, with four finite statements in Lean and the guesses G-Z58 to G-Z78 fixed before their reads;
+[interpretation at weight 0.65, with four finite statements in Lean and the guesses G-Z58 to G-Z80 fixed before their reads;
 the formal thread, November 27, on the lead's question of 22:51 UTC] Status: the description charge and the store's upkeep for
 the first step of Fable's whole-project review (units founded on the card by October's lap law), written as one composition, with
 what it predicts for the lead's build.
@@ -261,7 +261,9 @@ unit just closed, which lies inside her hearing, so its news is near zero. A
 second lap sheds the price's transient, about 0.68 of it a doubling of sections on W133s's fit, over a floor that only the row's
 news lowers. The repair is the review's steps 2 and 3: the level reads by its own face, joined to hers as a factor,
 `p ∝ p_her · p_level^w`, so that where it knows nothing past her the factor is flat and costs nothing (Lean
-`flat_factor_normalizes`), with `w` its news over its price, and the added row removed. G-Z75 reads the second lap.
+`flat_factor_normalizes`), with `w` its news over its price, and the added row removed. At the second lap the gap stood at
++0.0082 ±0.0015 (G-Z75 held): the first letters' excess fell to +0.0066 while the closed classes rose (spaces +0.0048, marks
++0.0164), the part drawn at her open places shedding and the price's flat part, alike in every class, standing.
 
 ## 10. The level's own face is a product of its rings over the units it holds, with an escape that her spelling codes (the lead's step 2, 11:20 UTC)
 
@@ -304,7 +306,25 @@ join alone (G-Z78). The lead's parity of 12:05 UTC found the law of §8 broken i
 host's regions were cut over classes holding each open place's target, and the card's training regions over a spurious class 0
 there. The forward reads went through the two streams, whose known stream holds only written classes, and stand; the held cavity
 is a host region read, so its credit to the store's arm carried the target as well. The repair reads only written classes on both
-realizations, and the arm and its control (the peaks read a place late) both run on it.
+realizations, and the arm and its control (the peaks read a place late) both run on it. The arm held the law (G-Z78, the lead's
+read of 16:40 UTC): naming the close in time cost +0.0027 ±0.0011 nats a place, +0.0130 ±0.0039 at first letters and nothing
+beyond its noise elsewhere, so the repair is the factor join, never a better-timed cut; and the repair to written classes took
+about a third of the store's forward cost (+0.0056 over the plain line against +0.0082).
+
+The premise held (G-Z76, the lead's read of 15:26 UTC): on W135c's end, a linear discriminant from the level's state after an epoch
+(64 words) over the 2,156 held units and an escape codes the next epoch's word at 6.165 bits against the escaped unigram's 6.526,
+a gain of 0.3605 ±0.0036 bits an epoch (0.459 where the successor is held), its shuffle −0.020, so the face's law enters at the
+face. On a cut read a place late, an end after `t` stands only where `x_(t+1)` does not continue the rise, so where an epoch ends
+is a function of the next epoch's first symbol and its word carries part of it; the same read on the cut named in time is the
+premise with that removed (G-Z79), and a reason to train the face from that cut.
+
+On the cut named in time (W136e, the lead's read of 15:56 UTC) the same ruler read +0.294 ±0.007 bits an epoch, with 0.563 of the
+epochs escaping against 0.378, and +0.705 where the successor is held against +0.459 (G-Z79 missed, and no hand-over): the units
+had been founded between the shifted peak's ends. **A face trains over the units its own cut founds (0.7).** Its code is
+`C¹ = s_esc (−log p(esc) + her spelling) + (1 − s_esc)(−log p(u))`, so a vocabulary founded on another cut moves the escape share
+and the yardstick with it, and a face trained there learns the escape more than the words; the founding law founds at each
+crossing from the cut that stands (§3, atlas `code.rank-one-founding`), and two premise reads compare only at a held set founded on
+each one's own cut. G-Z80 reads the units refounded between the named-in-time ends.
 
 ## 11. Owners
 
@@ -312,5 +332,5 @@ realizations, and the arm and its control (the peaks read a place late) both run
   `cooled_rate_is_mean` and `cut_at_background_is_news` (checked); §6 composes `cooled_rate_is_mean` and `flat_factor_normalizes`
   and adds no statement; §7 composes `cooled_rate_is_mean` and adds none.
 - Atlas: `tower.chain-becomes-a-part-held-beside-its-pieces` (objects).
-- Guesses: G-Z58 to G-Z78.
+- Guesses: G-Z58 to G-Z80.
 - The engine: the founding build is the lead's; this record changes no code.
