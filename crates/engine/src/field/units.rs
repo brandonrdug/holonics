@@ -161,6 +161,42 @@ impl Units {
         }
     }
 
+    /// [definition; `agent-inferred` in its realization, November 28] **The held units listed by peeling their cells**: a cell that holds
+    /// one unit on a ring names it (its word sum, checked against its square sum); the unit is taken from its cells on both rings, which
+    /// may leave another cell holding one, and so on until no cell holds one (an invertible table's listing: its sums are a quotient,
+    /// so any order of the peel takes the same units). By length then word; a unit that shares every cell with others on both rings
+    /// is left unlisted (`unlisted`, its count).
+    pub fn held_units(&self) -> (Vec<(usize, u128)>, usize) {
+        let mut out = Vec::new();
+        let mut unlisted = 0usize;
+        for k in 2..=self.longest {
+            let mut rings: Vec<Cells> = self.cells[k].clone();
+            // a worklist of the cells that hold one unit, kept as the peel empties others
+            let mut work: Vec<(usize, usize)> = (0..2).flat_map(|i| (0..self.periods[i]).map(move |a| (i, a))).filter(|&(i, a)| rings[i].count[a] == 1).collect();
+            while let Some((i, a)) = work.pop() {
+                let r = &rings[i];
+                if r.count[a] != 1 || r.squares[a] != r.words[a].wrapping_mul(r.words[a]) {
+                    continue;
+                }
+                let w = r.words[a];
+                out.push((k, w));
+                for (i2, &p) in self.periods.iter().enumerate() {
+                    let a2 = (w % p as u128) as usize;
+                    let r = &mut rings[i2];
+                    r.count[a2] = r.count[a2].saturating_sub(1);
+                    r.words[a2] = r.words[a2].wrapping_sub(w);
+                    r.squares[a2] = r.squares[a2].wrapping_sub(w.wrapping_mul(w));
+                    if r.count[a2] == 1 {
+                        work.push((i2, a2));
+                    }
+                }
+            }
+            unlisted += rings[0].count.iter().map(|&c| c as usize).sum::<usize>();
+        }
+        out.sort();
+        (out, unlisted)
+    }
+
     /// Charge a unit's cells on both rings: `units` more units there (one at a founding, none at a meeting), its evidence and saving.
     fn charge_cells(&mut self, k: usize, w: u128, units: u32, evidence: i64, saving: i64) {
         for (i, &p) in self.periods.iter().enumerate() {
@@ -508,6 +544,26 @@ mod founded_unit_tests {
         assert_eq!((held, met), (1, vec![vec![1, 2, 3]]), "a held unit met again is read held, not founded again");
         let text = u.to_text();
         assert_eq!(Units::from_lines(&mut text.lines()).unwrap(), u);
+    }
+
+    /// The held units are listed by peeling their cells, two at one cell on both rings among them.
+    #[test]
+    fn the_held_units_are_listed_by_peeling() {
+        let mut u = Units::new(8, 4).unwrap();
+        // 171 and 206 share both cells; 172 stands alone at 4 mod 7 and 2 mod 5, so the peel takes it, then needs a lone cell for the pair
+        for w in [171u128, 206, 172] {
+            u.charge_cells(3, w, 1, 0, 0);
+        }
+        u.founded[3] = 3;
+        let (held, unlisted) = u.held_units();
+        assert_eq!(unlisted, 2, "a pair sharing every cell on both rings stays unlisted: {held:?}");
+        assert_eq!(held, vec![(3, 172)]);
+        let mut v = Units::new(64, 4).unwrap();
+        for w in [171u128, 206, 172, 1000, 2000] {
+            v.charge_cells(3, w, 1, 0, 0);
+        }
+        let (held, unlisted) = v.held_units();
+        assert_eq!((held.len(), unlisted), (5, 0));
     }
 
     /// Two units at one cell on both rings are each held, and a third word there is not.

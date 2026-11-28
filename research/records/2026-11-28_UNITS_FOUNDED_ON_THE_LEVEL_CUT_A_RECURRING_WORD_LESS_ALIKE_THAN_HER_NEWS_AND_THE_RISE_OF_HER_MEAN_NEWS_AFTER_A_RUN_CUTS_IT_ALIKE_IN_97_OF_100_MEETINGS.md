@@ -399,3 +399,27 @@ G-Z79 missed (+0.294, at least 0.3 and within 0.06 of +0.3605), and G-Z80 missed
 +0.326, at least 0.36). The cut named in time holds epochs of 3.29 places, more distinct spellings than one crossing from 2,000 rows
 founds, so fresh rows escape more; a vocabulary grows crossing by crossing under the band's upkeep. Step 2's premise stands on every
 cut: about a third of a bit an epoch, half a bit and more where the successor is held.
+
+## 17. Step 2's face: its law, and the build that carries it
+
+The formal thread's laws of 10:58 and 17:13 UTC, with the lead's realization (`agent-inferred` in its grains and layout):
+
+- **Lanes on the rings.** After epoch `j`, the level's read after its ticks `x̂¹_j` (its 64 words on `2^(−16)`) reads a lane per ring,
+  `L_i = W_i x̂¹_j + b_i` over the residues of `p_i` (4,093 and 4,091). The held units are listed by peeling the marks' cells
+  (`Units::held_units`); a unit's logit is `L₀(w mod p₀) + L₁(w mod p₁)`, and the joint is their softmax over the held units.
+- **The escape is a lane of the state.** `p_esc = σ(w_esc · x̂¹_j + b_esc)`. An epoch whose successor is no held unit codes
+  `−log p_esc` and her spelling; a held successor codes `−log (1 − p_esc) − log p(u)`.
+- **The comparison.** At each closed epoch whose successor is closed in the same region, the target is the successor's word through
+  the marks. Each ring's lane descends `q_i − π_i(p)` (`π_i` the joint's marginal on ring `i`; nothing where the target escapes), the
+  escape's lane `1[esc] − p_esc`. The covector stops at the face's own blocks (`W_i`, `b_i`, `w_esc`, `b_esc`): `x̂¹_j` is read as it
+  stands, the premise's reading. The face's reach into the level's ticks and restriction is a second arm from its state, and her fine
+  loci take the level's comparison only through step 3's join.
+- **Its opening.** `W_i` at zero; `b₀ + b₁` at each held unit's leaky count's logarithm (half each where a unit is alone in its cells);
+  `b_esc` at the escape's logit of the founding crossing. The face then opens at the escaped unigram and a lap reads its news.
+- **Its pass** (the review's step 2): its code in nats a unit beats the count of single units, and a second level beats its shuffle.
+
+The build: the blocks enter the level's glue after its slow store (`W₀`, `W₁` on the material's grain, `b₀`, `b₁`, `b_esc` on the
+faces', `w_esc` on the material's), so the one deposit law steps them from their own families; a state tool opens them; the host's
+level forward and reverse form the lanes, the joint, the code and the covector into the glue's; the card's level forms the same into
+its glue covector, with its parity against the host; then gate 1 and gate 3 (a line with no face runs as before), and a lap from
+W136eq's end beside W136e.
