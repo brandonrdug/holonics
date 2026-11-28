@@ -357,8 +357,8 @@ Her forward code on the hundred held cut rows (19,200 places past the ruler's cu
 |---|---|---|---|---|---|---|
 | W136p2, the plain line's second lap (W135p's end) | `e5rc` | 1.0823 | | 2.503 | 0.766 | 0.343 |
 | W136c, the store's second lap, its peaks a place late (W135c's end) | `e5rc` | 1.0905 | +0.0082 (±0.0015) | +0.0066 | +0.0079 | +0.0048 |
-| W136k, the same with the cut over written classes (W135c's end) | `e5rg` | 1.0879 | +0.0056 | | | |
-| W136e, the same with the ends named in time (W135c's end) | `e5rf` | 1.0906 | +0.0083 | | | |
+| W136k, the same with the cut over written classes (W135c's end) | `e5rg` | 1.0879 | +0.0056 | +0.0051 | +0.0049 | +0.0005 |
+| W136e, the same with the ends named in time (W135c's end) | `e5rf` | 1.0906 | +0.0083 | +0.0181 | +0.0065 | -0.0015 |
 
 W136e against W136k, the two differing by the cut alone: +0.0027 (±0.0011) over all, first letters +0.0130 (±0.0039), inside a word
 +0.0016 (±0.0011), spaces −0.0020 (±0.0019), marks +0.0066 (±0.0070), digits −0.0019 (±0.0055). The held cavity of W136c against
