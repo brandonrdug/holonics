@@ -261,7 +261,9 @@ unit just closed, which lies inside her hearing, so its news is near zero. A
 second lap sheds the price's transient, about 0.68 of it a doubling of sections on W133s's fit, over a floor that only the row's
 news lowers. The repair is the review's steps 2 and 3: the level reads by its own face, joined to hers as a factor,
 `p ∝ p_her · p_level^w`, so that where it knows nothing past her the factor is flat and costs nothing (Lean
-`flat_factor_normalizes`), with `w` its news over its price, and the added row removed. G-Z75 reads the second lap.
+`flat_factor_normalizes`), with `w` its news over its price, and the added row removed. At the second lap the gap stood at
++0.0082 ±0.0015 (G-Z75 held): the first letters' excess fell to +0.0066 while the closed classes rose (spaces +0.0048, marks
++0.0164), the part drawn at her open places shedding and the price's flat part, alike in every class, standing.
 
 ## 10. The level's own face is a product of its rings over the units it holds, with an escape that her spelling codes (the lead's step 2, 11:20 UTC)
 
