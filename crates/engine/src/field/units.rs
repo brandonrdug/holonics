@@ -198,7 +198,7 @@ impl Units {
     }
 
     /// Charge a unit's cells on both rings: `units` more units there (one at a founding, none at a meeting), its evidence and saving.
-    fn charge_cells(&mut self, k: usize, w: u128, units: u32, evidence: i64, saving: i64) {
+    pub(crate) fn charge_cells(&mut self, k: usize, w: u128, units: u32, evidence: i64, saving: i64) {
         for (i, &p) in self.periods.iter().enumerate() {
             let a = (w % p as u128) as usize;
             let r = &mut self.cells[k][i];

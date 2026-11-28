@@ -1461,6 +1461,13 @@ impl<'c> Resident<'c> {
             if let (Some(cg), Some(gg)) = (tr.cg.as_ref(), tr.gg.as_ref()) {
                 g.extend(self.timed(Kind::Copy, || card.fetch_range(cg, 0, s.coarse.theta.len())).map_err(device)?);
                 g.extend(self.timed(Kind::Copy, || card.fetch_range(gg, 0, s.glue.len())).map_err(device)?);
+                // [the lead, November 28] The level's face's covector, formed on the host beside the card, into its own blocks of the glue.
+                if let Some(fg) = tr.face_g.as_ref() {
+                    let at = g.len() - s.glue.len();
+                    for (slot, &v) in g[at..].iter_mut().zip(fg) {
+                        *slot += v;
+                    }
+                }
             }
         }
         // [definition; agent-inferred, November 14, G180] Where the field reads twice, the run's covector is both reads' over every batch, released
@@ -2077,6 +2084,8 @@ impl<'c> Resident<'c> {
             if let (Some(tr), Some(tb)) = (tower.as_deref_mut(), tb) {
                 if k == tr.split {
                     self.tower_forward(field, words, tr, tb, regions.len(), stored, returning, kept)?;
+                    // [the lead, November 28] The level's face, on the host beside the card, on the read the forward formed.
+                    self.unit_face_host(field, tr, tb)?;
                 }
             }
             self.tick.set(Some(k as u32));

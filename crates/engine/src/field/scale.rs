@@ -85,6 +85,14 @@ pub struct Scale {
     /// her epochs cut a word met again alike in 0.559 of its meetings, as her news moves the landmarks (the record of the class hairs §24);
     /// the store's peaks cut it alike in 0.948 (the record of November 28 §8).
     pub units: Option<super::units::Units>,
+    /// [definition; the review of November 27, its build step 2; the formal thread's laws of November 28 10:58 and 17:13 UTC] **The level's
+    /// face over the next unit** ([`super::unit_face`]): where set, the rings' periods its lanes stand on (the unit store's), its blocks
+    /// laid last in the glue, after the slow store. After each closed epoch of a one-sided stream the level's read after its ticks codes
+    /// the next epoch's unit through the held units' joint and an escape of its own; its covector enters its own blocks alone. Written as
+    /// the word `face` and its two periods before `bank` on the level's line, only where set. Why: the level's state after an epoch codes
+    /// the next unit 0.29 to 0.36 bits an epoch under the escaped unigram through a linear read (the record of November 28 §14, §16), and
+    /// a level with no face of its own has no news at its own grain.
+    pub face: Option<[usize; 2]>,
     /// [definition; the lead, November 24, the record of the evening of November 23 §7; the formal thread's reading of the join,
     /// `agent-inferred`] **The level's own lane**: where set, the fine field's last face lane is the level's. The prolongation writes it
     /// alone (`B⁻`'s and `b_B⁻`'s rows of every other coordinate are held at zero) and nothing else writes it (the encodings' and the strand
@@ -110,7 +118,7 @@ impl Scale {
     /// ([`Constitution::scale_forward_before`]). `None` where the glue is the law's alone.
     pub fn before_offsets(&self, fine_width: usize) -> Option<(usize, usize, usize)> {
         let (_, _, b, bb, len) = self.glue_offsets(fine_width);
-        (self.glue.len() == len + (len - b) + self.bank_len(fine_width)).then_some((len, len + (bb - b), len + (len - b)))
+        (self.glue.len() == len + (len - b) + self.bank_len(fine_width) + self.face_len()).then_some((len, len + (bb - b), len + (len - b)))
     }
 
     /// The slow store's offsets laid after the one-sided block whatever the glue's length (for the founding that lays them).
@@ -119,6 +127,17 @@ impl Scale {
         let end = len + (len - b);
         let fades = end + self.harmonics * fine_width * 2 * self.bank.len() * self.coarse.declaration.width;
         (end, fades, fades + self.bank.len())
+    }
+
+    /// The length of the face's blocks in the glue ([`Scale::face`]), none where the level has no face.
+    pub fn face_len(&self) -> usize {
+        self.face.map_or(0, |p| super::unit_face::face_len(p, self.coarse.declaration.width))
+    }
+
+    /// The face's blocks' offsets in the glue ([`Scale::face`]): laid last, after the slow store.
+    pub fn face_offsets(&self) -> Option<super::unit_face::FaceOffsets> {
+        let p = self.face?;
+        Some(super::unit_face::FaceOffsets::at(self.glue.len() - self.face_len(), p, self.coarse.declaration.width))
     }
 
     /// The length of the slow store's block in the glue ([`Scale::bank`]): `B_bank` and the rings' fades, none where the level holds no bank.
@@ -542,9 +561,18 @@ pub(crate) struct ScalePass {
     bank_rot: Vec<i64>,
     bank_read: Vec<i32>,
     bank_scale: Vec<i128>,
+    /// The level's face ([`Scale::face`]): each compared epoch, its successor's held index (`None` where it escapes) and its code on
+    /// `2^(−20)` bits, over the held units it was normalized over.
+    face: Vec<(usize, Option<usize>, i64)>,
+    face_units: Option<std::sync::Arc<super::unit_face::FaceUnits>>,
 }
 
 impl ScalePass {
+    /// The level's face's reading ([`Scale::face`]): each compared epoch, its successor's held index and its code on `2^(−20)` bits.
+    pub(crate) fn face_codes(&self) -> &[(usize, Option<usize>, i64)] {
+        &self.face
+    }
+
     /// The level's receipt's code ([`Scale::receipt`]): the summed code of the written symbols at the prolonged rows' faces, on the
     /// codes' grain, and the count of places it compared (a reading: the tests read it against the covector).
     #[cfg(test)]
@@ -715,6 +743,9 @@ impl Constitution {
             if let Some((bk, bf, end)) = s.bank_offsets(d0) {
                 out.extend([(at + bk, bf - bk, MATERIAL_BITS), (at + bf, end - bf, MATERIAL_BITS)]);
             }
+            if let (Some(off), Some(p)) = (s.face_offsets(), s.face) {
+                out.extend(off.families(p, d1, at));
+            }
         }
         out
     }
@@ -743,6 +774,9 @@ impl Constitution {
             }
             if s.bank_offsets(self.declaration.width).is_some() {
                 out.extend([2 * s.bank.len() as u64 * d1, 1]);
+            }
+            if s.face.is_some() {
+                out.extend([d1, d1, 1, 1, d1, 1]);
             }
         }
         out
@@ -836,7 +870,7 @@ impl Constitution {
             *v = fit32((k * ((three << MATERIAL_BITS) / pd) as i128) >> 31, "a founded value outgrew its 32-bit carrier")?;
         }
         let mut out = self.clone();
-        out.scale = Some(Box::new(Scale { units: None, harmonics, split, coarse, glue, receipt: false, inside: false, strand: false, bank: Vec::new(), lane: false }));
+        out.scale = Some(Box::new(Scale { units: None, face: None, harmonics, split, coarse, glue, receipt: false, inside: false, strand: false, bank: Vec::new(), lane: false }));
         Ok((out, at))
     }
 
@@ -1122,6 +1156,15 @@ impl Constitution {
         for xj in x1.chunks_exact(d1) {
             lane_chart(xj, s.coarse.declaration.lanes, &mut out.coarse_read, &mut out.coarse_scale)?;
         }
+        // [`Scale::face`] After each closed epoch of the known stream, the level's read codes the next epoch's unit.
+        if let (Some(off), Some(u)) = (s.face_offsets(), s.units.as_ref()) {
+            let fu = std::sync::Arc::new(super::unit_face::FaceUnits::of(u));
+            for (j, target) in super::unit_face::compared_epochs(&cut.anchors, &targets[..n.min(targets.len())], self.declaration.alphabet, &fu) {
+                let code = super::unit_face::face_read(self, g, &off, d1, &out.coarse_read[j * d1..(j + 1) * d1], &fu, target, None)?;
+                out.face.push((j, target, code));
+            }
+            out.face_units = Some(fu);
+        }
         // The prolongation of the epoch before, through `B⁻` (and the slow store's `B_bank`, [`Scale::bank`]).
         let reach_b = reach(&g[b2..bb2]);
         let reach_k = s.bank_offsets(d0).map_or(0, |(bk, bf, _)| reach(&g[bk..bf]));
@@ -1188,6 +1231,15 @@ impl Constitution {
     pub(crate) fn scale_return_before(&self, s: &Scale, pass: &ScalePass, dx: &mut [i64], g: &mut [i128]) -> Result<()> {
         let d0 = self.declaration.width;
         let n = pass.cut.epoch.len();
+        // [`Scale::face`] The face's covector, into its own blocks of the glue alone: the level's read is read as it stands.
+        if let (Some(off), Some(fu)) = (s.face_offsets(), pass.face_units.as_ref()) {
+            let d1 = s.coarse.declaration.width;
+            let at = self.theta.len() + s.coarse.theta.len();
+            let gg = &mut g[at..];
+            for &(j, target, _) in &pass.face {
+                super::unit_face::face_read(self, &s.glue, &off, d1, &pass.coarse_read[j * d1..(j + 1) * d1], fu, target, Some(&mut *gg))?;
+            }
+        }
         // The prolongation: `δv⁻_k(j) = release(Σ_(t reads j) h_k(φ_t) δx_t, 30)` over the known sites and the open places that read
         // epoch `j`, then `δb_B⁻ += Σ_j δv⁻(j)`, `δB⁻ += δv⁻(j) r̂¹_jᵀ` and `δr̂¹_j = B⁻ᵀ δv⁻(j)`.
         // [the level's receipt] Each compared row's covector through the opening's reader, held (the reader takes none): `δy⁰ =

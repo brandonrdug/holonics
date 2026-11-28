@@ -1599,6 +1599,18 @@ impl Constitution {
         Ok(Some((anchors, codes)))
     }
 
+    /// [measurement; the review's step 2, the lead, November 28] **A strand's face codes, for a reading on the host**: each compared epoch
+    /// of the known stream, its successor's held index (`None` where it escapes) and its code at the level's face on `2^(−20)` bits
+    /// ([`crate::field::Scale::face`]), from one pass. `None` on a field whose level has no face. A reading: the state is the same with it.
+    #[allow(clippy::type_complexity)]
+    pub fn strand_face_codes(&self, classes: &[usize], past: bool) -> Result<Option<Vec<(usize, Option<usize>, i64)>>> {
+        if self.scale.as_deref().is_none_or(|s| s.face.is_none()) {
+            return Ok(None);
+        }
+        let pass = self.strand_pass(classes, false, past)?;
+        Ok(pass.tower.as_ref().map(|t| t.face_codes().to_vec()))
+    }
+
     pub fn strand_cut_read(&self, classes: &[usize], past: bool) -> Result<Option<(Vec<usize>, Vec<Option<usize>>, Vec<(u128, u128)>)>> {
         let Some(split) = self.scale.as_deref().map(|s| s.split) else { return Ok(None) };
         let pass = self.strand_pass(classes, true, past)?;

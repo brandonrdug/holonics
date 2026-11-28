@@ -399,7 +399,7 @@ impl Constitution {
             debug_assert_eq!((len0, gfrom.len()), (bb0 + h * dw, total1));
             debug_assert_eq!(ng, from.len());
             from.extend(gfrom);
-            out.scale = Some(Box::new(Scale { units: sc.units.clone(), harmonics: h, split: sc.split, coarse: sc.coarse.clone(), glue, receipt: sc.receipt, inside: sc.inside, strand: sc.strand, bank: sc.bank.clone(), lane: sc.lane }));
+            out.scale = Some(Box::new(Scale { units: sc.units.clone(), face: sc.face, harmonics: h, split: sc.split, coarse: sc.coarse.clone(), glue, receipt: sc.receipt, inside: sc.inside, strand: sc.strand, bank: sc.bank.clone(), lane: sc.lane }));
         }
         Ok((out, from))
     }
@@ -946,6 +946,48 @@ impl Constitution {
         for v in &mut sc.glue[bf..end] {
             *v = ell;
         }
+        out.scale = Some(Box::new(sc));
+        let mut from: Vec<Option<usize>> = (0..total).map(Some).collect();
+        from.resize(out.material_len(), None);
+        Ok((out, from))
+    }
+
+    /// [definition; the review's step 2, the formal thread's law of November 28 17:13 UTC] **The level's face opened** ([`Scale::face`]):
+    /// its blocks laid last in the glue on the unit store's rings, `W_i` and `w_esc` at zero, each ring's bias at half the logarithm of
+    /// the leaky count its residue holds (`b₀ + b₁ = log₂ n_u` where a unit stands alone in its cells), and `b_esc` at the escape's
+    /// logit of the founding crossing, `log₂ (epochs − held)/held`, so the face opens at the escaped unigram and a lap reads its news.
+    /// Every other entry is kept. Also the map over the whole material from each new entry to the old one it copies. Refused without a
+    /// one-sided block or a unit store, or where the level has a face.
+    pub fn with_face(&self, held: u64, epochs: u64) -> Result<(Self, Vec<Option<usize>>)> {
+        let Some(s) = self.scale.as_deref() else { return refuse("a face on a field with no level") };
+        let Some(u) = s.units.as_ref() else { return refuse("a face on a level with no unit store") };
+        if s.face.is_some() || s.before_offsets(self.declaration.width).is_none() || held == 0 || epochs <= held {
+            return refuse("a face on a level that has one or no one-sided block, or a crossing with no held or no escaped epoch");
+        }
+        // log₂ of a positive count on 2^(−digits)
+        let log2 = |v: u128, digits: u32| -> i128 {
+            let w = 128 - v.leading_zeros();
+            let p = if w <= UNIT_BITS { v << (UNIT_BITS - w) } else { v >> (w - UNIT_BITS) };
+            crate::ratio::log2_face(p, digits) + ((w as i128) << digits)
+        };
+        let total = self.material_len();
+        let mut out = self.clone();
+        let mut sc = s.clone();
+        let d1 = sc.coarse.declaration.width;
+        sc.face = Some(u.periods);
+        let base = sc.glue.len();
+        sc.glue.resize(base + crate::field::unit_face::face_len(u.periods, d1), 0);
+        let off = crate::field::unit_face::FaceOffsets::at(base, u.periods, d1);
+        for i in 0..2 {
+            for r in 0..u.periods[i] {
+                // the leaky count at the residue, over every length, on 2^(−20) meetings
+                let e: i128 = (2..=u.longest).map(|k| u.cells[k][i].evidence[r] as i128).sum();
+                if e > 0 {
+                    sc.glue[off.b[i] + r] = fit32((log2(e as u128, FACE_BITS) - ((READ_BITS as i128) << FACE_BITS)) / 2, "a face's opening bias")?;
+                }
+            }
+        }
+        sc.glue[off.be] = fit32(log2((epochs - held) as u128, FACE_BITS) - log2(held as u128, FACE_BITS), "a face's opening escape")?;
         out.scale = Some(Box::new(sc));
         let mut from: Vec<Option<usize>> = (0..total).map(Some).collect();
         from.resize(out.material_len(), None);
@@ -1853,6 +1895,33 @@ impl Learner {
                 spread.extend([0, 0]);
                 if spread.len() != field.families_all().len() {
                     return refuse("a lattice whose families do not meet the banked level's");
+                }
+                Some(Lattice { spread, rest: mapped(&l.rest) })
+            }
+            None => None,
+        };
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+    }
+
+    /// [definition; the review's step 2] **The learner whose level has its face** ([`Constitution::with_face`]), every other line of the
+    /// state kept as [`Learner::with_bank`] keeps them. Refused while a step is held.
+    pub fn with_face(&self, held: u64, epochs: u64) -> Result<Self> {
+        if self.held.is_some() {
+            return refuse("a learner opens its level's face after its held step is read");
+        }
+        let (field, from_map) = self.field.with_face(held, epochs)?;
+        let mapped = |v: &[i32]| -> Vec<i32> { from_map.iter().map(|o| o.map_or(0, |i| v[i])).collect() };
+        let first = from_map.iter().map(|o| o.map_or(0, |i| self.first[i])).collect();
+        let second = from_map.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();
+        let own_rates = self.own_rates.as_ref().map(|own| from_map.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect());
+        let remainder = self.remainder.as_ref().map(|r| from_map.iter().map(|o| o.map_or(0, |i| r[i])).collect());
+        let carried = self.carried.as_ref().map(|(a, b)| (mapped(a), mapped(b)));
+        let lattice = match &self.lattice {
+            Some(l) => {
+                let mut spread = l.spread.clone();
+                spread.extend([0; 6]);
+                if spread.len() != field.families_all().len() {
+                    return refuse("a lattice whose families do not meet the faced level's");
                 }
                 Some(Lattice { spread, rest: mapped(&l.rest) })
             }
