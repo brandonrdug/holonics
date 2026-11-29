@@ -729,3 +729,14 @@ G-Z88 (0.9). With the row out, W140k (the bank read by the level's face) and W14
   bit for bit at every saved mean on the 100 held cut rows: nothing of the bank arm reaches her.
 G-Z89 (0.55). At W140b's lap mean the gap to W140t on the same rows stands 0.030 to 0.044 nats a place: her lean's fast part is
   spent and the rest is relearned by a slower mode.
+
+Scored 2026-11-29T12:54Z on the lead's read of 12:53 UTC: G-Z88 held (the state lines before the level equal between W140k and
+W140b at sections 1,000, 2,000 and 3,000, so her forward code equal bit for bit). G-Z87 missed on both clauses: on the 16 long held
+rows far units' share under her reads 0.223 against new units' 0.324 (far over new 0.69, W140b 0.75; at least 1.0 guessed), and the
+news at far units 0.225 against 0.228 (a rise of at least 0.1 guessed); the bank lowered the face 0.05 bits a held unit, on new units.
+
+Fixed 2026-11-29T13:04Z (date -u 13:04:59), before any build or read of it.
+G-Z90. On an arm whose level face reads each unit's own leaky count on the passage's clock at the derived octaves,
+  b_u = log(n_u + Σ_o κ_o c_(u,o)), κ_o founded at zero, beside its control from the same state, at its first lap mean on the 16 long
+  held rows: (0.6) far units' share under her stands at least at new units'; (0.55) the news at far units rises by at least 0.1
+  bits a unit.
