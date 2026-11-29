@@ -717,3 +717,15 @@ G-Z87. On an arm after (b) whose level face also reads the slow store's bank, it
 Noted 2026-11-29T05:03Z, on the lead's build of 05:03 UTC: G-Z87's octaves were read from a held unit's length (8.6 places) where
 the level's clock spans 3.86 places and 1.64 sections an epoch; the arm is built with octaves 2 to 2,048 sections derived from that
 clock (Scale::face_bank, e5s9, W140k beside W140b). The scored clauses stand as fixed.
+
+Scored 2026-11-29T08:33Z on the lead's read of 08:31 UTC: G-Z86 held on both clauses, G-Z85's second clause missed and its third
+held. W139b (row out) against W139t (W138t continued), e5s8, lap means on the 100 held cut rows: her forward code 1.1483 against
+1.1035, gap +0.0448 ±0.0024 (0.005 to 0.05 guessed); the gap at the means of sections 2,000 and 3,000 went 0.0527 to 0.0448
+(shrinking guessed); her code under (b) stands over the control's (at or under guessed); the face's held-unit code 7.450 against
+7.491 (within 0.3 guessed).
+
+Fixed 2026-11-29T08:33Z (date -u 08:33:21), before any read of W140k, W140b or W140t.
+G-Z88 (0.9). With the row out, W140k (the bank read by the level's face) and W140b (W139b continued) read her forward code equal
+  bit for bit at every saved mean on the 100 held cut rows: nothing of the bank arm reaches her.
+G-Z89 (0.55). At W140b's lap mean the gap to W140t on the same rows stands 0.030 to 0.044 nats a place: her lean's fast part is
+  spent and the rest is relearned by a slower mode.
