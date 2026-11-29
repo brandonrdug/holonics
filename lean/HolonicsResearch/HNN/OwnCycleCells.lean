@@ -86,6 +86,13 @@ finite statements those rows do not.
     units' letter density stands under her face it gives the target no more than her face (`mixture_with_flat_le`), and it opened at
     +0.134 bits a place over her own code. The join takes the factor under a located exponent, `p_her r^λ`, which at `λ = 0` is
     flat (`flat_factor_normalizes`) and at `λ = 1` is this mixture.
+16. **A unit's bias is its count at every fade** (`count_bias_slope`, `count_bias_ge`). The face's bias for a unit is the log of
+    its leaky count `n`; the same count kept at the passage's own fades, `c`, weighed by a located `κ ≥ 0`, gives
+    `log (n + κ c)`, which at `κ = 0` is the unigram, never stands under it, and descends in `κ` along `c / (n + κ c)`: a unit
+    met in the passage gains where its own count is large against the slow count, and a unit never met keeps its unigram.
+    A logit chart fixes a bias only up to a shift `s`, so the slow count `e^b` is known only up to the factor `e^s`; the count
+    term keeps its meaning under the shift only when its weight is carried in the same unit, `κ e^s` (`count_bias_shift`): the
+    weight is a ratio of the passage's unit to the slow count's, held as that ratio.
 -/
 
 namespace Holonics.HNN.OwnCycleCells
@@ -334,5 +341,26 @@ theorem two_path_her_share (p f α : ℝ) (hP : (1 - α) * p + α * f ≠ 0) :
     (1 - α) * p / ((1 - α) * p + α * f) = 1 - α * f / ((1 - α) * p + α * f) := by
   field_simp
   ring
+
+/-- A unit's bias read at a located weight `κ` of its passage count `c` beside its slow count `n` descends in `κ` along
+`c / (n + κ c)`. -/
+theorem count_bias_slope (n c κ : ℝ) (h : 0 < n + κ * c) :
+    HasDerivAt (fun k => Real.log (n + k * c)) (c / (n + κ * c)) κ := by
+  have h1 : HasDerivAt (fun k => n + k * c) c κ := by
+    simpa using ((hasDerivAt_id κ).mul_const c).const_add n
+  simpa using h1.log (ne_of_gt h)
+
+/-- A unit's bias with its passage count never stands under its unigram. -/
+theorem count_bias_ge (n c κ : ℝ) (hn : 0 < n) (hκ : 0 ≤ κ) (hc : 0 ≤ c) :
+    Real.log n ≤ Real.log (n + κ * c) :=
+  Real.log_le_log hn (le_add_of_nonneg_right (mul_nonneg hκ hc))
+
+/-- A shift `s` of a logit chart moves the bias with the passage count by `s` alone exactly when the count's weight is carried in
+the shifted unit, `κ e^s`: the weight is a ratio of units. -/
+theorem count_bias_shift (b s κ c : ℝ) (h : 0 < Real.exp b + κ * c) :
+    Real.log (Real.exp (b + s) + κ * Real.exp s * c) = s + Real.log (Real.exp b + κ * c) := by
+  have e : Real.exp (b + s) + κ * Real.exp s * c = Real.exp s * (Real.exp b + κ * c) := by
+    rw [Real.exp_add]; ring
+  rw [e, Real.log_mul (Real.exp_pos s).ne' h.ne', Real.log_exp]
 
 end Holonics.HNN.OwnCycleCells

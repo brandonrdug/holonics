@@ -457,12 +457,193 @@ own precision by its own spread). A uniform fall `Δf` of the face's code raises
 learn to copy lowers its code most where she is already cheap, which also keeps `Δn/Δf` small, so G-Z82's ratio clause no longer
 parts naming from copying. G-Z81 to G-Z83 (fixed 20:59 UTC) and G-Z84 (21:03 UTC) score the readings.
 
+**The level learns what she holds when its own comparison reaches its ticks, and the shared restriction charges her (0.65; the
+lead's read of W138t, November 29, 00:30 UTC).** Step (a) carried the face's covector through the level's lane chart's adjoint, its
+ticks in reverse and the restriction's `A` and `b_A`, as a stream that stops there, with the row in (e5s5, card and host equal at
+every entry; 3,000 sections in 5,007 s). At its lap mean on the 100 held cut rows the face reads 4.224 bits an epoch against
+W137f's end's 4.879, held successors 7.801 against 9.007 and escapes 0.862 against 1.029; with the states deranged within each row
+it reads 5.654, so the state carries 1.43 bits an epoch of the next unit against 0.41. Against her spelling, by met in the row, new
+and all: the share under her 0.112, 0.195 and 0.164 (W137f 0.056, 0.118, 0.095), the news a unit 0.105, 0.237 and 0.188 (0.060,
+0.173, 0.131). On the 2,877 epochs whose successor and position match, `Δf = 1.247` bits a unit and `Δn = 0.054`, so
+`Δn/Δf = 0.043` (met 0.036, new 0.047), under the uniform shift's `s_under = 0.095`: the fall stood at units where the face was far
+dearer than her, which it does not carry under her, so the level learned what her state holds and its news past her grew by a
+twentieth of its fall. Her own code rose from 1.7575 to 1.7701 bits a place (0.0087 nats): `A` and `b_A` now take two comparisons,
+and the row hands her a state drawn toward the units, which is the added row's price `½Var_p(δ)` raised where her face is open
+(`agent-inferred`, 0.6). The two terms of her spelling read here as before: the share under at a met unit doubled and at a new unit
+rose by two thirds, and the news at a new unit still stands at 2.3 times a met unit's. The join's bound rises to about
+`0.188 × 0.146 ≈ 0.027` bits a place. G-Z82 is scored against W138f (W137f continued, the face's own blocks alone); G-Z85 (00:36
+UTC) scores the row's price by class and step (b). By class (the lead's read of 00:45 UTC, her forward code over the 19,200 places past the cut
+at 256) her rise is +0.0062 ±0.0019 nats a place: first letters +0.0200 over 2,742 places, inside a word +0.0024 over 11,138, spaces
++0.0083 over 3,036. A place pays 8.3 times more at a first letter than inside a word, which places the price where her face is
+open; the first letters carry 0.46 of the rise, so G-Z85's first clause, at least half, missed narrowly by the count of places
+inside words.
+
+**Against its control the price is broad, and it is the shared restriction's (0.65; the lead's read of 02:22 UTC).** W138f, W137f
+continued with the face's own blocks alone (3,000 sections in 4,343 s), is (a)'s control. Its face reads 4.796 bits an epoch, held
+successors 8.775 and shuffled 5.389 (the state carries 0.59 bits an epoch, against W138t's 1.43); its share under her is 0.066,
+0.124 and 0.102 by met, new and all, and its news 0.074, 0.168 and 0.133 a unit. Paired on 5,184 epochs, W138t against W138f reads
+`Δf = 0.961` bits a unit, `Δn = 0.054` and `Δn/Δf = 0.056` (met 0.036, new 0.066): G-Z82 held on both clauses. Her forward code on
+W138f reads 1.0877 nats a place, so the control fell 0.0054 from W137f's end, and W138t stands +0.0116 ±0.0013 over it: first
+letters +0.0191, inside a word +0.0075, spaces +0.0121, marks +0.0208, digits +0.0140. Read against its control, then, the price
+is not where her face is open alone: a first letter pays 2.5 times an inside place (not the 8.3 read against W137f's end, which
+carried the control's own fall), and the first letters carry 0.24 of it. The price has two parts (`agent-inferred`, 0.6): a broad
+part, about 0.0075 nats a place at every class, the help the row gave her lost when `A` and `b_A` turn toward the units; and an open
+part, about 0.012 more at a first letter, the added row's `½Var_p(δ)`. Both stand on the one material that takes two comparisons.
+With the row out her covector no longer reaches `A` and `b_A`, which then take the face's comparison alone, so step (b) removes both
+parts at once, and the level reaches her only through the join's factor. Her writes read the same order (the lead's long panel,
+05:03 UTC): 215 of 279 words in the lexicon on W138f (77%), 191 of 261 on W138t (73%) and 68% on W137f's end, so the control's lap
+raised them and the shared restriction's price took part of that back.
+
+**The exponent rose and bought nothing, as the news bounds it, and she complements the level she is joined with (0.65; the lead's
+read of W138j, 04:20 UTC).** W138j trained the join's exponent from W137f's end beside W138f (3,000 sections in 7,068 s, the join's
+host part about 2.4 s a section). At its lap mean on the 100 held cut rows (44,800 places, 0.735 of them reached) the slopes read
+`g = 0.177` and `a = −0.0062`, and 0.182 and −0.0065 at its end. The joined code stands +0.0000 ±0.0004 nats a place against
+W138f's own (by register +0.0007, −0.0005, −0.0002, +0.0004, −0.0003), 0.0007 under her own code on the same state, and the face
+reads as the control's (4.794 bits an epoch against 4.796). G-Z83 held: about 0.001 bits a place under her own, against a ceiling
+of 0.01 and a bound of about 0.019 at W137f's news. Her own code on W138j stands 0.0007 over W138f's: her logits take the joined
+face's `p − q`, so she leaves to the factor what it carries, and the gain the join makes over her own code is the share she has
+handed it, with nothing left over against the control. This is the product's own law, each factor descending the joined comparison
+and so fitting the other's complement (`agent-inferred`, 0.65), and it means that her code read alone is no measure of a joined
+line: the joined code against the unjoined control is. The negative `a` reads the copy law from the other side: where the level's
+held units cover a prefix (`ρ` large) she is copying and her letters are sharper than the level's ratio, so the exponent leans away
+there; `λ = g + aρ` has no term that tells a new unit from a copy, and at the level's present news it opens a ratio that she then
+absorbs. Two things decide whether the join can buy more: the level's news, which inside her skins is a new unit named from its
+vocabulary and stood at 0.13 to 0.19 bits a unit, and a term that places `λ` at new units, her face's spread (21:03 UTC above).
+The read that decides whether the level holds anything she lacks is G-Z84's, on passages longer than her skins.
+
+**A level reaches past her skins only by a ring whose period passes them, and this line's level has none (0.7; the lead's read of
+G-Z84, 04:51 UTC).** On the 16 long held rows (3,702 places each, 15,514 compared epochs, 9,465 held successors) at W138t's end, a
+held successor is far when its row last had that unit as a successor more than 1,040 places earlier, near within that, new
+otherwise. New: 3,363 units, share under her 0.271, face 9.36 bits, her spelling 7.31, news 0.294 a unit. Near: 5,358, 0.236, 5.91,
+4.41, 0.196. Far: 744, 0.216, 7.89, 5.80, 0.186. Far over new reads 0.80 against at least 1.2 guessed, and 0.80 again with a skin of
+512 (1,593 far units): G-Z84 missed. On the long rows her own code is 2.025 bits a place and the face codes 24.7% of held units
+under her (16.4% on the cut rows), news 0.230 a unit: the level's news is naming, larger where her prior is wider. Its ticks carry
+one or two epochs (W133s's read of November 26), and W137f's line carries no slow store, so the miss measures the missing part. A
+ring faded at one e-fold a turn holds about its period `P` on its own clock, so it reaches about `P·ℓ` places with `ℓ` the places
+a tick of that clock spans; a level hands down what lies past her skin `S` only from rings with `P·ℓ > S`. The bank built on
+November 26 (`Scale::bank`) holds octaves 2 to 64, inside her skins on any reading of `ℓ`; its count of six was read at ages of at
+most 16 epochs, where periods 128 and 256 sit far inside their own reach and could show only a lift from 0.032 to 0.043 (G-Z22). A
+ring's worth is read only at ages near its own reach, on passages longer than it; the bank's octaves are then derived, from the first
+past `S/ℓ` to the last inside the passage's own length on that clock, never picked (`agent-inferred`). The formal pass of 04:52 UTC
+took `ℓ` as 8.6 places, which is a held unit's length, and gave `P ≥ 128` up to 512; the lead derived it from the level's own clock
+on W136eq's 78,147 epochs of the premise rows, 1.64 sections and 3.86 places an epoch, so a period counted in sections reaches about
+`2.35 P` places, past 1,040 places at `P ≥ 442` (the octave 512) and across a 3,702-place row at about 1,575 (the octave 2,048):
+octaves 2 to 2,048, eleven rings, built as `Scale::face_bank` (e5s9). Reach is worth at most what a far unit costs her over a copy,
+about `744 × (5.80 − 3) / 59,232 ≈ 0.035` bits a place on these rows, beside naming's 0.027 on the cut rows. With the row out the
+bank's read enters the level's face, `x̂_face = x̂¹ + release(B_face r̂(bank), 24)` with `B_face` founded at zero, and its
+covector returns through `B_face`, the bank's lanes and its reverse into the restricted states, in the face's own stream; G-Z87
+(04:52 UTC) scores that arm, W140k beside W140b.
+
+**With the row out the level is a reader of her states, and she trains as a plain line from where she stood (0.7; the lead's read
+of step (b), 08:31 UTC).** W139b (W138t's end with the row out) and W139t (W138t continued), both on e5s8 with parity unequal at
+none, at lap means on the 100 held cut rows: her forward code 1.1483 against 1.1035 nats a place, a gap of +0.0448 ±0.0024 (first
+letters +0.069, inside a word +0.040, spaces +0.025, marks +0.084, digits +0.013). W139b's means at sections 1,000, 2,000 and 3,000
+read 1.1732, 1.1553 and 1.1483, W139t's 1.1026 at 2,000 and 1.1035 at 3,000, so the gap went from 0.0527 to 0.0448. G-Z86 held on
+both clauses; G-Z85's second clause missed and its third held (the face's held-unit code 7.450 bits against 7.491). The face against
+her spelling, met, new and all: share under 0.132, 0.234 and 0.196 against W139t's 0.123, 0.209 and 0.177; news 0.114, 0.313 and
+0.240 a unit against 0.107, 0.246 and 0.194; her spelling of a held unit is dearer, 4.94 bits against 4.76, and paired `Δf = 0.043`
+with `Δn = 0.041`. With the row out no fine site reads the level and no stream of the level runs through her places, so her
+covector is her own comparison's alone and the level's parts never reach her: W139b's fine field trains as a plain line started from
+a state that leaned on the row. The gap is that lean being relearned at her own rate, and nothing of the level. Its fast part is
+nearly spent (W139b's drops of 0.0179 and 0.0070 from mean to mean stand in a ratio of 0.39), so with W139t flat the gap would settle
+near 0.040 unless a slower mode carries it farther (G-Z89). The rise in the level's news is her weakening, not the level's gain
+(`Δf = 0.043`): news is measured against her, so a level read beside a weaker her shows more. Two consequences (`agent-inferred`).
+First, an arm that changes the level alone, the bank's (W140k beside W140b), leaves her code equal to its control's bit for bit
+(G-Z88), which checks that nothing of the arm reaches her. Second, with the row out a level line is the plain line plus a reader,
+so the level's worth is read only through the join, as the joined code against the plain line at equal laps, and the plain line's
+own state (W136p2's line, from W135p's end) is the fine field a reading level is grafted onto: her code there needs no relearning,
+and the level's face relearns its reader in a lap (−1.25 bits a held unit on W138t).
+
+**A bank charged with the level's state carries the register; reach copies a unit only from its own count, read at its own address
+(0.65; the lead's read of W140k, 12:53 UTC).** W140k (W139b's end with the slow store on octaves 2 to 2,048 and its read into the
+face, e5sa; 3,000 sections in 5,346 s) beside W140b (W139b continued; 4,849 s), at lap means. The state lines before the level are
+equal between them at sections 1,000, 2,000 and 3,000, so her forward code is equal bit for bit and the cut is one (15,335 epochs on
+the long rows): G-Z88 held. On the 16 long held rows the face reads 4.592 against 4.628 bits an epoch, held successors 6.779 against
+6.832. New units (3,318): share under her 0.324 against 0.313, news 0.385 against 0.369. Near (5,284): 0.271. Far (735): 0.223
+against 0.235, news 0.225 against 0.228; far over new 0.69 against 0.75. G-Z87 missed on both clauses: the bank lowered the face by
+0.05 bits a held unit, and the gain fell on units new to the passage. The bank is charged with each epoch's restricted state `x¹`,
+a projection of her fine states, and read through `B_face` into `x̂`, a shift that every unit's logit reads through the same rows:
+a bag of `x¹` over a thousand places is what the passage is (its register), and its read is a prior over the register's vocabulary,
+which lowers a new unit's code and cannot raise a far unit above the units of its register (`agent-inferred`). To copy a unit the
+store must be charged with that unit and read at that unit: its own leaky count on the passage's clock, the October law
+(`hnn.leaky-count`: a slot's count decayed by the transport, so a datum `a` ticks old weighs `ρ^a`), with the unit's address as its
+slot. The face's bias already is such a count, the unit's founded count at the slowest fade, so one law serves every octave:
+`b_u(t) = log (n_u + Σ_o κ_o c_(u,o)(t))`, `c_(u,o)(t) = Σ_(t' < t) ρ_o^(t − t') 1[u_(t') = u]` on the derived octaves, the weights
+`κ_o ≥ 0` located from zero along `∂ℓ/∂κ_o = (1[u = x] − p_u) c_(u,o)/(n_u + Σ κ c)`, so at `κ = 0` the bias is the unigram and never
+stands under it (`count_bias_slope`, `count_bias_ge`). A unit never met in the passage keeps its unigram; a unit met long ago gains
+where its passage count is large against its slow count, which is a far unit she has faded. It passes the store's test: charged by
+the flux that reaches it, leaking by its fade, read through the face's port at the unit's own slot, its slots fixed by the
+vocabulary and not by the items seen. G-Z90 (13:04 UTC) scores the arm. Built as `Scale::face_count` (e5sb, ten octaves of 2 to 1,024
+epochs, `n_u = 2^(b₀ + b₁)` so the bias's own covector takes the factor `n/(n + A)`), it opens on W140b's face bit for bit, and after
+30 development sections `κ` reads −0.0078 at the 2-epoch octave (clipped at zero in the forward), +0.0049 at 4 and 8, and +0.0059
+from 16 to 1,024: the count is pushed off where she copies and taken where she has faded, the copy law's order (G-Z91, 13:49 UTC,
+scores it at the lap's end). G-Z89 held a lap on: the gap of W140b to W140t is +0.0352 ±0.0023 nats a place against 0.0448, while
+the row-in line's own code has risen lap by lap (1.0993, 1.1035, 1.1061) and the row-out line's falls (1.1483, 1.1412).
+
+**A face trained on its own comparison learns its own calendar, equal worth an octave of age; the copy law's order belongs to the
+join (0.6; the lead's read of W141c's weights, 15:47 UTC).** W141c trained the count 3,000 sections in 4,809 s against its control's
+4,849, so the count costs no time. At the lap's end `κ` by octave 2 to 1,024 epochs reads 0, 0.281, 0.438, 0.500, 0.531, 0.531,
+0.500, 0.500, 0.469, 0.469, and at the lap's mean 0.007 to 0.431 in the same shape; it rose all lap (about 0.12, 0.31 and 0.50 at the
+saves) with its peak at 32 to 64 epochs at every save. G-Z91's first clause held (the 2-epoch octave at zero) and its second missed
+as fixed (0.469 against 0.531; by means 0.479 against 0.456). The octaves are nearly collinear for a unit met inside the last hundred
+epochs, `e^(−a/P_o) ≈ 1` for every `P_o ≫ a`, so the deposit moves `κ` along nearly `(1, …, 1)` there and the octave-by-octave
+profile is no reading; the identified quantity is the weight a unit met `a` epochs back receives, `K(a) = Σ_o κ_o e^(−a/P_o)`. At
+the end it reads 4.04, 3.27, 2.32, 1.35, 0.88 and 0.53 at `a` = 1, 8, 32, 128, 270 and 512, close to `κ̄ log₂(A/a)` with
+`κ̄ ≈ 0.47` and `A` = 1,024, the longest octave: each octave of age holds the same weight, a scale-free calendar whose only scale is
+the passage's own length (`agent-inferred`; a flat `κ` over octaves is a kernel linear in the log of age, since each octave counts
+about `κ` for `a < P_o` and nothing past it). `K` falls with age at every age, so the face weighs a unit met an epoch ago most,
+where she copies too: the face's covector is its own comparison and never sees her, so it learns its own best calendar, and the copy
+law's order (weight where she has faded) can appear only in the join's exponent, which reads her. That is where her face's spread
+enters (21:03 UTC above), and G-Z90's read on the long rows reads the count's news past her. [Withdrawn at 18:28 UTC below: this
+`K` is the path of a rate-bound deposit from zero, and the face reads her states through the restriction, so its founded count
+stands off where her states carry the past.]
+
+**The count's weight is a ratio of two counts' units, held as that ratio and opened by its own tension (0.7; the lead's read of
+G-Z90, 17:54 UTC).** On the 16 long held rows (15,399 epochs, 9,399 held), W141c against W141b: new units (3,341) share under her
+0.323 and 0.323, news 0.361 and 0.363; near (5,326) 0.271 and 0.268, 0.201 and 0.200; far (732) 0.238 and 0.239, 0.213 and 0.213;
+far over new 0.74 in both; the face 4.5720 against 4.5755 bits an epoch, a held unit 6.730 against 6.736. G-Z90 missed on both
+clauses: the count bought 0.004 bits an epoch. The count enters as `log₂(1 + A/n_u)` with `A = Σ_o κ_o c_(u,o)` and
+`n_u = 2^(b₀ + b₁)`, and the face's biases stand at a median `b₀ + b₁` of 4.1 bits, so `n_u ≈ 17` against `K(1) = 3.3`: a unit met
+an epoch ago gains about 0.26 bits and one met 128 epochs ago about 0.09. A logit chart fixes a bias only up to a shift `s`
+(the face's partition absorbs it), so `n_u` is a count in a unit the chart has let drift, while `c` counts meetings; the count term
+keeps one meaning under the shift only when its weight is carried in the slow count's unit, `κ e^s` (`count_bias_shift`). The
+weight is therefore a ratio of the passage's unit to the slow count's, and its grain is that ratio's: held as `η = log₂ κ`, its
+deposit moves it by a part of itself, where steps of 1/32 on `κ` counted from no unit took a lap to raise it by 0.19, about one
+step per 190 sections an octave, and would take some eight laps to bring `A/n_u` near one (`agent-inferred`; the precision law's
+clause that a grain is a relation between grains, and a lap's rate judged against what the law needs, rule 3). Its opening is
+located by the tension that founds a part (`contact.tension-founds-face`): at `κ = 0` the face's covector against the passage count,
+`g_o = Σ (1[u = x] − p_u) c_(u,o)/n_u`, over its curvature, `H_(oo') = Σ Cov_p(c_o/n, c_(o')/n)`, gives the founded weights
+`κ = H⁺ g` on the held half, read on the other. The copy law's order stays with the join; this repair is the face's. G-Z92 (18:02
+UTC) scores the arm.
+
+**Founded on the held code, the count stands off where her states carry the past and outweighs the face's own mass where a unit was
+met (0.7; the lead's founding, 18:28 UTC).** Built as `η_o = log₂ κ_o` (e5sc; `η`'s covector `Σ (p − q) κ c/(n + A)`, the `ln 2`
+cancelling, and an octave the tension founds nothing at standing at the carrier's floor). On W141b's end (100 cut rows, the even half
+founding) the single tension step is ill-posed: the largest eigenvalue of `H` is 1.1·10⁻⁴ a held epoch against `g` of about 3·10⁻³,
+rising with the octave, a condition of about 2·10¹², and `H⁺g` runs to `κ ≈ 53` along the leading direction, where `log(n + A)` is no
+longer quadratic. The founding law's quadratic step holds only where the founded value lies inside the code's quadratic region; past
+it the founding is that step damped and repeated on the held code itself (Levenberg–Marquardt on the even half, stopping where the odd
+half stops falling), the founding law's own continuation (`agent-inferred`). Held code in bits a held epoch, even and odd halves:
+6.1919 and 6.3177 at `κ = 0`, 6.0600 and 6.1080 at the first step (`κ` 11 to 24 from 32 to 1,024 epochs), 6.0005 and 6.0035 at the
+second (46 to 85), 6.0002 and 5.9896 at the fourth (`κ ≈` 40, 104, 123, 128, 129 and 129 from 32 to 1,024): the founding alone takes
+0.328 bits a held epoch on the odd half. The octaves of 2 to 16 epochs stay off throughout. At the fourth step `K(a)` is about 650
+meetings at `a = 1` and about 600 at 32 epochs, so against `n_u ≈ 17` a unit met once an epoch ago carries `A/n ≈ 38`: where a unit
+has been met at all, its passage count outweighs the face's own bias mass by more than an order, and `K` is flat across the ages the
+short octaves would have held. The face reads her states through the restriction, so what her states carry of the near past is in
+`x̂¹` already, and the count is founded only past it. At the founding's stop (18:33 UTC: the odd half 6.3177 to 5.9884, the even
+6.1919 to 5.9997, and no 64-character probe of the 100 cut rows' text found in the 16 long rows') the weights read off at 2 to 16
+epochs, 0.10 at 32 and 95.4, 127.5, 137.4, 140.5 and 141.6 from 64 to 1,024: the count stands from about 64 epochs, some 250
+places, past the age at which her own worth of the past stood still through four laps (64 places,
+`store.reach-by-age-stood-through-four-laps`) and inside her nominal skins. The paragraph above that read the copy
+law's order as the join's alone is withdrawn: the order shows in the face's founding, because the face reads what she holds. The
+founded state is read on the long rows against W141b's end as the founding's own share, then W142x beside W142b scores G-Z92.
+
 ## 12. Owners
 
 - Lean: `HolonicsResearch/HNN/OwnCycleCells.lean`, `leaky_count_fixed`, `leaky_count_rises_below_fixed`,
   `cooled_rate_is_mean` and `cut_at_background_is_news` (checked), and for §11 `two_path_join_normalizes`, `two_path_join_factor`,
-  `two_path_confidence_covector` and `two_path_her_share` (checked); §6 composes `cooled_rate_is_mean` and `flat_factor_normalizes`
+  `two_path_confidence_covector`, `two_path_her_share`, `count_bias_slope`, `count_bias_ge` and `count_bias_shift` (checked); §6 composes `cooled_rate_is_mean` and `flat_factor_normalizes`
   and adds no statement; §7 composes `cooled_rate_is_mean` and adds none.
-- Atlas: `tower.chain-becomes-a-part-held-beside-its-pieces` (objects).
-- Guesses: G-Z58 to G-Z80.
+- Atlas: `tower.chain-becomes-a-part-held-beside-its-pieces`, `tower.level-hands-down-its-slow-store` and `hnn.leaky-count` (objects).
+- Guesses: G-Z58 to G-Z92.
 - The engine: the founding build is the lead's; this record changes no code.

@@ -668,3 +668,108 @@ to the row and 5.6% at one met in it: she copies a unit her reach holds, and the
 Fixed 2026-11-28T21:03Z (date -u 21:03:15), before any read of it.
 G-Z84 (0.35). On held passages longer than 2,000 places, at held units last met in the passage more than 1,040 places earlier, the
   face's share under her spelling stands at least 1.2 times its share at units new to the passage (the level's reach past her skins).
+
+Read 2026-11-29T00:36Z beside G-Z82, before its score: W138t (step (a), e5s5) against W137f's end, paired on 2,877 epochs, reads
+Δf = 1.247 bits a unit and Δn = 0.054 (Δn/Δf 0.043, met 0.036, new 0.047); the state carries 1.43 bits an epoch against 0.41; her
+own code 1.7701 bits a place against 1.7575. G-Z82 is scored against W138f, W137f continued.
+
+Fixed 2026-11-29T00:36Z (date -u 00:36:04), before any read of it.
+G-Z85. (0.6) Of her rise from W137f's end to W138t (+0.0126 bits a place on the 100 held cut rows), at least half stands at the
+  first letters of words, read by her code by class on the same rows. (0.55) Step (b), the row out from W138t's end beside W138t
+  continued, reads her own code at its lap mean at or under W138t continued's on those rows. (0.6) Under (b) the face's code of a
+  held unit stands within 0.3 bits of W138t continued's.
+
+Scored 2026-11-29T00:46Z on the lead's read of 00:45 UTC: G-Z85 (i) missed narrowly. Her forward code on the 100 held cut rows
+(19,200 places past the cut at 256) reads W138t 1.0993 nats a place against W137f's end 1.0931 (+0.0062 ±0.0019); by class first
+letters +0.0200 ±0.0061 over 2,742 places, inside a word +0.0024 over 11,138, spaces +0.0083 over 3,036, marks +0.0064, digits
++0.0062. The first letters carry 0.0029 of the 0.0062 (0.46, at least half guessed), spaces 0.21, inside 0.22. A place's price
+stands 8.3 times higher at a first letter than inside a word, where her face is open, and the four times as many places inside
+carry the rest of the share.
+
+Fixed 2026-11-29T02:20Z (date -u 02:20:38), on the lead's host read of 02:19 UTC (her code on W136eft_STATE over 20 dev rows,
+2.2878 bits a place with the row in and 2.5534 with it out, +0.266) and before any lap of step (b).
+G-Z86. (0.6) At W139b's first lap mean her code on the 100 held cut rows stands 0.005 to 0.05 nats a place over W139t's. (0.6) That
+  gap is under the gap at the mean saved before it, so she is still relearning at the lap's end, and by rule 10 the row's price is
+  read from (b) only once the gap stops shrinking. G-Z85 (ii) is scored at the first lap mean as fixed.
+
+Scored 2026-11-29T02:22Z on the lead's read of 02:22 UTC: G-Z82 held on both clauses. W138t against its control W138f (W137f
+continued, e5s5), paired on 5,184 epochs at lap means on the 100 held cut rows: Δf = 0.961 bits a unit (at least 0.2 guessed),
+Δn = 0.054, Δn/Δf = 0.056 (at most 0.15 guessed; met 0.036, new 0.066). Read beside it: her forward code on W138f is 1.0877 nats a
+place and W138t stands +0.0116 ±0.0013 over it (first letters +0.0191, inside +0.0075, spaces +0.0121, marks +0.0208, digits
++0.0140), so against the control the first letters carry 0.24 of her rise and a first letter pays 2.5 times an inside place.
+
+Scored 2026-11-29T04:21Z on the lead's read of 04:20 UTC: G-Z83 held. W138j (the join's exponent from W137f's end, e5s5) beside
+W138f at lap means on the 100 held cut rows (44,800 places, 0.735 reached): joined code +0.0000 ±0.0004 nats a place against
+W138f's own and 0.0007 under her own on the same state (about 0.001 bits a place, at most 0.01 guessed); slopes g = 0.177 and
+a = −0.0062 at the mean. Read beside it: her own code on W138j stands 0.0007 over W138f's, the share she handed the factor.
+
+Scored 2026-11-29T04:52Z on the lead's read of 04:51 UTC: G-Z84 missed. On the 16 long held rows (3,702 places each, 9,465 held
+successors) at W138t's end, the face's share under her spelling reads 0.216 at units last met more than 1,040 places earlier (744)
+against 0.271 at units new to the passage (3,363): 0.80, at least 1.2 guessed; 0.80 again with a skin of 512. The level's ticks
+carry one or two epochs and the line carries no slow store, so the miss measures the missing part.
+
+Fixed 2026-11-29T04:52Z (date -u 04:52:58), before any build or read of it.
+G-Z87. On an arm after (b) whose level face also reads the slow store's bank, its octaves from 128 epochs (the first past her skin
+  over the epoch's mean length) down to 2 and up to the passage's length in epochs (512 on the long rows), its read founded at zero
+  and taking the face's comparison, at its first lap mean against (b) continued on the 16 long held rows: (0.5) far units' share
+  under her stands at least at new units' (from 0.80); (0.45) the news at far units rises by at least 0.1 bits a unit.
+
+Noted 2026-11-29T05:03Z, on the lead's build of 05:03 UTC: G-Z87's octaves were read from a held unit's length (8.6 places) where
+the level's clock spans 3.86 places and 1.64 sections an epoch; the arm is built with octaves 2 to 2,048 sections derived from that
+clock (Scale::face_bank, e5s9, W140k beside W140b). The scored clauses stand as fixed.
+
+Scored 2026-11-29T08:33Z on the lead's read of 08:31 UTC: G-Z86 held on both clauses, G-Z85's second clause missed and its third
+held. W139b (row out) against W139t (W138t continued), e5s8, lap means on the 100 held cut rows: her forward code 1.1483 against
+1.1035, gap +0.0448 ±0.0024 (0.005 to 0.05 guessed); the gap at the means of sections 2,000 and 3,000 went 0.0527 to 0.0448
+(shrinking guessed); her code under (b) stands over the control's (at or under guessed); the face's held-unit code 7.450 against
+7.491 (within 0.3 guessed).
+
+Fixed 2026-11-29T08:33Z (date -u 08:33:21), before any read of W140k, W140b or W140t.
+G-Z88 (0.9). With the row out, W140k (the bank read by the level's face) and W140b (W139b continued) read her forward code equal
+  bit for bit at every saved mean on the 100 held cut rows: nothing of the bank arm reaches her.
+G-Z89 (0.55). At W140b's lap mean the gap to W140t on the same rows stands 0.030 to 0.044 nats a place: her lean's fast part is
+  spent and the rest is relearned by a slower mode.
+
+Scored 2026-11-29T12:54Z on the lead's read of 12:53 UTC: G-Z88 held (the state lines before the level equal between W140k and
+W140b at sections 1,000, 2,000 and 3,000, so her forward code equal bit for bit). G-Z87 missed on both clauses: on the 16 long held
+rows far units' share under her reads 0.223 against new units' 0.324 (far over new 0.69, W140b 0.75; at least 1.0 guessed), and the
+news at far units 0.225 against 0.228 (a rise of at least 0.1 guessed); the bank lowered the face 0.05 bits a held unit, on new units.
+
+Fixed 2026-11-29T13:04Z (date -u 13:04:59), before any build or read of it.
+G-Z90. On an arm whose level face reads each unit's own leaky count on the passage's clock at the derived octaves,
+  b_u = log(n_u + Σ_o κ_o c_(u,o)), κ_o founded at zero, beside its control from the same state, at its first lap mean on the 16 long
+  held rows: (0.6) far units' share under her stands at least at new units'; (0.55) the news at far units rises by at least 0.1
+  bits a unit.
+
+Scored 2026-11-29T13:49Z on the lead's read of 13:49 UTC: G-Z89 held. At the first lap means on the 100 held cut rows W140b reads
+1.1412 nats a place and W140t 1.1061, gap +0.0352 ±0.0023 (0.030 to 0.044 guessed; 0.0448 a lap earlier); by class first letters
++0.0586, inside +0.0300, spaces +0.0200, marks +0.0561, digits +0.0175. Read beside it: the row-in line's own code has risen lap by
+lap (W138t 1.0993, W139t 1.1035, W140t 1.1061) while the row-out line falls (W139b 1.1483, W140b 1.1412).
+
+Fixed 2026-11-29T13:49Z (date -u 13:49:06), on κ after 30 development sections of e5sb (−0.0078, +0.0049, +0.0049, then +0.0059
+on octaves 16 to 1,024) and before any lap of W141c.
+G-Z91 (0.55). At W141c's lap end the count's weights read in the copy law's order: the 2-epoch octave stays clipped at zero, and
+  κ at the octaves past her skin (256 to 1,024 epochs, about 990 to 3,950 places) stands above κ at the octaves inside it (4 to 64).
+
+Scored 2026-11-29T15:46Z on the lead's read of 15:47 UTC: G-Z91's first clause held and its second missed as fixed. At W141c's lap
+end (STATE.3000) the 2-epoch octave stands at 0; the least κ of 256 to 1,024 epochs is 0.469 against the greatest of 4 to 64, 0.531
+(by means 0.479 against 0.456). κ by octave 2 to 1,024 at the end: 0, 0.281, 0.438, 0.500, 0.531, 0.531, 0.500, 0.500, 0.469,
+0.469 (sum 4.219); at the lap mean 0.007, 0.234, 0.371, 0.417, 0.431, 0.429, 0.416, 0.400, 0.385, 0.375. Read beside it: the weight
+a unit met a epochs back receives, K(a) = Σ_o κ_o e^(−a/P_o), reads at the end 4.04, 3.27, 2.32, 1.35, 0.88 and 0.53 at a = 1, 8,
+32, 128, 270 and 512, close to 0.47·log₂(1,024/a): equal weight a octave of age, falling monotonically with age.
+
+Scored 2026-11-29T18:02Z on the lead's read of 17:54 UTC: G-Z90 missed on both clauses. On the 16 long held rows (15,399 epochs,
+9,399 held) W141c against W141b: far units' share under her 0.238 against new units' 0.323 (far over new 0.74 in both; at least
+1.0 guessed); news at far units +0.000 (at least +0.1 guessed); the face 4.5720 against 4.5755 bits an epoch, a held unit 6.730
+against 6.736. The count enters as log₂(1 + A/n_u) with n_u = 2^(b₀ + b₁) at a median of about 17 against K(1) = 3.3.
+
+Fixed 2026-11-29T18:02Z (date -u 18:02:41), before any build or read of it.
+G-Z92. On an arm that holds the count's weights as η_o = log₂ κ_o, opened at the tension's founded κ = H⁺g on the held half (the
+  face's covector against c_(u,o)/n_u over its curvature), beside its control from the same state, at its first lap mean on the 16
+  long held rows: (0.55) the face's code of a held unit falls by at least 0.15 bits against the control; (0.45) the news at far
+  units rises by at least 0.05 bits a unit.
+
+Noted 2026-11-29T18:30Z, on the lead's founding of 18:28 UTC (and its correction): the count founded on W141b's end by the tension
+step damped and repeated on the held code takes the odd half from 6.3177 to 5.9896 bits a held epoch; κ ≈ 40 to 129 from 32 to
+1,024 epochs, off at 2 to 16; K(1) ≈ 650 meetings against n_u ≈ 17. G-Z92 is scored on W142x beside W142b as fixed; the reading of
+November 29 15:46 UTC that the face weighs the newest unit most is withdrawn (it read a rate-bound deposit's path).
