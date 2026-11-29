@@ -594,7 +594,9 @@ the passage's own length (`agent-inferred`; a flat `κ` over octaves is a kernel
 about `κ` for `a < P_o` and nothing past it). `K` falls with age at every age, so the face weighs a unit met an epoch ago most,
 where she copies too: the face's covector is its own comparison and never sees her, so it learns its own best calendar, and the copy
 law's order (weight where she has faded) can appear only in the join's exponent, which reads her. That is where her face's spread
-enters (21:03 UTC above), and G-Z90's read on the long rows reads the count's news past her.
+enters (21:03 UTC above), and G-Z90's read on the long rows reads the count's news past her. [Withdrawn at 18:28 UTC below: this
+`K` is the path of a rate-bound deposit from zero, and the face reads her states through the restriction, so its founded count
+stands off where her states carry the past.]
 
 **The count's weight is a ratio of two counts' units, held as that ratio and opened by its own tension (0.7; the lead's read of
 G-Z90, 17:54 UTC).** On the 16 long held rows (15,399 epochs, 9,399 held), W141c against W141b: new units (3,341) share under her
@@ -613,6 +615,25 @@ located by the tension that founds a part (`contact.tension-founds-face`): at `�
 `g_o = Σ (1[u = x] − p_u) c_(u,o)/n_u`, over its curvature, `H_(oo') = Σ Cov_p(c_o/n, c_(o')/n)`, gives the founded weights
 `κ = H⁺ g` on the held half, read on the other. The copy law's order stays with the join; this repair is the face's. G-Z92 (18:02
 UTC) scores the arm.
+
+**Founded on the held code, the count stands off where her states carry the past and outweighs the face's own mass where a unit was
+met (0.7; the lead's founding, 18:28 UTC).** Built as `η_o = log₂ κ_o` (e5sc; `η`'s covector `Σ (p − q) κ c/(n + A)`, the `ln 2`
+cancelling, and an octave the tension founds nothing at standing at the carrier's floor). On W141b's end (100 cut rows, the even half
+founding) the single tension step is ill-posed: the largest eigenvalue of `H` is 1.1·10⁻⁴ a held epoch against `g` of about 3·10⁻³,
+rising with the octave, a condition of about 2·10¹², and `H⁺g` runs to `κ ≈ 53` along the leading direction, where `log(n + A)` is no
+longer quadratic. The founding law's quadratic step holds only where the founded value lies inside the code's quadratic region; past
+it the founding is that step damped and repeated on the held code itself (Levenberg–Marquardt on the even half, stopping where the odd
+half stops falling), the founding law's own continuation (`agent-inferred`). Held code in bits a held epoch, even and odd halves:
+6.1919 and 6.3177 at `κ = 0`, 6.0600 and 6.1080 at the first step (`κ` 11 to 24 from 32 to 1,024 epochs), 6.0005 and 6.0035 at the
+second (46 to 85), 6.0002 and 5.9896 at the fourth (`κ ≈` 40, 104, 123, 128, 129 and 129 from 32 to 1,024): the founding alone takes
+0.328 bits a held epoch on the odd half. The octaves of 2 to 16 epochs stay off throughout. At the fourth step `K(a)` is about 650
+meetings at `a = 1` and about 600 at 32 epochs, so against `n_u ≈ 17` a unit met once an epoch ago carries `A/n ≈ 38`: where a unit
+has been met at all, its passage count outweighs the face's own bias mass by more than an order, and `K` is flat across the ages the
+short octaves would have held. The face reads her states through the restriction, so what her states carry of the near past is in
+`x̂¹` already, and the count is founded only past it: from 32 epochs, about 124 places, the age at which her own worth of the past
+stood still through four laps (past 64 places, `store.reach-by-age-stood-through-four-laps`). The paragraph above that read the copy
+law's order as the join's alone is withdrawn: the order shows in the face's founding, because the face reads what she holds. The
+founded state is read on the long rows against W141b's end as the founding's own share, then W142x beside W142b scores G-Z92.
 
 ## 12. Owners
 
