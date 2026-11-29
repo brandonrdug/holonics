@@ -613,20 +613,30 @@ pub struct PassTerrain {
     /// every place of its regions, the expressions' irreducible news included (`agent-inferred`: its share falls only as far as the
     /// answers' news does). Written as the word `strand` after the four counts, only where set, never beside `suffix`.
     pub strand: bool,
+    /// [definition; the lead, November 29, Brandon's direction of 19:15 UTC] **The sentence world beside the arithmetic one**: the regions'
+    /// kinds turn over the arithmetic world's six and then the sentence world's four (`athena::sentences`), a regular language of sentences
+    /// whose grammar recurs and whose answers are fixed by agreement, so every kind is met alike. Written as the word `sentences` last, only
+    /// where set. Why: composition carried where one law recurs over short chains of units (67 of 96 held records whole at W136k) and no
+    /// prose sentence held; a sentence world one level up gives words the slots their neighbours fill.
+    pub sentences: bool,
 }
 
 impl PassTerrain {
     pub fn to_line(&self) -> String {
-        format!("terrain {} {} {} {}{}", self.records, self.met, self.tension_world, self.tension_passage, if self.suffix { " suffix" } else if self.strand { " strand" } else { "" })
+        format!("terrain {} {} {} {}{}{}", self.records, self.met, self.tension_world, self.tension_passage, if self.suffix { " suffix" } else if self.strand { " strand" } else { "" }, if self.sentences { " sentences" } else { "" })
     }
 
     pub fn from_line(line: &str) -> Result<Self> {
+        let (line, sentences) = match line.strip_suffix(" sentences") {
+            Some(l) => (l, true),
+            None => (line, false),
+        };
         let w: Vec<&str> = line.split(' ').collect();
         let n = |w: &str| w.parse::<u64>().map_err(|_| TowerError::Refused("a terrain's count that is not a count"));
         if !(w.len() == 5 || (w.len() == 6 && (w[5] == "suffix" || w[5] == "strand"))) || w[0] != "terrain" {
-            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand]`");
+            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences]`");
         }
-        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand") };
+        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences };
         if t.records == 0 {
             return refuse("a terrain of no records a region");
         }

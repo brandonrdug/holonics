@@ -43,6 +43,11 @@ pub fn react(draft: &[u8]) -> Reaction {
 /// is a law whose answer is fixed by operands that stand away from the answer's places, which is what the panel found she does not
 /// carry. Terrain at the exterior (CLAUDE.md, "No catered machinery"), never the machine's.
 pub fn answer(expression: &[u8]) -> Option<Vec<u8>> {
+    // [the lead, November 29] The sentence world's records, read over its lexicon ([`crate::sentences::answer`]); no arithmetic
+    // record holds one of its words.
+    if let Some(a) = crate::sentences::answer(expression) {
+        return Some(a);
+    }
     let text = std::str::from_utf8(expression).ok()?.trim_matches(' ');
     let words: Vec<&str> = text.split(' ').filter(|w| !w.is_empty()).collect();
     let digits = |ws: &[&str]| !ws.is_empty() && ws.iter().all(|w| w.len() == 1 && w.as_bytes()[0].is_ascii_digit());

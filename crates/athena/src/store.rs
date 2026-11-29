@@ -1508,6 +1508,69 @@ pub fn found_through(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [definition; the lead, November 29, Brandon's direction of 19:15 UTC] `set-sentences STATE STATE_SHA OUT`: **the state whose terrain
+/// meets the sentence world too** ([`holonics_engine::field::PassTerrain::sentences`]): its pass's terrain line with the word `sentences`,
+/// every other line kept byte for byte. Refused on a state whose pass has no terrain or meets it already.
+pub fn set_sentences(args: &[String]) -> Result<()> {
+    if args.len() != 4 {
+        return Err("set-sentences STATE STATE_SHA OUT".into());
+    }
+    let text = String::from_utf8(pinned_read(&args[1], &args[2], STATE_BUDGET)?)?;
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let learner = Learner::from_text(&text).map_err(|e| e.to_string())?;
+    let mut pass = learner.pass.clone().ok_or("a state with no pass line")?;
+    let mut terrain = pass.terrain.clone().ok_or("a state whose pass has no terrain")?;
+    if terrain.sentences {
+        return Err("a terrain that meets the sentence world already".into());
+    }
+    let old = terrain.to_line();
+    terrain.sentences = true;
+    let new = terrain.to_line();
+    pass.terrain = Some(terrain);
+    let mut next = learner.clone();
+    next.pass = Some(pass);
+    let written = next.to_text();
+    let expected: Vec<String> = text.lines().map(|l| if l == old { new.clone() } else { l.to_string() }).collect();
+    if written.lines().collect::<Vec<_>>() != expected.iter().map(String::as_str).collect::<Vec<_>>() {
+        return Err("a written terrain that changes a line other than its own".into());
+    }
+    std::fs::write(out, &written)?;
+    println!("SET_SENTENCES {new}");
+    Ok(())
+}
+
+/// [measurement; the lead, November 29] `write-sentence-panel OUT`: **the sentence world's held panel**, as `terrain_panel.py` writes the
+/// arithmetic world's: for each of its kinds, 16 held records ([`crate::sentences::held_record`]), each after three unheld records of its
+/// kind, a row `terrain:KIND:hN`, the known text (`\n` for a line feed) ending in the held expression and ` = `, and its answer. A
+/// ruler's input; the records are generated, so nothing in it derives from private text.
+pub fn write_sentence_panel(args: &[String]) -> Result<()> {
+    if args.len() != 2 {
+        return Err("write-sentence-panel OUT".into());
+    }
+    let out = Path::new(&args[1]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let mut text = String::new();
+    for (k, name) in crate::sentences::KINDS.iter().enumerate() {
+        for n in 0..16u64 {
+            let mut known = String::new();
+            for c in 0..3u64 {
+                let (e, a) = crate::sentences::record(k, crate::world::mix(n * 3 + c) ^ 0x7061_6e65_6c);
+                known.push_str(&format!("{} = {}\\n", String::from_utf8_lossy(&e), String::from_utf8_lossy(&a)));
+            }
+            let (e, a) = crate::sentences::held_record(k, crate::world::mix(n) ^ 0x6865_6c64);
+            text.push_str(&format!("terrain:{name}:h{n}\t{known}{} = \t{}\n", String::from_utf8_lossy(&e), String::from_utf8_lossy(&a)));
+        }
+    }
+    std::fs::write(out, &text)?;
+    println!("SENTENCE_PANEL rows={}", text.lines().count());
+    Ok(())
+}
+
 /// [definition; the formal thread's law of November 29 13:07 UTC and its chart of 18:05 UTC] `found-count STATE STATE_SHA OUT [LOCATED
 /// LOCATED_SHA]`: **the state whose face counts the units met in the passage** ([`holonics_engine::field::Learner::with_count`]): the
 /// slopes' logarithms after the join's slopes, each octave off (every face reads as before), or each `η_o` from a ruler's located file
@@ -2275,11 +2338,16 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
         out.budget = t.share(pass.sites);
         let mut met = t.met;
         loop {
-            let kind = usize::try_from((met / t.records) % crate::world::KINDS.len() as u64).unwrap_or(0);
+            // [the lead, November 29] With the word `sentences` the kinds turn over the arithmetic world's and then the sentence world's.
+            let kinds = crate::world::KINDS.len() + if t.sentences { crate::sentences::KINDS.len() } else { 0 };
+            let kind = usize::try_from((met / t.records) % kinds as u64).unwrap_or(0);
             let (mut classes, mut open, mut counted, mut last_start) = (Vec::new(), Vec::new(), 0usize, 0usize);
             for r in 0..t.records {
                 last_start = classes.len();
-                let (expression, answered) = crate::world::record(kind, seed ^ (met + r));
+                let (expression, answered) = match kind.checked_sub(crate::world::KINDS.len()) {
+                    Some(s) => crate::sentences::record(s, seed ^ (met + r)),
+                    None => crate::world::record(kind, seed ^ (met + r)),
+                };
                 let mut known = expression;
                 known.extend_from_slice(b" = ");
                 let mut answered = answered;
@@ -2539,7 +2607,7 @@ pub fn set_terrain(args: &[String]) -> Result<()> {
         Some("strand") if before.strand => (false, true),
         Some(_) => return Err("the opening word is `suffix`, `strand` (on a pass read by two streams) or nothing".into()),
     };
-    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand };
+    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false };
     let line = terrain.to_line();
     let mut next = learner.clone();
     next.pass = Some(StorePass { terrain: Some(terrain), ..before });
