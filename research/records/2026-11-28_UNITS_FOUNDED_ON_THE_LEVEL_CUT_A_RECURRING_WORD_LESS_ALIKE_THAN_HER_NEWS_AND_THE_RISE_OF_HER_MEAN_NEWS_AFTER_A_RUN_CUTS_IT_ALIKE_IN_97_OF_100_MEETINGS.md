@@ -707,3 +707,50 @@ it; one law pushing one way survives that, and prose's many small laws, sharing 
 
 Both arms train from W142b's end beside one control, W143s, W143g and W143c, one lap each on e5se, under the formal thread's G-Z93 to
 G-Z96 and the lead's G-S1 to G-S4 ([`GUESS_S1.txt`](receipts/2026-11-27_founded_units/GUESS_S1.txt)).
+
+## 22. Each change derived before it runs, then read off the machine (November 29, 21:40 to 22:30 UTC)
+
+Brandon, 21:32 to 21:40 UTC: one card, an hour held is an hour lost, and a run and a probe are one mechanism playing out; derive from the
+code what a change does (which terms, how much, where, on what clock), instrument the run to show it, and read a miss as a misunderstood
+term. Tonight's queue was cut to probes of 200 sections from W142b's state at section 2,000 (its lap stopped there; W142x's state at the
+same section is G-Z92's arm), each derived first. The line reproduces 24 of 24 of W109's sections on e5se.
+
+| change | derived | read (end states at 100 / 200 sections) | the term |
+|---|---|---|---|
+| control | within the end state's spread | terrain 58 / 69 of 96; her cut-row code 1.1537 | matched |
+| the sentence world | terrain within scatter; sentences 2 to 6 of 64, nest about 0 | terrain 56 / 63; sentences 5 / 6 (agree 2, tense 2, plural 2, nest 0); cut-row code **1.1908** | plural copied (2, derived 0); **her prose cost +0.037 nats a place, not derived** |
+| the chain's budget over its history | a rate about 5% higher (read-budget: gain +5.3%, the face's maps +17%) | terrain 64 / 64; 1.1541 | matched |
+| the chain's budget over its present activity (each map's gain kept) | a redistribution at fixed gain (46% of steps larger): no separation in a probe | terrain 62 / 62; 1.1530 | matched |
+| the signed budget (`max(own, chain)`, the run-time thread's law of 22:24 UTC) | read only: gain 957‰, travel 913‰ overall, G/√T 1.0016, the same pair as a 4.3% rate cut | no run: below its own bar but at the face's maps (gain 914 to 918, travel 810 to 818) | a rate cut on this state |
+
+**The sentence world's mechanism, read at the answers** (`read-forms`, under a second a read; `tools/agree_binding.py`). The code of the
+answer's first place fell 1.5 bits in the first 100 sections (agree 5.10 to 3.53, tense 5.22 to 3.67) and then stood. It fell alike where
+the head noun stands next to the answer (span 0: 4.76 to 3.27) and where four or more words stand between (5.05 to 3.47). So 100 sections
+taught the answer's class (about 3.6 bits, a dozen verb forms) and not its binding to the head noun, which would show span 0 falling under
+the rest. Continued on e5sh, the gap read −0.22, −0.11 and +0.13 bits at sections 400, 600 and 800, so no onset by 800. The terrain's own
+code kept falling (1.77 to 1.56 million from section 200 to 400 of the continuation). That code counts every place of a record, and four
+fifths of a sentence's places are its words: she learns the sentences' grammar, not the agreement.
+
+**The term the derivation missed.** A section holds about 180 sentence records, about 8,100 bytes of a 60-word language, beside about
+39,000 passage sites. That is 17% of its text in a toy language sharing her letters and words in a distribution unlike her prose. Her
+cut-row code rose +0.0371 (±0.0028) nats a place in 200 sections: marks +0.105, digits +0.040, inside letters +0.039, first letters +0.026,
+spaces +0.012. The arithmetic terrain's digits and symbols never shared those entries. As built, the world costs her prose what the row
+out costs, and buys only the answer's class. It does not go on the line. The next form takes its words from her own vocabulary and
+registers, so agreement is the only law it adds, and its cost is read first as her own code on its records.
+
+**G-Z92 missed on both clauses.** Long rows at MEAN.2000, W142x (the count founded by its tension) against W142b: the face codes a held
+unit at 6.597 against 6.658 bits (−0.061, at least 0.15 guessed), and the far units' news 0.236 against 0.228 (+0.008, at least 0.05). The
+count moves the face's mass from new units to units met within the skin: near units 4.928 against 5.438 bits, their news 0.366 against
+0.203 a unit, under her 0.379 against 0.269; new units 9.168 against 8.510 bits, under her 0.189 against 0.340. Far over new reads 1.15,
+because new units fell. With `K(1) ≈ 639` against `n_u ≈ 17` the count is a recency prior over the passage's own vocabulary, and it pays
+where the unit recurs inside her skin, where she copies already.
+
+**What the card does with a section** (Brandon, 21:32 UTC). The control probe (200 sections, `FIELD_PHASES`, nvidia-smi once a second):
+the card ran kernels 56% of its time (68 of 374 seconds under 10%), at 153 W, its memory interface at 17%. Of a 1.87 s section, 0.67 s
+was host work before the tick launches with the card waiting (the level's face read twice an epoch, its products summed in 128 bits), 0.61
+s the reverse's launches, 0.18 s waiting on the card, 0.17 s taking buffers, 0.12 s outside the card (the deposit 33 ms). The run-time
+thread's rewrite (96256a1fa: each epoch's face read once, its sums in 64 bits where its operands prove they fit, the exponential's face
+resident, the units listed once a run), merged here as f3290ac11 (e5sh), gives 24 sections of equal lines and an equal saved state, and a
+median of 1,339 ms a section with the host's pre-launch part 0.133 s and the card busy 74.2% (the thread's guesses: 1.27 to 1.35 s and
+0.08 to 0.16 s, both held). A lap of 3,000 sections now takes about 67 minutes. Gate 3 of e5sh, its parity on W142x's state with the count
+live, follows.
