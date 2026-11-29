@@ -713,3 +713,7 @@ G-Z87. On an arm after (b) whose level face also reads the slow store's bank, it
   over the epoch's mean length) down to 2 and up to the passage's length in epochs (512 on the long rows), its read founded at zero
   and taking the face's comparison, at its first lap mean against (b) continued on the 16 long held rows: (0.5) far units' share
   under her stands at least at new units' (from 0.80); (0.45) the news at far units rises by at least 0.1 bits a unit.
+
+Noted 2026-11-29T05:03Z, on the lead's build of 05:03 UTC: G-Z87's octaves were read from a held unit's length (8.6 places) where
+the level's clock spans 3.86 places and 1.64 sections an epoch; the arm is built with octaves 2 to 2,048 sections derived from that
+clock (Scale::face_bank, e5s9, W140k beside W140b). The scored clauses stand as fixed.
