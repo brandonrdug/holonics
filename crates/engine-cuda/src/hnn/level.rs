@@ -452,6 +452,10 @@ impl<'c> Resident<'c> {
         }
         let x1 = tr.cwords.x;
         self.chart(&mut tr.cwords, x1, &tb.read1, &tb.scale1, false)?;
+        // [`Scale::rowless`] the row out and no receipt: nothing reads the prolongation, so it is not formed
+        if s.rowless && tb.receipt.is_none() {
+            return Ok(());
+        }
         let mut gwords = tr.cwords;
         gwords.theta = tr.glue_at;
         self.affine("field_affine_x32", &mut gwords, b as u64, bb as u64, reach_b, h * d0, d1, tb.read1.device_ptr(), d1, tb.pad.device_ptr(), h * d0, 0, false)?;

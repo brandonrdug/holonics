@@ -216,45 +216,51 @@ pub(crate) fn glue_bank_len(harmonics: usize, fine: usize, coarse: usize, rings:
     }
 }
 
-/// [`Scale::face_bank`] The face's read of every epoch: `x̂¹_j + release(B_face r̂(bank_j), 24)` (`B_face` at `fb` in `glue`, `D₁ × W`).
+/// [`Scale::face_bank`] The face's read of every epoch: `x̂¹_j + release(B_face r̂(bank_j), 24)` (`B_face` at `fb` in `glue`, `D₁ × W`), each
+/// epoch on a thread of its own.
 pub fn face_bank_read(glue: &[i32], fb: usize, d1: usize, w: usize, coarse_read: &[i32], bank_read: &[i32]) -> Vec<i32> {
+    use rayon::prelude::*;
     let bf = &glue[fb..fb + d1 * w];
-    let epochs = coarse_read.len() / d1.max(1);
     let mut out = coarse_read.to_vec();
-    for j in 0..epochs {
-        let b = &bank_read[j * w..(j + 1) * w];
-        for c in 0..d1 {
+    out.par_chunks_mut(d1.max(1)).zip(bank_read.par_chunks(w.max(1))).for_each(|(o, b)| {
+        for (c, slot) in o.iter_mut().enumerate() {
             let s: i128 = bf[c * w..(c + 1) * w].iter().zip(b).map(|(&m, &v)| (m as i64 * v as i64) as i128).sum();
-            out[j * d1 + c] = (out[j * d1 + c] as i64 + release(s, MATERIAL_BITS) as i64).clamp(i32::MIN as i64, i32::MAX as i64) as i32;
+            *slot = (*slot as i64 + release(s, MATERIAL_BITS) as i64).clamp(i32::MIN as i64, i32::MAX as i64) as i32;
         }
-    }
+    });
     out
 }
 
 /// [`Scale::face_bank`] The face's covector on its read, `dr` (`[j][D₁]` on `2^(−24)`), through `B_face`: `δB_face += Σ_j dr_j r̂(bank_j)ᵀ`
-/// into `gb` (on `2^(−40)`), and the slow store's read's covector `δr̂(bank_j) = release(B_faceᵀ dr_j, 24)` (`[j][W]`).
+/// into `gb` (on `2^(−40)`), each row of `B_face` summed over the epochs on a thread of its own, and the slow store's read's covector
+/// `δr̂(bank_j) = release(B_faceᵀ dr_j, 24)` (`[j][W]`), each epoch on a thread of its own. Integer sums, so any partition gives the same bits.
 pub fn face_bank_back(glue: &[i32], fb: usize, d1: usize, w: usize, dr: &[i64], bank_read: &[i32], gb: &mut [i128]) -> Result<Vec<i64>> {
+    use rayon::prelude::*;
     let bf = &glue[fb..fb + d1 * w];
     let epochs = dr.len() / d1.max(1);
-    let mut dbr = vec![0i64; epochs * w];
-    for j in 0..epochs {
-        let (drj, b) = (&dr[j * d1..(j + 1) * d1], &bank_read[j * w..(j + 1) * w]);
-        if drj.iter().all(|&v| v == 0) {
-            continue;
-        }
-        for (c, &d) in drj.iter().enumerate() {
+    gb[..d1 * w].par_chunks_mut(w.max(1)).enumerate().for_each(|(c, row)| {
+        for j in 0..epochs {
+            let d = dr[j * d1 + c];
             if d == 0 {
                 continue;
             }
-            for (slot, &v) in gb[c * w..(c + 1) * w].iter_mut().zip(b) {
+            for (slot, &v) in row.iter_mut().zip(&bank_read[j * w..(j + 1) * w]) {
                 *slot += d as i128 * v as i128;
             }
         }
-        for k in 0..w {
-            let s: i128 = (0..d1).map(|c| drj[c] as i128 * bf[c * w + k] as i128).sum();
-            dbr[j * w + k] = fit64(release(s, MATERIAL_BITS))?;
+    });
+    let mut dbr = vec![0i64; epochs * w];
+    dbr.par_chunks_mut(w.max(1)).enumerate().try_for_each(|(j, out)| -> Result<()> {
+        let drj = &dr[j * d1..(j + 1) * d1];
+        if drj.iter().all(|&v| v == 0) {
+            return Ok(());
         }
-    }
+        for (k, slot) in out.iter_mut().enumerate() {
+            let s: i128 = (0..d1).map(|c| drj[c] as i128 * bf[c * w + k] as i128).sum();
+            *slot = fit64(release(s, MATERIAL_BITS))?;
+        }
+        Ok(())
+    })?;
     Ok(dbr)
 }
 
