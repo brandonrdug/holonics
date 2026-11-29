@@ -478,6 +478,20 @@ at 256) her rise is +0.0062 ±0.0019 nats a place: first letters +0.0200 over 2,
 open; the first letters carry 0.46 of the rise, so G-Z85's first clause, at least half, missed narrowly by the count of places
 inside words.
 
+**Against its control the price is broad, and it is the shared restriction's (0.65; the lead's read of 02:22 UTC).** W138f, W137f
+continued with the face's own blocks alone (3,000 sections in 4,343 s), is (a)'s control. Its face reads 4.796 bits an epoch, held
+successors 8.775 and shuffled 5.389 (the state carries 0.59 bits an epoch, against W138t's 1.43); its share under her is 0.066,
+0.124 and 0.102 by met, new and all, and its news 0.074, 0.168 and 0.133 a unit. Paired on 5,184 epochs, W138t against W138f reads
+`Δf = 0.961` bits a unit, `Δn = 0.054` and `Δn/Δf = 0.056` (met 0.036, new 0.066): G-Z82 held on both clauses. Her forward code on
+W138f reads 1.0877 nats a place, so the control fell 0.0054 from W137f's end, and W138t stands +0.0116 ±0.0013 over it: first
+letters +0.0191, inside a word +0.0075, spaces +0.0121, marks +0.0208, digits +0.0140. Read against its control, then, the price
+is not where her face is open alone: a first letter pays 2.5 times an inside place (not the 8.3 read against W137f's end, which
+carried the control's own fall), and the first letters carry 0.24 of it. The price has two parts (`agent-inferred`, 0.6): a broad
+part, about 0.0075 nats a place at every class, the help the row gave her lost when `A` and `b_A` turn toward the units; and an open
+part, about 0.012 more at a first letter, the added row's `½Var_p(δ)`. Both stand on the one material that takes two comparisons.
+With the row out her covector no longer reaches `A` and `b_A`, which then take the face's comparison alone, so step (b) removes both
+parts at once, and the level reaches her only through the join's factor.
+
 ## 12. Owners
 
 - Lean: `HolonicsResearch/HNN/OwnCycleCells.lean`, `leaky_count_fixed`, `leaky_count_rises_below_fixed`,
