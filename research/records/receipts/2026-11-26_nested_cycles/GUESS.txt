@@ -691,3 +691,9 @@ Fixed 2026-11-29T02:20Z (date -u 02:20:38), on the lead's host read of 02:19 UTC
 G-Z86. (0.6) At W139b's first lap mean her code on the 100 held cut rows stands 0.005 to 0.05 nats a place over W139t's. (0.6) That
   gap is under the gap at the mean saved before it, so she is still relearning at the lap's end, and by rule 10 the row's price is
   read from (b) only once the gap stops shrinking. G-Z85 (ii) is scored at the first lap mean as fixed.
+
+Scored 2026-11-29T02:22Z on the lead's read of 02:22 UTC: G-Z82 held on both clauses. W138t against its control W138f (W137f
+continued, e5s5), paired on 5,184 epochs at lap means on the 100 held cut rows: Δf = 0.961 bits a unit (at least 0.2 guessed),
+Δn = 0.054, Δn/Δf = 0.056 (at most 0.15 guessed; met 0.036, new 0.066). Read beside it: her forward code on W138f is 1.0877 nats a
+place and W138t stands +0.0116 ±0.0013 over it (first letters +0.0191, inside +0.0075, spaces +0.0121, marks +0.0208, digits
++0.0140), so against the control the first letters carry 0.24 of her rise and a first letter pays 2.5 times an inside place.
