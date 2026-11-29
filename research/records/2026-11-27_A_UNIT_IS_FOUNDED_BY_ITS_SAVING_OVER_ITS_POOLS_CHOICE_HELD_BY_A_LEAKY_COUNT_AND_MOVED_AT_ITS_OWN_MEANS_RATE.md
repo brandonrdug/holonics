@@ -492,6 +492,23 @@ part, about 0.012 more at a first letter, the added row's `½Var_p(δ)`. Both st
 With the row out her covector no longer reaches `A` and `b_A`, which then take the face's comparison alone, so step (b) removes both
 parts at once, and the level reaches her only through the join's factor.
 
+**The exponent rose and bought nothing, as the news bounds it, and she complements the level she is joined with (0.65; the lead's
+read of W138j, 04:20 UTC).** W138j trained the join's exponent from W137f's end beside W138f (3,000 sections in 7,068 s, the join's
+host part about 2.4 s a section). At its lap mean on the 100 held cut rows (44,800 places, 0.735 of them reached) the slopes read
+`g = 0.177` and `a = −0.0062`, and 0.182 and −0.0065 at its end. The joined code stands +0.0000 ±0.0004 nats a place against
+W138f's own (by register +0.0007, −0.0005, −0.0002, +0.0004, −0.0003), 0.0007 under her own code on the same state, and the face
+reads as the control's (4.794 bits an epoch against 4.796). G-Z83 held: about 0.001 bits a place under her own, against a ceiling
+of 0.01 and a bound of about 0.019 at W137f's news. Her own code on W138j stands 0.0007 over W138f's: her logits take the joined
+face's `p − q`, so she leaves to the factor what it carries, and the gain the join makes over her own code is the share she has
+handed it, with nothing left over against the control. This is the product's own law, each factor descending the joined comparison
+and so fitting the other's complement (`agent-inferred`, 0.65), and it means that her code read alone is no measure of a joined
+line: the joined code against the unjoined control is. The negative `a` reads the copy law from the other side: where the level's
+held units cover a prefix (`ρ` large) she is copying and her letters are sharper than the level's ratio, so the exponent leans away
+there; `λ = g + aρ` has no term that tells a new unit from a copy, and at the level's present news it opens a ratio that she then
+absorbs. Two things decide whether the join can buy more: the level's news, which inside her skins is a new unit named from its
+vocabulary and stood at 0.13 to 0.19 bits a unit, and a term that places `λ` at new units, her face's spread (21:03 UTC above).
+The read that decides whether the level holds anything she lacks is G-Z84's, on passages longer than her skins.
+
 ## 12. Owners
 
 - Lean: `HolonicsResearch/HNN/OwnCycleCells.lean`, `leaky_count_fixed`, `leaky_count_rises_below_fixed`,
