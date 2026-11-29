@@ -490,7 +490,9 @@ carried the control's own fall), and the first letters carry 0.24 of it. The pri
 part, about 0.0075 nats a place at every class, the help the row gave her lost when `A` and `b_A` turn toward the units; and an open
 part, about 0.012 more at a first letter, the added row's `½Var_p(δ)`. Both stand on the one material that takes two comparisons.
 With the row out her covector no longer reaches `A` and `b_A`, which then take the face's comparison alone, so step (b) removes both
-parts at once, and the level reaches her only through the join's factor.
+parts at once, and the level reaches her only through the join's factor. Her writes read the same order (the lead's long panel,
+05:03 UTC): 215 of 279 words in the lexicon on W138f (77%), 191 of 261 on W138t (73%) and 68% on W137f's end, so the control's lap
+raised them and the shared restriction's price took part of that back.
 
 **The exponent rose and bought nothing, as the news bounds it, and she complements the level she is joined with (0.65; the lead's
 read of W138j, 04:20 UTC).** W138j trained the join's exponent from W137f's end beside W138f (3,000 sections in 7,068 s, the join's
@@ -517,15 +519,20 @@ otherwise. New: 3,363 units, share under her 0.271, face 9.36 bits, her spelling
 512 (1,593 far units): G-Z84 missed. On the long rows her own code is 2.025 bits a place and the face codes 24.7% of held units
 under her (16.4% on the cut rows), news 0.230 a unit: the level's news is naming, larger where her prior is wider. Its ticks carry
 one or two epochs (W133s's read of November 26), and W137f's line carries no slow store, so the miss measures the missing part. A
-ring faded at one e-fold a turn holds about its period in epochs, so a ring of period `P` reaches about `P·ℓ̄` places with `ℓ̄`
-about 8.6 places an epoch; a level hands down what lies past her skin `S` only from rings with `P·ℓ̄ > S`, `P ≥ 128` at
-`S = 650` to `1,040`. The bank built on November 26 (`Scale::bank`) holds octaves 2 to 64, which reach about 550 places, inside
-her skins; its count of six was read at ages of at most 16 epochs, where periods 128 and 256 sit far inside their own reach and could
-show only a lift from 0.032 to 0.043 (G-Z22). A ring's worth is read only at ages near its own reach, on passages longer than it;
-the bank's octaves are then derived, from the first past `S/ℓ̄` to the last inside the passage's own length in epochs (512 for rows
-of 3,702 places), never picked (`agent-inferred`). Reach is worth at most what a far unit costs her over a copy, about
-`744 × (5.80 − 3) / 59,232 ≈ 0.035` bits a place on these rows, beside naming's 0.027 on the cut rows. With the row out the bank's
-read enters the level's face, beside `x̂¹`, founded at zero and taking the face's comparison; G-Z87 (04:52 UTC) scores that arm.
+ring faded at one e-fold a turn holds about its period `P` on its own clock, so it reaches about `P·ℓ` places with `ℓ` the places
+a tick of that clock spans; a level hands down what lies past her skin `S` only from rings with `P·ℓ > S`. The bank built on
+November 26 (`Scale::bank`) holds octaves 2 to 64, inside her skins on any reading of `ℓ`; its count of six was read at ages of at
+most 16 epochs, where periods 128 and 256 sit far inside their own reach and could show only a lift from 0.032 to 0.043 (G-Z22). A
+ring's worth is read only at ages near its own reach, on passages longer than it; the bank's octaves are then derived, from the first
+past `S/ℓ` to the last inside the passage's own length on that clock, never picked (`agent-inferred`). The formal pass of 04:52 UTC
+took `ℓ` as 8.6 places, which is a held unit's length, and gave `P ≥ 128` up to 512; the lead derived it from the level's own clock
+on W136eq's 78,147 epochs of the premise rows, 1.64 sections and 3.86 places an epoch, so a period counted in sections reaches about
+`2.35 P` places, past 1,040 places at `P ≥ 442` (the octave 512) and across a 3,702-place row at about 1,575 (the octave 2,048):
+octaves 2 to 2,048, eleven rings, built as `Scale::face_bank` (e5s9). Reach is worth at most what a far unit costs her over a copy,
+about `744 × (5.80 − 3) / 59,232 ≈ 0.035` bits a place on these rows, beside naming's 0.027 on the cut rows. With the row out the
+bank's read enters the level's face, `x̂_face = x̂¹ + release(B_face r̂(bank), 24)` with `B_face` founded at zero, and its
+covector returns through `B_face`, the bank's lanes and its reverse into the restricted states, in the face's own stream; G-Z87
+(04:52 UTC) scores that arm, W140k beside W140b.
 
 ## 12. Owners
 
