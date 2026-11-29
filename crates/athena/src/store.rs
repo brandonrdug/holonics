@@ -1508,6 +1508,40 @@ pub fn found_through(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [definition; the formal thread's law of November 29 19:25 UTC, Brandon's limb lens of 19:03 UTC] `set-budget STATE STATE_SHA OUT`: **the
+/// learner whose step's budget is its chain's** ([`holonics_engine::field::Learner::budget`]): every other line of the state kept, the
+/// `budget` line added after the leak's. Written and read back. Refused on a learner that holds it already.
+pub fn set_budget(args: &[String]) -> Result<()> {
+    if args.len() != 4 {
+        return Err("set-budget STATE STATE_SHA OUT".into());
+    }
+    let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
+    let mut learner = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
+    if learner.to_text().as_bytes() != text.as_slice() {
+        return Err("a state that does not read and write back byte for byte".into());
+    }
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    if learner.budget {
+        return Err("a learner whose step's budget is its chain's already".into());
+    }
+    learner.budget = true;
+    let written = learner.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    let before: Vec<&str> = std::str::from_utf8(&text)?.lines().collect();
+    let after: Vec<&str> = written.lines().collect();
+    if after.len() != before.len() + 1 || after.iter().filter(|l| **l == "budget").count() != 1 {
+        return Err("a written budget that changes a line other than its own".into());
+    }
+    std::fs::write(out, &written)?;
+    println!("SET_BUDGET lines={}", after.len());
+    Ok(())
+}
+
 /// [definition; the lead, November 29, Brandon's direction of 19:15 UTC] `set-sentences STATE STATE_SHA OUT`: **the state whose terrain
 /// meets the sentence world too** ([`holonics_engine::field::PassTerrain::sentences`]): its pass's terrain line with the word `sentences`,
 /// every other line kept byte for byte. Refused on a state whose pass has no terrain or meets it already.

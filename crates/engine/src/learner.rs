@@ -224,7 +224,8 @@ fn price_term(sum: &mut Option<i128>, g: i128, s: i128) {
 /// of the step, the moments, the remainders and the prices stands as the serial passes formed them (the test
 /// `the_deposit_in_one_pass_is_the_serial_passes_bit_for_bit`).
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn deposit_pass(families: &[(usize, usize, u32)], g: &[i128], first: &mut [i128], second: &mut [i128], rates: &[u32], mut remainder: Option<&mut [i64]>, mut carried: Option<(&mut [i32], &mut [i32])>, last: Option<&HeldStep>, parts: &[u8]) -> Result<DepositPass> {
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn deposit_pass(families: &[(usize, usize, u32)], g: &[i128], first: &mut [i128], second: &mut [i128], rates: &[u32], mut remainder: Option<&mut [i64]>, mut carried: Option<(&mut [i32], &mut [i32])>, last: Option<&HeldStep>, parts: &[u8], budget: Option<&[u64]>) -> Result<DepositPass> {
     // A chunk of entries a core takes at once; seven under test, so the tiny fields' families are cut in many places.
     #[cfg(not(test))]
     const CHUNK: usize = 1 << 13;
@@ -234,16 +235,18 @@ pub(crate) fn deposit_pass(families: &[(usize, usize, u32)], g: &[i128], first: 
     let last = last.filter(|l| l.step.len() >= n);
     let mut step = vec![0i128; n];
     // The families as a partition: sorted by start, disjoint (the serial passes would have grained an entry once a family it lies in).
-    let mut sorted: Vec<(usize, usize, u32)> = families.iter().copied().filter(|&(start, len, _)| len > 0 && start < n).collect();
+    // [the formal thread's law of November 29 19:25 UTC] each family's fan-in where the step's budget is its chain's ([`Learner::budget`])
+    let shaped: Vec<(usize, usize, u32, u64)> = families.iter().enumerate().map(|(i, &(s, l, g))| (s, l, g, budget.and_then(|b| b.get(i).copied()).unwrap_or(1))).collect();
+    let mut sorted: Vec<(usize, usize, u32, u64)> = shaped.into_iter().filter(|&(start, len, _, _)| len > 0 && start < n).collect();
     sorted.sort_unstable_by_key(|f| f.0);
-    if sorted.windows(2).any(|w| w[0].0 + w[0].1 > w[1].0) || sorted.iter().any(|&(start, len, _)| start + len > n) {
+    if sorted.windows(2).any(|w| w[0].0 + w[0].1 > w[1].0) || sorted.iter().any(|&(start, len, _, _)| start + len > n) {
         return refuse("a deposit over families that overlap or pass the material");
     }
     let refused = || TowerError::Refused("a covector's square outgrew its 128-bit carrier");
     let (mut transfer, mut external, mut predicted) = (last.map(|_| 0i128), Some(0i128), Some(0i128));
     let mut by = Some([0i128; PARTS + 1]);
     let mut at = 0usize;
-    for &(start, len, grain) in &sorted {
+    for &(start, len, grain, cols) in &sorted {
         // Entries before this family that no family holds: moments moved by the raw covector, no step.
         for k in at..start {
             let square = g[k].checked_mul(g[k]).ok_or_else(refused)?;
@@ -259,6 +262,25 @@ pub(crate) fn deposit_pass(families: &[(usize, usize, u32)], g: &[i128], first: 
         }
         at = start + len;
         let shift = if grain == MATERIAL_BITS { 40 + grain - 20 } else { 24 + grain - 20 };
+        // [definition; the formal thread's law of November 29 19:25 UTC, Brandon's limb lens of 19:03 UTC] **The step's budget is its
+        // chain's**: in a material map read as rows of its fan-in, each entry's step is divided by its row's and its column's pooled second
+        // moments over the map's, `√(R_i C_j / S)` (taken as `⌊√R_i⌋ ⌊√C_j⌋ / ⌊√S⌋ + 1`, each root inside its word), in place of its own
+        // `⌊√v⌋ + 1`: the moments are the entries' own and move as they do, and only the divisor is pooled over the chain the entry
+        // stands on (Adafactor's factored moment). Biases and maps of one column keep their own.
+        if cols > 1 && grain == MATERIAL_BITS && len % cols as usize == 0 {
+            let fam = budget_family(start, len, cols as usize, grain, g, &mut first[start..start + len], &mut second[start..start + len], &mut step[start..start + len], rates, remainder.as_deref_mut().map(|r| &mut r[start..start + len]), carried.as_mut().map(|(cf, cs)| (&mut cf[start..start + len], &mut cs[start..start + len])), last, parts)?;
+            let close = |total: Option<i128>, family: Option<i128>| total.zip(family).and_then(|(t, f)| t.checked_add(f >> shift));
+            transfer = close(transfer, fam.transfer);
+            external = close(external, fam.external);
+            predicted = close(predicted, fam.predicted);
+            by = by.zip(fam.parts).and_then(|(mut b, f)| {
+                for k in 0..=PARTS {
+                    b[k] = b[k].checked_add(f[k] >> shift)?;
+                }
+                Some(b)
+            });
+            continue;
+        }
         let chunks = len.div_ceil(CHUNK);
         let rems: Vec<Option<&mut [i64]>> = match remainder.as_deref_mut() {
             Some(r) => r[start..start + len].chunks_mut(CHUNK).map(Some).collect(),
@@ -357,6 +379,79 @@ pub(crate) fn deposit_pass(families: &[(usize, usize, u32)], g: &[i128], first: 
     Ok(DepositPass { step, transfer: narrow(transfer), external: narrow(external), predicted: narrow(predicted), parts })
 }
 
+/// The pooled divisors of a map's second moments: each row's `⌊√R_i⌋`, each column's `⌊√C_j⌋` and the map's `⌊√S⌋`.
+fn pooled_roots(v: &[i128], cols: usize) -> (Vec<i128>, Vec<i128>, i128) {
+    let rows = v.len() / cols;
+    let row: Vec<i128> = (0..rows).into_par_iter().map(|i| (v[i * cols..(i + 1) * cols].iter().map(|&x| x.max(0) as u128).sum::<u128>()).isqrt() as i128).collect();
+    let col: Vec<u128> = (0..cols).into_par_iter().map(|j| (0..rows).map(|i| v[i * cols + j].max(0) as u128).sum::<u128>()).collect();
+    let all: u128 = col.iter().sum();
+    (row, col.into_iter().map(|c| c.isqrt() as i128).collect(), all.isqrt() as i128)
+}
+
+/// The pooled divisor at row `i`, column `j`: `⌊√R_i⌋ ⌊√C_j⌋ / ⌊√S⌋ + 1`.
+fn pooled_root(r: &(Vec<i128>, Vec<i128>, i128), i: usize, j: usize) -> i128 {
+    r.0[i] * r.1[j] / r.2.max(1) + 1
+}
+
+/// [realization; the formal thread's law of November 29 19:25 UTC] **A material map's deposit under its chain's budget** ([`deposit_pass`],
+/// [`Learner::budget`]): the external step from the moments before, read through their pooled divisor; the moments moved as every entry's
+/// are; the step from the moments after, through theirs; the same prices, remainders and carried moments as the entry's own law. Integer
+/// sums, so the bits are the same on any partition of the map.
+#[allow(clippy::too_many_arguments)]
+fn budget_family(start: usize, len: usize, cols: usize, grain: u32, g: &[i128], m: &mut [i128], v: &mut [i128], s: &mut [i128], rates: &[u32], mut remainder: Option<&mut [i64]>, mut carried: Option<(&mut [i32], &mut [i32])>, last: Option<&HeldStep>, parts: &[u8]) -> Result<PriceSums> {
+    let refused = || TowerError::Refused("a covector's square outgrew its 128-bit carrier");
+    let mut sums = PriceSums::zero(last.is_some());
+    let before = pooled_roots(v, cols);
+    for j in 0..len {
+        let k = start + j;
+        let raw = g[k];
+        if let Some(l) = last {
+            price_term(&mut sums.transfer, raw, release(l.step[k], l.halvings));
+        }
+        price_term(&mut sums.external, raw, deposit_over(m[j], pooled_root(&before, j / cols, j % cols), grain, rates[k]));
+        let gk = on_step_grain(grain, raw);
+        let square = gk.checked_mul(gk).ok_or_else(refused)?;
+        if m[j] == 0 && v[j] == 0 {
+            (m[j], v[j]) = (gk, square);
+        } else if let Some((cf, cs)) = carried.as_mut() {
+            m[j] = toward_carried(m[j], &mut cf[j], gk, FIRST_RATE)?;
+            v[j] = toward_carried(v[j], &mut cs[j], square, SECOND_RATE)?;
+        } else {
+            m[j] = toward(m[j], gk, FIRST_RATE);
+            v[j] = toward(v[j], square, SECOND_RATE);
+        }
+    }
+    let after = pooled_roots(v, cols);
+    let mut parts_ok = true;
+    for j in 0..len {
+        let k = start + j;
+        let root = pooled_root(&after, j / cols, j % cols);
+        s[j] = match remainder.as_deref_mut() {
+            None => deposit_over(m[j], root, grain, rates[k]),
+            Some(carried) => {
+                let fine = deposit_over(m[j], root, grain + REMAINDER_BITS, rates[k]);
+                let sum = i128::from(carried[j]) + fine;
+                let whole = sum >> REMAINDER_BITS;
+                carried[j] = (sum - (whole << REMAINDER_BITS)) as i64;
+                whole
+            }
+        };
+        let raw = g[k];
+        price_term(&mut sums.predicted, raw, s[j]);
+        if parts_ok && let Some(p) = sums.parts.as_mut() {
+            let at = parts.get(k).map_or(PARTS, |&p| if p == OLD_PART { PARTS } else { usize::from(p) });
+            match raw.checked_mul(-s[j]).and_then(|x| p[at].checked_add(x)) {
+                Some(x) => p[at] = x,
+                None => parts_ok = false,
+            }
+        }
+    }
+    if !parts_ok {
+        sums.parts = None;
+    }
+    Ok(sums)
+}
+
 /// [definition; agent-inferred, November 1] **The field's learner**: the field, the covector's two
 /// moments and the step's rate `2^(−k)`. The deposit is the tower's ([`super::TowerLearner`]),
 /// with one difference: a coordinate's moments open at its own first nonzero covector (`m = g`,
@@ -434,6 +529,13 @@ pub struct Learner {
     /// the leak that keeps a part where it stands is `1 + 2 log₂(rms · 2^rate) − log₂ c` bits, 16 to 23 by block on the floor line of
     /// November 11, and one value rests no two parts alike.
     pub leak: Option<u32>,
+    /// [definition; the formal thread's law of November 29 19:25 UTC, Brandon's limb lens of 19:03 UTC] **The step's budget is its
+    /// chain's**: where set, each material map's entry steps over its row's and its column's pooled second moments, `√(R_i C_j / S)`, in
+    /// place of its own (`budget_family`), so a law active along a chain is not averaged down by every other law that has touched the
+    /// same entries. Carried in the learner's text as a trailing `budget` line after the leak's, only where set. Why: her deposit divided
+    /// each entry's step by the root of everything that had touched it; one law pushing the same way survives that, and prose's thousands
+    /// of small laws, sharing entries, are averaged down (the composition review of November 29, 0.5).
+    pub budget: bool,
     /// [definition; the lead, November 18, the audit of that day §1.8; the precision law (a term is released only by partition, its
     /// remainder accounted)] **The step's carried remainder**, one an entry, on [`REMAINDER_BITS`] bits under the entry's own grain. Where
     /// it is carried, a section's step is formed at that finer grain, `((m ≪ (grain + REMAINDER_BITS)) ≫ rate) / (⌊√v⌋ + 1)`, added to the
@@ -942,7 +1044,7 @@ impl Learner {
     pub fn new(field: Constitution, rate_bits: u32) -> Self {
         let len = field.material_len();
         let drawn = 4 * field.declaration.founding_draws();
-        Self { field, first: vec![0; len], second: vec![0; len], rate_bits, drawn, laps: 0, held: None, read_held: false, rate_parts: None, own_rates: None, leak: None, last: None, pass: None, remainder: None, carried: None, lattice: None }
+        Self { field, first: vec![0; len], second: vec![0; len], rate_bits, drawn, laps: 0, held: None, read_held: false, rate_parts: None, own_rates: None, leak: None, budget: false, last: None, pass: None, remainder: None, carried: None, lattice: None }
     }
 
     /// Whether a deposited step is held for the next regions' read.
@@ -1068,7 +1170,8 @@ impl Learner {
         mark(11);
         let last = self.last.take();
         let carried = self.carried.as_mut().map(|(cf, cs)| (&mut cf[..], &mut cs[..]));
-        let pass = deposit_pass(&families, &g, &mut self.first, &mut self.second, &rates, self.remainder.as_deref_mut(), carried, last.as_ref(), &parts)?;
+        let shapes = self.budget.then(|| self.field.fan_ins());
+        let pass = deposit_pass(&families, &g, &mut self.first, &mut self.second, &rates, self.remainder.as_deref_mut(), carried, last.as_ref(), &parts, shapes.as_deref())?;
         drop(g);
         let DepositPass { step, transfer, external, predicted, parts: predicted_parts } = pass;
         mark(8);
@@ -1146,6 +1249,8 @@ impl Learner {
             });
             // [definition; the lead, November 17] The store's leak, a trailing line after the rates' and only where set (`leak K`).
             let leak = self.leak.map_or(String::new(), |k| format!("leak {k}\n"));
+            // [the formal thread's law of November 29 19:25 UTC] The step's budget, a trailing line after the leak's and only where set.
+            let leak = if self.budget { format!("{leak}budget\n") } else { leak };
             // [definition; the lead, November 18] The step's carried remainders, a trailing line after the leak's and only where carried.
             let remainder = self.remainder.as_ref().map_or(String::new(), |r| format!("remainder {}\n", r.iter().map(i64::to_string).collect::<Vec<_>>().join(" ")));
             // [the lead, November 21, E4 of #1088] The moments' carried remainders, two trailing lines after the remainder's, only where carried.
@@ -1282,6 +1387,11 @@ impl Learner {
             }
             _ => None,
         };
+        // [the formal thread's law of November 29 19:25 UTC] The step's budget, a trailing `budget` line after the leak's.
+        let budget = lines.peek() == Some(&"budget");
+        if budget {
+            lines.next();
+        }
         // [definition; the lead, November 18] The step's carried remainders, a trailing line after the leak's (`remainder r₀ … r_(n−1)`):
         // one an entry, each inside one grain.
         let remainder = match lines.peek() {
@@ -1402,6 +1512,53 @@ impl Learner {
             }
             (p, _) => p,
         };
-        Ok(Self { field, first, second, rate_bits, read_held: held.is_some(), drawn, laps, held, rate_parts, own_rates, leak, remainder, carried, lattice, last: None, pass })
+        Ok(Self { field, first, second, rate_bits, read_held: held.is_some(), drawn, laps, held, rate_parts, own_rates, leak, budget, remainder, carried, lattice, last: None, pass })
+    }
+}
+
+#[cfg(test)]
+mod budget_tests {
+    use super::*;
+
+    /// [the formal thread's law of November 29 19:25 UTC] On a map whose second moments are one row's activity times one column's (rank
+    /// one), the chain's budget steps every entry as its own moment does, within the roots' floors; where an entry's own moment stands far
+    /// under its row's and its column's, the chain's budget steps it less than its own would; and the learner's text carries the word.
+    #[test]
+    fn a_step_over_its_chains_budget_is_its_own_on_a_rank_one_moment_and_smaller_where_its_chain_is_loud() {
+        let (rows, cols) = (3usize, 4usize);
+        let families = [(0usize, rows * cols, MATERIAL_BITS)];
+        let rates = vec![12u32; rows * cols];
+        let parts = vec![0u8; rows * cols];
+        // a first moment and a covector on 2^(−40), a second moment on its square's grain
+        let grain = COVECTOR_BITS + FACE_BITS;
+        let r = [1i128, 4, 9];
+        let c = [1i128, 2, 3, 4];
+        let open = |rank_one: bool| {
+            let mut first = vec![0i128; rows * cols];
+            let mut second = vec![0i128; rows * cols];
+            for i in 0..rows {
+                for j in 0..cols {
+                    first[i * cols + j] = 1 << grain;
+                    second[i * cols + j] = if rank_one || (i, j) != (2, 3) { (r[i] * c[j]) << (2 * grain) } else { 1 << (2 * grain) };
+                }
+            }
+            (first, second)
+        };
+        let g = vec![1i128 << grain; rows * cols];
+        for rank_one in [true, false] {
+            let (mut f1, mut s1) = open(rank_one);
+            let (mut f2, mut s2) = (f1.clone(), s1.clone());
+            let own = deposit_pass(&families, &g, &mut f1, &mut s1, &rates, None, None, None, &parts, None).unwrap().step;
+            let pooled = deposit_pass(&families, &g, &mut f2, &mut s2, &rates, None, None, None, &parts, Some(&[cols as u64])).unwrap().step;
+            assert_eq!((f1.clone(), s1.clone()), (f2.clone(), s2.clone()), "the moments move as they do");
+            if rank_one {
+                for (a, b) in own.iter().zip(&pooled) {
+                    assert!((a - b).abs() <= 1 + a.abs() / 50, "{a} against {b}");
+                }
+            } else {
+                let k = 2 * cols + 3;
+                assert!(pooled[k] < own[k], "a quiet entry on a loud chain: {} against its own {}", pooled[k], own[k]);
+            }
+        }
     }
 }
