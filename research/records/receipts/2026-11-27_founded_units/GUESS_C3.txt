@@ -1,0 +1,15 @@
+[2026-11-29T18:26:44Z, the lead, before W142x trains and before its founded state is read on the long rows] Refs #404. The count
+with its chart repaired (the formal thread, 18:05 UTC): its slopes held as logarithms (eta, kappa = 2^eta, a deposit moves kappa by a part of
+itself) and founded by their tension on the hundred held cut rows (tools/count_tension.py found: Levenberg-Marquardt steps on the even rows,
+each taken where their held code falls, stopping where the odd rows' stops). The founding's own read, before this file: from kappa = 0 the
+held code fell 6.1919 to 6.0002 bits an epoch on the even rows and 6.3177 to 5.9896 on the odd rows by its step 4 (kappa 40 to 130 on the
+octaves of 32 to 1,024 epochs, the octaves of 2 to 16 off). W142x: W141b's end with the count founded (found-count from the founding's
+located file) on e5sc; its control W142b: W141b's end continued on e5sc; one lap each, read at their first lap means.
+The formal thread's G-Z92, fixed 18:02:41 UTC, recorded here: on the sixteen long held rows against the control: (i) (0.55) the face's code
+of a held unit falls by at least 0.15 bits; (ii) (0.45) the news at far units rises by at least 0.05 bits a unit.
+The lead's:
+G-C6 (0.8): e5sc's gate 3 reads EQUAL, its parity on the founded state unequal=0.
+G-C7 (0.7): at the founded state, before any lap, the long rows' held code falls at least 0.15 bits against W141b's end (the founding
+  read on rows it never saw).
+G-C8 (0.6): through the lap the eta of the octaves founded on stand within a bit of their founding (a part of itself, not a run).
+G-C9 (0.9): her forward code on the cut rows is equal in W142x and W142b (the row out).

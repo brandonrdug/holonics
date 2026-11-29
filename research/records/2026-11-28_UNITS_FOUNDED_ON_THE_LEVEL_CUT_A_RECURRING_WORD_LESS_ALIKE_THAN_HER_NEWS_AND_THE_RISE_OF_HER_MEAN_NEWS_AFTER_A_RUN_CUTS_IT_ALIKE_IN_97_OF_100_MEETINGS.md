@@ -516,3 +516,194 @@ its own that stops there. Her fine states take none of it. Its parity on `W136ef
 ([`parity_e5s4.txt`](receipts/2026-11-27_founded_units/parity_e5s4.txt)). W138t (through), W138f (W137f continued, the control of
 both) and W138j (the join) train from W137f's end on `e5s4` under [`GUESS_A1.txt`](receipts/2026-11-27_founded_units/GUESS_A1.txt)
 and [`GUESS_J1.txt`](receipts/2026-11-27_founded_units/GUESS_J1.txt).
+
+## 20. Step (a), the join, the row out and the slow store, each beside its control; the count of the units met
+
+Every arm here trains one lap of 3,000 sections from its source's end beside a control from the same state. They are read at the
+first lap mean (`MEAN.3000`, the mean of sections 2,001 to 3,000). The rows are the hundred held cut rows (19,200 places past their
+cut) and the sixteen long held rows (3,702 places each, 15,335 compared epochs). Each run's read lines stand in
+[`w150b_reads.txt`](receipts/2026-11-27_founded_units/w150b_reads.txt), [`w151c_reads.txt`](receipts/2026-11-27_founded_units/w151c_reads.txt),
+[`w152b_reads.txt`](receipts/2026-11-27_founded_units/w152b_reads.txt) and [`w153_reads.txt`](receipts/2026-11-27_founded_units/w153_reads.txt).
+
+**Her writes first**, the long panel (words in the register's lexicon, writes that loop, of 20) and the theory panel (logic, theory):
+
+| lap mean | long panel | loops | logic | theory |
+|---|---|---|---|---|
+| W138f (the control of step (a) and the join) | 215 of 279 (77%) | 3 | 90 of 105 (85%) | 139 of 157 (88%) |
+| W138t (step (a): the face's covector through the level's loci) | 191 of 261 (73%) | 2 | 82 of 96 (85%) | 140 of 165 (84%) |
+| W138j (the join, its exponent opened at zero) | 207 of 272 (76%) | 1 | 87 of 95 (91%) | 143 of 168 (85%) |
+| W139t (W138t continued, the row in) | 183 of 254 (72%) | 4 | 100 of 115 (86%) | 145 of 171 (84%) |
+| W139b (step (b): the row out) | 170 of 260 (65%) | 2 | 75 of 92 (81%) | 138 of 165 (83%) |
+| W140k (the row out with the slow store read into the face) | 168 of 264 (63%) | 3 | 81 of 93 (87%) | 143 of 169 (84%) |
+| W140b (W139b continued, the row out) | 168 of 264 (63%) | 3 | 81 of 93 (87%) | 143 of 169 (84%) |
+
+The percentages are the panel tool's, rounded down. W140k's and W140b's writes are one: with the row out, nothing of the level reaches
+her (G-Z88, below).
+
+Beside them, the held cavity (200,933 places over ten regions) at each lap mean, its code and its loudness (rule 7; W140b's table in
+[`loud_W140b.table`](receipts/2026-11-27_founded_units/loud_W140b.table)):
+
+| lap mean | nats a place | loudness (octaves) | loudness against code (Spearman) |
+|---|---|---|---|
+| W138f | 0.6790 | 22.733 | −0.039 |
+| W138t | 0.6849 | 22.730 | −0.046 |
+| W138j | 0.6793 | 22.732 | −0.042 |
+| W139t | 0.6817 | 22.735 | −0.049 |
+| W139b (the row out) | 0.7039 | 22.704 | −0.080 |
+| W140k, W140b (the row out, one table) | 0.7027 | 22.703 | −0.082 |
+
+With the row out, the held code stands 0.022 nats a place over the row-in line and its places are 0.03 octaves quieter. The loud places
+are the ones she codes cheaply a little more often (−0.080 against −0.049).
+
+**Step (a)** (W138t against W138f). The face's code of a held unit fell `Δf = 0.961` bits, and the news over it rose `Δn/Δf = 0.056`,
+so G-Z82 held on both clauses. Her own forward code rose +0.0116 nats a place (±0.0013), +0.0191 of it at first letters; G-A2 (within
+0.003) missed. The face's stream stops at the restriction's material, `A` and `b_A`, which her row is formed from, so the row the level
+hands down moved with what the face asked of it.
+
+**The join** (W138j against W138f). Her joined code on the cut rows read 1.751903 bits a place against the control's 1.751835: flat.
+G-Z83, G-J3' and G-J4 held, every register within 0.0013 nats. The exponent did not stay flat: `g` rose to 0.177 and `a` to −0.0062,
+so `λ` stands near 0.18 at the mean `ρ` and G-J2' (within 0.05 of zero) missed. A positive exponent that buys nothing is the price
+read of a component whose news she already holds (`agent-inferred`): with the row in, the level's news reaches her twice.
+
+**Step (b), the row out** (W139b against W139t; G-B1 held, e5s7's parity `unequal=0`). Her code stands +0.0448 nats a place over the
+row-in line (±0.0024), under its +0.0527 at the mean saved before it. G-Z86 held on both clauses, and W139b continued beside W139t
+(rule 10 of a line's lap). A lap on, at W140b against W140t, the gap is +0.0352 (±0.0023), within G-Z89's 0.030 to 0.044. By class
+it is first letters +0.0586, marks +0.0561, inside letters +0.0300, spaces +0.0200 and digits +0.0175. So the gap falls by about a
+hundredth a lap. Her writes under the row out stand at 63 to 65% of the long panel's words in the lexicon, against 72% with it in.
+G-Z85's clauses: (i) 0.46 of her rise under step (a) at first letters, missed narrowly; (ii) W139b's own code at or under W139t's,
+missed (+0.0448); (iii) the face's code of a held unit within 0.3 bits of W139t's, held (7.450 against 7.491 bits).
+
+**The units met far back.** On the sixteen long rows at W138t's end, the face coded under her spelling 0.216 of the units last met
+more than 1,040 places earlier, against 0.271 of the units new to the row. G-Z84 (far over new at least 1.2) missed at 0.80.
+
+**The slow store read into the face** (W140k against W140b; `Scale::face_bank`, eleven rings of 2 to 2,048 sections at one e-fold a
+turn; G-K1 held, e5sa's parity `unequal=0`). Her forward code is equal bit for bit, 1.1412 nats a place in every class, so G-Z88 held:
+with the row out, an arm on the level leaves her fine field as its control's. The face fell 0.062 bits an epoch on the cut rows
+(3.886 against 3.948) and 0.037 on the long rows (4.592 against 4.628). That gain stands at the new and near units. On the long rows:
+
+| lap mean | new: units, under her, news | near (within 1,040 places) | far (past 1,040) | far over new |
+|---|---|---|---|---|
+| W140b | 3,318, 0.313, 0.369 | 5,284, 0.261, 0.207 | 735, 0.235, 0.228 | 0.75 |
+| W140k | 3,318, 0.324, 0.385 | 5,284, 0.271, 0.214 | 735, 0.223, 0.225 | 0.69 |
+
+G-Z87 missed on both clauses: far over new fell to 0.69, and the far units' news moved −0.003. The bank's rings reach past her skins,
+but their read enters the face as one more linear term of its logits shared by every unit. It sharpens what the face already codes.
+It counts no unit's own recurrence. The lap ran 5,346 s against the control's 4,849.
+
+**The count of the units met** (the formal thread's law of 13:07 UTC; `Scale::face_count`, the word `count`;
+[`unit_count.rs`](../../crates/engine/src/field/unit_count.rs), atlas `store.unit-count-in-the-level-face`). Each held unit's slot is
+charged by each compared epoch's held successor after that epoch's face reads it, and it fades on ten octaves, `ρ_o = e^(−1/2^o)` for
+`o = 1 … 10` (2 to 1,024 epochs: the long rows run 959 epochs). The count enters the unit's bias as a mass,
+`b_u = log₂ (n_u + Σ_o κ_o⁺ c_(u,o))` with `n_u = 2^(b₀ + b₁)` the face's own. So `∂z/∂κ_o = c/((n + A) ln 2)` and
+`∂z/∂b = n/(n + A)`: the face's bias covector is corrected by `−(p − q)(1 − n/(n + A))` at each counted unit. Both covectors move the
+code as small steps of `κ` and of the bias do. `κ` (ten entries on the material's grain) is founded at zero after the join's slopes.
+At zero the count state reads W140b's face bit for bit on 20 held rows (face.tsv equal;
+[`open_count_W140bc.txt`](receipts/2026-11-27_founded_units/open_count_W140bc.txt)). A development read of 30 sections runs 1,947 ms at
+the largest (median 1,818) against W139t's 1,837. After it, `κ` = −0.0078 on the 2-epoch octave (held at zero in the forward), +0.0049
+on the next two and +0.0059 on the rest. Gate 3 of e5sb reads EQUAL ([`gate3_e5sb.txt`](receipts/2026-11-27_founded_units/gate3_e5sb.txt)). Its parity on that state, where
+the counted terms are live, reads `unequal=0` over 3 sections at 10 host threads. The reproduction of W109's 24 sections and its
+lap's read are equal. The arm W141c and its control W141b (W140b's end continued) train on e5sb under the formal thread's G-Z90 and
+G-Z91 ([`GUESS_C1.txt`](receipts/2026-11-27_founded_units/GUESS_C1.txt)).
+
+**The count's lap** (W141c, 3,000 sections in 4,809 s against W140b's 4,849: the count costs the lap nothing). `κ` rose all lap: its
+end states read about 0.12, 0.31 and 0.50 at sections 1,000, 2,000 and 3,000. It peaks at 32 to 64 epochs at every save, and the 2-epoch
+octave stays at zero ([`kappa_W141c.txt`](receipts/2026-11-27_founded_units/kappa_W141c.txt); its end states move in steps of 1/32, the
+deposit's grain for that family). G-Z91 half held. (i) The 2-epoch octave stands clipped, so it held. (ii) Read as fixed, the least
+of 256 to 1,024 against the greatest of 4 to 64, it read 0.469 against 0.531, so it missed; by means it read 0.479 against 0.456.
+The octaves past 8 epochs are nearly collinear for a unit met within the last hundred epochs, so their profile is not what the
+deposit locates. What it locates is the weight a unit met `a` epochs back receives (the formal thread, 15:49 UTC):
+
+```text
+K(a) = Σ_o κ_o⁺ e^(−a/P_o)
+a (epochs back)       1     8     32    128   270   512   959
+K(a) at the lap end   4.04  3.27  2.32  1.35  0.88  0.53  0.27
+K(a) at the lap mean  3.32  2.66  1.88  1.09  0.71  0.43  0.22
+0.47 log₂(1,024/a)    4.70  3.29  2.35  1.41  0.90  0.47  0.04
+```
+
+From 8 epochs on, `K` is close to `0.47 log₂ (1,024/a)`: each octave of age holds the same weight. So the face's count is a calendar
+with no scale but the passage's own length, and a flat `κ` is a kernel linear in log age. `K` falls at every age: the face weighs most
+the unit met an epoch ago, where she copies too. Its covector is its own comparison and never reads her, so it learns its own best
+calendar. The copy law's order, weight where she has faded, can show only where a part reads her, which is the join's exponent (the
+formal thread's reading, 0.6).
+
+**G-Z90 missed on both clauses.** The sixteen long rows at the first lap means, both on one cut (15,399 epochs, 9,399 held)
+([`face_by_age_W141c.txt`](receipts/2026-11-27_founded_units/face_by_age_W141c.txt),
+[`face_by_age_W141b.txt`](receipts/2026-11-27_founded_units/face_by_age_W141b.txt)):
+
+| lap mean | new: units, under her, news | near | far | far over new |
+|---|---|---|---|---|
+| W141b (the control) | 3,341, 0.323, 0.363 | 5,326, 0.268, 0.200 | 732, 0.239, 0.213 | 0.74 |
+| W141c (the count) | 3,341, 0.323, 0.361 | 5,326, 0.271, 0.201 | 732, 0.238, 0.213 | 0.74 |
+
+The face codes 4.5720 against 4.5755 bits an epoch, and a held unit 6.730 against 6.736 bits: the count bought 0.004 bits an epoch.
+The count enters as `log₂ (1 + A/n_u)`, and the face's own bias mass stands large against `A`. On W141c's mean `b₀ + b₁` has a median
+of 4.1 bits (each about 2.0, deciles 0.1 to 3.4), so `n_u ≈ 17` against `K(1) = 3.3`. A unit met an epoch ago gains 0.26 bits, and one
+met 128 epochs ago 0.09. By rule 10 of a line's lap this is no null yet. `κ` rose linearly through the lap and moves in steps of 1/32,
+about one every 190 sections an octave, so the deposit's rate on that family bounded what one lap could show.
+
+On the hundred cut rows the face reads 3.8601 against the control's 3.8661 bits an epoch, and her forward code is 1.1363 nats a place
+in both (the row out). Paired unit by unit against her spelling
+([`face_vs_spelled_W141c.txt`](receipts/2026-11-27_founded_units/face_vs_spelled_W141c.txt)), the count's whole gain stands at the units
+met earlier in the row: `Δf = 0.035` bits there and −0.001 at units new to it. The news past her rose `+0.0006` there. She spells those
+units at 2.99 bits where the face codes them at 6.04, so the count sharpens the face exactly where she already copies.
+
+## 21. The count's chart repaired; the terrain read again; the sentence world and the chain's budget built
+
+**The count's chart** (the formal thread, 18:05 UTC). A logit chart fixes a bias only up to a shift its partition absorbs, so `n_u` is a
+count in a unit the chart lets drift while `c` counts meetings, and the count's term keeps one meaning only where its weight is carried in
+the slow count's unit. The slopes are now held as their logarithms (`κ_o = 2^(η_o)`, `η` on the faces' grain): a deposit moves each by a
+part of itself, its covector is `Σ (p − q) κ c / (n + A)`, and an octave founded off reads `κ = 0`. They are founded by their tension
+(`read-count-tension`, `tools/count_tension.py`): the code's descent covector in `κ` and its curvature, the face's Fisher information,
+read on held rows. On W141b's end the curvature at zero stood four orders under the covector (its largest eigenvalue 1.1e−4 a held epoch
+against 3e−3, a condition number near 2e12), so one Newton step from zero ran to `κ ≈ 50` where the count's logarithm no longer reads as
+its square. The founding steps instead by Levenberg–Marquardt on the actual held code of the even cut rows, each trial a state read again,
+and stops where the odd rows' code stops falling ([`count_found_W141b.txt`](receipts/2026-11-27_founded_units/count_found_W141b.txt)):
+
+| step | κ on the octaves of 32 to 1,024 epochs | held code, even rows (bits an epoch) | odd rows |
+|---|---|---|---|
+| 0 | off | 6.1919 | 6.3177 |
+| 1 | 10.7, 18.0, 21.4, 22.8, 23.3, 23.5 | 6.0600 | 6.1080 |
+| 2 | 45.7, 75.6, 83.5, 84.7, 84.5, 84.1 | 6.0005 | 6.0035 |
+| 7 (founded) | 0.10, 95.4, 127.5, 137.4, 140.5, 141.6 | 5.9997 | 5.9884 |
+
+The octaves of 2 to 16 epochs stayed off at every step. The weight a unit met `a` epochs back receives is then `K(1) ≈ 639`,
+`K(128) ≈ 378`, `K(512) ≈ 159` meetings a meeting, against `n_u ≈ 17`: wherever a unit has been met past 32 epochs (about 124 places),
+its passage count governs the face's bias. That is where her own worth of the past stood still through four laps (past 64 places). So the
+copy law's order shows in the founding itself (the formal thread's reading, 18:30 UTC, withdrawing its 15:46 one). No row of the 100 cut
+rows' text occurs in the 16 long rows': not one 64-character probe of any cut row is found there. Gate 3 of e5sc on the founded state reads
+EQUAL ([`gate3_e5sc.txt`](receipts/2026-11-27_founded_units/gate3_e5sc.txt)); G-C6 held. The arm W142x and its control W142b train under
+G-Z92 and G-C7 to G-C9 ([`GUESS_C3.txt`](receipts/2026-11-27_founded_units/GUESS_C3.txt)).
+
+**The terrain read again.** From November 25 no record scored the terrain panel, and from W137f it was not written. Written again at every
+lap mean since (96 held records, 16 of each kind, 32 places free; whole where a write opens with the reference and closes it with its line
+feed) ([`terrain_panel_W136k_to_W141b.txt`](receipts/2026-11-27_founded_units/terrain_panel_W136k_to_W141b.txt)):
+
+| lap mean | W136k | W137f | W138t | W138f | W138j | W139t | W139b | W140t | W140b | W141b |
+|---|---|---|---|---|---|---|---|---|---|---|
+| whole of 96 | 67 | 64 | 67 | 67 | 66 | 64 | 67 | 69 | 67 | 64 |
+
+It stands within about three of 67 through every arm since the face: none of them moved her composition, and with the row out none could,
+since the level reaches none of her writes. Copies and reversals stand at 14 to 16 of 16, and brackets at 10 to 14. Sums stand at 8 to 11,
+differences at 7 to 11 and products at 5 to 8, nearly every miss one place's turn off by one. The terrain panel is now read beside the nats
+at every lap.
+
+**The sentence world** ([`sentences.rs`](../../crates/athena/src/sentences.rs); Brandon's direction of 19:15 UTC). It is one level up from
+the arithmetic world: a regular language of sentences whose grammar recurs over a closed lexicon, each record `EXPRESSION = ANSWER`, each
+answer fixed by agreement with words that stand away from it. In `agree` a verb agrees with its head across zero to two phrases. In `nest`
+clauses close their verbs innermost first, as brackets close. In `tense` a verb takes its time word's tense. In `plural` a sentence is
+carried whole into the plural. Each noun fixes its own intransitive and transitive verb, as an opener fixes its closer. Agreement does the
+carry's job: in the formal thread's algebra (19:25 UTC, a theorem) both are the reset monoid on a held bit, the controller sets it, the
+words without number pass it, and the target reads it. The terrain's word `sentences` turns its regions over the six arithmetic kinds and
+then these four, so the arithmetic is met as often as before. Its held panel holds 64 records, scored by kind and, for the agreement
+kinds, by span and by an attractor of the other number between (`tools/sentence_score.py`, G-Z95).
+
+**The chain's budget** (the formal thread's law of 19:25 UTC on Brandon's limb lens of 19:03: attention is budgeted limb activity along
+depth chains, and normalization lives in that budget). Where the learner's word `budget` is set, a material map's entry steps over its
+row's and its column's pooled second moments, `√(R_i C_j / S)`, in place of its own `√v`; the moments are the entries' own, and only the
+divisor is pooled over the chain the entry stands on (Adafactor's factored moment). It equals the entry's own step on a rank-one moment
+and is smaller for a quiet entry on a loud chain. Why: her deposit divided each entry's step by the root of everything that had touched
+it; one law pushing one way survives that, and prose's many small laws, sharing entries, are averaged down (0.5).
+
+Both arms train from W142b's end beside one control, W143s, W143g and W143c, one lap each on e5se, under the formal thread's G-Z93 to
+G-Z96 and the lead's G-S1 to G-S4 ([`GUESS_S1.txt`](receipts/2026-11-27_founded_units/GUESS_S1.txt)).

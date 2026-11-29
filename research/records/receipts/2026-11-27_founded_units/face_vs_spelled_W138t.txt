@@ -1,0 +1,25 @@
+FACE_VS_SPELLED .local/run/units/spelled_W138t_MEAN.3000 held_units_read=5513 unread=0
+FACE_VS_SPELLED length=2 units=2111 face_under_spelled=0.145 face_bits=7.708 spelled_bits=4.305 spelled_less_face=-3.403 news_a_unit=0.185
+FACE_VS_SPELLED length=3 units=1835 face_under_spelled=0.161 face_bits=7.870 spelled_bits=4.723 spelled_less_face=-3.147 news_a_unit=0.178
+FACE_VS_SPELLED length=4 units=980 face_under_spelled=0.203 face_bits=6.749 spelled_bits=4.627 spelled_less_face=-2.122 news_a_unit=0.191
+FACE_VS_SPELLED length=5 units=380 face_under_spelled=0.155 face_bits=9.079 spelled_bits=6.278 spelled_less_face=-2.801 news_a_unit=0.172
+FACE_VS_SPELLED length=6 units=150 face_under_spelled=0.193 face_bits=10.407 spelled_bits=7.453 spelled_less_face=-2.955 news_a_unit=0.269
+FACE_VS_SPELLED length=7 units=45 face_under_spelled=0.200 face_bits=11.816 spelled_bits=9.054 spelled_less_face=-2.762 news_a_unit=0.456
+FACE_VS_SPELLED length=8 units=12 face_under_spelled=0.583 face_bits=11.332 spelled_bits=10.275 spelled_less_face=-1.057 news_a_unit=0.520
+FACE_VS_SPELLED met units=2045 face_under_spelled=0.112 face_bits=6.683 spelled_bits=2.926 spelled_less_face=-3.756 news_a_unit=0.105
+FACE_VS_SPELLED new units=3468 face_under_spelled=0.195 face_bits=8.460 spelled_bits=5.864 spelled_less_face=-2.596 news_a_unit=0.237
+FACE_VS_SPELLED all units=5513 face_under_spelled=0.164 face_bits=7.801 spelled_bits=4.775 spelled_less_face=-3.026 news_a_unit=0.188
+FACE_VS_SPELLED .local/run/units/spelled_W138f_MEAN.3000 held_units_read=5514 unread=0
+FACE_VS_SPELLED length=2 units=2108 face_under_spelled=0.102 face_bits=8.814 spelled_bits=4.259 spelled_less_face=-4.554 news_a_unit=0.138
+FACE_VS_SPELLED length=3 units=1838 face_under_spelled=0.097 face_bits=8.787 spelled_bits=4.660 spelled_less_face=-4.128 news_a_unit=0.116
+FACE_VS_SPELLED length=4 units=981 face_under_spelled=0.104 face_bits=7.682 spelled_bits=4.603 spelled_less_face=-3.079 news_a_unit=0.127
+FACE_VS_SPELLED length=5 units=380 face_under_spelled=0.108 face_bits=9.945 spelled_bits=6.202 spelled_less_face=-3.744 news_a_unit=0.135
+FACE_VS_SPELLED length=6 units=150 face_under_spelled=0.120 face_bits=11.046 spelled_bits=7.280 spelled_less_face=-3.766 news_a_unit=0.166
+FACE_VS_SPELLED length=7 units=45 face_under_spelled=0.200 face_bits=12.066 spelled_bits=8.861 spelled_less_face=-3.205 news_a_unit=0.520
+FACE_VS_SPELLED length=8 units=12 face_under_spelled=0.250 face_bits=11.615 spelled_bits=9.964 spelled_less_face=-1.651 news_a_unit=0.350
+FACE_VS_SPELLED met units=2044 face_under_spelled=0.066 face_bits=7.574 spelled_bits=2.885 spelled_less_face=-4.690 news_a_unit=0.074
+FACE_VS_SPELLED new units=3470 face_under_spelled=0.124 face_bits=9.482 spelled_bits=5.801 spelled_less_face=-3.681 news_a_unit=0.168
+FACE_VS_SPELLED all units=5514 face_under_spelled=0.102 face_bits=8.775 spelled_bits=4.720 spelled_less_face=-4.055 news_a_unit=0.133
+FACE_VS_SPELLED_PAIRED met units=1890 delta_f_fall=+0.8768 delta_n_rise=+0.0319 ratio=+0.036
+FACE_VS_SPELLED_PAIRED new units=3294 delta_f_fall=+1.0088 delta_n_rise=+0.0661 ratio=+0.066
+FACE_VS_SPELLED_PAIRED all units=5184 delta_f_fall=+0.9607 delta_n_rise=+0.0536 ratio=+0.056
