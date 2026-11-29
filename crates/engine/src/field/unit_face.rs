@@ -112,6 +112,7 @@ struct EpochFace {
     code: i64,
     escape: i128,
     rings: Option<[Vec<i64>; 2]>,
+    counted: Vec<(usize, i64)>,
 }
 
 /// [`epoch_face`]'s masses: each held unit's mass, their total, the escape's and the held path's (the two summing to the escape's total).
@@ -123,7 +124,7 @@ pub(crate) struct FaceMasses {
 }
 
 /// The face's masses after one epoch.
-pub(crate) fn face_masses(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits) -> FaceMasses {
+pub(crate) fn face_masses(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits, extra: &[(usize, i64)]) -> FaceMasses {
     let mut lanes: [Vec<i64>; 2] = [Vec::new(), Vec::new()];
     for i in 0..2 {
         lanes[i] = fu.residues[i]
@@ -135,7 +136,11 @@ pub(crate) fn face_masses(field: &Constitution, glue: &[i32], off: &FaceOffsets,
             })
             .collect();
     }
-    let z: Vec<i64> = fu.unit.iter().map(|s| lanes[0][s[0]] + lanes[1][s[1]]).collect();
+    let mut z: Vec<i64> = fu.unit.iter().map(|s| lanes[0][s[0]] + lanes[1][s[1]]).collect();
+    // [`Scale::face_count`] each unit met earlier in the passage, its count's term on 2^(−16) bits
+    for &(u, e) in extra {
+        z[u] += e;
+    }
     let zmax = z.iter().copied().max().unwrap_or(0);
     let m: Vec<u128> = z.iter().map(|&v| mass(field, v - zmax)).collect();
     let total: u128 = m.iter().sum::<u128>().max(1);
@@ -147,16 +152,16 @@ pub(crate) fn face_masses(field: &Constitution, glue: &[i32], off: &FaceOffsets,
 }
 
 #[allow(clippy::too_many_arguments)]
-fn epoch_face(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits, target: Option<usize>, returning: bool) -> EpochFace {
+fn epoch_face(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits, target: Option<usize>, returning: bool, extra: &[(usize, i64)]) -> EpochFace {
     // the lanes at the held units' residues (a product of two 32-bit words fits 64 bits whole, summed in 128), the joint and the escape
-    let FaceMasses { m, total, m_esc, m_hold } = face_masses(field, glue, off, d1, x, fu);
+    let FaceMasses { m, total, m_esc, m_hold } = face_masses(field, glue, off, d1, x, fu, extra);
     let both = m_esc + m_hold;
     let code = match target {
         Some(u) => face_code(m_hold, both) + face_code(m[u].max(1), total),
         None => face_code(m_esc, both),
     };
     if !returning {
-        return EpochFace { code, escape: 0, rings: None };
+        return EpochFace { code, escape: 0, rings: None, counted: Vec::new() };
     }
     let one = 1i128 << COVECTOR_BITS;
     let p_esc = ((m_esc << COVECTOR_BITS) + both / 2) / both;
@@ -173,15 +178,21 @@ fn epoch_face(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, 
         }
         pi
     });
-    EpochFace { code, escape, rings }
+    // [`Scale::face_count`] each counted unit's share less its target's, on 2^(−24): its count term's covector (none where the target
+    // escapes, whose code no held unit's logit reaches)
+    let counted = match target {
+        Some(u) => extra.iter().map(|&(v, _)| (v, (((m[v] << COVECTOR_BITS) + total / 2) / total) as i64 - if v == u { one as i64 } else { 0 })).collect(),
+        None => Vec::new(),
+    };
+    EpochFace { code, escape, rings, counted }
 }
 
 /// [definition; Fable's check and the formal thread's order of November 28 20:43 UTC, its step (a)] **The face's covector on the level's
 /// read** (`Scale::face_through`): one compared epoch's `δx̂¹_c = release(Σ_i Σ_r (π_i − q_i)(r) W_i(r, c) + (p_esc − 1[esc]) w_esc(c), 24)`
 /// on `2^(−24)`, what the level's lane chart's adjoint carries into its ticks and restriction.
 #[allow(clippy::too_many_arguments)]
-pub fn face_back(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits, target: Option<usize>) -> Vec<i64> {
-    let f = epoch_face(field, glue, off, d1, x, fu, target, true);
+pub fn face_back(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits, target: Option<usize>, extra: &[(usize, i64)]) -> Vec<i64> {
+    let f = epoch_face(field, glue, off, d1, x, fu, target, true, extra);
     let mut dr = vec![0i128; d1];
     for (c, slot) in dr.iter_mut().enumerate() {
         *slot += f.escape * glue[off.we + c] as i128;
@@ -207,11 +218,18 @@ pub fn face_back(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usiz
 /// it escapes.
 #[allow(clippy::too_many_arguments)]
 pub fn face_read(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits, target: Option<usize>, g: Option<&mut [i128]>) -> Result<i64> {
-    let f = epoch_face(field, glue, off, d1, x, fu, target, g.is_some());
+    face_read_counted(field, glue, off, d1, x, fu, target, g, &[]).map(|(code, _)| code)
+}
+
+/// [`face_read`] with each counted unit's term added to its logit (`Scale::face_count`): also each counted unit's share less its
+/// target's (`(unit, share − q)` on `2^(−24)`), where `g` is given.
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+pub fn face_read_counted(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits, target: Option<usize>, g: Option<&mut [i128]>, extra: &[(usize, i64)]) -> Result<(i64, Vec<(usize, i64)>)> {
+    let f = epoch_face(field, glue, off, d1, x, fu, target, g.is_some(), extra);
     if let Some(g) = g {
         add_epoch(g, off, d1, x, fu, &f);
     }
-    Ok(f.code)
+    Ok((f.code, f.counted))
 }
 
 /// One epoch's covector into the face's blocks.
@@ -244,10 +262,18 @@ fn add_epoch(g: &mut [i128], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceU
 /// partition gives the same bits.
 #[allow(clippy::too_many_arguments)]
 pub fn face_batch(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, read: &[i32], jobs: &[(usize, Option<usize>)], fu: &FaceUnits, g: Option<&mut [i128]>) -> (i64, usize, usize) {
+    face_batch_counted(field, glue, off, d1, read, jobs, fu, g, &[]).0
+}
+
+/// [`face_batch`] with each job's counted units' terms (`extras[k]` the `k`-th job's, empty where none; `Scale::face_count`): also each
+/// job's counted units' shares less their targets', in the jobs' order.
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+pub fn face_batch_counted(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, read: &[i32], jobs: &[(usize, Option<usize>)], fu: &FaceUnits, g: Option<&mut [i128]>, extras: &[Vec<(usize, i64)>]) -> ((i64, usize, usize), Vec<Vec<(usize, i64)>>) {
     use rayon::prelude::*;
     let x = |e: usize| &read[e * d1..(e + 1) * d1];
     let returning = g.is_some();
-    let faces: Vec<EpochFace> = jobs.par_iter().map(|&(e, t)| epoch_face(field, glue, off, d1, x(e), fu, t, returning)).collect();
+    let none: Vec<(usize, i64)> = Vec::new();
+    let faces: Vec<EpochFace> = jobs.par_iter().enumerate().map(|(k, &(e, t))| epoch_face(field, glue, off, d1, x(e), fu, t, returning, extras.get(k).unwrap_or(&none))).collect();
     let code = faces.iter().map(|f| f.code).sum();
     let escapes = jobs.iter().filter(|(_, t)| t.is_none()).count();
     if let Some(g) = g {
@@ -286,7 +312,8 @@ pub fn face_batch(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usi
             }
         }
     }
-    (code, jobs.len(), escapes)
+    let counted = faces.into_iter().map(|f| f.counted).collect();
+    ((code, jobs.len(), escapes), counted)
 }
 
 /// The compared epochs of a stream cut at `anchors` over its written `classes`: each closed epoch `j` whose successor `j + 1` is
@@ -365,7 +392,7 @@ mod unit_face_tests {
         // the covector on the level's read moves the code as a small step of the read does (a held successor and an escape): the code's
         // change over a step of 2^(−10) in one coordinate against the covector's prediction, both on 2^(−20) bits
         for t in [Some(target), None] {
-            let dr = face_back(&field, &glue, &off, d1, &x, &fu, t);
+            let dr = face_back(&field, &glue, &off, d1, &x, &fu, t, &[]);
             for c in 0..d1 {
                 let step = 1i32 << (FACE_BITS - 10);
                 let mut up = x;

@@ -125,6 +125,15 @@ pub struct Scale {
     /// rows at W138t's end the face coded under her spelling 0.216 of the units last met past her skins against 0.271 of units new to the
     /// passage (G-Z84 missed, 0.80 against at least 1.2): no ring of the level reached past her skins.
     pub face_bank: bool,
+    /// [definition; the formal thread's law of November 29 13:07 UTC] **The face counts the units met in the passage**
+    /// ([`super::unit_count`]): where set (on a level with a face), each held unit's bias is `log₂ (n_u + Σ_o κ_o⁺ c_(u,o))`, its slot
+    /// charged by each epoch's held successor and fading on ten octaves of the level's clock (2 to 1,024 epochs), `κ` (ten entries on the
+    /// material's grain, founded at zero) laid after the join's slopes and before `B_face`. Written as the word `count` after the face's
+    /// periods (and `join`, `through`), before `bankface`, only where set. Why: on the sixteen long held rows the face coded under her
+    /// spelling 0.22 to 0.24 of the units last met past her skins against 0.32 to 0.33 of units new to the passage (W140k's and W139b's
+    /// ends), and the slow store read into the face moved that share by 0.02 (G-Z87 missed): no part of the level counted a unit's own
+    /// recurrence in the passage.
+    pub face_count: bool,
     /// [definition; the lead, November 24, the record of the evening of November 23 §7; the formal thread's reading of the join,
     /// `agent-inferred`] **The level's own lane**: where set, the fine field's last face lane is the level's. The prolongation writes it
     /// alone (`B⁻`'s and `b_B⁻`'s rows of every other coordinate are held at zero) and nothing else writes it (the encodings' and the strand
@@ -163,7 +172,17 @@ impl Scale {
 
     /// The length of the face's blocks in the glue ([`Scale::face`]), none where the level has no face.
     pub fn face_len(&self) -> usize {
-        self.face.map_or(0, |p| super::unit_face::face_len(p, self.coarse.declaration.width) + if self.join { super::unit_join::JOIN_LEN } else { 0 } + self.face_bank_len())
+        self.face.map_or(0, |p| super::unit_face::face_len(p, self.coarse.declaration.width) + if self.join { super::unit_join::JOIN_LEN } else { 0 } + self.count_len() + self.face_bank_len())
+    }
+
+    /// The length of the count's slopes ([`Scale::face_count`]): `κ`'s ten octaves, none where the face counts nothing.
+    pub fn count_len(&self) -> usize {
+        if self.face_count && self.face.is_some() { super::unit_count::COUNT_OCTAVES } else { 0 }
+    }
+
+    /// The count's slopes' offset in the glue ([`Scale::face_count`]): after the join's slopes, before `B_face`.
+    pub fn count_at(&self) -> Option<usize> {
+        (self.count_len() > 0).then(|| self.glue.len() - self.face_bank_len() - self.count_len())
     }
 
     /// The length of `B_face` ([`Scale::face_bank`]): `D₁ × 2 R D₁`, none where the face reads no bank.
@@ -665,6 +684,9 @@ pub(crate) struct ScalePass {
     /// [`Scale::face_bank`] The face's read of each epoch, `x̂¹ + release(B_face r̂(bank), 24)` (`[j][D₁]`); empty where the face reads
     /// `x̂¹` alone.
     face_x: Vec<i32>,
+    /// [`Scale::face_count`] Each epoch's counted units' terms (`[j]`, the units met before it in the stream), empty where the face
+    /// counts nothing.
+    count_terms: Vec<Vec<super::unit_count::CountTerm>>,
 }
 
 impl ScalePass {
@@ -684,6 +706,16 @@ impl ScalePass {
         &x[j * d1..(j + 1) * d1]
     }
 
+    /// What the face adds to each counted unit's logit after epoch `j` ([`Scale::face_count`]), none where it counts nothing.
+    pub(crate) fn face_extra(&self, j: usize) -> Vec<(usize, i64)> {
+        self.count_terms.get(j).map_or_else(Vec::new, |t| super::unit_count::count_extras(t))
+    }
+
+    /// Each epoch's counted units' logit terms ([`Scale::face_count`]), `[j]`, empty where the face counts nothing.
+    pub(crate) fn face_extras(&self) -> Vec<Vec<(usize, i64)>> {
+        self.count_terms.iter().map(|t| super::unit_count::count_extras(t)).collect()
+    }
+
     /// Every epoch's face read, as [`ScalePass::face_input`] reads it.
     pub(crate) fn face_inputs(&self) -> &[i32] {
         if self.face_x.is_empty() { &self.coarse_read } else { &self.face_x }
@@ -701,7 +733,7 @@ impl ScalePass {
             .iter()
             .map(|&(j, target, _)| {
                 let k = (j + e / 2) % e.max(1);
-                Ok((j, target, super::unit_face::face_read(field, &s.glue, &off, d1, self.face_input(k, d1), fu, target, None)?))
+                Ok((j, target, super::unit_face::face_read_counted(field, &s.glue, &off, d1, self.face_input(k, d1), fu, target, None, &self.face_extra(j))?.0))
             })
             .collect()
     }
@@ -713,7 +745,7 @@ impl ScalePass {
         let trie = super::unit_join::UnitTrie::of(fu, field.declaration.alphabet);
         let her = |t: usize, x: usize| faces[t].masses[x];
         let totals: Vec<Option<u128>> = faces.iter().enumerate().map(|(t, f)| (t > 0).then_some(f.total)).collect();
-        Some(super::unit_join::strand_join(field, &s.glue, &off, at, s.coarse.declaration.width, fu, &trie, &self.cut.anchors, classes, targets, &her, &totals, field.declaration.alphabet, self.face_inputs(), 0))
+        Some(super::unit_join::strand_join(field, &s.glue, &off, at, s.coarse.declaration.width, fu, &trie, &self.cut.anchors, classes, targets, &her, &totals, field.declaration.alphabet, self.face_inputs(), 0, &self.face_extras()))
     }
 
     /// The level's receipt's code ([`Scale::receipt`]): the summed code of the written symbols at the prolonged rows' faces, on the
@@ -892,6 +924,9 @@ impl Constitution {
             if let Some(j) = s.join_at() {
                 out.extend(super::unit_join::join_families(j, at));
             }
+            if let Some(k) = s.count_at() {
+                out.push((at + k, s.count_len(), MATERIAL_BITS));
+            }
             if let Some(fb) = s.face_bank_at() {
                 out.push((at + fb, s.face_bank_len(), MATERIAL_BITS));
             }
@@ -930,6 +965,10 @@ impl Constitution {
             // the join's slopes, each read by one term (`a`'s by the odds ρ)
             if s.join_at().is_some() {
                 out.extend([1, 1]);
+            }
+            // the count's slopes, each read by one count a unit
+            if s.count_at().is_some() {
+                out.push(1);
             }
             // `B_face` reads the bank's read, `2 R D₁` terms
             if s.face_bank_at().is_some() {
@@ -1027,7 +1066,7 @@ impl Constitution {
             *v = fit32((k * ((three << MATERIAL_BITS) / pd) as i128) >> 31, "a founded value outgrew its 32-bit carrier")?;
         }
         let mut out = self.clone();
-        out.scale = Some(Box::new(Scale { units: None, face: None, join: false, face_through: false, rowless: false, face_bank: false, harmonics, split, coarse, glue, receipt: false, inside: false, strand: false, bank: Vec::new(), lane: false }));
+        out.scale = Some(Box::new(Scale { units: None, face: None, join: false, face_through: false, rowless: false, face_count: false, face_bank: false, harmonics, split, coarse, glue, receipt: false, inside: false, strand: false, bank: Vec::new(), lane: false }));
         Ok((out, at))
     }
 
@@ -1323,8 +1362,12 @@ impl Constitution {
         // [`Scale::face`] After each closed epoch of the known stream, the level's read codes the next epoch's unit.
         if let (Some(off), Some(u)) = (s.face_offsets(), s.units.as_ref()) {
             let fu = std::sync::Arc::new(super::unit_face::FaceUnits::of(u));
-            for (j, target) in super::unit_face::compared_epochs(&cut.anchors, &targets[..n.min(targets.len())], self.declaration.alphabet, &fu) {
-                let code = super::unit_face::face_read(self, g, &off, d1, out.face_input(j, d1), &fu, target, None)?;
+            let known = &targets[..n.min(targets.len())];
+            if let Some(k) = s.count_at() {
+                out.count_terms = super::unit_count::strand_count_terms(self, g, &off, k, &fu, &cut.anchors, known, self.declaration.alphabet);
+            }
+            for (j, target) in super::unit_face::compared_epochs(&cut.anchors, known, self.declaration.alphabet, &fu) {
+                let code = super::unit_face::face_read_counted(self, g, &off, d1, out.face_input(j, d1), &fu, target, None, &out.face_extra(j))?.0;
                 out.face.push((j, target, code));
             }
             out.face_units = Some(fu);
@@ -1405,7 +1448,11 @@ impl Constitution {
             let at = self.theta.len() + s.coarse.theta.len();
             let gg = &mut g[at..];
             for &(j, target, _) in &pass.face {
-                super::unit_face::face_read(self, &s.glue, &off, d1, pass.face_input(j, d1), fu, target, Some(&mut *gg))?;
+                let (_, shares) = super::unit_face::face_read_counted(self, &s.glue, &off, d1, pass.face_input(j, d1), fu, target, Some(&mut *gg), &pass.face_extra(j))?;
+                // [`Scale::face_count`] the count's slopes and its share of the counted units' biases
+                if let (Some(k), Some(terms)) = (s.count_at(), pass.count_terms.get(j)) {
+                    super::unit_count::count_return(self, terms, &shares, &off, fu, k, gg);
+                }
             }
         }
         // The prolongation: `δv⁻_k(j) = release(Σ_(t reads j) h_k(φ_t) δx_t, 30)` over the known sites and the open places that read
@@ -1455,7 +1502,7 @@ impl Constitution {
             let epochs = pass.definite.len();
             let mut dr = vec![0i64; epochs * d1];
             for &(j, target, _) in &pass.face {
-                let back = super::unit_face::face_back(self, &s.glue, &off, d1, pass.face_input(j, d1), fu, target);
+                let back = super::unit_face::face_back(self, &s.glue, &off, d1, pass.face_input(j, d1), fu, target, &pass.face_extra(j));
                 for (slot, v) in dr[j * d1..(j + 1) * d1].iter_mut().zip(back) {
                     *slot += v;
                 }

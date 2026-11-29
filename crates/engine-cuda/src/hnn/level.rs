@@ -53,6 +53,9 @@ pub(crate) struct TowerRun<'c> {
     /// [`Scale::face_bank`] The slow store's read's covector from the face (`[j][2 R D₁]` on `2^(−24)`), formed on the host and run through
     /// the bank's reverse on the card.
     pub(crate) face_dbank: Vec<i64>,
+    /// [`Scale::face_count`] each strand region's counted units' logit terms by its epochs (in `TowerBatch::unit_face`'s order), what the
+    /// join reads its faces with.
+    pub(crate) face_extras: Vec<Vec<Vec<(usize, i64)>>>,
 }
 
 /// A site that reads no epoch (`LEVEL_NONE` in `kernels/field.cu`).
@@ -148,7 +151,7 @@ impl<'c> Resident<'c> {
             None
         };
         let face_g = (returning && s.face.is_some()).then(|| vec![0i128; s.glue.len()]);
-        Ok(TowerRun { cwords, glue_at: glue.device_ptr(), _cup: cup, _glue: glue, cg, gg, harmonics: s.harmonics, split: s.split, section: level_section(field.declaration.alphabet), pi: field.half_turn(), offsets, reach_a: reach(a, offsets.1), reach_b: reach(b, offsets.3), before, face_g, face_code: (0, 0, 0), face_read: Vec::new(), face_dr: Vec::new(), face_dbank: Vec::new() })
+        Ok(TowerRun { cwords, glue_at: glue.device_ptr(), _cup: cup, _glue: glue, cg, gg, harmonics: s.harmonics, split: s.split, section: level_section(field.declaration.alphabet), pi: field.half_turn(), offsets, reach_a: reach(a, offsets.1), reach_b: reach(b, offsets.3), before, face_g, face_code: (0, 0, 0), face_read: Vec::new(), face_dr: Vec::new(), face_dbank: Vec::new(), face_extras: Vec::new() })
     }
 
     /// A batch's epochs staged as the level's field's regions (an epoch definite where its every place is, keyed where any is: unresolved
@@ -553,14 +556,37 @@ impl<'c> Resident<'c> {
             .iter()
             .flat_map(|(base, anchors, classes, _)| holonics_engine::field::unit_face::compared_epochs(anchors, classes, alphabet, &fu).into_iter().map(move |(j, t)| (base + j, t)))
             .collect();
+        // [`Scale::face_count`] each strand region's count terms by its epochs, on the host's threads (the engine's own
+        // `strand_count_terms`), and each job's in the jobs' order
+        use rayon::prelude::*;
+        let terms: Vec<Vec<Vec<holonics_engine::field::unit_count::CountTerm>>> = match s.count_at() {
+            Some(k) => tb.unit_face.par_iter().map(|(_, anchors, classes, _)| holonics_engine::field::unit_count::strand_count_terms(field, &s.glue, &off, k, &fu, anchors, classes, alphabet)).collect(),
+            None => Vec::new(),
+        };
+        let job_terms: Vec<&[holonics_engine::field::unit_count::CountTerm]> = if terms.is_empty() {
+            Vec::new()
+        } else {
+            tb.unit_face
+                .iter()
+                .zip(&terms)
+                .flat_map(|((_, anchors, classes, _), t)| holonics_engine::field::unit_face::compared_epochs(anchors, classes, alphabet, &fu).into_iter().map(move |(j, _)| &t[j][..]))
+                .collect()
+        };
+        let extras: Vec<Vec<(usize, i64)>> = job_terms.iter().map(|t| holonics_engine::field::unit_count::count_extras(t)).collect();
         // [the lead, November 28] The batch's realization of the face (`face_batch`): the epochs' faces on the host's threads, then each
         // residue's row on a thread of its own; bit for bit the epochs' single reads. The face keeps its own comparison where the level joins
         // her face (`unit_join_host`); the level's read is kept for the join.
-        let (code, n, esc) = holonics_engine::field::unit_face::face_batch(field, &s.glue, &off, d1, &read, &jobs, &fu, tr.face_g.as_deref_mut());
+        let ((code, n, esc), shares) = holonics_engine::field::unit_face::face_batch_counted(field, &s.glue, &off, d1, &read, &jobs, &fu, tr.face_g.as_deref_mut(), &extras);
+        if let (Some(k), Some(g)) = (s.count_at(), tr.face_g.as_deref_mut()) {
+            for (t, sh) in job_terms.iter().zip(&shares) {
+                holonics_engine::field::unit_count::count_return(field, t, sh, &off, &fu, k, g);
+            }
+        }
+        tr.face_extras = terms.iter().map(|by| by.iter().map(|t| holonics_engine::field::unit_count::count_extras(t)).collect()).collect();
         // [step (a)] Where the face's covector reaches the level's own loci, its covector on the level's read, each compared epoch's.
         if s.face_through && tr.face_g.is_some() {
-            use rayon::prelude::*;
-            let backs: Vec<(usize, Vec<i64>)> = jobs.par_iter().map(|&(e, t)| (e, holonics_engine::field::unit_face::face_back(field, &s.glue, &off, d1, &read[e * d1..(e + 1) * d1], &fu, t))).collect();
+            let none: Vec<(usize, i64)> = Vec::new();
+            let backs: Vec<(usize, Vec<i64>)> = jobs.par_iter().enumerate().map(|(q, &(e, t))| (e, holonics_engine::field::unit_face::face_back(field, &s.glue, &off, d1, &read[e * d1..(e + 1) * d1], &fu, t, extras.get(q).unwrap_or(&none)))).collect();
             let mut dr = vec![0i64; tb.st.sites.max(epochs) * d1];
             for (e, back) in backs {
                 for (slot, v) in dr[e * d1..(e + 1) * d1].iter_mut().zip(back) {
@@ -605,14 +631,15 @@ impl<'c> Resident<'c> {
         let joins: Vec<(usize, usize, holonics_engine::field::unit_join::StrandJoin)> = tb
             .unit_face
             .par_iter()
-            .map(|(base, anchors, known, first)| {
+            .enumerate()
+            .map(|(q, (base, anchors, known, first))| {
                 let n = known.len();
                 let open = |i: usize| first + n + i;
                 let compared = |i: usize| i > 0 && unresolved[open(i)] != 0;
                 let targets: Vec<usize> = (0..n).map(|i| if compared(i) && staged[open(i)].0 != 0 { classes[open(i)] as usize } else { holonics_engine::field::UNCOMPARED }).collect();
                 let tots: Vec<Option<u128>> = (0..n).map(|i| compared(i).then(|| totals[open(i)] as u128)).collect();
                 let her = |i: usize, x: usize| u128::from(masses[open(i) * a + x]);
-                (*first, n, holonics_engine::field::unit_join::strand_join(field, &s.glue, &off, at, d1, &fu, &trie, anchors, known, &targets, &her, &tots, a, read, *base))
+                (*first, n, holonics_engine::field::unit_join::strand_join(field, &s.glue, &off, at, d1, &fu, &trie, anchors, known, &targets, &her, &tots, a, read, *base, tr.face_extras.get(q).map_or(&[][..], |v| &v[..])))
             })
             .collect();
         let (mut sites, mut rows, mut shares, mut faces) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());

@@ -1508,6 +1508,33 @@ pub fn found_through(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [definition; the formal thread's law of November 29 13:07 UTC] `found-count STATE STATE_SHA OUT`: **the state whose face counts the
+/// units met in the passage** ([`holonics_engine::field::Learner::with_count`]): `κ`'s ten octaves after the join's slopes at zero, so every
+/// face reads as before and the count's covector is live. Every other line of the state is kept. Written and read back.
+pub fn found_count(args: &[String]) -> Result<()> {
+    if args.len() != 4 {
+        return Err("found-count STATE STATE_SHA OUT".into());
+    }
+    let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
+    let end = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
+    if end.to_text().as_bytes() != text.as_slice() {
+        return Err("a state that does not read and write back byte for byte".into());
+    }
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err("a founded state's path that exists".into());
+    }
+    let founded = end.with_count().map_err(|e| e.to_string())?;
+    let written = founded.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    std::fs::write(out, &written)?;
+    let s = founded.field.scale.as_deref().ok_or("a counting state with no level")?;
+    println!("FOUND_COUNT count_at={:?} glue={} entries={} lattice={}", s.count_at(), s.glue.len(), founded.field.material_len(), founded.lattice.is_some());
+    Ok(())
+}
+
 /// [definition; the review's step 3, the lead, November 28] `found-join STATE STATE_SHA OUT`: **the state whose level joins her face**
 /// ([`holonics_engine::field::Learner::with_join`]): the join's slopes after the face's blocks at `g = a = 0`, so its exponent opens at
 /// zero and every face is hers. Every other line of the state is kept. Written and read back.

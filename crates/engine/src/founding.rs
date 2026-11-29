@@ -399,7 +399,7 @@ impl Constitution {
             debug_assert_eq!((len0, gfrom.len()), (bb0 + h * dw, total1));
             debug_assert_eq!(ng, from.len());
             from.extend(gfrom);
-            out.scale = Some(Box::new(Scale { units: sc.units.clone(), face: sc.face, join: sc.join, face_through: sc.face_through, rowless: sc.rowless, face_bank: sc.face_bank, harmonics: h, split: sc.split, coarse: sc.coarse.clone(), glue, receipt: sc.receipt, inside: sc.inside, strand: sc.strand, bank: sc.bank.clone(), lane: sc.lane }));
+            out.scale = Some(Box::new(Scale { units: sc.units.clone(), face: sc.face, join: sc.join, face_through: sc.face_through, rowless: sc.rowless, face_count: sc.face_count, face_bank: sc.face_bank, harmonics: h, split: sc.split, coarse: sc.coarse.clone(), glue, receipt: sc.receipt, inside: sc.inside, strand: sc.strand, bank: sc.bank.clone(), lane: sc.lane }));
         }
         Ok((out, from))
     }
@@ -1021,6 +1021,28 @@ impl Constitution {
         out.scale = Some(Box::new(sc));
         let mut from: Vec<Option<usize>> = (0..total).map(Some).collect();
         from.resize(out.material_len(), None);
+        Ok((out, from))
+    }
+
+    /// [definition; the formal thread's law of November 29 13:07 UTC] **The field whose face counts the units met in the passage**
+    /// ([`crate::field::Scale::face_count`]): `κ` (ten octaves) laid after the join's slopes and before `B_face`, at zero, so every face reads
+    /// as before and the count's covector is live there. Also the map over the whole material from each new entry to the old one it copies.
+    /// Refused on a level with no face or one that counts.
+    pub fn with_count(&self) -> Result<(Self, Vec<Option<usize>>)> {
+        let Some(s) = self.scale.as_deref() else { return refuse("a count on a field with no level") };
+        if s.face.is_none() || s.face_count {
+            return refuse("a count on a level with no face, or one that counts already");
+        }
+        let total = self.material_len();
+        let mut out = self.clone();
+        let mut sc = s.clone();
+        let pos = sc.glue.len() - sc.face_bank_len();
+        sc.face_count = true;
+        let k = crate::field::unit_count::COUNT_OCTAVES;
+        sc.glue.splice(pos..pos, std::iter::repeat_n(0, k));
+        out.scale = Some(Box::new(sc));
+        let at = total - s.glue.len() + pos;
+        let from: Vec<Option<usize>> = (0..out.material_len()).map(|i| if i < at { Some(i) } else if i < at + k { None } else { Some(i - k) }).collect();
         Ok((out, from))
     }
 
@@ -2029,6 +2051,36 @@ impl Learner {
                 spread.extend([0; crate::field::unit_join::JOIN_LEN]);
                 if spread.len() != field.families_all().len() {
                     return refuse("a lattice whose families do not meet the joined level's");
+                }
+                Some(Lattice { spread, rest: mapped(&l.rest) })
+            }
+            None => None,
+        };
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+    }
+
+    /// [definition; the formal thread's law of November 29 13:07 UTC] **The learner whose face counts the units met in the passage**
+    /// ([`Constitution::with_count`]), every other line of the state kept as [`Learner::with_join`] keeps them, the count's family read whole
+    /// until a save reads its spread. Refused while a step is held.
+    pub fn with_count(&self) -> Result<Self> {
+        if self.held.is_some() {
+            return refuse("a learner counts its level's units after its held step is read");
+        }
+        let (field, from_map) = self.field.with_count()?;
+        let mapped = |v: &[i32]| -> Vec<i32> { from_map.iter().map(|o| o.map_or(0, |i| v[i])).collect() };
+        let first = from_map.iter().map(|o| o.map_or(0, |i| self.first[i])).collect();
+        let second = from_map.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();
+        let own_rates = self.own_rates.as_ref().map(|own| from_map.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect());
+        let remainder = self.remainder.as_ref().map(|r| from_map.iter().map(|o| o.map_or(0, |i| r[i])).collect());
+        let carried = self.carried.as_ref().map(|(a, b)| (mapped(a), mapped(b)));
+        let banked = field.scale.as_deref().is_some_and(|s| s.face_bank_at().is_some());
+        let lattice = match &self.lattice {
+            Some(l) => {
+                let mut spread = l.spread.clone();
+                let at = spread.len() - usize::from(banked);
+                spread.insert(at, 0);
+                if spread.len() != field.families_all().len() {
+                    return refuse("a lattice whose families do not meet the counting level's");
                 }
                 Some(Lattice { spread, rest: mapped(&l.rest) })
             }

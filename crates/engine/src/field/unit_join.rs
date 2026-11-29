@@ -96,7 +96,7 @@ pub struct StrandJoin {
 
 /// `2^z` for `z ≤ 0` on `2^(−16)` bits, on `2^(−62)` ([`mass`] reads it on `2^(−60)`: a face's fraction `2^(f − 1)` on `2^(−62)`,
 /// halved).
-fn pow2(field: &Constitution, z: i64) -> u128 {
+pub(super) fn pow2(field: &Constitution, z: i64) -> u128 {
     mass(field, z) << (UNIT_BITS - mass(field, 0).ilog2())
 }
 
@@ -111,8 +111,8 @@ struct EpochMu {
     esc: u128,
 }
 
-fn epoch_mu(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits) -> EpochMu {
-    let fm = face_masses(field, glue, off, d1, x, fu);
+fn epoch_mu(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits, extra: &[(usize, i64)]) -> EpochMu {
+    let fm = face_masses(field, glue, off, d1, x, fu, extra);
     let both = fm.m_esc + fm.m_hold;
     let hold = (fm.m_hold << UNIT_BITS) / both;
     EpochMu {
@@ -187,6 +187,7 @@ fn join_at(
 /// `her(t, x)` her own face's mass at place `t` and letter `x` with `totals[t]` its total (`None` at the first place and where a place
 /// carries no face), and the level's read after epoch `e`'s ticks at `base + e` in `read` (`D₁` words on `2^(−16)`). `glue` holds the face
 /// at `off` and the join's slopes at `at`. Her code of each prefix is read at its targets (in training, the passage's own symbols).
+/// `extras[e]` is what the face adds to its counted units' logits after epoch `e` (`Scale::face_count`; empty where it counts nothing).
 #[allow(clippy::too_many_arguments)]
 pub fn strand_join(
     field: &Constitution,
@@ -204,6 +205,7 @@ pub fn strand_join(
     letters: usize,
     read: &[i32],
     base: usize,
+    extras: &[Vec<(usize, i64)>],
 ) -> StrandJoin {
     let n = totals.len();
     let one = 1i64 << COVECTOR_BITS;
@@ -220,7 +222,8 @@ pub fn strand_join(
         if from >= to {
             continue;
         }
-        let m = epoch_mu(field, glue, off, d1, &read[(base + e - 1) * d1..(base + e) * d1], fu);
+        // [`Scale::face_count`] the epoch's counted units, where the face counts them
+        let m = epoch_mu(field, glue, off, d1, &read[(base + e - 1) * d1..(base + e) * d1], fu, extras.get(e - 1).map_or(&[][..], |v| &v[..]));
         let (mut word, mut spelled, mut prefix) = (0u128, true, 0i64);
         for t in from..to {
             let len = t - from;
@@ -328,14 +331,14 @@ mod unit_join_tests {
         let anchors = [0usize, 3];
         let classes = [0usize, 0, 0, 1, 2, 3, 4, 4];
         let read = vec![0i32; 2 * d1];
-        let opening = strand_join(&field, &glue, &off, at, d1, &fu, &trie, &anchors, &classes, &classes, &her, &totals, 5, &read, 0);
+        let opening = strand_join(&field, &glue, &off, at, d1, &fu, &trie, &anchors, &classes, &classes, &her, &totals, 5, &read, 0, &[]);
         assert!(
             opening.faces.iter().chain(opening.share.iter().map(|_| &None)).all(Option::is_none),
             "the opening sets nothing over her face"
         );
         assert!(opening.slopes[0] != 0, "the exponent's covector is live at its opening");
         glue[at] = 1 << MATERIAL_BITS;
-        let j = strand_join(&field, &glue, &off, at, d1, &fu, &trie, &anchors, &classes, &classes, &her, &totals, 5, &read, 0);
+        let j = strand_join(&field, &glue, &off, at, d1, &fu, &trie, &anchors, &classes, &classes, &her, &totals, 5, &read, 0, &[]);
         // the first epoch has no face before it, and the second's last two places continue no held unit
         for t in [0, 1, 2, 6, 7] {
             assert!(j.faces[t].is_none(), "place {t}");

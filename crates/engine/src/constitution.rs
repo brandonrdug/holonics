@@ -320,7 +320,7 @@ impl Constitution {
         if let Some(s) = &self.scale {
             let glue: Vec<String> = s.glue.iter().map(i32::to_string).collect();
             let bank = if s.bank.is_empty() { String::new() } else { format!(" bank {}", s.bank.iter().map(u32::to_string).collect::<Vec<_>>().join(",")) };
-            let face = s.face.map_or(String::new(), |p| format!(" face {} {}{}{}{}", p[0], p[1], if s.join { " join" } else { "" }, if s.face_through { " through" } else { "" }, if s.face_bank { " bankface" } else { "" }));
+            let face = s.face.map_or(String::new(), |p| format!(" face {} {}{}{}{}{}", p[0], p[1], if s.join { " join" } else { "" }, if s.face_through { " through" } else { "" }, if s.face_count { " count" } else { "" }, if s.face_bank { " bankface" } else { "" }));
             out.push_str(&format!("level {} {}{}{}{}{face}{bank}\n{}{}\n", s.harmonics, s.split, if s.strand { " strand" } else { "" }, if s.receipt { if s.inside { " receipt inside" } else { " receipt" } } else { "" }, if s.lane { if s.rowless { " lane rowless" } else { " lane" } } else if s.rowless { " rowless" } else { "" }, s.coarse.to_text(), glue.join(" ")));
             // [the lead, November 27] The level's founded units on their own lines after the glue, where it holds them ([`Scale::units`]).
             if let Some(u) = &s.units {
@@ -358,19 +358,23 @@ impl Constitution {
             // [the lead, November 28] The word `join` after the face's periods, where the level joins her face ([`Scale::join`]).
             // [the lead, November 28] The word `through` last after them, where the face's covector reaches the level's own loci
             // ([`Scale::face_through`]).
-            let (head, face, join, face_through, face_bank) = match head.rsplit_once(" face ") {
+            // [the lead, November 29] The word `count` after them and before `bankface`, where the face counts the units met in the passage
+            // ([`Scale::face_count`]).
+            let (head, face, join, face_through, face_count, face_bank) = match head.rsplit_once(" face ") {
                 Some((h, p)) => {
                     let face_bank = p.ends_with(" bankface");
                     let p = p.strip_suffix(" bankface").unwrap_or(p);
+                    let face_count = p.ends_with(" count");
+                    let p = p.strip_suffix(" count").unwrap_or(p);
                     let face_through = p.ends_with(" through");
                     let p = p.strip_suffix(" through").unwrap_or(p);
                     let join = p.ends_with(" join");
                     let p = p.strip_suffix(" join").unwrap_or(p);
                     let w: Vec<usize> = p.split(' ').map(|x| x.parse::<usize>().map_err(|_| TowerError::Refused("a level's face that is not two periods"))).collect::<Result<_>>()?;
                     let [p0, p1] = w[..] else { return refuse("a level's face that is not two periods") };
-                    (h, Some([p0, p1]), join, face_through, face_bank)
+                    (h, Some([p0, p1]), join, face_through, face_count, face_bank)
                 }
-                None => (head, None, false, false, false),
+                None => (head, None, false, false, false, false),
             };
             // [the lead, November 24] The word `lane` last, where the fine field's last lane is the level's own ([`Scale::lane`]).
             // [the lead, November 28] The word `rowless` last before the face, where the row is out ([`Scale::rowless`]).
@@ -394,7 +398,7 @@ impl Constitution {
             let before = crate::field::scale::glue_before_len(harmonics, field.declaration.width, coarse.declaration.width);
             let banked = crate::field::scale::glue_bank_len(harmonics, field.declaration.width, coarse.declaration.width, bank.len());
             let d1c = coarse.declaration.width;
-            let faced = face.map_or(0, |p| crate::field::unit_face::face_len(p, d1c) + if join { crate::field::unit_join::JOIN_LEN } else { 0 } + if face_bank { d1c * 2 * bank.len() * d1c } else { 0 });
+            let faced = face.map_or(0, |p| crate::field::unit_face::face_len(p, d1c) + if join { crate::field::unit_join::JOIN_LEN } else { 0 } + if face_count { crate::field::unit_count::COUNT_OCTAVES } else { 0 } + if face_bank { d1c * 2 * bank.len() * d1c } else { 0 });
             if (glue.len() != len && glue.len() != len + before + banked + faced) || ((banked > 0 || faced > 0) && glue.len() == len) || harmonics == 0 || split == 0 || split >= field.declaration.ticks || !field.declaration.opening {
                 return refuse("a level's glue that is not its declaration's length, a split outside the ticks, or a field without the opening's block");
             }
@@ -402,7 +406,7 @@ impl Constitution {
             if face.is_some() && units.as_ref().map(|u| u.periods) != face {
                 return refuse("a level's face whose periods are not its unit store's rings");
             }
-            field.scale = Some(Box::new(Scale { harmonics, split, coarse, glue, receipt, inside, strand, bank, lane, units, face, join, face_through, rowless, face_bank }));
+            field.scale = Some(Box::new(Scale { harmonics, split, coarse, glue, receipt, inside, strand, bank, lane, units, face, join, face_through, rowless, face_count, face_bank }));
         }
         Ok(field)
     }
