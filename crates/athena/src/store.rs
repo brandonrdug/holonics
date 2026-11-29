@@ -1444,6 +1444,36 @@ pub fn found_bank(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [definition; step (b) of the formal thread's order of November 28 20:44 UTC] `found-rowless STATE STATE_SHA OUT`: **the state whose
+/// level adds nothing into her states** ([`holonics_engine::field::Scale::rowless`]): the word `rowless` on the level's line and nothing
+/// else, every entry the source's (the prolongation's blocks stand, read by nothing). Written and read back.
+pub fn found_rowless(args: &[String]) -> Result<()> {
+    if args.len() != 4 {
+        return Err("found-rowless STATE STATE_SHA OUT".into());
+    }
+    let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
+    let mut end = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
+    if end.to_text().as_bytes() != text.as_slice() {
+        return Err("a state that does not read and write back byte for byte".into());
+    }
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err("a founded state's path that exists".into());
+    }
+    let s = end.field.scale.as_deref_mut().ok_or("a state with no level")?;
+    if s.rowless {
+        return Err("a level whose row is out already".into());
+    }
+    s.rowless = true;
+    let written = end.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    std::fs::write(out, &written)?;
+    println!("FOUND_ROWLESS entries={} lattice={}", end.field.material_len(), end.lattice.is_some());
+    Ok(())
+}
+
 /// [definition; step (a) of the formal thread's order of November 28 20:44 UTC] `found-through STATE STATE_SHA OUT`: **the state whose
 /// face's covector reaches the level's own loci** ([`holonics_engine::field::Scale::face_through`]): the word `through` on the level's line
 /// and nothing else, so every face and every entry is the source's and only the return changes. Written and read back.

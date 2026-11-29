@@ -100,6 +100,9 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-epochs") {
         return athena::store::read_epochs(&rest[1..]);
     }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("found-rowless") {
+        return athena::store::found_rowless(&rest[1..]);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("found-through") {
         return athena::store::found_through(&rest[1..]);
     }

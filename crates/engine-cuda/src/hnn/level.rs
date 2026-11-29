@@ -461,6 +461,10 @@ impl<'c> Resident<'c> {
         if let (Some((mask, own_dx)), true) = (tb.receipt.as_ref(), returning) {
             self.level_receipt(field, words, tb, mask, own_dx, h)?;
         }
+        // [`Scale::rowless`] the row out: no fine site reads the prolongation
+        if s.rowless {
+            return Ok(());
+        }
         let (mut vp, mut hp, mut ep, mut h32, mut w32, mut dst, mut add) = (tb.pad.device_ptr(), tb.harmonics.device_ptr(), tb.epoch.device_ptr(), h as u32, d0 as u32, words.x, 1u32);
         self.launch("field_level_unchart", Self::cells((tb_fine_sites(words) * d0) as u64), THREADS, &mut [arg(words), arg(&mut vp), arg(&mut hp), arg(&mut ep), arg(&mut h32), arg(&mut w32), arg(&mut dst), arg(&mut add)])
     }
@@ -617,6 +621,9 @@ impl<'c> Resident<'c> {
         // [the level's receipt] The places' covectors with the receipt's joined on the level's route alone (the fine path keeps `back.dx`);
         // [the lead, November 26] under `Scale::inside` the receipt's runs as a stream of its own that stops at the restriction's material.
         match tb.receipt.as_ref() {
+            // [`Scale::rowless`] No fine site read the prolongation: no stream runs through her places; the receipt's stays in the level.
+            Some((_, own_dx)) if s.rowless => self.level_stream_back(field, words, tr, tb, own_dx.device_ptr(), None, cb),
+            None if s.rowless => Ok(()),
             Some((_, own_dx)) if s.inside => {
                 self.level_stream_back(field, words, tr, tb, back.dx.device_ptr(), Some(back), cb)?;
                 self.level_stream_back(field, words, tr, tb, own_dx.device_ptr(), None, cb)

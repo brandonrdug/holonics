@@ -109,6 +109,14 @@ pub struct Scale {
     /// where she spelled it at 4.74, under her spelling on 9.5% of held units: the level's ticks and restriction were trained only by her
     /// comparison through the row it adds into her state, so it learned to help her letters and never to foresee units.
     pub face_through: bool,
+    /// [definition; Fable's check and the formal thread's order of November 28 20:43 UTC, step (b)] **The row out**: where set, the level
+    /// adds nothing into her states (the prolongation through `B⁻`, `b_B⁻` and the slow store's `B_bank` is read by no fine site, and its
+    /// return runs no stream through her places), so the level reaches her only through its face's join, and its own loci learn from its
+    /// own comparison alone (`Scale::face_through`). Written as the word `rowless` after the level's counts (and `lane`), only where set.
+    /// Why: three arms whose level added a row into her state cost every register 0.025 to 0.036 nats (the review of November 27), and on
+    /// W138t, once the face's comparison reached the shared restriction, her own code rose +0.0062 nats a place over W137f's end, 0.46 of it
+    /// at the first letters of words.
+    pub rowless: bool,
     /// [definition; the lead, November 24, the record of the evening of November 23 §7; the formal thread's reading of the join,
     /// `agent-inferred`] **The level's own lane**: where set, the fine field's last face lane is the level's. The prolongation writes it
     /// alone (`B⁻`'s and `b_B⁻`'s rows of every other coordinate are held at zero) and nothing else writes it (the encodings' and the strand
@@ -931,7 +939,7 @@ impl Constitution {
             *v = fit32((k * ((three << MATERIAL_BITS) / pd) as i128) >> 31, "a founded value outgrew its 32-bit carrier")?;
         }
         let mut out = self.clone();
-        out.scale = Some(Box::new(Scale { units: None, face: None, join: false, face_through: false, harmonics, split, coarse, glue, receipt: false, inside: false, strand: false, bank: Vec::new(), lane: false }));
+        out.scale = Some(Box::new(Scale { units: None, face: None, join: false, face_through: false, rowless: false, harmonics, split, coarse, glue, receipt: false, inside: false, strand: false, bank: Vec::new(), lane: false }));
         Ok((out, at))
     }
 
@@ -1092,8 +1100,11 @@ impl Constitution {
             self.bank_prolonged(s, &out, reach_k, j, &mut v)?;
             for t in (0..sites).filter(|&t| source(t, cut.epoch[t]) == Some(j)) {
                 uncharted(&cut.harmonics[t * h..(t + 1) * h], &v, d0, &mut row)?;
-                for (xv, &r) in x[t * d0..(t + 1) * d0].iter_mut().zip(&row) {
-                    *xv = fit64(*xv as i128 + r as i128)?;
+                // [`Scale::rowless`] the row out: no fine site reads the prolongation
+                if !s.rowless {
+                    for (xv, &r) in x[t * d0..(t + 1) * d0].iter_mut().zip(&row) {
+                        *xv = fit64(*xv as i128 + r as i128)?;
+                    }
                 }
                 if keep {
                     out.prolonged[t * d0..(t + 1) * d0].copy_from_slice(&row);
@@ -1324,7 +1335,14 @@ impl Constitution {
                 own[t * d0..(t + 1) * d0].copy_from_slice(&back);
             }
         }
-        if s.inside && !pass.receipt.is_empty() {
+        if s.rowless {
+            // [`Scale::rowless`] No fine site read the prolongation, so no stream runs through her places; the receipt's, where read,
+            // runs the level's own material and stops at the restriction's.
+            if !pass.receipt.is_empty() {
+                let none = vec![0i64; 2 * n * d0];
+                self.level_stream_before(s, pass, &own, &none, None, g)?;
+            }
+        } else if s.inside && !pass.receipt.is_empty() {
             // [the receipt kept inside the level] Two streams: the places' covector runs the whole route into the fine states; the
             // receipt's runs the level's own material and stops at the restriction's.
             let places = dx.to_vec();

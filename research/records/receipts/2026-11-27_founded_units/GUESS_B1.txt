@@ -1,0 +1,10 @@
+Fixed 2026-11-29T00:45Z (date -u), the lead, before e5s6's parity on the row-out state and before W139b trains. Refs #404. Step (b) of the formal
+thread's order of 20:44 UTC: the row out (Scale::rowless): the level adds nothing into her states, the places' stream through the
+level is gone, and the level's own loci learn from the face's stream alone. W139b: W138t's end with the word rowless on e5s6, 3,000
+sections; its control W139t: W138t's end on e5s6, 3,000 sections; they differ by the row alone.
+The formal thread's guesses, fixed 00:36:04 UTC, recorded here: G-Z85 (i) (0.6) at least half of her +0.0126 bits a place (W138t
+against W137f's end) stands at the first letters of words; read at 00:45 UTC before this file: first letters +0.0200 nats a place
+over 2,742 of 19,200 places, 0.46 of the total +0.0062: missed, narrowly. (ii) (0.55) W139b's own code at its lap mean at or under
+W139t's on the hundred held cut rows. (iii) (0.6) under (b) the face's code of a held unit within 0.3 bits of W139t's.
+The lead's:
+G-B1 (0.8): e5s6's parity over 3 sections on W136eftr_STATE (W136eft with the row out) reads unequal=0.

@@ -321,7 +321,7 @@ impl Constitution {
             let glue: Vec<String> = s.glue.iter().map(i32::to_string).collect();
             let bank = if s.bank.is_empty() { String::new() } else { format!(" bank {}", s.bank.iter().map(u32::to_string).collect::<Vec<_>>().join(",")) };
             let face = s.face.map_or(String::new(), |p| format!(" face {} {}{}{}", p[0], p[1], if s.join { " join" } else { "" }, if s.face_through { " through" } else { "" }));
-            out.push_str(&format!("level {} {}{}{}{}{face}{bank}\n{}{}\n", s.harmonics, s.split, if s.strand { " strand" } else { "" }, if s.receipt { if s.inside { " receipt inside" } else { " receipt" } } else { "" }, if s.lane { " lane" } else { "" }, s.coarse.to_text(), glue.join(" ")));
+            out.push_str(&format!("level {} {}{}{}{}{face}{bank}\n{}{}\n", s.harmonics, s.split, if s.strand { " strand" } else { "" }, if s.receipt { if s.inside { " receipt inside" } else { " receipt" } } else { "" }, if s.lane { if s.rowless { " lane rowless" } else { " lane" } } else if s.rowless { " rowless" } else { "" }, s.coarse.to_text(), glue.join(" ")));
             // [the lead, November 27] The level's founded units on their own lines after the glue, where it holds them ([`Scale::units`]).
             if let Some(u) = &s.units {
                 out.push_str(&u.to_text());
@@ -371,6 +371,9 @@ impl Constitution {
                 None => (head, None, false, false),
             };
             // [the lead, November 24] The word `lane` last, where the fine field's last lane is the level's own ([`Scale::lane`]).
+            // [the lead, November 28] The word `rowless` last before the face, where the row is out ([`Scale::rowless`]).
+            let rowless = head.ends_with(" rowless");
+            let head = head.strip_suffix(" rowless").unwrap_or(head);
             let lane = head.ends_with(" lane");
             let head = head.strip_suffix(" lane").unwrap_or(head);
             // [the lead, November 26] The word `inside` after `receipt`, where the receipt's pull stays in the level ([`Scale::inside`]).
@@ -396,7 +399,7 @@ impl Constitution {
             if face.is_some() && units.as_ref().map(|u| u.periods) != face {
                 return refuse("a level's face whose periods are not its unit store's rings");
             }
-            field.scale = Some(Box::new(Scale { harmonics, split, coarse, glue, receipt, inside, strand, bank, lane, units, face, join, face_through }));
+            field.scale = Some(Box::new(Scale { harmonics, split, coarse, glue, receipt, inside, strand, bank, lane, units, face, join, face_through, rowless }));
         }
         Ok(field)
     }
