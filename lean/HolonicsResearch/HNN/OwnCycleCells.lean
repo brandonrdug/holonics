@@ -90,6 +90,9 @@ finite statements those rows do not.
     its leaky count `n`; the same count kept at the passage's own fades, `c`, weighed by a located `κ ≥ 0`, gives
     `log (n + κ c)`, which at `κ = 0` is the unigram, never stands under it, and descends in `κ` along `c / (n + κ c)`: a unit
     met in the passage gains where its own count is large against the slow count, and a unit never met keeps its unigram.
+    A logit chart fixes a bias only up to a shift `s`, so the slow count `e^b` is known only up to the factor `e^s`; the count
+    term keeps its meaning under the shift only when its weight is carried in the same unit, `κ e^s` (`count_bias_shift`): the
+    weight is a ratio of the passage's unit to the slow count's, held as that ratio.
 -/
 
 namespace Holonics.HNN.OwnCycleCells
@@ -351,5 +354,13 @@ theorem count_bias_slope (n c κ : ℝ) (h : 0 < n + κ * c) :
 theorem count_bias_ge (n c κ : ℝ) (hn : 0 < n) (hκ : 0 ≤ κ) (hc : 0 ≤ c) :
     Real.log n ≤ Real.log (n + κ * c) :=
   Real.log_le_log hn (le_add_of_nonneg_right (mul_nonneg hκ hc))
+
+/-- A shift `s` of a logit chart moves the bias with the passage count by `s` alone exactly when the count's weight is carried in
+the shifted unit, `κ e^s`: the weight is a ratio of units. -/
+theorem count_bias_shift (b s κ c : ℝ) (h : 0 < Real.exp b + κ * c) :
+    Real.log (Real.exp (b + s) + κ * Real.exp s * c) = s + Real.log (Real.exp b + κ * c) := by
+  have e : Real.exp (b + s) + κ * Real.exp s * c = Real.exp s * (Real.exp b + κ * c) := by
+    rw [Real.exp_add]; ring
+  rw [e, Real.log_mul (Real.exp_pos s).ne' h.ne', Real.log_exp]
 
 end Holonics.HNN.OwnCycleCells

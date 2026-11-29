@@ -757,3 +757,14 @@ end (STATE.3000) the 2-epoch octave stands at 0; the least κ of 256 to 1,024 ep
 0.469 (sum 4.219); at the lap mean 0.007, 0.234, 0.371, 0.417, 0.431, 0.429, 0.416, 0.400, 0.385, 0.375. Read beside it: the weight
 a unit met a epochs back receives, K(a) = Σ_o κ_o e^(−a/P_o), reads at the end 4.04, 3.27, 2.32, 1.35, 0.88 and 0.53 at a = 1, 8,
 32, 128, 270 and 512, close to 0.47·log₂(1,024/a): equal weight a octave of age, falling monotonically with age.
+
+Scored 2026-11-29T18:02Z on the lead's read of 17:54 UTC: G-Z90 missed on both clauses. On the 16 long held rows (15,399 epochs,
+9,399 held) W141c against W141b: far units' share under her 0.238 against new units' 0.323 (far over new 0.74 in both; at least
+1.0 guessed); news at far units +0.000 (at least +0.1 guessed); the face 4.5720 against 4.5755 bits an epoch, a held unit 6.730
+against 6.736. The count enters as log₂(1 + A/n_u) with n_u = 2^(b₀ + b₁) at a median of about 17 against K(1) = 3.3.
+
+Fixed 2026-11-29T18:02Z (date -u 18:02:41), before any build or read of it.
+G-Z92. On an arm that holds the count's weights as η_o = log₂ κ_o, opened at the tension's founded κ = H⁺g on the held half (the
+  face's covector against c_(u,o)/n_u over its curvature), beside its control from the same state, at its first lap mean on the 16
+  long held rows: (0.55) the face's code of a held unit falls by at least 0.15 bits against the control; (0.45) the news at far
+  units rises by at least 0.05 bits a unit.
