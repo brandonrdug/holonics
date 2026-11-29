@@ -401,10 +401,17 @@ fn pooled_root(r: &(Vec<i128>, Vec<i128>, i128), i: usize, j: usize) -> i128 {
 /// the map keeps its budget, and the budget goes to the entries whose chain is active now. Why the scale is kept: on W142b's state at
 /// section 2,000 the present divisor unscaled stood three to seven times under the entries' own on the fine field's maps (the first
 /// moment's square is a small part of the second moment), which is a larger rate and not the lens (`read-budget`).
+///
+/// `Signed` (the run-time thread's law of November 29 22:24 UTC, on Brandon's remainders with a direction): `divisor² = max(v_ij,
+/// R_i C_j / S) = R_i C_j / S + E⁺`, `E = v − R Cᵀ / S` the remainder of the second moment's division by its chain's quotient. Where
+/// `E > 0` row `i` and column `j` belong to one law and the entry keeps its own moment, that law's unit; where `E < 0` the entry is a
+/// crossing of two laws, what reaches it is cross-talk, and it steps over the chain's unit (`E = Σ_k S_k (r_k − r̄)(c_k − c̄)ᵀ` over the
+/// laws sharing the block, zero row and column sums: the ports cannot see it). Taken as `max(⌊√v⌋ + 1, ⌊√R_i⌋ ⌊√C_j⌋ / ⌊√S⌋ + 1)`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BudgetLaw {
     Moments,
     Present,
+    Signed,
 }
 
 /// Each entry's divisor under `law`, for a map's moments `m`, `v` read as rows of `cols`.
@@ -413,6 +420,10 @@ fn budget_divisors(law: BudgetLaw, m: &[i128], v: &[i128], cols: usize) -> Vec<i
         BudgetLaw::Moments => {
             let r = pooled_roots(v, cols);
             (0..v.len()).map(|j| pooled_root(&r, j / cols, j % cols)).collect()
+        }
+        BudgetLaw::Signed => {
+            let r = pooled_roots(v, cols);
+            (0..v.len()).map(|j| deposit_root(v[j]).max(pooled_root(&r, j / cols, j % cols))).collect()
         }
         BudgetLaw::Present => {
             let squares: Vec<i128> = m.iter().map(|&x| x.saturating_mul(x)).collect();
@@ -1295,6 +1306,7 @@ impl Learner {
             let leak = match self.budget {
                 Some(BudgetLaw::Moments) => format!("{leak}budget\n"),
                 Some(BudgetLaw::Present) => format!("{leak}budget present\n"),
+                Some(BudgetLaw::Signed) => format!("{leak}budget signed\n"),
                 None => leak,
             };
             // [definition; the lead, November 18] The step's carried remainders, a trailing line after the leak's and only where carried.
@@ -1437,6 +1449,7 @@ impl Learner {
         let budget = match lines.peek() {
             Some(&"budget") => Some(BudgetLaw::Moments),
             Some(&"budget present") => Some(BudgetLaw::Present),
+            Some(&"budget signed") => Some(BudgetLaw::Signed),
             _ => None,
         };
         if budget.is_some() {
@@ -1571,6 +1584,36 @@ impl Learner {
 /// B, enlarged, octaves)` where `A = Σ m² / own` and `B = Σ m² / pooled` (the step's first-order gain against its expected covector `m`,
 /// under the entry's own divisor and under its chain's, each released at its family's grain), `enlarged` the entries whose pooled divisor
 /// stands under their own, and `octaves` `Σ log₂ (own / pooled)` over the entries on `2^(−16)`. A reading: the state is the same with it.
+/// [measurement; the run-time thread's test of November 29 22:24 UTC] **Gain and travel under the entry's own divisor and under the signed
+/// budget**, from the moments alone, the first moment standing for the next section's covector: for each material map of more than one
+/// column, `(start, len, cols, G_own, T_own, G_signed, T_signed, crossings)` with `G = Σ m · step` and `T = Σ step²` (each step `m /
+/// divisor` on the moment's grain over `2^16`), and the entries where `E < 0` (the chain's divisor stands over the own). A divisor moves
+/// heat, not drift: the law is worth a lap only where travel falls at least twice as far as gain. A reading.
+pub fn signed_budget_reading(learner: &Learner) -> Vec<(usize, usize, u64, i128, i128, i128, i128, usize)> {
+    let families = learner.field.families_all();
+    let cols = learner.field.fan_ins();
+    let mut out = Vec::new();
+    for (&(start, len, grain), &c) in families.iter().zip(&cols) {
+        if c <= 1 || grain != MATERIAL_BITS || len % c as usize != 0 {
+            continue;
+        }
+        let (m, v) = (&learner.first[start..start + len], &learner.second[start..start + len]);
+        let signed = budget_divisors(BudgetLaw::Signed, m, v, c as usize);
+        let (mut go, mut to, mut gs, mut ts, mut crossings) = (0i128, 0i128, 0i128, 0i128, 0usize);
+        for j in 0..len {
+            let own = deposit_root(v[j]);
+            let (so, ss) = ((m[j] << FACE_BITS) / own, (m[j] << FACE_BITS) / signed[j]);
+            go += (m[j] >> FACE_BITS).saturating_mul(so);
+            to += so.saturating_mul(so);
+            gs += (m[j] >> FACE_BITS).saturating_mul(ss);
+            ts += ss.saturating_mul(ss);
+            crossings += usize::from(signed[j] > own);
+        }
+        out.push((start, len, c, go, to, gs, ts, crossings));
+    }
+    out
+}
+
 pub fn budget_reading(learner: &Learner) -> Vec<(usize, usize, u64, i128, i128, usize, i128, i128, usize)> {
     let families = learner.field.families_all();
     let cols = learner.field.fan_ins();

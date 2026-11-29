@@ -1525,6 +1525,15 @@ pub fn read_budget(args: &[String]) -> Result<()> {
         (a, b, n, e, pa, pe) = (a + fa, b + fb, n + len, e + enlarged, pa + fp, pe + present_enlarged);
     }
     println!("READ_BUDGET_ALL maps={} entries={n} ratio_milli={} enlarged_milli={} present_ratio_milli={} present_enlarged_milli={}", rows.len(), if a > 0 { b * 1000 / a } else { 0 }, e * 1000 / n.max(1), if a > 0 { pa * 1000 / a } else { 0 }, pe * 1000 / n.max(1));
+    // [the run-time thread's test of November 29 22:24 UTC] gain and travel under the own divisor and the signed budget
+    let (mut go, mut to, mut gs, mut ts, mut cr, mut nn) = (0i128, 0i128, 0i128, 0i128, 0usize, 0usize);
+    for &(start, len, cols, g_own, t_own, g_signed, t_signed, crossings) in &holonics_engine::field::signed_budget_reading(&learner) {
+        let milli = |a: i128, b: i128| if b > 0 { a * 1000 / b } else { 0 };
+        println!("READ_SIGNED start={start} entries={len} cols={cols} gain_milli={} travel_milli={} crossings_milli={}", milli(g_signed, g_own), milli(t_signed, t_own), crossings * 1000 / len.max(1));
+        (go, to, gs, ts, cr, nn) = (go + g_own, to + t_own, gs + g_signed, ts + t_signed, cr + crossings, nn + len);
+    }
+    let milli = |a: i128, b: i128| if b > 0 { a * 1000 / b } else { 0 };
+    println!("READ_SIGNED_ALL entries={nn} gain_milli={} travel_milli={} crossings_milli={}", milli(gs, go), milli(ts, to), cr * 1000 / nn.max(1));
     Ok(())
 }
 
@@ -1532,10 +1541,14 @@ pub fn read_budget(args: &[String]) -> Result<()> {
 /// learner whose step's budget is its chain's** ([`holonics_engine::field::Learner::budget`]): every other line of the state kept, the
 /// `budget` line added after the leak's. Written and read back. Refused on a learner that holds it already.
 pub fn set_budget(args: &[String]) -> Result<()> {
-    // [the lead, November 29 21:50 UTC] With the last word `present`, the map's budget goes by its chains' present activity
-    // ([`holonics_engine::field::BudgetLaw::Present`]).
-    let present = args.last().map(String::as_str) == Some("present");
-    let args = if present { &args[..args.len() - 1] } else { args };
+    // [the lead, November 29 21:50 and 22:30 UTC] With the last word `present` the map's budget goes by its chains' present activity, with
+    // `signed` by the sign of its second moment's remainder ([`holonics_engine::field::BudgetLaw`]).
+    let law = match args.last().map(String::as_str) {
+        Some("present") => holonics_engine::field::BudgetLaw::Present,
+        Some("signed") => holonics_engine::field::BudgetLaw::Signed,
+        _ => holonics_engine::field::BudgetLaw::Moments,
+    };
+    let args = if law != holonics_engine::field::BudgetLaw::Moments { &args[..args.len() - 1] } else { args };
     if args.len() != 4 {
         return Err("set-budget STATE STATE_SHA OUT [present]".into());
     }
@@ -1551,7 +1564,7 @@ pub fn set_budget(args: &[String]) -> Result<()> {
     if learner.budget.is_some() {
         return Err("a learner whose step's budget is its chain's already".into());
     }
-    learner.budget = Some(if present { holonics_engine::field::BudgetLaw::Present } else { holonics_engine::field::BudgetLaw::Moments });
+    learner.budget = Some(law);
     let written = learner.to_text();
     if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
         return Err("a learner that does not read back as itself".into());
