@@ -596,12 +596,30 @@ where she copies too: the face's covector is its own comparison and never sees h
 law's order (weight where she has faded) can appear only in the join's exponent, which reads her. That is where her face's spread
 enters (21:03 UTC above), and G-Z90's read on the long rows reads the count's news past her.
 
+**The count's weight is a ratio of two counts' units, held as that ratio and opened by its own tension (0.7; the lead's read of
+G-Z90, 17:54 UTC).** On the 16 long held rows (15,399 epochs, 9,399 held), W141c against W141b: new units (3,341) share under her
+0.323 and 0.323, news 0.361 and 0.363; near (5,326) 0.271 and 0.268, 0.201 and 0.200; far (732) 0.238 and 0.239, 0.213 and 0.213;
+far over new 0.74 in both; the face 4.5720 against 4.5755 bits an epoch, a held unit 6.730 against 6.736. G-Z90 missed on both
+clauses: the count bought 0.004 bits an epoch. The count enters as `log₂(1 + A/n_u)` with `A = Σ_o κ_o c_(u,o)` and
+`n_u = 2^(b₀ + b₁)`, and the face's biases stand at a median `b₀ + b₁` of 4.1 bits, so `n_u ≈ 17` against `K(1) = 3.3`: a unit met
+an epoch ago gains about 0.26 bits and one met 128 epochs ago about 0.09. A logit chart fixes a bias only up to a shift `s`
+(the face's partition absorbs it), so `n_u` is a count in a unit the chart has let drift, while `c` counts meetings; the count term
+keeps one meaning under the shift only when its weight is carried in the slow count's unit, `κ e^s` (`count_bias_shift`). The
+weight is therefore a ratio of the passage's unit to the slow count's, and its grain is that ratio's: held as `η = log₂ κ`, its
+deposit moves it by a part of itself, where steps of 1/32 on `κ` counted from no unit took a lap to raise it by 0.19, about one
+step per 190 sections an octave, and would take some eight laps to bring `A/n_u` near one (`agent-inferred`; the precision law's
+clause that a grain is a relation between grains, and a lap's rate judged against what the law needs, rule 3). Its opening is
+located by the tension that founds a part (`contact.tension-founds-face`): at `κ = 0` the face's covector against the passage count,
+`g_o = Σ (1[u = x] − p_u) c_(u,o)/n_u`, over its curvature, `H_(oo') = Σ Cov_p(c_o/n, c_(o')/n)`, gives the founded weights
+`κ = H⁺ g` on the held half, read on the other. The copy law's order stays with the join; this repair is the face's. G-Z92 (18:02
+UTC) scores the arm.
+
 ## 12. Owners
 
 - Lean: `HolonicsResearch/HNN/OwnCycleCells.lean`, `leaky_count_fixed`, `leaky_count_rises_below_fixed`,
   `cooled_rate_is_mean` and `cut_at_background_is_news` (checked), and for §11 `two_path_join_normalizes`, `two_path_join_factor`,
-  `two_path_confidence_covector`, `two_path_her_share`, `count_bias_slope` and `count_bias_ge` (checked); §6 composes `cooled_rate_is_mean` and `flat_factor_normalizes`
+  `two_path_confidence_covector`, `two_path_her_share`, `count_bias_slope`, `count_bias_ge` and `count_bias_shift` (checked); §6 composes `cooled_rate_is_mean` and `flat_factor_normalizes`
   and adds no statement; §7 composes `cooled_rate_is_mean` and adds none.
 - Atlas: `tower.chain-becomes-a-part-held-beside-its-pieces`, `tower.level-hands-down-its-slow-store` and `hnn.leaky-count` (objects).
-- Guesses: G-Z58 to G-Z90.
+- Guesses: G-Z58 to G-Z92.
 - The engine: the founding build is the lead's; this record changes no code.
