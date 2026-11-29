@@ -768,3 +768,8 @@ G-Z92. On an arm that holds the count's weights as η_o = log₂ κ_o, opened at
   face's covector against c_(u,o)/n_u over its curvature), beside its control from the same state, at its first lap mean on the 16
   long held rows: (0.55) the face's code of a held unit falls by at least 0.15 bits against the control; (0.45) the news at far
   units rises by at least 0.05 bits a unit.
+
+Noted 2026-11-29T18:30Z, on the lead's founding of 18:28 UTC (and its correction): the count founded on W141b's end by the tension
+step damped and repeated on the held code takes the odd half from 6.3177 to 5.9896 bits a held epoch; κ ≈ 40 to 129 from 32 to
+1,024 epochs, off at 2 to 16; K(1) ≈ 650 meetings against n_u ≈ 17. G-Z92 is scored on W142x beside W142b as fixed; the reading of
+November 29 15:46 UTC that the face weighs the newest unit most is withdrawn (it read a rate-bound deposit's path).
