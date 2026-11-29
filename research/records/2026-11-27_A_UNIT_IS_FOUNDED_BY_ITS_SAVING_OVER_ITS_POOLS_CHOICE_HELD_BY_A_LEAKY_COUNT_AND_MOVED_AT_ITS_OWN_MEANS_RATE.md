@@ -472,7 +472,11 @@ and the row hands her a state drawn toward the units, which is the added row's p
 (`agent-inferred`, 0.6). The two terms of her spelling read here as before: the share under at a met unit doubled and at a new unit
 rose by two thirds, and the news at a new unit still stands at 2.3 times a met unit's. The join's bound rises to about
 `0.188 × 0.146 ≈ 0.027` bits a place. G-Z82 is scored against W138f (W137f continued, the face's own blocks alone); G-Z85 (00:36
-UTC) scores the row's price by class and step (b).
+UTC) scores the row's price by class and step (b). By class (the lead's read of 00:45 UTC, her forward code over the 19,200 places past the cut
+at 256) her rise is +0.0062 ±0.0019 nats a place: first letters +0.0200 over 2,742 places, inside a word +0.0024 over 11,138, spaces
++0.0083 over 3,036. A place pays 8.3 times more at a first letter than inside a word, which places the price where her face is
+open; the first letters carry 0.46 of the rise, so G-Z85's first clause, at least half, missed narrowly by the count of places
+inside words.
 
 ## 12. Owners
 
