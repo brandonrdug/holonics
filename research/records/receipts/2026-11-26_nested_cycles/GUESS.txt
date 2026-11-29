@@ -697,3 +697,8 @@ continued, e5s5), paired on 5,184 epochs at lap means on the 100 held cut rows: 
 Δn = 0.054, Δn/Δf = 0.056 (at most 0.15 guessed; met 0.036, new 0.066). Read beside it: her forward code on W138f is 1.0877 nats a
 place and W138t stands +0.0116 ±0.0013 over it (first letters +0.0191, inside +0.0075, spaces +0.0121, marks +0.0208, digits
 +0.0140), so against the control the first letters carry 0.24 of her rise and a first letter pays 2.5 times an inside place.
+
+Scored 2026-11-29T04:21Z on the lead's read of 04:20 UTC: G-Z83 held. W138j (the join's exponent from W137f's end, e5s5) beside
+W138f at lap means on the 100 held cut rows (44,800 places, 0.735 reached): joined code +0.0000 ±0.0004 nats a place against
+W138f's own and 0.0007 under her own on the same state (about 0.001 bits a place, at most 0.01 guessed); slopes g = 0.177 and
+a = −0.0062 at the mean. Read beside it: her own code on W138j stands 0.0007 over W138f's, the share she handed the factor.
