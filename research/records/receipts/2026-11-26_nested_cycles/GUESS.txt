@@ -668,3 +668,13 @@ to the row and 5.6% at one met in it: she copies a unit her reach holds, and the
 Fixed 2026-11-28T21:03Z (date -u 21:03:15), before any read of it.
 G-Z84 (0.35). On held passages longer than 2,000 places, at held units last met in the passage more than 1,040 places earlier, the
   face's share under her spelling stands at least 1.2 times its share at units new to the passage (the level's reach past her skins).
+
+Read 2026-11-29T00:36Z beside G-Z82, before its score: W138t (step (a), e5s5) against W137f's end, paired on 2,877 epochs, reads
+Δf = 1.247 bits a unit and Δn = 0.054 (Δn/Δf 0.043, met 0.036, new 0.047); the state carries 1.43 bits an epoch against 0.41; her
+own code 1.7701 bits a place against 1.7575. G-Z82 is scored against W138f, W137f continued.
+
+Fixed 2026-11-29T00:36Z (date -u 00:36:04), before any read of it.
+G-Z85. (0.6) Of her rise from W137f's end to W138t (+0.0126 bits a place on the 100 held cut rows), at least half stands at the
+  first letters of words, read by her code by class on the same rows. (0.55) Step (b), the row out from W138t's end beside W138t
+  continued, reads her own code at its lap mean at or under W138t continued's on those rows. (0.6) Under (b) the face's code of a
+  held unit stands within 0.3 bits of W138t continued's.
