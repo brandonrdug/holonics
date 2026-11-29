@@ -630,8 +630,11 @@ second (46 to 85), 6.0002 and 5.9896 at the fourth (`κ ≈` 40, 104, 123, 128, 
 meetings at `a = 1` and about 600 at 32 epochs, so against `n_u ≈ 17` a unit met once an epoch ago carries `A/n ≈ 38`: where a unit
 has been met at all, its passage count outweighs the face's own bias mass by more than an order, and `K` is flat across the ages the
 short octaves would have held. The face reads her states through the restriction, so what her states carry of the near past is in
-`x̂¹` already, and the count is founded only past it: from 32 epochs, about 124 places, the age at which her own worth of the past
-stood still through four laps (past 64 places, `store.reach-by-age-stood-through-four-laps`). The paragraph above that read the copy
+`x̂¹` already, and the count is founded only past it. At the founding's stop (18:33 UTC: the odd half 6.3177 to 5.9884, the even
+6.1919 to 5.9997, and no 64-character probe of the 100 cut rows' text found in the 16 long rows') the weights read off at 2 to 16
+epochs, 0.10 at 32 and 95.4, 127.5, 137.4, 140.5 and 141.6 from 64 to 1,024: the count stands from about 64 epochs, some 250
+places, past the age at which her own worth of the past stood still through four laps (64 places,
+`store.reach-by-age-stood-through-four-laps`) and inside her nominal skins. The paragraph above that read the copy
 law's order as the join's alone is withdrawn: the order shows in the face's founding, because the face reads what she holds. The
 founded state is read on the long rows against W141b's end as the founding's own share, then W142x beside W142b scores G-Z92.
 
