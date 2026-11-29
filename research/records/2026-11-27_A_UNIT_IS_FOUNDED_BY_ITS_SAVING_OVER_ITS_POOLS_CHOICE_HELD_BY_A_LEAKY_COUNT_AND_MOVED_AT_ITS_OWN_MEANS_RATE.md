@@ -509,6 +509,24 @@ absorbs. Two things decide whether the join can buy more: the level's news, whic
 vocabulary and stood at 0.13 to 0.19 bits a unit, and a term that places `λ` at new units, her face's spread (21:03 UTC above).
 The read that decides whether the level holds anything she lacks is G-Z84's, on passages longer than her skins.
 
+**A level reaches past her skins only by a ring whose period passes them, and this line's level has none (0.7; the lead's read of
+G-Z84, 04:51 UTC).** On the 16 long held rows (3,702 places each, 15,514 compared epochs, 9,465 held successors) at W138t's end, a
+held successor is far when its row last had that unit as a successor more than 1,040 places earlier, near within that, new
+otherwise. New: 3,363 units, share under her 0.271, face 9.36 bits, her spelling 7.31, news 0.294 a unit. Near: 5,358, 0.236, 5.91,
+4.41, 0.196. Far: 744, 0.216, 7.89, 5.80, 0.186. Far over new reads 0.80 against at least 1.2 guessed, and 0.80 again with a skin of
+512 (1,593 far units): G-Z84 missed. On the long rows her own code is 2.025 bits a place and the face codes 24.7% of held units
+under her (16.4% on the cut rows), news 0.230 a unit: the level's news is naming, larger where her prior is wider. Its ticks carry
+one or two epochs (W133s's read of November 26), and W137f's line carries no slow store, so the miss measures the missing part. A
+ring faded at one e-fold a turn holds about its period in epochs, so a ring of period `P` reaches about `P·ℓ̄` places with `ℓ̄`
+about 8.6 places an epoch; a level hands down what lies past her skin `S` only from rings with `P·ℓ̄ > S`, `P ≥ 128` at
+`S = 650` to `1,040`. The bank built on November 26 (`Scale::bank`) holds octaves 2 to 64, which reach about 550 places, inside
+her skins; its count of six was read at ages of at most 16 epochs, where periods 128 and 256 sit far inside their own reach and could
+show only a lift from 0.032 to 0.043 (G-Z22). A ring's worth is read only at ages near its own reach, on passages longer than it;
+the bank's octaves are then derived, from the first past `S/ℓ̄` to the last inside the passage's own length in epochs (512 for rows
+of 3,702 places), never picked (`agent-inferred`). Reach is worth at most what a far unit costs her over a copy, about
+`744 × (5.80 − 3) / 59,232 ≈ 0.035` bits a place on these rows, beside naming's 0.027 on the cut rows. With the row out the bank's
+read enters the level's face, beside `x̂¹`, founded at zero and taking the face's comparison; G-Z87 (04:52 UTC) scores that arm.
+
 ## 12. Owners
 
 - Lean: `HolonicsResearch/HNN/OwnCycleCells.lean`, `leaky_count_fixed`, `leaky_count_rises_below_fixed`,

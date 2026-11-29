@@ -702,3 +702,14 @@ Scored 2026-11-29T04:21Z on the lead's read of 04:20 UTC: G-Z83 held. W138j (the
 W138f at lap means on the 100 held cut rows (44,800 places, 0.735 reached): joined code +0.0000 ±0.0004 nats a place against
 W138f's own and 0.0007 under her own on the same state (about 0.001 bits a place, at most 0.01 guessed); slopes g = 0.177 and
 a = −0.0062 at the mean. Read beside it: her own code on W138j stands 0.0007 over W138f's, the share she handed the factor.
+
+Scored 2026-11-29T04:52Z on the lead's read of 04:51 UTC: G-Z84 missed. On the 16 long held rows (3,702 places each, 9,465 held
+successors) at W138t's end, the face's share under her spelling reads 0.216 at units last met more than 1,040 places earlier (744)
+against 0.271 at units new to the passage (3,363): 0.80, at least 1.2 guessed; 0.80 again with a skin of 512. The level's ticks
+carry one or two epochs and the line carries no slow store, so the miss measures the missing part.
+
+Fixed 2026-11-29T04:52Z (date -u 04:52:58), before any build or read of it.
+G-Z87. On an arm after (b) whose level face also reads the slow store's bank, its octaves from 128 epochs (the first past her skin
+  over the epoch's mean length) down to 2 and up to the passage's length in epochs (512 on the long rows), its read founded at zero
+  and taking the face's comparison, at its first lap mean against (b) continued on the 16 long held rows: (0.5) far units' share
+  under her stands at least at new units' (from 0.80); (0.45) the news at far units rises by at least 0.1 bits a unit.
