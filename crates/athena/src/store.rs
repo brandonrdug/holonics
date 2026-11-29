@@ -2443,7 +2443,15 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
             }
             // [definition; the lead, November 21] Read by two streams (`PassTerrain::strand`): every site known, every place past the
             // first compared at its own frontier, as the pass reads its frontier.
-            let region = if t.strand {
+            let region = if t.strand && kind >= crate::world::KINDS.len() {
+                // [definition; the lead, November 29 22:40 UTC] A sentence region read by two streams compares its answers' places alone: the
+                // expressions stand known, so they condition the answers and the answers' covector runs back through them, and their words
+                // train nothing. Why: with every place compared, the sentence world's 60-word language, about 17% of a section's text, moved
+                // the entries her prose shares, and her cut-row code rose +0.037 nats a place in 200 sections (the record of November 28 §22).
+                let targets: Vec<usize> = classes.iter().zip(&open).enumerate().map(|(i, (&c, &o))| if o && i > 0 { c } else { holonics_engine::field::UNCOMPARED }).collect();
+                counted = targets.iter().filter(|&&t| t != holonics_engine::field::UNCOMPARED).count();
+                OwnedRegion { strand: true, past: pass.past, second: pass.second, targets: Some(targets), ..OwnedRegion::plain(classes, vec![false; open.len()]) }
+            } else if t.strand {
                 counted = classes.len() - 1;
                 OwnedRegion { strand: true, past: pass.past, second: pass.second, ..OwnedRegion::plain(classes, vec![false; open.len()]) }
             } else {
