@@ -16,3 +16,7 @@ The lead's:
   G-S2 (0.6): in W143s the agree kind leads the four (most whole), nest trails it.
   G-S3 (0.5): W143g's held cavity code stands at or under W143c's, over all ten regions.
   G-S4 (0.8): gate 3 of e5se reads EQUAL.
+Amended 2026-11-29T21:35:22Z, before any of the three trains (Brandon's 21:34 UTC on run times; the coordinator's note): each arm is a
+screening pass of 1,000 sections (saves every 500), read at the mean of sections 501 to 1,000 (MEAN.1000), no cavity read; gate 3 takes the
+card in the gap after W142b's lap. The guesses above are read on these means; an arm whose screen shows a signal continues to a full lap,
+where G-Z96's 0.002 nats and G-S3's cavity are read.

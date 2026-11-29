@@ -106,6 +106,9 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("found-through") {
         return athena::store::found_through(&rest[1..]);
     }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("read-budget") {
+        return athena::store::read_budget(&rest[1..]);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("set-budget") {
         return athena::store::set_budget(&rest[1..]);
     }

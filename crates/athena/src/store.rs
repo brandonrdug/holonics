@@ -1508,12 +1508,36 @@ pub fn found_through(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [measurement; the lead, November 29] `read-budget STATE STATE_SHA`: **what the chain's budget does to each map's step**, from the
+/// state's moments alone (`holonics_engine::field::budget_reading`): a line a material map, its entries, its columns, the step's expected
+/// first-order gain under the entry's own divisor and under its chain's (their ratio), the share of entries the chain's divisor enlarges
+/// and the mean `log₂ (own / pooled)`, and the whole material's. A reading.
+pub fn read_budget(args: &[String]) -> Result<()> {
+    if args.len() != 3 {
+        return Err("read-budget STATE STATE_SHA".into());
+    }
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let rows = holonics_engine::field::budget_reading(&learner);
+    let (mut a, mut b, mut n, mut e) = (0i128, 0i128, 0usize, 0usize);
+    let (mut pa, mut pe) = (0i128, 0usize);
+    for &(start, len, cols, fa, fb, enlarged, octaves, fp, present_enlarged) in &rows {
+        println!("READ_BUDGET start={start} entries={len} cols={cols} gain_own={fa} gain_pooled={fb} ratio_milli={} enlarged_milli={} mean_octaves_milli={} present_ratio_milli={} present_enlarged_milli={}", if fa > 0 { fb * 1000 / fa } else { 0 }, enlarged * 1000 / len.max(1), octaves * 1000 / ((len.max(1) as i128) << 16), if fa > 0 { fp * 1000 / fa } else { 0 }, present_enlarged * 1000 / len.max(1));
+        (a, b, n, e, pa, pe) = (a + fa, b + fb, n + len, e + enlarged, pa + fp, pe + present_enlarged);
+    }
+    println!("READ_BUDGET_ALL maps={} entries={n} ratio_milli={} enlarged_milli={} present_ratio_milli={} present_enlarged_milli={}", rows.len(), if a > 0 { b * 1000 / a } else { 0 }, e * 1000 / n.max(1), if a > 0 { pa * 1000 / a } else { 0 }, pe * 1000 / n.max(1));
+    Ok(())
+}
+
 /// [definition; the formal thread's law of November 29 19:25 UTC, Brandon's limb lens of 19:03 UTC] `set-budget STATE STATE_SHA OUT`: **the
 /// learner whose step's budget is its chain's** ([`holonics_engine::field::Learner::budget`]): every other line of the state kept, the
 /// `budget` line added after the leak's. Written and read back. Refused on a learner that holds it already.
 pub fn set_budget(args: &[String]) -> Result<()> {
+    // [the lead, November 29 21:50 UTC] With the last word `present`, the map's budget goes by its chains' present activity
+    // ([`holonics_engine::field::BudgetLaw::Present`]).
+    let present = args.last().map(String::as_str) == Some("present");
+    let args = if present { &args[..args.len() - 1] } else { args };
     if args.len() != 4 {
-        return Err("set-budget STATE STATE_SHA OUT".into());
+        return Err("set-budget STATE STATE_SHA OUT [present]".into());
     }
     let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
     let mut learner = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
@@ -1524,17 +1548,17 @@ pub fn set_budget(args: &[String]) -> Result<()> {
     if out.exists() {
         return Err(format!("{} exists", out.display()).into());
     }
-    if learner.budget {
+    if learner.budget.is_some() {
         return Err("a learner whose step's budget is its chain's already".into());
     }
-    learner.budget = true;
+    learner.budget = Some(if present { holonics_engine::field::BudgetLaw::Present } else { holonics_engine::field::BudgetLaw::Moments });
     let written = learner.to_text();
     if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
         return Err("a learner that does not read back as itself".into());
     }
     let before: Vec<&str> = std::str::from_utf8(&text)?.lines().collect();
     let after: Vec<&str> = written.lines().collect();
-    if after.len() != before.len() + 1 || after.iter().filter(|l| **l == "budget").count() != 1 {
+    if after.len() != before.len() + 1 || after.iter().filter(|l| l.starts_with("budget")).count() != 1 {
         return Err("a written budget that changes a line other than its own".into());
     }
     std::fs::write(out, &written)?;
