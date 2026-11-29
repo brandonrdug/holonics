@@ -1,0 +1,10 @@
+JOIN .local/run/probe/level_base last_epoch records=400 fit=200 read=100 features=64 prior_bits=4.149 readout_bits=3.825 removed_bits=0.325 ridge=0.1
+JOIN .local/run/probe/level_base last_three_epochs records=400 fit=200 read=100 features=192 prior_bits=4.149 readout_bits=3.566 removed_bits=0.583 ridge=0.3
+NEWS_GATE .local/run/probe/premise_base news taus=4,8,16,32 records=1600 fit=800 read=400 features=256 prior_bits=4.161 readout_bits=2.845 removed_bits=1.316 ridge=0.01
+NEWS_GATE .local/run/probe/premise_base fixed taus=hazards 1/2..1/16 records=1600 fit=800 read=400 features=256 prior_bits=4.161 readout_bits=2.728 removed_bits=1.433 ridge=0.03
+NEWS_SCALE .local/run/probe/level_base places=58382 mean_bits=2.924 median=2.454 p90=6.550
+JOIN .local/run/probe/level_S1600 last_epoch records=400 fit=200 read=100 features=64 prior_bits=4.149 readout_bits=3.648 removed_bits=0.502 ridge=0.1
+JOIN .local/run/probe/level_S1600 last_three_epochs records=400 fit=200 read=100 features=192 prior_bits=4.149 readout_bits=3.573 removed_bits=0.577 ridge=0.3
+NEWS_GATE .local/run/probe/premise_S1600 news taus=4,8,16,32 records=1600 fit=800 read=400 features=256 prior_bits=4.161 readout_bits=2.671 removed_bits=1.490 ridge=0.03
+NEWS_GATE .local/run/probe/premise_S1600 fixed taus=hazards 1/2..1/16 records=1600 fit=800 read=400 features=256 prior_bits=4.161 readout_bits=2.712 removed_bits=1.449 ridge=0.03
+NEWS_SCALE .local/run/probe/level_S1600 places=58382 mean_bits=1.881 median=1.200 p90=4.782

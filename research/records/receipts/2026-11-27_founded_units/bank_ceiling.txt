@@ -1,0 +1,3 @@
+BANK_PREMISE words_fixed_hazards_planted64 records=1600 fit=800 read=400 verbs=18 features=256 prior_bits=4.161 readout_bits=2.466 removed_bits=1.695 ridge=0.03
+BANK_CEILING head_gate_planted64 prior_bits=4.161 readout_bits=0.920 removed_bits=3.241
+BANK_CEILING head_gate_planted64_with_time_word prior_bits=4.161 readout_bits=0.169 removed_bits=3.992

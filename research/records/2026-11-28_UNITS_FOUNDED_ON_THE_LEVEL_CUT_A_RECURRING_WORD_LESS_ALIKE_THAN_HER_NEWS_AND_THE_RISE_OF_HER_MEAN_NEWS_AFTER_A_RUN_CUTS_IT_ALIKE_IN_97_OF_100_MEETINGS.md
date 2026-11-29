@@ -754,3 +754,57 @@ resident, the units listed once a run), merged here as f3290ac11 (e5sh), gives 2
 median of 1,339 ms a section with the host's pre-launch part 0.133 s and the card busy 74.2% (the thread's guesses: 1.27 to 1.35 s and
 0.08 to 0.16 s, both held). A lap of 3,000 sections now takes about 67 minutes. Gate 3 of e5sh, its parity on W142x's state with the count
 live, follows.
+
+## 23. The line is a swing at its rate; the byte circles forget within a place; the unit bank's terms priced (November 29, 22:56 to 23:45 UTC)
+
+**Promised against realized** (the run-time thread's read, 22:56 UTC; no card). Each section's first-order promise on the fresh section it
+meets (`STORE_SECTION transfer`) against the trend of the fresh sections' own code over the lap (a line fitted to `before=` over its
+sections), in millionths of a bit a site a section: W140b 4,565 against 30.9, W140t 4,436 against 29.9, W141b 4,164 against 68.0, W142x
+4,847 against 9.4, W142b 5,097 against 5.6 (2,356 sections). Promised over realized: 148, 148, 61, 518, 914. Its guess (over 20, 0.8) held.
+The second order and the terrain's drift give back 98.4 to 99.9% of each step's first-order fall (`promise_against_realized.txt`).
+
+**The rate, one change** (p173, GUESS_R1). W142b@2000 at a rate of 13 bits against 12, 200 sections each on e5se, the cut rows (19,200
+places, nats a place): the control's end 1.1537 and mean 1.1489, R13's end 1.1465 and mean 1.1453. The end's excess over the mean fell from
+0.0048 to 0.0012, a quarter at half the step: an excess as the step's square, the amplitude of an overshoot that scales with the step
+(a swing), where a diffusive walk's variance scales with the step itself. The mean fell 0.0036 too. R13's promise a section stood at 0.75 of
+the control's, its covector about 1.5 times higher at the halved step, and its fresh sections' own code +0.0015 bits a site above the
+control's: the lag on a moving terrain, which grows as the step falls. G-R1, G-R2 and G-R3 held; G-R4 (the terrain at least 69 of 96) read
+63, inside the panel's scatter of about 6 between states 100 sections apart; G-R5 (the promise halving) missed by the lag. The continuation
+(p175, 800 more sections each, G-R6 to G-R9) follows.
+
+**The byte circles' gates by role** (p172, `tools/gate_roles.py` with the run-time thread's head share
+`π_T(head) = Σ_(h ∈ head) (1 − g_h) Π_(h<s≤T) g_s`, `g = |γ|`). On the 32 held agree and tense records of the panel, W142b@2000: `|γ|` stood
+near 0.32 at the head noun, the words between, ` = ` and the answer alike (91 to 93% of places under a half, none over 0.9), and no circle
+of 512 set at the head while passing between. The head's largest share over the circles at the answer place read 0.17 at span 0, 0.0008 at
+span 3 and 0.0001 at span 4 or more. After 1,600 sections of the sentence world `|γ|` stood at 0.27 to 0.30 and the span-0 share at 0.07.
+The circles' friction rose from its founding (`d₀ = 1/4`, `|γ| = 0.8`) to about `d = 2.1`: training made them a carry of the place before,
+and the sentence world shortened them further. The run-time thread's guess (the largest share under 0.05 past two words, 0.7) held.
+
+**The unit bank's premise and its ceilings** (`tools/unit_bank_premise.py`, `tools/level_join_premise.py`,
+`receipts/2026-11-27_founded_units/bank_ceiling.py`; 400 agree and tense rows of the sentence world, 1,600 records; a softmax readout of the
+verb at the first answer place fitted on the even rows, its ridge picked on rows 1 mod 4, read on rows 3 mod 4; the verb's prior 4.16 bits):
+
+| drive and gate at the level's units | bits removed |
+|---|---|
+| the level's own state at the held record's last epoch (W142b@2000; S1600) | 0.33; 0.50 |
+| its last three epochs | 0.58; 0.58 |
+| the held units' rows `W₀[r₀] + W₁[r₁]`, escape row for the rest, hazards 1/2 to 1/16 a unit | 0.56; 0.80 |
+| a planted row of width 64 a spelled unit, the same hazards | 1.43; 1.45 |
+| one-hot spelled identity, the same hazards | −0.19 (overfit); 1.62 |
+| the news clock, `g = 2^(−n/τ)`, `τ` = 4 to 32 bits, planted rows | 1.32; 1.49 |
+| word-cut units, planted rows, the same hazards | 1.70 |
+| word-cut units, a gate set at the record's head noun alone | 3.24 |
+| the same, the time word on a second circle | 3.99 |
+
+The level's epochs average about five bytes and cut nouns into shared pieces (`ca`, `ts `, `nea`); 2 of the 24 noun forms stand as one held
+unit (men, women), and 37% of epochs escape into one row (`wolf `, `fox `, `baby `). The run-time thread's guess for the bank's premise (3
+of 3.6 to 4.2 bits, 0.8) missed at 0.56 to 0.80; its news clock (2.6 bits, 0.55) missed at 1.32 to 1.49 and is dropped by its own rule.
+Ordered by these reads: a content gate that sets at the head and passes the rest is worth about 1.5 bits (1.70 to 3.24), a spelled identity
+in place of the escape row about 1.0 (0.56 to 1.45 and 1.62), the second circle 0.75, and a cut on words 0.08. No fixed hazard over any
+drive passes 1.70: a fixed bank superposes the head with its attractors.
+
+**The build that follows** (GUESS_B1; [`Scale::unit_bank`](../../crates/engine/src/field/scale.rs)): circles on the level's clock, driven
+by each epoch's own spelled rows (held or not), gated on the carry's leak chart by `ℓ = A·ŵ(u) + ℓ_b` with `A` at zero and `ℓ_b` an octave
+apart, read into her byte face by `R` founded at zero, so the line reproduces bit for bit and `R`'s covector, the charge times her face's
+`p − q`, is live from the first section; the gate's covector then follows from a readout that stands. Gate 3 of e5sj (the face rewrite and
+the answers-only sentence targets) read EQUAL: its parity `unequal=0`, 24 of 24 sections reproduced, the read equal (`gate3_e5sj.txt`).
