@@ -534,6 +534,26 @@ bank's read enters the level's face, `x̂_face = x̂¹ + release(B_face r̂(bank
 covector returns through `B_face`, the bank's lanes and its reverse into the restricted states, in the face's own stream; G-Z87
 (04:52 UTC) scores that arm, W140k beside W140b.
 
+**With the row out the level is a reader of her states, and she trains as a plain line from where she stood (0.7; the lead's read
+of step (b), 08:31 UTC).** W139b (W138t's end with the row out) and W139t (W138t continued), both on e5s8 with parity unequal at
+none, at lap means on the 100 held cut rows: her forward code 1.1483 against 1.1035 nats a place, a gap of +0.0448 ±0.0024 (first
+letters +0.069, inside a word +0.040, spaces +0.025, marks +0.084, digits +0.013). W139b's means at sections 1,000, 2,000 and 3,000
+read 1.1732, 1.1553 and 1.1483, W139t's 1.1026 at 2,000 and 1.1035 at 3,000, so the gap went from 0.0527 to 0.0448. G-Z86 held on
+both clauses; G-Z85's second clause missed and its third held (the face's held-unit code 7.450 bits against 7.491). The face against
+her spelling, met, new and all: share under 0.132, 0.234 and 0.196 against W139t's 0.123, 0.209 and 0.177; news 0.114, 0.313 and
+0.240 a unit against 0.107, 0.246 and 0.194; her spelling of a held unit is dearer, 4.94 bits against 4.76, and paired `Δf = 0.043`
+with `Δn = 0.041`. With the row out no fine site reads the level and no stream of the level runs through her places, so her
+covector is her own comparison's alone and the level's parts never reach her: W139b's fine field trains as a plain line started from
+a state that leaned on the row. The gap is that lean being relearned at her own rate, and nothing of the level. Its fast part is
+nearly spent (W139b's drops of 0.0179 and 0.0070 from mean to mean stand in a ratio of 0.39), so with W139t flat the gap would settle
+near 0.040 unless a slower mode carries it farther (G-Z89). The rise in the level's news is her weakening, not the level's gain
+(`Δf = 0.043`): news is measured against her, so a level read beside a weaker her shows more. Two consequences (`agent-inferred`).
+First, an arm that changes the level alone, the bank's (W140k beside W140b), leaves her code equal to its control's bit for bit
+(G-Z88), which checks that nothing of the arm reaches her. Second, with the row out a level line is the plain line plus a reader,
+so the level's worth is read only through the join, as the joined code against the plain line at equal laps, and the plain line's
+own state (W136p2's line, from W135p's end) is the fine field a reading level is grafted onto: her code there needs no relearning,
+and the level's face relearns its reader in a lap (−1.25 bits a held unit on W138t).
+
 ## 12. Owners
 
 - Lean: `HolonicsResearch/HNN/OwnCycleCells.lean`, `leaky_count_fixed`, `leaky_count_rises_below_fixed`,
