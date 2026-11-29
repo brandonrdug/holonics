@@ -554,12 +554,33 @@ so the level's worth is read only through the join, as the joined code against t
 own state (W136p2's line, from W135p's end) is the fine field a reading level is grafted onto: her code there needs no relearning,
 and the level's face relearns its reader in a lap (−1.25 bits a held unit on W138t).
 
+**A bank charged with the level's state carries the register; reach copies a unit only from its own count, read at its own address
+(0.65; the lead's read of W140k, 12:53 UTC).** W140k (W139b's end with the slow store on octaves 2 to 2,048 and its read into the
+face, e5sa; 3,000 sections in 5,346 s) beside W140b (W139b continued; 4,849 s), at lap means. The state lines before the level are
+equal between them at sections 1,000, 2,000 and 3,000, so her forward code is equal bit for bit and the cut is one (15,335 epochs on
+the long rows): G-Z88 held. On the 16 long held rows the face reads 4.592 against 4.628 bits an epoch, held successors 6.779 against
+6.832. New units (3,318): share under her 0.324 against 0.313, news 0.385 against 0.369. Near (5,284): 0.271. Far (735): 0.223
+against 0.235, news 0.225 against 0.228; far over new 0.69 against 0.75. G-Z87 missed on both clauses: the bank lowered the face by
+0.05 bits a held unit, and the gain fell on units new to the passage. The bank is charged with each epoch's restricted state `x¹`,
+a projection of her fine states, and read through `B_face` into `x̂`, a shift that every unit's logit reads through the same rows:
+a bag of `x¹` over a thousand places is what the passage is (its register), and its read is a prior over the register's vocabulary,
+which lowers a new unit's code and cannot raise a far unit above the units of its register (`agent-inferred`). To copy a unit the
+store must be charged with that unit and read at that unit: its own leaky count on the passage's clock, the October law
+(`hnn.leaky-count`: a slot's count decayed by the transport, so a datum `a` ticks old weighs `ρ^a`), with the unit's address as its
+slot. The face's bias already is such a count, the unit's founded count at the slowest fade, so one law serves every octave:
+`b_u(t) = log (n_u + Σ_o κ_o c_(u,o)(t))`, `c_(u,o)(t) = Σ_(t' < t) ρ_o^(t − t') 1[u_(t') = u]` on the derived octaves, the weights
+`κ_o ≥ 0` located from zero along `∂ℓ/∂κ_o = (1[u = x] − p_u) c_(u,o)/(n_u + Σ κ c)`, so at `κ = 0` the bias is the unigram and never
+stands under it (`count_bias_slope`, `count_bias_ge`). A unit never met in the passage keeps its unigram; a unit met long ago gains
+where its passage count is large against its slow count, which is a far unit she has faded. It passes the store's test: charged by
+the flux that reaches it, leaking by its fade, read through the face's port at the unit's own slot, its slots fixed by the
+vocabulary and not by the items seen. G-Z90 (13:04 UTC) scores the arm.
+
 ## 12. Owners
 
 - Lean: `HolonicsResearch/HNN/OwnCycleCells.lean`, `leaky_count_fixed`, `leaky_count_rises_below_fixed`,
   `cooled_rate_is_mean` and `cut_at_background_is_news` (checked), and for §11 `two_path_join_normalizes`, `two_path_join_factor`,
-  `two_path_confidence_covector` and `two_path_her_share` (checked); §6 composes `cooled_rate_is_mean` and `flat_factor_normalizes`
+  `two_path_confidence_covector`, `two_path_her_share`, `count_bias_slope` and `count_bias_ge` (checked); §6 composes `cooled_rate_is_mean` and `flat_factor_normalizes`
   and adds no statement; §7 composes `cooled_rate_is_mean` and adds none.
-- Atlas: `tower.chain-becomes-a-part-held-beside-its-pieces` (objects).
-- Guesses: G-Z58 to G-Z80.
+- Atlas: `tower.chain-becomes-a-part-held-beside-its-pieces`, `tower.level-hands-down-its-slow-store` and `hnn.leaky-count` (objects).
+- Guesses: G-Z58 to G-Z90.
 - The engine: the founding build is the lead's; this record changes no code.
