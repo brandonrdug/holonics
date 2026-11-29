@@ -678,3 +678,10 @@ G-Z85. (0.6) Of her rise from W137f's end to W138t (+0.0126 bits a place on the 
   first letters of words, read by her code by class on the same rows. (0.55) Step (b), the row out from W138t's end beside W138t
   continued, reads her own code at its lap mean at or under W138t continued's on those rows. (0.6) Under (b) the face's code of a
   held unit stands within 0.3 bits of W138t continued's.
+
+Scored 2026-11-29T00:46Z on the lead's read of 00:45 UTC: G-Z85 (i) missed narrowly. Her forward code on the 100 held cut rows
+(19,200 places past the cut at 256) reads W138t 1.0993 nats a place against W137f's end 1.0931 (+0.0062 ±0.0019); by class first
+letters +0.0200 ±0.0061 over 2,742 places, inside a word +0.0024 over 11,138, spaces +0.0083 over 3,036, marks +0.0064, digits
++0.0062. The first letters carry 0.0029 of the 0.0062 (0.46, at least half guessed), spaces 0.21, inside 0.22. A place's price
+stands 8.3 times higher at a first letter than inside a word, where her face is open, and the four times as many places inside
+carry the rest of the share.
