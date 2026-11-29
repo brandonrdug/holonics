@@ -1420,8 +1420,8 @@ pub fn found_units(args: &[String]) -> Result<()> {
 /// its block `B_bank` at zero, so every face is the source's bit for bit and the state differs from its source by the bank alone. Written and
 /// read back.
 pub fn found_bank(args: &[String]) -> Result<()> {
-    if args.len() != 6 {
-        return Err("found-bank STATE STATE_SHA PERIODS MILLI OUT".into());
+    if args.len() != 6 && !(args.len() == 7 && args[6] == "face") {
+        return Err("found-bank STATE STATE_SHA PERIODS MILLI OUT [face]".into());
     }
     let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
     let end = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
@@ -1434,7 +1434,11 @@ pub fn found_bank(args: &[String]) -> Result<()> {
     if out.exists() {
         return Err("a founded state's path that exists".into());
     }
-    let founded = end.with_bank(&periods, ell).map_err(|e| e.to_string())?;
+    // [the lead, November 29] With the last word `face`, the face reads the bank too (`Learner::with_face_bank`, `B_face` at zero).
+    let mut founded = end.with_bank(&periods, ell).map_err(|e| e.to_string())?;
+    if args.get(6).map(String::as_str) == Some("face") {
+        founded = founded.with_face_bank().map_err(|e| e.to_string())?;
+    }
     let written = founded.to_text();
     if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
         return Err("a learner that does not read back as itself".into());

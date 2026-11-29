@@ -8,3 +8,9 @@ over 2,742 of 19,200 places, 0.46 of the total +0.0062: missed, narrowly. (ii) (
 W139t's on the hundred held cut rows. (iii) (0.6) under (b) the face's code of a held unit within 0.3 bits of W139t's.
 The lead's:
 G-B1 (0.8): e5s6's parity over 3 sections on W136eftr_STATE (W136eft with the row out) reads unequal=0.
+Amended 2026-11-29T02:22Z (date -u), before W139b trains: the row-out build is e5s7 (e5s6 gated the two-sided level's prolongation
+alone, and its parity read 63,941 sites unequal); G-B1 reads e5s7's parity. A host read on 20 dev rows at W136eft_STATE: her own
+code 2.2878 bits a place with the row in, 2.5534 with it out (+0.266). The formal thread's G-Z86, fixed 02:20:38 UTC, recorded here:
+(i) (0.6) at W139b's first lap mean her code on the hundred held cut rows stands 0.005 to 0.05 nats a place over W139t's; (ii) (0.6)
+that gap is under the gap at the mean saved before it. If both hold, W139b continues beside W139t until the gap stops shrinking, and
+the row's price is read there (rule 10 of a line's lap).

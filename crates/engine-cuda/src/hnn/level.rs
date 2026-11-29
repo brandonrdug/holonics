@@ -50,6 +50,9 @@ pub(crate) struct TowerRun<'c> {
     /// [step (a), `Scale::face_through`] The face's covector on the level's read (`[j][D₁]` on `2^(−24)` over the batch's epochs), formed on
     /// the host beside the face and run through the level's ticks and restriction on the card.
     pub(crate) face_dr: Vec<i64>,
+    /// [`Scale::face_bank`] The slow store's read's covector from the face (`[j][2 R D₁]` on `2^(−24)`), formed on the host and run through
+    /// the bank's reverse on the card.
+    pub(crate) face_dbank: Vec<i64>,
 }
 
 /// A site that reads no epoch (`LEVEL_NONE` in `kernels/field.cu`).
@@ -145,7 +148,7 @@ impl<'c> Resident<'c> {
             None
         };
         let face_g = (returning && s.face.is_some()).then(|| vec![0i128; s.glue.len()]);
-        Ok(TowerRun { cwords, glue_at: glue.device_ptr(), _cup: cup, _glue: glue, cg, gg, harmonics: s.harmonics, split: s.split, section: level_section(field.declaration.alphabet), pi: field.half_turn(), offsets, reach_a: reach(a, offsets.1), reach_b: reach(b, offsets.3), before, face_g, face_code: (0, 0, 0), face_read: Vec::new(), face_dr: Vec::new() })
+        Ok(TowerRun { cwords, glue_at: glue.device_ptr(), _cup: cup, _glue: glue, cg, gg, harmonics: s.harmonics, split: s.split, section: level_section(field.declaration.alphabet), pi: field.half_turn(), offsets, reach_a: reach(a, offsets.1), reach_b: reach(b, offsets.3), before, face_g, face_code: (0, 0, 0), face_read: Vec::new(), face_dr: Vec::new(), face_dbank: Vec::new() })
     }
 
     /// A batch's epochs staged as the level's field's regions (an epoch definite where its every place is, keyed where any is: unresolved
@@ -529,6 +532,16 @@ impl<'c> Resident<'c> {
         let epochs = tb.unit_face.iter().map(|(b, a, _, _)| b + a.len()).max().unwrap_or(0);
         let card = self.card;
         let read: Vec<i32> = self.timed(Kind::Copy, || card.fetch_range(&tb.read1, 0, epochs * d1)).map_err(device)?;
+        // [`Scale::face_bank`] the face reads the slow store's read too, through `B_face`
+        let w = 2 * s.bank.len() * d1;
+        let bank_read: Vec<i32> = match (s.face_bank_at(), tb.bank.as_ref()) {
+            (Some(_), Some(bk)) => self.timed(Kind::Copy, || card.fetch_range(&bk.read, 0, epochs * w)).map_err(device)?,
+            _ => Vec::new(),
+        };
+        let read = match s.face_bank_at() {
+            Some(fb) if !bank_read.is_empty() => holonics_engine::field::face_bank_read(&s.glue, fb, d1, w, &read, &bank_read),
+            _ => read,
+        };
         let fu = holonics_engine::field::unit_face::FaceUnits::of(units);
         let alphabet = field.declaration.alphabet;
         let jobs: Vec<(usize, Option<usize>)> = tb
@@ -549,6 +562,11 @@ impl<'c> Resident<'c> {
                 for (slot, v) in dr[e * d1..(e + 1) * d1].iter_mut().zip(back) {
                     *slot += v;
                 }
+            }
+            // [`Scale::face_bank`] through `B_face`: its covector into the run's glue covector, and the slow store's read's
+            if let (Some(fb), false) = (s.face_bank_at(), bank_read.is_empty()) {
+                let g = tr.face_g.as_mut().ok_or(TowerError::Refused("a face's bank returned with no glue covector"))?;
+                tr.face_dbank = holonics_engine::field::face_bank_back(&s.glue, fb, d1, w, &dr[..epochs * d1], &bank_read, &mut g[fb..fb + d1 * w])?;
             }
             tr.face_dr = dr;
         }
@@ -648,9 +666,29 @@ impl<'c> Resident<'c> {
             let cg = tr.cg.as_deref().ok_or(TowerError::Refused("a level's reverse without its levels' covectors"))?;
             let gg = tr.gg.as_deref().ok_or(TowerError::Refused("a level's reverse without its levels' covectors"))?;
             let dr = self.timed(Kind::Copy, || self.take_up(&tr.face_dr[..epochs * d1])).map_err(device)?;
+            // [`Scale::face_bank`] the slow store's read's covector through the bank's lanes and reverse, joined after the ticks' reverse
+            let banked = match (tb.bank.as_ref(), tr.face_dbank.is_empty()) {
+                (Some(bk), false) => {
+                    let (r, w) = (s.bank.len(), 2 * s.bank.len() * d1);
+                    let dbr = self.timed(Kind::Copy, || self.take_up(&tr.face_dbank[..epochs * w])).map_err(device)?;
+                    let dbank = self.timed(Kind::Alloc, || self.take::<i64>((epochs * w).max(1))).map_err(device)?;
+                    let mut bw = tr.cwords;
+                    (bw.d, bw.lanes) = (w as u32, (2 * r) as u32);
+                    self.ratio_adjoint(&mut bw, bk.read.device_ptr(), bk.scale.device_ptr(), dbr.device_ptr(), 0, dbank.device_ptr(), false)?;
+                    let dq = self.timed(Kind::Alloc, || self.take::<i128>((r * epochs * d1).max(1))).map_err(device)?;
+                    let (mut rp, mut dp, mut r32, mut d32, mut e64, mut qp) = (bk.rot.device_ptr(), dbank.device_ptr(), r as u32, d1 as u32, epochs as u64, dq.device_ptr());
+                    self.launch("field_level_bank_back", Self::cells((r * d1) as u64), THREADS, &mut [arg(words), arg(&mut rp), arg(&mut dp), arg(&mut r32), arg(&mut d32), arg(&mut e64), arg(&mut qp)])?;
+                    Some((dq, r))
+                }
+                _ => None,
+            };
             self.ratio_adjoint(&mut tr.cwords, tb.read1.device_ptr(), tb.scale1.device_ptr(), dr.device_ptr(), 0, cb.dx.device_ptr(), false)?;
             for (at, tick) in tb.ticks.iter().enumerate().rev() {
                 self.tick_back(&s.coarse, &mut tr.cwords, tick, at, cg, cb, cb.dm.device_ptr(), epochs, false)?;
+            }
+            if let Some((dq, r)) = banked {
+                let (mut qp, mut r32, mut d32, mut e64, mut xp) = (dq.device_ptr(), r as u32, d1 as u32, epochs as u64, cb.dx.device_ptr());
+                self.launch("field_level_bank_sum", Self::cells((epochs * d1) as u64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut r32), arg(&mut d32), arg(&mut e64), arg(&mut xp)])?;
             }
             self.outer_biased(&mut tr.cwords, gg, a as u64, ab as u64, d1, h * field.declaration.width, cb.dx.device_ptr(), d1, tb.restricted.device_ptr(), h * field.declaration.width, true, false)?;
         }
