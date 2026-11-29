@@ -685,3 +685,9 @@ letters +0.0200 ±0.0061 over 2,742 places, inside a word +0.0024 over 11,138, s
 +0.0062. The first letters carry 0.0029 of the 0.0062 (0.46, at least half guessed), spaces 0.21, inside 0.22. A place's price
 stands 8.3 times higher at a first letter than inside a word, where her face is open, and the four times as many places inside
 carry the rest of the share.
+
+Fixed 2026-11-29T02:20Z (date -u 02:20:38), on the lead's host read of 02:19 UTC (her code on W136eft_STATE over 20 dev rows,
+2.2878 bits a place with the row in and 2.5534 with it out, +0.266) and before any lap of step (b).
+G-Z86. (0.6) At W139b's first lap mean her code on the 100 held cut rows stands 0.005 to 0.05 nats a place over W139t's. (0.6) That
+  gap is under the gap at the mean saved before it, so she is still relearning at the lap's end, and by rule 10 the row's price is
+  read from (b) only once the gap stops shrinking. G-Z85 (ii) is scored at the first lap mean as fixed.
