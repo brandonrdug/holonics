@@ -457,6 +457,23 @@ own precision by its own spread). A uniform fall `Δf` of the face's code raises
 learn to copy lowers its code most where she is already cheap, which also keeps `Δn/Δf` small, so G-Z82's ratio clause no longer
 parts naming from copying. G-Z81 to G-Z83 (fixed 20:59 UTC) and G-Z84 (21:03 UTC) score the readings.
 
+**The level learns what she holds when its own comparison reaches its ticks, and the shared restriction charges her (0.65; the
+lead's read of W138t, November 29, 00:30 UTC).** Step (a) carried the face's covector through the level's lane chart's adjoint, its
+ticks in reverse and the restriction's `A` and `b_A`, as a stream that stops there, with the row in (e5s5, card and host equal at
+every entry; 3,000 sections in 5,007 s). At its lap mean on the 100 held cut rows the face reads 4.224 bits an epoch against
+W137f's end's 4.879, held successors 7.801 against 9.007 and escapes 0.862 against 1.029; with the states deranged within each row
+it reads 5.654, so the state carries 1.43 bits an epoch of the next unit against 0.41. Against her spelling, by met in the row, new
+and all: the share under her 0.112, 0.195 and 0.164 (W137f 0.056, 0.118, 0.095), the news a unit 0.105, 0.237 and 0.188 (0.060,
+0.173, 0.131). On the 2,877 epochs whose successor and position match, `Δf = 1.247` bits a unit and `Δn = 0.054`, so
+`Δn/Δf = 0.043` (met 0.036, new 0.047), under the uniform shift's `s_under = 0.095`: the fall stood at units where the face was far
+dearer than her, which it does not carry under her, so the level learned what her state holds and its news past her grew by a
+twentieth of its fall. Her own code rose from 1.7575 to 1.7701 bits a place (0.0087 nats): `A` and `b_A` now take two comparisons,
+and the row hands her a state drawn toward the units, which is the added row's price `½Var_p(δ)` raised where her face is open
+(`agent-inferred`, 0.6). The two terms of her spelling read here as before: the share under at a met unit doubled and at a new unit
+rose by two thirds, and the news at a new unit still stands at 2.3 times a met unit's. The join's bound rises to about
+`0.188 × 0.146 ≈ 0.027` bits a place. G-Z82 is scored against W138f (W137f continued, the face's own blocks alone); G-Z85 (00:36
+UTC) scores the row's price by class and step (b).
+
 ## 12. Owners
 
 - Lean: `HolonicsResearch/HNN/OwnCycleCells.lean`, `leaky_count_fixed`, `leaky_count_rises_below_fixed`,
