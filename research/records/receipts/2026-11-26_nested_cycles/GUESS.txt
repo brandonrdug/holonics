@@ -740,3 +740,13 @@ G-Z90. On an arm whose level face reads each unit's own leaky count on the passa
   b_u = log(n_u + Σ_o κ_o c_(u,o)), κ_o founded at zero, beside its control from the same state, at its first lap mean on the 16 long
   held rows: (0.6) far units' share under her stands at least at new units'; (0.55) the news at far units rises by at least 0.1
   bits a unit.
+
+Scored 2026-11-29T13:49Z on the lead's read of 13:49 UTC: G-Z89 held. At the first lap means on the 100 held cut rows W140b reads
+1.1412 nats a place and W140t 1.1061, gap +0.0352 ±0.0023 (0.030 to 0.044 guessed; 0.0448 a lap earlier); by class first letters
++0.0586, inside +0.0300, spaces +0.0200, marks +0.0561, digits +0.0175. Read beside it: the row-in line's own code has risen lap by
+lap (W138t 1.0993, W139t 1.1035, W140t 1.1061) while the row-out line falls (W139b 1.1483, W140b 1.1412).
+
+Fixed 2026-11-29T13:49Z (date -u 13:49:06), on κ after 30 development sections of e5sb (−0.0078, +0.0049, +0.0049, then +0.0059
+on octaves 16 to 1,024) and before any lap of W141c.
+G-Z91 (0.55). At W141c's lap end the count's weights read in the copy law's order: the 2-epoch octave stays clipped at zero, and
+  κ at the octaves past her skin (256 to 1,024 epochs, about 990 to 3,950 places) stands above κ at the octaves inside it (4 to 64).

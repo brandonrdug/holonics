@@ -573,7 +573,12 @@ slot. The face's bias already is such a count, the unit's founded count at the s
 stands under it (`count_bias_slope`, `count_bias_ge`). A unit never met in the passage keeps its unigram; a unit met long ago gains
 where its passage count is large against its slow count, which is a far unit she has faded. It passes the store's test: charged by
 the flux that reaches it, leaking by its fade, read through the face's port at the unit's own slot, its slots fixed by the
-vocabulary and not by the items seen. G-Z90 (13:04 UTC) scores the arm.
+vocabulary and not by the items seen. G-Z90 (13:04 UTC) scores the arm. Built as `Scale::face_count` (e5sb, ten octaves of 2 to 1,024
+epochs, `n_u = 2^(b₀ + b₁)` so the bias's own covector takes the factor `n/(n + A)`), it opens on W140b's face bit for bit, and after
+30 development sections `κ` reads −0.0078 at the 2-epoch octave (clipped at zero in the forward), +0.0049 at 4 and 8, and +0.0059
+from 16 to 1,024: the count is pushed off where she copies and taken where she has faded, the copy law's order (G-Z91, 13:49 UTC,
+scores it at the lap's end). G-Z89 held a lap on: the gap of W140b to W140t is +0.0352 ±0.0023 nats a place against 0.0448, while
+the row-in line's own code has risen lap by lap (1.0993, 1.1035, 1.1061) and the row-out line's falls (1.1483, 1.1412).
 
 ## 12. Owners
 
