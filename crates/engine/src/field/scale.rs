@@ -1259,8 +1259,11 @@ impl Constitution {
                         out.receipt_rows.extend_from_slice(&row);
                     }
                 }
-                for (xv, &r) in x[t * d0..(t + 1) * d0].iter_mut().zip(&row) {
-                    *xv = fit64(*xv as i128 + r as i128)?;
+                // [`Scale::rowless`] the row out: no fine site reads the prolongation
+                if !s.rowless {
+                    for (xv, &r) in x[t * d0..(t + 1) * d0].iter_mut().zip(&row) {
+                        *xv = fit64(*xv as i128 + r as i128)?;
+                    }
                 }
             }
         }
