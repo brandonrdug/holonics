@@ -1521,7 +1521,7 @@ pub fn read_budget(args: &[String]) -> Result<()> {
     let (mut a, mut b, mut n, mut e) = (0i128, 0i128, 0usize, 0usize);
     let (mut pa, mut pe) = (0i128, 0usize);
     for &(start, len, cols, fa, fb, enlarged, octaves, fp, present_enlarged) in &rows {
-        println!("READ_BUDGET start={start} entries={len} cols={cols} gain_own={fa} gain_pooled={fb} ratio_milli={} enlarged_milli={} mean_octaves_milli={} present_ratio_milli={} present_enlarged_milli={}", if fa > 0 { fb * 1000 / fa } else { 0 }, enlarged * 1000 / len.max(1), octaves * 1000 / ((len.max(1) as i128) << 16), if fa > 0 { fp * 1000 / fa } else { 0 }, present_enlarged * 1000 / len.max(1));
+        println!("READ_BUDGET start={start} entries={len} cols={cols} gain_own={fa} gain_pooled={fb} ratio_milli={} enlarged_milli={} mean_octaves_milli={} present_ratio_milli={} present_enlarged_milli={}", if fa > 0 { fb * 1000 / fa } else { 0 }, enlarged * 1000 / len.max(1), octaves * 1000 / ((len.max(1) as i128) << holonics_engine::field::FACE_BITS), if fa > 0 { fp * 1000 / fa } else { 0 }, present_enlarged * 1000 / len.max(1));
         (a, b, n, e, pa, pe) = (a + fa, b + fb, n + len, e + enlarged, pa + fp, pe + present_enlarged);
     }
     println!("READ_BUDGET_ALL maps={} entries={n} ratio_milli={} enlarged_milli={} present_ratio_milli={} present_enlarged_milli={}", rows.len(), if a > 0 { b * 1000 / a } else { 0 }, e * 1000 / n.max(1), if a > 0 { pa * 1000 / a } else { 0 }, pe * 1000 / n.max(1));
