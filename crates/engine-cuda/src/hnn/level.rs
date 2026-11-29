@@ -578,8 +578,9 @@ impl<'c> Resident<'c> {
         // her face (`unit_join_host`); the level's read is kept for the join.
         let ((code, n, esc), shares) = holonics_engine::field::unit_face::face_batch_counted(field, &s.glue, &off, d1, &read, &jobs, &fu, tr.face_g.as_deref_mut(), &extras);
         if let (Some(k), Some(g)) = (s.count_at(), tr.face_g.as_deref_mut()) {
+            let kappa = holonics_engine::field::unit_count::count_kappa(field, &s.glue[k..k + holonics_engine::field::unit_count::COUNT_OCTAVES]);
             for (t, sh) in job_terms.iter().zip(&shares) {
-                holonics_engine::field::unit_count::count_return(field, t, sh, &off, &fu, k, g);
+                holonics_engine::field::unit_count::count_return(field, t, sh, &off, &fu, &kappa, k, g);
             }
         }
         tr.face_extras = terms.iter().map(|by| by.iter().map(|t| holonics_engine::field::unit_count::count_extras(t)).collect()).collect();

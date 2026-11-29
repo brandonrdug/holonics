@@ -125,10 +125,10 @@ pub struct Scale {
     /// rows at W138t's end the face coded under her spelling 0.216 of the units last met past her skins against 0.271 of units new to the
     /// passage (G-Z84 missed, 0.80 against at least 1.2): no ring of the level reached past her skins.
     pub face_bank: bool,
-    /// [definition; the formal thread's law of November 29 13:07 UTC] **The face counts the units met in the passage**
-    /// ([`super::unit_count`]): where set (on a level with a face), each held unit's bias is `log₂ (n_u + Σ_o κ_o⁺ c_(u,o))`, its slot
-    /// charged by each epoch's held successor and fading on ten octaves of the level's clock (2 to 1,024 epochs), `κ` (ten entries on the
-    /// material's grain, founded at zero) laid after the join's slopes and before `B_face`. Written as the word `count` after the face's
+    /// [definition; the formal thread's law of November 29 13:07 UTC and its chart of 18:05 UTC] **The face counts the units met in the
+    /// passage** ([`super::unit_count`]): where set (on a level with a face), each held unit's bias is `log₂ (n_u + Σ_o κ_o c_(u,o))`, its
+    /// slot charged by each epoch's held successor and fading on ten octaves of the level's clock (2 to 1,024 epochs), `κ_o = 2^(η_o)` with
+    /// the ten `η` on the faces' grain laid after the join's slopes and before `B_face` (each off, or founded by the count's tension). Written as the word `count` after the face's
     /// periods (and `join`, `through`), before `bankface`, only where set. Why: on the sixteen long held rows the face coded under her
     /// spelling 0.22 to 0.24 of the units last met past her skins against 0.32 to 0.33 of units new to the passage (W140k's and W139b's
     /// ends), and the slow store read into the face moved that share by 0.02 (G-Z87 missed): no part of the level counted a unit's own
@@ -738,6 +738,32 @@ impl ScalePass {
             .collect()
     }
 
+    /// [measurement; the formal thread's chart of November 29 18:05 UTC] **The count's tension over this pass's compared epochs**
+    /// ([`super::unit_count::count_tension_at`]) at the slopes the state holds (zero where the level does not count): each held successor's
+    /// epoch adding the code's descent covector in `κ` (on `2^(−48)`) and its curvature (on `2^(−72)`), with the held epochs read and their
+    /// held code (`−log₂ p(u)` over the held units, on `2^(−20)` bits; the escape's part does not move with the count). `None` where the
+    /// level has no face. A reading.
+    #[allow(clippy::type_complexity)]
+    pub(crate) fn count_tension(&self, field: &Constitution, s: &Scale) -> Option<([i128; super::unit_count::COUNT_OCTAVES], [[i128; super::unit_count::COUNT_OCTAVES]; super::unit_count::COUNT_OCTAVES], usize, i64)> {
+        use super::unit_count::COUNT_OCTAVES;
+        let (off, fu) = (s.face_offsets()?, self.face_units.as_ref()?);
+        let d1 = s.coarse.declaration.width;
+        let compared: Vec<(usize, Option<usize>)> = self.face.iter().map(|&(j, t, _)| (j, t)).collect();
+        let counts = super::unit_count::strand_counts(field, &compared, self.cut.anchors.len());
+        let kappa = s.count_at().map_or([0; COUNT_OCTAVES], |k| super::unit_count::count_kappa(field, &s.glue[k..k + COUNT_OCTAVES]));
+        let (mut g, mut h) = ([0i128; COUNT_OCTAVES], [[0i128; COUNT_OCTAVES]; COUNT_OCTAVES]);
+        let (mut n, mut code) = (0, 0i64);
+        for &(j, t, _) in &self.face {
+            let Some(t) = t else { continue };
+            let terms = super::unit_count::count_terms(field, &s.glue, &off, fu, &kappa, &counts[j]);
+            let fm = super::unit_face::face_masses(field, &s.glue, &off, d1, self.face_input(j, d1), fu, &super::unit_count::count_extras(&terms));
+            super::unit_count::count_tension_at(&fm.m, fm.total, t, &terms, &mut g, &mut h);
+            code += face_code(fm.m[t].max(1), fm.total);
+            n += 1;
+        }
+        Some((g, h, n, code))
+    }
+
     /// [definition; the review's step 3] **The strand's join** ([`super::unit_join::strand_join`]) through this pass's level, where the level
     /// joins her face: `her` each place's own face at its target, the known stream `classes` and the `targets` compared.
     pub(crate) fn join(&self, field: &Constitution, s: &Scale, classes: &[usize], targets: &[usize], faces: &[TowerFace]) -> Option<super::unit_join::StrandJoin> {
@@ -924,8 +950,9 @@ impl Constitution {
             if let Some(j) = s.join_at() {
                 out.extend(super::unit_join::join_families(j, at));
             }
+            // the count's slopes' logarithms, bits on the faces' grain
             if let Some(k) = s.count_at() {
-                out.push((at + k, s.count_len(), MATERIAL_BITS));
+                out.push((at + k, s.count_len(), FACE_BITS));
             }
             if let Some(fb) = s.face_bank_at() {
                 out.push((at + fb, s.face_bank_len(), MATERIAL_BITS));
@@ -1451,7 +1478,8 @@ impl Constitution {
                 let (_, shares) = super::unit_face::face_read_counted(self, &s.glue, &off, d1, pass.face_input(j, d1), fu, target, Some(&mut *gg), &pass.face_extra(j))?;
                 // [`Scale::face_count`] the count's slopes and its share of the counted units' biases
                 if let (Some(k), Some(terms)) = (s.count_at(), pass.count_terms.get(j)) {
-                    super::unit_count::count_return(self, terms, &shares, &off, fu, k, gg);
+                    let kappa = super::unit_count::count_kappa(self, &s.glue[k..k + super::unit_count::COUNT_OCTAVES]);
+                    super::unit_count::count_return(self, terms, &shares, &off, fu, &kappa, k, gg);
                 }
             }
         }

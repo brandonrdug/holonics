@@ -1508,12 +1508,27 @@ pub fn found_through(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [definition; the formal thread's law of November 29 13:07 UTC] `found-count STATE STATE_SHA OUT`: **the state whose face counts the
-/// units met in the passage** ([`holonics_engine::field::Learner::with_count`]): `κ`'s ten octaves after the join's slopes at zero, so every
-/// face reads as before and the count's covector is live. Every other line of the state is kept. Written and read back.
+/// [definition; the formal thread's law of November 29 13:07 UTC and its chart of 18:05 UTC] `found-count STATE STATE_SHA OUT [LOCATED
+/// LOCATED_SHA]`: **the state whose face counts the units met in the passage** ([`holonics_engine::field::Learner::with_count`]): the
+/// slopes' logarithms after the join's slopes, each octave off (every face reads as before), or each `η_o` from a ruler's located file
+/// (`tools/count_tension.py`: a line `eta η_1 … η_10` on `2^(−16)` bits, `off` for an octave the tension founds nothing at). Every other
+/// line of the state is kept. Written and read back.
 pub fn found_count(args: &[String]) -> Result<()> {
-    if args.len() != 4 {
-        return Err("found-count STATE STATE_SHA OUT".into());
+    use holonics_engine::field::unit_count::{COUNT_OCTAVES, COUNT_OFF};
+    if args.len() != 4 && args.len() != 6 {
+        return Err("found-count STATE STATE_SHA OUT [LOCATED LOCATED_SHA]".into());
+    }
+    let mut eta = [COUNT_OFF; COUNT_OCTAVES];
+    if args.len() == 6 {
+        let located = String::from_utf8(pinned_read(&args[4], &args[5], READ_BUDGET as usize)?)?;
+        let line = located.lines().find(|l| l.starts_with("eta ")).ok_or("a located file with no eta line")?;
+        let words: Vec<&str> = line.split_whitespace().skip(1).collect();
+        if words.len() != COUNT_OCTAVES {
+            return Err("an eta line that is not the count's ten octaves".into());
+        }
+        for (slot, w) in eta.iter_mut().zip(words) {
+            *slot = if w == "off" { COUNT_OFF } else { w.parse::<i32>().map_err(|e| e.to_string())? };
+        }
     }
     let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
     let end = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
@@ -1524,14 +1539,65 @@ pub fn found_count(args: &[String]) -> Result<()> {
     if out.exists() {
         return Err("a founded state's path that exists".into());
     }
-    let founded = end.with_count().map_err(|e| e.to_string())?;
+    let founded = end.with_count(&eta).map_err(|e| e.to_string())?;
     let written = founded.to_text();
     if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
         return Err("a learner that does not read back as itself".into());
     }
     std::fs::write(out, &written)?;
     let s = founded.field.scale.as_deref().ok_or("a counting state with no level")?;
-    println!("FOUND_COUNT count_at={:?} glue={} entries={} lattice={}", s.count_at(), s.glue.len(), founded.field.material_len(), founded.lattice.is_some());
+    println!("FOUND_COUNT count_at={:?} glue={} entries={} lattice={} eta={}", s.count_at(), s.glue.len(), founded.field.material_len(), founded.lattice.is_some(), eta.iter().map(|&e| if e == COUNT_OFF { "off".to_string() } else { e.to_string() }).collect::<Vec<_>>().join(","));
+    Ok(())
+}
+
+/// [measurement; the formal thread's chart of November 29 18:05 UTC] `read-count-tension UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA
+/// STATE STATE_SHA OUT`: **the count's tension on held rows** (`Constitution::strand_count_tension`): each row's descent covector in the
+/// count's slopes as the state holds them (zero on a state that does not count; on `2^(−48)`), its curvature (on `2^(−72)`) and its held
+/// code (on `2^(−20)` bits), written to `OUT/count_tension.tsv` (row, held epochs, the ten covector entries, the hundred curvature entries
+/// row-major, the held code) for `tools/count_tension.py`, which steps `κ` on one half while its code falls and reads it on the other.
+/// The rows as `read-face` reads them. A reading.
+pub fn read_count_tension(args: &[String]) -> Result<()> {
+    if args.len() != 10 {
+        return Err("read-count-tension UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA OUT".into());
+    }
+    use rayon::prelude::*;
+    let started = std::time::Instant::now();
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let out = Path::new(&args[9]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let unescape = |t: &str| -> std::result::Result<Vec<u8>, String> {
+        match t.strip_prefix("hex:") {
+            Some(h) if h.len() % 2 == 0 => (0..h.len()).step_by(2).map(|k| u8::from_str_radix(&h[k..k + 2], 16).map_err(|e| e.to_string())).collect(),
+            Some(_) => Err("a hex row of an odd count of digits".into()),
+            None => Ok(t.replace("\\n", "\n").into_bytes()),
+        }
+    };
+    let mut rows: Vec<Vec<usize>> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let [_, known, next] = w[..] else { return Err("a row that is not its label, its known text and its next symbol".into()) };
+        let mut classes = codec.encode(&unescape(known)?)?;
+        classes.extend(codec.encode(&unescape(next)?)?.into_iter().take(1));
+        rows.push(classes);
+    }
+    let field = &learner.field;
+    let read = rows.par_iter().map(|c| field.strand_count_tension(c, true).map_err(|e| e.to_string())).collect::<std::result::Result<Vec<_>, _>>()?;
+    std::fs::create_dir_all(out)?;
+    let mut text = String::new();
+    let mut epochs = 0;
+    for (r, t) in read.iter().enumerate() {
+        let Some((g, h, n, code)) = t else { return Err("a count's tension read on a state whose level has no face".into()) };
+        let join = |v: &mut dyn Iterator<Item = &i128>| v.map(|x| x.to_string()).collect::<Vec<_>>().join("\t");
+        text.push_str(&format!("{r}\t{n}\t{}\t{}\t{code}\n", join(&mut g.iter()), join(&mut h.iter().flatten())));
+        epochs += n;
+    }
+    std::fs::write(out.join("count_tension.tsv"), text)?;
+    println!("READ_COUNT_TENSION rows={} held_epochs={epochs} ms={}", rows.len(), started.elapsed().as_millis());
     Ok(())
 }
 

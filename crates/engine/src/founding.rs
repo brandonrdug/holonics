@@ -1024,11 +1024,12 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; the formal thread's law of November 29 13:07 UTC] **The field whose face counts the units met in the passage**
-    /// ([`crate::field::Scale::face_count`]): `κ` (ten octaves) laid after the join's slopes and before `B_face`, at zero, so every face reads
-    /// as before and the count's covector is live there. Also the map over the whole material from each new entry to the old one it copies.
+    /// [definition; the formal thread's law of November 29 13:07 UTC and its chart of 18:05 UTC] **The field whose face counts the units
+    /// met in the passage** ([`crate::field::Scale::face_count`]): the slopes' logarithms `eta` (ten octaves, on the faces' grain) laid after
+    /// the join's slopes and before `B_face`: each [`crate::field::unit_count::COUNT_OFF`], where every face reads as before, or founded by
+    /// the count's tension (`tools/count_tension.py`). Also the map over the whole material from each new entry to the old one it copies.
     /// Refused on a level with no face or one that counts.
-    pub fn with_count(&self) -> Result<(Self, Vec<Option<usize>>)> {
+    pub fn with_count(&self, eta: &[i32; crate::field::unit_count::COUNT_OCTAVES]) -> Result<(Self, Vec<Option<usize>>)> {
         let Some(s) = self.scale.as_deref() else { return refuse("a count on a field with no level") };
         if s.face.is_none() || s.face_count {
             return refuse("a count on a level with no face, or one that counts already");
@@ -1039,7 +1040,7 @@ impl Constitution {
         let pos = sc.glue.len() - sc.face_bank_len();
         sc.face_count = true;
         let k = crate::field::unit_count::COUNT_OCTAVES;
-        sc.glue.splice(pos..pos, std::iter::repeat_n(0, k));
+        sc.glue.splice(pos..pos, eta.iter().copied());
         out.scale = Some(Box::new(sc));
         let at = total - s.glue.len() + pos;
         let from: Vec<Option<usize>> = (0..out.material_len()).map(|i| if i < at { Some(i) } else if i < at + k { None } else { Some(i - k) }).collect();
@@ -2062,11 +2063,11 @@ impl Learner {
     /// [definition; the formal thread's law of November 29 13:07 UTC] **The learner whose face counts the units met in the passage**
     /// ([`Constitution::with_count`]), every other line of the state kept as [`Learner::with_join`] keeps them, the count's family read whole
     /// until a save reads its spread. Refused while a step is held.
-    pub fn with_count(&self) -> Result<Self> {
+    pub fn with_count(&self, eta: &[i32; crate::field::unit_count::COUNT_OCTAVES]) -> Result<Self> {
         if self.held.is_some() {
             return refuse("a learner counts its level's units after its held step is read");
         }
-        let (field, from_map) = self.field.with_count()?;
+        let (field, from_map) = self.field.with_count(eta)?;
         let mapped = |v: &[i32]| -> Vec<i32> { from_map.iter().map(|o| o.map_or(0, |i| v[i])).collect() };
         let first = from_map.iter().map(|o| o.map_or(0, |i| self.first[i])).collect();
         let second = from_map.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();

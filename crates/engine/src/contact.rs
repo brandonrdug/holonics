@@ -1627,6 +1627,18 @@ impl Constitution {
         Ok(pass.faces.iter().enumerate().map(|(t, f)| (t > 0 && classes[t] < self.declaration.alphabet).then(|| (face_code(f.masses[classes[t]].max(1), f.total), joined(t)))).collect())
     }
 
+    /// [measurement; the formal thread's chart of November 29 18:05 UTC] **A strand's count tension** (`ScalePass::count_tension`): the
+    /// code's descent covector in the count's slopes as the state holds them (on `2^(−48)`), its curvature (on `2^(−72)`), the held epochs
+    /// read and their held code (on `2^(−20)` bits), from one pass. `None` on a field whose level has no face. A reading.
+    #[allow(clippy::type_complexity)]
+    pub fn strand_count_tension(&self, classes: &[usize], past: bool) -> Result<Option<([i128; crate::field::unit_count::COUNT_OCTAVES], [[i128; crate::field::unit_count::COUNT_OCTAVES]; crate::field::unit_count::COUNT_OCTAVES], usize, i64)>> {
+        let pass = self.strand_pass(classes, false, past)?;
+        Ok(match (self.scale.as_deref(), pass.tower.as_ref()) {
+            (Some(s), Some(t)) => t.count_tension(self, s),
+            _ => None,
+        })
+    }
+
     /// [measurement; the review's step 2] [`Constitution::strand_face_codes`] with each epoch's successor coded from another epoch's state
     /// (`ScalePass::face_codes_shuffled`). A reading.
     #[allow(clippy::type_complexity)]
