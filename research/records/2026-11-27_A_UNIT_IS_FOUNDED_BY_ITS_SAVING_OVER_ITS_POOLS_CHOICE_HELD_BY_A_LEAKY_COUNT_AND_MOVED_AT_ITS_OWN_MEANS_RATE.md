@@ -580,6 +580,22 @@ from 16 to 1,024: the count is pushed off where she copies and taken where she h
 scores it at the lap's end). G-Z89 held a lap on: the gap of W140b to W140t is +0.0352 ±0.0023 nats a place against 0.0448, while
 the row-in line's own code has risen lap by lap (1.0993, 1.1035, 1.1061) and the row-out line's falls (1.1483, 1.1412).
 
+**A face trained on its own comparison learns its own calendar, equal worth an octave of age; the copy law's order belongs to the
+join (0.6; the lead's read of W141c's weights, 15:47 UTC).** W141c trained the count 3,000 sections in 4,809 s against its control's
+4,849, so the count costs no time. At the lap's end `κ` by octave 2 to 1,024 epochs reads 0, 0.281, 0.438, 0.500, 0.531, 0.531,
+0.500, 0.500, 0.469, 0.469, and at the lap's mean 0.007 to 0.431 in the same shape; it rose all lap (about 0.12, 0.31 and 0.50 at the
+saves) with its peak at 32 to 64 epochs at every save. G-Z91's first clause held (the 2-epoch octave at zero) and its second missed
+as fixed (0.469 against 0.531; by means 0.479 against 0.456). The octaves are nearly collinear for a unit met inside the last hundred
+epochs, `e^(−a/P_o) ≈ 1` for every `P_o ≫ a`, so the deposit moves `κ` along nearly `(1, …, 1)` there and the octave-by-octave
+profile is no reading; the identified quantity is the weight a unit met `a` epochs back receives, `K(a) = Σ_o κ_o e^(−a/P_o)`. At
+the end it reads 4.04, 3.27, 2.32, 1.35, 0.88 and 0.53 at `a` = 1, 8, 32, 128, 270 and 512, close to `κ̄ log₂(A/a)` with
+`κ̄ ≈ 0.47` and `A` = 1,024, the longest octave: each octave of age holds the same weight, a scale-free calendar whose only scale is
+the passage's own length (`agent-inferred`; a flat `κ` over octaves is a kernel linear in the log of age, since each octave counts
+about `κ` for `a < P_o` and nothing past it). `K` falls with age at every age, so the face weighs a unit met an epoch ago most,
+where she copies too: the face's covector is its own comparison and never sees her, so it learns its own best calendar, and the copy
+law's order (weight where she has faded) can appear only in the join's exponent, which reads her. That is where her face's spread
+enters (21:03 UTC above), and G-Z90's read on the long rows reads the count's news past her.
+
 ## 12. Owners
 
 - Lean: `HolonicsResearch/HNN/OwnCycleCells.lean`, `leaky_count_fixed`, `leaky_count_rises_below_fixed`,

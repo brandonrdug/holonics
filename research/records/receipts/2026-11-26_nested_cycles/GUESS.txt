@@ -750,3 +750,10 @@ Fixed 2026-11-29T13:49Z (date -u 13:49:06), on κ after 30 development sections 
 on octaves 16 to 1,024) and before any lap of W141c.
 G-Z91 (0.55). At W141c's lap end the count's weights read in the copy law's order: the 2-epoch octave stays clipped at zero, and
   κ at the octaves past her skin (256 to 1,024 epochs, about 990 to 3,950 places) stands above κ at the octaves inside it (4 to 64).
+
+Scored 2026-11-29T15:46Z on the lead's read of 15:47 UTC: G-Z91's first clause held and its second missed as fixed. At W141c's lap
+end (STATE.3000) the 2-epoch octave stands at 0; the least κ of 256 to 1,024 epochs is 0.469 against the greatest of 4 to 64, 0.531
+(by means 0.479 against 0.456). κ by octave 2 to 1,024 at the end: 0, 0.281, 0.438, 0.500, 0.531, 0.531, 0.500, 0.500, 0.469,
+0.469 (sum 4.219); at the lap mean 0.007, 0.234, 0.371, 0.417, 0.431, 0.429, 0.416, 0.400, 0.385, 0.375. Read beside it: the weight
+a unit met a epochs back receives, K(a) = Σ_o κ_o e^(−a/P_o), reads at the end 4.04, 3.27, 2.32, 1.35, 0.88 and 0.53 at a = 1, 8,
+32, 128, 270 and 512, close to 0.47·log₂(1,024/a): equal weight a octave of age, falling monotonically with age.
