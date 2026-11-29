@@ -1497,6 +1497,10 @@ impl Constitution {
     /// the level's ticks and the restriction into the covector of the faces before it; the level's field's covector and the glue's are
     /// added into `g` at their places in the material ([`Constitution::families_all`]). The cut is data and takes nothing.
     pub(crate) fn scale_return(&self, s: &Scale, pass: &ScalePass, dx: &mut [i64], g: &mut [i128]) -> Result<()> {
+        // [`Scale::rowless`] No fine site read the prolongation, so nothing returns through it (the card's `tower_back`).
+        if s.rowless {
+            return Ok(());
+        }
         let (d0, d1, h) = (self.declaration.width, s.coarse.declaration.width, s.harmonics);
         let cut = &pass.cut;
         let epochs = pass.definite.len();
