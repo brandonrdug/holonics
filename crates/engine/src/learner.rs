@@ -1617,7 +1617,7 @@ impl Learner {
                     }
                 }
                 crate::field::symbol_word::unfold(tables, periods, key.as_deref(), &mut step, *base);
-                Some(*base..self.field.material_len())
+                Some(*base..*base + self.field.word.as_ref().map_or(0, |w| w.rows.len()))
             }
             None => None,
         };

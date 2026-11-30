@@ -24,7 +24,7 @@ impl Constitution {
         let rings: Vec<(usize, Vec<(i64, i64)>)> = ring_periods(declaration.turned_slots(), declaration.reach).into_iter().map(|n| (n, (0..n.min(declaration.reach)).map(|r| ring_phasor(r, n, pi)).collect())).collect();
         let exponential = Exponential::new(FACE_BITS);
         let decays = rings.iter().map(|&(n, _)| (0..declaration.reach).map(|d| skin_decay(d, n, pi, &exponential)).collect()).collect();
-        let mut out = Self { declaration, theta, layout, rings, decays, exponential, fine: Exponential::new(MATERIAL_BITS), pi, scale: None, per_blank_clock: false, bare_stretch: false, mirror_strength: None, lock_carry: None, ruler_leak: None, ruler_leak_hold: false, ruler_scan_carry: false, ruler_friction: None, ruler_skin_k: None, ruler_skin_places: false, ruler_cut: None, fade_skin_k: None, twin_skin_k: Vec::new(), twin_decays: Vec::new(), ruler_state_grain: None, ruler_lane_grain: None, ruler_far: 0, ruler_level: 0, mark: None, word: None };
+        let mut out = Self { declaration, theta, layout, rings, decays, exponential, fine: Exponential::new(MATERIAL_BITS), pi, scale: None, per_blank_clock: false, bare_stretch: false, mirror_strength: None, lock_carry: None, ruler_leak: None, ruler_leak_hold: false, ruler_scan_carry: false, ruler_friction: None, ruler_skin_k: None, ruler_skin_places: false, ruler_cut: None, fade_skin_k: None, twin_skin_k: Vec::new(), twin_decays: Vec::new(), ruler_state_grain: None, ruler_lane_grain: None, ruler_far: 0, ruler_level: 0, mark: None, word: None, heard: None };
         // [the lead, November 24] A field whose rings hold their fades forms their skins from its material ([`Declaration::fade`]).
         out.refresh_fade().expect("a fade past its chart");
         out
@@ -1105,6 +1105,21 @@ impl Constitution {
         let mut from: Vec<Option<usize>> = (0..total).map(Some).collect();
         from.resize(out.material_len(), None);
         Ok((out, from, powers))
+    }
+
+    /// [definition; the lead, November 30] **The field whose open places hear their sources' encodings in the lift** ([`Constitution::heard`]):
+    /// the gate laid last at zero, so every face is hers bit for bit. Also the map over the whole material from each new entry to the old
+    /// one it copies. Refused outside the ticks or heads, or on a field that holds heard rows.
+    pub fn with_heard(&self, tick: usize, head: usize) -> Result<(Self, Vec<Option<usize>>)> {
+        if tick >= self.declaration.ticks || head >= self.declaration.heads || self.heard.is_some() {
+            return refuse("heard rows outside the ticks or heads, or a field that holds them");
+        }
+        let total = self.material_len();
+        let mut out = self.clone();
+        out.heard = Some(crate::field::heard::HeardRows::founded(tick, head, self.declaration.width));
+        let mut from: Vec<Option<usize>> = (0..total).map(Some).collect();
+        from.resize(out.material_len(), None);
+        Ok((out, from))
     }
 
     /// [definition; the review of November 27, its step 3] **The field whose level joins her face** ([`crate::field::Scale::join`]): the
@@ -2207,6 +2222,34 @@ impl Learner {
             None => None,
         };
         Ok((Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() }, powers))
+    }
+
+    /// [definition; the lead, November 30] **The learner whose open places hear their sources' encodings in the lift**
+    /// ([`Constitution::with_heard`]): every other line kept as [`Learner::with_symbol_word`] keeps them, the gate's entries at zero moments
+    /// and at `rate` bits where the learner carries its entries' own rates, its families read whole until a save reads their spreads.
+    pub fn with_heard(&self, tick: usize, head: usize, rate: u32) -> Result<Self> {
+        if self.held.is_some() {
+            return refuse("a learner founds its heard rows after its held step is read");
+        }
+        let (field, from_map) = self.field.with_heard(tick, head)?;
+        let mapped = |v: &[i32]| -> Vec<i32> { from_map.iter().map(|o| o.map_or(0, |i| v[i])).collect() };
+        let first = from_map.iter().map(|o| o.map_or(0, |i| self.first[i])).collect();
+        let second = from_map.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();
+        let own_rates = self.own_rates.as_ref().map(|own| from_map.iter().map(|o| o.map_or(rate, |i| own[i])).collect());
+        let remainder = self.remainder.as_ref().map(|r| from_map.iter().map(|o| o.map_or(0, |i| r[i])).collect());
+        let carried = self.carried.as_ref().map(|(a, b)| (mapped(a), mapped(b)));
+        let lattice = match &self.lattice {
+            Some(l) => {
+                let mut spread = l.spread.clone();
+                spread.resize(field.families_all().len(), 0);
+                if l.spread.len() != self.field.families_all().len() {
+                    return refuse("a lattice whose families do not meet the field's");
+                }
+                Some(l.grown(spread, mapped(&l.rest)))
+            }
+            None => None,
+        };
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; the lead, November 25] **The learner whose classes fade at their own rates** ([`Constitution::with_fade_rate`]), founded at
