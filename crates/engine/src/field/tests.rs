@@ -4603,44 +4603,139 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     assert_ne!(counts[..64], (0..64).map(|m| drawn.region_records(0x5eee, m)).collect::<Vec<_>>()[..], "another seed draws other counts");
     let kinds: Vec<u64> = (0..6_000).map(|m| drawn.region_kind(0x5eed, m, 6)).collect();
     assert!((0..6).all(|k| kinds.iter().filter(|&&x| x == k).count().abs_diff(1_000) < 150));
-    // [the run-time thread, November 30] One tension a kind: its words stand after `worlds` and before `drawn`, a tension and a clock a
-    // kind, and `answers` only beside them.
-    let by_kind = PassTerrain { kinds: Some(TerrainKinds { tensions: vec![5, 0, 1_000_000], clocks: vec![7, 1 << 70, 0], owed: 12 }), ..strand.clone() };
-    assert_eq!(by_kind.to_line(), format!("terrain 4 99 3000000 1000000 strand kinds 5 0 1000000 clock 7 {} 0 owed 12", 1u128 << 70));
+    // [the run-time thread, November 30] One tension a kind: its words stand after `worlds` and before `drawn`, a code, its places and
+    // the sites owed a kind and the count of turns, and `answers` only beside them.
+    let by_kind = PassTerrain { kinds: Some(TerrainKinds { codes: vec![40, 0, 1u128 << 70], places: vec![8, 0, 40], owed: vec![7, 0, 35], turn: 4 }), ..strand.clone() };
+    assert_eq!(by_kind.to_line(), format!("terrain 4 99 3000000 1000000 strand kinds 40 0 {} over 8 0 40 owed 7 0 35 turn 4", 1u128 << 70));
     assert_eq!(PassTerrain::from_line(&by_kind.to_line()).unwrap(), by_kind);
-    let at_answers = PassTerrain { answers: true, drawn: true, records: 8, ..PassTerrain { kinds: Some(TerrainKinds { tensions: vec![1; 10], clocks: vec![0; 10], owed: 0 }), ..two.clone() } };
-    assert!(at_answers.to_line().ends_with(" worlds 1000000 7 kinds 1 1 1 1 1 1 1 1 1 1 clock 0 0 0 0 0 0 0 0 0 0 owed 0 answers drawn"), "{}", at_answers.to_line());
+    let at_answers = PassTerrain { answers: true, drawn: true, records: 8, ..PassTerrain { kinds: Some(TerrainKinds::founded(&[1; 10])), ..two.clone() } };
+    assert!(at_answers.to_line().ends_with(" worlds 1000000 7 kinds 1 1 1 1 1 1 1 1 1 1 over 0 0 0 0 0 0 0 0 0 0 owed 0 0 0 0 0 0 0 0 0 0 turn 0 answers drawn"), "{}", at_answers.to_line());
     assert_eq!(PassTerrain::from_line(&at_answers.to_line()).unwrap(), at_answers);
     // [the lead, November 30] The cross world's word stands last, after `drawn`, only where set.
     let crossed = PassTerrain { cross: true, ..at_answers.clone() };
     assert!(crossed.to_line().ends_with(" answers drawn cross") && !at_answers.to_line().contains("cross"), "{}", crossed.to_line());
     assert_eq!(PassTerrain::from_line(&crossed.to_line()).unwrap(), crossed);
     assert_eq!(PassTerrain::from_line("terrain 2 9 1 2 strand cross").unwrap(), PassTerrain { records: 2, met: 9, tension_world: 1, tension_passage: 2, cross: true, ..strand.clone() });
-    for bad in ["terrain 4 99 1 2 strand answers", "terrain 4 99 1 2 strand kinds 1 2 clock 0 owed 0", "terrain 4 99 1 2 strand kinds 1 2 clock 0 0", "terrain 4 99 1 2 strand kinds clock owed 0", "terrain 4 99 1 2 strand answers kinds 1 clock 0 owed 0"] {
+    for bad in [
+        "terrain 4 99 1 2 strand answers",
+        "terrain 4 99 1 2 strand kinds 1 2 over 0 0 owed 0 0",
+        "terrain 4 99 1 2 strand kinds 1 2 over 0 owed 0 0 turn 0",
+        "terrain 4 99 1 2 strand kinds 1 2 over 0 0 owed 0 turn 0",
+        "terrain 4 99 1 2 strand kinds 1 2 over 0 0 owed 0 0 turn x",
+        "terrain 4 99 1 2 strand kinds over owed turn 0",
+        "terrain 4 99 1 2 strand kinds 1 2 clock 0 0 owed 0",
+        "terrain 4 99 1 2 strand answers kinds 1 over 0 owed 0 turn 0",
+    ] {
         assert!(PassTerrain::from_line(bad).is_err(), "{bad}");
     }
     // A kind's weight is its tension over its stream's count of kinds on the streams' common multiple (6 and 4 kinds: 2 and 3 a unit),
     // one where it reads none; a stream's tension is its kinds' mean; the streams' counts are the kinds'.
-    let ten = TerrainKinds { tensions: vec![600, 0, 0, 0, 0, 0, 40, 40, 40, 40], clocks: vec![0; 10], owed: 0 };
+    let ten = TerrainKinds::founded(&[600, 0, 0, 0, 0, 0, 40, 40, 40, 40]);
+    assert_eq!((ten.tensions(), ten.turn_kind()), (vec![600, 0, 0, 0, 0, 0, 40, 40, 40, 40], 0));
     assert_eq!(ten.weights(&[6, 4]).unwrap(), (vec![1200, 2, 2, 2, 2, 2, 120, 120, 120, 120], 1690));
     assert_eq!(ten.weights(&[10]).unwrap().0[..2], [600, 1]);
     assert_eq!((ten.means(&[6, 4]), ten.means(&[10])), (vec![100, 40], vec![76]));
     assert!(ten.weights(&[6, 3]).is_none() && ten.weights(&[10, 0]).is_none());
-    // The next region is of the kind whose clock stands furthest behind, and a kind's sites over many regions stand at its weight's
-    // share: of 100,000 regions of 36 sites, each kind's count within the count of kinds of its share (every kind is met once at the
-    // open, where the clocks stand together, and at its rate from there), and no kind left unmet.
-    let mut clocked = ten.clone();
-    let weights = clocked.weights(&[6, 4]).unwrap();
-    let mut regions = [0u64; 10];
-    for _ in 0..100_000 {
-        let k = clocked.next();
-        clocked.step(k, 36, &weights);
-        regions[k] += 1;
+    // [the run-time thread, November 30 06:50 UTC] A kind's tension is a store: a founded store stands on no place and takes its
+    // first reading whole; a reading adds its code and its places, so the tension is the mean over the places held; a reading of no
+    // place moves nothing; and a store keeps no more places than its hold, its code released in that ratio before the reading joins.
+    let mut store = TerrainKinds::founded(&[100, 7]);
+    store.charge(0, 7_200, 8, 64);
+    assert_eq!((store.tension(0), store.codes[0], store.places[0]), (900, 7_200, 8));
+    store.charge(0, 0, 24, 64);
+    assert_eq!((store.tension(0), store.codes[0], store.places[0]), (225, 7_200, 32));
+    store.charge(1, 1_000_000, 0, 64);
+    assert_eq!((store.tension(1), store.places[1]), (7, 0));
+    store.charge(0, 0, 32, 64);
+    store.charge(0, 800, 8, 64);
+    assert_eq!((store.codes[0], store.places[0], store.tension(0)), (8_000, 72, 111), "a store within its hold keeps its code whole");
+    store.charge(0, 0, 8, 64);
+    assert_eq!((store.codes[0], store.places[0]), (8_000 * 64 / 72, 72), "past its hold it keeps the hold's share of its code");
+    // A section's share is granted whole: the kind whose turn it is first takes what its region needs over what it is owed, the
+    // rest goes by weight, and the sites the floors leave go to the largest remainders, so the sites owed rise by the share.
+    let mut owed = ten.clone();
+    let weights = owed.weights(&[6, 4]).unwrap();
+    owed.grant(1_000, 36, &weights);
+    assert_eq!(owed.owed.iter().sum::<u64>(), 1_000);
+    // 964 by weight: 1200/1690 of it is 684 and 840/1690, the largest remainder of all, takes one of the three sites the floors leave
+    assert_eq!(owed.owed, vec![36 + 685, 1, 1, 1, 1, 1, 69, 69, 68, 68], "the turn's kind, then every kind by its weight");
+    assert_eq!((owed.most_owed(&[true; 10]), owed.most_owed(&[false, true, true, true, true, true, true, true, true, true]), owed.most_owed(&[false; 10])), (Some(0), Some(6), None));
+    // a share under the turn's need goes to the turn's kind whole, and its region is met when the grants reach it
+    let mut thin = TerrainKinds { turn: 7, ..ten.clone() };
+    for (grant, held) in [(10u64, 10u64), (10, 20), (10, 30)] {
+        thin.grant(grant, 36, &weights);
+        assert_eq!((thin.owed[7], thin.owed.iter().sum::<u64>()), (held, held));
     }
+    thin.grant(10, 36, &weights);
+    assert_eq!((thin.owed[7], thin.owed.iter().sum::<u64>()), (36, 40), "six sites to its region, four by weight");
+    // A section as the trainer lays it: the share granted, the turn's region first where its kind is owed it, then a region of the
+    // kind owed the most while one is owed its region; each kind's readings of the section charge its store once, the hold the
+    // section's places (`held`) or none.
+    let section = |k: &mut TerrainKinds, streams: &[usize], share: u64, region: u64, held: bool, reading: &mut dyn FnMut(usize) -> u128| -> Vec<u64> {
+        let weights = k.weights(streams).unwrap();
+        k.grant(share, region, &weights);
+        let (turn, kinds) = (k.turn_kind(), k.codes.len());
+        let (mut met, mut open) = (vec![0u64; kinds], vec![true; kinds]);
+        if k.owed[turn] >= region {
+            (k.owed[turn], k.turn, met[turn]) = (k.owed[turn] - region, k.turn + 1, 1);
+        }
+        while let Some(kind) = k.most_owed(&open) {
+            if k.owed[kind] >= region {
+                (k.owed[kind], met[kind]) = (k.owed[kind] - region, met[kind] + 1);
+            } else {
+                open[kind] = false;
+            }
+        }
+        let places: u64 = met.iter().sum::<u64>() * region;
+        for kind in 0..kinds {
+            let code: u128 = (0..met[kind]).map(|_| reading(kind)).sum();
+            k.charge(kind, code, met[kind] * region, if held { places } else { 0 });
+        }
+        met
+    };
+    // Kinds whose readings stand at their founded tensions, over 4,000 sections of 30 regions of 36 sites: no site is lost; every
+    // kind is met in every round of the ten; a kind whose share is under a region a round (1.2 sites a section) is met at its turn
+    // and never besides; and a kind's regions stand between its weight's share of what the turns leave at most and that of every
+    // region with its own turns, since a turn takes off the share only what its kind lacks of a region.
+    let mut steady = ten.clone();
+    let founded = steady.tensions();
+    let (mut regions, mut longest, mut since) = ([0u64; 10], [0u64; 10], [0u64; 10]);
+    for _ in 0..4_000 {
+        let met = section(&mut steady, &[6, 4], 1_080, 36, true, &mut |kind| u128::from(founded[kind]) * 36);
+        for kind in 0..10 {
+            since[kind] = if met[kind] > 0 { 0 } else { since[kind] + 1 };
+            (regions[kind], longest[kind]) = (regions[kind] + met[kind], longest[kind].max(since[kind]));
+        }
+    }
+    assert_eq!(regions.iter().sum::<u64>() * 36 + steady.owed.iter().sum::<u64>(), 4_000 * 1_080);
+    assert_eq!(steady.tensions(), founded);
     for (k, &n) in regions.iter().enumerate() {
-        let share = 100_000 * weights.0[k] / weights.1;
-        assert!(n >= 1 && u128::from(n).abs_diff(share) <= 10, "kind {k}: {n} regions against a share of {share}");
+        let (least, most) = ((4_000 * 30 - 4_000) * weights.0[k] / weights.1, 400 + 4_000 * 30 * weights.0[k] / weights.1);
+        assert!((least.max(400)..=most).contains(&u128::from(n)) && longest[k] < 10, "kind {k}: {n} regions between {least} and {most}, {} sections unmet", longest[k]);
     }
+    assert_eq!(regions[1..6], [400; 5], "a kind under a region a round is met at its turn: {regions:?}");
+    // The defect this repairs, on a planted kind: two kinds of the same mean code a place, one read alike every time (40 a place)
+    // and one whose region costs nothing seven times in eight and 320 a place once. Held as its last section's reading (a hold of
+    // no place) the uneven kind weighs one after each cheap reading and is met under half as often as the even kind; held over a
+    // round of the kinds it is met as often within a quarter.
+    let run = |held: bool| {
+        let mut k = TerrainKinds::founded(&[40, 40]);
+        let (mut met, mut read) = ([0u64; 2], 0u64);
+        for _ in 0..4_000 {
+            let now = section(&mut k, &[2], 32, 8, held, &mut |kind| {
+                if kind == 0 {
+                    return 320;
+                }
+                read += 1;
+                if read % 8 == 0 { 2_560 } else { 0 }
+            });
+            (met[0], met[1]) = (met[0] + now[0], met[1] + now[1]);
+        }
+        met
+    };
+    let (last, stored) = (run(false), run(true));
+    assert!(last[1] * 2 < last[0], "held as its last reading the uneven kind is met under half as often: {last:?}");
+    assert!(stored[1] * 4 > stored[0] * 3 && stored[0] * 4 > stored[1] * 3, "held over a round the two kinds of one mean are met alike: {stored:?}");
     learner.pass = Some(pass.clone());
     let back = Learner::from_text(&text).unwrap();
     assert_eq!((back.pass.as_ref(), back.to_text()), (Some(&pass), text.clone()));
