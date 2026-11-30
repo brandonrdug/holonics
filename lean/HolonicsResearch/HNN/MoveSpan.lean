@@ -101,6 +101,19 @@ its records are made of, and on nothing else.
     repeated symbol, so it reads place; a never-shown symbol standing just before a source lowers that source's lock, least where
     the answering place holds the same symbol before it and most where it does not, and the share goes to the record's first
     place.)
+16. **A tied pairing is blind where rows share rows** (`pairing_gap`, `pairing_own_top`, `pairing_shared_rows`,
+    `pairing_other_above`, `budget_floor`; 14:46 UTC). A heard row read through the tied face gives a class its row's pairing with
+    the heard symbol's row, and that pairing less the heard row's own power is the pairing of the two rows' difference with
+    the heard row.
+    - A row no louder than the heard row never pairs with it above the heard row's own power.
+    - Two rows that share a part and differ in one row pair above the heard row's own power as soon as the difference of the
+      rows they do not share pairs positively with the heard row; no bound on the shared part prevents it.
+    - A second face under one budget of mass gives the written symbol at least the gate's share of what the second face gives
+      it, whatever the rows are.
+    (By hand on saved states, the same record's §17: under a word on shared rings the rows' own powers stand by set at 17.3,
+    12.4 and 8.4 bits and a row's largest cosine with another symbol's at 0.81 to 0.86, so where a head holds a never-shown
+    letter at 0.98 the pairing gives the letter 12.1 bits and another symbol 13.3; the head's shares read by symbol give the
+    letter what the head holds.)
 
 The count beside item 4, not proved here: rings of periods `p₁ … p_k`, one row a residue, hold `∏ pᵢ` symbols on `Σ pᵢ` rows whose
 words span `Σ pᵢ − (k − 1)` dimensions (each word takes one row of every ring, so the rings' sums agree).
@@ -374,5 +387,41 @@ theorem lock_shared_stray (p k δ : E) (hp : ⟪p, δ⟫_ℝ = 0) (hk : ⟪k, δ
   ring
 
 end Lock
+
+section Pairing
+
+open InnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- A class's pairing with a heard row, less the heard row's own power, is the pairing of the two rows' difference with the
+heard row. -/
+theorem pairing_gap (a u : E) : ⟪a, u⟫_ℝ - ‖u‖ ^ 2 = ⟪a - u, u⟫_ℝ := by
+  rw [inner_sub_left, real_inner_self_eq_norm_sq]
+
+/-- A row no louder than the heard row pairs with it at the heard row's own power or under. -/
+theorem pairing_own_top (a u : E) (h : ‖a‖ ≤ ‖u‖) : ⟪a, u⟫_ℝ ≤ ‖u‖ ^ 2 := by
+  calc ⟪a, u⟫_ℝ ≤ ‖a‖ * ‖u‖ := real_inner_le_norm a u
+    _ ≤ ‖u‖ * ‖u‖ := mul_le_mul_of_nonneg_right h (norm_nonneg u)
+    _ = ‖u‖ ^ 2 := by ring
+
+/-- Two words that share the rows `c` and differ in one row (`r` the heard word's, `s` the other's): the other's pairing with
+the heard word, less the heard word's own power, is the pairing of `s - r` with the heard word. -/
+theorem pairing_shared_rows (c r s : E) : ⟪c + s, c + r⟫_ℝ - ‖c + r‖ ^ 2 = ⟪s - r, c + r⟫_ℝ := by
+  have h : c + s - (c + r) = s - r := by abel
+  rw [pairing_gap, h]
+
+/-- Where the row the two words do not share pairs positively with the heard word, the other word reads above the heard one. -/
+theorem pairing_other_above (c r s : E) (h : 0 < ⟪s - r, c + r⟫_ℝ) : ‖c + r‖ ^ 2 < ⟪c + s, c + r⟫_ℝ := by
+  have := pairing_shared_rows c r s
+  linarith
+
+/-- A second face under one budget of mass: the written symbol's share stands at the gate's share of the second face's or
+above, whatever her own face gives it. -/
+theorem budget_floor {g p π : ℝ} (hg1 : g ≤ 1) (hp : 0 ≤ p) : g * π ≤ (1 - g) * p + g * π := by
+  have : 0 ≤ (1 - g) * p := mul_nonneg (by linarith) hp
+  linarith
+
+end Pairing
 
 end Holonics.HNN.MoveSpan

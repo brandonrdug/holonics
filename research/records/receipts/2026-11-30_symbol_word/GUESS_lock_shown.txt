@@ -1,0 +1,113 @@
+GUESS_LK5, fixed 2026-11-30 14:19 UTC by the run-time thread (read from the clock), before any read of DS's or DT's state.
+
+The question (the lead's, 14:15 UTC, after GUESS_S1): a reversal shown on the capitals too (arm DS, 400 sections from DC0's STATE.400;
+control DT the same sections as it is) writes a held lowercase letter's item 19 of 105 where it writes a capital's 81 and the control 4.
+On the lowercase letters, does the key clear and the write lag, or does the lock itself stop at the lowercase keys?
+
+What it stands on (the record's §16, read before this guess; pair_shown_p239.txt):
+- the lock pays in full a part of a key its probe lacks (MoveSpan item 15); a line of never-shown letters puts such a part in every
+  source's key through the neighbours it hears;
+- at DC0 the located word leaves the copy's address 0.850 on the never-shown letters (capitals 0.914) and her face the letter 0.574:
+  by log odds the word leaves a single lock 0.63 nats of the 1.66 the control paid, and her face gives the letter about 0.675 of the
+  times the address holds;
+- the reversal's address is composed over ticks, and at K a foreign symbol beside a source cost it four times the copy's log odds
+  (0.99 to 0.11 against 0.95 to 0.79);
+- 19 of 105 by the panels' count rule (written = n x share^1.7) is a forced share near 0.37, and 0.37 / 0.675 = 0.54;
+- the lead's table of what a missed item writes at DS: another lowercase letter 28, the copy's place 7, a capital 12, another symbol 28.
+
+The measure: plant_sets.py's forty lines a kind (sets_rows.tsv), read-reach's heard setting at the tick and head where the reversal on
+the digits holds the most of the right site at items 2 and later (found by reading every tick and head at each state; the rule is
+fixed here, before that map is read). "Address" is that head's share on the right site at items 2 and later (160 places a kind).
+"Her face" is her forced share on the reference letter at the same places.
+
+(q) 0.5. DS, the reversal on never-shown lowercase letters: the address stands between 0.35 and 0.65. The lock neither clears (0.75 or
+    more, 0.25) nor stops (under 0.35, 0.25): both terms stand, the lock at about half and the write at the copy's own factor.
+(r) 0.7. DS, the reversal on the capitals (now shown): the address 0.80 or more; DT's 0.30 or less (0.8).
+(s) 0.75. DT, the reversal on the lowercase letters: the address 0.20 or less.
+(t) 0.6. DS, the reversal on lowercase, places parted by the lock: where the right site holds half of the address or more, her face
+    gives the reference letter 0.50 or more on the mean; where it holds less than half, 0.15 or less (0.7).
+(u) 0.6. DS, the reversal on lowercase: what the right site loses goes to another item of the line more than to the record's first
+    place (the lead's "another lowercase letter 28").
+
+A miss names its term: (q) high, the reversal's key on a never-shown letter where the word's rows are shared with a shown set (the
+write is then the whole term); (q) low, the composed address pays the word's remainder at every tick; (r) the reversal's lock on a set
+shown for 400 sections; (t) the write's dependence on the address (her face writes the letter from another path, or fails where the
+lock holds); (u) where a lock that slips rests.
+
+GUESS_LK6, fixed 2026-11-30 14:32 UTC by the run-time thread (read from the clock), after LK5's reads and before any read of a repeated line.
+
+What LK5's reads left (DS's STATE.400, head 0, items 2 and later): where the lock holds, the head's value carries a never-shown letter
+under the reversal as it does under the copy, and her face gives the letter 0.17 where the copy gives 0.63; her face under the reversal
+holds the lowercase letters together at 0.36 to 0.46 whatever the count of ticks that point at the right site (every tick points at a
+lowercase item of the line), where the copy's holds them at 0.69 to 0.84. Two accounts of the write's loss: the ticks' dose (ticks 1
+and 3 bring other items, and one lift reads both moves), or the move's own lift (under the word reverse her lift places the sets the
+reversal was shown on). A line of one repeated symbol parts them: every tick brings the same symbol whatever item it points at.
+
+The measure: plant_repeat.py's forty lines a kind (copy and reversal on one repeated lowercase letter, capital or digit, 3 to 7 items),
+her forced face at items 2 and later.
+
+(v) 0.55. DS, the reversal on a repeated never-shown letter: her face gives the letter between 0.30 and 0.60; the copy on the same
+    lines 0.65 or more (0.6); the reversal's 0.15 or more under the copy's (0.65).
+(w) 0.6. DS, on those reversal lines her face holds the lowercase letters together at 0.65 or less; the copy's lines 0.85 or more.
+(x) 0.6. DT, the reversal on a repeated capital (held there): her face gives the capital 0.60 or more (the set is placed there at 0.92,
+    and with one symbol the item needs no address).
+(y) 0.55. DT, the reversal on a repeated lowercase letter: 0.25 or less.
+
+A miss names its term: (v) high, the write's loss is the ticks' dose and one lift reads both moves; (v) low, the lift under the word
+reverse refuses a never-shown set even at a whole dose; (x) the item's write under a move not shown on the set, beyond its address.
+
+GUESS_LK7, fixed 2026-11-30 14:37 UTC by the run-time thread (read from the clock), before any read of the 800-section states (DS8, DT8) and
+before any by-hand join of the heard rows at these states. The lead's arm DH (GUESS_S3) trains DS8 with the heard rows at tick 3,
+head 0, the gate's bias founded at one; this guess is on the same term joined by hand at DS8's state (the rows added into the lift at
+a gate of one, her logits plus the rows' pairing, nothing trained), which is the arm's state at its first section.
+
+What it stands on: at DS's STATE.400 head 0 holds the right site of a reversal on never-shown letters 0.37 at tick 3 (another item
+0.57) and 0.54 at tick 2; a heard row pairs with its own symbol at 24 bits, so at a gate of one the face follows the site that holds
+the most of the head, and the right site held half or more at 58 of 160 places at tick 3 and 94 of 160 at tick 2; the copy's lock on
+the same letters stood at 0.74 and 0.89; on the shown digits the reversal's lock stood at 0.57 and 0.73 where her face already gave
+the digit 0.89.
+
+(z1) 0.6. DS8, the reversal on never-shown letters (items 2 and later), the rows at a gate of one by hand: tick 3 between 0.30 and
+     0.50; tick 2 between 0.50 and 0.70 (0.6); tick 2 above tick 3 by 0.10 or more (0.7).
+(z2) 0.6. DS8, the copy on never-shown letters, by hand at tick 3: between 0.70 and 0.85.
+(z3) 0.6. DS8, the reversal on the shown digits, by hand at tick 3: her face on the digit falls to 0.75 or less (from 0.85 or more);
+     at tick 2 it stands above tick 3's.
+
+A miss names its term: (z1) the share of places where the right site holds the most of the head at 800 sections; (z2) the copy's lock
+at DS8 (the lead's panel has the copy on these letters at 34 of 108 from 48); (z3) what the rows at a gate of one cost a kind she
+writes through other ticks.
+
+SCORE of GUESS_LK5, 2026-11-30 14:50 UTC (read from the clock): 5 of 7. The reads: heard/lock_shown.txt, sections 1 to 5.
+The measure's rule assumed one tick and head hold the address, as at the private-rows state. At the word's states the reversal's address
+is head 0 over ticks 1, 2 and 3 (no other head above 0.24), so the figures below are head 0 at tick 2, where it holds the most.
+(q) HELD. DS, the reversal on never-shown lowercase letters: 0.539 (another item 0.424, the record's first place 0.000).
+(r) MISSED on DS, HELD on DT. DS on the capitals 0.719 (the guess 0.80 or more); DT 0.123.
+(s) HELD. DT on the lowercase letters 0.165.
+(t) MISSED where the lock holds, HELD where it does not. Her face on the reference letter 0.174 where the right site holds half or more
+    (the guess 0.50 or more); 0.031 where it holds less.
+(u) HELD. What the right site loses goes to another item of the line (0.424) and nothing to the record's first place.
+The terms misread: (r) a single lock's figure taken for a word state's, where the address is one head over three ticks and a shown set
+stands at 0.72 to 0.73 at 400 sections; (t) the write taken at the copy's own factor. The write is the move's own: under the reversal her
+lift places the sets the reversal was shown on, so where the lock holds she gives a never-shown letter 0.17 where the copy gives 0.63.
+
+SCORE of GUESS_LK6, 2026-11-30 14:50 UTC (read from the clock): 3 of 7. The reads: heard/lock_shown.txt, sections 5 and 6.
+(v) MISSED twice, HELD once. DS, the reversal on a repeated never-shown letter 0.241 (the guess 0.30 to 0.60); the copy 0.444 (the guess
+    0.65 or more); the reversal 0.203 under the copy (HELD).
+(w) HELD for the reversal (the lowercase letters together 0.395), MISSED for the copy (0.617, the guess 0.85 or more).
+(x) MISSED. DT, the reversal on a repeated capital 0.436 (the guess 0.60 or more); other capitals take 0.287.
+(y) HELD. DT, the reversal on a repeated lowercase letter 0.143.
+The term misread, (v) low and (x): a whole dose of one symbol does not write it under a move that was not shown on its set. The lift
+under a move's word places the sets that move was shown on, and the item within a set is a second term that the same showing teaches
+(DT holds the capitals together at 0.92 under the reversal and the item at 0.064 on distinct lines, 0.436 on a repeated one).
+
+SCORE of GUESS_LK7, 2026-11-30 14:50 UTC (read from the clock): 1 of 6. The reads: heard/lock_shown.txt, sections 7 and 8.
+(z1) MISSED three times. The reversal on never-shown letters by hand: tick 3 0.263 (the guess 0.30 to 0.50), tick 2 0.340 (the guess
+     0.50 to 0.70), tick 2 above tick 3 by 0.077 (the guess 0.10 or more). Her face without the rows 0.198.
+(z2) MISSED. The copy on never-shown letters by hand at tick 3: 0.551 (the guess 0.70 to 0.85); her face without the rows 0.484.
+(z3) MISSED on the fall, HELD on the order. The reversal on the shown digits by hand at tick 3: 0.947 from 0.960 (the guess 0.75 or
+     less); tick 2 0.979, above tick 3's.
+The term misread: "a heard row pairs with its own symbol at 24 bits" is a private row's figure. Under a word on shared rings a heard
+row's tied pairing is its composed row's pairing with every class's composed row, the rows' own powers stand by set (17.3, 12.4 and
+8.4 bits) and a row's largest cosine with another symbol's is 0.81 to 0.86, so the pairing gives the heard letter 12.1 bits and another
+symbol 13.3 where the head holds the letter at 0.98. The rows in the lift therefore neither lift the letter nor cost the shown kinds.
+The head's shares read by symbol (a second face) give the letter what the head holds: 0.731 at tick 2 and 0.451 at tick 3.
