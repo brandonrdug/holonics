@@ -1709,22 +1709,23 @@ pub fn set_sentences(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [definition; the run-time thread, November 30 05:07 UTC] `set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross [shown]] [wide]`: **the state
+/// [definition; the run-time thread, November 30 05:07 UTC] `set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross [shown]] [wide] [products]`: **the state
 /// whose terrain's regions hold `RECORDS` records, or a count drawn under `RECORDS`** ([`holonics_engine::field::PassTerrain::drawn`]): its
 /// pass's terrain line with that count and, with the word `drawn`, the word last (without it the count is fixed and the word leaves);
 /// with the word `cross` (the lead, November 30), the cross world's records in place of the arithmetic world's
 /// ([`holonics_engine::field::PassTerrain::cross`]), and without it the arithmetic world's; with `cross shown`, the cross world with its
 /// held pair written ([`holonics_engine::field::PassTerrain::shown`]); with `wide`, the wide products' world
-/// ([`holonics_engine::field::PassTerrain::wide`]);
+/// ([`holonics_engine::field::PassTerrain::wide`]); with `products`, products in every arithmetic region
+/// ([`holonics_engine::field::PassTerrain::products`]);
 /// the terrain's records met and its tensions stand, and every other line is kept byte for byte. Refused on a state whose pass has no
 /// terrain, where the line would not change, and where a drawn count's bound is not a power of two, two or more.
 pub fn set_terrain_count(args: &[String]) -> Result<()> {
     // [the lead, November 30] The words after OUT, each the terrain's as given: `drawn` (`PassTerrain::drawn`) and `cross`
     // (`PassTerrain::cross`, the cross world's records in place of the arithmetic world's).
     let words: Vec<&str> = args.get(5..).unwrap_or(&[]).iter().map(String::as_str).collect();
-    let (drawn, cross, wide, shown) = (words.contains(&"drawn"), words.contains(&"cross"), words.contains(&"wide"), words.contains(&"shown"));
-    if args.len() < 5 || words.iter().any(|w| !matches!(*w, "drawn" | "cross" | "wide" | "shown")) || words.len() != usize::from(drawn) + usize::from(cross) + usize::from(wide) + usize::from(shown) {
-        return Err("set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross [shown]] [wide]".into());
+    let (drawn, cross, wide, shown, products) = (words.contains(&"drawn"), words.contains(&"cross"), words.contains(&"wide"), words.contains(&"shown"), words.contains(&"products"));
+    if args.len() < 5 || words.iter().any(|w| !matches!(*w, "drawn" | "cross" | "wide" | "shown" | "products")) || words.len() != usize::from(drawn) + usize::from(cross) + usize::from(wide) + usize::from(shown) + usize::from(products) {
+        return Err("set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross [shown]] [wide] [products]".into());
     }
     let text = String::from_utf8(pinned_read(&args[1], &args[2], STATE_BUDGET)?)?;
     let out = Path::new(&args[4]);
@@ -1740,6 +1741,7 @@ pub fn set_terrain_count(args: &[String]) -> Result<()> {
     terrain.cross = cross;
     terrain.wide = wide;
     terrain.shown = shown;
+    terrain.products = products;
     let new = terrain.to_line();
     if new == old {
         return Err("a terrain that holds that count and those words already".into());
@@ -2959,6 +2961,8 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
                 // [the lead, November 30] the cross world with its held pair shown where the terrain is declared `cross shown`
                 None if t.cross && t.shown => crate::world::cross_record_shown(kind, seed ^ (met + r)),
                 None if t.cross => crate::world::cross_record(kind, seed ^ (met + r)),
+                // [the lead, November 30] products in every arithmetic region where the terrain is declared `products`
+                None if t.products => crate::world::product_record(kind, seed ^ (met + r)),
                 // [the lead, November 30] the wide products' world where the terrain is declared `wide` (`PassTerrain::wide`)
                 None if t.wide => crate::world::wide_record(kind, seed ^ (met + r)),
                 None => crate::world::record(kind, seed ^ (met + r)),
@@ -3338,7 +3342,7 @@ pub fn set_terrain(args: &[String]) -> Result<()> {
         Some("strand") if before.strand => (false, true),
         Some(_) => return Err("the opening word is `suffix`, `strand` (on a pass read by two streams) or nothing".into()),
     };
-    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false, wide: false, shown: false };
+    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false, wide: false, shown: false, products: false };
     let line = terrain.to_line();
     let mut next = learner.clone();
     next.pass = Some(StorePass { terrain: Some(terrain), ..before });
@@ -5011,6 +5015,92 @@ pub fn read_copy_heads(args: &[String]) -> Result<()> {
         println!("COPY_HEADS set={set} tick={t} head={h} places={} source_share={} other_item_share={}", e[0], e[1] / e[0].max(1), e[2] / e[0].max(1));
     }
     println!("COPY_HEADS_DONE ms={}", started.elapsed().as_millis());
+    Ok(())
+}
+
+/// [measurement; the lead, November 30, GUESS_P3's miss] `read-product-heads UNITS UNITS_SHA CODEC CODEC_SHA PANEL PANEL_SHA STATE STATE_SHA`:
+/// **where a product's answer digit looks.** For each product row of a cross panel (`write-cross-panel`; labels `terrain:product-wN:hK`)
+/// whose second operand is 2 to 9, each digit of the reference answer is opened alone, the prompt and the rest of the answer known, and
+/// each tick and head's row at that place is read for the share of its contact weight on four sites of the expression: the first
+/// operand's digit aligned with the answer's place from the right (`a_p`, the place's own single-digit product), the digit below it
+/// (`a_(p−1)`, whose product's tens is the carry the place takes), the second operand, and the mean of the first operand's other digits.
+/// Each line gives, by width, the place's kind (`units`, the answer's last digit; `lead`, its first; `inner`, the rest) and tick and head,
+/// the places read and each share in millionths of the row's weight. A reading on the host's threads (it opens no card); the state is
+/// read, never written. A ruler.
+pub fn read_product_heads(args: &[String]) -> Result<()> {
+    use rayon::prelude::*;
+    if args.len() != 9 {
+        return Err("read-product-heads UNITS UNITS_SHA CODEC CODEC_SHA PANEL PANEL_SHA STATE STATE_SHA".into());
+    }
+    let started = std::time::Instant::now();
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    // (width, the place's kind, region, the aligned digit's place, the digit below's, the second operand's, the other digits' places)
+    let mut work: Vec<(String, &'static str, OwnedRegion, Option<usize>, Option<usize>, usize, Vec<usize>)> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let [label, prompt, reference] = w[..] else { return Err("a panel row that is not three fields".into()) };
+        let Some(width) = label.split(':').nth(1).and_then(|k| k.strip_prefix("product-")) else { continue };
+        let prompt = prompt.replace("\\n", "\n");
+        let start = prompt.rfind('\n').map_or(0, |i| i + 1);
+        let expression = &prompt[start..];
+        let Some((a, rest)) = expression.split_once(" * ") else { continue };
+        let b = rest.trim_end_matches("= ").trim_end();
+        if b.len() != 1 || matches!(b, "0" | "1") || !a.bytes().all(|c| c.is_ascii_digit()) || !reference.bytes().all(|c| c.is_ascii_digit()) {
+            continue;
+        }
+        let bytes = format!("{prompt}{reference}\n").into_bytes();
+        let classes = codec.encode(&bytes)?;
+        if classes.len() != bytes.len() {
+            return Err("a codec that does not encode a byte a symbol".into());
+        }
+        let b_at = start + a.len() + 3;
+        let digit_at = |p: usize| (p < a.len()).then(|| start + a.len() - 1 - p);
+        for k in 0..reference.len() {
+            let p = reference.len() - 1 - k;
+            let kind = if p == 0 { "units" } else if k == 0 { "lead" } else { "inner" };
+            let (own, below) = (digit_at(p), p.checked_sub(1).and_then(digit_at));
+            let others: Vec<usize> = (0..a.len()).map(|i| start + i).filter(|&j| Some(j) != own && Some(j) != below).collect();
+            let mut open = vec![false; classes.len()];
+            open[prompt.len() + k] = true;
+            work.push((width.to_string(), kind, OwnedRegion::plain(classes.clone(), open), own, below, b_at, others));
+        }
+    }
+    let (ticks, heads) = (learner.field.declaration.ticks, learner.field.declaration.heads);
+    println!("PRODUCT_HEADS_LAW places={} ticks={ticks} heads={heads} ms={}", work.len(), started.elapsed().as_millis());
+    let micro = |p: u128| -> u128 { (p * 1_000_000) >> holonics_engine::width::SHARE_BITS };
+    type Cells = Vec<(usize, usize, Option<u128>, Option<u128>, u128, Option<u128>)>;
+    let read: Vec<std::result::Result<(String, &'static str, Cells), String>> = work
+        .par_iter()
+        .map(|(width, kind, region, own, below, b_at, others)| {
+            let rows = learner.field.open_sources(&holonics_engine::region::view_of(region)).map_err(|e| e.to_string())?;
+            Ok((width.clone(), *kind, rows.into_iter().map(|(t, h, _, srcs)| {
+                let on = |set: &[usize]| srcs.iter().filter(|(j, _)| set.contains(j)).map(|&(_, p)| micro(p)).sum::<u128>() / set.len().max(1) as u128;
+                let one = |j: &Option<usize>| j.map(|j| on(&[j]));
+                (t, h, one(own), one(below), on(&[*b_at]), (!others.is_empty()).then(|| on(others)))
+            }).collect()))
+        })
+        .collect();
+    // (places, the aligned digit's sum and count, the digit below's, the second operand's, the others')
+    let mut acc: std::collections::BTreeMap<(String, &'static str, usize, usize), [u128; 8]> = std::collections::BTreeMap::new();
+    for r in read {
+        let (width, kind, cells) = r?;
+        for (t, h, own, below, b, others) in cells {
+            let e = acc.entry((width.clone(), kind, t, h)).or_insert([0; 8]);
+            e[0] += 1;
+            if let Some(v) = own { e[1] += v; e[2] += 1; }
+            if let Some(v) = below { e[3] += v; e[4] += 1; }
+            e[5] += b;
+            if let Some(v) = others { e[6] += v; e[7] += 1; }
+        }
+    }
+    let mean = |s: u128, n: u128| if n == 0 { "-".to_string() } else { (s / n).to_string() };
+    for ((width, kind, t, h), e) in &acc {
+        println!("PRODUCT_HEADS width={width} place={kind} tick={t} head={h} places={} aligned_share={} below_share={} multiplier_share={} other_digit_share={}", e[0], mean(e[1], e[2]), mean(e[3], e[4]), mean(e[5], e[0]), mean(e[6], e[7]));
+    }
+    println!("PRODUCT_HEADS_DONE ms={}", started.elapsed().as_millis());
     Ok(())
 }
 

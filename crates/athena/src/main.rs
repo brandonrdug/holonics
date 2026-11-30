@@ -61,6 +61,9 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-copy-heads") {
         return athena::store::read_copy_heads(&rest[1..]);
     }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("read-product-heads") {
+        return athena::store::read_product_heads(&rest[1..]);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-junction") {
         return athena::store::read_junction(&rest[1..]);
     }

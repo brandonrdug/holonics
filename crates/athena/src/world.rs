@@ -226,6 +226,17 @@ pub fn wide_record(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
     if KINDS[kind % KINDS.len()] == "product" { cross_record(kind, key) } else { record(kind, key) }
 }
 
+/// [definition; the lead, November 30, GUESS_P3's miss] **The products' world's record at draw `key`**, whatever the region's kind: a
+/// product of the wide products' world ([`wide_record`]'s: a first operand of one to five digits by one digit, four digits held out),
+/// drawn in the region's kind's own stream. Where the terrain is declared `products`
+/// ([`holonics_engine::field::PassTerrain::products`]), every arithmetic region draws it. Why: at WC's section 2,000 the products by 2
+/// to 9 past two digits write the answer's length and its two end places and miss its interior at chance (a share of 0.15 to 0.17 of
+/// the inner places), while the single-digit table they are made of stands at 16 of 24, read in a fifth of a fifth of the regions; a
+/// region of products alone reads whether the interior waits on the table or on the carry's composition.
+pub fn product_record(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
+    cross_record(2, key ^ (kind as u64).wrapping_mul(0xA24B_AED4_963E_E407))
+}
+
 /// [measurement; the lead, November 30] **A held record of the cross world**: of kind `kind` at draw `key`, with `fix` its set or width,
 /// held for `why` ([`cross_hold`]); a ruler's row, never a section's.
 pub fn cross_record_held(kind: usize, fix: Option<usize>, why: &str, key: u64) -> (Vec<u8>, Vec<u8>) {
@@ -483,6 +494,14 @@ mod tests {
             }
         }
         assert_eq!(seen.iter().filter(|&&(k, _)| k >= 3).count(), 8, "every set but the held one under every move, but the held pair");
+        // the products' world: a wide product whatever the kind, the held width never written
+        for kind in 0..KINDS.len() {
+            for key in 0..200u64 {
+                let (e, a) = product_record(kind, key);
+                let words: Vec<&str> = std::str::from_utf8(&e).unwrap().split(' ').collect();
+                assert!(words[1] == "*" && words[0].len() != 4 && answer(&e) == Some(a), "{}", String::from_utf8_lossy(&e));
+            }
+        }
         // the pair shown: the reversal on the capitals written, the lowercase letters held under every move, every other draw the same
         let mut shown = std::collections::BTreeSet::new();
         for kind in 0..KINDS.len() {

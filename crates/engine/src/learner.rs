@@ -857,6 +857,12 @@ pub struct PassTerrain {
     /// address read the capitals at 0.010 where the copy's, shown on them, read 0.913; a move shown on two sets of many symbols is read on
     /// a third it was never shown on.
     pub shown: bool,
+    /// [definition; the lead, November 30, GUESS_P3's miss] **Products in every arithmetic region** (`athena::world::product_record`):
+    /// where set (never beside `cross` or `wide`), every region of the arithmetic world holds the wide products' records whatever its
+    /// kind. Written as the word `products` last, only where set. Why: at WC's section 2,000 the products by 2 to 9 past two digits
+    /// write the length and the two end places and miss the interior at chance while the single-digit table stands at 16 of 24, read in
+    /// a fifth of the regions a kind; products alone read whether the interior waits on the table or on the carry's composition.
+    pub products: bool,
 }
 
 /// [definition; [`PassTerrain::kinds`]] Each kind's store (the code it holds, millionths of a bit, and the places that code stands on;
@@ -1010,9 +1016,14 @@ impl PassTerrain {
             + if self.cross { " cross" } else { "" }
             + if self.shown { " shown" } else { "" }
             + if self.wide { " wide" } else { "" }
+            + if self.products { " products" } else { "" }
     }
 
     pub fn from_line(line: &str) -> Result<Self> {
+        let (line, products) = match line.strip_suffix(" products") {
+            Some(l) => (l, true),
+            None => (line, false),
+        };
         let (line, wide) = match line.strip_suffix(" wide") {
             Some(l) => (l, true),
             None => (line, false),
@@ -1068,9 +1079,9 @@ impl PassTerrain {
         let w: Vec<&str> = line.split(' ').collect();
         let n = |w: &str| w.parse::<u64>().map_err(|_| TowerError::Refused("a terrain's count that is not a count"));
         if !(w.len() == 5 || (w.len() == 6 && (w[5] == "suffix" || w[5] == "strand"))) || w[0] != "terrain" {
-            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross [shown]] [wide]`");
+            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross [shown]] [wide] [products]`");
         }
-        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross, wide, shown };
+        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross, wide, shown, products };
         if t.answers && t.kinds.is_none() {
             return refuse("a terrain read at its answers with no tension a kind");
         }
@@ -1082,6 +1093,9 @@ impl PassTerrain {
         }
         if t.wide && t.cross {
             return refuse("a terrain of wide products beside the cross world, which holds them");
+        }
+        if t.products && (t.cross || t.wide) {
+            return refuse("a terrain of products alone beside the cross or the wide world");
         }
         if t.shown && !t.cross {
             return refuse("a cross world's pair shown with no cross world");
