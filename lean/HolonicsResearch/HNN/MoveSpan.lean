@@ -91,6 +91,16 @@ its records are made of, and on nothing else.
     (By hand on saved states: at a gate of one an unseen letter stands at the lock's own share, 0.77 to 0.80; weighed by the two
     faces' record at a rate of 1/16 it goes from 0.40 to 0.60 inside one record, and the passage pays 0.005 to 0.09 nats a place:
     the same record's §15.8.)
+15. **The lock pays a key's stray part in full** (`lock_is_power_less_slip`, `lock_silent_key`, `lock_key_stray`,
+    `lock_probe_stray`, `lock_shared_stray`; 13:44 UTC). A probe's lock against a key is twice their pairing less the key's
+    power, which is the probe's power less their slip; a silent key scores nothing against every probe.
+    - A part of a key that neither its probe nor the rest of the key holds lowers that key's lock by the part's power.
+    - A part of a probe that a key does not hold moves that key's lock by nothing.
+    - The same part held by the probe and by the key raises the lock by its power.
+    (By hand on saved states, the same record's §16: a still head's address of a copy and of a reversal holds on a line of one
+    repeated symbol, so it reads place; a never-shown symbol standing just before a source lowers that source's lock, least where
+    the answering place holds the same symbol before it and most where it does not, and the share goes to the record's first
+    place.)
 
 The count beside item 4, not proved here: rings of periods `p₁ … p_k`, one row a residue, hold `∏ pᵢ` symbols on `Σ pᵢ` rows whose
 words span `Σ pᵢ − (k − 1)` dimensions (each word takes one row of every ring, so the rings' sums agree).
@@ -328,5 +338,41 @@ theorem record_weight_bounded {A post : ℝ} (hA2 : A ≤ 1 / 2) (h0 : 0 ≤ pos
   · nlinarith [mul_nonneg hA (sub_nonneg.mpr h1)]
 
 end Budget
+
+section Lock
+
+open InnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- A probe's lock against a key, twice their pairing less the key's power, is the probe's power less their slip. -/
+theorem lock_is_power_less_slip (p k : E) : 2 * ⟪p, k⟫_ℝ - ‖k‖ ^ 2 = ‖p‖ ^ 2 - ‖p - k‖ ^ 2 := by
+  rw [norm_sub_sq_real]
+  ring
+
+/-- A silent key scores nothing against every probe. -/
+theorem lock_silent_key (p : E) : 2 * ⟪p, (0 : E)⟫_ℝ - ‖(0 : E)‖ ^ 2 = 0 := by
+  simp
+
+/-- A part of a key that neither its probe nor the rest of the key holds is paid in full: the lock falls by that part's power. -/
+theorem lock_key_stray (p k δ : E) (hp : ⟪p, δ⟫_ℝ = 0) (hk : ⟪k, δ⟫_ℝ = 0) :
+    2 * ⟪p, k + δ⟫_ℝ - ‖k + δ‖ ^ 2 = (2 * ⟪p, k⟫_ℝ - ‖k‖ ^ 2) - ‖δ‖ ^ 2 := by
+  rw [inner_add_right, norm_add_sq_real, hp, hk]
+  ring
+
+/-- A part of a probe that a key does not hold moves that key's lock by nothing. -/
+theorem lock_probe_stray (p k ε : E) (hk : ⟪ε, k⟫_ℝ = 0) :
+    2 * ⟪p + ε, k⟫_ℝ - ‖k‖ ^ 2 = 2 * ⟪p, k⟫_ℝ - ‖k‖ ^ 2 := by
+  rw [inner_add_left, hk]
+  ring
+
+/-- The same part held by the probe and by the key is a gain of its power. -/
+theorem lock_shared_stray (p k δ : E) (hp : ⟪p, δ⟫_ℝ = 0) (hk : ⟪k, δ⟫_ℝ = 0) :
+    2 * ⟪p + δ, k + δ⟫_ℝ - ‖k + δ‖ ^ 2 = (2 * ⟪p, k⟫_ℝ - ‖k‖ ^ 2) + ‖δ‖ ^ 2 := by
+  have hδk : ⟪δ, k⟫_ℝ = 0 := by rw [real_inner_comm]; exact hk
+  rw [inner_add_left, inner_add_right, inner_add_right, norm_add_sq_real, hp, hk, hδk, real_inner_self_eq_norm_sq]
+  ring
+
+end Lock
 
 end Holonics.HNN.MoveSpan

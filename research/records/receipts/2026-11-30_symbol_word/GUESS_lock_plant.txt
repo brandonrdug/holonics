@@ -1,0 +1,71 @@
+GUESS_LK3, fixed 2026-11-30T13:36:59Z, before the planted lines are read (plant_lines.py writes them; none has been read).
+
+What the code gives (read today, crates/engine: navigator.rs frame_placed, contact.rs ClassLists::support and lock; the control's
+declaration: 4 heads, 4 frames, 2 still, 4 ticks, 8 modes a head, width 224). Head 0 is a STILL head: its frame is one at every place
+and its skin is one, so its lock at an open place is sum_m [Re(conj(p_im) k_jm) - |k_jm|^2 / 2] over every definite site before the
+place, the probe p_i = W_p r_i + b_p and the key k_j = W_k r_j + b_k read from the two sites' own states and from nothing else: no
+distance enters head 0's lock but through what the states hold. A state holds place through the moments (a landmark's symbol at the
+phase of its distance on the dyadic and triadic rings) and the turned heads' earlier ticks. For a copy, "as far past the mark as the
+source is past the line's first place" is LINEAR in the two states: conj(mark's moment at i) times (first place's moment at j) turns
+by (i - m) - j, which is one constant at the right source on every ring, so a still head can hold a copy's address by place alone.
+For a reversal the right source is at 2m - i, which needs the mark's phase twice: not linear in one state, so a reversal's address
+on a still head is a chain through the symbols (find the item written just before, read what stands before it), and §14's map shows
+the reversal's lock one tick later than the copy's (0.52 at the third tick, 0.99 at the fourth; the copy's 0.85 to 0.91 at the second).
+
+The planted lines, on shown sets at the control's state K (400 sections), the head's share on the right SITE at items 2 and later:
+(g) 0.65: a copy of a line that holds ONE capital repeated (place alone can address it): 0.6 or more.
+(h) 0.65: the same on digits: 0.6 or more.
+(i) 0.6: a reversal of a line that holds one digit repeated: 0.45 or less (plain lines 0.99).
+(j) 0.6: a copy on capitals whose answer item just before is replaced by a capital the line does not hold: the next item's right
+    site keeps 0.6 or more.
+(k) 0.6: a reversal on digits whose answer item just before is replaced by a digit the line does not hold: the next item's right
+    site holds 0.4 or less.
+(l) 0.6: a copy on digits with the item before replaced: 0.6 or more.
+
+A miss names its term: (g), (h), (j), (l) missed say the copy's address reads the symbols and no place (the bracket lines' followers
+would be the rule); (i), (k) missed say the reversal's address is held by place, by a path this derivation calls not linear.
+
+SCORED 2026-11-30T13:38:25Z on lock_plant.py's table at K (72 planted lines, one read of 5 s): 4 of 6.
+(g) HELD: a copy of one capital repeated, items 2 and later (31 places): the right site 0.829 (the plain lines 0.917).
+(h) HELD: one digit repeated (34 places): 0.848 (plain 0.835).
+(i) MISSED: a reversal of one digit repeated (36 places): the right site 0.993, the plain lines' 0.993.
+(j) HELD: a copy on capitals after a replaced item (8 places): 0.988 (the same items of the plain lines 0.974).
+(k) MISSED: a reversal on digits after a replaced item (8 places): 0.996 (plain 0.997).
+(l) HELD: a copy on digits after a replaced item: 0.774 (plain 0.834).
+The misread term of (i) and (k): the reversal's address is held by place as the copy's is. One state does not hold 2m - i linearly,
+and I took that for "a chain through the symbols"; the four ticks compose it (the lock stands at 0.52 at the third tick and 0.99 at
+the fourth), and a composition over ticks can hold a place a single chart cannot. So on the shown sets BOTH addresses read place and
+no symbol: a line of one repeated symbol is addressed as well as a line of distinct ones.
+
+GUESS_LK4, fixed 2026-11-30T13:38:25Z, before the mixed lines are read (plant_mixed.py writes them; none has been read).
+
+If the address is by place, what breaks it on a held set is not the address's operand but what the held symbols' rows add to the two
+words the lock compares: the lock is the receiver's power less its slip, |p|^2 - |p - k|^2, so any part of a key or a probe that the
+other does not hold is paid as slip, against a rest that pays none. A copy's lock on never-shown letters falls along the line (0.964,
+0.854, 0.677, 0.812, 0.503 by item) while the source's own neighbourhood is the same at every interior item: what grows along the
+line is the count of never-shown letters ALREADY WRITTEN before the answering place. So the probe's side is the larger term.
+At K, at the answer's fourth item of five-item lines (eight lines a kind):
+(m) 0.6: sources all capitals, the answer's first three items written as lowercase letters (the probe's side alone): the right site
+    0.75 or less.
+(n) 0.6: sources all lowercase, the answer's first three items written as capitals (the key's side alone): 0.85 or more.
+(o) 0.55: a capital line with ONE lowercase item (index 2 of five): at that item itself (its source is the letter) 0.85 or more, and
+    at the item after it at least 0.10 under the plain line's.
+(p) 0.55: a reversal on digits with one capital among its items: at the items after the capital is written, 0.6 or less.
+A miss of (m) with (n) held the other way says the key's side carries the slip; both high says the two sides only fail together
+(a product), and both low says each side alone is enough.
+
+SCORED 2026-11-30T13:47:18Z on lock_mixed.py's table at K (72 mixed lines, one read of 5 s): 2 of 4.
+(m) MISSED by its letter: capital sources with the answer's first three items written in lowercase, the fourth item: the right site
+    0.798 (the plain capital lines 0.951), where 0.75 or less was guessed. By item: 1.000, 0.909, 0.706, 0.798, 0.989.
+(n) MISSED: lowercase sources with the answer's first three items written as capitals, the fourth item: 0.043, the record's first
+    place 0.867, where 0.85 or more was guessed. By item: 0.997, 0.409, 0.505, 0.043, 0.329.
+(o) HELD: a capital line with one lowercase item: at that item 0.929 (plain 0.953), at the item after it 0.788 (plain 0.951).
+(p) HELD: a reversal on digits with one capital among its items, the two items after the capital is written: 0.109 and 0.792. The
+    capital costs the items BEFORE it is written too: 0.570, 0.373 and 0.626 at items 1 to 3 (plain 0.991, 0.999, 0.994).
+The misread term of (m) and (n): which side of the lock pays. I read the fall along a held line as the answer's side growing. The
+lock is twice the pairing less the KEY's power (atlas tower.field-matching-lock, since November 1: a key's power in a mode its probe
+does not read is paid, and a silent key scores nothing), so a part a held symbol adds to a source's key is paid in full against the
+rest, a part it adds to a probe is paid only where some key answers it, and the same part on both sides is a gain. The reads follow
+that order: the key's side alone 0.04 to 0.5, both sides 0.56 to 0.80, the probe's side alone 0.71 to 0.91. And the part comes from
+the symbol standing just BEFORE the source, not from the source's own symbol: a lowercase source after a capital holds 0.929, a
+capital source after a lowercase letter 0.788. I did not search the atlas for the lock's form before fixing LK1 or LK4.
