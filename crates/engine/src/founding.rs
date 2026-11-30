@@ -1082,19 +1082,20 @@ impl Constitution {
     ///
     /// With `project`, the rows are read onto the word first ([`crate::field::symbol_word::project`]): every face changes, the word's rows
     /// hold the terms, and each table's power before and kept is returned beside the map; with `pure`, the rows take no step of their own.
-    pub fn with_symbol_word(&self, periods: &[usize], project: bool, pure: bool) -> Result<(Self, Vec<Option<usize>>, Vec<(i128, i128)>)> {
-        if !crate::field::symbol_word::periods_lawful(periods) || self.word.is_some() {
-            return refuse("a word whose periods are not pairwise coprime, or a field that holds a word");
+    pub fn with_symbol_word(&self, periods: &[usize], project: bool, pure: bool, five: bool, key: Option<Vec<usize>>) -> Result<(Self, Vec<Option<usize>>, Vec<(i128, i128)>)> {
+        if !crate::field::symbol_word::periods_lawful(periods) || self.word.is_some() || key.as_ref().is_some_and(|k| !crate::field::symbol_word::key_lawful(periods, self.declaration.alphabet, k)) {
+            return refuse("a word whose periods are not pairwise coprime or whose key is not a residue a ring for every symbol, or a field that holds a word");
         }
         let total = self.material_len();
         let mut out = self.clone();
-        let tables = [self.layout.enc, self.layout.before, self.layout.after];
+        let tables = self.word_tables(five);
+        let widths: Vec<usize> = tables.iter().map(|t| t.1).collect();
         let (rows, powers) = if project {
-            crate::field::symbol_word::project(tables, self.declaration.alphabet, self.declaration.width, periods, &mut out.theta)
+            crate::field::symbol_word::project(&tables, self.declaration.alphabet, periods, key.as_deref(), &mut out.theta)
         } else {
-            (vec![0; crate::field::symbol_word::word_len(periods, self.declaration.width)], Vec::new())
+            (vec![0; crate::field::symbol_word::word_len(periods, &widths)], Vec::new())
         };
-        out.word = Some(crate::field::symbol_word::SymbolWord { periods: periods.to_vec(), rows, pure });
+        out.word = Some(crate::field::symbol_word::SymbolWord { periods: periods.to_vec(), rows, pure, five, key });
         let mut from: Vec<Option<usize>> = (0..total).map(Some).collect();
         from.resize(out.material_len(), None);
         Ok((out, from, powers))
@@ -2177,11 +2178,11 @@ impl Learner {
     /// a save reads their spreads. Refused while a step is held, and on a learner with a leak (`agent-inferred`: a leak relaxes a store by
     /// its own value, and the tables' entries hold the series' sum while the word's rows hold its first-order terms, so a leak of both
     /// would not meet).
-    pub fn with_symbol_word(&self, periods: &[usize], rate: u32, project: bool, pure: bool) -> Result<(Self, Vec<(i128, i128)>)> {
+    pub fn with_symbol_word(&self, periods: &[usize], rate: u32, project: bool, pure: bool, five: bool, key: Option<Vec<usize>>) -> Result<(Self, Vec<(i128, i128)>)> {
         if self.held.is_some() || self.leak.is_some() {
             return refuse("a learner founds its word after its held step is read, and with no leak");
         }
-        let (field, from_map, powers) = self.field.with_symbol_word(periods, project, pure)?;
+        let (field, from_map, powers) = self.field.with_symbol_word(periods, project, pure, five, key)?;
         let mapped = |v: &[i32]| -> Vec<i32> { from_map.iter().map(|o| o.map_or(0, |i| v[i])).collect() };
         let first = from_map.iter().map(|o| o.map_or(0, |i| self.first[i])).collect();
         let second = from_map.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();

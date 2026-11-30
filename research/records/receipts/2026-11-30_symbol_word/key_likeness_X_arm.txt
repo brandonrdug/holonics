@@ -1,0 +1,15 @@
+The key located from the state's own rows (found-word ... 3,5,7 12 project pure five key:likeness, e5t4, on X_arm; 08:16 UTC, host, 4 s),
+beside the class-order key on the same rings and tables (FOUND_WORD_KEPT, share of each table's power the word keeps):
+
+  table           likeness key   class-order key (u mod m)
+  enc             0.349          0.174
+  before          0.217          0.066
+  after           0.300          0.088
+  moment_before   0.348          0.089
+  moment_after    0.397          0.197
+  residual square 297,313,786,477,466 against 371,578,911,500,034 at the opening (FOUND_WORD_KEY)
+
+Read from the located key (the state's key line, the codec CODEC_M): every one of the ten digits takes one address, (2, 2, 6); the
+three opening brackets (2, 1, 4), (2, 1, 4), (2, 0, 4); a letter and its capital share 1.38 of 3 residues on the mean (chance 0.68);
+the 99 met classes take 36 distinct addresses. A word read onto this key alone cannot tell two digits apart, so no pure word on it is
+armed: a key is a code (each symbol an address no other holds, the atlas row's code length) before it is a likeness.

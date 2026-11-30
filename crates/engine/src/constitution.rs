@@ -333,7 +333,10 @@ impl Constitution {
         // [the lead, November 30] The symbol's word last, its periods' line and its rows' line ([`Constitution::word`]).
         if let Some(w) = &self.word {
             let rows: Vec<String> = w.rows.iter().map(i32::to_string).collect();
-            out.push_str(&format!("word {}{}\n{}\n", w.periods.iter().map(usize::to_string).collect::<Vec<_>>().join(" "), if w.pure { " pure" } else { "" }, rows.join(" ")));
+            out.push_str(&format!("word {}{}{}\n{}\n", w.periods.iter().map(usize::to_string).collect::<Vec<_>>().join(" "), if w.five { " five" } else { "" }, if w.pure { " pure" } else { "" }, rows.join(" ")));
+            if let Some(k) = &w.key {
+                out.push_str(&format!("key {}\n", k.iter().map(usize::to_string).collect::<Vec<_>>().join(" ")));
+            }
         }
         out
     }
@@ -426,12 +429,26 @@ impl Constitution {
             lines.next();
             let pure = head.ends_with(" pure");
             let head = head.strip_suffix(" pure").unwrap_or(head);
+            let five = head.ends_with(" five");
+            let head = head.strip_suffix(" five").unwrap_or(head);
             let periods: Vec<usize> = head.split(' ').skip(1).map(|w| w.parse::<usize>().map_err(|_| TowerError::Refused("a word whose periods are not counts"))).collect::<Result<_>>()?;
             let rows = read_numbers::<i32>(lines.next())?;
-            if !crate::field::symbol_word::periods_lawful(&periods) || rows.len() != crate::field::symbol_word::word_len(&periods, field.declaration.width) {
+            let widths: Vec<usize> = field.word_tables(five).iter().map(|t| t.1).collect();
+            if !crate::field::symbol_word::periods_lawful(&periods) || rows.len() != crate::field::symbol_word::word_len(&periods, &widths) {
                 return refuse("a word whose periods are not pairwise coprime or whose rows are not its periods' length");
             }
-            field.word = Some(crate::field::symbol_word::SymbolWord { periods, rows, pure });
+            let key = match lines.peek().copied().and_then(|l| l.strip_prefix("key ")) {
+                Some(k) => {
+                    lines.next();
+                    let k: Vec<usize> = k.split(' ').map(|w| w.parse::<usize>().map_err(|_| TowerError::Refused("a word's key that is not residues"))).collect::<Result<_>>()?;
+                    if !crate::field::symbol_word::key_lawful(&periods, field.declaration.alphabet, &k) {
+                        return refuse("a word's key that is not a residue under each ring's period for every symbol");
+                    }
+                    Some(k)
+                }
+                None => None,
+            };
+            field.word = Some(crate::field::symbol_word::SymbolWord { periods, rows, pure, five, key });
         }
         Ok(field)
     }

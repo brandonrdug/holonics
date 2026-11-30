@@ -70,6 +70,9 @@ Receipts of the lead's build of November 30 07:00 to 07:10 UTC (`crates/engine/s
 | `word_scores_p214.txt`, `word_scores_p215.txt` | every SCORE and ITEMS line of the cross and terrain panels |
 | `held_either_case.txt`, `held_either_case.py` | the held set's items read exactly and with case folded, on every state read |
 | `gate3_e5t3.txt` | gate 3 of e5t3 (main at bf7793730 with the word, #1263's kinds included) on LINE_W109R: parity, the reproduction of 24 sections and the read at 2,000 places against the reference, EQUAL (08:10 UTC) |
+| `key_likeness_X_arm.txt` | the key located from the cross state's own rows on (3, 5, 7) over five tables beside the class-order key: the share of each table kept, and the located key's digits on one address |
+| `GUESS_W4.txt`, `word_groups_p220.txt` | the dwell on a pure word over five tables whose key is a code located from her rows on (3, 5, 7); scored in place with the run-time thread's near-key read |
+| `dwell_DM_p221.txt`, `word_groups_p221.txt` | the run-time thread's GUESS_M1 arm: the dwell on the pure class-order word over five tables, as run by the lead |
 
 Device line. Every arm ran on the PC's card under `.local/gpu.lock`, on e5t3 (main at bf7793730 with the word): p214 (07:11 to 07:21
 UTC; the 24-section reproduction of T5a from T5_arm equal but its times, the projected state's panels, 400 sections and two saves'
