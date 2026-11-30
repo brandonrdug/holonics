@@ -118,6 +118,9 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("set-terrain-count") {
         return athena::store::set_terrain_count(&rest[1..]);
     }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("set-terrain-kinds") {
+        return athena::store::set_terrain_kinds(&rest[1..]);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("write-sentence-panel") {
         return athena::store::write_sentence_panel(&rest[1..]);
     }

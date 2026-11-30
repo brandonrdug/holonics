@@ -421,7 +421,11 @@ pub fn train(args: &[String], realization: &mut dyn Realization) -> Result<()> {
         // in returns the records it drew ([`PassTerrain::met`]).
         let met_at_open = cut.pass.terrain.as_ref().map(|t| t.met);
         let worlds_at_open = cut.pass.terrain.as_ref().and_then(|t| t.worlds);
+        // [the run-time thread, November 30] and its kinds' clocks and carried sites, which the section's regions moved.
+        let kinds_at_open = cut.pass.terrain.as_ref().and_then(|t| t.kinds.clone());
         let mut terrain_arith = 0usize;
+        // Each terrain region the section reads: its kind and its answers among its compared places ([`TerrainSection::answers`]).
+        let mut terrain_read: Vec<(usize, Vec<usize>)> = Vec::new();
         // [definition; the lead, November 23, an act answered in kind] Where the world is the terrain's (`world terrain EVERY RECORDS RUN`),
         // one region in `EVERY` (keyed by its first record's count) is an act: its records but the last stand as the prompt, she drafts the
         // last record from them, and the world answers what she wrote (`world::react`).
@@ -430,13 +434,14 @@ pub fn train(args: &[String], realization: &mut dyn Realization) -> Result<()> {
         if cut.pass.terrain.is_some() {
             let drawn = terrain_section(&mut cut.pass, &codec, seed)?;
             terrain_budget = drawn.budget;
-            for ((region, counted), &(last_start, key)) in drawn.regions.into_iter().zip(&drawn.last) {
+            for ((((region, counted), &(last_start, key)), &kind), answers) in drawn.regions.into_iter().zip(&drawn.last).zip(&drawn.kinds).zip(drawn.answers) {
                 if terrain_world.is_some_and(|e| last_start > 1 && acts_here(seed, key, e)) {
                     acts.push((region.classes[..last_start].to_vec(), TERRAIN_ACT, None));
                     continue;
                 }
                 tally.take(&region, counted);
                 regions.push(region);
+                terrain_read.push((kind, answers));
             }
             (in_pairs, in_sites, terrain_regions, terrain_records) = (drawn.pairs, drawn.sites, drawn.count, drawn.records);
             terrain_arith = drawn.arith_regions;
@@ -515,6 +520,7 @@ pub fn train(args: &[String], realization: &mut dyn Realization) -> Result<()> {
             if let (Some(t), Some(m)) = (cut.pass.terrain.as_mut(), met_at_open) {
                 t.met = m;
                 t.worlds = worlds_at_open;
+                t.kinds = kinds_at_open;
             }
             ended = true;
             break;
@@ -743,7 +749,29 @@ pub fn train(args: &[String], realization: &mut dyn Realization) -> Result<()> {
                 let (code, places) = part.iter().fold((0i128, 0usize), |(c, n), &(rc, rn)| (c + i128::from(rc), n + rn));
                 (places > 0).then(|| micro_a_place(code, places))
             };
-            if receipt.opening.len() >= terrain_regions {
+            if t.kinds.is_some() {
+                // [definition; the run-time thread's law of November 30 05:27 UTC] One tension a kind: each kind's code a place over its
+                // regions of this section, a world's tension the mean of its kinds', and with `answers` every reading the comparison's own.
+                let streams: Vec<usize> = if t.worlds.is_some() { vec![crate::world::KINDS.len(), crate::sentences::KINDS.len()] } else { vec![t.kinds.as_ref().map_or(0, |k| k.tensions.len())] };
+                let by_kind = kind_codes(&receipt, &terrain_read, t.kinds.as_ref().map_or(0, |k| k.tensions.len()), t.answers)?;
+                let read = if t.answers { &receipt.finals } else { &receipt.opening };
+                let passage = micro_of(read.get(terrain_read.len()..).unwrap_or(&[]));
+                if let Some(k) = t.kinds.as_mut() {
+                    for (tension, &(code, places)) in k.tensions.iter_mut().zip(&by_kind) {
+                        if places > 0 {
+                            *tension = micro_a_place(code, places);
+                        }
+                    }
+                    let means = k.means(&streams);
+                    t.tension_world = means[0];
+                    if let (Some(w), Some(&m)) = (t.worlds.as_mut(), means.get(1)) {
+                        w.0 = m;
+                    }
+                }
+                if let Some(p) = passage {
+                    t.tension_passage = p;
+                }
+            } else if receipt.opening.len() >= terrain_regions {
                 let (world, passage) = receipt.opening.split_at(terrain_regions);
                 // [`PassTerrain::worlds`] each world's tension at its own open places, the arithmetic world's regions first
                 match t.worlds.as_mut() {
@@ -766,8 +794,10 @@ pub fn train(args: &[String], realization: &mut dyn Realization) -> Result<()> {
                     t.tension_passage = p;
                 }
             }
+            // The kinds' tensions and the sites carried, on the line only where the terrain holds them: a line without is the line as before.
+            let kinds = t.kinds.as_ref().map_or(String::new(), |k| format!(" kinds={} owed={}", k.tensions.iter().map(u64::to_string).collect::<Vec<_>>().join(","), k.owed));
             println!(
-                "STORE_TERRAIN n={done} regions={terrain_regions} records={terrain_records} budget={terrain_budget} met={} world_code={} passage_code={} next_share={}",
+                "STORE_TERRAIN n={done} regions={terrain_regions} records={terrain_records} budget={terrain_budget} met={} world_code={} passage_code={} next_share={}{kinds}",
                 t.met,
                 t.tension_world,
                 t.tension_passage,
@@ -1718,6 +1748,54 @@ pub fn set_terrain_count(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [definition; the run-time thread, November 30 05:27 UTC] `set-terrain-kinds STATE STATE_SHA OUT [answers]`: **the state whose terrain
+/// holds one tension a kind** ([`holonics_engine::field::PassTerrain::kinds`]): each kind founded at its world's tension as it stands
+/// (the terrain's one tension where it holds no tension a world), every clock at zero and no sites carried, so the first section meets
+/// the kinds alike; with the word `answers` the tensions are read at the comparison's own face over the places the worlds' laws fix
+/// ([`holonics_engine::field::PassTerrain::answers`]). The terrain's counts and every other line are kept byte for byte. Refused on a
+/// state whose pass has no terrain and on one whose terrain holds its kinds already.
+pub fn set_terrain_kinds(args: &[String]) -> Result<()> {
+    let answers = args.get(4).map(String::as_str) == Some("answers");
+    if args.len() != 4 && !(args.len() == 5 && answers) {
+        return Err("set-terrain-kinds STATE STATE_SHA OUT [answers]".into());
+    }
+    let text = String::from_utf8(pinned_read(&args[1], &args[2], STATE_BUDGET)?)?;
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let learner = Learner::from_text(&text).map_err(|e| e.to_string())?;
+    let mut pass = learner.pass.clone().ok_or("a state with no pass line")?;
+    let mut terrain = pass.terrain.clone().ok_or("a state whose pass has no terrain")?;
+    if terrain.kinds.is_some() {
+        return Err("a terrain that holds one tension a kind already".into());
+    }
+    let old = terrain.to_line();
+    let mut tensions = vec![terrain.tension_world; crate::world::KINDS.len()];
+    if terrain.sentences {
+        tensions.extend(std::iter::repeat_n(terrain.worlds.map_or(terrain.tension_world, |w| w.0), crate::sentences::KINDS.len()));
+    }
+    terrain.kinds = Some(holonics_engine::field::TerrainKinds { clocks: vec![0; tensions.len()], tensions, owed: 0 });
+    terrain.answers = answers;
+    let new = terrain.to_line();
+    // the line is read back by the terrain's own law
+    pass.terrain = Some(holonics_engine::field::PassTerrain::from_line(&new).map_err(|e| e.to_string())?);
+    let mut next = learner.clone();
+    next.pass = Some(pass);
+    let written = next.to_text();
+    let expected: Vec<String> = text.lines().map(|l| if l == old { new.clone() } else { l.to_string() }).collect();
+    if written.lines().collect::<Vec<_>>() != expected.iter().map(String::as_str).collect::<Vec<_>>() {
+        return Err("a written terrain that changes a line other than its own".into());
+    }
+    let back = Learner::from_text(&written).map_err(|e| e.to_string())?;
+    if back.field != learner.field || back.pass != next.pass {
+        return Err("a written terrain whose state does not read back as the source's field and pass".into());
+    }
+    std::fs::write(out, &written)?;
+    println!("SET_TERRAIN_KINDS {new}");
+    Ok(())
+}
+
 /// [measurement; the lead, November 29] `write-sentence-panel OUT`: **the sentence world's held panel**, as `terrain_panel.py` writes the
 /// arithmetic world's: for each of its kinds, 16 held records ([`crate::sentences::held_record`]), each after three unheld records of its
 /// kind, a row `terrain:KIND:hN`, the known text (`\n` for a line feed) ending in the held expression and ` = `, and its answer. A
@@ -2651,106 +2729,159 @@ pub(crate) struct TerrainSection {
     /// Where the terrain holds one tension a world ([`holonics_engine::field::PassTerrain::worlds`]), the count of the arithmetic world's
     /// regions, laid first; every region otherwise.
     pub(crate) arith_regions: usize,
+    /// Each region's answers, beside `regions`: the places its world's law fixes (an answer's places and its line feed), each as its
+    /// count among the region's compared places, in order ([`holonics_engine::field::PassTerrain::answers`]: where a tension is read).
+    pub(crate) answers: Vec<Vec<usize>>,
 }
 
 pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) -> Result<TerrainSection> {
     let mut out = TerrainSection::default();
-    if let Some(t) = pass.terrain.clone() {
-        out.budget = t.share(pass.sites);
-        // [the run-time thread's law of November 30 02:36 UTC] With one tension a world (`PassTerrain::worlds`) each world draws its regions
-        // in its own turn of kinds up to its own share, the arithmetic world's first; with one tension the kinds turn over both worlds.
-        let (arith, sentence_kinds) = (crate::world::KINDS.len(), crate::sentences::KINDS.len());
-        let plans: Vec<(u64, u64, usize, usize)> = match t.worlds {
-            Some((_, met_s)) => {
-                let (ba, bs) = t.world_shares(pass.sites);
-                vec![(ba, t.met, 0, arith), (bs, met_s, arith, sentence_kinds)]
+    let Some(t) = pass.terrain.clone() else { return Ok(out) };
+    let (arith, sentence_kinds) = (crate::world::KINDS.len(), crate::sentences::KINDS.len());
+    let (past, second) = (pass.past, pass.second);
+    // A region of `kind` whose first record is the terrain's `met`th: the region, its compared places, its last record's first place,
+    // its answers among its compared places and its count of records.
+    // [the run-time thread, November 30] Where the terrain's count is drawn (`PassTerrain::drawn`) the region's count of records is drawn
+    // at its first record's key; undrawn it is `records`, as before.
+    let region_of = |kind: usize, met: u64| -> Result<(OwnedRegion, usize, usize, Vec<usize>, u64)> {
+        let records = t.region_records(seed, met);
+        let (mut classes, mut open, mut counted, mut last_start) = (Vec::new(), Vec::new(), 0usize, 0usize);
+        for r in 0..records {
+            last_start = classes.len();
+            let (expression, answered) = match kind.checked_sub(arith) {
+                Some(s) => crate::sentences::record(s, seed ^ (met + r)),
+                None => crate::world::record(kind, seed ^ (met + r)),
+            };
+            // [the lead, November 30] A plain sentence record is its expression, a space, its answer and a full stop
+            // (`PassTerrain::plain`); every other record its expression, ` = `, its answer.
+            let plain = t.plain && kind >= arith;
+            let mut known = expression;
+            // a plain sentence opens with a capital, as her prose opens a line (its first byte coded 8.3 bits lowercase, the lead's
+            // premise read of November 30)
+            if plain {
+                if let Some(c) = known.first_mut() {
+                    c.make_ascii_uppercase();
+                }
             }
-            None => vec![(out.budget, t.met, 0, arith + if t.sentences { sentence_kinds } else { 0 })],
+            known.extend_from_slice(if plain { b" " } else { b" = " });
+            let mut answered = answered;
+            if plain {
+                answered.push(b'.');
+            }
+            answered.push(b'\n');
+            let (k, a) = (codec.encode(&known)?, codec.encode(&answered)?);
+            // [definition; the lead, November 21] In the writer's state every record but the last is known whole, and the last one's
+            // answer is open from a keyed place to its line feed (`PassTerrain::suffix`).
+            let from = match (t.suffix, r + 1 == records) {
+                (false, _) => 0,
+                (true, false) => a.len(),
+                (true, true) => usize::try_from(crate::world::mix(seed ^ (met + r) ^ 0x7375_6666_6978) % a.len() as u64).unwrap_or(0),
+            };
+            open.extend(std::iter::repeat_n(false, k.len() + from));
+            open.extend(std::iter::repeat_n(true, a.len() - from));
+            counted += a.len() - from;
+            classes.extend(k);
+            classes.extend(a);
+        }
+        // [definition; the lead, November 21] Read by two streams (`PassTerrain::strand`): every site known, every place past the
+        // first compared at its own frontier, as the pass reads its frontier.
+        let (region, answers) = if t.strand && kind >= arith && !t.plain {
+            // [definition; the lead, November 29 22:40 UTC] A sentence region read by two streams compares its answers' places alone: the
+            // expressions stand known, so they condition the answers and the answers' covector runs back through them, and their words
+            // train nothing. Why: with every place compared, the sentence world's 60-word language, about 17% of a section's text, moved
+            // the entries her prose shares, and her cut-row code rose +0.037 nats a place in 200 sections (the record of November 28 §22).
+            let targets: Vec<usize> = classes.iter().zip(&open).enumerate().map(|(i, (&c, &o))| if o && i > 0 { c } else { holonics_engine::field::UNCOMPARED }).collect();
+            counted = targets.iter().filter(|&&t| t != holonics_engine::field::UNCOMPARED).count();
+            (OwnedRegion { strand: true, past, second, targets: Some(targets), ..OwnedRegion::plain(classes, vec![false; open.len()]) }, (0..counted).collect())
+        } else if t.strand {
+            counted = classes.len() - 1;
+            // every place past the first is compared, so place `i` is the `i − 1`th of them
+            let answers = open.iter().enumerate().skip(1).filter(|&(_, &o)| o).map(|(i, _)| i - 1).collect();
+            (OwnedRegion { strand: true, past, second, ..OwnedRegion::plain(classes, vec![false; open.len()]) }, answers)
+        } else {
+            (OwnedRegion::plain(classes, open), (0..counted).collect())
         };
-        let mut mets = Vec::with_capacity(plans.len());
-        for (world_at, &(world_budget, met_open, offset, kinds)) in plans.iter().enumerate() {
+        Ok((region, counted, last_start, answers, records))
+    };
+    if let Some(mut kinds) = t.kinds.clone() {
+        // [definition; the run-time thread's law of November 30 05:27 UTC] One tension a kind (`PassTerrain::kinds`): the terrain's share
+        // and the sites carried from the section before are filled by the kind whose clock stands furthest behind, each region stepping
+        // its kind's clock by its sites over the kind's share of the tension; the sites left under the region that did not fit are
+        // carried. A world's records are keyed by its own count where the terrain holds one a world, by the terrain's otherwise.
+        let streams: Vec<usize> = if t.worlds.is_some() { vec![arith, sentence_kinds] } else { vec![arith + if t.sentences { sentence_kinds } else { 0 }] };
+        let weights = kinds.weights(&streams).ok_or("a terrain whose kinds are not its worlds' kinds: found them again (set-terrain-kinds)")?;
+        out.budget = t.share(pass.sites) + kinds.owed;
+        let (mut met, mut met_sentences) = (t.met, t.worlds.map(|w| w.1));
+        kinds.owed = loop {
+            let kind = kinds.next();
+            let own = met_sentences.filter(|_| kind >= arith);
+            let (region, counted, last_start, answers, records) = region_of(kind, own.unwrap_or(met))?;
+            let n = region.classes.len() as u64;
+            if out.sites + n > out.budget || out.pairs + n * n > pass.pairs {
+                break (out.budget - out.sites).min(n - 1);
+            }
+            kinds.step(kind, n, &weights);
+            (out.pairs, out.sites) = (out.pairs + n * n, out.sites + n);
+            out.regions.push((region, counted));
+            out.last.push((last_start, own.unwrap_or(met)));
+            out.kinds.push(kind);
+            out.answers.push(answers);
+            match own {
+                Some(m) => met_sentences = Some(m + records),
+                None => met += records,
+            }
+            (out.count, out.records) = (out.count + 1, out.records + records);
+            out.arith_regions += usize::from(kind < arith);
+        };
+        if let Some(t) = pass.terrain.as_mut() {
+            t.met = met;
+            if let (Some(w), Some(m)) = (t.worlds.as_mut(), met_sentences) {
+                w.1 = m;
+            }
+            t.kinds = Some(kinds);
+        }
+        return Ok(out);
+    }
+    out.budget = t.share(pass.sites);
+    // [the run-time thread's law of November 30 02:36 UTC] With one tension a world (`PassTerrain::worlds`) each world draws its regions
+    // in its own turn of kinds up to its own share, the arithmetic world's first; with one tension the kinds turn over both worlds.
+    let plans: Vec<(u64, u64, usize, usize)> = match t.worlds {
+        Some((_, met_s)) => {
+            let (ba, bs) = t.world_shares(pass.sites);
+            vec![(ba, t.met, 0, arith), (bs, met_s, arith, sentence_kinds)]
+        }
+        None => vec![(out.budget, t.met, 0, arith + if t.sentences { sentence_kinds } else { 0 })],
+    };
+    let mut mets = Vec::with_capacity(plans.len());
+    for (world_at, &(world_budget, met_open, offset, kinds)) in plans.iter().enumerate() {
         let mut met = met_open;
         let cap = out.sites + world_budget;
         loop {
             // [the lead, November 29] With the word `sentences` the kinds turn over the arithmetic world's and then the sentence world's.
-            // [the run-time thread, November 30] Where the terrain's count is drawn (`PassTerrain::drawn`) the region's count of records
-            // and its kind are drawn at its first record's key; undrawn they are `records` and the regions' turn, as before.
+            // [the run-time thread, November 30] Where the terrain's count is drawn (`PassTerrain::drawn`) the region's kind is drawn at
+            // its first record's key; undrawn it is the regions' turn, as before.
             let kind = offset + usize::try_from(t.region_kind(seed, met, kinds as u64)).unwrap_or(0);
-            let records = t.region_records(seed, met);
-            let (mut classes, mut open, mut counted, mut last_start) = (Vec::new(), Vec::new(), 0usize, 0usize);
-            for r in 0..records {
-                last_start = classes.len();
-                let (expression, answered) = match kind.checked_sub(crate::world::KINDS.len()) {
-                    Some(s) => crate::sentences::record(s, seed ^ (met + r)),
-                    None => crate::world::record(kind, seed ^ (met + r)),
-                };
-                // [the lead, November 30] A plain sentence record is its expression, a space, its answer and a full stop
-                // (`PassTerrain::plain`); every other record its expression, ` = `, its answer.
-                let plain = t.plain && kind >= crate::world::KINDS.len();
-                let mut known = expression;
-                // a plain sentence opens with a capital, as her prose opens a line (its first byte coded 8.3 bits lowercase, the lead's
-                // premise read of November 30)
-                if plain {
-                    if let Some(c) = known.first_mut() {
-                        c.make_ascii_uppercase();
-                    }
-                }
-                known.extend_from_slice(if plain { b" " } else { b" = " });
-                let mut answered = answered;
-                if plain {
-                    answered.push(b'.');
-                }
-                answered.push(b'\n');
-                let (k, a) = (codec.encode(&known)?, codec.encode(&answered)?);
-                // [definition; the lead, November 21] In the writer's state every record but the last is known whole, and the last one's
-                // answer is open from a keyed place to its line feed (`PassTerrain::suffix`).
-                let from = match (t.suffix, r + 1 == records) {
-                    (false, _) => 0,
-                    (true, false) => a.len(),
-                    (true, true) => usize::try_from(crate::world::mix(seed ^ (met + r) ^ 0x7375_6666_6978) % a.len() as u64).unwrap_or(0),
-                };
-                open.extend(std::iter::repeat_n(false, k.len() + from));
-                open.extend(std::iter::repeat_n(true, a.len() - from));
-                counted += a.len() - from;
-                classes.extend(k);
-                classes.extend(a);
-            }
-            let n = classes.len() as u64;
+            let (region, counted, last_start, answers, records) = region_of(kind, met)?;
+            let n = region.classes.len() as u64;
             if out.sites + n > cap || out.pairs + n * n > pass.pairs {
                 break;
             }
-            // [definition; the lead, November 21] Read by two streams (`PassTerrain::strand`): every site known, every place past the
-            // first compared at its own frontier, as the pass reads its frontier.
-            let region = if t.strand && kind >= crate::world::KINDS.len() && !t.plain {
-                // [definition; the lead, November 29 22:40 UTC] A sentence region read by two streams compares its answers' places alone: the
-                // expressions stand known, so they condition the answers and the answers' covector runs back through them, and their words
-                // train nothing. Why: with every place compared, the sentence world's 60-word language, about 17% of a section's text, moved
-                // the entries her prose shares, and her cut-row code rose +0.037 nats a place in 200 sections (the record of November 28 §22).
-                let targets: Vec<usize> = classes.iter().zip(&open).enumerate().map(|(i, (&c, &o))| if o && i > 0 { c } else { holonics_engine::field::UNCOMPARED }).collect();
-                counted = targets.iter().filter(|&&t| t != holonics_engine::field::UNCOMPARED).count();
-                OwnedRegion { strand: true, past: pass.past, second: pass.second, targets: Some(targets), ..OwnedRegion::plain(classes, vec![false; open.len()]) }
-            } else if t.strand {
-                counted = classes.len() - 1;
-                OwnedRegion { strand: true, past: pass.past, second: pass.second, ..OwnedRegion::plain(classes, vec![false; open.len()]) }
-            } else {
-                OwnedRegion::plain(classes, open)
-            };
             (out.pairs, out.sites) = (out.pairs + n * n, out.sites + n);
             out.regions.push((region, counted));
             out.last.push((last_start, met));
             out.kinds.push(kind);
+            out.answers.push(answers);
             (met, out.count, out.records) = (met + records, out.count + 1, out.records + records);
         }
         if world_at == 0 {
             out.arith_regions = out.count;
         }
         mets.push(met);
-        }
-        if let Some(t) = pass.terrain.as_mut() {
-            t.met = mets[0];
-            if let (Some(w), Some(&m)) = (t.worlds.as_mut(), mets.get(1)) {
-                w.1 = m;
-            }
+    }
+    if let Some(t) = pass.terrain.as_mut() {
+        t.met = mets[0];
+        if let (Some(w), Some(&m)) = (t.worlds.as_mut(), mets.get(1)) {
+            w.1 = m;
         }
     }
     Ok(out)
@@ -2973,7 +3104,7 @@ pub fn set_terrain(args: &[String]) -> Result<()> {
         Some("strand") if before.strand => (false, true),
         Some(_) => return Err("the opening word is `suffix`, `strand` (on a pass read by two streams) or nothing".into()),
     };
-    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false, worlds: None, drawn: false };
+    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false };
     let line = terrain.to_line();
     let mut next = learner.clone();
     next.pass = Some(StorePass { terrain: Some(terrain), ..before });
@@ -2991,6 +3122,30 @@ pub fn set_terrain(args: &[String]) -> Result<()> {
     std::fs::write(out, &written)?;
     println!("SET_TERRAIN lines={} {line}", expected.len());
     Ok(())
+}
+
+/// [definition; [`holonics_engine::field::PassTerrain::kinds`]] **Each kind's code and places over a section's terrain regions**, the
+/// regions the section's first (`read`: a region's kind and its answers among its compared places): with `answers` the comparison's own
+/// code at each region's answers ([`holonics_engine::field::Receipt::final_places`], a region's places the `finals[r].1` after those
+/// before it), otherwise the opening's code over the region's compared places, as the terrain's one tension reads it.
+fn kind_codes(receipt: &holonics_engine::field::Receipt, read: &[(usize, Vec<usize>)], kinds: usize, answers: bool) -> Result<Vec<(i128, usize)>> {
+    let mut sums = vec![(0i128, 0usize); kinds];
+    let mut at = 0usize;
+    for (r, (kind, own)) in read.iter().enumerate() {
+        let sum = sums.get_mut(*kind).ok_or("a terrain region of a kind the terrain holds no tension for")?;
+        if answers {
+            let &(_, places) = receipt.finals.get(r).ok_or("a receipt with no code for a terrain region")?;
+            let codes = receipt.final_places.get(at..at + places).ok_or("a receipt whose places end before a terrain region's")?;
+            for &i in own {
+                sum.0 += i128::from(*codes.get(i).ok_or("a terrain region's answer past its compared places")?);
+            }
+            sum.1 += own.len();
+            at += places;
+        } else if let Some(&(code, places)) = receipt.opening.get(r) {
+            (sum.0, sum.1) = (sum.0 + i128::from(code), sum.1 + places);
+        }
+    }
+    Ok(sums)
 }
 
 /// A code on `2^(−20)` bits over `places` places, in millionths of a bit a place (a tension's reading: the terrain's and the slices'),
@@ -4715,6 +4870,82 @@ mod tests {
                 assert!(section.kinds.iter().collect::<std::collections::BTreeSet<_>>().len() == kinds as usize, "every kind is met");
             }
         }
+    }
+
+    /// [definition; `PassTerrain::kinds` and `PassTerrain::answers`, the run-time thread, November 30] **A terrain with one tension a
+    /// kind meets its kinds on their clocks**: over many sections every kind is met, a kind's sites stand at its tension's share of its
+    /// stream's, the sites a section leaves under the region that did not fit are carried so none is lost, a world's records stand at its
+    /// own keys, and a region's answers are the places its world's law fixes, counted among its compared places.
+    #[test]
+    fn a_terrains_kinds_are_met_on_their_clocks_and_named_at_their_answers() {
+        use holonics_engine::field::PassTerrain;
+        let every: Vec<u8> = (b' '..=b'~').collect();
+        let codec = Codec::found(holonics_engine::units::Units::bytes(), &[(every.clone(), every)]).unwrap();
+        let seed = 0x5EED_u64;
+        let pass_of = |line: &str| StorePass { terrain: Some(PassTerrain::from_line(line).unwrap()), ..StorePass::from_line(&format!("pass prefix {} 0 4 7 15606223 41490 code 0 0 0 frontier 6 strand past", "0".repeat(64))).unwrap() };
+        let (arith, sentence) = (crate::world::KINDS.len(), crate::sentences::KINDS.len());
+        // products (kind 2) hold a hundred times the tension of every other kind; the terrain takes a twentieth of a section
+        let tensions: Vec<u64> = (0..arith + sentence).map(|k| if k == 2 { 1_000_000 } else { 10_000 }).collect();
+        let words = |t: &[u64]| format!("kinds {} clock {} owed 0", t.iter().map(u64::to_string).collect::<Vec<_>>().join(" "), vec!["0"; t.len()].join(" "));
+        for (line, worlds) in [(format!("terrain 2 600 100000 1900000 strand sentences {}", words(&tensions)), false), (format!("terrain 2 600 100000 1800000 strand sentences worlds 100000 900 {}", words(&tensions)), true)] {
+            let mut pass = pass_of(&line);
+            let share = pass.terrain.as_ref().unwrap().share(41_490);
+            assert!((2_000..5_000).contains(&share), "{line}: a share of {share}");
+            let (mut met, mut met_s, mut owed) = (600u64, 900u64, 0u64);
+            let (mut sites, mut regions) = (vec![0u64; arith + sentence], vec![0usize; arith + sentence]);
+            let sections = 200u64;
+            for _ in 0..sections {
+                let section = terrain_section(&mut pass, &codec, seed).unwrap();
+                assert_eq!(section.budget, share + owed, "the share and the sites carried");
+                assert!(section.sites <= section.budget);
+                for ((((region, counted), &kind), &(_, first)), answers) in section.regions.iter().zip(&section.kinds).zip(&section.last).zip(&section.answers) {
+                    let text = codec.decode(&region.classes);
+                    let own = if worlds && kind >= arith { &mut met_s } else { &mut met };
+                    assert_eq!(first, *own, "{line}: a region's records stand at its world's count");
+                    let records: Vec<(Vec<u8>, Vec<u8>)> = (0..2).map(|r| if kind >= arith { crate::sentences::record(kind - arith, seed ^ (*own + r)) } else { crate::world::record(kind, seed ^ (*own + r)) }).collect();
+                    assert_eq!(text, records.iter().flat_map(|(e, a)| [e.clone(), b" = ".to_vec(), a.clone(), b"\n".to_vec()].concat()).collect::<Vec<u8>>(), "{line}: the world's records at its keys");
+                    // the answers' places, read back through the region's compared places, spell the answers and their line feeds
+                    let compared: Vec<usize> = (1..region.classes.len()).filter(|&i| region.targets.as_ref().is_none_or(|t| t[i] != holonics_engine::field::UNCOMPARED)).collect();
+                    assert_eq!(compared.len(), *counted);
+                    let named: Vec<u8> = answers.iter().map(|&i| text[compared[i]]).collect();
+                    assert_eq!(named, records.iter().flat_map(|(_, a)| [a.clone(), b"\n".to_vec()].concat()).collect::<Vec<u8>>(), "{line}: a region's answers");
+                    *own += 2;
+                    (sites[kind], regions[kind]) = (sites[kind] + region.classes.len() as u64, regions[kind] + 1);
+                }
+                let t = pass.terrain.as_ref().unwrap();
+                owed = t.kinds.as_ref().unwrap().owed;
+                assert_eq!(section.budget - section.sites, owed, "what a section leaves is carried");
+                assert_eq!((t.met, t.worlds.map(|w| w.1)), (met, worlds.then_some(met_s)));
+            }
+            // no site of the share is lost, every kind is met, and a kind's sites stand at its weight's share
+            let laid: u64 = sites.iter().sum();
+            assert_eq!(laid + owed, sections * share, "{line}");
+            assert!(regions.iter().all(|&n| n >= 1), "{line}: every kind is met: {regions:?}");
+            let weights = pass.terrain.as_ref().unwrap().kinds.as_ref().unwrap().weights(&if worlds { vec![arith, sentence] } else { vec![arith + sentence] }).unwrap();
+            for (k, &n) in sites.iter().enumerate() {
+                let due = u128::from(laid) * weights.0[k] / weights.1;
+                assert!(u128::from(n).abs_diff(due) <= 400, "{line}: kind {k} took {n} sites against a share of {due}");
+            }
+            assert!(sites[2] * 10 > laid * 8, "{line}: the kind that misses takes most of its world's sites: {sites:?}");
+        }
+        // a terrain whose kinds are not its worlds' is refused
+        let mut short = pass_of(&format!("terrain 2 600 1 1 strand sentences {}", words(&tensions[..arith])));
+        assert!(terrain_section(&mut short, &codec, seed).is_err());
+    }
+
+    /// [definition; `kind_codes`] **A kind's tension is read at its answers**: with `answers` a kind's code is the comparison's own at the
+    /// places its regions name among their compared places, a region's places following those of the regions before it; without, the
+    /// opening's code over its regions' compared places.
+    #[test]
+    fn a_kinds_code_is_read_at_its_answers() {
+        let receipt = |finals: Vec<(i64, usize)>, final_places: Vec<i64>| holonics_engine::field::Receipt { sites: 8, code_before: 0, code_after: None, halvings: 0, deposited: true, next: None, predicted: None, change: None, transfer: None, external: None, predicted_parts: None, opening: vec![(700, 5), (60, 3), (9, 9)], finals, final_places };
+        let r = receipt(vec![(150, 5), (6, 3), (1000, 4)], vec![10, 20, 30, 40, 50, 1, 2, 3, 250, 250, 250, 250]);
+        let read = vec![(1usize, vec![3usize, 4]), (0, vec![0, 1, 2])];
+        assert_eq!(kind_codes(&r, &read, 3, true).unwrap(), vec![(6, 3), (90, 2), (0, 0)]);
+        assert_eq!(kind_codes(&r, &read, 3, false).unwrap(), vec![(60, 3), (700, 5), (0, 0)]);
+        assert!(kind_codes(&r, &[(1, vec![5])], 3, true).is_err(), "an answer past its region's compared places");
+        assert!(kind_codes(&r, &[(3, vec![0])], 3, true).is_err(), "a kind the terrain holds no tension for");
+        assert!(kind_codes(&receipt(vec![(150, 5)], vec![10, 20]), &[(0, vec![0])], 1, true).is_err(), "places that end before a region's");
     }
 
     /// [definition; the record §4 item 1] **A stretch's draws and cut are the port's**: the draws stand on the octaves `[4, 8)` to `[256, 512)`,

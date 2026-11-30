@@ -13,7 +13,17 @@ count of records before, a write's score by the depth of its chain.
 its prompts cut to their last `BEFORE` records and the held expression.
 
 `python3 tools/terrain_panel.py score NAME=DIR ...` reads `write-next` reads of a panel (`DIR/forms.written`) and prints, a read, the
-rows whose write up to its first line feed is the reference answer, by kind: an agreement with the reference at the panel's reader."""
+rows whose write up to its first line feed is the reference answer, by kind (`SCORE`), and the items of those writes that stand as
+the reference's item at the same place (`ITEMS`, a record's items its answer's words): an agreement with the reference at the
+panel's reader.
+
+`python3 tools/terrain_panel.py transfer OUT [BEFORE [own]]` writes the move on other symbols (November 30): 16 copies and 16
+reversals of two to seven items on each of two sets of symbols the world never copies, the lowercase letters and the three opening
+brackets, each after `BEFORE` unheld records of its kind as the world writes them, on digits (none where not given), or, with the
+word `own`, after `BEFORE` records of its kind on the row's own symbols (the move shown once on the new set). Why: a copy is a
+relation between places (the item at this place of the expression behind), so it should carry to symbols it never moved; a write
+that keeps the place and takes a digit reads the move whole and the symbol from the context's habit. A ruler: she trains on none
+of these rows."""
 import random, sys
 def fnv(b):
     h = 0xCBF29CE484222325
@@ -68,6 +78,22 @@ def panel(before):
             out.append(f'terrain:{kind}:h{n}\t' + ''.join(c + '\\n' for c in ctx) + f'{e} = \t{a}')
             n += 1
     return out
+SETS = {'letters': 'abcdefghijklmnopqrstuvwxyz', 'brackets': '([{'}
+def transfer(before, own=False):
+    """The move on other symbols: for copy and reverse on each set, 16 rows after `before` records of the kind, on digits as the
+    world writes them or, with `own`, on the row's own set."""
+    rng, ctx = random.Random(20261130_1), random.Random(20261130_2)
+    def moved(kind, symbols, r):
+        d = [r.choice(symbols) for _ in range(2 + r.randrange(6))]
+        return f'{kind} ' + ' '.join(d), ' '.join(d if kind == 'copy' else reversed(d))
+    out = []
+    for name, symbols in SETS.items():
+        for kind in ('copy', 'reverse'):
+            for n in range(16):
+                e, a = moved(kind, symbols, rng)
+                shown = [' = '.join(moved(kind, symbols, ctx)) for _ in range(before)] if own else unheld(kind, ctx, before)
+                out.append(f'terrain:{kind}-{name}:h{n}\t' + ''.join(c + '\\n' for c in shown) + f'{e} = \t{a}')
+    return out
 def cut(rows, before):
     """A panel's rows with each prompt cut to its last `before` records and its held expression."""
     out = []
@@ -80,14 +106,24 @@ def cut(rows, before):
     return out
 def score(reads):
     for name, d in reads:
-        whole = {k: 0 for k in KINDS}
+        whole, items = {}, {}
         rows = [l.rstrip('\n').split('\t') for l in open(d + '/forms.written')]
         for label, _, written, reference in rows:
-            whole[label.split(':')[1]] += written.split('\\n')[0] == reference
-        print(f'SCORE {name} whole={sum(whole.values())}/{len(rows)} ' + ' '.join(f'{k}={whole[k]}' for k in KINDS))
+            kind, first = label.split(':')[1], written.split('\\n')[0]
+            whole[kind] = whole.get(kind, 0) + (first == reference)
+            # the items of the write that stand as the reference's item at the same place
+            w, r = first.split(' '), reference.split(' ')
+            m, t = items.get(kind, (0, 0))
+            items[kind] = (m + sum(x == y for x, y in zip(w, r)), t + len(r))
+        print(f'SCORE {name} whole={sum(whole.values())}/{len(rows)} ' + ' '.join(f'{k}={v}' for k, v in whole.items()))
+        print(f'ITEMS {name} ' + ' '.join(f'{k}={m}/{t}' for k, (m, t) in items.items()))
 if __name__ == '__main__':
     if sys.argv[1] == 'score':
         score([a.split('=', 1) for a in sys.argv[2:]])
+    elif sys.argv[1] == 'transfer':
+        out = transfer(int(sys.argv[3]) if len(sys.argv) > 3 else 0, sys.argv[4:5] == ['own'])
+        open(sys.argv[2], 'w').write('\n'.join(out) + '\n')
+        print(len(out), 'rows')
     elif sys.argv[1] == 'cut':
         out = cut(open(sys.argv[2]).read().splitlines(), int(sys.argv[3]))
         open(sys.argv[4], 'w').write('\n'.join(out) + '\n')

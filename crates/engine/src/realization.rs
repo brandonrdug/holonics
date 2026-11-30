@@ -260,4 +260,10 @@ pub struct Receipt {
     /// read, before its deposit. Why: a world's tension read at the opening's face holds 1.40 bits a place at the sentence world's answers
     /// where her final face codes them at 0.04, so a tension that is the news a reader can still absorb is read here.
     pub finals: Vec<(i64, usize)>,
+    /// [measurement; the run-time thread, November 30] **The comparison's own code by place**: `−log₂ p̂_t(u_t)` at the final face at each
+    /// compared place on `2^(−20)` bits, a region's compared places in place order and the regions in theirs, so region `r`'s places are
+    /// the `finals[r].1` after those of the regions before it and `finals[r].0` is their sum. Why: under two streams a world's region
+    /// compares its expressions' places with its answers', and the expressions' draws are news no reader absorbs (99.8% of the arithmetic
+    /// world's code at AB9w's section 400), so a world's tension is read at the places its law fixes, which only the world can name.
+    pub final_places: Vec<i64>,
 }

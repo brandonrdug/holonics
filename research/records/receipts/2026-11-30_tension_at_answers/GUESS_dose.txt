@@ -1,0 +1,36 @@
+GUESS_T6, fixed 2026-11-30 05:49 UTC by the run-time thread, before any state holds the word `kinds`.
+
+The arm: the T5 control's state (AB9w STATE.400, grown as the lead grew it) with
+`athena host complete-language set-terrain-kinds STATE SHA OUT answers`, beside its control (the same state, the
+same sections), 200 sections or more. Read at the arm's STORE_TERRAIN lines (next_share, kinds=) and at the panels.
+
+What the guess stands on, read before it: at AB9w's section 400 her comparison's face codes the arithmetic world's
+answers at 0.005 bits a place and the sentence world's at 0.04 (the record of the chain's law, section 6); the
+section's own code is 1.42 to 1.76 bits a site (STORE_SECTION before=, n=397 to 399), from which the passage's own
+code at its compared places is about 1.7 bits a place (my split, not a read); the terrain holds 12,556 to 13,432 of
+41,490 sites (STORE_TERRAIN next_share, the same sections). The mean of ten kinds' tensions is then about 0.02 bits a
+place and the share it gives about one hundredth.
+
+(a) 0.85. From the arm's second section on, next_share reads under 3% of the pass's sites (under 1,245 of 41,490).
+    At the second section itself it reads between 0.4% and 2.5% (166 to 1,037).
+(b) 0.7. The share climbs from there: its mean over sections 150 to 200 stands above its mean over sections 2 to 20,
+    and under 8% (3,319). The reason: a dose cut leaves a higher tension at the entries the world held
+    (HNN/LeverDose), and the share rests where it equals the tension it leaves (HNN/TensionDose.rest_unique); the
+    share read at the present dose is the rest's floor (rest_between).
+(c) 0.75. By kind, the tensions' means over sections 150 to 200: sums and differences each stand above closes,
+    copies and reversals; the sentence kinds' mean stands above the arithmetic kinds' mean.
+(d) 0.55. At section 200 the arm's panels at none and at one record before each write within 6 of the control's
+    (of 96).
+(e) 0.7. The arm's passage holds a quarter or more compared places a section than the control's (STORE_SECTION
+    open= less the terrain's, means over sections 100 to 200).
+(f) 0.6. A section's time (median ms over sections 100 to 200) stands 3% to 20% above the control's: the passage's
+    stretches are longer than the terrain's regions, and a section's time follows its pairs.
+
+The rule: the line takes `kinds answers` where, at 200 sections or more and at the states' means, the arm's held
+text codes at or under the control's and (d) holds; it leaves the line otherwise. Where (d) misses with the share
+under 3%, the reading is that the tension reads the records a kind trains, which a kind whose records repeat codes
+cheaply whatever its held records cost, and the next build draws a world's records where they do not repeat.
+
+Not known when this was fixed: the opening's code at the arithmetic answers alone; the hold of the entries the
+answers stand on (the rest is about 2% at a hold of 0.1 and about 11% at 0.9, by the lever's growth); whether the
+passage's code falls with more of its text a section inside 200 sections.
