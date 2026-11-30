@@ -1,0 +1,6 @@
+reverse d d d X =   (a capital after three digits)      ring-7 residue 0, 4 or 6: mean p 0.104 (n=60)   other residues: mean p 0.004 (n=96)   ratio 25.19
+reverse C C C X =   (capitals throughout)               ring-7 residue 0, 4 or 6: mean p 0.082 (n=60)   other residues: mean p 0.032 (n=96)   ratio 2.58
+reverse d d d d =   (shown)                             ring-7 residue 0, 4 or 6: mean p 0.946 (n=60)   other residues: mean p nan (n=0)   ratio nan
+copy x l l l =      (lowercase, asked for the first)    ring-7 residue 0, 4 or 6: mean p 0.630 (n=78)   other residues: mean p 0.463 (n=78)   ratio 1.36
+B A:0.00 B*:0.04 C*:0.00 D:0.00 E:0.00 F*:0.04 G:0.00 H:0.00 I:0.00 J*:0.00 K:0.00 L:0.00 M*:0.00 N:0.00 O*:0.11 P*:0.12 Q:0.00 R:0.00 S:0.04 T*:0.73 U*:0.01 V:0.00 W*:0.00 X:0.02 Y:0.00 Z:0.00
+A A:0.00 B*:0.01 C*:0.00 D:0.06 E:0.00 F*:0.38 G:0.00 H:0.00 I:0.00 J*:0.00 K:0.00 L:0.28 M*:0.03 N:0.01 O*:0.06 P*:0.14 Q:0.00 R:0.05 S:0.11 T*:0.21 U*:0.01 V:0.00 W*:0.00 X:0.00 Y:0.00 Z:0.00

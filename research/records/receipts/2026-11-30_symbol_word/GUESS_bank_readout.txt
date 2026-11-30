@@ -50,3 +50,16 @@ bank/near_key.py (bank/card_panels_DC0_400.txt, bank/near_key_DC0_400_three.txt)
  (d) reverse on held capitals 6 of 105 at the reference, 80 of the 99 others capitals. HELD, both parts.
  (e) a held copy write shares 2.07 of 3 rings with its reference (chance 0.58; by rings shared 0:9 1:22 2:26 3:47). HELD.
 Items (f) and (g) wait on the build's arm.
+
+SCORED 09:40 UTC, November 30, items (f) and (g). The lead built the tie (the bank's readout as the word's sixth table, #1269) and ran DC6
+from 09:13 to 09:21 UTC (dwell_DC6_p223.txt, word_groups_p223_p224.txt, held_either_case.txt; its rows are named DCs, and DC6z with the
+tied readout zeroed and held).
+ (f) copy on held lowercase 6 of 108 (3, 2, 1). MISSED (36). Copy on capitals 79 of 126, on digits 105 of 126. MISSED (110 each).
+ (g) with the tied readout at zero the count stands at 1 of 108 (0, 1, 0). Held by its letter and by nothing it meant: the count had
+     nothing to move, and the seen moves written whole fell from 20 to 1 of 64, the shown copies from 287 to 185 of 372.
+The term of the miss: the bank's drive. A closed unit drives the circles with rows drawn at the residues of its spelled word, a row of
+its own a unit (unit_bank.rs, drive_draw). The readout's tie ties one side of the bank; the other still lists the units it was shown,
+and what reads a list writes a list. The derivation of item 3 of the law treated the readout as the bank's only free side, and the line
+sent to the lead that the drive could stay was wrong. A second term, read after: in every run of a word her five tables were founded by
+a projection that kept 0.09 to 0.24 of their power while the bank's rows stood whole, so the bank held the shown moves before her
+tables took them again (GUESS_bank_out_control.txt, read first).
