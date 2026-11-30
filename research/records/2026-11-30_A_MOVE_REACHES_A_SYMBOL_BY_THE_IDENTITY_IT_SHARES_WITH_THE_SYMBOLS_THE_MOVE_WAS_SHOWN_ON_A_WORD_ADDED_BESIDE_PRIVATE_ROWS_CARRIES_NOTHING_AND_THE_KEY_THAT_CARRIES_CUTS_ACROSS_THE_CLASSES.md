@@ -1359,4 +1359,6 @@ the shown sets.
 
 Not checked: which operand of the contact holds the rest at the first place (its key, the head's bias or the falloff);
 whether an item's lock fails by its letter or by its place along the line (36 items do not part the two); the other heads
-and ticks; the three panels with records before; DC0's address for a reversal.
+and ticks parted this way (§14's map reads the source's share alone: head 0 holds a copy's source from the second tick on,
+and no head at any tick holds a held reversal's above 0.13); the three panels with records before; DC0's address for a
+reversal; what reads the item's place along the line.
