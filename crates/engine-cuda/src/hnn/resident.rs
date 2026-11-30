@@ -408,6 +408,16 @@ pub(crate) enum Kind {
 /// its class (P58 item 1, at [`Resident::take`]), and otherwise the largest kept ones are freed first, one at a time. The contents of a taken buffer are undefined, zeroed where
 /// the call says so; the work of the stream is ordered, so a buffer a queued kernel still reads is never
 /// overwritten before it has.
+///
+/// [realization; the run-time thread, November 30] **Once a request is a visible share of the budget, the buffers are ranges of one
+/// block** ([`Block`], [`Ranges`]): one allocation carved by address, a taken buffer the lowest free range that holds its length (a
+/// small one the highest), a returned one joined to the free ranges it touches. A range has the length asked, in whole memset words,
+/// and no class, and the driver is called for it neither at the take nor at the return. What the block cannot hold spills to the
+/// kept buffers above, whose budget is then what the block left. Reason (the lead's profile of 20 sections of the store line,
+/// November 29): a section is cut into 6.35 batches that each fill the budget, a batch's buffers are sized by that batch, and the
+/// live set's peak (14.8 GB at the classes' lengths) passed the budget (13.6 GB), so nothing stayed kept from one batch to the next:
+/// 194 allocations and 151 frees a section, 12.9 GB allocated a section, 0.21 s of the driver's time, and each free drains the
+/// stream ([`CardBuffer`]'s drop). The classes exist to match a kept buffer to a later request; a range needs no match.
 pub(crate) trait Poolable: Copy + Sized + 'static {
     fn list<'a, 'c>(pools: &'a mut Pools<'c>) -> &'a mut Vec<(usize, CardBuffer<'c, Self>)>;
 }
@@ -423,6 +433,10 @@ pub(crate) struct Pools<'c> {
     /// The octets of the buffers taken and not yet returned, and of those kept.
     pub(crate) live: u64,
     pub(crate) retained: u64,
+    /// The card's block once a request has opened it, the live octets that are its ranges, and whether the driver refused it.
+    pub(crate) block: Option<Block<'c>>,
+    pub(crate) in_block: u64,
+    pub(crate) block_refused: bool,
     /// [measurement; G143] The live octets by the line of the take that holds them.
     pub(crate) live_by_line: std::collections::BTreeMap<u32, u64>,
 }
@@ -476,6 +490,81 @@ pub(crate) fn size_class(len: usize) -> usize {
     len.div_ceil(step) * step
 }
 
+/// [realization; November 30] The grain of a range of the block, its start's and its length's, in octets: the driver's own allocations
+/// start on it, and every element type's alignment divides it.
+pub(crate) const BLOCK_GRAIN: u64 = 256;
+/// [realization; November 30, agent-inferred] A request under one part in this many of the block is small: it does not open the block,
+/// and it is carved from the block's high end, so a small buffer that outlives its batch (a slot table, an upload) stands apart from
+/// the low end, where a batch's large stores are laid and returned together.
+pub(crate) const BLOCK_SMALL: u64 = 1024;
+
+/// The free ranges of a block of octets, by address.
+#[derive(Default)]
+pub(crate) struct Ranges {
+    /// Each free range's length by its start; no two touch (a returned range joins its neighbours).
+    free: std::collections::BTreeMap<u64, u64>,
+    size: u64,
+}
+
+impl Ranges {
+    /// A block of `size` octets (whole grains), all free.
+    pub(crate) fn new(size: u64) -> Self {
+        let size = size / BLOCK_GRAIN * BLOCK_GRAIN;
+        Self { free: (size > 0).then_some((0, size)).into_iter().collect(), size }
+    }
+
+    pub(crate) fn size(&self) -> u64 {
+        self.size
+    }
+
+    /// The octets a request of `octets` holds: whole grains, one at least.
+    pub(crate) fn grains(octets: u64) -> u64 {
+        octets.max(1).div_ceil(BLOCK_GRAIN) * BLOCK_GRAIN
+    }
+
+    /// The start of a range holding `octets`: the low end of the lowest free range that holds them, or, `high`, the high end of
+    /// the highest. None where no free range holds them, and nothing moves.
+    pub(crate) fn take(&mut self, octets: u64, high: bool) -> Option<u64> {
+        let need = Self::grains(octets);
+        let (start, len) = if high { self.free.iter().rev().find(|(_, len)| **len >= need) } else { self.free.iter().find(|(_, len)| **len >= need) }.map(|(s, l)| (*s, *l))?;
+        self.free.remove(&start);
+        if len > need {
+            self.free.insert(if high { start } else { start + need }, len - need);
+        }
+        Some(if high { start + len - need } else { start })
+    }
+
+    /// Return the range [`take`](Self::take) gave at `start` for `octets`; it joins the free ranges it touches.
+    pub(crate) fn give(&mut self, start: u64, octets: u64) {
+        let need = Self::grains(octets);
+        let (mut at, mut len) = (start, need);
+        if let Some((&before, &before_len)) = self.free.range(..start).next_back() {
+            debug_assert!(before + before_len <= start, "a range returned twice");
+            if before + before_len == start {
+                self.free.remove(&before);
+                (at, len) = (before, len + before_len);
+            }
+        }
+        if let Some(after_len) = self.free.remove(&(start + need)) {
+            len += after_len;
+        }
+        debug_assert!(self.free.range(at..at + len).next().is_none(), "a range returned over a free one");
+        self.free.insert(at, len);
+    }
+
+    /// The free octets and the longest free range.
+    pub(crate) fn room(&self) -> (u64, u64) {
+        (self.free.values().sum(), self.free.values().copied().max().unwrap_or(0))
+    }
+}
+
+/// The card's block: one allocation, the octet of its first whole grain, and its free ranges from there.
+pub(crate) struct Block<'c> {
+    pub(crate) octets: CardBuffer<'c, u8>,
+    pub(crate) base: u64,
+    pub(crate) ranges: Ranges,
+}
+
 /// Host arrays packed into one buffer for one transfer, each at a 16-octet boundary (a transfer of its own
 /// costs tens of microseconds and drains the stream; a batch's fourteen were a tenth of its host time).
 #[derive(Default)]
@@ -497,9 +586,14 @@ impl Packed {
 }
 
 /// A buffer taken from the card's pool; it returns there when dropped. It stands for a `CardBuffer`
-/// (dereferences to it) whose length is its class, at least what was asked.
+/// (dereferences to it) whose length is at least what was asked: the length asked in whole memset words where it is a range of
+/// the block, its class where the driver gave it.
 pub(crate) struct Pooled<'c, T: Poolable> {
-    pub(crate) buf: Option<(usize, CardBuffer<'c, T>)>,
+    /// Its elements and its buffer, held where no drop runs: a range of the block is a span the block owns the octets of
+    /// ([`Card::span`]), and a buffer of the driver's is taken out again when it returns to its list.
+    pub(crate) buf: Option<(usize, core::mem::ManuallyDrop<CardBuffer<'c, T>>)>,
+    /// The start of its range, where it is a range of the block.
+    pub(crate) range: Option<u64>,
     pub(crate) pools: std::rc::Rc<std::cell::RefCell<Pools<'c>>>,
     /// [measurement; G143] The line of the take that holds it (the live set by take site, a reading).
     pub(crate) line: u32,
@@ -517,13 +611,22 @@ impl<T: Poolable> Drop for Pooled<'_, T> {
         if let Some((cap, buf)) = self.buf.take() {
             let octets = (cap * core::mem::size_of::<T>()) as u64;
             let mut pools = self.pools.borrow_mut();
-            pools.live = pools.live.saturating_sub(octets);
-            pools.retained += octets;
+            // (a range holds whole grains, and its span is never dropped: the octets are the block's)
+            let held = if self.range.is_some() { Ranges::grains(octets) } else { octets };
+            pools.live = pools.live.saturating_sub(held);
             if let Some(v) = pools.live_by_line.get_mut(&self.line) {
-                *v = v.saturating_sub(octets);
+                *v = v.saturating_sub(held);
             }
-            T::list(&mut pools).push((cap, buf));
-
+            match self.range {
+                Some(start) => {
+                    pools.in_block = pools.in_block.saturating_sub(held);
+                    pools.block.as_mut().expect("a range outlives no block: each holds the pools its block stands in").ranges.give(start, octets);
+                }
+                None => {
+                    pools.retained += octets;
+                    T::list(&mut pools).push((cap, core::mem::ManuallyDrop::into_inner(buf)));
+                }
+            }
         }
     }
 }
@@ -662,6 +765,59 @@ impl<'c> Resident<'c> {
         let cap = size_class(len.max(1));
         let size = core::mem::size_of::<T>();
         let mut pools = self.pools.borrow_mut();
+        // [realization; November 30] The block first (`Pools`' note): the length asked in whole memset words, as a range. The first request
+        // that is a visible share of the budget opens the block.
+        let fit = len.max(1).div_ceil(4) * 4;
+        let need = (fit * size) as u64;
+        if pools.block.is_none() && !pools.block_refused && need.saturating_mul(BLOCK_SMALL) >= self.budget {
+            self.open_block(&mut pools);
+        }
+        let mut refused = None;
+        let ranged = match pools.block.as_mut() {
+            Some(block) => match block.ranges.take(need, need.saturating_mul(BLOCK_SMALL) < block.ranges.size()) {
+                Some(start) => match self.card.span::<T>(&block.octets, block.base + start, fit) {
+                    Ok(span) => Some((start, span)),
+                    Err(error) => {
+                        block.ranges.give(start, need);
+                        return Err(error);
+                    }
+                },
+                None => {
+                    refused = Some(block.ranges.room());
+                    None
+                }
+            },
+            None => None,
+        };
+        if let Some((start, span)) = ranged {
+            let held = Ranges::grains(need);
+            (pools.live, pools.in_block) = (pools.live + held, pools.in_block + held);
+            *pools.live_by_line.entry(line).or_insert(0) += held;
+            if let Some(profile) = &self.profile {
+                let mut p = profile.borrow_mut();
+                p.pool.entry((line, (cap * size) as u64)).or_insert([0; 5])[0] += 1;
+                if pools.live > p.pool_peak.0 {
+                    p.peak_phase = self.last_mark.get();
+                    p.peak_by_line = pools.live_by_line.iter().filter(|(_, v)| **v > 0).map(|(l, v)| (*l, *v)).collect();
+                }
+                p.pool_peak = (p.pool_peak.0.max(pools.live), self.budget);
+                let slot = p.phase_peak.entry(self.last_mark.get()).or_insert(0);
+                *slot = (*slot).max(pools.live);
+                (p.block[1], p.block[2]) = (p.block[1] + 1, p.block[2].max(pools.in_block));
+            }
+            return Ok(Pooled { buf: Some((fit, span)), range: Some(start), pools: self.pools.clone(), line });
+        }
+        if let (Some((free, longest)), Some(profile)) = (refused, &self.profile) {
+            let mut p = profile.borrow_mut();
+            // (the block's refusals: their count and octets, and the free octets and the longest free range at the one that left the most free)
+            (p.block[3], p.block[4]) = (p.block[3] + 1, p.block[4] + need);
+            if free >= p.block[5] {
+                (p.block[5], p.block[6]) = (free, longest);
+            }
+        }
+        // What the block did not hold is the kept buffers' and the driver's, whose budget is what the block left of the batch's.
+        let budget = self.budget.saturating_sub(pools.block.as_ref().map_or(0, |b| b.ranges.size()));
+        let outside = |pools: &Pools<'c>| pools.live - pools.in_block + pools.retained;
         // [agent-inferred, November 5] A kept buffer of the class or the next ones up to twice it serves the request (the
         // least such), and the budget is kept by freeing the largest kept buffers one at a time, not every kept buffer at
         // once: the profile read 33,780 allocations taking 12.2 s of a 94 s training read, a batch's buffers of varied
@@ -691,7 +847,7 @@ impl<'c> Resident<'c> {
             }
             None => {
                 let octets = (cap * size) as u64;
-                let longer = if wide && pools.live + pools.retained + octets > self.budget {
+                let longer = if wide && outside(&pools) + octets > budget {
                     let list = T::list(&mut pools);
                     list.iter().enumerate().filter(|(_, (c, _))| *c >= cap).min_by_key(|(_, (c, _))| *c).map(|(i, _)| i).map(|i| list.swap_remove(i))
                 } else {
@@ -707,11 +863,11 @@ impl<'c> Resident<'c> {
                         missed = true;
                         if let Some(profile) = &self.profile {
                             let mut p = profile.borrow_mut();
-                            let over = (pools.live + pools.retained + octets).saturating_sub(self.budget);
+                            let over = (outside(&pools) + octets).saturating_sub(budget);
                             let slot = p.pool_pressure.entry((line, octets)).or_insert([0; 4]);
                             (slot[0], slot[1], slot[2], slot[3]) = (slot[0] + 1, slot[1] + u128::from(pools.live), slot[2] + u128::from(pools.retained), slot[3] + u128::from(over));
                         }
-                        while pools.live + pools.retained + octets > self.budget && pools.retained > 0 {
+                        while outside(&pools) + octets > budget && pools.retained > 0 {
                             let before = pools.retained;
                             let class = pools.free_largest();
                             if let Some(profile) = &self.profile {
@@ -743,7 +899,27 @@ impl<'c> Resident<'c> {
             let slot = p.phase_peak.entry(self.last_mark.get()).or_insert(0);
             *slot = (*slot).max(pools.live);
         }
-        Ok(Pooled { buf: Some(entry), pools: self.pools.clone(), line })
+        Ok(Pooled { buf: Some((entry.0, core::mem::ManuallyDrop::new(entry.1))), range: None, pools: self.pools.clone(), line })
+    }
+
+    /// Open the card's block ([`Pools`]' note): every kept buffer released, then one allocation of the batch's budget and half the
+    /// margin, less what the driver's live buffers hold. Half the margin, because the margin stood for what a batch's counted stores
+    /// leave out and for the classes' excess, and a range has no class (`agent-inferred`; the profile's `FIELD_PROFILE_BLOCK` reads
+    /// the block's peak and what it refused). Where the driver refuses the block, the kept buffers serve as before.
+    fn open_block(&self, pools: &mut Pools<'c>) {
+        while pools.free_largest() > 0 {}
+        let size = (self.budget + MARGIN / 2).saturating_sub(pools.live) / BLOCK_GRAIN * BLOCK_GRAIN;
+        match self.card.alloc::<u8>(size as usize) {
+            Ok(octets) if size > BLOCK_GRAIN => {
+                let base = (BLOCK_GRAIN - octets.device_ptr() % BLOCK_GRAIN) % BLOCK_GRAIN;
+                let ranges = Ranges::new(size - base);
+                if let Some(profile) = &self.profile {
+                    profile.borrow_mut().block[0] = ranges.size();
+                }
+                pools.block = Some(Block { octets, base, ranges });
+            }
+            _ => pools.block_refused = true,
+        }
     }
 
     /// [`take`](Self::take) with every element zero.

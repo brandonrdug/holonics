@@ -8,11 +8,11 @@ keeps its capitals where the tool's table holds it. The [reading routes](README.
 for finding a record by its date or by a word of its title, and it reaches the entries that GitHub's listing of the
 directory leaves out (the listing stops at 1,000).
 
-1,778 records from July 2026 to November 2026. 425 receipts directories: 225 beside the records and 200 under [`receipts/`](receipts/). Receipt files that stand alone: 3.
+1,779 records from July 2026 to November 2026. 426 receipts directories: 225 beside the records and 201 under [`receipts/`](receipts/). Receipt files that stand alone: 3.
 
 | Month | Records | Receipts directories |
 |---|---|---|
-| [November 2026](#november-2026) | 177 | 141 |
+| [November 2026](#november-2026) | 178 | 142 |
 | [October 2026](#october-2026) | 282 | 205 |
 | [September 2026](#september-2026) | 577 | 79 |
 | [August 2026](#august-2026) | 450 | 0 |
@@ -20,6 +20,7 @@ directory leaves out (the listing stops at 1,000).
 
 ## November 2026
 
+- 2026-11-30 [A batchs buffers are sized by that batch so nothing kept fits the next the cards buffers become ranges of one block and the engines gate reads a reference of fewer places](2026-11-30_A_BATCHS_BUFFERS_ARE_SIZED_BY_THAT_BATCH_SO_NOTHING_KEPT_FITS_THE_NEXT_THE_CARDS_BUFFERS_BECOME_RANGES_OF_ONE_BLOCK_AND_THE_ENGINES_GATE_READS_A_REFERENCE_OF_FEWER_PLACES.md)
 - 2026-11-30 [A section of the deposit is one move on an entrys place and its carried step its cross ratio says turn or creep one grip fits the rate arms eight reads and the rate rests where the swing turns without work](2026-11-30_A_SECTION_OF_THE_DEPOSIT_IS_ONE_MOVE_ON_AN_ENTRYS_PLACE_AND_ITS_CARRIED_STEP_ITS_CROSS_RATIO_SAYS_TURN_OR_CREEP_ONE_GRIP_FITS_THE_RATE_ARMS_EIGHT_READS_AND_THE_RATE_RESTS_WHERE_THE_SWING_TURNS_WITHOUT_WORK.md)
 - 2026-11-30 [The banks reading is one vector an epoch so it gains at the verbs places and pays at the subjects word edges one strength keeps the asking places share and a place sets its own weight from its density](2026-11-30_THE_BANKS_READING_IS_ONE_VECTOR_AN_EPOCH_SO_IT_GAINS_AT_THE_VERBS_PLACES_AND_PAYS_AT_THE_SUBJECTS_WORD_EDGES_ONE_STRENGTH_KEEPS_THE_ASKING_PLACES_SHARE_AND_A_PLACE_SETS_ITS_OWN_WEIGHT_FROM_ITS_DENSITY.md)
 - 2026-11-29 [Agreement is the carry one reset on a held bit her leading place is a smeared phase and a steps budget is its chains](2026-11-29_AGREEMENT_IS_THE_CARRY_ONE_RESET_ON_A_HELD_BIT_HER_LEADING_PLACE_IS_A_SMEARED_PHASE_AND_A_STEPS_BUDGET_IS_ITS_CHAINS.md)

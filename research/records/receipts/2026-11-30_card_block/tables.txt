@@ -1,0 +1,62 @@
+# python3 -I pool_profile.py PROFILE_LOG 20, on the lead's profiled run of 20 sections of the store line (November 29 22:02 UTC,
+# from the arm W142b's state at 2,000 sections; card open: free 15,902,441,472 of 16,769,024,000 octets, batch budget 13,628,932,096)
+sections 20
+takes 108995 (5450 a section): a kept buffer of the class 103022, a longer kept buffer 2096, allocated 3877 (193.8 a section)
+frees 3014 (150.7 a section); allocated 257.8 GiB (12.89 a section), freed 245.1 GiB (12.26 a section)
+allocations at a take that passed the budget 1722, at one that did not 2155
+by size: served from kept, allocated, kept buffers freed
+  under 1 MiB         66240   1454    997
+  1 to 16 MiB         30094    751    494
+  16 to 64 MiB         6571    540    433
+  64 to 256 MiB        1860    848    815
+  256 MiB and over      353    284    275
+by the take's line, the twelve that allocate most: allocations, of them under the budget, GiB allocated, mean GiB kept at the take
+  line   295   574   257   29.06   3.40
+  line   176   558   204   50.87   5.02
+  line   177   325   325    0.17   6.21
+  line   773   263   199    0.04   7.49
+  line   208   199    31   65.04   7.85
+  line   202   124    14   53.34   8.33
+  line   223    93    28    5.45   5.81
+  line   381    93    24    0.00   2.71
+  line   219    90    25    4.75   5.81
+  line   221    83    34    4.79   5.68
+  line   220    79    34    4.50   5.46
+  line   380    69    32    0.35   2.85
+reads=0 read_ms=0 returns=40 return_ms=38849 pairs=2519684014 batches=127 peak_store=10902652368 landmarks=0 landmark_ms=0 elapsed_ms=46388
+live=14804526112 budget=13628932096
+kernels_ms=18320 copies=8680 copies_ms=451 allocations=99460 allocations_ms=4230 elapsed_ms=46395
+
+# the profile's own lines: the live set's largest value by phase, and by take line at its peak (octets)
+PEAK phase=face_launch live=14804526112
+PHASE_PEAK phase=batch_base live=12892505312
+PHASE_PEAK phase=batch_setup live=12518647456
+PHASE_PEAK phase=batch_takes live=13168812832
+PHASE_PEAK phase=face_launch live=14804526112
+PHASE_PEAK phase=mark_first_read live=7905575232
+PHASE_PEAK phase=material_upload live=54984768
+PHASE_PEAK phase=opening_back live=12497520032
+PHASE_PEAK phase=opening_forward live=1506222480
+PHASE_PEAK phase=outside_the_card live=8978464
+PHASE_PEAK phase=stage_lists live=1505632656
+PHASE_PEAK phase=stage_pack_upload live=1710294176
+PHASE_PEAK phase=status_wait live=12604008288
+PHASE_PEAK phase=tick_exposure_wait live=12520167840
+PHASE_PEAK phase=tick_launch_post live=12689606944
+PEAK_LINE line=176 octets=6663045184   contact.rs, the batch's i64 stores
+PEAK_LINE line=208 octets=2088763392   contact.rs, e (u64, heads by pairs)
+PEAK_LINE line=295 octets=1346109472   adjoint.rs, the return's i64 stores
+PEAK_LINE line=1781 octets=704643072   resident.rs, the pair and crowd words (u32)
+PEAK_LINE line=221 octets=402653216    contact.rs, the carry's i32 planes (219 to 223)
+PEAK_LINE line=220 octets=402653216
+PEAK_LINE line=219 octets=402653216
+PEAK_LINE line=223 octets=402653184
+PEAK_LINE line=202 octets=275775488    contact.rs, sb (i64, heads by pairs)
+PEAK_LINE line=440 octets=268435456    moment.rs, the clock's skins (i128)
+PEAK_LINE line=302 octets=201326624
+PEAK_LINE line=320 octets=120061952
+
+# the engine's gate on the build gated November 30 00:45 to 01:14 UTC (its MEASURE lines and its log's stamps)
+parity   505.5 s   (3 sections, the host's side at 10 threads, peak resident 12,679,468 KiB)
+repro     22.1 s   (24 sections on the card)
+read    1197.2 s   (read-cavity, 11 slices of 20,000 places; the first four slices 140.6, 114.4, 117.6 and 119.3 s)

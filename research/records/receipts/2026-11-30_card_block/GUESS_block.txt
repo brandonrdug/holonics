@@ -1,0 +1,27 @@
+GUESS_P1, fixed 2026-11-30T01:20Z, before any run of the card with its block (crates/engine-cuda/src/hnn/resident.rs, `Block`).
+
+Premise read first (tables.txt, the lead's profile of 20 sections): 5,450 takes a section, 193.8 of them allocated and 150.7 kept
+buffers freed, 12.89 GiB allocated a section over 6.35 batches; the live set's peak 14,804,526,112 octets at the classes' lengths
+(phase face_launch) over a budget of 13,628,932,096; the takes' phase 170 ms of a section of 1,340 ms (the record of November 29),
+and the driver's own time 211 ms a section under the profile (allocations_ms 4,230 over 20 sections).
+
+Derived:
+  the block: the budget and half the margin, 13,628,932,096 + 536,870,912 = 14,165,803,008 octets, less the driver's live buffers
+  at its opening (a few MiB: the first request over a 1,024th of the budget opens it, the material's upload at 55 MB).
+  the peak at the lengths asked: a class is a multiple of an eighth of the power of two above its length, so its excess is even
+  over one step, a sixteenth of that power on average, a twelfth of a length drawn evenly within its octave. 14.80 / 1.083 =
+  13.67 GB.
+  the placement: the lifetimes nest (a run's stage lists, 1.5 GB, under a batch's stores, 11 GB, under a tick's scratch, 2.3 GB at
+  the face's launch), so the low end is laid and returned in order, and the small buffers stand at the high end.
+
+Guess:
+  (a) FIELD_PROFILE_BLOCK peak: 13.67 GB; 0.65 on 13.3 to 14.0.
+  (b) refused: under 10 a section (0.6), where 193.8 are allocated a section now. A refusal's kind is read from its own line:
+      free_at_refusal under the request is capacity; longest_at_refusal under it with free over it is placement.
+  (c) the section's time in one hold against the build before it: 0.15 to 0.25 s less (0.6). Under 0.08 s is a miss.
+Not derived: what the host lost at each free's drain of the stream (150.7 a section). It lies inside the phases' times and was
+never read alone, so (c) may be exceeded.
+
+Rule: the block stays where gate 3 reads EQUAL and (c) reads 0.08 s or more. Refusals of capacity: the block takes the margin's
+other half. Refusals of placement over 10 a section: the placement is the next loop's subject (the peak's take lines name what
+stands in the way).
