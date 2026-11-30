@@ -1,0 +1,130 @@
+# A tension is the news a reader can still absorb, read at the face the law is compared at: each kind of a world holds its own on its own clock, and a dose rests where its share equals the tension it leaves
+
+November 30, 2026 (written 05:51 UTC). The run-time thread, from the trainer's own code and the lead's logs of the arm AB9w, read as
+text. Refs #404, #405, #410. Grade: §2 `measured` (the lead's logs: one state's last sections and 22 states' terrain lines); §3 a
+guess at the law with its weights, its order core `formal-checked` (`HolonicsResearch/HNN/TensionDose`); §4 built, its host tests
+passing, run on no card; §5 fixes two guesses before their reads.
+Receipts: [the guesses](receipts/2026-11-30_tension_at_answers/README.md).
+
+Computational object: the helical pair interaction. Touches faces and placement (the face a tension is read at, the places a
+world's law fixes) and the tube (a section's sites shared among streams); the helix, the pair, the cell holonomy and the tower
+thread stay attached.
+
+## 1. What she wrote
+
+This build has trained no state. The writes it rests on are the terrain panel's at the state it is armed from (AB9w, section 400;
+[the record of the chain's law](2026-11-30_A_CHAINS_LAW_REACHES_THE_COUNT_OF_UNITS_ITS_REGIONS_POSE_THE_TERRAIN_PANEL_SET_A_HELD_RECORD_FOURTH_WHERE_THE_LINE_TRAINS_TWO_A_REGION_HER_WRITER_IS_FAITHFUL_AND_A_REGIONS_COUNT_OF_RECORDS_IS_DRAWN.md) §1): of 96 held records, 89 written whole with one record before the held one and 91 with
+none, five kinds 16 of 16 and products 9 and 11. Her strands at that state read a seen sum's answer whole in 0.961 of its records,
+a seen difference's in 0.971, a seen product's in 0.990 and a seen close's, copy's and reversal's in 0.999
+([the worlds' tables](receipts/2026-11-30_worlds_one_tension/tables.txt) §8).
+
+## 2. What the terrain's share stood on
+
+The share of a section's sites the terrain takes is its tension against the passage's, `T_w / (T_w + T_p)`
+(`PassTerrain`, November 21), and the pass was to stay on a world while her misses on its answers stood above her misses on the
+passage and leave as they were absorbed. Read at its owner, the tension is `Receipt::opening`: the opening lift's face, summed
+over every compared place of the terrain's regions. Two things kept it from falling.
+
+- **The face.** In the arm with one tension a world (ABd, section 400) the sentence world's tension, read at its answers alone,
+  is 1.40 bits a place, where the comparison's own face codes those answers at 0.04. The opening's face does not hold a law that
+  lives in the later ticks and the level.
+- **The places.** Read by two streams, an arithmetic region compares its expressions' places with its answers'. At the
+  comparison's face its regions code at 0.78 bits a place, 99.8% of it the operands' draws (1.17 bits a place at the expressions,
+  0.005 at the answers), which no reader absorbs. (The sentence world's regions have compared their answers alone since November 29.)
+
+So from the evening of November 21 to November 29 the terrain's tension stood at 1.32 to 1.45 bits a place against the passage's
+3.07 to 4.06 (22 states), and the terrain held a quarter to three tenths of every section's sites whatever its answers cost: 12,556
+to 13,432 of 41,490 over the arm's last three sections, on records whose answers code at 0.005 and 0.04 bits a place.
+
+One more reading belongs here. The kinds turn alike inside the terrain's share, one region in ten each, whatever each misses: the
+sums that miss one record in 26 and the copies that miss one in a thousand are met at one rate.
+
+## 3. The law
+
+**A tension is the news a reader can still absorb, read at the face the law is compared at** (weight 0.8). On the objects: a
+tension is a store's state (its charge the world's news at the receiver's own face, its leak the deposit that absorbs it), and a
+reading of it at another face, or over places whose news is a draw, charges it with what no deposit removes, so it never leaks.
+
+Three statements follow, each with what it rests on.
+
+1. **The places are the ones the world's law fixes** (0.9). An answer and its line feed are fixed by the expression before them;
+   an operand is a draw. Only the world can name them, so the terrain names each region's answers among its compared places and
+   the receipt gives each compared place's code (`Receipt::final_places`).
+2. **A kind is the unit a world's law is taken in, so a kind holds its own tension** (0.75). A world's tension is the mean of its
+   kinds', so the terrain's share stands by the law it had; inside the share a kind takes `T_k / Σ_j T_j` of its world's sites
+   (`kinds_sum`, `kind_mean`). The kinds are met on their own clocks, as the passage's slices have been since November 25
+   (`passage::clock_step`): the next region is of the kind whose clock stands furthest behind, and a region steps its kind's clock
+   by its sites over the kind's share. A kind read cheaply is met slowly and never left.
+3. **A dose rests where its share equals the tension it leaves** (0.7). A world's tension is itself a function of the dose: cut
+   to `r` of its weight, what a stream pays at an entry it holds a share `λ` of grows by `1 / (1 − λ (1 − r))²`
+   (`HNN/LeverDose.paid_of_cut`). The share `s = T(s) / (T(s) + T_p)` therefore has at most one rest where `T` does not rise
+   with the dose (`rest_unique`); a dose above it falls back and one under it climbs (`above_rest`, `below_rest`); and the share
+   read at the present dose is the rest's floor (`rest_between`). At this state the floor is about one hundredth of a section
+   (ten kinds' mean near 0.02 bits a place against the passage's own code near 1.7); the rest is about 2% at a hold of 0.1 and
+   about 11% at 0.9. The hold is not read.
+
+What the law does not see: a kind whose records repeat. A product is one of 1,000 expressions, her seen products read whole at
+0.990 and her held ones at 0.480, and a tension read on the records a kind trains is cheap for both. A kind's tension is its news
+only where its records do not repeat (the product's form of [the chain's law](2026-11-30_A_CHAINS_LAW_REACHES_THE_COUNT_OF_UNITS_ITS_REGIONS_POSE_THE_TERRAIN_PANEL_SET_A_HELD_RECORD_FOURTH_WHERE_THE_LINE_TRAINS_TWO_A_REGION_HER_WRITER_IS_FAITHFUL_AND_A_REGIONS_COUNT_OF_RECORDS_IS_DRAWN.md) §6).
+
+What the lever leaves standing: [the worlds' record](2026-11-30_THE_TERRAINS_WORLDS_TURN_INSIDE_ONE_BUDGET_SET_BY_ONE_TENSION_SO_A_SECOND_WORLD_CUT_THE_FIRSTS_DOSE_TO_A_THIRD_AND_WHAT_A_LAW_PAYS_AT_A_SHARED_ENTRY_GROWS_AS_THE_SQUARE_OF_THE_HOLD_IT_LOST.md) read the arithmetic world's dose cut to 0.366 of itself by a
+second world inside one budget. This law cuts a dose that buys nothing and lets a kind that slips raise its own share; whether the
+answers hold at the rest is the arm's reading, not this record's.
+
+## 4. The build
+
+- **The receipt** (`holonics_engine::realization::Receipt::final_places`): each compared place's code at the comparison's face,
+  beside the lead's code by region (`finals`, #1258), which is now its sum by span (`face::place_codes`, `face::region_codes`).
+  A reading: no state bit and no printed line changes.
+- **The terrain line** (`PassTerrain::{kinds, answers}`, `TerrainKinds`): `kinds T₀ … clock C₀ … owed O` after `worlds`, and the
+  word `answers` after it, refused without `kinds`. A kind's weight is its tension over its stream's count of kinds (the worlds
+  where the terrain holds one tension a world, every kind as one stream otherwise), one where it reads none.
+- **A section's terrain** (`athena::store::terrain_section`): under `kinds` the share and the sites carried from the section
+  before are filled by the kind furthest behind; the sites left under the region that did not fit are carried (`owed`), so a
+  share under one region is met when its carries reach one. Without the word every bit stands.
+- **The reading** (`athena::store::train`, `kind_codes`): each kind's tension from its regions of the section, at its answers'
+  places under `answers` and over its compared places at the opening's face without; a world's tension the mean of its kinds';
+  under `answers` the passage's is the comparison's own code at its compared places. `STORE_TERRAIN` gains `kinds=` and
+  `owed=` only where the terrain holds them.
+- **The tool**: `athena host complete-language set-terrain-kinds STATE SHA OUT [answers]` founds each kind at its world's tension
+  as it stands, every clock at zero.
+- **Tests** (host): the line's round trip and refusals, the weights, the means and the clocks' shares (engine); 200 sections of a
+  terrain whose one kind holds a hundred times the others' tension, with and without a tension a world: every kind met, a kind's
+  sites at its weight's share, no site of the share lost, each world's records at its own keys, and a region's answers spelled
+  back through its compared places (athena); a kind's code on a planted receipt.
+
+## 5. Two guesses, fixed before their reads
+
+- **GUESS_T6** (the dose): the arm `set-terrain-kinds … answers` beside its control from AB9w 400. The share reads under 3% from
+  its second section (0.85) and climbs toward its rest, under 8% (0.7); sums and differences hold more tension than closes, copies
+  and reversals, and the sentence kinds more than the arithmetic (0.75); the panels at none and one record before stay within 6
+  of the control's at section 200 (0.55); the passage holds a quarter more compared places a section (0.7) and a section's time
+  rises 3% to 20% (0.6). The line takes the words where the held text codes at or under the control's and the panels hold.
+- **GUESS_T7** (a move on symbols it never moved): Brandon's lens of November 30 05:33 UTC, that a pattern is a reusable grip and
+  nothing is special about the symbols, stated on the objects as: a move sits in the relation between places and the symbols in the rows
+  (0.75; the tree's `encoding.relabelling-exposes`). `tools/terrain_panel.py transfer` poses copies and reversals on lowercase
+  letters and on the three opening brackets. Reversals on letters hold half their items or more with no record before (0.55);
+  copies hold at least as many (0.7); brackets hold fewer than letters (0.7); the items that miss are digits, the place's habit
+  (0.75). Where the address carries and the symbol does not, the construction is a world whose moves are drawn over several sets
+  of symbols, read by whether a set never trained then carries.
+
+## 6. Not checked
+
+- Any state under these words: the build's bits with the words absent are the line's by construction of the code path and by the
+  host tests, and the card's reproduction is the lead's.
+- The opening's code at the arithmetic world's answers alone; the passage's own code at its compared places (1.7 bits a place is
+  my split of a section's code, not a read).
+- The hold of the entries the answers stand on, which places the rest between 2% and 11%.
+- A kind read at no code at all is met at the least weight and is never left, but its reading does not move until it is met; how
+  long a slip of such a kind goes unread was not sized.
+- The terrain's world acts (`world terrain`): where a section turns a terrain region into an act, the trainer's older split of the
+  receipt at the terrain's count of regions includes that region's place (read from the code, not run); the kinds' reading counts
+  the regions the section reads. AB9w's state holds no such world.
+
+## 7. Owners
+
+`holonics_engine::realization::Receipt::final_places`; `holonics_engine::face::{place_codes, region_codes}`;
+`holonics_engine::learner::{PassTerrain::kinds, PassTerrain::answers, TerrainKinds}`;
+`athena::store::{terrain_section, kind_codes, set_terrain_kinds}`; `tools/terrain_panel.py` (`transfer`, `ITEMS`),
+`tools/test_terrain_panel.py`; `lean/HolonicsResearch/HNN/TensionDose.lean`; atlas `receipt.terrain-held-by-its-tension`,
+`receipt.dose-rests-where-share-equals-tension`.

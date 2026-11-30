@@ -807,17 +807,119 @@ pub struct PassTerrain {
     /// reversals wrote an earlier record's item at the same place of its record. A chain's law reaches the count of units its regions
     /// pose; a count drawn over octaves leaves the nearest record as the one address every region shares.
     pub drawn: bool,
+    /// [definition; the run-time thread's law of November 30 05:27 UTC; `agent-inferred`, a guess at the law fixed before its arm] **One
+    /// tension a kind** ([`TerrainKinds`]): where set, each of the terrain's kinds holds its own tension, read in the last section that
+    /// met it, and its own clock; a world's tension (`tension_world`, and `worlds`' where the terrain holds one a world) is the mean of
+    /// its kinds', so the terrain's share of a section stands by the law it had, and inside that share the next region is of the kind
+    /// whose clock stands furthest behind, a kind's clock stepping by its places over its share of its worlds' tension as a slice's does
+    /// ([`crate::passage::clock_step`], [`StorePass::slice_clock`]). The sites a section's share leaves under the region that did not fit
+    /// are carried to the next (`owed`), so a share under one region is met when its carries reach one. Written
+    /// `kinds T₀ … T_(K−1) clock C₀ … C_(K−1) owed O` after `worlds`, only where set. Why: one tension a world gave every kind of a world
+    /// the same regions whatever it missed (at AB9w's section 400 her strands read a seen sum's answer whole in 0.961 of its records
+    /// and a seen copy's in 0.999, each kind met in one region of ten), and a kind is the unit a world's law is taken in. What the
+    /// tension does not see: a kind whose records repeat (the products' 1,000 expressions) reads cheap on the records it trains and
+    /// says nothing of its held ones; a kind's tension is its news only where its records do not repeat.
+    pub kinds: Option<TerrainKinds>,
+    /// [definition; the run-time thread's law of November 30 05:27 UTC; `agent-inferred`] **The tensions read where the law is compared**:
+    /// where set (beside `kinds`), a kind's tension is the comparison's own code at the places its world's law fixes (its answers and
+    /// their line feeds, [`crate::realization::Receipt::final_places`]) and the passage's the comparison's own code at its compared places
+    /// ([`crate::realization::Receipt::finals`]), in place of the opening's code over every compared place. Written as the word `answers`
+    /// after `kinds`, only where set, and refused without `kinds`: read there a learned world's share falls under a region, and without
+    /// the kinds' clocks and their carry a region that does not fit is never met again. Why: the opening's face does not hold a law that
+    /// lives in the later ticks (in ABd's section 400 it coded the sentence world's answers at 1.40 bits a place where the comparison's
+    /// face coded them at 0.04), and under two streams an arithmetic region's code is 99.8% its operands' draws, which no reader absorbs:
+    /// from November 21 to 29 the terrain's tension stood at 1.32 to 1.45 bits a place and it held 25 to 31% of every section's sites
+    /// whatever its answers cost. A tension is the news a reader can still absorb, read at the face the law is compared at.
+    pub answers: bool,
+}
+
+/// [definition; [`PassTerrain::kinds`]] Each kind's tension (millionths of a bit a place) and clock, the arithmetic world's kinds first,
+/// and the sites carried from the section before.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TerrainKinds {
+    pub tensions: Vec<u64>,
+    pub clocks: Vec<u128>,
+    pub owed: u64,
+}
+
+impl TerrainKinds {
+    /// Each kind's weight in the terrain's share and their sum: its tension (one where it reads none, so a kind is never left) over its
+    /// stream's count of kinds, on the streams' common multiple, `streams` the count of kinds of each stream in order (the worlds where
+    /// the terrain holds one tension a world, every kind as one stream otherwise). `None` where the counts do not sum to the kinds'.
+    pub fn weights(&self, streams: &[usize]) -> Option<(Vec<u128>, u128)> {
+        if streams.contains(&0) || streams.iter().sum::<usize>() != self.tensions.len() {
+            return None;
+        }
+        let gcd = |mut a: usize, mut b: usize| {
+            while b != 0 {
+                (a, b) = (b, a % b);
+            }
+            a
+        };
+        let common = streams.iter().fold(1usize, |l, &k| l / gcd(l, k) * k);
+        let quota = streams.iter().flat_map(|&k| std::iter::repeat_n((common / k) as u128, k));
+        let weights: Vec<u128> = quota.zip(&self.tensions).map(|(q, &t)| q * u128::from(t.max(1))).collect();
+        let sum = weights.iter().sum();
+        Some((weights, sum))
+    }
+
+    /// The kind whose clock stands furthest behind, the first of those that stand together.
+    pub fn next(&self) -> usize {
+        (0..self.clocks.len()).min_by_key(|&k| self.clocks[k]).unwrap_or(0)
+    }
+
+    /// A region of `places` sites of kind `k` moves its clock by `places` over its share of the weights ([`crate::passage::clock_step`]).
+    pub fn step(&mut self, k: usize, places: u64, weights: &(Vec<u128>, u128)) {
+        self.clocks[k] += crate::passage::clock_step(places, 1, weights.0[k], weights.1);
+    }
+
+    /// Each stream's tension: the mean of its kinds', floored.
+    pub fn means(&self, streams: &[usize]) -> Vec<u64> {
+        let mut at = 0usize;
+        streams
+            .iter()
+            .map(|&k| {
+                let sum: u128 = self.tensions[at..at + k].iter().map(|&t| u128::from(t)).sum();
+                at += k;
+                u64::try_from(sum / k.max(1) as u128).unwrap_or(u64::MAX)
+            })
+            .collect()
+    }
 }
 
 impl PassTerrain {
     pub fn to_line(&self) -> String {
-        format!("terrain {} {} {} {}{}{}", self.records, self.met, self.tension_world, self.tension_passage, if self.suffix { " suffix" } else if self.strand { " strand" } else { "" }, if self.sentences { if self.plain { " sentences plain" } else { " sentences" } } else { "" }) + &self.worlds.map_or(String::new(), |(t, m)| format!(" worlds {t} {m}")) + if self.drawn { " drawn" } else { "" }
+        format!("terrain {} {} {} {}{}{}", self.records, self.met, self.tension_world, self.tension_passage, if self.suffix { " suffix" } else if self.strand { " strand" } else { "" }, if self.sentences { if self.plain { " sentences plain" } else { " sentences" } } else { "" }) + &self.worlds.map_or(String::new(), |(t, m)| format!(" worlds {t} {m}"))
+            + &self.kinds.as_ref().map_or(String::new(), |k| {
+                let join = |v: Vec<String>| v.join(" ");
+                format!(" kinds {} clock {} owed {}", join(k.tensions.iter().map(u64::to_string).collect()), join(k.clocks.iter().map(u128::to_string).collect()), k.owed)
+            })
+            + if self.answers { " answers" } else { "" }
+            + if self.drawn { " drawn" } else { "" }
     }
 
     pub fn from_line(line: &str) -> Result<Self> {
         let (line, drawn) = match line.strip_suffix(" drawn") {
             Some(l) => (l, true),
             None => (line, false),
+        };
+        let (line, answers) = match line.strip_suffix(" answers") {
+            Some(l) => (l, true),
+            None => (line, false),
+        };
+        let (line, kinds) = match line.rsplit_once(" kinds ") {
+            Some((l, k)) => {
+                let bad = TowerError::Refused("a terrain's kinds that are not `kinds T₀ … clock C₀ … owed O`, a tension and a clock a kind");
+                let (tensions, rest) = k.split_once(" clock ").ok_or_else(|| bad.clone())?;
+                let (clocks, owed) = rest.split_once(" owed ").ok_or_else(|| bad.clone())?;
+                let tensions: Vec<u64> = tensions.split(' ').map(|x| x.parse::<u64>().map_err(|_| bad.clone())).collect::<Result<_>>()?;
+                let clocks: Vec<u128> = clocks.split(' ').map(|x| x.parse::<u128>().map_err(|_| bad.clone())).collect::<Result<_>>()?;
+                if tensions.len() != clocks.len() {
+                    return Err(bad);
+                }
+                (l, Some(TerrainKinds { tensions, clocks, owed: owed.parse::<u64>().map_err(|_| bad.clone())? }))
+            }
+            None => (line, None),
         };
         let (line, worlds) = match line.rsplit_once(" worlds ") {
             Some((l, w)) => {
@@ -838,9 +940,12 @@ impl PassTerrain {
         let w: Vec<&str> = line.split(' ').collect();
         let n = |w: &str| w.parse::<u64>().map_err(|_| TowerError::Refused("a terrain's count that is not a count"));
         if !(w.len() == 5 || (w.len() == 6 && (w[5] == "suffix" || w[5] == "strand"))) || w[0] != "terrain" {
-            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [drawn]`");
+            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds T₀ … clock C₀ … owed O [answers]] [drawn]`");
         }
-        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn };
+        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers };
+        if t.answers && t.kinds.is_none() {
+            return refuse("a terrain read at its answers with no tension a kind");
+        }
         if t.worlds.is_some() && !t.sentences {
             return refuse("a terrain's worlds with no sentence world");
         }
@@ -1366,7 +1471,8 @@ impl Learner {
         }
         let spans = spans_of(regions);
         let code_before = code_of(&faces_old, &spans);
-        let finals = crate::face::region_codes(&faces_old.pairs, &spans);
+        let final_places = crate::face::place_codes(&faces_old.pairs);
+        let finals = crate::face::region_codes(&final_places, &spans);
         if faces_old.pairs.is_empty() && !faces_old.ported {
             return refuse("a section with no unresolved site");
         }
@@ -1407,7 +1513,7 @@ impl Learner {
         mark(13);
         if !moved {
             self.relax(&rates);
-            return Ok(Receipt { sites, code_before, code_after: None, halvings: 0, deposited: false, next, predicted, change: None, transfer, external, predicted_parts, opening, finals });
+            return Ok(Receipt { sites, code_before, code_after: None, halvings: 0, deposited: false, next, predicted, change: None, transfer, external, predicted_parts, opening, finals, final_places });
         }
         self.field = candidate;
         self.relax(&rates);
@@ -1417,7 +1523,7 @@ impl Learner {
             self.last = Some(HeldStep { step, halvings: 0 });
         }
         mark(14);
-        Ok(Receipt { sites, code_before, code_after: None, halvings: 0, deposited: true, next, predicted, change: None, transfer, external, predicted_parts, opening, finals })
+        Ok(Receipt { sites, code_before, code_after: None, halvings: 0, deposited: true, next, predicted, change: None, transfer, external, predicted_parts, opening, finals, final_places })
     }
 
     /// [definition; the lead, November 17] **The leak's relaxation** ([`Learner::leak`]): every material entry whose rate is under

@@ -38,5 +38,22 @@ with tempfile.TemporaryDirectory() as d:
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         tp.score([('planted', d)])
-    check('the planted read scores 32 of 96, sums and copies whole', out.getvalue().strip() == 'SCORE planted whole=32/96 sum=16 difference=0 product=0 close=0 copy=16 reverse=0')
+    lines = out.getvalue().strip().split('\n')
+    check('the planted read scores 32 of 96, sums and copies whole', lines[0] == 'SCORE planted whole=32/96 sum=16 difference=0 product=0 close=0 copy=16 reverse=0')
+    items = {k: tuple(map(int, v.split('/'))) for k, v in (x.split('=') for x in lines[1].split(' ')[2:])}
+    check('its items: a whole write holds every item, a write one symbol off all but its last', lines[1].startswith('ITEMS planted ') and items['sum'] == (16, 16) and items['copy'][0] == items['copy'][1] and items['reverse'][0] == items['reverse'][1] - 16 and items['product'] == (0, 16))
+# the move on other symbols: 16 rows a kind and set, the same rows at every count before, digit records before, the set's symbols alone
+moves = {b: tp.transfer(b) for b in (0, 1, 3)}
+kinds = [f'{k}-{n}' for n in tp.SETS for k in ('copy', 'reverse')]
+for b, rows in moves.items():
+    check(f'transfer, {b} before: 64 rows, 16 a kind and set', len(rows) == 64 and all(sum(r.split('\t')[0].split(':')[1] == k for r in rows) == 16 for k in kinds))
+    check(f'transfer, {b} before: the rows are those with none before', [r.split('\t')[1].split('\\n')[-1] for r in rows] == [r.split('\t')[1] for r in moves[0]] and [r.split('\t')[2] for r in rows] == [r.split('\t')[2] for r in moves[0]])
+    check(f'transfer, {b} before: {b} unheld digit records of the kind', all(len(c := r.split('\t')[1].split('\\n')[:-1]) == b and all(x.startswith(r.split('\t')[0].split(':')[1].split('-')[0] + ' ') and x.split(' ')[1].isdigit() and not tp.held(x.split(' = ')[0]) for x in c) for r in rows))
+shown = tp.transfer(1, True)
+check('transfer with its own symbols shown: the same rows, one record before on the row\'s set', [r.split('\t')[1].split('\\n')[-1] for r in shown] == [r.split('\t')[1] for r in moves[0]] and all(len(c := r.split('\t')[1].split('\\n')[:-1]) == 1 and set(c[0].split(' = ')[1].split(' ')) <= set(tp.SETS[r.split('\t')[0].split(':')[1].split('-')[1]]) for r in shown))
+for r in moves[0]:
+    label, prompt, ref = r.split('\t')
+    kind, name = label.split(':')[1].split('-')
+    d = prompt[len(kind) + 1:-3].split(' ')
+    check(f'{label}: its items are its set\'s and its answer the move', 2 <= len(d) <= 7 and set(d) <= set(tp.SETS[name]) and ref.split(' ') == (d if kind == 'copy' else d[::-1]))
 print(f'terrain_panel controls: {passed} passed')

@@ -361,14 +361,20 @@ pub fn weighed_code(pairs: &[(u128, u128)], spans: &[(usize, u64, u64)]) -> i64 
     sum
 }
 
+/// [measurement; November 30] **The comparison's own code by place** ([`crate::realization::Receipt::final_places`]): each compared pair's
+/// code on `2^(−20)` bits ([`face_code`]), in the pairs' order (a region's compared places in place order, the regions in theirs).
+pub fn place_codes(pairs: &[(u128, u128)]) -> Vec<i64> {
+    pairs.par_iter().map(|&(mm, t)| face_code(mm, t)).collect()
+}
+
 /// [measurement; November 30] **The comparison's own code by region** ([`crate::realization::Receipt::finals`]): each span's code over its
-/// compared pairs on `2^(−20)` bits and the count of its pairs, unweighed, in the spans' order; the coupled code stands apart.
-pub fn region_codes(pairs: &[(u128, u128)], spans: &[(usize, u64, u64)]) -> Vec<(i64, usize)> {
+/// compared places ([`place_codes`]) and their count, unweighed, in the spans' order; the coupled code stands apart.
+pub fn region_codes(places: &[i64], spans: &[(usize, u64, u64)]) -> Vec<(i64, usize)> {
     let mut at = 0usize;
     spans
         .iter()
         .map(|&(count, _, _)| {
-            let code: i64 = pairs[at..at + count].par_iter().map(|&(mm, t)| face_code(mm, t)).sum();
+            let code: i64 = places[at..at + count].iter().sum();
             at += count;
             (code, count)
         })
@@ -427,7 +433,9 @@ mod region_code_tests {
     fn the_codes_by_region_sum_to_the_sections_code() {
         let pairs: Vec<(u128, u128)> = vec![(1, 2), (1, 4), (3, 4), (1, 8), (5, 8)];
         let spans = vec![(2usize, 1u64, 1u64), (3, 1, 1)];
-        let by = region_codes(&pairs, &spans);
+        let places = place_codes(&pairs);
+        assert_eq!(places, pairs.iter().map(|&(m, t)| face_code(m, t)).collect::<Vec<_>>(), "a place's code is its pair's");
+        let by = region_codes(&places, &spans);
         assert_eq!(by.iter().map(|&(_, n)| n).collect::<Vec<_>>(), vec![2, 3]);
         assert_eq!(by.iter().map(|&(c, _)| c).sum::<i64>(), weighed_code(&pairs, &spans));
         assert_eq!(by[0].0, face_code(1, 2) + face_code(1, 4));

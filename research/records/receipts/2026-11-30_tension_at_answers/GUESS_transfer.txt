@@ -9,7 +9,7 @@ ITEMS the items of a write that stand as the reference's item at the same place)
 Hashes of the rows: none before 2a487dc5, one digit record before 47ecce4c, one record before on the row's own
 symbols 2c5165bc.
 
-The statement under test (weight 0.75, sent at 05:36 UTC): a move sits in the relation between places and the
+The statement under test (weight 0.75, stated in the thread before this guess was fixed): a move sits in the relation between places and the
 symbols only in the rows, so a move founded on one set of symbols carries to a set it never moved.
 
 (a) 0.55. At none before, the reversals on letters hold half or more of their items (ITEMS reverse-letters at 0.5

@@ -4551,7 +4551,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     let text = learner.to_text();
     assert_eq!(text, format!("{plain}{}\n", pass.to_line()), "the pass line follows every other line");
     // [the lead, November 21] A terrain's line follows the pass line only where set, reads back as itself, and its share is its tension's.
-    let held = StorePass { terrain: Some(PassTerrain { records: 4, met: 99, tension_world: 3_000_000, tension_passage: 1_000_000, suffix: false, strand: false, sentences: false, plain: false, worlds: None, drawn: false }), ..pass.clone() };
+    let held = StorePass { terrain: Some(PassTerrain { records: 4, met: 99, tension_world: 3_000_000, tension_passage: 1_000_000, suffix: false, strand: false, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false }), ..pass.clone() };
     learner.pass = Some(held.clone());
     let with_terrain = learner.to_text();
     assert_eq!(with_terrain, format!("{plain}{}\nterrain 4 99 3000000 1000000\n", pass.to_line()));
@@ -4603,6 +4603,39 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     assert_ne!(counts[..64], (0..64).map(|m| drawn.region_records(0x5eee, m)).collect::<Vec<_>>()[..], "another seed draws other counts");
     let kinds: Vec<u64> = (0..6_000).map(|m| drawn.region_kind(0x5eed, m, 6)).collect();
     assert!((0..6).all(|k| kinds.iter().filter(|&&x| x == k).count().abs_diff(1_000) < 150));
+    // [the run-time thread, November 30] One tension a kind: its words stand after `worlds` and before `drawn`, a tension and a clock a
+    // kind, and `answers` only beside them.
+    let by_kind = PassTerrain { kinds: Some(TerrainKinds { tensions: vec![5, 0, 1_000_000], clocks: vec![7, 1 << 70, 0], owed: 12 }), ..strand.clone() };
+    assert_eq!(by_kind.to_line(), format!("terrain 4 99 3000000 1000000 strand kinds 5 0 1000000 clock 7 {} 0 owed 12", 1u128 << 70));
+    assert_eq!(PassTerrain::from_line(&by_kind.to_line()).unwrap(), by_kind);
+    let at_answers = PassTerrain { answers: true, drawn: true, records: 8, ..PassTerrain { kinds: Some(TerrainKinds { tensions: vec![1; 10], clocks: vec![0; 10], owed: 0 }), ..two.clone() } };
+    assert!(at_answers.to_line().ends_with(" worlds 1000000 7 kinds 1 1 1 1 1 1 1 1 1 1 clock 0 0 0 0 0 0 0 0 0 0 owed 0 answers drawn"), "{}", at_answers.to_line());
+    assert_eq!(PassTerrain::from_line(&at_answers.to_line()).unwrap(), at_answers);
+    for bad in ["terrain 4 99 1 2 strand answers", "terrain 4 99 1 2 strand kinds 1 2 clock 0 owed 0", "terrain 4 99 1 2 strand kinds 1 2 clock 0 0", "terrain 4 99 1 2 strand kinds clock owed 0", "terrain 4 99 1 2 strand answers kinds 1 clock 0 owed 0"] {
+        assert!(PassTerrain::from_line(bad).is_err(), "{bad}");
+    }
+    // A kind's weight is its tension over its stream's count of kinds on the streams' common multiple (6 and 4 kinds: 2 and 3 a unit),
+    // one where it reads none; a stream's tension is its kinds' mean; the streams' counts are the kinds'.
+    let ten = TerrainKinds { tensions: vec![600, 0, 0, 0, 0, 0, 40, 40, 40, 40], clocks: vec![0; 10], owed: 0 };
+    assert_eq!(ten.weights(&[6, 4]).unwrap(), (vec![1200, 2, 2, 2, 2, 2, 120, 120, 120, 120], 1690));
+    assert_eq!(ten.weights(&[10]).unwrap().0[..2], [600, 1]);
+    assert_eq!((ten.means(&[6, 4]), ten.means(&[10])), (vec![100, 40], vec![76]));
+    assert!(ten.weights(&[6, 3]).is_none() && ten.weights(&[10, 0]).is_none());
+    // The next region is of the kind whose clock stands furthest behind, and a kind's sites over many regions stand at its weight's
+    // share: of 100,000 regions of 36 sites, each kind's count within the count of kinds of its share (every kind is met once at the
+    // open, where the clocks stand together, and at its rate from there), and no kind left unmet.
+    let mut clocked = ten.clone();
+    let weights = clocked.weights(&[6, 4]).unwrap();
+    let mut regions = [0u64; 10];
+    for _ in 0..100_000 {
+        let k = clocked.next();
+        clocked.step(k, 36, &weights);
+        regions[k] += 1;
+    }
+    for (k, &n) in regions.iter().enumerate() {
+        let share = 100_000 * weights.0[k] / weights.1;
+        assert!(n >= 1 && u128::from(n).abs_diff(share) <= 10, "kind {k}: {n} regions against a share of {share}");
+    }
     learner.pass = Some(pass.clone());
     let back = Learner::from_text(&text).unwrap();
     assert_eq!((back.pass.as_ref(), back.to_text()), (Some(&pass), text.clone()));
