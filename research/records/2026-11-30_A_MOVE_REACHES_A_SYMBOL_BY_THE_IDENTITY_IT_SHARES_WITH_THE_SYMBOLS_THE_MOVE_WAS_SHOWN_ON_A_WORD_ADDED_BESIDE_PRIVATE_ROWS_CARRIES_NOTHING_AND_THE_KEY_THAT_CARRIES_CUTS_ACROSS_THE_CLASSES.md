@@ -1173,7 +1173,7 @@ from the writers; any arm on the line's mix; her text at any of these states.
 
 ### 15.8 The gate fitted on her code, the heard head as a second face, and the two faces weighed by their own record (added 13:07 UTC)
 
-Four host rulers on the saved reads, about 40 minutes of host time and no card
+Five host rulers on the saved reads, about 40 minutes of host time and no card
 ([`heard/heard_second_face.txt`](receipts/2026-11-30_symbol_word/heard/heard_second_face.txt)). They answer §15.7's first
 item and the lead's four operands for the gate (the heard row's concentration, the place's news, the face's loudness with
 the circles' charges, and her face's agreement with the row). The loudness is no operand here: this field's face reads no
@@ -1274,6 +1274,13 @@ sections on the cross world alone had taken her passage to 2.94, it returns 0.06
 
 A panel's records before the one she writes do not charge the weight for an unseen letter: the cross world holds lowercase
 out of every move, so the records before a copy on letters are copies on shown sets, where her face holds.
+
+**Two states' faces joined** (`faces_joined.py`). The control's face and the located word's face (arm DC0 at 400
+sections, §11.5), each trained by its own comparison from one founding, joined at the same places by the same weights: an
+unseen letter stands at 0.404 and 0.574 under each alone and at 0.534 joined at a leak of 1/16 (0.579 with the control's
+heard face as a third); a sum's answer stands at 0.971 and 0.144 alone and 0.809 joined, a copy on capitals at 0.998 and
+0.922 alone and 0.975 joined. Inside one record a budget weighed by record stands between its faces and does not pass the
+better one.
 
 **What stands.** (i) The gate of a path that is the identity by its form is not placed by a deposit: what she is shown
 gives it no covector at the symbols she is not shown. (ii) The lock's share on an unseen source, 0.77 to 0.80, is the
