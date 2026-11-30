@@ -39,6 +39,9 @@ pub struct Constitution {
     /// [definition; the lead, November 30] **The symbol's word at first order** ([`crate::field::symbol_word`]): the encoding tables'
     /// shared rows on coprime rings, laid last in the material after the level; none where the tables hold free rows alone.
     pub word: Option<crate::field::symbol_word::SymbolWord>,
+    /// [definition; the lead, November 30] **The heard rows in the lift** ([`crate::field::heard`]): the tick and head whose rows carry
+    /// their sources' encodings into an open place's lift under a gate, its entries laid last in the material after the word.
+    pub heard: Option<crate::field::heard::HeardRows>,
     /// [measurement; agent-inferred, November 6] Where set, every silent place runs its own per-blank rate past the last arrival
     /// too (the clock before §16.47's one-rate stretch), a declared comparison; not part of the state.
     pub per_blank_clock: bool,
@@ -338,6 +341,10 @@ impl Constitution {
                 out.push_str(&format!("key {}\n", k.iter().map(usize::to_string).collect::<Vec<_>>().join(" ")));
             }
         }
+        // [the lead, November 30] The heard rows last ([`Constitution::heard`]).
+        if let Some(h) = &self.heard {
+            out.push_str(&h.to_text());
+        }
         out
     }
 
@@ -449,6 +456,17 @@ impl Constitution {
                 None => None,
             };
             field.word = Some(crate::field::symbol_word::SymbolWord { periods, rows, pure, tables, key });
+        }
+        // [the lead, November 30] The heard rows after the word, where the field holds them ([`Constitution::heard`]).
+        if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("heard ")) {
+            lines.next();
+            let w: Vec<usize> = head.split(' ').skip(1).map(|x| x.parse::<usize>().map_err(|_| TowerError::Refused("heard rows whose tick and head are not counts"))).collect::<Result<_>>()?;
+            let [tick, h] = w[..] else { return refuse("heard rows that are not a tick and a head") };
+            let gate = read_numbers::<i32>(lines.next())?;
+            if tick >= field.declaration.ticks || h >= field.declaration.heads || gate.len() != crate::field::heard::HeardRows::len(field.declaration.width) {
+                return refuse("heard rows outside the ticks or heads, or a gate that is not the lift's width and one");
+            }
+            field.heard = Some(crate::field::heard::HeardRows { tick, head: h, gate });
         }
         Ok(field)
     }

@@ -962,13 +962,20 @@ fn uncharted(ht: &[i64], v: &[i64], width: usize, out: &mut [i64]) -> Result<()>
 impl Constitution {
     /// The material's length: the field's, and with a level the level's field's and the glue's.
     pub fn material_len(&self) -> usize {
-        self.theta.len() + self.scale.as_ref().map_or(0, |s| s.coarse.theta.len() + s.glue.len()) + self.word.as_ref().map_or(0, |w| w.rows.len())
+        self.theta.len() + self.scale.as_ref().map_or(0, |s| s.coarse.theta.len() + s.glue.len()) + self.word.as_ref().map_or(0, |w| w.rows.len()) + self.heard.as_ref().map_or(0, |h| h.gate.len())
+    }
+
+    /// [definition; the lead, November 30] The heard rows' gate's first entry in the material (`a`, then `b` after the lift's width), where
+    /// the field holds them ([`Constitution::heard`]).
+    pub fn heard_at(&self) -> Option<usize> {
+        self.heard.as_ref().map(|h| self.material_len() - h.gate.len())
     }
 
     /// [definition; the lead, November 30] The symbol's word's first entry in the material and its tables' starts, where the field holds
     /// one ([`Constitution::word`]).
     pub fn word_at(&self) -> Option<(usize, Vec<crate::field::symbol_word::Table>)> {
-        self.word.as_ref().map(|w| (self.material_len() - w.rows.len(), self.word_tables(w.tables).unwrap_or_default()))
+        let after = self.heard.as_ref().map_or(0, |h| h.gate.len());
+        self.word.as_ref().map(|w| (self.material_len() - after - w.rows.len(), self.word_tables(w.tables).unwrap_or_default()))
     }
 
     /// [definition; the lead, November 30] The class tables a word ties, each `(start, width, rows)` in the material, with each table's grain
@@ -1030,6 +1037,7 @@ impl Constitution {
                 out.extend(off.families(p, d1, a, at));
             }
         }
+        // [the lead, November 30] The heard rows' gate after the word: `a` on the material's grain, `b` on the faces' (pushed below, last).
         // [the lead, November 30] The word's three tables, each on the encodings' grain.
         if let (Some(w), Some((base, _))) = (&self.word, self.word_at()) {
             let per: usize = w.periods.iter().sum();
@@ -1038,6 +1046,10 @@ impl Constitution {
                 out.push((at, per * width, grain));
                 at += per * width;
             }
+        }
+        if let Some(at) = self.heard_at() {
+            let dw = self.declaration.width;
+            out.extend([(at, dw, MATERIAL_BITS), (at + dw, 1, FACE_BITS)]);
         }
         out
     }
@@ -1092,6 +1104,10 @@ impl Constitution {
         if let Some(w) = &self.word {
             out.extend(self.word_tables_read(w.tables).unwrap_or_default().into_iter().map(|t| t.2));
         }
+        // the gate's slope reads the lift's width of terms, its bias one
+        if self.heard.is_some() {
+            out.extend([self.declaration.width as u64, 1]);
+        }
         out
     }
 
@@ -1120,7 +1136,8 @@ impl Constitution {
             None => (&[], &[]),
         };
         let word: &[i32] = self.word.as_ref().map_or(&[], |w| &w.rows[..]);
-        self.theta.iter().chain(coarse.iter()).chain(glue.iter()).chain(word.iter())
+        let heard: &[i32] = self.heard.as_ref().map_or(&[], |h| &h.gate[..]);
+        self.theta.iter().chain(coarse.iter()).chain(glue.iter()).chain(word.iter()).chain(heard.iter())
     }
 
     /// The material entry `i` of [`Constitution::material_len`], mutable.
@@ -1130,7 +1147,8 @@ impl Constitution {
             None => (&mut [], &mut []),
         };
         let word: &mut [i32] = self.word.as_mut().map_or(&mut [], |w| &mut w.rows[..]);
-        self.theta.iter_mut().chain(coarse.iter_mut()).chain(glue.iter_mut()).chain(word.iter_mut())
+        let heard: &mut [i32] = self.heard.as_mut().map_or(&mut [], |h| &mut h.gate[..]);
+        self.theta.iter_mut().chain(coarse.iter_mut()).chain(glue.iter_mut()).chain(word.iter_mut()).chain(heard.iter_mut())
     }
 
     /// [definition; theory, November 13, the design record §4.4 and §4.9] **The news of every place** of a region, on the code's grain: at

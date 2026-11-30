@@ -2002,6 +2002,33 @@ pub fn set_bank_gate_rate(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [definition; the lead, November 30] `found-heard STATE STATE_SHA OUT TICK HEAD RATE`: **the state whose open places hear their sources'
+/// encodings in the lift** (`Learner::with_heard`): the gate `a`, `b` laid last at zero, so every face reads as before, at `RATE` bits where
+/// the state carries its entries' own rates; every other line kept, read back. The term's forward and returns are the pass's.
+pub fn found_heard(args: &[String]) -> Result<()> {
+    if args.len() != 7 {
+        return Err("found-heard STATE STATE_SHA OUT TICK HEAD RATE".into());
+    }
+    let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
+    let end = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
+    if end.to_text().as_bytes() != text.as_slice() {
+        return Err("a state that does not read and write back byte for byte".into());
+    }
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err("a founded state's path that exists".into());
+    }
+    let (tick, head, rate): (usize, usize, u32) = (args[4].parse()?, args[5].parse()?, args[6].parse()?);
+    let founded = end.with_heard(tick, head, rate).map_err(|e| e.to_string())?;
+    let written = founded.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    std::fs::write(out, &written)?;
+    println!("FOUND_HEARD tick={tick} head={head} at={:?} entries={} own_rates={} lattice={}", founded.field.heard_at(), founded.field.material_len(), founded.own_rates.is_some(), founded.lattice.is_some());
+    Ok(())
+}
+
 /// [measurement; the lead, November 30, the run-time thread's arm DC0 of 09:10 UTC] `hold-bank-read STATE STATE_SHA OUT`: **the state whose
 /// unit bank's readout stands at zero and at rest**: `R` (the block `read..ask_w` of the level's glue) set to zero with its remainders and
 /// carried grains, and its entries' own rates at the held rate (`HELD_RATE`; their moments kept, inert at that rate), so the bank's

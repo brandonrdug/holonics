@@ -8453,3 +8453,25 @@ fn the_symbol_word_moves_a_row_by_its_rings_terms_and_reads_as_before_at_zero() 
     let back = Learner::from_text(&keyed.to_text()).unwrap();
     assert_eq!(back.field, keyed.field);
 }
+
+/// [definition; the lead, November 30] **The heard rows' gate founded at zero**: every face is the field's, the state's text reads back,
+/// the gate's two families stand last (after a word, where one stands), and a tick or head outside the declaration is refused.
+#[test]
+fn the_heard_rows_gate_is_founded_at_zero_and_reads_back() {
+    let field = shaped(1);
+    let learner = Learner::new(field.clone(), 6);
+    let d = &field.declaration;
+    assert!(learner.with_heard(d.ticks, 0, 6).is_err() && learner.with_heard(0, d.heads, 6).is_err());
+    let worded = learner.with_symbol_word(&[2, 3], 6, false, false, 3, None).unwrap().0;
+    let heard = worded.with_heard(1, 0, 6).unwrap();
+    assert_eq!(heard.field.material_len(), worded.field.material_len() + d.width + 1);
+    assert_eq!(heard.field.heard_at(), Some(worded.field.material_len()));
+    assert_eq!(heard.field.word_at().map(|w| w.0), worded.field.word_at().map(|w| w.0), "the word stands where it stood");
+    let fams = heard.field.families_all();
+    assert_eq!(fams[fams.len() - 2..], [(worded.field.material_len(), d.width, MATERIAL_BITS), (worded.field.material_len() + d.width, 1, FACE_BITS)]);
+    assert_eq!(heard.field.fan_ins().len(), fams.len());
+    assert_eq!(heard.field.faces(&region()).unwrap(), field.faces(&region()).unwrap(), "founded at zero, every face the field's");
+    let back = Learner::from_text(&heard.to_text()).unwrap();
+    assert_eq!(back.field, heard.field);
+    assert!(heard.with_heard(1, 0, 6).is_err(), "a field that holds heard rows");
+}
