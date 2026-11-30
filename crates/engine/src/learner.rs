@@ -616,6 +616,9 @@ pub struct Learner {
     /// place under its whole words' standing spread (the rms of a save's end less the mean of the states since the save before), read from
     /// the machine at a save and carried in this line, never a tolerance handed in by number ([`Lattice`]). Carried in the learner's text as
     /// two trailing lines (`lattice`, `lattice_rest`) after the moments' carried lines, and only where present.
+    /// [definition; the run-time thread, November 30] Where the lattice holds a window ([`LatticeWindow`]) the states its spread is read
+    /// over are counted here and the lattice is re-founded when the count closes ([`Learner::lattice_tick`]), a third trailing line
+    /// (`lattice_window`); without one the trainer re-founds at its saves.
     pub lattice: Option<Lattice>,
     /// [measurement; §16.41] The step the last section stood at, the operand of the next section's
     /// [`Receipt::transfer`]; a reading's operand, not carried in the learner's text, cleared by every growth, and not
@@ -990,10 +993,36 @@ impl StorePass {
 /// A family of spread `σ` reads its entries on the power of two one place under `σ`'s own ([`Lattice::places`]): the static rent of a place
 /// is `R (u/σ)² / 12` (the record's §3) and a store that jitters by `σ ≥ u` is read without bias (its frozen error, §6, under `10^(−9)` of a
 /// grain), so one place under is under a 48th of the store's own heat; a family that did not move is read whole.
+/// [definition; the run-time thread, November 30] **The window is the lattice's own** ([`LatticeWindow`]): where set, the states the
+/// spread is read against are counted in the learner's state, the lattice is re-founded when that count closes
+/// ([`Learner::lattice_tick`]), and a save is a write. Where it is not set the trainer re-founds at its saves, as built on November 22.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Lattice {
     pub spread: Vec<u64>,
     pub rest: Vec<i32>,
+    pub window: Option<LatticeWindow>,
+}
+
+/// [definition; the run-time thread, November 30] **The lattice's window**: `every`, the count of sections a spread is read over, and the
+/// whole words' sum over the states met since the lattice was last re-founded (fewer than `every`). Carried in the learner's text as one
+/// trailing line after the lattice's two, `lattice_window EVERY STATES` and then one sum an entry where a state has joined.
+/// Reason: the spread is a save's end less the mean of the states since the save before, and for a store that walks that difference
+/// grows as the root of the window (`Σ_(j<N) (j/N)² = (N − 1)(2N − 1)/(6N)` steps' variances, Lean `HNN/LatticeWindow`), so the count
+/// of sections between two saves set every family's unit: the line's laps, saved every 1,000 sections, read their first family at 9
+/// places, and arms from the same states read it at 11 saved every 100 and at 10 saved every 200, and two runs of the same state and
+/// sections that differed in their saves alone trained apart from the first section after a save (the lead's logs of November 30).
+/// A save is plumbing and changes no bit; a window is law and is carried here.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LatticeWindow {
+    pub every: u64,
+    pub mean: MaterialMean,
+}
+
+impl LatticeWindow {
+    /// The window of `every` sections opened over a material of `entries`: no state joined.
+    pub fn open(every: u64, entries: usize) -> Self {
+        Self { every, mean: MaterialMean::new(entries) }
+    }
 }
 
 /// [definition; the lead, November 22] **Each family's standing spread**: the root mean square of `end − mean` over its entries, each
@@ -1013,6 +1042,13 @@ pub fn family_spreads(families: &[(usize, usize, u32)], end: &[i64], mean: &[i64
 }
 
 impl Lattice {
+    /// The lattice of a grown learner: `spread` a family and `rest` an entry of the grown field, and this lattice's window opened again
+    /// over the grown material (a growth changes what the sums are over, so the count begins at the growth).
+    pub fn grown(&self, spread: Vec<u64>, rest: Vec<i32>) -> Self {
+        let window = self.window.as_ref().map(|w| LatticeWindow::open(w.every, rest.len()));
+        Self { spread, rest, window }
+    }
+
     /// Each family's places below the point, one place under its spread's own power of two (`MATERIAL_BITS − ⌊log₂ σ⌋ + 1`, `σ` on
     /// `2^(−MATERIAL_BITS)`), and `None` for a family with no spread, read whole.
     pub fn places(&self) -> Vec<Option<u32>> {
@@ -1088,7 +1124,7 @@ impl Learner {
         }
         let mut out = self.clone();
         let families = out.field.families_all();
-        let mut lattice = Lattice { spread: family_spreads(&families, &self.whole_material(), &mean.whole_material()), rest: vec![0; len] };
+        let mut lattice = Lattice { spread: family_spreads(&families, &self.whole_material(), &mean.whole_material()), rest: vec![0; len], window: None };
         lattice.settle(&families, &mut out.field.material_mut(), len)?;
         out.lattice = Some(lattice);
         out.last = None;
@@ -1131,6 +1167,42 @@ impl Learner {
         }
         self.last = None;
         Ok(moved.len())
+    }
+
+    /// [definition; the run-time thread, November 30] **The learner whose lattice holds its own window** ([`LatticeWindow`]): `Some(every)`
+    /// opens a window of `every` sections with no state joined, `None` takes the window off (the trainer then re-founds at its saves);
+    /// every other line is kept. Refused without a lattice and for a window of no section.
+    pub fn with_lattice_window(&self, every: Option<u64>) -> Result<Self> {
+        let mut out = self.clone();
+        let len = out.field.material_len();
+        let Some(lattice) = out.lattice.as_mut() else { return refuse("a lattice's window on a learner with no lattice") };
+        if every == Some(0) {
+            return refuse("a lattice's window of no section");
+        }
+        lattice.window = every.map(|e| LatticeWindow::open(e, len));
+        Ok(out)
+    }
+
+    /// [definition; the run-time thread, November 30] **A section's tick of the lattice's window**, taken once after each section's
+    /// deposit: the whole words join the window's sum, and where the window then holds its `every` states the lattice is re-founded
+    /// from their mean ([`Learner::refound_lattice`]) and the window opens again. Returns the families re-founded where the window
+    /// closed, and `None` otherwise and where no window is set. The clock is the state's: a run cut at any section and taken up from
+    /// its saved text goes on to the same bits, and from a state whose window is open at zero a window of `K` sections gives the
+    /// bits the trainer's saves every `K` sections gave.
+    pub fn lattice_tick(&mut self) -> Result<Option<usize>> {
+        if self.lattice.as_ref().is_none_or(|l| l.window.is_none()) {
+            return Ok(None);
+        }
+        let whole = self.whole_material();
+        let len = self.field.material_len();
+        let Some(window) = self.lattice.as_mut().and_then(|l| l.window.as_mut()) else { return Ok(None) };
+        window.mean.join(len, whole.into_iter())?;
+        if (window.mean.states() as u64) < window.every {
+            return Ok(None);
+        }
+        let values = window.mean.values()?;
+        *window = LatticeWindow::open(window.every, len);
+        Ok(Some(self.refound_lattice(&values)?))
     }
 
     /// [measurement; the lead, November 21, the precision pass's G-W4] The deposit's two moments, one entry each for the material: a reading.
@@ -1361,6 +1433,13 @@ impl Learner {
             let carried = self.carried.as_ref().map_or(String::new(), |(cf, cs)| format!("carried_first {}\ncarried_second {}\n", cf.iter().map(i32::to_string).collect::<Vec<_>>().join(" "), cs.iter().map(i32::to_string).collect::<Vec<_>>().join(" ")));
             // [the lead, November 21, E5 of #1088] The lattice, two trailing lines after the moments' carried lines, only where set.
             let lattice = self.lattice.as_ref().map_or(String::new(), |l| format!("lattice {}\nlattice_rest {}\n", l.spread.iter().map(u64::to_string).collect::<Vec<_>>().join(" "), l.rest.iter().map(i32::to_string).collect::<Vec<_>>().join(" ")));
+            // [the run-time thread, November 30] The lattice's window, one trailing line after the lattice's two, only where set: its count
+            // of sections, the states joined, and one sum an entry where a state has joined.
+            let window = self.lattice.as_ref().and_then(|l| l.window.as_ref()).map_or(String::new(), |w| {
+                let sums = if w.mean.states() == 0 { String::new() } else { format!(" {}", w.mean.sum.iter().map(i64::to_string).collect::<Vec<_>>().join(" ")) };
+                format!("lattice_window {} {}{sums}\n", w.every, w.mean.states())
+            });
+            let lattice = format!("{lattice}{window}");
             format!("hnn-field-learner-v3 {} {} {} {held}\n{}{}\n{}\n{step}{parts}{own}{leak}{remainder}{carried}{lattice}{pass}", self.rate_bits, self.drawn, self.laps, self.field.to_text(), join(&self.first), join(&self.second))
         }
     }
@@ -1543,15 +1622,32 @@ impl Learner {
                 if spread.len() != families.len() || rest.len() != field.material_len() {
                     return refuse("a learner's lattice that is not one spread a family and one rest an entry");
                 }
-                let lattice = Lattice { spread, rest };
+                let mut lattice = Lattice { spread, rest, window: None };
                 let drops = lattice.drops(&families, field.material_len());
                 if lattice.rest.iter().zip(&drops).any(|(&r, &q)| if q == 0 { r != 0 } else { i128::from(r).abs() > 1i128 << (q - 1) }) {
                     return refuse("a lattice's rest outside half its lattice's unit");
+                }
+                // [the run-time thread, November 30] The lattice's window, one trailing line after the lattice's two, only where set: its
+                // count of sections, the states joined (fewer than the count), and one sum an entry where a state has joined.
+                if lines.peek().is_some_and(|l| l.starts_with("lattice_window ")) {
+                    let words = read_numbers::<i64>(lines.next().and_then(|l| l.strip_prefix("lattice_window ")))?;
+                    let (Some(&every), Some(&states)) = (words.first(), words.get(1)) else { return refuse("a lattice's window without its count and its states") };
+                    let sums = &words[2..];
+                    let fits = if states == 0 { sums.is_empty() } else { sums.len() == field.material_len() };
+                    if every < 1 || states < 0 || states >= every || !fits {
+                        return refuse("a lattice's window that is not a count of sections, fewer states than it and one sum an entry");
+                    }
+                    let sum = if states == 0 { vec![0; field.material_len()] } else { sums.to_vec() };
+                    lattice.window = Some(LatticeWindow { every: every as u64, mean: MaterialMean { sum, states } });
                 }
                 Some(lattice)
             }
             _ => None,
         };
+        // A window's line stands once, after its lattice's two: anywhere else it would be passed over, and its law with it.
+        if lines.peek().is_some_and(|l| l.starts_with("lattice_window ")) {
+            return refuse("a lattice's window with no lattice before it, or a second window");
+        }
         // [definition; theory, November 12] The pass's place over a store, the text's last line where present ([`StorePass`]).
         let pass = match lines.peek() {
             Some(l) if l.starts_with("pass ") => Some(StorePass::from_line(lines.next().unwrap_or(""))?),

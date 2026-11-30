@@ -32,3 +32,15 @@ SCORE of (a), 2026-11-30T02:20Z (tables.txt; a cloud container's host, one threa
     inside the strands' time, which ran from 0.9 to 2.7 s between repeats.
     With the covector held as rows: the strands' banks 548 to 857 ms, the sum 3.2 to 4.0 ms, and the same bits.
 (b) is the lead's read: one timing hold on a banked state, the control and this build.
+
+SCORE of (b), 2026-11-30T04:28Z (the lead's hold and profile of 03:40 to 03:50 UTC; its lines are in the lead's receipts of that hour).
+(b) NOT PARTED BY THE HOLD, and by subtraction 0.13 s, under the guessed 0.15 to 0.25. One hold on a banked state read the build
+    before both changes at 1,582, 1,659, 1,650 and 1,625 ms a section and the build with both at 1,268, 1,264, 1,262 and 1,281:
+    0.36 s a section together. The card block alone read 0.23 s on a state without the bank (1.26 to 1.03 s), which leaves 0.13 s
+    for the rows; no build held the rows without the block, so the two are not parted by a hold. Over the guess's floor of 0.08 s,
+    so the change stays. The engine's gate read EQUAL in 10.8 minutes, and a reproduction of 4 sections from a banked state read
+    8 equal lines.
+    What the guess did not hold: the bank's host time after the change. The lead's profile of 20 sections on the banked state
+    (median 1,335 ms a section) puts 3,593 ms in one phase, the join on the host (host 3,191, card 401): 0.18 s a section, most
+    of what the bank still costs. That phase fetches her faces whole (110 MB a section), runs the strands' forward and uploads
+    the rows.

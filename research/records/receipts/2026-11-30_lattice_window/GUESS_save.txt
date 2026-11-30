@@ -1,0 +1,41 @@
+GUESS_L1, fixed 2026-11-30T03:28Z, after the code and the lead's two arm logs were read and before the lead's p203 ran.
+
+Premise read first (the lead's logs; tables.txt §1): two runs of one state over the same 400 sections on one build, ABe saved
+every 100 sections and ABq every 200, print equal STORE_SECTION lines for n = 0 to 99 and first differ at n = 100, the first section
+after ABe's first save, which printed STORE_LATTICE k=100 refounded=39.
+
+Derived (crates/athena/src/store.rs, train-store and save_whole; crates/engine/src/learner.rs, refound_lattice and family_spreads):
+  at every save the trainer calls save_whole(&mut learner, ...), which re-founds each family's lattice from the end's whole words
+  less the whole words' mean since the save before; nothing else at a save takes the learner mutably (the mean of states opens a new
+  sum, a reading; the moments, the remainders and the pass's draws are untouched);
+  a family's unit is one place under that spread, and the spread of a store that walks grows as the window's root.
+
+Guess (the lead's p203: 8 sections from one state on one build, saved every 4 against saved at the end only):
+  the two runs' section and terrain lines are equal through n = 3 and first differ at n = 4, and the run saved every 4 prints
+  STORE_LATTICE k=4 with refounded of 1 or more (0.9).
+  A first difference before n = 4, or at n = 4 with refounded=0, is a second thing a save touches, and it is read from the code next.
+
+SCORE of GUESS_L1, 2026-11-30T03:57Z (the lead's p203, 03:48 UTC, read at its logs; tables.txt section 4). HELD.
+  The two runs' section and terrain lines are equal for n = 0 to 3 and first differ at n = 4 (the field `before`: 1,407,692 saved
+  every 4, 1,407,653 saved at the end); the run saved every 4 prints STORE_LATTICE k=4 refounded=67; the two STATE.8 differ.
+
+GUESS_L2, fixed 2026-11-30T03:36Z, after the window's host tests passed and before any run of the card with it.
+  (a) A state with its window set (set-lattice-window STATE SHA 1000 OUT) trained 8 sections saved every 4 and saved at the end only:
+      equal section and terrain lines, and STATE.8 equal byte for byte (0.9).
+  (b) The same state with the window at 4, saved at the end only, against the state without a window saved every 4: equal section
+      and terrain lines over the 8 sections (0.85). The run with the window prints STORE_LATTICE k=4 and k=8 with window=4.
+  (c) The gate's reproduction of the line's lap on this build, from the line's own state (no window): EQUAL (0.95).
+  A miss of (a) is a second thing a save touches. A miss of (b) is an order inside a section that the host test's sections do not hold.
+
+SCORE of GUESS_L2, 2026-11-30T04:48Z (the lead's card runs on the build of this pull request, read at their logs and states on the
+PC: the gate of 04:07 to 04:19 UTC and four runs of 8 sections from AB9w's STATE.400). HELD, all three.
+  (a) HELD. Window 1,000, saved every 4 (wincheck_a4) against saved at the end (wincheck_a8): the 8 section lines are equal,
+      timings aside, and the two STATE.8 are one file (sha256 ac52ed2b59feb565...). Each ends with `lattice_window 1000 8` and its
+      sums; neither prints a STORE_LATTICE line.
+  (b) HELD. No window saved every 4 (wincheck_b0) against window 4 saved at the end (wincheck_b4): the 8 section lines are equal;
+      both print STORE_LATTICE at k=4 (67 families re-founded) and k=8 (10), with equal places, the second with window=4; and
+      wincheck_b4's STATE.8 less its one line `lattice_window 4 0` is wincheck_b0's STATE.8 byte for byte.
+      The two MEAN.8 differ as they should: a mean covers the states since the save before, four in one run and eight in the other.
+  (c) HELD. Gate 3 on the line's own state (LINE_W109R, its read at 2,000 places against the reference): parity of three calls
+      unequal=0, the reproduction's 24 sections equal the line's 24, the read EQUAL, GATE_ENGINE EQUAL.
+  The window against none, from one state: the lines first differ at n = 4, the first section after the first save's re-founding.

@@ -107,6 +107,17 @@ pub fn held(expression: &[u8]) -> bool {
 /// each (a difference's first the larger), a product's of one or two digits by one; brackets one to six deep, each of `(`, `[`, `{`;
 /// copies and reversals two to seven digits.
 pub fn record(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
+    record_where(kind, key, false)
+}
+
+/// [measurement; the run-time thread, November 30] **A held record of kind `kind` at draw `key`**: [`record`]'s draw, kept only where its
+/// expression is [`held`], so no section ever wrote it. A ruler's stream (`read-world-covectors`): the terrain panel's records as a
+/// section's regions, read as the terrain's own are.
+pub fn record_held(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
+    record_where(kind, key, true)
+}
+
+fn record_where(kind: usize, key: u64, keep_held: bool) -> (Vec<u8>, Vec<u8>) {
     let mut z = mix(key ^ (kind as u64).wrapping_mul(0xA24B_AED4_963E_E407));
     loop {
         let mut draw = |n: u64| {
@@ -135,7 +146,7 @@ pub fn record(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
             }
         };
         let expression = expression.into_bytes();
-        if !held(&expression) {
+        if held(&expression) == keep_held {
             let answered = answer(&expression).unwrap_or_default();
             return (expression, answered);
         }
@@ -260,6 +271,10 @@ mod tests {
                 assert!(!held(&e), "a held record written");
                 assert_eq!(answer(&e), Some(a.clone()), "{}", String::from_utf8_lossy(&e));
                 assert!(!a.is_empty());
+                // the ruler's held stream: the same draw, kept only where no section writes it
+                let (e, a) = record_held(kind, key);
+                assert!(held(&e), "a held stream's record that a section writes");
+                assert_eq!(answer(&e), Some(a), "{}", String::from_utf8_lossy(&e));
             }
         }
         assert_eq!(record(0, 7), record(0, 7), "a record is its key's");
