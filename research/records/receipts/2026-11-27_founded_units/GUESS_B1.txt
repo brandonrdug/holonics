@@ -54,3 +54,27 @@ against 0.580 bits (past the head 0.721 against 0.814, span 0 0.250 against 0.26
 place over her own face with the weight against +0.0115. GUESS_W1's first clause missed (the gain reached 0.183, not 0.20, and fell to
 0.107 by 400) and its second held (over the control's at both reads); its third (the subjects' cost over 0.010) held. G-B11 missed (circle
 2's contrast +1.58 in the control at its 400, at least 2.0 guessed; +1.48 with the weight).
+[2026-11-30T01:58:54Z] The plain sentence form, before it runs (p193 and its control p194, after the arithmetic panels p192): the
+premise read at W142b's state (prose only) on the 400 premise rows rewritten as plain sentences: 2.484 bits a place lowercase, 2.414
+capitalized (the record's first byte 8.34 bits lowercase), the subject's places about 2.20 against held prose's 1.87, the answer 3.73.
+p193: AB9w's STATE.400 with the sentence world in the plain frame (set-sentences plain, e5ss: capitalized, every place compared), 400
+sections; p194: AB9w's STATE.400 continued answers-only on e5ss, the same sections. Read at the end: the cut rows (held prose), her code
+on the plain premise rows by role, each arm's own panel, and the bank's gates.
+G-P1 (0.6): the plain arm's cut rows stand within 0.010 nats a place of the control's (comparing the subjects in a prose-like frame
+costs her prose under a third of the first world form's +0.037).
+G-P2 (0.7): on the plain premise rows the plain arm codes the subject's places at least 0.3 bits a place under the control.
+G-P3 (0.5): the plain arm's own panel writes at least 9 of 16 agree records whole.
+[2026-11-30T02:24:24Z] Scored on p193 (the plain frame) and p194 (answers-only), 400 sections each from AB9w's STATE.400 on e5ss.
+G-P1 missed: the cut rows 1.1754 against 1.1559 nats a place, +0.0195 (under 0.010 guessed; half the first world form's +0.037). G-P2
+held: on the plain premise rows the subject's places 0.64, 0.82 and 0.72 bits a place (before the head, the head, after it) against
+2.26, 2.84 and 2.12; the answer 0.68 against 3.43; every place 0.687 against 2.438. G-P3 missed: the plain panel's agree records 2 of 16
+whole (the control's own panel 10 of 16 in the equals frame): in the plain frame nothing marks where the subject ends, and she writes the
+subject on ("names a woman runs.", "behind it sing.") or a verb in the head's number with another stem. The plain form stays off the
+line: it learns the world's subjects in 400 sections at a prose price of +0.020 nats a place, and its frame takes away the mark the
+answer's binding stood on. The arithmetic panel (p192): AB9w 53 of 96 whole against AB9c 49 (sum 7 against 4, close 11 against 8).
+[2026-11-30T02:28:04Z] The world's cost to the arithmetic writes (the coordinator's ask, 02:24 UTC), before it runs: her arithmetic
+misses at AB9c and AB9w's 400 are the carry's one digit (76 for 66, 1559 for 1659, 733 for 633), no sentence word in 96 writes. p195: AB9w's
+STATE.400 with the sentence world off (set-sentences off, e5st), 400 sections, the arithmetic panel at its end and at p194's ABq end (the
+same sections with the world on, answers-only).
+G-A1 (0.55): with the world off, the arithmetic panel writes at least 6 more of 96 whole than ABq's.
+G-A2 (0.5): with the world off, her cut rows stand within 0.005 nats a place of ABq's 1.1559.

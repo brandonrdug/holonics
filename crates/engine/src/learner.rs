@@ -774,24 +774,35 @@ pub struct PassTerrain {
     /// where set. Why: composition carried where one law recurs over short chains of units (67 of 96 held records whole at W136k) and no
     /// prose sentence held; a sentence world one level up gives words the slots their neighbours fill.
     pub sentences: bool,
+    /// [definition; the lead, November 30, the subject form's premise] **The sentence world written as plain sentences**: where set (beside
+    /// `sentences`), a sentence record is its expression, a space, its answer and a full stop (`the dogs near a red woman run.`), and under
+    /// `strand` every place of it is compared, its subject's places with its answer's. Written as the word `plain` after `sentences`, only
+    /// where set. Why: answers-only regions left the subjects' places with no comparison, and from section 200 to 600 her own code there
+    /// rose about 0.4 bits a place while the bank's join cost them 0.035; and the equals sign's own place coded at 9.9 bits, a frame unlike
+    /// her prose, where every place compared at once cost her cut rows +0.037 nats a place (the record of November 28 §22).
+    pub plain: bool,
 }
 
 impl PassTerrain {
     pub fn to_line(&self) -> String {
-        format!("terrain {} {} {} {}{}{}", self.records, self.met, self.tension_world, self.tension_passage, if self.suffix { " suffix" } else if self.strand { " strand" } else { "" }, if self.sentences { " sentences" } else { "" })
+        format!("terrain {} {} {} {}{}{}", self.records, self.met, self.tension_world, self.tension_passage, if self.suffix { " suffix" } else if self.strand { " strand" } else { "" }, if self.sentences { if self.plain { " sentences plain" } else { " sentences" } } else { "" })
     }
 
     pub fn from_line(line: &str) -> Result<Self> {
-        let (line, sentences) = match line.strip_suffix(" sentences") {
+        let (line, plain) = match line.strip_suffix(" sentences plain") {
             Some(l) => (l, true),
             None => (line, false),
+        };
+        let (line, sentences) = match line.strip_suffix(" sentences") {
+            Some(l) => (l, true),
+            None => (line, plain),
         };
         let w: Vec<&str> = line.split(' ').collect();
         let n = |w: &str| w.parse::<u64>().map_err(|_| TowerError::Refused("a terrain's count that is not a count"));
         if !(w.len() == 5 || (w.len() == 6 && (w[5] == "suffix" || w[5] == "strand"))) || w[0] != "terrain" {
-            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences]`");
+            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]]`");
         }
-        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences };
+        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain };
         if t.records == 0 {
             return refuse("a terrain of no records a region");
         }
