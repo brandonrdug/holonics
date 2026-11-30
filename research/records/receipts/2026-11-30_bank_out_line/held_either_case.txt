@@ -1,0 +1,6 @@
+BRA400 b0 | copy-lowercase 0/36 either-case 0/36 | reverse-lowercase 0/35 either-case 0/35 | close-lowercase 0/32 either-case 0/32 | reverse-capitals 0/35 either-case 0/35
+BRA400 b1 | copy-lowercase 0/36 either-case 0/36 | reverse-lowercase 1/35 either-case 1/35 | close-lowercase 0/32 either-case 0/32 | reverse-capitals 1/35 either-case 1/35
+BRA400 b3 | copy-lowercase 0/36 either-case 0/36 | reverse-lowercase 0/35 either-case 0/35 | close-lowercase 0/32 either-case 0/32 | reverse-capitals 0/35 either-case 0/35
+T5a400 b0 | copy-lowercase 0/36 either-case 0/36 | reverse-lowercase 0/35 either-case 0/35 | close-lowercase 0/32 either-case 0/32 | reverse-capitals 0/35 either-case 0/35
+T5a400 b1 | copy-lowercase 2/36 either-case 2/36 | reverse-lowercase 1/35 either-case 1/35 | close-lowercase 2/32 either-case 2/32 | reverse-capitals 1/35 either-case 1/35
+T5a400 b3 | copy-lowercase 0/36 either-case 0/36 | reverse-lowercase 3/35 either-case 3/35 | close-lowercase 0/32 either-case 0/32 | reverse-capitals 0/35 either-case 0/35
