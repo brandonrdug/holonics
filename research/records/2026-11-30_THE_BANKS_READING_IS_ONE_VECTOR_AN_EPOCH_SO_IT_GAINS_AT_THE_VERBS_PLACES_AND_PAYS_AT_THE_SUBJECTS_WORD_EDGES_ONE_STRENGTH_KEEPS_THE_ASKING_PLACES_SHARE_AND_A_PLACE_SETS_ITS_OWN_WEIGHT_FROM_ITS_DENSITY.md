@@ -103,8 +103,9 @@ asker's block at its own rate; control: the same sections without it. Read on th
 - Her own code on these records rose from 2.40 to 2.59 bits a place between the arm's sections 200 and 600, all of it before the
   verbs (a word's first symbol 4.59 to 5.11), while the verbs' fell 0.66 to 0.39. The lead reads it as the uncompared subjects
   drifting under the answers' deposit; no control at 600 without the bank was run.
-- This split reads her code at the equals sign as 9.9 bits (the sign's own place); the lead's table by role reads 4.7 for the
-  sign's role. The two tables' places for that role were not reconciled.
+- This split reads her code at the equals sign as 9.9 bits and the lead's table by role reads 4.7 for the sign's role. The two are
+  one reading at two partitions (the lead, November 30 00:55 UTC): the role's 4.7 is the mean over the three places of ` = `, and
+  9.9 is the sign's own place.
 
 ## 7. Owners
 
