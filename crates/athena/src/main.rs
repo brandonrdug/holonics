@@ -325,6 +325,8 @@ fn run(args: &[String]) -> Result<()> {
             println!("FIELD_PROFILE_POOLFREED class_octets={class} frees={n}");
         }
         println!("FIELD_PROFILE_POOLPEAK live={} budget={}", p.pool_peak.0, p.pool_peak.1);
+        // [measurement; November 30] The card's block: what it served and held, and what it refused with how much stood free in how long a range.
+        println!("FIELD_PROFILE_BLOCK octets={} served={} peak={} refused={} refused_octets={} free_at_refusal={} longest_at_refusal={}", p.block[0], p.block[1], p.block[2], p.block[3], p.block[4], p.block[5], p.block[6]);
         // [measurement; G143] The live set at its peak by take line, and each phase's largest live set.
         println!("FIELD_PROFILE_PEAK phase={} live={}", p.peak_phase, p.pool_peak.0);
         let mut lines = p.peak_by_line.clone();

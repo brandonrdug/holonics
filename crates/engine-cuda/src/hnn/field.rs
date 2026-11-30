@@ -155,6 +155,82 @@ mod tests {
         }
     }
 
+    /// The block's ranges: a request takes the low end of the lowest free range that holds it (a small one the high end of the
+    /// highest), a returned range joins the free ranges it touches, and the block returns whole in any order of returns.
+    #[test]
+    fn a_blocks_ranges_are_carved_by_address_and_join_when_returned() {
+        let whole = 4096 * BLOCK_GRAIN;
+        let mut r = Ranges::new(whole + 100);
+        assert_eq!((r.size(), r.room()), (whole, (whole, whole)));
+        let (a, b, c) = (r.take(1000, false).unwrap(), r.take(70_000, false).unwrap(), r.take(1, false).unwrap());
+        assert_eq!((a, b, c), (0, 1024, 1024 + 70_144));
+        r.give(b, 70_000);
+        assert_eq!(r.room(), (whole - 1024 - 256, whole - 1024 - 70_144 - 256));
+        // the lowest range that holds the request serves it, and a longer request passes over it
+        assert_eq!(r.take(60_000, false), Some(1024));
+        assert_eq!(r.take(20_000, false), Some(1024 + 70_144 + 256));
+        for (start, octets) in [(1024, 60_000), (a, 1000), (c, 1), (1024 + 70_144 + 256, 20_000)] {
+            r.give(start, octets);
+        }
+        assert_eq!(r.room(), (whole, whole));
+        // a small request sits at the high end and leaves the low range whole
+        let top = r.take(300, true).unwrap();
+        assert_eq!((top, r.take(5, true), r.take(4096, false)), (whole - 512, Some(whole - 768), Some(0)));
+        r.give(top, 300);
+        assert_eq!(r.take(256, true), Some(whole - 256));
+        for (start, octets) in [(whole - 256, 256), (whole - 768, 5), (0, 4096)] {
+            r.give(start, octets);
+        }
+        // a request no range holds is refused and nothing moves
+        assert_eq!((r.take(whole + 1, false), r.room()), (None, (whole, whole)));
+        assert_eq!((r.take(whole, true), r.take(1, false)), (Some(0), None));
+        r.give(0, whole);
+        assert_eq!((Ranges::new(0).take(1, false), Ranges::new(255).size()), (None, 0));
+    }
+
+    /// A walk of takes and returns: no two live ranges overlap, the free ranges never touch, every octet is counted once, a refusal
+    /// means no free range held the request, and the block returns whole.
+    #[test]
+    fn a_walk_of_takes_and_returns_keeps_every_octet_once() {
+        let whole = 4096 * BLOCK_GRAIN;
+        let mut r = Ranges::new(whole);
+        let mut state = 0u64;
+        let mut next = || {
+            state = state.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let z = (state ^ state.rotate_right(30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z ^ z.rotate_right(27)
+        };
+        let mut live: Vec<(u64, u64)> = Vec::new();
+        let mut refusals = 0;
+        for step in 0..20_000 {
+            if live.is_empty() || next() % 3 != 0 {
+                let octets = 1 + next() % (if next() % 8 == 0 { 300_000 } else { 9_000 });
+                match r.take(octets, octets.saturating_mul(BLOCK_SMALL) < r.size()) {
+                    Some(start) => {
+                        let end = start + Ranges::grains(octets);
+                        assert!(end <= r.size() && start % BLOCK_GRAIN == 0, "{step}");
+                        assert!(live.iter().all(|&(s, o)| s + Ranges::grains(o) <= start || end <= s), "{step}");
+                        live.push((start, octets));
+                    }
+                    None => {
+                        assert!(r.room().1 < Ranges::grains(octets), "{step}");
+                        refusals += 1;
+                    }
+                }
+            } else {
+                let (start, octets) = live.swap_remove((next() % live.len() as u64) as usize);
+                r.give(start, octets);
+            }
+            let held: u64 = live.iter().map(|&(_, o)| Ranges::grains(o)).sum();
+            assert_eq!(held + r.room().0, r.size(), "{step}");
+        }
+        assert!(refusals > 0 && live.len() > 8, "the walk fills the block and is refused: {refusals} {}", live.len());
+        for (start, octets) in live.drain(..) {
+            r.give(start, octets);
+        }
+        assert_eq!(r.room(), (whole, whole));
+    }
+
     #[test]
     fn a_regions_octets_count_its_carriers_beside_its_weights() {
         for d in [declaration(32, 4, 32), declaration(64, 8, 64)] {
