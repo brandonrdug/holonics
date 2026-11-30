@@ -1,0 +1,15 @@
+The run-time thread's arm HR2 (GUESS_heard_open.txt), run by the lead on p234 (12:08 to 12:17 UTC, e5tb with the repaired writer, median
+1,228 ms a section against HR's 1,230): HR with one change, the heard rows' gate founded at one (plant_gate.py D_XKH_arm OUT 65536: the
+slopes at zero, the bias 65,536 on 2^-16), the dwell on the cross world alone, 400 sections, saves every 100 (HR2/STATE.100 to .400), the
+cross panel at 0, 1 and 3 before at 200 and 400. Over the three panels, items at the reference (sums and differences whole of 96); the held
+copy on lowercase by kind of 108; beside HR (rewritten, HRw) and arm K:
+
+HRo400 shown copies 363/372 | reverse-digits 108/108 | reverse-capitals 18/105 | sums+differences whole 92/96 | held copy {'letter': 34, 'capital': 18, 'other': 50, 'unwritten': 6}
+HRo200 shown copies 350/372 | reverse-digits 108/108 | reverse-capitals 14/105 | sums+differences whole 92/96 | held copy {'letter': 36, 'capital': 21, 'other': 39, 'unwritten': 12}
+HRw400 shown copies 364/372 | reverse-digits 108/108 | reverse-capitals 18/105 | sums+differences whole 91/96 | held copy {'letter': 33, 'capital': 27, 'other': 26, 'unwritten': 22}
+DKz400 shown copies 360/372 | reverse-digits 108/108 | reverse-capitals 13/105 | sums+differences whole 89/96 | held copy {'letter': 20, 'capital': 38, 'other': 29, 'unwritten': 21}
+
+As read against GUESS_HR2 (the run-time thread scores in place): the held letter 55 or more: 34; its capital 15 or fewer: 18; shown
+copies 355 or more: 363; reverse digits 104 or more: 108; sums and differences 86 or more: 92; a section's time within 2% of HR's: 1,228
+against 1,230 ms. The gate founded open moves the held letter's capital from 27 to 18 and its unwritten items from 22 to 6, and leaves the
+letter itself at 34 against HR's 33: the misses go to another symbol (50 against 26).
