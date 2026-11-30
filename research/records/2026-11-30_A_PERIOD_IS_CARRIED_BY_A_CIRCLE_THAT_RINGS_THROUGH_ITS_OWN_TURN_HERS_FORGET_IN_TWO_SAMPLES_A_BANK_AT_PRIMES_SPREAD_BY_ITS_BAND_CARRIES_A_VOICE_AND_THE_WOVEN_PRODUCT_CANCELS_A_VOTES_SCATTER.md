@@ -111,7 +111,54 @@ sound writes: no store tells her where she is inside the item, so each sample or
 circles are that store for any stream, a phase that advances each place and closes at its period, so the arm on text follows the one on
 sound.
 
-## 5. What this could repeat
+## 5. The decode is interference, never a mixture
+
+Brandon, 20:11 UTC: the joining of strings is "of physics and energy/action dispersal in the fluid dynamics, colliding waves … energy
+distribution and lattice formation, something like entropy lenses or fractal basins (music)", never something statistical. The second
+face (`q = (1 − gσ) p + g π`) and the woven product (a product of distributions) were both built as statistics. A mixture of
+nonnegative masses cannot cancel: every source's share lands on its symbol whatever the others carry. That is how the one-string vote
+spread mass and made static. The tree holds the receiver that does cancel. Complex amplitudes cancel before they are squared, which no
+nonnegative receiver of the same width does (`hnn.born-interference-zero`, Lean `HNN/BornFace`). Interference is the cross term an
+intensity read first drops (`wave.interference-identity`, `wave.intensity-first-loses-cross`, `holon.interference-before-intensity`). A
+crossing of two trains is read only where something is quadratic in the motion (the record of November 23, §6).
+
+**The law, stated before any build (0.7 as the decode's form).**
+- Each string carries an amplitude with a phase at every symbol, never a share. A circle of the bank holds a turned charge `Q_k`, and its
+  next turn is `e^(iθ_k) Q_k`. A symbol's own word on the rings is a phase on each ring (`code.symbol-word-located-rings`: a residue
+  `r_k(u)` on a ring of period `m_k` is the phase `e^(2πi r_k(u)/m_k)`). So the string's amplitude at `u` is its carried phase read
+  against the symbol's: `a_k[u] = ⟨E_k(u), e^(iθ_k) Q_k⟩`. A head's row is a string the same way: each source `j` arrives with its
+  share's root and its ring phase relative to the receiver, `a[u] = Σ_(j: u_j = u) √p_j e^(iφ_j)`, so two sources of one symbol in
+  opposite phase cancel.
+- The strings superpose: `ψ[u] = Σ_k c_k a_k[u]`, each grip `c_k` an amplitude and a phase (a grip point holds a string at a phase). The
+  write's density is the energy, normalized by the energy it conserves: `q(u) = |ψ[u]|² / Σ_v |ψ[v]|²` (the Born split's `T_c / Σ T`,
+  `hnn.born-split`).
+- Her own face joins as a wave and not as a share. Its amplitude is `√p(u)`, the reference phase, and the coupling is a power-neutral
+  two-port: `ψ_J = cos β · √p + e^(iα) sin β · ψ`. The split conserves power by its form (a Dirac structure, the Holon's interconnection),
+  where the mixture's budget conserved only mass. The cross term `2 cos β sin β √p(u) Re(e^(iα) ψ[u])` is the place her face and the
+  strings agree or cancel.
+- The covector is the ratio covector of the energy (`hnn.born-covector`). It returns through each amplitude's phase as well as its size,
+  so a grip can turn a string into phase with the others.
+
+**What follows, as tests.**
+1. The energy carries the word's second order with no table. `|Σ_k a_k|² = Σ_k |a_k|² + 2 Σ_(k<l) Re(ā_k a_l)`, and each cross term reads
+   a pair of residues `(r_k(u), r_l(u))` through `cos(θ_k(u) − θ_l(u))`, a sum of products `f(a) g(b)`. Its four-cycle is not zero
+   (`arith.binding-four-cycle`). The record of 18:25 UTC named the pair terms `F_ij` as the missing binding: a first-order word read
+   ring by ring aliases, because its four-cycle vanishes. Read as interference, the pairs are the cross terms of one square, and a
+   symbol that agrees with the carried item on one ring and not on another is cancelled there. This is the alias of the sound writes and
+   of a sorted list's doubled digit. (0.6 that this is the binding the decode lacked, read by the alias share of a free write.)
+2. Where strings disagree in phase on a symbol its energy cancels, so the scattered sources' static falls under her face's and is never
+   added to it (0.65 on the four voices).
+3. A period: the bank's circles at a voice's period and its harmonics turn in step, and their energy keeps concentrating at the level
+   the cycle returns to. Coprime periods meet in phase once in their product, so the concentration is a lattice in time, a standing
+   wave across the bank (`wave.standing-wave`). Small-integer period ratios lock cheaply, the basins music is built on (0.5 that a free
+   write of the bank decoded by interference holds voice 32's period within a tenth where the mixture does not).
+
+**What the build reuses.** The Born face's laws stand in Lean (`born_face_normalized`, `born_interference_zero`, `born_covector_eq`), and
+the October machine's Born receiver is in git at `d5ed4adc1` (`crates/holonics`), an instruction to recover from, read against these
+objects. The engine's face today is the softmax of real logits, which is the energy of a field with no phase: `e^(z)` is `|e^(z/2)|²`.
+The decode as interference gives the face's amplitude its phase.
+
+## 6. What this could repeat
 
 - A count by doubling (the 512): the bank's count is read from its band and range, and its periods are primes.
 - An authored routine standing in for learning: the bank's form is a gene (periods and group handed at founding). What it drives and
@@ -123,7 +170,7 @@ sound.
 
 ## Sources
 
-Brandon's messages of 18:23, 18:33 and 19:24 UTC; the records of November 23 (§6), November 24 (§3, §5, §6) and 18:25 UTC today;
+Brandon's messages of 18:23, 18:33, 19:24 and 20:11 UTC; the records of November 23 (§6), November 24 (§3, §5, §6) and 18:25 UTC today;
 receipts `2026-11-30_woven_strings/` (`weave_ruler.py`, `WEAVE_RULER_6.txt`, `WEAVE_RULER_8.txt`, `GUESS_W2.txt`, `circle_periods.py`,
 `CIRCLES_W127w.txt`, `bank_premise.py`, `BANK_PREMISE.txt`, `GUESS_B1.txt`, `plant_grips.py`, `woven_parity_p263.txt`),
 `2026-11-30_code_world/GUESS_C2.txt`, `2026-11-30_sound_writes/COMB_W127w.txt`.
