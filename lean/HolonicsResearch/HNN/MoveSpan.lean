@@ -8,7 +8,7 @@ import Mathlib
 linear part of that transport from the place it hears to the place it writes. A deposit compares the move on the rows of the symbols
 its records are made of, and on nothing else.
 
-[proved-derived; formal-checked] What is proved (November 30).
+[proved-derived; formal-checked] What is proved (November 30; items 5 to 7 the same day, 07:40 UTC).
 
 1. **Fixed on the span** (`fixed_on_span`): two moves that agree on a set of rows agree on every row inside the set's span. A
    comparison on the rows of ten symbols fixes the move on their span and says nothing of a row outside it.
@@ -18,6 +18,19 @@ its records are made of, and on nothing else.
    span of the rows the move did move.
 4. **A word on shared rows is carried** (`carries_word`): a symbol held as a word, a sum of one shared row a ring, is carried whole by
    a move that carries the rings' rows whole. A move fixed on symbols whose words span the rings' rows is fixed on every symbol.
+
+5. **One key, one word** (`same_key_same_word`): two symbols that hold the same residue on every ring hold the same word, so no
+   move and no face tells them apart by it. A key located by likeness alone gives a class one key, and the class's symbols are then
+   told apart only by what stands outside the word.
+6. **A comparison already met deposits nothing** (`taken_deposits_nothing`): where a move writes every shown row as its record asks,
+   every term of the comparison's summed covector is zero. A move a learner already carries on private rows is not learned again on
+   shared rows that are added beside them: nothing reaches the shared rows from the symbols it was shown on.
+7. **Who is written at a held symbol** (`shown_vote`, `own_vote`, `twin_outvotes`): split the held row into its part `p` inside the
+   span of the shown rows and its part `q` outside, and let the move carry `p`. Through a tied face a shown symbol `a` reads the
+   carried part at `⟨a, p⟩ = ⟨a, p + q⟩`, its pairing with the whole held row, and the held symbol reads it at `⟨p, p⟩`, the power of
+   the part that was carried. So a shown symbol is written in the held one's place exactly where its pairing with the held row passes
+   that power. (Her letters: a letter's capital pairs with it at 0.57 of a row's power and 0.48 of the lowercase row lies inside the
+   span copy was shown on, so the capital is written about as often as the letter.)
 
 The count beside item 4, not proved here: rings of periods `p₁ … p_k`, one row a residue, hold `∏ pᵢ` symbols on `Σ pᵢ` rows whose
 words span `Σ pᵢ − (k − 1)` dimensions (each word takes one row of every ring, so the rings' sums agree).
@@ -51,5 +64,37 @@ theorem write_splits {f : M →ₗ[R] M} {s : Set M} (h : ∀ x ∈ s, f x = x) 
 theorem carries_word {ι : Type*} {f : M →ₗ[R] M} {rows : Set M} (h : ∀ x ∈ rows, f x = x) (t : Finset ι) (w : ι → M)
     (hw : ∀ i ∈ t, w i ∈ rows) : f (∑ i ∈ t, w i) = ∑ i ∈ t, w i :=
   carries_span h (Submodule.sum_mem _ fun i hi => Submodule.subset_span (hw i hi))
+
+/-- Two symbols that hold the same residue on every ring hold the same word. -/
+theorem same_key_same_word {ι κ : Type*} (t : Finset ι) (row : ι → κ → M) {u v : ι → κ} (h : ∀ i ∈ t, u i = v i) :
+    ∑ i ∈ t, row i (u i) = ∑ i ∈ t, row i (v i) :=
+  Finset.sum_congr rfl fun i hi => by rw [h i hi]
+
+/-- A comparison a move already meets deposits nothing: every term of its summed covector is zero. -/
+theorem taken_deposits_nothing {ι P N' : Type*} [AddCommGroup N'] [Module R N'] [AddCommMonoid P] (t : Finset ι)
+    (f : M →ₗ[R] N') (x : ι → M) (y : ι → N') (h : ∀ i ∈ t, f (x i) = y i) (outer : N' → M → P)
+    (h0 : ∀ m, outer 0 m = 0) : ∑ i ∈ t, outer (f (x i) - y i) (x i) = 0 :=
+  Finset.sum_eq_zero fun i hi => by rw [h i hi, sub_self, h0]
+
+section Vote
+
+open InnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- A shown symbol reads the carried part of a held row at its pairing with the whole held row. -/
+theorem shown_vote (a p q : E) (hq : ⟪a, q⟫_ℝ = 0) : ⟪a, p + q⟫_ℝ = ⟪a, p⟫_ℝ := by
+  rw [inner_add_right, hq, add_zero]
+
+/-- The held symbol reads the carried part of its own row at that part's power. -/
+theorem own_vote (p q : E) (hpq : ⟪q, p⟫_ℝ = 0) : ⟪p + q, p⟫_ℝ = ⟪p, p⟫_ℝ := by
+  rw [inner_add_left, hpq, add_zero]
+
+/-- A shown symbol is written in a held one's place exactly where its pairing with the held row passes the carried part's power. -/
+theorem twin_outvotes (a p q : E) (hq : ⟪a, q⟫_ℝ = 0) (hpq : ⟪q, p⟫_ℝ = 0) :
+    ⟪p + q, p⟫_ℝ < ⟪a, p⟫_ℝ ↔ ⟪p, p⟫_ℝ < ⟪a, p + q⟫_ℝ := by
+  rw [own_vote p q hpq, shown_vote a p q hq]
+
+end Vote
 
 end Holonics.HNN.MoveSpan

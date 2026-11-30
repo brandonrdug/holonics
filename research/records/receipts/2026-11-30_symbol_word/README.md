@@ -1,4 +1,28 @@
-# The symbol's word at first order: rings beside the free rows, read onto them, and the dwells (November 30)
+# The symbol's word, read before it is built (November 30)
+
+Receipts of [the record](../../2026-11-30_A_MOVE_REACHES_A_SYMBOL_BY_THE_IDENTITY_IT_SHARES_WITH_THE_SYMBOLS_THE_MOVE_WAS_SHOWN_ON_A_WORD_ADDED_BESIDE_PRIVATE_ROWS_CARRIES_NOTHING_AND_THE_KEY_THAT_CARRIES_CUTS_ACROSS_THE_CLASSES.md).
+Every reading here is a host ruler's: one saved state's rows and the lead's cross panels read as text, and a planted learner. No
+card time, no deposit. Host threads: one. Each ruler ran in under a minute.
+
+| File | What it is |
+|---|---|
+| `ruler_word.py`, `rows_read.txt` | A saved state's three encodings (`enc`, `before`, `after`) read by set: a row's share inside the rows a move was shown on, leave-one-out, and the cosines. The reversal's shown rows are taken here as digits and all eight brackets (18), a superset of the 13 the world moves. |
+| `held_writes.py`, `held_kinds_XB1000_b0.txt`, `held_items_XB1000.txt` | The cross panels' written answers, by move and set: items written as the reference's, as the letter's other case, as another of the set. Answer places only. The count "another of the source" is read on the panel with no record before, since earlier records stand in the prompt of the other two. |
+| `twin_dose.py`, `twin_dose.txt` | Over three states (600, 800, 1,000 sections), a held lowercase item under copy against how near its row lies to its capital's. |
+| `word_cover.py`, `word_cover.txt` | A word on rings fitted to her rows, its key located by likeness or drawn: the share of the rows it holds, the keys it tells apart, and a held symbol's word inside the shown symbols' words (the 13 the world moves). |
+| `bias.py`, `face_biases.txt` | The face's bias by class: met against never met. |
+| `case_vec.py`, `case_vector.txt` | The case's mean difference against a capital's row, and its share inside copy's shown rows. |
+| `toy_word.py`, `toy_word.txt`, `toy_share.py`, `toy_share.txt` | The planted learner: private rows, a word alone on three ring sets, and a word beside private rows by its share of a symbol's identity. Three keyed draws each. |
+| `GUESS_twin_rows.txt`, `twin_rows.py`, `score_twin.py` | GUESS_W1, the tool that plants a letter's two cases on one row at a saved state, and the scorer of its panels. The planted state's sha256 begins `eb0049674ad1965f` (the record's §6). |
+| `near_word.py`, `near_word.txt` | On the lead's word arms: the rings a written symbol shares with its reference under the key `u mod m`, against what a shown symbol shares by chance. |
+| `block_move.py`, `block_move.txt` | Between an arm's first state and its state at 400 sections, how far the rows of each class-indexed table moved, by set: the three D-wide tables, the two moment tables, the readout's bias. The word-alone arm and the free-row arm on the same world. |
+| `moment_dose.py`, `moment_dose.txt` | The cosines of a letter's two cases in all five tables at the free-row state, and the carried share of held lowercase items by thirds of each. |
+| `toy_key.py`, `toy_key.txt` | The planted learner at the lead's own key and the cross world's own shown sets, with the rings a preferred symbol shares with the reference. |
+| `GUESS_moment_rows.txt`, `plant_rows.py`, `score_rot.py`, `score_rot_control_*.txt` | GUESS_W2, the tool that rotates the moment rows or plants a letter's two cases on one row in all five tables, its scorer, and the scorer on the two unplanted states. Planted states' sha256: `a28e479221753d2f` (rotation at the word-alone arm), `5b125026b2e2525b` (rotation at the free-row arm), `1491c5a1eae83062` (cases on one row, five tables). |
+
+The states and the panels are the lead's, under its run directory; none is in the tree. The rulers take their paths as arguments.
+
+## The build and its arms (the lead)
 
 Receipts of the lead's build of November 30 07:00 to 07:10 UTC (`crates/engine/src/field/symbol_word.rs`, `Constitution::word`,
 `found-word`) and its four reads. Counts only; the panels' records are generated.

@@ -1,0 +1,6 @@
+close-capitals another of the source=5 first item same=8 first item twin=0 items=35 other=4 other capital=15 other lowercase=1 records=8 same=10 srclen=35
+copy-capitals first item same=8 first item twin=0 items=42 other=2 records=8 same=40 srclen=42
+copy-lowercase another of the source=2 case twin=1 digit=1 first item same=1 first item twin=1 items=36 other=16 other capital=2 other lowercase=12 records=8 same=1 srclen=36 twin of another of the source=1
+reverse-capitals another of the source=7 digit=2 first item same=0 first item twin=0 items=35 other=6 other capital=20 records=8 srclen=35
+reverse-digits first item same=8 first item twin=8 items=36 records=8 same=36 srclen=36
+reverse-lowercase another of the source=2 digit=3 first item same=0 first item twin=0 items=35 other=20 other capital=2 other lowercase=8 records=8 srclen=35

@@ -1,0 +1,37 @@
+TABLE enc met_norm_mean=5.299 unmet_norm_mean=6.466 mean_row_norm=3.090 participation=22.2 top13=0.590 top16=0.645 top26=0.769 top32=0.822 top64=0.961
+  SPAN enc reverse-shown(digits+brackets) -> capitals: held=26 shown=18 row_inside=0.370 identity_inside=0.255 identity_share_of_row=0.402
+  SPAN enc reverse-shown(digits+brackets) -> lowercase: held=26 shown=18 row_inside=0.285 identity_inside=0.178 identity_share_of_row=0.591
+  SPAN enc copy-shown(digits+capitals+brackets) -> lowercase: held=26 shown=44 row_inside=0.479 identity_inside=0.424 identity_share_of_row=0.591
+  SPAN enc digits -> capitals: held=26 shown=10 row_inside=0.239 identity_inside=0.188 identity_share_of_row=0.402
+  SPAN enc capitals -> lowercase: held=26 shown=26 row_inside=0.407 identity_inside=0.368 identity_share_of_row=0.591
+  LOO  enc digit in other reverse-shown: row_inside=0.820 identity_inside=0.382
+  LOO  enc capital in other copy-shown: row_inside=0.788 identity_inside=0.506
+  COS  enc digit:digit=0.742 cap:cap=0.585 low:low=0.389 digit:cap=0.351 cap:low=0.327 capK:lowk=0.566
+TABLE before met_norm_mean=15.120 unmet_norm_mean=10.601 mean_row_norm=3.492 participation=26.8 top13=0.600 top16=0.659 top26=0.788 top32=0.838 top64=0.968
+  SPAN before reverse-shown(digits+brackets) -> capitals: held=26 shown=18 row_inside=0.253 identity_inside=0.269 identity_share_of_row=0.802
+  SPAN before reverse-shown(digits+brackets) -> lowercase: held=26 shown=18 row_inside=0.243 identity_inside=0.239 identity_share_of_row=0.893
+  SPAN before copy-shown(digits+capitals+brackets) -> lowercase: held=26 shown=44 row_inside=0.607 identity_inside=0.614 identity_share_of_row=0.893
+  SPAN before digits -> capitals: held=26 shown=10 row_inside=0.194 identity_inside=0.203 identity_share_of_row=0.802
+  SPAN before capitals -> lowercase: held=26 shown=26 row_inside=0.506 identity_inside=0.532 identity_share_of_row=0.893
+  LOO  before digit in other reverse-shown: row_inside=0.801 identity_inside=0.430
+  LOO  before capital in other copy-shown: row_inside=0.623 identity_inside=0.564
+  COS  before digit:digit=0.686 cap:cap=0.168 low:low=0.072 digit:cap=0.080 cap:low=0.051 capK:lowk=0.564
+TABLE after met_norm_mean=13.414 unmet_norm_mean=10.090 mean_row_norm=4.844 participation=22.3 top13=0.634 top16=0.686 top26=0.805 top32=0.850 top64=0.971
+  SPAN after reverse-shown(digits+brackets) -> capitals: held=26 shown=18 row_inside=0.314 identity_inside=0.224 identity_share_of_row=0.443
+  SPAN after reverse-shown(digits+brackets) -> lowercase: held=26 shown=18 row_inside=0.172 identity_inside=0.181 identity_share_of_row=0.825
+  SPAN after copy-shown(digits+capitals+brackets) -> lowercase: held=26 shown=44 row_inside=0.458 identity_inside=0.486 identity_share_of_row=0.825
+  SPAN after digits -> capitals: held=26 shown=10 row_inside=0.146 identity_inside=0.142 identity_share_of_row=0.443
+  SPAN after capitals -> lowercase: held=26 shown=26 row_inside=0.343 identity_inside=0.371 identity_share_of_row=0.825
+  LOO  after digit in other reverse-shown: row_inside=0.785 identity_inside=0.375
+  LOO  after capital in other copy-shown: row_inside=0.769 identity_inside=0.508
+  COS  after digit:digit=0.691 cap:cap=0.538 low:low=0.152 digit:cap=0.141 cap:low=0.022 capK:lowk=0.239
+WORD rings=(3, 5, 7) rows=15 rank=12 pca_bound=0.569 drawn_key=0.119 numbering_key=0.096 located_key=0.362 distinct_keys=51/99 rounds=7
+   ring0 groups: !&)+,-.0123456789:<=>ABCDEFGHILMNOPRSTW_fz | #$%'*/?@JKQUVXYZ\^`q|}~ | "(;[]abcdeghijklmnoprstuvwxy{
+WORD rings=(5, 7, 9) rows=21 rank=18 pca_bound=0.674 drawn_key=0.183 numbering_key=0.144 located_key=0.397 distinct_keys=69/99 rounds=4
+   ring0 groups: "$%')<>GO\`gow}~ | #/3579=@EIMPRTVWY[{ | &;?Z^dijkqrsuvxz| | !(+ABCDFHJKLNQSUXhn | *,-.012468:]_abceflmpty
+WORD rings=(9, 11) rows=20 rank=18 pca_bound=0.674 drawn_key=0.186 numbering_key=0.149 located_key=0.399 distinct_keys=53/99 rounds=7
+   ring0 groups: ,07;]^ | &*bfhw | %'?@HIJMSTU`~ | +KLVWXZ[qz | !-./<=_|} | 12345689ABGQ | "$CDEFNORY | #(>\{ | ):Pacdegijklmnoprstuvxy
+WORD rings=(5, 7, 8, 9) rows=29 rank=25 pca_bound=0.759 drawn_key=0.256 numbering_key=0.219 located_key=0.468 distinct_keys=87/99 rounds=10
+   ring0 groups: &+BDEHMOPVW[fpvz | (,;<=@CFRT_agtw | "#%'*./01456789>QSUuy | !):?KXZ\]^`hk{|}~ | $-23AGIJLNYbcdeijlmnoqrsx
+WORD rings=(7, 8, 9, 11) rows=35 rank=31 pca_bound=0.814 drawn_key=0.318 numbering_key=0.270 located_key=0.490 distinct_keys=96/99 rounds=8
+   ring0 groups: 36@PTUbinou | #*,;CDFJLMX] | $&Y[\^`qvz| | '128>BEGIKORSWZkw | !%/:<AH_ce{~ | "(+?adfghjlmprstxy | )-.04579=NQV}
