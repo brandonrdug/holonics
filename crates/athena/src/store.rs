@@ -4360,8 +4360,14 @@ pub fn found_closed(args: &[String]) -> Result<()> {
 /// closes in its period and holds two of its turns ([`holonics_engine::field::Learner::with_circle_bank`]); every face the state's before
 /// it, bit for bit, every other line kept and the state read back.
 pub fn found_circle_bank(args: &[String]) -> Result<()> {
-    if args.len() != 10 {
-        return Err("found-circle-bank STATE STATE_SHA MEAN MEAN_SHA KEYS KEYS_SHA LO HI OUT".into());
+    // [the lead, November 30, GUESS_B1 (e)] With the word `held` the bank's form (each circle's turn and leak rows and biases, and its pump's
+    // where the field is pumped) stands at the held rate (`HELD_RATE`, the state's own rates line), every other entry at the rate it had:
+    // the gene's periods and group are handed at founding and held, and the deposit locates only what drives each circle and what her face
+    // reads from it. Why: founded free, the per-sample deposit moved the bank's periods (41..307 to 29..80) and spent its memory (two turns
+    // to 8..36 samples) within 1,000 sections (`agent-inferred` from that read and the symbol word's gene clause).
+    let held = args.get(10).map(String::as_str) == Some("held");
+    if args.len() != 10 && !(args.len() == 11 && held) {
+        return Err("found-circle-bank STATE STATE_SHA MEAN MEAN_SHA KEYS KEYS_SHA LO HI OUT [held]".into());
     }
     let read = |path: &str, sha: &str| -> Result<Learner> {
         let text = pinned_read(path, sha, STATE_BUDGET)?;
@@ -4406,11 +4412,37 @@ pub fn found_circle_bank(args: &[String]) -> Result<()> {
             }
         }
     }
+    let mut founded = founded;
+    let mut held_entries = 0usize;
+    if held {
+        // the held rate the unit bank's readout is held at (`hold-bank-read`): a step releases to zero and the leak passes it by
+        let mut rates = founded.entry_rates();
+        if rates.len() != founded.field.material_len() {
+            return Err("a state whose rates are not one an entry".into());
+        }
+        let dw = founded.field.declaration.width;
+        let (rows, biases) = (founded.field.carry_rows_at(), off);
+        let pump = founded.field.pump_at();
+        for c in c0..c1 {
+            for k in (rows + c * dw..rows + (c + 1) * dw).chain(rows + (c1 + c) * dw..rows + (c1 + c + 1) * dw).chain([biases + c, biases + c1 + c]) {
+                rates[k] = holonics_engine::field::HELD_RATE;
+                held_entries += 1;
+            }
+            if let Some((prow, pbias)) = pump {
+                for k in (prow + c * dw..prow + (c + 1) * dw).chain(prow + (c1 + c) * dw..prow + (c1 + c + 1) * dw).chain([pbias + c, pbias + c1 + c]) {
+                    rates[k] = holonics_engine::field::HELD_RATE;
+                    held_entries += 1;
+                }
+            }
+        }
+        founded.own_rates = Some(rates);
+    }
     let written = founded.to_text();
     if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
         return Err("a founded learner that does not read back as itself".into());
     }
     std::fs::write(out, &written)?;
+    println!("FOUND_CIRCLE_BANK_HELD held={held} entries={held_entries}");
     println!(
         "FOUND_CIRCLE_BANK periods={} circles_before={c0} circles_after={c1} material_before={} material_after={} lattice={latticed} read_turn_off={} read_leak_off={}",
         periods.iter().map(u32::to_string).collect::<Vec<_>>().join(","),

@@ -1,0 +1,49 @@
+GUESS_B2, fixed 2026-11-30 21:09:10 UTC (date -u), before any section trains with the held bank. The lead, on GUESS_B1's (e): founded free, the per-sample
+deposit moved the bank's periods (41..307 to 29..80) and spent its memory (two turns to 8..36 samples) within 1,000 sections, so B1's
+free write ran on no bank. The ruler that carried voice 32's period (INTERFERENCE_PREMISE.txt) fitted the readout of a fixed bank.
+
+The build (e5tq): found-circle-bank … 41 320 OUT held: the same bank as W127w_bank, its form (each bank circle's turn and leak rows and
+biases, and its pump's) stepping at 2^(-31) on the state's own rates line (a step releases to zero from MATERIAL_BITS + 3 up, and the
+state carries no leak, so the form stands; the command now writes the held rate HELD_RATE, the same in effect), every other entry at
+the rate it had. The
+gene's periods and group are held, and the deposit locates what drives each circle (its drives a, b) and what her face reads from it
+(its columns of W).
+
+The arm WH: 1,000 sections of the wave line from the held bank, the same sections WC (B1's control, from W127w's lap end without the bank)
+trained. Read as B1 was: write-next at its mean, 3,200 samples, tools/wave_kind.py --first 3200; the bank's gates on held speech.
+
+- B2a (0.70): the bank's circles keep their periods within 2% and their groups within a tenth of two turns after the 1,000 sections.
+- B2b (0.30): WH holds voice 32's period, strength 0.40 or more at a lag within a tenth of 185, where WC does not (0.23 at 163).
+- B2c (0.15): the same on voice 96 (lag within a tenth of 71).
+- B2d (0.60): WH's steps of three levels or more within 1.5 times WC's on voices 0, 32 and 96.
+- B2e (0.40): WH's mean level nearer the held voice's than WC's on two of the three.
+
+The rule: the line takes the held bank where B2b or B2c holds with B2d. A miss of B2b and B2c with B2a held says a held bank read through
+1,000 sections of per-sample news does not carry a period into a free write: the readout of its columns is the next subject, read at a
+length a taken law needed (rule 10).
+
+Scored 2026-11-30 21:46 UTC by the lead (read from the clock), on p269 (e5tq). Before the arm, the woven card half's parities on e5tq: the three-string
+state p263 read DIFFERS and one string at a later tick, both EQUAL. WH trained 1,000 sections (median 934 ms), written at its mean:
+
+               voice 0              voice 32                        voice 64                         voice 96
+  WH (held)    1 sample of sound    0.21 at 207, static 0.042,      0.14 at 119, 0.053, level 4.03   3,043 samples of sound
+                                    level 5.05                      (3,200 samples, the first arm
+                                                                     of the evening to write it whole)
+  WC (control) 0.37 at 40, 0.036,   0.23 at 163, 0.031, 5.57        117 samples                      0.35 at 40, 0.018, 4.93
+               4.61
+
+The bank's circles on held speech after the 1,000 sections (read-reach gates on WH's mean): every period within 2% of its prime (41.1,
+52.8, 67.1, 78.6, 97.5, 112.9, 131.3, 156.9, 189.3, 221.9, 268.1, 306.4) and every group at two turns (82 to 613), the turn the same at
+every place (its circular spread under 1e-13): the form stood.
+
+(a) HELD.
+(b) MISSED: voice 32 at 0.21, lag 207.
+(c) MISSED: voice 96 leaves sound after 3,043 samples.
+(d) MISSED: voices 0 and 96 not written whole; on voice 32 the static 0.042 stands within 1.5 times the control's.
+(e) MISSED: voice 32's level 5.05 stands farther from the held 6.45 than the control's 5.57.
+
+The rule: the line does not take the held bank. With the form held and read through 1,000 sections of per-sample news, the bank carried no
+period into a free write, and voice 0 left sound at its first sample. The ruler that carried voice 32's period fitted its readout on
+the prompt's own samples with the bank as the only features but the last level. Her face reads the bank's charges through 1,000
+sections of her whole passage mix, with every other part beside them, and her columns of W founded at zero. What her face reads from
+the bank is the next subject, read at a length a taken law needed (rule 10).

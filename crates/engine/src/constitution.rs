@@ -159,6 +159,16 @@ impl Constitution {
         self.layout.carry_bias
     }
 
+    /// [the lead, November 30] Where the carry circles' turn rows stand (then their leak rows), for a founding's rates.
+    pub fn carry_rows_at(&self) -> usize {
+        self.layout.carry
+    }
+
+    /// [the lead, November 30] Where a pumped field's pump rows and biases stand (`None` where the circles are not pumped).
+    pub fn pump_at(&self) -> Option<(usize, usize)> {
+        self.declaration.pump.then_some((self.layout.pump, self.layout.pump_bias))
+    }
+
     /// **The founding configuration** (agent-inferred, November 1), read from a declared exterior
     /// key stream (four bytes a key, a signed 32-bit integer read as a uniform draw on `[−1, 1)`):
     /// the encoding and both strand contacts uniform on `[−1, 1)` at every class, their unresolved

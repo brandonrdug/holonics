@@ -285,9 +285,13 @@ impl<'c> Resident<'c> {
         }
         // [the lead, November 30] The heard rows' tick stores its rows' shares in every forward (`Constitution::heard`): the writer's reads, which
         // store none, bin them too (`field_heard_bins` reads shares, never scores).
-        let mut store = u32::from(stored || field.heard.as_ref().is_some_and(|hr| hr.tick == k));
+        // [the lead, November 30] Every woven string's tick as the heard tick (`HeardRows::weave`): p268's isolating parities read EQUAL for a
+        // string at the heard tick and DIFFERS for one at a later or an earlier tick, whose rows were binned over a block never zeroed outside
+        // their support.
+        let heard_here = field.heard.as_ref().is_some_and(|hr| hr.strings().iter().any(|&(t, _)| t == k));
+        let mut store = u32::from(stored || heard_here);
         // [the lead, November 30] And the heard rows' tick (`Constitution::heard`): its open places' rows are binned whole by symbol after the tick.
-        if (keep_last && k + 1 == d.ticks) || field.heard.as_ref().is_some_and(|hr| hr.tick == k) {
+        if (keep_last && k + 1 == d.ticks) || heard_here {
             // The last tick's rows are read whole: the entries outside its support read zero.
             card.zero_octets(&tick.e, 0, 8 * heads * pairs).map_err(device)?;
         }
