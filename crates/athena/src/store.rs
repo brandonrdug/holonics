@@ -2002,6 +2002,49 @@ pub fn set_bank_gate_rate(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [measurement; the lead, November 30, the run-time thread's arm DC0 of 09:10 UTC] `hold-bank-read STATE STATE_SHA OUT`: **the state whose
+/// unit bank's readout stands at zero and at rest**: `R` (the block `read..ask_w` of the level's glue) set to zero with its remainders and
+/// carried grains, and its entries' own rates at the held rate (`HELD_RATE`; their moments kept, inert at that rate), so the bank's
+/// reading is out of her face (a readout at zero forms no product) and its covector moves nothing. Every other line kept; read back.
+pub fn hold_bank_read(args: &[String]) -> Result<()> {
+    if args.len() != 4 {
+        return Err("hold-bank-read STATE STATE_SHA OUT".into());
+    }
+    let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
+    let mut learner = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let s = learner.field.scale.as_deref().ok_or("a state with no level")?;
+    let off = s.unit_bank_offsets().ok_or("a state whose level holds no unit bank")?;
+    let base = learner.field.theta.len() + s.coarse.theta.len();
+    let (from, to) = (base + off.read, base + off.ask_w);
+    let mut rates = learner.entry_rates();
+    if rates.len() != learner.field.material_len() {
+        return Err("a state whose rates are not one an entry".into());
+    }
+    rates[from..to].fill(holonics_engine::field::HELD_RATE);
+    learner.own_rates = Some(rates);
+    if let Some(sc) = learner.field.scale.as_deref_mut() {
+        sc.glue[off.read..off.ask_w].fill(0);
+    }
+    if let Some(r) = learner.remainder.as_mut() {
+        r[from..to].fill(0);
+    }
+    if let Some((a, b)) = learner.carried.as_mut() {
+        a[from..to].fill(0);
+        b[from..to].fill(0);
+    }
+    let written = learner.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    std::fs::write(out, &written)?;
+    println!("HOLD_BANK_READ entries={} at={from}..{to} rate={}", to - from, holonics_engine::field::HELD_RATE);
+    Ok(())
+}
+
 /// [definition; the run-time thread's build of November 29 23:04 UTC] `found-unit-bank STATE STATE_SHA OUT`: **the state whose unit bank
 /// joins her face** ([`holonics_engine::field::Learner::with_unit_bank`]): the bank's blocks laid last in the level's glue as founded
 /// (the drive rows drawn, the gates' weights at zero and their biases an octave apart, the readout at zero), so every face is hers bit
@@ -2034,7 +2077,7 @@ pub fn found_unit_bank(args: &[String]) -> Result<()> {
 /// symbol's word at first order** (`Learner::with_symbol_word`): the rings' rows on `PERIODS` (comma-separated, pairwise coprime, e.g.
 /// `5,7,8,9`) laid last at zero, so every face reads as before, at `RATE` bits where the state carries its entries' own rates; with
 /// `project` the tables' rows read onto the word first (every face changes, each table's share of its power kept printed); with `pure`
-/// the rows take no step of their own; with `five` the two moment tables are tied too; with `key:PATH:SHA` each symbol's residues are
+/// the rows take no step of their own; with `five` the two moment tables are tied too, with `six` the unit bank's readout as well; with `key:PATH:SHA` each symbol's residues are
 /// the file's (`(A + 1) · J` numbers), not the byte's own. Every other line kept, read back.
 pub fn found_word(args: &[String]) -> Result<()> {
     // [the lead, November 30] The words `project` (the rows read onto the word, every face changed) and `pure` (the rows take no step of
@@ -2042,10 +2085,11 @@ pub fn found_word(args: &[String]) -> Result<()> {
     // [the lead, November 30] And `five` (the moment tables tied too) and `key:PATH:SHA` (a key file: `(A + 1) · J` residues, symbol by
     // symbol, whitespace between).
     let words: Vec<&str> = args.get(6..).unwrap_or(&[]).iter().map(String::as_str).collect();
-    let (project, pure, five) = (words.contains(&"project"), words.contains(&"pure"), words.contains(&"five"));
+    let (project, pure, five, six) = (words.contains(&"project"), words.contains(&"pure"), words.contains(&"five"), words.contains(&"six"));
+    let count = if six { 6 } else if five { 5 } else { 3 };
     let keyed: Vec<&str> = words.iter().copied().filter(|w| w.starts_with("key:")).collect();
-    if args.len() < 6 || words.iter().any(|w| !matches!(*w, "project" | "pure" | "five") && !w.starts_with("key:")) || keyed.len() > 1 || words.len() != usize::from(project) + usize::from(pure) + usize::from(five) + keyed.len() {
-        return Err("found-word STATE STATE_SHA OUT PERIODS RATE [project] [pure] [five] [key:PATH:SHA|key:likeness|key:code:N]".into());
+    if args.len() < 6 || words.iter().any(|w| !matches!(*w, "project" | "pure" | "five" | "six") && !w.starts_with("key:")) || keyed.len() > 1 || (five && six) || words.len() != usize::from(project) + usize::from(pure) + usize::from(five) + usize::from(six) + keyed.len() {
+        return Err("found-word STATE STATE_SHA OUT PERIODS RATE [project] [pure] [five|six] [key:PATH:SHA|key:likeness|key:code:N]".into());
     }
 
     let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
@@ -2064,16 +2108,18 @@ pub fn found_word(args: &[String]) -> Result<()> {
         // [the lead, November 30] `key:code:N`: a key that is a code on the first N classes (`symbol_word::locate_code`).
         Some(k) if k.starts_with("key:code:") => {
             let distinct: usize = k["key:code:".len()..].parse()?;
-            let tables = end.field.word_tables(five);
-            let (k, residual, opening) = holonics_engine::field::symbol_word::locate_code(&tables, end.field.declaration.alphabet, &periods, &end.field.theta, distinct).ok_or("a code on more classes than the rings hold addresses")?;
+            let tables = end.field.word_tables(count).ok_or("a word's tables over a level with no unit bank")?;
+            let material: Vec<i32> = end.field.material().copied().collect();
+            let (k, residual, opening) = holonics_engine::field::symbol_word::locate_code(&tables, end.field.declaration.alphabet, &periods, &material, distinct).ok_or("a code on more classes than the rings hold addresses")?;
             let n = periods.len();
             let held: std::collections::BTreeSet<&[usize]> = k.chunks(n).take(distinct).collect();
             println!("FOUND_WORD_KEY code distinct={distinct} addresses_held={} residual={residual} opening_residual={opening}", held.len());
             Some(k)
         }
         Some(&"key:likeness") => {
-            let tables = end.field.word_tables(five);
-            let (k, residual, opening) = holonics_engine::field::symbol_word::locate_key(&tables, end.field.declaration.alphabet, &periods, &end.field.theta);
+            let tables = end.field.word_tables(count).ok_or("a word's tables over a level with no unit bank")?;
+            let material: Vec<i32> = end.field.material().copied().collect();
+            let (k, residual, opening) = holonics_engine::field::symbol_word::locate_key(&tables, end.field.declaration.alphabet, &periods, &material);
             println!("FOUND_WORD_KEY located residual={residual} opening_residual={opening}");
             Some(k)
         }
@@ -2084,9 +2130,9 @@ pub fn found_word(args: &[String]) -> Result<()> {
         }
         None => None,
     };
-    let (founded, powers) = end.with_symbol_word(&periods, rate, project, pure, five, key).map_err(|e| e.to_string())?;
+    let (founded, powers) = end.with_symbol_word(&periods, rate, project, pure, count, key).map_err(|e| e.to_string())?;
     for (t, (before, kept)) in powers.iter().enumerate() {
-        println!("FOUND_WORD_KEPT table={} power_before={before} power_kept={kept} share_kept_micro={}", ["enc", "before", "after", "moment_before", "moment_after"][t], if *before > 0 { kept * 1_000_000 / before } else { 0 });
+        println!("FOUND_WORD_KEPT table={} power_before={before} power_kept={kept} share_kept_micro={}", ["enc", "before", "after", "moment_before", "moment_after", "bank_read"][t], if *before > 0 { kept * 1_000_000 / before } else { 0 });
     }
     let written = founded.to_text();
     if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
@@ -2094,7 +2140,7 @@ pub fn found_word(args: &[String]) -> Result<()> {
     }
     std::fs::write(out, &written)?;
     let w = founded.field.word.as_ref().ok_or("a founded state with no word")?;
-    println!("FOUND_WORD periods={:?} rows={} at={:?} five={} keyed={} pure={} entries={} own_rates={} lattice={}", w.periods, w.rows.len(), founded.field.word_at().map(|(b, _)| b), w.five, w.key.is_some(), w.pure, founded.field.material_len(), founded.own_rates.is_some(), founded.lattice.is_some());
+    println!("FOUND_WORD periods={:?} rows={} at={:?} tables={} keyed={} pure={} entries={} own_rates={} lattice={}", w.periods, w.rows.len(), founded.field.word_at().map(|(b, _)| b), w.tables, w.key.is_some(), w.pure, founded.field.material_len(), founded.own_rates.is_some(), founded.lattice.is_some());
     Ok(())
 }
 

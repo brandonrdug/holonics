@@ -967,20 +967,34 @@ impl Constitution {
 
     /// [definition; the lead, November 30] The symbol's word's first entry in the material and its tables' starts, where the field holds
     /// one ([`Constitution::word`]).
-    pub fn word_at(&self) -> Option<(usize, Vec<(usize, usize)>)> {
-        self.word.as_ref().map(|w| (self.material_len() - w.rows.len(), self.word_tables(w.five)))
+    pub fn word_at(&self) -> Option<(usize, Vec<crate::field::symbol_word::Table>)> {
+        self.word.as_ref().map(|w| (self.material_len() - w.rows.len(), self.word_tables(w.tables).unwrap_or_default()))
     }
 
-    /// [definition; the lead, November 30] The class tables a word ties, each `(start, width)`: the three encodings, and with `five` the two
-    /// moment tables after them.
-    pub fn word_tables(&self, five: bool) -> Vec<(usize, usize)> {
+    /// [definition; the lead, November 30] The class tables a word ties, each `(start, width, rows)` in the material, with each table's grain
+    /// and fan-in: the three encodings; with 5 the two moment tables after them; with 6 the unit bank's readout too. `None` for another
+    /// count, or for 6 on a field whose level holds no unit bank.
+    pub fn word_tables_read(&self, count: usize) -> Option<Vec<(crate::field::symbol_word::Table, u32, u64)>> {
         let (l, d) = (&self.layout, &self.declaration);
-        let (dw, km) = (d.width, 2 * d.moment_modes());
-        let mut out = vec![(l.enc, dw), (l.before, dw), (l.after, dw)];
-        if five {
-            out.extend([(l.moment_before, km), (l.moment_after, km)]);
+        let (dw, km, a1) = (d.width, 2 * d.moment_modes(), d.alphabet + 1);
+        let fan = |start: usize| l.fan_in(d, start);
+        let mut out = vec![((l.enc, dw, a1), FACE_BITS, fan(l.enc)), ((l.before, dw, a1), FACE_BITS, fan(l.before)), ((l.after, dw, a1), FACE_BITS, fan(l.after))];
+        if count >= 5 {
+            out.extend([((l.moment_before, km, a1), FACE_BITS, fan(l.moment_before)), ((l.moment_after, km, a1), FACE_BITS, fan(l.moment_after))]);
         }
-        out
+        if count == 6 {
+            let s = self.scale.as_deref()?;
+            let off = s.unit_bank_offsets()?;
+            let base = self.theta.len() + s.coarse.theta.len();
+            let cw = super::unit_bank::BANK_CIRCLES * s.coarse.declaration.width;
+            out.push(((base + off.read, cw, d.alphabet), MATERIAL_BITS, cw as u64));
+        }
+        [3, 5, 6].contains(&count).then_some(out)
+    }
+
+    /// The tables of [`Constitution::word_tables_read`] alone.
+    pub fn word_tables(&self, count: usize) -> Option<Vec<crate::field::symbol_word::Table>> {
+        self.word_tables_read(count).map(|v| v.into_iter().map(|t| t.0).collect())
     }
 
     /// Every family of the material, `(start, len, grain)` over [`Constitution::material_len`].
@@ -1017,11 +1031,11 @@ impl Constitution {
             }
         }
         // [the lead, November 30] The word's three tables, each on the encodings' grain.
-        if let (Some(w), Some((base, tables))) = (&self.word, self.word_at()) {
+        if let (Some(w), Some((base, _))) = (&self.word, self.word_at()) {
             let per: usize = w.periods.iter().sum();
             let mut at = base;
-            for &(_, width) in &tables {
-                out.push((at, per * width, crate::width::FACE_BITS));
+            for ((_, width, _), grain, _) in self.word_tables_read(w.tables).unwrap_or_default() {
+                out.push((at, per * width, grain));
                 at += per * width;
             }
         }
@@ -1075,8 +1089,8 @@ impl Constitution {
             }
         }
         // [the lead, November 30] A word's row is read where its table's row is, at the encodings' fan-in (`agent-inferred`).
-        if let Some((_, tables)) = self.word_at() {
-            out.extend(tables.iter().map(|&(start, _)| self.layout.fan_in(&self.declaration, start)));
+        if let Some(w) = &self.word {
+            out.extend(self.word_tables_read(w.tables).unwrap_or_default().into_iter().map(|t| t.2));
         }
         out
     }
