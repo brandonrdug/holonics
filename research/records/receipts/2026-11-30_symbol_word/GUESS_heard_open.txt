@@ -77,3 +77,18 @@ founding at one is withdrawn.
 Not derived: the size of the term's deposit into the enc rows at a gate of one against the face's own (the digits' rows are
 heard at every sum's answer); whether the free path's value, left with less to fit, keeps what the line's prose asks of it;
 the term on the passage.
+
+The rule's host read, added 2026-11-30 12:13 UTC, before any state of arm HR2 was read (heard/hr_passage.txt; passage_gate.py on
+100 stretches of 160 octets of the held passage, 12,800 places, at the founding state D_XKH_arm; the last tick, head 0):
+ her code on the passage 1.541 nats a place with the term off; with the gate at 0.1, 0.25, 0.5 and one everywhere: 1.545, 1.606,
+ 1.899, 3.196. Head 0's last-tick row holds half or more of itself on the place's own symbol at 2,864 of the 12,800 places
+ (0.22): there the term at a gate of one takes her code from 0.349 to 0.036; at the other 9,936 it takes it from 1.885 to 4.107.
+ A gate open at the first and shut at the rest would read 1.471, 0.070 under the term off.
+ A gate set by her face's own share on what the head hears, with no slopes (agree_gate.py): 1.626 on the passage read once and
+ 1.862 settled; at the control K the held letter 0.404 to 0.539 and 0.633, the closes and the lines' ends within 0.02 of the term off.
+ What it changes: the rule's first clause. A gate founded at one costs the passage 1.65 nats a place at the line's first section,
+ and HR's slopes moved a gate 0.1 to 0.3 in 400 sections, so the founding at one does not go to the line's mix whatever HR2
+ reads. HR2 stays what it is on the cross world alone: a read of whether the term, open while the copies are learned, holds
+ their fit and carries a held letter. The line's form needs a gate that is shut on the passage at its founding and open under a
+ move's word. Whether the place's own state tells the two apart (the gate's operand at its consumer) is read next, on half the
+ places and scored on the other half. The items keep their words and weights.
