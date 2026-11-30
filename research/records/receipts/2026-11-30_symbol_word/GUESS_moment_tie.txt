@@ -53,3 +53,37 @@ move's own word, and the key is the first term, as the lead has it. (c) holds an
 scalar sinks it; read the lowercase readout bias.
 
 Not derived: what the tie costs her prose beside the passage (XP paid 1.8 times the passage's code with three tables tied).
+
+GUESS_M1b, fixed 2026-11-30 08:37 UTC by the run-time thread (read from the clock), a second guess on the same arm. GUESS_M1 above
+stands as fixed and is scored as it reads. Between the two, the lead's arm DC was scored (GUESS_W4.txt: the word on all five tables,
+a located code key on rings 3, 5, 7; nothing more carried by its counts) and the lead's arm DM (the word on all five tables, the
+class-residue key on 5, 7, 8, 9: GUESS_M1's arm) was started; it stood near section 250 of 400 when this was written, and none of
+its panels existed.
+
+What was read in between (near_key.py and one count beside it, on DC's three panels at 400 sections; the lead's states and panels as
+text):
+- Copy on the held lowercase letters, 92 one-symbol writes: the reference's letter 4; a symbol copy was shown on that shares 2 of
+  the 3 rings with the reference 43, one that shares 1 ring 18, none 13; another lowercase letter sharing 2 rings 10. No shown
+  symbol shares all 3 rings with a held one, so 2 is the most a shown symbol can share, for every item. The written symbol shares
+  1.54 of 3 rings with its reference where a shown symbol shares 0.58 by chance. At DP (three tables) the same count was 0.59 of 4
+  against 0.57.
+- Reverse on the held capitals, 101 writes: the reference 8, another capital sharing 2 rings 27, sharing 1 ring 40; 1.29 of 3 rings
+  against 0.49 by chance.
+- The readout's bias did not move (lowercase -0.05 bits in 400 sections, every set within 0.1): the private scalar is not the term.
+So with every row a symbol stands by on the word, the word is carried: two of a held symbol's three residues reach the answer. The
+write then goes to the shown symbol nearest by word, and not to the held symbol, which alone holds all three.
+
+The term named for that (0.6): the comparison at every shown source also says "not the held symbol", and with no private row left
+the only place that can be written is in pairs of rings: a held address differs from the shown address nearest it in one residue,
+and what tells them apart at that shown source (the held one's third residue against the two they share) is pushed down at every
+section. At the held source the same pair terms fire and push its own third residue down. Sharing rows by ring gives the move to a
+held symbol; nothing makes the move's pairing ring by ring.
+
+For DM at 400 sections, three panels:
+(a) 0.65. Copy on the held lowercase letters writes the letter itself in 20 or fewer of 108 items (GUESS_M1 said 54 or more).
+(b) 0.6. The written symbol shares between 1.5 and 2.4 of 4 rings with its reference (chance 0.57; GUESS_M1 said 2.5 or more),
+    and more of the items share 2 rings than any other count (0.5).
+(c) 0.65. Of those writes, six in ten or more are symbols copy was shown on.
+(d) 0.5. Reverse on the held capitals: the written symbol shares 1.0 or more of 4 rings with its reference (chance 0.58).
+If (b) holds, the next build is a transport that pairs ring by ring (each ring's rows on a face lane of their own, the pairing
+read lane by lane), or a comparison that does not count a symbol the world never writes; which, is derived before either is built.

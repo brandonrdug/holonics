@@ -19,8 +19,18 @@ card time, no deposit. Host threads: one. Each ruler ran in under a minute.
 | `moment_dose.py`, `moment_dose.txt` | The cosines of a letter's two cases in all five tables at the free-row state, and the carried share of held lowercase items by thirds of each. |
 | `toy_key.py`, `toy_key.txt` | The planted learner at the lead's own key and the cross world's own shown sets, with the rings a preferred symbol shares with the reference. |
 | `GUESS_moment_rows.txt`, `plant_rows.py`, `score_rot.py`, `score_rot_control_*.txt` | GUESS_W2, the tool that rotates the moment rows or plants a letter's two cases on one row in all five tables, its scorer, and the scorer on the two unplanted states. Planted states' sha256: `a28e479221753d2f` (rotation at the word-alone arm), `5b125026b2e2525b` (rotation at the free-row arm), `1491c5a1eae83062` (cases on one row, five tables). |
+| `score_twin_TWIN600.txt`, `score_twin_control_XB1000.txt`, `score_twin_TWINALL.txt`, `score_rot_MROTDP.txt`, `score_rot_MROTXB.txt` | The lead's panels on the planted states, counted by item: the scores of the twin guess and the moment guess (the record's §10.1). |
+| `moment_dose2.py`, `moment_dose_DF.txt` | The carried share of held lowercase items by thirds of each table's twin cosine, on the free rows of the cross world alone (DF). |
+| `GUESS_moment_tie.txt` | GUESS_M1, fixed before any build of this thread's knowledge tied a moment table on the word: the word-alone arm run again with `moment_before` on the word's key. Its head notes the collision of names with the lead's `GUESS_W1.txt` to `GUESS_W4.txt`. |
+| `reach/plant_store.py`, `reach/rot_copy.tsv`, `reach/rot_reverse.tsv`, `reach/run_rot.sh`, `reach/rot_DF400.txt`, `reach/rot_DP400.txt` | The rotation read (§10.3): one class-indexed store's rows moved one step within the capitals and the digits at a saved state, then the host ruler `read-reach` on rows that ask for the source's symbol, the next or the one before. The rows are synthetic (four items a row). |
+| `reach/rows_copy.tsv`, `reach/rows_reverse.tsv`, `reach/run_cut.sh`, `reach/reach_table.py`, `reach/cut_states.txt` | The path read (§10.4): the same ruler with a cut before the answer, the law's paths let across one at a time or all but one, at four saved states (DF and DP at 400 sections, XB at 600, the five-table twin). `cut_states_255.txt` is a first pass whose settings also opened two paths the law does not hold; nothing is quoted from it. |
 
 The states and the panels are the lead's, under its run directory; none is in the tree. The rulers take their paths as arguments.
+
+The reads under `reach/` ran in a cloud container on one host thread, from states staged out of the lead's run directory (sha256
+beginning DF 400 `d17ac96e2dc9`, DP 400 `896e9a743043`, XB 600 `297b9b5462dc`, the five-table twin `1491c5a1eae8`), with `athena`
+built from main at `c135db7c5` against a stand-in for the driver library (the host commands open no card). A read took 2 to 20
+seconds; the whole of `run_rot.sh` on one state about 2 minutes, `run_cut.sh` on four states about 4.
 
 ## The build and its arms (the lead)
 
