@@ -4,3 +4,17 @@ T5a400 products whole of 24 by width over 0/1/3 before: product-w1=2 product-w2=
 WB600 products whole of 24 by width over 0/1/3 before: product-w1=7 product-w2=14 product-w3=3 product-w4=4 product-w5=5
 WB800 products whole of 24 by width over 0/1/3 before: product-w1=5 product-w2=18 product-w3=3 product-w4=5 product-w5=6
 WB1000 products whole of 24 by width over 0/1/3 before: product-w1=17 product-w2=11 product-w3=3 product-w4=5 product-w5=6
+WC1250 products whole of 24 by width over 0/1/3 before: product-w1=7 product-w2=14 product-w3=3 product-w4=4 product-w5=6
+WC1500 products whole of 24 by width over 0/1/3 before: product-w1=16 product-w2=13 product-w3=4 product-w4=6 product-w5=6
+WC1750 products whole of 24 by width over 0/1/3 before: product-w1=10 product-w2=12 product-w3=3 product-w4=3 product-w5=6
+WC2000 products whole of 24 by width over 0/1/3 before: product-w1=16 product-w2=11 product-w3=4 product-w4=5 product-w5=6
+
+Past two digits every whole product is one by 0 or by 1 (two of each width's eight items, on every panel). The products by 2 to 9 alone,
+the first line written against the reference answer (product_places.py: n items; whole; the length; the units place; the leading place;
+the mean share of places, right-aligned):
+WA400  w3: n=21 whole=0 len=20 units=11 lead=17 places=0.40   w4: n=18 len=6 units=7 lead=17 places=0.22   w5: n=18 len=13 units=5 lead=9 places=0.17
+WB1000 w3: n=21 whole=0 len=21 units=21 lead=21 places=0.58   w4: n=18 len=3 units=9 lead=17 places=0.18   w5: n=18 len=17 units=14 lead=12 places=0.31
+WC1250 w3: n=21 whole=0 len=21 units=19 lead=16 places=0.51   w4: n=18 len=1 units=13 lead=18 places=0.22   w5: n=18 len=17 units=15 lead=13 places=0.31
+WC1500 w3: n=21 whole=1 len=21 units=19 lead=21 places=0.55   w4: n=18 len=1 units=13 lead=17 places=0.26   w5: n=18 len=18 units=15 lead=12 places=0.31
+WC1750 w3: n=21 whole=0 len=21 units=20 lead=20 places=0.55   w4: n=18 len=2 units=8 lead=17 places=0.19   w5: n=18 len=17 units=14 lead=14 places=0.38
+WC2000 w3: n=21 whole=1 len=20 units=19 lead=20 places=0.54   w4: n=18 len=0 units=14 lead=18 places=0.19   w5: n=18 len=18 units=17 lead=16 places=0.41
