@@ -1,0 +1,14 @@
+GUESS_S9, fixed 2026-11-30 17:35 UTC by the lead (read from the clock), before any state of the line's mix trains on `mixed`.
+
+The question (the coordinator's ask of 17:35 UTC): the mixed lines carried the moves to the never-shown letters on the dwell (MX0: held
+reversal 26 to 55, copy 52 to 68, nothing else moving), where the cross world takes the whole section. Does it carry on the line's own mix,
+with the passage and the sentence world on? From XB/STATE.600 (the cross world on the line's mix, section 1,000; e5t2's arm of GUESS_X2,
+free rows, its unit bank as trained):
+- Arm LMX: `set-terrain-count … 8 OUT drawn cross shown mixed` (the sentence world and the passage's tension kept).
+- Control LCS: `… drawn cross shown` (the pair shown, no mixed lines): one change between them.
+Each 400 sections on e5tj, saves every 200, the cross panel (none, one, three before) and the terrain panel (none, one, three, seven before)
+at each, and read-cavity on MEAN.400 at 2,000 places (the held passage's code over the mean of sections 201 to 400).
+(a) 0.5. LMX's held reversal at 400: 20 or more items above LCS's (of 105).
+(b) 0.5. LMX's held copy at 400: 10 or more above LCS's (of 108).
+(c) 0.65. LMX's held passage code at MEAN.400 within 0.01 nats a place of LCS's.
+(d) 0.6. LMX's terrain panel (none and one before) within 4 of LCS's.
