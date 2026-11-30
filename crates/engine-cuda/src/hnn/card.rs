@@ -212,6 +212,26 @@ impl Card {
         })
     }
 
+    /// [realization; November 30] **A span of a block**: `len` elements of `T` from the octet `offset` of `block`, read as a buffer of
+    /// this card. The octets stay the block's: the span is returned where no drop runs (a buffer's drop drains the stream and
+    /// releases its address), and whoever holds it keeps the block alive for as long. Refused where the span leaves the block or
+    /// its address is not whole in `T`'s alignment.
+    pub(crate) fn span<'c, T: Copy>(&'c self, block: &CardBuffer<'c, u8>, offset: u64, len: usize) -> Result<core::mem::ManuallyDrop<CardBuffer<'c, T>>, CardError> {
+        self.owns(block)?;
+        let octets = (len as u64).checked_mul(core::mem::size_of::<T>() as u64);
+        let end = octets.and_then(|o| o.checked_add(offset));
+        let address = block.device_ptr().checked_add(offset);
+        match (end, address) {
+            (Some(end), Some(address)) if end <= block.len as u64 && address % core::mem::align_of::<T>() as u64 == 0 => {
+                // SAFETY: the span lies inside `block`, checked above, at an address whole in `T`'s alignment; it is wrapped where no
+                // drop runs, field by field (the inner buffer is moved into a value that is itself never dropped).
+                let buffer = core::mem::ManuallyDrop::into_inner(unsafe { DeviceBuffer::span(address, len) });
+                Ok(core::mem::ManuallyDrop::new(CardBuffer { card: self, buffer, len }))
+            }
+            _ => Err(CardError::Shape { what: "a span within its block", expected: block.len, found: end.map_or(usize::MAX, |e| e as usize) }),
+        }
+    }
+
     /// A buffer of `len` zeros, zeroed on the card's stream.
     pub fn zeroed<T: DeviceZeroable>(&self, len: usize) -> Result<CardBuffer<'_, T>, CardError> {
         let buffer = self.alloc::<T>(len)?;

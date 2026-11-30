@@ -232,7 +232,11 @@ once an epoch with its sums in the carriers its operands prove, the median secti
 By phase, a section then: the card's work with its return about 630 ms and its wait before each tick's exposure 180, the pool's
 takes 170 (13 GB freed and taken again a section, touching no value), the face on the host 130, and the host outside the card and
 between batches about 120 ([the record](../research/records/2026-11-29_A_LAP_TOOK_38_MINUTES_ON_NOVEMBER_24_AND_93_ON_NOVEMBER_29_A_THIRD_OF_A_SECTION_WAS_THE_LEVELS_FACE_ON_THE_HOST_WITH_THE_CARD_IDLE_AND_THE_FACE_IS_NOW_READ_ONCE_AN_EPOCH_WITH_ITS_SUMS_IN_64_BITS.md),
-with its [receipts](../research/records/receipts/2026-11-29_section_time/README.md)).
+with its [receipts](../research/records/receipts/2026-11-29_section_time/README.md)). The pool's takes are the next term: a batch's
+buffers are sized by that batch and the live set's peak passes the budget, so nothing kept fits the next batch (194 allocations and
+151 frees a section, each free draining the stream). From November 30 the buffers are ranges of one block carved by address, with
+the driver for what it cannot hold; it is built and has run on no card yet
+([the record](../research/records/2026-11-30_A_BATCHS_BUFFERS_ARE_SIZED_BY_THAT_BATCH_SO_NOTHING_KEPT_FITS_THE_NEXT_THE_CARDS_BUFFERS_BECOME_RANGES_OF_ONE_BLOCK_AND_THE_ENGINES_GATE_READS_A_REFERENCE_OF_FEWER_PLACES.md)).
 
 ## 7. The commands
 

@@ -186,6 +186,9 @@ pub struct FieldProfile {
     pub pool_pressure: std::collections::BTreeMap<(u32, u64), [u128; 4]>,
     pub pool_freed: std::collections::BTreeMap<u64, u64>,
     pub pool_peak: (u64, u64),
+    /// [measurement; November 30] The card's block: its octets, the takes it served, the most octets its ranges held at once, the
+    /// takes it refused and their octets, and the free octets and the longest free range at the refusal that left the most free.
+    pub block: [u64; 7],
     /// [measurement; G143] The phase (the last mark) of the live set's peak and the live octets by take line there; and each phase's largest live set.
     pub peak_phase: &'static str,
     pub peak_by_line: Vec<(u32, u64)>,
