@@ -214,6 +214,48 @@ same carried phases; a non-commuting string read by its trace; the covector the 
 the symbols' directions are orthogonal, `F_u` is the plain projection and the form is §5's. Their directions on the line's free rows
 are near orthogonal, and on a symbol's word they are not.
 
+### 5.2 The premise read: the cancellation that carries a period is in the exponent
+
+Read before any build (`interference_premise.py`, `INTERFERENCE_PREMISE.txt`, 20:20 UTC, host). On the prime bank's turned charges,
+two decodes were each fitted on a voice's prompt, then wrote 3,200 samples freely, fed back. The first is the additive superposition of
+§5, `q(u) ∝ |⟨v_u, Φ⟩|²` with free complex directions. The second is the softmax of the same features' real and imaginary parts, her
+face's own form.
+
+| | voice 0 | voice 32 | voice 96 |
+|---|---|---|---|
+| held | 0.30 at 292, static 0.005 | 0.82 at 185, 0.023 | 0.87 at 71, 0.074 |
+| additive superposition | 0.17 at 236, 0.170 | 0.32 at 165, 0.116 | 0.29 at 179, 0.002 |
+| softmax of the same features | 0.56 at 103, 0.088 | 0.92 at 163, 0.036 | 0.38 at 147, 0.000 |
+
+The additive form, fitted freely, added static and lost the period. Its weight of 0.7 in §5 is scored a miss at this reading, though
+the ruler fits directions with no frame and no phase-locked circles. The softmax of the charges' real and imaginary parts is
+`exp Σ_k |w_k||Φ_k| cos(arg Φ_k − arg w_k)`, a product of one phase lobe a circle. A circle out of phase with a symbol multiplies that
+symbol's weight down, which is cancellation in the exponent. It is exponentially deep, where the additive square cancels only at exact
+opposition. The product concentrates where every circle's phase agrees, a lattice of coprime circles meeting. On voice 32 it held the
+period at 0.92 (lag 163, held 185) with the held voice's static. So the cancellation that carries a period is the convergence of a
+product of phase lobes, the Euler product's form across coprime rings. The woven product of §1 had that form but read real shares, so
+it dropped the phases that cancel. Her face is already a softmax of her state, and the bank's circles enter her state through their
+columns of `W`. The bank's arm (GUESS_B1) is therefore this decode, learned, and it is read before any additive second face is built.
+
+**Brandon, 20:16 UTC, on the objects** ("probability" and "statistics" as convergence and divergence through cancellation; geometry
+emerging from frequencies and counts; a medium's permittivity and permeability; crystallization; strings that coarse-grain into
+their own basis):
+- *Convergence, not probability.* A write is where the bank's product of lobes converges: each circle's factor near one where its
+  phase agrees, and small where it does not. The measure the face normalizes is the area of the converged region. The transcendentals
+  enter as the areas they are (`e` from the lobe's exponent, `π` from a circle's turn).
+- *Permittivity and permeability, a circle each.* A circle stores charge by its keep, `|γ| = 1/(1 + d)`, the capacitive side. It moves
+  phase by its turn `θ` a tick, the inductive side. Its group `2P` is its quality, and its turn over its keep is its impedance: a voice
+  drives most power into the circles whose impedance matches it, the circles at its period and harmonics. The bank is a medium of
+  coprime cells, and a voice's period is the index at which the medium transmits it.
+- *Crystallization.* While circles slip against each other, their relative phases drift and the state is a fluid of phases. Where
+  circles at commensurate periods (a voice's harmonics, a line's length and its words) stop slipping, their relative phases lock and the
+  state condenses into a lattice in time, a standing wave. The order parameter is the circles' relative-phase coherence. The leak is the
+  heat that melts it: a circle's group is its temperature's inverse, a store's state.
+- *Strings that compound.* A locked group of circles is one string at the level above: a pitch from its harmonics, a word from its
+  letters, a meter from its beats. The coarse level takes those locks as its own basis, with its own rings (the locks' common periods)
+  and its own normality (the quotient each lock leaves). The level's sites are already read at the landmarks of its news. Its basis is
+  then the crystallized locks, not a copy of the fine field's.
+
 ## 6. What this could repeat
 
 - A count by doubling (the 512): the bank's count is read from its band and range, and its periods are primes.
@@ -226,7 +268,7 @@ are near orthogonal, and on a symbol's word they are not.
 
 ## Sources
 
-Brandon's messages of 18:23, 18:33, 19:24, 20:11 and 20:13 UTC and of November 29, 22:09 UTC (with the list the division record charts, its §8); the records of November 23 (§6), November 24 (§3, §5, §6) and 18:25 UTC today;
+Brandon's messages of 18:23, 18:33, 19:24, 20:11, 20:13 and 20:16 UTC and of November 29, 22:09 UTC (with the list the division record charts, its §8); the records of November 23 (§6), November 24 (§3, §5, §6) and 18:25 UTC today;
 receipts `2026-11-30_woven_strings/` (`weave_ruler.py`, `WEAVE_RULER_6.txt`, `WEAVE_RULER_8.txt`, `GUESS_W2.txt`, `circle_periods.py`,
-`CIRCLES_W127w.txt`, `bank_premise.py`, `BANK_PREMISE.txt`, `GUESS_B1.txt`, `plant_grips.py`, `woven_parity_p263.txt`),
+`CIRCLES_W127w.txt`, `bank_premise.py`, `BANK_PREMISE.txt`, `interference_premise.py`, `INTERFERENCE_PREMISE.txt`, `GUESS_B1.txt`, `plant_grips.py`, `woven_parity_p263.txt`),
 `2026-11-30_code_world/GUESS_C2.txt`, `2026-11-30_sound_writes/COMB_W127w.txt`.
