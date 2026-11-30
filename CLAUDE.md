@@ -1189,7 +1189,14 @@ Commands use Bash; with a fish shell, invoke Bash explicitly. CUDA may need
    a state carrying every part the line trains (LINE's `TRAINS`, and `PARITY_FROM` where the
    reproduced lap's state lacks one; `tools/state_families.py` checks it before the card runs).
    Reason: from November 24 to 28 the line trained the rings' fades while the parity read a state
-   with none, and the card's fade covector stood about 2.5% under the host's on W134's state;
+   with none, and the card's fade covector stood about 2.5% under the host's on W134's state.
+   The read may stand against a reference of fewer places: where LINE names `REF_PLACES` and
+   `REF_OUT`, a gate that ends EQUAL at the line's count writes its build's read of that many
+   places from the same mean, and later gates read that many against it (the script's header
+   states the chain and what the short read cannot see; `tools/test_gate_engine.py` holds it on a
+   stand-in). Reason: the gate asks for the read's bits and never for the line's level, and on
+   November 30 the read took about 20 of the gate's 28 minutes on an evening of three gated
+   builds; the line's own read after a lap keeps its full count;
 4. when Lean changes: the library build, `bash tools/lean_check.sh`, on the changed modules and on
    the library they join (`bash tools/lean_check.sh HolonicsResearch` for a research module, so its
    names are read beside the rest; it runs wherever the agent is, rule 4).

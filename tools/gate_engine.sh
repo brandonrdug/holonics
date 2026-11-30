@@ -8,6 +8,7 @@
 #   FROM            the saved state a lap of the line trained from, and LAP_LOG that lap's log;
 #   MEAN READ_OUT   a lap's mean state and the directory its own read-cavity wrote (its cavity.tsv);
 #   PLACES          the read's places (the line's read script's count);
+#   REF_PLACES REF_OUT  optional: a smaller count of places and a directory for the gate's own reference read (step 3, below);
 #   TRAINS          the state the line trains now (its last lap's end, or the state its running arm trained from);
 #   PARITY_FROM     optional: the state the parity reads, carrying every part of TRAINS (default FROM), with PARITY_S and PARITY_C2
 #                   its store and training codec (default S and C2) and PARITY_LAP_LOG the log of a lap that trained from it;
@@ -22,7 +23,20 @@
 #      (STORE_PARITY_DONE ... EQUAL), and the run's STORE_SECTION lines equal to the lap's own (tools/reproduction.py) where a lap trained
 #      from that state (FROM's, or PARITY_LAP_LOG); otherwise the 24 sections of step 2 are the reproduction;
 #   2. train-store on 24 of the line's sections from FROM, the card alone: the lines equal to the lap's;
-#   3. read-cavity on MEAN: its cavity.tsv equal byte for byte to the lap's own read.
+#   3. read-cavity on MEAN: its cavity.tsv equal byte for byte to the lap's own read. Where LINE names REF_PLACES and REF_OUT, a gate that
+#      ends EQUAL writes its build's read of REF_PLACES places from MEAN into REF_OUT (once, where REF_OUT does not stand), and from
+#      then on step 3 reads REF_PLACES places and compares them with that reference. A gate that reads the reference says so
+#      (GATE_READ_AT). The reference stands for the inputs it was read from (its count, the units, the store, the keys, the codec
+#      and MEAN, by their digests in REF_OUT/OF): under any other the gate reads the lap's own read again, and removing REF_OUT lets
+#      the next gate that ends EQUAL write it anew.
+# Why a reference of fewer places (November 30): the gate asks whether a build's read gives the bits the line's read gave, and never
+# what the line's level is. On e5sm's gate of that day the read took about 20 of the gate's 28 minutes (11 slices of 20,000 places,
+# about 115 s each, beside 8.4 minutes of parity and 0.4 of reproduction), and the lead gated three builds in one evening. A slice's
+# read is cut afresh from stretch 1, whole stretches until its count of places (`held_stretches`), and every kind of read runs on
+# every slice (the open place, the whole masks, the frontier, the strand, the copy, the later start), so a read of 2,000 places is the
+# first tenth of each slice's stretches through the same code, about 12 s a slice. The chain of equality is the gate's own: the lap's
+# read, a build equal to it at the line's count, and the reference that build wrote. What the short read cannot see is a difference
+# that only a stretch past its count meets; the line's own read after each lap, at its full count, is where that would show.
 # Why the parity reads its own state (November 28, the fade's parity): from November 24 the line trained the rings' fades while gate 3's
 # parity read LINE_W109's state, whose declaration held none, so no gate compared the card's fade covector with the host's; on W134's
 # state it read about 2.5% under the host's (the opening's comparison's share of it entered the card's covector once where each of a
@@ -51,6 +65,12 @@ if [ "$PARITY_FROM" = "$FROM" ]; then PARITY_LAP_LOG=${PARITY_LAP_LOG:-$LAP_LOG}
 python3 -I "$ROOT/tools/state_families.py" --covers "$PARITY_FROM" "$TRAINS" || { echo "GATE_ENGINE DIFFERS"; exit 1; }
 mkdir "$OUT" || exit 2
 status=0
+# Step 3's count and what it is compared with: the lap's own read, or the reference a gate that ended EQUAL wrote.
+AGAINST=lap
+# A reference stands for the inputs it was read from (REF_OUT/OF: the count and the digests of the units, the store, the keys, the codec and MEAN).
+of() { echo "$REF_PLACES $(sha "$U0") $(sha "$S/STORE.tsv") $(sha "$K") $(sha "$C") $(sha "$MEAN")"; }
+if [ -n "${REF_PLACES:-}" ] && [ -n "${REF_OUT:-}" ] && [ -s "$REF_OUT/cavity.tsv" ] && [ "$(cat "$REF_OUT/OF" 2>/dev/null)" = "$(of)" ]; then AGAINST=reference; PLACES=$REF_PLACES; READ_OUT=$REF_OUT; fi
+read_cavity() { env -i HOME="$HOME" PATH="$PATH" $M "$1" timeout 1800 "$BIN" train complete-language read-cavity "$U0" "$(sha "$U0")" "$S" "$(sha "$S/STORE.tsv")" "$K" "$(sha "$K")" "$C" "$(sha "$C")" "$2" "$MEAN" "$(sha "$MEAN")" "$3"; }
 (
   echo "# gate begun $(date -u +%H:%M:%S)"
   echo "# parity: host threads ${PARITY_THREADS:-all}"
@@ -58,7 +78,7 @@ status=0
   echo "# parity: exit $? $(date -u +%H:%M:%S)"
   env -i HOME="$HOME" PATH="$PATH" $M repro timeout 1800 "$BIN" train complete-language train-store "$U0" "$(sha "$U0")" "$S" "$(sha "$S/STORE.tsv")" prefix "$K" "$(sha "$K")" "$C2" "$(sha "$C2")" "$H" "$(sha "$H")" 24 24 1800000 "$OUT/repro" "$FROM" "$(sha "$FROM")" > "$OUT/repro.log" 2>&1
   echo "# repro: exit $? $(date -u +%H:%M:%S)"
-  env -i HOME="$HOME" PATH="$PATH" $M read timeout 1800 "$BIN" train complete-language read-cavity "$U0" "$(sha "$U0")" "$S" "$(sha "$S/STORE.tsv")" "$K" "$(sha "$K")" "$C" "$(sha "$C")" "$PLACES" "$MEAN" "$(sha "$MEAN")" "$OUT/read" > "$OUT/read.log" 2>&1
+  read_cavity read "$PLACES" "$OUT/read" > "$OUT/read.log" 2>&1
   echo "# read: exit $? $(date -u +%H:%M:%S)"
 )
 grep -h "^STORE_PARITY" "$OUT/parity.log"
@@ -69,7 +89,18 @@ else
   echo "GATE_PARITY_SECTIONS unread: no lap trained from the parity's state (the 24 sections below are the reproduction)"
 fi
 python3 -I "$ROOT/tools/reproduction.py" "$OUT/repro.log" "$LAP_LOG" 24 --no-save || status=1
+echo "GATE_READ_AT places=$PLACES against=$AGAINST"
 if cmp "$OUT/read/cavity.tsv" "$READ_OUT/cavity.tsv"; then echo "GATE_READ cavity.tsv EQUAL"; else echo "GATE_READ cavity.tsv DIFFERS"; status=1; fi
+if [ $status -eq 0 ] && [ $AGAINST = lap ] && [ -n "${REF_PLACES:-}" ] && [ -n "${REF_OUT:-}" ]; then
+  if [ -e "$REF_OUT" ]; then
+    echo "GATE_REFERENCE unwritten: $(basename "$REF_OUT") stands for other inputs or without a read (remove it and the next gate that ends EQUAL writes it)"
+  elif read_cavity reference "$REF_PLACES" "$REF_OUT" > "$OUT/reference.log" 2>&1 && [ -s "$REF_OUT/cavity.tsv" ]; then
+    of > "$REF_OUT/OF"
+    echo "GATE_REFERENCE written places=$REF_PLACES"
+  else
+    echo "GATE_REFERENCE unwritten: the read of $REF_PLACES places failed (reference.log)"
+  fi
+fi
 grep -h "^MEASURE" "$OUT"/*.log
 echo "GATE_ENGINE $([ $status -eq 0 ] && echo EQUAL || echo DIFFERS)"
 exit $status
