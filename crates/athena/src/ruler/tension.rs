@@ -985,44 +985,74 @@ pub fn read_section_covectors(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the run-time thread, November 30; atlas `deposition.shared-entry-lever-point`] `read-world-covectors UNITS UNITS_SHA STORE
-/// STORE_SHA ROLE KEYS KEYS_SHA CODEC CODEC_SHA SECTIONS STATE STATE_SHA`: **which stream pushes against which at a state.** `SECTIONS`
-/// sections (a multiple of [`WORLD_GROUPS`]) are drawn from the state's own pass as `train-store` draws them (the terrain first,
-/// [`crate::store::terrain_section`], then the passage's stretches under the pass's two bounds, joined where the pass joins them; a
-/// world's acts are not posed: every region is read as the terrain and the passage wrote it), and each section's regions are read and
-/// returned a stream at a time, nothing deposited: the arithmetic world's regions (in two halves, its even and its odd regions of the
-/// section), the sentence world's, and the passage's. A stream's covector is summed by group, a section's group its count modulo
-/// [`WORLD_GROUPS`].
+/// [measurement; the run-time thread, November 30; atlas `deposition.shared-entry-lever-point`, `deposition.stream-descent-heat`]
+/// `read-world-covectors UNITS UNITS_SHA STORE STORE_SHA ROLE KEYS KEYS_SHA CODEC CODEC_SHA SECTIONS STATE STATE_SHA`: **which stream moves
+/// which stream's cost at a state, by its push and by its scatter.** `SECTIONS` sections (a multiple of [`WORLD_GROUPS`]) are drawn from the
+/// state's own pass as `train-store` draws them (the terrain first, [`crate::store::terrain_section`], then the passage's stretches under
+/// the pass's two bounds, joined where the pass joins them; a world's acts are not posed: every region is read as the terrain and the
+/// passage wrote it), and each section's regions are read and returned a stream at a time, nothing deposited. A stream's covector is summed
+/// by group, a section's group its count modulo [`WORLD_GROUPS`]. The streams ([`WORLD_STREAMS`]):
+///
+/// - `answers_1`, `answers_2`: the arithmetic world's regions with their answers' places alone compared (each record's places after its
+///   ` = ` through its line feed; the rest [`holonics_engine::field::UNCOMPARED`], read and returning nothing), in two halves. A kind's
+///   regions go to the halves in turn by that kind's own count, so each half holds every kind alike.
+/// - `expressions_1`, `expressions_2`: the same regions with their other places compared, whose operands no reader can know. A place read
+///   and not compared changes no other place's reading, so the two parts sum to the stream as the terrain wrote it; the first section's
+///   first half is also read whole, and `WORLD_PARTS` prints the power of whole less parts beside the whole's (the split's planted law).
+///   A region not read by two streams compares its answers alone as the terrain wrote it, and stands whole in its answers' half.
+/// - `held`: as many regions as the section's arithmetic ones, of records whose expressions no section ever writes
+///   ([`crate::world::record_held`]: the terrain panel's kind of record), posed as the terrain poses its own, their answers' places alone
+///   compared. It is read and never part of a section's deposit: its covector is what a deposit on the unseen records would ask for.
+/// - `sentences`, `passage`: the sentence world's regions and the passage's, as written.
 ///
 /// The metric is the deposit's step. An entry moves by `2^(−rate) m / (⌊√v⌋ + 1)` a section, `m` its first moment of the streams'
 /// summed covector on the deposit's grain and `v` its second ([`holonics_engine::deposit::deposit_step`]), so the product
 /// `C(X, Y) = Σ_i X_i Y_i 2^(−rate_i) / √(v_i + 1)`, every covector on the deposit's grain
 /// ([`holonics_engine::deposit::on_step_grain`]), is what stream `Y`'s push moves stream `X`'s own cost by in a section, in one unit
-/// for every family (each sum's entry is weighed here by the root of that weight, so the products carry it; the pooled divisor of a
-/// map under its chain's budget is read as its entries' own).
+/// for every family and on `2^(−32)` bits (the pooled divisor of a map under its chain's budget is read as its entries' own). An entry
+/// whose moments are both zero opens, at its first section, at that section's own covector and its square
+/// ([`holonics_engine::deposit`]), so its `v` is read here as the mean square of the read's own summed covector there; the entries so
+/// read are counted a family (`unopened`). Why: on November 30 a state whose bank had been grown at zero moments read three families of
+/// zero second moment at the whole weight `2^(−rate)`, and they carried the row (the state `AB200` of that day's receipts).
 ///
-/// Why: such a deposit rests where the streams' summed covectors cancel entry by entry (`Σ_k G_k = 0`, atlas
-/// `deposition.shared-entry-lever-point`). The arithmetic world's own push lowers its cost by `C(a, a)` a section and stream `k`'s
-/// raises it by `−C(a, k)`, so `σ_k = −C(a, k) / C(a, a)` is stream `k`'s share of the push against it: the shares sum to one where
-/// the entries rest, over one while the arithmetic world's law is losing ground and under one while it is regained. The record of
-/// November 30 derived two terms for what the arithmetic world paid when the sentence world entered the terrain (its dose cut, so
-/// the passage's hold of a shared entry grew; the sentence world's own arm), and the panels do not part them: this read does, at one
-/// state, in a section's time a section.
+/// Why two orders, and the step the state holds. Near rest a section's covector is `H x + ξ`, `x` the state's place against the rest
+/// position and `ξ` the section's draw (covariance `C`, a new draw a section). A frozen state's standing covector is `H x`, so a
+/// stream's descent `Σ_k C(X, k)` reads `xᵀ H_X P H x`: at rest the power of the standing spread, `F_X = tr(H_X P H Σ)`, with a drift
+/// `D_X` beside it where the stream still travels. The deposit carries its step: the first moment moves toward a section's covector by
+/// `a = 2^(−FIRST_RATE)` and the entry steps by the moved moment ([`holonics_engine::deposit::FIRST_RATE`]; the move of
+/// `HNN/DepositMove`). At rest that gives, for every stream and whatever entries the streams share, a price of the step held before a
+/// section of `−(a / (2 − a)) F_X` and a heat of `(a / (2 − a)) F_X` a section (`HNN/StreamHeat`: `rest_carried`): the held step prices
+/// at minus the heat, and a frozen state's push stands `(2 − a) / a = 15` times over the heat its line pays. With both read,
+/// `F_X = (2 − a)(descent − fall) / 2` and `D_X = (a · descent + (2 − a) · fall) / 2` (`spread_and_drift`). The scatter reads the spread
+/// a second way: to first order in the step `F_X = ½ tr(H_X P C P)` (atlas `deposition.rate-temperature-standing-spread`,
+/// `P H Σ + Σ H P = P C P`), and where a stream's scatter is its curvature (`C_X = H_X`, the Fisher case: her shares calibrated at its
+/// places, the generated worlds') that is a product of covectors as well: with `q = ⟨X_g − X_g′, k_h − k_h′⟩` over four unlike groups
+/// of `n` sections, `E[q²] = 4 n² tr(C_X P C_k P)`. A passage's scatter holds its content's variance beside its curvature and reads
+/// over it. The first read of November 30 took rest for the push's cancelling and found that no stream cancels the arithmetic world's
+/// covector at five states; the second took the push for the fall and met a state whose section lines fall by a sixth of it.
 ///
 /// One `WORLD_GRAM` line a family of [`holonics_engine::field::Constitution::families_all`]: the products of every group's and stream's
-/// sum with every other's, the upper triangle row by row, a sum's index `group · 4 + stream` (streams: the arithmetic world's first and
-/// second half, the sentence world, the passage). `tools/world_covectors.py` reads a product of two streams from the pairs of unlike
-/// groups alone, so the scatter of a finite count of sections, independent between groups, leaves its mean, and takes each reading's
-/// spread from the groups left out one at a time. One `WORLD_STREAMS` line gives each stream's regions, sites and compared places.
-/// One `WORLD_CODE` line a stream and kind of place gives its compared places and their mean code in bits a place, whole and by group:
-/// the arithmetic world's answers (each record's places after its ` = ` through its line feed, read from the region's own text) apart
-/// from its expressions, whose operands no reader can know; the sentence world's answers; the passage's places. A level on thousands of
-/// records where a held panel reads 96.
+/// sum with every other's, the upper triangle row by row, a sum's index `group · STREAMS + stream`. `tools/world_covectors.py` reads a
+/// product of two streams from the pairs of unlike groups alone, so the scatter of a finite count of sections, independent between
+/// groups, leaves its mean, and takes each reading's spread from the groups left out one at a time. One `WORLD_STREAMS` line gives each
+/// stream's regions, sites and compared places, in the streams' order. One `WORLD_CODE` line a stream and kind gives its compared places
+/// and their mean code in bits a place, whole and by group; where its places are answers, its records (an answer through its line feed),
+/// `whole`, the mean over records of `2^(−the answer's bits)` (the share of records a draw at the face's own temperature writes whole,
+/// each place read with the reference before it), and `first`, the same at the answer's first place: the arithmetic world's answers by
+/// kind, seen and held, beside the terrain panel's whole and first counts of sixteen a kind.
 ///
-/// The planted law: the arithmetic world's two halves are one stream, so their product over the root of their own powers reads one
-/// wherever the read reaches a standing covector; a family where it does not is outside this read's reach at this count of sections.
-/// A ruler's floats at the host's exterior; the state is never written.
+/// One `WORLD_STEP` line a stream: the fall of its cost in bits a section along the step the state holds
+/// (`Σ_i X̄_i 2^(−rate_i) m_i / (⌊√v_i⌋ + 1)`, `m` the state's own first moment), by group. `C(X, k)` reads what a first moment equal
+/// to the standing covector would carry; this reads what the state's first moment does carry. `WORLD_POWER` gives the read's own
+/// power beside the state's second moment over the opened entries, and the first moment's rate the reader takes `a` from.
+///
+/// The planted laws: the answers' two halves and the expressions' two halves are each one stream, so each pair's product over the root
+/// of its own powers reads one wherever the read reaches a standing covector; the first section's parts sum to its whole; and the held
+/// step's fall summed over the deposited streams is the `external` of the state's own section lines. A ruler's floats at the host's
+/// exterior; the state is never written.
+#[allow(clippy::float_arithmetic, clippy::cast_precision_loss, clippy::cast_possible_truncation)]
 pub fn read_world_covectors(args: &[String], realization: &mut dyn holonics_engine::realization::Realization) -> Result<()> {
+    use holonics_engine::field::UNCOMPARED;
     if args.len() != 13 {
         return Err("read-world-covectors UNITS UNITS_SHA STORE STORE_SHA ROLE KEYS KEYS_SHA CODEC CODEC_SHA SECTIONS STATE STATE_SHA".into());
     }
@@ -1041,9 +1071,7 @@ pub fn read_world_covectors(args: &[String], realization: &mut dyn holonics_engi
     }
     let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[11], &args[12], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
     let pass = learner.pass.clone().ok_or("a state with no pass line")?;
-    if pass.terrain.is_none() {
-        return Err("a state whose pass holds no terrain".into());
-    }
+    let terrain = pass.terrain.clone().ok_or("a state whose pass holds no terrain")?;
     if learner.field.declaration.alphabet != codec.alphabet() {
         return Err("a state whose alphabet is not its codec's".into());
     }
@@ -1058,24 +1086,28 @@ pub fn read_world_covectors(args: &[String], realization: &mut dyn holonics_engi
     let field = &learner.field;
     let (families, len) = (field.families_all(), field.material_len());
     let arithmetic = crate::world::KINDS.len();
-    // A group's streams: the arithmetic world's even and odd regions, the sentence world's, the passage's.
-    const STREAMS: usize = 4;
+    const STREAMS: usize = WORLD_STREAMS.len();
+    // a stream's index in `WORLD_STREAMS` (the answers' and the expressions' first halves; a second half stands one after its first)
+    const ANSWERS: usize = 0;
+    const EXPRESSIONS: usize = 2;
+    const HELD: usize = 4;
+    const SENTENCES: usize = 5;
+    const PASSAGE: usize = 6;
     let sums_count = WORLD_GROUPS * STREAMS;
-    // Each entry's weight, the root of the deposit's step for a unit first moment: `2^(−rate / 2) (v + 1)^(−1/4)`, read as a float.
-    let (_, second) = learner.moments();
-    let rates = learner.entry_rates();
-    #[allow(clippy::float_arithmetic, clippy::cast_precision_loss)]
-    let weights: Vec<f64> = (0..len).map(|i| (0.5f64.powi(rates[i] as i32) / ((second.get(i).copied().unwrap_or(0).max(0) as f64) + 1.0).sqrt()).sqrt()).collect();
     let mut grain_of = vec![0u32; len];
     for &(start, flen, grain) in &families {
         grain_of[start..start + flen].fill(grain);
     }
-    let mut sums: Vec<Vec<f64>> = vec![vec![0f64; len]; sums_count];
+    // Each group's and stream's covector on the deposit's grain, unweighed (an entry's weight waits on the read's own power where its
+    // moments are unopened); the section's deposited streams summed, and that sum's square summed over the sections.
+    let mut sums: Vec<Vec<f32>> = vec![vec![0f32; len]; sums_count];
+    let (mut section, mut power) = (vec![0f64; len], vec![0f64; len]);
     // each stream's regions, sites and compared places
     let mut met = [[0u64; 3]; STREAMS];
-    // each group's code by stream and kind of place (an answer's place or the passage's; an arithmetic expression's): bits and places
-    let mut codes = vec![[[(0f64, 0u64); 2]; STREAMS]; WORLD_GROUPS];
-    let mut massless = 0u64;
+    // The codes' slots: the seen answers by kind, the seen expressions, the held answers by kind, the sentence world's, the passage's.
+    let (expression_slot, sentence_slot, passage_slot, slots) = (arithmetic, 2 * arithmetic + 1, 2 * arithmetic + 2, 2 * arithmetic + 3);
+    let mut codes = vec![vec![WorldCode::default(); slots]; WORLD_GROUPS];
+    let (mut massless, mut sentence_answers) = (0u64, false);
     // A record is `expression = answer` and a line feed: the places after ` = ` through the line feed, where a class is a byte.
     let answer_places = |region: &OwnedRegion| -> Option<Vec<bool>> {
         let text = codec.decode(&region.classes);
@@ -1096,20 +1128,65 @@ pub fn read_world_covectors(args: &[String], realization: &mut dyn holonics_engi
         }
         Some(out)
     };
+    // A held region: the terrain's count of records of one kind, none ever written into a section, posed as the terrain poses its own.
+    let (strand_past, strand_second) = (pass.past, pass.second);
+    let held_region = |kind: usize, at: u64| -> Result<(OwnedRegion, usize)> {
+        let (mut classes, mut open) = (Vec::new(), Vec::new());
+        for r in 0..terrain.records {
+            let (mut known, mut answered) = crate::world::record_held(kind, seed ^ HELD_STREAM ^ (at + r));
+            known.extend_from_slice(b" = ");
+            answered.push(b'\n');
+            let (k, a) = (codec.encode(&known)?, codec.encode(&answered)?);
+            open.extend(std::iter::repeat_n(false, k.len()));
+            open.extend(std::iter::repeat_n(true, a.len()));
+            classes.extend(k);
+            classes.extend(a);
+        }
+        let counted = open.iter().filter(|&&o| o).count();
+        Ok(if terrain.strand {
+            let targets: Vec<usize> = classes.iter().zip(&open).enumerate().map(|(i, (&c, &o))| if o && i > 0 { c } else { UNCOMPARED }).collect();
+            (OwnedRegion { strand: true, past: strand_past, second: strand_second, targets: Some(targets), ..OwnedRegion::plain(classes, vec![false; open.len()]) }, counted)
+        } else {
+            (OwnedRegion::plain(classes, open), counted)
+        })
+    };
     let mut cut = Cut { seed, slices, pass };
-    let mut done = 0usize;
+    let (mut done, mut turns, mut held_met) = (0usize, vec![0usize; arithmetic], 0u64);
+    // The split's planted law, read once: the first section's first half whole, against its two parts.
+    let mut parts_read = false;
     while done < sections {
         let drawn = crate::store::terrain_section(&mut cut.pass, &codec, seed)?;
         let (mut in_pairs, mut in_sites) = (drawn.pairs, drawn.sites);
-        let mut by: [Vec<(OwnedRegion, usize)>; STREAMS] = Default::default();
-        let mut turn = 0usize;
+        // each stream's regions, with their compared places and their codes' slot
+        let mut by: [Vec<(OwnedRegion, usize, usize)>; STREAMS] = Default::default();
+        let mut whole: Vec<OwnedRegion> = Vec::new();
         for ((region, counted), &kind) in drawn.regions.into_iter().zip(&drawn.kinds) {
-            if kind < arithmetic {
-                by[turn % 2].push((region, counted));
-                turn += 1;
-            } else {
-                by[2].push((region, counted));
+            if kind >= arithmetic {
+                sentence_answers |= region.targets.is_some();
+                by[SENTENCES].push((region, counted, sentence_slot));
+                continue;
             }
+            let half = turns[kind] % 2;
+            turns[kind] += 1;
+            if !region.strand || region.targets.is_some() {
+                by[ANSWERS + half].push((region, counted, kind));
+                continue;
+            }
+            let answers = answer_places(&region).ok_or("an arithmetic region whose classes are not its text's bytes: its answers' places are not parted")?;
+            for (stream, keep, slot) in [(ANSWERS, true, kind), (EXPRESSIONS, false, expression_slot)] {
+                let targets: Vec<usize> = region.classes.iter().enumerate().map(|(i, &c)| if i > 0 && answers[i] == keep { c } else { UNCOMPARED }).collect();
+                let compared = targets.iter().filter(|&&t| t != UNCOMPARED).count();
+                by[stream + half].push((OwnedRegion { targets: Some(targets), ..region.clone() }, compared, slot));
+            }
+            if !parts_read && half == 0 {
+                whole.push(region);
+            }
+        }
+        for _ in 0..by[ANSWERS].len() + by[ANSWERS + 1].len() {
+            let kind = usize::try_from(held_met % arithmetic as u64).unwrap_or(0);
+            let (region, counted) = held_region(kind, held_met * terrain.records)?;
+            by[HELD].push((region, counted, arithmetic + 1 + kind));
+            held_met += 1;
         }
         let (mut passage, mut slice_of, mut ends_of, mut counted_of) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
         while let Some(d) = cut.next() {
@@ -1130,90 +1207,183 @@ pub fn read_world_covectors(args: &[String], realization: &mut dyn holonics_engi
         if passage.is_empty() {
             break;
         }
-        by[3] = if cut.pass.joined {
+        by[PASSAGE] = if cut.pass.joined {
             let (joined, _, counted) = crate::store::join_stretches(passage, &slice_of, &ends_of, &counted_of, field.declaration.reach, cut.pass.pairs, cut.pass.joined_whole);
-            joined.into_iter().zip(counted).collect()
+            joined.into_iter().zip(counted).map(|(r, c)| (r, c, passage_slot)).collect()
         } else {
-            passage.into_iter().zip(counted_of).collect()
+            passage.into_iter().zip(counted_of).map(|(r, c)| (r, c, passage_slot)).collect()
         };
         let group = done % WORLD_GROUPS;
+        // the first half's two parts, kept whole words for the planted law
+        let mut parts: Vec<i128> = Vec::new();
         for (s, regions) in by.iter().enumerate() {
             if regions.is_empty() {
                 continue;
             }
-            let views: Vec<holonics_engine::field::Region> = regions.iter().map(|(r, _)| view_of(r)).collect();
+            let views: Vec<holonics_engine::field::Region> = regions.iter().map(|(r, _, _)| view_of(r)).collect();
             let (at_class, g) = realization.read_and_return_at_class(field, &views).map_err(|e| e.to_string())?;
-            #[allow(clippy::float_arithmetic, clippy::cast_precision_loss)]
             for (i, (x, &y)) in sums[group * STREAMS + s].iter_mut().zip(&g).enumerate() {
-                *x += holonics_engine::deposit::on_step_grain(grain_of[i], y) as f64 * weights[i];
+                let on = holonics_engine::deposit::on_step_grain(grain_of[i], y);
+                *x += on as f32;
+                // the held stream is read and never deposited
+                if s != HELD {
+                    section[i] += on as f64;
+                }
             }
-            for ((region, _), faces) in regions.iter().zip(&at_class) {
-                // The arithmetic world's expressions are parted from its answers; every other stream's compared places are one kind.
-                let answers = if s < 2 { answer_places(region) } else { None };
-                for (t, pair) in faces.iter().take(region.classes.len()).enumerate() {
-                    let Some((mass, total)) = *pair else { continue };
-                    if region.targets.as_ref().is_some_and(|tg| tg[t] == holonics_engine::field::UNCOMPARED) {
+            if !whole.is_empty() && (s == ANSWERS || s == EXPRESSIONS) {
+                if parts.is_empty() {
+                    parts = g.clone();
+                } else {
+                    parts.iter_mut().zip(&g).for_each(|(p, &y)| *p += y);
+                }
+            }
+            // An answer is a run of compared places; the expressions' and the passage's places are counted alone.
+            let records = s == ANSWERS || s == ANSWERS + 1 || s == HELD || (s == SENTENCES && sentence_answers);
+            for ((region, _, slot), faces) in regions.iter().zip(&at_class) {
+                let code = &mut codes[group][*slot];
+                // the open run: its bits, its first place's bits, and whether every place of it had a mass
+                let mut run: Option<(f64, f64, bool)> = None;
+                for t in 0..=region.classes.len() {
+                    let compared = t < region.classes.len() && faces.get(t).is_some_and(Option::is_some) && region.targets.as_ref().is_none_or(|tg| tg[t] != UNCOMPARED);
+                    if !compared {
+                        if let Some((bits, first, massed)) = run.take().filter(|_| records) {
+                            code.records += 1;
+                            if massed {
+                                code.whole += (-bits).exp2();
+                                code.first += (-first).exp2();
+                            }
+                        }
                         continue;
                     }
+                    let Some(Some((mass, total))) = faces.get(t).copied() else { continue };
                     if mass == 0 {
                         massless += 1;
+                        run = Some(run.map_or((0.0, 0.0, false), |(b, f, _)| (b, f, false)));
                         continue;
                     }
-                    let kind = usize::from(answers.as_ref().is_some_and(|a| !a[t]));
-                    let slot = &mut codes[group][s][kind];
-                    #[allow(clippy::float_arithmetic, clippy::cast_precision_loss)]
-                    {
-                        slot.0 += (total as f64 / mass as f64).log2();
-                    }
-                    slot.1 += 1;
+                    let bits = (total as f64 / mass as f64).log2();
+                    code.bits += bits;
+                    code.places += 1;
+                    run = Some(run.map_or((bits, bits, true), |(b, f, m)| (b + bits, f, m)));
                 }
             }
             met[s][0] += regions.len() as u64;
             met[s][1] += views.iter().map(|v| v.classes.len() as u64).sum::<u64>();
-            met[s][2] += regions.iter().map(|(_, c)| *c as u64).sum::<u64>();
+            met[s][2] += regions.iter().map(|(_, c, _)| *c as u64).sum::<u64>();
+        }
+        if !whole.is_empty() {
+            let views: Vec<holonics_engine::field::Region> = whole.iter().map(view_of).collect();
+            let (_, g) = realization.read_and_return_at_class(field, &views).map_err(|e| e.to_string())?;
+            let (mut differing, mut whole_power, mut difference_power) = (0usize, 0f64, 0f64);
+            for (i, (&w, &p)) in g.iter().zip(&parts).enumerate() {
+                let (w, d) = (holonics_engine::deposit::on_step_grain(grain_of[i], w) as f64, holonics_engine::deposit::on_step_grain(grain_of[i], w - p) as f64);
+                differing += usize::from(d != 0.0);
+                whole_power += w * w;
+                difference_power += d * d;
+            }
+            println!("WORLD_PARTS regions={} entries={len} differing={differing} whole_power={whole_power:.6e} difference_power={difference_power:.6e}", whole.len());
+            parts_read = true;
+        }
+        for (p, x) in power.iter_mut().zip(section.iter_mut()) {
+            *p += *x * *x;
+            *x = 0.0;
         }
         done += 1;
-        println!("WORLD_SECTION n={done} sites={in_sites} arithmetic={} sentences={} passage={} ms={}", by[0].len() + by[1].len(), by[2].len(), by[3].len(), started.elapsed().as_millis());
+        println!("WORLD_SECTION n={done} sites={in_sites} arithmetic={} held={} sentences={} passage={} ms={}", by[ANSWERS].len() + by[ANSWERS + 1].len(), by[HELD].len(), by[SENTENCES].len(), by[PASSAGE].len(), started.elapsed().as_millis());
     }
     if done == 0 || !done.is_multiple_of(WORLD_GROUPS) {
         return Err(format!("the pass ended after {done} sections: the groups hold unlike counts").into());
     }
-    let stream = |name: &str, s: usize| format!("{name}={}:{}:{}", met[s][0], met[s][1], met[s][2]);
-    println!("WORLD_STREAMS sections={done} groups={WORLD_GROUPS} regions:sites:compared {} {} {} {}", stream("arithmetic_1", 0), stream("arithmetic_2", 1), stream("sentences", 2), stream("passage", 3));
-    for (name, streams, kind, label) in [("arithmetic", &[0usize, 1][..], 0usize, "answers"), ("arithmetic", &[0, 1][..], 1, "expressions"), ("sentences", &[2][..], 0, "answers"), ("passage", &[3][..], 0, "places")] {
-        let of = |g: usize| streams.iter().fold((0f64, 0u64), |acc, &x| {
-            #[allow(clippy::float_arithmetic)]
-            let bits = acc.0 + codes[g][x][kind].0;
-            (bits, acc.1 + codes[g][x][kind].1)
-        });
-        let by: Vec<(f64, u64)> = (0..WORLD_GROUPS).map(of).collect();
-        let places: u64 = by.iter().map(|b| b.1).sum();
-        if places == 0 {
+    println!("WORLD_STREAMS sections={done} groups={WORLD_GROUPS} regions:sites:compared {}", WORLD_STREAMS.iter().enumerate().map(|(s, name)| format!("{name}={}:{}:{}", met[s][0], met[s][1], met[s][2])).collect::<Vec<_>>().join(" "));
+    let kinds = |from: usize| (0..arithmetic).map(|k| from + k).collect::<Vec<_>>();
+    let mut lines: Vec<(&str, String, Vec<usize>)> = vec![
+        ("arithmetic", "answers".into(), kinds(0)),
+        ("arithmetic", "expressions".into(), vec![expression_slot]),
+        ("held", "answers".into(), kinds(arithmetic + 1)),
+        ("sentences", if sentence_answers { "answers" } else { "places" }.into(), vec![sentence_slot]),
+        ("passage", "places".into(), vec![passage_slot]),
+    ];
+    for (stream, from) in [("answers", 0), ("held", arithmetic + 1)] {
+        for (k, name) in crate::world::KINDS.iter().enumerate() {
+            lines.push((stream, (*name).into(), vec![from + k]));
+        }
+    }
+    for (stream, kind, of) in &lines {
+        let by: Vec<WorldCode> = (0..WORLD_GROUPS).map(|g| of.iter().fold(WorldCode::default(), |acc, &x| acc.with(&codes[g][x]))).collect();
+        let all = by.iter().fold(WorldCode::default(), |acc, c| acc.with(c));
+        if all.places == 0 {
             continue;
         }
-        #[allow(clippy::float_arithmetic, clippy::cast_precision_loss)]
-        let (mean, groups) = (by.iter().map(|b| b.0).sum::<f64>() / places as f64, by.iter().map(|b| if b.1 == 0 { "-".to_string() } else { format!("{:.5}", b.0 / b.1 as f64) }).collect::<Vec<_>>().join(","));
-        println!("WORLD_CODE stream={name} kind={label} places={places} bits={mean:.5} groups={groups}");
+        let groups = by.iter().map(|b| if b.places == 0 { "-".to_string() } else { format!("{:.5}", b.bits / b.places as f64) }).collect::<Vec<_>>().join(",");
+        let answers = if all.records == 0 { String::new() } else { format!(" records={} whole={:.4} first={:.4}", all.records, all.whole / all.records as f64, all.first / all.records as f64) };
+        println!("WORLD_CODE stream={stream} kind={kind} places={} bits={:.5}{answers} groups={groups}", all.places, all.bits / all.places as f64);
     }
     if massless > 0 {
         println!("WORLD_CODE massless={massless}");
     }
+    // Each entry's weight, the deposit's step for a unit first moment, `2^(−rate) / √(v + 1)`: `v` its second moment, or, where its
+    // moments are unopened, the mean square of the read's own summed covector there, as its first section would open it.
+    let (first, second) = learner.moments();
+    let rates = learner.entry_rates();
+    let unopened: Vec<bool> = (0..len).map(|i| first.get(i).copied().unwrap_or(0) == 0 && second.get(i).copied().unwrap_or(0) == 0).collect();
+    let weights: Vec<f64> = (0..len).map(|i| 0.5f64.powi(rates[i] as i32) / (if unopened[i] { power[i] / done as f64 } else { second.get(i).copied().unwrap_or(0).max(0) as f64 } + 1.0).sqrt()).collect();
+    // The step the state holds, on the entry's unit: `2^(−rate) m / (⌊√v⌋ + 1)`, the deposit's own divisor
+    // ([`holonics_engine::deposit::deposit_root`]). Its price on a stream's cost is that stream's mean covector along it, on `2^(−32)`
+    // bits: summed over the deposited streams it is the section line's `external`, the planted law of the read's scale.
+    let held_step: Vec<f64> = (0..len).map(|i| 0.5f64.powi(rates[i] as i32) * first.get(i).copied().unwrap_or(0) as f64 / holonics_engine::deposit::deposit_root(second.get(i).copied().unwrap_or(0)) as f64).collect();
+    let per_group = (done / WORLD_GROUPS) as f64;
+    for (s, name) in WORLD_STREAMS.iter().enumerate() {
+        let falls: Vec<f64> = (0..WORLD_GROUPS).into_par_iter().map(|g| sums[g * STREAMS + s].iter().zip(&held_step).map(|(&x, &step)| f64::from(x) * step).sum::<f64>() / (per_group * 4_294_967_296.0)).collect();
+        println!("WORLD_STEP stream={name} fall={:.6e} groups={}", falls.iter().sum::<f64>() / WORLD_GROUPS as f64, falls.iter().map(|f| format!("{f:.6e}")).collect::<Vec<_>>().join(","));
+    }
+    // The read's own power against the state's second moment over the opened entries: one where a section of the read is a section
+    // of the state's training.
+    let (read_power, state_power) = (0..len).filter(|&i| !unopened[i]).fold((0f64, 0f64), |(p, v), i| (p + power[i] / done as f64, v + second.get(i).copied().unwrap_or(0).max(0) as f64));
+    println!("WORLD_POWER read={read_power:.6e} second={state_power:.6e} unopened={} first_rate={}", unopened.iter().filter(|&&u| u).count(), holonics_engine::deposit::FIRST_RATE);
+    let pairs: Vec<(usize, usize)> = (0..sums_count).flat_map(|a| (a..sums_count).map(move |b| (a, b))).collect();
     for (k, &(start, flen, grain)) in families.iter().enumerate() {
         if flen == 0 {
             continue;
         }
-        let mut gram = Vec::with_capacity(sums_count * (sums_count + 1) / 2);
-        for a in 0..sums_count {
-            for b in a..sums_count {
-                #[allow(clippy::float_arithmetic)]
-                let dot: f64 = sums[a][start..start + flen].iter().zip(&sums[b][start..start + flen]).map(|(x, y)| x * y).sum();
-                gram.push(format!("{dot:.6e}"));
-            }
-        }
-        println!("WORLD_GRAM family={k} start={start} entries={flen} grain={grain} products={}", gram.join(","));
+        let w = &weights[start..start + flen];
+        let gram: Vec<String> = pairs
+            .par_iter()
+            .map(|&(a, b)| {
+                let dot: f64 = sums[a][start..start + flen].iter().zip(&sums[b][start..start + flen]).zip(w).map(|((&x, &y), &w)| f64::from(x) * f64::from(y) * w).sum();
+                format!("{dot:.6e}")
+            })
+            .collect();
+        println!("WORLD_GRAM family={k} start={start} entries={flen} grain={grain} unopened={} products={}", unopened[start..start + flen].iter().filter(|&&u| u).count(), gram.join(","));
     }
     println!("WORLD_DONE sections={done} entries={len} ms={}", started.elapsed().as_millis());
     Ok(())
+}
+
+/// [measurement; the run-time thread, November 30] **The streams `read-world-covectors` reads a section in**, in the order of a sum's index:
+/// the arithmetic world's answers' places in two halves, its other places in two halves, the held records' answers, the sentence world,
+/// the passage.
+pub const WORLD_STREAMS: [&str; 7] = ["answers_1", "answers_2", "expressions_1", "expressions_2", "held", "sentences", "passage"];
+
+/// A key apart from the terrain's own draws for the ruler's held stream (the octets of `held`): its records are drawn at
+/// `seed ^ HELD_STREAM ^ count`, so no count of the terrain's own stream is spent.
+const HELD_STREAM: u64 = 0x6865_6C64;
+
+/// A group's code at one slot of `read-world-covectors`: its compared places and their bits, and, where its places are answers, its
+/// records, the sum of `2^(−a record's bits)` and the sum of `2^(−its first place's bits)`. A ruler's floats.
+#[derive(Clone, Copy, Default)]
+struct WorldCode {
+    bits: f64,
+    places: u64,
+    records: u64,
+    whole: f64,
+    first: f64,
+}
+
+impl WorldCode {
+    #[allow(clippy::float_arithmetic)]
+    fn with(self, o: &Self) -> Self {
+        Self { bits: self.bits + o.bits, places: self.places + o.places, records: self.records + o.records, whole: self.whole + o.whole, first: self.first + o.first }
+    }
 }
 
 /// [measurement; the run-time thread, November 30] **The groups `read-world-covectors` sums a stream's covector in**: eight, so a product

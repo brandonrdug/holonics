@@ -32,3 +32,28 @@ gives its epochs, since the ruler holds the operand present. Between the two: 40
 learner's null is held to a length).
 Not derived: what the parting does to the bank's gain while the records are compared at their answers alone; whether a founding
 of H from the least-squares read itself (the tension's founding) would lock in one arm. The arm's rate is the lead's to change.
+
+SCORE, 2026-11-30T04:27Z (tables.txt, the held-charge arm; the panels are the lead's p199 and p200).
+(a) HELD. The third circle's seven nouns take 0.67, 0.66, 0.63, 0.57, 0.54, 0.54, 0.47 as a sentence's head and 0.32, 0.32, 0.29,
+    0.37, 0.33, 0.26, 0.26 as a later noun under H (horse, child, horses, mice, children, mouse, dogs): a mean difference of 0.28.
+    With H held the two takes are one number a word (0.56, 0.53, 0.52, 0.47, 0.42, 0.41, 0.36), the gate's form. By the rule H stays.
+(b) Held by its letter and not by H. On the 247 records whose head is shut with one of the seven between, the bank's shift reads
+    +0.055 ± 0.193 bits under H and +0.240 ± 0.207 with H held, where the weight arm read -0.59: the rise came with the 400
+    sections both arms ran, and the two do not differ.
+(c) MISSED. Agree and nest written whole: 12 of 32 under H (9 and 3) and 15 with H held (10 and 5).
+
+What H bought, by the shift: on the records whose head is one of the seven and stands last, the bank's gain of the whole is
+0.0741 bits under H against 0.0379, and 0.0313 against 0.0188 where another of the seven stands between; it pays 0.0155 against
+0.0226 on the shut heads and 0.0434 against 0.0486 where no such noun stands. The sum, 0.164 against 0.128 bits at the first
+answer place.
+
+Why the code moved 0.165 bits and the panel did not (write_share.py). The writer draws each place from the face at its own
+temperature by a key that is the same in both arms (write-next's keyed draw): a panel counts the mean SHARE on the written symbol,
+and a code counts the mean LOG share. Of the 0.165 bits between the arms' joined codes at the first answer place, 0.129 is her own
+face (0.884 against 1.013; her code at these records swings 0.63 to 1.02 between saves of one arm) and 0.036 the bank's gain.
+The bits stand in the records she misses outright: 134 records over 1.5 bits hold 0.673 of the 0.720 bits under H, 160 hold 0.841
+of 0.885 with H held. The mean joined share at the first answer place is 0.8959 against 0.8829; paired by record the difference
+is +0.0130 ± 0.0031 (the bank's part +0.0079 ± 0.0023, hers +0.0052 ± 0.0026). On the last record of a row, the one a panel
+writes: agree 0.7586 against 0.7256, tense 0.8020 against 0.7914. A panel of 32 cells so expects 0.7 of a record more under H,
+and its cells move 2 to 4 between two saves of one arm. An arm's gain at these sizes is read from the paired mean share over the
+1,600 records and never from the panel.
