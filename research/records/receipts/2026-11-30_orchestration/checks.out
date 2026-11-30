@@ -1,0 +1,16 @@
+BC digits floor(16 x_n): 243F6A8885A308D313198A2E03707344A4093822
+pi hex frac          : 243F6A8885A308D313198A2E03707344A4093822
+dB 2 2 A^n all ones: True
+dB 2 3 A^n all ones: True
+dB 3 2 A^n all ones: True
+BEST 2 3 2 brute 2
+BEST 2 4 16 brute 16
+BEST 3 2 24 brute 24
+Lloyd ops/bit/crossing at both floors: 0.14046098554536576
+N 3 m 3 mean |sum|^2 = 3.0 coherent 9
+N 4 m 2 mean |sum|^2 = 4.0 coherent 16
+N 3 m 4 mean |sum|^2 = 3.0 coherent 9
+width 3 m sound crossing ms 8.7
+width 20 m sound crossing ms 58.3
+sixteenth at 120 bpm ms 125.0
+omega_p 56414602316.451035 m_eff/m_e 7.266700993213322e-11
