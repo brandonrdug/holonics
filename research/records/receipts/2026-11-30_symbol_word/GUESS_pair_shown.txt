@@ -28,3 +28,7 @@ A miss names its term: (a) the reversal's law on a new set in 400 sections from 
 never-shown symbol in the reversal's lock where a move is shown on two sets of many symbols; (d) what the capitals' reversals cost the
 copy; (e) the share of reversals the digits lose. The address on the states is the run-time thread's read (its planted lines, host).
 No line takes anything from this arm: it reads a world.
+
+SCORE, 2026-11-30 14:14 UTC, by the lead: (a) HELD (81 of 105; the control 7), (b) HELD (19; the control 4), (c) MISSED (0.23),
+(d) HELD (48 and 48), (e) MISSED by one item the other way (101 against 85: the digits gained beside the capitals). The table and the
+reading are in pair_shown_p239.txt.
