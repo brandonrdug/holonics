@@ -1031,3 +1031,142 @@ The card's half and its parity against the host (the lead's, in progress when th
 on a run (counted from the grains in §13.6, not read); whether the term's return to the shares draws the copy's lock further
 onto a held source; what would make the reversal's lock reach a symbol it was not shown; the term on the passage's text;
 her text at any of these states.
+
+## 15. Two arms of the heard rows: the gate's founding, the card's writer, and three terms that hold an unseen letter at a half (added 12:34 UTC)
+
+Both arms are the lead's runs on the card, 400 sections each on the cross world alone from one founding state (arm K's
+founding with the block at the last tick, head 0), saved every 100 sections; their receipts are
+[`heard_HR.txt`](receipts/2026-11-30_symbol_word/heard_HR.txt), [`heard_HR_rewritten.txt`](receipts/2026-11-30_symbol_word/heard_HR_rewritten.txt)
+and [`heard_HR2.txt`](receipts/2026-11-30_symbol_word/heard_HR2.txt). Every other reading here is the host's ruler on a saved
+state (`read-reach … heard:3:0`, 12 to 80 s each on four host threads), with the earlier items at the reference.
+
+### 15.1 The first panels were the card's writer's
+
+Arm HR (GUESS_HR1, the gate founded at zero) first printed shown copies 248 of 372 against the control's 360 and the reversal
+of digits 77 of 108. The host's read of the same state said the shown copies stood at 0.998 of her face. The host's writer on
+the arm's state and the panel of none before then gave close on brackets 42 of 42 items where the card's writer gave 3 (it
+wrote the openers), and the two writers agreed on the first line in 76 of 168 rows; on the control's state they agree in 36
+of 38 rows read. The training pass's parity stood EQUAL on a state that holds the block, so the state was the law's and the
+writer's forward was not. The lead repaired the card's writer and rewrote the panels; the card's file at none before is now
+the host's byte for byte ([`hr_panels.txt`](receipts/2026-11-30_symbol_word/heard/hr_panels.txt)). A panel is the writer's
+forward as well as the state's: a term that enters the training pass is read through the writer only once the two writers
+have been compared on a state that holds it.
+
+### 15.2 The sixth guess scored: the term misread was the gate's founding
+
+Three panels at 400 sections, written items at the reference (the control K in the last column):
+
+| | HR, the gate founded at zero | HR2, founded at one | K, no block |
+|---|---|---|---|
+| shown copies, of 372 | 364 | 363 | 360 |
+| the reversal of digits, of 108 | 108 | 108 | 108 |
+| sums and differences whole, of 96 | 91 | 92 | 89 |
+| copy on held lowercase, the letter itself, of 108 | 33 | 34 | 20 |
+| its capital | 27 | 18 | 38 |
+| another symbol | 26 | 50 | 29 |
+| unwritten | 22 | 6 | 21 |
+| the reversal on held capitals, of 105 | 18 | 18 | 13 |
+
+GUESS_HR1's (a), (d) and (g) held; (b), (c), (e) and (f) missed
+([`GUESS_heard_row.txt`](receipts/2026-11-30_symbol_word/GUESS_heard_row.txt)). The gate's mean at a held letter's answer
+items stood at 0.073, 0.078, 0.089 and 0.098 at 100, 200, 300 and 400 sections, and at a shown capital's at 0.063 to 0.111
+([`hr_states.txt`](receipts/2026-11-30_symbol_word/heard/hr_states.txt)): most of its travel fell in the first 100 sections.
+The guess had counted the gate's pace from the grains. The term it misread is the founding. A product founded with one
+factor at zero is founded at nothing (`deposit_off_span_is_founding`), and its gate is deposited only while a shown copy
+still misses (`taken_deposits_nothing`); the free path beside it took the shown copies inside 100 sections. A rate an octave
+up doubles a travel that ends near 0.1, so the guess's second arm was derived and not run.
+
+Off the middle item the reversal on held capitals is written as the copy's item 24 times and as the reversal's 10 (K: 17
+and 8; HR2: 31 and 6), as §14.6 said before either arm.
+
+### 15.3 The gate set to one by hand, and on the passage
+
+On HR's state of 400 sections the gate set to one by hand (`plant_gate.py`) takes a held letter's own share at its answer
+items from 0.461 to 0.779 with sums at 0.977 and 0.978
+([`hr_kinds_400.txt`](receipts/2026-11-30_symbol_word/heard/hr_kinds_400.txt)); on the founding state, with nothing
+deposited, it takes a copied capital from 0.136 to 0.530
+([`hr_kinds_0.txt`](receipts/2026-11-30_symbol_word/heard/hr_kinds_0.txt)). GUESS_HR2 was fixed on those reads
+([`GUESS_heard_open.txt`](receipts/2026-11-30_symbol_word/GUESS_heard_open.txt)): one change from HR, the gate's bias founded
+at one, the heard row added as itself from the first section.
+
+Before any state of that arm was read the same founding state was read on 12,800 places of the held passage
+([`hr_passage.txt`](receipts/2026-11-30_symbol_word/heard/hr_passage.txt)):
+
+| the gate, everywhere | 0 | 0.1 | 0.25 | 0.5 | 1 |
+|---|---|---|---|---|---|
+| her code, nats a place | 1.541 | 1.545 | 1.606 | 1.899 | 3.196 |
+
+Head 0's last-tick row holds half or more of itself on the place's own symbol at 0.22 of the places. There the term takes
+her code from 0.349 to 0.036; at the rest it takes it from 1.885 to 4.107. So a gate founded at one does not go to the
+line's mix, and the guess's rule was amended on that before the arm was read.
+
+### 15.4 The seventh guess scored: the gate stood open, the lock held, and the letter stands at 0.53
+
+GUESS_HR2's (b), (c), (d), (f), (h), (j), (k) and (l) held; (a), (g), (i) and half of (e) missed. At 400 sections the gate's
+mean at a held letter's answer items is 0.993, head 0's share on the letter's own symbol 0.77, and the letter's own share
+0.530 (0.581 at 100 sections), where the hand-set read of §15.3 had 0.779
+([`hr2_kinds.txt`](receipts/2026-11-30_symbol_word/heard/hr2_kinds.txt)). The rule had no case for a gate open, a lock held
+and the letter missed. Three terms hold it there
+([`hr2_held_where.txt`](receipts/2026-11-30_symbol_word/heard/hr2_held_where.txt),
+[`hr_gate_forms.txt`](receipts/2026-11-30_symbol_word/heard/hr_gate_forms.txt)).
+
+**Her own lift names the answer's kind.** At a held letter's answer items, the share her face gives, with the term and with
+the term taken off by hand:
+
+| HR2 at 400 sections | the letter | its capital | another item of the source | another item's other case | another letter |
+|---|---|---|---|---|---|
+| with the term | 0.530 | 0.201 | 0.083 | 0.054 | 0.131 |
+| the term taken off | 0.116 | 0.318 | 0.008 | 0.135 | 0.416 |
+
+In HR, whose gate stood near 0.1, her own lift gives the letter 0.419. With the term carrying a shown symbol as itself from
+the first section, what the free path is left to fit on the shown sets is the kind of symbol an answer is: copied capitals
+with the term off stand at 0.665, with another letter at 0.270. On a lowercase source that fit names capitals: 0.467 for
+the letter at the first item and 0.007 to 0.028 at the later ones. The guess's derivation had said the term's share of the
+fit leaves the free path no covector. It left it one while the lock closed, and the free path spent it on the kind.
+
+**A row carries a symbol as itself only as far as the rows stand apart.** A heard letter's row brings its capital 13.7 of
+the 24 bits it brings itself (§13.5), a margin of 10 bits at a whole lock. With the place's own lift shut and the heard row
+alone read, a held letter stands at 0.741, a shown capital at 0.641 and a shown digit at 0.214: two digits' rows pair at
+0.75 of their own. The same shares added to each heard symbol's own score, at a gate of one, give the held letter 0.821 at
+HR2's state and 0.848 at K's.
+
+**The address past the first item.** Head 0's share on the held letter's own symbol by item, first to fifth and later:
+0.987, 0.619, 0.846, 0.808, 0.558, against 0.97 on shown capitals; the letter with the term 0.801, 0.495, 0.436, 0.503, 0.368.
+
+The written count follows the forced share to the power 1.7 over the three states (0.404: 23 against 20 written; 0.461: 29
+against 33; 0.530: 37 against 34).
+
+### 15.5 The gate's operand at its consumer
+
+What would tell a gate where the heard symbol is the next one, read at the founding state on the held passage and the 168
+rows together, each operand fitted by least squares to the place's best gate on the rows of even index and read on the
+rows of odd index (her code on the passage's read half: 1.450 with the term off, 1.302 with each place's best gate):
+
+| the gate's operand | its share of the best gate's variance | her code on the passage with the fitted gate |
+|---|---|---|
+| the place's own read (the gate as built) | 0.122 | 1.595 |
+| the heard row's own concentration, `Σ_u π[u]²` | 0.003 | 1.610 |
+| her face's share on what the head hears, `Σ_u π[u] p(u)` | 0.368 | 1.592 |
+| all three | 0.396 | 1.571 |
+
+No fitted gate reads under the term off. Two forms with no slopes, set by hand: the gate as her face's share on what is
+heard reads 1.626 on the passage with the rows and 1.734 with the shares on a symbol's own score; a gate that takes from
+the place's own lift what it gives the heard row reaches 0.741 on a held letter with the lift shut (the added form at one:
+0.537 at HR2's state, 0.733 at K's) and loses the shown sets on the way (a shown digit 0.214). A least-squares fit to the best gate weighs a gate wrongly open as it weighs one wrongly
+shut, where her code does not; a fit on her code itself was not made.
+
+### 15.6 What stands
+
+On the cross world the heard rows keep every shown move and take an unseen letter from 20 to 33 or 34 of 108 written items,
+from a gate founded at zero or at one alike; the first item of an unseen line stands at 0.80. The term is the identity on
+every row by its form (§13.4), and it carries a symbol as far as three things let it: the lock's share on the source, the
+distance between the symbol's row and the rows it is mistaken for, and what the place's own lift says beside it. On the
+line's mix its gate has no operand yet: the place's own read does not tell where the heard symbol is the next one, and an
+open gate doubles her code on text.
+
+### 15.7 Not checked
+
+Her code on the passage with a gate fitted on her code; the passage read on rows longer than 160 octets, where her level
+is the line's; the term at another tick or head on the passage; the size of the term's deposit into the encoding's rows at
+a gate of one; whether the 2 of 38 first lines the two writers differ on at the control's state come from the builds or
+from the writers; any arm on the line's mix; her text at any of these states.

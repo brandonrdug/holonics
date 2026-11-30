@@ -93,3 +93,45 @@ The rule's host read, added 2026-11-30 12:13 UTC, before any state of arm HR2 wa
  their fit and carries a held letter. The line's form needs a gate that is shut on the passage at its founding and open under a
  move's word. Whether the place's own state tells the two apart (the gate's operand at its consumer) is read next, on half the
  places and scored on the other half. The items keep their words and weights.
+
+GUESS_HR2 scored 2026-11-30 12:33 UTC, from the lead's arm HR2 (p234, 12:08 to 12:17 UTC, 400 sections; heard_HR2.txt), its three
+panels, and the host's reads of HR2/STATE.100 and STATE.400 (heard/hr2_kinds.txt, hr2_panels.txt, hr2_held_where.txt).
+ (a) MISSED at 0.65 and at 0.75. The held letter's own share at its answer items 0.530 (0.581 at 100 sections; HR 0.461, K 0.404).
+ (b) HELD. The gate's mean there 0.993.
+ (c) HELD. Head 0's last-tick share on the held letter's own symbol 0.77.
+ (d) HELD. Copied capitals 0.989, copied digits 0.999, reversed digits 0.998; copied brackets 0.998, reversed brackets 0.990.
+ (e) Close on brackets 0.995: HELD. The gate's mean there under 0.9: MISSED, 0.992. The gate did not close; the free path
+     overcame the term (0.994 with the gate set to zero by hand).
+ (f) HELD. Sums 0.987, differences 0.974.
+ (g) MISSED. The line's end after a copied capital 0.794 (0.935 with the gate set to zero by hand): the term still costs the end.
+ (h) HELD. With the gate set to zero by hand, copied capitals 0.665 (HR 0.997): a third of their fit stands in the term.
+ (i) MISSED at 55 and at 70. The letter itself 34 of 108 (HR 33, K 20). Its capital 15 or fewer: MISSED, 18 (HR 27, K 38).
+     Another symbol 50 (HR 26), unwritten 6 (HR 22). The power 1.7 holds: 0.530 gives 37 of 108.
+ (j) HELD. Shown copies 363 of 372, the reversal of digits 108 of 108, sums and differences whole 92 of 96.
+ (k) HELD. The reversal on held capitals 18 of 105; off the middle item 31 places written as the copy's item, 6 as the reversal's.
+ (l) HELD. 1,228 ms a section against HR's 1,230 (the lead's medians).
+ Rule: (a) missed with (b) held and (c) held is a case the rule did not name. The gate stood open and the lock held, and the
+ letter stands at 0.53. Three terms hold it there, each read on HR2/STATE.400 (hr2_held_where.txt, hr_gate_forms.txt):
+  1. Her own lift, misread in (iii). (iii) took a held letter's place as HR's state has it, where her own lift gives the letter
+     0.42. With the term taken off by hand HR2's lift gives the letter 0.116: 0.467 at the first item and 0.007 to 0.028 at the
+     later ones, its capital 0.318, another letter 0.416. With the term carrying a shown symbol as itself, what the free path is
+     left to fit on the shown sets is the kind of symbol an answer is: copied capitals with the term off stand at 0.665 with
+     another letter at 0.270. On a lowercase source that fit names capitals. (i) held in part ((h)), and its last clause was
+     wrong: the free path kept a covector while the lock closed, and spent it on the answer's kind.
+  2. The rows. A heard letter's row brings its capital 13.7 of the 24 bits it brings itself (GUESS_HR1, read 5), so the term's
+     margin of a letter over its capital is 10 bits at a whole lock. The heard row alone, the place's own lift shut, gives
+     the held letter 0.741, a shown capital 0.641 and a shown digit 0.214 (budget_gate.py; two digits' rows pair at 0.75 of
+     their own). A row carries a symbol as itself only as far as the rows stand apart. The same shares added to each heard
+     symbol's own score, at a gate of one: the held letter 0.821 at HR2's state and 0.848 at K's (own_score.py).
+  3. The address after the first item. Head 0's share on the held letter's own symbol by item, 1 to 5: 0.987, 0.619, 0.846,
+     0.808, 0.558 (on shown capitals 0.97); the letter with the term 0.801, 0.495, 0.436, 0.503, 0.368.
+ The gate's operand at its consumer, read after the dated addition above (gate_fit.py, gate_fit2.py; the founding state, the held
+ passage and the 168 rows together, fitted on the even rows and read on the odd): the place's own read holds 0.122 of the
+ variance of the place's best gate, and the fitted gate takes her code on the passage from 1.450 to 1.595 nats a place where
+ the best gate would take it to 1.302. The heard row's own concentration holds 0.003, her face's agreement with what is heard
+ 0.368; no fitted gate of any of them reads under the term off on the passage. A gate of her face's agreement on the heard
+ symbol's own score (own_agree.py) reads 1.734 on the passage.
+ What follows. No arm follows from this guess, and the card is not asked for. On the cross world the term open from the first
+ section keeps every shown move and takes the unseen letter from 20 to 34 of 108, as HR did from a shut gate (33). The form
+ that goes to the line is not yet derived: its pairing (item 2: a symbol's own score, or its word, where rows lie close), what
+ its gate reads (no operand read here tells where the heard symbol is the next one), and the address past the first item.
