@@ -1,0 +1,51 @@
+GUESS_T8, fixed 2026-11-30 07:02 UTC by the run-time thread, before any state holds the rebuilt word `kinds`
+(`kinds C… over N… owed O… turn R`).
+
+The arm (T6b): AB9w STATE.400 with `athena host complete-language set-terrain-kinds STATE SHA OUT answers` from the
+rebuilt binary, 600 sections, beside the control T5c (the same state, the same sections; it stands and is not run
+again). Read at the arm's STORE_TERRAIN lines (kinds=, over=, owed=, turn=, budget=) and STORE_SECTION lines, and at
+the panels with none and one record before at sections 200, 400 and 600.
+
+What the guess stands on, read before it (the lead's T6a.log and panels, as text):
+- T6a's first section read the ten kinds on 287 regions: sums 8,528 millionths of a bit a place, differences 22,094,
+  products 3,768, closes 85, copies 63, reversals 144; the sentence kinds 16,189, 98,054, 21,893 and 2,216; the
+  passage 1,960,479. The rebuilt word lays the same first section (ten founded stores weigh alike).
+- A kind's sites a section are S · T_k / (K (T_w + T_p)), its own tension's alone while T_w stands far under T_p:
+  at those readings sums 18 sites (a region in two sections), differences 46 (1.3 regions), products 8 (a region in
+  five), closes, copies and reversals under one site, so their turn alone, a region in ten sections.
+- In T6a the count of sections after the first in which a kind's tension changed: 4, 364, 37, 2, 2, 24 (sums,
+  differences, products, closes, copies, reversals) and 344, 594, 410, 277. Whole of 16, the mean over the six
+  panels, arm against control T5c: sums 12.0 / 15.5, differences 14.8 / 15.3, products 4.0 / 8.2, closes 13.3 / 16,
+  copies 15.3 / 16, reversals 14.8 / 16; all kinds 74.3 / 87.0 of 96.
+- The products' readings' mean stood at 45,508 and 55,918 over sections 1 to 150 and 150 to 300 (26 and 11
+  readings), which the law's share turns into 2.5 to 3 regions a section; the differences' at 46,938, 143,759,
+  412,164 and 92,594 over the four 150-section spans.
+- T6a's next_share, its mean over sections 100 to 200 and 300 to 599: 945 and 1,376 sites of 41,490.
+
+(a) 0.9. `turn=` at the last section reads 590 or more: every kind has its turn in 59 rounds or more. The sums'
+    tension changes in 150 sections or more of the 599 (0.7).
+(b) 0.75. The section stands as T6a's: its median time over sections 100 to 200 within 5% of T6a's 1,000 ms, the
+    passage's stretches a section (mean over 100 to 200) within 4% of T6a's 146.5, and next_share over sections 300
+    to 599 a mean between 1,000 and 1,750 (T6a: 1,376). The reason: the share stands by the law it had and the turn
+    is taken off it; the stores read the products and the sums nearer their means, which raises T_w by about a tenth,
+    and differences that climb less lower it by as much. (`budget=` now counts the sites every kind is owed, some
+    hundreds, so it is not the line to compare.)
+(c) The six near panels (none and one record before at 200, 400 and 600), their mean of 96: 78 or more (0.7); 81
+    or more (0.4). By kind, the mean of 16 over the six: sums 13.5 or more (0.7), closes 14.5 or more (0.65),
+    products 5.5 or more (0.6). The reason: the kinds read two to four times in T6a fell by 0.7 to 3.5 of 16 and
+    the kind read in 364 sections stood within one of the control; the rebuilt word reads every kind 60 times or
+    more and the sums and the products at their law's share. What holds the mean under the control's: a kind met
+    at its law's share rests where S · T_k / (K T_p) holds it, about a tenth of the control's regions.
+(d) 0.6. From section 100 on the differences' stored tension (kinds=, the second) stays under 200,000 at every
+    section. The reason: in T6a the clock gave them 28 regions in the first 150 sections where their share at 0.047
+    bits a place is 2.6 regions a section, and their readings climbed to 0.41 before the regions came back; met at
+    their share from the first section they do not climb as far.
+
+The rule (T6's, kept): the line takes `kinds answers` where, at 200 sections or more and at the states' means, the
+arm's held text codes at or under the control's and the near panels each write within 6 of the control's; it stays
+an arm otherwise. Where (c) holds at 78 and misses at 81 the next term is not the schedule's: it is what a whole
+record is worth against a place of text (the record's section 8, second term), the receiver's to say.
+
+A miss names its term: (a) the turn's grant against the section's bounds; (b) the stores' mean against the last
+readings' time mean; (c) the hold a kind needs against the regions it is given; (d) the store's hold against the
+kind's own swing.

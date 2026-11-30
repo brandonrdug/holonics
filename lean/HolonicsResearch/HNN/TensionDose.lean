@@ -22,6 +22,14 @@ is at rest at a share `s` with `s = share (T s) P`.
    `B` among them, and the world's tension as the mean of its kinds' is `Σ_k T_k / K`: a kind that misses moves its world's share by
    its tension over the count of kinds and takes its world's sites by its tension over their sum.
 
+6. **A rate taken one reading at a time is the readings' harmonic mean** (`clock_rate`, `harmonic_le_mean`, `mean_sub_harmonic`): a
+   clock that steps by a region's places over the reading it was last given covers two regions read at `a` and `b` in `n/a + n/b`,
+   so its rate is `2ab / (a + b)`, under the mean `(a + b) / 2` by `(a − b)² / (2 (a + b))`, and under twice the smaller reading
+   (`harmonic_lt_twice_min`): one reading near nothing holds the rate near nothing whatever the other reads.
+7. **A charged store stands between what it held and what it read** (`charge_between`): the mean of a tension `T` on `h` places and
+   a reading `x` on `n` lies between the two, and moves from `T` by `(x − T) n / (h + n)` (`charge_step`): a store that holds a
+   section's places is moved by one region's reading in the ratio of the region's places to the section's.
+
 The instance (the record of November 30): the terrain's tension read at the opening's face stood at 1.32 to 1.45 bits a place for
 nine days and its share at 25 to 31% of a section; read at the comparison's own face over the answers its worlds' laws fix it is
 about 0.02 bits a place against the passage's two, a share near a hundredth, and that share is the rest's floor.
@@ -121,5 +129,49 @@ theorem kinds_sum {ι : Type*} (S : Finset ι) (T : ι → ℝ) (B : ℝ) (h : �
 of kinds: a kind's weight in the terrain's share is its tension over its world's count. -/
 theorem kind_mean {ι : Type*} (S : Finset ι) (T : ι → ℝ) : (∑ k ∈ S, T k) / S.card = ∑ k ∈ S, T k / S.card := by
   rw [sum_div]
+
+/-- [proved-derived; formal-checked] **A clock stepped by places over its last reading runs at the readings' harmonic mean**: two
+regions of `n` places, read at `a` and at `b`, are covered in `n / a + n / b`, a rate of `2ab / (a + b)` a place. -/
+theorem clock_rate {a b n : ℝ} (ha : 0 < a) (hb : 0 < b) (hn : 0 < n) : (n + n) / (n / a + n / b) = 2 * a * b / (a + b) := by
+  field_simp
+  ring
+
+/-- [proved-derived; formal-checked] What the harmonic mean leaves under the mean: `(a − b)² / (2 (a + b))`. -/
+theorem mean_sub_harmonic {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : (a + b) / 2 - 2 * a * b / (a + b) = (a - b) ^ 2 / (2 * (a + b)) := by
+  field_simp
+  ring
+
+/-- [proved-derived; formal-checked] **The harmonic mean of two readings is at most their mean.** -/
+theorem harmonic_le_mean {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : 2 * a * b / (a + b) ≤ (a + b) / 2 := by
+  have h := mean_sub_harmonic ha hb
+  have : 0 ≤ (a - b) ^ 2 / (2 * (a + b)) := by positivity
+  linarith
+
+/-- [proved-derived; formal-checked] **The harmonic mean is under twice the smaller reading**: a reading near nothing holds the rate
+near nothing whatever the other reads. -/
+theorem harmonic_lt_twice_min {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : 2 * a * b / (a + b) < 2 * a := by
+  rw [div_lt_iff₀ (by linarith)]
+  nlinarith
+
+/-- [proved-derived; formal-checked] **A charged store moves by the reading's share of the places**: a tension `T` on `h` places
+charged with a reading `x` on `n` stands at `T + (x − T) n / (h + n)`. -/
+theorem charge_step {T x h n : ℝ} (hh : 0 ≤ h) (hn : 0 < n) : (T * h + x * n) / (h + n) = T + (x - T) * n / (h + n) := by
+  have : h + n ≠ 0 := by linarith
+  field_simp
+  ring
+
+/-- [proved-derived; formal-checked] **A charged store stands between what it held and what it read.** -/
+theorem charge_between {T x h n : ℝ} (hh : 0 ≤ h) (hn : 0 < n) :
+    min T x ≤ (T * h + x * n) / (h + n) ∧ (T * h + x * n) / (h + n) ≤ max T x := by
+  have hp : 0 < h + n := by linarith
+  constructor
+  · rw [le_div_iff₀ hp]
+    have h1 : min T x ≤ T := min_le_left _ _
+    have h2 : min T x ≤ x := min_le_right _ _
+    nlinarith
+  · rw [div_le_iff₀ hp]
+    have h1 : T ≤ max T x := le_max_left _ _
+    have h2 : x ≤ max T x := le_max_right _ _
+    nlinarith
 
 end Holonics.HNN.TensionDose

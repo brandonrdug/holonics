@@ -3,7 +3,8 @@
 November 30, 2026 (written 05:51 UTC). The run-time thread, from the trainer's own code and the lead's logs of the arm AB9w, read as
 text. Refs #404, #405, #410. Grade: §2 `measured` (the lead's logs: one state's last sections and 22 states' terrain lines); §3 a
 guess at the law with its weights, its order core `formal-checked` (`HolonicsResearch/HNN/TensionDose`); §4 built, its host tests
-passing, run on no card; §5 fixes two guesses before their reads.
+passing, run on no card; §5 fixes two guesses before their reads; §8 scores the arm and §9 (06:52 UTC) replaces §4's clock a kind
+by a store, the sites a kind is owed and a turn, its mean statements `formal-checked`, run on no card.
 Receipts: [the guesses](receipts/2026-11-30_tension_at_answers/README.md).
 
 Computational object: the helical pair interaction. Touches faces and placement (the face a tension is read at, the places a
@@ -151,4 +152,68 @@ keeps its terrain. Three terms are named by the misses.
 - **A section is bounded by its pairs before its sites.** The sites the terrain gave up were refilled by 11% more of the passage
   in a section 14% shorter (1,000 ms against 1,158), 28% more of the passage a second of the card. Read the other way, the worlds
   at their present share cost the passage 22% of the card's time and hold the arithmetic panel 5 to 18 records of 96 higher.
+
+## 9. The clock a kind is replaced: a store, the sites a kind is owed, and a turn (November 30, 06:52 UTC)
+
+§8's first term named the defect. This section reads the arm's log by kind, rebuilds the schedule and fixes a guess before any
+state holds the rebuilt word.
+
+**The arm by kind** (the lead's `T6a.log` and its panels, read as text on the host). The count of sections after the first in
+which a kind's tension changed, a reading: sums 4, differences 364, products 37 (none after section 300), closes 2, copies 2,
+reversals 24; the sentence kinds 344, 594, 410 and 277. Whole of 16 held records, the mean over the six panels with none and one
+record before at sections 200, 400 and 600, the arm against the control: sums 12.0 against 15.5, differences 14.8 against 15.3,
+products 4.0 against 8.2, closes 13.3 against 16, copies 15.3 against 16, reversals 14.8 against 16; all six kinds 74.3 against
+87.0 of 96. The kind read in 364 sections stood within one record of the control; the kinds read two to four times fell by 0.7
+to 3.5.
+
+The differences were short of their own law as well. Their readings' mean over sections 1 to 150, 150 to 300, 300 to 450 and
+450 to 600 stood at 0.047, 0.144, 0.412 and 0.093 bits a place (28, 70, 149 and 117 readings; over the third span the median
+reading was 0.250 and 85% of readings stood above 0.1). At 0.047 bits a place the share's law gives a kind
+`S · T_k / (K (T_w + T_p))` = 41,490 · 0.047 / (10 · 2.1), 93 sites or 2.6 regions a section; the clock gave it 28 regions in
+150 sections. A rate taken one reading at a time is the readings' harmonic mean (`HNN/TensionDose.clock_rate`,
+`harmonic_lt_twice_min`: under twice the smaller reading whatever the larger reads), so every kind whose readings are uneven was
+met under its share, the differences by fourteen and the sums by more, and their tensions climbed until a run of dear readings
+brought the regions back. The swing of the third span is the clock's.
+
+**The rebuild** (`holonics_engine::learner::TerrainKinds`; `athena::store::terrain_section` and the trainer's charge). Three
+terms, each on the terrain's own counts.
+
+- *The store.* A kind holds the code of its readings (millionths of a bit) and the places that code stands on, and its tension
+  is the one over the other; a reading adds both, so a record that misses charges its kind by what it cost over what the store
+  stands on (`charge_step`, `charge_between`). The store holds no more places than the terrain compares in a section, its code
+  released in that ratio: every kind's tension then stands on what the terrain's one tension stood on from November 21, a
+  section's places, and a kind that takes a `1/s` of them forgets in `s` sections. A hold of a round of the kinds was weighed
+  and not taken: it follows a swing ten times slower, and the differences' readings above moved by three to four times across
+  150 sections.
+- *The sites owed.* A section's share is granted among the kinds by their weights as they stand at that section
+  (`TerrainKinds::grant`, the floors' sites to the largest remainders, so the sites owed rise by the share), and a region is
+  laid where its kind is owed its sites, the kind owed the most first. A kind's rate is then the mean over sections of its
+  share, and no step commits an absence: a clock stepped at a reading of 23 stood four thousand regions ahead whatever was read
+  after it.
+- *The turn.* A section's first grant brings the kind whose turn it is to its region's sites, one kind a section in order, so
+  every kind is read once in as many sections as there are kinds whatever its store says. A store holds by upkeep, and a
+  tension no reading renews is no reading. The turn takes off the share only what its kind lacks of a region; a share under one
+  region goes to the turn's kind until its region is owed, so the kinds of a learned terrain are met in turn.
+
+The state's line is `kinds C₀ … over N₀ … owed O₀ … turn R`; the first form's line (`clock`) is no longer read, and the three
+states of T6a are that form's. `STORE_TERRAIN` prints `kinds=` (the tensions), `over=`, `owed=` and `turn=`.
+
+**Planted on the host** (`field::tests::the_pass_line_is_the_learners_last_line_and_only_where_present`). Two kinds of one mean
+code a place, one read alike every region and one whose region costs nothing seven times in eight, over 4,000 sections of four
+regions: held as its last reading the uneven kind is met 3,198 times against 12,801; on a section's places 7,095 against
+8,905; on a round's 7,977 against 8,022. The fifth the section's hold leaves is the same term at a smaller size (a store that
+often holds no miss reads low, and a low store is read less often), bounded by the turn. Ten kinds at steady readings over
+4,000 sections of 30 regions: no site lost, every kind met in every round, the five kinds under a region a round met at their
+turn alone (400 each), the others between their weight's share of what the turns leave and of every region.
+`store::tests::a_terrains_kinds_are_met_by_the_sites_they_are_owed_and_named_at_their_answers` holds the same on the trainer's
+own regions, with a share of eight sites met in turn.
+
+**The guess** is [GUESS_T8](receipts/2026-11-30_tension_at_answers/GUESS_dose_rebuilt.txt), fixed before any state holds the
+rebuilt word: every kind read in every round, the section's time and the passage's stretches as T6a's, the six near panels' mean
+at 78 or more of 96 (0.7) and at 81 or more (0.4), and the differences' stored tension under 0.2 bits a place from section 100.
+
+**Not checked.** The sentence world's own panel under either form. Whether the differences' third-span readings were dear on a
+few records or on many (the log holds a kind's mean a section, never a record's code). The hold between a section's places and
+a round's on the machine, which the planted kinds alone weigh. The rest's level: §8's second term stands, and a kind met at its
+law's share rests where `S · T_k / (K T_p)` holds it, a level this build does not move.
 

@@ -421,7 +421,7 @@ pub fn train(args: &[String], realization: &mut dyn Realization) -> Result<()> {
         // in returns the records it drew ([`PassTerrain::met`]).
         let met_at_open = cut.pass.terrain.as_ref().map(|t| t.met);
         let worlds_at_open = cut.pass.terrain.as_ref().and_then(|t| t.worlds);
-        // [the run-time thread, November 30] and its kinds' clocks and carried sites, which the section's regions moved.
+        // [the run-time thread, November 30] and its kinds' sites owed and turn, which the section's regions moved.
         let kinds_at_open = cut.pass.terrain.as_ref().and_then(|t| t.kinds.clone());
         let mut terrain_arith = 0usize;
         // Each terrain region the section reads: its kind and its answers among its compared places ([`TerrainSection::answers`]).
@@ -752,15 +752,17 @@ pub fn train(args: &[String], realization: &mut dyn Realization) -> Result<()> {
             if t.kinds.is_some() {
                 // [definition; the run-time thread's law of November 30 05:27 UTC] One tension a kind: each kind's code a place over its
                 // regions of this section, a world's tension the mean of its kinds', and with `answers` every reading the comparison's own.
-                let streams: Vec<usize> = if t.worlds.is_some() { vec![crate::world::KINDS.len(), crate::sentences::KINDS.len()] } else { vec![t.kinds.as_ref().map_or(0, |k| k.tensions.len())] };
-                let by_kind = kind_codes(&receipt, &terrain_read, t.kinds.as_ref().map_or(0, |k| k.tensions.len()), t.answers)?;
+                let streams: Vec<usize> = if t.worlds.is_some() { vec![crate::world::KINDS.len(), crate::sentences::KINDS.len()] } else { vec![t.kinds.as_ref().map_or(0, |k| k.codes.len())] };
+                let by_kind = kind_codes(&receipt, &terrain_read, t.kinds.as_ref().map_or(0, |k| k.codes.len()), t.answers)?;
                 let read = if t.answers { &receipt.finals } else { &receipt.opening };
                 let passage = micro_of(read.get(terrain_read.len()..).unwrap_or(&[]));
                 if let Some(k) = t.kinds.as_mut() {
-                    for (tension, &(code, places)) in k.tensions.iter_mut().zip(&by_kind) {
-                        if places > 0 {
-                            *tension = micro_a_place(code, places);
-                        }
+                    // [the run-time thread, November 30 06:50 UTC] A kind's reading charges its store
+                    // (`holonics_engine::field::TerrainKinds::charge`), which holds no more places than the terrain compares in a
+                    // section: this section's places at the read face, what the terrain's one tension stands on.
+                    let hold: u64 = by_kind.iter().map(|&(_, places)| places as u64).sum();
+                    for (kind, &(code, places)) in by_kind.iter().enumerate() {
+                        k.charge(kind, micro_bits(code), places as u64, hold);
                     }
                     let means = k.means(&streams);
                     t.tension_world = means[0];
@@ -795,7 +797,10 @@ pub fn train(args: &[String], realization: &mut dyn Realization) -> Result<()> {
                 }
             }
             // The kinds' tensions and the sites carried, on the line only where the terrain holds them: a line without is the line as before.
-            let kinds = t.kinds.as_ref().map_or(String::new(), |k| format!(" kinds={} owed={}", k.tensions.iter().map(u64::to_string).collect::<Vec<_>>().join(","), k.owed));
+            let kinds = t.kinds.as_ref().map_or(String::new(), |k| {
+                let join = |v: Vec<String>| v.join(",");
+                format!(" kinds={} over={} owed={} turn={}", join(k.tensions().iter().map(u64::to_string).collect()), join(k.places.iter().map(u64::to_string).collect()), join(k.owed.iter().map(u64::to_string).collect()), k.turn)
+            });
             println!(
                 "STORE_TERRAIN n={done} regions={terrain_regions} records={terrain_records} budget={terrain_budget} met={} world_code={} passage_code={} next_share={}{kinds}",
                 t.met,
@@ -1756,7 +1761,7 @@ pub fn set_terrain_count(args: &[String]) -> Result<()> {
 
 /// [definition; the run-time thread, November 30 05:27 UTC] `set-terrain-kinds STATE STATE_SHA OUT [answers]`: **the state whose terrain
 /// holds one tension a kind** ([`holonics_engine::field::PassTerrain::kinds`]): each kind founded at its world's tension as it stands
-/// (the terrain's one tension where it holds no tension a world), every clock at zero and no sites carried, so the first section meets
+/// (the terrain's one tension where it holds no tension a world), its store on no place and no site owed, so the first section meets
 /// the kinds alike; with the word `answers` the tensions are read at the comparison's own face over the places the worlds' laws fix
 /// ([`holonics_engine::field::PassTerrain::answers`]). The terrain's counts and every other line are kept byte for byte. Refused on a
 /// state whose pass has no terrain and on one whose terrain holds its kinds already.
@@ -1781,7 +1786,7 @@ pub fn set_terrain_kinds(args: &[String]) -> Result<()> {
     if terrain.sentences {
         tensions.extend(std::iter::repeat_n(terrain.worlds.map_or(terrain.tension_world, |w| w.0), crate::sentences::KINDS.len()));
     }
-    terrain.kinds = Some(holonics_engine::field::TerrainKinds { clocks: vec![0; tensions.len()], tensions, owed: 0 });
+    terrain.kinds = Some(holonics_engine::field::TerrainKinds::founded(&tensions));
     terrain.answers = answers;
     let new = terrain.to_line();
     // the line is read back by the terrain's own law
@@ -2861,23 +2866,46 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
         Ok((region, counted, last_start, answers, records))
     };
     if let Some(mut kinds) = t.kinds.clone() {
-        // [definition; the run-time thread's law of November 30 05:27 UTC] One tension a kind (`PassTerrain::kinds`): the terrain's share
-        // and the sites carried from the section before are filled by the kind whose clock stands furthest behind, each region stepping
-        // its kind's clock by its sites over the kind's share of the tension; the sites left under the region that did not fit are
-        // carried. A world's records are keyed by its own count where the terrain holds one a world, by the terrain's otherwise.
+        // [definition; the run-time thread's law of November 30 05:27 UTC, its schedule rebuilt at 06:50 UTC] One tension a kind
+        // (`PassTerrain::kinds`): the terrain's share is granted among the kinds by their weights, the kind whose turn it is first
+        // brought to its region's sites (`TerrainKinds::grant`); the turn's region is laid first where its kind is owed it, then a
+        // region of the kind owed the most while one is owed its region. A kind that is not owed its next region is done for the
+        // section and keeps what it is owed; one the section's bounds refuse keeps under that region's sites, since what a bound
+        // refuses is not carried. A world's records are keyed by its own count where the terrain holds one a world, by the terrain's
+        // otherwise.
         let streams: Vec<usize> = if t.worlds.is_some() { vec![arith, sentence_kinds] } else { vec![arith + if t.sentences { sentence_kinds } else { 0 }] };
         let weights = kinds.weights(&streams).ok_or("a terrain whose kinds are not its worlds' kinds: found them again (set-terrain-kinds)")?;
-        out.budget = t.share(pass.sites) + kinds.owed;
+        let share = t.share(pass.sites);
+        out.budget = share + kinds.owed.iter().sum::<u64>();
         let (mut met, mut met_sentences) = (t.met, t.worlds.map(|w| w.1));
-        kinds.owed = loop {
-            let kind = kinds.next();
+        let (turn, mut open, mut first) = (kinds.turn_kind(), vec![true; kinds.codes.len()], true);
+        loop {
+            let kind = if first {
+                turn
+            } else {
+                match kinds.most_owed(&open) {
+                    Some(k) => k,
+                    None => break,
+                }
+            };
             let own = met_sentences.filter(|_| kind >= arith);
             let (region, counted, last_start, answers, records) = region_of(kind, own.unwrap_or(met))?;
             let n = region.classes.len() as u64;
-            if out.sites + n > out.budget || out.pairs + n * n > pass.pairs {
-                break (out.budget - out.sites).min(n - 1);
+            if first {
+                kinds.grant(share, n, &weights);
             }
-            kinds.step(kind, n, &weights);
+            let bound = out.sites + n > pass.sites || out.pairs + n * n > pass.pairs;
+            if bound || kinds.owed[kind] < n {
+                if bound {
+                    kinds.owed[kind] = kinds.owed[kind].min(n.saturating_sub(1));
+                }
+                (open[kind], first) = (false, false);
+                continue;
+            }
+            kinds.owed[kind] -= n;
+            if first {
+                (kinds.turn, first) = (kinds.turn + 1, false);
+            }
             (out.pairs, out.sites) = (out.pairs + n * n, out.sites + n);
             out.regions.push((region, counted));
             out.last.push((last_start, own.unwrap_or(met)));
@@ -2889,7 +2917,7 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
             }
             (out.count, out.records) = (out.count + 1, out.records + records);
             out.arith_regions += usize::from(kind < arith);
-        };
+        }
         if let Some(t) = pass.terrain.as_mut() {
             t.met = met;
             if let (Some(w), Some(m)) = (t.worlds.as_mut(), met_sentences) {
@@ -3209,6 +3237,11 @@ fn kind_codes(receipt: &holonics_engine::field::Receipt, read: &[(usize, Vec<usi
 /// a negative sum read as zero.
 fn micro_a_place(code: i128, places: usize) -> u64 {
     u64::try_from(micro_signed(code.max(0), places)).unwrap_or(u64::MAX)
+}
+
+/// A code on `2^(−20)` bits in millionths of a bit, floored, a negative sum read as zero (what a kind's store is charged with).
+fn micro_bits(code: i128) -> u128 {
+    u128::try_from(micro_signed(code.max(0), 1)).unwrap_or(0)
 }
 
 /// A code on `2^(−20)` bits over `places`, in millionths of a bit a place, its sign kept (zero over no place).
@@ -4930,11 +4963,12 @@ mod tests {
     }
 
     /// [definition; `PassTerrain::kinds` and `PassTerrain::answers`, the run-time thread, November 30] **A terrain with one tension a
-    /// kind meets its kinds on their clocks**: over many sections every kind is met, a kind's sites stand at its tension's share of its
-    /// stream's, the sites a section leaves under the region that did not fit are carried so none is lost, a world's records stand at its
-    /// own keys, and a region's answers are the places its world's law fixes, counted among its compared places.
+    /// kind meets its kinds by the sites they are owed**: over many sections every kind is met in every round of the kinds, a kind's
+    /// sites stand at its weight's share of its stream's beside its turns, what a kind is owed under its next region is carried so no
+    /// site of a share is lost, a world's records stand at its own keys, and a region's answers are the places its world's law fixes,
+    /// counted among its compared places.
     #[test]
-    fn a_terrains_kinds_are_met_on_their_clocks_and_named_at_their_answers() {
+    fn a_terrains_kinds_are_met_by_the_sites_they_are_owed_and_named_at_their_answers() {
         use holonics_engine::field::PassTerrain;
         let every: Vec<u8> = (b' '..=b'~').collect();
         let codec = Codec::found(holonics_engine::units::Units::bytes(), &[(every.clone(), every)]).unwrap();
@@ -4943,18 +4977,27 @@ mod tests {
         let (arith, sentence) = (crate::world::KINDS.len(), crate::sentences::KINDS.len());
         // products (kind 2) hold a hundred times the tension of every other kind; the terrain takes a twentieth of a section
         let tensions: Vec<u64> = (0..arith + sentence).map(|k| if k == 2 { 1_000_000 } else { 10_000 }).collect();
-        let words = |t: &[u64]| format!("kinds {} clock {} owed 0", t.iter().map(u64::to_string).collect::<Vec<_>>().join(" "), vec!["0"; t.len()].join(" "));
+        let words = |t: &[u64]| {
+            let zeros = vec!["0"; t.len()].join(" ");
+            format!("kinds {} over {zeros} owed {zeros} turn 0", t.iter().map(u64::to_string).collect::<Vec<_>>().join(" "))
+        };
         for (line, worlds) in [(format!("terrain 2 600 100000 1900000 strand sentences {}", words(&tensions)), false), (format!("terrain 2 600 100000 1800000 strand sentences worlds 100000 900 {}", words(&tensions)), true)] {
             let mut pass = pass_of(&line);
             let share = pass.terrain.as_ref().unwrap().share(41_490);
             assert!((2_000..5_000).contains(&share), "{line}: a share of {share}");
             let (mut met, mut met_s, mut owed) = (600u64, 900u64, 0u64);
-            let (mut sites, mut regions) = (vec![0u64; arith + sentence], vec![0usize; arith + sentence]);
+            let (mut sites, mut regions, mut unmet, mut longest) = (vec![0u64; arith + sentence], vec![0usize; arith + sentence], vec![0u64; arith + sentence], 0u64);
             let sections = 200u64;
-            for _ in 0..sections {
+            for at in 0..sections {
+                let turn = pass.terrain.as_ref().unwrap().kinds.as_ref().unwrap().turn_kind();
                 let section = terrain_section(&mut pass, &codec, seed).unwrap();
-                assert_eq!(section.budget, share + owed, "the share and the sites carried");
+                assert_eq!(section.budget, share + owed, "the share and the sites owed");
                 assert!(section.sites <= section.budget);
+                assert_eq!((turn, section.kinds.first()), (at as usize % (arith + sentence), Some(&turn)), "{line}: a section opens with the region of the kind whose turn it is");
+                for kind in 0..arith + sentence {
+                    unmet[kind] = if section.kinds.contains(&kind) { 0 } else { unmet[kind] + 1 };
+                    assert!(unmet[kind] < (arith + sentence) as u64, "{line}: kind {kind} is met in every round");
+                }
                 for ((((region, counted), &kind), &(_, first)), answers) in section.regions.iter().zip(&section.kinds).zip(&section.last).zip(&section.answers) {
                     let text = codec.decode(&region.classes);
                     let own = if worlds && kind >= arith { &mut met_s } else { &mut met };
@@ -4967,24 +5010,45 @@ mod tests {
                     let named: Vec<u8> = answers.iter().map(|&i| text[compared[i]]).collect();
                     assert_eq!(named, records.iter().flat_map(|(_, a)| [a.clone(), b"\n".to_vec()].concat()).collect::<Vec<u8>>(), "{line}: a region's answers");
                     *own += 2;
-                    (sites[kind], regions[kind]) = (sites[kind] + region.classes.len() as u64, regions[kind] + 1);
+                    (sites[kind], regions[kind], longest) = (sites[kind] + region.classes.len() as u64, regions[kind] + 1, longest.max(region.classes.len() as u64));
                 }
                 let t = pass.terrain.as_ref().unwrap();
-                owed = t.kinds.as_ref().unwrap().owed;
-                assert_eq!(section.budget - section.sites, owed, "what a section leaves is carried");
-                assert_eq!((t.met, t.worlds.map(|w| w.1)), (met, worlds.then_some(met_s)));
+                owed = t.kinds.as_ref().unwrap().owed.iter().sum();
+                assert_eq!(section.budget - section.sites, owed, "what a section leaves is owed its kinds");
+                assert_eq!((t.met, t.worlds.map(|w| w.1), t.kinds.as_ref().unwrap().turn), (met, worlds.then_some(met_s), at + 1));
             }
-            // no site of the share is lost, every kind is met, and a kind's sites stand at its weight's share
+            // no site of the share is lost, and a kind's sites stand between its weight's share of what the turns leave at most (a
+            // region a section) and its weight's share of every site with a region a turn of its own
             let laid: u64 = sites.iter().sum();
             assert_eq!(laid + owed, sections * share, "{line}");
-            assert!(regions.iter().all(|&n| n >= 1), "{line}: every kind is met: {regions:?}");
             let weights = pass.terrain.as_ref().unwrap().kinds.as_ref().unwrap().weights(&if worlds { vec![arith, sentence] } else { vec![arith + sentence] }).unwrap();
             for (k, &n) in sites.iter().enumerate() {
-                let due = u128::from(laid) * weights.0[k] / weights.1;
-                assert!(u128::from(n).abs_diff(due) <= 400, "{line}: kind {k} took {n} sites against a share of {due}");
+                let turns = u128::from((sections / (arith + sentence) as u64 + 1) * longest);
+                let (least, most) = (u128::from(laid - sections * longest) * weights.0[k] / weights.1, u128::from(laid) * weights.0[k] / weights.1 + turns);
+                assert!((least.saturating_sub(u128::from(longest))..=most).contains(&u128::from(n)), "{line}: kind {k} took {n} sites between {least} and {most}");
             }
             assert!(sites[2] * 10 > laid * 8, "{line}: the kind that misses takes most of its world's sites: {sites:?}");
         }
+        // a share under one region is met when its grants reach one: at a five-thousandth of a section (eight sites) a section's
+        // share goes to the kind whose turn it is until it is owed its region, so the kinds are met in turn; what a share leaves
+        // past the turn's region goes by weight, so the kind that misses is met besides, and no site is lost
+        let mut thin = pass_of(&format!("terrain 2 600 400 1999600 strand sentences {}", words(&tensions)));
+        let share = thin.terrain.as_ref().unwrap().share(41_490);
+        assert_eq!(share, 8);
+        let (mut laid, mut turns, mut besides) = (0u64, Vec::new(), Vec::new());
+        for _ in 0..400 {
+            let before = thin.terrain.as_ref().unwrap().kinds.as_ref().unwrap().turn;
+            let section = terrain_section(&mut thin, &codec, seed).unwrap();
+            let took = (thin.terrain.as_ref().unwrap().kinds.as_ref().unwrap().turn - before) as usize;
+            assert!(took <= 1 && section.count <= 2);
+            laid += section.sites;
+            turns.extend_from_slice(&section.kinds[..took]);
+            besides.extend_from_slice(&section.kinds[took..]);
+        }
+        let kinds = thin.terrain.as_ref().unwrap().kinds.clone().unwrap();
+        assert_eq!(laid + kinds.owed.iter().sum::<u64>(), 400 * share);
+        assert!(turns.len() > 30 && turns.iter().enumerate().all(|(i, &k)| k == i % (arith + sentence)), "the kinds are met in turn: {turns:?}");
+        assert!(!besides.is_empty() && besides.iter().all(|&k| k == 2), "what the turns leave goes by weight: {besides:?}");
         // a terrain whose kinds are not its worlds' is refused
         let mut short = pass_of(&format!("terrain 2 600 1 1 strand sentences {}", words(&tensions[..arith])));
         assert!(terrain_section(&mut short, &codec, seed).is_err());

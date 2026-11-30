@@ -807,14 +807,16 @@ pub struct PassTerrain {
     /// reversals wrote an earlier record's item at the same place of its record. A chain's law reaches the count of units its regions
     /// pose; a count drawn over octaves leaves the nearest record as the one address every region shares.
     pub drawn: bool,
-    /// [definition; the run-time thread's law of November 30 05:27 UTC; `agent-inferred`, a guess at the law fixed before its arm] **One
-    /// tension a kind** ([`TerrainKinds`]): where set, each of the terrain's kinds holds its own tension, read in the last section that
-    /// met it, and its own clock; a world's tension (`tension_world`, and `worlds`' where the terrain holds one a world) is the mean of
-    /// its kinds', so the terrain's share of a section stands by the law it had, and inside that share the next region is of the kind
-    /// whose clock stands furthest behind, a kind's clock stepping by its places over its share of its worlds' tension as a slice's does
-    /// ([`crate::passage::clock_step`], [`StorePass::slice_clock`]). The sites a section's share leaves under the region that did not fit
-    /// are carried to the next (`owed`), so a share under one region is met when its carries reach one. Written
-    /// `kinds T₀ … T_(K−1) clock C₀ … C_(K−1) owed O` after `worlds`, only where set. Why: one tension a world gave every kind of a world
+    /// [definition; the run-time thread's law of November 30 05:27 UTC, its schedule rebuilt at 06:50 UTC; `agent-inferred`, a guess at
+    /// the law fixed before its arm] **One tension a kind** ([`TerrainKinds`]): where set, each of the terrain's kinds holds its own
+    /// tension, a store charged over its own readings ([`TerrainKinds::charge`]); a world's tension (`tension_world`, and `worlds`' where
+    /// the terrain holds one a world) is the mean of its kinds', so the terrain's share of a section stands by the law it had. Inside
+    /// that share each kind is granted sites by its share of its worlds' tension ([`TerrainKinds::grant`]) and a region is taken where
+    /// its kind is owed its sites, the kind owed the most first; what a kind is owed under its next region is carried, so a share under
+    /// one region is met when its grants reach one. A section's first grant brings the kind whose turn it is to its region
+    /// ([`TerrainKinds::turn_kind`]), one kind a section in order, so every kind is read once in as many sections as there are kinds.
+    /// Written `kinds C₀ … C_(K−1) over N₀ … N_(K−1) owed O₀ … O_(K−1) turn R` after `worlds`, only where set (a kind's code, the places
+    /// it stands on, the sites it is owed). Why: one tension a world gave every kind of a world
     /// the same regions whatever it missed (at AB9w's section 400 her strands read a seen sum's answer whole in 0.961 of its records
     /// and a seen copy's in 0.999, each kind met in one region of ten), and a kind is the unit a world's law is taken in. What the
     /// tension does not see: a kind whose records repeat (the products' 1,000 expressions) reads cheap on the records it trains and
@@ -825,7 +827,7 @@ pub struct PassTerrain {
     /// their line feeds, [`crate::realization::Receipt::final_places`]) and the passage's the comparison's own code at its compared places
     /// ([`crate::realization::Receipt::finals`]), in place of the opening's code over every compared place. Written as the word `answers`
     /// after `kinds`, only where set, and refused without `kinds`: read there a learned world's share falls under a region, and without
-    /// the kinds' clocks and their carry a region that does not fit is never met again. Why: the opening's face does not hold a law that
+    /// the sites the kinds are owed a region that does not fit is never met again. Why: the opening's face does not hold a law that
     /// lives in the later ticks (in ABd's section 400 it coded the sentence world's answers at 1.40 bits a place where the comparison's
     /// face coded them at 0.04), and under two streams an arithmetic region's code is 99.8% its operands' draws, which no reader absorbs:
     /// from November 21 to 29 the terrain's tension stood at 1.32 to 1.45 bits a place and it held 25 to 31% of every section's sites
@@ -843,21 +845,64 @@ pub struct PassTerrain {
     pub cross: bool,
 }
 
-/// [definition; [`PassTerrain::kinds`]] Each kind's tension (millionths of a bit a place) and clock, the arithmetic world's kinds first,
-/// and the sites carried from the section before.
+/// [definition; [`PassTerrain::kinds`]] Each kind's store (the code it holds, millionths of a bit, and the places that code stands on;
+/// its tension is the one over the other), the sites each kind is owed and the count of turns taken, the arithmetic world's kinds first.
+///
+/// [the run-time thread, November 30 06:50 UTC; `agent-inferred`] **A kind's tension is a store, a kind is owed sites, and every kind
+/// has its turn.** The first form (05:27 UTC) held a kind's tension as its last section's reading and a clock a kind that stepped by
+/// its places over that reading's share ([`crate::passage::clock_step`]). At a share of a few regions a section a reading stands on
+/// one or two records, whose code is nearly nothing on most draws and large on a few, and a rate taken as places over a reading is the
+/// readings' harmonic mean, which such a tail holds at its floor: in the arm T6a the sums read 23 millionths of a bit once, the step
+/// taken on that reading set their clock some four thousand regions ahead, and they were read once in the 596 sections that followed
+/// (the closes three times in 600, the copies three), while the panel's sums fell from 15 to 10 of 16 and the differences, read in 364
+/// sections, stood at 15. A clock commits an absence at the weight of the step that took it and nothing read later takes it back; a
+/// store emptied at each round of the kinds (the second form, which never ran on the card) still met two planted kinds of one mean
+/// seven to one. Three terms, each on the terrain's own counts and none handed in:
+/// - **the store** (`codes`, `places`, [`TerrainKinds::charge`]): a reading adds its code and its places, so the tension is the mean
+///   over every place held and a record that misses charges its kind by what it cost over what the store stands on; the store holds
+///   no more places than the terrain compares in a section (`hold`), its code released in that ratio. Every kind's tension then
+///   stands on what the terrain's one tension stood on from November 21, a section's places, and a kind that takes a `1/s` of them
+///   forgets in `s` sections: a kind read rarely keeps the misses it needs to be told from nothing, and a kind read often follows its
+///   own swing (in T6a the differences' readings rose from 0.047 to 0.41 bits a place and fell to 0.093 across 150-section spans);
+/// - **the sites owed** (`owed`, [`TerrainKinds::grant`]): a section's share is granted among the kinds by their weights as they
+///   stand at that section, and a region is taken where its kind is owed its sites, so a kind's rate is the mean over sections of
+///   its share (no step commits it) and a share under one region is met when its grants reach one;
+/// - **the turn** (`turn`, [`TerrainKinds::turn_kind`]): a section's first grant brings the kind whose turn it is to its region's
+///   sites, one kind a section in order, so every kind is read once a round whatever its store says: a store holds by upkeep, and a
+///   tension no reading renews is no reading.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TerrainKinds {
-    pub tensions: Vec<u64>,
-    pub clocks: Vec<u128>,
-    pub owed: u64,
+    /// The code each kind's store holds, millionths of a bit; a store that stands on no place (a founded one) holds its tension here.
+    pub codes: Vec<u128>,
+    /// The places each kind's code stands on.
+    pub places: Vec<u64>,
+    /// The sites each kind is owed.
+    pub owed: Vec<u64>,
+    /// The turns taken: the next section's first grant goes to the kind `turn mod K`.
+    pub turn: u64,
 }
 
 impl TerrainKinds {
+    /// Stores founded at these tensions: each stands on no place, no kind is owed a site and no turn is taken.
+    pub fn founded(tensions: &[u64]) -> Self {
+        Self { codes: tensions.iter().map(|&t| u128::from(t)).collect(), places: vec![0; tensions.len()], owed: vec![0; tensions.len()], turn: 0 }
+    }
+
+    /// Kind `k`'s tension, millionths of a bit a place: its code over its places, floored (a founded store's code is its tension).
+    pub fn tension(&self, k: usize) -> u64 {
+        u64::try_from(self.codes[k] / u128::from(self.places[k].max(1))).unwrap_or(u64::MAX)
+    }
+
+    /// Every kind's tension, in order.
+    pub fn tensions(&self) -> Vec<u64> {
+        (0..self.codes.len()).map(|k| self.tension(k)).collect()
+    }
+
     /// Each kind's weight in the terrain's share and their sum: its tension (one where it reads none, so a kind is never left) over its
     /// stream's count of kinds, on the streams' common multiple, `streams` the count of kinds of each stream in order (the worlds where
     /// the terrain holds one tension a world, every kind as one stream otherwise). `None` where the counts do not sum to the kinds'.
     pub fn weights(&self, streams: &[usize]) -> Option<(Vec<u128>, u128)> {
-        if streams.contains(&0) || streams.iter().sum::<usize>() != self.tensions.len() {
+        if streams.contains(&0) || streams.iter().sum::<usize>() != self.codes.len() {
             return None;
         }
         let gcd = |mut a: usize, mut b: usize| {
@@ -868,28 +913,70 @@ impl TerrainKinds {
         };
         let common = streams.iter().fold(1usize, |l, &k| l / gcd(l, k) * k);
         let quota = streams.iter().flat_map(|&k| std::iter::repeat_n((common / k) as u128, k));
-        let weights: Vec<u128> = quota.zip(&self.tensions).map(|(q, &t)| q * u128::from(t.max(1))).collect();
+        let weights: Vec<u128> = quota.zip(self.tensions()).map(|(q, t)| q * u128::from(t.max(1))).collect();
         let sum = weights.iter().sum();
         Some((weights, sum))
     }
 
-    /// The kind whose clock stands furthest behind, the first of those that stand together.
-    pub fn next(&self) -> usize {
-        (0..self.clocks.len()).min_by_key(|&k| self.clocks[k]).unwrap_or(0)
+    /// The kind whose turn it is: a section's first grant brings it to its region's sites.
+    pub fn turn_kind(&self) -> usize {
+        (self.turn % self.codes.len().max(1) as u64) as usize
     }
 
-    /// A region of `places` sites of kind `k` moves its clock by `places` over its share of the weights ([`crate::passage::clock_step`]).
-    pub fn step(&mut self, k: usize, places: u64, weights: &(Vec<u128>, u128)) {
-        self.clocks[k] += crate::passage::clock_step(places, 1, weights.0[k], weights.1);
+    /// A reading of kind `k`, `code` millionths of a bit over `places` places, charges its store. The store first keeps no more than
+    /// `hold` places, its code released in that ratio (floored: what a store forgets), then takes the reading's code and places whole.
+    /// No place, no charge.
+    pub fn charge(&mut self, k: usize, code: u128, places: u64, hold: u64) {
+        if places == 0 {
+            return;
+        }
+        let held = self.places[k].min(hold);
+        // a founded store stands on no place, so its code is no code a reading joins; a store within its hold keeps its code whole
+        let kept = if self.places[k] == 0 {
+            0
+        } else if held == self.places[k] {
+            self.codes[k]
+        } else {
+            self.codes[k].saturating_mul(u128::from(held)) / u128::from(self.places[k])
+        };
+        (self.codes[k], self.places[k]) = (kept.saturating_add(code), held.saturating_add(places));
+    }
+
+    /// A section's share of `sites` granted. The kind whose turn it is first takes what its region's `need` stands over what it is
+    /// owed, as far as the share reaches; the rest goes to every kind by its weight, floored, and the sites the floors leave one each
+    /// to the kinds of largest remainder (the first of those that stand together), so no site of a share is lost.
+    pub fn grant(&mut self, sites: u64, need: u64, weights: &(Vec<u128>, u128)) {
+        let turn = self.turn_kind();
+        let first = need.saturating_sub(self.owed[turn]).min(sites);
+        self.owed[turn] += first;
+        let (rest, sum) = (u128::from(sites - first), weights.1.max(1));
+        let mut parts: Vec<(u128, usize)> = Vec::with_capacity(weights.0.len());
+        let mut given = 0u128;
+        for (k, &w) in weights.0.iter().enumerate() {
+            let part = rest.saturating_mul(w);
+            self.owed[k] += u64::try_from(part / sum).unwrap_or(0);
+            given += part / sum;
+            parts.push((part % sum, k));
+        }
+        parts.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
+        for &(_, k) in parts.iter().take(usize::try_from(rest.saturating_sub(given)).unwrap_or(0)) {
+            self.owed[k] += 1;
+        }
+    }
+
+    /// The kind owed the most among those `open`, the first of those that stand together; `None` where none is open.
+    pub fn most_owed(&self, open: &[bool]) -> Option<usize> {
+        (0..self.owed.len()).filter(|&k| open.get(k) == Some(&true)).max_by_key(|&k| (self.owed[k], std::cmp::Reverse(k)))
     }
 
     /// Each stream's tension: the mean of its kinds', floored.
     pub fn means(&self, streams: &[usize]) -> Vec<u64> {
+        let tensions = self.tensions();
         let mut at = 0usize;
         streams
             .iter()
             .map(|&k| {
-                let sum: u128 = self.tensions[at..at + k].iter().map(|&t| u128::from(t)).sum();
+                let sum: u128 = tensions[at..at + k].iter().map(|&t| u128::from(t)).sum();
                 at += k;
                 u64::try_from(sum / k.max(1) as u128).unwrap_or(u64::MAX)
             })
@@ -902,7 +989,7 @@ impl PassTerrain {
         format!("terrain {} {} {} {}{}{}", self.records, self.met, self.tension_world, self.tension_passage, if self.suffix { " suffix" } else if self.strand { " strand" } else { "" }, if self.sentences { if self.plain { " sentences plain" } else { " sentences" } } else { "" }) + &self.worlds.map_or(String::new(), |(t, m)| format!(" worlds {t} {m}"))
             + &self.kinds.as_ref().map_or(String::new(), |k| {
                 let join = |v: Vec<String>| v.join(" ");
-                format!(" kinds {} clock {} owed {}", join(k.tensions.iter().map(u64::to_string).collect()), join(k.clocks.iter().map(u128::to_string).collect()), k.owed)
+                format!(" kinds {} over {} owed {} turn {}", join(k.codes.iter().map(u128::to_string).collect()), join(k.places.iter().map(u64::to_string).collect()), join(k.owed.iter().map(u64::to_string).collect()), k.turn)
             })
             + if self.answers { " answers" } else { "" }
             + if self.drawn { " drawn" } else { "" }
@@ -924,15 +1011,17 @@ impl PassTerrain {
         };
         let (line, kinds) = match line.rsplit_once(" kinds ") {
             Some((l, k)) => {
-                let bad = TowerError::Refused("a terrain's kinds that are not `kinds T₀ … clock C₀ … owed O`, a tension and a clock a kind");
-                let (tensions, rest) = k.split_once(" clock ").ok_or_else(|| bad.clone())?;
-                let (clocks, owed) = rest.split_once(" owed ").ok_or_else(|| bad.clone())?;
-                let tensions: Vec<u64> = tensions.split(' ').map(|x| x.parse::<u64>().map_err(|_| bad.clone())).collect::<Result<_>>()?;
-                let clocks: Vec<u128> = clocks.split(' ').map(|x| x.parse::<u128>().map_err(|_| bad.clone())).collect::<Result<_>>()?;
-                if tensions.len() != clocks.len() {
+                let bad = TowerError::Refused("a terrain's kinds that are not `kinds C₀ … over N₀ … owed O₀ … turn R`, a code, its places and the sites owed a kind");
+                let counts = |words: &str| words.split(' ').map(|x| x.parse::<u64>().map_err(|_| bad.clone())).collect::<Result<Vec<u64>>>();
+                let (codes, rest) = k.split_once(" over ").ok_or_else(|| bad.clone())?;
+                let (places, rest) = rest.split_once(" owed ").ok_or_else(|| bad.clone())?;
+                let (owed, turn) = rest.split_once(" turn ").ok_or_else(|| bad.clone())?;
+                let codes: Vec<u128> = codes.split(' ').map(|x| x.parse::<u128>().map_err(|_| bad.clone())).collect::<Result<_>>()?;
+                let (places, owed) = (counts(places)?, counts(owed)?);
+                if places.len() != codes.len() || owed.len() != codes.len() {
                     return Err(bad);
                 }
-                (l, Some(TerrainKinds { tensions, clocks, owed: owed.parse::<u64>().map_err(|_| bad.clone())? }))
+                (l, Some(TerrainKinds { codes, places, owed, turn: turn.parse::<u64>().map_err(|_| bad.clone())? }))
             }
             None => (line, None),
         };
@@ -955,7 +1044,7 @@ impl PassTerrain {
         let w: Vec<&str> = line.split(' ').collect();
         let n = |w: &str| w.parse::<u64>().map_err(|_| TowerError::Refused("a terrain's count that is not a count"));
         if !(w.len() == 5 || (w.len() == 6 && (w[5] == "suffix" || w[5] == "strand"))) || w[0] != "terrain" {
-            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds T₀ … clock C₀ … owed O [answers]] [drawn] [cross]`");
+            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross]`");
         }
         let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross };
         if t.answers && t.kinds.is_none() {
