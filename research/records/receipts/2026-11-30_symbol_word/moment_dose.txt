@@ -1,0 +1,12 @@
+enc            cos a letter's two cases +0.566  a capital and another lowercase +0.317  two capitals +0.585  two digits +0.742  capital row norm 4.89
+before         cos a letter's two cases +0.564  a capital and another lowercase +0.030  two capitals +0.168  two digits +0.686  capital row norm 16.27
+after          cos a letter's two cases +0.239  a capital and another lowercase +0.013  two capitals +0.538  two digits +0.691  capital row norm 11.47
+moment_before  cos a letter's two cases +0.701  a capital and another lowercase +0.129  two capitals +0.314  two digits +0.866  capital row norm 4.39
+moment_after   cos a letter's two cases +0.328  a capital and another lowercase +0.027  two capitals +0.678  two digits +0.756  capital row norm 2.51
+held lowercase items under copy over three states: 324, carried in either case 71
+enc            corr(carried, twin cosine) = +0.192   carried by thirds of the cosine: 0.11 0.20 0.35
+before         corr(carried, twin cosine) = +0.172   carried by thirds of the cosine: 0.13 0.26 0.27
+after          corr(carried, twin cosine) = +0.228   carried by thirds of the cosine: 0.13 0.18 0.35
+moment_before  corr(carried, twin cosine) = -0.171   carried by thirds of the cosine: 0.32 0.19 0.15
+moment_after   corr(carried, twin cosine) = -0.028   carried by thirds of the cosine: 0.13 0.32 0.21
+joint least squares on the five cosines (standardized): enc=-0.010 before=+0.092 after=+0.073 moment_before=-0.076 moment_after=-0.024

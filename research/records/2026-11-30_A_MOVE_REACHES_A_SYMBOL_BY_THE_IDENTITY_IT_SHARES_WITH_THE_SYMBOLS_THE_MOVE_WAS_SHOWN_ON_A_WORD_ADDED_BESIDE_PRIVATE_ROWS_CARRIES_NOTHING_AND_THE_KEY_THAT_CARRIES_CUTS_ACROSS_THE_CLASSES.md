@@ -5,7 +5,8 @@ her state before it is built. From one saved state's rows read on the host, the 
 learner on the host, and the engine's code. No card time was spent. Refs #404, #405, #410. Grade: §1 and §2 `measured` (one state,
 three panels of 168 rows at each of three states); §3 a law with its weights, its linear core `formal-checked`
 (`HolonicsResearch/HNN/MoveSpan`, items 5 to 7); §4 a planted learner, a ruler and no part of the machine; §5 derived from the
-engine's code and §1 to §4, run on nothing; §6 a guess fixed before its read.
+engine's code and §1 to §4, run on nothing; §6 a guess fixed before its read; §9 `measured` on the lead's arms, read as text, with
+the score of §5 against them (one derivation held, one missed) and a second guess fixed before its read.
 Receipts: [the rulers, their outputs, the planted learner and the guess](receipts/2026-11-30_symbol_word/).
 
 Computational object: the helical pair interaction. Touches faces and placement (the row a symbol enters as, the face that reads a
@@ -121,7 +122,8 @@ the other part of a row (item 2), a class's term of the series and no address.
 **The width.** The cross world shows the reversal on 13 symbols and copy on 39. Rings (3, 5, 7) span 13 directions and address 105
 symbols; (5, 7, 9) span 19; the (5, 7, 8, 9) this thread proposed at 06:40 span 26 and were too wide for that world.
 
-**Tied, the word the only place an address stands.** This is the build that carries (§4), and for her letters it is a re-coding:
+**Tied, the word the only place an address stands.** This is the build that carries (§4; **scored a miss in §9**: the lead's arm of
+the rows alone carried nothing, and the three tables it tied are not the only rows a class holds), and for her letters it is a re-coding:
 drawn rings hold a chance share of her present rows, so nearly all of each row's own part must be laid down again on the rings and
 every reader must learn to read it there, at `2^(−12)` an entry a section. That is laps. The count rulers of November 12 price what
 a tied first order keeps of the byte before's news at 0.82 to 0.98 by rings, so a tied byte alphabet gives up 2 to 18% of it.
@@ -141,7 +143,9 @@ lead writes the three panels; the score is entered below.
 
 ## 7. What follows for the build
 
-- The word added beside her free rows is held back: it reproduces her and carries nothing.
+- The word added beside her free rows is held back: it reproduces her and carries nothing (read so in §9).
+- A word that ties three of a class's five tables is not yet a word alone (§9); which tables an address stands on is read by a
+  planted rotation before the next arm.
 - A word is judged by how much of a symbol's address it makes shared, read on the rows before any lap (the rulers of §2 on a
   saved state), and by the planted read of §6.
 - The construction to make is the term her deposit lacks: a price on a private row, so that an address stands on shared rings
@@ -156,3 +160,53 @@ lead writes the three panels; the score is entered below.
 Her text at any re-coded state. The lift and the lanes' ratios along the path of a carried row (the planted learner has one linear
 transport where she has heads, circles and four ticks). Whether the units of the level above hold their addresses privately as
 her bytes do. The price's size, and what her text gives up at it.
+
+## 9. The lead's first word arms, read against this (added 07:59 UTC)
+
+While this record was being written the lead built the word (rings (5, 7, 8, 9), the key `u mod m` on a symbol's class, the command
+`found-word` with its words `project` and `pure`) and ran the cross world from the line's state three ways, 400 sections each: XW,
+the word added at zero beside the free rows; XP, the rows read onto the word and taking no step of their own; DP, the same with the
+whole section on the cross world. Read here as text (`near_word.py`, `block_move.py`, `moment_dose.py`, the lead's `caseless.py`
+for the either-case counts). Items over the three write panels:
+
+| At 400 sections | copy, capitals (shown) | reverse, digits (shown) | reverse, capitals (held pair) | copy, lowercase (held set), either case |
+|---|---|---|---|---|
+| free rows (XA) | | | 8 of 105 | 20 of 108 |
+| the word beside free rows (XW) | | | 8 of 105 | 25 of 108 |
+| the rows the word alone, beside the passage (XP) | | | 2 of 105 | 4 of 108 |
+| the rows the word alone, the world alone (DP) | 114 of 126 | 107 of 108 | 4 of 105 | 3 of 108 |
+
+**Held: a word beside free rows carries nothing** (§5, 0.85). XW reads as the free arm does: 26 and 25 of 108 at 200 and 400
+sections, where the free rows read 16 and 20 there and 21, 33 and 17 at 600, 800 and 1,000.
+
+**Missed: the rows as the word alone do not carry either.** At DP's 400 sections the shown moves are written whole and the held
+ones are not, and the symbol written in a held item's place shares 0.62 of the 4 rings with the reference where a symbol shares
+0.58 by chance. The planted learner at the lead's own key and the cross world's own shown sets (`toy_key.py`: one linear transport
+a move) gives the reference 0.16 to 0.20 of the face under the reversal with 1.8 rings of 4 shared, and 0.94 to 0.97 under copy.
+So nothing of a held symbol's word reaches the answer in her, which no width explains: half of a capital's word lies inside the
+reversal's 13 shown words, and a transport that read the word would carry that half.
+
+**The term named** (0.5, the thread's): the word tied three tables, and a class holds rows in five. The source enters her a second
+way, as a class's row in the two moment tables (32 a class), whose phase-carried sum over a region's places enters every place's
+opening and every tick's probe and value ([`moment.rs`](../../crates/engine/src/moment.rs)). Those rows stayed free, and item 3 of
+the law says a move is taken through whatever private rows remain. Read on the states: at DP's 400 sections a capital's own part
+of its moment row has norm 3.5 where its projected word's has 1.5 (`enc`); in those 400 sections the item sets' moment rows moved
+0.33 (capitals), 0.19 (digits) and 0.35 (brackets) against the lowercase letters' 0.11, and 1.6 to 3 times as far as in the
+free-row arm on the same world (DF: 0.20, 0.06, 0.14). Against it: at the free-row state the share of held lowercase items carried
+falls with the cosine of a letter's two cases in the moment table (0.32, 0.19, 0.15 by thirds) where it rises with the D-wide
+tables' (§1), so in the untied machine the D-wide rows are the likelier carrier.
+
+**Two more things the arms show.** The held set is not a clean read of carry: on the cross world alone the only lowercase letters
+are the moves' own words, never an item, and at DP's 400 sections a held lowercase item is answered with a symbol copy was shown on (a
+digit, a capital, an opening bracket) in 43 of 44 one-symbol writes, so the held pair (the reversal on the capitals) is the read. And two more scalars a class holds stay
+private under any word: the readout's bias and a paced head's rate.
+
+**GUESS_W2**, fixed and pushed at 07:56 UTC before its states were written (`GUESS_moment_rows.txt`; `plant_rows.py`): at DP's
+400 sections with the capitals' rows in the two moment tables rotated by one letter and nothing else touched, copy on the capitals
+(114 of 126 as the source's letter unrotated) writes the next letter more often than the source's (0.5); the same rotation on the
+free-row state keeps the source's letter in at least half of the items (0.5); and with a letter's two cases planted on one row in
+all five tables, copy on the lowercase letters carries 54 or more of 108 in either case (0.7). If the next letter wins, the word
+ties five tables on one key and the lead's arm is run again as the first read of a word alone; if the source's letter wins, the
+readers lock on shown words and the next read plants a shown capital on a word no symbol holds. The lead writes the panels; the
+scores of GUESS_W1 and GUESS_W2 are entered here.
+

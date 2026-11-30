@@ -14,5 +14,10 @@ card time, no deposit. Host threads: one. Each ruler ran in under a minute.
 | `case_vec.py`, `case_vector.txt` | The case's mean difference against a capital's row, and its share inside copy's shown rows. |
 | `toy_word.py`, `toy_word.txt`, `toy_share.py`, `toy_share.txt` | The planted learner: private rows, a word alone on three ring sets, and a word beside private rows by its share of a symbol's identity. Three keyed draws each. |
 | `GUESS_twin_rows.txt`, `twin_rows.py`, `score_twin.py` | GUESS_W1, the tool that plants a letter's two cases on one row at a saved state, and the scorer of its panels. The planted state's sha256 begins `eb0049674ad1965f` (the record's §6). |
+| `near_word.py`, `near_word.txt` | On the lead's word arms: the rings a written symbol shares with its reference under the key `u mod m`, against what a shown symbol shares by chance. |
+| `block_move.py`, `block_move.txt` | Between an arm's first state and its state at 400 sections, how far the rows of each class-indexed table moved, by set: the three D-wide tables, the two moment tables, the readout's bias. The word-alone arm and the free-row arm on the same world. |
+| `moment_dose.py`, `moment_dose.txt` | The cosines of a letter's two cases in all five tables at the free-row state, and the carried share of held lowercase items by thirds of each. |
+| `toy_key.py`, `toy_key.txt` | The planted learner at the lead's own key and the cross world's own shown sets, with the rings a preferred symbol shares with the reference. |
+| `GUESS_moment_rows.txt`, `plant_rows.py`, `score_rot.py`, `score_rot_control_*.txt` | GUESS_W2, the tool that rotates the moment rows or plants a letter's two cases on one row in all five tables, its scorer, and the scorer on the two unplanted states. Planted states' sha256: `a28e479221753d2f` (rotation at the word-alone arm), `5b125026b2e2525b` (rotation at the free-row arm), `1491c5a1eae83062` (cases on one row, five tables). |
 
 The states and the panels are the lead's, under its run directory; none is in the tree. The rulers take their paths as arguments.
