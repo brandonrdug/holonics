@@ -1709,23 +1709,24 @@ pub fn set_sentences(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [definition; the run-time thread, November 30 05:07 UTC] `set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross [shown]] [wide] [products]`: **the state
+/// [definition; the run-time thread, November 30 05:07 UTC] `set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross [shown] [mixed]] [wide] [products]`: **the state
 /// whose terrain's regions hold `RECORDS` records, or a count drawn under `RECORDS`** ([`holonics_engine::field::PassTerrain::drawn`]): its
 /// pass's terrain line with that count and, with the word `drawn`, the word last (without it the count is fixed and the word leaves);
 /// with the word `cross` (the lead, November 30), the cross world's records in place of the arithmetic world's
 /// ([`holonics_engine::field::PassTerrain::cross`]), and without it the arithmetic world's; with `cross shown`, the cross world with its
 /// held pair written ([`holonics_engine::field::PassTerrain::shown`]); with `wide`, the wide products' world
 /// ([`holonics_engine::field::PassTerrain::wide`]); with `products`, products in every arithmetic region
-/// ([`holonics_engine::field::PassTerrain::products`]);
+/// ([`holonics_engine::field::PassTerrain::products`]); with `cross … mixed`, the cross world with mixed lines
+/// ([`holonics_engine::field::PassTerrain::mixed`]);
 /// the terrain's records met and its tensions stand, and every other line is kept byte for byte. Refused on a state whose pass has no
 /// terrain, where the line would not change, and where a drawn count's bound is not a power of two, two or more.
 pub fn set_terrain_count(args: &[String]) -> Result<()> {
     // [the lead, November 30] The words after OUT, each the terrain's as given: `drawn` (`PassTerrain::drawn`) and `cross`
     // (`PassTerrain::cross`, the cross world's records in place of the arithmetic world's).
     let words: Vec<&str> = args.get(5..).unwrap_or(&[]).iter().map(String::as_str).collect();
-    let (drawn, cross, wide, shown, products) = (words.contains(&"drawn"), words.contains(&"cross"), words.contains(&"wide"), words.contains(&"shown"), words.contains(&"products"));
-    if args.len() < 5 || words.iter().any(|w| !matches!(*w, "drawn" | "cross" | "wide" | "shown" | "products")) || words.len() != usize::from(drawn) + usize::from(cross) + usize::from(wide) + usize::from(shown) + usize::from(products) {
-        return Err("set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross [shown]] [wide] [products]".into());
+    let (drawn, cross, wide, shown, products, mixed) = (words.contains(&"drawn"), words.contains(&"cross"), words.contains(&"wide"), words.contains(&"shown"), words.contains(&"products"), words.contains(&"mixed"));
+    if args.len() < 5 || words.iter().any(|w| !matches!(*w, "drawn" | "cross" | "wide" | "shown" | "products" | "mixed")) || words.len() != usize::from(drawn) + usize::from(cross) + usize::from(wide) + usize::from(shown) + usize::from(products) + usize::from(mixed) {
+        return Err("set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross [shown] [mixed]] [wide] [products]".into());
     }
     let text = String::from_utf8(pinned_read(&args[1], &args[2], STATE_BUDGET)?)?;
     let out = Path::new(&args[4]);
@@ -1742,6 +1743,7 @@ pub fn set_terrain_count(args: &[String]) -> Result<()> {
     terrain.wide = wide;
     terrain.shown = shown;
     terrain.products = products;
+    terrain.mixed = mixed;
     let new = terrain.to_line();
     if new == old {
         return Err("a terrain that holds that count and those words already".into());
@@ -2996,6 +2998,8 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
                 Some(s) => crate::sentences::record(s, seed ^ (met + r)),
                 // [the lead, November 30] the cross world's records where the terrain is declared `cross` (`PassTerrain::cross`)
                 // [the lead, November 30] the cross world with its held pair shown where the terrain is declared `cross shown`
+                // [the lead, November 30] the cross world with mixed lines where the terrain is declared `cross … mixed`
+                None if t.cross && t.mixed => crate::world::cross_record_mixed(kind, seed ^ (met + r), t.shown),
                 None if t.cross && t.shown => crate::world::cross_record_shown(kind, seed ^ (met + r)),
                 None if t.cross => crate::world::cross_record(kind, seed ^ (met + r)),
                 // [the lead, November 30] products in every arithmetic region where the terrain is declared `products`
@@ -3379,7 +3383,7 @@ pub fn set_terrain(args: &[String]) -> Result<()> {
         Some("strand") if before.strand => (false, true),
         Some(_) => return Err("the opening word is `suffix`, `strand` (on a pass read by two streams) or nothing".into()),
     };
-    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false, wide: false, shown: false, products: false };
+    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false, wide: false, shown: false, products: false, mixed: false };
     let line = terrain.to_line();
     let mut next = learner.clone();
     next.pass = Some(StorePass { terrain: Some(terrain), ..before });
