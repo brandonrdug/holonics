@@ -1720,9 +1720,9 @@ pub fn set_terrain_count(args: &[String]) -> Result<()> {
     // [the lead, November 30] The words after OUT, each the terrain's as given: `drawn` (`PassTerrain::drawn`) and `cross`
     // (`PassTerrain::cross`, the cross world's records in place of the arithmetic world's).
     let words: Vec<&str> = args.get(5..).unwrap_or(&[]).iter().map(String::as_str).collect();
-    let (drawn, cross) = (words.contains(&"drawn"), words.contains(&"cross"));
-    if args.len() < 5 || words.iter().any(|w| !matches!(*w, "drawn" | "cross")) || words.len() != usize::from(drawn) + usize::from(cross) {
-        return Err("set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross]".into());
+    let (drawn, cross, wide) = (words.contains(&"drawn"), words.contains(&"cross"), words.contains(&"wide"));
+    if args.len() < 5 || words.iter().any(|w| !matches!(*w, "drawn" | "cross" | "wide")) || words.len() != usize::from(drawn) + usize::from(cross) + usize::from(wide) {
+        return Err("set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross] [wide]".into());
     }
     let text = String::from_utf8(pinned_read(&args[1], &args[2], STATE_BUDGET)?)?;
     let out = Path::new(&args[4]);
@@ -1736,6 +1736,7 @@ pub fn set_terrain_count(args: &[String]) -> Result<()> {
     terrain.records = positive(&args[3])? as u64;
     terrain.drawn = drawn;
     terrain.cross = cross;
+    terrain.wide = wide;
     let new = terrain.to_line();
     if new == old {
         return Err("a terrain that holds that count and those words already".into());
@@ -2953,6 +2954,8 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
                 Some(s) => crate::sentences::record(s, seed ^ (met + r)),
                 // [the lead, November 30] the cross world's records where the terrain is declared `cross` (`PassTerrain::cross`)
                 None if t.cross => crate::world::cross_record(kind, seed ^ (met + r)),
+                // [the lead, November 30] the wide products' world where the terrain is declared `wide` (`PassTerrain::wide`)
+                None if t.wide => crate::world::wide_record(kind, seed ^ (met + r)),
                 None => crate::world::record(kind, seed ^ (met + r)),
             };
             // [the lead, November 30] A plain sentence record is its expression, a space, its answer and a full stop
@@ -3330,7 +3333,7 @@ pub fn set_terrain(args: &[String]) -> Result<()> {
         Some("strand") if before.strand => (false, true),
         Some(_) => return Err("the opening word is `suffix`, `strand` (on a pass read by two streams) or nothing".into()),
     };
-    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false };
+    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false, wide: false };
     let line = terrain.to_line();
     let mut next = learner.clone();
     next.pass = Some(StorePass { terrain: Some(terrain), ..before });
@@ -5145,7 +5148,7 @@ mod tests {
         let seed = 0x5EED_u64;
         let pass_of = |line: &str| StorePass { terrain: Some(PassTerrain::from_line(line).unwrap()), ..StorePass::from_line(&format!("pass prefix {} 0 4 7 15606223 41490 code 0 0 0 frontier 6 strand past", "0".repeat(64))).unwrap() };
         let kinds = crate::world::KINDS.len() as u64;
-        for (line, drawn, cross) in [("terrain 2 600 1 1 strand", false, false), ("terrain 8 600 1 1 strand drawn", true, false), ("terrain 8 600 1 1 strand drawn cross", true, true)] {
+        for (line, drawn, world) in [("terrain 2 600 1 1 strand", false, 0), ("terrain 8 600 1 1 strand drawn", true, 0), ("terrain 8 600 1 1 strand drawn cross", true, 1), ("terrain 8 600 1 1 strand drawn wide", true, 2)] {
             let mut pass = pass_of(line);
             let t = pass.terrain.clone().unwrap();
             let section = terrain_section(&mut pass, &codec, seed).unwrap();
@@ -5157,7 +5160,7 @@ mod tests {
                 assert_eq!((first, records, kind as u64), (met, t.region_records(seed, met), t.region_kind(seed, met, kinds)), "{line}: the region at record {met}");
                 assert!(if drawn { (1..8).contains(&records) } else { records == 2 && kind as u64 == (met / 2) % kinds });
                 let lines: Vec<u8> = (0..records).flat_map(|r| {
-                    let (e, a) = if cross { crate::world::cross_record(kind, seed ^ (met + r)) } else { crate::world::record(kind, seed ^ (met + r)) };
+                    let (e, a) = match world { 1 => crate::world::cross_record(kind, seed ^ (met + r)), 2 => crate::world::wide_record(kind, seed ^ (met + r)), _ => crate::world::record(kind, seed ^ (met + r)) };
                     [e, b" = ".to_vec(), a, b"\n".to_vec()].concat()
                 }).collect();
                 assert_eq!(text, lines, "{line}: the region's records are the world's at its keys");

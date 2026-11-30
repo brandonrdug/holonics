@@ -843,6 +843,13 @@ pub struct PassTerrain {
     /// against 0.961 for sums: the moves were keyed by the symbols they had moved and the products recited, and a law is a move only
     /// where it stands over symbols and lengths that its records vary.
     pub cross: bool,
+    /// [definition; the lead, November 30, the coordinator's ask of 12:36 UTC] **Wide products in place of the arithmetic world's**
+    /// (`athena::world::wide_record`): where set (never beside `cross`, which holds them), the arithmetic world's products are a first
+    /// operand of one to five digits by one digit, a first operand of four digits never written, and every other kind is the world's own.
+    /// Written as the word `wide` last, only where set. Why: at T5's states the held products of two digits by one were written whole in
+    /// 0.480 of their records against 0.961 for sums, on 1,000 expressions that repeat: a product's law is read where its operand's length
+    /// varies, one width held out.
+    pub wide: bool,
 }
 
 /// [definition; [`PassTerrain::kinds`]] Each kind's store (the code it holds, millionths of a bit, and the places that code stands on;
@@ -994,9 +1001,14 @@ impl PassTerrain {
             + if self.answers { " answers" } else { "" }
             + if self.drawn { " drawn" } else { "" }
             + if self.cross { " cross" } else { "" }
+            + if self.wide { " wide" } else { "" }
     }
 
     pub fn from_line(line: &str) -> Result<Self> {
+        let (line, wide) = match line.strip_suffix(" wide") {
+            Some(l) => (l, true),
+            None => (line, false),
+        };
         let (line, cross) = match line.strip_suffix(" cross") {
             Some(l) => (l, true),
             None => (line, false),
@@ -1046,7 +1058,7 @@ impl PassTerrain {
         if !(w.len() == 5 || (w.len() == 6 && (w[5] == "suffix" || w[5] == "strand"))) || w[0] != "terrain" {
             return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross]`");
         }
-        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross };
+        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross, wide };
         if t.answers && t.kinds.is_none() {
             return refuse("a terrain read at its answers with no tension a kind");
         }
@@ -1055,6 +1067,9 @@ impl PassTerrain {
         }
         if t.records == 0 {
             return refuse("a terrain of no records a region");
+        }
+        if t.wide && t.cross {
+            return refuse("a terrain of wide products beside the cross world, which holds them");
         }
         if t.drawn && (t.records < 2 || !t.records.is_power_of_two()) {
             return refuse("a terrain whose drawn count is not bounded by a power of two, two or more");
