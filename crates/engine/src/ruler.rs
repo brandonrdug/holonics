@@ -92,7 +92,7 @@ pub struct HeardForms {
     /// The row's sources and their shares (on `SHARE_BITS`).
     pub sources: Vec<(u32, u64)>,
     /// Each class's pairing with the heard rows, `Σ_i E(a)_i v_i`, `v = release(Σ_j p_j E(u_j), SHARE_BITS)`, whole.
-    pub exact: Vec<i128>,
+    pub rows: Vec<i128>,
     /// Each class's pairing with the head's value through its own value chart, `Σ_c (V E(a))_c (y − b_v)_c` over the head's modes, whole.
     pub value: Vec<i128>,
     /// Each class's pairing with the head's value through the tick's return, `Σ_i E(a)_i (O y)_i` over the head's modes, whole.
@@ -555,12 +555,12 @@ impl Constitution {
                     }
                 }
                 let heard: Vec<i128> = heard.into_iter().map(|x| release(x, SHARE_BITS)).collect();
-                let exact = (0..d.alphabet).map(|a| enc(a).iter().zip(&heard).map(|(&e, &x)| i128::from(e) * x).sum()).collect();
+                let rows = (0..d.alphabet).map(|a| enc(a).iter().zip(&heard).map(|(&e, &x)| i128::from(e) * x).sum()).collect();
                 let y: Vec<i128> = modes.iter().map(|&c| i128::from(cell.y[i * m2 + c])).collect();
                 let centred: Vec<i128> = modes.iter().zip(&y).map(|(&c, &yv)| yv - i128::from(self.theta[l.v_bias + c])).collect();
                 let value = ve.iter().map(|row| row.iter().zip(&centred).map(|(&a, &b)| a * b).sum()).collect();
                 let out = oe.iter().map(|row| row.iter().zip(&y).map(|(&a, &b)| a * b).sum()).collect();
-                Ok(Some(HeardForms { logits, beta, sources: row.iter().map(|s| (s.j, s.p)).collect(), exact, value, out }))
+                Ok(Some(HeardForms { logits, beta, sources: row.iter().map(|s| (s.j, s.p)).collect(), rows, value, out }))
             })
             .collect()
     }

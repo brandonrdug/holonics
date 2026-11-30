@@ -102,3 +102,32 @@ The premise, read by the lead at 10:39 UTC or before (read-copy-heads, #1273; re
  brings 7 bits to a held letter's own row (0.29 x 24), the first line of the plant's table past zero, and the rest of the row
  brings the rows of whatever else that head hears. (b) stood on 8 to 12 bits at the face, so it now needs the share at 1.1 to
  1.7 or the head's row drawn onto the source by the term's own return to the lock; the items keep their words and weights.
+
+The premise read again on the pass the line trains by, added 2026-11-30 11:21 UTC (read-reach's setting heard:TICK:HEAD, a host
+ruler on the two-stream pass, 60 rows a set, the earlier items at the reference; heard/heard_all_DKz400.txt):
+ the score above stood on read-copy-heads, which reads a plain region with one place open. On the two-stream pass, where an
+ answer's places are open together and each hears the known stream, head 0's share on the source's site at ticks 0, 1, 2, 3:
+   copy on held lowercase     0.110  0.655  0.613  0.732
+   copy on capitals           0.073  0.906  0.961  0.918
+   copy on digits             0.000  0.853  0.974  0.948
+   reverse on digits          0.000  0.004  0.524  0.992
+   reverse on held capitals   0.057  0.005  0.015  0.131
+   reverse on held lowercase  0.098  0.020  0.031  0.099
+ No other head passes 0.19 at any tick (the largest: head 1 at the last tick on copied capitals, 0.184).
+ "A last-tick head holds half or more" (0.6): HELD on the pass the line trains and writes by (0.732 on held letters), and
+ MISSED on the plain region (0.141). Both reads stand. Which sources take the rest of head 0's row on the plain region was
+ not found. The block is founded at the last tick, head 0 (found-heard ... 3 0): a copy's source is held from the second
+ tick on, a reversal's only by the last.
+ The term set by hand on that head's own shares (heard/heard30_DKz400.txt; one gate for the set, chosen so the term gives G
+ bits on the mean to the answered symbol's own row; 256 held places): the letter 0.356 with no term, 0.470 at 4 bits, 0.586
+ at 8, 0.737 at 16, 0.782 at 24, 0.808 at 48, and its capital 0.379, 0.321, 0.246, 0.126, 0.066, 0.011. A gate of one, the
+ heard row added as itself, is 20.1 bits. Shown copies stay at 0.99 or above through 24 bits and the reversal of digits at
+ 1.000.
+ What it changes for the items, said before the arm; the items keep their words and weights.
+ (b) stood on 0.65 to 0.76 an item at 8 to 12 bits with the source heard whole. On the head's own shares 8 bits give 0.586
+     (0.586 x 0.8 x 108 = 51) and 20 bits about 0.76 (66): 50 of 108 needs the gate at 0.4 or more by the panel, 65 needs
+     it near one.
+ (f) the reversal's head holds 0.131 of its row on a held capital's source and 0.099 on a held letter's, so the term moves
+     the reversal of held capitals 0.099 to 0.152 an item at 16 bits: 30 of 105 does not follow from the term. Its address
+     is fixed on the digits it was shown on, as its content was; the term carries what a lock holds and no more.
+ (e) is read at the last tick's head 0, the one head the block holds.

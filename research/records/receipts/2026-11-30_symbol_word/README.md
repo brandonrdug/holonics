@@ -74,6 +74,8 @@ Host rulers at the control's state of 400 sections (DKz400: free rows, the bank'
 | `heard/copy_what_plant.py`, `heard/plant_DKz400.txt` | the term planted on her face by hand (the source taken as heard whole), by its size in bits, and a second account read and dropped |
 | `heard/goon_table.py`, `heard/goon_three_states.txt` | her face at the place after an item and after the last one at DKz400, DF400 and DC0 400, and the reference item's probability by position at DKz400 |
 | `heard/run_what.sh` | the read-reach call the tables above were read with |
+| `heard/run_heard_all.sh`, `heard/heard_all_DKz400.txt` | the source's share of each tick and head's row at the copy and reverse answer places, on the two-stream pass (`read-reach`'s setting `heard:TICK:HEAD`; sixteen reads of about 15 s; rows from `bank/forced_rows.py`) |
+| `heard/heard_forms.py`, `heard/heard10_DKz400.txt`, `heard/heard30_DKz400.txt` | three paths from head 0's row to her face, each set by hand at a gain in bits on the answered symbol's own pairing: the heard rows, the head's value through its own chart, and through the tick's return; at tick 1 and at tick 3 |
 
 The host's writer took about 100 seconds a state for 168 rows of 16 places on four threads, with `athena` built from main at
 `c135db7c5` against a stand-in for the driver library; the five-table state was read through `strip_word.py`, held to the

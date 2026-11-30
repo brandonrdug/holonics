@@ -1749,7 +1749,7 @@ pub fn read_reach(args: &[String]) -> Result<()> {
                 let Some(f) = f else { continue };
                 let sources: String = f.sources.iter().map(|&(j, p)| format!("{j}:{}:{p}", classes[j as usize])).collect::<Vec<_>>().join(" ");
                 let logits: Vec<i128> = f.logits.iter().map(|&z| i128::from(z)).collect();
-                text.push_str(&format!("{r}\t{t}\t{}\t{}\t{sources}\t{}\t{}\t{}\t{}\n", classes[t], f.beta.map_or("-".to_string(), |b| b.to_string()), list(&logits), list(&f.exact), list(&f.value), list(&f.out)));
+                text.push_str(&format!("{r}\t{t}\t{}\t{}\t{sources}\t{}\t{}\t{}\t{}\n", classes[t], f.beta.map_or("-".to_string(), |b| b.to_string()), list(&logits), list(&f.rows), list(&f.value), list(&f.out)));
             }
         }
         write_new(&out.join("heard.tsv"), text.as_bytes())?;
