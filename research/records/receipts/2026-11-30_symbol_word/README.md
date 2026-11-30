@@ -104,6 +104,7 @@ Receipts of the lead's build of November 30 07:00 to 07:10 UTC (`crates/engine/s
 | `copy_heads_DK0_400.txt` | where a copy's answer item looks at arm K's state (read-copy-heads): each tick and head's share on the source item |
 | `heard_HR.txt`, `word_groups_p231.txt` | arm HR as first read, through a card writer that read the heard tick's scores as shares (superseded by the rewrite below) |
 | `heard_HR_rewritten.txt`, `word_groups_p232.txt` | arm HR's panels rewritten by the repaired writer, equal to the host's on HR/STATE.400: the held letter 20 to 33 of 108, the shown moves kept |
+| `heard_HR2.txt`, `word_groups_p234.txt` | the run-time thread's arm HR2: the heard rows' gate founded at one (its bias), 400 sections beside HR and arm K |
 | `heard_parity.txt`, `heard_card_zero_gate.txt`, `gate3_e5t9.txt`, `gate3_e5ta.txt`, `gate3_e5tb.txt` | the heard rows' card build: the zero-gate check, the host-against-card parity on a live state, and gate 3 of each build (e5tb's with the writer on both realizations on HR/STATE.400, LINE_W109R_HEARD) |
 
 Device line. Every arm ran on the PC's card under `.local/gpu.lock`, on e5t3 (main at bf7793730 with the word): p214 (07:11 to 07:21
