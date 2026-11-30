@@ -128,7 +128,7 @@ pub(crate) struct FaceMasses {
 /// carried in one. Read from the operands a call holds, never declared: a read too wide for it is summed in 128 bits, the same value.
 /// Reason: a sum carried in 128 bits takes a product and a carry a term, where the host's vector units take eight 64-bit terms at once;
 /// the lanes' sums were a third of the face's time on the host (the record of November 29).
-fn sums_narrow(x: &[i32]) -> bool {
+pub(super) fn sums_narrow(x: &[i32]) -> bool {
     let top = x.iter().map(|v| v.unsigned_abs()).max().unwrap_or(0);
     x.len() as u128 * top as u128 * i32::MIN.unsigned_abs() as u128 <= i64::MAX as u128
 }
@@ -136,7 +136,7 @@ fn sums_narrow(x: &[i32]) -> bool {
 /// `Σ_c w_c x_c`, whole: a product of two 32-bit words fits 64 bits whole, and the products are summed in 64 bits where `narrow`
 /// ([`sums_narrow`]) and in 128 otherwise.
 #[inline]
-fn dot(row: &[i32], x: &[i32], narrow: bool) -> i128 {
+pub(super) fn dot(row: &[i32], x: &[i32], narrow: bool) -> i128 {
     if narrow {
         row.iter().zip(x).map(|(&w, &v)| w as i64 * v as i64).sum::<i64>() as i128
     } else {

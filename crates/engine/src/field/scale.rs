@@ -134,6 +134,18 @@ pub struct Scale {
     /// ends), and the slow store read into the face moved that share by 0.02 (G-Z87 missed): no part of the level counted a unit's own
     /// recurrence in the passage.
     pub face_count: bool,
+    /// [definition; the run-time thread's build of November 29 23:04 UTC, its terms ordered by the lead's rulers of 23:15 to 23:22 UTC]
+    /// **The unit bank joins her face** ([`super::unit_bank`]): where set (on a level with a face), `BANK_CIRCLES` circles tick once at
+    /// each closed epoch of the known stream, each keeping `g_c` of its charge and taking `1 − g_c` of the unit's own drive `w(u) = D₀[r₀] +
+    /// D₁[r₁]` (the residues of the epoch's own bytes, held or not), `g_c` on the carry's leak chart with `ℓ_c = A_c · ŵ(u) + ℓ_b,c`; at each
+    /// known place her face is joined by `p ∝ p_her · 2^(R Q)` from the charge after the last closed epoch, `R` founded at zero so the line
+    /// continues bit for bit. Its blocks (`D`, `A`, `ℓ_b`, `R`) are laid last in the glue, after `B_face`; the value is the alphabet `R`
+    /// reads. Written as the words `unitbank A` last after the face's periods, only where set. Why: on 1,600 held agree and tense records
+    /// of the sentence world the byte circles' gates stood at `|γ|` 0.27 to 0.32 at every role and the head noun's share of their charge at
+    /// the answer was under 0.001 past two words; the level's own state there removed 0.33 to 0.58 of the verb's 4.15 bits; a fixed-hazard
+    /// bank with spelled rows reached 1.45 to 1.70 and a gate set at the head 3.24 (`tools/unit_bank_premise.py`,
+    /// `tools/level_join_premise.py`, the receipts of November 27's founded units).
+    pub unit_bank: Option<usize>,
     /// [definition; the lead, November 24, the record of the evening of November 23 §7; the formal thread's reading of the join,
     /// `agent-inferred`] **The level's own lane**: where set, the fine field's last face lane is the level's. The prolongation writes it
     /// alone (`B⁻`'s and `b_B⁻`'s rows of every other coordinate are held at zero) and nothing else writes it (the encodings' and the strand
@@ -172,7 +184,21 @@ impl Scale {
 
     /// The length of the face's blocks in the glue ([`Scale::face`]), none where the level has no face.
     pub fn face_len(&self) -> usize {
-        self.face.map_or(0, |p| super::unit_face::face_len(p, self.coarse.declaration.width) + if self.join { super::unit_join::JOIN_LEN } else { 0 } + self.count_len() + self.face_bank_len())
+        self.face.map_or(0, |p| super::unit_face::face_len(p, self.coarse.declaration.width) + if self.join { super::unit_join::JOIN_LEN } else { 0 } + self.count_len() + self.face_bank_len() + self.unit_bank_len())
+    }
+
+    /// The length of the unit bank's blocks ([`Scale::unit_bank`]): `D₀`, `D₁`, `A`, `ℓ_b` and `R`, none where the level holds no bank.
+    pub fn unit_bank_len(&self) -> usize {
+        match (self.unit_bank, self.face) {
+            (Some(a), Some(p)) => super::unit_bank::bank_len(p, self.coarse.declaration.width, a),
+            _ => 0,
+        }
+    }
+
+    /// The unit bank's blocks' offsets in the glue ([`Scale::unit_bank`]): laid last, after `B_face`.
+    pub fn unit_bank_offsets(&self) -> Option<super::unit_bank::BankOffsets> {
+        let (a, p) = (self.unit_bank?, self.face?);
+        Some(super::unit_bank::BankOffsets::at(self.glue.len() - self.unit_bank_len(), p, self.coarse.declaration.width, a))
     }
 
     /// The length of the count's slopes ([`Scale::face_count`]): `κ`'s ten octaves, none where the face counts nothing.
@@ -182,7 +208,7 @@ impl Scale {
 
     /// The count's slopes' offset in the glue ([`Scale::face_count`]): after the join's slopes, before `B_face`.
     pub fn count_at(&self) -> Option<usize> {
-        (self.count_len() > 0).then(|| self.glue.len() - self.face_bank_len() - self.count_len())
+        (self.count_len() > 0).then(|| self.glue.len() - self.unit_bank_len() - self.face_bank_len() - self.count_len())
     }
 
     /// The length of `B_face` ([`Scale::face_bank`]): `D₁ × 2 R D₁`, none where the face reads no bank.
@@ -191,9 +217,9 @@ impl Scale {
         if self.face_bank { d1 * 2 * self.bank.len() * d1 } else { 0 }
     }
 
-    /// `B_face`'s offset in the glue ([`Scale::face_bank`]): laid last.
+    /// `B_face`'s offset in the glue ([`Scale::face_bank`]): laid last but for the unit bank ([`Scale::unit_bank`]).
     pub fn face_bank_at(&self) -> Option<usize> {
-        (self.face_bank && self.face.is_some() && !self.bank.is_empty()).then(|| self.glue.len() - self.face_bank_len())
+        (self.face_bank && self.face.is_some() && !self.bank.is_empty()).then(|| self.glue.len() - self.unit_bank_len() - self.face_bank_len())
     }
 
     /// The join's slopes' offset in the glue ([`Scale::join`]): after the face's blocks.
@@ -774,6 +800,17 @@ impl ScalePass {
         Some(super::unit_join::strand_join(field, &s.glue, &off, at, s.coarse.declaration.width, fu, &trie, &self.cut.anchors, classes, targets, &her, &totals, field.declaration.alphabet, self.face_inputs(), 0, &self.face_extras()))
     }
 
+    /// [definition; the run-time thread's build of November 29 23:04 UTC] **The strand's unit bank** ([`super::unit_bank::strand_bank`])
+    /// through this pass's cut, where the level holds one: each closed epoch's residues from its own bytes, `her` each place's own face,
+    /// the known stream `classes` and the `targets` compared.
+    pub(crate) fn bank(&self, field: &Constitution, s: &Scale, classes: &[usize], targets: &[usize], faces: &[TowerFace]) -> Result<Option<super::unit_bank::StrandBank>> {
+        let (Some(off), Some(a), Some(u)) = (s.unit_bank_offsets(), s.unit_bank, s.units.as_ref()) else { return Ok(None) };
+        let residues = super::unit_bank::epoch_residues(u, classes, &self.cut.anchors, field.declaration.alphabet);
+        let her = |t: usize, x: usize| faces[t].masses[x];
+        let totals: Vec<Option<u128>> = faces.iter().enumerate().map(|(t, f)| (t > 0).then_some(f.total)).collect();
+        super::unit_bank::strand_bank(field, &s.glue, &off, s.coarse.declaration.width, &self.cut.anchors, &residues, targets, &her, &totals, a).map(Some)
+    }
+
     /// The level's receipt's code ([`Scale::receipt`]): the summed code of the written symbols at the prolonged rows' faces, on the
     /// codes' grain, and the count of places it compared (a reading: the tests read it against the covector).
     #[cfg(test)]
@@ -957,6 +994,9 @@ impl Constitution {
             if let Some(fb) = s.face_bank_at() {
                 out.push((at + fb, s.face_bank_len(), MATERIAL_BITS));
             }
+            if let (Some(off), Some(p), Some(a)) = (s.unit_bank_offsets(), s.face, s.unit_bank) {
+                out.extend(off.families(p, d1, a, at));
+            }
         }
         out
     }
@@ -1000,6 +1040,11 @@ impl Constitution {
             // `B_face` reads the bank's read, `2 R D₁` terms
             if s.face_bank_at().is_some() {
                 out.push(2 * s.bank.len() as u64 * d1);
+            }
+            // the unit bank's: each drive row read once a unit, a gate's weights by the drive's width, its bias by one, the readout by the
+            // charge of every circle
+            if s.unit_bank_offsets().is_some() {
+                out.extend(super::unit_bank::bank_fan_ins(d1 as usize));
             }
         }
         out
@@ -1093,7 +1138,7 @@ impl Constitution {
             *v = fit32((k * ((three << MATERIAL_BITS) / pd) as i128) >> 31, "a founded value outgrew its 32-bit carrier")?;
         }
         let mut out = self.clone();
-        out.scale = Some(Box::new(Scale { units: None, face: None, join: false, face_through: false, rowless: false, face_count: false, face_bank: false, harmonics, split, coarse, glue, receipt: false, inside: false, strand: false, bank: Vec::new(), lane: false }));
+        out.scale = Some(Box::new(Scale { units: None, face: None, join: false, face_through: false, rowless: false, face_count: false, face_bank: false, unit_bank: None, harmonics, split, coarse, glue, receipt: false, inside: false, strand: false, bank: Vec::new(), lane: false }));
         Ok((out, at))
     }
 

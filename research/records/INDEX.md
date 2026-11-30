@@ -8,11 +8,11 @@ keeps its capitals where the tool's table holds it. The [reading routes](README.
 for finding a record by its date or by a word of its title, and it reaches the entries that GitHub's listing of the
 directory leaves out (the listing stops at 1,000).
 
-1,774 records from July 2026 to November 2026. 420 receipts directories: 225 beside the records and 195 under [`receipts/`](receipts/). Receipt files that stand alone: 3.
+1,776 records from July 2026 to November 2026. 422 receipts directories: 225 beside the records and 197 under [`receipts/`](receipts/). Receipt files that stand alone: 3.
 
 | Month | Records | Receipts directories |
 |---|---|---|
-| [November 2026](#november-2026) | 173 | 136 |
+| [November 2026](#november-2026) | 175 | 138 |
 | [October 2026](#october-2026) | 282 | 205 |
 | [September 2026](#september-2026) | 577 | 79 |
 | [August 2026](#august-2026) | 450 | 0 |
@@ -21,6 +21,8 @@ directory leaves out (the listing stops at 1,000).
 ## November 2026
 
 - 2026-11-29 [Agreement is the carry one reset on a held bit her leading place is a smeared phase and a steps budget is its chains](2026-11-29_AGREEMENT_IS_THE_CARRY_ONE_RESET_ON_A_HELD_BIT_HER_LEADING_PLACE_IS_A_SMEARED_PHASE_AND_A_STEPS_BUDGET_IS_ITS_CHAINS.md)
+- 2026-11-29 [A division is a cut the modulo is canonical the remainder is a section its sign is the direction of its next carry and a block divided by its ports leaves the covariance of the laws that share it](2026-11-29_A_DIVISION_IS_A_CUT_THE_MODULO_IS_CANONICAL_THE_REMAINDER_IS_A_SECTION_ITS_SIGN_IS_THE_DIRECTION_OF_ITS_NEXT_CARRY_AND_A_BLOCK_DIVIDED_BY_ITS_PORTS_LEAVES_THE_COVARIANCE_OF_THE_LAWS_THAT_SHARE_IT.md)
+- 2026-11-29 [A lap took 38 minutes on November 24 and 93 on November 29 a third of a section was the levels face on the host with the card idle and the face is now read once an epoch with its sums in 64 bits](2026-11-29_A_LAP_TOOK_38_MINUTES_ON_NOVEMBER_24_AND_93_ON_NOVEMBER_29_A_THIRD_OF_A_SECTION_WAS_THE_LEVELS_FACE_ON_THE_HOST_WITH_THE_CARD_IDLE_AND_THE_FACE_IS_NOW_READ_ONCE_AN_EPOCH_WITH_ITS_SUMS_IN_64_BITS.md)
 - 2026-11-28 [Units founded on the level cut a recurring word less alike than her news and the rise of her mean news after a run cuts it alike in 97 of 100 meetings](2026-11-28_UNITS_FOUNDED_ON_THE_LEVEL_CUT_A_RECURRING_WORD_LESS_ALIKE_THAN_HER_NEWS_AND_THE_RISE_OF_HER_MEAN_NEWS_AFTER_A_RUN_CUTS_IT_ALIKE_IN_97_OF_100_MEETINGS.md)
 - 2026-11-27 [A bit shared by many places costs the width of the region they span a copy inside it is free distance is the price of a shared bit and an address is the placement that makes a recurrence short](2026-11-27_A_BIT_SHARED_BY_MANY_PLACES_COSTS_THE_WIDTH_OF_THE_REGION_THEY_SPAN_A_COPY_INSIDE_IT_IS_FREE_DISTANCE_IS_THE_PRICE_OF_A_SHARED_BIT_AND_AN_ADDRESS_IS_THE_PLACEMENT_THAT_MAKES_A_RECURRENCE_SHORT.md)
 - 2026-11-27 [A unit is founded by its saving over its pools choice held by a leaky count and moved at its own means rate](2026-11-27_A_UNIT_IS_FOUNDED_BY_ITS_SAVING_OVER_ITS_POOLS_CHOICE_HELD_BY_A_LEAKY_COUNT_AND_MOVED_AT_ITS_OWN_MEANS_RATE.md)

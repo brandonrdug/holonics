@@ -1,0 +1,8 @@
+READ_JOIN places=56550 her_micro_bits=2401898 joined_micro_bits=2416105 reached=54900 her_there=2399675 joined_there=2414309 ms=50621
+JOINED_AT_ANSWER .local/run/probe/joined_AB200 all records=1600 her_bits=1.310 joined_bits=1.279 reached=1600
+JOINED_AT_ANSWER .local/run/probe/joined_AB200 span0 records=675 her_bits=0.638 joined_bits=0.599 reached=675
+JOINED_AT_ANSWER .local/run/probe/joined_AB200 span1plus records=925 her_bits=1.800 joined_bits=1.775 reached=925
+READ_JOIN places=56550 her_micro_bits=2430710 joined_micro_bits=2430710 reached=0 her_there=0 joined_there=0 ms=50239
+JOINED_AT_ANSWER .local/run/probe/joined_A200 all records=1600 her_bits=1.292 joined_bits=1.292 reached=0
+JOINED_AT_ANSWER .local/run/probe/joined_A200 span0 records=675 her_bits=0.600 joined_bits=0.600 reached=0
+JOINED_AT_ANSWER .local/run/probe/joined_A200 span1plus records=925 her_bits=1.797 joined_bits=1.797 reached=0

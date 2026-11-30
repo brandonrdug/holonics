@@ -121,6 +121,9 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-count-tension") {
         return athena::store::read_count_tension(&rest[1..]);
     }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("found-unit-bank") {
+        return athena::store::found_unit_bank(&rest[1..]);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("found-count") {
         return athena::store::found_count(&rest[1..]);
     }

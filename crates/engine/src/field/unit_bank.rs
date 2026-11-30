@@ -1,0 +1,766 @@
+//! [definition; the lead, November 29 (its interface of 23:29 UTC); the gate's law of the division record §10 (Lean `HNN/CarryRenewal`);
+//! `agent-inferred` in its grains, its founding's scale, its held tick and its refusals] **The unit bank: circles charged by the level's
+//! closed units through a gate their content sets, read into her face**. Each closed epoch of the level's cut drives a few circles with
+//! its own rows, read at its word's residues on the unit store's two rings whether the store holds it as a unit or not; a circle keeps
+//! the share `g` of its charge that the closing unit's content sets, and the charge after the epoch before a place's own joins her face
+//! there by a product.
+//!
+//! ```text
+//! drive    w(u_e) = D₀[r₀(e)] + D₁[r₁(e)]                     the closed epoch's rows at its word's residues, on 2^(−24); ŵ its read on 2^(−16)
+//! gate     ℓ_c(e) = release(A_c · ŵ(u_e), 24) + ℓ_b,c          on 2^(−16) bits;  d = d₀ 2^ℓ, the carry's leak chart;  g = 1/(1 + d) on 2^(−30)
+//! charge   Q_c(e) = g_c(e) Q_c(e − 1) + (1 − g_c(e)) w(u_e)   on 2^(−24), Q_c(−1) = 0; an epoch that spells no word is a held tick (g = 1)
+//! read     Q̂ = Q on 2^(−16);  z(t, x) = release(R[x] · Q̂(e − 1), 24)        at a place t of epoch e, on 2^(−16) bits; zero in the first epoch
+//! join     p(x) = p_her(x) 2^z(t, x) / Z
+//! covector the joined face p − q at each compared place;  R's (p − q) ⊗ Q̂(e − 1);  the charge's U_c(e) = R_cᵀ Σ_t (p − q) + g_c(e + 1) U_c(e + 1);
+//!          the gate's δℓ_c(e) = ln 2 · g (1 − g) · ⟨U_c(e), ŵ(u_e) − Q̂_c(e − 1)⟩ into ℓ_b,c and, with ŵ, into A_c;
+//!          the drive's δw(e) = Σ_c ((1 − g_c) U_c(e) + δℓ_c A_c) into both rings' rows at the epoch's residues
+//! ```
+//!
+//! Unrolled, a circle's charge is `Q(T) = Σ_h (1 − g_h) Π_(h<s≤T) g_s · w(u_h)` (Lean `charge_closed`, `stick_breaking`): a share of every
+//! closed unit behind it, set by each unit's own content, the most recent setter first. A unit that sets (`g` near zero) is held whole
+//! until the next that sets; a unit that passes (`g` near one) leaves the charge and its covector as they stood (`held_tick`).
+//!
+//! Why each epoch's own residues, held or not: on the sentence world 37 in 100 closed epochs were held by no unit and read as one row
+//! (the lead's rulers of November 29, on 1,600 records whose binding stood at 4.16 bits). Why the gate reads the unit's content: on
+//! those records a fixed hazard removed at most 1.70 bits whatever rows it was handed, a gate that sets at the head noun 3.24, and a
+//! gate on the clock of her news no more than a fixed hazard's (1.32 and 1.49 bits against 1.43 and 1.45).
+//! Why the founding: `R = 0`, so every face is hers and the join costs nothing; `D` is drawn, so `R`'s covector is live at once;
+//! `A = 0`, so the circles open at fixed hazards an octave apart, `1 − g = 2^(−(c + 1))` a closed unit.
+//!
+//! The covector's grains are the deposit's ([`on_step_grain`]): the material's blocks (`D`, `A`, `R`) on `2^(−40)`, as a matrix's
+//! `Σ δz x`, and the biases `ℓ_b` on `2^(−24)`. `D` enters `w` with the coefficient one, so its covector is `δw` raised to that grain.
+
+use super::unit_face::{dot, sums_narrow};
+use super::unit_join::pow2;
+use super::units::Units;
+use super::*;
+use crate::carry::{GAMMA_BITS, carry_friction};
+
+/// The bank's circles: four (the lead, November 29), their founded hazards `1/2`, `1/4`, `1/8` and `1/16` a closed unit
+/// ([`bank_founding`]), so the founded reaches run from two closed units to sixteen, an octave a circle. The count's reason is
+/// `agent-inferred`: the lead's interface gives the four hazards and no read that sized them.
+pub const BANK_CIRCLES: usize = 4;
+
+/// The residues of a closed epoch that spells no word (a class outside the alphabet, or no symbol): its tick is held
+/// ([`strand_bank`]).
+pub const UNSPELLED: [usize; 2] = [usize::MAX; 2];
+
+/// The founding draws' seed: the octets of the level's word for the bank, `unitbank`.
+const BANK_DRAW: u64 = u64::from_be_bytes(*b"unitbank");
+
+/// The bank's blocks in the level's glue: the drive rows `D₀`, `D₁` (`p_i × w`, on the material's grain), the gate's weights `A`
+/// (`C × w`, the material's), its biases `ℓ_b` (`C`, on the faces') and the readout `R` (`alphabet × C·w`, the material's).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BankOffsets {
+    pub drive: [usize; 2],
+    pub gate_w: usize,
+    pub gate_b: usize,
+    pub read: usize,
+    pub end: usize,
+}
+
+/// The bank's length in the glue for rings `periods`, a drive of `w` words and an alphabet of `alphabet` symbols.
+pub fn bank_len(periods: [usize; 2], w: usize, alphabet: usize) -> usize {
+    (periods[0] + periods[1]) * w + BANK_CIRCLES * w + BANK_CIRCLES + alphabet * BANK_CIRCLES * w
+}
+
+/// Each family's fan-in, in the order of [`BankOffsets::families`]: a drive row's entry and a bias enter one sum alone, a gate's
+/// weight a sum of `w` terms and a readout's a sum of `C·w`.
+pub fn bank_fan_ins(w: usize) -> Vec<u64> {
+    vec![1, 1, w as u64, 1, (BANK_CIRCLES * w) as u64]
+}
+
+impl BankOffsets {
+    /// The blocks laid from `base`.
+    pub fn at(base: usize, periods: [usize; 2], w: usize, alphabet: usize) -> Self {
+        let d1 = base + periods[0] * w;
+        let gate_w = d1 + periods[1] * w;
+        let gate_b = gate_w + BANK_CIRCLES * w;
+        let read = gate_b + BANK_CIRCLES;
+        Self { drive: [base, d1], gate_w, gate_b, read, end: read + alphabet * BANK_CIRCLES * w }
+    }
+
+    /// Its families, `(start, len, grain)`, for the deposit: `D₀`, `D₁`, `A`, `ℓ_b`, `R`.
+    pub fn families(&self, periods: [usize; 2], w: usize, alphabet: usize, glue_at: usize) -> Vec<(usize, usize, u32)> {
+        vec![
+            (glue_at + self.drive[0], periods[0] * w, MATERIAL_BITS),
+            (glue_at + self.drive[1], periods[1] * w, MATERIAL_BITS),
+            (glue_at + self.gate_w, BANK_CIRCLES * w, MATERIAL_BITS),
+            (glue_at + self.gate_b, BANK_CIRCLES, FACE_BITS),
+            (glue_at + self.read, alphabet * BANK_CIRCLES * w, MATERIAL_BITS),
+        ]
+    }
+}
+
+/// One round of the draws' mixing: a fold of the word's high half into its low, then a product by an odd word, twice, then a fold
+/// (the finalizer of a multiplicative hash; its two odd words are that finalizer's). A word that differs in one bit differs in about
+/// half its bits after it, so the draws of neighbouring columns share no progression.
+fn mix(mut h: u64) -> u64 {
+    let fold = u32::BITS + 1;
+    for odd in [0xff51_afd7_ed55_8ccdu64, 0xc4ce_b9fe_1a85_ec53] {
+        h ^= h >> fold;
+        h = h.wrapping_mul(odd);
+    }
+    h ^ (h >> fold)
+}
+
+/// A founded drive entry's draw: a 32-bit word mixed from its ring, its residue and its column under the bank's seed.
+fn drive_draw(ring: usize, residue: usize, column: usize) -> i32 {
+    let h = [ring, residue, column].iter().fold(BANK_DRAW, |h, &v| mix(h ^ v as u64));
+    (h >> u32::BITS) as u32 as i32
+}
+
+/// A circle's founded leak read on `2^(−16)` bits: on the carry's leak chart `d = d₀ 2^ℓ` with `g = 1/(1 + d)`, the hazard
+/// `1 − g = 2^(−(c + 1))` is `d = 1/(2^(c + 1) − 1)`, so `ℓ_b,c = log₂ (1/d₀) − log₂ (2^(c + 1) − 1)` with `1/d₀ = NEAR − 2`
+/// ([`CARRY_LEAK_FOUNDING`]), each logarithm read as a share's code and their difference released once to the faces' grain.
+fn founded_leak(c: usize) -> i32 {
+    let code = face_code(1, (NEAR - 2) as u128) - face_code(1, (1u128 << (c + 1)) - 1);
+    release(code as i128, READ_BITS - FACE_BITS) as i32
+}
+
+/// [definition; the lead, November 29; its scale `agent-inferred`] **The bank at its founding**, [`bank_len`] words from its own base:
+/// `D` drawn uniform on `±√(3/2)` at the material's grain from a seeded mix of each entry's ring, residue and column
+/// ([`drive_draw`]), as the carry's turn rows are drawn from their keys, so each coordinate of `w(u) = D₀[r₀] + D₁[r₁]` opens at unit
+/// power; `A = 0`; `ℓ_b` at the hazards `2^(−(c + 1))` ([`founded_leak`]); `R = 0`.
+pub fn bank_founding(periods: [usize; 2], w: usize, alphabet: usize) -> Vec<i32> {
+    let off = BankOffsets::at(0, periods, w, alphabet);
+    let mut out = vec![0i32; off.end];
+    let root = ((3u128 << (2 * MATERIAL_BITS)) / 2).isqrt() as i128;
+    for (i, &p) in periods.iter().enumerate() {
+        for (n, v) in out[off.drive[i]..off.drive[i] + p * w].iter_mut().enumerate() {
+            // a draw under 2^31 in magnitude by a root under 2^25, released 31 bits: under 2^25
+            *v = ((drive_draw(i, n / w, n % w) as i128 * root) >> (i32::BITS - 1)) as i32;
+        }
+    }
+    for (c, v) in out[off.gate_b..off.read].iter_mut().enumerate() {
+        *v = founded_leak(c);
+    }
+    out
+}
+
+/// [definition] **Each closed epoch's residues on the store's two rings** ([module](self)): the epochs of `known` cut at `anchors`
+/// (epoch `e` the symbols `anchors[e]..anchors[e + 1]`; the last run, open at the row's end, is not closed), each spelled by the
+/// store's own word (`w ← w A + a`, oldest symbol first, wrapping as the store's does) and read at `w mod p_i`, whether the store
+/// holds the run as a unit or not. [`UNSPELLED`] where the run holds a class outside the alphabet or no symbol. The alphabet is the
+/// word's base, which the store does not hold.
+pub fn epoch_residues(units: &Units, known: &[usize], anchors: &[usize], alphabet: usize) -> Vec<[usize; 2]> {
+    anchors
+        .windows(2)
+        .map(|a| {
+            let Some(run) = known.get(a[0]..a[1]).filter(|run| !run.is_empty() && run.iter().all(|&c| c < alphabet)) else { return UNSPELLED };
+            let word = run.iter().fold(0u128, |w, &c| w.wrapping_mul(alphabet as u128).wrapping_add(c as u128));
+            units.periods.map(|p| (word % p as u128) as usize)
+        })
+        .collect()
+}
+
+/// A strand's bank ([module](self)), one entry a known place, each `None` where her own face stands (the first epoch's places, a
+/// place that carries no face, and every place whose exponents are the same at every letter, as they are at the founding): the
+/// joined face, the joined face's covector against the target (`p − q` on `2^(−24)`, where a target is compared) and that target's
+/// joined share `(mass, total)`; and the bank block's covector `g`, [`bank_len`] long from the bank's own base (`g[k]` is the glue's
+/// entry `off.drive[0] + k`), each family on its deposit's grain (the material's on `2^(−40)`, the biases' on `2^(−24)`).
+#[derive(Clone, Debug, Default)]
+pub struct StrandBank {
+    pub faces: Vec<Option<TowerFace>>,
+    pub rows: Vec<Option<Vec<i64>>>,
+    pub share: Vec<Option<(u128, u128)>>,
+    pub g: Vec<i128>,
+}
+
+/// [definition] **A circle's kept share** `g = 1/(1 + d)` on `2^(−30)` from its leak read `ℓ` on `2^(−16)` bits, `d = d₀ 2^ℓ` on the
+/// carry's leak chart ([`carry_friction`], which refuses, typed, a read past its carrier): `2^16 2^30 / (2^16 + d)` by one division to
+/// the nearest. The chart keeps a grain of friction, so `1 − g` is at least `2^(−16)`: no circle holds without loss.
+pub(crate) fn bank_keep(field: &Constitution, l: i64) -> Result<i64> {
+    let (d, _, _) = carry_friction(&field.exponential, i128::from(l))?;
+    let one = 1i128 << FACE_BITS;
+    fit64(div_nearest(one << GAMMA_BITS, one + d))
+}
+
+/// The bank's forward over a strand's closed epochs: whether each spells a word, its drive's read `ŵ` (`w` words on `2^(−16)`), each
+/// circle's kept share there (on `2^(−30)`) and the charges' read `Q̂` after it (`C·w` words on `2^(−16)`, a circle after a circle).
+pub(crate) struct BankCharges {
+    pub(crate) spelled: Vec<bool>,
+    pub(crate) drive: Vec<i32>,
+    pub(crate) keep: Vec<i64>,
+    pub(crate) read: Vec<i32>,
+}
+
+/// [definition] **The charges along a strand** ([module](self)): the drive, the gate and the charge at each closed epoch, from the
+/// epochs' `residues`. A charge is a mean of the drives behind it, so it stands within the largest drive, and a drive within two rows'
+/// words (`2^32` on `2^(−24)`): each read fits its 32-bit word, which is checked and never assumed.
+pub(crate) fn bank_charges(field: &Constitution, glue: &[i32], off: &BankOffsets, w: usize, residues: &[[usize; 2]]) -> Result<BankCharges> {
+    let cw = BANK_CIRCLES * w;
+    let periods = [(off.drive[1] - off.drive[0]) / w.max(1), (off.gate_w - off.drive[1]) / w.max(1)];
+    let epochs = residues.len();
+    let mut out = BankCharges { spelled: vec![false; epochs], drive: vec![0; epochs * w], keep: vec![0; epochs * BANK_CIRCLES], read: vec![0; epochs * cw] };
+    let (one, down) = (1i128 << GAMMA_BITS, MATERIAL_BITS - FACE_BITS);
+    let read_of = |v: i64, what: &'static str| fit32(release(v as i128, down), what);
+    let mut q = vec![0i64; cw];
+    for (e, r) in residues.iter().enumerate() {
+        if *r != UNSPELLED {
+            if r[0] >= periods[0] || r[1] >= periods[1] {
+                return refuse("a unit bank's residue past its ring");
+            }
+            let rows = [&glue[off.drive[0] + r[0] * w..][..w], &glue[off.drive[1] + r[1] * w..][..w]];
+            let drive: Vec<i64> = rows[0].iter().zip(rows[1]).map(|(&a, &b)| a as i64 + b as i64).collect();
+            let hat = &mut out.drive[e * w..(e + 1) * w];
+            for (h, &v) in hat.iter_mut().zip(&drive) {
+                *h = read_of(v, "a unit bank's drive outgrew its 32-bit read")?;
+            }
+            let narrow = sums_narrow(hat);
+            for c in 0..BANK_CIRCLES {
+                let l = release(dot(&glue[off.gate_w + c * w..][..w], hat, narrow), MATERIAL_BITS) + glue[off.gate_b + c] as i128;
+                let g = bank_keep(field, fit64(l)?)?;
+                out.keep[e * BANK_CIRCLES + c] = g;
+                for (qk, &v) in q[c * w..(c + 1) * w].iter_mut().zip(&drive) {
+                    *qk = fit64(release(g as i128 * *qk as i128 + (one - g as i128) * v as i128, GAMMA_BITS))?;
+                }
+            }
+            out.spelled[e] = true;
+        }
+        for (h, &v) in out.read[e * cw..(e + 1) * cw].iter_mut().zip(&q) {
+            *h = read_of(v, "a unit bank's charge outgrew its 32-bit read")?;
+        }
+    }
+    Ok(out)
+}
+
+const BANK_CARRIER: &str = "a unit bank's covector past its carrier";
+
+/// [definition] **The bank over one strand** ([module](self)): `glue` holds the bank at `off` with a drive of `w` words, `anchors` the
+/// strand's cut over its `n` known places (epoch `e` from `anchors[e]`, the last open to `n`), `residues` each closed epoch's
+/// ([`epoch_residues`], one an anchor but the last), `targets` what each place is compared with ([`UNCOMPARED`] where it is not),
+/// `her(t, x)` her own face's mass at place `t` and letter `x` with `totals[t]` its total (`None` at the first place and where a place
+/// carries no face). A place of epoch `e` reads the charges after epoch `e − 1`; the first epoch's places read none and are hers.
+/// Refused, typed, where the strand's parts do not fit each other, where a gate's read passes its chart or where a covector passes its
+/// carrier; nothing is saturated.
+#[allow(clippy::too_many_arguments)]
+pub fn strand_bank(
+    field: &Constitution,
+    glue: &[i32],
+    off: &BankOffsets,
+    w: usize,
+    anchors: &[usize],
+    residues: &[[usize; 2]],
+    targets: &[usize],
+    her: &dyn Fn(usize, usize) -> u128,
+    totals: &[Option<u128>],
+    alphabet: usize,
+) -> Result<StrandBank> {
+    strand_bank_carried(field, glue, off, w, anchors, residues, targets, her, totals, alphabet, true)
+}
+
+/// [`strand_bank`] with its sums' carrier named: where `narrow`, a sum is carried in 64 bits wherever its own operands prove it fits
+/// ([`sums_narrow`]'s reason), and in 128 otherwise; without it every sum is carried in 128. The same value either way.
+#[allow(clippy::too_many_arguments)]
+fn strand_bank_carried(
+    field: &Constitution,
+    glue: &[i32],
+    off: &BankOffsets,
+    w: usize,
+    anchors: &[usize],
+    residues: &[[usize; 2]],
+    targets: &[usize],
+    her: &dyn Fn(usize, usize) -> u128,
+    totals: &[Option<u128>],
+    alphabet: usize,
+    narrow: bool,
+) -> Result<StrandBank> {
+    let n = totals.len();
+    let cw = BANK_CIRCLES * w;
+    let closed = anchors.len().saturating_sub(1);
+    if targets.len() != n || residues.len() != closed || glue.len() < off.end || off.end - off.read != alphabet * cw || alphabet == 0 || w == 0 {
+        return refuse("a strand's bank whose parts do not fit each other");
+    }
+    let mut out = StrandBank { faces: vec![None; n], rows: vec![None; n], share: vec![None; n], g: vec![0i128; off.end - off.drive[0]] };
+    let ch = bank_charges(field, glue, off, w, residues)?;
+    let readout = &glue[off.read..off.end];
+    // a readout at zero (the founding's) gives every letter the exponent zero: no product is formed
+    let silent = readout.iter().all(|&v| v == 0);
+    let one = 1i64 << COVECTOR_BITS;
+
+    // Forward over the places. An epoch's exponents are the same at each of its places (they read the charges after the epoch before
+    // it), so they are formed once an epoch; the compared places' rows are summed a letter, `s_e(x) = Σ_t (p − q)_t(x)`.
+    let mut sums = vec![0i64; closed * alphabet];
+    let mut met = vec![false; closed];
+    for e in 1..anchors.len() {
+        let (from, to) = (anchors[e], anchors.get(e + 1).copied().unwrap_or(n).min(n));
+        if from >= to {
+            continue;
+        }
+        let charge = &ch.read[(e - 1) * cw..e * cw];
+        let z: Vec<i64> = if silent {
+            vec![0; alphabet]
+        } else {
+            let fits = narrow && sums_narrow(charge);
+            readout.chunks_exact(cw).map(|row| fit64(release(dot(row, charge, fits), MATERIAL_BITS))).collect::<Result<_>>()?
+        };
+        // the same exponent at every letter is a factor the face's total takes back: her face stands, and nothing is set over it
+        let flat = z.iter().all(|&v| v == z[0]);
+        let top = z.iter().copied().max().unwrap_or(0);
+        let lead = z.iter().position(|&v| v == top).unwrap_or(0);
+        let weights: Vec<u128> = if flat { Vec::new() } else { z.iter().map(|&v| pow2(field, v - top)).collect() };
+        let sum = &mut sums[(e - 1) * alphabet..e * alphabet];
+        for t in from..to {
+            let Some(total) = totals[t] else { continue };
+            let hers: Vec<u128> = (0..alphabet).map(|x| her(t, x)).collect();
+            let (masses, joined) = if flat {
+                (hers, total.max(1))
+            } else {
+                // the exponents are read against the largest among her letters: the epoch's own where she gives its letter a mass
+                let own: Vec<u128>;
+                let weight = if hers[lead] > 0 {
+                    &weights
+                } else {
+                    let top = hers.iter().zip(&z).filter(|(m, _)| **m > 0).map(|(_, &v)| v).max().unwrap_or(0);
+                    own = z.iter().map(|&v| if v <= top { pow2(field, v - top) } else { 0 }).collect();
+                    &own
+                };
+                let masses: Vec<u128> = hers.iter().zip(weight).map(|(&m, &p)| if m == 0 { 0 } else { (((m << UNIT_BITS) / total.max(1)) * p) >> UNIT_BITS }).collect();
+                let joined = masses.iter().sum::<u128>().max(1);
+                (masses, joined)
+            };
+            let target = targets[t];
+            if target < alphabet {
+                let row: Vec<i64> = masses.iter().enumerate().map(|(x, &m)| (((m << COVECTOR_BITS) + joined / 2) / joined) as i64 - if x == target { one } else { 0 }).collect();
+                for (s, &r) in sum.iter_mut().zip(&row) {
+                    *s = s.checked_add(r).ok_or(TowerError::Refused(BANK_CARRIER))?;
+                }
+                met[e - 1] = true;
+                if !flat {
+                    out.share[t] = Some((masses[target], joined));
+                    out.rows[t] = Some(row);
+                }
+            }
+            if !flat {
+                out.faces[t] = Some(TowerFace { masses, total: joined });
+            }
+        }
+    }
+
+    // The readout's covector, `(p − q) ⊗ Q̂`: each compared epoch's row sums against the charges its places read. A sum of the epochs'
+    // products is at most `(Σ_e max_x |s_e(x)|) · max |Q̂|` in magnitude; where that stands within a 64-bit word the block is carried
+    // in one.
+    let base = off.drive[0];
+    let top_q = ch.read.iter().map(|v| v.unsigned_abs()).max().unwrap_or(0) as u128;
+    let load: u128 = (0..closed).filter(|&e| met[e]).map(|e| sums[e * alphabet..(e + 1) * alphabet].iter().map(|s| s.unsigned_abs()).max().unwrap_or(0) as u128).sum();
+    let block = &mut out.g[off.read - base..];
+    if narrow && load.checked_mul(top_q).is_some_and(|s| s <= i64::MAX as u128) {
+        let mut acc = vec![0i64; alphabet * cw];
+        for e in (0..closed).filter(|&e| met[e]) {
+            let charge = &ch.read[e * cw..(e + 1) * cw];
+            for (row, &s) in acc.chunks_exact_mut(cw).zip(&sums[e * alphabet..(e + 1) * alphabet]) {
+                if s != 0 {
+                    for (a, &q) in row.iter_mut().zip(charge) {
+                        *a += s * q as i64;
+                    }
+                }
+            }
+        }
+        for (gv, &a) in block.iter_mut().zip(&acc) {
+            *gv = a as i128;
+        }
+    } else {
+        for e in (0..closed).filter(|&e| met[e]) {
+            let charge = &ch.read[e * cw..(e + 1) * cw];
+            for (row, &s) in block.chunks_exact_mut(cw).zip(&sums[e * alphabet..(e + 1) * alphabet]) {
+                if s != 0 {
+                    for (gv, &q) in row.iter_mut().zip(charge) {
+                        *gv = gv.checked_add(s as i128 * q as i128).ok_or(TowerError::Refused(BANK_CARRIER))?;
+                    }
+                }
+            }
+        }
+    }
+    if silent {
+        // a readout at zero returns nothing to the charges: the drive's and the gate's blocks keep their zero
+        return Ok(out);
+    }
+
+    // The reverse over the closed epochs. `u` is the charges' covector `U(e)` on `2^(−24)`: what the places of epoch `e + 1` return
+    // through the readout, and what the epochs after carry back through their gates.
+    let reach_r = reach(readout) as u128;
+    let (unit, ln2) = (1i128 << GAMMA_BITS, ln2_face());
+    let mut u = vec![0i64; cw];
+    let mut live = false;
+    for e in (0..closed).rev() {
+        if live && e + 1 < closed && ch.spelled[e + 1] {
+            for (c, uc) in u.chunks_exact_mut(w).enumerate() {
+                let g = ch.keep[(e + 1) * BANK_CIRCLES + c] as i128;
+                for v in uc.iter_mut() {
+                    *v = fit64(release(g * *v as i128, GAMMA_BITS))?;
+                }
+            }
+        }
+        if met[e] {
+            // `Rᵀ s_(e+1)`, released once to the covector's grain; at most `(Σ_x |s(x)|) · max |R|` in magnitude
+            let s = &sums[e * alphabet..(e + 1) * alphabet];
+            let l1: u128 = s.iter().map(|v| v.unsigned_abs() as u128).sum();
+            let back: Vec<i128> = if narrow && l1.checked_mul(reach_r).is_some_and(|b| b <= i64::MAX as u128) {
+                let mut acc = vec![0i64; cw];
+                for (row, &sx) in readout.chunks_exact(cw).zip(s) {
+                    if sx != 0 {
+                        for (a, &r) in acc.iter_mut().zip(row) {
+                            *a += sx * r as i64;
+                        }
+                    }
+                }
+                acc.into_iter().map(|a| a as i128).collect()
+            } else {
+                let mut acc = vec![0i128; cw];
+                for (row, &sx) in readout.chunks_exact(cw).zip(s) {
+                    if sx != 0 {
+                        for (a, &r) in acc.iter_mut().zip(row) {
+                            *a = a.checked_add(sx as i128 * r as i128).ok_or(TowerError::Refused(BANK_CARRIER))?;
+                        }
+                    }
+                }
+                acc
+            };
+            for (v, b) in u.iter_mut().zip(back) {
+                *v = v.checked_add(fit64(release(b, MATERIAL_BITS))?).ok_or(TowerError::Refused(BANK_CARRIER))?;
+            }
+            live = true;
+        }
+        if !live || !ch.spelled[e] {
+            continue;
+        }
+        let hat = &ch.drive[e * w..(e + 1) * w];
+        let mut dw = vec![0i128; w];
+        for (c, uc) in u.chunks_exact(w).enumerate() {
+            let g = ch.keep[e * BANK_CIRCLES + c] as i128;
+            // ⟨U, ŵ − Q̂(e − 1)⟩ on 2^(−40): the charge the gate's share trades, against its covector
+            let mut s = 0i128;
+            for (k, (&uk, &hk)) in uc.iter().zip(hat).enumerate() {
+                let before = if e == 0 { 0 } else { ch.read[(e - 1) * cw + c * w + k] as i64 };
+                s = s.checked_add(uk as i128 * (hk as i64 - before) as i128).ok_or(TowerError::Refused(BANK_CARRIER))?;
+            }
+            // ∂g/∂ℓ = −ln 2 · g (1 − g) and ∂Q/∂g = Q(e − 1) − w: the leak read's covector on 2^(−24), the junction return's form
+            let sens = release(ln2 * release(g * (unit - g), GAMMA_BITS), LN2_FACE_BITS);
+            let dl = fit64(release(s.checked_mul(sens).ok_or(TowerError::Refused(BANK_CARRIER))?, GAMMA_BITS + FACE_BITS))? as i128;
+            out.g[off.gate_b - base + c] += dl;
+            let weights = &glue[off.gate_w + c * w..][..w];
+            let ga = &mut out.g[off.gate_w - base + c * w..][..w];
+            for (k, (&uk, &hk)) in uc.iter().zip(hat).enumerate() {
+                ga[k] += dl * hk as i128;
+                dw[k] += release((unit - g) * uk as i128, GAMMA_BITS) + release(dl * weights[k] as i128, MATERIAL_BITS);
+            }
+        }
+        // D enters w with the coefficient one: its covector is δw on the material blocks' grain, at the epoch's row on each ring
+        for (i, &r) in residues[e].iter().enumerate() {
+            for (gv, &d) in out.g[off.drive[i] - base + r * w..][..w].iter_mut().zip(&dw) {
+                *gv += d << FACE_BITS;
+            }
+        }
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod unit_bank_tests {
+    use super::*;
+
+    fn tiny() -> Constitution {
+        let d = Declaration {
+            alphabet: 5,
+            width: 8,
+            heads: 2,
+            modes: 3,
+            still: 0,
+            contacts: 4,
+            ticks: 2,
+            frames: 2,
+            reach: 16,
+            lanes: 1,
+            depth: 0,
+            carry: 0,
+            triads: 0,
+            opening: false,
+            junction: false,
+            mark: false,
+            loud: false,
+            crossing: false,
+            closed: 0,
+            pump: false,
+            lane_leak: false,
+            friction: false,
+            friction_gate: false,
+            fade: false,
+            fade_rate: false,
+            twin: false,
+        };
+        // one key octet a draw, a multiplicative hash's top octet
+        let keys: Vec<u8> = (0..1u32 << (FACE_BITS - 1)).map(|i| i.wrapping_mul(2654435761).to_be_bytes()[0]).collect();
+        Constitution::found(d, &keys).unwrap()
+    }
+
+    /// A word stream for the tests: a linear congruence's high half.
+    fn draw(i: &mut u64) -> u64 {
+        *i = i.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        *i >> u32::BITS
+    }
+
+    /// A signed word under `top` in magnitude.
+    fn signed(i: &mut u64, top: i64) -> i32 {
+        (draw(i) as i64 % (2 * top) - top) as i32
+    }
+
+    const A: usize = 5;
+    const W: usize = 4;
+
+    /// The toy strand: 24 known places cut into six closed epochs and an open one, every place but the first carrying a face of her
+    /// own that leans by place and letter, compared with its own symbol.
+    struct Toy {
+        units: Units,
+        off: BankOffsets,
+        anchors: Vec<usize>,
+        classes: Vec<usize>,
+        residues: Vec<[usize; 2]>,
+        totals: Vec<Option<u128>>,
+    }
+
+    fn her(t: usize, x: usize) -> u128 {
+        1 + ((t * 7 + x * 3) % 5) as u128
+    }
+
+    fn toy() -> Toy {
+        let units = Units::new(64, 4).unwrap();
+        assert_eq!(units.periods, [61, 59]);
+        let off = BankOffsets::at(0, units.periods, W, A);
+        let anchors = vec![0usize, 3, 5, 9, 12, 16, 20];
+        let mut seed = 20261129u64;
+        let classes: Vec<usize> = (0..24).map(|_| (draw(&mut seed) % A as u64) as usize).collect();
+        let residues = epoch_residues(&units, &classes, &anchors, A);
+        let totals = (0..24).map(|t| (t > 0).then(|| (0..A).map(|x| her(t, x)).sum())).collect();
+        Toy { units, off, anchors, classes, residues, totals }
+    }
+
+    impl Toy {
+        fn run(&self, field: &Constitution, glue: &[i32]) -> StrandBank {
+            strand_bank(field, glue, &self.off, W, &self.anchors, &self.residues, &self.classes, &her, &self.totals, A).unwrap()
+        }
+
+        /// The compared places' summed code on `2^(−20)` bits: the joined share's where the bank sets one, her own elsewhere.
+        fn code(&self, field: &Constitution, glue: &[i32]) -> i64 {
+            let b = self.run(field, glue);
+            (0..24).filter_map(|t| self.totals[t].map(|tot| b.share[t].map_or_else(|| face_code(her(t, self.classes[t]), tot), |(m, j)| face_code(m.max(1), j)))).sum()
+        }
+    }
+
+    /// A bank with every block live: the founded drive and biases, a gate's weights and a readout drawn small.
+    fn live(t: &Toy) -> Vec<i32> {
+        let mut glue = bank_founding(t.units.periods, W, A);
+        let mut seed = 7u64;
+        for v in glue[t.off.gate_w..t.off.gate_b].iter_mut() {
+            *v = signed(&mut seed, 1 << (MATERIAL_BITS - 1));
+        }
+        for v in glue[t.off.read..t.off.end].iter_mut() {
+            *v = signed(&mut seed, 1 << (MATERIAL_BITS - 2));
+        }
+        glue
+    }
+
+    /// The layout, the families and their fan-ins are one order, and the founding fills it: a drawn drive of about unit power a
+    /// coordinate, a gate and a readout at zero, the biases at hazards an octave apart.
+    #[test]
+    fn the_blocks_are_laid_in_the_families_order_and_founded() {
+        let (periods, alphabet, w) = ([4093usize, 4091], 256usize, 64usize);
+        let off = BankOffsets::at(10, periods, w, alphabet);
+        let families = off.families(periods, w, alphabet, 100);
+        assert_eq!(off.end - 10, bank_len(periods, w, alphabet));
+        assert_eq!(families.iter().map(|f| f.1).sum::<usize>(), bank_len(periods, w, alphabet));
+        assert_eq!(families.iter().map(|f| f.0).collect::<Vec<_>>(), vec![110, 100 + off.drive[1], 100 + off.gate_w, 100 + off.gate_b, 100 + off.read]);
+        assert_eq!(bank_fan_ins(w).len(), families.len());
+        assert_eq!(bank_fan_ins(w), vec![1, 1, w as u64, 1, (BANK_CIRCLES * w) as u64]);
+        let off = BankOffsets::at(0, periods, w, alphabet);
+        let glue = bank_founding(periods, w, alphabet);
+        assert_eq!(glue.len(), bank_len(periods, w, alphabet));
+        assert!(glue[off.gate_w..off.gate_b].iter().chain(&glue[off.read..off.end]).all(|&v| v == 0));
+        // a drive's coordinate is two rows' entries, each uniform on ±√(3/2): its mean square is one, read over the first ring's rows
+        // with the second's at the same place, within a twentieth
+        let unit = 1i128 << MATERIAL_BITS;
+        let n = (periods[1] * w) as i128;
+        let power: i128 = (0..periods[1] * w).map(|k| (glue[off.drive[0] + k] as i128 + glue[off.drive[1] + k] as i128).pow(2)).sum::<i128>() / n;
+        assert!((power - unit * unit).abs() < unit * unit / 20, "a coordinate's power {power} against {}", unit * unit);
+        let mean: i128 = glue[off.drive[0]..off.gate_w].iter().map(|&v| v as i128).sum::<i128>() / (2 * n);
+        assert!(mean.abs() < unit / 100, "the draws' mean {mean}");
+    }
+
+    /// The founded hazards: each circle's `1 − g` at its founded bias stands within a thousandth of `2^(−(c + 1))`.
+    #[test]
+    fn the_founded_hazards_are_an_octave_apart() {
+        let field = tiny();
+        let glue = bank_founding([61, 59], W, A);
+        let off = BankOffsets::at(0, [61, 59], W, A);
+        for c in 0..BANK_CIRCLES {
+            let hazard = (1i64 << GAMMA_BITS) - bank_keep(&field, glue[off.gate_b + c] as i64).unwrap();
+            let founded = 1i64 << (GAMMA_BITS as usize - c - 1);
+            assert!((hazard - founded).abs() <= founded / 1000, "circle {c}: {hazard} against {founded}");
+        }
+    }
+
+    /// At its founding the bank sets nothing over her face, its readout's covector is live, and nothing returns to the drive or the gate.
+    #[test]
+    fn the_bank_opens_at_her_face_with_a_live_readout() {
+        let field = tiny();
+        let t = toy();
+        let glue = bank_founding(t.units.periods, W, A);
+        let b = t.run(&field, &glue);
+        assert!(b.faces.iter().all(Option::is_none) && b.rows.iter().all(Option::is_none) && b.share.iter().all(Option::is_none), "the opening sets nothing over her face");
+        assert_eq!(b.g.len(), bank_len(t.units.periods, W, A));
+        assert!(b.g[t.off.read..].iter().any(|&v| v != 0), "the readout's covector is live at the founding");
+        assert!(b.g[..t.off.read].iter().all(|&v| v == 0), "nothing returns through a readout at zero");
+        // her face stands too where the readout is live and the charges are not yet: no closed epoch stands before the first's places
+        let live = live(&t);
+        let b = t.run(&field, &live);
+        assert!((0..3).all(|p| b.faces[p].is_none()) && b.faces[3].is_some());
+        let f = b.faces[3].as_ref().unwrap();
+        assert_eq!(b.share[3], Some((f.masses[t.classes[3]], f.total)));
+        assert!(b.rows[3].as_ref().unwrap().iter().sum::<i64>().abs() <= A as i64, "a joined row sums to nothing");
+    }
+
+    /// Each block's covector moves the compared places' code as a small step of its entry does: the code's change over a step up and
+    /// a step down against the covector's prediction, both on `2^(−20)` bits, for entries of the drive, the gate's weights, its biases
+    /// and the readout.
+    #[test]
+    fn each_blocks_covector_moves_the_code_as_its_step_does() {
+        let field = tiny();
+        let t = toy();
+        let glue = live(&t);
+        let g = t.run(&field, &glue).g;
+        // a material entry's covector on 2^(−40) a unit of its 2^(−24); a bias's on 2^(−24) a unit of its 2^(−16)
+        let material = COVECTOR_BITS + FACE_BITS + MATERIAL_BITS - READ_BITS;
+        let bias = COVECTOR_BITS + FACE_BITS - READ_BITS;
+        let spelled: Vec<[usize; 2]> = t.residues.iter().copied().filter(|r| *r != UNSPELLED).collect();
+        let mut entries: Vec<(usize, i32, u32, &str)> = Vec::new();
+        for r in spelled.iter().take(3) {
+            for k in 0..W {
+                entries.push((t.off.drive[0] + r[0] * W + k, 1 << (MATERIAL_BITS - 3), material, "drive, first ring"));
+                entries.push((t.off.drive[1] + r[1] * W + k, 1 << (MATERIAL_BITS - 3), material, "drive, second ring"));
+            }
+        }
+        for n in t.off.gate_w..t.off.gate_b {
+            entries.push((n, 1 << (MATERIAL_BITS - 3), material, "gate weight"));
+        }
+        for n in t.off.gate_b..t.off.read {
+            entries.push((n, 1 << (FACE_BITS - 3), bias, "gate bias"));
+        }
+        for n in (t.off.read..t.off.end).step_by(3) {
+            entries.push((n, 1 << (MATERIAL_BITS - 5), material, "readout"));
+        }
+        let mut read = 0usize;
+        for (n, step, grain, what) in entries {
+            let (mut up, mut down) = (glue.clone(), glue.clone());
+            up[n] += step;
+            down[n] -= step;
+            let moved = (t.code(&field, &up) - t.code(&field, &down)) as i128;
+            let predicted = release(g[n] * 2 * step as i128, grain);
+            // a place's exponent stands on 2^(−16) bits, sixteen grains of the code: four such grains of slack, and a sixteenth of the
+            // prediction for the step's own curvature (the widest read: a gate's weight, 551 grains on a prediction of 24,795)
+            let slack = 4 * (1i128 << (READ_BITS - FACE_BITS));
+            assert!((moved - predicted).abs() <= slack + predicted.abs() / 16, "{what} at {n}: moved {moved} against {predicted}");
+            read += usize::from(predicted.abs() > 32 * slack);
+        }
+        assert!(read >= 48, "{read} entries' predictions stand well over the slack");
+    }
+
+    /// The gate's mechanics. A circle whose gate reads the content sets at one unit and passes the next ones: its charge is that unit's
+    /// drive until another sets. A circle at a fixed hazard under one unit's drive follows the closed form `Q(T) = (1 − g^T) w`. An
+    /// epoch that spells no word leaves every charge and every covector as they stood.
+    #[test]
+    fn a_circle_sets_at_a_unit_passes_the_next_and_holds_through_an_unspelled_epoch() {
+        let field = tiny();
+        let periods = [61usize, 59];
+        let off = BankOffsets::at(0, periods, W, A);
+        let unit = 1i32 << MATERIAL_BITS;
+        let mut glue = vec![0i32; off.end];
+        glue[off.gate_b..off.read].copy_from_slice(&bank_founding(periods, W, A)[off.gate_b..off.read]);
+        // two units' drives on the first ring alone: the unit at residues (1, 1) along the first coordinate, at (2, 2) along the second
+        let (ua, ub) = ([1usize, 1], [2usize, 2]);
+        glue[off.drive[0] + ua[0] * W] = unit;
+        glue[off.drive[0] + ub[0] * W + 1] = unit;
+        // the first circle's gate reads twenty bits up at the first unit and twenty down at the second, over a bias of zero
+        glue[off.gate_w] = 20 * unit;
+        glue[off.gate_w + 1] = -20 * unit;
+        glue[off.gate_b] = 0;
+        let ch = bank_charges(&field, &glue, &off, W, &[ua, ub, ub, UNSPELLED, ub, ua]).unwrap();
+        let one = 1i32 << FACE_BITS;
+        let charge = |e: usize, c: usize| ch.read[e * BANK_CIRCLES * W + c * W..][..W].to_vec();
+        assert_eq!(ch.spelled, vec![true, true, true, false, true, true]);
+        // set at the first unit, kept within a grain an epoch through the three that pass, set again at the last
+        for e in 0..5 {
+            let q = charge(e, 0);
+            assert!((q[0] - one).abs() <= 1 + e as i32 && q[1].abs() <= 1 + e as i32, "epoch {e}: {q:?}");
+        }
+        assert_eq!(charge(5, 0), vec![one, 0, 0, 0]);
+        assert_eq!(charge(3, 0), charge(2, 0), "an unspelled epoch leaves the charge");
+        // a fixed hazard under one unit's drive: Q(T) = (1 − g^T) w, the share kept T times over, within T grains
+        let same = bank_charges(&field, &glue, &off, W, &[ua; 6]).unwrap();
+        for c in 1..BANK_CIRCLES {
+            let g = same.keep[c] as i128;
+            let mut kept = 1i128 << GAMMA_BITS;
+            for e in 0..6 {
+                kept = release(kept * g, GAMMA_BITS);
+                let closed = release(((1i128 << GAMMA_BITS) - kept) * one as i128, GAMMA_BITS);
+                let q = same.read[e * BANK_CIRCLES * W + c * W] as i128;
+                assert!((q - closed).abs() <= e as i128 + 1, "circle {c}, epoch {e}: {q} against {closed}");
+            }
+        }
+        // a strand with an unspelled epoch between its last closed unit and its compared places, against the same strand without it
+        let mut seed = 11u64;
+        for v in glue[off.read..off.end].iter_mut() {
+            *v = signed(&mut seed, 1 << (MATERIAL_BITS - 2));
+        }
+        let targets = [0usize, 1, 2, 3, UNCOMPARED, UNCOMPARED, 4, 0];
+        let totals: Vec<Option<u128>> = (0..8).map(|t| (t > 0 && targets[t] != UNCOMPARED).then(|| (0..A).map(|x| her(t, x)).sum())).collect();
+        let with = strand_bank(&field, &glue, &off, W, &[0, 2, 4, 6], &[ua, ub, UNSPELLED], &targets, &her, &totals, A).unwrap();
+        let without = strand_bank(&field, &glue, &off, W, &[0, 2, 4], &[ua, ub], &targets, &her, &totals, A).unwrap();
+        assert!(with.faces[6].is_some() && with.g[..off.gate_w].iter().any(|&v| v != 0));
+        assert_eq!((&with.faces, &with.rows, &with.share, &with.g), (&without.faces, &without.rows, &without.share, &without.g));
+    }
+
+    /// An epoch's residues are its own word's on the store's rings, whether the store holds it or not, and an epoch with a class
+    /// outside the alphabet spells none.
+    #[test]
+    fn an_epochs_residues_are_its_own_words() {
+        let mut u = Units::new(64, 4).unwrap();
+        // the held unit "12" over the alphabet of five: the word 1·5 + 2
+        u.charge_cells(2, 7, 1, 0, 0);
+        u.founded[2] = 1;
+        let fu = super::super::unit_face::FaceUnits::of(&u);
+        let held = [fu.residues[0][fu.unit[0][0]], fu.residues[1][fu.unit[0][1]]];
+        // epochs "12", "344" (3·25 + 4·5 + 4 = 99, held by nothing), "05" (a class outside the alphabet) and an open "1"
+        let known = [1usize, 2, 3, 4, 4, 0, 5, 1];
+        let r = epoch_residues(&u, &known, &[0, 2, 5, 7], A);
+        assert_eq!(r, vec![held, [99 % 61, 99 % 59], UNSPELLED]);
+        assert_eq!(r[0], [7, 7]);
+        assert!(epoch_residues(&u, &known, &[0], A).is_empty() && epoch_residues(&u, &known, &[], A).is_empty());
+    }
+
+    /// A sum carried in 64 bits is the sum carried in 128: the strand's bank with every sum wide is the bank as it runs.
+    #[test]
+    fn the_narrow_sums_are_the_wide_sums() {
+        let field = tiny();
+        let t = toy();
+        let glue = live(&t);
+        let wide = strand_bank_carried(&field, &glue, &t.off, W, &t.anchors, &t.residues, &t.classes, &her, &t.totals, A, false).unwrap();
+        let b = t.run(&field, &glue);
+        assert_eq!((&b.faces, &b.rows, &b.share, &b.g), (&wide.faces, &wide.rows, &wide.share, &wide.g));
+        assert!(b.g.iter().any(|&v| v != 0));
+    }
+
+    /// Parts that do not fit each other are refused, typed, and a gate's read past its chart is refused by the chart.
+    #[test]
+    fn a_strand_whose_parts_do_not_fit_is_refused() {
+        let field = tiny();
+        let t = toy();
+        let mut glue = live(&t);
+        let short = &t.residues[1..];
+        assert!(strand_bank(&field, &glue, &t.off, W, &t.anchors, short, &t.classes, &her, &t.totals, A).is_err());
+        let mut far = t.residues.clone();
+        far[0] = [61, 0];
+        assert!(strand_bank(&field, &glue, &t.off, W, &t.anchors, &far, &t.classes, &her, &t.totals, A).is_err());
+        glue[t.off.gate_b] = i32::MAX;
+        assert!(strand_bank(&field, &glue, &t.off, W, &t.anchors, &t.residues, &t.classes, &her, &t.totals, A).is_err());
+    }
+}

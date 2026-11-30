@@ -668,6 +668,58 @@ impl<'c> Resident<'c> {
         Ok(((sites, rows), shares, faces))
     }
 
+    /// [the run-time thread's build of November 29 23:04 UTC] **The unit bank beside the card** (`Scale::unit_bank`): once her faces stand,
+    /// each strand region's places read whole (`masses`, `totals`), the engine's own `strand_bank` run there on the known stream's epochs.
+    /// Returns what [`Self::unit_join_host`] returns, each banked site's covector row (set over her own), its share at its letter and its
+    /// joined face; the bank's blocks' covector is added into the run's glue covector.
+    #[allow(clippy::type_complexity)]
+    pub(crate) fn unit_bank_host(&self, field: &Constitution, tr: &mut TowerRun<'c>, tb: &TowerBatch<'c>, masses: &[u64], totals: &[i128], classes: &[u32], unresolved: &[u8], staged: &[(u64, u64)]) -> Result<((Vec<u32>, Vec<i64>), Vec<(usize, (u128, u128))>, Vec<(usize, TowerFace)>)> {
+        use rayon::prelude::*;
+        let none = || ((Vec::new(), Vec::new()), Vec::new(), Vec::new());
+        let Some(s) = field.scale.as_deref() else { return Ok(none()) };
+        let (Some(off), Some(alpha), Some(u)) = (s.unit_bank_offsets(), s.unit_bank, s.units.as_ref()) else { return Ok(none()) };
+        if tb.unit_face.is_empty() {
+            return Ok(none());
+        }
+        let d1 = s.coarse.declaration.width;
+        let a = field.declaration.alphabet;
+        let banks: Vec<(usize, usize, holonics_engine::field::unit_bank::StrandBank)> = tb
+            .unit_face
+            .par_iter()
+            .map(|(_, anchors, known, first)| -> Result<(usize, usize, holonics_engine::field::unit_bank::StrandBank)> {
+                let n = known.len();
+                let open = |i: usize| first + n + i;
+                let compared = |i: usize| i > 0 && unresolved[open(i)] != 0;
+                let targets: Vec<usize> = (0..n).map(|i| if compared(i) && staged[open(i)].0 != 0 { classes[open(i)] as usize } else { holonics_engine::field::UNCOMPARED }).collect();
+                let tots: Vec<Option<u128>> = (0..n).map(|i| compared(i).then(|| totals[open(i)] as u128)).collect();
+                let her = |i: usize, x: usize| u128::from(masses[open(i) * a + x]);
+                let residues = holonics_engine::field::unit_bank::epoch_residues(u, known, anchors, a);
+                Ok((*first, n, holonics_engine::field::unit_bank::strand_bank(field, &s.glue, &off, d1, anchors, &residues, &targets, &her, &tots, alpha)?))
+            })
+            .collect::<Result<_>>()?;
+        let (mut sites, mut rows, mut shares, mut faces) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+        for (first, n, b) in &banks {
+            for i in 0..*n {
+                if let (Some(row), Some(p)) = (b.rows[i].as_ref(), b.share[i]) {
+                    sites.push((first + n + i) as u32);
+                    rows.extend_from_slice(row);
+                    shares.push((first + n + i, p));
+                }
+                if let Some(f) = b.faces[i].as_ref() {
+                    faces.push((first + n + i, f.clone()));
+                }
+            }
+        }
+        if let Some(g) = tr.face_g.as_mut() {
+            for (_, _, b) in &banks {
+                for (k, &v) in b.g.iter().enumerate() {
+                    g[off.drive[0] + k] += v;
+                }
+            }
+        }
+        Ok(((sites, rows), shares, faces))
+    }
+
     pub(crate) fn tower_back(&self, field: &Constitution, words: &mut Words, tr: &mut TowerRun<'c>, tb: &TowerBatch<'c>, back: &Back<'c>, cb: &Back<'c>) -> Result<()> {
         let s = field.scale.as_deref().ok_or(TowerError::Refused("a level's reverse of a field without a level"))?;
         let d0 = field.declaration.width;

@@ -399,7 +399,7 @@ impl Constitution {
             debug_assert_eq!((len0, gfrom.len()), (bb0 + h * dw, total1));
             debug_assert_eq!(ng, from.len());
             from.extend(gfrom);
-            out.scale = Some(Box::new(Scale { units: sc.units.clone(), face: sc.face, join: sc.join, face_through: sc.face_through, rowless: sc.rowless, face_count: sc.face_count, face_bank: sc.face_bank, harmonics: h, split: sc.split, coarse: sc.coarse.clone(), glue, receipt: sc.receipt, inside: sc.inside, strand: sc.strand, bank: sc.bank.clone(), lane: sc.lane }));
+            out.scale = Some(Box::new(Scale { units: sc.units.clone(), face: sc.face, join: sc.join, face_through: sc.face_through, rowless: sc.rowless, face_count: sc.face_count, face_bank: sc.face_bank, unit_bank: sc.unit_bank, harmonics: h, split: sc.split, coarse: sc.coarse.clone(), glue, receipt: sc.receipt, inside: sc.inside, strand: sc.strand, bank: sc.bank.clone(), lane: sc.lane }));
         }
         Ok((out, from))
     }
@@ -1044,6 +1044,33 @@ impl Constitution {
         out.scale = Some(Box::new(sc));
         let at = total - s.glue.len() + pos;
         let from: Vec<Option<usize>> = (0..out.material_len()).map(|i| if i < at { Some(i) } else if i < at + k { None } else { Some(i - k) }).collect();
+        Ok((out, from))
+    }
+
+    /// [definition; the run-time thread's build of November 29 23:04 UTC] **The field whose unit bank joins her face**
+    /// ([`crate::field::Scale::unit_bank`]): the bank's blocks laid last in the glue as [`crate::field::unit_bank::bank_founding`] founds
+    /// them (the drive rows drawn, the gates' weights at zero, their biases an octave apart, the readout at zero), so every face is hers bit
+    /// for bit and the readout's covector is live. Every other entry is kept. Also the map over the whole material from each new entry to
+    /// the old one it copies. Refused on a level with no face, one that joins (this build reads her face through one join at a time), or
+    /// one that holds a bank.
+    pub fn with_unit_bank(&self) -> Result<(Self, Vec<Option<usize>>)> {
+        let Some(s) = self.scale.as_deref() else { return refuse("a unit bank on a field with no level") };
+        let Some(p) = s.face else { return refuse("a unit bank on a level with no face") };
+        if s.join || s.unit_bank.is_some() {
+            return refuse("a unit bank on a level that joins her face, or one that holds a bank already");
+        }
+        let total = self.material_len();
+        let mut out = self.clone();
+        let mut sc = s.clone();
+        let a = self.declaration.alphabet;
+        sc.unit_bank = Some(a);
+        sc.glue.extend(crate::field::unit_bank::bank_founding(p, sc.coarse.declaration.width, a));
+        if sc.glue.len() != s.glue.len() + sc.unit_bank_len() {
+            return refuse("a unit bank whose founding is not its blocks' length");
+        }
+        out.scale = Some(Box::new(sc));
+        let mut from: Vec<Option<usize>> = (0..total).map(Some).collect();
+        from.resize(out.material_len(), None);
         Ok((out, from))
     }
 
@@ -2082,6 +2109,34 @@ impl Learner {
                 spread.insert(at, 0);
                 if spread.len() != field.families_all().len() {
                     return refuse("a lattice whose families do not meet the counting level's");
+                }
+                Some(Lattice { spread, rest: mapped(&l.rest) })
+            }
+            None => None,
+        };
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
+    }
+
+    /// [definition; the run-time thread's build of November 29 23:04 UTC] **The learner whose unit bank joins her face**
+    /// ([`Constitution::with_unit_bank`]), every other line of the state kept as [`Learner::with_count`] keeps them, the bank's families read
+    /// whole until a save reads their spreads. Refused while a step is held.
+    pub fn with_unit_bank(&self) -> Result<Self> {
+        if self.held.is_some() {
+            return refuse("a learner founds its unit bank after its held step is read");
+        }
+        let (field, from_map) = self.field.with_unit_bank()?;
+        let mapped = |v: &[i32]| -> Vec<i32> { from_map.iter().map(|o| o.map_or(0, |i| v[i])).collect() };
+        let first = from_map.iter().map(|o| o.map_or(0, |i| self.first[i])).collect();
+        let second = from_map.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();
+        let own_rates = self.own_rates.as_ref().map(|own| from_map.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect());
+        let remainder = self.remainder.as_ref().map(|r| from_map.iter().map(|o| o.map_or(0, |i| r[i])).collect());
+        let carried = self.carried.as_ref().map(|(a, b)| (mapped(a), mapped(b)));
+        let lattice = match &self.lattice {
+            Some(l) => {
+                let mut spread = l.spread.clone();
+                spread.resize(field.families_all().len(), 0);
+                if spread.len() != field.families_all().len() || l.spread.len() != self.field.families_all().len() {
+                    return refuse("a lattice whose families do not meet the banked level's");
                 }
                 Some(Lattice { spread, rest: mapped(&l.rest) })
             }

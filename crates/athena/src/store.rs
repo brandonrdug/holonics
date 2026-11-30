@@ -1618,16 +1618,19 @@ pub fn set_sentences(args: &[String]) -> Result<()> {
 /// kind, a row `terrain:KIND:hN`, the known text (`\n` for a line feed) ending in the held expression and ` = `, and its answer. A
 /// ruler's input; the records are generated, so nothing in it derives from private text.
 pub fn write_sentence_panel(args: &[String]) -> Result<()> {
-    if args.len() != 2 {
-        return Err("write-sentence-panel OUT".into());
+    // [the lead, November 29] An optional count of rows a kind (16 by default, the panel her writes are scored on); a larger count is a
+    // ruler's rows, its first 16 a kind the panel's own.
+    if args.len() != 2 && args.len() != 3 {
+        return Err("write-sentence-panel OUT [ROWS_A_KIND]".into());
     }
     let out = Path::new(&args[1]);
     if out.exists() {
         return Err(format!("{} exists", out.display()).into());
     }
+    let count: u64 = args.get(2).map_or(Ok(16), |a| a.parse())?;
     let mut text = String::new();
     for (k, name) in crate::sentences::KINDS.iter().enumerate() {
-        for n in 0..16u64 {
+        for n in 0..count {
             let mut known = String::new();
             for c in 0..3u64 {
                 let (e, a) = crate::sentences::record(k, crate::world::mix(n * 3 + c) ^ 0x7061_6e65_6c);
@@ -1681,6 +1684,34 @@ pub fn found_count(args: &[String]) -> Result<()> {
     std::fs::write(out, &written)?;
     let s = founded.field.scale.as_deref().ok_or("a counting state with no level")?;
     println!("FOUND_COUNT count_at={:?} glue={} entries={} lattice={} eta={}", s.count_at(), s.glue.len(), founded.field.material_len(), founded.lattice.is_some(), eta.iter().map(|&e| if e == COUNT_OFF { "off".to_string() } else { e.to_string() }).collect::<Vec<_>>().join(","));
+    Ok(())
+}
+
+/// [definition; the run-time thread's build of November 29 23:04 UTC] `found-unit-bank STATE STATE_SHA OUT`: **the state whose unit bank
+/// joins her face** ([`holonics_engine::field::Learner::with_unit_bank`]): the bank's blocks laid last in the level's glue as founded
+/// (the drive rows drawn, the gates' weights at zero and their biases an octave apart, the readout at zero), so every face is hers bit
+/// for bit. Every other line of the state is kept. Written and read back.
+pub fn found_unit_bank(args: &[String]) -> Result<()> {
+    if args.len() != 4 {
+        return Err("found-unit-bank STATE STATE_SHA OUT".into());
+    }
+    let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
+    let end = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
+    if end.to_text().as_bytes() != text.as_slice() {
+        return Err("a state that does not read and write back byte for byte".into());
+    }
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err("a founded state's path that exists".into());
+    }
+    let founded = end.with_unit_bank().map_err(|e| e.to_string())?;
+    let written = founded.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    std::fs::write(out, &written)?;
+    let s = founded.field.scale.as_deref().ok_or("a banked state with no level")?;
+    println!("FOUND_UNIT_BANK offsets={:?} glue={} bank={} entries={} lattice={}", s.unit_bank_offsets(), s.glue.len(), s.unit_bank_len(), founded.field.material_len(), founded.lattice.is_some());
     Ok(())
 }
 
@@ -1844,6 +1875,27 @@ pub fn read_face(args: &[String]) -> Result<()> {
         }
     }
     std::fs::write(out.join("face.tsv"), text)?;
+    // [measurement; the lead, November 29, the run-time thread's premise of 23:04 UTC] Each held unit's own rows on the face's two rings,
+    // `w(u) = W₀[w_u mod p₀] + W₁[w_u mod p₁]` on the material's grain (`units.tsv`: the held index as `face.tsv` names it, the unit's
+    // length, its two residues, then the level's width of entries), so a ruler reads what a drive of a unit's own rows would carry to a
+    // later place. A reading: the state is read, never written.
+    if let Some(s) = field.scale.as_deref() {
+        if let (Some(u), Some(off)) = (s.units.as_ref(), s.face_offsets()) {
+            let d1 = s.coarse.declaration.width;
+            let fu = holonics_engine::field::unit_face::FaceUnits::of(u);
+            let (listed, _) = u.held_units();
+            let mut t = String::new();
+            for (n, (&(k, _), slot)) in listed.iter().zip(&fu.unit).enumerate() {
+                let r = [fu.residues[0][slot[0]], fu.residues[1][slot[1]]];
+                let row: Vec<String> = (0..d1).map(|c| (s.glue[off.w[0] + r[0] * d1 + c] as i64 + s.glue[off.w[1] + r[1] * d1 + c] as i64).to_string()).collect();
+                t.push_str(&format!("{n}\t{k}\t{}\t{}\t{}\n", r[0], r[1], row.join("\t")));
+            }
+            // the escape's lane `w_esc`, the row a drive of a unit no cell holds would read
+            let esc: Vec<String> = s.glue[off.we..off.we + d1].iter().map(|v| v.to_string()).collect();
+            t.push_str(&format!("esc\t0\t0\t0\t{}\n", esc.join("\t")));
+            std::fs::write(out.join("units.tsv"), t)?;
+        }
+    }
     // in millionths of a bit an epoch
     let bits = |(s, n): (i128, usize)| micro_signed(s, n);
     println!("READ_FACE rows={} epochs={} micro_bits={} held={} held_micro_bits={} escaped={} escaped_micro_bits={} ms={}", rows.len(), all.1, bits(all), held.1, bits(held), esc.1, bits(esc), started.elapsed().as_millis());
@@ -1862,6 +1914,21 @@ pub fn read_face(args: &[String]) -> Result<()> {
         }
         std::fs::write(out.join("face_shuffled.tsv"), text)?;
         println!("READ_FACE_SHUFFLED epochs={} micro_bits={} held={} held_micro_bits={} ms={}", all.1, bits(all), held.1, bits(held), started.elapsed().as_millis());
+    }
+    // [measurement; the lead, November 29] Where the level holds a unit bank, each closed epoch's span and its circles' kept shares
+    // (`bank.tsv`: row, epoch, start, end, spelled 0 or 1, then the shares on 2^(-30)), for tools/bank_gate_roles.py.
+    if field.scale.as_deref().is_some_and(|s| s.unit_bank.is_some()) {
+        let gates: Vec<Option<(Vec<usize>, Vec<bool>, Vec<i64>)>> = rows.par_iter().map(|c| field.strand_bank_gates(c, true).map_err(|e| e.to_string())).collect::<std::result::Result<_, _>>()?;
+        let c = holonics_engine::field::unit_bank::BANK_CIRCLES;
+        let mut text = String::new();
+        for (r, g) in gates.iter().enumerate() {
+            let Some((anchors, spelled, keep)) = g else { continue };
+            for (e, sp) in spelled.iter().enumerate() {
+                let shares: Vec<String> = keep[e * c..(e + 1) * c].iter().map(i64::to_string).collect();
+                text.push_str(&format!("{r}\t{e}\t{}\t{}\t{}\t{}\n", anchors[e], anchors[e + 1], u8::from(*sp), shares.join("\t")));
+            }
+        }
+        std::fs::write(out.join("bank.tsv"), text)?;
     }
     // [the review's step 3] Her own code and, where the level joins her face, the joined code at every compared place (`join.tsv`: row,
     // place, her code, the joined code or `-`), over every place and over the places the join reaches.
