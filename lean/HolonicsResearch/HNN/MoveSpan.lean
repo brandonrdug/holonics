@@ -63,6 +63,20 @@ its records are made of, and on nothing else.
     transport was founded at zero, as itself where it was founded at the identity. No deposit from the shown symbols changes
     which. (With the unit bank out, her copy writes a held letter's capital in 38 of 108 items and the letter in 20; the term
     that carries a heard site's own row to the lift is the identity on every row: the same record's §13.)
+13. **The heard rows in the lift** (`heard_by_symbol`, `heard_whole_is_the_row`, `heard_score`, `own_row_highest`, `heard_returns`,
+    `heard_shares_returns`, `heard_at_zero_gate`; 11:17 UTC): at an open place the lift takes `g • Σ_u π_u • E_u`, the rows of the
+    symbols a head's row of shares stands on, by a gate the place reads from its own state.
+    - The sum a source is the sum a symbol of the shares that stand on it, so a realization carries one figure a symbol.
+    - A share of one on one source hears that source's row itself, whatever the symbol and whether or not any record showed it.
+    - A tied face reads the term at `g * Σ_u π_u ⟨E_a, E_u⟩`, and a row pairs with itself at least as much as any row no longer
+      than it does, so the term at a whole share writes the heard symbol against every symbol whose row is no longer.
+    - The term is a product, and its returns are its two partial pairings with their remainder: the gate's is the covector's
+      pairing with the heard row, the heard row's is the covector by the gate, a share's is the covector's pairing with its
+      symbol's row, and a row's is the covector by its share.
+    - Founded at a gate of zero the term adds nothing, a step of the shares or of the rows alone moves nothing, and the gate's
+      step moves the pairing by the covector's pairing with the heard row. The term opens through its gate.
+    (Set by hand at the control's state on the head and tick that hold the source, the term takes an unseen letter from 0.36 of
+    her face to 0.74 at 16 bits on its own row; the same head's value through its own chart reaches 0.45: the same record's §14.)
 
 The count beside item 4, not proved here: rings of periods `p₁ … p_k`, one row a residue, hold `∏ pᵢ` symbols on `Σ pᵢ` rows whose
 words span `Σ pᵢ − (k − 1)` dimensions (each word takes one row of every ring, so the rings' sums agree).
@@ -206,5 +220,62 @@ theorem ring_at_one_row_not_told {ι : Type*} [DecidableEq ι] {A : ι → Type*
     simpa using h2.symm
 
 end Readout
+
+section Heard
+
+open InnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- The rows a head hears, weighed a source, are the same rows weighed a symbol by the shares that stand on it. -/
+theorem heard_by_symbol {J U : Type*} [Fintype J] [Fintype U] [DecidableEq U] (c : J → U) (p : J → ℝ) (row : U → E) :
+    ∑ j, p j • row (c j) = ∑ u, (∑ j ∈ Finset.univ.filter (fun j => c j = u), p j) • row u := by
+  simp_rw [Finset.sum_smul]
+  rw [← Finset.sum_fiberwise (s := Finset.univ) (g := c) (f := fun j => p j • row (c j))]
+  refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun j hj => ?_
+  rw [(Finset.mem_filter.mp hj).2]
+
+/-- A share of one on one symbol hears that symbol's row itself. -/
+theorem heard_whole_is_the_row {U : Type*} [Fintype U] [DecidableEq U] (row : U → E) (s : U) :
+    ∑ u, (if u = s then (1 : ℝ) else 0) • row u = row s := by
+  simp [ite_smul]
+
+/-- A tied face reads the heard rows' term at the gate times the shares' sum of the rows' pairings. -/
+theorem heard_score {U : Type*} [Fintype U] (row : U → E) (π : U → ℝ) (g : ℝ) (a : E) :
+    ⟪a, g • ∑ u, π u • row u⟫_ℝ = g * ∑ u, π u * ⟪a, row u⟫_ℝ := by
+  rw [inner_smul_right, inner_sum]
+  simp_rw [inner_smul_right]
+
+/-- A row pairs with itself at least as much as any row no longer than it does. -/
+theorem own_row_highest (a u : E) (h : ‖a‖ ≤ ‖u‖) : ⟪a, u⟫_ℝ ≤ ⟪u, u⟫_ℝ :=
+  calc ⟪a, u⟫_ℝ ≤ ‖a‖ * ‖u‖ := real_inner_le_norm a u
+    _ ≤ ‖u‖ * ‖u‖ := mul_le_mul_of_nonneg_right h (norm_nonneg u)
+    _ = ⟪u, u⟫_ℝ := (real_inner_self_eq_norm_mul_norm u).symm
+
+/-- The term `g • v` under a covector `dy`: a step of the gate moves the pairing by `⟨dy, v⟩`, a step of the heard row by
+`⟨g • dy, δv⟩`, and the two steps together leave the remainder `δg ⟨dy, δv⟩`. -/
+theorem heard_returns (dy v δv : E) (g δg : ℝ) :
+    ⟪dy, (g + δg) • (v + δv)⟫_ℝ - ⟪dy, g • v⟫_ℝ = δg * ⟪dy, v⟫_ℝ + ⟪g • dy, δv⟫_ℝ + δg * ⟪dy, δv⟫_ℝ := by
+  simp only [inner_smul_right, inner_smul_left, inner_add_right, RCLike.conj_to_real]
+  ring
+
+/-- The heard row `Σ_u π_u • E_u` under a covector `dv`: a share's step moves the pairing by `⟨dv, E_u⟩`, a row's step by
+`⟨π_u • dv, δE_u⟩`, and the two together leave the remainder `δπ_u ⟨dv, δE_u⟩`. -/
+theorem heard_shares_returns {U : Type*} [Fintype U] (row δrow : U → E) (π δπ : U → ℝ) (dv : E) :
+    ⟪dv, ∑ u, (π u + δπ u) • (row u + δrow u)⟫_ℝ - ⟪dv, ∑ u, π u • row u⟫_ℝ
+      = ∑ u, δπ u * ⟪dv, row u⟫_ℝ + ∑ u, ⟪π u • dv, δrow u⟫_ℝ + ∑ u, δπ u * ⟪dv, δrow u⟫_ℝ := by
+  simp only [inner_sum, inner_smul_right, inner_smul_left, inner_add_right, RCLike.conj_to_real]
+  rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  ring
+
+/-- Founded at a gate of zero, a step of the heard row alone moves nothing and the gate's step moves the pairing by the covector's
+pairing with the heard row (and by the remainder with the row's own step). -/
+theorem heard_at_zero_gate (dy v δv : E) (δg : ℝ) :
+    ⟪dy, ((0 : ℝ) + δg) • (v + δv)⟫_ℝ - ⟪dy, (0 : ℝ) • v⟫_ℝ = δg * ⟪dy, v⟫_ℝ + δg * ⟪dy, δv⟫_ℝ := by
+  rw [heard_returns]
+  simp
+
+end Heard
 
 end Holonics.HNN.MoveSpan

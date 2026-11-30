@@ -2233,6 +2233,10 @@ impl Constitution {
     /// [definition; the run-time thread and the lead, November 30] **The heard rows of a strand's open places** at one tick's cell and
     /// head `head` (`[n][D]`): open place `t`'s row's sources' encodings at their shares ([`Constitution::heard_row`]), zero at the first
     /// place, whose row met no source.
+    /// Which tick and head a state founds them at is read on this pass, never on a plain region with one place open: at the control's
+    /// state of November 30 head 0 holds a copy's source from the second tick on (0.66 to 0.73 of its row on held letters, 0.91 to 0.96
+    /// on shown capitals) and a reversal's only at the last (0.99 on shown digits), where the plain region read 0.29 at the second tick
+    /// and 0.14 at the last (`read-reach`'s setting `heard:TICK:HEAD`; the record of that day, §14).
     pub(crate) fn heard_rows(&self, cell: &TickCell, classes: &[usize], head: usize) -> Result<Vec<i64>> {
         let n = classes.len();
         let mut out = Vec::with_capacity(n * self.declaration.width);
