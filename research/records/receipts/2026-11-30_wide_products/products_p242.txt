@@ -1,0 +1,29 @@
+GUESS_P4's arm WP and control WW (GUESS_P4.txt), run by the lead on p242 under the card's lock (14:57 to 15:14 UTC, e5tf): each 400
+sections from WC/STATE.1000 (the wide world's section 2,000; median 1,155 and 1,127 ms a section), the cross panel and the terrain
+panels at 200 and 400. WP: every arithmetic region holds the wide products' records (set-terrain-count … 8 OUT drawn products).
+
+Products whole of 24 by the first operand's width (the cross panel, none, one and three before):
+          w1   w2   w3   w4 (held)   w5
+  WW200   7    12   3    5           6
+  WW400   15   13   4    4           5
+  WP200   8    14   4    3           6
+  WP400   7    19   4    6           6
+The products by 2 to 9 (product_places.py; product_carry.py for the inner places written at the reference):
+  WW400  w2: whole 10 of 21, places 0.83, inner 11 of 21   w3: whole 1, places 0.52, inner 4 of 42   w5: whole 0, places 0.34, inner 10 of 68
+  WP400  w2: whole 16 of 21, places 0.89, inner 18 of 21   w3: whole 1, places 0.61, inner 10 of 42  w5: whole 0, places 0.33, inner 9 of 72
+The terrain panel (whole of 96; products of 16): WW400 89, 88, 87, 89 (products 11, 9, 12, 11) with none, one, three and seven before;
+WP400 63, 74, 71, 63 (products 10, 13, 13, 9), its closes 8, 9, 6, 5 of 16 (WW 16, 16, 15, 16).
+
+SCORE of GUESS_P4, 2026-11-30 15:15 UTC, by the lead (read from the clock):
+(a) MISSED. WP's single-digit products 7 of 24 at 400 (8 at 200); WW's 15 (7 at 200). The eight single-digit items read on three panels
+    swing by half their count from save to save in both runs, so this count reads no table.
+(b) MISSED. WP's five-digit products by 2 to 9 at a share of 0.33 of their places (WW 0.34).
+(c) MISSED. WP's three-digit products whole 4 of 24 (WW 4).
+(d) HELD. The terrain panel's other kinds, none and one before: WP 53 and 61 against WW 78 and 79.
+What it reads. Five times the products for 400 sections took the two-digit products from 10 to 16 of their 21 items by 2 to 9 and their
+one inner place from 11 to 18 of 21, and left the three- and five-digit products and their inner places where they stood (10 of 42 and
+9 of 72 inner places, near the tenth a digit drawn at random holds). A two-digit product by one is one of 900 expressions, which the
+arm's records meet many times over; a three-digit one is one of 9,000 and a five-digit one of 900,000. So what more records buy is the
+products that repeat, and the inner place of a wider product, which is a product's units at one place joined to the tens of the product
+at the place below, is not composed from them. Every other kind of the terrain fell in the same 400 sections (the closes from 16 to 5
+to 9 of 16). The guess's premise, that the interior waits on the single-digit table, missed twice now (GUESS_P3 and here).
