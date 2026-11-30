@@ -4366,8 +4366,19 @@ pub fn found_circle_bank(args: &[String]) -> Result<()> {
     // reads from it. Why: founded free, the per-sample deposit moved the bank's periods (41..307 to 29..80) and spent its memory (two turns
     // to 8..36 samples) within 1,000 sections (`agent-inferred` from that read and the symbol word's gene clause).
     let held = args.get(10).map(String::as_str) == Some("held");
-    if args.len() != 10 && !(args.len() == 11 && held) {
-        return Err("found-circle-bank STATE STATE_SHA MEAN MEAN_SHA KEYS KEYS_SHA LO HI OUT [held]".into());
+    // [the lead, November 30, GUESS_B2's miss read by the orchestration record's pins (§5): the held bank is a warp with no stress on the
+    // face, its columns of W founded at zero] With `readout=BITS` after `held`, the bank's own contacts (their drives a, b and biases and
+    // their columns of W) step at 2^(−BITS), every other entry at the rate it had: the arm's one change is how fast the face takes up the
+    // bank. A rate is a learner's state and changes as an arm (CLAUDE.md, a line's lap).
+    let readout: Option<u32> = match args.get(11).and_then(|w| w.strip_prefix("readout=")) {
+        Some(b) => Some(b.parse()?),
+        None => None,
+    };
+    if !(args.len() == 10 || (args.len() == 11 && held) || (args.len() == 12 && held && readout.is_some())) {
+        return Err("found-circle-bank STATE STATE_SHA MEAN MEAN_SHA KEYS KEYS_SHA LO HI OUT [held [readout=BITS]]".into());
+    }
+    if readout.is_some_and(|b| b == 0 || b >= 32) {
+        return Err("a readout rate under one bit or past thirty-one".into());
     }
     let read = |path: &str, sha: &str| -> Result<Learner> {
         let text = pinned_read(path, sha, STATE_BUDGET)?;
@@ -4432,6 +4443,19 @@ pub fn found_circle_bank(args: &[String]) -> Result<()> {
                 for k in (prow + c * dw..prow + (c + 1) * dw).chain(prow + (c1 + c) * dw..prow + (c1 + c + 1) * dw).chain([pbias + c, pbias + c1 + c]) {
                     rates[k] = holonics_engine::field::HELD_RATE;
                     held_entries += 1;
+                }
+            }
+        }
+        if let Some(bits) = readout {
+            let d = founded.field.declaration;
+            let (f, half) = (d.contacts, d.contacts / 2);
+            let first = d.carry_first();
+            let (a, a_bias, b, b_bias, w) = founded.field.contact_charts_at();
+            for c in c0..c1 {
+                for e in [first + c, half + first + c] {
+                    for k in (a + e * dw..a + (e + 1) * dw).chain(b + e * dw..b + (e + 1) * dw).chain([a_bias + e, b_bias + e]).chain((0..dw).map(|r| w + r * f + e)) {
+                        rates[k] = bits;
+                    }
                 }
             }
         }

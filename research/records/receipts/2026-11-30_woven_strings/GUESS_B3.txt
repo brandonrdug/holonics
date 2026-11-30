@@ -1,0 +1,20 @@
+GUESS_B3, fixed 2026-11-30 23:02:33 UTC (date -u), before any section trains with it. The lead, on GUESS_B2's miss read by the orchestration record's pins
+(PR #1312, §5): the held bank is a warp held under tension, and the face takes no stress from it while the bank's columns of W stand
+at zero and step at the line's rate, 2^(-12). Its circles stood through 1,000 and 2,000 sections and carried no period into a free
+write.
+
+The build (e5ts): found-circle-bank … 41 320 OUT held readout=9: the held bank of GUESS_B2, its own contacts (their drives a, b and
+biases and their columns of W) stepping at 2^(-9), eight times the line's rate, every other entry at the rate it had. One change against
+GUESS_B2's WH: how fast the face takes up the bank. A rate is a learner's state and changes as an arm. Nine bits is the unit bank's gate
+rate of November 30, whose chart walks under 0.07 bits over 256 sections.
+
+The arm WR: 1,000 sections of the wave line from it, the same sections as WH and WC, written at its mean, read as B2 was.
+- B3a (0.30): WR holds voice 32's period, strength 0.40 or more at a lag within a tenth of 185, where WH (0.21 at 207) and WC do not.
+- B3b (0.15): the same on voice 96 (lag within a tenth of 71).
+- B3c (0.55): WR writes voices 0, 32 and 96 whole, its steps of three levels or more within 1.5 times WC's.
+- B3d (0.50): the bank's columns of W carry more power at WR's mean than at WH's, by four times or more (read from the two states).
+- B3e (0.40): the line's own sections cost no more under WR: its median section code within a hundredth of a nat of WH's over the same
+  sections (STORE_SECTION's passage code, read from the logs).
+
+The rule: the line takes the readout's rate where B3a or B3b holds with B3c and B3e. A miss of all three with B3d held says the face takes
+up the bank and still carries no period: the bank then holds the stress, and the write is next read on the ensemble, not on one play.

@@ -164,6 +164,13 @@ impl Constitution {
         self.layout.carry
     }
 
+    /// [the lead, November 30] Where the contacts' drives and readout stand: `a`, `a`'s biases, `b`, `b`'s biases and `W` (`W[r · f + e]`),
+    /// for a founding's rates.
+    pub fn contact_charts_at(&self) -> (usize, usize, usize, usize, usize) {
+        let l = &self.layout;
+        (l.a, l.a_bias, l.b, l.b_bias, l.w)
+    }
+
     /// [the lead, November 30] Where a pumped field's pump rows and biases stand (`None` where the circles are not pumped).
     pub fn pump_at(&self) -> Option<(usize, usize)> {
         self.declaration.pump.then_some((self.layout.pump, self.layout.pump_bias))
