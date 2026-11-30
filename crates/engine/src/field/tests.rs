@@ -4551,7 +4551,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     let text = learner.to_text();
     assert_eq!(text, format!("{plain}{}\n", pass.to_line()), "the pass line follows every other line");
     // [the lead, November 21] A terrain's line follows the pass line only where set, reads back as itself, and its share is its tension's.
-    let held = StorePass { terrain: Some(PassTerrain { records: 4, met: 99, tension_world: 3_000_000, tension_passage: 1_000_000, suffix: false, strand: false, sentences: false, plain: false, worlds: None }), ..pass.clone() };
+    let held = StorePass { terrain: Some(PassTerrain { records: 4, met: 99, tension_world: 3_000_000, tension_passage: 1_000_000, suffix: false, strand: false, sentences: false, plain: false, worlds: None, drawn: false }), ..pass.clone() };
     learner.pass = Some(held.clone());
     let with_terrain = learner.to_text();
     assert_eq!(with_terrain, format!("{plain}{}\nterrain 4 99 3000000 1000000\n", pass.to_line()));
@@ -4584,6 +4584,25 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     assert_eq!(PassTerrain::from_line(&sentences.to_line()).unwrap(), sentences);
     assert_eq!(PassTerrain::from_line("terrain 4 99 1 2 sentences").unwrap().sentences, true);
     assert!(PassTerrain::from_line("terrain 4 99 1 2 sentences strand").is_err());
+    // [the run-time thread, November 30] A drawn count writes `drawn` last and reads back as itself, beside the worlds' word or without
+    // it; its bound is a power of two, two or more. Undrawn, a region holds `records` and its kind turns a region.
+    let drawn = PassTerrain { records: 8, drawn: true, ..two.clone() };
+    assert_eq!(drawn.to_line(), "terrain 8 99 3000000 1000000 strand sentences worlds 1000000 7 drawn");
+    assert_eq!(PassTerrain::from_line(&drawn.to_line()).unwrap(), drawn);
+    assert_eq!(PassTerrain::from_line("terrain 8 99 1 2 strand drawn").unwrap(), PassTerrain { records: 8, tension_world: 1, tension_passage: 2, drawn: true, ..strand.clone() });
+    assert!(PassTerrain::from_line("terrain 6 99 1 2 strand drawn").is_err() && PassTerrain::from_line("terrain 1 99 1 2 strand drawn").is_err());
+    assert!(PassTerrain::from_line("terrain 8 99 1 2 drawn strand").is_err());
+    assert_eq!((0..40).map(|m| (strand.region_records(7, m), strand.region_kind(7, m, 6))).collect::<Vec<_>>(), (0..40).map(|m| (4, (m / 4) % 6)).collect::<Vec<_>>());
+    // The draw is a stretch's context draw at least one over three octaves: every count from 1 to 7, each octave a third of the regions
+    // (of 12,000 keys, 4,000 an octave within 200), the counts of an octave alike, and every kind met.
+    let counts: Vec<u64> = (0..12_000).map(|m| drawn.region_records(0x5eed, m)).collect();
+    let met = |n: u64| counts.iter().filter(|&&c| c == n).count();
+    assert!(counts.iter().all(|&c| (1..8).contains(&c)));
+    assert!([met(1), met(2) + met(3), met(4) + met(5) + met(6) + met(7)].iter().all(|&o| o.abs_diff(4_000) < 200), "{:?}", (1..8).map(met).collect::<Vec<_>>());
+    assert!(met(2).abs_diff(met(3)) < 200 && (4..8).all(|n| met(n).abs_diff(1_000) < 150));
+    assert_ne!(counts[..64], (0..64).map(|m| drawn.region_records(0x5eee, m)).collect::<Vec<_>>()[..], "another seed draws other counts");
+    let kinds: Vec<u64> = (0..6_000).map(|m| drawn.region_kind(0x5eed, m, 6)).collect();
+    assert!((0..6).all(|k| kinds.iter().filter(|&&x| x == k).count().abs_diff(1_000) < 150));
     learner.pass = Some(pass.clone());
     let back = Learner::from_text(&text).unwrap();
     assert_eq!((back.pass.as_ref(), back.to_text()), (Some(&pass), text.clone()));

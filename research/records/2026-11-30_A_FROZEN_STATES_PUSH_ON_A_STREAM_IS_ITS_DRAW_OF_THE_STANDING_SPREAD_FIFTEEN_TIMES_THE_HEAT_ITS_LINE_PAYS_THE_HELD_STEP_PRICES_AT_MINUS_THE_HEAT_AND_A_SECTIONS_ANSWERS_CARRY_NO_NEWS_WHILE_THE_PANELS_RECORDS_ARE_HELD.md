@@ -121,8 +121,9 @@ state holds (`WORLD_STEP`); the read's power against the state's second moment a
 the split's planted law (`WORLD_PARTS`). `tools/world_covectors.py` prints a cost's fall, push, spread, drift, heat and the
 scatter's read of the spread, with planted controls (`tools/test_world_covectors.py`, 15).
 
-It has opened no state. Projected from the first build (four calls a section, 50 s for 32 sections): seven calls, under 2.5
-minutes a state, about 0.7 GB on the host.
+Projected from the first build (four calls a section, 50 s for 32 sections): seven calls, under 2.5 minutes a state, about 0.7 GB
+on the host. The lead's card read AB9w STATE.400 with it at 04:49 UTC: 32 sections in 61.4 s (§6, and the receipts' `tables.txt`
+§8).
 
 ## 6. The guesses
 
@@ -145,11 +146,33 @@ more of the present world buys nothing, since the answers it writes carry no new
 writes eleven of sixteen, the writer's reading is repaired before an arm is judged by a panel. And an arm's push at a frozen state
 is read as its draw of the spread: a stream's fall is read from the step the state holds.
 
+**The scores** (the second build's read of AB9w STATE.400; `GUESS_heat.txt`, `tables.txt` §8). Held as guessed: seen answers whole
+at 0.96 to 1.00 a kind; held products at 0.480 (a table); held copies and reversals at 0.999 beside the seen 0.999; the
+arithmetic world's held step at −1.25 ± 0.99 bits a section; the two reads of its spread agreeing (99.6 ± 6.8 and 79.9 ± 40); the
+read's power 0.923 of the state's second moment; the expressions' halves 0.931 ± 0.024; 61.4 s. Missed:
+- the held step's fall over the deposited streams is 26.4 ± 3.3 bits a section, not 90 to 190. The section lines' external is the
+  fall on the one section that follows a step, whose passage the step shares; over the 32 sections ahead the passage's fall runs
+  53 down to 26 by group. The generated worlds' falls are under zero, as a stream at rest gives (§3): the sentence world −9.6
+  against a heat of 16.3, the arithmetic world −1.25 against 6.6;
+- held bracket words read whole at 0.997 and held sums and differences at 0.956 and 0.969, where a table was guessed: each is a
+  law that carries to the records never written;
+- the sentence world holds less drift in its push than the arithmetic world (0.027 against 0.051); the stream that travels is the
+  passage (0.156);
+- a half read whole less its two parts holds 1.3% of the whole's power, where a millionth was guessed: the split by place is not
+  additive to about a ninth in amplitude (not located; the codes do not depend on it).
+
+What the rule then says, and what it got wrong. Products are the one table, so the product's form is the world's repair. Held
+copies read whole where the panel wrote eleven of sixteen, and the rule sent the repair to the writer; the writer is faithful. The
+panel set its held record fourth in a region where the line's regions hold two, and the same writer wrote sixteen of sixteen of
+five kinds with one record before and with none
+([the record of the panel's posing](2026-11-30_A_CHAINS_LAW_REACHES_THE_COUNT_OF_UNITS_ITS_REGIONS_POSE_THE_TERRAIN_PANEL_SET_A_HELD_RECORD_FOURTH_WHERE_THE_LINE_TRAINS_TWO_A_REGION_HER_WRITER_IS_FAITHFUL_AND_A_REGIONS_COUNT_OF_RECORDS_IS_DRAWN.md)).
+
 ## 7. Not checked
 
-- The second build on any state or card: its time, its memory, the split's planted law, every guess of §6.
-- Where 172 bits a section of drift go at AB9w_400, since the line's code does not fall by it. The passage's part is a centre that
-  moves with its content (0.6); the sentence world was 400 sections old at that state and its code was still falling.
+- The second build on more than one state; its memory on the host.
+- The drift at AB9w_400 is now parted by stream: the passage's 58 bits a section of 372, the arithmetic world's 5.4 of 105, the
+  sentence world's 6.7 of 252. The passage's part is a centre that moves with its content: the held step's fall on it fades from
+  53 to 26 bits a section over the eight groups of sections ahead.
 - The matrix form of §3 and the expectation `E[q²] = 4n² tr(C_X P C_k P)` in Lean (#410); the scalar balance and the four-product
   identity are checked.
 - The spread's cost itself, `½ tr(H_X Σ)`: it needs each mode's grip, which neither read gives.

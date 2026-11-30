@@ -737,6 +737,11 @@ pub struct StorePass {
     pub joined_whole: bool,
 }
 
+/// The key that parts a drawn region's count from the passage's draws at the same count (`count`'s octets, [`PassTerrain::region_records`]).
+const TERRAIN_COUNT_KEY: u64 = 0x636F_756E_7400_0000;
+/// The key of a drawn region's kind (`kind`'s octets, [`PassTerrain::region_kind`]).
+const TERRAIN_KIND_KEY: u64 = 0x6B69_6E64_0000_0000;
+
 /// [definition; the lead, November 21; `agent-inferred` (a guess at the law, fixed before its arm): Brandon, 04:52Z and 04:54Z, "do not
 /// expect arithmetic or code success without tension reinforcement"; the deterministic panel's openings stood at 4 to 5 of 168 at L17,
 /// L71 and L75] **A terrain held by its tension.** A world writes its own records, each `EXPRESSION = ANSWER` on one line
@@ -791,14 +796,29 @@ pub struct PassTerrain {
     /// one tension over both worlds left arithmetic 0.355 of the terrain's sites (a sentence region is 97.6 sites, an arithmetic one 35.8),
     /// 0.37 of the line's arithmetic records a section for 1,400 sections, and its panel fell from 64 to 69 of 96 whole to 49 to 53.
     pub worlds: Option<(u64, u64)>,
+    /// [definition; the run-time thread's law of November 30 05:07 UTC] **A region's count of records drawn**: where set, a region holds
+    /// a count of records drawn at its first record's key as a stretch's context is drawn ([`crate::passage::lengths_of`]): on an octave
+    /// uniform over `[1, 2)` to `[RECORDS/2, RECORDS)` and uniform within it, so `RECORDS` (a power of two, two or more) bounds a region's
+    /// count from above ([`PassTerrain::region_records`]), and a region's kind is drawn at that key too, since the count of records met
+    /// no longer counts regions. Written as the word `drawn` last, only where set. Why: from November 21 18:19 UTC the line's regions
+    /// held two records, so a compared answer never had more than one line feed behind it, and a record's far item was addressed
+    /// through that line feed: the terrain panel, which set a held record fourth in its region, wrote 53 of 96 whole at a state whose
+    /// held records, set second or first, were written 89 and 91 of 96 whole by the same writer, and 8 of its 11 missed copies and
+    /// reversals wrote an earlier record's item at the same place of its record. A chain's law reaches the count of units its regions
+    /// pose; a count drawn over octaves leaves the nearest record as the one address every region shares.
+    pub drawn: bool,
 }
 
 impl PassTerrain {
     pub fn to_line(&self) -> String {
-        format!("terrain {} {} {} {}{}{}", self.records, self.met, self.tension_world, self.tension_passage, if self.suffix { " suffix" } else if self.strand { " strand" } else { "" }, if self.sentences { if self.plain { " sentences plain" } else { " sentences" } } else { "" }) + &self.worlds.map_or(String::new(), |(t, m)| format!(" worlds {t} {m}"))
+        format!("terrain {} {} {} {}{}{}", self.records, self.met, self.tension_world, self.tension_passage, if self.suffix { " suffix" } else if self.strand { " strand" } else { "" }, if self.sentences { if self.plain { " sentences plain" } else { " sentences" } } else { "" }) + &self.worlds.map_or(String::new(), |(t, m)| format!(" worlds {t} {m}")) + if self.drawn { " drawn" } else { "" }
     }
 
     pub fn from_line(line: &str) -> Result<Self> {
+        let (line, drawn) = match line.strip_suffix(" drawn") {
+            Some(l) => (l, true),
+            None => (line, false),
+        };
         let (line, worlds) = match line.rsplit_once(" worlds ") {
             Some((l, w)) => {
                 let v: Vec<u64> = w.split(' ').map(|x| x.parse::<u64>().map_err(|_| TowerError::Refused("a terrain's worlds that are not two counts"))).collect::<Result<_>>()?;
@@ -818,16 +838,39 @@ impl PassTerrain {
         let w: Vec<&str> = line.split(' ').collect();
         let n = |w: &str| w.parse::<u64>().map_err(|_| TowerError::Refused("a terrain's count that is not a count"));
         if !(w.len() == 5 || (w.len() == 6 && (w[5] == "suffix" || w[5] == "strand"))) || w[0] != "terrain" {
-            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]]`");
+            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [drawn]`");
         }
-        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds };
+        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn };
         if t.worlds.is_some() && !t.sentences {
             return refuse("a terrain's worlds with no sentence world");
         }
         if t.records == 0 {
             return refuse("a terrain of no records a region");
         }
+        if t.drawn && (t.records < 2 || !t.records.is_power_of_two()) {
+            return refuse("a terrain whose drawn count is not bounded by a power of two, two or more");
+        }
         Ok(t)
+    }
+
+    /// [definition; [`PassTerrain::drawn`]] **The count of records of the region whose first record is the `met`th**: `records` where the
+    /// count is not drawn; where it is, a stretch's context draw at least one over the octaves under `records`
+    /// ([`crate::passage::lengths_of`], keyed apart from the passage's own draws), `2^o + u` with `o` uniform over the `log₂ records`
+    /// octaves and `u` uniform under `2^o`.
+    pub fn region_records(&self, seed: u64, met: u64) -> u64 {
+        if !self.drawn {
+            return self.records;
+        }
+        crate::passage::lengths_of(seed ^ TERRAIN_COUNT_KEY, met, 1, u64::from(self.records.trailing_zeros())).0
+    }
+
+    /// [definition; [`PassTerrain::drawn`]] **The kind of the region whose first record is the `met`th**, of `kinds`: the regions' turn
+    /// `(met / records) mod kinds` where the count is not drawn, and a keyed draw at that record where it is.
+    pub fn region_kind(&self, seed: u64, met: u64, kinds: u64) -> u64 {
+        if !self.drawn {
+            return (met / self.records) % kinds;
+        }
+        crate::passage::mix(seed ^ TERRAIN_KIND_KEY, met) % kinds
     }
 
     /// The sites of a section of `sites` the terrain takes: `sites · T_w / (T_w + T_p)`, floored, or half where it has no reading.

@@ -45,6 +45,7 @@ run measure-controls python3 tools/test_measure.py
 run loudness-table-controls python3 tools/test_loudness_table.py
 run tension-ruler-controls python3 tools/test_tension_ruler.py
 run world-covectors-controls python3 tools/test_world_covectors.py
+run terrain-panel-controls python3 tools/test_terrain_panel.py
 run mailbox-controls python3 tools/test_agent_mailbox.py
 run copy-length-controls python3 tools/test_copy_length.py
 run human-messages-controls python3 tools/test_human_messages.py

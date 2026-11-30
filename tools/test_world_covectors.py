@@ -129,6 +129,14 @@ def main():
     assert "READ answers a section: regions 12.6 sites 450.0 compared 112.6" in rows and "READ held a section: regions 6.5 sites 225.0 compared 56.5" in rows, rows
     assert rows[-1] == "READ code held sum: 0.2500±0.0000 bits a place over 800 places, 200 records, whole 0.510, first 0.630", rows[-1]
     passed += 1
+    # an answer's code by the count of records before it in its region: read where the log holds it, one line a stream
+    deep = text + "WORLD_DEPTH stream=held before=1 records=90 whole=0.9120 first=0.9800\nWORLD_DEPTH stream=held before=0 records=110 whole=0.9990 first=1.0000\nWORLD_DEPTH stream=answers before=0 records=400 whole=0.9700 first=0.9900\n"
+    assert world_covectors.depths(text) == {} and world_covectors.depths(deep)["held"] == [(1, 90, 0.912, 0.98), (0, 110, 0.999, 1.0)], world_covectors.depths(deep)
+    rows = world_covectors.table(deep).splitlines()
+    assert rows[-2:] == ["READ depth held, whole (first) by records before: 0: 0.999 (1.000) of 110, 1: 0.912 (0.980) of 90",
+                         "READ depth answers, whole (first) by records before: 0: 0.970 (0.990) of 400"], rows[-2:]
+    assert world_covectors.parse(deep)[1:3] == world_covectors.parse(text)[1:3], "the depth lines leave the rest of the read as it was"
+    passed += 1
 
     for bad in ("WORLD_GRAM family=3 start=0 entries=2 grain=24 products=1.0,2.0\n", "WORLD_STREAMS sections=8 groups=8\n",
                 "\n".join(["WORLD_STREAMS sections=8 groups=4 regions:sites:compared passage=1:2:3", held]) + "\n",
