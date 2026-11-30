@@ -2266,10 +2266,12 @@ impl<'c> Resident<'c> {
         let mut clocks: Vec<Option<CardClock<'c>>> = vec![None];
         // [measurement; part P2] The carry circles' gates, where read: one accumulator a batch, added into after each tick's forward from that tick's
         // own gate and leak reads, fetched once the ticks end.
-        // [the run-time thread, November 30] The heard shares as a second face (`HeardJoin::Shares`) have no card realization yet: the
-        // host's law stands in `face.rs` and `adjoint.rs`, and a pass that would read the rows' form in its place is refused.
-        if field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Shares) {
-            return Err(TowerError::Refused("the heard shares' second face has no card realization yet (the host's law is face.rs and adjoint.rs)"));
+        // [the lead, November 30, the run-time thread's law] The heard shares as a second face (`HeardJoin::Shares`): its card half joins
+        // her face after `field_face` and returns from her own (`field_heard_join`, `field_heard_second`). A loud face under it, and a level's
+        // join or a unit bank on a field that holds it, have no card realization (the host refuses the second where it meets them).
+        let shares_joined = field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Shares);
+        if shares_joined && field.declaration.loud {
+            return Err(TowerError::Refused("the heard shares' second face under a loud face has no card realization"));
         }
         // [the lead, November 30] The heard rows' bins, `[t][A]` (`field_heard_bins`), where the field holds heard rows.
         let heard_bins = if field.heard.is_some() { Some(self.timed(Kind::Alloc, || self.take_zeroed::<u64>((sites * a).max(1))).map_err(device)?) } else { None };
@@ -2495,8 +2497,11 @@ impl<'c> Resident<'c> {
                 let gt = self.timed(Kind::Alloc, || self.take::<i64>(sites.max(1))).map_err(device)?;
                 let (mut gp, mut rp, mut tp) = (gate.device_ptr(), fread.device_ptr(), gt.device_ptr());
                 self.launch("field_heard_gate", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut gp), arg(&mut rp), arg(&mut tp)])?;
-                let (mut bp, mut tp, mut enc, mut yp) = (bins.device_ptr(), gt.device_ptr(), words.enc, lift.device_ptr());
-                self.launch("field_heard_lift", Self::cells(t64 * dw as u64), THREADS, &mut [arg(words), arg(&mut bp), arg(&mut tp), arg(&mut enc), arg(&mut yp)])?;
+                // the rows in the lift; under the second face the lift is hers and the shares join her face below
+                if hr.join == holonics_engine::field::heard::HeardJoin::Rows {
+                    let (mut bp, mut tp, mut enc, mut yp) = (bins.device_ptr(), gt.device_ptr(), words.enc, lift.device_ptr());
+                    self.launch("field_heard_lift", Self::cells(t64 * dw as u64), THREADS, &mut [arg(words), arg(&mut bp), arg(&mut tp), arg(&mut enc), arg(&mut yp)])?;
+                }
                 Some((gate, gt))
             }
             _ => None,
@@ -2528,6 +2533,19 @@ impl<'c> Resident<'c> {
         }
         let (mut zp, mut mp, mut tp) = (z.device_ptr(), masses.device_ptr(), totals.device_ptr());
         self.launch("field_face", Self::warps(t64), THREADS, &mut [arg(words), arg(&mut zp), arg(&mut mp), arg(&mut tp)])?;
+        // [the lead, November 30, the run-time thread's law] The heard shares joined with her face under one budget (`field_heard_join`):
+        // every reader after this point (the comparison's code, the writer's draw, a reading) reads the joined face; her own stays for the
+        // covector.
+        let heard_own = match (shares_joined, heard_bins.as_ref(), heard_gate.as_ref()) {
+            (true, Some(bins), Some((_, gt))) => {
+                let own_m = self.timed(Kind::Alloc, || self.take::<u64>(sites * a)).map_err(device)?;
+                let own_t = self.timed(Kind::Alloc, || self.take::<i128>(sites)).map_err(device)?;
+                let (mut bp, mut gp, mut omp, mut otp) = (bins.device_ptr(), gt.device_ptr(), own_m.device_ptr(), own_t.device_ptr());
+                self.launch("field_heard_join", Self::warps(t64), THREADS, &mut [arg(words), arg(&mut bp), arg(&mut gp), arg(&mut mp), arg(&mut tp), arg(&mut omp), arg(&mut otp)])?;
+                Some((own_m, own_t))
+            }
+            _ => None,
+        };
         self.mark("face_launch");
         // [the review's step 3] The level's join (`Scale::join`), on the host once her faces stand: each joined place's covector row (set
         // over her own in the reverse, as a port's) and its share at its letter (the comparison's code).
@@ -2552,6 +2570,18 @@ impl<'c> Resident<'c> {
                 joined_face = vec![None; sites];
                 for (site, f) in faces {
                     joined_face[site] = Some(f);
+                }
+                // [the lead, November 30] A level's join or a unit bank's that reaches a place the heard shares joined is not built (the
+                // host refuses it: its covector is a joined face's against her logits, and under the second face her logits take only her
+                // share of it).
+                if let (true, Some(bins), false) = (shares_joined && heard_own.is_some(), heard_bins.as_ref(), join_rows.0.is_empty()) {
+                    let at = self.timed(Kind::Copy, || self.take_up(&join_rows.0)).map_err(device)?;
+                    let meets = self.timed(Kind::Alloc, || self.take_zeroed::<u32>(1)).map_err(device)?;
+                    let (mut bp, mut ap, mut count, mut mp) = (bins.device_ptr(), at.device_ptr(), join_rows.0.len() as u64, meets.device_ptr());
+                    self.launch("field_heard_meets", Self::cells(count), THREADS, &mut [arg(words), arg(&mut bp), arg(&mut ap), arg(&mut count), arg(&mut mp)])?;
+                    if self.timed(Kind::Copy, || card.fetch_range(&meets, 0, 1)).map_err(device)?[0] != 0 {
+                        return Err(TowerError::Refused("the level's join or a unit bank's at a place the heard shares joined (the second face under them is not built)"));
+                    }
                 }
                 self.mark("join_host");
             }
@@ -2611,8 +2641,9 @@ impl<'c> Resident<'c> {
             // [the review's step 3] The join's rows set over her own covector at the places it reaches.
             ported.0.extend_from_slice(&join_rows.0);
             ported.1.extend_from_slice(&join_rows.1);
+            // (the bins, the gate, its read at each place, and her own face where the shares joined it: zero under the rows)
             let heard = match (heard_bins.as_ref(), heard_gate.as_ref()) {
-                (Some(bins), Some((gate, gt))) => Some((bins.device_ptr(), gate.device_ptr(), gt.device_ptr())),
+                (Some(bins), Some((gate, gt))) => Some((bins.device_ptr(), gate.device_ptr(), gt.device_ptr(), heard_own.as_ref().map_or(0, |(m, _)| m.device_ptr()), heard_own.as_ref().map_or(0, |(_, t)| t.device_ptr()))),
                 _ => None,
             };
             self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard)?;

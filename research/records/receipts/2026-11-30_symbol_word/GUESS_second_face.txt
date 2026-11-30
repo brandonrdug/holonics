@@ -1,0 +1,26 @@
+GUESS_S4, fixed 2026-11-30 16:15 UTC by the lead (read from the clock), before any state trains with the heard shares as a second face.
+
+The question (the run-time thread's law, #1294, and its read by hand of 15:16 UTC): head 0's shares at tick 2 read by symbol and joined with
+her face under one budget, q = (1 − g σ) p + g s, the gate the block's own (g = clamp(⟨a, r̂⟩ + b, 0, 1 − 2^(−16))). By hand at DS8's state,
+fitted on shown lines and read at tick 2, the reversal on never-shown letters went from 0.198 to 0.44 to 0.58 of the written symbol's
+share and the copy from 0.484 to 0.81, shown kinds unmoved. Trained, does the second face carry the moves to the held letters?
+
+The card half (e5tg, field_heard_join, field_heard_second, field_heard_second_dr; parity EQUAL on 3 dwell sections, heard_parity_second.txt).
+The founding state: DS8/STATE.400 (DS's section 800) with its unit bank taken out (drop-bank: its readout, held at its rate since DC0, stood
+at 65,788 of 65,792 entries off zero, the largest 8,192 on 2^(−24), so her face moves by its product; every run here starts from it), D_XS800nb.
+- Arm DHS: D_XS800nb with found-heard 2 0 12 shares and the gate's bias planted at one half (plant_gate.py … 32768), 400 sections of the dwell.
+- Arm DHZ: the same block founded at zero (every face hers bit for bit; it opens by its own deposit), 400 sections.
+- Control NBc: D_XS800nb as it is, 400 sections.
+Read at the cross panel (none, one and three before) at 200 and 400, items at the reference summed over the three. The run-time thread's own
+guess of 15:16 UTC (0.6): the reversal on never-shown letters 45 to 65 of 105, the copy 60 to 85 of 108, shown kinds kept.
+
+(a) 0.55. DHS's reversal on the held lowercase letters at 400: 45 or more of 105; NBc's 32 or fewer.
+(b) 0.55. DHS's copy on the held lowercase letters at 400: 60 or more of 108; NBc's 52 or fewer.
+(c) 0.6. Shown kinds kept: DHS's reversal on the capitals within 8 of NBc's, its shown copies (of 372) within 12.
+(d) 0.5. DHZ's reversal on the held lowercase letters at 400: 8 or more above NBc's.
+(e) 0.5. DHS's gate bias at 400 stands at one quarter or more (16,384 of 65,536): the deposit keeps it open.
+(f) 0.55. DHS's seen moves written at their reference's length (the panel's len count, of the seen rows) within 6 of NBc's at 400.
+A miss of (a) and (b) with (e) held says the joined face reached her code and not her writes (the writer draws from the joined face too).
+
+SCORE, 2026-11-30 16:50 UTC, by the lead: not scored. Both arms were refused under the clamped gate (DHS at section 40, DHZ at 161: a pair's
+covector past the contact's return width), and the law changed before a rerun (#1295); the rerun is GUESS_S5. second_face_p246_p248.txt.

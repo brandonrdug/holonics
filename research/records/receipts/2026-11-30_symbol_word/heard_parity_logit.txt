@@ -1,0 +1,3 @@
+The two-receiver gate (the run-time thread's law of 16:27 and 16:31 UTC, #1295) on the card (e5th: heard_budget in field_heard_join and field_heard_second; the budget's covector clamp(rel(g (1 − g) v, 32), ±2^24)), parity host against card, run by the lead on p247 (16:39 to 16:42 UTC, no lock; host threads 10). The state: D_XS800nb (DS's section 800, its bank taken out) with found-heard 2 0 12 shares founded at zero (the equal budget, live from the first section); 3 sections of the dwell. The bankless state's cross panel at none before, written by e5th, equals e5tg's (p245b) byte for byte.
+STORE_PARITY method=read_and_return_opening calls=3 unequal=0 card_ms=3027 host_ms=152790
+STORE_PARITY_DONE calls=3 unequal=0 unequal_sites=0 unequal_entries=0 first=- EQUAL

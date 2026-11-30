@@ -8567,6 +8567,158 @@ extern "C" __global__ void field_heard_back_e(FieldWords w, wide *gcov, uint64_t
     }
 }
 
+// [realization; the run-time thread's law of November 30 16:27 UTC (the two-receiver gate), the lead's card half] **The second face's
+// share of the budget at a place**: the face of two receivers `[0, raw]` at temperature one through the field's own exponential, `B`, and
+// `g = min(div_nearest(B(raw) 2^16, B's total), 2^16 − 1)` on `2^(−16)`: one half at a read of zero, zero far below it.
+__device__ __forceinline__ wide heard_budget(const FieldWords &w, wide raw) {
+    const wide one = (wide)1 << FACE_BITS;
+    const wide peak = raw > 0 ? raw : 0;
+    const uwide m0 = below_one_face(-peak, w.face, w.digits);
+    const uwide m1 = below_one_face(raw - peak, w.face, w.digits);
+    const wide g = div_nearest((wide)(m1 << FACE_BITS), (wide)(m0 + m1));
+    return g < one - 1 ? g : one - 1;
+}
+
+// [realization; the run-time thread's law of November 30 (`Constitution::heard_mix`, `Constitution::heard_joined`), the lead's card half]
+// **The heard shares joined with her face under one budget** (`HeardJoin::Shares`): at each open place whose row holds a symbol and whose
+// gate stands above zero, `s[u] = rel(π[u], SHARE_BITS − COVECTOR_BITS)` from the bins, `σ = Σ_u s[u]`, `g` the two receivers' gate (`heard_budget`),
+// `w = max(2^40 − g σ, 0)` and `J(a) = rel(w m(a) + g s[a] T, CONTACT_BITS + room)`, `room` the bit length of `A − 1`, written over her masses
+// with their sum over her total. Her masses and total are copied first (`own_m`, `own_t`, every site), the face her covector reads. One warp a
+// site; a place the gate holds at zero, or whose row holds no symbol, keeps her face bit for bit.
+extern "C" __global__ void field_heard_join(FieldWords w, const uint64_t *bins, const int64_t *gt, uint64_t *masses, uwide *totals, uint64_t *own_m, uwide *own_t) {
+    const uint32_t lane = threadIdx.x & 31;
+    const uint64_t warps = (uint64_t)gridDim.x * (blockDim.x >> 5);
+    const wide one = (wide)1 << FACE_BITS;
+    const unsigned room = w.A > 1 ? 32 - __clz(w.A - 1) : 0;
+    for (uint64_t t = ((uint64_t)blockIdx.x * blockDim.x + threadIdx.x) >> 5; t < w.T; t += warps) {
+        uint64_t *mt = masses + t * w.A, *ot = own_m + t * w.A;
+        const uwide total = totals[t];
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            ot[c] = mt[c];
+        }
+        if (lane == 0) {
+            own_t[t] = total;
+        }
+        if (!w.unresolved[t] || skipped_row(w, t)) {
+            continue;
+        }
+        const uint64_t *row = bins + t * w.A;
+        wide held = 0;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            held += rel((wide)row[c], SHARE_BITS - COVECTOR_BITS);
+        }
+        held = warp_sum(held);
+        const wide g = heard_budget(w, (wide)gt[t]);
+        if (g == 0 || held == 0) {
+            continue;
+        }
+        const wide budget = ((one << COVECTOR_BITS) - g * held) > 0 ? ((one << COVECTOR_BITS) - g * held) : 0;
+        const wide tw = (wide)total;
+        wide sum = 0;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            const wide j = rel(budget * (wide)mt[c] + g * rel((wide)row[c], SHARE_BITS - COVECTOR_BITS) * tw, CONTACT_BITS + room);
+            mt[c] = (uint64_t)j;
+            sum += j;
+        }
+        sum = warp_sum(sum);
+        if (lane == 0) {
+            totals[t] = (uwide)sum;
+        }
+    }
+}
+
+// [realization; the lead, November 30] **Whether a level's join meets the second face**: `meets[0]` set to one where any of the `count` joined
+// sites `at` holds a heard share (a nonzero bin), the place the host refuses. One thread a joined site.
+extern "C" __global__ void field_heard_meets(FieldWords w, const uint64_t *bins, const uint32_t *at, uint64_t count, uint32_t *meets) {
+    for (uint64_t k = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; k < count; k += (uint64_t)gridDim.x * blockDim.x) {
+        const uint64_t *row = bins + (uint64_t)at[k] * w.A;
+        for (uint32_t u = 0; u < w.A; u++) {
+            if (row[u] != 0) {
+                atomicOr(meets, 1u);
+                break;
+            }
+        }
+    }
+}
+
+// [realization; the run-time thread's law of November 30 (`Constitution::heard_second`), the lead's card half] **The second face's covector
+// at each compared open place**, from her own face (`own_m`, `own_t`) and the covector `dz = p − [· = x]` already formed from it
+// (`field_face_covector`, then weighed): her logits take `dz ← rel(ρ dz, 16)`, `ρ = div_nearest(w m(x) 2^16, w m(x) + g s[x] T)` (one where
+// both are zero); with `p(x)` her face on `2^(−24)` and `q = max(rel(w p(x) + (g s[x]) 2^24, CONTACT_BITS), 1)`, the budget's covector `dg =
+// clamp(rel(g (1 − g) v, 32), −2^24, 2^24)`, `v = div_nearest(σ p(x) − s[x] 2^24, q)` (16:31 UTC; `g` the two receivers' gate, `heard_budget`), and each symbol's share's `dπ[u] =
+// bits(div_nearest(g (p(x) − [u = x] 2^24) 2^24, q))` on `2^(−40)`, `bits(v) = div_nearest(v 2^LN2_FACE_BITS, ln 2)`. A place not compared
+// (its weight `wm` zero), not open, or whose row holds no source returns nothing here. One warp a site.
+extern "C" __global__ void field_heard_second(FieldWords w, const uint64_t *own_m, const uwide *own_t, const uint64_t *bins, const int64_t *gt, const uint64_t *wm, int64_t *dz, wide *dg, wide *dpi) {
+    const uint32_t lane = threadIdx.x & 31;
+    const uint64_t warps = (uint64_t)gridDim.x * (blockDim.x >> 5);
+    const wide one = (wide)1 << FACE_BITS;
+    const wide unit = (wide)1 << COVECTOR_BITS;
+    const wide ln2 = ln2_of(w);
+    for (uint64_t t = ((uint64_t)blockIdx.x * blockDim.x + threadIdx.x) >> 5; t < w.T; t += warps) {
+        wide *dp = dpi + t * w.A;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            dp[c] = 0;
+        }
+        if (lane == 0) {
+            dg[t] = 0;
+        }
+        const uint32_t x = w.classes[t];
+        if (!w.unresolved[t] || skipped_row(w, t) || wm[t] == 0 || x >= w.A) {
+            continue;
+        }
+        const uint64_t *row = bins + t * w.A;
+        wide held = 0;
+        bool any = false;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            held += rel((wide)row[c], SHARE_BITS - COVECTOR_BITS);
+            any = any || row[c] != 0;
+        }
+        held = warp_sum(held);
+        if (!__any_sync(0xffffffffu, any)) {
+            continue;
+        }
+        const uwide total = own_t[t];
+        const uint64_t mx = own_m[t * w.A + x];
+        const wide px = (wide)((((uwide)mx << COVECTOR_BITS) + total / 2) / total);
+        const wide sx = rel((wide)row[x], SHARE_BITS - COVECTOR_BITS);
+        const wide g = heard_budget(w, (wide)gt[t]);
+        const wide budget = ((one << COVECTOR_BITS) - g * held) > 0 ? ((one << COVECTOR_BITS) - g * held) : 0;
+        const wide own = budget * (wide)mx;
+        const wide all = own + g * sx * (wide)total;
+        const wide rho = all == 0 ? one : div_nearest(own * one, all);
+        int64_t *dzt = dz + t * w.A;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            dzt[c] = fit64(rel(rho * (wide)dzt[c], FACE_BITS), w.status);
+        }
+        wide q = rel(budget * px + ((g * sx) << COVECTOR_BITS), CONTACT_BITS);
+        q = q > 1 ? q : 1;
+        // the budget's covector, the two receivers' shares' difference held to one: `clamp(rel(g (1 − g) v, 32), −2^24, 2^24)`
+        const wide v = div_nearest(held * px - (sx << COVECTOR_BITS), q);
+        const wide dgv = rel(g * (one - g) * v, 2 * FACE_BITS);
+        if (lane == 0) {
+            dg[t] = dgv > unit ? unit : (dgv < -unit ? -unit : dgv);
+        }
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            dp[c] = div_nearest(div_nearest((g * (px - (c == x ? unit : 0))) << COVECTOR_BITS, q) << LN2_FACE_BITS, ln2);
+        }
+    }
+}
+
+// [realization; the run-time thread's law of November 30, the lead's card half] **The second face's gate into the place's read**:
+// `dr̂_t[i] += rel(dg_t a_i, MATERIAL_BITS)` at each open place (added after `Rᵀ dy`, before the chart's adjoint), as the heard rows' gate
+// adds its own (`field_heard_back_dv`). One thread a site and coordinate.
+extern "C" __global__ void field_heard_second_dr(FieldWords w, const int32_t *gate, const wide *dg, int64_t *dr) {
+    const uint64_t cells = (uint64_t)w.T * w.D;
+    for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
+        const uint64_t g = c / w.D;
+        const uint32_t i = c % w.D;
+        if (!w.unresolved[g] || skipped_row(w, g) || dg[g] == 0) {
+            continue;
+        }
+        dr[c] = fit64((wide)dr[c] + rel(dg[g] * (wide)gate[i], MATERIAL_BITS), w.status);
+    }
+}
+
 // [definition; the lead, November 30] **The bins' covector**: `dπ_t[u] = Σ_i E(u)_i dv_t[i]` on `2^(−40)`, the grain of a pair's `⟨δỹ, Dṽ⟩`,
 // which the heard head's rows add to each definite source's pair covector at the heard tick (`field_contact_rows`). One thread a site and
 // symbol.

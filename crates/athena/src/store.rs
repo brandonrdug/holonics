@@ -2039,6 +2039,39 @@ pub fn found_heard(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [measurement; the lead, November 30, the second face's arm] `drop-bank STATE STATE_SHA OUT`: **the state with its level's unit bank taken
+/// out** ([`holonics_engine::field::Learner::without_unit_bank`]): the bank's blocks removed from the level's glue with their moments, own
+/// rates, remainders, carried grains and families' spreads, every other line kept and the state read back. Every face is unchanged where the
+/// bank's readout stands at zero (`hold-bank-read`); the readout's count of entries off zero and the largest are printed, since a readout held
+/// at its rate still moves by its remainders (DS's at section 1,200: 65,788 of 65,792 entries, the largest 8,192 on `2^(−24)`), and an arm and
+/// its control both start from the state written. Why: the heard shares' second face is refused where a unit bank's join meets it.
+pub fn drop_bank(args: &[String]) -> Result<()> {
+    if args.len() != 4 {
+        return Err("drop-bank STATE STATE_SHA OUT".into());
+    }
+    let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
+    let learner = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let s = learner.field.scale.as_deref().ok_or("a state with no level")?;
+    let off = s.unit_bank_offsets().ok_or("a state whose level holds no unit bank")?;
+    let (read, ask) = (off.read, off.ask_w);
+    // what the readout holds is printed: where it is not zero, taking the bank out changes her face by its product, and an arm and its
+    // control both start from the state written here
+    let held = s.glue[read..ask].iter().filter(|&&v| v != 0).count();
+    let top = s.glue[read..ask].iter().map(|v| v.unsigned_abs()).max().unwrap_or(0);
+    let dropped = learner.without_unit_bank().map_err(|e| e.to_string())?;
+    let written = dropped.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    std::fs::write(out, &written)?;
+    println!("DROP_BANK entries_before={} entries_after={} families_before={} families_after={} readout_entries={} readout_held={held} readout_largest={top}", learner.field.material_len(), dropped.field.material_len(), learner.field.families_all().len(), dropped.field.families_all().len(), ask - read);
+    Ok(())
+}
+
 /// [measurement; the lead, November 30, the run-time thread's arm DC0 of 09:10 UTC] `hold-bank-read STATE STATE_SHA OUT`: **the state whose
 /// unit bank's readout stands at zero and at rest**: `R` (the block `read..ask_w` of the level's glue) set to zero with its remainders and
 /// carried grains, and its entries' own rates at the held rate (`HELD_RATE`; their moments kept, inert at that rate), so the bank's

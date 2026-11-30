@@ -1,0 +1,7 @@
+The heard rows' parity at tick 2, host against card (e5tf, main at e6624c7d0 with the terrain words), run by the lead on p243 (15:16 to
+15:19 UTC, no lock; host threads 10): DS8/STATE.400 (DS's section 800) with found-heard 2 0 12 and the gate's bias planted at one
+(plant_gate.py … 65536), so the term is live from the first section; 3 sections of the dwell.
+STORE_PARITY method=read_and_return_opening calls=3 unequal=0 card_ms=3839 host_ms=153554
+STORE_PARITY_DONE calls=3 unequal=0 unequal_sites=0 unequal_entries=0 first=- EQUAL
+The card's heard kernels (the bins, the gate, the lift and every return) hold at tick 2 as at tick 3 (heard_parity.txt), so a part that
+reads head 0's shares at tick 2 starts from bins whose parity is on record.

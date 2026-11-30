@@ -1074,6 +1074,31 @@ impl Constitution {
         Ok((out, from))
     }
 
+    /// [definition; the lead, November 30, the second face's arm] **The field with its level's unit bank taken out** ([`Scale::unit_bank`]):
+    /// the bank's blocks (laid last in the glue) removed, every other entry kept in order; with the old indices of the kept entries and of
+    /// the kept families ([`Constitution::families_all`]). Every face is unchanged where the bank's readout `R` stands at zero (a readout
+    /// at zero forms no product in her face, the bank's founding). Why (`agent-inferred`): the heard shares' second face is refused where
+    /// a unit bank's join meets it, and a bank held at zero (`hold-bank-read`) joins her face as itself. Refused on a field with no bank.
+    pub fn without_unit_bank(&self) -> Result<(Self, Vec<usize>, Vec<usize>)> {
+        let Some(s) = self.scale.as_deref().filter(|s| s.unit_bank.is_some()) else { return refuse("a field whose level holds no unit bank") };
+        let bank = s.unit_bank_len();
+        let base = self.theta.len() + s.coarse.theta.len();
+        let (lo, hi) = (base + s.glue.len() - bank, base + s.glue.len());
+        let mut out = self.clone();
+        let mut sc = s.clone();
+        sc.unit_bank = None;
+        sc.glue.truncate(s.glue.len() - bank);
+        out.scale = Some(Box::new(sc));
+        let kept: Vec<usize> = (0..self.material_len()).filter(|&i| i < lo || i >= hi).collect();
+        let (before, after) = (self.families_all(), out.families_all());
+        let families: Vec<usize> = (0..before.len()).filter(|&f| before[f].0 < lo || before[f].0 >= hi).collect();
+        let shift = |start: usize| if start >= hi { start - bank } else { start };
+        if kept.len() != out.material_len() || families.len() != after.len() || families.iter().zip(&after).any(|(&f, a)| (shift(before[f].0), before[f].1, before[f].2) != *a) {
+            return refuse("a bank whose removal does not leave the level's entries and families as they stood");
+        }
+        Ok((out, kept, families))
+    }
+
     /// [definition; the lead, November 30] **The field whose encodings are the symbol's word at first order** ([`Constitution::word`],
     /// [`crate::field::symbol_word`]): the rings' rows on `periods` laid last in the material at zero, so the tables' rows are their sum's
     /// last term alone and every face is hers bit for bit; their covector is the fold of the rows'. Also the map over the whole material from
@@ -2193,6 +2218,32 @@ impl Learner {
                     return refuse("a lattice whose families do not meet the banked level's");
                 }
                 Some(l.grown(spread, mapped(&l.rest)))
+            }
+            None => None,
+        };
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
+    }
+
+    /// [definition; the lead, November 30, the second face's arm] **The learner with its level's unit bank taken out**
+    /// ([`Constitution::without_unit_bank`]): every kept entry's moments, own rate, remainder, carried grains and lattice rest kept, and
+    /// each kept family's spread. Refused while a step is held.
+    pub fn without_unit_bank(&self) -> Result<Self> {
+        if self.held.is_some() {
+            return refuse("a learner takes out its unit bank after its held step is read");
+        }
+        let (field, kept, families) = self.field.without_unit_bank()?;
+        let mapped = |v: &[i32]| -> Vec<i32> { kept.iter().map(|&i| v[i]).collect() };
+        let first = kept.iter().map(|&i| self.first[i]).collect();
+        let second = kept.iter().map(|&i| self.second[i]).collect();
+        let own_rates = self.own_rates.as_ref().map(|own| kept.iter().map(|&i| own[i]).collect());
+        let remainder = self.remainder.as_ref().map(|r| kept.iter().map(|&i| r[i]).collect());
+        let carried = self.carried.as_ref().map(|(a, b)| (mapped(a), mapped(b)));
+        let lattice = match &self.lattice {
+            Some(l) => {
+                if l.spread.len() != self.field.families_all().len() {
+                    return refuse("a lattice whose families do not meet the field's");
+                }
+                Some(l.grown(families.iter().map(|&f| l.spread[f]).collect(), mapped(&l.rest)))
             }
             None => None,
         };
