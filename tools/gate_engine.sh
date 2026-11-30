@@ -101,6 +101,18 @@ if [ $status -eq 0 ] && [ $AGAINST = lap ] && [ -n "${REF_PLACES:-}" ] && [ -n "
     echo "GATE_REFERENCE unwritten: the read of $REF_PLACES places failed (reference.log)"
   fi
 fi
+# [the lead, November 30, the run-time thread's ask of 11:56 UTC] The writer on both realizations, where LINE names WRITER_FROM (a state whose
+# forward has a term the training parity reads only on the training pass, as the heard rows' shares were) and WRITER_PANEL (a forms table,
+# its codec WRITER_C, its units and keys the line's): `write-next` on the card and on the host, their `forms.written` equal byte for byte.
+# Why: on November 30 the card's writer read the heard tick's scores as shares (the writer's forward stores no shares) while the training
+# parity on the same block was EQUAL; the host's writer and the card's then agreed on 76 of 168 rows.
+if [ -n "${WRITER_FROM:-}" ] && [ -n "${WRITER_PANEL:-}" ]; then
+  WC=${WRITER_C:-$C}
+  write_next() { env -i HOME="$HOME" PATH="$PATH" ${WRITER_THREADS:+RAYON_NUM_THREADS=$WRITER_THREADS} $M "writer_$1" timeout 1800 "$BIN" "$1" complete-language write-next "$U0" "$(sha "$U0")" "$K" "$(sha "$K")" "$WC" "$(sha "$WC")" "$WRITER_PANEL" "$(sha "$WRITER_PANEL")" 32 "$OUT/writer_$1" "$WRITER_FROM" "$(sha "$WRITER_FROM")" > "$OUT/writer_$1.log" 2>&1; }
+  write_next train
+  write_next host
+  if cmp -s "$OUT/writer_train/forms.written" "$OUT/writer_host/forms.written"; then echo "GATE_WRITER forms.written EQUAL"; else echo "GATE_WRITER forms.written DIFFERS"; status=1; fi
+fi
 grep -h "^MEASURE" "$OUT"/*.log
 echo "GATE_ENGINE $([ $status -eq 0 ] && echo EQUAL || echo DIFFERS)"
 exit $status

@@ -2157,7 +2157,8 @@ impl<'c> Resident<'c> {
         if let Some(tb) = base.tb.as_mut() {
             tb.ticks = Vec::new();
         }
-        let ticks: Vec<Tick> = (0..if kept { d.ticks } else { 1 }).map(|_| self.tick(sites, pairs, regions.len(), field, stored, returning, dense)).collect::<Result<_>>()?;
+        // [the lead, November 30] A field with heard rows stores its heard tick's shares in every forward, so its ticks hold the crowds' shares too.
+        let ticks: Vec<Tick> = (0..if kept { d.ticks } else { 1 }).map(|_| self.tick(sites, pairs, regions.len(), field, stored || field.heard.is_some(), returning, dense)).collect::<Result<_>>()?;
         // The round trips a site's echo sums (128 bits a site), over the heads and the ticks.
         let trips = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(sites.max(1))).map_err(device)?;
         words.trips = trips.device_ptr();
