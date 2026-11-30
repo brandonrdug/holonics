@@ -1,0 +1,96 @@
+terrain:sum:h0	7 + 5 = 	12\n82 + 21 = 103\n9 + 7 = 16\n1 + 	12
+terrain:sum:h1	57 + 9 = 	66\n6 + 301 = 307\n386 + 2 = 488\n2	66
+terrain:sum:h2	730 + 929 = 	1659\n506 + 90 = 596\n47 + 3 = 50\n	1659
+terrain:sum:h3	1 + 8 = 	9\n335 + 79 = 414\n148 + 885 = 103	9
+terrain:sum:h4	42 + 5 = 	47\n648 + 3 = 651\n23 + 787 = 810\n	47
+terrain:sum:h5	2 + 8 = 	10\n51 + 2 = 53\n7 + 581 = 488\n12 	10
+terrain:sum:h6	8 + 9 = 	17\n29 + 590 = 619\n753 + 11 = 664	17
+terrain:sum:h7	52 + 214 = 	266\n97 + 75 = 172\n9 + 57 = 66\n72	266
+terrain:sum:h8	630 + 3 = 	633\n359 + 824 = 1183\n82 + 59 = 1	633
+terrain:sum:h9	8 + 49 = 	57\n52 + 5 = 57\n338 + 716 = 1054\n	57
+terrain:sum:h10	44 + 42 = 	86\n67 + 79 = 146\n95 + 144 = 239\n	86
+terrain:sum:h11	28 + 434 = 	462\n3 + 39 = 42\n76 + 2 = 68\n0 + 	462
+terrain:sum:h12	9 + 71 = 	80\n5 + 9 = 14\n2 + 492 = 594\n3 + 	80
+terrain:sum:h13	209 + 9 = 	218\n4 + 3 = 7\n63 + 9 = 62\n459 + 	218
+terrain:sum:h14	57 + 3 = 	60\n566 + 485 = 1051\n4 + 3 = 7\n47	60
+terrain:sum:h15	534 + 372 = 	906\n48 + 297 = 344\n4 + 0 = 4\n0 +	906
+terrain:difference:h0	82 - 49 = 	33\n8 - 1 = 7\n7 - 3 = 4\n36 - 11 =	33
+terrain:difference:h1	32 - 28 = 	4\n364 - 21 = 343\n712 - 1 = 521\n8	4
+terrain:difference:h2	97 - 34 = 	63\n37 - 4 = 33\n507 - 453 = 54\n39	63
+terrain:difference:h3	718 - 60 = 	658\n65 - 6 = 59\n76 - 38 = 38\n3 -	658
+terrain:difference:h4	171 - 76 = 	95\n21 - 0 = 21\n893 - 36 = 857\n79	95
+terrain:difference:h5	792 - 7 = 	785\n62 - 7 = 55\n91 - 37 = 54\n121	785
+terrain:difference:h6	47 - 22 = 	25\n537 - 30 = 507\n600 - 7 = 503\n	25
+terrain:difference:h7	315 - 5 = 	310\n265 - 1 = 264\n333 - 78 = 265	310
+terrain:difference:h8	961 - 6 = 	955\n721 - 16 = 705\n723 - 618 = 1	955
+terrain:difference:h9	990 - 5 = 	985\n42 - 11 = 31\n555 - 2 = 553\n4	985
+terrain:difference:h10	99 - 2 = 	97\n83 - 56 = 27\n832 - 91 = 741\n3	97
+terrain:difference:h11	24 - 2 = 	22\n33 - 6 = 27\n39 - 5 = 34\n63 - 	22
+terrain:difference:h12	617 - 0 = 	617\n9 - 1 = 8\n9 - 8 = 1\n940 - 8 	617
+terrain:difference:h13	724 - 9 = 	715\n943 - 0 = 943\n677 - 102 = 56	715
+terrain:difference:h14	850 - 6 = 	844\n907 - 5 = 912\n8 - 2 = 6\n8 - 	844
+terrain:difference:h15	227 - 133 = 	94\n70 - 9 = 61\n71 - 12 = 59\n138 	94
+terrain:product:h0	7 * 3 = 	21\n30 * 4 = 120\n42 * 5 = 210\n4 *	21
+terrain:product:h1	93 * 7 = 	653\n5 * 3 = 15\n84 * 8 = 572\n9 * 	651
+terrain:product:h2	67 * 0 = 	0\n1 * 3 = 3\n3 * 2 = 6\n92 * 4 = 3	0
+terrain:product:h3	99 * 4 = 	396\n4 * 5 = 20\n4 * 5 = 20\n77 * 7	396
+terrain:product:h4	7 * 3 = 	11\n4 * 1 = 4\n9 * 4 = 26\n39 * 6 =	21
+terrain:product:h5	22 * 7 = 	154\n30 * 2 = 60\n37 * 1 = 37\n8 * 	154
+terrain:product:h6	43 * 2 = 	86\n6 * 7 = 42\n43 * 0 = 0\n88 * 1 	86
+terrain:product:h7	84 * 3 = 	252\n49 * 2 = 98\n74 * 0 = 0\n6 * 4	252
+terrain:product:h8	23 * 4 = 	98\n74 * 0 = 0\n98 * 2 = 156\n15 * 	92
+terrain:product:h9	13 * 2 = 	26\n9 * 1 = 9\n22 * 6 = 32\n24 * 2 	26
+terrain:product:h10	23 * 4 = 	92\n19 * 6 = 114\n1 * 6 = 6\n8 * 9 	92
+terrain:product:h11	13 * 2 = 	26\n6 * 1 = 6\n51 * 5 = 255\n22 * 1	26
+terrain:product:h12	93 * 7 = 	633\n12 * 9 = 108\n87 * 6 = 522\n0 	651
+terrain:product:h13	39 * 0 = 	0\n78 * 8 = 624\n8 * 5 = 40\n18 * 6	0
+terrain:product:h14	8 * 7 = 	53\n48 * 3 = 144\n3 * 9 = 27\n11 * 	56
+terrain:product:h15	23 * 4 = 	92\n3 * 7 = 21\n48 * 9 = 432\n73 * 	92
+terrain:close:h0	( ( { { = 	} } ) )\n[ = ]\n[ { ( ( = ) ) } ]\n	} } ) )
+terrain:close:h1	{ [ [ [ [ = 	] ] ] ] }\n[ [ [ = ] ] ]\n{ [ = ] 	] ] ] ] }
+terrain:close:h2	( ( ( [ { [ = 	] } ] ) ) )\n( [ [ ( [ [ = ] ] ) 	] } ] ) ) )
+terrain:close:h3	( ( ( ( ( { = 	} ) ) ) ) )\n[ { = } ]\n( = )\n( ( 	} ) ) ) ) )
+terrain:close:h4	{ { [ [ = 	] ] } }\n[ [ ( [ { = } ] ) ] ]\n{ 	] ] } }
+terrain:close:h5	[ ( ( [ ( ( = 	) ) ] ) ) ]\n[ { = } ]\n( { = } )\n	) ) ] ) ) ]
+terrain:close:h6	{ { [ [ = 	] ] } }\n( [ ( [ [ = ] ] ) ] )\n[ 	] ] } }
+terrain:close:h7	( [ ( [ ( { = 	} ) ] ) ] )\n( { ( ( = ) ) } )\n( 	} ) ] ) ] )
+terrain:close:h8	{ ( ( { { [ = 	] } } ) ) }\n{ = }\n{ [ [ { { { = 	] } } ) ) }
+terrain:close:h9	( ( { { = 	} } ) )\n{ [ = ] }\n[ { = } ]\n[ { 	} } ) )
+terrain:close:h10	[ ( ( [ ( ( = 	) ) ] ) ) ]\n[ { ( = ) } ]\n( = )\n	) ) ] ) ) ]
+terrain:close:h11	{ { { [ ( ( = 	) ) ] } } }\n( = )\n( = )\n( [ [ [ 	) ) ] } } }
+terrain:close:h12	{ [ ( [ = 	] ) ] }\n( ( { = } ) )\n{ ( ( { ( 	] ) ] }
+terrain:close:h13	{ { [ ( { [ = 	] } ) ] } }\n[ { ( { [ = ] } ) } 	] } ) ] } }
+terrain:close:h14	[ ( { [ { = 	} ] } ) ]\n[ [ ( { ( = ) } ) ] ]\n	} ] } ) ]
+terrain:close:h15	[ ( { [ { = 	} ] } ) ]\n{ = }\n{ [ [ { [ { = } 	} ] } ) ]
+terrain:copy:h0	copy 1 5 2 0 4 7 7 = 	1 5 2 0 4 7 7\ncopy 1 9 = 1 9\ncop	1 5 2 0 4 7 7
+terrain:copy:h1	copy 2 7 2 7 4 0 = 	2 7 2 7 4 0\ncopy 6 4 2 9 0 = 6 4	2 7 2 7 4 0
+terrain:copy:h2	copy 0 6 9 = 	0 6 9\ncopy 9 3 0 9 = 9 3 0 9\ncop	0 6 9
+terrain:copy:h3	copy 4 7 8 = 	4 7 8\ncopy 2 1 7 4 = 2 1 7 4\ncop	4 7 8
+terrain:copy:h4	copy 4 7 1 8 4 7 9 = 	4 7 1 8 4 7 9\ncopy 5 2 6 = 5 2 6	4 7 1 8 4 7 9
+terrain:copy:h5	copy 7 5 = 	7 5\ncopy 3 0 9 0 5 7 6 = 3 0 9 0	7 5
+terrain:copy:h6	copy 5 7 9 1 = 	5 7 9 1\ncopy 6 9 8 = 6 9 8\ncopy 	5 7 9 1
+terrain:copy:h7	copy 3 9 7 9 0 3 = 	3 9 7 9 0 3\ncopy 7 9 9 1 6 2 = 7	3 9 7 9 0 3
+terrain:copy:h8	copy 4 8 5 = 	4 8 5\ncopy 6 3 8 3 = 6 3 8 3\ncop	4 8 5
+terrain:copy:h9	copy 0 1 7 6 = 	0 1 7 6\ncopy 3 1 = 3 1\ncopy 7 6 	0 1 7 6
+terrain:copy:h10	copy 1 3 4 0 0 = 	1 3 4 0 0\ncopy 8 4 6 3 = 8 4 6 3	1 3 4 0 0
+terrain:copy:h11	copy 5 0 = 	5 0\ncopy 3 2 4 3 = 3 2 4 3\ncopy 	5 0
+terrain:copy:h12	copy 0 3 9 9 5 0 4 = 	0 3 9 9 5 0 4\ncopy 4 8 = 4 8\ncop	0 3 9 9 5 0 4
+terrain:copy:h13	copy 0 5 4 = 	0 5 4\ncopy 9 3 = 9 3\ncopy 3 8 3 	0 5 4
+terrain:copy:h14	copy 5 0 = 	5 0\ncopy 5 0 0 2 9 = 5 0 0 2 9\nc	5 0
+terrain:copy:h15	copy 8 7 9 1 9 5 7 = 	8 7 9 1 9 5 7\ncopy 6 4 7 5 5 9 =	8 7 9 1 9 5 7
+terrain:reverse:h0	reverse 0 7 5 4 4 = 	4 4 5 7 0\nreverse 6 8 2 3 4 = 4 	4 4 5 7 0
+terrain:reverse:h1	reverse 7 4 4 = 	4 4 7\nreverse 3 7 2 1 9 9 1 = 1 	4 4 7
+terrain:reverse:h2	reverse 0 1 9 4 = 	4 9 1 0\nreverse 6 8 3 6 6 = 6 6 	4 9 1 0
+terrain:reverse:h3	reverse 5 1 2 7 1 9 = 	9 1 7 2 1 5\nreverse 1 9 9 1 3 7 	9 1 7 2 1 5
+terrain:reverse:h4	reverse 5 3 4 8 6 = 	6 8 4 3 5\nreverse 9 1 5 4 = 4 5 	6 8 4 3 5
+terrain:reverse:h5	reverse 8 6 8 = 	8 6 8\nreverse 1 4 0 9 = 9 0 4 1\n	8 6 8
+terrain:reverse:h6	reverse 2 5 8 6 7 3 7 = 	7 3 7 6 8 5 2\nreverse 2 9 6 8 0 	7 3 7 6 8 5 2
+terrain:reverse:h7	reverse 6 3 5 5 5 0 8 = 	8 0 5 5 5 3 6\nreverse 1 3 9 9 7 	8 0 5 5 5 3 6
+terrain:reverse:h8	reverse 1 7 2 9 5 = 	5 9 2 7 1\nreverse 1 5 0 2 = 2 0 	5 9 2 7 1
+terrain:reverse:h9	reverse 1 3 1 1 7 9 4 = 	4 9 7 1 1 3 1\nreverse 5 2 4 7 3 	4 9 7 1 1 3 1
+terrain:reverse:h10	reverse 0 4 6 1 9 6 4 = 	4 6 9 1 6 4 0\nreverse 9 4 0 2 4 	4 6 9 1 6 4 0
+terrain:reverse:h11	reverse 9 6 9 7 = 	7 9 6 9\nreverse 6 6 8 6 9 = 9 6 	7 9 6 9
+terrain:reverse:h12	reverse 7 2 3 7 1 0 = 	0 1 7 3 2 7\nreverse 9 7 8 9 = 9 	0 1 7 3 2 7
+terrain:reverse:h13	reverse 5 4 5 3 5 8 9 = 	9 8 5 3 5 4 5\nreverse 3 4 4 5 9 	9 8 5 3 5 4 5
+terrain:reverse:h14	reverse 5 5 4 2 = 	2 4 5 5\nreverse 4 1 9 3 1 = 1 3 	2 4 5 5
+terrain:reverse:h15	reverse 6 3 0 5 = 	5 0 3 6\nreverse 3 0 4 = 4 0 3\nre	5 0 3 6
