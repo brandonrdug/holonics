@@ -1,0 +1,12 @@
+Arm HR's panels rewritten by the repaired card writer (e5tb: the heard tick stores its rows' shares in every forward; the writer's
+forward stored none, so the bins had read the tick's scores as shares and heard_HR.txt read that broken writer, which the run-time thread
+caught at 11:56 UTC). On HR/STATE.400 the card's and the host's writer give the same forms.written on the cross panel at none before
+(p232, 11:56 UTC). Over three panels (0, 1, 3 before), items at the reference; the held copy on lowercase by kind of 108:
+
+HRw400 shown copies 364/372 | reverse-digits 108/108 | reverse-capitals 18/105 | held copy {'letter': 33, 'capital': 27, 'other': 26, 'unwritten': 22}
+HRw200 shown copies 344/372 | reverse-digits 107/108 | reverse-capitals 9/105 | held copy {'letter': 31, 'capital': 18, 'other': 31, 'unwritten': 28}
+DKz400 shown copies 360/372 | reverse-digits 108/108 | reverse-capitals 13/105 | held copy {'letter': 20, 'capital': 38, 'other': 29, 'unwritten': 21}
+
+GUESS_HR1 as read on these panels (the run-time thread scores in place): shown copies 355 or more: 364; reverse digits 104 or more: 108;
+the held letter itself 50 or more: 33 (65 or more: 33); its capital 15 or fewer: 27; unwritten 10 to 25: 22; reverse held capitals 30 or more:
+18. The heard rows move the held letter from 20 to 33 of 108 and its capital from 38 to 27, the shown moves kept.

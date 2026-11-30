@@ -55,7 +55,7 @@ for line in open(heard_path):
             share = int(p) / 2.0**63
     z = [int(x) / 65536.0 for x in f[5].split(' ')]
     forms = {name: [float(int(x)) for x in f[6 + i].split(' ')] for i, name in enumerate(('rows', 'value', 'out'))}
-    gate = int(f[9]) / 65536.0 if len(f) > 9 else 0.0   # the place's gate on the heard rows, where the ruler prints it
+    gate = (next((int(x) for x in f[9:] if ' ' not in x), 0) / 65536.0)   # the place's gate: the one figure after the paths' lists (the place's read, a list, stands beside it)
     acc[kind_set].append((k, CLS(ch), share, z, forms, gate))
 
 def groups(ref):

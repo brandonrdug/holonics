@@ -40,7 +40,7 @@ for line in open(sys.argv[2]):
     a[0] += 1
     a[1] += p
     a[2] += p < 0.5
-    a[3] += int(f[9]) / 65536.0 if len(f) > 9 else 0.0
+    a[3] += (next((int(x) for x in f[9:] if ' ' not in x), 0) / 65536.0)
     a[4] += share
     a[5] += sym == ref
 

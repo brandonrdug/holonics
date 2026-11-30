@@ -32,7 +32,7 @@ for path in sys.argv[2:]:
         p = w[ref] / sum(w)
         own = sum(int(s.split(':')[2]) for s in f[4].split(' ') if int(s.split(':')[1]) == ref) / 2.0**63
         a = acc[where[key]]
-        a[0] += 1; a[1] += p; a[2] += p < 0.5; a[3] += int(f[9]) / 65536.0 if len(f) > 9 else 0.0; a[4] += own
+        a[0] += 1; a[1] += p; a[2] += p < 0.5; a[3] += (next((int(x) for x in f[9:] if ' ' not in x), 0) / 65536.0); a[4] += own
     tabs.append(acc)
 kinds = []
 for r, (label, known, nxt) in enumerate(rows):
