@@ -1045,7 +1045,7 @@ impl Constitution {
     }
 
     /// [definition; the run-time thread, November 30] **The second face's covector at one open place** ([`crate::field::heard`]'s second
-    /// law): the joined code `−log₂ q`, `q = (1 − g σ) p(x) + g s[x]`, against her logits, the gate and the row's shares. With `p` her
+    /// law): the joined code `−log₂ q`, `q = (1 − g σ) p(x) + g s[x]`, against her logits, the budget's logit and the row's shares. With `p` her
     /// face on `2^(−24)` (as [`covector`] reads it), `m`, `T` her masses and their total, and `mix` the place's terms
     /// ([`Constitution::heard_mix`]):
     ///
@@ -1054,8 +1054,8 @@ impl Constitution {
     ///   where both terms are zero); at a gate of zero `ρ` is one and every entry is [`covector`]'s;
     /// - the joined share at the covector's grain, `q = max(release(w p(x) + g s[x] 2^24, 40), 1)`: one grain at least, the grain every
     ///   covector of the comparison is read at, so both quotients below are bounded;
-    /// - the gate: `δg = (σ p(x) − s[x]) / (q ln 2)` on `2^(−24)` a unit of the gate; it passes where the gate is not held at an end
-    ///   against it (held at zero it takes only a covector that would open it, held at the top only one that would shut it);
+    /// - the budget's logit: `δℓ = g (1 − g) (σ p(x) − s[x]) / q` on `2^(−24)` bits a bit of the logit, within one at every gate (the
+    ///   heard face's prior share less its share of the written symbol's joined mass where the row holds all on symbols);
     /// - the shares: `δπ[u] = g (p(x) − [u = x]) / (q ln 2)` on the grain of a pair's covector (`2^(−40)`), in the shares' order: the
     ///   written symbol's sources are drawn toward it and every other source is charged what its share takes from her face.
     pub(crate) fn heard_second(hers: &TowerFace, mix: &HeardMix, target: usize) -> Result<(Vec<i64>, HeardBack)> {
@@ -1071,9 +1071,10 @@ impl Constitution {
         let q = release(mix.hers * px + ((mix.gate * sx) << COVECTOR_BITS), CONTACT_BITS).max(1);
         let ln2 = ln2_face();
         let bits = |x: i128| div_nearest(x << LN2_BITS, ln2);
-        let dg = bits(div_nearest(mix.held * px - (sx << COVECTOR_BITS), q));
-        let raw = i128::from(mix.raw);
-        let gate = if (raw > 0 || dg < 0) && (raw < one - 1 || dg > 0) { dg } else { 0 };
+        // The budget's logit: `g (1 − g) (σ p(x) − s[x]) / q` bits of code a bit of logit, the heard face's prior share less its share
+        // of the written symbol's joined mass where the row holds all on symbols; within one at every gate.
+        // Held to one: the joined share's last grain can carry the quotient a part of a grain past the bound the law gives it.
+        let gate = release(mix.gate * (one - mix.gate) * div_nearest(mix.held * px - (sx << COVECTOR_BITS), q), 2 * FACE_BITS).clamp(-unit, unit);
         let shares = mix.shares.iter().map(|&(u, _)| bits(div_nearest((mix.gate * (px - if u == target { unit } else { 0 })) << COVECTOR_BITS, q))).collect();
         Ok((dz, HeardBack { gate, shares }))
     }
@@ -1537,7 +1538,7 @@ pub(crate) fn lane_adjoint(read: &[i32], scales: &[i128], cov: &[i64]) -> Result
 // The items this object owns that stood in the October tower until C5 (#603), each as it stood.
 
 /// [definition; the run-time thread, November 30] **The second face's returns at one open place** ([`Constitution::heard_second`]): the
-/// gate's covector on `2^(−24)` a unit of the gate (zero where the gate is held at an end against it), and each heard symbol's share's
+/// budget's logit's covector on `2^(−24)` bits a bit of the logit (within one at every gate), and each heard symbol's share's
 /// on `2^(−40)`, in the shares' order.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct HeardBack {

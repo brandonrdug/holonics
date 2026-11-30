@@ -150,3 +150,30 @@ What the guess did not ask and the read gave: a gate the place reads from its ow
 line ends (0.000), stands at 0.55 at the shown items and carries by place to the never-shown lines (0.42 to 0.75 at their items, 0.01
 to 0.03 at their ends): the reversal's item 0.44 to 0.58 by where the fit starts, the copy's 0.81. At tick 3 the shown kinds shut both
 gates (a gate of one costs 2.1 nats a place there).
+
+GUESS_LK9, fixed 2026-11-30 16:35 UTC by the run-time thread (read from the clock), after the card's first arm on the second face
+was refused at its fortieth section and the gate became a two-receiver face (the record's §19), before the lead's rerun.
+
+The question: founded at zero (the equal budget), what does the deposit make of the budget's logit in 400 sections, by place, and
+what does a never-shown letter get?
+
+What it stands on: the gate's own motion played by hand on DS's section 800 with her state, her face and the head's shares held
+still (heard/gate_deposit.py, heard/gate_deposit_out.txt): the place's read holds 224 words of root mean square 1.0, so the slopes
+carry the logit up to about 0.04 bits a section for each unit of a moment over its root; the bias moves 0.046 bits in 400 sections.
+
+The measure: the lead's rerun states at 200 and 400 sections (founded at zero, from the DS line's state with its unit bank
+removed), read on the host at tick 2, head 0, on sets_rows.tsv; and its cross panels.
+
+(a) 0.7. At 400 sections the heard face's mean share of the budget at a line's end stands under 0.05 on the shown kinds, and
+    under 0.10 at 200 sections (by hand 0.01 and 0.02).
+(b) 0.6. At 400 sections its mean share at the shown kinds' answer items stands between 0.30 and 0.65 (by hand 0.43 to 0.53).
+(c) 0.6. It carries by place: at the never-shown letters' items its mean share stands within 0.15 of the shown kinds' (by hand
+    0.42 and 0.49 beside 0.43 to 0.53), and at their line ends under 0.05.
+(d) 0.55. The panels at 400 sections: the reversal on never-shown letters 45 to 58 of 105 items (by hand 0.47 of the share), the
+    copy 66 to 80 of 108 (by hand 0.68). These stand inside the ranges sent at 15:16 UTC (45 to 65, 60 to 85) and narrow them.
+
+A miss names its term: (a) the read's words at a line's end do not part from an item's in the arm's regions as they do on single
+planted lines (several records in one region); (b), (c) her own lift, which takes only her part of the joined mass where the head
+carries the symbol, or the address moved by the shares' covector; (d) the writer's draw against a mean share, or her face on
+never-shown letters after the bank's removal.
+Not in this guess: the held passage (these states never met it).
