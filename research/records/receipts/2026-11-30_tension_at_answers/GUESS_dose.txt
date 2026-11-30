@@ -34,3 +34,44 @@ cheaply whatever its held records cost, and the next build draws a world's recor
 Not known when this was fixed: the opening's code at the arithmetic answers alone; the hold of the entries the
 answers stand on (the rest is about 2% at a hold of 0.1 and about 11% at 0.9, by the lever's growth); whether the
 passage's code falls with more of its text a section inside 200 sections.
+
+SCORE of GUESS_T6, 2026-11-30 06:23 UTC. The lead ran the arm on the card (T6a: the T5 control's state with `set-terrain-kinds ... answers`,
+600 sections, panels at sections 200, 400 and 600 at none, one, three and seven records before) beside the T5 control (T5c, the same
+state and sections, 600). This thread read both logs and the panels' writes as text on the PC's host.
+
+(a) HELD at the second section (next_share 486 of 41,490) and MISSED after it: 187 of the next 599 sections read 1,245 or over (the
+    most 5,729).
+(b) HELD: the share's mean is 633 over sections 2 to 20, 996 over 150 to 200 and 1,114 over 400 to 599 (2.7% of a section).
+(c) HELD: means over sections 150 to 200 in millionths of a bit a place, sum 2,702, difference 16,041, product 18,039, close 11,
+    copy 32, reverse 450; the sentence kinds 97,561, 173,820, 125,894 and 36,342.
+(d) MISSED: whole of 96 at none and one before, the arm 75 and 75 at section 200 (72 and 70 at 400, 76 and 78 at 600) against the
+    control's 88 and 86 (90 and 88, 87 and 83). By kind at section 200 with none before (sum, difference, product, close, copy,
+    reverse): 10 15 5 14 16 15 against 15 16 9 16 16 16.
+(e) MISSED: the arm draws 146.5 stretches of the passage a section against 132.5 (sections 101 to 200), 11% more, and 87,109
+    against 78,462 over the 600.
+(f) MISSED, the other way: a section's median time is 1,000 ms against 1,158 (sections 100 to 200; 1,026 against 1,169 over all).
+The rule: (d) misses, so `kinds answers` stays an arm and the line keeps its terrain as it stands. Not read: the held text's code
+beside the two.
+
+The terms the misses name.
+- (d), first term: a kind read cheap once is not met again. The clock's step is the places over the kind's last reading
+  (`TerrainKinds::step`), and a reading stands on one or two records, whose code is nearly nothing on most draws and large on
+  a few. The sums read 8,528, 82,947, 10,596 and then 23 millionths of a bit in the arm's first four sections; the step taken on
+  23 set their clock some four thousand regions of a sentence kind ahead, and after one more reading (2,702, section 4) they were
+  not met in the 595 sections that followed. The closes were read at sections 0, 2 and 84 and the copies at 0, 1 and 159. A rate
+  taken as places over a reading is the harmonic mean of the readings, which a heavy tail holds at its floor; the slices' clocks
+  take the same form on readings of thousands of places, and a kind's reading at this share stands on tens. The falls follow the
+  meetings (a kind's readings in the 600 sections, and its panel with none before at section 200 against the control's):
+  differences 364 and 15 against 16, reversals 24 and 15 against 16, sums 4 and 10 against 15, closes 2 and 14 against 16.
+- (d), second term: the rest itself. Where a share rests, a world's answers cost s T_p / (1 - s) a place: at the arm's 2.4 to
+  2.7% and its passage's 1.9 to 2.0 bits a place, 0.047 to 0.056 bits, ten times the 0.005 the control's arithmetic answers cost.
+  At four places an answer that is 0.19 to 0.22 bits a record, 0.86 to 0.88 of a kind's seen records whole against the control's
+  0.989, and the panel's held records stood 0.08 under the seen ones at the control: 74 to 77 of 96, where the arm wrote 70 to 78.
+  This is a count made after the read; the guess gave within 6 of the control at 0.55 without making it.
+- (e) and (f): a section is bounded by its pairs before its sites (the pass reads 15,606,223 pairs and 41,490 sites). The terrain's
+  regions are short, so the sites it gave up are refilled by stretches whose pairs bind first: 11% more of the passage, in a
+  section 14% shorter. By the card's second the arm reads 146.5 stretches against 114.4, 28% more of the passage.
+- (a): the share's scatter is the readings' (the first term).
+What stands. The worlds at the share the opening's face gives them cost the passage 22% of the card's time and hold the arithmetic
+panel 5 to 18 records of 96 above where the answers' own tension rests it. A kind's tension is to be a store charged over its own
+readings before any arm of this word runs again.

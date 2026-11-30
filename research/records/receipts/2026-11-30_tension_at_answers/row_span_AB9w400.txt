@@ -1,0 +1,25 @@
+tools/row_span.py (sha256 ac0b4f02922b48d1...) on AB9w STATE.400 (sha256 c80ee66dbd8a18d7...) and its CODEC (d13e4960f90a664c...),
+read on the PC's host by the run-time thread at 2026-11-30 06:12 UTC: 0.9 s, one thread, no card. The declaration reads an alphabet of
+257 and a width of 224; the three encodings are the first 3 x 258 x 224 entries of the material line. 54 lines; the encoding E's
+nine lines on the rows less the alphabet's mean row stand whole below, the rest by their figures.
+
+ROW_SPAN_SPECTRUM block=E rows=less-mean participation=27.8 dims_0.5=16 dims_0.9=93 dims_0.99=171
+ROW_SPAN_SETS block=E rows=less-mean set=digits count=10 inside_own_rest=0.701 inside_lowercase=0.205 inside_capitals=0.156 inside_opening=0.009 inside_closing=0.037
+ROW_SPAN_SETS block=E rows=less-mean set=lowercase count=26 inside_own_rest=0.451 inside_digits=0.106 inside_capitals=0.325 inside_opening=0.046 inside_closing=0.029
+ROW_SPAN_SETS block=E rows=less-mean set=capitals count=26 inside_own_rest=0.624 inside_digits=0.111 inside_lowercase=0.319 inside_opening=0.051 inside_closing=0.021
+ROW_SPAN_SETS block=E rows=less-mean set=opening count=3 inside_own_rest=0.246 inside_digits=0.076 inside_lowercase=0.199 inside_capitals=0.217 inside_closing=0.037
+ROW_SPAN_SETS block=E rows=less-mean set=closing count=3 inside_own_rest=0.159 inside_digits=0.077 inside_lowercase=0.155 inside_capitals=0.156 inside_opening=0.028
+ROW_SPAN_DRAWN block=E rows=less-mean inside_10=0.182 inside_25=0.377 inside_61=0.510 inside_120=0.703
+ROW_SPAN_COSINE block=E rows=less-mean digits:digits=0.615 digits:lowercase=0.080 digits:capitals=0.032 digits:opening=-0.011 digits:closing=0.091 lowercase:lowercase=0.249 lowercase:capitals=0.094 lowercase:opening=0.038 lowercase:closing=0.001 capitals:capitals=0.367 capitals:opening=0.028 capitals:closing=-0.013 opening:opening=0.407 opening:closing=-0.017 closing:closing=0.314
+ROW_SPAN_PLANTED block=E rows=less-mean span=digits planted=1.000 drawn=0.045 floor=0.045
+
+The same lines' figures on the other reads (stored: the rows as the state holds them):
+  block rows       participation  a lowercase row inside the digits  a digit inside the other nine  inside 10 / 25 / 61 / 120 drawn rows  digits:digits  digits:lowercase  planted  drawn
+  E     stored     15.0           0.189                              0.787                          0.280 / 0.399 / 0.562 / 0.723         0.728          0.295             1.000    0.044
+  E-    stored     48.2           0.170                              0.778                          0.111 / 0.227 / 0.495 / 0.714         0.684          0.027             1.000    0.044
+  E-    less-mean  48.9           0.168                              0.771                          0.134 / 0.223 / 0.470 / 0.724         0.675          0.010             1.000    0.043
+  E+    stored     32.1           0.111                              0.765                          0.129 / 0.293 / 0.522 / 0.734         0.690          0.039             1.000    0.041
+  E+    less-mean  34.8           0.111                              0.745                          0.154 / 0.310 / 0.516 / 0.739         0.663          -0.012            1.000    0.041
+E- is the row a place takes from the place before it and E+ from the place after (THE_ENGINE, the open: x0 = E(u_t) + E-(u_(t-1)) +
+E+(u_(t+1)) + ...). The planted row (a drawn sum of the ten digits' rows) reads 1.000 on every read and a row drawn at random reads
+0.041 to 0.045 at a floor of 10 / 224 = 0.045.

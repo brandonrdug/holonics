@@ -128,3 +128,27 @@ answers hold at the rest is the arm's reading, not this record's.
 `athena::store::{terrain_section, kind_codes, set_terrain_kinds}`; `tools/terrain_panel.py` (`transfer`, `ITEMS`),
 `tools/test_terrain_panel.py`; `lean/HolonicsResearch/HNN/TensionDose.lean`; atlas `receipt.terrain-held-by-its-tension`,
 `receipt.dose-rests-where-share-equals-tension`.
+
+## 8. The dose arm's score (November 30, 06:23 UTC)
+
+GUESS_T6 is scored in [its file](receipts/2026-11-30_tension_at_answers/GUESS_dose.txt): the share fell to 2.4 to 2.7% of a section
+and climbed as guessed, and the kinds' tensions stand in the guessed order; the arithmetic panel with none and one record before
+fell to 70 to 78 of 96 against the control's 83 to 90, where the guess gave within 6, so `kinds answers` stays an arm and the line
+keeps its terrain. Three terms are named by the misses.
+
+- **A rate taken as places over a reading is the readings' harmonic mean.** A kind's reading at this share stands on one or two
+  records, whose code is nearly nothing on most draws and large on a few. The sums read 23 millionths of a bit once, the step
+  taken on that reading set their clock some four thousand regions ahead, and after one more reading at the next section they
+  were not read in the 595 that followed; the closes
+  were read three times and the copies three. The panel's falls follow the readings (sums 15 to 10 of 16, closes 16 to 14,
+  differences, read in 364 sections, 16 to 15). A kind's tension is a store charged over its own readings, as a slice's trail is,
+  before this word is armed again; §4's clocks stand.
+- **The rest, counted in records.** At a rest a world's answers cost `s T_p / (1 − s)` a place: 0.05 bits at this share, ten times
+  what the control's arithmetic answers cost, 0.2 bits a record of four places, 0.86 to 0.88 of seen records whole and 74 to 77 of
+  the panel's 96 held ones. The arm wrote 70 to 78. The count was made after the read. A share that rests on a place's news weighs
+  an answer's place as a place of text, and a record is read whole or not at its receiver: the unit of a world's tension is the
+  record, and what a whole record is worth against a place of text is the receiver's to say, which this law does not hold.
+- **A section is bounded by its pairs before its sites.** The sites the terrain gave up were refilled by 11% more of the passage
+  in a section 14% shorter (1,000 ms against 1,158), 28% more of the passage a second of the card. Read the other way, the worlds
+  at their present share cost the passage 22% of the card's time and hold the arithmetic panel 5 to 18 records of 96 higher.
+

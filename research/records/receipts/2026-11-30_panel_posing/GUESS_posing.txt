@@ -59,3 +59,31 @@ Not known at the guess: how many sections the address takes to move (the foundin
 of a law; this moves an address of a law that stands). A miss of (a) at 600 sections with (c) held reads as a rate, not as the law.
 Clause (d) restated at 05:16 UTC, before any arm, its sentence in brackets being unclear: in both lines at section 600 the products of
 the panels with 0 and 1 before write 24 of 32 whole or fewer together (they wrote 9 and 11, 20 of 32, at the state the arm opens from).
+
+SCORE of GUESS_T5, 2026-11-30 06:06 UTC. The lead trained both lines on the card (the arm p209: AB9w STATE.400 grown by H at zero, the
+lattice's window 1,000, `set-terrain-count 8 drawn`; the control p210: the same state and sections, two records a region; 600 sections
+each) and wrote every panel (32 places a row); its counts stand in transfer_and_drawn_count_reads.txt of this directory on its line.
+The lead scored (a), (b) and (d) at 06:05 UTC; this thread read the same writes as text on the PC's host and counted (c).
+Whole of 96 at none, one, three and seven records before, the arm against the control:
+  section 200: 89, 87, 87, 78 against 88, 86, 57, 36
+  section 400: 86, 88, 88, 81 against 90, 88, 54, 37
+  section 600: 86, 84, 86, 80 against 87, 83, 54, 38
+By kind at section 600 (sum, difference, product, close, copy, reverse):
+  the arm      none 15 16 7 16 16 16; one 12 16 8 16 16 16; three 14 16 9 15 16 16; seven 14 14 6 14 16 16
+  the control  none 16 16 7 16 16 16; one 16 14 5 16 16 16; three  7 10 3  8 13 13; seven  3  7 3  6 12  7
+(a) HELD: 86 at three before and 80 at seven; the control 54 and 38.
+(b) HELD: 86 against 87 and 84 against 83 at section 600 (1, 1, 4 and 0 apart at sections 200 and 400).
+(c) HELD: the arm's panel with three before misses no copy and no reversal at any of its three states; its 10 misses at section 600
+    are 2 sums, 7 products and a close. Beside it the control's panel with three before misses 6 copies and reversals at section 600
+    and each of the 6 writes an earlier record's item (4 of 4 at section 200, 6 of 9 at 400; counted here as a missed item that
+    equals an earlier record's item at the place its own answer takes there, the count of 8 of 11 having left no script).
+(d) HELD: the products of the panels with none and one before write 15 of 32 in the arm and 12 of 32 in the control.
+What the guess did not know. The address moved inside the arm's first 200 sections (about 82 thousand records at 408 a section) and
+the panels stand level from there. Seven before is a depth the arm never compares: a region draws seven records at most, so six
+stand before one, and she writes 80 of 96 there. The strand read by depth at section 600 (read-world-covectors, 32 sections,
+covec_T5a600.txt and covec_T5c600.txt on the lead's line), a record written whole by a draw: the arm's answers 0.983 at none before
+to 0.944 at six, its held records 0.890 to 0.814, its sentences 0.886 to 0.773; the control at none and one before 0.989 and 0.984,
+0.899 and 0.903, 0.896 and 0.892. At the two depths both lines compare the arm stands 0.001 to 0.018 under the control: the drawn
+count sets 2,745 of a read's 8,060 records at none before and 1,802 at one where the control sets 4,062 at each, so the near depths
+take 0.68 and 0.44 of the control's records. A section's median time is 1,153 ms in the arm and 1,169 ms in the control over 600
+sections each, which is no timing read (the two ran one after the other). Not read here: the held text's code beside the two lines.

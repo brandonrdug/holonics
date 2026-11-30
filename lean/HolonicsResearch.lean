@@ -1507,4 +1507,5 @@ import HolonicsResearch.HNN.LatticeWindow
 import HolonicsResearch.HNN.NearestRecord
 import HolonicsResearch.HNN.StreamHeat
 import HolonicsResearch.HNN.TensionDose
+import HolonicsResearch.HNN.MoveSpan
 import HolonicsResearch.HNN.LeverDose
