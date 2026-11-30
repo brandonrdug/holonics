@@ -774,24 +774,53 @@ pub struct PassTerrain {
     /// where set. Why: composition carried where one law recurs over short chains of units (67 of 96 held records whole at W136k) and no
     /// prose sentence held; a sentence world one level up gives words the slots their neighbours fill.
     pub sentences: bool,
+    /// [definition; the lead, November 30, the subject form's premise] **The sentence world written as plain sentences**: where set (beside
+    /// `sentences`), a sentence record is its expression, a space, its answer and a full stop (`the dogs near a red woman run.`), and under
+    /// `strand` every place of it is compared, its subject's places with its answer's. Written as the word `plain` after `sentences`, only
+    /// where set. Why: answers-only regions left the subjects' places with no comparison, and from section 200 to 600 her own code there
+    /// rose about 0.4 bits a place while the bank's join cost them 0.035; and the equals sign's own place coded at 9.9 bits, a frame unlike
+    /// her prose, where every place compared at once cost her cut rows +0.037 nats a place (the record of November 28 §22).
+    pub plain: bool,
+    /// [definition; the run-time thread's law of November 30 02:36 UTC] **One tension a world**: where set (beside `sentences`), the
+    /// sentence world's tension `T_s` and its own count of records met; `tension_world` is then the arithmetic world's alone, and each
+    /// world takes `sites · T_k / (T_p + T_a + T_s)` of a section, its regions drawn in its own turn of kinds, so a world's misses raise its
+    /// own share (as the slices' tensions have since November 24). Written as `worlds T_S MET_S` last, only where set. Why: one budget and
+    /// one tension over both worlds left arithmetic 0.355 of the terrain's sites (a sentence region is 97.6 sites, an arithmetic one 35.8),
+    /// 0.37 of the line's arithmetic records a section for 1,400 sections, and its panel fell from 64 to 69 of 96 whole to 49 to 53.
+    pub worlds: Option<(u64, u64)>,
 }
 
 impl PassTerrain {
     pub fn to_line(&self) -> String {
-        format!("terrain {} {} {} {}{}{}", self.records, self.met, self.tension_world, self.tension_passage, if self.suffix { " suffix" } else if self.strand { " strand" } else { "" }, if self.sentences { " sentences" } else { "" })
+        format!("terrain {} {} {} {}{}{}", self.records, self.met, self.tension_world, self.tension_passage, if self.suffix { " suffix" } else if self.strand { " strand" } else { "" }, if self.sentences { if self.plain { " sentences plain" } else { " sentences" } } else { "" }) + &self.worlds.map_or(String::new(), |(t, m)| format!(" worlds {t} {m}"))
     }
 
     pub fn from_line(line: &str) -> Result<Self> {
-        let (line, sentences) = match line.strip_suffix(" sentences") {
+        let (line, worlds) = match line.rsplit_once(" worlds ") {
+            Some((l, w)) => {
+                let v: Vec<u64> = w.split(' ').map(|x| x.parse::<u64>().map_err(|_| TowerError::Refused("a terrain's worlds that are not two counts"))).collect::<Result<_>>()?;
+                let [t, m] = v[..] else { return refuse("a terrain's worlds that are not two counts") };
+                (l, Some((t, m)))
+            }
+            None => (line, None),
+        };
+        let (line, plain) = match line.strip_suffix(" sentences plain") {
             Some(l) => (l, true),
             None => (line, false),
+        };
+        let (line, sentences) = match line.strip_suffix(" sentences") {
+            Some(l) => (l, true),
+            None => (line, plain),
         };
         let w: Vec<&str> = line.split(' ').collect();
         let n = |w: &str| w.parse::<u64>().map_err(|_| TowerError::Refused("a terrain's count that is not a count"));
         if !(w.len() == 5 || (w.len() == 6 && (w[5] == "suffix" || w[5] == "strand"))) || w[0] != "terrain" {
-            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences]`");
+            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]]`");
         }
-        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences };
+        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds };
+        if t.worlds.is_some() && !t.sentences {
+            return refuse("a terrain's worlds with no sentence world");
+        }
         if t.records == 0 {
             return refuse("a terrain of no records a region");
         }
@@ -800,8 +829,25 @@ impl PassTerrain {
 
     /// The sites of a section of `sites` the terrain takes: `sites · T_w / (T_w + T_p)`, floored, or half where it has no reading.
     pub fn share(&self, sites: u64) -> u64 {
+        if self.worlds.is_some() {
+            let (a, s) = self.world_shares(sites);
+            return a + s;
+        }
         let (w, p) = (u128::from(self.tension_world), u128::from(self.tension_passage));
         if w + p == 0 { sites / 2 } else { u64::try_from(u128::from(sites) * w / (w + p)).unwrap_or(sites) }
+    }
+
+    /// [definition; [`PassTerrain::worlds`]] Each world's sites of a section, `sites · T_k / (T_p + T_a + T_s)`, floored (the arithmetic
+    /// world's, then the sentence world's), or a quarter each where nothing has been read; none for the sentence world where the terrain
+    /// holds one tension.
+    pub fn world_shares(&self, sites: u64) -> (u64, u64) {
+        let Some((ts, _)) = self.worlds else { return (self.share(sites), 0) };
+        let (a, s, p) = (u128::from(self.tension_world), u128::from(ts), u128::from(self.tension_passage));
+        if a + s + p == 0 {
+            return (sites / 4, sites / 4);
+        }
+        let part = |k: u128| u64::try_from(u128::from(sites) * k / (a + s + p)).unwrap_or(sites);
+        (part(a), part(s))
     }
 }
 

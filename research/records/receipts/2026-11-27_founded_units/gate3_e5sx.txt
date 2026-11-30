@@ -1,0 +1,10 @@
+gate 3 of e5sx (the line's branch at de3f6e28f: main with the plain frame, the off switch, one tension a world, the readout's rate option), p205, 03:50 to 04:00 UTC, on LINE_W109_ABS.
+P205_GATE3 exit=0 04:00:23 GATE_PARITY_FAMILIES covered
+STORE_PARITY_DONE calls=3 unequal=0 unequal_sites=0 unequal_entries=0 first=- EQUAL
+GATE_PARITY_SECTIONS unread: no lap trained from the parity's state (the 24 sections below are the reproduction)
+GATE_REPRO sections=24 line_lines=24 equal=24 EQUAL
+GATE_SAVE aside (a run shorter than the line's first save)
+GATE_READ_AT places=2000 against=reference
+GATE_READ cavity.tsv EQUAL
+GATE_ENGINE EQUAL
+
