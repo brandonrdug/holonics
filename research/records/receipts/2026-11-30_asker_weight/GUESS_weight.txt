@@ -1,0 +1,16 @@
+GUESS_W1, fixed November 30 00:48 UTC, before any read of a state trained with the asker's weight.
+
+Arm: the faster-gate arm (the gate's blocks at 2^(-9)) continued from its state at 400 sections with the asker's block live at a
+rate of its own. Control: the same sections without the asker's block. Read: read-face's join on the 400 held sentence records,
+split by split_join.py.
+
+At the arm's start (the table AB9_400): the answer's first symbol -0.110 bits a place; the subjects' and the equals signs' 46,226
+places +661 bits, +0.0143 a place.
+
+(a) After 400 sections the answer's first symbol's gain passes 0.20 bits a place and stands over the control's.   weight 0.55
+(b) The subjects' and equals signs' cost a place does not fall under +0.010 while the records are compared at their
+    answers alone.                                                                                                  weight 0.65
+
+Rule: (a) and (b) hold: the weight stays and the records' subjects are compared. (a) misses: her density does not tell the
+answers' places from the rest better than the readout's own growth does, and the block leaves. (b) misses (the cost falls with
+no place compared there): the weight learned from prose what an asking place is, and it stays.
