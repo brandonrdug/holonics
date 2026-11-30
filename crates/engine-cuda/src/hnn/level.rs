@@ -683,38 +683,53 @@ impl<'c> Resident<'c> {
         }
         let d1 = s.coarse.declaration.width;
         let a = field.declaration.alphabet;
-        let banks: Vec<(usize, usize, holonics_engine::field::unit_bank::StrandBank)> = tb
+        // [the run-time thread, November 30] The strands are cut into a share a thread, and each share sums its strands' covectors
+        // into one (`strand_bank_into`: the drive's rows a strand's epochs return to, and one rest), so no strand returns a vector
+        // of the bank's length. The sums are of integers on one grain with no release between them: the same bits in any cut.
+        // Reason: the line's bank is 591,884 entries of 128 bits, 9.5 MB, of which a strand writes about 1,500 in the drive; a
+        // section's 400 strands each returned it whole, and one thread summed them entry by entry.
+        type Banked = (usize, usize, holonics_engine::field::unit_bank::StrandBank);
+        let share = tb.unit_face.len().div_ceil(rayon::current_num_threads().max(1)).max(1);
+        let mut parts: Vec<(Vec<Banked>, holonics_engine::field::unit_bank::BankCovector)> = tb
             .unit_face
-            .par_iter()
-            .map(|(_, anchors, known, first)| -> Result<(usize, usize, holonics_engine::field::unit_bank::StrandBank)> {
-                let n = known.len();
-                let open = |i: usize| first + n + i;
-                let compared = |i: usize| i > 0 && unresolved[open(i)] != 0;
-                let targets: Vec<usize> = (0..n).map(|i| if compared(i) && staged[open(i)].0 != 0 { classes[open(i)] as usize } else { holonics_engine::field::UNCOMPARED }).collect();
-                let tots: Vec<Option<u128>> = (0..n).map(|i| compared(i).then(|| totals[open(i)] as u128)).collect();
-                let her = |i: usize, x: usize| u128::from(masses[open(i) * a + x]);
-                let residues = holonics_engine::field::unit_bank::epoch_residues(u, known, anchors, a);
-                Ok((*first, n, holonics_engine::field::unit_bank::strand_bank(field, &s.glue, &off, d1, anchors, &residues, &targets, &her, &tots, alpha)?))
+            .par_chunks(share)
+            .map(|strands| -> Result<(Vec<Banked>, holonics_engine::field::unit_bank::BankCovector)> {
+                let mut sum = holonics_engine::field::unit_bank::BankCovector::of(&off, d1);
+                let banks = strands
+                    .iter()
+                    .map(|(_, anchors, known, first)| -> Result<Banked> {
+                        let n = known.len();
+                        let open = |i: usize| first + n + i;
+                        let compared = |i: usize| i > 0 && unresolved[open(i)] != 0;
+                        let targets: Vec<usize> = (0..n).map(|i| if compared(i) && staged[open(i)].0 != 0 { classes[open(i)] as usize } else { holonics_engine::field::UNCOMPARED }).collect();
+                        let tots: Vec<Option<u128>> = (0..n).map(|i| compared(i).then(|| totals[open(i)] as u128)).collect();
+                        let her = |i: usize, x: usize| u128::from(masses[open(i) * a + x]);
+                        let residues = holonics_engine::field::unit_bank::epoch_residues(u, known, anchors, a);
+                        Ok((*first, n, holonics_engine::field::unit_bank::strand_bank_into(field, &s.glue, &off, d1, anchors, &residues, &targets, &her, &tots, alpha, &mut sum)?))
+                    })
+                    .collect::<Result<Vec<Banked>>>()?;
+                Ok((banks, sum))
             })
             .collect::<Result<_>>()?;
         let (mut sites, mut rows, mut shares, mut faces) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
-        for (first, n, b) in &banks {
-            for i in 0..*n {
-                if let (Some(row), Some(p)) = (b.rows[i].as_ref(), b.share[i]) {
-                    sites.push((first + n + i) as u32);
-                    rows.extend_from_slice(row);
-                    shares.push((first + n + i, p));
-                }
-                if let Some(f) = b.faces[i].as_ref() {
-                    faces.push((first + n + i, f.clone()));
+        for (banks, _) in parts.iter_mut() {
+            for (first, n, b) in banks.iter_mut() {
+                for i in 0..*n {
+                    if let (Some(row), Some(p)) = (b.rows[i].as_ref(), b.share[i]) {
+                        sites.push((*first + *n + i) as u32);
+                        rows.extend_from_slice(row);
+                        shares.push((*first + *n + i, p));
+                    }
+                    // the joined face moves to the run: it is read nowhere else
+                    if let Some(f) = b.faces[i].take() {
+                        faces.push((*first + *n + i, f));
+                    }
                 }
             }
         }
         if let Some(g) = tr.face_g.as_mut() {
-            for (_, _, b) in &banks {
-                for (k, &v) in b.g.iter().enumerate() {
-                    g[off.drive[0] + k] += v;
-                }
+            for (_, sum) in &parts {
+                sum.add_into(&mut g[off.drive[0]..]);
             }
         }
         Ok(((sites, rows), shares, faces))

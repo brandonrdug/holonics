@@ -8,11 +8,11 @@ keeps its capitals where the tool's table holds it. The [reading routes](README.
 for finding a record by its date or by a word of its title, and it reaches the entries that GitHub's listing of the
 directory leaves out (the listing stops at 1,000).
 
-1,779 records from July 2026 to November 2026. 425 receipts directories: 225 beside the records and 200 under [`receipts/`](receipts/). Receipt files that stand alone: 3.
+1,782 records from July 2026 to November 2026. 428 receipts directories: 225 beside the records and 203 under [`receipts/`](receipts/). Receipt files that stand alone: 3.
 
 | Month | Records | Receipts directories |
 |---|---|---|
-| [November 2026](#november-2026) | 178 | 141 |
+| [November 2026](#november-2026) | 181 | 144 |
 | [October 2026](#october-2026) | 282 | 205 |
 | [September 2026](#september-2026) | 577 | 79 |
 | [August 2026](#august-2026) | 450 | 0 |
@@ -21,8 +21,11 @@ directory leaves out (the listing stops at 1,000).
 ## November 2026
 
 - 2026-11-30 [A batchs buffers are sized by that batch so nothing kept fits the next the cards buffers become ranges of one block and the engines gate reads a reference of fewer places](2026-11-30_A_BATCHS_BUFFERS_ARE_SIZED_BY_THAT_BATCH_SO_NOTHING_KEPT_FITS_THE_NEXT_THE_CARDS_BUFFERS_BECOME_RANGES_OF_ONE_BLOCK_AND_THE_ENGINES_GATE_READS_A_REFERENCE_OF_FEWER_PLACES.md)
+- 2026-11-30 [A gate of the units content takes a word alike wherever it stands so the last taken noun wins the banks gain is her miss times its shift and what tells a head from a later noun stands in the charges the gate now reads](2026-11-30_A_GATE_OF_THE_UNITS_CONTENT_TAKES_A_WORD_ALIKE_WHEREVER_IT_STANDS_SO_THE_LAST_TAKEN_NOUN_WINS_THE_BANKS_GAIN_IS_HER_MISS_TIMES_ITS_SHIFT_AND_WHAT_TELLS_A_HEAD_FROM_A_LATER_NOUN_STANDS_IN_THE_CHARGES_THE_GATE_NOW_READS.md)
 - 2026-11-30 [A section of the deposit is one move on an entrys place and its carried step its cross ratio says turn or creep one grip fits the rate arms eight reads and the rate rests where the swing turns without work](2026-11-30_A_SECTION_OF_THE_DEPOSIT_IS_ONE_MOVE_ON_AN_ENTRYS_PLACE_AND_ITS_CARRIED_STEP_ITS_CROSS_RATIO_SAYS_TURN_OR_CREEP_ONE_GRIP_FITS_THE_RATE_ARMS_EIGHT_READS_AND_THE_RATE_RESTS_WHERE_THE_SWING_TURNS_WITHOUT_WORK.md)
+- 2026-11-30 [A strands bank covector is the rows its epochs write the banks host time was whole vectors summed on one thread](2026-11-30_A_STRANDS_BANK_COVECTOR_IS_THE_ROWS_ITS_EPOCHS_WRITE_THE_BANKS_HOST_TIME_WAS_WHOLE_VECTORS_SUMMED_ON_ONE_THREAD.md)
 - 2026-11-30 [The banks reading is one vector an epoch so it gains at the verbs places and pays at the subjects word edges one strength keeps the asking places share and a place sets its own weight from its density](2026-11-30_THE_BANKS_READING_IS_ONE_VECTOR_AN_EPOCH_SO_IT_GAINS_AT_THE_VERBS_PLACES_AND_PAYS_AT_THE_SUBJECTS_WORD_EDGES_ONE_STRENGTH_KEEPS_THE_ASKING_PLACES_SHARE_AND_A_PLACE_SETS_ITS_OWN_WEIGHT_FROM_ITS_DENSITY.md)
+- 2026-11-30 [The terrains worlds turn inside one budget set by one tension so a second world cut the firsts dose to a third and what a law pays at a shared entry grows as the square of the hold it lost](2026-11-30_THE_TERRAINS_WORLDS_TURN_INSIDE_ONE_BUDGET_SET_BY_ONE_TENSION_SO_A_SECOND_WORLD_CUT_THE_FIRSTS_DOSE_TO_A_THIRD_AND_WHAT_A_LAW_PAYS_AT_A_SHARED_ENTRY_GROWS_AS_THE_SQUARE_OF_THE_HOLD_IT_LOST.md)
 - 2026-11-29 [Agreement is the carry one reset on a held bit her leading place is a smeared phase and a steps budget is its chains](2026-11-29_AGREEMENT_IS_THE_CARRY_ONE_RESET_ON_A_HELD_BIT_HER_LEADING_PLACE_IS_A_SMEARED_PHASE_AND_A_STEPS_BUDGET_IS_ITS_CHAINS.md)
 - 2026-11-29 [A division is a cut the modulo is canonical the remainder is a section its sign is the direction of its next carry and a block divided by its ports leaves the covariance of the laws that share it](2026-11-29_A_DIVISION_IS_A_CUT_THE_MODULO_IS_CANONICAL_THE_REMAINDER_IS_A_SECTION_ITS_SIGN_IS_THE_DIRECTION_OF_ITS_NEXT_CARRY_AND_A_BLOCK_DIVIDED_BY_ITS_PORTS_LEAVES_THE_COVARIANCE_OF_THE_LAWS_THAT_SHARE_IT.md)
 - 2026-11-29 [A lap took 38 minutes on November 24 and 93 on November 29 a third of a section was the levels face on the host with the card idle and the face is now read once an epoch with its sums in 64 bits](2026-11-29_A_LAP_TOOK_38_MINUTES_ON_NOVEMBER_24_AND_93_ON_NOVEMBER_29_A_THIRD_OF_A_SECTION_WAS_THE_LEVELS_FACE_ON_THE_HOST_WITH_THE_CARD_IDLE_AND_THE_FACE_IS_NOW_READ_ONCE_AN_EPOCH_WITH_ITS_SUMS_IN_64_BITS.md)
