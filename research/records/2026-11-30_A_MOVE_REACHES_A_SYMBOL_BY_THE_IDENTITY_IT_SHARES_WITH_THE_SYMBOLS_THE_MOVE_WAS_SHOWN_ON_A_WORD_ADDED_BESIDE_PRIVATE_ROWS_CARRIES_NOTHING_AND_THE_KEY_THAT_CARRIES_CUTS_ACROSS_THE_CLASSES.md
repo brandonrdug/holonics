@@ -1362,3 +1362,136 @@ whether an item's lock fails by its letter or by its place along the line (36 it
 and ticks parted this way (§14's map reads the source's share alone: head 0 holds a copy's source from the second tick on,
 and no head at any tick holds a held reversal's above 0.13); the three panels with records before; DC0's address for a
 reversal; what reads the item's place along the line.
+
+## 16. The address reads place, and what a never-shown symbol adds to a key is what the lock pays (added 13:48 UTC)
+
+§15.9 left open what reads an item's place along the line. This section reads it on planted lines, at the saved states, on the
+host (`read-reach … heard:3:0`, 5 to 13 s a read; no card and no learner run). Two guesses were fixed before their reads
+(`GUESS_lock_plant.txt`: 4 of 6, then 2 of 4). Rulers and tables: `heard/plant_lines.py`, `plant_mixed.py`, `plant_sets.py`,
+`lock_plant.py`, `lock_mixed.py`, `lock_mixed_parts.py`, `lock_sets.py`, `lock_plant.txt`.
+
+### 16.1 What the code gives
+
+The control's declaration holds four heads on four frames, two of them still. Head 0 is a still head (`navigator.rs`,
+`frame_placed`): its frame is one at every place and its skin is one, so no distance enters its lock but through what the two
+sites' states hold. An open place hears every definite site before it (`contact.rs`, `ClassLists::support`), each scored by
+the lock, and the lock (atlas `tower.field-matching-lock`, November 1) is twice the pairing of the probe with the key less the
+key's power, a mode:
+
+    lock(p, k) = 2 Re(conj(p) k) − |k|² = |p|² − |p − k|²,    p = W_p r̂_i + b_p,    k = W_k r̂_j + b_k.
+
+Three consequences of the form (Lean `HNN/MoveSpan`, item 15): a silent key scores nothing against every probe, so a site
+whose key is near silent is a rest that any source must outscore; a part of a key that its probe does not hold lowers that
+source's lock by the part's power; a part of a probe that no key holds moves nothing, and the same part on both sides is a
+gain. The atlas held the first two since November 1, and neither guess of §15.9 nor the second guess here recovered them
+before it was fixed.
+
+### 16.2 On the shown sets both addresses read place
+
+Planted lines of 3 to 7 items at the control's state K (400 sections), the head's share on the right SITE at answer items 2
+and later (`lock_plant.py`):
+
+| line | items | the right site | another item | the first place |
+|---|---|---|---|---|
+| copy, capitals, distinct items | 31 | 0.917 | 0.046 | 0.000 |
+| copy, capitals, one capital repeated | 31 | 0.829 | 0.092 | 0.020 |
+| copy, digits, distinct | 34 | 0.835 | 0.108 | 0.000 |
+| copy, digits, one digit repeated | 34 | 0.848 | 0.097 | 0.000 |
+| reversal, digits, distinct | 36 | 0.993 | 0.006 | 0.000 |
+| reversal, digits, one digit repeated | 36 | 0.993 | 0.005 | 0.001 |
+
+A line of one repeated symbol gives the symbols nothing to tell its items apart by, and the head finds the right site as it
+does on a line of distinct ones. With the answer's item just before replaced by a symbol the line does not hold (8 lines a
+kind) the next item's right site holds 0.988 on capitals (0.974 on the plain lines), 0.774 on digits (0.834) and 0.996 for a
+reversal on digits (0.997). HR's state reads the same (0.827, 0.871 and 0.992 on the repeated lines). So on the sets a move
+was shown on, a copy's address and a reversal's are held by place, and the equality of the item written before with a
+source's neighbour is no operand of either. The guess held on the four copies and missed on the two reversals: one state
+does not hold the reflection `2m − i` linearly, and I took that for a chain through the symbols; the ticks compose it (the
+reversal's lock stands at 0.52 at the third tick and 0.99 at the fourth, §14), and a composition over ticks holds a place a
+single chart cannot. (The bracket lines of §15.9, where an item that follows the same symbol held 2.2 times one that shares
+nothing, are the one set whose lines repeat by their kind; the planted lines do not show that lean on capitals or digits.)
+
+### 16.3 What breaks the address is a never-shown symbol standing next to the source
+
+Five-item lines that mix capitals with lowercase letters, eight a kind, the right site's share by the answer's item
+(`lock_mixed.py`, K at 400 sections):
+
+| line | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| copy, capitals | 1.000 | 0.994 | 0.953 | 0.951 | 0.997 |
+| copy, lowercase | 0.997 | 0.562 | 0.794 | 0.733 | 0.800 |
+| copy, capitals with item 3 a lowercase letter | 1.000 | 0.994 | 0.929 | 0.788 | 0.987 |
+| copy, lowercase with item 3 a capital | 0.985 | 0.626 | 0.843 | 0.929 | 0.705 |
+| copy, capital sources, the answer's first three written in lowercase | 1.000 | 0.909 | 0.706 | 0.798 | 0.989 |
+| copy, lowercase sources, the answer's first three written as capitals | 0.997 | 0.409 | 0.505 | 0.043 | 0.329 |
+| reversal, digits | 0.991 | 0.999 | 0.994 | 0.974 | 0.994 |
+| reversal, digits with the middle item a capital | 0.570 | 0.373 | 0.626 | 0.109 | 0.792 |
+
+- The source's own symbol hardly matters: a lowercase source that stands after a capital holds 0.929 (row 4, item 4), and a
+  lowercase source in a capital line 0.929 (row 3, item 3).
+- The symbol standing just before decides: a capital source that stands after a lowercase letter holds 0.788 (row 3, item 4)
+  with 0.199 at the record's first place, and one item later the lock is back at 0.987. That line holds the letter before
+  the source and before the answering place alike, and row 5's item 4 (the letter before the answering place alone) reads
+  the same 0.798, so it does not part the two sides; rows 5 and 6, the same lines with the sides exchanged, do.
+- The sides pay in the order the lock's form gives. The key's side alone (row 6: lowercase before each source, capitals
+  written before the answering place) holds 0.04 to 0.51, with 0.867 at the first place at item 4. Both sides (row 2) hold
+  0.56 to 0.80. The probe's side alone (row 5) holds 0.71 to 0.91.
+- A reversal loses the items whose source stands next to the foreign symbol on either side (0.373 and 0.109), at HR's state
+  (0.462, 0.093) and HR2's (0.638, 0.053) alike; the first item's loss at K (0.570) is not HR2's (0.995).
+
+So a held copy's lock is not lost by the address's operand, which is place. Its larger term is the part a never-shown symbol
+sends into the key of the source that stands after it (row 6 against row 5): the chart's maps were deposited on states that hold the shown sets'
+rows, a row they never met is not taken out of the key, and the lock pays it against a rest that pays nothing. The fall along a
+held line (§15.9) is the same term at every interior item, and the first item escapes it because the line's word stands
+before its source.
+
+### 16.4 The held kinds at forty lines, and the located word
+
+Forty plain lines a kind (`plant_sets.py`, 3 to 7 items; items 2 and later, 160 places a kind; the right site, another item,
+the first place):
+
+| state | copy, lowercase | copy, capitals | copy, digits | reversal, digits | reversal, capitals | reversal, lowercase |
+|---|---|---|---|---|---|---|
+| K | 0.667 / 0.127 / 0.143 | 0.913 | 0.867 | 0.991 | 0.106 / 0.386 / 0.486 | 0.086 / 0.470 / 0.342 |
+| HR | 0.657 / 0.151 / 0.130 | 0.927 | 0.883 | 0.989 | 0.152 / 0.431 / 0.363 | 0.099 / 0.493 / 0.264 |
+| HR2 | 0.726 / 0.195 / 0.001 | 0.966 | 0.953 | 0.987 | 0.056 / 0.251 / 0.002 | 0.024 / 0.244 / 0.002 |
+| DC0 (the located word) | 0.850 / 0.102 / 0.004 | 0.914 | 0.948 | not this head's | not this head's | not this head's |
+
+A held reversal has no lock from its first item on (0.010 on capitals and 0.001 on lowercase at K, where a shown reversal's
+first item holds 0.995): every source of the line stands next to a symbol the reversal was not shown on, capitals among
+them though a copy reads them at 0.913. A chart takes a row out of a key only in the directions a move's covector pressed
+there, so each move's address is clean only on its own sets.
+
+At DC0, the arm whose symbols hold a word on the key located from her rows (§11.5), a copy's lock on never-shown letters
+holds 0.850 where the control's holds 0.667, beside 0.914 on capitals, and on the mixed lines a capital source after a
+lowercase letter holds 0.975 (0.788 at K) and a plain lowercase line 0.90 to 0.99 by item (0.56 to 0.80). The word repairs
+the copy's address: a letter whose opening shares rows with the shown symbols sends into its neighbour's key a part the
+chart already takes out. What the word does not give is the write: her face gives a never-shown letter 0.574 at DC0 (§15.8)
+with the head's share on it at 0.807 on the practice rows. (At DC0 head 0's last tick holds a reversal line's source as a
+copy would, 0.13 to 0.17 on shown digits; its reversal's address is another head's or tick's and is not read here.)
+
+### 16.5 The word and the heard face together, by hand
+
+The two arms are complements by these reads: the located word carries the address (0.667 to 0.850), and the head's shares
+read as a second face carry the write up to the address's share (§15.8). At DC0's state, her face and her head's shares
+weighed by their own record (`preq_gate.py`, the practice rows' 36 held items): a never-shown letter goes from 0.574 to
+0.652 at a rate of 1/16 (0.690 at 1/2), and to 0.807 at a gate of one. By the cross panels' count (written ≈ 108 × share^1.7,
+§15.4) that is 52 to 57 of 108 by record and 75 at a gate of one, against the word alone at 47 and the control at 20. No
+gate that a deposit places reaches the upper figure (§15.8), and on the passage every form of the second face costs.
+
+### 16.6 What stands
+
+1. On the sets a move was shown on, its address is held by place and by no symbol's identity (0.85): a line of one repeated
+   symbol is addressed as a line of distinct ones is, for a copy and for a reversal.
+2. A never-shown symbol breaks an address through the key of the source standing next to it, by the lock's own form: a
+   key's part its probe does not hold is paid in full against the rest (0.85). The source's own symbol is not the term.
+3. Each move's address is clean only on the sets its own covector pressed: capitals, shown to the copy, break the reversal
+   from its first item (0.8).
+4. A word that shares rows with the shown symbols repairs a copy's address on never-shown letters, 0.667 to 0.850 (0.8 on
+   the direction; one arm, one founding).
+5. The write is the remaining term: with the address at 0.85 her own face still gives the letter 0.574.
+
+Not checked: the same reads on the three panels with records before; DC0's reversal (another head or tick); which of the
+key's operands holds the neighbour's part (the opening's row of the symbol before, the near field's tick, or a moment); a
+word arm with the heard face trained together (every figure of §16.5 is two saved faces joined by hand); whether a state
+trained with the word and a reversal shown on two sets clears the reversal on a third.

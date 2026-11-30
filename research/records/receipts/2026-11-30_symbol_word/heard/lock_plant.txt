@@ -1,0 +1,190 @@
+The planted lines' reads (plant_lines.py 1130, plant_mixed.py 1131, plant_sets.py 1132 40; read-reach ... heard:3:0 on saved states, 5 to 13 s a read; head 0, the last tick; no card).
+
+== lock_plant.py, the control K at 400 sections
+# kind, places | the right site / another item of the line / the record's first place / elsewhere
+copy-capitals-plain, item 1                                  8 | 0.999 / 0.000 / 0.001 / 0.000
+copy-capitals-plain, items 2 and later                      31 | 0.917 / 0.046 / 0.000 / 0.037
+copy-capitals-same, item 1                                   8 | 0.978 / 0.001 / 0.002 / 0.020
+copy-capitals-same, items 2 and later                       31 | 0.829 / 0.092 / 0.020 / 0.059
+copy-capitals-wrong, the item after the replaced one         8 | 0.988 / 0.007 / 0.003 / 0.002
+copy-capitals-plain, the same item of the plain line         8 | 0.974 / 0.012 / 0.000 / 0.014
+copy-digits-plain, item 1                                    8 | 1.000 / 0.000 / 0.000 / 0.000
+copy-digits-plain, items 2 and later                        34 | 0.835 / 0.108 / 0.000 / 0.057
+copy-digits-same, item 1                                     8 | 0.999 / 0.000 / 0.000 / 0.000
+copy-digits-same, items 2 and later                         34 | 0.848 / 0.097 / 0.000 / 0.055
+copy-digits-wrong, the item after the replaced one           8 | 0.774 / 0.114 / 0.000 / 0.112
+copy-digits-plain, the same item of the plain line           8 | 0.834 / 0.058 / 0.000 / 0.108
+reverse-digits-plain, item 1                                 8 | 0.997 / 0.002 / 0.000 / 0.000
+reverse-digits-plain, items 2 and later                     36 | 0.993 / 0.006 / 0.000 / 0.001
+reverse-digits-same, item 1                                  8 | 0.999 / 0.001 / 0.000 / 0.000
+reverse-digits-same, items 2 and later                      36 | 0.993 / 0.005 / 0.001 / 0.000
+reverse-digits-wrong, the item after the replaced one        8 | 0.996 / 0.001 / 0.003 / 0.000
+reverse-digits-plain, the same item of the plain line        8 | 0.997 / 0.002 / 0.000 / 0.000
+
+== lock_plant.py, arm HR at 400 sections
+# kind, places | the right site / another item of the line / the record's first place / elsewhere
+copy-capitals-plain, item 1                                  8 | 1.000 / 0.000 / 0.000 / 0.000
+copy-capitals-plain, items 2 and later                      31 | 0.917 / 0.049 / 0.002 / 0.032
+copy-capitals-same, item 1                                   8 | 0.941 / 0.008 / 0.000 / 0.051
+copy-capitals-same, items 2 and later                       31 | 0.827 / 0.074 / 0.024 / 0.075
+copy-capitals-wrong, the item after the replaced one         8 | 0.924 / 0.008 / 0.062 / 0.005
+copy-capitals-plain, the same item of the plain line         8 | 0.943 / 0.035 / 0.004 / 0.019
+copy-digits-plain, item 1                                    8 | 1.000 / 0.000 / 0.000 / 0.000
+copy-digits-plain, items 2 and later                        34 | 0.841 / 0.115 / 0.000 / 0.044
+copy-digits-same, item 1                                     8 | 0.999 / 0.001 / 0.000 / 0.000
+copy-digits-same, items 2 and later                         34 | 0.871 / 0.103 / 0.000 / 0.026
+copy-digits-wrong, the item after the replaced one           8 | 0.808 / 0.138 / 0.000 / 0.054
+copy-digits-plain, the same item of the plain line           8 | 0.852 / 0.069 / 0.000 / 0.079
+reverse-digits-plain, item 1                                 8 | 0.999 / 0.001 / 0.000 / 0.000
+reverse-digits-plain, items 2 and later                     36 | 0.993 / 0.006 / 0.000 / 0.000
+reverse-digits-same, item 1                                  8 | 1.000 / 0.000 / 0.000 / 0.000
+reverse-digits-same, items 2 and later                      36 | 0.992 / 0.007 / 0.000 / 0.000
+reverse-digits-wrong, the item after the replaced one        8 | 0.998 / 0.002 / 0.000 / 0.000
+reverse-digits-plain, the same item of the plain line        8 | 0.997 / 0.003 / 0.000 / 0.000
+
+== lock_plant.py, arm DC0 (the located word) at 400 sections
+# kind, places | the right site / another item of the line / the record's first place / elsewhere
+copy-capitals-plain, item 1                                  8 | 0.996 / 0.004 / 0.000 / 0.000
+copy-capitals-plain, items 2 and later                      31 | 0.953 / 0.034 / 0.000 / 0.013
+copy-capitals-same, item 1                                   8 | 0.984 / 0.011 / 0.002 / 0.004
+copy-capitals-same, items 2 and later                       31 | 0.750 / 0.171 / 0.000 / 0.079
+copy-capitals-wrong, the item after the replaced one         8 | 0.895 / 0.100 / 0.000 / 0.004
+copy-capitals-plain, the same item of the plain line         8 | 0.953 / 0.019 / 0.000 / 0.028
+copy-digits-plain, item 1                                    8 | 0.991 / 0.008 / 0.000 / 0.002
+copy-digits-plain, items 2 and later                        34 | 0.929 / 0.054 / 0.000 / 0.017
+copy-digits-same, item 1                                     8 | 0.921 / 0.000 / 0.000 / 0.078
+copy-digits-same, items 2 and later                         34 | 0.807 / 0.181 / 0.000 / 0.012
+copy-digits-wrong, the item after the replaced one           8 | 0.925 / 0.049 / 0.000 / 0.027
+copy-digits-plain, the same item of the plain line           8 | 0.935 / 0.051 / 0.000 / 0.014
+reverse-digits-plain, item 1                                 8 | 0.002 / 0.938 / 0.000 / 0.060
+reverse-digits-plain, items 2 and later                     36 | 0.131 / 0.848 / 0.000 / 0.021
+reverse-digits-same, item 1                                  8 | 0.031 / 0.958 / 0.000 / 0.012
+reverse-digits-same, items 2 and later                      36 | 0.146 / 0.821 / 0.000 / 0.033
+reverse-digits-wrong, the item after the replaced one        8 | 0.190 / 0.793 / 0.000 / 0.017
+reverse-digits-plain, the same item of the plain line        8 | 0.160 / 0.828 / 0.000 / 0.011
+
+== lock_mixed.py, the control K at 400 sections
+# kind (lines) | the right site's share at answer items 1 to 5 | the record's first place's share at items 1 to 5
+copy-plain-cap     (8) | 1.000 0.994 0.953 0.951 0.997 | 0.000 0.000 0.000 0.000 0.000
+copy-plain-low     (8) | 0.997 0.562 0.794 0.733 0.800 | 0.003 0.002 0.020 0.205 0.174
+copy-ansLow        (8) | 1.000 0.909 0.706 0.798 0.989 | 0.000 0.000 0.008 0.176 0.000
+copy-ansCap        (8) | 0.997 0.409 0.505 0.043 0.329 | 0.003 0.017 0.224 0.867 0.595
+copy-oneLow        (8) | 1.000 0.994 0.929 0.788 0.987 | 0.000 0.000 0.010 0.199 0.000
+copy-oneCap        (8) | 0.985 0.626 0.843 0.929 0.705 | 0.015 0.002 0.003 0.012 0.270
+reverse-plain-dig  (8) | 0.991 0.999 0.994 0.974 0.994 | 0.000 0.000 0.000 0.002 0.003
+reverse-oneCap     (8) | 0.570 0.373 0.626 0.109 0.792 | 0.059 0.000 0.000 0.004 0.094
+reverse-oneLow     (8) | 0.459 0.362 0.419 0.827 0.704 | 0.111 0.000 0.000 0.003 0.050
+
+== lock_mixed.py, arm HR at 400 sections
+# kind (lines) | the right site's share at answer items 1 to 5 | the record's first place's share at items 1 to 5
+copy-plain-cap     (8) | 1.000 0.970 0.997 0.978 0.993 | 0.000 0.000 0.000 0.000 0.000
+copy-plain-low     (8) | 1.000 0.510 0.799 0.812 0.835 | 0.000 0.001 0.014 0.089 0.129
+copy-ansLow        (8) | 1.000 0.890 0.794 0.860 0.964 | 0.000 0.000 0.001 0.130 0.000
+copy-ansCap        (8) | 1.000 0.320 0.651 0.203 0.326 | 0.000 0.001 0.091 0.640 0.605
+copy-oneLow        (8) | 1.000 0.970 0.995 0.861 0.989 | 0.000 0.000 0.000 0.133 0.000
+copy-oneCap        (8) | 1.000 0.510 0.881 0.952 0.712 | 0.000 0.002 0.001 0.004 0.271
+reverse-plain-dig  (8) | 0.999 0.999 0.989 0.959 0.988 | 0.000 0.000 0.000 0.001 0.003
+reverse-oneCap     (8) | 0.850 0.462 0.787 0.093 0.776 | 0.002 0.000 0.001 0.003 0.101
+reverse-oneLow     (8) | 0.791 0.392 0.599 0.822 0.637 | 0.003 0.000 0.000 0.014 0.076
+
+== lock_mixed.py, arm HR2 at 400 sections
+# kind (lines) | the right site's share at answer items 1 to 5 | the record's first place's share at items 1 to 5
+copy-plain-cap     (8) | 0.998 0.996 0.995 0.999 0.983 | 0.001 0.000 0.000 0.000 0.000
+copy-plain-low     (8) | 0.985 0.519 0.714 0.892 0.870 | 0.001 0.000 0.000 0.000 0.000
+copy-ansLow        (8) | 0.998 0.927 0.513 0.709 0.844 | 0.001 0.003 0.003 0.001 0.000
+copy-ansCap        (8) | 0.985 0.544 0.535 0.653 0.862 | 0.001 0.004 0.001 0.086 0.001
+copy-oneLow        (8) | 0.998 0.996 0.981 0.989 0.978 | 0.001 0.000 0.000 0.000 0.000
+copy-oneCap        (8) | 0.994 0.599 0.755 0.983 0.978 | 0.001 0.001 0.000 0.000 0.000
+reverse-plain-dig  (8) | 0.999 0.999 0.989 0.934 0.998 | 0.000 0.000 0.000 0.001 0.000
+reverse-oneCap     (8) | 0.995 0.638 0.706 0.053 0.821 | 0.000 0.000 0.000 0.001 0.000
+reverse-oneLow     (8) | 0.979 0.464 0.411 0.150 0.611 | 0.000 0.000 0.000 0.002 0.000
+
+== lock_mixed.py, arm DC0 at 400 sections
+# kind (lines) | the right site's share at answer items 1 to 5 | the record's first place's share at items 1 to 5
+copy-plain-cap     (8) | 0.984 0.987 0.917 0.988 0.989 | 0.002 0.000 0.000 0.000 0.000
+copy-plain-low     (8) | 0.947 0.993 0.904 0.908 0.989 | 0.005 0.000 0.000 0.000 0.000
+copy-ansLow        (8) | 0.984 0.947 0.629 0.427 0.893 | 0.002 0.001 0.005 0.008 0.000
+copy-ansCap        (8) | 0.947 0.963 0.433 0.349 0.876 | 0.005 0.001 0.000 0.010 0.000
+copy-oneLow        (8) | 0.981 0.969 0.922 0.975 0.990 | 0.002 0.000 0.000 0.000 0.000
+copy-oneCap        (8) | 0.977 0.934 0.936 0.979 0.993 | 0.002 0.000 0.000 0.000 0.000
+reverse-plain-dig  (8) | 0.000 0.000 0.767 0.002 0.000 | 0.000 0.000 0.000 0.000 0.000
+reverse-oneCap     (8) | 0.000 0.000 0.499 0.005 0.000 | 0.000 0.000 0.000 0.000 0.000
+reverse-oneLow     (8) | 0.000 0.000 0.655 0.029 0.000 | 0.000 0.000 0.000 0.000 0.000
+
+== lock_mixed_parts.py, the control K: the right site / another item of the line / the record's first place / her answer's earlier places / elsewhere
+  copy-plain-low     item 1 | 0.997 / 0.000 / 0.003 / 0.000 / 0.000
+  copy-plain-low     item 2 | 0.562 / 0.360 / 0.002 / 0.002 / 0.075
+  copy-plain-low     item 3 | 0.794 / 0.178 / 0.020 / 0.005 / 0.004
+  copy-plain-low     item 4 | 0.733 / 0.048 / 0.205 / 0.006 / 0.007
+  copy-plain-low     item 5 | 0.800 / 0.011 / 0.174 / 0.013 / 0.001
+  copy-ansLow        item 1 | 1.000 / 0.000 / 0.000 / 0.000 / 0.000
+  copy-ansLow        item 2 | 0.909 / 0.004 / 0.000 / 0.001 / 0.087
+  copy-ansLow        item 3 | 0.706 / 0.262 / 0.008 / 0.024 / 0.000
+  copy-ansLow        item 4 | 0.798 / 0.025 / 0.176 / 0.001 / 0.000
+  copy-ansLow        item 5 | 0.989 / 0.010 / 0.000 / 0.001 / 0.000
+  copy-ansCap        item 1 | 0.997 / 0.000 / 0.003 / 0.000 / 0.000
+  copy-ansCap        item 2 | 0.409 / 0.553 / 0.017 / 0.009 / 0.012
+  copy-ansCap        item 3 | 0.505 / 0.144 / 0.224 / 0.002 / 0.125
+  copy-ansCap        item 4 | 0.043 / 0.013 / 0.867 / 0.075 / 0.002
+  copy-ansCap        item 5 | 0.329 / 0.003 / 0.595 / 0.036 / 0.036
+  copy-oneLow        item 1 | 1.000 / 0.000 / 0.000 / 0.000 / 0.000
+  copy-oneLow        item 2 | 0.994 / 0.006 / 0.000 / 0.000 / 0.000
+  copy-oneLow        item 3 | 0.929 / 0.060 / 0.010 / 0.000 / 0.000
+  copy-oneLow        item 4 | 0.788 / 0.013 / 0.199 / 0.000 / 0.000
+  copy-oneLow        item 5 | 0.987 / 0.012 / 0.000 / 0.001 / 0.000
+  copy-oneCap        item 1 | 0.985 / 0.000 / 0.015 / 0.000 / 0.000
+  copy-oneCap        item 2 | 0.626 / 0.286 / 0.002 / 0.000 / 0.086
+  copy-oneCap        item 3 | 0.843 / 0.152 / 0.003 / 0.002 / 0.000
+  copy-oneCap        item 4 | 0.929 / 0.015 / 0.012 / 0.044 / 0.000
+  copy-oneCap        item 5 | 0.705 / 0.003 / 0.270 / 0.016 / 0.007
+  reverse-oneCap     item 1 | 0.570 / 0.149 / 0.059 / 0.000 / 0.222
+  reverse-oneCap     item 2 | 0.373 / 0.627 / 0.000 / 0.000 / 0.000
+  reverse-oneCap     item 3 | 0.626 / 0.373 / 0.000 / 0.000 / 0.000
+  reverse-oneCap     item 4 | 0.109 / 0.886 / 0.004 / 0.000 / 0.001
+  reverse-oneCap     item 5 | 0.792 / 0.111 / 0.094 / 0.000 / 0.004
+
+== lock_sets.py, the control K at 400 sections
+# kind | item 1: places, the right site | items 2 and later: places, the right site / another item of the line / the record's first place
+copy-lowercase     |  40 0.932 | 160 0.667 / 0.127 / 0.143
+reverse-lowercase  |  40 0.001 | 160 0.086 / 0.470 / 0.342
+copy-capitals      |  40 0.994 | 160 0.913 / 0.058 / 0.010
+reverse-capitals   |  40 0.010 | 160 0.106 / 0.386 / 0.486
+copy-digits        |  40 0.997 | 160 0.867 / 0.081 / 0.000
+reverse-digits     |  40 0.995 | 160 0.991 / 0.007 / 0.001
+
+== lock_sets.py, arm HR at 400 sections
+# kind | item 1: places, the right site | items 2 and later: places, the right site / another item of the line / the record's first place
+copy-lowercase     |  40 0.979 | 160 0.657 / 0.151 / 0.130
+reverse-lowercase  |  40 0.001 | 160 0.099 / 0.493 / 0.264
+copy-capitals      |  40 0.999 | 160 0.927 / 0.049 / 0.010
+reverse-capitals   |  40 0.015 | 160 0.152 / 0.431 / 0.363
+copy-digits        |  40 0.998 | 160 0.883 / 0.096 / 0.001
+reverse-digits     |  40 0.999 | 160 0.989 / 0.009 / 0.001
+
+== lock_sets.py, arm HR2 at 400 sections
+# kind | item 1: places, the right site | items 2 and later: places, the right site / another item of the line / the record's first place
+copy-lowercase     |  40 0.928 | 160 0.726 / 0.195 / 0.001
+reverse-lowercase  |  40 0.095 | 160 0.024 / 0.244 / 0.002
+copy-capitals      |  40 0.994 | 160 0.966 / 0.024 / 0.001
+reverse-capitals   |  40 0.001 | 160 0.056 / 0.251 / 0.002
+copy-digits        |  40 0.999 | 160 0.953 / 0.037 / 0.002
+reverse-digits     |  40 0.999 | 160 0.987 / 0.010 / 0.000
+
+== lock_sets.py, arm DC0 at 400 sections
+# kind | item 1: places, the right site | items 2 and later: places, the right site / another item of the line / the record's first place
+copy-lowercase     |  40 0.822 | 160 0.850 / 0.102 / 0.004
+reverse-lowercase  |  40 0.094 | 160 0.102 / 0.782 / 0.000
+copy-capitals      |  40 0.975 | 160 0.914 / 0.080 / 0.000
+reverse-capitals   |  40 0.001 | 160 0.129 / 0.810 / 0.000
+copy-digits        |  40 0.991 | 160 0.948 / 0.046 / 0.000
+reverse-digits     |  40 0.116 | 160 0.167 / 0.814 / 0.000
+
+== preq_gate.py at arm DC0's state, the practice rows (her face and her head's shares weighed by their record)
+# set, places | no term: her code in nats (the written symbol's mean share) | then at each rate A: code (share) weight
+# rates A: 1/2, 1/4, 1/8, 1/16, 1/32, 1/64, 1/128
+sum                               41 | 2.378 (0.144) | 2.840 (0.128) 0.50 | 2.630 (0.133) 0.32 | 2.508 (0.137) 0.19 | 2.443 (0.140) 0.11 | 2.410 (0.142) 0.06 | 2.394 (0.143) 0.03 | 2.386 (0.144) 0.02
+sum (the end)                     16 | 0.056 (0.950) | 0.750 (0.475) 0.50 | 0.392 (0.688) 0.28 | 0.239 (0.802) 0.15 | 0.154 (0.867) 0.09 | 0.108 (0.904) 0.05 | 0.083 (0.926) 0.03 | 0.070 (0.937) 0.01
+copy-lowercase                    36 | 1.223 (0.574) | 0.549 (0.690) 0.50 | 0.578 (0.681) 0.47 | 0.634 (0.668) 0.43 | 0.710 (0.652) 0.37 | 0.789 (0.634) 0.32 | 0.862 (0.620) 0.27 | 0.927 (0.610) 0.22
+copy-lowercase (the end)           8 | 1.223 (0.512) | 1.916 (0.256) 0.50 | 2.076 (0.216) 0.57 | 2.249 (0.190) 0.61 | 2.356 (0.197) 0.61 | 2.384 (0.235) 0.57 | 2.336 (0.289) 0.51 | 2.217 (0.339) 0.44
+copy-capitals                     42 | 0.084 (0.922) | 0.068 (0.936) 0.50 | 0.069 (0.935) 0.45 | 0.070 (0.933) 0.36 | 0.073 (0.931) 0.26 | 0.076 (0.928) 0.16 | 0.079 (0.926) 0.09 | 0.081 (0.924) 0.05
+copy-capitals (the end)            8 | 0.377 (0.785) | 1.070 (0.392) 0.50 | 1.099 (0.381) 0.51 | 1.074 (0.394) 0.50 | 0.925 (0.460) 0.41 | 0.726 (0.557) 0.29 | 0.573 (0.646) 0.18 | 0.481 (0.707) 0.10
