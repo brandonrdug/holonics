@@ -13,6 +13,7 @@ drawn wide`) and its arms. Counts only; the records are generated arithmetic.
 | `product_carry.py` | the inner places of the products by 2 to 9 written at the reference, and as the place's own product without its carry |
 | `product_heads_WC2000.txt` | `read-product-heads` on WC/STATE.1000 (section 2,000) and the cross panel of none before: each tick and head's share on the aligned digit, the digit below, the second operand and the other digits, by width and by place (units, inner, lead); 452 ms of law on the host |
 | `GUESS_P5.txt`, `panel_by_multiplier.py`, `panel_by_multiplier.tsv`, `inner_by_multiplier.py`, `inner_by_multiplier_p249.txt` | the products by each multiplier 2 to 9 at three and five digits, written on three saved states: the inner places by multiplier and by place; scored in place |
+| `GUESS_P6.txt`, `panel_wide_sums.py`, `panel_wide_sums.tsv`, `sum_places.py`, `sum_places_p250.txt` | sums of three, four and five digits on three states: a sum's length is not carried past the widths written; scored in place |
 | `GUESS_P4.txt`, `products_p242.txt` | products in every arithmetic region (the terrain word `products`) beside the wide world continued, from section 2,000: the two-digit products rise, the wider ones and their inner places stay, every other kind falls |
 
 Device line. The arm p235 ran on the PC's card under `.local/gpu.lock` (12:38 to 12:48 UTC, e5td): the 24-section reproduction of T5a

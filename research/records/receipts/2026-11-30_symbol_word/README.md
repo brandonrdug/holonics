@@ -128,6 +128,7 @@ Receipts of the lead's build of November 30 07:00 to 07:10 UTC (`crates/engine/s
 | `heard_parity_logit.txt`, `GUESS_second_face_logit.txt` | the two-receiver gate on the card: parity EQUAL on 3 dwell sections, founded at zero (the equal budget); GUESS_S5, its arm from DS's section 800 without its bank beside the control |
 | `gate3_e5th.txt` | gate 3 of the two-receiver gate's card build: the line's parity, reproduction and read, and the writer on both realizations on DHE/STATE.400, EQUAL |
 | `second_face_p246_p248.txt` | the second face trained: the clamped gate's arms refused (sections 40 and 161), the two-receiver gate's arm DHE beside the control NBc (no carry to the held letters); GUESS_S5 scored |
+| `lock_planted_p251.txt` | the run-time thread's GUESS_LK10 written on the card: their planted second face (a quarter of lines unfitted) against her own face, on the cross panel |
 | `GUESS_second_face.txt` | GUESS_S4: the second face trained (gate founded at one half, and at zero) beside the control, from DS's section 800 without its bank |
 
 Device line. Every arm ran on the PC's card under `.local/gpu.lock`, on e5t3 (main at bf7793730 with the word): p214 (07:11 to 07:21
