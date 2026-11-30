@@ -126,10 +126,12 @@ Receipts of the lead's build of November 30 07:00 to 07:10 UTC (`crates/engine/s
 | `heard_parity_second.txt` | the second face's card half: parity EQUAL on 3 dwell sections at tick 2, the gate at one half, on DS's section 800 with its unit bank taken out |
 | `gate3_e5tg.txt` | gate 3 of the second face's card half (the gate as first built, clamped linear): the line's parity, its 24-section reproduction and its read EQUAL, and the writer on both realizations EQUAL on a state the shares join (LINE_W109R_SHARES) |
 | `heard_parity_logit.txt`, `GUESS_second_face_logit.txt` | the two-receiver gate on the card: parity EQUAL on 3 dwell sections, founded at zero (the equal budget); GUESS_S5, its arm from DS's section 800 without its bank beside the control |
+| `gate3_e5th.txt` | gate 3 of the two-receiver gate's card build: the line's parity, reproduction and read, and the writer on both realizations on DHE/STATE.400, EQUAL |
+| `second_face_p246_p248.txt` | the second face trained: the clamped gate's arms refused (sections 40 and 161), the two-receiver gate's arm DHE beside the control NBc (no carry to the held letters); GUESS_S5 scored |
 | `GUESS_second_face.txt` | GUESS_S4: the second face trained (gate founded at one half, and at zero) beside the control, from DS's section 800 without its bank |
 
 Device line. Every arm ran on the PC's card under `.local/gpu.lock`, on e5t3 (main at bf7793730 with the word): p214 (07:11 to 07:21
 UTC; the 24-section reproduction of T5a from T5_arm equal but its times, the projected state's panels, 400 sections and two saves'
 panels), p215 (07:22 to 07:31), p216 (07:32 to 07:50, two dwells of 400 sections) and p217 (the twin's three panels on e5t2, 07:50).
 Each projected 10 to 18 minutes and ran within it; the foundings and the projection ran on the host in seconds.
- p239 (13:57 to 14:13 UTC, e5te: main with the terrain word `shown`) ran GUESS_S1's arm and control, 400 sections each with two saves' panels (projection 17 minutes; measured 16). p240 (14:15 to 14:31 UTC) and p241 (14:33 to 14:50 UTC) ran GUESS_S2 and GUESS_S3 on e5te, each two runs of 400 sections (projections 17 and 18 minutes; measured 16 and 17).
+ p239 (13:57 to 14:13 UTC, e5te: main with the terrain word `shown`) ran GUESS_S1's arm and control, 400 sections each with two saves' panels (projection 17 minutes; measured 16). p240 (14:15 to 14:31 UTC) and p241 (14:33 to 14:50 UTC) ran GUESS_S2 and GUESS_S3 on e5te, each two runs of 400 sections (projections 17 and 18 minutes; measured 16 and 17). p246 (16:15 to 16:26 UTC, e5tg), p247 (parity, 16:39 to 16:42) and p248 (16:42 to 16:49, e5th) ran the second face's arms and the control; gate 3 of e5tg (16:26 to 16:36) and of e5th (16:50 to 17:00).

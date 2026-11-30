@@ -21,3 +21,6 @@ guess of 15:16 UTC (0.6): the reversal on never-shown letters 45 to 65 of 105, t
 (e) 0.5. DHS's gate bias at 400 stands at one quarter or more (16,384 of 65,536): the deposit keeps it open.
 (f) 0.55. DHS's seen moves written at their reference's length (the panel's len count, of the seen rows) within 6 of NBc's at 400.
 A miss of (a) and (b) with (e) held says the joined face reached her code and not her writes (the writer draws from the joined face too).
+
+SCORE, 2026-11-30 16:50 UTC, by the lead: not scored. Both arms were refused under the clamped gate (DHS at section 40, DHZ at 161: a pair's
+covector past the contact's return width), and the law changed before a rerun (#1295); the rerun is GUESS_S5. second_face_p246_p248.txt.
