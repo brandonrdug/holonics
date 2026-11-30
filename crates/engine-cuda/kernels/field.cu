@@ -5479,7 +5479,7 @@ __device__ __forceinline__ wide gained(wide v, int32_t beta, uint32_t *st) {
 // (`REV_ROWS · 16 · S` words of 32 bits, `rows_words` below) by asynchronous copies, each lane the entries it then reads, and waited for once:
 // the sixteen staged pairs' words, which the inner loop read one by one behind each load, now stand in flight together with no register held
 // for them. The word is read on 32 bits as `mul32` reads it, so the products are the same.
-extern "C" __global__ void __launch_bounds__(REV_ROWS * 32, 4) field_contact_rows(FieldWords w, uint32_t h, const int64_t *dyh, int64_t *ds, int64_t *dq) {
+extern "C" __global__ void __launch_bounds__(REV_ROWS * 32, 4) field_contact_rows(FieldWords w, uint32_t h, const int64_t *dyh, int64_t *ds, int64_t *dq, const wide *heard_dp) {
     extern __shared__ __align__(16) int32_t rows_words[];
     __shared__ uint32_t stj[REV_ROWS][32], stk[REV_ROWS][32];
     __shared__ int64_t dss[REV_ROWS][32];
@@ -5535,6 +5535,15 @@ extern "C" __global__ void __launch_bounds__(REV_ROWS * 32, 4) field_contact_row
         const uint32_t nslots = rcs[warp].open && rcs[warp].stretch == 0 ? 0 : crowd_slots(heard);
         const wide temper = temper_of(w, h, rcs[warp].open != 0);
         const int64_t *sbr = w.sb + (uint64_t)h * w.E + w.region_eoff[r] + (uint64_t)i * sites;
+        // [definition; the lead, November 30] The heard rows' covector at a definite source of an open row (`field_heard_back_dpi`, on the same
+        // `2^(−40)`), where this head and tick carry heard rows (`heard_dp` given), zero elsewhere.
+        const auto heard_at = [&](uint32_t j) -> wide {
+            if (heard_dp == nullptr || !rcs[warp].open || !definite_site(w, first + j)) {
+                return 0;
+            }
+            const uint32_t u = w.classes[first + j];
+            return u < w.A ? heard_dp[g * w.A + u] : 0;
+        };
         // The pair's covector `⟨δỹ_i, D ṽ_j⟩` on `2^(−40)`.
         const auto pair_dp = [&](uint32_t j, uint32_t k, uint32_t gap) -> wide {
             const int64_t *vj = values + (uint64_t)j * S;
@@ -5543,7 +5552,7 @@ extern "C" __global__ void __launch_bounds__(REV_ROWS * 32, 4) field_contact_row
                 // [P54 step 4] The carried value is under `2^63` (`D ≤ 2^30`): the covector's product is 64 by 64.
                 dp += mul64_128(dyi[x], (int64_t)carried_hs(w, hs, x % n, g, srow + k, gap, vj[x]));
             }
-            return dp;
+            return dp + heard_at(j);
         };
         // The same for a head of eight modes, from vector rows: the source's sixteen values as eight 16-octet loads
         // and its skins as two (`pair_score8`).
@@ -5572,7 +5581,7 @@ extern "C" __global__ void __launch_bounds__(REV_ROWS * 32, 4) field_contact_row
                 dp += mul64_128(dyi[2 * q], still_h ? t.x : carry_d(dec[(2 * q) & 7], t.x));
                 dp += mul64_128(dyi[2 * q + 1], still_h ? t.y : carry_d(dec[(2 * q + 1) & 7], t.y));
             }
-            return dp;
+            return dp + heard_at(j);
         };
         // The crowds: counts, places and their divisors.
         {
@@ -8413,5 +8422,167 @@ extern "C" __global__ void field_yard_rows_max(const void *a, uint32_t kind, uin
             m = g > m ? g : m;
         }
         out[r] = m;
+    }
+}
+
+// [definition; the lead, November 30, the run-time thread's ruling of 10:56 UTC] **The heard rows' bins** (`crate::field::heard`, the host's
+// strand pass): after tick `tick`'s contact, each open place `g`'s share on each symbol over head `h`'s row, `π[g][u] = Σ_(j : u_j = u) p_j`, the
+// row's entries at its region's sites as `contact_body` wrote them in the block `e` (zeroed before the tick, so an entry off the row's support
+// reads zero), each source's symbol its class (a definite site's alone; an open place is no source). One thread a site; the shares are words
+// on `2^(−SHARE_BITS)` and a row's sum is one, so a bin stands in 64 bits. A site that is not an open place, or a row skipped, reads zero.
+extern "C" __global__ void field_heard_bins(FieldWords w, const uint64_t *e, uint32_t h, uint64_t *bins) {
+    for (uint64_t g = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; g < w.T; g += (uint64_t)gridDim.x * blockDim.x) {
+        uint64_t *row = bins + g * w.A;
+        for (uint32_t u = 0; u < w.A; u++) {
+            row[u] = 0;
+        }
+        if (!w.unresolved[g] || skipped_row(w, g)) {
+            continue;
+        }
+        const uint32_t r = w.site_region[g];
+        const uint64_t first = w.region_off[r];
+        const uint32_t sites = w.region_off[r + 1] - (uint32_t)first, i = w.site_pos[g];
+        const uint64_t *erow = e + (uint64_t)h * w.E + w.region_eoff[r] + (uint64_t)i * sites;
+        for (uint32_t j = 0; j < sites; j++) {
+            const uint64_t p = erow[j];
+            if (p == 0 || !definite_site(w, first + j)) {
+                continue;
+            }
+            const uint32_t u = w.classes[first + j];
+            if (u < w.A) {
+                row[u] += p;
+            }
+        }
+    }
+}
+
+// [definition; the lead, November 30] **The heard rows' gate** at each open place: `g_t = rel(Σ_i a_i r̂_t[i], MATERIAL_BITS) + b`, `a` the
+// material's `D` words at `gate` and `b` the one after them (on the faces' grain), `r̂_t` the face's read of the place (`read`, `[t][D]`).
+// One thread a site; zero where the site is no open place.
+extern "C" __global__ void field_heard_gate(FieldWords w, const int32_t *gate, const int32_t *read, int64_t *gt) {
+    for (uint64_t g = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; g < w.T; g += (uint64_t)gridDim.x * blockDim.x) {
+        if (!w.unresolved[g] || skipped_row(w, g)) {
+            gt[g] = 0;
+            continue;
+        }
+        wide sum = 0;
+        for (uint32_t i = 0; i < w.D; i++) {
+            sum += (wide)gate[i] * (wide)read[g * w.D + i];
+        }
+        gt[g] = fit64(rel(sum, MATERIAL_BITS) + (wide)gate[w.D], w.status);
+    }
+}
+
+// [definition; the lead, November 30] **The heard rows in the lift**: at each open place, `v[i] = rel(Σ_u π[u] E[u][i], SHARE_BITS)` (the
+// encoding rows at `enc`) and `y[i] += rel(g_t v[i], 16)`, the lift the tied face then reads. One thread a site and coordinate. The bins'
+// sum regroups the host's sum over the row's sources by their symbols, with no release between, so the two give the same integers.
+extern "C" __global__ void field_heard_lift(FieldWords w, const uint64_t *bins, const int64_t *gt, uint64_t enc, int64_t *lift) {
+    const uint64_t cells = (uint64_t)w.T * w.D;
+    for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
+        const uint64_t g = c / w.D;
+        const uint32_t i = c % w.D;
+        if (!w.unresolved[g] || skipped_row(w, g) || gt[g] == 0) {
+            continue;
+        }
+        const uint64_t *row = bins + g * w.A;
+        wide sum = 0;
+        for (uint32_t u = 0; u < w.A; u++) {
+            if (row[u] != 0) {
+                sum += (wide)row[u] * (wide)w.theta[enc + (uint64_t)u * w.D + i];
+            }
+        }
+        const wide v = rel(sum, SHARE_BITS);
+        lift[c] = fit64((wide)lift[c] + rel((wide)gt[g] * v, 16), w.status);
+    }
+}
+
+// [definition; the lead, November 30] **The heard rows' return, the gate's covector at each open place**: `v` again from the bins, then
+// `dg_t = rel(Σ_i dy_i v_i, 16)` from the lift's covector `dy` (on `2^(−24)`). One thread a site; zero where the site is no open place.
+extern "C" __global__ void field_heard_back_dg(FieldWords w, const uint64_t *bins, uint64_t enc, const int64_t *dy, wide *dg) {
+    for (uint64_t g = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; g < w.T; g += (uint64_t)gridDim.x * blockDim.x) {
+        dg[g] = 0;
+        if (!w.unresolved[g] || skipped_row(w, g)) {
+            continue;
+        }
+        const uint64_t *row = bins + g * w.A;
+        wide total = 0;
+        for (uint32_t i = 0; i < w.D; i++) {
+            wide sum = 0;
+            for (uint32_t u = 0; u < w.A; u++) {
+                if (row[u] != 0) {
+                    sum += (wide)row[u] * (wide)w.theta[enc + (uint64_t)u * w.D + i];
+                }
+            }
+            total += (wide)dy[g * w.D + i] * rel(sum, SHARE_BITS);
+        }
+        dg[g] = rel(total, 16);
+    }
+}
+
+// [definition; the lead, November 30] **The heard rows' return through the place**: `dv_i = rel(dy_i g_t, 16)` kept for the encodings and
+// the bins, and the read's covector `dr̂_t[i] += rel(dg_t a_i, MATERIAL_BITS)` (added after `Rᵀ dy`, before the chart's adjoint). One thread a
+// site and coordinate.
+extern "C" __global__ void field_heard_back_dv(FieldWords w, const int32_t *gate, const int64_t *gt, const wide *dg, const int64_t *dy, int64_t *dv, int64_t *dr) {
+    const uint64_t cells = (uint64_t)w.T * w.D;
+    for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
+        const uint64_t g = c / w.D;
+        const uint32_t i = c % w.D;
+        if (!w.unresolved[g] || skipped_row(w, g)) {
+            dv[c] = 0;
+            continue;
+        }
+        dv[c] = fit64(rel((wide)dy[c] * (wide)gt[g], 16), w.status);
+        dr[c] = fit64((wide)dr[c] + rel(dg[g] * (wide)gate[i], MATERIAL_BITS), w.status);
+    }
+}
+
+// [definition; the lead, November 30] **The gate's own covector**: `a_i`'s `Σ_t dg_t r̂_t[i]` (the material family's `2^(−40)`) and `b`'s
+// `Σ_t dg_t` (the faces', `2^(−24)`), one thread an entry, the sites summed in order. Written whole to `gc` (`D + 1` words).
+extern "C" __global__ void field_heard_back_gate(FieldWords w, const wide *dg, const int32_t *read, wide *gc) {
+    for (uint32_t i = blockIdx.x * blockDim.x + threadIdx.x; i <= w.D; i += gridDim.x * blockDim.x) {
+        wide sum = 0;
+        for (uint64_t g = 0; g < w.T; g++) {
+            if (dg[g] != 0) {
+                sum += i < w.D ? dg[g] * (wide)read[g * w.D + i] : dg[g];
+            }
+        }
+        gc[i] = sum;
+    }
+}
+
+// [definition; the lead, November 30] **The encodings' covector from the heard rows**: `δE(u)_i += Σ_t rel(π_t[u] dv_t[i], SHARE_BITS)` into
+// the material's covector at `enc` (the tied back's grain), one thread an entry, the sites summed in order.
+extern "C" __global__ void field_heard_back_e(FieldWords w, wide *gcov, uint64_t enc, const uint64_t *bins, const int64_t *dv) {
+    const uint64_t cells = (uint64_t)w.A * w.D;
+    for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
+        const uint32_t u = c / w.D, i = c % w.D;
+        wide sum = 0;
+        for (uint64_t g = 0; g < w.T; g++) {
+            const uint64_t p = bins[g * w.A + u];
+            if (p != 0 && dv[g * w.D + i] != 0) {
+                sum += rel((wide)p * (wide)dv[g * w.D + i], SHARE_BITS);
+            }
+        }
+        gcov[enc + c] += sum;
+    }
+}
+
+// [definition; the lead, November 30] **The bins' covector**: `dπ_t[u] = Σ_i E(u)_i dv_t[i]` on `2^(−40)`, the grain of a pair's `⟨δỹ, Dṽ⟩`,
+// which the heard head's rows add to each definite source's pair covector at the heard tick (`field_contact_rows`). One thread a site and
+// symbol.
+extern "C" __global__ void field_heard_back_dpi(FieldWords w, uint64_t enc, const int64_t *dv, wide *dpi) {
+    const uint64_t cells = (uint64_t)w.T * w.A;
+    for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
+        const uint64_t g = c / w.A;
+        const uint32_t u = c % w.A;
+        if (!w.unresolved[g] || skipped_row(w, g)) {
+            dpi[c] = 0;
+            continue;
+        }
+        wide sum = 0;
+        for (uint32_t i = 0; i < w.D; i++) {
+            sum += (wide)w.theta[enc + (uint64_t)u * w.D + i] * (wide)dv[g * w.D + i];
+        }
+        dpi[c] = sum;
     }
 }
