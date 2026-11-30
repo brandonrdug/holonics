@@ -1674,6 +1674,50 @@ pub fn set_sentences(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [definition; the run-time thread, November 30 05:07 UTC] `set-terrain-count STATE STATE_SHA RECORDS OUT [drawn]`: **the state whose
+/// terrain's regions hold `RECORDS` records, or a count drawn under `RECORDS`** ([`holonics_engine::field::PassTerrain::drawn`]): its
+/// pass's terrain line with that count and, with the word `drawn`, the word last (without it the count is fixed and the word leaves);
+/// the terrain's records met and its tensions stand, and every other line is kept byte for byte. Refused on a state whose pass has no
+/// terrain, where the line would not change, and where a drawn count's bound is not a power of two, two or more.
+pub fn set_terrain_count(args: &[String]) -> Result<()> {
+    let drawn = args.get(5).map(String::as_str) == Some("drawn");
+    if args.len() != 5 && !(args.len() == 6 && drawn) {
+        return Err("set-terrain-count STATE STATE_SHA RECORDS OUT [drawn]".into());
+    }
+    let text = String::from_utf8(pinned_read(&args[1], &args[2], STATE_BUDGET)?)?;
+    let out = Path::new(&args[4]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let learner = Learner::from_text(&text).map_err(|e| e.to_string())?;
+    let mut pass = learner.pass.clone().ok_or("a state with no pass line")?;
+    let mut terrain = pass.terrain.clone().ok_or("a state whose pass has no terrain")?;
+    let old = terrain.to_line();
+    terrain.records = positive(&args[3])? as u64;
+    terrain.drawn = drawn;
+    let new = terrain.to_line();
+    if new == old {
+        return Err("a terrain that holds that count already".into());
+    }
+    // the line is read back by the terrain's own law, which refuses a drawn count's bound that is no power of two
+    let terrain = holonics_engine::field::PassTerrain::from_line(&new).map_err(|e| e.to_string())?;
+    pass.terrain = Some(terrain);
+    let mut next = learner.clone();
+    next.pass = Some(pass);
+    let written = next.to_text();
+    let expected: Vec<String> = text.lines().map(|l| if l == old { new.clone() } else { l.to_string() }).collect();
+    if written.lines().collect::<Vec<_>>() != expected.iter().map(String::as_str).collect::<Vec<_>>() {
+        return Err("a written terrain that changes a line other than its own".into());
+    }
+    let back = Learner::from_text(&written).map_err(|e| e.to_string())?;
+    if back.field != learner.field || back.pass != next.pass {
+        return Err("a written terrain whose state does not read back as the source's field and pass".into());
+    }
+    std::fs::write(out, &written)?;
+    println!("SET_TERRAIN_COUNT {new}");
+    Ok(())
+}
+
 /// [measurement; the lead, November 29] `write-sentence-panel OUT`: **the sentence world's held panel**, as `terrain_panel.py` writes the
 /// arithmetic world's: for each of its kinds, 16 held records ([`crate::sentences::held_record`]), each after three unheld records of its
 /// kind, a row `terrain:KIND:hN`, the known text (`\n` for a line feed) ending in the held expression and ` = `, and its answer. A
@@ -2588,8 +2632,8 @@ pub(crate) fn join_stretches(regions: Vec<OwnedRegion>, slices: &[usize], done: 
 
 /// A pass's slices as `NAME:PIECE:TAKEN`, joined by commas.
 /// [definition; the lead, November 21; drawn out of `train-store` on November 22 so the store's tension read meets the same terrain] **A
-/// section's terrain** ([`holonics_engine::field::PassTerrain`]): as many regions of `records` records of one kind as the terrain's share of
-/// the section's sites holds, every expression known and every answer and its line feed open (read by two streams where the terrain says
+/// section's terrain** ([`holonics_engine::field::PassTerrain`]): as many regions of `records` records of one kind (or of a count drawn a
+/// region, [`holonics_engine::field::PassTerrain::drawn`]) as the terrain's share of the section's sites holds, every expression known and every answer and its line feed open (read by two streams where the terrain says
 /// so), a region's kind turning with the terrain's count of records; the count moves in `pass`.
 #[derive(Default)]
 pub(crate) struct TerrainSection {
@@ -2629,9 +2673,12 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
         let cap = out.sites + world_budget;
         loop {
             // [the lead, November 29] With the word `sentences` the kinds turn over the arithmetic world's and then the sentence world's.
-            let kind = offset + usize::try_from((met / t.records) % kinds as u64).unwrap_or(0);
+            // [the run-time thread, November 30] Where the terrain's count is drawn (`PassTerrain::drawn`) the region's count of records
+            // and its kind are drawn at its first record's key; undrawn they are `records` and the regions' turn, as before.
+            let kind = offset + usize::try_from(t.region_kind(seed, met, kinds as u64)).unwrap_or(0);
+            let records = t.region_records(seed, met);
             let (mut classes, mut open, mut counted, mut last_start) = (Vec::new(), Vec::new(), 0usize, 0usize);
-            for r in 0..t.records {
+            for r in 0..records {
                 last_start = classes.len();
                 let (expression, answered) = match kind.checked_sub(crate::world::KINDS.len()) {
                     Some(s) => crate::sentences::record(s, seed ^ (met + r)),
@@ -2657,7 +2704,7 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
                 let (k, a) = (codec.encode(&known)?, codec.encode(&answered)?);
                 // [definition; the lead, November 21] In the writer's state every record but the last is known whole, and the last one's
                 // answer is open from a keyed place to its line feed (`PassTerrain::suffix`).
-                let from = match (t.suffix, r + 1 == t.records) {
+                let from = match (t.suffix, r + 1 == records) {
                     (false, _) => 0,
                     (true, false) => a.len(),
                     (true, true) => usize::try_from(crate::world::mix(seed ^ (met + r) ^ 0x7375_6666_6978) % a.len() as u64).unwrap_or(0),
@@ -2692,7 +2739,7 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
             out.regions.push((region, counted));
             out.last.push((last_start, met));
             out.kinds.push(kind);
-            (met, out.count, out.records) = (met + t.records, out.count + 1, out.records + t.records);
+            (met, out.count, out.records) = (met + records, out.count + 1, out.records + records);
         }
         if world_at == 0 {
             out.arith_regions = out.count;
@@ -2926,7 +2973,7 @@ pub fn set_terrain(args: &[String]) -> Result<()> {
         Some("strand") if before.strand => (false, true),
         Some(_) => return Err("the opening word is `suffix`, `strand` (on a pass read by two streams) or nothing".into()),
     };
-    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false, worlds: None };
+    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false, worlds: None, drawn: false };
     let line = terrain.to_line();
     let mut next = learner.clone();
     next.pass = Some(StorePass { terrain: Some(terrain), ..before });
@@ -4628,6 +4675,47 @@ mod tests {
         }
     }
     use holonics_engine::passage::{cut_of, lengths_of, state_of, Kind};
+
+    /// [definition; `PassTerrain::drawn`, the run-time thread, November 30] **A terrain's regions hold `records` records, or a count
+    /// drawn a region**: undrawn, every region holds `records` records of the kind the regions' turn gives, as before; drawn under eight,
+    /// a region holds one to seven records of one kind, its count and kind the terrain's draws at its first record's key, its records
+    /// the world's at the keys that follow, and the terrain's count of records met moves by what the section laid.
+    #[test]
+    fn a_terrains_regions_hold_their_count_of_records_fixed_or_drawn() {
+        use holonics_engine::field::PassTerrain;
+        let every: Vec<u8> = (b' '..=b'~').collect();
+        let codec = Codec::found(holonics_engine::units::Units::bytes(), &[(every.clone(), every)]).unwrap();
+        let seed = 0x5EED_u64;
+        let pass_of = |line: &str| StorePass { terrain: Some(PassTerrain::from_line(line).unwrap()), ..StorePass::from_line(&format!("pass prefix {} 0 4 7 15606223 41490 code 0 0 0 frontier 6 strand past", "0".repeat(64))).unwrap() };
+        let kinds = crate::world::KINDS.len() as u64;
+        for (line, drawn) in [("terrain 2 600 1 1 strand", false), ("terrain 8 600 1 1 strand drawn", true)] {
+            let mut pass = pass_of(line);
+            let t = pass.terrain.clone().unwrap();
+            let section = terrain_section(&mut pass, &codec, seed).unwrap();
+            assert!(section.count > 100, "{line}: {} regions", section.count);
+            let (mut met, mut counts) = (600u64, std::collections::BTreeMap::<u64, usize>::new());
+            for (((region, counted), &kind), &(last_start, first)) in section.regions.iter().zip(&section.kinds).zip(&section.last) {
+                let text = codec.decode(&region.classes);
+                let records = text.iter().filter(|&&b| b == b'\n').count() as u64;
+                assert_eq!((first, records, kind as u64), (met, t.region_records(seed, met), t.region_kind(seed, met, kinds)), "{line}: the region at record {met}");
+                assert!(if drawn { (1..8).contains(&records) } else { records == 2 && kind as u64 == (met / 2) % kinds });
+                let lines: Vec<u8> = (0..records).flat_map(|r| {
+                    let (e, a) = crate::world::record(kind, seed ^ (met + r));
+                    [e, b" = ".to_vec(), a, b"\n".to_vec()].concat()
+                }).collect();
+                assert_eq!(text, lines, "{line}: the region's records are the world's at its keys");
+                assert_eq!((*counted, region.strand), (region.classes.len() - 1, true), "every place past the first compared");
+                assert_eq!(text[..last_start].iter().filter(|&&b| b == b'\n').count() as u64, records - 1, "the last record's first place");
+                *counts.entry(records).or_default() += 1;
+                met += records;
+            }
+            assert_eq!((pass.terrain.as_ref().unwrap().met, section.records), (met, met - 600));
+            if drawn {
+                assert_eq!(counts.keys().copied().collect::<Vec<_>>(), (1..8).collect::<Vec<_>>(), "every count from one to seven is met: {counts:?}");
+                assert!(section.kinds.iter().collect::<std::collections::BTreeSet<_>>().len() == kinds as usize, "every kind is met");
+            }
+        }
+    }
 
     /// [definition; the record §4 item 1] **A stretch's draws and cut are the port's**: the draws stand on the octaves `[4, 8)` to `[256, 512)`,
     /// a stretch that would leave fewer than the least context takes the rest with its context under the rest, a true end follows only a piece

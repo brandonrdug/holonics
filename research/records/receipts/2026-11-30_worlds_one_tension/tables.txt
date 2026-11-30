@@ -124,3 +124,28 @@ A_200    passage     490.1±33.1  448.5±39.5  386.2±18.7  383.3±18.3 | 4384.0
 # a spread is kept to the generated worlds.
 # AB9w_400, the push and the held step (GUESS_heat.txt, the reading of 04:41Z): descent 816.5, the lines' external 128.8, the
 # first moment's share a = 1/8: spread 644.7, drift 171.8, heat 43.0 bits a section.
+
+# §8. The second build's read of AB9w STATE.400 (the lead's card, 32 sections in eight groups, 61.4 s; read as text from its log).
+# An answer's code in bits a place, the share of records a draw at the face's own temperature writes whole, the same at the
+# answer's first place; a region holds two records of one kind.
+kind	seen_bits	seen_whole	seen_first	held_bits	held_whole	held_first	panel_3_before	panel_1_before	panel_0_before
+sum	0.0234	0.961	0.992	0.0253	0.956	0.985	7	16	16
+difference	0.0207	0.971	0.989	0.0199	0.969	0.984	9	16	16
+product	0.0056	0.990	0.996	1.0794	0.480	0.824	5	9	11
+close	0.0002	0.999	1.000	0.0004	0.997	0.999	11	16	16
+copy	0.0001	0.999	1.000	0.0003	0.999	1.000	11	16	16
+reverse	0.0002	0.999	1.000	0.0002	0.999	1.000	10	16	16
+# The panel columns are records written whole of 16 by write-next at the same state with that many records before the held one
+# (three: the panel of November 21; one and none: receipts 2026-11-30_panel_posing). 16 times the held share: 15.3, 15.5, 7.7,
+# 16.0, 16.0, 16.0, 86.5 of 96 in all; the panels wrote 53, 89 and 91.
+#
+# A stream's push at the frozen state, the fall of its cost along the step the state holds, and the spread and the drift the
+# two part the push into at a = 1/8 (bits a section; the spread of a figure where the read gives it):
+stream	own	push	fall	spread	drift	heat	drift_over_push
+arithmetic	108.8	104.9±7.2	-1.25±0.99	99.6	5.39	6.64	0.051
+sentences	255.8	251.5±12.2	-9.63±0.41	244.8	6.69	16.32	0.027
+passage	381.8	372.5±17.2	+37.26±3.34	314.3	58.21	20.95	0.156
+held (never deposited)	1460	67.0±1.8	+0.55±0.38	62.3	4.70	4.15	-
+# The falls sum to +26.4 ± 3.3. The passage's fall by group of sections: 53.3, 47.0, 38.0, 33.5, 28.8, 40.8, 25.7, 30.9.
+# The read's own power holds 0.923 of the state's second moment (470,442 entries unopened); a half read whole less its two
+# parts holds 1.32e-2 of the whole's power; the expressions' two halves read 0.931 ± 0.024 against each other.

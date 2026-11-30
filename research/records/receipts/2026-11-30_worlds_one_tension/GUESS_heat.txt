@@ -139,3 +139,42 @@ GUESS_T3, fixed 2026-11-30T04:41Z, before the second build of read-world-covecto
 
 Rule: where (a) and (b) hold, an arm's push at a frozen state is read as its draw of the spread, the fall of a stream is read
 from WORLD_STEP, and no arm is judged by a push again.
+
+
+SCORES OF GUESS_T2 AND GUESS_T3, 2026-11-30T05:18Z, from the lead's read of AB9w STATE.400 with the second build (32 sections, 61.4 s on
+the card; the log read as text, its table in tables.txt §8).
+
+GUESS_T2
+(a) MISSED. The held step lowers the deposited streams' cost by 26.4 ± 3.3 bits a section, not 90 to 190. The section lines'
+    external (129) is the held step's fall on the one section that follows it, whose passage it shares; the read's fall is over
+    the 32 sections ahead. By group the passage's fall runs 53, 47, 38, 34, 29, 41, 26, 31 (37.3 on the mean): the step's hold
+    on the passage's content fades over a few sections. The generated worlds' falls are under zero, as a stream at rest gives
+    (sentence world -9.6, arithmetic -1.25).
+(b) HELD. Seen answers whole: sum 0.961, difference 0.971, product 0.990, close 0.999, copy 0.999, reverse 0.999.
+(c) Held products under 0.6: HELD (0.480; first place 0.824; 1.079 bits a place where the seen read 0.0056).
+    Held bracket words under 0.8: MISSED (0.997). A bracket word is no table: its law carries to the words never written.
+    Held copies and reversals within 0.05 of the seen: HELD (0.999 and 0.999).
+    Held sums and differences under 0.75: MISSED (0.956 and 0.969; their codes 0.0253 and 0.0199 bits a place beside the
+    seen 0.0234 and 0.0207).
+(d) HELD in its reading, MISSED in its cause. Held copies and reversals read whole at 0.999 where the panel wrote 11 and 10 of
+    16. The writer does not lose it: GUESS_T4 (receipts 2026-11-30_panel_posing) placed the loss in the panel's posing, a held
+    record set fourth in its region where the line's regions hold two, and the same writer wrote 16 of 16 of each with one
+    record before and with none.
+(e) MISSED by its letter. The held step's fall on the held answers is +0.55 ± 0.38 bits a section, 1.4 of its spreads.
+(f) MISSED. A half read whole less its two parts holds 1.32e-2 of the whole's power (1,762,144 entries differ): a covector
+    returned through the answers' places alone and one through the other places alone do not sum to the region's, to about a
+    ninth in amplitude. Not located; the codes do not depend on it. Guessed (0.6): the level's comparison is taken a unit, so a
+    region's targets parted by place part a unit's comparison too.
+(g) HELD. 0.931 ± 0.024.
+(h) HELD. 61.4 s.
+By the rule: (c)'s table holds for products alone, so the world's repair is the product's form (expressions that do not repeat);
+held reads as seen for every other kind, and the panel's 53 of 96 was neither the world's nor the writer's but the panel's.
+
+GUESS_T3
+(a) HELD. The arithmetic world's fall is -1.25 ± 0.99 bits a section.
+(b) HELD. Spread from the push and the fall 99.6 ± 6.8; the scatter's read 79.9 ± 40.
+(c) MISSED. Drift over push: the sentence world 6.7 of 251.5 (0.027), the arithmetic world 5.4 of 104.9 (0.051), the passage
+    58.2 of 372.5 (0.156). Both generated worlds stand at rest to a twentieth; the travelling stream is the passage.
+(d) HELD. 0.923.
+By the rule: a push at a frozen state is its draw of the spread (95% and 97% of the generated worlds' pushes), a stream's fall
+is read from WORLD_STEP, and no arm is judged by a push.

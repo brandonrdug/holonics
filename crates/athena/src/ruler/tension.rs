@@ -1039,7 +1039,13 @@ pub fn read_section_covectors(args: &[String]) -> Result<()> {
 /// and their mean code in bits a place, whole and by group; where its places are answers, its records (an answer through its line feed),
 /// `whole`, the mean over records of `2^(−the answer's bits)` (the share of records a draw at the face's own temperature writes whole,
 /// each place read with the reference before it), and `first`, the same at the answer's first place: the arithmetic world's answers by
-/// kind, seen and held, beside the terrain panel's whole and first counts of sixteen a kind.
+/// kind, seen and held, beside the terrain panel's whole and first counts of sixteen a kind. One `WORLD_DEPTH` line a stream of answers
+/// (the arithmetic world's, the held ones, the sentence world's) and a count of records before the answer in its region
+/// ([`WORLD_DEPTHS`]): its records, `whole` and `first`, an answer's code by the depth of its chain. The held regions hold the
+/// terrain's own count of records, drawn where the terrain draws it ([`holonics_engine::field::PassTerrain::drawn`]), so the read
+/// poses a held record as the line poses its own. Why by depth: the terrain panel of November 21 set a held record fourth in its
+/// region while the line's regions held two, and wrote 53 of 96 whole where the same writer wrote 89 and 91 with one record before
+/// and none; a code over all the places a region poses does not show which places it poses.
 ///
 /// One `WORLD_STEP` line a stream: the fall of its cost in bits a section along the step the state holds
 /// (`Σ_i X̄_i 2^(−rate_i) m_i / (⌊√v_i⌋ + 1)`, `m` the state's own first moment), by group. `C(X, k)` reads what a first moment equal
@@ -1130,9 +1136,9 @@ pub fn read_world_covectors(args: &[String], realization: &mut dyn holonics_engi
     };
     // A held region: the terrain's count of records of one kind, none ever written into a section, posed as the terrain poses its own.
     let (strand_past, strand_second) = (pass.past, pass.second);
-    let held_region = |kind: usize, at: u64| -> Result<(OwnedRegion, usize)> {
+    let held_region = |kind: usize, at: u64, records: u64| -> Result<(OwnedRegion, usize)> {
         let (mut classes, mut open) = (Vec::new(), Vec::new());
-        for r in 0..terrain.records {
+        for r in 0..records {
             let (mut known, mut answered) = crate::world::record_held(kind, seed ^ HELD_STREAM ^ (at + r));
             known.extend_from_slice(b" = ");
             answered.push(b'\n');
@@ -1151,7 +1157,10 @@ pub fn read_world_covectors(args: &[String], realization: &mut dyn holonics_engi
         })
     };
     let mut cut = Cut { seed, slices, pass };
-    let (mut done, mut turns, mut held_met) = (0usize, vec![0usize; arithmetic], 0u64);
+    let (mut done, mut turns, mut held_met, mut held_at) = (0usize, vec![0usize; arithmetic], 0u64, 0u64);
+    // An answer's code by the count of records before it in its region ([`WORLD_DEPTHS`], the last slot that count or more): the
+    // arithmetic world's answers, the held ones and the sentence world's.
+    let mut depths = [[WorldCode::default(); WORLD_DEPTHS]; 3];
     // The split's planted law, read once: the first section's first half whole, against its two parts.
     let mut parts_read = false;
     while done < sections {
@@ -1184,9 +1193,11 @@ pub fn read_world_covectors(args: &[String], realization: &mut dyn holonics_engi
         }
         for _ in 0..by[ANSWERS].len() + by[ANSWERS + 1].len() {
             let kind = usize::try_from(held_met % arithmetic as u64).unwrap_or(0);
-            let (region, counted) = held_region(kind, held_met * terrain.records)?;
+            // the held regions' counts are the terrain's own: `records`, or drawn at the region's first record where the terrain draws
+            let records = terrain.region_records(seed ^ HELD_STREAM, held_at);
+            let (region, counted) = held_region(kind, held_at, records)?;
             by[HELD].push((region, counted, arithmetic + 1 + kind));
-            held_met += 1;
+            (held_met, held_at) = (held_met + 1, held_at + records);
         }
         let (mut passage, mut slice_of, mut ends_of, mut counted_of) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
         while let Some(d) = cut.next() {
@@ -1239,19 +1250,27 @@ pub fn read_world_covectors(args: &[String], realization: &mut dyn holonics_engi
             }
             // An answer is a run of compared places; the expressions' and the passage's places are counted alone.
             let records = s == ANSWERS || s == ANSWERS + 1 || s == HELD || (s == SENTENCES && sentence_answers);
+            let depth_of = if s == HELD { 1 } else if s == SENTENCES { 2 } else { 0 };
             for ((region, _, slot), faces) in regions.iter().zip(&at_class) {
                 let code = &mut codes[group][*slot];
                 // the open run: its bits, its first place's bits, and whether every place of it had a mass
                 let mut run: Option<(f64, f64, bool)> = None;
+                // the answers this region has closed: the count of records before the open one
+                let mut before = 0usize;
                 for t in 0..=region.classes.len() {
                     let compared = t < region.classes.len() && faces.get(t).is_some_and(Option::is_some) && region.targets.as_ref().is_none_or(|tg| tg[t] != UNCOMPARED);
                     if !compared {
                         if let Some((bits, first, massed)) = run.take().filter(|_| records) {
+                            let deep = &mut depths[depth_of][before.min(WORLD_DEPTHS - 1)];
                             code.records += 1;
+                            deep.records += 1;
                             if massed {
                                 code.whole += (-bits).exp2();
                                 code.first += (-first).exp2();
+                                deep.whole += (-bits).exp2();
+                                deep.first += (-first).exp2();
                             }
+                            before += 1;
                         }
                         continue;
                     }
@@ -1321,6 +1340,11 @@ pub fn read_world_covectors(args: &[String], realization: &mut dyn holonics_engi
     if massless > 0 {
         println!("WORLD_CODE massless={massless}");
     }
+    for (stream, deep) in ["answers", "held", "sentences"].iter().zip(&depths) {
+        for (before, d) in deep.iter().enumerate().filter(|(_, d)| d.records > 0) {
+            println!("WORLD_DEPTH stream={stream} before={before} records={} whole={:.4} first={:.4}", d.records, d.whole / d.records as f64, d.first / d.records as f64);
+        }
+    }
     // Each entry's weight, the deposit's step for a unit first moment, `2^(−rate) / √(v + 1)`: `v` its second moment, or, where its
     // moments are unopened, the mean square of the read's own summed covector there, as its first section would open it.
     let (first, second) = learner.moments();
@@ -1385,6 +1409,11 @@ impl WorldCode {
         Self { bits: self.bits + o.bits, places: self.places + o.places, records: self.records + o.records, whole: self.whole + o.whole, first: self.first + o.first }
     }
 }
+
+/// [measurement; the run-time thread, November 30] **The counts of records before an answer `read-world-covectors` reads its code by**:
+/// none to six, and seven or more: the counts a terrain whose regions hold under eight records poses, the panel's fourth place among
+/// them (`WORLD_DEPTH`).
+const WORLD_DEPTHS: usize = 8;
 
 /// [measurement; the run-time thread, November 30] **The groups `read-world-covectors` sums a stream's covector in**: eight, so a product
 /// of two streams is read from 56 ordered pairs of unlike groups and its spread from eight reads that each leave one group out.

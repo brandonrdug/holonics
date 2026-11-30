@@ -57,7 +57,8 @@ C(a, a) is not over REACH (2) of its own spread is outside the read's reach at t
 parts, over the whole's), each stream's regions, sites and compared places a section, and each stream's code in bits a place with
 its spread over the groups (`WORLD_CODE`); where its places are answers, its records, `whole` (the mean over records of
 2^(−the answer's bits): the share a draw at the face's own temperature writes whole) and `first` (the same at the answer's first
-place), by kind for the seen and the held records. FAMILIES, where given, is a `families.tsv` of `read-widths` (family, name, ...)
+place), by kind for the seen and the held records, and by the count of records before the answer in its region (`WORLD_DEPTH`: an
+answer's code by the depth of its chain, the last count that many or more). FAMILIES, where given, is a `families.tsv` of `read-widths` (family, name, ...)
 for the names.
 """
 import itertools
@@ -176,6 +177,18 @@ def codes(text):
         spread = math.sqrt(sum((x - mean) ** 2 for x in means) / (len(means) - 1) / len(means)) if len(means) > 1 else float("nan")
         answers = (int(head["records"]), float(head["whole"]), float(head["first"])) if "records" in head else None
         out.append((head["stream"], head["kind"], int(head["places"]), float(head["bits"]), spread, answers))
+    return out
+
+
+def depths(text):
+    """Each stream of answers by the count of records before the answer in its region (`WORLD_DEPTH`): {stream: [(before, records,
+    whole, first)]}, the last count that many or more."""
+    out = {}
+    for line in text.splitlines():
+        words = line.split()
+        if words and words[0] == "WORLD_DEPTH":
+            head = dict(w.partition("=")[::2] for w in words[1:])
+            out.setdefault(head["stream"], []).append((int(head["before"]), int(head["records"]), float(head["whole"]), float(head["first"])))
     return out
 
 
@@ -361,6 +374,8 @@ def table(text, names=None):
     for stream, kind, places, code, spread, answers in codes(text):
         tail = f", {answers[0]} records, whole {answers[1]:.3f}, first {answers[2]:.3f}" if answers else ""
         lines.append(f"READ code {stream} {kind}: {code:.4f}±{cell(spread, 4)[1:]} bits a place over {places} places{tail}")
+    for stream, rows in depths(text).items():
+        lines.append(f"READ depth {stream}, whole (first) by records before: " + ", ".join(f"{before}: {whole:.3f} ({first:.3f}) of {records}" for before, records, whole, first in sorted(rows)))
     return "\n".join(lines) + "\n"
 
 
