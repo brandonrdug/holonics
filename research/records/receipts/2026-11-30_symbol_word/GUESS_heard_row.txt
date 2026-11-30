@@ -131,3 +131,16 @@ ruler on the two-stream pass, 60 rows a set, the earlier items at the reference;
      the reversal of held capitals 0.099 to 0.152 an item at 16 bits: 30 of 105 does not follow from the term. Its address
      is fixed on the digits it was shown on, as its content was; the term carries what a lock holds and no more.
  (e) is read at the last tick's head 0, the one head the block holds.
+
+Where the reversal's row stands on a symbol it was not shown, added 2026-11-30 11:30 UTC, before any state of the arm was read
+(heard/heard_where.py on the same output; the control's state, the last tick, head 0; places off the middle item, where the two
+sources differ):
+                              on the item of the answer's own index    on the item counted from the end
+   reverse on digits (238)                  0.003                                   0.991
+   reverse on held capitals (242)           0.226                                   0.065
+   reverse on held lowercase (236)          0.462                                   0.053
+ and on held capitals 0.395 of the row stands on the kind's word. Under the word "reverse", on a set the reversal was not
+ shown with, the head hears the copy's source more than the reversal's. So for the arm, said before it is read: where the
+ gate opens at a held capital's answer place under "reverse", the term writes the item of the answer's own index, a copy.
+ (f) then misses, and its misses read as copies; weight 0.7 that at 400 sections more held capitals under "reverse" are
+ written as the copy's item than as the reversal's.

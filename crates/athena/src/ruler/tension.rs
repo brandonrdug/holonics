@@ -1734,7 +1734,8 @@ pub fn read_reach(args: &[String]) -> Result<()> {
     // whose row at that tick and head met a source, the place's logits and each class's pairing with that row's three paths
     // ([`holonics_engine::field::Constitution::strand_heard_forms`]), a line a place in `OUT/heard.tsv`: `row`, `place`, the written
     // class, the face's sharpness (`-` where none), the row's sources (`site:class:share` on `2^(−63)`), then the logits and the three
-    // paths' pairings, each a list of one figure a class. No other setting is read with it.
+    // paths' pairings, each a list of one figure a class, and last the place's gate on the heard rows (zero where the field holds none).
+    // No other setting is read with it.
     if let Some(at) = settings.iter().position(|(n, _)| n.starts_with("heard:")) {
         let word = settings.remove(at).0;
         let w: Vec<&str> = word.split(':').collect();
@@ -1749,7 +1750,7 @@ pub fn read_reach(args: &[String]) -> Result<()> {
                 let Some(f) = f else { continue };
                 let sources: String = f.sources.iter().map(|&(j, p)| format!("{j}:{}:{p}", classes[j as usize])).collect::<Vec<_>>().join(" ");
                 let logits: Vec<i128> = f.logits.iter().map(|&z| i128::from(z)).collect();
-                text.push_str(&format!("{r}\t{t}\t{}\t{}\t{sources}\t{}\t{}\t{}\t{}\n", classes[t], f.beta.map_or("-".to_string(), |b| b.to_string()), list(&logits), list(&f.rows), list(&f.value), list(&f.out)));
+                text.push_str(&format!("{r}\t{t}\t{}\t{}\t{sources}\t{}\t{}\t{}\t{}\t{}\n", classes[t], f.beta.map_or("-".to_string(), |b| b.to_string()), list(&logits), list(&f.rows), list(&f.value), list(&f.out), f.gate));
             }
         }
         write_new(&out.join("heard.tsv"), text.as_bytes())?;

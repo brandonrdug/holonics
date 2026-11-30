@@ -97,6 +97,9 @@ pub struct HeardForms {
     pub value: Vec<i128>,
     /// Each class's pairing with the head's value through the tick's return, `Σ_i E(a)_i (O y)_i` over the head's modes, whole.
     pub out: Vec<i128>,
+    /// The place's gate on the heard rows, `rel(Σ_i a_i r̂_i, MATERIAL_BITS) + b` ([`Constitution::heard_gate`]); zero on a field
+    /// that holds no heard rows.
+    pub gate: i64,
 }
 
 /// [measurement; November 15, T7 of the theory thread's #841, `contact.crowd-slip-bound`] **An open row's far pairs heard as crowds where a
@@ -560,7 +563,7 @@ impl Constitution {
                 let centred: Vec<i128> = modes.iter().zip(&y).map(|(&c, &yv)| yv - i128::from(self.theta[l.v_bias + c])).collect();
                 let value = ve.iter().map(|row| row.iter().zip(&centred).map(|(&a, &b)| a * b).sum()).collect();
                 let out = oe.iter().map(|row| row.iter().zip(&y).map(|(&a, &b)| a * b).sum()).collect();
-                Ok(Some(HeardForms { logits, beta, sources: row.iter().map(|s| (s.j, s.p)).collect(), rows, value, out }))
+                Ok(Some(HeardForms { logits, beta, sources: row.iter().map(|s| (s.j, s.p)).collect(), rows, value, out, gate: self.heard_gate(&read.read)? }))
             })
             .collect()
     }

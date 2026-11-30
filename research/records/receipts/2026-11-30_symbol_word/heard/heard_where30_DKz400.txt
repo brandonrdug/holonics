@@ -1,0 +1,24 @@
+SET copy-capitals places=274
+  by the answer's index: 0:0.98(60) 1:0.97(60) 2:0.92(60) 3:0.73(48) 4:0.98(32) 5:0.94(14)
+  by the count of items: 3:0.96(36) 4:0.80(64) 5:0.97(90) 6:0.93(84)
+  the row stands on: source=0.918 word=0.022 after=0.019 item+1=0.015 item-2=0.009 item-1=0.008 item+2=0.006
+SET copy-digits places=262
+  by the answer's index: 0:1.00(60) 1:0.98(60) 2:0.90(60) 3:0.90(41) 4:0.92(27) 5:0.97(14)
+  by the count of items: 3:0.94(57) 4:0.97(56) 5:0.95(65) 6:0.93(84)
+  the row stands on: source=0.948 item+1=0.015 item-2=0.013 item-1=0.011 item+2=0.006 after=0.006
+SET copy-lowercase places=256
+  by the answer's index: 0:0.86(60) 1:0.74(60) 2:0.69(60) 3:0.70(40) 4:0.59(26) 5:0.69(10)
+  by the count of items: 3:0.78(60) 4:0.72(56) 5:0.72(80) 6:0.71(60)
+  the row stands on: source=0.732 word=0.096 after=0.066 item+2=0.055 item+1=0.037 item-1=0.007
+SET reverse-capitals places=269
+  by the answer's index: 0:0.03(60) 1:0.27(60) 2:0.14(60) 3:0.17(44) 4:0.04(28) 5:0.03(17)
+  by the count of items: 3:0.34(48) 4:0.06(64) 5:0.17(55) 6:0.05(102)
+  the row stands on: word=0.395 item-2=0.167 source=0.131 item-4=0.103 item+2=0.089 item-3=0.052 item-1=0.033 item-5=0.018 item+4=0.007
+SET reverse-digits places=272
+  by the answer's index: 0:0.99(60) 1:1.00(60) 2:1.00(60) 3:0.98(48) 4:1.00(33) 5:1.00(11)
+  by the count of items: 3:1.00(36) 4:0.99(60) 5:0.99(110) 6:0.99(66)
+  the row stands on: source=0.992
+SET reverse-lowercase places=273
+  by the answer's index: 0:0.00(60) 1:0.25(60) 2:0.15(60) 3:0.06(44) 4:0.01(35) 5:0.01(14)
+  by the count of items: 3:0.24(48) 4:0.06(36) 5:0.11(105) 6:0.03(84)
+  the row stands on: word=0.255 item+2=0.157 item-2=0.122 source=0.099 item-4=0.087 item-3=0.070 item-5=0.046 after=0.035 item+1=0.032 item-1=0.031 item+3=0.030 item+4=0.029 item+5=0.008

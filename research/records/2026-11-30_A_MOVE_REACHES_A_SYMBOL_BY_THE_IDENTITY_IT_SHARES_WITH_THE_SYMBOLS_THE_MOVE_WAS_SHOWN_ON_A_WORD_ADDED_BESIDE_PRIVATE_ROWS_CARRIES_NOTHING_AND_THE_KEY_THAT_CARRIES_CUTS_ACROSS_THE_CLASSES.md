@@ -1002,7 +1002,30 @@ the source heard whole. On the head's own shares 8 bits give 0.586 an item, whic
 write is 51 of 108, and a gate of one about 0.76, or 66. (f), the reversal of held capitals in 30 or more of 105, does not
 follow from the term: its head holds 0.13 of the row there. (e) is read at the last tick's head 0.
 
-### 14.6 Not checked
+### 14.6 Under the word "reverse", a set the reversal was not shown with is addressed as a copy (added 11:30 UTC)
+
+The same output read for where the row stands ([`heard_where.py`](receipts/2026-11-30_symbol_word/heard/heard_where.py),
+[`heard_where30_DKz400.txt`](receipts/2026-11-30_symbol_word/heard/heard_where30_DKz400.txt); the last tick, head 0, the places
+off a line's middle item, where the copy's source and the reversal's differ):
+
+| set under "reverse" (places) | on the item of the answer's own index | on the item counted from the end |
+|---|---|---|
+| digits, shown (238) | 0.003 | 0.991 |
+| capitals, held (242) | 0.226 | 0.065 |
+| lowercase, held (236) | 0.462 | 0.053 |
+
+On held capitals another 0.395 of the row stands on the kind's word. The cross world shows the reversal on digits and on
+the three brackets, and the copy on digits, capitals and brackets. So the word "reverse" turns the address on the sets it
+was shown with and leaves it the copy's on a set it was not: the address is a product of the kind's word and the items'
+rows, deposited on the products shown, and off them it is what those rows were addressed by before. It is §13.4 once more,
+at the lock where §13 had it at the content. In positions the two addresses are both free of the symbols: from answer `k`
+of a line of `n` items the copy's source stands `2n + 2` sites back and the reversal's `4 + 4k`. Nothing in the deposit
+asks the lock to be that function of counts alone.
+
+For the arm this was written into the guess file before any of its states was read: where the gate opens under "reverse"
+at a held capital's answer place, the term writes the item of the answer's own index, so (f)'s misses read as copies.
+
+### 14.7 Not checked
 
 The card's half and its parity against the host (the lead's, in progress when this was written); the arm; the gate's pace
 on a run (counted from the grains in §13.6, not read); whether the term's return to the shares draws the copy's lock further
