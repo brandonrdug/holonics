@@ -8903,6 +8903,74 @@ fn the_second_faces_covector_returns_its_difference_operand_by_operand() {
     assert!(up >= 20 && down >= 20 && near_one >= 6, "the bound is met from both sides: {up} up, {down} down, {near_one} past one half");
 }
 
+/// [definition; the lead, November 30] **The woven strings' covector matches the code's difference**: a second face woven of three
+/// strings (the block's own at the last tick's still head, the first tick's still head, the last tick's turned head), its grips drawn
+/// off their founding and its gate near the equal budget; every family's largest entries, the grips' among them, against the code's
+/// central difference, and founded on its own string the joint is that string's pointing (every other grip at zero).
+#[test]
+fn the_woven_strings_covector_matches_the_codes_difference() {
+    let past = true;
+    let plain = shaped(1);
+    let d = plain.declaration;
+    let from = plain.material_len();
+    let weave = vec![(0, 0), (d.ticks - 1, 1)];
+    let mut field = plain.with_heard_woven(d.ticks - 1, 0, crate::field::heard::HeardJoin::Shares, weave.clone()).unwrap().0;
+    let dw = d.width;
+    {
+        let h = field.heard.as_ref().unwrap();
+        assert_eq!(h.grips(dw), &[1 << FACE_BITS, 0, 0], "founded on its own string");
+        assert!(h.to_text().starts_with(&format!("heard {} 0 shares weave 0:0 {}:1\n", d.ticks - 1, d.ticks - 1)));
+    }
+    draw_from(&mut field, from);
+    {
+        let gate = &mut field.heard.as_mut().unwrap().gate;
+        gate[..dw].iter_mut().for_each(|v| *v >>= 5);
+        gate[dw] = 0;
+        gate[dw + 1] = 1 << FACE_BITS;
+        gate[dw + 2] = 3 << (FACE_BITS - 2);
+        gate[dw + 3] = 1 << (FACE_BITS - 1);
+    }
+    let code = |field: &Constitution, classes: &[usize]| -> i64 { field.strand_pass(classes, false, past).unwrap().faces.iter().zip(classes).skip(1).map(|(f, &c)| crate::field::ratio_code(f.masses[c], f.total)).sum() };
+    let sheets = |field: &Constitution, classes: &[usize]| -> Vec<Vec<u32>> { field.strand_pass(classes, true, past).unwrap().ticks.iter().flat_map(|c| c.classes.iter().map(|l| l.off.iter().chain(&l.members).copied().chain(l.probes.iter().flat_map(|p| std::iter::once(u32::MAX).chain(p.iter().copied()))).collect())).collect() };
+    let nudged = |field: &Constitution, i: usize, delta: i32| -> Constitution { let mut f = field.clone(); *f.material_mut().nth(i).unwrap() += delta; f };
+    let classes = drawn_classes(0xB4, 9, d.alphabet);
+    let pass = field.strand_pass(&classes, true, past).unwrap();
+    assert!(pass.strings.len() == 3 && pass.shares[1..].iter().all(|sh| sh.len() == d.alphabet), "three strings, the joint over the alphabet");
+    let mut g = vec![0i128; field.material_len()];
+    field.strand_returned(&classes, &classes, &pass, &mut g).unwrap();
+    let at = field.heard_at().unwrap();
+    assert!(g[at + dw + 1..at + dw + 4].iter().all(|&v| v != 0), "every grip takes a covector: {:?}", &g[at + dw + 1..at + dw + 4]);
+    let (mut read, mut seams, mut grips_read) = (0usize, 0usize, 0usize);
+    let temper_at = field.layout.temper;
+    for (start, len, grain) in field.families_all() {
+        let mut entries: Vec<usize> = (start..start + len).collect();
+        entries.sort_by_key(|&i| std::cmp::Reverse(g[i].unsigned_abs()));
+        for i in entries.into_iter().take(3).filter(|&i| g[i] != 0) {
+            let natural: u32 = if grain == MATERIAL_BITS { 40 } else { 24 };
+            let straddles = |delta: i32| sheets(&nudged(&field, i, delta), &classes) != sheets(&field, &classes) || sheets(&nudged(&field, i, -delta), &classes) != sheets(&field, &classes);
+            let shift = natural + grain - 20;
+            let Some((delta, h)) = probe_step(grain, &|delta: i32| (g[i] * 2 * delta as i128) >> shift, &straddles) else {
+                seams += 1;
+                continue;
+            };
+            let measured = if start == temper_at {
+                let at_k = |k: i32| code(&nudged(&field, i, k * (delta / 8)), &classes) as i128;
+                let weighted: i128 = (-8..=8).map(|k| k as i128 * at_k(k)).sum();
+                div_nearest(16 * weighted, 408) as i64
+            } else {
+                code(&nudged(&field, i, delta), &classes) - code(&nudged(&field, i, -delta), &classes)
+            };
+            let predicted = (g[i] * 2 * delta as i128) >> shift;
+            let tolerance = predicted.abs() / 8 + ((64 * (classes.len() as i128 - 1)) << h);
+            assert!((measured as i128 - predicted).abs() <= tolerance, "entry {i} (grain {grain}) at {h} halvings: measured {measured}, predicted {predicted}");
+            read += 1;
+            grips_read += usize::from(i > at + dw);
+        }
+    }
+    eprintln!("WOVEN_COVECTOR_PROBES read={read} on_a_seam={seams} of_the_grips={grips_read}");
+    assert!(read >= 40 && 8 * seams <= read && grips_read >= 2, "read {read} probes, {seams} on a seam, {grips_read} of the grips'");
+}
+
 /// [definition; the run-time thread, November 30] **The strand's covector with the heard shares as a second face matches its code's
 /// difference**, family by family at its largest entries, the gate's two families among them, and the shares' return alone, as
 /// `the_strands_covector_with_heard_rows_matches_the_codes_difference` reads the rows' form: the budget's logit stands within a third

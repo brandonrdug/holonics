@@ -1,0 +1,36 @@
+held speech: share of steps of three levels or more wave:0=0.000 wave:32=0.024 wave:64=0.032 wave:96=0.006
+strings: 0=h2_0 1=h0_0 2=h1_0 3=h3_0 4=h0_1 5=h1_1 6=h2_1 7=h3_1
+control (her face)           wave:0   places= 715 bits=1.098 atP=0.331 jump=0.006 far=0.000
+control (her face)           wave:32  places=1200 bits=0.819 atP=0.517 jump=0.039 far=0.000
+control (her face)           wave:64  places=  31 bits=2.318 atP=0.306 jump=0.050 far=0.000
+control (her face)           wave:96  places= 344 bits=0.678 atP=0.351 jump=0.007 far=0.000
+p259 (own string, unfloored) wave:0   places= 715 bits=1.365 atP=0.303 jump=0.035 far=0.000
+p259 (own string, unfloored) wave:32  places=1200 bits=0.891 atP=0.516 jump=0.046 far=0.000
+p259 (own string, unfloored) wave:64  places=  31 bits=2.648 atP=0.267 jump=0.170 far=0.000
+p259 (own string, unfloored) wave:96  places= 344 bits=0.908 atP=0.330 jump=0.016 far=0.000
+woven founded (own grip 1)   wave:0   places= 715 bits=1.367 atP=0.302 jump=0.035 far=0.002
+woven founded (own grip 1)   wave:32  places=1200 bits=0.894 atP=0.515 jump=0.046 far=0.002
+woven founded (own grip 1)   wave:64  places=  31 bits=2.650 atP=0.266 jump=0.169 far=0.002
+woven founded (own grip 1)   wave:96  places= 344 bits=0.911 atP=0.329 jump=0.016 far=0.002
+woven equal grips 1          wave:0   places= 715 bits=1.229 atP=0.356 jump=0.004 far=0.000
+woven equal grips 1          wave:32  places=1200 bits=0.851 atP=0.528 jump=0.024 far=0.000
+woven equal grips 1          wave:64  places=  31 bits=2.610 atP=0.384 jump=0.027 far=0.000
+woven equal grips 1          wave:96  places= 344 bits=0.695 atP=0.351 jump=0.003 far=0.000
+woven equal grips 1/K        wave:0   places= 715 bits=1.230 atP=0.323 jump=0.020 far=0.003
+woven equal grips 1/K        wave:32  places=1200 bits=0.897 atP=0.493 jump=0.045 far=0.003
+woven equal grips 1/K        wave:64  places=  31 bits=2.360 atP=0.290 jump=0.102 far=0.003
+woven equal grips 1/K        wave:96  places= 344 bits=0.742 atP=0.339 jump=0.007 far=0.003
+gate 0.0156: even places 0.9149 bits, grips h2_0=0.72 h0_0=0.00 h1_0=0.00 h3_0=0.00 h0_1=2.26 h1_1=0.00 h2_1=1.28 h3_1=0.00
+gate 0.0625: even places 0.9087 bits, grips h2_0=0.83 h0_0=0.00 h1_0=0.00 h3_0=0.08 h0_1=3.11 h1_1=0.00 h2_1=1.46 h3_1=0.00
+gate 0.1250: even places 0.9049 bits, grips h2_0=0.82 h0_0=0.00 h1_0=0.00 h3_0=0.22 h0_1=3.14 h1_1=0.00 h2_1=1.19 h3_1=0.00
+gate 0.2500: even places 0.9070 bits, grips h2_0=0.82 h0_0=0.27 h1_0=0.00 h3_0=0.00 h0_1=3.04 h1_1=0.00 h2_1=0.09 h3_1=0.00
+gate 0.5000: even places 0.9449 bits, grips h2_0=0.32 h0_0=0.19 h1_0=0.19 h3_0=0.25 h0_1=0.62 h1_1=0.36 h2_1=0.00 h3_1=0.00
+located: gate 0.1250, grips h2_0=0.82 h0_0=0.00 h1_0=0.00 h3_0=0.22 h0_1=3.14 h1_1=0.00 h2_1=1.19 h3_1=0.00; her face alone on the even places 0.9182 bits
+woven located (odd places)   wave:0   places= 715 bits=1.029 atP=0.349 jump=0.006 far=0.000
+woven located (odd places)   wave:32  places=1200 bits=0.775 atP=0.514 jump=0.033 far=0.000
+woven located (odd places)   wave:64  places=  31 bits=2.174 atP=0.276 jump=0.055 far=0.000
+woven located (odd places)   wave:96  places= 344 bits=0.841 atP=0.347 jump=0.005 far=0.000
+control (odd places)         wave:0   places= 715 bits=1.037 atP=0.347 jump=0.006 far=0.000
+control (odd places)         wave:32  places=1200 bits=0.785 atP=0.513 jump=0.037 far=0.000
+control (odd places)         wave:64  places=  31 bits=2.182 atP=0.273 jump=0.062 far=0.000
+control (odd places)         wave:96  places= 344 bits=0.843 atP=0.348 jump=0.005 far=0.000

@@ -2049,11 +2049,18 @@ pub fn set_bank_gate_rate(args: &[String]) -> Result<()> {
 /// [the run-time thread, November 30] With the word `shares` the same block joins the head's shares by symbol as a second face under one
 /// budget (`HeardJoin::Shares`, the heard module's second law): founded at zero every face reads as before, and the gate opens by its own
 /// covector where the head's share of the written symbol passes hers.
+/// [the lead, November 30] With `shares weave T:H,T:H,…` the strings at those ticks and heads are woven with the block's own
+/// ([`holonics_engine::field::heard::HeardRows::weave`]), founded on its own string: its grip one, every woven string's zero.
 pub fn found_heard(args: &[String]) -> Result<()> {
-    if !(args.len() == 7 || (args.len() == 8 && args[7] == "shares")) {
-        return Err("found-heard STATE STATE_SHA OUT TICK HEAD RATE [shares]".into());
+    let usage = "found-heard STATE STATE_SHA OUT TICK HEAD RATE [shares [weave T:H,T:H,…]]";
+    if !(args.len() == 7 || (args.len() == 8 && args[7] == "shares") || (args.len() == 10 && args[7] == "shares" && args[8] == "weave")) {
+        return Err(usage.into());
     }
-    let join = if args.len() == 8 { holonics_engine::field::heard::HeardJoin::Shares } else { holonics_engine::field::heard::HeardJoin::Rows };
+    let join = if args.len() >= 8 { holonics_engine::field::heard::HeardJoin::Shares } else { holonics_engine::field::heard::HeardJoin::Rows };
+    let weave: Vec<(usize, usize)> = match args.get(9) {
+        Some(list) => list.split(',').map(|th| th.split_once(':').and_then(|(t, h)| Some((t.parse().ok()?, h.parse().ok()?))).ok_or(usage)).collect::<std::result::Result<_, _>>()?,
+        None => Vec::new(),
+    };
     let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
     let end = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
     if end.to_text().as_bytes() != text.as_slice() {
@@ -2064,13 +2071,13 @@ pub fn found_heard(args: &[String]) -> Result<()> {
         return Err("a founded state's path that exists".into());
     }
     let (tick, head, rate): (usize, usize, u32) = (args[4].parse()?, args[5].parse()?, args[6].parse()?);
-    let founded = end.with_heard_joined(tick, head, rate, join).map_err(|e| e.to_string())?;
+    let founded = end.with_heard_woven(tick, head, rate, join, weave).map_err(|e| e.to_string())?;
     let written = founded.to_text();
     if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
         return Err("a learner that does not read back as itself".into());
     }
     std::fs::write(out, &written)?;
-    println!("FOUND_HEARD tick={tick} head={head} join={join:?} at={:?} entries={} own_rates={} lattice={}", founded.field.heard_at(), founded.field.material_len(), founded.own_rates.is_some(), founded.lattice.is_some());
+    println!("FOUND_HEARD tick={tick} head={head} join={join:?} weave={:?} at={:?} entries={} own_rates={} lattice={}", founded.field.heard.as_ref().map(|h| h.weave.clone()).unwrap_or_default(), founded.field.heard_at(), founded.field.material_len(), founded.own_rates.is_some(), founded.lattice.is_some());
     Ok(())
 }
 

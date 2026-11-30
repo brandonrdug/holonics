@@ -461,6 +461,11 @@ impl Constitution {
         if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("heard ")) {
             lines.next();
             // (a third word `shares` where the row joins as a second face, [`crate::field::heard::HeardJoin`])
+            // (and after it `weave T:H …`, the strings woven with the block's own, [`crate::field::heard::HeardRows::weave`])
+            let (head, weave) = match head.split_once(" weave ") {
+                Some((h, w)) => (h, w.split(' ').map(|th| th.split_once(':').and_then(|(t, h)| Some((t.parse::<usize>().ok()?, h.parse::<usize>().ok()?))).ok_or(TowerError::Refused("a woven string that is not TICK:HEAD"))).collect::<Result<Vec<_>>>()?),
+                None => (head, Vec::new()),
+            };
             let (counts, join) = match head.strip_suffix(" shares") {
                 Some(rest) => (rest, crate::field::heard::HeardJoin::Shares),
                 None => (head, crate::field::heard::HeardJoin::Rows),
@@ -468,10 +473,11 @@ impl Constitution {
             let w: Vec<usize> = counts.split(' ').skip(1).map(|x| x.parse::<usize>().map_err(|_| TowerError::Refused("heard rows whose tick and head are not counts"))).collect::<Result<_>>()?;
             let [tick, h] = w[..] else { return refuse("heard rows that are not a tick and a head") };
             let gate = read_numbers::<i32>(lines.next())?;
-            if tick >= field.declaration.ticks || h >= field.declaration.heads || gate.len() != crate::field::heard::HeardRows::len(field.declaration.width) {
-                return refuse("heard rows outside the ticks or heads, or a gate that is not the lift's width and one");
+            let (ticks, heads) = (field.declaration.ticks, field.declaration.heads);
+            if tick >= ticks || h >= heads || gate.len() != crate::field::heard::HeardRows::len_woven(field.declaration.width, weave.len()) || weave.iter().enumerate().any(|(i, &(t, hh))| t >= ticks || hh >= heads || (t, hh) == (tick, h) || weave[..i].contains(&(t, hh))) || (!weave.is_empty() && join != crate::field::heard::HeardJoin::Shares) {
+                return refuse("heard rows outside the ticks or heads, a gate that is not the lift's width and one (and a grip a string), or a weave off the second face");
             }
-            field.heard = Some(crate::field::heard::HeardRows { tick, head: h, gate, join });
+            field.heard = Some(crate::field::heard::HeardRows { tick, head: h, gate, join, weave });
         }
         Ok(field)
     }

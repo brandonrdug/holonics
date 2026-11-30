@@ -1050,6 +1050,10 @@ impl Constitution {
         if let Some(at) = self.heard_at() {
             let dw = self.declaration.width;
             out.extend([(at, dw, MATERIAL_BITS), (at + dw, 1, FACE_BITS)]);
+            // [the lead, November 30] the woven strings' grips, on the faces' grain
+            if let Some(n) = self.heard.as_ref().map(|h| h.weave.len()).filter(|&n| n > 0) {
+                out.push((at + dw + 1, n + 1, FACE_BITS));
+            }
         }
         out
     }
@@ -1105,8 +1109,12 @@ impl Constitution {
             out.extend(self.word_tables_read(w.tables).unwrap_or_default().into_iter().map(|t| t.2));
         }
         // the gate's slope reads the lift's width of terms, its bias one
-        if self.heard.is_some() {
+        if let Some(h) = &self.heard {
             out.extend([self.declaration.width as u64, 1]);
+            // a grip reads its string's logarithm over the alphabet
+            if !h.weave.is_empty() {
+                out.push(self.declaration.alphabet as u64);
+            }
         }
         out
     }

@@ -1,0 +1,50 @@
+GUESS_W2, fixed 2026-11-30 19:17:57 UTC (date -u), before either woven write runs. The lead, on the coordinator's relay of 18:59 UTC (the sound thread's score of
+p259: the one-string second face missed W1b to W1e, its static 0.259 of steps on voice 32 against the control's 0.029, three voices leaving
+sound sooner) and its ask: derive what the woven form does on the same four voices before it runs, and give it the same acceptance.
+
+The derivation (weave_ruler.py, WEAVE_RULER_6.txt and WEAVE_RULER_8.txt): each still head's row at ticks 0 to 3 on held speech (the four
+voices' 1,000-sample prompts and the held speech's first 1,199 samples, read-reach heard:T:H on W127w's lap mean, e5tl, host, 6 threads,
+19:01 to 19:15 UTC), read teacher-forced at every place from 1,000 on whose past has a clear period (comb.py's rule). The second face
+q = (1 - g) p + g joint, p her face. Bits a sample of the held next sample, and q's share on steps of three levels or more (the static):
+
+                                   wave:0          wave:32         wave:64 (31 places)  wave:96
+  her face (the control)           1.098  0.006    0.819  0.039    2.318  0.050         0.678  0.007
+  p259 (one string, tick 2 head 0) 1.365  0.035    0.891  0.046    2.648  0.170         0.908  0.016
+  woven, founded (own grip one)    1.367  0.035    0.894  0.046    2.650  0.169         0.911  0.016
+  woven, 8 strings at grip one     1.229  0.004    0.851  0.024    2.610  0.027         0.695  0.003
+  woven, located (odd places)      1.029  0.006    0.775  0.033    2.174  0.055         0.841  0.005
+  her face on the same odd places  1.037  0.006    0.785  0.037    2.182  0.062         0.843  0.005
+  held speech's own static          -     0.000     -     0.024     -     0.032          -     0.006
+
+Read: founded on its own string the woven form is p259's arm (its floor aside), so it repeats p259's miss. Woven over eight strings at
+grip one, the scatter of one head's vote cancels where the strings disagree: the static falls to the held speech's own (voice 32: 0.024
+against her face's 0.039 and p259's 0.046), and the level one period back gains 0.01 to 0.08. But the code rises 0.02 to 0.29 bits a
+sample against her face, because the product's agreement is the period's level even where the voice moves on. Located by the tension
+(the grips' and the gate's descent on the even places, read on the odd), the gate closes to one eighth and the grips sit on tick 0 head
+1 (3.14), tick 2 head 1 (1.19), tick 2 head 0 (0.82) and tick 3 head 0 (0.22). It codes under her face on all four voices, by 0.002 to
+0.010 bits a sample. These strings point at samples, and her face already holds what they agree on one sample at a time. A free write's
+period is a cycle carried (the record of November 23, "a rhythm is a period carried"), and no pointing at a past the write itself made
+carries it.
+
+The arms, each write-next on panel_wave.tsv at 3,200 samples, window 1,800, CODEC_M, on e5tn under the card's lock after p263's parity of
+the woven card half, from W127w's lap mean (front/arm_W127w/MEAN.3000) founded with found-heard 2 0 12 shares weave … and the gate and
+grips planted (plant_grips.py). The control is p259's wc_3200 (W1a held: the control equals the November 26 write). Read with
+tools/wave_kind.py --first 3200 against the control's own read (static 0.030 / 0.029 / 0.035, period strength 0.24 / 0.25 / 0.19, beyond
+both by two 0.025 / 0.024 / 0.033, mean level 4.78 / 4.51 / 5.45 on voices 0 / 32 / 96; voice 64 leaves sound after 102 samples).
+- WA, located: weave 3:0,0:1,2:1; grips 53740 14418 205783 77988 on 2^-16 (own first); the gate's bias -183983 (one eighth).
+- WB, eight strings at grip one: weave 0:0,1:0,3:0,0:1,1:1,2:1,3:1; every grip 65536; the gate's bias 0 (one half).
+
+Guesses, each with its weight:
+- W2a (0.75): WA writes voices 0, 32 and 96 whole (3,200 samples of sound), with steps of three levels or more within 1.5 times the
+  control's on each (0.045, 0.044, 0.053 or less).
+- W2b (0.08): WA's period strength 0.40 or more on voices 32 and 96, the median lag within a tenth of the held voice's (186 and 70).
+- W2c (0.15): WA writes voice 64 whole.
+- W2d (0.65): WA beyond both sources by two levels at 0.040 or less on voices 0, 32 and 96.
+- W2e (0.15): WA's mean level within 0.5 of the held voice's on two of the three.
+- W2f (0.35): WB writes voices 0, 32 and 96 whole, with static at or below the control's on two of them.
+- W2g (0.10): WB's period strength 0.40 or more on voices 32 and 96, the lag within a tenth.
+- W2h (0.40): WB beyond both by two at 0.040 or less on every voice of 0, 32 and 96 it writes whole.
+- W2i (0.15): WB's mean level within 0.5 of the held voice's on two of the three.
+
+The rule: nothing here enters the line. A W2b or W2g held says these strings carry the period in a free write and the derivation's last
+sentence is withdrawn; both missing with W2a held says the weave keeps the voice's step and the period is owed by a carried cycle.

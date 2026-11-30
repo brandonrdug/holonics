@@ -1142,12 +1142,22 @@ impl Constitution {
     /// [`Constitution::with_heard`] under `join` ([`crate::field::heard::HeardJoin`]): the same block, founded at zero, so every face is
     /// hers bit for bit under either join.
     pub fn with_heard_joined(&self, tick: usize, head: usize, join: crate::field::heard::HeardJoin) -> Result<(Self, Vec<Option<usize>>)> {
+        self.with_heard_woven(tick, head, join, Vec::new())
+    }
+
+    /// [definition; the lead, November 30] [`Constitution::with_heard_joined`] with strings `weave` woven with the block's own
+    /// ([`crate::field::heard::HeardRows::weave`]), founded on its own string (its grip one, every woven string's zero). Refused where a
+    /// woven string is outside the ticks or heads, is the block's own or woven twice, or the join is not the second face.
+    pub fn with_heard_woven(&self, tick: usize, head: usize, join: crate::field::heard::HeardJoin, weave: Vec<(usize, usize)>) -> Result<(Self, Vec<Option<usize>>)> {
         if tick >= self.declaration.ticks || head >= self.declaration.heads || self.heard.is_some() {
             return refuse("heard rows outside the ticks or heads, or a field that holds them");
         }
+        if weave.iter().enumerate().any(|(i, &(t, h))| t >= self.declaration.ticks || h >= self.declaration.heads || (t, h) == (tick, head) || weave[..i].contains(&(t, h))) || (!weave.is_empty() && join != crate::field::heard::HeardJoin::Shares) {
+            return refuse("a woven string outside the ticks or heads, the block's own, woven twice, or a weave off the second face");
+        }
         let total = self.material_len();
         let mut out = self.clone();
-        out.heard = Some(crate::field::heard::HeardRows::founded_joined(tick, head, self.declaration.width, join));
+        out.heard = Some(if weave.is_empty() { crate::field::heard::HeardRows::founded_joined(tick, head, self.declaration.width, join) } else { crate::field::heard::HeardRows::founded_woven(tick, head, self.declaration.width, weave) });
         let mut from: Vec<Option<usize>> = (0..total).map(Some).collect();
         from.resize(out.material_len(), None);
         Ok((out, from))
@@ -2290,10 +2300,15 @@ impl Learner {
 
     /// [`Learner::with_heard`] under `join` ([`Constitution::with_heard_joined`]).
     pub fn with_heard_joined(&self, tick: usize, head: usize, rate: u32, join: crate::field::heard::HeardJoin) -> Result<Self> {
+        self.with_heard_woven(tick, head, rate, join, Vec::new())
+    }
+
+    /// [`Learner::with_heard_joined`] with strings woven with the block's own ([`Constitution::with_heard_woven`]).
+    pub fn with_heard_woven(&self, tick: usize, head: usize, rate: u32, join: crate::field::heard::HeardJoin, weave: Vec<(usize, usize)>) -> Result<Self> {
         if self.held.is_some() {
             return refuse("a learner founds its heard rows after its held step is read");
         }
-        let (field, from_map) = self.field.with_heard_joined(tick, head, join)?;
+        let (field, from_map) = self.field.with_heard_woven(tick, head, join, weave)?;
         let mapped = |v: &[i32]| -> Vec<i32> { from_map.iter().map(|o| o.map_or(0, |i| v[i])).collect() };
         let first = from_map.iter().map(|o| o.map_or(0, |i| self.first[i])).collect();
         let second = from_map.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();

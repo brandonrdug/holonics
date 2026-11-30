@@ -259,6 +259,10 @@ pub(crate) struct StrandForward {
     /// ([`Constitution::heard_shares`]) where the field joins them as a second face ([`crate::field::heard::HeardJoin::Shares`]); empty
     /// elsewhere.
     pub(crate) shares: Vec<Vec<(usize, u128)>>,
+    /// [definition; the lead, November 30] Where the block weaves strings ([`crate::field::heard::HeardRows::weave`]): each string's shares by
+    /// symbol at each open place, `s_k[u]` on `2^(−24)` over the whole alphabet (empty where the place's row met no source), the block's own
+    /// string first; [`StrandForward::shares`] then holds their woven joint.
+    pub(crate) strings: Vec<Vec<Vec<i128>>>,
 }
 
 impl StrandForward {
@@ -2182,6 +2186,29 @@ impl Constitution {
                     crate::field::heard::HeardJoin::Shares => out.shares = Self::heard_shares_at(&cell, classes, hr.head)?,
                 }
             }
+            // [the lead, November 30] Every woven string read at its own tick, dense over the alphabet on `2^(−24)`.
+            if let Some(hr) = self.heard.as_ref().filter(|hr| !hr.weave.is_empty()) {
+                let strings = hr.strings();
+                if out.strings.is_empty() {
+                    out.strings = vec![Vec::new(); strings.len()];
+                }
+                for (si, &(t, h)) in strings.iter().enumerate() {
+                    if t == k {
+                        out.strings[si] = Self::heard_shares_at(&cell, classes, h)?
+                            .into_iter()
+                            .map(|sh| if sh.is_empty() { Vec::new() } else {
+                                let mut dense = vec![0i128; d.alphabet];
+                                for (u, p) in sh {
+                                    if let Some(slot) = dense.get_mut(u) {
+                                        *slot = release(p as i128, SHARE_BITS - COVECTOR_BITS);
+                                    }
+                                }
+                                dense
+                            })
+                            .collect();
+                    }
+                }
+            }
             // [measurement] A ruler's rounding of every state after the tick, where set ([`Constitution::ruler_state_grain`]).
             if let Some(g) = self.ruler_state_grain.filter(|&g| g < STATE_BITS) {
                 let k = STATE_BITS - g;
@@ -2217,6 +2244,24 @@ impl Constitution {
                 out.ticks.push(cell);
             } else {
                 out.gates = std::mem::take(&mut cell.gam);
+            }
+        }
+        // [the lead, November 30] The woven joint at each open place where the block's own string met a source: the strings' product
+        // ([`crate::field::heard::woven_joint`]) taken as the second face's shares, on `2^(−63)` as the shares of one string are.
+        if let Some(hr) = self.heard.as_ref().filter(|hr| !hr.weave.is_empty()) {
+            let grips = hr.grips(dw).to_vec();
+            let exponential = |l: &[i64]| -> (Vec<u128>, u128) {
+                let f = self.tempered(l, 1);
+                (f.masses, f.total)
+            };
+            for t in 0..n {
+                if out.strings.first().and_then(|s| s.get(t)).is_none_or(Vec::is_empty) {
+                    out.shares[t] = Vec::new();
+                    continue;
+                }
+                let at: Vec<Vec<i128>> = out.strings.iter().map(|s| s.get(t).filter(|v| !v.is_empty()).cloned().unwrap_or_else(|| vec![0; d.alphabet])).collect();
+                let (joint, _) = crate::field::heard::woven_joint(&at, &grips, &exponential);
+                out.shares[t] = joint.iter().enumerate().map(|(u, &v)| (u, (v as u128) << (SHARE_BITS - COVECTOR_BITS))).collect();
             }
         }
         out.faces = x[n * dw..].chunks_exact(dw).enumerate().map(|(t, yt)| self.readout_face_heard(yt, &reaches, out.heard_at(t, dw))).collect::<Result<_>>()?;
