@@ -6,7 +6,7 @@ learner on the host, and the engine's code. No card time was spent. Refs #404, #
 three panels of 168 rows at each of three states); §3 a law with its weights, its linear core `formal-checked`
 (`HolonicsResearch/HNN/MoveSpan`, items 5 to 7); §4 a planted learner, a ruler and no part of the machine; §5 derived from the
 engine's code and §1 to §4, run on nothing; §6 a guess fixed before its read; §9 `measured` on the lead's arms, read as text, with
-the score of §5 against them (one derivation held, one missed) and a second guess fixed before its read; §10 `measured`: both guesses' scores on the lead's panels, and host rulers on four saved states (which row carries a symbol, which path carries the row), with a third guess fixed before its build; §11 `measured` on three saved states by the host's writer (one panel of 168 rows a state, her face with and without the unit bank's reading), its two algebraic statements `formal-checked` (`MoveSpan`, item 9), with a fourth guess fixed before its arm and scored on the lead's arm of 09:05 UTC (five of its six items held). **§11 changes how §9 and §10 are read: every panel of a word arm read her face joined with the unit bank's, whose readout holds one free row a symbol.**
+the score of §5 against them (one derivation held, one missed) and a second guess fixed before its read; §10 `measured`: both guesses' scores on the lead's panels, and host rulers on four saved states (which row carries a symbol, which path carries the row), with a third guess fixed before its build; §11 `measured` on three saved states by the host's writer (one panel of 168 rows a state, her face with and without the unit bank's reading), its two algebraic statements `formal-checked` (`MoveSpan`, item 9), with a fourth guess fixed before its arm and scored on the lead's arm of 09:05 UTC (five of its six items held). §12 `measured`: that guess's last two items on the lead's build of 09:13 UTC (both missed, the term named), the host's writer and its read of her own face at two saved states (what the bank holds on free rows; what a reversal writes in a capital's place, 528 and 1,866 rows), two statements `formal-checked` (`MoveSpan`, items 10 and 11), and a fifth guess fixed before its two arms. **§11 changes how §9 and §10 are read: every panel of a word arm read her face joined with the unit bank's, whose readout holds one free row a symbol.**
 Receipts: [the rulers, their outputs, the planted learner and the guess](receipts/2026-11-30_symbol_word/).
 
 Computational object: the helical pair interaction. Touches faces and placement (the row a symbol enters as, the face that reads a
@@ -506,3 +506,150 @@ Not checked: the build's arm (items (f) and (g)); DC0 past 400 sections; the pan
 (not staged); which of the bank's blocks beside `R` the cross world moved (the drive rows are held at a unit's word's
 residues, one row a residue, and are as free); the line beside the passage, where every table is free and DF's read says the
 bank's reading costs a held copy 3 of 36; her text at any of these states.
+
+## 12. The tie on the readout alone, the bank on free rows, and what a reversal writes in a capital's place (added 09:41 UTC)
+
+### 12.1 The fourth guess's last two items, scored
+
+The lead built the tie §11.4 named (the bank's readout as the word's sixth table, #1269) and ran it on the card from 09:13 to
+09:21 UTC, 400 sections of the cross world alone from DC's founding (DC6), then read DC6's state with the tied readout at zero
+and held. Items at the reference over the three panels (the lead's
+[receipt](receipts/2026-11-30_symbol_word/dwell_DC6_p223.txt)):
+
+| | DC6 | DC6, tied readout at zero | DC0 (readout out) | DC (readout free) |
+|---|---|---|---|---|
+| copy on held lowercase | 6 of 108 | 1 | 47 | 4 |
+| shown copies | 287 of 372 | 185 | 325 | 348 |
+| reverse on held capitals | 1 of 105 | 2 | 6 | 8 |
+| seen moves whole, one record before | 20 of 64 | 1 | 20 | 27 |
+
+GUESS_B1 (f) missed on both parts: the held copy stands at 6 where 36 or more was guessed, and the shown copies at 79
+(capitals) and 105 (digits) of 126 where 110 each was. Item (g) held by its letter and by nothing it meant: the held count had
+nothing to move, and with the tied readout at zero the seen moves written whole fall from 20 to 1 of 64.
+
+The term of the miss is the bank's drive. A closed unit drives the circles with `w(u_e) = D₀[r₀(e)] + D₁[r₁(e)]`, rows drawn
+at founding (`drive_draw`) and read at the residues of the unit's spelled word on 4093 and 4091 rows: a row of its own a unit,
+and no two units share one. A store driven by a row of its own a unit agrees with any map on the units it was shown and stands
+at any value on a unit outside them, whatever reads it (Lean `MoveSpan.free_drive_fixes_nothing`). The readout's tie ties one
+side of the bank; the other still lists the units, and the bank writes the list. Item 3 of §11.4 stands as algebra (a readout
+on the word holds a contrast only between residues). What §11.4 drew from it, that the build is the bank's readout as the
+word's sixth table, is withdrawn: it treated the readout as the bank's only free side, and the line sent to the lead that the
+drive could stay was wrong.
+
+### 12.2 The bank on free rows, and why the word's runs differ
+
+The host's writer on DF400 (free rows everywhere, the cross world alone for 400 sections), the panel with no record before,
+the bank's readout as trained / at zero (`bank/host_DP400_DF400_bank_and_R0.txt`; the kinds §11.3 did not list are counted
+here from the same writes):
+
+| kind | of | readout as trained | at zero |
+|---|---|---|---|
+| sums, differences | 16, 16 | 16, 14 | 16, 15 |
+| products (five kinds) | 40 | 10 | 11 |
+| copy digits, capitals, brackets | 42, 42, 40 | 42, 40, 40 | 42, 31, 37 |
+| reverse digits, brackets | 36, 35 | 36, 32 | 36, 23 |
+| close digits, capitals, brackets | 31, 35, 42 | 20, 13, 42 | 15, 6, 39 |
+| copy lowercase, the letter itself | 36 | 10 | 13 |
+| copy lowercase, the letter's capital in its place | 36 | 14 | 5 |
+| reverse capitals, reverse lowercase | 35, 35 | 2, 0 | 3, 3 |
+
+On free rows her own tables hold the sums, the differences and the shown copies and reversals of digits. The bank adds 3 to 9
+items a kind to the closes, the capitals' copy and the brackets' reversal, and it puts the capital in an unseen letter's place
+9 more times of 36: of the 14 capitals §3's vote gave to her own face, 5 are hers.
+
+The word's runs differ in their founding. Read onto a pure word her five tables keep 0.085 to 0.24 of their power (DC6: 0.213,
+0.085, 0.113, 0.112 and 0.240), and the bank's rows stand whole. So after a founding the bank holds the shown moves and her
+tables do not, the comparison at the answers is met by the bank, and her tables take the moves again only as far as the bank
+leaves a residual. That is the three-table arm's 42 against 5 of 42 on the digits' copy (§11.3) and DC6's 20 against 1.
+
+It follows that DC0's 47 against DF's 31 (§11.5) holds two changes, the word and the bank's reading out: DF trained with the
+bank. The sentence of §11.5 that sets "free rows everywhere" at 31 beside the word's 47 reads so. The control is DF's founding
+with the readout at zero and held (§12.4, arm K). With the readout at zero at the read alone the two foundings stand at 13 and
+12 of 36.
+
+### 12.3 What a reversal writes in a capital's place
+
+Three reads at DC0's state of 400 sections.
+
+**The panels, by ring** (`bank/by_ring_DC0_400.txt`, the lead's three panels). The share of written items that hold the
+reference's residue, with the chance of it inside the item's own set:
+
+| kind | items | ring 3 | ring 5 | ring 7 | at the reference |
+|---|---|---|---|---|---|
+| copy on capitals | 118 | 0.97 (0.37) | 0.95 (0.56) | 0.94 (0.16) | 104 |
+| copy on held lowercase | 104 | 0.77 (0.36) | 0.76 (0.44) | 0.55 (0.17) | 47 |
+| reverse on digits | 105 | 0.75 (0.42) | 0.69 (0.30) | 0.89 (0.81) | 52 |
+| reverse on held capitals | 104 | 0.50 (0.42) | 0.68 (0.54) | 0.23 (0.18) | 6 |
+
+Under a reversal of capitals the written capital is of the source's set and not in the source in 60 of 104 items.
+
+**Her own face after three digits** (`bank/reverse_DC0_400.txt`, 528 rows by the host's `read-reach`, 16 s; GUESS_R1, fixed
+at 09:22 UTC before it). In rows "reverse d d d X =" the probability of the capital X at the first answer place is 0.104 over
+the ten capitals whose ring-7 row a shown symbol holds and 0.004 over the other sixteen, 25 times; the guess's ratio held and
+its level (0.3) missed. With capitals throughout the two stand at 0.082 and 0.032. The shown reversal of digits stands at
+0.946. Of the six panel items at the reference four are among the ten (T three times, M once; the guess asked five).
+
+**What stands in the capital's place** (`bank/reverse_what_DC0_400.txt`, 1,866 rows asking for every digit, for T and for the
+capital itself, 48 s). The ten digits together hold 0.556 of her face there and the capital 0.041. Which digit is told by the
+rows it shares with the capital:
+
+| the digit holds | mean probability | pairs |
+|---|---|---|
+| two of the capital's three ring rows | 0.19 | 19 |
+| one | 0.072 | 98 |
+| none | 0.027 | 143 |
+
+E (2, 2, 2) and L (2, 2, 3) are written as 3 (2, 2, 6) at 0.52 and 0.51; R (0, 2, 2), S (0, 2, 3) and X (0, 2, 1) as 1 (0, 2, 6)
+at 0.55, 0.58 and 0.49; D (1, 2, 2) and N (1, 2, 1) as T (1, 2, 6), the one capital on the digits' row of ring 7, at 0.59 and
+0.40; and T itself is written at 0.73. The eight capitals off ring 5's row 2 stand at 0.35 or under on every digit, and the digit each stands highest on (a ruler's
+column) holds none or one of its rows.
+
+So the reversal carries rings 3 and 5 and writes ring 7 at row 6, the row nine of its ten digits hold. **A move carries a ring
+as far as the symbols it was shown on differ on it; a ring on which they hold one row is written at that row.** Where every
+shown symbol holds the residue `c` on a ring, the move that carries every ring and the move that carries the others and
+writes that ring at `c` agree on every shown symbol and differ on every symbol off that row, so the comparison does not tell
+them apart (Lean `MoveSpan.ring_at_one_row_not_told`). In the objects' terms the difference between the two moves lies in the
+comparison's kernel, and nothing reaches it from the symbols shown.
+
+GUESS_R1's derived term counted a word inside the reversal's span wherever its ring-7 row was held by a shown symbol at all.
+That count is the span's and it is not the carry's: the one digit off the common row (7) fixes ring 7 for the pair it tells
+apart (7 against 4) and no further in 400 sections, and P and O, on that digit's row, stand at 0.13 and 0.05.
+
+What this says of a key. A key located by likeness puts a set on one row of a ring: nine of the ten digits on row 6 of ring 7,
+18 of the 26 capitals on row 2 of ring 5, 15 of the 26 lowercase letters on row 0 of ring 5. Such a ring tells the sets apart,
+which is the contrast her tied tables held against the lowercase letters once the bank was out (§11.5, item (b)), and a move
+shown on one set writes that ring and carries the others. A key that cuts across the sets (the byte's own residue) has no such
+ring: every set differs on every ring, no tied table can hold a set against another by a residue, and each row is held by one
+or two symbols of a set of ten. Which of the two a reversal's carry needs is not derived: at DC0 a row held by one digit is
+carried at 0.05 to 0.13.
+
+### 12.4 The pick, and the fifth guess
+
+Asked by the lead whether the bank stays out of her face or takes a law that keeps it from standing in for moves:
+
+1. The bank's readout stays at zero and held in every state founded on a word, through the dwell that follows the founding.
+2. Its return has one law: no row of its own on either side. The drive is the unit's word composed from its symbols' rows,
+   counted back from the unit's close (the passage's moment, whose adjoint needs no tape), and the readout stands on the key.
+   `MoveSpan.fixed_on_span` then binds the bank as it binds a move: what it holds of the units it was shown it holds of every
+   unit whose word lies in their span. It is not built.
+3. On its own work the bank as built is small beside this: 0.13 to 0.16 bits at a verb's first place on the sentence world
+   (receipts `2026-11-30_gate_by_word`), against 43 of 108 copies of an unseen letter where a word stands.
+
+[GUESS_K1](receipts/2026-11-30_symbol_word/GUESS_bank_out_control.txt), fixed at 09:38 UTC and pushed before it was sent
+(21ba672e5):
+
+| arm | item | guess | weight |
+|---|---|---|---|
+| K: DF's founding, the readout at zero and held | (a) copy on held lowercase, the letter itself | 36 to 52 of 108 | 0.6 |
+| | (b) the letter's capital in its place | 20 or fewer of 108 | 0.6 |
+| | (c) shown copies | 300 or more of 372 | 0.7 |
+| | (d) reverse on held capitals | 15 or fewer of 105 | 0.75 |
+| M0: DM's founding (the byte's residue on 5, 7, 8, 9), the readout at zero and held | (e) reverse on held capitals | 15 or fewer of 105 | 0.6 |
+| | (f) copy on held lowercase | 55 or more of 108 | 0.5 |
+
+If (a) holds, free rows copy an unseen letter as often as the five-table word does once the bank is out; what the word buys on
+this panel is then the capital not written in the letter's place, and the word's case rests on a move free rows do not carry.
+
+Not checked: either arm; the bank's worth on the sentence world with a word in the line; how many symbols must hold a row
+before a move carries it whole (nine digits: 0.73; one: 0.05 to 0.13); the reversal past 400 sections; the panels' other
+depths by the host's writer; her text at any of these states.

@@ -25,3 +25,21 @@ row the reversal never moved.
 If (b) holds, the arm that follows is the lead's DM with the bank's readout out (the class key on 5, 7, 8, 9: ten consecutive bytes
 hold every residue of every ring, so a reversal shown on the digits moves every ring row). If (b) misses with (d) held, the
 reversal's carry is no matter of rows moved, and the term is in how an item's gate reads its symbol.
+
+SCORED 09:40 UTC, November 30 (bank/reverse_DC0_400.txt, 528 rows by the host's read-reach on DC0's state of 400 sections, 16 s; the panels
+counted on the PC from the lead's cross_DCz400_b0, b1, b3).
+ (a) the 6 items at the reference: G 1, T 3, S 1, M 1, so 4 of 6 among the ten. MISSED by one (5 or more); by the count of capitals
+     alone 1.7 would (30 of the 105 items have their reference among the ten).
+ (b) the ten's mean 0.104 (n=60) against the sixteen's 0.004 (n=96): 25 times. HELD on the ratio; MISSED on the level (0.3).
+ (c) 0.082 against 0.032: 2.58 times. HELD.
+ (d) 0.946. HELD.
+ (e) 0.630 against 0.463: 1.36. HELD.
+The term of the level's miss. To lie in the span is not to be carried whole. Of the ten, T stands at 0.73, P at 0.12, O at 0.11 and the
+rest at 0.04 or under: T is the one capital on the row of ring 7 that nine of the ten digits hold. A second read at the same
+state, with other digits drawn (bank/reverse_what_DC0_400.txt, 1,866 rows asking for every digit, T and the capital itself): in a capital's place the ten digits
+hold 0.556 of her face and the capital 0.041; a digit that holds two of the capital's three ring rows stands at 0.19, one 0.07, none
+0.027; E and L are written as 3, R, S and X as 1, D and N as T. The reversal carries rings 3 and 5 and writes ring 7 at the row its
+shown digits share: a ring on which the shown symbols hold one row is written at that row or carried, and the comparison does not tell
+which (MoveSpan ring_at_one_row_not_told). The span's count took the one digit off that row (7) as moving the ring whole.
+By the rule above (b) held on its ratio, and the arm it names is fixed with its guess in GUESS_bank_out_control.txt (arm M0), behind
+that file's control.

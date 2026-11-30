@@ -8,7 +8,7 @@ import Mathlib
 linear part of that transport from the place it hears to the place it writes. A deposit compares the move on the rows of the symbols
 its records are made of, and on nothing else.
 
-[proved-derived; formal-checked] What is proved (November 30; items 5 to 7 the same day, 07:40 UTC).
+[proved-derived; formal-checked] What is proved (November 30; items 5 to 7 the same day, 07:40 UTC; items 8 to 11 as stamped).
 
 1. **Fixed on the span** (`fixed_on_span`): two moves that agree on a set of rows agree on every row inside the set's span. A
    comparison on the rows of ten symbols fixes the move on their span and says nothing of a row outside it.
@@ -46,6 +46,17 @@ its records are made of, and on nothing else.
    tied readout holds against a held symbol beside its neighbour on the word is what it holds between two shown symbols at the same
    residues, a contrast the comparison itself sets. (The unit bank's readout holds one row a symbol; on the five-table state it kept
    a held letter unwritten where her own face wrote it: the same record's §11.)
+
+10. **A drive with a row of its own a unit fixes nothing off the units shown** (`free_drive_fixes_nothing`; 09:40 UTC): a store that
+    is driven by one row a unit, whatever reads it, agrees with any map on the units it was shown and stands at any value on a unit
+    outside them. A readout tied on the word ties one side of such a store, and the other side still lists the units. (The unit
+    bank's drive rows stand at the residues of a unit's spelled word, a drawn row a unit; with its readout tied on the word as a
+    sixth table the copy reached an unseen letter in 6 of 108 items: the same record's §12.)
+11. **A ring on which the shown symbols hold one row is written or carried, and the comparison does not tell which**
+    (`ring_at_one_row_not_told`; 09:40 UTC): where every symbol a move was shown on holds the residue `c` on a ring, the move that
+    carries every ring and the move that carries the others and writes that ring at `c` agree on every shown symbol, and they
+    differ on every symbol that holds another residue there. (Her reversal, shown on ten digits of which nine hold one row of
+    ring 7, writes in a capital's place the digit on the capital's rows of the other two rings: the same record's §12.)
 
 The count beside item 4, not proved here: rings of periods `p₁ … p_k`, one row a residue, hold `∏ pᵢ` symbols on `Σ pᵢ` rows whose
 words span `Σ pᵢ − (k − 1)` dimensions (each word takes one row of every ring, so the rings' sums agree).
@@ -150,6 +161,25 @@ theorem tied_contrast_rectangle {ι L A : Type*} [Fintype ι] (k : ι → L → 
   by_cases h : r ∈ S
   · rw [hxu r h, hyv r h]
   · rw [hxy r h, huv r h, sub_self, sub_self]
+
+/-- A store driven by one row a unit: it agrees with any map on the units shown and stands at any value on a unit outside them. -/
+theorem free_drive_fixes_nothing {U V : Type*} [DecidableEq U] (g : U → V) (shown : Set U) (x : U) (hx : x ∉ shown) (v : V) :
+    ∃ f : U → V, Set.EqOn f g shown ∧ f x = v := by
+  refine ⟨Function.update g x v, fun y hy => ?_, by simp⟩
+  have hne : y ≠ x := fun h => hx (h ▸ hy)
+  simp [hne]
+
+/-- Where every shown symbol holds the residue `c` on the ring `r`, the move that writes that ring at `c` and carries the others
+agrees with the move that carries every ring on the shown symbols, and differs from it wherever a symbol holds another residue. -/
+theorem ring_at_one_row_not_told {ι : Type*} [DecidableEq ι] {A : ι → Type*} (shown : Set (∀ i, A i)) (r : ι) (c : A r)
+    (h : ∀ s ∈ shown, s r = c) :
+    Set.EqOn (fun x : ∀ i, A i => Function.update x r c) id shown ∧
+      ∀ x : ∀ i, A i, x r ≠ c → Function.update x r c ≠ x := by
+  refine ⟨fun s hs => ?_, fun x hx heq => hx ?_⟩
+  · show Function.update s r c = s
+    rw [← h s hs, Function.update_eq_self]
+  · have h2 := congrFun heq r
+    simpa using h2.symm
 
 end Readout
 

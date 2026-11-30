@@ -52,6 +52,10 @@ panel's rows are generated, and her writes are not kept here.
 | `bank/bias_sets.py`, `bank/bias_sets_DC.txt` | the readout's bias by symbol set at the arm's founding and at 400 sections |
 | `bank/readout_size.txt` | `R`'s entries off zero, root mean square and largest at the three states |
 | `bank/card_panels_DC0_400.txt`, `bank/near_key_DC0_400_three.txt` | the lead's arm DC0 (the bank's readout at zero and held, 400 sections), its three card panels by the same scorers: GUESS_B1's score |
+| `../GUESS_reverse_rows.txt`, `bank/reverse_rows.py`, `bank/reverse_table.py`, `bank/reverse_DC0_400.txt` | GUESS_R1, fixed 09:22 UTC: her own face at DC0's state on 528 rows (a capital after three digits, capitals throughout, the shown reversal, a lowercase copy), by whether a shown symbol holds the capital's ring-7 row; scored in place (the record's §12.3) |
+| `bank/by_ring.py`, `bank/by_ring_DC0_400.txt` | the lead's three panels of DC0 by ring: the share of written items that hold the reference's residue on each ring beside its chance inside the item's set, and where a write off the reference stands |
+| `bank/reverse_what.py`, `bank/reverse_what_table.py`, `bank/reverse_what_DC0_400.txt` | what stands in a capital's place under a reversal after three digits: 1,866 rows asking for every digit, T and the capital, by the ring rows a digit shares with the capital |
+| `../GUESS_bank_out_control.txt` | GUESS_K1, fixed 09:38 UTC: the pick on the bank (out wherever a word stands; its return on a drive composed from the unit's symbols), the control DC0 lacks (free rows with the readout held at zero) and the byte-residue word with the readout out; waits on its arms |
 
 The host's writer took about 100 seconds a state for 168 rows of 16 places on four threads, with `athena` built from main at
 `c135db7c5` against a stand-in for the driver library; the five-table state was read through `strip_word.py`, held to the
