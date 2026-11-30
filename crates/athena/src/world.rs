@@ -53,6 +53,12 @@ pub fn answer(expression: &[u8]) -> Option<Vec<u8>> {
     let words: Vec<&str> = text.split(' ').filter(|w| !w.is_empty()).collect();
     // [the lead, November 30] A move's items: one symbol a word, every one of one set ([`SETS`]); a copy's or a reversal's of digits as
     // the world has written them since November 21, and of every other set as the cross world writes them ([`cross_record`]).
+    // [the lead, November 30] A copy or a reversal of a mixed line ([`cross_record_mixed`]): items one symbol a word, each of a set or of
+    // the punctuation the moves are shown on there ([`PUNCT`]); a close stays on one set, its pairing being a set's.
+    if let (Some(&verb @ ("copy" | "reverse")), Some(items)) = (words.first(), mixed_items(words.get(1..).unwrap_or(&[]))) {
+        let moved: Vec<u8> = if verb == "copy" { items } else { items.into_iter().rev().collect() };
+        return Some(moved.iter().map(|&b| (b as char).to_string()).collect::<Vec<_>>().join(" ").into_bytes());
+    }
     if let (Some(&verb @ ("copy" | "reverse" | "close")), Some(items)) = (words.first(), one_set(words.get(1..).unwrap_or(&[]))) {
         let moved: Vec<u8> = match verb {
             "copy" => items,
@@ -118,6 +124,20 @@ pub fn mirror(b: u8) -> Option<u8> {
         b'}' => Some(b'{'),
         _ => None,
     }
+}
+
+/// [definition; the lead, November 30, the run-time thread's form of 17:08 UTC] **The punctuation a mixed line's items are drawn from**
+/// ([`cross_record_mixed`]): eighteen marks no move of the cross world writes, none an operator, a bracket or a full stop.
+pub const PUNCT: &[u8] = b"!#$%&?@^_|~:;<>'\"`";
+
+/// A mixed line's items, one symbol a word, every one a digit, a capital, an opening bracket or a mark of [`PUNCT`], of at least two of
+/// those sets (the marks counted as one), or `None`: a line of one set is [`one_set`]'s, and a lowercase letter, held under every move,
+/// stands in no mixed line.
+fn mixed_items(words: &[&str]) -> Option<Vec<u8>> {
+    let items: Vec<u8> = words.iter().map(|w| (w.len() == 1).then(|| w.as_bytes()[0])).collect::<Option<_>>()?;
+    let kind = |b: u8| if PUNCT.contains(&b) { Some(SETS.len()) } else { set_of(b).filter(|&s| s != 1) };
+    let kinds: Vec<usize> = items.iter().map(|&b| kind(b)).collect::<Option<_>>()?;
+    (kinds.len() >= 2 && kinds.iter().any(|&k| k != kinds[0])).then_some(items)
 }
 
 /// A move's items, one symbol a word and every one of one set, or `None`.
@@ -206,6 +226,36 @@ pub fn cross_record(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
 /// shown on two sets of many symbols clears its address on a third.
 pub fn cross_record_shown(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
     cross_record_in(kind, key, true)
+}
+
+/// [definition; the lead, November 30, the run-time thread's form of 17:08 UTC] **The cross world with mixed lines**: as
+/// [`cross_record`] (with its held pair shown where `shown`), where half the copies and reversals are mixed lines: two to seven items, each
+/// a mark of [`PUNCT`] with probability one half and otherwise a symbol of the digits, the capitals or the opening brackets (never a
+/// lowercase letter, which stays held under every move), drawn in the kind's own stream; a line that falls on one set is drawn again.
+/// Where the terrain is declared `cross … mixed` ([`holonics_engine::field::PassTerrain::mixed`]) a section's arithmetic regions draw it.
+/// Why: the second face's split between her face and the head's shares is deposited only where the two differ on the written symbol; on
+/// the shown world they tie at the answers and the split shuts (the run-time thread's read of DHE, 16:51 UTC); a mark she has not fitted
+/// under a move, on a line whose set she cannot place, is where the head beats her, a quarter of the mixed moves' items.
+pub fn cross_record_mixed(kind: usize, key: u64, shown: bool) -> (Vec<u8>, Vec<u8>) {
+    let name = KINDS[kind % KINDS.len()];
+    let mut z = mix(key ^ (kind as u64).wrapping_mul(0xA24B_AED4_963E_E407) ^ CROSS_KEY ^ 0x6d69_7865_64);
+    if matches!(name, "copy" | "reverse") && mix(z) % 2 == 0 {
+        let wide: Vec<u8> = [SYMBOLS[0], SYMBOLS[2], SYMBOLS[3]].concat();
+        loop {
+            let mut draw = |n: u64| {
+                z = mix(z);
+                z % n
+            };
+            let len = 2 + draw(6);
+            let items: Vec<u8> = (0..len).map(|_| if draw(2) == 0 { PUNCT[draw(PUNCT.len() as u64) as usize] } else { wide[draw(wide.len() as u64) as usize] }).collect();
+            let expression = format!("{name} {}", items.iter().map(|&b| (b as char).to_string()).collect::<Vec<_>>().join(" ")).into_bytes();
+            if mixed_items(&expression.split(|&b| b == b' ').skip(1).map(|w| std::str::from_utf8(w).unwrap_or("")).collect::<Vec<_>>()).is_some() && !held(&expression) {
+                let answered = answer(&expression).unwrap_or_default();
+                return (expression, answered);
+            }
+        }
+    }
+    cross_record_in(kind, key, shown)
 }
 
 fn cross_record_in(kind: usize, key: u64, shown: bool) -> (Vec<u8>, Vec<u8>) {
@@ -518,6 +568,29 @@ mod tests {
             }
         }
         assert_eq!(shown.len(), 9, "three sets under every move");
+        // the mixed lines: half the copies and reversals, items of two sets or more, a quarter of their items marks, no lowercase letter
+        let (mut lines, mut mixed, mut items, mut marks) = (0usize, 0usize, 0usize, 0usize);
+        for kind in 0..KINDS.len() {
+            for key in 0..4000u64 {
+                let (e, a) = cross_record_mixed(kind, key, true);
+                assert!(!held(&e) && answer(&e) == Some(a.clone()), "{}", String::from_utf8_lossy(&e));
+                let words: Vec<&str> = std::str::from_utf8(&e).unwrap().split(' ').collect();
+                if matches!(KINDS[kind], "copy" | "reverse") {
+                    lines += 1;
+                    if mixed_items(&words[1..]).is_some() {
+                        mixed += 1;
+                        items += words.len() - 1;
+                        marks += words[1..].iter().filter(|w| PUNCT.contains(&w.as_bytes()[0])).count();
+                        assert!(words[1..].iter().all(|w| set_of(w.as_bytes()[0]) != Some(1)), "{}", String::from_utf8_lossy(&e));
+                    }
+                } else {
+                    assert_eq!((e.clone(), a.clone()), cross_record_in(kind, key, true), "no other kind is drawn otherwise");
+                }
+            }
+        }
+        assert!((mixed * 100 / lines).abs_diff(50) <= 3 && (marks * 100 / items).abs_diff(50) <= 4, "{mixed} of {lines}, {marks} of {items}");
+        assert_eq!(answer(b"reverse ! A 7"), Some(b"7 A !".to_vec()));
+        assert_eq!(answer(b"close ! A"), None, "a mixed close has no pairing");
         for (kind, fix, why) in [(2, Some(4), "width"), (2, Some(2), "key"), (4, Some(1), "set"), (5, Some(2), "pair"), (3, Some(0), "key")] {
             let (e, a) = cross_record_held(kind, fix, why, 7);
             assert_eq!(answer(&e), Some(a));

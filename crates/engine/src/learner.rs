@@ -863,6 +863,12 @@ pub struct PassTerrain {
     /// write the length and the two end places and miss the interior at chance while the single-digit table stands at 16 of 24, read in
     /// a fifth of the regions a kind; products alone read whether the interior waits on the table or on the carry's composition.
     pub products: bool,
+    /// [definition; the lead, November 30, the run-time thread's form of 17:08 UTC] **The cross world with mixed lines**
+    /// (`athena::world::cross_record_mixed`): where set (only beside `cross`), half the copies and reversals are mixed lines, each item a
+    /// mark of punctuation no move writes with probability one half and otherwise a symbol of the digits, capitals or brackets. Written as
+    /// the word `mixed` after `cross` (and `shown`), only where set. Why: the second face's split is deposited only where her face and the
+    /// head's shares differ on the written symbol, and on the shown world they tie at every answer (the run-time thread's read of DHE).
+    pub mixed: bool,
 }
 
 /// [definition; [`PassTerrain::kinds`]] Each kind's store (the code it holds, millionths of a bit, and the places that code stands on;
@@ -1015,6 +1021,7 @@ impl PassTerrain {
             + if self.drawn { " drawn" } else { "" }
             + if self.cross { " cross" } else { "" }
             + if self.shown { " shown" } else { "" }
+            + if self.mixed { " mixed" } else { "" }
             + if self.wide { " wide" } else { "" }
             + if self.products { " products" } else { "" }
     }
@@ -1025,6 +1032,10 @@ impl PassTerrain {
             None => (line, false),
         };
         let (line, wide) = match line.strip_suffix(" wide") {
+            Some(l) => (l, true),
+            None => (line, false),
+        };
+        let (line, mixed) = match line.strip_suffix(" mixed") {
             Some(l) => (l, true),
             None => (line, false),
         };
@@ -1079,9 +1090,9 @@ impl PassTerrain {
         let w: Vec<&str> = line.split(' ').collect();
         let n = |w: &str| w.parse::<u64>().map_err(|_| TowerError::Refused("a terrain's count that is not a count"));
         if !(w.len() == 5 || (w.len() == 6 && (w[5] == "suffix" || w[5] == "strand"))) || w[0] != "terrain" {
-            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross [shown]] [wide] [products]`");
+            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross [shown] [mixed]] [wide] [products]`");
         }
-        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross, wide, shown, products };
+        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross, wide, shown, products, mixed };
         if t.answers && t.kinds.is_none() {
             return refuse("a terrain read at its answers with no tension a kind");
         }
@@ -1096,6 +1107,9 @@ impl PassTerrain {
         }
         if t.products && (t.cross || t.wide) {
             return refuse("a terrain of products alone beside the cross or the wide world");
+        }
+        if t.mixed && !t.cross {
+            return refuse("a cross world's mixed lines with no cross world");
         }
         if t.shown && !t.cross {
             return refuse("a cross world's pair shown with no cross world");
