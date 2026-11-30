@@ -1,0 +1,22 @@
+GUESS_P4, fixed 2026-11-30 14:57 UTC by the lead (read from the clock), before any state holds the terrain word `products`.
+
+The question (GUESS_P3's miss): at WC's section 2,000 the products by 2 to 9 past two digits write the answer's length and its two end
+places and miss the inner places near chance (product_carry.py: at three digits 7 of 40 inner places written, at five 11 of 72; the
+place's own product without its carry no likelier). Where the answer's digits look (read-product-heads on WC/STATE.1000 and the cross
+panel of none before, product_heads_WC2000.txt): at the units place head 0 at tick 0 holds the aligned digit at 0.40 to 0.53; at an inner
+place head 0 at ticks 1 and 2 holds the aligned digit at 0.12 to 0.22 and the digit below it, whose product's tens is the carry, at 0.24
+to 0.30; no head holds the second operand above 0.02 at any place past the first operand's single digit. The single-digit table the
+places are made of stands at 7 to 16 of 24 from save to save, its records a fifth of the products', which are a sixth of the regions.
+Does the interior wait on the table, or on the carry's composition?
+
+Arm WP: WC/STATE.1000 with `set-terrain-count … 8 OUT drawn products` (every arithmetic region holds the wide products' records), 400
+sections on e5tf, saves every 200. Control WW: WC/STATE.1000 as it is, the same 400 sections. One change: the regions' kinds all products.
+Read at the cross panel's products by width (none, one and three before) and at the terrain panel (none, one, three and seven before).
+
+(a) 0.65. WP's single-digit table at 400: 20 or more of 24; WW's 18 or fewer.
+(b) 0.35. WP's products of five digits by 2 to 9: their places' mean share 0.55 or more at 400 (WC 0.41), the inner places following
+    the table.
+(c) 0.5. WP's products of three digits whole: 7 or more of 24 at 400 (WC's 4).
+(d) 0.5. The terrain panel's kinds other than products, none and one before: WP 4 or more under WW's at 400.
+A miss of (b) with (a) held says the interior waits on the carry's composition (two products at two places joined by a sum), which a
+table read at one place does not give.
