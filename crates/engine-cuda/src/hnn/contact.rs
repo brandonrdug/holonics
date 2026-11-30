@@ -283,7 +283,9 @@ impl<'c> Resident<'c> {
                 }
             }
         }
-        let mut store = u32::from(stored);
+        // [the lead, November 30] The heard rows' tick stores its rows' shares in every forward (`Constitution::heard`): the writer's reads, which
+        // store none, bin them too (`field_heard_bins` reads shares, never scores).
+        let mut store = u32::from(stored || field.heard.as_ref().is_some_and(|hr| hr.tick == k));
         // [the lead, November 30] And the heard rows' tick (`Constitution::heard`): its open places' rows are binned whole by symbol after the tick.
         if (keep_last && k + 1 == d.ticks) || field.heard.as_ref().is_some_and(|hr| hr.tick == k) {
             // The last tick's rows are read whole: the entries outside its support read zero.

@@ -10,5 +10,6 @@ DKz400 shown copies 360/372 | reverse-digits 108/108 | reverse-capitals 13/105 |
 
 As read against GUESS_HR1 (the run-time thread scores in place): shown copies 355 or more of 372: 248; reverse digits 104 or more of 108:
 77; the held letter itself 50 or more of 108: 23 (65 or more: 23); its capital 15 or fewer: 28; unwritten 10 to 25: 24; reverse on the
-held capitals 30 or more of 105: 9. The term took shown strength (360 to 248 copies, 108 to 77 reversals of digits) and moved the held
-letter from 20 to 23 and its capital from 38 to 28 in 400 sections.
+held capitals 30 or more of 105: 9. Corrected the same morning (12:06 UTC): these panels were written by a card writer that read the heard tick's scores as
+shares (the writer's forward stored none), so they read that writer and not the term; the term took no shown strength. The rewritten
+panels, equal to the host writer's, are heard_HR_rewritten.txt: shown copies 364 of 372, reverse digits 108, the held letter 33 of 108.
