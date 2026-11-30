@@ -1,0 +1,16 @@
+Fixed 2026-11-29T05:02Z (date -u), the lead, before e5s9's parity on the bank-face state and before W140k trains. Refs #404. The formal thread's arm of
+04:54 UTC, after step (b): the level's slow store (Scale::bank) with its read entering the face (Scale::face_bank, the word bankface:
+x̂_face = x̂¹ + release(B_face r̂(bank), 24), B_face at zero), the row out. Periods derived, never picked: the level's clock runs 1.64
+sections an epoch and an epoch spans 3.86 places (W136eq's 78,147 epochs on 1,000 premise rows), so a ring of period P at one e-fold a
+turn reaches about 2.35 P places; past her longest skin of 1,040 places takes P at least 442, the first octave 512, and the long held
+rows' 3,702 places take about 1,575 sections, the octave 2,048. Octaves 2 to 2,048, eleven rings, each faded at one e-fold a turn
+(MILLI -2651). W140k: W139b's end with the bank and its face (found-bank ... face) on e5s9, 3,000 sections; its control W140b: W139b's
+end continued on e5s9; they differ by the bank and its read alone.
+The formal thread's G-Z87 (fixed 04:52 UTC), at W140k's first lap mean against W140b on the sixteen long held rows: (i) (0.5) far units'
+share under her stands at least at new units' (from 0.80); (ii) (0.45) the news at far units rises by at least 0.1 bits a unit.
+The lead's: G-K1 (0.75): e5s9's parity on W136eftrb_STATE reads unequal=0.
+Amended 2026-11-29T08:37Z (date -u), before W140k trains: the arms run on e5sa (e5s9 with the face's bank read and return spread over
+the host's threads, and no prolongation formed on the card where nothing reads it; e5s9's development read ran 3.87 s a section at the
+median). The formal thread's guesses, fixed 08:33:21 UTC, recorded here: G-Z88 (0.9) W140k and W140b read her forward code equal bit
+for bit at every saved mean (with the row out an arm on the level alone leaves her fine field as its control's); G-Z89 (0.55) at
+W140b's lap mean the gap to W140t stands at 0.030 to 0.044 nats a place.

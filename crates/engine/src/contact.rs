@@ -247,6 +247,10 @@ pub(crate) struct StrandForward {
     /// [definition; the review's step 3] The level's join at her face ([`crate::field::Scale::join`]), where the level joins it: each
     /// place's weight, joined share and code, the face's covector by epoch and the slopes'. Formed once the open places' faces stand.
     pub(crate) join: Option<crate::field::unit_join::StrandJoin>,
+    /// [definition; the run-time thread's build of November 29 23:04 UTC] The unit bank's join at her face ([`crate::field::Scale::unit_bank`]),
+    /// where the level holds one: each place's joined face, its covector and share, and the bank's blocks' covector. Formed once the open
+    /// places' faces stand.
+    pub(crate) bank: Option<crate::field::unit_bank::StrandBank>,
 }
 
 /// [definition; agent-inferred, November 1] **A head's resonance classes over a region** (the
@@ -1228,7 +1232,11 @@ impl Constitution {
             if let (Some(s), Some(tp)) = (self.scale.as_deref().filter(|s| s.join), strand.tower.as_ref()) {
                 strand.join = tp.join(self, s, region.classes, region.targets.unwrap_or(region.classes), &strand.faces);
             }
-            let joined = strand.join.as_ref().map(|j| j.faces.clone());
+            // [the run-time thread's build of November 29] The unit bank's join at her faces, on a level that holds one (never beside `join`).
+            if let (Some(s), Some(tp)) = (self.scale.as_deref().filter(|s| s.unit_bank.is_some()), strand.tower.as_ref()) {
+                strand.bank = tp.bank(self, s, region.classes, region.targets.unwrap_or(region.classes), &strand.faces)?;
+            }
+            let joined = strand.join.as_ref().map(|j| j.faces.clone()).or_else(|| strand.bank.as_ref().map(|b| b.faces.clone()));
             let faces: Vec<Option<TowerFace>> = std::mem::take(&mut strand.faces).into_iter().enumerate().map(|(t, f)| (t > 0).then(|| joined.as_ref().and_then(|j| j[t].clone()).unwrap_or(f))).collect();
             return Ok(Forward { faces, strand: Some(Box::new(strand)), ..Forward::default() });
         }
@@ -1608,6 +1616,22 @@ impl Constitution {
         Ok(Some((anchors, codes)))
     }
 
+    /// [measurement; the lead, November 29] **A strand's unit bank gates, for a ruler on the host** ([`crate::field::Scale::unit_bank`]):
+    /// the known stream's anchors and each closed epoch's kept share on every circle (`[epoch][BANK_CIRCLES]` on `2^(−30)`; an unspelled
+    /// epoch holds its charge and reads its share as the circle's last), from one pass. `None` on a field whose level holds no bank. A
+    /// reading: the state is the same with it.
+    #[allow(clippy::type_complexity)]
+    pub fn strand_bank_gates(&self, classes: &[usize], past: bool) -> Result<Option<(Vec<usize>, Vec<bool>, Vec<i64>)>> {
+        let Some(s) = self.scale.as_deref().filter(|s| s.unit_bank.is_some()) else { return Ok(None) };
+        let (Some(off), Some(u)) = (s.unit_bank_offsets(), s.units.as_ref()) else { return Ok(None) };
+        let pass = self.strand_pass(classes, false, past)?;
+        let Some(t) = pass.tower.as_ref() else { return Ok(None) };
+        let anchors = t.strand_cut().0.to_vec();
+        let residues = crate::field::unit_bank::epoch_residues(u, classes, &anchors, self.declaration.alphabet);
+        let ch = crate::field::unit_bank::bank_charges(self, &s.glue, &off, s.coarse.declaration.width, &residues)?;
+        Ok(Some((anchors, ch.spelled, ch.keep)))
+    }
+
     /// [measurement; the review's step 2, the lead, November 28] **A strand's face codes, for a reading on the host**: each compared epoch
     /// of the known stream, its successor's held index (`None` where it escapes) and its code at the level's face on `2^(−20)` bits
     /// ([`crate::field::Scale::face`]), from one pass. `None` on a field whose level has no face. A reading: the state is the same with it.
@@ -1623,8 +1647,25 @@ impl Constitution {
             (Some(s), Some(tp)) => tp.join(self, s, classes, classes, &pass.faces),
             _ => None,
         };
-        let joined = |t: usize| join.as_ref().and_then(|j| j.share[t]).map(|(m, tot)| face_code(m.max(1), tot));
+        // [the run-time thread's build of November 29] On a level with a unit bank the joined code is the bank's.
+        let bank = match (self.scale.as_deref().filter(|s| s.unit_bank.is_some()), pass.tower.as_ref()) {
+            (Some(s), Some(tp)) => tp.bank(self, s, classes, classes, &pass.faces)?,
+            _ => None,
+        };
+        let joined = |t: usize| join.as_ref().and_then(|j| j.share[t]).or_else(|| bank.as_ref().and_then(|b| b.share[t])).map(|(m, tot)| face_code(m.max(1), tot));
         Ok(pass.faces.iter().enumerate().map(|(t, f)| (t > 0 && classes[t] < self.declaration.alphabet).then(|| (face_code(f.masses[classes[t]].max(1), f.total), joined(t)))).collect())
+    }
+
+    /// [measurement; the formal thread's chart of November 29 18:05 UTC] **A strand's count tension** (`ScalePass::count_tension`): the
+    /// code's descent covector in the count's slopes as the state holds them (on `2^(−48)`), its curvature (on `2^(−72)`), the held epochs
+    /// read and their held code (on `2^(−20)` bits), from one pass. `None` on a field whose level has no face. A reading.
+    #[allow(clippy::type_complexity)]
+    pub fn strand_count_tension(&self, classes: &[usize], past: bool) -> Result<Option<([i128; crate::field::unit_count::COUNT_OCTAVES], [[i128; crate::field::unit_count::COUNT_OCTAVES]; crate::field::unit_count::COUNT_OCTAVES], usize, i64)>> {
+        let pass = self.strand_pass(classes, false, past)?;
+        Ok(match (self.scale.as_deref(), pass.tower.as_ref()) {
+            (Some(s), Some(t)) => t.count_tension(self, s),
+            _ => None,
+        })
     }
 
     /// [measurement; the review's step 2] [`Constitution::strand_face_codes`] with each epoch's successor coded from another epoch's state

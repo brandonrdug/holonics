@@ -50,6 +50,12 @@ pub(crate) struct TowerRun<'c> {
     /// [step (a), `Scale::face_through`] The face's covector on the level's read (`[j][D₁]` on `2^(−24)` over the batch's epochs), formed on
     /// the host beside the face and run through the level's ticks and restriction on the card.
     pub(crate) face_dr: Vec<i64>,
+    /// [`Scale::face_bank`] The slow store's read's covector from the face (`[j][2 R D₁]` on `2^(−24)`), formed on the host and run through
+    /// the bank's reverse on the card.
+    pub(crate) face_dbank: Vec<i64>,
+    /// [`Scale::face_count`] each strand region's counted units' logit terms by its epochs (in `TowerBatch::unit_face`'s order), what the
+    /// join reads its faces with.
+    pub(crate) face_extras: Vec<Vec<Vec<(usize, i64)>>>,
     /// [a realization, November 29] The held units the face is normalized over ([`holonics_engine::field::unit_face::FaceUnits`]), listed
     /// once a run: the unit store stands through a run (a deposit founds units between runs), and listing it peels every cell of the
     /// store, which each batch's read and each join did again.
@@ -150,7 +156,7 @@ impl<'c> Resident<'c> {
         };
         let face_g = (returning && s.face.is_some()).then(|| vec![0i128; s.glue.len()]);
         let face_units = s.face_offsets().and(s.units.as_ref()).map(holonics_engine::field::unit_face::FaceUnits::of);
-        Ok(TowerRun { cwords, glue_at: glue.device_ptr(), _cup: cup, _glue: glue, cg, gg, harmonics: s.harmonics, split: s.split, section: level_section(field.declaration.alphabet), pi: field.half_turn(), offsets, reach_a: reach(a, offsets.1), reach_b: reach(b, offsets.3), before, face_g, face_code: (0, 0, 0), face_read: Vec::new(), face_dr: Vec::new(), face_units })
+        Ok(TowerRun { cwords, glue_at: glue.device_ptr(), _cup: cup, _glue: glue, cg, gg, harmonics: s.harmonics, split: s.split, section: level_section(field.declaration.alphabet), pi: field.half_turn(), offsets, reach_a: reach(a, offsets.1), reach_b: reach(b, offsets.3), before, face_g, face_code: (0, 0, 0), face_read: Vec::new(), face_dr: Vec::new(), face_dbank: Vec::new(), face_extras: Vec::new(), face_units })
     }
 
     /// A batch's epochs staged as the level's field's regions (an epoch definite where its every place is, keyed where any is: unresolved
@@ -454,6 +460,10 @@ impl<'c> Resident<'c> {
         }
         let x1 = tr.cwords.x;
         self.chart(&mut tr.cwords, x1, &tb.read1, &tb.scale1, false)?;
+        // [`Scale::rowless`] the row out and no receipt: nothing reads the prolongation, so it is not formed
+        if s.rowless && tb.receipt.is_none() {
+            return Ok(());
+        }
         let mut gwords = tr.cwords;
         gwords.theta = tr.glue_at;
         self.affine("field_affine_x32", &mut gwords, b as u64, bb as u64, reach_b, h * d0, d1, tb.read1.device_ptr(), d1, tb.pad.device_ptr(), h * d0, 0, false)?;
@@ -465,6 +475,10 @@ impl<'c> Resident<'c> {
         }
         if let (Some((mask, own_dx)), true) = (tb.receipt.as_ref(), returning) {
             self.level_receipt(field, words, tb, mask, own_dx, h)?;
+        }
+        // [`Scale::rowless`] the row out: no fine site reads the prolongation
+        if s.rowless {
+            return Ok(());
         }
         let (mut vp, mut hp, mut ep, mut h32, mut w32, mut dst, mut add) = (tb.pad.device_ptr(), tb.harmonics.device_ptr(), tb.epoch.device_ptr(), h as u32, d0 as u32, words.x, 1u32);
         self.launch("field_level_unchart", Self::cells((tb_fine_sites(words) * d0) as u64), THREADS, &mut [arg(words), arg(&mut vp), arg(&mut hp), arg(&mut ep), arg(&mut h32), arg(&mut w32), arg(&mut dst), arg(&mut add)])
@@ -530,25 +544,64 @@ impl<'c> Resident<'c> {
         let epochs = tb.unit_face.iter().map(|(b, a, _, _)| b + a.len()).max().unwrap_or(0);
         let card = self.card;
         let read: Vec<i32> = self.timed(Kind::Copy, || card.fetch_range(&tb.read1, 0, epochs * d1)).map_err(device)?;
+        // [`Scale::face_bank`] the face reads the slow store's read too, through `B_face`
+        let w = 2 * s.bank.len() * d1;
+        let bank_read: Vec<i32> = match (s.face_bank_at(), tb.bank.as_ref()) {
+            (Some(_), Some(bk)) => self.timed(Kind::Copy, || card.fetch_range(&bk.read, 0, epochs * w)).map_err(device)?,
+            _ => Vec::new(),
+        };
+        let read = match s.face_bank_at() {
+            Some(fb) if !bank_read.is_empty() => holonics_engine::field::face_bank_read(&s.glue, fb, d1, w, &read, &bank_read),
+            _ => read,
+        };
         let alphabet = field.declaration.alphabet;
         let jobs: Vec<(usize, Option<usize>)> = tb
             .unit_face
             .iter()
             .flat_map(|(base, anchors, classes, _)| holonics_engine::field::unit_face::compared_epochs(anchors, classes, alphabet, fu).into_iter().map(move |(j, t)| (base + j, t)))
             .collect();
+        // [`Scale::face_count`] each strand region's count terms by its epochs, on the host's threads (the engine's own
+        // `strand_count_terms`), and each job's in the jobs' order
+        use rayon::prelude::*;
+        let terms: Vec<Vec<Vec<holonics_engine::field::unit_count::CountTerm>>> = match s.count_at() {
+            Some(k) => tb.unit_face.par_iter().map(|(_, anchors, classes, _)| holonics_engine::field::unit_count::strand_count_terms(field, &s.glue, &off, k, fu, anchors, classes, alphabet)).collect(),
+            None => Vec::new(),
+        };
+        let job_terms: Vec<&[holonics_engine::field::unit_count::CountTerm]> = if terms.is_empty() {
+            Vec::new()
+        } else {
+            tb.unit_face
+                .iter()
+                .zip(&terms)
+                .flat_map(|((_, anchors, classes, _), t)| holonics_engine::field::unit_face::compared_epochs(anchors, classes, alphabet, fu).into_iter().map(move |(j, _)| &t[j][..]))
+                .collect()
+        };
+        let extras: Vec<Vec<(usize, i64)>> = job_terms.iter().map(|t| holonics_engine::field::unit_count::count_extras(t)).collect();
         // [the lead, November 28] The batch's realization of the face (`face_batch`): the epochs' faces on the host's threads, then each
         // residue's row on a thread of its own; bit for bit the epochs' single reads. The face keeps its own comparison where the level joins
         // her face (`unit_join_host`); the level's read is kept for the join.
         // [step (a)] Where the face's covector reaches the level's own loci, its covector on the level's read, each compared epoch's,
-        // from the face the batch read (`face_batch_through`, November 29: each epoch's face is read once).
+        // from the face the batch read (`face_batch_full`, November 29: each epoch's face is read once).
         let through = s.face_through && tr.face_g.is_some();
-        let ((code, n, esc), backs) = holonics_engine::field::unit_face::face_batch_through(field, &s.glue, &off, d1, &read, &jobs, fu, tr.face_g.as_deref_mut(), through);
+        let ((code, n, esc), shares, backs) = holonics_engine::field::unit_face::face_batch_full(field, &s.glue, &off, d1, &read, &jobs, fu, tr.face_g.as_deref_mut(), &extras, through);
+        if let (Some(k), Some(g)) = (s.count_at(), tr.face_g.as_deref_mut()) {
+            let kappa = holonics_engine::field::unit_count::count_kappa(field, &s.glue[k..k + holonics_engine::field::unit_count::COUNT_OCTAVES]);
+            for (t, sh) in job_terms.iter().zip(&shares) {
+                holonics_engine::field::unit_count::count_return(field, t, sh, &off, fu, &kappa, k, g);
+            }
+        }
+        tr.face_extras = terms.iter().map(|by| by.iter().map(|t| holonics_engine::field::unit_count::count_extras(t)).collect()).collect();
         if through {
             let mut dr = vec![0i64; tb.st.sites.max(epochs) * d1];
             for (&(e, _), back) in jobs.iter().zip(backs.chunks_exact(d1)) {
                 for (slot, &v) in dr[e * d1..(e + 1) * d1].iter_mut().zip(back) {
                     *slot += v;
                 }
+            }
+            // [`Scale::face_bank`] through `B_face`: its covector into the run's glue covector, and the slow store's read's
+            if let (Some(fb), false) = (s.face_bank_at(), bank_read.is_empty()) {
+                let g = tr.face_g.as_mut().ok_or(TowerError::Refused("a face's bank returned with no glue covector"))?;
+                tr.face_dbank = holonics_engine::field::face_bank_back(&s.glue, fb, d1, w, &dr[..epochs * d1], &bank_read, &mut g[fb..fb + d1 * w])?;
             }
             tr.face_dr = dr;
         }
@@ -582,14 +635,15 @@ impl<'c> Resident<'c> {
         let joins: Vec<(usize, usize, holonics_engine::field::unit_join::StrandJoin)> = tb
             .unit_face
             .par_iter()
-            .map(|(base, anchors, known, first)| {
+            .enumerate()
+            .map(|(q, (base, anchors, known, first))| {
                 let n = known.len();
                 let open = |i: usize| first + n + i;
                 let compared = |i: usize| i > 0 && unresolved[open(i)] != 0;
                 let targets: Vec<usize> = (0..n).map(|i| if compared(i) && staged[open(i)].0 != 0 { classes[open(i)] as usize } else { holonics_engine::field::UNCOMPARED }).collect();
                 let tots: Vec<Option<u128>> = (0..n).map(|i| compared(i).then(|| totals[open(i)] as u128)).collect();
                 let her = |i: usize, x: usize| u128::from(masses[open(i) * a + x]);
-                (*first, n, holonics_engine::field::unit_join::strand_join(field, &s.glue, &off, at, d1, fu, &trie, anchors, known, &targets, &her, &tots, a, read, *base))
+                (*first, n, holonics_engine::field::unit_join::strand_join(field, &s.glue, &off, at, d1, fu, &trie, anchors, known, &targets, &her, &tots, a, read, *base, tr.face_extras.get(q).map_or(&[][..], |v| &v[..])))
             })
             .collect();
         let (mut sites, mut rows, mut shares, mut faces) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
@@ -614,12 +668,67 @@ impl<'c> Resident<'c> {
         Ok(((sites, rows), shares, faces))
     }
 
+    /// [the run-time thread's build of November 29 23:04 UTC] **The unit bank beside the card** (`Scale::unit_bank`): once her faces stand,
+    /// each strand region's places read whole (`masses`, `totals`), the engine's own `strand_bank` run there on the known stream's epochs.
+    /// Returns what [`Self::unit_join_host`] returns, each banked site's covector row (set over her own), its share at its letter and its
+    /// joined face; the bank's blocks' covector is added into the run's glue covector.
+    #[allow(clippy::type_complexity)]
+    pub(crate) fn unit_bank_host(&self, field: &Constitution, tr: &mut TowerRun<'c>, tb: &TowerBatch<'c>, masses: &[u64], totals: &[i128], classes: &[u32], unresolved: &[u8], staged: &[(u64, u64)]) -> Result<((Vec<u32>, Vec<i64>), Vec<(usize, (u128, u128))>, Vec<(usize, TowerFace)>)> {
+        use rayon::prelude::*;
+        let none = || ((Vec::new(), Vec::new()), Vec::new(), Vec::new());
+        let Some(s) = field.scale.as_deref() else { return Ok(none()) };
+        let (Some(off), Some(alpha), Some(u)) = (s.unit_bank_offsets(), s.unit_bank, s.units.as_ref()) else { return Ok(none()) };
+        if tb.unit_face.is_empty() {
+            return Ok(none());
+        }
+        let d1 = s.coarse.declaration.width;
+        let a = field.declaration.alphabet;
+        let banks: Vec<(usize, usize, holonics_engine::field::unit_bank::StrandBank)> = tb
+            .unit_face
+            .par_iter()
+            .map(|(_, anchors, known, first)| -> Result<(usize, usize, holonics_engine::field::unit_bank::StrandBank)> {
+                let n = known.len();
+                let open = |i: usize| first + n + i;
+                let compared = |i: usize| i > 0 && unresolved[open(i)] != 0;
+                let targets: Vec<usize> = (0..n).map(|i| if compared(i) && staged[open(i)].0 != 0 { classes[open(i)] as usize } else { holonics_engine::field::UNCOMPARED }).collect();
+                let tots: Vec<Option<u128>> = (0..n).map(|i| compared(i).then(|| totals[open(i)] as u128)).collect();
+                let her = |i: usize, x: usize| u128::from(masses[open(i) * a + x]);
+                let residues = holonics_engine::field::unit_bank::epoch_residues(u, known, anchors, a);
+                Ok((*first, n, holonics_engine::field::unit_bank::strand_bank(field, &s.glue, &off, d1, anchors, &residues, &targets, &her, &tots, alpha)?))
+            })
+            .collect::<Result<_>>()?;
+        let (mut sites, mut rows, mut shares, mut faces) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+        for (first, n, b) in &banks {
+            for i in 0..*n {
+                if let (Some(row), Some(p)) = (b.rows[i].as_ref(), b.share[i]) {
+                    sites.push((first + n + i) as u32);
+                    rows.extend_from_slice(row);
+                    shares.push((first + n + i, p));
+                }
+                if let Some(f) = b.faces[i].as_ref() {
+                    faces.push((first + n + i, f.clone()));
+                }
+            }
+        }
+        if let Some(g) = tr.face_g.as_mut() {
+            for (_, _, b) in &banks {
+                for (k, &v) in b.g.iter().enumerate() {
+                    g[off.drive[0] + k] += v;
+                }
+            }
+        }
+        Ok(((sites, rows), shares, faces))
+    }
+
     pub(crate) fn tower_back(&self, field: &Constitution, words: &mut Words, tr: &mut TowerRun<'c>, tb: &TowerBatch<'c>, back: &Back<'c>, cb: &Back<'c>) -> Result<()> {
         let s = field.scale.as_deref().ok_or(TowerError::Refused("a level's reverse of a field without a level"))?;
         let d0 = field.declaration.width;
         // [the level's receipt] The places' covectors with the receipt's joined on the level's route alone (the fine path keeps `back.dx`);
         // [the lead, November 26] under `Scale::inside` the receipt's runs as a stream of its own that stops at the restriction's material.
         match tb.receipt.as_ref() {
+            // [`Scale::rowless`] No fine site read the prolongation: no stream runs through her places; the receipt's stays in the level.
+            Some((_, own_dx)) if s.rowless => self.level_stream_back(field, words, tr, tb, own_dx.device_ptr(), None, cb),
+            None if s.rowless => Ok(()),
             Some((_, own_dx)) if s.inside => {
                 self.level_stream_back(field, words, tr, tb, back.dx.device_ptr(), Some(back), cb)?;
                 self.level_stream_back(field, words, tr, tb, own_dx.device_ptr(), None, cb)
@@ -644,9 +753,29 @@ impl<'c> Resident<'c> {
             let cg = tr.cg.as_deref().ok_or(TowerError::Refused("a level's reverse without its levels' covectors"))?;
             let gg = tr.gg.as_deref().ok_or(TowerError::Refused("a level's reverse without its levels' covectors"))?;
             let dr = self.timed(Kind::Copy, || self.take_up(&tr.face_dr[..epochs * d1])).map_err(device)?;
+            // [`Scale::face_bank`] the slow store's read's covector through the bank's lanes and reverse, joined after the ticks' reverse
+            let banked = match (tb.bank.as_ref(), tr.face_dbank.is_empty()) {
+                (Some(bk), false) => {
+                    let (r, w) = (s.bank.len(), 2 * s.bank.len() * d1);
+                    let dbr = self.timed(Kind::Copy, || self.take_up(&tr.face_dbank[..epochs * w])).map_err(device)?;
+                    let dbank = self.timed(Kind::Alloc, || self.take::<i64>((epochs * w).max(1))).map_err(device)?;
+                    let mut bw = tr.cwords;
+                    (bw.d, bw.lanes) = (w as u32, (2 * r) as u32);
+                    self.ratio_adjoint(&mut bw, bk.read.device_ptr(), bk.scale.device_ptr(), dbr.device_ptr(), 0, dbank.device_ptr(), false)?;
+                    let dq = self.timed(Kind::Alloc, || self.take::<i128>((r * epochs * d1).max(1))).map_err(device)?;
+                    let (mut rp, mut dp, mut r32, mut d32, mut e64, mut qp) = (bk.rot.device_ptr(), dbank.device_ptr(), r as u32, d1 as u32, epochs as u64, dq.device_ptr());
+                    self.launch("field_level_bank_back", Self::cells((r * d1) as u64), THREADS, &mut [arg(words), arg(&mut rp), arg(&mut dp), arg(&mut r32), arg(&mut d32), arg(&mut e64), arg(&mut qp)])?;
+                    Some((dq, r))
+                }
+                _ => None,
+            };
             self.ratio_adjoint(&mut tr.cwords, tb.read1.device_ptr(), tb.scale1.device_ptr(), dr.device_ptr(), 0, cb.dx.device_ptr(), false)?;
             for (at, tick) in tb.ticks.iter().enumerate().rev() {
                 self.tick_back(&s.coarse, &mut tr.cwords, tick, at, cg, cb, cb.dm.device_ptr(), epochs, false)?;
+            }
+            if let Some((dq, r)) = banked {
+                let (mut qp, mut r32, mut d32, mut e64, mut xp) = (dq.device_ptr(), r as u32, d1 as u32, epochs as u64, cb.dx.device_ptr());
+                self.launch("field_level_bank_sum", Self::cells((epochs * d1) as u64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut r32), arg(&mut d32), arg(&mut e64), arg(&mut xp)])?;
             }
             self.outer_biased(&mut tr.cwords, gg, a as u64, ab as u64, d1, h * field.declaration.width, cb.dx.device_ptr(), d1, tb.restricted.device_ptr(), h * field.declaration.width, true, false)?;
         }

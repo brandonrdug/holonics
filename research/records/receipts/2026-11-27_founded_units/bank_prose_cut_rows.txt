@@ -1,0 +1,2 @@
+P184_JOIN AB200 00:39:59 READ_JOIN places=44800 her_micro_bits=1869097 joined_micro_bits=1869823 reached=44355 her_there=1860309 joined_there=1861043 ms=196009
+P184_JOIN AB600 00:43:52 READ_JOIN places=44800 her_micro_bits=1853161 joined_micro_bits=1853646 reached=44352 her_there=1843833 joined_there=1844322 ms=232015

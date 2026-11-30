@@ -4551,7 +4551,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     let text = learner.to_text();
     assert_eq!(text, format!("{plain}{}\n", pass.to_line()), "the pass line follows every other line");
     // [the lead, November 21] A terrain's line follows the pass line only where set, reads back as itself, and its share is its tension's.
-    let held = StorePass { terrain: Some(PassTerrain { records: 4, met: 99, tension_world: 3_000_000, tension_passage: 1_000_000, suffix: false, strand: false }), ..pass.clone() };
+    let held = StorePass { terrain: Some(PassTerrain { records: 4, met: 99, tension_world: 3_000_000, tension_passage: 1_000_000, suffix: false, strand: false, sentences: false }), ..pass.clone() };
     learner.pass = Some(held.clone());
     let with_terrain = learner.to_text();
     assert_eq!(with_terrain, format!("{plain}{}\nterrain 4 99 3000000 1000000\n", pass.to_line()));
@@ -4566,6 +4566,12 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     let strand = PassTerrain { strand: true, ..t.clone() };
     assert_eq!(strand.to_line(), "terrain 4 99 3000000 1000000 strand");
     assert_eq!(PassTerrain::from_line(&strand.to_line()).unwrap(), strand);
+    // [the lead, November 29] The sentence world's word last, beside either opening word or none.
+    let sentences = PassTerrain { sentences: true, ..strand.clone() };
+    assert_eq!(sentences.to_line(), "terrain 4 99 3000000 1000000 strand sentences");
+    assert_eq!(PassTerrain::from_line(&sentences.to_line()).unwrap(), sentences);
+    assert_eq!(PassTerrain::from_line("terrain 4 99 1 2 sentences").unwrap().sentences, true);
+    assert!(PassTerrain::from_line("terrain 4 99 1 2 sentences strand").is_err());
     learner.pass = Some(pass.clone());
     let back = Learner::from_text(&text).unwrap();
     assert_eq!((back.pass.as_ref(), back.to_text()), (Some(&pass), text.clone()));
@@ -6237,7 +6243,7 @@ fn the_deposit_in_one_pass_is_the_serial_passes_bit_for_bit() {
         let mut remainder: Vec<i64> = (0..n).map(|_| (draw(15) as i64).rem_euclid(1 << REMAINDER_BITS)).collect();
         let (mut f1, mut s1, mut r1) = (first.clone(), second.clone(), remainder.clone());
         let serial = deposit_serial(field, &g, &mut f1, &mut s1, &rates, with_remainder.then_some(&mut r1[..]), last.as_ref(), &parts);
-        let pass = deposit_pass(&field.families_all(), &g, &mut first, &mut second, &rates, with_remainder.then_some(&mut remainder[..]), None, last.as_ref(), &parts).unwrap();
+        let pass = deposit_pass(&field.families_all(), &g, &mut first, &mut second, &rates, with_remainder.then_some(&mut remainder[..]), None, last.as_ref(), &parts, None).unwrap();
         assert_eq!(pass, serial, "last {with_last}, remainder {with_remainder}: the step and the prices");
         assert_eq!((first, second), (f1, s1), "last {with_last}, remainder {with_remainder}: the moments");
         assert_eq!(remainder, r1, "last {with_last}, remainder {with_remainder}: the remainders");
@@ -6282,7 +6288,7 @@ fn the_deposit_pass_on_a_lines_state() {
         serial_us.push(t.elapsed().as_micros());
         let (mut f2, mut s2, mut r2) = (learner.first.clone(), learner.second.clone(), learner.remainder.clone());
         let t = std::time::Instant::now();
-        let pass = deposit_pass(&families, &g, &mut f2, &mut s2, &rates, r2.as_deref_mut(), None, Some(&last), &parts).unwrap();
+        let pass = deposit_pass(&families, &g, &mut f2, &mut s2, &rates, r2.as_deref_mut(), None, Some(&last), &parts, None).unwrap();
         pass_us.push(t.elapsed().as_micros());
         assert_eq!(pass, serial);
         assert_eq!((f1, s1, r1), (f2, s2, r2));

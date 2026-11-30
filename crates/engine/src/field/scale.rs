@@ -109,6 +109,43 @@ pub struct Scale {
     /// where she spelled it at 4.74, under her spelling on 9.5% of held units: the level's ticks and restriction were trained only by her
     /// comparison through the row it adds into her state, so it learned to help her letters and never to foresee units.
     pub face_through: bool,
+    /// [definition; Fable's check and the formal thread's order of November 28 20:43 UTC, step (b)] **The row out**: where set, the level
+    /// adds nothing into her states (the prolongation through `B⁻`, `b_B⁻` and the slow store's `B_bank` is read by no fine site, and its
+    /// return runs no stream through her places), so the level reaches her only through its face's join, and its own loci learn from its
+    /// own comparison alone (`Scale::face_through`). Written as the word `rowless` after the level's counts (and `lane`), only where set.
+    /// Why: three arms whose level added a row into her state cost every register 0.025 to 0.036 nats (the review of November 27), and on
+    /// W138t, once the face's comparison reached the shared restriction, her own code rose +0.0062 nats a place over W137f's end, 0.46 of it
+    /// at the first letters of words.
+    pub rowless: bool,
+    /// [definition; the formal thread's arm of November 29 04:54 UTC, after step (b)] **The slow store's read enters the face**: where set (on a
+    /// level with a face whose covector reaches its loci, and a slow store), the face reads `x̂_face(j) = x̂¹_j + release(B_face r̂(bank_j), 24)`,
+    /// `B_face` (`D₁ × 2 R D₁`, founded at zero) laid last in the glue, so the bank's rings, whose periods reach past her skins, reach the
+    /// face; the face's covector returns through `B_face` and the bank's reverse into the restricted states and the restriction's material,
+    /// in the face's own stream. Written as the word `bankface` last after the face's periods, only where set. Why: on the sixteen long held
+    /// rows at W138t's end the face coded under her spelling 0.216 of the units last met past her skins against 0.271 of units new to the
+    /// passage (G-Z84 missed, 0.80 against at least 1.2): no ring of the level reached past her skins.
+    pub face_bank: bool,
+    /// [definition; the formal thread's law of November 29 13:07 UTC and its chart of 18:05 UTC] **The face counts the units met in the
+    /// passage** ([`super::unit_count`]): where set (on a level with a face), each held unit's bias is `log₂ (n_u + Σ_o κ_o c_(u,o))`, its
+    /// slot charged by each epoch's held successor and fading on ten octaves of the level's clock (2 to 1,024 epochs), `κ_o = 2^(η_o)` with
+    /// the ten `η` on the faces' grain laid after the join's slopes and before `B_face` (each off, or founded by the count's tension). Written as the word `count` after the face's
+    /// periods (and `join`, `through`), before `bankface`, only where set. Why: on the sixteen long held rows the face coded under her
+    /// spelling 0.22 to 0.24 of the units last met past her skins against 0.32 to 0.33 of units new to the passage (W140k's and W139b's
+    /// ends), and the slow store read into the face moved that share by 0.02 (G-Z87 missed): no part of the level counted a unit's own
+    /// recurrence in the passage.
+    pub face_count: bool,
+    /// [definition; the run-time thread's build of November 29 23:04 UTC, its terms ordered by the lead's rulers of 23:15 to 23:22 UTC]
+    /// **The unit bank joins her face** ([`super::unit_bank`]): where set (on a level with a face), `BANK_CIRCLES` circles tick once at
+    /// each closed epoch of the known stream, each keeping `g_c` of its charge and taking `1 − g_c` of the unit's own drive `w(u) = D₀[r₀] +
+    /// D₁[r₁]` (the residues of the epoch's own bytes, held or not), `g_c` on the carry's leak chart with `ℓ_c = A_c · ŵ(u) + ℓ_b,c`; at each
+    /// known place her face is joined by `p ∝ p_her · 2^(R Q)` from the charge after the last closed epoch, `R` founded at zero so the line
+    /// continues bit for bit. Its blocks (`D`, `A`, `ℓ_b`, `R`) are laid last in the glue, after `B_face`; the value is the alphabet `R`
+    /// reads. Written as the words `unitbank A` last after the face's periods, only where set. Why: on 1,600 held agree and tense records
+    /// of the sentence world the byte circles' gates stood at `|γ|` 0.27 to 0.32 at every role and the head noun's share of their charge at
+    /// the answer was under 0.001 past two words; the level's own state there removed 0.33 to 0.58 of the verb's 4.15 bits; a fixed-hazard
+    /// bank with spelled rows reached 1.45 to 1.70 and a gate set at the head 3.24 (`tools/unit_bank_premise.py`,
+    /// `tools/level_join_premise.py`, the receipts of November 27's founded units).
+    pub unit_bank: Option<usize>,
     /// [definition; the lead, November 24, the record of the evening of November 23 §7; the formal thread's reading of the join,
     /// `agent-inferred`] **The level's own lane**: where set, the fine field's last face lane is the level's. The prolongation writes it
     /// alone (`B⁻`'s and `b_B⁻`'s rows of every other coordinate are held at zero) and nothing else writes it (the encodings' and the strand
@@ -147,7 +184,42 @@ impl Scale {
 
     /// The length of the face's blocks in the glue ([`Scale::face`]), none where the level has no face.
     pub fn face_len(&self) -> usize {
-        self.face.map_or(0, |p| super::unit_face::face_len(p, self.coarse.declaration.width) + if self.join { super::unit_join::JOIN_LEN } else { 0 })
+        self.face.map_or(0, |p| super::unit_face::face_len(p, self.coarse.declaration.width) + if self.join { super::unit_join::JOIN_LEN } else { 0 } + self.count_len() + self.face_bank_len() + self.unit_bank_len())
+    }
+
+    /// The length of the unit bank's blocks ([`Scale::unit_bank`]): `D₀`, `D₁`, `A`, `ℓ_b` and `R`, none where the level holds no bank.
+    pub fn unit_bank_len(&self) -> usize {
+        match (self.unit_bank, self.face) {
+            (Some(a), Some(p)) => super::unit_bank::bank_len(p, self.coarse.declaration.width, a),
+            _ => 0,
+        }
+    }
+
+    /// The unit bank's blocks' offsets in the glue ([`Scale::unit_bank`]): laid last, after `B_face`.
+    pub fn unit_bank_offsets(&self) -> Option<super::unit_bank::BankOffsets> {
+        let (a, p) = (self.unit_bank?, self.face?);
+        Some(super::unit_bank::BankOffsets::at(self.glue.len() - self.unit_bank_len(), p, self.coarse.declaration.width, a))
+    }
+
+    /// The length of the count's slopes ([`Scale::face_count`]): `κ`'s ten octaves, none where the face counts nothing.
+    pub fn count_len(&self) -> usize {
+        if self.face_count && self.face.is_some() { super::unit_count::COUNT_OCTAVES } else { 0 }
+    }
+
+    /// The count's slopes' offset in the glue ([`Scale::face_count`]): after the join's slopes, before `B_face`.
+    pub fn count_at(&self) -> Option<usize> {
+        (self.count_len() > 0).then(|| self.glue.len() - self.unit_bank_len() - self.face_bank_len() - self.count_len())
+    }
+
+    /// The length of `B_face` ([`Scale::face_bank`]): `D₁ × 2 R D₁`, none where the face reads no bank.
+    pub fn face_bank_len(&self) -> usize {
+        let d1 = self.coarse.declaration.width;
+        if self.face_bank { d1 * 2 * self.bank.len() * d1 } else { 0 }
+    }
+
+    /// `B_face`'s offset in the glue ([`Scale::face_bank`]): laid last but for the unit bank ([`Scale::unit_bank`]).
+    pub fn face_bank_at(&self) -> Option<usize> {
+        (self.face_bank && self.face.is_some() && !self.bank.is_empty()).then(|| self.glue.len() - self.unit_bank_len() - self.face_bank_len())
     }
 
     /// The join's slopes' offset in the glue ([`Scale::join`]): after the face's blocks.
@@ -187,6 +259,54 @@ pub(crate) fn glue_bank_len(harmonics: usize, fine: usize, coarse: usize, rings:
     } else {
         harmonics * fine * 2 * rings * coarse + rings
     }
+}
+
+/// [`Scale::face_bank`] The face's read of every epoch: `x̂¹_j + release(B_face r̂(bank_j), 24)` (`B_face` at `fb` in `glue`, `D₁ × W`), each
+/// epoch on a thread of its own.
+pub fn face_bank_read(glue: &[i32], fb: usize, d1: usize, w: usize, coarse_read: &[i32], bank_read: &[i32]) -> Vec<i32> {
+    use rayon::prelude::*;
+    let bf = &glue[fb..fb + d1 * w];
+    let mut out = coarse_read.to_vec();
+    out.par_chunks_mut(d1.max(1)).zip(bank_read.par_chunks(w.max(1))).for_each(|(o, b)| {
+        for (c, slot) in o.iter_mut().enumerate() {
+            let s: i128 = bf[c * w..(c + 1) * w].iter().zip(b).map(|(&m, &v)| (m as i64 * v as i64) as i128).sum();
+            *slot = (*slot as i64 + release(s, MATERIAL_BITS) as i64).clamp(i32::MIN as i64, i32::MAX as i64) as i32;
+        }
+    });
+    out
+}
+
+/// [`Scale::face_bank`] The face's covector on its read, `dr` (`[j][D₁]` on `2^(−24)`), through `B_face`: `δB_face += Σ_j dr_j r̂(bank_j)ᵀ`
+/// into `gb` (on `2^(−40)`), each row of `B_face` summed over the epochs on a thread of its own, and the slow store's read's covector
+/// `δr̂(bank_j) = release(B_faceᵀ dr_j, 24)` (`[j][W]`), each epoch on a thread of its own. Integer sums, so any partition gives the same bits.
+pub fn face_bank_back(glue: &[i32], fb: usize, d1: usize, w: usize, dr: &[i64], bank_read: &[i32], gb: &mut [i128]) -> Result<Vec<i64>> {
+    use rayon::prelude::*;
+    let bf = &glue[fb..fb + d1 * w];
+    let epochs = dr.len() / d1.max(1);
+    gb[..d1 * w].par_chunks_mut(w.max(1)).enumerate().for_each(|(c, row)| {
+        for j in 0..epochs {
+            let d = dr[j * d1 + c];
+            if d == 0 {
+                continue;
+            }
+            for (slot, &v) in row.iter_mut().zip(&bank_read[j * w..(j + 1) * w]) {
+                *slot += d as i128 * v as i128;
+            }
+        }
+    });
+    let mut dbr = vec![0i64; epochs * w];
+    dbr.par_chunks_mut(w.max(1)).enumerate().try_for_each(|(j, out)| -> Result<()> {
+        let drj = &dr[j * d1..(j + 1) * d1];
+        if drj.iter().all(|&v| v == 0) {
+            return Ok(());
+        }
+        for (k, slot) in out.iter_mut().enumerate() {
+            let s: i128 = (0..d1).map(|c| drj[c] as i128 * bf[c * w + k] as i128).sum();
+            *slot = fit64(release(s, MATERIAL_BITS))?;
+        }
+        Ok(())
+    })?;
+    Ok(dbr)
 }
 
 /// [definition; the formal thread, November 27 08:51 UTC; the lead's build] **The slow store's turn at each epoch** ([`Scale::bank`]): for
@@ -587,6 +707,12 @@ pub(crate) struct ScalePass {
     /// `2^(−20)` bits, over the held units it was normalized over.
     face: Vec<(usize, Option<usize>, i64)>,
     face_units: Option<std::sync::Arc<super::unit_face::FaceUnits>>,
+    /// [`Scale::face_bank`] The face's read of each epoch, `x̂¹ + release(B_face r̂(bank), 24)` (`[j][D₁]`); empty where the face reads
+    /// `x̂¹` alone.
+    face_x: Vec<i32>,
+    /// [`Scale::face_count`] Each epoch's counted units' terms (`[j]`, the units met before it in the stream), empty where the face
+    /// counts nothing.
+    count_terms: Vec<Vec<super::unit_count::CountTerm>>,
 }
 
 impl ScalePass {
@@ -598,6 +724,27 @@ impl ScalePass {
     /// The level's cut: each epoch's first place in the known stream.
     pub(crate) fn anchors(&self) -> &[usize] {
         &self.cut.anchors
+    }
+
+    /// What the face reads after epoch `j` ([`Scale::face_bank`]): its own read where the slow store enters it, the level's read otherwise.
+    pub(crate) fn face_input(&self, j: usize, d1: usize) -> &[i32] {
+        let x = if self.face_x.is_empty() { &self.coarse_read } else { &self.face_x };
+        &x[j * d1..(j + 1) * d1]
+    }
+
+    /// What the face adds to each counted unit's logit after epoch `j` ([`Scale::face_count`]), none where it counts nothing.
+    pub(crate) fn face_extra(&self, j: usize) -> Vec<(usize, i64)> {
+        self.count_terms.get(j).map_or_else(Vec::new, |t| super::unit_count::count_extras(t))
+    }
+
+    /// Each epoch's counted units' logit terms ([`Scale::face_count`]), `[j]`, empty where the face counts nothing.
+    pub(crate) fn face_extras(&self) -> Vec<Vec<(usize, i64)>> {
+        self.count_terms.iter().map(|t| super::unit_count::count_extras(t)).collect()
+    }
+
+    /// Every epoch's face read, as [`ScalePass::face_input`] reads it.
+    pub(crate) fn face_inputs(&self) -> &[i32] {
+        if self.face_x.is_empty() { &self.coarse_read } else { &self.face_x }
     }
 
     /// [measurement; the review's step 2, its pass "a second level beats its shuffle"] **The face read on another epoch's state**: each
@@ -612,9 +759,35 @@ impl ScalePass {
             .iter()
             .map(|&(j, target, _)| {
                 let k = (j + e / 2) % e.max(1);
-                Ok((j, target, super::unit_face::face_read(field, &s.glue, &off, d1, &self.coarse_read[k * d1..(k + 1) * d1], fu, target, None)?))
+                Ok((j, target, super::unit_face::face_read_counted(field, &s.glue, &off, d1, self.face_input(k, d1), fu, target, None, &self.face_extra(j))?.0))
             })
             .collect()
+    }
+
+    /// [measurement; the formal thread's chart of November 29 18:05 UTC] **The count's tension over this pass's compared epochs**
+    /// ([`super::unit_count::count_tension_at`]) at the slopes the state holds (zero where the level does not count): each held successor's
+    /// epoch adding the code's descent covector in `κ` (on `2^(−48)`) and its curvature (on `2^(−72)`), with the held epochs read and their
+    /// held code (`−log₂ p(u)` over the held units, on `2^(−20)` bits; the escape's part does not move with the count). `None` where the
+    /// level has no face. A reading.
+    #[allow(clippy::type_complexity)]
+    pub(crate) fn count_tension(&self, field: &Constitution, s: &Scale) -> Option<([i128; super::unit_count::COUNT_OCTAVES], [[i128; super::unit_count::COUNT_OCTAVES]; super::unit_count::COUNT_OCTAVES], usize, i64)> {
+        use super::unit_count::COUNT_OCTAVES;
+        let (off, fu) = (s.face_offsets()?, self.face_units.as_ref()?);
+        let d1 = s.coarse.declaration.width;
+        let compared: Vec<(usize, Option<usize>)> = self.face.iter().map(|&(j, t, _)| (j, t)).collect();
+        let counts = super::unit_count::strand_counts(field, &compared, self.cut.anchors.len());
+        let kappa = s.count_at().map_or([0; COUNT_OCTAVES], |k| super::unit_count::count_kappa(field, &s.glue[k..k + COUNT_OCTAVES]));
+        let (mut g, mut h) = ([0i128; COUNT_OCTAVES], [[0i128; COUNT_OCTAVES]; COUNT_OCTAVES]);
+        let (mut n, mut code) = (0, 0i64);
+        for &(j, t, _) in &self.face {
+            let Some(t) = t else { continue };
+            let terms = super::unit_count::count_terms(field, &s.glue, &off, fu, &kappa, &counts[j]);
+            let fm = super::unit_face::face_masses(field, &s.glue, &off, d1, self.face_input(j, d1), fu, &super::unit_count::count_extras(&terms));
+            super::unit_count::count_tension_at(&fm.m, fm.total, t, &terms, &mut g, &mut h);
+            code += face_code(fm.m[t].max(1), fm.total);
+            n += 1;
+        }
+        Some((g, h, n, code))
     }
 
     /// [definition; the review's step 3] **The strand's join** ([`super::unit_join::strand_join`]) through this pass's level, where the level
@@ -624,7 +797,18 @@ impl ScalePass {
         let trie = super::unit_join::UnitTrie::of(fu, field.declaration.alphabet);
         let her = |t: usize, x: usize| faces[t].masses[x];
         let totals: Vec<Option<u128>> = faces.iter().enumerate().map(|(t, f)| (t > 0).then_some(f.total)).collect();
-        Some(super::unit_join::strand_join(field, &s.glue, &off, at, s.coarse.declaration.width, fu, &trie, &self.cut.anchors, classes, targets, &her, &totals, field.declaration.alphabet, &self.coarse_read, 0))
+        Some(super::unit_join::strand_join(field, &s.glue, &off, at, s.coarse.declaration.width, fu, &trie, &self.cut.anchors, classes, targets, &her, &totals, field.declaration.alphabet, self.face_inputs(), 0, &self.face_extras()))
+    }
+
+    /// [definition; the run-time thread's build of November 29 23:04 UTC] **The strand's unit bank** ([`super::unit_bank::strand_bank`])
+    /// through this pass's cut, where the level holds one: each closed epoch's residues from its own bytes, `her` each place's own face,
+    /// the known stream `classes` and the `targets` compared.
+    pub(crate) fn bank(&self, field: &Constitution, s: &Scale, classes: &[usize], targets: &[usize], faces: &[TowerFace]) -> Result<Option<super::unit_bank::StrandBank>> {
+        let (Some(off), Some(a), Some(u)) = (s.unit_bank_offsets(), s.unit_bank, s.units.as_ref()) else { return Ok(None) };
+        let residues = super::unit_bank::epoch_residues(u, classes, &self.cut.anchors, field.declaration.alphabet);
+        let her = |t: usize, x: usize| faces[t].masses[x];
+        let totals: Vec<Option<u128>> = faces.iter().enumerate().map(|(t, f)| (t > 0).then_some(f.total)).collect();
+        super::unit_bank::strand_bank(field, &s.glue, &off, s.coarse.declaration.width, &self.cut.anchors, &residues, targets, &her, &totals, a).map(Some)
     }
 
     /// The level's receipt's code ([`Scale::receipt`]): the summed code of the written symbols at the prolonged rows' faces, on the
@@ -803,6 +987,16 @@ impl Constitution {
             if let Some(j) = s.join_at() {
                 out.extend(super::unit_join::join_families(j, at));
             }
+            // the count's slopes' logarithms, bits on the faces' grain
+            if let Some(k) = s.count_at() {
+                out.push((at + k, s.count_len(), FACE_BITS));
+            }
+            if let Some(fb) = s.face_bank_at() {
+                out.push((at + fb, s.face_bank_len(), MATERIAL_BITS));
+            }
+            if let (Some(off), Some(p), Some(a)) = (s.unit_bank_offsets(), s.face, s.unit_bank) {
+                out.extend(off.families(p, d1, a, at));
+            }
         }
         out
     }
@@ -838,6 +1032,19 @@ impl Constitution {
             // the join's slopes, each read by one term (`a`'s by the odds ρ)
             if s.join_at().is_some() {
                 out.extend([1, 1]);
+            }
+            // the count's slopes, each read by one count a unit
+            if s.count_at().is_some() {
+                out.push(1);
+            }
+            // `B_face` reads the bank's read, `2 R D₁` terms
+            if s.face_bank_at().is_some() {
+                out.push(2 * s.bank.len() as u64 * d1);
+            }
+            // the unit bank's: each drive row read once a unit, a gate's weights by the drive's width, its bias by one, the readout by the
+            // charge of every circle
+            if s.unit_bank_offsets().is_some() {
+                out.extend(super::unit_bank::bank_fan_ins(d1 as usize));
             }
         }
         out
@@ -931,7 +1138,7 @@ impl Constitution {
             *v = fit32((k * ((three << MATERIAL_BITS) / pd) as i128) >> 31, "a founded value outgrew its 32-bit carrier")?;
         }
         let mut out = self.clone();
-        out.scale = Some(Box::new(Scale { units: None, face: None, join: false, face_through: false, harmonics, split, coarse, glue, receipt: false, inside: false, strand: false, bank: Vec::new(), lane: false }));
+        out.scale = Some(Box::new(Scale { units: None, face: None, join: false, face_through: false, rowless: false, face_count: false, face_bank: false, unit_bank: None, harmonics, split, coarse, glue, receipt: false, inside: false, strand: false, bank: Vec::new(), lane: false }));
         Ok((out, at))
     }
 
@@ -1092,8 +1299,11 @@ impl Constitution {
             self.bank_prolonged(s, &out, reach_k, j, &mut v)?;
             for t in (0..sites).filter(|&t| source(t, cut.epoch[t]) == Some(j)) {
                 uncharted(&cut.harmonics[t * h..(t + 1) * h], &v, d0, &mut row)?;
-                for (xv, &r) in x[t * d0..(t + 1) * d0].iter_mut().zip(&row) {
-                    *xv = fit64(*xv as i128 + r as i128)?;
+                // [`Scale::rowless`] the row out: no fine site reads the prolongation
+                if !s.rowless {
+                    for (xv, &r) in x[t * d0..(t + 1) * d0].iter_mut().zip(&row) {
+                        *xv = fit64(*xv as i128 + r as i128)?;
+                    }
                 }
                 if keep {
                     out.prolonged[t * d0..(t + 1) * d0].copy_from_slice(&row);
@@ -1217,11 +1427,19 @@ impl Constitution {
         for xj in x1.chunks_exact(d1) {
             lane_chart(xj, s.coarse.declaration.lanes, &mut out.coarse_read, &mut out.coarse_scale)?;
         }
+        // [`Scale::face_bank`] The face's read: the level's read with the slow store's through `B_face`.
+        if let Some(fb) = s.face_bank_at() {
+            out.face_x = face_bank_read(g, fb, d1, 2 * s.bank.len() * d1, &out.coarse_read, &out.bank_read);
+        }
         // [`Scale::face`] After each closed epoch of the known stream, the level's read codes the next epoch's unit.
         if let (Some(off), Some(u)) = (s.face_offsets(), s.units.as_ref()) {
             let fu = std::sync::Arc::new(super::unit_face::FaceUnits::of(u));
-            for (j, target) in super::unit_face::compared_epochs(&cut.anchors, &targets[..n.min(targets.len())], self.declaration.alphabet, &fu) {
-                let code = super::unit_face::face_read(self, g, &off, d1, &out.coarse_read[j * d1..(j + 1) * d1], &fu, target, None)?;
+            let known = &targets[..n.min(targets.len())];
+            if let Some(k) = s.count_at() {
+                out.count_terms = super::unit_count::strand_count_terms(self, g, &off, k, &fu, &cut.anchors, known, self.declaration.alphabet);
+            }
+            for (j, target) in super::unit_face::compared_epochs(&cut.anchors, known, self.declaration.alphabet, &fu) {
+                let code = super::unit_face::face_read_counted(self, g, &off, d1, out.face_input(j, d1), &fu, target, None, &out.face_extra(j))?.0;
                 out.face.push((j, target, code));
             }
             out.face_units = Some(fu);
@@ -1248,8 +1466,11 @@ impl Constitution {
                         out.receipt_rows.extend_from_slice(&row);
                     }
                 }
-                for (xv, &r) in x[t * d0..(t + 1) * d0].iter_mut().zip(&row) {
-                    *xv = fit64(*xv as i128 + r as i128)?;
+                // [`Scale::rowless`] the row out: no fine site reads the prolongation
+                if !s.rowless {
+                    for (xv, &r) in x[t * d0..(t + 1) * d0].iter_mut().zip(&row) {
+                        *xv = fit64(*xv as i128 + r as i128)?;
+                    }
                 }
             }
         }
@@ -1299,7 +1520,12 @@ impl Constitution {
             let at = self.theta.len() + s.coarse.theta.len();
             let gg = &mut g[at..];
             for &(j, target, _) in &pass.face {
-                super::unit_face::face_read(self, &s.glue, &off, d1, &pass.coarse_read[j * d1..(j + 1) * d1], fu, target, Some(&mut *gg))?;
+                let (_, shares) = super::unit_face::face_read_counted(self, &s.glue, &off, d1, pass.face_input(j, d1), fu, target, Some(&mut *gg), &pass.face_extra(j))?;
+                // [`Scale::face_count`] the count's slopes and its share of the counted units' biases
+                if let (Some(k), Some(terms)) = (s.count_at(), pass.count_terms.get(j)) {
+                    let kappa = super::unit_count::count_kappa(self, &s.glue[k..k + super::unit_count::COUNT_OCTAVES]);
+                    super::unit_count::count_return(self, terms, &shares, &off, fu, &kappa, k, gg);
+                }
             }
         }
         // The prolongation: `δv⁻_k(j) = release(Σ_(t reads j) h_k(φ_t) δx_t, 30)` over the known sites and the open places that read
@@ -1324,7 +1550,14 @@ impl Constitution {
                 own[t * d0..(t + 1) * d0].copy_from_slice(&back);
             }
         }
-        if s.inside && !pass.receipt.is_empty() {
+        if s.rowless {
+            // [`Scale::rowless`] No fine site read the prolongation, so no stream runs through her places; the receipt's, where read,
+            // runs the level's own material and stops at the restriction's.
+            if !pass.receipt.is_empty() {
+                let none = vec![0i64; 2 * n * d0];
+                self.level_stream_before(s, pass, &own, &none, None, g)?;
+            }
+        } else if s.inside && !pass.receipt.is_empty() {
             // [the receipt kept inside the level] Two streams: the places' covector runs the whole route into the fine states; the
             // receipt's runs the level's own material and stops at the restriction's.
             let places = dx.to_vec();
@@ -1342,12 +1575,27 @@ impl Constitution {
             let epochs = pass.definite.len();
             let mut dr = vec![0i64; epochs * d1];
             for &(j, target, _) in &pass.face {
-                let back = super::unit_face::face_back(self, &s.glue, &off, d1, &pass.coarse_read[j * d1..(j + 1) * d1], fu, target);
+                let back = super::unit_face::face_back(self, &s.glue, &off, d1, pass.face_input(j, d1), fu, target, &pass.face_extra(j));
                 for (slot, v) in dr[j * d1..(j + 1) * d1].iter_mut().zip(back) {
                     *slot += v;
                 }
             }
-            self.level_face_stream(s, pass, &dr, g)?;
+            // [`Scale::face_bank`] Through `B_face` into its own covector and the slow store's read, then the bank's reverse.
+            let dxb = match (s.face_bank_at(), s.bank_offsets(self.declaration.width)) {
+                (Some(fb), Some(_)) => {
+                    let (r, w) = (s.bank.len(), 2 * s.bank.len() * d1);
+                    let at = self.theta.len() + s.coarse.theta.len();
+                    let dbr = face_bank_back(&s.glue, fb, d1, w, &dr, &pass.bank_read, &mut g[at + fb..at + fb + d1 * w])?;
+                    let mut dbank = vec![0i64; epochs * w];
+                    for j in 0..epochs {
+                        let back = lane_adjoint(&pass.bank_read[j * w..(j + 1) * w], &pass.bank_scale[j * 2 * r..(j + 1) * 2 * r], &dbr[j * w..(j + 1) * w])?;
+                        dbank[j * w..(j + 1) * w].copy_from_slice(&back);
+                    }
+                    bank_return(&pass.bank_rot, &dbank, r, d1)?
+                }
+                _ => Vec::new(),
+            };
+            self.level_face_stream(s, pass, &dr, &dxb, g)?;
         }
         Ok(())
     }
@@ -1355,7 +1603,7 @@ impl Constitution {
     /// [`Scale::face_through`] The face's stream through the level ([`Constitution::scale_return_before`]): `dr`, the covector of the
     /// level's read after its ticks (`[j][D₁]` on `2^(−24)`), through its lane chart's adjoint, its ticks in reverse and its restriction's
     /// material (`A`, `b_A`), the level's field's and the glue's covectors added into `g`. It returns into no fine state.
-    fn level_face_stream(&self, s: &Scale, pass: &ScalePass, dr: &[i64], g: &mut [i128]) -> Result<()> {
+    fn level_face_stream(&self, s: &Scale, pass: &ScalePass, dr: &[i64], dxb: &[i64], g: &mut [i128]) -> Result<()> {
         let (d0, d1, h) = (self.declaration.width, s.coarse.declaration.width, s.harmonics);
         let epochs = pass.definite.len();
         let (a, ab, _, _, _) = glue_layout(h, d0, d1);
@@ -1374,6 +1622,10 @@ impl Constitution {
         let mut dm = vec![0i128; epochs * 2 * s.coarse.declaration.complex()];
         for cell in pass.ticks.iter().rev() {
             s.coarse.tick_return(cell, &mut dx1, gc, &pass.paces, &pass.definite, &mut dm, &mut gtau, &mut gsig, None, None, None, None)?;
+        }
+        // [`Scale::face_bank`] the slow store's part of the restricted states' covector, joined after the ticks' reverse
+        for (a, &b) in dx1.iter_mut().zip(dxb) {
+            *a = fit64(*a as i128 + b as i128)?;
         }
         for j in 0..epochs {
             for (i, &v) in dx1[j * d1..(j + 1) * d1].iter().enumerate() {
@@ -1476,6 +1728,10 @@ impl Constitution {
     /// the level's ticks and the restriction into the covector of the faces before it; the level's field's covector and the glue's are
     /// added into `g` at their places in the material ([`Constitution::families_all`]). The cut is data and takes nothing.
     pub(crate) fn scale_return(&self, s: &Scale, pass: &ScalePass, dx: &mut [i64], g: &mut [i128]) -> Result<()> {
+        // [`Scale::rowless`] No fine site read the prolongation, so nothing returns through it (the card's `tower_back`).
+        if s.rowless {
+            return Ok(());
+        }
         let (d0, d1, h) = (self.declaration.width, s.coarse.declaration.width, s.harmonics);
         let cut = &pass.cut;
         let epochs = pass.definite.len();

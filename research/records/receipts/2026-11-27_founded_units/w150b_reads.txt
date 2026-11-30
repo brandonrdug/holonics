@@ -1,0 +1,29 @@
+W150_START 22:04:21
+W150_PARITY_THROUGH STORE_PARITY_DONE calls=3 unequal=0 unequal_sites=0 unequal_entries=0 first=- EQUAL
+W150_FOUND FOUND_THROUGH entries=2403029 lattice=true|FOUND_JOIN join_at=Some(792825) glue=792827 entries=2403031 lattice=true|
+W150_DEV through_largest_ms=1791
+W150_PROJECTION W138t largest_section_ms=1791 lap_stop_ms=5973000 deadline_s=6093
+W150_TRAINED W138t 00:30:18 sections=3000 ended=false ms=5007458 
+W150_PROJECTION W138f largest_section_ms=1791 lap_stop_ms=5973000 deadline_s=6093
+W150_TRAINED W138f 01:58:23 sections=3000 ended=false ms=4343282 
+W150_PARITY_JOIN STORE_PARITY_DONE calls=3 unequal=0 unequal_sites=0 unequal_entries=0 first=- EQUAL
+W150_DEV join_largest_ms=3491 join_slopes_after_30: g=131072 a=98304
+W150_PROJECTION W138j largest_section_ms=3491 lap_stop_ms=11073000 deadline_s=11193
+W150_TRAINED W138j 04:12:35 sections=3000 ended=false ms=7068314 
+W150_SLOPES W138j g=2968388 a=-103735 end g=3047424 a=-108544
+W150_FACE W138t 04:15:21 READ_FACE rows=100 epochs=11379 micro_bits=4223856 held=5513 held_micro_bits=7800821 escaped=5866 escaped_micro_bits=862142 ms=88511|READ_JOIN places=44800 her_micro_bits=1770129 joined_micro_bits=1770129 reached=0 her_there=0 joined_there=0 ms=166060|
+W150_FACE W138f 04:17:44 READ_FACE rows=100 epochs=11379 micro_bits=4796310 held=5514 held_micro_bits=8774876 escaped=5865 escaped_micro_bits=1055847 ms=72356|READ_JOIN places=44800 her_micro_bits=1751835 joined_micro_bits=1751835 reached=0 her_there=0 joined_there=0 ms=142168|
+W150_FACE W138j 04:20:21 READ_FACE rows=100 epochs=11379 micro_bits=4793895 held=5514 held_micro_bits=8777333 escaped=5865 escaped_micro_bits=1048852 ms=69650|READ_JOIN places=44800 her_micro_bits=1752921 joined_micro_bits=1751903 reached=32910 her_there=1918362 joined_there=1916977 ms=157189|
+W150_SPELLED 
+W150_REGISTERS_T JOIN_BY_REGISTER join=.local/run/units/face_W138t/join.tsv control=.local/run/units/face_W138f/join.tsv|JOIN_REGISTER books places=8960 reached=0.000 her_nats=1.5447 joined_nats=1.5447 join_less_her=+0.0000 joined_less_control_her=+0.0082 (±0.0013, 20 rows)|JOIN_REGISTER code places=8960 reached=0.000 her_nats=1.0190 joined_nats=1.0190 join_less_her=+0.0000 joined_less_control_her=+0.0136 (±0.0047, 20 rows)|JOIN_REGISTER science places=8960 reached=0.000 her_nats=1.2942 joined_nats=1.2942 join_less_her=+0.0000 joined_less_control_her=+0.0156 (±0.0025, 20 rows)|JOIN_REGISTER web places=8960 reached=0.000 her_nats=1.3456 joined_nats=1.3456 join_less_her=+0.0000 joined_less_control_her=+0.0107 (±0.0024, 20 rows)|JOIN_REGISTER wikidata places=8960 reached=0.000 her_nats=0.9314 joined_nats=0.9314 join_less_her=+0.0000 joined_less_control_her=+0.0152 (±0.0039, 20 rows)|JOIN_REGISTER all places=44800 reached=0.000 her_nats=1.2270 joined_nats=1.2270 join_less_her=+0.0000 joined_less_control_her=+0.0127 (±0.0014, 100 rows)|
+W150_REGISTERS_J JOIN_BY_REGISTER join=.local/run/units/face_W138j/join.tsv control=.local/run/units/face_W138f/join.tsv|JOIN_REGISTER books places=8960 reached=0.799 her_nats=1.5385 joined_nats=1.5372 join_less_her=-0.0013 joined_less_control_her=+0.0007 (±0.0009, 20 rows)|JOIN_REGISTER code places=8960 reached=0.667 her_nats=1.0057 joined_nats=1.0049 join_less_her=-0.0008 joined_less_control_her=-0.0005 (±0.0011, 20 rows)|JOIN_REGISTER science places=8960 reached=0.787 her_nats=1.2783 joined_nats=1.2784 join_less_her=+0.0001 joined_less_control_her=-0.0002 (±0.0010, 20 rows)|JOIN_REGISTER web places=8960 reached=0.770 her_nats=1.3360 joined_nats=1.3353 join_less_her=-0.0007 joined_less_control_her=+0.0004 (±0.0006, 20 rows)|JOIN_REGISTER wikidata places=8960 reached=0.650 her_nats=0.9167 joined_nats=0.9159 join_less_her=-0.0008 joined_less_control_her=-0.0003 (±0.0012, 20 rows)|JOIN_REGISTER all places=44800 reached=0.735 her_nats=1.2150 joined_nats=1.2143 join_less_her=-0.0007 joined_less_control_her=+0.0000 (±0.0004, 100 rows)|
+W150_PANEL W138t 04:28:55 LONG W138t: all words 261 in lexicon 191 (73%) writes that loop 2 of 20 longest run shared with its prompt 69 | code 34/39 (87%) web 43/55 (78%) science 32/52 (61%) books 56/62 (90%) wikidata 26/53 (49%)
+W150_THEORY THEORY_PANEL W138t logic: words 96 in lexicon 82 (85%) loops 0 of 8 longest shared with prompt 13 | theory: words 165 in lexicon 140 (84%) loops 0 of 12 longest shared with prompt 9
+W150_CAVITY4 W138t 04:45:12 CAVITY_DONE ms=967869 loud_lines=131
+W150_PANEL W138f 05:01:01 LONG W138f: all words 279 in lexicon 215 (77%) writes that loop 3 of 20 longest run shared with its prompt 59 | code 44/49 (89%) web 48/60 (80%) science 27/48 (56%) books 61/68 (89%) wikidata 35/54 (64%)
+W150_THEORY THEORY_PANEL W138f logic: words 105 in lexicon 90 (85%) loops 0 of 8 longest shared with prompt 25 | theory: words 157 in lexicon 139 (88%) loops 0 of 12 longest shared with prompt 10
+W150_CAVITY4 W138f 05:16:48 CAVITY_DONE ms=887497 loud_lines=131
+W150_PANEL W138j 06:55:20 LONG W138j: all words 272 in lexicon 207 (76%) writes that loop 1 of 20 longest run shared with its prompt 25 | code 43/48 (89%) web 54/62 (87%) science 34/47 (72%) books 54/67 (80%) wikidata 22/48 (45%)
+W150_THEORY THEORY_PANEL W138j logic: words 95 in lexicon 87 (91%) loops 0 of 8 longest shared with prompt 37 | theory: words 168 in lexicon 143 (85%) loops 0 of 12 longest shared with prompt 9
+W150_CAVITY4 W138j 08:34:10 CAVITY_DONE ms=929632 loud_lines=131
+W150_ALL_DONE 08:34:10

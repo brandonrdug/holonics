@@ -792,7 +792,8 @@ impl Constitution {
                 // A place read and not compared ([`UNCOMPARED`]) takes no covector: its face's covector is zero, so every term it adds is
                 // (its row of the readout's outer sum stands beside the others', as the card's weight zero leaves it).
                 // [the review's step 3] Where the level's join reaches a place her covector is the joined face against its letter, `p − q`.
-                let dz = match pass.join.as_ref().and_then(|j| j.rows[t].clone()) {
+                // [the run-time thread's build of November 29] Where the unit bank joins it, the bank's joined face against its letter.
+                let dz = match pass.join.as_ref().and_then(|j| j.rows[t].clone()).or_else(|| pass.bank.as_ref().and_then(|b| b.rows[t].clone())) {
                     Some(row) => row,
                     None if targets[t] == UNCOMPARED => vec![0i64; read.face.masses.len()],
                     None => covector(&read.face, targets[t]),
@@ -828,6 +829,15 @@ impl Constitution {
                 let base = self.theta.len() + s.coarse.theta.len() + at;
                 g[base] += j.slopes[0];
                 g[base + 1] += j.slopes[1];
+            }
+        }
+        // [the run-time thread's build of November 29] The unit bank's blocks take their covector at their own entries of the level's glue.
+        if let (Some(b), Some(s)) = (pass.bank.as_ref(), self.scale.as_deref()) {
+            if let Some(off) = s.unit_bank_offsets() {
+                let base = self.theta.len() + s.coarse.theta.len() + off.drive[0];
+                for (k, &v) in b.g.iter().enumerate() {
+                    g[base + k] += v;
+                }
             }
         }
         // The known stream's own clocks and moments take every tick's covectors and return once, at the end.

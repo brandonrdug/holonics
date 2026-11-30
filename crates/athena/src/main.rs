@@ -100,8 +100,35 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-epochs") {
         return athena::store::read_epochs(&rest[1..]);
     }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("found-rowless") {
+        return athena::store::found_rowless(&rest[1..]);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("found-through") {
         return athena::store::found_through(&rest[1..]);
+    }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("read-budget") {
+        return athena::store::read_budget(&rest[1..]);
+    }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("set-budget") {
+        return athena::store::set_budget(&rest[1..]);
+    }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("set-sentences") {
+        return athena::store::set_sentences(&rest[1..]);
+    }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("write-sentence-panel") {
+        return athena::store::write_sentence_panel(&rest[1..]);
+    }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("read-count-tension") {
+        return athena::store::read_count_tension(&rest[1..]);
+    }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("set-bank-gate-rate") {
+        return athena::store::set_bank_gate_rate(&rest[1..]);
+    }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("found-unit-bank") {
+        return athena::store::found_unit_bank(&rest[1..]);
+    }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("found-count") {
+        return athena::store::found_count(&rest[1..]);
     }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("found-join") {
         return athena::store::found_join(&rest[1..]);

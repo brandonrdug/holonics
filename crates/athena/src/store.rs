@@ -1420,8 +1420,8 @@ pub fn found_units(args: &[String]) -> Result<()> {
 /// its block `B_bank` at zero, so every face is the source's bit for bit and the state differs from its source by the bank alone. Written and
 /// read back.
 pub fn found_bank(args: &[String]) -> Result<()> {
-    if args.len() != 6 {
-        return Err("found-bank STATE STATE_SHA PERIODS MILLI OUT".into());
+    if args.len() != 6 && !(args.len() == 7 && args[6] == "face") {
+        return Err("found-bank STATE STATE_SHA PERIODS MILLI OUT [face]".into());
     }
     let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
     let end = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
@@ -1434,13 +1434,47 @@ pub fn found_bank(args: &[String]) -> Result<()> {
     if out.exists() {
         return Err("a founded state's path that exists".into());
     }
-    let founded = end.with_bank(&periods, ell).map_err(|e| e.to_string())?;
+    // [the lead, November 29] With the last word `face`, the face reads the bank too (`Learner::with_face_bank`, `B_face` at zero).
+    let mut founded = end.with_bank(&periods, ell).map_err(|e| e.to_string())?;
+    if args.get(6).map(String::as_str) == Some("face") {
+        founded = founded.with_face_bank().map_err(|e| e.to_string())?;
+    }
     let written = founded.to_text();
     if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
         return Err("a learner that does not read back as itself".into());
     }
     std::fs::write(out, &written)?;
     println!("FOUND_BANK periods={} fade={ell} entries={} lattice={}", args[3], founded.field.material_len(), founded.lattice.is_some());
+    Ok(())
+}
+
+/// [definition; step (b) of the formal thread's order of November 28 20:44 UTC] `found-rowless STATE STATE_SHA OUT`: **the state whose
+/// level adds nothing into her states** ([`holonics_engine::field::Scale::rowless`]): the word `rowless` on the level's line and nothing
+/// else, every entry the source's (the prolongation's blocks stand, read by nothing). Written and read back.
+pub fn found_rowless(args: &[String]) -> Result<()> {
+    if args.len() != 4 {
+        return Err("found-rowless STATE STATE_SHA OUT".into());
+    }
+    let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
+    let mut end = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
+    if end.to_text().as_bytes() != text.as_slice() {
+        return Err("a state that does not read and write back byte for byte".into());
+    }
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err("a founded state's path that exists".into());
+    }
+    let s = end.field.scale.as_deref_mut().ok_or("a state with no level")?;
+    if s.rowless {
+        return Err("a level whose row is out already".into());
+    }
+    s.rowless = true;
+    let written = end.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    std::fs::write(out, &written)?;
+    println!("FOUND_ROWLESS entries={} lattice={}", end.field.material_len(), end.lattice.is_some());
     Ok(())
 }
 
@@ -1471,6 +1505,304 @@ pub fn found_through(args: &[String]) -> Result<()> {
     }
     std::fs::write(out, &written)?;
     println!("FOUND_THROUGH entries={} lattice={}", end.field.material_len(), end.lattice.is_some());
+    Ok(())
+}
+
+/// [measurement; the lead, November 29] `read-budget STATE STATE_SHA`: **what the chain's budget does to each map's step**, from the
+/// state's moments alone (`holonics_engine::field::budget_reading`): a line a material map, its entries, its columns, the step's expected
+/// first-order gain under the entry's own divisor and under its chain's (their ratio), the share of entries the chain's divisor enlarges
+/// and the mean `log₂ (own / pooled)`, and the whole material's. A reading.
+pub fn read_budget(args: &[String]) -> Result<()> {
+    if args.len() != 3 {
+        return Err("read-budget STATE STATE_SHA".into());
+    }
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let rows = holonics_engine::field::budget_reading(&learner);
+    let (mut a, mut b, mut n, mut e) = (0i128, 0i128, 0usize, 0usize);
+    let (mut pa, mut pe) = (0i128, 0usize);
+    for &(start, len, cols, fa, fb, enlarged, octaves, fp, present_enlarged) in &rows {
+        println!("READ_BUDGET start={start} entries={len} cols={cols} gain_own={fa} gain_pooled={fb} ratio_milli={} enlarged_milli={} mean_octaves_milli={} present_ratio_milli={} present_enlarged_milli={}", if fa > 0 { fb * 1000 / fa } else { 0 }, enlarged * 1000 / len.max(1), octaves * 1000 / ((len.max(1) as i128) << holonics_engine::field::FACE_BITS), if fa > 0 { fp * 1000 / fa } else { 0 }, present_enlarged * 1000 / len.max(1));
+        (a, b, n, e, pa, pe) = (a + fa, b + fb, n + len, e + enlarged, pa + fp, pe + present_enlarged);
+    }
+    println!("READ_BUDGET_ALL maps={} entries={n} ratio_milli={} enlarged_milli={} present_ratio_milli={} present_enlarged_milli={}", rows.len(), if a > 0 { b * 1000 / a } else { 0 }, e * 1000 / n.max(1), if a > 0 { pa * 1000 / a } else { 0 }, pe * 1000 / n.max(1));
+    // [the run-time thread's test of November 29 22:24 UTC] gain and travel under the own divisor and the signed budget
+    let (mut go, mut to, mut gs, mut ts, mut cr, mut nn) = (0i128, 0i128, 0i128, 0i128, 0usize, 0usize);
+    for &(start, len, cols, g_own, t_own, g_signed, t_signed, crossings) in &holonics_engine::field::signed_budget_reading(&learner) {
+        let milli = |a: i128, b: i128| if b > 0 { a * 1000 / b } else { 0 };
+        println!("READ_SIGNED start={start} entries={len} cols={cols} gain_milli={} travel_milli={} crossings_milli={}", milli(g_signed, g_own), milli(t_signed, t_own), crossings * 1000 / len.max(1));
+        (go, to, gs, ts, cr, nn) = (go + g_own, to + t_own, gs + g_signed, ts + t_signed, cr + crossings, nn + len);
+    }
+    let milli = |a: i128, b: i128| if b > 0 { a * 1000 / b } else { 0 };
+    println!("READ_SIGNED_ALL entries={nn} gain_milli={} travel_milli={} crossings_milli={}", milli(gs, go), milli(ts, to), cr * 1000 / nn.max(1));
+    Ok(())
+}
+
+/// [definition; the formal thread's law of November 29 19:25 UTC, Brandon's limb lens of 19:03 UTC] `set-budget STATE STATE_SHA OUT`: **the
+/// learner whose step's budget is its chain's** ([`holonics_engine::field::Learner::budget`]): every other line of the state kept, the
+/// `budget` line added after the leak's. Written and read back. Refused on a learner that holds it already.
+pub fn set_budget(args: &[String]) -> Result<()> {
+    // [the lead, November 29 21:50 and 22:30 UTC] With the last word `present` the map's budget goes by its chains' present activity, with
+    // `signed` by the sign of its second moment's remainder ([`holonics_engine::field::BudgetLaw`]).
+    let law = match args.last().map(String::as_str) {
+        Some("present") => holonics_engine::field::BudgetLaw::Present,
+        Some("signed") => holonics_engine::field::BudgetLaw::Signed,
+        _ => holonics_engine::field::BudgetLaw::Moments,
+    };
+    let args = if law != holonics_engine::field::BudgetLaw::Moments { &args[..args.len() - 1] } else { args };
+    if args.len() != 4 {
+        return Err("set-budget STATE STATE_SHA OUT [present]".into());
+    }
+    let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
+    let mut learner = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
+    if learner.to_text().as_bytes() != text.as_slice() {
+        return Err("a state that does not read and write back byte for byte".into());
+    }
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    if learner.budget.is_some() {
+        return Err("a learner whose step's budget is its chain's already".into());
+    }
+    learner.budget = Some(law);
+    let written = learner.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    let before: Vec<&str> = std::str::from_utf8(&text)?.lines().collect();
+    let after: Vec<&str> = written.lines().collect();
+    if after.len() != before.len() + 1 || after.iter().filter(|l| l.starts_with("budget")).count() != 1 {
+        return Err("a written budget that changes a line other than its own".into());
+    }
+    std::fs::write(out, &written)?;
+    println!("SET_BUDGET lines={}", after.len());
+    Ok(())
+}
+
+/// [definition; the lead, November 29, Brandon's direction of 19:15 UTC] `set-sentences STATE STATE_SHA OUT`: **the state whose terrain
+/// meets the sentence world too** ([`holonics_engine::field::PassTerrain::sentences`]): its pass's terrain line with the word `sentences`,
+/// every other line kept byte for byte. Refused on a state whose pass has no terrain or meets it already.
+pub fn set_sentences(args: &[String]) -> Result<()> {
+    if args.len() != 4 {
+        return Err("set-sentences STATE STATE_SHA OUT".into());
+    }
+    let text = String::from_utf8(pinned_read(&args[1], &args[2], STATE_BUDGET)?)?;
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let learner = Learner::from_text(&text).map_err(|e| e.to_string())?;
+    let mut pass = learner.pass.clone().ok_or("a state with no pass line")?;
+    let mut terrain = pass.terrain.clone().ok_or("a state whose pass has no terrain")?;
+    if terrain.sentences {
+        return Err("a terrain that meets the sentence world already".into());
+    }
+    let old = terrain.to_line();
+    terrain.sentences = true;
+    let new = terrain.to_line();
+    pass.terrain = Some(terrain);
+    let mut next = learner.clone();
+    next.pass = Some(pass);
+    let written = next.to_text();
+    let expected: Vec<String> = text.lines().map(|l| if l == old { new.clone() } else { l.to_string() }).collect();
+    if written.lines().collect::<Vec<_>>() != expected.iter().map(String::as_str).collect::<Vec<_>>() {
+        return Err("a written terrain that changes a line other than its own".into());
+    }
+    std::fs::write(out, &written)?;
+    println!("SET_SENTENCES {new}");
+    Ok(())
+}
+
+/// [measurement; the lead, November 29] `write-sentence-panel OUT`: **the sentence world's held panel**, as `terrain_panel.py` writes the
+/// arithmetic world's: for each of its kinds, 16 held records ([`crate::sentences::held_record`]), each after three unheld records of its
+/// kind, a row `terrain:KIND:hN`, the known text (`\n` for a line feed) ending in the held expression and ` = `, and its answer. A
+/// ruler's input; the records are generated, so nothing in it derives from private text.
+pub fn write_sentence_panel(args: &[String]) -> Result<()> {
+    // [the lead, November 29] An optional count of rows a kind (16 by default, the panel her writes are scored on); a larger count is a
+    // ruler's rows, its first 16 a kind the panel's own.
+    if args.len() != 2 && args.len() != 3 {
+        return Err("write-sentence-panel OUT [ROWS_A_KIND]".into());
+    }
+    let out = Path::new(&args[1]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let count: u64 = args.get(2).map_or(Ok(16), |a| a.parse())?;
+    let mut text = String::new();
+    for (k, name) in crate::sentences::KINDS.iter().enumerate() {
+        for n in 0..count {
+            let mut known = String::new();
+            for c in 0..3u64 {
+                let (e, a) = crate::sentences::record(k, crate::world::mix(n * 3 + c) ^ 0x7061_6e65_6c);
+                known.push_str(&format!("{} = {}\\n", String::from_utf8_lossy(&e), String::from_utf8_lossy(&a)));
+            }
+            let (e, a) = crate::sentences::held_record(k, crate::world::mix(n) ^ 0x6865_6c64);
+            text.push_str(&format!("terrain:{name}:h{n}\t{known}{} = \t{}\n", String::from_utf8_lossy(&e), String::from_utf8_lossy(&a)));
+        }
+    }
+    std::fs::write(out, &text)?;
+    println!("SENTENCE_PANEL rows={}", text.lines().count());
+    Ok(())
+}
+
+/// [definition; the formal thread's law of November 29 13:07 UTC and its chart of 18:05 UTC] `found-count STATE STATE_SHA OUT [LOCATED
+/// LOCATED_SHA]`: **the state whose face counts the units met in the passage** ([`holonics_engine::field::Learner::with_count`]): the
+/// slopes' logarithms after the join's slopes, each octave off (every face reads as before), or each `η_o` from a ruler's located file
+/// (`tools/count_tension.py`: a line `eta η_1 … η_10` on `2^(−16)` bits, `off` for an octave the tension founds nothing at). Every other
+/// line of the state is kept. Written and read back.
+pub fn found_count(args: &[String]) -> Result<()> {
+    use holonics_engine::field::unit_count::{COUNT_OCTAVES, COUNT_OFF};
+    if args.len() != 4 && args.len() != 6 {
+        return Err("found-count STATE STATE_SHA OUT [LOCATED LOCATED_SHA]".into());
+    }
+    let mut eta = [COUNT_OFF; COUNT_OCTAVES];
+    if args.len() == 6 {
+        let located = String::from_utf8(pinned_read(&args[4], &args[5], READ_BUDGET as usize)?)?;
+        let line = located.lines().find(|l| l.starts_with("eta ")).ok_or("a located file with no eta line")?;
+        let words: Vec<&str> = line.split_whitespace().skip(1).collect();
+        if words.len() != COUNT_OCTAVES {
+            return Err("an eta line that is not the count's ten octaves".into());
+        }
+        for (slot, w) in eta.iter_mut().zip(words) {
+            *slot = if w == "off" { COUNT_OFF } else { w.parse::<i32>().map_err(|e| e.to_string())? };
+        }
+    }
+    let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
+    let end = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
+    if end.to_text().as_bytes() != text.as_slice() {
+        return Err("a state that does not read and write back byte for byte".into());
+    }
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err("a founded state's path that exists".into());
+    }
+    let founded = end.with_count(&eta).map_err(|e| e.to_string())?;
+    let written = founded.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    std::fs::write(out, &written)?;
+    let s = founded.field.scale.as_deref().ok_or("a counting state with no level")?;
+    println!("FOUND_COUNT count_at={:?} glue={} entries={} lattice={} eta={}", s.count_at(), s.glue.len(), founded.field.material_len(), founded.lattice.is_some(), eta.iter().map(|&e| if e == COUNT_OFF { "off".to_string() } else { e.to_string() }).collect::<Vec<_>>().join(","));
+    Ok(())
+}
+
+/// [definition; the run-time thread's gate rate of November 30 00:18 UTC] `set-bank-gate-rate STATE STATE_SHA BITS OUT`: **the unit bank's
+/// gates on a rate of their own**: every entry keeps the rate it steps at ([`holonics_engine::field::Learner::entry_rates`]), written as
+/// the state's own rates line, and the bank's gate weights `A` and biases `ℓ_b` step at `2^(−BITS)`. Why: a gate's chart `ℓ = A·ŵ` moves at
+/// most `w · 0.8 · 2^(−rate)` bits a section with every entry stepping one way, 0.0125 at the line's twelve bits, so a contrast of four bits
+/// takes at least 320 sections; at nine bits the cap is 0.1 bits a section, and the chart's walk over 256 sections stays under 0.07 bits.
+/// Every other line of the state is kept. Written and read back.
+pub fn set_bank_gate_rate(args: &[String]) -> Result<()> {
+    if args.len() != 5 {
+        return Err("set-bank-gate-rate STATE STATE_SHA BITS OUT".into());
+    }
+    let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
+    let mut learner = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
+    let bits: u32 = args[3].parse()?;
+    if bits == 0 || bits >= 32 {
+        return Err("a rate under one bit or past thirty-one".into());
+    }
+    let out = Path::new(&args[4]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let s = learner.field.scale.as_deref().ok_or("a state with no level")?;
+    let off = s.unit_bank_offsets().ok_or("a state whose level holds no unit bank")?;
+    let base = learner.field.theta.len() + s.coarse.theta.len();
+    let mut rates = learner.entry_rates();
+    if rates.len() != learner.field.material_len() {
+        return Err("a state whose rates are not one an entry".into());
+    }
+    for r in &mut rates[base + off.gate_w..base + off.read] {
+        *r = bits;
+    }
+    learner.own_rates = Some(rates);
+    let written = learner.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    std::fs::write(out, &written)?;
+    println!("SET_BANK_GATE_RATE bits={bits} entries={} at={}..{} base_rate={}", off.read - off.gate_w, base + off.gate_w, base + off.read, learner.rate_bits);
+    Ok(())
+}
+
+/// [definition; the run-time thread's build of November 29 23:04 UTC] `found-unit-bank STATE STATE_SHA OUT`: **the state whose unit bank
+/// joins her face** ([`holonics_engine::field::Learner::with_unit_bank`]): the bank's blocks laid last in the level's glue as founded
+/// (the drive rows drawn, the gates' weights at zero and their biases an octave apart, the readout at zero), so every face is hers bit
+/// for bit. Every other line of the state is kept. Written and read back.
+pub fn found_unit_bank(args: &[String]) -> Result<()> {
+    if args.len() != 4 {
+        return Err("found-unit-bank STATE STATE_SHA OUT".into());
+    }
+    let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
+    let end = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
+    if end.to_text().as_bytes() != text.as_slice() {
+        return Err("a state that does not read and write back byte for byte".into());
+    }
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err("a founded state's path that exists".into());
+    }
+    let founded = end.with_unit_bank().map_err(|e| e.to_string())?;
+    let written = founded.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    std::fs::write(out, &written)?;
+    let s = founded.field.scale.as_deref().ok_or("a banked state with no level")?;
+    println!("FOUND_UNIT_BANK offsets={:?} glue={} bank={} entries={} lattice={}", s.unit_bank_offsets(), s.glue.len(), s.unit_bank_len(), founded.field.material_len(), founded.lattice.is_some());
+    Ok(())
+}
+
+/// [measurement; the formal thread's chart of November 29 18:05 UTC] `read-count-tension UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA
+/// STATE STATE_SHA OUT`: **the count's tension on held rows** (`Constitution::strand_count_tension`): each row's descent covector in the
+/// count's slopes as the state holds them (zero on a state that does not count; on `2^(−48)`), its curvature (on `2^(−72)`) and its held
+/// code (on `2^(−20)` bits), written to `OUT/count_tension.tsv` (row, held epochs, the ten covector entries, the hundred curvature entries
+/// row-major, the held code) for `tools/count_tension.py`, which steps `κ` on one half while its code falls and reads it on the other.
+/// The rows as `read-face` reads them. A reading.
+pub fn read_count_tension(args: &[String]) -> Result<()> {
+    if args.len() != 10 {
+        return Err("read-count-tension UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA OUT".into());
+    }
+    use rayon::prelude::*;
+    let started = std::time::Instant::now();
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let out = Path::new(&args[9]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let unescape = |t: &str| -> std::result::Result<Vec<u8>, String> {
+        match t.strip_prefix("hex:") {
+            Some(h) if h.len() % 2 == 0 => (0..h.len()).step_by(2).map(|k| u8::from_str_radix(&h[k..k + 2], 16).map_err(|e| e.to_string())).collect(),
+            Some(_) => Err("a hex row of an odd count of digits".into()),
+            None => Ok(t.replace("\\n", "\n").into_bytes()),
+        }
+    };
+    let mut rows: Vec<Vec<usize>> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let [_, known, next] = w[..] else { return Err("a row that is not its label, its known text and its next symbol".into()) };
+        let mut classes = codec.encode(&unescape(known)?)?;
+        classes.extend(codec.encode(&unescape(next)?)?.into_iter().take(1));
+        rows.push(classes);
+    }
+    let field = &learner.field;
+    let read = rows.par_iter().map(|c| field.strand_count_tension(c, true).map_err(|e| e.to_string())).collect::<std::result::Result<Vec<_>, _>>()?;
+    std::fs::create_dir_all(out)?;
+    let mut text = String::new();
+    let mut epochs = 0;
+    for (r, t) in read.iter().enumerate() {
+        let Some((g, h, n, code)) = t else { return Err("a count's tension read on a state whose level has no face".into()) };
+        let join = |v: &mut dyn Iterator<Item = &i128>| v.map(|x| x.to_string()).collect::<Vec<_>>().join("\t");
+        text.push_str(&format!("{r}\t{n}\t{}\t{}\t{code}\n", join(&mut g.iter()), join(&mut h.iter().flatten())));
+        epochs += n;
+    }
+    std::fs::write(out.join("count_tension.tsv"), text)?;
+    println!("READ_COUNT_TENSION rows={} held_epochs={epochs} ms={}", rows.len(), started.elapsed().as_millis());
     Ok(())
 }
 
@@ -1583,6 +1915,27 @@ pub fn read_face(args: &[String]) -> Result<()> {
         }
     }
     std::fs::write(out.join("face.tsv"), text)?;
+    // [measurement; the lead, November 29, the run-time thread's premise of 23:04 UTC] Each held unit's own rows on the face's two rings,
+    // `w(u) = W₀[w_u mod p₀] + W₁[w_u mod p₁]` on the material's grain (`units.tsv`: the held index as `face.tsv` names it, the unit's
+    // length, its two residues, then the level's width of entries), so a ruler reads what a drive of a unit's own rows would carry to a
+    // later place. A reading: the state is read, never written.
+    if let Some(s) = field.scale.as_deref() {
+        if let (Some(u), Some(off)) = (s.units.as_ref(), s.face_offsets()) {
+            let d1 = s.coarse.declaration.width;
+            let fu = holonics_engine::field::unit_face::FaceUnits::of(u);
+            let (listed, _) = u.held_units();
+            let mut t = String::new();
+            for (n, (&(k, _), slot)) in listed.iter().zip(&fu.unit).enumerate() {
+                let r = [fu.residues[0][slot[0]], fu.residues[1][slot[1]]];
+                let row: Vec<String> = (0..d1).map(|c| (s.glue[off.w[0] + r[0] * d1 + c] as i64 + s.glue[off.w[1] + r[1] * d1 + c] as i64).to_string()).collect();
+                t.push_str(&format!("{n}\t{k}\t{}\t{}\t{}\n", r[0], r[1], row.join("\t")));
+            }
+            // the escape's lane `w_esc`, the row a drive of a unit no cell holds would read
+            let esc: Vec<String> = s.glue[off.we..off.we + d1].iter().map(|v| v.to_string()).collect();
+            t.push_str(&format!("esc\t0\t0\t0\t{}\n", esc.join("\t")));
+            std::fs::write(out.join("units.tsv"), t)?;
+        }
+    }
     // in millionths of a bit an epoch
     let bits = |(s, n): (i128, usize)| micro_signed(s, n);
     println!("READ_FACE rows={} epochs={} micro_bits={} held={} held_micro_bits={} escaped={} escaped_micro_bits={} ms={}", rows.len(), all.1, bits(all), held.1, bits(held), esc.1, bits(esc), started.elapsed().as_millis());
@@ -1601,6 +1954,21 @@ pub fn read_face(args: &[String]) -> Result<()> {
         }
         std::fs::write(out.join("face_shuffled.tsv"), text)?;
         println!("READ_FACE_SHUFFLED epochs={} micro_bits={} held={} held_micro_bits={} ms={}", all.1, bits(all), held.1, bits(held), started.elapsed().as_millis());
+    }
+    // [measurement; the lead, November 29] Where the level holds a unit bank, each closed epoch's span and its circles' kept shares
+    // (`bank.tsv`: row, epoch, start, end, spelled 0 or 1, then the shares on 2^(-30)), for tools/bank_gate_roles.py.
+    if field.scale.as_deref().is_some_and(|s| s.unit_bank.is_some()) {
+        let gates: Vec<Option<(Vec<usize>, Vec<bool>, Vec<i64>)>> = rows.par_iter().map(|c| field.strand_bank_gates(c, true).map_err(|e| e.to_string())).collect::<std::result::Result<_, _>>()?;
+        let c = holonics_engine::field::unit_bank::BANK_CIRCLES;
+        let mut text = String::new();
+        for (r, g) in gates.iter().enumerate() {
+            let Some((anchors, spelled, keep)) = g else { continue };
+            for (e, sp) in spelled.iter().enumerate() {
+                let shares: Vec<String> = keep[e * c..(e + 1) * c].iter().map(i64::to_string).collect();
+                text.push_str(&format!("{r}\t{e}\t{}\t{}\t{}\t{}\n", anchors[e], anchors[e + 1], u8::from(*sp), shares.join("\t")));
+            }
+        }
+        std::fs::write(out.join("bank.tsv"), text)?;
     }
     // [the review's step 3] Her own code and, where the level joins her face, the joined code at every compared place (`join.tsv`: row,
     // place, her code, the joined code or `-`), over every place and over the places the join reaches.
@@ -2148,11 +2516,16 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
         out.budget = t.share(pass.sites);
         let mut met = t.met;
         loop {
-            let kind = usize::try_from((met / t.records) % crate::world::KINDS.len() as u64).unwrap_or(0);
+            // [the lead, November 29] With the word `sentences` the kinds turn over the arithmetic world's and then the sentence world's.
+            let kinds = crate::world::KINDS.len() + if t.sentences { crate::sentences::KINDS.len() } else { 0 };
+            let kind = usize::try_from((met / t.records) % kinds as u64).unwrap_or(0);
             let (mut classes, mut open, mut counted, mut last_start) = (Vec::new(), Vec::new(), 0usize, 0usize);
             for r in 0..t.records {
                 last_start = classes.len();
-                let (expression, answered) = crate::world::record(kind, seed ^ (met + r));
+                let (expression, answered) = match kind.checked_sub(crate::world::KINDS.len()) {
+                    Some(s) => crate::sentences::record(s, seed ^ (met + r)),
+                    None => crate::world::record(kind, seed ^ (met + r)),
+                };
                 let mut known = expression;
                 known.extend_from_slice(b" = ");
                 let mut answered = answered;
@@ -2177,7 +2550,15 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
             }
             // [definition; the lead, November 21] Read by two streams (`PassTerrain::strand`): every site known, every place past the
             // first compared at its own frontier, as the pass reads its frontier.
-            let region = if t.strand {
+            let region = if t.strand && kind >= crate::world::KINDS.len() {
+                // [definition; the lead, November 29 22:40 UTC] A sentence region read by two streams compares its answers' places alone: the
+                // expressions stand known, so they condition the answers and the answers' covector runs back through them, and their words
+                // train nothing. Why: with every place compared, the sentence world's 60-word language, about 17% of a section's text, moved
+                // the entries her prose shares, and her cut-row code rose +0.037 nats a place in 200 sections (the record of November 28 §22).
+                let targets: Vec<usize> = classes.iter().zip(&open).enumerate().map(|(i, (&c, &o))| if o && i > 0 { c } else { holonics_engine::field::UNCOMPARED }).collect();
+                counted = targets.iter().filter(|&&t| t != holonics_engine::field::UNCOMPARED).count();
+                OwnedRegion { strand: true, past: pass.past, second: pass.second, targets: Some(targets), ..OwnedRegion::plain(classes, vec![false; open.len()]) }
+            } else if t.strand {
                 counted = classes.len() - 1;
                 OwnedRegion { strand: true, past: pass.past, second: pass.second, ..OwnedRegion::plain(classes, vec![false; open.len()]) }
             } else {
@@ -2412,7 +2793,7 @@ pub fn set_terrain(args: &[String]) -> Result<()> {
         Some("strand") if before.strand => (false, true),
         Some(_) => return Err("the opening word is `suffix`, `strand` (on a pass read by two streams) or nothing".into()),
     };
-    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand };
+    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false };
     let line = terrain.to_line();
     let mut next = learner.clone();
     next.pass = Some(StorePass { terrain: Some(terrain), ..before });

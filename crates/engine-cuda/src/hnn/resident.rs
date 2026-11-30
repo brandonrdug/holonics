@@ -2319,13 +2319,15 @@ impl<'c> Resident<'c> {
         let mut joined_share: Vec<Option<(u128, u128)>> = Vec::new();
         let mut joined_face: Vec<Option<TowerFace>> = Vec::new();
         if let (Some(tr), Some(tb)) = (tower.as_deref_mut(), tb) {
-            if field.scale.as_deref().is_some_and(|s| s.join) && !tb.unit_face.is_empty() {
+            let banked = field.scale.as_deref().is_some_and(|s| s.unit_bank.is_some());
+            if field.scale.as_deref().is_some_and(|s| s.join || s.unit_bank.is_some()) && !tb.unit_face.is_empty() {
                 if (0..sites).any(|t| unresolved[t] != 0 && classes[t] as usize >= a) {
                     return Err(TowerError::Refused("a joined open site whose class is outside the alphabet"));
                 }
                 let ms = self.timed(Kind::Copy, || card.fetch_range(&masses, 0, sites * a)).map_err(device)?;
                 let ts = self.timed(Kind::Copy, || card.fetch_range(&totals, 0, sites)).map_err(device)?;
-                let (rows, shares, faces) = self.unit_join_host(field, tr, tb, &ms, &ts, classes, unresolved, site_weight)?;
+                // [the run-time thread's build of November 29] the unit bank's join in place of the level's (never both on one level)
+                let (rows, shares, faces) = if banked { self.unit_bank_host(field, tr, tb, &ms, &ts, classes, unresolved, site_weight)? } else { self.unit_join_host(field, tr, tb, &ms, &ts, classes, unresolved, site_weight)? };
                 join_rows = rows;
                 joined_share = vec![None; sites];
                 for (site, p) in shares {

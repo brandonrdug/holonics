@@ -1,0 +1,6 @@
+FACE_BY_AGE long_W140k skin=1040
+FACE_BY_AGE class=new units=3318 face_under_spelled=0.324 face_bits=8.679 spelled_bits=7.330 news_a_unit=0.385
+FACE_BY_AGE class=near units=5284 face_under_spelled=0.271 face_bits=5.519 spelled_bits=4.399 news_a_unit=0.214
+FACE_BY_AGE class=far units=735 face_under_spelled=0.223 face_bits=7.258 spelled_bits=5.733 news_a_unit=0.225
+FACE_BY_AGE class=all units=9337 face_under_spelled=0.286 face_bits=6.779 spelled_bits=5.546 news_a_unit=0.275
+FACE_BY_AGE far_over_new=0.69

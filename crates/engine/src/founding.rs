@@ -399,7 +399,7 @@ impl Constitution {
             debug_assert_eq!((len0, gfrom.len()), (bb0 + h * dw, total1));
             debug_assert_eq!(ng, from.len());
             from.extend(gfrom);
-            out.scale = Some(Box::new(Scale { units: sc.units.clone(), face: sc.face, join: sc.join, face_through: sc.face_through, harmonics: h, split: sc.split, coarse: sc.coarse.clone(), glue, receipt: sc.receipt, inside: sc.inside, strand: sc.strand, bank: sc.bank.clone(), lane: sc.lane }));
+            out.scale = Some(Box::new(Scale { units: sc.units.clone(), face: sc.face, join: sc.join, face_through: sc.face_through, rowless: sc.rowless, face_count: sc.face_count, face_bank: sc.face_bank, unit_bank: sc.unit_bank, harmonics: h, split: sc.split, coarse: sc.coarse.clone(), glue, receipt: sc.receipt, inside: sc.inside, strand: sc.strand, bank: sc.bank.clone(), lane: sc.lane }));
         }
         Ok((out, from))
     }
@@ -937,18 +937,27 @@ impl Constitution {
             return refuse("a slow store on a level that holds one, with no rings, or without its one-sided block");
         }
         temperature_of(ell, &self.fine)?;
+        if s.face_bank {
+            return refuse("a slow store under a face that reads one");
+        }
         let total = self.material_len();
         let mut out = self.clone();
         let mut sc = s.clone();
         sc.bank = periods.to_vec();
-        let (_, bf, end) = sc.bank_offsets_unchecked(self.declaration.width);
+        // [the lead, November 29] The bank's block is laid after the one-sided block and before the face's (and the join's), which keep
+        // their entries after it.
+        let (at, bf, end) = sc.bank_offsets_unchecked(self.declaration.width);
+        let tail = sc.glue.split_off(at);
         sc.glue.resize(end, 0);
         for v in &mut sc.glue[bf..end] {
             *v = ell;
         }
+        sc.glue.extend(tail);
         out.scale = Some(Box::new(sc));
-        let mut from: Vec<Option<usize>> = (0..total).map(Some).collect();
-        from.resize(out.material_len(), None);
+        let glue_at = self.theta.len() + s.coarse.theta.len();
+        let (ins, len) = (glue_at + at, end - at);
+        let from: Vec<Option<usize>> = (0..out.material_len()).map(|k| if k < ins { Some(k) } else if k < ins + len { None } else { Some(k - len) }).collect();
+        debug_assert_eq!(from.iter().flatten().count(), total);
         Ok((out, from))
     }
 
@@ -988,6 +997,77 @@ impl Constitution {
             }
         }
         sc.glue[off.be] = fit32(log2((epochs - held) as u128, FACE_BITS) - log2(held as u128, FACE_BITS), "a face's opening escape")?;
+        out.scale = Some(Box::new(sc));
+        let mut from: Vec<Option<usize>> = (0..total).map(Some).collect();
+        from.resize(out.material_len(), None);
+        Ok((out, from))
+    }
+
+    /// [definition; the formal thread's arm of November 29 04:54 UTC] **The field whose face reads its level's slow store**
+    /// ([`crate::field::Scale::face_bank`]): `B_face` (`D₁ × 2 R D₁`) laid last in the glue at zero, so every face reads as before and the
+    /// face's covector reaches `B_face` and through it the bank. Refused on a level with no face, no slow store, a face whose covector does not
+    /// reach its loci, or one that reads the bank already.
+    pub fn with_face_bank(&self) -> Result<(Self, Vec<Option<usize>>)> {
+        let Some(s) = self.scale.as_deref() else { return refuse("a face's bank on a field with no level") };
+        if s.face.is_none() || s.bank.is_empty() || !s.face_through || s.face_bank {
+            return refuse("a face's bank on a level with no face, no slow store, a face whose covector stays at its blocks, or one that reads it");
+        }
+        let total = self.material_len();
+        let mut out = self.clone();
+        let mut sc = s.clone();
+        sc.face_bank = true;
+        let len = sc.face_bank_len();
+        sc.glue.resize(sc.glue.len() + len, 0);
+        out.scale = Some(Box::new(sc));
+        let mut from: Vec<Option<usize>> = (0..total).map(Some).collect();
+        from.resize(out.material_len(), None);
+        Ok((out, from))
+    }
+
+    /// [definition; the formal thread's law of November 29 13:07 UTC and its chart of 18:05 UTC] **The field whose face counts the units
+    /// met in the passage** ([`crate::field::Scale::face_count`]): the slopes' logarithms `eta` (ten octaves, on the faces' grain) laid after
+    /// the join's slopes and before `B_face`: each [`crate::field::unit_count::COUNT_OFF`], where every face reads as before, or founded by
+    /// the count's tension (`tools/count_tension.py`). Also the map over the whole material from each new entry to the old one it copies.
+    /// Refused on a level with no face or one that counts.
+    pub fn with_count(&self, eta: &[i32; crate::field::unit_count::COUNT_OCTAVES]) -> Result<(Self, Vec<Option<usize>>)> {
+        let Some(s) = self.scale.as_deref() else { return refuse("a count on a field with no level") };
+        if s.face.is_none() || s.face_count {
+            return refuse("a count on a level with no face, or one that counts already");
+        }
+        let total = self.material_len();
+        let mut out = self.clone();
+        let mut sc = s.clone();
+        let pos = sc.glue.len() - sc.face_bank_len();
+        sc.face_count = true;
+        let k = crate::field::unit_count::COUNT_OCTAVES;
+        sc.glue.splice(pos..pos, eta.iter().copied());
+        out.scale = Some(Box::new(sc));
+        let at = total - s.glue.len() + pos;
+        let from: Vec<Option<usize>> = (0..out.material_len()).map(|i| if i < at { Some(i) } else if i < at + k { None } else { Some(i - k) }).collect();
+        Ok((out, from))
+    }
+
+    /// [definition; the run-time thread's build of November 29 23:04 UTC] **The field whose unit bank joins her face**
+    /// ([`crate::field::Scale::unit_bank`]): the bank's blocks laid last in the glue as [`crate::field::unit_bank::bank_founding`] founds
+    /// them (the drive rows drawn, the gates' weights at zero, their biases an octave apart, the readout at zero), so every face is hers bit
+    /// for bit and the readout's covector is live. Every other entry is kept. Also the map over the whole material from each new entry to
+    /// the old one it copies. Refused on a level with no face, one that joins (this build reads her face through one join at a time), or
+    /// one that holds a bank.
+    pub fn with_unit_bank(&self) -> Result<(Self, Vec<Option<usize>>)> {
+        let Some(s) = self.scale.as_deref() else { return refuse("a unit bank on a field with no level") };
+        let Some(p) = s.face else { return refuse("a unit bank on a level with no face") };
+        if s.join || s.unit_bank.is_some() {
+            return refuse("a unit bank on a level that joins her face, or one that holds a bank already");
+        }
+        let total = self.material_len();
+        let mut out = self.clone();
+        let mut sc = s.clone();
+        let a = self.declaration.alphabet;
+        sc.unit_bank = Some(a);
+        sc.glue.extend(crate::field::unit_bank::bank_founding(p, sc.coarse.declaration.width, a));
+        if sc.glue.len() != s.glue.len() + sc.unit_bank_len() {
+            return refuse("a unit bank whose founding is not its blocks' length");
+        }
         out.scale = Some(Box::new(sc));
         let mut from: Vec<Option<usize>> = (0..total).map(Some).collect();
         from.resize(out.material_len(), None);
@@ -1336,7 +1416,7 @@ impl Learner {
         let second = from.iter().map(|&(i, divided)| if divided { div_nearest(self.second[i], f2) } else { self.second[i] }).collect();
         let drawn = self.drawn + 4 * self.field.growth_draws(factor);
         let rate_bits = self.rate_bits + (usize::BITS - (factor - 1).leading_zeros());
-        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: None, own_rates: None, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: None, own_rates: None, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; agent-inferred, November 4, §16.40] **The learner with one more lane** ([`Constitution::laned`]), the lane's
@@ -1382,7 +1462,7 @@ impl Learner {
         // [agent-inferred, November 14] The founded parts' rates are kept (the lane's entries join the lane parts, [`Constitution::founded_parts`]), and
         // where the learner carries each entry's own rate every standing entry keeps it and a lane entry takes `rate_bits`.
         let own_rates = self.own_rates.as_ref().map(|own| from.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect());
-        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; the lead, November 24] **The learner with the level's own lane** ([`Scale::lane`]): one more face lane on the fine field
@@ -1485,7 +1565,7 @@ impl Learner {
             }
         }
         let drawn = self.drawn + 4 * self.field.declaration.carry_draws(circles);
-        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates: None, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates: None, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; the lead, November 18, the record of the two streams §19] **The learner with `circles` more carry circles**
@@ -1521,7 +1601,7 @@ impl Learner {
         }
         let own_rates = self.own_rates.as_ref().map(|own| from.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect());
         let drawn = self.drawn + 4 * self.field.declaration.carry_draws(circles);
-        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; theory, November 12, the triad record §4] **The learner with `triads` triads** ([`Constitution::with_triads`]), the triads' draws read
@@ -1591,7 +1671,7 @@ impl Learner {
             let spread = field.families_all().iter().map(|&(start, len, _)| if len == 0 { 0 } else { from[start].and_then(family_of).map_or(0, |k| l.spread[k]) }).collect();
             Lattice { spread, rest: mapped(&l.rest) }
         });
-        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; the lead, November 16 21:40Z; atlas `contact.pool-founding`, `contact.tension-founds-face`] **The learner with its triads' legs
@@ -1688,7 +1768,7 @@ impl Learner {
             rates.resize(field.material_len(), self.rate_bits);
             rates
         });
-        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; the lead, November 17, the founding record] **The learner with closed characters** ([`Constitution::with_closed`]): every
@@ -1707,7 +1787,7 @@ impl Learner {
         let first = from.iter().map(|o| o.map_or(0, |i| self.first[i])).collect();
         let second = from.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();
         let own_rates = self.own_rates.as_ref().map(|own| from.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect());
-        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; theory, November 13, the junction record §7] **The learner with the junction's return** ([`Constitution::with_junction`]), founded at
@@ -1747,7 +1827,7 @@ impl Learner {
             RateParts { octaves, ..rp }
         });
         let own_rates = self.own_rates.as_ref().map(|own| from.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect());
-        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; the lead, November 19 (G-1119-7)] **The learner whose carry circles are pumped** ([`Constitution::with_pump`]), the pump's chart
@@ -1780,7 +1860,7 @@ impl Learner {
         second[new.pump..new.pump + c2 * dw].fill(mean(old.carry, c2 * dw));
         second[new.pump_bias..new.pump_bias + c2].fill(mean(old.carry_bias, c2));
         let own_rates = self.own_rates.as_ref().map(|own| from.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect());
-        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; the formal thread, November 21 (the record of the store's leak, §3)] **The learner whose tick leaks by lane**
@@ -1800,7 +1880,7 @@ impl Learner {
         let first = from.iter().map(|o| o.map_or(0, |i| self.first[i])).collect();
         let second = from.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();
         let own_rates = self.own_rates.as_ref().map(|own| from.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect());
-        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; the lead, November 21 (the record of the reach)] **The learner whose heads carry a friction of distance**
@@ -1824,7 +1904,7 @@ impl Learner {
         let second = from.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();
         let own_rates = self.own_rates.as_ref().map(|own| from.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect());
         let remainder = self.remainder.as_ref().map(|r| from.iter().map(|o| o.map_or(0, |i| r[i])).collect());
-        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; the lead, November 24] **The learner whose turned rings hold their fades** ([`Constitution::with_fade`]), founded at `ell`
@@ -1860,7 +1940,7 @@ impl Learner {
             }
             None => None,
         };
-        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; the lead, November 27] **The learner whose level's rings hold their fades** ([`Constitution::with_level_fade`]), founded
@@ -1891,7 +1971,7 @@ impl Learner {
             }
             None => None,
         };
-        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; the lead, November 27] **The learner whose level holds a slow store** ([`Constitution::with_bank`]): every standing entry
@@ -1911,16 +1991,18 @@ impl Learner {
         let carried = self.carried.as_ref().map(|(a, b)| (mapped(a), mapped(b)));
         let lattice = match &self.lattice {
             Some(l) => {
-                let mut spread = l.spread.clone();
-                spread.extend([0, 0]);
-                if spread.len() != field.families_all().len() {
-                    return refuse("a lattice whose families do not meet the banked level's");
+                // each new family takes the spread of the old family its first entry copies, the bank's families none (they may stand
+                // before a face's, which keep theirs)
+                let old: Vec<usize> = self.field.families_all().iter().map(|&(start, _, _)| start).collect();
+                if old.len() != l.spread.len() {
+                    return refuse("a lattice whose families do not meet the level's");
                 }
+                let spread: Vec<_> = field.families_all().iter().map(|&(start, _, _)| from_map[start].and_then(|o| old.iter().position(|&s| s == o)).map_or(0, |k| l.spread[k])).collect();
                 Some(Lattice { spread, rest: mapped(&l.rest) })
             }
             None => None,
         };
-        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; the review's step 2] **The learner whose level has its face** ([`Constitution::with_face`]), every other line of the
@@ -1947,7 +2029,35 @@ impl Learner {
             }
             None => None,
         };
-        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
+    }
+
+    /// [definition; the formal thread's arm of November 29 04:54 UTC] **The learner whose face reads its level's slow store**
+    /// ([`Constitution::with_face_bank`]), every other line of the state kept as [`Learner::with_face`] keeps them. Refused while a step is
+    /// held.
+    pub fn with_face_bank(&self) -> Result<Self> {
+        if self.held.is_some() {
+            return refuse("a learner opens its face's bank after its held step is read");
+        }
+        let (field, from_map) = self.field.with_face_bank()?;
+        let mapped = |v: &[i32]| -> Vec<i32> { from_map.iter().map(|o| o.map_or(0, |i| v[i])).collect() };
+        let first = from_map.iter().map(|o| o.map_or(0, |i| self.first[i])).collect();
+        let second = from_map.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();
+        let own_rates = self.own_rates.as_ref().map(|own| from_map.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect());
+        let remainder = self.remainder.as_ref().map(|r| from_map.iter().map(|o| o.map_or(0, |i| r[i])).collect());
+        let carried = self.carried.as_ref().map(|(a, b)| (mapped(a), mapped(b)));
+        let lattice = match &self.lattice {
+            Some(l) => {
+                let mut spread = l.spread.clone();
+                spread.push(0);
+                if spread.len() != field.families_all().len() {
+                    return refuse("a lattice whose families do not meet the level's with its face's bank");
+                }
+                Some(Lattice { spread, rest: mapped(&l.rest) })
+            }
+            None => None,
+        };
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; the review of November 27, its step 3] **The learner whose level joins her face** ([`Constitution::with_join`]), every
@@ -1974,7 +2084,65 @@ impl Learner {
             }
             None => None,
         };
-        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
+    }
+
+    /// [definition; the formal thread's law of November 29 13:07 UTC] **The learner whose face counts the units met in the passage**
+    /// ([`Constitution::with_count`]), every other line of the state kept as [`Learner::with_join`] keeps them, the count's family read whole
+    /// until a save reads its spread. Refused while a step is held.
+    pub fn with_count(&self, eta: &[i32; crate::field::unit_count::COUNT_OCTAVES]) -> Result<Self> {
+        if self.held.is_some() {
+            return refuse("a learner counts its level's units after its held step is read");
+        }
+        let (field, from_map) = self.field.with_count(eta)?;
+        let mapped = |v: &[i32]| -> Vec<i32> { from_map.iter().map(|o| o.map_or(0, |i| v[i])).collect() };
+        let first = from_map.iter().map(|o| o.map_or(0, |i| self.first[i])).collect();
+        let second = from_map.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();
+        let own_rates = self.own_rates.as_ref().map(|own| from_map.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect());
+        let remainder = self.remainder.as_ref().map(|r| from_map.iter().map(|o| o.map_or(0, |i| r[i])).collect());
+        let carried = self.carried.as_ref().map(|(a, b)| (mapped(a), mapped(b)));
+        let banked = field.scale.as_deref().is_some_and(|s| s.face_bank_at().is_some());
+        let lattice = match &self.lattice {
+            Some(l) => {
+                let mut spread = l.spread.clone();
+                let at = spread.len() - usize::from(banked);
+                spread.insert(at, 0);
+                if spread.len() != field.families_all().len() {
+                    return refuse("a lattice whose families do not meet the counting level's");
+                }
+                Some(Lattice { spread, rest: mapped(&l.rest) })
+            }
+            None => None,
+        };
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
+    }
+
+    /// [definition; the run-time thread's build of November 29 23:04 UTC] **The learner whose unit bank joins her face**
+    /// ([`Constitution::with_unit_bank`]), every other line of the state kept as [`Learner::with_count`] keeps them, the bank's families read
+    /// whole until a save reads their spreads. Refused while a step is held.
+    pub fn with_unit_bank(&self) -> Result<Self> {
+        if self.held.is_some() {
+            return refuse("a learner founds its unit bank after its held step is read");
+        }
+        let (field, from_map) = self.field.with_unit_bank()?;
+        let mapped = |v: &[i32]| -> Vec<i32> { from_map.iter().map(|o| o.map_or(0, |i| v[i])).collect() };
+        let first = from_map.iter().map(|o| o.map_or(0, |i| self.first[i])).collect();
+        let second = from_map.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();
+        let own_rates = self.own_rates.as_ref().map(|own| from_map.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect());
+        let remainder = self.remainder.as_ref().map(|r| from_map.iter().map(|o| o.map_or(0, |i| r[i])).collect());
+        let carried = self.carried.as_ref().map(|(a, b)| (mapped(a), mapped(b)));
+        let lattice = match &self.lattice {
+            Some(l) => {
+                let mut spread = l.spread.clone();
+                spread.resize(field.families_all().len(), 0);
+                if spread.len() != field.families_all().len() || l.spread.len() != self.field.families_all().len() {
+                    return refuse("a lattice whose families do not meet the banked level's");
+                }
+                Some(Lattice { spread, rest: mapped(&l.rest) })
+            }
+            None => None,
+        };
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; the lead, November 25] **The learner whose classes fade at their own rates** ([`Constitution::with_fade_rate`]), founded at
@@ -2002,7 +2170,7 @@ impl Learner {
             }
             None => None,
         };
-        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; the lead, November 25 (the fade record §14)] **The learner without its rings' fades** ([`Constitution::without_fades`]):
@@ -2029,7 +2197,7 @@ impl Learner {
             }
             None => None,
         };
-        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; the lead, November 25] **The learner whose turned rings hold a second fade** ([`Constitution::with_twin`]), founded as
@@ -2060,7 +2228,7 @@ impl Learner {
             }
             None => None,
         };
-        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; the lead, November 21 (the record of the reach, §6)] **The learner whose friction is read from its receivers' state**
@@ -2078,7 +2246,7 @@ impl Learner {
         let second = from.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();
         let own_rates = self.own_rates.as_ref().map(|own| from.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect());
         let remainder = self.remainder.as_ref().map(|r| from.iter().map(|o| o.map_or(0, |i| r[i])).collect());
-        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; agent-inferred, November 14, the ring record §4] **The learner that reads twice** ([`Constitution::with_mark`]), its strengths
@@ -2104,7 +2272,7 @@ impl Learner {
             RateParts { octaves, ..rp }
         });
         let own_rates = self.own_rates.as_ref().map(|own| from.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect());
-        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; Brandon, November 15 02:06Z] **The learner whose face reads its sites' loudness** ([`Constitution::with_loud`]): the new block's
@@ -2125,7 +2293,7 @@ impl Learner {
             RateParts { octaves, ..rp }
         });
         let own_rates = self.own_rates.as_ref().map(|own| from.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect());
-        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; theory, November 12 (the record of the opening's room, §4 item 4)] **The learner with `fresh` more letters**
@@ -2168,7 +2336,7 @@ impl Learner {
             Some(_) => return refuse("a lattice whose families do not meet the field's with its letters"),
             None => None,
         };
-        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; theory, November 10 09:55] **The learner with `added` more pair contacts** ([`Constitution::contacted`]), the
@@ -2202,7 +2370,7 @@ impl Learner {
             }
         }
         let drawn = self.drawn + 4 * self.field.declaration.contact_draws(added);
-        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: None, own_rates: None, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: None, own_rates: None, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; agent-inferred, November 3, the tower record] **The learner grown in scale**: its field grown in scale
@@ -2225,7 +2393,7 @@ impl Learner {
             out.resize(len, self.rate_bits);
             out
         });
-        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; the lead, November 18, the record of the two streams §11] **The learner whose level is opened to one-sided streams**
@@ -2251,6 +2419,6 @@ impl Learner {
             out.resize(len, 0);
             out
         });
-        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, last: None, pass: self.pass.clone() })
+        Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 }
