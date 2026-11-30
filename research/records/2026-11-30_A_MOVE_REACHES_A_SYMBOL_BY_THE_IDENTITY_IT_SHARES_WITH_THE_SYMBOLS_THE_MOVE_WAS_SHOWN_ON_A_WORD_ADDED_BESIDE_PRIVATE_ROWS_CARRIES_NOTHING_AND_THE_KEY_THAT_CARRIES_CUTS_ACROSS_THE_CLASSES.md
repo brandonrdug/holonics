@@ -6,7 +6,7 @@ learner on the host, and the engine's code. No card time was spent. Refs #404, #
 three panels of 168 rows at each of three states); §3 a law with its weights, its linear core `formal-checked`
 (`HolonicsResearch/HNN/MoveSpan`, items 5 to 7); §4 a planted learner, a ruler and no part of the machine; §5 derived from the
 engine's code and §1 to §4, run on nothing; §6 a guess fixed before its read; §9 `measured` on the lead's arms, read as text, with
-the score of §5 against them (one derivation held, one missed) and a second guess fixed before its read.
+the score of §5 against them (one derivation held, one missed) and a second guess fixed before its read; §10 `measured`: both guesses' scores on the lead's panels, and host rulers on four saved states (which row carries a symbol, which path carries the row), with a third guess fixed before its build; §11 `measured` on three saved states by the host's writer (one panel of 168 rows a state, her face with and without the unit bank's reading), its two algebraic statements `formal-checked` (`MoveSpan`, item 9), with a fourth guess fixed before its arm and scored on the lead's arm of 09:05 UTC (five of its six items held). **§11 changes how §9 and §10 are read: every panel of a word arm read her face joined with the unit bank's, whose readout holds one free row a symbol.**
 Receipts: [the rulers, their outputs, the planted learner and the guess](receipts/2026-11-30_symbol_word/).
 
 Computational object: the helical pair interaction. Touches faces and placement (the row a symbol enters as, the face that reads a
@@ -139,13 +139,14 @@ case's mean difference (`twin_rows.py`; 17,472 entries moved; the state's sha256
 were never shown is one vector for all 26 letters, a large one (0.59 of a capital's row in `enc`, 0.45 in `before`, 0.91 in
 `after`). GUESS_W1, fixed and pushed before the state was written: copy on the lowercase letters writes the letter in either case
 in 54 or more of 108 items (0.65; unplanted 17); the reversal, never shown on the capitals, stays at 12 or fewer of 105 (0.8). The
-lead writes the three panels; the score is entered below.
+lead writes the three panels; the score is in §10.1 (missed: 11 of 108).
 
 ## 7. What follows for the build
 
 - The word added beside her free rows is held back: it reproduces her and carries nothing (read so in §9).
 - A word that ties three of a class's five tables is not yet a word alone (§9); which tables an address stands on is read by a
-  planted rotation before the next arm.
+  planted rotation before the next arm (read in §10.3: a move new to her carries a symbol by its row of `moment_before` and
+  writes it by its row of `enc`).
 - A word is judged by how much of a symbol's address it makes shared, read on the rows before any lap (the rulers of §2 on a
   saved state), and by the planted read of §6.
 - The construction to make is the term her deposit lacks: a price on a private row, so that an address stands on shared rings
@@ -208,5 +209,300 @@ free-row state keeps the source's letter in at least half of the items (0.5); an
 all five tables, copy on the lowercase letters carries 54 or more of 108 in either case (0.7). If the next letter wins, the word
 ties five tables on one key and the lead's arm is run again as the first read of a word alone; if the source's letter wins, the
 readers lock on shown words and the next read plants a shown capital on a word no symbol holds. The lead writes the panels; the
-scores of GUESS_W1 and GUESS_W2 are entered here.
+scores of GUESS_W1 and GUESS_W2 are in §10.1.
 
+
+## 10. The scores, and which row carries a symbol (added 08:32 UTC)
+
+Names first. The lead's own guesses on its arms landed in the same receipts folder as `GUESS_W1.txt` to `GUESS_W4.txt`. This
+thread's two are the files `GUESS_twin_rows.txt` (§6, called GUESS_W1 above) and `GUESS_moment_rows.txt` (§9, called GUESS_W2
+above); they are named by file here, and the third is `GUESS_moment_tie.txt` (GUESS_M1).
+
+### 10.1 The two planted reads, scored
+
+The lead wrote the cross world's three panels on each planted state (about three seconds a panel, under the card's lock); the items
+are counted by `score_twin.py` and `score_rot.py`.
+
+| The twin guess (`X/TWIN/STATE.600`: lowercase rows set to the capital's plus the case's mean difference, three tables) | guess | read | |
+|---|---|---|---|
+| (a) copy on lowercase, the letter in either case, of 108 | 54 or more (0.65) | 11 (unplanted 17) | missed |
+| (b) those records written whole, of 24 | 6 or more (0.55) | 1 | missed |
+| (c) reverse on lowercase, the letter in either case, of 105 | 12 or fewer (0.8) | 2 | held |
+| (d) close on lowercase, the pair in either case, of 96 | 12 to 45 (0.5) | 1 | missed |
+| (e) of copy's carried items, more lowercase than capital | (0.55) | 11 and 0 | held |
+
+| The moment guess (the capitals' and digits' moment rows rotated one step; all five tables twinned) | guess | read | |
+|---|---|---|---|
+| (a) word-alone state (`MROT_DP`), copy on capitals: the next letter more often than the source's | (0.5) | next 39, source's 8, another 78 of 126 | held |
+| (b) free-row state (`MROT_XB`), copy on capitals: the source's letter in half the items or more | (0.5) | source's 26, next 26, another 72 of 126 | missed |
+| (c) both states, copy and reverse on digits keep the source's digit in three quarters or more | (0.6) | 82 of 126 and 81 of 108; 94 of 126 and 90 of 108 | missed (two of four under) |
+| (d) `TWIN_ALL`, copy on lowercase, either case, of 108 | 54 or more (0.7) | 19 (the letter 19, its capital 0) | missed |
+| (d) `TWIN_ALL` carries more than the three-table twin | (0.6) | 19 against 11 | held |
+
+By the moment guess's own rule the first branch is the one read: the next letter wins at the word-alone state, so an address
+stands on the moment rows there. Three of this thread's derivations on the word have now missed (the word alone carries, §9; the
+twin guess; the moment guess's (b) to (d)), and the terms are named in §10.5.
+
+### 10.2 Where a symbol stands and what writes it, in the code
+
+The writer's forward ([`contact.rs`](../../crates/engine/src/contact.rs), [`moment.rs`](../../crates/engine/src/moment.rs)
+`open_sided`, [`face.rs`](../../crates/engine/src/face.rs) `tied`), read after the misses and before the reads below:
+
+- a known site opens as `x_t = enc(u_t) + before(u_(t−1)) + C s_t`, with `C` the moment face and `s_t` the site's moment;
+- the moment sums over `k ≤ t` ([`field/moment.rs`](../../crates/engine/src/field/moment.rs), the near terms), so it holds the
+  site's own row of `moment_before` at no fade, beside its earlier neighbours' rows turned and faded;
+- a write is read against `enc` alone, `z(a) = ⟨enc(a), y⟩ + c_a`;
+- this forward reads neither `after` nor `moment_after` (it is the forward of what stands before a place).
+
+So a symbol stands at its own site by two rows of its own, one of 224 entries (`enc`) and one of 32 that enters through the moment
+face (`moment_before`), and it is written by one (`enc`). The record's §2 and §5 took the three D-wide tables for a class's
+address, and §9 named the moment rows as a second way in without saying which way a move uses.
+
+### 10.3 The rotation read: which of the two rows a move carries a symbol by
+
+A ruler's state from a saved one, no deposit (`reach/plant_store.py`): one store's rows moved one step within the capitals and
+within the digits (class `c` holds the row the next symbol held). Then the host ruler `read-reach` (the law, no cut) on rows whose
+answers ask for the source's symbols, for the next ones, or for the ones before (`reach/rot_copy.tsv`, `rot_reverse.tsv`: 8 rows
+of 4 items a kind). The instrument's logic is two lines (`HNN/MoveSpan`, item 8): rotate the rows a symbol is written by and
+what arrives as `x` is written as the one before `x`; rotate the row it is carried by and the next one arrives. Bits a place at
+the answer's items, for the source's / the next / the one before (`reach/rot_DF400.txt`, `rot_DP400.txt`; a few seconds a read in
+a cloud container, one thread):
+
+| Rotated | free rows, the world alone (DF, 400 sections): copy on capitals | copy on digits | reverse on digits | the word alone, three tables (DP, 400): copy on capitals | copy on digits |
+|---|---|---|---|---|---|
+| nothing | 0.00 / 17.76 / 18.82 | 0.00 / 18.35 / 17.06 | 0.00 / 16.19 / 17.08 | 0.82 / 16.90 / 16.01 | 1.58 / 13.97 / 13.64 |
+| `enc` | 6.85 / 12.52 / **3.26** | 0.74 / 17.19 / 10.26 | 0.95 / 16.61 / 10.23 | 11.01 / 15.05 / **5.91** | 4.17 / 14.92 / 9.28 |
+| `moment_before` | 7.47 / **4.28** / 14.53 | 0.25 / 9.44 / 16.31 | 0.36 / 8.95 / 14.78 | 12.79 / **7.07** / 14.37 | 4.13 / 8.40 / 14.85 |
+| `before`, the pace, or the readout bias | as nothing rotated | | | as nothing rotated | |
+| every store together | 0.00 / 17.84 / 20.19 | 0.00 / 18.03 / 19.38 | 0.00 / 16.55 / 16.78 | 1.31 / 16.88 / 17.06 | 1.45 / 13.40 / 14.49 |
+
+- **A copied capital is carried by its moment row and written by its `enc` row.** With `enc` rotated the letter before is written
+  (3.26 bits against the source's 6.85): what arrives is the letter the moment row holds, and the rotated `enc` names it one
+  back. With the moment row rotated the next letter is written (4.28 against 7.47). Her writes say the same on the lead's panel
+  (§10.1: next 39, source's 8).
+- **A copied or reversed digit is carried by its `enc` row**, with a small share by its moment row: the source's digit stays under
+  one bit under either rotation, and the other neighbour falls from 17 bits to 10.
+- The capitals' copy is what the cross world taught in these 400 sections; the digits' is older than the world. The new address
+  was taken on the 32-entry row (the capitals' moment rows moved 0.33 at DP and 0.20 at DF in 400 sections, §9).
+- At the word-alone state the direction is the same and both rows weigh more: either rotation takes the source's letter to 11
+  to 13 bits.
+- `after` and `moment_after` rotated give the bits of nothing rotated to the last digit, which is the instrument's null: this
+  forward does not read them. Rotating every store together gives the source back (a relabelling), the control the read is held to.
+
+### 10.4 The paths: what carries the row from the source to the answer
+
+The same ruler with a cut before the answer's first place, the law's own paths let across one at a time or all but one
+(`reach/run_cut.sh`, `cut_states.txt`; the law by its mask equals the law to the last digit at every state). Bits a place at the
+answer's items:
+
+| State, kind | law | nothing across | less the moments | less the circles | less the near field | less the open place's hearing of every site | that hearing alone |
+|---|---|---|---|---|---|---|---|
+| DF 400, copy capitals | 0.01 | 8.56 | 0.68 | 1.92 | 0.62 | 13.21 | 4.58 |
+| DF 400, copy digits | 0.00 | 10.52 | 0.06 | 0.55 | 0.06 | 12.01 | 8.99 |
+| DF 400, copy lowercase (held) | 1.68 | 11.17 | 4.05 | 6.37 | 5.30 | 16.61 | 9.18 |
+| DF 400, reverse digits | 0.00 | 10.72 | 0.13 | 12.88 | 3.07 | 6.00 | 8.56 |
+| DF 400, reverse capitals (held) | 7.45 | 9.11 | 8.95 | 5.74 | 6.49 | 7.00 | 7.25 |
+| DP 400, copy capitals | 0.99 | 7.88 | 1.20 | 4.93 | 3.49 | 12.01 | 6.66 |
+| DP 400, copy lowercase (held) | 7.99 | 6.65 | 7.43 | 7.04 | 6.86 | 9.44 | 6.40 |
+| XB 600, copy capitals | 0.02 | 9.48 | 1.30 | 2.45 | 0.70 | 10.95 | 4.35 |
+| XB 600, copy lowercase (held) | 2.16 | 7.60 | 3.58 | 4.11 | 1.78 | 8.39 | 4.07 |
+
+- **Copy is the open place hearing its source whole**: without that hearing the source's symbol costs 11 to 13 bits, more than
+  with nothing across. The moments across the cut carry little of it (their loss costs 0.06 to 1.3 bits), which agrees with §10.2: the source's
+  moment row enters at the source's own site, and is then heard there.
+- **The reversal is the carry circles with that hearing**: 12.88 bits without the circles, 6.00 without the hearing.
+- At the word-alone state a held lowercase letter costs more under the law than with nothing across (7.99 against 6.65): what
+  arrives from the source speaks against the source's letter. It is a symbol copy was shown on (§9).
+- A first pass of this table opened two paths the law does not hold with every setting (the masks counted from 255 where the law
+  is 95); it is kept as `cut_states_255.txt` and nothing is quoted from it.
+
+### 10.5 The terms the three misses name
+
+1. **A class's address was read on the wrong rows.** §2 and §5 read the three D-wide tables; a move new to her takes its symbols
+   on the moment row, the smaller row, which the lead's first word left free. The word
+   alone at DP tied the row a symbol is written by and one of the two it stands by, so the move's pairing of what arrives with
+   what is written stayed 26 private pairings, and DP read where the address stood. It has not yet read what a key carries.
+2. **A planted row is also a word of the prompt.** The moves' own words are spelled in lowercase, so both twin states rewrote
+   them: at `TWIN_ALL` the shown copy of digits costs 0.93 bits an item where the unplanted state's costs 0.00, and the shown
+   reversal 3.58. The twin reads are therefore no clean read of what shared identity carries, in either direction.
+3. **"Inside the span" was taken for "carried".** Her copy is a lock (an exponent of a probe against a key) and her reversal a
+   gated chain; both read a row through an exponent, and the planted learner's one linear transport a move has neither.
+
+Withdrawn: §9's note that the held lowercase set is no read of carry on the cross world alone. On the free rows of that world copy
+writes a held lowercase letter in either case in 69 of 108 items (the letter 31, its capital 38; the lead's DF arm). By case, over
+the three panels: XB at 1,000 sections the letter 9 and its capital 8; the three-table twin 11 and 0; `TWIN_ALL` 19 and 0; DF 31
+and 38; DP 0 and 3.
+
+### 10.6 What follows, and the guess fixed for it
+
+A word carries a move only where every row a symbol stands by is on the word: `enc` and `moment_before` for what she writes
+from what stands before a place, and `before`, `after` and `moment_after` with them for the comparisons that read both sides.
+Then a move's pairing is a pairing of ring rows, and the key decides what is made alike.
+
+GUESS_M1 (`GUESS_moment_tie.txt`, pushed at `aa1356cd2` at 08:23 UTC, before any build of this thread's knowledge tied a moment
+table): the lead's word-alone arm run again with the moment rows on the same key (rings 5, 7, 8, 9, the class's residues): copy on
+the held lowercase letters writes the letter itself in 54 or more of 108 items (0.6) and its capital in 10 or fewer (0.7), a held
+item's write shares 2.5 or more of 4 rings with its reference (0.6), the reversal on the held capitals shares 1.2 or more (0.45;
+shown on 13 symbols under a word of rank 26), and the shown moves stay whole (0.7).
+
+The lead had by then gone further on its own reading (`GUESS_W4.txt`, 08:23 UTC): the command's word `five` ties all five
+tables, and its key is a code located from her rows on rings (3, 5, 7), every met class on an address of its own (the key located
+by likeness alone gave the ten digits one address, as §5 has it). That arm differs from DP by three changes (the tables, the key,
+the rings); GUESS_M1's arm is the one that changes the tables alone.
+
+Not checked: her text at any of these states; the two-sided comparisons' use of `after` and `moment_after` (read in the code,
+not by a rotation); why the capitals' new address went to the moment row and the digits' old one stands on `enc` (the row's
+size, its rate, or the count of places a moment row's covector sums over: not derived).
+
+## 11. What writes her face: the unit bank's readout holds a free row a symbol (added 09:10 UTC)
+
+### 11.1 The third guess, scored
+
+The lead ran GUESS_M1's arm as DM (the word alone with all five tables on the class key, rings 5, 7, 8, 9) beside DC (five
+tables on the located key, rings 3, 5, 7). Read at 400 sections over the three panels (`bank/card_panels_DM400.txt`,
+`bank/near_key_DM400_three.txt`):
+
+| GUESS_M1 on DM | guessed | read | |
+|---|---|---|---|
+| (a) copy on held lowercase writes the letter itself | 54 or more of 108 (0.6) | 0 | missed |
+| (b) its capital | 10 or fewer (0.7) | 3 | held |
+| (c) rings a held write shares with its reference | 2.5 or more of 4 (0.6) | 0.88 (chance 0.58) | missed |
+| (d) reverse on held capitals, rings shared | 1.2 or more (0.45) | 0.87 | missed |
+| (e) shown copies stay whole | (0.7) | capitals 115, digits 121 of 126 | held |
+
+GUESS_M1b (fixed 08:37 UTC, after DC's panels and before DM's): the letter itself 20 or fewer (held, 0); 1.5 to 2.4 rings with
+two the commonest count (missed: 0.88, and one ring the commonest); reverse 1.0 or more (missed, 0.87). Its item (c) was not
+counted. On DC a held copy write shares 1.54 of 3 rings with its reference (chance 0.58), 55 of 92 writes two rings, and the
+letter itself is written in 4 of 108 items.
+
+Two terms I then named for the unwritten letter were wrong, and are withdrawn. The readout's bias: it moved 0.1 bits or less a
+set in 400 sections (`bank/bias_sets_DC.txt`). Terms of her own tables that pair two residues at once and hold a held symbol's
+last residue down (sent to the lead at 0.6): on her own face at DC400 a source raises a symbol by about 6 bits a ring it shares
+with it, and the source's own symbol most, held or shown (`bank/ev_DC400.txt`: +19.2 bits for a held source's own symbol, +11.8
+for a shown symbol two rings from it, +7.1 for its capital; +18.2 and +8.8 for a shown source). Her own face pairs ring by
+ring.
+
+### 11.2 Two host readings that disagreed, and the code between them
+
+`read-reach … law` codes each place by the strand's own forward (`Constitution::strand_codes`, `strand_pass`). On the panel's
+own copy rows at DC400 it gives the reference's first item the probability 0.54 on the held lowercase rows (0.93, 0.85 and 0.99
+on three of the eight) and 0.80 to 0.94 on the shown sets (`bank/own_face_first_items.txt`). The card's panel wrote the
+reference's first item in 2 of those 8 rows. The host's writer on the same state wrote what the card wrote.
+
+The writer reads a region's faces through `Constitution::pass`, and for a passage read by two streams that forward ends with a
+join the ruler's does not take (`contact.rs`, the strand branch; `field/unit_bank.rs`):
+
+```text
+her own face   p_her(t, ·)                                      the strand's forward, what read-reach codes
+the bank       z(t, x) = Σ_c φ_c(t) · R_c[x] · Q̂_c(e − 1)       the unit bank's reading at a place t of epoch e
+the face read  p(t, x) = p_her(t, x) · 2^z(t, x) / Z            what is written, and what the comparison compares
+```
+
+`Q` is the charge the closed units before the place left on the bank's four circles, each unit entering by rows held at its
+word's residues on the unit store's two rings. `R` is `alphabet × C·w` words: **one row a symbol, on no ring of the symbol's
+word**. The five tables of a word arm (`enc`, `before`, `after` and the two moment tables) are tied; this sixth table that
+writes a symbol was left as it was. I built the bank on November 29 and did not read it against the guide's rule that a symbol
+is never a class index with free rows; that is the term the three guesses of §9 to §11.1 were missing.
+
+### 11.3 The read: one state written twice
+
+`bank/zero_bank_read.py` writes a state with `R` at zero, the bank's founding, where every face is hers. The host's writer
+(`write-next`, 16 places a row, the card's own draws: its uniform is keyed by the key file, the row and the place) then writes
+the panel with no record before from the state as trained and from the state with `R` at zero. Control: on the 16 rows of the
+two held kinds the host's write from DC400 as trained is the card's panel symbol for symbol, and its counts over all kinds are
+the card's (`bank/card_panels_DC400.txt`, the first panel). DC400 is read through `bank/strip_word.py` by a binary that knows
+three-table words (a word state's tables as free rows; held to the three-table state's own codes).
+
+Items at the reference, with the bank's reading as trained / with `R` at zero (8 rows a kind):
+
+| kind | of | DF400, free rows | DP400, three tables | DC400, five tables |
+|---|---|---|---|---|
+| copy digits | 42 | 42 / 42 | 42 / 5 | 40 / 23 |
+| copy capitals | 42 | 40 / 31 | 41 / 22 | 41 / 23 |
+| copy brackets | 40 | 40 / 37 | 40 / 23 | 39 / 19 |
+| reverse digits | 36 | 36 / 36 | 35 / 14 | 19 / 13 |
+| reverse brackets | 35 | 32 / 23 | 35 / 18 | 31 / 23 |
+| **copy lowercase, held** | 36 | 10 / 13 | 0 / 0 | **2 / 12** |
+| reverse capitals, held | 35 | 2 / 3 | 0 / 2 | 3 / 1 |
+
+Read by part:
+
+- **Free rows (DF).** The shown moves are her own (digits 42 of 42 either way); the bank adds the last of the capitals and
+  the brackets. A held letter is copied 13 of 36 times on her own face and 10 with the bank.
+- **Three tables on the word (DP).** The shown moves are the bank's: copy on digits is 42 of 42 with its reading and 5 without.
+  Her own face holds about half of the other shown moves and writes no held letter either way. §9 read "the shown
+  moves are whole and the held ones at chance" as a reading of the word alone; it was a reading of the bank's free rows.
+- **Five tables on a located key (DC).** Her own face holds about half the shown copies (23, 23 and 19) and copies a held
+  letter 12 of 36 times, 20 of the other 24 items being lowercase letters. With the bank's reading the count is 2, and 3 of
+  the other 34 are lowercase. So on her own face the five-table word copies a letter no move was shown writing as often as
+  the free rows do (12 and 13 of 36), on about half the shown strength.
+- **The reversal.** On her own face it is not whole for the shown sets at 400 sections in either word arm (digits 14 and 13
+  of 36), and it writes capitals in the held capitals' places (31 of 34 at DC) at the wrong items. Nothing here reads whether
+  a word carries it.
+
+`R`'s root mean square stands at 0.019 at DP and DC and 0.015 at DF, on the material's grain (`bank/readout_size.txt`): it
+came into the arms from the line and grew further where her tables were tied.
+
+### 11.4 The law
+
+Two stores are compared as one face, `p ∝ p_her · 2^z`, and the covector each receives is the joined row `p − q`.
+
+1. **The store whose rows are free takes the fit first.** A deposit at one symbol's free row moves no other symbol, so it
+   closes a shown place's comparison at once; a deposit on a ring row moves every symbol at that residue and is partly undone
+   by them. Once the joined face meets the reference at a shown place the covector there is nothing for both, so her tied
+   tables stop short of holding the move whole (5 to 23 of 42 where free rows of her own hold 31 to 42).
+2. **What a free row holds of a move is the list of symbols the move was shown writing.** A symbol no move writes stands on
+   no list, and no shown symbol shares its row to hold it up: a readout with one row a symbol can be silent on every shown
+   symbol and stand at any value on another (Lean `free_row_singles_out`).
+3. **A readout on the word cannot single a symbol out.** For `z(x) = Σ_r ζ_r(k_r(x))`, where `x` and `y` differ only on
+   the rings of a set `S`, and `u`, `v` hold their residues on `S` and agree off it, `z(x) − z(y) = z(u) − z(v)` (Lean
+   `tied_contrast_rectangle`). What it holds against a held symbol beside its neighbour on the word is what it holds between
+   two shown symbols at the same residues, which the comparison sets from what the world writes. Under DC400's key every
+   residue is held by a shown symbol; the largest such contrast against a lowercase letter under copy is on ring 5 (residue
+   0: 15 of 26 lowercase letters, 1 of 10 digits, no capital), about 3 bits beside the symbol that differs on that ring
+   alone, where her own face holds about 6 bits a shared ring for the source's symbol.
+
+So the build is neither of the two the lead asked about. A face lane a ring adds nothing her own face lacks (0.25 that it
+would), and a comparison that leaves out the symbols a move never writes is fitted to this held set and does nothing where
+every symbol is written. The build is the word's sixth table: `R_c[x] = Σ_ring ρ_c,ring[k_ring(x)]` on the key the five hold.
+
+### 11.5 The guess fixed for it
+
+GUESS_B1 (`GUESS_bank_readout.txt`, pushed at `124003d6b` at 09:02 UTC, before any arm without the bank's reading ran). Arm
+DC0: DC from its own founding, the one change that the bank's reading stays out of her face; 400 sections, DC's three panels;
+control DC as run. (a) copy on held lowercase 36 or more of 108 at the reference (0.65), 54 or more (0.35), against DC's 4;
+(b) 6 in 10 or more of its other items lowercase letters (0.7); (c) copy on capitals and on digits each 84 or more of 126
+(0.6); (d) reverse on held capitals 15 or fewer of 105 (0.7); (e) a held copy write shares 2.0 or more of 3 rings with its
+reference (0.6). For the build, arm DC6: (f) copy on held lowercase 36 or more of 108 and shown copies 110 or more of 126
+(0.6 each); (g) setting the tied readout to zero on DC6's state moves the held count by 10 or fewer of 108 (0.6).
+
+**Scored at 09:16 UTC.** The lead ran DC0 on the card from 09:05 to 09:13 UTC (the readout at zero and held, 400 sections; its
+receipt `dwell_DC0_p222.txt`). Over the three panels, items at the reference (`bank/card_panels_DC0_400.txt`,
+`bank/near_key_DC0_400_three.txt`):
+
+| | DC0, the bank's reading out | DC, as trained | guessed | |
+|---|---|---|---|---|
+| (a) copy on lowercase, written by no move | 47 of 108 | 4 | 36 or more (0.65); 54 or more (0.35) | held; 54 not reached |
+| (b) its other items that are lowercase letters | 23 of 61 | | 6 in 10 or more (0.7) | missed |
+| (c) copy on capitals, on digits | 104, 108 of 126 | 122, 114 | 84 or more each (0.6) | held |
+| (d) reverse on held capitals | 6 of 105, 80 of the other 99 capitals | 8 | 15 or fewer (0.7), 6 in 10 capitals (0.7) | held |
+| (e) rings a held copy write shares with its reference | 2.07 of 3 | 1.54 | 2.0 or more (0.6) | held |
+
+So a copy shown on digits, capitals and brackets writes a lowercase letter itself in 47 of 108 items where the symbols stand
+on a word in every table that writes them and nothing free stands beside it; with free rows everywhere the count was 31 (DF,
+§10.5), and with the bank's free rows beside the word 4. The shown copies stand at 104 and 108 of 126 on the tied tables alone,
+against 122 and 114 with the bank's rows beside them.
+
+The miss (b) names its term. With `R` set to zero at the read alone, on the state that had trained with the bank, 20 of the 24
+other items were lowercase letters. In the arm that trains without the bank they are 23 of 61 (capitals 17, digits 13): what
+the world's writes say of a residue (ring 5 tells the lowercase letters from the symbols copy writes) went into her own tied
+tables where DC had put it in the bank's free rows. That is the contrast item 3 of §11.4 allows a tied store, and the likeliest
+reason the count stands at 47 and no higher (0.6; not read apart from the tables' own pace).
+
+The reversal on the held capitals is not carried (6 of 105). It is shown on 13 symbols, and her own face holds it for the
+shown digits at 52 of 108.
+
+Not checked: the build's arm (items (f) and (g)); DC0 past 400 sections; the panels with one and three records before, by the host's writer; DM400 with `R` at zero
+(not staged); which of the bank's blocks beside `R` the cross world moved (the drive rows are held at a unit's word's
+residues, one row a residue, and are as free); the line beside the passage, where every table is free and DF's read says the
+bank's reading costs a held copy 3 of 36; her text at any of these states.

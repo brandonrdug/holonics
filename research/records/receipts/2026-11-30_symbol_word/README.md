@@ -19,8 +19,43 @@ card time, no deposit. Host threads: one. Each ruler ran in under a minute.
 | `moment_dose.py`, `moment_dose.txt` | The cosines of a letter's two cases in all five tables at the free-row state, and the carried share of held lowercase items by thirds of each. |
 | `toy_key.py`, `toy_key.txt` | The planted learner at the lead's own key and the cross world's own shown sets, with the rings a preferred symbol shares with the reference. |
 | `GUESS_moment_rows.txt`, `plant_rows.py`, `score_rot.py`, `score_rot_control_*.txt` | GUESS_W2, the tool that rotates the moment rows or plants a letter's two cases on one row in all five tables, its scorer, and the scorer on the two unplanted states. Planted states' sha256: `a28e479221753d2f` (rotation at the word-alone arm), `5b125026b2e2525b` (rotation at the free-row arm), `1491c5a1eae83062` (cases on one row, five tables). |
+| `score_twin_TWIN600.txt`, `score_twin_control_XB1000.txt`, `score_twin_TWINALL.txt`, `score_rot_MROTDP.txt`, `score_rot_MROTXB.txt` | The lead's panels on the planted states, counted by item: the scores of the twin guess and the moment guess (the record's §10.1). |
+| `moment_dose2.py`, `moment_dose_DF.txt` | The carried share of held lowercase items by thirds of each table's twin cosine, on the free rows of the cross world alone (DF). |
+| `GUESS_moment_tie.txt` | GUESS_M1, fixed before any build of this thread's knowledge tied a moment table on the word: the word-alone arm run again with `moment_before` on the word's key. Its head notes the collision of names with the lead's `GUESS_W1.txt` to `GUESS_W4.txt`. |
+| `reach/plant_store.py`, `reach/rot_copy.tsv`, `reach/rot_reverse.tsv`, `reach/run_rot.sh`, `reach/rot_DF400.txt`, `reach/rot_DP400.txt` | The rotation read (§10.3): one class-indexed store's rows moved one step within the capitals and the digits at a saved state, then the host ruler `read-reach` on rows that ask for the source's symbol, the next or the one before. The rows are synthetic (four items a row). |
+| `reach/rows_copy.tsv`, `reach/rows_reverse.tsv`, `reach/run_cut.sh`, `reach/reach_table.py`, `reach/cut_states.txt` | The path read (§10.4): the same ruler with a cut before the answer, the law's paths let across one at a time or all but one, at four saved states (DF and DP at 400 sections, XB at 600, the five-table twin). `cut_states_255.txt` is a first pass whose settings also opened two paths the law does not hold; nothing is quoted from it. |
 
 The states and the panels are the lead's, under its run directory; none is in the tree. The rulers take their paths as arguments.
+
+The reads under `reach/` ran in a cloud container on one host thread, from states staged out of the lead's run directory (sha256
+beginning DF 400 `d17ac96e2dc9`, DP 400 `896e9a743043`, XB 600 `297b9b5462dc`, the five-table twin `1491c5a1eae8`), with `athena`
+built from main at `c135db7c5` against a stand-in for the driver library (the host commands open no card). A read took 2 to 20
+seconds; the whole of `run_rot.sh` on one state about 2 minutes, `run_cut.sh` on four states about 4.
+
+## What writes her face (`bank/`, the record's §11)
+
+Host reads of 09:00 to 09:10 UTC on November 30, no card: the lead's states DF, DP and DC at 400 sections, written by the host's
+writer with the unit bank's readout as trained and at zero, and her own face read by `read-reach`. Counts and rulers only; the
+panel's rows are generated, and her writes are not kept here.
+
+| File | What it holds |
+|---|---|
+| `../GUESS_bank_readout.txt` | GUESS_B1, fixed 09:02 UTC before any arm without the bank's reading: arm DC0 and the build's arm DC6 |
+| `bank/zero_bank_read.py` | a state's text with the unit bank's readout `R` at zero (every face her own), and `R`'s size as it stood |
+| `bank/strip_word.py` | a word state as a free-row state for a binary that knows three-table words (its tables are the sums of their ring rows) |
+| `bank/score_items.py` | a written panel by kind: items at the reference in place, first items, rows whole, and the set each other item stands in |
+| `bank/host_DC400_bank_and_R0.txt`, `bank/host_DP400_DF400_bank_and_R0.txt` | the panel with no record before, by the host's writer, with `R` as trained and at zero |
+| `bank/card_panels_DC400.txt`, `bank/card_panels_DM400.txt` | the card's three panels of the lead's arms DC and DM by the same scorer (the first equals the host's with `R` as trained) |
+| `bank/own_face_first_items.txt`, `bank/panel_items.py` | her own face (`read-reach … law`) at the reference's first item of the panel's copy and reverse rows, DC400 and DF400 |
+| `bank/near_key.py`, `bank/near_key_DC400_three.txt`, `bank/near_key_DM400_three.txt`, `bank/near_key_DP400.txt` | rings a written symbol shares with its reference under a state's own key, against chance over the shown sets |
+| `bank/evidence_rows.py`, `bank/evidence_table.py`, `bank/ev_DC400.txt` | her own face at DC400: what a source adds to a symbol by its role to it (itself, a shown symbol two rings away, its other case) |
+| `bank/bias_sets.py`, `bank/bias_sets_DC.txt` | the readout's bias by symbol set at the arm's founding and at 400 sections |
+| `bank/readout_size.txt` | `R`'s entries off zero, root mean square and largest at the three states |
+| `bank/card_panels_DC0_400.txt`, `bank/near_key_DC0_400_three.txt` | the lead's arm DC0 (the bank's readout at zero and held, 400 sections), its three card panels by the same scorers: GUESS_B1's score |
+
+The host's writer took about 100 seconds a state for 168 rows of 16 places on four threads, with `athena` built from main at
+`c135db7c5` against a stand-in for the driver library; the five-table state was read through `strip_word.py`, held to the
+three-table state's own codes and to the card's panel on the 16 rows of the two held kinds.
 
 ## The build and its arms (the lead)
 

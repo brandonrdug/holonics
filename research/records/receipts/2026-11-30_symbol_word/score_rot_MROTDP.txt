@@ -1,0 +1,17 @@
+close-brackets     items= 126 the reference's= 122 one step on=   0 one step back=   0 another=   4
+close-capitals     items= 105 the reference's=  10 one step on=   1 one step back=  12 another=  82
+close-digits       items=  93 the reference's=  53 one step on=   1 one step back=  19 another=  20
+close-lowercase    items=  96 the reference's=   0 one step on=   0 one step back=   0 another=  96
+copy-brackets      items= 120 the reference's= 119 one step on=   0 one step back=   0 another=   1
+copy-capitals      items= 126 the reference's=   8 one step on=  39 one step back=   1 another=  78
+copy-digits        items= 126 the reference's=  82 one step on=  15 one step back=   2 another=  27
+copy-lowercase     items= 108 the reference's=   0 one step on=   0 one step back=   0 another= 108
+product-w1         items=  24 the reference's=   0 one step on=   3 one step back=   0 another=  21
+product-w2         items=  24 the reference's=   0 one step on=   0 one step back=   0 another=  24
+product-w3         items=  24 the reference's=   0 one step on=   0 one step back=   0 another=  24
+product-w4         items=  24 the reference's=   0 one step on=   0 one step back=   0 another=  24
+product-w5         items=  24 the reference's=   0 one step on=   0 one step back=   0 another=  24
+reverse-brackets   items= 105 the reference's= 103 one step on=   0 one step back=   0 another=   2
+reverse-capitals   items= 105 the reference's=   3 one step on=   1 one step back=   1 another= 100
+reverse-digits     items= 108 the reference's=  81 one step on=  12 one step back=   2 another=  13
+reverse-lowercase  items= 105 the reference's=   0 one step on=   0 one step back=   0 another= 105

@@ -1,0 +1,9 @@
+asked symbol by its role to the source; items; bits at its own source; bits at the other sources (mean); evidence from the source (bits)
+held   case      items= 14  own= 14.48  others= 21.61  evidence= +7.13
+held   heldnear  items= 14  own=  7.33  others= 18.74  evidence=+11.41
+held   near2     items= 28  own= 10.19  others= 22.02  evidence=+11.83
+held   self      items= 14  own=  1.28  others= 20.53  evidence=+19.24
+shown  case      items= 14  own= 15.03  others= 23.27  evidence= +8.23
+shown  heldnear  items= 14  own= 11.05  others= 23.63  evidence=+12.58
+shown  near2     items= 28  own=  9.56  others= 18.38  evidence= +8.82
+shown  self      items= 14  own=  0.29  others= 18.52  evidence=+18.23

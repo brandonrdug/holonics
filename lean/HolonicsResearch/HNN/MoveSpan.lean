@@ -32,6 +32,21 @@ its records are made of, and on nothing else.
    that power. (Her letters: a letter's capital pairs with it at 0.57 of a row's power and 0.48 of the lowercase row lies inside the
    span copy was shown on, so the capital is written about as often as the letter.)
 
+8. **Which row carries a symbol, read by a rotation** (`written_by_rotated_row`, `carried_by_rotated_row`; 08:40 UTC): relabel the
+   rows a write is read against by a permutation `σ` (symbol `c` now holds the row `σ c` held), and what arrives as symbol `x`'s old
+   row is written as `σ⁻¹ x`; relabel instead the row a symbol stands by, and a source `c` is written as `σ c`. So a store's rows
+   rotated one step within a set tell, by which neighbour is written, whether a move carries a symbol by that store or writes it by
+   that store, and a store whose rotation changes nothing is read by neither. (Her copies of capitals: carried by the row of
+   `moment_before`, written by the row of `enc`; the same record's §10.)
+
+9. **A free row singles a symbol out; a row on the word holds a contrast only between residues** (`free_row_singles_out`,
+   `tied_contrast_rectangle`; 09:10 UTC): a readout with one row a symbol can be silent on every shown symbol and stand at any value on
+   a symbol outside them. A readout on the word, `z x = Σ_r ζ_r (k_r x)`, cannot: where `x` and `y` differ only on the rings of a
+   set `S`, and `u`, `v` hold `x`'s and `y`'s residues on `S` and agree with each other off it, `z x − z y = z u − z v`. So what a
+   tied readout holds against a held symbol beside its neighbour on the word is what it holds between two shown symbols at the same
+   residues, a contrast the comparison itself sets. (The unit bank's readout holds one row a symbol; on the five-table state it kept
+   a held letter unwritten where her own face wrote it: the same record's §11.)
+
 The count beside item 4, not proved here: rings of periods `p₁ … p_k`, one row a residue, hold `∏ pᵢ` symbols on `Σ pᵢ` rows whose
 words span `Σ pᵢ − (k − 1)` dimensions (each word takes one row of every ring, so the rings' sums agree).
 
@@ -96,5 +111,46 @@ theorem twin_outvotes (a p q : E) (hq : ⟪a, q⟫_ℝ = 0) (hpq : ⟪q, p⟫_�
   rw [own_vote p q hpq, shown_vote a p q hq]
 
 end Vote
+
+section Rotation
+
+/-- Where the rows a write is read against are relabelled by `σ` (symbol `c` holds the row `σ c` held), what arrives as symbol `x`'s
+old row is written as `σ⁻¹ x`. -/
+theorem written_by_rotated_row {L V : Type*} (row : L → V) (read' : V → L) (σ : Equiv.Perm L)
+    (h : ∀ c, read' (row (σ c)) = c) (x : L) : read' (row x) = σ.symm x := by
+  simpa using h (σ.symm x)
+
+/-- Where the row a symbol stands by is relabelled by `σ` and the rows a write is read against are not, a source `c` is written as
+`σ c`. -/
+theorem carried_by_rotated_row {L V : Type*} (row : L → V) (read : V → L) (σ : Equiv.Perm L)
+    (h : ∀ c, read (row c) = c) (c : L) : read (row (σ c)) = σ c :=
+  h (σ c)
+
+end Rotation
+
+section Readout
+
+/-- A readout with one row a symbol: silent on every shown symbol, at any chosen value on a symbol outside them. -/
+theorem free_row_singles_out {L : Type*} [DecidableEq L] (shown : Set L) (x : L) (hx : x ∉ shown) (v : ℤ) :
+    ∃ z : L → ℤ, (∀ y ∈ shown, z y = 0) ∧ z x = v := by
+  refine ⟨fun s => if s = x then v else 0, fun y hy => ?_, by simp⟩
+  have hne : y ≠ x := fun h => hx (h ▸ hy)
+  simp [hne]
+
+/-- A readout on the word, a sum of one term a ring at the symbol's residue: where `x` and `y` differ only on the rings of `S`, and
+`u`, `v` hold their residues on `S` and agree with each other off it, the readout's contrast between `x` and `y` is its contrast
+between `u` and `v`. -/
+theorem tied_contrast_rectangle {ι L A : Type*} [Fintype ι] (k : ι → L → A) (ζ : ι → A → ℤ) (S : Set ι) (x y u v : L)
+    (hxu : ∀ r ∈ S, k r x = k r u) (hyv : ∀ r ∈ S, k r y = k r v)
+    (hxy : ∀ r ∉ S, k r x = k r y) (huv : ∀ r ∉ S, k r u = k r v) :
+    (∑ r, ζ r (k r x)) - (∑ r, ζ r (k r y)) = (∑ r, ζ r (k r u)) - (∑ r, ζ r (k r v)) := by
+  classical
+  rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun r _ => ?_
+  by_cases h : r ∈ S
+  · rw [hxu r h, hyv r h]
+  · rw [hxy r h, huv r h, sub_self, sub_self]
+
+end Readout
 
 end Holonics.HNN.MoveSpan

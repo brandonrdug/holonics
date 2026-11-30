@@ -1,0 +1,36 @@
+== DC400: her own face (read-reach law, no bank's reading), the panel's own rows with no record before
+probability of the reference symbol by item position 1, 2, 3, 4, 5+ (mean over rows; earlier items given)
+copy-brackets      0.80 (n=8)
+copy-capitals      0.80 (n=8)
+copy-digits        0.94 (n=8)
+copy-lowercase     0.54 (n=8)
+reverse-brackets   0.59 (n=8)
+reverse-capitals   0.07 (n=8)
+reverse-digits     0.88 (n=8)
+reverse-lowercase  0.01 (n=8)
+   copy e w a =  0.00
+   copy s i d e o =  0.21
+   copy k u n f j d p =  0.18
+   copy m b x =  0.93
+   copy j f r d i =  0.85
+   copy b u m y z =  0.99
+   copy k j n u =  0.14
+   copy d g q s =  0.99
+== DF400: her own face (read-reach law, no bank's reading), the panel's own rows with no record before
+probability of the reference symbol by item position 1, 2, 3, 4, 5+ (mean over rows; earlier items given)
+copy-brackets      1.00 (n=8)
+copy-capitals      1.00 (n=8)
+copy-digits        1.00 (n=8)
+copy-lowercase     0.89 (n=8)
+reverse-brackets   0.64 (n=8)
+reverse-capitals   0.06 (n=8)
+reverse-digits     1.00 (n=8)
+reverse-lowercase  0.25 (n=8)
+   copy e w a =  1.00
+   copy s i d e o =  1.00
+   copy k u n f j d p =  1.00
+   copy m b x =  0.93
+   copy j f r d i =  1.00
+   copy b u m y z =  0.42
+   copy k j n u =  0.99
+   copy d g q s =  0.79
