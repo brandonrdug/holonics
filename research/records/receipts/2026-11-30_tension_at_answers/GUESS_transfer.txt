@@ -32,3 +32,43 @@ said.
 
 Not known when this was fixed: whether her passage holds a habit of following repeats on single letters; no read of
 this panel exists.
+
+SCORE of GUESS_T7, 2026-11-30 06:07 UTC. The lead wrote the three panels at AB9w STATE.400 on the card (32 places written free, 06:03 UTC;
+its counts stand in research/records/receipts/2026-11-30_panel_posing/transfer_and_drawn_count_reads.txt on its line); this thread
+read the 192 writes as text on the PC's host.
+Whole: 0 of 64 on each panel.
+Items (copies on letters, reversals on letters, copies on brackets, reversals on brackets):
+  none before                              3 of 79, 0 of 80, 0 of 75, 0 of 70
+  one digit record before                  1 of 79, 4 of 80, 0 of 75, 0 of 70
+  one record before on the row's symbols   0 of 79, 0 of 80, 0 of 75, 0 of 70
+(a) MISSED: 0 of 80.
+(b) HELD in its count (3 of 79 against 0 of 80) and empty in what it meant: neither move is written.
+(c) MISSED as stated: the brackets hold none and the letters 3 and 0, so the reversals stand level at none.
+(d) MISSED: of the letters' 156 missed items at none before, 2 are digits and 25 are single lowercase letters; the rest are pieces
+    of words.
+(e) HELD at the floor: 1 of 79 and 4 of 80 against 3 of 79 and 0 of 80.
+(f) MISSED: 0 of 79 against 3 of 79.
+The statement under test is missed at this state: on symbols the move never moved, neither the place nor the symbol is written.
+
+The writes, row by row, as the guess asks where (a) and (d) both miss.
+- On letters she writes the passage: proofs, code and prose (`copy g o v a j c q = ` is followed by `j * (j z : A j) K := by`,
+  `reverse a r y = ` by `by` and a line of a proof). 6 of the 16 copies and 7 of the 16 reversals write no line feed in 32
+  places. Two rows echo their own letters and go on as text (`copy s r = s r by`, `copy t x p b s = wst p b s = .b b x`). The
+  words `copy` and `reverse` in front of letters call no move.
+- On brackets she writes the closing kind's answer under either word. At none before the first line is the row's closing answer
+  whole on 17 of 32 rows (its brackets closed in reverse order), 119 of 145 items stand at the closing answer's places, 137 of the
+  145 missed items are closing brackets, and after the line feed she writes further closing records (`copy [ { [ = ` is followed
+  by `] } ]`, a line feed and `[ ( [ [ { = } ] ] ) ]`). With one digit record before: 15 of 32 rows and 114 of 145 items.
+  With one record before on the row's own symbols, a copy or a reversal of brackets shown once: 0 of 32 rows and 68 of 145 items.
+  The shown record disturbs the closing law and installs neither move.
+What the rows say, held against the engine's owners (the face is tied, `z(a) = <E(a), R r(x) + b_R> + c_a`, crates/engine/src/face.rs;
+a class indexes free rows of the encoding, crates/engine/src/codec.rs and THE_ENGINE section 11):
+- A kind is called by the symbols its records are made of, and the word in front tells two kinds apart only where both are made of
+  the same symbols (copies and reversals on digits, 16 of 16 each). In the world she trains, every word stands with one set of
+  symbols, so the set is a key that never misled and it stands at every place, the word once and far.
+- A move is fixed on the rows it moved. Through a tied face a transport that carries a row whole would write any symbol; the
+  deposit was compared on ten digits' rows and is fixed on their span, and on a letter's row the same contacts do what the passage
+  left there. The guess's clause (d) took the place to carry and the symbol to fall to a digit: the part of a letter's row inside
+  the digits' span would write a digit, and the writes are the passage's, so that part is small. Read after the score, at 06:12 UTC (tools/row_span.py,
+  row_span_AB9w400.txt of this directory): less the alphabet's mean row, a lowercase letter's row lies 0.106 inside the span of the
+  ten digits' rows and an opening bracket's 0.076, where a digit's lies 0.701 inside the other nine.
