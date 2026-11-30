@@ -15,3 +15,13 @@ panel and the terrain panel; read-cavity at 2,000 places on MEAN.2000. Reported 
 (b) 0.5. LCD's held code records whole at 2,000 by kind: upper and slice (moves she reads on symbols) the most, sum and sorted the fewest.
 (c) 0.6. The terrain panel (none and one before) within 6 of LCK's.
 (d) 0.6. The held passage code at MEAN.2000 within 0.01 nats a place of LCK's.
+
+SCORE, 2026-11-30 18:42 UTC, by the lead (p258, 17:54 to 18:42 UTC; code_writes_LCD1000.txt), the writes read first. The store's pass
+ended at section 1,153 in LCD and 1,209 in LCK (STORE_STOPPED), so the read is at section 1,000 and no read-cavity ran (no MEAN.2000).
+(a) HELD. LCD writes 36 of the 64 held code records whole; LCK writes none: after the prompt it writes fragments of the store's own code
+    and prose (not kept here: they derive from the private store).
+(b) MISSED. By kind LCD's whole records: upper 8, count 7, len 6, slice 5, sorted 3, index 3, max 2, sum 2 of 8: upper, slice and count
+    stand high and sum and max the fewest, sorted not among the fewest.
+(c) MISSED. The terrain panel at 1,000 with none and one before: LCD 71 and 70 against LCK's 83 and 82 (three and seven before 68 and 62
+    against 84 and 72); the code world's kinds took sections from the arithmetic and the moves (closes 9 against 13, products 6 against 10).
+(d) Not read (no MEAN.2000).

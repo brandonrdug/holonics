@@ -73,7 +73,7 @@ impl<'c> Resident<'c> {
     /// carried back to the covector of its input faces, the level's material covector added into `g`.
     #[allow(clippy::too_many_arguments)]
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn tick_back(&self, field: &Constitution, words: &mut Words, tick: &Tick<'c>, at: usize, g: &CardBuffer<'c, i128>, b: &Back<'c>, dm: u64, sites: usize, readings: bool, heard_dp: u64) -> Result<()> {
+    pub(crate) fn tick_back(&self, field: &Constitution, words: &mut Words, tick: &Tick<'c>, at: usize, g: &CardBuffer<'c, i128>, b: &Back<'c>, dm: u64, sites: usize, readings: bool, heard_rows: &[(usize, u64)]) -> Result<()> {
         let card = self.card;
         let d = field.declaration;
         let (dw, m, n, f, heads) = (d.width, d.complex(), d.modes, d.contacts, d.heads);
@@ -234,7 +234,7 @@ impl<'c> Resident<'c> {
             // [realization; November 16] Pass B's staged words: a half-chunk of 16 pairs' words of 32 bits a warp (`rows_words`).
             let rows_words = (REV_ROWS as u32) * 16 * (words.span as u32) * 4;
             // [the lead, November 30] The heard rows' covector at this tick and head's open rows (`field_heard_back_dpi`), null elsewhere.
-            let mut hdp = if field.heard.as_ref().is_some_and(|hr| hr.tick == at && hr.head == h) { heard_dp } else { 0u64 };
+            let mut hdp = heard_rows.iter().find(|&&(hk, _)| hk == h).map_or(0u64, |&(_, p)| p);
             self.launch_grid("field_contact_rows", crate::cuda::Dim3 { x: Self::rows_grid(sites as u64, REV_ROWS), y: 1, z: 1 }, (REV_ROWS * 32) as u32, rows_words, &mut [arg(words), arg(&mut hh), arg(&mut dyhp), arg(&mut dsp), arg(&mut dqp), arg(&mut hdp)])?;
             #[cfg(feature = "ruler-bits")]
             {
@@ -353,7 +353,7 @@ impl<'c> Resident<'c> {
     }
 
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn reverse(&self, field: &Constitution, words: &mut Words, ticks: &[Tick<'c>], (clocks, base_clock): (&[Option<CardClock<'c>>], [u64; 7]), g: &CardBuffer<'c, i128>, fread: &CardBuffer<'c, i32>, fscale: &CardBuffer<'c, i128>, lift: &CardBuffer<'c, i64>, masses: &CardBuffer<'c, u64>, totals: &CardBuffer<'c, i128>, classes: &[u32], unresolved: &[u8], site_pos: &[u32], mix_off: &[u32], mix_class: &[u32], mix_share: &[u32], site_weight: &[(u64, u64)], ported: &(Vec<u32>, Vec<i64>), sites: usize, pairs: usize, mut tower: Option<(&mut TowerRun<'c>, &TowerBatch<'c>)>, early_clocks: Option<(Pooled<'c, i128>, Pooled<'c, i128>)>, loud: Option<(&CardBuffer<'c, i128>, &CardBuffer<'c, i64>, &CardBuffer<'c, i64>)>, heard: Option<(u64, u64, u64, u64, u64)>) -> Result<()> {
+    pub(crate) fn reverse(&self, field: &Constitution, words: &mut Words, ticks: &[Tick<'c>], (clocks, base_clock): (&[Option<CardClock<'c>>], [u64; 7]), g: &CardBuffer<'c, i128>, fread: &CardBuffer<'c, i32>, fscale: &CardBuffer<'c, i128>, lift: &CardBuffer<'c, i64>, masses: &CardBuffer<'c, u64>, totals: &CardBuffer<'c, i128>, classes: &[u32], unresolved: &[u8], site_pos: &[u32], mix_off: &[u32], mix_class: &[u32], mix_share: &[u32], site_weight: &[(u64, u64)], ported: &(Vec<u32>, Vec<i64>), sites: usize, pairs: usize, mut tower: Option<(&mut TowerRun<'c>, &TowerBatch<'c>)>, early_clocks: Option<(Pooled<'c, i128>, Pooled<'c, i128>)>, loud: Option<(&CardBuffer<'c, i128>, &CardBuffer<'c, i64>, &CardBuffer<'c, i64>)>, heard: Option<(u64, u64, u64, u64, u64)>, woven: Option<(u64, u64, &[(usize, usize)])>) -> Result<()> {
         let d = field.declaration;
         let (dw, m, a) = (d.width, d.complex(), d.alphabet);
         let m2 = 2 * m;
@@ -385,16 +385,17 @@ impl<'c> Resident<'c> {
         let second = match shares {
             Some((bins, _, gt, own_m, own_t)) => {
 
-                let wm: Vec<u64> = site_weight.iter().map(|&(m, _)| m).collect();
-                if site_weight.iter().any(|&(m, k)| m != 0 && m != k) {
-                    return Err(TowerError::Refused("the heard shares' second face at a place weighed other than zero or one"));
-                }
+                // [the lead, November 30] Each place's weight in the joint code: zero leaves it out, and a weight other than one (a region with
+                // a declared domain, which the second face does not reach on the line: its strands' open places stand at one) weighs the
+                // gate's and the shares' covectors as `field_face_weigh` weighed her logits.
+                let (wm, wk): (Vec<u64>, Vec<u64>) = site_weight.iter().copied().unzip();
                 let wm_c = self.timed(Kind::Copy, || self.take_up(&wm)).map_err(device)?;
+                let wk_c = self.timed(Kind::Copy, || self.take_up(&wk)).map_err(device)?;
                 let dgb = self.timed(Kind::Alloc, || self.take::<i128>(sites.max(1))).map_err(device)?;
                 let dpi = self.timed(Kind::Alloc, || self.take::<i128>((sites * a).max(1))).map_err(device)?;
-                let (mut omp, mut otp, mut bp, mut gp, mut wmp, mut dzp, mut dgp, mut dpp) = (own_m, own_t, bins, gt, wm_c.device_ptr(), dz.device_ptr(), dgb.device_ptr(), dpi.device_ptr());
-                self.launch("field_heard_second", Self::warps(sites as u64), THREADS, &mut [arg(words), arg(&mut omp), arg(&mut otp), arg(&mut bp), arg(&mut gp), arg(&mut wmp), arg(&mut dzp), arg(&mut dgp), arg(&mut dpp)])?;
-                Some((dgb, dpi))
+                let (mut omp, mut otp, mut bp, mut gp, mut wmp, mut wkp, mut dzp, mut dgp, mut dpp) = (own_m, own_t, bins, gt, wm_c.device_ptr(), wk_c.device_ptr(), dz.device_ptr(), dgb.device_ptr(), dpi.device_ptr());
+                self.launch("field_heard_second", Self::warps(sites as u64), THREADS, &mut [arg(words), arg(&mut omp), arg(&mut otp), arg(&mut bp), arg(&mut gp), arg(&mut wmp), arg(&mut wkp), arg(&mut dzp), arg(&mut dgp), arg(&mut dpp)])?;
+                Some((dgb, dpi, wm_c))
             }
             None => None,
         };
@@ -448,13 +449,30 @@ impl<'c> Resident<'c> {
         // [the lead, November 30] Under the second face: the gate's covector into the read, its own entries, and the shares' covector,
         // formed above (`field_heard_second`); nothing returns through an encoding.
         let second_dpi = match (heard, second) {
-            (Some((_, gate, _, _, _)), Some((dgb, dpi))) => {
+            (Some((bins, gate, _, _, _)), Some((dgb, dpi, wm_c))) => {
                 let (mut gp, mut dgp, mut drp) = (gate, dgb.device_ptr(), dr.device_ptr());
                 self.launch("field_heard_second_dr", Self::cells((sites * dw) as u64), THREADS, &mut [arg(words), arg(&mut gp), arg(&mut dgp), arg(&mut drp)])?;
                 let gc = self.timed(Kind::Alloc, || self.take::<i128>(dw + 1)).map_err(device)?;
                 let (mut dgp, mut rp, mut gcp) = (dgb.device_ptr(), fread.device_ptr(), gc.device_ptr());
                 self.launch("field_heard_back_gate", Self::cells((dw + 1) as u64), THREADS, &mut [arg(words), arg(&mut dgp), arg(&mut rp), arg(&mut gcp)])?;
-                let cov = self.timed(Kind::Copy, || self.card.fetch_range(&gc, 0, dw + 1)).map_err(device)?;
+                let mut cov = self.timed(Kind::Copy, || self.card.fetch_range(&gc, 0, dw + 1)).map_err(device)?;
+                // [the lead, November 30] The woven return (`field_heard_woven_back`): the joint's covector back through the strings'
+                // product into each string's row (for its own tick's reverse) and each grip (after the gate's entries).
+                let dpi = match woven {
+                    Some((rows, grips, strings)) => {
+                        let k = strings.len();
+                        let wdp = self.timed(Kind::Alloc, || self.take::<i128>((k * sites * a).max(1))).map_err(device)?;
+                        let wg = self.timed(Kind::Alloc, || self.take::<i128>((sites * k).max(1))).map_err(device)?;
+                        let (mut rp, mut kk, mut gp, mut bp, mut dp, mut wmp, mut wdpp, mut wgp) = (rows, k as u32, grips, bins, dpi.device_ptr(), wm_c.device_ptr(), wdp.device_ptr(), wg.device_ptr());
+                        self.launch("field_heard_woven_back", Self::warps(sites as u64), THREADS, &mut [arg(words), arg(&mut rp), arg(&mut kk), arg(&mut gp), arg(&mut bp), arg(&mut dp), arg(&mut wmp), arg(&mut wdpp), arg(&mut wgp)])?;
+                        let gk = self.timed(Kind::Alloc, || self.take::<i128>(k.max(1))).map_err(device)?;
+                        let (mut kk, mut wgp, mut gkp) = (k as u32, wg.device_ptr(), gk.device_ptr());
+                        self.launch("field_heard_woven_grips", Self::cells(k as u64), THREADS, &mut [arg(words), arg(&mut kk), arg(&mut wgp), arg(&mut gkp)])?;
+                        cov.extend(self.timed(Kind::Copy, || self.card.fetch_range(&gk, 0, k)).map_err(device)?);
+                        wdp
+                    }
+                    None => dpi,
+                };
                 let mut held = self.heard_cov.borrow_mut();
                 match held.as_mut() {
                     Some(sum) => {
@@ -521,7 +539,14 @@ impl<'c> Resident<'c> {
             set_clock(words, clocks.get(at).and_then(Option::as_ref), base_clock);
             let [dmp, gtp, gsp] = covectors(at);
             (words.gtau, words.gsig) = (gtp, gsp);
-            self.tick_back(field, words, tick, at, g, &back, dmp, sites, true, heard_dpi.as_ref().map_or(0, |b| b.device_ptr()))?;
+            // [the lead, November 30] The heard rows' covector for this tick: the block's own head's (one string), or each woven string's
+            // own row at its head where the tick is that string's.
+            let heard_rows: Vec<(usize, u64)> = match (heard_dpi.as_ref(), woven, field.heard.as_ref()) {
+                (Some(b), Some((_, _, strings)), _) => strings.iter().enumerate().filter(|&(_, &(tk, _))| tk == at).map(|(j, &(_, hk))| (hk, b.device_ptr() + (j * sites * a * std::mem::size_of::<i128>()) as u64)).collect(),
+                (Some(b), None, Some(hr)) if hr.tick == at => vec![(hr.head, b.device_ptr())],
+                _ => Vec::new(),
+            };
+            self.tick_back(field, words, tick, at, g, &back, dmp, sites, true, &heard_rows)?;
             if let (Some((tr, tb)), Some(cb)) = (tower.as_mut(), cback.as_ref()) {
                 if at == tr.split {
                     self.tower_back(field, words, tr, tb, &back, cb)?;

@@ -2273,8 +2273,31 @@ impl<'c> Resident<'c> {
         if shares_joined && field.declaration.loud {
             return Err(TowerError::Refused("the heard shares' second face under a loud face has no card realization"));
         }
-        // [the lead, November 30] The heard rows' bins, `[t][A]` (`field_heard_bins`), where the field holds heard rows.
-        let heard_bins = if field.heard.is_some() { Some(self.timed(Kind::Alloc, || self.take_zeroed::<u64>((sites * a).max(1))).map_err(device)?) } else { None };
+        // [the lead, November 30] The woven strings' card half (`field_heard_woven`, `field_heard_woven_back`) read DIFFERS against the host on
+        // D_XWnb's three sections (p263: 85,111 sites, each face off by a share of a grain), so a woven state is refused here until its
+        // parity reads EQUAL; the host half stands and is tested.
+        if field.heard.as_ref().is_some_and(|hr| !hr.weave.is_empty()) {
+            return Err(TowerError::Refused("the woven strings' card half, whose parity against the host does not yet read EQUAL"));
+        }
+        // [the lead, November 30] The heard rows' bins, `[t][A]` (`field_heard_bins`), where the field holds heard rows and the batch is a
+        // passage read by two streams (`Resident::strand_heard`): the host reads the heard rows in the strand's pass alone
+        // (`Constitution::strand_pass`), so a region of the law's batch (a prose region's open places at their domain's weight) meets none.
+        let strand_batch = {
+            let h = self.strand_heard.borrow();
+            !h.is_empty() && h.len() == regions.len()
+        };
+        let heard_bins = if field.heard.is_some() && strand_batch { Some(self.timed(Kind::Alloc, || self.take_zeroed::<u64>((sites * a).max(1))).map_err(device)?) } else { None };
+        // [the lead, November 30] The woven strings (`HeardRows::weave`): each string's row `[k][t][A]` at its own tick and head (the block's
+        // own first), and the strings' grips, where the block weaves; the joint is formed into `heard_bins` once the ticks end.
+        let woven: Option<(Pooled<'c, u64>, CardBuffer<'c, i32>, Vec<(usize, usize)>)> = match (field.heard.as_ref().filter(|hr| !hr.weave.is_empty()), heard_bins.as_ref()) {
+            (Some(hr), Some(_)) => {
+                let strings = hr.strings();
+                let rows = self.timed(Kind::Alloc, || self.take_zeroed::<u64>((strings.len() * sites * a).max(1))).map_err(device)?;
+                let grips = self.card.upload(hr.grips(dw)).map_err(device)?;
+                Some((rows, grips, strings))
+            }
+            _ => None,
+        };
         let gate_acc = if reading && d.carry > 0 && self.carry_gates.borrow().is_some() { Some(self.timed(Kind::Alloc, || self.take_zeroed::<u64>(2 * d.carry + 1)).map_err(device)?) } else { None };
         for k in 0..d.ticks {
             set_clock(words, clocks[k].as_ref(), base_clock);
@@ -2290,10 +2313,18 @@ impl<'c> Resident<'c> {
             self.tick.set(None);
             // [definition; the lead, November 30] The heard rows' bins (`Constitution::heard`): each open place's share a symbol over the
             // heard head's row at the heard tick, while that tick's pair block stands.
-            if let (Some(hr), Some(bins)) = (field.heard.as_ref().filter(|hr| hr.tick == k), heard_bins.as_ref()) {
+            if let (Some(hr), Some(bins), None) = (field.heard.as_ref().filter(|hr| hr.tick == k), heard_bins.as_ref(), woven.as_ref()) {
                 let tick = &ticks[if kept { k } else { 0 }];
                 let (mut ep, mut hh, mut bp) = (tick.e.device_ptr(), hr.head as u32, bins.device_ptr());
                 self.launch("field_heard_bins", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut ep), arg(&mut hh), arg(&mut bp)])?;
+            }
+            // [the lead, November 30] Each woven string at its own tick, into its own row.
+            if let Some((rows, _, strings)) = woven.as_ref() {
+                for (j, &(_, hk)) in strings.iter().enumerate().filter(|&(_, &(tk, _))| tk == k) {
+                    let tick = &ticks[if kept { k } else { 0 }];
+                    let (mut ep, mut hh, mut bp) = (tick.e.device_ptr(), hk as u32, rows.device_ptr() + (j * sites * a * std::mem::size_of::<u64>()) as u64);
+                    self.launch("field_heard_bins", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut ep), arg(&mut hh), arg(&mut bp)])?;
+                }
             }
             if let Some(acc) = gate_acc.as_ref() {
                 let tick = &ticks[if kept { k } else { 0 }];
@@ -2491,6 +2522,11 @@ impl<'c> Resident<'c> {
         self.affine("field_affine_x32", words, words.read, lift_bias, words.rread, dw, dw, fread.device_ptr(), dw, lift.device_ptr(), dw, 0, true)?;
         // [definition; the lead, November 30] The heard rows in the lift (`Constitution::heard`): each open place's gate from its read, then
         // its bins' encodings gated into the lift before the tied face reads it. The gate stays for the reverse.
+        // [the lead, November 30] The woven joint into the row the second face reads (`field_heard_woven`).
+        if let (Some((rows, grips, strings)), Some(bins)) = (woven.as_ref(), heard_bins.as_ref()) {
+            let (mut rp, mut kk, mut gp, mut bp) = (rows.device_ptr(), strings.len() as u32, grips.device_ptr(), bins.device_ptr());
+            self.launch("field_heard_woven", Self::warps(t64), THREADS, &mut [arg(words), arg(&mut rp), arg(&mut kk), arg(&mut gp), arg(&mut bp)])?;
+        }
         let heard_gate = match (field.heard.as_ref(), heard_bins.as_ref()) {
             (Some(hr), Some(bins)) => {
                 let gate = self.card.upload(&hr.gate).map_err(device)?;
@@ -2646,7 +2682,7 @@ impl<'c> Resident<'c> {
                 (Some(bins), Some((gate, gt))) => Some((bins.device_ptr(), gate.device_ptr(), gt.device_ptr(), heard_own.as_ref().map_or(0, |(m, _)| m.device_ptr()), heard_own.as_ref().map_or(0, |(_, t)| t.device_ptr()))),
                 _ => None,
             };
-            self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard)?;
+            self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard, woven.as_ref().map(|(r, gp, st)| (r.device_ptr(), gp.device_ptr(), st.as_slice())))?;
             if let Some(cov) = self.row_cov.borrow_mut().take() {
                 let span = 2 * n;
                 let mut out = self.row_out.borrow_mut();

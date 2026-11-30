@@ -75,6 +75,34 @@ pub struct HeardRows {
     pub gate: Vec<i32>,
     /// How the head's row joins the place's face ([`HeardJoin`]).
     pub join: HeardJoin,
+    /// [definition; the lead, November 30, Brandon's lens of 18:33 UTC ("You do not play a song with one string")] **The strings woven
+    /// with the block's own** (tick, head) under [`HeardJoin::Shares`]: where it holds any, the second face reads the product of the strings'
+    /// pointings ([`woven_joint`]), each string's grip a weight laid after the gate (the block's own string first), and the weights' and
+    /// every string's covector couple through the product's one normalization. Empty: the block's one string as it stands.
+    pub weave: Vec<(usize, usize)>,
+}
+
+/// [definition; the lead, November 30] **The woven pointing at one open place**: each string `k`'s shares by symbol `s_k[u]` on `2^(−24)`,
+/// floored at the faces' grain (`2^(−16)`, a grain of every symbol, so a string that holds nothing of a symbol votes against it by sixteen
+/// bits and no more), its logarithm `ℓ_k[u] = log₂ max(s_k[u], 2^(−16))` on `2^(−16)` bits, and the joint logits `L[u] = Σ_k rel(w_k ℓ_k[u],
+/// 16)` with `w_k` the string's grip on `2^(−16)`; the joint is the face of `L` at temperature one under the field's exponential, its shares
+/// on `2^(−24)`. Returns the joint's shares (every symbol) and each string's logarithms (for the return). Why a product: a string pins an
+/// item only up to its own frame (a head's content, a tick's step), and the item is where the strings cross, their agreement; a sum of
+/// strings is a blend, and a blend decoded is a centroid (the record of November 30, 18:25 UTC).
+pub fn woven_joint(strings: &[Vec<i128>], weights: &[i32], exponential: &dyn Fn(&[i64]) -> (Vec<u128>, u128)) -> (Vec<i128>, Vec<Vec<i64>>) {
+    let alphabet = strings.first().map_or(0, Vec::len);
+    let floor = 1i128 << (crate::field::COVECTOR_BITS - crate::field::FACE_BITS);
+    let logs: Vec<Vec<i64>> = strings
+        .iter()
+        .map(|s| s.iter().map(|&v| crate::ruler::log2_grain(v.max(floor) as u128) - (i64::from(crate::field::COVECTOR_BITS) << crate::field::FACE_BITS)).collect())
+        .collect();
+    let joint: Vec<i64> = (0..alphabet)
+        .map(|u| logs.iter().zip(weights).map(|(l, &w)| crate::field::release(i128::from(w) * i128::from(l[u]), crate::field::FACE_BITS) as i64).sum())
+        .collect();
+    let (masses, total) = exponential(&joint);
+    let unit = 1u128 << crate::field::COVECTOR_BITS;
+    let shares = masses.iter().map(|&m| (((m * unit) + total / 2) / total.max(1)) as i128).collect();
+    (shares, logs)
 }
 
 /// [definition; the run-time thread, November 30] **How a heard row joins the place's face**: its sources' encodings added into the
@@ -93,6 +121,31 @@ impl HeardRows {
         width + 1
     }
 
+    /// The block's entries with its weave: the gate's, then one grip a string (the block's own first) where it weaves any.
+    pub fn len_woven(width: usize, weave: usize) -> usize {
+        Self::len(width) + if weave > 0 { weave + 1 } else { 0 }
+    }
+
+    /// Every string the block reads, its own first: (tick, head).
+    pub fn strings(&self) -> Vec<(usize, usize)> {
+        std::iter::once((self.tick, self.head)).chain(self.weave.iter().copied()).collect()
+    }
+
+    /// The strings' grips on `2^(−16)`, where the block weaves (after the gate's `a` and `b`).
+    pub fn grips(&self, width: usize) -> &[i32] {
+        if self.weave.is_empty() { &[] } else { &self.gate[Self::len(width)..] }
+    }
+
+    /// Founded on its own string: the gate at zero (the equal budget), the block's own grip at one and every woven string's at zero, so
+    /// the joint is the block's own string's pointing, floored and normalized.
+    pub fn founded_woven(tick: usize, head: usize, width: usize, weave: Vec<(usize, usize)>) -> Self {
+        let mut gate = vec![0; Self::len_woven(width, weave.len())];
+        if !weave.is_empty() {
+            gate[Self::len(width)] = 1 << crate::field::FACE_BITS;
+        }
+        Self { tick, head, gate, join: HeardJoin::Shares, weave }
+    }
+
     /// Founded at zero, the rows in the lift.
     pub fn founded(tick: usize, head: usize, width: usize) -> Self {
         Self::founded_joined(tick, head, width, HeardJoin::Rows)
@@ -100,7 +153,7 @@ impl HeardRows {
 
     /// Founded at zero under `join`: every face is hers bit for bit under either join.
     pub fn founded_joined(tick: usize, head: usize, width: usize, join: HeardJoin) -> Self {
-        Self { tick, head, gate: vec![0; Self::len(width)], join }
+        Self { tick, head, gate: vec![0; Self::len(width)], join, weave: Vec::new() }
     }
 
     /// The text: a line `heard TICK HEAD` (the rows in the lift) or `heard TICK HEAD shares` (the second face), and the gate's entries
@@ -110,6 +163,7 @@ impl HeardRows {
             HeardJoin::Rows => "",
             HeardJoin::Shares => " shares",
         };
-        format!("heard {} {}{join}\n{}\n", self.tick, self.head, self.gate.iter().map(i32::to_string).collect::<Vec<_>>().join(" "))
+        let weave: String = if self.weave.is_empty() { String::new() } else { format!(" weave {}", self.weave.iter().map(|(t, h)| format!("{t}:{h}")).collect::<Vec<_>>().join(" ")) };
+        format!("heard {} {}{join}{weave}\n{}\n", self.tick, self.head, self.gate.iter().map(i32::to_string).collect::<Vec<_>>().join(" "))
     }
 }

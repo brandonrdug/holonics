@@ -1,0 +1,5 @@
+The woven strings' card half (e5tn), parity host against card on 3 of the line's sections from D_XWnb_arm (D_XS800nb with found-heard 2 0 12 shares weave 3:0,1:0,3:1, the gate's bias planted at one half and the grips at 1, 3/4, 1/2, 1/4), run by the lead on p263 under the card's lock (19:45 to 19:48 UTC, 20 host threads).
+STORE_PARITY method=read_and_return_opening calls=3 unequal=3 card_ms=3422 host_ms=140910
+STORE_PARITY_DONE calls=3 unequal=3 unequal_sites=85111 unequal_entries=4148413 first=read_and_return_opening_call_1:_region_168_site_1_card_Some((657074608158389,_94445702668115048))_host_Some((657074552771494,_94445702668115053)) DIFFERS
+
+The woven state is refused on the card (resident.rs) until this reads EQUAL; the host half stands with its finite-difference test.

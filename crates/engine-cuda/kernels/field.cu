@@ -8648,7 +8648,7 @@ extern "C" __global__ void field_heard_meets(FieldWords w, const uint64_t *bins,
 // clamp(rel(g (1 − g) v, 32), −2^24, 2^24)`, `v = div_nearest(σ p(x) − s[x] 2^24, q)` (16:31 UTC; `g` the two receivers' gate, `heard_budget`), and each symbol's share's `dπ[u] =
 // bits(div_nearest(g (p(x) − [u = x] 2^24) 2^24, q))` on `2^(−40)`, `bits(v) = div_nearest(v 2^LN2_FACE_BITS, ln 2)`. A place not compared
 // (its weight `wm` zero), not open, or whose row holds no source returns nothing here. One warp a site.
-extern "C" __global__ void field_heard_second(FieldWords w, const uint64_t *own_m, const uwide *own_t, const uint64_t *bins, const int64_t *gt, const uint64_t *wm, int64_t *dz, wide *dg, wide *dpi) {
+extern "C" __global__ void field_heard_second(FieldWords w, const uint64_t *own_m, const uwide *own_t, const uint64_t *bins, const int64_t *gt, const uint64_t *wm, const uint64_t *wk, int64_t *dz, wide *dg, wide *dpi) {
     const uint32_t lane = threadIdx.x & 31;
     const uint64_t warps = (uint64_t)gridDim.x * (blockDim.x >> 5);
     const wide one = (wide)1 << FACE_BITS;
@@ -8695,12 +8695,141 @@ extern "C" __global__ void field_heard_second(FieldWords w, const uint64_t *own_
         // the budget's covector, the two receivers' shares' difference held to one: `clamp(rel(g (1 − g) v, 32), −2^24, 2^24)`
         const wide v = div_nearest(held * px - (sx << COVECTOR_BITS), q);
         const wide dgv = rel(g * (one - g) * v, 2 * FACE_BITS);
+        // [the lead, November 30] A place weighed `m/K` in the joint code (`Region::weight`) gives the gate and the shares its weight, as
+        // `field_face_weigh` gave her logits theirs before the scale above; at weight one (every strand's open place) nothing changes.
+        const bool weighed = wm[t] != wk[t];
         if (lane == 0) {
-            dg[t] = dgv > unit ? unit : (dgv < -unit ? -unit : dgv);
+            const wide clamped = dgv > unit ? unit : (dgv < -unit ? -unit : dgv);
+            dg[t] = weighed ? div_nearest(clamped * (wide)wm[t], (wide)wk[t]) : clamped;
         }
         for (uint32_t c = lane; c < w.A; c += 32) {
-            dp[c] = div_nearest(div_nearest((g * (px - (c == x ? unit : 0))) << COVECTOR_BITS, q) << LN2_FACE_BITS, ln2);
+            const wide d = div_nearest(div_nearest((g * (px - (c == x ? unit : 0))) << COVECTOR_BITS, q) << LN2_FACE_BITS, ln2);
+            dp[c] = weighed ? div_nearest(d * (wide)wm[t], (wide)wk[t]) : d;
         }
+    }
+}
+
+// [definition; the lead, November 30, Brandon's lens of 18:33 UTC] **A woven string's logarithm at one symbol** (the host's
+// `crate::field::heard::woven_joint`): `ℓ_k[u] = log2_grain(max(s_k[u], 2^(−16))) − 24·2^16`, the string's share on `2^(−24)` floored at
+// the faces' grain, on `2^(−16)` bits.
+__device__ __forceinline__ int64_t woven_log(uint64_t bin) {
+    const wide floor = (wide)1 << (COVECTOR_BITS - FACE_BITS);
+    const wide s = rel((wide)bin, SHARE_BITS - COVECTOR_BITS);
+    return loud_log2_grain(s > floor ? s : floor) - ((int64_t)COVECTOR_BITS << FACE_BITS);
+}
+
+// The joint's logit at symbol `u`: `L[u] = Σ_k rel(w_k ℓ_k[u], 16)`.
+__device__ __forceinline__ int64_t woven_logit(const FieldWords &w, const uint64_t *strings, uint32_t K, const int32_t *grips, uint64_t t, uint32_t u) {
+    int64_t L = 0;
+    for (uint32_t k = 0; k < K; k++) {
+        L += (int64_t)rel((wide)grips[k] * (wide)woven_log(strings[((uint64_t)k * w.T + t) * w.A + u]), FACE_BITS);
+    }
+    return L;
+}
+
+// [definition; the lead, November 30] **The woven joint at each open place** (the host's `woven_joint` in the strand's pass): the strings'
+// rows `strings[k][t][A]` (each `field_heard_bins`' at its own tick and head, the block's own first), the joint `π ∝ 2^(L)` under the
+// field's exponential at temperature one, its shares `(m 2^24 + T/2) / T` written as a row's bins on `2^(−63)`, the row the second face
+// reads. Zero where the block's own string met no source. One warp a site.
+extern "C" __global__ void field_heard_woven(FieldWords w, const uint64_t *strings, uint32_t K, const int32_t *grips, uint64_t *joint) {
+    const uint32_t lane = threadIdx.x & 31;
+    const uint64_t warps = (uint64_t)gridDim.x * (blockDim.x >> 5);
+    const uwide unit = (uwide)1 << COVECTOR_BITS;
+    for (uint64_t t = ((uint64_t)blockIdx.x * blockDim.x + threadIdx.x) >> 5; t < w.T; t += warps) {
+        uint64_t *jt = joint + t * w.A;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            jt[c] = 0;
+        }
+        if (!w.unresolved[t] || skipped_row(w, t)) {
+            continue;
+        }
+        bool any = false;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            any = any || strings[t * w.A + c] != 0;
+        }
+        if (!__any_sync(0xffffffffu, any)) {
+            continue;
+        }
+        int64_t peak = INT64_MIN;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            const int64_t L = woven_logit(w, strings, K, grips, t, c);
+            peak = L > peak ? L : peak;
+        }
+        peak = warp_max_signed(peak);
+        wide total = 0;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            total += (wide)below_one_face((wide)woven_logit(w, strings, K, grips, t, c) - (wide)peak, w.face, w.digits);
+        }
+        total = warp_sum(total);
+        const uwide tot = total > 1 ? (uwide)total : (uwide)1;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            const uwide m = below_one_face((wide)woven_logit(w, strings, K, grips, t, c) - (wide)peak, w.face, w.digits);
+            jt[c] = (uint64_t)(((m * unit + (uwide)total / 2) / tot) << (SHARE_BITS - COVECTOR_BITS));
+        }
+    }
+}
+
+// [definition; the lead, November 30] **The woven return at each open place** (the host's `Constitution::woven_return`): from the joint's
+// shares `π` (`joint`, the second face's row) and their covector `δπ` (`dpi`, `field_heard_second`'s, on the pair covector's grain),
+// `m = rel(Σ π δπ, 24)`, `δL[u] = rel(ln2 rel(π[u](δπ[u] − m), 24), LN2)`; each grip's `δw_k = Σ_u rel(δL[u] ℓ_k[u], 32)` (`wg[t][k]`) and
+// each string's shares' `δs_k[u] = bits(δL[u] w_k 2^8 / s_k[u])` above the floor, zero at it (`wdp[k][t][u]`). Where the second face formed
+// no covector (`field_heard_second`'s skips) both are zero. One warp a site.
+extern "C" __global__ void field_heard_woven_back(FieldWords w, const uint64_t *strings, uint32_t K, const int32_t *grips, const uint64_t *joint, const wide *dpi, const uint64_t *wm, wide *wdp, wide *wg) {
+    const uint32_t lane = threadIdx.x & 31;
+    const uint64_t warps = (uint64_t)gridDim.x * (blockDim.x >> 5);
+    const wide ln2 = ln2_of(w);
+    const wide floor = (wide)1 << (COVECTOR_BITS - FACE_BITS);
+    for (uint64_t t = ((uint64_t)blockIdx.x * blockDim.x + threadIdx.x) >> 5; t < w.T; t += warps) {
+        for (uint32_t k = 0; k < K; k++) {
+            for (uint32_t c = lane; c < w.A; c += 32) {
+                wdp[((uint64_t)k * w.T + t) * w.A + c] = 0;
+            }
+            if (lane == 0) {
+                wg[t * K + k] = 0;
+            }
+        }
+        const uint32_t x = w.classes[t];
+        if (!w.unresolved[t] || skipped_row(w, t) || wm[t] == 0 || x >= w.A) {
+            continue;
+        }
+        const uint64_t *jt = joint + t * w.A;
+        const wide *dp = dpi + t * w.A;
+        bool any = false;
+        wide mean = 0;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            any = any || jt[c] != 0;
+            mean += rel((wide)jt[c], SHARE_BITS - COVECTOR_BITS) * dp[c];
+        }
+        if (!__any_sync(0xffffffffu, any)) {
+            continue;
+        }
+        mean = rel(warp_sum(mean), COVECTOR_BITS);
+        for (uint32_t k = 0; k < K; k++) {
+            wide gk = 0;
+            for (uint32_t c = lane; c < w.A; c += 32) {
+                const wide pi = rel((wide)jt[c], SHARE_BITS - COVECTOR_BITS);
+                const wide dl = rel(ln2 * rel(pi * (dp[c] - mean), COVECTOR_BITS), LN2_FACE_BITS);
+                const uint64_t bin = strings[((uint64_t)k * w.T + t) * w.A + c];
+                gk += rel(dl * (wide)woven_log(bin), 2 * FACE_BITS);
+                const wide sk = rel((wide)bin, SHARE_BITS - COVECTOR_BITS);
+                wdp[((uint64_t)k * w.T + t) * w.A + c] = sk > floor ? div_nearest(div_nearest((dl * (wide)grips[k]) << (COVECTOR_BITS - FACE_BITS), sk) << LN2_FACE_BITS, ln2) : 0;
+            }
+            gk = warp_sum(gk);
+            if (lane == 0) {
+                wg[t * K + k] = gk;
+            }
+        }
+    }
+}
+
+// [definition; the lead, November 30] **The grips' covector**: `gc[k] = Σ_t wg[t][k]`, the sites summed in order. One thread a grip.
+extern "C" __global__ void field_heard_woven_grips(FieldWords w, uint32_t K, const wide *wg, wide *gc) {
+    for (uint32_t k = blockIdx.x * blockDim.x + threadIdx.x; k < K; k += gridDim.x * blockDim.x) {
+        wide sum = 0;
+        for (uint64_t t = 0; t < w.T; t++) {
+            sum += wg[t * K + k];
+        }
+        gc[k] = sum;
     }
 }
 

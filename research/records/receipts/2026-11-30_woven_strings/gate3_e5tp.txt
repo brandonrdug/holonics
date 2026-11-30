@@ -1,0 +1,22 @@
+STATE_PARTS parity=carry,fade,fade_rate,friction,friction_gate,level,mark,opening,pump,units
+STATE_PARTS line=carry,fade,fade_rate,friction,friction_gate,level,mark,opening,pump,units
+GATE_PARITY_FAMILIES covered
+# gate begun 19:48:49
+# parity: host threads 10
+# parity: exit 0 19:58:57
+# repro: exit 0 19:59:18
+# read: exit 0 20:01:06
+STORE_PARITY method=read_and_return_opening calls=3 unequal=0 card_ms=3401 host_ms=596814
+STORE_PARITY_DONE calls=3 unequal=0 unequal_sites=0 unequal_entries=0 first=- EQUAL
+GATE_PARITY_SECTIONS unread: no lap trained from the parity's state (the 24 sections below are the reproduction)
+GATE_REPRO sections=24 line_lines=24 equal=24 EQUAL
+GATE_SAVE aside (a run shorter than the line's first save)
+GATE_READ_AT places=2000 against=reference
+GATE_READ cavity.tsv EQUAL
+GATE_WRITER forms.written EQUAL
+MEASURE lap=parity rc=0 wall_s=607.8 peak_rss_kib=9621852
+MEASURE lap=read rc=0 wall_s=107.6 peak_rss_kib=464940
+MEASURE lap=repro rc=0 wall_s=20.9 peak_rss_kib=801512
+MEASURE lap=writer_host rc=0 wall_s=59.2 peak_rss_kib=360000
+MEASURE lap=writer_train rc=0 wall_s=2.9 peak_rss_kib=546088
+GATE_ENGINE EQUAL

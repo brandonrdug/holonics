@@ -788,7 +788,8 @@ impl Constitution {
         let mut dx = vec![0i64; sites * dw];
         // [the run-time thread and the lead, November 30] The heard rows' covector on their row's shares (`[h · sites + i]`, a figure a
         // source; empty at every other row), for the heard tick's reverse.
-        let mut heard_dp: Vec<Vec<i128>> = if self.heard.is_some() { vec![Vec::new(); d.heads * sites] } else { Vec::new() };
+        // [the lead, November 30] One table a tick, so the strings woven at other ticks return to their own ticks' rows.
+        let mut heard_dp: Vec<Vec<Vec<i128>>> = if self.heard.is_some() { vec![vec![Vec::new(); d.heads * sites]; d.ticks] } else { Vec::new() };
         {
             let reads: Vec<BlankRead> = (1..n).map(|t| self.face_of_heard(&pass.last[(n + t) * dw..(n + t + 1) * dw], &reaches, pass.heard_at(t, dw))).collect::<Result<_>>()?;
             let mut ys: Vec<Vec<i64>> = Vec::with_capacity(reads.len());
@@ -844,7 +845,7 @@ impl Constitution {
                     let row = &pass.ticks[hr.tick].rows[at_row];
                     let shares = Self::heard_shares(row, classes)?;
                     let dpi = self.heard_returned(&dy, v, &read.read, &shares, g, &mut dr)?;
-                    heard_dp[at_row] = row.iter().map(|src| shares.iter().zip(&dpi).find(|((u, _), _)| *u == classes[src.j as usize]).map_or(0, |(_, &d)| d)).collect();
+                    heard_dp[hr.tick][at_row] = row.iter().map(|src| shares.iter().zip(&dpi).find(|((u, _), _)| *u == classes[src.j as usize]).map_or(0, |(_, &d)| d)).collect();
                 }
                 // [the run-time thread, November 30] The second face's returns: the gate's covector into its slopes (with the place's read),
                 // its bias and the read (with the slopes), as the heard rows' gate takes its own; and the shares' covector, which waits
@@ -860,9 +861,25 @@ impl Constitution {
                     for (slot, &a) in dr.iter_mut().zip(&hr.gate[..dw]) {
                         *slot = fit64(i128::from(*slot) + release(b.gate * i128::from(a), MATERIAL_BITS))?;
                     }
-                    let at_row = hr.head * sites + n + t;
-                    let row = &pass.ticks[hr.tick].rows[at_row];
-                    heard_dp[at_row] = row.iter().map(|src| mix.shares.iter().zip(&b.shares).find(|((u, _), _)| *u == classes[src.j as usize]).map_or(0, |(_, &d)| d)).collect();
+                    if hr.weave.is_empty() {
+                        let at_row = hr.head * sites + n + t;
+                        let row = &pass.ticks[hr.tick].rows[at_row];
+                        heard_dp[hr.tick][at_row] = row.iter().map(|src| mix.shares.iter().zip(&b.shares).find(|((u, _), _)| *u == classes[src.j as usize]).map_or(0, |(_, &d)| d)).collect();
+                    } else {
+                        // [the lead, November 30] The woven return ([`Constitution::woven_return`]): the joint's covector back through the
+                        // strings' product into each string's shares and each grip.
+                        let strings = hr.strings();
+                        let here: Vec<Vec<i128>> = pass.strings.iter().map(|s| s.get(t).filter(|v| !v.is_empty()).cloned().unwrap_or_else(|| vec![0; d.alphabet])).collect();
+                        let (per, grips) = Self::woven_return(&here, hr.grips(dw), &mix.shares, &b.shares)?;
+                        for (k, dw_k) in grips.into_iter().enumerate() {
+                            g[at + dw + 1 + k] += dw_k;
+                        }
+                        for ((tk, hk), dps) in strings.iter().zip(per) {
+                            let at_row = hk * sites + n + t;
+                            let row = &pass.ticks[*tk].rows[at_row];
+                            heard_dp[*tk][at_row] = row.iter().map(|src| dps.get(classes[src.j as usize]).copied().unwrap_or(0)).collect();
+                        }
+                    }
                 }
                 let back = lane_adjoint(&read.read, &read.scale[..lanes], &dr)?;
                 dx[(n + t) * dw..(n + t + 1) * dw].copy_from_slice(&back);
@@ -897,7 +914,7 @@ impl Constitution {
             if let Some(out) = lambdas.as_deref_mut() {
                 out.push(dx.clone());
             }
-            let heard_rows = self.heard.as_ref().filter(|hr| hr.tick == k).map(|_| heard_dp.as_slice());
+            let heard_rows = heard_dp.get(k).filter(|rows| rows.iter().any(|r| !r.is_empty())).map(Vec::as_slice);
             self.tick_return(cell, &mut dx, g, &pass.paces[k], &definite, &mut r.dm, &mut r.gtau, &mut r.gsig, None, None, None, heard_rows)?;
             // The level, where the strand heard it before this tick ([`Constitution::scale_return_before`]).
             if let (Some(s), Some(sp)) = (self.scale.as_deref().filter(|s| s.split == k), pass.tower.as_ref()) {
@@ -1042,6 +1059,37 @@ impl Constitution {
             dpi.push(sum);
         }
         Ok(dpi)
+    }
+
+    /// [definition; the lead, November 30] **The woven joint's return at one open place** ([`crate::field::heard::woven_joint`]): from
+    /// the joint's shares `π` on `2^(−24)` and their covector `δπ` on `2^(−40)` ([`Constitution::heard_second`]'s), the logits' covector
+    /// `δL[u] = rel(ln 2 rel(π[u] (δπ[u] − m), 24), 30)`, `m = rel(Σ π δπ, 24)` (the face of base two's return, as a pair's); each grip's
+    /// `δw_k = Σ_u rel(δL[u] ℓ_k[u], 32)` on `2^(−24)`; and each string's shares' `δs_k[u] = bits(δL[u] w_k 2^8 / s_k[u])` on `2^(−40)` where
+    /// `s_k[u]` stands above its floor (zero at the floor, where the logarithm does not move), `bits(v) = v / ln 2`. A string's share covector
+    /// times its share is bounded by `w_k |δL|`, so a source's pair covector stays within its row's grain. Returns each string's covector by
+    /// symbol and each grip's.
+    pub(crate) fn woven_return(strings: &[Vec<i128>], grips: &[i32], joint: &[(usize, i128)], djoint: &[i128]) -> Result<(Vec<Vec<i128>>, Vec<i128>)> {
+        let alphabet = strings.first().map_or(0, Vec::len);
+        let floor = 1i128 << (COVECTOR_BITS - FACE_BITS);
+        let ln2 = ln2_face();
+        let bits = |x: i128| div_nearest(x << LN2_BITS, ln2);
+        let mut pi = vec![0i128; alphabet];
+        let mut dpi = vec![0i128; alphabet];
+        for (&(u, p), &dp) in joint.iter().zip(djoint) {
+            if u < alphabet {
+                (pi[u], dpi[u]) = (p, dp);
+            }
+        }
+        let mean = release(pi.iter().zip(&dpi).map(|(&p, &d)| p * d).sum::<i128>(), COVECTOR_BITS);
+        let dl: Vec<i128> = pi.iter().zip(&dpi).map(|(&p, &d)| release(ln2 * release(p * (d - mean), COVECTOR_BITS), LN2_BITS)).collect();
+        let logs: Vec<Vec<i64>> = strings.iter().map(|s| s.iter().map(|&v| crate::ruler::log2_grain(v.max(floor) as u128) - (i64::from(COVECTOR_BITS) << FACE_BITS)).collect()).collect();
+        let grips_cov: Vec<i128> = logs.iter().map(|l| dl.iter().zip(l).map(|(&d, &lk)| release(d * i128::from(lk), 2 * FACE_BITS)).sum()).collect();
+        let per: Vec<Vec<i128>> = strings
+            .iter()
+            .zip(grips)
+            .map(|(s, &w)| s.iter().zip(&dl).map(|(&sk, &d)| if sk > floor { bits(div_nearest(d * i128::from(w) << (COVECTOR_BITS - FACE_BITS), sk)) } else { 0 }).collect())
+            .collect();
+        Ok((per, grips_cov))
     }
 
     /// [definition; the run-time thread, November 30] **The second face's covector at one open place** ([`crate::field::heard`]'s second
