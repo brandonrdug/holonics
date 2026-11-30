@@ -2118,3 +2118,161 @@ read tells them from a copy's answer. That was not read here: a deposit over the
 Not read: the address under the shares' covector over a run (the head's share on the never-shown reference stands 0.05 to 0.08 under
 the control's at 400, one state each); which place kinds cost the planted split its line ends in the panels; the held passage; her
 fit's pace on a newly shown set, which sets how long the flux lasts.
+
+## 21. Lines that mix symbol sets carry both moves to the never-shown letters through her own face: the set had been placing the move; the second face on that world adds to the reversal and slows her own fit by her part of the joined share (added 17:39 UTC)
+
+Read with §20. The lead built the world §20.5 asked for (the terrain word `mixed` after `cross shown`) and trained it with the second
+face and without it. The split came open, as §20.5 held it would where the head beats her. The larger term is one my guess gave
+0.4: the mixed lines alone, with no second face, bring her own write to the letters no move was shown on.
+
+### 21.1 What ran
+
+The lead, p252, under the card's lock, 17:13 to 17:29 UTC, build e5ti. Half the copies and reversals are lines of two to seven items,
+each item one of 18 marks no move had used with probability one half and otherwise one of the 39 shown symbols; a line holds two sets
+or more; no lowercase letter; closes untouched. Two arms of 400 dwell sections from DS's section 800 without its bank, saves and the
+cross panels (none, one and three before) at 100, 200, 300 and 400: MXS from the second face founded at zero, MX0 from the same
+state with no block. DHE (second face, no mixed lines) and NBc (neither) are §20's arms from the same state. The lead's receipt is
+`mixed_lines_p252.txt`, with GUESS_S6.
+
+My reads are a host ruler on the eight saved states and the founding state (`heard/run_mx_read.sh`, 15 s a state on four cores):
+`heard:2:0` over §20's planted lines of one set (`heard/sets_rows.tsv`) and over 120 planted mixed lines of three to five items,
+marks, digits and capitals (`heard/marks_rows.tsv`), tabled by place and by the item's set (`heard/push_by_set.py`,
+`heard/mx_table.py`; whole in `heard/mixed_world_by_place.txt`). In a state with no block the ruler holds the split at one half, so
+its own columns there are her face and the head's shares.
+
+### 21.2 The panels
+
+Items written as the reference's, summed over the three cross panels (the lead's table, by save):
+
+| arm | held reversal, of 105 | held copy, of 108 | reversal on capitals, of 105 | shown copies, of 372 | closes on digits, of 93 | seen lines whole, of 168 |
+|---|---|---|---|---|---|---|
+| NBc 400 (neither) | 26 | 52 | 100 | 369 | 90 | 156 |
+| DHE 400 (second face) | 22 | 52 | 100 | 364 | 79 | 137 |
+| MX0 100, 200, 300, 400 (mixed lines) | 53, 57, 51, 55 | 75, 77, 75, 68 | 101, 104, 101, 104 | 363, 363, 369, 371 | 65, 74, 91, 90 | 127, 138, 157, 160 |
+| MXS 100, 200, 300, 400 (both) | 61, 63, 67, 71 | 65, 71, 72, 75 | 98, 100, 101, 101 | 363, 357, 363, 365 | 48, 61, 72, 84 | 94, 124, 131, 142 |
+
+The mixed lines alone double the held reversal and add a third to the held copy inside the first 100 sections, and cost the shown
+moves, the closes and the seen lines nothing by 300. The second face on that world adds 16 items to the reversal at 400 and is still
+rising; on the copy it stands inside the scatter of MX0's four saves. The closes on the lowercase letters stay at 0 to 2 of 96 in
+every arm.
+
+Items flatter the lines. Of the eight held lines a kind with no record before, written whole as the reference at 400 sections: the
+reversal none without the mixed lines, one with them and one with both; the copy one, two and one. With the mixed lines she has a
+held reversal's order and most of its letters, and a symbol that is not the item's lands in nearly every line; under the second face
+a line more often runs past its end (the seen lines whole, 142 against 160). The level is a line in eight, read on one panel.
+
+### 21.3 By place: her own face, the head's shares and the split
+
+At the answer items of the letters no move was shown on (her own face's mean share on the reference, the head's, the split, the joined
+share from those means):
+
+| state | reversal: hers | head | split | joined | copy: hers | head | split | joined |
+|---|---|---|---|---|---|---|---|---|
+| founding | 0.203 | 0.761 | 0.500 | 0.482 | 0.516 | 0.918 | 0.500 | 0.717 |
+| MX0 100 | 0.453 | 0.856 | none | | 0.650 | 0.919 | none | |
+| MX0 200 | 0.473 | 0.858 | | | 0.646 | 0.920 | | |
+| MX0 300 | 0.479 | 0.873 | | | 0.620 | 0.897 | | |
+| MX0 400 | 0.521 | 0.893 | | | 0.653 | 0.917 | | |
+| MXS 100 | 0.356 | 0.825 | 0.330 | 0.511 | 0.527 | 0.895 | 0.293 | 0.635 |
+| MXS 200 | 0.395 | 0.850 | 0.351 | 0.555 | 0.535 | 0.889 | 0.219 | 0.613 |
+| MXS 300 | 0.417 | 0.876 | 0.531 | 0.661 | 0.551 | 0.891 | 0.273 | 0.644 |
+| MXS 400 | 0.381 | 0.874 | 0.680 | 0.716 | 0.537 | 0.898 | 0.370 | 0.671 |
+
+A panel's items run near these shares: 26 of 105 at 0.20, 55 at 0.52, 71 at 0.72. Three things move. Her own face rises under the mixed
+lines, most on the reversal (0.20 to 0.52 without the second face). The head's share on the reference rises too, alike in both arms
+(the reversal's 0.76 to 0.87 and 0.89): the address is the same heads' in both. And under the second face her own face stands lower
+than without it (0.38 against 0.52; 0.54 against 0.65), the joined face higher on the reversal (0.72 against 0.52) and level on the
+copy (0.67 against 0.65).
+
+At a mixed line's answer items (planted lines; her own face by the item's set, with the head's and the split under the second face):
+
+| state | reversal: capital | digit | mark | head | split | copy: capital | digit | mark | head | split |
+|---|---|---|---|---|---|---|---|---|---|---|
+| founding | 0.706 | 0.671 | 0.351 | 0.90 to 0.92 | 0.500 | 0.856 | 0.910 | 0.503 | 0.91 to 0.98 | 0.500 |
+| MX0 100 | 0.933 | 0.949 | 0.905 | 0.98 to 1.00 | none | 0.984 | 0.982 | 0.949 | 0.99 | none |
+| MX0 200 | 0.964 | 0.974 | 0.937 | | | 0.990 | 0.990 | 0.969 | | |
+| MX0 400 | 0.966 | 0.990 | 0.975 | 0.97 to 1.00 | | 0.994 | 0.993 | 0.985 | 0.99 | |
+| MXS 100 | 0.854 | 0.903 | 0.772 | 0.96 to 0.99 | 0.33 to 0.38 | 0.954 | 0.939 | 0.853 | 0.98 | 0.29 to 0.31 |
+| MXS 200 | 0.900 | 0.925 | 0.863 | 0.97 to 0.99 | 0.36 to 0.44 | 0.978 | 0.959 | 0.924 | 0.98 to 0.99 | 0.24 to 0.26 |
+| MXS 300 | 0.899 | 0.937 | 0.884 | 0.97 to 0.99 | 0.55 to 0.63 | 0.973 | 0.974 | 0.938 | 0.99 | 0.31 to 0.32 |
+| MXS 400 | 0.877 | 0.940 | 0.878 | 0.98 to 1.00 | 0.73 to 0.78 | 0.985 | 0.964 | 0.952 | 0.99 to 1.00 | 0.41 to 0.43 |
+
+Elsewhere under the second face the split shuts as §20.3's law says: a line's end 0.16 to 0.20 at 100 sections, 0.04 to 0.07 at 200
+and 0.011 to 0.021 at 400; the prompt's items 0.28 to 0.31 at 100, 0.09 to 0.15 at 200 and 0.04 to 0.07 at 400. At the shown sets' own answers it
+follows the mixed lines' (the reversal's 0.67 to 0.73 at 400, the copy's 0.38 to 0.41): the slopes read the place and the move, never
+the item's set.
+
+### 21.4 The two terms
+
+**The set was placing the move.** Before any mixed line trained, her face on a mixed reversal's capitals and digits (symbols her
+reversal writes at 0.95 to 0.97 on a line of one set) stood at 0.71 and 0.67, and on a mixed copy's at 0.86 and 0.91 against 0.98 to
+0.99. Every line she had been shown was of one set, so a line's set was constant along it and could carry part of the move's
+address and write (§16 read it from the other side: each move's address was clean on its own sets alone). A line that mixes sets
+has no set, and what is left to place an item is its place. Trained on such lines she holds them at 0.91 to 0.95 by section 100, and
+the same face then writes a reversal's item on a letter no move ever used at 0.45 where it had 0.20. The gain is whole by the first
+save; the lines that never show a lowercase letter are what carry to it. Weight 0.75 for the statement on the objects: what is
+constant along a record becomes part of the move's address, and a move carries across the factors that vary inside single records.
+§17's showing of a move on a second set, one set a line, did not do this (her write on the third set stood at 0.17 where the
+pointing held); mixing inside the line does.
+
+Not parted by these arms: the mixing against the eighteen new symbols (57 shown symbols for 39). The lead's arm MXU (mixed lines of
+the 39 shown symbols alone) parts them; my weight 0.65 that the mixing alone brings the held reversal to 45 or more of 105.
+
+**Under the join her own deposit is scaled by her part of the joined share.** `heard_second` gives her logits her own covector times
+`ρ`, her face's share of the joined mass at the written symbol (Lean `second_face_her_share`), and `ρ` falls as the split opens
+wherever the head holds anything of that symbol (`second_face_her_share_falls`, added with this section). From the place kinds'
+means, `ρ` at a mixed reversal's answers is 0.53 to 0.65 at 100 and 200 sections, 0.35 to 0.43 at 300 and 0.20 to 0.26 at 400; at a
+mixed copy's it stays at 0.57 to 0.75. So under the second face she fits the mixed reversal to 0.86 to 0.94 and stays there from
+section 200, where without it she reaches 0.97 to 0.99; the places where the head beats her therefore keep opening the split, and
+the opening holds itself. That is the term GUESS_LK11 left out: I had the split's covector at every place and never read her own
+under the join, and held that she would fit the marks and the opening would run out.
+
+It also corrects §18.4's reading. Two faces under one budget do not leave her lift the remainder, as shares added into the scores
+do; they leave it her part `ρ` of the comparison, and where the head carries the written symbol that part is small. The cost shows at
+the letters no move used: her own face 0.38 on the reversal under the second face where the mixed lines alone give 0.52.
+
+### 21.5 The guesses
+
+GUESS_LK11 (fixed 17:14 UTC, before any state of these arms was read) missed five of its six parts; `GUESS_lock_shown.txt` scores each
+with its term. (e), that the mixed lines alone would stand within 10 items of NBc, missed by 29 and 16, by the term the guess had
+named for that miss. (b) and (d), that the opening is a flux that runs out as she fits the marks, missed by the term of §21.4. (f),
+the shown kinds kept, held. The lead's GUESS_S6 held three of five and missed on the same two readings.
+
+GUESS_LK12 is fixed for the same arms carried to 800 sections (the lead's p253), and GUESS_LK13 for the lead's arms on the line's own
+mix with the passage on (p255: 400 sections from XB's section-1,000 state). The second stands on a count: the mix compares about 78
+copy and reversal lines a section where the dwell compares 736, and its state reverses digits and brackets alone, so 400 of its
+sections are about 42 of the dwell's on a state that has not yet taken the reversal on a second set.
+
+### 21.6 What stands
+
+1. Mixed lines carry both moves to the never-shown letters through her own face (the reversal 26 to 55 of 105, the copy 52 to about 70
+   of 108), inside 100 dwell sections and at no cost to what she was shown. The lead agrees that `mixed` goes into the line, and
+   reads its cost on the passage first (p255).
+2. The second face on that world opens where §20 said it would and adds 16 items to the reversal at 400 sections; it pays with her
+   own face, which learns at her part of the joined share (0.2 at the mixed reversal's answers by 400).
+3. The head's share on the never-shown reference (0.87 to 0.92) is still well above her own face (0.52 and 0.65): the address holds
+   and the write on a symbol no move used is what remains, as §16 and §17 read it.
+
+Not read here: the held passage under either arm (the dwell compares none; p255 reads it); the two arms past 400 sections; the mixing
+parted from the new symbols; her fit's pace when the passage holds the lowercase rows to their use in text.
+
+### 21.7 Where this stands for whoever reads next (added 17:43 UTC)
+
+The run-time thread stops its host reads here (the session's budget); nothing below is read yet.
+
+- **The question.** Does the carry of §21.2 stand once the passage is compared again, and does it need the mixed lines to keep
+  standing? No held letter is ever compared, so nothing restores her write on one; it rides on the shown sets' fit.
+- **The run that reads it** (the lead, p256, about 17:50 to 18:12 UTC, build e5tj): 400 sections from MX0's section-400 state with the
+  passage and `sentences` turned back on, arm PMX (`cross shown mixed`) beside control PCS (`cross shown`), cross and terrain panels
+  at 200 and 400, `read-cavity` at 2,000 places on each MEAN.400. States under the lead's worktree at
+  `.local/run/probe/X/{PMX,PCS}/STATE.{200,400}`. The lead's guess is GUESS_S10 (`GUESS_mixed_passage.txt`).
+- **My guess, fixed before it started** (GUESS_LK14 in `GUESS_lock_shown.txt`): the held reversal in PMX under 45 of 105 and above 20
+  (0.6); the held copy under 60 of 108 (0.55); PMX less PCS under 10 on both (0.6); the shown kinds kept (0.65); the passage's code
+  within 0.006 nats a place between the arms (0.6); each arm's held reversal at 400 not above its own at 200 (0.55).
+- **Also unread:** GUESS_LK12 on the two arms carried to 800 sections (`.local/run/probe/X/{MXS8,MX08}/STATE.{100..400}`, the
+  lead's p253 and GUESS_S7); the lead's arm MXU (`mixed unmarked`: mixed lines of the 39 shown symbols alone, 100 sections,
+  `.local/run/probe/X/MXU/STATE.100`, GUESS_S8), which parts the mixing from the eighteen new symbols; GUESS_LK13 stands unread
+  because its run was withdrawn.
+- **The read, for each state:** `heard/unmix.sh STATE OUT` where the terrain line holds `mixed`, then `heard/run_mx_read.sh OUT TAG`
+  and `heard/mx_table.py`; the panels by `cross_groups.py`, and a panel's `forms.written` read line by line beside the counts.
+- **What to read first in any of them:** the held lines as she wrote them, whole lines before items.

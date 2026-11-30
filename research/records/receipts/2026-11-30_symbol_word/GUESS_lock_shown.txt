@@ -245,3 +245,102 @@ on a mark stands under her face from the first sections; (b), (d) she stays unfi
 split keeps opening (the reversal at 400 above 58); (c) the writer's places against the planted lines' share, as in LK10 (a);
 (e) the mixed lines teach her own address to read place where a set no longer places a line.
 Not in this guess: the held passage; the closes' cost under a trained split (read from the panels when they come).
+
+GUESS_LK11 scored 2026-11-30 17:32 UTC (MXS and MX0, the lead's p252; panels summed over b0, b1 and b3 by cross_groups.py, the split by
+place by heard/push_by_set.py on the saved states, tick 2 head 0). One line a part:
+(a) MISSED on its second clause. At 100 sections the split at the shown kinds' answer items stands at 0.29 to 0.35 (held), the
+    shown line ends at 0.16 to 0.20 (I wrote under 0.15; they stand at 0.04 to 0.07 by 200). The engine's deposit shuts a line's end
+    about half as fast as the play's.
+(b) MISSED. At the never-shown letters' items the split at 400 stands at 0.680 (reversal) and 0.370 (copy), above its values at
+    100 and 200 (0.330 and 0.351; 0.293 and 0.219). No flux ran out.
+(c) MISSED on the reversal: the larger of 100 and 200 is 63 of 105 (I wrote 38 to 58); the copy 71 of 108 held.
+(d) MISSED above: at 400 the reversal 71 of 105 and the copy 75 of 108 (I wrote 28 to 45 and 52 to 70).
+(e) MISSED. MX0 at 400: the reversal 55 of 105 (NBc 26), the copy 68 of 108 (NBc 52; 75, 77, 75 at 100 to 300). The mixed lines
+    alone bring her own write to the never-shown letters.
+(f) HELD. The reversal on the capitals 101 (MX0 104); shown copies 365 (MX0 371).
+The terms. (e) is the term the guess named for its miss: a line that mixes sets leaves no set to place the move, so her own
+address and write come to read place, and that carries. Before any mixed line trained, her own face on a mixed reversal's
+capitals and digits stood at 0.71 and 0.67 where a one-set line has 0.95 to 0.97: the set was placing the move, and the mixing
+alone unfitted it. (b), (d): I held that she would fit the marks and the opening would run out. Under the open split her deposit
+at those answers is scaled by her face's share of the joined mass at the written symbol (`heard_second`'s rho, Lean
+`second_face_her_share`): at 400 that share is 0.20 to 0.26 at a mixed reversal's answers, and she stands at 0.88 there where
+MX0 has her at 0.97 to 0.99. The open split slows the fit that would shut it, so the opening holds itself. I had read the
+split's covector and never her own under the join.
+
+GUESS_LK12, fixed 2026-11-30 17:32 UTC by the run-time thread (read from the clock), before any state or panel of the lead's
+continuations MXS8 and MX08 (sections 500 to 800 of MXS and MX0) is read.
+What it stands on: her deposit under the join runs at her share rho of the joined mass at the written symbol, and rho falls as
+the split opens where the head beats her (0.2 at the mixed reversal's answers at 400). So under the second face her own face
+keeps standing under the head on mixed lines and the split keeps opening until its own (1 - g) stalls it; without the second face
+she has fitted the mixed lines (0.97 to 0.99) and little moves her further. A panel's items run near the joined share at the
+never-shown items (26 of 105 at 0.20, 55 at 0.52, 71 at 0.72).
+(a) 0.6. MXS at 800: the split at the never-shown reversal's answer items 0.80 to 0.93, her own face there under 0.48, the panel
+    76 to 90 of 105.
+(b) 0.6. MX0 at 800: her own face at the never-shown reversal's items 0.48 to 0.60, the panel 50 to 62 of 105.
+(c) 0.6. The second face's lead on the reversal grows: MXS less MX0 at 800 is 20 items or more (16 at 400).
+(d) 0.55. The copy: MXS at 800 72 to 86 of 108, MX0 66 to 80; the split at the never-shown copy's items 0.45 to 0.65.
+(e) 0.6. Her own face at a mixed reversal's capitals and marks stands under 0.94 in MXS at 800 and at 0.97 or more in MX0.
+(f) 0.6. Line ends stay shut in MXS (the split under 0.03 at every kind's end) and the shown kinds are kept (shown copies within
+    12 of MX0's, the reversal on capitals within 8).
+A miss names its term: (a), (c) the head's lock on the never-shown reversal (0.87) is the joined face's ceiling and the panel
+stalls near 75; or the split's rise stalls on its own (1 - g) sooner; (b) her own write keeps rising on the mixed lines' residue;
+(e) her share rho grows again as her face rises under the join (the fit completes at a slower clock, not never).
+
+GUESS_LK13, fixed 2026-11-30 17:38 UTC by the run-time thread (read from the clock), before the lead's line arms start (p255: LMX, `drawn cross
+shown mixed`, beside LCS, `drawn cross shown`, each 400 sections from XB's section-1,000 state on the line's own mix: free rows, the
+bank as trained, sentences and the passage on; cross panels at none, one and three before, terrain panels, read-cavity at 2,000
+places on MEAN.400). The lead's is GUESS_S9.
+What it stands on, a term at a time.
+- The clock is the count of copy and reversal lines compared. XB's mix gives the terrain about 13,400 of a section's 52,000 sites
+  and 401 records, where the dwell gives it 41,490 sites and 2,086 records; by the worlds' kinds about 78 copy and reversal lines a
+  section stand against the dwell's 736, a ninth. So 400 sections of the mix compare what about 42 sections of the dwell do.
+- XB's state has the reversal on digits and brackets alone (its reversal on capitals writes 3 of 105 items, the held letters 3 of
+  105), and `shown` is new to both arms. In the dwell the reversal's pointing on a newly shown set stood at 0.72 after 400 sections
+  and 0.97 after 800. MX0's carry came on a state that already reversed capitals (100 of 105) and pointed by place; the mixing only
+  had to take the set out of the address. Here that state is 3,500 mix sections away, so neither arm reverses the held letters.
+- The copy is hers on the shown sets in XB (capitals 109 of 126) and the held letters stand at 9 of 108 (17 in either case): the
+  passage holds a lowercase letter's rows to their use in text every section, which the dwell never did. A mark is compared about
+  1,900 times in the arm, so she fits the marks' copies; what that carries to a held letter is the wider span of shown rows (57
+  symbols for 39), a modest term in the dwell too (her own face 0.52 to 0.65).
+- The passage: `mixed` leaves the world's budget as it was. What it adds is deposits on the 18 marks' rows, about 86 mark items a
+  section beside the passage's own marks (about a tenth of their count, with larger covectors while she is unfitted), and a higher
+  world tension on the entries both read.
+(a) 0.7. The held reversal: LMX less LCS under 12 items of 105 at 400, both under 20.
+(b) 0.55. The held copy: LMX less LCS between 2 and 14 items of 108 at 400.
+(c) 0.6. The held passage's code on MEAN.400: LMX within 0.006 nats a place of LCS; 0.6 that LMX is the higher of the two.
+(d) 0.65. The terrain panels: the mean over the four depths within 3 records of LCS's.
+(e) 0.6. The reversal on capitals at 400 stands under 50 of 105 in both arms (the newly shown set is not yet taken), and LMX's is
+    not more than 10 under LCS's.
+A miss names its term: (a) the mixed lines teach the reversal by place at once on a state that has it on digits alone, so the held
+letters come with the capitals (the lead's +20); (b) the passage's hold on the lowercase rows leaves the span's term nothing (under
+2), or the mixing frees the copy's address as it did the reversal's in the dwell (over 14); (c) the marks' rows cost the passage at
+its own marks more than a tenth's dose suggests; (e) the dwell's pace for a newly shown set does not scale with the lines compared.
+
+GUESS_LK13 is unread: the lead stopped p255 before it ran (2026-11-30 17:40 UTC), on the count this guess stood on (400 mix sections compare what
+about 42 dwell sections do, on a state that has not taken the reversal on a second set), and set GUESS_S9 aside with that reason.
+
+GUESS_LK14, fixed 2026-11-30 17:40 UTC by the run-time thread (read from the clock), before the lead's p256 starts: 400 sections from MX0's
+section-400 state with the passage and `sentences` turned back on (the terrain line's passage tension set to XB's; every other line
+MX0's), arm PMX `cross shown mixed` beside control PCS `cross shown`; cross and terrain panels at 200 and 400, read-cavity at 2,000
+places on MEAN.400. The lead's is GUESS_S10. MX0 at 400 writes the held reversal at 55 of 105 and the held copy at 68 of 108.
+What it stands on, a term at a time.
+- No held letter is ever compared, so nothing restores her write on one. It rides on the fit of the shown sets, and that fit is
+  defended only once it slips: on the shown and the mixed lines she stands at 0.97 to 0.99, so the world's covectors on the heads
+  both worlds read are small, while the passage returns with three sites for the worlds' one and, after 1,600 dwell sections
+  without it, large covectors.
+- The lowercase letters' rows are free rows and stood untouched through the dwell (no lowercase item, the three words' nine
+  letters aside). The passage deposits on them again at every place of text, under heads the dwell moved.
+- The head's share on the never-shown reference (0.87 to 0.92) is thinner than on the shown sets (0.97 to 1.00), so the same pull on
+  the heads costs the held letters first.
+- PMX's mixed lines keep the address free of the set at a ninth of the dwell's pace; PCS's one-set lines let the set place the move
+  again only as fast as that fit moves, which is slow against 400 sections.
+(a) 0.6. PMX's held reversal at 400 stands under 45 of 105 (MX0: 55), and above 20.
+(b) 0.55. PMX's held copy at 400 stands under 60 of 108 (MX0: 68).
+(c) 0.6. PMX less PCS is under 10 items on both held kinds at 400.
+(d) 0.65. The shown kinds are kept in both arms: the reversal on capitals 90 or more of 105, shown copies 350 or more of 372.
+(e) 0.6. The held passage's code on MEAN.400: PMX within 0.006 nats a place of PCS.
+(f) 0.55. The held kinds fall as the sections go: each arm's held reversal at 400 is not above its own at 200.
+A miss names its term: (a), (b) the passage's pull on the heads is small where the worlds' places are told apart by their words
+(the place reads stand beside the text's, as XB kept its own moves), so the carry stands; (c) the set comes back into the address
+within 400 sections once no line mixes; (d) the return of the passage costs the moves themselves; (f) a shock in the first
+sections and a recovery after.
