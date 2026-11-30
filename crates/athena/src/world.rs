@@ -238,7 +238,7 @@ pub fn cross_record_shown(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
 /// under a move, on a line whose set she cannot place, is where the head beats her, a quarter of the mixed moves' items.
 pub fn cross_record_mixed(kind: usize, key: u64, shown: bool) -> (Vec<u8>, Vec<u8>) {
     let name = KINDS[kind % KINDS.len()];
-    let mut z = mix(key ^ (kind as u64).wrapping_mul(0xA24B_AED4_963E_E407) ^ CROSS_KEY ^ 0x6d69_7865_64);
+    let mut z = mix(key ^ (kind as u64).wrapping_mul(0xA24B_AED4_963E_E407) ^ CROSS_KEY ^ 0x6d_6978_6564);
     if matches!(name, "copy" | "reverse") && mix(z) % 2 == 0 {
         let wide: Vec<u8> = [SYMBOLS[0], SYMBOLS[2], SYMBOLS[3]].concat();
         loop {
