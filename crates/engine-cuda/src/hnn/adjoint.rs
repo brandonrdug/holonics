@@ -431,7 +431,16 @@ impl<'c> Resident<'c> {
                 let (mut dgp, mut rp, mut gcp) = (dgb.device_ptr(), fread.device_ptr(), gc.device_ptr());
                 self.launch("field_heard_back_gate", Self::cells((dw + 1) as u64), THREADS, &mut [arg(words), arg(&mut dgp), arg(&mut rp), arg(&mut gcp)])?;
                 let cov = self.timed(Kind::Copy, || self.card.fetch_range(&gc, 0, dw + 1)).map_err(device)?;
-                *self.heard_cov.borrow_mut() = Some(cov);
+                // every reverse of the run adds its own (a run that returns more than once sums them, as the card's covector does)
+                let mut held = self.heard_cov.borrow_mut();
+                match held.as_mut() {
+                    Some(sum) => {
+                        for (s, v) in sum.iter_mut().zip(cov) {
+                            *s += v;
+                        }
+                    }
+                    None => *held = Some(cov),
+                }
                 let (mut gp, mut enc, mut bp, mut dvp) = (g.device_ptr(), words.enc, bins, dv.device_ptr());
                 self.launch("field_heard_back_e", Self::cells((a * dw) as u64), THREADS, &mut [arg(words), arg(&mut gp), arg(&mut enc), arg(&mut bp), arg(&mut dvp)])?;
                 let dpi = self.timed(Kind::Alloc, || self.take::<i128>((sites * a).max(1))).map_err(device)?;
