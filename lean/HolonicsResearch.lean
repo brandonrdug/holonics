@@ -1501,3 +1501,4 @@ import HolonicsResearch.HNN.OwnCycleCells
 import HolonicsResearch.Foundation.DivisionCut
 import HolonicsResearch.HNN.CarryRenewal
 import HolonicsResearch.HNN.DepositMove
+import HolonicsResearch.HNN.AskerWeight

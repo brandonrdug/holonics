@@ -1,0 +1,79 @@
+python3 split_join.py ROWS AB200 AB600 AB9_400 ABc_800     (codes in bits; "a place" and "summed" are the joined code less her own)
+
+AB200  (the arm with the bank, 200 sections from the line's state)
+kind of place                                              places      her   a place   summed     rms  scatter
+all reached places                                          54900   2.3997   0.01463    803.4  0.1088  0.00410
+equals sign                                                  1600   9.9020   0.05768     92.3  0.1101  0.00420
+subject, after its head                                     21061   2.1487   0.01382    291.1  0.0983  0.00335
+subject, before its head closes                             23565   2.7567   0.02166    510.3  0.1247  0.00539
+verb's epochs                                                8674   0.6554  -0.01041    -90.3  0.0839  0.00244
+the answer's first symbol                                     400   1.4718  -0.03925    -15.7  0.1429  0.00708
+subject, an epoch's between place                           23756   1.8650   0.00555    131.9  0.0989  0.00339
+subject, an epoch's first place                             10544   4.5929   0.03776    398.1  0.1499  0.00779
+subject, an epoch's last place                              10326   1.6930   0.02628    271.4  0.0985  0.00336
+subject, after its head, an epoch's between place           11011   1.5659   0.00336     37.0  0.0779  0.00210
+subject, after its head, an epoch's first place              5106   4.0986   0.01515     77.3  0.1230  0.00525
+subject, after its head, an epoch's last place               4944   1.4326   0.03576    176.8  0.1095  0.00415
+subject, before its head closes, an epoch's between place   12745   2.1233   0.00745     94.9  0.1140  0.00451
+subject, before its head closes, an epoch's first place      5438   5.0570   0.05899    320.8  0.1713  0.01017
+subject, before its head closes, an epoch's last place       5382   1.9322   0.01757     94.6  0.0872  0.00263
+
+AB600  (the same arm, 400 sections on)
+kind of place                                              places      her   a place   summed     rms  scatter
+all reached places                                          54900   2.5917   0.01043    572.7  0.0840  0.00244
+equals sign                                                  1600   9.7396   0.06621    105.9  0.1076  0.00401
+subject, after its head                                     21061   2.2819   0.00968    203.8  0.0777  0.00209
+subject, before its head closes                             23565   3.1940   0.01281    301.8  0.0945  0.00310
+verb's epochs                                                8674   0.3892  -0.00447    -38.8  0.0597  0.00124
+the answer's first symbol                                     400   1.0964  -0.03394    -13.6  0.1376  0.00656
+subject, an epoch's between place                           23472   2.0830   0.00325     76.4  0.0736  0.00188
+subject, an epoch's first place                             10645   5.1116   0.02787    296.7  0.1208  0.00506
+subject, an epoch's last place                              10509   1.9051   0.01261    132.5  0.0725  0.00182
+subject, after its head, an epoch's between place           10952   1.7120   0.00177     19.4  0.0622  0.00134
+subject, after its head, an epoch's first place              5095   4.2542   0.01099     56.0  0.1048  0.00381
+subject, after its head, an epoch's last place               5014   1.5224   0.02560    128.4  0.0758  0.00199
+subject, before its head closes, an epoch's between place   12520   2.4075   0.00455     57.0  0.0822  0.00234
+subject, before its head closes, an epoch's first place      5550   5.8988   0.04336    240.6  0.1338  0.00620
+subject, before its head closes, an epoch's last place       5495   2.2542   0.00076      4.2  0.0694  0.00167
+
+AB9_400  (from the arm's state at 400 sections, 400 more with the gate's blocks at the rate 2^(-9))
+kind of place                                              places      her   a place   summed     rms  scatter
+all reached places                                          54900   2.5930   0.01036    568.6  0.1134  0.00446
+equals sign                                                  1600   9.8550   0.07721    123.5  0.2060  0.01471
+subject, after its head                                     21061   2.2666   0.01012    213.2  0.1057  0.00387
+subject, before its head closes                             23565   3.2188   0.01378    324.6  0.1077  0.00402
+verb's epochs                                                8674   0.3456  -0.01070    -92.8  0.1223  0.00518
+the answer's first symbol                                     400   1.4057  -0.10951    -43.8  0.3665  0.04655
+subject, an epoch's between place                           23324   2.1400   0.00992    231.4  0.0939  0.00305
+subject, an epoch's first place                             10715   5.0896   0.02047    219.3  0.1480  0.00759
+subject, an epoch's last place                              10587   1.8080   0.00822     87.1  0.0805  0.00225
+subject, after its head, an epoch's between place           10690   1.7899   0.00608     65.0  0.0915  0.00290
+subject, after its head, an epoch's first place              5235   4.1386   0.00817     42.8  0.1464  0.00742
+subject, after its head, an epoch's last place               5136   1.3509   0.02053    105.5  0.0811  0.00228
+subject, before its head closes, an epoch's between place   12634   2.4362   0.01317    166.4  0.0959  0.00318
+subject, before its head closes, an epoch's first place      5480   5.9980   0.03222    176.6  0.1495  0.00775
+subject, before its head closes, an epoch's last place       5451   2.2387  -0.00337    -18.4  0.0800  0.00222
+
+ABc_800  (its control: the same 400 sections with the gate's blocks at the line's rate 2^(-12))
+kind of place                                              places      her   a place   summed     rms  scatter
+all reached places                                          54900   2.6363   0.00819    449.8  0.0792  0.00217
+equals sign                                                  1600  10.0211   0.04710     75.4  0.1084  0.00407
+subject, after its head                                     21061   2.3340   0.00865    182.1  0.0771  0.00206
+subject, before its head closes                             23565   3.2492   0.00963    226.9  0.0847  0.00248
+verb's epochs                                                8674   0.3429  -0.00399    -34.6  0.0603  0.00126
+the answer's first symbol                                     400   1.3964  -0.04228    -16.9  0.1814  0.01140
+subject, an epoch's between place                           23272   2.1732   0.00742    172.7  0.0724  0.00182
+subject, an epoch's first place                             10740   5.1578   0.01785    191.8  0.1087  0.00410
+subject, an epoch's last place                              10614   1.8611   0.00420     44.6  0.0652  0.00148
+subject, after its head, an epoch's between place           10663   1.8414   0.00521     55.6  0.0662  0.00152
+subject, after its head, an epoch's first place              5248   4.2325   0.00772     40.5  0.1023  0.00363
+subject, after its head, an epoch's last place               5150   1.4191   0.01670     86.0  0.0674  0.00157
+subject, before its head closes, an epoch's between place   12609   2.4538   0.00929    117.1  0.0772  0.00207
+subject, before its head closes, an epoch's first place      5492   6.0420   0.02754    151.2  0.1145  0.00454
+subject, before its head closes, an epoch's last place       5464   2.2777  -0.00758    -41.4  0.0632  0.00138
+
+Prose: 100 held rows of the store's text (the places inside closed epochs; every place of such text is compared in training)
+AB200   all 44,024 places  her 1.8588  a place +0.00077  summed  +33.7  rms 0.0556  scatter 0.00107
+        an epoch's first place  11,385  her 3.0662  +0.00104 ;  between  22,404  her 1.4811  +0.00133 ;  last  10,235  her 1.3424  -0.00078
+AB600   all 44,021 places  her 1.8427  a place +0.00049  summed  +21.6  rms 0.0505  scatter 0.00088
+        an epoch's first place  11,120  her 3.0844  +0.00013 ;  between  22,894  her 1.4663  +0.00068 ;  last  10,007  her 1.3240  +0.00044
