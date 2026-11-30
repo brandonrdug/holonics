@@ -664,6 +664,17 @@ impl<T: Copy> DeviceBuffer<T> {
         self.ptr
     }
 
+    /// `len` elements at the device address `ptr` inside another allocation (a range of the card's block, `hnn::resident`). The span
+    /// owns nothing, so it is returned where no drop runs: a drop would hand the driver an address it never gave.
+    ///
+    /// # Safety
+    ///
+    /// `ptr` and the `len` elements after it lie inside a live allocation, at an address whole in `T`'s alignment; the caller keeps
+    /// that allocation alive while the span is read, and never takes the span out of its `ManuallyDrop`.
+    pub(crate) unsafe fn span(ptr: ffi::CUdeviceptr, len: usize) -> core::mem::ManuallyDrop<DeviceBuffer<T>> {
+        core::mem::ManuallyDrop::new(DeviceBuffer { ptr, len, _marker: PhantomData })
+    }
+
     /// Write one exact subspan while leaving the rest of the reservation untouched.
     pub fn copy_range_from_slice(&self, offset: usize, src: &[T]) -> Result<()> {
         let end = offset.checked_add(src.len()).ok_or_else(|| {
