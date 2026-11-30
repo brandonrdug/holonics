@@ -251,6 +251,9 @@ pub(crate) struct StrandForward {
     /// where the level holds one: each place's joined face, its covector and share, and the bank's blocks' covector. Formed once the open
     /// places' faces stand.
     pub(crate) bank: Option<crate::field::unit_bank::StrandBank>,
+    /// [definition; the run-time thread and the lead, November 30] The heard rows at each open place (`[n][D]` on `2^(−16)`,
+    /// [`Constitution::heard_rows`]) where the field holds a gate for them ([`Constitution::heard`]); empty elsewhere.
+    pub(crate) heard: Vec<i64>,
 }
 
 /// [definition; agent-inferred, November 1] **A head's resonance classes over a region** (the
@@ -1541,6 +1544,10 @@ impl Constitution {
         if d.triads > 0 || d.junction || d.depth > 0 || d.closed > 0 {
             return refuse("a passage read at its boundary on a field with triads, a junction, depth rings or a closed face");
         }
+        // (the heard rows are the joined tick's: this oracle keeps no row of an open place)
+        if self.heard.is_some() {
+            return refuse("the second tick's oracle on a field whose open places hear their sources' rows in the lift (the joined tick reads them)");
+        }
         let sites = classes.len();
         let known = vec![false; sites];
         let region = Region { classes, unresolved: &known, faces: &[], locked: &[], echo: &[], domain: None, port: None, before: false, strand: false, past: false, second: false, targets: None, stretches: None };
@@ -2147,6 +2154,10 @@ impl Constitution {
                 cell.before = x.clone();
             }
             self.tick(&mut x, &definite, &definite, &tick_paces, &moment, &reaches, None, &mut cell, Sided::Strand { known: n, past, stretches })?;
+            // [the run-time thread and the lead, November 30] The heard rows, at the tick and head the field holds them from.
+            if let Some(hr) = self.heard.as_ref().filter(|hr| hr.tick == k) {
+                out.heard = self.heard_rows(&cell, classes, hr.head)?;
+            }
             // [measurement] A ruler's rounding of every state after the tick, where set ([`Constitution::ruler_state_grain`]).
             if let Some(g) = self.ruler_state_grain.filter(|&g| g < STATE_BITS) {
                 let k = STATE_BITS - g;
@@ -2184,11 +2195,55 @@ impl Constitution {
                 out.gates = std::mem::take(&mut cell.gam);
             }
         }
-        out.faces = x[n * dw..].chunks_exact(dw).map(|yt| self.readout_face(yt, &reaches)).collect::<Result<_>>()?;
+        out.faces = x[n * dw..].chunks_exact(dw).enumerate().map(|(t, yt)| self.readout_face_heard(yt, &reaches, out.heard.get(t * dw..(t + 1) * dw))).collect::<Result<_>>()?;
         if keep {
             out.last = x;
         }
         let _ = m2;
+        Ok(out)
+    }
+
+    /// [definition; the run-time thread and the lead, November 30] **A row's shares by symbol**: `π[u] = Σ_(j ∈ S, u_j = u) p_j` on
+    /// `SHARE_BITS`, the symbols ascending, `S` the row's met sources and `u_j` the symbol at site `j`. The heard rows and their returns
+    /// read a row through these alone, so a realization that sums a row's weight by symbol (one figure a pair) and one that sums by site
+    /// give the same integers.
+    pub(crate) fn heard_shares(row: &[Source], classes: &[usize]) -> Result<Vec<(usize, u128)>> {
+        let mut by: std::collections::BTreeMap<usize, u128> = std::collections::BTreeMap::new();
+        for s in row {
+            let Some(&u) = classes.get(s.j as usize) else { return refuse("a heard row whose source is not a known site") };
+            *by.entry(u).or_insert(0) += u128::from(s.p);
+        }
+        Ok(by.into_iter().collect())
+    }
+
+    /// [definition; the run-time thread and the lead, November 30] **A row's sources' encodings at their shares** ([`crate::field::heard`]):
+    /// `v[i] = release(Σ_u π[u] E(u)_i, SHARE_BITS)` on `2^(−16)`, `π` a row's shares by symbol ([`Constitution::heard_shares`]) and `E(u)`
+    /// the symbol's encoding row. One sum a coordinate, released once; zero where the row met no source.
+    pub(crate) fn heard_row(&self, shares: &[(usize, u128)]) -> Result<Vec<i64>> {
+        let (dw, l) = (self.declaration.width, &self.layout);
+        let mut sum = vec![0i128; dw];
+        for &(u, share) in shares {
+            for (slot, &e) in sum.iter_mut().zip(&self.theta[l.enc + u * dw..l.enc + (u + 1) * dw]) {
+                *slot += share as i128 * i128::from(e);
+            }
+        }
+        sum.into_iter().map(|v| fit64(release(v, SHARE_BITS))).collect()
+    }
+
+    /// [definition; the run-time thread and the lead, November 30] **The heard rows of a strand's open places** at one tick's cell and
+    /// head `head` (`[n][D]`): open place `t`'s row's sources' encodings at their shares ([`Constitution::heard_row`]), zero at the first
+    /// place, whose row met no source.
+    /// Which tick and head a state founds them at is read on this pass, never on a plain region with one place open: at the control's
+    /// state of November 30 head 0 holds a copy's source from the second tick on (0.66 to 0.73 of its row on held letters, 0.91 to 0.96
+    /// on shown capitals) and a reversal's only at the last (0.99 on shown digits), where the plain region read 0.29 at the second tick
+    /// and 0.14 at the last (`read-reach`'s setting `heard:TICK:HEAD`; the record of that day, §14).
+    pub(crate) fn heard_rows(&self, cell: &TickCell, classes: &[usize], head: usize) -> Result<Vec<i64>> {
+        let n = classes.len();
+        let mut out = Vec::with_capacity(n * self.declaration.width);
+        for t in 0..n {
+            let Some(row) = cell.rows.get(head * 2 * n + n + t) else { return refuse("heard rows read from a tick that kept no row of the place") };
+            out.extend(self.heard_row(&Self::heard_shares(row, classes)?)?);
+        }
         Ok(out)
     }
 

@@ -80,6 +80,25 @@ impl OpenRows {
     }
 }
 
+/// [measurement; the run-time thread, November 30, the lead's ask of 10:41 UTC] **What one head's row brings an open place of the symbols
+/// it hears, by three paths** ([`Constitution::strand_heard_forms`]): each class's pairing with the row's path, whole, beside the place's
+/// own logits. A reading only.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct HeardForms {
+    /// The place's readout logits on `2^(−16)` bits, as its face reads them.
+    pub logits: Vec<i64>,
+    /// The face's sharpness on `2^(−16)`, where the face reads its site's loudness.
+    pub beta: Option<i128>,
+    /// The row's sources and their shares (on `SHARE_BITS`).
+    pub sources: Vec<(u32, u64)>,
+    /// Each class's pairing with the heard rows, `Σ_i E(a)_i v_i`, `v = release(Σ_j p_j E(u_j), SHARE_BITS)`, whole.
+    pub rows: Vec<i128>,
+    /// Each class's pairing with the head's value through its own value chart, `Σ_c (V E(a))_c (y − b_v)_c` over the head's modes, whole.
+    pub value: Vec<i128>,
+    /// Each class's pairing with the head's value through the tick's return, `Σ_i E(a)_i (O y)_i` over the head's modes, whole.
+    pub out: Vec<i128>,
+}
+
 /// [measurement; November 15, T7 of the theory thread's #841, `contact.crowd-slip-bound`] **An open row's far pairs heard as crowds where a
 /// band admits them** ([`Constitution::open_crowds`]): at each tick and head (`[tick · heads + head]`), over a region's open receivers, each
 /// octave's crowd of definite sources on each side (`crowd_ranges`) tested by the band `B_C = Σ_r (max − min of q_r on I_r)`, `q_r(c) =
@@ -497,6 +516,53 @@ impl Constitution {
             }
         }
         Ok(out)
+    }
+
+    /// [measurement; the run-time thread, November 30, the lead's ask of 10:41 UTC] **What one head's row brings an open place of the
+    /// symbols it hears, by three paths** ([`HeardForms`]), at every open place of a strand whose row at tick `tick` and head `head` met
+    /// a source (`None` elsewhere): the heard rows themselves, `⟨E(a), Σ_j p_j E(u_j)⟩`; the head's transported value returned through
+    /// its own value chart, `⟨V_h E(a), y_h − b_v⟩`; and the same value through the return the tick already makes, `⟨E(a), O_h y_h⟩`.
+    /// Each is what the tied face would add to class `a`'s score were that path's row added to the lift whole. The place's own logits
+    /// stand beside them, so a ruler outside the machine can set each path on her face at a gain and read what the face then gives the
+    /// heard symbol, its neighbours and the rest. A reading: the state is the same with it.
+    pub fn strand_heard_forms(&self, classes: &[usize], past: bool, tick: usize, head: usize) -> Result<Vec<Option<HeardForms>>> {
+        let d = &self.declaration;
+        if tick >= d.ticks || head >= d.heads {
+            return refuse("heard forms at a tick or a head the field does not hold");
+        }
+        let pass = self.strand_pass(classes, true, past)?;
+        let (dw, m, nm, n) = (d.width, d.complex(), d.modes, classes.len());
+        let (m2, sites, l) = (2 * m, 2 * n, &self.layout);
+        let reaches = self.reaches();
+        let cell = &pass.ticks[tick];
+        let enc = |a: usize| &self.theta[l.enc + a * dw..l.enc + (a + 1) * dw];
+        // The head's modes in a site's word: real parts, then imaginary.
+        let modes: Vec<usize> = (0..nm).map(|li| head * nm + li).chain((0..nm).map(|li| m + head * nm + li)).collect();
+        let ve: Vec<Vec<i128>> = (0..d.alphabet).map(|a| modes.iter().map(|&c| self.theta[l.v + c * dw..l.v + (c + 1) * dw].iter().zip(enc(a)).map(|(&v, &e)| i128::from(v) * i128::from(e)).sum()).collect()).collect();
+        let oe: Vec<Vec<i128>> = (0..d.alphabet).map(|a| modes.iter().map(|&c| enc(a).iter().enumerate().map(|(i, &e)| i128::from(e) * i128::from(self.theta[l.out + i * m2 + c])).sum()).collect()).collect();
+        (0..n)
+            .map(|p| {
+                let i = n + p;
+                let Some(row) = cell.rows.get(head * sites + i).filter(|r| !r.is_empty()) else { return Ok(None) };
+                let read = self.face_of_heard(&pass.last[i * dw..(i + 1) * dw], &reaches, pass.heard.get(p * dw..(p + 1) * dw))?;
+                let beta = self.loud_beta(&read.scale)?.map(|(b, _)| b);
+                let mut logits = vec![0i64; d.alphabet];
+                self.tied_sharp(&read.lift, beta, &mut logits)?;
+                let mut heard = vec![0i128; dw];
+                for s in row {
+                    for (slot, &e) in heard.iter_mut().zip(enc(classes[s.j as usize])) {
+                        *slot += i128::from(s.p) * i128::from(e);
+                    }
+                }
+                let heard: Vec<i128> = heard.into_iter().map(|x| release(x, SHARE_BITS)).collect();
+                let rows = (0..d.alphabet).map(|a| enc(a).iter().zip(&heard).map(|(&e, &x)| i128::from(e) * x).sum()).collect();
+                let y: Vec<i128> = modes.iter().map(|&c| i128::from(cell.y[i * m2 + c])).collect();
+                let centred: Vec<i128> = modes.iter().zip(&y).map(|(&c, &yv)| yv - i128::from(self.theta[l.v_bias + c])).collect();
+                let value = ve.iter().map(|row| row.iter().zip(&centred).map(|(&a, &b)| a * b).sum()).collect();
+                let out = oe.iter().map(|row| row.iter().zip(&y).map(|(&a, &b)| a * b).sum()).collect();
+                Ok(Some(HeardForms { logits, beta, sources: row.iter().map(|s| (s.j, s.p)).collect(), rows, value, out }))
+            })
+            .collect()
     }
 
     /// [measurement; November 15, T7 of #841] **An open row's far pairs heard as crowds where a band admits them** ([`OpenCrowds`]), each tick

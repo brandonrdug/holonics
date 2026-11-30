@@ -49,3 +49,28 @@ record is worth against a place of text (the record's section 8, second term), t
 A miss names its term: (a) the turn's grant against the section's bounds; (b) the stores' mean against the last
 readings' time mean; (c) the hold a kind needs against the regions it is given; (d) the store's hold against the
 kind's own swing.
+
+SCORE of GUESS_T8, 2026-11-30 11:24 UTC, from the lead's read of the arm (T6b_read.txt, #1276; the lead ran it 10:35 to 10:47
+UTC and the run-time thread scores it here). Counts as the read gives them; nothing was run again.
+(a) HELD: turn=600 at the last section. The count of sections in which the sums' tension changed is not in the read.
+(b) MISSED by the section's time: its median over sections 100 to 200 is 1,057 ms against T6a's 1,000, 5.7% where the
+    item gave 5%. The two runs stood hours apart and outside one hold of the card, so the 0.7% past the bound is not a
+    difference the read resolves. The passage's stretches HELD (146.3 against 146.5). next_share over sections 300 to 599
+    is not in the read. What the read does give is the terrain's budget, the sites every kind is owed, at 0.040 to 0.046
+    of the section's 41,490 sites from section 100: 1,660 to 1,900 sites, where the item wrote "some hundreds" and T6a's
+    next_share stood at 630 to 1,110. The two lines are not one quantity, so this is no score of next_share; it does say
+    the guess's count of what the kinds are owed was low by three times or more. Whether the turn's regions or the stores'
+    means raised it was not read; the item named the second for its miss.
+(c) HELD at 78 and MISSED at 81: the six near panels' mean is 80.7 of 96 (T6a 74.3, the control 87.0). By panel, the arm
+    less the control, none and one before at 200, 400 and 600: -3, -4, -14, -9, -8, 0. The means by kind are not in the read.
+(d) HELD: the differences' stored tension from section 100 is at most 128,887.
+The rule: the near panels each within 6 of the control's. Three of the six are not (400 at none and one before, 600 at none
+before), so `kinds answers` stays an arm and the line keeps its mix. The held text's code is not in the read.
+What the schedule was worth: of the 12.7 records of 96 that T6a stood under the control, the rebuilt schedule returns 6.4.
+The rest is not the schedule's, as the guess said before the run. One more reading from the same lines, made after the read
+and no part of the guess: at section 600 every kind's stored tension stands above its reading at the arm's first section,
+the control's state: 5.3, 4.0 and 12 times (sums, differences, products), 34, 34 and 52 times (closes, copies, reversals)
+and 8.6, 1.9, 4.9 and 26 times (the sentence kinds). A share in proportion to a kind's tension gives a kind more only once
+it has slipped, so each kind rests at a tension above the one the control's fixed share held it at; the kinds with the
+least tension, met by their turn alone, slipped the most in proportion. A share that also grows with how long a kind has
+stood above the tension it once held would close that standing gap; it is not built, and its weight here is 0.6.

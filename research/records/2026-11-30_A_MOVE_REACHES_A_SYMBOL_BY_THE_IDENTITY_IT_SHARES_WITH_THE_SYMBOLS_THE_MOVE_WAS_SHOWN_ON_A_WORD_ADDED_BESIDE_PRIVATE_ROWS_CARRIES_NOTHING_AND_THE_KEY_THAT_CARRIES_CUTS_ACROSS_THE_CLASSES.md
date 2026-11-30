@@ -888,3 +888,123 @@ share that opens where the heard symbol is not the answer.
 Why another capital rises along the line while the letter's own capital holds; why the line's end after the last held item
 stands at 0.30; any head's share on the source's site (the lead's read); the term on the passage's text, where a heard symbol
 is the next one only at a repeat; her face at M0's state; her text at any of these states.
+
+## 14. The heard rows on a head's own shares, the tick that holds a source, and the host's half of the term (added 11:22 UTC)
+
+### 14.1 The premise, read on the pass the line trains by
+
+GUESS_HR1's premise was that a head of the last tick holds half or more of its row on the source's site at a held letter's
+answer place. The lead's read (`read-copy-heads`, #1273) gave head 0 at the second tick 0.29 of its row and the last tick
+0.14, and the guess file scored the premise as missed. That read poses a plain region with one place open. The line trains
+and writes by the two-stream pass, where an answer's places are open together and each hears the known stream
+(`strand_pass`). On that pass (`read-reach`'s setting `heard:TICK:HEAD`, a host ruler added with this section; the control's
+state at 400 sections, 60 rows a set, the earlier items at the reference;
+[`heard_all_DKz400.txt`](receipts/2026-11-30_symbol_word/heard/heard_all_DKz400.txt)) the source's share of head 0's row is:
+
+| set (places) | tick 0 | tick 1 | tick 2 | tick 3 |
+|---|---|---|---|---|
+| copy, held lowercase (256) | 0.110 | 0.655 | 0.613 | 0.732 |
+| copy, capitals (274) | 0.073 | 0.906 | 0.961 | 0.918 |
+| copy, digits (262) | 0.000 | 0.853 | 0.974 | 0.948 |
+| reverse, digits (272) | 0.000 | 0.004 | 0.524 | 0.992 |
+| reverse, held capitals (269) | 0.057 | 0.005 | 0.015 | 0.131 |
+| reverse, held lowercase (273) | 0.098 | 0.020 | 0.031 | 0.099 |
+
+No other head passes 0.19 at any tick. The premise holds on the pass the line uses and misses on the plain region; the guess
+file carries both reads. Which sources take the rest of head 0's row on the plain region was not found.
+
+Two things follow from the table before any build. A copy's source is held from the second tick on and a reversal's only by
+the last, so one block serves both only at the last tick: the state's block is founded there (`found-heard … 3 0`). And the
+reversal's lock does not reach a symbol it was not shown: 0.99 of the row on a shown digit's source, 0.13 on a held
+capital's. The copy's lock reaches a held letter at 0.73 against 0.92 on a shown capital. An address is deposited on the
+rows it was shown on as a content path is (§13.4), and the term below carries what a lock holds and no more.
+
+### 14.2 Three paths from that head to the face, each set by hand
+
+The lead asked whether a cheaper form would serve: the head's existing value sent to the lift, with no figure by symbol on
+the card. A ruler read three paths at the same places (`Constitution::strand_heard_forms`,
+[`heard_forms.py`](receipts/2026-11-30_symbol_word/heard/heard_forms.py)). Each adds `γ K(a)` to every symbol's score on her
+face, with one `γ` a set chosen so that the path gives `G` bits, on the mean over the set's places, to the answered symbol:
+
+- the heard rows, `K(a) = ⟨E(a), Σ_j p_j E(u_j)⟩`, the term of §13.6 on the head's own shares;
+- the head's value through its own chart, `K(a) = ⟨V E(a), y − b_v⟩` over the head's modes;
+- the head's value through the tick's return, `K(a) = ⟨E(a), O y⟩`.
+
+Copy on held lowercase, the share her face gives the letter (its capital in brackets), 256 places:
+
+| `G`, bits | heard rows, tick 1 | heard rows, tick 3 | own chart, tick 1 | own chart, tick 3 | the return, tick 3 |
+|---|---|---|---|---|---|
+| 0 | 0.356 (0.379) | 0.356 (0.379) | 0.356 | 0.356 | 0.356 |
+| 4 | 0.470 (0.320) | 0.470 (0.321) | 0.429 | 0.493 | 0.113 |
+| 8 | 0.583 (0.250) | 0.586 (0.246) | 0.451 | 0.528 | 0.016 |
+| 16 | 0.740 (0.139) | 0.737 (0.126) | 0.410 | 0.492 | 0.000 |
+| 24 | 0.804 (0.085) | 0.782 (0.066) | 0.363 | 0.423 | 0.000 |
+| 48 | 0.843 (0.036) | 0.808 (0.011) | 0.310 | 0.282 | 0.000 |
+
+([`heard10_DKz400.txt`](receipts/2026-11-30_symbol_word/heard/heard10_DKz400.txt),
+[`heard30_DKz400.txt`](receipts/2026-11-30_symbol_word/heard/heard30_DKz400.txt).) The heard rows added as themselves, a
+gate of one, are 18.2 bits at tick 1 and 20.1 at tick 3. On the shown sets the heard rows leave her face where it stands
+(copied capitals 0.99 or above through 24 bits, copied digits and the reversal of digits 1.000 at tick 3), and the head's
+value through its own chart takes shown capitals from 0.997 to 0.938 at 16 bits at tick 1 and to 0.883 at tick 3.
+
+Why the value path stops near a half: `V` is a deposited map, so on a held letter's row it is what the shown fit makes of
+it. At tick 1 the capital pairs with the head's value at 0.686 of the letter's own pairing, the largest other symbol at 4.7
+times it, and the letter's own pairing is positive at 0.85 of the places. The heard rows pair with the letter at every
+place and with its capital at 0.62 to 0.63 of that, near the two rows' own cosine (0.57, §13.3). That is §13.4 read at one
+more path: the form that is the identity on every row is the one that carries a row no record showed.
+
+Past 24 bits the heard rows stop gaining at tick 3 (0.782 to 0.808) while another lowercase letter rises (0.112 to 0.174).
+The 0.27 of the row that stands off the source would do that if it stands on the line's other letters, which was not read.
+Either way the gate has an interior optimum set by what the lock holds, which is why it is a deposited figure and no
+constant.
+
+On the reversal the term has little to carry: held capitals 0.099 to 0.152 at 16 bits, held lowercase 0.055 to 0.133.
+
+### 14.3 One figure a symbol
+
+A place's heard row is a sum over the sites its head hears, and the same sum over the symbols that stand on them:
+`Σ_j p_j E(u_j) = Σ_u π_u E(u)`, `π_u = Σ_(j : u_j = u) p_j` (Lean `heard_by_symbol`). The card keeps `π_t[u]` for the
+symbols a place hears and multiplies by the rows it already holds for the tied face, so the term costs the card one figure
+a symbol heard and no rows of its own. The host forms the same bins (`Constitution::heard_shares`), in the symbols' order.
+
+### 14.4 The term as built on the host
+
+Commit `f40076516`, with the lead's block in the state (#1274: `a`, a row of `D` on the material's grain, and `b`, one
+entry on the faces', laid last and founded at zero). At an open place `t`, for the block's tick and head, with `rel(x, k)`
+the release of `k` places:
+
+- forward: `v_t[i] = rel(Σ_u π_t[u] E[u][i], 63)`; `g_t = rel(Σ_i a_i r̂_t[i], 24) + b`; `y_t[i] += rel(g_t v_t[i], 16)`,
+  after the lift's affine and before the tied face, at every open place of every forward, the writer's included;
+- returns, from the lift's covector `dy`: `dg = rel(Σ_i dy_i v_i, 16)`; to `a`, `Σ_t dg r̂_t[i]` whole; to `b`, `Σ_t dg`;
+  to the read, `dr̂_t[i] += rel(dg a_i, 24)` before the chart's adjoint; `dv_i = rel(dy_i g_t, 16)`; to the rows,
+  `dE[u][i] += rel(π_t[u] dv_i, 63)`; to a share, `dπ_t[u] = Σ_i E[u][i] dv_i` whole, added to each source's share of the
+  head's row at that tick before the row's mean, so it flows through the contact's return beside the value's.
+
+The releases are the lead's for the card, taken as written so the two realizations hold the same bits. Three things the
+host does that the card is held to: the first open place's row is empty, so its heard row is zero; a place read and not
+compared returns nothing; and the heard rows are formed whether or not the tick is kept, so the writer's forward has them.
+
+The term is a product of the gate and the heard row, and its returns are the two partial pairings with their remainder
+(Lean `heard_returns`, `heard_shares_returns`). At the founding the gate is zero: the term adds nothing, a step of the
+shares or the rows alone moves nothing, and the gate's own return is the covector's pairing with the heard row
+(`heard_at_zero_gate`). So the term opens through its gate, and the lock is first pulled by it once the gate has moved.
+
+Tests (`crates/engine/src/field/tests.rs`): each return of the term against the difference of its own forward, operand by
+operand; the strand's whole covector against the code's difference with the rows read at the last tick's still head and at
+the first tick's turned head, every family probed, and the shares' path alone with the head's return columns zeroed; and
+the founding, where every face and the field's own covector are the bits of the field without the block. Gate 1 with no
+card passed on that commit at 11:20 UTC.
+
+### 14.5 What the measure says of the guess's items
+
+Written into the guess file before the arm; the items keep their words and weights. (b) stood on 0.65 to 0.76 an item with
+the source heard whole. On the head's own shares 8 bits give 0.586 an item, which with the 0.8 of items her face goes on to
+write is 51 of 108, and a gate of one about 0.76, or 66. (f), the reversal of held capitals in 30 or more of 105, does not
+follow from the term: its head holds 0.13 of the row there. (e) is read at the last tick's head 0.
+
+### 14.6 Not checked
+
+The card's half and its parity against the host (the lead's, in progress when this was written); the arm; the gate's pace
+on a run (counted from the grains in §13.6, not read); whether the term's return to the shares draws the copy's lock further
+onto a held source; what would make the reversal's lock reach a symbol it was not shown; the term on the passage's text;
+her text at any of these states.
