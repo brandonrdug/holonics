@@ -445,6 +445,12 @@ chart's and the second circle's. Ruler before any build, in the lead's harness: 
 spelled rows on the 1,600 records. Guess: 2.6 of the 4.16 bits; under 2.0 the news clock adds nothing to a fixed hazard and is
 dropped.
 
+**Scored (the lead's ruler, November 29 about 23:40 UTC): a miss, and it is dropped.** The news clock removed 1.32 and 1.49 bits
+against 1.43 and 1.45 for fixed hazards. The misread term: her news runs 2.9 bits a place (1.9 after the sentence world), so a
+five-byte unit crosses 10 to 15 bits and every `τ` up to 32 forgets inside one to four units; news does not tell a head word from
+other content. The gate ruler's guess held, and the content gate is built as `holonics_engine::field::unit_bank`
+([the record of November 30](2026-11-30_A_SECTION_OF_THE_DEPOSIT_IS_ONE_MOVE_ON_AN_ENTRYS_PLACE_AND_ITS_CARRIED_STEP_ITS_CROSS_RATIO_SAYS_TURN_OR_CREEP_ONE_GRIP_FITS_THE_RATE_ARMS_EIGHT_READS_AND_THE_RATE_RESTS_WHERE_THE_SWING_TURNS_WITHOUT_WORK.md) §7).
+
 ## 11. Owners
 
 - Lean: `HolonicsResearch/Foundation/DivisionCut` (§2 to §5 and §8's charts) and `HolonicsResearch/HNN/CarryRenewal` (§10), each

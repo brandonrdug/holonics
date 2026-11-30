@@ -1500,3 +1500,4 @@ import HolonicsResearch.Compression.AssemblyDepth
 import HolonicsResearch.HNN.OwnCycleCells
 import HolonicsResearch.Foundation.DivisionCut
 import HolonicsResearch.HNN.CarryRenewal
+import HolonicsResearch.HNN.DepositMove
