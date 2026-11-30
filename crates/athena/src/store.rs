@@ -4908,6 +4908,77 @@ pub fn read_junction(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [measurement; the lead, November 30, the run-time thread's ask of 10:29 UTC] `read-copy-heads UNITS UNITS_SHA CODEC CODEC_SHA PANEL
+/// PANEL_SHA STATE STATE_SHA`: **where a copy's answer item looks.** For each copy row of a cross panel (`write-cross-panel`; labels
+/// `terrain:copy-SET:hN`), each item of the reference answer is opened alone, the prompt and the rest of the answer known, and each tick
+/// and head's row at that place is read for the share of its contact weight on the expression's item it copies (the source) and the mean
+/// share on the expression's other items. Each line gives, by set, tick and head, the places read, the source's mean share and the others'
+/// in millionths of the row's weight. A reading on the host's threads (it opens no card); the state is read, never written. A ruler.
+pub fn read_copy_heads(args: &[String]) -> Result<()> {
+    use rayon::prelude::*;
+    if args.len() != 9 {
+        return Err("read-copy-heads UNITS UNITS_SHA CODEC CODEC_SHA PANEL PANEL_SHA STATE STATE_SHA".into());
+    }
+    let started = std::time::Instant::now();
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    // (set, region, the source item's place, the other items' places)
+    let mut work: Vec<(String, OwnedRegion, usize, Vec<usize>)> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let [label, prompt, reference] = w[..] else { return Err("a panel row that is not three fields".into()) };
+        let Some(set) = label.split(':').nth(1).and_then(|k| k.strip_prefix("copy-")) else { continue };
+        let prompt = prompt.replace("\\n", "\n");
+        let start = prompt.rfind('\n').map_or(0, |i| i + 1);
+        let expression = &prompt[start..];
+        let Some(rest) = expression.strip_prefix("copy ") else { continue };
+        let items: Vec<&str> = rest.trim_end_matches("= ").trim_end().split(' ').collect();
+        let item_at: Vec<usize> = (0..items.len()).map(|k| start + 5 + 2 * k).collect();
+        let bytes = format!("{prompt}{reference}\n").into_bytes();
+        let classes = codec.encode(&bytes)?;
+        if classes.len() != bytes.len() {
+            return Err("a codec that does not encode a byte a symbol".into());
+        }
+        for k in 0..items.len() {
+            let place = prompt.len() + 2 * k;
+            let mut open = vec![false; classes.len()];
+            open[place] = true;
+            let others: Vec<usize> = item_at.iter().copied().filter(|&j| j != item_at[k]).collect();
+            work.push((set.to_string(), OwnedRegion::plain(classes.clone(), open), item_at[k], others));
+        }
+    }
+    let (ticks, heads) = (learner.field.declaration.ticks, learner.field.declaration.heads);
+    println!("COPY_HEADS_LAW places={} ticks={ticks} heads={heads} ms={}", work.len(), started.elapsed().as_millis());
+    let micro = |p: u128| -> u128 { (p * 1_000_000) >> holonics_engine::width::SHARE_BITS };
+    let read: Vec<std::result::Result<(String, Vec<(usize, usize, u128, u128)>), String>> = work
+        .par_iter()
+        .map(|(set, region, source, others)| {
+            let rows = learner.field.open_sources(&holonics_engine::region::view_of(region)).map_err(|e| e.to_string())?;
+            Ok((set.clone(), rows.into_iter().map(|(t, h, _, srcs)| {
+                let on = |set: &[usize]| srcs.iter().filter(|(j, _)| set.contains(j)).map(|&(_, p)| micro(p)).sum::<u128>() / set.len().max(1) as u128;
+                (t, h, on(std::slice::from_ref(source)), on(others))
+            }).collect()))
+        })
+        .collect();
+    let mut acc: std::collections::BTreeMap<(String, usize, usize), [u128; 3]> = std::collections::BTreeMap::new();
+    for r in read {
+        let (set, cells) = r?;
+        for (t, h, src, ot) in cells {
+            let e = acc.entry((set.clone(), t, h)).or_insert([0; 3]);
+            e[0] += 1;
+            e[1] += src;
+            e[2] += ot;
+        }
+    }
+    for ((set, t, h), e) in &acc {
+        println!("COPY_HEADS set={set} tick={t} head={h} places={} source_share={} other_item_share={}", e[0], e[1] / e[0].max(1), e[2] / e[0].max(1));
+    }
+    println!("COPY_HEADS_DONE ms={}", started.elapsed().as_millis());
+    Ok(())
+}
+
 /// [measurement; theory, November 16 20:39Z, G-B3a] `write-acts UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA FORMS FORMS_SHA RUN REFINE SEED STATE
 /// STATE_SHA`: **the trainer's acts, off the line**: each row's prompt of a forms table (`forms_table.py acts`) released `RUN` places as the
 /// trainer's act path releases them, its draft redrawn once where `REFINE` is one ([`holonics_engine::field::Constitution::refine_drafts`]),
