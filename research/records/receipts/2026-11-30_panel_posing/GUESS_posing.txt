@@ -1,0 +1,34 @@
+GUESS_T4, fixed 2026-11-30 05:07 UTC, before any write of the cut panels. The run-time thread.
+
+What stands before the guess (read as text, no card):
+- The strand read of the line's state at section 400 of the arm (read-world-covectors, second build, 32 sections) gives a held record's
+  chance of being written whole by a draw: sum 0.956, difference 0.969, product 0.480, close 0.997, copy 0.999, reverse 0.999.
+  Over the panel's 16 records a kind that is 15.3 + 15.5 + 7.7 + 16.0 + 16.0 + 16.0 = 86.5 of 96.
+- The terrain panel at that state (write-next, 32 places a row) wrote 53 of 96 whole: sum 7, difference 9, product 5, close 11, copy 11,
+  reverse 10.
+- The writer reads the region the strand read compares: the known places and one site holding the void, read by two streams, the face
+  taken at that last site (crates/athena/src/ruler/tension.rs, write_next).
+- tools/terrain_panel.py (November 21 05:10 UTC) sets each held record fourth in its region, after three records of its kind; the line's
+  state then read `terrain 4`. From November 21 18:19 UTC every state of the line reads `terrain 2`: a region holds two records, so a
+  compared answer hears at most one line feed behind it.
+- Of the panel's 11 missed copies and reversals at that state, 8 write an earlier record's item at the same place of its record
+  (reverse h2, h5, h8, h12: the answer's last item is the first item of the second or third record; copy h12, h13, h14, h15), and the
+  face at the missed place is 0.3 to 1.8 bits wide.
+
+The law guessed (weight 0.8): a record's far item is addressed through the line feed behind it, and a line whose regions hold two
+records never has two line feeds behind a compared place, so the address does not tell the nearest record from an earlier one. The
+panel reads a place the line does not compare, and the writer is not the departure.
+
+The guess, on the same state, the same writer and the same 96 held records, the prompt cut to its last records:
+(a) one record before the held one (two a region, as the line trains): 80 of 96 whole or more; sum 13 or more, difference 13 or more,
+    close 15 or more, copy 15 or more, reverse 15 or more, product 5 to 11.
+(b) no record before: 80 of 96 whole or more, by kind as (a).
+(c) in (a) and (b) together, at most 2 missed copies and reversals of 64.
+If (a) and (b) stay within 8 of the panel's 53, the law is missed and the writer or its region is the departure.
+
+The cut panels are the panel's own rows with the prompt's first records dropped (sha256 of the panel
+88f899072c587282ff3fc37af2d3d9390cc6f2976e7302384f1fa07a79584e3a; one before 7504671a737f75da0983651cf35829a8bcbd3e3fbceb85a48f7686bba6e3f057;
+none before 48593a87ac15e2e1dec6afad1a0d51c3283de9239b307b9549701cec6d279642).
+
+Not checked before the guess: the strand read by a record's position in its region (its figures are over both positions); the panel
+with more than three records before.
