@@ -17,3 +17,5 @@ GUESS_B1: (a) copy-lowercase 36 or more of 108 at 0.65: HELD (47). (b) shown cop
 What it read: with the bank's free readout out of her face, a copy shown on the digits, capitals and brackets writes the held lowercase
 letter itself in 47 of 108 items on the word alone; the readout's free row a symbol had held the shown moves as a list of the symbols
 it wrote. The reversal on the held capitals, shown on 13 symbols under a word of rank 13, is not carried.
+The run-time thread's control (GUESS_K1, p225): free rows with the readout held out write the held letter itself in 20 of 108 and its
+capital in 38 (bank_out_controls.txt), so DC0's 47 is the located code key's and not the readout's absence alone.

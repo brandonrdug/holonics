@@ -41,6 +41,7 @@ Receipts of the lead's build of November 30 07:00 to 07:10 UTC (`crates/engine/s
 | `dwell_DM_p221.txt`, `word_groups_p221.txt` | the run-time thread's GUESS_M1 arm: the dwell on the pure class-order word over five tables, as run by the lead |
 | `dwell_DC0_p222.txt`, `word_groups_p222.txt` | the run-time thread's arm DC0: the code-key word with the unit bank's readout held at zero (hold-bank-read); GUESS_B1 scored |
 | `dwell_DC6_p223.txt`, `word_groups_p223_p224.txt` | the readout tied on the word as its sixth table (DC6) and its state with the readout zeroed |
+| `bank_out_controls.txt`, `word_groups_p225.txt` | the run-time thread's arms K (free rows) and M0 (class-key word) with the readout held out, beside DC0; GUESS_K1 scored |
 
 Device line. Every arm ran on the PC's card under `.local/gpu.lock`, on e5t3 (main at bf7793730 with the word): p214 (07:11 to 07:21
 UTC; the 24-section reproduction of T5a from T5_arm equal but its times, the projected state's panels, 400 sections and two saves'

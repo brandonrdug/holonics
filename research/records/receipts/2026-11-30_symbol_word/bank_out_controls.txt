@@ -1,0 +1,16 @@
+The run-time thread's GUESS_K1 arms (GUESS_bank_out_control.txt, 21ba672e5), run by the lead on p225 (09:40 to 09:57 UTC, e5t7): each the
+dwell on the cross world alone, 400 sections, the unit bank's readout held at zero (hold-bank-read). DK0: DF's founding (free rows, no
+word). DM0: DM's founding (the pure word on (5, 7, 8, 9), class-order key, five tables). DC0 (p222) beside them: the pure word on (3, 5, 7),
+the code key located from her rows, five tables. Over the cross panel at 0, 1 and 3 before at 400, items at the reference (and, for the
+held copy, items written as the letter's capital):
+
+DKz400 copy-lowercase itself 20/108 its capital 38/108 | shown copies 360/372 | reverse-capitals 13/105 | reverse-digits 108/108
+DMz400 copy-lowercase itself 18/108 its capital 1/108 | shown copies 333/372 | reverse-capitals 4/105 | reverse-digits 77/108
+DCz400 copy-lowercase itself 47/108 its capital 1/108 | shown copies 325/372 | reverse-capitals 6/105 | reverse-digits 52/108
+
+Arm K: the letter itself 36 to 52 of 108 at 0.6: MISSED (20); its twin 20 or fewer at 0.6: MISSED (38). Arm M0: reverse-capitals 15 or
+fewer at 0.6: HELD (4); copy-lowercase 55 or more (a coin): MISSED (18).
+What the three read: with the bank's readout out of every face, free rows copy the held lowercase letter's identity in 58 of 108 items but
+write its capital in 38 of them; the class-order word writes the letter itself in 18; the word on a code key located from her rows writes
+it in 47 and its capital in 1. The case-correct carry is the located key's; the free rows carry the identity and lose the case. Free rows
+hold every shown move (360 of 372, reversal on the digits 108 of 108); the words hold them less (325 and 333, 52 and 77).
