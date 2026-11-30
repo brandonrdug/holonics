@@ -1574,10 +1574,10 @@ impl Learner {
             }
         }
         // [definition; the lead, November 30] The symbol's word takes the fold of its tables' covector ([`crate::field::symbol_word::fold`]).
-        let word = self.field.word.as_ref().map(|w| w.periods.clone()).zip(self.field.word_at());
-        if let Some((periods, (base, tables))) = &word {
+        let word = self.field.word.as_ref().map(|w| (w.periods.clone(), w.key.clone(), w.pure)).zip(self.field.word_at());
+        if let Some(((periods, key, _), (base, tables))) = &word {
             g.resize(self.field.material_len(), 0);
-            crate::field::symbol_word::fold(*tables, self.field.declaration.alphabet, self.field.declaration.width, periods, &mut g, *base);
+            crate::field::symbol_word::fold(tables, self.field.declaration.alphabet, periods, key.as_deref(), &mut g, *base);
         }
         let spans = spans_of(regions);
         let code_before = code_of(&faces_old, &spans);
@@ -1609,15 +1609,15 @@ impl Learner {
         // ([`crate::field::symbol_word::unfold`]); the step held for the next section's transfer keeps the word's entries at zero, since
         // their move stands in the rows' step and is priced there once.
         let word_entries = match &word {
-            Some((periods, (base, tables))) => {
+            Some(((periods, key, pure), (base, tables))) => {
                 // [the lead, November 30] A pure word's rows take no step of their own (`SymbolWord::pure`).
-                if self.field.word.as_ref().is_some_and(|w| w.pure) {
-                    let per = (self.field.declaration.alphabet + 1) * self.field.declaration.width;
-                    for &start in tables.iter() {
-                        step[start..start + per].fill(0);
+                if *pure {
+                    let rows = self.field.declaration.alphabet + 1;
+                    for &(start, width) in tables.iter() {
+                        step[start..start + rows * width].fill(0);
                     }
                 }
-                crate::field::symbol_word::unfold(*tables, self.field.declaration.alphabet, self.field.declaration.width, periods, &mut step, *base);
+                crate::field::symbol_word::unfold(tables, self.field.declaration.alphabet, periods, key.as_deref(), &mut step, *base);
                 Some(*base..self.field.material_len())
             }
             None => None,
