@@ -597,3 +597,54 @@ impl CarryGates {
         }
     }
 }
+
+/// [definition; the lead, November 30, Brandon's message of 19:24 UTC (the count 512 "gives off doubling vibes") and his lens of 18:33 UTC
+/// (strings crossing threads, a song never played on one string)] **The periods of a bank of circles**: from `lo` (a prime at or past it)
+/// to `hi`, each period the first prime at or past the one before times `1 + 1/(2π)`. Why the step: a circle that holds two of its own
+/// turns (group `2P`, [`bank_chart`]) answers to periods within about `1/(2π)` of its own, so the bank covers the range with no gap and no
+/// overlap, and its count is read from the range and the band, never a power of two. Why primes: periods that share a factor nest, and
+/// where they meet they resolve nothing the smaller did not (an octave bank's free write locked every voice to the bank's own longest
+/// circles, receipts `2026-11-30_woven_strings/BANK_PREMISE.txt`); coprime periods meet once in their product, so their agreement pins a
+/// phase (the coprime rings of the symbol's word, `unicity.gene-partial-key`). `π` is the engine's own half turn ([`half_turn`]); every step is
+/// an integer quotient. Empty where `lo > hi`.
+pub fn bank_periods(lo: u32, hi: u32) -> Vec<u32> {
+    let prime = |n: u32| n > 1 && (2..).take_while(|d: &u32| d * d <= n).all(|d| n % d != 0);
+    let two_pi = 2 * half_turn(40);
+    let mut out = Vec::new();
+    let mut p = lo.max(2);
+    while p <= hi {
+        while !prime(p) {
+            p += 1;
+        }
+        if p > hi {
+            break;
+        }
+        out.push(p);
+        // the next at or past p (1 + 1/(2π)): p plus the ceiling of p/(2π)
+        let step = ((i128::from(p) << 40) + two_pi - 1) / two_pi;
+        p += u32::try_from(step).unwrap_or(u32::MAX).max(1);
+    }
+    out
+}
+
+/// [definition; the lead, November 30] **A bank circle's chart**: the turn's bias `q_b` and the leak's `ℓ_b`, both on `2^(−16)`, for a
+/// circle of period `P` that holds two of its turns. The turn: the Cayley step closes in `P` steps where `q = 2 tan(π/P)`
+/// ([`carry_gate`]: `γ̂(q)` turns by `2 atan(q/2)`), read as `tan x = x + x³/3 + 2x⁵/15 + 17x⁷/315` at `x = π/P` on `2^(−40)` (at `P ≥ 3`
+/// the next term is under a grain of `q` past `P = 9`; a bank's periods start at the passage's lowest, far past it). The leak: the group
+/// `N = (1 + d)/d = 2P`, so `d = 1/(2P − 1)`, and the leak's log chart reads `d = d₀ 2^ℓ` ([`carry_friction`], `d₀ = 1/(NEAR − 2)`), so
+/// `ℓ = log₂(NEAR − 2) − log₂(2P − 1)`. Refused under a period of three (a turn past a third of the circle).
+pub fn bank_chart(period: u32) -> Result<(i32, i32)> {
+    if period < 3 {
+        return refuse("a bank circle of a period under three");
+    }
+    const X: u32 = 40;
+    let x = half_turn(X) / i128::from(period);
+    let x2 = release(x * x, X);
+    let x3 = release(x2 * x, X);
+    let x5 = release(x3 * x2, X);
+    let x7 = release(x5 * x2, X);
+    let tan = x + x3 / 3 + 2 * x5 / 15 + 17 * x7 / 315;
+    let q = release(2 * tan, X - FACE_BITS);
+    let ell = i128::from(crate::ruler::log2_grain((NEAR - 2) as u128)) - i128::from(crate::ruler::log2_grain(2 * u128::from(period) - 1));
+    Ok((fit32(q, "a bank circle's turn past its 32-bit carrier")?, fit32(ell, "a bank circle's leak past its 32-bit carrier")?))
+}

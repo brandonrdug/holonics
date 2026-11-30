@@ -533,6 +533,22 @@ impl Constitution {
                         carry(os + half * c0 + k, ns + half * c1 + k);
                     }
                 }
+            } else if ol_len > 0 && os == ol.pump {
+                // [the lead, November 30] A pumped field's chart `p = P r̂ + p_b`, its real rows `0..C` and then its imaginary rows, as the
+                // carry's halves: each half's standing rows first in the grown half; a new circle's rows and biases at zero (unpumped).
+                for half in 0..2 {
+                    for k in 0..c0 {
+                        for j in 0..dw {
+                            carry(os + (half * c0 + k) * dw + j, ns + (half * c1 + k) * dw + j);
+                        }
+                    }
+                }
+            } else if ol_len > 0 && os == ol.pump_bias {
+                for half in 0..2 {
+                    for k in 0..c0 {
+                        carry(os + half * c0 + k, ns + half * c1 + k);
+                    }
+                }
             } else {
                 if ol_len != nl_len {
                     return refuse("a family that changes its length with the carry circles but is not one they index");
@@ -571,6 +587,39 @@ impl Constitution {
         out.scale = self.scale.clone();
         let level = self.material_len() - self.theta.len();
         from.extend((0..level).map(|j| Some(self.theta.len() + j)));
+        Ok((out, from))
+    }
+
+    /// [definition; the lead, November 30, Brandon's message of 19:24 UTC and his lens of 18:33 UTC] **The field with a bank of circles at
+    /// `periods`** ([`crate::carry::bank_periods`]): a growth by two circles a period ([`Constitution::more_carry`], one scanning from each
+    /// side), each founded as a free turn that closes in its period and holds two of its turns ([`crate::carry::bank_chart`]): its turn row
+    /// and its leak row at zero, so no site's read moves its turn or its leak, and its biases at the period's chart. Its drives `a` and `b`
+    /// are drawn as a growth draws them and its columns of `W` stand at zero, so every face is the field's before the bank, bit for bit, and
+    /// the bank's return has a covector from the first section on.
+    ///
+    /// Why: on held speech every one of the line's circles turns once in 4 to 16 samples and keeps its charge for about 1.6 samples
+    /// (receipts `2026-11-30_woven_strings/CIRCLES_W127w.txt`), so no store of hers rings through a voice's period of 46 to 178 samples,
+    /// and her free writes lose the period one sample at a time; a bank whose circles each hold two of their turns, at coprime periods
+    /// spread by a circle's own band, carried two voices' periods through a free write of 3,200 samples on a host ruler
+    /// (`BANK_PREMISE.txt`). The periods and the group are the bank's form, handed at founding as a gene's rings are; what the stream
+    /// drives into each circle and what her face reads from it are located by deposition. Refused for no period.
+    pub fn with_circle_bank(&self, periods: &[u32], keys: &[u8]) -> Result<(Self, Vec<Option<usize>>)> {
+        if periods.is_empty() {
+            return refuse("a bank of no period");
+        }
+        let c0 = self.declaration.carry;
+        let charts: Vec<(i32, i32)> = periods.iter().map(|&p| crate::carry::bank_chart(p)).collect::<Result<_>>()?;
+        let (mut out, from) = self.more_carry(2 * periods.len(), keys)?;
+        let (dw, c1) = (out.declaration.width, out.declaration.carry);
+        let (rows, biases) = (out.layout.carry, out.layout.carry_bias);
+        for (i, &(q, ell)) in charts.iter().enumerate() {
+            for c in [c0 + 2 * i, c0 + 2 * i + 1] {
+                out.theta[rows + c * dw..rows + (c + 1) * dw].fill(0);
+                out.theta[rows + (c1 + c) * dw..rows + (c1 + c + 1) * dw].fill(0);
+                out.theta[biases + c] = q;
+                out.theta[biases + c1 + c] = ell;
+            }
+        }
         Ok((out, from))
     }
 
@@ -1655,6 +1704,19 @@ impl Learner {
         }
         let drawn = self.drawn + 4 * self.field.declaration.carry_draws(circles);
         Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates: None, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
+    }
+
+    /// [definition; the lead, November 30] **The learner with a bank of circles at `periods`** ([`Constitution::with_circle_bank`]): the growth's
+    /// moments, draws and rates as [`Learner::more_carry`] opens them, the bank's turn and leak rows and biases at their periods' charts.
+    pub fn with_circle_bank(&self, periods: &[u32], keys: &[u8]) -> Result<Self> {
+        let mut grown = self.more_carry(2 * periods.len(), keys)?;
+        let rest = keys.get(self.drawn..).ok_or(TowerError::Refused("fewer key bytes than the bank's draws"))?;
+        let (field, _) = self.field.with_circle_bank(periods, rest)?;
+        if field.theta.len() != grown.field.theta.len() {
+            return refuse("a bank whose growth is not the learner's");
+        }
+        grown.field = field;
+        Ok(grown)
     }
 
     /// [definition; the lead, November 18, the record of the two streams §19] **The learner with `circles` more carry circles**

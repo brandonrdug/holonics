@@ -484,9 +484,6 @@ impl Declaration {
         if self.triads > 0 {
             return refuse("a growth in carry circles of a field with triads (the triads are founded last; a growth after them is not built)");
         }
-        if self.pump {
-            return refuse("a growth in carry circles of a pumped field (the pump's chart is founded last; a growth after it is not built)");
-        }
         if circles == 0 || circles % 2 != 0 {
             return refuse("a growth in carry circles adds an even count (as many scan from each side)");
         }

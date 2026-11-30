@@ -154,6 +154,11 @@ pub struct Constitution {
 }
 
 impl Constitution {
+    /// [the lead, November 30] Where the carry circles' biases stand in the material (`q_b` a circle, then `ℓ_b` a circle), for a founding's check.
+    pub fn carry_bias_at(&self) -> usize {
+        self.layout.carry_bias
+    }
+
     /// **The founding configuration** (agent-inferred, November 1), read from a declared exterior
     /// key stream (four bytes a key, a signed 32-bit integer read as a uniform draw on `[−1, 1)`):
     /// the encoding and both strand contacts uniform on `[−1, 1)` at every class, their unresolved

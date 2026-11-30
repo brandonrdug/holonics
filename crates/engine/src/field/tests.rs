@@ -2930,6 +2930,67 @@ fn the_drive_is_charged_through_the_leak() {
 /// `W` columns have a covector; the map carries every standing entry once. On a tower with its one-sided block the level's entries are
 /// carried as they stood and a strand's faces are kept. A field with no circles, an odd count and a field with triads are refused. The
 /// learner keeps every standing moment, opens the new entries as a growth opens them and round-trips through its text.
+/// [definition; the lead, November 30] **A bank of circles at coprime periods**: its periods are primes spread by a circle's own band;
+/// each circle's gate closes in its period (the `P`-fold turn of its Cayley step lands within a grain's turn of one full turn) and holds
+/// two of its turns (`|γ|` at `1 − 1/(2P)` within a grain); founded, every face of the law and of a strand is the field's before it.
+#[test]
+fn a_circle_bank_closes_each_circle_in_its_prime_period_and_keeps_every_face() {
+    assert_eq!(crate::carry::bank_periods(41, 320), vec![41, 53, 67, 79, 97, 113, 131, 157, 191, 223, 263, 307], "primes past each other by 1 + 1/(2 pi)");
+    for &p in &[3u32, 7, 41, 97, 307] {
+        let (q, ell) = crate::carry::bank_chart(p).unwrap();
+        let ((re, im), _) = crate::carry::carry_gate(&Exponential::new(FACE_BITS), i128::from(q), i128::from(ell)).unwrap();
+        // the gate on 2^-30: its modulus squared against (1 - 1/(2P))^2, a group of two turns, within a hundredth
+        let (m2, two_p) = (i128::from(re) * i128::from(re) + i128::from(im) * i128::from(im), 2 * i128::from(p));
+        let e2 = (((two_p - 1) << 30) / two_p).pow(2);
+        assert!((m2 - e2).abs() * 100 <= e2, "period {p}: a group of two turns");
+        // its P-fold power by repeated products on 2^-30: one crossing of the real axis at most, and back within a sixth of a step
+        let (mut zr, mut zi) = (1i128 << 30, 0i128);
+        for _ in 0..p {
+            (zr, zi) = ((zr * i128::from(re) - zi * i128::from(im)) >> 30, (zr * i128::from(im) + zi * i128::from(re)) >> 30);
+        }
+        assert!(zr > 0 && zi.abs() * i128::from(p) <= zr, "period {p}: the circle closes in its period ({zr}, {zi})");
+    }
+    let field = circled_shaped(1);
+    let old = field.declaration;
+    let periods = [7u32, 11];
+    let (banked, from) = field.with_circle_bank(&periods, &keys(old.carry_draws(4))).unwrap();
+    assert_eq!(banked.declaration.carry, old.carry + 4, "two circles a period, one from each side");
+    assert_eq!(banked.faces(&region()).unwrap(), field.faces(&region()).unwrap(), "every face of the law kept");
+    let classes = drawn_classes(0xB7, 11, old.alphabet);
+    for past in [false, true] {
+        assert_eq!(banked.strand_pass(&classes, false, past).unwrap().faces, field.strand_pass(&classes, false, past).unwrap().faces, "every face of a strand kept");
+    }
+    assert!(from.iter().zip(&banked.theta).all(|(o, &v)| o.is_none_or(|i| field.theta[i] == v)), "every standing entry with its value");
+    let (l, dw, c0, c1) = (banked.layout.clone(), old.width, old.carry, banked.declaration.carry);
+    for (i, &p) in periods.iter().enumerate() {
+        let (q, ell) = crate::carry::bank_chart(p).unwrap();
+        for c in [c0 + 2 * i, c0 + 2 * i + 1] {
+            assert!(banked.theta[l.carry + c * dw..l.carry + (c + 1) * dw].iter().all(|&v| v == 0) && banked.theta[l.carry + (c1 + c) * dw..l.carry + (c1 + c + 1) * dw].iter().all(|&v| v == 0), "a bank circle reads no site");
+            assert_eq!((banked.theta[l.carry_bias + c], banked.theta[l.carry_bias + c1 + c]), (q, ell), "its biases its period's chart");
+        }
+    }
+    let g = covector_of(&banked, &region());
+    assert!((c0..c1).any(|c| (0..banked.declaration.width).any(|r| g[l.w + r * banked.declaration.contacts + (banked.declaration.contacts / 2 - c1 + c)] != 0)), "the bank's W columns have a covector");
+    // On a pumped field with its pump's chart drawn: every face kept, each standing circle's pump rows and biases at its own, a bank
+    // circle's at zero (unpumped).
+    let pumped = pumped_shaped(1);
+    let pd = pumped.declaration;
+    let (pb, pfrom) = pumped.with_circle_bank(&periods, &keys(pd.carry_draws(4))).unwrap();
+    assert_eq!(pb.faces(&region()).unwrap(), pumped.faces(&region()).unwrap(), "a bank on a pumped field keeps every face of the law");
+    for past in [false, true] {
+        assert_eq!(pb.strand_pass(&classes, false, past).unwrap().faces, pumped.strand_pass(&classes, false, past).unwrap().faces, "and of a strand");
+    }
+    assert!(pfrom.iter().zip(&pb.theta).all(|(o, &v)| o.is_none_or(|i| pumped.theta[i] == v)), "every standing entry with its value");
+    let (pl, ol, pc0, pc1) = (pb.layout.clone(), pumped.layout.clone(), pd.carry, pb.declaration.carry);
+    for half in 0..2 {
+        for k in 0..pc0 {
+            assert_eq!(pb.theta[pl.pump + (half * pc1 + k) * dw..pl.pump + (half * pc1 + k + 1) * dw], pumped.theta[ol.pump + (half * pc0 + k) * dw..ol.pump + (half * pc0 + k + 1) * dw]);
+            assert_eq!(pb.theta[pl.pump_bias + half * pc1 + k], pumped.theta[ol.pump_bias + half * pc0 + k]);
+        }
+        assert!((pc0..pc1).all(|k| pb.theta[pl.pump + (half * pc1 + k) * dw..pl.pump + (half * pc1 + k + 1) * dw].iter().all(|&v| v == 0) && pb.theta[pl.pump_bias + half * pc1 + k] == 0), "a bank circle unpumped");
+    }
+}
+
 #[test]
 fn more_carry_circles_keep_every_face_every_standing_circle_and_a_towers_level() {
     for still in [0usize, 1, 2] {

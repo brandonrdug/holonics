@@ -4354,6 +4354,74 @@ pub fn found_closed(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [definition; the lead, November 30, Brandon's message of 19:24 UTC] `found-circle-bank STATE STATE_SHA KEYS KEYS_SHA LO HI OUT`: **the
+/// state with a bank of circles** at the prime periods from `LO` to `HI` samples, each the first prime past the one before times
+/// `1 + 1/(2π)` ([`holonics_engine::carry::bank_periods`]), two circles a period (one scanning from each side), each a free turn that
+/// closes in its period and holds two of its turns ([`holonics_engine::field::Learner::with_circle_bank`]); every face the state's before
+/// it, bit for bit, every other line kept and the state read back.
+pub fn found_circle_bank(args: &[String]) -> Result<()> {
+    if args.len() != 10 {
+        return Err("found-circle-bank STATE STATE_SHA MEAN MEAN_SHA KEYS KEYS_SHA LO HI OUT".into());
+    }
+    let read = |path: &str, sha: &str| -> Result<Learner> {
+        let text = pinned_read(path, sha, STATE_BUDGET)?;
+        let learner = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
+        if learner.to_text().as_bytes() != text.as_slice() {
+            return Err("a state that does not read and write back byte for byte".into());
+        }
+        Ok(learner)
+    };
+    let (end, mean) = (read(&args[1], &args[2])?, read(&args[3], &args[4])?);
+    let keys = pinned_read(&args[5], &args[6], STATE_BUDGET)?;
+    let (lo, hi): (u32, u32) = (args[7].parse()?, args[8].parse()?);
+    let out = Path::new(&args[9]);
+    if out.exists() {
+        return Err("a founded state's path that exists".into());
+    }
+    let periods = holonics_engine::carry::bank_periods(lo, hi);
+    // A lattice is folded back, the bank founded on the end and on the mean alike, and the lattice founded again from the banked mean
+    // (`found-level-lane`'s order); the lattice's window keeps its count and opens again over the grown material.
+    let latticed = end.lattice.is_some();
+    let window = end.lattice.as_ref().and_then(|l| l.window.as_ref()).map(|w| w.every);
+    let founded = end.unlatticed().map_err(|e| e.to_string())?.with_circle_bank(&periods, &keys).map_err(|e| e.to_string())?;
+    let founded = if latticed {
+        let banked_mean = mean.unlatticed().map_err(|e| e.to_string())?.with_circle_bank(&periods, &keys).map_err(|e| e.to_string())?;
+        let founded = founded.with_lattice_from(&banked_mean).map_err(|e| e.to_string())?;
+        if window.is_some() { founded.with_lattice_window(window).map_err(|e| e.to_string())? } else { founded }
+    } else {
+        founded
+    };
+    // Each bank circle's chart as its read part holds it: the turn's and the leak's largest distance from the chart, in grains.
+    let (c0, c1) = (end.field.declaration.carry, founded.field.declaration.carry);
+    let whole = founded.whole_material();
+    let off = founded.field.carry_bias_at();
+    let mut far = (0i64, 0i64);
+    for (i, &p) in periods.iter().enumerate() {
+        let (q, ell) = holonics_engine::carry::bank_chart(p).map_err(|e| e.to_string())?;
+        for c in [c0 + 2 * i, c0 + 2 * i + 1] {
+            let (rq, rl) = (founded.field.theta[off + c], founded.field.theta[off + c1 + c]);
+            far = (far.0.max((i64::from(rq) - i64::from(q)).abs()), far.1.max((i64::from(rl) - i64::from(ell)).abs()));
+            if whole[off + c] != i64::from(q) || whole[off + c1 + c] != i64::from(ell) {
+                return Err("a bank circle whose whole word is not its chart".into());
+            }
+        }
+    }
+    let written = founded.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a founded learner that does not read back as itself".into());
+    }
+    std::fs::write(out, &written)?;
+    println!(
+        "FOUND_CIRCLE_BANK periods={} circles_before={c0} circles_after={c1} material_before={} material_after={} lattice={latticed} read_turn_off={} read_leak_off={}",
+        periods.iter().map(u32::to_string).collect::<Vec<_>>().join(","),
+        end.field.material_len(),
+        founded.field.material_len(),
+        far.0,
+        far.1
+    );
+    Ok(())
+}
+
 /// [definition; the lead, November 18, the record of the two streams §19] `grow-carry STATE STATE_SHA KEYS KEYS_SHA CIRCLES OUT`: **a state
 /// with `CIRCLES` more carry circles** ([`holonics_engine::field::Learner::more_carry`]), founded as its first were, the draws read from
 /// the key stream past every draw the learner has read. The state is read and must write back byte for byte; the founded learner must read

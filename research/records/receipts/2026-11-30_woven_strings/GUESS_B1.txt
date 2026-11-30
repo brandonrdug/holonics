@@ -1,0 +1,35 @@
+GUESS_B1, fixed 2026-11-30 19:33:04 UTC (date -u), before any section trains with the bank. The lead, on Brandon's message of 19:24 UTC (512 "gives off
+doubling vibes") and the coordinator's of 19:18 and 19:24 UTC (derive which part of her state carries a phase over a cycle; derive the
+bank with coprime periods and its count from what it must cover).
+
+The premise, read before the build: her 512 circles on held speech turn once in 4 to 16 samples and keep their charge for about 1.6
+samples (CIRCLES_W127w.txt), none ringing through a voice's period of 46 to 178. A host ruler (BANK_PREMISE.txt: a least-squares readout
+on the prompt, then a free write of 3,200 samples fed back) carried voice 32's period (strength 0.80 at lag 168, held 0.82 at 185) and voice
+0's (0.55 at 195, held 195) on twelve circles at prime periods spread by a circle's own band, each holding two of its turns, where an octave
+bank locked every voice to its own longest circles (lags 285 to 320) and circles of her group carried nothing.
+
+The build (e5tp): found-circle-bank on W127w's lap end (front/arm_W127w/STATE.3000, its lattice folded back, the bank founded on the end
+and on the mean alike and the lattice founded again from the banked mean, found-level-lane's order; a growth in circles now carries a
+pumped field's chart, a bank circle unpumped), 41 to 320 samples: periods 41 53 67 79 97 113 131
+157 191 223 263 307, two circles a period (24 circles, 512 to 536), each a free turn that closes in its period and holds two of its turns,
+its turn and leak rows at zero and its W columns at zero (every face the state's before it, bit for bit; the host test
+a_circle_bank_closes_each_circle_in_its_prime_period_and_keeps_every_face). On the lattice the read parts of the bank's biases stand
+within 31 grains of the turn's chart (2.3% of the period at 307, 0.3% at 41) and 28 of the leak's; the whole words are the charts. Its card realization is the circles' own.
+
+The arm: 1,000 sections of the wave line (store-2026-11-25-wide-wave, prefix, CODEC_M, W127w's own inputs) on e5to from the banked state,
+beside its control, the same 1,000 sections from the same state without the bank. Read at each lap's mean (MEAN.1000) by write-next on
+panel_wave.tsv at 3,200 samples, window 1,800, both scored with tools/wave_kind.py --first 3200, and the bank's gates read on held speech
+(read-reach gates, circle_periods.py). 1,000 sections is short for columns founded at zero (the 512 circles took two laps to read over
+their control, November 19): a miss here says what 1,000 sections did, never that the bank does not carry a period (rule 10).
+
+Guesses, each with its weight:
+- B1a (0.85): parity host against card on 3 sections of the banked state reads EQUAL.
+- B1b (0.30): the bank's write holds voice 32's period, strength 0.40 or more at a lag within a tenth of 185, where the control's does not.
+- B1c (0.20): the same on voice 96 (lag within a tenth of 71).
+- B1d (0.65): the bank's write's steps of three levels or more within 1.5 times the control's on every voice both write whole.
+- B1e (0.55): after the 1,000 sections, the bank's circles still keep their charge through at least one of their own turns (group N of
+  P or more) at the median over places, on voices 0, 32 and 96: the comparison per sample has not yet raised their friction past a turn.
+- B1f (0.50): the bank's write's mean level within 0.5 of the held voice's on more voices than the control's.
+
+The rule: the line takes the bank where B1b or B1c holds with B1d. A B1e miss says the per-sample comparison spends the bank's memory, and
+the next build is the comparison counted in a cycle's own unit (the level whose sites are the circles' closings).
