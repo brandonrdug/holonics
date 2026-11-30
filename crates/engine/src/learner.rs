@@ -1577,7 +1577,7 @@ impl Learner {
         let word = self.field.word.as_ref().map(|w| (w.periods.clone(), w.key.clone(), w.pure)).zip(self.field.word_at());
         if let Some(((periods, key, _), (base, tables))) = &word {
             g.resize(self.field.material_len(), 0);
-            crate::field::symbol_word::fold(tables, self.field.declaration.alphabet, periods, key.as_deref(), &mut g, *base);
+            crate::field::symbol_word::fold(tables, periods, key.as_deref(), &mut g, *base);
         }
         let spans = spans_of(regions);
         let code_before = code_of(&faces_old, &spans);
@@ -1612,12 +1612,11 @@ impl Learner {
             Some(((periods, key, pure), (base, tables))) => {
                 // [the lead, November 30] A pure word's rows take no step of their own (`SymbolWord::pure`).
                 if *pure {
-                    let rows = self.field.declaration.alphabet + 1;
-                    for &(start, width) in tables.iter() {
+                    for &(start, width, rows) in tables.iter() {
                         step[start..start + rows * width].fill(0);
                     }
                 }
-                crate::field::symbol_word::unfold(tables, self.field.declaration.alphabet, periods, key.as_deref(), &mut step, *base);
+                crate::field::symbol_word::unfold(tables, periods, key.as_deref(), &mut step, *base);
                 Some(*base..self.field.material_len())
             }
             None => None,

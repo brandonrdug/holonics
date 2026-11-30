@@ -333,7 +333,7 @@ impl Constitution {
         // [the lead, November 30] The symbol's word last, its periods' line and its rows' line ([`Constitution::word`]).
         if let Some(w) = &self.word {
             let rows: Vec<String> = w.rows.iter().map(i32::to_string).collect();
-            out.push_str(&format!("word {}{}{}\n{}\n", w.periods.iter().map(usize::to_string).collect::<Vec<_>>().join(" "), if w.five { " five" } else { "" }, if w.pure { " pure" } else { "" }, rows.join(" ")));
+            out.push_str(&format!("word {}{}{}\n{}\n", w.periods.iter().map(usize::to_string).collect::<Vec<_>>().join(" "), match w.tables { 5 => " five", 6 => " six", _ => "" }, if w.pure { " pure" } else { "" }, rows.join(" ")));
             if let Some(k) = &w.key {
                 out.push_str(&format!("key {}\n", k.iter().map(usize::to_string).collect::<Vec<_>>().join(" ")));
             }
@@ -429,11 +429,11 @@ impl Constitution {
             lines.next();
             let pure = head.ends_with(" pure");
             let head = head.strip_suffix(" pure").unwrap_or(head);
-            let five = head.ends_with(" five");
-            let head = head.strip_suffix(" five").unwrap_or(head);
+            let tables = if head.ends_with(" six") { 6 } else if head.ends_with(" five") { 5 } else { 3 };
+            let head = head.strip_suffix(" six").or_else(|| head.strip_suffix(" five")).unwrap_or(head);
             let periods: Vec<usize> = head.split(' ').skip(1).map(|w| w.parse::<usize>().map_err(|_| TowerError::Refused("a word whose periods are not counts"))).collect::<Result<_>>()?;
             let rows = read_numbers::<i32>(lines.next())?;
-            let widths: Vec<usize> = field.word_tables(five).iter().map(|t| t.1).collect();
+            let widths: Vec<usize> = field.word_tables(tables).ok_or(TowerError::Refused("a word on six tables over a level with no unit bank"))?.iter().map(|t| t.1).collect();
             if !crate::field::symbol_word::periods_lawful(&periods) || rows.len() != crate::field::symbol_word::word_len(&periods, &widths) {
                 return refuse("a word whose periods are not pairwise coprime or whose rows are not its periods' length");
             }
@@ -448,7 +448,7 @@ impl Constitution {
                 }
                 None => None,
             };
-            field.word = Some(crate::field::symbol_word::SymbolWord { periods, rows, pure, five, key });
+            field.word = Some(crate::field::symbol_word::SymbolWord { periods, rows, pure, tables, key });
         }
         Ok(field)
     }

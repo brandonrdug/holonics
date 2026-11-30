@@ -8373,8 +8373,8 @@ fn the_symbol_word_moves_a_row_by_its_rings_terms_and_reads_as_before_at_zero() 
     let field = shaped(1);
     let (dw, a) = (field.declaration.width, field.declaration.alphabet);
     let learner = Learner::new(field.clone(), 6);
-    assert!(learner.with_symbol_word(&[4, 6], 6, false, false, false, None).is_err(), "a common factor");
-    let mut worded = learner.with_symbol_word(&[2, 3, 5], 6, false, false, false, None).unwrap().0;
+    assert!(learner.with_symbol_word(&[4, 6], 6, false, false, 3, None).is_err(), "a common factor");
+    let mut worded = learner.with_symbol_word(&[2, 3, 5], 6, false, false, 3, None).unwrap().0;
     let w = worded.field.word.clone().unwrap();
     assert_eq!((w.rows.len(), worded.field.material_len()), (word_len(&[2, 3, 5], &[dw, dw, dw]), field.material_len() + word_len(&[2, 3, 5], &[dw, dw, dw])));
     assert_eq!(worded.field.families_all().len(), field.families_all().len() + 3);
@@ -8405,7 +8405,7 @@ fn the_symbol_word_moves_a_row_by_its_rings_terms_and_reads_as_before_at_zero() 
     let n = field.theta.len();
     assert_eq!(worded.field.theta[l.after + (a + 1) * dw..n], plain.field.theta[l.after + (a + 1) * dw..n], "every other entry moves as the field's");
     // Read onto the word and pure, the rows are their terms' sum after founding and after a section: they stay in the word's span.
-    let (mut pure, powers) = learner.with_symbol_word(&periods, 6, true, true, false, None).unwrap();
+    let (mut pure, powers) = learner.with_symbol_word(&periods, 6, true, true, 3, None).unwrap();
     assert!(powers.iter().all(|&(before, kept)| kept > 0 && kept <= before + before / 1000), "{powers:?}");
     let in_span = |f: &Constitution| {
         let w = f.word.as_ref().unwrap();
@@ -8428,14 +8428,15 @@ fn the_symbol_word_moves_a_row_by_its_rings_terms_and_reads_as_before_at_zero() 
     // A key handed in and the five tables: every symbol's rows in all five stand at its key's terms after a pure section, and the
     // state's text reads back with its key; a key past a ring's period is refused.
     let key: Vec<usize> = (0..=a).flat_map(|u| [(u / 2) % 2, (u * 2) % 3, (u + 1) % 5]).collect();
-    assert!(learner.with_symbol_word(&periods, 6, false, false, false, Some(vec![5; (a + 1) * 3])).is_err());
-    let (mut keyed, _) = learner.with_symbol_word(&periods, 6, true, true, true, Some(key.clone())).unwrap();
+    assert!(learner.with_symbol_word(&periods, 6, false, false, 3, Some(vec![5; (a + 1) * 3])).is_err());
+    let (mut keyed, _) = learner.with_symbol_word(&periods, 6, true, true, 5, Some(key.clone())).unwrap();
     keyed.section(&[region()]).unwrap();
     let w = keyed.field.word.as_ref().unwrap();
-    let tables = keyed.field.word_tables(true);
+    let tables = keyed.field.word_tables(5).unwrap();
+    assert!(keyed.field.word_tables(6).is_none() && keyed.field.word_tables(4).is_none(), "six tables need a unit bank, and four are none");
     assert_eq!(tables.len(), 5);
     let mut off = 0usize;
-    for &(start, width) in &tables {
+    for &(start, width, _) in &tables {
         for u in 0..=a {
             for c in 0..width {
                 let mut ring = 0usize;
