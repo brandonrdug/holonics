@@ -19,3 +19,6 @@ The run-time thread's reading: the opening is a flux and leaks as she fits the m
     moves to the held letters.
 (d) 0.6. MXS's shown moves kept: the reversal on capitals within 8 of DHE's, the shown copies within 12, at 400.
 (e) 0.4. MXS's held reversal falls from its read at 200 to its read at 400 by 5 or more (the opening leaks as she fits the marks).
+
+SCORE, 2026-11-30 17:29 UTC, by the lead: (a) HELD (63, 71), (b) HELD (71), (c) MISSED (MX0 55 and 68 against NBc's 26 and 52: the mixed
+lines alone carry), (d) HELD, (e) MISSED (63 to 71, rising). mixed_lines_p252.txt.
