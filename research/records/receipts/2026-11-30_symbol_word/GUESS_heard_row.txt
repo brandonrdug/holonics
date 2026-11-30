@@ -131,3 +131,49 @@ ruler on the two-stream pass, 60 rows a set, the earlier items at the reference;
      the reversal of held capitals 0.099 to 0.152 an item at 16 bits: 30 of 105 does not follow from the term. Its address
      is fixed on the digits it was shown on, as its content was; the term carries what a lock holds and no more.
  (e) is read at the last tick's head 0, the one head the block holds.
+
+Where the reversal's row stands on a symbol it was not shown, added 2026-11-30 11:30 UTC, before any state of the arm was read
+(heard/heard_where.py on the same output; the control's state, the last tick, head 0; places off the middle item, where the two
+sources differ):
+                              on the item of the answer's own index    on the item counted from the end
+   reverse on digits (238)                  0.003                                   0.991
+   reverse on held capitals (242)           0.226                                   0.065
+   reverse on held lowercase (236)          0.462                                   0.053
+ and on held capitals 0.395 of the row stands on the kind's word. Under the word "reverse", on a set the reversal was not
+ shown with, the head hears the copy's source more than the reversal's. So for the arm, said before it is read: where the
+ gate opens at a held capital's answer place under "reverse", the term writes the item of the answer's own index, a copy.
+ (f) then misses, and its misses read as copies; weight 0.7 that at 400 sections more held capitals under "reverse" are
+ written as the copy's item than as the reversal's.
+
+GUESS_HR1 scored 2026-11-30 12:05 UTC, from the lead's arm HR (p231b, 11:32 to 11:41 UTC, 400 sections; heard_HR.txt), its
+panels as the lead rewrote them at 11:55 UTC, and the host's reads of its four saved states (heard/hr_states.txt,
+hr_places_400.txt, hr_kinds_400.txt, hr_panels.txt).
+ The panels first printed (shown copies 248 of 372, the reversal of digits 77 of 108, the letter 23) were the card's writer's
+ before its repair, and not the term's. On HR/STATE.400 and the panel of none before, the host's writer and the card's gave
+ the same first line in 76 of 168 rows: close on brackets 42 of 42 items on the host and 3 of 42 on the card, which wrote
+ the openers. The training pass's parity stood EQUAL (heard_parity.txt), so the state is the law's; the writer's forward was
+ not. As rewritten the card's file at none before is the host's byte for byte, on the PC and in the container. The scores
+ stand on the rewritten panels (three panels; HR at 400 sections, then the control K):
+ (a) HELD. Shown copies 364 of 372 (360); the reversal of digits 108 of 108 (108).
+ (b) MISSED at 50 and at 65. The letter itself 33 of 108 (20). By records before, 0, 1, 3: 10, 17, 6 (7, 8, 5).
+ (c) MISSED. Its capital 27 (38).
+ (d) HELD. Unwritten 22 (21).
+ (e) MISSED. The gate's mean at a shown copy's answer items at section 100: capitals 0.063, digits 0.182, reversed digits
+     0.198, times shares of 0.92 to 0.99; at 400: 0.111, 0.305, 0.326. Asked: 0.3 by section 100.
+ (f) MISSED, as said at 11:21 and 11:30 UTC before the read. The reversal on held capitals 18 of 105 (13). Off the middle
+     item its 84 places are written as the copy's item 24 times and the reversal's 10 (K: 17 and 8): the 0.7 said at 11:30
+     HELD, and the control shows it was so before the term.
+ (g) HELD. 1,249 ms a section against 1,247 over sections 10 to 99; 1,226 against 1,244 over 100 to 199.
+ Beside the items: sums and differences whole 91 of 96 (89); reversed brackets 105 of 105 (98); products whole 32 of 120 (28).
+ Rule: (b) missed with (e) missed, "the free path took the shown fit before the share opened; the miss's term is the share's
+ pace, and the arm is read once more with that part's octave faster before anything is said of the law."
+ The term misread was the gate's founding and not its rate. The gate's mean at a held letter's answer items stood at 0.073,
+ 0.078, 0.089, 0.098 at 100, 200, 300, 400 sections: most of its travel fell in the first 100 sections, while a shown copy
+ still missed, and 0.008 a hundred after. A rate an octave up doubles a travel that ends near 0.1: a gate near 0.2, 4 bits,
+ the letter 0.47 an item on the hand-set table above. So the rule's second arm is derived and not run; what it was to
+ settle (whether the law carries a held letter once the gate is open) is read on the host in its place: the gate set to
+ one by hand on HR/STATE.400 takes the held letter's own share at its answer items from 0.461 to 0.779, the sums staying at
+ 0.977 to 0.978 (heard/hr_kinds_400.txt). Derived at 10:27 as "founded at zero, every bit of the state is the control's
+ until the first deposit", which is true and is the fault: a product founded with one factor at zero is founded at nothing
+ (deposit_off_span_is_founding), beside a path that takes the fit first (taken_deposits_nothing).
+ The next arm founds the gate's bias at one: GUESS_heard_open.txt (GUESS_HR2).

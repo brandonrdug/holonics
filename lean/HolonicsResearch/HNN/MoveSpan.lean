@@ -78,6 +78,20 @@ its records are made of, and on nothing else.
     (Set by hand at the control's state on the head and tick that hold the source, the term takes an unseen letter from 0.36 of
     her face to 0.74 at 16 bits on its own row; the same head's value through its own chart reaches 0.45: the same record's §14.)
 
+14. **Two faces under one budget of mass** (`budget_cost_bounded`, `budget_gate_step`, `budget_own_step`,
+    `budget_gate_shuts_where_hers_holds`, `record_weight_bounded`; 13:08 UTC). The heard head's shares, summed by symbol, read as a
+    face of their own beside hers, the place's unit of mass split by a gate: `q(a) = (1 − g) p(a) + g π(a)`.
+    - The written symbol's code is at most her face's code and the code of the part the gate left her, `−ln(1 − g)`.
+    - The gate's step moves the written symbol's mass by the step times `π − p` there, and a step of her own face moves it by her
+      part of the budget times the step, whatever the heard face holds: her face is never handed the other face's remainder.
+    - Where her face gives the written symbol at least what the heard face gives it, a wider gate gives the symbol no more mass.
+      Once her lift has taken a shown move, that is every place of the move, so the move as shown gives the gate no covector that
+      opens it, and an unseen symbol sends none: the gate's opening there is its founding or a weight that reads no symbol.
+    - A weight by record that leaks at a rate `A` no greater than a half stays between `A` and `1 − A`.
+    (By hand on saved states: at a gate of one an unseen letter stands at the lock's own share, 0.77 to 0.80; weighed by the two
+    faces' record at a rate of 1/16 it goes from 0.40 to 0.60 inside one record, and the passage pays 0.005 to 0.09 nats a place:
+    the same record's §15.8.)
+
 The count beside item 4, not proved here: rings of periods `p₁ … p_k`, one row a residue, hold `∏ pᵢ` symbols on `Σ pᵢ` rows whose
 words span `Σ pᵢ − (k − 1)` dimensions (each word takes one row of every ring, so the rings' sums agree).
 
@@ -277,5 +291,42 @@ theorem heard_at_zero_gate (dy v δv : E) (δg : ℝ) :
   simp
 
 end Heard
+
+section Budget
+
+/-- Two faces of one place under one budget of mass: the written symbol's mass is at least her face's part of it, so its code is at
+most her face's code and the code of the part the gate left her. -/
+theorem budget_cost_bounded {g p π : ℝ} (hg : 0 ≤ g) (hg1 : g < 1) (hp : 0 < p) (hπ : 0 ≤ π) :
+    Real.log (1 - g) + Real.log p ≤ Real.log ((1 - g) * p + g * π) := by
+  have h1 : 0 < 1 - g := by linarith
+  rw [← Real.log_mul h1.ne' hp.ne']
+  exact (Real.log_le_log_iff (mul_pos h1 hp) (add_pos_of_pos_of_nonneg (mul_pos h1 hp) (mul_nonneg hg hπ))).mpr
+    (le_add_of_nonneg_right (mul_nonneg hg hπ))
+
+/-- The gate's step moves the written symbol's mass by the step times the difference of the two faces there. -/
+theorem budget_gate_step (g δg p π : ℝ) :
+    ((1 - (g + δg)) * p + (g + δg) * π) - ((1 - g) * p + g * π) = δg * (π - p) := by
+  ring
+
+/-- A step of her own face moves the written symbol's mass by her part of the budget times the step, whatever the heard face
+holds. -/
+theorem budget_own_step (g p δp π : ℝ) :
+    ((1 - g) * (p + δp) + g * π) - ((1 - g) * p + g * π) = (1 - g) * δp := by
+  ring
+
+/-- Where her face gives the written symbol at least what the heard face gives it, a wider gate gives the symbol no more mass. -/
+theorem budget_gate_shuts_where_hers_holds {g g' p π : ℝ} (h : π ≤ p) (hg : g ≤ g') :
+    (1 - g') * p + g' * π ≤ (1 - g) * p + g * π := by
+  nlinarith [mul_nonneg (sub_nonneg.mpr hg) (sub_nonneg.mpr h)]
+
+/-- A weight that leaks at a rate `A` no greater than a half stays between `A` and `1 − A` whatever the record gave it. -/
+theorem record_weight_bounded {A post : ℝ} (hA2 : A ≤ 1 / 2) (h0 : 0 ≤ post) (h1 : post ≤ 1) :
+    A ≤ (1 - A) * post + A * (1 - post) ∧ (1 - A) * post + A * (1 - post) ≤ 1 - A := by
+  have hA : (0 : ℝ) ≤ 1 - 2 * A := by linarith
+  constructor
+  · nlinarith [mul_nonneg hA h0]
+  · nlinarith [mul_nonneg hA (sub_nonneg.mpr h1)]
+
+end Budget
 
 end Holonics.HNN.MoveSpan
