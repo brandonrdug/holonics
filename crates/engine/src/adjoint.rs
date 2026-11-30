@@ -835,9 +835,7 @@ impl Constitution {
         if let (Some(b), Some(s)) = (pass.bank.as_ref(), self.scale.as_deref()) {
             if let Some(off) = s.unit_bank_offsets() {
                 let base = self.theta.len() + s.coarse.theta.len() + off.drive[0];
-                for (k, &v) in b.g.iter().enumerate() {
-                    g[base + k] += v;
-                }
+                b.g.add_into(&mut g[base..]);
             }
         }
         // The known stream's own clocks and moments take every tick's covectors and return once, at the end.

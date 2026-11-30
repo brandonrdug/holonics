@@ -7,6 +7,14 @@ state.
   records_index.py write [ROOT]   write ROOT/research/records/INDEX.md
   records_index.py check [ROOT]   exit 1 where INDEX.md is not what the file names give today, naming the first line that differs
 
+The file holds no count, and `.gitattributes` joins its two sides' lines at a merge (`merge=union`), so two branches that each
+added a record merge without a conflict. A merge of that kind can leave a month's lines in the order of its two sides: `check`
+takes a month whose lines are the file names' in any order (it prints `ORDER`), and the next `write` restores the order. The
+counts are this tool's summary line. Reason: until November 30 the file opened with the counts of records and of receipts
+directories and a table of counts by month, which every added record or receipts directory changed, and a day's records stand on
+adjacent lines; on that day one thread's merges of another's branch stopped twice on this file and it was written again by hand
+each time.
+
 Reason: the directory holds more entries than GitHub's listing shows (it stops at the first 1,000), the reading routes of
 research/records/README.md lead to records by subject and list a part of them, and a record is otherwise found only by a search of
 file names in capitals.
@@ -24,7 +32,8 @@ records that is no `.md`, and a file directly under receipts/, is a receipt file
 read, and any other entry is counted as unread and named on the summary's side, never in the index.
 
 ROOT defaults to the directory above this file. tools/test_records_index.py holds the controls and reads the committed index
-against the tree in gate 1, so a record added without `write` fails there.
+against the tree in gate 1, so a record added without `write` fails there; its last control merges two branches that each added
+a record on a stand-in repository and reads the merged index current.
 """
 import os
 import re
@@ -126,8 +135,6 @@ def index(root):
     if None in beside or None in under:
         months.append(None)
     dirs_beside, dirs_under = sum(beside.values()), sum(under.values())
-    dated = sorted(by_month)
-    span = f" from {month_name(dated[0])} to {month_name(dated[-1])}" if dated else ""
     lines = [
         "# Records by date",
         "",
@@ -139,16 +146,12 @@ def index(root):
         "for finding a record by its date or by a word of its title, and it reaches the entries that GitHub's listing of the",
         "directory leaves out (the listing stops at 1,000).",
         "",
-        f"{len(records):,} records{span}. {dirs_beside + dirs_under:,} receipts directories: {dirs_beside:,} beside the records and "
-        f"{dirs_under:,} under [`receipts/`](receipts/). Receipt files that stand alone: {len(alone):,}.",
+        "The file holds no count, so that two branches' added lines join at a merge (`.gitattributes`); a merge can leave a day's lines",
+        "in the order of its two sides until the next `write`. `python3 tools/records_index.py` prints the counts of records and of",
+        "receipts directories (beside the records and under [`receipts/`](receipts/)).",
         "",
-        "| Month | Records | Receipts directories |",
-        "|---|---|---|",
+        "Months: " + ", ".join(f"[{month_name(m)}](#{month_name(m).lower().replace(' ', '-')})" for m in months if m in by_month) + ".",
     ]
-    for month in months:
-        name = month_name(month)
-        link = f"[{name}](#{name.lower().replace(' ', '-')})" if month in by_month else name
-        lines.append(f"| {link} | {len(by_month.get(month, ())):,} | {beside.get(month, 0) + under.get(month, 0):,} |")
     for month in months:
         if month not in by_month:
             continue
@@ -175,6 +178,17 @@ def write(root):
     return counts
 
 
+def by_section(text):
+    """The index's lines by section (its head, then each month), each section's lines sorted: what a merge that joined two sides'
+    lines keeps (`merge=union`), whatever order it left them in."""
+    out = [[]]
+    for line in text.split("\n"):
+        if line.startswith("## "):
+            out.append([])
+        out[-1].append(line)
+    return [sorted(section) for section in out]
+
+
 def check(root):
     """True where the index on disk is what the file names give; else the first line that differs is printed."""
     text, counts, unread = index(root)
@@ -182,6 +196,9 @@ def check(root):
     held = open(path, encoding="utf-8").read() if os.path.isfile(path) else ""
     summary(counts, unread)
     if held == text:
+        return True
+    if by_section(held) == by_section(text):
+        print(f"ORDER {RECORDS}/{INDEX} holds the file names' lines in a merge's order; `python3 tools/records_index.py write` restores it")
         return True
     want, have = text.split("\n"), held.split("\n")
     n = next((i for i, (a, b) in enumerate(zip(want, have)) if a != b), min(len(want), len(have)))

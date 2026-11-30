@@ -170,6 +170,10 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-section-covectors") {
         return athena::ruler::tension::read_section_covectors(&rest[1..]);
     }
+    // [the run-time thread, November 30] The streams' covectors against each other on the host's threads; `train` reads them on the card.
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("read-world-covectors") {
+        return athena::ruler::tension::read_world_covectors(&rest[1..], &mut holonics_engine::realization::Host);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-widths") {
         return athena::ruler::tension::read_widths(&rest[1..]);
     }
@@ -459,6 +463,7 @@ fn train_command(args: &[String], realization: &mut dyn Realization) -> Result<(
         Some("found-closed") => athena::store::found_closed(args),
         Some("try-passes") => athena::ruler::tension::try_passes(args, realization),
         Some("write-next") => athena::ruler::tension::write_next(args, realization),
+        Some("read-world-covectors") => athena::ruler::tension::read_world_covectors(args, realization),
         Some("restore-store") => athena::store::restore(args),
         Some("own-states") => athena::store::own_states(args),
         Some("read-open-rows") => athena::store::read_open_rows(args),
