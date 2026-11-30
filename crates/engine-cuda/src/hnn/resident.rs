@@ -2273,6 +2273,12 @@ impl<'c> Resident<'c> {
         if shares_joined && field.declaration.loud {
             return Err(TowerError::Refused("the heard shares' second face under a loud face has no card realization"));
         }
+        // [the lead, November 30] The woven strings' card half (`field_heard_woven`, `field_heard_woven_back`) read DIFFERS against the host on
+        // D_XWnb's three sections (p263: 85,111 sites, each face off by a share of a grain), so a woven state is refused here until its
+        // parity reads EQUAL; the host half stands and is tested.
+        if field.heard.as_ref().is_some_and(|hr| !hr.weave.is_empty()) {
+            return Err(TowerError::Refused("the woven strings' card half, whose parity against the host does not yet read EQUAL"));
+        }
         // [the lead, November 30] The heard rows' bins, `[t][A]` (`field_heard_bins`), where the field holds heard rows and the batch is a
         // passage read by two streams (`Resident::strand_heard`): the host reads the heard rows in the strand's pass alone
         // (`Constitution::strand_pass`), so a region of the law's batch (a prose region's open places at their domain's weight) meets none.
