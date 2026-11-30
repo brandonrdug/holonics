@@ -1,0 +1,51 @@
+GUESS_W2, fixed 2026-11-30 07:55 UTC by the run-time thread, before any of its states is written or read.
+
+What was read first (text and the lead's panels, no card time of this thread's):
+- The lead built the word on rings (5, 7, 8, 9) with the key u mod m (crates/engine/src/field/symbol_word.rs in its worktree), added
+  beside the free rows (its arm XW) and as the rows alone, projected and taking no step of their own (XP beside the passage, DP on
+  the cross world alone, 400 sections each).
+- Added beside the free rows it carries nothing past the free-row arm's scatter, as derived (copy on the held lowercase set, the
+  letter in either case over three panels: XW 26 and 25 of 108 at 200 and 400 sections; the free rows 16 and 20 at 200 and 400,
+  21, 33 and 17 at 600, 800 and 1,000).
+- As the rows alone it carries nothing either, where this thread derived that it would: at DP's 400 sections the shown moves are
+  written whole (copy on capitals 114 of 123 items, reverse on digits 107 of 108) and the held ones are not (reverse on capitals 4
+  of 101, copy on lowercase 0 of 44 as the letter), and the symbol written in a held item's place shares 0.62 of the 4 rings with
+  the reference where a symbol shares 0.58 by chance. A planted learner with one linear transport a move, on the lead's key and
+  the cross world's shown sets (toy_key.py), gives the reference 0.16 to 0.20 of the face under the reversal and 1.8 shared rings
+  of 4, and 0.94 to 0.97 under copy. So nothing of a held symbol's word reaches the answer in her, and the miss is this thread's.
+
+The term named. The word tied three tables (enc, before, after: a symbol as itself and as a neighbour, 224 a class). The source
+enters her a second way: a class's row in two moment tables (32 a class), whose phase-carried sum over a region's places enters
+every place's opening and every tick's probe and value (crates/engine/src/moment.rs, contact.rs). Those rows stayed free. At DP's
+400 sections a capital's own part of its moment row (the row less its set's mean) has norm 3.5 where its projected word's has 1.5
+(enc), and in 400 sections the item sets' moment rows moved two to three times as far as the lowercase letters' (0.33, 0.19, 0.35
+against 0.11). By the law's third item a move is taken through whatever private rows remain.
+
+The states (ruler states, no deposit; plant_rows.py):
+  MROT_DP = DP/STATE.400 with the capitals' rows in the two moment tables rotated by one letter (A holds B's, ..., Z holds A's) and
+            the digits' by one digit; the three D-wide tables untouched.
+  MROT_XB = XB/STATE.600 (free rows, 1,000 sections of the cross world) with the same rotation.
+  TWIN_ALL = XB/STATE.600 with each lowercase letter's rows in all five tables set to its capital's plus the case's mean difference
+            (GUESS_W1's TWIN plants the three D-wide tables alone).
+The read: the cross world's three write panels on each (about three seconds a panel), scored by item (score_rot.py, score_twin.py).
+
+(a) MROT_DP, copy on the capitals (control 114 of 123 as the source's letter): more items are written as the next letter, whose
+    moment rows the source holds, than as the source's letter (0.5). The source's letter in at least half of the items (0.3).
+(b) MROT_XB, copy on the capitals (control 109 of 126): the source's letter in at least half of the items (0.5); the next letter
+    more often than the source's (0.25).
+(c) On both states, copy and reverse on the digits keep the source's digit in at least three quarters of the items (0.6): the
+    digits' moment rows are alike (cosine 0.87 among them, a digit's own part 0.99 of a row's 2.9).
+(d) TWIN_ALL, copy on the lowercase letters, the letter in either case: 54 or more of 108 (0.7; control 17). TWIN_ALL carries
+    more items than TWIN (0.6).
+
+Rule, by (a).
+- The next letter wins: an address stands on the moment rows, and a word that leaves them free is not yet the only place an
+  address stands. The build: the word ties the two moment tables with the three (five tables on one key), and the lead's DP arm
+  is run again; that arm is then the first read of a word alone.
+- The source's letter wins at DP: the address rides the word and is still not carried to a held word, so the path is not linear
+  in the word (a lock that fits shown words alone). The term is then the readers' keys, and the next read plants a shown capital
+  on a word no symbol holds.
+- Neither wins: a write needs both codes of a symbol to agree (the moment's probe against the table's key), and the word must
+  tie both or neither carries.
+
+Not read here: her text at any of these states.

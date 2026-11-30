@@ -1,0 +1,3 @@
+enc: capital row norm 4.89 lowercase 4.89 case vector 2.89; case vector inside the rows copy was shown on 0.47; planted row against her own lowercase row cos 0.73; case vector over a capital row by lane 0.73 0.55 0.29 0.41 0.21 0.26 0.19
+before: capital row norm 16.27 lowercase 16.68 case vector 7.41; case vector inside the rows copy was shown on 0.71; planted row against her own lowercase row cos 0.65; case vector over a capital row by lane 0.43 0.49 0.46 0.75 0.39 0.41 0.43
+after: capital row norm 11.47 lowercase 15.41 case vector 10.42; case vector inside the rows copy was shown on 0.73; planted row against her own lowercase row cos 0.53; case vector over a capital row by lane 0.91 0.98 1.26 1.15 0.62 0.70 0.59
