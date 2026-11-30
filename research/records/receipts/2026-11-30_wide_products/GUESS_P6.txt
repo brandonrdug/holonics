@@ -1,0 +1,25 @@
+GUESS_P6, fixed 2026-11-30 17:03 UTC by the lead (read from the clock), before any state writes the wide sums' panel.
+
+The question (GUESS_P5's reading): a five-digit product's inner places stand at chance at every multiplier, a doubling's among them, and
+past the place next to the units at 0.06 to 0.15; the reading named the aligned digit's reach at a place two or more from the line's end.
+If the term is the reach and not the product, a sum of two five-digit operands (a width the world never wrote; its carry zero or one)
+misses its far places as the products do, while sums of three digits (the world's) stand whole.
+
+The read: a panel of sums of two operands of equal width, three, four and five digits, no zero digit, sixteen each, none before
+(panel_wide_sums.py), written by the card's writer from WC/STATE.1000, WP/STATE.400 and WW/STATE.400, read by sum_places.py. No training.
+
+(a) 0.7. On WC, three-digit sums whole 12 or more of 16.
+(b) 0.55. On WC, five-digit sums' places two to three from the right (p2, p3) written at 0.35 or less, where three-digit sums' p1 and p2
+    stand at 0.8 or more.
+(c) 0.5. On WC, five-digit sums whole 3 or fewer of 16.
+(d) 0.5. WP (five times the products, no sums trained for 400 sections) under WW on three-digit sums whole by 3 or more.
+
+SCORE, 2026-11-30 17:05 UTC, by the lead (p250, 17:03 UTC, e5th, a reading; sum_places_p250.txt):
+(a) HELD. WC's three-digit sums whole 12 of 16 (places from the right 16, 15, 13 and 13 of 13).
+(b) Not read: WC writes no five-digit sum at its length (0 of 16) and two four-digit sums of 16, so no far place stands to be read.
+(c) HELD. Five-digit sums whole 0 of 16.
+(d) HELD. WP's three-digit sums whole 5 of 16 against WW's 14.
+What it reads. A sum's length is not carried past the widths the world wrote (one to three digits): four- and five-digit sums are written
+at their length in 2 and 0 of 16 lines, as the held product width is (0 of 18). So the sum cannot test the reach at a far place: its
+length fails first. The products' five-digit lines stand at their length (18 of 18) because that width was shown, and their inner places'
+fall past the place next to the units (GUESS_P5) stays the reading of the reach.
