@@ -1,0 +1,16 @@
+written as itself        items= 45 cos enc=0.600 inside enc=0.510 cos before=0.582 inside before=0.627 cos after=0.266 inside after=0.470
+written as its capital   items= 26 cos enc=0.600 inside enc=0.498 cos before=0.576 inside before=0.613 cos after=0.315 inside after=0.492
+neither                  items=253 cos enc=0.572 inside enc=0.482 cos before=0.534 inside before=0.576 cos after=0.233 inside after=0.459
+corr(carried, cos enc) = +0.192
+corr(carried, inside enc) = +0.132
+corr(carried, cos before) = +0.172
+corr(carried, inside before) = +0.225
+corr(carried, cos after) = +0.228
+corr(carried, inside after) = +0.159
+place 0: items=72 itself=17 capital=18
+place 1: items=72 itself=11 capital=2
+place 2: items=72 itself=10 capital=6
+place 3: items=54 itself=6 capital=0
+cos enc lowest third: items=108 carried=12 (0.11)
+cos enc middle third: items=111 carried=22 (0.20)
+cos enc highest third: items=105 carried=37 (0.35)
