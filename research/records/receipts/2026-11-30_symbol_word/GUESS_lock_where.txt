@@ -1,0 +1,67 @@
+GUESS_LK1, fixed 2026-11-30T13:24:39Z, before any read of where head 0's share goes by site, and before any read of DC0's heard face by item.
+
+What is read: on the saved reads of the cross world's practice rows (read-reach ... heard:3:0, the panel of none before), at the answer
+items of a copy on held lowercase, head 0's last-tick shares by SITE (the fifth column), at the control's state K (400 sections) and at
+DC0's (the located word, 400 sections). The known figure: the head's share on the item's own symbol, by item, at K: 0.964, 0.854, 0.677,
+0.812, 0.503 (items 1, 2, 3, 4, 5+); on shown capitals 0.999, 0.995, 0.989, 0.974.
+
+The derivation. The contact is z_ij = 2^(-beta) sum_m [D Re(conj(p_im) k_jm) - D^2 |k_jm|^2 / 2] - (1 + psi) floor(log2 |i - j|), the
+probe p_i = W_p r_i + b_p read from the answering place's state and the key k_j = W_k r_j + b_k from the source's. An answering place
+opens on its moment and on E-(u_(i-1)), the symbol written before it; a source's state holds E(u_j) and E-(u_(j-1)). Line lengths vary,
+so no fixed offset addresses item n: past the first item the address is the match of the probe's "the symbol before me" against the
+key's "the symbol before me", which is a product through W_p and W_k, both deposited only on the rows of the shown sets. At the first
+item the symbol before is the line's mark, shown in every record. So:
+
+(a) 0.65: at K, at items 2 and later of a copy on held letters, at least 0.6 of the head's mass that is NOT on the item's source site
+    stands on other sites of the same source line (the match slipping along the line), and under 0.2 of it on the answer's own
+    earlier places.
+(b) 0.6: of that slipped mass on the source line, the largest part stands on the sites next to the right one (distance 1), more than
+    on all farther source sites together.
+(c) 0.55: at DC0's state the head's share on the item's source site at items 2 and later is higher than K's by 0.08 or more in the
+    mean over those items (K's mean over items 2 to 5+ is about 0.71): a letter whose rows are shared with shown symbols is matched
+    through W_p and W_k as they were deposited.
+(d) 0.7: on shown capitals at K the same read gives 0.97 or more on the source site at every item (a control of the reading: the
+    site figure agrees with the symbol figure).
+
+A miss names its term: (a) missed with the mass on the answer's own places says the head reads her own writes (a self-match); (a) missed
+with the mass outside the record says the match is by place and not by the symbol before. (c) missed says the word's shared rows do not
+pass the address, and the lock is positional or the word's rows are not the ones W_p and W_k read.
+
+SCORED 2026-11-30T13:28:02Z on heard/lock_where.txt (lock_where.py, lock_rest.py; saved reads, no card): 0 of 4.
+
+(a) MISSED. At K, items 2 and later of a copy on held letters (28 places): the source 0.719; of the 0.281 that is elsewhere, other
+    items of the line hold 0.127 (0.45 of it), the line's other places 0.125 (0.44), her answer's earlier places 0.028 (0.10). The
+    second clause held (under 0.2 on her own places) and the first did not.
+(b) MISSED. The source items next to the right one hold 0.060 and the farther ones 0.067.
+(c) MISSED by its own letter: DC0's source share at items 2 and later is 0.795 against K's 0.719, a gap of 0.076 where 0.08 was
+    guessed, over 28 places whose means by index range from 0.55 to 0.99. And the read does not bear the reason given: at DC0 the first place
+    holds 0.36 of head 0 at the line's own places (0.85 at K) and head 0's last tick is not its reversal's address even on shown digits
+    (0.166 on the source), so the head's part in the two states is not one part.
+(d) MISSED. On shown capitals at K the source holds 1.000, 0.999, 0.896, 0.848 and 0.969 by item: two of five under 0.97. The site
+    figure and the symbol figure agree at every item.
+
+The misread term. The guess gave the head one way to miss, the match slipping along the line, and no resting place. The head has one:
+the record's first place holds 0.85 of head 0's last-tick share at the places of the line itself (1,082 places at K), and the "line's
+other places" of (a) are that place (0.101 of the 0.103 at K over all 36 items). An item's lock is a contest between its source's
+match and the rest, and it is lost two ways in equal parts: to another item (0.101) and to the rest (0.101; half the head or more at
+3 of 36 items). I derived the address from the contact's product alone and did not read where the head stands at a place that
+addresses nothing, which the same saved read prints at every place of every row.
+
+A DATED ADDITION, fixed 2026-11-30T13:31:16Z, before the read it names (GUESS_LK2). The table of the first read shows a shown copy
+of brackets with 0.304 of the head on another item of the line, where a line of brackets repeats its symbols. If the address past the
+first item is a match on the item written just before, a repeated symbol sends the head to every item that follows that symbol.
+(e) 0.6: at K, at items 2 and later of a copy on brackets, 0.6 or more of the head's share on another item of the line stands on
+    items whose own predecessor in the line holds the symbol of the right item's predecessor (the items that follow the same symbol).
+(f) 0.55: the items that hold the right item's own symbol and do not follow the same symbol take under 0.2 of it.
+A miss of (e) with the share on the items of the item's own symbol says the last tick's probe already holds the symbol (an earlier
+tick found it) and the match is on the symbol itself; a miss of both says the address is neither.
+
+SCORED 2026-11-30T13:31:40Z on heard/lock_where.txt (lock_repeat.py): 1 of 2.
+(e) MISSED. At K, items 2 and later of a copy on brackets (32 places): the source 0.371, the other items that follow the same symbol
+    0.197, those that hold the item's own symbol only 0.043, the rest of the items 0.138. The followers take 0.52 of the share on other
+    items where 0.6 was guessed.
+(f) HELD: the items of the item's own symbol take 0.11 of it.
+An item of each kind holds 0.150 (a follower; 1.31 of them a place), 0.042 (the same symbol only; 1.03) and 0.068 (neither; 2.03), and
+the right source 0.371. So the item written just before is one operand of the address (a follower holds 2.2 times an item that shares
+nothing) and not the whole of it: the right item still holds 2.5 times a follower, by something that reads its place along the line.
+The misread term of (e): I took the match on the symbol before for the whole address past the first item.

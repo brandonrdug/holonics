@@ -1295,3 +1295,70 @@ Not checked: any of these forms trained (every figure is a saved state's faces j
 to the head's shares, which pulls the lock toward one wherever the gate is open; a weight by record with unequal rates in
 and out; the weight on rows that hold several records of one kind with unseen letters in the records before; another tick
 or head; her text.
+
+### 15.9 Where the head's share stands when it is not on the source (added 13:28 UTC)
+
+§15.8's ceiling is the head's share on an unseen letter's source, 0.77 at the control's state. This section reads where the
+other 0.23 stands, on the same saved reads (`heard/lock_rest.py`, `heard/lock_where.py`, table `heard/lock_where.txt`;
+no card, under a minute). The guess `GUESS_lock_where.txt` was fixed at 13:24 UTC before the read and missed on all four
+of its items; its dated addition scored 1 of 2.
+
+**The head has a resting place.** At the places of a practice line itself, before any answer, the record's first place
+holds 0.85 of head 0's last-tick share at the control's state (1,082 places), 0.85 at HR's, 0.53 at HR2's and 0.36 at
+DC0's. A place that addresses nothing leaves the head there, so an item's lock is a contest between its source's match and
+the rest.
+
+**At the answer items** (the control K at 400 sections; the head's share on the item's source, on another item of the
+line, on the record's first place, on the line's other places, on her answer's earlier places; then the count of items
+where the first place holds half the head or more, and where another item does):
+
+| kind | items | source | another item | the first place | the line's other places | her answer | rest ≥ ½ | another item ≥ ½ |
+|---|---|---|---|---|---|---|---|---|
+| copy, digits (shown) | 42 | 0.891 | 0.061 | 0.000 | 0.000 | 0.048 | 0 | 0 |
+| copy, capitals (shown) | 42 | 0.948 | 0.029 | 0.021 | 0.001 | 0.001 | 1 | 1 |
+| copy, brackets (shown) | 40 | 0.483 | 0.304 | 0.176 | 0.036 | 0.000 | 8 | 11 |
+| copy, lowercase (held) | 36 | 0.773 | 0.101 | 0.101 | 0.003 | 0.022 | 3 | 1 |
+| reversal, digits (shown) | 36 | 0.990 | 0.008 | 0.001 | 0.000 | 0.000 | 0 | 0 |
+| reversal, brackets (shown) | 35 | 0.572 | 0.165 | 0.112 | 0.150 | 0.000 | 2 | 3 |
+| reversal, capitals (held) | 35 | 0.122 | 0.432 | 0.395 | 0.047 | 0.004 | 12 | 16 |
+| reversal, lowercase (held) | 35 | 0.116 | 0.524 | 0.258 | 0.053 | 0.048 | 8 | 16 |
+
+Three statements of the table. (i) A copy's lock on held letters is lost two ways in equal parts, to another item of the
+line (0.101) and to the rest (0.101), and the rest takes whole items: half the head or more at 3 of 36, and 0.46 and 0.47
+at two more. By the item's index the source holds 0.964, 0.854, 0.677, 0.812 and 0.503, and the line's places that are no
+item (the first place nearly all of it) 0.03, 0.00, 0.15, 0.10 and 0.28: the share at rest grows along the line (6 to 8
+places an index). (ii) A reversal's address is bound to the
+symbol set it was shown on, even where that set is shown to the other moves: on capitals, which the copy reads at 0.948,
+the reversal's source holds 0.122, and the head stands on another item (0.432) or at rest (0.395). (iii) Head 0's last
+tick is not what writes a copy of brackets (0.483 on the source where her face gives the bracket 0.997, §15.8), so the
+table reads one head at one tick and no more.
+
+**The guess, 0 of 4.** (a) At items 2 and later of the held copy, 0.6 or more of the share off the source would stand on
+other items of the line: 0.45 does, and 0.44 stands at the rest. (b) The neighbours of the right item would hold more than
+the farther items: 0.060 against 0.067. (c) DC0's source share at items 2 and later would stand 0.08 or more over K's:
+0.795 against 0.719, a gap of 0.076 over 28 places whose means by index range from 0.55 to 0.99, and the two states' heads are not one
+part (at DC0 the first place holds 0.36 of the head on the line, and head 0's last tick holds 0.166 of a shown reversal's
+source). (d) Shown capitals would read 0.97 or more at every item: 0.896 and 0.848 at items 3 and 4. The misread term is
+the rest. The guess derived the address from the contact's product alone, as a match on the symbol before the place, and
+gave the head one way to miss; it did not read where the head stands at a place that addresses nothing, which the same
+saved read prints at every place of every row.
+
+**What the wrong item shares with the right one** (`heard/lock_repeat.py`; a second guess, fixed at 13:31 UTC before this read:
+1 of 2). A line of brackets repeats its symbols, and a shown copy of brackets leaves 0.304 of the head on another item. At
+items 2 and later (32 places at K) the source holds 0.371; the other items that follow the symbol the right item follows hold
+0.197 (1.31 such items a place), those that hold the item's own symbol and no more 0.043 (1.03 a place), and the rest 0.138
+(2.03 a place). An item that follows the same symbol holds 0.150, one that shares nothing 0.068, and the right one 0.371. So
+the item written just before is one operand of the address, and something that reads the item's place along the line is
+another: the guess that the followers would take 0.6 of the share on other items read 0.52, and the guess that the item's own
+symbol is no operand held (0.11). On the sets whose lines do not repeat (digits, capitals, letters) the read says nothing.
+
+What stands: the ceiling of §15.8 is two terms, and a form that reads the head's shares as a second face writes the
+record's first symbol wherever the lock does not close (at K's state, on a tenth of the mass of a held copy and a quarter
+to four tenths of a held reversal's). Neither term is a gate's or a join's; both are the lock's own, deposited by her training on
+the shown sets.
+
+Not checked: which operand of the contact holds the rest at the first place (its key, the head's bias or the falloff);
+whether an item's lock fails by its letter or by its place along the line (36 items do not part the two); the other heads
+and ticks parted this way (§14's map reads the source's share alone: head 0 holds a copy's source from the second tick on,
+and no head at any tick holds a held reversal's above 0.13); the three panels with records before; DC0's address for a
+reversal; what reads the item's place along the line.
