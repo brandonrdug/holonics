@@ -2045,7 +2045,7 @@ pub fn found_word(args: &[String]) -> Result<()> {
     let (project, pure, five) = (words.contains(&"project"), words.contains(&"pure"), words.contains(&"five"));
     let keyed: Vec<&str> = words.iter().copied().filter(|w| w.starts_with("key:")).collect();
     if args.len() < 6 || words.iter().any(|w| !matches!(*w, "project" | "pure" | "five") && !w.starts_with("key:")) || keyed.len() > 1 || words.len() != usize::from(project) + usize::from(pure) + usize::from(five) + keyed.len() {
-        return Err("found-word STATE STATE_SHA OUT PERIODS RATE [project] [pure] [five] [key:PATH:SHA|key:likeness]".into());
+        return Err("found-word STATE STATE_SHA OUT PERIODS RATE [project] [pure] [five] [key:PATH:SHA|key:likeness|key:code:N]".into());
     }
 
     let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
@@ -2061,6 +2061,16 @@ pub fn found_word(args: &[String]) -> Result<()> {
     let rate: u32 = args[5].parse()?;
     let key: Option<Vec<usize>> = match keyed.first() {
         // [the lead, November 30] `key:likeness`: the key located from the state's own rows (`symbol_word::locate_key`).
+        // [the lead, November 30] `key:code:N`: a key that is a code on the first N classes (`symbol_word::locate_code`).
+        Some(k) if k.starts_with("key:code:") => {
+            let distinct: usize = k["key:code:".len()..].parse()?;
+            let tables = end.field.word_tables(five);
+            let (k, residual, opening) = holonics_engine::field::symbol_word::locate_code(&tables, end.field.declaration.alphabet, &periods, &end.field.theta, distinct).ok_or("a code on more classes than the rings hold addresses")?;
+            let n = periods.len();
+            let held: std::collections::BTreeSet<&[usize]> = k.chunks(n).take(distinct).collect();
+            println!("FOUND_WORD_KEY code distinct={distinct} addresses_held={} residual={residual} opening_residual={opening}", held.len());
+            Some(k)
+        }
         Some(&"key:likeness") => {
             let tables = end.field.word_tables(five);
             let (k, residual, opening) = holonics_engine::field::symbol_word::locate_key(&tables, end.field.declaration.alphabet, &periods, &end.field.theta);
