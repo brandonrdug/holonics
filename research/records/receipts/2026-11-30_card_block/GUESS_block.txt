@@ -25,3 +25,14 @@ never read alone, so (c) may be exceeded.
 Rule: the block stays where gate 3 reads EQUAL and (c) reads 0.08 s or more. Refusals of capacity: the block takes the margin's
 other half. Refusals of placement over 10 a section: the placement is the next loop's subject (the peak's take lines name what
 stands in the way).
+
+SCORE, 2026-11-30T02:15Z (the lead's three reads on the PC's card, 01:42 to 01:58 UTC; tables.txt, the last table).
+(a) A miss: the block's peak 9,419,370,752 octets, 9.42 GB, against 13.67. The term misread: the old live set's 14.80 GB was
+    taken as the lengths asked plus the classes' rounding. About 5 GB of it was three takes holding kept buffers far longer
+    than they asked, because under the budget's pressure a take was served by the least kept buffer at least its class with no
+    upper bound: contact.rs line 208 asked 0.24 GB and held 2.09, line 176 asked 4.20 and held 6.66, and the pair and crowd words
+    asked 0.10 and held 0.70. The premise table printed their count (2,096 takes served by a longer kept buffer) and the guess
+    priced none of their octets. So 4.4 GB of the block is never carved.
+(b) Held: 0 refused in 20 sections.
+(c) Held: 0.23 s a section less (control 1,255 to 1,269 ms after its first run, block 1,029 to 1,044 after its first).
+Gate 3 read EQUAL. By the rule the block stays; it merged as #1252.

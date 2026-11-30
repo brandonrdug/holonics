@@ -123,3 +123,25 @@ stays where gate 3 reads EQUAL and the section is 0.08 s shorter or more.
 `holonics_engine_cuda::hnn::resident::{Ranges, Block, Resident::take_with, Resident::open_block}`,
 `holonics_engine_cuda::hnn::card::Card::span`, `holonics_engine_cuda::cuda::DeviceBuffer::span`; the profile's `block`
 (`hnn::profile::FieldProfile`) and its line in `crates/athena/src/main.rs`; `tools/gate_engine.sh`, `tools/test_gate_engine.py`.
+
+## 8. The card's reads and the score
+
+The lead's three reads on the PC's card, 01:42 to 01:58 UTC (`tables.txt`, the last table), after which sections 5 and 6 read as
+the record of what stood before them.
+
+- The engine's gate read EQUAL in 11.3 minutes: parity on 3 sections of a state with every block of the unit bank and the asker's
+  weight live, 24 of 24 sections reproduced, the read of 2,000 places against the reference. A first attempt stopped in its parity
+  after 0.6 s with no call made; its log was replaced and its cause was not read.
+- A profile of 20 sections: the block 13.87 GB, 109,709 takes served from it and 8 from the driver, none refused, its peak 9.42 GB;
+  the allocations 433 ms where the profile before read 4,230.
+- One timing hold, 20 sections a run, median a section: the build before 1,255 to 1,269 ms after its first run, the block 1,029 to
+  1,044. A section is 0.23 s shorter, 1.26 to 1.03 s.
+
+The score of `GUESS_block.txt`. The peak missed, 9.42 GB against 13.67: the old live set's 14.80 GB had been read as the lengths
+asked plus the classes' rounding, where about 5 GB of it was three takes served, under the budget's pressure, by kept buffers far
+longer than they asked (one asked 0.24 GB and held 2.09, one 4.20 and 6.66, one 0.10 and 0.70). The premise table printed their
+count and the guess priced none of their octets. The refusals held (none) and the time held (0.23 s where 0.15 to 0.25 was
+guessed). By its rule the block stays; it merged as #1252.
+
+What the peak leaves: 4.4 GB of the block is never carved. The batch is cut at 0.8 of the budget and its peak stood at 0.88 of
+that cut, so the cut's share is a width with a read behind it now, and raising it is an arm of its own.

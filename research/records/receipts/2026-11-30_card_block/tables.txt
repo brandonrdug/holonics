@@ -60,3 +60,19 @@ PEAK_LINE line=320 octets=120061952
 parity   505.5 s   (3 sections, the host's side at 10 threads, peak resident 12,679,468 KiB)
 repro     22.1 s   (24 sections on the card)
 read    1197.2 s   (read-cavity, 11 slices of 20,000 places; the first four slices 140.6, 114.4, 117.6 and 119.3 s)
+
+# the block on the card: the lead's three reads of November 30, 01:42 to 01:58 UTC (the build of this change merged with main)
+gate 3   EQUAL in 11.3 min: parity 3 sections unequal=0 (a state with every block of the unit bank and the asker's weight live),
+         24 of 24 sections reproduced, the read of 2,000 places EQUAL against the reference
+         (a first attempt at 01:39 stopped in its parity after 0.6 s with no call made; its log was replaced, its cause not read)
+profile  20 sections: card free at open 15,638,986,752 of 16,769,024,000, batch budget 13,365,477,376
+         FIELD_PROFILE_BLOCK octets=13872594688 served=109709 peak=9419370752 refused=0 refused_octets=0
+         takes served 109,709, allocated from the driver 8; batches 128, peak_store 10,689,840,256
+         allocations_ms 433 over 20 sections (4,230 in the profile before)
+         PEAK phase=face_launch live=9419370752
+         PEAK_LINE 176: 4,198,152,704   295: 1,280,362,752   219, 220, 221: 371,196,416   223: 371,195,904
+                   202: 240,212,992     208: 240,212,992     440: 235,274,240   302: 185,598,208
+timing   one hold of the card's lock, process list empty, 20 sections a run, median ms a section
+         control (the build before)  warm 1,467   1,420   1,260   1,269   1,255
+         block                              1,091   1,044   1,030   1,029
+         order: warm, control, block, block, control, control, block, block, control

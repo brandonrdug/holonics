@@ -1,0 +1,37 @@
+GUESS_D1, fixed 2026-11-30T02:35Z, before any state trained with a tension a world and before any read that splits the terrain's
+code by world.
+
+Premise read first (the lead's logs and panels of November 29 and 30; tables.txt):
+  the terrain panel, 96 held arithmetic records written whole: 58 to 69 at nine states without the sentence world (mean 63.1),
+  53 to 63 at six states 100 and 200 sections into it (mean 57.2), 49 and 53 at the two states 1,400 sections into it;
+  a section's terrain: 342.3 regions of 2 records and 12,255 sites without the sentence world (35.8 sites a region), 208.8 regions
+  and 12,638 sites with it; the kinds turn six arithmetic then four sentence (terrain_section), so 125.3 regions a section are
+  arithmetic, 250.6 records where the line met 684.5, and a sentence region is 97.6 sites;
+  the misses at the two late states are a digit where another digit stands, at the reference's length in 40 of 47 and 38 of 43,
+  and no letter; reverse and copy keep their first symbol (15 of 16) and lose later ones.
+
+Derived (atlas deposition.shared-entry-lever-point, receipt.terrain-held-by-its-tension):
+  the two worlds turn inside one budget set by one tension, the mean code over both worlds' open places, so the arithmetic
+  world's dose fell to 0.37 of the line's and its own misses do not raise its share (the tension rose 1.32 to 1.455 bits a place
+  and the budget 3%);
+  a shared entry rests at Σ w h z / Σ w h and a stream pays ½ h (θ* − z)²; with arithmetic's weight cut to r of itself, what it
+  pays at an entry it held with share λ grows by 1 / (1 − λ (1 − r))²: 5.4 times at λ = 0.9, 2.1 at 0.5, 1.1 at 0.1 for r = 0.37.
+  The price lands on the entries arithmetic held against prose. The sentence world's own pull is the same lever's second term,
+  w_s h_s (z_s − z_a) over the same sum, and the logs do not part it from the first.
+
+Weights: the dose carries over half of the price, 0.6; the sentence world's own pull over a third, 0.4.
+
+Arm: from the weight arm's state at 400 sections (AB9w_400), each world holding its own tension and taking its own share,
+s_k = S · T_k / (T_p + Σ_j T_j), 400 sections; control: the same sections on the one tension. Read: the terrain panel and the
+sentence panel at every save of both.
+
+(a) The arm's terrain panel, its mean over the saves at 200, 300 and 400 sections, stands 6 records or more over the control's
+    mean at the same saves.                                                                                       weight 0.6
+(b) Copy and reverse together (32 records) recover 3 or more against the control.                                 weight 0.5
+(c) The sentence panel's mean over the same saves falls by no more than 3 of 64 against the control.              weight 0.55
+
+Rule: (a) holds: a tension a world stays, and every world added after takes its own. (a) under 2 records: the dose is not the
+term; the sentence world's own pull is, and the next loop is a ruler that reads the worlds' covectors against each other by
+family at one state. Between: 400 more sections (a learner's null is held to a length; the price took 1,400 sections to stand).
+Not derived: how fast the level returns (the fall read about half its size by 150 sections); the split of the tension by world;
+whether the panel on a mean of states reads the same price as on end states.
