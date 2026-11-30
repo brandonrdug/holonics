@@ -33,3 +33,24 @@ about 0.45 bits a 200 sections at 2^-9. The joined code at the first answer plac
 0.949 against 1.007), the control 0.695 against 0.714 (0.980 against 0.998). G-B7 missed (0.058 past the head, at least 0.1 guessed);
 against the control's joined code the gate rate buys 0.031 bits past the head and costs 0.016 at span 0. Over all 56,550 places AB9's
 joined code 2.6093 bits a place against the control's 2.6491.
+[2026-11-30T00:46:51Z] p185, before it runs: AB9 continued 800 sections at 2^-9 from its STATE.400 (e5sn), saves every 400, read by
+bank_gate_roles.py and joined_at_answer.py at 400 and 800, and the sentence panel at the end. Guesses:
+G-B8 (0.55): circle 2's contrast reaches at least 2.5 bits of chart by 800 more sections (the opening of 0.45 bits a 200 sections slowing).
+G-B9 (0.45): the joined code past the head at the first answer place stands at least 0.1 bits under her own face's at the end.
+G-B10 (0.5): the panel's agree records write at least 9 of 16 whole at the end (7 at the arm's 1,000 at the line's rate).
+[2026-11-30T00:54:00Z] p185 stopped before it took the card (it had trained nothing), and G-B8 to G-B10 are withdrawn with it,
+unread. In its place two arms of 400 sections after gate 3, one change apart: p186, AB9 continued at its own rates on e5sn (the build
+before the asker's weight, whose bits the new build returns at a weight of zero: the module's digest test); p187, AB9 grown by the asker's
+block at zero with its rate at 2^-6 (tools/grow_bank_ask.py, read back byte for byte on e5so) on e5so. The run-time thread's GUESS_W1:
+the answer's first symbol's gain from the bank passes 0.20 bits within 400 sections and stays over the control's (0.55); the subjects'
+cost a place stays over 0.010 under answers-only (0.65). The lead's: G-B11 (0.5): circle 2's contrast in the control reaches at least
+2.0 bits of chart at its 400 sections (1.20 at AB9's 400).
+[2026-11-30T01:40:20Z] Scored on p186 (control, AB9 at its own rates on e5sn) and p187 (AB9 with the asker's weight at 2^-6 on e5so),
+400 sections each from AB9's STATE.400. The panel's agree records: 12 of 16 whole with the weight against 7 (all five records that differ
+go to the weight: runs, swims, jumps, sing, sing where the control wrote waits, waits, waits, swim, wait); the panel 29 of 64 against 24
+(plural 7 against 11, tense 6 against 4, nest 4 against 2). The bank's own gain at the first answer place (her own face's code less the
+joined): 0.183 bits at 200 and 0.107 at 400 with the weight, against 0.085 and 0.035; joined against the control's joined at 400: 0.522
+against 0.580 bits (past the head 0.721 against 0.814, span 0 0.250 against 0.261). Over all 56,550 places the join costs +0.0346 bits a
+place over her own face with the weight against +0.0115. GUESS_W1's first clause missed (the gain reached 0.183, not 0.20, and fell to
+0.107 by 400) and its second held (over the control's at both reads); its third (the subjects' cost over 0.010) held. G-B11 missed (circle
+2's contrast +1.58 in the control at its 400, at least 2.0 guessed; +1.48 with the weight).
