@@ -5,11 +5,13 @@ Counts only; the panel's records are generated arithmetic.
 
 | File | What it holds |
 |---|---|
-| `GUESS_dose.txt` | the guess on a tension a world, fixed before any state trained with one |
-| `tables.txt` | the terrain panel at 17 states by kind; where each write first leaves its reference answer; a section's terrain by arm and the line's dose by lap |
+| `GUESS_dose.txt` | the guess on a tension a world, fixed before any state trained with one, and its score |
+| `GUESS_streams.txt` | the guess on the streams' covectors read against each other at one state (`read-world-covectors`), fixed before the read was compiled |
+| `tables.txt` | the terrain panel at 17 states by kind; where each write first leaves its reference answer; a section's terrain by arm and the line's dose by lap; the tension-a-world arm and its control |
 | `terrain_miss.py` | the ruler of the second table (`python3 -I terrain_miss.py NAME=DIR ...`, each `DIR` a `write-next` read of the terrain panel) |
 
 Device line. The states were trained and the panels written on the PC's card by the lead. This thread read their logs and writes
 as text on the PC's host, seconds each, and ran nothing on the card.
 
-Not checked: the tension split by world; the panel on a mean of states; any state trained with a tension a world.
+Not checked: the panel on a mean of states; `read-world-covectors` on any state (it compiles, its lints and the crate's host tests
+pass, and its table tool recovers planted shares; it has opened no state and no card).

@@ -1,0 +1,35 @@
+GUESS_R1, fixed 2026-11-30T03:00Z, before `read-world-covectors` was compiled and before any state was read by it, and before the
+panels of the tension-a-world arm (p196) and its control (p197) were read by this thread.
+
+The read (athena::ruler::tension::read_world_covectors, tools/world_covectors.py): at one saved state, each stream's covector
+summed in eight groups of sections; a product of two streams read from unlike groups alone, in the metric of the deposit's step,
+C(X, Y) = Σ_i X_i Y_i 2^(−rate_i) / √(v_i + 1) (what Y's push moves X's own cost by in a section); the passage's and the sentence
+world's shares of the push against the arithmetic world's standing covector, σ_p = −C(a, p) / C(a, a) and
+σ_s = −C(a, s) / C(a, a), each with its spread from the reads that leave one group out.
+
+Derived before the read:
+  a deposit whose step is a first moment over the root of a second moves an entry by the sign and size of the streams' summed
+  covector there, so C(a, a + p + s) = C(a, a) (1 − σ_p − σ_s) is the rate at which the arithmetic world's own cost falls;
+  where σ_p + σ_s stands over one its cost is rising, at one the entry rests, under one it is being regained;
+  at the cut of its dose to r = 0.366 the sum stood at 1 / r = 2.7 (its own summed covector fell to r of itself and the others'
+  did not), and it relaxes toward one as the entries move to the new rest;
+  the terrain panel was still falling between 150 and 1,400 sections of the sentence world (6 records, then 12), so at 1,400
+  sections the sum stands over one;
+  the sentence world compares its answers' places alone (terrain_section, November 29 22:40 UTC), about a quarter of the
+  arithmetic world's compared places a section and a few hundredths of the passage's, so its part of the push is the smaller.
+
+State: the weight arm's state at 400 sections (AB9w_400: the sentence world on, one tension), 32 sections, on the card.
+
+(a) Of the push against the arithmetic world's covector over the whole material, the sentence world's part σ_s / (σ_p + σ_s)
+    is under 0.25.                                                                                                weight 0.6
+(b) σ_p + σ_s stands between 1.1 and 2.0.                                                                         weight 0.5
+(c) The planted law (the arithmetic world's two halves against each other) reads between 0.8 and 1.2 over the whole material
+    at 32 sections, so the read reaches.                                                                          weight 0.6
+(d) At the tension-a-world arm's state at 400 sections σ_p + σ_s stands 0.15 or more under its control's at 400 sections
+    (the arithmetic world regaining where its dose returned).                                                     weight 0.55
+(e) The read takes under 2 minutes on the card for 32 sections (a section's regions read once, in four calls, at 1.3 to 2.5 s
+    a section, and the state's open).                                                                             weight 0.6
+
+Rule: where (a) holds the dose is the term and a tension a world is the repair, its pace read by (b) and (d) at one state in
+place of 400 sections. Where the sentence world's part is over 0.5, the entries are to be parted (the families where it stands
+largest name them). Between, both. Where (c) misses, the read is run at 64 sections before any share is quoted.

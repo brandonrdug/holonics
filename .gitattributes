@@ -17,5 +17,7 @@ research/** linguist-documentation
 docs/canon/** linguist-documentation
 
 # The records' index is written by tools/records_index.py from the file names, so a pull request's
-# diff folds it.
-research/records/INDEX.md linguist-generated
+# diff folds it. Two branches that each added a record change adjacent lines of it, so its two
+# sides' lines are joined at a merge (the file holds no count; tools/records_index.py check takes a
+# month's lines in any order, and tools/test_records_index.py merges two such branches).
+research/records/INDEX.md linguist-generated merge=union

@@ -56,3 +56,21 @@ AB9w sections=400 regions=208.8 records=417.6 budget=12639 world_code=1455178 pa
 W81t 682.8   W90 665.5   W103 663.0   W109 656.2   W113 655.8   W124 660.3   W134 674.9   W142b 670.4 (2,356 sections)
 # the terrain's count of records met: 130,640,832 at C's section 200 and 131,117,232 at AB9w's section 400, so 613,300 records
 # since the arms' common state, six in ten of them arithmetic: 368,000 where the line would have met 958,000
+
+# 4. The tension-a-world arm (p196, ABd) and its one-tension control (p197, ABe), 400 sections each from AB9w's state at 400 on the
+#    build e5su, read 2026-11-30T03:06Z from the lead's logs (widths/p196.out, widths/p197.out; probe/ABd.log, probe/ABe.log).
+#    whole/opening/first by kind, then the sentence panel's records written whole of 64.
+ABd200 whole 52/96 opening 54/96 first 71/96 | sum 4/4/6 of 16 difference 9/9/10 of 16 product 5/5/8 of 16 close 8/10/16 of 16 copy 12/12/15 of 16 reverse 14/14/16 of 16 | sentences 30/64
+ABd300 whole 63/96 opening 67/96 first 77/96 | sum 9/9/10 of 16 difference 11/11/11 of 16 product 6/6/8 of 16 close 8/12/16 of 16 copy 15/15/16 of 16 reverse 14/14/16 of 16 | sentences 30/64
+ABd400 whole 60/96 opening 62/96 first 76/96 | sum 8/8/9 of 16 difference 10/10/10 of 16 product 6/6/9 of 16 close 9/11/16 of 16 copy 14/14/16 of 16 reverse 13/13/16 of 16 | sentences 33/64
+ABe200 whole 56/96 opening 60/96 first 71/96 | sum 8/8/8 of 16 difference 9/9/10 of 16 product 6/6/7 of 16 close 9/13/16 of 16 copy 12/12/15 of 16 reverse 12/12/15 of 16 | sentences 29/64
+ABe300 whole 60/96 opening 60/96 first 78/96 | sum 7/7/9 of 16 difference 9/9/11 of 16 product 7/7/11 of 16 close 12/12/16 of 16 copy 13/13/15 of 16 reverse 12/12/16 of 16 | sentences 35/64
+ABe400 whole 53/96 opening 55/96 first 69/96 | sum 5/5/6 of 16 difference 8/8/10 of 16 product 7/7/7 of 16 close 8/10/16 of 16 copy 12/12/15 of 16 reverse 13/13/15 of 16 | sentences 32/64
+# a section's terrain at the last section (STORE_TERRAIN n=399) and the sections' median time
+ABd regions=365 records=730 budget=19212 world_code=1331518 passage_code=3084908 sites=60508 median_ms=1727
+ABe regions=213 records=426 budget=12700 world_code=1418546 passage_code=3215275 median_ms=1611
+# the arithmetic world's count of records met (the terrain line's second count; under a tension a world it is the arithmetic
+# world's own): 131,117,232 at the arms' common state; ABd 131,322,564 at its section 399 (205,332: 514 a section, all arithmetic);
+# ABe 131,284,730 (167,498 over both worlds: 419 a section, six in ten arithmetic, 251)
+# the one-tension line from 1,400 to 1,800 sections of the sentence world: AB9c_400 49, AB9w_400 53, ABq_400 52 (the lead's p194),
+# ABe 56, 60, 53: mean 53.8 over six states
