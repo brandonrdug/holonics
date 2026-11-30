@@ -653,3 +653,52 @@ this panel is then the capital not written in the letter's place, and the word's
 Not checked: either arm; the bank's worth on the sentence world with a word in the line; how many symbols must hold a row
 before a move carries it whole (nine digits: 0.73; one: 0.05 to 0.13); the reversal past 400 sections; the panels' other
 depths by the host's writer; her text at any of these states.
+
+### 12.5 Her own face item by item, and her free writes on a larger panel (added 09:56 UTC, after GUESS_K1 was fixed)
+
+Two more host reads at three saved states, made after §12.4's guess was fixed and pushed; the guess keeps its words.
+
+**Her own face, item by item** (`bank/forced_rows.py`, `bank/forced_own_face.txt`: 360 rows whose answer stands in the known
+text, 60 a kind, 3 to 6 symbols; `read-reach`, the law, no bank's reading; 26 s a state). The mean probability of the
+reference item with the earlier items at the reference:
+
+| state | copy, unseen lowercase | copy capitals | copy digits | reverse digits | reverse, held capitals |
+|---|---|---|---|---|---|
+| DF400: free rows, trained with the bank beside them | 0.695 | 0.999 | 1.000 | 0.999 | 0.120 |
+| DC400: five tables on the located key, the bank beside them | 0.421 | 0.761 | 0.888 | 0.454 | 0.062 |
+| DC0 400: five tables on the located key, the bank out | 0.500 | 0.907 | 0.960 | 0.523 | 0.052 |
+
+By the item's position, the unseen letter stands at 0.83, 0.77, 0.65, 0.61 and 0.53 (fifth and later) on free rows and at 0.51,
+0.55, 0.58, 0.37 and 0.41 on the word with the bank out. On her own face free rows hold the unseen letter's copy above the
+five-table word, and every shown move above it; the word's 400 sections have the shown reversal of digits at 0.52 where free
+rows hold it at 1.00.
+
+**Her free writes** (`bank/forced_writes.txt`: the same rows of four kinds with the answer left to her, 240 rows, the host's
+writer, 16 places a row, 131 to 176 s a state; counts only). Items at the reference:
+
+| state | copy, unseen lowercase (256) | its capital in its place | unwritten | copy capitals (274) | reverse digits (272) | reverse, held capitals (269) |
+|---|---|---|---|---|---|---|
+| DF400, the bank's readout as trained | 77 | 63 | 83 | 267 | 271 | 15 |
+| DF400, the readout at zero at the read | 75 | 30 | 128 | 212 | 270 | 24 |
+| DC0 400 | 92 | 5 | 16 | 240 | 128 | 14 |
+
+In her free writes the word with the bank out writes the unseen letter in 92 of 256 items where free rows write it in 75 to
+77, and the difference is in two terms that are not the letter's carry: on free rows she ends the line before the item in 83
+of 256 (128 with the readout zeroed at the read) and writes the letter's capital in 63 (30); the word ends the line early in 16
+and writes the capital in 5. Of the items she does write, free rows hold the letter in 77 of 173 and the word in 92 of 240.
+The word pays for it on the shown moves: the reversal of digits at 128 of 272 against 271, the capitals' copy at 240 of 274
+against 267.
+
+Two things follow for §12.4. The readout set to zero at the read is no stand-in for arm K: a state that trained with the bank
+ends its lines by the joined face, and without the reading half its items go unwritten. And arm K's read is by kind of miss:
+the letter, its capital, the unwritten item, beside the shown moves, since the two foundings differ less in whether the letter
+arrives than in what stands when it does not.
+
+One account was read and dropped (`bank/align_rows.py`, `bank/align_rows_DF400.txt`). If an unseen letter were carried by its
+moment row and written by its `enc` row, as the capitals' copy is (§10.3), the pairing of the two would be the one the 39
+shown symbols fix, since their moment rows span that table's 32 dimensions. A least-squares pairing fitted on the shown
+symbols holds them at a cosine of 0.965 and the held letters at 0.054, no held letter stands first under it, and a letter's
+copy on her own face (0.33 to 0.91, 4 to 19 items a letter) follows that cosine at a correlation of 0.19. The unseen letters
+are not carried by that pairing. The planted control (a held row replaced by its fitted image) reads 1.000. What carries them
+at 0.70 on free rows is not derived; the digits' copy stands on the `enc` row (§10.3), and a transport fixed over the
+passage's symbols is the likeliest (0.5).
