@@ -14,3 +14,17 @@ Guess (gate_saddle.py): the role contrast on circle 3 at the arm's section 600 i
   0.5 bits if three quarters is scatter, not open by 1,000.
 Weight on "at least 1.2 bits at 600": 0.45. A coin, called one: the +0.23 stands on four numbers of which two lean the other way.
 Rule: under 1.2 bits at 600, the gate's weights and biases take their own rate three octaves over the line's.
+
+Scored 2026-11-30T01:08Z, from the lead's reads (the BANK_GATE lines' means of take at the head and keep between, by circle 0 to 3):
+  the arm's section 600 at the line's rate: contrast -0.08, +0.11, +0.29, +0.24 bits. Circle 3 stands at +0.24 where 200 read +0.23.
+  A miss of "at least 1.2 bits at 600" (weighted 0.45); the read lies under all three branches.
+The misread term: the branches let the contrast grow as an escape from a saddle, each step a multiple of the last. It grows by a
+steady step instead. With the rule's own rate on the gate's blocks (2^-9, the arm AB9 from section 600) the contrast read
+-0.24, +0.33, +0.77, +0.50 at 200 sections and -0.46, +0.35, +1.20, +0.73 at 400: circle 2 gains 0.0023 bits a section and circle 3
+0.0012, the same in both halves. The control at the line's rate read +0.39 and +0.32 at its section 800, 0.0005 and 0.0004 a
+section: three octaves of rate bought three to five times the step, not eight (the control's means are printed to three places, so
+its step is known to a third). The gate's covector is a product of the head's share and the readout's head part, and over these
+spans neither factor grew with the contrast, so the step stayed between a hundredth and a twenty-fifth of the chart's bound
+(64 * 0.8 * rate).
+The rule fired as written: the gate's weights and biases took 2^-9, and at AB9's section 400 no circle is locked
+(0.09 circles a record take at the head and keep between, of 4).
