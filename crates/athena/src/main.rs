@@ -148,6 +148,9 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("drop-bank") {
         return athena::store::drop_bank(&rest[1..]);
     }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("write-code-panel") {
+        return athena::store::write_code_panel(&rest[1..]);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("found-word") {
         return athena::store::found_word(&rest[1..]);
     }

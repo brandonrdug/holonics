@@ -873,6 +873,12 @@ pub struct PassTerrain {
     /// (`athena::world::cross_record_mixed_unmarked`): where set (only beside `mixed`), a mixed line holds no mark of punctuation. Written
     /// as the word `unmarked` after `mixed`. Why: it parts the mixing of sets from the marks no move writes.
     pub unmarked: bool,
+    /// [definition; the lead, November 30, Brandon's message of 17:46 UTC] **The code world beside the arithmetic**
+    /// (`athena::code::record`): where set, the terrain's kinds hold the code world's eight after the arithmetic world's (and the sentence
+    /// world's where it stands), each a one-line Python expression and what the interpreter prints, written `>>> EXPRESSION`, a line feed,
+    /// the value; under one tension a kind each is held by its own tension. Written as the word `code` last, only where set, and refused
+    /// beside two worlds' tensions (`worlds`). Why: arithmetic and code are taken under reinforcement as tension (Brandon, November 21 and 30).
+    pub code: bool,
 }
 
 /// [definition; [`PassTerrain::kinds`]] Each kind's store (the code it holds, millionths of a bit, and the places that code stands on;
@@ -1029,9 +1035,14 @@ impl PassTerrain {
             + if self.unmarked { " unmarked" } else { "" }
             + if self.wide { " wide" } else { "" }
             + if self.products { " products" } else { "" }
+            + if self.code { " code" } else { "" }
     }
 
     pub fn from_line(line: &str) -> Result<Self> {
+        let (line, code) = match line.strip_suffix(" code") {
+            Some(l) => (l, true),
+            None => (line, false),
+        };
         let (line, products) = match line.strip_suffix(" products") {
             Some(l) => (l, true),
             None => (line, false),
@@ -1099,9 +1110,9 @@ impl PassTerrain {
         let w: Vec<&str> = line.split(' ').collect();
         let n = |w: &str| w.parse::<u64>().map_err(|_| TowerError::Refused("a terrain's count that is not a count"));
         if !(w.len() == 5 || (w.len() == 6 && (w[5] == "suffix" || w[5] == "strand"))) || w[0] != "terrain" {
-            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross [shown] [mixed [unmarked]]] [wide] [products]`");
+            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross [shown] [mixed [unmarked]]] [wide] [products] [code]`");
         }
-        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross, wide, shown, products, mixed, unmarked };
+        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross, wide, shown, products, mixed, unmarked, code };
         if t.answers && t.kinds.is_none() {
             return refuse("a terrain read at its answers with no tension a kind");
         }
@@ -1116,6 +1127,9 @@ impl PassTerrain {
         }
         if t.products && (t.cross || t.wide) {
             return refuse("a terrain of products alone beside the cross or the wide world");
+        }
+        if t.code && t.worlds.is_some() {
+            return refuse("the code world beside two worlds' tensions");
         }
         if t.unmarked && !t.mixed {
             return refuse("unmarked mixed lines with no mixed lines");

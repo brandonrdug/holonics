@@ -4551,7 +4551,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     let text = learner.to_text();
     assert_eq!(text, format!("{plain}{}\n", pass.to_line()), "the pass line follows every other line");
     // [the lead, November 21] A terrain's line follows the pass line only where set, reads back as itself, and its share is its tension's.
-    let held = StorePass { terrain: Some(PassTerrain { records: 4, met: 99, tension_world: 3_000_000, tension_passage: 1_000_000, suffix: false, strand: false, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false, wide: false, shown: false, products: false, mixed: false, unmarked: false }), ..pass.clone() };
+    let held = StorePass { terrain: Some(PassTerrain { records: 4, met: 99, tension_world: 3_000_000, tension_passage: 1_000_000, suffix: false, strand: false, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false, wide: false, shown: false, products: false, mixed: false, unmarked: false, code: false }), ..pass.clone() };
     learner.pass = Some(held.clone());
     let with_terrain = learner.to_text();
     assert_eq!(with_terrain, format!("{plain}{}\nterrain 4 99 3000000 1000000\n", pass.to_line()));
@@ -4634,6 +4634,10 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     let unmarked = PassTerrain { unmarked: true, ..mixed.clone() };
     assert!(unmarked.to_line().ends_with(" cross shown mixed unmarked") && PassTerrain::from_line(&unmarked.to_line()).unwrap() == unmarked);
     assert!(PassTerrain::from_line("terrain 2 9 1 2 strand cross unmarked").is_err(), "unmarked with no mixed lines");
+    // [the lead, November 30] The code world: the word last, refused beside two worlds' tensions.
+    let coded = PassTerrain { code: true, cross: true, shown: true, mixed: true, ..strand.clone() };
+    assert!(coded.to_line().ends_with(" strand cross shown mixed code") && PassTerrain::from_line(&coded.to_line()).unwrap() == coded);
+    assert!(PassTerrain::from_line("terrain 2 9 1 2 strand sentences worlds 1000000 7 code").is_err(), "the code world beside two worlds");
     for bad in [
         "terrain 4 99 1 2 strand answers",
         "terrain 4 99 1 2 strand kinds 1 2 over 0 0 owed 0 0",

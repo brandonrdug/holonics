@@ -1,0 +1,17 @@
+GUESS_C1, fixed 2026-11-30 17:53 UTC by the lead (read from the clock), before any state holds the terrain word `code`.
+
+The direction (Brandon, 17:46 UTC: "What about arithmetic and code reinforcement tension in the theory?"; November 21 04:54 UTC: "do not
+expect arithmetic or code success without tension reinforcement"). The code world (athena::code, `PassTerrain::code`): eight kinds of
+one-line Python expressions and the interpreter's printed value, written `>>> EXPRESSION`, a line feed, the value: len, a slice's reversal,
+upper, sorted, max, sum, count, index. Each kind held by its own tension (`set-terrain-kinds … answers`, the run-time thread's per-kind
+store): a kind she misses is granted more of the section.
+
+From XB/STATE.600 (the line's mix with the sentence world, the drawn count and the cross world, section 1,000):
+- Arm LCD: `set-terrain-count … 8 OUT drawn cross shown code`, then `set-terrain-kinds … answers`.
+- Control LCK: `… drawn cross shown`, then `set-terrain-kinds … answers`. One change: the code world's eight kinds.
+Each 2,000 sections on e5tk under the card's lock, saves every 1,000; at each, the code panel (64 held records, none before), the cross
+panel and the terrain panel; read-cavity at 2,000 places on MEAN.2000. Reported from her writes first.
+(a) 0.55. LCD at 2,000 writes 20 or more of the 64 held code records whole; LCK (never shown code records) 4 or fewer.
+(b) 0.5. LCD's held code records whole at 2,000 by kind: upper and slice (moves she reads on symbols) the most, sum and sorted the fewest.
+(c) 0.6. The terrain panel (none and one before) within 6 of LCK's.
+(d) 0.6. The held passage code at MEAN.2000 within 0.01 nats a place of LCK's.
