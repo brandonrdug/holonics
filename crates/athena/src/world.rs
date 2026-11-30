@@ -237,6 +237,18 @@ pub fn cross_record_shown(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
 /// the shown world they tie at the answers and the split shuts (the run-time thread's read of DHE, 16:51 UTC); a mark she has not fitted
 /// under a move, on a line whose set she cannot place, is where the head beats her, a quarter of the mixed moves' items.
 pub fn cross_record_mixed(kind: usize, key: u64, shown: bool) -> (Vec<u8>, Vec<u8>) {
+    cross_record_mixed_of(kind, key, shown, true)
+}
+
+/// [definition; the lead, November 30, the run-time thread's ask of 17:33 UTC] **The cross world with mixed lines of the shown symbols
+/// alone**: [`cross_record_mixed`] with no mark of [`PUNCT`], every item a digit, a capital or an opening bracket (drawn in the same stream
+/// in the same order, a mark's draw left out). Where the terrain is declared `cross … mixed unmarked` a section's arithmetic regions draw it.
+/// Why: the mixed lines carried the moves to the never-shown letters with no second face (MX0); this parts the mixing from the marks.
+pub fn cross_record_mixed_unmarked(kind: usize, key: u64, shown: bool) -> (Vec<u8>, Vec<u8>) {
+    cross_record_mixed_of(kind, key, shown, false)
+}
+
+fn cross_record_mixed_of(kind: usize, key: u64, shown: bool, marks: bool) -> (Vec<u8>, Vec<u8>) {
     let name = KINDS[kind % KINDS.len()];
     let mut z = mix(key ^ (kind as u64).wrapping_mul(0xA24B_AED4_963E_E407) ^ CROSS_KEY ^ 0x6d_6978_6564);
     if matches!(name, "copy" | "reverse") && mix(z) % 2 == 0 {
@@ -247,7 +259,7 @@ pub fn cross_record_mixed(kind: usize, key: u64, shown: bool) -> (Vec<u8>, Vec<u
                 z % n
             };
             let len = 2 + draw(6);
-            let items: Vec<u8> = (0..len).map(|_| if draw(2) == 0 { PUNCT[draw(PUNCT.len() as u64) as usize] } else { wide[draw(wide.len() as u64) as usize] }).collect();
+            let items: Vec<u8> = (0..len).map(|_| if marks && draw(2) == 0 { PUNCT[draw(PUNCT.len() as u64) as usize] } else { wide[draw(wide.len() as u64) as usize] }).collect();
             let expression = format!("{name} {}", items.iter().map(|&b| (b as char).to_string()).collect::<Vec<_>>().join(" ")).into_bytes();
             if mixed_items(&expression.split(|&b| b == b' ').skip(1).map(|w| std::str::from_utf8(w).unwrap_or("")).collect::<Vec<_>>()).is_some() && !held(&expression) {
                 let answered = answer(&expression).unwrap_or_default();
@@ -589,6 +601,12 @@ mod tests {
             }
         }
         assert!((mixed * 100 / lines).abs_diff(50) <= 3 && (marks * 100 / items).abs_diff(50) <= 4, "{mixed} of {lines}, {marks} of {items}");
+        for kind in 3..KINDS.len() {
+            for key in 0..400u64 {
+                let (e, a) = cross_record_mixed_unmarked(kind, key, true);
+                assert!(answer(&e) == Some(a) && !e.iter().any(|b| PUNCT.contains(b)), "{}", String::from_utf8_lossy(&e));
+            }
+        }
         assert_eq!(answer(b"reverse ! A 7"), Some(b"7 A !".to_vec()));
         assert_eq!(answer(b"close ! A"), None, "a mixed close has no pairing");
         for (kind, fix, why) in [(2, Some(4), "width"), (2, Some(2), "key"), (4, Some(1), "set"), (5, Some(2), "pair"), (3, Some(0), "key")] {

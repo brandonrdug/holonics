@@ -869,6 +869,10 @@ pub struct PassTerrain {
     /// the word `mixed` after `cross` (and `shown`), only where set. Why: the second face's split is deposited only where her face and the
     /// head's shares differ on the written symbol, and on the shown world they tie at every answer (the run-time thread's read of DHE).
     pub mixed: bool,
+    /// [definition; the lead, November 30, the run-time thread's ask of 17:33 UTC] **Mixed lines of the shown symbols alone**
+    /// (`athena::world::cross_record_mixed_unmarked`): where set (only beside `mixed`), a mixed line holds no mark of punctuation. Written
+    /// as the word `unmarked` after `mixed`. Why: it parts the mixing of sets from the marks no move writes.
+    pub unmarked: bool,
 }
 
 /// [definition; [`PassTerrain::kinds`]] Each kind's store (the code it holds, millionths of a bit, and the places that code stands on;
@@ -1022,6 +1026,7 @@ impl PassTerrain {
             + if self.cross { " cross" } else { "" }
             + if self.shown { " shown" } else { "" }
             + if self.mixed { " mixed" } else { "" }
+            + if self.unmarked { " unmarked" } else { "" }
             + if self.wide { " wide" } else { "" }
             + if self.products { " products" } else { "" }
     }
@@ -1032,6 +1037,10 @@ impl PassTerrain {
             None => (line, false),
         };
         let (line, wide) = match line.strip_suffix(" wide") {
+            Some(l) => (l, true),
+            None => (line, false),
+        };
+        let (line, unmarked) = match line.strip_suffix(" unmarked") {
             Some(l) => (l, true),
             None => (line, false),
         };
@@ -1090,9 +1099,9 @@ impl PassTerrain {
         let w: Vec<&str> = line.split(' ').collect();
         let n = |w: &str| w.parse::<u64>().map_err(|_| TowerError::Refused("a terrain's count that is not a count"));
         if !(w.len() == 5 || (w.len() == 6 && (w[5] == "suffix" || w[5] == "strand"))) || w[0] != "terrain" {
-            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross [shown] [mixed]] [wide] [products]`");
+            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross [shown] [mixed [unmarked]]] [wide] [products]`");
         }
-        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross, wide, shown, products, mixed };
+        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross, wide, shown, products, mixed, unmarked };
         if t.answers && t.kinds.is_none() {
             return refuse("a terrain read at its answers with no tension a kind");
         }
@@ -1107,6 +1116,9 @@ impl PassTerrain {
         }
         if t.products && (t.cross || t.wide) {
             return refuse("a terrain of products alone beside the cross or the wide world");
+        }
+        if t.unmarked && !t.mixed {
+            return refuse("unmarked mixed lines with no mixed lines");
         }
         if t.mixed && !t.cross {
             return refuse("a cross world's mixed lines with no cross world");
