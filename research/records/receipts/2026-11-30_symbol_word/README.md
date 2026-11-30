@@ -120,6 +120,7 @@ Receipts of the lead's build of November 30 07:00 to 07:10 UTC (`crates/engine/s
 | `GUESS_pair_shown.txt`, `pair_shown_p239.txt`, `rev_items.py` | GUESS_S1: the reversal shown on the capitals too (`cross shown`), from DC0's state with the word, beside the same 400 sections without it: the capitals 7 to 81 of 105, the digits 85 to 101, the held lowercase letters 4 to 19; what a missed item writes |
 | `GUESS_pair_shown_800.txt` | GUESS_S2: DS and DT to 800 sections (p240); the held letters' reversal rests at a quarter to a third of the capitals'; its table is in `pair_shown_p239.txt` |
 | `GUESS_heard_on_shown.txt`, `heard_on_shown_p241.txt` | GUESS_S3: the heard rows (last tick, head 0, the gate open) on DS's section 800 beside DS continued: the capitals written in a held letter's place halved, the item within the scatter |
+| `heard_parity_tick2.txt` | the heard rows' parity at tick 2 on DS's section 800 with the gate open: EQUAL over 3 sections |
 
 Device line. Every arm ran on the PC's card under `.local/gpu.lock`, on e5t3 (main at bf7793730 with the word): p214 (07:11 to 07:21
 UTC; the 24-section reproduction of T5a from T5_arm equal but its times, the projected state's panels, 400 sections and two saves'
