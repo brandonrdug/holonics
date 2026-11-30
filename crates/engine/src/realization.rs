@@ -254,4 +254,10 @@ pub struct Receipt {
     /// `−log₂ p̂⁰_t(u_t)` over the region's compared places on `2^(−20)` bits, and their count (empty without the lift). Read at the material the
     /// section's comparison read, before its deposit.
     pub opening: Vec<(i64, usize)>,
+    /// [measurement; the run-time thread's law of November 30 05:27 UTC] **The comparison's own code by region**: the sum of `−log₂ p̂_t(u_t)`
+    /// at the final face over the region's compared places on `2^(−20)` bits, and their count, in the regions' order, unweighed (the
+    /// section's `code_before` weighs a region's sum by its weight where it carries one). Read at the material the section's comparison
+    /// read, before its deposit. Why: a world's tension read at the opening's face holds 1.40 bits a place at the sentence world's answers
+    /// where her final face codes them at 0.04, so a tension that is the news a reader can still absorb is read here.
+    pub finals: Vec<(i64, usize)>,
 }

@@ -361,6 +361,20 @@ pub fn weighed_code(pairs: &[(u128, u128)], spans: &[(usize, u64, u64)]) -> i64 
     sum
 }
 
+/// [measurement; November 30] **The comparison's own code by region** ([`crate::realization::Receipt::finals`]): each span's code over its
+/// compared pairs on `2^(−20)` bits and the count of its pairs, unweighed, in the spans' order; the coupled code stands apart.
+pub fn region_codes(pairs: &[(u128, u128)], spans: &[(usize, u64, u64)]) -> Vec<(i64, usize)> {
+    let mut at = 0usize;
+    spans
+        .iter()
+        .map(|&(count, _, _)| {
+            let code: i64 = pairs[at..at + count].par_iter().map(|&(mm, t)| face_code(mm, t)).sum();
+            at += count;
+            (code, count)
+        })
+        .collect()
+}
+
 /// A decision the readings made. Built with the `certificate-check` feature, it is compared with the
 /// products and a disagreement stops the run: the acceptance read that the partition decides as the
 /// products do on every call of a whole pass. Without the feature it is the decision.
@@ -401,4 +415,21 @@ pub fn fewer_bits_exact(old: &[(u128, u128)], new: &[(u128, u128)]) -> bool {
     let (nm, nt): (Vec<u128>, Vec<u128>) = new.iter().cloned().unzip();
     let ((pnm, pot), (pom, pnt)) = rayon::join(|| rayon::join(|| product(&nm), || product(&ot)), || rayon::join(|| product(&om), || product(&nt)));
     pnm * pot > pom * pnt
+}
+
+#[cfg(test)]
+mod region_code_tests {
+    use super::*;
+
+    /// The comparison's own code by region sums to the section's code where no region carries a weight, and each region counts its
+    /// span's pairs.
+    #[test]
+    fn the_codes_by_region_sum_to_the_sections_code() {
+        let pairs: Vec<(u128, u128)> = vec![(1, 2), (1, 4), (3, 4), (1, 8), (5, 8)];
+        let spans = vec![(2usize, 1u64, 1u64), (3, 1, 1)];
+        let by = region_codes(&pairs, &spans);
+        assert_eq!(by.iter().map(|&(_, n)| n).collect::<Vec<_>>(), vec![2, 3]);
+        assert_eq!(by.iter().map(|&(c, _)| c).sum::<i64>(), weighed_code(&pairs, &spans));
+        assert_eq!(by[0].0, face_code(1, 2) + face_code(1, 4));
+    }
 }
