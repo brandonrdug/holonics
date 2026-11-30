@@ -1,0 +1,490 @@
+Four host rulers on saved reads (read-reach ... heard:3:0 at the last tick, head 0): the held passage's 100 rows of 160 octets and the
+168 practice rows. No state is changed; the state's own term is taken off before any form is joined. Codes in nats a place.
+
+1. gate_fit3.py, the founding state: a gate of the term as built, fitted on her code from five figures of the two faces' shapes
+places=13633; passage places read 6400: her code with no term 1.450, gate one 2.918, the place's best gate 1.302
+== fitted on the passage alone
+conc                               passage 1.448 (gate 0.03) | copy-lowercase 0.171 from 0.151 (gate 0.03) | copy-capitals 0.156 from 0.141 (gate 0.03) | close-brackets 0.916 from 0.916 (gate 0.03) | sum 0.946 from 0.946 (gate 0.03) w=-0.32 -3.52
+top                                passage 1.448 (gate 0.03) | copy-lowercase 0.171 from 0.151 (gate 0.03) | copy-capitals 0.157 from 0.141 (gate 0.03) | close-brackets 0.916 from 0.916 (gate 0.03) | sum 0.946 from 0.946 (gate 0.03) w=-0.33 -3.51
+agree                              passage 1.448 (gate 0.04) | copy-lowercase 0.166 from 0.151 (gate 0.05) | copy-capitals 0.156 from 0.141 (gate 0.05) | close-brackets 0.915 from 0.916 (gate 0.08) | sum 0.946 from 0.946 (gate 0.05) w=-2.11 -3.83
+news                               passage 1.447 (gate 0.02) | copy-lowercase 0.184 from 0.151 (gate 0.05) | copy-capitals 0.175 from 0.141 (gate 0.06) | close-brackets 0.916 from 0.916 (gate 0.01) | sum 0.946 from 0.946 (gate 0.01) w=+0.94 -4.22
+cross                              passage 1.451 (gate 0.05) | copy-lowercase 0.168 from 0.151 (gate 0.03) | copy-capitals 0.157 from 0.141 (gate 0.03) | close-brackets 0.914 from 0.916 (gate 0.50) | sum 0.946 from 0.946 (gate 0.26) w=+0.73 -3.06
+conc, top, agree, news, cross      passage 1.451 (gate 0.06) | copy-lowercase 0.155 from 0.151 (gate 0.02) | copy-capitals 0.144 from 0.141 (gate 0.01) | close-brackets 0.911 from 0.916 (gate 0.51) | sum 0.945 from 0.946 (gate 0.25) w=-2.69 +2.33 -2.98 -0.47 +0.57 -4.48
+conc, top, agree, news, cross with products passage 1.448 (gate 0.05) | copy-lowercase 0.188 from 0.151 (gate 0.07) | copy-capitals 0.198 from 0.141 (gate 0.10) | close-brackets 0.913 from 0.916 (gate 0.27) | sum 0.945 from 0.946 (gate 0.17)
+== fitted on the passage and the shown practice rows, equal weight
+conc                               passage 1.491 (gate 0.23) | copy-lowercase 0.305 from 0.151 (gate 0.27) | copy-capitals 0.268 from 0.141 (gate 0.23) | close-brackets 0.910 from 0.916 (gate 0.22) | sum 0.949 from 0.946 (gate 0.21) w=-0.48 -1.24
+top                                passage 1.492 (gate 0.24) | copy-lowercase 0.306 from 0.151 (gate 0.28) | copy-capitals 0.270 from 0.141 (gate 0.24) | close-brackets 0.911 from 0.916 (gate 0.22) | sum 0.948 from 0.946 (gate 0.22) w=-0.53 -1.23
+agree                              passage 1.496 (gate 0.20) | copy-lowercase 0.240 from 0.151 (gate 0.20) | copy-capitals 0.227 from 0.141 (gate 0.20) | close-brackets 0.906 from 0.916 (gate 0.33) | sum 0.949 from 0.946 (gate 0.23) w=-2.60 -2.32
+news                               passage 1.507 (gate 0.30) | copy-lowercase 0.171 from 0.151 (gate 0.03) | copy-capitals 0.156 from 0.141 (gate 0.02) | close-brackets 0.901 from 0.916 (gate 0.62) | sum 0.954 from 0.946 (gate 0.64) w=-1.86 -1.57
+cross                              passage 1.544 (gate 0.09) | copy-lowercase 0.160 from 0.151 (gate 0.02) | copy-capitals 0.149 from 0.141 (gate 0.02) | close-brackets 0.840 from 0.916 (gate 0.83) | sum 0.946 from 0.946 (gate 0.54) w=+1.83 -2.81
+conc, top, agree, news, cross      passage 1.551 (gate 0.13) | copy-lowercase 0.167 from 0.151 (gate 0.07) | copy-capitals 0.149 from 0.141 (gate 0.04) | close-brackets 0.857 from 0.916 (gate 0.85) | sum 0.944 from 0.946 (gate 0.56) w=-0.22 -1.05 -1.20 +0.01 +2.05 -3.36
+conc, top, agree, news, cross with products passage 1.531 (gate 0.11) | copy-lowercase 0.239 from 0.151 (gate 0.16) | copy-capitals 0.258 from 0.141 (gate 0.20) | close-brackets 0.827 from 0.916 (gate 0.85) | sum 0.943 from 0.946 (gate 0.56)
+
+2. gate_fit3.py read, the founding state: the same from the place's own read (squashed, and as the gate is built)
+places=13633; passage places read 6400: her code with no term 1.450, gate one 2.918, the place's best gate 1.302
+== fitted on the passage alone
+the place's own read               passage 1.509 (gate 0.07) | copy-lowercase 0.176 from 0.151 (gate 0.03) | copy-capitals 0.220 from 0.141 (gate 0.25) | close-brackets 0.804 from 0.916 (gate 0.59) | sum 0.960 from 0.946 (gate 0.90)
+the place's own read, as built     passage 1.464 (gate -0.01) | copy-lowercase 0.132 from 0.151 (gate -0.05) | copy-capitals 0.206 from 0.141 (gate 0.05) | close-brackets 0.919 from 0.916 (gate -0.64) | sum 0.785 from 0.946 (gate -1.10)
+== fitted on the passage and the shown practice rows, equal weight
+the place's own read               passage 1.499 (gate 0.06) | copy-lowercase 0.367 from 0.151 (gate 0.38) | copy-capitals 0.519 from 0.141 (gate 0.72) | close-brackets 0.869 from 0.916 (gate 0.28) | sum 0.953 from 0.946 (gate 0.33)
+the place's own read, as built     passage 1.667 (gate -0.07) | copy-lowercase 0.314 from 0.151 (gate 0.27) | copy-capitals 0.538 from 0.141 (gate 0.66) | close-brackets 0.903 from 0.916 (gate 0.34) | sum 0.815 from 0.946 (gate -0.81)
+
+3. mix_gate.py: the head's shares as a second face under one budget of mass
+== the founding state, the passage and the practice rows
+places=13633; the head's mass in the list: mean 1.0000, least 1.0000
+# set, places | her code in nats (the written symbol's mean share) at a gate of 0, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 1 | the place's best gate | the head's share on the written symbol
+passage                        12800 | 1.541 (0.513) 1.556 (0.499) 1.582 (0.485) 1.685 (0.442) 1.933 (0.371) 2.366 (0.299) 2.919 (0.256) 8.457 (0.228) | 1.426 | 0.228
+sum                               41 | 0.062 (0.952) 0.103 (0.915) 0.145 (0.878) 0.287 (0.767) 0.600 (0.581) 1.126 (0.396) 1.801 (0.285) 15.678 (0.211) | 0.059 | 0.211
+sum (the end)                     16 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+difference                        36 | 0.057 (0.965) 0.099 (0.925) 0.143 (0.886) 0.292 (0.768) 0.621 (0.571) 1.176 (0.375) 1.891 (0.257) 17.582 (0.178) | 0.057 | 0.178
+difference (the end)              16 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+product-w1                        16 | 3.112 (0.455) 3.163 (0.432) 3.217 (0.409) 3.400 (0.341) 3.805 (0.227) 4.498 (0.114) 5.414 (0.045) 27.726 (0.000) | 3.112 | 0.000
+product-w1 (the end)               8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+product-w2                        22 | 0.699 (0.796) 0.743 (0.763) 0.789 (0.730) 0.945 (0.631) 1.288 (0.467) 1.867 (0.302) 2.622 (0.203) 19.872 (0.137) | 0.699 | 0.137
+product-w2 (the end)               8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+product-w3                        29 | 10.842 (0.241) 8.556 (0.233) 8.443 (0.226) 8.363 (0.203) 8.481 (0.166) 8.839 (0.128) 9.383 (0.106) 20.149 (0.091) | 7.844 | 0.091
+product-w3 (the end)               8 | 0.003 (0.997) 0.054 (0.947) 0.108 (0.897) 0.291 (0.748) 0.696 (0.499) 1.389 (0.249) 2.306 (0.100) 27.726 (0.000) | 0.003 | 0.000
+product-w4                        38 | 11.993 (0.271) 9.795 (0.265) 9.668 (0.259) 9.554 (0.241) 9.609 (0.211) 9.886 (0.181) 10.316 (0.163) 17.561 (0.151) | 9.053 | 0.151
+product-w4 (the end)               8 | 0.367 (0.881) 0.419 (0.837) 0.473 (0.793) 0.655 (0.661) 1.061 (0.440) 1.754 (0.220) 2.670 (0.088) 27.726 (0.000) | 0.367 | 0.000
+product-w5                        42 | 14.145 (0.155) 9.822 (0.154) 9.624 (0.152) 9.386 (0.146) 9.324 (0.137) 9.501 (0.128) 9.862 (0.123) 16.246 (0.119) | 8.734 | 0.119
+product-w5 (the end)               8 | 0.023 (0.978) 0.074 (0.929) 0.129 (0.880) 0.311 (0.733) 0.716 (0.489) 1.409 (0.244) 2.326 (0.098) 27.726 (0.000) | 0.023 | 0.000
+close-digits                      31 | 9.908 (0.062) 8.660 (0.061) 8.614 (0.060) 8.641 (0.057) 8.874 (0.052) 9.373 (0.047) 10.073 (0.044) 19.470 (0.042) | 8.216 | 0.042
+close-digits (the end)             8 | 0.021 (0.980) 0.072 (0.931) 0.126 (0.882) 0.308 (0.735) 0.714 (0.490) 1.407 (0.245) 2.323 (0.098) 27.726 (0.000) | 0.021 | 0.000
+close-lowercase                   32 | 4.542 (0.026) 4.510 (0.029) 4.508 (0.031) 4.568 (0.039) 4.806 (0.053) 5.300 (0.066) 5.994 (0.074) 19.841 (0.079) | 4.145 | 0.079
+close-lowercase (the end)          8 | 3.550 (0.037) 3.601 (0.035) 3.655 (0.034) 3.837 (0.028) 4.243 (0.019) 4.936 (0.009) 5.852 (0.004) 27.726 (0.000) | 3.550 | 0.000
+close-capitals                    35 | 5.037 (0.010) 4.981 (0.012) 4.965 (0.013) 5.004 (0.017) 5.229 (0.024) 5.709 (0.031) 6.382 (0.035) 20.071 (0.038) | 4.571 | 0.038
+close-capitals (the end)           8 | 3.703 (0.026) 3.754 (0.025) 3.808 (0.023) 3.990 (0.019) 4.396 (0.013) 5.089 (0.006) 6.005 (0.003) 27.726 (0.000) | 3.703 | 0.000
+close-brackets                    42 | 0.128 (0.949) 0.179 (0.902) 0.233 (0.855) 0.413 (0.714) 0.814 (0.479) 1.495 (0.243) 2.387 (0.102) 21.206 (0.008) | 0.128 | 0.008
+close-brackets (the end)           8 | 0.013 (0.987) 0.064 (0.938) 0.118 (0.889) 0.301 (0.741) 0.706 (0.494) 1.399 (0.247) 2.316 (0.099) 27.726 (0.000) | 0.013 | 0.000
+copy-digits                       42 | 0.000 (1.000) 0.003 (0.997) 0.006 (0.994) 0.015 (0.986) 0.031 (0.972) 0.050 (0.958) 0.063 (0.950) 0.073 (0.944) | 0.000 | 0.944
+copy-digits (the end)              8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+copy-lowercase                    36 | 2.619 (0.151) 2.445 (0.164) 2.328 (0.178) 2.093 (0.218) 1.853 (0.285) 1.702 (0.351) 1.645 (0.392) 1.633 (0.418) | 1.473 | 0.418
+copy-lowercase (the end)           8 | 3.606 (0.031) 3.657 (0.029) 3.711 (0.028) 3.893 (0.023) 4.299 (0.015) 4.992 (0.008) 5.908 (0.003) 27.726 (0.000) | 3.606 | 0.000
+copy-capitals                     42 | 2.648 (0.136) 2.336 (0.154) 2.167 (0.173) 1.861 (0.229) 1.582 (0.321) 1.440 (0.414) 1.424 (0.470) 1.675 (0.507) | 1.087 | 0.507
+copy-capitals (the end)            8 | 3.609 (0.034) 3.661 (0.033) 3.715 (0.031) 3.897 (0.026) 4.303 (0.017) 4.996 (0.009) 5.912 (0.003) 27.726 (0.000) | 3.609 | 0.000
+copy-brackets                     40 | 20.052 (0.000) 7.659 (0.014) 7.008 (0.028) 6.149 (0.069) 5.510 (0.137) 5.155 (0.206) 5.016 (0.247) 4.974 (0.274) | 4.820 | 0.274
+copy-brackets (the end)            8 | 24.127 (0.000) 24.160 (0.000) 24.193 (0.000) 24.307 (0.000) 24.561 (0.000) 24.994 (0.000) 25.536 (0.000) 27.726 (0.000) | 24.127 | 0.000
+reverse-digits                    36 | 0.000 (1.000) 0.001 (0.999) 0.002 (0.998) 0.004 (0.996) 0.009 (0.992) 0.013 (0.988) 0.016 (0.986) 0.019 (0.984) | 0.000 | 0.984
+reverse-digits (the end)           8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+reverse-lowercase                 35 | 4.069 (0.043) 3.893 (0.047) 3.838 (0.051) 3.788 (0.064) 3.870 (0.085) 4.149 (0.105) 4.563 (0.118) 7.223 (0.126) | 3.292 | 0.126
+reverse-lowercase (the end)        8 | 2.955 (0.071) 3.007 (0.068) 3.061 (0.064) 3.243 (0.053) 3.648 (0.036) 4.342 (0.018) 5.258 (0.007) 27.726 (0.000) | 2.955 | 0.000
+reverse-capitals                  35 | 4.939 (0.014) 4.802 (0.017) 4.736 (0.020) 4.656 (0.029) 4.695 (0.045) 4.928 (0.061) 5.304 (0.070) 8.047 (0.076) | 4.128 | 0.076
+reverse-capitals (the end)         8 | 3.441 (0.040) 3.492 (0.038) 3.546 (0.036) 3.729 (0.030) 4.134 (0.020) 4.827 (0.010) 5.744 (0.004) 27.726 (0.000) | 3.441 | 0.000
+reverse-brackets                  35 | 17.003 (0.074) 5.175 (0.082) 4.632 (0.089) 3.934 (0.112) 3.452 (0.150) 3.250 (0.187) 3.263 (0.210) 4.871 (0.225) | 2.773 | 0.225
+reverse-brackets (the end)         8 | 14.210 (0.004) 14.261 (0.004) 14.315 (0.004) 14.498 (0.003) 14.903 (0.002) 15.596 (0.001) 16.513 (0.000) 27.726 (0.000) | 14.210 | 0.000
+== the gate fitted from the place's own read on the passage alone; the rows of odd index read, and every row of the held kinds
+passage                         6400 | her code 1.450 with no term, 1.489 fitted, 1.331 at the place's best gate | the written symbol's share 0.530 to 0.527 | gate 0.03
+sum                               19 | her code 0.074 with no term, 15.865 fitted, 0.067 at the place's best gate | the written symbol's share 0.946 to 0.295 | gate 0.95
+sum (the end)                      8 | her code 0.000 with no term, 27.726 fitted, 0.000 at the place's best gate | the written symbol's share 1.000 to 0.000 | gate 1.00
+difference                        17 | her code 0.001 with no term, 16.066 fitted, 0.001 at the place's best gate | the written symbol's share 0.999 to 0.302 | gate 0.82
+difference (the end)               8 | her code 0.000 with no term, 27.726 fitted, 0.000 at the place's best gate | the written symbol's share 1.000 to 0.000 | gate 1.00
+product-w1                         8 | her code 4.726 with no term, 27.726 fitted, 4.726 at the place's best gate | the written symbol's share 0.418 to 0.000 | gate 1.00
+product-w1 (the end)               4 | her code 0.000 with no term, 27.726 fitted, 0.000 at the place's best gate | the written symbol's share 1.000 to 0.000 | gate 1.00
+product-w2                        12 | her code 0.932 with no term, 19.240 fitted, 0.932 at the place's best gate | the written symbol's share 0.721 to 0.121 | gate 0.92
+product-w2 (the end)               4 | her code 0.000 with no term, 27.726 fitted, 0.000 at the place's best gate | the written symbol's share 1.000 to 0.000 | gate 1.00
+product-w3                        16 | her code 12.100 with no term, 17.252 fitted, 7.828 at the place's best gate | the written symbol's share 0.182 to 0.147 | gate 0.94
+product-w3 (the end)               4 | her code 0.000 with no term, 27.726 fitted, 0.000 at the place's best gate | the written symbol's share 1.000 to 0.000 | gate 1.00
+product-w4                        19 | her code 12.005 with no term, 15.607 fitted, 9.213 at the place's best gate | the written symbol's share 0.314 to 0.180 | gate 0.84
+product-w4 (the end)               4 | her code 0.733 with no term, 21.580 fitted, 0.733 at the place's best gate | the written symbol's share 0.763 to 0.011 | gate 0.80
+product-w5                        23 | her code 14.482 with no term, 14.075 fitted, 6.537 at the place's best gate | the written symbol's share 0.157 to 0.154 | gate 0.96
+product-w5 (the end)               4 | her code 0.027 with no term, 19.704 fitted, 0.027 at the place's best gate | the written symbol's share 0.974 to 0.001 | gate 1.00
+close-digits                      15 | her code 8.544 with no term, 16.424 fitted, 5.938 at the place's best gate | the written symbol's share 0.037 to 0.050 | gate 0.94
+close-digits (the end)             4 | her code 0.039 with no term, 4.483 fitted, 0.039 at the place's best gate | the written symbol's share 0.964 to 0.746 | gate 0.25
+close-lowercase                   32 | her code 4.542 with no term, 4.542 fitted, 4.145 at the place's best gate | the written symbol's share 0.026 to 0.026 | gate 0.00
+close-lowercase (the end)          8 | her code 3.550 with no term, 3.550 fitted, 3.550 at the place's best gate | the written symbol's share 0.037 to 0.037 | gate 0.00
+close-capitals                    19 | her code 5.065 with no term, 5.065 fitted, 4.619 at the place's best gate | the written symbol's share 0.011 to 0.011 | gate 0.00
+close-capitals (the end)           4 | her code 3.880 with no term, 3.883 fitted, 3.880 at the place's best gate | the written symbol's share 0.022 to 0.022 | gate 0.00
+close-brackets                    20 | her code 0.246 with no term, 15.965 fitted, 0.246 at the place's best gate | the written symbol's share 0.916 to 0.096 | gate 0.87
+close-brackets (the end)           4 | her code 0.006 with no term, 1.006 fitted, 0.006 at the place's best gate | the written symbol's share 0.994 to 0.587 | gate 0.41
+copy-digits                       18 | her code 0.000 with no term, 0.101 fitted, 0.000 at the place's best gate | the written symbol's share 1.000 to 0.930 | gate 1.00
+copy-digits (the end)              4 | her code 0.000 with no term, 13.863 fitted, 0.000 at the place's best gate | the written symbol's share 1.000 to 0.500 | gate 0.50
+copy-lowercase                    36 | her code 2.619 with no term, 2.603 fitted, 1.473 at the place's best gate | the written symbol's share 0.151 to 0.156 | gate 0.01
+copy-lowercase (the end)           8 | her code 3.606 with no term, 3.606 fitted, 3.606 at the place's best gate | the written symbol's share 0.031 to 0.031 | gate 0.00
+copy-capitals                     18 | her code 2.495 with no term, 2.460 fitted, 1.006 at the place's best gate | the written symbol's share 0.141 to 0.167 | gate 0.06
+copy-capitals (the end)            4 | her code 3.909 with no term, 3.910 fitted, 3.909 at the place's best gate | the written symbol's share 0.026 to 0.026 | gate 0.00
+copy-brackets                     17 | her code 18.862 with no term, 5.671 fitted, 5.309 at the place's best gate | the written symbol's share 0.000 to 0.169 | gate 1.00
+copy-brackets (the end)            4 | her code 23.822 with no term, 27.726 fitted, 23.822 at the place's best gate | the written symbol's share 0.000 to 0.000 | gate 1.00
+reverse-digits                    17 | her code 0.000 with no term, 0.010 fitted, 0.000 at the place's best gate | the written symbol's share 1.000 to 0.990 | gate 1.00
+reverse-digits (the end)           4 | her code 0.000 with no term, 27.726 fitted, 0.000 at the place's best gate | the written symbol's share 1.000 to 0.000 | gate 1.00
+reverse-lowercase                 35 | her code 4.069 with no term, 4.076 fitted, 3.292 at the place's best gate | the written symbol's share 0.043 to 0.043 | gate 0.01
+reverse-lowercase (the end)        8 | her code 2.955 with no term, 2.955 fitted, 2.955 at the place's best gate | the written symbol's share 0.071 to 0.071 | gate 0.00
+reverse-capitals                  35 | her code 4.939 with no term, 4.962 fitted, 4.128 at the place's best gate | the written symbol's share 0.014 to 0.013 | gate 0.03
+reverse-capitals (the end)         8 | her code 3.441 with no term, 3.471 fitted, 3.441 at the place's best gate | the written symbol's share 0.040 to 0.039 | gate 0.03
+reverse-brackets                  14 | her code 13.079 with no term, 2.559 fitted, 2.526 at the place's best gate | the written symbol's share 0.123 to 0.324 | gate 0.71
+reverse-brackets (the end)         4 | her code 12.342 with no term, 16.125 fitted, 12.342 at the place's best gate | the written symbol's share 0.006 to 0.005 | gate 0.52
+== the gate fitted from the place's own read on the passage and the shown practice rows, equal weight; the rows of odd index read, and every row of the held kinds
+passage                         6400 | her code 1.450 with no term, 1.469 fitted, 1.331 at the place's best gate | the written symbol's share 0.530 to 0.526 | gate 0.02
+sum                               19 | her code 0.074 with no term, 0.077 fitted, 0.067 at the place's best gate | the written symbol's share 0.946 to 0.943 | gate 0.00
+sum (the end)                      8 | her code 0.000 with no term, 0.109 fitted, 0.000 at the place's best gate | the written symbol's share 1.000 to 0.923 | gate 0.08
+difference                        17 | her code 0.001 with no term, 0.260 fitted, 0.001 at the place's best gate | the written symbol's share 0.999 to 0.940 | gate 0.06
+difference (the end)               8 | her code 0.000 with no term, 0.107 fitted, 0.000 at the place's best gate | the written symbol's share 1.000 to 0.927 | gate 0.07
+product-w1                         8 | her code 4.726 with no term, 10.947 fitted, 4.726 at the place's best gate | the written symbol's share 0.418 to 0.123 | gate 0.38
+product-w1 (the end)               4 | her code 0.000 with no term, 20.794 fitted, 0.000 at the place's best gate | the written symbol's share 1.000 to 0.250 | gate 0.75
+product-w2                        12 | her code 0.932 with no term, 2.919 fitted, 0.932 at the place's best gate | the written symbol's share 0.721 to 0.542 | gate 0.21
+product-w2 (the end)               4 | her code 0.000 with no term, 4.316 fitted, 0.000 at the place's best gate | the written symbol's share 1.000 to 0.750 | gate 0.25
+product-w3                        16 | her code 12.100 with no term, 9.419 fitted, 7.828 at the place's best gate | the written symbol's share 0.182 to 0.219 | gate 0.26
+product-w3 (the end)               4 | her code 0.000 with no term, 4.118 fitted, 0.000 at the place's best gate | the written symbol's share 1.000 to 0.499 | gate 0.50
+product-w4                        19 | her code 12.005 with no term, 12.876 fitted, 9.213 at the place's best gate | the written symbol's share 0.314 to 0.258 | gate 0.18
+product-w4 (the end)               4 | her code 0.733 with no term, 1.648 fitted, 0.733 at the place's best gate | the written symbol's share 0.763 to 0.538 | gate 0.42
+product-w5                        23 | her code 14.482 with no term, 11.178 fitted, 6.537 at the place's best gate | the written symbol's share 0.157 to 0.076 | gate 0.19
+product-w5 (the end)               4 | her code 0.027 with no term, 0.033 fitted, 0.027 at the place's best gate | the written symbol's share 0.974 to 0.969 | gate 0.01
+close-digits                      15 | her code 8.544 with no term, 9.843 fitted, 5.938 at the place's best gate | the written symbol's share 0.037 to 0.035 | gate 0.27
+close-digits (the end)             4 | her code 0.039 with no term, 0.039 fitted, 0.039 at the place's best gate | the written symbol's share 0.964 to 0.964 | gate 0.00
+close-lowercase                   32 | her code 4.542 with no term, 4.897 fitted, 4.145 at the place's best gate | the written symbol's share 0.026 to 0.033 | gate 0.17
+close-lowercase (the end)          8 | her code 3.550 with no term, 3.550 fitted, 3.550 at the place's best gate | the written symbol's share 0.037 to 0.037 | gate 0.00
+close-capitals                    19 | her code 5.065 with no term, 6.215 fitted, 4.619 at the place's best gate | the written symbol's share 0.011 to 0.037 | gate 0.58
+close-capitals (the end)           4 | her code 3.880 with no term, 3.880 fitted, 3.880 at the place's best gate | the written symbol's share 0.022 to 0.022 | gate 0.00
+close-brackets                    20 | her code 0.246 with no term, 0.248 fitted, 0.246 at the place's best gate | the written symbol's share 0.916 to 0.915 | gate 0.00
+close-brackets (the end)           4 | her code 0.006 with no term, 0.007 fitted, 0.006 at the place's best gate | the written symbol's share 0.994 to 0.993 | gate 0.00
+copy-digits                       18 | her code 0.000 with no term, 0.000 fitted, 0.000 at the place's best gate | the written symbol's share 1.000 to 1.000 | gate 0.00
+copy-digits (the end)              4 | her code 0.000 with no term, 0.000 fitted, 0.000 at the place's best gate | the written symbol's share 1.000 to 1.000 | gate 0.00
+copy-lowercase                    36 | her code 2.619 with no term, 2.319 fitted, 1.473 at the place's best gate | the written symbol's share 0.151 to 0.205 | gate 0.21
+copy-lowercase (the end)           8 | her code 3.606 with no term, 3.606 fitted, 3.606 at the place's best gate | the written symbol's share 0.031 to 0.031 | gate 0.00
+copy-capitals                     18 | her code 2.495 with no term, 1.770 fitted, 1.006 at the place's best gate | the written symbol's share 0.141 to 0.364 | gate 0.52
+copy-capitals (the end)            4 | her code 3.909 with no term, 3.909 fitted, 3.909 at the place's best gate | the written symbol's share 0.026 to 0.026 | gate 0.00
+copy-brackets                     17 | her code 18.862 with no term, 6.177 fitted, 5.309 at the place's best gate | the written symbol's share 0.000 to 0.157 | gate 0.88
+copy-brackets (the end)            4 | her code 23.822 with no term, 25.217 fitted, 23.822 at the place's best gate | the written symbol's share 0.000 to 0.000 | gate 0.49
+reverse-digits                    17 | her code 0.000 with no term, 0.009 fitted, 0.000 at the place's best gate | the written symbol's share 1.000 to 0.992 | gate 0.29
+reverse-digits (the end)           4 | her code 0.000 with no term, 0.000 fitted, 0.000 at the place's best gate | the written symbol's share 1.000 to 1.000 | gate 0.00
+reverse-lowercase                 35 | her code 4.069 with no term, 4.137 fitted, 3.292 at the place's best gate | the written symbol's share 0.043 to 0.062 | gate 0.27
+reverse-lowercase (the end)        8 | her code 2.955 with no term, 2.955 fitted, 2.955 at the place's best gate | the written symbol's share 0.071 to 0.071 | gate 0.00
+reverse-capitals                  35 | her code 4.939 with no term, 5.546 fitted, 4.128 at the place's best gate | the written symbol's share 0.014 to 0.039 | gate 0.57
+reverse-capitals (the end)         8 | her code 3.441 with no term, 3.441 fitted, 3.441 at the place's best gate | the written symbol's share 0.040 to 0.040 | gate 0.00
+reverse-brackets                  14 | her code 13.079 with no term, 3.773 fitted, 2.526 at the place's best gate | the written symbol's share 0.123 to 0.298 | gate 0.58
+reverse-brackets (the end)         4 | her code 12.342 with no term, 13.597 fitted, 12.342 at the place's best gate | the written symbol's share 0.006 to 0.006 | gate 0.25
+== K at 400 sections, the practice rows
+places=833; the head's mass in the list: mean 1.0000, least 1.0000
+# set, places | her code in nats (the written symbol's mean share) at a gate of 0, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 1 | the place's best gate | the head's share on the written symbol
+sum                               41 | 0.057 (0.971) 0.099 (0.930) 0.144 (0.890) 0.296 (0.769) 0.629 (0.568) 1.187 (0.366) 1.903 (0.245) 16.097 (0.165) | 0.057 | 0.165
+sum (the end)                     16 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+difference                        36 | 0.065 (0.959) 0.104 (0.922) 0.146 (0.885) 0.287 (0.775) 0.596 (0.592) 1.117 (0.408) 1.791 (0.298) 17.240 (0.224) | 0.065 | 0.224
+difference (the end)              16 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+product-w1                        16 | 2.209 (0.415) 2.260 (0.395) 2.314 (0.374) 2.497 (0.312) 2.902 (0.208) 3.595 (0.104) 4.511 (0.042) 27.726 (0.000) | 2.209 | 0.000
+product-w1 (the end)               8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+product-w2                        22 | 0.172 (0.886) 0.215 (0.849) 0.261 (0.812) 0.415 (0.701) 0.756 (0.517) 1.332 (0.333) 2.085 (0.223) 19.955 (0.149) | 0.172 | 0.149
+product-w2 (the end)               8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+product-w3                        29 | 1.009 (0.585) 1.052 (0.560) 1.097 (0.535) 1.249 (0.460) 1.588 (0.335) 2.164 (0.211) 2.915 (0.136) 20.495 (0.086) | 0.984 | 0.086
+product-w3 (the end)               8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+product-w4                        38 | 1.340 (0.479) 1.364 (0.465) 1.394 (0.451) 1.508 (0.409) 1.788 (0.339) 2.286 (0.270) 2.944 (0.228) 17.043 (0.200) | 1.218 | 0.200
+product-w4 (the end)               8 | 1.686 (0.744) 1.738 (0.707) 1.792 (0.670) 1.974 (0.558) 2.379 (0.372) 3.073 (0.186) 3.989 (0.074) 27.726 (0.000) | 1.686 | 0.000
+product-w5                        42 | 1.359 (0.447) 1.379 (0.434) 1.405 (0.421) 1.511 (0.383) 1.777 (0.319) 2.254 (0.255) 2.886 (0.217) 15.955 (0.191) | 1.219 | 0.191
+product-w5 (the end)               8 | 0.001 (0.999) 0.052 (0.949) 0.106 (0.900) 0.288 (0.750) 0.694 (0.500) 1.387 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.001 | 0.000
+close-digits                      31 | 0.927 (0.554) 0.978 (0.526) 1.032 (0.498) 1.214 (0.415) 1.619 (0.277) 2.312 (0.139) 3.226 (0.056) 21.743 (0.000) | 0.927 | 0.000
+close-digits (the end)             8 | 0.004 (0.996) 0.055 (0.946) 0.109 (0.897) 0.291 (0.747) 0.697 (0.498) 1.390 (0.249) 2.306 (0.100) 27.726 (0.000) | 0.004 | 0.000
+close-lowercase                   32 | 10.118 (0.001) 9.908 (0.001) 9.898 (0.001) 9.951 (0.001) 10.181 (0.001) 10.656 (0.001) 11.315 (0.000) 21.841 (0.000) | 9.543 | 0.000
+close-lowercase (the end)          8 | 2.782 (0.130) 2.833 (0.123) 2.887 (0.117) 3.069 (0.097) 3.475 (0.065) 4.168 (0.032) 5.084 (0.013) 27.726 (0.000) | 2.782 | 0.000
+close-capitals                    35 | 2.457 (0.262) 2.508 (0.249) 2.562 (0.236) 2.744 (0.196) 3.149 (0.131) 3.839 (0.065) 4.748 (0.026) 22.623 (0.000) | 2.457 | 0.000
+close-capitals (the end)           8 | 0.058 (0.947) 0.109 (0.900) 0.163 (0.852) 0.346 (0.710) 0.751 (0.474) 1.444 (0.237) 2.361 (0.095) 27.726 (0.000) | 0.058 | 0.000
+close-brackets                    42 | 0.002 (0.998) 0.053 (0.948) 0.107 (0.899) 0.289 (0.749) 0.695 (0.499) 1.388 (0.250) 2.304 (0.100) 24.814 (0.000) | 0.002 | 0.000
+close-brackets (the end)           8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+copy-digits                       42 | 0.000 (1.000) 0.006 (0.994) 0.012 (0.989) 0.029 (0.972) 0.063 (0.945) 0.106 (0.918) 0.141 (0.902) 0.174 (0.891) | 0.000 | 0.891
+copy-digits (the end)              8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+copy-lowercase                    36 | 2.702 (0.404) 1.599 (0.423) 1.366 (0.441) 1.011 (0.496) 0.707 (0.589) 0.520 (0.681) 0.437 (0.737) 0.391 (0.773) | 0.320 | 0.773
+copy-lowercase (the end)           8 | 2.516 (0.309) 2.567 (0.293) 2.621 (0.278) 2.804 (0.231) 3.209 (0.154) 3.902 (0.077) 4.819 (0.031) 27.726 (0.000) | 2.516 | 0.000
+copy-capitals                     42 | 0.002 (0.998) 0.004 (0.996) 0.007 (0.993) 0.015 (0.986) 0.032 (0.973) 0.055 (0.961) 0.074 (0.953) 0.092 (0.948) | 0.001 | 0.948
+copy-capitals (the end)            8 | 0.044 (0.962) 0.095 (0.914) 0.149 (0.866) 0.331 (0.721) 0.737 (0.481) 1.430 (0.240) 2.346 (0.096) 27.726 (0.000) | 0.044 | 0.000
+copy-brackets                     40 | 0.003 (0.997) 0.025 (0.976) 0.048 (0.954) 0.125 (0.890) 0.289 (0.784) 0.550 (0.677) 0.857 (0.613) 2.144 (0.570) | 0.003 | 0.570
+copy-brackets (the end)            8 | 0.002 (0.998) 0.053 (0.948) 0.108 (0.898) 0.290 (0.748) 0.695 (0.499) 1.388 (0.249) 2.305 (0.100) 27.726 (0.000) | 0.002 | 0.000
+reverse-digits                    36 | 0.001 (0.999) 0.002 (0.998) 0.002 (0.998) 0.003 (0.997) 0.005 (0.995) 0.007 (0.993) 0.009 (0.992) 0.009 (0.991) | 0.001 | 0.991
+reverse-digits (the end)           8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+reverse-lowercase                 35 | 7.396 (0.070) 5.790 (0.074) 5.442 (0.078) 4.942 (0.091) 4.570 (0.112) 4.405 (0.134) 4.401 (0.147) 4.946 (0.155) | 3.989 | 0.155
+reverse-lowercase (the end)        8 | 0.918 (0.540) 0.969 (0.513) 1.023 (0.486) 1.206 (0.405) 1.611 (0.270) 2.304 (0.135) 3.221 (0.054) 27.726 (0.000) | 0.918 | 0.000
+reverse-capitals                  35 | 4.753 (0.078) 4.243 (0.080) 4.142 (0.083) 4.017 (0.091) 4.005 (0.104) 4.166 (0.118) 4.442 (0.125) 6.980 (0.131) | 3.484 | 0.131
+reverse-capitals (the end)         8 | 0.276 (0.829) 0.327 (0.787) 0.381 (0.746) 0.563 (0.621) 0.969 (0.414) 1.662 (0.207) 2.578 (0.083) 27.726 (0.000) | 0.276 | 0.000
+reverse-brackets                  35 | 0.061 (0.949) 0.077 (0.934) 0.093 (0.919) 0.148 (0.873) 0.265 (0.797) 0.450 (0.721) 0.665 (0.675) 1.233 (0.644) | 0.044 | 0.644
+reverse-brackets (the end)         8 | 0.003 (0.997) 0.054 (0.947) 0.108 (0.898) 0.290 (0.748) 0.696 (0.499) 1.389 (0.249) 2.305 (0.100) 27.726 (0.000) | 0.003 | 0.000
+== HR at 400 sections, the gate at zero, the practice rows
+places=833; the head's mass in the list: mean 1.0000, least 1.0000
+# set, places | her code in nats (the written symbol's mean share) at a gate of 0, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 1 | the place's best gate | the head's share on the written symbol
+sum                               41 | 0.030 (0.977) 0.072 (0.937) 0.117 (0.896) 0.269 (0.774) 0.602 (0.571) 1.159 (0.367) 1.874 (0.245) 16.104 (0.164) | 0.030 | 0.164
+sum (the end)                     16 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+difference                        36 | 0.091 (0.951) 0.131 (0.915) 0.173 (0.879) 0.313 (0.770) 0.622 (0.589) 1.144 (0.408) 1.820 (0.299) 17.277 (0.226) | 0.091 | 0.226
+difference (the end)              16 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+product-w1                        16 | 2.205 (0.478) 2.256 (0.454) 2.310 (0.430) 2.492 (0.358) 2.898 (0.239) 3.591 (0.119) 4.507 (0.048) 27.726 (0.000) | 2.205 | 0.000
+product-w1 (the end)               8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+product-w2                        22 | 0.218 (0.908) 0.262 (0.870) 0.308 (0.832) 0.462 (0.718) 0.802 (0.528) 1.378 (0.338) 2.129 (0.225) 19.997 (0.149) | 0.218 | 0.149
+product-w2 (the end)               8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+product-w3                        29 | 0.993 (0.594) 1.033 (0.569) 1.074 (0.544) 1.219 (0.468) 1.549 (0.343) 2.119 (0.218) 2.868 (0.143) 20.358 (0.093) | 0.943 | 0.093
+product-w3 (the end)               8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+product-w4                        38 | 1.350 (0.471) 1.371 (0.458) 1.399 (0.445) 1.510 (0.406) 1.785 (0.342) 2.275 (0.278) 2.926 (0.239) 16.992 (0.213) | 1.223 | 0.213
+product-w4 (the end)               8 | 1.593 (0.692) 1.644 (0.657) 1.698 (0.623) 1.881 (0.519) 2.286 (0.346) 2.979 (0.173) 3.896 (0.069) 27.726 (0.000) | 1.593 | 0.000
+product-w5                        42 | 1.359 (0.452) 1.381 (0.439) 1.410 (0.425) 1.522 (0.386) 1.799 (0.320) 2.292 (0.254) 2.936 (0.215) 15.812 (0.189) | 1.227 | 0.189
+product-w5 (the end)               8 | 0.000 (1.000) 0.052 (0.950) 0.106 (0.900) 0.288 (0.750) 0.693 (0.500) 1.387 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+close-digits                      31 | 0.848 (0.589) 0.899 (0.559) 0.953 (0.530) 1.135 (0.441) 1.541 (0.294) 2.233 (0.147) 3.148 (0.059) 21.644 (0.000) | 0.848 | 0.000
+close-digits (the end)             8 | 0.005 (0.995) 0.056 (0.945) 0.110 (0.896) 0.293 (0.746) 0.698 (0.498) 1.391 (0.249) 2.307 (0.100) 27.726 (0.000) | 0.005 | 0.000
+close-lowercase                   32 | 10.165 (0.001) 10.014 (0.001) 10.007 (0.001) 10.079 (0.001) 10.351 (0.001) 10.883 (0.001) 11.604 (0.001) 22.392 (0.000) | 9.686 | 0.000
+close-lowercase (the end)          8 | 2.654 (0.200) 2.705 (0.190) 2.759 (0.180) 2.942 (0.150) 3.347 (0.100) 4.040 (0.050) 4.957 (0.020) 27.726 (0.000) | 2.654 | 0.000
+close-capitals                    35 | 2.462 (0.263) 2.513 (0.250) 2.567 (0.237) 2.749 (0.197) 3.154 (0.132) 3.845 (0.066) 4.756 (0.026) 22.669 (0.000) | 2.462 | 0.000
+close-capitals (the end)           8 | 0.041 (0.961) 0.092 (0.913) 0.146 (0.865) 0.329 (0.721) 0.734 (0.480) 1.427 (0.240) 2.344 (0.096) 27.726 (0.000) | 0.041 | 0.000
+close-brackets                    42 | 0.002 (0.998) 0.053 (0.948) 0.107 (0.898) 0.290 (0.749) 0.695 (0.499) 1.388 (0.250) 2.305 (0.100) 25.230 (0.000) | 0.002 | 0.000
+close-brackets (the end)           8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+copy-digits                       42 | 0.001 (0.999) 0.005 (0.995) 0.009 (0.991) 0.022 (0.979) 0.045 (0.958) 0.070 (0.938) 0.086 (0.926) 0.098 (0.918) | 0.001 | 0.918
+copy-digits (the end)              8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+copy-lowercase                    36 | 2.428 (0.419) 1.484 (0.438) 1.264 (0.457) 0.928 (0.513) 0.643 (0.608) 0.471 (0.702) 0.400 (0.759) 0.372 (0.797) | 0.272 | 0.797
+copy-lowercase (the end)           8 | 2.706 (0.292) 2.757 (0.277) 2.811 (0.263) 2.994 (0.219) 3.399 (0.146) 4.092 (0.073) 5.009 (0.029) 27.726 (0.000) | 2.706 | 0.000
+copy-capitals                     42 | 0.003 (0.997) 0.006 (0.994) 0.009 (0.992) 0.018 (0.984) 0.035 (0.971) 0.059 (0.958) 0.080 (0.951) 0.100 (0.945) | 0.002 | 0.945
+copy-capitals (the end)            8 | 0.064 (0.944) 0.116 (0.897) 0.170 (0.850) 0.352 (0.708) 0.758 (0.472) 1.451 (0.236) 2.367 (0.094) 27.726 (0.000) | 0.064 | 0.000
+copy-brackets                     40 | 0.068 (0.955) 0.077 (0.943) 0.087 (0.931) 0.124 (0.895) 0.212 (0.835) 0.358 (0.774) 0.525 (0.738) 1.000 (0.714) | 0.001 | 0.714
+copy-brackets (the end)            8 | 0.006 (0.994) 0.057 (0.945) 0.111 (0.895) 0.293 (0.746) 0.699 (0.497) 1.392 (0.249) 2.308 (0.099) 27.726 (0.000) | 0.006 | 0.000
+reverse-digits                    36 | 0.003 (0.997) 0.004 (0.996) 0.004 (0.996) 0.005 (0.995) 0.007 (0.993) 0.010 (0.991) 0.011 (0.989) 0.012 (0.989) | 0.001 | 0.989
+reverse-digits (the end)           8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+reverse-lowercase                 35 | 7.364 (0.075) 5.792 (0.080) 5.457 (0.084) 4.960 (0.098) 4.571 (0.120) 4.375 (0.142) 4.337 (0.155) 4.975 (0.164) | 4.009 | 0.164
+reverse-lowercase (the end)        8 | 0.870 (0.549) 0.922 (0.522) 0.976 (0.494) 1.158 (0.412) 1.564 (0.274) 2.257 (0.137) 3.173 (0.055) 27.726 (0.000) | 0.870 | 0.000
+reverse-capitals                  35 | 4.980 (0.115) 4.484 (0.119) 4.342 (0.124) 4.138 (0.137) 4.024 (0.158) 4.068 (0.180) 4.244 (0.192) 6.305 (0.201) | 3.563 | 0.201
+reverse-capitals (the end)         8 | 0.378 (0.804) 0.429 (0.763) 0.483 (0.723) 0.665 (0.603) 1.071 (0.402) 1.764 (0.201) 2.680 (0.080) 27.726 (0.000) | 0.378 | 0.000
+reverse-brackets                  35 | 0.215 (0.925) 0.182 (0.915) 0.170 (0.905) 0.171 (0.876) 0.228 (0.827) 0.356 (0.779) 0.523 (0.749) 1.278 (0.730) | 0.013 | 0.730
+reverse-brackets (the end)         8 | 0.001 (0.999) 0.052 (0.949) 0.106 (0.899) 0.289 (0.749) 0.694 (0.500) 1.387 (0.250) 2.304 (0.100) 27.726 (0.000) | 0.001 | 0.000
+== HR2 at 400 sections, the term taken off, the practice rows
+places=833; the head's mass in the list: mean 1.0000, least 1.0000
+# set, places | her code in nats (the written symbol's mean share) at a gate of 0, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 1 | the place's best gate | the head's share on the written symbol
+sum                               41 | 0.019 (0.983) 0.065 (0.939) 0.114 (0.894) 0.277 (0.760) 0.635 (0.537) 1.228 (0.315) 1.966 (0.181) 15.748 (0.092) | 0.019 | 0.092
+sum (the end)                     16 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+difference                        36 | 0.035 (0.970) 0.080 (0.928) 0.127 (0.886) 0.284 (0.759) 0.626 (0.548) 1.188 (0.338) 1.887 (0.211) 16.988 (0.127) | 0.035 | 0.127
+difference (the end)              16 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+product-w1                        16 | 1.346 (0.480) 1.398 (0.456) 1.452 (0.432) 1.634 (0.360) 2.039 (0.240) 2.733 (0.120) 3.649 (0.048) 27.726 (0.000) | 1.346 | 0.000
+product-w1 (the end)               8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+product-w2                        22 | 0.128 (0.908) 0.176 (0.866) 0.226 (0.824) 0.395 (0.698) 0.765 (0.487) 1.384 (0.277) 2.174 (0.151) 19.907 (0.067) | 0.128 | 0.067
+product-w2 (the end)               8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+product-w3                        29 | 0.883 (0.618) 0.932 (0.588) 0.983 (0.559) 1.156 (0.470) 1.536 (0.323) 2.167 (0.175) 2.966 (0.087) 20.494 (0.028) | 0.883 | 0.028
+product-w3 (the end)               8 | 0.001 (0.999) 0.052 (0.949) 0.106 (0.899) 0.288 (0.749) 0.694 (0.500) 1.387 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.001 | 0.000
+product-w4                        38 | 1.601 (0.470) 1.632 (0.450) 1.668 (0.431) 1.796 (0.372) 2.097 (0.274) 2.616 (0.175) 3.280 (0.117) 16.619 (0.077) | 1.502 | 0.077
+product-w4 (the end)               8 | 2.196 (0.519) 2.247 (0.493) 2.301 (0.467) 2.484 (0.389) 2.889 (0.260) 3.582 (0.130) 4.499 (0.052) 27.726 (0.000) | 2.196 | 0.000
+product-w5                        42 | 1.385 (0.430) 1.421 (0.412) 1.460 (0.394) 1.593 (0.340) 1.896 (0.250) 2.410 (0.160) 3.061 (0.106) 14.670 (0.070) | 1.318 | 0.070
+product-w5 (the end)               8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+close-digits                      31 | 0.971 (0.557) 1.023 (0.529) 1.077 (0.501) 1.259 (0.418) 1.664 (0.278) 2.357 (0.139) 3.271 (0.056) 20.972 (0.000) | 0.971 | 0.000
+close-digits (the end)             8 | 0.001 (0.999) 0.052 (0.949) 0.106 (0.899) 0.289 (0.749) 0.694 (0.499) 1.387 (0.250) 2.304 (0.100) 27.726 (0.000) | 0.001 | 0.000
+close-lowercase                   32 | 10.372 (0.000) 9.934 (0.000) 9.853 (0.001) 9.812 (0.001) 9.975 (0.003) 10.411 (0.004) 11.060 (0.005) 21.382 (0.005) | 9.305 | 0.005
+close-lowercase (the end)          8 | 0.884 (0.613) 0.935 (0.583) 0.989 (0.552) 1.172 (0.460) 1.577 (0.307) 2.270 (0.153) 3.187 (0.061) 27.726 (0.000) | 0.884 | 0.000
+close-capitals                    35 | 2.545 (0.255) 2.596 (0.242) 2.650 (0.229) 2.832 (0.191) 3.237 (0.127) 3.929 (0.064) 4.840 (0.025) 22.494 (0.000) | 2.545 | 0.000
+close-capitals (the end)           8 | 0.008 (0.992) 0.059 (0.942) 0.113 (0.893) 0.296 (0.744) 0.701 (0.496) 1.394 (0.248) 2.311 (0.099) 27.726 (0.000) | 0.008 | 0.000
+close-brackets                    42 | 0.007 (0.994) 0.058 (0.944) 0.112 (0.894) 0.294 (0.745) 0.700 (0.497) 1.393 (0.248) 2.309 (0.099) 25.757 (0.000) | 0.007 | 0.000
+close-brackets (the end)           8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+copy-digits                       42 | 0.008 (0.993) 0.010 (0.991) 0.012 (0.988) 0.019 (0.981) 0.032 (0.970) 0.045 (0.959) 0.053 (0.952) 0.059 (0.947) | 0.001 | 0.947
+copy-digits (the end)              8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+copy-lowercase                    36 | 5.422 (0.116) 2.762 (0.148) 2.262 (0.181) 1.550 (0.280) 0.979 (0.444) 0.634 (0.608) 0.476 (0.707) 0.384 (0.773) | 0.384 | 0.773
+copy-lowercase (the end)           8 | 0.870 (0.517) 0.921 (0.491) 0.975 (0.465) 1.157 (0.388) 1.563 (0.258) 2.256 (0.129) 3.172 (0.052) 27.726 (0.000) | 0.870 | 0.000
+copy-capitals                     42 | 0.503 (0.665) 0.464 (0.681) 0.428 (0.696) 0.338 (0.742) 0.216 (0.819) 0.116 (0.896) 0.063 (0.943) 0.030 (0.973) | 0.030 | 0.973
+copy-capitals (the end)            8 | 0.073 (0.935) 0.124 (0.889) 0.178 (0.842) 0.360 (0.701) 0.766 (0.468) 1.459 (0.234) 2.375 (0.094) 27.726 (0.000) | 0.073 | 0.000
+copy-brackets                     40 | 0.177 (0.915) 0.186 (0.889) 0.202 (0.863) 0.272 (0.785) 0.469 (0.656) 0.835 (0.526) 1.320 (0.448) 3.474 (0.397) | 0.012 | 0.397
+copy-brackets (the end)            8 | 0.000 (1.000) 0.051 (0.950) 0.106 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+reverse-digits                    36 | 0.019 (0.982) 0.018 (0.983) 0.018 (0.983) 0.016 (0.984) 0.013 (0.987) 0.011 (0.989) 0.009 (0.991) 0.008 (0.992) | 0.003 | 0.992
+reverse-digits (the end)           8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+reverse-lowercase                 35 | 7.964 (0.028) 6.970 (0.031) 6.704 (0.033) 6.319 (0.040) 6.046 (0.051) 5.955 (0.063) 5.993 (0.070) 6.199 (0.074) | 5.505 | 0.074
+reverse-lowercase (the end)        8 | 0.261 (0.805) 0.312 (0.765) 0.366 (0.724) 0.548 (0.604) 0.954 (0.402) 1.647 (0.201) 2.563 (0.080) 27.726 (0.000) | 0.261 | 0.000
+reverse-capitals                  35 | 4.537 (0.030) 4.288 (0.031) 4.246 (0.031) 4.224 (0.033) 4.328 (0.035) 4.612 (0.038) 5.010 (0.040) 6.864 (0.041) | 3.791 | 0.041
+reverse-capitals (the end)         8 | 0.001 (0.999) 0.052 (0.949) 0.106 (0.899) 0.288 (0.749) 0.694 (0.500) 1.387 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.001 | 0.000
+reverse-brackets                  35 | 0.045 (0.962) 0.090 (0.919) 0.137 (0.877) 0.294 (0.750) 0.633 (0.538) 1.185 (0.326) 1.855 (0.198) 5.054 (0.114) | 0.045 | 0.114
+reverse-brackets (the end)         8 | 0.000 (1.000) 0.051 (0.950) 0.105 (0.900) 0.288 (0.750) 0.693 (0.500) 1.386 (0.250) 2.303 (0.100) 27.726 (0.000) | 0.000 | 0.000
+
+4. mix_fit.py: a gate that reads only the two faces' shapes, fitted on what she is shown and read on what is held from her
+== HR at 400 sections, the gate at zero
+places=13633: fitted on 6743 (the passage 6400, shown practice answers 343); held from the fit 170
+# set, places read | her code in nats: no term / fitted gate / the place's best gate | the written symbol's mean share: no term / fitted | the gate's mean | the head's share on the written symbol
+shown passage                         6400 | 2.808 / 2.688 / 2.454 | 0.453 / 0.442 | 0.07 | 0.218
+shown sum                               19 | 0.047 / 0.059 / 0.047 | 0.967 / 0.957 | 0.04 | 0.212
+shown sum (the end)                      8 | 0.000 / 0.005 / 0.000 | 1.000 / 0.995 | 0.00 | 0.000
+shown difference                        17 | 0.001 / 0.008 / 0.001 | 0.999 / 0.993 | 0.03 | 0.172
+shown difference (the end)               8 | 0.000 / 0.001 / 0.000 | 1.000 / 0.999 | 0.00 | 0.000
+shown product-w1                         8 | 2.932 / 2.945 / 2.932 | 0.466 / 0.463 | 0.01 | 0.000
+shown product-w1 (the end)               4 | 0.000 / 0.003 / 0.000 | 1.000 / 0.997 | 0.00 | 0.000
+shown product-w2                        12 | 0.391 / 0.423 / 0.391 | 0.840 / 0.825 | 0.04 | 0.133
+shown product-w2 (the end)               4 | 0.000 / 0.001 / 0.000 | 1.000 / 0.999 | 0.00 | 0.000
+shown product-w3                        16 | 1.000 / 1.036 / 0.994 | 0.590 / 0.576 | 0.05 | 0.148
+shown product-w3 (the end)               4 | 0.000 / 0.001 / 0.000 | 1.000 / 0.999 | 0.00 | 0.000
+shown product-w4                        19 | 1.292 / 1.322 / 1.241 | 0.508 / 0.502 | 0.05 | 0.174
+shown product-w4 (the end)               4 | 2.959 / 2.973 / 2.959 | 0.552 / 0.547 | 0.01 | 0.000
+shown product-w5                        23 | 1.245 / 1.245 / 1.056 | 0.502 / 0.493 | 0.07 | 0.278
+shown product-w5 (the end)               4 | 0.000 / 0.011 / 0.000 | 1.000 / 0.989 | 0.01 | 0.000
+shown close-digits                      15 | 0.774 / 0.775 / 0.774 | 0.627 / 0.627 | 0.00 | 0.000
+shown close-digits (the end)             4 | 0.010 / 0.023 / 0.010 | 0.990 / 0.977 | 0.01 | 0.000
+held  close-lowercase                   32 | 10.165 / 10.111 / 9.686 | 0.001 / 0.001 | 0.04 | 0.000
+held  close-lowercase (the end)          8 | 2.654 / 2.713 / 2.654 | 0.200 / 0.184 | 0.06 | 0.000
+shown close-capitals                    19 | 2.571 / 2.602 / 2.571 | 0.243 / 0.242 | 0.03 | 0.000
+shown close-capitals (the end)           4 | 0.020 / 0.081 / 0.020 | 0.981 / 0.924 | 0.06 | 0.000
+shown close-brackets                    20 | 0.001 / 0.002 / 0.001 | 0.999 / 0.998 | 0.00 | 0.000
+shown close-brackets (the end)           4 | 0.000 / 0.000 / 0.000 | 1.000 / 1.000 | 0.00 | 0.000
+shown copy-digits                       18 | 0.002 / 0.012 / 0.002 | 0.998 / 0.988 | 0.13 | 0.886
+shown copy-digits (the end)              4 | 0.000 / 0.006 / 0.000 | 1.000 / 0.994 | 0.01 | 0.000
+held  copy-lowercase                    36 | 2.428 / 1.406 / 0.272 | 0.419 / 0.448 | 0.09 | 0.797
+held  copy-lowercase (the end)           8 | 2.706 / 2.813 / 2.706 | 0.292 / 0.277 | 0.10 | 0.000
+shown copy-capitals                     18 | 0.003 / 0.006 / 0.002 | 0.997 / 0.994 | 0.15 | 0.923
+shown copy-capitals (the end)            4 | 0.120 / 0.202 / 0.120 | 0.897 / 0.833 | 0.08 | 0.000
+shown copy-brackets                     17 | 0.074 / 0.069 / 0.001 | 0.953 / 0.949 | 0.11 | 0.705
+shown copy-brackets (the end)            4 | 0.011 / 0.011 / 0.011 | 0.990 / 0.989 | 0.00 | 0.000
+shown reverse-digits                    17 | 0.002 / 0.003 / 0.001 | 0.998 / 0.997 | 0.16 | 0.994
+shown reverse-digits (the end)           4 | 0.000 / 0.001 / 0.000 | 1.000 / 0.999 | 0.00 | 0.000
+held  reverse-lowercase                 35 | 7.364 / 5.438 / 4.009 | 0.075 / 0.084 | 0.10 | 0.164
+held  reverse-lowercase (the end)        8 | 0.870 / 0.932 / 0.870 | 0.549 / 0.517 | 0.06 | 0.000
+held  reverse-capitals                  35 | 4.980 / 4.410 / 3.563 | 0.115 / 0.122 | 0.07 | 0.201
+held  reverse-capitals (the end)         8 | 0.378 / 0.476 / 0.378 | 0.804 / 0.731 | 0.09 | 0.000
+shown reverse-brackets                  14 | 0.007 / 0.024 / 0.007 | 0.993 / 0.976 | 0.11 | 0.675
+shown reverse-brackets (the end)         4 | 0.000 / 0.001 / 0.000 | 1.000 / 0.999 | 0.00 | 0.000
+== the founding state
+places=13633: fitted on 6743 (the passage 6400, shown practice answers 343); held from the fit 170
+# set, places read | her code in nats: no term / fitted gate / the place's best gate | the written symbol's mean share: no term / fitted | the gate's mean | the head's share on the written symbol
+shown passage                         6400 | 1.450 / 1.499 / 1.331 | 0.530 / 0.502 | 0.11 | 0.255
+shown sum                               19 | 0.074 / 0.220 / 0.067 | 0.946 / 0.826 | 0.16 | 0.261
+shown sum (the end)                      8 | 0.000 / 0.233 / 0.000 | 1.000 / 0.797 | 0.20 | 0.000
+shown difference                        17 | 0.001 / 0.177 / 0.001 | 0.999 / 0.855 | 0.15 | 0.126
+shown difference (the end)               8 | 0.000 / 0.259 / 0.000 | 1.000 / 0.792 | 0.21 | 0.000
+shown product-w1                         8 | 4.726 / 4.871 / 4.726 | 0.418 / 0.361 | 0.13 | 0.000
+shown product-w1 (the end)               4 | 0.000 / 0.045 / 0.000 | 1.000 / 0.956 | 0.04 | 0.000
+shown product-w2                        12 | 0.932 / 1.089 / 0.932 | 0.721 / 0.605 | 0.20 | 0.121
+shown product-w2 (the end)               4 | 0.000 / 0.076 / 0.000 | 1.000 / 0.927 | 0.07 | 0.000
+shown product-w3                        16 | 12.100 / 8.552 / 7.828 | 0.182 / 0.180 | 0.14 | 0.147
+shown product-w3 (the end)               4 | 0.000 / 0.143 / 0.000 | 1.000 / 0.867 | 0.13 | 0.000
+shown product-w4                        19 | 12.005 / 9.745 / 9.213 | 0.314 / 0.280 | 0.16 | 0.113
+shown product-w4 (the end)               4 | 0.733 / 0.865 / 0.733 | 0.763 / 0.663 | 0.12 | 0.000
+shown product-w5                        23 | 14.482 / 7.341 / 6.537 | 0.157 / 0.161 | 0.15 | 0.154
+shown product-w5 (the end)               4 | 0.027 / 0.268 / 0.027 | 0.974 / 0.773 | 0.21 | 0.000
+shown close-digits                      15 | 8.544 / 6.699 / 5.938 | 0.037 / 0.030 | 0.10 | 0.033
+shown close-digits (the end)             4 | 0.039 / 0.171 / 0.039 | 0.964 / 0.858 | 0.11 | 0.000
+held  close-lowercase                   32 | 4.542 / 4.542 / 4.145 | 0.026 / 0.033 | 0.12 | 0.079
+held  close-lowercase (the end)          8 | 3.550 / 3.786 / 3.550 | 0.037 / 0.029 | 0.20 | 0.000
+shown close-capitals                    19 | 5.065 / 5.039 / 4.619 | 0.011 / 0.014 | 0.12 | 0.043
+shown close-capitals (the end)           4 | 3.880 / 4.034 / 3.880 | 0.022 / 0.019 | 0.14 | 0.000
+shown close-brackets                    20 | 0.246 / 0.355 / 0.246 | 0.916 / 0.826 | 0.10 | 0.012
+shown close-brackets (the end)           4 | 0.006 / 0.160 / 0.006 | 0.994 / 0.852 | 0.14 | 0.000
+shown copy-digits                       18 | 0.000 / 0.027 / 0.000 | 1.000 / 0.975 | 0.08 | 0.930
+shown copy-digits (the end)              4 | 0.000 / 0.070 / 0.000 | 1.000 / 0.933 | 0.07 | 0.000
+held  copy-lowercase                    36 | 2.619 / 2.237 / 1.473 | 0.151 / 0.206 | 0.16 | 0.418
+held  copy-lowercase (the end)           8 | 3.606 / 3.683 / 3.606 | 0.031 / 0.027 | 0.07 | 0.000
+shown copy-capitals                     18 | 2.495 / 1.897 / 1.006 | 0.141 / 0.250 | 0.26 | 0.563
+shown copy-capitals (the end)            4 | 3.909 / 3.954 / 3.909 | 0.026 / 0.024 | 0.04 | 0.000
+shown copy-brackets                     17 | 18.862 / 6.899 / 5.309 | 0.000 / 0.029 | 0.21 | 0.169
+shown copy-brackets (the end)            4 | 23.822 / 24.176 / 23.822 | 0.000 / 0.000 | 0.28 | 0.000
+shown reverse-digits                    17 | 0.000 / 0.001 / 0.000 | 1.000 / 0.999 | 0.01 | 0.990
+shown reverse-digits (the end)           4 | 0.000 / 0.084 / 0.000 | 1.000 / 0.920 | 0.08 | 0.000
+held  reverse-lowercase                 35 | 4.069 / 3.825 / 3.292 | 0.043 / 0.054 | 0.18 | 0.126
+held  reverse-lowercase (the end)        8 | 2.955 / 3.167 / 2.955 | 0.071 / 0.056 | 0.18 | 0.000
+held  reverse-capitals                  35 | 4.939 / 4.722 / 4.128 | 0.014 / 0.025 | 0.18 | 0.076
+held  reverse-capitals (the end)         8 | 3.441 / 3.681 / 3.441 | 0.040 / 0.032 | 0.21 | 0.000
+shown reverse-brackets                  14 | 13.079 / 3.461 / 2.526 | 0.123 / 0.182 | 0.24 | 0.201
+shown reverse-brackets (the end)         4 | 12.342 / 12.572 / 12.342 | 0.006 / 0.004 | 0.20 | 0.000
+
+5. preq_gate.py: the two faces weighed by their own record at the places already written, with a leak
+== the founding state, the passage and the practice rows
+# set, places | no term: her code in nats (the written symbol's mean share) | then at each rate A: code (share) weight
+# rates A: 1/2, 1/4, 1/8, 1/16, 1/32, 1/64, 1/128
+passage                        12800 | 1.541 (0.513) | 1.933 (0.371) 0.50 | 1.724 (0.433) 0.32 | 1.632 (0.469) 0.21 | 1.587 (0.489) 0.14 | 1.564 (0.500) 0.09 | 1.552 (0.506) 0.06 | 1.546 (0.510) 0.04
+sum                               41 | 0.062 (0.952) | 0.600 (0.581) 0.50 | 0.342 (0.731) 0.30 | 0.202 (0.833) 0.16 | 0.131 (0.890) 0.08 | 0.097 (0.920) 0.04 | 0.080 (0.936) 0.02 | 0.071 (0.944) 0.01
+sum (the end)                     16 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.335 (0.718) 0.28 | 0.163 (0.851) 0.15 | 0.080 (0.923) 0.08 | 0.040 (0.961) 0.04 | 0.020 (0.980) 0.02 | 0.010 (0.990) 0.01
+difference                        36 | 0.057 (0.965) | 0.621 (0.571) 0.50 | 0.339 (0.739) 0.29 | 0.196 (0.844) 0.16 | 0.126 (0.903) 0.08 | 0.091 (0.933) 0.04 | 0.074 (0.949) 0.02 | 0.065 (0.957) 0.01
+difference (the end)              16 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.299 (0.742) 0.26 | 0.141 (0.869) 0.13 | 0.068 (0.934) 0.07 | 0.034 (0.967) 0.03 | 0.017 (0.983) 0.02 | 0.008 (0.992) 0.01
+product-w1                        16 | 3.112 (0.455) | 3.805 (0.227) 0.50 | 3.400 (0.341) 0.25 | 3.246 (0.398) 0.13 | 3.176 (0.426) 0.06 | 3.144 (0.441) 0.03 | 3.128 (0.448) 0.02 | 3.120 (0.451) 0.01
+product-w1 (the end)               8 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.288 (0.750) 0.25 | 0.134 (0.875) 0.12 | 0.065 (0.937) 0.06 | 0.032 (0.969) 0.03 | 0.016 (0.984) 0.02 | 0.008 (0.992) 0.01
+product-w2                        22 | 0.699 (0.796) | 1.288 (0.467) 0.50 | 0.960 (0.620) 0.27 | 0.822 (0.706) 0.14 | 0.759 (0.750) 0.07 | 0.728 (0.773) 0.03 | 0.713 (0.784) 0.02 | 0.706 (0.790) 0.01
+product-w2 (the end)               8 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.353 (0.705) 0.29 | 0.176 (0.840) 0.16 | 0.087 (0.917) 0.08 | 0.043 (0.958) 0.04 | 0.022 (0.979) 0.02 | 0.011 (0.989) 0.01
+product-w3                        29 | 10.842 (0.241) | 8.481 (0.166) 0.50 | 8.448 (0.203) 0.32 | 8.568 (0.222) 0.22 | 8.740 (0.231) 0.16 | 8.934 (0.236) 0.14 | 9.136 (0.238) 0.12 | 9.337 (0.239) 0.11
+product-w3 (the end)               8 | 0.003 (0.997) | 0.696 (0.499) 0.50 | 0.703 (0.560) 0.44 | 0.866 (0.591) 0.41 | 1.083 (0.607) 0.39 | 1.322 (0.614) 0.38 | 1.569 (0.618) 0.38 | 1.813 (0.620) 0.38
+product-w4                        38 | 11.993 (0.271) | 9.609 (0.211) 0.50 | 9.553 (0.240) 0.34 | 9.615 (0.255) 0.24 | 9.705 (0.263) 0.18 | 9.801 (0.267) 0.14 | 9.902 (0.269) 0.12 | 10.006 (0.270) 0.10
+product-w4 (the end)               8 | 0.367 (0.881) | 1.061 (0.440) 0.50 | 1.204 (0.411) 0.50 | 1.474 (0.396) 0.50 | 1.786 (0.388) 0.50 | 2.116 (0.385) 0.50 | 2.454 (0.383) 0.50 | 2.796 (0.382) 0.50
+product-w5                        42 | 14.145 (0.155) | 9.324 (0.137) 0.50 | 9.242 (0.167) 0.39 | 9.309 (0.180) 0.32 | 9.379 (0.186) 0.29 | 9.442 (0.188) 0.26 | 9.527 (0.189) 0.24 | 9.619 (0.189) 0.22
+product-w5 (the end)               8 | 0.023 (0.978) | 0.716 (0.489) 0.50 | 0.945 (0.438) 0.55 | 1.213 (0.426) 0.56 | 1.494 (0.435) 0.55 | 1.797 (0.450) 0.53 | 2.118 (0.462) 0.52 | 2.451 (0.470) 0.51
+close-digits                      31 | 9.908 (0.062) | 8.874 (0.052) 0.50 | 8.748 (0.056) 0.38 | 8.722 (0.058) 0.28 | 8.784 (0.057) 0.21 | 8.888 (0.056) 0.17 | 9.004 (0.055) 0.15 | 9.116 (0.055) 0.14
+close-digits (the end)             8 | 0.021 (0.980) | 0.714 (0.490) 0.50 | 0.370 (0.698) 0.29 | 0.280 (0.788) 0.20 | 0.285 (0.825) 0.16 | 0.332 (0.841) 0.14 | 0.400 (0.849) 0.13 | 0.476 (0.852) 0.13
+close-lowercase                   32 | 4.542 (0.026) | 4.806 (0.053) 0.50 | 4.726 (0.044) 0.40 | 4.694 (0.035) 0.29 | 4.670 (0.030) 0.20 | 4.637 (0.027) 0.14 | 4.606 (0.026) 0.09 | 4.582 (0.026) 0.06
+close-lowercase (the end)          8 | 3.550 (0.037) | 4.243 (0.019) 0.50 | 3.928 (0.026) 0.30 | 3.779 (0.030) 0.18 | 3.681 (0.033) 0.11 | 3.621 (0.035) 0.06 | 3.587 (0.036) 0.04 | 3.569 (0.037) 0.02
+close-capitals                    35 | 5.037 (0.010) | 5.229 (0.024) 0.50 | 5.129 (0.022) 0.40 | 5.081 (0.018) 0.29 | 5.071 (0.014) 0.20 | 5.066 (0.012) 0.14 | 5.058 (0.011) 0.10 | 5.051 (0.010) 0.06
+close-capitals (the end)           8 | 3.703 (0.026) | 4.396 (0.013) 0.50 | 4.111 (0.018) 0.31 | 4.011 (0.021) 0.21 | 3.930 (0.022) 0.15 | 3.854 (0.023) 0.11 | 3.794 (0.024) 0.07 | 3.755 (0.025) 0.04
+close-brackets                    42 | 0.128 (0.949) | 0.814 (0.479) 0.50 | 0.502 (0.654) 0.31 | 0.315 (0.787) 0.17 | 0.221 (0.865) 0.09 | 0.175 (0.906) 0.05 | 0.151 (0.928) 0.02 | 0.140 (0.938) 0.01
+close-brackets (the end)           8 | 0.013 (0.987) | 0.706 (0.494) 0.50 | 0.301 (0.741) 0.25 | 0.147 (0.864) 0.13 | 0.078 (0.926) 0.06 | 0.045 (0.957) 0.03 | 0.029 (0.972) 0.02 | 0.021 (0.980) 0.01
+copy-digits                       42 | 0.000 (1.000) | 0.031 (0.972) 0.50 | 0.028 (0.975) 0.43 | 0.021 (0.981) 0.32 | 0.013 (0.987) 0.21 | 0.008 (0.993) 0.12 | 0.004 (0.996) 0.06 | 0.002 (0.998) 0.03
+copy-digits (the end)              8 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.645 (0.526) 0.47 | 0.551 (0.580) 0.42 | 0.376 (0.690) 0.31 | 0.217 (0.807) 0.19 | 0.116 (0.891) 0.11 | 0.060 (0.942) 0.06
+copy-lowercase                    36 | 2.619 (0.151) | 1.853 (0.285) 0.50 | 1.871 (0.280) 0.49 | 1.903 (0.282) 0.49 | 1.971 (0.276) 0.45 | 2.060 (0.263) 0.39 | 2.157 (0.246) 0.32 | 2.250 (0.229) 0.25
+copy-lowercase (the end)           8 | 3.606 (0.031) | 4.299 (0.015) 0.50 | 4.644 (0.011) 0.64 | 5.089 (0.007) 0.76 | 5.496 (0.005) 0.84 | 5.697 (0.005) 0.85 | 5.637 (0.006) 0.81 | 5.381 (0.009) 0.72
+copy-capitals                     42 | 2.648 (0.136) | 1.582 (0.321) 0.50 | 1.674 (0.314) 0.49 | 1.773 (0.319) 0.51 | 1.874 (0.316) 0.49 | 1.974 (0.304) 0.45 | 2.073 (0.284) 0.38 | 2.167 (0.260) 0.31
+copy-capitals (the end)            8 | 3.609 (0.034) | 4.303 (0.017) 0.50 | 4.658 (0.013) 0.65 | 5.081 (0.009) 0.76 | 5.445 (0.006) 0.82 | 5.694 (0.005) 0.82 | 5.804 (0.005) 0.79 | 5.769 (0.006) 0.72
+copy-brackets                     40 | 20.052 (0.000) | 5.510 (0.137) 0.50 | 5.674 (0.148) 0.46 | 5.729 (0.184) 0.52 | 5.772 (0.213) 0.59 | 5.824 (0.231) 0.65 | 5.900 (0.241) 0.70 | 5.999 (0.247) 0.73
+copy-brackets (the end)            8 | 24.127 (0.000) | 24.561 (0.000) 0.50 | 24.994 (0.000) 0.75 | 25.424 (0.000) 0.87 | 25.771 (0.000) 0.94 | 26.118 (0.000) 0.97 | 26.436 (0.000) 0.98 | 26.696 (0.000) 0.99
+reverse-digits                    36 | 0.000 (1.000) | 0.009 (0.992) 0.50 | 0.008 (0.992) 0.44 | 0.007 (0.993) 0.34 | 0.005 (0.995) 0.22 | 0.003 (0.997) 0.13 | 0.002 (0.998) 0.07 | 0.001 (0.999) 0.04
+reverse-digits (the end)           8 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.662 (0.516) 0.48 | 0.566 (0.570) 0.43 | 0.391 (0.680) 0.32 | 0.228 (0.798) 0.20 | 0.122 (0.886) 0.11 | 0.063 (0.939) 0.06
+reverse-lowercase                 35 | 4.069 (0.043) | 3.870 (0.085) 0.50 | 3.839 (0.072) 0.40 | 3.872 (0.061) 0.33 | 3.930 (0.053) 0.27 | 3.984 (0.049) 0.22 | 4.020 (0.046) 0.17 | 4.038 (0.044) 0.13
+reverse-lowercase (the end)        8 | 2.955 (0.071) | 3.648 (0.036) 0.50 | 3.395 (0.052) 0.32 | 3.336 (0.060) 0.23 | 3.339 (0.064) 0.17 | 3.335 (0.066) 0.15 | 3.292 (0.067) 0.13 | 3.223 (0.068) 0.12
+reverse-capitals                  35 | 4.939 (0.014) | 4.695 (0.045) 0.50 | 4.732 (0.037) 0.41 | 4.792 (0.029) 0.34 | 4.854 (0.023) 0.27 | 4.904 (0.019) 0.21 | 4.936 (0.016) 0.16 | 4.948 (0.014) 0.12
+reverse-capitals (the end)         8 | 3.441 (0.040) | 4.134 (0.020) 0.50 | 3.876 (0.026) 0.34 | 3.700 (0.031) 0.21 | 3.583 (0.035) 0.12 | 3.516 (0.037) 0.07 | 3.479 (0.038) 0.04 | 3.460 (0.039) 0.02
+reverse-brackets                  35 | 17.003 (0.074) | 3.452 (0.150) 0.50 | 3.419 (0.180) 0.47 | 3.352 (0.217) 0.53 | 3.339 (0.243) 0.59 | 3.369 (0.257) 0.63 | 3.428 (0.265) 0.65 | 3.505 (0.269) 0.67
+reverse-brackets (the end)         8 | 14.210 (0.004) | 14.903 (0.002) 0.50 | 15.184 (0.003) 0.56 | 15.560 (0.004) 0.59 | 15.967 (0.004) 0.61 | 16.388 (0.004) 0.62 | 16.800 (0.004) 0.62 | 17.144 (0.004) 0.62
+== HR at 400 sections, the gate at zero, the passage and the practice rows
+# set, places | no term: her code in nats (the written symbol's mean share) | then at each rate A: code (share) weight
+# rates A: 1/2, 1/4, 1/8, 1/16, 1/32, 1/64, 1/128
+passage                        12800 | 2.937 (0.437) | 3.112 (0.317) 0.50 | 2.943 (0.364) 0.34 | 2.887 (0.391) 0.24 | 2.872 (0.407) 0.18 | 2.872 (0.416) 0.14 | 2.878 (0.422) 0.11 | 2.886 (0.425) 0.09
+sum                               41 | 0.030 (0.977) | 0.602 (0.571) 0.50 | 0.312 (0.744) 0.28 | 0.168 (0.853) 0.15 | 0.098 (0.913) 0.08 | 0.063 (0.945) 0.04 | 0.046 (0.961) 0.02 | 0.038 (0.969) 0.01
+sum (the end)                     16 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.324 (0.724) 0.28 | 0.156 (0.856) 0.14 | 0.076 (0.927) 0.07 | 0.038 (0.963) 0.04 | 0.019 (0.981) 0.02 | 0.009 (0.991) 0.01
+difference                        36 | 0.091 (0.951) | 0.622 (0.589) 0.50 | 0.360 (0.742) 0.29 | 0.226 (0.839) 0.16 | 0.158 (0.893) 0.08 | 0.125 (0.921) 0.04 | 0.108 (0.936) 0.02 | 0.099 (0.943) 0.01
+difference (the end)              16 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.300 (0.742) 0.26 | 0.141 (0.869) 0.13 | 0.068 (0.934) 0.07 | 0.034 (0.967) 0.03 | 0.017 (0.983) 0.02 | 0.008 (0.992) 0.01
+product-w1                        16 | 2.205 (0.478) | 2.898 (0.239) 0.50 | 2.493 (0.358) 0.25 | 2.338 (0.418) 0.13 | 2.269 (0.448) 0.06 | 2.237 (0.463) 0.03 | 2.220 (0.470) 0.02 | 2.213 (0.474) 0.01
+product-w1 (the end)               8 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.288 (0.750) 0.25 | 0.134 (0.875) 0.12 | 0.065 (0.937) 0.06 | 0.032 (0.969) 0.03 | 0.016 (0.984) 0.02 | 0.008 (0.992) 0.01
+product-w2                        22 | 0.218 (0.908) | 0.802 (0.528) 0.50 | 0.475 (0.708) 0.26 | 0.339 (0.806) 0.13 | 0.277 (0.857) 0.07 | 0.247 (0.882) 0.03 | 0.233 (0.895) 0.02 | 0.225 (0.901) 0.01
+product-w2 (the end)               8 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.352 (0.706) 0.29 | 0.173 (0.842) 0.16 | 0.085 (0.918) 0.08 | 0.042 (0.959) 0.04 | 0.021 (0.979) 0.02 | 0.011 (0.990) 0.01
+product-w3                        29 | 0.993 (0.594) | 1.549 (0.343) 0.50 | 1.259 (0.458) 0.28 | 1.123 (0.523) 0.15 | 1.058 (0.557) 0.08 | 1.025 (0.575) 0.04 | 1.009 (0.584) 0.02 | 1.001 (0.589) 0.01
+product-w3 (the end)               8 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.301 (0.740) 0.26 | 0.142 (0.868) 0.13 | 0.069 (0.934) 0.07 | 0.034 (0.967) 0.03 | 0.017 (0.983) 0.02 | 0.008 (0.992) 0.01
+product-w4                        38 | 1.350 (0.471) | 1.785 (0.342) 0.50 | 1.561 (0.396) 0.30 | 1.459 (0.430) 0.17 | 1.406 (0.449) 0.09 | 1.378 (0.459) 0.05 | 1.364 (0.465) 0.03 | 1.357 (0.468) 0.01
+product-w4 (the end)               8 | 1.593 (0.692) | 2.286 (0.346) 0.50 | 1.952 (0.471) 0.30 | 1.779 (0.563) 0.17 | 1.687 (0.622) 0.09 | 1.640 (0.656) 0.05 | 1.617 (0.673) 0.02 | 1.605 (0.683) 0.01
+product-w5                        42 | 1.359 (0.452) | 1.799 (0.320) 0.50 | 1.575 (0.363) 0.30 | 1.471 (0.396) 0.17 | 1.416 (0.419) 0.10 | 1.388 (0.433) 0.05 | 1.373 (0.442) 0.03 | 1.366 (0.447) 0.01
+product-w5 (the end)               8 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.324 (0.724) 0.28 | 0.166 (0.848) 0.15 | 0.084 (0.920) 0.08 | 0.042 (0.959) 0.04 | 0.021 (0.979) 0.02 | 0.011 (0.989) 0.01
+close-digits                      31 | 0.848 (0.589) | 1.541 (0.294) 0.50 | 1.295 (0.381) 0.36 | 1.079 (0.470) 0.21 | 0.964 (0.526) 0.11 | 0.906 (0.556) 0.06 | 0.877 (0.572) 0.03 | 0.862 (0.580) 0.01
+close-digits (the end)             8 | 0.005 (0.995) | 0.698 (0.498) 0.50 | 0.293 (0.746) 0.25 | 0.138 (0.871) 0.13 | 0.069 (0.933) 0.06 | 0.037 (0.964) 0.03 | 0.021 (0.980) 0.02 | 0.013 (0.987) 0.01
+close-lowercase                   32 | 10.165 (0.001) | 10.351 (0.001) 0.50 | 10.198 (0.001) 0.35 | 10.133 (0.001) 0.22 | 10.126 (0.001) 0.14 | 10.149 (0.001) 0.09 | 10.185 (0.001) 0.06 | 10.223 (0.001) 0.05
+close-lowercase (the end)          8 | 2.654 (0.200) | 3.347 (0.100) 0.50 | 3.066 (0.148) 0.31 | 2.962 (0.172) 0.21 | 2.877 (0.184) 0.15 | 2.800 (0.191) 0.10 | 2.741 (0.194) 0.07 | 2.703 (0.197) 0.04
+close-capitals                    35 | 2.462 (0.263) | 3.154 (0.132) 0.50 | 2.869 (0.191) 0.33 | 2.669 (0.226) 0.19 | 2.565 (0.244) 0.10 | 2.514 (0.254) 0.05 | 2.488 (0.258) 0.03 | 2.475 (0.261) 0.01
+close-capitals (the end)           8 | 0.041 (0.961) | 0.734 (0.480) 0.50 | 0.329 (0.721) 0.25 | 0.175 (0.841) 0.13 | 0.106 (0.901) 0.06 | 0.073 (0.931) 0.03 | 0.057 (0.946) 0.02 | 0.049 (0.953) 0.01
+close-brackets                    42 | 0.002 (0.998) | 0.695 (0.499) 0.50 | 0.333 (0.718) 0.28 | 0.161 (0.852) 0.15 | 0.080 (0.923) 0.07 | 0.041 (0.960) 0.04 | 0.021 (0.979) 0.02 | 0.012 (0.989) 0.01
+close-brackets (the end)           8 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.288 (0.750) 0.25 | 0.134 (0.875) 0.13 | 0.065 (0.937) 0.06 | 0.032 (0.969) 0.03 | 0.016 (0.984) 0.02 | 0.008 (0.992) 0.01
+copy-digits                       42 | 0.001 (0.999) | 0.045 (0.958) 0.50 | 0.040 (0.962) 0.43 | 0.032 (0.970) 0.32 | 0.021 (0.980) 0.21 | 0.012 (0.988) 0.12 | 0.007 (0.993) 0.06 | 0.004 (0.996) 0.03
+copy-digits (the end)              8 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.654 (0.521) 0.48 | 0.548 (0.580) 0.42 | 0.367 (0.695) 0.31 | 0.209 (0.812) 0.19 | 0.111 (0.895) 0.10 | 0.057 (0.945) 0.06
+copy-lowercase                    36 | 2.428 (0.419) | 0.643 (0.608) 0.50 | 0.657 (0.601) 0.49 | 0.690 (0.601) 0.48 | 0.760 (0.595) 0.45 | 0.854 (0.581) 0.41 | 0.961 (0.563) 0.36 | 1.071 (0.544) 0.31
+copy-lowercase (the end)           8 | 2.706 (0.292) | 3.399 (0.146) 0.50 | 3.880 (0.100) 0.68 | 4.393 (0.068) 0.80 | 4.871 (0.049) 0.86 | 5.225 (0.048) 0.87 | 5.470 (0.063) 0.83 | 5.644 (0.086) 0.78
+copy-capitals                     42 | 0.003 (0.997) | 0.035 (0.971) 0.50 | 0.034 (0.972) 0.45 | 0.029 (0.975) 0.36 | 0.021 (0.981) 0.25 | 0.014 (0.987) 0.15 | 0.009 (0.991) 0.08 | 0.006 (0.994) 0.04
+copy-capitals (the end)            8 | 0.064 (0.944) | 0.758 (0.472) 0.50 | 0.704 (0.504) 0.47 | 0.620 (0.555) 0.42 | 0.468 (0.645) 0.32 | 0.308 (0.749) 0.21 | 0.198 (0.831) 0.12 | 0.134 (0.883) 0.07
+copy-brackets                     40 | 0.068 (0.955) | 0.212 (0.835) 0.50 | 0.124 (0.893) 0.30 | 0.089 (0.923) 0.16 | 0.076 (0.939) 0.09 | 0.071 (0.947) 0.04 | 0.069 (0.951) 0.02 | 0.069 (0.953) 0.01
+copy-brackets (the end)            8 | 0.006 (0.994) | 0.699 (0.497) 0.50 | 0.366 (0.695) 0.30 | 0.183 (0.834) 0.16 | 0.093 (0.911) 0.08 | 0.049 (0.952) 0.04 | 0.027 (0.973) 0.02 | 0.017 (0.984) 0.01
+reverse-digits                    36 | 0.003 (0.997) | 0.007 (0.993) 0.50 | 0.007 (0.993) 0.42 | 0.007 (0.993) 0.31 | 0.006 (0.994) 0.20 | 0.005 (0.995) 0.11 | 0.004 (0.996) 0.06 | 0.004 (0.996) 0.03
+reverse-digits (the end)           8 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.681 (0.506) 0.49 | 0.585 (0.558) 0.44 | 0.396 (0.675) 0.33 | 0.227 (0.798) 0.20 | 0.121 (0.887) 0.11 | 0.062 (0.940) 0.06
+reverse-lowercase                 35 | 7.364 (0.075) | 4.571 (0.120) 0.50 | 4.556 (0.120) 0.46 | 4.583 (0.118) 0.47 | 4.663 (0.115) 0.48 | 4.777 (0.113) 0.47 | 4.911 (0.111) 0.46 | 5.057 (0.109) 0.43
+reverse-lowercase (the end)        8 | 0.870 (0.549) | 1.564 (0.274) 0.50 | 2.142 (0.145) 0.71 | 2.738 (0.078) 0.83 | 3.373 (0.042) 0.90 | 4.030 (0.022) 0.94 | 4.683 (0.011) 0.97 | 5.285 (0.006) 0.98
+reverse-capitals                  35 | 4.980 (0.115) | 4.024 (0.158) 0.50 | 4.063 (0.148) 0.43 | 4.144 (0.144) 0.40 | 4.251 (0.140) 0.38 | 4.362 (0.135) 0.35 | 4.466 (0.130) 0.32 | 4.562 (0.126) 0.27
+reverse-capitals (the end)         8 | 0.378 (0.804) | 1.071 (0.402) 0.50 | 1.234 (0.343) 0.56 | 1.480 (0.278) 0.62 | 1.739 (0.231) 0.66 | 1.952 (0.218) 0.66 | 2.032 (0.233) 0.63 | 1.930 (0.270) 0.59
+reverse-brackets                  35 | 0.215 (0.925) | 0.228 (0.827) 0.50 | 0.152 (0.882) 0.31 | 0.141 (0.905) 0.18 | 0.153 (0.915) 0.10 | 0.171 (0.920) 0.06 | 0.187 (0.922) 0.03 | 0.198 (0.923) 0.01
+reverse-brackets (the end)         8 | 0.001 (0.999) | 0.694 (0.500) 0.50 | 0.456 (0.634) 0.37 | 0.240 (0.786) 0.21 | 0.122 (0.885) 0.11 | 0.062 (0.940) 0.06 | 0.031 (0.969) 0.03 | 0.016 (0.984) 0.02
+== K at 400 sections, the practice rows
+# set, places | no term: her code in nats (the written symbol's mean share) | then at each rate A: code (share) weight
+# rates A: 1/2, 1/4, 1/8, 1/16, 1/32, 1/64, 1/128
+sum                               41 | 0.057 (0.971) | 0.629 (0.568) 0.50 | 0.338 (0.740) 0.28 | 0.194 (0.848) 0.15 | 0.124 (0.908) 0.08 | 0.090 (0.939) 0.04 | 0.073 (0.955) 0.02 | 0.065 (0.963) 0.01
+sum (the end)                     16 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.324 (0.725) 0.28 | 0.155 (0.857) 0.14 | 0.076 (0.927) 0.07 | 0.038 (0.963) 0.04 | 0.019 (0.981) 0.02 | 0.009 (0.991) 0.01
+difference                        36 | 0.065 (0.959) | 0.596 (0.592) 0.50 | 0.333 (0.746) 0.29 | 0.199 (0.845) 0.16 | 0.131 (0.900) 0.08 | 0.098 (0.929) 0.04 | 0.081 (0.944) 0.02 | 0.073 (0.951) 0.01
+difference (the end)              16 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.300 (0.742) 0.26 | 0.141 (0.869) 0.13 | 0.068 (0.934) 0.07 | 0.034 (0.967) 0.03 | 0.017 (0.983) 0.02 | 0.008 (0.992) 0.01
+product-w1                        16 | 2.209 (0.415) | 2.902 (0.208) 0.50 | 2.497 (0.311) 0.25 | 2.343 (0.363) 0.13 | 2.273 (0.389) 0.06 | 2.241 (0.402) 0.03 | 2.225 (0.409) 0.02 | 2.217 (0.412) 0.01
+product-w1 (the end)               8 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.288 (0.750) 0.25 | 0.134 (0.875) 0.12 | 0.065 (0.937) 0.06 | 0.032 (0.969) 0.03 | 0.016 (0.984) 0.02 | 0.008 (0.992) 0.01
+product-w2                        22 | 0.172 (0.886) | 0.756 (0.517) 0.50 | 0.429 (0.692) 0.26 | 0.293 (0.787) 0.13 | 0.231 (0.836) 0.07 | 0.201 (0.861) 0.03 | 0.186 (0.873) 0.02 | 0.179 (0.879) 0.01
+product-w2 (the end)               8 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.348 (0.708) 0.29 | 0.170 (0.844) 0.16 | 0.084 (0.920) 0.08 | 0.042 (0.959) 0.04 | 0.021 (0.979) 0.02 | 0.010 (0.990) 0.01
+product-w3                        29 | 1.009 (0.585) | 1.588 (0.335) 0.50 | 1.286 (0.447) 0.28 | 1.144 (0.513) 0.14 | 1.075 (0.548) 0.07 | 1.042 (0.567) 0.04 | 1.026 (0.576) 0.02 | 1.017 (0.580) 0.01
+product-w3 (the end)               8 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.294 (0.745) 0.25 | 0.137 (0.872) 0.13 | 0.067 (0.936) 0.06 | 0.033 (0.968) 0.03 | 0.016 (0.984) 0.02 | 0.008 (0.992) 0.01
+product-w4                        38 | 1.340 (0.479) | 1.788 (0.339) 0.50 | 1.560 (0.398) 0.29 | 1.454 (0.435) 0.17 | 1.398 (0.456) 0.09 | 1.369 (0.467) 0.05 | 1.355 (0.473) 0.02 | 1.347 (0.476) 0.01
+product-w4 (the end)               8 | 1.686 (0.744) | 2.379 (0.372) 0.50 | 2.034 (0.517) 0.29 | 1.861 (0.617) 0.16 | 1.774 (0.677) 0.08 | 1.730 (0.710) 0.04 | 1.708 (0.727) 0.02 | 1.697 (0.735) 0.01
+product-w5                        42 | 1.359 (0.447) | 1.777 (0.319) 0.50 | 1.565 (0.361) 0.31 | 1.467 (0.394) 0.18 | 1.415 (0.416) 0.10 | 1.387 (0.430) 0.05 | 1.373 (0.438) 0.03 | 1.366 (0.442) 0.01
+product-w5 (the end)               8 | 0.001 (0.999) | 0.694 (0.500) 0.50 | 0.341 (0.713) 0.29 | 0.182 (0.835) 0.16 | 0.094 (0.911) 0.09 | 0.048 (0.953) 0.05 | 0.024 (0.976) 0.02 | 0.012 (0.988) 0.01
+close-digits                      31 | 0.927 (0.554) | 1.619 (0.277) 0.50 | 1.351 (0.373) 0.34 | 1.144 (0.454) 0.19 | 1.035 (0.501) 0.10 | 0.981 (0.527) 0.05 | 0.954 (0.540) 0.03 | 0.940 (0.547) 0.01
+close-digits (the end)             8 | 0.004 (0.996) | 0.697 (0.498) 0.50 | 0.292 (0.747) 0.25 | 0.137 (0.872) 0.13 | 0.068 (0.934) 0.06 | 0.036 (0.965) 0.03 | 0.020 (0.981) 0.02 | 0.012 (0.988) 0.01
+close-lowercase                   32 | 10.118 (0.001) | 10.181 (0.001) 0.50 | 10.071 (0.001) 0.35 | 10.029 (0.001) 0.22 | 10.028 (0.001) 0.14 | 10.051 (0.001) 0.09 | 10.085 (0.001) 0.06 | 10.125 (0.001) 0.05
+close-lowercase (the end)          8 | 2.782 (0.130) | 3.475 (0.065) 0.50 | 3.182 (0.095) 0.31 | 3.052 (0.110) 0.20 | 2.954 (0.118) 0.13 | 2.883 (0.123) 0.08 | 2.837 (0.126) 0.05 | 2.811 (0.128) 0.03
+close-capitals                    35 | 2.457 (0.262) | 3.149 (0.131) 0.50 | 2.855 (0.193) 0.33 | 2.659 (0.226) 0.18 | 2.558 (0.244) 0.10 | 2.507 (0.253) 0.05 | 2.482 (0.257) 0.02 | 2.470 (0.260) 0.01
+close-capitals (the end)           8 | 0.058 (0.947) | 0.751 (0.474) 0.50 | 0.346 (0.710) 0.25 | 0.192 (0.829) 0.13 | 0.123 (0.888) 0.06 | 0.090 (0.918) 0.03 | 0.074 (0.932) 0.02 | 0.066 (0.940) 0.01
+close-brackets                    42 | 0.002 (0.998) | 0.695 (0.499) 0.50 | 0.318 (0.728) 0.27 | 0.152 (0.859) 0.14 | 0.075 (0.928) 0.07 | 0.038 (0.963) 0.04 | 0.020 (0.981) 0.02 | 0.011 (0.989) 0.01
+close-brackets (the end)           8 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.288 (0.750) 0.25 | 0.134 (0.875) 0.13 | 0.065 (0.937) 0.06 | 0.032 (0.969) 0.03 | 0.016 (0.984) 0.02 | 0.008 (0.992) 0.01
+copy-digits                       42 | 0.000 (1.000) | 0.063 (0.945) 0.50 | 0.054 (0.952) 0.42 | 0.039 (0.964) 0.31 | 0.024 (0.977) 0.19 | 0.014 (0.987) 0.11 | 0.007 (0.993) 0.06 | 0.004 (0.996) 0.03
+copy-digits (the end)              8 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.653 (0.521) 0.48 | 0.538 (0.585) 0.41 | 0.354 (0.703) 0.30 | 0.200 (0.820) 0.18 | 0.105 (0.900) 0.10 | 0.054 (0.948) 0.05
+copy-lowercase                    36 | 2.702 (0.404) | 0.707 (0.589) 0.50 | 0.712 (0.589) 0.48 | 0.739 (0.596) 0.48 | 0.806 (0.595) 0.46 | 0.901 (0.586) 0.43 | 1.011 (0.569) 0.40 | 1.127 (0.548) 0.36
+copy-lowercase (the end)           8 | 2.516 (0.309) | 3.209 (0.154) 0.50 | 3.772 (0.084) 0.71 | 4.368 (0.045) 0.84 | 4.945 (0.025) 0.90 | 5.427 (0.018) 0.92 | 5.800 (0.017) 0.92 | 6.077 (0.022) 0.89
+copy-capitals                     42 | 0.002 (0.998) | 0.032 (0.973) 0.50 | 0.029 (0.975) 0.44 | 0.023 (0.980) 0.35 | 0.015 (0.986) 0.24 | 0.009 (0.991) 0.14 | 0.006 (0.994) 0.08 | 0.004 (0.996) 0.04
+copy-capitals (the end)            8 | 0.044 (0.962) | 0.737 (0.481) 0.50 | 0.689 (0.509) 0.47 | 0.610 (0.557) 0.42 | 0.458 (0.647) 0.33 | 0.295 (0.755) 0.22 | 0.181 (0.842) 0.13 | 0.115 (0.897) 0.07
+copy-brackets                     40 | 0.003 (0.997) | 0.289 (0.784) 0.50 | 0.191 (0.844) 0.34 | 0.112 (0.902) 0.20 | 0.062 (0.943) 0.11 | 0.034 (0.968) 0.06 | 0.019 (0.982) 0.03 | 0.011 (0.989) 0.02
+copy-brackets (the end)            8 | 0.002 (0.998) | 0.695 (0.499) 0.50 | 0.333 (0.720) 0.28 | 0.169 (0.847) 0.15 | 0.086 (0.919) 0.08 | 0.044 (0.957) 0.04 | 0.023 (0.977) 0.02 | 0.013 (0.987) 0.01
+reverse-digits                    36 | 0.001 (0.999) | 0.005 (0.995) 0.50 | 0.005 (0.995) 0.42 | 0.004 (0.996) 0.31 | 0.003 (0.997) 0.20 | 0.002 (0.998) 0.12 | 0.002 (0.998) 0.06 | 0.002 (0.998) 0.03
+reverse-digits (the end)           8 | 0.000 (1.000) | 0.693 (0.500) 0.50 | 0.683 (0.505) 0.49 | 0.587 (0.557) 0.44 | 0.399 (0.673) 0.33 | 0.230 (0.796) 0.20 | 0.122 (0.885) 0.11 | 0.063 (0.939) 0.06
+reverse-lowercase                 35 | 7.396 (0.070) | 4.570 (0.112) 0.50 | 4.552 (0.115) 0.46 | 4.592 (0.115) 0.47 | 4.679 (0.114) 0.49 | 4.796 (0.113) 0.49 | 4.929 (0.112) 0.47 | 5.074 (0.111) 0.44
+reverse-lowercase (the end)        8 | 0.918 (0.540) | 1.611 (0.270) 0.50 | 2.198 (0.141) 0.72 | 2.816 (0.074) 0.84 | 3.467 (0.038) 0.92 | 4.125 (0.020) 0.96 | 4.752 (0.011) 0.98 | 5.301 (0.008) 0.98
+reverse-capitals                  35 | 4.753 (0.078) | 4.005 (0.104) 0.50 | 4.003 (0.103) 0.41 | 4.050 (0.104) 0.36 | 4.133 (0.102) 0.33 | 4.224 (0.100) 0.30 | 4.306 (0.097) 0.26 | 4.376 (0.094) 0.22
+reverse-capitals (the end)         8 | 0.276 (0.829) | 0.969 (0.414) 0.50 | 0.963 (0.429) 0.46 | 1.091 (0.411) 0.46 | 1.275 (0.389) 0.47 | 1.419 (0.387) 0.46 | 1.492 (0.405) 0.43 | 1.509 (0.435) 0.40
+reverse-brackets                  35 | 0.061 (0.949) | 0.265 (0.797) 0.50 | 0.169 (0.857) 0.33 | 0.121 (0.895) 0.20 | 0.093 (0.919) 0.11 | 0.077 (0.933) 0.06 | 0.069 (0.941) 0.03 | 0.065 (0.945) 0.02
+reverse-brackets (the end)         8 | 0.003 (0.997) | 0.696 (0.499) 0.50 | 0.443 (0.643) 0.36 | 0.238 (0.789) 0.21 | 0.123 (0.885) 0.11 | 0.063 (0.939) 0.06 | 0.033 (0.968) 0.03 | 0.018 (0.982) 0.02

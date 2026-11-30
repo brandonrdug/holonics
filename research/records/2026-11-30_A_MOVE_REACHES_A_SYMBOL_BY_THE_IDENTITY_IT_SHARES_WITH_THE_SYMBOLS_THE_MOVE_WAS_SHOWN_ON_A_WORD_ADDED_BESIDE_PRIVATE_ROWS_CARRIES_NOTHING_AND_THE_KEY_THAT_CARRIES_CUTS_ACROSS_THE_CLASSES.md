@@ -1166,7 +1166,125 @@ open gate doubles her code on text.
 
 ### 15.7 Not checked
 
-Her code on the passage with a gate fitted on her code; the passage read on rows longer than 160 octets, where her level
+Her code on the passage with a gate fitted on her code (read since, §15.8); the passage read on rows longer than 160 octets, where her level
 is the line's; the term at another tick or head on the passage; the size of the term's deposit into the encoding's rows at
 a gate of one; whether the 2 of 38 first lines the two writers differ on at the control's state come from the builds or
 from the writers; any arm on the line's mix; her text at any of these states.
+
+### 15.8 The gate fitted on her code, the heard head as a second face, and the two faces weighed by their own record (added 13:07 UTC)
+
+Four host rulers on the saved reads, about 40 minutes of host time and no card
+([`heard/heard_second_face.txt`](receipts/2026-11-30_symbol_word/heard/heard_second_face.txt)). They answer §15.7's first
+item and the lead's four operands for the gate (the heard row's concentration, the place's news, the face's loudness with
+the circles' charges, and her face's agreement with the row). The loudness is no operand here: this field's face reads no
+loudness (`read-reach` prints none), and the circles are the unit bank's, which is out.
+
+**The gate fitted on her code itself, the term as built** (`gate_fit3.py`; the founding state, the fit on the rows of even
+index and the read on the rows of odd index; her code on the passage's 6,400 read places is 1.450 nats with the term off,
+1.302 with each place's best gate, 2.918 at a gate of one):
+
+| the gate's operand, fitted on the passage alone | her code on the passage | the gate's mean |
+|---|---|---|
+| the heard row's concentration, `Σ_u π[u]²` | 1.448 | 0.03 |
+| the heard row's largest share | 1.448 | 0.03 |
+| her face's share on what is heard, `Σ_u π[u] p(u)` | 1.448 | 0.04 |
+| the place's expected news, `Σ_a p(a) code(a)` (the last face's) | 1.447 | 0.02 |
+| her face's code of what is heard, `−Σ_u π[u] ln p(u)` | 1.451 | 0.05 |
+| the five together | 1.451 | 0.06 |
+| the five with their pairwise products | 1.448 | 0.05 |
+| the place's own read, 224 words (squashed to between 0 and 1) | 1.509 | 0.07 |
+| the place's own read as the gate is built, `g = ⟨a, r̂⟩ + b` | 1.464 | −0.01 |
+
+Of the 0.148 nats a place that the best gate holds, no figure of the two faces reaches more than 0.003, and the place's
+own read loses on the half it was not fitted on. Fitted on the passage with the shown practice rows at an equal weight,
+the place's own read opens the gate where the founding state has not yet taken a shown move: a copy on capitals goes from
+0.141 to 0.519 at a gate of 0.72, the passage pays (1.499), and a copy on unseen letters, which no fit met, receives a
+gate of 0.38 (0.151 to 0.367). As the gate is built, with no bound, the same fit opens 0.66 at capitals and 0.27 at letters and takes the gate under zero where the row is in the way (−0.81 at a sum's answer, 0.946 to 0.815; the passage 1.667). The gate is fixed on the rows it was opened on, as the move is: about half of an
+opening made at capitals arrives at letters.
+
+**Why no deposit places this gate.** At K's state her own face gives a shown copy's symbol 0.997 to 1.000, and head 0's
+face (its shares summed by symbol) gives it 0.891 on digits, 0.948 on capitals and 0.570 on brackets. Once her lift has
+taken a shown move, every covector the gate receives from a place of that move is next to nothing or points shut, in
+either join below, and an unseen symbol sends none; on the passage the places where the head's face holds more than hers
+are not told from the rest by anything the fits above read. So the gate's opening at an unseen symbol is its founding,
+or it is a quantity that reads neither the symbol nor the state. This is §13.4's law again, one part further on: off the
+operands it was shown, a gate is its founding too.
+
+**The heard head as a second face under one budget of mass** (`mix_gate.py`). The term as built adds rows to the lift, so
+what is heard reaches every symbol its row pairs with, and one comparison on the joined face trains both parts. Read
+instead as two faces of one place sharing its unit of mass,
+
+    q_t(a) = (1 − g) p_t(a) + g π_t[a],        code_t = −ln q_t(x_t),
+
+a heard symbol reaches itself alone, a gate at a place where the head hears another symbol costs at most `−ln(1 − g)`,
+and her lift's covector is her own comparison's, scaled by her share of the written symbol's mass:
+`∂code/∂z(a) = −((1 − g) p(x)/q(x)) (δ_ax − p(a))`. It never hands her lift the other face's remainder. By hand, with the
+state's own term taken off (the written symbol's mean share at the copy answers on unseen letters, 36 places):
+
+| the state | gate 0 | 0.25 | 0.5 | 0.75 | 0.9 | 1 (the head's share itself) |
+|---|---|---|---|---|---|---|
+| K at 400 sections | 0.404 | 0.496 | 0.589 | 0.681 | 0.737 | 0.773 |
+| HR at 400 sections | 0.419 | 0.513 | 0.608 | 0.702 | 0.759 | 0.797 |
+| HR2 at 400 sections | 0.116 | 0.280 | 0.444 | 0.608 | 0.707 | 0.773 |
+
+The lock stands at 0.77 to 0.80 on an unseen letter in all three states, the control's among them: it is her own
+training's, and it is the ceiling of every form. The term as built reaches it only on a state trained with the gate shut
+(0.779 at HR's state with the gate set to one by hand, §15.3); in HR2, trained with the gate open, her lift gives the
+letter 0.116 where HR's gives 0.419, and the joined face stood at 0.530. So the first of §15.4's three terms is the join's: a part added
+into the lift under the joined face's one comparison leaves her lift the remainder to fit, and her lift fits it with the
+answer's kind. Under the budget a gate of one costs the shown moves what the lock lacks (capitals 0.998 to 0.948, digits
+1.000 to 0.891, brackets 0.997 to 0.570) and every place the head does not hear (a sum's answer 0.971 to 0.165, every
+line's end to nothing), and on the passage a fixed gate of 0.05 or 0.1 costs 0.015 or 0.041 nats a place (1.541 to 1.556
+and 1.582).
+
+**A gate that reads only the two faces' shapes** (`mix_fit.py`; the five figures above with their products, the budget
+form, fitted on the passage and the shown practice rows and read on the kinds held from her). At HR's state with the gate
+at zero it gives an unseen letter a gate of 0.09 (0.419 to 0.448) and a shown copy 0.11 to 0.16; at the founding state it
+costs the passage (1.450 to 1.499). No shape of the two faces that she is shown marks the place where the head is the one
+to follow.
+
+**The two faces weighed by their own record** (`preq_gate.py`). The atlas holds the weight that reads neither symbol nor
+state: `hnn.receiver-mixture`, the October machine's receiver, which weighs two faces by what each gave the symbols
+already written and stands within one bit of the better face over a whole passage (Lean
+`Compression/Landmark/Context/Tree`, `sequential_mixture_bounds`). Over a whole passage the better face is hers, so the
+weight needs a leak to follow a change of which face holds: a store charged by the difference of the two faces' news at
+each written place, relaxing at a rate `A`,
+
+    post_t = w_t π_t[x_t] / q_t(x_t),        w_(t+1) = (1 − A) post_t + A (1 − post_t),        w_0 = A.
+
+Run along each row from its first place, with no entry fitted (the written symbol's mean share; one record a row):
+
+| | no term | A = 1/8 | 1/16 | 1/32 | 1/64 |
+|---|---|---|---|---|---|
+| K: copy on unseen letters | 0.404 | 0.596 | 0.595 | 0.586 | 0.569 |
+| K: copy on capitals | 0.998 | 0.980 | 0.986 | 0.991 | 0.994 |
+| K: copy on brackets | 0.997 | 0.902 | 0.943 | 0.968 | 0.982 |
+| K: a sum's answer | 0.971 | 0.848 | 0.908 | 0.939 | 0.955 |
+| K: the end after a copy on capitals | 0.962 | 0.557 | 0.647 | 0.755 | 0.842 |
+| K: the end after a copy on unseen letters | 0.309 | 0.045 | 0.025 | 0.018 | 0.017 |
+| the passage at the founding state, nats a place | 1.541 | 1.632 | 1.587 | 1.564 | 1.552 |
+| the passage at HR's state, nats a place | 2.937 | 2.887 | 2.872 | 2.872 | 2.878 |
+
+With no deposit and no symbol read, the weight takes an unseen letter from 0.40 to 0.60 inside one record: her face
+misses the first items, the head gives them, and the weight is charged. It pays wherever the head's face holds nothing of
+what comes: about `A` of the mass at every place her face was sure of, and the line's end after a copied line, where the
+weight stands highest and the head hears no end. On the passage at the line's founding state it is a cost at every rate
+(0.011 to 0.09 nats a place): head 0's face at the last tick holds no run over hers there. At HR's state, where 400
+sections on the cross world alone had taken her passage to 2.94, it returns 0.065.
+
+A panel's records before the one she writes do not charge the weight for an unseen letter: the cross world holds lowercase
+out of every move, so the records before a copy on letters are copies on shown sets, where her face holds.
+
+**What stands.** (i) The gate of a path that is the identity by its form is not placed by a deposit: what she is shown
+gives it no covector at the symbols she is not shown. (ii) The lock's share on an unseen source, 0.77 to 0.80, is the
+ceiling of every join, and it is already the control's. (iii) The join decides whether the added part relieves her lift:
+rows added into the lift under one comparison did (her lift at 0.116 on the letter against 0.419); two faces under one
+budget of mass do not, by the covector above. (iv) On the passage no form of a gate read here lowers her code at the line's founding state: a gate
+fitted on the passage shuts (her code within 0.003 of the term off), and shaped on the mix or weighed by record the term
+costs 0.005 to 0.09 nats a place, bounded only in the budget form. The heard
+rows stay an arm of the cross world.
+
+Not checked: any of these forms trained (every figure is a saved state's faces joined by hand); the budget form's return
+to the head's shares, which pulls the lock toward one wherever the gate is open; a weight by record with unequal rates in
+and out; the weight on rows that hold several records of one kind with unseen letters in the records before; another tick
+or head; her text.
