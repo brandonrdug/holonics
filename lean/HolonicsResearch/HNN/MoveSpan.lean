@@ -118,7 +118,7 @@ its records are made of, and on nothing else.
     `second_face_share_written`, `second_face_share_other`, `second_face_keeps_a_grain`, `second_face_her_share`,
     `second_face_her_share_at_zero`; 15:47 UTC; and, 16:31 UTC, `second_face_share_covector_at_a_miss`, `second_face_logit_bounded`,
     `second_face_logit_prior_less_posterior`; and, 17:05 UTC, `second_face_logit_silent_at_a_tie`,
-    `second_face_logit_at_a_silent_head`, `second_face_logit_opens_iff`). With `p` her face, `s` the head's shares by symbol, `σ` their sum and `g` the
+    `second_face_logit_at_a_silent_head`, `second_face_logit_opens_iff`; and, 17:33 UTC, `second_face_her_share_falls`). With `p` her face, `s` the head's shares by symbol, `σ` their sum and `g` the
     gate, the joined share of a symbol is `(1 − g σ) p + g s`: the mass the head holds on symbols moves under the gate and what
     it holds elsewhere stays hers.
     - The joined shares sum to one whatever `σ` is.
@@ -139,8 +139,12 @@ its records are made of, and on nothing else.
       and a place opens it exactly where the head holds more of the written symbol than her face does. What she is shown and
       has fitted therefore deposits the split shut: its answers tie, and every other place of a line is one the head is silent
       at.
+    - Her face's part of the joined share at the written symbol falls as the split opens wherever the head holds anything of
+      that symbol. Her own deposit under the join is scaled by that part, so an open split slows her fit at the places that
+      opened it, and those places keep opening it: on the card, at 400 sections of lines that mix symbol sets, her face stood
+      at 0.88 on a mixed reversal's answers under the second face and at 0.97 to 0.99 without it (the record's §21).
     (The engine's `field/heard.rs`, second law, `Constitution::heard_joined` and `Constitution::heard_second`; the same
-    record's §18, §19 and §20.)
+    record's §18 to §21.)
 
 The count beside item 4, not proved here: rings of periods `p₁ … p_k`, one row a residue, hold `∏ pᵢ` symbols on `Σ pᵢ` rows whose
 words span `Σ pᵢ − (k − 1)` dimensions (each word takes one row of every ring, so the rings' sums agree).
@@ -558,6 +562,23 @@ theorem second_face_logit_opens_iff {g σ p s : ℝ} (hg0 : 0 < g) (hg1 : g < 1)
     linarith
   · intro h
     exact mul_neg_of_pos_of_neg hgg (sub_neg.mpr h)
+
+/-- Her face's part of the joined share at the written symbol falls as the split opens, wherever the head holds anything of that
+symbol (the head's shares all on symbols): the scale her own deposit takes under the join. -/
+theorem second_face_her_share_falls {g g' p s : ℝ} (hg0 : 0 ≤ g) (hgg : g < g') (hg1 : g' ≤ 1) (hp : 0 < p) (hs : 0 < s) :
+    (1 - g') * p / ((1 - g') * p + g' * s) < (1 - g) * p / ((1 - g) * p + g * s) := by
+  have hq : 0 < (1 - g) * p + g * s := by
+    have h1 : 0 ≤ g * s := mul_nonneg hg0 hs.le
+    have h2 : 0 < (1 - g) * p := mul_pos (by linarith) hp
+    linarith
+  have hq' : 0 < (1 - g') * p + g' * s := by
+    have h1 : 0 ≤ (1 - g') * p := mul_nonneg (by linarith) hp.le
+    have h2 : 0 < g' * s := mul_pos (by linarith) hs
+    linarith
+  rw [div_lt_div_iff₀ hq' hq]
+  have key : (1 - g) * p * ((1 - g') * p + g' * s) - (1 - g') * p * ((1 - g) * p + g * s) = (g' - g) * (p * s) := by ring
+  have hpos : 0 < (g' - g) * (p * s) := mul_pos (by linarith) (mul_pos hp hs)
+  linarith
 
 end SecondFace
 
