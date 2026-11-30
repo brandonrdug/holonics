@@ -609,7 +609,7 @@ impl CarryGates {
 /// an integer quotient. Empty where `lo > hi`.
 pub fn bank_periods(lo: u32, hi: u32) -> Vec<u32> {
     let prime = |n: u32| n > 1 && (2..).take_while(|d: &u32| d * d <= n).all(|d| n % d != 0);
-    let two_pi = 2 * half_turn(40);
+    let two_pi = 2 * half_turn(CONTACT_BITS);
     let mut out = Vec::new();
     let mut p = lo.max(2);
     while p <= hi {
@@ -621,7 +621,7 @@ pub fn bank_periods(lo: u32, hi: u32) -> Vec<u32> {
         }
         out.push(p);
         // the next at or past p (1 + 1/(2π)): p plus the ceiling of p/(2π)
-        let step = ((i128::from(p) << 40) + two_pi - 1) / two_pi;
+        let step = ((i128::from(p) << CONTACT_BITS) + two_pi - 1) / two_pi;
         p += u32::try_from(step).unwrap_or(u32::MAX).max(1);
     }
     out
@@ -629,7 +629,7 @@ pub fn bank_periods(lo: u32, hi: u32) -> Vec<u32> {
 
 /// [definition; the lead, November 30] **A bank circle's chart**: the turn's bias `q_b` and the leak's `ℓ_b`, both on `2^(−16)`, for a
 /// circle of period `P` that holds two of its turns. The turn: the Cayley step closes in `P` steps where `q = 2 tan(π/P)`
-/// ([`carry_gate`]: `γ̂(q)` turns by `2 atan(q/2)`), read as `tan x = x + x³/3 + 2x⁵/15 + 17x⁷/315` at `x = π/P` on `2^(−40)` (at `P ≥ 3`
+/// ([`carry_gate`]: `γ̂(q)` turns by `2 atan(q/2)`), read as `tan x = x + x³/3 + 2x⁵/15 + 17x⁷/315` at `x = π/P` on the pair covector's grain (`CONTACT_BITS`, `2^(−40)`) (at `P ≥ 3`
 /// the next term is under a grain of `q` past `P = 9`; a bank's periods start at the passage's lowest, far past it). The leak: the group
 /// `N = (1 + d)/d = 2P`, so `d = 1/(2P − 1)`, and the leak's log chart reads `d = d₀ 2^ℓ` ([`carry_friction`], `d₀ = 1/(NEAR − 2)`), so
 /// `ℓ = log₂(NEAR − 2) − log₂(2P − 1)`. Refused under a period of three (a turn past a third of the circle).
@@ -637,7 +637,7 @@ pub fn bank_chart(period: u32) -> Result<(i32, i32)> {
     if period < 3 {
         return refuse("a bank circle of a period under three");
     }
-    const X: u32 = 40;
+    const X: u32 = CONTACT_BITS;
     let x = half_turn(X) / i128::from(period);
     let x2 = release(x * x, X);
     let x3 = release(x2 * x, X);
