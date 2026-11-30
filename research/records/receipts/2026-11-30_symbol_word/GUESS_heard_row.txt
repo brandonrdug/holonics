@@ -92,3 +92,13 @@ where the heard symbol is not the answer, and the heads are named from (e)'s pri
 Not derived: why another capital rises along the line (0.10 to 0.52) while the letter's own capital holds; why the line's end
 after the last held item stands at 0.30; what the term does on the passage, where a heard symbol is the next one only at a
 repeat.
+
+The premise, read by the lead at 10:39 UTC or before (read-copy-heads, #1273; relayed 10:36 UTC), scored 2026-11-30 10:39 UTC:
+ at DK0/STATE.400 the copied item's site is held by head 0 at tick 1 (of that head's row: 0.291 on held lowercase, 0.493 on
+ capitals, 0.274 on digits; another item about 0.01), and at the last tick by 0.141, 0.192 and 0.037.
+ "A last-tick head holds half or more" (0.6): MISSED. No head at any tick holds half; the tick that holds the source is the
+ second, not the last. The term is built on head 0 at tick 1, the guess's fallback, with one share for that head.
+ What it changes, said before the arm: the planted read took the source as heard whole. At 0.29 of the row a share of one
+ brings 7 bits to a held letter's own row (0.29 x 24), the first line of the plant's table past zero, and the rest of the row
+ brings the rows of whatever else that head hears. (b) stood on 8 to 12 bits at the face, so it now needs the share at 1.1 to
+ 1.7 or the head's row drawn onto the source by the term's own return to the lock; the items keep their words and weights.
