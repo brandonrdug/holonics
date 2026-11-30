@@ -1,0 +1,23 @@
+GUESS_B2, fixed 2026-11-30 21:09:10 UTC (date -u), before any section trains with the held bank. The lead, on GUESS_B1's (e): founded free, the per-sample
+deposit moved the bank's periods (41..307 to 29..80) and spent its memory (two turns to 8..36 samples) within 1,000 sections, so B1's
+free write ran on no bank. The ruler that carried voice 32's period (INTERFERENCE_PREMISE.txt) fitted the readout of a fixed bank.
+
+The build (e5tq): found-circle-bank … 41 320 OUT held: the same bank as W127w_bank, its form (each bank circle's turn and leak rows and
+biases, and its pump's) stepping at 2^(-31) on the state's own rates line (a step releases to zero from MATERIAL_BITS + 3 up, and the
+state carries no leak, so the form stands; the command now writes the held rate HELD_RATE, the same in effect), every other entry at
+the rate it had. The
+gene's periods and group are held, and the deposit locates what drives each circle (its drives a, b) and what her face reads from it
+(its columns of W).
+
+The arm WH: 1,000 sections of the wave line from the held bank, the same sections WC (B1's control, from W127w's lap end without the bank)
+trained. Read as B1 was: write-next at its mean, 3,200 samples, tools/wave_kind.py --first 3200; the bank's gates on held speech.
+
+- B2a (0.70): the bank's circles keep their periods within 2% and their groups within a tenth of two turns after the 1,000 sections.
+- B2b (0.30): WH holds voice 32's period, strength 0.40 or more at a lag within a tenth of 185, where WC does not (0.23 at 163).
+- B2c (0.15): the same on voice 96 (lag within a tenth of 71).
+- B2d (0.60): WH's steps of three levels or more within 1.5 times WC's on voices 0, 32 and 96.
+- B2e (0.40): WH's mean level nearer the held voice's than WC's on two of the three.
+
+The rule: the line takes the held bank where B2b or B2c holds with B2d. A miss of B2b and B2c with B2a held says a held bank read through
+1,000 sections of per-sample news does not carry a period into a free write: the readout of its columns is the next subject, read at a
+length a taken law needed (rule 10).
