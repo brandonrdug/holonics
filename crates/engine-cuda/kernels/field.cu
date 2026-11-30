@@ -8709,6 +8709,65 @@ extern "C" __global__ void field_heard_second(FieldWords w, const uint64_t *own_
     }
 }
 
+// [definition; the lead, November 30, #1314] **The chart's read at each open place** (the host's `ChartRows::read`): `s_j = Σ_(k<B)
+// rel(w_kjr Re Qm_k + w_kji Im Qm_k, 16)` from the last tick's charges of the field's last `B` circles (`pqm`, `[t][2C]`), on `2^(−16)`;
+// zero at a site that is no open place. One thread a site.
+extern "C" __global__ void field_chart_s(FieldWords w, const int32_t *pqm, uint32_t C, uint32_t B, uint32_t J, const int32_t *cw, int64_t *s) {
+    for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
+        for (uint32_t j = 0; j < J; j++) {
+            wide sum = 0;
+            if (w.unresolved[t] && !skipped_row(w, t)) {
+                for (uint32_t k = 0; k < B; k++) {
+                    const wide qr = pqm[t * 2 * C + (C - B + k)], qi = pqm[t * 2 * C + C + (C - B + k)];
+                    sum += rel((wide)cw[(k * 2) * J + j] * qr + (wide)cw[(k * 2 + 1) * J + j] * qi, FACE_BITS);
+                }
+            }
+            s[t * J + j] = (int64_t)sum;
+        }
+    }
+}
+
+// [definition; the lead, November 30, #1314] **The chart's term on the logits** (the host's `Constitution::chart_join`): `z(a) +=
+// rel(Σ_j χ_j(a) s_j, 16)` at each open place, before the face is formed. One thread a site and symbol.
+extern "C" __global__ void field_chart_logits(FieldWords w, uint32_t J, const int32_t *chi, const int64_t *s, int64_t *z) {
+    const uint64_t cells = (uint64_t)w.T * w.A;
+    for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
+        const uint64_t t = c / w.A;
+        const uint32_t a = c % w.A;
+        if (!w.unresolved[t] || skipped_row(w, t)) {
+            continue;
+        }
+        wide sum = 0;
+        for (uint32_t j = 0; j < J; j++) {
+            sum += (wide)chi[a * J + j] * (wide)s[t * J + j];
+        }
+        z[c] = fit64((wide)z[c] + rel(sum, FACE_BITS), w.status);
+    }
+}
+
+// [definition; the lead, November 30, #1314] **The chart's columns' covector** (the host's `ChartRows::returned`): at each open place
+// `g_j = rel(Σ_a δz(a) χ_j(a), 16)`, then `δw_kjp = Σ_t rel(g_j Qm_k part, 16)`, the sites summed in order. One thread an entry.
+extern "C" __global__ void field_chart_back(FieldWords w, const int32_t *pqm, uint32_t C, uint32_t B, uint32_t J, const int32_t *chi, const int64_t *dz, wide *dw) {
+    const uint32_t entries = B * 2 * J;
+    for (uint32_t e = blockIdx.x * blockDim.x + threadIdx.x; e < entries; e += gridDim.x * blockDim.x) {
+        const uint32_t j = e % J, part = (e / J) % 2, k = e / (2 * J);
+        wide sum = 0;
+        for (uint64_t t = 0; t < w.T; t++) {
+            if (!w.unresolved[t] || skipped_row(w, t)) {
+                continue;
+            }
+            wide g = 0;
+            for (uint32_t a = 0; a < w.A; a++) {
+                g += (wide)dz[t * w.A + a] * (wide)chi[a * J + j];
+            }
+            g = rel(g, FACE_BITS);
+            const wide q = pqm[t * 2 * C + (part ? C : 0) + (C - B + k)];
+            sum += rel(g * q, FACE_BITS);
+        }
+        dw[e] = sum;
+    }
+}
+
 // [definition; the lead, November 30, Brandon's lens of 18:33 UTC] **A woven string's logarithm at one symbol** (the host's
 // `crate::field::heard::woven_joint`): `ℓ_k[u] = log2_grain(max(s_k[u], 2^(−16))) − 24·2^16`, the string's share on `2^(−24)` floored at
 // the faces' grain, on `2^(−16)` bits.

@@ -263,6 +263,9 @@ pub(crate) struct StrandForward {
     /// symbol at each open place, `s_k[u]` on `2^(−24)` over the whole alphabet (empty where the place's row met no source), the block's own
     /// string first; [`StrandForward::shares`] then holds their woven joint.
     pub(crate) strings: Vec<Vec<Vec<i128>>>,
+    /// [definition; the lead, November 30, #1314] Where the field holds a chart ([`crate::field::chart`]): each open place's bank charges
+    /// at the last tick (`[B]` real parts, then `[B]` imaginary, on `2^(−16)`); empty elsewhere.
+    pub(crate) chart: Vec<Vec<i64>>,
 }
 
 impl StrandForward {
@@ -273,6 +276,11 @@ impl StrandForward {
             (None, Some(rows)) => Heard::Rows(rows),
             (None, None) => Heard::Nothing,
         }
+    }
+
+    /// The bank's charges at open place `t` for the chart, where the field holds one.
+    pub(crate) fn chart_at(&self, t: usize) -> Option<&[i64]> {
+        self.chart.get(t).map(Vec::as_slice).filter(|q| !q.is_empty())
     }
 }
 
@@ -2240,6 +2248,18 @@ impl Constitution {
                 out.moments.push(moment.clone());
                 out.clocks.push(clocks.clone());
             }
+            // [the lead, November 30, #1314] The bank's charges at each open place at the last tick, for the chart.
+            if let Some(c) = self.chart.as_ref().filter(|_| k + 1 == d.ticks) {
+                let circles = d.carry;
+                let (c2, first) = (2 * circles, circles - c.circles);
+                if cell.qm.len() < 2 * n * c2 {
+                    return refuse("a chart read on a pass whose circles kept no charge");
+                }
+                out.chart = (0..n).map(|t| {
+                    let at = (n + t) * c2;
+                    (first..circles).map(|kk| cell.qm[at + kk]).chain((first..circles).map(|kk| cell.qm[at + circles + kk])).collect()
+                }).collect();
+            }
             if keep {
                 out.ticks.push(cell);
             } else {
@@ -2264,7 +2284,7 @@ impl Constitution {
                 out.shares[t] = joint.iter().enumerate().map(|(u, &v)| (u, (v as u128) << (SHARE_BITS - COVECTOR_BITS))).collect();
             }
         }
-        out.faces = x[n * dw..].chunks_exact(dw).enumerate().map(|(t, yt)| self.readout_face_heard(yt, &reaches, out.heard_at(t, dw))).collect::<Result<_>>()?;
+        out.faces = x[n * dw..].chunks_exact(dw).enumerate().map(|(t, yt)| self.readout_face_heard(yt, &reaches, out.heard_at(t, dw), out.chart_at(t))).collect::<Result<_>>()?;
         if keep {
             out.last = x;
         }

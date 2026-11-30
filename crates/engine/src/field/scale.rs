@@ -962,19 +962,25 @@ fn uncharted(ht: &[i64], v: &[i64], width: usize, out: &mut [i64]) -> Result<()>
 impl Constitution {
     /// The material's length: the field's, and with a level the level's field's and the glue's.
     pub fn material_len(&self) -> usize {
-        self.theta.len() + self.scale.as_ref().map_or(0, |s| s.coarse.theta.len() + s.glue.len()) + self.word.as_ref().map_or(0, |w| w.rows.len()) + self.heard.as_ref().map_or(0, |h| h.gate.len())
+        self.theta.len() + self.scale.as_ref().map_or(0, |s| s.coarse.theta.len() + s.glue.len()) + self.word.as_ref().map_or(0, |w| w.rows.len()) + self.heard.as_ref().map_or(0, |h| h.gate.len()) + self.chart.as_ref().map_or(0, |c| c.w.len())
+    }
+
+    /// [definition; the lead, November 30, #1314] The chart's columns' first entry in the material, where the field holds a chart
+    /// ([`Constitution::chart`]).
+    pub fn chart_at(&self) -> Option<usize> {
+        self.chart.as_ref().map(|c| self.material_len() - c.w.len())
     }
 
     /// [definition; the lead, November 30] The heard rows' gate's first entry in the material (`a`, then `b` after the lift's width), where
     /// the field holds them ([`Constitution::heard`]).
     pub fn heard_at(&self) -> Option<usize> {
-        self.heard.as_ref().map(|h| self.material_len() - h.gate.len())
+        self.heard.as_ref().map(|h| self.material_len() - self.chart.as_ref().map_or(0, |c| c.w.len()) - h.gate.len())
     }
 
     /// [definition; the lead, November 30] The symbol's word's first entry in the material and its tables' starts, where the field holds
     /// one ([`Constitution::word`]).
     pub fn word_at(&self) -> Option<(usize, Vec<crate::field::symbol_word::Table>)> {
-        let after = self.heard.as_ref().map_or(0, |h| h.gate.len());
+        let after = self.heard.as_ref().map_or(0, |h| h.gate.len()) + self.chart.as_ref().map_or(0, |c| c.w.len());
         self.word.as_ref().map(|w| (self.material_len() - after - w.rows.len(), self.word_tables(w.tables).unwrap_or_default()))
     }
 
@@ -1054,6 +1060,10 @@ impl Constitution {
             if let Some(n) = self.heard.as_ref().map(|h| h.weave.len()).filter(|&n| n > 0) {
                 out.push((at + dw + 1, n + 1, FACE_BITS));
             }
+        }
+        // [the lead, November 30, #1314] the chart's columns, on the faces' grain
+        if let (Some(at), Some(c)) = (self.chart_at(), self.chart.as_ref()) {
+            out.push((at, c.w.len(), FACE_BITS));
         }
         out
     }
@@ -1145,7 +1155,8 @@ impl Constitution {
         };
         let word: &[i32] = self.word.as_ref().map_or(&[], |w| &w.rows[..]);
         let heard: &[i32] = self.heard.as_ref().map_or(&[], |h| &h.gate[..]);
-        self.theta.iter().chain(coarse.iter()).chain(glue.iter()).chain(word.iter()).chain(heard.iter())
+        let chart: &[i32] = self.chart.as_ref().map_or(&[], |c| &c.w[..]);
+        self.theta.iter().chain(coarse.iter()).chain(glue.iter()).chain(word.iter()).chain(heard.iter()).chain(chart.iter())
     }
 
     /// The material entry `i` of [`Constitution::material_len`], mutable.
@@ -1156,7 +1167,8 @@ impl Constitution {
         };
         let word: &mut [i32] = self.word.as_mut().map_or(&mut [], |w| &mut w.rows[..]);
         let heard: &mut [i32] = self.heard.as_mut().map_or(&mut [], |h| &mut h.gate[..]);
-        self.theta.iter_mut().chain(coarse.iter_mut()).chain(glue.iter_mut()).chain(word.iter_mut()).chain(heard.iter_mut())
+        let chart: &mut [i32] = self.chart.as_mut().map_or(&mut [], |c| &mut c.w[..]);
+        self.theta.iter_mut().chain(coarse.iter_mut()).chain(glue.iter_mut()).chain(word.iter_mut()).chain(heard.iter_mut()).chain(chart.iter_mut())
     }
 
     /// [definition; theory, November 13, the design record §4.4 and §4.9] **The news of every place** of a region, on the code's grain: at

@@ -2443,3 +2443,97 @@ pub fn read_strand_cut(args: &[String]) -> Result<()> {
     println!("STRAND_CUT rows={} places={} past={past} ms={}", rows.len(), rows.iter().map(Vec::len).sum::<usize>(), started.elapsed().as_millis());
     Ok(())
 }
+
+/// [definition; the lead, November 30, #1314] `found-chart UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA LEVELS CIRCLES
+/// HELD_FROM OUT`: **the state whose last `CIRCLES` circles are read through the levels' chart, founded by one tension read.** `LEVELS`
+/// is the boundary codec's level line, its octets in order (`c0,c1,f5,…`); each level's class takes the chart value of its place on the
+/// line, centred (`χ = (2i − (L − 1)) 2^15`, half a level a grain), every other class zero. The columns are founded at zero, the tension
+/// at them read over `ROWS` (each row its known text and its next symbol, as `read-reach` reads them) from the places before `HELD_FROM`,
+/// and the columns set along the tension's descent to the point the rows' code from `HELD_FROM` on is least: a golden-section search of
+/// the largest column's size from zero to four levels a unit of charge, twelve evaluations. No section is trained. Every other line of
+/// the state is kept (the founded learner's, [`holonics_engine::field::Learner::with_chart`]). Why: the bank read through free rows
+/// carried no period (GUESS_B3) where a ruler read through the level's chart, founded by one tension read, held it within 4% (#1314).
+pub fn found_chart(args: &[String]) -> Result<()> {
+    if args.len() != 13 {
+        return Err("found-chart UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA LEVELS CIRCLES HELD_FROM OUT".into());
+    }
+    let started = std::time::Instant::now();
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let levels: Vec<u8> = args[9].split(',').map(|h| u8::from_str_radix(h, 16).map_err(|e| e.to_string())).collect::<std::result::Result<_, _>>()?;
+    let (circles, held_from): (usize, usize) = (args[10].parse()?, args[11].parse()?);
+    let out = Path::new(&args[12]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let alphabet = learner.field.declaration.alphabet;
+    let lc = levels.len() as i64;
+    let mut chi = vec![0i32; alphabet];
+    for (i, &o) in levels.iter().enumerate() {
+        let cls = codec.encode(&[o])?;
+        let [c] = cls[..] else { return Err("a level octet the codec does not read as one class".into()) };
+        chi[c] = i32::try_from((2 * i as i64 - (lc - 1)) << 15).map_err(|_| "a chart value past its word")?;
+    }
+    let unescape = |t: &str| -> std::result::Result<Vec<u8>, String> {
+        match t.strip_prefix("hex:") {
+            Some(h) if h.len() % 2 == 0 => (0..h.len()).step_by(2).map(|k| u8::from_str_radix(&h[k..k + 2], 16).map_err(|e| e.to_string())).collect(),
+            Some(_) => Err("a hex row of an odd count of digits".into()),
+            None => Ok(t.replace("\\n", "\n").into_bytes()),
+        }
+    };
+    let mut rows: Vec<Vec<usize>> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let [_, known, next] = w[..] else { return Err("a row that is not its label, its known text and its next symbol".into()) };
+        let mut classes = codec.encode(&unescape(known)?)?;
+        classes.extend(codec.encode(&unescape(next)?)?.into_iter().take(1));
+        rows.push(classes);
+    }
+    let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+    let founded = learner.with_chart(circles, 1, chi).map_err(|e| e.to_string())?;
+    let g = founded.field.chart_tension(&rows, held_from, past, second).map_err(|e| e.to_string())?;
+    let top = g.iter().map(|v| v.unsigned_abs()).max().unwrap_or(0);
+    if top == 0 {
+        return Err("a chart whose tension is zero at every column".into());
+    }
+    // the columns along the descent at size `size` (the largest column's, on 2^-16)
+    let at_size = |size: i64| -> Result<Learner> {
+        let mut l = founded.clone();
+        let c = l.field.chart.as_mut().ok_or("no chart")?;
+        for (wk, &gk) in c.w.iter_mut().zip(&g) {
+            *wk = i32::try_from(holonics_engine::field::div_nearest(-gk * i128::from(size), top as i128)).map_err(|_| "a column past its word")?;
+        }
+        Ok(l)
+    };
+    let code_at = |size: i64| -> Result<i64> { at_size(size)?.field.strand_code_from(&rows, held_from, past, second).map_err(|e| e.to_string().into()) };
+    let base = code_at(0)?;
+    // golden section on [0, 4 levels]: a level is 2^16 on the chart's grain
+    let (mut lo, mut hi) = (0i64, 4i64 << 16);
+    let phi = |a: i64, b: i64| -> (i64, i64) { let d = (b - a) * 382 / 1000; (a + d, b - d) };
+    let (mut x1, mut x2) = phi(lo, hi);
+    let (mut f1, mut f2) = (code_at(x1)?, code_at(x2)?);
+    for _ in 0..10 {
+        if f1 <= f2 {
+            hi = x2;
+            (x2, f2) = (x1, f1);
+            x1 = lo + (hi - lo) * 382 / 1000;
+            f1 = code_at(x1)?;
+        } else {
+            lo = x1;
+            (x1, f1) = (x2, f2);
+            x2 = hi - (hi - lo) * 382 / 1000;
+            f2 = code_at(x2)?;
+        }
+    }
+    let (size, best) = if f1 <= f2 { (x1, f1) } else { (x2, f2) };
+    let (size, best) = if best < base { (size, best) } else { (0, base) };
+    let written = at_size(size)?.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    write_new(out, written.as_bytes())?;
+    println!("FOUND_CHART circles={circles} levels={} rows={} held_from={held_from} tension_top={top} size={size} code_at_zero={base} code_founded={best} ms={}", levels.len(), rows.len(), started.elapsed().as_millis());
+    Ok(())
+}

@@ -42,6 +42,9 @@ pub struct Constitution {
     /// [definition; the lead, November 30] **The heard rows in the lift** ([`crate::field::heard`]): the tick and head whose rows carry
     /// their sources' encodings into an open place's lift under a gate, its entries laid last in the material after the word.
     pub heard: Option<crate::field::heard::HeardRows>,
+    /// [definition; the lead, November 30, #1314] **The circle bank read through the symbols' chart** ([`crate::field::chart`]): its columns
+    /// laid last in the material after the heard rows.
+    pub chart: Option<crate::field::chart::ChartRows>,
     /// [measurement; agent-inferred, November 6] Where set, every silent place runs its own per-blank rate past the last arrival
     /// too (the clock before §16.47's one-rate stretch), a declared comparison; not part of the state.
     pub per_blank_clock: bool,
@@ -367,6 +370,10 @@ impl Constitution {
         if let Some(h) = &self.heard {
             out.push_str(&h.to_text());
         }
+        // [the lead, November 30] The chart last ([`Constitution::chart`]).
+        if let Some(c) = &self.chart {
+            out.push_str(&c.to_text());
+        }
         out
     }
 
@@ -500,6 +507,18 @@ impl Constitution {
                 return refuse("heard rows outside the ticks or heads, a gate that is not the lift's width and one (and a grip a string), or a weave off the second face");
             }
             field.heard = Some(crate::field::heard::HeardRows { tick, head: h, gate, join, weave });
+        }
+        // [the lead, November 30] The chart after the heard rows ([`Constitution::chart`]).
+        if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("chart ")) {
+            lines.next();
+            let w: Vec<usize> = head.split(' ').skip(1).map(|x| x.parse::<usize>().map_err(|_| TowerError::Refused("a chart whose counts are not counts"))).collect::<Result<_>>()?;
+            let [circles, width] = w[..] else { return refuse("a chart that is not a count of circles and a width") };
+            let chi = read_numbers::<i32>(lines.next())?;
+            let cols = read_numbers::<i32>(lines.next())?;
+            if circles == 0 || circles > field.declaration.carry || width == 0 || chi.len() != field.declaration.alphabet * width || cols.len() != crate::field::chart::ChartRows::len(circles, width) {
+                return refuse("a chart past the field's circles, of no width, or whose chart or columns are not the alphabet's and the bank's");
+            }
+            field.chart = Some(crate::field::chart::ChartRows { circles, width, chi, w: cols });
         }
         Ok(field)
     }

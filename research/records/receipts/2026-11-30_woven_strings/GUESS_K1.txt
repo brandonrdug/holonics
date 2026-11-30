@@ -1,0 +1,21 @@
+GUESS_K1, fixed 2026-11-30 23:44:22 UTC (date -u), before the chart is founded or read. The lead, on #1314 (the orchestration thread's ranked list, item 1)
+and GUESS_B3's read.
+
+The build (e5tt): the circle bank read through the symbols' chart (crate::field::chart): at each strand open place her logits take
+z(a) += rel(Σ_j χ_j(a) s_j, 16), s_j = Σ_k rel(w_kjr Re Qm_k + w_kji Im Qm_k, 16), from the last tick's charges of the bank's 24 circles.
+The chart χ is the levels' place on their line, centred (the codec's 13 level octets c0, c1, f5 … ff, half a level a grain), every other
+class zero. The host test reads the columns' covector against the code's difference within 0.1% (four probes). found-chart founds the
+columns by one tension read: the covector at them over the four voices' rows (read-reach's ROWS: each voice's 1,000-sample prompt and
+its held speech's first 1,199 samples) from the places before 1,600, and the columns set along that descent to the point the rows' code
+from place 1,600 on is least (a golden-section search of the largest column's size, zero to four levels). No section trained.
+
+On WH's mean (front/arm_W127w's lap end, the held bank founded, 1,000 sections: B2's arm), against the same state with no chart (its
+write is B2's wb_WH_3200: a chart at zero keeps every face bit for bit):
+- K1a (0.85): the chart's card parity on 3 of the line's sections reads EQUAL.
+- K1b (0.50, #1314's guess): voice 32's free write holds its period within a tenth (lag 167 to 203) at strength 0.50 or more.
+- K1c (0.30): voice 96's (lag 64 to 78) at 0.40 or more.
+- K1d (0.60): the rows' code from place 1,600 on falls under the chart (found-chart prints both).
+- K1e (0.50): voices 0, 32 and 96 written whole, with steps of three levels or more within 1.5 times the held write's own (0.005,
+  0.023 and 0.074).
+
+The rule: the line takes the chart where K1b or K1c holds with K1a and K1e; then it trains through a lap beside a control.

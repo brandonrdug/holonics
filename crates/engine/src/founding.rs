@@ -24,7 +24,7 @@ impl Constitution {
         let rings: Vec<(usize, Vec<(i64, i64)>)> = ring_periods(declaration.turned_slots(), declaration.reach).into_iter().map(|n| (n, (0..n.min(declaration.reach)).map(|r| ring_phasor(r, n, pi)).collect())).collect();
         let exponential = Exponential::new(FACE_BITS);
         let decays = rings.iter().map(|&(n, _)| (0..declaration.reach).map(|d| skin_decay(d, n, pi, &exponential)).collect()).collect();
-        let mut out = Self { declaration, theta, layout, rings, decays, exponential, fine: Exponential::new(MATERIAL_BITS), pi, scale: None, per_blank_clock: false, bare_stretch: false, mirror_strength: None, lock_carry: None, ruler_leak: None, ruler_leak_hold: false, ruler_scan_carry: false, ruler_friction: None, ruler_skin_k: None, ruler_skin_places: false, ruler_cut: None, fade_skin_k: None, twin_skin_k: Vec::new(), twin_decays: Vec::new(), ruler_state_grain: None, ruler_lane_grain: None, ruler_far: 0, ruler_level: 0, mark: None, word: None, heard: None };
+        let mut out = Self { declaration, theta, layout, rings, decays, exponential, fine: Exponential::new(MATERIAL_BITS), pi, scale: None, per_blank_clock: false, bare_stretch: false, mirror_strength: None, lock_carry: None, ruler_leak: None, ruler_leak_hold: false, ruler_scan_carry: false, ruler_friction: None, ruler_skin_k: None, ruler_skin_places: false, ruler_cut: None, fade_skin_k: None, twin_skin_k: Vec::new(), twin_decays: Vec::new(), ruler_state_grain: None, ruler_lane_grain: None, ruler_far: 0, ruler_level: 0, mark: None, word: None, heard: None, chart: None };
         // [the lead, November 24] A field whose rings hold their fades forms their skins from its material ([`Declaration::fade`]).
         out.refresh_fade().expect("a fade past its chart");
         out
@@ -587,6 +587,21 @@ impl Constitution {
         out.scale = self.scale.clone();
         let level = self.material_len() - self.theta.len();
         from.extend((0..level).map(|j| Some(self.theta.len() + j)));
+        Ok((out, from))
+    }
+
+    /// [definition; the lead, November 30, #1314] **The field whose last `circles` circles are read through the symbols' chart `chi`**
+    /// ([`crate::field::chart`]): the chart's columns laid last in the material at zero, so every face is the field's before it, bit for
+    /// bit. Also the map over the whole material from each entry to the old one it copies (`None` for the columns). Refused where the field
+    /// holds a chart, has fewer circles, or the chart is not the alphabet's.
+    pub fn with_chart(&self, circles: usize, width: usize, chi: Vec<i32>) -> Result<(Self, Vec<Option<usize>>)> {
+        if self.chart.is_some() || circles == 0 || circles > self.declaration.carry || width == 0 || chi.len() != self.declaration.alphabet * width {
+            return refuse("a chart on a field that holds one, past its circles, of no width, or not the alphabet's");
+        }
+        let total = self.material_len();
+        let mut out = self.clone();
+        out.chart = Some(crate::field::chart::ChartRows::founded(circles, width, chi));
+        let from: Vec<Option<usize>> = (0..out.material_len()).map(|k| (k < total).then_some(k)).collect();
         Ok((out, from))
     }
 
@@ -1704,6 +1719,34 @@ impl Learner {
         }
         let drawn = self.drawn + 4 * self.field.declaration.carry_draws(circles);
         Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates: None, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
+    }
+
+    /// [definition; the lead, November 30, #1314] **The learner whose last `circles` circles are read through the symbols' chart `chi`**
+    /// ([`Constitution::with_chart`]): the chart's columns appended at zero, every other line kept (the lattice's spreads and rests, the
+    /// carried grains and the rates mapped, the columns' own rates at the learner's rate where it carries its entries' own).
+    pub fn with_chart(&self, circles: usize, width: usize, chi: Vec<i32>) -> Result<Self> {
+        if self.held.is_some() {
+            return refuse("a learner founds its chart after its held step is read");
+        }
+        let (field, from_map) = self.field.with_chart(circles, width, chi)?;
+        let mapped = |v: &[i32]| -> Vec<i32> { from_map.iter().map(|o| o.map_or(0, |i| v[i])).collect() };
+        let first = from_map.iter().map(|o| o.map_or(0, |i| self.first[i])).collect();
+        let second = from_map.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();
+        let own_rates = self.own_rates.as_ref().map(|own| from_map.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect());
+        let remainder = self.remainder.as_ref().map(|r| from_map.iter().map(|o| o.map_or(0, |i| r[i])).collect());
+        let carried = self.carried.as_ref().map(|(a, b)| (mapped(a), mapped(b)));
+        let lattice = match &self.lattice {
+            Some(l) => {
+                if l.spread.len() != self.field.families_all().len() {
+                    return refuse("a lattice whose families do not meet the field's");
+                }
+                let mut spread = l.spread.clone();
+                spread.resize(field.families_all().len(), 0);
+                Some(l.grown(spread, mapped(&l.rest)))
+            }
+            None => None,
+        };
+        Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
     /// [definition; the lead, November 30] **The learner with a bank of circles at `periods`** ([`Constitution::with_circle_bank`]): the growth's

@@ -674,6 +674,8 @@ pub struct Resident<'c> {
     /// [the lead, November 30] The heard rows' gate covector of the batch just returned (`a` then `b`), added into the material's covector
     /// past the card's once the batch's covector is fetched.
     pub(crate) heard_cov: std::cell::RefCell<Option<Vec<i128>>>,
+    /// [the lead, November 30, #1314] The chart's columns' covector past the card's material, summed over a run's batches.
+    pub(crate) chart_cov: std::cell::RefCell<Option<Vec<i128>>>,
     /// [measurement, §16.21] While the held rows' currents are read: the regions' answer starts, the rows read region by
     /// region, and the batch's current covectors a tick `[h][t][2n]` where read with a return.
     pub(crate) row_questions: std::cell::RefCell<Option<Vec<usize>>>,
@@ -749,7 +751,7 @@ impl<'c> Resident<'c> {
         let (free, total) = (memory.free_bytes as u64, memory.total_bytes as u64);
         let used = total.saturating_sub(free);
         let budget = free.min(BOARD_CEILING.saturating_sub(used)).saturating_sub(MARGIN);
-        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
+        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), chart_cov: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
     }
 
     /// The octets a batch's weight and contact stores may take.
@@ -1652,6 +1654,14 @@ impl<'c> Resident<'c> {
             }
         }
         if let (Some(cov), Some(at), true) = (heard_cov, field.heard_at(), returning) {
+            g.resize(field.material_len(), 0);
+            for (slot, v) in g[at..].iter_mut().zip(cov) {
+                *slot += v;
+            }
+        }
+        // [the lead, November 30, #1314] The chart's columns' covector after the heard rows'.
+        let chart_cov = self.chart_cov.borrow_mut().take();
+        if let (Some(cov), Some(at), true) = (chart_cov, field.chart_at(), returning) {
             g.resize(field.material_len(), 0);
             for (slot, v) in g[at..].iter_mut().zip(cov) {
                 *slot += v;
@@ -2561,6 +2571,23 @@ impl<'c> Resident<'c> {
             let mut zp = z.device_ptr();
             self.launch("field_echo_apply", Self::cells((sites * a) as u64), THREADS, &mut [arg(words), arg(&mut zp)])?;
         }
+        // [the lead, November 30, #1314] The chart's term on the logits at each open place of a strand's batch (`field_chart_s`,
+        // `field_chart_logits`), from the last tick's charges of the bank's circles; its operands stay for the reverse.
+        let chart_card = match (field.chart.as_ref(), strand_batch) {
+            (Some(c), true) => {
+                let chi = self.card.upload(&c.chi).map_err(device)?;
+                let cw = self.card.upload(&c.w).map_err(device)?;
+                let sb = self.timed(Kind::Alloc, || self.take::<i64>((sites * c.width).max(1))).map_err(device)?;
+                let pqm = ticks[if kept { d.ticks - 1 } else { 0 }].pqm.device_ptr();
+                let (cc, bb, jj) = (d.carry as u32, c.circles as u32, c.width as u32);
+                let (mut qp, mut c1, mut b1, mut j1, mut wp, mut sp) = (pqm, cc, bb, jj, cw.device_ptr(), sb.device_ptr());
+                self.launch("field_chart_s", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut c1), arg(&mut b1), arg(&mut j1), arg(&mut wp), arg(&mut sp)])?;
+                let (mut j2, mut xp, mut sp2, mut zp2) = (jj, chi.device_ptr(), sb.device_ptr(), z.device_ptr());
+                self.launch("field_chart_logits", Self::cells(t64 * a as u64), THREADS, &mut [arg(words), arg(&mut j2), arg(&mut xp), arg(&mut sp2), arg(&mut zp2)])?;
+                Some((chi, cw, sb, pqm, cc, bb, jj))
+            }
+            _ => None,
+        };
         let (mut zp, mut mp, mut tp) = (z.device_ptr(), masses.device_ptr(), totals.device_ptr());
         self.launch("field_face", Self::warps(t64), THREADS, &mut [arg(words), arg(&mut zp), arg(&mut mp), arg(&mut tp)])?;
         // [the lead, November 30, the run-time thread's law] The heard shares joined with her face under one budget (`field_heard_join`):
@@ -2676,7 +2703,7 @@ impl<'c> Resident<'c> {
                 (Some(bins), Some((gate, gt))) => Some((bins.device_ptr(), gate.device_ptr(), gt.device_ptr(), heard_own.as_ref().map_or(0, |(m, _)| m.device_ptr()), heard_own.as_ref().map_or(0, |(_, t)| t.device_ptr()))),
                 _ => None,
             };
-            self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard, woven.as_ref().map(|(r, gp, st)| (r.device_ptr(), gp.device_ptr(), st.as_slice())))?;
+            self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard, woven.as_ref().map(|(r, gp, st)| (r.device_ptr(), gp.device_ptr(), st.as_slice())), chart_card.as_ref().map(|(chi, _, _, pqm, cc, bb, jj)| (chi.device_ptr(), *pqm, *cc, *bb, *jj)))?;
             if let Some(cov) = self.row_cov.borrow_mut().take() {
                 let span = 2 * n;
                 let mut out = self.row_out.borrow_mut();

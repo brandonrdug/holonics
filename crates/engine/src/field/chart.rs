@@ -1,0 +1,116 @@
+//! [definition; the lead, November 30, issue #1314 (the orchestration thread's ranked list, item 1) on GUESS_B3's read] **The circle
+//! bank read through the symbols' chart.** A bank of circles ([`crate::carry::bank_periods`]) reaches a symbol through the symbol's own
+//! chart `χ(a)` (`[A][J]` on `2^(−16)`): one column a circle's part, shared by every symbol, never a free row a symbol. At a strand's open
+//! place the face's logits take
+//!
+//! ```text
+//! z(a) += rel(Σ_j χ_j(a) s_j, 16),     s_j = Σ_(k < B) rel(w_kjr Re Qm_k + w_kji Im Qm_k, 16)
+//! ```
+//!
+//! with `Qm_k` the bank circle `k`'s charge as it stands before the place at the last tick (on `2^(−16)`, the faces' grain, as the contact
+//! reads it), and `w`
+//! (`[B][2][J]` on `2^(−16)`) the chart's columns, laid last in the material after the heard rows. The chart `χ` is a form handed at
+//! founding, a boundary codec fact (for a level stream the level's place on its line, centred; for bytes the word's ring residues as
+//! phases): the same for every stream that codec reads. Its return reaches the columns alone, `δw_kjp = Σ_t rel(g_j(t) Qm_k part, 16)` with
+//! `g_j = Σ_a δz(a) χ_j(a)`; the bank's charges are read as a held store (`agent-inferred`, November 30: the bank's form is held and its
+//! drives learn through its columns of `W`).
+//!
+//! Why the chart: on GUESS_B3 a face taking up the held bank through the free rows wrote every voice whole and steadier and carried no
+//! period; on a synthetic 13-level voice the orchestration thread's ruler lost the period through free rows and held it within 4% through
+//! the level's chart, founded by one tension read with no training (#1314).
+
+use crate::field::{refuse, Result};
+
+/// The chart's block: the bank's circles it reads (the field's last `circles`), the chart's width `J`, the symbols' chart and its columns.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ChartRows {
+    /// The bank circles read: the field's last `circles` carry circles.
+    pub circles: usize,
+    /// The chart's width `J`.
+    pub width: usize,
+    /// The symbols' chart `χ`, `[A][J]` on `2^(−16)`: a form, never deposited.
+    pub chi: Vec<i32>,
+    /// The chart's columns `w`, `[B][2][J]` on `2^(−16)`: material.
+    pub w: Vec<i32>,
+}
+
+impl ChartRows {
+    /// The columns' length.
+    pub fn len(circles: usize, width: usize) -> usize {
+        circles * 2 * width
+    }
+
+    /// Founded with its columns at zero: every face is the field's before it, bit for bit.
+    pub fn founded(circles: usize, width: usize, chi: Vec<i32>) -> Self {
+        Self { circles, width, chi, w: vec![0; Self::len(circles, width)] }
+    }
+
+    /// The text: `chart CIRCLES WIDTH`, the chart's line, then the columns' line.
+    pub fn to_text(&self) -> String {
+        let join = |v: &[i32]| v.iter().map(i32::to_string).collect::<Vec<_>>().join(" ");
+        format!("chart {} {}\n{}\n{}\n", self.circles, self.width, join(&self.chi), join(&self.w))
+    }
+
+    /// The chart's read at one place: `s_j` from the bank's charges there (`[B]` real parts, then `[B]` imaginary, on `2^(−16)`).
+    pub fn read(&self, charges: &[i64]) -> Result<Vec<i64>> {
+        let b = self.circles;
+        if charges.len() != 2 * b {
+            return refuse("a chart read at a place whose bank charges are not the bank's");
+        }
+        Ok((0..self.width)
+            .map(|j| {
+                (0..b)
+                    .map(|k| {
+                        let (wr, wi) = (i128::from(self.w[(k * 2) * self.width + j]), i128::from(self.w[(k * 2 + 1) * self.width + j]));
+                        crate::field::release(wr * i128::from(charges[k]) + wi * i128::from(charges[b + k]), crate::field::FACE_BITS) as i64
+                    })
+                    .sum()
+            })
+            .collect())
+    }
+
+    /// The chart's term on the logits at one place: `rel(Σ_j χ_j(a) s_j, 16)` for every symbol `a`.
+    pub fn logits(&self, s: &[i64], alphabet: usize) -> Vec<i64> {
+        (0..alphabet).map(|a| crate::field::release((0..self.width).map(|j| i128::from(self.chi[a * self.width + j]) * i128::from(s[j])).sum(), crate::field::FACE_BITS) as i64).collect()
+    }
+
+    /// The columns' covector at one place from the logits' covector `δz` there: `g_j = Σ_a δz(a) χ_j(a)` (released at the faces' grain),
+    /// then `δw_kjp += rel(g_j Qm_k part, 16)`.
+    pub fn returned(&self, dz: &[i64], charges: &[i64], dw: &mut [i128]) {
+        let b = self.circles;
+        for j in 0..self.width {
+            let g: i128 = crate::field::release(dz.iter().enumerate().map(|(a, &d)| i128::from(d) * i128::from(self.chi[a * self.width + j])).sum(), crate::field::FACE_BITS);
+            for k in 0..b {
+                dw[(k * 2) * self.width + j] += crate::field::release(g * i128::from(charges[k]), crate::field::FACE_BITS);
+                dw[(k * 2 + 1) * self.width + j] += crate::field::release(g * i128::from(charges[b + k]), crate::field::FACE_BITS);
+            }
+        }
+    }
+}
+
+impl crate::field::Constitution {
+    /// [definition; the lead, November 30, #1314] **The tension at the chart's columns**: over each row read by two streams, the
+    /// columns' covector from the places before `held_from` (the places from it on read and not compared), summed over the rows. The read
+    /// a founding takes its operands from (atlas `contact.tension-founds-face`).
+    pub fn chart_tension(&self, rows: &[Vec<usize>], held_from: usize, past: bool, second: bool) -> Result<Vec<i128>> {
+        let (Some(c), Some(at)) = (self.chart.as_ref(), self.chart_at()) else { return refuse("a chart's tension on a field with no chart") };
+        let mut g = vec![0i128; self.material_len()];
+        for classes in rows {
+            let targets: Vec<usize> = classes.iter().enumerate().map(|(t, &u)| if t < held_from { u } else { crate::field::UNCOMPARED }).collect();
+            let pass = self.strand_pass_with(classes, true, past, second)?;
+            self.strand_returned(classes, &targets, &pass, &mut g)?;
+        }
+        Ok(g[at..at + c.w.len()].to_vec())
+    }
+
+    /// [measurement; the lead, November 30, #1314] **A row's code from `from` on**, read by two streams: `Σ_(t ≥ from) −log₂ p̂_t(u_t)`
+    /// on the code's grain, summed over the rows.
+    pub fn strand_code_from(&self, rows: &[Vec<usize>], from: usize, past: bool, second: bool) -> Result<i64> {
+        let mut code = 0i64;
+        for classes in rows {
+            let pass = self.strand_pass_with(classes, false, past, second)?;
+            code += pass.faces.iter().zip(classes).enumerate().filter(|(t, _)| *t >= from.max(1)).map(|(_, (f, &u))| crate::field::ratio_code(f.masses[u], f.total)).sum::<i64>();
+        }
+        Ok(code)
+    }
+}

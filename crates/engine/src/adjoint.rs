@@ -791,7 +791,7 @@ impl Constitution {
         // [the lead, November 30] One table a tick, so the strings woven at other ticks return to their own ticks' rows.
         let mut heard_dp: Vec<Vec<Vec<i128>>> = if self.heard.is_some() { vec![vec![Vec::new(); d.heads * sites]; d.ticks] } else { Vec::new() };
         {
-            let reads: Vec<BlankRead> = (1..n).map(|t| self.face_of_heard(&pass.last[(n + t) * dw..(n + t + 1) * dw], &reaches, pass.heard_at(t, dw))).collect::<Result<_>>()?;
+            let reads: Vec<BlankRead> = (1..n).map(|t| self.face_of_heard(&pass.last[(n + t) * dw..(n + t + 1) * dw], &reaches, pass.heard_at(t, dw), pass.chart_at(t))).collect::<Result<_>>()?;
             let mut ys: Vec<Vec<i64>> = Vec::with_capacity(reads.len());
             for (t, read) in (1..n).zip(&reads) {
                 // A place read and not compared ([`UNCOMPARED`]) takes no covector: its face's covector is zero, so every term it adds is
@@ -822,6 +822,14 @@ impl Constitution {
                 };
                 for (o, &dzo) in dz.iter().enumerate() {
                     g[l.read_bias + o] += dzo as i128;
+                }
+                // [the lead, November 30, #1314] The chart's columns take the logits' covector through the symbols' chart and the bank's
+                // charges at the place ([`crate::field::chart::ChartRows::returned`]).
+                if let (Some(c), Some(at), Some(q)) = (self.chart.as_ref(), self.chart_at(), pass.chart_at(t)) {
+                    if g.len() < at + c.w.len() {
+                        return refuse("the chart's return into a covector that does not span the field's material");
+                    }
+                    c.returned(&dz, q, &mut g[at..at + c.w.len()]);
                 }
                 let mut dy = vec![0i64; dw];
                 for (i, slot) in dy.iter_mut().enumerate() {
