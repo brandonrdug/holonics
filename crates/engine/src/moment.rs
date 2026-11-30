@@ -373,7 +373,7 @@ impl Constitution {
         affine(&self.theta[l.opening..l.opening + dw * dw], reach_o, dw, &r, Some(&self.theta[l.opening_bias..l.opening_bias + dw]), MATERIAL_BITS, MATERIAL_BITS, &mut y)?;
         let mut z = vec![0i64; d.alphabet];
         self.tied(&y, &mut z)?;
-        Ok(BlankRead { read: r, scale: s, lift: y, face: self.tempered(&z, 1) })
+        Ok(BlankRead { read: r, scale: s, lift: y, face: self.tempered(&z, 1), own: None })
     }
 
     /// [measurement; theory, November 13, P60 items 1d and 7] **The opening's faces at every place** of a region: each place's cavity opening read
