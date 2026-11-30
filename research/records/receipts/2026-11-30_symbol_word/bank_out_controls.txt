@@ -14,3 +14,6 @@ What the three read: with the bank's readout out of every face, free rows copy t
 write its capital in 38 of them; the class-order word writes the letter itself in 18; the word on a code key located from her rows writes
 it in 47 and its capital in 1. The case-correct carry is the located key's; the free rows carry the identity and lose the case. Free rows
 hold every shown move (360 of 372, reversal on the digits 108 of 108); the words hold them less (325 and 333, 52 and 77).
+DKz400 copy-lowercase by kind over 108 items: {'letter': 20, 'capital': 38, 'other': 29, 'unwritten': 21}
+DCz400 copy-lowercase by kind over 108 items: {'letter': 47, 'capital': 1, 'other': 57, 'unwritten': 3}
+DMz400 copy-lowercase by kind over 108 items: {'letter': 18, 'capital': 1, 'other': 84, 'unwritten': 5}
