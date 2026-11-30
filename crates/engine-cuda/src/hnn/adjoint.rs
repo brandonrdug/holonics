@@ -353,7 +353,7 @@ impl<'c> Resident<'c> {
     }
 
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn reverse(&self, field: &Constitution, words: &mut Words, ticks: &[Tick<'c>], (clocks, base_clock): (&[Option<CardClock<'c>>], [u64; 7]), g: &CardBuffer<'c, i128>, fread: &CardBuffer<'c, i32>, fscale: &CardBuffer<'c, i128>, lift: &CardBuffer<'c, i64>, masses: &CardBuffer<'c, u64>, totals: &CardBuffer<'c, i128>, classes: &[u32], unresolved: &[u8], site_pos: &[u32], mix_off: &[u32], mix_class: &[u32], mix_share: &[u32], site_weight: &[(u64, u64)], ported: &(Vec<u32>, Vec<i64>), sites: usize, pairs: usize, mut tower: Option<(&mut TowerRun<'c>, &TowerBatch<'c>)>, early_clocks: Option<(Pooled<'c, i128>, Pooled<'c, i128>)>, loud: Option<(&CardBuffer<'c, i128>, &CardBuffer<'c, i64>, &CardBuffer<'c, i64>)>, heard: Option<(u64, u64, u64)>) -> Result<()> {
+    pub(crate) fn reverse(&self, field: &Constitution, words: &mut Words, ticks: &[Tick<'c>], (clocks, base_clock): (&[Option<CardClock<'c>>], [u64; 7]), g: &CardBuffer<'c, i128>, fread: &CardBuffer<'c, i32>, fscale: &CardBuffer<'c, i128>, lift: &CardBuffer<'c, i64>, masses: &CardBuffer<'c, u64>, totals: &CardBuffer<'c, i128>, classes: &[u32], unresolved: &[u8], site_pos: &[u32], mix_off: &[u32], mix_class: &[u32], mix_share: &[u32], site_weight: &[(u64, u64)], ported: &(Vec<u32>, Vec<i64>), sites: usize, pairs: usize, mut tower: Option<(&mut TowerRun<'c>, &TowerBatch<'c>)>, early_clocks: Option<(Pooled<'c, i128>, Pooled<'c, i128>)>, loud: Option<(&CardBuffer<'c, i128>, &CardBuffer<'c, i64>, &CardBuffer<'c, i64>)>, heard: Option<(u64, u64, u64, u64, u64)>) -> Result<()> {
         let d = field.declaration;
         let (dw, m, a) = (d.width, d.complex(), d.alphabet);
         let m2 = 2 * m;
@@ -364,8 +364,13 @@ impl<'c> Resident<'c> {
         let Back { dx, dr, dq, dm, gtau, gsig, .. } = &back;
         let regions = words.r as usize;
         let paced = d.paced_heads();
-        // The face.
-        let (mut mp, mut tp, mut dzp) = (masses.device_ptr(), totals.device_ptr(), dz.device_ptr());
+        // The face. [the lead, November 30] Where the heard shares joined her face (`HeardJoin::Shares`), her covector is formed from her own
+        // face (kept beside the joined one at the forward) and scaled by her share of the joined mass below.
+        let shares = heard.filter(|&(_, _, _, own_m, _)| own_m != 0);
+        let (mut mp, mut tp, mut dzp) = match shares {
+            Some((_, _, _, own_m, own_t)) => (own_m, own_t, dz.device_ptr()),
+            None => (masses.device_ptr(), totals.device_ptr(), dz.device_ptr()),
+        };
         self.launch("field_face_covector", Self::cells((sites * a) as u64), THREADS, &mut [arg(words), arg(&mut mp), arg(&mut tp), arg(&mut dzp)])?;
         // The covector weighed as each region's state in the joint code (§16.23, the host's `returned_with`).
         if site_weight.iter().any(|&(m, k)| m != k) {
@@ -375,6 +380,24 @@ impl<'c> Resident<'c> {
             let (mut wmp, mut wkp) = (wm_c.device_ptr(), wk_c.device_ptr());
             self.launch("field_face_weigh", Self::cells((sites * a) as u64), THREADS, &mut [arg(words), arg(&mut wmp), arg(&mut wkp), arg(&mut dzp)])?;
         }
+        // [the lead, November 30, the run-time thread's law (`Constitution::heard_second`)] The second face's covector at each compared open
+        // place: her logits scaled by her share of the joined mass, the gate's covector a place and each symbol's share's.
+        let second = match shares {
+            Some((bins, _, gt, own_m, own_t)) => {
+
+                let wm: Vec<u64> = site_weight.iter().map(|&(m, _)| m).collect();
+                if site_weight.iter().any(|&(m, k)| m != 0 && m != k) {
+                    return Err(TowerError::Refused("the heard shares' second face at a place weighed other than zero or one"));
+                }
+                let wm_c = self.timed(Kind::Copy, || self.take_up(&wm)).map_err(device)?;
+                let dgb = self.timed(Kind::Alloc, || self.take::<i128>(sites.max(1))).map_err(device)?;
+                let dpi = self.timed(Kind::Alloc, || self.take::<i128>((sites * a).max(1))).map_err(device)?;
+                let (mut omp, mut otp, mut bp, mut gp, mut wmp, mut dzp, mut dgp, mut dpp) = (own_m, own_t, bins, gt, wm_c.device_ptr(), dz.device_ptr(), dgb.device_ptr(), dpi.device_ptr());
+                self.launch("field_heard_second", Self::warps(sites as u64), THREADS, &mut [arg(words), arg(&mut omp), arg(&mut otp), arg(&mut bp), arg(&mut gp), arg(&mut wmp), arg(&mut dzp), arg(&mut dgp), arg(&mut dpp)])?;
+                Some((dgb, dpi))
+            }
+            None => None,
+        };
         // A port's places take their coupling's covector (§16.24), read on the host.
         if !ported.0.is_empty() {
             let at_c = self.timed(Kind::Copy, || self.take_up(&ported.0)).map_err(device)?;
@@ -407,8 +430,8 @@ impl<'c> Resident<'c> {
             self.launch("field_tied_back_y_tiled", Self::map_grid(dw, sites), THREADS, &mut [arg(words), arg(&mut enc), arg(&mut dzp), arg(&mut dyp)])?;
         }
         // [definition; the lead, November 30] The heard rows' gate covector at each open place (`field_heard_back_dg`), from the lift's.
-        let heard_dg = match heard {
-            Some((bins, _, _)) => {
+        let heard_dg = match heard.filter(|_| shares.is_none()) {
+            Some((bins, _, _, _, _)) => {
                 let dgb = self.timed(Kind::Alloc, || self.take::<i128>(sites.max(1))).map_err(device)?;
                 let (mut bp, mut enc, mut dyp, mut dgp) = (bins, words.enc, dyl.device_ptr(), dgb.device_ptr());
                 self.launch("field_heard_back_dg", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut bp), arg(&mut enc), arg(&mut dyp), arg(&mut dgp)])?;
@@ -422,8 +445,31 @@ impl<'c> Resident<'c> {
         // [definition; the lead, November 30] The heard rows' return (`crate::field::heard`): through the place (`dv`, and the read's covector
         // before the chart's adjoint), the gate's own covector (fetched for the host's material beyond the card's), the encodings', and the
         // bins' for the heard tick's rows.
+        // [the lead, November 30] Under the second face: the gate's covector into the read, its own entries, and the shares' covector,
+        // formed above (`field_heard_second`); nothing returns through an encoding.
+        let second_dpi = match (heard, second) {
+            (Some((_, gate, _, _, _)), Some((dgb, dpi))) => {
+                let (mut gp, mut dgp, mut drp) = (gate, dgb.device_ptr(), dr.device_ptr());
+                self.launch("field_heard_second_dr", Self::cells((sites * dw) as u64), THREADS, &mut [arg(words), arg(&mut gp), arg(&mut dgp), arg(&mut drp)])?;
+                let gc = self.timed(Kind::Alloc, || self.take::<i128>(dw + 1)).map_err(device)?;
+                let (mut dgp, mut rp, mut gcp) = (dgb.device_ptr(), fread.device_ptr(), gc.device_ptr());
+                self.launch("field_heard_back_gate", Self::cells((dw + 1) as u64), THREADS, &mut [arg(words), arg(&mut dgp), arg(&mut rp), arg(&mut gcp)])?;
+                let cov = self.timed(Kind::Copy, || self.card.fetch_range(&gc, 0, dw + 1)).map_err(device)?;
+                let mut held = self.heard_cov.borrow_mut();
+                match held.as_mut() {
+                    Some(sum) => {
+                        for (s, v) in sum.iter_mut().zip(cov) {
+                            *s += v;
+                        }
+                    }
+                    None => *held = Some(cov),
+                }
+                Some(dpi)
+            }
+            _ => None,
+        };
         let heard_dpi = match (heard, heard_dg.as_ref()) {
-            (Some((bins, gate, gt)), Some(dgb)) => {
+            (Some((bins, gate, gt, _, _)), Some(dgb)) => {
                 let dv = alloc64(sites * dw)?;
                 let (mut gp, mut tp, mut dgp, mut dyp, mut dvp, mut drp) = (gate, gt, dgb.device_ptr(), dyl.device_ptr(), dv.device_ptr(), dr.device_ptr());
                 self.launch("field_heard_back_dv", Self::cells((sites * dw) as u64), THREADS, &mut [arg(words), arg(&mut gp), arg(&mut tp), arg(&mut dgp), arg(&mut dyp), arg(&mut dvp), arg(&mut drp)])?;
@@ -448,7 +494,7 @@ impl<'c> Resident<'c> {
                 self.launch("field_heard_back_dpi", Self::cells((sites * a) as u64), THREADS, &mut [arg(words), arg(&mut enc), arg(&mut dvp), arg(&mut dp)])?;
                 Some(dpi)
             }
-            _ => None,
+            _ => second_dpi,
         };
         self.ratio_adjoint(words, fread.device_ptr(), fscale.device_ptr(), dr.device_ptr(), radial.as_ref().map_or(0, |b| b.device_ptr()), dx.device_ptr(), true)?;
         // A tower's packets' reverse buffers, beside the fine field's.
