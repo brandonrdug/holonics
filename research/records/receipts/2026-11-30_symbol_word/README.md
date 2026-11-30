@@ -60,6 +60,21 @@ panel's rows are generated, and her writes are not kept here.
 | `bank/forced_writes.txt` | the host's writer on the same rows with the answer left to her (240 rows, four kinds) at DF400 as trained, DF400 with the readout at zero at the read, and DC0 400: items at the reference, the letter's capital in its place, unwritten items; counts only |
 | `bank/align_rows.py`, `bank/align_rows_DF400.txt` | an account read and dropped: the pairing of a symbol's moment row with its `enc` row fitted on the 39 symbols a copy was shown on, against each held letter's copy on her own face |
 
+## The heard row (the run-time thread, 10:05 to 10:27 UTC)
+
+Host rulers at the control's state of 400 sections (DKz400: free rows, the bank's readout at zero and held; the lead's
+`DK0/STATE.400`), her own face with the earlier items at the reference, one thread a process in a cloud container, no card time.
+
+| File | What it holds |
+|---|---|
+| `GUESS_heard_row.txt` | GUESS_HR1, fixed 10:27 UTC: what turns a held letter into its capital, the term that carries a heard site's own row to the lift by the lock's share, its build and the arm's seven items |
+| `heard/copy_what.py`, `heard/copy_what_table.py`, `heard/what_DKz400.txt` | every lowercase letter, capital, digit, opening bracket and the line's end asked at each item's place of 20 held copies and 8 shown (8,250 rows, four processes of about 265 s) |
+| `heard/run_rot17.sh`, `heard/rot17_DKz400.txt`, `reach/plant_store.py` (the set `free17`) | one store's rows rotated within the 17 lowercase letters outside the moves' own words: the capital moves with the letter's rows (336 rows, about 25 s a read) |
+| `heard/copy_what_rows.py`, `heard/rows_DKz400.txt` | her rows at that state: a letter's pairing with its capital, the share of a held row inside the shown symbols' span, and one account read and dropped |
+| `heard/copy_what_plant.py`, `heard/plant_DKz400.txt` | the term planted on her face by hand (the source taken as heard whole), by its size in bits, and a second account read and dropped |
+| `heard/goon_table.py`, `heard/goon_three_states.txt` | her face at the place after an item and after the last one at DKz400, DF400 and DC0 400, and the reference item's probability by position at DKz400 |
+| `heard/run_what.sh` | the read-reach call the tables above were read with |
+
 The host's writer took about 100 seconds a state for 168 rows of 16 places on four threads, with `athena` built from main at
 `c135db7c5` against a stand-in for the driver library; the five-table state was read through `strip_word.py`, held to the
 three-table state's own codes and to the card's panel on the 16 rows of the two held kinds.

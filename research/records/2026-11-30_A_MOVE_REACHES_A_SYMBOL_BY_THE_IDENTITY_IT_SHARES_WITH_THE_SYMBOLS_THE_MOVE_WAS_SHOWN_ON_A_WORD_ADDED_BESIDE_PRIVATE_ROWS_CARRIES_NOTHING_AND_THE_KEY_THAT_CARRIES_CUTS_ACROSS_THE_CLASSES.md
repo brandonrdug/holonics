@@ -6,7 +6,7 @@ learner on the host, and the engine's code. No card time was spent. Refs #404, #
 three panels of 168 rows at each of three states); §3 a law with its weights, its linear core `formal-checked`
 (`HolonicsResearch/HNN/MoveSpan`, items 5 to 7); §4 a planted learner, a ruler and no part of the machine; §5 derived from the
 engine's code and §1 to §4, run on nothing; §6 a guess fixed before its read; §9 `measured` on the lead's arms, read as text, with
-the score of §5 against them (one derivation held, one missed) and a second guess fixed before its read; §10 `measured`: both guesses' scores on the lead's panels, and host rulers on four saved states (which row carries a symbol, which path carries the row), with a third guess fixed before its build; §11 `measured` on three saved states by the host's writer (one panel of 168 rows a state, her face with and without the unit bank's reading), its two algebraic statements `formal-checked` (`MoveSpan`, item 9), with a fourth guess fixed before its arm and scored on the lead's arm of 09:05 UTC (five of its six items held). §12 `measured`: that guess's last two items on the lead's build of 09:13 UTC (both missed, the term named), the host's writer and its read of her own face at two saved states (what the bank holds on free rows; what a reversal writes in a capital's place, 528 and 1,866 rows), two statements `formal-checked` (`MoveSpan`, items 10 and 11), and a fifth guess fixed before its two arms. **§11 changes how §9 and §10 are read: every panel of a word arm read her face joined with the unit bank's, whose readout holds one free row a symbol.**
+the score of §5 against them (one derivation held, one missed) and a second guess fixed before its read; §10 `measured`: both guesses' scores on the lead's panels, and host rulers on four saved states (which row carries a symbol, which path carries the row), with a third guess fixed before its build; §11 `measured` on three saved states by the host's writer (one panel of 168 rows a state, her face with and without the unit bank's reading), its two algebraic statements `formal-checked` (`MoveSpan`, item 9), with a fourth guess fixed before its arm and scored on the lead's arm of 09:05 UTC (five of its six items held). §12 `measured`: that guess's last two items on the lead's build of 09:13 UTC (both missed, the term named), the host's writer and its read of her own face at two saved states (what the bank holds on free rows; what a reversal writes in a capital's place, 528 and 1,866 rows), two statements `formal-checked` (`MoveSpan`, items 10 and 11), and a fifth guess fixed before its two arms. §13 `measured`: that guess scored on the lead's two arms (three of its six items missed, the terms named, two readings of §12 withdrawn), host rulers on the control's saved state (what stands in a held letter's place, 8,250 rows; which row the capital moves with, 336 rows a read; a term planted on her face by hand), three statements `formal-checked` (`MoveSpan`, item 12), and a sixth guess fixed before its build. **§11 changes how §9 and §10 are read: every panel of a word arm read her face joined with the unit bank's, whose readout holds one free row a symbol.**
 Receipts: [the rulers, their outputs, the planted learner and the guess](receipts/2026-11-30_symbol_word/).
 
 Computational object: the helical pair interaction. Touches faces and placement (the row a symbol enters as, the face that reads a
@@ -702,3 +702,189 @@ copy on her own face (0.33 to 0.91, 4 to 19 items a letter) follows that cosine 
 are not carried by that pairing. The planted control (a held row replaced by its fitted image) reads 1.000. What carries them
 at 0.70 on free rows is not derived; the digits' copy stands on the `enc` row (§10.3), and a transport fixed over the
 passage's symbols is the likeliest (0.5).
+
+## 13. The control scored, what turns a held letter into its capital, and the heard row (added 10:31 UTC)
+
+### 13.1 The fifth guess, scored
+
+The lead ran both arms on the card (`bank_out_controls.txt`, 09:40 to 09:57 UTC): the dwell on the cross world alone, 400
+sections, the bank's readout at zero and held. Over the three panels, the held copy's 108 items by what stands in the
+letter's place, and the shown moves:
+
+| founding | the letter | its capital | another symbol | unwritten | shown copies (372) | reversal of digits (108) | of held capitals (105) |
+|---|---|---|---|---|---|---|---|
+| K: free rows (DKz400) | 20 | 38 | 29 | 21 | 360 | 108 | 13 |
+| DC0: five tables on the key located from her rows, rings 3, 5, 7 | 47 | 1 | 57 | 3 | 325 | 52 | 6 |
+| M0: five tables on the class-order key, rings 5, 7, 8, 9 | 18 | 1 | 84 | 5 | 333 | 77 | 4 |
+
+GUESS_K1: (a) the letter on free rows, 36 to 52: missed (20). (b) its capital, 20 or fewer: missed (38). (c) and (d) held (360;
+13). (e) M0's reversal of held capitals, 15 or fewer: held (4). (f) M0's copy, 55 or more, a coin: missed (18). By the guess's
+own rule the located word carries 27 copies that free rows do not, and it keeps the letter's case where free rows write the
+capital. Free rows keep every shown move, and both words lose some.
+
+The terms of the misses (`GUESS_bank_out_control.txt`, the score):
+
+1. **A store zeroed at the read is not the state trained without it.** (a) and (b) were guessed from DF400 with the bank's
+   readout set to zero at the read. That state trained with the bank beside it, the bank took part of the shown fit, and her
+   own tables there hold a held letter at 0.695 an item. Trained with the bank out, her tables take the whole shown fit and the
+   same rows read 0.356 (§13.2). Two readings of §12 came from the same read and are withdrawn: §12.2's line that 5 of the 14
+   capitals were her own (38 of 108 with the bank out), and §12.5's that the word's lead was fewer line ends and no capital
+   and not the letter's carry. The located word's 47 against 20 is the letter's case, carried.
+2. **"The shown set differs on every ring" was taken for "the move is the identity on the word".** Under the class-order key
+   every ring row stood under the copy and the letter was still written in 18 of 108, another symbol in 84. A transport
+   fitted on the shown symbols names a held symbol by the shown ones that share its rows (read from the count; her face at
+   that state was not read).
+
+### 13.2 What stands in a held letter's place at the control's state
+
+The lead's `DK0/STATE.400` on the host (`read-reach`, the law: her own face, the earlier items at the reference). Every
+lowercase letter, capital, digit, opening bracket and the line's end asked at each item's place of 20 held copies and 8 shown
+ones (`heard/copy_what.py`, `heard/what_DKz400.txt`; 8,250 rows, four processes of about 265 s). Mean probability:
+
+| at a held letter's place | item 1 | 2 | 3 | 4 | 5 and later | all 88 |
+|---|---|---|---|---|---|---|
+| the letter | 0.580 | 0.629 | 0.320 | 0.168 | 0.142 | 0.397 |
+| its capital | 0.264 | 0.144 | 0.388 | 0.351 | 0.324 | 0.288 |
+| another capital | 0.095 | 0.121 | 0.242 | 0.433 | 0.523 | 0.256 |
+| another lowercase letter | 0.060 | 0.105 | 0.044 | 0.047 | 0.009 | 0.056 |
+| a digit, a bracket, the line's end | 0.000 | 0.001 | 0.005 | 0.000 | 0.001 | 0.002 |
+
+A shown capital stands at 0.995 in its place. Another item of the same source, in either case, takes 0.065: the place
+hears its own source. The letter and its capital together hold 0.84 at the first item and 0.47 at the fifth, and what
+replaces them along the line is a capital that stands nowhere in the source.
+
+On the 360 rows of §12.5 the same state holds the held letter at 0.536, 0.452, 0.261, 0.268 and 0.149 by item, 0.356 over all
+(DF400, trained with the bank: 0.695), a shown capital at 0.997 and the shown reversal of digits at 0.997
+(`heard/goon_three_states.txt`). The place after an item (`heard/goon_table.py`):
+
+| state | the space after a held item, by item | after a shown capital | the line's end after the last held item | after a shown capital's |
+|---|---|---|---|---|
+| K (DKz400) | 0.985, 0.874, 0.905, 0.850, 0.864 | 0.99 or more | 0.304 | 0.965 |
+| DF400, trained with the bank | 0.760, 0.269, 0.350, 0.334, 0.414 | 0.997 to 0.523 | 0.722 | 0.853 |
+| DC0 400, the located word | 0.975, 0.989, 0.939, 0.952, 0.971 | 0.96 or more | 0.527 | 0.741 |
+
+With the bank out her own tables go on after a held letter at 0.87 a place; with the bank beside them they had left the
+going on to it. Her unwritten items at K (21 of 108) are that 0.87 compounded over a line.
+
+### 13.3 The capital moves with the letter's rows
+
+The rotation read of §10.3 on held letters. The moves' own words are spelled in lowercase (§10.5, item 2), so the rows are
+moved one step within the 17 letters that stand in none of them (a b d f g h i j k m n q t u w x z; `reach/plant_store.py`,
+the set `free17`), and 14 held copies of those letters ask at each item's place for the source's letter, the next of the 17
+and the one before, each with its capital (`heard/run_rot17.sh`, `heard/rot17_DKz400.txt`; 336 rows, about 25 s a read):
+
+| rotated | the letter | its capital | the next letter | the next letter's capital | the letter before | its capital |
+|---|---|---|---|---|---|---|
+| nothing | 0.261 | 0.476 | 0.040 | 0.019 | 0.000 | 0.010 |
+| `enc` | 0.132 | 0.093 | 0.033 | 0.208 | 0.067 | 0.008 |
+| `moment_before` | 0.081 | 0.273 | 0.047 | 0.110 | 0.006 | 0.009 |
+| `before` | 0.384 | 0.385 | 0.052 | 0.006 | 0.001 | 0.010 |
+
+- **The capital is what the copy's shown fit makes of the letter's own rows.** Give the source's site the next letter's `enc`
+  row and she writes the next letter's capital (0.019 to 0.208) and no longer the source's (0.476 to 0.093); the moment row
+  moves 0.110 of it the same way. The capital is carried from the source, by the letter's rows, through the pairing the 39
+  shown symbols trained.
+- **The letter itself needs both of its rows to agree and follows neither alone**: either rotation halves it or more, and no
+  neighbour takes its place (0.07 or under). It is not written by the shown pairing; it is what the path her prose left still
+  names, and it falls as the shown fit is deposited on her own tables (0.695 with the bank taking part of the fit, 0.356
+  without; on the card 25 items at 200 sections and 20 at 400 while either case rose from 50 to 58).
+
+Her rows at that state (`heard/copy_what_rows.py`, `heard/rows_DKz400.txt`): the `enc` rows of a letter and its capital stand at
+a cosine of 0.568 (0.44 to 0.69), a letter and another capital at 0.320, two capitals at 0.590; the moment rows at 0.704 and
+0.131. A held letter's `enc` row lies 0.461 inside the span of the 39 shown symbols' rows, and its shadow there pairs with its
+capital's row at 0.570 of the letter's power and with its own at 0.461.
+
+Two accounts were read and dropped. The other capitals she writes (G in a fifth of that mass, then J, Q, Z, B, N) do not follow
+the held letters' common row carried through the shown pairing, on the moment row or on `enc` (correlations −0.29 and −0.33).
+And place by place her log of capital over letter does not follow the size of the `enc` shadow's pairing difference
+(correlation 0.01 over 88 places, −0.18 over 25 letters): that the shadow leans to the capital holds for every letter (0.100
+of its power on the mean), and its size on one row predicts nothing of one letter's case
+(`heard/copy_what_plant.py`, `heard/plant_DKz400.txt`).
+
+### 13.4 The law: off the operands it was shown, a transport is its founding
+
+A deposit is a sum of covectors paired with the operands that reached its locus, `x ↦ Σ_k φ_k(x) c_k`. A row that every shown
+operand pairs to zero with therefore arrives as the founding sends it: as nothing where the transport was founded at zero, as
+itself where it was founded at the identity (`MoveSpan.deposit_off_span_is_founding`, `founded_at_zero_brings_nothing`,
+`founded_at_identity_brings_itself`; item 12). Inside the shown operands' span a row arrives as the shown fit sends it (items 5
+to 7).
+
+A copy's content path runs from the heard site's rows through the value, the return and the readout to the face tied on `enc`,
+and every one of those transports was founded at zero or drawn and deposited on the rows of the 39 symbols the copy was shown
+on. So no deposit from shown symbols makes a held row arrive as itself. What the fit makes of the part of a held letter inside
+their span is its capital (§13.3), and the part outside it arrives by whatever her prose left. The word answered this by
+putting every symbol inside the shown span, and paid for it at the shown moves, since it also puts the shown symbols inside
+each other's (§13.1: 325 and 333 of 372 against 360; the reversal of digits 52 and 77 of 108 against 108).
+
+The other answer is a path that is the identity on every row by its form, with nothing to learn a symbol by: **the heard
+site's own `enc` row joins the answering place's lift by the lock's share and is read by the tied face that reads every
+write.** What is left to the machine is where (the lock, the field's own keys and probes) and whether (a share a head, read
+from the answering place's state and deposited).
+
+### 13.5 The term planted on her face
+
+A ruler (`heard/copy_what_plant.py`): at each item's place of §13.2 the face is moved by hand,
+`z(a) += g ⟨enc(a), enc(source)⟩ / (an enc row's mean power)`, the source's place taken as heard whole, which no read here
+shows. `g` is in bits on the heard symbol's own row:
+
+| g, bits | the letter | its capital | another capital | the letter by item 1, 2, 3, 4, 5 and later | a shown capital |
+|---|---|---|---|---|---|
+| 0 | 0.397 | 0.288 | 0.256 | 0.58, 0.63, 0.32, 0.17, 0.14 | 0.995 |
+| 8 | 0.645 | 0.185 | 0.134 | 0.80, 0.81, 0.69, 0.38, 0.38 | 1.000 |
+| 12 | 0.758 | 0.122 | 0.094 | 0.88, 0.86, 0.83, 0.56, 0.53 | 1.000 |
+| 16 | 0.841 | 0.076 | 0.067 | 0.95, 0.89, 0.91, 0.71, 0.66 | 1.000 |
+| 24 | 0.927 | 0.030 | 0.033 | 1.00, 0.91, 0.95, 0.89, 0.86 | 1.000 |
+
+The face reads `enc` at `2^(−16)` (`face.rs`, `tied`: `release(Σ enc · y, 16)` on `2^(−16)` bits), where an `enc` row's power is
+24.1. So a heard row added to the lift as itself is 24 bits on its own row and 13.7 on its capital's: the last line of the
+table is the term at a share of one, with no number chosen.
+
+### 13.6 The build, and the guess fixed for it
+
+GUESS_HR1 ([`GUESS_heard_row.txt`](receipts/2026-11-30_symbol_word/GUESS_heard_row.txt), pushed at `3f79bb527` at 10:28 UTC, before
+any build or run of the term). At an open place `t`, for each head `h` of the last tick's contact, with the lock's shares
+`w_h(t,j)` over the definite sites `j`:
+
+- `e_h(t) = Σ_j w_h(t,j) enc(u_j)`, the heard symbols' rows (an open site adds nothing);
+- `g_h(t) = ⟨a_h, r̂(x_t)⟩ + b_h`, a share, `a_h` a row of `D` on the material's grain and `b_h`, both founded at zero;
+- `lift_t = R r̂(x_t) + b_R + Σ_h g_h(t) e_h(t)`, then the tied face as it stands.
+
+The covector returns to `a_h`, `b_h` and `x_t` through `⟨dy_t, e_h(t)⟩`, to the lock's shares as `g_h(t) ⟨dy_t, enc(u_j)⟩` beside
+the value's, and to `enc(u_j)`. Founded at zero, every bit of the state is the control's until the first deposit. The share
+reads the place and is not one number a head for two reasons: a close hears the same site and writes its pair, so a head's
+share has to fall under a close's word; and the deposit steps every entry about `2^(−rate)` a section whatever its covector
+(`deposit_over`), so one number a head would move the heard row's logit `24 · 2^(−rate)` bits a section where a row of `D`
+entries moves it up to a bit (counted from the grains at a rate of 12 bits, not read on a run).
+
+The recorded failure this resembles is the copy stage of September 27 to 30 (atlas `context.span-located`,
+`receiver.population-admitted-receivers`), retired as catered machinery: its address was an authored longest match into the
+request. Here the address is the contact's lock, the share is deposited, and the term holds no table and no row of its own (as
+the second read of `tower.field-mark` stands in the text's own rows). It holds no state, so it is neither a store nor a cache:
+reading it is a flux through the lock. Other disciplines' names for it: a pointer network's copy, CopyNet, the
+pointer-generator's switch. Nothing in it branches on a kind of input. With the term, the cross world's held set reads the
+lock and the share on symbols a move was never shown, and no longer a pairing learned a symbol.
+
+The premise at the consumer is the lead's to read before the build: at K's state, each head's share on the source's site at a
+held letter's answer place, tick by tick. §13.2 says the path that writes holds the source and not at which tick.
+
+The arm (K's founding with the term, the same dwell and panels, K its control), the seven items:
+
+| | item | weight |
+|---|---|---|
+| (a) | shown copies 355 or more of 372 and the reversal of digits 104 or more of 108 | 0.75 |
+| (b) | the held letter itself in 50 or more of 108 items; in 65 or more | 0.55; 0.35 |
+| (c) | its capital in 15 or fewer | 0.6 |
+| (d) | unwritten 10 to 25 (the term does not act at the place after an item) | 0.6 |
+| (e) | the share that reaches the face at a shown copy's answers 0.3 or more by section 100, printed at 100, 200 and 400 | 0.55 |
+| (f) | the reversal of held capitals in 30 or more of 105 | a coin, 0.4 |
+| (g) | a section's time 5% or less over the control's | 0.6 |
+
+(b) stands on §13.5 at 8 to 12 bits (0.65 to 0.76 an item) times the 0.8 of items her face goes on to write. The guess's rule
+names the term of each miss before the run: the lock at the answering tick, the share's pace against the free path, or a
+share that opens where the heard symbol is not the answer.
+
+### 13.7 Not checked
+
+Why another capital rises along the line while the letter's own capital holds; why the line's end after the last held item
+stands at 0.30; any head's share on the source's site (the lead's read); the term on the passage's text, where a heard symbol
+is the next one only at a repeat; her face at M0's state; her text at any of these states.
