@@ -6,7 +6,7 @@ learner on the host, and the engine's code. No card time was spent. Refs #404, #
 three panels of 168 rows at each of three states); §3 a law with its weights, its linear core `formal-checked`
 (`HolonicsResearch/HNN/MoveSpan`, items 5 to 7); §4 a planted learner, a ruler and no part of the machine; §5 derived from the
 engine's code and §1 to §4, run on nothing; §6 a guess fixed before its read; §9 `measured` on the lead's arms, read as text, with
-the score of §5 against them (one derivation held, one missed) and a second guess fixed before its read; §10 `measured`: both guesses' scores on the lead's panels, and host rulers on four saved states (which row carries a symbol, which path carries the row), with a third guess fixed before its build; §11 `measured` on three saved states by the host's writer (one panel of 168 rows a state, her face with and without the unit bank's reading), its two algebraic statements `formal-checked` (`MoveSpan`, item 9), with a fourth guess fixed before its arm. **§11 changes how §9 and §10 are read: every panel of a word arm read her face joined with the unit bank's, whose readout holds one free row a symbol.**
+the score of §5 against them (one derivation held, one missed) and a second guess fixed before its read; §10 `measured`: both guesses' scores on the lead's panels, and host rulers on four saved states (which row carries a symbol, which path carries the row), with a third guess fixed before its build; §11 `measured` on three saved states by the host's writer (one panel of 168 rows a state, her face with and without the unit bank's reading), its two algebraic statements `formal-checked` (`MoveSpan`, item 9), with a fourth guess fixed before its arm and scored on the lead's arm of 09:05 UTC (five of its six items held). **§11 changes how §9 and §10 are read: every panel of a word arm read her face joined with the unit bank's, whose readout holds one free row a symbol.**
 Receipts: [the rulers, their outputs, the planted learner and the guess](receipts/2026-11-30_symbol_word/).
 
 Computational object: the helical pair interaction. Touches faces and placement (the row a symbol enters as, the face that reads a
@@ -476,10 +476,33 @@ control DC as run. (a) copy on held lowercase 36 or more of 108 at the reference
 reference (0.6). For the build, arm DC6: (f) copy on held lowercase 36 or more of 108 and shown copies 110 or more of 126
 (0.6 each); (g) setting the tied readout to zero on DC6's state moves the held count by 10 or fewer of 108 (0.6).
 
-The lead began DC0 at 09:05 UTC.
+**Scored at 09:16 UTC.** The lead ran DC0 on the card from 09:05 to 09:13 UTC (the readout at zero and held, 400 sections; its
+receipt `dwell_DC0_p222.txt`). Over the three panels, items at the reference (`bank/card_panels_DC0_400.txt`,
+`bank/near_key_DC0_400_three.txt`):
 
-Not checked: how fast tied tables alone take a shown move (no state of a word arm has trained without the bank; item (c)
-stands at 0.6 for that reason); the panels with one and three records before, by the host's writer; DM400 with `R` at zero
+| | DC0, the bank's reading out | DC, as trained | guessed | |
+|---|---|---|---|---|
+| (a) copy on lowercase, written by no move | 47 of 108 | 4 | 36 or more (0.65); 54 or more (0.35) | held; 54 not reached |
+| (b) its other items that are lowercase letters | 23 of 61 | | 6 in 10 or more (0.7) | missed |
+| (c) copy on capitals, on digits | 104, 108 of 126 | 122, 114 | 84 or more each (0.6) | held |
+| (d) reverse on held capitals | 6 of 105, 80 of the other 99 capitals | 8 | 15 or fewer (0.7), 6 in 10 capitals (0.7) | held |
+| (e) rings a held copy write shares with its reference | 2.07 of 3 | 1.54 | 2.0 or more (0.6) | held |
+
+So a copy shown on digits, capitals and brackets writes a lowercase letter itself in 47 of 108 items where the symbols stand
+on a word in every table that writes them and nothing free stands beside it; with free rows everywhere the count was 31 (DF,
+§10.5), and with the bank's free rows beside the word 4. The shown copies stand at 104 and 108 of 126 on the tied tables alone,
+against 122 and 114 with the bank's rows beside them.
+
+The miss (b) names its term. With `R` set to zero at the read alone, on the state that had trained with the bank, 20 of the 24
+other items were lowercase letters. In the arm that trains without the bank they are 23 of 61 (capitals 17, digits 13): what
+the world's writes say of a residue (ring 5 tells the lowercase letters from the symbols copy writes) went into her own tied
+tables where DC had put it in the bank's free rows. That is the contrast item 3 of §11.4 allows a tied store, and the likeliest
+reason the count stands at 47 and no higher (0.6; not read apart from the tables' own pace).
+
+The reversal on the held capitals is not carried (6 of 105). It is shown on 13 symbols, and her own face holds it for the
+shown digits at 52 of 108.
+
+Not checked: the build's arm (items (f) and (g)); DC0 past 400 sections; the panels with one and three records before, by the host's writer; DM400 with `R` at zero
 (not staged); which of the bank's blocks beside `R` the cross world moved (the drive rows are held at a unit's word's
 residues, one row a residue, and are as free); the line beside the passage, where every table is free and DF's read says the
 bank's reading costs a held copy 3 of 36; her text at any of these states.

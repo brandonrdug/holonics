@@ -51,6 +51,7 @@ panel's rows are generated, and her writes are not kept here.
 | `bank/evidence_rows.py`, `bank/evidence_table.py`, `bank/ev_DC400.txt` | her own face at DC400: what a source adds to a symbol by its role to it (itself, a shown symbol two rings away, its other case) |
 | `bank/bias_sets.py`, `bank/bias_sets_DC.txt` | the readout's bias by symbol set at the arm's founding and at 400 sections |
 | `bank/readout_size.txt` | `R`'s entries off zero, root mean square and largest at the three states |
+| `bank/card_panels_DC0_400.txt`, `bank/near_key_DC0_400_three.txt` | the lead's arm DC0 (the bank's readout at zero and held, 400 sections), its three card panels by the same scorers: GUESS_B1's score |
 
 The host's writer took about 100 seconds a state for 168 rows of 16 places on four threads, with `athena` built from main at
 `c135db7c5` against a stand-in for the driver library; the five-table state was read through `strip_word.py`, held to the

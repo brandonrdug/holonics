@@ -37,3 +37,16 @@ ring for the source's symbol.
 Of the two builds asked about: neither. Each ring on a face lane of its own (0.25 that it adds anything): her own face already pairs
 ring by ring. A comparison that leaves out the symbols a move never writes: not built, because it is fitted to this held set and does
 nothing where every symbol is written.
+
+SCORED 09:16 UTC, November 30. The lead ran DC0 on the card from 09:05 to 09:13 UTC (its receipt dwell_DC0_p222.txt: DC's founding with
+the readout at zero and held, 400 sections) and wrote its three panels (cross_DCz400_b0, b1, b3). Counted by bank/score_items.py and
+bank/near_key.py (bank/card_panels_DC0_400.txt, bank/near_key_DC0_400_three.txt):
+ (a) copy on held lowercase at the reference: 47 of 108 (16, 18, 13). HELD at 36; 54 not reached. DC: 4.
+ (b) of the 61 other items, lowercase letters 23 (0.38; capitals 17, digits 13). MISSED. With R set to zero at the read alone on DC's
+     own state the share was 20 of 24. The term: the arm that trains without the bank puts what the world's writes say of a residue
+     into her own tied tables (ring 5 tells the lowercase letters from the symbols copy writes), where DC had put it in the bank's
+     free rows. It stands inside what item 3 of the law allows a tied store, and the letter is still written 47 times.
+ (c) copy on capitals 104 of 126, on digits 108 of 126. HELD (84 each).
+ (d) reverse on held capitals 6 of 105 at the reference, 80 of the 99 others capitals. HELD, both parts.
+ (e) a held copy write shares 2.07 of 3 rings with its reference (chance 0.58; by rings shared 0:9 1:22 2:26 3:47). HELD.
+Items (f) and (g) wait on the build's arm.
