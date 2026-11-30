@@ -33,3 +33,28 @@ the third set it carries at a quarter of what it carries on the second (19 again
 is not, and shown the capitals that turns into the item. On the lowercase letters the arm moves 15 items from "another symbol" and
 "unwritten" to the item and to the copy's place, and leaves "another lowercase letter" near where it stood (28 against 33). The address
 reads are the run-time thread's (their planted lines on DS/STATE.400 and DT/STATE.400).
+
+p240 (14:15 to 14:31 UTC, e5te, under the card's lock): DS and DT continued from their STATE.400 for 400 sections each (median 1,116 and
+1,113 ms), the panels at 600 and 800.
+
+                                   DS 400   DS 600   DS 800        DT 400   DT 600   DT 800
+  reverse-capitals                 81       93       92 (w16)      7        9        7
+  reverse-lowercase (held)         19       32       26            4        7        10
+  reverse-digits                   101      107      106           85       99       103
+  copy-lowercase (held)            48       50       34            48       57       43
+  copy-capitals                    121      122      122           125      122      124
+
+What a missed item writes at 800 (of 105 or 108):
+  DS reverse-lowercase: the item 26, its capital 4, the copy's place 1, another lowercase letter 16, a capital 21, another symbol 20,
+     unwritten 17.
+  DS copy-lowercase: the item 34, its capital 5, another lowercase letter 20, a capital 31, another symbol 16, unwritten 2.
+  DT reverse-lowercase: the item 10, the copy's place 3, another lowercase letter 18, a capital 5, another symbol 60, unwritten 9.
+  DT copy-lowercase: the item 43, another lowercase letter 19, a capital 18, another symbol 27, unwritten 1.
+
+SCORE of GUESS_S2 (GUESS_pair_shown_800.txt), 2026-11-30 14:33 UTC, by the lead: (a) MISSED (26 at 800; 32 at 600), (b) MISSED (92; 93 at
+600), (c) MISSED (10), (d) HELD (26/92 = 0.28 against 0.23). The held letters' counts swing by 10 to 16 items from save to save in both
+runs (the copy's 48, 50, 34 and 48, 57, 43), so the reversal on the held lowercase letters rests at about a quarter to a third of the
+capitals' from section 600 and does not climb with them. With the capitals' reversal shown, a held letter's missed item is written as a
+capital 21 times in 105 and its copy 31 times in 108 (the control 5 and 18): the set the move was shown on is placed on the letters it
+was not. The run-time thread's address read on STATE.400 (14:31 UTC) puts the reversal's key on the held letters at 0.54 at tick 2
+(0.72 and 0.73 on the shown sets) and her face's placement of the set at 0.45 (the copy's 0.80): the write is the larger term.

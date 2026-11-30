@@ -1,0 +1,33 @@
+GUESS_S3's arm DH and control DSc (GUESS_heard_on_shown.txt), run by the lead on p241 under the card's lock (14:33 to 14:50 UTC, e5te):
+each 400 sections of the dwell from DS8/STATE.400 (DS's section 800; median 1,196 and 1,116 ms a section), the cross panel at 200 and
+400. DH: found-heard 3 0 12, the gate's bias planted at one (plant_gate.py … 65536). Items at the reference, summed over the three
+panels (none, one and three before); whole lines in brackets.
+
+                                   DH 200    DH 400         DSc 200   DSc 400
+  reverse-lowercase (held)         30/105    33/105 (w1)    26/105    22/105
+  copy-lowercase (held)            47/108    52/108 (w3)    35/108    37/108
+  reverse-capitals (shown)         103/105   103/105 (w22)  102/105   101/105 (w20)
+  reverse-digits (shown)           108/108   108/108        107/108   107/108
+  shown copies (digits, capitals,  364/372   371/372        367/372   364/372
+    brackets)
+
+What a held letter's missed item writes at 400 (rev_items.py):
+  DH reverse-lowercase: the item 33, its capital 2, the copy's place 2, another lowercase letter 26, a capital 8, another symbol 28,
+     unwritten 6.   DSc: the item 22, its capital 8, the copy's place 2, another lowercase letter 26, a capital 18, another 26, unwritten 3.
+  DH copy-lowercase: the item 52, its capital 1, another lowercase letter 20, a capital 14, another 11, unwritten 10.
+     DSc: the item 37, its capital 5, another lowercase letter 20, a capital 25, another 18, unwritten 3.
+The gate at DH's states: the bias 65,536 founded, 65,191 at 200 and 65,140 at 400 (the faces' grain); the slopes' root mean square
+197,729 and 247,863 on the material's grain (2^24), their largest 1,295,239.
+
+SCORE of GUESS_S3, 2026-11-30 14:50 UTC, by the lead (read from the clock):
+(a) MISSED. DH's reversal on the held lowercase letters 33 of 105 at 400 (30 at 200); the control's 22 (26).
+(b) HELD. A held letter's missed reversal written as a capital: 8 in DH against 18 in the control (with its own capital, 10 against 26).
+(c) HELD. The copy on the held letters 52 against 37 (47 against 35 at 200).
+(d) HELD. The reversal on the capitals 103 and 101, the shown copies 371 and 364.
+What it reads. The heard rows halve the capitals written in a held letter's place, as the guess's reason said: on a line of one set the
+term writes the set. The item itself gains 11 under the reversal and 15 under the copy, at both saves, which stands at the scale of the
+scatter between saves (10 to 16 items in DS and DT) and is in one direction at both. The run-time thread's read of 14:41 UTC names the
+term the item waits on: under the located word the tied face pairs E(a) with the heard E(u), and the shared ring rows make that pairing
+nearly blind to the symbol (a repeated lowercase letter gets 12.1 bits where the largest other symbol gets 13.3), so the term carries
+the set and little of the item; their join that reads the head's shares by symbol (a second face under one budget) reads the held
+reversal at 0.731 and the held copy at 0.905 by hand at tick 2.
