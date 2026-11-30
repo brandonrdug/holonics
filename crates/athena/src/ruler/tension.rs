@@ -1663,7 +1663,7 @@ pub fn read_reach(args: &[String]) -> Result<()> {
     let heads = learner.field.declaration.heads;
     let mut settings: Vec<(String, Option<Vec<i64>>)> = Vec::new();
     for word in &args[12..] {
-        if word == "law" || word == "lanes" || word == "moves" || word == "hands" || word == "faces" || word == "faces:all" || word == "gates" || word.starts_with("round:") || word.starts_with("state:") || word.starts_with("places:") || word.starts_with("lane:") || word.starts_with("lanept:") || word.starts_with("fade:") || word == "skin:places" || word.starts_with("cut:") || word.starts_with("from:") {
+        if word == "law" || word == "lanes" || word == "moves" || word == "hands" || word == "faces" || word == "faces:all" || word == "gates" || word.starts_with("round:") || word.starts_with("state:") || word.starts_with("places:") || word.starts_with("lane:") || word.starts_with("lanept:") || word.starts_with("fade:") || word == "skin:places" || word.starts_with("cut:") || word.starts_with("from:") || word.starts_with("heard:") {
             settings.push((word.clone(), None));
             continue;
         }
@@ -1728,6 +1728,32 @@ pub fn read_reach(args: &[String]) -> Result<()> {
         let names: String = (0..alphabet).map(|k| format!("{k}\t{}\n", codec.decode(&[k]).iter().map(|b| format!("{b:02x}")).collect::<String>())).collect();
         write_new(&out.join("classes.tsv"), names.as_bytes())?;
         println!("REACH_FACES places={} classes={alphabet} ms={}", index.lines().count(), started.elapsed().as_millis());
+        return Ok(());
+    }
+    // [the run-time thread, November 30, the lead's ask of 10:41 UTC] The word `heard:TICK:HEAD` among the settings: at every open place
+    // whose row at that tick and head met a source, the place's logits and each class's pairing with that row's three paths
+    // ([`holonics_engine::field::Constitution::strand_heard_forms`]), a line a place in `OUT/heard.tsv`: `row`, `place`, the written
+    // class, the face's sharpness (`-` where none), the row's sources (`site:class:share` on `2^(−63)`), then the logits and the three
+    // paths' pairings, each a list of one figure a class. No other setting is read with it.
+    if let Some(at) = settings.iter().position(|(n, _)| n.starts_with("heard:")) {
+        let word = settings.remove(at).0;
+        let w: Vec<&str> = word.split(':').collect();
+        let [_, tick, head] = w[..] else { return Err("a setting that is not heard:TICK:HEAD".into()) };
+        let (tick, head): (usize, usize) = (tick.parse()?, head.parse()?);
+        let forms: Vec<Vec<Option<holonics_engine::field::HeardForms>>> = rows.par_iter().map(|(_, classes)| learner.field.strand_heard_forms(classes, true, tick, head).map_err(|e| e.to_string())).collect::<std::result::Result<_, _>>()?;
+        std::fs::create_dir_all(out)?;
+        let list = |v: &[i128]| v.iter().map(i128::to_string).collect::<Vec<_>>().join(" ");
+        let mut text = String::new();
+        for (r, ((_, classes), fs)) in rows.iter().zip(&forms).enumerate() {
+            for (t, f) in fs.iter().enumerate() {
+                let Some(f) = f else { continue };
+                let sources: String = f.sources.iter().map(|&(j, p)| format!("{j}:{}:{p}", classes[j as usize])).collect::<Vec<_>>().join(" ");
+                let logits: Vec<i128> = f.logits.iter().map(|&z| i128::from(z)).collect();
+                text.push_str(&format!("{r}\t{t}\t{}\t{}\t{sources}\t{}\t{}\t{}\t{}\n", classes[t], f.beta.map_or("-".to_string(), |b| b.to_string()), list(&logits), list(&f.exact), list(&f.value), list(&f.out)));
+            }
+        }
+        write_new(&out.join("heard.tsv"), text.as_bytes())?;
+        println!("REACH_HEARD places={} tick={tick} head={head} ms={}", text.lines().count(), started.elapsed().as_millis());
         return Ok(());
     }
     // [the lead, November 27, the formal thread's G-Z46] The word `gates` among the settings: every known site's gate on every carry circle at

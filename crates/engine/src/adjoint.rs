@@ -450,7 +450,8 @@ impl Constitution {
                         (0..n).map(|l| { let decay = pd(h, l, i, j); dyi[l] as i128 * decayed(decay, vh[j * span + l]) + dyi[n + l] as i128 * decayed(decay, vh[j * span + n + l]) }).sum()
                     })
                     .collect();
-                // [definition; the lead, November 17] The closed face's covector on this row's shares, where the face read the row ([`crate::closed`]).
+                // [definition; the lead, November 17] The closed face's covector on this row's shares, where the face read the row ([`crate::closed`]);
+                // [November 30] and the heard rows', where an open place's lift took this row's sources' encodings ([`crate::field::heard`]).
                 if let Some(extra) = closed_rows.map(|c| &c[h * sites + i]).filter(|e| !e.is_empty()) {
                     for (slot, &v) in dp.iter_mut().zip(extra) {
                         *slot += v;
@@ -785,8 +786,11 @@ impl Constitution {
         let moment_modes: Vec<bool> = (0..m).map(|c| d.carries_moment(c / d.modes) && !d.is_depth(c / d.modes)).collect();
         // Each open place's face against its symbol, through the readout into its last state.
         let mut dx = vec![0i64; sites * dw];
+        // [the run-time thread and the lead, November 30] The heard rows' covector on their row's shares (`[h · sites + i]`, a figure a
+        // source; empty at every other row), for the heard tick's reverse.
+        let mut heard_dp: Vec<Vec<i128>> = if self.heard.is_some() { vec![Vec::new(); d.heads * sites] } else { Vec::new() };
         {
-            let reads: Vec<BlankRead> = (1..n).map(|t| self.face_of(&pass.last[(n + t) * dw..(n + t + 1) * dw], &reaches)).collect::<Result<_>>()?;
+            let reads: Vec<BlankRead> = (1..n).map(|t| self.face_of_heard(&pass.last[(n + t) * dw..(n + t + 1) * dw], &reaches, pass.heard.get(t * dw..(t + 1) * dw))).collect::<Result<_>>()?;
             let mut ys: Vec<Vec<i64>> = Vec::with_capacity(reads.len());
             for (t, read) in (1..n).zip(&reads) {
                 // A place read and not compared ([`UNCOMPARED`]) takes no covector: its face's covector is zero, so every term it adds is
@@ -816,6 +820,15 @@ impl Constitution {
                 }
                 let mut dr = vec![0i64; dw];
                 transposed(&self.theta[l.read..l.read + dw * dw], reaches.read, dw, &dy, MATERIAL_BITS, &mut dr)?;
+                // [the run-time thread and the lead, November 30] The heard rows' returns ([`Constitution::heard_returned`]); the covector on
+                // the row's shares waits for the heard tick's reverse, which adds each source's to its own before the row's mean.
+                if let (Some(hr), Some(v)) = (self.heard.as_ref(), pass.heard.get(t * dw..(t + 1) * dw)) {
+                    let at_row = hr.head * sites + n + t;
+                    let row = &pass.ticks[hr.tick].rows[at_row];
+                    let shares = Self::heard_shares(row, classes)?;
+                    let dpi = self.heard_returned(&dy, v, &read.read, &shares, g, &mut dr)?;
+                    heard_dp[at_row] = row.iter().map(|src| shares.iter().zip(&dpi).find(|((u, _), _)| *u == classes[src.j as usize]).map_or(0, |(_, &d)| d)).collect();
+                }
                 let back = lane_adjoint(&read.read, &read.scale[..lanes], &dr)?;
                 dx[(n + t) * dw..(n + t + 1) * dw].copy_from_slice(&back);
                 ys.push(dy);
@@ -849,7 +862,8 @@ impl Constitution {
             if let Some(out) = lambdas.as_deref_mut() {
                 out.push(dx.clone());
             }
-            self.tick_return(cell, &mut dx, g, &pass.paces[k], &definite, &mut r.dm, &mut r.gtau, &mut r.gsig, None, None, None, None)?;
+            let heard_rows = self.heard.as_ref().filter(|hr| hr.tick == k).map(|_| heard_dp.as_slice());
+            self.tick_return(cell, &mut dx, g, &pass.paces[k], &definite, &mut r.dm, &mut r.gtau, &mut r.gsig, None, None, None, heard_rows)?;
             // The level, where the strand heard it before this tick ([`Constitution::scale_return_before`]).
             if let (Some(s), Some(sp)) = (self.scale.as_deref().filter(|s| s.split == k), pass.tower.as_ref()) {
                 self.scale_return_before(s, sp, &mut dx, g)?;
@@ -951,6 +965,48 @@ impl Constitution {
             }
         }
         Ok(())
+    }
+
+    /// [definition; the run-time thread and the lead, November 30] **The heard rows' returns at one open place**, the exact reverse of
+    /// the term [`Constitution::face_of_heard`] adds to the lift, `y_i += release(g v_i, 16)` with `g = release(Σ_i a_i r̂_i, 24) + b` and
+    /// `v_i = release(Σ_u π[u] E(u)_i, 63)`. With `δy` the lift's covector (`dy`, on `2^(−24)`):
+    ///
+    /// - the gate: `δg = release(Σ_i δy_i v_i, 16)`; its slopes take `δg r̂_i` whole (a material family, `2^(−40)`) and its bias `δg` (a
+    ///   face family, `2^(−24)`), added into `g` at the gate's entries ([`Constitution::heard_at`]);
+    /// - the read: `δr̂_i += release(δg a_i, 24)`, added into `dr` beside the readout's own `Rᵀ δy`, before the chart's adjoint;
+    /// - the rows: `δv_i = release(δy_i g, 16)`; each heard symbol's encoding row takes `release(π[u] δv_i, 63)` (as the tied face's
+    ///   return gives the encodings theirs), added into `g`;
+    /// - the shares: `δπ[u] = Σ_i E(u)_i δv_i`, whole, on the grain of a pair's `⟨δỹ, D ṽ⟩` (`2^(−40)`), returned in `shares`' order: each
+    ///   source `j` of the row takes `δπ[u_j]` beside its value's own covector in the heard tick's reverse ([`Constitution::tick_return`]).
+    ///
+    /// `read` is the lift's own read of the place's state, `v` its heard rows as the forward formed them, `shares` its row's shares by
+    /// symbol. Nothing on a field that holds no heard rows.
+    pub(crate) fn heard_returned(&self, dy: &[i64], v: &[i64], read: &[i32], shares: &[(usize, u128)], g: &mut [i128], dr: &mut [i64]) -> Result<Vec<i128>> {
+        let (Some(hr), Some(at)) = (self.heard.as_ref(), self.heard_at()) else { return Ok(vec![0; shares.len()]) };
+        let (dw, l) = (self.declaration.width, &self.layout);
+        if g.len() < at + dw + 1 {
+            return refuse("the heard rows' return into a covector that does not span the field's material");
+        }
+        let gate = i128::from(self.heard_gate(read)?);
+        let dg = release(dy.iter().zip(v).map(|(&a, &b)| i128::from(a) * i128::from(b)).sum::<i128>(), FACE_BITS);
+        for (i, &r) in read.iter().enumerate() {
+            g[at + i] += dg * i128::from(r);
+        }
+        g[at + dw] += dg;
+        for (slot, &a) in dr.iter_mut().zip(&hr.gate[..dw]) {
+            *slot = fit64(i128::from(*slot) + release(dg * i128::from(a), MATERIAL_BITS))?;
+        }
+        let dv: Vec<i128> = dy.iter().map(|&d| release(i128::from(d) * gate, FACE_BITS)).collect();
+        let mut dpi = Vec::with_capacity(shares.len());
+        for &(u, share) in shares {
+            let mut sum = 0i128;
+            for (i, &dvi) in dv.iter().enumerate() {
+                g[l.enc + u * dw + i] += release(share as i128 * dvi, SHARE_BITS);
+                sum += i128::from(self.theta[l.enc + u * dw + i]) * dvi;
+            }
+            dpi.push(sum);
+        }
+        Ok(dpi)
     }
 
     /// One tick's moments and clocks in the strand's return ([`Constitution::strand_returned`]): `r` holds a tick's covectors over the joined
