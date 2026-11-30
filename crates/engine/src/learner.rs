@@ -1323,6 +1323,7 @@ impl Learner {
         }
         let spans = spans_of(regions);
         let code_before = code_of(&faces_old, &spans);
+        let finals = crate::face::region_codes(&faces_old.pairs, &spans);
         if faces_old.pairs.is_empty() && !faces_old.ported {
             return refuse("a section with no unresolved site");
         }
@@ -1363,7 +1364,7 @@ impl Learner {
         mark(13);
         if !moved {
             self.relax(&rates);
-            return Ok(Receipt { sites, code_before, code_after: None, halvings: 0, deposited: false, next, predicted, change: None, transfer, external, predicted_parts, opening });
+            return Ok(Receipt { sites, code_before, code_after: None, halvings: 0, deposited: false, next, predicted, change: None, transfer, external, predicted_parts, opening, finals });
         }
         self.field = candidate;
         self.relax(&rates);
@@ -1373,7 +1374,7 @@ impl Learner {
             self.last = Some(HeldStep { step, halvings: 0 });
         }
         mark(14);
-        Ok(Receipt { sites, code_before, code_after: None, halvings: 0, deposited: true, next, predicted, change: None, transfer, external, predicted_parts, opening })
+        Ok(Receipt { sites, code_before, code_after: None, halvings: 0, deposited: true, next, predicted, change: None, transfer, external, predicted_parts, opening, finals })
     }
 
     /// [definition; the lead, November 17] **The leak's relaxation** ([`Learner::leak`]): every material entry whose rate is under
