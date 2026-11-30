@@ -1765,6 +1765,10 @@ adds `g s[x]` whatever her face gives. The law built is the second face.
 
 ### 18.5 The law as the host holds it
 
+(The gate's own form below, a share clamped to `[0, 1)` with a flow rule at its ends, stood for one arm and is replaced in §19:
+the budget's split is a face of two receivers and the gate reads its logit. The join, her logits' covector and the shares' are as
+written here.)
+
 At an open place `t` of a passage read by two streams, with `x` its written symbol, `m` and `T` her face's masses and their
 total, `p` her face at the comparison's grain, `π[u]` the heard head's row summed by symbol at the block's tick, `s[u]` those
 shares at the comparison's grain and `σ` their sum:
@@ -1849,3 +1853,111 @@ shown kinds kept" (the block at tick 2, head 0). Not read here: the join's cost 
 held passage (the DS line's states never met the passage, §17's caution); what the gate's own deposit does to her lift over
 sections (the by-hand fits hold her state still); the join beside a live unit bank or a level's face (refused in this half).
 Receipts: `receipts/2026-11-30_symbol_word/heard/second_face_read.py` and `second_face_read.txt`.
+
+## 19. The budget's split is a face of two receivers: the gate reads a logit (added 16:33 UTC)
+
+### 19.1 What ran
+
+The lead built the card's half of §18.5 the same hour (four kernels: the join after her face, the three covectors, the gate's
+covector into the read, and the refusal of a level's join at a joined place) and its parity against the host was equal on three
+dwell sections at the second tick with the gate at one half. Two things came with it.
+
+- The DS line's unit bank, held out of the deposit since DC0, had drifted: at section 1,200 its readout held 65,788 of 65,792
+  entries off zero, the largest 8,192 on `2^(−24)`. Its join therefore reached the joined places, which both realizations refuse,
+  so the lead removed the bank from the state (`drop-bank`) and the arms start from that state. Her face changes by the readout's
+  product, and the cross panel differs in every row from the state with the bank; the moves read about the same (the lead's read).
+- The arm founded at one half was refused at section 40 of 400: a pair's covector passed the contact return's carrier, the check
+  the host keeps on the same width (`Declaration::contact_return_bits`).
+
+### 19.2 The term that had no bound
+
+The law of §18.5 held the gate itself as the operand, a share clamped to `[0, 1 − 2^(−16)]`. Its covector on the joined code is
+the reciprocal of a share:
+
+    ∂(−ln q)/∂g = (σ p(x) − s[x]) / q,      q = (1 − g σ) p(x) + g s[x]
+
+- Where the head misses under an open gate (`s[x] = 0`) it is `σ / (1 − g σ)`: `2^16` with the gate at its top and the row all on
+  symbols, whatever her face gives the symbol.
+- Where she misses under a shut gate and the head holds the symbol it is `−s[x] / p(x)`: as large as her miss is deep, at a
+  founding of zero too.
+
+A deposit whose step reads a moment over the root of its second moment moves the gate's own entries at the same pace whatever
+this size is. The size is felt where the covector is multiplied into another operand's return: the gate reads the place's own
+state, so `δg · a_i` enters the place's read, and from there the state's covector, every head's rows at every tick and the
+contact return's carrier.
+
+The row's shares are not the term. Their covector `δπ[u] = g (p(x) − [u = x]) / q` is also a reciprocal of a share, but it enters
+the row's own comparison, which subtracts the row's mean: where the written symbol is not heard every source takes the same
+value, which leaves with the mean but for the crowd's part, and what remains is within the source's share; where it is heard,
+its sources take `1 − s[x]` together at most. On 400,000 drawn rows, with and without a crowd, the gate drawn over its whole
+range up to the top and her share from `10^(−7)` to one, the largest pair covector after the mean was 1.0 nat.
+
+What I had not asked when I wrote §18.5: the size of the gate's covector at its two ends. The grain kept under one bounded the
+code (sixteen bits over hers) and not its covector, and the test read the ends only for the flow rule's sign. Which row the card
+refused at was not read; the lead's first reading named the shares, and the two readings part on whether the refusing row is the
+heard head's at the block's tick. My weight on the gate's term: 0.75.
+
+### 19.3 The law
+
+The budget's split is itself a face of two receivers, hers at a logit of zero and the heard one at the logit the block's gate
+reads from the place, under the field's own exponential:
+
+    ℓ = rel(Σ_i a_i r̂[i], 24) + b                           on 2^(−16) bits
+    g = min(2^ℓ / (1 + 2^ℓ), 1 − 2^(−16))                    the heard face's mass in tempered([0, ℓ], 1) over its total
+    δℓ = g (1 − g) (σ p(x) − s[x]) / q                       bits of code a bit of the logit, held to one
+
+Every other line of §18.5 stands. The covector is now a difference of two shares. Where the row holds all on symbols it is the
+heard face's prior share of the budget less its share of the written symbol's joined mass, `g − g s[x]/q`; at every gate and
+whatever either face gives the symbol, `|g (1 − g)(σ p − s)| ≤ q` (Lean `second_face_logit_bounded`,
+`second_face_logit_prior_less_posterior`; the share's value at a miss, `second_face_share_covector_at_a_miss`). So `δℓ · a_i`
+enters the place's read at the size of a slope, and the flow rule at the ends is gone: the logit is free and the share is held
+only a grain under one.
+
+- A block founded at zero is the equal budget: each face holds one half. There is no shut founding, because at a share of
+  nothing the budget's covector is nothing; a logit seventeen bits or more under zero reads no share at its grain and leaves her
+  face bit for bit.
+- The tree held this chart already: `hnn.receiver-mixture` carries a two-face mixture's weight as the odds `β` with
+  `λ = β/(1 + β)`. The first build did not take it; the search before §18.5 was for the join and not for its weight's chart.
+- The whole numbers: `g = min(div_nearest(B.masses[1] << 16, B.total), 2^16 − 1)`, `B = tempered([0, ℓ], 1)`;
+  `δℓ = clamp(release(g (2^16 − g) v, 32), −2^24, 2^24)`, `v = div_nearest(σ p(x) − (s[x] << 24), q)`. The clamp holds the bound
+  against the last grain of `q`: at a logit of twenty bits the quotient stood 1.029 over one in the test.
+
+Tests (host): a logit of zero gives `g = 2^15`, minus three bits one ninth, plus one bit two thirds, minus twenty bits nothing,
+plus forty bits `2^16 − 1`; each covector against the joined code's central difference at logits of −2, 0 and 3 bits and five
+written symbols; the budget's covector within one at ten logits from −20 to 40 bits with her face on the written symbol and
+twenty bits off it, met from both sides; the whole passage's covector at the equal budget family by family; a block twenty bits
+under zero leaves every face and every entry of the field's own covector, and its own entries take none.
+
+Read on the saved state of §18.6 (16:36 UTC, 26 s a state): a block founded at zero is the by-hand equal budget on every place and
+class of `sets_rows.tsv` (6,600 places of 257 classes, no code off by more than one grain), the table of §18.6 line for line, and
+with its bias twenty bits under zero it is her face (`heard/second_face_read_logit.txt`).
+
+### 19.4 What this changes in §18's reads, and what it does not
+
+§18.2's fits moved a clamped share by plain descent with her state held still. The values they rest at are the same code's
+resting values in either chart: near one half at the shown items, shut at a line's end. In the additive chart a share goes to
+nothing only as its logit falls without bound: four bits under zero the heard face still holds one seventeenth, 0.087 bits at a
+place it misses.
+
+The deposit's own motion, played by hand before the rerun (16:35 UTC; `heard/gate_deposit.py`: the saved state of §18, her face and
+the head's shares held still, a section every answering place of the 400 shown planted lines, each entry stepping by its first
+moment over the root of its second at `2^(−12)`). The place's read holds 224 words of root mean square 1.0, so the slopes carry
+the logit up to about 0.04 bits a section for each unit of that ratio, where the bias moves 0.046 bits in 400 sections: the
+slopes are the gate. That is also why the clamped form met its top within forty sections.
+
+| section | the heard face's share at shown items | at the spaces between | at a line's end | never-shown letter's share, reversal | copy | her share at a shown line's end |
+|---|---|---|---|---|---|---|
+| founding | 0.50 | 0.50 | 0.50 | 0.482 | 0.717 | 0.49 to 0.50 |
+| 10 | 0.45 to 0.47 | 0.35 | 0.30 | 0.463 | 0.699 | 0.67 to 0.70 |
+| 40 | 0.36 to 0.41 | 0.13 | 0.07 to 0.09 | 0.427 | 0.664 | 0.89 to 0.93 |
+| 100 | 0.34 to 0.41 | 0.07 | 0.03 to 0.04 | 0.420 | 0.654 | 0.94 to 0.97 |
+| 200 | 0.36 to 0.45 | 0.04 | 0.01 to 0.02 | 0.435 | 0.659 | 0.96 to 0.99 |
+| 400 | 0.43 to 0.53 | 0.02 | 0.01 | 0.471 | 0.681 | 0.97 to 0.99 |
+
+The line's end is paid back within about forty sections, the items dip while the ends shut (one set of slopes moves both) and
+recover by 400, and the gate carries by place to the never-shown lines (0.42 and 0.49 at their items at 400, 0.01 at their ends).
+Held still in this play and moving in an arm: her own lift, which takes only her part of the joined mass where the head carries
+the symbol, and the address under the shares' covector. GUESS_LK9 is fixed on this table (`GUESS_lock_shown.txt`).
+
+The guess for the arm stands in its words (§18.6): it was fixed on the equal budget, which is now the founding at zero.
+The rerun on the card is the lead's; it is not read here.

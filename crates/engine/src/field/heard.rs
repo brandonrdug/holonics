@@ -19,32 +19,40 @@
 //!
 //! [definition; the run-time thread, November 30, its guess GUESS_lock_shown.txt (LK8) and the lead's ask of 15:16 UTC] **The heard
 //! shares as a second face under one budget** ([`HeardJoin::Shares`]): the same head's row at the same tick, read by symbol and never
-//! through an encoding row, joins her face at the place by a mixture whose weight is the same gate, held inside `[0, 1)`:
+//! through an encoding row, joins her face at the place by a mixture whose weight is a face of two receivers: the block's gate reads
+//! the budget's logit, and the field's own exponential splits the budget between her face and the heard one:
 //!
 //! ```text
 //! π_t[u] = Σ_(j ∈ S_t, u_j = u) p_j                            the row's shares by symbol, on 2^(−63)
 //! s_t[u] = rel(π_t[u], 39),  σ_t = Σ_u s_t[u]                  the same at the covector's grain 2^(−24), and what the head holds on symbols
-//! g_t    = clamp(rel(Σ_i a_i r̂_t[i], 24) + b, 0, 1 − 2^(−16))  on 2^(−16), the block's own gate
+//! ℓ_t    = rel(Σ_i a_i r̂_t[i], 24) + b                         the budget's logit on 2^(−16) bits, the block's own gate
+//! g_t    = min(2^(ℓ_t) / (1 + 2^(ℓ_t)), 1 − 2^(−16))           on 2^(−16): the heard face's mass in `tempered([0, ℓ_t], 1)` over its total
 //! w_t    = max(2^40 − g_t σ_t, 0)                              her face's share of the budget, on 2^(−40)
 //! J_t(a) = rel(w_t m_t(a) + g_t s_t[a] T_t, 40 + ⌈log₂ A⌉)     m_t her face's masses and T_t their total; the joined masses, their sum the total
 //! code   = −log₂ (J_t(x_t) / Σ_a J_t(a))                       what every reader of the place's face reads: the comparison, the writer, a ruler
 //! ```
 //!
-//! At a gate of zero, and at a place whose row holds no symbol, the face is hers as it stands, bit for bit. The joined share is `q =
+//! Where the gate's share reads zero at its grain (a logit seventeen bits or more under zero), and at a place whose row holds no
+//! symbol, the face is hers as it stands, bit for bit. The joined share is `q =
 //! (1 − g σ) p(x) + g s[x]`: the mass the head holds on symbols moves under the gate, and what it holds on far crowds, which names no
 //! symbol, stays hers, so the joined masses sum to her total. Its covector is the joined code's, with `p_t(a)` her face on `2^(−24)`:
 //!
 //! ```text
 //! her logits   δz(a) = rel(ρ_t (p_t(a) − [a = x_t]), 16),  ρ_t = w_t m_t(x_t) / (w_t m_t(x_t) + g_t s_t[x_t] T_t)   her face's share of the joined mass, on 2^(−16)
 //! the share    q_t   = max(rel(w_t p_t(x_t) + g_t s_t[x_t] 2^24, 40), 1)                                              the joined share at the covector's grain
-//! the gate     δg    = (σ_t p_t(x_t) − s_t[x_t]) / (q_t ln 2)                                                         into b, with r̂_t into a, with a into δr̂_t
+//! the logit    δℓ    = g_t (1 − g_t) (σ_t p_t(x_t) − s_t[x_t]) / q_t                                                  into b, with r̂_t into a, with a into δr̂_t
 //! the shares   δπ[u] = g_t (p_t(x_t) − [u = x_t]) / (q_t ln 2)                                                        every source of the row, by its symbol
 //! ```
 //!
-//! The gate's covector passes where the gate is not held at an end against it: held at zero it takes only a covector that would open
-//! it, held at its top only one that would shut it, so a block founded at zero opens by its own deposit where the head holds more of
-//! the written symbol than her face gives it. The gate stops a grain under one: with her face out of the budget a place the head does
-//! not point at has no mass on its symbol and its code has no bound; with one grain kept no place codes more than sixteen bits over
+//! The budget's operand is a logit, so its covector is a difference of two shares: where the row holds all on symbols it is the heard
+//! face's prior share of the budget less its share of the written symbol's joined mass, `g − g s[x] / q`, and at every gate it stands
+//! within one bit a bit (Lean `HNN/MoveSpan`, `second_face_logit_bounded`). The form it replaces held the gate itself as the operand,
+//! clamped to `[0, 1)`: its covector `(σ p(x) − s[x]) / q` runs to `σ / w` where the head misses under an open gate and to `−s[x] /
+//! p(x)` where she misses under a shut one, and through the gate's slopes it entered the place's own read at that size (the lead's arm
+//! of November 30 16:16 UTC was refused at its fortieth section by the contact return's carrier; the record of that day, §19). A
+//! block founded at zero is the equal budget: each face holds one half, and the comparison deposits the logit from there. The gate's
+//! share stops a grain under one: with her face out of the budget a place the head does not point at has no mass on its symbol and its
+//! code has no bound; with one grain kept no place codes more than sixteen bits over
 //! hers. The forward stands in [`crate::field::Constitution::heard_mix`] and [`crate::field::Constitution::heard_joined`], the return
 //! in [`crate::field::Constitution::heard_second`]; a level's join or a unit bank's at a place the shares joined is refused (their
 //! covector is a joined face's against her logits, and under the second face her logits take only her share of it).
