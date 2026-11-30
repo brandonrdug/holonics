@@ -33,3 +33,67 @@ about 0.45 bits a 200 sections at 2^-9. The joined code at the first answer plac
 0.949 against 1.007), the control 0.695 against 0.714 (0.980 against 0.998). G-B7 missed (0.058 past the head, at least 0.1 guessed);
 against the control's joined code the gate rate buys 0.031 bits past the head and costs 0.016 at span 0. Over all 56,550 places AB9's
 joined code 2.6093 bits a place against the control's 2.6491.
+[2026-11-30T00:46:51Z] p185, before it runs: AB9 continued 800 sections at 2^-9 from its STATE.400 (e5sn), saves every 400, read by
+bank_gate_roles.py and joined_at_answer.py at 400 and 800, and the sentence panel at the end. Guesses:
+G-B8 (0.55): circle 2's contrast reaches at least 2.5 bits of chart by 800 more sections (the opening of 0.45 bits a 200 sections slowing).
+G-B9 (0.45): the joined code past the head at the first answer place stands at least 0.1 bits under her own face's at the end.
+G-B10 (0.5): the panel's agree records write at least 9 of 16 whole at the end (7 at the arm's 1,000 at the line's rate).
+[2026-11-30T00:54:00Z] p185 stopped before it took the card (it had trained nothing), and G-B8 to G-B10 are withdrawn with it,
+unread. In its place two arms of 400 sections after gate 3, one change apart: p186, AB9 continued at its own rates on e5sn (the build
+before the asker's weight, whose bits the new build returns at a weight of zero: the module's digest test); p187, AB9 grown by the asker's
+block at zero with its rate at 2^-6 (tools/grow_bank_ask.py, read back byte for byte on e5so) on e5so. The run-time thread's GUESS_W1:
+the answer's first symbol's gain from the bank passes 0.20 bits within 400 sections and stays over the control's (0.55); the subjects'
+cost a place stays over 0.010 under answers-only (0.65). The lead's: G-B11 (0.5): circle 2's contrast in the control reaches at least
+2.0 bits of chart at its 400 sections (1.20 at AB9's 400).
+[2026-11-30T01:40:20Z] Scored on p186 (control, AB9 at its own rates on e5sn) and p187 (AB9 with the asker's weight at 2^-6 on e5so),
+400 sections each from AB9's STATE.400. The panel's agree records: 12 of 16 whole with the weight against 7 (all five records that differ
+go to the weight: runs, swims, jumps, sing, sing where the control wrote waits, waits, waits, swim, wait); the panel 29 of 64 against 24
+(plural 7 against 11, tense 6 against 4, nest 4 against 2). The bank's own gain at the first answer place (her own face's code less the
+joined): 0.183 bits at 200 and 0.107 at 400 with the weight, against 0.085 and 0.035; joined against the control's joined at 400: 0.522
+against 0.580 bits (past the head 0.721 against 0.814, span 0 0.250 against 0.261). Over all 56,550 places the join costs +0.0346 bits a
+place over her own face with the weight against +0.0115. GUESS_W1's first clause missed (the gain reached 0.183, not 0.20, and fell to
+0.107 by 400) and its second held (over the control's at both reads); its third (the subjects' cost over 0.010) held. G-B11 missed (circle
+2's contrast +1.58 in the control at its 400, at least 2.0 guessed; +1.48 with the weight).
+[2026-11-30T01:58:54Z] The plain sentence form, before it runs (p193 and its control p194, after the arithmetic panels p192): the
+premise read at W142b's state (prose only) on the 400 premise rows rewritten as plain sentences: 2.484 bits a place lowercase, 2.414
+capitalized (the record's first byte 8.34 bits lowercase), the subject's places about 2.20 against held prose's 1.87, the answer 3.73.
+p193: AB9w's STATE.400 with the sentence world in the plain frame (set-sentences plain, e5ss: capitalized, every place compared), 400
+sections; p194: AB9w's STATE.400 continued answers-only on e5ss, the same sections. Read at the end: the cut rows (held prose), her code
+on the plain premise rows by role, each arm's own panel, and the bank's gates.
+G-P1 (0.6): the plain arm's cut rows stand within 0.010 nats a place of the control's (comparing the subjects in a prose-like frame
+costs her prose under a third of the first world form's +0.037).
+G-P2 (0.7): on the plain premise rows the plain arm codes the subject's places at least 0.3 bits a place under the control.
+G-P3 (0.5): the plain arm's own panel writes at least 9 of 16 agree records whole.
+[2026-11-30T02:24:24Z] Scored on p193 (the plain frame) and p194 (answers-only), 400 sections each from AB9w's STATE.400 on e5ss.
+G-P1 missed: the cut rows 1.1754 against 1.1559 nats a place, +0.0195 (under 0.010 guessed; half the first world form's +0.037). G-P2
+held: on the plain premise rows the subject's places 0.64, 0.82 and 0.72 bits a place (before the head, the head, after it) against
+2.26, 2.84 and 2.12; the answer 0.68 against 3.43; every place 0.687 against 2.438. G-P3 missed: the plain panel's agree records 2 of 16
+whole (the control's own panel 10 of 16 in the equals frame): in the plain frame nothing marks where the subject ends, and she writes the
+subject on ("names a woman runs.", "behind it sing.") or a verb in the head's number with another stem. The plain form stays off the
+line: it learns the world's subjects in 400 sections at a prose price of +0.020 nats a place, and its frame takes away the mark the
+answer's binding stood on. The arithmetic panel (p192): AB9w 53 of 96 whole against AB9c 49 (sum 7 against 4, close 11 against 8).
+[2026-11-30T02:28:04Z] The world's cost to the arithmetic writes (the coordinator's ask, 02:24 UTC), before it runs: her arithmetic
+misses at AB9c and AB9w's 400 are the carry's one digit (76 for 66, 1559 for 1659, 733 for 633), no sentence word in 96 writes. p195: AB9w's
+STATE.400 with the sentence world off (set-sentences off, e5st), 400 sections, the arithmetic panel at its end and at p194's ABq end (the
+same sections with the world on, answers-only).
+G-A1 (0.55): with the world off, the arithmetic panel writes at least 6 more of 96 whole than ABq's.
+G-A2 (0.5): with the world off, her cut rows stand within 0.005 nats a place of ABq's 1.1559.
+[2026-11-30T02:40:42Z] Scored on p195: the arithmetic panel at 400 sections 57 of 96 whole with the world off against ABq's 52 with it on
+(copy plus reverse 25 against 22 of 32); G-A1 (at least 6) missed by one, inside the panel's scatter. Next, the run-time thread's per-world
+tension (its GUESS_D1, fixed 02:35 UTC: the arm's mean terrain panel over saves 200, 300 and 400 stands 6 or more above the control's,
+0.6; copy plus reverse recover 3 of 32, 0.5; the sentence panel falls at most 3 of 64, 0.55): p196, AB9w's STATE.400 with one tension a
+world (set-sentences worlds, e5su), 400 sections, saves every 100; p197, the same sections on one tension (e5su), its control.
+[2026-11-30T02:41:11Z] G-A2 missed: with the world off the cut rows read 1.1493 nats a place against ABq's 1.1559 (the answers-only world costs her prose 0.0066 a place over 400 sections, over the 0.005 guessed).
+[2026-11-30T02:50:23Z] Queued after the worlds arms: p198, gate 3 of e5sv (PR #1254 on claude/held-test: the gate reads the bank's held charges H, a strand's bank covector its rows) on LINE_W109_ABH (the parity on AB9w's STATE.200 grown by H at zero, read back byte for byte), then one balanced timing hold, e5su on AB9w's STATE.200 against e5sv on its grown twin (the run-time thread's GUESS_S1 (b): 0.15 to 0.25 s shorter a section, 0.55); p199 and p200, AB9w's STATE.400 grown by H, H at 2^-6 against H frozen at 2^-31, 400 sections each (its GUESS_H1, fixed 02:15 UTC: the seven nouns' take as head less their take as a later noun at least 0.25, 0.5; the shift on the 247 shut-head records above -0.35, 0.45; agree plus nest records whole 16 to 19 of 32, 0.4).
+[2026-11-30T03:22:46Z] On p196 and p197 (GUESS_D1, the run-time thread's): the arithmetic panel's mean over saves 200, 300, 400 was 58.3
+with one tension a world against 56.3 (clause (a), at least 6, missed at +2.0; its own line was 2); copy plus reverse 27.3 against 24.7
+(clause (b), at least 3, missed at 2.7); the sentence panel 31 against 32 (clause (c) held). The one-tension control's state at 400
+differed from ABq's (p194, the same state and sections, saves every 200 against every 100), and e5ss and e5su read equal over 4 sections
+from the same state (p201): the save cadence moved training. p203 reads that directly (8 sections, saves every 4 against none). Gate 3 of
+e5sv (PR #1254) EQUAL; its hold against e5su on a banked state 0.36 s a section shorter, the card block (on main) included.
+[2026-11-30T03:28:54Z] The run-time thread's guess for p203 (0.9): equal through n=3, the first difference at n=4 with STORE_LATTICE k=4 refounded at least 1 (a save refounds the lattice's read grains, Learner::refound_lattice).
+[2026-11-30T03:50:43Z] Scored: p203 read as the run-time thread guessed (equal through section 3, the first difference at section 4,
+after the save; the two states at 8 differ). p204: e5sw reproduces e5sv over 4 sections (8 lines equal); the bank's join on the host
+35 ms a mark (103 marks, 3,593 ms over 20 sections, 3,191 of it on the host). GUESS_H1 (c) missed (agree plus nest 12 of 32 at 400 with
+H, 15 with H frozen); (a) and (b) are the run-time thread's to read with its by-word rulers on bankgates_ABh6_400 and bankgates_ABh31_400.
+[2026-11-30T03:55:37Z] The run-time thread's read of GUESS_H1 with its by-word rulers: (a) held (the seven nouns' take as head less their take as a later noun 0.28 with H against 0.00 frozen), (b) held by its letter and not by H, (c) missed. Of the 0.165 bits at the first answer place, 0.129 is her own face and 0.036 the bank's; write-next draws at the field's temperature, so the panel counts mean share where the code counts mean log share (the panel's expected yield from 0.165 bits about 0.7 of a record). H stays.

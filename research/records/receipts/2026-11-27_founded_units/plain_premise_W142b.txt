@@ -1,0 +1,2 @@
+PLAIN_ROLE .local/run/probe/plain_base all=2.484 places=56782 | after_head=1.997 (21061) answer=3.700 (8906) before_head=2.322 (11125) head=2.932 (8853) line_feed=1.236 (1600) time=2.346 (5237)
+PLAIN_ROLE .local/run/probe/plaincap_base all=2.414 places=56782 | after_head=1.993 (21061) answer=3.728 (8906) before_head=2.076 (16362) head=2.925 (8853) line_feed=1.276 (1600)

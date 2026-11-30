@@ -808,3 +808,53 @@ by each epoch's own spelled rows (held or not), gated on the carry's leak chart 
 apart, read into her byte face by `R` founded at zero, so the line reproduces bit for bit and `R`'s covector, the charge times her face's
 `p − q`, is live from the first section; the gate's covector then follows from a readout that stands. Gate 3 of e5sj (the face rewrite and
 the answers-only sentence targets) read EQUAL: its parity `unequal=0`, 24 of 24 sections reproduced, the read equal (`gate3_e5sj.txt`).
+
+## 24. The unit bank learns the head; the world's price on the carry; a save moves the bits (November 29 23:57 to November 30 03:50 UTC)
+
+Every arm below is one change beside a control from the same state over the same sections; the guesses and their scores are in
+`receipts/2026-11-27_founded_units/GUESS_B1.txt` and `GUESS_R1.txt`, each fixed before its run.
+
+**The rate's continuation** (p177; the budget I copied from a 200-section probe stopped both arms near 426 and 454 of 800 sections, so
+they were read at 400). Cut rows, nats a place: the control's mean 1.1328 and end 1.1448, R13's 1.1319 and 1.1362. The halved rate buys the
+end state, which the writes are drawn from (0.0086 a place), and the mean's advantage fell from 0.0036 to 0.0009. The run-time thread fit
+all eight reads with one gripped move (a grip time of 85 sections at `2^(−12)`, a standing spread of 0.018 nats): the line's modes stand
+on the creeping side of the turn (the cross ratio `(1+β−x)²/β` with `β = 7/8` turns only past `x ≈ 0.004`, and they stand near 0.0015), and
+the quarter at 200 sections was free travel inside a short mean.
+
+**The bank's gates on their own rate** (p182). At the line's rate the gates stood where they were founded through 800 sections (circle 2's
+contrast, `ℓ` at the head over `ℓ` between, +0.29 at the arm's 600 and +0.39 at its 1,000). With `A` and `ℓ_b` at `2^(−9)`: +0.77 at 200 and
++1.20 at 400 (+1.46, +1.58 by 800), the lock (a circle taking over a half at the head and keeping over 0.9 between) in 0.09 to 0.27
+circles a record, and the bank's own gain at the first answer place 0.058 bits against 0.019.
+
+**The asker's weight** (p186, p187; the run-time thread's `m_c(t)`, each circle's readout weighed by her density at the place asking).
+On the panel's held agree records 12 of 16 whole against 7, and every record that differs goes to the weight: she writes the noun's own
+stem (runs, swims, jumps, sing, sing) where the control wrote waits, waits, waits, swim, wait. At the first answer place the joined code is
+0.093 bits under the control's past the head and 0.011 at span 0. The join costs every place +0.035 bits against +0.012, at places nothing
+compares.
+
+**The plain frame** (p193, p194): records written as capitalized plain sentences with every place compared. She learns the world's
+subjects in 400 sections (0.64 to 0.82 bits a place against 2.12 to 2.84), at a prose price of +0.0195 nats a place, and her agree writes
+fall to 2 of 16, because nothing marks where the subject ends ("Each dog near a red woman names a woman runs."). It stays off the line.
+
+**The world's price on the carry.** The arithmetic panel stood at 64 to 69 of 96 before the sentence world and at 49 to 53 after 1,400
+sections of it. No sentence word enters her arithmetic writes (one in 96 holds letters); the misses are the carry's one digit. Switched
+off for 400 sections (p195) it read 57 against 52, and her prose 0.0066 nats a place lower. One tension a world (`PassTerrain::worlds`,
+p196 and p197; arithmetic's regions rose from 213 to 365 a section) read 58.3 against 56.3 over three saves, inside the panel's scatter of
+3 to 4. The run-time thread's covector ruler (`read-world-covectors`, six states, `receipts/2026-11-30_world_covectors_read`) reads the
+arithmetic answers' code 2 to 3 times higher with the world on (0.005 to 0.006 bits a place against 0.0023), its own control (`plant`) not
+yet near 1 at 32 sections.
+
+**The gate reads the bank's held charges** (p199, p200; `H`, every circle's charge an operand of each gate's chart). Circle 2's contrast
++2.50 bits of chart against +1.56 with `H` frozen, circle 0 keeping between (0.656 against 0.430), the head's share at span 3 0.198 against
+0.119, and the joined code at the first answer place 0.720 against 0.885 bits (0.188 past the head). The writes did not follow in 400
+sections (agree plus nest 12 of 32 against 15, inside the panel's scatter).
+
+**The card's memory block and the bank's host sum** (#1252, #1254). Gate 3 EQUAL on each (the parity on states with every bank block live,
+W109's 24 sections, the read at 2,000 places against e5sm's reference, about 11 minutes a gate). The block: peak 9.42 GB of 13.87, no
+refusal over 20 sections, 0.23 s a section saved in one balanced hold; with #1254's host sum, 0.36 s on a banked state, the bank's join
+on the host now 35 ms a mark.
+
+**A save moves the bits** (p201, p203). The one-tension terrain draws the same bits on the refactor that added the worlds (4 sections,
+equal lines), but 8 sections saved every 4 first differ from 8 saved at the end at section 4: a save re-founds the lattice's read grains
+(`Learner::refound_lattice`), so a lap's bits depend on its save cadence, and arms are compared only at one cadence. The run-time thread
+carries the window in the state in its next pull request.

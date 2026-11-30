@@ -1,0 +1,18 @@
+P203_SAVE DIFFER first at: < STORE_SECTION n=4 regions=254 sites=53294 domain=19969 squared=58874790 open=2 (8 lines differ)
+P203_STATE differ
+P204_PROF 03:47:25 median_ms=1335 FIELD_PHASE name=join_host marks=103 ms=3593 us_a_mark=34891 card_ms=401 host_ms=3191|FIELD_PROFILE_PEAK phase=join_host live=9288535552|FIELD_PROFILE_PHASE_PEAK phase=join_host live=9288535552|
+P204_REPRO EQUAL 8 lines
+P201_REPRO EQUAL 8 lines
+P198_START 03:05:38
+P198_GATE3 exit=0 03:16:26 GATE_PARITY_FAMILIES covered|STORE_PARITY_DONE calls=3 unequal=0 unequal_sites=0 unequal_entries=0 first=- EQUAL|GATE_PARITY_SECTIONS unread: no lap trained from the parity's state (the 24 sections below are the reproduction)|GATE_REPRO sections=24 line_lines=24 equal=24 EQUAL|GATE_SAVE aside (a run shorter than the line's first save)|GATE_READ_AT places=2000 against=reference|GATE_READ cavity.tsv EQUAL|GATE_ENGINE EQUAL|
+P198_HOLD card_apps=0 03:16:26
+P198_TIME e5su warm median_ms=1585 sum_ms=32131 sections=20
+P198_TIME e5su 1 median_ms=1582 sum_ms=32021 sections=20
+P198_TIME e5sv 2 median_ms=1268 sum_ms=25471 sections=20
+P198_TIME e5sv 3 median_ms=1264 sum_ms=25320 sections=20
+P198_TIME e5su 4 median_ms=1659 sum_ms=33080 sections=20
+P198_TIME e5su 5 median_ms=1650 sum_ms=33082 sections=20
+P198_TIME e5sv 6 median_ms=1262 sum_ms=25367 sections=20
+P198_TIME e5sv 7 median_ms=1281 sum_ms=25650 sections=20
+P198_TIME e5su 8 median_ms=1625 sum_ms=32748 sections=20
+P198_ALL_DONE 03:21:55

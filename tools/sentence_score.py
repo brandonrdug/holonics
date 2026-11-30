@@ -65,7 +65,7 @@ def main():
                 c[0] += 1
                 c[1] += int(whole)
                 if not whole:
-                    written = w.split('\\n')[0].split(' ')[0]
+                    written = w.split('\\n')[0].split(' ')[0].rstrip('.')
                     n = FORM_NUMBER.get(written)
                     c[2] += int(n == head)
                     c[3] += int(n is not None and n != head)
