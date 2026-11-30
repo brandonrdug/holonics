@@ -460,13 +460,18 @@ impl Constitution {
         // [the lead, November 30] The heard rows after the word, where the field holds them ([`Constitution::heard`]).
         if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("heard ")) {
             lines.next();
-            let w: Vec<usize> = head.split(' ').skip(1).map(|x| x.parse::<usize>().map_err(|_| TowerError::Refused("heard rows whose tick and head are not counts"))).collect::<Result<_>>()?;
+            // (a third word `shares` where the row joins as a second face, [`crate::field::heard::HeardJoin`])
+            let (counts, join) = match head.strip_suffix(" shares") {
+                Some(rest) => (rest, crate::field::heard::HeardJoin::Shares),
+                None => (head, crate::field::heard::HeardJoin::Rows),
+            };
+            let w: Vec<usize> = counts.split(' ').skip(1).map(|x| x.parse::<usize>().map_err(|_| TowerError::Refused("heard rows whose tick and head are not counts"))).collect::<Result<_>>()?;
             let [tick, h] = w[..] else { return refuse("heard rows that are not a tick and a head") };
             let gate = read_numbers::<i32>(lines.next())?;
             if tick >= field.declaration.ticks || h >= field.declaration.heads || gate.len() != crate::field::heard::HeardRows::len(field.declaration.width) {
                 return refuse("heard rows outside the ticks or heads, or a gate that is not the lift's width and one");
             }
-            field.heard = Some(crate::field::heard::HeardRows { tick, head: h, gate });
+            field.heard = Some(crate::field::heard::HeardRows { tick, head: h, gate, join });
         }
         Ok(field)
     }

@@ -111,3 +111,42 @@ row's tied pairing is its composed row's pairing with every class's composed row
 8.4 bits) and a row's largest cosine with another symbol's is 0.81 to 0.86, so the pairing gives the heard letter 12.1 bits and another
 symbol 13.3 where the head holds the letter at 0.98. The rows in the lift therefore neither lift the letter nor cost the shown kinds.
 The head's shares read by symbol (a second face) give the letter what the head holds: 0.731 at tick 2 and 0.451 at tick 3.
+
+GUESS_LK8, fixed 2026-11-30 15:04 UTC by the run-time thread (read from the clock), after §17 landed and before any fit of a gate for the second face
+at these states.
+
+The question: the head's shares read by symbol (a second face under one budget of mass) hold a never-shown letter at 0.731 under the
+reversal at DS8's tick 2, and a gate held open costs the line's last place, where head 0 points at a space. What gate does the shown
+world itself deposit, and what does it leave a never-shown letter?
+
+What it stands on: the code's covector on a gate g of p = (1 - g) hers + g the head's is -(the head's share on the written symbol less
+hers) / p, so a gate opens only where the head holds the written symbol above her face; on the shown kinds her face gives the
+reference 0.94 to 0.99 and the head's shares 0.95 to 0.98, and §17.3 found her face lower where the lock is lower, so the two miss
+at the same places in part; at a line's end the head's share on the written symbol is nothing; in the shown lines a lowercase letter
+is heard only in the move's word.
+
+The measure: DS8's read at tick 2, head 0, on plant_sets.py's lines (out_tk_ds800_2_0). The fit takes the capitals' and digits' lines
+with an even row index and reads the others and the lowercase lines.
+
+(a) 0.55. The one gate that codes the shown kinds' answer items (items 2 and later) best stands between 0.3 and 0.7.
+(b) 0.9. The one gate that codes the shown kinds' line ends best stands under 0.05.
+(c) 0.6. A weight a heard symbol (p(a) = (1 - m) hers(a) + the head's share on a times w[a], m the sum of shares times weights; every
+    weight founded at one; descent on the code over every answering place of the shown lines of the fit half): the space's weight
+    falls under 0.1; a never-shown letter's item under the reversal reads between 0.50 and 0.65 (0.5); the line's end after a
+    never-shown line 0.75 or more (0.6); the shown kinds' items within 0.02 of her face's (0.7).
+
+A miss names its term: (a) high, her face's misses on the shown kinds are the head's own (the lift writes through this head); (a) low,
+the head's misses are costlier than her face's under a code; (c) the share of a never-shown line's letters that the move's word shuts,
+or what the head holds at a line's places besides items and spaces.
+
+SCORE of GUESS_LK8, 2026-11-30 15:15 UTC (read from the clock): 6 of 6. The reads: heard/lock_shown.txt, section 13 (gate_heard.py; the fit on
+plant_sets.py's seed 2207, 100 lines a kind, read on sets_rows.tsv).
+(a) HELD. The one gate that codes the shown kinds' answer items best at tick 2: 0.610 (by kind 0.695, 0.865, 0.000, 0.360). The valley is
+    flat: 0.0372 nats a place at a gate of nothing, 0.0342 at the best, 0.0351 at one.
+(b) HELD. At the shown kinds' line ends: 0.000.
+(c) HELD on its four items. The space's weight 0.000; a never-shown letter's item under the reversal 0.619; the line's end after a
+    never-shown line 0.871 and 0.880; the shown kinds' items 0.950 to 0.993 beside her face's 0.943 to 0.992.
+What the guess did not ask and the read gave: a gate the place reads from its own state, fitted on the same shown places, shuts at
+line ends (0.000), stands at 0.55 at the shown items and carries by place to the never-shown lines (0.42 to 0.75 at their items, 0.01
+to 0.03 at their ends): the reversal's item 0.44 to 0.58 by where the fit starts, the copy's 0.81. At tick 3 the shown kinds shut both
+gates (a gate of one costs 2.1 nats a place there).

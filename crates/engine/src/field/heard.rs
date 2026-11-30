@@ -16,6 +16,47 @@
 //!
 //! This module holds the state's block (its tick, head and the gate's entries, laid last in the material after the word); the forward's
 //! term and its returns stand in the host's pass and adjoint and in the card's realization.
+//!
+//! [definition; the run-time thread, November 30, its guess GUESS_lock_shown.txt (LK8) and the lead's ask of 15:16 UTC] **The heard
+//! shares as a second face under one budget** ([`HeardJoin::Shares`]): the same head's row at the same tick, read by symbol and never
+//! through an encoding row, joins her face at the place by a mixture whose weight is the same gate, held inside `[0, 1)`:
+//!
+//! ```text
+//! π_t[u] = Σ_(j ∈ S_t, u_j = u) p_j                            the row's shares by symbol, on 2^(−63)
+//! s_t[u] = rel(π_t[u], 39),  σ_t = Σ_u s_t[u]                  the same at the covector's grain 2^(−24), and what the head holds on symbols
+//! g_t    = clamp(rel(Σ_i a_i r̂_t[i], 24) + b, 0, 1 − 2^(−16))  on 2^(−16), the block's own gate
+//! w_t    = max(2^40 − g_t σ_t, 0)                              her face's share of the budget, on 2^(−40)
+//! J_t(a) = rel(w_t m_t(a) + g_t s_t[a] T_t, 40 + ⌈log₂ A⌉)     m_t her face's masses and T_t their total; the joined masses, their sum the total
+//! code   = −log₂ (J_t(x_t) / Σ_a J_t(a))                       what every reader of the place's face reads: the comparison, the writer, a ruler
+//! ```
+//!
+//! At a gate of zero, and at a place whose row holds no symbol, the face is hers as it stands, bit for bit. The joined share is `q =
+//! (1 − g σ) p(x) + g s[x]`: the mass the head holds on symbols moves under the gate, and what it holds on far crowds, which names no
+//! symbol, stays hers, so the joined masses sum to her total. Its covector is the joined code's, with `p_t(a)` her face on `2^(−24)`:
+//!
+//! ```text
+//! her logits   δz(a) = rel(ρ_t (p_t(a) − [a = x_t]), 16),  ρ_t = w_t m_t(x_t) / (w_t m_t(x_t) + g_t s_t[x_t] T_t)   her face's share of the joined mass, on 2^(−16)
+//! the share    q_t   = max(rel(w_t p_t(x_t) + g_t s_t[x_t] 2^24, 40), 1)                                              the joined share at the covector's grain
+//! the gate     δg    = (σ_t p_t(x_t) − s_t[x_t]) / (q_t ln 2)                                                         into b, with r̂_t into a, with a into δr̂_t
+//! the shares   δπ[u] = g_t (p_t(x_t) − [u = x_t]) / (q_t ln 2)                                                        every source of the row, by its symbol
+//! ```
+//!
+//! The gate's covector passes where the gate is not held at an end against it: held at zero it takes only a covector that would open
+//! it, held at its top only one that would shut it, so a block founded at zero opens by its own deposit where the head holds more of
+//! the written symbol than her face gives it. The gate stops a grain under one: with her face out of the budget a place the head does
+//! not point at has no mass on its symbol and its code has no bound; with one grain kept no place codes more than sixteen bits over
+//! hers. The forward stands in [`crate::field::Constitution::heard_mix`] and [`crate::field::Constitution::heard_joined`], the return
+//! in [`crate::field::Constitution::heard_second`]; a level's join or a unit bank's at a place the shares joined is refused (their
+//! covector is a joined face's against her logits, and under the second face her logits take only her share of it).
+//!
+//! Why a second face and not the rows in the lift: under a symbol's word on shared rings the encodings' own powers stand by set and a
+//! row's pairing with another symbol's row passes its own (Lean `HNN/MoveSpan`, `pairing_other_above`), so the tied face does not
+//! single a heard symbol out; a share read by symbol pairs nothing, and a second face under one budget gives the written symbol the
+//! gate's share of what the head holds on it or more (`budget_floor`). Why the gate reads the place: by hand on a saved state (the
+//! record of November 30, §18), fitted on the shown lines alone it shuts at a line's end, where the head points at a space, stands
+//! near one half at an answer's items and carries by place to lines of never-shown symbols. Where it resembles the copy stage of
+//! September 30: that stage's address was an authored longest match and its weight a count; this address is the field's own lock and
+//! its weight a gate the comparison deposits.
 
 /// [definition; the lead, November 30] **A field's heard rows**: the tick and head whose rows carry their sources' encodings into the lift,
 /// and the gate's entries `a` (`D`, on the material's grain) then `b` (one, on the faces'), laid last in the material.
@@ -24,6 +65,18 @@ pub struct HeardRows {
     pub tick: usize,
     pub head: usize,
     pub gate: Vec<i32>,
+    /// How the head's row joins the place's face ([`HeardJoin`]).
+    pub join: HeardJoin,
+}
+
+/// [definition; the run-time thread, November 30] **How a heard row joins the place's face**: its sources' encodings added into the
+/// lift under the gate ([`HeardJoin::Rows`], the block as it was founded on November 30 10:29 UTC), or its shares by symbol as a second
+/// face under one budget of mass, the gate the second face's share ([`HeardJoin::Shares`], the [module](self)'s second law).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum HeardJoin {
+    #[default]
+    Rows,
+    Shares,
 }
 
 impl HeardRows {
@@ -32,13 +85,23 @@ impl HeardRows {
         width + 1
     }
 
-    /// Founded at zero.
+    /// Founded at zero, the rows in the lift.
     pub fn founded(tick: usize, head: usize, width: usize) -> Self {
-        Self { tick, head, gate: vec![0; Self::len(width)] }
+        Self::founded_joined(tick, head, width, HeardJoin::Rows)
     }
 
-    /// The text: a line `heard TICK HEAD` and the gate's entries on the next.
+    /// Founded at zero under `join`: every face is hers bit for bit under either join.
+    pub fn founded_joined(tick: usize, head: usize, width: usize, join: HeardJoin) -> Self {
+        Self { tick, head, gate: vec![0; Self::len(width)], join }
+    }
+
+    /// The text: a line `heard TICK HEAD` (the rows in the lift) or `heard TICK HEAD shares` (the second face), and the gate's entries
+    /// on the next.
     pub fn to_text(&self) -> String {
-        format!("heard {} {}\n{}\n", self.tick, self.head, self.gate.iter().map(i32::to_string).collect::<Vec<_>>().join(" "))
+        let join = match self.join {
+            HeardJoin::Rows => "",
+            HeardJoin::Shares => " shares",
+        };
+        format!("heard {} {}{join}\n{}\n", self.tick, self.head, self.gate.iter().map(i32::to_string).collect::<Vec<_>>().join(" "))
     }
 }

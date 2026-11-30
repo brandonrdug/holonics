@@ -1111,12 +1111,18 @@ impl Constitution {
     /// the gate laid last at zero, so every face is hers bit for bit. Also the map over the whole material from each new entry to the old
     /// one it copies. Refused outside the ticks or heads, or on a field that holds heard rows.
     pub fn with_heard(&self, tick: usize, head: usize) -> Result<(Self, Vec<Option<usize>>)> {
+        self.with_heard_joined(tick, head, crate::field::heard::HeardJoin::Rows)
+    }
+
+    /// [`Constitution::with_heard`] under `join` ([`crate::field::heard::HeardJoin`]): the same block, founded at zero, so every face is
+    /// hers bit for bit under either join.
+    pub fn with_heard_joined(&self, tick: usize, head: usize, join: crate::field::heard::HeardJoin) -> Result<(Self, Vec<Option<usize>>)> {
         if tick >= self.declaration.ticks || head >= self.declaration.heads || self.heard.is_some() {
             return refuse("heard rows outside the ticks or heads, or a field that holds them");
         }
         let total = self.material_len();
         let mut out = self.clone();
-        out.heard = Some(crate::field::heard::HeardRows::founded(tick, head, self.declaration.width));
+        out.heard = Some(crate::field::heard::HeardRows::founded_joined(tick, head, self.declaration.width, join));
         let mut from: Vec<Option<usize>> = (0..total).map(Some).collect();
         from.resize(out.material_len(), None);
         Ok((out, from))
@@ -2228,10 +2234,15 @@ impl Learner {
     /// ([`Constitution::with_heard`]): every other line kept as [`Learner::with_symbol_word`] keeps them, the gate's entries at zero moments
     /// and at `rate` bits where the learner carries its entries' own rates, its families read whole until a save reads their spreads.
     pub fn with_heard(&self, tick: usize, head: usize, rate: u32) -> Result<Self> {
+        self.with_heard_joined(tick, head, rate, crate::field::heard::HeardJoin::Rows)
+    }
+
+    /// [`Learner::with_heard`] under `join` ([`Constitution::with_heard_joined`]).
+    pub fn with_heard_joined(&self, tick: usize, head: usize, rate: u32, join: crate::field::heard::HeardJoin) -> Result<Self> {
         if self.held.is_some() {
             return refuse("a learner founds its heard rows after its held step is read");
         }
-        let (field, from_map) = self.field.with_heard(tick, head)?;
+        let (field, from_map) = self.field.with_heard_joined(tick, head, join)?;
         let mapped = |v: &[i32]| -> Vec<i32> { from_map.iter().map(|o| o.map_or(0, |i| v[i])).collect() };
         let first = from_map.iter().map(|o| o.map_or(0, |i| self.first[i])).collect();
         let second = from_map.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();

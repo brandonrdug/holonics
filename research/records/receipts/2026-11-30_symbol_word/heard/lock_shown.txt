@@ -344,3 +344,116 @@ copy-capitals      160 | 0.979 / 0.001 / 0.002 / 0.016 / 0.001 / 0.002 | 0.987 /
 reverse-capitals   160 | 0.943 / 0.005 / 0.003 / 0.043 / 0.002 / 0.004 | 0.950 / 0.001 / 0.002 / 0.045 / 0.000 / 0.002
 copy-digits        160 | 0.992 / 0.000 / 0.001 / 0.000 / 0.007 / 0.001 | 0.996 / 0.000 / 0.000 / 0.000 / 0.003 / 0.001
 reverse-digits     160 | 0.960 / 0.000 / 0.006 / 0.001 / 0.031 / 0.002 | 0.979 / 0.000 / 0.002 / 0.001 / 0.017 / 0.001
+
+== 13. The second face's gate, fitted on shown lines only and read on the never-shown (gate_heard.py; fit on plant_sets.py 2207 100, DS8, head 0)
+-- tick 2 head 0, the place's gate founded just under one
+(a) READ's shown answer items, 2 and later: 640 places | the gate that codes them best 0.610 | the code in nats a place at gates 0 / best / 1: 0.0372 / 0.0342 / 0.0351
+    copy-capitals      160 | best gate 0.695 | code 0.0251 / 0.0215 / 0.0222
+    reverse-capitals   160 | best gate 0.865 | code 0.0701 / 0.0599 / 0.0601
+    copy-digits        160 | best gate 0.000 | code 0.0085 / 0.0085 / 0.0117
+    reverse-digits     160 | best gate 0.360 | code 0.0450 / 0.0439 / 0.0465
+(b) READ's shown line ends: 160 places | the gate that codes them best 0.000 | the code in nats a place at gates 0 / best / 1: 0.0095 / 0.0095 / 20.7233
+    copy-capitals       40 | best gate 0.000 | code 0.0273 / 0.0273 / 20.7233
+    reverse-capitals    40 | best gate 0.000 | code 0.0029 / 0.0029 / 20.7233
+    copy-digits         40 | best gate 0.000 | code 0.0072 / 0.0072 / 20.7233
+    reverse-digits      40 | best gate 0.000 | code 0.0005 / 0.0005 / 20.7233
+(c) a weight a heard symbol, fitted on 4000 answering places of FIT's shown lines: their code 0.0153 nats a place (every weight just under one 0.5852, her face alone 0.0218)
+    weights: the space                  heard symbols  1 | their weights' mean 0.000, least 0.000, most 0.000 | the head's mass on them over the fit places 1914.9
+    weights: the sign =                 heard symbols  1 | their weights' mean 0.000, least 0.000, most 0.000 | the head's mass on them over the fit places 4.6
+    weights: digits                     heard symbols 10 | their weights' mean 0.371, least 0.000, most 0.996 | the head's mass on them over the fit places 1004.0
+    weights: capitals                   heard symbols 26 | their weights' mean 0.547, least 0.000, most 0.996 | the head's mass on them over the fit places 1004.5
+    weights: the moves' words' letters  heard symbols  8 | their weights' mean 0.281, least 0.000, most 0.973 | the head's mass on them over the fit places 72.0
+(d) a gate the place reads from its own state, fitted on the same places: their code 0.0130 nats a place | the gate's mean there at items / spaces / ends: 0.549 / 0.089 / 0.000 | its bias 0.975, its slopes' root mean square 0.0697
+    READ's lines. kind | items 2 and later: places, her face on the reference / (c) the fitted weights / (d) the fitted gate [its mean] / the gate held at one | the spaces between: the same | the line's end: the same
+    copy-lowercase     | 160 0.484 / 0.771 / 0.807 [0.752] / 0.905 | 160 0.952 / 0.945 / 0.952 [0.104] / 0.991 |  40 0.871 / 0.871 / 0.868 [0.007] / 0.000
+    reverse-lowercase  | 160 0.198 / 0.619 / 0.577 [0.669] / 0.731 | 160 0.926 / 0.914 / 0.923 [0.092] / 0.902 |  40 0.880 / 0.880 / 0.876 [0.025] / 0.000
+    copy-capitals      | 160 0.979 / 0.985 / 0.979 [0.517] / 0.982 | 160 0.997 / 0.995 / 0.997 [0.160] / 0.989 |  40 0.975 / 0.975 / 0.970 [0.005] / 0.000
+    reverse-capitals   | 160 0.943 / 0.950 / 0.952 [0.675] / 0.948 | 160 0.995 / 0.992 / 0.995 [0.070] / 0.972 |  40 0.997 / 0.997 / 0.995 [0.002] / 0.000
+    copy-digits        | 160 0.992 / 0.993 / 0.990 [0.491] / 0.989 | 160 0.998 / 0.998 / 0.998 [0.111] / 0.997 |  40 0.993 / 0.993 / 0.992 [0.001] / 0.000
+    reverse-digits     | 160 0.960 / 0.964 / 0.966 [0.419] / 0.957 | 160 0.996 / 0.985 / 0.994 [0.026] / 0.932 |  40 0.999 / 0.999 / 0.999 [0.000] / 0.000
+    code, nats a place: copy-lowercase     | 1.985 / 0.672 / 0.413 | 0.089 / 0.097 / 0.088 | 0.503 / 0.503 / 0.511
+    code, nats a place: reverse-lowercase  | 4.834 / 1.144 / 1.115 | 0.316 / 0.345 / 0.320 | 0.424 / 0.424 / 0.458
+    code, nats a place: copy-capitals      | 0.025 / 0.020 / 0.023 | 0.003 / 0.006 / 0.003 | 0.027 / 0.028 / 0.032
+    code, nats a place: reverse-capitals   | 0.070 / 0.061 / 0.054 | 0.005 / 0.010 / 0.006 | 0.003 / 0.003 / 0.005
+    code, nats a place: copy-digits        | 0.008 / 0.007 / 0.011 | 0.002 / 0.002 / 0.002 | 0.007 / 0.007 / 0.008
+    code, nats a place: reverse-digits     | 0.045 / 0.041 / 0.036 | 0.005 / 0.020 / 0.006 | 0.001 / 0.001 / 0.001
+-- tick 3 head 0, the place's gate founded just under one
+(a) READ's shown answer items, 2 and later: 640 places | the gate that codes them best 0.000 | the code in nats a place at gates 0 / best / 1: 0.0372 / 0.0372 / 2.1163
+    copy-capitals      160 | best gate 0.000 | code 0.0251 / 0.0251 / 0.2442
+    reverse-capitals   160 | best gate 0.000 | code 0.0701 / 0.0701 / 3.6904
+    copy-digits        160 | best gate 0.000 | code 0.0085 / 0.0085 / 0.1895
+    reverse-digits     160 | best gate 0.000 | code 0.0450 / 0.0450 / 4.3412
+(b) READ's shown line ends: 160 places | the gate that codes them best 0.000 | the code in nats a place at gates 0 / best / 1: 0.0095 / 0.0095 / 20.7233
+    copy-capitals       40 | best gate 0.000 | code 0.0273 / 0.0273 / 20.7233
+    reverse-capitals    40 | best gate 0.000 | code 0.0029 / 0.0029 / 20.7233
+    copy-digits         40 | best gate 0.000 | code 0.0072 / 0.0072 / 20.7233
+    reverse-digits      40 | best gate 0.000 | code 0.0005 / 0.0005 / 20.7233
+(c) a weight a heard symbol, fitted on 4000 answering places of FIT's shown lines: their code 0.0218 nats a place (every weight just under one 1.0341, her face alone 0.0218)
+    weights: the space                  heard symbols  1 | their weights' mean 0.000, least 0.000, most 0.000 | the head's mass on them over the fit places 1889.5
+    weights: the sign =                 heard symbols  1 | their weights' mean 0.000, least 0.000, most 0.000 | the head's mass on them over the fit places 3.7
+    weights: digits                     heard symbols 10 | their weights' mean 0.000, least 0.000, most 0.000 | the head's mass on them over the fit places 998.4
+    weights: capitals                   heard symbols 26 | their weights' mean 0.003, least 0.000, most 0.075 | the head's mass on them over the fit places 991.8
+    weights: the moves' words' letters  heard symbols  7 | their weights' mean 0.156, least 0.000, most 0.822 | the head's mass on them over the fit places 116.6
+(d) a gate the place reads from its own state, fitted on the same places: their code 0.0203 nats a place | the gate's mean there at items / spaces / ends: 0.092 / 0.084 / 0.000 | its bias 0.925, its slopes' root mean square 0.0481
+    READ's lines. kind | items 2 and later: places, her face on the reference / (c) the fitted weights / (d) the fitted gate [its mean] / the gate held at one | the spaces between: the same | the line's end: the same
+    copy-lowercase     | 160 0.484 / 0.651 / 0.520 [0.162] / 0.693 | 160 0.952 / 0.944 / 0.952 [0.024] / 0.978 |  40 0.871 / 0.870 / 0.860 [0.011] / 0.000
+    reverse-lowercase  | 160 0.198 / 0.389 / 0.276 [0.244] / 0.451 | 160 0.926 / 0.894 / 0.926 [0.017] / 0.894 |  40 0.880 / 0.845 / 0.880 [0.005] / 0.000
+    copy-capitals      | 160 0.979 / 0.979 / 0.977 [0.035] / 0.861 | 160 0.997 / 0.997 / 0.997 [0.100] / 0.999 |  40 0.975 / 0.975 / 0.973 [0.002] / 0.000
+    reverse-capitals   | 160 0.943 / 0.943 / 0.935 [0.053] / 0.641 | 160 0.995 / 0.995 / 0.995 [0.084] / 0.992 |  40 0.997 / 0.997 / 0.995 [0.003] / 0.000
+    copy-digits        | 160 0.992 / 0.992 / 0.991 [0.020] / 0.867 | 160 0.998 / 0.998 / 0.998 [0.078] / 0.893 |  40 0.993 / 0.993 / 0.989 [0.004] / 0.000
+    reverse-digits     | 160 0.960 / 0.960 / 0.961 [0.105] / 0.679 | 160 0.996 / 0.995 / 0.993 [0.075] / 0.821 |  40 0.999 / 0.999 / 0.997 [0.002] / 0.000
+    code, nats a place: copy-lowercase     | 1.985 / 0.939 / 1.447 | 0.089 / 0.097 / 0.088 | 0.503 / 0.503 / 0.515
+    code, nats a place: reverse-lowercase  | 4.834 / 3.136 / 3.347 | 0.316 / 0.379 / 0.317 | 0.424 / 0.484 / 0.430
+    code, nats a place: copy-capitals      | 0.025 / 0.025 / 0.026 | 0.003 / 0.003 / 0.003 | 0.027 / 0.027 / 0.029
+    code, nats a place: reverse-capitals   | 0.070 / 0.070 / 0.080 | 0.005 / 0.005 / 0.005 | 0.003 / 0.003 / 0.006
+    code, nats a place: copy-digits        | 0.008 / 0.008 / 0.009 | 0.002 / 0.002 / 0.002 | 0.007 / 0.007 / 0.011
+    code, nats a place: reverse-digits     | 0.045 / 0.045 / 0.043 | 0.005 / 0.005 / 0.008 | 0.001 / 0.001 / 0.003
+-- tick 2 head 0, the place's gate founded at 0.0 (part (d) alone)
+(d) a gate the place reads from its own state, fitted on the same places: their code 0.0107 nats a place | the gate's mean there at items / spaces / ends: 0.565 / 0.227 / 0.000 | its bias 0.087, its slopes' root mean square 0.2467
+    READ's lines. kind | items 2 and later: places, her face on the reference / (c) the fitted weights / (d) the fitted gate [its mean] / the gate held at one | the spaces between: the same | the line's end: the same
+    copy-lowercase     | 160 0.484 / 0.771 / 0.811 [0.731] / 0.905 | 160 0.952 / 0.945 / 0.960 [0.211] / 0.991 |  40 0.871 / 0.871 / 0.854 [0.033] / 0.000
+    reverse-lowercase  | 160 0.198 / 0.619 / 0.439 [0.419] / 0.731 | 160 0.926 / 0.914 / 0.923 [0.107] / 0.902 |  40 0.880 / 0.880 / 0.877 [0.029] / 0.000
+    copy-capitals      | 160 0.979 / 0.985 / 0.979 [0.592] / 0.982 | 160 0.997 / 0.995 / 0.997 [0.404] / 0.989 |  40 0.975 / 0.975 / 0.935 [0.046] / 0.000
+    reverse-capitals   | 160 0.943 / 0.950 / 0.952 [0.621] / 0.948 | 160 0.995 / 0.992 / 0.995 [0.152] / 0.972 |  40 0.997 / 0.997 / 0.991 [0.006] / 0.000
+    copy-digits        | 160 0.992 / 0.993 / 0.989 [0.558] / 0.989 | 160 0.998 / 0.998 / 0.999 [0.249] / 0.997 |  40 0.993 / 0.993 / 0.983 [0.010] / 0.000
+    reverse-digits     | 160 0.960 / 0.964 / 0.970 [0.442] / 0.957 | 160 0.996 / 0.985 / 0.995 [0.091] / 0.932 |  40 0.999 / 0.999 / 0.999 [0.000] / 0.000
+    code, nats a place: copy-lowercase     | 1.985 / 0.672 / 0.455 | 0.089 / 0.097 / 0.067 | 0.503 / 0.503 / 0.608
+    code, nats a place: reverse-lowercase  | 4.834 / 1.144 / 2.440 | 0.316 / 0.345 / 0.302 | 0.424 / 0.424 / 0.733
+    code, nats a place: copy-capitals      | 0.025 / 0.020 / 0.025 | 0.003 / 0.006 / 0.003 | 0.027 / 0.028 / 0.087
+    code, nats a place: reverse-capitals   | 0.070 / 0.061 / 0.054 | 0.005 / 0.010 / 0.006 | 0.003 / 0.003 / 0.009
+    code, nats a place: copy-digits        | 0.008 / 0.007 / 0.012 | 0.002 / 0.002 / 0.001 | 0.007 / 0.007 / 0.018
+    code, nats a place: reverse-digits     | 0.045 / 0.041 / 0.032 | 0.005 / 0.020 / 0.005 | 0.001 / 0.001 / 0.001
+-- tick 2 head 0, the place's gate founded at 0.5 (part (d) alone)
+(d) a gate the place reads from its own state, fitted on the same places: their code 0.0108 nats a place | the gate's mean there at items / spaces / ends: 0.567 / 0.230 / 0.000 | its bias 0.449, its slopes' root mean square 0.2335
+    READ's lines. kind | items 2 and later: places, her face on the reference / (c) the fitted weights / (d) the fitted gate [its mean] / the gate held at one | the spaces between: the same | the line's end: the same
+    copy-lowercase     | 160 0.484 / 0.771 / 0.815 [0.747] / 0.905 | 160 0.952 / 0.945 / 0.960 [0.213] / 0.991 |  40 0.871 / 0.871 / 0.846 [0.042] / 0.000
+    reverse-lowercase  | 160 0.198 / 0.619 / 0.447 [0.439] / 0.731 | 160 0.926 / 0.914 / 0.921 [0.119] / 0.902 |  40 0.880 / 0.880 / 0.875 [0.031] / 0.000
+    copy-capitals      | 160 0.979 / 0.985 / 0.979 [0.599] / 0.982 | 160 0.997 / 0.995 / 0.997 [0.411] / 0.989 |  40 0.975 / 0.975 / 0.942 [0.038] / 0.000
+    reverse-capitals   | 160 0.943 / 0.950 / 0.952 [0.631] / 0.948 | 160 0.995 / 0.992 / 0.995 [0.167] / 0.972 |  40 0.997 / 0.997 / 0.993 [0.004] / 0.000
+    copy-digits        | 160 0.992 / 0.993 / 0.989 [0.555] / 0.989 | 160 0.998 / 0.998 / 0.999 [0.248] / 0.997 |  40 0.993 / 0.993 / 0.983 [0.010] / 0.000
+    reverse-digits     | 160 0.960 / 0.964 / 0.970 [0.440] / 0.957 | 160 0.996 / 0.985 / 0.995 [0.094] / 0.932 |  40 0.999 / 0.999 / 0.999 [0.000] / 0.000
+    code, nats a place: copy-lowercase     | 1.985 / 0.672 / 0.447 | 0.089 / 0.097 / 0.069 | 0.503 / 0.503 / 0.604
+    code, nats a place: reverse-lowercase  | 4.834 / 1.144 / 2.314 | 0.316 / 0.345 / 0.311 | 0.424 / 0.424 / 0.736
+    code, nats a place: copy-capitals      | 0.025 / 0.020 / 0.025 | 0.003 / 0.006 / 0.003 | 0.027 / 0.028 / 0.074
+    code, nats a place: reverse-capitals   | 0.070 / 0.061 / 0.054 | 0.005 / 0.010 / 0.006 | 0.003 / 0.003 / 0.008
+    code, nats a place: copy-digits        | 0.008 / 0.007 / 0.012 | 0.002 / 0.002 / 0.001 | 0.007 / 0.007 / 0.019
+    code, nats a place: reverse-digits     | 0.045 / 0.041 / 0.032 | 0.005 / 0.020 / 0.005 | 0.001 / 0.001 / 0.001
+== 14. One face with the head's shares in the scores, z'(a) = z(a) + g pi[a] with g in bits (gate_score.py; the same fit and read sets, tick 2 head 0)
+(a) READ's shown answer items, 2 and later: 640 places | the code in nats a place (the reference's mean share) at a gate of 0, 2, 4, 8, 12, 16, 24 bits: 0.0372 (0.968) / 0.0127 (0.988) / 0.0047 (0.996) / 0.0020 (0.998) / 0.0028 (0.999) / 0.0042 (0.998) / 0.0075 (0.998)
+    READ's shown line ends: 160 places | the code in nats a place (the reference's mean share) at a gate of 0, 2, 4, 8, 12, 16, 24 bits: 0.0095 (0.991) / 0.0133 (0.988) / 0.0240 (0.982) / 0.0926 (0.951) / 0.3450 (0.844) / 0.9938 (0.674) / 3.6863 (0.346)
+    READ's never-shown answer items, 2 and later: 320 places | the code in nats a place (the reference's mean share) at a gate of 0, 2, 4, 8, 12, 16, 24 bits: 3.4297 (0.341) / 2.8269 (0.446) / 2.3678 (0.544) / 1.8285 (0.696) / 1.6357 (0.774) / 1.6245 (0.817) / 1.8630 (0.853)
+    READ's never-shown line ends: 80 places | the code in nats a place (the reference's mean share) at a gate of 0, 2, 4, 8, 12, 16, 24 bits: 0.4633 (0.875) / 0.5721 (0.855) / 0.7307 (0.821) / 1.2556 (0.724) / 2.1136 (0.590) / 3.3471 (0.458) / 6.5976 (0.273)
+(b) a gate the place reads, founded at 0.0 bits, fitted on 4000 answering places of FIT's shown lines by plain descent: their code by step 1: 0.0218 (gate 0.00), 10: 0.0070 (gate 2.78), 100: 0.0057 (gate 4.09), 1000: 0.0049 (gate 6.44), 4000: 0.0045 (gate 9.12) | the gate's mean in bits at items / spaces / ends: 10.87 / 9.01 / 0.83 | its bias 0.37, its slopes' root mean square 0.195
+    READ's lines. kind | items 2 and later: places, her face on the reference / under the fitted gate [its mean, bits] / a gate of 8 bits everywhere | the spaces between: the same | the line's end: the same
+    copy-lowercase     | 160 0.484 / 0.813 [8.02] / 0.859 | 160 0.952 / 0.974 [6.96] / 0.999 |  40 0.871 / 0.861 [0.39] / 0.656
+      code, nats a place       | 1.985 / 1.004 / 0.821 | 0.089 / 0.039 / 0.001 | 0.503 / 0.579 / 1.524
+    reverse-lowercase  | 160 0.198 / 0.525 [8.20] / 0.534 | 160 0.926 / 0.947 [7.44] / 0.971 |  40 0.880 / 0.869 [0.88] / 0.793
+      code, nats a place       | 4.874 / 2.905 / 2.836 | 0.316 / 0.244 / 0.138 | 0.424 / 0.591 / 0.988
+    copy-capitals      | 160 0.979 / 0.995 [9.11] / 0.996 | 160 0.997 / 1.000 [8.03] / 1.000 |  40 0.975 / 0.970 [0.65] / 0.865
+      code, nats a place       | 0.025 / 0.012 / 0.006 | 0.003 / 0.000 / 0.000 | 0.027 / 0.034 / 0.277
+    reverse-capitals   | 160 0.943 / 0.998 [9.49] / 0.998 | 160 0.995 / 1.000 [10.28] / 1.000 |  40 0.997 / 0.997 [1.14] / 0.990
+      code, nats a place       | 0.070 / 0.002 / 0.002 | 0.005 / 0.000 / 0.000 | 0.003 / 0.003 / 0.010
+    copy-digits        | 160 0.992 / 1.000 [14.51] / 1.000 | 160 0.998 / 1.000 [8.17] / 1.000 |  40 0.993 / 0.991 [0.58] / 0.949
+      code, nats a place       | 0.008 / 0.000 / 0.000 | 0.002 / 0.000 / 0.000 | 0.007 / 0.009 / 0.082
+    reverse-digits     | 160 0.960 / 1.000 [13.65] / 1.000 | 160 0.996 / 1.000 [9.73] / 1.000 |  40 0.999 / 0.999 [0.84] / 0.999
+      code, nats a place       | 0.045 / 0.000 / 0.000 | 0.005 / 0.000 / 0.000 | 0.001 / 0.001 / 0.001
