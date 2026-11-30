@@ -1317,13 +1317,15 @@ mod unit_bank_tests {
             sum.add_into(&mut rows);
             let rows_sum = start.elapsed().as_micros();
             assert!(rows == dense && dense.iter().any(|&v| v != 0));
+            // milliseconds to one decimal from microseconds, nearest, in integers (the guard lints bar a float in this crate)
+            let ms = |us: u128| format!("{}.{}", (us + 50) / 1000, (us + 50) % 1000 / 100);
             println!(
-                "BANK_ROWS rep={rep} strands={strands} places={} whole: strands_ms={:.1} sum_ms={:.1} | rows: strands_ms={:.1} sum_ms={:.1} rows={} same_bits=true",
+                "BANK_ROWS rep={rep} strands={strands} places={} whole: strands_ms={} sum_ms={} | rows: strands_ms={} sum_ms={} rows={} same_bits=true",
                 strands * n,
-                whole_strands as f64 / 1e3,
-                whole_sum as f64 / 1e3,
-                rows_strands as f64 / 1e3,
-                rows_sum as f64 / 1e3,
+                ms(whole_strands),
+                ms(whole_sum),
+                ms(rows_strands),
+                ms(rows_sum),
                 sum.rows.len()
             );
         }
