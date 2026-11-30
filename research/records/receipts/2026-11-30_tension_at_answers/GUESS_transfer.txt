@@ -1,0 +1,34 @@
+GUESS_T7, fixed 2026-11-30 05:49 UTC by the run-time thread, before any read of the transfer panel.
+
+The read: `python3 tools/terrain_panel.py transfer OUT [BEFORE [own]]`, 64 rows: 16 copies and 16 reversals of two
+to seven items on the lowercase letters, and as many on the three opening brackets, symbols the world's copies and
+reversals never move. Written by write-next at AB9w STATE.400 (the state whose digit copies and reversals are
+written 16 of 16 whole at none and at one record before), scored by `terrain_panel.py score` (SCORE whole by kind,
+ITEMS the items of a write that stand as the reference's item at the same place).
+
+Hashes of the rows: none before 2a487dc5, one digit record before 47ecce4c, one record before on the row's own
+symbols 2c5165bc.
+
+The statement under test (weight 0.75, sent at 05:36 UTC): a move sits in the relation between places and the
+symbols only in the rows, so a move founded on one set of symbols carries to a set it never moved.
+
+(a) 0.55. At none before, the reversals on letters hold half or more of their items (ITEMS reverse-letters at 0.5
+    or over). A reversal has no repeat to follow, so this is the move alone.
+(b) 0.7. At none before, the copies on letters hold at least as many of their items as the reversals on letters:
+    after its first item a copy can follow the passage's own habit of repeats, a reversal cannot.
+(c) 0.7. The brackets hold fewer of their items than the letters, for both moves: after the equals sign a bracket
+    stands in the closing kind's habit, and three symbols repeat inside a row.
+(d) 0.75. Of the letter rows' items that miss, half or more are digits: where the move does not carry, the symbol
+    comes from the place's habit.
+(e) 0.6. With one digit record before, the letters' items stand within 0.15 of their share at none before.
+(f) 0.7. With one record before on the row's own symbols, the copies on letters hold more of their items than at
+    none before.
+
+What each outcome says. (a) held: the move is free of its symbols at this state, and the statement stands at this
+move. (a) missed with (d) held: the address carries and the symbol is bound to the set the move was founded on; the
+construction that follows is the world's copies, reversals and closes drawn over several sets of symbols, read by
+whether a set never trained then carries. (a) and (d) both missed: the writes are read row by row before anything is
+said.
+
+Not known when this was fixed: whether her passage holds a habit of following repeats on single letters; no read of
+this panel exists.
