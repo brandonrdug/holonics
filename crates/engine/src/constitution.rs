@@ -36,6 +36,9 @@ pub struct Constitution {
     pub(crate) pi: i128,
     /// The packets' level of a tower of scales ([`Constitution::scaled_up`]), none for a field on one scale.
     pub scale: Option<Box<Scale>>,
+    /// [definition; the lead, November 30] **The symbol's word at first order** ([`crate::field::symbol_word`]): the encoding tables'
+    /// shared rows on coprime rings, laid last in the material after the level; none where the tables hold free rows alone.
+    pub word: Option<crate::field::symbol_word::SymbolWord>,
     /// [measurement; agent-inferred, November 6] Where set, every silent place runs its own per-blank rate past the last arrival
     /// too (the clock before §16.47's one-rate stretch), a declared comparison; not part of the state.
     pub per_blank_clock: bool,
@@ -327,6 +330,11 @@ impl Constitution {
                 out.push_str(&u.to_text());
             }
         }
+        // [the lead, November 30] The symbol's word last, its periods' line and its rows' line ([`Constitution::word`]).
+        if let Some(w) = &self.word {
+            let rows: Vec<String> = w.rows.iter().map(i32::to_string).collect();
+            out.push_str(&format!("word {}{}\n{}\n", w.periods.iter().map(usize::to_string).collect::<Vec<_>>().join(" "), if w.pure { " pure" } else { "" }, rows.join(" ")));
+        }
         out
     }
 
@@ -412,6 +420,18 @@ impl Constitution {
                 return refuse("a level's face whose periods are not its unit store's rings");
             }
             field.scale = Some(Box::new(Scale { harmonics, split, coarse, glue, receipt, inside, strand, bank, lane, units, face, join, face_through, rowless, face_count, face_bank, unit_bank }));
+        }
+        // [the lead, November 30] The symbol's word after the level, where the field holds one ([`Constitution::word`]).
+        if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("word ")) {
+            lines.next();
+            let pure = head.ends_with(" pure");
+            let head = head.strip_suffix(" pure").unwrap_or(head);
+            let periods: Vec<usize> = head.split(' ').skip(1).map(|w| w.parse::<usize>().map_err(|_| TowerError::Refused("a word whose periods are not counts"))).collect::<Result<_>>()?;
+            let rows = read_numbers::<i32>(lines.next())?;
+            if !crate::field::symbol_word::periods_lawful(&periods) || rows.len() != crate::field::symbol_word::word_len(&periods, field.declaration.width) {
+                return refuse("a word whose periods are not pairwise coprime or whose rows are not its periods' length");
+            }
+            field.word = Some(crate::field::symbol_word::SymbolWord { periods, rows, pure });
         }
         Ok(field)
     }

@@ -1,0 +1,35 @@
+GUESS_W2, fixed 2026-11-30 07:22 UTC by the lead (read from the clock), before XWp_arm trains a section.
+
+The arm: XWp_arm (X_arm's tables read onto the word on periods 5, 7, 8, 9, pure: the rows move by the rings' terms alone, so they stay in
+the rings' span) 400 sections on e5t3, saves every 200, beside XW (the word at zero) and XA (no word). What it reads: the run-time
+thread's point 5, that a move fixed on symbols whose rows span the rings' terms is fixed on every symbol, at a state whose material read
+its rows' free part and must read the word's alone.
+
+(a) 0.5. The terrain panel at XWp400 one before 40 or more of 96 (it opens at 0).
+(b) 0.35. The held pair at XWp400 one before 10 or more of 35 items (XA400 2, XW400 3).
+(c) 0.35. The held set at XWp400 one before 20 or more of 103 items (XA400 11, XW400 10).
+(d) 0.7. The passage's code over sections 0 to 200 above 4,000,000 (XW 3,347,716): her prose read its rows' free part too.
+(e) 0.6. The seen moves at XWp400 one before 20 or fewer of 64 whole.
+
+No rule takes this to the line: the arm reads the claim, at 400 sections.
+
+Scored 2026-11-30 07:31 UTC by the lead (read from the clock), on p215: XP trained 400 sections (median 1,176 ms over 100 to 400).
+
+  one before                    XP200        XP400        XW400        XA400
+  seen moves (64)                3 (110/303) 16 (172/303) 40 (239/303) 35 (236/303)
+  reverse-capitals (8, pair)     0 (0/35)     0 (1/35)     0 (3/35)     0 (2/35)
+  lowercase (24, set)            0 (1/103)    0 (0/103)    0 (10/103)   0 (11/103)
+  terrain panel 0/1/3/7 before   6 4 4 4     32 22 20 16  75 85 77 72  77 81 72 66
+  at XP400 none before, by kind (sum, difference, product, close, copy, reverse): 1 0 3 0 15 13.
+  The passage's code (passage_code): 6,675,591 over sections 0 to 20, 6,064,521 over 0 to 200, 5,841,996 over 200 to 400 (XW 3,347,716
+  and 3,185,122).
+
+(a) MISSED: 22 of 96 one before (32 none before).
+(b) MISSED: 1 of 35 items.
+(c) MISSED: 0 of 103 items.
+(d) HELD: 6,064,521 over sections 0 to 200, 1.81 times XW's.
+(e) HELD: 16 of 64.
+What the arm read: read onto the word alone, the state is a re-founding of what reads the rows; in 400 sections her copies and
+reversals of digits came back first (15 and 13 of 16 none before) and her arithmetic and closes did not, her prose's code fell from 6.68
+to 5.84 million, and no move reached the held pair or set, while the seen moves themselves stood at 16 of 64: the claim is not read at
+this length, because the moves it is about are not yet held.

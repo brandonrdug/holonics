@@ -4,7 +4,7 @@ seen = ['copy-digits','copy-capitals','copy-brackets','reverse-digits','reverse-
 groups = {'seen': seen, 'pair': ['reverse-capitals'], 'set': ['copy-lowercase','reverse-lowercase','close-lowercase']}
 for n in sys.argv[2:]:
     for b in (0, 1, 3):
-        try: rows = [l.rstrip('\n').split('\t') for l in open(f'{X}/cross_{n}_b{b}/forms.written')]
+        try: rows = [l.rstrip('\n').split('\t') for l in open(f'{X}/cross_{n}_b{b}/forms.written', newline='\n')]
         except FileNotFoundError: continue
         whole, items, lens = {}, {}, {}
         for label, _, w, r in rows:

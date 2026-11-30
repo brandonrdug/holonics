@@ -2030,6 +2030,44 @@ pub fn found_unit_bank(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [definition; the lead, November 30] `found-word STATE STATE_SHA OUT PERIODS RATE [project] [pure]`: **the state whose encodings are the
+/// symbol's word at first order** (`Learner::with_symbol_word`): the rings' rows on `PERIODS` (comma-separated, pairwise coprime, e.g.
+/// `5,7,8,9`) laid last at zero, so every face reads as before, at `RATE` bits where the state carries its entries' own rates; with
+/// `project` the tables' rows read onto the word first (every face changes, each table's share of its power kept printed); with `pure`
+/// the rows take no step of their own. Every other line kept, read back.
+pub fn found_word(args: &[String]) -> Result<()> {
+    // [the lead, November 30] The words `project` (the rows read onto the word, every face changed) and `pure` (the rows take no step of
+    // their own) after RATE.
+    let words: Vec<&str> = args.get(6..).unwrap_or(&[]).iter().map(String::as_str).collect();
+    let (project, pure) = (words.contains(&"project"), words.contains(&"pure"));
+    if args.len() < 6 || words.iter().any(|w| !matches!(*w, "project" | "pure")) || words.len() != usize::from(project) + usize::from(pure) {
+        return Err("found-word STATE STATE_SHA OUT PERIODS RATE [project] [pure]".into());
+    }
+    let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
+    let end = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
+    if end.to_text().as_bytes() != text.as_slice() {
+        return Err("a state that does not read and write back byte for byte".into());
+    }
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err("a founded state's path that exists".into());
+    }
+    let periods: Vec<usize> = args[4].split(',').map(|w| w.parse::<usize>()).collect::<std::result::Result<_, _>>()?;
+    let rate: u32 = args[5].parse()?;
+    let (founded, powers) = end.with_symbol_word(&periods, rate, project, pure).map_err(|e| e.to_string())?;
+    for (t, (before, kept)) in powers.iter().enumerate() {
+        println!("FOUND_WORD_KEPT table={} power_before={before} power_kept={kept} share_kept_micro={}", ["enc", "before", "after"][t], if *before > 0 { kept * 1_000_000 / before } else { 0 });
+    }
+    let written = founded.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    std::fs::write(out, &written)?;
+    let w = founded.field.word.as_ref().ok_or("a founded state with no word")?;
+    println!("FOUND_WORD periods={:?} rows={} at={:?} entries={} own_rates={} lattice={}", w.periods, w.rows.len(), founded.field.word_at().map(|(b, _)| b), founded.field.material_len(), founded.own_rates.is_some(), founded.lattice.is_some());
+    Ok(())
+}
+
 /// [measurement; the formal thread's chart of November 29 18:05 UTC] `read-count-tension UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA
 /// STATE STATE_SHA OUT`: **the count's tension on held rows** (`Constitution::strand_count_tension`): each row's descent covector in the
 /// count's slopes as the state holds them (zero on a state that does not count; on `2^(−48)`), its curvature (on `2^(−72)`) and its held
