@@ -1,0 +1,43 @@
+Her writes on the held lowercase lines at section 800 of the dwell (p253, e5ti), the cross panel with no record before: MX0 (mixed
+lines, no second face) and MXS (mixed lines with the second face), from DS's section 800 without its bank. Each row: the prompt, the
+reference answer and her first line as written. Then the whole lines over the three panels (none, one and three before). Generated
+terrain; nothing here derives from private text.
+
+===== MX0, section 800
+copy e w a =               reference: e w a            wrote: e t a
+copy s i d e o =           reference: s i d e o        wrote: s i d e i
+copy k u n f j d p =       reference: k u n f j d p    wrote: g u n f j d o
+copy m b x =               reference: m b x            wrote: m v x
+copy j f r d i =           reference: j f r d i        wrote: j f u d i
+copy b u m y z =           reference: b u m y z        wrote: b u m & g
+copy k j n u =             reference: k j n u          wrote: k j ? v
+copy d g q s =             reference: d g q s          wrote: d g 9 s
+reverse v h g q =          reference: q g h v          wrote: q g h v
+reverse m g b v c =        reference: c v b g m        wrote: c v v g = v v g b g g
+reverse r t =              reference: t r              wrote: t u
+reverse h n v p x =        reference: x p v n h        wrote: ? p v x "
+reverse v k y =            reference: y k v            wrote: > N v
+reverse i x g =            reference: g x i            wrote: g x i
+reverse s f e j b r s =    reference: s r b j e f s    wrote: s r g j e
+reverse j t a l h s =      reference: s h l a t j      wrote: s K 3 a t j
+held lines whole over the three panels: 8 of 48
+
+===== MXS, section 800
+copy e w a =               reference: e w a            wrote: e w a
+copy s i d e o =           reference: s i d e o        wrote: s i d eic c
+copy k u n f j d p =       reference: k u n f j d p    wrote: k u n f j d<f
+copy m b x =               reference: m b x            wrote: m b x
+copy j f r d i =           reference: j f r d i        wrote: j f u d i
+copy b u m y z =           reference: b u m y z        wrote: b u m y g
+copy k j n u =             reference: k j n u          wrote: k j n u
+copy d g q s =             reference: d g q s          wrote: d g i =
+reverse v h g q =          reference: q g h v          wrote: q gih c
+reverse m g b v c =        reference: c v b g m        wrote: c v b g m
+reverse r t =              reference: t r              wrote: t \t
+reverse h n v p x =        reference: x p v n h        wrote: x p v n h
+reverse v k y =            reference: y k v            wrote: y k v
+reverse i x g =            reference: g x i            wrote: g x i
+reverse s f e j b r s =    reference: s r b j e f s    wrote: s r e f s s s
+reverse j t a l h s =      reference: s h l a t j      wrote: s h l a t j
+held lines whole over the three panels: 28 of 48
+
