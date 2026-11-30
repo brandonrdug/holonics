@@ -1682,6 +1682,9 @@ A never-shown letter's missed reversal is written as a capital 8 times in DH aga
 
 ## 18. The second face's gate is deposited by the shown world and reads place, and the law as the host holds it (added 15:48 UTC)
 
+(Read with §20, added 17:09 UTC: this section's fits took a section to be the answering places of the shown lines. Over every
+place the engine compares, the prompt's among them, the shown world deposits the split shut. "Reads place" stands.)
+
 §17 left one construction: the head's shares read by symbol as a second face under one budget of mass, with a gate that shuts where
 the head points at no item. This section reads, by hand on the same saved state, which gate the shown world itself deposits, sets
 the form beside the one that keeps a single face, and states the law as it now stands in the engine's host half (`field/heard.rs`,
@@ -1960,4 +1963,158 @@ Held still in this play and moving in an arm: her own lift, which takes only her
 the symbol, and the address under the shares' covector. GUESS_LK9 is fixed on this table (`GUESS_lock_shown.txt`).
 
 The guess for the arm stands in its words (§18.6): it was fixed on the equal budget, which is now the founding at zero.
-The rerun on the card is the lead's; it is not read here.
+The rerun on the card is the lead's; §20 reads it.
+
+## 20. The rerun: the shown world shuts the split, because a section compares the prompt's places and the answers tie; planted open at the answers, the split carries both moves to the never-shown letters (added 17:09 UTC)
+
+Receipts: the lead's `receipts/2026-11-30_symbol_word/second_face_p246_p248.txt` (the runs and their panels), `lock_planted_p251.txt`
+(the card's writer on the planted split), `heard_parity_logit.txt`; this thread's `heard/gate_arm_read.py`, `base_read.py`,
+`second_face_rerun_read.txt`, `push_by_place.py`, `push_by_place.txt`, `gate_deposit_all.py`, `gate_deposit_all_out.txt`,
+`plant_slopes.py`, `planted_split_entries.txt`; `GUESS_lock_shown.txt` (LK9 scored, LK10 fixed and scored). Lean `MoveSpan` item 17
+(`second_face_logit_silent_at_a_tie`, `second_face_logit_at_a_silent_head`, `second_face_logit_opens_iff`).
+
+### 20.1 What ran
+
+The lead rebuilt the card half to §19's law (its parity equal to the host on three sections, founded at zero) and ran DHE under the
+card's lock: the DS line's section 800 with its unit bank removed, a `heard 2 0 shares` block founded at zero (the equal budget), 400
+sections of the dwell, saved at 200 and 400, beside its control NBc (the same state, no block). No refusal in 400 sections. One run
+each, not timed in one hold: 983 ms a section with the block, 955 without (medians 984 and 956 in the lead's receipt).
+
+The lead's panels (items at the reference over the panels with none, one and three records before; DHE beside NBc): the reversal on
+the held lowercase letters 29 and 24 of 105 at 200 sections, 22 and 26 at 400; the copy 41 and 52 of 108, then 52 and 52; the
+reversal on the capitals 100 and 101, then 100 and 100; the shown copies 357 and 371 of 372, then 364 and 369. Nothing carried.
+
+### 20.2 The split by place: shut everywhere, with the head still on the reference
+
+Read on the host at tick 2, head 0, on the planted lines of §16 (`sets_rows.tsv`, forty lines a kind). The heard face's share of the
+budget is read two ways that agree within `1e-5` wherever the two faces part: by the law from the block's 225 entries on the place's
+read, and from the engine's joined face.
+
+| place | 200 sections | 400 sections |
+|---|---|---|
+| a shown line's end | 0.035 to 0.044 | 0.010 to 0.014 |
+| a shown kind's answer items | 0.14 to 0.16 | 0.126 to 0.138 |
+| the never-shown letters' answer items, copy and reversal | 0.125, 0.128 | 0.107, 0.099 |
+| the never-shown letters' line ends | 0.066, 0.067 | 0.022, 0.023 |
+
+At the never-shown letters' items at 400 the head holds the reference at 0.812 (copy) and 0.679 (reversal), beside the control's
+0.867 and 0.760; her own face gives it 0.426 and 0.202; joined, 0.466 and 0.252. So the answer to what kept the panels still: the
+split is shut at those items while the head's share sits on the right symbol. The address is not what failed.
+
+The block's bias moved 0.018 bits in 400 sections; the slopes carry the whole split (root mean square 0.047 bits a unit of the read).
+
+### 20.3 GUESS_LK9 scored, and the term it left out
+
+(a) held (the line's end). (b) missed: 0.13 at the shown items where the guess said 0.30 to 0.65. (c) held as worded and says
+little: the split carries by place at a level that is shut. (d) missed (22 and 52 where the guess said 45 to 58 and 66 to 80).
+
+The term: §19.4's play took a section to be the answering places of the shown lines. The engine compares every place past a
+line's first at its own frontier, the prompt's among them. Read at the founding, the equal budget, over every compared place of the
+shown lines (`push_by_place.py`; the covector is `g (1 − g)(σ p(x) − s[x]) / q`, positive toward shut):
+
+| place | places a line | the head on the reference | her face on it | covector a place | part of the line's sum |
+|---|---|---|---|---|---|
+| prompt: an item | 5 | 0.000 | 0.039 | +0.500 | 0.355 |
+| prompt: a space | 7 | 0.409 | 1.000 | +0.268 | 0.266 |
+| prompt: the move's word | 4.5 | 0.250 | 0.903 | +0.366 | 0.234 |
+| prompt: `=` | 1 | 0.000 | 0.082 | +0.500 | 0.071 |
+| answer: the line's end | 1 | 0.000 | 0.991 | +0.500 | 0.071 |
+| answer: a space | 4 | 0.972 | 0.996 | +0.008 | 0.005 |
+| answer: an item | 5 | 0.973 | 0.972 | −0.0007 | 0.000 |
+
+A shown line pushes the split shut by +7.05, and its answer items give none of it. §18.1 had the third line of this already (the
+shown items "neither open nor shut it with any force"); what it and LK8's fit left out is that the rest of the line is compared
+too, and all of it shuts. On the never-shown lines the items would open it (−0.27 a place at the founding, −0.42 at DHE's 400),
+and no section compares those lines.
+
+Three statements carry this (Lean, item 17). With the head holding all its mass on symbols, the budget's covector at a place is the
+heard face's share of the budget less its share of the written symbol's joined mass. So:
+
+- where the two faces give the written symbol alike the covector is nothing, at every split;
+- where the head holds nothing of the written symbol the covector is the heard face's whole share `g`, however little her own face
+  gives that symbol (a prompt's item, which nobody can foretell, shuts the split as hard as a line's end);
+- a place opens the split exactly where the head holds more of the written symbol than her face does.
+
+**The law (0.85).** A split between her face and a heard face is deposited only where the two differ on the written symbol. What
+she is shown and has fitted ties at the answers and differs only where the head is silent, so the shown world deposits the split
+shut. This is §15's first law (no deposit places a gate at an unseen symbol) in the second form: the join changed what an open
+split costs, and it did not change where the split's covector comes from.
+
+### 20.4 The same play over every place
+
+`gate_deposit_all.py` is §19.4's play with a section of every compared place (the rerun's founding state, her state held, 400 shown
+lines). At 400 sections it gives the heard face 0.009 to 0.034 at a line's end, 0.04 at the prompt's items, and 0.16 to 0.31 at
+the shown items, where DHE stands at 0.010 to 0.014, 0.07 and 0.13. The ends and the prompt are met; the items stand about twice
+DHE's. What the play holds still is her own refit: in DHE her face gives a shown item 0.987 and the head 0.974, so the items
+themselves push toward shut (+0.0009 a place), where at the founding they tied. The items follow the prompt's items by the
+likeness of their reads: nothing asks the slopes to part them.
+
+### 20.5 What would hold the split open: places where the head beats her
+
+The play again, with lines on which she is not fitted and the head is making a share of the section's lines. The stand-ins are the
+held letters' own lines (200 of `fit_rows.tsv`; the read is other lowercase lines), so the play spends the held test and an arm
+needs another set. At 400 sections:
+
+| share of lines unfitted | split at shown items | at never-shown items, copy and reversal | at the prompt's items | at line ends | the never-shown reference's share, copy and reversal |
+|---|---|---|---|---|---|
+| none | 0.16 to 0.31 | 0.25, 0.30 | 0.04 | 0.01 to 0.03 | 0.614, 0.378 |
+| 0.05 | 0.28 to 0.47 | 0.40, 0.48 | 0.05 | 0.01 to 0.04 | 0.673, 0.470 |
+| 0.075 | 0.33 to 0.54 | 0.47, 0.54 | 0.05 | 0.01 to 0.05 | 0.698, 0.505 |
+| 0.10 | 0.37 to 0.59 | 0.52, 0.60 | 0.05 | 0.02 to 0.05 | 0.719, 0.534 |
+| 0.25 | 0.53 to 0.75 | 0.69, 0.77 | 0.06 | 0.02 to 0.08 | 0.790, 0.628 |
+
+(her own face gives those references 0.516 and 0.203). Two things follow. The read can part an answer's item from a prompt's item
+once something asks: a tenth of the lines is enough. And the split reads place across sets: fitted with unfitted lowercase lines it
+opens the capitals' and the digits' answers too.
+
+It is a flux and no founding (0.7). With the unfitted lines (a quarter of the section) leaving it after section 200, as when she has
+fitted them, the split at the never-shown items falls from 0.57 and 0.63 at 200 to 0.43 and 0.49 at 400 and 0.31 and 0.37 at 800: the answers
+tie again and the prompt's push leaks into the items. The split is a store held by the flux of places where the heard face
+carries what her own rows do not.
+
+### 20.6 GUESS_LK10: the split planted open at the answers, read by the card's writer
+
+The last link of the second face's consumer, read before any world is built: the block's 225 entries set by hand to the play's at a
+quarter of the lines unfitted (`planted_split_entries.txt`, `plant_slopes.py`), on the rerun's founding state, beside the same state
+with the split shut (her own face). Nothing trained. The lead ran the card's writer on its three cross panels (17:04 UTC;
+`lock_planted_p251.txt`). Items at the reference over the three panels:
+
+| kind | planted open | shut |
+|---|---|---|
+| the reversal on the held lowercase letters | 79 of 105 | 26 |
+| the copy on the held lowercase letters | 81 of 108 | 40 |
+| the reversal on the capitals | 100 of 105 | 96 |
+| the shown copies | 362 of 372 | 363 |
+| close on brackets | 40 of 126 | 94 |
+| close on digits | 17 of 93 | 52 |
+| the reversal on brackets | 60 of 105 | 96 |
+| seen lines at their reference's length | 151 | 181 |
+| seen lines whole | 92 | 121 |
+
+Scored: (a) missed above its range (79 where the guess said 52 to 70; the by-hand share was 0.63, and what the writer's places add
+to it is not read); (b) held (81 in 74 to 90); (c) held (100 beside 96, 362 beside 363); (d) missed (30 lines under the shut
+state's, where the guess allowed 12), by the term the guess named: the split open where the head holds nothing of what the
+reference writes.
+
+**What it says (0.85).** The second face's consumer is whole: with the split open at the answers, both moves reach the never-shown
+letters at three quarters, the reversal as well as the copy, and the shown copies and the capitals' reversal are kept. The costs are
+the plant's own: it was fitted on copies and reversals of three sets, and it stands open at a close's answer (where the reference is
+the item's partner and the head holds the item itself), at the brackets' reversal and at some line ends. Those are places where the
+head holds nothing of the written symbol, the very places the comparison shuts by the split's whole share (§20.3), as far as the
+read tells them from a copy's answer. That was not read here: a deposit over the whole cross world, closes among them, is the arm's.
+
+### 20.7 What stands
+
+1. The corrected law runs on the card (400 sections, no refusal); the second face costs about 28 ms of a 955 ms section.
+2. The shown world deposits the split shut (0.85), by the section's own extent: 18.5 of a line's 27.5 compared places are places the
+   head is silent or wrong at, and the answer's five items and four spaces tie.
+3. Planted open at the answers, the split carries: 26 to 79 of 105 for the reversal and 40 to 81 of 108 for the copy, on a state
+   that was never trained with it.
+4. What deposits it open is a flux of shown places where the head beats her (0.7): lines over symbols she has not fitted. The lead
+   shapes that world (a word that mixes a punctuation set no move has used into a share of the copies and reversals, the lowercase
+   letters kept held); by hand the share of answer items so unfitted wants to be a tenth or more, and the carry is read while she is
+   still unfitted on them.
+
+Not read: the address under the shares' covector over a run (the head's share on the never-shown reference stands 0.05 to 0.08 under
+the control's at 400, one state each); which place kinds cost the planted split its line ends in the panels; the held passage; her
+fit's pace on a newly shown set, which sets how long the flux lasts.

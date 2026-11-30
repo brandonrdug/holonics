@@ -117,7 +117,8 @@ its records are made of, and on nothing else.
 17. **The second face under one budget** (`second_face_sums`, `second_face_gate_step`, `second_face_gate_opens`,
     `second_face_share_written`, `second_face_share_other`, `second_face_keeps_a_grain`, `second_face_her_share`,
     `second_face_her_share_at_zero`; 15:47 UTC; and, 16:31 UTC, `second_face_share_covector_at_a_miss`, `second_face_logit_bounded`,
-    `second_face_logit_prior_less_posterior`). With `p` her face, `s` the head's shares by symbol, `σ` their sum and `g` the
+    `second_face_logit_prior_less_posterior`; and, 17:05 UTC, `second_face_logit_silent_at_a_tie`,
+    `second_face_logit_at_a_silent_head`, `second_face_logit_opens_iff`). With `p` her face, `s` the head's shares by symbol, `σ` their sum and `g` the
     gate, the joined share of a symbol is `(1 − g σ) p + g s`: the mass the head holds on symbols moves under the gate and what
     it holds elsewhere stays hers.
     - The joined shares sum to one whatever `σ` is.
@@ -133,8 +134,13 @@ its records are made of, and on nothing else.
     - Held as a share, the gate's own covector has no bound: at a miss of the head under an open gate it is `1 / (1 − g)`.
       Held as the logit of a two-receiver face it stands within the joined share at every gate, and where the head holds all
       on symbols it is the heard face's prior share of the budget less its share of the written symbol's joined mass.
+    - So a place where the two faces give the written symbol alike says nothing of the split; a place where the head holds
+      nothing of the written symbol shuts it by the heard face's whole share, however little her own face gives that symbol;
+      and a place opens it exactly where the head holds more of the written symbol than her face does. What she is shown and
+      has fitted therefore deposits the split shut: its answers tie, and every other place of a line is one the head is silent
+      at.
     (The engine's `field/heard.rs`, second law, `Constitution::heard_joined` and `Constitution::heard_second`; the same
-    record's §18 and §19.)
+    record's §18, §19 and §20.)
 
 The count beside item 4, not proved here: rings of periods `p₁ … p_k`, one row a residue, hold `∏ pᵢ` symbols on `Σ pᵢ` rows whose
 words span `Σ pᵢ − (k − 1)` dimensions (each word takes one row of every ring, so the rings' sums agree).
@@ -526,6 +532,32 @@ theorem second_face_logit_prior_less_posterior {g p s : ℝ} (hq : (1 - g) * p +
     g * (1 - g) * (p - s) / ((1 - g) * p + g * s) = g - g * s / ((1 - g) * p + g * s) := by
   field_simp
   ring
+
+/-- Where the two faces give the written symbol alike (the head holds all on symbols and `s = p`), the budget's covector is
+nothing at every gate: a place both faces carry says nothing of the split. -/
+theorem second_face_logit_silent_at_a_tie (g p : ℝ) : g * (1 - g) * (1 * p - p) = 0 := by
+  ring
+
+/-- Where the head holds all on symbols and nothing on the written one, the budget's covector over the joined share is the heard
+face's whole share `g`, whatever her face gives the symbol: such a place shuts the split by its share however unsure she is. -/
+theorem second_face_logit_at_a_silent_head {g p : ℝ} (hg : 1 - g ≠ 0) (hp : p ≠ 0) :
+    g * (1 - g) * (1 * p - 0) / ((1 - g * 1) * p + g * 0) = g := by
+  have h : (1 - g * 1) * p + g * 0 = (1 - g) * p := by ring
+  rw [h, sub_zero, one_mul, div_eq_iff (mul_ne_zero hg hp)]
+  ring
+
+/-- Strictly inside the budget, a place opens the split (its covector is under zero) exactly where the head holds more of the
+written symbol than `σ` times her face gives. -/
+theorem second_face_logit_opens_iff {g σ p s : ℝ} (hg0 : 0 < g) (hg1 : g < 1) :
+    g * (1 - g) * (σ * p - s) < 0 ↔ σ * p < s := by
+  have hgg : 0 < g * (1 - g) := mul_pos hg0 (sub_pos.mpr hg1)
+  constructor
+  · intro h
+    by_contra hn
+    have : 0 ≤ g * (1 - g) * (σ * p - s) := mul_nonneg hgg.le (sub_nonneg.mpr (not_lt.mp hn))
+    linarith
+  · intro h
+    exact mul_neg_of_pos_of_neg hgg (sub_neg.mpr h)
 
 end SecondFace
 

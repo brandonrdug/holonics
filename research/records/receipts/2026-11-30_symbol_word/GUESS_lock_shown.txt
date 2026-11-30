@@ -177,3 +177,71 @@ planted lines (several records in one region); (b), (c) her own lift, which take
 carries the symbol, or the address moved by the shares' covector; (d) the writer's draw against a mean share, or her face on
 never-shown letters after the bank's removal.
 Not in this guess: the held passage (these states never met it).
+
+GUESS_LK9 scored 2026-11-30 16:59 UTC on the lead's rerun DHE (the two-receiver gate founded at zero, 400 sections from the DS line's section 800
+with its unit bank removed; states at 200 and 400 read on the host at tick 2, head 0, heard/gate_arm_read.py):
+(a) HELD. The heard face's share at a shown line's end 0.035 to 0.044 at 200 sections and 0.010 to 0.014 at 400.
+(b) MISSED. At the shown kinds' answer items it stands at 0.126 to 0.138 at 400 (0.14 to 0.16 at 200), where I said 0.30 to 0.65.
+(c) HELD AS WORDED, and it says little: the never-shown letters' items stand at 0.107 and 0.099 beside the shown kinds' 0.13 (within
+    0.15) and their line ends at 0.022 and 0.023; the split carries by place at a level that is shut.
+(d) MISSED. The lead's panels at 400: the reversal on never-shown letters 22 of 105 (its control 26), the copy 52 of 108 (52).
+The term misread, named: the by-hand section held the answering places alone. The engine compares every place past a line's first at
+its own frontier, the prompt's among them. Read at the founding over every place of the shown lines (heard/push_by_place.py), the
+budget's covector sums to +7.0 a line toward shut, and the answer items give 0.000 of it: there her face and the head carry the
+reference alike (0.972 and 0.973). The record's §20 holds the read.
+
+GUESS_LK10, fixed 2026-11-30 16:59 UTC by the run-time thread (read from the clock), before the writer reads a planted split.
+
+The question: if the split stood open at the answering places and shut elsewhere, would she write the never-shown letters? This is
+the last link of the second face's consumer (the writer's draw from the joined face), read before any world is built to open it.
+
+The plant: the rerun's founding state (the DS line's section 800, bank removed, the block at zero) with the block's 225 entries set
+by hand to the by-hand deposit's at 400 sections when a quarter of the section's lines are lines she is not fitted on
+(heard/gate_deposit_all.py with the lowercase lines of fit_rows.tsv standing in for them; by hand the heard face's share at the
+never-shown letters' items 0.69 and 0.77, at line ends 0.02 to 0.08, the reference's share 0.516 to 0.790 for the copy and 0.203 to
+0.628 for the reversal). Beside it the same state with the split shut (slopes at zero, bias at -20 bits: her own face).
+The measure: the host's writer (write-next, 32 places a row) on the lead's three cross panels (0, 1 and 3 records before), items
+counted by cross_groups.py over the three panels.
+
+(a) 0.6. The reversal on the held lowercase letters: 52 to 70 of 105 items under the planted split (the shut state near the
+    control's 22 to 29).
+(b) 0.6. The copy on the held lowercase letters: 74 to 90 of 108.
+(c) 0.6. The shown kinds kept: the reversal on the capitals within 8 items of the shut state's, the shown copies within 12.
+(d) 0.5. The seen rows written at their reference's length within 12 of the shut state's.
+A miss names its term: (a), (b) the place's read where the writer opens it (the last place of a region, with records before it)
+differs from a planted single line's, so the slopes fitted on single lines do not open there; or the head's shares at the writer's
+places; (c), (d) the split open at a place where the head holds nothing of what the reference writes.
+Not in this guess: a trained state. The plant is a ruler's, and what world would deposit such a split is the record's §20.
+
+GUESS_LK10 scored 2026-11-30 17:14 UTC from the lead's card writer (lock_planted_p251.txt, 17:04 UTC), items over the three panels, planted open
+beside shut: the reversal on the held lowercase letters 79 of 105 beside 26; the copy 81 of 108 beside 40; the reversal on the
+capitals 100 beside 96; the shown copies 362 of 372 beside 363; seen lines at their reference's length 151 beside 181.
+(a) MISSED, above its range (79 where I said 52 to 70). (b) HELD. (c) HELD. (d) MISSED (30 lines under, where I allowed 12), by
+the term the guess named: the split open where the head holds nothing of what the reference writes (a close's answer, some ends).
+The term of (a) is not read: the by-hand share at the planted lines' items was 0.63, and the writer's places gave 0.75.
+
+GUESS_LK11, fixed 2026-11-30 17:14 UTC by the run-time thread (read from the clock), before any state of the lead's arms MXS and MX0 is read.
+
+The arms (the lead, p252): 400 sections of the dwell with the terrain word mixed (half the copies and reversals are lines of two to
+seven items, each item one of 18 marks no move has used with probability one half, else one of the 39 shown symbols; closes
+untouched; no lowercase letter), MXS from the second face founded at zero, MX0 from the same state with no block. Saves and panels
+at 100, 200, 300, 400. DHE and NBc stand as the arms without the word.
+
+What it stands on: the play of §20.5 (her state held). At a quarter of the lines unfitted the split at the never-shown items stays
+near 0.48 to 0.52 through section 100 while everything else shuts, and only then rises (0.57 and 0.63 at 200, 0.69 and 0.77 at
+400). A mark is met about 44 times a section under each move, about what a capital met when its reversal was first shown, so she
+fits the marks within a few hundred sections at most; once fitted, a mixed line's items tie or push shut, and the split leaks.
+
+(a) 0.6. The split is deposited otherwise than in DHE: at 100 sections the heard face's share at the shown kinds' answer items
+    stands at 0.25 or more (DHE at 200: 0.14 to 0.16), with the shown line ends under 0.15.
+(b) 0.5. It is a flux: at the never-shown letters' items the split at 400 sections stands under the larger of its values at 100
+    and 200.
+(c) 0.5. MXS's held panels, the larger of 100 and 200 sections: the reversal 38 to 58 of 105, the copy 60 to 78 of 108.
+(d) 0.5. MXS at 400: the reversal 28 to 45 of 105, the copy 52 to 70 of 108.
+(e) 0.6. MX0 stands within 10 items of NBc on both held kinds at 400 (mixed lines alone do not bring the write).
+(f) 0.55. The shown kinds kept: MXS's reversal on the capitals within 8 of MX0's at 400, its shown copies within 12.
+A miss names its term: (a) the closes' answers and the mixed prompts add shutting places the play did not hold, or the head's lock
+on a mark stands under her face from the first sections; (b), (d) she stays unfitted on the marks past 200 sections, and then the
+split keeps opening (the reversal at 400 above 58); (c) the writer's places against the planted lines' share, as in LK10 (a);
+(e) the mixed lines teach her own address to read place where a set no longer places a line.
+Not in this guess: the held passage; the closes' cost under a trained split (read from the panels when they come).
