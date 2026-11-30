@@ -1,0 +1,10 @@
+# python3 -I tools/wave_kind.py --first 3200 .local/wt/lead/.local/run/wavewrite/w_16000/forms.written   (2026-11-30 18:30:50 UTC, host, 2 threads)
+# w_16000
+wave:0 hers: samples=3200 mean_level=4.78 steps(0,1,2,3+)=0.71,0.24,0.03,0.030 transition_nats=1.033 period_strength_median=0.24 lag_median=222 between_sources=0.855 beyond_both_by_2+=0.0246
+wave:0 held: samples=3200 mean_level=6.03 steps(0,1,2,3+)=0.68,0.30,0.02,0.005 transition_nats=1.166 period_strength_median=0.40 lag_median=195 between_sources=0.851 beyond_both_by_2+=0.0039
+wave:32 hers: samples=3200 mean_level=4.51 steps(0,1,2,3+)=0.73,0.21,0.03,0.029 transition_nats=1.015 period_strength_median=0.25 lag_median=140 between_sources=0.863 beyond_both_by_2+=0.0244
+wave:32 held: samples=3200 mean_level=6.45 steps(0,1,2,3+)=0.78,0.17,0.02,0.023 transition_nats=0.844 period_strength_median=0.78 lag_median=186 between_sources=0.881 beyond_both_by_2+=0.0232
+wave:64 hers: 102 samples of sound, too few to read
+wave:64 held: samples=3200 mean_level=6.10 steps(0,1,2,3+)=0.49,0.31,0.08,0.123 transition_nats=1.553 period_strength_median=0.36 lag_median=112 between_sources=0.745 beyond_both_by_2+=0.0885
+wave:96 hers: samples=3200 mean_level=5.45 steps(0,1,2,3+)=0.67,0.26,0.03,0.035 transition_nats=1.142 period_strength_median=0.19 lag_median=200 between_sources=0.829 beyond_both_by_2+=0.0326
+wave:96 held: samples=3200 mean_level=5.76 steps(0,1,2,3+)=0.64,0.24,0.04,0.074 transition_nats=1.275 period_strength_median=0.75 lag_median=70 between_sources=0.835 beyond_both_by_2+=0.0467
