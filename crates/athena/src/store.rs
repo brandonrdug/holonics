@@ -390,6 +390,8 @@ pub fn train(args: &[String], realization: &mut dyn Realization) -> Result<()> {
     // [definition; the lead, November 22, the second precision pass] Under a lattice the trainer also sums the whole words (each read part
     // plus its rest): at a save their mean is written as `WHOLE.k` beside `MEAN.k` (the mean of read parts), and each family's spread, the
     // end's whole words less that mean, re-founds the families whose spread moved a place ([`Learner::refound_lattice`]).
+    // [the run-time thread, November 30] Where the lattice holds its own window the save writes `WHOLE.k` and re-founds nothing: the
+    // window's count is the state's ([`holonics_engine::field::LatticeWindow`]), and a save is a write.
     let mut whole = learner.lattice.as_ref().map(|_| MaterialMean::new(learner.field.material_len()));
     // The step's price since the last save ([`Receipt::transfer`] and [`Receipt::external`]), printed and never acted on.
     let (mut transfers, mut externals, mut curvatures, mut priced, mut since) = (0i128, 0i128, 0i128, 0usize, 0usize);
@@ -628,6 +630,9 @@ pub fn train(args: &[String], realization: &mut dyn Realization) -> Result<()> {
         if let Some(w) = whole.as_mut() {
             w.take_whole(&learner).map_err(|e| e.to_string())?;
         }
+        // [definition; the run-time thread, November 30] Where the lattice holds its own window its count is the state's: the section's
+        // whole words join it, and the lattice is re-founded where it closes, whatever the saves ([`Learner::lattice_tick`]).
+        let window_closed = learner.lattice_tick().map_err(|e| e.to_string())?;
         host[3] += mean_start.elapsed().as_nanos();
         let lines_start = std::time::Instant::now();
         if receipt.sites as u64 != tally.domain {
@@ -761,6 +766,9 @@ pub fn train(args: &[String], realization: &mut dyn Realization) -> Result<()> {
         host[5] += pass_start.elapsed().as_nanos();
         done += 1;
         since += 1;
+        if let Some(n) = window_closed {
+            println!("STORE_LATTICE k={done} refounded={n} window={} {}", learner.lattice.as_ref().and_then(|l| l.window.as_ref()).map_or(0, |w| w.every), lattice_line(&learner));
+        }
         let saves_start = std::time::Instant::now();
         if done % save == 0 || done == sections {
             let refounded = save_whole(&mut learner, whole.as_ref(), out, done)?;
@@ -1244,10 +1252,13 @@ pub fn found_level_lane(args: &[String]) -> Result<()> {
     }
     // A lattice is folded back, the lane founded on the end and on the mean alike, and the lattice founded again from the laned mean.
     let latticed = end.lattice.is_some();
+    // [the run-time thread, November 30] The lattice's window keeps its count through the founding and opens again over the laned material.
+    let window = end.lattice.as_ref().and_then(|l| l.window.as_ref()).map(|w| w.every);
     let founded = end.unlatticed().map_err(|e| e.to_string())?.level_laned(&keys).map_err(|e| e.to_string())?;
     let founded = if latticed {
         let laned_mean = mean.unlatticed().map_err(|e| e.to_string())?.level_laned(&keys).map_err(|e| e.to_string())?;
-        founded.with_lattice_from(&laned_mean).map_err(|e| e.to_string())?
+        let founded = founded.with_lattice_from(&laned_mean).map_err(|e| e.to_string())?;
+        if window.is_some() { founded.with_lattice_window(window).map_err(|e| e.to_string())? } else { founded }
     } else {
         founded
     };
@@ -3421,6 +3432,9 @@ pub fn set_rate(args: &[String]) -> Result<()> {
 /// [definition; the lead, November 22, the second precision pass] At a save under a lattice: the whole words' mean since the save before
 /// written as `OUT/WHOLE.k` (a learner whose material is that mean, with no lattice), and the lattice re-founded from the end's whole words
 /// against it ([`Learner::refound_lattice`]); `None` where no lattice is set.
+/// [definition; the run-time thread, November 30] Where the lattice holds its own window ([`holonics_engine::field::LatticeWindow`]) the
+/// save writes `WHOLE.k` and re-founds nothing (`None`): the lattice is re-founded where the state's own count closes
+/// ([`Learner::lattice_tick`]), so the saves' cadence changes no bit of the training.
 fn save_whole(learner: &mut Learner, whole: Option<&MaterialMean>, out: &Path, done: usize) -> Result<Option<usize>> {
     let Some(w) = whole else { return Ok(None) };
     if w.states() == 0 {
@@ -3433,6 +3447,9 @@ fn save_whole(learner: &mut Learner, whole: Option<&MaterialMean>, out: &Path, d
         *slot = i32::try_from(v).map_err(|_| "a whole word's mean past its 32-bit word")?;
     }
     write_new(&out.join(format!("WHOLE.{done}")), at_mean.to_text().as_bytes())?;
+    if learner.lattice.as_ref().is_some_and(|l| l.window.is_some()) {
+        return Ok(None);
+    }
     Ok(Some(learner.refound_lattice(&values).map_err(|e| e.to_string())?))
 }
 
@@ -3481,6 +3498,49 @@ pub fn set_lattice(args: &[String]) -> Result<()> {
     }
     std::fs::write(out, &written)?;
     println!("SET_LATTICE families={} entries_read_coarser={dropped} of {} widest_read_bits={widest}", families.len(), latticed.field.material_len());
+    Ok(())
+}
+
+/// [definition; the run-time thread, November 30] `set-lattice-window STATE STATE_SHA EVERY OUT`: **a learner whose lattice holds its own
+/// window** ([`Learner::with_lattice_window`]): the states its spread is read over are counted in the state, `EVERY` sections a window,
+/// opened with no state joined, and the trainer re-founds the lattice where that count closes and nowhere else; `off` takes the window
+/// off, and the trainer re-founds at its saves again. Every other line byte for byte, read back and checked. The window is law and is
+/// carried in the learner's state. It writes a new state.
+/// Reason: until this day the trainer re-founded at every save from the states since the save before, so a run's `SAVE` set when each
+/// family's unit was read and over how many sections, and two runs that differed in their saves alone trained apart (the record of
+/// November 30). With `EVERY` the count between the line's own saves, a state saved where a window opens trains to the bits it did.
+pub fn set_lattice_window(args: &[String]) -> Result<()> {
+    if args.len() != 5 {
+        return Err("set-lattice-window STATE STATE_SHA EVERY OUT (EVERY a count of sections, or off)".into());
+    }
+    let text = String::from_utf8(pinned_read(&args[1], &args[2], STATE_BUDGET)?)?;
+    let before = Learner::from_text(&text).map_err(|e| e.to_string())?;
+    let every = match args[3].as_str() {
+        "off" => None,
+        v => Some(v.parse::<u64>().ok().filter(|&e| e >= 1 && i64::try_from(e).is_ok()).ok_or("EVERY is a count of sections, one or more, or off")?),
+    };
+    let out = Path::new(&args[4]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let had = before.lattice.as_ref().and_then(|l| l.window.as_ref()).map(|w| (w.every, w.mean.states()));
+    let next = before.with_lattice_window(every).map_err(|e| e.to_string())?;
+    let written = next.to_text();
+    let back = Learner::from_text(&written).map_err(|e| e.to_string())?;
+    if back.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    if back.with_lattice_window(None).map_err(|e| e.to_string())?.to_text() != before.with_lattice_window(None).map_err(|e| e.to_string())?.to_text() {
+        return Err("a lattice's window that changed another line".into());
+    }
+    std::fs::write(out, &written)?;
+    println!(
+        "SET_LATTICE_WINDOW every={} before={} entries={} {}",
+        every.map_or("off".to_string(), |e| e.to_string()),
+        had.map_or("off".to_string(), |(e, n)| format!("{e}:{n}")),
+        next.field.material_len(),
+        lattice_line(&next)
+    );
     Ok(())
 }
 

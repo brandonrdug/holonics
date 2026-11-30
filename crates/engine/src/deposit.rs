@@ -477,7 +477,7 @@ impl MaterialMean {
         self.join(learner.field.material_len(), learner.whole_material().into_iter())
     }
 
-    fn join(&mut self, len: usize, values: impl Iterator<Item = i64>) -> Result<()> {
+    pub(crate) fn join(&mut self, len: usize, values: impl Iterator<Item = i64>) -> Result<()> {
         if len != self.sum.len() || self.states >= 1 << 31 {
             return refuse("a material joined to a mean of another length, or past the states its sums hold");
         }
