@@ -1,0 +1,19 @@
+The run-time thread's GUESS_B1 arm DC0 (GUESS_bank_readout.txt, 124003d6b), run by the lead on p222 (09:05 to 09:13 UTC): DC's founding
+(the pure word on (3, 5, 7), the code key located from her rows, five tables) with the unit bank's readout R at zero and held
+(hold-bank-read: 65,792 entries at the held rate, so R forms no product in her face), the dwell on the cross world alone, 400 sections on
+e5t6 (median 1,135 ms), the cross panel at 200 and 400. Scored by the lead 2026-11-30 09:13 UTC (read from the clock), over the
+three panels (0, 1 and 3 before), items at the reference:
+
+                                   DC0 (R out)   DC (R as trained)
+  copy-lowercase (held set)        47 of 108      4 of 108
+  shown copies (digits, capitals,  325 of 372    348 of 372
+    brackets)
+  reverse-capitals (held pair)      6 of 105      8 of 105
+  reverse-digits (shown)           52 of 108     61 of 108
+  seen moves whole, one before     20 of 64      27 of 64
+
+GUESS_B1: (a) copy-lowercase 36 or more of 108 at 0.65: HELD (47). (b) shown copies 84 or more of 126 at 0.6: HELD (325 of 372, 0.87).
+(c) reverse-capitals 15 or fewer of 105 at 0.7: HELD (6).
+What it read: with the bank's free readout out of her face, a copy shown on the digits, capitals and brackets writes the held lowercase
+letter itself in 47 of 108 items on the word alone; the readout's free row a symbol had held the shown moves as a list of the symbols
+it wrote. The reversal on the held capitals, shown on 13 symbols under a word of rank 13, is not carried.

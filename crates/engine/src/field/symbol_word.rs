@@ -35,8 +35,10 @@ pub struct SymbolWord {
     /// by its rings' terms, so it stays in their span (the run-time thread's point 5: a move fixed on symbols whose rows span the rings'
     /// terms is fixed on every symbol). Written as the word `pure` after the periods.
     pub pure: bool,
-    /// [definition; the lead, November 30] Where set, the word ties the two moment tables beside the three encodings. Written `five`.
-    pub five: bool,
+    /// [definition; the lead, November 30] The class tables the word ties: 3 (the encodings), 5 (and the two moment tables, written
+    /// `five`) or 6 (and the unit bank's readout `R`, written `six`; the run-time thread's read of 09:10 UTC that `R` holds a move as the
+    /// list of symbols it was shown writing, one free row a symbol).
+    pub tables: usize,
     /// [definition; the lead, November 30] Each symbol's residue on each ring, `(A + 1) · J` numbers symbol by symbol, where the founding
     /// handed a key; `u mod m_j` where none. Written as a line `key …` after the rows.
     pub key: Option<Vec<usize>>,
@@ -48,6 +50,10 @@ impl SymbolWord {
         residue(&self.periods, self.key.as_deref(), u, j)
     }
 }
+
+/// [definition; the lead, November 30] A class table a word ties: its first entry in the material, its width and its count of rows (the
+/// encodings' and the moment tables' `A + 1`, the unit bank's readout's `A`).
+pub type Table = (usize, usize, usize);
 
 /// Symbol `u`'s residue on ring `j` under `key` (`u mod m_j` where none).
 pub fn residue(periods: &[usize], key: Option<&[usize]>, u: usize, j: usize) -> usize {
@@ -84,12 +90,12 @@ fn at(periods: &[usize], widths: &[usize], t: usize, j: usize, r: usize, c: usiz
 
 /// **The fold**: each word entry's covector is the sum of the covectors of its table's rows at its residue, `γ_j[r] = Σ_(u : r_j(u) = r)
 /// γ(u)`, written over `g[base..]` (`base` the word's start in the material, `tables` each table's start and width); the symbols are the
-/// tables' `alphabet + 1` rows.
-pub fn fold(tables: &[(usize, usize)], alphabet: usize, periods: &[usize], key: Option<&[usize]>, g: &mut [i128], base: usize) {
+/// tables' rows.
+pub fn fold(tables: &[Table], periods: &[usize], key: Option<&[usize]>, g: &mut [i128], base: usize) {
     let widths: Vec<usize> = tables.iter().map(|t| t.1).collect();
     g[base..base + word_len(periods, &widths)].fill(0);
-    for (t, &(start, width)) in tables.iter().enumerate() {
-        for u in 0..=alphabet {
+    for (t, &(start, width, rows)) in tables.iter().enumerate() {
+        for u in 0..rows {
             for j in 0..periods.len() {
                 let r = residue(periods, key, u, j);
                 for c in 0..width {
@@ -102,10 +108,10 @@ pub fn fold(tables: &[(usize, usize)], alphabet: usize, periods: &[usize], key: 
 
 /// **The unfold**: each table row's step gains the steps of its rings' rows at its residues, `s(u) += Σ_j s_j[r_j(u)]`, so a row's
 /// entry moves by the series' sum of its terms' steps.
-pub fn unfold(tables: &[(usize, usize)], alphabet: usize, periods: &[usize], key: Option<&[usize]>, step: &mut [i128], base: usize) {
+pub fn unfold(tables: &[Table], periods: &[usize], key: Option<&[usize]>, step: &mut [i128], base: usize) {
     let widths: Vec<usize> = tables.iter().map(|t| t.1).collect();
-    for (t, &(start, width)) in tables.iter().enumerate() {
-        for u in 0..=alphabet {
+    for (t, &(start, width, rows)) in tables.iter().enumerate() {
+        for u in 0..rows {
             for c in 0..width {
                 let shared: i128 = (0..periods.len()).map(|j| step[base + at(periods, &widths, t, j, residue(periods, key, u, j), c)]).sum();
                 step[start + u * width + c] += shared;
@@ -119,19 +125,19 @@ pub fn unfold(tables: &[(usize, usize)], alphabet: usize, periods: &[usize], key
 /// rings' terms, ring after ring, until a sweep no longer lowers the residual's square), the rows then set to the terms' sum and the terms
 /// returned as the word's rows. Also each table's power before and the power its rows keep (`Σ E²` and `Σ (Σ_j S_j)²`, on the tables' grain
 /// squared). A founding that changes every face: the free rows' remainder `E − Σ_j S_j` leaves.
-pub fn project(tables: &[(usize, usize)], alphabet: usize, periods: &[usize], key: Option<&[usize]>, theta: &mut [i32]) -> (Vec<i32>, Vec<(i128, i128)>) {
+pub fn project(tables: &[Table], alphabet: usize, periods: &[usize], key: Option<&[usize]>, theta: &mut [i32]) -> (Vec<i32>, Vec<(i128, i128)>) {
     let widths: Vec<usize> = tables.iter().map(|t| t.1).collect();
     let mut rows = vec![0i32; word_len(periods, &widths)];
     let mut powers = Vec::new();
     let div_nearest = |a: i128, b: i128| if a >= 0 { (2 * a + b) / (2 * b) } else { -((-2 * a + b) / (2 * b)) };
-    let members: Vec<Vec<Vec<usize>>> = (0..periods.len()).map(|j| (0..periods[j]).map(|r| (0..=alphabet).filter(|&u| residue(periods, key, u, j) == r).collect()).collect()).collect();
-    for (t, &(start, width)) in tables.iter().enumerate() {
+    for (t, &(start, width, rows_of)) in tables.iter().enumerate() {
+        let members: Vec<Vec<Vec<usize>>> = (0..periods.len()).map(|j| (0..periods[j]).map(|r| (0..rows_of.min(alphabet + 1)).filter(|&u| residue(periods, key, u, j) == r).collect()).collect()).collect();
         let (mut before, mut kept) = (0i128, 0i128);
         for c in 0..width {
-            let e: Vec<i128> = (0..=alphabet).map(|u| i128::from(theta[start + u * width + c])).collect();
+            let e: Vec<i128> = (0..rows_of).map(|u| i128::from(theta[start + u * width + c])).collect();
             let mut terms: Vec<Vec<i128>> = periods.iter().map(|&m| vec![0i128; m]).collect();
             let fit = |terms: &[Vec<i128>], u: usize| -> i128 { (0..periods.len()).map(|j| terms[j][residue(periods, key, u, j)]).sum() };
-            let residual = |terms: &[Vec<i128>]| -> i128 { (0..=alphabet).map(|u| (e[u] - fit(terms, u)).pow(2)).sum() };
+            let residual = |terms: &[Vec<i128>]| -> i128 { (0..rows_of).map(|u| (e[u] - fit(terms, u)).pow(2)).sum() };
             let mut last = residual(&terms);
             loop {
                 for (j, &m) in periods.iter().enumerate() {
@@ -150,7 +156,7 @@ pub fn project(tables: &[(usize, usize)], alphabet: usize, periods: &[usize], ke
                 }
                 last = now;
             }
-            for u in 0..=alphabet {
+            for u in 0..rows_of {
                 let f = fit(&terms, u);
                 before += e[u] * e[u];
                 kept += f * f;
@@ -173,14 +179,14 @@ pub fn project(tables: &[(usize, usize)], alphabet: usize, periods: &[usize], ke
 /// sweeps go on while the rows' residual square falls; the key of the least residual is returned with that residual and the residual
 /// under `u mod m_j`. A founding's opening key lifted from the state's own rows (`agent-inferred`: the gene's clause), never a reading's
 /// law: the field's own location of a key by deposition is owed.
-pub fn locate_key(tables: &[(usize, usize)], alphabet: usize, periods: &[usize], theta: &[i32]) -> (Vec<usize>, i128, i128) {
+pub fn locate_key(tables: &[Table], alphabet: usize, periods: &[usize], theta: &[i32]) -> (Vec<usize>, i128, i128) {
     let j_count = periods.len();
     let symbols = alphabet + 1;
     let mut key: Vec<usize> = (0..symbols).flat_map(|u| periods.iter().map(move |&m| u % m)).collect();
     let residual_of = |key: &[usize]| -> (i128, Vec<i32>) {
         let mut copy = theta.to_vec();
         let (rows, _) = project(tables, alphabet, periods, Some(key), &mut copy);
-        let residual: i128 = tables.iter().map(|&(start, width)| (start..start + symbols * width).map(|i| (i128::from(theta[i]) - i128::from(copy[i])).pow(2)).sum::<i128>()).sum();
+        let residual: i128 = tables.iter().map(|&(start, width, rows)| (start..start + rows * width).map(|i| (i128::from(theta[i]) - i128::from(copy[i])).pow(2)).sum::<i128>()).sum();
         (residual, rows)
     };
     let widths: Vec<usize> = tables.iter().map(|t| t.1).collect();
@@ -197,7 +203,8 @@ pub fn locate_key(tables: &[(usize, usize)], alphabet: usize, periods: &[usize],
         for j in 0..j_count {
             for u in 0..symbols {
                 let mut cost = vec![0i128; periods[j]];
-                for (t, &(start, width)) in tables.iter().enumerate() {
+                for (t, &(start, width, rows_of)) in tables.iter().enumerate().filter(|(_, tb)| u < tb.2) {
+                    let _ = rows_of;
                     for c in 0..width {
                         let other: i128 = (0..j_count).filter(|&k| k != j).map(|k| i128::from(rows[at(periods, &widths, t, k, key[u * j_count + k], c)])).sum();
                         let left = i128::from(theta[start + u * width + c]) - other;
@@ -228,7 +235,7 @@ pub fn locate_key(tables: &[(usize, usize)], alphabet: usize, periods: &[usize],
 /// the key of the least residual is returned with that residual and the opening's. Refused (`None`) where the rings hold fewer addresses
 /// than `distinct`. A founding's opening key (`agent-inferred`, the gene's clause and the atlas row's code length); its location by
 /// deposition is owed.
-pub fn locate_code(tables: &[(usize, usize)], alphabet: usize, periods: &[usize], theta: &[i32], distinct: usize) -> Option<(Vec<usize>, i128, i128)> {
+pub fn locate_code(tables: &[Table], alphabet: usize, periods: &[usize], theta: &[i32], distinct: usize) -> Option<(Vec<usize>, i128, i128)> {
     let addresses: usize = periods.iter().product();
     let (j_count, symbols) = (periods.len(), alphabet + 1);
     if distinct > addresses || distinct > symbols {
@@ -240,7 +247,7 @@ pub fn locate_code(tables: &[(usize, usize)], alphabet: usize, periods: &[usize]
     let fitted = |key: &[usize]| -> (i128, Vec<i32>) {
         let mut copy = theta.to_vec();
         let (rows, _) = project(tables, alphabet, periods, Some(key), &mut copy);
-        let residual: i128 = tables.iter().map(|&(start, width)| (start..start + symbols * width).map(|i| (i128::from(theta[i]) - i128::from(copy[i])).pow(2)).sum::<i128>()).sum();
+        let residual: i128 = tables.iter().map(|&(start, width, rows)| (start..start + rows * width).map(|i| (i128::from(theta[i]) - i128::from(copy[i])).pow(2)).sum::<i128>()).sum();
         (residual, rows)
     };
     let (opening, _) = fitted(&key);
@@ -257,7 +264,7 @@ pub fn locate_code(tables: &[(usize, usize)], alphabet: usize, periods: &[usize]
         for a in 0..addresses {
             let r = address(a);
             let mut f = Vec::new();
-            for (t, &(_, width)) in tables.iter().enumerate() {
+            for (t, &(_, width, _)) in tables.iter().enumerate() {
                 for c in 0..width {
                     f.push((0..j_count).map(|j| i128::from(rows[at(periods, &widths, t, j, r[j], c)])).sum::<i128>());
                 }
@@ -265,7 +272,7 @@ pub fn locate_code(tables: &[(usize, usize)], alphabet: usize, periods: &[usize]
             fits.push(f);
         }
         let square: Vec<i128> = fits.iter().map(|f| f.iter().map(|v| v * v).sum()).collect();
-        let row_of = |u: usize| -> Vec<i128> { tables.iter().flat_map(|&(start, width)| (0..width).map(move |c| i128::from(theta[start + u * width + c]))).collect() };
+        let row_of = |u: usize| -> Vec<i128> { tables.iter().flat_map(|&(start, width, rows)| (0..width).map(move |c| if u < rows { i128::from(theta[start + u * width + c]) } else { 0 })).collect() };
         let cost: Vec<Vec<i128>> = (0..symbols).map(|u| {
             let e = row_of(u);
             (0..addresses).map(|a| square[a] - 2 * e.iter().zip(&fits[a]).map(|(x, y)| x * y).sum::<i128>()).collect()
@@ -304,7 +311,7 @@ mod tests {
         assert_eq!(word_len(&[5, 7, 8, 9], &[224, 224, 224]), 3 * 29 * 224);
         assert!(key_lawful(&[2, 3], 1, &[1, 2, 0, 0]) && !key_lawful(&[2, 3], 1, &[2, 0, 0, 0]) && !key_lawful(&[2, 3], 1, &[0, 0]));
         let (a, w, periods) = (11usize, 3usize, [2usize, 3]);
-        let layout = [(0, w), ((a + 1) * w, w), (2 * (a + 1) * w, w)];
+        let layout = [(0, w, a + 1), ((a + 1) * w, w, a + 1), (2 * (a + 1) * w, w, a + 1)];
         let base = 3 * (a + 1) * w;
         let n = base + word_len(&periods, &[w, w, w]);
         let mut k = 0u64;
@@ -315,9 +322,9 @@ mod tests {
         let mut g: Vec<i128> = (0..n).map(|_| draw()).collect();
         let s: Vec<i128> = (0..n).map(|i| if i >= base { draw() } else { 0 }).collect();
         let g_rows = g.clone();
-        fold(&layout, a, &periods, None, &mut g, base);
+        fold(&layout, &periods, None, &mut g, base);
         let mut unfolded = s.clone();
-        unfold(&layout, a, &periods, None, &mut unfolded, base);
+        unfold(&layout, &periods, None, &mut unfolded, base);
         let left: i128 = (base..n).map(|i| g[i] * s[i]).sum();
         let right: i128 = (0..base).map(|i| g_rows[i] * unfolded[i]).sum();
         assert_eq!(left, right);
@@ -326,7 +333,7 @@ mod tests {
         let planted: Vec<usize> = (0..=a).flat_map(|u| [(u * 7 + 1) % 2, (u * 5 + 2) % 3]).collect();
         let mut theta = vec![0i32; base];
         let terms: Vec<i32> = (0..word_len(&periods, &[w, w, w])).map(|i| (crate::passage::mix(0xBEEF, i as u64) % 2001) as i32 - 1000).collect();
-        for (t, &(start, width)) in layout.iter().enumerate() {
+        for (t, &(start, width, _)) in layout.iter().enumerate() {
             for u in 0..=a {
                 for c in 0..width {
                     theta[start + u * width + c] = (0..2).map(|j| terms[at(&periods, &[w, w, w], t, j, planted[u * 2 + j], c)]).sum();
