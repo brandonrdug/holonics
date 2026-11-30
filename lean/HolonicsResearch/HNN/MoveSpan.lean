@@ -116,7 +116,8 @@ its records are made of, and on nothing else.
     letter what the head holds.)
 17. **The second face under one budget** (`second_face_sums`, `second_face_gate_step`, `second_face_gate_opens`,
     `second_face_share_written`, `second_face_share_other`, `second_face_keeps_a_grain`, `second_face_her_share`,
-    `second_face_her_share_at_zero`; 15:47 UTC). With `p` her face, `s` the head's shares by symbol, `σ` their sum and `g` the
+    `second_face_her_share_at_zero`; 15:47 UTC; and, 16:31 UTC, `second_face_share_covector_at_a_miss`, `second_face_logit_bounded`,
+    `second_face_logit_prior_less_posterior`). With `p` her face, `s` the head's shares by symbol, `σ` their sum and `g` the
     gate, the joined share of a symbol is `(1 − g σ) p + g s`: the mass the head holds on symbols moves under the gate and what
     it holds elsewhere stays hers.
     - The joined shares sum to one whatever `σ` is.
@@ -129,8 +130,11 @@ its records are made of, and on nothing else.
       within `−log ε` of hers.
     - Her face's part of the joined share stands between nothing and one and is one at a gate of zero: her logits take her
       own covector scaled by it, and at a gate of zero they take it whole.
+    - Held as a share, the gate's own covector has no bound: at a miss of the head under an open gate it is `1 / (1 − g)`.
+      Held as the logit of a two-receiver face it stands within the joined share at every gate, and where the head holds all
+      on symbols it is the heard face's prior share of the budget less its share of the written symbol's joined mass.
     (The engine's `field/heard.rs`, second law, `Constitution::heard_joined` and `Constitution::heard_second`; the same
-    record's §18.)
+    record's §18 and §19.)
 
 The count beside item 4, not proved here: rings of periods `p₁ … p_k`, one row a residue, hold `∏ pᵢ` symbols on `Σ pᵢ` rows whose
 words span `Σ pᵢ − (k − 1)` dimensions (each word takes one row of every ring, so the rings' sums agree).
@@ -489,6 +493,39 @@ theorem second_face_her_share {g σ p s : ℝ} (hw : 0 ≤ 1 - g * σ) (hp : 0 �
 theorem second_face_her_share_at_zero {p : ℝ} (hp : p ≠ 0) (σ s : ℝ) :
     (1 - 0 * σ) * p / ((1 - 0 * σ) * p + 0 * s) = 1 := by
   simp [hp]
+
+/-- Held as a share, the gate's covector has no bound: where the head holds all on symbols and nothing on the written one, the
+joined share's rate by the gate over the joined share is `1 / (1 − g)`, whatever her face gives the symbol. -/
+theorem second_face_share_covector_at_a_miss {g p : ℝ} (hg : 1 - g ≠ 0) (hp : p ≠ 0) :
+    (1 * p - 0) / ((1 - g * 1) * p + g * 0) = 1 / (1 - g) := by
+  have h : (1 - g * 1) * p + g * 0 = (1 - g) * p := by ring
+  rw [h, sub_zero, one_mul, div_eq_div_iff (mul_ne_zero hg hp) hg]
+  ring
+
+/-- Held as the logit of a two-receiver face, the budget's covector stands within the joined share: with `g (1 − g)` the rate of
+a two-way share by its logit, `|g (1 − g) (σ p − s)| ≤ (1 − g σ) p + g s`, so the code's covector on the logit is within one at
+every gate, whatever either face gives the written symbol. -/
+theorem second_face_logit_bounded {g σ p s : ℝ} (hg0 : 0 ≤ g) (hg1 : g ≤ 1) (hσ1 : σ ≤ 1) (hp : 0 ≤ p)
+    (hs : 0 ≤ s) : |g * (1 - g) * (σ * p - s)| ≤ (1 - g * σ) * p + g * s := by
+  have h1g : 0 ≤ 1 - g := sub_nonneg.mpr hg1
+  have h1σ : 0 ≤ 1 - σ := sub_nonneg.mpr hσ1
+  have hgg : 0 ≤ g * (1 - g) := mul_nonneg hg0 h1g
+  have hA : 0 ≤ p * ((1 - g) * (1 - g)) := mul_nonneg hp (mul_nonneg h1g h1g)
+  have hB : 0 ≤ p * ((1 - σ) * (g * (2 - g))) := mul_nonneg hp (mul_nonneg h1σ (mul_nonneg hg0 (by linarith)))
+  have hC : 0 ≤ g * s := mul_nonneg hg0 hs
+  have hD : 0 ≤ g * (1 - g) * s := mul_nonneg hgg hs
+  have hE : 0 ≤ p * (g * g * (1 - σ)) := mul_nonneg hp (mul_nonneg (mul_nonneg hg0 hg0) h1σ)
+  have hF : 0 ≤ p * ((1 - g) * (1 + g)) := mul_nonneg hp (mul_nonneg h1g (by linarith))
+  have hG : 0 ≤ g * g * s := mul_nonneg (mul_nonneg hg0 hg0) hs
+  rw [abs_le]
+  constructor <;> nlinarith [hA, hB, hC, hD, hE, hF, hG]
+
+/-- Where the head holds all on symbols, the budget's covector is the heard face's prior share of the budget less its share of
+the written symbol's joined mass. -/
+theorem second_face_logit_prior_less_posterior {g p s : ℝ} (hq : (1 - g) * p + g * s ≠ 0) :
+    g * (1 - g) * (p - s) / ((1 - g) * p + g * s) = g - g * s / ((1 - g) * p + g * s) := by
+  field_simp
+  ring
 
 end SecondFace
 

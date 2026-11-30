@@ -74,20 +74,25 @@ impl Constitution {
     }
 
     /// [definition; the run-time thread, November 30] **The second face's terms at one open place** ([`crate::field::heard`]'s second
-    /// law), from the lift's own read of the place's state and its row's shares by symbol ([`Constitution::heard_shares`]): the gate as
-    /// the place reads it and as it is held, `g = clamp(raw, 0, 1 − 2^(−16))`; each heard symbol's share at the covector's grain, `s[u] =
+    /// law), from the lift's own read of the place's state and its row's shares by symbol ([`Constitution::heard_shares`]): the heard
+    /// face's share of the budget, `g`, the second mass of the two-receiver face `tempered([0, ℓ], 1)` over its total with `ℓ` the
+    /// budget's logit as the place reads it ([`Constitution::heard_gate`]), held a grain under one; each heard symbol's share at the covector's grain, `s[u] =
     /// release(π[u], SHARE_BITS − COVECTOR_BITS)`, and their sum `σ`; and her face's share of the budget, `w = max(2^40 − g σ, 0)` on
-    /// `2^(−40)`. Why the gate stops a grain under one: with her face out of the budget a place the head does not point at has no mass
+    /// `2^(−40)`. Why a face of two receivers: a budget's operand is then a logit and its covector a difference of two shares, within
+    /// one at every gate; held as a clamped share the gate's covector had no bound at either end ([`crate::field::heard`]). Why the gate stops a grain under one: with her face out of the budget a place the head does not point at has no mass
     /// on its symbol and its code has no bound; with one grain kept no place codes more than sixteen bits over hers. Why `w` takes `σ`:
     /// what the head holds on far crowds names no symbol, so that part of the budget stays hers and the joined masses sum to her total.
     pub(crate) fn heard_mix(&self, read: &[i32], shares: &[(usize, u128)]) -> Result<HeardMix> {
         let one = 1i128 << FACE_BITS;
         let raw = self.heard_gate(read)?;
-        let gate = i128::from(raw).clamp(0, one - 1);
+        // The budget's own face: two receivers, hers at a logit of zero and the heard face at the place's read, under the field's
+        // exponential. Held a grain under one, so her face keeps a share of every place.
+        let budget = self.tempered(&[0, raw], 1);
+        let gate = div_nearest((budget.masses[1] as i128) << FACE_BITS, budget.total as i128).min(one - 1);
         let shares: Vec<(usize, i128)> = shares.iter().map(|&(u, p)| i128::try_from(p).map(|p| (u, release(p, SHARE_BITS - COVECTOR_BITS))).map_err(|_| TowerError::Refused(HEARD_CARRIER))).collect::<Result<_>>()?;
         let held: i128 = shares.iter().map(|&(_, sh)| sh).sum();
         let hers = ((one << COVECTOR_BITS) - gate * held).max(0);
-        Ok(HeardMix { raw, gate, shares, held, hers })
+        Ok(HeardMix { gate, shares, held, hers })
     }
 
     /// [definition; the run-time thread, November 30] **Her face joined with the heard shares under one budget** ([`crate::field::heard`]'s
@@ -341,9 +346,8 @@ pub(crate) enum Heard<'a> {
 /// [definition; the run-time thread, November 30] **The second face's terms at one open place** ([`Constitution::heard_mix`]).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct HeardMix {
-    /// The gate as the place reads it, `release(Σ_i a_i r̂_i, 24) + b` on `2^(−16)`, before it is held.
-    pub(crate) raw: i64,
-    /// The gate held to `[0, 1 − 2^(−16)]`.
+    /// The heard face's share of the budget on `2^(−16)`: the second mass of the two-receiver face `tempered([0, raw], 1)` over its
+    /// total, held a grain under one.
     pub(crate) gate: i128,
     /// The row's shares by symbol at the covector's grain, `s[u]` on `2^(−24)`, the symbols ascending.
     pub(crate) shares: Vec<(usize, i128)>,

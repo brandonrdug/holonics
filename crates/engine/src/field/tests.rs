@@ -8625,10 +8625,14 @@ fn strand_covector_with_heard(shaped_at: &dyn Fn(usize, usize) -> Constitution) 
         // The term stands in the faces: the same field with its gate at zero reads other faces, and its own without the heard rows'.
         let mut shut = field.clone();
         shut.heard.as_mut().unwrap().gate.iter_mut().for_each(|v| *v = 0);
+        if field.heard.as_ref().unwrap().join == crate::field::heard::HeardJoin::Shares {
+            // The second face's gate is a budget's logit: zero is the equal budget, and twenty bits under it the share reads nothing.
+            shut.heard.as_mut().unwrap().gate[field.declaration.width] = -(20 << FACE_BITS);
+        }
         let mut bare = field.clone();
         bare.heard = None;
         assert_ne!(field.strand_pass(&classes, false, past).unwrap().faces, shut.strand_pass(&classes, false, past).unwrap().faces, "{name}: an open gate moves the faces");
-        assert_eq!(shut.strand_pass(&classes, false, past).unwrap().faces, bare.strand_pass(&classes, false, past).unwrap().faces, "{name}: a gate at zero leaves every face");
+        assert_eq!(shut.strand_pass(&classes, false, past).unwrap().faces, bare.strand_pass(&classes, false, past).unwrap().faces, "{name}: a shut gate leaves every face");
         let temper_at = field.layout.temper;
         let gate_at = field.heard_at().unwrap();
         for (start, len, grain) in field.families_all() {
@@ -8665,7 +8669,10 @@ fn strand_covector_with_heard(shaped_at: &dyn Fn(usize, usize) -> Constitution) 
         assert_ne!(g[listeners], 0, "{name}: the heard rows' shares return through the head's listeners' rows");
         let mut shut = field.clone();
         shut.heard.as_mut().unwrap().gate.iter_mut().for_each(|v| *v = 0);
-        assert_eq!(returned(&shut, &classes)[listeners], 0, "{name}: at a gate of zero the shares take no covector");
+        if field.heard.as_ref().unwrap().join == crate::field::heard::HeardJoin::Shares {
+            shut.heard.as_mut().unwrap().gate[dw] = -(20 << FACE_BITS);
+        }
+        assert_eq!(returned(&shut, &classes)[listeners], 0, "{name}: at a shut gate the shares take no covector");
         let grain = field.families_all().into_iter().find(|&(s, n, _)| (s..s + n).contains(&listeners)).unwrap().2;
         assert!(probe(name, &field, &classes, &g, listeners, grain, true).is_some(), "{name}: the listeners' temperature's probe stands on a seam");
     }
@@ -8709,8 +8716,8 @@ fn heard_rows_founded_at_zero_leave_the_strand_and_take_a_covector() {
 }
 
 /// A tiny field whose open places hear their sources' shares as a second face at `tick` and `head`
-/// ([`Constitution::with_heard_joined`]), every family drawn, the gate's slopes drawn and released five places (so the gate stands
-/// within a third of its bias at every place) and its bias raised by `bias` (on the faces' grain).
+/// ([`Constitution::with_heard_joined`]), every family drawn, the gate's slopes drawn and released five places (so the budget's logit
+/// stands within a third of a bit of its bias at every place) and its bias set to `bias` (on `2^(−16)` bits).
 fn shares_shaped(still: usize, tick: usize, head: usize, bias: i32) -> Constitution {
     let plain = shaped(still);
     let from = plain.material_len();
@@ -8724,7 +8731,8 @@ fn shares_shaped(still: usize, tick: usize, head: usize, bias: i32) -> Constitut
 }
 
 /// [definition; the run-time thread, November 30] **The heard shares' block founded at zero**: its join stands in the state's text
-/// (`heard TICK HEAD shares`) and reads back, the rows' block reads back as the rows', and every face is the field's.
+/// (`heard TICK HEAD shares`) and reads back, the rows' block reads back as the rows', and every face of a region read with no strand
+/// is the field's (the second face stands at a strand's open places, where a founding at zero is the equal budget).
 #[test]
 fn the_heard_shares_block_is_founded_at_zero_and_reads_back() {
     use crate::field::heard::HeardJoin;
@@ -8734,7 +8742,7 @@ fn the_heard_shares_block_is_founded_at_zero_and_reads_back() {
     let heard = learner.with_heard_joined(1, 0, 6, HeardJoin::Shares).unwrap();
     assert_eq!(heard.field.heard.as_ref().map(|h| h.join), Some(HeardJoin::Shares));
     assert_eq!(heard.field.material_len(), field.material_len() + d.width + 1);
-    assert_eq!(heard.field.faces(&region()).unwrap(), field.faces(&region()).unwrap(), "founded at zero, every face the field's");
+    assert_eq!(heard.field.faces(&region()).unwrap(), field.faces(&region()).unwrap(), "with no strand, every face the field's");
     let text = heard.to_text();
     assert!(text.contains("\nheard 1 0 shares\n"), "the join stands in the state's text");
     let back = Learner::from_text(&text).unwrap();
@@ -8747,7 +8755,9 @@ fn the_heard_shares_block_is_founded_at_zero_and_reads_back() {
 }
 
 /// [definition; the run-time thread, November 30] **The second face joins hers under one budget** ([`Constitution::heard_joined`]).
-/// At a gate of zero, and where the row holds no symbol, the face is hers. Joined: the masses sum to the total and none passes a
+/// The budget's split is a face of two receivers: a logit of zero is the equal budget, a logit of minus three bits gives the heard
+/// face one ninth, one seventeen bits or more under zero gives it nothing at its grain and the face is hers, and one far above zero is
+/// held a grain under one. Where the row holds no symbol the face is hers. Joined: the masses sum to the total and none passes a
 /// mass's top; a symbol the head holds codes within the gate's share of what the head holds on it (Lean `budget_floor`); and every
 /// symbol codes within her face's share of the budget over her own code, sixteen bits with the gate at its top.
 #[test]
@@ -8758,16 +8768,26 @@ fn the_second_face_joins_her_face_under_one_budget() {
     let shares: Vec<(usize, u128)> = vec![(1, 1 << 62), (3, 3 << 60), (4, 1 << 60)];
     let read = vec![0i32; tiny_declaration(1).width];
     let z: Vec<i64> = vec![-(3 << 16) + 77, 5 << 12, 0, -(9 << 16), -(1 << 16) - 901];
-    for bias in [0i32, 1, 1 << 13, 1 << 15, (1 << 16) - 1, 3 << 16] {
+    let mut last = -1i128;
+    for bias in [-(20i32 << 16), -(3 << 16), 0, 1 << 16, 5 << 16, 40 << 16] {
         let field = shares_shaped(1, 1, 0, bias);
         let hers = field.tempered(&z, 1);
         let mix = field.heard_mix(&read, &shares).unwrap();
-        assert_eq!((i128::from(mix.raw), mix.gate), (i128::from(bias), i128::from(bias).min(one - 1)), "the gate is its bias on a read of zero, held a grain under one");
+        assert!(mix.gate > last && (0..one).contains(&mix.gate), "the heard face's share rises with the logit inside [0, 1)");
+        last = mix.gate;
+        match bias >> 16 {
+            -20 => assert_eq!(mix.gate, 0, "twenty bits under zero the share reads nothing at its grain"),
+            -3 => assert!((mix.gate - one / 9).abs() <= 1, "three bits under zero: one ninth"),
+            0 => assert_eq!(mix.gate, one / 2, "a logit of zero is the equal budget"),
+            1 => assert!((mix.gate - 2 * one / 3).abs() <= 1, "one bit over zero: two thirds"),
+            40 => assert_eq!(mix.gate, one - 1, "far over zero the share is held a grain under one"),
+            _ => {}
+        }
         assert_eq!(mix.held, 1 << COVECTOR_BITS, "the row's shares sum to one");
         assert_eq!(mix.hers, (one - mix.gate) << COVECTOR_BITS);
         assert!(field.heard_joined(&hers, &field.heard_mix(&read, &[]).unwrap()).unwrap().is_none(), "a row that holds no symbol leaves her face");
         let Some(joined) = field.heard_joined(&hers, &mix).unwrap() else {
-            assert_eq!(bias, 0, "only a gate of zero leaves her face");
+            assert_eq!(mix.gate, 0, "only a share of nothing leaves her face");
             continue;
         };
         assert_eq!(joined.total, joined.masses.iter().sum::<u128>());
@@ -8781,7 +8801,7 @@ fn the_second_face_joins_her_face_under_one_budget() {
                 assert!(code(j, joined.total) <= code(held, budget) + 2, "bias {bias} class {a}: the head's share is given");
             }
         }
-        if bias == 3 << 16 {
+        if bias == 40 << 16 {
             assert_eq!(code(mix.hers as u128, budget), 16 << 20, "at the top her face keeps one grain: sixteen bits");
             assert!(joined.masses.iter().all(|&m| m > 0), "and no symbol is left without mass");
         }
@@ -8789,10 +8809,12 @@ fn the_second_face_joins_her_face_under_one_budget() {
 }
 
 /// [definition; the run-time thread, November 30] **The second face's covector returns its code's difference, operand by operand**
-/// ([`Constitution::heard_second`]): her logits, the gate (through its bias) and the row's shares by symbol, each against the central
-/// difference of the joined code `−log₂ q` under a step of that operand alone, at a written symbol the head holds much of, one it
-/// holds little of, and two it does not hold. And the ends: at a gate of zero her logits' covector is [`covector`]'s bit for bit, the
-/// shares take none and the gate takes only a covector that opens it; held at its top the gate takes only one that shuts it.
+/// ([`Constitution::heard_second`]): her logits, the budget's logit (through its bias) and the row's shares by symbol, each against
+/// the central difference of the joined code `−log₂ q` under a step of that operand alone, at a written symbol the head holds much
+/// of, one it holds little of, and two it does not hold. And the bound that the clamped gate lacked (the lead's arm of November 30
+/// 16:16 UTC, refused by the contact return's carrier): at every logit from twenty bits under zero to forty over, with her face
+/// twenty bits off the written symbol or on it, the budget's covector stands within one bit a bit; where the share reads nothing her
+/// logits' covector is [`covector`]'s bit for bit and the shares and the budget take none.
 #[test]
 fn the_second_faces_covector_returns_its_difference_operand_by_operand() {
     let one = 1i32 << FACE_BITS;
@@ -8813,7 +8835,7 @@ fn the_second_faces_covector_returns_its_difference_operand_by_operand() {
             read_count[kind] += 1;
         }
     };
-    for bias in [one / 4, one / 2, 7 * (one / 8)] {
+    for bias in [-(2 * one), 0, 3 * one] {
         let field = shares_shaped(1, 1, 0, bias);
         let hers = field.tempered(&z, 1);
         let mix = field.heard_mix(&read, &shares).unwrap();
@@ -8825,7 +8847,7 @@ fn the_second_faces_covector_returns_its_difference_operand_by_operand() {
                 let at_step = |st: i64| { let mut zz = z.clone(); zz[a] += st; code(&field, &zz, &shares, target) };
                 check(0, "a logit", at_step(step) - at_step(-step), (i128::from(dz[a]) * 2 * i128::from(step)) >> 20);
             }
-            // The gate, through its bias (2^9 on the faces' grain).
+            // The budget's logit, through its bias (2^9 on its 2^16 a bit).
             {
                 let step = 1i32 << 9;
                 let at_step = |st: i32| { let mut f = field.clone(); f.heard.as_mut().unwrap().gate[dw] += st; code(&f, &z, &shares, target) };
@@ -8840,46 +8862,52 @@ fn the_second_faces_covector_returns_its_difference_operand_by_operand() {
         }
     }
     assert!(read_count[0] >= 30 && read_count[1] >= 12 && read_count[2] >= 20, "each return is read well over the code's grain: {read_count:?}");
-    // A gate of zero: her logits' covector is the face's own, the shares take none, and the gate takes only an opening covector.
-    let shut = shares_shaped(1, 1, 0, 0);
+    // Where the share reads nothing: her logits' covector is the face's own, and the shares and the budget take none.
+    let shut = shares_shaped(1, 1, 0, -(20 * one));
     let hers = shut.tempered(&z, 1);
     let mix = shut.heard_mix(&read, &shares).unwrap();
-    let mut opened = 0usize;
     for target in 0..z.len() {
         let (dz, back) = Constitution::heard_second(&hers, &mix, target).unwrap();
-        assert_eq!(dz, covector(&hers, target), "at a gate of zero her logits take the face's own covector");
-        assert!(back.shares.iter().all(|&v| v == 0), "and the shares take none");
-        assert!(back.gate <= 0, "a gate held at zero takes only a covector that opens it");
-        opened += usize::from(back.gate < 0);
+        assert_eq!(dz, covector(&hers, target), "at a share of nothing her logits take the face's own covector");
+        assert!(back.shares.iter().all(|&v| v == 0) && back.gate == 0, "and the shares and the budget take none");
     }
-    assert!(opened >= 2, "it opens where the head holds more of the written symbol than her face gives it");
-    // Held at its top the gate takes only a covector that shuts it.
-    let top = shares_shaped(1, 1, 0, 3 * one);
-    let mix = top.heard_mix(&read, &shares).unwrap();
-    let mut shut_count = 0usize;
-    for target in 0..z.len() {
-        let (_, back) = Constitution::heard_second(&hers, &mix, target).unwrap();
-        assert!(back.gate >= 0, "a gate held at its top takes only a covector that shuts it");
-        shut_count += usize::from(back.gate > 0);
+    // The bound: at every logit and at either face's deepest miss the budget's covector stands within one bit a bit, positive where
+    // the head does not hold the written symbol and negative where it holds more of it than her face gives.
+    let unit = 1i128 << COVECTOR_BITS;
+    let (mut up, mut down, mut near_one) = (0usize, 0usize, 0usize);
+    for bits in [-20i32, -16, -9, -3, 0, 3, 9, 15, 20, 40] {
+        let field = shares_shaped(1, 1, 0, bits * one);
+        let mix = field.heard_mix(&read, &shares).unwrap();
+        for deep in [z.clone(), vec![0, -(20 << 16), -(20 << 16), -(20 << 16), -(20 << 16)], vec![-(20 << 16), 0, -(20 << 16), -(20 << 16), -(20 << 16)]] {
+            let hers = field.tempered(&deep, 1);
+            for target in 0..deep.len() {
+                let (_, back) = Constitution::heard_second(&hers, &mix, target).unwrap();
+                assert!(back.gate.abs() <= unit, "logit {bits} bits, written {target}: the budget's covector {} passes one", back.gate);
+                up += usize::from(back.gate > 0);
+                down += usize::from(back.gate < 0);
+                near_one += usize::from(back.gate.abs() > unit / 2);
+            }
+        }
     }
-    assert!(shut_count >= 2, "it shuts where the head does not hold the written symbol");
+    assert!(up >= 20 && down >= 20 && near_one >= 6, "the bound is met from both sides: {up} up, {down} down, {near_one} past one half");
 }
 
 /// [definition; the run-time thread, November 30] **The strand's covector with the heard shares as a second face matches its code's
 /// difference**, family by family at its largest entries, the gate's two families among them, and the shares' return alone, as
-/// `the_strands_covector_with_heard_rows_matches_the_codes_difference` reads the rows' form: the gate stands at one half and within a
-/// third of it at every place, so no probe crosses an end of the gate.
+/// `the_strands_covector_with_heard_rows_matches_the_codes_difference` reads the rows' form: the budget's logit stands within a third
+/// of a bit of zero at every place, so the heard face holds near one half of every budget.
 #[test]
 fn the_strands_covector_with_the_second_face_matches_the_codes_difference() {
-    strand_covector_with_heard(&|tick, head| shares_shaped(1, tick, head, 1 << (FACE_BITS - 1)));
+    strand_covector_with_heard(&|tick, head| shares_shaped(1, tick, head, 0));
 }
 
-/// [definition; the run-time thread, November 30] **The second face founded at zero leaves the strand and its return as they were,
-/// with the gate's covector live**: every open place's face and every entry of the field's own covector are the same bits as the
-/// field's without the block, each place but the first holds its row's shares, and the gate's bias takes an opening covector (it is
-/// the sum of the places where the head holds more of the written symbol than her face gives it, and of nothing else).
+/// [definition; the run-time thread, November 30] **The second face founded at zero is the equal budget, and far under zero it
+/// leaves the strand**: founded at zero every open place that hears a source reads the joined face (the first place hears none and
+/// keeps hers), the budget's bias and slopes take a covector, and a strand region's faces and covector are the strand's; with the
+/// bias twenty bits under zero every open place's face and every entry of the field's own covector are the same bits as the field's
+/// without the block, and the budget's entries take none.
 #[test]
-fn the_second_face_founded_at_zero_leaves_the_strand_and_takes_an_opening_covector() {
+fn the_second_face_founded_at_zero_is_the_equal_budget_and_far_under_zero_leaves_the_strand() {
     for past in [false, true] {
         let plain = shaped(1);
         let d = plain.declaration;
@@ -8889,28 +8917,31 @@ fn the_second_face_founded_at_zero_leaves_the_strand_and_takes_an_opening_covect
         plain.strand_returned(&classes, &classes, &pass, &mut g).unwrap();
         for (tick, head) in [(d.ticks - 1, 0), (0, 1)] {
             let field = plain.with_heard_joined(tick, head, crate::field::heard::HeardJoin::Shares).unwrap().0;
+            let at = field.heard_at().unwrap();
             let heard_pass = field.strand_pass(&classes, true, past).unwrap();
-            assert_eq!(heard_pass.faces, pass.faces, "founded at zero, every open place's face is the field's");
             assert!(heard_pass.heard.is_empty() && heard_pass.shares.len() == classes.len());
             assert!(heard_pass.shares[0].is_empty() && heard_pass.shares[1..].iter().all(|sh| !sh.is_empty()), "the first place hears no source; the others do");
+            assert_eq!(heard_pass.faces[0], pass.faces[0], "the first place hears no source and keeps her face");
+            assert!(heard_pass.faces[1..].iter().zip(&pass.faces[1..]).all(|(a, b)| a != b), "founded at zero, every place that hears reads the joined face");
             let mut gh = vec![0i128; field.material_len()];
             field.strand_returned(&classes, &classes, &heard_pass, &mut gh).unwrap();
-            assert_eq!(gh[..g.len()], g[..], "founded at zero, the field's own covector is as it was");
-            let at = field.heard_at().unwrap();
-            assert!(gh[at + d.width] < 0 && gh[at..at + d.width].iter().any(|&v| v != 0), "the gate's bias and slopes take an opening covector at zero");
+            assert!(gh[at + d.width] != 0 && gh[at..at + d.width].iter().any(|&v| v != 0), "the budget's bias and slopes take a covector at the equal budget");
             let known = vec![false; classes.len()];
             let region = Region { classes: &classes, unresolved: &known, faces: &[], locked: &[], echo: &[], domain: None, port: None, before: false, strand: true, past, second: false, targets: None, stretches: None };
             let (faces, section) = field.read_and_return(&[region]).unwrap();
             assert!(faces[0][1..].iter().zip(&heard_pass.faces[1..]).all(|(a, b)| a.as_ref() == Some(b)), "a strand region's faces are the open places'");
-            assert_eq!(section, gh, "a strand region's covector in a section is the strand's return, the gate's entries among it");
-            // Opened, the joined face stands in the strand's faces and in a region's alike.
-            let mut open = field.clone();
-            open.heard.as_mut().unwrap().gate[d.width] = 1 << (FACE_BITS - 1);
-            let open_pass = open.strand_pass(&classes, false, past).unwrap();
-            assert_ne!(open_pass.faces[1..], pass.faces[1..], "an open gate moves the faces");
-            assert_eq!(open_pass.faces[0], pass.faces[0], "the first place hears no source and keeps her face");
+            assert_eq!(section, gh, "a strand region's covector in a section is the strand's return, the budget's entries among it");
             let region = Region { classes: &classes, unresolved: &known, faces: &[], locked: &[], echo: &[], domain: None, port: None, before: false, strand: true, past, second: false, targets: None, stretches: None };
-            assert!(open.faces(&region).unwrap()[1..].iter().zip(&open_pass.faces[1..]).all(|(a, b)| a.as_ref() == Some(b)), "every reader of a strand region's faces reads the joined face");
+            assert!(field.faces(&region).unwrap()[1..].iter().zip(&heard_pass.faces[1..]).all(|(a, b)| a.as_ref() == Some(b)), "every reader of a strand region's faces reads the joined face");
+            // Twenty bits under zero the heard face's share reads nothing at its grain: the strand and its return are the field's.
+            let mut shut = field.clone();
+            shut.heard.as_mut().unwrap().gate[d.width] = -(20 << FACE_BITS);
+            let shut_pass = shut.strand_pass(&classes, true, past).unwrap();
+            assert_eq!(shut_pass.faces, pass.faces, "far under zero, every open place's face is the field's");
+            let mut gs = vec![0i128; shut.material_len()];
+            shut.strand_returned(&classes, &classes, &shut_pass, &mut gs).unwrap();
+            assert_eq!(gs[..g.len()], g[..], "and the field's own covector is as it was");
+            assert!(gs[at..=at + d.width].iter().all(|&v| v == 0), "and the budget's entries take none");
         }
     }
 }
