@@ -1,0 +1,9 @@
+READ_JOIN places=56550 her_micro_bits=2599228 joined_micro_bits=2609283 reached=54900 her_there=2592981 joined_there=2603338 ms=112131
+BANK_GATE .local/run/probe/bankgates_AB9_400 circles=4 take_at_head_mean=0.465,0.202,0.185,0.102 keep_between_mean=0.455,0.834,0.910,0.936 head_epochs=1458 between_epochs=5224
+BANK_PI .local/run/probe/bankgates_AB9_400 span=0 records=502 head_share_by_circle=0.1233,0.2105,0.2325,0.1206
+BANK_PI .local/run/probe/bankgates_AB9_400 span=3 records=403 head_share_by_circle=0.0121,0.0966,0.1296,0.0908
+BANK_PI .local/run/probe/bankgates_AB9_400 span=4 records=295 head_share_by_circle=0.0016,0.0460,0.0849,0.0605
+BANK_LOCK .local/run/probe/bankgates_AB9_400 records_with_between=1200 circles_taking_at_head_and_keeping_between_mean=0.09 of 4
+JOINED_AT_ANSWER .local/run/probe/bankgates_AB9_400 all records=1600 her_bits=0.742 joined_bits=0.684 reached=1600
+JOINED_AT_ANSWER .local/run/probe/bankgates_AB9_400 span0 records=675 her_bits=0.378 joined_bits=0.321 reached=675
+JOINED_AT_ANSWER .local/run/probe/bankgates_AB9_400 span1plus records=925 her_bits=1.007 joined_bits=0.949 reached=925

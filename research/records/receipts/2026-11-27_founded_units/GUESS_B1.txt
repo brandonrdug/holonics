@@ -1,16 +1,35 @@
-Fixed 2026-11-29T00:45Z (date -u), the lead, before e5s6's parity on the row-out state and before W139b trains. Refs #404. Step (b) of the formal
-thread's order of 20:44 UTC: the row out (Scale::rowless): the level adds nothing into her states, the places' stream through the
-level is gone, and the level's own loci learn from the face's stream alone. W139b: W138t's end with the word rowless on e5s6, 3,000
-sections; its control W139t: W138t's end on e5s6, 3,000 sections; they differ by the row alone.
-The formal thread's guesses, fixed 00:36:04 UTC, recorded here: G-Z85 (i) (0.6) at least half of her +0.0126 bits a place (W138t
-against W137f's end) stands at the first letters of words; read at 00:45 UTC before this file: first letters +0.0200 nats a place
-over 2,742 of 19,200 places, 0.46 of the total +0.0062: missed, narrowly. (ii) (0.55) W139b's own code at its lap mean at or under
-W139t's on the hundred held cut rows. (iii) (0.6) under (b) the face's code of a held unit within 0.3 bits of W139t's.
-The lead's:
-G-B1 (0.8): e5s6's parity over 3 sections on W136eftr_STATE (W136eft with the row out) reads unequal=0.
-Amended 2026-11-29T02:22Z (date -u), before W139b trains: the row-out build is e5s7 (e5s6 gated the two-sided level's prolongation
-alone, and its parity read 63,941 sites unequal); G-B1 reads e5s7's parity. A host read on 20 dev rows at W136eft_STATE: her own
-code 2.2878 bits a place with the row in, 2.5534 with it out (+0.266). The formal thread's G-Z86, fixed 02:20:38 UTC, recorded here:
-(i) (0.6) at W139b's first lap mean her code on the hundred held cut rows stands 0.005 to 0.05 nats a place over W139t's; (ii) (0.6)
-that gap is under the gap at the mean saved before it. If both hold, W139b continues beside W139t until the gap stops shrinking, and
-the row's price is read there (rule 10 of a line's lap).
+[2026-11-29T23:31:39Z, the lead, before the unit bank is built or run] Refs #404. The unit bank (the run-time thread's build of
+23:04 UTC, its terms ordered by the lead's rulers of 23:15 to 23:22 UTC, receipts/2026-11-27_founded_units/bank_*.txt and
+level_join_and_news_gate.txt): four circles ticking at the level's closed epochs, each driven by the epoch's own spelled rows, gated on the
+carry's leak chart by l = A.w(u) + l_b (A at zero, l_b an octave apart), read into her byte face by R founded at zero. Arm p176: p166's
+answers-only sentence state with the bank founded, 200 sections on e5sl beside p166's A (the same state and sections without it).
+The control's read at 200 sections (agree_binding on the panel's held agree and tense records, the first answer place): span 0 4.019 bits
+(12 rows), span 1 or more 3.932 (20 rows), 3.965 over the 32; the cut rows 1.1665 nats a place.
+G-B1 (0.55): AB's first answer place codes at least 0.5 bits under A's over the 32 rows (at most 3.465 bits), at 200 sections.
+G-B2 (0.85): AB's first section's opening and before codes equal A's (the bank at R = 0 leaves her face as it was).
+G-B3 (0.6): AB's cut rows read within 0.003 nats a place of A's 1.1665.
+G-B4 (0.4): by 1,000 sections at least one circle sets at the head noun (g under 0.5) and passes the words between (over 0.9).
+[2026-11-30T00:07:31Z] Scored at 200 sections (p176, p178). G-B2 held (section 0's before 1,592,937 and opening 2,618,360 equal A's).
+G-B3 held (cut rows 1.1675 against 1.1665). G-B1 missed: the panel's 32 rows read 4.075 and 3.975 bits (span 0, span 1 or more) against
+A's 4.019 and 3.932 (read-forms, the card's read). On the host, the 1,600 premise records (read-face's join.tsv): A's code at the first
+answer place 1.292 bits (span 0 0.600, span 1 or more 1.797); AB's joined 1.279 (0.599, 1.775), her own face in AB 1.310 (0.638, 1.800);
+over all 56,550 places A 2.4307, AB joined 2.4161, AB's own 2.4019 bits a place. The bank's gain stands at the spans past the head (0.022
+bits against 0.001 at span 0), far under the 0.5 guessed. Continued (p179): AB 800 more sections from its STATE.200 on e5sl.
+G-B5 (0.4): at AB's 1,000 sections the joined code at the first answer place, span 1 or more, stands at least 0.15 bits under her own face's
+in the same state, and at span 0 within 0.05 of it.
+[2026-11-30T00:22:15Z] At the arm's section 600 (ABc STATE.400; p181): the gates by role stood where they were founded (take at the
+head 0.494, 0.233, 0.128, 0.069; keep between 0.492, 0.780, 0.893, 0.941), circle 3's contrast l_head - l_between +0.24 bits of chart
+(+0.23 at 200) and circle 2's +0.29: the run-time thread's condition (under 1.2 bits at 600) holds, so the gates go on their own rate.
+The joined code at the first answer place 0.811 against her own 0.834 (span 0 0.274 against 0.288, past the head 1.202 against 1.232).
+p182, one change: ABc's STATE.400 with A and l_b at 2^-9 (set-bank-gate-rate), 400 sections on e5sn, saves every 200, beside p179's own
+continuation from the same state (ABc's sections 400 to 800 at the line's rate), read by bank_gate_roles.py and joined_at_answer.py.
+G-B6 (0.5): at 400 sections circle 2's or circle 3's contrast reaches at least 1.5 bits of chart.
+G-B7 (0.4): at 400 sections the joined code past the head stands at least 0.1 bits under her own face's in the same state.
+[2026-11-30T00:45:34Z] Scored on p182 (AB9: the gates at 2^-9 from ABc STATE.400, 400 sections; its control ABc STATE.800, the
+same state and sections at the line's rate). Circle 2's contrast (l at the head over l between, bits of chart): +0.29 at the start, +0.77
+at 200, +1.20 at 400, against the control's +0.39 at 400; circle 3's +0.50 and +0.73 against +0.24. The lock (a circle taking over a half
+at the head and keeping over 0.9 between) 0.09 circles a record against 0.00. G-B6 missed (1.20, at least 1.5 guessed); the gate opens at
+about 0.45 bits a 200 sections at 2^-9. The joined code at the first answer place: AB9 0.684 against its own face's 0.742 (past the head
+0.949 against 1.007), the control 0.695 against 0.714 (0.980 against 0.998). G-B7 missed (0.058 past the head, at least 0.1 guessed);
+against the control's joined code the gate rate buys 0.031 bits past the head and costs 0.016 at span 0. Over all 56,550 places AB9's
+joined code 2.6093 bits a place against the control's 2.6491.

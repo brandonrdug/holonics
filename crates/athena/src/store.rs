@@ -1687,6 +1687,46 @@ pub fn found_count(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [definition; the run-time thread's gate rate of November 30 00:18 UTC] `set-bank-gate-rate STATE STATE_SHA BITS OUT`: **the unit bank's
+/// gates on a rate of their own**: every entry keeps the rate it steps at ([`holonics_engine::field::Learner::entry_rates`]), written as
+/// the state's own rates line, and the bank's gate weights `A` and biases `ℓ_b` step at `2^(−BITS)`. Why: a gate's chart `ℓ = A·ŵ` moves at
+/// most `w · 0.8 · 2^(−rate)` bits a section with every entry stepping one way, 0.0125 at the line's twelve bits, so a contrast of four bits
+/// takes at least 320 sections; at nine bits the cap is 0.1 bits a section, and the chart's walk over 256 sections stays under 0.07 bits.
+/// Every other line of the state is kept. Written and read back.
+pub fn set_bank_gate_rate(args: &[String]) -> Result<()> {
+    if args.len() != 5 {
+        return Err("set-bank-gate-rate STATE STATE_SHA BITS OUT".into());
+    }
+    let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
+    let mut learner = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
+    let bits: u32 = args[3].parse()?;
+    if bits == 0 || bits >= 32 {
+        return Err("a rate under one bit or past thirty-one".into());
+    }
+    let out = Path::new(&args[4]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let s = learner.field.scale.as_deref().ok_or("a state with no level")?;
+    let off = s.unit_bank_offsets().ok_or("a state whose level holds no unit bank")?;
+    let base = learner.field.theta.len() + s.coarse.theta.len();
+    let mut rates = learner.entry_rates();
+    if rates.len() != learner.field.material_len() {
+        return Err("a state whose rates are not one an entry".into());
+    }
+    for r in &mut rates[base + off.gate_w..base + off.read] {
+        *r = bits;
+    }
+    learner.own_rates = Some(rates);
+    let written = learner.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    std::fs::write(out, &written)?;
+    println!("SET_BANK_GATE_RATE bits={bits} entries={} at={}..{} base_rate={}", off.read - off.gate_w, base + off.gate_w, base + off.read, learner.rate_bits);
+    Ok(())
+}
+
 /// [definition; the run-time thread's build of November 29 23:04 UTC] `found-unit-bank STATE STATE_SHA OUT`: **the state whose unit bank
 /// joins her face** ([`holonics_engine::field::Learner::with_unit_bank`]): the bank's blocks laid last in the level's glue as founded
 /// (the drive rows drawn, the gates' weights at zero and their biases an octave apart, the readout at zero), so every face is hers bit

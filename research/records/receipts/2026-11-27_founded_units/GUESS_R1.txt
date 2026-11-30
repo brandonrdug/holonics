@@ -1,0 +1,37 @@
+[2026-11-29T23:03:55Z, the lead, before p170 runs] Refs #404. The run-time thread's read of 22:56 UTC, scored from the lap logs
+already on disk (no card): each section's first-order promise on the fresh section it meets (STORE_SECTION transfer, millionths of a bit a
+site) against the realized trend of the fresh sections' own code over the lap (a line fitted to before= over its 3,000 sections):
+W140b 4,565 against 30.9, W140t 4,436 against 29.9, W141b 4,164 against 68.0, W142x 4,847 against 9.4, W142b 5,097 against 5.6 (its
+2,356 sections). Promised over realized: 148, 148, 61, 518, 914. Its guess (more than 20 times, 0.8) holds: the second-order term and
+the terrain's drift give back 98.4 to 99.9% of the step's first-order fall. The line is a walk at its rate's temperature.
+
+The derivation the arm tests: in a walk at step eta the end state's excess over the walk's centre is (1/2) tr(H Sigma) with Sigma about
+(eta/2) H^-1 N, so the excess is linear in eta, and the mean of states cancels it to first order; halving eta halves the end state's
+excess and moves the mean only by its tracking, at most 0.0005 nats a place over 200 sections by the measured trend.
+p170: W142b's state at section 2,000 with its rate set from 12 to 13 bits (set-rate; one change), 200 sections on e5se, saves every 100,
+beside p160's control C (the same 200 sections, the same build). The cut rows' held code (nats a place, 19,200 places) at each arm's
+STATE.200 and MEAN.200 (sections 100 to 200).
+G-R1 (0.7): C's end state (1.1537) stands at least 0.003 above C's MEAN.200.
+G-R2 (0.6): R13's end-minus-mean gap is at most 0.6 of C's.
+G-R3 (0.6): R13's end state reads at most 1.1517 (0.002 under C's end).
+G-R4 (0.5, a coin): R13's terrain panel at STATE.200 is whole on at least 69 of 96 (C200's).
+G-R5 (0.8): R13's promise a section (transfer) stands at 0.42 to 0.58 of C's, the step linear in its rate.
+[2026-11-29T23:15:39Z] p170 stopped before it took the lock (it had trained nothing) and requeued unchanged as p173, its host reads after the gates by role (p172).
+[2026-11-29T23:26:38Z] Scored on p173 (cut rows, 19,200 places, nats a place): C end 1.1537, C MEAN.200 1.1489; R13 end 1.1465, R13 MEAN.200
+1.1453. G-R1 held (gap 0.0048). G-R2 held (R13's gap 0.0012, 0.25 of C's). G-R3 held (1.1465). G-R4 missed (terrain 63 of 96 against
+69; C read 58 at 100 sections and 69 at 200, so the panel scatters about 6 between states). G-R5 missed: R13's promise a section stands at
+0.71 to 0.96 of C's (0.75 over sections 100 to 200), the covector about 1.5 times C's at the halved step: the lag on a moving terrain, and
+the fresh sections' own code read +0.0015 bits a site above C's over the 200 sections. Beside the derivation: the mean fell too (0.0036).
+p175, the continuation (fixed before it runs): both arms 800 more sections from their STATE.200 on e5se, saves every 400, read at MEAN.800
+(their sections 400 to 800) and at the end.
+G-R6 (0.6): R13's MEAN.800 stands at least 0.002 under C's.
+G-R7 (0.5, a coin): R13's terrain panel at its end is whole on at least as many records as C's.
+G-R8 (0.6): over the 800 sections the fresh sections' own code stands within +0.003 bits a site of C's (the lag bounded).
+[2026-11-29T23:30:10Z] G-R9 (0.65): at p175's 800 sections R13's end-minus-mean gap stays under 0.4 of C's (a swing: the end's excess scales as the step's square; at 200 sections it read 0.25). G-R8 restated as the swing's lag: the fresh sections' code gap under +0.003 bits a site (0.6).
+[2026-11-29T23:40:32Z] p175's projection error: its train-store budget was 800,000 ms, copied from p160's 200 sections, where 800 sections at the 1.9 s a section they ran (beside p172's eight-thread host read) need about 1,520 s; the control stopped at 426 of 800 (STORE_STOPPED ms=801451), and R13 stops at its budget the same way. Both save at section 400, so G-R6 to G-R9 are read at MEAN.400 (the continuation's sections 1 to 400) and STATE.400, by p177.
+[2026-11-29T23:58:05Z] Scored at the continuation's section 400 (p177; cut rows, 19,200 places, nats a place): C MEAN.400 1.1328 and
+STATE.400 1.1448 (gap 0.0120); R13 MEAN.400 1.1319 and STATE.400 1.1362 (gap 0.0043). G-R6 missed (R13's mean 0.0009 under C's, at
+least 0.002 guessed): over 400 more sections the mean's advantage fell from 0.0036 to 0.0009 while both means fell 0.016. G-R7 held (the
+terrain 63 of 96 on both). G-R8 held (the fresh sections' code 0.0027 bits a site under C's over the 400, no lag cost). G-R9 held (R13's
+gap 0.36 of C's, under 0.4, nearer a walk's half than at 200 sections). The halved rate buys the end state, which the writes are drawn
+from: 1.1362 against 1.1448, 0.0086 a place.
