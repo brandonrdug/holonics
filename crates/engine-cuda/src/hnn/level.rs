@@ -786,7 +786,7 @@ impl<'c> Resident<'c> {
             };
             self.ratio_adjoint(&mut tr.cwords, tb.read1.device_ptr(), tb.scale1.device_ptr(), dr.device_ptr(), 0, cb.dx.device_ptr(), false)?;
             for (at, tick) in tb.ticks.iter().enumerate().rev() {
-                self.tick_back(&s.coarse, &mut tr.cwords, tick, at, cg, cb, cb.dm.device_ptr(), epochs, false)?;
+                self.tick_back(&s.coarse, &mut tr.cwords, tick, at, cg, cb, cb.dm.device_ptr(), epochs, false, 0)?;
             }
             if let Some((dq, r)) = banked {
                 let (mut qp, mut r32, mut d32, mut e64, mut xp) = (dq.device_ptr(), r as u32, d1 as u32, epochs as u64, cb.dx.device_ptr());
@@ -850,7 +850,7 @@ impl<'c> Resident<'c> {
         self.ratio_adjoint(&mut tr.cwords, tb.read1.device_ptr(), tb.scale1.device_ptr(), cb.dr.device_ptr(), 0, cb.dx.device_ptr(), false)?;
         // The level's ticks, in reverse.
         for (at, tick) in tb.ticks.iter().enumerate().rev() {
-            self.tick_back(&s.coarse, &mut tr.cwords, tick, at, cg, cb, cb.dm.device_ptr(), epochs, false)?;
+            self.tick_back(&s.coarse, &mut tr.cwords, tick, at, cg, cb, cb.dm.device_ptr(), epochs, false, 0)?;
         }
         // [`Scale::bank`] The slow store's part of the restricted states' covector, joined after the level's ticks' reverse.
         if let Some((dq, r)) = banked {
