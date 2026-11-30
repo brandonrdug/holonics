@@ -8,15 +8,11 @@ keeps its capitals where the tool's table holds it. The [reading routes](README.
 for finding a record by its date or by a word of its title, and it reaches the entries that GitHub's listing of the
 directory leaves out (the listing stops at 1,000).
 
-1,782 records from July 2026 to November 2026. 428 receipts directories: 225 beside the records and 203 under [`receipts/`](receipts/). Receipt files that stand alone: 3.
+The file holds no count, so that two branches' added lines join at a merge (`.gitattributes`); a merge can leave a day's lines
+in the order of its two sides until the next `write`. `python3 tools/records_index.py` prints the counts of records and of
+receipts directories (beside the records and under [`receipts/`](receipts/)).
 
-| Month | Records | Receipts directories |
-|---|---|---|
-| [November 2026](#november-2026) | 181 | 144 |
-| [October 2026](#october-2026) | 282 | 205 |
-| [September 2026](#september-2026) | 577 | 79 |
-| [August 2026](#august-2026) | 450 | 0 |
-| [July 2026](#july-2026) | 292 | 0 |
+Months: [November 2026](#november-2026), [October 2026](#october-2026), [September 2026](#september-2026), [August 2026](#august-2026), [July 2026](#july-2026).
 
 ## November 2026
 
