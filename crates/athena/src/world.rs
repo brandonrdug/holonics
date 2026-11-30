@@ -39,7 +39,8 @@ pub fn react(draft: &[u8]) -> Reaction {
 /// arithmetic or code success without tension reinforcement")] **What the world answers to an expression**, or `None` where it reads
 /// none: its value where it is arithmetic ([`value`]); where it is brackets alone (`(`, `[`, `{` and their closers, spaced), the closers
 /// that close what stands open, innermost first, spaced (`( [ {` → `} ] )`), and nothing where a closer meets no opener of its kind or
-/// nothing stands open; where it is `copy` and digits, the digits; where it is `reverse` and digits, the digits in the other order. Each
+/// nothing stands open; where it is `copy` and the items of one set ([`SETS`]), the items; where it is `reverse` and such items, the items in
+/// the other order; where it is `close` and such items, the items in the other order, each its set's pair ([`mirror`]). Each
 /// is a law whose answer is fixed by operands that stand away from the answer's places, which is what the panel found she does not
 /// carry. Terrain at the exterior (CLAUDE.md, "No catered machinery"), never the machine's.
 pub fn answer(expression: &[u8]) -> Option<Vec<u8>> {
@@ -50,11 +51,15 @@ pub fn answer(expression: &[u8]) -> Option<Vec<u8>> {
     }
     let text = std::str::from_utf8(expression).ok()?.trim_matches(' ');
     let words: Vec<&str> = text.split(' ').filter(|w| !w.is_empty()).collect();
-    let digits = |ws: &[&str]| !ws.is_empty() && ws.iter().all(|w| w.len() == 1 && w.as_bytes()[0].is_ascii_digit());
-    match words.first() {
-        Some(&"copy") if digits(&words[1..]) => return Some(words[1..].join(" ").into_bytes()),
-        Some(&"reverse") if digits(&words[1..]) => return Some(words[1..].iter().rev().copied().collect::<Vec<_>>().join(" ").into_bytes()),
-        _ => {}
+    // [the lead, November 30] A move's items: one symbol a word, every one of one set ([`SETS`]); a copy's or a reversal's of digits as
+    // the world has written them since November 21, and of every other set as the cross world writes them ([`cross_record`]).
+    if let (Some(&verb @ ("copy" | "reverse" | "close")), Some(items)) = (words.first(), one_set(words.get(1..).unwrap_or(&[]))) {
+        let moved: Vec<u8> = match verb {
+            "copy" => items,
+            "reverse" => items.into_iter().rev().collect(),
+            _ => items.into_iter().rev().map(|b| mirror(b).unwrap_or(b)).collect(),
+        };
+        return Some(moved.iter().map(|&b| (b as char).to_string()).collect::<Vec<_>>().join(" ").into_bytes());
     }
     if !words.is_empty() && words.iter().all(|w| matches!(*w, "(" | "[" | "{" | ")" | "]" | "}")) {
         let mut open: Vec<&str> = Vec::new();
@@ -80,6 +85,136 @@ pub fn answer(expression: &[u8]) -> Option<Vec<u8>> {
 /// [definition; the lead, November 21] **The world's kinds of record**, each one line `EXPRESSION = ANSWER`: a sum, a difference, a product,
 /// brackets to close, digits to copy and digits to reverse.
 pub const KINDS: [&str; 6] = ["sum", "difference", "product", "close", "copy", "reverse"];
+
+/// [definition; the lead, November 30, the run-time thread's world of 06:10 UTC] **The cross world's sets of symbols**: the digits, the
+/// lowercase letters, the capitals and the three opening brackets, each a set a move's items are drawn from. Why: at T7's states a copy or
+/// a reversal posed on the lowercase letters or the brackets, which the world never moved, wrote the move's place with a digit in 64 of
+/// 64 rows (`research/records/receipts/2026-11-30_panel_posing`), so her moves are keyed by the symbols they have moved; where every set
+/// stands under every move, only the move's word tells the move, and a move is a relation between places whatever their symbols carry.
+pub const SETS: [&str; 4] = ["digits", "lowercase", "capitals", "brackets"];
+
+const SYMBOLS: [&[u8]; 4] = [b"0123456789", b"abcdefghijklmnopqrstuvwxyz", b"ABCDEFGHIJKLMNOPQRSTUVWXYZ", b"([{"];
+
+/// The set of one symbol ([`SETS`]), `None` for every symbol outside them (a closer among them).
+pub fn set_of(b: u8) -> Option<usize> {
+    SYMBOLS.iter().position(|s| s.contains(&b))
+}
+
+/// [definition; the lead, November 30] **A symbol's pair in its set**, the set's fixed-point-free involution `σ`: a digit `d` and `9 − d`,
+/// a letter and its mirror in the alphabet (`a` and `z`, `A` and `Z`), a bracket and its closer. A close is the reversal with every item
+/// its pair, `σ̄(w) = σ(w)ᴿ`, the helical code's pairing (THE ELEMENTARY OBJECTS, the helical code), which on opening brackets is the
+/// world's close of November 21 (`( [ {` → `} ] )`). Why a reflection of each set's order (`agent-inferred`): it is the half-turn
+/// `S_a x = 2a − x` of the line its symbols stand on, one law on every set with no fixed point, so a close is one move on every set.
+pub fn mirror(b: u8) -> Option<u8> {
+    match b {
+        b'0'..=b'9' => Some(b'9' - (b - b'0')),
+        b'a'..=b'z' => Some(b'z' - (b - b'a')),
+        b'A'..=b'Z' => Some(b'Z' - (b - b'A')),
+        b'(' => Some(b')'),
+        b'[' => Some(b']'),
+        b'{' => Some(b'}'),
+        b')' => Some(b'('),
+        b']' => Some(b'['),
+        b'}' => Some(b'{'),
+        _ => None,
+    }
+}
+
+/// A move's items, one symbol a word and every one of one set, or `None`.
+fn one_set(words: &[&str]) -> Option<Vec<u8>> {
+    let items: Vec<u8> = words.iter().map(|w| (w.len() == 1).then(|| w.as_bytes()[0])).collect::<Option<_>>()?;
+    let set = set_of(*items.first()?)?;
+    items.iter().all(|&b| set_of(b) == Some(set)).then_some(items)
+}
+
+/// [definition; the lead, November 30, the run-time thread's world of 06:10 UTC] **Why the cross world never writes a record into a
+/// section**, or `None` where it writes it: a product whose first operand has four digits (`width`, the one width held out of five); a
+/// move on the lowercase letters (`set`, the one set held out of four); a reversal on the capitals (`pair`, the one move and set held
+/// out, while each stands under the other moves and sets); and one expression in sixteen by its own octets' key (`key`, [`held`]).
+/// Why: a held width reads whether a product's law carries over its operand's length, a held set whether a move carries to symbols
+/// the world never moved but her prose holds, and a held pair whether a move and a set each seen apart compose.
+pub fn cross_hold(kind: usize, set: Option<usize>, width: Option<u32>, expression: &[u8]) -> Option<&'static str> {
+    let name = KINDS[kind % KINDS.len()];
+    if name == "product" && width == Some(4) {
+        return Some("width");
+    }
+    if set == Some(1) {
+        return Some("set");
+    }
+    if name == "reverse" && set == Some(2) {
+        return Some("pair");
+    }
+    held(expression).then_some("key")
+}
+
+/// One record of the cross world drawn from the stream `z`, with its set (a move's), its first operand's width (a product's) and why it
+/// is held ([`cross_hold`]); `fix` sets a move's set or a product's width (one to five) where given.
+fn cross_draw(kind: usize, fix: Option<usize>, z: &mut u64) -> (Vec<u8>, Vec<u8>, Option<usize>, Option<u32>, Option<&'static str>) {
+    let mut draw = |n: u64| {
+        *z = mix(*z);
+        *z % n
+    };
+    let number = |width: u32, draw: &mut dyn FnMut(u64) -> u64| {
+        let low = if width == 1 { 0 } else { 10u64.pow(width - 1) };
+        low + draw(10u64.pow(width) - low)
+    };
+    let (expression, set, width) = match KINDS[kind % KINDS.len()] {
+        "sum" | "difference" => {
+            let (wa, wb) = (1 + draw(3) as u32, 1 + draw(3) as u32);
+            let (a, b) = (number(wa, &mut draw), number(wb, &mut draw));
+            if kind % KINDS.len() == 0 { (format!("{a} + {b}"), None, None) } else { (format!("{} - {}", a.max(b), a.min(b)), None, None) }
+        }
+        // [the run-time thread's world of 06:10 UTC] wide products: a first operand of one to five digits by one digit
+        "product" => {
+            let wa = fix.map_or_else(|| 1 + draw(5) as u32, |w| w as u32);
+            let a = number(wa, &mut draw);
+            let b = number(1, &mut draw);
+            (format!("{a} * {b}"), None, Some(wa))
+        }
+        name => {
+            let set = fix.unwrap_or_else(|| draw(SETS.len() as u64) as usize);
+            let symbols = SYMBOLS[set];
+            let len = 2 + draw(6);
+            let items: Vec<String> = (0..len).map(|_| (symbols[draw(symbols.len() as u64) as usize] as char).to_string()).collect();
+            (format!("{name} {}", items.join(" ")), Some(set), None)
+        }
+    };
+    let expression = expression.into_bytes();
+    let answered = answer(&expression).unwrap_or_default();
+    let hold = cross_hold(kind, set, width, &expression);
+    (expression, answered, set, width, hold)
+}
+
+/// [definition; the lead, November 30, the run-time thread's world of 06:10 UTC] **The cross world's record of kind `kind` at draw `key`**,
+/// never held ([`cross_hold`]; a held draw is drawn again in its stream): sums and differences as the world's ([`record`]'s operands), a
+/// product of a first operand of one to five digits by one digit, and a close, a copy or a reversal of two to seven items of one set
+/// drawn from the four ([`SETS`]), each written `WORD ITEMS`, so every set stands under every move and every move over every set. Where
+/// the terrain is declared `cross` ([`holonics_engine::field::PassTerrain::cross`]), a section's arithmetic regions draw it in place of
+/// [`record`]. One count of items for every move (`agent-inferred`), so no count tells the move either.
+pub fn cross_record(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
+    let mut z = mix(key ^ (kind as u64).wrapping_mul(0xA24B_AED4_963E_E407) ^ CROSS_KEY);
+    loop {
+        let (e, a, _, _, hold) = cross_draw(kind, None, &mut z);
+        if hold.is_none() {
+            return (e, a);
+        }
+    }
+}
+
+/// [measurement; the lead, November 30] **A held record of the cross world**: of kind `kind` at draw `key`, with `fix` its set or width,
+/// held for `why` ([`cross_hold`]); a ruler's row, never a section's.
+pub fn cross_record_held(kind: usize, fix: Option<usize>, why: &str, key: u64) -> (Vec<u8>, Vec<u8>) {
+    let mut z = mix(key ^ (kind as u64).wrapping_mul(0xA24B_AED4_963E_E407) ^ CROSS_KEY ^ 0x6865_6c64);
+    loop {
+        let (e, a, _, _, hold) = cross_draw(kind, fix, &mut z);
+        if hold == Some(why) {
+            return (e, a);
+        }
+    }
+}
+
+/// The cross world's key apart from the world's own draws.
+const CROSS_KEY: u64 = 0x6372_6f73_735f_776f;
 
 /// SplitMix64, the mixer of the world's draws (the passage's, [`holonics_engine::passage`]).
 pub fn mix(z: u64) -> u64 {
@@ -278,5 +413,50 @@ mod tests {
             }
         }
         assert_eq!(record(0, 7), record(0, 7), "a record is its key's");
+    }
+
+    /// [definition; the lead, November 30] The cross world moves every set under every move's word, answers each record by the world's
+    /// one law, writes no held record, and holds its width, its set and its pair.
+    #[test]
+    fn the_cross_world_moves_every_set_and_holds_its_width_set_and_pair() {
+        assert_eq!(answer(b"copy a q z"), Some(b"a q z".to_vec()));
+        assert_eq!(answer(b"reverse A B C"), Some(b"C B A".to_vec()));
+        assert_eq!(answer(b"close 3 7 1"), Some(b"8 2 6".to_vec()), "reversed, each its pair");
+        assert_eq!(answer(b"close a b"), Some(b"y z".to_vec()));
+        assert_eq!(answer(b"close ( [ {"), Some(b"} ] )".to_vec()), "a close on brackets is the world's close");
+        assert_eq!(answer(b"copy a B"), None, "two sets");
+        assert_eq!(answer(b"copy ) ]"), None, "a closer is no set's");
+        assert!((0u8..=127).all(|b| mirror(b).is_none_or(|m| m != b && mirror(m) == Some(b))), "a pairing with no fixed point");
+        let mut seen = std::collections::BTreeSet::new();
+        for kind in 0..KINDS.len() {
+            for key in 0..2000u64 {
+                let (e, a) = cross_record(kind, key);
+                assert!(!held(&e), "a held record written");
+                assert_eq!(answer(&e), Some(a.clone()), "{}", String::from_utf8_lossy(&e));
+                let words: Vec<&str> = std::str::from_utf8(&e).unwrap().split(' ').collect();
+                match KINDS[kind] {
+                    "product" => {
+                        assert!(words[0].len() != 4 && words[0].len() <= 5 && words[2].len() == 1, "{}", String::from_utf8_lossy(&e));
+                        seen.insert((kind, words[0].len()));
+                    }
+                    "sum" | "difference" => {}
+                    m => {
+                        let set = set_of(words[1].as_bytes()[0]).unwrap();
+                        assert!(set != 1 && !(m == "reverse" && set == 2), "{}", String::from_utf8_lossy(&e));
+                        assert!((3..=8).contains(&words.len()));
+                        seen.insert((kind, set));
+                    }
+                }
+            }
+        }
+        assert_eq!(seen.iter().filter(|&&(k, _)| k == 2).count(), 4, "every width but the held one");
+        assert_eq!(seen.iter().filter(|&&(k, _)| k >= 3).count(), 8, "every set but the held one under every move, but the held pair");
+        for (kind, fix, why) in [(2, Some(4), "width"), (2, Some(2), "key"), (4, Some(1), "set"), (5, Some(2), "pair"), (3, Some(0), "key")] {
+            let (e, a) = cross_record_held(kind, fix, why, 7);
+            assert_eq!(answer(&e), Some(a));
+            let words: Vec<&str> = std::str::from_utf8(&e).unwrap().split(' ').collect();
+            let (set, width) = if kind == 2 { (None, Some(words[0].len() as u32)) } else { (set_of(words[1].as_bytes()[0]), None) };
+            assert_eq!((set.or(width.map(|w| w as usize)), cross_hold(kind, set, width, &e)), (fix, Some(why)));
+        }
     }
 }

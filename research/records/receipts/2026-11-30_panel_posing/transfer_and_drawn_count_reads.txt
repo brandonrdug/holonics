@@ -1,0 +1,15 @@
+GUESS_T7's transfer panels (the run-time thread; tools/terrain_panel.py transfer), AB9w STATE.400 on e5so, 32 places written free, 2026-11-30T06:03Z:
+SCORE transfer_0 whole=0/64 copy-letters=0 reverse-letters=0 copy-brackets=0 reverse-brackets=0
+ITEMS transfer_0 copy-letters=3/79 reverse-letters=0/80 copy-brackets=0/75 reverse-brackets=0/70
+SCORE transfer_1 whole=0/64 copy-letters=0 reverse-letters=0 copy-brackets=0 reverse-brackets=0
+ITEMS transfer_1 copy-letters=1/79 reverse-letters=4/80 copy-brackets=0/75 reverse-brackets=0/70
+SCORE transfer_1own whole=0/64 copy-letters=0 reverse-letters=0 copy-brackets=0 reverse-brackets=0
+ITEMS transfer_1own copy-letters=0/79 reverse-letters=0/80 copy-brackets=0/75 reverse-brackets=0/70
+
+GUESS_T5 (p209 drawn count, p210 control; 600 sections each from AB9wH31 with window 1000; e5t0), panels whole of 96 at 0/1/3/7 before:
+P209_PANELS 200 05:47:07 SCORE b0 whole=89/96 sum=14 difference=16 product=11 close=16 copy=16 reverse=16|SCORE b1 whole=87/96 sum=15 difference=16 product=8 close=16 copy=16 reverse=16|SCORE b3 whole=87/96 sum=14 difference=15 product=10 close=16 copy=16 reverse=16|SCORE b7 whole=78/96 sum=11 difference=14 product=7 close=14 copy=16 reverse=16|
+P209_PANELS 400 05:47:23 SCORE b0 whole=86/96 sum=15 difference=16 product=7 close=16 copy=16 reverse=16|SCORE b1 whole=88/96 sum=15 difference=15 product=10 close=16 copy=16 reverse=16|SCORE b3 whole=88/96 sum=15 difference=15 product=11 close=15 copy=16 reverse=16|SCORE b7 whole=81/96 sum=13 difference=14 product=9 close=13 copy=16 reverse=16|
+P209_PANELS 600 05:47:39 SCORE b0 whole=86/96 sum=15 difference=16 product=7 close=16 copy=16 reverse=16|SCORE b1 whole=84/96 sum=12 difference=16 product=8 close=16 copy=16 reverse=16|SCORE b3 whole=86/96 sum=14 difference=16 product=9 close=15 copy=16 reverse=16|SCORE b7 whole=80/96 sum=14 difference=14 product=6 close=14 copy=16 reverse=16|
+P210_PANELS 200 06:01:01 SCORE b0 whole=88/96 sum=15 difference=16 product=9 close=16 copy=16 reverse=16|SCORE b1 whole=86/96 sum=15 difference=16 product=7 close=16 copy=16 reverse=16|SCORE b3 whole=57/96 sum=7 difference=9 product=5 close=8 copy=15 reverse=13|SCORE b7 whole=36/96 sum=4 difference=4 product=2 close=4 copy=12 reverse=10|
+P210_PANELS 400 06:01:21 SCORE b0 whole=90/96 sum=15 difference=15 product=12 close=16 copy=16 reverse=16|SCORE b1 whole=88/96 sum=16 difference=15 product=9 close=16 copy=16 reverse=16|SCORE b3 whole=54/96 sum=7 difference=8 product=5 close=11 copy=12 reverse=11|SCORE b7 whole=37/96 sum=5 difference=1 product=2 close=6 copy=12 reverse=11|
+P210_PANELS 600 06:01:39 SCORE b0 whole=87/96 sum=16 difference=16 product=7 close=16 copy=16 reverse=16|SCORE b1 whole=83/96 sum=16 difference=14 product=5 close=16 copy=16 reverse=16|SCORE b3 whole=54/96 sum=7 difference=10 product=3 close=8 copy=13 reverse=13|SCORE b7 whole=38/96 sum=3 difference=7 product=3 close=6 copy=12 reverse=7|

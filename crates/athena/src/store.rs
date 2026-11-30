@@ -1704,15 +1704,20 @@ pub fn set_sentences(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [definition; the run-time thread, November 30 05:07 UTC] `set-terrain-count STATE STATE_SHA RECORDS OUT [drawn]`: **the state whose
-/// terrain's regions hold `RECORDS` records, or a count drawn under `RECORDS`** ([`holonics_engine::field::PassTerrain::drawn`]): its
+/// [definition; the run-time thread, November 30 05:07 UTC] `set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross]`: **the state
+/// whose terrain's regions hold `RECORDS` records, or a count drawn under `RECORDS`** ([`holonics_engine::field::PassTerrain::drawn`]): its
 /// pass's terrain line with that count and, with the word `drawn`, the word last (without it the count is fixed and the word leaves);
+/// with the word `cross` (the lead, November 30), the cross world's records in place of the arithmetic world's
+/// ([`holonics_engine::field::PassTerrain::cross`]), and without it the arithmetic world's;
 /// the terrain's records met and its tensions stand, and every other line is kept byte for byte. Refused on a state whose pass has no
 /// terrain, where the line would not change, and where a drawn count's bound is not a power of two, two or more.
 pub fn set_terrain_count(args: &[String]) -> Result<()> {
-    let drawn = args.get(5).map(String::as_str) == Some("drawn");
-    if args.len() != 5 && !(args.len() == 6 && drawn) {
-        return Err("set-terrain-count STATE STATE_SHA RECORDS OUT [drawn]".into());
+    // [the lead, November 30] The words after OUT, each the terrain's as given: `drawn` (`PassTerrain::drawn`) and `cross`
+    // (`PassTerrain::cross`, the cross world's records in place of the arithmetic world's).
+    let words: Vec<&str> = args.get(5..).unwrap_or(&[]).iter().map(String::as_str).collect();
+    let (drawn, cross) = (words.contains(&"drawn"), words.contains(&"cross"));
+    if args.len() < 5 || words.iter().any(|w| !matches!(*w, "drawn" | "cross")) || words.len() != usize::from(drawn) + usize::from(cross) {
+        return Err("set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross]".into());
     }
     let text = String::from_utf8(pinned_read(&args[1], &args[2], STATE_BUDGET)?)?;
     let out = Path::new(&args[4]);
@@ -1725,9 +1730,10 @@ pub fn set_terrain_count(args: &[String]) -> Result<()> {
     let old = terrain.to_line();
     terrain.records = positive(&args[3])? as u64;
     terrain.drawn = drawn;
+    terrain.cross = cross;
     let new = terrain.to_line();
     if new == old {
-        return Err("a terrain that holds that count already".into());
+        return Err("a terrain that holds that count and those words already".into());
     }
     // the line is read back by the terrain's own law, which refuses a drawn count's bound that is no power of two
     let terrain = holonics_engine::field::PassTerrain::from_line(&new).map_err(|e| e.to_string())?;
@@ -1848,6 +1854,55 @@ pub fn write_sentence_panel(args: &[String]) -> Result<()> {
     }
     std::fs::write(out, &text)?;
     println!("SENTENCE_PANEL rows={}", text.lines().count());
+    Ok(())
+}
+
+/// [measurement; the lead, November 30] `write-cross-panel OUT [BEFORE]`: **the cross world's held panel** (`athena::world::cross_record`),
+/// a row a line `terrain:LABEL:hN<TAB>PROMPT<TAB>REFERENCE` as the terrain panel's (`tools/terrain_panel.py score` reads it), each held
+/// record after `BEFORE` records of its kind as a section writes them (one where not given): 16 held sums and 16 held differences (by
+/// their key); products eight a width of their first operand, one to five digits (`product-w4` held by its width, the rest by key); and
+/// closes, copies and reversals eight a set (`close-digits` …), the lowercase rows held by their set, `reverse-capitals` by its pair and
+/// the rest by key. A ruler's rows: no section writes one of them.
+pub fn write_cross_panel(args: &[String]) -> Result<()> {
+    use crate::world::{cross_record, cross_record_held, mix, KINDS, SETS};
+    if args.len() != 2 && args.len() != 3 {
+        return Err("write-cross-panel OUT [BEFORE]".into());
+    }
+    let out = Path::new(&args[1]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let before: u64 = args.get(2).map_or(Ok(1), |a| a.parse())?;
+    let mut text = String::new();
+    let mut row = 0u64;
+    let mut write = |label: String, kind: usize, n: u64, (e, a): (Vec<u8>, Vec<u8>), text: &mut String| {
+        let known: String = (0..before).map(|c| {
+            let (ce, ca) = cross_record(kind, mix(row * 8 + c) ^ 0x7061_6e65_6c);
+            format!("{} = {}\\n", String::from_utf8_lossy(&ce), String::from_utf8_lossy(&ca))
+        }).collect();
+        text.push_str(&format!("terrain:{label}:h{n}\t{known}{} = \t{}\n", String::from_utf8_lossy(&e), String::from_utf8_lossy(&a)));
+        row += 1;
+    };
+    for kind in 0..2 {
+        for n in 0..16 {
+            write(KINDS[kind].to_string(), kind, n, cross_record_held(kind, None, "key", n), &mut text);
+        }
+    }
+    for width in 1..=5usize {
+        for n in 0..8 {
+            write(format!("product-w{width}"), 2, n, cross_record_held(2, Some(width), if width == 4 { "width" } else { "key" }, n), &mut text);
+        }
+    }
+    for kind in 3..KINDS.len() {
+        for (set, name) in SETS.iter().enumerate() {
+            let why = if set == 1 { "set" } else if KINDS[kind] == "reverse" && set == 2 { "pair" } else { "key" };
+            for n in 0..8 {
+                write(format!("{}-{name}", KINDS[kind]), kind, n, cross_record_held(kind, Some(set), why, n), &mut text);
+            }
+        }
+    }
+    std::fs::write(out, &text)?;
+    println!("CROSS_PANEL rows={} before={before}", text.lines().count());
     Ok(())
 }
 
@@ -2750,6 +2805,8 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
             last_start = classes.len();
             let (expression, answered) = match kind.checked_sub(arith) {
                 Some(s) => crate::sentences::record(s, seed ^ (met + r)),
+                // [the lead, November 30] the cross world's records where the terrain is declared `cross` (`PassTerrain::cross`)
+                None if t.cross => crate::world::cross_record(kind, seed ^ (met + r)),
                 None => crate::world::record(kind, seed ^ (met + r)),
             };
             // [the lead, November 30] A plain sentence record is its expression, a space, its answer and a full stop
@@ -3104,7 +3161,7 @@ pub fn set_terrain(args: &[String]) -> Result<()> {
         Some("strand") if before.strand => (false, true),
         Some(_) => return Err("the opening word is `suffix`, `strand` (on a pass read by two streams) or nothing".into()),
     };
-    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false };
+    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false };
     let line = terrain.to_line();
     let mut next = learner.clone();
     next.pass = Some(StorePass { terrain: Some(terrain), ..before });
@@ -4843,7 +4900,7 @@ mod tests {
         let seed = 0x5EED_u64;
         let pass_of = |line: &str| StorePass { terrain: Some(PassTerrain::from_line(line).unwrap()), ..StorePass::from_line(&format!("pass prefix {} 0 4 7 15606223 41490 code 0 0 0 frontier 6 strand past", "0".repeat(64))).unwrap() };
         let kinds = crate::world::KINDS.len() as u64;
-        for (line, drawn) in [("terrain 2 600 1 1 strand", false), ("terrain 8 600 1 1 strand drawn", true)] {
+        for (line, drawn, cross) in [("terrain 2 600 1 1 strand", false, false), ("terrain 8 600 1 1 strand drawn", true, false), ("terrain 8 600 1 1 strand drawn cross", true, true)] {
             let mut pass = pass_of(line);
             let t = pass.terrain.clone().unwrap();
             let section = terrain_section(&mut pass, &codec, seed).unwrap();
@@ -4855,7 +4912,7 @@ mod tests {
                 assert_eq!((first, records, kind as u64), (met, t.region_records(seed, met), t.region_kind(seed, met, kinds)), "{line}: the region at record {met}");
                 assert!(if drawn { (1..8).contains(&records) } else { records == 2 && kind as u64 == (met / 2) % kinds });
                 let lines: Vec<u8> = (0..records).flat_map(|r| {
-                    let (e, a) = crate::world::record(kind, seed ^ (met + r));
+                    let (e, a) = if cross { crate::world::cross_record(kind, seed ^ (met + r)) } else { crate::world::record(kind, seed ^ (met + r)) };
                     [e, b" = ".to_vec(), a, b"\n".to_vec()].concat()
                 }).collect();
                 assert_eq!(text, lines, "{line}: the region's records are the world's at its keys");
