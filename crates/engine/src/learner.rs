@@ -831,6 +831,16 @@ pub struct PassTerrain {
     /// from November 21 to 29 the terrain's tension stood at 1.32 to 1.45 bits a place and it held 25 to 31% of every section's sites
     /// whatever its answers cost. A tension is the news a reader can still absorb, read at the face the law is compared at.
     pub answers: bool,
+    /// [definition; the lead, November 30, the run-time thread's world of 06:10 UTC] **The cross world in place of the arithmetic one's
+    /// records** (`athena::world::cross_record`): where set, the arithmetic world's regions hold sums and differences as before, products
+    /// of a first operand of one to five digits by one digit, and closes, copies and reversals each over one of four sets of symbols (the
+    /// digits, the lowercase letters, the capitals, the opening brackets), every set under every move's word; a first operand of four
+    /// digits, the lowercase set and a reversal on the capitals are never written (`athena::world::cross_hold`). Written as the word
+    /// `cross` last, only where set. Why: at T7's states a copy or a reversal posed on symbols the world never moved wrote a digit at the
+    /// move's place in 64 of 64 rows, and at T5's the held products of two digits by one were written whole in 0.480 of their records
+    /// against 0.961 for sums: the moves were keyed by the symbols they had moved and the products recited, and a law is a move only
+    /// where it stands over symbols and lengths that its records vary.
+    pub cross: bool,
 }
 
 /// [definition; [`PassTerrain::kinds`]] Each kind's tension (millionths of a bit a place) and clock, the arithmetic world's kinds first,
@@ -896,9 +906,14 @@ impl PassTerrain {
             })
             + if self.answers { " answers" } else { "" }
             + if self.drawn { " drawn" } else { "" }
+            + if self.cross { " cross" } else { "" }
     }
 
     pub fn from_line(line: &str) -> Result<Self> {
+        let (line, cross) = match line.strip_suffix(" cross") {
+            Some(l) => (l, true),
+            None => (line, false),
+        };
         let (line, drawn) = match line.strip_suffix(" drawn") {
             Some(l) => (l, true),
             None => (line, false),
@@ -940,9 +955,9 @@ impl PassTerrain {
         let w: Vec<&str> = line.split(' ').collect();
         let n = |w: &str| w.parse::<u64>().map_err(|_| TowerError::Refused("a terrain's count that is not a count"));
         if !(w.len() == 5 || (w.len() == 6 && (w[5] == "suffix" || w[5] == "strand"))) || w[0] != "terrain" {
-            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds T₀ … clock C₀ … owed O [answers]] [drawn]`");
+            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds T₀ … clock C₀ … owed O [answers]] [drawn] [cross]`");
         }
-        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers };
+        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross };
         if t.answers && t.kinds.is_none() {
             return refuse("a terrain read at its answers with no tension a kind");
         }

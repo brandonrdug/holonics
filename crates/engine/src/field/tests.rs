@@ -4551,7 +4551,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     let text = learner.to_text();
     assert_eq!(text, format!("{plain}{}\n", pass.to_line()), "the pass line follows every other line");
     // [the lead, November 21] A terrain's line follows the pass line only where set, reads back as itself, and its share is its tension's.
-    let held = StorePass { terrain: Some(PassTerrain { records: 4, met: 99, tension_world: 3_000_000, tension_passage: 1_000_000, suffix: false, strand: false, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false }), ..pass.clone() };
+    let held = StorePass { terrain: Some(PassTerrain { records: 4, met: 99, tension_world: 3_000_000, tension_passage: 1_000_000, suffix: false, strand: false, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false }), ..pass.clone() };
     learner.pass = Some(held.clone());
     let with_terrain = learner.to_text();
     assert_eq!(with_terrain, format!("{plain}{}\nterrain 4 99 3000000 1000000\n", pass.to_line()));
@@ -4611,6 +4611,11 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     let at_answers = PassTerrain { answers: true, drawn: true, records: 8, ..PassTerrain { kinds: Some(TerrainKinds { tensions: vec![1; 10], clocks: vec![0; 10], owed: 0 }), ..two.clone() } };
     assert!(at_answers.to_line().ends_with(" worlds 1000000 7 kinds 1 1 1 1 1 1 1 1 1 1 clock 0 0 0 0 0 0 0 0 0 0 owed 0 answers drawn"), "{}", at_answers.to_line());
     assert_eq!(PassTerrain::from_line(&at_answers.to_line()).unwrap(), at_answers);
+    // [the lead, November 30] The cross world's word stands last, after `drawn`, only where set.
+    let crossed = PassTerrain { cross: true, ..at_answers.clone() };
+    assert!(crossed.to_line().ends_with(" answers drawn cross") && !at_answers.to_line().contains("cross"), "{}", crossed.to_line());
+    assert_eq!(PassTerrain::from_line(&crossed.to_line()).unwrap(), crossed);
+    assert_eq!(PassTerrain::from_line("terrain 2 9 1 2 strand cross").unwrap(), PassTerrain { records: 2, met: 9, tension_world: 1, tension_passage: 2, cross: true, ..strand.clone() });
     for bad in ["terrain 4 99 1 2 strand answers", "terrain 4 99 1 2 strand kinds 1 2 clock 0 owed 0", "terrain 4 99 1 2 strand kinds 1 2 clock 0 0", "terrain 4 99 1 2 strand kinds clock owed 0", "terrain 4 99 1 2 strand answers kinds 1 clock 0 owed 0"] {
         assert!(PassTerrain::from_line(bad).is_err(), "{bad}");
     }
