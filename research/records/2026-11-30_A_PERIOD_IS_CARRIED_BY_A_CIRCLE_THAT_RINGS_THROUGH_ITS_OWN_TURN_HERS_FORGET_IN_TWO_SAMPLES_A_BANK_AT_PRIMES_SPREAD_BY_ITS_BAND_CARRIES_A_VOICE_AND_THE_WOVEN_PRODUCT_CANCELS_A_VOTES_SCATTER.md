@@ -158,6 +158,62 @@ the October machine's Born receiver is in git at `d5ed4adc1` (`crates/holonics`)
 objects. The engine's face today is the softmax of real logits, which is the energy of a field with no phase: `e^(z)` is `|e^(z/2)|²`.
 The decode as interference gives the face's amplitude its phase.
 
+### 5.1 The terms of November 29, read for the write, with geometric probability
+
+Brandon, 20:13 UTC: "you also are respecting geometric probability?", and the terms of his messages of November 29 (22:09 UTC and
+the list the division record charts in its §8, from Volterra on) read again, "assume theory of everything". Each term is read here
+for what it is in a write, a decode of carried strings, and for what it changes in §5's form.
+
+**Geometric probability.** A probability is a measure over the geometry of configurations: a volume, an angle, a covering. It is
+never a frequency. On states it is forced: a measure additive over every orthonormal frame is `tr(ρP)` (Gleason,
+`quantum.born-frame-additivity`), so a write's probability of `u` is the squared cosine of the angle between the carried state and
+`u`'s direction, a share of the sphere's measure. Read along time it is a return: a bin's measure is the inverse of its mean return
+time (Kac, `aeon.kac-grain-ratio`), so a symbol's code length is the log of how long the bank's joint phase takes to come back to
+that symbol's configuration. A softmax over a mixture is neither an angle nor a return.
+
+| Term | What it is in a write | What it changes in the form |
+|---|---|---|
+| Volterra | The bank's charge is the resolvent of the stream, `Q = (1 − γ·shift)⁻¹ κ b = Σ γⁿ κ b`: a causal operator divides with no condition. A written sequence's code is the ordered product of its places' ratios, and its covector is `R⁻¹ dR`. Ordered events in time `t` fill `tⁿ/n!` of the cube, which is order's geometric probability. | Nothing new: the bank already is the division. Each place decodes from the resolvent's state, never from a window. |
+| Microstates | The written symbol is a macrostate; its microstates are the configurations of the strings' phases that land on it. Its energy is the measure of that fibre. | The energy is read as a fibre's measure, never a sum of votes. |
+| Gibbs' `N!` | Strings that are one string (a period's two circles, two heads on one source) are counted once: their amplitudes add coherently (`|a + a|² = 4|a|²` against an incoherent 2). | Identical strings join as one amplitude. The grip is shared, never counted twice. |
+| T-duality | A circle's winding (how many returns, the quotient) and its phase (where in the turn, the remainder) are dual. A write needs both: which repeat of an item, and where in it. Her copies start right (the phase) and do not stop (no count). | The decode reads each string's winding beside its phase. The count is the quotient the bank's coprime periods carry jointly (§5's lattice). |
+| Modular invariance | A count belongs to the lattice, never to the basis that cut it. | Normalizing by energy is basis-free: `|Σ c_k a_k|²` is unchanged under any unitary change of strings. A softmax over a mixture is not. |
+| Torus, Fibonacci | The golden rotation fills a circle most evenly. | The bank's periods keep away from small-integer ratios among themselves (primes spread by a band do), so the bank does not lock to itself. |
+| Fermat | At a prime every nonzero residue divides, and every residue returns. | Reversal is division on each prime ring: the reverse write turns each carried phase back, the conjugate `e^(−iθ_k)`. Copy and reverse are one carried state read forward and backward. |
+| Poincaré, Kac | Every state returns; a bin's measure is the inverse of its mean return. | A symbol's probability is the inverse of its return time on the bank (geometric probability along time). |
+| Liouville | A turn and a shear keep volume; entropy rises only for a coarse reader. | The static is a coarse reader's entropy: the shares are coarse bins, and the shear of the flow is read at the fine phases. |
+| Fourier, Mellin | The prime circles are characters of the additive cut. Sampling folds the spectrum modulo the sampling period (Poisson), and the Euler product splits across primes. | Coprime periods do not fold onto each other, so the bank's energy factors across primes where they are independent, and the cross terms (§5) carry what binds them. |
+| Lie groups | Division is the logarithm, and its carry is the commutator series (zero for commuting circles). | A string's phase is its logarithm, and the interference reads differences of logarithms. Commuting circles carry no order; pumped circles carry the order of what crossed them. |
+| p-adic | A number is the tower of all its remainders, its distance the depth at which two towers part. | Her drift to a near letter is a write matched to a shallow depth. Precise attention is a match through the whole tower of the bank's primes. |
+| Discrete calculus | Division by the difference is the sum, and the fundamental theorem is the telescope. | The bank integrates the stream's differences, so its charge is a telescoped count. |
+| Umbral, zero point | The carry between counting and measuring is Bernoulli's: half a cell at the boundary. A floor cut carries half a grain with a fixed sign, and a balanced cut carries none. | The woven joint's floor (`max(s, 2^(−16))`) is a floor cut. The decode's floor is the zero point, half a cell, balanced: every symbol keeps a vacuum amplitude and no sign is added. |
+| Geometric calculus | Vectors divide once the remainder a projection drops is kept as a bivector: `b/a = (b·a + b∧a)/a²`, a stretch and a turn. | A share is the projection alone, so the mixture dropped the turn. The comparison of a write with its target is a division of amplitudes: a stretch (`½ log(q/p)`) and a turn (`Δφ`). The guide already says the classical loss without its phase part is incomplete. |
+| Light cone | A null difference is a zero divisor. On two coprime rings, two words collide on one ring and differ on the other, a difference the first ring cannot price. | That is the alias exactly. The cross terms between rings are what prices it (§5, test 1). |
+| Holography | A block divided by its interior is the Dirichlet-to-Neumann map; a region's entropy is its smallest cut. | The write reads the bank's interior only through its port, the readout. The face is the bank's boundary response, and its entropy is bounded by the port's count of strings and grains. |
+| Fibration | A cut exists only locally, and a common phase is read by no one. | The decode reads relative phases alone: it is unchanged by one turn of every string, and `|ψ|²` is. |
+| Modular time, twist, chirality | Elapsed time is windings and phase; a state's own clock is its code length; the mirror helix is the twist's negative. | The bank turns on its reader's clock: a sample's tick for sound, the news clock for text, one law. Copy and reverse are the two hands of one helix. |
+| Imaginary time | `log(ψ_T/ψ_H) = ½ log(q/p) + iΔφ`; a temperature is the circumference of the wrap on the turn's other side. | The decode's covector carries the phase part. A temperature is the wrap a store holds, never a dial. |
+| The continuum | Nothing is a completed continuum: a real is an inverse limit of cuts, and a region's distinguishable states are bounded by its boundary. | The bank's phases are counts at declared grains, and the decode's resolution is bought by the agreement of coprime rings, never by depth. |
+
+**Shear and sheaf, normality of grains: the normalization.** Each ring is a local section, and a symbol is a gluing of sections across
+the rings (`tower.gluing`: unique, plural or obstructed). Where the symbols' directions on the rings overlap (they share residues), a
+sum of energies over symbols counts the overlaps twice. The measure that is additive over the frame divides by the frame itself: `q(u)
+= ⟨ψ, F_u ψ⟩ / ⟨ψ, ψ⟩` with `Σ_u F_u = I`. For a frame of symbol directions `E(u)`, that is `F_u = S^(−½) E(u) E(u)^† S^(−½)`, with
+`S = Σ_u E(u) E(u)^†` the frame operator. This is the division of a block by its ports from the record of November 29 (§5): it leaves
+the covariance of the laws that share it, and the overlap of the symbols' sections is what it divides out. A plural gluing (an alias)
+shows as two symbols that share a frame direction, and the frame's division parts them by what they do not share. The grains are normal
+where the rings commute: each ring's quotient is well-defined, so a commuting bank reads its sections freely. A pumped circle does not
+commute, and its normal part is its class: the decode reads a non-commuting string through its trace, conjugation-invariant, as the
+Born split reads `Tr(A ρ A^†)`. A shear moves bins and keeps their count (Liouville), and the frame's division is what keeps the count
+under the shear.
+
+**The form, as folded (0.7, the reading of each term `agent-inferred`).** At a place: each string's amplitude with its phase; their
+superposition `ψ`; her face joined through a power-neutral two-port; the write's probability `q(u) = ⟨ψ_J, F_u ψ_J⟩ / ⟨ψ_J, ψ_J⟩`, the
+frame-normalized energy, every symbol keeping a balanced zero-point amplitude of half a cell; reverse read as the conjugate turn of the
+same carried phases; a non-commuting string read by its trace; the covector the ratio covector of that energy, stretch and turn. Where
+the symbols' directions are orthogonal, `F_u` is the plain projection and the form is §5's. Their directions on the line's free rows
+are near orthogonal, and on a symbol's word they are not.
+
 ## 6. What this could repeat
 
 - A count by doubling (the 512): the bank's count is read from its band and range, and its periods are primes.
@@ -170,7 +226,7 @@ The decode as interference gives the face's amplitude its phase.
 
 ## Sources
 
-Brandon's messages of 18:23, 18:33, 19:24 and 20:11 UTC; the records of November 23 (§6), November 24 (§3, §5, §6) and 18:25 UTC today;
+Brandon's messages of 18:23, 18:33, 19:24, 20:11 and 20:13 UTC and of November 29, 22:09 UTC (with the list the division record charts, its §8); the records of November 23 (§6), November 24 (§3, §5, §6) and 18:25 UTC today;
 receipts `2026-11-30_woven_strings/` (`weave_ruler.py`, `WEAVE_RULER_6.txt`, `WEAVE_RULER_8.txt`, `GUESS_W2.txt`, `circle_periods.py`,
 `CIRCLES_W127w.txt`, `bank_premise.py`, `BANK_PREMISE.txt`, `GUESS_B1.txt`, `plant_grips.py`, `woven_parity_p263.txt`),
 `2026-11-30_code_world/GUESS_C2.txt`, `2026-11-30_sound_writes/COMB_W127w.txt`.
