@@ -418,6 +418,8 @@ pub fn train(args: &[String], realization: &mut dyn Realization) -> Result<()> {
         // [definition; the lead, November 22] The terrain's count of records met when the section opens, kept so that a section the pass ends
         // in returns the records it drew ([`PassTerrain::met`]).
         let met_at_open = cut.pass.terrain.as_ref().map(|t| t.met);
+        let worlds_at_open = cut.pass.terrain.as_ref().and_then(|t| t.worlds);
+        let mut terrain_arith = 0usize;
         // [definition; the lead, November 23, an act answered in kind] Where the world is the terrain's (`world terrain EVERY RECORDS RUN`),
         // one region in `EVERY` (keyed by its first record's count) is an act: its records but the last stand as the prompt, she drafts the
         // last record from them, and the world answers what she wrote (`world::react`).
@@ -435,6 +437,7 @@ pub fn train(args: &[String], realization: &mut dyn Realization) -> Result<()> {
                 regions.push(region);
             }
             (in_pairs, in_sites, terrain_regions, terrain_records) = (drawn.pairs, drawn.sites, drawn.count, drawn.records);
+            terrain_arith = drawn.arith_regions;
         }
         // [definition; Build B] The section's acts: the prompt's classes and the slice of each stretch the world answers.
         // [definition; the lead, November 23, a draft world] A draft world's act carries the passage's own symbols at the drafted places (its targets).
@@ -509,6 +512,7 @@ pub fn train(args: &[String], realization: &mut dyn Realization) -> Result<()> {
         if stretches_drawn == 0 && acts.iter().all(|a| a.1 == TERRAIN_ACT) {
             if let (Some(t), Some(m)) = (cut.pass.terrain.as_mut(), met_at_open) {
                 t.met = m;
+                t.worlds = worlds_at_open;
             }
             ended = true;
             break;
@@ -736,8 +740,22 @@ pub fn train(args: &[String], realization: &mut dyn Realization) -> Result<()> {
             };
             if receipt.opening.len() >= terrain_regions {
                 let (world, passage) = receipt.opening.split_at(terrain_regions);
-                if let Some(w) = micro_of(world) {
-                    t.tension_world = w;
+                // [`PassTerrain::worlds`] each world's tension at its own open places, the arithmetic world's regions first
+                match t.worlds.as_mut() {
+                    Some(ws) if terrain_arith <= world.len() => {
+                        let (a, sw) = world.split_at(terrain_arith);
+                        if let Some(w) = micro_of(a) {
+                            t.tension_world = w;
+                        }
+                        if let Some(w) = micro_of(sw) {
+                            ws.0 = w;
+                        }
+                    }
+                    _ => {
+                        if let Some(w) = micro_of(world) {
+                            t.tension_world = w;
+                        }
+                    }
                 }
                 if let Some(p) = micro_of(passage) {
                     t.tension_passage = p;
@@ -1589,8 +1607,11 @@ pub fn set_sentences(args: &[String]) -> Result<()> {
     // [the lead, November 30] With the word `off` the terrain stops meeting the sentence world (an arm that reads what the world's
     // presence costs the arithmetic writes, beside a control that keeps it).
     let off = args.get(4).map(String::as_str) == Some("off");
-    if args.len() != 4 && !(args.len() == 5 && (plain || off)) {
-        return Err("set-sentences STATE STATE_SHA OUT [plain|off]".into());
+    // [the run-time thread, November 30 02:36 UTC] With the word `worlds` a terrain that meets the sentence world takes one tension a world
+    // (`PassTerrain::worlds`), the sentence world's opened at the terrain's present tension and its count at zero.
+    let worlds = args.get(4).map(String::as_str) == Some("worlds");
+    if args.len() != 4 && !(args.len() == 5 && (plain || off || worlds)) {
+        return Err("set-sentences STATE STATE_SHA OUT [plain|off|worlds]".into());
     }
     let text = String::from_utf8(pinned_read(&args[1], &args[2], STATE_BUDGET)?)?;
     let out = Path::new(&args[3]);
@@ -1600,8 +1621,27 @@ pub fn set_sentences(args: &[String]) -> Result<()> {
     let learner = Learner::from_text(&text).map_err(|e| e.to_string())?;
     let mut pass = learner.pass.clone().ok_or("a state with no pass line")?;
     let mut terrain = pass.terrain.clone().ok_or("a state whose pass has no terrain")?;
-    if off && !terrain.sentences {
+    if (off || worlds) && !terrain.sentences {
         return Err("a terrain that does not meet the sentence world".into());
+    }
+    if worlds {
+        if terrain.worlds.is_some() {
+            return Err("a terrain that holds one tension a world already".into());
+        }
+        let old = terrain.to_line();
+        terrain.worlds = Some((terrain.tension_world, 0));
+        let new = terrain.to_line();
+        pass.terrain = Some(terrain);
+        let mut next = learner.clone();
+        next.pass = Some(pass);
+        let written = next.to_text();
+        let expected: Vec<String> = text.lines().map(|l| if l == old { new.clone() } else { l.to_string() }).collect();
+        if written.lines().collect::<Vec<_>>() != expected.iter().map(String::as_str).collect::<Vec<_>>() {
+            return Err("a written terrain that changes a line other than its own".into());
+        }
+        std::fs::write(out, &written)?;
+        println!("SET_SENTENCES {new}");
+        return Ok(());
     }
     if !off && terrain.sentences && (terrain.plain || !plain) {
         return Err("a terrain that meets the sentence world already in that frame".into());
@@ -2550,17 +2590,32 @@ pub(crate) struct TerrainSection {
     pub(crate) pairs: u64,
     pub(crate) count: usize,
     pub(crate) records: u64,
+    /// Where the terrain holds one tension a world ([`holonics_engine::field::PassTerrain::worlds`]), the count of the arithmetic world's
+    /// regions, laid first; every region otherwise.
+    pub(crate) arith_regions: usize,
 }
 
 pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) -> Result<TerrainSection> {
     let mut out = TerrainSection::default();
     if let Some(t) = pass.terrain.clone() {
         out.budget = t.share(pass.sites);
-        let mut met = t.met;
+        // [the run-time thread's law of November 30 02:36 UTC] With one tension a world (`PassTerrain::worlds`) each world draws its regions
+        // in its own turn of kinds up to its own share, the arithmetic world's first; with one tension the kinds turn over both worlds.
+        let (arith, sentence_kinds) = (crate::world::KINDS.len(), crate::sentences::KINDS.len());
+        let plans: Vec<(u64, u64, usize, usize)> = match t.worlds {
+            Some((_, met_s)) => {
+                let (ba, bs) = t.world_shares(pass.sites);
+                vec![(ba, t.met, 0, arith), (bs, met_s, arith, sentence_kinds)]
+            }
+            None => vec![(out.budget, t.met, 0, arith + if t.sentences { sentence_kinds } else { 0 })],
+        };
+        let mut mets = Vec::with_capacity(plans.len());
+        for (world_at, &(world_budget, met_open, offset, kinds)) in plans.iter().enumerate() {
+        let mut met = met_open;
+        let cap = out.sites + world_budget;
         loop {
             // [the lead, November 29] With the word `sentences` the kinds turn over the arithmetic world's and then the sentence world's.
-            let kinds = crate::world::KINDS.len() + if t.sentences { crate::sentences::KINDS.len() } else { 0 };
-            let kind = usize::try_from((met / t.records) % kinds as u64).unwrap_or(0);
+            let kind = offset + usize::try_from((met / t.records) % kinds as u64).unwrap_or(0);
             let (mut classes, mut open, mut counted, mut last_start) = (Vec::new(), Vec::new(), 0usize, 0usize);
             for r in 0..t.records {
                 last_start = classes.len();
@@ -2600,7 +2655,7 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
                 classes.extend(a);
             }
             let n = classes.len() as u64;
-            if out.sites + n > out.budget || out.pairs + n * n > pass.pairs {
+            if out.sites + n > cap || out.pairs + n * n > pass.pairs {
                 break;
             }
             // [definition; the lead, November 21] Read by two streams (`PassTerrain::strand`): every site known, every place past the
@@ -2624,8 +2679,16 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
             out.last.push((last_start, met));
             (met, out.count, out.records) = (met + t.records, out.count + 1, out.records + t.records);
         }
+        if world_at == 0 {
+            out.arith_regions = out.count;
+        }
+        mets.push(met);
+        }
         if let Some(t) = pass.terrain.as_mut() {
-            t.met = met;
+            t.met = mets[0];
+            if let (Some(w), Some(&m)) = (t.worlds.as_mut(), mets.get(1)) {
+                w.1 = m;
+            }
         }
     }
     Ok(out)
@@ -2848,7 +2911,7 @@ pub fn set_terrain(args: &[String]) -> Result<()> {
         Some("strand") if before.strand => (false, true),
         Some(_) => return Err("the opening word is `suffix`, `strand` (on a pass read by two streams) or nothing".into()),
     };
-    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false };
+    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false, worlds: None };
     let line = terrain.to_line();
     let mut next = learner.clone();
     next.pass = Some(StorePass { terrain: Some(terrain), ..before });

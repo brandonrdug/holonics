@@ -78,3 +78,9 @@ STATE.400 with the sentence world off (set-sentences off, e5st), 400 sections, t
 same sections with the world on, answers-only).
 G-A1 (0.55): with the world off, the arithmetic panel writes at least 6 more of 96 whole than ABq's.
 G-A2 (0.5): with the world off, her cut rows stand within 0.005 nats a place of ABq's 1.1559.
+[2026-11-30T02:40:42Z] Scored on p195: the arithmetic panel at 400 sections 57 of 96 whole with the world off against ABq's 52 with it on
+(copy plus reverse 25 against 22 of 32); G-A1 (at least 6) missed by one, inside the panel's scatter. Next, the run-time thread's per-world
+tension (its GUESS_D1, fixed 02:35 UTC: the arm's mean terrain panel over saves 200, 300 and 400 stands 6 or more above the control's,
+0.6; copy plus reverse recover 3 of 32, 0.5; the sentence panel falls at most 3 of 64, 0.55): p196, AB9w's STATE.400 with one tension a
+world (set-sentences worlds, e5su), 400 sections, saves every 100; p197, the same sections on one tension (e5su), its control.
+[2026-11-30T02:41:11Z] G-A2 missed: with the world off the cut rows read 1.1493 nats a place against ABq's 1.1559 (the answers-only world costs her prose 0.0066 a place over 400 sections, over the 0.005 guessed).

@@ -1,0 +1,7 @@
+P195_START 02:28:04
+P195_SET SET_SENTENCES terrain 2 131117232 1429789 3294491 strand
+P195_PROBE ABo 02:39:58 sections=400 median_ms=1760 
+P195_TERRAIN ABo 02:40:03 ABo whole 57/96 opening 57/96 first 72/96 | sum 8/8/8 of 16 difference 7/7/10 of 16 product 6/6/7 of 16 close 11/11/16 of 16 copy 13/13/16 of 16 reverse 12/12/15 of 16
+P195_TERRAIN ABq 02:40:09 ABq whole 52/96 opening 56/96 first 70/96 | sum 7/7/7 of 16 difference 10/10/11 of 16 product 6/6/7 of 16 close 7/11/16 of 16 copy 12/12/15 of 16 reverse 10/10/14 of 16
+P195_FORWARD ABo 02:41:04 CUT_MEAN group=all setting=law rows=100 places=19200 nats=1.1493 over_law=+0.0000 se=0.0000 closes=nan at_cut=1.287
+P195_ALL_DONE 02:41:04

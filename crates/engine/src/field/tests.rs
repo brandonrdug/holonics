@@ -4551,7 +4551,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     let text = learner.to_text();
     assert_eq!(text, format!("{plain}{}\n", pass.to_line()), "the pass line follows every other line");
     // [the lead, November 21] A terrain's line follows the pass line only where set, reads back as itself, and its share is its tension's.
-    let held = StorePass { terrain: Some(PassTerrain { records: 4, met: 99, tension_world: 3_000_000, tension_passage: 1_000_000, suffix: false, strand: false, sentences: false, plain: false }), ..pass.clone() };
+    let held = StorePass { terrain: Some(PassTerrain { records: 4, met: 99, tension_world: 3_000_000, tension_passage: 1_000_000, suffix: false, strand: false, sentences: false, plain: false, worlds: None }), ..pass.clone() };
     learner.pass = Some(held.clone());
     let with_terrain = learner.to_text();
     assert_eq!(with_terrain, format!("{plain}{}\nterrain 4 99 3000000 1000000\n", pass.to_line()));
@@ -4567,6 +4567,14 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     let plain_world = PassTerrain { strand: true, sentences: true, plain: true, ..t.clone() };
     assert_eq!(plain_world.to_line(), "terrain 4 99 3000000 1000000 strand sentences plain");
     assert_eq!(PassTerrain::from_line(&plain_world.to_line()).unwrap(), plain_world);
+    // [the lead, November 30] One tension a world writes `worlds T_S MET_S` last, reads back as itself, and shares a section by each
+    // world's tension: 41,490 sites at T_a 3,000,000, T_s 1,000,000 and T_p 1,000,000 give the worlds 24,894 and 8,298.
+    let two = PassTerrain { strand: true, sentences: true, worlds: Some((1_000_000, 7)), ..t.clone() };
+    assert_eq!(two.to_line(), "terrain 4 99 3000000 1000000 strand sentences worlds 1000000 7");
+    assert_eq!(PassTerrain::from_line(&two.to_line()).unwrap(), two);
+    assert_eq!(two.world_shares(41_490), (24_894, 8_298));
+    assert_eq!(two.share(41_490), 24_894 + 8_298);
+    assert!(PassTerrain::from_line("terrain 4 99 3 1 strand worlds 1 7").is_err());
     let strand = PassTerrain { strand: true, ..t.clone() };
     assert_eq!(strand.to_line(), "terrain 4 99 3000000 1000000 strand");
     assert_eq!(PassTerrain::from_line(&strand.to_line()).unwrap(), strand);
