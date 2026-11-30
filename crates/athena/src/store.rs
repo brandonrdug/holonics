@@ -2451,7 +2451,7 @@ fn with_pass(text: &str, learner: &Learner, pass: StorePass) -> Result<(String, 
 /// passage joined to 2,590 places, staged as 5,180 sites, asked 14.7 GB of the card's 10.9 (W119j's first section); within the bound each
 /// region is one the card already holds; and the card's resident skins hold a distance up to the reach between any two of a region's sites,
 /// so a strand staged past the reach outruns them (W119j's second section, a passage of 1,975 places staged as 3,950 sites).
-fn join_stretches(regions: Vec<OwnedRegion>, slices: &[usize], done: &[bool], counted: &[usize], reach: usize, pairs: u64, whole: bool) -> (Vec<OwnedRegion>, Vec<usize>, Vec<usize>) {
+pub(crate) fn join_stretches(regions: Vec<OwnedRegion>, slices: &[usize], done: &[bool], counted: &[usize], reach: usize, pairs: u64, whole: bool) -> (Vec<OwnedRegion>, Vec<usize>, Vec<usize>) {
     let mut out: Vec<OwnedRegion> = Vec::with_capacity(regions.len());
     let mut out_slices: Vec<usize> = Vec::with_capacity(regions.len());
     let mut out_counted: Vec<usize> = Vec::with_capacity(regions.len());
@@ -2503,6 +2503,9 @@ pub(crate) struct TerrainSection {
     pub(crate) regions: Vec<(OwnedRegion, usize)>,
     /// Each region's last record's first place and the terrain's count of records met before its first (its key), beside `regions`.
     pub(crate) last: Vec<(usize, u64)>,
+    /// Each region's kind, beside `regions`: the arithmetic world's kinds first, then the sentence world's (a ruler's read of a world's
+    /// own regions, `read-world-covectors`).
+    pub(crate) kinds: Vec<usize>,
     pub(crate) budget: u64,
     pub(crate) sites: u64,
     pub(crate) pairs: u64,
@@ -2567,6 +2570,7 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
             (out.pairs, out.sites) = (out.pairs + n * n, out.sites + n);
             out.regions.push((region, counted));
             out.last.push((last_start, met));
+            out.kinds.push(kind);
             (met, out.count, out.records) = (met + t.records, out.count + 1, out.records + t.records);
         }
         if let Some(t) = pass.terrain.as_mut() {

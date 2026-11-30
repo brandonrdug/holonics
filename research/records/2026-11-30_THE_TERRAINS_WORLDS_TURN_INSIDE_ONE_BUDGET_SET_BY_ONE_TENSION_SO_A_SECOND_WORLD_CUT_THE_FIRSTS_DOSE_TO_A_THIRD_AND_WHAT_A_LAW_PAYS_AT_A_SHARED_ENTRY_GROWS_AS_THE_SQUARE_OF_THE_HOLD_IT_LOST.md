@@ -101,17 +101,48 @@ The world off restores the dose and removes the sentence world's arm together, s
 12 records in 400 sections. The level returns more slowly than it fell (half of the fall stood by 150 sections), which is the
 form of a lock: it leaves along the lever and is founded again by a dwell (atlas `deposition.dwell-founds-pair-law`). Clause (a)
 at 6 records is then more likely to read between its two bounds, where the rule asks 400 more sections; the guess stands as fixed.
-The lead built a tension a world that hour (`PassTerrain::worlds`) and runs the arm and its control.
+The lead built a tension a world that hour (`PassTerrain::worlds`) and ran the arm and its control.
+
+**The arm's read** (03:06 UTC; the lead's p196 and p197, 400 sections each from the same state):
+
+| | terrain panel at 200, 300, 400 | copy and reverse of 32 | sentence panel of 64 | arithmetic records a section |
+|---|---|---|---|---|
+| a tension a world | 52, 63, 60 (58.3) | 26, 29, 27 | 30, 30, 33 | 514 |
+| one tension | 56, 60, 53 (56.3) | 24, 25, 25 | 29, 35, 32 | 251 |
+
+The guess's clause (a) missed, 2.0 records where it asked 6; (b) missed by a third of a record; (c) held. The arithmetic world's
+dose doubled, to 0.75 of the line's, and the panel moved by 2. At rest the lever's first term returns 0.63 to 0.85 of the fall for
+holds of 0.1 to 0.9, so the weight that the dose carries over half of the price falls from 0.6 to 0.35.
+
+Two things the guess did not price are the read's own. One panel of 96 scatters 3 to 4 records (the control's three saves read 56,
+60 and 53), so a difference of two three-save means carries about 3 and a threshold of 6 was two of its own spreads. And the fall
+of 12 stood on two states: over six states from 1,400 to 1,800 sections the one-tension line reads 53.8, a fall of 9 of which 6
+stood by 100 to 200 sections. A pair of 400-section arms read by this panel cannot tell a return of 6 from one of 2.
+
+**The read that replaces it** (`athena::ruler::tension::read_world_covectors`, built that hour). At one saved state the sections a
+lap would meet next are read and returned a stream at a time (the arithmetic world, the sentence world, the passage), nothing
+deposited. The deposit moves an entry by `2^(−rate) m / √v` a section, so with
+
+`C(X, Y) = Σ_i X_i Y_i 2^(−rate_i) / √(v_i + 1)`
+
+the arithmetic world's own push lowers its cost by `C(a, a)` a section and stream `k`'s raises it by `−C(a, k)`. The share
+`σ_k = −C(a, k) / C(a, a)` parts the lever's two terms by stream and by family, and `σ_p + σ_s` reads one where the entries rest,
+over one while the arithmetic law loses ground and under one while it is regained: the direction of a law at one state, where the
+panel needs hundreds of sections. Products are taken between unlike groups of sections (eight groups), so a finite read's scatter
+leaves their mean, and each share carries its spread from the reads that leave one group out. The planted law is the arithmetic
+world's two halves against each other. Beside the shares it prints each stream's code at its answers over every record it met
+(about 8,000 arithmetic records in 32 sections). `GUESS_streams.txt` is fixed on its first read.
 
 ## 5. Not checked
 
-- The tension by world. `T_w` is printed once a section for both.
+- `read-world-covectors` on a state: it compiles, its lints and the commands' host tests pass and its table tool recovers
+  planted shares; it has opened no state and no card.
 - The panel on a mean of states. The panels are read on end states, which hold the deposit's standing spread.
 - How fast the level returns. The fall read about half its size by 150 sections.
 - The build of a tension a world: it is the lead's, in the store's commands, with the state's line.
 
 ## 6. Owners
 
-`athena::store::terrain_section`, `holonics_engine::learner::PassTerrain` (`share`, `sentences`); atlas
-`receipt.terrain-held-by-its-tension`, `deposition.shared-entry-lever-point`;
-`lean/HolonicsResearch/HNN/LeverDose.lean`.
+`athena::store::terrain_section`, `holonics_engine::learner::PassTerrain` (`share`, `sentences`);
+`athena::ruler::tension::read_world_covectors`, `tools/world_covectors.py`; atlas `receipt.terrain-held-by-its-tension`,
+`deposition.shared-entry-lever-point`; `lean/HolonicsResearch/HNN/LeverDose.lean`.
