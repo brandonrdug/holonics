@@ -1679,3 +1679,173 @@ A never-shown letter's missed reversal is written as a capital 8 times in DH aga
   other lowercase letters' at 0.240 and 0.239. The arm halved the capitals written in a letter's place, so that fall was deposited
   during the 400 sections, through operands the term's covector reaches (the gate's slopes, the rows themselves, her lift's own
   read), and no saved figure of this section derives it.
+
+## 18. The second face's gate is deposited by the shown world and reads place, and the law as the host holds it (added 15:48 UTC)
+
+§17 left one construction: the head's shares read by symbol as a second face under one budget of mass, with a gate that shuts where
+the head points at no item. This section reads, by hand on the same saved state, which gate the shown world itself deposits, sets
+the form beside the one that keeps a single face, and states the law as it now stands in the engine's host half (`field/heard.rs`,
+second law; `Constitution::heard_mix`, `heard_joined`, `heard_second`). Receipts: `receipts/2026-11-30_symbol_word/heard/`
+(`gate_heard.py`, `gate_score.py`, `fit_rows.tsv`, `lock_shown.txt` sections 13 and 14, `GUESS_lock_shown.txt` LK8). Every figure
+is a saved state's faces joined by hand at DS's section 800 (the located word on rings 3, 5 and 7, the reversal shown on digits,
+capitals and brackets, 800 sections on the cross world alone), head 0; nothing here was trained.
+
+### 18.1 What the gate's covector says before any fit
+
+With `p` her face, `s` the head's shares by symbol and `g` the gate, the joined share of the written symbol `x` is
+`q = (1 − g) p(x) + g s[x]` on these lines, where every row's shares sum to one (16,500 of 16,500 rows of the fit read). The
+code's covector on the gate is `−(s[x] − p(x)) / q`. So:
+
+- a gate opens only where the head holds the written symbol above her face;
+- at a line's last place the head points at a space, `s[x]` is nothing, and every such place shuts it with a push that grows as
+  `1 / (1 − g)`;
+- on the shown kinds her face gives the reference 0.94 to 0.99 and the head's shares 0.95 to 0.98, so the items neither open
+  nor shut it with any force.
+
+GUESS_LK8 was fixed on these three terms at 15:04 UTC and scored 6 of 6 at 15:15 UTC.
+
+### 18.2 The reads at the second tick
+
+The fit takes 4,000 answering places of 400 shown lines (capitals and digits, `plant_sets.py 2207 100`) and is read on a
+separate set of 240 lines, the never-shown lowercase ones among them (160 items a kind, 40 line ends).
+
+| the gate | shown items | shown line ends | never-shown letter, reversal | never-shown letter, copy | line end after a never-shown line |
+|---|---|---|---|---|---|
+| her face alone (a gate of zero) | 0.943 to 0.992 | 0.975 to 0.999 | 0.198 | 0.484 | 0.871, 0.880 |
+| held at one | 0.948 to 0.989 | 0.000 | 0.731 | 0.905 | 0.000 |
+| one figure for every place, the best for the shown items | 0.610 (0.0342 nats a place against 0.0372 shut and 0.0351 open) | 0.000 best | | | |
+| a weight a heard symbol | 0.950 to 0.993 | 0.975 to 0.999 | 0.619 | 0.771 | 0.871, 0.880 |
+| read by the place from its own state, founded open | 0.952 to 0.990 | 0.970 to 0.999 | 0.577 (gate 0.669) | 0.807 (gate 0.752) | 0.868, 0.876 (gate 0.007, 0.025) |
+| the same, founded at zero | 0.952 to 0.989 | 0.935 to 0.999 | 0.439 (gate 0.419) | 0.811 (gate 0.731) | 0.854, 0.877 |
+| the same, founded at one half | 0.952 to 0.989 | 0.942 to 0.999 | 0.447 (gate 0.439) | 0.815 (gate 0.747) | 0.846, 0.875 |
+
+(The share her joined face gives the reference; a never-shown letter's items are items 2 and later of its line.)
+
+- **The shown world deposits the gate.** A gate fitted only on lines of shown symbols stands at 0.55 over their items, 0.09 at
+  the spaces between and 0.000 at their ends. Nothing in the fit saw a lowercase line.
+- **It carries by place.** Read by the place from its own state, the same gate stands at 0.42 to 0.75 at a never-shown line's
+  items and at 0.01 to 0.03 at its end. The letter's code under the reversal falls from 4.834 to 1.115 nats a place founded
+  open (2.440 founded at zero) and under the copy from 1.985 to 0.413, and the shown kinds stay within 0.01 of her face.
+- **A weight a heard symbol shuts on the space** (0.000) and on `=`, and keeps a half on the digits and the capitals; it holds
+  the reversal's letter at 0.619 because the never-shown letters have no weight of their own to shut. It is a table by symbol
+  and is not built; the gate that reads the place does the same work with no entry a symbol.
+- **Where the fit starts moves the reversal's item**, 0.44 from zero or one half and 0.58 from just under one, by the gate it
+  leaves at those places (0.42 to 0.67). The copy's item does not move (0.81). The fit is a descent of mine on a frozen state,
+  so this spread is the fit's and says only that the gate at a reversal's never-shown items is the least determined term.
+
+Why the gate opens here where §15.8's did not: there the gate was fitted on her code of the passage and of unseen symbols at
+the last tick, where what she is shown gave it no opening covector. At the second tick the head's shares code the shown items as
+well as her face does, so the items do not shut it, and the places that do shut it (the ends) are told apart by the place's own
+state.
+
+### 18.3 The tick is the block's
+
+At the last tick the same fits shut. A gate of one costs the shown items 2.12 nats a place there (the head's share misses a
+shown reversal's source at 0.64 to 0.68 of its items), the best single gate is 0.000, and the place's gate leaves the reversal's
+letter at 0.276 and the copy's at 0.520. The second face is read at the tick where the head holds its shown sources, the second
+of four at these states, and the block holds that tick in the state.
+
+### 18.4 One face with the shares in the scores, beside two faces under one budget
+
+The other form keeps a single face: the head's share on a symbol added to that symbol's own score, `z'(a) = z(a) + g π[a]` with
+`g` in bits (`gate_score.py`). One comparison then reaches the gate through `Σ_a (p'(a) − [a = x]) π[a]`.
+
+| | shown items | shown ends | never-shown items | never-shown ends |
+|---|---|---|---|---|
+| a gate of 0 bits | 0.968 | 0.991 | 0.341 | 0.875 |
+| 8 bits at every place | 0.998 | 0.951 | 0.696 | 0.724 |
+| 16 bits at every place | 0.998 | 0.674 | 0.817 | 0.458 |
+
+Read by the place and fitted on the shown lines, this form gives the reversal's letter 0.525 (a gate of 8.20 bits there) and
+the copy's 0.813 (8.02 bits), with the shown kinds at 0.995 to 1.000 and the never-shown ends at 0.861 and 0.869. Its code on
+the reversal's never-shown items is 2.905 nats a place from 4.874, where the two faces under one budget give 1.115. The
+difference is the form's: a score raised by `g π[x]` multiplies her mass on `x`, so where her face gives a never-shown letter
+almost nothing the product stays small until `g` is large, and a large `g` is what a line's end pays for; a share of the budget
+adds `g s[x]` whatever her face gives. The law built is the second face.
+
+### 18.5 The law as the host holds it
+
+At an open place `t` of a passage read by two streams, with `x` its written symbol, `m` and `T` her face's masses and their
+total, `p` her face at the comparison's grain, `π[u]` the heard head's row summed by symbol at the block's tick, `s[u]` those
+shares at the comparison's grain and `σ` their sum:
+
+- the gate is the block's own, read from the place's state and held inside `[0, 1)`: `g = clamp(⟨a, r̂⟩ + b, 0, 1 − 2^(−16))`;
+- her face keeps `w = 1 − g σ` of the budget, and the joined mass of a symbol is `J(a) = w m(a) + g s[a] T`;
+- the comparison, the writer and every ruler read the joined face; at a gate of zero, and where a row holds no symbol, the face
+  is hers bit for bit.
+
+Three choices in it are the law's and were not in the by-hand form:
+
+1. **What the head holds on far crowds stays hers.** A row's weight on a crowd names no symbol. With `w = 1 − g σ` the joined
+   shares sum to one whatever `σ` is (Lean `second_face_sums`), so nothing is spent on no symbol and nothing is scaled up from a
+   small nameable part. On the planted lines `σ` is one and the form is the by-hand one.
+2. **Her face keeps a grain.** With the gate at one a place the head does not point at has no mass on its symbol and its code
+   has no bound (20.7 nats a place at the ends above is the by-hand floor). Held one grain under one, no place codes more than
+   sixteen bits over hers (`second_face_keeps_a_grain`).
+3. **The gate passes a covector only where it is not held against it.** Held at zero it takes only one that opens it, held at
+   its top only one that shuts it. A block founded at zero therefore opens by its own deposit, at the places where the head
+   holds more of the written symbol than `σ` times her face gives (`second_face_gate_opens`), and every face is hers until it
+   does.
+
+The covector parts three ways, each the joined code's own derivative (`second_face_gate_step`, `second_face_share_written`,
+`second_face_share_other`, `second_face_her_share`):
+
+- her logits take her own covector scaled by her part of the joined mass at the written symbol, `ρ = w m(x) / (w m(x) + g s[x]
+  T)`: where the head carries the symbol her face is charged little, and at a gate of zero she is charged in full;
+- the gate takes `(σ p(x) − s[x]) / (q ln 2)`, into its bias, into its slopes with the place's read, and into the read with its
+  slopes;
+- every source of the row takes `g (p(x) − [u = x]) / (q ln 2)` by its symbol `u`: the written symbol's sources are drawn toward
+  it and every other source is charged what its share takes from her face. This is the term that trains the address at an
+  answering place from the comparison there, which the rows in the lift reached only through the encodings' pairing.
+
+No covector reaches an encoding row through the second face: a share read by symbol pairs nothing (§17.5).
+
+Tests (`crates/engine/src/field/tests.rs`, no card): the block's text reads back with its join; a gate of zero and a row with no
+symbol leave her face; joined masses sum to their total and stand within a mass's top; the head's floor and her floor hold at
+six gates, zero among them; each of the three covectors matches the central difference of the joined code under a step of its
+operand alone (75 logit probes, 15 gate probes, 45 share probes at three gates and five written symbols); the whole passage's covector with the
+gate at one half matches the code's difference family by family, the gate's two families and the head's temperatures (the
+shares' return alone) among them; founded at zero every face and every entry of the field's own covector are as they were and
+the gate's bias takes an opening covector.
+
+Not built in this half: the card's realization (the lead's; a pass on the card with a `shares` block is refused until its
+parity stands); the level's join or a live unit bank at a place the shares joined (refused: their covector is a joined face's
+against her logits, and under the second face her logits take only her part).
+
+### 18.6 The built law read on the saved state (added 15:55 UTC)
+
+One read of the engine's own second face, on the host, to see that the built law is the law §18.2 joined by hand. DS's section
+800 took a `heard 2 0 shares` block founded at zero (`found-heard … 2 0 12 shares`, 8 s), and a copy of that state took one half
+in the gate's bias and no slope, so its gate is one half at every place. `read-reach … faces:all` wrote every place's face on
+`sets_rows.tsv` (6,600 places of 257 classes, 20 s a state on the cloud host, two at once); `heard/second_face_read.py` joins
+the same place by hand from the saved read of that state at tick 2, head 0 (her scores and the head's shares):
+`q(a) = (1 − g σ) p(a) + g s[a]`.
+
+- Founded at zero the engine's face is her face: over 249,425 shares above the code's grain, no code differs by more than one
+  grain (`2^(−20)` bits).
+- At one half the engine's face is the hand's join: over 242,246 shares, no code differs by more than one grain. Every place's
+  shares sum to one here, so `w = 1 − g`.
+- By kind, the reference's mean share, her face to the join at a gate of one half (items 2 and later, as §18.2 counts them):
+
+| kind | first item | items 2 and later | the spaces between | the line's end |
+|---|---|---|---|---|
+| reversal, never-shown letters | 0.225 to 0.552 | 0.198 to 0.465 | 0.926 to 0.914 | 0.880 to 0.440 |
+| copy, never-shown letters | 0.643 to 0.808 | 0.484 to 0.694 | 0.952 to 0.971 | 0.871 to 0.435 |
+| reversal, capitals | 0.984 to 0.986 | 0.943 to 0.945 | 0.995 to 0.984 | 0.997 to 0.499 |
+| copy, capitals | 0.982 to 0.991 | 0.979 to 0.980 | 0.997 to 0.993 | 0.975 to 0.487 |
+| reversal, digits | 0.988 to 0.983 | 0.960 to 0.959 | 0.996 to 0.964 | 0.999 to 0.500 |
+| copy, digits | 0.981 to 0.990 | 0.992 to 0.991 | 0.998 to 0.998 | 0.993 to 0.497 |
+
+  The two figures the plan gave for the first section at an equal budget, 0.465 and 0.695, are the engine's own (0.465 and
+  0.694). The never-shown letters' code at items 2 and later falls from 4.874 to 1.007 nats a place under the reversal and from
+  1.985 to 0.558 under the copy. A gate held at one half everywhere halves her share at every line's end, where head 0 points at
+  a space: that is the cost §17 named, and it is the gate's slopes that shut it there (§18.2: the fitted gate stands at 0.000 at
+  the ends).
+  This read plants a gate; it trains none.
+
+What this half leaves to the arm (the lead's, once the card's half holds parity). The guess sent with the build's plan at 15:16
+UTC, at 0.6, in its words: "for 400 sections from DS8: reversal on never-shown letters 45 to 65 of 105, copy 60 to 85 of 108,
+shown kinds kept" (the block at tick 2, head 0). Not read here: the join's cost on the
+held passage (the DS line's states never met the passage, §17's caution); what the gate's own deposit does to her lift over
+sections (the by-hand fits hold her state still); the join beside a live unit bank or a level's face (refused in this half).
+Receipts: `receipts/2026-11-30_symbol_word/heard/second_face_read.py` and `second_face_read.txt`.

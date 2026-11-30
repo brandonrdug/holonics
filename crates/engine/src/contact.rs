@@ -252,8 +252,24 @@ pub(crate) struct StrandForward {
     /// places' faces stand.
     pub(crate) bank: Option<crate::field::unit_bank::StrandBank>,
     /// [definition; the run-time thread and the lead, November 30] The heard rows at each open place (`[n][D]` on `2^(−16)`,
-    /// [`Constitution::heard_rows`]) where the field holds a gate for them ([`Constitution::heard`]); empty elsewhere.
+    /// [`Constitution::heard_rows`]) where the field holds a gate for them ([`Constitution::heard`]) and joins them in the lift; empty
+    /// elsewhere.
     pub(crate) heard: Vec<i64>,
+    /// [definition; the run-time thread, November 30] Each open place's row's shares by symbol at the heard tick and head
+    /// ([`Constitution::heard_shares`]) where the field joins them as a second face ([`crate::field::heard::HeardJoin::Shares`]); empty
+    /// elsewhere.
+    pub(crate) shares: Vec<Vec<(usize, u128)>>,
+}
+
+impl StrandForward {
+    /// What open place `t`'s face hears of its row ([`Heard`]), `dw` the lift's width.
+    pub(crate) fn heard_at(&self, t: usize, dw: usize) -> Heard<'_> {
+        match (self.shares.get(t), self.heard.get(t * dw..(t + 1) * dw)) {
+            (Some(shares), _) => Heard::Shares(shares),
+            (None, Some(rows)) => Heard::Rows(rows),
+            (None, None) => Heard::Nothing,
+        }
+    }
 }
 
 /// [definition; agent-inferred, November 1] **A head's resonance classes over a region** (the
@@ -1240,6 +1256,11 @@ impl Constitution {
                 strand.bank = tp.bank(self, s, region.classes, region.targets.unwrap_or(region.classes), &strand.faces)?;
             }
             let joined = strand.join.as_ref().map(|j| j.faces.clone()).or_else(|| strand.bank.as_ref().map(|b| b.faces.clone()));
+            // [the run-time thread, November 30] A join that reaches a place the heard shares joined is not built: its covector is the
+            // joined face's against her logits, and under the second face her logits take only her share of it.
+            if !strand.shares.is_empty() && joined.as_ref().is_some_and(|j| j.iter().zip(&strand.shares).any(|(f, sh)| f.is_some() && !sh.is_empty())) {
+                return refuse("the level's join or a unit bank's at a place the heard shares joined (the second face under them is not built)");
+            }
             let faces: Vec<Option<TowerFace>> = std::mem::take(&mut strand.faces).into_iter().enumerate().map(|(t, f)| (t > 0).then(|| joined.as_ref().and_then(|j| j[t].clone()).unwrap_or(f))).collect();
             return Ok(Forward { faces, strand: Some(Box::new(strand)), ..Forward::default() });
         }
@@ -2156,7 +2177,10 @@ impl Constitution {
             self.tick(&mut x, &definite, &definite, &tick_paces, &moment, &reaches, None, &mut cell, Sided::Strand { known: n, past, stretches })?;
             // [the run-time thread and the lead, November 30] The heard rows, at the tick and head the field holds them from.
             if let Some(hr) = self.heard.as_ref().filter(|hr| hr.tick == k) {
-                out.heard = self.heard_rows(&cell, classes, hr.head)?;
+                match hr.join {
+                    crate::field::heard::HeardJoin::Rows => out.heard = self.heard_rows(&cell, classes, hr.head)?,
+                    crate::field::heard::HeardJoin::Shares => out.shares = Self::heard_shares_at(&cell, classes, hr.head)?,
+                }
             }
             // [measurement] A ruler's rounding of every state after the tick, where set ([`Constitution::ruler_state_grain`]).
             if let Some(g) = self.ruler_state_grain.filter(|&g| g < STATE_BITS) {
@@ -2195,7 +2219,7 @@ impl Constitution {
                 out.gates = std::mem::take(&mut cell.gam);
             }
         }
-        out.faces = x[n * dw..].chunks_exact(dw).enumerate().map(|(t, yt)| self.readout_face_heard(yt, &reaches, out.heard.get(t * dw..(t + 1) * dw))).collect::<Result<_>>()?;
+        out.faces = x[n * dw..].chunks_exact(dw).enumerate().map(|(t, yt)| self.readout_face_heard(yt, &reaches, out.heard_at(t, dw))).collect::<Result<_>>()?;
         if keep {
             out.last = x;
         }
@@ -2245,6 +2269,19 @@ impl Constitution {
             out.extend(self.heard_row(&Self::heard_shares(row, classes)?)?);
         }
         Ok(out)
+    }
+
+    /// [definition; the run-time thread, November 30] **The heard shares of a strand's open places** at one tick's cell and head `head`
+    /// (one list a place): open place `t`'s row's shares by symbol ([`Constitution::heard_shares`]), none at the first place, whose row
+    /// met no source. What the second face reads ([`crate::field::heard`]'s second law); the rows of [`Constitution::heard_rows`].
+    pub(crate) fn heard_shares_at(cell: &TickCell, classes: &[usize], head: usize) -> Result<Vec<Vec<(usize, u128)>>> {
+        let n = classes.len();
+        (0..n)
+            .map(|t| {
+                let Some(row) = cell.rows.get(head * 2 * n + n + t) else { return refuse("heard shares read from a tick that kept no row of the place") };
+                Self::heard_shares(row, classes)
+            })
+            .collect()
     }
 
     /// One tick of the strand's second stream ([`Constitution::strand_faces`]): each open place's move against the known stream's tick

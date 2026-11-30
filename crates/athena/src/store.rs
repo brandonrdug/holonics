@@ -2008,13 +2008,17 @@ pub fn set_bank_gate_rate(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [definition; the lead, November 30] `found-heard STATE STATE_SHA OUT TICK HEAD RATE`: **the state whose open places hear their sources'
-/// encodings in the lift** (`Learner::with_heard`): the gate `a`, `b` laid last at zero, so every face reads as before, at `RATE` bits where
-/// the state carries its entries' own rates; every other line kept, read back. The term's forward and returns are the pass's.
+/// [definition; the lead, November 30] `found-heard STATE STATE_SHA OUT TICK HEAD RATE [shares]`: **the state whose open places hear their
+/// sources' encodings in the lift** (`Learner::with_heard`): the gate `a`, `b` laid last at zero, so every face reads as before, at `RATE`
+/// bits where the state carries its entries' own rates; every other line kept, read back. The term's forward and returns are the pass's.
+/// [the run-time thread, November 30] With the word `shares` the same block joins the head's shares by symbol as a second face under one
+/// budget (`HeardJoin::Shares`, the heard module's second law): founded at zero every face reads as before, and the gate opens by its own
+/// covector where the head's share of the written symbol passes hers.
 pub fn found_heard(args: &[String]) -> Result<()> {
-    if args.len() != 7 {
-        return Err("found-heard STATE STATE_SHA OUT TICK HEAD RATE".into());
+    if !(args.len() == 7 || (args.len() == 8 && args[7] == "shares")) {
+        return Err("found-heard STATE STATE_SHA OUT TICK HEAD RATE [shares]".into());
     }
+    let join = if args.len() == 8 { holonics_engine::field::heard::HeardJoin::Shares } else { holonics_engine::field::heard::HeardJoin::Rows };
     let text = pinned_read(&args[1], &args[2], STATE_BUDGET)?;
     let end = Learner::from_text(std::str::from_utf8(&text)?).map_err(|e| e.to_string())?;
     if end.to_text().as_bytes() != text.as_slice() {
@@ -2025,13 +2029,13 @@ pub fn found_heard(args: &[String]) -> Result<()> {
         return Err("a founded state's path that exists".into());
     }
     let (tick, head, rate): (usize, usize, u32) = (args[4].parse()?, args[5].parse()?, args[6].parse()?);
-    let founded = end.with_heard(tick, head, rate).map_err(|e| e.to_string())?;
+    let founded = end.with_heard_joined(tick, head, rate, join).map_err(|e| e.to_string())?;
     let written = founded.to_text();
     if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
         return Err("a learner that does not read back as itself".into());
     }
     std::fs::write(out, &written)?;
-    println!("FOUND_HEARD tick={tick} head={head} at={:?} entries={} own_rates={} lattice={}", founded.field.heard_at(), founded.field.material_len(), founded.own_rates.is_some(), founded.lattice.is_some());
+    println!("FOUND_HEARD tick={tick} head={head} join={join:?} at={:?} entries={} own_rates={} lattice={}", founded.field.heard_at(), founded.field.material_len(), founded.own_rates.is_some(), founded.lattice.is_some());
     Ok(())
 }
 

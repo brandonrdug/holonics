@@ -27,7 +27,7 @@ impl Constitution {
     /// [§16.44] The face a site's state `x_t` reads through the readout (the chart, the lift `R r̂ + b_R`, the encoding), at
     /// temperature one: what a blank's clock reads its expected duration from.
     pub(crate) fn face_of(&self, x: &[i64], reaches: &Reaches) -> Result<BlankRead> {
-        self.face_of_heard(x, reaches, None)
+        self.face_of_heard(x, reaches, Heard::Nothing)
     }
 
     /// [definition; the run-time thread and the lead, November 30] **The heard rows' gate at a place** ([`crate::field::heard`]): `g =
@@ -41,19 +41,20 @@ impl Constitution {
     }
 
     /// [definition; the run-time thread and the lead, November 30] [`Constitution::face_of`] at a strand's open place whose row at the
-    /// heard tick and head carried `heard` ([`Constitution::heard_rows`]; `None` at every other face): the lift takes the heard rows under
-    /// the place's gate, `y_i += release(g v_i, 16)` ([`Constitution::heard_gate`]), before the encoding reads it. Why the lift: the tied
-    /// face pairs the lift with every symbol's own row, so a heard symbol's row arrives as itself whatever the moves were shown on (off
-    /// the operands it was shown a transport is its founding, `lean/HolonicsResearch/HNN/MoveSpan.lean`). At a gate of zero every bit is
-    /// [`Constitution::face_of`]'s.
-    pub(crate) fn face_of_heard(&self, x: &[i64], reaches: &Reaches, heard: Option<&[i64]>) -> Result<BlankRead> {
+    /// heard tick and head carried `heard` ([`Heard`]; nothing at every other face). Under [`Heard::Rows`] the lift takes the heard rows
+    /// under the place's gate, `y_i += release(g v_i, 16)` ([`Constitution::heard_gate`]), before the encoding reads it. Why the lift: the
+    /// tied face pairs the lift with every symbol's own row, so a heard symbol's row arrives as itself whatever the moves were shown on
+    /// (off the operands it was shown a transport is its founding, `lean/HolonicsResearch/HNN/MoveSpan.lean`). Under [`Heard::Shares`] the
+    /// face she forms is joined with the row's shares by symbol under one budget ([`Constitution::heard_joined`]) and her own is kept
+    /// beside it for the return. At a gate of zero every bit is [`Constitution::face_of`]'s under either.
+    pub(crate) fn face_of_heard(&self, x: &[i64], reaches: &Reaches, heard: Heard<'_>) -> Result<BlankRead> {
         let (d, l) = (&self.declaration, &self.layout);
         let dw = d.width;
         let (mut r, mut s) = (Vec::with_capacity(dw), Vec::with_capacity(d.lanes));
         lane_chart(x, d.lanes, &mut r, &mut s)?;
         let mut y = vec![0i64; dw];
         affine(&self.theta[l.read..l.read + dw * dw], reaches.read, dw, &r, Some(&self.theta[l.lift_bias..l.lift_bias + dw]), MATERIAL_BITS, MATERIAL_BITS, &mut y)?;
-        if let Some(v) = heard.filter(|_| self.heard.is_some()) {
+        if let (Heard::Rows(v), true) = (heard, self.heard.is_some()) {
             let gate = i128::from(self.heard_gate(&r)?);
             for (slot, &vi) in y.iter_mut().zip(v) {
                 *slot = fit64(i128::from(*slot) + release(gate * i128::from(vi), FACE_BITS))?;
@@ -61,18 +62,67 @@ impl Constitution {
         }
         let mut z = vec![0i64; d.alphabet];
         self.tied(&y, &mut z)?;
-        Ok(BlankRead { read: r, scale: s, lift: y, face: self.tempered(&z, 1) })
+        let hers = self.tempered(&z, 1);
+        let joined = match heard {
+            Heard::Shares(shares) if self.heard.is_some() => self.heard_joined(&hers, &self.heard_mix(&r, shares)?)?,
+            _ => None,
+        };
+        Ok(match joined {
+            Some(face) => BlankRead { read: r, scale: s, lift: y, face, own: Some(hers) },
+            None => BlankRead { read: r, scale: s, lift: y, face: hers, own: None },
+        })
+    }
+
+    /// [definition; the run-time thread, November 30] **The second face's terms at one open place** ([`crate::field::heard`]'s second
+    /// law), from the lift's own read of the place's state and its row's shares by symbol ([`Constitution::heard_shares`]): the gate as
+    /// the place reads it and as it is held, `g = clamp(raw, 0, 1 − 2^(−16))`; each heard symbol's share at the covector's grain, `s[u] =
+    /// release(π[u], SHARE_BITS − COVECTOR_BITS)`, and their sum `σ`; and her face's share of the budget, `w = max(2^40 − g σ, 0)` on
+    /// `2^(−40)`. Why the gate stops a grain under one: with her face out of the budget a place the head does not point at has no mass
+    /// on its symbol and its code has no bound; with one grain kept no place codes more than sixteen bits over hers. Why `w` takes `σ`:
+    /// what the head holds on far crowds names no symbol, so that part of the budget stays hers and the joined masses sum to her total.
+    pub(crate) fn heard_mix(&self, read: &[i32], shares: &[(usize, u128)]) -> Result<HeardMix> {
+        let one = 1i128 << FACE_BITS;
+        let raw = self.heard_gate(read)?;
+        let gate = i128::from(raw).clamp(0, one - 1);
+        let shares: Vec<(usize, i128)> = shares.iter().map(|&(u, p)| i128::try_from(p).map(|p| (u, release(p, SHARE_BITS - COVECTOR_BITS))).map_err(|_| TowerError::Refused(HEARD_CARRIER))).collect::<Result<_>>()?;
+        let held: i128 = shares.iter().map(|&(_, sh)| sh).sum();
+        let hers = ((one << COVECTOR_BITS) - gate * held).max(0);
+        Ok(HeardMix { raw, gate, shares, held, hers })
+    }
+
+    /// [definition; the run-time thread, November 30] **Her face joined with the heard shares under one budget** ([`crate::field::heard`]'s
+    /// second law): `J(a) = release(w m(a) + g s[a] T, CONTACT_BITS + ⌈log₂ A⌉)`, `m` her masses and `T` their total, the joined face's
+    /// total the sum of its masses. `None` where the gate is held at zero or the row holds no symbol: the face is hers as it stands, bit
+    /// for bit. The release takes the alphabet's places beside the budget's forty because her total stands up to `A` times a mass's top
+    /// (`2^62`) and the heard term can put all of it on one symbol; with them every joined mass stands within `2^62`, as hers do, so a
+    /// reader's carrier ([`face_code`], the card's 64-bit masses) is the same for both. Refused past its 128-bit carrier.
+    pub(crate) fn heard_joined(&self, hers: &TowerFace, mix: &HeardMix) -> Result<Option<TowerFace>> {
+        if mix.gate == 0 || mix.held == 0 {
+            return Ok(None);
+        }
+        let carrier = |x: Option<i128>| x.ok_or(TowerError::Refused(HEARD_CARRIER));
+        let total = i128::try_from(hers.total).map_err(|_| TowerError::Refused(HEARD_CARRIER))?;
+        let mut sums: Vec<i128> = hers.masses.iter().map(|&m| carrier(i128::try_from(m).ok().and_then(|m| mix.hers.checked_mul(m)))).collect::<Result<_>>()?;
+        for &(u, share) in &mix.shares {
+            let Some(slot) = sums.get_mut(u) else { return refuse("a heard symbol outside the face's alphabet") };
+            *slot = carrier((mix.gate * share).checked_mul(total).and_then(|v| slot.checked_add(v)))?;
+        }
+        let room = usize::BITS - hers.masses.len().saturating_sub(1).leading_zeros();
+        let masses: Vec<u128> = sums.into_iter().map(|v| release(v, CONTACT_BITS + room) as u128).collect();
+        let total = masses.iter().sum();
+        Ok(Some(TowerFace { masses, total }))
     }
 
     /// [Brandon, November 15 02:06Z] **The readout's face of a state** `x_t`: [`Constitution::face_of`]'s face with the sharpness a loud face reads from
     /// the state's lanes' powers ([`Constitution::loud_beta`]); the same face on a field whose face does not read its sites' loudness. The readings of a
     /// place's code at its opening read it (a blank's clock keeps `face_of`).
     pub(crate) fn readout_face(&self, x: &[i64], reaches: &Reaches) -> Result<TowerFace> {
-        self.readout_face_heard(x, reaches, None)
+        self.readout_face_heard(x, reaches, Heard::Nothing)
     }
 
-    /// [`Constitution::readout_face`] at a strand's open place with its heard rows in the lift ([`Constitution::face_of_heard`]).
-    pub(crate) fn readout_face_heard(&self, x: &[i64], reaches: &Reaches, heard: Option<&[i64]>) -> Result<TowerFace> {
+    /// [`Constitution::readout_face`] at a strand's open place with what it hears of its row ([`Constitution::face_of_heard`]): the heard
+    /// rows in the lift, or the heard shares joined with the face the readout forms (the loud one where the face is loud).
+    pub(crate) fn readout_face_heard(&self, x: &[i64], reaches: &Reaches, heard: Heard<'_>) -> Result<TowerFace> {
         let read = self.face_of_heard(x, reaches, heard)?;
         if !self.declaration.loud {
             return Ok(read.face);
@@ -80,7 +130,11 @@ impl Constitution {
         let mut z = vec![0i64; self.declaration.alphabet];
         let beta = self.loud_beta(&read.scale)?.map(|(b, _)| b);
         self.tied_sharp(&read.lift, beta, &mut z)?;
-        Ok(self.tempered(&z, 1))
+        let hers = self.tempered(&z, 1);
+        match heard {
+            Heard::Shares(shares) if self.heard.is_some() => Ok(self.heard_joined(&hers, &self.heard_mix(&read.read, shares)?)?.unwrap_or(hers)),
+            _ => Ok(hers),
+        }
     }
 
     /// Each unresolved site's face over the region (`None` at a resolved site).
@@ -268,6 +322,43 @@ pub fn one_end_length(room: &[Option<&TowerFace>], void: usize, u: u128) -> usiz
 }
 
 // The items this object owns that stood in the October tower until C5 (#603), each as it stood.
+
+/// The refusal of a second face's term past its 128-bit carrier ([`Constitution::heard_joined`]).
+const HEARD_CARRIER: &str = "a heard share's term past its 128-bit carrier";
+
+/// [definition; the run-time thread, November 30] **What an open place's face hears of its row** at the heard tick and head
+/// ([`crate::field::heard`]): nothing (every face off a strand's open places, and every face of a field that holds no heard rows), the
+/// row's sources' encodings at their shares for the lift ([`Constitution::heard_rows`]), or the row's shares by symbol for the second
+/// face ([`Constitution::heard_shares`]).
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) enum Heard<'a> {
+    #[default]
+    Nothing,
+    Rows(&'a [i64]),
+    Shares(&'a [(usize, u128)]),
+}
+
+/// [definition; the run-time thread, November 30] **The second face's terms at one open place** ([`Constitution::heard_mix`]).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct HeardMix {
+    /// The gate as the place reads it, `release(Σ_i a_i r̂_i, 24) + b` on `2^(−16)`, before it is held.
+    pub(crate) raw: i64,
+    /// The gate held to `[0, 1 − 2^(−16)]`.
+    pub(crate) gate: i128,
+    /// The row's shares by symbol at the covector's grain, `s[u]` on `2^(−24)`, the symbols ascending.
+    pub(crate) shares: Vec<(usize, i128)>,
+    /// Their sum `σ`: what the head holds on symbols.
+    pub(crate) held: i128,
+    /// Her face's share of the budget, `w = max(2^40 − g σ, 0)` on `2^(−40)`.
+    pub(crate) hers: i128,
+}
+
+impl HeardMix {
+    /// The share the row holds on symbol `u` (zero where it holds none).
+    pub(crate) fn share(&self, u: usize) -> i128 {
+        self.shares.iter().find(|&&(v, _)| v == u).map_or(0, |&(_, sh)| sh)
+    }
+}
 
 /// One cell's face: each class's mass `2^(z_a − z_max)` on `2^(−62)`, and their sum.
 #[derive(Clone, Debug, PartialEq, Eq)]

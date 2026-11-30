@@ -114,6 +114,23 @@ its records are made of, and on nothing else.
     12.4 and 8.4 bits and a row's largest cosine with another symbol's at 0.81 to 0.86, so where a head holds a never-shown
     letter at 0.98 the pairing gives the letter 12.1 bits and another symbol 13.3; the head's shares read by symbol give the
     letter what the head holds.)
+17. **The second face under one budget** (`second_face_sums`, `second_face_gate_step`, `second_face_gate_opens`,
+    `second_face_share_written`, `second_face_share_other`, `second_face_keeps_a_grain`, `second_face_her_share`,
+    `second_face_her_share_at_zero`; 15:47 UTC). With `p` her face, `s` the head's shares by symbol, `σ` their sum and `g` the
+    gate, the joined share of a symbol is `(1 − g σ) p + g s`: the mass the head holds on symbols moves under the gate and what
+    it holds elsewhere stays hers.
+    - The joined shares sum to one whatever `σ` is.
+    - A step of the gate moves the written symbol's share by the step times `s − σ p`, so a wider gate gives the symbol more
+      exactly where the head holds more of it than `σ` times her face gives.
+    - A step of the share on the written symbol's own source moves its joined share by `g (1 − p)` a unit; a step of the share
+      on another symbol's source moves it by `−g p` a unit: every source that does not hold the written symbol is charged what
+      its share takes from her face.
+    - Where her face keeps a part `ε` of the budget, the written symbol keeps `ε` of her face's share, so its code stands
+      within `−log ε` of hers.
+    - Her face's part of the joined share stands between nothing and one and is one at a gate of zero: her logits take her
+      own covector scaled by it, and at a gate of zero they take it whole.
+    (The engine's `field/heard.rs`, second law, `Constitution::heard_joined` and `Constitution::heard_second`; the same
+    record's §18.)
 
 The count beside item 4, not proved here: rings of periods `p₁ … p_k`, one row a residue, hold `∏ pᵢ` symbols on `Σ pᵢ` rows whose
 words span `Σ pᵢ − (k − 1)` dimensions (each word takes one row of every ring, so the rings' sums agree).
@@ -423,5 +440,56 @@ theorem budget_floor {g p π : ℝ} (hg1 : g ≤ 1) (hp : 0 ≤ p) : g * π ≤ 
   linarith
 
 end Pairing
+
+section SecondFace
+
+/-- The joined shares of the second face under one budget sum to one, whatever the head holds on symbols. -/
+theorem second_face_sums {A : Type*} [Fintype A] (p s : A → ℝ) (g : ℝ) (hp : ∑ a, p a = 1) :
+    ∑ a, ((1 - g * ∑ b, s b) * p a + g * s a) = 1 := by
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hp]
+  ring
+
+/-- A step of the gate moves the written symbol's joined share by the step times what the head holds on it less `σ` times her
+face's share. -/
+theorem second_face_gate_step (g δg σ p s : ℝ) :
+    (1 - (g + δg) * σ) * p + (g + δg) * s - ((1 - g * σ) * p + g * s) = δg * (s - σ * p) := by
+  ring
+
+/-- A wider gate gives the written symbol more mass where the head holds more of it than `σ` times her face gives. -/
+theorem second_face_gate_opens {g g' σ p s : ℝ} (h : σ * p < s) (hg : g < g') :
+    (1 - g * σ) * p + g * s < (1 - g' * σ) * p + g' * s := by
+  nlinarith [mul_pos (sub_pos.mpr hg) (sub_pos.mpr h)]
+
+/-- A step of the share on the written symbol's own source moves its joined share by the gate times the step times `1 − p`. -/
+theorem second_face_share_written (g σ p s δ : ℝ) :
+    (1 - g * (σ + δ)) * p + g * (s + δ) - ((1 - g * σ) * p + g * s) = g * δ * (1 - p) := by
+  ring
+
+/-- A step of the share on another symbol's source moves the written symbol's joined share by minus the gate times the step
+times `p`. -/
+theorem second_face_share_other (g σ p s δ : ℝ) :
+    (1 - g * (σ + δ)) * p + g * s - ((1 - g * σ) * p + g * s) = -(g * δ * p) := by
+  ring
+
+/-- Where her face keeps a part `ε` of the budget, the written symbol keeps `ε` of her face's share. -/
+theorem second_face_keeps_a_grain {g σ p s ε : ℝ} (hgs : 0 ≤ g * s) (hp : 0 ≤ p) (hε : ε ≤ 1 - g * σ) :
+    ε * p ≤ (1 - g * σ) * p + g * s := by
+  have : ε * p ≤ (1 - g * σ) * p := mul_le_mul_of_nonneg_right hε hp
+  linarith
+
+/-- Her face's part of the joined share stands between nothing and one. -/
+theorem second_face_her_share {g σ p s : ℝ} (hw : 0 ≤ 1 - g * σ) (hp : 0 ≤ p) (hgs : 0 ≤ g * s)
+    (hq : 0 < (1 - g * σ) * p + g * s) :
+    0 ≤ (1 - g * σ) * p / ((1 - g * σ) * p + g * s) ∧ (1 - g * σ) * p / ((1 - g * σ) * p + g * s) ≤ 1 := by
+  refine ⟨div_nonneg (mul_nonneg hw hp) hq.le, ?_⟩
+  rw [div_le_one hq]
+  linarith
+
+/-- At a gate of zero her face's part of the joined share is one. -/
+theorem second_face_her_share_at_zero {p : ℝ} (hp : p ≠ 0) (σ s : ℝ) :
+    (1 - 0 * σ) * p / ((1 - 0 * σ) * p + 0 * s) = 1 := by
+  simp [hp]
+
+end SecondFace
 
 end Holonics.HNN.MoveSpan

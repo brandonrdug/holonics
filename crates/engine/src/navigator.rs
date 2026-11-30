@@ -232,6 +232,9 @@ pub(crate) struct BlankRead {
     pub(crate) scale: Vec<i128>,
     pub(crate) lift: Vec<i64>,
     pub(crate) face: TowerFace,
+    /// [the run-time thread, November 30] Her own face where `face` is the one joined with the heard shares ([`crate::field::heard`]'s
+    /// second law); `None` where `face` is hers.
+    pub(crate) own: Option<TowerFace>,
 }
 
 /// [measurement; agent-inferred, November 5, §16.44] **A blank's clocks by tick** ([`Constitution::blank_clocks`]): at each tick

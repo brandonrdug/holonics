@@ -790,17 +790,34 @@ impl Constitution {
         // source; empty at every other row), for the heard tick's reverse.
         let mut heard_dp: Vec<Vec<i128>> = if self.heard.is_some() { vec![Vec::new(); d.heads * sites] } else { Vec::new() };
         {
-            let reads: Vec<BlankRead> = (1..n).map(|t| self.face_of_heard(&pass.last[(n + t) * dw..(n + t + 1) * dw], &reaches, pass.heard.get(t * dw..(t + 1) * dw))).collect::<Result<_>>()?;
+            let reads: Vec<BlankRead> = (1..n).map(|t| self.face_of_heard(&pass.last[(n + t) * dw..(n + t + 1) * dw], &reaches, pass.heard_at(t, dw))).collect::<Result<_>>()?;
             let mut ys: Vec<Vec<i64>> = Vec::with_capacity(reads.len());
             for (t, read) in (1..n).zip(&reads) {
                 // A place read and not compared ([`UNCOMPARED`]) takes no covector: its face's covector is zero, so every term it adds is
                 // (its row of the readout's outer sum stands beside the others', as the card's weight zero leaves it).
                 // [the review's step 3] Where the level's join reaches a place her covector is the joined face against its letter, `p − q`.
                 // [the run-time thread's build of November 29] Where the unit bank joins it, the bank's joined face against its letter.
-                let dz = match pass.join.as_ref().and_then(|j| j.rows[t].clone()).or_else(|| pass.bank.as_ref().and_then(|b| b.rows[t].clone())) {
-                    Some(row) => row,
-                    None if targets[t] == UNCOMPARED => vec![0i64; read.face.masses.len()],
-                    None => covector(&read.face, targets[t]),
+                // [the run-time thread, November 30] Where the heard shares joined her face ([`crate::field::heard`]'s second law) the
+                // comparison is the joined face's, and its covector parts three ways ([`Constitution::heard_second`]): her logits take her
+                // face's own share of the joined mass, and the gate and the row's shares take theirs below.
+                let second = match pass.shares.get(t).filter(|sh| !sh.is_empty() && targets[t] != UNCOMPARED) {
+                    Some(sh) => Some(self.heard_mix(&read.read, sh)?),
+                    None => None,
+                };
+                let outer = pass.join.as_ref().and_then(|j| j.rows[t].clone()).or_else(|| pass.bank.as_ref().and_then(|b| b.rows[t].clone()));
+                if outer.is_some() && second.is_some() {
+                    return refuse("the level's join or a unit bank's at a place the heard shares joined (the second face under them is not built)");
+                }
+                let mut back: Option<(HeardMix, HeardBack)> = None;
+                let dz = match (outer, second) {
+                    (Some(row), _) => row,
+                    (None, _) if targets[t] == UNCOMPARED => vec![0i64; read.face.masses.len()],
+                    (None, Some(mix)) => {
+                        let (dz, b) = Self::heard_second(read.own.as_ref().unwrap_or(&read.face), &mix, targets[t])?;
+                        back = Some((mix, b));
+                        dz
+                    }
+                    (None, None) => covector(&read.face, targets[t]),
                 };
                 for (o, &dzo) in dz.iter().enumerate() {
                     g[l.read_bias + o] += dzo as i128;
@@ -828,6 +845,24 @@ impl Constitution {
                     let shares = Self::heard_shares(row, classes)?;
                     let dpi = self.heard_returned(&dy, v, &read.read, &shares, g, &mut dr)?;
                     heard_dp[at_row] = row.iter().map(|src| shares.iter().zip(&dpi).find(|((u, _), _)| *u == classes[src.j as usize]).map_or(0, |(_, &d)| d)).collect();
+                }
+                // [the run-time thread, November 30] The second face's returns: the gate's covector into its slopes (with the place's read),
+                // its bias and the read (with the slopes), as the heard rows' gate takes its own; and the shares' covector, which waits
+                // for the heard tick's reverse as the rows' does.
+                if let (Some(hr), Some(at), Some((mix, b))) = (self.heard.as_ref(), self.heard_at(), back.as_ref()) {
+                    if g.len() < at + dw + 1 {
+                        return refuse("the heard shares' return into a covector that does not span the field's material");
+                    }
+                    for (i, &r) in read.read.iter().enumerate() {
+                        g[at + i] += b.gate * i128::from(r);
+                    }
+                    g[at + dw] += b.gate;
+                    for (slot, &a) in dr.iter_mut().zip(&hr.gate[..dw]) {
+                        *slot = fit64(i128::from(*slot) + release(b.gate * i128::from(a), MATERIAL_BITS))?;
+                    }
+                    let at_row = hr.head * sites + n + t;
+                    let row = &pass.ticks[hr.tick].rows[at_row];
+                    heard_dp[at_row] = row.iter().map(|src| mix.shares.iter().zip(&b.shares).find(|((u, _), _)| *u == classes[src.j as usize]).map_or(0, |(_, &d)| d)).collect();
                 }
                 let back = lane_adjoint(&read.read, &read.scale[..lanes], &dr)?;
                 dx[(n + t) * dw..(n + t + 1) * dw].copy_from_slice(&back);
@@ -1007,6 +1042,40 @@ impl Constitution {
             dpi.push(sum);
         }
         Ok(dpi)
+    }
+
+    /// [definition; the run-time thread, November 30] **The second face's covector at one open place** ([`crate::field::heard`]'s second
+    /// law): the joined code `−log₂ q`, `q = (1 − g σ) p(x) + g s[x]`, against her logits, the gate and the row's shares. With `p` her
+    /// face on `2^(−24)` (as [`covector`] reads it), `m`, `T` her masses and their total, and `mix` the place's terms
+    /// ([`Constitution::heard_mix`]):
+    ///
+    /// - her logits: `δz(a) = release(ρ (p(a) − [a = x]), 16)`, `ρ = w m(x) / (w m(x) + g s[x] T)` on `2^(−16)` her face's share of the
+    ///   joined mass at the written symbol, read from the masses so that a symbol far under her face's covector grain keeps it (one
+    ///   where both terms are zero); at a gate of zero `ρ` is one and every entry is [`covector`]'s;
+    /// - the joined share at the covector's grain, `q = max(release(w p(x) + g s[x] 2^24, 40), 1)`: one grain at least, the grain every
+    ///   covector of the comparison is read at, so both quotients below are bounded;
+    /// - the gate: `δg = (σ p(x) − s[x]) / (q ln 2)` on `2^(−24)` a unit of the gate; it passes where the gate is not held at an end
+    ///   against it (held at zero it takes only a covector that would open it, held at the top only one that would shut it);
+    /// - the shares: `δπ[u] = g (p(x) − [u = x]) / (q ln 2)` on the grain of a pair's covector (`2^(−40)`), in the shares' order: the
+    ///   written symbol's sources are drawn toward it and every other source is charged what its share takes from her face.
+    pub(crate) fn heard_second(hers: &TowerFace, mix: &HeardMix, target: usize) -> Result<(Vec<i64>, HeardBack)> {
+        let one = 1i128 << FACE_BITS;
+        let unit = 1i128 << COVECTOR_BITS;
+        let carrier = |x: Option<i128>| x.ok_or(TowerError::Refused("the second face's covector past its 128-bit carrier"));
+        let p: Vec<i128> = hers.masses.iter().map(|&m| (((m << COVECTOR_BITS) + hers.total / 2) / hers.total) as i128).collect();
+        let (px, sx) = (p[target], mix.share(target));
+        let own = carrier(mix.hers.checked_mul(hers.masses[target] as i128))?;
+        let all = carrier((mix.gate * sx).checked_mul(hers.total as i128).and_then(|v| v.checked_add(own)))?;
+        let rho = if all == 0 { one } else { div_nearest(carrier(own.checked_mul(one))?, all) };
+        let dz = p.iter().enumerate().map(|(a, &pa)| fit64(release(rho * (pa - if a == target { unit } else { 0 }), FACE_BITS))).collect::<Result<Vec<i64>>>()?;
+        let q = release(mix.hers * px + ((mix.gate * sx) << COVECTOR_BITS), CONTACT_BITS).max(1);
+        let ln2 = ln2_face();
+        let bits = |x: i128| div_nearest(x << LN2_BITS, ln2);
+        let dg = bits(div_nearest(mix.held * px - (sx << COVECTOR_BITS), q));
+        let raw = i128::from(mix.raw);
+        let gate = if (raw > 0 || dg < 0) && (raw < one - 1 || dg > 0) { dg } else { 0 };
+        let shares = mix.shares.iter().map(|&(u, _)| bits(div_nearest((mix.gate * (px - if u == target { unit } else { 0 })) << COVECTOR_BITS, q))).collect();
+        Ok((dz, HeardBack { gate, shares }))
     }
 
     /// One tick's moments and clocks in the strand's return ([`Constitution::strand_returned`]): `r` holds a tick's covectors over the joined
@@ -1466,6 +1535,15 @@ pub(crate) fn lane_adjoint(read: &[i32], scales: &[i128], cov: &[i64]) -> Result
 }
 
 // The items this object owns that stood in the October tower until C5 (#603), each as it stood.
+
+/// [definition; the run-time thread, November 30] **The second face's returns at one open place** ([`Constitution::heard_second`]): the
+/// gate's covector on `2^(−24)` a unit of the gate (zero where the gate is held at an end against it), and each heard symbol's share's
+/// on `2^(−40)`, in the shares' order.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct HeardBack {
+    pub(crate) gate: i128,
+    pub(crate) shares: Vec<i128>,
+}
 
 /// The covector a face returns when it is compared with `target`: `dz_c = p̂(c) − [c = target]` on
 /// `2^(−24)`, the cross-entropy logit gradient `p − q` at the face's grain representative. The

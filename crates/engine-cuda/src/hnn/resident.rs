@@ -2266,6 +2266,11 @@ impl<'c> Resident<'c> {
         let mut clocks: Vec<Option<CardClock<'c>>> = vec![None];
         // [measurement; part P2] The carry circles' gates, where read: one accumulator a batch, added into after each tick's forward from that tick's
         // own gate and leak reads, fetched once the ticks end.
+        // [the run-time thread, November 30] The heard shares as a second face (`HeardJoin::Shares`) have no card realization yet: the
+        // host's law stands in `face.rs` and `adjoint.rs`, and a pass that would read the rows' form in its place is refused.
+        if field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Shares) {
+            return Err(TowerError::Refused("the heard shares' second face has no card realization yet (the host's law is face.rs and adjoint.rs)"));
+        }
         // [the lead, November 30] The heard rows' bins, `[t][A]` (`field_heard_bins`), where the field holds heard rows.
         let heard_bins = if field.heard.is_some() { Some(self.timed(Kind::Alloc, || self.take_zeroed::<u64>((sites * a).max(1))).map_err(device)?) } else { None };
         let gate_acc = if reading && d.carry > 0 && self.carry_gates.borrow().is_some() { Some(self.timed(Kind::Alloc, || self.take_zeroed::<u64>(2 * d.carry + 1)).map_err(device)?) } else { None };
