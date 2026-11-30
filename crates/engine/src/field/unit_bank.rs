@@ -281,8 +281,8 @@ impl Tilt {
         Self { z, flat, lead, weights }
     }
 
-    /// Her masses `hers` (of `total`) under the exponent: the joined masses and their total.
-    fn join(&self, field: &Constitution, hers: Vec<u128>, total: u128) -> (Vec<u128>, u128) {
+    /// Her masses `hers` (of `total`, `shares` each on `2^(−62)` of it) under the exponent: the joined masses and their total.
+    fn join(&self, field: &Constitution, hers: Vec<u128>, shares: &[u128], total: u128) -> (Vec<u128>, u128) {
         if self.flat {
             return (hers, total.max(1));
         }
@@ -295,7 +295,7 @@ impl Tilt {
             own = self.z.iter().map(|&v| if v <= top { pow2(field, v - top) } else { 0 }).collect();
             &own
         };
-        let masses: Vec<u128> = hers.iter().zip(weight).map(|(&m, &p)| if m == 0 { 0 } else { (((m << UNIT_BITS) / total.max(1)) * p) >> UNIT_BITS }).collect();
+        let masses: Vec<u128> = shares.iter().zip(weight).map(|(&m, &p)| (m * p) >> UNIT_BITS).collect();
         let joined = masses.iter().sum::<u128>().max(1);
         (masses, joined)
     }
@@ -399,8 +399,10 @@ fn strand_bank_carried(
             let Some(total) = totals[t] else { continue };
             let hers: Vec<u128> = (0..alphabet).map(|x| her(t, x)).collect();
             let target = targets[t];
-            // her density on 2^(−16), the asker's operand: read where a weight is formed or its covector is
-            let density: Vec<i64> = if !silent && (!even || target < alphabet) { hers.iter().map(|&m| ((m << FACE_BITS) / total.max(1)) as i64).collect() } else { Vec::new() };
+            // her shares of her own total on 2^(−62), one division a letter a place: the join's operand and, read on 2^(−16), the
+            // asker's (her density). Formed wherever a readout is live
+            let shares: Vec<u128> = if silent { Vec::new() } else { hers.iter().map(|&m| (m << UNIT_BITS) / total.max(1)).collect() };
+            let density: Vec<i64> = shares.iter().map(|&m| (m >> (UNIT_BITS - FACE_BITS)) as i64).collect();
             let mut phi = [unit as i64; BANK_CIRCLES];
             let placed;
             let tilt = match &level {
@@ -424,7 +426,7 @@ fn strand_bank_carried(
                 }
             };
             let flat = tilt.flat;
-            let (masses, joined) = tilt.join(field, hers, total);
+            let (masses, joined) = tilt.join(field, hers, &shares, total);
             if target < alphabet {
                 let row: Vec<i64> = masses.iter().enumerate().map(|(x, &m)| (((m << COVECTOR_BITS) + joined / 2) / joined) as i64 - if x == target { one } else { 0 }).collect();
                 for (c, &f) in phi.iter().enumerate() {
