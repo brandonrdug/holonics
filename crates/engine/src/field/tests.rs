@@ -7501,6 +7501,103 @@ fn the_lattice_deposit_keeps_the_whole_word_and_reads_the_read_part() {
     assert_eq!(a.field, b.field, "a lattice with no spread changes nothing");
 }
 
+/// [definition; the run-time thread, November 30] **The lattice's window is the learner's, and a save is a write**: without a window a
+/// tick changes nothing; from a state whose window is open at zero, a window of `K` sections re-founds where the trainer's saves every `K`
+/// sections did and gives their bits; a run cut at every section and taken up from its text ends at the text of the run that was never
+/// cut, a state saved inside a window carrying its count and its sums; the planted law, the saves' own cadence under the law before,
+/// moves the lattice (re-founded every section against every third); a growth opens the window again over the grown material; and a
+/// window with no lattice, of no section, or whose line does not fit its material is refused.
+#[test]
+fn the_lattices_window_is_the_learners_and_a_save_is_a_write() {
+    let learner = Learner::new(drawn(shaped(1)), 12);
+    let len = learner.field.material_len();
+    let mut mean = learner.clone();
+    for (k, v) in mean.field.material_mut().enumerate() {
+        *v -= ((k % 3) as i32 - 1) << 6;
+    }
+    let latticed = learner.with_lattice_from(&mean).unwrap();
+    // No window: a tick is nothing.
+    let mut plain = latticed.clone();
+    assert_eq!(plain.lattice_tick().unwrap(), None);
+    assert_eq!(plain, latticed, "a learner with no window is the learner after its tick");
+    // The trainer's law before, as it stood: the whole words summed since the save before, the lattice re-founded at the save.
+    let saved_every = |k: usize, sections: usize| {
+        let (mut run, mut whole, mut refounded) = (latticed.clone(), MaterialMean::new(len), Vec::new());
+        for done in 1..=sections {
+            run.section(&[region()]).unwrap();
+            whole.take_whole(&run).unwrap();
+            if done % k == 0 {
+                refounded.push(run.refound_lattice(&whole.values().unwrap()).unwrap());
+                whole = MaterialMean::new(len);
+            }
+        }
+        (run, refounded)
+    };
+    let k = 3usize;
+    let (by_saves, at_saves) = saved_every(k, 2 * k);
+    let mut own = latticed.with_lattice_window(Some(k as u64)).unwrap();
+    let mut closed = Vec::new();
+    for done in 1..=2 * k {
+        own.section(&[region()]).unwrap();
+        match own.lattice_tick().unwrap() {
+            Some(n) => {
+                assert_eq!(done % k, 0, "the window closes at its count alone");
+                closed.push(n);
+            }
+            None => assert_ne!(done % k, 0, "section {done}: the window closes at its count"),
+        }
+    }
+    assert_eq!(closed, at_saves, "the window re-founds the families the saves did");
+    assert!(closed.iter().any(|&n| n > 0), "some family's spread moved a place: the comparison is of re-founded lattices");
+    assert_eq!(own.field, by_saves.field, "a window of K sections gives the read parts of saves every K sections");
+    let (ol, sl) = (own.lattice.as_ref().unwrap(), by_saves.lattice.as_ref().unwrap());
+    assert!(ol.spread == sl.spread && ol.rest == sl.rest, "and their spreads and rests");
+    assert_eq!(ol.window, Some(LatticeWindow::open(k as u64, len)), "a closed window is open again with no state joined");
+    assert_eq!(own.with_lattice_window(None).unwrap().to_text(), by_saves.to_text(), "and, the window's line aside, their text");
+    // The planted law: under the law before, the saves' own cadence moves the lattice.
+    let (every_section, _) = saved_every(1, 2 * k);
+    assert_ne!(every_section.lattice, by_saves.lattice, "saves every section and every third leave unlike lattices under the law before");
+    // A save is a write: a run cut at every section and taken up from its text is the run that was never cut.
+    let (mut straight, mut cut) = (latticed.with_lattice_window(Some(k as u64)).unwrap(), latticed.with_lattice_window(Some(k as u64)).unwrap());
+    let mut inside = 0;
+    for done in 1..=2 * k + 1 {
+        straight.section(&[region()]).unwrap();
+        straight.lattice_tick().unwrap();
+        cut.section(&[region()]).unwrap();
+        cut.lattice_tick().unwrap();
+        let text = cut.to_text();
+        let line = text.lines().find(|l| l.starts_with("lattice_window ")).expect("the window's line");
+        let words: Vec<&str> = line.split(' ').collect();
+        assert_eq!(words[1], k.to_string());
+        assert_eq!(words[2], (done % k).to_string(), "section {done}: the states joined since the window opened");
+        assert_eq!(words.len(), if done % k == 0 { 3 } else { 3 + len }, "section {done}: one sum an entry where a state has joined");
+        inside += usize::from(done % k != 0);
+        cut = Learner::from_text(&text).unwrap();
+        assert_eq!(cut.to_text(), text, "section {done}: the window's line reads back");
+    }
+    assert!(inside > 0);
+    assert_eq!(cut.to_text(), straight.to_text(), "the run cut at every section ends at the text of the run never cut");
+    // A growth opens the window again over the grown material.
+    let triads = 2;
+    let d = straight.field.declaration;
+    let mut mid = straight.clone();
+    mid.last = None;
+    let grown = mid.with_crossings(triads, &keys(mid.drawn + 4 * d.triad_draws(triads))).unwrap();
+    assert!(mid.lattice.as_ref().unwrap().window.as_ref().unwrap().mean.states() > 0, "the growth is taken inside a window");
+    assert_eq!(grown.lattice.as_ref().unwrap().window, Some(LatticeWindow::open(k as u64, grown.field.material_len())));
+    let text = grown.to_text();
+    assert_eq!(Learner::from_text(&text).unwrap().to_text(), text, "the grown learner reads back");
+    // Refusals.
+    assert!(learner.with_lattice_window(Some(3)).is_err(), "a window on a learner with no lattice");
+    assert!(latticed.with_lattice_window(Some(0)).is_err(), "a window of no section");
+    let text = latticed.with_lattice_window(Some(3)).unwrap().to_text();
+    assert!(text.contains("\nlattice_window 3 0\n"));
+    for bad in ["lattice_window 3 3", "lattice_window 0 0", "lattice_window 3 1 5", "lattice_window 3 0 5", "lattice_window 3"] {
+        assert!(Learner::from_text(&text.replace("lattice_window 3 0", bad)).is_err(), "{bad}");
+    }
+    assert!(Learner::from_text(&format!("{}lattice_window 3 0\n", learner.to_text())).is_err(), "a window's line with no lattice");
+}
+
 /// [definition; the lead, November 22] **A growth carries the lattice and the remainders**: a learner on a lattice with carried remainders,
 /// grown by crossing triads, keeps every standing entry's whole word, read part, lattice rest and remainders at its new index and every
 /// family's spread; the families it adds open read whole with no rest; the grown learner reads back; and its legs founded at zero keep the

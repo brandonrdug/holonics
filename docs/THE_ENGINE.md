@@ -247,7 +247,7 @@ its words and one line a unit of work, and a run that opens the card prints `FIE
 `FIELD_SKIN`. The variables `FIELD_PROFILE`, `FIELD_PHASES`, `FIELD_TRACE` and `FIELD_BLANK_LIVE` are readings (their lines
 begin with those names); the trainer, the writers and the readings refuse every other variable named `FIELD_…`. The
 pass's tools and the foundings that judge their lines (`next-pass`, `join-store`, `move-store`, `own-states`,
-`set-world`, `set-terrain`, `set-frontier`, `found-lane`, `found-loud`, `found-pump`, `open-level`) read the written state back and refuse a line
+`set-world`, `set-terrain`, `set-frontier`, `set-lattice-window`, `found-lane`, `found-loud`, `found-pump`, `open-level`) read the written state back and refuse a line
 they did not mean to change.
 
 **The line's commands.**
@@ -281,6 +281,7 @@ no fade for the four days the line trained them).
 | `set-terrain` | `train` | the pass's terrain line set: the world's own records, `RECORDS` of one kind a region, their share of a section's sites held by the terrain's tension against the passage's (`PassTerrain`) | `SET_TERRAIN`; the trainer prints `STORE_TERRAIN` a section |
 | `set-frontier` | `host` | the pass reads a share of its stretches at the frontier, in eighths, with its reading's words | `SET_FRONTIER` |
 | `set-rate` | `host` | the deposit's rate set and, on request, its steps' remainders carried | `SET_RATE` |
+| `set-lattice-window` | `host` | the count of sections a lattice's spread is read over set in the learner's state (`LatticeWindow`), or taken off: with it the trainer re-founds the lattice where the state's own count closes and a save only writes; without it the lattice is re-founded at each save, as every state before November 30 trains (atlas `deposition.window-mean-spread-root`) | `SET_LATTICE_WINDOW`; the trainer prints `STORE_LATTICE` with `window=` where a window closes |
 | `set-leak` | `host` | the store's leak set ([`Learner::leak`](../crates/engine/src/learner.rs)) | `SET_LEAK` |
 | `hold-families` | `host` | a learner whose deposit moves named families alone | `HOLD_FAMILIES` |
 | `found-lane`, `found-loud`, `found-pump`, `found-friction` | `train` | a part founded at zero: one more lane; the loud face; the carry circles pumped (the pump's chart in the `carry` part); each head's friction of distance (its own part, `friction`) | `FOUND_LANE_LINE` and `FOUND_LANE`; `FOUND_LOUD_LINE` and `FOUND_LOUD`; `FOUND_PUMP_LINE` and `FOUND_PUMP`; `FOUND_FRICTION_LINE` and `FOUND_FRICTION` |

@@ -1669,7 +1669,7 @@ impl Learner {
             let old_families = self.field.families_all();
             let family_of = |i: usize| old_families.iter().position(|&(start, len, _)| i >= start && i < start + len);
             let spread = field.families_all().iter().map(|&(start, len, _)| if len == 0 { 0 } else { from[start].and_then(family_of).map_or(0, |k| l.spread[k]) }).collect();
-            Lattice { spread, rest: mapped(&l.rest) }
+            l.grown(spread, mapped(&l.rest))
         });
         Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
@@ -1936,7 +1936,7 @@ impl Learner {
                 if spread.len() != field.families_all().len() {
                     return refuse("a lattice whose families do not meet the faded field's");
                 }
-                Some(Lattice { spread, rest: mapped(&l.rest) })
+                Some(l.grown(spread, mapped(&l.rest)))
             }
             None => None,
         };
@@ -1967,7 +1967,7 @@ impl Learner {
                 if spread.len() != field.families_all().len() {
                     return refuse("a lattice whose families do not meet the faded level's");
                 }
-                Some(Lattice { spread, rest: mapped(&l.rest) })
+                Some(l.grown(spread, mapped(&l.rest)))
             }
             None => None,
         };
@@ -1998,7 +1998,7 @@ impl Learner {
                     return refuse("a lattice whose families do not meet the level's");
                 }
                 let spread: Vec<_> = field.families_all().iter().map(|&(start, _, _)| from_map[start].and_then(|o| old.iter().position(|&s| s == o)).map_or(0, |k| l.spread[k])).collect();
-                Some(Lattice { spread, rest: mapped(&l.rest) })
+                Some(l.grown(spread, mapped(&l.rest)))
             }
             None => None,
         };
@@ -2025,7 +2025,7 @@ impl Learner {
                 if spread.len() != field.families_all().len() {
                     return refuse("a lattice whose families do not meet the faced level's");
                 }
-                Some(Lattice { spread, rest: mapped(&l.rest) })
+                Some(l.grown(spread, mapped(&l.rest)))
             }
             None => None,
         };
@@ -2053,7 +2053,7 @@ impl Learner {
                 if spread.len() != field.families_all().len() {
                     return refuse("a lattice whose families do not meet the level's with its face's bank");
                 }
-                Some(Lattice { spread, rest: mapped(&l.rest) })
+                Some(l.grown(spread, mapped(&l.rest)))
             }
             None => None,
         };
@@ -2080,7 +2080,7 @@ impl Learner {
                 if spread.len() != field.families_all().len() {
                     return refuse("a lattice whose families do not meet the joined level's");
                 }
-                Some(Lattice { spread, rest: mapped(&l.rest) })
+                Some(l.grown(spread, mapped(&l.rest)))
             }
             None => None,
         };
@@ -2110,7 +2110,7 @@ impl Learner {
                 if spread.len() != field.families_all().len() {
                     return refuse("a lattice whose families do not meet the counting level's");
                 }
-                Some(Lattice { spread, rest: mapped(&l.rest) })
+                Some(l.grown(spread, mapped(&l.rest)))
             }
             None => None,
         };
@@ -2138,7 +2138,7 @@ impl Learner {
                 if spread.len() != field.families_all().len() || l.spread.len() != self.field.families_all().len() {
                     return refuse("a lattice whose families do not meet the banked level's");
                 }
-                Some(Lattice { spread, rest: mapped(&l.rest) })
+                Some(l.grown(spread, mapped(&l.rest)))
             }
             None => None,
         };
@@ -2166,7 +2166,7 @@ impl Learner {
                 if spread.len() != field.families_all().len() {
                     return refuse("a lattice whose families do not meet the field's with its fade rates");
                 }
-                Some(Lattice { spread, rest: mapped(&l.rest) })
+                Some(l.grown(spread, mapped(&l.rest)))
             }
             None => None,
         };
@@ -2193,7 +2193,7 @@ impl Learner {
                 // Each kept family's spread, found by where its first entry stood.
                 let old: std::collections::HashMap<usize, usize> = self.field.families_all().iter().enumerate().map(|(k, &(start, _, _))| (start, k)).collect();
                 let spread = field.families_all().iter().map(|&(start, _, _)| from[start].and_then(|o| old.get(&o)).map(|&k| l.spread[k]).ok_or(TowerError::Refused("a kept family the lattice does not hold"))).collect::<Result<Vec<_>>>()?;
-                Some(Lattice { spread, rest: mapped(&l.rest) })
+                Some(l.grown(spread, mapped(&l.rest)))
             }
             None => None,
         };
@@ -2224,7 +2224,7 @@ impl Learner {
                 if spread.len() != field.families_all().len() {
                     return refuse("a lattice whose families do not meet the field's with its second fades");
                 }
-                Some(Lattice { spread, rest: mapped(&l.rest) })
+                Some(l.grown(spread, mapped(&l.rest)))
             }
             None => None,
         };
@@ -2332,7 +2332,7 @@ impl Learner {
         let carried = self.carried.as_ref().map(|(a, b)| (mapped(a), mapped(b)));
         let remainder = self.remainder.as_ref().map(|r| from.iter().map(|o| o.map_or(0, |i| r[i])).collect());
         let lattice = match &self.lattice {
-            Some(l) if l.spread.len() == field.families_all().len() => Some(Lattice { spread: l.spread.clone(), rest: mapped(&l.rest) }),
+            Some(l) if l.spread.len() == field.families_all().len() => Some(l.grown(l.spread.clone(), mapped(&l.rest))),
             Some(_) => return refuse("a lattice whose families do not meet the field's with its letters"),
             None => None,
         };
