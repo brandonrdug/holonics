@@ -1,0 +1,20 @@
+# python3 -I tools/wave_kind.py .local/wt/lead/.local/run/wavewrite/w_16000/forms.written .local/wt/lead/.local/run/wavewrite/release_W127w/forms.written
+# read 2026-11-30 18:26 UTC on the PC through the device's mount (host, 2 threads); the writes are the lead's of November 26 on W127w's lap mean
+# w_16000
+wave:0 hers: samples=8258 mean_level=4.04 steps(0,1,2,3+)=0.71,0.24,0.02,0.027 transition_nats=1.060 period_strength_median=0.20 lag_median=172 between_sources=0.851 beyond_both_by_2+=0.0238
+wave:0 held: samples=8258 mean_level=6.03 steps(0,1,2,3+)=0.63,0.34,0.03,0.002 transition_nats=1.217 period_strength_median=0.14 lag_median=232 between_sources=0.819 beyond_both_by_2+=0.0099
+wave:32 hers: samples=9511 mean_level=4.39 steps(0,1,2,3+)=0.66,0.26,0.03,0.048 transition_nats=1.168 period_strength_median=0.22 lag_median=189 between_sources=0.832 beyond_both_by_2+=0.0376
+wave:32 held: samples=9511 mean_level=6.25 steps(0,1,2,3+)=0.73,0.18,0.03,0.060 transition_nats=0.967 period_strength_median=0.86 lag_median=181 between_sources=0.851 beyond_both_by_2+=0.0495
+wave:64 hers: 102 samples of sound, too few to read
+wave:64 held: samples=3200 mean_level=6.10 steps(0,1,2,3+)=0.49,0.31,0.08,0.123 transition_nats=1.553 period_strength_median=0.36 lag_median=112 between_sources=0.745 beyond_both_by_2+=0.0885
+wave:96 hers: samples=11624 mean_level=4.87 steps(0,1,2,3+)=0.69,0.25,0.03,0.034 transition_nats=1.092 period_strength_median=0.19 lag_median=232 between_sources=0.840 beyond_both_by_2+=0.0292
+wave:96 held: samples=11624 mean_level=5.68 steps(0,1,2,3+)=0.49,0.22,0.05,0.237 transition_nats=1.624 period_strength_median=0.68 lag_median=76 between_sources=0.740 beyond_both_by_2+=0.1362
+# release_W127w
+wave:0 hers: samples=8000 mean_level=4.94 steps(0,1,2,3+)=0.37,0.33,0.09,0.209 transition_nats=1.897 period_strength_median=0.11 lag_median=164 between_sources=0.652 beyond_both_by_2+=0.1454
+wave:0 held: samples=8000 mean_level=6.03 steps(0,1,2,3+)=0.63,0.34,0.03,0.002 transition_nats=1.218 period_strength_median=0.14 lag_median=232 between_sources=0.819 beyond_both_by_2+=0.0099
+wave:32 hers: samples=8000 mean_level=5.30 steps(0,1,2,3+)=0.37,0.33,0.08,0.223 transition_nats=1.914 period_strength_median=0.12 lag_median=166 between_sources=0.649 beyond_both_by_2+=0.1538
+wave:32 held: samples=8000 mean_level=6.30 steps(0,1,2,3+)=0.71,0.19,0.03,0.065 transition_nats=1.013 period_strength_median=0.86 lag_median=181 between_sources=0.851 beyond_both_by_2+=0.0495
+wave:64 hers: 535 samples of sound, too few to read
+wave:64 held: samples=3200 mean_level=6.10 steps(0,1,2,3+)=0.49,0.31,0.08,0.123 transition_nats=1.553 period_strength_median=0.36 lag_median=112 between_sources=0.745 beyond_both_by_2+=0.0885
+wave:96 hers: samples=8000 mean_level=5.14 steps(0,1,2,3+)=0.40,0.32,0.08,0.194 transition_nats=1.819 period_strength_median=0.12 lag_median=57 between_sources=0.663 beyond_both_by_2+=0.1394
+wave:96 held: samples=8000 mean_level=5.56 steps(0,1,2,3+)=0.55,0.21,0.04,0.195 transition_nats=1.490 period_strength_median=0.68 lag_median=79 between_sources=0.763 beyond_both_by_2+=0.1189
