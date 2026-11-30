@@ -2,7 +2,8 @@
 
 November 30, 2026. The run-time thread, on the lead's read of 03:23 UTC: two runs of one state over the same sections, one saved
 every 100 sections and one every 200, ended at unlike states, and the lead asked which state a save touches. Derived from the code
-and read from the lead's logs before anything was run; the lead's check of 8 sections then held the guess (§4). Receipts:
+and read from the lead's logs before anything was run; the lead's check of 8 sections then held the guess, and its card runs
+of 04:07 to 04:40 UTC the window's three (§4). Receipts:
 [the guesses and the tables](receipts/2026-11-30_lattice_window/README.md).
 
 ## 1. What a save touched
@@ -93,9 +94,13 @@ first save, and the two end states differ.
 the end give equal lines and equal states (0.9); (b) the window at 4 saved at the end gives the lines of no window saved every 4
 (0.85); (c) the gate's reproduction of the line's lap reads EQUAL on this build (0.95).
 
+Scored 04:48 UTC from the lead's card runs, all three held: with the window at 1,000 the two runs' lines are equal and their end
+states are one file; the window at 4 saved at the end gives the lines and the re-foundings (67 families, then 10) of no window saved
+every 4, and its end state less its window's line is the other's byte for byte; the gate's parity, its 24 reproduced sections and its
+read are EQUAL on the line's own state.
+
 ## 5. Not checked
 
-- The window on the card: `GUESS_L2`, the lead's.
 - What a line's level is worth at each window. The unit moved two places between the arms and the line and no arm held the
   window as its one change.
 - The window's own law. `EVERY` is a count of sections the state holds and a command sets, as the deposit's rate is; a window read
