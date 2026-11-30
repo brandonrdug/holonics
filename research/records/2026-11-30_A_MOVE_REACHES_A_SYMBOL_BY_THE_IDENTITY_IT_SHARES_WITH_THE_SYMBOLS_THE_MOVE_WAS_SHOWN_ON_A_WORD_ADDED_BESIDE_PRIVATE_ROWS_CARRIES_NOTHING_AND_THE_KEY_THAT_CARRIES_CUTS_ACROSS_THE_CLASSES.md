@@ -1276,11 +1276,11 @@ A panel's records before the one she writes do not charge the weight for an unse
 out of every move, so the records before a copy on letters are copies on shown sets, where her face holds.
 
 **Two states' faces joined** (`faces_joined.py`). The control's face and the located word's face (arm DC0 at 400
-sections, §11.5), each trained by its own comparison from one founding, joined at the same places by the same weights: an
-unseen letter stands at 0.404 and 0.574 under each alone and at 0.534 joined at a leak of 1/16 (0.579 with the control's
-heard face as a third); a sum's answer stands at 0.971 and 0.144 alone and 0.809 joined, a copy on capitals at 0.998 and
-0.922 alone and 0.975 joined. Inside one record a budget weighed by record stands between its faces and does not pass the
-better one.
+sections, §11.5), each trained by its own comparison on the cross world alone, joined at the same places by the same
+weights: an unseen letter stands at 0.404 and 0.574 under each alone and at 0.534 joined at a leak of 1/16 (0.579 with
+the control's heard face as a third); a sum's answer stands at 0.971 and 0.144 alone and 0.809 joined, a copy on
+capitals at 0.998 and 0.922 alone and 0.975 joined. Inside one record a budget weighed by record stands between its
+faces and does not pass the better one.
 
 **What stands.** (i) The gate of a path that is the identity by its form is not placed by a deposit: what she is shown
 gives it no covector at the symbols she is not shown. (ii) The lock's share on an unseen source, 0.77 to 0.80, is the
