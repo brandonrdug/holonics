@@ -962,7 +962,13 @@ fn uncharted(ht: &[i64], v: &[i64], width: usize, out: &mut [i64]) -> Result<()>
 impl Constitution {
     /// The material's length: the field's, and with a level the level's field's and the glue's.
     pub fn material_len(&self) -> usize {
-        self.theta.len() + self.scale.as_ref().map_or(0, |s| s.coarse.theta.len() + s.glue.len())
+        self.theta.len() + self.scale.as_ref().map_or(0, |s| s.coarse.theta.len() + s.glue.len()) + self.word.as_ref().map_or(0, |w| w.rows.len())
+    }
+
+    /// [definition; the lead, November 30] The symbol's word's first entry in the material and its tables' starts, where the field holds
+    /// one ([`Constitution::word`]).
+    pub fn word_at(&self) -> Option<(usize, [usize; crate::field::symbol_word::TABLES])> {
+        self.word.as_ref().map(|w| (self.material_len() - w.rows.len(), [self.layout.enc, self.layout.before, self.layout.after]))
     }
 
     /// Every family of the material, `(start, len, grain)` over [`Constitution::material_len`].
@@ -997,6 +1003,11 @@ impl Constitution {
             if let (Some(off), Some(p), Some(a)) = (s.unit_bank_offsets(), s.face, s.unit_bank) {
                 out.extend(off.families(p, d1, a, at));
             }
+        }
+        // [the lead, November 30] The word's three tables, each on the encodings' grain.
+        if let (Some(w), Some((base, _))) = (&self.word, self.word_at()) {
+            let per = w.rows.len() / crate::field::symbol_word::TABLES;
+            out.extend((0..crate::field::symbol_word::TABLES).map(|t| (base + t * per, per, crate::width::FACE_BITS)));
         }
         out
     }
@@ -1047,6 +1058,10 @@ impl Constitution {
                 out.extend(super::unit_bank::bank_fan_ins(d1 as usize));
             }
         }
+        // [the lead, November 30] A word's row is read where its table's row is, at the encodings' fan-in (`agent-inferred`).
+        if self.word.is_some() {
+            out.extend(std::iter::repeat_n(self.layout.fan_in(&self.declaration, self.layout.enc), crate::field::symbol_word::TABLES));
+        }
         out
     }
 
@@ -1074,7 +1089,8 @@ impl Constitution {
             Some(s) => (&s.coarse.theta[..], &s.glue[..]),
             None => (&[], &[]),
         };
-        self.theta.iter().chain(coarse.iter()).chain(glue.iter())
+        let word: &[i32] = self.word.as_ref().map_or(&[], |w| &w.rows[..]);
+        self.theta.iter().chain(coarse.iter()).chain(glue.iter()).chain(word.iter())
     }
 
     /// The material entry `i` of [`Constitution::material_len`], mutable.
@@ -1083,7 +1099,8 @@ impl Constitution {
             Some(s) => (&mut s.coarse.theta[..], &mut s.glue[..]),
             None => (&mut [], &mut []),
         };
-        self.theta.iter_mut().chain(coarse.iter_mut()).chain(glue.iter_mut())
+        let word: &mut [i32] = self.word.as_mut().map_or(&mut [], |w| &mut w.rows[..]);
+        self.theta.iter_mut().chain(coarse.iter_mut()).chain(glue.iter_mut()).chain(word.iter_mut())
     }
 
     /// [definition; theory, November 13, the design record §4.4 and §4.9] **The news of every place** of a region, on the code's grain: at

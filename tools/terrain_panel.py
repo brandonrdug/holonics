@@ -107,7 +107,7 @@ def cut(rows, before):
 def score(reads):
     for name, d in reads:
         whole, items = {}, {}
-        rows = [l.rstrip('\n').split('\t') for l in open(d + '/forms.written')]
+        rows = [l.rstrip('\n').split('\t') for l in open(d + '/forms.written', newline='\n')]
         for label, _, written, reference in rows:
             kind, first = label.split(':')[1], written.split('\\n')[0]
             whole[kind] = whole.get(kind, 0) + (first == reference)

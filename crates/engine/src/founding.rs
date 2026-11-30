@@ -24,7 +24,7 @@ impl Constitution {
         let rings: Vec<(usize, Vec<(i64, i64)>)> = ring_periods(declaration.turned_slots(), declaration.reach).into_iter().map(|n| (n, (0..n.min(declaration.reach)).map(|r| ring_phasor(r, n, pi)).collect())).collect();
         let exponential = Exponential::new(FACE_BITS);
         let decays = rings.iter().map(|&(n, _)| (0..declaration.reach).map(|d| skin_decay(d, n, pi, &exponential)).collect()).collect();
-        let mut out = Self { declaration, theta, layout, rings, decays, exponential, fine: Exponential::new(MATERIAL_BITS), pi, scale: None, per_blank_clock: false, bare_stretch: false, mirror_strength: None, lock_carry: None, ruler_leak: None, ruler_leak_hold: false, ruler_scan_carry: false, ruler_friction: None, ruler_skin_k: None, ruler_skin_places: false, ruler_cut: None, fade_skin_k: None, twin_skin_k: Vec::new(), twin_decays: Vec::new(), ruler_state_grain: None, ruler_lane_grain: None, ruler_far: 0, ruler_level: 0, mark: None };
+        let mut out = Self { declaration, theta, layout, rings, decays, exponential, fine: Exponential::new(MATERIAL_BITS), pi, scale: None, per_blank_clock: false, bare_stretch: false, mirror_strength: None, lock_carry: None, ruler_leak: None, ruler_leak_hold: false, ruler_scan_carry: false, ruler_friction: None, ruler_skin_k: None, ruler_skin_places: false, ruler_cut: None, fade_skin_k: None, twin_skin_k: Vec::new(), twin_decays: Vec::new(), ruler_state_grain: None, ruler_lane_grain: None, ruler_far: 0, ruler_level: 0, mark: None, word: None };
         // [the lead, November 24] A field whose rings hold their fades forms their skins from its material ([`Declaration::fade`]).
         out.refresh_fade().expect("a fade past its chart");
         out
@@ -1072,6 +1072,32 @@ impl Constitution {
         let mut from: Vec<Option<usize>> = (0..total).map(Some).collect();
         from.resize(out.material_len(), None);
         Ok((out, from))
+    }
+
+    /// [definition; the lead, November 30] **The field whose encodings are the symbol's word at first order** ([`Constitution::word`],
+    /// [`crate::field::symbol_word`]): the rings' rows on `periods` laid last in the material at zero, so the tables' rows are their sum's
+    /// last term alone and every face is hers bit for bit; their covector is the fold of the rows'. Also the map over the whole material from
+    /// each new entry to the old one it copies. Refused where the periods are not pairwise coprime (two or more, each two or more) or the
+    /// field holds a word.
+    ///
+    /// With `project`, the rows are read onto the word first ([`crate::field::symbol_word::project`]): every face changes, the word's rows
+    /// hold the terms, and each table's power before and kept is returned beside the map; with `pure`, the rows take no step of their own.
+    pub fn with_symbol_word(&self, periods: &[usize], project: bool, pure: bool) -> Result<(Self, Vec<Option<usize>>, Vec<(i128, i128)>)> {
+        if !crate::field::symbol_word::periods_lawful(periods) || self.word.is_some() {
+            return refuse("a word whose periods are not pairwise coprime, or a field that holds a word");
+        }
+        let total = self.material_len();
+        let mut out = self.clone();
+        let tables = [self.layout.enc, self.layout.before, self.layout.after];
+        let (rows, powers) = if project {
+            crate::field::symbol_word::project(tables, self.declaration.alphabet, self.declaration.width, periods, &mut out.theta)
+        } else {
+            (vec![0; crate::field::symbol_word::word_len(periods, self.declaration.width)], Vec::new())
+        };
+        out.word = Some(crate::field::symbol_word::SymbolWord { periods: periods.to_vec(), rows, pure });
+        let mut from: Vec<Option<usize>> = (0..total).map(Some).collect();
+        from.resize(out.material_len(), None);
+        Ok((out, from, powers))
     }
 
     /// [definition; the review of November 27, its step 3] **The field whose level joins her face** ([`crate::field::Scale::join`]): the
@@ -2143,6 +2169,37 @@ impl Learner {
             None => None,
         };
         Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
+    }
+
+    /// [definition; the lead, November 30] **The learner whose encodings are the symbol's word at first order**
+    /// ([`Constitution::with_symbol_word`]): every other line of the state kept as [`Learner::with_unit_bank`] keeps them, the word's
+    /// entries at zero moments and at `rate` bits where the learner carries its entries' own rates, the word's families read whole until
+    /// a save reads their spreads. Refused while a step is held, and on a learner with a leak (`agent-inferred`: a leak relaxes a store by
+    /// its own value, and the tables' entries hold the series' sum while the word's rows hold its first-order terms, so a leak of both
+    /// would not meet).
+    pub fn with_symbol_word(&self, periods: &[usize], rate: u32, project: bool, pure: bool) -> Result<(Self, Vec<(i128, i128)>)> {
+        if self.held.is_some() || self.leak.is_some() {
+            return refuse("a learner founds its word after its held step is read, and with no leak");
+        }
+        let (field, from_map, powers) = self.field.with_symbol_word(periods, project, pure)?;
+        let mapped = |v: &[i32]| -> Vec<i32> { from_map.iter().map(|o| o.map_or(0, |i| v[i])).collect() };
+        let first = from_map.iter().map(|o| o.map_or(0, |i| self.first[i])).collect();
+        let second = from_map.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();
+        let own_rates = self.own_rates.as_ref().map(|own| from_map.iter().map(|o| o.map_or(rate, |i| own[i])).collect());
+        let remainder = self.remainder.as_ref().map(|r| from_map.iter().map(|o| o.map_or(0, |i| r[i])).collect());
+        let carried = self.carried.as_ref().map(|(a, b)| (mapped(a), mapped(b)));
+        let lattice = match &self.lattice {
+            Some(l) => {
+                let mut spread = l.spread.clone();
+                spread.resize(field.families_all().len(), 0);
+                if l.spread.len() != self.field.families_all().len() {
+                    return refuse("a lattice whose families do not meet the field's");
+                }
+                Some(l.grown(spread, mapped(&l.rest)))
+            }
+            None => None,
+        };
+        Ok((Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() }, powers))
     }
 
     /// [definition; the lead, November 25] **The learner whose classes fade at their own rates** ([`Constitution::with_fade_rate`]), founded at

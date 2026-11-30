@@ -8362,3 +8362,67 @@ fn a_rulers_cut_reads_the_region_from_the_cut_alone_and_leaves_the_places_before
 
 
 
+
+/// [definition; the lead, November 30] **The symbol's word moves a row by its rings' terms**: founded at zero every face is the field's,
+/// the state's text reads back, and after a section each table row stands where the field without the word leaves it plus its rings'
+/// rows at its residues (`crate::field::symbol_word::unfold`), the word's own rows moved by the fold of the rows' covector; periods with a
+/// common factor are refused.
+#[test]
+fn the_symbol_word_moves_a_row_by_its_rings_terms_and_reads_as_before_at_zero() {
+    use crate::field::symbol_word::word_len;
+    let field = shaped(1);
+    let (dw, a) = (field.declaration.width, field.declaration.alphabet);
+    let learner = Learner::new(field.clone(), 6);
+    assert!(learner.with_symbol_word(&[4, 6], 6, false, false).is_err(), "a common factor");
+    let mut worded = learner.with_symbol_word(&[2, 3, 5], 6, false, false).unwrap().0;
+    let w = worded.field.word.clone().unwrap();
+    assert_eq!((w.rows.len(), worded.field.material_len()), (word_len(&[2, 3, 5], dw), field.material_len() + word_len(&[2, 3, 5], dw)));
+    assert_eq!(worded.field.families_all().len(), field.families_all().len() + 3);
+    assert_eq!(worded.field.faces(&region()).unwrap(), field.faces(&region()).unwrap(), "founded at zero, every face the field's");
+    let back = Learner::from_text(&worded.to_text()).unwrap();
+    assert_eq!((back.field.clone(), back.first.clone(), back.second.clone()), (worded.field.clone(), worded.first.clone(), worded.second.clone()));
+    let mut plain = learner.clone();
+    let (rp, rw) = (plain.section(&[region()]).unwrap(), worded.section(&[region()]).unwrap());
+    assert_eq!(rp.code_before, rw.code_before, "the forward reads the same rows");
+    let rows = &worded.field.word.as_ref().unwrap().rows;
+    assert!(rows.iter().any(|&v| v != 0), "the word's rows took the fold's deposit");
+    let per = rows.len() / 3;
+    let periods = [2usize, 3, 5];
+    let l = &worded.field.layout;
+    for (t, start) in [l.enc, l.before, l.after].into_iter().enumerate() {
+        for u in 0..=a {
+            for c in 0..dw {
+                let mut off = 0usize;
+                let shared: i64 = periods.iter().map(|&m| {
+                    let v = i64::from(rows[t * per + (off + u % m) * dw + c]);
+                    off += m;
+                    v
+                }).sum();
+                assert_eq!(i64::from(worded.field.theta[start + u * dw + c]) - i64::from(plain.field.theta[start + u * dw + c]), shared, "table {t} row {u} column {c}");
+            }
+        }
+    }
+    let n = field.theta.len();
+    assert_eq!(worded.field.theta[l.after + (a + 1) * dw..n], plain.field.theta[l.after + (a + 1) * dw..n], "every other entry moves as the field's");
+    // Read onto the word and pure, the rows are their terms' sum after founding and after a section: they stay in the word's span.
+    let (mut pure, powers) = learner.with_symbol_word(&periods, 6, true, true).unwrap();
+    assert!(powers.iter().all(|&(before, kept)| kept > 0 && kept <= before + before / 1000), "{powers:?}");
+    let in_span = |f: &Constitution| {
+        let w = f.word.as_ref().unwrap();
+        let l = &f.layout;
+        [l.enc, l.before, l.after].into_iter().enumerate().all(|(t, start)| (0..=a).all(|u| (0..dw).all(|c| {
+            let mut off = 0usize;
+            let shared: i64 = periods.iter().map(|&m| {
+                let v = i64::from(w.rows[t * per + (off + u % m) * dw + c]);
+                off += m;
+                v
+            }).sum();
+            i64::from(f.theta[start + u * dw + c]) == shared
+        })))
+    };
+    assert!(in_span(&pure.field) && pure.field.word.as_ref().unwrap().pure);
+    pure.section(&[region()]).unwrap();
+    assert!(in_span(&pure.field), "a pure word's rows move by its terms alone");
+    let back = Learner::from_text(&pure.to_text()).unwrap();
+    assert_eq!(back.field, pure.field);
+}

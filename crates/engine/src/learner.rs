@@ -1573,6 +1573,12 @@ impl Learner {
                 g[i] = 0;
             }
         }
+        // [definition; the lead, November 30] The symbol's word takes the fold of its tables' covector ([`crate::field::symbol_word::fold`]).
+        let word = self.field.word.as_ref().map(|w| w.periods.clone()).zip(self.field.word_at());
+        if let Some((periods, (base, tables))) = &word {
+            g.resize(self.field.material_len(), 0);
+            crate::field::symbol_word::fold(*tables, self.field.declaration.alphabet, self.field.declaration.width, periods, &mut g, *base);
+        }
         let spans = spans_of(regions);
         let code_before = code_of(&faces_old, &spans);
         let final_places = crate::face::place_codes(&faces_old.pairs);
@@ -1598,7 +1604,24 @@ impl Learner {
         let shapes = self.budget.map(|law| (self.field.fan_ins(), law));
         let pass = deposit_pass(&families, &g, &mut self.first, &mut self.second, &rates, self.remainder.as_deref_mut(), carried, last.as_ref(), &parts, shapes.as_ref().map(|(s, l)| (&s[..], *l)))?;
         drop(g);
-        let DepositPass { step, transfer, external, predicted, parts: predicted_parts } = pass;
+        let DepositPass { mut step, transfer, external, predicted, parts: predicted_parts } = pass;
+        // [definition; the lead, November 30] A table row moves by its own term's step and its rings' terms' steps
+        // ([`crate::field::symbol_word::unfold`]); the step held for the next section's transfer keeps the word's entries at zero, since
+        // their move stands in the rows' step and is priced there once.
+        let word_entries = match &word {
+            Some((periods, (base, tables))) => {
+                // [the lead, November 30] A pure word's rows take no step of their own (`SymbolWord::pure`).
+                if self.field.word.as_ref().is_some_and(|w| w.pure) {
+                    let per = (self.field.declaration.alphabet + 1) * self.field.declaration.width;
+                    for &start in tables.iter() {
+                        step[start..start + per].fill(0);
+                    }
+                }
+                crate::field::symbol_word::unfold(*tables, self.field.declaration.alphabet, self.field.declaration.width, periods, &mut step, *base);
+                Some(*base..self.field.material_len())
+            }
+            None => None,
+        };
         mark(8);
         // [definition; Brandon, November 5 17:29 and 17:32] **The step fluxes**: it deposits at its size, and no reread of the
         // section certifies it. The reread kept a step only where the regions reread under it coded strictly fewer bits, a
@@ -1621,6 +1644,9 @@ impl Learner {
         }
         self.field = candidate;
         self.relax(&rates);
+        if let Some(r) = word_entries {
+            step[r].fill(0);
+        }
         if self.read_held {
             self.held = Some(HeldStep { step, halvings: 0 });
         } else {
