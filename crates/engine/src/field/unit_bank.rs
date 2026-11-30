@@ -1,23 +1,25 @@
 //! [definition; the lead, November 29 (its interface of 23:29 UTC); the gate's law of the division record §10 (Lean `HNN/CarryRenewal`);
-//! the asker's weight of November 30 (Lean `HNN/AskerWeight`); `agent-inferred` in its grains, its founding's scale, its held tick and
-//! its refusals] **The unit bank: circles charged by the level's closed units through a gate their content sets, read into her face at
+//! the asker's weight of November 30 (Lean `HNN/AskerWeight`); the gate's read of the charge it holds, November 30 (Lean
+//! `HNN/HeldCharge`); `agent-inferred` in its grains, its founding's scale, its held tick and its refusals] **The unit bank: circles
+//! charged by the level's closed units through a gate set by their content and by the charges the bank holds, read into her face at
 //! the weight each place asks with**. Each closed epoch of the level's cut drives a few circles with its own rows, read at its word's
 //! residues on the unit store's two rings whether the store holds it as a unit or not; a circle keeps the share `g` of its charge that
-//! the closing unit's content sets, and the charge after the epoch before a place's own joins her face there by a product, each
-//! circle at the weight the place's own density sets.
+//! the closing unit's content and the circles' charges set together, and the charge after the epoch before a place's own joins her
+//! face there by a product, each circle at the weight the place's own density sets.
 //!
 //! ```text
 //! drive    w(u_e) = D₀[r₀(e)] + D₁[r₁(e)]                     the closed epoch's rows at its word's residues, on 2^(−24); ŵ its read on 2^(−16)
-//! gate     ℓ_c(e) = release(A_c · ŵ(u_e), 24) + ℓ_b,c          on 2^(−16) bits;  d = d₀ 2^ℓ, the carry's leak chart;  g = 1/(1 + d) on 2^(−30)
+//! gate     ℓ_c(e) = release(A_c · ŵ(u_e) + H_c · Q̂(e − 1), 24) + ℓ_b,c   on 2^(−16) bits, Q̂ every circle's charge;  d = d₀ 2^ℓ, the carry's leak chart;  g = 1/(1 + d) on 2^(−30)
 //! charge   Q_c(e) = g_c(e) Q_c(e − 1) + (1 − g_c(e)) w(u_e)   on 2^(−24), Q_c(−1) = 0; an epoch that spells no word is a held tick (g = 1)
 //! asker    m_c(t) = release(a_c · p̂_her(t, ·), 24) + b_c      on 2^(−16) bits, p̂ her own density at the place on 2^(−16);  φ_c(t) = 2^m_c(t) on 2^(−30)
 //! read     Q̂ = Q on 2^(−16);  z(t, x) = release(Σ_c φ_c(t) · R_c[x] · Q̂_c(e − 1), 54)   at a place t of epoch e, on 2^(−16) bits; zero in the first epoch
 //! join     p(x) = p_her(x) 2^z(t, x) / Z
 //! covector the joined face p − q at each compared place;  R_c's Σ_t φ_c(t) (p − q)_t ⊗ Q̂_c(e − 1);  the charge's
-//!          U_c(e) = R_cᵀ Σ_t φ_c(t) (p − q)_t + g_c(e + 1) U_c(e + 1);
+//!          U_c(e) = R_cᵀ Σ_t φ_c(t) (p − q)_t + g_c(e + 1) U_c(e + 1) + release(Σ_c′ δℓ_c′(e + 1) H_c′[c], 24), the last what the
+//!          next epoch's gates read of it;
 //!          the asker's δm_c(t) = ln 2 · φ_c(t) · Σ_x (p − q)_t(x) z_c(e, x), z_c the circle's own part of the exponent, into b_c and,
 //!          with p̂_her(t, ·), into a_c;
-//!          the gate's δℓ_c(e) = ln 2 · g (1 − g) · ⟨U_c(e), ŵ(u_e) − Q̂_c(e − 1)⟩ into ℓ_b,c and, with ŵ, into A_c;
+//!          the gate's δℓ_c(e) = ln 2 · g (1 − g) · ⟨U_c(e), ŵ(u_e) − Q̂_c(e − 1)⟩ into ℓ_b,c, with ŵ into A_c and with Q̂(e − 1) into H_c;
 //!          the drive's δw(e) = Σ_c ((1 − g_c) U_c(e) + δℓ_c A_c) into both rings' rows at the epoch's residues
 //! ```
 //!
@@ -34,14 +36,27 @@
 //! held sentence records at two states of one arm (November 30), the bank removed 90 and 39 bits at the verbs' 8,674 places and added
 //! 894 and 611 at the subjects' 46,226, at a word's first symbol, its closing space and the equals sign; one strength for both kinds
 //! of place keeps the share `f b/(f b + (1 − f) c)` of what a weight a place takes (Lean `one_strength_keeps_a_share`).
+//! Why the gate reads the charges the bank holds: a gate of the unit's content alone takes a word alike wherever it stands, so the
+//! last taken unit before a place is what the place reads, and of two units taken alike the first holds no more than a quarter of
+//! the charge (Lean `first_le_quarter`). Read on 1,600 sentence records at four states of two arms (November 30; receipts
+//! `2026-11-30_gate_by_word`): the third circle took seven words whole (every whole-word form of the four nouns whose verb her own
+//! face missed) at the same share as a sentence's head and as a later noun, and on the 247 records whose head it had shut and where
+//! one of the seven stood between, the bank moved the written letter's log odds by −0.43 bits, and by −0.59 under the asker's
+//! weight; the weight lowered the seven's take from 0.64 to 0.49, because a reading twice as strong costs twice as much where the
+//! wrong unit set it. What tells the two places apart stands in the charges: a least-squares read of whether a noun's epoch is its
+//! sentence's head or a later noun, fitted on the even records and read on the odd, places 51 in 100 from the noun's own word, 68 to
+//! 75 with the charge of the gate's own circle and 93 with every circle's (872 epochs at each of two states). With `H`, what the
+//! bank holds is an operand of whether a circle takes: a circle can keep its first setter against the next and take again at a unit
+//! that ends the span. Nothing here says which: `H` is founded at zero and located by its covector.
 //! Why the founding: `R = 0`, so every face is hers and the join costs nothing; `D` is drawn, so `R`'s covector is live at once;
 //! `A = 0`, so the circles open at fixed hazards an octave apart, `1 − g = 2^(−(c + 1))` a closed unit; `a = b = 0`, so every place
-//! asks with the weight one and the bank is the bank without the weight, bit for bit.
+//! asks with the weight one and the bank is the bank without the weight, bit for bit; `H = 0`, so a gate reads its unit alone and the
+//! bank is the bank without it, bit for bit.
 //!
 //! Her density enters the asker's read as an operand: no covector returns to her face through it (`agent-inferred`: her face's own
 //! covector is the joined row, and the term left out is of the second order in the readout).
 //!
-//! The covector's grains are the deposit's ([`on_step_grain`]): the material's blocks (`D`, `A`, `R`, `a`) on `2^(−40)`, as a matrix's
+//! The covector's grains are the deposit's ([`on_step_grain`]): the material's blocks (`D`, `A`, `R`, `a`, `H`) on `2^(−40)`, as a matrix's
 //! `Σ δz x`, and the biases `ℓ_b` and `b` on `2^(−24)`. `D` enters `w` with the coefficient one, so its covector is `δw` raised to that
 //! grain.
 
@@ -65,7 +80,8 @@ const BANK_DRAW: u64 = u64::from_be_bytes(*b"unitbank");
 
 /// The bank's blocks in the level's glue: the drive rows `D₀`, `D₁` (`p_i × w`, on the material's grain), the gate's weights `A`
 /// (`C × w`, the material's), its biases `ℓ_b` (`C`, on the faces'), the readout `R` (`alphabet × C·w`, the material's) and the
-/// asker's weights `a` (`C × alphabet`, the material's) with their biases `b` (`C`, on the faces').
+/// asker's weights `a` (`C × alphabet`, the material's) with their biases `b` (`C`, on the faces'), and last the gate's weights on
+/// the charges the bank holds, `H` (`C × C·w`, the material's: a gate's row, a circle's charge after a circle's).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BankOffsets {
     pub drive: [usize; 2],
@@ -74,19 +90,20 @@ pub struct BankOffsets {
     pub read: usize,
     pub ask_w: usize,
     pub ask_b: usize,
+    pub gate_q: usize,
     pub end: usize,
 }
 
 /// The bank's length in the glue for rings `periods`, a drive of `w` words and an alphabet of `alphabet` symbols.
 pub fn bank_len(periods: [usize; 2], w: usize, alphabet: usize) -> usize {
-    (periods[0] + periods[1]) * w + BANK_CIRCLES * w + BANK_CIRCLES + alphabet * BANK_CIRCLES * w + BANK_CIRCLES * alphabet + BANK_CIRCLES
+    (periods[0] + periods[1]) * w + BANK_CIRCLES * w + BANK_CIRCLES + alphabet * BANK_CIRCLES * w + BANK_CIRCLES * alphabet + BANK_CIRCLES + BANK_CIRCLES * BANK_CIRCLES * w
 }
 
 /// Each family's fan-in, in the order of [`BankOffsets::families`]: a drive row's entry and a bias enter one sum alone, a gate's
 /// weight a sum of `w` terms and a readout's a sum of `C·w`; an asker's weight enters a mean under her density, whose shares sum to
-/// one, so it stands as one term.
+/// one, so it stands as one term; a gate's weight on the charges enters a sum of `C·w` terms, as a readout's does.
 pub fn bank_fan_ins(w: usize) -> Vec<u64> {
-    vec![1, 1, w as u64, 1, (BANK_CIRCLES * w) as u64, 1, 1]
+    vec![1, 1, w as u64, 1, (BANK_CIRCLES * w) as u64, 1, 1, (BANK_CIRCLES * w) as u64]
 }
 
 impl BankOffsets {
@@ -98,10 +115,11 @@ impl BankOffsets {
         let read = gate_b + BANK_CIRCLES;
         let ask_w = read + alphabet * BANK_CIRCLES * w;
         let ask_b = ask_w + BANK_CIRCLES * alphabet;
-        Self { drive: [base, d1], gate_w, gate_b, read, ask_w, ask_b, end: ask_b + BANK_CIRCLES }
+        let gate_q = ask_b + BANK_CIRCLES;
+        Self { drive: [base, d1], gate_w, gate_b, read, ask_w, ask_b, gate_q, end: gate_q + BANK_CIRCLES * BANK_CIRCLES * w }
     }
 
-    /// Its families, `(start, len, grain)`, for the deposit: `D₀`, `D₁`, `A`, `ℓ_b`, `R`, `a`, `b`.
+    /// Its families, `(start, len, grain)`, for the deposit: `D₀`, `D₁`, `A`, `ℓ_b`, `R`, `a`, `b`, `H`.
     pub fn families(&self, periods: [usize; 2], w: usize, alphabet: usize, glue_at: usize) -> Vec<(usize, usize, u32)> {
         vec![
             (glue_at + self.drive[0], periods[0] * w, MATERIAL_BITS),
@@ -111,6 +129,7 @@ impl BankOffsets {
             (glue_at + self.read, alphabet * BANK_CIRCLES * w, MATERIAL_BITS),
             (glue_at + self.ask_w, BANK_CIRCLES * alphabet, MATERIAL_BITS),
             (glue_at + self.ask_b, BANK_CIRCLES, FACE_BITS),
+            (glue_at + self.gate_q, BANK_CIRCLES * BANK_CIRCLES * w, MATERIAL_BITS),
         ]
     }
 }
@@ -144,7 +163,8 @@ fn founded_leak(c: usize) -> i32 {
 /// [definition; the lead, November 29; its scale `agent-inferred`] **The bank at its founding**, [`bank_len`] words from its own base:
 /// `D` drawn uniform on `±√(3/2)` at the material's grain from a seeded mix of each entry's ring, residue and column
 /// ([`drive_draw`]), as the carry's turn rows are drawn from their keys, so each coordinate of `w(u) = D₀[r₀] + D₁[r₁]` opens at unit
-/// power; `A = 0`; `ℓ_b` at the hazards `2^(−(c + 1))` ([`founded_leak`]); `R = 0`; `a = b = 0`, the weight one at every place.
+/// power; `A = 0`; `ℓ_b` at the hazards `2^(−(c + 1))` ([`founded_leak`]); `R = 0`; `a = b = 0`, the weight one at every place;
+/// `H = 0`, a gate that reads its unit alone.
 pub fn bank_founding(periods: [usize; 2], w: usize, alphabet: usize) -> Vec<i32> {
     let off = BankOffsets::at(0, periods, w, alphabet);
     let mut out = vec![0i32; off.end];
@@ -180,14 +200,66 @@ pub fn epoch_residues(units: &Units, known: &[usize], anchors: &[usize], alphabe
 /// A strand's bank ([module](self)), one entry a known place, each `None` where her own face stands (the first epoch's places, a
 /// place that carries no face, and every place whose exponents are the same at every letter, as they are at the founding): the
 /// joined face, the joined face's covector against the target (`p − q` on `2^(−24)`, where a target is compared) and that target's
-/// joined share `(mass, total)`; and the bank block's covector `g`, [`bank_len`] long from the bank's own base (`g[k]` is the glue's
-/// entry `off.drive[0] + k`), each family on its deposit's grain (the material's on `2^(−40)`, the biases' on `2^(−24)`).
+/// joined share `(mass, total)`; and the bank block's covector `g` ([`BankCovector`]; empty where the strand's was summed into a
+/// caller's, [`strand_bank_into`]), each family on its deposit's grain (the material's on `2^(−40)`, the biases' on `2^(−24)`).
 #[derive(Clone, Debug, Default)]
 pub struct StrandBank {
     pub faces: Vec<Option<TowerFace>>,
     pub rows: Vec<Option<Vec<i64>>>,
     pub share: Vec<Option<(u128, u128)>>,
-    pub g: Vec<i128>,
+    pub g: BankCovector,
+}
+
+/// [realization; the run-time thread, November 30] **The bank's covector over a strand, or over a sum of strands, held as what a
+/// strand writes**: the drive's part as the rows its spelled epochs return to (`rows`, each a row's first entry from the bank's own
+/// base, and `drive`, `w` words a row; a row stands once for each epoch that returned to it) and the blocks after the drive whole
+/// (`rest`, from `rest_at`). [`Self::dense`] is the vector [`bank_len`] long, `g[k]` the glue's entry `off.drive[0] + k`. The sums
+/// are of integers on one grain with no release between them, so a sum of strands' covectors is the same in any order and in either
+/// form. Reason (the line's bank, November 30): the drive's rows on two rings of 4,093 and 4,091 residues are 523,776 of the bank's
+/// 591,884 entries, and a strand of a dozen epochs writes 1,536 of them; a section's 400 strands each returned a vector of 9.5 MB,
+/// summed entry by entry on one thread into the run's covector (receipts `2026-11-30_bank_rows`).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct BankCovector {
+    pub rows: Vec<usize>,
+    pub drive: Vec<i128>,
+    pub rest: Vec<i128>,
+    pub rest_at: usize,
+    pub w: usize,
+}
+
+impl BankCovector {
+    /// The covector of the bank laid at `off` with a drive of `w` words, at zero.
+    pub fn of(off: &BankOffsets, w: usize) -> Self {
+        Self { rows: Vec::new(), drive: Vec::new(), rest: vec![0; off.end.saturating_sub(off.gate_w)], rest_at: off.gate_w.saturating_sub(off.drive[0]), w }
+    }
+
+    /// The bank's entries: the drive's and the rest's.
+    pub fn len(&self) -> usize {
+        self.rest_at + self.rest.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    /// The covector added into `g`, whose first entry is the bank's own base.
+    pub fn add_into(&self, g: &mut [i128]) {
+        for (&row, vals) in self.rows.iter().zip(self.drive.chunks_exact(self.w.max(1))) {
+            for (gv, &v) in g[row..row + self.w].iter_mut().zip(vals) {
+                *gv += v;
+            }
+        }
+        for (gv, &v) in g[self.rest_at..].iter_mut().zip(&self.rest) {
+            *gv += v;
+        }
+    }
+
+    /// The covector whole, [`bank_len`] long from the bank's own base.
+    pub fn dense(&self) -> Vec<i128> {
+        let mut g = vec![0i128; self.len()];
+        self.add_into(&mut g);
+        g
+    }
 }
 
 /// [definition] **A circle's kept share** `g = 1/(1 + d)` on `2^(−30)` from its leak read `ℓ` on `2^(−16)` bits, `d = d₀ 2^ℓ` on the
@@ -209,8 +281,9 @@ pub(crate) struct BankCharges {
 }
 
 /// [definition] **The charges along a strand** ([module](self)): the drive, the gate and the charge at each closed epoch, from the
-/// epochs' `residues`. A charge is a mean of the drives behind it, so it stands within the largest drive, and a drive within two rows'
-/// words (`2^32` on `2^(−24)`): each read fits its 32-bit word, which is checked and never assumed.
+/// epochs' `residues`. A gate reads its unit's drive and the read of the charges every circle holds before the unit (nothing before
+/// the first), the two sums released once. A charge is a mean of the drives behind it, so it stands within the largest drive, and a
+/// drive within two rows' words (`2^32` on `2^(−24)`): each read fits its 32-bit word, which is checked and never assumed.
 pub(crate) fn bank_charges(field: &Constitution, glue: &[i32], off: &BankOffsets, w: usize, residues: &[[usize; 2]]) -> Result<BankCharges> {
     let cw = BANK_CIRCLES * w;
     let periods = [(off.drive[1] - off.drive[0]) / w.max(1), (off.gate_w - off.drive[1]) / w.max(1)];
@@ -231,8 +304,12 @@ pub(crate) fn bank_charges(field: &Constitution, glue: &[i32], off: &BankOffsets
                 *h = read_of(v, "a unit bank's drive outgrew its 32-bit read")?;
             }
             let narrow = sums_narrow(hat);
+            // the charges the circles hold, as the places of this epoch read them: the read after the epoch before
+            let held: &[i32] = if e == 0 { &[] } else { &out.read[(e - 1) * cw..e * cw] };
+            let held_narrow = sums_narrow(held);
             for c in 0..BANK_CIRCLES {
-                let l = release(dot(&glue[off.gate_w + c * w..][..w], hat, narrow), MATERIAL_BITS) + glue[off.gate_b + c] as i128;
+                let of_charges = dot(&glue[off.gate_q + c * cw..][..held.len()], held, held_narrow);
+                let l = release(dot(&glue[off.gate_w + c * w..][..w], hat, narrow) + of_charges, MATERIAL_BITS) + glue[off.gate_b + c] as i128;
                 let g = bank_keep(field, fit64(l)?)?;
                 out.keep[e * BANK_CIRCLES + c] = g;
                 for (qk, &v) in q[c * w..(c + 1) * w].iter_mut().zip(&drive) {
@@ -322,11 +399,34 @@ pub fn strand_bank(
     totals: &[Option<u128>],
     alphabet: usize,
 ) -> Result<StrandBank> {
-    strand_bank_carried(field, glue, off, w, anchors, residues, targets, her, totals, alphabet, true)
+    let mut g = BankCovector::of(off, w);
+    let mut out = strand_bank_carried(field, glue, off, w, anchors, residues, targets, her, totals, alphabet, true, &mut g)?;
+    out.g = g;
+    Ok(out)
+}
+
+/// [`strand_bank`] with the strand's covector added into `sum` ([`BankCovector::of`] the same bank, or the sum of other strands'),
+/// the strand's own left empty: many strands' covectors are then one set of rows and one dense rest, never a vector a strand.
+#[allow(clippy::too_many_arguments)]
+pub fn strand_bank_into(
+    field: &Constitution,
+    glue: &[i32],
+    off: &BankOffsets,
+    w: usize,
+    anchors: &[usize],
+    residues: &[[usize; 2]],
+    targets: &[usize],
+    her: &dyn Fn(usize, usize) -> u128,
+    totals: &[Option<u128>],
+    alphabet: usize,
+    sum: &mut BankCovector,
+) -> Result<StrandBank> {
+    strand_bank_carried(field, glue, off, w, anchors, residues, targets, her, totals, alphabet, true, sum)
 }
 
 /// [`strand_bank`] with its sums' carrier named: where `narrow`, a sum is carried in 64 bits wherever its own operands prove it fits
-/// ([`sums_narrow`]'s reason), and in 128 otherwise; without it every sum is carried in 128. The same value either way.
+/// ([`sums_narrow`]'s reason), and in 128 otherwise; without it every sum is carried in 128. The same value either way. The
+/// blocks' covector is added into `cov`.
 #[allow(clippy::too_many_arguments)]
 fn strand_bank_carried(
     field: &Constitution,
@@ -340,19 +440,28 @@ fn strand_bank_carried(
     totals: &[Option<u128>],
     alphabet: usize,
     narrow: bool,
+    cov: &mut BankCovector,
 ) -> Result<StrandBank> {
     let n = totals.len();
     let cw = BANK_CIRCLES * w;
     let ca = BANK_CIRCLES * alphabet;
     let closed = anchors.len().saturating_sub(1);
-    let laid = off.ask_w.checked_sub(off.read) == Some(alphabet * cw) && off.ask_b.checked_sub(off.ask_w) == Some(ca) && off.end.checked_sub(off.ask_b) == Some(BANK_CIRCLES);
+    let laid = off.ask_w.checked_sub(off.read) == Some(alphabet * cw)
+        && off.ask_b.checked_sub(off.ask_w) == Some(ca)
+        && off.gate_q.checked_sub(off.ask_b) == Some(BANK_CIRCLES)
+        && off.end.checked_sub(off.gate_q) == Some(BANK_CIRCLES * cw);
     if targets.len() != n || residues.len() != closed || glue.len() < off.end || !laid || alphabet == 0 || w == 0 {
         return refuse("a strand's bank whose parts do not fit each other");
     }
-    let mut out = StrandBank { faces: vec![None; n], rows: vec![None; n], share: vec![None; n], g: vec![0i128; off.end - off.drive[0]] };
+    if cov.w != w || cov.rest_at != off.gate_w - off.drive[0] || cov.rest.len() != off.end - off.gate_w {
+        return refuse("a strand's bank whose covector is not its bank's");
+    }
+    let mut out = StrandBank { faces: vec![None; n], rows: vec![None; n], share: vec![None; n], g: BankCovector::default() };
+    // the blocks after the drive, from the gate's weights: where their covector stands in `cov.rest`
+    let rb = off.gate_w;
     let ch = bank_charges(field, glue, off, w, residues)?;
     let readout = &glue[off.read..off.ask_w];
-    let (ask_w, ask_b) = (&glue[off.ask_w..off.ask_b], &glue[off.ask_b..off.end]);
+    let (ask_w, ask_b) = (&glue[off.ask_w..off.ask_b], &glue[off.ask_b..off.gate_q]);
     // a readout at zero (the founding's) gives every letter the exponent zero: no product is formed
     let silent = readout.iter().all(|&v| v == 0);
     // an asker's block at zero (the founding's) is the weight one at every place: an epoch's exponents are then the same at each of
@@ -443,8 +552,8 @@ fn strand_bank_carried(
                         let sens = release(ln2 * f as i128, LN2_FACE_BITS);
                         let dm = fit64(release(s.checked_mul(sens).ok_or(TowerError::Refused(BANK_CARRIER))?, GAMMA_BITS + FACE_BITS))? as i128;
                         if dm != 0 {
-                            out.g[off.ask_b - base + c] += dm;
-                            for (gv, &p) in out.g[off.ask_w - base + c * alphabet..][..alphabet].iter_mut().zip(&density) {
+                            cov.rest[off.ask_b - rb + c] += dm;
+                            for (gv, &p) in cov.rest[off.ask_w - rb + c * alphabet..][..alphabet].iter_mut().zip(&density) {
                                 *gv += dm * p as i128;
                             }
                         }
@@ -467,7 +576,7 @@ fn strand_bank_carried(
     // carried in one.
     let top_q = ch.read.iter().map(|v| v.unsigned_abs()).max().unwrap_or(0) as u128;
     let load: u128 = (0..closed).filter(|&e| met[e]).map(|e| sums[e * ca..(e + 1) * ca].iter().map(|s| s.unsigned_abs()).max().unwrap_or(0) as u128).sum();
-    let block = &mut out.g[off.read - base..off.ask_w - base];
+    let block = &mut cov.rest[off.read - rb..off.ask_w - rb];
     if narrow && load.checked_mul(top_q).is_some_and(|s| s <= i64::MAX as u128) {
         let mut acc = vec![0i64; alphabet * cw];
         for e in (0..closed).filter(|&e| met[e]) {
@@ -484,7 +593,7 @@ fn strand_bank_carried(
             }
         }
         for (gv, &a) in block.iter_mut().zip(&acc) {
-            *gv = a as i128;
+            *gv += a as i128;
         }
     } else {
         for e in (0..closed).filter(|&e| met[e]) {
@@ -509,14 +618,19 @@ fn strand_bank_carried(
     // The reverse over the closed epochs. `u` is the charges' covector `U(e)` on `2^(−24)`: what the places of epoch `e + 1` return
     // through the readout, and what the epochs after carry back through their gates.
     let reach_r = reach(readout) as u128;
+    let held_w = &glue[off.gate_q..off.end];
     let mut u = vec![0i64; cw];
+    // what the gates of the epoch after read of this epoch's charges, `Σ_c′ δℓ_c′(e + 1) H_c′` whole on `2^(−48)`: released once and
+    // joined when those gates' shares have carried `U` back
+    let mut through_gate = vec![0i128; cw];
     let mut live = false;
     for e in (0..closed).rev() {
         if live && e + 1 < closed && ch.spelled[e + 1] {
             for (c, uc) in u.chunks_exact_mut(w).enumerate() {
                 let g = ch.keep[(e + 1) * BANK_CIRCLES + c] as i128;
-                for v in uc.iter_mut() {
-                    *v = fit64(release(g * *v as i128, GAMMA_BITS))?;
+                for (v, t) in uc.iter_mut().zip(&mut through_gate[c * w..(c + 1) * w]) {
+                    *v = fit64(release(g * *v as i128, GAMMA_BITS))?.checked_add(fit64(release(*t, MATERIAL_BITS))?).ok_or(TowerError::Refused(BANK_CARRIER))?;
+                    *t = 0;
                 }
             }
         }
@@ -570,19 +684,28 @@ fn strand_bank_carried(
             // ∂g/∂ℓ = −ln 2 · g (1 − g) and ∂Q/∂g = Q(e − 1) − w: the leak read's covector on 2^(−24), the junction return's form
             let sens = release(ln2 * release(g * (unit - g), GAMMA_BITS), LN2_FACE_BITS);
             let dl = fit64(release(s.checked_mul(sens).ok_or(TowerError::Refused(BANK_CARRIER))?, GAMMA_BITS + FACE_BITS))? as i128;
-            out.g[off.gate_b - base + c] += dl;
+            cov.rest[off.gate_b - rb + c] += dl;
             let weights = &glue[off.gate_w + c * w..][..w];
-            let ga = &mut out.g[off.gate_w - base + c * w..][..w];
+            let ga = &mut cov.rest[off.gate_w - rb + c * w..][..w];
             for (k, (&uk, &hk)) in uc.iter().zip(hat).enumerate() {
                 ga[k] += dl * hk as i128;
                 dw[k] += release((unit - g) * uk as i128, GAMMA_BITS) + release(dl * weights[k] as i128, MATERIAL_BITS);
             }
+            // the gate's read of the charges the bank held: its weights' covector against that read, and the read's own back to
+            // every circle's charge of the epoch before (nothing stands before the first)
+            if e > 0 {
+                let held = &ch.read[(e - 1) * cw..e * cw];
+                let gh = &mut cov.rest[off.gate_q - rb + c * cw..][..cw];
+                for (k, &qk) in held.iter().enumerate() {
+                    gh[k] += dl * qk as i128;
+                    through_gate[k] += dl * held_w[c * cw + k] as i128;
+                }
+            }
         }
         // D enters w with the coefficient one: its covector is δw on the material blocks' grain, at the epoch's row on each ring
         for (i, &r) in residues[e].iter().enumerate() {
-            for (gv, &d) in out.g[off.drive[i] - base + r * w..][..w].iter_mut().zip(&dw) {
-                *gv += d << FACE_BITS;
-            }
+            cov.rows.push(off.drive[i] - base + r * w);
+            cov.drive.extend(dw.iter().map(|&d| d << FACE_BITS));
         }
     }
     Ok(out)
@@ -700,8 +823,19 @@ mod unit_bank_tests {
         for v in glue[t.off.ask_w..t.off.ask_b].iter_mut() {
             *v = signed(&mut seed, 1 << MATERIAL_BITS);
         }
-        for v in glue[t.off.ask_b..t.off.end].iter_mut() {
+        for v in glue[t.off.ask_b..t.off.gate_q].iter_mut() {
             *v = signed(&mut seed, 1 << (FACE_BITS - 1));
+        }
+        glue
+    }
+
+    /// [`asked`] with the gates reading the charges the bank holds: weights drawn within a quarter of a bit a coordinate, so the
+    /// charges move a gate's read by about a bit.
+    fn held(t: &Toy) -> Vec<i32> {
+        let mut glue = asked(t);
+        let mut seed = 17u64;
+        for v in glue[t.off.gate_q..t.off.end].iter_mut() {
+            *v = signed(&mut seed, 1 << (MATERIAL_BITS - 2));
         }
         glue
     }
@@ -744,12 +878,13 @@ mod unit_bank_tests {
                 None => eat(0),
             }
         }
-        b.g[..upto].iter().for_each(|&v| eat(v as u128));
+        b.g.dense()[..upto].iter().for_each(|&v| eat(v as u128));
         h
     }
 
     /// The layout, the families and their fan-ins are one order, and the founding fills it: a drawn drive of about unit power a
-    /// coordinate, a gate, a readout and the askers at zero, the biases at hazards an octave apart.
+    /// coordinate, a gate (its weights on the drive and on the charges the bank holds), a readout and the askers at zero, the biases
+    /// at hazards an octave apart.
     #[test]
     fn the_blocks_are_laid_in_the_families_order_and_founded() {
         let (periods, alphabet, w) = ([4093usize, 4091], 256usize, 64usize);
@@ -757,10 +892,10 @@ mod unit_bank_tests {
         let families = off.families(periods, w, alphabet, 100);
         assert_eq!(off.end - 10, bank_len(periods, w, alphabet));
         assert_eq!(families.iter().map(|f| f.1).sum::<usize>(), bank_len(periods, w, alphabet));
-        assert_eq!(families.iter().map(|f| f.0).collect::<Vec<_>>(), vec![110, 100 + off.drive[1], 100 + off.gate_w, 100 + off.gate_b, 100 + off.read, 100 + off.ask_w, 100 + off.ask_b]);
+        assert_eq!(families.iter().map(|f| f.0).collect::<Vec<_>>(), vec![110, 100 + off.drive[1], 100 + off.gate_w, 100 + off.gate_b, 100 + off.read, 100 + off.ask_w, 100 + off.ask_b, 100 + off.gate_q]);
         assert_eq!(bank_fan_ins(w).len(), families.len());
-        assert_eq!(bank_fan_ins(w), vec![1, 1, w as u64, 1, (BANK_CIRCLES * w) as u64, 1, 1]);
-        assert_eq!((off.ask_b - off.ask_w, off.end - off.ask_b), (BANK_CIRCLES * alphabet, BANK_CIRCLES));
+        assert_eq!(bank_fan_ins(w), vec![1, 1, w as u64, 1, (BANK_CIRCLES * w) as u64, 1, 1, (BANK_CIRCLES * w) as u64]);
+        assert_eq!((off.ask_b - off.ask_w, off.gate_q - off.ask_b, off.end - off.gate_q), (BANK_CIRCLES * alphabet, BANK_CIRCLES, BANK_CIRCLES * BANK_CIRCLES * w));
         let off = BankOffsets::at(0, periods, w, alphabet);
         let glue = bank_founding(periods, w, alphabet);
         assert_eq!(glue.len(), bank_len(periods, w, alphabet));
@@ -796,9 +931,10 @@ mod unit_bank_tests {
         let glue = bank_founding(t.units.periods, W, A);
         let b = t.run(&field, &glue);
         assert!(b.faces.iter().all(Option::is_none) && b.rows.iter().all(Option::is_none) && b.share.iter().all(Option::is_none), "the opening sets nothing over her face");
-        assert_eq!(b.g.len(), bank_len(t.units.periods, W, A));
-        assert!(b.g[t.off.read..t.off.ask_w].iter().any(|&v| v != 0), "the readout's covector is live at the founding");
-        assert!(b.g[..t.off.read].iter().chain(&b.g[t.off.ask_w..]).all(|&v| v == 0), "nothing returns through a readout at zero");
+        let g = b.g.dense();
+        assert_eq!((g.len(), b.g.len()), (bank_len(t.units.periods, W, A), bank_len(t.units.periods, W, A)));
+        assert!(g[t.off.read..t.off.ask_w].iter().any(|&v| v != 0), "the readout's covector is live at the founding");
+        assert!(g[..t.off.read].iter().chain(&g[t.off.ask_w..]).all(|&v| v == 0) && b.g.rows.is_empty(), "nothing returns through a readout at zero");
         // her face stands too where the readout is live and the charges are not yet: no closed epoch stands before the first's places
         let live = live(&t);
         let b = t.run(&field, &live);
@@ -810,14 +946,16 @@ mod unit_bank_tests {
 
     /// Each block's covector moves the compared places' code as a small step of its entry does: the code's change over a step up and
     /// a step down against the covector's prediction, both on `2^(−20)` bits, for entries of the drive, the gate's weights, its biases,
-    /// the readout and the askers' weights and biases, with the askers at their founding (the weight one) and with them live.
+    /// the readout, the askers' weights and biases and the gate's weights on the held charges, with the askers at their founding (the
+    /// weight one), with them live, and with the gates reading the charges the bank holds (where a charge's covector carries what the
+    /// next epoch's gates read of it).
     #[test]
     fn each_blocks_covector_moves_the_code_as_its_step_does() {
         let field = tiny();
         let t = toy();
         // live askers read a circle up to three times over, and a step's curvature grows with the exponent: an eighth there
-        for (glue, least, curve, askers) in [(live(&t), 48, 16, "at their founding"), (asked(&t), 48, 8, "live")] {
-            let g = t.run(&field, &glue).g;
+        for (glue, least, curve, askers) in [(live(&t), 48, 16, "at their founding"), (asked(&t), 48, 8, "live"), (held(&t), 48, 8, "live, the gates reading the charges")] {
+            let g = t.run(&field, &glue).g.dense();
             // a material entry's covector on 2^(−40) a unit of its 2^(−24); a bias's on 2^(−24) a unit of its 2^(−16)
             let material = COVECTOR_BITS + FACE_BITS + MATERIAL_BITS - READ_BITS;
             let bias = COVECTOR_BITS + FACE_BITS - READ_BITS;
@@ -844,9 +982,14 @@ mod unit_bank_tests {
                 entries.push((n, 1 << (MATERIAL_BITS - 2), material, "asker's weight"));
                 asks += 1;
             }
-            for n in t.off.ask_b..t.off.end {
+            for n in t.off.ask_b..t.off.gate_q {
                 entries.push((n, 1 << (FACE_BITS - 4), bias, "asker's bias"));
                 asks += 1;
+            }
+            let (mut helds, mut read_helds) = (0usize, 0usize);
+            for n in t.off.gate_q..t.off.end {
+                entries.push((n, 1 << (MATERIAL_BITS - 3), material, "gate weight on a charge"));
+                helds += 1;
             }
             for (n, step, grain, what) in entries {
                 let (mut up, mut down) = (glue.clone(), glue.clone());
@@ -864,11 +1007,14 @@ mod unit_bank_tests {
                 assert!((moved - predicted).abs() <= slack + predicted.abs() / curve, "askers {askers}, {what} at {n}: moved {moved} against {predicted}");
                 if asker {
                     read_asks += usize::from(predicted.abs() > 8 * slack);
+                } else if what.ends_with("a charge") {
+                    read_helds += usize::from(predicted.abs() > 8 * slack);
                 } else {
                     read += usize::from(predicted.abs() > 32 * slack);
                 }
             }
             assert!(read >= least, "askers {askers}: {read} entries' predictions stand well over the slack");
+            assert!(read_helds >= helds / 2, "askers {askers}: {read_helds} of the {helds} predictions of a gate's weights on the charges stand well over the slack");
             assert!(read_asks >= asks / 2, "askers {askers}: {read_asks} of the askers' {asks} predictions stand well over the slack");
         }
     }
@@ -891,10 +1037,10 @@ mod unit_bank_tests {
         let glue = live(&t);
         let b = t.run(&field, &glue);
         assert_eq!(digest(&b, t.off.ask_w), 0x6c9d_23d5_4611_3492, "the bank with its askers at zero is the bank before it held them");
-        assert!(b.g[t.off.ask_w..].iter().any(|&v| v != 0), "the askers' covector is live at their founding");
+        assert!(b.g.dense()[t.off.ask_w..].iter().any(|&v| v != 0), "the askers' covector is live at their founding");
         // every place asks with two: the exponents of a readout twice as large, and the same faces
         let mut twice = glue.clone();
-        twice[t.off.ask_b..t.off.end].fill(bit as i32);
+        twice[t.off.ask_b..t.off.gate_q].fill(bit as i32);
         let mut doubled = glue.clone();
         for v in doubled[t.off.read..t.off.ask_w].iter_mut() {
             *v *= 2;
@@ -904,10 +1050,10 @@ mod unit_bank_tests {
         assert!(two.faces.iter().any(Option::is_some) && two.faces != b.faces);
         // every place shut: her face stands everywhere, and nothing returns to the drive or the gate
         let mut shut = glue.clone();
-        shut[t.off.ask_b..t.off.end].fill(-(200 * bit as i32));
+        shut[t.off.ask_b..t.off.gate_q].fill(-(200 * bit as i32));
         let s = t.run(&field, &shut);
         assert!(s.faces.iter().all(Option::is_none) && s.share.iter().all(Option::is_none));
-        assert!(s.g[..t.off.read].iter().all(|&v| v == 0), "a shut asker returns nothing to the charges");
+        assert!(s.g.dense()[..t.off.read].iter().all(|&v| v == 0), "a shut asker returns nothing to the charges");
     }
 
     /// The gate's mechanics. A circle whose gate reads the content sets at one unit and passes the next ones: its charge is that unit's
@@ -961,8 +1107,66 @@ mod unit_bank_tests {
         let totals: Vec<Option<u128>> = (0..8).map(|t| (t > 0 && targets[t] != UNCOMPARED).then(|| (0..A).map(|x| her(t, x)).sum())).collect();
         let with = strand_bank(&field, &glue, &off, W, &[0, 2, 4, 6], &[ua, ub, UNSPELLED], &targets, &her, &totals, A).unwrap();
         let without = strand_bank(&field, &glue, &off, W, &[0, 2, 4], &[ua, ub], &targets, &her, &totals, A).unwrap();
-        assert!(with.faces[6].is_some() && with.g[..off.gate_w].iter().any(|&v| v != 0));
-        assert_eq!((&with.faces, &with.rows, &with.share, &with.g), (&without.faces, &without.rows, &without.share, &without.g));
+        assert!(with.faces[6].is_some() && with.g.dense()[..off.gate_w].iter().any(|&v| v != 0));
+        assert_eq!((&with.faces, &with.rows, &with.share, with.g.dense()), (&without.faces, &without.rows, &without.share, without.g.dense()));
+    }
+
+    /// The held charges' mechanics. A gate that reads its unit alone takes a unit alike wherever it stands, so its circle holds the
+    /// last such unit. With a weight against the charge it holds, the circle keeps the first of two units its gate takes alike and
+    /// passes the ones after it; a third unit, read strongly enough, is taken over the held one, and the circle then takes the next
+    /// unit again. A gate reads another circle's charge as it reads its own: a second circle shut by what the first holds passes
+    /// every unit while the first holds it. Where no weight stands on a held charge, the bank is the bank without it.
+    #[test]
+    fn a_circle_that_reads_its_charge_keeps_its_first_setter_until_a_unit_that_ends_the_span() {
+        let field = tiny();
+        let periods = [61usize, 59];
+        let off = BankOffsets::at(0, periods, W, A);
+        let unit = 1i32 << MATERIAL_BITS;
+        let mut glue = vec![0i32; off.end];
+        // three units' drives on the first ring alone, a coordinate each
+        let (ua, ub, uc) = ([1usize, 1], [2usize, 2], [3usize, 3]);
+        for (k, u) in [ua, ub, uc].iter().enumerate() {
+            glue[off.drive[0] + u[0] * W + k] = unit;
+        }
+        // the first circle's gate reads ten bits up at the first two units and twenty-eight at the third, over a bias of zero: each
+        // is taken, at a kept share of 1/257 or less (the founded friction is a quarter)
+        glue[off.gate_w..off.gate_w + 3].copy_from_slice(&[10 * unit, 10 * unit, 28 * unit]);
+        let strand = [ua, ub, ub, uc, ub, ua];
+        let one = 1i32 << FACE_BITS;
+        let charge = |ch: &BankCharges, e: usize| ch.read[e * BANK_CIRCLES * W..][..W].to_vec();
+        let near = |q: &[i32], k: usize| (0..W).all(|j| (q[j] - if j == k { one } else { 0 }).abs() <= one / 64);
+        // the unit alone: the circle holds whichever unit closed last
+        let alone = bank_charges(&field, &glue, &off, W, &strand).unwrap();
+        for (e, k) in [0usize, 1, 1, 2, 1, 0].into_iter().enumerate() {
+            assert!(near(&charge(&alone, e), k), "the unit alone, epoch {e}: {:?}", charge(&alone, e));
+        }
+        // eighteen bits down for the charge of either of the first two units: a held one reads the next at eight bits down, a kept
+        // share within a thousandth of one, and the third unit at ten bits up
+        glue[off.gate_q] = -18 * unit;
+        glue[off.gate_q + 1] = -18 * unit;
+        let kept = bank_charges(&field, &glue, &off, W, &strand).unwrap();
+        for (e, k) in [0usize, 0, 0, 2, 1, 1].into_iter().enumerate() {
+            assert!(near(&charge(&kept, e), k), "the charge read, epoch {e}: {:?}", charge(&kept, e));
+        }
+        assert!(kept.keep[BANK_CIRCLES] > (1i64 << GAMMA_BITS) - (1i64 << (GAMMA_BITS - 9)) && kept.keep[3 * BANK_CIRCLES] < 1i64 << (GAMMA_BITS - 7));
+        // the other circles hold no weight on a charge: their shares and charges are the ones of the unit alone
+        for e in 0..strand.len() {
+            assert_eq!(kept.keep[e * BANK_CIRCLES + 1..(e + 1) * BANK_CIRCLES], alone.keep[e * BANK_CIRCLES + 1..(e + 1) * BANK_CIRCLES]);
+            assert_eq!(kept.read[e * BANK_CIRCLES * W + W..(e + 1) * BANK_CIRCLES * W], alone.read[e * BANK_CIRCLES * W + W..(e + 1) * BANK_CIRCLES * W]);
+        }
+        // the second circle's gate, forty bits down for the first circle's charge of the first unit: it passes every unit that closes
+        // on the first circle holding that unit (epochs 1 to 3), and takes as the unit alone does everywhere else
+        glue[off.gate_q + BANK_CIRCLES * W] = -40 * unit;
+        let across = bank_charges(&field, &glue, &off, W, &strand).unwrap();
+        for e in 0..strand.len() {
+            let (with, without) = (across.keep[e * BANK_CIRCLES + 1], kept.keep[e * BANK_CIRCLES + 1]);
+            if (1..=3).contains(&e) {
+                assert!(with > (1i64 << GAMMA_BITS) - (1i64 << (GAMMA_BITS - 15)) && without < (1i64 << GAMMA_BITS) - (1i64 << (GAMMA_BITS - 3)), "epoch {e}: {with} against {without}");
+            } else {
+                assert!((with - without).abs() <= without / 8, "epoch {e}: {with} against {without}");
+            }
+            assert_eq!(across.keep[e * BANK_CIRCLES], kept.keep[e * BANK_CIRCLES]);
+        }
     }
 
     /// An epoch's residues are its own word's on the store's rings, whether the store holds it or not, and an epoch with a class
@@ -988,11 +1192,142 @@ mod unit_bank_tests {
     fn the_narrow_sums_are_the_wide_sums() {
         let field = tiny();
         let t = toy();
-        for glue in [live(&t), asked(&t)] {
-            let wide = strand_bank_carried(&field, &glue, &t.off, W, &t.anchors, &t.residues, &t.classes, &her, &t.totals, A, false).unwrap();
+        for glue in [live(&t), asked(&t), held(&t)] {
+            let mut wide_g = BankCovector::of(&t.off, W);
+            let wide = strand_bank_carried(&field, &glue, &t.off, W, &t.anchors, &t.residues, &t.classes, &her, &t.totals, A, false, &mut wide_g).unwrap();
             let b = t.run(&field, &glue);
-            assert_eq!((&b.faces, &b.rows, &b.share, &b.g), (&wide.faces, &wide.rows, &wide.share, &wide.g));
-            assert!(b.g.iter().any(|&v| v != 0));
+            assert_eq!((&b.faces, &b.rows, &b.share, &b.g), (&wide.faces, &wide.rows, &wide.share, &wide_g));
+            assert!(b.g.dense().iter().any(|&v| v != 0));
+        }
+    }
+
+    /// Strands' covectors summed into one are the sum of each strand's own, entry by entry, in either order, and a strand whose
+    /// covector went into a sum keeps none of its own; a covector that is not its bank's is refused. Three strands here: the toy's
+    /// under two glues' worth of targets, and the toy with its epochs' rows on other residues.
+    #[test]
+    fn strands_covectors_summed_as_rows_are_the_sum_of_their_whole_vectors() {
+        let field = tiny();
+        let t = toy();
+        let glue = held(&t);
+        let mut other = t.residues.clone();
+        other.reverse();
+        let mut fewer = t.classes.clone();
+        for c in fewer.iter_mut().step_by(3) {
+            *c = UNCOMPARED;
+        }
+        let strands: [(&[[usize; 2]], &[usize]); 3] = [(&t.residues, &t.classes), (&other, &t.classes), (&t.residues, &fewer)];
+        let whole: Vec<StrandBank> = strands.iter().map(|(r, c)| strand_bank(&field, &glue, &t.off, W, &t.anchors, r, c, &her, &t.totals, A).unwrap()).collect();
+        let mut dense = vec![0i128; bank_len(t.units.periods, W, A)];
+        for b in &whole {
+            for (d, v) in dense.iter_mut().zip(b.g.dense()) {
+                *d += v;
+            }
+        }
+        for order in [[0usize, 1, 2], [2, 0, 1]] {
+            let mut sum = BankCovector::of(&t.off, W);
+            for k in order {
+                let (r, c) = strands[k];
+                let b = strand_bank_into(&field, &glue, &t.off, W, &t.anchors, r, c, &her, &t.totals, A, &mut sum).unwrap();
+                assert_eq!((&b.faces, &b.rows, &b.share), (&whole[k].faces, &whole[k].rows, &whole[k].share));
+                assert!(b.g.is_empty() && b.g.rows.is_empty());
+            }
+            assert_eq!(sum.dense(), dense);
+            // a strand writes its spelled epochs' rows and no more: a row a ring an epoch, far under the drive's entries
+            assert!(sum.rows.len() <= 3 * 2 * t.residues.len() && sum.drive.len() == sum.rows.len() * W);
+            let mut onto = vec![7i128; dense.len()];
+            sum.add_into(&mut onto);
+            assert!(onto.iter().zip(&dense).all(|(&o, &d)| o == d + 7));
+        }
+        assert!(dense[..t.off.gate_w].iter().any(|&v| v != 0) && dense[t.off.gate_q..].iter().any(|&v| v != 0));
+        let mut wrong = BankCovector::of(&BankOffsets::at(0, t.units.periods, W + 1, A), W + 1);
+        assert!(strand_bank_into(&field, &glue, &t.off, W, &t.anchors, &t.residues, &t.classes, &her, &t.totals, A, &mut wrong).is_err());
+    }
+
+    /// A section's strands at the line's sizes (rings of 4,093 and 4,091 residues, 64 words a unit, 257 symbols; 400 strands of
+    /// 62 places, 12 epochs each): the strands' covectors summed as rows are the bits of their whole vectors summed entry by
+    /// entry, and the test prints both ways' times on its one thread (the receipt
+    /// `research/records/receipts/2026-11-30_bank_rows`). Ignored among the host tests for its length:
+    /// `cargo test -p holonics-engine --release --lib a_sections_strands_at_the_lines_sizes -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn a_sections_strands_at_the_lines_sizes_sum_as_rows_to_the_bits_of_their_whole_vectors() {
+        const BA: usize = 257;
+        let field = tiny();
+        let periods = [4093usize, 4091];
+        let (bw, strands, n) = (64usize, 400usize, 62usize);
+        let off = BankOffsets::at(0, periods, bw, BA);
+        let mut glue = bank_founding(periods, bw, BA);
+        let mut s2 = 7u64;
+        for v in glue[off.gate_w..off.gate_b].iter_mut() {
+            *v = signed(&mut s2, 1 << (MATERIAL_BITS - 1));
+        }
+        for v in glue[off.read..off.ask_w].iter_mut() {
+            *v = signed(&mut s2, 1 << (MATERIAL_BITS - 6));
+        }
+        for v in glue[off.gate_q..off.end].iter_mut() {
+            *v = signed(&mut s2, 1 << (MATERIAL_BITS - 2));
+        }
+        let anchors: Vec<usize> = (0..n).step_by(5).collect();
+        let mut seed = 20261130u64;
+        let mut inputs = Vec::new();
+        for _ in 0..strands {
+            let classes: Vec<usize> = (0..n).map(|_| (draw(&mut seed) % BA as u64) as usize).collect();
+            let residues: Vec<[usize; 2]> = (0..anchors.len() - 1).map(|_| [(draw(&mut seed) % 4093) as usize, (draw(&mut seed) % 4091) as usize]).collect();
+            let masses: Vec<u64> = (0..n * BA)
+                .map(|_| {
+                    let v = draw(&mut seed);
+                    if v % 7 == 0 {
+                        0
+                    } else {
+                        v << (v % 9)
+                    }
+                })
+                .collect();
+            let totals: Vec<Option<u128>> = (0..n).map(|t| (t > 0).then(|| masses[t * BA..(t + 1) * BA].iter().map(|&m| m as u128).sum())).collect();
+            inputs.push((classes, residues, masses, totals));
+        }
+        for rep in 0..3 {
+            let start = std::time::Instant::now();
+            let whole: Vec<Vec<i128>> = inputs
+                .iter()
+                .map(|(classes, residues, masses, totals)| {
+                    let her = |t: usize, x: usize| u128::from(masses[t * BA + x]);
+                    strand_bank(&field, &glue, &off, bw, &anchors, residues, classes, &her, totals, BA).unwrap().g.dense()
+                })
+                .collect();
+            let whole_strands = start.elapsed().as_micros();
+            let start = std::time::Instant::now();
+            let mut dense = vec![0i128; off.end];
+            for g in &whole {
+                for (d, &v) in dense.iter_mut().zip(g) {
+                    *d += v;
+                }
+            }
+            let whole_sum = start.elapsed().as_micros();
+            drop(whole);
+            let start = std::time::Instant::now();
+            let mut sum = BankCovector::of(&off, bw);
+            for (classes, residues, masses, totals) in &inputs {
+                let her = |t: usize, x: usize| u128::from(masses[t * BA + x]);
+                strand_bank_into(&field, &glue, &off, bw, &anchors, residues, classes, &her, totals, BA, &mut sum).unwrap();
+            }
+            let rows_strands = start.elapsed().as_micros();
+            let start = std::time::Instant::now();
+            let mut rows = vec![0i128; off.end];
+            sum.add_into(&mut rows);
+            let rows_sum = start.elapsed().as_micros();
+            assert!(rows == dense && dense.iter().any(|&v| v != 0));
+            // milliseconds to one decimal from microseconds, nearest, in integers (the guard lints bar a float in this crate)
+            let ms = |us: u128| format!("{}.{}", (us + 50) / 1000, (us + 50) % 1000 / 100);
+            println!(
+                "BANK_ROWS rep={rep} strands={strands} places={} whole: strands_ms={} sum_ms={} | rows: strands_ms={} sum_ms={} rows={} same_bits=true",
+                strands * n,
+                ms(whole_strands),
+                ms(whole_sum),
+                ms(rows_strands),
+                ms(rows_sum),
+                sum.rows.len()
+            );
         }
     }
 

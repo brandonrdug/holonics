@@ -1,0 +1,34 @@
+GUESS_H1, fixed 2026-11-30T02:15Z, before any state trained with the gate's read of the held charges (`H`, crates/engine/src/field/unit_bank.rs).
+
+Premise read first (this directory's tables; the lead's states of November 30):
+  the gate is a function of the word alone, so a noun is taken with one share as a sentence's head and as a later noun
+  (gate_spread.py; the third circle's seven nouns at 0.34 to 0.61 under the asker's weight);
+  on the 247 records whose head the circle has shut and where one of the seven stands between, the bank moves the written
+  letter's log odds by -0.59 bits (AB9w_400, shift_by_head.py);
+  what tells a noun's epoch as head or later stands in the charges: a least-squares read fitted on the even records and read on
+  the odd places 51 in 100 from the word alone, 68 to 77 with the charge of the gate's own circle, 93 to 94 with every circle's
+  (charge_tells_place.py, four states), and the two kinds' charges stand 0.17 of a unit apart.
+
+Derived:
+  H's covector is the sum over a strand's epochs of the gate's own covector times the charges it read. A row grows as its
+  operand and its read as the operand's square, so the read that parts head from later grows as 0.17^2 = 0.03 of what a noun's
+  own row on the drive grows by an event; it takes every noun's epoch where a noun's row takes its own word's (about ten times
+  the events, weighed by each word's g (1 - g)), and its fan-in is four times a drive row's. At the gate's rate, 2^(-9), that is
+  0.25 to 1.0 bits of parting in 400 sections, where the seven nouns' rows moved about 3.3. So the block takes a rate of its own
+  near 2^(-6), as the asker's does.
+
+Arm: from the weight arm's state at 400 sections (AB9w_400), H grown at zero (tools/grow_bank_held.py) and deposited at 2^(-6),
+400 sections; control: the same sections from the same state with H's entries at rate zero. Read: the sentence panel's writes
+first; gate_spread.py and shift_by_head.py on the 1,600 premise records.
+
+(a) The third circle's seven nouns: their mean take as a sentence's head less their mean take as a later noun, zero now by the
+    gate's form, stands at 0.25 or more.                                                                          weight 0.5
+(b) On the records whose head is shut with one of the seven between, the bank's shift of the written letter's log odds rises
+    from -0.59 to over -0.35 bits.                                                                                weight 0.45
+(c) The panel's agree and nest cells written whole: 16 of 32 under the weight; 19 or more.                        weight 0.4
+
+Rule: (a) holds: H stays. (a) under 0.05: the block leaves, and the miss names the rate or the weight a shut word's g (1 - g)
+gives its epochs, since the ruler holds the operand present. Between the two: 400 more sections before it is judged (a
+learner's null is held to a length).
+Not derived: what the parting does to the bank's gain while the records are compared at their answers alone; whether a founding
+of H from the least-squares read itself (the tension's founding) would lock in one arm. The arm's rate is the lead's to change.
