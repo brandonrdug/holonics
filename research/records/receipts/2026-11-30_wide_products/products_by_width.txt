@@ -1,3 +1,6 @@
 WA200 products whole of 24 by width over 0/1/3 before: product-w1=8 product-w2=9 product-w3=3 product-w4=1 product-w5=5
 WA400 products whole of 24 by width over 0/1/3 before: product-w1=4 product-w2=14 product-w3=3 product-w4=5 product-w5=6
 T5a400 products whole of 24 by width over 0/1/3 before: product-w1=2 product-w2=14 product-w3=2 product-w4=0 product-w5=3
+WB600 products whole of 24 by width over 0/1/3 before: product-w1=7 product-w2=14 product-w3=3 product-w4=4 product-w5=5
+WB800 products whole of 24 by width over 0/1/3 before: product-w1=5 product-w2=18 product-w3=3 product-w4=5 product-w5=6
+WB1000 products whole of 24 by width over 0/1/3 before: product-w1=17 product-w2=11 product-w3=3 product-w4=5 product-w5=6
