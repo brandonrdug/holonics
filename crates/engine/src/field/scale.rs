@@ -967,8 +967,20 @@ impl Constitution {
 
     /// [definition; the lead, November 30] The symbol's word's first entry in the material and its tables' starts, where the field holds
     /// one ([`Constitution::word`]).
-    pub fn word_at(&self) -> Option<(usize, [usize; crate::field::symbol_word::TABLES])> {
-        self.word.as_ref().map(|w| (self.material_len() - w.rows.len(), [self.layout.enc, self.layout.before, self.layout.after]))
+    pub fn word_at(&self) -> Option<(usize, Vec<(usize, usize)>)> {
+        self.word.as_ref().map(|w| (self.material_len() - w.rows.len(), self.word_tables(w.five)))
+    }
+
+    /// [definition; the lead, November 30] The class tables a word ties, each `(start, width)`: the three encodings, and with `five` the two
+    /// moment tables after them.
+    pub fn word_tables(&self, five: bool) -> Vec<(usize, usize)> {
+        let (l, d) = (&self.layout, &self.declaration);
+        let (dw, km) = (d.width, 2 * d.moment_modes());
+        let mut out = vec![(l.enc, dw), (l.before, dw), (l.after, dw)];
+        if five {
+            out.extend([(l.moment_before, km), (l.moment_after, km)]);
+        }
+        out
     }
 
     /// Every family of the material, `(start, len, grain)` over [`Constitution::material_len`].
@@ -1005,9 +1017,13 @@ impl Constitution {
             }
         }
         // [the lead, November 30] The word's three tables, each on the encodings' grain.
-        if let (Some(w), Some((base, _))) = (&self.word, self.word_at()) {
-            let per = w.rows.len() / crate::field::symbol_word::TABLES;
-            out.extend((0..crate::field::symbol_word::TABLES).map(|t| (base + t * per, per, crate::width::FACE_BITS)));
+        if let (Some(w), Some((base, tables))) = (&self.word, self.word_at()) {
+            let per: usize = w.periods.iter().sum();
+            let mut at = base;
+            for &(_, width) in &tables {
+                out.push((at, per * width, crate::width::FACE_BITS));
+                at += per * width;
+            }
         }
         out
     }
@@ -1059,8 +1075,8 @@ impl Constitution {
             }
         }
         // [the lead, November 30] A word's row is read where its table's row is, at the encodings' fan-in (`agent-inferred`).
-        if self.word.is_some() {
-            out.extend(std::iter::repeat_n(self.layout.fan_in(&self.declaration, self.layout.enc), crate::field::symbol_word::TABLES));
+        if let Some((_, tables)) = self.word_at() {
+            out.extend(tables.iter().map(|&(start, _)| self.layout.fan_in(&self.declaration, start)));
         }
         out
     }
