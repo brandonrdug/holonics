@@ -1,0 +1,60 @@
+cross_DM400_b0/forms.written
+  close-brackets       items  34 of  42   first item  8 of  8   rows whole  5 of  8   misses stand as {'bracket': 8}
+  close-capitals       items   9 of  35   first item  7 of  8   rows whole  0 of  8   misses stand as {'capital': 26}
+  close-digits         items   9 of  31   first item  8 of  8   rows whole  1 of  8   misses stand as {'digit': 22}
+  close-lowercase      items   0 of  32   first item  0 of  8   rows whole  0 of  8   misses stand as {'digit': 12, 'capital': 17, 'none': 3}
+  copy-brackets        items  39 of  40   first item  8 of  8   rows whole  7 of  8   misses stand as {'bracket': 1}
+  copy-capitals        items  40 of  42   first item  8 of  8   rows whole  6 of  8   misses stand as {'capital': 1, 'none': 1}
+  copy-digits          items  40 of  42   first item  8 of  8   rows whole  6 of  8   misses stand as {'digit': 2}
+  copy-lowercase       items   0 of  36   first item  0 of  8   rows whole  0 of  8   misses stand as {'capital': 14, 'none': 2, 'bracket': 7, 'digit': 12, 'other': 1}
+  difference           items   0 of  16   first item  0 of 16   rows whole  0 of 16   misses stand as {'digit': 16}
+  product-w1           items   1 of   8   first item  1 of  8   rows whole  1 of  8   misses stand as {'digit': 7}
+  product-w2           items   1 of   8   first item  1 of  8   rows whole  1 of  8   misses stand as {'digit': 7}
+  product-w3           items   1 of   8   first item  1 of  8   rows whole  1 of  8   misses stand as {'digit': 7}
+  product-w4           items   0 of   8   first item  0 of  8   rows whole  0 of  8   misses stand as {'digit': 8}
+  product-w5           items   1 of   8   first item  1 of  8   rows whole  1 of  8   misses stand as {'digit': 7}
+  reverse-brackets     items  35 of  35   first item  8 of  8   rows whole  8 of  8   misses stand as {}
+  reverse-capitals     items   3 of  35   first item  0 of  8   rows whole  0 of  8   misses stand as {'capital': 26, 'none': 4, 'digit': 2}
+  reverse-digits       items  27 of  36   first item  8 of  8   rows whole  3 of  8   misses stand as {'digit': 8, 'other': 1}
+  reverse-lowercase    items   0 of  35   first item  0 of  8   rows whole  0 of  8   misses stand as {'digit': 16, 'capital': 2, 'bracket': 16, 'none': 1}
+  sum                  items   1 of  16   first item  1 of 16   rows whole  1 of 16   misses stand as {'digit': 15}
+cross_DM400_b1/forms.written
+  close-brackets       items  31 of  42   first item  8 of  8   rows whole  3 of  8   misses stand as {'bracket': 10, 'digit': 1}
+  close-capitals       items  12 of  35   first item  8 of  8   rows whole  0 of  8   misses stand as {'capital': 21, 'digit': 2}
+  close-digits         items  13 of  31   first item  8 of  8   rows whole  1 of  8   misses stand as {'digit': 18}
+  close-lowercase      items   0 of  32   first item  0 of  8   rows whole  0 of  8   misses stand as {'digit': 23, 'none': 3, 'capital': 6}
+  copy-brackets        items  38 of  40   first item  8 of  8   rows whole  7 of  8   misses stand as {'bracket': 2}
+  copy-capitals        items  40 of  42   first item  8 of  8   rows whole  6 of  8   misses stand as {'capital': 2}
+  copy-digits          items  40 of  42   first item  7 of  8   rows whole  7 of  8   misses stand as {'digit': 2}
+  copy-lowercase       items   0 of  36   first item  0 of  8   rows whole  0 of  8   misses stand as {'capital': 8, 'none': 2, 'digit': 17, 'bracket': 8, 'other': 1}
+  difference           items   0 of  16   first item  0 of 16   rows whole  0 of 16   misses stand as {'digit': 16}
+  product-w1           items   1 of   8   first item  1 of  8   rows whole  1 of  8   misses stand as {'digit': 7}
+  product-w2           items   1 of   8   first item  1 of  8   rows whole  1 of  8   misses stand as {'digit': 7}
+  product-w3           items   1 of   8   first item  1 of  8   rows whole  1 of  8   misses stand as {'digit': 7}
+  product-w4           items   0 of   8   first item  0 of  8   rows whole  0 of  8   misses stand as {'digit': 8}
+  product-w5           items   0 of   8   first item  0 of  8   rows whole  0 of  8   misses stand as {'digit': 8}
+  reverse-brackets     items  34 of  35   first item  8 of  8   rows whole  7 of  8   misses stand as {'bracket': 1}
+  reverse-capitals     items   1 of  35   first item  1 of  8   rows whole  0 of  8   misses stand as {'capital': 26, 'other': 1, 'none': 2, 'digit': 5}
+  reverse-digits       items  24 of  36   first item  8 of  8   rows whole  4 of  8   misses stand as {'digit': 12}
+  reverse-lowercase    items   0 of  35   first item  0 of  8   rows whole  0 of  8   misses stand as {'capital': 4, 'bracket': 5, 'digit': 25, 'none': 1}
+  sum                  items   0 of  16   first item  0 of 16   rows whole  0 of 16   misses stand as {'digit': 16}
+cross_DM400_b3/forms.written
+  close-brackets       items  38 of  42   first item  8 of  8   rows whole  4 of  8   misses stand as {'bracket': 4}
+  close-capitals       items  10 of  35   first item  7 of  8   rows whole  0 of  8   misses stand as {'capital': 24, 'other': 1}
+  close-digits         items  16 of  31   first item  8 of  8   rows whole  0 of  8   misses stand as {'digit': 15}
+  close-lowercase      items   0 of  32   first item  0 of  8   rows whole  0 of  8   misses stand as {'digit': 6, 'capital': 24, 'none': 2}
+  copy-brackets        items  39 of  40   first item  8 of  8   rows whole  7 of  8   misses stand as {'bracket': 1}
+  copy-capitals        items  35 of  42   first item  7 of  8   rows whole  7 of  8   misses stand as {'capital': 7}
+  copy-digits          items  41 of  42   first item  8 of  8   rows whole  7 of  8   misses stand as {'digit': 1}
+  copy-lowercase       items   0 of  36   first item  0 of  8   rows whole  0 of  8   misses stand as {'capital': 15, 'digit': 9, 'none': 5, 'bracket': 7}
+  difference           items   0 of  16   first item  0 of 16   rows whole  0 of 16   misses stand as {'digit': 16}
+  product-w1           items   0 of   8   first item  0 of  8   rows whole  0 of  8   misses stand as {'digit': 8}
+  product-w2           items   1 of   8   first item  1 of  8   rows whole  1 of  8   misses stand as {'digit': 7}
+  product-w3           items   1 of   8   first item  1 of  8   rows whole  1 of  8   misses stand as {'digit': 7}
+  product-w4           items   0 of   8   first item  0 of  8   rows whole  0 of  8   misses stand as {'digit': 8}
+  product-w5           items   1 of   8   first item  1 of  8   rows whole  1 of  8   misses stand as {'digit': 7}
+  reverse-brackets     items  35 of  35   first item  8 of  8   rows whole  8 of  8   misses stand as {}
+  reverse-capitals     items   3 of  35   first item  0 of  8   rows whole  0 of  8   misses stand as {'capital': 30, 'none': 2}
+  reverse-digits       items  23 of  36   first item  7 of  8   rows whole  1 of  8   misses stand as {'digit': 13}
+  reverse-lowercase    items   0 of  35   first item  0 of  8   rows whole  0 of  8   misses stand as {'digit': 16, 'other': 1, 'bracket': 9, 'capital': 7, 'none': 2}
+  sum                  items   1 of  16   first item  1 of 16   rows whole  1 of 16   misses stand as {'digit': 15}

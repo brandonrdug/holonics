@@ -1,0 +1,42 @@
+The cross panel with no record before (168 rows, 16 places a row) written by the host's writer from one state twice: with the unit bank's readout R as trained, and with R set to zero (zero_bank_read.py). Items at the reference by kind (score_items.py). DC400: the lead's five-table state, read through strip_word.py by a binary that knows three-table words.
+out_px_DC400/forms.written
+  close-brackets       items  29 of  42   first item  8 of  8   rows whole  4 of  8   misses stand as {'bracket': 13}
+  close-capitals       items   9 of  35   first item  7 of  8   rows whole  0 of  8   misses stand as {'capital': 25, 'other': 1}
+  close-digits         items  12 of  31   first item  8 of  8   rows whole  1 of  8   misses stand as {'digit': 18, 'capital': 1}
+  close-lowercase      items   0 of  32   first item  0 of  8   rows whole  0 of  8   misses stand as {'capital': 22, 'none': 2, 'digit': 8}
+  copy-brackets        items  39 of  40   first item  8 of  8   rows whole  7 of  8   misses stand as {'bracket': 1}
+  copy-capitals        items  41 of  42   first item  8 of  8   rows whole  7 of  8   misses stand as {'capital': 1}
+  copy-digits          items  40 of  42   first item  8 of  8   rows whole  6 of  8   misses stand as {'digit': 2}
+  copy-lowercase       items   2 of  36   first item  2 of  8   rows whole  0 of  8   misses stand as {'capital': 10, 'none': 5, 'lower': 3, 'digit': 14, 'bracket': 2}
+  difference           items   0 of  16   first item  0 of 16   rows whole  0 of 16   misses stand as {'digit': 16}
+  product-w1           items   1 of   8   first item  1 of  8   rows whole  1 of  8   misses stand as {'digit': 7}
+  product-w2           items   1 of   8   first item  1 of  8   rows whole  1 of  8   misses stand as {'digit': 7}
+  product-w3           items   1 of   8   first item  1 of  8   rows whole  1 of  8   misses stand as {'digit': 7}
+  product-w4           items   0 of   8   first item  0 of  8   rows whole  0 of  8   misses stand as {'digit': 8}
+  product-w5           items   1 of   8   first item  1 of  8   rows whole  1 of  8   misses stand as {'digit': 7}
+  reverse-brackets     items  31 of  35   first item  8 of  8   rows whole  5 of  8   misses stand as {'bracket': 4}
+  reverse-capitals     items   3 of  35   first item  0 of  8   rows whole  0 of  8   misses stand as {'capital': 20, 'none': 2, 'bracket': 10}
+  reverse-digits       items  19 of  36   first item  8 of  8   rows whole  2 of  8   misses stand as {'digit': 17}
+  reverse-lowercase    items   1 of  35   first item  0 of  8   rows whole  0 of  8   misses stand as {'lower': 1, 'digit': 17, 'capital': 11, 'none': 1, 'bracket': 2, 'other': 2}
+  sum                  items   0 of  16   first item  0 of 16   rows whole  0 of 16   misses stand as {'digit': 16}
+out_px_DC400_R0/forms.written
+  close-brackets       items   3 of  42   first item  2 of  8   rows whole  0 of  8   misses stand as {'other': 6, 'digit': 1, 'capital': 27, 'bracket': 1, 'none': 4}
+  close-capitals       items   3 of  35   first item  3 of  8   rows whole  0 of  8   misses stand as {'other': 7, 'capital': 24, 'none': 1}
+  close-digits         items   5 of  31   first item  4 of  8   rows whole  0 of  8   misses stand as {'lower': 2, 'digit': 14, 'other': 4, 'none': 2, 'capital': 4}
+  close-lowercase      items   0 of  32   first item  0 of  8   rows whole  0 of  8   misses stand as {'capital': 22, 'other': 4, 'none': 2, 'digit': 3, 'lower': 1}
+  copy-brackets        items  19 of  40   first item  7 of  8   rows whole  0 of  8   misses stand as {'bracket': 8, 'capital': 6, 'digit': 1, 'lower': 5, 'other': 1}
+  copy-capitals        items  23 of  42   first item  7 of  8   rows whole  1 of  8   misses stand as {'capital': 16, 'lower': 1, 'none': 2}
+  copy-digits          items  23 of  42   first item  7 of  8   rows whole  0 of  8   misses stand as {'digit': 10, 'none': 4, 'lower': 4, 'capital': 1}
+  copy-lowercase       items  12 of  36   first item  3 of  8   rows whole  0 of  8   misses stand as {'capital': 2, 'lower': 20, 'none': 1, 'digit': 1}
+  difference           items   0 of  16   first item  0 of 16   rows whole  0 of 16   misses stand as {'digit': 15, 'other': 1}
+  product-w1           items   0 of   8   first item  0 of  8   rows whole  0 of  8   misses stand as {'digit': 8}
+  product-w2           items   1 of   8   first item  1 of  8   rows whole  1 of  8   misses stand as {'digit': 7}
+  product-w3           items   0 of   8   first item  0 of  8   rows whole  0 of  8   misses stand as {'lower': 1, 'digit': 6, 'capital': 1}
+  product-w4           items   0 of   8   first item  0 of  8   rows whole  0 of  8   misses stand as {'digit': 8}
+  product-w5           items   0 of   8   first item  0 of  8   rows whole  0 of  8   misses stand as {'digit': 7, 'other': 1}
+  reverse-brackets     items  23 of  35   first item  5 of  8   rows whole  2 of  8   misses stand as {'bracket': 9, 'capital': 1, 'lower': 2}
+  reverse-capitals     items   1 of  35   first item  1 of  8   rows whole  0 of  8   misses stand as {'capital': 31, 'lower': 2, 'none': 1}
+  reverse-digits       items  13 of  36   first item  6 of  8   rows whole  0 of  8   misses stand as {'other': 1, 'lower': 2, 'capital': 1, 'digit': 17, 'bracket': 1, 'none': 1}
+  reverse-lowercase    items   0 of  35   first item  0 of  8   rows whole  0 of  8   misses stand as {'lower': 7, 'capital': 14, 'none': 3, 'other': 4, 'digit': 6, 'bracket': 1}
+  sum                  items   1 of  16   first item  1 of 16   rows whole  1 of 16   misses stand as {'digit': 13, 'other': 1, 'capital': 1}
+08:59:00Z

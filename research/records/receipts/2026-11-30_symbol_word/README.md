@@ -32,6 +32,30 @@ beginning DF 400 `d17ac96e2dc9`, DP 400 `896e9a743043`, XB 600 `297b9b5462dc`, t
 built from main at `c135db7c5` against a stand-in for the driver library (the host commands open no card). A read took 2 to 20
 seconds; the whole of `run_rot.sh` on one state about 2 minutes, `run_cut.sh` on four states about 4.
 
+## What writes her face (`bank/`, the record's §11)
+
+Host reads of 09:00 to 09:10 UTC on November 30, no card: the lead's states DF, DP and DC at 400 sections, written by the host's
+writer with the unit bank's readout as trained and at zero, and her own face read by `read-reach`. Counts and rulers only; the
+panel's rows are generated, and her writes are not kept here.
+
+| File | What it holds |
+|---|---|
+| `../GUESS_bank_readout.txt` | GUESS_B1, fixed 09:02 UTC before any arm without the bank's reading: arm DC0 and the build's arm DC6 |
+| `bank/zero_bank_read.py` | a state's text with the unit bank's readout `R` at zero (every face her own), and `R`'s size as it stood |
+| `bank/strip_word.py` | a word state as a free-row state for a binary that knows three-table words (its tables are the sums of their ring rows) |
+| `bank/score_items.py` | a written panel by kind: items at the reference in place, first items, rows whole, and the set each other item stands in |
+| `bank/host_DC400_bank_and_R0.txt`, `bank/host_DP400_DF400_bank_and_R0.txt` | the panel with no record before, by the host's writer, with `R` as trained and at zero |
+| `bank/card_panels_DC400.txt`, `bank/card_panels_DM400.txt` | the card's three panels of the lead's arms DC and DM by the same scorer (the first equals the host's with `R` as trained) |
+| `bank/own_face_first_items.txt`, `bank/panel_items.py` | her own face (`read-reach … law`) at the reference's first item of the panel's copy and reverse rows, DC400 and DF400 |
+| `bank/near_key.py`, `bank/near_key_DC400_three.txt`, `bank/near_key_DM400_three.txt`, `bank/near_key_DP400.txt` | rings a written symbol shares with its reference under a state's own key, against chance over the shown sets |
+| `bank/evidence_rows.py`, `bank/evidence_table.py`, `bank/ev_DC400.txt` | her own face at DC400: what a source adds to a symbol by its role to it (itself, a shown symbol two rings away, its other case) |
+| `bank/bias_sets.py`, `bank/bias_sets_DC.txt` | the readout's bias by symbol set at the arm's founding and at 400 sections |
+| `bank/readout_size.txt` | `R`'s entries off zero, root mean square and largest at the three states |
+
+The host's writer took about 100 seconds a state for 168 rows of 16 places on four threads, with `athena` built from main at
+`c135db7c5` against a stand-in for the driver library; the five-table state was read through `strip_word.py`, held to the
+three-table state's own codes and to the card's panel on the 16 rows of the two held kinds.
+
 ## The build and its arms (the lead)
 
 Receipts of the lead's build of November 30 07:00 to 07:10 UTC (`crates/engine/src/field/symbol_word.rs`, `Constitution::word`,

@@ -1,0 +1,16 @@
+periods [5, 7, 8, 9]; a letter and its capital share 1.00 rings; distinct addresses over digits, capitals, lowercase, brackets: 65 of 65
+close-brackets       items= 126 the reference= 103 either case= 103 rings shared written:reference=3.42 chance over the shown=0.59 by rings shared 0:4 1:19 2:0 3:0 4:103
+close-capitals       items= 105 the reference=  31 either case=  31 rings shared written:reference=1.57 chance over the shown=0.60 by rings shared 0:33 1:41 2:0 3:0 4:31
+close-digits         items=  93 the reference=  38 either case=  38 rings shared written:reference=1.81 chance over the shown=0.59 by rings shared 0:39 1:16 2:0 3:0 4:38
+close-lowercase      items=  88 the reference=   0 either case=   0 rings shared written:reference=0.49 chance over the shown=0.57 by rings shared 0:53 1:27 2:8 3:0 4:0
+copy-brackets        items= 120 the reference= 116 either case= 116 rings shared written:reference=3.87 chance over the shown=0.64 by rings shared 0:4 1:0 2:0 3:0 4:116
+copy-capitals        items= 125 the reference= 115 either case= 115 rings shared written:reference=3.72 chance over the shown=0.58 by rings shared 0:5 1:5 2:0 3:0 4:115
+copy-digits          items= 126 the reference= 121 either case= 121 rings shared written:reference=3.84 chance over the shown=0.59 by rings shared 0:5 1:0 2:0 3:0 4:121
+copy-lowercase       items=  98 the reference=   0 either case=   3 rings shared written:reference=0.88 chance over the shown=0.58 by rings shared 0:31 1:48 2:19 3:0 4:0
+product-w2           items=   3 the reference=   3 either case=   3 rings shared written:reference=4.00 chance over the shown=0.80 by rings shared 0:0 1:0 2:0 3:0 4:3
+product-w3           items=   3 the reference=   3 either case=   3 rings shared written:reference=4.00 chance over the shown=0.80 by rings shared 0:0 1:0 2:0 3:0 4:3
+product-w5           items=   2 the reference=   2 either case=   2 rings shared written:reference=4.00 chance over the shown=0.80 by rings shared 0:0 1:0 2:0 3:0 4:2
+reverse-brackets     items= 105 the reference= 104 either case= 104 rings shared written:reference=3.96 chance over the shown=0.79 by rings shared 0:1 1:0 2:0 3:0 4:104
+reverse-capitals     items=  92 the reference=   6 either case=   6 rings shared written:reference=0.87 chance over the shown=0.58 by rings shared 0:32 1:52 2:2 3:0 4:6
+reverse-digits       items= 108 the reference=  74 either case=  74 rings shared written:reference=2.81 chance over the shown=0.59 by rings shared 0:26 1:8 2:0 3:0 4:74
+reverse-lowercase    items= 101 the reference=   0 either case=   0 rings shared written:reference=0.83 chance over the shown=0.59 by rings shared 0:39 1:40 2:22 3:0 4:0
