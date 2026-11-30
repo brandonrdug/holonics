@@ -200,6 +200,7 @@ pub(crate) mod scale;
 pub mod units;
 pub mod unit_face;
 pub mod unit_join;
+pub mod unit_bank;
 pub use scale::{bank_rotations, level_anchors, level_anchors_before, level_cut, level_cut_sided, level_cut_units, strand_level_cut_units, strand_face_reads, strand_face_terms, strand_level_cut, StrandCut, level_declaration, level_isolation, level_section, level_split, LevelCut, Scale, LEVEL_HARMONICS};
 #[cfg(test)]
 mod tests;

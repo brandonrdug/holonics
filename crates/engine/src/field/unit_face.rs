@@ -122,16 +122,38 @@ pub(crate) struct FaceMasses {
     pub(crate) m_hold: u128,
 }
 
+/// [a realization, November 29] **Whether a block's rows sum whole in 64 bits against the read `x`**: a row's word is at most `2^31`
+/// in magnitude, so a row's sum of products is at most `len · max|x| · 2^31`, and where that stands within a 64-bit word the sum is
+/// carried in one. Read from the operands a call holds, never declared: a read too wide for it is summed in 128 bits, the same value.
+/// Reason: a sum carried in 128 bits takes a product and a carry a term, where the host's vector units take eight 64-bit terms at once;
+/// the lanes' sums were a third of the face's time on the host (the record of November 29).
+pub(super) fn sums_narrow(x: &[i32]) -> bool {
+    let top = x.iter().map(|v| v.unsigned_abs()).max().unwrap_or(0);
+    x.len() as u128 * top as u128 * i32::MIN.unsigned_abs() as u128 <= i64::MAX as u128
+}
+
+/// `Σ_c w_c x_c`, whole: a product of two 32-bit words fits 64 bits whole, and the products are summed in 64 bits where `narrow`
+/// ([`sums_narrow`]) and in 128 otherwise.
+#[inline]
+pub(super) fn dot(row: &[i32], x: &[i32], narrow: bool) -> i128 {
+    if narrow {
+        row.iter().zip(x).map(|(&w, &v)| w as i64 * v as i64).sum::<i64>() as i128
+    } else {
+        row.iter().zip(x).map(|(&w, &v)| (w as i64 * v as i64) as i128).sum()
+    }
+}
+
 /// The face's masses after one epoch.
 pub(crate) fn face_masses(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits) -> FaceMasses {
+    let x = &x[..d1];
+    let narrow = sums_narrow(x);
     let mut lanes: [Vec<i64>; 2] = [Vec::new(), Vec::new()];
     for i in 0..2 {
         lanes[i] = fu.residues[i]
             .iter()
             .map(|&r| {
                 let row = &glue[off.w[i] + r * d1..off.w[i] + (r + 1) * d1];
-                let s: i128 = row.iter().zip(x).map(|(&w, &v)| (w as i64 * v as i64) as i128).sum();
-                release(s, MATERIAL_BITS) as i64 + glue[off.b[i] + r] as i64
+                release(dot(row, x, narrow), MATERIAL_BITS) as i64 + glue[off.b[i] + r] as i64
             })
             .collect();
     }
@@ -139,7 +161,7 @@ pub(crate) fn face_masses(field: &Constitution, glue: &[i32], off: &FaceOffsets,
     let zmax = z.iter().copied().max().unwrap_or(0);
     let m: Vec<u128> = z.iter().map(|&v| mass(field, v - zmax)).collect();
     let total: u128 = m.iter().sum::<u128>().max(1);
-    let es: i128 = glue[off.we..off.we + d1].iter().zip(x).map(|(&w, &v)| (w as i64 * v as i64) as i128).sum();
+    let es = dot(&glue[off.we..off.we + d1], x, narrow);
     let e = release(es, MATERIAL_BITS) as i64 + glue[off.be] as i64;
     let top = e.max(0);
     let (m_esc, m_hold) = (mass(field, e - top).max(1), mass(field, -top).max(1));
@@ -163,7 +185,15 @@ fn epoch_face(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, 
     let escape = p_esc as i128 - if target.is_none() { one } else { 0 };
     let rings = target.map(|u| {
         // each held unit's share on 2^(−24), once for both rings; a ring's difference at a residue is at most one on 2^(−24)
-        let share: Vec<i64> = m.iter().map(|&mn| (((mn << COVECTOR_BITS) + total / 2) / total) as i64).collect();
+        // (a unit whose mass rounds to no grain of 2^(−24) takes its zero without a division)
+        let half = total / 2;
+        let share: Vec<i64> = m
+            .iter()
+            .map(|&mn| {
+                let n = (mn << COVECTOR_BITS) + half;
+                if n < total { 0 } else { (n / total) as i64 }
+            })
+            .collect();
         let mut pi = [vec![0i64; fu.residues[0].len()], vec![0i64; fu.residues[1].len()]];
         for (i, p) in pi.iter_mut().enumerate() {
             for (s, &sh) in fu.unit.iter().zip(&share) {
@@ -181,7 +211,38 @@ fn epoch_face(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, 
 /// on `2^(−24)`, what the level's lane chart's adjoint carries into its ticks and restriction.
 #[allow(clippy::too_many_arguments)]
 pub fn face_back(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceUnits, target: Option<usize>) -> Vec<i64> {
-    let f = epoch_face(field, glue, off, d1, x, fu, target, true);
+    back_of(glue, off, d1, fu, &epoch_face(field, glue, off, d1, x, fu, target, true))
+}
+
+/// [`face_back`] from an epoch's face already read (its covector's parts), so a batch reads each epoch's face once.
+fn back_of(glue: &[i32], off: &FaceOffsets, d1: usize, fu: &FaceUnits, f: &EpochFace) -> Vec<i64> {
+    // The covector's weight, `|p_esc − 1[esc]| + Σ_i Σ_r |π_i − q_i|(r)`. A block's word is at most 2^31 in magnitude, so where the
+    // weight stands within a 32-bit word each part does too and every coordinate's sum stands under 2^62: carried whole in 64 bits
+    // ([`sums_narrow`]'s reason). A wider covector is summed in 128 bits, the same value.
+    let weight = f.rings.iter().flatten().flat_map(|p| p.iter()).fold(f.escape.unsigned_abs(), |a, g| a.saturating_add(g.unsigned_abs() as u128));
+    back_sums(glue, off, d1, fu, f, weight <= i32::MAX as u128)
+}
+
+/// [`back_of`]'s sums in the carrier its caller proved: 64 bits where `narrow`, 128 otherwise.
+fn back_sums(glue: &[i32], off: &FaceOffsets, d1: usize, fu: &FaceUnits, f: &EpochFace, narrow: bool) -> Vec<i64> {
+    if narrow {
+        let escape = f.escape as i64;
+        let mut dr: Vec<i64> = glue[off.we..off.we + d1].iter().map(|&w| escape * w as i64).collect();
+        if let Some(pi) = f.rings.as_ref() {
+            for i in 0..2 {
+                for (slot, &gr) in pi[i].iter().enumerate() {
+                    if gr == 0 {
+                        continue;
+                    }
+                    let (gr, r) = (gr as i32 as i64, fu.residues[i][slot]);
+                    for (d, &w) in dr.iter_mut().zip(&glue[off.w[i] + r * d1..off.w[i] + (r + 1) * d1]) {
+                        *d += gr * w as i64;
+                    }
+                }
+            }
+        }
+        return dr.into_iter().map(|v| release(v as i128, MATERIAL_BITS) as i64).collect();
+    }
     let mut dr = vec![0i128; d1];
     for (c, slot) in dr.iter_mut().enumerate() {
         *slot += f.escape * glue[off.we + c] as i128;
@@ -244,22 +305,74 @@ fn add_epoch(g: &mut [i128], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceU
 /// partition gives the same bits.
 #[allow(clippy::too_many_arguments)]
 pub fn face_batch(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, read: &[i32], jobs: &[(usize, Option<usize>)], fu: &FaceUnits, g: Option<&mut [i128]>) -> (i64, usize, usize) {
+    face_batch_through(field, glue, off, d1, read, jobs, fu, g, false).0
+}
+
+/// [a realization, November 29] **[`face_batch`] with each job's covector on the level's read**: where `through`, the second return is
+/// `[job][D₁]`, each job's [`face_back`] bit for bit, formed from the face the batch already read (empty otherwise). Reason: the card
+/// run read every compared epoch's face twice, once for the face's blocks and once more inside `face_back`, and summed every product
+/// in 128 bits; on W142b's line that was the level's face standing on the host while the card waited (the record of November 29).
+/// The rows' sums are carried in 64 bits where the batch's own operands prove they fit (the held jobs, the largest ring difference and
+/// the largest read word), in 128 otherwise: the same value either way, on any partition of the host's threads.
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+pub fn face_batch_through(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, read: &[i32], jobs: &[(usize, Option<usize>)], fu: &FaceUnits, g: Option<&mut [i128]>, through: bool) -> ((i64, usize, usize), Vec<i64>) {
     use rayon::prelude::*;
     let x = |e: usize| &read[e * d1..(e + 1) * d1];
-    let returning = g.is_some();
-    let faces: Vec<EpochFace> = jobs.par_iter().map(|&(e, t)| epoch_face(field, glue, off, d1, x(e), fu, t, returning)).collect();
-    let code = faces.iter().map(|f| f.code).sum();
+    let returning = g.is_some() || through;
+    let faces: Vec<(EpochFace, Vec<i64>)> = jobs
+        .par_iter()
+        .map(|&(e, t)| {
+            let f = epoch_face(field, glue, off, d1, x(e), fu, t, returning);
+            let back = if through { back_of(glue, off, d1, fu, &f) } else { Vec::new() };
+            (f, back)
+        })
+        .collect();
+    let code = faces.iter().map(|(f, _)| f.code).sum();
     let escapes = jobs.iter().filter(|(_, t)| t.is_none()).count();
     if let Some(g) = g {
-        for ((e, _), f) in jobs.iter().zip(&faces) {
+        for ((e, _), (f, _)) in jobs.iter().zip(&faces) {
             for (c, &v) in x(*e).iter().enumerate() {
                 g[off.we + c] += f.escape * v as i128;
             }
             g[off.be] += f.escape;
         }
-        let held: Vec<(&[i32], &[Vec<i64>; 2])> = jobs.iter().zip(&faces).filter_map(|((e, _), f)| f.rings.as_ref().map(|r| (x(*e), r))).collect();
+        let held: Vec<(&[i32], &[Vec<i64>; 2])> = jobs.iter().zip(&faces).filter_map(|((e, _), (f, _))| f.rings.as_ref().map(|r| (x(*e), r))).collect();
+        // A row's sum over the held jobs is at most `jobs · max|π − q| · max|x|` in magnitude; where that stands within a 64-bit word
+        // (and a ring's difference within a 32-bit one) the rows are carried in 64 bits, a run of residues a thread.
+        let top_g = held.iter().flat_map(|(_, pi)| pi.iter().flatten()).map(|v| v.unsigned_abs()).max().unwrap_or(0);
+        let top_x = held.iter().flat_map(|(xe, _)| xe.iter()).map(|v| v.unsigned_abs()).max().unwrap_or(0);
+        let narrow = rows_narrow(held.len(), top_g, top_x);
         for i in 0..2 {
-            let rows: Vec<(Vec<i128>, i128)> = (0..fu.residues[i].len())
+            let slots = fu.residues[i].len();
+            if narrow && d1 > 0 {
+                let run = slots.div_ceil(rayon::current_num_threads().max(1)).max(1);
+                let mut rows = vec![0i64; slots * d1];
+                let mut bias = vec![0i64; slots];
+                rows.par_chunks_mut(run * d1).zip(bias.par_chunks_mut(run)).enumerate().for_each(|(k, (rows, bias))| {
+                    let first = k * run;
+                    for (xe, pi) in &held {
+                        for ((row, b), &gr) in rows.chunks_exact_mut(d1).zip(bias.iter_mut()).zip(&pi[i][first..]) {
+                            if gr == 0 {
+                                continue;
+                            }
+                            let gr = gr as i32 as i64;
+                            for (a, &v) in row.iter_mut().zip(*xe) {
+                                *a += gr * v as i64;
+                            }
+                            *b += gr;
+                        }
+                    }
+                });
+                for (slot, (row, &b)) in rows.chunks_exact(d1).zip(&bias).enumerate() {
+                    let r = fu.residues[i][slot];
+                    for (gv, &v) in g[off.w[i] + r * d1..off.w[i] + (r + 1) * d1].iter_mut().zip(row) {
+                        *gv += v as i128;
+                    }
+                    g[off.b[i] + r] += b as i128;
+                }
+                continue;
+            }
+            let rows: Vec<(Vec<i128>, i128)> = (0..slots)
                 .into_par_iter()
                 .map(|slot| {
                     let mut row = vec![0i128; d1];
@@ -270,7 +383,7 @@ pub fn face_batch(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usi
                             continue;
                         }
                         for (a, &v) in row.iter_mut().zip(*xe) {
-                            *a += (gr * v as i64) as i128;
+                            *a += gr as i128 * v as i128;
                         }
                         bias += gr as i128;
                     }
@@ -286,7 +399,14 @@ pub fn face_batch(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usi
             }
         }
     }
-    (code, jobs.len(), escapes)
+    let back = if through { faces.into_iter().flat_map(|(_, b)| b).collect() } else { Vec::new() };
+    ((code, jobs.len(), escapes), back)
+}
+
+/// Whether a batch's rows sum whole in 64 bits: `jobs` held epochs, the largest ring difference `top_g` and the largest read word
+/// `top_x`, a row's sum being at most their product in magnitude (and a ring's difference standing within a 32-bit word).
+fn rows_narrow(jobs: usize, top_g: u64, top_x: u32) -> bool {
+    top_g <= i32::MAX as u64 && (jobs as u128).checked_mul(top_g as u128 * top_x.max(1) as u128).is_some_and(|s| s <= i64::MAX as u128)
 }
 
 /// The compared epochs of a stream cut at `anchors` over its written `classes`: each closed epoch `j` whose successor `j + 1` is
@@ -377,6 +497,71 @@ mod unit_face_tests {
                 let predicted = (dr[c] as i128 * 2 * step as i128) >> (COVECTOR_BITS + FACE_BITS - READ_BITS);
                 assert!((moved as i128 - predicted).abs() <= 1 + predicted.abs() / 8, "coordinate {c}: moved {moved} against {predicted}");
             }
+        }
+    }
+
+    /// A word stream for the tests: a linear congruence's high half.
+    fn draw(i: &mut u64) -> u64 {
+        *i = i.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        *i >> u32::BITS
+    }
+
+    /// A signed word under `top` in magnitude.
+    fn signed(i: &mut u64, top: i64) -> i32 {
+        (draw(i) as i64 % (2 * top) - top) as i32
+    }
+
+    /// [measurement; November 29] **The batch reads each epoch's face once, and a sum carried in 64 bits is the sum carried in 128**:
+    /// `face_batch_through` returns the single reads' code and covector and each job's `face_back` bit for bit, on reads whose sums
+    /// fit 64 bits and on reads at a 32-bit word's top, whose sums do not; each sum's two carriers agree where the narrow one is
+    /// admitted.
+    #[test]
+    fn the_batch_reads_each_face_once_and_its_narrow_sums_are_its_wide_sums() {
+        let d = Declaration { alphabet: 5, width: 8, heads: 2, modes: 3, still: 0, contacts: 4, ticks: 2, frames: 2, reach: 16, lanes: 1, depth: 0, carry: 0, triads: 0, opening: false, junction: false, mark: false, loud: false, crossing: false, closed: 0, pump: false, lane_leak: false, friction: false, friction_gate: false, fade: false, fade_rate: false, twin: false };
+        let keys: Vec<u8> = (0..1u32 << (FACE_BITS - 1)).map(|i| i.wrapping_mul(2654435761).to_be_bytes()[0]).collect();
+        let field = Constitution::found(d, &keys).unwrap();
+        let mut seed = 20261129u64;
+        let mut u = super::super::units::Units::new(64, 4).unwrap();
+        for _ in 0..40 {
+            let k = 2 + (draw(&mut seed) % 3) as usize;
+            u.charge_cells(k, (draw(&mut seed) % 5u64.pow(k as u32)) as u128, 1, 0, 0);
+            u.founded[k] += 1;
+        }
+        let fu = FaceUnits::of(&u);
+        assert!(fu.unit.len() >= 8, "the peel lists {} of the store's units", fu.unit.len());
+        let d1 = 8;
+        let off = FaceOffsets::at(0, u.periods, d1);
+        let glue: Vec<i32> = (0..face_len(u.periods, d1)).map(|_| signed(&mut seed, 1 << FACE_BITS)).collect();
+        let epochs = 12;
+        // a read of a few units on 2^(−16), and a read at a 32-bit word's top
+        let near: Vec<i32> = (0..epochs * d1).map(|_| signed(&mut seed, 4 << FACE_BITS)).collect();
+        let far: Vec<i32> = (0..epochs * d1).map(|n| if n % 2 == 0 { i32::MAX - signed(&mut seed, 1 << FACE_BITS).abs() } else { i32::MIN + signed(&mut seed, 1 << FACE_BITS).abs() }).collect();
+        assert!(sums_narrow(&near[..d1]) && !sums_narrow(&far[..d1]));
+        assert!(rows_narrow(1, 1, 1) && rows_narrow(600, 1 << COVECTOR_BITS, 1 << FACE_BITS));
+        assert!(!rows_narrow(600, 1 << COVECTOR_BITS, i32::MIN.unsigned_abs()) && !rows_narrow(1, u32::MAX as u64, 1));
+        for (read, count) in [(&near, 30usize), (&far, 600)] {
+            let jobs: Vec<(usize, Option<usize>)> = (0..count).map(|_| ((draw(&mut seed) % epochs as u64) as usize, (draw(&mut seed) % 4 != 0).then(|| (draw(&mut seed) % fu.unit.len() as u64) as usize))).collect();
+            let x = |e: usize| &read[e * d1..(e + 1) * d1];
+            let mut one = vec![0i128; glue.len()];
+            let (mut code, mut backs) = (0i64, Vec::new());
+            for &(e, t) in &jobs {
+                code += face_read(&field, &glue, &off, d1, x(e), &fu, t, Some(&mut one)).unwrap();
+                backs.extend(face_back(&field, &glue, &off, d1, x(e), &fu, t));
+            }
+            let mut batch = vec![0i128; glue.len()];
+            let escapes = jobs.iter().filter(|j| j.1.is_none()).count();
+            assert_eq!(face_batch_through(&field, &glue, &off, d1, read, &jobs, &fu, Some(&mut batch), true), ((code, count, escapes), backs));
+            assert_eq!(batch, one);
+            // without the covector's return the batch reads the same code, and no covector on the read
+            assert_eq!(face_batch_through(&field, &glue, &off, d1, read, &jobs, &fu, None, false), ((code, count, escapes), Vec::new()));
+            for &(e, t) in &jobs[..30] {
+                let f = epoch_face(&field, &glue, &off, d1, x(e), &fu, t, true);
+                assert_eq!(back_sums(&glue, &off, d1, &fu, &f, true), back_sums(&glue, &off, d1, &fu, &f, false));
+            }
+        }
+        for r in 0..u.periods[0] {
+            let row = &glue[off.w[0] + r * d1..off.w[0] + (r + 1) * d1];
+            assert_eq!(dot(row, &near[..d1], true), dot(row, &near[..d1], false));
         }
     }
 }

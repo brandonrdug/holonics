@@ -96,7 +96,7 @@ pub struct StrandJoin {
 
 /// `2^z` for `z ≤ 0` on `2^(−16)` bits, on `2^(−62)` ([`mass`] reads it on `2^(−60)`: a face's fraction `2^(f − 1)` on `2^(−62)`,
 /// halved).
-fn pow2(field: &Constitution, z: i64) -> u128 {
+pub(super) fn pow2(field: &Constitution, z: i64) -> u128 {
     mass(field, z) << (UNIT_BITS - mass(field, 0).ilog2())
 }
 

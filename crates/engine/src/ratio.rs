@@ -228,6 +228,13 @@ pub fn release(x: i128, bits: u32) -> i128 {
 pub struct Exponential {
     roots: Vec<u128>,
     digits: u32,
+    /// [a realization, November 29; the card's twin is `field_exponential`'s resident face, `8 · 2^digits` octets] **The navigator's
+    /// resident face**: `2^(f / 2^X)` on `2^(−62)` for every fraction `f` of `X` digits, each the product [`Exponential::below_one`]
+    /// forms from the roots its digits select, in that order, so a read of it is that product bit for bit. Held where the navigator is
+    /// the faces' (`X ≤ FACE_BITS`, 512 KiB at sixteen digits); the temperatures' finer navigator multiplies its roots at each call.
+    /// Reason: a face on the host took about sixteen branches and eight wide products a term, a third of the level's face over its
+    /// held units and a share of every host face (the record of November 29).
+    resident: std::sync::Arc<[u64]>,
 }
 
 /// The grain of `ln 2`'s face, `2^(−30)`.
@@ -270,7 +277,20 @@ impl Exponential {
             previous = (previous << UNIT_BITS).isqrt();
             roots.push(previous);
         }
-        Self { roots, digits }
+        // The resident face: a fraction's product is its lowest digit's root times the product of the digits above it, the order
+        // `below_one`'s loop multiplies in (from the highest digit down), so one product a fraction fills it. A product stands under
+        // 2^63: every factor is under two on 2^(−62) and their exponents sum under one.
+        let mut resident: Vec<u64> = Vec::new();
+        if digits <= FACE_BITS {
+            resident.reserve_exact(1usize << digits);
+            resident.push(1u64 << UNIT_BITS);
+            for f in 1usize..1usize << digits {
+                let above = resident[f & (f - 1)] as u128;
+                let root = roots[(digits - 1 - f.trailing_zeros()) as usize];
+                resident.push(((above * root) >> UNIT_BITS) as u64);
+            }
+        }
+        Self { roots, digits, resident: resident.into() }
     }
     /// The navigator's resident face, `2^(2^(−i))` on `2^(−62)` for `i = 1..=X`.
     pub fn roots(&self) -> &[u128] {
@@ -285,20 +305,50 @@ impl Exponential {
         let frac = (-x) & ((1i128 << self.digits) - 1);
         // 2^(−whole − frac) = 2^(−whole − 1) · 2^(1 − frac) when frac > 0.
         let (shift, rest) = if frac == 0 { (whole, 0i128) } else { (whole + 1, (1i128 << self.digits) - frac) };
+        let value = match self.resident.get(rest as usize) {
+            Some(&held) => held as u128,
+            None => self.product(rest),
+        };
+        let shifted = if shift >= 128 { 0 } else { value >> shift };
+        shifted.max(1)
+    }
+
+    /// `2^(rest / 2^X)` on `2^(−62)` for a fraction `rest` of `X` digits: the product of the roots its digits select, from the
+    /// highest digit down, each product released at `2^(−62)`. What the resident face holds, formed here where none is held.
+    fn product(&self, rest: i128) -> u128 {
         let mut value: u128 = 1u128 << UNIT_BITS;
         for i in 0..self.digits {
             if rest & (1i128 << (self.digits - 1 - i)) != 0 {
                 value = (value * self.roots[i as usize]) >> UNIT_BITS;
             }
         }
-        let shifted = if shift >= 128 { 0 } else { value >> shift };
-        shifted.max(1)
+        value
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::div_nearest;
+
+    /// [measurement; November 29] **The resident face is the roots' product at every fraction**: each of its `2^16` words is the
+    /// product `below_one` formed from the roots before the face was held, and a navigator past the faces' digits holds none.
+    #[test]
+    fn the_resident_face_is_the_roots_product_at_every_fraction() {
+        let e = super::Exponential::new(super::FACE_BITS);
+        assert_eq!(e.resident.len(), 1usize << super::FACE_BITS);
+        for (f, &held) in e.resident.iter().enumerate() {
+            assert_eq!(held as u128, e.product(f as i128), "fraction {f}");
+        }
+        assert!(super::Exponential::new(super::MATERIAL_BITS).resident.is_empty());
+        // a read below one: the fraction's product under its whole bits, at least one grain
+        for x in [0i128, -1, -65535, -65536, -65537, -(127 * 65536) - 9, -(200 * 65536)] {
+            let whole = (-x) >> e.digits;
+            let frac = (-x) & ((1i128 << e.digits) - 1);
+            let (shift, rest) = if frac == 0 { (whole, 0) } else { (whole + 1, (1i128 << e.digits) - frac) };
+            let plain = if shift >= 128 { 0 } else { e.product(rest) >> shift };
+            assert_eq!(e.below_one(x), plain.max(1), "x = {x}");
+        }
+    }
 
     /// [measurement; theory, November 15] **The nearest quotient keeps its value under an even factor**: `⌊(|x| + ⌊m/2⌋)/m⌋`
     /// and `⌊(|x|K + ⌊mK/2⌋)/(mK)⌋` with `K` even differ only where `2|x| + m` is a multiple of `2m` with `m` odd, and an odd

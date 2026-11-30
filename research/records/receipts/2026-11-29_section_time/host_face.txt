@@ -1,0 +1,17 @@
+# The level's face on the host, off the card: before (the tree at 24234e30) and after (96256a1f)
+# A cloud container: Intel Xeon 2.10 GHz, 4 cores, rustc 1.97.0, release, target-cpu=native. Arguments: jobs, the material's bits, repetitions.
+# before: face_batch then face_back a job (batch_ms, back_ms), the same harness calling the two. after: face_batch_through (batch_ms holds both; host_face_bench.rs).
+# check: a weighted sum of every entry of the covector into the face's blocks and of every job's covector on the read.
+## material under 2^12
+before: FACE_BENCH batch_ms=81.28 back_ms=85.28 total_ms=166.56 us_a_job=450.2 code=2761672101 check=-121450695841101904702
+after:  FACE_BENCH batch_ms=29.64 back_ms=0.00 total_ms=29.64 us_a_job=80.1 code=2761672101 check=-121450695841101904702
+## material under 2^18
+before: FACE_BENCH batch_ms=78.35 back_ms=78.04 total_ms=156.39 us_a_job=422.7 code=2986122794 check=-148689741571461967345
+after:  FACE_BENCH batch_ms=31.90 back_ms=0.00 total_ms=31.90 us_a_job=86.2 code=2986122794 check=-148689741571461967345
+## material under 2^22
+before: FACE_BENCH batch_ms=67.34 back_ms=59.16 total_ms=126.51 us_a_job=341.9 code=11850559357 check=-123629440407848663700
+after:  FACE_BENCH batch_ms=23.73 back_ms=0.00 total_ms=23.73 us_a_job=64.1 code=11850559357 check=-123629440407848663700
+## one thread, material under 2^18
+before: FACE_BENCH batch_ms=264.14 back_ms=302.97 total_ms=567.11 us_a_job=1532.7 code=2986122794 check=-148689741571461967345
+after:  FACE_BENCH batch_ms=109.24 back_ms=0.00 total_ms=109.24 us_a_job=295.2 code=2986122794 check=-148689741571461967345
+FACE_BENCH jobs=370 held=203 units=2278 residues=1740+1756 d1=64 threads=4 wbits=18

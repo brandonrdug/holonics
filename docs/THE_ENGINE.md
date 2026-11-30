@@ -224,6 +224,16 @@ read of the held passage at a lap's mean (100,508 places one open, 3,717 whole m
 and `FIELD_PROFILE` print the host's part by phase (`STORE_HOST`, `STORE_DEPOSIT_PARTS`) and the card's launches; a timing difference between builds is read
 only inside one balanced hold of the card (CLAUDE.md, waiting).
 
+The store line of November 29 (W142b: joined stretches, the level's face over its held units) is another machine in time: a section
+of about 53,000 sites holds 2 runs, 6.2 batches and 130 million pairs. Its lap stood at 38 minutes on November 24, 60 from
+November 26 and 77 to 98 from November 28, and no report set a lap beside the laps before it; a lap's report states its time beside
+the last lap's. On November 29 a third of a section was the level's face read on the host inside each batch with the card idle; read
+once an epoch with its sums in the carriers its operands prove, the median section went from 1,828 ms to 1,340 ms, every bit kept.
+By phase, a section then: the card's work with its return about 630 ms and its wait before each tick's exposure 180, the pool's
+takes 170 (13 GB freed and taken again a section, touching no value), the face on the host 130, and the host outside the card and
+between batches about 120 ([the record](../research/records/2026-11-29_A_LAP_TOOK_38_MINUTES_ON_NOVEMBER_24_AND_93_ON_NOVEMBER_29_A_THIRD_OF_A_SECTION_WAS_THE_LEVELS_FACE_ON_THE_HOST_WITH_THE_CARD_IDLE_AND_THE_FACE_IS_NOW_READ_ONCE_AN_EPOCH_WITH_ITS_SUMS_IN_64_BITS.md),
+with its [receipts](../research/records/receipts/2026-11-29_section_time/README.md)).
+
 ## 7. The commands
 
 `athena MODE complete-language WORD …` ([`main.rs`](../crates/athena/src/main.rs)). The mode is `train` (the card is

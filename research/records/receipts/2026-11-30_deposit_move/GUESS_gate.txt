@@ -1,0 +1,16 @@
+GUESS_G1, fixed 2026-11-30T00:19Z, before the read of the unit bank's continued arm (its saves at the arm's sections 600 and 1,000).
+
+Premise read first (the first arm, 200 sections): the gain at the first answer place past the head 0.022 bits; the head's share at the
+answer 0.07 to 0.08 at span 3; take at the head 0.51, 0.24, 0.13, 0.07 and keep between 0.48, 0.75, 0.88, 0.94 for circles 0 to 3
+(founded 0.5, 0.25, 0.125, 0.0625), so the role contrast in the chart is -0.06, -0.08, +0.12, +0.23 bits; the chart's scatter by
+epoch about 0.3 bits on circle 0.
+
+Derived: the head's covector on its own gate is (1 - p) ln 2 g_c z_head,c and on a unit between -(1 - p) ln 2 (1 - g_c) z_head,c; it
+is a product of the head's share and the readout's head part; the chart moves at most 64 * 0.8 * 2^-12 = 0.0125 bits a section.
+
+Guess (gate_saddle.py): the role contrast on circle 3 at the arm's section 600 is
+  3.4 bits if the +0.23 at 200 is all signal, and the head's share passes one half near section 660;
+  1.25 bits if half of it is scatter, open near 850;
+  0.5 bits if three quarters is scatter, not open by 1,000.
+Weight on "at least 1.2 bits at 600": 0.45. A coin, called one: the +0.23 stands on four numbers of which two lean the other way.
+Rule: under 1.2 bits at 600, the gate's weights and biases take their own rate three octaves over the line's.
