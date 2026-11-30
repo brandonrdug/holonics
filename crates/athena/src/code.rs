@@ -58,8 +58,11 @@ fn draw(kind: usize, z: &mut u64) -> (String, String) {
             (format!("sum({})", show(&v)), v.iter().sum::<u64>().to_string())
         }
         "count" => {
-            let w = word(3 + next(6), &mut next);
-            let c = w.as_bytes()[next(w.len() as u64) as usize] as char;
+            // [the lead, November 30] Letters from a palette of three, so a letter stands in a word none to all of its times, and the
+            // counted letter from the palette: drawn from the word itself, the count stood at one in eight of eight held records.
+            let palette: Vec<u8> = (0..3).map(|_| LETTERS[next(LETTERS.len() as u64) as usize]).collect();
+            let w: String = (0..3 + next(6)).map(|_| palette[next(3) as usize] as char).collect();
+            let c = palette[next(3) as usize] as char;
             (format!("\"{w}\".count(\"{c}\")"), w.chars().filter(|&x| x == c).count().to_string())
         }
         _ => {
@@ -117,6 +120,7 @@ mod tests {
             }
         }
         let mut z = 1u64;
+        let mut counts = std::collections::BTreeSet::new();
         for _ in 0..200 {
             let (e, a) = draw(1, &mut z);
             let w = e.trim_start_matches('"').split('"').next().unwrap().to_string();
@@ -124,10 +128,12 @@ mod tests {
             let (e, a) = draw(6, &mut z);
             let parts: Vec<&str> = e.split('"').collect();
             assert_eq!(a, parts[1].matches(parts[3]).count().to_string(), "{e}");
+            counts.insert(a);
             let (e, a) = draw(7, &mut z);
             let (list, item) = e.trim_end_matches(')').split_once("].index(").unwrap();
             let v: Vec<&str> = list.trim_start_matches('[').split(", ").collect();
             assert_eq!(a, v.iter().position(|x| *x == item).unwrap().to_string(), "{e}");
         }
+        assert!(["0", "1", "2", "3"].iter().all(|c| counts.contains(*c)), "a count stands at none, one and more: {counts:?}");
     }
 }
