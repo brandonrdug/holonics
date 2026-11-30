@@ -6,7 +6,9 @@ ROWS is read-reach's table of whole lines (`copy g k h = g k h`), HEARD_TSV the 
 adds gamma * K[a] to every class's score. gamma is set so that the path gives G bits, on the mean over the set's places,
 to the pairing with the symbol the place answers with. For each set and path it prints, at each G, the mean share the
 face then gives the reference symbol, its other case, another symbol of that other case, another symbol of its own case
-and the line's end, and the share of the row on the source item.
+and the line's end, and the share of the row on the source item. Where the ruler prints a tenth column, the place's gate on the
+heard rows, the set's line also holds the gate's mean (in units of one, the heard row added as itself), the bits the term as it
+stands gives the answered symbol, and the bits a gate of one would; `G` then counts bits added by hand on top of the state's own term.
 """
 import sys, math, collections
 
@@ -53,7 +55,8 @@ for line in open(heard_path):
             share = int(p) / 2.0**63
     z = [int(x) / 65536.0 for x in f[5].split(' ')]
     forms = {name: [float(int(x)) for x in f[6 + i].split(' ')] for i, name in enumerate(('rows', 'value', 'out'))}
-    acc[kind_set].append((k, CLS(ch), share, z, forms))
+    gate = (next((int(x) for x in f[9:] if ' ' not in x), 0) / 65536.0)   # the place's gate: the one figure after the paths' lists (the place's read, a list, stands beside it)
+    acc[kind_set].append((k, CLS(ch), share, z, forms, gate))
 
 def groups(ref):
     if ref in LOW:
@@ -72,12 +75,14 @@ def shares(z, ref):
 for kind_set in sorted(acc):
     items = acc[kind_set]
     n = len(items)
-    print(f"SET {kind_set} places={n} source_share={sum(i[2] for i in items) / n:.3f}")
+    own_rows = sum(i[4]['rows'][i[1]] for i in items) / n
+    gate_bits = sum(i[5] * i[4]['rows'][i[1]] for i in items) / n / 2.0**32   # what the term as it stands gives the answered symbol
+    print(f"SET {kind_set} places={n} source_share={sum(i[2] for i in items) / n:.3f} gate_mean={sum(i[5] for i in items) / n:.4f} gate_bits_on_answered={gate_bits:.2f} unit_gate_bits={own_rows / 2.0**32:.2f}")
     for name in ('rows', 'value', 'out'):
         own = sum(i[4][name][i[1]] for i in items) / n
         # the path's pairing with the other case and with the rest, as ratios to the reference's own
         ratio_twin, ratio_other, spread = [], [], []
-        for k, ref, share, z, forms in items:
+        for k, ref, share, z, forms, _gate in items:
             K = forms[name]
             twin, other_case, own_case = groups(ref)
             if twin is not None and K[ref] != 0:
@@ -92,7 +97,7 @@ for kind_set in sorted(acc):
         for G in GAINS:
             gamma = G / own if own != 0 else 0.0
             tot = [0.0] * 4
-            for k, ref, share, z, forms in items:
+            for k, ref, share, z, forms, _gate in items:
                 K = forms[name]
                 s = shares([x + gamma * y for x, y in zip(z, K)], ref)
                 tot = [a + b for a, b in zip(tot, s)]
