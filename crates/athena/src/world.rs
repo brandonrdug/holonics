@@ -201,6 +201,14 @@ pub fn cross_record(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
     }
 }
 
+/// [definition; the lead, November 30, the coordinator's ask of 12:36 UTC] **The wide products' world's record of kind `kind` at draw `key`**,
+/// never held: a product is the cross world's (a first operand of one to five digits by one digit, a four-digit operand held out,
+/// [`cross_hold`]), every other kind the world's own ([`record`]). Where the terrain is declared `wide`
+/// ([`holonics_engine::field::PassTerrain::wide`]), a section's arithmetic regions draw it in place of [`record`].
+pub fn wide_record(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
+    if KINDS[kind % KINDS.len()] == "product" { cross_record(kind, key) } else { record(kind, key) }
+}
+
 /// [measurement; the lead, November 30] **A held record of the cross world**: of kind `kind` at draw `key`, with `fix` its set or width,
 /// held for `why` ([`cross_hold`]); a ruler's row, never a section's.
 pub fn cross_record_held(kind: usize, fix: Option<usize>, why: &str, key: u64) -> (Vec<u8>, Vec<u8>) {
@@ -450,6 +458,13 @@ mod tests {
             }
         }
         assert_eq!(seen.iter().filter(|&&(k, _)| k == 2).count(), 4, "every width but the held one");
+        // the wide products' world: its products the cross world's, every other kind the world's own
+        for kind in 0..KINDS.len() {
+            for key in 0..200u64 {
+                let w = wide_record(kind, key);
+                assert_eq!(w, if KINDS[kind] == "product" { cross_record(kind, key) } else { record(kind, key) });
+            }
+        }
         assert_eq!(seen.iter().filter(|&&(k, _)| k >= 3).count(), 8, "every set but the held one under every move, but the held pair");
         for (kind, fix, why) in [(2, Some(4), "width"), (2, Some(2), "key"), (4, Some(1), "set"), (5, Some(2), "pair"), (3, Some(0), "key")] {
             let (e, a) = cross_record_held(kind, fix, why, 7);
