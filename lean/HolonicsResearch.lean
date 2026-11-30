@@ -1504,4 +1504,5 @@ import HolonicsResearch.HNN.DepositMove
 import HolonicsResearch.HNN.AskerWeight
 import HolonicsResearch.HNN.HeldCharge
 import HolonicsResearch.HNN.LatticeWindow
+import HolonicsResearch.HNN.StreamHeat
 import HolonicsResearch.HNN.LeverDose

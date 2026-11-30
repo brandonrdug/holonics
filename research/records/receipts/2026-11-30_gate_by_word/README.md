@@ -12,7 +12,8 @@ the machine.
 | `tables.txt` | their output on the lead's 1,600 premise records at eight states of the gate's arms (the control at 2^-12, the gate at 2^-9 with and without the asker's weight), circles 0 to 3 |
 | `charge_tells_place.py` | a ruler: whether a noun's epoch is its sentence's head or a later noun, read by least squares from the word alone, from one circle's charge and from every circle's, fitted on the even records and read on the odd, with a planted label as its proof |
 | `charge_tables.txt` | its output at four states |
-| `GUESS_held.txt` | the guess on the gate's read of the held charges, fixed before any state trained with it |
+| `GUESS_held.txt` | the guess on the gate's read of the held charges, fixed before any state trained with it, and its score |
+| `write_share.py` | a ruler: at each record's first answer place and over its whole answer, the mean share on the written symbol (what a draw at the face's own temperature writes) beside the mean code, under her face and the joined face (`python3 -I write_share.py TOOLS ROWS DIR...`) |
 
 `TOOLS` is the repository's `tools/` (the rulers import `sentence_score` and `unit_bank_premise`); `ROWS` is the premise rows
 (`write-sentence-panel`), and each `DIR` a `read-face` of them (`bank.tsv`, `join.tsv`).
@@ -20,4 +21,4 @@ the machine.
 Device line. The states were trained and read on the PC's RTX 4080 SUPER by the lead. This thread ran the rulers on the PC's
 host over those reads' text, one thread, seconds each, and ran nothing on the card.
 
-Not checked: circles 0 and 1 word by word; any state trained with `H`.
+Not checked: circles 0 and 1 word by word. The paired differences of `GUESS_held.txt`'s score were taken record by record from the two arms' `join.tsv` in a scratch read and are not printed by a ruler here.

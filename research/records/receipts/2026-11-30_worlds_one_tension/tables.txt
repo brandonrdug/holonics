@@ -74,3 +74,53 @@ ABe regions=213 records=426 budget=12700 world_code=1418546 passage_code=3215275
 # ABe 131,284,730 (167,498 over both worlds: 419 a section, six in ten arithmetic, 251)
 # the one-tension line from 1,400 to 1,800 sections of the sentence world: AB9c_400 49, AB9w_400 53, ABq_400 52 (the lead's p194),
 # ABe 56, 60, 53: mean 53.8 over six states
+
+# 5. read-world-covectors, first build, on six states (the lead's reads of 03:48 UTC, 32 sections each; this thread's read of the
+#    logs' whole-material lines). Columns: passage, sentences, closes, plant, stands | the arithmetic world's regions a section |
+#    its answers' code and its expressions' code in bits a place.
+AB9w_400  +0.057±0.012  -0.003±0.002  +0.053±0.011  +0.337±0.244  0.658 | 124.2 | 0.0051  1.1657
+ABd_400   -0.010±0.007  -0.012±0.002  -0.022±0.005  +0.937±0.288  0.768 | 265.3 | 0.0056  1.1602
+ABe_400   -0.026        +0.011        -0.016        +0.274±0.184  0.785 | 126   | 0.0061
+Cc_400    +0.001         0            +0.001        +0.813±0.426  0.866 | 341   | 0.0023  1.1620
+A_200     -0.102±0.020  +0.030±0.003  -0.071        +0.300±0.160  0.693 | 135   | 0.0050
+AB_200    -3.762        +1.583        -2.179        +1.375        0.278 | 135   | 0.0089   (unopened families weighed whole: no reading)
+
+# 6. The same logs' products, squared (tools/world_covectors.py, the second build's reader; 2026-11-30T04:28Z). COST arithmetic, bits a section:
+#    own = C(a, a) | by sentences | by passage | heat (ln 2 / 2 Σ tr(C_a P C_k P)) | heat by arithmetic, sentences, passage
+AB9w_400  +71.2±4     +0.236±0.18  -4.03±0.78  | +55.9±43 | +47.6±43  +3.2±2      +5.12±2.1
+ABd_400   +193±13     +2.24±0.33   +1.95±1.2   | +137±75  | +125±73   +3.21±1.3   +8.74±3
+ABe_400   +118±4.2    -1.24±0.36   +3.11±0.89  | +42.7±17 | +35±16    +1.31±0.6   +6.37±3.1
+Cc_400    +355±16      0           -0.354±0.74 | +89.3±58 | +83.7±58   0          +5.57±2.9
+A_200     +61.8±1     -1.88±0.16   +6.28±1.2   | +31.5±18 | +24.4±18  +0.232±0.094 +6.89±3.9
+# the scale's planted law, AB9w_400: every stream together, C(G, G) = 816.5 ± 43.4 bits a section (the passage's own 386.1, the
+# sentence world's 369.8, the arithmetic world's 71.2); the state's section lines: external -2,219 to -4,347 millionths of a bit
+# a site over 52,540 to 54,864 sites at sections 394 to 399 (120 to 235 bits), and -26,869,512,758 on 2^-20 bits over 199
+# sections at its save (128.8 bits a section).
+
+# 7. The same logs by distance between groups (2026-11-30T04:41Z). A section's group is its count modulo 8, so two groups at
+#    distance d hold section pairs at lags d, 8 − d, 8 + d, ...: a covector that carries over a few sections reads larger at d = 1.
+#    Products of unlike groups in bits a section, d = 1, 2, 3, 4 | a section's own power.
+AB9w_400 all         842.7±15.8  804.9±21.6  806.7±26.3  806.7±27.1 | 8064.7
+AB9w_400 arithmetic   70.0±1.2    71.0±1.5    71.5±1.6    73.7±5.0  |  432.8
+AB9w_400 sentences   376.7±14.7  364.0±13.1  375.1±20.2  357.1±26.1 | 2217.6
+AB9w_400 passage     407.8±3.6   379.9±9.7   369.1±10.5  389.1±6.4  | 5459.1
+ABd_400  arithmetic  193.6±5.0   192.1±4.6   195.7±7.1   191.5±10.2 | 1007.5
+ABd_400  sentences   107.2±11.4  146.4±11.0  151.1±16.6  155.8±19.8 | 1443.7
+ABd_400  passage     361.1±10.8  310.5±7.7   297.9±6.5   292.6±13.4 | 3469.3
+ABe_400  arithmetic  117.7±2.3   118.4±1.9   117.7±1.7   115.2±2.5  |  598.7
+ABe_400  sentences   342.6±39.8  338.5±27.5  347.8±30.2  350.8±44.3 | 2353.3
+ABe_400  passage     564.1±14.3  497.2±12.4  472.7±4.2   453.2±2.8  | 4955.2
+Cc_400   arithmetic  352.8±5.3   357.4±8.5   353.8±6.3   355.9±11.7 | 1639.1
+Cc_400   passage     471.9±10.5  438.1±8.9   418.5±7.2   424.0±4.5  | 4051.8
+A_200    arithmetic   61.4±0.8    61.9±0.5    62.4±0.7    61.3±0.6  |  356.8
+A_200    sentences   217.1±3.0   219.6±3.9   218.4±3.8   219.9±7.1  | 1093.9
+A_200    passage     490.1±33.1  448.5±39.5  386.2±18.7  383.3±18.3 | 4384.0
+# The generated worlds' products do not move with the distance: their sections are drawn anew and their covector beyond its
+# standing part is white. The passage's fall by 5 to 22% from d = 1 to d = 4: its content carries over a few sections.
+# The three streams' own products sum to the whole's within 11 bits of 816 at AB9w_400: the streams' standing covectors do not
+# lean on each other in the step's metric.
+# Every stream's scatter read as a curvature (ln 2 / 2 tr(C P C P) over all streams) gives 10,826 ± 4,924 bits a section at
+# AB9w_400, thirteen times the push: the passage's scatter is its content's variance and is no curvature. The scatter's read of
+# a spread is kept to the generated worlds.
+# AB9w_400, the push and the held step (GUESS_heat.txt, the reading of 04:41Z): descent 816.5, the lines' external 128.8, the
+# first moment's share a = 1/8: spread 644.7, drift 171.8, heat 43.0 bits a section.
