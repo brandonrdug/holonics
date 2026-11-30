@@ -1,0 +1,13 @@
+Two rulers on the faces of what_DKz400.txt with her enc rows from the same state (copy_what_plant.py). (1) is an account read and dropped. (2) plants a term on her face by hand; the source's place is taken as heard whole, which no read here shows.
+(1) the shadow, 88 places: pairing with the capital less pairing with the letter, in the letter's power: mean 0.100 (min -0.017, max 0.238); correlation with her log2 p(capital)/p(letter): 0.01
+    by letter (25 letters, mean faces): correlation -0.18
+(2) the planted term, the source's place heard whole; mean probability at an item's place
+    gain in bits | held lowercase: itself  its capital  another capital  another lowercase | by item 1, 2, 3, 4, 5+ (itself) | shown capitals: itself
+       0         | 0.397  0.288  0.256  0.057 | 0.581 0.629 0.320 0.168 0.143 | 0.995
+       2         | 0.457  0.270  0.220  0.051 | 0.647 0.686 0.402 0.204 0.191 | 0.998
+       4         | 0.519  0.246  0.188  0.046 | 0.705 0.737 0.496 0.246 0.250 | 0.999
+       6         | 0.582  0.217  0.159  0.041 | 0.756 0.779 0.596 0.303 0.313 | 0.999
+       8         | 0.645  0.185  0.134  0.036 | 0.802 0.812 0.690 0.379 0.381 | 1.000
+      12         | 0.758  0.122  0.094  0.026 | 0.884 0.861 0.833 0.558 0.525 | 1.000
+      16         | 0.841  0.076  0.067  0.016 | 0.950 0.888 0.908 0.710 0.655 | 1.000
+      24         | 0.927  0.030  0.033  0.010 | 0.998 0.912 0.946 0.893 0.856 | 1.000

@@ -1,0 +1,25 @@
+The control's state of 400 sections (DKz400: free rows, the unit bank's readout at zero and held; the lead's DK0/STATE.400, sha256 0860ddc3745d12ba…), the host ruler read-reach on the law (her own face; the earlier items at the reference), four processes of about 265 s. Rows: copy_what.py (8,250 rows: 20 held copies and 8 shown, every lowercase letter, capital, digit, opening bracket and the line's end asked at each item's place).
+== copy on lowercase: mean probability at an item's place, by item (n items: 0: 20, 1: 20, 2: 20, 3: 14, 5+: 14)
+                                               item 1    2      3      4      5+    | all
+itself                                         0.580  0.629  0.320  0.168  0.142 | 0.397
+its twin in the other case                     0.264  0.144  0.388  0.351  0.324 | 0.288
+another lowercase letter                       0.060  0.105  0.044  0.047  0.009 | 0.056
+another capital                                0.095  0.121  0.242  0.433  0.523 | 0.256
+a digit                                        0.000  0.000  0.002  0.000  0.000 | 0.001
+a bracket                                      0.000  0.001  0.003  0.000  0.001 | 0.001
+the line's end                                 0.000  0.000  0.000  0.000  0.000 | 0.000
+not asked                                      0.000  0.000  0.002  0.000  0.001 | 0.001
+another item of the source, as written           -       -       -       -       -    | 0.023
+another item of the source, in the other case    -       -       -       -       -    | 0.042
+== copy on capitals: mean probability at an item's place, by item (n items: 0: 8, 1: 8, 2: 8, 3: 7, 5+: 6)
+                                               item 1    2      3      4      5+    | all
+itself                                         0.997  1.000  1.000  0.981  0.997 | 0.995
+its twin in the other case                     0.000  0.000  0.000  0.000  0.000 | 0.000
+another lowercase letter                       0.000  0.000  0.000  0.000  0.000 | 0.000
+another capital                                0.003  0.000  0.000  0.019  0.003 | 0.005
+a digit                                        0.000  0.000  0.000  0.000  0.000 | 0.000
+a bracket                                      0.000  0.000  0.000  0.000  0.000 | 0.000
+the line's end                                 0.000  0.000  0.000  0.000  0.000 | 0.000
+not asked                                      0.000  0.000  0.000  0.000  0.000 | 0.000
+another item of the source, as written           -       -       -       -       -    | 0.000
+another item of the source, in the other case    -       -       -       -       -    | 0.000

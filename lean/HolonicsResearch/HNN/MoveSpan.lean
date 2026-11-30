@@ -57,6 +57,12 @@ its records are made of, and on nothing else.
     carries every ring and the move that carries the others and writes that ring at `c` agree on every shown symbol, and they
     differ on every symbol that holds another residue there. (Her reversal, shown on ten digits of which nine hold one row of
     ring 7, writes in a capital's place the digit on the capital's rows of the other two rings: the same record's §12.)
+12. **Off the operands it was shown, a transport is its founding** (`deposit_off_span_is_founding`, `founded_at_zero_brings_nothing`,
+    `founded_at_identity_brings_itself`; 10:29 UTC): a deposit is a sum of covectors paired with the operands shown,
+    `x ↦ Σ_k φ_k(x) • c_k`, so a row every shown operand pairs to zero with arrives as the founding sends it: as nothing where the
+    transport was founded at zero, as itself where it was founded at the identity. No deposit from the shown symbols changes
+    which. (With the unit bank out, her copy writes a held letter's capital in 38 of 108 items and the letter in 20; the term
+    that carries a heard site's own row to the lift is the identity on every row: the same record's §13.)
 
 The count beside item 4, not proved here: rings of periods `p₁ … p_k`, one row a residue, hold `∏ pᵢ` symbols on `Σ pᵢ` rows whose
 words span `Σ pᵢ − (k − 1)` dimensions (each word takes one row of every ring, so the rings' sums agree).
@@ -85,6 +91,24 @@ theorem carries_span {f : M →ₗ[R] M} {s : Set M} (h : ∀ x ∈ s, f x = x) 
 theorem write_splits {f : M →ₗ[R] M} {s : Set M} (h : ∀ x ∈ s, f x = x) {p : M} (hp : p ∈ Submodule.span R s) (q : M) :
     f (p + q) = p + f q := by
   rw [map_add, carries_span h hp]
+
+/-- A deposit is a sum of covectors paired with the operands shown, `x ↦ Σ_k φ_k(x) • c_k`. A row that every shown operand pairs to
+zero with arrives as the founding sends it: off the operands it was shown, a transport is its founding. -/
+theorem deposit_off_span_is_founding {ι : Type*} (s : Finset ι) (T₀ : M →ₗ[R] N) (φ : ι → M →ₗ[R] R) (c : ι → N) {x : M}
+    (hx : ∀ k ∈ s, φ k x = 0) : (T₀ + ∑ k ∈ s, (φ k).smulRight (c k)) x = T₀ x := by
+  have h0 : ∑ k ∈ s, ((φ k).smulRight (c k)) x = 0 :=
+    Finset.sum_eq_zero fun k hk => by rw [LinearMap.smulRight_apply, hx k hk, zero_smul]
+  rw [LinearMap.add_apply, LinearMap.sum_apply, h0, add_zero]
+
+/-- Founded at zero, a transport brings nothing of a row its shown operands pair to zero with. -/
+theorem founded_at_zero_brings_nothing {ι : Type*} (s : Finset ι) (φ : ι → M →ₗ[R] R) (c : ι → N) {x : M}
+    (hx : ∀ k ∈ s, φ k x = 0) : ((0 : M →ₗ[R] N) + ∑ k ∈ s, (φ k).smulRight (c k)) x = 0 := by
+  rw [deposit_off_span_is_founding s 0 φ c hx, LinearMap.zero_apply]
+
+/-- Founded at the identity, a transport brings such a row as itself, whatever was deposited. -/
+theorem founded_at_identity_brings_itself {ι : Type*} (s : Finset ι) (φ : ι → M →ₗ[R] R) (c : ι → M) {x : M}
+    (hx : ∀ k ∈ s, φ k x = 0) : ((LinearMap.id : M →ₗ[R] M) + ∑ k ∈ s, (φ k).smulRight (c k)) x = x := by
+  rw [deposit_off_span_is_founding s LinearMap.id φ c hx, LinearMap.id_apply]
 
 /-- A symbol held as a word, a sum of shared rows, is carried whole by a move that carries the shared rows whole. -/
 theorem carries_word {ι : Type*} {f : M →ₗ[R] M} {rows : Set M} (h : ∀ x ∈ rows, f x = x) (t : Finset ι) (w : ι → M)

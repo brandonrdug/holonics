@@ -1,7 +1,7 @@
 # A ruler's state from a saved one, no deposit: one class-indexed store's rows rotated by one step within a set of symbols
 # (class c takes the row of the next symbol of its set).   plant_store.py STORE SETS IN OUT
 #   STORE: enc | before | after | moment_before | moment_after | pace | bias | tables (enc, before, after) | moments (both) | all
-#   SETS:  capitals | digits | both
+#   SETS:  capitals | digits | both | free17 (the lowercase letters outside the moves' own words copy, reverse and close)
 import sys, hashlib
 store, sets, src, dst = sys.argv[1:5]
 A, D, TM2 = 257, 224, 32
@@ -16,6 +16,7 @@ blocks['all'] = blocks['tables'] + blocks['moments'] + blocks['pace'] + blocks['
 cls = lambda ch: ord(ch) - 28
 groups = {'capitals': [[cls(c) for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ']], 'digits': [[cls(c) for c in '0123456789']]}
 groups['both'] = groups['capitals'] + groups['digits']
+groups['free17'] = [[cls(c) for c in 'abdfghijkmnqtuwxz']]
 lines = open(src, 'rb').read().split(b'\n')
 tokens = lines[2].split(b' ')
 moved = 0

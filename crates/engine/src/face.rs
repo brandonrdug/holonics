@@ -27,12 +27,38 @@ impl Constitution {
     /// [§16.44] The face a site's state `x_t` reads through the readout (the chart, the lift `R r̂ + b_R`, the encoding), at
     /// temperature one: what a blank's clock reads its expected duration from.
     pub(crate) fn face_of(&self, x: &[i64], reaches: &Reaches) -> Result<BlankRead> {
+        self.face_of_heard(x, reaches, None)
+    }
+
+    /// [definition; the run-time thread and the lead, November 30] **The heard rows' gate at a place** ([`crate::field::heard`]): `g =
+    /// release(Σ_i a_i r̂_i, 24) + b` on `2^(−16)`, `r̂` the lift's own read of the place's state, `a` on the material's grain and `b` on
+    /// the faces'; zero on a field that holds no heard rows.
+    pub(crate) fn heard_gate(&self, read: &[i32]) -> Result<i64> {
+        let Some(h) = &self.heard else { return Ok(0) };
+        let dw = self.declaration.width;
+        let sum: i128 = h.gate[..dw].iter().zip(read).map(|(&a, &r)| i128::from(a) * i128::from(r)).sum();
+        fit64(release(sum, MATERIAL_BITS) + i128::from(h.gate[dw]))
+    }
+
+    /// [definition; the run-time thread and the lead, November 30] [`Constitution::face_of`] at a strand's open place whose row at the
+    /// heard tick and head carried `heard` ([`Constitution::heard_rows`]; `None` at every other face): the lift takes the heard rows under
+    /// the place's gate, `y_i += release(g v_i, 16)` ([`Constitution::heard_gate`]), before the encoding reads it. Why the lift: the tied
+    /// face pairs the lift with every symbol's own row, so a heard symbol's row arrives as itself whatever the moves were shown on (off
+    /// the operands it was shown a transport is its founding, `lean/HolonicsResearch/HNN/MoveSpan.lean`). At a gate of zero every bit is
+    /// [`Constitution::face_of`]'s.
+    pub(crate) fn face_of_heard(&self, x: &[i64], reaches: &Reaches, heard: Option<&[i64]>) -> Result<BlankRead> {
         let (d, l) = (&self.declaration, &self.layout);
         let dw = d.width;
         let (mut r, mut s) = (Vec::with_capacity(dw), Vec::with_capacity(d.lanes));
         lane_chart(x, d.lanes, &mut r, &mut s)?;
         let mut y = vec![0i64; dw];
         affine(&self.theta[l.read..l.read + dw * dw], reaches.read, dw, &r, Some(&self.theta[l.lift_bias..l.lift_bias + dw]), MATERIAL_BITS, MATERIAL_BITS, &mut y)?;
+        if let Some(v) = heard.filter(|_| self.heard.is_some()) {
+            let gate = i128::from(self.heard_gate(&r)?);
+            for (slot, &vi) in y.iter_mut().zip(v) {
+                *slot = fit64(i128::from(*slot) + release(gate * i128::from(vi), FACE_BITS))?;
+            }
+        }
         let mut z = vec![0i64; d.alphabet];
         self.tied(&y, &mut z)?;
         Ok(BlankRead { read: r, scale: s, lift: y, face: self.tempered(&z, 1) })
@@ -42,7 +68,12 @@ impl Constitution {
     /// the state's lanes' powers ([`Constitution::loud_beta`]); the same face on a field whose face does not read its sites' loudness. The readings of a
     /// place's code at its opening read it (a blank's clock keeps `face_of`).
     pub(crate) fn readout_face(&self, x: &[i64], reaches: &Reaches) -> Result<TowerFace> {
-        let read = self.face_of(x, reaches)?;
+        self.readout_face_heard(x, reaches, None)
+    }
+
+    /// [`Constitution::readout_face`] at a strand's open place with its heard rows in the lift ([`Constitution::face_of_heard`]).
+    pub(crate) fn readout_face_heard(&self, x: &[i64], reaches: &Reaches, heard: Option<&[i64]>) -> Result<TowerFace> {
+        let read = self.face_of_heard(x, reaches, heard)?;
         if !self.declaration.loud {
             return Ok(read.face);
         }
