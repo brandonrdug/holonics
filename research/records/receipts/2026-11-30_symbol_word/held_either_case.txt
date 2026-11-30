@@ -25,3 +25,15 @@ XW400 b3 | copy-lowercase 5/36 either-case 11/36 | reverse-lowercase 3/35 either
 XA400 b0 | copy-lowercase 4/36 either-case 7/36 | reverse-lowercase 0/35 either-case 2/35 | close-lowercase 0/32 either-case 0/32 | reverse-capitals 2/35 either-case 2/35
 XA400 b1 | copy-lowercase 9/36 either-case 10/36 | reverse-lowercase 1/35 either-case 1/35 | close-lowercase 1/32 either-case 1/32 | reverse-capitals 2/35 either-case 2/35
 XA400 b3 | copy-lowercase 1/36 either-case 3/36 | reverse-lowercase 2/35 either-case 2/35 | close-lowercase 0/32 either-case 0/32 | reverse-capitals 4/35 either-case 4/35
+DC200 b0 | copy-lowercase 2/36 either-case 3/36 | reverse-lowercase 0/35 either-case 2/35 | close-lowercase 0/32 either-case 0/32 | reverse-capitals 2/35 either-case 2/35
+DC200 b1 | copy-lowercase 1/36 either-case 3/36 | reverse-lowercase 0/35 either-case 0/35 | close-lowercase 0/32 either-case 0/32 | reverse-capitals 2/35 either-case 2/35
+DC200 b3 | copy-lowercase 0/36 either-case 3/36 | reverse-lowercase 0/35 either-case 0/35 | close-lowercase 0/32 either-case 0/32 | reverse-capitals 4/35 either-case 4/35
+DC400 b0 | copy-lowercase 2/36 either-case 3/36 | reverse-lowercase 1/35 either-case 1/35 | close-lowercase 0/32 either-case 0/32 | reverse-capitals 3/35 either-case 3/35
+DC400 b1 | copy-lowercase 2/36 either-case 3/36 | reverse-lowercase 0/35 either-case 0/35 | close-lowercase 0/32 either-case 0/32 | reverse-capitals 4/35 either-case 4/35
+DC400 b3 | copy-lowercase 0/36 either-case 3/36 | reverse-lowercase 0/35 either-case 0/35 | close-lowercase 0/32 either-case 0/32 | reverse-capitals 1/35 either-case 1/35
+DM200 b0 | copy-lowercase 0/36 either-case 1/36 | reverse-lowercase 0/35 either-case 1/35 | close-lowercase 0/32 either-case 0/32 | reverse-capitals 4/35 either-case 4/35
+DM200 b1 | copy-lowercase 0/36 either-case 0/36 | reverse-lowercase 0/35 either-case 0/35 | close-lowercase 0/32 either-case 0/32 | reverse-capitals 2/35 either-case 2/35
+DM200 b3 | copy-lowercase 1/36 either-case 2/36 | reverse-lowercase 0/35 either-case 0/35 | close-lowercase 0/32 either-case 0/32 | reverse-capitals 2/35 either-case 2/35
+DM400 b0 | copy-lowercase 0/36 either-case 1/36 | reverse-lowercase 0/35 either-case 0/35 | close-lowercase 0/32 either-case 0/32 | reverse-capitals 3/35 either-case 3/35
+DM400 b1 | copy-lowercase 0/36 either-case 0/36 | reverse-lowercase 0/35 either-case 0/35 | close-lowercase 0/32 either-case 0/32 | reverse-capitals 1/35 either-case 1/35
+DM400 b3 | copy-lowercase 0/36 either-case 2/36 | reverse-lowercase 0/35 either-case 0/35 | close-lowercase 0/32 either-case 0/32 | reverse-capitals 2/35 either-case 2/35

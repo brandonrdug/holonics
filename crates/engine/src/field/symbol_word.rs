@@ -220,6 +220,78 @@ pub fn locate_key(tables: &[(usize, usize)], alphabet: usize, periods: &[usize],
     (best_key, best, opening)
 }
 
+/// [definition; the lead, November 30, the likeness key's read on the cross state (every digit on one address)] **A key that is a code,
+/// located from the rows**: the first `distinct` classes (the codec's met classes, laid first) each hold an address `(r_1, …, r_J)` no other
+/// of them holds, the rest take the address their rows stand nearest. From `u mod m_j` (a code for `u < Π m_j`), the terms are fitted
+/// ([`project`] on a copy), every class is costed at every address (`‖fit_a‖² − 2 ⟨E(u), fit_a⟩` over every table and column), the
+/// distinct classes take addresses cheapest pair first with no address taken twice, and the sweeps go on while the residual square falls;
+/// the key of the least residual is returned with that residual and the opening's. Refused (`None`) where the rings hold fewer addresses
+/// than `distinct`. A founding's opening key (`agent-inferred`, the gene's clause and the atlas row's code length); its location by
+/// deposition is owed.
+pub fn locate_code(tables: &[(usize, usize)], alphabet: usize, periods: &[usize], theta: &[i32], distinct: usize) -> Option<(Vec<usize>, i128, i128)> {
+    let addresses: usize = periods.iter().product();
+    let (j_count, symbols) = (periods.len(), alphabet + 1);
+    if distinct > addresses || distinct > symbols {
+        return None;
+    }
+    let widths: Vec<usize> = tables.iter().map(|t| t.1).collect();
+    let address = |a: usize| -> Vec<usize> { periods.iter().map(|&m| a % m).collect() };
+    let mut key: Vec<usize> = (0..symbols).flat_map(|u| periods.iter().map(move |&m| u % m)).collect();
+    let fitted = |key: &[usize]| -> (i128, Vec<i32>) {
+        let mut copy = theta.to_vec();
+        let (rows, _) = project(tables, alphabet, periods, Some(key), &mut copy);
+        let residual: i128 = tables.iter().map(|&(start, width)| (start..start + symbols * width).map(|i| (i128::from(theta[i]) - i128::from(copy[i])).pow(2)).sum::<i128>()).sum();
+        (residual, rows)
+    };
+    let (opening, _) = fitted(&key);
+    let (mut best, mut best_key) = (opening, key.clone());
+    loop {
+        let (now, rows) = fitted(&key);
+        if now < best {
+            (best, best_key) = (now, key.clone());
+        } else if key != best_key {
+            break;
+        }
+        // each address's fitted row over every table and column, and its square
+        let mut fits: Vec<Vec<i128>> = Vec::with_capacity(addresses);
+        for a in 0..addresses {
+            let r = address(a);
+            let mut f = Vec::new();
+            for (t, &(_, width)) in tables.iter().enumerate() {
+                for c in 0..width {
+                    f.push((0..j_count).map(|j| i128::from(rows[at(periods, &widths, t, j, r[j], c)])).sum::<i128>());
+                }
+            }
+            fits.push(f);
+        }
+        let square: Vec<i128> = fits.iter().map(|f| f.iter().map(|v| v * v).sum()).collect();
+        let row_of = |u: usize| -> Vec<i128> { tables.iter().flat_map(|&(start, width)| (0..width).map(move |c| i128::from(theta[start + u * width + c]))).collect() };
+        let cost: Vec<Vec<i128>> = (0..symbols).map(|u| {
+            let e = row_of(u);
+            (0..addresses).map(|a| square[a] - 2 * e.iter().zip(&fits[a]).map(|(x, y)| x * y).sum::<i128>()).collect()
+        }).collect();
+        let mut next = key.clone();
+        let mut pairs: Vec<(i128, usize, usize)> = (0..distinct).flat_map(|u| cost[u].iter().enumerate().map(move |(a, &c)| (c, u, a))).collect();
+        pairs.sort_unstable();
+        let (mut held, mut placed) = (vec![false; addresses], vec![false; distinct]);
+        for (_, u, a) in pairs {
+            if !placed[u] && !held[a] {
+                (placed[u], held[a]) = (true, true);
+                next[u * j_count..(u + 1) * j_count].copy_from_slice(&address(a));
+            }
+        }
+        for u in distinct..symbols {
+            let a = (0..addresses).min_by_key(|&a| cost[u][a]).unwrap_or(0);
+            next[u * j_count..(u + 1) * j_count].copy_from_slice(&address(a));
+        }
+        if next == key {
+            break;
+        }
+        key = next;
+    }
+    Some((best_key, best, opening))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -263,6 +335,11 @@ mod tests {
         }
         let (found, residual, opening) = locate_key(&layout, a, &periods, &theta);
         assert!(key_lawful(&periods, a, &found) && residual <= opening, "{residual} against {opening}");
+        // as a code: the first six symbols on six distinct addresses of six, and more than the rings hold refused
+        let (coded, residual, opening) = locate_code(&layout, a, &periods, &theta, 6).unwrap();
+        let held: std::collections::BTreeSet<&[usize]> = coded.chunks(2).take(6).collect();
+        assert!(key_lawful(&periods, a, &coded) && held.len() == 6 && residual <= opening);
+        assert!(locate_code(&layout, a, &periods, &theta, 7).is_none());
         assert_eq!(unfolded[layout[1].0 + 5 * w + 1], s[base + at(&periods, &[w, w, w], 1, 0, 1, 1)] + s[base + at(&periods, &[w, w, w], 1, 1, 2, 1)]);
     }
 }
