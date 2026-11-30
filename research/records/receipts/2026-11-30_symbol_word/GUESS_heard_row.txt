@@ -1,0 +1,94 @@
+GUESS_HR1, fixed 2026-11-30 10:27 UTC (read from the clock), before any build of the term below and before any run with it.
+
+Read first (heard/; each at the control's state DKz400 of 400 sections: free rows, the unit bank's readout at zero and held.
+Host rulers, her own face with the earlier items at the reference):
+ 1. what_DKz400.txt (88 held items). In a held letter's place under a copy: the letter 0.397, its capital 0.288, another
+    capital 0.256, another lowercase letter 0.056, the line's end 0.000. By item 1, 2, 3, 4, 5+: the letter 0.58, 0.63, 0.32,
+    0.17, 0.14; its capital 0.26, 0.14, 0.39, 0.35, 0.32; another capital 0.10, 0.12, 0.24, 0.43, 0.52. Another item of the
+    source in either case 0.065. A shown capital 0.995.
+ 2. rot17_DKz400.txt (56 items of the 17 letters outside the moves' own words). The capital follows the letter's rows: with
+    enc rotated the capital falls 0.476 to 0.093 and the next letter's capital rises 0.019 to 0.208; with the moment row
+    rotated the capital stands at 0.273 and the next letter's capital at 0.110. The letter itself falls under either rotation
+    (0.261 to 0.132 and 0.081) and goes to no neighbour (0.07 or under).
+ 3. rows_DKz400.txt. enc cosines: a letter with its capital 0.568, with another capital 0.320, two capitals 0.590. Moment rows:
+    0.704 and 0.131. A held letter's enc row lies 0.461 inside the span of the 39 shown symbols' rows, and its shadow there
+    pairs with its capital's row at 0.570 of the letter's power and with its own at 0.461.
+ 4. goon_three_states.txt. The space after a held item 0.85 to 0.98 (after a shown capital 0.99 or more); the line's end
+    after the last held item 0.304 (after a shown capital's 0.965).
+ 5. plant_DKz400.txt, a term planted on her face by hand with the source's place taken as heard whole:
+    z(a) += g <enc(a), enc(source)> / (an enc row's mean power), g in bits on the heard symbol's own row.
+    g = 0, 8, 12, 16, 24: the letter 0.397, 0.645, 0.758, 0.841, 0.927; its capital 0.288, 0.185, 0.122, 0.076, 0.030;
+    a shown capital 0.995 to 1.000.
+    The face reads enc at 2^-16 (face.rs tied: release(sum enc y, 16) on 2^-16 bits), where an enc row's power is 24.1: a
+    heard row added to the lift as itself is 24 bits on its own row and 13.7 on its capital's.
+ Two accounts read and dropped: the other capitals do not follow the held letters' common row through the shown pairing
+ (correlation -0.3); and place by place her log p(capital)/p(letter) does not follow the enc shadow's pairing difference
+ (correlation 0.01), so the shadow's size on one row is no predictor of a letter's case.
+
+Derivation.
+ A deposit is a sum of covectors paired with the operands shown, so it changes a transport only on those operands' span
+ (MoveSpan fixed_on_span, write_splits); off it a transport is its founding (deposit_off_span_is_founding, with this guess's
+ record). A copy's content path (the heard site's rows, the value, the return, the readout, the face tied on enc) was deposited
+ on the 39 shown symbols' rows. A held letter's row arrives by that path as what the shown fit makes of it, and that is its
+ capital: read 2, the capital moves with the row. The letter itself stands where the path the line's prose left still names
+ it, and it falls as the shown fit is deposited on her own tables: 0.695 an item at DF400, where the bank took part of the
+ fit, 0.356 here on the same rows; 25 items at 200 sections and 20 at 400 while either case rose 50 to 58.
+ So on free rows no deposit from the shown symbols makes a held row arrive as itself. The identity has to stand in the path's
+ founding. The word put it there by sharing rows and paid the shown moves (325 and 333 of 372 against 360; the reversal of
+ digits 52 and 77 of 108 against 108).
+ The path that is the identity on every row, with nothing to learn a symbol by: the heard site's own enc row joins the
+ answering place's lift by the lock's share and is read by the tied face that reads every write. What is left to locate is
+ where (the lock, the field's own) and whether (a share a head, deposited).
+
+Build, one change on the control's founding:
+ At an open place t, for each head h of the last tick's contact, with the lock's shares w_h(t,j) over the definite sites j:
+   e_h(t)  = sum_j w_h(t,j) enc(u_j)                  the heard symbols' rows; an open site adds nothing
+   g_h(t)  = <a_h, r(x_t)> + b_h                       a share; a_h a row of D on the material's grain and b_h, founded at zero
+   lift_t  = R r(x_t) + b_R + sum_h g_h(t) e_h(t)      then the tied face as it stands
+ The return: to a_h, b_h and x_t through <dy_t, e_h(t)>; to the lock's shares g_h(t) <dy_t, enc(u_j)>, beside the value's;
+ to enc(u_j), g_h(t) w_h(t,j) dy_t.
+ A cheap form: c_h(t,b) the share h gives the sites that hold symbol b, pi_t(b) = sum_h g_h(t) c_h(t,b),
+ lift_t += sum_b pi_t(b) enc(b) over the symbols heard: heads x sites additions and (symbols heard) x D products a place,
+ under one tied face.
+ Why the share reads the place and is not one number a head: a close hears the same site and writes its pair, so a head's
+ share has to fall under a close's word; and the deposit steps every entry about 2^-rate a section whatever its covector
+ (deposit_over), so one number a head moves the heard row's logit 24 x 2^-rate bits a section (0.006 at a rate of 12 bits)
+ where the readout's D x D entries, pulling together, move a logit up to 3 bits at that rate. A row of D entries moves it up
+ to 1. These three are counted from the grains and the deposit's step, not read on a run.
+ Founded at zero, every bit of the state is the control's until the first deposit.
+ The tree's own copier, and what differs: the copy stage of September 27 to 30 (atlas context.span-located,
+ receiver.population-admitted-receivers), retired as catered machinery, took its address from an authored longest match into
+ the request. Here the address is the contact's lock, located by the field's own keys and probes, the share is deposited,
+ and the term has no table and no row of its own (as tower.field-mark's second read stands in the text's own rows). Outside
+ names: a pointer network's copy, CopyNet, the pointer-generator's switch. With the term the cross world's held set reads the
+ lock and the share on symbols a move was never shown, and no longer a pairing learned a symbol.
+
+Premise at the consumer, for the lead to read before the build (the host, minutes): at DKz400, at a held letter's answer place,
+each head's share on its source's site, tick by tick. The build stands on a last-tick head holding half or more there. Read 1
+says the path that writes holds the source (the letter or its capital 0.84 at the first item; another item 0.065), not which
+tick. Weight that a last-tick head holds half or more: 0.6. If none does, the same term at the tick that does.
+
+Arm HR: DK0's founding with the term, the dwell on the cross world alone, 400 sections, the bank's readout at zero and held,
+the three panels. Its control is DKz400: copy on held lowercase 20 / 38 / 29 / 21 of 108 (letter, capital, other, unwritten),
+shown copies 360 of 372, the reversal on digits 108 of 108, on held capitals 13 of 105.
+(a) shown copies 355 or more of 372 and the reversal on digits 104 or more of 108.                              weight 0.75
+(b) copy on held lowercase, the letter itself: 50 or more of 108.                                                weight 0.55
+    65 or more.                                                                                                  weight 0.35
+(c) the letter's capital in its place: 15 or fewer of 108.                                                       weight 0.6
+(d) unwritten: 10 to 25 of 108 (the term does not act at the place after an item, where her face goes on at 0.87). weight 0.6
+(e) the share that reaches the face at a shown copy's answers, sum_h g_h(t) w_h(t, source): 0.3 or more by section 100
+    (8 bits or more on the heard row), printed by the arm at 100, 200 and 400 sections.                           weight 0.55
+(f) the reversal on held capitals: 30 or more of 105. Its lock on a capital is not read; where it holds the
+    source the term writes it.                                                                                   a coin, 0.4
+(g) a section's time 5% or less over the control's.                                                              weight 0.6
+Where (b) stands: read 5 at 8 bits gives the letter 0.65 an item and at 12 bits 0.76; her face goes on after a held item at
+0.87, so about 0.8 of the items are written: 0.65 x 0.8 x 108 = 56, and 0.76 x 0.8 x 108 = 66.
+Rule. (a) and (b) held: the term goes to the line as its own arm on the line's mix, the passage in it. (b) missed with (e)
+held: the lock does not hold the source on a held letter at the answering tick, and the either-case count says how far.
+(b) missed with (e) missed: the free path took the shown fit before the share opened; the miss's term is the share's pace,
+and the arm is read once more with that part's octave faster before anything is said of the law. (a) missed: the share opens
+where the heard symbol is not the answer, and the heads are named from (e)'s print.
+
+Not derived: why another capital rises along the line (0.10 to 0.52) while the letter's own capital holds; why the line's end
+after the last held item stands at 0.30; what the term does on the passage, where a heard symbol is the next one only at a
+repeat.

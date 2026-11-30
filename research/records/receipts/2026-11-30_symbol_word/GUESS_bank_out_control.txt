@@ -52,3 +52,22 @@ is the count of symbols it was shown on (13 for a word of 13 or 26 dimensions).
 Not derived: how many symbols must hold a row before a move carries it whole (T's row, nine digits: 0.73; one digit: 0.05 to
 0.13); what the bank is worth on the sentence world with a word in the line (its worth on free rows was 0.13 to 0.16 bits at a
 verb's first place, receipts 2026-11-30_gate_by_word).
+
+Scored 2026-11-30 10:27 UTC (read from the clock) on the lead's arms DK0 and DM0 (bank_out_controls.txt; p225, 09:40 to 09:57 UTC):
+ (a) 20 of 108. MISSED (36 to 52).   (b) 38 of 108. MISSED (20 or fewer).   (c) 360 of 372. HELD.   (d) 13 of 105. HELD.
+ (e) 4 of 105. HELD.   (f) 18 of 108. MISSED (a coin at 55).
+By the rule, (a) under 36: the located word carries 27 copies that free rows do not (47 against 20), and it writes the letter's
+capital in 1 place where free rows write it in 38.
+The terms of the misses.
+ (a), (b): the control was guessed from DF400 read with the bank's readout zeroed at the read. A state trained with the bank
+ beside it left part of the shown fit in the bank, and her own tables there hold a held letter at 0.695 an item. Trained with
+ the bank out, her tables take the whole shown fit and the same rows read 0.356 (heard/goon_three_states.txt): the fit
+ deposited on the shown symbols' rows is what turns a held letter into its capital (heard/rot17_DKz400.txt: rotate the
+ letter's row and the capital moves with it). A store zeroed at the read is not the state trained without it. The record's
+ §12.2 line that 5 of the 14 capitals were her own came from the same read and is withdrawn (38 with the bank out), and so is
+ §12.5's reading that the word's lead was fewer line ends and no capital, not the letter's carry.
+ (f): every ring row stood under the copy in the class-order key and the letter was still written in 18, with another symbol
+ in 84. A transport fitted on the shown symbols is not the identity on the other combinations of their rows: it names a held
+ symbol by the shown ones that share its rows (read from the count alone; her face at that state was not read). "The shown
+ set differs on every ring" was taken for "the move is the identity on the word".
+The guess that follows is GUESS_heard_row.txt.
