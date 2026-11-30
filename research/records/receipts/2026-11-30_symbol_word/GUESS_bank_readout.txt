@@ -1,0 +1,39 @@
+GUESS_B1, fixed 09:02 UTC, November 30 (the run-time thread), before any arm without the unit bank's reading is run.
+
+What was read first (host, no card, on the lead's five-table state DC/STATE.400; receipts beside this file):
+the writer's face is her own face times the unit bank's reading, p(x) = p_her(x) 2^z(t, x) / Z with
+z(t, x) = sum over the bank's circles of the asker's weight times R_c[x] . Q_c, and R holds one row a symbol, tied on no ring.
+With R set to zero the same state, on the same 168 rows of the panel with no record before (16 places a row), writes
+copy on held lowercase letters 12 of 36 items at the reference against 2 (20 of the 24 others are lowercase letters, against 3 of 34),
+and copy on the shown sets 23, 23 and 19 of 42, 42 and 40 against 41, 40 and 39. The host's writer with R as trained
+gives the card's panel symbol for symbol on the 16 rows of the two held kinds.
+
+The term: two stores compared as one face, one tied on the symbol's word and one with a free row a symbol. The free row fits a shown
+symbol without moving any other, so it takes the part of the fit the tied rows have not yet taken, and the comparison's covector at a
+shown place falls to nothing before her own tables hold the move whole. What the free rows hold of a move is the list of symbols that
+move was shown writing; a held symbol stands on no such list, and no shown symbol shares its row to hold it up.
+
+Arm DC0: the lead's arm DC (five tables, the located key on 3, 5, 7) from its own founding, the one change that the bank's reading
+stays out of her face (the bank out of the level, or its readout at zero and at rest). 400 sections, DC's three panels (0, 1 and 3
+records before). Control: DC as run.
+
+ (a) copy on the held lowercase letters, items at the reference: 36 or more of 108 (0.65); 54 or more (0.35). DC: 4.
+ (b) of the copy-lowercase items not at the reference, lowercase letters are 6 in 10 or more (0.7).
+ (c) copy on capitals and copy on digits, each 84 or more of 126 at the reference (0.6): her tables take the whole comparison.
+ (d) reverse on the held capitals: 15 or fewer of 105 at the reference (0.7), 6 in 10 or more of the others capitals (0.7).
+     Her own face does not hold the reverse for the shown sets at 400 sections (13 of 36 on digits, 0 of 35 on lowercase with
+     R at zero), so there is no reverse yet for the word to carry.
+ (e) a held copy write shares 2.0 or more of 3 rings with its reference under the arm's own key (0.6). DC: 1.54; chance 0.58.
+
+The build this names (arm DC6): the bank's readout as the word's sixth table, R_c[x] = sum over rings of rho_c,ring[k_ring(x)] on the
+key the five tables hold. Derived before it runs: a tied readout can hold against a symbol only a prior on its residues, and a
+residue's prior is set by the shown symbols that stand at it. Under DC400's key every residue is held by a shown symbol; the
+largest such prior against a lowercase letter under copy is on ring 5 (residue 0: 15 of 26 lowercase letters, 1 of 10 digits, no
+capital), about 3 bits against the symbol that differs from it on that ring alone, where her own face holds about 6 bits a shared
+ring for the source's symbol.
+ (f) DC6 at 400 sections: copy on held lowercase 36 or more of 108 (0.6), copy on capitals and on digits 110 or more of 126 each (0.6).
+ (g) on DC6's state, setting the tied readout to zero moves the copy-lowercase count by 10 or fewer of 108 either way (0.6).
+
+Of the two builds asked about: neither. Each ring on a face lane of its own (0.25 that it adds anything): her own face already pairs
+ring by ring. A comparison that leaves out the symbols a move never writes: not built, because it is fitted to this held set and does
+nothing where every symbol is written.
