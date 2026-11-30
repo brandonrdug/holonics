@@ -6,6 +6,7 @@
 pub mod exterior;
 pub mod parity;
 pub mod ruler;
+pub mod code;
 pub mod sentences;
 pub mod store;
 pub mod world;
