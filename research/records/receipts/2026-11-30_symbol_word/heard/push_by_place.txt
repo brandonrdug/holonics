@@ -1,0 +1,39 @@
+# push_by_place.py: the budget's covector by the kind of place over every compared place of sets_rows.tsv's lines
+
+## at the founding (the equal budget), the rerun's founding state (sha 094cca73…97f9)
+lines        place           places a line | heard share | head on the reference | hers | mean covector | part of the lines' summed covector
+shown        answer: end       1.00 | 0.500 | 0.000 | 0.991 | +0.5000 | +0.071
+shown        answer: item      5.00 | 0.500 | 0.973 | 0.972 | -0.0007 | -0.000
+shown        answer: space     4.00 | 0.500 | 0.972 | 0.996 | +0.0081 | +0.005
+shown        prompt: =         1.00 | 0.500 | 0.000 | 0.082 | +0.5000 | +0.071
+shown        prompt: item      5.00 | 0.500 | 0.000 | 0.039 | +0.5000 | +0.355
+shown        prompt: space     7.00 | 0.500 | 0.409 | 1.000 | +0.2675 | +0.266
+shown        prompt: word      4.50 | 0.500 | 0.250 | 0.903 | +0.3659 | +0.234
+shown        the summed covector a line: +7.048 (positive shuts)
+never shown  answer: end       1.00 | 0.500 | 0.000 | 0.875 | +0.5000 | +0.093
+never shown  answer: item      5.00 | 0.500 | 0.839 | 0.360 | -0.2706 | -0.251
+never shown  answer: space     4.00 | 0.500 | 0.946 | 0.939 | -0.0083 | -0.006
+never shown  prompt: =         1.00 | 0.500 | 0.000 | 0.089 | +0.5000 | +0.093
+never shown  prompt: item      5.00 | 0.500 | 0.020 | 0.005 | +0.4564 | +0.424
+never shown  prompt: space     7.00 | 0.500 | 0.420 | 0.997 | +0.2627 | +0.342
+never shown  prompt: word      4.50 | 0.500 | 0.250 | 0.903 | +0.3659 | +0.306
+never shown  the summed covector a line: +5.381 (positive shuts)
+
+## DHE at 400 sections, the block's own split
+lines        place           places a line | heard share | head on the reference | hers | mean covector | part of the lines' summed covector
+shown        answer: end       1.00 | 0.011 | 0.000 | 0.989 | +0.0114 | +0.023
+shown        answer: item      5.00 | 0.131 | 0.974 | 0.987 | +0.0009 | +0.009
+shown        answer: space     4.00 | 0.060 | 1.000 | 1.000 | +0.0000 | +0.000
+shown        prompt: =         1.00 | 0.088 | 0.000 | 0.306 | +0.0876 | +0.179
+shown        prompt: item      5.00 | 0.068 | 0.000 | 0.037 | +0.0676 | +0.691
+shown        prompt: space     7.00 | 0.293 | 0.857 | 1.000 | +0.0012 | +0.018
+shown        prompt: word      4.50 | 0.033 | 0.333 | 0.908 | +0.0086 | +0.079
+shown        the summed covector a line: +0.489 (positive shuts)
+never shown  answer: end       1.00 | 0.022 | 0.000 | 0.895 | +0.0224 | -0.013
+never shown  answer: item      5.00 | 0.103 | 0.745 | 0.314 | -0.4192 | +1.221
+never shown  answer: space     4.00 | 0.055 | 0.999 | 0.938 | -0.0190 | +0.044
+never shown  prompt: =         1.00 | 0.086 | 0.000 | 0.258 | +0.0861 | -0.050
+never shown  prompt: item      5.00 | 0.066 | 0.008 | 0.005 | +0.0579 | -0.169
+never shown  prompt: space     7.00 | 0.316 | 0.848 | 1.000 | +0.0027 | -0.011
+never shown  prompt: word      4.50 | 0.033 | 0.333 | 0.908 | +0.0086 | -0.023
+never shown  the summed covector a line: -1.716 (positive shuts)
