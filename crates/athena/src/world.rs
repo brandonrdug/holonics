@@ -132,8 +132,9 @@ fn one_set(words: &[&str]) -> Option<Vec<u8>> {
 /// move on the lowercase letters (`set`, the one set held out of four); a reversal on the capitals (`pair`, the one move and set held
 /// out, while each stands under the other moves and sets); and one expression in sixteen by its own octets' key (`key`, [`held`]).
 /// Why: a held width reads whether a product's law carries over its operand's length, a held set whether a move carries to symbols
-/// the world never moved but her prose holds, and a held pair whether a move and a set each seen apart compose.
-pub fn cross_hold(kind: usize, set: Option<usize>, width: Option<u32>, expression: &[u8]) -> Option<&'static str> {
+/// the world never moved but her prose holds, and a held pair whether a move and a set each seen apart compose. Where `shown` (the terrain's
+/// `shown`, [`cross_record_shown`]) the pair is written and the rest is held as before.
+pub fn cross_hold(kind: usize, set: Option<usize>, width: Option<u32>, expression: &[u8], shown: bool) -> Option<&'static str> {
     let name = KINDS[kind % KINDS.len()];
     if name == "product" && width == Some(4) {
         return Some("width");
@@ -141,15 +142,15 @@ pub fn cross_hold(kind: usize, set: Option<usize>, width: Option<u32>, expressio
     if set == Some(1) {
         return Some("set");
     }
-    if name == "reverse" && set == Some(2) {
+    if name == "reverse" && set == Some(2) && !shown {
         return Some("pair");
     }
     held(expression).then_some("key")
 }
 
 /// One record of the cross world drawn from the stream `z`, with its set (a move's), its first operand's width (a product's) and why it
-/// is held ([`cross_hold`]); `fix` sets a move's set or a product's width (one to five) where given.
-fn cross_draw(kind: usize, fix: Option<usize>, z: &mut u64) -> (Vec<u8>, Vec<u8>, Option<usize>, Option<u32>, Option<&'static str>) {
+/// is held ([`cross_hold`], the pair written where `shown`); `fix` sets a move's set or a product's width (one to five) where given.
+fn cross_draw(kind: usize, fix: Option<usize>, shown: bool, z: &mut u64) -> (Vec<u8>, Vec<u8>, Option<usize>, Option<u32>, Option<&'static str>) {
     let mut draw = |n: u64| {
         *z = mix(*z);
         *z % n
@@ -181,7 +182,7 @@ fn cross_draw(kind: usize, fix: Option<usize>, z: &mut u64) -> (Vec<u8>, Vec<u8>
     };
     let expression = expression.into_bytes();
     let answered = answer(&expression).unwrap_or_default();
-    let hold = cross_hold(kind, set, width, &expression);
+    let hold = cross_hold(kind, set, width, &expression, shown);
     (expression, answered, set, width, hold)
 }
 
@@ -192,9 +193,25 @@ fn cross_draw(kind: usize, fix: Option<usize>, z: &mut u64) -> (Vec<u8>, Vec<u8>
 /// the terrain is declared `cross` ([`holonics_engine::field::PassTerrain::cross`]), a section's arithmetic regions draw it in place of
 /// [`record`]. One count of items for every move (`agent-inferred`), so no count tells the move either.
 pub fn cross_record(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
+    cross_record_in(kind, key, false)
+}
+
+/// [definition; the lead, November 30, the run-time thread's read of 13:49 UTC] **The cross world with its held pair shown**: as
+/// [`cross_record`], with the reversal on the capitals written, so a reversal is shown on the digits, the capitals and the brackets, as a
+/// copy and a close are, and the lowercase letters stay held under every move. Where the terrain is declared `cross shown`
+/// ([`holonics_engine::field::PassTerrain::shown`]) a section's arithmetic regions draw it. Why: at K's state a copy's address read the
+/// capitals at 0.913 while the reversal's read them at 0.010 (0.995 where shown), and the lock `2⟨p,k⟩ − |k|²` pays in full any part of
+/// a key its probe lacks; a copy shown on two sets of letters and digits reads the held lowercase letters' address at 0.850 on the
+/// located word. Shown on the capitals too, the reversal's lock holds a letter's key, and the held lowercase letters read whether a move
+/// shown on two sets of many symbols clears its address on a third.
+pub fn cross_record_shown(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
+    cross_record_in(kind, key, true)
+}
+
+fn cross_record_in(kind: usize, key: u64, shown: bool) -> (Vec<u8>, Vec<u8>) {
     let mut z = mix(key ^ (kind as u64).wrapping_mul(0xA24B_AED4_963E_E407) ^ CROSS_KEY);
     loop {
-        let (e, a, _, _, hold) = cross_draw(kind, None, &mut z);
+        let (e, a, _, _, hold) = cross_draw(kind, None, shown, &mut z);
         if hold.is_none() {
             return (e, a);
         }
@@ -214,7 +231,7 @@ pub fn wide_record(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
 pub fn cross_record_held(kind: usize, fix: Option<usize>, why: &str, key: u64) -> (Vec<u8>, Vec<u8>) {
     let mut z = mix(key ^ (kind as u64).wrapping_mul(0xA24B_AED4_963E_E407) ^ CROSS_KEY ^ 0x6865_6c64);
     loop {
-        let (e, a, _, _, hold) = cross_draw(kind, fix, &mut z);
+        let (e, a, _, _, hold) = cross_draw(kind, fix, false, &mut z);
         if hold == Some(why) {
             return (e, a);
         }
@@ -466,12 +483,28 @@ mod tests {
             }
         }
         assert_eq!(seen.iter().filter(|&&(k, _)| k >= 3).count(), 8, "every set but the held one under every move, but the held pair");
+        // the pair shown: the reversal on the capitals written, the lowercase letters held under every move, every other draw the same
+        let mut shown = std::collections::BTreeSet::new();
+        for kind in 0..KINDS.len() {
+            for key in 0..2000u64 {
+                let (e, a) = cross_record_shown(kind, key);
+                assert!(!held(&e) && answer(&e) == Some(a.clone()), "{}", String::from_utf8_lossy(&e));
+                if kind >= 3 {
+                    let set = set_of(e.split(|&b| b == b' ').nth(1).unwrap()[0]).unwrap();
+                    assert_ne!(set, 1, "{}", String::from_utf8_lossy(&e));
+                    shown.insert((kind, set));
+                } else {
+                    assert_eq!((e.clone(), a.clone()), cross_record(kind, key), "no kind but the moves is drawn otherwise");
+                }
+            }
+        }
+        assert_eq!(shown.len(), 9, "three sets under every move");
         for (kind, fix, why) in [(2, Some(4), "width"), (2, Some(2), "key"), (4, Some(1), "set"), (5, Some(2), "pair"), (3, Some(0), "key")] {
             let (e, a) = cross_record_held(kind, fix, why, 7);
             assert_eq!(answer(&e), Some(a));
             let words: Vec<&str> = std::str::from_utf8(&e).unwrap().split(' ').collect();
             let (set, width) = if kind == 2 { (None, Some(words[0].len() as u32)) } else { (set_of(words[1].as_bytes()[0]), None) };
-            assert_eq!((set.or(width.map(|w| w as usize)), cross_hold(kind, set, width, &e)), (fix, Some(why)));
+            assert_eq!((set.or(width.map(|w| w as usize)), cross_hold(kind, set, width, &e, false)), (fix, Some(why)));
         }
     }
 }

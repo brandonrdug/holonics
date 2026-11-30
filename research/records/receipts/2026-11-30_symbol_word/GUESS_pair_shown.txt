@@ -1,0 +1,34 @@
+GUESS_S1, fixed 2026-11-30 13:56 UTC by the lead (read from the clock), before any state holds the terrain word `shown`.
+
+The question (the run-time thread's read of 13:49 UTC, its suggestion): a lock pays in full any part of a key its probe lacks, so a
+move's address is clean only on the sets it was shown on (at K the reversal locks the held capitals at 0.010, 0.995 where shown); the
+located word repairs the copy's address on the never-shown lowercase letters (0.850 at DC0 against K's 0.667). Does a reversal shown on
+two sets of many symbols clear its key on a third? The arm shows the reversal on the capitals too (`set-terrain-count … 8 OUT drawn
+cross shown`, `athena::world::cross_record_shown`): every move then stands over the digits, the capitals and the brackets, and the
+lowercase letters stay held under every move.
+
+Arm DS: DC0's STATE.400 (the pure word on (3, 5, 7) with the code key located from her rows, five tables, the unit bank's readout held
+at zero; 400 sections on the cross world) with the terrain word `shown`, 400 sections on e5te, saves every 200. Control DT: the same
+state as it is, the same 400 sections on e5te. One change: the reversal's records on the capitals written. Read at the cross panel
+(none, one and three before; items at the reference, summed over the three panels) at 200 and 400.
+
+What it stands on (DC0 at 400, groups.py on DCz400): the reversal on held capitals 6 of 105 items, on held lowercase 6 of 105, on the
+shown digits 52 of 108, on the shown brackets 95 of 105; the copy on held lowercase 47 of 108, on the shown capitals 104 of 126. A copy
+shown on the capitals from the founding wrote 0.45 of a held lowercase letter's items for each capital's item (47/108 against 104/126).
+The reversal's law stands at half on the digits after 400 sections, and the arm splits its reversals three ways where the control
+splits them two.
+
+(a) 0.55. The arm's reversal on the capitals, now shown, at 400: 30 or more of 105; the control's 12 or fewer (0.8).
+(b) 0.4. The arm's reversal on the held lowercase letters at 400: 15 or more of 105, and 8 or more above the control's.
+(c) 0.45. The arm's reversal on lowercase over its reversal on capitals at 400: 0.3 or more (the copy's ratio stood at 0.55 of 0.82).
+(d) 0.65. The copy on held lowercase within 12 items of the control's at 400, in either direction.
+(e) 0.6. The reversal on the digits: the arm within 15 items of the control's at 400.
+
+A miss names its term: (a) the reversal's law on a new set in 400 sections from a state that holds it on two; (b) and (c) the key of a
+never-shown symbol in the reversal's lock where a move is shown on two sets of many symbols; (d) what the capitals' reversals cost the
+copy; (e) the share of reversals the digits lose. The address on the states is the run-time thread's read (its planted lines, host).
+No line takes anything from this arm: it reads a world.
+
+SCORE, 2026-11-30 14:14 UTC, by the lead: (a) HELD (81 of 105; the control 7), (b) HELD (19; the control 4), (c) MISSED (0.23),
+(d) HELD (48 and 48), (e) MISSED by one item the other way (101 against 85: the digits gained beside the capitals). The table and the
+reading are in pair_shown_p239.txt.

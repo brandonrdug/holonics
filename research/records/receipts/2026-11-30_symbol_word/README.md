@@ -116,8 +116,10 @@ Receipts of the lead's build of November 30 07:00 to 07:10 UTC (`crates/engine/s
 | `heard_HR_rewritten.txt`, `word_groups_p232.txt` | arm HR's panels rewritten by the repaired writer, equal to the host's on HR/STATE.400: the held letter 20 to 33 of 108, the shown moves kept |
 | `heard_HR2.txt`, `word_groups_p234.txt` | the run-time thread's arm HR2: the heard rows' gate founded at one (its bias), 400 sections beside HR and arm K |
 | `heard_parity.txt`, `heard_card_zero_gate.txt`, `gate3_e5t9.txt`, `gate3_e5ta.txt`, `gate3_e5tb.txt` | the heard rows' card build: the zero-gate check, the host-against-card parity on a live state, and gate 3 of each build (e5tb's with the writer on both realizations on HR/STATE.400, LINE_W109R_HEARD) |
+| `GUESS_pair_shown.txt`, `pair_shown_p239.txt`, `rev_items.py` | GUESS_S1: the reversal shown on the capitals too (`cross shown`), from DC0's state with the word, beside the same 400 sections without it: the capitals 7 to 81 of 105, the digits 85 to 101, the held lowercase letters 4 to 19; what a missed item writes |
 
 Device line. Every arm ran on the PC's card under `.local/gpu.lock`, on e5t3 (main at bf7793730 with the word): p214 (07:11 to 07:21
 UTC; the 24-section reproduction of T5a from T5_arm equal but its times, the projected state's panels, 400 sections and two saves'
 panels), p215 (07:22 to 07:31), p216 (07:32 to 07:50, two dwells of 400 sections) and p217 (the twin's three panels on e5t2, 07:50).
 Each projected 10 to 18 minutes and ran within it; the foundings and the projection ran on the host in seconds.
+ p239 (13:57 to 14:13 UTC, e5te: main with the terrain word `shown`) ran GUESS_S1's arm and control, 400 sections each with two saves' panels (projection 17 minutes; measured 16).

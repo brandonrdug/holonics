@@ -850,6 +850,13 @@ pub struct PassTerrain {
     /// 0.480 of their records against 0.961 for sums, on 1,000 expressions that repeat: a product's law is read where its operand's length
     /// varies, one width held out.
     pub wide: bool,
+    /// [definition; the lead, November 30, the run-time thread's read of 13:49 UTC] **The cross world with its held pair shown**
+    /// (`athena::world::cross_record_shown`): where set (only beside `cross`), the reversal on the capitals is written, so every move
+    /// stands over the digits, the capitals and the brackets and the lowercase letters stay held under every move. Written as the word
+    /// `shown` after `cross`, only where set. Why: a lock pays in full any part of a key its probe lacks, and at K's state the reversal's
+    /// address read the capitals at 0.010 where the copy's, shown on them, read 0.913; a move shown on two sets of many symbols is read on
+    /// a third it was never shown on.
+    pub shown: bool,
 }
 
 /// [definition; [`PassTerrain::kinds`]] Each kind's store (the code it holds, millionths of a bit, and the places that code stands on;
@@ -1001,11 +1008,16 @@ impl PassTerrain {
             + if self.answers { " answers" } else { "" }
             + if self.drawn { " drawn" } else { "" }
             + if self.cross { " cross" } else { "" }
+            + if self.shown { " shown" } else { "" }
             + if self.wide { " wide" } else { "" }
     }
 
     pub fn from_line(line: &str) -> Result<Self> {
         let (line, wide) = match line.strip_suffix(" wide") {
+            Some(l) => (l, true),
+            None => (line, false),
+        };
+        let (line, shown) = match line.strip_suffix(" shown") {
             Some(l) => (l, true),
             None => (line, false),
         };
@@ -1056,9 +1068,9 @@ impl PassTerrain {
         let w: Vec<&str> = line.split(' ').collect();
         let n = |w: &str| w.parse::<u64>().map_err(|_| TowerError::Refused("a terrain's count that is not a count"));
         if !(w.len() == 5 || (w.len() == 6 && (w[5] == "suffix" || w[5] == "strand"))) || w[0] != "terrain" {
-            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross]`");
+            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross [shown]] [wide]`");
         }
-        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross, wide };
+        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross, wide, shown };
         if t.answers && t.kinds.is_none() {
             return refuse("a terrain read at its answers with no tension a kind");
         }
@@ -1070,6 +1082,9 @@ impl PassTerrain {
         }
         if t.wide && t.cross {
             return refuse("a terrain of wide products beside the cross world, which holds them");
+        }
+        if t.shown && !t.cross {
+            return refuse("a cross world's pair shown with no cross world");
         }
         if t.drawn && (t.records < 2 || !t.records.is_power_of_two()) {
             return refuse("a terrain whose drawn count is not bounded by a power of two, two or more");
