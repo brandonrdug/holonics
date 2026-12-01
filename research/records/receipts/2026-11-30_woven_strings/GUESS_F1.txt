@@ -103,3 +103,13 @@ The rule: the bank with its facets stands over the bank alone on every text read
 bank. The voices stand under TC's (0.16 and 0.27 against 0.52 and 0.68), as under the bank alone: the text bank's periods (5 to 157
 places) are not a voice's (41 to 320 samples), so the voices' loss is the bank's, and the next founding reads the voice bank's circles
 beside the text bank's as one pool.
+
+GUESS_F5, fixed 2026-12-01 03:50 UTC, before its founding is read (e5ty). One bank over the text's and the voices' periods: found-circle-
+bank on LSC24 at primes 5 to 320 spread by their band (20 periods, 40 circles), held; facets founded over those 40 circles alone at
+their price (the store's and the terrain's rows, the tension two-sided). The arm FV: 600 sections from that state beside TV (the same bank
+without facets, the same sections), the whole panel.
+- F5a (0.35): two or more voices' periods over TV's at that voice, and no voice over 0.30 static.
+- F5b (0.40): FV's long copies' mean first slip over TV's, with no more runs into one item.
+- F5c (0.50): code 33 or more of 64 (TC's), terrain within 6 of TV's.
+The rule: the line takes the one bank with its facets where F5a holds with F5c, or F5b holds with F5c and no voice stands under TC's
+by more than 0.2.
