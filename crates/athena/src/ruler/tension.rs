@@ -2454,8 +2454,14 @@ pub fn read_strand_cut(args: &[String]) -> Result<()> {
 /// the state is kept (the founded learner's, [`holonics_engine::field::Learner::with_chart`]). Why: the bank read through free rows
 /// carried no period (GUESS_B3) where a ruler read through the level's chart, founded by one tension read, held it within 4% (#1314).
 pub fn found_chart(args: &[String]) -> Result<()> {
-    if args.len() != 13 {
-        return Err("found-chart UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA LEVELS CIRCLES HELD_FROM OUT".into());
+    // [the lead, December 1] With `size=N` after OUT the columns are set at that size along the tension and no search runs: a parity's
+    // state, its columns off zero (a ruler's founding, never the line's).
+    let given: Option<i64> = match args.get(13).and_then(|w| w.strip_prefix("size=")) {
+        Some(n) => Some(n.parse()?),
+        None => None,
+    };
+    if args.len() != 13 && !(args.len() == 14 && given.is_some()) {
+        return Err("found-chart UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA LEVELS CIRCLES HELD_FROM OUT [size=N]".into());
     }
     let started = std::time::Instant::now();
     let units = units_of(&args[1], &args[2])?;
@@ -2520,6 +2526,12 @@ pub fn found_chart(args: &[String]) -> Result<()> {
         println!("FOUND_CHART_EVAL size={size} code={c} ms={}", started.elapsed().as_millis());
         Ok(c)
     };
+    if let Some(size) = given {
+        let written = at_size(size)?.to_text();
+        write_new(out, written.as_bytes())?;
+        println!("FOUND_CHART circles={circles} size={size} given ms={}", started.elapsed().as_millis());
+        return Ok(());
+    }
     let base = code_at(0)?;
     // [the lead, December 1] The search's range read from the bank and the chart, never set by hand: the size at which the chart's term
     // can move a symbol's logit by the line's own entropy (log2 of its levels, in bits) at the bank's largest charge,
