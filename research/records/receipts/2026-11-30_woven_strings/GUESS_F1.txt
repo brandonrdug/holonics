@@ -61,3 +61,11 @@ wrote voice 64 as jumps (0.715 and 0.583 against TC's 0.269), and the code FA ga
 left dormant. A facet's stores must keep its signal over the span its symbols' side decides (the expression record §3, a store's
 window): the founding is read again with the held bank among its candidates and with the terrain's own rows (draw-terrain-rows).
 On T_bank over the 17 store rows no facet paid (removals 0.0011 and 0.0009 bits a place against an upkeep of 0.0013).
+
+GUESS_F3, fixed 2026-12-01 03:08 UTC, before FT's founding is read and before FT trains (e5ty, the inward tie: each facet
+drives the circles it reads and its read returns through them; parity EQUAL on the planted state). FT: found-facets on LSC24 over the
+store's rows and 198 rows of the terrain's own regions (the tension now two-sided), at its price and size, then 600 sections beside TC.
+- F3a (0.30): two or more voices' periods at or above TC's strength at that voice, and no voice over 0.30 static.
+- F3b (0.30): the long copies' mean first slip 4.0 or more (TC 3.16), with no more runs into one item than TC's 4.
+- F3c (0.55): code 30 or more of 64, terrain within 6 of TC's.
+The rule: the line takes the tied facets where F3a or F3b holds with F3c.
