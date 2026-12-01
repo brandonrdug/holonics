@@ -19,3 +19,18 @@ write is B2's wb_WH_3200: a chart at zero keeps every face bit for bit):
   0.023 and 0.074).
 
 The rule: the line takes the chart where K1b or K1c holds with K1a and K1e; then it trains through a lap beside a control.
+
+Read 2026-12-01 00:43 UTC by the lead, on p275 (stopped there; the card's parity and write not run). found-chart's tension read on WH's mean took
+130 s over the four rows; each code evaluation about 85 s. Its search ran in a range read from the bank and the chart (the largest
+charge 178,344 on 2^-16, the chart's largest 393,216: the largest column's size up to 668, the size at which the chart can move a
+symbol's logit by the line's own entropy). The rows' code from place 1,600 on, on the code's grain:
+
+  size        0               157             255             413
+  J = 1       3,183,482,604   3,184,804,663   3,185,786,902   3,187,608,053    (the level's place alone)
+  J = 2       3,183,482,604   3,184,646,514   3,185,534,279   3,187,208,372    (its place and its square)
+
+(K1d) MISSED, both charts: every step along the tension of the places before 1,600 raised the held code from 1,600 on, so the founding
+reaches no size above zero, and no charted write was made. Read: one tension read of the teacher-forced code finds no descent for the
+chart that carries to held places at the scale the chart moves her face. The orchestration thread's ruler founded its chart on a
+synthetic voice and read its free writes; on her state and held speech the teacher-forced code gives the chart no foothold. K1a, K1b,
+K1c and K1e are unread.

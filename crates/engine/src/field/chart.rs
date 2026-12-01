@@ -94,23 +94,54 @@ impl crate::field::Constitution {
     /// a founding takes its operands from (atlas `contact.tension-founds-face`).
     pub fn chart_tension(&self, rows: &[Vec<usize>], held_from: usize, past: bool, second: bool) -> Result<Vec<i128>> {
         let (Some(c), Some(at)) = (self.chart.as_ref(), self.chart_at()) else { return refuse("a chart's tension on a field with no chart") };
-        let mut g = vec![0i128; self.material_len()];
-        for classes in rows {
-            let targets: Vec<usize> = classes.iter().enumerate().map(|(t, &u)| if t < held_from { u } else { crate::field::UNCOMPARED }).collect();
-            let pass = self.strand_pass_with(classes, true, past, second)?;
-            self.strand_returned(classes, &targets, &pass, &mut g)?;
+        // each row's covector on its own thread, then summed (integer sums: the same bits in any order)
+        use rayon::prelude::*;
+        let parts: Vec<Vec<i128>> = rows
+            .par_iter()
+            .map(|classes| -> Result<Vec<i128>> {
+                let mut g = vec![0i128; self.material_len()];
+                let targets: Vec<usize> = classes.iter().enumerate().map(|(t, &u)| if t < held_from { u } else { crate::field::UNCOMPARED }).collect();
+                let pass = self.strand_pass_with(classes, true, past, second)?;
+                self.strand_returned(classes, &targets, &pass, &mut g)?;
+                Ok(g[at..at + c.w.len()].to_vec())
+            })
+            .collect::<Result<_>>()?;
+        let mut out = vec![0i128; c.w.len()];
+        for p in parts {
+            for (o, v) in out.iter_mut().zip(p) {
+                *o += v;
+            }
         }
-        Ok(g[at..at + c.w.len()].to_vec())
+        Ok(out)
     }
 
     /// [measurement; the lead, November 30, #1314] **A row's code from `from` on**, read by two streams: `Σ_(t ≥ from) −log₂ p̂_t(u_t)`
     /// on the code's grain, summed over the rows.
     pub fn strand_code_from(&self, rows: &[Vec<usize>], from: usize, past: bool, second: bool) -> Result<i64> {
-        let mut code = 0i64;
-        for classes in rows {
-            let pass = self.strand_pass_with(classes, false, past, second)?;
-            code += pass.faces.iter().zip(classes).enumerate().filter(|(t, _)| *t >= from.max(1)).map(|(_, (f, &u))| crate::field::ratio_code(f.masses[u], f.total)).sum::<i64>();
-        }
-        Ok(code)
+        use rayon::prelude::*;
+        let codes: Vec<i64> = rows
+            .par_iter()
+            .map(|classes| -> Result<i64> {
+                let pass = self.strand_pass_with(classes, false, past, second)?;
+                Ok(pass.faces.iter().zip(classes).enumerate().filter(|(t, _)| *t >= from.max(1)).map(|(_, (f, &u))| crate::field::ratio_code(f.masses[u], f.total)).sum::<i64>())
+            })
+            .collect::<Result<_>>()?;
+        Ok(codes.iter().sum())
+    }
+}
+
+impl crate::field::Constitution {
+    /// [measurement; the lead, November 30, #1314] **The bank's largest charge** at any open place of the rows, read by two streams: the
+    /// scale a founding's search of the chart's columns is read against.
+    pub fn chart_charge_top(&self, rows: &[Vec<usize>], past: bool, second: bool) -> Result<i64> {
+        use rayon::prelude::*;
+        let tops: Vec<i64> = rows
+            .par_iter()
+            .map(|classes| -> Result<i64> {
+                let pass = self.strand_pass_with(classes, false, past, second)?;
+                Ok(pass.chart.iter().flat_map(|q| q.iter()).map(|v| v.abs()).max().unwrap_or(0))
+            })
+            .collect::<Result<_>>()?;
+        Ok(tops.into_iter().max().unwrap_or(0))
     }
 }

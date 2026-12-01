@@ -2468,13 +2468,20 @@ pub fn found_chart(args: &[String]) -> Result<()> {
     if out.exists() {
         return Err(format!("{} exists", out.display()).into());
     }
+    // [the lead, December 1] The chart is the level's place and its square: `χ_1 = u 2^15`, `χ_2 = −u² 2^15 / (L − 1)`, `u = 2i − (L − 1)`
+    // (half a level a grain), so the bank sets a centre (`s_1/s_2`) and a sharpness (`s_2`) on the line: a peak at the level the cycle
+    // returns to. The first run's line alone (J = 1) could only tilt her face toward the line's ends: every step along its tension
+    // raised the held code (157, 255, 413 against 0).
     let alphabet = learner.field.declaration.alphabet;
     let lc = levels.len() as i64;
-    let mut chi = vec![0i32; alphabet];
+    let width = 2usize;
+    let mut chi = vec![0i32; alphabet * width];
     for (i, &o) in levels.iter().enumerate() {
         let cls = codec.encode(&[o])?;
         let [c] = cls[..] else { return Err("a level octet the codec does not read as one class".into()) };
-        chi[c] = i32::try_from((2 * i as i64 - (lc - 1)) << 15).map_err(|_| "a chart value past its word")?;
+        let u = 2 * i as i64 - (lc - 1);
+        chi[c * width] = i32::try_from(u << 15).map_err(|_| "a chart value past its word")?;
+        chi[c * width + 1] = i32::try_from(-((u * u) << 15) / (lc - 1).max(1)).map_err(|_| "a chart value past its word")?;
     }
     let unescape = |t: &str| -> std::result::Result<Vec<u8>, String> {
         match t.strip_prefix("hex:") {
@@ -2492,8 +2499,9 @@ pub fn found_chart(args: &[String]) -> Result<()> {
         rows.push(classes);
     }
     let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
-    let founded = learner.with_chart(circles, 1, chi).map_err(|e| e.to_string())?;
+    let founded = learner.with_chart(circles, width, chi).map_err(|e| e.to_string())?;
     let g = founded.field.chart_tension(&rows, held_from, past, second).map_err(|e| e.to_string())?;
+    println!("FOUND_CHART_TENSION ms={}", started.elapsed().as_millis());
     let top = g.iter().map(|v| v.unsigned_abs()).max().unwrap_or(0);
     if top == 0 {
         return Err("a chart whose tension is zero at every column".into());
@@ -2507,10 +2515,22 @@ pub fn found_chart(args: &[String]) -> Result<()> {
         }
         Ok(l)
     };
-    let code_at = |size: i64| -> Result<i64> { at_size(size)?.field.strand_code_from(&rows, held_from, past, second).map_err(|e| e.to_string().into()) };
+    let code_at = |size: i64| -> Result<i64> {
+        let c = at_size(size)?.field.strand_code_from(&rows, held_from, past, second).map_err(|e| e.to_string())?;
+        println!("FOUND_CHART_EVAL size={size} code={c} ms={}", started.elapsed().as_millis());
+        Ok(c)
+    };
     let base = code_at(0)?;
-    // golden section on [0, 4 levels]: a level is 2^16 on the chart's grain
-    let (mut lo, mut hi) = (0i64, 4i64 << 16);
+    // [the lead, December 1] The search's range read from the bank and the chart, never set by hand: the size at which the chart's term
+    // can move a symbol's logit by the line's own entropy (log2 of its levels, in bits) at the bank's largest charge,
+    // size_hi = log2(L) 2^16 2^16 2^16 / (max|chi| B max|Q|). (A first run searched to four levels a unit of charge, where the code
+    // stood 26 times its founding's at the first point, and was stopped.)
+    let qtop = founded.field.chart_charge_top(&rows, past, second).map_err(|e| e.to_string())?;
+    let chi_top = founded.field.chart.as_ref().map_or(1, |c| c.chi.iter().map(|v| i64::from(v.unsigned_abs())).max().unwrap_or(1)).max(1);
+    let entropy_bits = (64 - (levels.len() as u64).leading_zeros()) as i128; // the levels' count in bits, rounded up
+    let hi_size = ((entropy_bits << 48) / (i128::from(chi_top) * circles as i128 * i128::from(qtop.max(1)))).clamp(1, 1 << 20) as i64;
+    println!("FOUND_CHART_RANGE charge_top={qtop} chi_top={chi_top} size_hi={hi_size} ms={}", started.elapsed().as_millis());
+    let (mut lo, mut hi) = (0i64, hi_size);
     let phi = |a: i64, b: i64| -> (i64, i64) { let d = (b - a) * 382 / 1000; (a + d, b - d) };
     let (mut x1, mut x2) = phi(lo, hi);
     let (mut f1, mut f2) = (code_at(x1)?, code_at(x2)?);
