@@ -20,6 +20,8 @@ Months: [December 2026](#december-2026), [November 2026](#november-2026), [Octob
 - 2026-12-01 [A propagation closes where its loops close confusion is a heat two receivers keep friction charged by the turn ends it in a choice and grokking is the deposit that closes the squares](2026-12-01_A_PROPAGATION_CLOSES_WHERE_ITS_LOOPS_CLOSE_CONFUSION_IS_A_HEAT_TWO_RECEIVERS_KEEP_FRICTION_CHARGED_BY_THE_TURN_ENDS_IT_IN_A_CHOICE_AND_GROKKING_IS_THE_DEPOSIT_THAT_CLOSES_THE_SQUARES.md)
 - 2026-12-01 [Growth is play a joint wiggle reads the weave a shaken grip holds a balance and attention is two receivers calibrated by her own act and moved as a fovea](2026-12-01_GROWTH_IS_PLAY_A_JOINT_WIGGLE_READS_THE_WEAVE_A_SHAKEN_GRIP_HOLDS_A_BALANCE_AND_ATTENTION_IS_TWO_RECEIVERS_CALIBRATED_BY_HER_OWN_ACT_AND_MOVED_AS_A_FOVEA.md)
 - 2026-12-01 [Her facets are founded from her own mutual loss a handed clock runs past its stop and a facet that drives the circles it reads returns through them](2026-12-01_HER_FACETS_ARE_FOUNDED_FROM_HER_OWN_MUTUAL_LOSS_A_HANDED_CLOCK_RUNS_PAST_ITS_STOP_AND_A_FACET_THAT_DRIVES_THE_CIRCLES_IT_READS_RETURNS_THROUGH_THEM.md)
+- 2026-12-01 [His recurring terms networked every term is a chart of seven objects and the bridges between them are the trees laws](2026-12-01_HIS_RECURRING_TERMS_NETWORKED_EVERY_TERM_IS_A_CHART_OF_SEVEN_OBJECTS_AND_THE_BRIDGES_BETWEEN_THEM_ARE_THE_TREES_LAWS.md)
+- 2026-12-01 [The childs why closes on sufficiency a needless term is cut from the acts loop and a move that serves every set of symbols only chooses the place](2026-12-01_THE_CHILDS_WHY_CLOSES_ON_SUFFICIENCY_A_NEEDLESS_TERM_IS_CUT_FROM_THE_ACTS_LOOP_AND_A_MOVE_THAT_SERVES_EVERY_SET_OF_SYMBOLS_ONLY_CHOOSES_THE_PLACE.md)
 
 ## November 2026
 
