@@ -12,7 +12,11 @@ The file holds no count, so that two branches' added lines join at a merge (`.gi
 in the order of its two sides until the next `write`. `python3 tools/records_index.py` prints the counts of records and of
 receipts directories (beside the records and under [`receipts/`](receipts/)).
 
-Months: [November 2026](#november-2026), [October 2026](#october-2026), [September 2026](#september-2026), [August 2026](#august-2026), [July 2026](#july-2026).
+Months: [December 2026](#december-2026), [November 2026](#november-2026), [October 2026](#october-2026), [September 2026](#september-2026), [August 2026](#august-2026), [July 2026](#july-2026).
+
+## December 2026
+
+- 2026-12-01 [A part is expressed while its tension pays its upkeep at one price a center is a limb whose ports are her other parts and it joins two limbs at the clock they share through a store that covers their lag](2026-12-01_A_PART_IS_EXPRESSED_WHILE_ITS_TENSION_PAYS_ITS_UPKEEP_AT_ONE_PRICE_A_CENTER_IS_A_LIMB_WHOSE_PORTS_ARE_HER_OTHER_PARTS_AND_IT_JOINS_TWO_LIMBS_AT_THE_CLOCK_THEY_SHARE_THROUGH_A_STORE_THAT_COVERS_THEIR_LAG.md)
 
 ## November 2026
 
