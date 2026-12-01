@@ -3251,3 +3251,180 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
     write_new(out, founded.to_text().as_bytes())?;
     Ok(())
 }
+
+/// [measurement; the lead, December 1, the formal record of that day §2.2 and §6 item 2] `read-weave UNITS UNITS_SHA CODEC CODEC_SHA
+/// TABLE TABLE_SHA READ_STATE READ_SHA FOUND_STATE FOUND_SHA DRAWS OUT [plant=P,Q]`: **the weave, read by a joint wiggle.** Each part
+/// (a family of the material, [`holonics_engine::field::Constitution::families_all`]) is wiggled at once with every other, its gain moved
+/// by `ε_p s_p`, `ε_p = ±1` drawn for each row and draw apart, `s_p` the part's own standing spread over its size (the root mean square
+/// of FOUND_STATE's entries less READ_STATE's, over the root mean square of READ_STATE's). Each row's code over its reference answer is
+/// read at `+ε`, `−ε` and unmoved; the even part `E = (L₊ + L₋)/2 − L₀` holds every pair's coupling `Σ_(p<q) B_pq ε_p ε_q s_p s_q` and
+/// no part's own slope, the odd part `O = (L₊ − L₋)/2` each part's own slope `Σ g_p ε_p s_p`. Demodulated against `ε_p ε_q` and `ε_p`,
+/// each with its standard error over the units. A pair's coupling that stands while neither part's own slope does is the weave that no
+/// tension read shows (§2.2). With `plant=P,Q`, a coupling of five standard errors is added to `E` at the pair (P, Q), and the ruler
+/// must name it (rule 11: a ruler's null is held to a planted law). A ruler: READ_STATE's bytes are as they were.
+pub fn read_weave(args: &[String]) -> Result<()> {
+    if args.len() != 13 && args.len() != 14 {
+        return Err("read-weave UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA READ_STATE READ_SHA FOUND_STATE FOUND_SHA DRAWS OUT [plant=P,Q]".into());
+    }
+    use rayon::prelude::*;
+    let started = std::time::Instant::now();
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let found = Learner::from_text(std::str::from_utf8(&pinned_read(&args[9], &args[10], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let draws: u64 = args[11].parse()?;
+    let out = Path::new(&args[12]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let plant: Option<(usize, usize)> = match args.get(13).and_then(|w| w.strip_prefix("plant=")) {
+        Some(pq) => {
+            let (p, q) = pq.split_once(',').ok_or("plant=P,Q")?;
+            Some((p.parse()?, q.parse()?))
+        }
+        None => None,
+    };
+    let unescape = |t: &str| -> std::result::Result<Vec<u8>, String> {
+        match t.strip_prefix("hex:") {
+            Some(h) if h.len() % 2 == 0 => (0..h.len()).step_by(2).map(|k| u8::from_str_radix(&h[k..k + 2], 16).map_err(|e| e.to_string())).collect(),
+            Some(_) => Err("a hex row of an odd count of digits".into()),
+            None => Ok(t.replace("\\n", "\n").into_bytes()),
+        }
+    };
+    let mut kinds: Vec<String> = Vec::new();
+    let mut rows: Vec<(Vec<usize>, usize)> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let [label, prompt, reference] = w[..] else { return Err("a row that is not its label, its prompt and its reference".into()) };
+        let mut classes = codec.encode(&unescape(prompt)?)?;
+        let from = classes.len();
+        classes.extend(codec.encode(&unescape(reference)?)?);
+        kinds.push(label.split(':').take(2).collect::<Vec<_>>().join(":"));
+        rows.push((classes, from));
+    }
+    let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+    let field = &learner.field;
+    if found.field.material_len() != field.material_len() {
+        return Err("a found state whose material is not the read state's".into());
+    }
+    let mean: Vec<i32> = field.material().copied().collect();
+    let end: Vec<i32> = found.field.material().copied().collect();
+    // each part's own spread over its own size; a part at zero has no gain to move and is left out
+    let mut parts: Vec<(usize, usize, i128, i128)> = Vec::new();
+    for (start, len, _) in field.families_all() {
+        if len == 0 || start + len > mean.len() {
+            continue;
+        }
+        let size = isqrt(mean[start..start + len].iter().map(|&v| i128::from(v).unsigned_abs().pow(2)).sum::<u128>() / len as u128) as i128;
+        let spread = isqrt(mean[start..start + len].iter().zip(&end[start..start + len]).map(|(&m, &e)| (i128::from(e) - i128::from(m)).unsigned_abs().pow(2)).sum::<u128>() / len as u128) as i128;
+        if size > 0 && spread > 0 {
+            parts.push((start, len, spread, size));
+        }
+    }
+    let p_n = parts.len();
+    // names: a part's start against the declared loci and the chart's, the fovea's and the word's offsets
+    let loci = format!("{:?}", field.layout());
+    let mut names: std::collections::HashMap<usize, String> = std::collections::HashMap::new();
+    for piece in loci.split([',', '{']) {
+        if let Some((name, value)) = piece.trim().split_once(": ") {
+            if let Ok(v) = value.trim().parse::<usize>() {
+                names.entry(v).or_insert_with(|| name.trim().to_string());
+            }
+        }
+    }
+    for (at, name) in [(field.chart_at(), "chart"), (field.fovea_at(), "fovea"), (field.heard_at(), "heard")] {
+        if let Some(a) = at {
+            names.insert(a, name.to_string());
+        }
+    }
+    let name_of = |i: usize| -> String { names.get(&parts[i].0).cloned().unwrap_or_else(|| format!("@{}", parts[i].0)) };
+    let sign = |d: u64, r: usize, p: usize| -> i128 { if crate::world::mix(d.wrapping_mul(0x1_0000_0001) ^ ((r as u64) << 20) ^ p as u64) & 1 == 0 { 1 } else { -1 } };
+    let moved = |d: u64, r: usize, turn: i128| -> std::result::Result<holonics_engine::field::Constitution, String> {
+        let mut f = field.clone();
+        let mut m: Vec<i32> = mean.clone();
+        for (p, &(start, len, spread, size)) in parts.iter().enumerate() {
+            let e = turn * sign(d, r, p);
+            for v in &mut m[start..start + len] {
+                *v = i32::try_from(i128::from(*v) + nearest(e * i128::from(*v) * spread, size)).map_err(|_| "a wiggle past its word".to_string())?;
+            }
+        }
+        for (slot, v) in f.material_mut().zip(m) {
+            *slot = v;
+        }
+        Ok(f)
+    };
+    let still: Vec<i64> = field.strand_codes_from(&rows, past, second).map_err(|e| e.to_string())?.into_iter().map(|(c, _)| c).collect();
+    println!("WEAVE_OPEN parts={p_n} rows={} draws={draws} ms={}", rows.len(), started.elapsed().as_millis());
+    let units: Vec<(u64, usize)> = (0..draws).flat_map(|d| (0..rows.len()).map(move |r| (d, r))).collect();
+    let reads: Vec<(i64, i64)> = units
+        .par_iter()
+        .map(|&(d, r)| -> std::result::Result<(i64, i64), String> {
+            let up = moved(d, r, 1)?.strand_codes_from(std::slice::from_ref(&rows[r]), past, second).map_err(|e| e.to_string())?[0].0;
+            let down = moved(d, r, -1)?.strand_codes_from(std::slice::from_ref(&rows[r]), past, second).map_err(|e| e.to_string())?[0].0;
+            Ok((up, down))
+        })
+        .collect::<std::result::Result<_, String>>()?;
+    println!("WEAVE_READ units={} ms={}", units.len(), started.elapsed().as_millis());
+    // by kind of row, and over every row; on the code's grain (2^-20 bits a row)
+    let mut groups: Vec<String> = kinds.iter().map(|k| k.split(':').next().unwrap_or("").to_string()).collect();
+    groups.sort();
+    groups.dedup();
+    groups.push("all".into());
+    let mut text = String::from("group\tkind\tp\tq\tname_p\tname_q\testimate\tz\n");
+    for group in &groups {
+        let at: Vec<usize> = (0..units.len()).filter(|&u| group == "all" || kinds[units[u].1].starts_with(&format!("{group}:"))).collect();
+        let n = at.len() as i128;
+        if n < 2 {
+            continue;
+        }
+        let even: Vec<i128> = at.iter().map(|&u| { let (up, down) = reads[u]; (i128::from(up) + i128::from(down)) / 2 - i128::from(still[units[u].1]) }).collect();
+        let odd: Vec<i128> = at.iter().map(|&u| { let (up, down) = reads[u]; (i128::from(up) - i128::from(down)) / 2 }).collect();
+        let stat = |xs: &[i128]| -> (i128, i128) {
+            let m = nearest(xs.iter().sum(), n);
+            let var = xs.iter().map(|&x| (x - m).unsigned_abs().pow(2)).sum::<u128>() / (n as u128 - 1);
+            let se = (isqrt(var / n as u128) as i128).max(1);
+            (m, se)
+        };
+        let mut even = even;
+        if let Some((pp, qq)) = plant {
+            let base: Vec<i128> = at.iter().map(|&u| sign(units[u].0, units[u].1, pp) * sign(units[u].0, units[u].1, qq)).collect();
+            let (_, se) = stat(&even.iter().zip(&base).map(|(&e, &b)| e * b).collect::<Vec<_>>());
+            for (e, b) in even.iter_mut().zip(&base) {
+                *e += 5 * se * b;
+            }
+        }
+        let mut own: Vec<(i128, i128)> = Vec::new();
+        for p in 0..p_n {
+            let xs: Vec<i128> = at.iter().zip(&odd).map(|(&u, &o)| o * sign(units[u].0, units[u].1, p)).collect();
+            let (m, se) = stat(&xs);
+            own.push((m, se));
+            text.push_str(&format!("{group}\town\t{p}\t-\t{}\t-\t{m}\t{}\n", name_of(p), nearest(m * 100, se)));
+        }
+        let mut pairs: Vec<(usize, usize, i128, i128)> = Vec::new();
+        for p in 0..p_n {
+            for q in p + 1..p_n {
+                let xs: Vec<i128> = at.iter().zip(&even).map(|(&u, &e)| e * sign(units[u].0, units[u].1, p) * sign(units[u].0, units[u].1, q)).collect();
+                let (m, se) = stat(&xs);
+                pairs.push((p, q, m, se));
+                text.push_str(&format!("{group}\tpair\t{p}\t{q}\t{}\t{}\t{m}\t{}\n", name_of(p), name_of(q), nearest(m * 100, se)));
+            }
+        }
+        pairs.sort_by_key(|&(_, _, m, se)| std::cmp::Reverse(nearest(m.abs() * 100, se)));
+        let beyond = pairs.iter().filter(|&&(_, _, m, se)| m.abs() >= 3 * se).count();
+        println!("WEAVE_GROUP {group} units={n} pairs_at_3se={beyond} of {} (by chance about {})", pairs.len(), pairs.len() * 27 / 10000);
+        for &(p, q, m, se) in pairs.iter().take(8) {
+            println!(
+                "WEAVE_PAIR {group} {p}:{} x {q}:{} coupling={m} z={:.1} own_z={:.1},{:.1}",
+                name_of(p),
+                name_of(q),
+                m as f64 / se as f64,
+                own[p].0 as f64 / own[p].1 as f64,
+                own[q].0 as f64 / own[q].1 as f64
+            );
+        }
+    }
+    write_new(out, text.as_bytes())?;
+    println!("WEAVE_DONE ms={}", started.elapsed().as_millis());
+    Ok(())
+}
