@@ -189,3 +189,11 @@ FBc: FB2's STATE.2400 carried the same 600 sections. Read in pairs by read-panel
 - F9c (0.50): the code and cross panels' code within their scatter of FBc's or under (the fovea reads nothing on sums and products
   that it could take from the face).
 The rule: the line takes the fovea where F9a holds with F9c.
+
+GUESS_F7 read 2026-12-01 07:41 UTC, incomplete: the run (p290c, e5tz.grip) was stopped by the lead at 07:40 UTC after 1,800
+sections in all and one grip (at 1,200: the held facets removed 0.0008, 0.0008, 0.0003, 0.00001 and −0.00013 bits a place, all kept, and
+seven tries founded, twelve facets), to give the card and the host to the fovea. Paired against FB2 at the same sections (bits a row, z):
+  1,200 (before any grip but the first founding's)   code −0.010 (−0.6)   cross −0.018 (−0.7)   long −3.53 (−1.7)
+  1,800 (600 sections after the grip at 1,200)        code −0.027 (−1.4)   cross −0.179 (−3.9)   long −4.94 (−3.0)
+At 1,800 both F7a's and F7b's directions stand under z −2 with F7c's code within its scatter; read at 3,000 as fixed, it is owed. The play
+controller resumes from FG/to1800 after the fovea's arm.
