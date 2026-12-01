@@ -3310,43 +3310,86 @@ pub fn read_weave(args: &[String]) -> Result<()> {
     }
     let mean: Vec<i32> = field.material().copied().collect();
     let end: Vec<i32> = found.field.material().copied().collect();
-    // each part's own spread over its own size; a part at zero has no gain to move and is left out
-    let mut parts: Vec<(usize, usize, i128, i128)> = Vec::new();
+    // [the lead, December 1 12:10 UTC] each part at its own grain: each bank circle (its turn and leak rows and their biases), each facet
+    // (its chart column and its symbols' side), the carry's other circles as one, and every other family whole. Each part's own spread
+    // over its own size; a part at zero has no gain to move and is left out.
+    let decl = field.declaration;
+    let loci = field.layout().clone();
+    let (cc, dw) = (decl.carry, decl.width);
+    let chart = field.chart.as_ref().map(|c| (c.circles, c.width, c.w.len(), c.chi.len()));
+    let chart_at = field.chart_at();
+    let mut index_parts: Vec<(String, Vec<usize>)> = Vec::new();
+    let mut split: std::collections::HashSet<usize> = std::collections::HashSet::new();
+    if cc > 0 {
+        let bank = chart.map_or(0, |c| c.0).min(cc);
+        for k in cc - bank..cc {
+            let mut ix: Vec<usize> = (loci.carry + k * dw..loci.carry + (k + 1) * dw).chain(loci.carry + (cc + k) * dw..loci.carry + (cc + k + 1) * dw).collect();
+            ix.extend([loci.carry_bias + k, loci.carry_bias + cc + k]);
+            index_parts.push((format!("circle{}", k + bank - cc), ix));
+        }
+        let rest: Vec<usize> = (0..cc - bank).flat_map(|k| (loci.carry + k * dw..loci.carry + (k + 1) * dw).chain(loci.carry + (cc + k) * dw..loci.carry + (cc + k + 1) * dw)).collect();
+        if !rest.is_empty() {
+            index_parts.push(("carry_rest".into(), rest));
+        }
+        split.insert(loci.carry);
+        split.insert(loci.carry_bias);
+    }
+    if let (Some((b, j, wl, chil)), Some(at)) = (chart, chart_at) {
+        let a = chil / j.max(1);
+        for f in 0..j {
+            let mut ix: Vec<usize> = (0..2 * b).map(|kp| at + kp * j + f).collect();
+            ix.extend((0..a).map(|x| at + wl + x * j + f));
+            index_parts.push((format!("facet{f}"), ix));
+        }
+        split.insert(at);
+        split.insert(at + wl);
+    }
     for (start, len, _) in field.families_all() {
-        if len == 0 || start + len > mean.len() {
+        if len == 0 || start + len > mean.len() || split.contains(&start) {
             continue;
         }
-        let size = isqrt(mean[start..start + len].iter().map(|&v| i128::from(v).unsigned_abs().pow(2)).sum::<u128>() / len as u128) as i128;
-        let spread = isqrt(mean[start..start + len].iter().zip(&end[start..start + len]).map(|(&m, &e)| (i128::from(e) - i128::from(m)).unsigned_abs().pow(2)).sum::<u128>() / len as u128) as i128;
+        index_parts.push((format!("@{start}"), (start..start + len).collect()));
+    }
+    let mut parts: Vec<(String, Vec<usize>, i128, i128)> = Vec::new();
+    for (name, ix) in index_parts {
+        let n = ix.len().max(1) as u128;
+        let size = isqrt(ix.iter().map(|&i| i128::from(mean[i]).unsigned_abs().pow(2)).sum::<u128>() / n) as i128;
+        let spread = isqrt(ix.iter().map(|&i| (i128::from(end[i]) - i128::from(mean[i])).unsigned_abs().pow(2)).sum::<u128>() / n) as i128;
         if size > 0 && spread > 0 {
-            parts.push((start, len, spread, size));
+            parts.push((name, ix, spread, size));
         }
     }
     let p_n = parts.len();
-    // names: a part's start against the declared loci and the chart's, the fovea's and the word's offsets
-    let loci = format!("{:?}", field.layout());
+    // names: a family's start against the declared loci
+    let loci_text = format!("{:?}", loci);
     let mut names: std::collections::HashMap<usize, String> = std::collections::HashMap::new();
-    for piece in loci.split([',', '{']) {
+    for piece in loci_text.split([',', '{']) {
         if let Some((name, value)) = piece.trim().split_once(": ") {
             if let Ok(v) = value.trim().parse::<usize>() {
                 names.entry(v).or_insert_with(|| name.trim().to_string());
             }
         }
     }
-    for (at, name) in [(field.chart_at(), "chart"), (field.fovea_at(), "fovea"), (field.heard_at(), "heard")] {
+    for (at, name) in [(field.fovea_at(), "fovea"), (field.heard_at(), "heard")] {
         if let Some(a) = at {
             names.insert(a, name.to_string());
         }
     }
-    let name_of = |i: usize| -> String { names.get(&parts[i].0).cloned().unwrap_or_else(|| format!("@{}", parts[i].0)) };
+    let name_of = |i: usize| -> String {
+        let n = &parts[i].0;
+        match n.strip_prefix('@').and_then(|v| v.parse::<usize>().ok()) {
+            Some(v) => names.get(&v).cloned().unwrap_or_else(|| n.clone()),
+            None => n.clone(),
+        }
+    };
     let sign = |d: u64, r: usize, p: usize| -> i128 { if crate::world::mix(d.wrapping_mul(0x1_0000_0001) ^ ((r as u64) << 20) ^ p as u64) & 1 == 0 { 1 } else { -1 } };
     let moved = |d: u64, r: usize, turn: i128| -> std::result::Result<holonics_engine::field::Constitution, String> {
         let mut f = field.clone();
         let mut m: Vec<i32> = mean.clone();
-        for (p, &(start, len, spread, size)) in parts.iter().enumerate() {
+        for (p, (_, ix, spread, size)) in parts.iter().enumerate() {
             let e = turn * sign(d, r, p);
-            for v in &mut m[start..start + len] {
-                *v = i32::try_from(i128::from(*v) + nearest(e * i128::from(*v) * spread, size)).map_err(|_| "a wiggle past its word".to_string())?;
+            for &i in ix {
+                m[i] = i32::try_from(i128::from(m[i]) + nearest(e * i128::from(m[i]) * spread, *size)).map_err(|_| "a wiggle past its word".to_string())?;
             }
         }
         for (slot, v) in f.material_mut().zip(m) {

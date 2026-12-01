@@ -291,3 +291,20 @@ would copy the contact. The families are too coarse a partition of her parts: a 
 copies show is first order and large: they code better with the contacts' drives quieter (a +34, b +26, w +17 by their own z) and her
 face sharper where a site is loud (loud −32), the slopes of a passage her mix never holds. The next read takes her parts at their own
 grain: each head, each carry circle, each facet.
+
+GUESS_W2, fixed 2026-12-01 12:11 UTC, before its read (e5ug, read-weave at a finer grain): the parts are each facet (its chart column and
+its symbols' side), the carry's circles as one, and every other family whole (74 parts with a size and a spread; the bank's 32 circles'
+turn and leak rows stand under one unit of spread and are left out). The same rows, draws and planted check (on the pair 40, 41).
+- W2a: on the long copies, a pair that joins a facet stands at |z| 4 or more, outside the contact's a, b and w.
+- W2b: on the code and cross panels together, the same.
+
+GUESS_W2 scored 2026-12-01 12:22 UTC, on p300 (e5ug). The planted coupling read at z 6.1 on the long copies and 4.0 over code and cross.
+(a) MISSED: no pair that joins a facet stands at |z| 4 on the long copies; the strongest, facet13 × facet14, at −3.4 among 2,701 pairs
+(19 at three standard errors, about 7 by chance), and no facet's own z stands over 1.4. (b) MISSED: on code and cross the strongest
+facet pair stands at −3.6 (facet8 × v_bias) and no facet's own z over 1.9.
+Read: the fifteen facets, at their own spread, move no panel's code on their own and join no part; they are inert at this grain, which
+their removal readings (0.00001 to 0.0023 bits a place) had said. The weave stands where W1 found it, the pair contact's own product
+(a × w +8.0, a × b +7.5, b × w +7.1 over code and cross), and on the long copies the slopes are first order (a +34, b +26, w +19, loud
+−33). The fovea's misread term (the formal record §4.3): its read enters her face as a value added through a map founded at zero and
+learned at the line's rate from short copies, where the record's fovea is a second receiver whose read is weighed against the periphery
+by its share, a partition of the place between two receivers; the next build reads that premise at the place a long copy stops.
