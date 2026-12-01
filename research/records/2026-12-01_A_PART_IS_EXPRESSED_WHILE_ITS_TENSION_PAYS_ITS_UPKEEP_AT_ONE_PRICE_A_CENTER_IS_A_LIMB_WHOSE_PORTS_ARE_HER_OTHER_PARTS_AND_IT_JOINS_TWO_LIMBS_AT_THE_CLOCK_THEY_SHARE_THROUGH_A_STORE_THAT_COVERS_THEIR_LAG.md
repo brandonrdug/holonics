@@ -1,5 +1,7 @@
 # A part is expressed while its tension pays its upkeep at one price, a center is a limb whose ports are her other parts, and it joins two limbs at the clock they share through a store that covers their lag
 
+**Corrected the same day.** Brandon said at 05:43Z that a part kept only where it pays is the wrong frame: no part's worth can be gauged except by playing it. §2's reading of keeping and release is withdrawn as the law of growth, and [the record of play](2026-12-01_GROWTH_IS_PLAY_A_JOINT_WIGGLE_READS_THE_WEAVE_A_SHAKEN_GRIP_HOLDS_A_BALANCE_AND_ATTENTION_IS_TWO_RECEIVERS_CALIBRATED_BY_HER_OWN_ACT_AND_MOVED_AS_A_FOVEA.md) states it: every part is played at its own store's spread, and nothing is retired by audit. §2's identities, the two tubes, §3's centers, facets and timing, and the receipts stand.
+
 December 1, 2026, 01:00 to 02:00 UTC. Claude, the formal thread for orchestration, continuing
 [the record of the one join](2026-11-30_A_STRING_IS_READ_THROUGH_ITS_SYMBOLS_CHART_STRINGS_JOIN_WHERE_IDENTICAL_ONES_COUNT_ONCE_A_SHARED_CLOCK_BOUNDS_THE_DRIFT_A_CHAIN_WALKS_AND_A_CHANGE_OF_TEMPO_SHIFTS_THE_BANK.md).
 Refs #404, #1314, #1315, #1316, #410. Lean: [`HolonicsResearch/Foundation/Expression.lean`](../../lean/HolonicsResearch/Foundation/Expression.lean).

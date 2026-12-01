@@ -17,6 +17,7 @@ Months: [December 2026](#december-2026), [November 2026](#november-2026), [Octob
 ## December 2026
 
 - 2026-12-01 [A part is expressed while its tension pays its upkeep at one price a center is a limb whose ports are her other parts and it joins two limbs at the clock they share through a store that covers their lag](2026-12-01_A_PART_IS_EXPRESSED_WHILE_ITS_TENSION_PAYS_ITS_UPKEEP_AT_ONE_PRICE_A_CENTER_IS_A_LIMB_WHOSE_PORTS_ARE_HER_OTHER_PARTS_AND_IT_JOINS_TWO_LIMBS_AT_THE_CLOCK_THEY_SHARE_THROUGH_A_STORE_THAT_COVERS_THEIR_LAG.md)
+- 2026-12-01 [Growth is play a joint wiggle reads the weave a shaken grip holds a balance and attention is two receivers calibrated by her own act and moved as a fovea](2026-12-01_GROWTH_IS_PLAY_A_JOINT_WIGGLE_READS_THE_WEAVE_A_SHAKEN_GRIP_HOLDS_A_BALANCE_AND_ATTENTION_IS_TWO_RECEIVERS_CALIBRATED_BY_HER_OWN_ACT_AND_MOVED_AS_A_FOVEA.md)
 - 2026-12-01 [Her facets are founded from her own mutual loss a handed clock runs past its stop and a facet that drives the circles it reads returns through them](2026-12-01_HER_FACETS_ARE_FOUNDED_FROM_HER_OWN_MUTUAL_LOSS_A_HANDED_CLOCK_RUNS_PAST_ITS_STOP_AND_A_FACET_THAT_DRIVES_THE_CIRCLES_IT_READS_RETURNS_THROUGH_THEM.md)
 
 ## November 2026
