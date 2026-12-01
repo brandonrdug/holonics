@@ -133,3 +133,14 @@ written on the voices. The question: does the bank with its facets come to stand
 - F6b (0.35): at 3,000, FB's cross code under TC's (z under −2).
 - F6c (0.50): FB's code panel within TC's scatter or under it.
 The rule: the line takes the bank with its facets where F6a or F6b holds with F6c.
+
+GUESS_F7, fixed 2026-12-01 05:14 UTC, before its run. The expression controller in the line: at each grip (every 600 sections) the
+facets held are each read for what they remove now (their columns zeroed) and kept while that pays their coordinates' upkeep, and new
+facets are founded on what remains at the price with their choice (found-facets on a state that holds facets). The first grip on FB's
+STATE.600 (from its MEAN.600): its three facets remove 0.0014, 0.0009 and 0.0006 bits a place against an upkeep of 0.0003 and are kept,
+and one is founded on the residual (0.00054), with the line feed on its low side. FG: from that state, 600 sections, a grip, and so on
+to 3,000 in all, read at every save as FB2 is (the same sections, no grip).
+- F7a (0.35): at 3,000, FG's long copies code under FB2's (paired, z under −2).
+- F7b (0.30): at 3,000, FG's cross code under FB2's (z under −2).
+- F7c (0.50): FG's code panel within FB2's scatter or under it.
+The rule: the line takes the grips where F7a or F7b holds with F7c.
