@@ -2327,7 +2327,8 @@ impl Constitution {
         // [the lead, December 1] The fovea ([`crate::field::fovea`]): its shares at each open place from the places' classes and the code
         // the face before it gave each symbol, then each face again with its term.
         if self.fovea.is_some() {
-            let codes: Vec<i64> = (0..n).map(|t| if t == 0 { 0 } else { crate::field::ratio_code(out.faces[t].masses[classes[t]], out.faces[t].total) }).collect();
+            // (the face's own code, `TowerFace::code`, the card's `level_face_code`: the same integers)
+            let codes: Vec<i64> = (0..n).map(|t| if t == 0 { 0 } else { out.faces[t].code(classes[t]) }).collect();
             out.fovea = (0..n).map(|t| crate::field::fovea::FoveaRows::shares(&self.exponential, classes, &codes, t)).collect();
             out.faces = x[n * dw..].chunks_exact(dw).enumerate().map(|(t, yt)| self.readout_face_heard(yt, &reaches, out.heard_at(t, dw), out.chart_at(t), out.fovea_at(t))).collect::<Result<_>>()?;
         }

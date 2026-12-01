@@ -8996,8 +8996,10 @@ extern "C" __global__ void field_fovea_codes(FieldWords w, const uint64_t *masse
         if (w.unresolved[t]) {
             const uint32_t r = w.site_region[t];
             const uint64_t first = w.region_off[r], heard = heard_of(w, r, (uint32_t)(w.region_off[r + 1] - first));
+            // the place's own symbol, the known site's at the same place (an open site's class is its target, a mark where it is not
+            // compared)
             if (t > first + heard) {
-                code = level_face_code(masses[t * w.A + w.classes[t]], totals[t]);
+                code = level_face_code(masses[t * w.A + w.classes[first + (t - first - heard)]], totals[t]);
             }
         }
         codes[t] = code;
