@@ -432,3 +432,15 @@ The rule: the line takes the weight. Read: the weight opened from zero at the li
 while it was small and 37.8 bits a row better at +1,800; the short moves gained at every save. The writes have not yet moved: at
 0.06 bits of logit a bit of evidence the gate opens by about one bit over a long copy's tenth item, short of what the stop needs, and the
 weight is still rising. It is carried on, read at each save with its writes.
+
+The line carried, read 17:25 UTC (p307, e5uo; gate 3 EQUAL on its build, and the evidence gate's parity EQUAL on it after the lap,
+p308b): FWE's STATE.1800 carried 3,600 sections (FWE2), each save's mean read on the panels (bits a row, the panel's mean):
+             FWE +1,800   +600    +1,200   +1,800   +2,400   +3,000   +3,600
+  code         0.71       0.63    0.58     0.54     0.51     0.49     0.47
+  cross        5.24       5.20    5.21     5.11     5.08     4.98     5.04
+  long        57.92      33.72   30.31    28.65    27.52    27.22    29.83
+(FW3, the line without the fovea's budget at the same sections as FWE's +1,800: code 0.69, cross 5.33, long 99.8.) The weight on the
+evidence stood at 13,048 on 2^-16 at +3,600 (0.2 bits of logit a bit of evidence), the bias at −9,251. Writes: code 198 of 256 at
++1,800 and 202 at +3,600 (FWE's 183); cross 411 and 428 of 672 (415); the long copies' first lines 9.44 and 8.10 items, the first slip at
+5.06 and 4.61, none whole, and one long row at +3,600 runs into a loop of her own line ("hscateplay = 0" written over and over), the
+fovea held to her own write.
