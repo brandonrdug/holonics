@@ -1,0 +1,17 @@
+A {'undamped_halts_fired': 0, 'undamped_amplitude_ratio_min': 0.9999999999999998, 'undamped_amplitude_ratio_max': 1.0000000000000002, 'damped_halts_fired': 200, 'damped_rounds_median': 43.0, 'damped_rounds_max': 258, 'damped_err_max': 16.282409534032404}
+B {'meet_dist_max': 0.08593093075314684, 'meet_dist_median': 0.04108010952578378, 'share_within_0.001': 0.0, 'rho_range': (0.6043575558493335, 0.89801736993078), 'heat_rel_err_max': 0.04242480696812782, 'heat_drift_after_1000_rounds_max': 0.04069819394601643}
+C {'heat_ratio_per_pass_min': 0.8099999999999974, 'heat_ratio_per_pass_max': 0.8100000000000026, 'expected': 0.81, 'passes_to_hundredth': [22]}
+D leak 0.003 {'shown_start': 26.461265898851696, 'shown_end': 0.26795287914603444, 'unshown_end': 0.3866135499810504, 'square_defect_end': 1.9642301013153146e-32, 'shown_min': 0.17304640908128988, 'entered_phase': False}
+D leak 0.0 {'shown_start': 26.461265898851696, 'shown_end': 1.6358393272600339e-28, 'unshown_end': 20.60424258020049, 'square_defect_end': 12.245516653961701, 'shown_min': 1.6357609694245822e-28, 'entered_phase': True, 'phase_start_step': 300, 'unshown_at_phase_start': 20.592762994019285, 'unshown_fall': 0.9994428532795359, 'shown_spread_decades': 25.61520550628254, 'corr_log_square_log_unshown': 0.997933683295608, 'unshown_end_over_phase_start': 1.000557457305974}
+A2 {'halts_fired': 200, 'err_max': 1.7763568394002505e-15, 'rounds_median': 2.0, 'rounds_max': 2}
+B2 {'meet_dist_max': 0.009979314788030269, 'share_within_spread': 1.0, 'heat_rel_err_max': 0.0017269734741315696, 'rounds_median': 30.0, 'rounds_max': 67}
+D2 leak 0.0003 {'shown_start': 26.461265898851696, 'shown_end': 0.007297063413507962, 'unshown_end': 0.02360377251965848, 'square_defect_end': 0.0009009854384874654, 'shown_min': 0.0020772499359187936, 'entered_phase': True, 'phase_start_step': 300, 'unshown_at_phase_start': 14.95137741970967, 'unshown_fall': 633.4316858568843, 'shown_spread_decades': 0.6788984346749829, 'corr_log_square_log_unshown': 0.998570972342233, 'unshown_end_over_phase_start': 0.0015787022062959083}
+D2 rows: step, shown loss, unshown error, square defect on her own outputs
+       0  26.46  29.6  25.26
+     300  0.009917  14.95  8.672
+    1000  0.002256  7.399  4
+    3000  0.004297  1.507  0.5519
+    6000  0.006051  0.3458  0.06348
+   10000  0.006692  0.104  0.01113
+   20000  0.007137  0.03275  0.001925
+   30000  0.007297  0.0236  0.000901
