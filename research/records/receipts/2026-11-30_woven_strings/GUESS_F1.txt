@@ -170,3 +170,11 @@ save. (b) MISSED: cross −0.045 (z −1.1), the pairs swinging between saves. (
 The rule: the line takes the text bank with its facets. Read: both lines lose the long copies as they train on, the line without the
 bank fastest (1.76 to 2.53 bits a place over 2,400 sections, where FB2 went 1.77 to 2.03); the bank's held circles with their facets keep
 what a long copy needs as the line's mix carries her away from it.
+
+GUESS_F8 scored 2026-12-01 06:54 UTC, on p291b (e5ua; the first p291 was killed by the host's memory at 06:09 UTC, three host
+jobs running at once). The balance's parity EQUAL; FBB trained 600 sections at a median of 927 ms. Paired against FB2's first 600 (bits a
+row, z): code +0.031 (+1.5), cross +0.042 (+1.7), long copies +0.35 (+0.3). Voices 0.10 at 205 (static 0.327), 0.30 at 105, 0.10 at 284
+(static 0.669), 0.17 at 40; long copies' writes: first slip 4.06, runs 4.
+(a) MISSED. (b) MISSED: voice 32 over FB's (0.30 against 0.16), voice 96 under (0.17 against 0.27), voice 64 at 0.669. (c) HELD.
+The rule: not taken at 600 sections. Its columns founded at zero carry the balance's covector from the first section; what they read
+at 600 is inside the panels' scatter.
