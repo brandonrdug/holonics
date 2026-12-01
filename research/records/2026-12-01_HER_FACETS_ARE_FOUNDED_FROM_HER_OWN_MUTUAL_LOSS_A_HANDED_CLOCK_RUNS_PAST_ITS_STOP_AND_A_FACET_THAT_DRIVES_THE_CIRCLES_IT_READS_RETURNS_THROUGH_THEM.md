@@ -265,6 +265,46 @@ host and card. The fovea's shares are such point shares, by its own evidence aga
 every face hers, bit for bit), its shares `f(c)` joined as the heard shares are, its gate's covector and her face's scaled return as the
 heard join's. Where her face is lost and the fovea's evidence stands, the comparison opens the gate; where her face holds, it keeps it.
 
+## 6.7 The evening: the fovea's budget, its evidence gate, and the stop that her mix teaches
+
+**What the line took.** The fovea's shares joined her face under a budget of their own (GUESS_F12: long copies 20.3 bits a row under
+the line without it at every save), and the budget's gate reads the fovea's own evidence through a weight founded at zero
+(GUESS_F14: the weight opened at the line's rate, the long copies 37.8 bits a row better at +1,800, the short moves better at every
+save). Carried 5,400 sections from that founding, the line reads code 0.37, cross 5.05 and long copies 30.9 bits a row (100 on the
+line without the fovea's budget), and writes 214 of 256 code lines and 438 of 672 short moves whole (164 and 417 this morning).
+
+**What it did not take.** The budget founded fully open (F13: loud at first, closed by its gate's rows); the evidence weight founded at
+one (F15: lowered by her own comparison, the short moves paying for it); the parafovea, the fovea's read of the source's next place
+(F16: learned at the line's rate it moved nothing in 1,800 sections); and her own drafts answered by the terrain's world (F17: her drafts
+are as short as her habit, eighteen places on the mean, and the world answered them in kind).
+
+**The stop.** Read by the answer's item, the line holds a long copy at 0.05 bits a place past its thirteenth item and pays its cost in the
+band where her mix's copies end (items 7 to 12, and the space after them, where she writes a line feed). Her free writes slip later than
+in the morning (the first slip at the sixth item, from the fourth) and still close near the eighth. Her mix shows no copy past seven
+items, and none of the four levers tried makes her meet one: the stop is a habit of the passage she has met, and what would move it is
+an act of hers past the habit (a draft drawn wider than her face, which is play's own draw at the spread) or a passage that holds one.
+
+## 6.8 Brandon's lens of 20:50 UTC: confusion, a fixed depth, and closure
+
+**The lens** (his words, read in his own message): the stop reads as confusion rather than incompetence, since she plainly holds what
+`copy`, `reverse` and `sum([…])` mean; a search that rides along sparsely crossed knots and propagates until something is satisfied;
+lightning's leaders; closure and conservation of faces, not instantaneous; and whether she has the autonomy to spend more time or
+space on a task.
+
+**What the engine does.** Every place takes the same four ticks over the same reach, and the writer draws once a read: her depth a
+place is the declaration's, never hers. At a copy's stop band her two receivers disagree (her face holds the mix's habit, the fovea the
+source's run: read by the answer's item, the face pays one to four bits a place there where the two receivers at their ceiling pay under
+a tenth), and the draw resolves that disagreement in one shot. Past the thirteenth item they agree and the copy is held.
+
+**What closure asks.** A stepped leader branches and probes and commits nothing until one branch closes a path; then the return stroke
+runs the closed path. For her, the condition is her own: the disagreement between her receivers at the place, against its own standing
+spread. Where it stands, the place propagates again before it is drawn, until the disagreement falls within its spread or a round leaves
+the face as it was (the release halts where its own gain dies, `release.halt-marginal-value`). The rounds are hers, never a count handed
+in. Two laws bind it: a place hearing itself flips each pass (the record of November 13), so a round must read the disagreement and not
+her own face back as news; and recursion helps only where the deposit runs through it (the same record; `release.writer-regime`), so the
+dwell runs in the comparison as in the writer. What closes when the two receivers keep disagreeing (frustration, no configuration that
+satisfies both) is the formal thread's question, and its answer decides whether a dwell ends in a choice or a loop.
+
 ## 7. What this could repeat
 
 - **A form handed in place of one grown** (the hand chart, the handed bank): every facet here is located from her mutual loss and

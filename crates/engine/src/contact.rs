@@ -2333,7 +2333,8 @@ impl Constitution {
         if self.fovea.is_some() {
             // (the face's own code, `TowerFace::code`, the card's `level_face_code`: the same integers)
             let codes: Vec<i64> = (0..n).map(|t| if t == 0 { 0 } else { out.faces[t].code(classes[t]) }).collect();
-            let (fovea, top): (Vec<_>, Vec<_>) = (0..n).map(|t| crate::field::fovea::FoveaRows::shares_and_evidence(&self.exponential, classes, &codes, t)).unzip();
+            let preview = self.fovea.as_ref().filter(|f| f.previews()).map(|f| f.alphabet);
+            let (fovea, top): (Vec<_>, Vec<_>) = (0..n).map(|t| crate::field::fovea::FoveaRows::shares_and_evidence(&self.exponential, classes, &codes, t, preview)).unzip();
             out.fovea = fovea;
             out.fovea_top = top;
             // [the lead, December 1] Under the fovea's budget ([`crate::field::heard::HeardJoin::Fovea`]) its shares are the second face's,
@@ -2343,7 +2344,7 @@ impl Constitution {
                     .fovea
                     .iter()
                     .map(|f| {
-                        let mut s: Vec<(usize, u128)> = f.iter().map(|&(c, s)| (c, (s.max(0) as u128) << (SHARE_BITS - FACE_BITS))).collect();
+                        let mut s: Vec<(usize, u128)> = f.iter().filter(|&&(c, _)| c < d.alphabet).map(|&(c, s)| (c, (s.max(0) as u128) << (SHARE_BITS - FACE_BITS))).collect();
                         s.sort_unstable_by_key(|&(c, _)| c);
                         s
                     })

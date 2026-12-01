@@ -444,3 +444,83 @@ evidence stood at 13,048 on 2^-16 at +3,600 (0.2 bits of logit a bit of evidence
 +1,800 and 202 at +3,600 (FWE's 183); cross 411 and 428 of 672 (415); the long copies' first lines 9.44 and 8.10 items, the first slip at
 5.06 and 4.61, none whole, and one long row at +3,600 runs into a loop of her own line ("hscateplay = 0" written over and over), the
 fovea held to her own write.
+
+Read by the answer's item on FWE2's mean at +3,600 (read-fovea, e5uo), the joined face of the line now holds a long copy past its
+thirteenth item at 0.05 bits a place and pays its cost in the band where the mix's copies end: items 7 to 12 at 1.0 to 1.9 bits a place,
+and the space after them at 1.7 to 4.3 (where she writes a line feed); a free write drawn through that band at those codes closes there
+more often than not, which is the stop her writes show.
+
+GUESS_F15, fixed 2026-12-01 17:27 UTC, before its run (e5uo). The gate's weight on the evidence founded at one bit of logit a bit of
+evidence: the budget's logit is then the fovea's evidence against the hypothesis of no source in its own unit, the formal record §4.3's
+partition, the weight's own scale and no dial (the line's weight learned from zero stands at 0.2 after 5,400 sections). FWK: FWE2's
+STATE.3600 with the weight at one, 1,800 sections; control FWE3: the same state carried 1,800 sections as it stands.
+- F15a: at +1,800 the long copies' first lines run at least two items longer on average than FWE3's, or four or more are written whole.
+- F15b: the mean over the three saves of FWK − FWE3 on the long copies stands at −3 bits a row or under.
+- F15c: the code panel within ±0.03 of FWE3's and the cross panel at +0.05 or under, at the mean of the saves, and no more code-panel
+  writes that run into a loop of their own line than FWE3's.
+The rule: the line takes the weight at one where F15a or F15b holds with F15c.
+
+GUESS_F16, fixed 2026-12-01 18:03 UTC, before its parity and its run (e5up). The parafovea: each lag past one also reads the source's next
+place, `u_(i−d+1)`, at its weight over the same total, and that read enters her face through a map of its own, `y = rel(K r + K₂ r₂, 16)`,
+`K₂` founded at zero (every face hers, bit for bit). Why: at a copy's end the fovea's read is the source's space either way; only the
+source's next place (an item, or the `=` that closes it) tells a copy that goes on from one that ends, and her mix's copies teach that
+distinction at every copy's end. Host: founded at zero every face is kept, and planted its map's covector met the code's difference.
+Its parity on FB2_fove_parity with the parafovea founded and both maps planted, then FWP from FWE2's STATE.3600 with the parafovea,
+1,800 sections, beside FWE3 (the same state carried, p309's control).
+- F16a: at +1,800 the long copies' first lines run at least two items longer on average than FWE3's, or four or more are written whole.
+- F16b: the mean over the three saves of FWP − FWE3 on the long copies stands at −3 bits a row or under.
+- F16c: the code panel within ±0.03 of FWE3's and the cross panel at +0.05 or under at the mean of the saves, and no more code-panel
+  writes that run into a loop of their own line than FWE3's.
+The rule: the line takes the parafovea where F16a or F16b holds with F16c.
+
+GUESS_F15 scored 2026-12-01 18:25 UTC, on p309 (e5uo). Paired, FWK − FWE3 at the same sections (bits a row, z):
+  +600     code +0.020 (+1.0)   cross +0.153 (+3.3)   long −7.78 (−13.9)
+  +1,200   code +0.024 (+1.1)   cross +0.130 (+3.2)   long −3.04 (−4.2)
+  +1,800   code +0.032 (+1.6)   cross +0.093 (+2.3)   long −1.61 (−2.8)
+  means    code +0.025          cross +0.126          long −4.14
+The weight fell from one to 0.74 by +1,800. Writes at +1,800: the long copies' first lines 8.81 items (FWE3's 9.28), the first slip at
+6.25 (5.25), none whole; cross 433 of 672 (440), code 205 of 256 (210); one cross row loops (none for FWE3).
+(a) MISSED. (b) HELD. (c) MISSED: the cross panel stood over +0.05 at every save.
+The rule: not taken. Read: at one bit of logit a bit of evidence the fovea's shares take more of the short moves' places than her face
+should give them, and the comparison lowers the weight toward the line's own; the long copies' slip comes later but the line still
+closes at the eighth item, and the closing is the source's end she cannot see, which the parafovea (GUESS_F16) reads. The line carried
+as it stands (FWE3) reads code 0.43, cross 4.94 and long 29.5 bits a row at +1,800, with code 210 of 256 and cross 440 of 672 written whole.
+
+GUESS_F16 scored 2026-12-01 19:03 UTC, on p310 (e5up). Parity EQUAL on FB2_fovp_parity (3 sections); FWP's sections at a median of 948
+ms. Paired, FWP − FWE3 at the same sections (bits a row, z):
+  +600     code +0.009 (+0.5)   cross −0.078 (−3.6)   long −0.04 (−0.2)
+  +1,200   code +0.033 (+1.5)   cross −0.023 (−0.9)   long +0.20 (+0.8)
+  +1,800   code +0.056 (+2.3)   cross +0.060 (+2.1)   long +0.66 (+1.5)
+  means    code +0.033          cross −0.014          long +0.28
+Writes at +1,800: the long copies' first lines 9.22 items (FWE3's 9.28), the first slip at 5.03 (5.25), none whole; cross 440 of 672
+(440), code 197 of 256 (210); no loops.
+(a) MISSED. (b) MISSED. (c) MISSED by the code panel (+0.033, and 13 fewer code lines whole).
+The rule: not taken. Read: founded at zero and learned at the line's rate, the parafovea's map moved nothing on the long copies in 1,800
+sections; what it must learn (the source's `=` read at the place after a copy's last item, against an item read everywhere before it) is
+shown once a copy in her mix, and at the share the fovea's partition gives that read the covector reaching `K₂` is small.
+
+GUESS_F17, fixed 2026-12-01 19:04 UTC, before its run (e5uo). Calibration by her own loud acts (the formal record of December 1 §6 item 3;
+the act answered in kind of November 23): the terrain's world joined to the line's pass (`set-world … terrain 16 1 96`): one terrain
+region in sixteen is an act, its records but the last the prompt, she drafts the last record's expression herself (up to 96 places, by
+her own writer) and the world answers what she wrote, the answer compared and her draft known. Her mix's copies stop at seven items; her
+drafts are her own plays, and a draft past seven items is answered whole. FWA: FWE3's STATE.1800 with the world, 1,800 sections; control
+FWE4: the same state carried as it stands.
+- F17a: at +1,800 the long copies' first lines run at least two items longer on average than FWE4's, or four or more are written whole.
+- F17b: the mean over the three saves of FWA − FWE4 on the long copies stands at −3 bits a row or under.
+- F17c: the code panel within ±0.03 of FWE4's and the cross panel at +0.05 or under at the mean of the saves.
+The rule: the line takes the world where F17a or F17b holds with F17c. The sections' time is read at the first 100 against FWE4's; the run
+stops at three times FWE4's median.
+
+GUESS_F17 scored 2026-12-01 20:40 UTC, on p311b (e5uo). FWA's sections at a median of 2,176 ms against FWE4's 981 (her drafts: 4,689 acts
+over 1,655 sections, 2,171 read by the world, 85,156 drafted places, 16,219 answered). Paired, FWA − FWE4 (bits a row, z):
+  +600     code −0.000 (−0.0)   cross −0.053 (−2.0)   long −1.22 (−4.1)
+  +1,200   code +0.003 (+0.2)   cross −0.025 (−0.7)   long −2.25 (−6.1)
+  +1,800   code +0.011 (+0.6)   cross −0.031 (−1.1)   long +0.13 (+0.3)
+  means    code +0.005          cross −0.036          long −1.11
+Writes at +1,800: the long copies' first lines 7.94 items (FWE4's 8.00), the first slip at 6.09 (6.12), none whole; cross 430 of 672
+(438), code 217 of 256 (214).
+(a) MISSED. (b) MISSED. (c) HELD.
+The rule: not taken. Read: her own drafts are as short as her habit (18 places a draft on the mean), so the world answered short copies
+in kind and taught nothing past the eighth item, at more than twice a section's time. The line carried as it stands (FWE4, 5,400
+sections past FWE's founding) reads code 0.37, cross 5.05 and long 30.9 bits a row, with code 214 of 256 and cross 438 of 672 written
+whole.

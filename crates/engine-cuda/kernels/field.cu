@@ -9009,7 +9009,7 @@ extern "C" __global__ void field_fovea_codes(FieldWords w, const uint64_t *masse
 // Then each open place's weight a class (`[t][A]` on `2^(−62)`, zero first): each lag's evidence, the codes of the places that agree back
 // from the place, its weight `2^(E − top)` read through the exponential's resident face and added to the class one lag back; and the
 // weight of no source, `2^(−top)`, beside them in `none`. One thread a site, its own row alone.
-extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *codes, uwide *weights, uwide *none, int64_t *tops) {
+extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *codes, uwide *weights, uwide *none, int64_t *tops, uwide *weights2, uint32_t preview) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
         none[t] = 0;
         tops[t] = 0;
@@ -9054,7 +9054,12 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
             bool met;
             const wide e = at_face(evidence(d, &met));
             if (met) {
-                weights[t * w.A + cls(i - d)] += (uwide)below_one_face(e - top, w.face, w.digits);
+                const uwide wv = (uwide)below_one_face(e - top, w.face, w.digits);
+                weights[t * w.A + cls(i - d)] += wv;
+                // [the lead, December 1] the parafovea: the source's next place, at the same weight (a lag past one)
+                if (preview && d >= 2) {
+                    weights2[t * w.A + cls(i - d + 1)] += wv;
+                }
             }
         }
         none[t] = (uwide)below_one_face(-top, w.face, w.digits);
@@ -9063,9 +9068,9 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
 
 // Then each place's shares, compacted: `share = (weight 2^16) / (none + Σ weight)` at each class whose share stands, in class order, with
 // their count. One thread a site.
-extern "C" __global__ void field_fovea_shares(FieldWords w, const uwide *weights, const uwide *none, uint32_t *fcls, int64_t *fval, uint32_t *fn) {
+extern "C" __global__ void field_fovea_shares(FieldWords w, const uwide *weights, const uwide *none, uint32_t *fcls, int64_t *fval, uint32_t *fn, const uwide *weights2, uint32_t *fcls2, int64_t *fval2, uint32_t *fn2, uint32_t preview) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
-        uint32_t n = 0;
+        uint32_t n = 0, n2 = 0;
         if (w.unresolved[t] && none[t] != 0) {
             uwide total = none[t];
             for (uint32_t c = 0; c < w.A; c++) {
@@ -9080,8 +9085,23 @@ extern "C" __global__ void field_fovea_shares(FieldWords w, const uwide *weights
                     n += 1;
                 }
             }
+            // the parafovea's shares over the same total
+            if (preview) {
+                for (uint32_t c = 0; c < w.A; c++) {
+                    const uwide wc = weights2[t * w.A + c];
+                    const int64_t share = wc == 0 ? 0 : (int64_t)((wc << FACE_BITS) / total);
+                    if (share > 0) {
+                        fcls2[t * w.A + n2] = c;
+                        fval2[t * w.A + n2] = share;
+                        n2 += 1;
+                    }
+                }
+            }
         }
         fn[t] = n;
+        if (preview) {
+            fn2[t] = n2;
+        }
     }
 }
 
@@ -9089,10 +9109,12 @@ extern "C" __global__ void field_fovea_shares(FieldWords w, const uwide *weights
 // [the lead, December 1 12:40 UTC] The fovea's term over the read symbol's word (the host's `FoveaRows::logits`): at each open site with
 // shares, the read `r = rel(Σ_j f_j E(c_j), 16)`, the lift `y = rel(K r, 16)` and `z(a) += rel(⟨E(a), y⟩, 16)`. One block a site, the read
 // and the lift in shared memory (`2D` words), its threads striding the width and the alphabet.
-extern "C" __global__ void field_fovea_logits(FieldWords w, const int32_t *k, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, int64_t *z) {
+extern "C" __global__ void field_fovea_logits(FieldWords w, const int32_t *k, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, int64_t *z, const uint32_t *fcls2, const int64_t *fval2, const uint32_t *fn2, uint32_t preview) {
     extern __shared__ int64_t ry[];
     int64_t *r = ry;
     int64_t *y = ry + w.D;
+    int64_t *r2 = ry + 2 * w.D;
+    const uint64_t dd = (uint64_t)w.D * w.D;
     for (uint64_t t = blockIdx.x; t < w.T; t += gridDim.x) {
         if (!w.unresolved[t] || fn[t] == 0) {
             continue;
@@ -9103,12 +9125,24 @@ extern "C" __global__ void field_fovea_logits(FieldWords w, const int32_t *k, co
                 sum += (wide)w.theta[w.enc + (uint64_t)fcls[t * w.A + j] * w.D + i] * (wide)fval[t * w.A + j];
             }
             r[i] = (int64_t)rel(sum, FACE_BITS);
+            if (preview) {
+                wide s2 = 0;
+                for (uint32_t j = 0; j < fn2[t]; j++) {
+                    s2 += (wide)w.theta[w.enc + (uint64_t)fcls2[t * w.A + j] * w.D + i] * (wide)fval2[t * w.A + j];
+                }
+                r2[i] = (int64_t)rel(s2, FACE_BITS);
+            }
         }
         __syncthreads();
         for (uint32_t x = threadIdx.x; x < w.D; x += blockDim.x) {
             wide sum = 0;
             for (uint32_t i = 0; i < w.D; i++) {
                 sum += (wide)k[(uint64_t)x * w.D + i] * (wide)r[i];
+            }
+            if (preview) {
+                for (uint32_t i = 0; i < w.D; i++) {
+                    sum += (wide)k[dd + (uint64_t)x * w.D + i] * (wide)r2[i];
+                }
             }
             y[x] = (int64_t)rel(sum, FACE_BITS);
         }
@@ -9171,20 +9205,28 @@ extern "C" __global__ void field_fovea_gate_top_back(FieldWords w, const wide *d
 
 // And its return, first each site's read and its lift's covector (the host's `FoveaRows::returned`): `r` as above and
 // `δy[x] = rel(Σ_a δz(a) E(a)[x], 16)`, each `[T][D]`, zero at a site the fovea does not read.
-extern "C" __global__ void field_fovea_dyr(FieldWords w, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, const int64_t *dz, int64_t *dy, int64_t *r) {
+extern "C" __global__ void field_fovea_dyr(FieldWords w, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, const int64_t *dz, int64_t *dy, int64_t *r, const uint32_t *fcls2, const int64_t *fval2, const uint32_t *fn2, int64_t *r2, uint32_t preview) {
     for (uint64_t t = blockIdx.x; t < w.T; t += gridDim.x) {
         const bool reads = w.unresolved[t] && fn[t] > 0;
         for (uint32_t i = threadIdx.x; i < w.D; i += blockDim.x) {
-            wide rs = 0, ds = 0;
+            wide rs = 0, ds = 0, r2s = 0;
             if (reads) {
                 for (uint32_t j = 0; j < fn[t]; j++) {
                     rs += (wide)w.theta[w.enc + (uint64_t)fcls[t * w.A + j] * w.D + i] * (wide)fval[t * w.A + j];
+                }
+                if (preview) {
+                    for (uint32_t j = 0; j < fn2[t]; j++) {
+                        r2s += (wide)w.theta[w.enc + (uint64_t)fcls2[t * w.A + j] * w.D + i] * (wide)fval2[t * w.A + j];
+                    }
                 }
                 for (uint32_t a = 0; a < w.A; a++) {
                     ds += (wide)dz[t * w.A + a] * (wide)w.theta[w.enc + (uint64_t)a * w.D + i];
                 }
             }
             r[t * w.D + i] = reads ? (int64_t)rel(rs, FACE_BITS) : 0;
+            if (preview) {
+                r2[t * w.D + i] = reads ? (int64_t)rel(r2s, FACE_BITS) : 0;
+            }
             dy[t * w.D + i] = reads ? (int64_t)rel(ds, FACE_BITS) : 0;
         }
     }
