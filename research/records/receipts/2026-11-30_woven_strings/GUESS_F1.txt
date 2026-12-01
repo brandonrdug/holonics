@@ -472,3 +472,16 @@ Its parity on FB2_fove_parity with the parafovea founded and both maps planted, 
 - F16c: the code panel within ±0.03 of FWE3's and the cross panel at +0.05 or under at the mean of the saves, and no more code-panel
   writes that run into a loop of their own line than FWE3's.
 The rule: the line takes the parafovea where F16a or F16b holds with F16c.
+
+GUESS_F15 scored 2026-12-01 18:25 UTC, on p309 (e5uo). Paired, FWK − FWE3 at the same sections (bits a row, z):
+  +600     code +0.020 (+1.0)   cross +0.153 (+3.3)   long −7.78 (−13.9)
+  +1,200   code +0.024 (+1.1)   cross +0.130 (+3.2)   long −3.04 (−4.2)
+  +1,800   code +0.032 (+1.6)   cross +0.093 (+2.3)   long −1.61 (−2.8)
+  means    code +0.025          cross +0.126          long −4.14
+The weight fell from one to 0.74 by +1,800. Writes at +1,800: the long copies' first lines 8.81 items (FWE3's 9.28), the first slip at
+6.25 (5.25), none whole; cross 433 of 672 (440), code 205 of 256 (210); one cross row loops (none for FWE3).
+(a) MISSED. (b) HELD. (c) MISSED: the cross panel stood over +0.05 at every save.
+The rule: not taken. Read: at one bit of logit a bit of evidence the fovea's shares take more of the short moves' places than her face
+should give them, and the comparison lowers the weight toward the line's own; the long copies' slip comes later but the line still
+closes at the eighth item, and the closing is the source's end she cannot see, which the parafovea (GUESS_F16) reads. The line carried
+as it stands (FWE3) reads code 0.43, cross 4.94 and long 29.5 bits a row at +1,800, with code 210 of 256 and cross 440 of 672 written whole.
