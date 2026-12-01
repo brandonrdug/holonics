@@ -1888,9 +1888,11 @@ pub fn write_sentence_panel(args: &[String]) -> Result<()> {
 /// the rest by key. A ruler's rows: no section writes one of them.
 pub fn write_cross_panel(args: &[String]) -> Result<()> {
     use crate::world::{cross_record, cross_record_held, mix, KINDS, SETS};
-    if args.len() != 2 && args.len() != 3 {
-        return Err("write-cross-panel OUT [BEFORE]".into());
+    if !(2..=4).contains(&args.len()) {
+        return Err("write-cross-panel OUT [BEFORE [SCALE]]".into());
     }
+    // [the lead, December 1] SCALE times each set's held rows (one where not given), so a gap the day's arms showed stands over the panel's scatter.
+    let scale: u64 = args.get(3).map_or(Ok(1), |a| a.parse())?;
     let out = Path::new(&args[1]);
     if out.exists() {
         return Err(format!("{} exists", out.display()).into());
@@ -1907,19 +1909,19 @@ pub fn write_cross_panel(args: &[String]) -> Result<()> {
         row += 1;
     };
     for kind in 0..2 {
-        for n in 0..16 {
+        for n in 0..16 * scale {
             write(KINDS[kind].to_string(), kind, n, cross_record_held(kind, None, "key", n), &mut text);
         }
     }
     for width in 1..=5usize {
-        for n in 0..8 {
+        for n in 0..8 * scale {
             write(format!("product-w{width}"), 2, n, cross_record_held(2, Some(width), if width == 4 { "width" } else { "key" }, n), &mut text);
         }
     }
     for kind in 3..KINDS.len() {
         for (set, name) in SETS.iter().enumerate() {
             let why = if set == 1 { "set" } else if KINDS[kind] == "reverse" && set == 2 { "pair" } else { "key" };
-            for n in 0..8 {
+            for n in 0..8 * scale {
                 write(format!("{}-{name}", KINDS[kind]), kind, n, cross_record_held(kind, Some(set), why, n), &mut text);
             }
         }
@@ -1929,20 +1931,23 @@ pub fn write_cross_panel(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the lead, November 30] `write-code-panel OUT`: **the code world's held panel** (`athena::code::record_held`): for each of
-/// its eight kinds, eight held records with none before, each row `code:KIND:hN`, the prompt `>>> EXPRESSION` and its line feed, and the
+/// [measurement; the lead, November 30] `write-code-panel OUT [PER_KIND]`: **the code world's held panel** (`athena::code::record_held`):
+/// for each of its eight kinds, `PER_KIND` held records (eight where not given) with none before, each row `code:KIND:hN`, the prompt `>>> EXPRESSION` and its line feed, and the
 /// interpreter's value. A ruler's table for `write-next`; the records are generated, nothing private.
 pub fn write_code_panel(args: &[String]) -> Result<()> {
-    if args.len() != 2 {
-        return Err("write-code-panel OUT".into());
+    if args.len() != 2 && args.len() != 3 {
+        return Err("write-code-panel OUT [PER_KIND]".into());
     }
     let out = Path::new(&args[1]);
     if out.exists() {
         return Err(format!("{} exists", out.display()).into());
     }
+    // [the lead, December 1] PER_KIND records a kind (eight where not given): a panel of 64 rows scatters by about 4 at one half, where the
+    // day's arms differed by 3 to 5.
+    let per: u64 = args.get(2).map_or(Ok(8), |a| a.parse())?;
     let mut text = String::new();
     for (kind, name) in crate::code::KINDS.iter().enumerate() {
-        for n in 0..8u64 {
+        for n in 0..per {
             let (e, a) = crate::code::record_held(kind, n);
             text.push_str(&format!("code:{name}:h{n}\t{}\\n\t{}\n", String::from_utf8_lossy(&e), String::from_utf8_lossy(&a)));
         }
