@@ -2057,11 +2057,16 @@ pub fn set_bank_gate_rate(args: &[String]) -> Result<()> {
 /// [the lead, November 30] With `shares weave T:H,T:H,…` the strings at those ticks and heads are woven with the block's own
 /// ([`holonics_engine::field::heard::HeardRows::weave`]), founded on its own string: its grip one, every woven string's zero.
 pub fn found_heard(args: &[String]) -> Result<()> {
-    let usage = "found-heard STATE STATE_SHA OUT TICK HEAD RATE [shares [weave T:H,T:H,…]]";
-    if !(args.len() == 7 || (args.len() == 8 && args[7] == "shares") || (args.len() == 10 && args[7] == "shares" && args[8] == "weave")) {
+    let usage = "found-heard STATE STATE_SHA OUT TICK HEAD RATE [shares [weave T:H,T:H,…] | fovea]";
+    if !(args.len() == 7 || (args.len() == 8 && (args[7] == "shares" || args[7] == "fovea")) || (args.len() == 10 && args[7] == "shares" && args[8] == "weave")) {
         return Err(usage.into());
     }
-    let join = if args.len() >= 8 { holonics_engine::field::heard::HeardJoin::Shares } else { holonics_engine::field::heard::HeardJoin::Rows };
+    // [the lead, December 1] `fovea`: the fovea's shares joined with her face under a budget of their own (`HeardJoin::Fovea`)
+    let join = match args.get(7).map(String::as_str) {
+        Some("fovea") => holonics_engine::field::heard::HeardJoin::Fovea,
+        Some(_) => holonics_engine::field::heard::HeardJoin::Shares,
+        None => holonics_engine::field::heard::HeardJoin::Rows,
+    };
     let weave: Vec<(usize, usize)> = match args.get(9) {
         Some(list) => list.split(',').map(|th| th.split_once(':').and_then(|(t, h)| Some((t.parse().ok()?, h.parse().ok()?))).ok_or(usage)).collect::<std::result::Result<_, _>>()?,
         None => Vec::new(),

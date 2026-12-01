@@ -501,9 +501,10 @@ impl Constitution {
                 Some((h, w)) => (h, w.split(' ').map(|th| th.split_once(':').and_then(|(t, h)| Some((t.parse::<usize>().ok()?, h.parse::<usize>().ok()?))).ok_or(TowerError::Refused("a woven string that is not TICK:HEAD"))).collect::<Result<Vec<_>>>()?),
                 None => (head, Vec::new()),
             };
-            let (counts, join) = match head.strip_suffix(" shares") {
-                Some(rest) => (rest, crate::field::heard::HeardJoin::Shares),
-                None => (head, crate::field::heard::HeardJoin::Rows),
+            let (counts, join) = match (head.strip_suffix(" shares"), head.strip_suffix(" fovea")) {
+                (Some(rest), _) => (rest, crate::field::heard::HeardJoin::Shares),
+                (None, Some(rest)) => (rest, crate::field::heard::HeardJoin::Fovea),
+                (None, None) => (head, crate::field::heard::HeardJoin::Rows),
             };
             let w: Vec<usize> = counts.split(' ').skip(1).map(|x| x.parse::<usize>().map_err(|_| TowerError::Refused("heard rows whose tick and head are not counts"))).collect::<Result<_>>()?;
             let [tick, h] = w[..] else { return refuse("heard rows that are not a tick and a head") };

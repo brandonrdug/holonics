@@ -920,7 +920,9 @@ impl Constitution {
                     for (slot, &a) in dr.iter_mut().zip(&hr.gate[..dw]) {
                         *slot = fit64(i128::from(*slot) + release(b.gate * i128::from(a), MATERIAL_BITS))?;
                     }
-                    if hr.weave.is_empty() {
+                    if hr.join == crate::field::heard::HeardJoin::Fovea {
+                        // the fovea's placement is held: its shares' covector returns nowhere
+                    } else if hr.weave.is_empty() {
                         let at_row = hr.head * sites + n + t;
                         let row = &pass.ticks[hr.tick].rows[at_row];
                         heard_dp[hr.tick][at_row] = row.iter().map(|src| mix.shares.iter().zip(&b.shares).find(|((u, _), _)| *u == classes[src.j as usize]).map_or(0, |(_, &d)| d)).collect();

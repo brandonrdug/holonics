@@ -354,3 +354,14 @@ long copies' reference items cost nine bits a row less at every save, where the 
 writes still close the line near the eighth item, because the code of the reference falls while the draw at the stop still takes the line
 feed her habit holds. The face and the fovea's read still meet as logits added; the partition between two receivers by each one's own
 running code, which lets the read take the place where her face is lost, is the next build.
+
+GUESS_F12, fixed 2026-12-01 13:33 UTC, before its parity and its run (e5uk). The fovea's shares joined with her face under a budget of
+their own (`HeardJoin::Fovea`, the record's §6.6): `J(a) = (1 − g σ) m(a) + g f(a) T`, the gate `g` the second mass of
+`tempered([0, ℓ], 1)`, `ℓ = rel(⟨gate, r̂⟩, 24) + bias` founded at zero (the budget opens at half: the fovea's shares take their part of
+every place they read, a loud act the comparison answers), the shares' covector held. Host: the gate's covector met the code's difference
+(its bias within half a percent). Its parity on FB2_fovw_parity with the budget and its gate planted, then from the line's head (FW2's
+STATE.1200, the word's fovea taken) FWB with the budget and FW3 without it, 1,800 sections each, read at each save.
+- F12a: the mean over the three saves of FWB − FW3 on the long copies stands at −5 bits a row or under.
+- F12b: at +1,800 the long copies' first lines run at least two items longer on average than FW3's, or four or more are written whole.
+- F12c: the code panel within ±0.03 and the cross panel within ±0.05 or under, at the mean of the saves.
+The rule: the line takes the budget where F12a or F12b holds with F12c.

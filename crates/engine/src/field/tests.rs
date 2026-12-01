@@ -3089,6 +3089,48 @@ fn a_fovea_founded_at_zero_keeps_every_face_and_its_map_returns_the_codes_differ
     assert!(read > 0 && 4 * agree >= 3 * read, "the fovea's map against the code's difference: {agree} of {read}");
 }
 
+/// [definition; the lead, December 1] **The fovea's shares joined with her face under a budget of their own** (`HeardJoin::Fovea`): on a
+/// strand that repeats itself the second face's shares are the fovea's at every place past the first repeat, and the budget's gate
+/// entries' covector matches the code's difference (the shares' placement held: what they read moves no share).
+#[test]
+fn the_foveas_budget_joins_its_shares_with_her_face_and_its_gate_returns_the_codes_difference() {
+    let past = true;
+    let mut field = circled_shaped(1);
+    let d = field.declaration;
+    let classes: Vec<usize> = [1usize, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1].iter().map(|&c| c % d.alphabet).collect();
+    assert!(field.with_heard_joined(0, 0, crate::field::heard::HeardJoin::Fovea).is_err(), "no budget without a fovea");
+    field.fovea = Some(crate::field::fovea::FoveaRows::founded(d.alphabet, d.width));
+    let plain = field.strand_pass(&classes, false, past).unwrap();
+    let mut budget = field.with_heard_joined(0, 0, crate::field::heard::HeardJoin::Fovea).unwrap().0;
+    let text = budget.to_text();
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the budget round-trips");
+    let pass = budget.strand_pass(&classes, false, past).unwrap();
+    assert!(pass.shares.iter().skip(6).all(|s| !s.is_empty()), "the second face's shares are the fovea's past the first repeat");
+    assert_ne!(pass.faces, plain.faces, "the budget opens at half: the fovea's shares take their part of each place");
+    for (k, v) in budget.heard.as_mut().unwrap().gate.iter_mut().enumerate() {
+        *v = if k % 3 == 0 { 1 << 20 } else { -(1 << 19) };
+    }
+    let code = |f: &Constitution| -> i64 { f.strand_pass(&classes, false, past).unwrap().faces.iter().zip(&classes).skip(1).map(|(fc, &c)| crate::field::ratio_code(fc.masses[c], fc.total)).sum() };
+    let pass = budget.strand_pass(&classes, true, past).unwrap();
+    let mut g = vec![0i128; budget.material_len()];
+    budget.strand_returned(&classes, &classes, &pass, &mut g).unwrap();
+    let at = budget.heard_at().unwrap();
+    let (mut read, mut agree) = (0, 0);
+    for k in (0..budget.heard.as_ref().unwrap().gate.len()).filter(|&k| g[at + k] != 0) {
+        let nudged = |delta: i32| { let mut f = budget.clone(); f.heard.as_mut().unwrap().gate[k] += delta; f };
+        let delta = 1 << 14;
+        let measured = code(&nudged(delta)) - code(&nudged(-delta));
+        // a slope's covector is the budget's (2^-24 bits a bit of logit) times the read (2^-16), the slope read at 2^-24; the bias's the
+        // budget's alone, the bias on the logit's 2^-16; the code on 2^-20
+        let shift = if k < d.width { 24 + 16 + 24 - 20 } else { 24 + 16 - 20 };
+        let predicted = (g[at + k] * 2 * i128::from(delta)) >> shift;
+        read += 1;
+        agree += usize::from((measured as i128 - predicted).abs() <= predicted.abs() / 4 + 64 * classes.len() as i128);
+        eprintln!("FOVEA_BUDGET_PROBE k={k} measured={measured} predicted={predicted}");
+    }
+    assert!(read > 0 && 4 * agree >= 3 * read, "the budget's gate against the code's difference: {agree} of {read}");
+}
+
 /// [definition; the lead, November 30] **A bank of circles at coprime periods**: its periods are primes spread by a circle's own band;
 /// each circle's gate closes in its period (the `P`-fold turn of its Cayley step lands within a grain's turn of one full turn) and holds
 /// two of its turns (`|γ|` at `1 − 1/(2P)` within a grain); founded, every face of the law and of a strand is the field's before it.

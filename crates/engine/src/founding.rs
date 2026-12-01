@@ -1261,11 +1261,17 @@ impl Constitution {
         if weave.iter().enumerate().any(|(i, &(t, h))| t >= self.declaration.ticks || h >= self.declaration.heads || (t, h) == (tick, head) || weave[..i].contains(&(t, h))) || (!weave.is_empty() && join != crate::field::heard::HeardJoin::Shares) {
             return refuse("a woven string outside the ticks or heads, the block's own, woven twice, or a weave off the second face");
         }
+        if join == crate::field::heard::HeardJoin::Fovea && (self.fovea.is_none() || !weave.is_empty()) {
+            return refuse("the fovea's budget on a field with no fovea, or woven");
+        }
         let total = self.material_len();
         let mut out = self.clone();
         out.heard = Some(if weave.is_empty() { crate::field::heard::HeardRows::founded_joined(tick, head, self.declaration.width, join) } else { crate::field::heard::HeardRows::founded_woven(tick, head, self.declaration.width, weave) });
-        let mut from: Vec<Option<usize>> = (0..total).map(Some).collect();
-        from.resize(out.material_len(), None);
+        // [the lead, December 1] The heard block stands in the material before the chart and the fovea ([`Constitution::material`]), so
+        // the entries after it move by its length (until then the map laid it last, which held only on a field with neither).
+        let at = out.heard_at().ok_or(TowerError::Refused("heard rows with no place in the material"))?;
+        let len = out.material_len() - total;
+        let from: Vec<Option<usize>> = (0..out.material_len()).map(|k| if k < at { Some(k) } else if k < at + len { None } else { Some(k - len) }).collect();
         Ok((out, from))
     }
 
@@ -1816,9 +1822,7 @@ impl Learner {
                 if l.spread.len() != self.field.families_all().len() {
                     return refuse("a lattice whose families do not meet the field's");
                 }
-                let mut spread = l.spread.clone();
-                spread.resize(field.families_all().len(), 0);
-                Some(l.grown(spread, mapped(&l.rest)))
+                Some(l.grown(spreads_mapped(&self.field, &field, &l.spread, &from_map), mapped(&l.rest)))
             }
             None => None,
         };
@@ -2460,12 +2464,10 @@ impl Learner {
         let carried = self.carried.as_ref().map(|(a, b)| (mapped(a), mapped(b)));
         let lattice = match &self.lattice {
             Some(l) => {
-                let mut spread = l.spread.clone();
-                spread.resize(field.families_all().len(), 0);
                 if l.spread.len() != self.field.families_all().len() {
                     return refuse("a lattice whose families do not meet the field's");
                 }
-                Some(l.grown(spread, mapped(&l.rest)))
+                Some(l.grown(spreads_mapped(&self.field, &field, &l.spread, &from_map), mapped(&l.rest)))
             }
             None => None,
         };
@@ -2498,12 +2500,10 @@ impl Learner {
         let carried = self.carried.as_ref().map(|(a, b)| (mapped(a), mapped(b)));
         let lattice = match &self.lattice {
             Some(l) => {
-                let mut spread = l.spread.clone();
-                spread.resize(field.families_all().len(), 0);
                 if l.spread.len() != self.field.families_all().len() {
                     return refuse("a lattice whose families do not meet the field's");
                 }
-                Some(l.grown(spread, mapped(&l.rest)))
+                Some(l.grown(spreads_mapped(&self.field, &field, &l.spread, &from_map), mapped(&l.rest)))
             }
             None => None,
         };
@@ -2786,4 +2786,20 @@ impl Learner {
         });
         Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
+}
+
+/// [definition; the lead, December 1] **A lattice's spreads carried through a growth's map**: each family of the grown field takes the
+/// spread of the old family its first entry comes from (zero, read whole, for a family the growth founds). Why: a block founded inside
+/// the material (the heard rows before the chart and the fovea) moves every family after it, and a spread list resized at its end then
+/// stood one family off from the families after the block (on December 1 the fovea's budget was refused at its founding, a rest outside
+/// half its lattice's unit).
+fn spreads_mapped(old: &Constitution, new: &Constitution, spread: &[u64], from_map: &[Option<usize>]) -> Vec<u64> {
+    let old_families = old.families_all();
+    new.families_all()
+        .iter()
+        .map(|&(start, len, _)| {
+            let first = (len > 0).then(|| from_map.get(start).copied().flatten()).flatten();
+            first.and_then(|o| old_families.iter().position(|&(s, _, _)| s == o)).map_or(0, |i| spread[i])
+        })
+        .collect()
 }
