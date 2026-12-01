@@ -113,6 +113,13 @@ pub enum HeardJoin {
     #[default]
     Rows,
     Shares,
+    /// [definition; the lead, December 1, the record of that day §6.6] **The fovea's shares as the second face**: the shares joined with
+    /// her face under the budget are the fovea's at each open place ([`crate::field::fovea::FoveaRows::shares`], her own coincidences
+    /// weighed by her own codes) and no head's row; the gate reads the place's read as the heard gate does, and the shares' covector
+    /// returns nowhere (the fovea's placement is held). Why: the fovea's read and her face met as logits added, so its read could tilt
+    /// her face and never take a place from it, and her long copies' writes still closed at the eighth item where her face is lost
+    /// (GUESS_F11); under one budget the two are two receivers and the place is shared between them.
+    Fovea,
 }
 
 impl HeardRows {
@@ -162,6 +169,7 @@ impl HeardRows {
         let join = match self.join {
             HeardJoin::Rows => "",
             HeardJoin::Shares => " shares",
+            HeardJoin::Fovea => " fovea",
         };
         let weave: String = if self.weave.is_empty() { String::new() } else { format!(" weave {}", self.weave.iter().map(|(t, h)| format!("{t}:{h}")).collect::<Vec<_>>().join(" ")) };
         format!("heard {} {}{join}{weave}\n{}\n", self.tick, self.head, self.gate.iter().map(i32::to_string).collect::<Vec<_>>().join(" "))

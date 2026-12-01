@@ -2310,7 +2310,7 @@ impl<'c> Resident<'c> {
         // [the lead, November 30, the run-time thread's law] The heard shares as a second face (`HeardJoin::Shares`): its card half joins
         // her face after `field_face` and returns from her own (`field_heard_join`, `field_heard_second`). A loud face under it, and a level's
         // join or a unit bank on a field that holds it, have no card realization (the host refuses the second where it meets them).
-        let shares_joined = field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Shares);
+        let shares_joined = field.heard.as_ref().is_some_and(|hr| matches!(hr.join, holonics_engine::field::heard::HeardJoin::Shares | holonics_engine::field::heard::HeardJoin::Fovea));
         if shares_joined && field.declaration.loud {
             return Err(TowerError::Refused("the heard shares' second face under a loud face has no card realization"));
         }
@@ -2366,7 +2366,7 @@ impl<'c> Resident<'c> {
             self.tick.set(None);
             // [definition; the lead, November 30] The heard rows' bins (`Constitution::heard`): each open place's share a symbol over the
             // heard head's row at the heard tick, while that tick's pair block stands.
-            if let (Some(hr), Some(bins), None) = (field.heard.as_ref().filter(|hr| hr.tick == k), heard_bins.as_ref(), woven.as_ref()) {
+            if let (Some(hr), Some(bins), None) = (field.heard.as_ref().filter(|hr| hr.tick == k && hr.join != holonics_engine::field::heard::HeardJoin::Fovea), heard_bins.as_ref(), woven.as_ref()) {
                 let tick = &ticks[if kept { k } else { 0 }];
                 let (mut ep, mut hh, mut bp) = (tick.e.device_ptr(), hr.head as u32, bins.device_ptr());
                 self.launch("field_heard_bins", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut ep), arg(&mut hh), arg(&mut bp)])?;
@@ -2661,6 +2661,11 @@ impl<'c> Resident<'c> {
                 self.launch_shared("field_fovea_logits", (t64 as u32).clamp(1, 65_535), THREADS, (2 * dw * std::mem::size_of::<i64>()) as u32, &mut [arg(words), arg(&mut mp4), arg(&mut fc4), arg(&mut fv4), arg(&mut fn4), arg(&mut zp4)])?;
                 let (mut zp5, mut mp5, mut tp5) = (z.device_ptr(), masses.device_ptr(), totals.device_ptr());
                 self.launch("field_face", Self::warps(t64), THREADS, &mut [arg(words), arg(&mut zp5), arg(&mut mp5), arg(&mut tp5)])?;
+                // [the lead, December 1] Under the fovea's budget (`HeardJoin::Fovea`) its shares are the second face's bins.
+                if let (Some(bins), true) = (heard_bins.as_ref(), field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea)) {
+                    let (mut fc6, mut fv6, mut fn6, mut bp6) = (fcls.device_ptr(), fval.device_ptr(), fnum.device_ptr(), bins.device_ptr());
+                    self.launch("field_fovea_bins", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut fc6), arg(&mut fv6), arg(&mut fn6), arg(&mut bp6)])?;
+                }
                 Some((m, fcls, fval, fnum))
             }
             _ => None,

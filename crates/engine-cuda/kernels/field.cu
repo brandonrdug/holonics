@@ -9122,6 +9122,20 @@ extern "C" __global__ void field_fovea_logits(FieldWords w, const int32_t *k, co
     }
 }
 
+// [the lead, December 1] Under the fovea's budget (`HeardJoin::Fovea`) its shares are the second face's bins, `[t][A]` on `2^(−63)` (the
+// host's `out.shares` from `out.fovea`): each read symbol's share on `2^(−16)` carried to the bins' grain, every other symbol's zero.
+extern "C" __global__ void field_fovea_bins(FieldWords w, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, uint64_t *bins) {
+    for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
+        if (!w.unresolved[t]) {
+            continue;
+        }
+        for (uint32_t j = 0; j < fn[t]; j++) {
+            const int64_t s = fval[t * w.A + j];
+            bins[t * w.A + fcls[t * w.A + j]] = s > 0 ? (uint64_t)s << (SHARE_BITS - FACE_BITS) : 0;
+        }
+    }
+}
+
 // And its return, first each site's read and its lift's covector (the host's `FoveaRows::returned`): `r` as above and
 // `δy[x] = rel(Σ_a δz(a) E(a)[x], 16)`, each `[T][D]`, zero at a site the fovea does not read.
 extern "C" __global__ void field_fovea_dyr(FieldWords w, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, const int64_t *dz, int64_t *dy, int64_t *r) {

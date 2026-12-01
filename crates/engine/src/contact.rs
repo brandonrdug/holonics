@@ -2220,6 +2220,8 @@ impl Constitution {
                 match hr.join {
                     crate::field::heard::HeardJoin::Rows => out.heard = self.heard_rows(&cell, classes, hr.head)?,
                     crate::field::heard::HeardJoin::Shares => out.shares = Self::heard_shares_at(&cell, classes, hr.head)?,
+                    // the fovea's shares join after her first face, below
+                    crate::field::heard::HeardJoin::Fovea => {}
                 }
             }
             // [the lead, November 30] Every woven string read at its own tick, dense over the alphabet on `2^(−24)`.
@@ -2330,6 +2332,19 @@ impl Constitution {
             // (the face's own code, `TowerFace::code`, the card's `level_face_code`: the same integers)
             let codes: Vec<i64> = (0..n).map(|t| if t == 0 { 0 } else { out.faces[t].code(classes[t]) }).collect();
             out.fovea = (0..n).map(|t| crate::field::fovea::FoveaRows::shares(&self.exponential, classes, &codes, t)).collect();
+            // [the lead, December 1] Under the fovea's budget ([`crate::field::heard::HeardJoin::Fovea`]) its shares are the second face's,
+            // on `2^(−63)` as a heard row's are.
+            if self.heard.as_ref().is_some_and(|hr| hr.join == crate::field::heard::HeardJoin::Fovea) {
+                out.shares = out
+                    .fovea
+                    .iter()
+                    .map(|f| {
+                        let mut s: Vec<(usize, u128)> = f.iter().map(|&(c, s)| (c, (s.max(0) as u128) << (SHARE_BITS - FACE_BITS))).collect();
+                        s.sort_unstable_by_key(|&(c, _)| c);
+                        s
+                    })
+                    .collect();
+            }
             out.faces = x[n * dw..].chunks_exact(dw).enumerate().map(|(t, yt)| self.readout_face_heard(yt, &reaches, out.heard_at(t, dw), out.chart_at(t), out.fovea_at(t))).collect::<Result<_>>()?;
         }
         if keep {

@@ -570,7 +570,12 @@ impl<'c> Resident<'c> {
                     }
                     None => *held = Some(cov),
                 }
-                Some(dpi)
+                // [the lead, December 1] under the fovea's budget the shares' covector returns nowhere (its placement is held)
+                if field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea) {
+                    None
+                } else {
+                    Some(dpi)
+                }
             }
             _ => None,
         };
