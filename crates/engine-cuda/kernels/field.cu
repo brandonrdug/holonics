@@ -9035,11 +9035,30 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
             return e;
         };
         const auto at_face = [&](wide e) -> wide { return rel(e, READ_BITS - FACE_BITS); };
+        // [the lead, December 1 23:00 UTC] a lag that grows by two a place: the mirror about `c`, at one bit under a held lag
+        const auto mirror = [&](uint64_t c, bool *met) -> wide {
+            wide e = 0;
+            uint64_t k = 1;
+            while (k <= i && c - (i - k) < i - k && cls(i - k) == cls(c - (i - k))) {
+                e += code(i - k);
+                k += 1;
+            }
+            *met = k > 1;
+            return e - ((wide)1 << READ_BITS);
+        };
         wide top = 0;
         bool any = false;
         for (uint64_t d = 1; d < i; d++) {
             bool met;
             const wide e = at_face(evidence(d, &met));
+            if (met) {
+                top = (!any || e > top) ? e : top;
+                any = true;
+            }
+        }
+        for (uint64_t c = i; c + 2 < 2 * i; c++) {
+            bool met;
+            const wide e = at_face(mirror(c, &met));
             if (met) {
                 top = (!any || e > top) ? e : top;
                 any = true;
@@ -9059,6 +9078,17 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
                 // [the lead, December 1] the parafovea: the source's next place, at the same weight (a lag past one)
                 if (preview && d >= 2) {
                     weights2[t * w.A + cls(i - d + 1)] += wv;
+                }
+            }
+        }
+        for (uint64_t c = i; c + 2 < 2 * i; c++) {
+            bool met;
+            const wide e = at_face(mirror(c, &met));
+            if (met) {
+                const uwide wv = (uwide)below_one_face(e - top, w.face, w.digits);
+                weights[t * w.A + cls(c - i)] += wv;
+                if (preview && c - i >= 1) {
+                    weights2[t * w.A + cls(c - i - 1)] += wv;
                 }
             }
         }
