@@ -93,6 +93,13 @@ impl crate::field::Constitution {
     /// columns' covector from the places before `held_from` (the places from it on read and not compared), summed over the rows. The read
     /// a founding takes its operands from (atlas `contact.tension-founds-face`).
     pub fn chart_tension(&self, rows: &[Vec<usize>], held_from: usize, past: bool, second: bool) -> Result<Vec<i128>> {
+        self.chart_tension_between(rows, 0, held_from, past, second)
+    }
+
+    /// [measurement; the lead, December 1, Brandon's message of 00:58 UTC] **The tension at the chart's columns over the places
+    /// `from..to`** of each row (the rest read and not compared): a facet located on one part of the material is read against the
+    /// tension of another part, so a part is grown only where what presses on it on one half presses on the other.
+    pub fn chart_tension_between(&self, rows: &[Vec<usize>], from: usize, to: usize, past: bool, second: bool) -> Result<Vec<i128>> {
         let (Some(c), Some(at)) = (self.chart.as_ref(), self.chart_at()) else { return refuse("a chart's tension on a field with no chart") };
         // each row's covector on its own thread, then summed (integer sums: the same bits in any order)
         use rayon::prelude::*;
@@ -100,7 +107,7 @@ impl crate::field::Constitution {
             .par_iter()
             .map(|classes| -> Result<Vec<i128>> {
                 let mut g = vec![0i128; self.material_len()];
-                let targets: Vec<usize> = classes.iter().enumerate().map(|(t, &u)| if t < held_from { u } else { crate::field::UNCOMPARED }).collect();
+                let targets: Vec<usize> = classes.iter().enumerate().map(|(t, &u)| if (from..to).contains(&t) { u } else { crate::field::UNCOMPARED }).collect();
                 let pass = self.strand_pass_with(classes, true, past, second)?;
                 self.strand_returned(classes, &targets, &pass, &mut g)?;
                 Ok(g[at..at + c.w.len()].to_vec())
@@ -113,6 +120,25 @@ impl crate::field::Constitution {
             }
         }
         Ok(out)
+    }
+
+    /// [measurement; the lead, December 1] **Each row's chart tension before `held_from` and from it on**, one pass a row read twice by
+    /// the return: the parts a ruler sums by rows or by places.
+    pub fn chart_tension_split(&self, rows: &[Vec<usize>], held_from: usize, past: bool, second: bool) -> Result<Vec<(Vec<i128>, Vec<i128>)>> {
+        let (Some(c), Some(at)) = (self.chart.as_ref(), self.chart_at()) else { return refuse("a chart's tension on a field with no chart") };
+        use rayon::prelude::*;
+        rows.par_iter()
+            .map(|classes| -> Result<(Vec<i128>, Vec<i128>)> {
+                let pass = self.strand_pass_with(classes, true, past, second)?;
+                let read = |early: bool| -> Result<Vec<i128>> {
+                    let mut g = vec![0i128; self.material_len()];
+                    let targets: Vec<usize> = classes.iter().enumerate().map(|(t, &u)| if (t < held_from) == early { u } else { crate::field::UNCOMPARED }).collect();
+                    self.strand_returned(classes, &targets, &pass, &mut g)?;
+                    Ok(g[at..at + c.w.len()].to_vec())
+                };
+                Ok((read(true)?, read(false)?))
+            })
+            .collect()
     }
 
     /// [measurement; the lead, November 30, #1314] **A row's code from `from` on**, read by two streams: `Σ_(t ≥ from) −log₂ p̂_t(u_t)`

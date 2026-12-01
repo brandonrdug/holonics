@@ -2569,3 +2569,76 @@ pub fn found_chart(args: &[String]) -> Result<()> {
     println!("FOUND_CHART circles={circles} levels={} rows={} held_from={held_from} tension_top={top} size={size} code_at_zero={base} code_founded={best} ms={}", levels.len(), rows.len(), started.elapsed().as_millis());
     Ok(())
 }
+
+/// [measurement; the lead, December 1, Brandon's message of 00:58 UTC] **The chart's tension at every symbol**: `read-chart-tension
+/// UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA CIRCLES HELD_FROM OUT`. The chart is founded at the identity (one column
+/// a symbol, so its columns are the whole readout from the field's last `CIRCLES` circles to the face), and the columns' tension is read
+/// four ways from one pass a row: over every row's places before `HELD_FROM` and from it on, and over the even and the odd rows whole. OUT holds the four
+/// `[B][2][A]` tensions, one a line after its name. A facet that the machine grows is located from such a tension (its symbol side and its
+/// circle side together); a ruler reads whether the facet located on one part presses on the other (`tools/chart_facet_ruler.py`).
+pub fn read_chart_tension(args: &[String]) -> Result<()> {
+    if args.len() != 12 {
+        return Err("read-chart-tension UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA CIRCLES HELD_FROM OUT".into());
+    }
+    let started = std::time::Instant::now();
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let (circles, held_from): (usize, usize) = (args[9].parse()?, args[10].parse()?);
+    let out = Path::new(&args[11]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let alphabet = learner.field.declaration.alphabet;
+    let mut chi = vec![0i32; alphabet * alphabet];
+    for a in 0..alphabet {
+        chi[a * alphabet + a] = 1 << holonics_engine::field::FACE_BITS;
+    }
+    let unescape = |t: &str| -> std::result::Result<Vec<u8>, String> {
+        match t.strip_prefix("hex:") {
+            Some(h) if h.len() % 2 == 0 => (0..h.len()).step_by(2).map(|k| u8::from_str_radix(&h[k..k + 2], 16).map_err(|e| e.to_string())).collect(),
+            Some(_) => Err("a hex row of an odd count of digits".into()),
+            None => Ok(t.replace("\\n", "\n").into_bytes()),
+        }
+    };
+    let mut rows: Vec<Vec<usize>> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let [_, known, next] = w[..] else { return Err("a row that is not its label, its known text and its next symbol".into()) };
+        let mut classes = codec.encode(&unescape(known)?)?;
+        classes.extend(codec.encode(&unescape(next)?)?.into_iter().take(1));
+        rows.push(classes);
+    }
+    let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+    let founded = learner.with_chart(circles, alphabet, chi).map_err(|e| e.to_string())?;
+    let parts = founded.field.chart_tension_split(&rows, held_from, past, second).map_err(|e| e.to_string())?;
+    println!("READ_CHART_TENSION rows={} ms={}", rows.len(), started.elapsed().as_millis());
+    let len = parts.first().map_or(0, |p| p.0.len());
+    let sum = |keep: &dyn Fn(usize) -> bool, early: bool, late: bool| -> Vec<i128> {
+        let mut g = vec![0i128; len];
+        for (_, (b, f)) in parts.iter().enumerate().filter(|(i, _)| keep(*i)) {
+            for k in 0..len {
+                g[k] += if early { b[k] } else { 0 } + if late { f[k] } else { 0 };
+            }
+        }
+        g
+    };
+    let mut text = format!("circles {circles} alphabet {alphabet} rows {} held_from {held_from}\n", rows.len());
+    for (name, g) in [
+        ("before", sum(&|_| true, true, false)),
+        ("from", sum(&|_| true, false, true)),
+        ("evens", sum(&|i| i % 2 == 0, true, true)),
+        ("odds", sum(&|i| i % 2 == 1, true, true)),
+    ] {
+        text.push_str(name);
+        for v in g {
+            text.push(' ');
+            text.push_str(&v.to_string());
+        }
+        text.push('\n');
+    }
+    write_new(out, text.as_bytes())?;
+    println!("READ_CHART_TENSION_DONE ms={}", started.elapsed().as_millis());
+    Ok(())
+}
