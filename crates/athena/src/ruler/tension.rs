@@ -2962,3 +2962,51 @@ pub fn draw_terrain_rows(args: &[String]) -> Result<()> {
     println!("DRAW_TERRAIN_ROWS sections={sections} rows={count}");
     Ok(())
 }
+
+/// [measurement; the lead, December 1] **The reference answers' own code on a panel** (`read-panel-code UNITS UNITS_SHA CODEC CODEC_SHA
+/// TABLE TABLE_SHA STATE STATE_SHA OUT`): each row of a write's table (`label<TAB>prompt<TAB>reference`, a line feed written `\n`, or
+/// `hex:` rows) read by two streams with its reference after its prompt, and the reference's places' code summed (on `2^(−20)` bits, the
+/// code's grain); OUT holds a line a row (its label, its code, its places). Two states are compared row by row on the same answers: the
+/// scatter is the rows', where a panel of writes adds each draw's. A reading: nothing is trained.
+pub fn read_panel_code(args: &[String]) -> Result<()> {
+    if args.len() != 10 {
+        return Err("read-panel-code UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT".into());
+    }
+    let started = std::time::Instant::now();
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let out = Path::new(&args[9]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let unescape = |t: &str| -> std::result::Result<Vec<u8>, String> {
+        match t.strip_prefix("hex:") {
+            Some(h) if h.len() % 2 == 0 => (0..h.len()).step_by(2).map(|k| u8::from_str_radix(&h[k..k + 2], 16).map_err(|e| e.to_string())).collect(),
+            Some(_) => Err("a hex row of an odd count of digits".into()),
+            None => Ok(t.replace("\\n", "\n").into_bytes()),
+        }
+    };
+    let mut labels = Vec::new();
+    let mut rows: Vec<(Vec<usize>, usize)> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let [label, prompt, reference] = w[..] else { return Err("a row that is not its label, its prompt and its reference".into()) };
+        let mut classes = codec.encode(&unescape(prompt)?)?;
+        let from = classes.len();
+        classes.extend(codec.encode(&unescape(reference)?)?);
+        labels.push(label.to_string());
+        rows.push((classes, from));
+    }
+    let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+    let codes = learner.field.strand_codes_from(&rows, past, second).map_err(|e| e.to_string())?;
+    let mut text = String::new();
+    for (label, (code, n)) in labels.iter().zip(&codes) {
+        text.push_str(&format!("{label}\t{code}\t{n}\n"));
+    }
+    write_new(out, text.as_bytes())?;
+    let (total, places): (i64, usize) = codes.iter().fold((0, 0), |(a, b), (c, n)| (a + c, b + n));
+    println!("PANEL_CODE rows={} places={places} code={total} ms={}", rows.len(), started.elapsed().as_millis());
+    Ok(())
+}

@@ -149,6 +149,26 @@ the panel can tell at 600 sections, and the scores of §4 and §6 at 64 rows wer
 the field's own temperature, so a panel of single draws is read at its rows' count; the loops ahead read a wider panel and the
 reference's own code on it beside the writes.
 
+## 6.2 The reference answers' own code, read in pairs
+
+`read-panel-code` reads each panel row's reference answer by two streams after its prompt and sums its places' code: the same answers
+under every state, so two arms differ row by row with the rows' scatter alone, never a draw's (two seconds a panel on the host). On the
+wide panels and the long copies:
+
+| panel (rows, places) | TC | TB | TV | FT | FB | FV | paired, bits a row (z) |
+|---|---|---|---|---|---|---|---|
+| code (256, 845) | 0.449 | 0.448 | 0.454 | 0.444 | 0.448 | 0.452 | every pair inside one scatter |
+| cross (672, 4,190) | 0.921 | 0.911 | 0.908 | 0.916 | 0.920 | 0.911 | TB−TC −0.059 (−2.4), TV−TC −0.078 (−3.2), FB−TB +0.056 (+2.4) |
+| long copies (32, 1,568) | 1.762 | 2.013 | 2.015 | 1.753 | 1.769 | 1.987 | TB−TC +12.3 (+5.1), TV−TC +12.4 (+5.9), **FB−TB −12.0 (−4.6)**, FB−TC +0.3 |
+| voices, 1,600 samples (4, 6,400) | 1.298 | 1.298 | 1.302 | 1.297 | 1.302 | 1.300 | every voice within 0.3% |
+
+(bits a place.) A held bank read through her face costs the long copies twelve bits a row: it carries the copy's recent items on where
+the reference turns to the next. Its facets, founded over its own circles with the inward tie, take that cost back whole (FB stands with
+TC) and give back the bank's small gain on the short copies and sums. On the voices the reference's code moves under no arm, while the
+free writes differ: what a bank changes there is how a write carries its own last regime on, the same persistence the long copies show,
+seen through a write's feedback rather than a teacher's (voice 64's prompt closes on a stretch of 0.718 static that its reference leaves at
+0.140; the bank arms carry the stretch on).
+
 ## 7. What this could repeat
 
 - **A form handed in place of one grown** (the hand chart, the handed bank): every facet here is located from her mutual loss and
