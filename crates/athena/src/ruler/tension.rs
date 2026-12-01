@@ -3277,16 +3277,19 @@ pub fn read_fovea(args: &[String]) -> Result<()> {
 /// Learner::with_fovea`]), its map at zero (every face kept). With `planted`, the map is set off zero (a parity's state, a ruler's
 /// founding, never the line's).
 pub fn found_fovea(args: &[String]) -> Result<()> {
-    if args.len() != 4 && !(args.len() == 5 && args[4] == "planted") {
-        return Err("found-fovea STATE STATE_SHA OUT [planted]".into());
+    // [the lead, December 1] `preview`: on a state whose fovea reads, the parafovea's map laid after its own at zero; `preview planted`
+    // plants both maps for a parity
+    let preview = args.get(4).is_some_and(|w| w == "preview");
+    if !(args.len() == 4 || (args.len() == 5 && (args[4] == "planted" || preview)) || (args.len() == 6 && preview && args[5] == "planted")) {
+        return Err("found-fovea STATE STATE_SHA OUT [planted | preview [planted]]".into());
     }
     let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
     let out = Path::new(&args[3]);
     if out.exists() {
         return Err(format!("{} exists", out.display()).into());
     }
-    let mut founded = learner.with_fovea().map_err(|e| e.to_string())?;
-    if args.len() == 5 {
+    let mut founded = if preview { learner.with_fovea_preview() } else { learner.with_fovea() }.map_err(|e| e.to_string())?;
+    if args.last().is_some_and(|w| w == "planted") {
         let f = founded.field.fovea.as_mut().ok_or("no fovea")?;
         // the map over the read's word planted near a sixty-fourth of the identity (an encoding's square is about sixty bits), its parity's
         let (dw, one) = (f.width, 1i32 << holonics_engine::field::FACE_BITS);

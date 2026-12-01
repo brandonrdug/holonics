@@ -459,3 +459,16 @@ STATE.3600 with the weight at one, 1,800 sections; control FWE3: the same state 
 - F15c: the code panel within ±0.03 of FWE3's and the cross panel at +0.05 or under, at the mean of the saves, and no more code-panel
   writes that run into a loop of their own line than FWE3's.
 The rule: the line takes the weight at one where F15a or F15b holds with F15c.
+
+GUESS_F16, fixed 2026-12-01 18:03 UTC, before its parity and its run (e5up). The parafovea: each lag past one also reads the source's next
+place, `u_(i−d+1)`, at its weight over the same total, and that read enters her face through a map of its own, `y = rel(K r + K₂ r₂, 16)`,
+`K₂` founded at zero (every face hers, bit for bit). Why: at a copy's end the fovea's read is the source's space either way; only the
+source's next place (an item, or the `=` that closes it) tells a copy that goes on from one that ends, and her mix's copies teach that
+distinction at every copy's end. Host: founded at zero every face is kept, and planted its map's covector met the code's difference.
+Its parity on FB2_fove_parity with the parafovea founded and both maps planted, then FWP from FWE2's STATE.3600 with the parafovea,
+1,800 sections, beside FWE3 (the same state carried, p309's control).
+- F16a: at +1,800 the long copies' first lines run at least two items longer on average than FWE3's, or four or more are written whole.
+- F16b: the mean over the three saves of FWP − FWE3 on the long copies stands at −3 bits a row or under.
+- F16c: the code panel within ±0.03 of FWE3's and the cross panel at +0.05 or under at the mean of the saves, and no more code-panel
+  writes that run into a loop of their own line than FWE3's.
+The rule: the line takes the parafovea where F16a or F16b holds with F16c.

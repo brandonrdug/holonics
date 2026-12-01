@@ -35,6 +35,16 @@ impl FoveaRows {
         Self { alphabet, width, k: vec![0; width * width] }
     }
 
+    /// The parafovea's map `K₂` laid after `K` at zero: every face as it was, bit for bit. Refused where it previews already.
+    pub fn with_preview(&self) -> Result<Self> {
+        if self.previews() {
+            return refuse("a fovea that previews already");
+        }
+        let mut out = self.clone();
+        out.k.resize(2 * self.width * self.width, 0);
+        Ok(out)
+    }
+
     /// The text: `fovea A D`, then the map's line.
     pub fn to_text(&self) -> String {
         format!("fovea {} {}\n{}\n", self.alphabet, self.width, self.k.iter().map(i32::to_string).collect::<Vec<_>>().join(" "))
@@ -43,12 +53,18 @@ impl FoveaRows {
     /// The fovea's shares at place `i` from the places' classes and the code her face gave each place's symbol (on `2^(−20)` bits,
     /// `codes[t]` at place `t`): `(class, share on 2^(−16))`, each class once, the classes in order of first meeting.
     pub fn shares(exponential: &crate::field::Exponential, classes: &[usize], codes: &[i64], i: usize) -> Vec<(usize, i64)> {
-        Self::shares_and_evidence(exponential, classes, codes, i).0
+        Self::shares_and_evidence(exponential, classes, codes, i, None).0
     }
 
     /// [`FoveaRows::shares`] with the fovea's own evidence at the place: its top lag's `E_d` on `2^(−16)` bits (zero where no lag
     /// agrees), which the fovea's budget reads ([`crate::field::heard::HeardJoin::Fovea`]).
-    pub fn shares_and_evidence(exponential: &crate::field::Exponential, classes: &[usize], codes: &[i64], i: usize) -> (Vec<(usize, i64)>, i64) {
+    ///
+    /// [the lead, December 1 18:10 UTC] With `preview` (the alphabet `A`), each lag `d ≥ 2` also reads the source's next place,
+    /// `u_(i−d+1)`, at its weight over the same total: the parafovea. Its shares follow the read's, each class offset by `A`. Why: at a
+    /// copy's end the fovea's read is the source's space either way, and only the source's next place (an item, or the `=` that closes it)
+    /// tells a copy that goes on from one that ends; on the line her long copies' cost stood in the band where her mix's copies end (items
+    /// 7 to 12), and her writes closed there even with the fovea's evidence weighed at one bit of logit a bit (GUESS_F15).
+    pub fn shares_and_evidence(exponential: &crate::field::Exponential, classes: &[usize], codes: &[i64], i: usize, preview: Option<usize>) -> (Vec<(usize, i64)>, i64) {
         let mut lags: Vec<(usize, i64)> = Vec::new();
         for d in 1..i {
             let mut e = 0i64;
@@ -79,27 +95,60 @@ impl FoveaRows {
             }
         }
         let total = none + by.iter().map(|&(_, w)| w).sum::<u128>();
-        let shares = by.into_iter().map(|(c, w)| (c, ((w << FACE_BITS) / total) as i64)).filter(|&(_, s)| s > 0).collect();
+        let mut shares: Vec<(usize, i64)> = by.into_iter().map(|(c, w)| (c, ((w << FACE_BITS) / total) as i64)).filter(|&(_, s)| s > 0).collect();
+        if let Some(a) = preview {
+            let mut next: Vec<(usize, u128)> = Vec::new();
+            for &(d, e) in lags.iter().filter(|&&(d, _)| d >= 2) {
+                let c = classes[i - d + 1];
+                let w = weight(at_face(e));
+                match next.iter_mut().find(|(cc, _)| *cc == c) {
+                    Some(slot) => slot.1 += w,
+                    None => next.push((c, w)),
+                }
+            }
+            next.sort_unstable_by_key(|&(c, _)| c);
+            shares.extend(next.into_iter().map(|(c, w)| (a + c, ((w << FACE_BITS) / total) as i64)).filter(|&(_, s)| s > 0));
+        }
         (shares, top as i64)
     }
 
     /// The fovea's read at a place, `r = rel(Σ_c f(c) E(c), 16)` (`D`), from its shares and the encodings `enc` (`[A][D]` on
     /// `2^(−16)`, the rows her face reads each symbol with).
     pub fn read_of(&self, enc: &[i32], f: &[(usize, i64)]) -> Vec<i64> {
-        let dw = self.width;
-        (0..dw).map(|y| release(f.iter().map(|&(c, s)| i128::from(enc[c * dw + y]) * i128::from(s)).sum(), FACE_BITS) as i64).collect()
+        let (dw, a) = (self.width, self.alphabet);
+        (0..dw).map(|y| release(f.iter().filter(|&&(c, _)| c < a).map(|&(c, s)| i128::from(enc[c * dw + y]) * i128::from(s)).sum(), FACE_BITS) as i64).collect()
     }
 
-    /// The lift of a read, `y = rel(K r, 16)` (`D`).
-    pub fn lift(&self, r: &[i64]) -> Vec<i64> {
+    /// The parafovea's read, `r₂ = rel(Σ_c f₂(c) E(c), 16)` from the shares past the alphabet (the source's next places).
+    pub fn preview_of(&self, enc: &[i32], f: &[(usize, i64)]) -> Vec<i64> {
+        let (dw, a) = (self.width, self.alphabet);
+        (0..dw).map(|y| release(f.iter().filter(|&&(c, _)| c >= a).map(|&(c, s)| i128::from(enc[(c - a) * dw + y]) * i128::from(s)).sum(), FACE_BITS) as i64).collect()
+    }
+
+    /// Whether the fovea reads the source's next place too (its map `[K | K₂]`, `2 D²` entries).
+    pub fn previews(&self) -> bool {
+        self.k.len() == 2 * self.width * self.width
+    }
+
+    /// The lift of a read, `y = rel(K r + K₂ r₂, 16)` (`D`; `K₂ r₂` only where the fovea previews), one release over both.
+    pub fn lift(&self, r: &[i64], r2: &[i64]) -> Vec<i64> {
         let dw = self.width;
-        (0..dw).map(|x| release(self.k[x * dw..(x + 1) * dw].iter().zip(r).map(|(&kv, &rv)| i128::from(kv) * i128::from(rv)).sum(), FACE_BITS) as i64).collect()
+        let second = self.previews();
+        (0..dw)
+            .map(|x| {
+                let mut sum: i128 = self.k[x * dw..(x + 1) * dw].iter().zip(r).map(|(&kv, &rv)| i128::from(kv) * i128::from(rv)).sum();
+                if second {
+                    sum += self.k[dw * dw + x * dw..dw * dw + (x + 1) * dw].iter().zip(r2).map(|(&kv, &rv)| i128::from(kv) * i128::from(rv)).sum::<i128>();
+                }
+                release(sum, FACE_BITS) as i64
+            })
+            .collect()
     }
 
     /// The fovea's term on the logits at a place: `rel(⟨E(a), y⟩, 16)` for every symbol `a`, `y` the lift of its read.
     pub fn logits(&self, enc: &[i32], f: &[(usize, i64)]) -> Vec<i64> {
         let dw = self.width;
-        let y = self.lift(&self.read_of(enc, f));
+        let y = self.lift(&self.read_of(enc, f), &self.preview_of(enc, f));
         (0..self.alphabet).map(|a| release(enc[a * dw..(a + 1) * dw].iter().zip(&y).map(|(&e, &v)| i128::from(e) * i128::from(v)).sum(), FACE_BITS) as i64).collect()
     }
 
@@ -107,6 +156,8 @@ impl FoveaRows {
     pub fn returned(&self, enc: &[i32], dz: &[i64], f: &[(usize, i64)], dk: &mut [i128]) {
         let dw = self.width;
         let r = self.read_of(enc, f);
+        let r2 = self.preview_of(enc, f);
+        let second = self.previews();
         let dy: Vec<i128> = (0..dw).map(|x| release(dz.iter().enumerate().map(|(a, &d)| i128::from(d) * i128::from(enc[a * dw + x])).sum(), FACE_BITS)).collect();
         for (x, &d) in dy.iter().enumerate() {
             if d == 0 {
@@ -115,13 +166,18 @@ impl FoveaRows {
             for (yy, &rv) in r.iter().enumerate() {
                 dk[x * dw + yy] += release(d * i128::from(rv), FACE_BITS);
             }
+            if second {
+                for (yy, &rv) in r2.iter().enumerate() {
+                    dk[dw * dw + x * dw + yy] += release(d * i128::from(rv), FACE_BITS);
+                }
+            }
         }
     }
 
     /// Read back from its text.
     pub fn read(alphabet: usize, width: usize, k: Vec<i32>) -> Result<Self> {
-        if k.len() != width * width {
-            return refuse("a fovea whose map is not the face width's square");
+        if k.len() != width * width && k.len() != 2 * width * width {
+            return refuse("a fovea whose map is not the face width's square, or two of them");
         }
         Ok(Self { alphabet, width, k })
     }

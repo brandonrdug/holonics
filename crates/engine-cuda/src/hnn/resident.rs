@@ -2651,15 +2651,24 @@ impl<'c> Resident<'c> {
                 let fval = self.timed(Kind::Alloc, || self.take::<i64>((sites * a).max(1))).map_err(device)?;
                 let fnum = self.timed(Kind::Alloc, || self.take::<u32>(sites.max(1))).map_err(device)?;
                 let ftop = self.timed(Kind::Alloc, || self.take::<i64>(sites.max(1))).map_err(device)?;
+                // [the lead, December 1] the parafovea's weights and shares where the fovea previews (one word each otherwise, unread)
+                let preview = u32::from(f.previews());
+                let per = if f.previews() { (sites * a).max(1) } else { 1 };
+                let weights2 = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(per)).map_err(device)?;
+                let fcls2 = self.timed(Kind::Alloc, || self.take::<u32>(per)).map_err(device)?;
+                let fval2 = self.timed(Kind::Alloc, || self.take::<i64>(per)).map_err(device)?;
+                let fnum2 = self.timed(Kind::Alloc, || self.take::<u32>(if f.previews() { sites.max(1) } else { 1 })).map_err(device)?;
                 let (mut mp1, mut tp1, mut cp1) = (masses.device_ptr(), totals.device_ptr(), codes.device_ptr());
                 self.launch("field_fovea_codes", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut mp1), arg(&mut tp1), arg(&mut cp1)])?;
-                let (mut cp2, mut wp2, mut np2, mut tp2) = (codes.device_ptr(), weights.device_ptr(), none.device_ptr(), ftop.device_ptr());
-                self.launch("field_fovea_weights", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut cp2), arg(&mut wp2), arg(&mut np2), arg(&mut tp2)])?;
+                let (mut cp2, mut wp2, mut np2, mut tp2, mut w2p2, mut pv2) = (codes.device_ptr(), weights.device_ptr(), none.device_ptr(), ftop.device_ptr(), weights2.device_ptr(), preview);
+                self.launch("field_fovea_weights", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut cp2), arg(&mut wp2), arg(&mut np2), arg(&mut tp2), arg(&mut w2p2), arg(&mut pv2)])?;
                 let (mut wp3, mut np3, mut fc3, mut fv3, mut fn3) = (weights.device_ptr(), none.device_ptr(), fcls.device_ptr(), fval.device_ptr(), fnum.device_ptr());
-                self.launch("field_fovea_shares", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut wp3), arg(&mut np3), arg(&mut fc3), arg(&mut fv3), arg(&mut fn3)])?;
+                let (mut w2p3, mut fc23, mut fv23, mut fn23, mut pv3) = (weights2.device_ptr(), fcls2.device_ptr(), fval2.device_ptr(), fnum2.device_ptr(), preview);
+                self.launch("field_fovea_shares", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut wp3), arg(&mut np3), arg(&mut fc3), arg(&mut fv3), arg(&mut fn3), arg(&mut w2p3), arg(&mut fc23), arg(&mut fv23), arg(&mut fn23), arg(&mut pv3)])?;
                 let (mut mp4, mut fc4, mut fv4, mut fn4, mut zp4) = (m.device_ptr(), fcls.device_ptr(), fval.device_ptr(), fnum.device_ptr(), z.device_ptr());
+                let (mut fc24, mut fv24, mut fn24, mut pv4) = (fcls2.device_ptr(), fval2.device_ptr(), fnum2.device_ptr(), preview);
                 let dw = field.declaration.width;
-                self.launch_shared("field_fovea_logits", (t64 as u32).clamp(1, 65_535), THREADS, (2 * dw * std::mem::size_of::<i64>()) as u32, &mut [arg(words), arg(&mut mp4), arg(&mut fc4), arg(&mut fv4), arg(&mut fn4), arg(&mut zp4)])?;
+                self.launch_shared("field_fovea_logits", (t64 as u32).clamp(1, 65_535), THREADS, (3 * dw * std::mem::size_of::<i64>()) as u32, &mut [arg(words), arg(&mut mp4), arg(&mut fc4), arg(&mut fv4), arg(&mut fn4), arg(&mut zp4), arg(&mut fc24), arg(&mut fv24), arg(&mut fn24), arg(&mut pv4)])?;
                 let (mut zp5, mut mp5, mut tp5) = (z.device_ptr(), masses.device_ptr(), totals.device_ptr());
                 self.launch("field_face", Self::warps(t64), THREADS, &mut [arg(words), arg(&mut zp5), arg(&mut mp5), arg(&mut tp5)])?;
                 // [the lead, December 1] Under the fovea's budget (`HeardJoin::Fovea`) its shares are the second face's bins.
@@ -2673,7 +2682,7 @@ impl<'c> Resident<'c> {
                         self.launch("field_fovea_gate_top", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut gp7), arg(&mut tp7), arg(&mut gtp7)])?;
                     }
                 }
-                Some((m, fcls, fval, fnum, ftop))
+                Some((m, fcls, fval, fnum, ftop, (fcls2, fval2, fnum2, preview)))
             }
             _ => None,
         };
@@ -2790,7 +2799,7 @@ impl<'c> Resident<'c> {
                 (Some(bins), Some((gate, gt))) => Some((bins.device_ptr(), gate.device_ptr(), gt.device_ptr(), heard_own.as_ref().map_or(0, |(m, _)| m.device_ptr()), heard_own.as_ref().map_or(0, |(_, t)| t.device_ptr()))),
                 _ => None,
             };
-            self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard, woven.as_ref().map(|(r, gp, st)| (r.device_ptr(), gp.device_ptr(), st.as_slice())), chart_card.as_ref().map(|(chi, _, sb, pqm, cc, bb, jj)| (*chi, *pqm, *cc, *bb, *jj, sb.device_ptr())), fovea_card.as_ref().map(|(_, fc, fv, fnum, ft)| (fc.device_ptr(), fv.device_ptr(), fnum.device_ptr(), ft.device_ptr())))?;
+            self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard, woven.as_ref().map(|(r, gp, st)| (r.device_ptr(), gp.device_ptr(), st.as_slice())), chart_card.as_ref().map(|(chi, _, sb, pqm, cc, bb, jj)| (*chi, *pqm, *cc, *bb, *jj, sb.device_ptr())), fovea_card.as_ref().map(|(_, fc, fv, fnum, ft, (fc2, fv2, fn2, pv))| (fc.device_ptr(), fv.device_ptr(), fnum.device_ptr(), ft.device_ptr(), (fc2.device_ptr(), fv2.device_ptr(), fn2.device_ptr(), *pv))))?;
             // [the lead, December 1] The facets' drive returned over every tick joins the chart's covector, its columns then its symbols' side.
             if let Some((_, _, dwd, dchid, _)) = facet_bufs.as_ref() {
                 let c = field.chart.as_ref().ok_or(TowerError::Refused("a facet's drive returned on a field with no chart"))?;

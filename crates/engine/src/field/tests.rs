@@ -3075,6 +3075,22 @@ fn a_fovea_founded_at_zero_keeps_every_face_and_its_map_returns_the_codes_differ
     let pass = planted.strand_pass(&classes, true, past).unwrap();
     let mut g = vec![0i128; planted.material_len()];
     planted.strand_returned(&classes, &classes, &pass, &mut g).unwrap();
+    // [the lead, December 1] the parafovea: founded at zero every face is as it was, and planted its map's covector meets the code too
+    let mut plain_pre = planted.clone();
+    let before = plain_pre.strand_pass(&classes, false, past).unwrap().faces;
+    plain_pre.fovea = Some(plain_pre.fovea.as_ref().unwrap().with_preview().unwrap());
+    assert_eq!(plain_pre.strand_pass(&classes, false, past).unwrap().faces, before, "the parafovea founded at zero keeps every face");
+    let mut planted = plain_pre;
+    let dd = d.width * d.width;
+    for (k, v) in planted.fovea.as_mut().unwrap().k[dd..].iter_mut().enumerate() {
+        *v = if k % (d.width + 1) == 0 { -(1 << 15) } else if k % 5 == 0 { 1 << 13 } else { 0 };
+    }
+    assert_ne!(planted.strand_pass(&classes, false, past).unwrap().faces, before, "planted, the parafovea moves the faces");
+    let text = planted.to_text();
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the parafovea round-trips");
+    let pass = planted.strand_pass(&classes, true, past).unwrap();
+    let mut g = vec![0i128; planted.material_len()];
+    planted.strand_returned(&classes, &classes, &pass, &mut g).unwrap();
     let at = planted.fovea_at().unwrap();
     let (mut read, mut agree) = (0, 0);
     for k in (0..planted.fovea.as_ref().unwrap().k.len()).filter(|&k| g[at + k] != 0) {

@@ -1086,7 +1086,12 @@ impl Constitution {
         }
         // [the lead, December 1] the fovea's map over the read's word, on the faces' grain
         if let (Some(at), Some(f)) = (self.fovea_at(), self.fovea.as_ref()) {
-            out.push((at, f.k.len(), FACE_BITS));
+            let dd = f.width * f.width;
+            out.push((at, dd, FACE_BITS));
+            // [the lead, December 1] the parafovea's map after it, its own family
+            if f.previews() {
+                out.push((at + dd, dd, FACE_BITS));
+            }
         }
         out
     }
@@ -1161,8 +1166,11 @@ impl Constitution {
             }
         }
         // the fovea's map reads the fovea's read, a term a coordinate of the face's width
-        if self.fovea.is_some() {
+        if let Some(f) = &self.fovea {
             out.push(self.declaration.width as u64);
+            if f.previews() {
+                out.push(self.declaration.width as u64);
+            }
         }
         out
     }

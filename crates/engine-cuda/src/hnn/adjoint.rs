@@ -371,7 +371,7 @@ impl<'c> Resident<'c> {
     }
 
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn reverse(&self, field: &Constitution, words: &mut Words, ticks: &[Tick<'c>], (clocks, base_clock): (&[Option<CardClock<'c>>], [u64; 7]), g: &CardBuffer<'c, i128>, fread: &CardBuffer<'c, i32>, fscale: &CardBuffer<'c, i128>, lift: &CardBuffer<'c, i64>, masses: &CardBuffer<'c, u64>, totals: &CardBuffer<'c, i128>, classes: &[u32], unresolved: &[u8], site_pos: &[u32], mix_off: &[u32], mix_class: &[u32], mix_share: &[u32], site_weight: &[(u64, u64)], ported: &(Vec<u32>, Vec<i64>), sites: usize, pairs: usize, mut tower: Option<(&mut TowerRun<'c>, &TowerBatch<'c>)>, early_clocks: Option<(Pooled<'c, i128>, Pooled<'c, i128>)>, loud: Option<(&CardBuffer<'c, i128>, &CardBuffer<'c, i64>, &CardBuffer<'c, i64>)>, heard: Option<(u64, u64, u64, u64, u64)>, woven: Option<(u64, u64, &[(usize, usize)])>, chart: Option<(u64, u64, u32, u32, u32, u64)>, fovea: Option<(u64, u64, u64, u64)>) -> Result<()> {
+    pub(crate) fn reverse(&self, field: &Constitution, words: &mut Words, ticks: &[Tick<'c>], (clocks, base_clock): (&[Option<CardClock<'c>>], [u64; 7]), g: &CardBuffer<'c, i128>, fread: &CardBuffer<'c, i32>, fscale: &CardBuffer<'c, i128>, lift: &CardBuffer<'c, i64>, masses: &CardBuffer<'c, u64>, totals: &CardBuffer<'c, i128>, classes: &[u32], unresolved: &[u8], site_pos: &[u32], mix_off: &[u32], mix_class: &[u32], mix_share: &[u32], site_weight: &[(u64, u64)], ported: &(Vec<u32>, Vec<i64>), sites: usize, pairs: usize, mut tower: Option<(&mut TowerRun<'c>, &TowerBatch<'c>)>, early_clocks: Option<(Pooled<'c, i128>, Pooled<'c, i128>)>, loud: Option<(&CardBuffer<'c, i128>, &CardBuffer<'c, i64>, &CardBuffer<'c, i64>)>, heard: Option<(u64, u64, u64, u64, u64)>, woven: Option<(u64, u64, &[(usize, usize)])>, chart: Option<(u64, u64, u32, u32, u32, u64)>, fovea: Option<(u64, u64, u64, u64, (u64, u64, u64, u32))>) -> Result<()> {
         let d = field.declaration;
         let (dw, m, a) = (d.width, d.complex(), d.alphabet);
         let m2 = 2 * m;
@@ -471,18 +471,26 @@ impl<'c> Resident<'c> {
         }
         // [the lead, December 1] The fovea's map's covector from the logits' final covector (`field_fovea_back`), fetched for the material past
         // the card's.
-        if let Some((fcp, fvp, fnp, _)) = fovea {
-            // [the lead, December 1 12:40 UTC] the map over the read's word, `δK` `[D][D]` (the host's `FoveaRows::returned`)
+        if let Some((fcp, fvp, fnp, _, (fc2p, fv2p, fn2p, preview))) = fovea {
+            // [the lead, December 1 12:40 UTC] the map over the read's word, `δK` `[D][D]` (the host's `FoveaRows::returned`); [18:20 UTC] and the
+            // parafovea's `δK₂` after it where the fovea previews
             let dw = field.declaration.width;
-            let entries = dw * dw;
+            let dd = dw * dw;
+            let entries = if preview != 0 { 2 * dd } else { dd };
             let sites = words.t as usize;
             let dyb = self.timed(Kind::Alloc, || self.take::<i64>((sites * dw).max(1))).map_err(device)?;
             let rb = self.timed(Kind::Alloc, || self.take::<i64>((sites * dw).max(1))).map_err(device)?;
+            let r2b = self.timed(Kind::Alloc, || self.take::<i64>(if preview != 0 { (sites * dw).max(1) } else { 1 })).map_err(device)?;
             let dmb = self.timed(Kind::Alloc, || self.take::<i128>(entries.max(1))).map_err(device)?;
             let (mut fc, mut fv, mut fnn, mut dzp4, mut dyp, mut rp) = (fcp, fvp, fnp, dz.device_ptr(), dyb.device_ptr(), rb.device_ptr());
-            self.launch("field_fovea_dyr", (sites as u32).clamp(1, 65_535), THREADS, &mut [arg(words), arg(&mut fc), arg(&mut fv), arg(&mut fnn), arg(&mut dzp4), arg(&mut dyp), arg(&mut rp)])?;
+            let (mut fc2, mut fv2, mut fn2, mut r2p, mut pv) = (fc2p, fv2p, fn2p, r2b.device_ptr(), preview);
+            self.launch("field_fovea_dyr", (sites as u32).clamp(1, 65_535), THREADS, &mut [arg(words), arg(&mut fc), arg(&mut fv), arg(&mut fnn), arg(&mut dzp4), arg(&mut dyp), arg(&mut rp), arg(&mut fc2), arg(&mut fv2), arg(&mut fn2), arg(&mut r2p), arg(&mut pv)])?;
             let (mut dyp2, mut rp2, mut dmp) = (dyb.device_ptr(), rb.device_ptr(), dmb.device_ptr());
             self.launch("field_fovea_kback", (dw as u32).clamp(1, 65_535), THREADS, &mut [arg(words), arg(&mut dyp2), arg(&mut rp2), arg(&mut dmp)])?;
+            if preview != 0 {
+                let (mut dyp3, mut r2p3, mut dmp3) = (dyb.device_ptr(), r2b.device_ptr(), dmb.device_ptr() + (dd * std::mem::size_of::<i128>()) as u64);
+                self.launch("field_fovea_kback", (dw as u32).clamp(1, 65_535), THREADS, &mut [arg(words), arg(&mut dyp3), arg(&mut r2p3), arg(&mut dmp3)])?;
+            }
             let cov = self.timed(Kind::Copy, || self.card.fetch_range(&dmb, 0, entries)).map_err(device)?;
             let mut held = self.fovea_cov.borrow_mut();
             match held.as_mut() {
@@ -545,7 +553,7 @@ impl<'c> Resident<'c> {
                 self.launch("field_heard_back_gate", Self::cells((dw + 1) as u64), THREADS, &mut [arg(words), arg(&mut dgp), arg(&mut rp), arg(&mut gcp)])?;
                 let mut cov = self.timed(Kind::Copy, || self.card.fetch_range(&gc, 0, dw + 1)).map_err(device)?;
                 // [the lead, December 1] under the fovea's budget its weight on the fovea's evidence, after the bias
-                if let (Some((_, _, _, ftp)), true) = (fovea, field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea)) {
+                if let (Some((_, _, _, ftp, _)), true) = (fovea, field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea)) {
                     let kb = self.timed(Kind::Alloc, || self.take::<i128>(1)).map_err(device)?;
                     let (mut dgp, mut tp, mut kp) = (dgb.device_ptr(), ftp, kb.device_ptr());
                     self.launch("field_fovea_gate_top_back", 1, THREADS, &mut [arg(words), arg(&mut dgp), arg(&mut tp), arg(&mut kp)])?;
