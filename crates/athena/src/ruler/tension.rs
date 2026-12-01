@@ -2515,21 +2515,7 @@ pub fn found_chart(args: &[String]) -> Result<()> {
         chi[c * width] = i32::try_from(u << (holonics_engine::field::FACE_BITS - 1)).map_err(|_| "a chart value past its word")?;
         chi[c * width + 1] = i32::try_from(-((u * u) << (holonics_engine::field::FACE_BITS - 1)) / (lc - 1).max(1)).map_err(|_| "a chart value past its word")?;
     }
-    let unescape = |t: &str| -> std::result::Result<Vec<u8>, String> {
-        match t.strip_prefix("hex:") {
-            Some(h) if h.len() % 2 == 0 => (0..h.len()).step_by(2).map(|k| u8::from_str_radix(&h[k..k + 2], 16).map_err(|e| e.to_string())).collect(),
-            Some(_) => Err("a hex row of an odd count of digits".into()),
-            None => Ok(t.replace("\\n", "\n").into_bytes()),
-        }
-    };
-    let mut rows: Vec<Vec<usize>> = Vec::new();
-    for line in table.lines() {
-        let w: Vec<&str> = line.split('\t').collect();
-        let [_, known, next] = w[..] else { return Err("a row that is not its label, its known text and its next symbol".into()) };
-        let mut classes = codec.encode(&unescape(known)?)?;
-        classes.extend(codec.encode(&unescape(next)?)?.into_iter().take(1));
-        rows.push(classes);
-    }
+    let rows = facet_rows(&codec, &table)?;
     let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
     let founded = learner.with_chart(circles, width, chi).map_err(|e| e.to_string())?;
     let g = founded.field.chart_tension(&rows, held_from, past, second).map_err(|e| e.to_string())?;
@@ -2621,21 +2607,7 @@ pub fn read_chart_tension(args: &[String]) -> Result<()> {
     for a in 0..alphabet {
         chi[a * alphabet + a] = 1 << holonics_engine::field::FACE_BITS;
     }
-    let unescape = |t: &str| -> std::result::Result<Vec<u8>, String> {
-        match t.strip_prefix("hex:") {
-            Some(h) if h.len() % 2 == 0 => (0..h.len()).step_by(2).map(|k| u8::from_str_radix(&h[k..k + 2], 16).map_err(|e| e.to_string())).collect(),
-            Some(_) => Err("a hex row of an odd count of digits".into()),
-            None => Ok(t.replace("\\n", "\n").into_bytes()),
-        }
-    };
-    let mut rows: Vec<Vec<usize>> = Vec::new();
-    for line in table.lines() {
-        let w: Vec<&str> = line.split('\t').collect();
-        let [_, known, next] = w[..] else { return Err("a row that is not its label, its known text and its next symbol".into()) };
-        let mut classes = codec.encode(&unescape(known)?)?;
-        classes.extend(codec.encode(&unescape(next)?)?.into_iter().take(1));
-        rows.push(classes);
-    }
+    let rows = facet_rows(&codec, &table)?;
     let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
     let founded = learner.with_chart(circles, alphabet, chi).map_err(|e| e.to_string())?;
     let parts = founded.field.chart_tension_split(&rows, held_from, past, second).map_err(|e| e.to_string())?;
@@ -2753,6 +2725,71 @@ fn nearest(x: i128, k: i128) -> i128 {
     holonics_engine::field::div_nearest(x, k)
 }
 
+/// The rows a facet's tension and readings are taken over: each line its label, its known text and its next symbol.
+fn facet_rows(codec: &Codec, table: &str) -> Result<Vec<Vec<usize>>> {
+    let unescape = |t: &str| -> std::result::Result<Vec<u8>, String> {
+        match t.strip_prefix("hex:") {
+            Some(h) if h.len() % 2 == 0 => (0..h.len()).step_by(2).map(|k| u8::from_str_radix(&h[k..k + 2], 16).map_err(|e| e.to_string())).collect(),
+            Some(_) => Err("a hex row of an odd count of digits".into()),
+            None => Ok(t.replace("\\n", "\n").into_bytes()),
+        }
+    };
+    let mut rows: Vec<Vec<usize>> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let [_, known, next] = w[..] else { return Err("a row that is not its label, its known text and its next symbol".into()) };
+        let mut classes = codec.encode(&unescape(known)?)?;
+        classes.extend(codec.encode(&unescape(next)?)?.into_iter().take(1));
+        rows.push(classes);
+    }
+    Ok(rows)
+}
+
+/// `read-held-facets UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA n=PLACES`: what each facet a state holds removes now,
+/// the rows' code with it against the code with its columns at zero (its read and its drive both gone), beside the upkeep of its
+/// coordinates over the places until the next grip. A reading: the state's bytes are the same after it, and no step waits on it.
+pub fn read_held_facets(args: &[String]) -> Result<()> {
+    let horizon: u128 = match args.get(9).and_then(|w| w.strip_prefix("n=")) {
+        Some(n) => n.parse()?,
+        None => 0,
+    };
+    if args.len() != 10 || horizon < 2 {
+        return Err("read-held-facets UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA n=PLACES".into());
+    }
+    let started = std::time::Instant::now();
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let (circles, held_width) = learner.field.chart.as_ref().map(|c| (c.circles, c.width)).ok_or("a state that holds no facet")?;
+    let alphabet = learner.field.declaration.alphabet;
+    let rows = facet_rows(&codec, &table)?;
+    let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+    // each held facet's removal now: the rows' code with it and with its columns at zero (its read and its drive both gone)
+    {
+        let with: i64 = learner.field.strand_code_from(&rows, 1, past, second).map_err(|e| e.to_string())?;
+        let places: u64 = rows.iter().map(|r| r.len().saturating_sub(1) as u64).sum();
+        let coords = (alphabet + 2 * circles) as u128;
+        let n_places = places.max(1) as u128;
+        for f in 0..held_width {
+            let mut without = learner.clone();
+            let c = without.field.chart.as_mut().ok_or("no chart")?;
+            let width = c.width;
+            for kp in 0..2 * circles {
+                c.w[kp * width + f] = 0;
+            }
+            let code: i64 = without.field.strand_code_from(&rows, 1, past, second).map_err(|e| e.to_string())?;
+            // bits a place on 2^-24 (the code on 2^-20), against the coordinates' upkeep alone (no choice: it is held)
+            let removes = ((i128::from(code - with)) << (holonics_engine::field::COVECTOR_BITS - holonics_engine::field::READ_BITS)) / n_places as i128;
+            let upkeep = ((coords * u128::from(horizon.ilog2())) << holonics_engine::field::COVECTOR_BITS) / (2 * horizon);
+            // [Brandon, December 1 05:43 UTC] a held facet is never retired by a ledger: what it removes now is read and reported, and it
+            // stays; it settles toward dormancy by what it meets, never by a test
+            println!("HELD_FACET {f} removes={removes} upkeep={upkeep} (bits a place on 2^-24, a reading) kept ms={}", started.elapsed().as_millis());
+        }
+    }
+    Ok(())
+}
+
 /// [definition; the lead, December 1, Brandon's message of 00:58 UTC] **Her facets founded from her own tension** (`found-facets UNITS
 /// UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA CIRCLES OUT`): the pool founding (atlas `contact.pool-founding`,
 /// `contact.tension-founds-face`) run on the machine's own state. The pool is her last `CIRCLES` circles' charges (`all` for every
@@ -2797,21 +2834,7 @@ pub fn found_facets(args: &[String]) -> Result<()> {
         return Err(format!("{} exists", out.display()).into());
     }
     let alphabet = learner.field.declaration.alphabet;
-    let unescape = |t: &str| -> std::result::Result<Vec<u8>, String> {
-        match t.strip_prefix("hex:") {
-            Some(h) if h.len() % 2 == 0 => (0..h.len()).step_by(2).map(|k| u8::from_str_radix(&h[k..k + 2], 16).map_err(|e| e.to_string())).collect(),
-            Some(_) => Err("a hex row of an odd count of digits".into()),
-            None => Ok(t.replace("\\n", "\n").into_bytes()),
-        }
-    };
-    let mut rows: Vec<Vec<usize>> = Vec::new();
-    for line in table.lines() {
-        let w: Vec<&str> = line.split('\t').collect();
-        let [_, known, next] = w[..] else { return Err("a row that is not its label, its known text and its next symbol".into()) };
-        let mut classes = codec.encode(&unescape(known)?)?;
-        classes.extend(codec.encode(&unescape(next)?)?.into_iter().take(1));
-        rows.push(classes);
-    }
+    let rows = facet_rows(&codec, &table)?;
     let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
     let mut chi = vec![0i32; alphabet * alphabet];
     for a in 0..alphabet {
@@ -2822,29 +2845,10 @@ pub fn found_facets(args: &[String]) -> Result<()> {
         Some(_) => learner.with_chart_regrown(&vec![true; held_width], &chi).map_err(|e| e.to_string())?,
         None => learner.with_chart(circles, alphabet, chi).map_err(|e| e.to_string())?,
     };
-    // each held facet's removal now: the rows' code with it and with its columns at zero (its read and its drive both gone)
+    // every held facet stays (play: none is retired)
     let keep = vec![true; held_width];
-    if held_width > 0 {
-        let with: i64 = learner.field.strand_code_from(&rows, 1, past, second).map_err(|e| e.to_string())?;
-        let places: u64 = rows.iter().map(|r| r.len().saturating_sub(1) as u64).sum();
-        let coords = (alphabet + 2 * circles) as u128;
-        let n_places = places.max(1) as u128;
-        for f in 0..held_width {
-            let mut without = learner.clone();
-            let c = without.field.chart.as_mut().ok_or("no chart")?;
-            let width = c.width;
-            for kp in 0..2 * circles {
-                c.w[kp * width + f] = 0;
-            }
-            let code: i64 = without.field.strand_code_from(&rows, 1, past, second).map_err(|e| e.to_string())?;
-            // bits a place on 2^-24 (the code on 2^-20), against the coordinates' upkeep alone (no choice: it is held)
-            let removes = ((i128::from(code - with)) << (holonics_engine::field::COVECTOR_BITS - holonics_engine::field::READ_BITS)) / n_places as i128;
-            let upkeep = ((coords * u128::from(horizon.ilog2())) << holonics_engine::field::COVECTOR_BITS) / (2 * horizon);
-            // [Brandon, December 1 05:43 UTC] a held facet is never retired by a ledger: what it removes now is read and reported, and it
-            // stays; it settles toward dormancy by what it meets, never by a test
-            println!("HELD_FACET {f} removes={removes} upkeep={upkeep} (bits a place on 2^-24, a reading) kept");
-        }
-    }
+    // [the lead, December 1 10:10 UTC] what each held facet removes now is a reading (`read-held-facets`), run beside the line and never in
+    // its step: at 1,800 sections twelve held facets cost twelve host passes of about 155 s each and the grip ran past its deadline
     let pool = probe.field.chart_pool_read(&rows, past, second).map_err(|e| e.to_string())?;
     println!("FOUND_FACETS_TENSION rows={} ms={}", rows.len(), started.elapsed().as_millis());
     let parts = 2 * circles;

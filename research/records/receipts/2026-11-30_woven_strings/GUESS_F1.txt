@@ -217,3 +217,10 @@ FF and FBc carried on to 1,800 sections each (p293), read in pairs at every save
 Read: the pairs swing between saves by more than their rows' scatter (cross from −0.09 to +0.09, long from +0.9 to −5.0), as the
 FB2 and TC2 pairs did; a pair's z reads the rows and not the walk between a line's states. Over the three saves the fovea's mean is
 code −0.023, cross −0.010, long −1.46 bits a row: the long copies lean its way and nothing stands yet over the walk.
+
+GUESS_F7 resumed 2026-12-01 09:25 UTC (p295, e5ub) and stopped by the lead at 10:08 UTC, incomplete: the grip at 1,800 read each of its
+twelve held facets by a host pass over the 213 rows (about 155 s each) and ran past its 2,400 s timeout before the tension was read, so the
+line went on to 2,400 from the ungripped state, which is not the arm. The readings it printed (removes, bits a place): 0.00044, 0.0023,
+0.00017, −0.00004, −0.00015, 0.00001, 0.00001, 0.00001, 0.00003, 0.00003, 0.00003, 0.00003, all kept. The limit is not raised: the held
+readings leave the grip's path (e5uc, `read-held-facets`, a reading beside the line, never in its step), and the grip keeps what it is
+for, the tension and the tries. Resumed from FG/to1800 as fixed (p296).
