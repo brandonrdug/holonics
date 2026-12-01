@@ -821,7 +821,8 @@ nothing runs does not hold.
   with the conviction the unification warrants: biology shows these mechanics working, and a lens of his points at where the present
   machinery fails or runs poorly. A weight is the ambition a statement is carried with, never a probability: no statement of the
   tree's carries a score of its likelihood. A prediction is a test, a number the build or the read will show, fixed before the read
-  and scored as a hit or a miss in one line. It is sent before its Lean and before any read, and neither waits on the other. No
+  and scored as a hit or a miss in one line; a miss means the reading of the term was wrong, which is re-derived and built again, never
+  shelved as a "no", and what is not yet known how to build is said plainly as that. It is sent before its Lean and before any read, and neither waits on the other. No
   statement of the tree's is held back because a kernel has not checked it or no outside name stands behind it, and an outside claim
   is read by the test the tree's own are. A guess on a built part is fixed after that part and its rows are read at their owner. A
   law that names a regime is held,

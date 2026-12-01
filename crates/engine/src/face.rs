@@ -27,7 +27,7 @@ impl Constitution {
     /// [§16.44] The face a site's state `x_t` reads through the readout (the chart, the lift `R r̂ + b_R`, the encoding), at
     /// temperature one: what a blank's clock reads its expected duration from.
     pub(crate) fn face_of(&self, x: &[i64], reaches: &Reaches) -> Result<BlankRead> {
-        self.face_of_heard(x, reaches, Heard::Nothing)
+        self.face_of_heard(x, reaches, Heard::Nothing, None)
     }
 
     /// [definition; the run-time thread and the lead, November 30] **The heard rows' gate at a place** ([`crate::field::heard`]): `g =
@@ -40,6 +40,18 @@ impl Constitution {
         fit64(release(sum, MATERIAL_BITS) + i128::from(h.gate[dw]))
     }
 
+    /// [definition; the lead, November 30, #1314] **The chart's term on her logits** ([`crate::field::chart`]): `z(a) += rel(Σ_j χ_j(a) s_j,
+    /// 16)` from the bank's charges at the place; nothing where the field holds no chart or no charges are given.
+    pub(crate) fn chart_join(&self, z: &mut [i64], charges: Option<&[i64]>) -> Result<()> {
+        if let (Some(c), Some(q)) = (self.chart.as_ref(), charges) {
+            let s = c.read(q)?;
+            for (zi, li) in z.iter_mut().zip(c.logits(&s, self.declaration.alphabet)) {
+                *zi = fit64(i128::from(*zi) + i128::from(li))?;
+            }
+        }
+        Ok(())
+    }
+
     /// [definition; the run-time thread and the lead, November 30] [`Constitution::face_of`] at a strand's open place whose row at the
     /// heard tick and head carried `heard` ([`Heard`]; nothing at every other face). Under [`Heard::Rows`] the lift takes the heard rows
     /// under the place's gate, `y_i += release(g v_i, 16)` ([`Constitution::heard_gate`]), before the encoding reads it. Why the lift: the
@@ -47,7 +59,9 @@ impl Constitution {
     /// (off the operands it was shown a transport is its founding, `lean/HolonicsResearch/HNN/MoveSpan.lean`). Under [`Heard::Shares`] the
     /// face she forms is joined with the row's shares by symbol under one budget ([`Constitution::heard_joined`]) and her own is kept
     /// beside it for the return. At a gate of zero every bit is [`Constitution::face_of`]'s under either.
-    pub(crate) fn face_of_heard(&self, x: &[i64], reaches: &Reaches, heard: Heard<'_>) -> Result<BlankRead> {
+    /// [the lead, November 30, #1314] Where the field holds a chart ([`crate::field::chart`]) and `charges` are the bank's charges at the
+    /// place (its last tick's), the chart's term joins her logits before her face is formed.
+    pub(crate) fn face_of_heard(&self, x: &[i64], reaches: &Reaches, heard: Heard<'_>, charges: Option<&[i64]>) -> Result<BlankRead> {
         let (d, l) = (&self.declaration, &self.layout);
         let dw = d.width;
         let (mut r, mut s) = (Vec::with_capacity(dw), Vec::with_capacity(d.lanes));
@@ -62,6 +76,7 @@ impl Constitution {
         }
         let mut z = vec![0i64; d.alphabet];
         self.tied(&y, &mut z)?;
+        self.chart_join(&mut z, charges)?;
         let hers = self.tempered(&z, 1);
         let joined = match heard {
             Heard::Shares(shares) if self.heard.is_some() => self.heard_joined(&hers, &self.heard_mix(&r, shares)?)?,
@@ -122,19 +137,20 @@ impl Constitution {
     /// the state's lanes' powers ([`Constitution::loud_beta`]); the same face on a field whose face does not read its sites' loudness. The readings of a
     /// place's code at its opening read it (a blank's clock keeps `face_of`).
     pub(crate) fn readout_face(&self, x: &[i64], reaches: &Reaches) -> Result<TowerFace> {
-        self.readout_face_heard(x, reaches, Heard::Nothing)
+        self.readout_face_heard(x, reaches, Heard::Nothing, None)
     }
 
     /// [`Constitution::readout_face`] at a strand's open place with what it hears of its row ([`Constitution::face_of_heard`]): the heard
     /// rows in the lift, or the heard shares joined with the face the readout forms (the loud one where the face is loud).
-    pub(crate) fn readout_face_heard(&self, x: &[i64], reaches: &Reaches, heard: Heard<'_>) -> Result<TowerFace> {
-        let read = self.face_of_heard(x, reaches, heard)?;
+    pub(crate) fn readout_face_heard(&self, x: &[i64], reaches: &Reaches, heard: Heard<'_>, charges: Option<&[i64]>) -> Result<TowerFace> {
+        let read = self.face_of_heard(x, reaches, heard, charges)?;
         if !self.declaration.loud {
             return Ok(read.face);
         }
         let mut z = vec![0i64; self.declaration.alphabet];
         let beta = self.loud_beta(&read.scale)?.map(|(b, _)| b);
         self.tied_sharp(&read.lift, beta, &mut z)?;
+        self.chart_join(&mut z, charges)?;
         let hers = self.tempered(&z, 1);
         match heard {
             Heard::Shares(shares) if self.heard.is_some() => Ok(self.heard_joined(&hers, &self.heard_mix(&read.read, shares)?)?.unwrap_or(hers)),

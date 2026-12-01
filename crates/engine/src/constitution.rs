@@ -42,6 +42,9 @@ pub struct Constitution {
     /// [definition; the lead, November 30] **The heard rows in the lift** ([`crate::field::heard`]): the tick and head whose rows carry
     /// their sources' encodings into an open place's lift under a gate, its entries laid last in the material after the word.
     pub heard: Option<crate::field::heard::HeardRows>,
+    /// [definition; the lead, November 30, #1314] **The circle bank read through the symbols' chart** ([`crate::field::chart`]): its columns
+    /// laid last in the material after the heard rows.
+    pub chart: Option<crate::field::chart::ChartRows>,
     /// [measurement; agent-inferred, November 6] Where set, every silent place runs its own per-blank rate past the last arrival
     /// too (the clock before §16.47's one-rate stretch), a declared comparison; not part of the state.
     pub per_blank_clock: bool,
@@ -162,6 +165,13 @@ impl Constitution {
     /// [the lead, November 30] Where the carry circles' turn rows stand (then their leak rows), for a founding's rates.
     pub fn carry_rows_at(&self) -> usize {
         self.layout.carry
+    }
+
+    /// [the lead, November 30] Where the contacts' drives and readout stand: `a`, `a`'s biases, `b`, `b`'s biases and `W` (`W[r · f + e]`),
+    /// for a founding's rates.
+    pub fn contact_charts_at(&self) -> (usize, usize, usize, usize, usize) {
+        let l = &self.layout;
+        (l.a, l.a_bias, l.b, l.b_bias, l.w)
     }
 
     /// [the lead, November 30] Where a pumped field's pump rows and biases stand (`None` where the circles are not pumped).
@@ -360,6 +370,10 @@ impl Constitution {
         if let Some(h) = &self.heard {
             out.push_str(&h.to_text());
         }
+        // [the lead, November 30] The chart last ([`Constitution::chart`]).
+        if let Some(c) = &self.chart {
+            out.push_str(&c.to_text());
+        }
         out
     }
 
@@ -493,6 +507,18 @@ impl Constitution {
                 return refuse("heard rows outside the ticks or heads, a gate that is not the lift's width and one (and a grip a string), or a weave off the second face");
             }
             field.heard = Some(crate::field::heard::HeardRows { tick, head: h, gate, join, weave });
+        }
+        // [the lead, November 30] The chart after the heard rows ([`Constitution::chart`]).
+        if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("chart ")) {
+            lines.next();
+            let w: Vec<usize> = head.split(' ').skip(1).map(|x| x.parse::<usize>().map_err(|_| TowerError::Refused("a chart whose counts are not counts"))).collect::<Result<_>>()?;
+            let [circles, width] = w[..] else { return refuse("a chart that is not a count of circles and a width") };
+            let chi = read_numbers::<i32>(lines.next())?;
+            let cols = read_numbers::<i32>(lines.next())?;
+            if circles == 0 || circles > field.declaration.carry || width == 0 || chi.len() != field.declaration.alphabet * width || cols.len() != crate::field::chart::ChartRows::len(circles, width) {
+                return refuse("a chart past the field's circles, of no width, or whose chart or columns are not the alphabet's and the bank's");
+            }
+            field.chart = Some(crate::field::chart::ChartRows { circles, width, chi, w: cols });
         }
         Ok(field)
     }

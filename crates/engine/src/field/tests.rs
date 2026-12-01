@@ -2930,6 +2930,82 @@ fn the_drive_is_charged_through_the_leak() {
 /// `W` columns have a covector; the map carries every standing entry once. On a tower with its one-sided block the level's entries are
 /// carried as they stood and a strand's faces are kept. A field with no circles, an odd count and a field with triads are refused. The
 /// learner keeps every standing moment, opens the new entries as a growth opens them and round-trips through its text.
+/// [definition; the lead, November 30, #1314] **The circle bank read through the symbols' chart**: founded at zero every strand face is
+/// the field's; with its columns planted the faces move, the text round-trips, and the columns' covector matches the code's difference.
+#[test]
+fn a_chart_founded_at_zero_keeps_every_face_and_its_columns_return_their_codes_difference() {
+    let past = true;
+    let field = circled_shaped(1);
+    let d = field.declaration;
+    let circles = d.carry.min(2);
+    let chi: Vec<i32> = (0..d.alphabet).map(|a| ((a as i32) - (d.alphabet as i32) / 2) << 13).collect();
+    let (charted, _) = field.with_chart(circles, 1, chi).unwrap();
+    let classes = drawn_classes(0xC3, 11, d.alphabet);
+    assert_eq!(charted.strand_pass(&classes, false, past).unwrap().faces, field.strand_pass(&classes, false, past).unwrap().faces, "founded at zero, every strand face kept");
+    let mut planted = charted.clone();
+    let at = planted.chart_at().unwrap();
+    for (k, v) in planted.chart.as_mut().unwrap().w.iter_mut().enumerate() {
+        *v = if k % 2 == 0 { 3 << 14 } else { -(1 << 14) };
+    }
+    assert_ne!(planted.strand_pass(&classes, false, past).unwrap().faces, field.strand_pass(&classes, false, past).unwrap().faces, "planted, the faces move");
+    let text = planted.to_text();
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the chart round-trips");
+    let code = |f: &Constitution| -> i64 { f.strand_pass(&classes, false, past).unwrap().faces.iter().zip(&classes).skip(1).map(|(fc, &c)| crate::field::ratio_code(fc.masses[c], fc.total)).sum() };
+    let pass = planted.strand_pass(&classes, true, past).unwrap();
+    let mut g = vec![0i128; planted.material_len()];
+    planted.strand_returned(&classes, &classes, &pass, &mut g).unwrap();
+    let cols = &g[at..at + planted.chart.as_ref().unwrap().w.len()];
+    assert!(cols.iter().any(|&v| v != 0), "the columns take a covector: {cols:?}");
+    let (mut read, mut agree) = (0, 0);
+    for (k, &gk) in cols.iter().enumerate().filter(|(_, v)| **v != 0) {
+        let nudged = |delta: i32| { let mut f = planted.clone(); f.chart.as_mut().unwrap().w[k] += delta; f };
+        let delta = 1 << 10;
+        let measured = code(&nudged(delta)) - code(&nudged(-delta));
+        let predicted = (gk * 2 * i128::from(delta)) >> (24 + FACE_BITS - 20);
+        read += 1;
+        agree += usize::from((measured as i128 - predicted).abs() <= predicted.abs() / 4 + 64 * classes.len() as i128);
+        eprintln!("CHART_PROBE k={k} measured={measured} predicted={predicted}");
+    }
+    assert!(read > 0 && 4 * agree >= 3 * read, "the columns' covector against the code's difference: {agree} of {read}");
+    // [the lead, December 1] the symbols' side is material too: its covector, laid after the columns', against the code's difference
+    let wl = planted.chart.as_ref().unwrap().w.len();
+    let sides = &g[at + wl..at + planted.chart.as_ref().unwrap().material_len()];
+    assert!(sides.iter().any(|&v| v != 0), "the symbols' side takes a covector: {sides:?}");
+    let (mut read, mut agree) = (0, 0);
+    for (k, &gk) in sides.iter().enumerate().filter(|(_, v)| **v != 0) {
+        let nudged = |delta: i32| { let mut f = planted.clone(); f.chart.as_mut().unwrap().chi[k] += delta; f };
+        let delta = 1 << 10;
+        let measured = code(&nudged(delta)) - code(&nudged(-delta));
+        let predicted = (gk * 2 * i128::from(delta)) >> (24 + FACE_BITS - 20);
+        read += 1;
+        agree += usize::from((measured as i128 - predicted).abs() <= predicted.abs() / 4 + 64 * classes.len() as i128);
+        eprintln!("CHART_CHI_PROBE a={k} measured={measured} predicted={predicted}");
+    }
+    assert!(read > 0 && 4 * agree >= 3 * read, "the symbols' side's covector against the code's difference: {agree} of {read}");
+    // [the lead, December 1] The facets drive the circles they read, and the chart's read returns through those circles: the drive
+    // weights of the chart's circles (the `b` chart's rows there) take the covector the code's difference reads, the chart's paths
+    // through the circles included (until December 1 the chart's return stopped at its columns, and these rows' covector missed it).
+    let l = planted.layout.clone();
+    let (dw, f) = (d.width, 2 * (d.carry_first() + d.carry));
+    let first = d.carry_first() + d.carry - circles;
+    let (mut read, mut agree) = (0, 0);
+    for e in [first, first + 1, f / 2 + first] {
+        for i in 0..3usize {
+            let idx = l.b + e * dw + i;
+            let nudged = |delta: i32| { let mut fl = planted.clone(); fl.theta[idx] += delta; fl };
+            let delta: i32 = 1 << 18;
+            let measured = code(&nudged(delta)) - code(&nudged(-delta));
+            // the material's covector against the code on 2^-20 bits: 2δ g over 2^44 (read on the plain field, where the ratio stands at
+            // 2.98e-8 a unit of g at this δ)
+            let predicted = (g[idx] * 2 * i128::from(delta)) >> 44;
+            read += 1;
+            agree += usize::from((measured as i128 - predicted).abs() <= predicted.abs() / 4 + 64 * classes.len() as i128);
+            eprintln!("CHART_DRIVE_PROBE e={e} i={i} measured={measured} predicted={predicted}");
+        }
+    }
+    assert!(4 * agree >= 3 * read, "the chart's circles' drive rows against the code's difference: {agree} of {read}");
+}
+
 /// [definition; the lead, November 30] **A bank of circles at coprime periods**: its periods are primes spread by a circle's own band;
 /// each circle's gate closes in its period (the `P`-fold turn of its Cayley step lands within a grain's turn of one full turn) and holds
 /// two of its turns (`|γ|` at `1 − 1/(2P)` within a grain); founded, every face of the law and of a strand is the field's before it.

@@ -47,3 +47,13 @@ period into a free write, and voice 0 left sound at its first sample. The ruler 
 the prompt's own samples with the bank as the only features but the last level. Her face reads the bank's charges through 1,000
 sections of her whole passage mix, with every other part beside them, and her columns of W founded at zero. What her face reads from
 the bank is the next subject, read at a length a taken law needed (rule 10).
+
+Held to a lap (rule 10; p272 and p273, 2026-11-30 23:13 UTC): WH and WC each continued to 3,000 sections past W127w's lap end
+(p272 stopped each at a copied time budget, WH at 1,469 and WC at 1,532 of 2,000; p273 continued each from its STATE.stopped to 2,000,
+its budget read from the workload). Each written at the mean of its last segment (WH over 531 sections, WC over 468):
+
+               voice 0                     voice 32                    voice 64          voice 96
+  WH (held)    0.47 at 56, static 0.033    2,928 samples of sound      157 samples       0.42 at 99, 0.025
+  WC (control) 0.52 at 41, 0.090           0.30 at 150, 0.034          1,053 samples     2,378 samples
+
+At a lap neither carries a voice's period; the held bank's write keeps a lower static on voice 0 (0.033 against 0.090).

@@ -1,0 +1,140 @@
+# Her facets are founded from her own mutual loss, a handed clock runs past its stop, and a facet that drives the circles it reads returns through them
+
+December 1, the lead, 00:36 to 03:00 UTC. Refs #404, #1314, #1316. Brandon, 00:36 UTC: the whole panel, not sound alone, and feedback
+loops fast enough to steer by. 00:58 UTC: she grows her own limbs and centres, facets that correspond inward and outward, joints that
+shape the diffusion of signals with budgets of their own; adaptation to material, read through DNA and protein; never anything
+called a tokenizer, and no timing of phonemes to morphemes. 01:05 UTC: the weight he asked for is ambition, never a probability, and a
+pointing of his shows where something real is. 01:09 UTC: what the founding reads is better named mutual loss, an alignment both sides
+of a meeting make. The orchestration thread's expression record of the same day states the law these builds run toward
+([the record](2026-12-01_A_PART_IS_EXPRESSED_WHILE_ITS_TENSION_PAYS_ITS_UPKEEP_AT_ONE_PRICE_A_CENTER_IS_A_LIMB_WHOSE_PORTS_ARE_HER_OTHER_PARTS_AND_IT_JOINS_TWO_LIMBS_AT_THE_CLOCK_THEY_SHARE_THROUGH_A_STORE_THAT_COVERS_THEIR_LAG.md)).
+
+## 1. A clock handed to her runs past its stop
+
+The text bank (GUESS_T1, p276): a held bank of 32 circles at prime periods 5 to 157 places, founded on the line's state (LSC24) with its
+drives drawn and its columns at zero, trained 600 sections beside the control TC from the same state on the same sections. Read on the
+whole panel at each mean:
+
+| | code (of 64) | copy and reverse | terrain b0, b1 (of 96) | long copies whole (of 32) | first slip, mean | ran on into one item |
+|---|---|---|---|---|---|---|
+| TB, the bank | 30 | 43 | 78, 82 | 0 | 2.9 | 7 |
+| TC | 33 | 43 | 81, 79 | 0 | 3.2 | 2 (4 looped) |
+
+On the voices TC carried two periods (0.52 at 121 samples, 0.68 at 107) and TB none above 0.22, with one voice written as half jumps. The
+line does not take it. A clock handed at founding and read through free rows gives her a count she did not grow and has no way to stop
+on: on a 24-digit copy the bank arm wrote the first places and then one digit over and over past the row's end, where the control broke
+the line and began the next record.
+
+## 2. The mutual loss has a leading facet, and it carries
+
+A facet is the pool founding's object (atlas `contact.pool-founding`, `contact.tension-founds-face`) read on her own state: the
+tension `K = Σ_t c_t δz_tᵀ` between her circles' charges `c` at each open place and her face's covector `δz` there, read through a
+chart at the identity (one column a symbol). Its leading singular pair is a pattern over symbols and a pattern over circles located
+together. `tools/chart_facet_ruler.py` reads, for a facet located on one part of the material, how much of another part's steepest
+fall it carries (`read-chart-tension`, p278):
+
+| state, material | facet located on, read on | rank 1 | rank 8 | the leading facet's share of the tension's power |
+|---|---|---|---|---|
+| WH (the voice line, held bank), 4 voices | places before 1,600, after | +0.05 | +0.07 | 0.80 |
+| | even voices, odd | +0.19 | +0.20 | 0.90 |
+| TB (text bank), 16 rows of held code | first half of each row, second | +0.67 | +0.67 | 0.82 |
+| | even rows, odd | +0.62 | +0.62 | 0.84 |
+| TB, 32 rows of panel items | first half, second | +0.88 | +0.85 | 0.82 |
+
+The planted shared facet reads +0.52 to +0.72 in every row (rule 11). The chart handed by hand on November 30 (a level's place and its
+square) raised the held speech's code at every size; a facet located from her own mutual loss carries to material it never saw.
+
+## 3. The build: both sides of a facet are hers
+
+- **The chart's symbols' side is material** (`ChartRows::returned`): `δχ_j(a) = Σ_t rel(δz_t(a) s_j(t), 16)`, laid after the columns,
+  on the card `field_chart_chi_back`. A facet folds on both its sides under deposition.
+- **The founding** (`found-facets`, `Constitution::chart_pool_read`, `chart_facet_removal`): the pool is every circle she holds, each
+  part about its mean and in its own unit; the remainder is her face's covector after the face that reads every place alike (its read
+  bias), so a facet is no offset the bias already carries. Facets are the leading eigenvectors of the whitened tension over the
+  symbols, by power iteration on the moves' grain until no coordinate moves; one is kept while it presses the same way on the even and
+  the odd rows, and founded where what it removes a place (its Gauss–Newton step, `G²/(2 ln 2 H′)`, read by a forward pass) passes its
+  upkeep: its coordinates' description, `½ log₂ n / n` bits a place each for the `A + 2B` of them over the `n` places it is paid over
+  until the next grip, and its choice among the `A` candidates, `log₂ A / n` (the expression record §2). It is founded at the
+  regression's size, `α = −G / (ln 2 H′)`.
+- **The card's return one warp an entry** (`field_chart_g`, `field_chart_back`): FA's sections ran at 1,438 ms against TC's 909 while
+  the chart's return walked a batch's every site in one thread an entry; with the read covector formed once a place and one warp an
+  entry, FP's ran at 986.
+
+## 4. The first two arms, and what their miss named
+
+| | facets | code | copy and reverse | terrain | first slip, mean | voices (period strength; static) |
+|---|---|---|---|---|---|---|
+| FA (GUESS_F1) | 2 kept by the halves, at zero | 37 | 43 | 76, 81 | 2.50 | 0.15, 0.40, 0.10 (0.715), 0.24 |
+| FP (GUESS_F2) | 1 founded at its price and size | 30 | 45 | 78, 81 | 2.06 | 0.25, 0.46, 0.11 (0.583), 0.49 |
+| TC | none | 33 | 43 | 81, 79 | 3.16 | 0.17, 0.52, 0.28 (0.269), 0.68 |
+
+FA wrote code the control did not (`sorted([5, 6, 3, 0])` as `[0, 3, 5, 6]` where TC wrote `[0, 3, 3, 5, 6]`; `"vxpwhi"[::-1]` as
+`ihwpxv`), and both arms wrote voice 64 as jumps. The facet her mutual loss leads with on LSC's circles parts a voice's levels from
+letters (`a`, `l` and some levels against `r`, `e`, `s` and others), a kind of stream her face already reads, and read from circles
+that keep a charge for one or two samples it flickers a sample at a time. On TB's bank over the store's rows no facet paid (removals of
+0.0011 and 0.0009 bits a place against an upkeep of 0.0013).
+
+Neither miss is the facets' verdict. Two readings of the term were wrong:
+
+- **The inward side was missing.** A bank's drives were drawn at its founding, so its circles hold random projections of the past and a
+  facet that reads them finds little to read. Brandon's facets correspond inward and outward: the facet that reads a circle is the
+  one that drives it.
+- **The chart's return stopped at its columns.** From November 30 the chart read the circles' charges as a held store and returned
+  nothing into them, so no circle learned to hold what the chart reads; the drive weights of the chart's circles took a covector that
+  disagreed with the code's own difference by a factor of up to twenty and in sign (§5's test), where on the plain field it agreed to
+  within half a percent.
+
+## 5. The inward tie
+
+**The law.** A known site's symbol `a` drives the chart's circles through the facets' transpose,
+`d_k = rel(Σ_j w_kj χ_j(a), 16)` for each circle part, added to the circle's drive `b` before the coupling (`ChartRows::drive`, in
+`Constitution::tick`; on the card `field_facet_drive`). The drive's covector returns to both sides,
+`δw_kj += rel(δb_k χ_j(a), 16)` and `δχ_j(a) += rel(δb_k w_kj, 16)` (`drive_returned`; `field_facet_drive_back`). And the chart's read
+returns through the circles it read: at each open place `δQm_k = Σ_j rel(g_j w_kj, 16)` (`charges_returned`; `field_chart_dq`) joins the
+open place's term of the charge's covector at the last tick, so the chain carries it back into every circle, gate and drive. Hearing a
+symbol and voicing it are one part at two ports: the facet's read and its drive are each other's transpose, and the loop through them
+never turns a reading against itself (the expression record's `adjoint_loop_nonneg`).
+
+**The test** (`a_chart_founded_at_zero_keeps_every_face_and_its_columns_return_their_codes_difference`): on a planted chart with its
+drive, every column, every entry of the symbols' side and the drive rows of the chart's circles take the covector the code's
+difference reads, to within half a percent (before the charges' return, the symbols' side disagreed by up to a factor of two and the
+drive rows in sign).
+
+**The founding's tension is two-sided now.** At the identity chart with its columns at zero, the columns' covector carries both the
+read's tension (which symbol a circle's charge would tell) and the drive's (which symbol, driving a circle, would make its later charge
+tell the face what it lacks). The facet founded from it is located as a hearing–voicing pair.
+
+## 6. The arm FT, the circles' price, and the bank's facets
+
+**FT** (GUESS_F3, p282). The tie's parity on the planted facets state is EQUAL on the card. The founding read the store's rows and 198
+rows of the terrain's own regions (`draw-terrain-rows`), the tension two-sided; two facets agree on the halves and one pays (0.00136
+bits a place against 0.00120), again parting a voice's levels with "a" "i" "e" "n" "[" from others with "t" "g" "o". FT: code 28 of 64,
+copy and reverse 44, terrain 77 and 81, long copies' mean first slip 2.19; voices 0.21 at 70, **0.65 at 101** (TC's 0.52), 0.09 at 174
+(static 0.538), 0.21 at 279. The line does not take it. Every facet founded over her 512 circles has led with the same parting, and
+every arm that carried one wrote voice 64 as jumps.
+
+**The circles' price** (`read-far … strand` on LSC24's mean, the founding's 211 rows, one frontier place a row): 1.594 nats a place
+with her circles, 3.023 with every circle at rest. They remove 1.43 nats a place, far over their upkeep at one price (their coordinates'
+description over a lap's 12 million places is about 0.05 nats a place), so the law keeps them as a block; their near-copies are a
+per-circle question the controller reads circle by circle.
+
+**The bank's facets** (found-facets over the text bank's 32 held circles alone, T_bank, the same rows): four facets agree on both halves,
+three pay (0.0010, 0.0014 and 0.00066 bits a place against an upkeep of 0.0003, the bank's coordinates being fewer), the third parting
+"a" '"' "1" "4" "n" "=" from "i" "s" "r" "3" "u" "6". Stores whose keep spans 5 to 157 places carry facets that pay at a fifth of the
+price her circles' did. The arm FB (GUESS_F4) runs them beside TB.
+
+## 7. What this could repeat
+
+- **A form handed in place of one grown** (the hand chart, the handed bank): every facet here is located from her mutual loss and
+  priced; the bank's periods stay a gene's form, its drives are now the facets'.
+- **Bits read as progress**: every arm is read on her writes first, across the whole panel.
+- **A part that only grows**: the price leaves a facet dormant where it does not pay; retirement at the same crossings is the
+  expression controller's next step.
+
+## 8. Owners
+
+`crates/engine/src/field/chart.rs` (`ChartRows::{returned, drive, drive_returned, charges_returned}`, `Constitution::{chart_pool_read,
+chart_facet_removal, chart_tension_split}`), `crates/engine/src/contact.rs` (the drive in `tick`, the classes in the strand's pass),
+`crates/engine/src/adjoint.rs` (the drive's and the charges' returns in `tick_return`), `crates/engine-cuda/kernels/field.cu`
+(`field_chart_g`, `field_chart_back`, `field_chart_chi_back`, `field_facet_drive`, `field_facet_drive_back`, `field_chart_dq`),
+`crates/athena/src/ruler/tension.rs` (`found-facets`, `read-chart-tension`, `draw-terrain-rows`), `tools/chart_facet_ruler.py`; atlas
+`contact.facets-founded-from-mutual-loss`. Receipts: `research/records/receipts/2026-11-30_woven_strings/GUESS_T1.txt`, `GUESS_F1.txt`.

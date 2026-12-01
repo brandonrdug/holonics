@@ -550,7 +550,7 @@ impl Constitution {
             .map(|p| {
                 let i = n + p;
                 let Some(row) = cell.rows.get(head * sites + i).filter(|r| !r.is_empty()) else { return Ok(None) };
-                let read = self.face_of_heard(&pass.last[i * dw..(i + 1) * dw], &reaches, pass.heard_at(p, dw))?;
+                let read = self.face_of_heard(&pass.last[i * dw..(i + 1) * dw], &reaches, pass.heard_at(p, dw), pass.chart_at(p))?;
                 let beta = self.loud_beta(&read.scale)?.map(|(b, _)| b);
                 let mut logits = vec![0i64; d.alphabet];
                 self.tied_sharp(&read.lift, beta, &mut logits)?;

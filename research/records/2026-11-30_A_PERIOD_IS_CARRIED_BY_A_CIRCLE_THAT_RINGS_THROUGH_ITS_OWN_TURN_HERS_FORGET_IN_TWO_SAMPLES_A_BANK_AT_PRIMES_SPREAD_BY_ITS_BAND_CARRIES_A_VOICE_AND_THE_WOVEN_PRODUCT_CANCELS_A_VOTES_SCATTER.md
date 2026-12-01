@@ -256,6 +256,36 @@ their own basis):
   and its own normality (the quotient each lock leaves). The level's sites are already read at the landmarks of its news. Its basis is
   then the crystallized locks, not a copy of the fine field's.
 
+## 5.3 The medium sets the body: an ensemble of plays, conducted
+
+Brandon, 21:25 to 21:40 UTC. He asked why the host and the card should agree when their temporal and spatial dynamics differ. Then: "the
+outcome differs with the medium"; "you are saying that the autonomy is independent of the form when I do not think it is"; and
+orchestration, "the kinds of complete songs/ballads you can produce given finite instruments and finite hands … on a larger scale you'd
+have a massive team of people being conducted".
+
+**The law is covariant and the body is not (0.8).** Parity holds the body fixed (one constitution, one workload, one schedule of
+sections) and asks two devices for the law's bits. That is the check that a realization computes the law, and the precision law's
+schedule-free sums make it exact. What she becomes is set by her body, the extents a medium affords: how many strings cross, how many
+circles ring, how many plays run at once. The card's channels are many times the host's in the same time. A design that uses the card
+only to compute the host's body faster leaves the medium's richness unused, so the outcome a body of the card's size reaches is not the
+host's. This is the receiver budgeted by its ports (the record of November 23) and the flock that joins a round only at its own grain
+(November 11): a member is bounded by its limbs, an ensemble by its conductor's grain, and a merge pays heat for what it erases.
+
+**The ensemble write (0.7 that it improves her free writes, read on the copy and reverse panel and the four voices).** Many plays run at
+once, each a member continuing the line from her own state, its draws from her own heat by deterministic keys (so a cold restart
+reproduces them). They reconcile at the coarse clock, the boundaries of an item and of a cycle: plays whose circles stay in phase reinforce
+and plays that slip are damped (§5.2's product of phase lobes, taken across plays). Her copy drift is a member losing the count mid-bar,
+and the ensemble outvotes it. The count of plays is read from the medium's capacity where the cost of a play bends, never picked or
+doubled (Brandon, 19:24 UTC).
+
+**The capacity read** (`CAPACITY_p271.txt`, 21:57 UTC): a play costs about 10 ms a sample at every count from 4 to 128 rows, with no
+bend. The card is full at one play a voice, because the writer re-reads every one of its window's 1,800 places for each new sample (about
+5.8 µs a place, the line's forward rate). So a play's sample costs its window's length. That is the realization's defect (a line's lap,
+rule 3) and the ensemble's first blocker. The writer that follows carries each play's states forward and computes only the new place
+each sample: a one-sided stream's earlier places do not move when a place is appended, so their states are the law's partial terms, held
+and read again bit for bit (a realization, with its parity against the full writer on record), never a table addressed by content.
+It also retires the fixed window of 1,800, a hand-set extent: how far back she hears is her own circles' and fades' business.
+
 ## 6. What this could repeat
 
 - A count by doubling (the 512): the bank's count is read from its band and range, and its periods are primes.
@@ -268,7 +298,7 @@ their own basis):
 
 ## Sources
 
-Brandon's messages of 18:23, 18:33, 19:24, 20:11, 20:13 and 20:16 UTC and of November 29, 22:09 UTC (with the list the division record charts, its §8); the records of November 23 (§6), November 24 (§3, §5, §6) and 18:25 UTC today;
+Brandon's messages of 18:23, 18:33, 19:24, 20:11, 20:13, 20:16, 21:25, 21:30 and 21:39 UTC and of November 29, 22:09 UTC (with the list the division record charts, its §8); the records of November 23 (§6), November 24 (§3, §5, §6) and 18:25 UTC today;
 receipts `2026-11-30_woven_strings/` (`weave_ruler.py`, `WEAVE_RULER_6.txt`, `WEAVE_RULER_8.txt`, `GUESS_W2.txt`, `circle_periods.py`,
-`CIRCLES_W127w.txt`, `bank_premise.py`, `BANK_PREMISE.txt`, `interference_premise.py`, `INTERFERENCE_PREMISE.txt`, `GUESS_B1.txt`, `plant_grips.py`, `woven_parity_p263.txt`),
+`CIRCLES_W127w.txt`, `bank_premise.py`, `BANK_PREMISE.txt`, `interference_premise.py`, `INTERFERENCE_PREMISE.txt`, `CAPACITY_p271.txt`, `GUESS_B1.txt`, `GUESS_B2.txt`, `plant_grips.py`, `woven_parity_p263.txt`),
 `2026-11-30_code_world/GUESS_C2.txt`, `2026-11-30_sound_writes/COMB_W127w.txt`.

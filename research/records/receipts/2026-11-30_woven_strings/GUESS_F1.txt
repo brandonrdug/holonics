@@ -1,0 +1,94 @@
+GUESS_F1, fixed 2026-12-01 01:18 UTC (date -u), before the founding runs. The lead, on Brandon's message of 00:58 UTC (she grows
+facets inward and outward where the material presses, never ones designed for her) and his correction of 01:05 UTC (build it to work).
+
+The build (e5tw): the chart's symbol side is material (its covector, laid after the columns', matches the code's difference), and
+found-facets founds her facets from her own tension: the pool is every one of her 512 circles' charges, each part in its own unit; the
+remainder is her face's covector over 17 rows of the store's training slices (code, web, science, books, dialogue, acts, logic, theory,
+two wave documents); a facet is a leading direction of the whitened tension over the symbols, kept while it presses the same way on the
+even and the odd rows. Founded on LSC24's STATE.24 from its MEAN.24, columns at zero, so every face is the state's, bit for bit. On
+sound the sound tension's leading facet held 70 to 90% of its power and pressed on unseen voices (+0.19 to +0.23, and +0.05 on held
+places, where the handed chart of November 30 raised their code).
+
+The arm FA: 600 sections from that state, the same sections as TC (p276's control, from the same STATE.24 on e5tt, whose law without a
+chart e5tw keeps: gate 3 on e5tw reads it). Read at FA's mean on the whole panel, as T1 was.
+
+- F1a (0.35): two or more of the four voices carry a period stronger than TC's at that voice (TC 0.17, 0.52, 0.28, 0.68).
+- F1b (0.35): the long copies' mean first slip stands 1 or more over TC's 3.2, with no more runs into one item than TC's 4.
+- F1c (0.55): code within 3 of TC's 33 of 64, terrain within 6 of TC's 81 and 79.
+- F1d (0.50): copy and reverse within 3 of TC's 43.
+
+The rule: the line takes her facets where F1a or F1b holds with F1c. A miss is read as the founding's reading of the term (the pool,
+the remainder, the count), re-derived and built again, never as the facets' verdict.
+
+Scored 2026-12-01 02:03 UTC by the lead (read from the clock), on p279 (e5tw). The founding (12.5 minutes on 6 host threads, its
+projection 8) kept 2 facets (evens to odds 2, odds to evens 4): facet 0 parts the voice's levels from letters ("a", "l" against
+"r", "e", "s"), facet 1 is a text facet ("," "d" "0" "2" "x" "i" against "g" "n" "R" "c" "r" "."). The parity of the planted state
+was EQUAL. FA trained 600 sections (median 1,438 ms against TC's 909: the chart's return walked every site of a batch in one thread an
+entry), written at its mean; its columns grew to 258 and 119 (rms, on 2^-16) from zero.
+
+                code (of 64)   copy+reverse   terrain b0, b1   long whole   first slip mean, median   runs, longer
+  FA (facets)   37             43             76, 81           0 of 32      2.50, 1                   3, 2
+  TC            33             43             81, 79           0 of 32      3.16, 1                   4, 2
+  voices: FA 0.15 at 69, 0.40 at 220, 0.10 at 306 (static 0.715), 0.24 at 172; TC 0.17, 0.52 at 121, 0.28 at 83, 0.68 at 107
+
+(a) MISSED: no voice's period stronger than TC's, and voice 64's write is mostly jumps.
+(b) MISSED: the mean first slip fell (2.50 against 3.16).
+(c) code 4 over TC's (37), outside "within 3" on the far side; terrain within 6 (76 and 81 against 81 and 79).
+(d) HELD (43 against 43).
+
+The rule: the line does not take these facets. The reading of the term the miss names: the founding kept facets by the halves'
+agreement alone, founded them at zero and let 600 sections at the line's rate size them, and its first facet parts the voice's levels
+from letters, a stream's kind her face already reads, which tilted the voices into jumps. The founding is rebuilt at the price the
+expression record states (each facet's removal read exactly by its Gauss–Newton step, founded only where it pays its coordinates'
+description over the places it is paid over, at the regression's size), and read again.
+
+GUESS_F2, fixed 2026-12-01 02:14 UTC, after the priced founding was read at its owner (found-facets, e5tx, on LSC24 from its
+mean, n = 12,291,059 places, FA's 600 sections' open places): facet 0 removes 0.00455 bits a place against an upkeep of 0.00120 and is
+founded, at the regression's size; facet 1 removes 0.00051 and stays dormant. The arm FP: 600 sections from that state beside TC.
+- F2a (0.50): code 36 or more of 64.
+- F2b (0.30): no voice's write over 0.30 static, and two or more voices' periods within 0.10 of TC's strength.
+- F2c (0.55): terrain within 6 of TC's, copy and reverse within 3.
+The rule: the line takes the priced facet where F2a and F2b hold with F2c.
+
+GUESS_F2 scored 2026-12-01 02:37 UTC, on p281 (e5tx): FP trained 600 sections at a median of 986 ms (the chart's return one warp
+an entry; FA's 1,438), written at its mean.
+  FP   code 30 of 64, copy and reverse 45, terrain 78 and 81, long copies' mean first slip 2.06 (runs into one item 7 of 32);
+       voices 0.25 at 325, 0.46 at 96, 0.11 at 344 (static 0.583), 0.49 at 88
+(a) MISSED (30). (b) MISSED (voice 64's static 0.583). (c) HELD.
+The rule: the line does not take it. Read with FA: the facet her mutual loss leads with on LSC's circles parts a voice's levels from
+letters, and read from circles that keep a charge for one or two samples it flickers a sample at a time; both arms that carried it
+wrote voice 64 as jumps (0.715 and 0.583 against TC's 0.269), and the code FA gained went with its second facet, which FP's price
+left dormant. A facet's stores must keep its signal over the span its symbols' side decides (the expression record §3, a store's
+window): the founding is read again with the held bank among its candidates and with the terrain's own rows (draw-terrain-rows).
+On T_bank over the 17 store rows no facet paid (removals 0.0011 and 0.0009 bits a place against an upkeep of 0.0013).
+
+GUESS_F3, fixed 2026-12-01 03:08 UTC, before FT's founding is read and before FT trains (e5ty, the inward tie: each facet
+drives the circles it reads and its read returns through them; parity EQUAL on the planted state). FT: found-facets on LSC24 over the
+store's rows and 198 rows of the terrain's own regions (the tension now two-sided), at its price and size, then 600 sections beside TC.
+- F3a (0.30): two or more voices' periods at or above TC's strength at that voice, and no voice over 0.30 static.
+- F3b (0.30): the long copies' mean first slip 4.0 or more (TC 3.16), with no more runs into one item than TC's 4.
+- F3c (0.55): code 30 or more of 64, terrain within 6 of TC's.
+The rule: the line takes the tied facets where F3a or F3b holds with F3c.
+
+GUESS_F3 scored 2026-12-01 03:24 UTC, on p282 (e5ty). Parity of the tie EQUAL. The founding (two-sided tension, store and terrain
+rows) kept 2 facets by the halves and founded 1 at its price (0.00136 bits a place against 0.00120): levels and "a" "i" "e" "n" "["
+against other levels and "t" "g" "o". FT trained 600 sections at a median of 1,179 ms.
+  FT   code 28 of 64, copy and reverse 44, terrain 77 and 81, long copies' mean first slip 2.19 (runs 4);
+       voices 0.21 at 70, 0.65 at 101, 0.09 at 174 (static 0.538), 0.21 at 279
+(a) MISSED: voices 0 and 32 stand over TC's (0.21 and 0.65 against 0.17 and 0.52), and voice 64 writes jumps (0.538).
+(b) MISSED (2.19). (c) MISSED (code 28).
+The rule: the line does not take it. Read across FA, FP and FT: every facet founded over her 512 circles leads with the same parting of
+a voice's levels from letters, and every arm that carried one wrote voice 64 as jumps; her circles keep a charge for one or two samples,
+and a facet over them reads and drives a store too short for what it parts. The founding is read next with the bank's 32 held circles
+as its pool (their keep spans 5 to 157 places), the expression record's first retirement being her near-copy circles.
+
+GUESS_F4, fixed 2026-12-01 03:34 UTC, after the founding was read at its owner and before FB trains (e5ty). The price read on her
+512 circles at the frontier of the founding's own rows (read-far strand on LSC24's mean, 211 rows): 1.594 nats a place with them, 3.023
+with every circle at rest, so they remove 1.43 nats a place and stay. found-facets over the text bank's 32 held circles alone (T_bank,
+the store's and the terrain's rows, the tension two-sided): 4 facets agree on both halves, 3 pay (0.0010, 0.0014 and 0.00066 bits a place
+against an upkeep of 0.0003), the third parting "a" '"' "1" "4" "n" "=" from "i" "s" "r" "3" "u" "6". The arm FB: 600 sections from
+that state beside TB (the bank without facets, the same sections), the whole panel.
+- F4a (0.35): FB's long copies run on into one item fewer than TB's 7 of 32, and their mean first slip stands over TB's 2.9.
+- F4b (0.30): two or more voices' periods over TB's (0.22, 0.16, 0.11, 0.17), no voice over 0.30 static.
+- F4c (0.50): code within 3 of TB's 30 or above it, terrain within 6 of TB's.
+The rule: the line takes the bank with its facets where F4a or F4b holds with F4c (against TC too: a bank taken must stand with TC's code).

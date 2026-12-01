@@ -131,6 +131,9 @@ pub(crate) fn lane_leak_tick(x: &mut [i64], from: &[i64], opening: Option<&[i64]
 pub(crate) struct TickCell {
     /// The tick's own clocks (§16.44), `None` where they are the pass's (the first tick, or a region with no blank).
     pub(crate) clock: Option<Box<TickClock>>,
+    /// [the lead, December 1] Each site's symbol where the chart's facets drive its circles (a known site's class, `None` at an open
+    /// place), empty where the field holds no chart or the pass is no strand's ([`crate::field::chart::ChartRows::drive`]).
+    pub(crate) facet_classes: Vec<Option<usize>>,
     /// [theory, November 13, the junction record §7] The tick's return, where the tick has one (past the first): each site's chart read `ℓ`
     /// on `2^(−16)` and reflection `Γ` on `2^(−30)` (`[t]`), and the difference it carried, `v^k − x^(k−1)` (`[t][D]`); empty otherwise.
     pub(crate) jl: Vec<i64>,
@@ -263,6 +266,9 @@ pub(crate) struct StrandForward {
     /// symbol at each open place, `s_k[u]` on `2^(−24)` over the whole alphabet (empty where the place's row met no source), the block's own
     /// string first; [`StrandForward::shares`] then holds their woven joint.
     pub(crate) strings: Vec<Vec<Vec<i128>>>,
+    /// [definition; the lead, November 30, #1314] Where the field holds a chart ([`crate::field::chart`]): each open place's bank charges
+    /// at the last tick (`[B]` real parts, then `[B]` imaginary, on `2^(−16)`); empty elsewhere.
+    pub(crate) chart: Vec<Vec<i64>>,
 }
 
 impl StrandForward {
@@ -273,6 +279,11 @@ impl StrandForward {
             (None, Some(rows)) => Heard::Rows(rows),
             (None, None) => Heard::Nothing,
         }
+    }
+
+    /// The bank's charges at open place `t` for the chart, where the field holds one.
+    pub(crate) fn chart_at(&self, t: usize) -> Option<&[i64]> {
+        self.chart.get(t).map(Vec::as_slice).filter(|q| !q.is_empty())
     }
 }
 
@@ -1082,6 +1093,20 @@ impl Constitution {
             affine(&self.theta[l.b..l.b + f * dw], reaches.b, dw, rt, Some(&self.theta[l.b_bias..l.b_bias + f]), MATERIAL_BITS, MATERIAL_BITS, &mut cell.b[t * f..(t + 1) * f])?;
         }
         let half = f / 2;
+        // [definition; the lead, December 1] The chart's facets drive the circles they read: a known site's symbol adds its facets' drive
+        // to its circles' `b` ([`crate::field::chart::ChartRows::drive`]), the chart's circles the field's last `B`.
+        if let (Some(c), false) = (self.chart.as_ref(), cell.facet_classes.is_empty()) {
+            let first = d.carry_first() + d.carry - c.circles;
+            for (t, class) in cell.facet_classes.iter().enumerate() {
+                if let Some(a) = *class {
+                    let drive = c.drive(a);
+                    for k in 0..c.circles {
+                        cell.b[t * f + first + k] = fit64(i128::from(cell.b[t * f + first + k]) + i128::from(drive[k]))?;
+                        cell.b[t * f + half + first + k] = fit64(i128::from(cell.b[t * f + half + first + k]) + i128::from(drive[c.circles + k]))?;
+                    }
+                }
+            }
+        }
         // [definition; agent-inferred, November 3, §16.34] The complex product a contact (§15.1) is a pair contact along the strand: contact
         // `e < f/2` is `a_e + i a_(f/2+e)` at the site against its strand neighbour's `b`, the one before it at an even `e` and the one after at
         // an odd ([`strand_mate`]), so two ring faces compose by adding their phases, `q(x + y) = q(x) q(y)`, across the strand's contact; none
@@ -2178,6 +2203,9 @@ impl Constitution {
             if keep {
                 cell.before = x.clone();
             }
+            if self.chart.is_some() {
+                cell.facet_classes = (0..x.len() / dw).map(|t| (t < n).then(|| classes[t])).collect();
+            }
             self.tick(&mut x, &definite, &definite, &tick_paces, &moment, &reaches, None, &mut cell, Sided::Strand { known: n, past, stretches })?;
             // [the run-time thread and the lead, November 30] The heard rows, at the tick and head the field holds them from.
             if let Some(hr) = self.heard.as_ref().filter(|hr| hr.tick == k) {
@@ -2240,6 +2268,18 @@ impl Constitution {
                 out.moments.push(moment.clone());
                 out.clocks.push(clocks.clone());
             }
+            // [the lead, November 30, #1314] The bank's charges at each open place at the last tick, for the chart.
+            if let Some(c) = self.chart.as_ref().filter(|_| k + 1 == d.ticks) {
+                let circles = d.carry;
+                let (c2, first) = (2 * circles, circles - c.circles);
+                if cell.qm.len() < 2 * n * c2 {
+                    return refuse("a chart read on a pass whose circles kept no charge");
+                }
+                out.chart = (0..n).map(|t| {
+                    let at = (n + t) * c2;
+                    (first..circles).map(|kk| cell.qm[at + kk]).chain((first..circles).map(|kk| cell.qm[at + circles + kk])).collect()
+                }).collect();
+            }
             if keep {
                 out.ticks.push(cell);
             } else {
@@ -2264,7 +2304,7 @@ impl Constitution {
                 out.shares[t] = joint.iter().enumerate().map(|(u, &v)| (u, (v as u128) << (SHARE_BITS - COVECTOR_BITS))).collect();
             }
         }
-        out.faces = x[n * dw..].chunks_exact(dw).enumerate().map(|(t, yt)| self.readout_face_heard(yt, &reaches, out.heard_at(t, dw))).collect::<Result<_>>()?;
+        out.faces = x[n * dw..].chunks_exact(dw).enumerate().map(|(t, yt)| self.readout_face_heard(yt, &reaches, out.heard_at(t, dw), out.chart_at(t))).collect::<Result<_>>()?;
         if keep {
             out.last = x;
         }

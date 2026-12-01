@@ -2443,3 +2443,522 @@ pub fn read_strand_cut(args: &[String]) -> Result<()> {
     println!("STRAND_CUT rows={} places={} past={past} ms={}", rows.len(), rows.iter().map(Vec::len).sum::<usize>(), started.elapsed().as_millis());
     Ok(())
 }
+
+/// [definition; the lead, November 30, #1314] `found-chart UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA LEVELS CIRCLES
+/// HELD_FROM OUT`: **the state whose last `CIRCLES` circles are read through the levels' chart, founded by one tension read.** `LEVELS`
+/// is the boundary codec's level line, its octets in order (`c0,c1,f5,…`); each level's class takes the chart value of its place on the
+/// line, centred (`χ = (2i − (L − 1)) 2^15`, half a level a grain), every other class zero. The columns are founded at zero, the tension
+/// at them read over `ROWS` (each row its known text and its next symbol, as `read-reach` reads them) from the places before `HELD_FROM`,
+/// and the columns set along the tension's descent to the point the rows' code from `HELD_FROM` on is least: a golden-section search of
+/// the largest column's size from zero to four levels a unit of charge, twelve evaluations. No section is trained. Every other line of
+/// the state is kept (the founded learner's, [`holonics_engine::field::Learner::with_chart`]). Why: the bank read through free rows
+/// carried no period (GUESS_B3) where a ruler read through the level's chart, founded by one tension read, held it within 4% (#1314).
+pub fn found_chart(args: &[String]) -> Result<()> {
+    // [the lead, December 1] With `size=N` after OUT the columns are set at that size along the tension and no search runs: a parity's
+    // state, its columns off zero (a ruler's founding, never the line's).
+    let given: Option<i64> = match args.get(13).and_then(|w| w.strip_prefix("size=")) {
+        Some(n) => Some(n.parse()?),
+        None => None,
+    };
+    if args.len() != 13 && !(args.len() == 14 && given.is_some()) {
+        return Err("found-chart UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA LEVELS CIRCLES HELD_FROM OUT [size=N]".into());
+    }
+    let started = std::time::Instant::now();
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let levels: Vec<u8> = args[9].split(',').map(|h| u8::from_str_radix(h, 16).map_err(|e| e.to_string())).collect::<std::result::Result<_, _>>()?;
+    let (circles, held_from): (usize, usize) = (args[10].parse()?, args[11].parse()?);
+    let out = Path::new(&args[12]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    // [the lead, December 1] The chart is the level's place and its square: `χ_1 = u 2^15`, `χ_2 = −u² 2^15 / (L − 1)`, `u = 2i − (L − 1)`
+    // (half a level a grain), so the bank sets a centre (`s_1/s_2`) and a sharpness (`s_2`) on the line: a peak at the level the cycle
+    // returns to. The first run's line alone (J = 1) could only tilt her face toward the line's ends: every step along its tension
+    // raised the held code (157, 255, 413 against 0).
+    let alphabet = learner.field.declaration.alphabet;
+    let lc = levels.len() as i64;
+    let width = 2usize;
+    let mut chi = vec![0i32; alphabet * width];
+    for (i, &o) in levels.iter().enumerate() {
+        let cls = codec.encode(&[o])?;
+        let [c] = cls[..] else { return Err("a level octet the codec does not read as one class".into()) };
+        let u = 2 * i as i64 - (lc - 1);
+        chi[c * width] = i32::try_from(u << (holonics_engine::field::FACE_BITS - 1)).map_err(|_| "a chart value past its word")?;
+        chi[c * width + 1] = i32::try_from(-((u * u) << (holonics_engine::field::FACE_BITS - 1)) / (lc - 1).max(1)).map_err(|_| "a chart value past its word")?;
+    }
+    let unescape = |t: &str| -> std::result::Result<Vec<u8>, String> {
+        match t.strip_prefix("hex:") {
+            Some(h) if h.len() % 2 == 0 => (0..h.len()).step_by(2).map(|k| u8::from_str_radix(&h[k..k + 2], 16).map_err(|e| e.to_string())).collect(),
+            Some(_) => Err("a hex row of an odd count of digits".into()),
+            None => Ok(t.replace("\\n", "\n").into_bytes()),
+        }
+    };
+    let mut rows: Vec<Vec<usize>> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let [_, known, next] = w[..] else { return Err("a row that is not its label, its known text and its next symbol".into()) };
+        let mut classes = codec.encode(&unescape(known)?)?;
+        classes.extend(codec.encode(&unescape(next)?)?.into_iter().take(1));
+        rows.push(classes);
+    }
+    let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+    let founded = learner.with_chart(circles, width, chi).map_err(|e| e.to_string())?;
+    let g = founded.field.chart_tension(&rows, held_from, past, second).map_err(|e| e.to_string())?;
+    println!("FOUND_CHART_TENSION ms={}", started.elapsed().as_millis());
+    let top = g.iter().map(|v| v.unsigned_abs()).max().unwrap_or(0);
+    if top == 0 {
+        return Err("a chart whose tension is zero at every column".into());
+    }
+    // the columns along the descent at size `size` (the largest column's, on 2^-16)
+    let at_size = |size: i64| -> Result<Learner> {
+        let mut l = founded.clone();
+        let c = l.field.chart.as_mut().ok_or("no chart")?;
+        for (wk, &gk) in c.w.iter_mut().zip(&g) {
+            *wk = i32::try_from(holonics_engine::field::div_nearest(-gk * i128::from(size), top as i128)).map_err(|_| "a column past its word")?;
+        }
+        Ok(l)
+    };
+    let code_at = |size: i64| -> Result<i64> {
+        let c = at_size(size)?.field.strand_code_from(&rows, held_from, past, second).map_err(|e| e.to_string())?;
+        println!("FOUND_CHART_EVAL size={size} code={c} ms={}", started.elapsed().as_millis());
+        Ok(c)
+    };
+    if let Some(size) = given {
+        let written = at_size(size)?.to_text();
+        write_new(out, written.as_bytes())?;
+        println!("FOUND_CHART circles={circles} size={size} given ms={}", started.elapsed().as_millis());
+        return Ok(());
+    }
+    let base = code_at(0)?;
+    // [the lead, December 1] The search's range read from the bank and the chart, never set by hand: the size at which the chart's term
+    // can move a symbol's logit by the line's own entropy (log2 of its levels, in bits) at the bank's largest charge,
+    // size_hi = log2(L) 2^16 2^16 2^16 / (max|chi| B max|Q|). (A first run searched to four levels a unit of charge, where the code
+    // stood 26 times its founding's at the first point, and was stopped.)
+    let qtop = founded.field.chart_charge_top(&rows, past, second).map_err(|e| e.to_string())?;
+    let chi_top = founded.field.chart.as_ref().map_or(1, |c| c.chi.iter().map(|v| i64::from(v.unsigned_abs())).max().unwrap_or(1)).max(1);
+    let entropy_bits = (64 - (levels.len() as u64).leading_zeros()) as i128; // the levels' count in bits, rounded up
+    let hi_size = ((entropy_bits << (3 * holonics_engine::field::FACE_BITS)) / (i128::from(chi_top) * circles as i128 * i128::from(qtop.max(1)))).clamp(1, i128::from(i32::MAX)) as i64;
+    println!("FOUND_CHART_RANGE charge_top={qtop} chi_top={chi_top} size_hi={hi_size} ms={}", started.elapsed().as_millis());
+    let (mut lo, mut hi) = (0i64, hi_size);
+    let phi = |a: i64, b: i64| -> (i64, i64) { let d = (b - a) * 382 / 1000; (a + d, b - d) };
+    let (mut x1, mut x2) = phi(lo, hi);
+    let (mut f1, mut f2) = (code_at(x1)?, code_at(x2)?);
+    for _ in 0..10 {
+        if f1 <= f2 {
+            hi = x2;
+            (x2, f2) = (x1, f1);
+            x1 = lo + (hi - lo) * 382 / 1000;
+            f1 = code_at(x1)?;
+        } else {
+            lo = x1;
+            (x1, f1) = (x2, f2);
+            x2 = hi - (hi - lo) * 382 / 1000;
+            f2 = code_at(x2)?;
+        }
+    }
+    let (size, best) = if f1 <= f2 { (x1, f1) } else { (x2, f2) };
+    let (size, best) = if best < base { (size, best) } else { (0, base) };
+    let written = at_size(size)?.to_text();
+    if Learner::from_text(&written).map_err(|e| e.to_string())?.to_text() != written {
+        return Err("a learner that does not read back as itself".into());
+    }
+    write_new(out, written.as_bytes())?;
+    println!("FOUND_CHART circles={circles} levels={} rows={} held_from={held_from} tension_top={top} size={size} code_at_zero={base} code_founded={best} ms={}", levels.len(), rows.len(), started.elapsed().as_millis());
+    Ok(())
+}
+
+/// [measurement; the lead, December 1, Brandon's message of 00:58 UTC] **The chart's tension at every symbol**: `read-chart-tension
+/// UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA CIRCLES HELD_FROM OUT`. The chart is founded at the identity (one column
+/// a symbol, so its columns are the whole readout from the field's last `CIRCLES` circles to the face), and the columns' tension is read
+/// four ways from one pass a row: over every row's places before `HELD_FROM` and from it on, and over the even and the odd rows whole. OUT holds the four
+/// `[B][2][A]` tensions, one a line after its name. A facet that the machine grows is located from such a tension (its symbol side and its
+/// circle side together); a ruler reads whether the facet located on one part presses on the other (`tools/chart_facet_ruler.py`).
+pub fn read_chart_tension(args: &[String]) -> Result<()> {
+    if args.len() != 12 {
+        return Err("read-chart-tension UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA CIRCLES HELD_FROM OUT".into());
+    }
+    let started = std::time::Instant::now();
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let (circles, held_from): (usize, usize) = (args[9].parse()?, args[10].parse()?);
+    let out = Path::new(&args[11]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let alphabet = learner.field.declaration.alphabet;
+    let mut chi = vec![0i32; alphabet * alphabet];
+    for a in 0..alphabet {
+        chi[a * alphabet + a] = 1 << holonics_engine::field::FACE_BITS;
+    }
+    let unescape = |t: &str| -> std::result::Result<Vec<u8>, String> {
+        match t.strip_prefix("hex:") {
+            Some(h) if h.len() % 2 == 0 => (0..h.len()).step_by(2).map(|k| u8::from_str_radix(&h[k..k + 2], 16).map_err(|e| e.to_string())).collect(),
+            Some(_) => Err("a hex row of an odd count of digits".into()),
+            None => Ok(t.replace("\\n", "\n").into_bytes()),
+        }
+    };
+    let mut rows: Vec<Vec<usize>> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let [_, known, next] = w[..] else { return Err("a row that is not its label, its known text and its next symbol".into()) };
+        let mut classes = codec.encode(&unescape(known)?)?;
+        classes.extend(codec.encode(&unescape(next)?)?.into_iter().take(1));
+        rows.push(classes);
+    }
+    let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+    let founded = learner.with_chart(circles, alphabet, chi).map_err(|e| e.to_string())?;
+    let parts = founded.field.chart_tension_split(&rows, held_from, past, second).map_err(|e| e.to_string())?;
+    println!("READ_CHART_TENSION rows={} ms={}", rows.len(), started.elapsed().as_millis());
+    // the columns' tension alone (the split carries the read bias's after it)
+    let len = parts.first().map_or(0, |p| p.0.len() - alphabet);
+    let sum = |keep: &dyn Fn(usize) -> bool, early: bool, late: bool| -> Vec<i128> {
+        let mut g = vec![0i128; len];
+        for (_, (b, f)) in parts.iter().enumerate().filter(|(i, _)| keep(*i)) {
+            for k in 0..len {
+                g[k] += if early { b[k] } else { 0 } + if late { f[k] } else { 0 };
+            }
+        }
+        g
+    };
+    let mut text = format!("circles {circles} alphabet {alphabet} rows {} held_from {held_from}\n", rows.len());
+    for (name, g) in [
+        ("before", sum(&|_| true, true, false)),
+        ("from", sum(&|_| true, false, true)),
+        ("evens", sum(&|i| i % 2 == 0, true, true)),
+        ("odds", sum(&|i| i % 2 == 1, true, true)),
+    ] {
+        text.push_str(name);
+        for v in g {
+            text.push(' ');
+            text.push_str(&v.to_string());
+        }
+        text.push('\n');
+    }
+    write_new(out, text.as_bytes())?;
+    println!("READ_CHART_TENSION_DONE ms={}", started.elapsed().as_millis());
+    Ok(())
+}
+
+/// The integer square root (`⌊√x⌋`), Newton's from above.
+fn isqrt(x: u128) -> u128 {
+    if x < 2 {
+        return x;
+    }
+    let mut r = 1u128 << (x.ilog2() / 2 + 1);
+    loop {
+        let next = (r + x / r) / 2;
+        if next >= r {
+            return r;
+        }
+        r = next;
+    }
+}
+
+/// `M = K̃ᵀ K̃` over the symbols (`[A][A]`), `K̃` `[P][A]` row-major.
+fn gram(k: &[i128], parts: usize, a: usize) -> Vec<i128> {
+    let mut m = vec![0i128; a * a];
+    for p in 0..parts {
+        let row = &k[p * a..(p + 1) * a];
+        for i in 0..a {
+            if row[i] == 0 {
+                continue;
+            }
+            for j in 0..a {
+                m[i * a + j] += row[i] * row[j];
+            }
+        }
+    }
+    m
+}
+
+/// The leading `count` eigenvectors of a symmetric `M` (`[n][n]`, nonnegative definite) by power iteration with deflation, each on
+/// the moves' grain (`2^30`) at its largest entry, with each one's Rayleigh quotient. Each starts from `M`'s row of its largest
+/// diagonal entry (a vector in `M`'s range) and iterates until no coordinate moves by more than one grain in a turn, up to eight turns
+/// a coordinate (a Rayleigh quotient read at the grain can stand still for a turn while the vector still moves, which deflated a facet
+/// half found on December 1); a facet `keep` refuses ends the list.
+fn facets_of(mut m: Vec<i128>, n: usize, count: usize, keep: &dyn Fn(&[i128]) -> bool) -> Vec<(Vec<i128>, i128)> {
+    let unit: i128 = 1 << holonics_engine::width::MOVE_BITS;
+    let normed = |y: &[i128]| -> Option<Vec<i128>> {
+        let top = y.iter().map(|v| v.unsigned_abs()).max().unwrap_or(0);
+        (top > 0).then(|| y.iter().map(|&v| crate::ruler::tension::nearest(v * unit, top as i128)).collect())
+    };
+    let rayleigh = |m: &[i128], u: &[i128]| -> i128 {
+        let uu: i128 = u.iter().map(|v| v * v).sum::<i128>() >> holonics_engine::width::MOVE_BITS;
+        let mu: i128 = (0..n).map(|i| u[i] * (0..n).map(|j| m[i * n + j] * u[j] >> holonics_engine::width::MOVE_BITS).sum::<i128>()).sum::<i128>();
+        if uu > 0 { mu / uu } else { 0 }
+    };
+    let mut out = Vec::new();
+    for _ in 0..count {
+        let Some(i0) = (0..n).filter(|&i| m[i * n + i] > 0).max_by_key(|&i| m[i * n + i]) else { break };
+        let Some(mut u) = normed(&m[i0 * n..(i0 + 1) * n]) else { break };
+        let mut lambda = rayleigh(&m, &u);
+        for _ in 0..8 * n {
+            let y: Vec<i128> = (0..n).map(|i| (0..n).map(|j| m[i * n + j] * u[j]).sum::<i128>()).collect();
+            let Some(next) = normed(&y) else { break };
+            // still at the grain: no coordinate moved by more than the grain's rounding of one turn
+            let still = next.iter().zip(&u).all(|(a, b)| (a - b).abs() <= 1);
+            u = next;
+            lambda = lambda.max(rayleigh(&m, &u));
+            if still {
+                break;
+            }
+        }
+        let uu: i128 = u.iter().map(|v| v * v).sum::<i128>() >> holonics_engine::width::MOVE_BITS;
+        if uu == 0 || lambda <= 0 || !keep(&u) {
+            break;
+        }
+        // deflation: M ← M − λ u uᵀ / |u|²
+        for i in 0..n {
+            for j in 0..n {
+                m[i * n + j] -= crate::ruler::tension::nearest(lambda * ((u[i] * u[j]) >> holonics_engine::width::MOVE_BITS), uu);
+            }
+        }
+        out.push((u, lambda));
+    }
+    out
+}
+
+fn nearest(x: i128, k: i128) -> i128 {
+    holonics_engine::field::div_nearest(x, k)
+}
+
+/// [definition; the lead, December 1, Brandon's message of 00:58 UTC] **Her facets founded from her own tension** (`found-facets UNITS
+/// UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA CIRCLES OUT`): the pool founding (atlas `contact.pool-founding`,
+/// `contact.tension-founds-face`) run on the machine's own state. The pool is her last `CIRCLES` circles' charges (`all` for every
+/// circle she holds), each part about its mean and in its own unit (the root of its mean square about that mean over the rows' open
+/// places); the remainder is her face's covector, the mutual loss, after the face that reads every place alike (its read bias), so a
+/// facet is no offset the bias already carries. The tension `K` (`[2B][A]`) between them is read at the identity chart over the even and the odd rows apart. A facet is a
+/// leading direction of `K̃ᵀK̃` over the symbols (its symbol side `u`; its circle side `K̃u`), located on one half and kept while it
+/// presses the same way on the other (`(K̃_even u)·(K̃_odd u) > 0`, both halves' facets read so): the reread pays for it. The founded
+/// chart holds the facets of the whole `K` up to that count, each symbol side at one at its largest entry, its columns at zero, so every
+/// face is the state's before it, bit for bit, and deposition folds both sides from the first section. Refused where no facet presses on
+/// both halves.
+pub fn found_facets(args: &[String]) -> Result<()> {
+    // [the lead, December 1, the expression record §2] `n=PLACES`: the places a founded part is read and paid over until the next grip
+    // (the line's sections to it times the open places a section reads, read from the line's log).
+    let horizon: u128 = match args.get(13).and_then(|w| w.strip_prefix("n=")) {
+        Some(n) => n.parse()?,
+        None => 0,
+    };
+    if args.len() != 14 || horizon < 2 {
+        return Err("found-facets UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA READ_STATE READ_SHA FOUND_STATE FOUND_SHA CIRCLES OUT n=PLACES".into());
+    }
+    let started = std::time::Instant::now();
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    // the tension is read on READ_STATE (a lap's mean, where the standing spread is shed) and the facets are founded on FOUND_STATE
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let target = Learner::from_text(std::str::from_utf8(&pinned_read(&args[9], &args[10], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    if target.field.declaration != learner.field.declaration {
+        return Err("a founding state whose declaration is not the read state's".into());
+    }
+    let circles: usize = if args[11] == "all" { learner.field.declaration.carry } else { args[11].parse()? };
+    let out = Path::new(&args[12]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let alphabet = learner.field.declaration.alphabet;
+    let unescape = |t: &str| -> std::result::Result<Vec<u8>, String> {
+        match t.strip_prefix("hex:") {
+            Some(h) if h.len() % 2 == 0 => (0..h.len()).step_by(2).map(|k| u8::from_str_radix(&h[k..k + 2], 16).map_err(|e| e.to_string())).collect(),
+            Some(_) => Err("a hex row of an odd count of digits".into()),
+            None => Ok(t.replace("\\n", "\n").into_bytes()),
+        }
+    };
+    let mut rows: Vec<Vec<usize>> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let [_, known, next] = w[..] else { return Err("a row that is not its label, its known text and its next symbol".into()) };
+        let mut classes = codec.encode(&unescape(known)?)?;
+        classes.extend(codec.encode(&unescape(next)?)?.into_iter().take(1));
+        rows.push(classes);
+    }
+    let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+    let mut chi = vec![0i32; alphabet * alphabet];
+    for a in 0..alphabet {
+        chi[a * alphabet + a] = 1 << holonics_engine::field::FACE_BITS;
+    }
+    let probe = learner.with_chart(circles, alphabet, chi).map_err(|e| e.to_string())?;
+    let pool = probe.field.chart_pool_read(&rows, past, second).map_err(|e| e.to_string())?;
+    println!("FOUND_FACETS_TENSION rows={} ms={}", rows.len(), started.elapsed().as_millis());
+    let parts = 2 * circles;
+    let count: u64 = pool.iter().map(|r| r.count).sum();
+    if count == 0 || pool.iter().any(|r| r.sums.len() != parts) {
+        return Err("a pool whose charges are not the chart's circles".into());
+    }
+    let (mut sums, mut power) = (vec![0i128; parts], vec![0u128; parts]);
+    for r in &pool {
+        for k in 0..parts {
+            sums[k] += r.sums[k];
+            power[k] += r.squares[k];
+        }
+    }
+    // each part's mean charge (on 2^-16) and its unit: the root of its mean square about that mean
+    let at_part = |p: usize| (p % 2) * circles + p / 2;
+    let mean: Vec<i128> = (0..parts).map(|p| nearest(sums[at_part(p)], i128::from(count))).collect();
+    let unit: Vec<i128> = (0..parts)
+        .map(|p| {
+            let square = power[at_part(p)] / u128::from(count);
+            let m2 = (mean[p] * mean[p]) as u128;
+            isqrt(square.saturating_sub(m2)).max(1) as i128
+        })
+        .collect();
+    // each half's K̃ `[2B][A]`: the chart's columns' covector `[B][2][A]` is the tension's transpose, each part in its own unit
+    let whiten = |keep: &dyn Fn(usize) -> bool| -> Vec<i128> {
+        let mut k = vec![0i128; parts * alphabet];
+        let mut bias = vec![0i128; alphabet];
+        for (_, r) in pool.iter().enumerate().filter(|(i, _)| keep(*i)) {
+            for (kv, &v) in k.iter_mut().zip(&r.tension) {
+                *kv += v;
+            }
+            for (bv, &v) in bias.iter_mut().zip(&r.bias) {
+                *bv += v;
+            }
+        }
+        // the remainder after the present face that reads every place alike (its read bias), the partial regression of the founding
+        // law: `K − (Σ_t δz_t) m̄ᵀ`, each part's charge about its mean
+        for p in 0..parts {
+            for a in 0..alphabet {
+                k[p * alphabet + a] -= nearest(bias[a] * mean[p], 1 << holonics_engine::field::FACE_BITS);
+            }
+        }
+        for p in 0..parts {
+            for a in 0..alphabet {
+                k[p * alphabet + a] = nearest(k[p * alphabet + a] << holonics_engine::field::FACE_BITS, unit[p]);
+            }
+        }
+        k
+    };
+    let (ke, ko, kw) = (whiten(&|i| i % 2 == 0), whiten(&|i| i % 2 == 1), whiten(&|_| true));
+    // one shift for all three, so the gram's entries stay inside their word
+    let top = kw.iter().chain(&ke).chain(&ko).map(|v| v.unsigned_abs()).max().unwrap_or(0);
+    if top == 0 {
+        return Err("a tension that is zero at every part".into());
+    }
+    let shift = top.ilog2().saturating_sub(holonics_engine::width::MOVE_BITS + 1);
+    let fit = |k: &[i128]| -> Vec<i128> { k.iter().map(|&v| v >> shift).collect() };
+    let (ke, ko, kw) = (fit(&ke), fit(&ko), fit(&kw));
+    let side = |k: &[i128], u: &[i128]| -> Vec<i128> { (0..parts).map(|p| (0..alphabet).map(|a| k[p * alphabet + a] * u[a] >> holonics_engine::width::MOVE_BITS).sum()).collect() };
+    let agree = |x: &[i128], y: &[i128]| -> i128 { x.iter().zip(y).map(|(a, b)| (a >> holonics_engine::field::FACE_BITS) * (b >> holonics_engine::field::FACE_BITS)).sum() };
+    let reach = alphabet.min(parts);
+    let kept = |located: &[i128], other: &[i128]| -> usize {
+        facets_of(gram(located, parts, alphabet), alphabet, reach, &|u| agree(&side(located, u), &side(other, u)) > 0).len()
+    };
+    let (je, jo) = (kept(&ke, &ko), kept(&ko, &ke));
+    let j = je.min(jo);
+    println!("FOUND_FACETS_AGREE evens->odds={je} odds->evens={jo} ms={}", started.elapsed().as_millis());
+    if j == 0 {
+        return Err("no facet of her mutual loss presses the same way on both halves".into());
+    }
+    // each agreeing facet's two sides: its symbols' side `u` (one at its largest entry) and its circles' side, the regression's
+    // direction in raw units `v_p ∝ (K̃ u)_p / σ_p` (the whitened tension carried back through each part's unit), in the charges' order
+    let candidates = facets_of(gram(&kw, parts, alphabet), alphabet, j, &|_| true);
+    let mut sides: Vec<(Vec<i32>, Vec<i64>, Vec<i128>, i128)> = Vec::new();
+    for (u, lambda) in &candidates {
+        let big = u.iter().map(|v| v.unsigned_abs()).max().unwrap_or(1).max(1) as i128;
+        let chi: Vec<i32> = u.iter().map(|&x| i32::try_from(nearest(x << holonics_engine::field::FACE_BITS, big))).collect::<std::result::Result<_, _>>().map_err(|_| "a facet past its word")?;
+        let raw: Vec<i128> = side(&kw, u).iter().zip(&unit).map(|(&g, &s)| nearest(g, s)).collect();
+        let top = raw.iter().map(|v| v.unsigned_abs()).max().unwrap_or(1).max(1) as i128;
+        let tension_order: Vec<i128> = raw.iter().map(|&g| nearest(g << holonics_engine::field::FACE_BITS, top)).collect();
+        let mut charges = vec![0i64; parts];
+        for (p, &v) in tension_order.iter().enumerate() {
+            charges[at_part(p)] = v as i64;
+        }
+        sides.push((chi, charges, tension_order, *lambda));
+    }
+    let facets_in: Vec<(Vec<i32>, Vec<i64>)> = sides.iter().map(|(c, v, _, _)| (c.clone(), v.clone())).collect();
+    let (gh, places) = probe.field.chart_facet_removal(&rows, &facets_in, past, second).map_err(|e| e.to_string())?;
+    println!("FOUND_FACETS_REMOVAL places={places} ms={}", started.elapsed().as_millis());
+    // the price (the expression record §2): a facet pays its coordinates' description, ½ log₂ n over n bits a place each (A + 2B of them),
+    // and a founding its choice among the A candidates, log₂ A over n; it is founded while what it removes a place passes both
+    let ln2 = holonics_engine::ratio::ln2_face();
+    let lb = holonics_engine::ratio::LN2_BITS;
+    let coords = (alphabet + parts) as u128;
+    let log2n = u128::from(horizon.ilog2());
+    // on 2^-24 bits a place
+    let cb = holonics_engine::field::COVECTOR_BITS;
+    let upkeep = ((coords * log2n) << cb) / (2 * horizon) + ((u128::from(alphabet.ilog2()) << cb) / horizon);
+    let mut width = 0usize;
+    for (f, ((g, h), (chi, _, _, lambda))) in gh.iter().zip(&sides).enumerate() {
+        // G² / (2 ln 2 H') bits over the places read (the quotient kept at the code's grain), a place on 2^-24
+        let rb = holonics_engine::field::READ_BITS;
+        let removal = if *h > 0 { ((g * g) << rb) / h } else { 0 };
+        let per_place = ((removal as u128) << (cb + lb - rb)) / (2 * ln2 as u128) / u128::from(places.max(1));
+        let mut order: Vec<usize> = (0..alphabet).filter(|&a| chi[a] != 0).collect();
+        order.sort_by_key(|&a| std::cmp::Reverse(chi[a]));
+        let show = |ids: &[usize]| -> String { ids.iter().map(|&a| format!("{:?}", String::from_utf8_lossy(&codec.decode(&[a])))).collect::<Vec<_>>().join(" ") };
+        let lo: Vec<usize> = order.iter().rev().take(6).copied().collect();
+        let pays = per_place > upkeep && f == width;
+        println!("FOUND_FACET {f} power={lambda} removes={per_place} upkeep={upkeep} (bits a place on 2^-24) {} high {} | low {}", if pays { "founded" } else { "dormant" }, show(&order[..order.len().min(6)]), show(&lo));
+        if pays {
+            width += 1;
+        }
+    }
+    if width == 0 {
+        return Err("no facet of her mutual loss pays its upkeep".into());
+    }
+    let mut chi = vec![0i32; alphabet * width];
+    for (f, (c, _, _, _)) in sides.iter().take(width).enumerate() {
+        for a in 0..alphabet {
+            chi[a * width + f] = c[a];
+        }
+    }
+    let mut founded = target.with_chart(circles, width, chi).map_err(|e| e.to_string())?;
+    // the columns at the regression's size: `w_pf = α v_p 2^16`, `α = −G / (ln 2 H')`, `ln 2` on 2^-30
+    {
+        let c = founded.field.chart.as_mut().ok_or("no chart")?;
+        for (f, ((g, h), (_, _, v, _))) in gh.iter().zip(&sides).take(width).enumerate() {
+            for (p, &vp) in v.iter().enumerate() {
+                let w = if *h > 0 { nearest(-g * vp << (lb + holonics_engine::field::FACE_BITS), ln2 * h) } else { 0 };
+                c.w[p * width + f] = i32::try_from(w).map_err(|_| "a column past its word")?;
+            }
+        }
+    }
+    write_new(out, founded.to_text().as_bytes())?;
+    println!("FOUND_FACETS circles={circles} facets={width} ms={}", started.elapsed().as_millis());
+    Ok(())
+}
+
+/// [measurement; the lead, December 1] **The terrain's own rows a line trains on** (`draw-terrain-rows STATE STATE_SHA KEYS KEYS_SHA
+/// CODEC CODEC_SHA UNITS UNITS_SHA SECTIONS OUT`): the terrain's regions of `SECTIONS` sections as the line's pass draws them from
+/// `STATE` (its worlds' records: arithmetic, sentences, code), each written as a founding's row (its kind, its text but the last symbol,
+/// the last symbol), so a founding reads the mutual loss on the material the line learns from. A reading: nothing is trained.
+pub fn draw_terrain_rows(args: &[String]) -> Result<()> {
+    if args.len() != 11 {
+        return Err("draw-terrain-rows STATE STATE_SHA KEYS KEYS_SHA CODEC CODEC_SHA UNITS UNITS_SHA SECTIONS OUT".into());
+    }
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let keys = pinned_read(&args[3], &args[4], READ_BUDGET as usize)?;
+    let seed = u64::from_be_bytes(keys.get(keys.len().saturating_sub(8)..).filter(|w| w.len() == 8).ok_or("a key file of fewer than eight bytes")?.try_into()?);
+    let units = units_of(&args[7], &args[8])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?, units)?;
+    let sections: usize = args[9].parse()?;
+    let out = Path::new(&args[10]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let mut pass = learner.pass.clone().ok_or("a state with no pass line")?;
+    if pass.terrain.is_none() {
+        return Err("a state whose pass draws no terrain".into());
+    }
+    let mut text = String::new();
+    let mut count = 0usize;
+    for s in 0..sections {
+        let drawn = crate::store::terrain_section(&mut pass, &codec, seed)?;
+        for ((region, _), &kind) in drawn.regions.iter().zip(&drawn.kinds) {
+            let bytes = codec.decode(&region.classes);
+            let Some((&last, known)) = bytes.split_last() else { continue };
+            text.push_str(&format!("terrain:{s}:{kind}\thex:{}\thex:{:02x}\n", known.iter().map(|b| format!("{b:02x}")).collect::<String>(), last));
+            count += 1;
+        }
+    }
+    write_new(out, text.as_bytes())?;
+    println!("DRAW_TERRAIN_ROWS sections={sections} rows={count}");
+    Ok(())
+}

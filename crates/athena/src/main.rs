@@ -233,6 +233,18 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("grow-carry") {
         return athena::store::grow_carry(&rest[1..]);
     }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("found-chart") {
+        return athena::ruler::tension::found_chart(&rest[1..]);
+    }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("draw-terrain-rows") {
+        return athena::ruler::tension::draw_terrain_rows(&rest[1..]);
+    }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("found-facets") {
+        return athena::ruler::tension::found_facets(&rest[1..]);
+    }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("read-chart-tension") {
+        return athena::ruler::tension::read_chart_tension(&rest[1..]);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("found-circle-bank") {
         return athena::store::found_circle_bank(&rest[1..]);
     }

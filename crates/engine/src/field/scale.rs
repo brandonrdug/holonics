@@ -962,19 +962,25 @@ fn uncharted(ht: &[i64], v: &[i64], width: usize, out: &mut [i64]) -> Result<()>
 impl Constitution {
     /// The material's length: the field's, and with a level the level's field's and the glue's.
     pub fn material_len(&self) -> usize {
-        self.theta.len() + self.scale.as_ref().map_or(0, |s| s.coarse.theta.len() + s.glue.len()) + self.word.as_ref().map_or(0, |w| w.rows.len()) + self.heard.as_ref().map_or(0, |h| h.gate.len())
+        self.theta.len() + self.scale.as_ref().map_or(0, |s| s.coarse.theta.len() + s.glue.len()) + self.word.as_ref().map_or(0, |w| w.rows.len()) + self.heard.as_ref().map_or(0, |h| h.gate.len()) + self.chart.as_ref().map_or(0, |c| c.material_len())
+    }
+
+    /// [definition; the lead, November 30, #1314] The chart's columns' first entry in the material, where the field holds a chart
+    /// ([`Constitution::chart`]).
+    pub fn chart_at(&self) -> Option<usize> {
+        self.chart.as_ref().map(|c| self.material_len() - c.material_len())
     }
 
     /// [definition; the lead, November 30] The heard rows' gate's first entry in the material (`a`, then `b` after the lift's width), where
     /// the field holds them ([`Constitution::heard`]).
     pub fn heard_at(&self) -> Option<usize> {
-        self.heard.as_ref().map(|h| self.material_len() - h.gate.len())
+        self.heard.as_ref().map(|h| self.material_len() - self.chart.as_ref().map_or(0, |c| c.material_len()) - h.gate.len())
     }
 
     /// [definition; the lead, November 30] The symbol's word's first entry in the material and its tables' starts, where the field holds
     /// one ([`Constitution::word`]).
     pub fn word_at(&self) -> Option<(usize, Vec<crate::field::symbol_word::Table>)> {
-        let after = self.heard.as_ref().map_or(0, |h| h.gate.len());
+        let after = self.heard.as_ref().map_or(0, |h| h.gate.len()) + self.chart.as_ref().map_or(0, |c| c.material_len());
         self.word.as_ref().map(|w| (self.material_len() - after - w.rows.len(), self.word_tables(w.tables).unwrap_or_default()))
     }
 
@@ -1055,6 +1061,11 @@ impl Constitution {
                 out.push((at + dw + 1, n + 1, FACE_BITS));
             }
         }
+        // [the lead, November 30, #1314] the chart's columns, on the faces' grain; [December 1] its symbols' side after them
+        if let (Some(at), Some(c)) = (self.chart_at(), self.chart.as_ref()) {
+            out.push((at, c.w.len(), FACE_BITS));
+            out.push((at + c.w.len(), c.chi.len(), FACE_BITS));
+        }
         out
     }
 
@@ -1116,6 +1127,10 @@ impl Constitution {
                 out.push(self.declaration.alphabet as u64);
             }
         }
+        // [the lead, December 1] the chart's columns read their circles' two parts, its symbols' side its width of terms
+        if let Some(c) = &self.chart {
+            out.extend([2 * c.circles as u64, c.width as u64]);
+        }
         out
     }
 
@@ -1145,7 +1160,8 @@ impl Constitution {
         };
         let word: &[i32] = self.word.as_ref().map_or(&[], |w| &w.rows[..]);
         let heard: &[i32] = self.heard.as_ref().map_or(&[], |h| &h.gate[..]);
-        self.theta.iter().chain(coarse.iter()).chain(glue.iter()).chain(word.iter()).chain(heard.iter())
+        let (chart, chi): (&[i32], &[i32]) = self.chart.as_ref().map_or((&[], &[]), |c| (&c.w[..], &c.chi[..]));
+        self.theta.iter().chain(coarse.iter()).chain(glue.iter()).chain(word.iter()).chain(heard.iter()).chain(chart.iter()).chain(chi.iter())
     }
 
     /// The material entry `i` of [`Constitution::material_len`], mutable.
@@ -1156,7 +1172,11 @@ impl Constitution {
         };
         let word: &mut [i32] = self.word.as_mut().map_or(&mut [], |w| &mut w.rows[..]);
         let heard: &mut [i32] = self.heard.as_mut().map_or(&mut [], |h| &mut h.gate[..]);
-        self.theta.iter_mut().chain(coarse.iter_mut()).chain(glue.iter_mut()).chain(word.iter_mut()).chain(heard.iter_mut())
+        let (chart, chi): (&mut [i32], &mut [i32]) = match self.chart.as_mut() {
+            Some(c) => (&mut c.w[..], &mut c.chi[..]),
+            None => (&mut [], &mut []),
+        };
+        self.theta.iter_mut().chain(coarse.iter_mut()).chain(glue.iter_mut()).chain(word.iter_mut()).chain(heard.iter_mut()).chain(chart.iter_mut()).chain(chi.iter_mut())
     }
 
     /// [definition; theory, November 13, the design record §4.4 and §4.9] **The news of every place** of a region, on the code's grain: at
@@ -1694,7 +1714,7 @@ impl Constitution {
         let (mut gtau, mut gsig) = (vec![vec![0i128; epochs]; paced], vec![vec![0i128; epochs]; paced]);
         let mut dm = vec![0i128; epochs * 2 * s.coarse.declaration.complex()];
         for cell in pass.ticks.iter().rev() {
-            s.coarse.tick_return(cell, &mut dx1, gc, &pass.paces, &pass.definite, &mut dm, &mut gtau, &mut gsig, None, None, None, None)?;
+            s.coarse.tick_return(cell, &mut dx1, gc, &pass.paces, &pass.definite, &mut dm, &mut gtau, &mut gsig, None, None, None, None, None)?;
         }
         // [`Scale::face_bank`] the slow store's part of the restricted states' covector, joined after the ticks' reverse
         for (a, &b) in dx1.iter_mut().zip(dxb) {
@@ -1763,7 +1783,7 @@ impl Constitution {
         let (mut gtau, mut gsig) = (vec![vec![0i128; epochs]; paced], vec![vec![0i128; epochs]; paced]);
         let mut dm = vec![0i128; epochs * 2 * s.coarse.declaration.complex()];
         for cell in pass.ticks.iter().rev() {
-            s.coarse.tick_return(cell, &mut dx1, gc, &pass.paces, &pass.definite, &mut dm, &mut gtau, &mut gsig, None, None, None, None)?;
+            s.coarse.tick_return(cell, &mut dx1, gc, &pass.paces, &pass.definite, &mut dm, &mut gtau, &mut gsig, None, None, None, None, None)?;
         }
         for (a, &b) in dx1.iter_mut().zip(&dxb) {
             *a = fit64(*a as i128 + b as i128)?;
@@ -1841,7 +1861,7 @@ impl Constitution {
         let (mut gtau, mut gsig) = (vec![vec![0i128; epochs]; paced], vec![vec![0i128; epochs]; paced]);
         let mut dm = vec![0i128; epochs * 2 * s.coarse.declaration.complex()];
         for cell in pass.ticks.iter().rev() {
-            s.coarse.tick_return(cell, &mut dx1, gc, &pass.paces, &pass.definite, &mut dm, &mut gtau, &mut gsig, None, None, None, None)?;
+            s.coarse.tick_return(cell, &mut dx1, gc, &pass.paces, &pass.definite, &mut dm, &mut gtau, &mut gsig, None, None, None, None, None)?;
         }
         for (a, &b) in dx1.iter_mut().zip(&dxb) {
             *a = fit64(*a as i128 + b as i128)?;
