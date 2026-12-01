@@ -418,3 +418,17 @@ founded, 1,800 sections, beside FWB (the same budget without the weight, the sam
 - F14b: at +1,800 the long copies' first lines run at least two items longer on average than FWB's, or four or more are written whole.
 - F14c: the code panel within ±0.03 of FWB's and the cross panel at +0.05 or under, at the mean of the saves.
 The rule: the line takes the weight where F14a or F14b holds with F14c.
+
+GUESS_F14 scored 2026-12-01 16:06 UTC, on p306 (e5un). Parity EQUAL on FB2_fove_parity (3 sections); FWE's sections at a median of
+949 ms. Paired, FWE − FWB at the same sections (bits a row, z):
+  +600     code +0.010 (+0.6)   cross −0.098 (−3.2)   long +10.82 (+7.5)
+  +1,200   code +0.002 (+0.1)   cross −0.168 (−4.4)   long +2.01 (+1.4)
+  +1,800   code +0.007 (+0.2)   cross −0.058 (−2.2)   long −37.83 (−7.5)
+  means    code +0.006          cross −0.108          long −8.33
+The weight on the evidence stood at 3,816 on 2^-16 at +1,800 (from zero), the bias at −3,907. Writes at +1,800: the long copies' first
+lines 8.84 items (FWB's 9.09), the first slip at 4.25 (3.22), none whole; cross 415 of 672 (409), code 183 of 256 (183).
+(a) HELD. (b) MISSED. (c) HELD.
+The rule: the line takes the weight. Read: the weight opened from zero at the line's rate and the long copies' code followed it, worse
+while it was small and 37.8 bits a row better at +1,800; the short moves gained at every save. The writes have not yet moved: at
+0.06 bits of logit a bit of evidence the gate opens by about one bit over a long copy's tenth item, short of what the stop needs, and the
+weight is still rising. It is carried on, read at each save with its writes.
