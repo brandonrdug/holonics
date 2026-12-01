@@ -374,6 +374,11 @@ impl crate::field::Constitution {
         Ok((out, n))
     }
 
+    /// [measurement; the lead, December 1] **A row's faces read by two streams** (a ruler's: the faces at every place, the first a blank).
+    pub fn strand_faces_of(&self, classes: &[usize], past: bool, second: bool) -> Result<Vec<crate::field::TowerFace>> {
+        Ok(self.strand_pass_with(classes, false, past, second)?.faces)
+    }
+
     /// [measurement; the lead, December 1] **Each row's code over its own answer**, read by two streams: for each row and its answer's
     /// first place `from`, `Σ_(t ≥ from) −log₂ p̂_t(u_t)` on the code's grain, with the places counted. The reference answer's own code at
     /// the panel's rows, a read whose scatter is the rows' and not a draw's (a write is a draw at the field's temperature).

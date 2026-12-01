@@ -36,7 +36,8 @@ typedef __int128 wide;
 typedef unsigned __int128 uwide;
 
 // [the lead, November 21, E3 of #1088] The host's widths, written by the build script from `holonics_engine::width::kernel_widths`
-// (FACE_BITS, MATERIAL_BITS, MOVE_BITS, COVECTOR_BITS, UNIT_BITS, CONTACT_BITS, CONTACT_BACK, SHARE_BITS, TEMPER_TOP, LN2_FACE_BITS, PACE_BITS).
+// (FACE_BITS, MATERIAL_BITS, MOVE_BITS, COVECTOR_BITS, UNIT_BITS, CONTACT_BITS, CONTACT_BACK, SHARE_BITS, TEMPER_TOP, LN2_FACE_BITS, PACE_BITS,
+// READ_BITS).
 #include "widths.cuh"
 // [theory, November 11 00:22] The bias offset of an affine map with no bias: no bias is added. Since the carry circles' charts took their biases
 // (November 11 17:25) no driver passes it; the affine kernels keep the branch, which every plain map shares.
@@ -8984,6 +8985,145 @@ extern "C" __global__ void field_chart_dq_back(FieldWords w, uint32_t B, uint32_
         const uint64_t gr = t * c2 + (C - B) + k;
         dh[gr] = fit64((wide)dh[gr] - dr, w.status);
         dh[gr + C] = fit64((wide)dh[gr + C] - di, w.status);
+    }
+}
+
+// [definition; the lead, December 1, Brandon's message of 05:43 UTC] **The fovea** (the host's `field::fovea` in the strand's pass). First
+// the code the face before it gave each open place's symbol (zero at a region's first place), on `2^(−20)` bits. One thread a site.
+extern "C" __global__ void field_fovea_codes(FieldWords w, const uint64_t *masses, const uwide *totals, int64_t *codes) {
+    for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
+        int64_t code = 0;
+        if (w.unresolved[t]) {
+            const uint32_t r = w.site_region[t];
+            const uint64_t first = w.region_off[r], heard = heard_of(w, r, (uint32_t)(w.region_off[r + 1] - first));
+            if (t > first + heard) {
+                code = level_face_code(masses[t * w.A + w.classes[t]], totals[t]);
+            }
+        }
+        codes[t] = code;
+    }
+}
+
+// Then each open place's weight a class (`[t][A]` on `2^(−62)`, zero first): each lag's evidence, the codes of the places that agree back
+// from the place, its weight `2^(E − top)` read through the exponential's resident face and added to the class one lag back; and the
+// weight of no source, `2^(−top)`, beside them in `none`. One thread a site, its own row alone.
+extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *codes, uwide *weights, uwide *none) {
+    for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
+        none[t] = 0;
+        if (!w.unresolved[t]) {
+            continue;
+        }
+        const uint32_t r = w.site_region[t];
+        const uint64_t first = w.region_off[r], heard = heard_of(w, r, (uint32_t)(w.region_off[r + 1] - first));
+        if (t < first + heard) {
+            continue;
+        }
+        const uint64_t i = t - first - heard;
+        const auto cls = [&](uint64_t q) -> uint32_t { return w.classes[first + q]; };
+        const auto code = [&](uint64_t q) -> int64_t { return codes[first + heard + q]; };
+        const auto evidence = [&](uint64_t d, bool *met) -> wide {
+            wide e = 0;
+            uint64_t k = 1;
+            while (k + d <= i && cls(i - k) == cls(i - k - d)) {
+                e += code(i - k);
+                k += 1;
+            }
+            *met = k > 1;
+            return e;
+        };
+        const auto at_face = [&](wide e) -> wide { return rel(e, READ_BITS - FACE_BITS); };
+        wide top = 0;
+        bool any = false;
+        for (uint64_t d = 1; d < i; d++) {
+            bool met;
+            const wide e = at_face(evidence(d, &met));
+            if (met) {
+                top = (!any || e > top) ? e : top;
+                any = true;
+            }
+        }
+        if (!any) {
+            continue;
+        }
+        top = top > 0 ? top : 0;
+        for (uint64_t d = 1; d < i; d++) {
+            bool met;
+            const wide e = at_face(evidence(d, &met));
+            if (met) {
+                weights[t * w.A + cls(i - d)] += (uwide)below_one_face(e - top, w.face, w.digits);
+            }
+        }
+        none[t] = (uwide)below_one_face(-top, w.face, w.digits);
+    }
+}
+
+// Then each place's shares, compacted: `share = (weight 2^16) / (none + Σ weight)` at each class whose share stands, in class order, with
+// their count. One thread a site.
+extern "C" __global__ void field_fovea_shares(FieldWords w, const uwide *weights, const uwide *none, uint32_t *fcls, int64_t *fval, uint32_t *fn) {
+    for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
+        uint32_t n = 0;
+        if (w.unresolved[t] && none[t] != 0) {
+            uwide total = none[t];
+            for (uint32_t c = 0; c < w.A; c++) {
+                total += weights[t * w.A + c];
+            }
+            for (uint32_t c = 0; c < w.A; c++) {
+                const uwide wc = weights[t * w.A + c];
+                const int64_t share = wc == 0 ? 0 : (int64_t)((wc << FACE_BITS) / total);
+                if (share > 0) {
+                    fcls[t * w.A + n] = c;
+                    fval[t * w.A + n] = share;
+                    n += 1;
+                }
+            }
+        }
+        fn[t] = n;
+    }
+}
+
+// Then the fovea's term on the logits: `z(a) += rel(Σ_j M_(a c_j) f_j, 16)`. One thread a site and symbol.
+extern "C" __global__ void field_fovea_logits(FieldWords w, const int32_t *m, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, int64_t *z) {
+    const uint64_t cells = (uint64_t)w.T * w.A;
+    for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
+        const uint64_t t = c / w.A;
+        const uint32_t a = c % w.A;
+        if (!w.unresolved[t] || fn[t] == 0) {
+            continue;
+        }
+        wide sum = 0;
+        for (uint32_t j = 0; j < fn[t]; j++) {
+            sum += (wide)m[(uint64_t)a * w.A + fcls[t * w.A + j]] * (wide)fval[t * w.A + j];
+        }
+        z[c] = fit64((wide)z[c] + rel(sum, FACE_BITS), w.status);
+    }
+}
+
+// And its return: `δM_(a c) = Σ_t rel(δz_t(a) f_t(c), 16)`. One block a row `a`, its threads striding the sites, each term added into the
+// block's own row of ring sums (two's complement words: any order gives the host's bits).
+extern "C" __global__ void field_fovea_back(FieldWords w, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, const int64_t *dz, wide *dm) {
+    extern __shared__ unsigned long long acc[];
+    for (uint32_t a = blockIdx.x; a < w.A; a += gridDim.x) {
+        for (uint32_t c = threadIdx.x; c < w.A; c += blockDim.x) {
+            acc[c] = 0;
+        }
+        __syncthreads();
+        for (uint64_t t = threadIdx.x; t < w.T; t += blockDim.x) {
+            if (!w.unresolved[t]) {
+                continue;
+            }
+            const wide d = dz[t * w.A + a];
+            if (d == 0) {
+                continue;
+            }
+            for (uint32_t j = 0; j < fn[t]; j++) {
+                atomicAdd(&acc[fcls[t * w.A + j]], (unsigned long long)(int64_t)rel(d * (wide)fval[t * w.A + j], FACE_BITS));
+            }
+        }
+        __syncthreads();
+        for (uint32_t c = threadIdx.x; c < w.A; c += blockDim.x) {
+            dm[(uint64_t)a * w.A + c] = (wide)(int64_t)acc[c];
+        }
+        __syncthreads();
     }
 }
 

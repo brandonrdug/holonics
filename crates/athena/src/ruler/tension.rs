@@ -3096,3 +3096,118 @@ pub fn found_balance(args: &[String]) -> Result<()> {
     write_new(out, balanced.to_text().as_bytes())?;
     Ok(())
 }
+
+/// [measurement; the lead, December 1, the formal thread's §4.3 (the fovea)] **What a fovea placed by her own coincidences would read**
+/// (`read-fovea UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA`), a premise read before the part is built: each row read by
+/// two streams with its reference after its prompt; at each answer place `i` the evidence for each lag `d` is the code her own face gave
+/// the agreeing places, summed back from `i − 1` while `u_(i−k) = u_(i−k−d)` (a disagreement ends it, the fovea's release), and the
+/// fovea's share of each lag is its weight `2^E_d` in the partition with the hypothesis of no source (weight one). Printed by row kind:
+/// the mass the fovea puts on the reference's symbol, the fovea's whole share, and the mass her face puts on it, each a mean over the
+/// answer places (on 2^-20). A reading: nothing is built or trained.
+pub fn read_fovea(args: &[String]) -> Result<()> {
+    if args.len() != 9 {
+        return Err("read-fovea UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA".into());
+    }
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let unescape = |t: &str| -> std::result::Result<Vec<u8>, String> {
+        match t.strip_prefix("hex:") {
+            Some(h) if h.len() % 2 == 0 => (0..h.len()).step_by(2).map(|k| u8::from_str_radix(&h[k..k + 2], 16).map_err(|e| e.to_string())).collect(),
+            Some(_) => Err("a hex row of an odd count of digits".into()),
+            None => Ok(t.replace("\\n", "\n").into_bytes()),
+        }
+    };
+    let mut rows: Vec<(String, Vec<usize>, usize)> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let [label, prompt, reference] = w[..] else { return Err("a row that is not its label, its prompt and its reference".into()) };
+        let mut classes = codec.encode(&unescape(prompt)?)?;
+        let from = classes.len();
+        classes.extend(codec.encode(&unescape(reference)?)?);
+        let kind: String = label.splitn(3, ':').take(2).collect::<Vec<_>>().join(":");
+        rows.push((kind, classes, from));
+    }
+    let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+    use rayon::prelude::*;
+    let one: u128 = 1 << holonics_engine::field::READ_BITS;
+    let per: Vec<(String, u128, u128, u128, u64)> = rows
+        .par_iter()
+        .map(|(kind, classes, from)| -> std::result::Result<(String, u128, u128, u128, u64), String> {
+            let faces = learner.field.strand_faces_of(classes, past, second).map_err(|e| e.to_string())?;
+            // the code her face gave each place's symbol, on the code's grain (place 0 has no face)
+            let code: Vec<i64> = (0..classes.len()).map(|t| if t == 0 { 0 } else { holonics_engine::field::ratio_code(faces[t].masses[classes[t]], faces[t].total) }).collect();
+            let (mut on_true, mut share_all, mut face_true, mut n) = (0u128, 0u128, 0u128, 0u64);
+            for i in (*from).max(2)..classes.len() {
+                // evidence a lag, in bits on the code's grain
+                let mut lags: Vec<(usize, i64)> = Vec::new();
+                for d in 1..i - 1 {
+                    let mut e = 0i64;
+                    let mut k = 1;
+                    while k + d <= i && classes[i - k] == classes[i - k - d] {
+                        e += code[i - k];
+                        k += 1;
+                    }
+                    if k > 1 {
+                        lags.push((d, e));
+                    }
+                }
+                let top = lags.iter().map(|&(_, e)| e).max().unwrap_or(0).max(0);
+                // weights 2^(E − top) on 2^-20, the no-source hypothesis 2^(−top)
+                let weight = |e: i64| -> u128 {
+                    let x = (e - top).max(-(60 << holonics_engine::field::READ_BITS));
+                    let whole = (-x) >> holonics_engine::field::READ_BITS;
+                    if whole >= 60 { 0 } else { one >> whole }
+                };
+                let none = weight(0);
+                let total: u128 = none + lags.iter().map(|&(_, e)| weight(e)).sum::<u128>();
+                let on: u128 = lags.iter().filter(|&&(d, _)| classes[i - d] == classes[i]).map(|&(_, e)| weight(e)).sum();
+                let all: u128 = total - none;
+                on_true += on * one / total.max(1);
+                share_all += all * one / total.max(1);
+                face_true += faces[i].masses[classes[i]] * one / faces[i].total.max(1);
+                n += 1;
+            }
+            Ok((kind.clone(), on_true, share_all, face_true, n))
+        })
+        .collect::<std::result::Result<_, String>>()?;
+    let mut by: std::collections::BTreeMap<String, (u128, u128, u128, u64)> = std::collections::BTreeMap::new();
+    for (k, a, b, c, n) in per {
+        let e = by.entry(k).or_default();
+        e.0 += a;
+        e.1 += b;
+        e.2 += c;
+        e.3 += n;
+    }
+    for (k, (a, b, c, n)) in by {
+        let m = |x: u128| (x * 1000) / (u128::from(n.max(1)) * one);
+        println!("FOVEA {k} places={n} fovea_on_reference={} fovea_share={} face_on_reference={} (thousandths)", m(a), m(b), m(c));
+    }
+    Ok(())
+}
+
+/// [definition; the lead, December 1] `found-fovea STATE STATE_SHA OUT [planted]`: **the state with a fovea** ([`holonics_engine::field::
+/// Learner::with_fovea`]), its map at zero (every face kept). With `planted`, the map is set off zero (a parity's state, a ruler's
+/// founding, never the line's).
+pub fn found_fovea(args: &[String]) -> Result<()> {
+    if args.len() != 4 && !(args.len() == 5 && args[4] == "planted") {
+        return Err("found-fovea STATE STATE_SHA OUT [planted]".into());
+    }
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let mut founded = learner.with_fovea().map_err(|e| e.to_string())?;
+    if args.len() == 5 {
+        let f = founded.field.fovea.as_mut().ok_or("no fovea")?;
+        let (a, one) = (f.alphabet, 1i32 << holonics_engine::field::FACE_BITS);
+        for (k, v) in f.m.iter_mut().enumerate() {
+            *v = if k % (a + 1) == 0 { one } else if k % 7 == 0 { -(one >> 3) } else { 0 };
+        }
+    }
+    println!("FOUND_FOVEA alphabet={}", founded.field.declaration.alphabet);
+    write_new(out, founded.to_text().as_bytes())?;
+    Ok(())
+}

@@ -3049,6 +3049,45 @@ fn a_chart_founded_at_zero_keeps_every_face_and_its_columns_return_their_codes_d
     assert!(4 * agree >= 3 * read, "the drive rows under the balance against the code's difference: {agree} of {read}");
 }
 
+/// [definition; the lead, December 1] **The fovea founded at zero keeps every face, and its map returns the code's difference**: on a strand
+/// that repeats itself the fovea's shares stand where the repeat's earlier symbol is, a fovea founded at zero leaves every face as it was,
+/// and with its map planted the map's covector matches the code's difference (its placement is held: what it reads moves no share).
+#[test]
+fn a_fovea_founded_at_zero_keeps_every_face_and_its_map_returns_the_codes_difference() {
+    let past = true;
+    let mut field = circled_shaped(1);
+    let d = field.declaration;
+    let classes: Vec<usize> = [1usize, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1].iter().map(|&c| c % d.alphabet).collect();
+    let plain = field.strand_pass(&classes, false, past).unwrap().faces;
+    field.fovea = Some(crate::field::fovea::FoveaRows::founded(d.alphabet));
+    let pass = field.strand_pass(&classes, false, past).unwrap();
+    assert_eq!(pass.faces, plain, "founded at zero, every strand face kept");
+    assert!(pass.fovea.iter().skip(6).all(|f| !f.is_empty()), "past the first repeat the fovea reads at every place: {:?}", pass.fovea);
+    let mut planted = field.clone();
+    for (k, v) in planted.fovea.as_mut().unwrap().m.iter_mut().enumerate() {
+        *v = if k % (d.alphabet + 1) == 0 { 3 << 14 } else if k % 3 == 0 { -(1 << 14) } else { 1 << 13 };
+    }
+    assert_ne!(planted.strand_pass(&classes, false, past).unwrap().faces, plain, "planted, the faces move");
+    let text = planted.to_text();
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the fovea round-trips");
+    let code = |f: &Constitution| -> i64 { f.strand_pass(&classes, false, past).unwrap().faces.iter().zip(&classes).skip(1).map(|(fc, &c)| crate::field::ratio_code(fc.masses[c], fc.total)).sum() };
+    let pass = planted.strand_pass(&classes, true, past).unwrap();
+    let mut g = vec![0i128; planted.material_len()];
+    planted.strand_returned(&classes, &classes, &pass, &mut g).unwrap();
+    let at = planted.fovea_at().unwrap();
+    let (mut read, mut agree) = (0, 0);
+    for k in (0..planted.fovea.as_ref().unwrap().m.len()).filter(|&k| g[at + k] != 0) {
+        let nudged = |delta: i32| { let mut f = planted.clone(); f.fovea.as_mut().unwrap().m[k] += delta; f };
+        let delta = 1 << 10;
+        let measured = code(&nudged(delta)) - code(&nudged(-delta));
+        let predicted = (g[at + k] * 2 * i128::from(delta)) >> (24 + FACE_BITS - 20);
+        read += 1;
+        agree += usize::from((measured as i128 - predicted).abs() <= predicted.abs() / 4 + 64 * classes.len() as i128);
+        eprintln!("FOVEA_PROBE k={k} measured={measured} predicted={predicted}");
+    }
+    assert!(read > 0 && 4 * agree >= 3 * read, "the fovea's map against the code's difference: {agree} of {read}");
+}
+
 /// [definition; the lead, November 30] **A bank of circles at coprime periods**: its periods are primes spread by a circle's own band;
 /// each circle's gate closes in its period (the `P`-fold turn of its Cayley step lands within a grain's turn of one full turn) and holds
 /// two of its turns (`|γ|` at `1 − 1/(2P)` within a grain); founded, every face of the law and of a strand is the field's before it.

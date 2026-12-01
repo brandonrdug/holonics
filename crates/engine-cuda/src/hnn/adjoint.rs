@@ -371,7 +371,7 @@ impl<'c> Resident<'c> {
     }
 
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn reverse(&self, field: &Constitution, words: &mut Words, ticks: &[Tick<'c>], (clocks, base_clock): (&[Option<CardClock<'c>>], [u64; 7]), g: &CardBuffer<'c, i128>, fread: &CardBuffer<'c, i32>, fscale: &CardBuffer<'c, i128>, lift: &CardBuffer<'c, i64>, masses: &CardBuffer<'c, u64>, totals: &CardBuffer<'c, i128>, classes: &[u32], unresolved: &[u8], site_pos: &[u32], mix_off: &[u32], mix_class: &[u32], mix_share: &[u32], site_weight: &[(u64, u64)], ported: &(Vec<u32>, Vec<i64>), sites: usize, pairs: usize, mut tower: Option<(&mut TowerRun<'c>, &TowerBatch<'c>)>, early_clocks: Option<(Pooled<'c, i128>, Pooled<'c, i128>)>, loud: Option<(&CardBuffer<'c, i128>, &CardBuffer<'c, i64>, &CardBuffer<'c, i64>)>, heard: Option<(u64, u64, u64, u64, u64)>, woven: Option<(u64, u64, &[(usize, usize)])>, chart: Option<(u64, u64, u32, u32, u32, u64)>) -> Result<()> {
+    pub(crate) fn reverse(&self, field: &Constitution, words: &mut Words, ticks: &[Tick<'c>], (clocks, base_clock): (&[Option<CardClock<'c>>], [u64; 7]), g: &CardBuffer<'c, i128>, fread: &CardBuffer<'c, i32>, fscale: &CardBuffer<'c, i128>, lift: &CardBuffer<'c, i64>, masses: &CardBuffer<'c, u64>, totals: &CardBuffer<'c, i128>, classes: &[u32], unresolved: &[u8], site_pos: &[u32], mix_off: &[u32], mix_class: &[u32], mix_share: &[u32], site_weight: &[(u64, u64)], ported: &(Vec<u32>, Vec<i64>), sites: usize, pairs: usize, mut tower: Option<(&mut TowerRun<'c>, &TowerBatch<'c>)>, early_clocks: Option<(Pooled<'c, i128>, Pooled<'c, i128>)>, loud: Option<(&CardBuffer<'c, i128>, &CardBuffer<'c, i64>, &CardBuffer<'c, i64>)>, heard: Option<(u64, u64, u64, u64, u64)>, woven: Option<(u64, u64, &[(usize, usize)])>, chart: Option<(u64, u64, u32, u32, u32, u64)>, fovea: Option<(u64, u64, u64)>) -> Result<()> {
         let d = field.declaration;
         let (dw, m, a) = (d.width, d.complex(), d.alphabet);
         let m2 = 2 * m;
@@ -468,6 +468,24 @@ impl<'c> Resident<'c> {
                 fc.g = gs.device_ptr();
             }
             _chart_g = Some(gs);
+        }
+        // [the lead, December 1] The fovea's map's covector from the logits' final covector (`field_fovea_back`), fetched for the material past
+        // the card's.
+        if let Some((fcp, fvp, fnp)) = fovea {
+            let entries = a * a;
+            let dmb = self.timed(Kind::Alloc, || self.take::<i128>(entries.max(1))).map_err(device)?;
+            let (mut fc, mut fv, mut fnn, mut dzp4, mut dmp) = (fcp, fvp, fnp, dz.device_ptr(), dmb.device_ptr());
+            self.launch_shared("field_fovea_back", (a as u32).min(65_535), THREADS, (a * std::mem::size_of::<u64>()) as u32, &mut [arg(words), arg(&mut fc), arg(&mut fv), arg(&mut fnn), arg(&mut dzp4), arg(&mut dmp)])?;
+            let cov = self.timed(Kind::Copy, || self.card.fetch_range(&dmb, 0, entries)).map_err(device)?;
+            let mut held = self.fovea_cov.borrow_mut();
+            match held.as_mut() {
+                Some(sum) => {
+                    for (s, v) in sum.iter_mut().zip(cov) {
+                        *s += v;
+                    }
+                }
+                None => *held = Some(cov),
+            }
         }
         self.outer(words, g, words.read_bias, a, 0, dz.device_ptr(), a, 0, 0, false, true)?;
         // [Brandon, November 15 02:06Z] Through a loud face's sharpness (the host's `Constitution::loud_return`): `δv = rel(β δz, 16)` takes `δz`'s place

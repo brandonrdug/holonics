@@ -236,6 +236,12 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("found-chart") {
         return athena::ruler::tension::found_chart(&rest[1..]);
     }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("found-fovea") {
+        return athena::ruler::tension::found_fovea(&rest[1..]);
+    }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("read-fovea") {
+        return athena::ruler::tension::read_fovea(&rest[1..]);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("found-balance") {
         return athena::ruler::tension::found_balance(&rest[1..]);
     }
