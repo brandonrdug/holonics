@@ -224,3 +224,30 @@ line went on to 2,400 from the ungripped state, which is not the arm. The readin
 0.00017, −0.00004, −0.00015, 0.00001, 0.00001, 0.00001, 0.00003, 0.00003, 0.00003, 0.00003, all kept. The limit is not raised: the held
 readings leave the grip's path (e5uc, `read-held-facets`, a reading beside the line, never in its step), and the grip keeps what it is
 for, the tension and the tries. Resumed from FG/to1800 as fixed (p296).
+
+GUESS_F7 scored 2026-12-01 10:46 UTC, on p296 (e5uc). The grips at 1,800 and 2,400 ran in 505 and 499 s (kept 12 and founded 2, kept 14
+and founded 1: fifteen facets at 3,000). Paired, FG − FB2 at the same sections (bits a row, z):
+  1,200   code −0.010 (−0.6)   cross −0.018 (−0.7)   long −3.53 (−1.7)
+  1,800   code −0.027 (−1.4)   cross −0.179 (−3.9)   long −4.94 (−3.0)
+  2,400   code −0.007 (−0.4)   cross −0.035 (−0.9)   long −2.41 (−1.8)
+  3,000   code +0.016 (+0.6)   cross +0.044 (+1.5)   long +5.70 (+2.8)
+(a) MISSED: at 3,000 the grips' long copies code over FB2's. (b) MISSED. (c) HELD.
+The rule: not taken. Over the four saves the means are code −0.007, cross −0.047, long −1.30, each inside the spread of its own saves.
+Read beside it, the levels (each line's mean bits a row at its save): the long copies rise on every line as it trains, FG 91.2, 90.6,
+94.0, 105.1; FB2 94.7, 95.6, 96.4, 99.4; TC2 (no facets) 99.3, 103.7, 105.2, 123.9; the cross panel rises a little on both (5.73 to
+5.95, 5.75 to 5.91) while the code panel falls (1.20 to 0.97, 1.21 to 0.96). What the line's mix does not hold (long copies) is
+displaced by what it does, and the facets' bank slows the displacement without stopping it; the grips' tries move the walk, not its
+direction.
+
+GUESS_F10, fixed 2026-12-01 10:58 UTC, before its run (e5ud). GUESS_F7's miss is a misread term of play, re-derived and built again: a try
+founded at zero columns emits nothing (its read adds nothing to her face, its drive nothing to her circles), so nothing answers it and it
+grows only as any entry grows by its gradient; play is an act answered in kind (the record of November 23 §1). The try is founded as an
+act: its columns at the held facets' standing spread (the root mean square of the found state's columns less the read mean's), along its
+circles' side, turned the way her mutual loss descends along it. The second misread term, a grip on a clock the program counts (every 600
+sections) where her own state should call it, is the next arm's; this arm changes one term. FP: from FG/to1200 (its STATE.600, the grip
+read on its MEAN.600) with grips at 1,200, 1,800 and 2,400 that act, to 3,000; control FG at the same sections (grips at the same
+sections, tries at zero). Read at each save, paired by row.
+- F10a: the mean over the three saves of FP − FG on the cross panel stands at −0.05 bits a row or under.
+- F10b: the same mean on the long copies stands at −3 bits a row or under.
+- F10c: the same mean on the code panel stands within ±0.02.
+The rule: the line takes the act where F10a or F10b holds with F10c.

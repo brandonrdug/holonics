@@ -2847,7 +2847,7 @@ pub fn found_facets(args: &[String]) -> Result<()> {
     };
     // every held facet stays (play: none is retired)
     let keep = vec![true; held_width];
-    // [the lead, December 1 10:10 UTC] what each held facet removes now is a reading (`read-held-facets`), run beside the line and never in
+    // [the lead, December 1 10:08 UTC] what each held facet removes now is a reading (`read-held-facets`), run beside the line and never in
     // its step: at 1,800 sections twelve held facets cost twelve host passes of about 155 s each and the grip ran past its deadline
     let pool = probe.field.chart_pool_read(&rows, past, second).map_err(|e| e.to_string())?;
     println!("FOUND_FACETS_TENSION rows={} ms={}", rows.len(), started.elapsed().as_millis());
@@ -2977,10 +2977,38 @@ pub fn found_facets(args: &[String]) -> Result<()> {
             chi[a * width + f] = c[a];
         }
     }
-    let founded = match existing {
+    let mut founded = match existing {
         Some(_) => target.with_chart_regrown(&keep, &chi).map_err(|e| e.to_string())?,
         None => target.with_chart(circles, width, chi).map_err(|e| e.to_string())?,
     };
+    // [the lead, December 1 10:55 UTC; Brandon's play, the record of November 23 §1] A try founded at zero emits nothing: its read adds
+    // nothing to her face and its drive nothing to her circles, so nothing answers it, and it grows only as any entry grows by the gradient.
+    // That was the term of play the grips of 1,800 to 3,000 misread (GUESS_F7 missed). A try is an act: its columns stand at the held
+    // facets' own standing spread (the root mean square of the found state's columns less the read mean's, one draw of the spread the
+    // deposit's rate holds), along its circles' side, turned the way her mutual loss descends along it (against the sign of `G`). Its
+    // drive then moves her circles at once and its read her face, and the deposit answers both. A first founding has no held columns and
+    // so no spread of its own: it founds at zero.
+    let spread: i128 = match (learner.field.chart.as_ref(), target.field.chart.as_ref()) {
+        (Some(r), Some(t)) if r.w.len() == t.w.len() && !r.w.is_empty() => {
+            let sq: u128 = r.w.iter().zip(&t.w).map(|(&a, &b)| ((i128::from(b) - i128::from(a)).unsigned_abs()).pow(2)).sum();
+            isqrt(sq / r.w.len() as u128) as i128
+        }
+        _ => 0,
+    };
+    if spread > 0 {
+        let c = founded.field.chart.as_mut().ok_or("no chart")?;
+        let cols = c.width;
+        for (f, ((g, _), (_, _, order, _))) in gh.iter().zip(&sides).take(width).enumerate() {
+            let n = order.len().max(1) as u128;
+            let rms = isqrt(order.iter().map(|&v| v.unsigned_abs().pow(2)).sum::<u128>() / n).max(1) as i128;
+            let turn: i128 = if *g > 0 { -1 } else { 1 };
+            for (kp, &v) in order.iter().enumerate() {
+                c.w[kp * cols + kept + f] = i32::try_from(nearest(turn * v * spread, rms)).map_err(|_| "an act past its word")?;
+            }
+        }
+    }
+    let held_rms = learner.field.chart.as_ref().map_or(0, |r| isqrt(r.w.iter().map(|&v| i128::from(v).unsigned_abs().pow(2)).sum::<u128>() / r.w.len().max(1) as u128));
+    println!("FOUND_FACETS_ACT spread={spread} held_rms={held_rms} (the held columns' standing spread and their own size, on 2^-16; the tries' columns at the spread)");
     let (all, first) = (kept + width, kept);
     let _ = (all, first);
     write_new(out, founded.to_text().as_bytes())?;
