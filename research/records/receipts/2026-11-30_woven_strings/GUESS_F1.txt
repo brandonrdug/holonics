@@ -444,3 +444,18 @@ evidence stood at 13,048 on 2^-16 at +3,600 (0.2 bits of logit a bit of evidence
 +1,800 and 202 at +3,600 (FWE's 183); cross 411 and 428 of 672 (415); the long copies' first lines 9.44 and 8.10 items, the first slip at
 5.06 and 4.61, none whole, and one long row at +3,600 runs into a loop of her own line ("hscateplay = 0" written over and over), the
 fovea held to her own write.
+
+Read by the answer's item on FWE2's mean at +3,600 (read-fovea, e5uo), the joined face of the line now holds a long copy past its
+thirteenth item at 0.05 bits a place and pays its cost in the band where the mix's copies end: items 7 to 12 at 1.0 to 1.9 bits a place,
+and the space after them at 1.7 to 4.3 (where she writes a line feed); a free write drawn through that band at those codes closes there
+more often than not, which is the stop her writes show.
+
+GUESS_F15, fixed 2026-12-01 17:27 UTC, before its run (e5uo). The gate's weight on the evidence founded at one bit of logit a bit of
+evidence: the budget's logit is then the fovea's evidence against the hypothesis of no source in its own unit, the formal record §4.3's
+partition, the weight's own scale and no dial (the line's weight learned from zero stands at 0.2 after 5,400 sections). FWK: FWE2's
+STATE.3600 with the weight at one, 1,800 sections; control FWE3: the same state carried 1,800 sections as it stands.
+- F15a: at +1,800 the long copies' first lines run at least two items longer on average than FWE3's, or four or more are written whole.
+- F15b: the mean over the three saves of FWK − FWE3 on the long copies stands at −3 bits a row or under.
+- F15c: the code panel within ±0.03 of FWE3's and the cross panel at +0.05 or under, at the mean of the saves, and no more code-panel
+  writes that run into a loop of their own line than FWE3's.
+The rule: the line takes the weight at one where F15a or F15b holds with F15c.
