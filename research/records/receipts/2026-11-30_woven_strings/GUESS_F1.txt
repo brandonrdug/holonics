@@ -144,3 +144,29 @@ to 3,000 in all, read at every save as FB2 is (the same sections, no grip).
 - F7b (0.30): at 3,000, FG's cross code under FB2's (z under −2).
 - F7c (0.50): FG's code panel within FB2's scatter or under it.
 The rule: the line takes the grips where F7a or F7b holds with F7c.
+
+GUESS_F7 amended 2026-12-01 05:49 UTC, before FG trains, on Brandon's message of 05:43 UTC (growth is play, never a ledger): the
+grips found every facet her mutual loss points at the same way on both halves, at zero columns, as a try, and retire none; what a
+facet removes and its upkeep are read beside it and gate nothing. FB_grip is founded again so (the priced grip's state is set aside as
+FB_grip.priced). The predictions and the rule stand as fixed.
+
+GUESS_F8, fixed 2026-12-01 06:03 UTC, before its parity and its run (e5ua). The balance (Brandon, 05:43 UTC: a stereophonic read
+for equilibrium of attention): each of the text bank's 32 chart circles is read beside its own charge one period back (periods 5 to
+157, each read from the circle's own turn), the balance's columns founded at zero on FB's STATE.600. FBB: 600 sections from it, the
+control FB2's first 600 (the same state, the same sections, no balance). Read in pairs by read-panel-code, and written on the whole panel.
+- F8a (0.45): FBB's long copies' code under FB2+600's (paired, z under −2).
+- F8b (0.35): voice 64's write at under 0.40 static, and voices 32 and 96 at FB's period strength or over.
+- F8c (0.50): the code and cross panels' code within their scatter of FB2+600's or under.
+The rule: the line takes the balance where F8a or F8b holds with F8c.
+
+GUESS_F6 scored 2026-12-01 06:04 UTC, on p289 (e5tz): FB2 and TC2 trained 2,400 sections each from their STATE.600 (medians 940 and
+919 ms), read by read-panel-code at each save (bits a place; paired FB2 − TC2 in bits a row, z):
+              +600                       +1,200                     +1,800                     +2,400 (3,000 in all)
+  code        0.365 0.369 −0.010 (−0.5)  0.333 0.333 +0.002 (+0.1)  0.314 0.319 −0.014 (−0.5)  0.290 0.289 +0.005 (+0.2)
+  cross       0.922 0.926 −0.024 (−0.7)  0.955 0.937 +0.116 (+3.1)  0.954 0.966 −0.077 (−2.6)  0.948 0.955 −0.045 (−1.1)
+  long        1.933 2.027 −4.57 (−2.2)   1.950 2.117 −8.17 (−3.5)   1.968 2.146 −8.72 (−3.0)   2.029 2.529 −24.53 (−7.2)
+(a) HELD: at 3,000 the bank with its facets codes the long copies 24.5 bits a row under the line (z −7.2), and the gap widened at every
+save. (b) MISSED: cross −0.045 (z −1.1), the pairs swinging between saves. (c) HELD: code within its scatter at every save.
+The rule: the line takes the text bank with its facets. Read: both lines lose the long copies as they train on, the line without the
+bank fastest (1.76 to 2.53 bits a place over 2,400 sections, where FB2 went 1.77 to 2.03); the bank's held circles with their facets keep
+what a long copy needs as the line's mix carries her away from it.

@@ -169,6 +169,21 @@ free writes differ: what a bank changes there is how a write carries its own las
 seen through a write's feedback rather than a teacher's (voice 64's prompt closes on a stretch of 0.718 static that its reference leaves at
 0.140; the bank arms carry the stretch on).
 
+## 6.3 Carried on: the bank with its facets keeps the long copies the line loses
+
+FB and TC carried on 2,400 sections each from their STATE.600 (GUESS_F6), read at every save by `read-panel-code` in pairs:
+
+| sections in all | code, FB2 − TC2 | cross | long copies (bits a row, z) | long copies, bits a place (FB2, TC2) |
+|---|---|---|---|---|
+| 1,200 | −0.010 (−0.5) | −0.024 (−0.7) | −4.6 (−2.2) | 1.933, 2.027 |
+| 1,800 | +0.002 (+0.1) | +0.116 (+3.1) | −8.2 (−3.5) | 1.950, 2.117 |
+| 2,400 | −0.014 (−0.5) | −0.077 (−2.6) | −8.7 (−3.0) | 1.968, 2.146 |
+| 3,000 | +0.005 (+0.2) | −0.045 (−1.1) | **−24.5 (−7.2)** | 2.029, 2.529 |
+
+Both lines lose the long copies as their mix carries them on (code falls in both, 0.45 to 0.29 bits a place), and the line without the
+bank loses them fastest; at 3,000 sections the bank with its facets codes a long copy 24.5 bits under the line, and the gap widened at
+every save. The line takes the text bank with its facets.
+
 ## 7. What this could repeat
 
 - **A form handed in place of one grown** (the hand chart, the handed bank): every facet here is located from her mutual loss and
