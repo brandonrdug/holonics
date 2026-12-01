@@ -125,3 +125,11 @@ read at one half), so no code gap of the day stands over the panel's own scatter
 facet is voice 64 written as jumps (0.523 to 0.740 of steps against TC's 0.269). The next loop widens the panel until a gap of 4 is
 read (the code and cross panels four times their rows, each voice written from more than one draw), and reads why a held bank drives a
 voice into jumps.
+
+GUESS_F6, fixed 2026-12-01 04:46 UTC, before either run. FB and TC carried on from their STATE.600 for 2,400 sections each (3,000 in
+all), each saved every 600, each mean read by read-panel-code on the wide code and cross panels and the long copies (pairs row by row) and
+written on the voices. The question: does the bank with its facets come to stand over the line as her facets fold?
+- F6a (0.40): at 3,000, FB's long copies code 2 bits a row or more under TC's (paired, z under −2).
+- F6b (0.35): at 3,000, FB's cross code under TC's (z under −2).
+- F6c (0.50): FB's code panel within TC's scatter or under it.
+The rule: the line takes the bank with its facets where F6a or F6b holds with F6c.
