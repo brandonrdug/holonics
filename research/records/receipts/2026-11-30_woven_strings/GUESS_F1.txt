@@ -92,3 +92,44 @@ that state beside TB (the bank without facets, the same sections), the whole pan
 - F4b (0.30): two or more voices' periods over TB's (0.22, 0.16, 0.11, 0.17), no voice over 0.30 static.
 - F4c (0.50): code within 3 of TB's 30 or above it, terrain within 6 of TB's.
 The rule: the line takes the bank with its facets where F4a or F4b holds with F4c (against TC too: a bank taken must stand with TC's code).
+
+GUESS_F4 scored 2026-12-01 03:49 UTC, on p284 (e5ty): FB trained 600 sections at a median of 960 ms, written at its mean.
+  FB   code 33 of 64, copy and reverse 45, terrain 80 and 83, long copies' mean first slip 3.41 (runs into one item 6, ran on 6);
+       voices 0.20 at 147, 0.16 at 131, 0.09 at 385 (static 0.686), 0.27 at 40
+  TB   code 30, copy and reverse 43, terrain 78 and 82, slip 2.91 (runs 7, ran on 7); voices 0.22, 0.16, 0.11 (static 0.523), 0.17
+(a) HELD: 6 runs against TB's 7, the mean first slip 3.41 against 2.91. (b) MISSED: one voice over TB's (96: 0.27 against 0.17), and
+voice 64 at 0.686 static. (c) HELD: code 33 (TB's 30, TC's 33), terrain 80 and 83.
+The rule: the bank with its facets stands over the bank alone on every text reading and holds TC's code; the facets are taken with the
+bank. The voices stand under TC's (0.16 and 0.27 against 0.52 and 0.68), as under the bank alone: the text bank's periods (5 to 157
+places) are not a voice's (41 to 320 samples), so the voices' loss is the bank's, and the next founding reads the voice bank's circles
+beside the text bank's as one pool.
+
+GUESS_F5, fixed 2026-12-01 03:50 UTC, before its founding is read (e5ty). One bank over the text's and the voices' periods: found-circle-
+bank on LSC24 at primes 5 to 320 spread by their band (20 periods, 40 circles), held; facets founded over those 40 circles alone at
+their price (the store's and the terrain's rows, the tension two-sided). The arm FV: 600 sections from that state beside TV (the same bank
+without facets, the same sections), the whole panel.
+- F5a (0.35): two or more voices' periods over TV's at that voice, and no voice over 0.30 static.
+- F5b (0.40): FV's long copies' mean first slip over TV's, with no more runs into one item.
+- F5c (0.50): code 33 or more of 64 (TC's), terrain within 6 of TV's.
+The rule: the line takes the one bank with its facets where F5a holds with F5c, or F5b holds with F5c and no voice stands under TC's
+by more than 0.2.
+
+GUESS_F5 scored 2026-12-01 04:25 UTC, on p285 (e5ty). The one bank at primes 5 to 320 (40 held circles); its founding kept 2 facets
+by the halves and founded both (0.00058 and 0.00174 bits a place against 0.00032). TV and FV trained 600 sections each (medians 1,020
+and 1,008 ms), written at their means.
+  FV   code 34, copy and reverse 42, terrain 81 and 78, slip 2.28 (runs 4); voices 0.28, 0.31, 0.13 (static 0.601), 0.23
+  TV   code 38, copy and reverse 42, terrain 78 and 84, slip 2.25 (runs 2); voices 0.41, 0.19, 0.14 (static 0.740), 0.16
+(a) MISSED: voices 32 and 96 over TV's, voice 64 at 0.601 static. (b) MISSED: 4 runs against TV's 2. (c) HELD.
+The rule: not taken. Read across the day's eight arms on one panel: code 28 to 38 of 64, where 64 items scatter by about 4 (a binomial
+read at one half), so no code gap of the day stands over the panel's own scatter; what stands in every arm that carried a bank or a
+facet is voice 64 written as jumps (0.523 to 0.740 of steps against TC's 0.269). The next loop widens the panel until a gap of 4 is
+read (the code and cross panels four times their rows, each voice written from more than one draw), and reads why a held bank drives a
+voice into jumps.
+
+GUESS_F6, fixed 2026-12-01 04:46 UTC, before either run. FB and TC carried on from their STATE.600 for 2,400 sections each (3,000 in
+all), each saved every 600, each mean read by read-panel-code on the wide code and cross panels and the long copies (pairs row by row) and
+written on the voices. The question: does the bank with its facets come to stand over the line as her facets fold?
+- F6a (0.40): at 3,000, FB's long copies code 2 bits a row or more under TC's (paired, z under −2).
+- F6b (0.35): at 3,000, FB's cross code under TC's (z under −2).
+- F6c (0.50): FB's code panel within TC's scatter or under it.
+The rule: the line takes the bank with its facets where F6a or F6b holds with F6c.

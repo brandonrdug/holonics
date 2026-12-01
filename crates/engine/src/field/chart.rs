@@ -290,6 +290,25 @@ impl crate::field::Constitution {
         Ok((out, n))
     }
 
+    /// [measurement; the lead, December 1] **Each row's code over its own answer**, read by two streams: for each row and its answer's
+    /// first place `from`, `Σ_(t ≥ from) −log₂ p̂_t(u_t)` on the code's grain, with the places counted. The reference answer's own code at
+    /// the panel's rows, a read whose scatter is the rows' and not a draw's (a write is a draw at the field's temperature).
+    pub fn strand_codes_from(&self, rows: &[(Vec<usize>, usize)], past: bool, second: bool) -> Result<Vec<(i64, usize)>> {
+        use rayon::prelude::*;
+        rows.par_iter()
+            .map(|(classes, from)| -> Result<(i64, usize)> {
+                let pass = self.strand_pass_with(classes, false, past, second)?;
+                let mut code = 0i64;
+                let mut n = 0usize;
+                for (f, &u) in pass.faces.iter().zip(classes).skip((*from).max(1)) {
+                    code += crate::field::ratio_code(f.masses[u], f.total);
+                    n += 1;
+                }
+                Ok((code, n))
+            })
+            .collect()
+    }
+
     /// [measurement; the lead, November 30, #1314] **A row's code from `from` on**, read by two streams: `Σ_(t ≥ from) −log₂ p̂_t(u_t)`
     /// on the code's grain, summed over the rows.
     pub fn strand_code_from(&self, rows: &[Vec<usize>], from: usize, past: bool, second: bool) -> Result<i64> {

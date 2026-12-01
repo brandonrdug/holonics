@@ -236,6 +236,9 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("found-chart") {
         return athena::ruler::tension::found_chart(&rest[1..]);
     }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("read-panel-code") {
+        return athena::ruler::tension::read_panel_code(&rest[1..]);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("draw-terrain-rows") {
         return athena::ruler::tension::draw_terrain_rows(&rest[1..]);
     }
