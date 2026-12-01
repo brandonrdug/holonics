@@ -209,3 +209,11 @@ The rule: not taken by its letter. Read: the fovea's placement already carries 0
 her face is its value map, founded at zero and learned at the line's rate from the copies the line's mix holds (short ones mostly), and in
 600 sections it took the short copies, closes, reversals and sums (z −3.8) and not yet the long ones. FF and FBc are carried on 1,200 more
 sections each and read at every save.
+
+FF and FBc carried on to 1,800 sections each (p293), read in pairs at every save (FF − FBc, bits a row, z):
+  +600    code −0.015 (−0.6)   cross −0.091 (−3.8)   long +0.88 (+0.6)
+  +1,200  code −0.013 (−0.5)   cross −0.028 (−0.9)   long −0.31 (−0.2)
+  +1,800  code −0.041 (−1.1)   cross +0.088 (+2.4)   long −4.95 (−2.6)
+Read: the pairs swing between saves by more than their rows' scatter (cross from −0.09 to +0.09, long from +0.9 to −5.0), as the
+FB2 and TC2 pairs did; a pair's z reads the rows and not the walk between a line's states. Over the three saves the fovea's mean is
+code −0.023, cross −0.010, long −1.46 bits a row: the long copies lean its way and nothing stands yet over the walk.
