@@ -3172,9 +3172,15 @@ pub fn read_fovea(args: &[String]) -> Result<()> {
     let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
     use rayon::prelude::*;
     let one: u128 = 1 << holonics_engine::field::READ_BITS;
-    let per: Vec<(String, u128, u128, u128, u64)> = rows
+    // [the lead, December 1 12:30 UTC] by the answer's item (its place over two, a letter and the space after it) and by side, her face's
+    // code of the reference symbol against the code two receivers would give it, the fovea's lag shares each reading its lag's symbol
+    // whole and the no-source share handed to her face (the formal record §4.3's partition, at its ceiling): `[bucket][side] (face, two, n)`
+    const BUCKETS: usize = 5;
+    type Items = [[(i128, i128, u64); 2]; BUCKETS];
+    let per: Vec<(String, u128, u128, u128, u64, Items)> = rows
         .par_iter()
-        .map(|(kind, classes, from)| -> std::result::Result<(String, u128, u128, u128, u64), String> {
+        .map(|(kind, classes, from)| -> std::result::Result<(String, u128, u128, u128, u64, Items), String> {
+            let mut items: Items = [[(0, 0, 0); 2]; BUCKETS];
             let faces = learner.field.strand_faces_of(classes, past, second).map_err(|e| e.to_string())?;
             // the code her face gave each place's symbol, on the code's grain (place 0 has no face)
             let code: Vec<i64> = (0..classes.len()).map(|t| if t == 0 { 0 } else { holonics_engine::field::ratio_code(faces[t].masses[classes[t]], faces[t].total) }).collect();
@@ -3205,15 +3211,38 @@ pub fn read_fovea(args: &[String]) -> Result<()> {
                 let on: u128 = lags.iter().filter(|&&(d, _)| classes[i - d] == classes[i]).map(|&(_, e)| weight(e)).sum();
                 let all: u128 = total - none;
                 on_true += on * one / total.max(1);
+                {
+                    let face_p = faces[i].masses[classes[i]] * one / faces[i].total.max(1);
+                    let two = (on * one + none * face_p) / total.max(1);
+                    let code = |q: u128| -> i128 { i128::from(holonics_engine::field::ratio_code(q.max(1), one)) };
+                    let off = i - from;
+                    let b = (off / 2 / 3).min(BUCKETS - 1);
+                    let side = off % 2;
+                    let cell = &mut items[b][side];
+                    cell.0 += code(face_p);
+                    cell.1 += code(two);
+                    cell.2 += 1;
+                }
                 share_all += all * one / total.max(1);
                 face_true += faces[i].masses[classes[i]] * one / faces[i].total.max(1);
                 n += 1;
             }
-            Ok((kind.clone(), on_true, share_all, face_true, n))
+            Ok((kind.clone(), on_true, share_all, face_true, n, items))
         })
         .collect::<std::result::Result<_, String>>()?;
     let mut by: std::collections::BTreeMap<String, (u128, u128, u128, u64)> = std::collections::BTreeMap::new();
-    for (k, a, b, c, n) in per {
+    let mut by_item: std::collections::BTreeMap<String, Items> = std::collections::BTreeMap::new();
+    for (k, _, _, _, _, items) in &per {
+        let e = by_item.entry(k.clone()).or_insert([[(0, 0, 0); 2]; BUCKETS]);
+        for (eb, ib) in e.iter_mut().zip(items) {
+            for (ec, ic) in eb.iter_mut().zip(ib) {
+                ec.0 += ic.0;
+                ec.1 += ic.1;
+                ec.2 += ic.2;
+            }
+        }
+    }
+    for (k, a, b, c, n, _) in per {
         let e = by.entry(k).or_default();
         e.0 += a;
         e.1 += b;
@@ -3223,6 +3252,23 @@ pub fn read_fovea(args: &[String]) -> Result<()> {
     for (k, (a, b, c, n)) in by {
         let m = |x: u128| (x * 1000) / (u128::from(n.max(1)) * one);
         println!("FOVEA {k} places={n} fovea_on_reference={} fovea_share={} face_on_reference={} (thousandths)", m(a), m(b), m(c));
+    }
+    for (k, items) in by_item {
+        for (b, cells) in items.iter().enumerate() {
+            for (side, &(face, two, n)) in cells.iter().enumerate() {
+                if n > 0 {
+                    let bits = |x: i128| x * 1000 / (i128::from(n) << holonics_engine::field::READ_BITS);
+                    println!(
+                        "FOVEA_ITEM {k} items={}..{} {} places={n} face_millibits={} two_receivers_millibits={}",
+                        3 * b + 1,
+                        if b + 1 == BUCKETS { "".to_string() } else { (3 * b + 3).to_string() },
+                        if side == 0 { "item" } else { "after" },
+                        bits(face),
+                        bits(two)
+                    );
+                }
+            }
+        }
     }
     Ok(())
 }
