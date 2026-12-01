@@ -8709,10 +8709,33 @@ extern "C" __global__ void field_heard_second(FieldWords w, const uint64_t *own_
     }
 }
 
+// [definition; the lead, December 1] **The open site one period back**: at an open site of a strand's region, the open site `P` places before
+// it in the same region (its place counted from the region's open stream), or none where the place is under `P` (the host's balance in
+// `strand_pass`: the charge one period back is zero before the region).
+__device__ __forceinline__ bool period_back(const FieldWords &w, uint64_t t, uint32_t p, uint64_t *back) {
+    const uint32_t r = w.site_region[t];
+    const uint64_t first = w.region_off[r], all = w.region_off[r + 1] - first;
+    const uint64_t heard = heard_of(w, r, (uint32_t)all);
+    const uint64_t place = t - first - heard;
+    if (t < first + heard || place < p) {
+        return false;
+    }
+    *back = t - p;
+    return true;
+}
+
+// The balance's difference `ΔQm_k(t) = Qm_k(t) − Qm_k(t − P_k)` at an open site, part `part` (the host's in `strand_pass`).
+__device__ __forceinline__ wide balance_diff(const FieldWords &w, const int32_t *pqm, uint64_t C, uint32_t B, const uint32_t *periods, uint64_t t, uint32_t k, uint32_t part) {
+    const uint64_t col = (part ? C : 0) + (C - B + k);
+    uint64_t b;
+    const wide back = period_back(w, t, periods[k], &b) ? (wide)pqm[b * 2 * C + col] : 0;
+    return (wide)pqm[t * 2 * C + col] - back;
+}
+
 // [definition; the lead, November 30, #1314] **The chart's read at each open place** (the host's `ChartRows::read`): `s_j = Σ_(k<B)
 // rel(w_kjr Re Qm_k + w_kji Im Qm_k, 16)` from the last tick's charges of the field's last `B` circles (`pqm`, `[t][2C]`), on `2^(−16)`;
 // zero at a site that is no open place. One thread a site.
-extern "C" __global__ void field_chart_s(FieldWords w, const int32_t *pqm, uint32_t C, uint32_t B, uint32_t J, const int32_t *cw, int64_t *s) {
+extern "C" __global__ void field_chart_s(FieldWords w, const int32_t *pqm, uint32_t C, uint32_t B, uint32_t J, const int32_t *cw, int64_t *s, const uint32_t *periods, const int32_t *cb) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
         for (uint32_t j = 0; j < J; j++) {
             wide sum = 0;
@@ -8720,6 +8743,11 @@ extern "C" __global__ void field_chart_s(FieldWords w, const int32_t *pqm, uint3
                 for (uint32_t k = 0; k < B; k++) {
                     const wide qr = pqm[t * 2 * C + (C - B + k)], qi = pqm[t * 2 * C + C + (C - B + k)];
                     sum += rel((wide)cw[(k * 2) * J + j] * qr + (wide)cw[(k * 2 + 1) * J + j] * qi, FACE_BITS);
+                    // [the lead, December 1] the balance, where the chart reads one
+                    if (periods) {
+                        const wide dr = balance_diff(w, pqm, C, B, periods, t, k, 0), di = balance_diff(w, pqm, C, B, periods, t, k, 1);
+                        sum += rel((wide)cb[(k * 2) * J + j] * dr + (wide)cb[(k * 2 + 1) * J + j] * di, FACE_BITS);
+                    }
                 }
             }
             s[t * J + j] = (int64_t)sum;
@@ -8785,6 +8813,28 @@ extern "C" __global__ void field_chart_back(FieldWords w, const int32_t *pqm, ui
         sum = warp_sum(sum);
         if (lane == 0) {
             dw[e] = sum;
+        }
+    }
+}
+
+// [definition; the lead, December 1] **The balance's columns' covector** (the host's `ChartRows::returned`): `δb_kjp = Σ_t rel(g_j ΔQm_k part,
+// 16)` over the open places. One warp an entry.
+extern "C" __global__ void field_chart_bal_back(FieldWords w, const int32_t *pqm, uint32_t C, uint32_t B, uint32_t J, const uint32_t *periods, const int64_t *g, wide *db) {
+    const uint32_t lane = threadIdx.x & 31;
+    const uint64_t warps = (uint64_t)gridDim.x * (blockDim.x >> 5);
+    const uint64_t entries = (uint64_t)B * 2 * J;
+    for (uint64_t e = ((uint64_t)blockIdx.x * blockDim.x + threadIdx.x) >> 5; e < entries; e += warps) {
+        const uint32_t j = e % J, part = (e / J) % 2, k = e / (2 * J);
+        wide sum = 0;
+        for (uint64_t t = lane; t < w.T; t += 32) {
+            if (!w.unresolved[t] || skipped_row(w, t)) {
+                continue;
+            }
+            sum += rel((wide)g[t * J + j] * balance_diff(w, pqm, C, B, periods, t, k, part), FACE_BITS);
+        }
+        sum = warp_sum(sum);
+        if (lane == 0) {
+            db[e] = sum;
         }
     }
 }
@@ -8884,7 +8934,7 @@ extern "C" __global__ void field_facet_drive_back(FieldWords w, uint32_t B, uint
 // to the open place's term of `Qm`'s covector in `tick_return`): at each open place `δQm_kp = Σ_j rel(g_j w_kpj, 16)` (`g` the chart's
 // read covector, `field_chart_g`'s), added to the pair's part `h` at that place (`field_pair_scan_pre`'s) for the chart's circles, so the
 // chain carries it back. The last tick's alone (the tick whose charges the chart read). One thread a site and chart circle.
-extern "C" __global__ void field_chart_dq(FieldWords w, uint32_t B, uint32_t J, const int32_t *cw, const int64_t *g, int64_t *dh) {
+extern "C" __global__ void field_chart_dq(FieldWords w, uint32_t B, uint32_t J, const int32_t *cw, const int64_t *g, int64_t *dh, const uint32_t *periods, const int32_t *cb) {
     const uint64_t C = w.carry, c2 = 2 * C;
     const uint64_t cells = (uint64_t)w.T * B;
     for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
@@ -8897,9 +8947,43 @@ extern "C" __global__ void field_chart_dq(FieldWords w, uint32_t B, uint32_t J, 
             dr += rel((wide)g[t * J + j] * (wide)cw[(k * 2) * J + j], FACE_BITS);
             di += rel((wide)g[t * J + j] * (wide)cw[(k * 2 + 1) * J + j], FACE_BITS);
         }
+        // [the lead, December 1] the balance's difference returns to the charge now, and (field_chart_dq_back) negated one period back
+        if (periods) {
+            for (uint32_t j = 0; j < J; j++) {
+                dr += rel((wide)g[t * J + j] * (wide)cb[(k * 2) * J + j], FACE_BITS);
+                di += rel((wide)g[t * J + j] * (wide)cb[(k * 2 + 1) * J + j], FACE_BITS);
+            }
+        }
         const uint64_t gr = t * c2 + (C - B) + k;
         dh[gr] = fit64((wide)dh[gr] + dr, w.status);
         dh[gr + C] = fit64((wide)dh[gr + C] + di, w.status);
+    }
+}
+
+// [definition; the lead, December 1] **The balance's difference returned one period back**: at each open site, minus the difference's
+// covector of the open site one period after it (`Σ_j rel(g_j b_kj part, 16)` read there), so each site writes its own slot alone. After
+// `field_chart_dq`. One thread a site and chart circle.
+extern "C" __global__ void field_chart_dq_back(FieldWords w, uint32_t B, uint32_t J, const int64_t *g, int64_t *dh, const uint32_t *periods, const int32_t *cb) {
+    const uint64_t C = w.carry, c2 = 2 * C;
+    const uint64_t cells = (uint64_t)w.T * B;
+    for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
+        const uint64_t t = c / B, k = c % B;
+        if (!w.unresolved[t]) {
+            continue;
+        }
+        const uint64_t ahead = t + periods[k];
+        uint64_t b;
+        if (ahead >= w.T || !w.unresolved[ahead] || skipped_row(w, ahead) || !period_back(w, ahead, periods[k], &b) || b != t) {
+            continue;
+        }
+        wide dr = 0, di = 0;
+        for (uint32_t j = 0; j < J; j++) {
+            dr += rel((wide)g[ahead * J + j] * (wide)cb[(k * 2) * J + j], FACE_BITS);
+            di += rel((wide)g[ahead * J + j] * (wide)cb[(k * 2 + 1) * J + j], FACE_BITS);
+        }
+        const uint64_t gr = t * c2 + (C - B) + k;
+        dh[gr] = fit64((wide)dh[gr] - dr, w.status);
+        dh[gr + C] = fit64((wide)dh[gr + C] - di, w.status);
     }
 }
 

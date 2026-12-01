@@ -1065,6 +1065,10 @@ impl Constitution {
         if let (Some(at), Some(c)) = (self.chart_at(), self.chart.as_ref()) {
             out.push((at, c.w.len(), FACE_BITS));
             out.push((at + c.w.len(), c.chi.len(), FACE_BITS));
+            // [the lead, December 1] the balance's columns, on the faces' grain
+            if c.balanced() {
+                out.push((at + c.w.len() + c.chi.len(), c.bal.len(), FACE_BITS));
+            }
         }
         out
     }
@@ -1130,6 +1134,9 @@ impl Constitution {
         // [the lead, December 1] the chart's columns read their circles' two parts, its symbols' side its width of terms
         if let Some(c) = &self.chart {
             out.extend([2 * c.circles as u64, c.width as u64]);
+            if c.balanced() {
+                out.push(2 * c.circles as u64);
+            }
         }
         out
     }
@@ -1160,8 +1167,8 @@ impl Constitution {
         };
         let word: &[i32] = self.word.as_ref().map_or(&[], |w| &w.rows[..]);
         let heard: &[i32] = self.heard.as_ref().map_or(&[], |h| &h.gate[..]);
-        let (chart, chi): (&[i32], &[i32]) = self.chart.as_ref().map_or((&[], &[]), |c| (&c.w[..], &c.chi[..]));
-        self.theta.iter().chain(coarse.iter()).chain(glue.iter()).chain(word.iter()).chain(heard.iter()).chain(chart.iter()).chain(chi.iter())
+        let (chart, chi, bal): (&[i32], &[i32], &[i32]) = self.chart.as_ref().map_or((&[], &[], &[]), |c| (&c.w[..], &c.chi[..], &c.bal[..]));
+        self.theta.iter().chain(coarse.iter()).chain(glue.iter()).chain(word.iter()).chain(heard.iter()).chain(chart.iter()).chain(chi.iter()).chain(bal.iter())
     }
 
     /// The material entry `i` of [`Constitution::material_len`], mutable.
@@ -1172,11 +1179,11 @@ impl Constitution {
         };
         let word: &mut [i32] = self.word.as_mut().map_or(&mut [], |w| &mut w.rows[..]);
         let heard: &mut [i32] = self.heard.as_mut().map_or(&mut [], |h| &mut h.gate[..]);
-        let (chart, chi): (&mut [i32], &mut [i32]) = match self.chart.as_mut() {
-            Some(c) => (&mut c.w[..], &mut c.chi[..]),
-            None => (&mut [], &mut []),
+        let (chart, chi, bal): (&mut [i32], &mut [i32], &mut [i32]) = match self.chart.as_mut() {
+            Some(c) => (&mut c.w[..], &mut c.chi[..], &mut c.bal[..]),
+            None => (&mut [], &mut [], &mut []),
         };
-        self.theta.iter_mut().chain(coarse.iter_mut()).chain(glue.iter_mut()).chain(word.iter_mut()).chain(heard.iter_mut()).chain(chart.iter_mut()).chain(chi.iter_mut())
+        self.theta.iter_mut().chain(coarse.iter_mut()).chain(glue.iter_mut()).chain(word.iter_mut()).chain(heard.iter_mut()).chain(chart.iter_mut()).chain(chi.iter_mut()).chain(bal.iter_mut())
     }
 
     /// [definition; theory, November 13, the design record §4.4 and §4.9] **The news of every place** of a region, on the code's grain: at

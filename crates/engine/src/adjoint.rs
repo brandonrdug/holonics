@@ -856,7 +856,22 @@ impl Constitution {
                     c.returned(&dz, q, &mut g[at..at + c.material_len()]);
                     // and the charges it read, whose covector the last tick's circles carry back ([`ChartRows::charges_returned`])
                     if let Some(cd) = chart_dq.as_mut() {
-                        cd[t * 2 * c.circles..(t + 1) * 2 * c.circles].copy_from_slice(&c.charges_returned(&dz));
+                        let back = c.charges_returned(&dz);
+                        let b2 = 2 * c.circles;
+                        for (slot, &v) in cd[t * b2..(t + 1) * b2].iter_mut().zip(&back[..b2]) {
+                            *slot += v;
+                        }
+                        // [the lead, December 1] the balance's difference returns to the charge now and, negated, to the charge one period back
+                        if c.balanced() {
+                            for i in 0..b2 {
+                                let (kk, d) = (i % c.circles, back[b2 + i]);
+                                cd[t * b2 + i] += d;
+                                let p = c.periods[kk] as usize;
+                                if t >= p {
+                                    cd[(t - p) * b2 + i] -= d;
+                                }
+                            }
+                        }
                     }
                 }
                 let mut dy = vec![0i64; dw];

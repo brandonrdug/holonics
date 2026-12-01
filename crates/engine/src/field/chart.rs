@@ -33,6 +33,12 @@ pub struct ChartRows {
     pub chi: Vec<i32>,
     /// The chart's columns `w`, `[B][2][J]` on `2^(−16)`: material.
     pub w: Vec<i32>,
+    /// [definition; the lead, December 1, Brandon's message of 05:43 UTC (stereophonic balance)] **The balance**: each chart circle's
+    /// period (`[B]`, empty where the chart reads no balance), at which the chart reads the circle's charge beside its own charge one
+    /// period back; their difference `ΔQm_k(t) = Qm_k(t) − Qm_k(t − P_k)` stands at zero in a steady regime and moves where the regime turns.
+    pub periods: Vec<u32>,
+    /// The balance's columns, `[B][2][J]` on `2^(−16)`: material, laid after the symbols' side (empty where there is no balance).
+    pub bal: Vec<i32>,
 }
 
 /// [measurement; the lead, December 1] One row's pool read ([`crate::field::Constitution::chart_pool_read`]).
@@ -56,37 +62,99 @@ impl ChartRows {
         circles * 2 * width
     }
 
-    /// The chart's material: its columns, then its symbols' chart.
+    /// The chart's material: its columns, then its symbols' chart, then the balance's columns.
     pub fn material_len(&self) -> usize {
-        self.w.len() + self.chi.len()
+        self.w.len() + self.chi.len() + self.bal.len()
     }
 
     /// Founded with its columns at zero: every face is the field's before it, bit for bit.
     pub fn founded(circles: usize, width: usize, chi: Vec<i32>) -> Self {
-        Self { circles, width, chi, w: vec![0; Self::len(circles, width)] }
+        Self { circles, width, chi, w: vec![0; Self::len(circles, width)], periods: Vec::new(), bal: Vec::new() }
+    }
+
+    /// Whether the chart reads the balance.
+    pub fn balanced(&self) -> bool {
+        !self.periods.is_empty()
+    }
+
+    /// [definition; the lead, December 1, the expression record §2] **The chart regrown at a grip**: the facets `keep` marks stay with
+    /// their columns and their symbols' side as they stood, the rest go dormant (their body released), and the facets `extra_chi`
+    /// (`[A][J₂]` on `2^(−16)`) are founded after them with their columns at zero. Also the map over the chart's material from each
+    /// entry to the old entry it keeps (`None` for a founded facet's).
+    pub fn regrown(&self, keep: &[bool], extra_chi: &[i32]) -> crate::field::Result<(Self, Vec<Option<usize>>)> {
+        let (b, j) = (self.circles, self.width);
+        let a = self.chi.len() / j.max(1);
+        if keep.len() != j || extra_chi.len() % a.max(1) != 0 {
+            return refuse("a chart regrown with a keep list not its width or founded facets not its alphabet's");
+        }
+        let kept: Vec<usize> = (0..j).filter(|&f| keep[f]).collect();
+        let j2 = extra_chi.len() / a.max(1);
+        let width = kept.len() + j2;
+        if width == 0 {
+            return refuse("a chart regrown to no facet");
+        }
+        let bal_len = if self.balanced() { Self::len(b, width) } else { 0 };
+        let mut out = Self { circles: b, width, chi: vec![0; a * width], w: vec![0; Self::len(b, width)], periods: self.periods.clone(), bal: vec![0; bal_len] };
+        let mut map = vec![None; out.material_len()];
+        for (nf, &of) in kept.iter().enumerate() {
+            for kp in 0..2 * b {
+                out.w[kp * width + nf] = self.w[kp * j + of];
+                map[kp * width + nf] = Some(kp * j + of);
+            }
+            for x in 0..a {
+                out.chi[x * width + nf] = self.chi[x * j + of];
+                map[out.w.len() + x * width + nf] = Some(self.w.len() + x * j + of);
+            }
+            if self.balanced() {
+                let (nat, oat) = (out.w.len() + out.chi.len(), self.w.len() + self.chi.len());
+                for kp in 0..2 * b {
+                    out.bal[kp * width + nf] = self.bal[kp * j + of];
+                    map[nat + kp * width + nf] = Some(oat + kp * j + of);
+                }
+            }
+        }
+        for f in 0..j2 {
+            for x in 0..a {
+                out.chi[x * width + kept.len() + f] = extra_chi[x * j2 + f];
+            }
+        }
+        Ok((out, map))
+    }
+
+    /// [definition; the lead, December 1] **The chart with its balance founded**: each circle's period read beside it, the balance's
+    /// columns at zero (every face kept bit for bit). Refused where the chart reads one or a period is not a circle's.
+    pub fn with_balance(&self, periods: Vec<u32>) -> crate::field::Result<Self> {
+        if self.balanced() || periods.len() != self.circles || periods.contains(&0) {
+            return refuse("a balance on a chart that reads one, or periods that are not one a circle");
+        }
+        let mut out = self.clone();
+        out.bal = vec![0; Self::len(self.circles, self.width)];
+        out.periods = periods;
+        Ok(out)
     }
 
     /// The text: `chart CIRCLES WIDTH`, the chart's line, then the columns' line.
     pub fn to_text(&self) -> String {
         let join = |v: &[i32]| v.iter().map(i32::to_string).collect::<Vec<_>>().join(" ");
-        format!("chart {} {}\n{}\n{}\n", self.circles, self.width, join(&self.chi), join(&self.w))
+        let mut out = format!("chart {} {}\n{}\n{}\n", self.circles, self.width, join(&self.chi), join(&self.w));
+        if self.balanced() {
+            out.push_str(&format!("balance {}\n{}\n", self.periods.iter().map(u32::to_string).collect::<Vec<_>>().join(" "), join(&self.bal)));
+        }
+        out
     }
 
     /// The chart's read at one place: `s_j` from the bank's charges there (`[B]` real parts, then `[B]` imaginary, on `2^(−16)`).
     pub fn read(&self, charges: &[i64]) -> Result<Vec<i64>> {
         let b = self.circles;
-        if charges.len() != 2 * b {
+        if charges.len() != if self.balanced() { 4 * b } else { 2 * b } {
             return refuse("a chart read at a place whose bank charges are not the bank's");
         }
+        let term = |cols: &[i32], k: usize, j: usize, at: usize| -> i64 {
+            let (wr, wi) = (i128::from(cols[(k * 2) * self.width + j]), i128::from(cols[(k * 2 + 1) * self.width + j]));
+            crate::field::release(wr * i128::from(charges[at + k]) + wi * i128::from(charges[at + b + k]), crate::field::FACE_BITS) as i64
+        };
         Ok((0..self.width)
-            .map(|j| {
-                (0..b)
-                    .map(|k| {
-                        let (wr, wi) = (i128::from(self.w[(k * 2) * self.width + j]), i128::from(self.w[(k * 2 + 1) * self.width + j]));
-                        crate::field::release(wr * i128::from(charges[k]) + wi * i128::from(charges[b + k]), crate::field::FACE_BITS) as i64
-                    })
-                    .sum()
-            })
+            .map(|j| (0..b).map(|k| term(&self.w, k, j, 0) + if self.balanced() { term(&self.bal, k, j, 2 * b) } else { 0 }).sum())
             .collect())
     }
 
@@ -97,8 +165,13 @@ impl ChartRows {
     pub fn charges_returned(&self, dz: &[i64]) -> Vec<i64> {
         let (b, j) = (self.circles, self.width);
         let g: Vec<i128> = (0..j).map(|f| crate::field::release(dz.iter().enumerate().map(|(a, &d)| i128::from(d) * i128::from(self.chi[a * j + f])).sum(), crate::field::FACE_BITS)).collect();
-        let part = |k: usize, p: usize| -> i64 { (0..j).map(|f| crate::field::release(g[f] * i128::from(self.w[(k * 2 + p) * j + f]), crate::field::FACE_BITS)).sum::<i128>() as i64 };
-        (0..b).map(|k| part(k, 0)).chain((0..b).map(|k| part(k, 1))).collect()
+        let part = |cols: &[i32], k: usize, p: usize| -> i64 { (0..j).map(|f| crate::field::release(g[f] * i128::from(cols[(k * 2 + p) * j + f]), crate::field::FACE_BITS)).sum::<i128>() as i64 };
+        let mut out: Vec<i64> = (0..b).map(|k| part(&self.w, k, 0)).chain((0..b).map(|k| part(&self.w, k, 1))).collect();
+        // [the lead, December 1] and, with the balance, the differences' covector after them (`[B]` real, `[B]` imaginary)
+        if self.balanced() {
+            out.extend((0..b).map(|k| part(&self.bal, k, 0)).chain((0..b).map(|k| part(&self.bal, k, 1))));
+        }
+        out
     }
 
     /// [definition; the lead, December 1, Brandon's message of 00:58 UTC and the expression record §3] **The facet's inward side**: the
@@ -142,6 +215,17 @@ impl ChartRows {
     /// the place, laid after the columns in `dw`.
     pub fn returned(&self, dz: &[i64], charges: &[i64], dw: &mut [i128]) {
         let b = self.circles;
+        // [the lead, December 1] the balance's columns read the charges' differences (`charges[2B..4B]`)
+        if self.balanced() {
+            let at = self.w.len() + self.chi.len();
+            for j in 0..self.width {
+                let g: i128 = crate::field::release(dz.iter().enumerate().map(|(a, &d)| i128::from(d) * i128::from(self.chi[a * self.width + j])).sum(), crate::field::FACE_BITS);
+                for k in 0..b {
+                    dw[at + (k * 2) * self.width + j] += crate::field::release(g * i128::from(charges[2 * b + k]), crate::field::FACE_BITS);
+                    dw[at + (k * 2 + 1) * self.width + j] += crate::field::release(g * i128::from(charges[3 * b + k]), crate::field::FACE_BITS);
+                }
+            }
+        }
         if let Ok(s) = self.read(charges) {
             let at = self.w.len();
             for (a, &d) in dz.iter().enumerate() {

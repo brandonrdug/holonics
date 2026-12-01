@@ -518,7 +518,18 @@ impl Constitution {
             if circles == 0 || circles > field.declaration.carry || width == 0 || chi.len() != field.declaration.alphabet * width || cols.len() != crate::field::chart::ChartRows::len(circles, width) {
                 return refuse("a chart past the field's circles, of no width, or whose chart or columns are not the alphabet's and the bank's");
             }
-            field.chart = Some(crate::field::chart::ChartRows { circles, width, chi, w: cols });
+            let mut chart = crate::field::chart::ChartRows { circles, width, chi, w: cols, periods: Vec::new(), bal: Vec::new() };
+            // [the lead, December 1] the chart's balance, where it reads one
+            if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("balance ")) {
+                lines.next();
+                let periods: Vec<u32> = head.split(' ').skip(1).map(|x| x.parse::<u32>().map_err(|_| TowerError::Refused("a balance whose periods are not counts"))).collect::<Result<_>>()?;
+                let bal = read_numbers::<i32>(lines.next())?;
+                if periods.len() != circles || periods.contains(&0) || bal.len() != crate::field::chart::ChartRows::len(circles, width) {
+                    return refuse("a balance that is not one period a circle and the columns' extent");
+                }
+                (chart.periods, chart.bal) = (periods, bal);
+            }
+            field.chart = Some(chart);
         }
         Ok(field)
     }

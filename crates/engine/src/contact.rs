@@ -2277,7 +2277,18 @@ impl Constitution {
                 }
                 out.chart = (0..n).map(|t| {
                     let at = (n + t) * c2;
-                    (first..circles).map(|kk| cell.qm[at + kk]).chain((first..circles).map(|kk| cell.qm[at + circles + kk])).collect()
+                    let mut q: Vec<i64> = (first..circles).map(|kk| cell.qm[at + kk]).chain((first..circles).map(|kk| cell.qm[at + circles + kk])).collect();
+                    // [the lead, December 1] the balance: each charge beside its own one period back (zero before the region), their difference
+                    if c.balanced() {
+                        let back = |kk: usize, part: usize| -> i64 {
+                            let p = c.periods[kk - first] as usize;
+                            if t >= p { cell.qm[(n + t - p) * c2 + part * circles + kk] } else { 0 }
+                        };
+                        let now: Vec<i64> = q.clone();
+                        q.extend((first..circles).map(|kk| now[kk - first] - back(kk, 0)));
+                        q.extend((first..circles).map(|kk| now[c.circles + kk - first] - back(kk, 1)));
+                    }
+                    q
                 }).collect();
             }
             if keep {

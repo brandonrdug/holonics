@@ -146,8 +146,13 @@ impl<'c> Resident<'c> {
             // [the lead, December 1] The chart read the last tick's charges at the open places: its covector of them joins the pair's part there.
             if let (Some(fc), true) = (*self.facet.borrow(), field.chart.is_some()) {
                 if at == fc.last && fc.g != 0 {
-                    let (mut b, mut j, mut wp, mut gp, mut dhp2) = (fc.b, fc.j, fc.w, fc.g, dh.device_ptr());
-                    self.launch("field_chart_dq", Self::cells((sites * fc.b as usize) as u64), THREADS, &mut [arg(words), arg(&mut b), arg(&mut j), arg(&mut wp), arg(&mut gp), arg(&mut dhp2)])?;
+                    let (mut b, mut j, mut wp, mut gp, mut dhp2, mut pp, mut cbp) = (fc.b, fc.j, fc.w, fc.g, dh.device_ptr(), fc.periods, fc.cb);
+                    self.launch("field_chart_dq", Self::cells((sites * fc.b as usize) as u64), THREADS, &mut [arg(words), arg(&mut b), arg(&mut j), arg(&mut wp), arg(&mut gp), arg(&mut dhp2), arg(&mut pp), arg(&mut cbp)])?;
+                    // [the lead, December 1] the balance's difference, negated, one period back
+                    if fc.periods != 0 {
+                        let (mut b2, mut j2, mut gp2, mut dhp3, mut pp2, mut cbp2) = (fc.b, fc.j, fc.g, dh.device_ptr(), fc.periods, fc.cb);
+                        self.launch("field_chart_dq_back", Self::cells((sites * fc.b as usize) as u64), THREADS, &mut [arg(words), arg(&mut b2), arg(&mut j2), arg(&mut gp2), arg(&mut dhp3), arg(&mut pp2), arg(&mut cbp2)])?;
+                    }
                 }
             }
             self.launch("field_pair_scan_back", Self::cells((words.r as usize * circles) as u64), THREADS, &mut [arg(words), arg(&mut dhp), arg(&mut dbp)])?;
@@ -440,6 +445,16 @@ impl<'c> Resident<'c> {
             let (mut j2, mut sp2, mut dzp3, mut dcp) = (jj, sp, dz.device_ptr(), dcb.device_ptr());
             self.launch("field_chart_chi_back", Self::warps(chis as u64), THREADS, &mut [arg(words), arg(&mut j2), arg(&mut sp2), arg(&mut dzp3), arg(&mut dcp)])?;
             cov.extend(self.timed(Kind::Copy, || self.card.fetch_range(&dcb, 0, chis)).map_err(device)?);
+            // [the lead, December 1] the balance's columns after the symbols' side, where the chart reads one
+            if let Some(fc) = *self.facet.borrow() {
+                if fc.periods != 0 {
+                    let bal = (bb * 2 * jj) as usize;
+                    let dbb = self.timed(Kind::Alloc, || self.take::<i128>(bal.max(1))).map_err(device)?;
+                    let (mut qp, mut c1, mut b1, mut j1, mut pp, mut gp, mut dbp) = (pqm, cc, bb, jj, fc.periods, gs.device_ptr(), dbb.device_ptr());
+                    self.launch("field_chart_bal_back", Self::warps(bal as u64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut c1), arg(&mut b1), arg(&mut j1), arg(&mut pp), arg(&mut gp), arg(&mut dbp)])?;
+                    cov.extend(self.timed(Kind::Copy, || self.card.fetch_range(&dbb, 0, bal)).map_err(device)?);
+                }
+            }
             let mut held = self.chart_cov.borrow_mut();
             match held.as_mut() {
                 Some(sum) => {

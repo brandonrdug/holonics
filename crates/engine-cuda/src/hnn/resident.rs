@@ -645,6 +645,9 @@ const UNIT_TABLES: usize = 4;
 pub(crate) struct FacetCard {
     pub(crate) chi: u64,
     pub(crate) w: u64,
+    /// [the lead, December 1] The balance's periods (`[B]`) and columns, zero where the chart reads none.
+    pub(crate) periods: u64,
+    pub(crate) cb: u64,
     pub(crate) b: u32,
     pub(crate) j: u32,
     pub(crate) last: usize,
@@ -2329,8 +2332,10 @@ impl<'c> Resident<'c> {
                 let cw = self.card.upload(&c.w).map_err(device)?;
                 let dwd = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(c.w.len().max(1))).map_err(device)?;
                 let dchid = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(c.chi.len().max(1))).map_err(device)?;
-                *self.facet.borrow_mut() = Some(FacetCard { chi: chi.device_ptr(), w: cw.device_ptr(), b: c.circles as u32, j: c.width as u32, last: if kept { d.ticks - 1 } else { 0 }, g: 0, dw: dwd.device_ptr(), dchi: dchid.device_ptr() });
-                Some((chi, cw, dwd, dchid))
+                let balance = if c.balanced() { Some((self.card.upload(&c.periods).map_err(device)?, self.card.upload(&c.bal).map_err(device)?)) } else { None };
+                let (periods, cb) = balance.as_ref().map_or((0, 0), |(p, b)| (p.device_ptr(), b.device_ptr()));
+                *self.facet.borrow_mut() = Some(FacetCard { chi: chi.device_ptr(), w: cw.device_ptr(), periods, cb, b: c.circles as u32, j: c.width as u32, last: if kept { d.ticks - 1 } else { 0 }, g: 0, dw: dwd.device_ptr(), dchi: dchid.device_ptr() });
+                Some((chi, cw, dwd, dchid, balance))
             }
             _ => {
                 *self.facet.borrow_mut() = None;
@@ -2609,12 +2614,13 @@ impl<'c> Resident<'c> {
         // `field_chart_logits`), from the last tick's charges of the bank's circles; its operands stay for the reverse.
         let chart_card = match (field.chart.as_ref(), strand_batch) {
             (Some(c), true) => {
-                let (chi, cw) = facet_bufs.as_ref().map(|(x, w, _, _)| (x.device_ptr(), w.device_ptr())).ok_or(TowerError::Refused("the chart's operands were not uploaded before the ticks"))?;
+                let (chi, cw) = facet_bufs.as_ref().map(|(x, w, _, _, _)| (x.device_ptr(), w.device_ptr())).ok_or(TowerError::Refused("the chart's operands were not uploaded before the ticks"))?;
+                let (mut pp, mut cbp) = facet_bufs.as_ref().and_then(|f| f.4.as_ref()).map_or((0u64, 0u64), |(p, b)| (p.device_ptr(), b.device_ptr()));
                 let sb = self.timed(Kind::Alloc, || self.take::<i64>((sites * c.width).max(1))).map_err(device)?;
                 let pqm = ticks[if kept { d.ticks - 1 } else { 0 }].pqm.device_ptr();
                 let (cc, bb, jj) = (d.carry as u32, c.circles as u32, c.width as u32);
                 let (mut qp, mut c1, mut b1, mut j1, mut wp, mut sp) = (pqm, cc, bb, jj, cw, sb.device_ptr());
-                self.launch("field_chart_s", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut c1), arg(&mut b1), arg(&mut j1), arg(&mut wp), arg(&mut sp)])?;
+                self.launch("field_chart_s", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut c1), arg(&mut b1), arg(&mut j1), arg(&mut wp), arg(&mut sp), arg(&mut pp), arg(&mut cbp)])?;
                 let (mut j2, mut xp, mut sp2, mut zp2) = (jj, chi, sb.device_ptr(), z.device_ptr());
                 self.launch("field_chart_logits", Self::cells(t64 * a as u64), THREADS, &mut [arg(words), arg(&mut j2), arg(&mut xp), arg(&mut sp2), arg(&mut zp2)])?;
                 Some((chi, cw, sb, pqm, cc, bb, jj))
@@ -2738,7 +2744,7 @@ impl<'c> Resident<'c> {
             };
             self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard, woven.as_ref().map(|(r, gp, st)| (r.device_ptr(), gp.device_ptr(), st.as_slice())), chart_card.as_ref().map(|(chi, _, sb, pqm, cc, bb, jj)| (*chi, *pqm, *cc, *bb, *jj, sb.device_ptr())))?;
             // [the lead, December 1] The facets' drive returned over every tick joins the chart's covector, its columns then its symbols' side.
-            if let Some((_, _, dwd, dchid)) = facet_bufs.as_ref() {
+            if let Some((_, _, dwd, dchid, _)) = facet_bufs.as_ref() {
                 let c = field.chart.as_ref().ok_or(TowerError::Refused("a facet's drive returned on a field with no chart"))?;
                 let mut drive = self.timed(Kind::Copy, || self.card.fetch_range(dwd, 0, c.w.len())).map_err(device)?;
                 drive.extend(self.timed(Kind::Copy, || self.card.fetch_range(dchid, 0, c.chi.len())).map_err(device)?);
