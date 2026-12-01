@@ -528,3 +528,16 @@ whole.
 GUESS_L1, fixed 2026-12-01 20:54 UTC, before its run (e5uq): the line (FWE4's STATE.1800, the fovea's word map, its budget and its gate's
 weight on the evidence) carried 3,600 sections as it stands while the dwell's law is derived, read at each save and written at +1,800 and
 +3,600. At +3,600: the code panel at 0.35 bits a row or under; the long copies at 30 or under; code written whole 216 of 256 or more.
+
+GUESS_F18, fixed 2026-12-01 21:02 UTC, before its run (e5uq). Friction: the formal thread's note of 21:02 UTC reports that on a drawn
+additive table with a third of it shown, a leak on the store produced grokking (the unshown error fell 633 times while the shown loss
+held) and that with no leak the unshown error never moved, the commuting square's defect on the outputs tracking it. The line carries no
+leak. FWL: the line's head (FWE5's STATE.3600) with the store's leak at 14 bits (`set-leak`: every entry relaxes by 2^-14 of itself a
+section, so a part its flux does not keep up loses about a tenth of itself in 1,800 sections; a trial's bracket, the law owed), 1,800
+sections; control FWE6: the same state carried as it stands. Read at each save; the panels written and the commuting squares read at
++1,800 on both.
+- F18a: FWL's squares close more often than FWE6's (copy then reverse against reverse then copy, and the joined sum against the halves'
+  sums added), by four squares or more of the 48 a kind.
+- F18b: FWL's lowercase moves (held out of every move) are written whole more often than FWE6's (any of the 96 rows).
+- F18c: the code panel within ±0.05 and the cross within ±0.10 bits a row of FWE6's at the mean of the saves.
+The rule: the line takes the leak where F18a or F18b holds with F18c.
