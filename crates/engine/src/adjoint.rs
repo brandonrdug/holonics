@@ -826,10 +826,10 @@ impl Constitution {
                 // [the lead, November 30, #1314] The chart's columns take the logits' covector through the symbols' chart and the bank's
                 // charges at the place ([`crate::field::chart::ChartRows::returned`]).
                 if let (Some(c), Some(at), Some(q)) = (self.chart.as_ref(), self.chart_at(), pass.chart_at(t)) {
-                    if g.len() < at + c.w.len() {
+                    if g.len() < at + c.material_len() {
                         return refuse("the chart's return into a covector that does not span the field's material");
                     }
-                    c.returned(&dz, q, &mut g[at..at + c.w.len()]);
+                    c.returned(&dz, q, &mut g[at..at + c.material_len()]);
                 }
                 let mut dy = vec![0i64; dw];
                 for (i, slot) in dy.iter_mut().enumerate() {

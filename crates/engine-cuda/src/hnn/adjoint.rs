@@ -353,7 +353,7 @@ impl<'c> Resident<'c> {
     }
 
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn reverse(&self, field: &Constitution, words: &mut Words, ticks: &[Tick<'c>], (clocks, base_clock): (&[Option<CardClock<'c>>], [u64; 7]), g: &CardBuffer<'c, i128>, fread: &CardBuffer<'c, i32>, fscale: &CardBuffer<'c, i128>, lift: &CardBuffer<'c, i64>, masses: &CardBuffer<'c, u64>, totals: &CardBuffer<'c, i128>, classes: &[u32], unresolved: &[u8], site_pos: &[u32], mix_off: &[u32], mix_class: &[u32], mix_share: &[u32], site_weight: &[(u64, u64)], ported: &(Vec<u32>, Vec<i64>), sites: usize, pairs: usize, mut tower: Option<(&mut TowerRun<'c>, &TowerBatch<'c>)>, early_clocks: Option<(Pooled<'c, i128>, Pooled<'c, i128>)>, loud: Option<(&CardBuffer<'c, i128>, &CardBuffer<'c, i64>, &CardBuffer<'c, i64>)>, heard: Option<(u64, u64, u64, u64, u64)>, woven: Option<(u64, u64, &[(usize, usize)])>, chart: Option<(u64, u64, u32, u32, u32)>) -> Result<()> {
+    pub(crate) fn reverse(&self, field: &Constitution, words: &mut Words, ticks: &[Tick<'c>], (clocks, base_clock): (&[Option<CardClock<'c>>], [u64; 7]), g: &CardBuffer<'c, i128>, fread: &CardBuffer<'c, i32>, fscale: &CardBuffer<'c, i128>, lift: &CardBuffer<'c, i64>, masses: &CardBuffer<'c, u64>, totals: &CardBuffer<'c, i128>, classes: &[u32], unresolved: &[u8], site_pos: &[u32], mix_off: &[u32], mix_class: &[u32], mix_share: &[u32], site_weight: &[(u64, u64)], ported: &(Vec<u32>, Vec<i64>), sites: usize, pairs: usize, mut tower: Option<(&mut TowerRun<'c>, &TowerBatch<'c>)>, early_clocks: Option<(Pooled<'c, i128>, Pooled<'c, i128>)>, loud: Option<(&CardBuffer<'c, i128>, &CardBuffer<'c, i64>, &CardBuffer<'c, i64>)>, heard: Option<(u64, u64, u64, u64, u64)>, woven: Option<(u64, u64, &[(usize, usize)])>, chart: Option<(u64, u64, u32, u32, u32, u64)>) -> Result<()> {
         let d = field.declaration;
         let (dw, m, a) = (d.width, d.complex(), d.alphabet);
         let m2 = 2 * m;
@@ -408,12 +408,18 @@ impl<'c> Resident<'c> {
         }
         // [the lead, November 30, #1314] The chart's columns' covector from the logits' final covector (`field_chart_back`), fetched for the
         // material past the card's.
-        if let Some((chi, pqm, cc, bb, jj)) = chart {
+        if let Some((chi, pqm, cc, bb, jj, sp)) = chart {
             let entries = (bb * 2 * jj) as usize;
             let dwb = self.timed(Kind::Alloc, || self.take::<i128>(entries.max(1))).map_err(device)?;
             let (mut qp, mut c1, mut b1, mut j1, mut xp, mut dzp2, mut dwp) = (pqm, cc, bb, jj, chi, dz.device_ptr(), dwb.device_ptr());
             self.launch("field_chart_back", Self::cells(entries as u64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut c1), arg(&mut b1), arg(&mut j1), arg(&mut xp), arg(&mut dzp2), arg(&mut dwp)])?;
-            let cov = self.timed(Kind::Copy, || self.card.fetch_range(&dwb, 0, entries)).map_err(device)?;
+            let mut cov = self.timed(Kind::Copy, || self.card.fetch_range(&dwb, 0, entries)).map_err(device)?;
+            // [the lead, December 1] the symbols' side's covector after the columns', the chart's material order
+            let chis = a * jj as usize;
+            let dcb = self.timed(Kind::Alloc, || self.take::<i128>(chis.max(1))).map_err(device)?;
+            let (mut j2, mut sp2, mut dzp3, mut dcp) = (jj, sp, dz.device_ptr(), dcb.device_ptr());
+            self.launch("field_chart_chi_back", Self::cells(chis as u64), THREADS, &mut [arg(words), arg(&mut j2), arg(&mut sp2), arg(&mut dzp3), arg(&mut dcp)])?;
+            cov.extend(self.timed(Kind::Copy, || self.card.fetch_range(&dcb, 0, chis)).map_err(device)?);
             let mut held = self.chart_cov.borrow_mut();
             match held.as_mut() {
                 Some(sum) => {

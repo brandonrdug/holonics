@@ -8768,6 +8768,24 @@ extern "C" __global__ void field_chart_back(FieldWords w, const int32_t *pqm, ui
     }
 }
 
+// [definition; the lead, December 1, Brandon's message of 00:58 UTC] **The chart's symbols' side's covector** (the host's
+// `ChartRows::returned`): `δχ_j(a) = Σ_t rel(δz(a) s_j, 16)` over the open places, `s` the chart's read there (`field_chart_s`'s), the
+// sites summed in order. One thread an entry.
+extern "C" __global__ void field_chart_chi_back(FieldWords w, uint32_t J, const int64_t *s, const int64_t *dz, wide *dchi) {
+    const uint64_t entries = (uint64_t)w.A * J;
+    for (uint64_t e = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; e < entries; e += (uint64_t)gridDim.x * blockDim.x) {
+        const uint32_t a = e / J, j = e % J;
+        wide sum = 0;
+        for (uint64_t t = 0; t < w.T; t++) {
+            if (!w.unresolved[t] || skipped_row(w, t)) {
+                continue;
+            }
+            sum += rel((wide)dz[t * w.A + a] * (wide)s[t * J + j], FACE_BITS);
+        }
+        dchi[e] = sum;
+    }
+}
+
 // [definition; the lead, November 30, Brandon's lens of 18:33 UTC] **A woven string's logarithm at one symbol** (the host's
 // `crate::field::heard::woven_joint`): `ℓ_k[u] = log2_grain(max(s_k[u], 2^(−16))) − 24·2^16`, the string's share on `2^(−24)` floored at
 // the faces' grain, on `2^(−16)` bits.

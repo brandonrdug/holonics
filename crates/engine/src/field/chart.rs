@@ -28,7 +28,8 @@ pub struct ChartRows {
     pub circles: usize,
     /// The chart's width `J`.
     pub width: usize,
-    /// The symbols' chart `χ`, `[A][J]` on `2^(−16)`: a form, never deposited.
+    /// The symbols' chart `χ`, `[A][J]` on `2^(−16)`: material, laid after the columns (the lead, December 1, Brandon's message of
+    /// 00:58 UTC: a facet she grows keeps folding on both its sides; until then a form handed at founding).
     pub chi: Vec<i32>,
     /// The chart's columns `w`, `[B][2][J]` on `2^(−16)`: material.
     pub w: Vec<i32>,
@@ -38,6 +39,11 @@ impl ChartRows {
     /// The columns' length.
     pub fn len(circles: usize, width: usize) -> usize {
         circles * 2 * width
+    }
+
+    /// The chart's material: its columns, then its symbols' chart.
+    pub fn material_len(&self) -> usize {
+        self.w.len() + self.chi.len()
     }
 
     /// Founded with its columns at zero: every face is the field's before it, bit for bit.
@@ -74,10 +80,19 @@ impl ChartRows {
         (0..alphabet).map(|a| crate::field::release((0..self.width).map(|j| i128::from(self.chi[a * self.width + j]) * i128::from(s[j])).sum(), crate::field::FACE_BITS) as i64).collect()
     }
 
-    /// The columns' covector at one place from the logits' covector `δz` there: `g_j = Σ_a δz(a) χ_j(a)` (released at the faces' grain),
-    /// then `δw_kjp += rel(g_j Qm_k part, 16)`.
+    /// The chart's covector at one place from the logits' covector `δz` there: `g_j = Σ_a δz(a) χ_j(a)` (released at the faces' grain),
+    /// then `δw_kjp += rel(g_j Qm_k part, 16)`; and the symbols' side, `δχ_j(a) += rel(δz(a) s_j, 16)` with `s_j` the chart's read at
+    /// the place, laid after the columns in `dw`.
     pub fn returned(&self, dz: &[i64], charges: &[i64], dw: &mut [i128]) {
         let b = self.circles;
+        if let Ok(s) = self.read(charges) {
+            let at = self.w.len();
+            for (a, &d) in dz.iter().enumerate() {
+                for (j, &sj) in s.iter().enumerate() {
+                    dw[at + a * self.width + j] += crate::field::release(i128::from(d) * i128::from(sj), crate::field::FACE_BITS);
+                }
+            }
+        }
         for j in 0..self.width {
             let g: i128 = crate::field::release(dz.iter().enumerate().map(|(a, &d)| i128::from(d) * i128::from(self.chi[a * self.width + j])).sum(), crate::field::FACE_BITS);
             for k in 0..b {
@@ -110,10 +125,10 @@ impl crate::field::Constitution {
                 let targets: Vec<usize> = classes.iter().enumerate().map(|(t, &u)| if (from..to).contains(&t) { u } else { crate::field::UNCOMPARED }).collect();
                 let pass = self.strand_pass_with(classes, true, past, second)?;
                 self.strand_returned(classes, &targets, &pass, &mut g)?;
-                Ok(g[at..at + c.w.len()].to_vec())
+                Ok(g[at..at + c.material_len()].to_vec())
             })
             .collect::<Result<_>>()?;
-        let mut out = vec![0i128; c.w.len()];
+        let mut out = vec![0i128; c.material_len()];
         for p in parts {
             for (o, v) in out.iter_mut().zip(p) {
                 *o += v;
@@ -123,18 +138,21 @@ impl crate::field::Constitution {
     }
 
     /// [measurement; the lead, December 1] **Each row's chart tension before `held_from` and from it on**, one pass a row read twice by
-    /// the return: the parts a ruler sums by rows or by places.
+    /// the return: the parts a ruler sums by rows or by places. Each is the chart's columns' covector followed by the face's read bias's
+    /// (`A` entries).
     pub fn chart_tension_split(&self, rows: &[Vec<usize>], held_from: usize, past: bool, second: bool) -> Result<Vec<(Vec<i128>, Vec<i128>)>> {
         let (Some(c), Some(at)) = (self.chart.as_ref(), self.chart_at()) else { return refuse("a chart's tension on a field with no chart") };
         use rayon::prelude::*;
         rows.par_iter()
             .map(|classes| -> Result<(Vec<i128>, Vec<i128>)> {
                 let pass = self.strand_pass_with(classes, true, past, second)?;
+                let (rb, alphabet) = (self.layout.read_bias, self.declaration.alphabet);
                 let read = |early: bool| -> Result<Vec<i128>> {
                     let mut g = vec![0i128; self.material_len()];
                     let targets: Vec<usize> = classes.iter().enumerate().map(|(t, &u)| if (t < held_from) == early { u } else { crate::field::UNCOMPARED }).collect();
                     self.strand_returned(classes, &targets, &pass, &mut g)?;
-                    Ok(g[at..at + c.w.len()].to_vec())
+                    // the chart's columns' covector, then the face's read bias's (`Σ_t δz_t`, a present face a founding regresses out)
+                    Ok(g[at..at + c.w.len()].iter().chain(&g[rb..rb + alphabet]).copied().collect())
                 };
                 Ok((read(true)?, read(false)?))
             })
@@ -153,6 +171,51 @@ impl crate::field::Constitution {
             })
             .collect::<Result<_>>()?;
         Ok(codes.iter().sum())
+    }
+}
+
+impl crate::field::Constitution {
+    /// [measurement; the lead, December 1] **The power of each circle part the chart reads**, `Σ_t Qm_kp(t)²` over every open place of
+    /// the rows, their sums `Σ_t Qm_kp(t)`, and the count of those places: each part's own unit (its charge's mean square about its
+    /// mean) is the scale its tension is read in, and its mean is the offset a founding regresses out with the face's read bias.
+    pub fn chart_charge_power(&self, rows: &[Vec<usize>], past: bool, second: bool) -> Result<(Vec<u128>, Vec<i128>, u64)> {
+        use rayon::prelude::*;
+        let parts: Vec<(Vec<u128>, Vec<i128>, u64)> = rows
+            .par_iter()
+            .map(|classes| -> Result<(Vec<u128>, Vec<i128>, u64)> {
+                let pass = self.strand_pass_with(classes, false, past, second)?;
+                let (mut p, mut m): (Vec<u128>, Vec<i128>) = (Vec::new(), Vec::new());
+                let mut n = 0u64;
+                for q in pass.chart.iter().filter(|q| !q.is_empty()) {
+                    if p.is_empty() {
+                        p = vec![0; q.len()];
+                        m = vec![0; q.len()];
+                    }
+                    for ((pk, mk), &v) in p.iter_mut().zip(m.iter_mut()).zip(q) {
+                        *pk += (i128::from(v) * i128::from(v)) as u128;
+                        *mk += i128::from(v);
+                    }
+                    n += 1;
+                }
+                Ok((p, m, n))
+            })
+            .collect::<Result<_>>()?;
+        let (mut out, mut sums): (Vec<u128>, Vec<i128>) = (Vec::new(), Vec::new());
+        let mut count = 0u64;
+        for (p, m, n) in parts {
+            if out.is_empty() {
+                out = vec![0; p.len()];
+                sums = vec![0; m.len()];
+            }
+            for (o, v) in out.iter_mut().zip(p) {
+                *o += v;
+            }
+            for (o, v) in sums.iter_mut().zip(m) {
+                *o += v;
+            }
+            count += n;
+        }
+        Ok((out, sums, count))
     }
 }
 

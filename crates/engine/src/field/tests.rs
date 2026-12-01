@@ -2967,6 +2967,21 @@ fn a_chart_founded_at_zero_keeps_every_face_and_its_columns_return_their_codes_d
         eprintln!("CHART_PROBE k={k} measured={measured} predicted={predicted}");
     }
     assert!(read > 0 && 4 * agree >= 3 * read, "the columns' covector against the code's difference: {agree} of {read}");
+    // [the lead, December 1] the symbols' side is material too: its covector, laid after the columns', against the code's difference
+    let wl = planted.chart.as_ref().unwrap().w.len();
+    let sides = &g[at + wl..at + planted.chart.as_ref().unwrap().material_len()];
+    assert!(sides.iter().any(|&v| v != 0), "the symbols' side takes a covector: {sides:?}");
+    let (mut read, mut agree) = (0, 0);
+    for (k, &gk) in sides.iter().enumerate().filter(|(_, v)| **v != 0) {
+        let nudged = |delta: i32| { let mut f = planted.clone(); f.chart.as_mut().unwrap().chi[k] += delta; f };
+        let delta = 1 << 10;
+        let measured = code(&nudged(delta)) - code(&nudged(-delta));
+        let predicted = (gk * 2 * i128::from(delta)) >> (24 + FACE_BITS - 20);
+        read += 1;
+        agree += usize::from((measured as i128 - predicted).abs() <= predicted.abs() / 4 + 64 * classes.len() as i128);
+        eprintln!("CHART_CHI_PROBE a={k} measured={measured} predicted={predicted}");
+    }
+    assert!(read > 0 && 4 * agree >= 3 * read, "the symbols' side's covector against the code's difference: {agree} of {read}");
 }
 
 /// [definition; the lead, November 30] **A bank of circles at coprime periods**: its periods are primes spread by a circle's own band;
