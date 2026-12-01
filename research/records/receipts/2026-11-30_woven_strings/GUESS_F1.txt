@@ -365,3 +365,20 @@ STATE.1200, the word's fovea taken) FWB with the budget and FW3 without it, 1,80
 - F12b: at +1,800 the long copies' first lines run at least two items longer on average than FW3's, or four or more are written whole.
 - F12c: the code panel within ±0.03 and the cross panel within ±0.05 or under, at the mean of the saves.
 The rule: the line takes the budget where F12a or F12b holds with F12c.
+
+GUESS_F12 scored 2026-12-01 14:46 UTC, on p303c (e5um; p303 and p303b were refused at their founding: the heard block was mapped as if
+laid last, ahead of the chart and the fovea, and the learner's lattice spreads with it). Parity EQUAL on FB2_fovb_parity (3 sections);
+FWB's sections at a median of 951 ms (FW3's 930). Paired, FWB − FW3 at the same sections (bits a row, z):
+  +600     code +0.017 (+0.7)   cross −0.037 (−0.7)   long −21.16 (−9.5)
+  +1,200   code +0.024 (+1.1)   cross −0.069 (−1.2)   long −16.99 (−7.0)
+  +1,800   code +0.006 (+0.3)   cross −0.180 (−4.1)   long −22.82 (−8.8)
+  means    code +0.016          cross −0.095          long −20.32
+Writes at +1,800: the long copies' first lines run 9.09 items against FW3's 8.72, the first slip at item 3.22 against 4.09, none whole;
+the cross panel 409 of 672 against 420, the lowercase rows 0 of 32 under every move for both. The gate's bias stood at −3,941 on 2^-16
+(the budget still near half).
+(a) HELD. (b) MISSED. (c) HELD.
+The rule: the line takes the budget. Read: under one budget the fovea takes its part of the place and the long copies' reference costs
+twenty bits a row less at every save, twice what the word's map alone bought; her free writes still close near the ninth item and slip
+sooner, because a draw at a place where the budget leaves her face half the mass still takes her habit's line feed one time in two, and
+a slip then releases the fovea's evidence for the true lag. The budget was founded at half, where the record's partition hands the fovea
+its whole share by its evidence against the hypothesis of no source (the gate a grain under one); that founding term is the next arm's.
