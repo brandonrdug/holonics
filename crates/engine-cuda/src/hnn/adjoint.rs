@@ -411,14 +411,18 @@ impl<'c> Resident<'c> {
         if let Some((chi, pqm, cc, bb, jj, sp)) = chart {
             let entries = (bb * 2 * jj) as usize;
             let dwb = self.timed(Kind::Alloc, || self.take::<i128>(entries.max(1))).map_err(device)?;
-            let (mut qp, mut c1, mut b1, mut j1, mut xp, mut dzp2, mut dwp) = (pqm, cc, bb, jj, chi, dz.device_ptr(), dwb.device_ptr());
-            self.launch("field_chart_back", Self::cells(entries as u64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut c1), arg(&mut b1), arg(&mut j1), arg(&mut xp), arg(&mut dzp2), arg(&mut dwp)])?;
+            // the read covector a place, formed once (`field_chart_g`), then one warp an entry
+            let gs = self.timed(Kind::Alloc, || self.take::<i64>((sites * jj as usize).max(1))).map_err(device)?;
+            let (mut j0, mut xp, mut dzp0, mut gp0) = (jj, chi, dz.device_ptr(), gs.device_ptr());
+            self.launch("field_chart_g", Self::cells((sites * jj as usize) as u64), THREADS, &mut [arg(words), arg(&mut j0), arg(&mut xp), arg(&mut dzp0), arg(&mut gp0)])?;
+            let (mut qp, mut c1, mut b1, mut j1, mut gp, mut dwp) = (pqm, cc, bb, jj, gs.device_ptr(), dwb.device_ptr());
+            self.launch("field_chart_back", Self::warps(entries as u64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut c1), arg(&mut b1), arg(&mut j1), arg(&mut gp), arg(&mut dwp)])?;
             let mut cov = self.timed(Kind::Copy, || self.card.fetch_range(&dwb, 0, entries)).map_err(device)?;
             // [the lead, December 1] the symbols' side's covector after the columns', the chart's material order
             let chis = a * jj as usize;
             let dcb = self.timed(Kind::Alloc, || self.take::<i128>(chis.max(1))).map_err(device)?;
             let (mut j2, mut sp2, mut dzp3, mut dcp) = (jj, sp, dz.device_ptr(), dcb.device_ptr());
-            self.launch("field_chart_chi_back", Self::cells(chis as u64), THREADS, &mut [arg(words), arg(&mut j2), arg(&mut sp2), arg(&mut dzp3), arg(&mut dcp)])?;
+            self.launch("field_chart_chi_back", Self::warps(chis as u64), THREADS, &mut [arg(words), arg(&mut j2), arg(&mut sp2), arg(&mut dzp3), arg(&mut dcp)])?;
             cov.extend(self.timed(Kind::Copy, || self.card.fetch_range(&dcb, 0, chis)).map_err(device)?);
             let mut held = self.chart_cov.borrow_mut();
             match held.as_mut() {

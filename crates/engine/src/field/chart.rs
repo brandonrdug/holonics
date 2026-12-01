@@ -35,6 +35,21 @@ pub struct ChartRows {
     pub w: Vec<i32>,
 }
 
+/// [measurement; the lead, December 1] One row's pool read ([`crate::field::Constitution::chart_pool_read`]).
+#[derive(Clone, Debug, Default)]
+pub struct PoolRow {
+    /// The chart's columns' covector over the row's places (`[B][2][J]`).
+    pub tension: Vec<i128>,
+    /// The face's read bias's covector (`A`).
+    pub bias: Vec<i128>,
+    /// The circles' charges' sums over the open places (`2B`, real parts then imaginary, on `2^(−16)`).
+    pub sums: Vec<i128>,
+    /// Their squares' sums.
+    pub squares: Vec<u128>,
+    /// The open places read.
+    pub count: u64,
+}
+
 impl ChartRows {
     /// The columns' length.
     pub fn len(circles: usize, width: usize) -> usize {
@@ -159,6 +174,80 @@ impl crate::field::Constitution {
             .collect()
     }
 
+    /// [measurement; the lead, December 1] **A pool's read of each row in one pass**: the chart's columns' covector over every place
+    /// (the tension), the face's read bias's (`Σ_t δz_t`), and the circles' charges' sums and squares over the open places with their
+    /// count (in the charges' order: the bank's real parts, then its imaginary ones): what a founding regresses and whitens with.
+    pub fn chart_pool_read(&self, rows: &[Vec<usize>], past: bool, second: bool) -> Result<Vec<PoolRow>> {
+        let (Some(c), Some(at)) = (self.chart.as_ref(), self.chart_at()) else { return refuse("a chart's pool read on a field with no chart") };
+        use rayon::prelude::*;
+        let (rb, alphabet) = (self.layout.read_bias, self.declaration.alphabet);
+        rows.par_iter()
+            .map(|classes| -> Result<PoolRow> {
+                let pass = self.strand_pass_with(classes, true, past, second)?;
+                let mut g = vec![0i128; self.material_len()];
+                self.strand_returned(classes, classes, &pass, &mut g)?;
+                let mut row = PoolRow { tension: g[at..at + c.w.len()].to_vec(), bias: g[rb..rb + alphabet].to_vec(), sums: vec![0; 2 * c.circles], squares: vec![0; 2 * c.circles], count: 0 };
+                for q in pass.chart.iter().filter(|q| q.len() == 2 * c.circles) {
+                    for ((sk, qk), &v) in row.sums.iter_mut().zip(row.squares.iter_mut()).zip(q) {
+                        *sk += i128::from(v);
+                        *qk += (i128::from(v) * i128::from(v)) as u128;
+                    }
+                    row.count += 1;
+                }
+                Ok(row)
+            })
+            .collect()
+    }
+
+    /// [measurement; the lead, December 1, the expression record §2] **What each candidate facet removes**, read by a forward pass: for a
+    /// facet `(χ, v)` (its symbols' side `[A]` on `2^(−16)`, its circles' side `[2B]` in the charges' order) the place's drive is `y_t =
+    /// rel(Σ_p v_p Qm_p(t), 16)`, and over the open places `G = Σ_t rel(y_t Σ_a δz_t(a) χ(a), 40)` (the code's slope along the facet,
+    /// `δz` the face's covector on `2^(−24)`) and `H' = Σ_t rel(y_t² F_t, 24)` with `F_t = rel(Σ_a p_a χ_a², 32) − rel((Σ_a p_a χ_a)², 56)` on `2^(−24)` (its curvature less `ln 2`,
+    /// `p` the face on `2^(−24)`). The facet at its regression's size removes `G² / (2 ln 2 H')` bits (the Gauss–Newton step of the
+    /// founding law, `contact.tension-founds-face`), at the column scale `α = −G / (ln 2 H')`. Returns each facet's `(G, H')` and the
+    /// open places read.
+    pub fn chart_facet_removal(&self, rows: &[Vec<usize>], facets: &[(Vec<i32>, Vec<i64>)], past: bool, second: bool) -> Result<(Vec<(i128, i128)>, u64)> {
+        use rayon::prelude::*;
+        let fb = crate::field::FACE_BITS;
+        let parts: Vec<(Vec<(i128, i128)>, u64)> = rows
+            .par_iter()
+            .map(|classes| -> Result<(Vec<(i128, i128)>, u64)> {
+                let pass = self.strand_pass_with(classes, false, past, second)?;
+                let mut out = vec![(0i128, 0i128); facets.len()];
+                let mut n = 0u64;
+                for (t, (face, &u)) in pass.faces.iter().zip(classes).enumerate().skip(1) {
+                    let Some(q) = pass.chart_at(t) else { continue };
+                    let dz = face.covector(u);
+                    n += 1;
+                    for (o, (chi, v)) in out.iter_mut().zip(facets) {
+                        let y = crate::field::release(v.iter().zip(q).map(|(&vp, &c)| i128::from(vp) * i128::from(c)).sum(), fb);
+                        let (mut gchi, mut pchi, mut pchi2) = (0i128, 0i128, 0i128);
+                        for (a, &d) in dz.iter().enumerate() {
+                            let (x, p) = (i128::from(chi[a]), i128::from(d) + if a == u { 1 << crate::field::COVECTOR_BITS } else { 0 });
+                            gchi += i128::from(d) * x;
+                            pchi += p * x;
+                            pchi2 += p * x * x;
+                        }
+                        let f = crate::field::release(pchi2, 2 * fb) - crate::field::release(pchi * pchi, crate::field::COVECTOR_BITS + 2 * fb);
+                        o.0 += crate::field::release(y * gchi, crate::field::COVECTOR_BITS + fb);
+                        o.1 += crate::field::release(y * y * f, crate::field::COVECTOR_BITS);
+                    }
+                }
+                Ok((out, n))
+            })
+            .collect::<Result<_>>()?;
+        let mut out = vec![(0i128, 0i128); facets.len()];
+        let mut n = 0u64;
+        for (p, c) in parts {
+            for (o, v) in out.iter_mut().zip(p) {
+                o.0 += v.0;
+                o.1 += v.1;
+            }
+            n += c;
+        }
+        Ok((out, n))
+    }
+
     /// [measurement; the lead, November 30, #1314] **A row's code from `from` on**, read by two streams: `Σ_(t ≥ from) −log₂ p̂_t(u_t)`
     /// on the code's grain, summed over the rows.
     pub fn strand_code_from(&self, rows: &[Vec<usize>], from: usize, past: bool, second: bool) -> Result<i64> {
@@ -171,51 +260,6 @@ impl crate::field::Constitution {
             })
             .collect::<Result<_>>()?;
         Ok(codes.iter().sum())
-    }
-}
-
-impl crate::field::Constitution {
-    /// [measurement; the lead, December 1] **The power of each circle part the chart reads**, `Σ_t Qm_kp(t)²` over every open place of
-    /// the rows, their sums `Σ_t Qm_kp(t)`, and the count of those places: each part's own unit (its charge's mean square about its
-    /// mean) is the scale its tension is read in, and its mean is the offset a founding regresses out with the face's read bias.
-    pub fn chart_charge_power(&self, rows: &[Vec<usize>], past: bool, second: bool) -> Result<(Vec<u128>, Vec<i128>, u64)> {
-        use rayon::prelude::*;
-        let parts: Vec<(Vec<u128>, Vec<i128>, u64)> = rows
-            .par_iter()
-            .map(|classes| -> Result<(Vec<u128>, Vec<i128>, u64)> {
-                let pass = self.strand_pass_with(classes, false, past, second)?;
-                let (mut p, mut m): (Vec<u128>, Vec<i128>) = (Vec::new(), Vec::new());
-                let mut n = 0u64;
-                for q in pass.chart.iter().filter(|q| !q.is_empty()) {
-                    if p.is_empty() {
-                        p = vec![0; q.len()];
-                        m = vec![0; q.len()];
-                    }
-                    for ((pk, mk), &v) in p.iter_mut().zip(m.iter_mut()).zip(q) {
-                        *pk += (i128::from(v) * i128::from(v)) as u128;
-                        *mk += i128::from(v);
-                    }
-                    n += 1;
-                }
-                Ok((p, m, n))
-            })
-            .collect::<Result<_>>()?;
-        let (mut out, mut sums): (Vec<u128>, Vec<i128>) = (Vec::new(), Vec::new());
-        let mut count = 0u64;
-        for (p, m, n) in parts {
-            if out.is_empty() {
-                out = vec![0; p.len()];
-                sums = vec![0; m.len()];
-            }
-            for (o, v) in out.iter_mut().zip(p) {
-                *o += v;
-            }
-            for (o, v) in sums.iter_mut().zip(m) {
-                *o += v;
-            }
-            count += n;
-        }
-        Ok((out, sums, count))
     }
 }
 

@@ -2735,14 +2735,14 @@ fn nearest(x: i128, k: i128) -> i128 {
 /// face is the state's before it, bit for bit, and deposition folds both sides from the first section. Refused where no facet presses on
 /// both halves.
 pub fn found_facets(args: &[String]) -> Result<()> {
-    // [the lead, December 1] With `size=N` after OUT the columns are set along the facets' descent, the largest at N on `2^(−16)`: a
-    // parity's state, both sides of the chart off zero (a ruler's founding, never the line's).
-    let given: Option<i128> = match args.get(13).and_then(|w| w.strip_prefix("size=")) {
-        Some(n) => Some(n.parse()?),
-        None => None,
+    // [the lead, December 1, the expression record §2] `n=PLACES`: the places a founded part is read and paid over until the next grip
+    // (the line's sections to it times the open places a section reads, read from the line's log).
+    let horizon: u128 = match args.get(13).and_then(|w| w.strip_prefix("n=")) {
+        Some(n) => n.parse()?,
+        None => 0,
     };
-    if args.len() != 13 && !(args.len() == 14 && given.is_some()) {
-        return Err("found-facets UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA READ_STATE READ_SHA FOUND_STATE FOUND_SHA CIRCLES OUT [size=N]".into());
+    if args.len() != 14 || horizon < 2 {
+        return Err("found-facets UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA READ_STATE READ_SHA FOUND_STATE FOUND_SHA CIRCLES OUT n=PLACES".into());
     }
     let started = std::time::Instant::now();
     let units = units_of(&args[1], &args[2])?;
@@ -2781,13 +2781,20 @@ pub fn found_facets(args: &[String]) -> Result<()> {
         chi[a * alphabet + a] = 1 << holonics_engine::field::FACE_BITS;
     }
     let probe = learner.with_chart(circles, alphabet, chi).map_err(|e| e.to_string())?;
-    let (power, sums, count) = probe.field.chart_charge_power(&rows, past, second).map_err(|e| e.to_string())?;
-    println!("FOUND_FACETS_POWER places={count} ms={}", started.elapsed().as_millis());
+    let pool = probe.field.chart_pool_read(&rows, past, second).map_err(|e| e.to_string())?;
+    println!("FOUND_FACETS_TENSION rows={} ms={}", rows.len(), started.elapsed().as_millis());
     let parts = 2 * circles;
-    if power.len() != parts || count == 0 {
+    let count: u64 = pool.iter().map(|r| r.count).sum();
+    if count == 0 || pool.iter().any(|r| r.sums.len() != parts) {
         return Err("a pool whose charges are not the chart's circles".into());
     }
-    // the power's parts are the bank's real parts then its imaginary ones; the tension's are a circle's two parts in turn
+    let (mut sums, mut power) = (vec![0i128; parts], vec![0u128; parts]);
+    for r in &pool {
+        for k in 0..parts {
+            sums[k] += r.sums[k];
+            power[k] += r.squares[k];
+        }
+    }
     // each part's mean charge (on 2^-16) and its unit: the root of its mean square about that mean
     let at_part = |p: usize| (p % 2) * circles + p / 2;
     let mean: Vec<i128> = (0..parts).map(|p| nearest(sums[at_part(p)], i128::from(count))).collect();
@@ -2798,20 +2805,16 @@ pub fn found_facets(args: &[String]) -> Result<()> {
             isqrt(square.saturating_sub(m2)).max(1) as i128
         })
         .collect();
-    let split = probe.field.chart_tension_split(&rows, usize::MAX, past, second).map_err(|e| e.to_string())?;
-    println!("FOUND_FACETS_TENSION rows={} ms={}", rows.len(), started.elapsed().as_millis());
     // each half's K̃ `[2B][A]`: the chart's columns' covector `[B][2][A]` is the tension's transpose, each part in its own unit
     let whiten = |keep: &dyn Fn(usize) -> bool| -> Vec<i128> {
         let mut k = vec![0i128; parts * alphabet];
         let mut bias = vec![0i128; alphabet];
-        for (_, (b, _)) in split.iter().enumerate().filter(|(i, _)| keep(*i)) {
-            for p in 0..parts {
-                for a in 0..alphabet {
-                    k[p * alphabet + a] += b[p * alphabet + a];
-                }
+        for (_, r) in pool.iter().enumerate().filter(|(i, _)| keep(*i)) {
+            for (kv, &v) in k.iter_mut().zip(&r.tension) {
+                *kv += v;
             }
-            for a in 0..alphabet {
-                bias[a] += b[parts * alphabet + a];
+            for (bv, &v) in bias.iter_mut().zip(&r.bias) {
+                *bv += v;
             }
         }
         // the remainder after the present face that reads every place alike (its read bias), the partial regression of the founding
@@ -2845,45 +2848,73 @@ pub fn found_facets(args: &[String]) -> Result<()> {
     };
     let (je, jo) = (kept(&ke, &ko), kept(&ko, &ke));
     let j = je.min(jo);
-    println!("FOUND_FACETS_KEPT evens->odds={je} odds->evens={jo} ms={}", started.elapsed().as_millis());
+    println!("FOUND_FACETS_AGREE evens->odds={je} odds->evens={jo} ms={}", started.elapsed().as_millis());
     if j == 0 {
-        return Err("no facet of her tension presses the same way on both halves".into());
+        return Err("no facet of her mutual loss presses the same way on both halves".into());
     }
-    let facets = facets_of(gram(&kw, parts, alphabet), alphabet, j, &|_| true);
-    let width = facets.len();
-    let mut chi = vec![0i32; alphabet * width];
-    for (f, (u, lambda)) in facets.iter().enumerate() {
+    // each agreeing facet's two sides: its symbols' side `u` (one at its largest entry) and its circles' side, the regression's
+    // direction in raw units `v_p ∝ (K̃ u)_p / σ_p` (the whitened tension carried back through each part's unit), in the charges' order
+    let candidates = facets_of(gram(&kw, parts, alphabet), alphabet, j, &|_| true);
+    let mut sides: Vec<(Vec<i32>, Vec<i64>, Vec<i128>, i128)> = Vec::new();
+    for (u, lambda) in &candidates {
         let big = u.iter().map(|v| v.unsigned_abs()).max().unwrap_or(1).max(1) as i128;
-        for a in 0..alphabet {
-            chi[a * width + f] = i32::try_from(nearest(u[a] << holonics_engine::field::FACE_BITS, big)).map_err(|_| "a facet past its word")?;
+        let chi: Vec<i32> = u.iter().map(|&x| i32::try_from(nearest(x << holonics_engine::field::FACE_BITS, big))).collect::<std::result::Result<_, _>>().map_err(|_| "a facet past its word")?;
+        let raw: Vec<i128> = side(&kw, u).iter().zip(&unit).map(|(&g, &s)| nearest(g, s)).collect();
+        let top = raw.iter().map(|v| v.unsigned_abs()).max().unwrap_or(1).max(1) as i128;
+        let tension_order: Vec<i128> = raw.iter().map(|&g| nearest(g << holonics_engine::field::FACE_BITS, top)).collect();
+        let mut charges = vec![0i64; parts];
+        for (p, &v) in tension_order.iter().enumerate() {
+            charges[at_part(p)] = v as i64;
         }
-        let mut order: Vec<usize> = (0..alphabet).filter(|&a| u[a] != 0).collect();
-        order.sort_by_key(|&a| std::cmp::Reverse(u[a]));
+        sides.push((chi, charges, tension_order, *lambda));
+    }
+    let facets_in: Vec<(Vec<i32>, Vec<i64>)> = sides.iter().map(|(c, v, _, _)| (c.clone(), v.clone())).collect();
+    let (gh, places) = probe.field.chart_facet_removal(&rows, &facets_in, past, second).map_err(|e| e.to_string())?;
+    println!("FOUND_FACETS_REMOVAL places={places} ms={}", started.elapsed().as_millis());
+    // the price (the expression record §2): a facet pays its coordinates' description, ½ log₂ n over n bits a place each (A + 2B of them),
+    // and a founding its choice among the A candidates, log₂ A over n; it is founded while what it removes a place passes both
+    let ln2 = holonics_engine::ratio::ln2_face();
+    let lb = holonics_engine::ratio::LN2_BITS;
+    let coords = (alphabet + parts) as u128;
+    let log2n = u128::from(horizon.ilog2());
+    // on 2^-24 bits a place
+    let cb = holonics_engine::field::COVECTOR_BITS;
+    let upkeep = ((coords * log2n) << cb) / (2 * horizon) + ((u128::from(alphabet.ilog2()) << cb) / horizon);
+    let mut width = 0usize;
+    for (f, ((g, h), (chi, _, _, lambda))) in gh.iter().zip(&sides).enumerate() {
+        // G² / (2 ln 2 H') bits over the places read (the quotient kept at the code's grain), a place on 2^-24
+        let rb = holonics_engine::field::READ_BITS;
+        let removal = if *h > 0 { ((g * g) << rb) / h } else { 0 };
+        let per_place = ((removal as u128) << (cb + lb - rb)) / (2 * ln2 as u128) / u128::from(places.max(1));
+        let mut order: Vec<usize> = (0..alphabet).filter(|&a| chi[a] != 0).collect();
+        order.sort_by_key(|&a| std::cmp::Reverse(chi[a]));
         let show = |ids: &[usize]| -> String { ids.iter().map(|&a| format!("{:?}", String::from_utf8_lossy(&codec.decode(&[a])))).collect::<Vec<_>>().join(" ") };
         let lo: Vec<usize> = order.iter().rev().take(6).copied().collect();
-        println!("FOUND_FACET {f} power={lambda} high {} | low {}", show(&order[..order.len().min(6)]), show(&lo));
+        let pays = per_place > upkeep && f == width;
+        println!("FOUND_FACET {f} power={lambda} removes={per_place} upkeep={upkeep} (bits a place on 2^-24) {} high {} | low {}", if pays { "founded" } else { "dormant" }, show(&order[..order.len().min(6)]), show(&lo));
+        if pays {
+            width += 1;
+        }
     }
-    let mut founded = target.with_chart(circles, width, chi.clone()).map_err(|e| e.to_string())?;
-    if let Some(size) = given {
-        // the columns' covector at the founded chart is `K χ_j` a circle part (`K` the whole rows' tension, in raw units)
-        let mut raw = vec![0i128; parts * alphabet];
-        for (b, _) in &split {
-            for (r, v) in raw.iter_mut().zip(&b[..parts * alphabet]) {
-                *r += v;
+    if width == 0 {
+        return Err("no facet of her mutual loss pays its upkeep".into());
+    }
+    let mut chi = vec![0i32; alphabet * width];
+    for (f, (c, _, _, _)) in sides.iter().take(width).enumerate() {
+        for a in 0..alphabet {
+            chi[a * width + f] = c[a];
+        }
+    }
+    let mut founded = target.with_chart(circles, width, chi).map_err(|e| e.to_string())?;
+    // the columns at the regression's size: `w_pf = α v_p 2^16`, `α = −G / (ln 2 H')`, `ln 2` on 2^-30
+    {
+        let c = founded.field.chart.as_mut().ok_or("no chart")?;
+        for (f, ((g, h), (_, _, v, _))) in gh.iter().zip(&sides).take(width).enumerate() {
+            for (p, &vp) in v.iter().enumerate() {
+                let w = if *h > 0 { nearest(-g * vp << (lb + holonics_engine::field::FACE_BITS), ln2 * h) } else { 0 };
+                c.w[p * width + f] = i32::try_from(w).map_err(|_| "a column past its word")?;
             }
         }
-        let cols: Vec<i128> = (0..parts * width)
-            .map(|e| {
-                let (p, f) = (e / width, e % width);
-                (0..alphabet).map(|a| raw[p * alphabet + a] * i128::from(chi[a * width + f]) >> holonics_engine::field::FACE_BITS).sum()
-            })
-            .collect();
-        let big = cols.iter().map(|v| v.unsigned_abs()).max().unwrap_or(0).max(1) as i128;
-        let c = founded.field.chart.as_mut().ok_or("no chart")?;
-        for (w, &g) in c.w.iter_mut().zip(&cols) {
-            *w = i32::try_from(nearest(-g * size, big)).map_err(|_| "a column past its word")?;
-        }
-        println!("FOUND_FACETS_SIZE size={size}");
     }
     write_new(out, founded.to_text().as_bytes())?;
     println!("FOUND_FACETS circles={circles} facets={width} ms={}", started.elapsed().as_millis());

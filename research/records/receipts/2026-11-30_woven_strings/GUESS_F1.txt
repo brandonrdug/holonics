@@ -19,3 +19,33 @@ chart e5tw keeps: gate 3 on e5tw reads it). Read at FA's mean on the whole panel
 
 The rule: the line takes her facets where F1a or F1b holds with F1c. A miss is read as the founding's reading of the term (the pool,
 the remainder, the count), re-derived and built again, never as the facets' verdict.
+
+Scored 2026-12-01 02:03 UTC by the lead (read from the clock), on p279 (e5tw). The founding (12.5 minutes on 6 host threads, its
+projection 8) kept 2 facets (evens to odds 2, odds to evens 4): facet 0 parts the voice's levels from letters ("a", "l" against
+"r", "e", "s"), facet 1 is a text facet ("," "d" "0" "2" "x" "i" against "g" "n" "R" "c" "r" "."). The parity of the planted state
+was EQUAL. FA trained 600 sections (median 1,438 ms against TC's 909: the chart's return walked every site of a batch in one thread an
+entry), written at its mean; its columns grew to 258 and 119 (rms, on 2^-16) from zero.
+
+                code (of 64)   copy+reverse   terrain b0, b1   long whole   first slip mean, median   runs, longer
+  FA (facets)   37             43             76, 81           0 of 32      2.50, 1                   3, 2
+  TC            33             43             81, 79           0 of 32      3.16, 1                   4, 2
+  voices: FA 0.15 at 69, 0.40 at 220, 0.10 at 306 (static 0.715), 0.24 at 172; TC 0.17, 0.52 at 121, 0.28 at 83, 0.68 at 107
+
+(a) MISSED: no voice's period stronger than TC's, and voice 64's write is mostly jumps.
+(b) MISSED: the mean first slip fell (2.50 against 3.16).
+(c) code 4 over TC's (37), outside "within 3" on the far side; terrain within 6 (76 and 81 against 81 and 79).
+(d) HELD (43 against 43).
+
+The rule: the line does not take these facets. The reading of the term the miss names: the founding kept facets by the halves'
+agreement alone, founded them at zero and let 600 sections at the line's rate size them, and its first facet parts the voice's levels
+from letters, a stream's kind her face already reads, which tilted the voices into jumps. The founding is rebuilt at the price the
+expression record states (each facet's removal read exactly by its Gauss–Newton step, founded only where it pays its coordinates'
+description over the places it is paid over, at the regression's size), and read again.
+
+GUESS_F2, fixed 2026-12-01 02:14 UTC, after the priced founding was read at its owner (found-facets, e5tx, on LSC24 from its
+mean, n = 12,291,059 places, FA's 600 sections' open places): facet 0 removes 0.00455 bits a place against an upkeep of 0.00120 and is
+founded, at the regression's size; facet 1 removes 0.00051 and stays dormant. The arm FP: 600 sections from that state beside TC.
+- F2a (0.50): code 36 or more of 64.
+- F2b (0.30): no voice's write over 0.30 static, and two or more voices' periods within 0.10 of TC's strength.
+- F2c (0.55): terrain within 6 of TC's, copy and reverse within 3.
+The rule: the line takes the priced facet where F2a and F2b hold with F2c.

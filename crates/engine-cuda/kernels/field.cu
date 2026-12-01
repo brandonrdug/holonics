@@ -8745,44 +8745,70 @@ extern "C" __global__ void field_chart_logits(FieldWords w, uint32_t J, const in
     }
 }
 
-// [definition; the lead, November 30, #1314] **The chart's columns' covector** (the host's `ChartRows::returned`): at each open place
-// `g_j = rel(Σ_a δz(a) χ_j(a), 16)`, then `δw_kjp = Σ_t rel(g_j Qm_k part, 16)`, the sites summed in order. One thread an entry.
-extern "C" __global__ void field_chart_back(FieldWords w, const int32_t *pqm, uint32_t C, uint32_t B, uint32_t J, const int32_t *chi, const int64_t *dz, wide *dw) {
-    const uint32_t entries = B * 2 * J;
-    for (uint32_t e = blockIdx.x * blockDim.x + threadIdx.x; e < entries; e += gridDim.x * blockDim.x) {
+// [definition; the lead, November 30, #1314] **The chart's read covector at each open place** (the host's `ChartRows::returned`):
+// `g_j = rel(Σ_a δz(a) χ_j(a), 16)`, zero at a site that is no open place. One thread a site and chart column. [realization; the lead,
+// December 1] formed once a place, where the columns' covector had formed it again for every column part.
+extern "C" __global__ void field_chart_g(FieldWords w, uint32_t J, const int32_t *chi, const int64_t *dz, int64_t *g) {
+    const uint64_t cells = (uint64_t)w.T * J;
+    for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
+        const uint64_t t = c / J;
+        const uint32_t j = c % J;
+        wide sum = 0;
+        if (w.unresolved[t] && !skipped_row(w, t)) {
+            for (uint32_t a = 0; a < w.A; a++) {
+                sum += (wide)dz[t * w.A + a] * (wide)chi[a * J + j];
+            }
+            sum = rel(sum, FACE_BITS);
+        }
+        g[c] = (int64_t)sum;
+    }
+}
+
+// [definition; the lead, November 30, #1314] **The chart's columns' covector** (the host's `ChartRows::returned`): `δw_kjp = Σ_t
+// rel(g_j Qm_k part, 16)` over the open places. [realization; the lead, December 1] One warp an entry, its lanes striding the sites
+// and joined by the warp's ring sum: each term is released before the sum, so any order gives the host's bits (`radix.release-quotient-
+// or-section`), where one thread an entry walked every site of the batch alone.
+extern "C" __global__ void field_chart_back(FieldWords w, const int32_t *pqm, uint32_t C, uint32_t B, uint32_t J, const int64_t *g, wide *dw) {
+    const uint32_t lane = threadIdx.x & 31;
+    const uint64_t warps = (uint64_t)gridDim.x * (blockDim.x >> 5);
+    const uint64_t entries = (uint64_t)B * 2 * J;
+    for (uint64_t e = ((uint64_t)blockIdx.x * blockDim.x + threadIdx.x) >> 5; e < entries; e += warps) {
         const uint32_t j = e % J, part = (e / J) % 2, k = e / (2 * J);
         wide sum = 0;
-        for (uint64_t t = 0; t < w.T; t++) {
+        for (uint64_t t = lane; t < w.T; t += 32) {
             if (!w.unresolved[t] || skipped_row(w, t)) {
                 continue;
             }
-            wide g = 0;
-            for (uint32_t a = 0; a < w.A; a++) {
-                g += (wide)dz[t * w.A + a] * (wide)chi[a * J + j];
-            }
-            g = rel(g, FACE_BITS);
             const wide q = pqm[t * 2 * C + (part ? C : 0) + (C - B + k)];
-            sum += rel(g * q, FACE_BITS);
+            sum += rel((wide)g[t * J + j] * q, FACE_BITS);
         }
-        dw[e] = sum;
+        sum = warp_sum(sum);
+        if (lane == 0) {
+            dw[e] = sum;
+        }
     }
 }
 
 // [definition; the lead, December 1, Brandon's message of 00:58 UTC] **The chart's symbols' side's covector** (the host's
-// `ChartRows::returned`): `δχ_j(a) = Σ_t rel(δz(a) s_j, 16)` over the open places, `s` the chart's read there (`field_chart_s`'s), the
-// sites summed in order. One thread an entry.
+// `ChartRows::returned`): `δχ_j(a) = Σ_t rel(δz(a) s_j, 16)` over the open places, `s` the chart's read there (`field_chart_s`'s). One
+// warp an entry, its lanes striding the sites, joined by the warp's ring sum.
 extern "C" __global__ void field_chart_chi_back(FieldWords w, uint32_t J, const int64_t *s, const int64_t *dz, wide *dchi) {
+    const uint32_t lane = threadIdx.x & 31;
+    const uint64_t warps = (uint64_t)gridDim.x * (blockDim.x >> 5);
     const uint64_t entries = (uint64_t)w.A * J;
-    for (uint64_t e = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; e < entries; e += (uint64_t)gridDim.x * blockDim.x) {
+    for (uint64_t e = ((uint64_t)blockIdx.x * blockDim.x + threadIdx.x) >> 5; e < entries; e += warps) {
         const uint32_t a = e / J, j = e % J;
         wide sum = 0;
-        for (uint64_t t = 0; t < w.T; t++) {
+        for (uint64_t t = lane; t < w.T; t += 32) {
             if (!w.unresolved[t] || skipped_row(w, t)) {
                 continue;
             }
             sum += rel((wide)dz[t * w.A + a] * (wide)s[t * J + j], FACE_BITS);
         }
-        dchi[e] = sum;
+        sum = warp_sum(sum);
+        if (lane == 0) {
+            dchi[e] = sum;
+        }
     }
 }
 
