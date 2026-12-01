@@ -272,13 +272,15 @@ pub(crate) struct StrandForward {
     /// [definition; the lead, December 1] Where the field holds a fovea ([`crate::field::fovea`]): each open place's shares (empty at a
     /// place the fovea reads nothing).
     pub(crate) fovea: Vec<Vec<(usize, i64)>>,
+    /// The fovea's own evidence at each open place (its top lag's, on `2^(−16)` bits), read by the fovea's budget's gate.
+    pub(crate) fovea_top: Vec<i64>,
 }
 
 impl StrandForward {
     /// What open place `t`'s face hears of its row ([`Heard`]), `dw` the lift's width.
     pub(crate) fn heard_at(&self, t: usize, dw: usize) -> Heard<'_> {
         match (self.shares.get(t), self.heard.get(t * dw..(t + 1) * dw)) {
-            (Some(shares), _) => Heard::Shares(shares),
+            (Some(shares), _) => Heard::Shares(shares, self.fovea_top.get(t).copied().unwrap_or(0)),
             (None, Some(rows)) => Heard::Rows(rows),
             (None, None) => Heard::Nothing,
         }
@@ -2331,7 +2333,9 @@ impl Constitution {
         if self.fovea.is_some() {
             // (the face's own code, `TowerFace::code`, the card's `level_face_code`: the same integers)
             let codes: Vec<i64> = (0..n).map(|t| if t == 0 { 0 } else { out.faces[t].code(classes[t]) }).collect();
-            out.fovea = (0..n).map(|t| crate::field::fovea::FoveaRows::shares(&self.exponential, classes, &codes, t)).collect();
+            let (fovea, top): (Vec<_>, Vec<_>) = (0..n).map(|t| crate::field::fovea::FoveaRows::shares_and_evidence(&self.exponential, classes, &codes, t)).unzip();
+            out.fovea = fovea;
+            out.fovea_top = top;
             // [the lead, December 1] Under the fovea's budget ([`crate::field::heard::HeardJoin::Fovea`]) its shares are the second face's,
             // on `2^(−63)` as a heard row's are.
             if self.heard.as_ref().is_some_and(|hr| hr.join == crate::field::heard::HeardJoin::Fovea) {

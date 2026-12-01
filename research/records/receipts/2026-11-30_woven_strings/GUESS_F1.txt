@@ -408,3 +408,39 @@ joined face of the half-open budget still costs four bits a place from the tenth
 chance, and nothing it reads tells a long copy's run of agreement from a chance one. The misread term: the budget's gate must read the
 fovea's own evidence (its top lag's evidence against the hypothesis of no source, which grows with a copy's run), so that what short
 copies teach about evidence carries to a long copy's larger evidence.
+
+GUESS_F14, fixed 2026-12-01 15:25 UTC, before its parity and its run (e5un). The fovea's budget's gate reads the fovea's own evidence: its
+logit takes `rel(κ E, 16)`, `E` the top lag's evidence at the place on 2^-16 bits and `κ` a weight after the bias, founded at zero (the
+budget as F12's at its founding) and located by deposition (`δκ = Σ δℓ E`). Host: the weight's covector met the code's difference (−25,132
+against −25,100). Its parity on FB2_fovw_parity with the budget, its gate and its weight planted, then FWE from FW2's STATE.1200 so
+founded, 1,800 sections, beside FWB (the same budget without the weight, the same sections).
+- F14a: the mean over the three saves of FWE − FWB on the long copies stands at −5 bits a row or under.
+- F14b: at +1,800 the long copies' first lines run at least two items longer on average than FWB's, or four or more are written whole.
+- F14c: the code panel within ±0.03 of FWB's and the cross panel at +0.05 or under, at the mean of the saves.
+The rule: the line takes the weight where F14a or F14b holds with F14c.
+
+GUESS_F14 scored 2026-12-01 16:06 UTC, on p306 (e5un). Parity EQUAL on FB2_fove_parity (3 sections); FWE's sections at a median of
+949 ms. Paired, FWE − FWB at the same sections (bits a row, z):
+  +600     code +0.010 (+0.6)   cross −0.098 (−3.2)   long +10.82 (+7.5)
+  +1,200   code +0.002 (+0.1)   cross −0.168 (−4.4)   long +2.01 (+1.4)
+  +1,800   code +0.007 (+0.2)   cross −0.058 (−2.2)   long −37.83 (−7.5)
+  means    code +0.006          cross −0.108          long −8.33
+The weight on the evidence stood at 3,816 on 2^-16 at +1,800 (from zero), the bias at −3,907. Writes at +1,800: the long copies' first
+lines 8.84 items (FWB's 9.09), the first slip at 4.25 (3.22), none whole; cross 415 of 672 (409), code 183 of 256 (183).
+(a) HELD. (b) MISSED. (c) HELD.
+The rule: the line takes the weight. Read: the weight opened from zero at the line's rate and the long copies' code followed it, worse
+while it was small and 37.8 bits a row better at +1,800; the short moves gained at every save. The writes have not yet moved: at
+0.06 bits of logit a bit of evidence the gate opens by about one bit over a long copy's tenth item, short of what the stop needs, and the
+weight is still rising. It is carried on, read at each save with its writes.
+
+The line carried, read 17:25 UTC (p307, e5uo; gate 3 EQUAL on its build, and the evidence gate's parity EQUAL on it after the lap,
+p308b): FWE's STATE.1800 carried 3,600 sections (FWE2), each save's mean read on the panels (bits a row, the panel's mean):
+             FWE +1,800   +600    +1,200   +1,800   +2,400   +3,000   +3,600
+  code         0.71       0.63    0.58     0.54     0.51     0.49     0.47
+  cross        5.24       5.20    5.21     5.11     5.08     4.98     5.04
+  long        57.92      33.72   30.31    28.65    27.52    27.22    29.83
+(FW3, the line without the fovea's budget at the same sections as FWE's +1,800: code 0.69, cross 5.33, long 99.8.) The weight on the
+evidence stood at 13,048 on 2^-16 at +3,600 (0.2 bits of logit a bit of evidence), the bias at −9,251. Writes: code 198 of 256 at
++1,800 and 202 at +3,600 (FWE's 183); cross 411 and 428 of 672 (415); the long copies' first lines 9.44 and 8.10 items, the first slip at
+5.06 and 4.61, none whole, and one long row at +3,600 runs into a loop of her own line ("hscateplay = 0" written over and over), the
+fovea held to her own write.

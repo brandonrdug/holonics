@@ -826,7 +826,7 @@ impl Constitution {
                 // comparison is the joined face's, and its covector parts three ways ([`Constitution::heard_second`]): her logits take her
                 // face's own share of the joined mass, and the gate and the row's shares take theirs below.
                 let second = match pass.shares.get(t).filter(|sh| !sh.is_empty() && targets[t] != UNCOMPARED) {
-                    Some(sh) => Some(self.heard_mix(&read.read, sh)?),
+                    Some(sh) => Some(self.heard_mix_with(&read.read, sh, pass.fovea_top.get(t).copied().unwrap_or(0))?),
                     None => None,
                 };
                 let outer = pass.join.as_ref().and_then(|j| j.rows[t].clone()).or_else(|| pass.bank.as_ref().and_then(|b| b.rows[t].clone()));
@@ -921,7 +921,9 @@ impl Constitution {
                         *slot = fit64(i128::from(*slot) + release(b.gate * i128::from(a), MATERIAL_BITS))?;
                     }
                     if hr.join == crate::field::heard::HeardJoin::Fovea {
-                        // the fovea's placement is held: its shares' covector returns nowhere
+                        // the fovea's placement is held: its shares' covector returns nowhere; the gate's weight on its evidence takes
+                        // the budget's covector times the evidence
+                        g[at + dw + 1] += b.gate * i128::from(pass.fovea_top.get(t).copied().unwrap_or(0));
                     } else if hr.weave.is_empty() {
                         let at_row = hr.head * sites + n + t;
                         let row = &pass.ticks[hr.tick].rows[at_row];

@@ -9009,9 +9009,10 @@ extern "C" __global__ void field_fovea_codes(FieldWords w, const uint64_t *masse
 // Then each open place's weight a class (`[t][A]` on `2^(−62)`, zero first): each lag's evidence, the codes of the places that agree back
 // from the place, its weight `2^(E − top)` read through the exponential's resident face and added to the class one lag back; and the
 // weight of no source, `2^(−top)`, beside them in `none`. One thread a site, its own row alone.
-extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *codes, uwide *weights, uwide *none) {
+extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *codes, uwide *weights, uwide *none, int64_t *tops) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
         none[t] = 0;
+        tops[t] = 0;
         if (!w.unresolved[t]) {
             continue;
         }
@@ -9048,6 +9049,7 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
             continue;
         }
         top = top > 0 ? top : 0;
+        tops[t] = (int64_t)top;
         for (uint64_t d = 1; d < i; d++) {
             bool met;
             const wide e = at_face(evidence(d, &met));
@@ -9133,6 +9135,37 @@ extern "C" __global__ void field_fovea_bins(FieldWords w, const uint32_t *fcls, 
             const int64_t s = fval[t * w.A + j];
             bins[t * w.A + fcls[t * w.A + j]] = s > 0 ? (uint64_t)s << (SHARE_BITS - FACE_BITS) : 0;
         }
+    }
+}
+
+// [the lead, December 1] The fovea's budget's gate reads the fovea's own evidence (the host's `Constitution::heard_mix_with`):
+// `ℓ += rel(κ E, 16)`, `κ` the gate's entry after its bias, `E` the top lag's evidence on `2^(−16)` bits.
+extern "C" __global__ void field_fovea_gate_top(FieldWords w, const int32_t *gate, const int64_t *tops, int64_t *gt) {
+    for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
+        if (!w.unresolved[t] || tops[t] == 0) {
+            continue;
+        }
+        gt[t] = fit64((wide)gt[t] + rel((wide)gate[w.D + 1] * (wide)tops[t], FACE_BITS), w.status);
+    }
+}
+
+// And its weight's covector, `δκ = Σ_t δℓ_t E_t`: one block, its threads striding the sites, each term added into one ring sum (a
+// two's complement word: any order gives the host's bits while the total stands inside the word, as the fovea's map's sums do).
+extern "C" __global__ void field_fovea_gate_top_back(FieldWords w, const wide *dg, const int64_t *tops, wide *out) {
+    __shared__ unsigned long long acc;
+    if (threadIdx.x == 0) {
+        acc = 0;
+    }
+    __syncthreads();
+    for (uint64_t t = threadIdx.x; t < w.T; t += blockDim.x) {
+        if (!w.unresolved[t] || tops[t] == 0) {
+            continue;
+        }
+        atomicAdd(&acc, (unsigned long long)(int64_t)(dg[t] * (wide)tops[t]));
+    }
+    __syncthreads();
+    if (threadIdx.x == 0) {
+        out[0] = (wide)(int64_t)acc;
     }
 }
 

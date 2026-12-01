@@ -92,7 +92,7 @@ impl Constitution {
         self.fovea_join(&mut z, fovea)?;
         let hers = self.tempered(&z, 1);
         let joined = match heard {
-            Heard::Shares(shares) if self.heard.is_some() => self.heard_joined(&hers, &self.heard_mix(&r, shares)?)?,
+            Heard::Shares(shares, evidence) if self.heard.is_some() => self.heard_joined(&hers, &self.heard_mix_with(&r, shares, evidence)?)?,
             _ => None,
         };
         Ok(match joined {
@@ -110,9 +110,20 @@ impl Constitution {
     /// one at every gate; held as a clamped share the gate's covector had no bound at either end ([`crate::field::heard`]). Why the gate stops a grain under one: with her face out of the budget a place the head does not point at has no mass
     /// on its symbol and its code has no bound; with one grain kept no place codes more than sixteen bits over hers. Why `w` takes `σ`:
     /// what the head holds on far crowds names no symbol, so that part of the budget stays hers and the joined masses sum to her total.
+    #[cfg(test)]
     pub(crate) fn heard_mix(&self, read: &[i32], shares: &[(usize, u128)]) -> Result<HeardMix> {
+        self.heard_mix_with(read, shares, 0)
+    }
+
+    /// [`Constitution::heard_mix`] with the fovea's own evidence at the place, which the fovea's budget's gate reads through its weight
+    /// `κ` ([`crate::field::heard::HeardJoin::Fovea`]): `ℓ += rel(κ E, 16)`.
+    pub(crate) fn heard_mix_with(&self, read: &[i32], shares: &[(usize, u128)], evidence: i64) -> Result<HeardMix> {
         let one = 1i128 << FACE_BITS;
-        let raw = self.heard_gate(read)?;
+        let mut raw = self.heard_gate(read)?;
+        if let Some(h) = self.heard.as_ref().filter(|h| h.join == crate::field::heard::HeardJoin::Fovea) {
+            let dw = self.declaration.width;
+            raw = fit64(i128::from(raw) + release(i128::from(h.gate[dw + 1]) * i128::from(evidence), FACE_BITS))?;
+        }
         // The budget's own face: two receivers, hers at a logit of zero and the heard face at the place's read, under the field's
         // exponential. Held a grain under one, so her face keeps a share of every place.
         let budget = self.tempered(&[0, raw], 1);
@@ -167,7 +178,7 @@ impl Constitution {
         self.fovea_join(&mut z, fovea)?;
         let hers = self.tempered(&z, 1);
         match heard {
-            Heard::Shares(shares) if self.heard.is_some() => Ok(self.heard_joined(&hers, &self.heard_mix(&read.read, shares)?)?.unwrap_or(hers)),
+            Heard::Shares(shares, evidence) if self.heard.is_some() => Ok(self.heard_joined(&hers, &self.heard_mix_with(&read.read, shares, evidence)?)?.unwrap_or(hers)),
             _ => Ok(hers),
         }
     }
@@ -370,7 +381,8 @@ pub(crate) enum Heard<'a> {
     #[default]
     Nothing,
     Rows(&'a [i64]),
-    Shares(&'a [(usize, u128)]),
+    /// The shares by symbol, and the fovea's own evidence at the place where they are the fovea's (zero for a head's row).
+    Shares(&'a [(usize, u128)], i64),
 }
 
 /// [definition; the run-time thread, November 30] **The second face's terms at one open place** ([`Constitution::heard_mix`]).
