@@ -408,3 +408,13 @@ joined face of the half-open budget still costs four bits a place from the tenth
 chance, and nothing it reads tells a long copy's run of agreement from a chance one. The misread term: the budget's gate must read the
 fovea's own evidence (its top lag's evidence against the hypothesis of no source, which grows with a copy's run), so that what short
 copies teach about evidence carries to a long copy's larger evidence.
+
+GUESS_F14, fixed 2026-12-01 15:25 UTC, before its parity and its run (e5un). The fovea's budget's gate reads the fovea's own evidence: its
+logit takes `rel(κ E, 16)`, `E` the top lag's evidence at the place on 2^-16 bits and `κ` a weight after the bias, founded at zero (the
+budget as F12's at its founding) and located by deposition (`δκ = Σ δℓ E`). Host: the weight's covector met the code's difference (−25,132
+against −25,100). Its parity on FB2_fovw_parity with the budget, its gate and its weight planted, then FWE from FW2's STATE.1200 so
+founded, 1,800 sections, beside FWB (the same budget without the weight, the same sections).
+- F14a: the mean over the three saves of FWE − FWB on the long copies stands at −5 bits a row or under.
+- F14b: at +1,800 the long copies' first lines run at least two items longer on average than FWB's, or four or more are written whole.
+- F14c: the code panel within ±0.03 of FWB's and the cross panel at +0.05 or under, at the mean of the saves.
+The rule: the line takes the weight where F14a or F14b holds with F14c.

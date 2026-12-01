@@ -3107,8 +3107,9 @@ fn the_foveas_budget_joins_its_shares_with_her_face_and_its_gate_returns_the_cod
     let pass = budget.strand_pass(&classes, false, past).unwrap();
     assert!(pass.shares.iter().skip(6).all(|s| !s.is_empty()), "the second face's shares are the fovea's past the first repeat");
     assert_ne!(pass.faces, plain.faces, "the budget opens at half: the fovea's shares take their part of each place");
+    assert_eq!(budget.heard.as_ref().unwrap().gate.len(), d.width + 2, "the budget's gate holds its weight on the fovea's evidence");
     for (k, v) in budget.heard.as_mut().unwrap().gate.iter_mut().enumerate() {
-        *v = if k % 3 == 0 { 1 << 20 } else { -(1 << 19) };
+        *v = if k == d.width + 1 { 1 << 12 } else if k % 3 == 0 { 1 << 20 } else { -(1 << 19) };
     }
     let code = |f: &Constitution| -> i64 { f.strand_pass(&classes, false, past).unwrap().faces.iter().zip(&classes).skip(1).map(|(fc, &c)| crate::field::ratio_code(fc.masses[c], fc.total)).sum() };
     let pass = budget.strand_pass(&classes, true, past).unwrap();
@@ -3118,11 +3119,12 @@ fn the_foveas_budget_joins_its_shares_with_her_face_and_its_gate_returns_the_cod
     let (mut read, mut agree) = (0, 0);
     for k in (0..budget.heard.as_ref().unwrap().gate.len()).filter(|&k| g[at + k] != 0) {
         let nudged = |delta: i32| { let mut f = budget.clone(); f.heard.as_mut().unwrap().gate[k] += delta; f };
-        let delta = 1 << 14;
+        let delta = if k == d.width + 1 { 1 << 8 } else { 1 << 14 };
         let measured = code(&nudged(delta)) - code(&nudged(-delta));
         // a slope's covector is the budget's (2^-24 bits a bit of logit) times the read (2^-16), the slope read at 2^-24; the bias's the
         // budget's alone, the bias on the logit's 2^-16; the code on 2^-20
-        let shift = if k < d.width { 24 + 16 + 24 - 20 } else { 24 + 16 - 20 };
+        // and the evidence's weight its budget's covector times the evidence (2^-16), the weight on 2^-16
+        let shift = if k < d.width { 24 + 16 + 24 - 20 } else if k == d.width { 24 + 16 - 20 } else { 24 + 16 + 16 - 20 };
         let predicted = (g[at + k] * 2 * i128::from(delta)) >> shift;
         read += 1;
         agree += usize::from((measured as i128 - predicted).abs() <= predicted.abs() / 4 + 64 * classes.len() as i128);

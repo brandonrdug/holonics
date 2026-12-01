@@ -118,7 +118,12 @@ pub enum HeardJoin {
     /// weighed by her own codes) and no head's row; the gate reads the place's read as the heard gate does, and the shares' covector
     /// returns nowhere (the fovea's placement is held). Why: the fovea's read and her face met as logits added, so its read could tilt
     /// her face and never take a place from it, and her long copies' writes still closed at the eighth item where her face is lost
-    /// (GUESS_F11); under one budget the two are two receivers and the place is shared between them.
+    /// (GUESS_F11); under one budget the two are two receivers and the place is shared between them. The gate also reads the fovea's
+    /// own evidence `E` (its top lag's, on `2^(−16)` bits) through a weight `κ` after the bias: `ℓ += rel(κ E, 16)`. Why: read by the
+    /// answer's item, the half-open budget left her face four bits a place from a long copy's tenth item, because a gate that reads her
+    /// state alone learns from the line's mix that the fovea's reads mislead wherever a copy is short or a match is chance, and nothing it
+    /// reads tells a long run of agreement from a chance one; the evidence grows with the run, so what short copies teach about it carries
+    /// to a long copy's larger evidence (GUESS_F13).
     Fovea,
 }
 
@@ -131,6 +136,12 @@ impl HeardRows {
     /// The block's entries with its weave: the gate's, then one grip a string (the block's own first) where it weaves any.
     pub fn len_woven(width: usize, weave: usize) -> usize {
         Self::len(width) + if weave > 0 { weave + 1 } else { 0 }
+    }
+
+    /// [the lead, December 1] The block's entries under `join`: under the fovea's budget one more after the bias, the weight `κ` the gate
+    /// reads the fovea's own evidence with ([`HeardJoin::Fovea`]).
+    pub fn len_for(width: usize, join: HeardJoin, weave: usize) -> usize {
+        Self::len_woven(width, weave) + usize::from(join == HeardJoin::Fovea)
     }
 
     /// Every string the block reads, its own first: (tick, head).
@@ -160,7 +171,7 @@ impl HeardRows {
 
     /// Founded at zero under `join`: every face is hers bit for bit under either join.
     pub fn founded_joined(tick: usize, head: usize, width: usize, join: HeardJoin) -> Self {
-        Self { tick, head, gate: vec![0; Self::len(width)], join, weave: Vec::new() }
+        Self { tick, head, gate: vec![0; Self::len_for(width, join, 0)], join, weave: Vec::new() }
     }
 
     /// The text: a line `heard TICK HEAD` (the rows in the lift) or `heard TICK HEAD shares` (the second face), and the gate's entries

@@ -43,6 +43,12 @@ impl FoveaRows {
     /// The fovea's shares at place `i` from the places' classes and the code her face gave each place's symbol (on `2^(−20)` bits,
     /// `codes[t]` at place `t`): `(class, share on 2^(−16))`, each class once, the classes in order of first meeting.
     pub fn shares(exponential: &crate::field::Exponential, classes: &[usize], codes: &[i64], i: usize) -> Vec<(usize, i64)> {
+        Self::shares_and_evidence(exponential, classes, codes, i).0
+    }
+
+    /// [`FoveaRows::shares`] with the fovea's own evidence at the place: its top lag's `E_d` on `2^(−16)` bits (zero where no lag
+    /// agrees), which the fovea's budget reads ([`crate::field::heard::HeardJoin::Fovea`]).
+    pub fn shares_and_evidence(exponential: &crate::field::Exponential, classes: &[usize], codes: &[i64], i: usize) -> (Vec<(usize, i64)>, i64) {
         let mut lags: Vec<(usize, i64)> = Vec::new();
         for d in 1..i {
             let mut e = 0i64;
@@ -56,7 +62,7 @@ impl FoveaRows {
             }
         }
         if lags.is_empty() {
-            return Vec::new();
+            return (Vec::new(), 0);
         }
         // on the faces' grain (the codes' grain released), the weights relative to the largest
         let at_face = |e: i64| -> i128 { release(i128::from(e), READ_BITS - FACE_BITS) };
@@ -73,10 +79,8 @@ impl FoveaRows {
             }
         }
         let total = none + by.iter().map(|&(_, w)| w).sum::<u128>();
-        by.into_iter()
-            .map(|(c, w)| (c, ((w << FACE_BITS) / total) as i64))
-            .filter(|&(_, s)| s > 0)
-            .collect()
+        let shares = by.into_iter().map(|(c, w)| (c, ((w << FACE_BITS) / total) as i64)).filter(|&(_, s)| s > 0).collect();
+        (shares, top as i64)
     }
 
     /// The fovea's read at a place, `r = rel(Σ_c f(c) E(c), 16)` (`D`), from its shares and the encodings `enc` (`[A][D]` on

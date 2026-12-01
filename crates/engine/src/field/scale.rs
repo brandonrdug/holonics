@@ -1066,6 +1066,10 @@ impl Constitution {
         if let Some(at) = self.heard_at() {
             let dw = self.declaration.width;
             out.extend([(at, dw, MATERIAL_BITS), (at + dw, 1, FACE_BITS)]);
+            // [the lead, December 1] the fovea's budget's weight on its evidence, on the faces' grain
+            if self.heard.as_ref().is_some_and(|h| h.join == crate::field::heard::HeardJoin::Fovea) {
+                out.push((at + dw + 1, 1, FACE_BITS));
+            }
             // [the lead, November 30] the woven strings' grips, on the faces' grain
             if let Some(n) = self.heard.as_ref().map(|h| h.weave.len()).filter(|&n| n > 0) {
                 out.push((at + dw + 1, n + 1, FACE_BITS));
@@ -1140,6 +1144,10 @@ impl Constitution {
         // the gate's slope reads the lift's width of terms, its bias one
         if let Some(h) = &self.heard {
             out.extend([self.declaration.width as u64, 1]);
+            // [the lead, December 1] the fovea's budget's weight reads one evidence
+            if h.join == crate::field::heard::HeardJoin::Fovea {
+                out.push(1);
+            }
             // a grip reads its string's logarithm over the alphabet
             if !h.weave.is_empty() {
                 out.push(self.declaration.alphabet as u64);
