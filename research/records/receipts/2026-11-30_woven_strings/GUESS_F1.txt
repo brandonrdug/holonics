@@ -113,3 +113,15 @@ without facets, the same sections), the whole panel.
 - F5c (0.50): code 33 or more of 64 (TC's), terrain within 6 of TV's.
 The rule: the line takes the one bank with its facets where F5a holds with F5c, or F5b holds with F5c and no voice stands under TC's
 by more than 0.2.
+
+GUESS_F5 scored 2026-12-01 04:25 UTC, on p285 (e5ty). The one bank at primes 5 to 320 (40 held circles); its founding kept 2 facets
+by the halves and founded both (0.00058 and 0.00174 bits a place against 0.00032). TV and FV trained 600 sections each (medians 1,020
+and 1,008 ms), written at their means.
+  FV   code 34, copy and reverse 42, terrain 81 and 78, slip 2.28 (runs 4); voices 0.28, 0.31, 0.13 (static 0.601), 0.23
+  TV   code 38, copy and reverse 42, terrain 78 and 84, slip 2.25 (runs 2); voices 0.41, 0.19, 0.14 (static 0.740), 0.16
+(a) MISSED: voices 32 and 96 over TV's, voice 64 at 0.601 static. (b) MISSED: 4 runs against TV's 2. (c) HELD.
+The rule: not taken. Read across the day's eight arms on one panel: code 28 to 38 of 64, where 64 items scatter by about 4 (a binomial
+read at one half), so no code gap of the day stands over the panel's own scatter; what stands in every arm that carried a bank or a
+facet is voice 64 written as jumps (0.523 to 0.740 of steps against TC's 0.269). The next loop widens the panel until a gap of 4 is
+read (the code and cross panels four times their rows, each voice written from more than one draw), and reads why a held bank drives a
+voice into jumps.
