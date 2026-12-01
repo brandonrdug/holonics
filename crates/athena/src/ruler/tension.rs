@@ -2480,8 +2480,8 @@ pub fn found_chart(args: &[String]) -> Result<()> {
         let cls = codec.encode(&[o])?;
         let [c] = cls[..] else { return Err("a level octet the codec does not read as one class".into()) };
         let u = 2 * i as i64 - (lc - 1);
-        chi[c * width] = i32::try_from(u << 15).map_err(|_| "a chart value past its word")?;
-        chi[c * width + 1] = i32::try_from(-((u * u) << 15) / (lc - 1).max(1)).map_err(|_| "a chart value past its word")?;
+        chi[c * width] = i32::try_from(u << (holonics_engine::field::FACE_BITS - 1)).map_err(|_| "a chart value past its word")?;
+        chi[c * width + 1] = i32::try_from(-((u * u) << (holonics_engine::field::FACE_BITS - 1)) / (lc - 1).max(1)).map_err(|_| "a chart value past its word")?;
     }
     let unescape = |t: &str| -> std::result::Result<Vec<u8>, String> {
         match t.strip_prefix("hex:") {
@@ -2528,7 +2528,7 @@ pub fn found_chart(args: &[String]) -> Result<()> {
     let qtop = founded.field.chart_charge_top(&rows, past, second).map_err(|e| e.to_string())?;
     let chi_top = founded.field.chart.as_ref().map_or(1, |c| c.chi.iter().map(|v| i64::from(v.unsigned_abs())).max().unwrap_or(1)).max(1);
     let entropy_bits = (64 - (levels.len() as u64).leading_zeros()) as i128; // the levels' count in bits, rounded up
-    let hi_size = ((entropy_bits << 48) / (i128::from(chi_top) * circles as i128 * i128::from(qtop.max(1)))).clamp(1, 1 << 20) as i64;
+    let hi_size = ((entropy_bits << (3 * holonics_engine::field::FACE_BITS)) / (i128::from(chi_top) * circles as i128 * i128::from(qtop.max(1)))).clamp(1, i128::from(i32::MAX)) as i64;
     println!("FOUND_CHART_RANGE charge_top={qtop} chi_top={chi_top} size_hi={hi_size} ms={}", started.elapsed().as_millis());
     let (mut lo, mut hi) = (0i64, hi_size);
     let phi = |a: i64, b: i64| -> (i64, i64) { let d = (b - a) * 382 / 1000; (a + d, b - d) };
