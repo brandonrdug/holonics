@@ -2921,7 +2921,15 @@ pub fn found_facets(args: &[String]) -> Result<()> {
     let j = je.min(jo);
     println!("FOUND_FACETS_AGREE evens->odds={je} odds->evens={jo} ms={}", started.elapsed().as_millis());
     if j == 0 {
-        return Err("no facet of her mutual loss presses the same way on both halves".into());
+        // [the lead, December 1 11:22 UTC] Play founds what her mutual loss points at; a grip where nothing presses the same way on both
+        // halves founds nothing and holds every facet as it stands, and the line goes on (on FP's grip at 1,800 the refusal here stopped it).
+        if held_width == 0 {
+            return Err("no facet of her mutual loss presses the same way on both halves".into());
+        }
+        let held = target.with_chart_regrown(&vec![true; held_width], &[]).map_err(|e| e.to_string())?;
+        write_new(out, held.to_text().as_bytes())?;
+        println!("FOUND_FACETS circles={circles} kept={held_width} founded=0 facets={held_width} ms={}", started.elapsed().as_millis());
+        return Ok(());
     }
     // each agreeing facet's two sides: its symbols' side `u` (one at its largest entry) and its circles' side, the regression's
     // direction in raw units `v_p ∝ (K̃ u)_p / σ_p` (the whitened tension carried back through each part's unit), in the charges' order

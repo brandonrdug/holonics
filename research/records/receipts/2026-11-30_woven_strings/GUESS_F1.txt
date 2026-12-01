@@ -251,3 +251,16 @@ sections, tries at zero). Read at each save, paired by row.
 - F10b: the same mean on the long copies stands at −3 bits a row or under.
 - F10c: the same mean on the code panel stands within ±0.02.
 The rule: the line takes the act where F10a or F10b holds with F10c.
+
+GUESS_F10 scored 2026-12-01 11:58 UTC, on p298 and p298b (e5ud; e5ue from FP's grip at 1,800, where no facet agreed on both halves and
+e5ud's founder refused: e5ue holds every facet there and founds none). The acts stood at 174 and 149 on 2^-16 (the held columns' own
+sizes 2,584 and 1,538). Paired, FP − FG at the same sections (bits a row, z):
+  1,800   code +0.002 (+0.1)   cross +0.015 (+0.7)   long +8.07 (+5.2)
+  2,400   code −0.012 (−0.8)   cross +0.109 (+2.1)   long +2.13 (+1.5)
+  3,000   code −0.015 (−0.8)   cross +0.032 (+0.9)   long +11.32 (+6.6)
+(a) MISSED: the mean is +0.052. (b) MISSED: the mean is +7.17, over FG at every save. (c) HELD: −0.008.
+The rule: not taken. Read: the act along the descent of the tension read on her mix's rows pushed her further into what the mix
+teaches, and the long copies, which the mix never holds past seven items, coded worse at every save. The misread term this time: an act
+turned the way the present tension descends is a step, and play's act is a draw at the part's spread with either sign, answered by the
+world (the formal record of December 1 §2.1); and a tension is a first-order read of one part's slope, which can found only what the
+mix already shows, where a pair's law is read only by playing the two together (§2.2). The joint wiggle is the next build.
