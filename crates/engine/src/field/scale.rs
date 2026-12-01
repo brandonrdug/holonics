@@ -967,12 +967,12 @@ impl Constitution {
 
     /// [the lead, December 1] The fovea's map's length (zero where the field holds none).
     pub fn fovea_len(&self) -> usize {
-        self.fovea.as_ref().map_or(0, |f| f.m.len())
+        self.fovea.as_ref().map_or(0, |f| f.k.len())
     }
 
     /// [definition; the lead, December 1] The fovea's map's first entry in the material, where the field holds one ([`Constitution::fovea`]).
     pub fn fovea_at(&self) -> Option<usize> {
-        self.fovea.as_ref().map(|f| self.material_len() - f.m.len())
+        self.fovea.as_ref().map(|f| self.material_len() - f.k.len())
     }
 
     /// [definition; the lead, November 30, #1314] The chart's columns' first entry in the material, where the field holds a chart
@@ -1080,9 +1080,9 @@ impl Constitution {
                 out.push((at + c.w.len() + c.chi.len(), c.bal.len(), FACE_BITS));
             }
         }
-        // [the lead, December 1] the fovea's map, on the faces' grain
+        // [the lead, December 1] the fovea's map over the read's word, on the faces' grain
         if let (Some(at), Some(f)) = (self.fovea_at(), self.fovea.as_ref()) {
-            out.push((at, f.m.len(), FACE_BITS));
+            out.push((at, f.k.len(), FACE_BITS));
         }
         out
     }
@@ -1152,9 +1152,9 @@ impl Constitution {
                 out.push(2 * c.circles as u64);
             }
         }
-        // the fovea's map reads the fovea's shares, a term a class it reads
+        // the fovea's map reads the fovea's read, a term a coordinate of the face's width
         if self.fovea.is_some() {
-            out.push(self.declaration.alphabet as u64);
+            out.push(self.declaration.width as u64);
         }
         out
     }
@@ -1186,7 +1186,7 @@ impl Constitution {
         let word: &[i32] = self.word.as_ref().map_or(&[], |w| &w.rows[..]);
         let heard: &[i32] = self.heard.as_ref().map_or(&[], |h| &h.gate[..]);
         let (chart, chi, bal): (&[i32], &[i32], &[i32]) = self.chart.as_ref().map_or((&[], &[], &[]), |c| (&c.w[..], &c.chi[..], &c.bal[..]));
-        self.theta.iter().chain(coarse.iter()).chain(glue.iter()).chain(word.iter()).chain(heard.iter()).chain(chart.iter()).chain(chi.iter()).chain(bal.iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.m[..]).iter())
+        self.theta.iter().chain(coarse.iter()).chain(glue.iter()).chain(word.iter()).chain(heard.iter()).chain(chart.iter()).chain(chi.iter()).chain(bal.iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.k[..]).iter())
     }
 
     /// The material entry `i` of [`Constitution::material_len`], mutable.
@@ -1197,7 +1197,7 @@ impl Constitution {
         };
         let word: &mut [i32] = self.word.as_mut().map_or(&mut [], |w| &mut w.rows[..]);
         let heard: &mut [i32] = self.heard.as_mut().map_or(&mut [], |h| &mut h.gate[..]);
-        let fov: &mut [i32] = self.fovea.as_mut().map_or(&mut [], |f| &mut f.m[..]);
+        let fov: &mut [i32] = self.fovea.as_mut().map_or(&mut [], |f| &mut f.k[..]);
         let (chart, chi, bal): (&mut [i32], &mut [i32], &mut [i32]) = match self.chart.as_mut() {
             Some(c) => (&mut c.w[..], &mut c.chi[..], &mut c.bal[..]),
             None => (&mut [], &mut [], &mut []),

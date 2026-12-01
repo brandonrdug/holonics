@@ -1782,7 +1782,7 @@ impl Learner {
         }
         let total = self.field.material_len();
         let mut field = self.field.clone();
-        field.fovea = Some(crate::field::fovea::FoveaRows::founded(field.declaration.alphabet));
+        field.fovea = Some(crate::field::fovea::FoveaRows::founded(field.declaration.alphabet, field.declaration.width));
         let from: Vec<Option<usize>> = (0..field.material_len()).map(|k| (k < total).then_some(k)).collect();
         self.with_field_mapped(field, from)
     }

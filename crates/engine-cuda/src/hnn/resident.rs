@@ -2643,7 +2643,7 @@ impl<'c> Resident<'c> {
         // symbol, each lag's evidence and weight, each place's shares, the fovea's term on the logits, and the face again.
         let fovea_card = match (field.fovea.as_ref(), strand_batch) {
             (Some(f), true) => {
-                let m = self.card.upload(&f.m).map_err(device)?;
+                let m = self.card.upload(&f.k).map_err(device)?;
                 let codes = self.timed(Kind::Alloc, || self.take::<i64>(sites.max(1))).map_err(device)?;
                 let weights = self.timed(Kind::Alloc, || self.take_zeroed::<i128>((sites * a).max(1))).map_err(device)?;
                 let none = self.timed(Kind::Alloc, || self.take::<i128>(sites.max(1))).map_err(device)?;
@@ -2657,7 +2657,8 @@ impl<'c> Resident<'c> {
                 let (mut wp3, mut np3, mut fc3, mut fv3, mut fn3) = (weights.device_ptr(), none.device_ptr(), fcls.device_ptr(), fval.device_ptr(), fnum.device_ptr());
                 self.launch("field_fovea_shares", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut wp3), arg(&mut np3), arg(&mut fc3), arg(&mut fv3), arg(&mut fn3)])?;
                 let (mut mp4, mut fc4, mut fv4, mut fn4, mut zp4) = (m.device_ptr(), fcls.device_ptr(), fval.device_ptr(), fnum.device_ptr(), z.device_ptr());
-                self.launch("field_fovea_logits", Self::cells(t64 * a as u64), THREADS, &mut [arg(words), arg(&mut mp4), arg(&mut fc4), arg(&mut fv4), arg(&mut fn4), arg(&mut zp4)])?;
+                let dw = field.declaration.width;
+                self.launch_shared("field_fovea_logits", (t64 as u32).clamp(1, 65_535), THREADS, (2 * dw * std::mem::size_of::<i64>()) as u32, &mut [arg(words), arg(&mut mp4), arg(&mut fc4), arg(&mut fv4), arg(&mut fn4), arg(&mut zp4)])?;
                 let (mut zp5, mut mp5, mut tp5) = (z.device_ptr(), masses.device_ptr(), totals.device_ptr());
                 self.launch("field_face", Self::warps(t64), THREADS, &mut [arg(words), arg(&mut zp5), arg(&mut mp5), arg(&mut tp5)])?;
                 Some((m, fcls, fval, fnum))

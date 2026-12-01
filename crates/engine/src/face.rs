@@ -52,11 +52,12 @@ impl Constitution {
         Ok(())
     }
 
-    /// [definition; the lead, December 1] **The fovea's term on her logits** ([`crate::field::fovea`]): `z(a) += rel(Σ_c M_(a c) f(c), 16)`
-    /// from the fovea's shares at the place; nothing where the field holds no fovea or no shares are given.
+    /// [definition; the lead, December 1] **The fovea's term on her logits** ([`crate::field::fovea`]): `z(a) += rel(⟨E(a), K r⟩, 16)`
+    /// from the fovea's shares at the place, through the read symbols' words; nothing where the field holds no fovea or no shares are given.
     pub(crate) fn fovea_join(&self, z: &mut [i64], fovea: Option<&[(usize, i64)]>) -> Result<()> {
         if let (Some(f), Some(shares)) = (self.fovea.as_ref(), fovea) {
-            for (zi, li) in z.iter_mut().zip(f.logits(shares)) {
+            let enc = &self.theta[self.layout.enc..self.layout.enc + self.declaration.alphabet * self.declaration.width];
+            for (zi, li) in z.iter_mut().zip(f.logits(enc, shares)) {
                 *zi = fit64(i128::from(*zi) + i128::from(li))?;
             }
         }

@@ -217,3 +217,140 @@ FF and FBc carried on to 1,800 sections each (p293), read in pairs at every save
 Read: the pairs swing between saves by more than their rows' scatter (cross from −0.09 to +0.09, long from +0.9 to −5.0), as the
 FB2 and TC2 pairs did; a pair's z reads the rows and not the walk between a line's states. Over the three saves the fovea's mean is
 code −0.023, cross −0.010, long −1.46 bits a row: the long copies lean its way and nothing stands yet over the walk.
+
+GUESS_F7 resumed 2026-12-01 09:25 UTC (p295, e5ub) and stopped by the lead at 10:08 UTC, incomplete: the grip at 1,800 read each of its
+twelve held facets by a host pass over the 213 rows (about 155 s each) and ran past its 2,400 s timeout before the tension was read, so the
+line went on to 2,400 from the ungripped state, which is not the arm. The readings it printed (removes, bits a place): 0.00044, 0.0023,
+0.00017, −0.00004, −0.00015, 0.00001, 0.00001, 0.00001, 0.00003, 0.00003, 0.00003, 0.00003, all kept. The limit is not raised: the held
+readings leave the grip's path (e5uc, `read-held-facets`, a reading beside the line, never in its step), and the grip keeps what it is
+for, the tension and the tries. Resumed from FG/to1800 as fixed (p296).
+
+GUESS_F7 scored 2026-12-01 10:46 UTC, on p296 (e5uc). The grips at 1,800 and 2,400 ran in 505 and 499 s (kept 12 and founded 2, kept 14
+and founded 1: fifteen facets at 3,000). Paired, FG − FB2 at the same sections (bits a row, z):
+  1,200   code −0.010 (−0.6)   cross −0.018 (−0.7)   long −3.53 (−1.7)
+  1,800   code −0.027 (−1.4)   cross −0.179 (−3.9)   long −4.94 (−3.0)
+  2,400   code −0.007 (−0.4)   cross −0.035 (−0.9)   long −2.41 (−1.8)
+  3,000   code +0.016 (+0.6)   cross +0.044 (+1.5)   long +5.70 (+2.8)
+(a) MISSED: at 3,000 the grips' long copies code over FB2's. (b) MISSED. (c) HELD.
+The rule: not taken. Over the four saves the means are code −0.007, cross −0.047, long −1.30, each inside the spread of its own saves.
+Read beside it, the levels (each line's mean bits a row at its save): the long copies rise on every line as it trains, FG 91.2, 90.6,
+94.0, 105.1; FB2 94.7, 95.6, 96.4, 99.4; TC2 (no facets) 99.3, 103.7, 105.2, 123.9; the cross panel rises a little on both (5.73 to
+5.95, 5.75 to 5.91) while the code panel falls (1.20 to 0.97, 1.21 to 0.96). What the line's mix does not hold (long copies) is
+displaced by what it does, and the facets' bank slows the displacement without stopping it; the grips' tries move the walk, not its
+direction.
+
+GUESS_F10, fixed 2026-12-01 10:58 UTC, before its run (e5ud). GUESS_F7's miss is a misread term of play, re-derived and built again: a try
+founded at zero columns emits nothing (its read adds nothing to her face, its drive nothing to her circles), so nothing answers it and it
+grows only as any entry grows by its gradient; play is an act answered in kind (the record of November 23 §1). The try is founded as an
+act: its columns at the held facets' standing spread (the root mean square of the found state's columns less the read mean's), along its
+circles' side, turned the way her mutual loss descends along it. The second misread term, a grip on a clock the program counts (every 600
+sections) where her own state should call it, is the next arm's; this arm changes one term. FP: from FG/to1200 (its STATE.600, the grip
+read on its MEAN.600) with grips at 1,200, 1,800 and 2,400 that act, to 3,000; control FG at the same sections (grips at the same
+sections, tries at zero). Read at each save, paired by row.
+- F10a: the mean over the three saves of FP − FG on the cross panel stands at −0.05 bits a row or under.
+- F10b: the same mean on the long copies stands at −3 bits a row or under.
+- F10c: the same mean on the code panel stands within ±0.02.
+The rule: the line takes the act where F10a or F10b holds with F10c.
+
+GUESS_F10 scored 2026-12-01 11:55 UTC, on p298 and p298b (e5ud; e5ue from FP's grip at 1,800, where no facet agreed on both halves and
+e5ud's founder refused: e5ue holds every facet there and founds none). The acts stood at 174 and 149 on 2^-16 (the held columns' own
+sizes 2,584 and 1,538). Paired, FP − FG at the same sections (bits a row, z):
+  1,800   code +0.002 (+0.1)   cross +0.015 (+0.7)   long +8.07 (+5.2)
+  2,400   code −0.012 (−0.8)   cross +0.109 (+2.1)   long +2.13 (+1.5)
+  3,000   code −0.015 (−0.8)   cross +0.032 (+0.9)   long +11.32 (+6.6)
+(a) MISSED: the mean is +0.052. (b) MISSED: the mean is +7.17, over FG at every save. (c) HELD: −0.008.
+The rule: not taken. Read: the act along the descent of the tension read on her mix's rows pushed her further into what the mix
+teaches, and the long copies, which the mix never holds past seven items, coded worse at every save. The misread term this time: an act
+turned the way the present tension descends is a step, and play's act is a draw at the part's spread with either sign, answered by the
+world (the formal record of December 1 §2.1); and a tension is a first-order read of one part's slope, which can found only what the
+mix already shows, where a pair's law is read only by playing the two together (§2.2). The joint wiggle is the next build.
+
+GUESS_W1, fixed 2026-12-01 11:59 UTC, before its read (e5uf, `read-weave`, a host ruler on FG/to3000's MEAN.600 with its STATE.600 for
+the spreads). Each of the material's 62 families (a part with a size and a spread) is wiggled at once at its own spread over its size,
+signs drawn for each row and draw, and each row's code over its reference answer read at +, − and unmoved; pairs demodulated from the
+even part. Its development read (64 units of the long copies' 32 rows) named a coupling planted at five standard errors first (z 6.1) and
+stood at chance elsewhere (4 pairs of 1,891 at three standard errors, about 5 by chance). The read: the long copies at 200 draws (6,400
+units), and the code and cross panels together at 8 draws (7,424 units), a coupling planted on the pair (0, 1) in each and read apart.
+- W1a: on the long copies, more than twice chance's count of pairs stands at three standard errors (over 10 of 1,891).
+- W1b: on the long copies, the strongest pair that is not the planted one stands at |z| 5 or more while each of its parts' own z
+  stands under 2: a coupling no part's own read shows.
+- W1c: the same on the code and cross panels together.
+What follows: where W1b or W1c holds, a center is founded at that pair (the formal record §2.3: founding is answered play), on the card.
+
+GUESS_W1 scored 2026-12-01 12:09 UTC, on p299 (e5uf). The long copies: 6,400 units in 8.3 minutes; the code and cross panels: 7,424 units
+in 1.7 minutes. The planted coupling read at z 4.3, 3.7 and 4.2 (planted at five standard errors on a pair whose own coupling reads about
+−1), second or third of 1,891 in each group.
+(a) HELD: 14 pairs at three standard errors on the long copies, about 5 by chance.
+(b) MISSED: the long copies' strongest pairs join the parts whose own slopes are largest: a × loud −4.5 (own z +34.4, −32.1), a × w +4.2,
+w × loud −4.0, out × w −4.0, out × b −3.8, a × b +3.7, b × w +3.7.
+(c) MISSED: over code and cross together a × w +5.6, a × b +5.2, b × w +4.5, each part's own z over 5; on the code panel alone a × b
++4.7 with own z +0.5 and −0.3, under the fixed 5.
+Read: at the grain of the material's families the weave is the pair contact's own product, its drives a and b and its return w (each
+pair's coupling positive: the contact's output is their product), which the machine already holds as one object; a center founded there
+would copy the contact. The families are too coarse a partition of her parts: a family holds every head's drive at once. What the long
+copies show is first order and large: they code better with the contacts' drives quieter (a +34, b +26, w +17 by their own z) and her
+face sharper where a site is loud (loud −32), the slopes of a passage her mix never holds. The next read takes her parts at their own
+grain: each head, each carry circle, each facet.
+
+GUESS_W2, fixed 2026-12-01 12:11 UTC, before its read (e5ug, read-weave at a finer grain): the parts are each facet (its chart column and
+its symbols' side), the carry's circles as one, and every other family whole (74 parts with a size and a spread; the bank's 32 circles'
+turn and leak rows stand under one unit of spread and are left out). The same rows, draws and planted check (on the pair 40, 41).
+- W2a: on the long copies, a pair that joins a facet stands at |z| 4 or more, outside the contact's a, b and w.
+- W2b: on the code and cross panels together, the same.
+
+GUESS_W2 scored 2026-12-01 12:22 UTC, on p300 (e5ug). The planted coupling read at z 6.1 on the long copies and 4.0 over code and cross.
+(a) MISSED: no pair that joins a facet stands at |z| 4 on the long copies; the strongest, facet13 × facet14, at −3.4 among 2,701 pairs
+(19 at three standard errors, about 7 by chance), and no facet's own z stands over 1.4. (b) MISSED: on code and cross the strongest
+facet pair stands at −3.6 (facet8 × v_bias) and no facet's own z over 1.9.
+Read: the fifteen facets, at their own spread, move no panel's code on their own and join no part; they are inert at this grain, which
+their removal readings (0.00001 to 0.0023 bits a place) had said. The weave stands where W1 found it, the pair contact's own product
+(a × w +8.0, a × b +7.5, b × w +7.1 over code and cross), and on the long copies the slopes are first order (a +34, b +26, w +19, loud
+−33). The fovea's misread term (the formal record §4.3): its read enters her face as a value added through a map founded at zero and
+learned at the line's rate from short copies, where the record's fovea is a second receiver whose read is weighed against the periphery
+by its share, a partition of the place between two receivers; the next build reads that premise at the place a long copy stops.
+
+The two receivers' premise, read 2026-12-01 12:24 UTC (e5uh read-fovea, by the answer's item), at the place a long copy stops. Her face's
+code of the reference symbol against the code two receivers give it at their ceiling (the fovea's lag shares each reading its lag's
+symbol whole, the no-source share handed to her face), millibits a place, on FG/to3000's mean (FF2/MEAN.1200, the fovea's line, alike):
+                         capitals: face   two      digits: face   two
+  items 1 to 3, item         466   3,021              278   2,596
+  items 4 to 6, item         594   2,248            1,858   2,476
+  items 7 to 9, item         637   1,780            1,429   1,479
+  items 7 to 9, after      1,254      52            1,274      34
+  items 10 to 12, item     2,195     321            3,931     457
+  items 10 to 12, after    4,199       1            3,816       1
+  items 13 on, item        3,193       0            4,196       0
+  items 13 on, after       2,552       0            1,543       0
+Read: the receivers are complementary. Her face holds a copy's first items and is lost from the ninth (two to four bits a place, and
+four bits on the space after items 10 to 12, where she writes a line feed), where the fovea's read holds it whole. Early, the fovea's
+point reads cost three bits a place, because a chance agreement with a few bits of evidence takes the place from a face that had it. So
+the share of each receiver is to be read from its own running code since its release, the fovea's read entering through a chart of its
+own that begins flat (a receiver with no code yet holds no share), and the chart is over the read symbol's word, never a table of free
+rows, so what a copy of capitals and digits teaches reaches the lowercase letters her mix holds out.
+
+GUESS_F11, fixed 2026-12-01 12:32 UTC, before its parity and its run (e5ui). The fovea's map over the read symbol's word (the record's
+§6.5): its read `r = rel(Σ f E, 16)`, its lift `y = rel(K r, 16)` with `K` `[D][D]` founded at zero, `z(a) += rel(⟨E(a), y⟩, 16)`, in place
+of the `[A][A]` table. Host: the founding keeps every face, and the map's covector met the code's difference at every probed entry. Its
+parity on FB2_fovw_parity (the map planted near a sixty-fourth of the identity), then FW from FB2's STATE.2400 (FB2_fovw) for 600
+sections and FW2 1,200 more, read at each save beside the control (FBc, FBc2, the same sections without a fovea) and beside FF (the
+table's fovea, the same sections).
+- F11a: the mean over the three saves of FW − FBc on the long copies stands at −5 bits a row or under.
+- F11b: the same on the cross panel stands at −0.05 bits a row or under.
+- F11c: the same on the code panel stands within ±0.03.
+- F11d: at +1,800, the long copies' first lines run at least two items longer on average than FBc2's.
+The rule: the line takes the word's fovea where F11a or F11d holds with F11c.
+
+GUESS_F11 scored 2026-12-01 13:13 UTC, on p301 (e5ui). Parity EQUAL on FB2_fovw_parity (3 sections, every site and entry); FW's sections
+at a median of 941 ms (FBc's 922). Paired against the control at the same sections (bits a row, z), FW, FW2 at +1,200 and +1,800:
+  code    +0.008 (+0.3)   −0.014 (−0.6)   −0.013 (−0.4)    mean −0.006
+  cross   −0.084 (−3.5)   +0.017 (+0.4)   +0.058 (+1.5)    mean −0.003
+  long    −9.38 (−5.2)    −13.68 (−7.7)   −4.48 (−2.4)     mean −9.18
+Against FF (the table's fovea, the same sections) the long copies' mean is −7.72. Writes at +1,800: the long copies' first lines run 9.94
+items against FBc2's 9.66 (FF2's 9.59), the first slip at item 5.06 against 4.84, no long copy written whole by either; the cross panel
+413 of 672 against 421, the lowercase rows 0 of 32 under every move for both.
+(a) HELD. (b) MISSED. (c) HELD. (d) MISSED.
+The rule: the line takes the word's fovea (F11a with F11c). Read: through the word, the one map takes the copies her mix shows and the
+long copies' reference items cost nine bits a row less at every save, where the table's fovea had moved them by one and a half; her
+writes still close the line near the eighth item, because the code of the reference falls while the draw at the stop still takes the line
+feed her habit holds. The face and the fovea's read still meet as logits added; the partition between two receivers by each one's own
+running code, which lets the read take the place where her face is lost, is the next build.
