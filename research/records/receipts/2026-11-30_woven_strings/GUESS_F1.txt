@@ -524,3 +524,7 @@ The rule: not taken. Read: her own drafts are as short as her habit (18 places a
 in kind and taught nothing past the eighth item, at more than twice a section's time. The line carried as it stands (FWE4, 5,400
 sections past FWE's founding) reads code 0.37, cross 5.05 and long 30.9 bits a row, with code 214 of 256 and cross 438 of 672 written
 whole.
+
+GUESS_L1, fixed 2026-12-01 20:54 UTC, before its run (e5uq): the line (FWE4's STATE.1800, the fovea's word map, its budget and its gate's
+weight on the evidence) carried 3,600 sections as it stands while the dwell's law is derived, read at each save and written at +1,800 and
++3,600. At +3,600: the code panel at 0.35 bits a row or under; the long copies at 30 or under; code written whole 216 of 256 or more.
