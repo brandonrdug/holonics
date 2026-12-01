@@ -248,6 +248,23 @@ with), the lift `y = rel(K r, 16)` with `K` `[D][D]` material founded at zero (e
 `δy`), and the encodings' covector through this path is held. A copy of any set shown teaches the one map every symbol's word passes
 through, and the share between the two receivers by each one's own running code is the arm after it.
 
+## 6.6 The word's fovea measured, and the two receivers' budget to build
+
+**Measured.** The fovea's map over the read symbol's word, carried 1,800 sections from FB2's 2,400 beside the same sections without a
+fovea, coded the long copies 9.38, 13.68 and 4.48 bits a row under the control at its three saves (z −5.2, −7.7, −2.4; the table's
+fovea had moved them by about 1.5), code and cross level; its card parity was EQUAL on a planted state and gate 3 EQUAL on the line.
+The line takes it (GUESS_F11). Her writes did not move: the long copies' first lines run 9.9 items against the control's 9.7, and no
+long copy is written whole. The reference's later items cost less, while the draw at the stop still takes the line feed her habit holds.
+
+**What follows.** The fovea's read and her face still meet as logits added, so the read can tilt her face and never take a place from it.
+The engine already joins a second receiver's point shares with her face under one budget: the heard rows' second face (November 30,
+`Constitution::heard_mix` and `heard_joined`), `J(a) = w m(a) + g s(a) T` with the gate `g` the second mass of `tempered([0, ℓ], 1)`,
+`ℓ = rel(⟨gate, r̂⟩, 24) + bias` read from the place's own read and located by deposition, held a grain under one, with its return on
+host and card. The fovea's shares are such point shares, by its own evidence against the hypothesis of no source (the formal record
+§4.3's partition). So the fovea joins her face under a budget of its own: its gate rows `[D + 1]` founded at zero (a gate of zero keeps
+every face hers, bit for bit), its shares `f(c)` joined as the heard shares are, its gate's covector and her face's scaled return as the
+heard join's. Where her face is lost and the fovea's evidence stands, the comparison opens the gate; where her face holds, it keeps it.
+
 ## 7. What this could repeat
 
 - **A form handed in place of one grown** (the hand chart, the handed bank): every facet here is located from her mutual loss and
