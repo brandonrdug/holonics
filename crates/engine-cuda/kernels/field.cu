@@ -36,7 +36,8 @@ typedef __int128 wide;
 typedef unsigned __int128 uwide;
 
 // [the lead, November 21, E3 of #1088] The host's widths, written by the build script from `holonics_engine::width::kernel_widths`
-// (FACE_BITS, MATERIAL_BITS, MOVE_BITS, COVECTOR_BITS, UNIT_BITS, CONTACT_BITS, CONTACT_BACK, SHARE_BITS, TEMPER_TOP, LN2_FACE_BITS, PACE_BITS).
+// (FACE_BITS, MATERIAL_BITS, MOVE_BITS, COVECTOR_BITS, UNIT_BITS, CONTACT_BITS, CONTACT_BACK, SHARE_BITS, TEMPER_TOP, LN2_FACE_BITS, PACE_BITS,
+// READ_BITS).
 #include "widths.cuh"
 // [theory, November 11 00:22] The bias offset of an affine map with no bias: no bias is added. Since the carry circles' charts took their biases
 // (November 11 17:25) no driver passes it; the affine kernels keep the branch, which every plain map shares.
@@ -8709,10 +8710,33 @@ extern "C" __global__ void field_heard_second(FieldWords w, const uint64_t *own_
     }
 }
 
+// [definition; the lead, December 1] **The open site one period back**: at an open site of a strand's region, the open site `P` places before
+// it in the same region (its place counted from the region's open stream), or none where the place is under `P` (the host's balance in
+// `strand_pass`: the charge one period back is zero before the region).
+__device__ __forceinline__ bool period_back(const FieldWords &w, uint64_t t, uint32_t p, uint64_t *back) {
+    const uint32_t r = w.site_region[t];
+    const uint64_t first = w.region_off[r], all = w.region_off[r + 1] - first;
+    const uint64_t heard = heard_of(w, r, (uint32_t)all);
+    const uint64_t place = t - first - heard;
+    if (t < first + heard || place < p) {
+        return false;
+    }
+    *back = t - p;
+    return true;
+}
+
+// The balance's difference `ΔQm_k(t) = Qm_k(t) − Qm_k(t − P_k)` at an open site, part `part` (the host's in `strand_pass`).
+__device__ __forceinline__ wide balance_diff(const FieldWords &w, const int32_t *pqm, uint64_t C, uint32_t B, const uint32_t *periods, uint64_t t, uint32_t k, uint32_t part) {
+    const uint64_t col = (part ? C : 0) + (C - B + k);
+    uint64_t b;
+    const wide back = period_back(w, t, periods[k], &b) ? (wide)pqm[b * 2 * C + col] : 0;
+    return (wide)pqm[t * 2 * C + col] - back;
+}
+
 // [definition; the lead, November 30, #1314] **The chart's read at each open place** (the host's `ChartRows::read`): `s_j = Σ_(k<B)
 // rel(w_kjr Re Qm_k + w_kji Im Qm_k, 16)` from the last tick's charges of the field's last `B` circles (`pqm`, `[t][2C]`), on `2^(−16)`;
 // zero at a site that is no open place. One thread a site.
-extern "C" __global__ void field_chart_s(FieldWords w, const int32_t *pqm, uint32_t C, uint32_t B, uint32_t J, const int32_t *cw, int64_t *s) {
+extern "C" __global__ void field_chart_s(FieldWords w, const int32_t *pqm, uint32_t C, uint32_t B, uint32_t J, const int32_t *cw, int64_t *s, const uint32_t *periods, const int32_t *cb) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
         for (uint32_t j = 0; j < J; j++) {
             wide sum = 0;
@@ -8720,6 +8744,11 @@ extern "C" __global__ void field_chart_s(FieldWords w, const int32_t *pqm, uint3
                 for (uint32_t k = 0; k < B; k++) {
                     const wide qr = pqm[t * 2 * C + (C - B + k)], qi = pqm[t * 2 * C + C + (C - B + k)];
                     sum += rel((wide)cw[(k * 2) * J + j] * qr + (wide)cw[(k * 2 + 1) * J + j] * qi, FACE_BITS);
+                    // [the lead, December 1] the balance, where the chart reads one
+                    if (periods) {
+                        const wide dr = balance_diff(w, pqm, C, B, periods, t, k, 0), di = balance_diff(w, pqm, C, B, periods, t, k, 1);
+                        sum += rel((wide)cb[(k * 2) * J + j] * dr + (wide)cb[(k * 2 + 1) * J + j] * di, FACE_BITS);
+                    }
                 }
             }
             s[t * J + j] = (int64_t)sum;
@@ -8785,6 +8814,28 @@ extern "C" __global__ void field_chart_back(FieldWords w, const int32_t *pqm, ui
         sum = warp_sum(sum);
         if (lane == 0) {
             dw[e] = sum;
+        }
+    }
+}
+
+// [definition; the lead, December 1] **The balance's columns' covector** (the host's `ChartRows::returned`): `δb_kjp = Σ_t rel(g_j ΔQm_k part,
+// 16)` over the open places. One warp an entry.
+extern "C" __global__ void field_chart_bal_back(FieldWords w, const int32_t *pqm, uint32_t C, uint32_t B, uint32_t J, const uint32_t *periods, const int64_t *g, wide *db) {
+    const uint32_t lane = threadIdx.x & 31;
+    const uint64_t warps = (uint64_t)gridDim.x * (blockDim.x >> 5);
+    const uint64_t entries = (uint64_t)B * 2 * J;
+    for (uint64_t e = ((uint64_t)blockIdx.x * blockDim.x + threadIdx.x) >> 5; e < entries; e += warps) {
+        const uint32_t j = e % J, part = (e / J) % 2, k = e / (2 * J);
+        wide sum = 0;
+        for (uint64_t t = lane; t < w.T; t += 32) {
+            if (!w.unresolved[t] || skipped_row(w, t)) {
+                continue;
+            }
+            sum += rel((wide)g[t * J + j] * balance_diff(w, pqm, C, B, periods, t, k, part), FACE_BITS);
+        }
+        sum = warp_sum(sum);
+        if (lane == 0) {
+            db[e] = sum;
         }
     }
 }
@@ -8884,7 +8935,7 @@ extern "C" __global__ void field_facet_drive_back(FieldWords w, uint32_t B, uint
 // to the open place's term of `Qm`'s covector in `tick_return`): at each open place `δQm_kp = Σ_j rel(g_j w_kpj, 16)` (`g` the chart's
 // read covector, `field_chart_g`'s), added to the pair's part `h` at that place (`field_pair_scan_pre`'s) for the chart's circles, so the
 // chain carries it back. The last tick's alone (the tick whose charges the chart read). One thread a site and chart circle.
-extern "C" __global__ void field_chart_dq(FieldWords w, uint32_t B, uint32_t J, const int32_t *cw, const int64_t *g, int64_t *dh) {
+extern "C" __global__ void field_chart_dq(FieldWords w, uint32_t B, uint32_t J, const int32_t *cw, const int64_t *g, int64_t *dh, const uint32_t *periods, const int32_t *cb) {
     const uint64_t C = w.carry, c2 = 2 * C;
     const uint64_t cells = (uint64_t)w.T * B;
     for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
@@ -8897,9 +8948,184 @@ extern "C" __global__ void field_chart_dq(FieldWords w, uint32_t B, uint32_t J, 
             dr += rel((wide)g[t * J + j] * (wide)cw[(k * 2) * J + j], FACE_BITS);
             di += rel((wide)g[t * J + j] * (wide)cw[(k * 2 + 1) * J + j], FACE_BITS);
         }
+        // [the lead, December 1] the balance's difference returns to the charge now, and (field_chart_dq_back) negated one period back
+        if (periods) {
+            for (uint32_t j = 0; j < J; j++) {
+                dr += rel((wide)g[t * J + j] * (wide)cb[(k * 2) * J + j], FACE_BITS);
+                di += rel((wide)g[t * J + j] * (wide)cb[(k * 2 + 1) * J + j], FACE_BITS);
+            }
+        }
         const uint64_t gr = t * c2 + (C - B) + k;
         dh[gr] = fit64((wide)dh[gr] + dr, w.status);
         dh[gr + C] = fit64((wide)dh[gr + C] + di, w.status);
+    }
+}
+
+// [definition; the lead, December 1] **The balance's difference returned one period back**: at each open site, minus the difference's
+// covector of the open site one period after it (`Σ_j rel(g_j b_kj part, 16)` read there), so each site writes its own slot alone. After
+// `field_chart_dq`. One thread a site and chart circle.
+extern "C" __global__ void field_chart_dq_back(FieldWords w, uint32_t B, uint32_t J, const int64_t *g, int64_t *dh, const uint32_t *periods, const int32_t *cb) {
+    const uint64_t C = w.carry, c2 = 2 * C;
+    const uint64_t cells = (uint64_t)w.T * B;
+    for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
+        const uint64_t t = c / B, k = c % B;
+        if (!w.unresolved[t]) {
+            continue;
+        }
+        const uint64_t ahead = t + periods[k];
+        uint64_t b;
+        if (ahead >= w.T || !w.unresolved[ahead] || skipped_row(w, ahead) || !period_back(w, ahead, periods[k], &b) || b != t) {
+            continue;
+        }
+        wide dr = 0, di = 0;
+        for (uint32_t j = 0; j < J; j++) {
+            dr += rel((wide)g[ahead * J + j] * (wide)cb[(k * 2) * J + j], FACE_BITS);
+            di += rel((wide)g[ahead * J + j] * (wide)cb[(k * 2 + 1) * J + j], FACE_BITS);
+        }
+        const uint64_t gr = t * c2 + (C - B) + k;
+        dh[gr] = fit64((wide)dh[gr] - dr, w.status);
+        dh[gr + C] = fit64((wide)dh[gr + C] - di, w.status);
+    }
+}
+
+// [definition; the lead, December 1, Brandon's message of 05:43 UTC] **The fovea** (the host's `field::fovea` in the strand's pass). First
+// the code the face before it gave each open place's symbol (zero at a region's first place), on `2^(−20)` bits. One thread a site.
+extern "C" __global__ void field_fovea_codes(FieldWords w, const uint64_t *masses, const uwide *totals, int64_t *codes) {
+    for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
+        int64_t code = 0;
+        if (w.unresolved[t]) {
+            const uint32_t r = w.site_region[t];
+            const uint64_t first = w.region_off[r], heard = heard_of(w, r, (uint32_t)(w.region_off[r + 1] - first));
+            // the place's own symbol, the known site's at the same place (an open site's class is its target, a mark where it is not
+            // compared)
+            if (t > first + heard) {
+                code = level_face_code(masses[t * w.A + w.classes[first + (t - first - heard)]], totals[t]);
+            }
+        }
+        codes[t] = code;
+    }
+}
+
+// Then each open place's weight a class (`[t][A]` on `2^(−62)`, zero first): each lag's evidence, the codes of the places that agree back
+// from the place, its weight `2^(E − top)` read through the exponential's resident face and added to the class one lag back; and the
+// weight of no source, `2^(−top)`, beside them in `none`. One thread a site, its own row alone.
+extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *codes, uwide *weights, uwide *none) {
+    for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
+        none[t] = 0;
+        if (!w.unresolved[t]) {
+            continue;
+        }
+        const uint32_t r = w.site_region[t];
+        const uint64_t first = w.region_off[r], heard = heard_of(w, r, (uint32_t)(w.region_off[r + 1] - first));
+        if (t < first + heard) {
+            continue;
+        }
+        const uint64_t i = t - first - heard;
+        const auto cls = [&](uint64_t q) -> uint32_t { return w.classes[first + q]; };
+        const auto code = [&](uint64_t q) -> int64_t { return codes[first + heard + q]; };
+        const auto evidence = [&](uint64_t d, bool *met) -> wide {
+            wide e = 0;
+            uint64_t k = 1;
+            while (k + d <= i && cls(i - k) == cls(i - k - d)) {
+                e += code(i - k);
+                k += 1;
+            }
+            *met = k > 1;
+            return e;
+        };
+        const auto at_face = [&](wide e) -> wide { return rel(e, READ_BITS - FACE_BITS); };
+        wide top = 0;
+        bool any = false;
+        for (uint64_t d = 1; d < i; d++) {
+            bool met;
+            const wide e = at_face(evidence(d, &met));
+            if (met) {
+                top = (!any || e > top) ? e : top;
+                any = true;
+            }
+        }
+        if (!any) {
+            continue;
+        }
+        top = top > 0 ? top : 0;
+        for (uint64_t d = 1; d < i; d++) {
+            bool met;
+            const wide e = at_face(evidence(d, &met));
+            if (met) {
+                weights[t * w.A + cls(i - d)] += (uwide)below_one_face(e - top, w.face, w.digits);
+            }
+        }
+        none[t] = (uwide)below_one_face(-top, w.face, w.digits);
+    }
+}
+
+// Then each place's shares, compacted: `share = (weight 2^16) / (none + Σ weight)` at each class whose share stands, in class order, with
+// their count. One thread a site.
+extern "C" __global__ void field_fovea_shares(FieldWords w, const uwide *weights, const uwide *none, uint32_t *fcls, int64_t *fval, uint32_t *fn) {
+    for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
+        uint32_t n = 0;
+        if (w.unresolved[t] && none[t] != 0) {
+            uwide total = none[t];
+            for (uint32_t c = 0; c < w.A; c++) {
+                total += weights[t * w.A + c];
+            }
+            for (uint32_t c = 0; c < w.A; c++) {
+                const uwide wc = weights[t * w.A + c];
+                const int64_t share = wc == 0 ? 0 : (int64_t)((wc << FACE_BITS) / total);
+                if (share > 0) {
+                    fcls[t * w.A + n] = c;
+                    fval[t * w.A + n] = share;
+                    n += 1;
+                }
+            }
+        }
+        fn[t] = n;
+    }
+}
+
+// Then the fovea's term on the logits: `z(a) += rel(Σ_j M_(a c_j) f_j, 16)`. One thread a site and symbol.
+extern "C" __global__ void field_fovea_logits(FieldWords w, const int32_t *m, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, int64_t *z) {
+    const uint64_t cells = (uint64_t)w.T * w.A;
+    for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
+        const uint64_t t = c / w.A;
+        const uint32_t a = c % w.A;
+        if (!w.unresolved[t] || fn[t] == 0) {
+            continue;
+        }
+        wide sum = 0;
+        for (uint32_t j = 0; j < fn[t]; j++) {
+            sum += (wide)m[(uint64_t)a * w.A + fcls[t * w.A + j]] * (wide)fval[t * w.A + j];
+        }
+        z[c] = fit64((wide)z[c] + rel(sum, FACE_BITS), w.status);
+    }
+}
+
+// And its return: `δM_(a c) = Σ_t rel(δz_t(a) f_t(c), 16)`. One block a row `a`, its threads striding the sites, each term added into the
+// block's own row of ring sums (two's complement words: any order gives the host's bits).
+extern "C" __global__ void field_fovea_back(FieldWords w, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, const int64_t *dz, wide *dm) {
+    extern __shared__ unsigned long long acc[];
+    for (uint32_t a = blockIdx.x; a < w.A; a += gridDim.x) {
+        for (uint32_t c = threadIdx.x; c < w.A; c += blockDim.x) {
+            acc[c] = 0;
+        }
+        __syncthreads();
+        for (uint64_t t = threadIdx.x; t < w.T; t += blockDim.x) {
+            if (!w.unresolved[t]) {
+                continue;
+            }
+            const wide d = dz[t * w.A + a];
+            if (d == 0) {
+                continue;
+            }
+            for (uint32_t j = 0; j < fn[t]; j++) {
+                atomicAdd(&acc[fcls[t * w.A + j]], (unsigned long long)(int64_t)rel(d * (wide)fval[t * w.A + j], FACE_BITS));
+            }
+        }
+        __syncthreads();
+        for (uint32_t c = threadIdx.x; c < w.A; c += blockDim.x) {
+            dm[(uint64_t)a * w.A + c] = (wide)(int64_t)acc[c];
+        }
+        __syncthreads();
     }
 }
 

@@ -962,25 +962,35 @@ fn uncharted(ht: &[i64], v: &[i64], width: usize, out: &mut [i64]) -> Result<()>
 impl Constitution {
     /// The material's length: the field's, and with a level the level's field's and the glue's.
     pub fn material_len(&self) -> usize {
-        self.theta.len() + self.scale.as_ref().map_or(0, |s| s.coarse.theta.len() + s.glue.len()) + self.word.as_ref().map_or(0, |w| w.rows.len()) + self.heard.as_ref().map_or(0, |h| h.gate.len()) + self.chart.as_ref().map_or(0, |c| c.material_len())
+        self.theta.len() + self.scale.as_ref().map_or(0, |s| s.coarse.theta.len() + s.glue.len()) + self.word.as_ref().map_or(0, |w| w.rows.len()) + self.heard.as_ref().map_or(0, |h| h.gate.len()) + self.chart.as_ref().map_or(0, |c| c.material_len()) + self.fovea_len()
+    }
+
+    /// [the lead, December 1] The fovea's map's length (zero where the field holds none).
+    pub fn fovea_len(&self) -> usize {
+        self.fovea.as_ref().map_or(0, |f| f.m.len())
+    }
+
+    /// [definition; the lead, December 1] The fovea's map's first entry in the material, where the field holds one ([`Constitution::fovea`]).
+    pub fn fovea_at(&self) -> Option<usize> {
+        self.fovea.as_ref().map(|f| self.material_len() - f.m.len())
     }
 
     /// [definition; the lead, November 30, #1314] The chart's columns' first entry in the material, where the field holds a chart
     /// ([`Constitution::chart`]).
     pub fn chart_at(&self) -> Option<usize> {
-        self.chart.as_ref().map(|c| self.material_len() - c.material_len())
+        self.chart.as_ref().map(|c| self.material_len() - self.fovea_len() - c.material_len())
     }
 
     /// [definition; the lead, November 30] The heard rows' gate's first entry in the material (`a`, then `b` after the lift's width), where
     /// the field holds them ([`Constitution::heard`]).
     pub fn heard_at(&self) -> Option<usize> {
-        self.heard.as_ref().map(|h| self.material_len() - self.chart.as_ref().map_or(0, |c| c.material_len()) - h.gate.len())
+        self.heard.as_ref().map(|h| self.material_len() - self.fovea_len() - self.chart.as_ref().map_or(0, |c| c.material_len()) - h.gate.len())
     }
 
     /// [definition; the lead, November 30] The symbol's word's first entry in the material and its tables' starts, where the field holds
     /// one ([`Constitution::word`]).
     pub fn word_at(&self) -> Option<(usize, Vec<crate::field::symbol_word::Table>)> {
-        let after = self.heard.as_ref().map_or(0, |h| h.gate.len()) + self.chart.as_ref().map_or(0, |c| c.material_len());
+        let after = self.heard.as_ref().map_or(0, |h| h.gate.len()) + self.chart.as_ref().map_or(0, |c| c.material_len()) + self.fovea_len();
         self.word.as_ref().map(|w| (self.material_len() - after - w.rows.len(), self.word_tables(w.tables).unwrap_or_default()))
     }
 
@@ -1065,6 +1075,14 @@ impl Constitution {
         if let (Some(at), Some(c)) = (self.chart_at(), self.chart.as_ref()) {
             out.push((at, c.w.len(), FACE_BITS));
             out.push((at + c.w.len(), c.chi.len(), FACE_BITS));
+            // [the lead, December 1] the balance's columns, on the faces' grain
+            if c.balanced() {
+                out.push((at + c.w.len() + c.chi.len(), c.bal.len(), FACE_BITS));
+            }
+        }
+        // [the lead, December 1] the fovea's map, on the faces' grain
+        if let (Some(at), Some(f)) = (self.fovea_at(), self.fovea.as_ref()) {
+            out.push((at, f.m.len(), FACE_BITS));
         }
         out
     }
@@ -1130,6 +1148,13 @@ impl Constitution {
         // [the lead, December 1] the chart's columns read their circles' two parts, its symbols' side its width of terms
         if let Some(c) = &self.chart {
             out.extend([2 * c.circles as u64, c.width as u64]);
+            if c.balanced() {
+                out.push(2 * c.circles as u64);
+            }
+        }
+        // the fovea's map reads the fovea's shares, a term a class it reads
+        if self.fovea.is_some() {
+            out.push(self.declaration.alphabet as u64);
         }
         out
     }
@@ -1160,8 +1185,8 @@ impl Constitution {
         };
         let word: &[i32] = self.word.as_ref().map_or(&[], |w| &w.rows[..]);
         let heard: &[i32] = self.heard.as_ref().map_or(&[], |h| &h.gate[..]);
-        let (chart, chi): (&[i32], &[i32]) = self.chart.as_ref().map_or((&[], &[]), |c| (&c.w[..], &c.chi[..]));
-        self.theta.iter().chain(coarse.iter()).chain(glue.iter()).chain(word.iter()).chain(heard.iter()).chain(chart.iter()).chain(chi.iter())
+        let (chart, chi, bal): (&[i32], &[i32], &[i32]) = self.chart.as_ref().map_or((&[], &[], &[]), |c| (&c.w[..], &c.chi[..], &c.bal[..]));
+        self.theta.iter().chain(coarse.iter()).chain(glue.iter()).chain(word.iter()).chain(heard.iter()).chain(chart.iter()).chain(chi.iter()).chain(bal.iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.m[..]).iter())
     }
 
     /// The material entry `i` of [`Constitution::material_len`], mutable.
@@ -1172,11 +1197,12 @@ impl Constitution {
         };
         let word: &mut [i32] = self.word.as_mut().map_or(&mut [], |w| &mut w.rows[..]);
         let heard: &mut [i32] = self.heard.as_mut().map_or(&mut [], |h| &mut h.gate[..]);
-        let (chart, chi): (&mut [i32], &mut [i32]) = match self.chart.as_mut() {
-            Some(c) => (&mut c.w[..], &mut c.chi[..]),
-            None => (&mut [], &mut []),
+        let fov: &mut [i32] = self.fovea.as_mut().map_or(&mut [], |f| &mut f.m[..]);
+        let (chart, chi, bal): (&mut [i32], &mut [i32], &mut [i32]) = match self.chart.as_mut() {
+            Some(c) => (&mut c.w[..], &mut c.chi[..], &mut c.bal[..]),
+            None => (&mut [], &mut [], &mut []),
         };
-        self.theta.iter_mut().chain(coarse.iter_mut()).chain(glue.iter_mut()).chain(word.iter_mut()).chain(heard.iter_mut()).chain(chart.iter_mut()).chain(chi.iter_mut())
+        self.theta.iter_mut().chain(coarse.iter_mut()).chain(glue.iter_mut()).chain(word.iter_mut()).chain(heard.iter_mut()).chain(chart.iter_mut()).chain(chi.iter_mut()).chain(bal.iter_mut()).chain(fov.iter_mut())
     }
 
     /// [definition; theory, November 13, the design record §4.4 and §4.9] **The news of every place** of a region, on the code's grain: at

@@ -815,7 +815,7 @@ impl Constitution {
         // [the lead, December 1] The chart's covector of the charges it read at each open place (`[n][2B]`), for the last tick's circles.
         let mut chart_dq: Option<Vec<i64>> = self.chart.as_ref().map(|c| vec![0i64; n * 2 * c.circles]);
         {
-            let reads: Vec<BlankRead> = (1..n).map(|t| self.face_of_heard(&pass.last[(n + t) * dw..(n + t + 1) * dw], &reaches, pass.heard_at(t, dw), pass.chart_at(t))).collect::<Result<_>>()?;
+            let reads: Vec<BlankRead> = (1..n).map(|t| self.face_of_heard(&pass.last[(n + t) * dw..(n + t + 1) * dw], &reaches, pass.heard_at(t, dw), pass.chart_at(t), pass.fovea_at(t))).collect::<Result<_>>()?;
             let mut ys: Vec<Vec<i64>> = Vec::with_capacity(reads.len());
             for (t, read) in (1..n).zip(&reads) {
                 // A place read and not compared ([`UNCOMPARED`]) takes no covector: its face's covector is zero, so every term it adds is
@@ -856,8 +856,30 @@ impl Constitution {
                     c.returned(&dz, q, &mut g[at..at + c.material_len()]);
                     // and the charges it read, whose covector the last tick's circles carry back ([`ChartRows::charges_returned`])
                     if let Some(cd) = chart_dq.as_mut() {
-                        cd[t * 2 * c.circles..(t + 1) * 2 * c.circles].copy_from_slice(&c.charges_returned(&dz));
+                        let back = c.charges_returned(&dz);
+                        let b2 = 2 * c.circles;
+                        for (slot, &v) in cd[t * b2..(t + 1) * b2].iter_mut().zip(&back[..b2]) {
+                            *slot += v;
+                        }
+                        // [the lead, December 1] the balance's difference returns to the charge now and, negated, to the charge one period back
+                        if c.balanced() {
+                            for i in 0..b2 {
+                                let (kk, d) = (i % c.circles, back[b2 + i]);
+                                cd[t * b2 + i] += d;
+                                let p = c.periods[kk] as usize;
+                                if t >= p {
+                                    cd[(t - p) * b2 + i] -= d;
+                                }
+                            }
+                        }
                     }
+                }
+                // [the lead, December 1] The fovea's map takes the logits' covector through the fovea's shares at the place.
+                if let (Some(f), Some(at), Some(shares)) = (self.fovea.as_ref(), self.fovea_at(), pass.fovea_at(t)) {
+                    if g.len() < at + f.m.len() {
+                        return refuse("the fovea's return into a covector that does not span the field's material");
+                    }
+                    f.returned(&dz, shares, &mut g[at..at + f.m.len()]);
                 }
                 let mut dy = vec![0i64; dw];
                 for (i, slot) in dy.iter_mut().enumerate() {

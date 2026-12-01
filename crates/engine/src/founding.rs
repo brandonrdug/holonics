@@ -24,7 +24,7 @@ impl Constitution {
         let rings: Vec<(usize, Vec<(i64, i64)>)> = ring_periods(declaration.turned_slots(), declaration.reach).into_iter().map(|n| (n, (0..n.min(declaration.reach)).map(|r| ring_phasor(r, n, pi)).collect())).collect();
         let exponential = Exponential::new(FACE_BITS);
         let decays = rings.iter().map(|&(n, _)| (0..declaration.reach).map(|d| skin_decay(d, n, pi, &exponential)).collect()).collect();
-        let mut out = Self { declaration, theta, layout, rings, decays, exponential, fine: Exponential::new(MATERIAL_BITS), pi, scale: None, per_blank_clock: false, bare_stretch: false, mirror_strength: None, lock_carry: None, ruler_leak: None, ruler_leak_hold: false, ruler_scan_carry: false, ruler_friction: None, ruler_skin_k: None, ruler_skin_places: false, ruler_cut: None, fade_skin_k: None, twin_skin_k: Vec::new(), twin_decays: Vec::new(), ruler_state_grain: None, ruler_lane_grain: None, ruler_far: 0, ruler_level: 0, mark: None, word: None, heard: None, chart: None };
+        let mut out = Self { declaration, theta, layout, rings, decays, exponential, fine: Exponential::new(MATERIAL_BITS), pi, scale: None, per_blank_clock: false, bare_stretch: false, mirror_strength: None, lock_carry: None, ruler_leak: None, ruler_leak_hold: false, ruler_scan_carry: false, ruler_friction: None, ruler_skin_k: None, ruler_skin_places: false, ruler_cut: None, fade_skin_k: None, twin_skin_k: Vec::new(), twin_decays: Vec::new(), ruler_state_grain: None, ruler_lane_grain: None, ruler_far: 0, ruler_level: 0, mark: None, word: None, heard: None, chart: None, fovea: None };
         // [the lead, November 24] A field whose rings hold their fades forms their skins from its material ([`Declaration::fade`]).
         out.refresh_fade().expect("a fade past its chart");
         out
@@ -602,6 +602,48 @@ impl Constitution {
         let mut out = self.clone();
         out.chart = Some(crate::field::chart::ChartRows::founded(circles, width, chi));
         let from: Vec<Option<usize>> = (0..out.material_len()).map(|k| (k < total).then_some(k)).collect();
+        Ok((out, from))
+    }
+
+    /// [definition; the lead, December 1, Brandon's message of 05:43 UTC] **The field whose chart reads the balance**
+    /// ([`crate::field::chart::ChartRows::with_balance`]): each chart circle's period read from its own turn (the period whose bank chart,
+    /// [`crate::carry::bank_chart`], stands nearest the turn's bias: the bank's turn row stands at zero and its bias moves at the held
+    /// rate), the balance's columns laid last at zero.
+    pub fn with_chart_balance(&self) -> Result<(Self, Vec<Option<usize>>)> {
+        let Some(c) = self.chart.as_ref() else { return refuse("a balance on a field with no chart") };
+        let (circles, b) = (self.declaration.carry, c.circles);
+        let l = &self.layout;
+        let mut periods = Vec::with_capacity(b);
+        for k in circles - b..circles {
+            let q = self.theta[l.carry_bias + k];
+            // the period whose bank chart gives this turn: the bank's own form, matched whole (a circle founded otherwise has none)
+            // `q = 2 tan(π/P)` on `2^(−16)`: near `2π/P`, so the period stands near `2π 2^16 / q`, and the bank's own chart is matched
+            // whole within a quarter of that guess (`tan` passes `x` most at the bank's shortest periods)
+            if q <= 0 {
+                return refuse("a chart circle whose turn is no bank period's");
+            }
+            let guess = (2 * crate::ratio::half_turn(crate::field::FACE_BITS) / i128::from(q)) as u32;
+            let reach = guess / 4 + 2;
+            // the period whose bank chart stands nearest the turn the circle holds now (a held bank's turn moves at its held rate)
+            let p = (guess.saturating_sub(reach).max(3)..=guess + reach).filter_map(|p| crate::carry::bank_chart(p).ok().map(|(qq, _)| (p, (i64::from(qq) - i64::from(q)).abs()))).min_by_key(|&(_, d)| d).map(|(p, _)| p);
+            periods.push(p.ok_or(TowerError::Refused("a chart circle whose turn is no bank period's"))?);
+        }
+        let total = self.material_len();
+        let mut out = self.clone();
+        out.chart = Some(c.with_balance(periods)?);
+        let from: Vec<Option<usize>> = (0..out.material_len()).map(|k| (k < total).then_some(k)).collect();
+        Ok((out, from))
+    }
+
+    /// [definition; the lead, December 1] **The field with its chart regrown at a grip** ([`crate::field::chart::ChartRows::regrown`]):
+    /// the facets `keep` marks stay, the rest go dormant, `extra_chi` founded after them at zero columns; the material before the chart is
+    /// kept. Also the map over the whole material from each entry to the old one it copies.
+    pub fn with_chart_regrown(&self, keep: &[bool], extra_chi: &[i32]) -> Result<(Self, Vec<Option<usize>>)> {
+        let (Some(c), Some(at)) = (self.chart.as_ref(), self.chart_at()) else { return refuse("a chart regrown on a field with no chart") };
+        let (rows, map) = c.regrown(keep, extra_chi)?;
+        let mut out = self.clone();
+        out.chart = Some(rows);
+        let from: Vec<Option<usize>> = (0..out.material_len()).map(|k| if k < at { Some(k) } else { map[k - at].map(|o| at + o) }).collect();
         Ok((out, from))
     }
 
@@ -1729,6 +1771,40 @@ impl Learner {
             return refuse("a learner founds its chart after its held step is read");
         }
         let (field, from_map) = self.field.with_chart(circles, width, chi)?;
+        self.with_field_mapped(field, from_map)
+    }
+
+    /// [definition; the lead, December 1] **The learner with a fovea** ([`crate::field::fovea`]): its map laid last at zero, so every face is
+    /// the state's, bit for bit; its placement is her own coincidences, and only its map deposits. Refused where it holds one.
+    pub fn with_fovea(&self) -> Result<Self> {
+        if self.field.fovea.is_some() {
+            return refuse("a fovea on a field that holds one");
+        }
+        let total = self.field.material_len();
+        let mut field = self.field.clone();
+        field.fovea = Some(crate::field::fovea::FoveaRows::founded(field.declaration.alphabet));
+        let from: Vec<Option<usize>> = (0..field.material_len()).map(|k| (k < total).then_some(k)).collect();
+        self.with_field_mapped(field, from)
+    }
+
+    /// [definition; the lead, December 1] **The learner whose chart reads the balance** ([`Constitution::with_chart_balance`]).
+    pub fn with_chart_balance(&self) -> Result<Self> {
+        let (field, from_map) = self.field.with_chart_balance()?;
+        self.with_field_mapped(field, from_map)
+    }
+
+    /// [definition; the lead, December 1] **The learner with its chart regrown at a grip** ([`Constitution::with_chart_regrown`]): every kept
+    /// entry carries its moments, every founded entry opens at zero.
+    pub fn with_chart_regrown(&self, keep: &[bool], extra_chi: &[i32]) -> Result<Self> {
+        if self.held.is_some() {
+            return refuse("a learner regrows its chart after its held step is read");
+        }
+        let (field, from_map) = self.field.with_chart_regrown(keep, extra_chi)?;
+        self.with_field_mapped(field, from_map)
+    }
+
+    /// The learner over `field`, each entry's moments read from the old entry `from_map` names (zero where none).
+    fn with_field_mapped(&self, field: Constitution, from_map: Vec<Option<usize>>) -> Result<Self> {
         let mapped = |v: &[i32]| -> Vec<i32> { from_map.iter().map(|o| o.map_or(0, |i| v[i])).collect() };
         let first = from_map.iter().map(|o| o.map_or(0, |i| self.first[i])).collect();
         let second = from_map.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();

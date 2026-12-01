@@ -133,3 +133,87 @@ written on the voices. The question: does the bank with its facets come to stand
 - F6b (0.35): at 3,000, FB's cross code under TC's (z under −2).
 - F6c (0.50): FB's code panel within TC's scatter or under it.
 The rule: the line takes the bank with its facets where F6a or F6b holds with F6c.
+
+GUESS_F7, fixed 2026-12-01 05:14 UTC, before its run. The expression controller in the line: at each grip (every 600 sections) the
+facets held are each read for what they remove now (their columns zeroed) and kept while that pays their coordinates' upkeep, and new
+facets are founded on what remains at the price with their choice (found-facets on a state that holds facets). The first grip on FB's
+STATE.600 (from its MEAN.600): its three facets remove 0.0014, 0.0009 and 0.0006 bits a place against an upkeep of 0.0003 and are kept,
+and one is founded on the residual (0.00054), with the line feed on its low side. FG: from that state, 600 sections, a grip, and so on
+to 3,000 in all, read at every save as FB2 is (the same sections, no grip).
+- F7a (0.35): at 3,000, FG's long copies code under FB2's (paired, z under −2).
+- F7b (0.30): at 3,000, FG's cross code under FB2's (z under −2).
+- F7c (0.50): FG's code panel within FB2's scatter or under it.
+The rule: the line takes the grips where F7a or F7b holds with F7c.
+
+GUESS_F7 amended 2026-12-01 05:49 UTC, before FG trains, on Brandon's message of 05:43 UTC (growth is play, never a ledger): the
+grips found every facet her mutual loss points at the same way on both halves, at zero columns, as a try, and retire none; what a
+facet removes and its upkeep are read beside it and gate nothing. FB_grip is founded again so (the priced grip's state is set aside as
+FB_grip.priced). The predictions and the rule stand as fixed.
+
+GUESS_F8, fixed 2026-12-01 06:03 UTC, before its parity and its run (e5ua). The balance (Brandon, 05:43 UTC: a stereophonic read
+for equilibrium of attention): each of the text bank's 32 chart circles is read beside its own charge one period back (periods 5 to
+157, each read from the circle's own turn), the balance's columns founded at zero on FB's STATE.600. FBB: 600 sections from it, the
+control FB2's first 600 (the same state, the same sections, no balance). Read in pairs by read-panel-code, and written on the whole panel.
+- F8a (0.45): FBB's long copies' code under FB2+600's (paired, z under −2).
+- F8b (0.35): voice 64's write at under 0.40 static, and voices 32 and 96 at FB's period strength or over.
+- F8c (0.50): the code and cross panels' code within their scatter of FB2+600's or under.
+The rule: the line takes the balance where F8a or F8b holds with F8c.
+
+GUESS_F6 scored 2026-12-01 06:04 UTC, on p289 (e5tz): FB2 and TC2 trained 2,400 sections each from their STATE.600 (medians 940 and
+919 ms), read by read-panel-code at each save (bits a place; paired FB2 − TC2 in bits a row, z):
+              +600                       +1,200                     +1,800                     +2,400 (3,000 in all)
+  code        0.365 0.369 −0.010 (−0.5)  0.333 0.333 +0.002 (+0.1)  0.314 0.319 −0.014 (−0.5)  0.290 0.289 +0.005 (+0.2)
+  cross       0.922 0.926 −0.024 (−0.7)  0.955 0.937 +0.116 (+3.1)  0.954 0.966 −0.077 (−2.6)  0.948 0.955 −0.045 (−1.1)
+  long        1.933 2.027 −4.57 (−2.2)   1.950 2.117 −8.17 (−3.5)   1.968 2.146 −8.72 (−3.0)   2.029 2.529 −24.53 (−7.2)
+(a) HELD: at 3,000 the bank with its facets codes the long copies 24.5 bits a row under the line (z −7.2), and the gap widened at every
+save. (b) MISSED: cross −0.045 (z −1.1), the pairs swinging between saves. (c) HELD: code within its scatter at every save.
+The rule: the line takes the text bank with its facets. Read: both lines lose the long copies as they train on, the line without the
+bank fastest (1.76 to 2.53 bits a place over 2,400 sections, where FB2 went 1.77 to 2.03); the bank's held circles with their facets keep
+what a long copy needs as the line's mix carries her away from it.
+
+GUESS_F8 scored 2026-12-01 06:54 UTC, on p291b (e5ua; the first p291 was killed by the host's memory at 06:09 UTC, three host
+jobs running at once). The balance's parity EQUAL; FBB trained 600 sections at a median of 927 ms. Paired against FB2's first 600 (bits a
+row, z): code +0.031 (+1.5), cross +0.042 (+1.7), long copies +0.35 (+0.3). Voices 0.10 at 205 (static 0.327), 0.30 at 105, 0.10 at 284
+(static 0.669), 0.17 at 40; long copies' writes: first slip 4.06, runs 4.
+(a) MISSED. (b) MISSED: voice 32 over FB's (0.30 against 0.16), voice 96 under (0.17 against 0.27), voice 64 at 0.669. (c) HELD.
+The rule: not taken at 600 sections. Its columns founded at zero carry the balance's covector from the first section; what they read
+at 600 is inside the panels' scatter.
+
+GUESS_F9, fixed 2026-12-01 07:06 UTC, before its parity and its run (e5ub). The fovea (Brandon, 05:43 UTC; the formal thread's §4.3):
+placed at each open place by her own coincidences weighed by her own codes, released where a place disagrees, its value map founded at
+zero and learned. The premise read on TC2 at 3,000 sections: 0.84 of its mass on a long copy's next symbol where her face put 0.44 to
+0.48. FF: found-fovea on FB2's STATE.2400 (the line taken: the text bank with its facets, 3,000 sections), 600 sections; the control
+FBc: FB2's STATE.2400 carried the same 600 sections. Read in pairs by read-panel-code, and written on the whole panel.
+- F9a (0.55): FF's long copies' code under FBc's (paired, z under −2).
+- F9b (0.35): FF's long copies' writes run on into one item fewer times than FBc's, and their mean first slip stands over FBc's.
+- F9c (0.50): the code and cross panels' code within their scatter of FBc's or under (the fovea reads nothing on sums and products
+  that it could take from the face).
+The rule: the line takes the fovea where F9a holds with F9c.
+
+GUESS_F7 read 2026-12-01 07:41 UTC, incomplete: the run (p290c, e5tz.grip) was stopped by the lead at 07:40 UTC after 1,800
+sections in all and one grip (at 1,200: the held facets removed 0.0008, 0.0008, 0.0003, 0.00001 and −0.00013 bits a place, all kept, and
+seven tries founded, twelve facets), to give the card and the host to the fovea. Paired against FB2 at the same sections (bits a row, z):
+  1,200 (before any grip but the first founding's)   code −0.010 (−0.6)   cross −0.018 (−0.7)   long −3.53 (−1.7)
+  1,800 (600 sections after the grip at 1,200)        code −0.027 (−1.4)   cross −0.179 (−3.9)   long −4.94 (−3.0)
+At 1,800 both F7a's and F7b's directions stand under z −2 with F7c's code within its scatter; read at 3,000 as fixed, it is owed. The play
+controller resumes from FG/to1800 after the fovea's arm.
+
+GUESS_F9 scored 2026-12-01 08:31 UTC, on p292c (e5ub). The fovea's parity EQUAL (after its codes read each place's own symbol: an
+open site's class is its target, a mark at an uncompared place). FF and FBc trained 600 sections (medians 918 and 922 ms). Paired, FF − FBc
+(bits a row, z): code −0.015 (−0.6); cross −0.091 (−3.8), by kind sum −0.241, close −0.135, reverse −0.121, copy −0.059, product −0.059,
+difference +0.064; long copies +0.88 (+0.6). Writes: code 169 against 164 of 256, cross 415 against 423 of 672; long copies' first slip 4.53
+against 3.81, one run into one item against two; voices 0.23 at 142, 0.34 at 91, 0.09 at 182 (static 0.615), 0.25 at 44 against 0.26 at
+358, 0.17 at 90, 0.10 at 155 (0.668), 0.22 at 180.
+(a) MISSED: the long copies' code does not move at 600 sections. (b) HELD. (c) HELD.
+The rule: not taken by its letter. Read: the fovea's placement already carries 0.84 of its mass to a long copy's next symbol; what it does to
+her face is its value map, founded at zero and learned at the line's rate from the copies the line's mix holds (short ones mostly), and in
+600 sections it took the short copies, closes, reversals and sums (z −3.8) and not yet the long ones. FF and FBc are carried on 1,200 more
+sections each and read at every save.
+
+FF and FBc carried on to 1,800 sections each (p293), read in pairs at every save (FF − FBc, bits a row, z):
+  +600    code −0.015 (−0.6)   cross −0.091 (−3.8)   long +0.88 (+0.6)
+  +1,200  code −0.013 (−0.5)   cross −0.028 (−0.9)   long −0.31 (−0.2)
+  +1,800  code −0.041 (−1.1)   cross +0.088 (+2.4)   long −4.95 (−2.6)
+Read: the pairs swing between saves by more than their rows' scatter (cross from −0.09 to +0.09, long from +0.9 to −5.0), as the
+FB2 and TC2 pairs did; a pair's z reads the rows and not the walk between a line's states. Over the three saves the fovea's mean is
+code −0.023, cross −0.010, long −1.46 bits a row: the long copies lean its way and nothing stands yet over the walk.

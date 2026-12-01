@@ -269,6 +269,9 @@ pub(crate) struct StrandForward {
     /// [definition; the lead, November 30, #1314] Where the field holds a chart ([`crate::field::chart`]): each open place's bank charges
     /// at the last tick (`[B]` real parts, then `[B]` imaginary, on `2^(−16)`); empty elsewhere.
     pub(crate) chart: Vec<Vec<i64>>,
+    /// [definition; the lead, December 1] Where the field holds a fovea ([`crate::field::fovea`]): each open place's shares (empty at a
+    /// place the fovea reads nothing).
+    pub(crate) fovea: Vec<Vec<(usize, i64)>>,
 }
 
 impl StrandForward {
@@ -284,6 +287,11 @@ impl StrandForward {
     /// The bank's charges at open place `t` for the chart, where the field holds one.
     pub(crate) fn chart_at(&self, t: usize) -> Option<&[i64]> {
         self.chart.get(t).map(Vec::as_slice).filter(|q| !q.is_empty())
+    }
+
+    /// The fovea's shares at open place `t`, where the field holds a fovea.
+    pub(crate) fn fovea_at(&self, t: usize) -> Option<&[(usize, i64)]> {
+        self.fovea.get(t).map(Vec::as_slice).filter(|f| !f.is_empty())
     }
 }
 
@@ -2277,7 +2285,18 @@ impl Constitution {
                 }
                 out.chart = (0..n).map(|t| {
                     let at = (n + t) * c2;
-                    (first..circles).map(|kk| cell.qm[at + kk]).chain((first..circles).map(|kk| cell.qm[at + circles + kk])).collect()
+                    let mut q: Vec<i64> = (first..circles).map(|kk| cell.qm[at + kk]).chain((first..circles).map(|kk| cell.qm[at + circles + kk])).collect();
+                    // [the lead, December 1] the balance: each charge beside its own one period back (zero before the region), their difference
+                    if c.balanced() {
+                        let back = |kk: usize, part: usize| -> i64 {
+                            let p = c.periods[kk - first] as usize;
+                            if t >= p { cell.qm[(n + t - p) * c2 + part * circles + kk] } else { 0 }
+                        };
+                        let now: Vec<i64> = q.clone();
+                        q.extend((first..circles).map(|kk| now[kk - first] - back(kk, 0)));
+                        q.extend((first..circles).map(|kk| now[c.circles + kk - first] - back(kk, 1)));
+                    }
+                    q
                 }).collect();
             }
             if keep {
@@ -2304,7 +2323,15 @@ impl Constitution {
                 out.shares[t] = joint.iter().enumerate().map(|(u, &v)| (u, (v as u128) << (SHARE_BITS - COVECTOR_BITS))).collect();
             }
         }
-        out.faces = x[n * dw..].chunks_exact(dw).enumerate().map(|(t, yt)| self.readout_face_heard(yt, &reaches, out.heard_at(t, dw), out.chart_at(t))).collect::<Result<_>>()?;
+        out.faces = x[n * dw..].chunks_exact(dw).enumerate().map(|(t, yt)| self.readout_face_heard(yt, &reaches, out.heard_at(t, dw), out.chart_at(t), None)).collect::<Result<_>>()?;
+        // [the lead, December 1] The fovea ([`crate::field::fovea`]): its shares at each open place from the places' classes and the code
+        // the face before it gave each symbol, then each face again with its term.
+        if self.fovea.is_some() {
+            // (the face's own code, `TowerFace::code`, the card's `level_face_code`: the same integers)
+            let codes: Vec<i64> = (0..n).map(|t| if t == 0 { 0 } else { out.faces[t].code(classes[t]) }).collect();
+            out.fovea = (0..n).map(|t| crate::field::fovea::FoveaRows::shares(&self.exponential, classes, &codes, t)).collect();
+            out.faces = x[n * dw..].chunks_exact(dw).enumerate().map(|(t, yt)| self.readout_face_heard(yt, &reaches, out.heard_at(t, dw), out.chart_at(t), out.fovea_at(t))).collect::<Result<_>>()?;
+        }
         if keep {
             out.last = x;
         }

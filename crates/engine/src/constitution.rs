@@ -45,6 +45,8 @@ pub struct Constitution {
     /// [definition; the lead, November 30, #1314] **The circle bank read through the symbols' chart** ([`crate::field::chart`]): its columns
     /// laid last in the material after the heard rows.
     pub chart: Option<crate::field::chart::ChartRows>,
+    /// [definition; the lead, December 1] **The fovea** ([`crate::field::fovea`]): its value map, laid last in the material.
+    pub fovea: Option<crate::field::fovea::FoveaRows>,
     /// [measurement; agent-inferred, November 6] Where set, every silent place runs its own per-blank rate past the last arrival
     /// too (the clock before §16.47's one-rate stretch), a declared comparison; not part of the state.
     pub per_blank_clock: bool,
@@ -374,6 +376,10 @@ impl Constitution {
         if let Some(c) = &self.chart {
             out.push_str(&c.to_text());
         }
+        // [the lead, December 1] The fovea last ([`Constitution::fovea`]).
+        if let Some(f) = &self.fovea {
+            out.push_str(&f.to_text());
+        }
         out
     }
 
@@ -518,7 +524,27 @@ impl Constitution {
             if circles == 0 || circles > field.declaration.carry || width == 0 || chi.len() != field.declaration.alphabet * width || cols.len() != crate::field::chart::ChartRows::len(circles, width) {
                 return refuse("a chart past the field's circles, of no width, or whose chart or columns are not the alphabet's and the bank's");
             }
-            field.chart = Some(crate::field::chart::ChartRows { circles, width, chi, w: cols });
+            let mut chart = crate::field::chart::ChartRows { circles, width, chi, w: cols, periods: Vec::new(), bal: Vec::new() };
+            // [the lead, December 1] the chart's balance, where it reads one
+            if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("balance ")) {
+                lines.next();
+                let periods: Vec<u32> = head.split(' ').skip(1).map(|x| x.parse::<u32>().map_err(|_| TowerError::Refused("a balance whose periods are not counts"))).collect::<Result<_>>()?;
+                let bal = read_numbers::<i32>(lines.next())?;
+                if periods.len() != circles || periods.contains(&0) || bal.len() != crate::field::chart::ChartRows::len(circles, width) {
+                    return refuse("a balance that is not one period a circle and the columns' extent");
+                }
+                (chart.periods, chart.bal) = (periods, bal);
+            }
+            field.chart = Some(chart);
+        }
+        // [the lead, December 1] The fovea after the chart ([`Constitution::fovea`]).
+        if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("fovea ")) {
+            lines.next();
+            let a: usize = head.split(' ').nth(1).and_then(|x| x.parse().ok()).ok_or(TowerError::Refused("a fovea whose alphabet is not a count"))?;
+            if a != field.declaration.alphabet {
+                return refuse("a fovea that is not the field's alphabet's");
+            }
+            field.fovea = Some(crate::field::fovea::FoveaRows::read(a, read_numbers::<i32>(lines.next())?)?);
         }
         Ok(field)
     }

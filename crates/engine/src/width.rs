@@ -44,6 +44,8 @@ pub fn kernel_widths() -> Vec<(&'static str, i128)> {
         ("TEMPER_TOP", crate::navigator::TEMPER_TOP),
         ("LN2_FACE_BITS", i128::from(crate::navigator::LN2_FACE_BITS)),
         ("PACE_BITS", i128::from(crate::navigator::PACE_BITS)),
+        // [the lead, December 1] the codes' grain, which the fovea's evidence is read in
+        ("READ_BITS", i128::from(READ_BITS)),
     ]
 }
 

@@ -3004,6 +3004,88 @@ fn a_chart_founded_at_zero_keeps_every_face_and_its_columns_return_their_codes_d
         }
     }
     assert!(4 * agree >= 3 * read, "the chart's circles' drive rows against the code's difference: {agree} of {read}");
+    // [the lead, December 1] The balance: each chart circle's charge read beside its own one period back; with its columns planted, its
+    // columns and the chart circles' drive rows take the code's difference (the difference returns to both charges it reads).
+    let mut balanced = planted.clone();
+    {
+        let c = balanced.chart.as_mut().unwrap();
+        let periods: Vec<u32> = (0..c.circles as u32).map(|k| 2 + k).collect();
+        *c = c.with_balance(periods).unwrap();
+        for (k, v) in c.bal.iter_mut().enumerate() {
+            *v = if k % 3 == 0 { 1 << 14 } else { -(3 << 13) };
+        }
+    }
+    let text = balanced.to_text();
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the balance round-trips");
+    let bat = balanced.chart_at().unwrap() + { let c = balanced.chart.as_ref().unwrap(); c.w.len() + c.chi.len() };
+    let bpass = balanced.strand_pass(&classes, true, past).unwrap();
+    let mut bg = vec![0i128; balanced.material_len()];
+    balanced.strand_returned(&classes, &classes, &bpass, &mut bg).unwrap();
+    let (mut read, mut agree) = (0, 0);
+    let bl = balanced.chart.as_ref().unwrap().bal.len();
+    for k in 0..bl {
+        let nudged = |delta: i32| { let mut f = balanced.clone(); f.chart.as_mut().unwrap().bal[k] += delta; f };
+        let delta = 1 << 10;
+        let measured = code(&nudged(delta)) - code(&nudged(-delta));
+        let predicted = (bg[bat + k] * 2 * i128::from(delta)) >> (24 + FACE_BITS - 20);
+        read += 1;
+        agree += usize::from((measured as i128 - predicted).abs() <= predicted.abs() / 4 + 64 * classes.len() as i128);
+        eprintln!("BALANCE_PROBE k={k} measured={measured} predicted={predicted}");
+    }
+    assert!(4 * agree >= 3 * read, "the balance's columns against the code's difference: {agree} of {read}");
+    let (mut read, mut agree) = (0, 0);
+    for e in [first, first + 1, f / 2 + first] {
+        for i in 0..3usize {
+            let idx = l.b + e * dw + i;
+            let nudged = |delta: i32| { let mut fl = balanced.clone(); fl.theta[idx] += delta; fl };
+            let delta: i32 = 1 << 18;
+            let measured = code(&nudged(delta)) - code(&nudged(-delta));
+            let predicted = (bg[idx] * 2 * i128::from(delta)) >> 44;
+            read += 1;
+            agree += usize::from((measured as i128 - predicted).abs() <= predicted.abs() / 4 + 64 * classes.len() as i128);
+            eprintln!("BALANCE_DRIVE_PROBE e={e} i={i} measured={measured} predicted={predicted}");
+        }
+    }
+    assert!(4 * agree >= 3 * read, "the drive rows under the balance against the code's difference: {agree} of {read}");
+}
+
+/// [definition; the lead, December 1] **The fovea founded at zero keeps every face, and its map returns the code's difference**: on a strand
+/// that repeats itself the fovea's shares stand where the repeat's earlier symbol is, a fovea founded at zero leaves every face as it was,
+/// and with its map planted the map's covector matches the code's difference (its placement is held: what it reads moves no share).
+#[test]
+fn a_fovea_founded_at_zero_keeps_every_face_and_its_map_returns_the_codes_difference() {
+    let past = true;
+    let mut field = circled_shaped(1);
+    let d = field.declaration;
+    let classes: Vec<usize> = [1usize, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1].iter().map(|&c| c % d.alphabet).collect();
+    let plain = field.strand_pass(&classes, false, past).unwrap().faces;
+    field.fovea = Some(crate::field::fovea::FoveaRows::founded(d.alphabet));
+    let pass = field.strand_pass(&classes, false, past).unwrap();
+    assert_eq!(pass.faces, plain, "founded at zero, every strand face kept");
+    assert!(pass.fovea.iter().skip(6).all(|f| !f.is_empty()), "past the first repeat the fovea reads at every place: {:?}", pass.fovea);
+    let mut planted = field.clone();
+    for (k, v) in planted.fovea.as_mut().unwrap().m.iter_mut().enumerate() {
+        *v = if k % (d.alphabet + 1) == 0 { 3 << 14 } else if k % 3 == 0 { -(1 << 14) } else { 1 << 13 };
+    }
+    assert_ne!(planted.strand_pass(&classes, false, past).unwrap().faces, plain, "planted, the faces move");
+    let text = planted.to_text();
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the fovea round-trips");
+    let code = |f: &Constitution| -> i64 { f.strand_pass(&classes, false, past).unwrap().faces.iter().zip(&classes).skip(1).map(|(fc, &c)| crate::field::ratio_code(fc.masses[c], fc.total)).sum() };
+    let pass = planted.strand_pass(&classes, true, past).unwrap();
+    let mut g = vec![0i128; planted.material_len()];
+    planted.strand_returned(&classes, &classes, &pass, &mut g).unwrap();
+    let at = planted.fovea_at().unwrap();
+    let (mut read, mut agree) = (0, 0);
+    for k in (0..planted.fovea.as_ref().unwrap().m.len()).filter(|&k| g[at + k] != 0) {
+        let nudged = |delta: i32| { let mut f = planted.clone(); f.fovea.as_mut().unwrap().m[k] += delta; f };
+        let delta = 1 << 10;
+        let measured = code(&nudged(delta)) - code(&nudged(-delta));
+        let predicted = (g[at + k] * 2 * i128::from(delta)) >> (24 + FACE_BITS - 20);
+        read += 1;
+        agree += usize::from((measured as i128 - predicted).abs() <= predicted.abs() / 4 + 64 * classes.len() as i128);
+        eprintln!("FOVEA_PROBE k={k} measured={measured} predicted={predicted}");
+    }
+    assert!(read > 0 && 4 * agree >= 3 * read, "the fovea's map against the code's difference: {agree} of {read}");
 }
 
 /// [definition; the lead, November 30] **A bank of circles at coprime periods**: its periods are primes spread by a circle's own band;

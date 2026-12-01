@@ -146,8 +146,13 @@ impl<'c> Resident<'c> {
             // [the lead, December 1] The chart read the last tick's charges at the open places: its covector of them joins the pair's part there.
             if let (Some(fc), true) = (*self.facet.borrow(), field.chart.is_some()) {
                 if at == fc.last && fc.g != 0 {
-                    let (mut b, mut j, mut wp, mut gp, mut dhp2) = (fc.b, fc.j, fc.w, fc.g, dh.device_ptr());
-                    self.launch("field_chart_dq", Self::cells((sites * fc.b as usize) as u64), THREADS, &mut [arg(words), arg(&mut b), arg(&mut j), arg(&mut wp), arg(&mut gp), arg(&mut dhp2)])?;
+                    let (mut b, mut j, mut wp, mut gp, mut dhp2, mut pp, mut cbp) = (fc.b, fc.j, fc.w, fc.g, dh.device_ptr(), fc.periods, fc.cb);
+                    self.launch("field_chart_dq", Self::cells((sites * fc.b as usize) as u64), THREADS, &mut [arg(words), arg(&mut b), arg(&mut j), arg(&mut wp), arg(&mut gp), arg(&mut dhp2), arg(&mut pp), arg(&mut cbp)])?;
+                    // [the lead, December 1] the balance's difference, negated, one period back
+                    if fc.periods != 0 {
+                        let (mut b2, mut j2, mut gp2, mut dhp3, mut pp2, mut cbp2) = (fc.b, fc.j, fc.g, dh.device_ptr(), fc.periods, fc.cb);
+                        self.launch("field_chart_dq_back", Self::cells((sites * fc.b as usize) as u64), THREADS, &mut [arg(words), arg(&mut b2), arg(&mut j2), arg(&mut gp2), arg(&mut dhp3), arg(&mut pp2), arg(&mut cbp2)])?;
+                    }
                 }
             }
             self.launch("field_pair_scan_back", Self::cells((words.r as usize * circles) as u64), THREADS, &mut [arg(words), arg(&mut dhp), arg(&mut dbp)])?;
@@ -366,7 +371,7 @@ impl<'c> Resident<'c> {
     }
 
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn reverse(&self, field: &Constitution, words: &mut Words, ticks: &[Tick<'c>], (clocks, base_clock): (&[Option<CardClock<'c>>], [u64; 7]), g: &CardBuffer<'c, i128>, fread: &CardBuffer<'c, i32>, fscale: &CardBuffer<'c, i128>, lift: &CardBuffer<'c, i64>, masses: &CardBuffer<'c, u64>, totals: &CardBuffer<'c, i128>, classes: &[u32], unresolved: &[u8], site_pos: &[u32], mix_off: &[u32], mix_class: &[u32], mix_share: &[u32], site_weight: &[(u64, u64)], ported: &(Vec<u32>, Vec<i64>), sites: usize, pairs: usize, mut tower: Option<(&mut TowerRun<'c>, &TowerBatch<'c>)>, early_clocks: Option<(Pooled<'c, i128>, Pooled<'c, i128>)>, loud: Option<(&CardBuffer<'c, i128>, &CardBuffer<'c, i64>, &CardBuffer<'c, i64>)>, heard: Option<(u64, u64, u64, u64, u64)>, woven: Option<(u64, u64, &[(usize, usize)])>, chart: Option<(u64, u64, u32, u32, u32, u64)>) -> Result<()> {
+    pub(crate) fn reverse(&self, field: &Constitution, words: &mut Words, ticks: &[Tick<'c>], (clocks, base_clock): (&[Option<CardClock<'c>>], [u64; 7]), g: &CardBuffer<'c, i128>, fread: &CardBuffer<'c, i32>, fscale: &CardBuffer<'c, i128>, lift: &CardBuffer<'c, i64>, masses: &CardBuffer<'c, u64>, totals: &CardBuffer<'c, i128>, classes: &[u32], unresolved: &[u8], site_pos: &[u32], mix_off: &[u32], mix_class: &[u32], mix_share: &[u32], site_weight: &[(u64, u64)], ported: &(Vec<u32>, Vec<i64>), sites: usize, pairs: usize, mut tower: Option<(&mut TowerRun<'c>, &TowerBatch<'c>)>, early_clocks: Option<(Pooled<'c, i128>, Pooled<'c, i128>)>, loud: Option<(&CardBuffer<'c, i128>, &CardBuffer<'c, i64>, &CardBuffer<'c, i64>)>, heard: Option<(u64, u64, u64, u64, u64)>, woven: Option<(u64, u64, &[(usize, usize)])>, chart: Option<(u64, u64, u32, u32, u32, u64)>, fovea: Option<(u64, u64, u64)>) -> Result<()> {
         let d = field.declaration;
         let (dw, m, a) = (d.width, d.complex(), d.alphabet);
         let m2 = 2 * m;
@@ -440,6 +445,16 @@ impl<'c> Resident<'c> {
             let (mut j2, mut sp2, mut dzp3, mut dcp) = (jj, sp, dz.device_ptr(), dcb.device_ptr());
             self.launch("field_chart_chi_back", Self::warps(chis as u64), THREADS, &mut [arg(words), arg(&mut j2), arg(&mut sp2), arg(&mut dzp3), arg(&mut dcp)])?;
             cov.extend(self.timed(Kind::Copy, || self.card.fetch_range(&dcb, 0, chis)).map_err(device)?);
+            // [the lead, December 1] the balance's columns after the symbols' side, where the chart reads one
+            if let Some(fc) = *self.facet.borrow() {
+                if fc.periods != 0 {
+                    let bal = (bb * 2 * jj) as usize;
+                    let dbb = self.timed(Kind::Alloc, || self.take::<i128>(bal.max(1))).map_err(device)?;
+                    let (mut qp, mut c1, mut b1, mut j1, mut pp, mut gp, mut dbp) = (pqm, cc, bb, jj, fc.periods, gs.device_ptr(), dbb.device_ptr());
+                    self.launch("field_chart_bal_back", Self::warps(bal as u64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut c1), arg(&mut b1), arg(&mut j1), arg(&mut pp), arg(&mut gp), arg(&mut dbp)])?;
+                    cov.extend(self.timed(Kind::Copy, || self.card.fetch_range(&dbb, 0, bal)).map_err(device)?);
+                }
+            }
             let mut held = self.chart_cov.borrow_mut();
             match held.as_mut() {
                 Some(sum) => {
@@ -453,6 +468,24 @@ impl<'c> Resident<'c> {
                 fc.g = gs.device_ptr();
             }
             _chart_g = Some(gs);
+        }
+        // [the lead, December 1] The fovea's map's covector from the logits' final covector (`field_fovea_back`), fetched for the material past
+        // the card's.
+        if let Some((fcp, fvp, fnp)) = fovea {
+            let entries = a * a;
+            let dmb = self.timed(Kind::Alloc, || self.take::<i128>(entries.max(1))).map_err(device)?;
+            let (mut fc, mut fv, mut fnn, mut dzp4, mut dmp) = (fcp, fvp, fnp, dz.device_ptr(), dmb.device_ptr());
+            self.launch_shared("field_fovea_back", (a as u32).min(65_535), THREADS, (a * std::mem::size_of::<u64>()) as u32, &mut [arg(words), arg(&mut fc), arg(&mut fv), arg(&mut fnn), arg(&mut dzp4), arg(&mut dmp)])?;
+            let cov = self.timed(Kind::Copy, || self.card.fetch_range(&dmb, 0, entries)).map_err(device)?;
+            let mut held = self.fovea_cov.borrow_mut();
+            match held.as_mut() {
+                Some(sum) => {
+                    for (s, v) in sum.iter_mut().zip(cov) {
+                        *s += v;
+                    }
+                }
+                None => *held = Some(cov),
+            }
         }
         self.outer(words, g, words.read_bias, a, 0, dz.device_ptr(), a, 0, 0, false, true)?;
         // [Brandon, November 15 02:06Z] Through a loud face's sharpness (the host's `Constitution::loud_return`): `δv = rel(β δz, 16)` takes `δz`'s place

@@ -632,8 +632,13 @@ pub fn write_next(args: &[String], realization: &mut dyn holonics_engine::realiz
     // row's write ends where the void is drawn: where she would stop if she were let.
     let stop = args.last().map(String::as_str) == Some("stop");
     let args = if stop { &args[..args.len() - 1] } else { args };
+    // [definition; the lead, December 1, Brandon's message of 05:43 UTC] With the last word `grip`, she gets a grip on the material before
+    // she writes: sections of the panel's prompts alone (every place of each compared, the news of each deposited at the line's own
+    // rate) until the prompts' own code stops falling, then the write from the state that stands.
+    let grip = args.last().map(String::as_str) == Some("grip");
+    let args = if grip { &args[..args.len() - 1] } else { args };
     if args.len() != 13 && args.len() != 14 {
-        return Err("write-next UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA FORMS FORMS_SHA RUN OUT STATE STATE_SHA [WINDOW] [stop]".into());
+        return Err("write-next UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA FORMS FORMS_SHA RUN OUT STATE STATE_SHA [WINDOW] [stop] [grip]".into());
     }
     let started = std::time::Instant::now();
     refuse_variables("write-next")?;
@@ -644,7 +649,7 @@ pub fn write_next(args: &[String], realization: &mut dyn holonics_engine::realiz
     let table = String::from_utf8(pinned_read(&args[7], &args[8], READ_BUDGET as usize)?)?;
     let run = positive(&args[9])?;
     let out = Path::new(&args[10]);
-    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[11], &args[12], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let mut learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[11], &args[12], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
     let window = match args.get(13) {
         Some(w) => Some(positive(w)?),
         None => None,
@@ -679,6 +684,27 @@ pub fn write_next(args: &[String], realization: &mut dyn holonics_engine::realiz
         rows.push((label.to_string(), bytes, classes, field(reference)?));
     }
     std::fs::create_dir(out)?;
+    if grip {
+        let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+        let prompts: Vec<OwnedRegion> = rows.iter().map(|(_, _, classes, _)| OwnedRegion { strand: true, past, second, ..OwnedRegion::plain(classes.clone(), vec![false; classes.len()]) }).collect();
+        let views: Vec<_> = prompts.iter().map(view_of).collect();
+        let mut last: Option<i64> = None;
+        let mut sections = 0usize;
+        // a guard, never the law: a grip that has not settled in as many sections as the panel has rows stops there
+        while sections < rows.len().max(1) {
+            let receipt = learner.section_realized(&views, realization).map_err(|e| e.to_string())?;
+            sections += 1;
+            println!("GRIP section={sections} code_before={} deposited={}", receipt.code_before, receipt.deposited);
+            if last.is_some_and(|l| receipt.code_before >= l) {
+                break;
+            }
+            last = Some(receipt.code_before);
+        }
+        // the gripped state beside the write, for a reading of what the grip moved
+        write_new(&out.join("STATE.grip"), learner.to_text().as_bytes())?;
+        println!("GRIP_DONE sections={sections} ms={}", started.elapsed().as_millis());
+    }
+    let learner = learner;
     let void = codec.void();
     let mix = |counter: u64| -> u64 { key_mix(seed, counter) };
     let known = learner.pass.as_ref().is_some_and(|p| p.before);
@@ -2734,7 +2760,7 @@ fn nearest(x: i128, k: i128) -> i128 {
 /// places); the remainder is her face's covector, the mutual loss, after the face that reads every place alike (its read bias), so a
 /// facet is no offset the bias already carries. The tension `K` (`[2B][A]`) between them is read at the identity chart over the even and the odd rows apart. A facet is a
 /// leading direction of `K̃ᵀK̃` over the symbols (its symbol side `u`; its circle side `K̃u`), located on one half and kept while it
-/// presses the same way on the other (`(K̃_even u)·(K̃_odd u) > 0`, both halves' facets read so): the reread pays for it. The founded
+/// presses the same way on the other (`(K̃_even u)·(K̃_odd u) > 0`, both halves' facets read so): its coherence over the material. The founded
 /// chart holds the facets of the whole `K` up to that count, each symbol side at one at its largest entry, its columns at zero, so every
 /// face is the state's before it, bit for bit, and deposition folds both sides from the first section. Refused where no facet presses on
 /// both halves.
@@ -2758,7 +2784,14 @@ pub fn found_facets(args: &[String]) -> Result<()> {
     if target.field.declaration != learner.field.declaration {
         return Err("a founding state whose declaration is not the read state's".into());
     }
-    let circles: usize = if args[11] == "all" { learner.field.declaration.carry } else { args[11].parse()? };
+    // [the lead, December 1; Brandon, 05:43 UTC] A state that holds facets is a grip: each facet stays (what it removes now, its columns
+    // zeroed, is read beside it), and new facets are read from what remains and founded as tries.
+    let existing = learner.field.chart.as_ref().map(|c| (c.circles, c.width));
+    let circles: usize = match existing {
+        Some((b, _)) => b,
+        None if args[11] == "all" => learner.field.declaration.carry,
+        None => args[11].parse()?,
+    };
     let out = Path::new(&args[12]);
     if out.exists() {
         return Err(format!("{} exists", out.display()).into());
@@ -2784,7 +2817,34 @@ pub fn found_facets(args: &[String]) -> Result<()> {
     for a in 0..alphabet {
         chi[a * alphabet + a] = 1 << holonics_engine::field::FACE_BITS;
     }
-    let probe = learner.with_chart(circles, alphabet, chi).map_err(|e| e.to_string())?;
+    let held_width = existing.map_or(0, |(_, j)| j);
+    let probe = match existing {
+        Some(_) => learner.with_chart_regrown(&vec![true; held_width], &chi).map_err(|e| e.to_string())?,
+        None => learner.with_chart(circles, alphabet, chi).map_err(|e| e.to_string())?,
+    };
+    // each held facet's removal now: the rows' code with it and with its columns at zero (its read and its drive both gone)
+    let keep = vec![true; held_width];
+    if held_width > 0 {
+        let with: i64 = learner.field.strand_code_from(&rows, 1, past, second).map_err(|e| e.to_string())?;
+        let places: u64 = rows.iter().map(|r| r.len().saturating_sub(1) as u64).sum();
+        let coords = (alphabet + 2 * circles) as u128;
+        let n_places = places.max(1) as u128;
+        for f in 0..held_width {
+            let mut without = learner.clone();
+            let c = without.field.chart.as_mut().ok_or("no chart")?;
+            let width = c.width;
+            for kp in 0..2 * circles {
+                c.w[kp * width + f] = 0;
+            }
+            let code: i64 = without.field.strand_code_from(&rows, 1, past, second).map_err(|e| e.to_string())?;
+            // bits a place on 2^-24 (the code on 2^-20), against the coordinates' upkeep alone (no choice: it is held)
+            let removes = ((i128::from(code - with)) << (holonics_engine::field::COVECTOR_BITS - holonics_engine::field::READ_BITS)) / n_places as i128;
+            let upkeep = ((coords * u128::from(horizon.ilog2())) << holonics_engine::field::COVECTOR_BITS) / (2 * horizon);
+            // [Brandon, December 1 05:43 UTC] a held facet is never retired by a ledger: what it removes now is read and reported, and it
+            // stays; it settles toward dormancy by what it meets, never by a test
+            println!("HELD_FACET {f} removes={removes} upkeep={upkeep} (bits a place on 2^-24, a reading) kept");
+        }
+    }
     let pool = probe.field.chart_pool_read(&rows, past, second).map_err(|e| e.to_string())?;
     println!("FOUND_FACETS_TENSION rows={} ms={}", rows.len(), started.elapsed().as_millis());
     let parts = 2 * circles;
@@ -2814,8 +2874,11 @@ pub fn found_facets(args: &[String]) -> Result<()> {
         let mut k = vec![0i128; parts * alphabet];
         let mut bias = vec![0i128; alphabet];
         for (_, r) in pool.iter().enumerate().filter(|(i, _)| keep(*i)) {
-            for (kv, &v) in k.iter_mut().zip(&r.tension) {
-                *kv += v;
+            let wide = held_width + alphabet;
+            for p in 0..parts {
+                for x in 0..alphabet {
+                    k[p * alphabet + x] += r.tension[p * wide + held_width + x];
+                }
             }
             for (bv, &v) in bias.iter_mut().zip(&r.bias) {
                 *bv += v;
@@ -2875,8 +2938,8 @@ pub fn found_facets(args: &[String]) -> Result<()> {
     let facets_in: Vec<(Vec<i32>, Vec<i64>)> = sides.iter().map(|(c, v, _, _)| (c.clone(), v.clone())).collect();
     let (gh, places) = probe.field.chart_facet_removal(&rows, &facets_in, past, second).map_err(|e| e.to_string())?;
     println!("FOUND_FACETS_REMOVAL places={places} ms={}", started.elapsed().as_millis());
-    // the price (the expression record §2): a facet pays its coordinates' description, ½ log₂ n over n bits a place each (A + 2B of them),
-    // and a founding its choice among the A candidates, log₂ A over n; it is founded while what it removes a place passes both
+    // readings beside each try (the expression record §2's terms): its coordinates' description, ½ log₂ n over n bits a place each
+    // (A + 2B of them), and its choice among the A candidates, log₂ A over n; never a gate (Brandon, December 1 05:43 UTC: play)
     let ln2 = holonics_engine::ratio::ln2_face();
     let lb = holonics_engine::ratio::LN2_BITS;
     let coords = (alphabet + parts) as u128;
@@ -2894,14 +2957,15 @@ pub fn found_facets(args: &[String]) -> Result<()> {
         order.sort_by_key(|&a| std::cmp::Reverse(chi[a]));
         let show = |ids: &[usize]| -> String { ids.iter().map(|&a| format!("{:?}", String::from_utf8_lossy(&codec.decode(&[a])))).collect::<Vec<_>>().join(" ") };
         let lo: Vec<usize> = order.iter().rev().take(6).copied().collect();
-        let pays = per_place > upkeep && f == width;
-        println!("FOUND_FACET {f} power={lambda} removes={per_place} upkeep={upkeep} (bits a place on 2^-24) {} high {} | low {}", if pays { "founded" } else { "dormant" }, show(&order[..order.len().min(6)]), show(&lo));
-        if pays {
-            width += 1;
-        }
+        // [Brandon, December 1 05:43 UTC] growth is play: every facet her mutual loss points at the same way on both halves is founded, small
+        // (its columns at zero, so every face is the state's), as a try; what it meets grows it or lets it settle. Its removal at the
+        // regression's size and the upkeep are readings beside it, never a gate.
+        println!("FOUND_FACET {f} power={lambda} removes={per_place} upkeep={upkeep} (bits a place on 2^-24, readings) founded high {} | low {}", show(&order[..order.len().min(6)]), show(&lo));
+        width += 1;
     }
-    if width == 0 {
-        return Err("no facet of her mutual loss pays its upkeep".into());
+    let kept = keep.iter().filter(|&&k| k).count();
+    if width == 0 && kept == 0 {
+        return Err("no facet of her mutual loss presses the same way on both halves".into());
     }
     let mut chi = vec![0i32; alphabet * width];
     for (f, (c, _, _, _)) in sides.iter().take(width).enumerate() {
@@ -2909,19 +2973,14 @@ pub fn found_facets(args: &[String]) -> Result<()> {
             chi[a * width + f] = c[a];
         }
     }
-    let mut founded = target.with_chart(circles, width, chi).map_err(|e| e.to_string())?;
-    // the columns at the regression's size: `w_pf = α v_p 2^16`, `α = −G / (ln 2 H')`, `ln 2` on 2^-30
-    {
-        let c = founded.field.chart.as_mut().ok_or("no chart")?;
-        for (f, ((g, h), (_, _, v, _))) in gh.iter().zip(&sides).take(width).enumerate() {
-            for (p, &vp) in v.iter().enumerate() {
-                let w = if *h > 0 { nearest(-g * vp << (lb + holonics_engine::field::FACE_BITS), ln2 * h) } else { 0 };
-                c.w[p * width + f] = i32::try_from(w).map_err(|_| "a column past its word")?;
-            }
-        }
-    }
+    let founded = match existing {
+        Some(_) => target.with_chart_regrown(&keep, &chi).map_err(|e| e.to_string())?,
+        None => target.with_chart(circles, width, chi).map_err(|e| e.to_string())?,
+    };
+    let (all, first) = (kept + width, kept);
+    let _ = (all, first);
     write_new(out, founded.to_text().as_bytes())?;
-    println!("FOUND_FACETS circles={circles} facets={width} ms={}", started.elapsed().as_millis());
+    println!("FOUND_FACETS circles={circles} kept={kept} founded={width} facets={all} ms={}", started.elapsed().as_millis());
     Ok(())
 }
 
@@ -3008,5 +3067,147 @@ pub fn read_panel_code(args: &[String]) -> Result<()> {
     write_new(out, text.as_bytes())?;
     let (total, places): (i64, usize) = codes.iter().fold((0, 0), |(a, b), (c, n)| (a + c, b + n));
     println!("PANEL_CODE rows={} places={places} code={total} ms={}", rows.len(), started.elapsed().as_millis());
+    Ok(())
+}
+
+/// [definition; the lead, December 1, Brandon's message of 05:43 UTC] `found-balance STATE STATE_SHA OUT [planted]`: **the state whose
+/// chart reads the balance** ([`holonics_engine::field::Learner::with_chart_balance`]): each chart circle's period read from its bank
+/// founding, the balance's columns at zero (every face kept). With `planted`, the balance's columns are set off zero in turn (a parity's
+/// state, a ruler's founding, never the line's).
+pub fn found_balance(args: &[String]) -> Result<()> {
+    if args.len() != 4 && !(args.len() == 5 && args[4] == "planted") {
+        return Err("found-balance STATE STATE_SHA OUT [planted]".into());
+    }
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let mut balanced = learner.with_chart_balance().map_err(|e| e.to_string())?;
+    if args.len() == 5 {
+        let c = balanced.field.chart.as_mut().ok_or("no chart")?;
+        let one = 1i32 << holonics_engine::field::FACE_BITS;
+        for (k, v) in c.bal.iter_mut().enumerate() {
+            *v = if k % 2 == 0 { one >> 4 } else { -(one >> 5) };
+        }
+    }
+    let c = balanced.field.chart.as_ref().ok_or("no chart")?;
+    println!("FOUND_BALANCE circles={} periods={}", c.circles, c.periods.iter().map(u32::to_string).collect::<Vec<_>>().join(","));
+    write_new(out, balanced.to_text().as_bytes())?;
+    Ok(())
+}
+
+/// [measurement; the lead, December 1, the formal thread's §4.3 (the fovea)] **What a fovea placed by her own coincidences would read**
+/// (`read-fovea UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA`), a premise read before the part is built: each row read by
+/// two streams with its reference after its prompt; at each answer place `i` the evidence for each lag `d` is the code her own face gave
+/// the agreeing places, summed back from `i − 1` while `u_(i−k) = u_(i−k−d)` (a disagreement ends it, the fovea's release), and the
+/// fovea's share of each lag is its weight `2^E_d` in the partition with the hypothesis of no source (weight one). Printed by row kind:
+/// the mass the fovea puts on the reference's symbol, the fovea's whole share, and the mass her face puts on it, each a mean over the
+/// answer places (on 2^-20). A reading: nothing is built or trained.
+pub fn read_fovea(args: &[String]) -> Result<()> {
+    if args.len() != 9 {
+        return Err("read-fovea UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA".into());
+    }
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let unescape = |t: &str| -> std::result::Result<Vec<u8>, String> {
+        match t.strip_prefix("hex:") {
+            Some(h) if h.len() % 2 == 0 => (0..h.len()).step_by(2).map(|k| u8::from_str_radix(&h[k..k + 2], 16).map_err(|e| e.to_string())).collect(),
+            Some(_) => Err("a hex row of an odd count of digits".into()),
+            None => Ok(t.replace("\\n", "\n").into_bytes()),
+        }
+    };
+    let mut rows: Vec<(String, Vec<usize>, usize)> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let [label, prompt, reference] = w[..] else { return Err("a row that is not its label, its prompt and its reference".into()) };
+        let mut classes = codec.encode(&unescape(prompt)?)?;
+        let from = classes.len();
+        classes.extend(codec.encode(&unescape(reference)?)?);
+        let kind: String = label.splitn(3, ':').take(2).collect::<Vec<_>>().join(":");
+        rows.push((kind, classes, from));
+    }
+    let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+    use rayon::prelude::*;
+    let one: u128 = 1 << holonics_engine::field::READ_BITS;
+    let per: Vec<(String, u128, u128, u128, u64)> = rows
+        .par_iter()
+        .map(|(kind, classes, from)| -> std::result::Result<(String, u128, u128, u128, u64), String> {
+            let faces = learner.field.strand_faces_of(classes, past, second).map_err(|e| e.to_string())?;
+            // the code her face gave each place's symbol, on the code's grain (place 0 has no face)
+            let code: Vec<i64> = (0..classes.len()).map(|t| if t == 0 { 0 } else { holonics_engine::field::ratio_code(faces[t].masses[classes[t]], faces[t].total) }).collect();
+            let (mut on_true, mut share_all, mut face_true, mut n) = (0u128, 0u128, 0u128, 0u64);
+            for i in (*from).max(2)..classes.len() {
+                // evidence a lag, in bits on the code's grain
+                let mut lags: Vec<(usize, i64)> = Vec::new();
+                for d in 1..i - 1 {
+                    let mut e = 0i64;
+                    let mut k = 1;
+                    while k + d <= i && classes[i - k] == classes[i - k - d] {
+                        e += code[i - k];
+                        k += 1;
+                    }
+                    if k > 1 {
+                        lags.push((d, e));
+                    }
+                }
+                let top = lags.iter().map(|&(_, e)| e).max().unwrap_or(0).max(0);
+                // weights 2^(E − top) on 2^-20, the no-source hypothesis 2^(−top)
+                let weight = |e: i64| -> u128 {
+                    let x = (e - top).max(-(60 << holonics_engine::field::READ_BITS));
+                    let whole = (-x) >> holonics_engine::field::READ_BITS;
+                    if whole >= 60 { 0 } else { one >> whole }
+                };
+                let none = weight(0);
+                let total: u128 = none + lags.iter().map(|&(_, e)| weight(e)).sum::<u128>();
+                let on: u128 = lags.iter().filter(|&&(d, _)| classes[i - d] == classes[i]).map(|&(_, e)| weight(e)).sum();
+                let all: u128 = total - none;
+                on_true += on * one / total.max(1);
+                share_all += all * one / total.max(1);
+                face_true += faces[i].masses[classes[i]] * one / faces[i].total.max(1);
+                n += 1;
+            }
+            Ok((kind.clone(), on_true, share_all, face_true, n))
+        })
+        .collect::<std::result::Result<_, String>>()?;
+    let mut by: std::collections::BTreeMap<String, (u128, u128, u128, u64)> = std::collections::BTreeMap::new();
+    for (k, a, b, c, n) in per {
+        let e = by.entry(k).or_default();
+        e.0 += a;
+        e.1 += b;
+        e.2 += c;
+        e.3 += n;
+    }
+    for (k, (a, b, c, n)) in by {
+        let m = |x: u128| (x * 1000) / (u128::from(n.max(1)) * one);
+        println!("FOVEA {k} places={n} fovea_on_reference={} fovea_share={} face_on_reference={} (thousandths)", m(a), m(b), m(c));
+    }
+    Ok(())
+}
+
+/// [definition; the lead, December 1] `found-fovea STATE STATE_SHA OUT [planted]`: **the state with a fovea** ([`holonics_engine::field::
+/// Learner::with_fovea`]), its map at zero (every face kept). With `planted`, the map is set off zero (a parity's state, a ruler's
+/// founding, never the line's).
+pub fn found_fovea(args: &[String]) -> Result<()> {
+    if args.len() != 4 && !(args.len() == 5 && args[4] == "planted") {
+        return Err("found-fovea STATE STATE_SHA OUT [planted]".into());
+    }
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let mut founded = learner.with_fovea().map_err(|e| e.to_string())?;
+    if args.len() == 5 {
+        let f = founded.field.fovea.as_mut().ok_or("no fovea")?;
+        let (a, one) = (f.alphabet, 1i32 << holonics_engine::field::FACE_BITS);
+        for (k, v) in f.m.iter_mut().enumerate() {
+            *v = if k % (a + 1) == 0 { one } else if k % 7 == 0 { -(one >> 3) } else { 0 };
+        }
+    }
+    println!("FOUND_FOVEA alphabet={}", founded.field.declaration.alphabet);
+    write_new(out, founded.to_text().as_bytes())?;
     Ok(())
 }
