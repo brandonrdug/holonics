@@ -549,3 +549,17 @@ whole. The code panel under 0.35: HELD. The long copies under 30: HELD. Code wri
 +1,800). The commuting squares on her own writes (tools/square_panel.py, p314; 48 a kind, items of three to six capitals or digits):
   FWE4 (+1,800 past FWE)   copy-reverse close 38 (world 41, 43)   sum close 40 (joined 45, halves added 43)
   FWE5 (+3,600)            copy-reverse close 39 (world 41, 40)   sum close 44 (joined 46, halves added 46)
+
+GUESS_F18 scored 2026-12-01 22:53 UTC, on p315 (e5uq). FWL's sections at a median of 986 ms (FWE6's 920). Paired, FWL − FWE6:
+  +600     code −0.019 (−1.2)   cross +0.025 (+1.0)   long +0.58 (+2.0)
+  +1,200   code +0.034 (+2.2)   cross +0.001 (+0.0)   long +0.18 (+0.5)
+  +1,800   code +0.051 (+3.2)   cross +0.069 (+1.4)   long −0.50 (−1.0)
+  means    code +0.022          cross +0.031          long +0.09
+Squares at +1,800: FWL copy-reverse close 39 (world 39, 43), sum close 41 (joined 46, halves added 43); FWE6 copy-reverse close 39
+(world 46, 40), sum close 43 (joined 47, halves added 44). Lowercase moves whole: 0 and 0 of 96. Written whole: cross 426 against 441,
+code 217 against 225. The long copies' first lines run 11.7 items against 7.7, but four rows run on past the copy (27 to 49 items, one
+into a line of the repository's own text) while the items agreeing in place stand at 5.5 against 5.7.
+(a) MISSED. (b) MISSED. (c) HELD.
+The rule: not taken. Read: at 14 bits over 1,800 sections the leak moved no square and no held move; what it loosened was her stop,
+into runs past the copy rather than through it. The synthetic table's grokking came after a plateau many times its learning's length;
+this trial is one lap, short of any such length (rule 10's null is not claimed).
