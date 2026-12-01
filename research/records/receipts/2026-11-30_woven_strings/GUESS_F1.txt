@@ -92,3 +92,14 @@ that state beside TB (the bank without facets, the same sections), the whole pan
 - F4b (0.30): two or more voices' periods over TB's (0.22, 0.16, 0.11, 0.17), no voice over 0.30 static.
 - F4c (0.50): code within 3 of TB's 30 or above it, terrain within 6 of TB's.
 The rule: the line takes the bank with its facets where F4a or F4b holds with F4c (against TC too: a bank taken must stand with TC's code).
+
+GUESS_F4 scored 2026-12-01 03:49 UTC, on p284 (e5ty): FB trained 600 sections at a median of 960 ms, written at its mean.
+  FB   code 33 of 64, copy and reverse 45, terrain 80 and 83, long copies' mean first slip 3.41 (runs into one item 6, ran on 6);
+       voices 0.20 at 147, 0.16 at 131, 0.09 at 385 (static 0.686), 0.27 at 40
+  TB   code 30, copy and reverse 43, terrain 78 and 82, slip 2.91 (runs 7, ran on 7); voices 0.22, 0.16, 0.11 (static 0.523), 0.17
+(a) HELD: 6 runs against TB's 7, the mean first slip 3.41 against 2.91. (b) MISSED: one voice over TB's (96: 0.27 against 0.17), and
+voice 64 at 0.686 static. (c) HELD: code 33 (TB's 30, TC's 33), terrain 80 and 83.
+The rule: the bank with its facets stands over the bank alone on every text reading and holds TC's code; the facets are taken with the
+bank. The voices stand under TC's (0.16 and 0.27 against 0.52 and 0.68), as under the bank alone: the text bank's periods (5 to 157
+places) are not a voice's (41 to 320 samples), so the voices' loss is the bank's, and the next founding reads the voice bank's circles
+beside the text bank's as one pool.
