@@ -103,9 +103,24 @@ drive rows in sign).
 read's tension (which symbol a circle's charge would tell) and the drive's (which symbol, driving a circle, would make its later charge
 tell the face what it lacks). The facet founded from it is located as a hearing–voicing pair.
 
-## 6. The arm FT
+## 6. The arm FT, the circles' price, and the bank's facets
 
-(p282: e5ty's parity on the planted facets state, the founding on LSC24 over the store's and the terrain's own rows, FT beside TC.)
+**FT** (GUESS_F3, p282). The tie's parity on the planted facets state is EQUAL on the card. The founding read the store's rows and 198
+rows of the terrain's own regions (`draw-terrain-rows`), the tension two-sided; two facets agree on the halves and one pays (0.00136
+bits a place against 0.00120), again parting a voice's levels with "a" "i" "e" "n" "[" from others with "t" "g" "o". FT: code 28 of 64,
+copy and reverse 44, terrain 77 and 81, long copies' mean first slip 2.19; voices 0.21 at 70, **0.65 at 101** (TC's 0.52), 0.09 at 174
+(static 0.538), 0.21 at 279. The line does not take it. Every facet founded over her 512 circles has led with the same parting, and
+every arm that carried one wrote voice 64 as jumps.
+
+**The circles' price** (`read-far … strand` on LSC24's mean, the founding's 211 rows, one frontier place a row): 1.594 nats a place
+with her circles, 3.023 with every circle at rest. They remove 1.43 nats a place, far over their upkeep at one price (their coordinates'
+description over a lap's 12 million places is about 0.05 nats a place), so the law keeps them as a block; their near-copies are a
+per-circle question the controller reads circle by circle.
+
+**The bank's facets** (found-facets over the text bank's 32 held circles alone, T_bank, the same rows): four facets agree on both halves,
+three pay (0.0010, 0.0014 and 0.00066 bits a place against an upkeep of 0.0003, the bank's coordinates being fewer), the third parting
+"a" '"' "1" "4" "n" "=" from "i" "s" "r" "3" "u" "6". Stores whose keep spans 5 to 157 places carry facets that pay at a fifth of the
+price her circles' did. The arm FB (GUESS_F4) runs them beside TB.
 
 ## 7. What this could repeat
 

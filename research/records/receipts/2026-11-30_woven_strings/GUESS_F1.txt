@@ -69,3 +69,26 @@ store's rows and 198 rows of the terrain's own regions (the tension now two-side
 - F3b (0.30): the long copies' mean first slip 4.0 or more (TC 3.16), with no more runs into one item than TC's 4.
 - F3c (0.55): code 30 or more of 64, terrain within 6 of TC's.
 The rule: the line takes the tied facets where F3a or F3b holds with F3c.
+
+GUESS_F3 scored 2026-12-01 03:24 UTC, on p282 (e5ty). Parity of the tie EQUAL. The founding (two-sided tension, store and terrain
+rows) kept 2 facets by the halves and founded 1 at its price (0.00136 bits a place against 0.00120): levels and "a" "i" "e" "n" "["
+against other levels and "t" "g" "o". FT trained 600 sections at a median of 1,179 ms.
+  FT   code 28 of 64, copy and reverse 44, terrain 77 and 81, long copies' mean first slip 2.19 (runs 4);
+       voices 0.21 at 70, 0.65 at 101, 0.09 at 174 (static 0.538), 0.21 at 279
+(a) MISSED: voices 0 and 32 stand over TC's (0.21 and 0.65 against 0.17 and 0.52), and voice 64 writes jumps (0.538).
+(b) MISSED (2.19). (c) MISSED (code 28).
+The rule: the line does not take it. Read across FA, FP and FT: every facet founded over her 512 circles leads with the same parting of
+a voice's levels from letters, and every arm that carried one wrote voice 64 as jumps; her circles keep a charge for one or two samples,
+and a facet over them reads and drives a store too short for what it parts. The founding is read next with the bank's 32 held circles
+as its pool (their keep spans 5 to 157 places), the expression record's first retirement being her near-copy circles.
+
+GUESS_F4, fixed 2026-12-01 03:34 UTC, after the founding was read at its owner and before FB trains (e5ty). The price read on her
+512 circles at the frontier of the founding's own rows (read-far strand on LSC24's mean, 211 rows): 1.594 nats a place with them, 3.023
+with every circle at rest, so they remove 1.43 nats a place and stay. found-facets over the text bank's 32 held circles alone (T_bank,
+the store's and the terrain's rows, the tension two-sided): 4 facets agree on both halves, 3 pay (0.0010, 0.0014 and 0.00066 bits a place
+against an upkeep of 0.0003), the third parting "a" '"' "1" "4" "n" "=" from "i" "s" "r" "3" "u" "6". The arm FB: 600 sections from
+that state beside TB (the bank without facets, the same sections), the whole panel.
+- F4a (0.35): FB's long copies run on into one item fewer than TB's 7 of 32, and their mean first slip stands over TB's 2.9.
+- F4b (0.30): two or more voices' periods over TB's (0.22, 0.16, 0.11, 0.17), no voice over 0.30 static.
+- F4c (0.50): code within 3 of TB's 30 or above it, terrain within 6 of TB's.
+The rule: the line takes the bank with its facets where F4a or F4b holds with F4c (against TC too: a bank taken must stand with TC's code).
