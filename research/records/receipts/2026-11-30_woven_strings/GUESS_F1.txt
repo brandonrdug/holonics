@@ -575,3 +575,10 @@ panels written and the squares read at +1,800.
 - F19b: FWM's copy-reverse squares close at least four more often than FWE7's.
 - F19c: the code panel within ±0.05 and the cross within ±0.10 bits a row of FWE7's at the mean of the saves.
 The rule: the line takes the mirror where F19a or F19b holds with F19c.
+
+The formal thread's guess H (fixed 23:13 UTC: most of the open copy-reverse squares part at the stop, one path ending early or running
+on, not at a symbol inside equal-length spans) read 23:20 UTC on the squares of FWE4, FWE5, FWL and FWE6 (9 to 10 open of 48 each):
+parting at the stop (the two paths' lengths differ) 2, 3, 2, 2; parting at a symbol inside equal-length spans 8, 6, 7, 7. MISSED. Over the
+41 unequal symbols of the equal-length open squares: 10 at the span's first item, 8 at its last, 23 inside (spans of three to six items,
+so an edge is about as likely as an inside place, a little more); the defects are substitutions of a symbol by another, often a
+neighbour of it in its set (M for N, Y for X, E for R), and a doubled symbol (S S K for S K I).
