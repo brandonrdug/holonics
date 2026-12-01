@@ -49,3 +49,15 @@ founded, at the regression's size; facet 1 removes 0.00051 and stays dormant. Th
 - F2b (0.30): no voice's write over 0.30 static, and two or more voices' periods within 0.10 of TC's strength.
 - F2c (0.55): terrain within 6 of TC's, copy and reverse within 3.
 The rule: the line takes the priced facet where F2a and F2b hold with F2c.
+
+GUESS_F2 scored 2026-12-01 02:37 UTC, on p281 (e5tx): FP trained 600 sections at a median of 986 ms (the chart's return one warp
+an entry; FA's 1,438), written at its mean.
+  FP   code 30 of 64, copy and reverse 45, terrain 78 and 81, long copies' mean first slip 2.06 (runs into one item 7 of 32);
+       voices 0.25 at 325, 0.46 at 96, 0.11 at 344 (static 0.583), 0.49 at 88
+(a) MISSED (30). (b) MISSED (voice 64's static 0.583). (c) HELD.
+The rule: the line does not take it. Read with FA: the facet her mutual loss leads with on LSC's circles parts a voice's levels from
+letters, and read from circles that keep a charge for one or two samples it flickers a sample at a time; both arms that carried it
+wrote voice 64 as jumps (0.715 and 0.583 against TC's 0.269), and the code FA gained went with its second facet, which FP's price
+left dormant. A facet's stores must keep its signal over the span its symbols' side decides (the expression record §3, a store's
+window): the founding is read again with the held bank among its candidates and with the terrain's own rows (draw-terrain-rows).
+On T_bank over the 17 store rows no facet paid (removals 0.0011 and 0.0009 bits a place against an upkeep of 0.0013).

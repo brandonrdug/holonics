@@ -90,6 +90,48 @@ impl ChartRows {
             .collect())
     }
 
+    /// [definition; the lead, December 1] **The chart's covector of the charges it read** at one place, from the logits' covector `δz`
+    /// there: `g_j = rel(Σ_a δz(a) χ_j(a), 16)`, then `δQm_k part = Σ_j rel(g_j w_kj part, 16)` (`[B]` real parts, then `[B]` imaginary).
+    /// The circles carry it back through their scan, so a facet that drives its circles is returned through its own read of them (until
+    /// December 1 the chart's return reached its columns alone and read the charges as a held store).
+    pub fn charges_returned(&self, dz: &[i64]) -> Vec<i64> {
+        let (b, j) = (self.circles, self.width);
+        let g: Vec<i128> = (0..j).map(|f| crate::field::release(dz.iter().enumerate().map(|(a, &d)| i128::from(d) * i128::from(self.chi[a * j + f])).sum(), crate::field::FACE_BITS)).collect();
+        let part = |k: usize, p: usize| -> i64 { (0..j).map(|f| crate::field::release(g[f] * i128::from(self.w[(k * 2 + p) * j + f]), crate::field::FACE_BITS)).sum::<i128>() as i64 };
+        (0..b).map(|k| part(k, 0)).chain((0..b).map(|k| part(k, 1))).collect()
+    }
+
+    /// [definition; the lead, December 1, Brandon's message of 00:58 UTC and the expression record §3] **The facet's inward side**: the
+    /// drive a known site's symbol `a` gives the chart's circles, the transpose of its read, `d_k = rel(Σ_j w_kj· χ_j(a), 16)` for each
+    /// circle part (`[B]` real parts, then `[B]` imaginary, on `2^(−16)`, the drive's grain). It joins each circle's drive `b` before the
+    /// coupling, so the facet both drives the circles it reads and folds from both directions.
+    pub fn drive(&self, class: usize) -> Vec<i64> {
+        let (b, j) = (self.circles, self.width);
+        let chi = &self.chi[class * j..(class + 1) * j];
+        let part = |k: usize, p: usize| -> i64 { crate::field::release((0..j).map(|f| i128::from(self.w[(k * 2 + p) * j + f]) * i128::from(chi[f])).sum(), crate::field::FACE_BITS) as i64 };
+        (0..b).map(|k| part(k, 0)).chain((0..b).map(|k| part(k, 1))).collect()
+    }
+
+    /// The inward side's covector at one known site from its drives' covector `δd` (`[B]` real parts then `[B]` imaginary, on the
+    /// covector's grain): `δw_kpj += rel(δd_kp χ_j(a), 16)` and `δχ_j(a) += Σ_kp rel(δd_kp w_kpj, 16)`, into the chart's covector `dw`
+    /// (its columns, then its symbols' side).
+    pub fn drive_returned(&self, class: usize, dd: &[i64], dw: &mut [i128]) {
+        let (b, j) = (self.circles, self.width);
+        let at = self.w.len();
+        for k in 0..b {
+            for p in 0..2 {
+                let d = i128::from(dd[p * b + k]);
+                if d == 0 {
+                    continue;
+                }
+                for f in 0..j {
+                    dw[(k * 2 + p) * j + f] += crate::field::release(d * i128::from(self.chi[class * j + f]), crate::field::FACE_BITS);
+                    dw[at + class * j + f] += crate::field::release(d * i128::from(self.w[(k * 2 + p) * j + f]), crate::field::FACE_BITS);
+                }
+            }
+        }
+    }
+
     /// The chart's term on the logits at one place: `rel(Σ_j χ_j(a) s_j, 16)` for every symbol `a`.
     pub fn logits(&self, s: &[i64], alphabet: usize) -> Vec<i64> {
         (0..alphabet).map(|a| crate::field::release((0..self.width).map(|j| i128::from(self.chi[a * self.width + j]) * i128::from(s[j])).sum(), crate::field::FACE_BITS) as i64).collect()

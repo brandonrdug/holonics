@@ -339,6 +339,11 @@ impl<'c> Resident<'c> {
         self.chart(words, words.x, &tick.read2, &tick.scale2, false)?;
         self.affine("field_affine_x32", words, words.wa, words.a_bias, words.ra, f, dw, tick.read2.device_ptr(), dw, tick.pa.device_ptr(), f, 0, false)?;
         self.affine("field_affine_x32", words, words.wb, words.b_bias, words.rb, f, dw, tick.read2.device_ptr(), dw, tick.pb.device_ptr(), f, 0, false)?;
+        // [the lead, December 1] The chart's facets drive the circles they read (the host's `ChartRows::drive` in `Constitution::tick`).
+        if let (Some(fc), true) = (*self.facet.borrow(), field.chart.is_some()) {
+            let (mut b, mut j, mut xp, mut wp, mut pbp) = (fc.b, fc.j, fc.chi, fc.w, tick.pb.device_ptr());
+            self.launch("field_facet_drive", Self::cells((sites * fc.b as usize) as u64), THREADS, &mut [arg(words), arg(&mut b), arg(&mut j), arg(&mut xp), arg(&mut wp), arg(&mut pbp)])?;
+        }
         // The plain contacts, the first `f/2 − C`: one thread a site and contact.
         let (plain, circles) = (d.carry_first(), d.carry);
         if plain > 0 {

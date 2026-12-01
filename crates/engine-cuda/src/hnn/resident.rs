@@ -638,6 +638,21 @@ const TC_TWO: u32 = 127 + 256 * 127;
 /// The uploads whose units are kept: a section's fine field and its level's, with room for a reading's own.
 const UNIT_TABLES: usize = 4;
 
+/// [the lead, December 1] The chart's facets on the card for one strand's batch ([`Resident::facet`]): the symbols' chart and the columns,
+/// the chart's circles `B` and width `J`, the tick whose charges the chart reads, the chart's read covector a place once the reverse has
+/// formed it (zero before), and the drive's return's two sums (`[B][2][J]` and `[A][J]`).
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct FacetCard {
+    pub(crate) chi: u64,
+    pub(crate) w: u64,
+    pub(crate) b: u32,
+    pub(crate) j: u32,
+    pub(crate) last: usize,
+    pub(crate) g: u64,
+    pub(crate) dw: u64,
+    pub(crate) dchi: u64,
+}
+
 pub struct Resident<'c> {
     pub(crate) card: &'c Card,
     pub(crate) module: Module,
@@ -676,6 +691,9 @@ pub struct Resident<'c> {
     pub(crate) heard_cov: std::cell::RefCell<Option<Vec<i128>>>,
     /// [the lead, November 30, #1314] The chart's columns' covector past the card's material, summed over a run's batches.
     pub(crate) chart_cov: std::cell::RefCell<Option<Vec<i128>>>,
+    /// [the lead, December 1] Where a strand's batch holds the chart: its facets' operands on the card while the batch's ticks run (the
+    /// drive into the circles, its return, and the charges' covector at the last tick).
+    pub(crate) facet: std::cell::RefCell<Option<FacetCard>>,
     /// [measurement, §16.21] While the held rows' currents are read: the regions' answer starts, the rows read region by
     /// region, and the batch's current covectors a tick `[h][t][2n]` where read with a return.
     pub(crate) row_questions: std::cell::RefCell<Option<Vec<usize>>>,
@@ -751,7 +769,7 @@ impl<'c> Resident<'c> {
         let (free, total) = (memory.free_bytes as u64, memory.total_bytes as u64);
         let used = total.saturating_sub(free);
         let budget = free.min(BOARD_CEILING.saturating_sub(used)).saturating_sub(MARGIN);
-        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), chart_cov: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
+        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), chart_cov: Default::default(), facet: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
     }
 
     /// The octets a batch's weight and contact stores may take.
@@ -2303,6 +2321,22 @@ impl<'c> Resident<'c> {
             _ => None,
         };
         let gate_acc = if reading && d.carry > 0 && self.carry_gates.borrow().is_some() { Some(self.timed(Kind::Alloc, || self.take_zeroed::<u64>(2 * d.carry + 1)).map_err(device)?) } else { None };
+        // [the lead, December 1] The chart's facets drive the circles they read: their operands go up before the ticks run, with the drive's
+        // return's sums at zero.
+        let facet_bufs = match (field.chart.as_ref(), strand_batch) {
+            (Some(c), true) => {
+                let chi = self.card.upload(&c.chi).map_err(device)?;
+                let cw = self.card.upload(&c.w).map_err(device)?;
+                let dwd = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(c.w.len().max(1))).map_err(device)?;
+                let dchid = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(c.chi.len().max(1))).map_err(device)?;
+                *self.facet.borrow_mut() = Some(FacetCard { chi: chi.device_ptr(), w: cw.device_ptr(), b: c.circles as u32, j: c.width as u32, last: if kept { d.ticks - 1 } else { 0 }, g: 0, dw: dwd.device_ptr(), dchi: dchid.device_ptr() });
+                Some((chi, cw, dwd, dchid))
+            }
+            _ => {
+                *self.facet.borrow_mut() = None;
+                None
+            }
+        };
         for k in 0..d.ticks {
             set_clock(words, clocks[k].as_ref(), base_clock);
             if let (Some(tr), Some(tb)) = (tower.as_deref_mut(), tb) {
@@ -2575,14 +2609,13 @@ impl<'c> Resident<'c> {
         // `field_chart_logits`), from the last tick's charges of the bank's circles; its operands stay for the reverse.
         let chart_card = match (field.chart.as_ref(), strand_batch) {
             (Some(c), true) => {
-                let chi = self.card.upload(&c.chi).map_err(device)?;
-                let cw = self.card.upload(&c.w).map_err(device)?;
+                let (chi, cw) = facet_bufs.as_ref().map(|(x, w, _, _)| (x.device_ptr(), w.device_ptr())).ok_or(TowerError::Refused("the chart's operands were not uploaded before the ticks"))?;
                 let sb = self.timed(Kind::Alloc, || self.take::<i64>((sites * c.width).max(1))).map_err(device)?;
                 let pqm = ticks[if kept { d.ticks - 1 } else { 0 }].pqm.device_ptr();
                 let (cc, bb, jj) = (d.carry as u32, c.circles as u32, c.width as u32);
-                let (mut qp, mut c1, mut b1, mut j1, mut wp, mut sp) = (pqm, cc, bb, jj, cw.device_ptr(), sb.device_ptr());
+                let (mut qp, mut c1, mut b1, mut j1, mut wp, mut sp) = (pqm, cc, bb, jj, cw, sb.device_ptr());
                 self.launch("field_chart_s", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut c1), arg(&mut b1), arg(&mut j1), arg(&mut wp), arg(&mut sp)])?;
-                let (mut j2, mut xp, mut sp2, mut zp2) = (jj, chi.device_ptr(), sb.device_ptr(), z.device_ptr());
+                let (mut j2, mut xp, mut sp2, mut zp2) = (jj, chi, sb.device_ptr(), z.device_ptr());
                 self.launch("field_chart_logits", Self::cells(t64 * a as u64), THREADS, &mut [arg(words), arg(&mut j2), arg(&mut xp), arg(&mut sp2), arg(&mut zp2)])?;
                 Some((chi, cw, sb, pqm, cc, bb, jj))
             }
@@ -2703,7 +2736,22 @@ impl<'c> Resident<'c> {
                 (Some(bins), Some((gate, gt))) => Some((bins.device_ptr(), gate.device_ptr(), gt.device_ptr(), heard_own.as_ref().map_or(0, |(m, _)| m.device_ptr()), heard_own.as_ref().map_or(0, |(_, t)| t.device_ptr()))),
                 _ => None,
             };
-            self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard, woven.as_ref().map(|(r, gp, st)| (r.device_ptr(), gp.device_ptr(), st.as_slice())), chart_card.as_ref().map(|(chi, _, sb, pqm, cc, bb, jj)| (chi.device_ptr(), *pqm, *cc, *bb, *jj, sb.device_ptr())))?;
+            self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard, woven.as_ref().map(|(r, gp, st)| (r.device_ptr(), gp.device_ptr(), st.as_slice())), chart_card.as_ref().map(|(chi, _, sb, pqm, cc, bb, jj)| (*chi, *pqm, *cc, *bb, *jj, sb.device_ptr())))?;
+            // [the lead, December 1] The facets' drive returned over every tick joins the chart's covector, its columns then its symbols' side.
+            if let Some((_, _, dwd, dchid)) = facet_bufs.as_ref() {
+                let c = field.chart.as_ref().ok_or(TowerError::Refused("a facet's drive returned on a field with no chart"))?;
+                let mut drive = self.timed(Kind::Copy, || self.card.fetch_range(dwd, 0, c.w.len())).map_err(device)?;
+                drive.extend(self.timed(Kind::Copy, || self.card.fetch_range(dchid, 0, c.chi.len())).map_err(device)?);
+                let mut held = self.chart_cov.borrow_mut();
+                match held.as_mut() {
+                    Some(sum) => {
+                        for (s, v) in sum.iter_mut().zip(drive) {
+                            *s += v;
+                        }
+                    }
+                    None => *held = Some(drive),
+                }
+            }
             if let Some(cov) = self.row_cov.borrow_mut().take() {
                 let span = 2 * n;
                 let mut out = self.row_out.borrow_mut();

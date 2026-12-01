@@ -2982,6 +2982,28 @@ fn a_chart_founded_at_zero_keeps_every_face_and_its_columns_return_their_codes_d
         eprintln!("CHART_CHI_PROBE a={k} measured={measured} predicted={predicted}");
     }
     assert!(read > 0 && 4 * agree >= 3 * read, "the symbols' side's covector against the code's difference: {agree} of {read}");
+    // [the lead, December 1] The facets drive the circles they read, and the chart's read returns through those circles: the drive
+    // weights of the chart's circles (the `b` chart's rows there) take the covector the code's difference reads, the chart's paths
+    // through the circles included (until December 1 the chart's return stopped at its columns, and these rows' covector missed it).
+    let l = planted.layout.clone();
+    let (dw, f) = (d.width, 2 * (d.carry_first() + d.carry));
+    let first = d.carry_first() + d.carry - circles;
+    let (mut read, mut agree) = (0, 0);
+    for e in [first, first + 1, f / 2 + first] {
+        for i in 0..3usize {
+            let idx = l.b + e * dw + i;
+            let nudged = |delta: i32| { let mut fl = planted.clone(); fl.theta[idx] += delta; fl };
+            let delta: i32 = 1 << 18;
+            let measured = code(&nudged(delta)) - code(&nudged(-delta));
+            // the material's covector against the code on 2^-20 bits: 2δ g over 2^44 (read on the plain field, where the ratio stands at
+            // 2.98e-8 a unit of g at this δ)
+            let predicted = (g[idx] * 2 * i128::from(delta)) >> 44;
+            read += 1;
+            agree += usize::from((measured as i128 - predicted).abs() <= predicted.abs() / 4 + 64 * classes.len() as i128);
+            eprintln!("CHART_DRIVE_PROBE e={e} i={i} measured={measured} predicted={predicted}");
+        }
+    }
+    assert!(4 * agree >= 3 * read, "the chart's circles' drive rows against the code's difference: {agree} of {read}");
 }
 
 /// [definition; the lead, November 30] **A bank of circles at coprime periods**: its periods are primes spread by a circle's own band;

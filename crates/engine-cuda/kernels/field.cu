@@ -8812,6 +8812,97 @@ extern "C" __global__ void field_chart_chi_back(FieldWords w, uint32_t J, const 
     }
 }
 
+// [definition; the lead, December 1, Brandon's message of 00:58 UTC] **The facets drive the circles they read** (the host's
+// `ChartRows::drive` in `Constitution::tick`): at a known site its symbol's facets add `rel(Σ_j w_kpj χ_j(a), 16)` to the chart's circle
+// `k`'s drive `b` (part `p`), the chart's circles the field's last `B`. One thread a site and chart circle.
+extern "C" __global__ void field_facet_drive(FieldWords w, uint32_t B, uint32_t J, const int32_t *chi, const int32_t *cw, int64_t *pb) {
+    const uint32_t half = w.f / 2;
+    const uint64_t C = w.carry, first = half - C + (C - B);
+    const uint64_t cells = (uint64_t)w.T * B;
+    for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
+        const uint64_t t = c / B, k = c % B;
+        if (w.unresolved[t] || !w.definite[t]) {
+            continue;
+        }
+        const uint32_t a = w.classes[t];
+        wide dr = 0, di = 0;
+        for (uint32_t j = 0; j < J; j++) {
+            dr += (wide)cw[(k * 2) * J + j] * (wide)chi[a * J + j];
+            di += (wide)cw[(k * 2 + 1) * J + j] * (wide)chi[a * J + j];
+        }
+        const uint64_t re = t * w.f + first + k, im = re + half;
+        pb[re] = fit64((wide)pb[re] + rel(dr, FACE_BITS), w.status);
+        pb[im] = fit64((wide)pb[im] + rel(di, FACE_BITS), w.status);
+    }
+}
+
+// [definition; the lead, December 1] **The facets' drive returned** (the host's `ChartRows::drive_returned` in `tick_return`): from the
+// circles' drive covector `δb` at the known sites, the columns' `δw_kpj += Σ_t rel(δb_kp(t) χ_j(a_t), 16)` into `dw` (`[B][2][J]`) and the
+// symbols' side's `δχ_j(a) += Σ_(t: a_t = a) Σ_kp rel(δb_kp(t) w_kpj, 16)` into `dchi` (`[A][J]`), summed across the ticks. One warp an
+// entry, its lanes striding the sites, joined by the warp's ring sum.
+extern "C" __global__ void field_facet_drive_back(FieldWords w, uint32_t B, uint32_t J, const int32_t *chi, const int32_t *cw, const int64_t *db, wide *dw, wide *dchi) {
+    const uint32_t lane = threadIdx.x & 31, half = w.f / 2;
+    const uint64_t C = w.carry, first = half - C + (C - B);
+    const uint64_t warps = (uint64_t)gridDim.x * (blockDim.x >> 5);
+    const uint64_t cols = (uint64_t)B * 2 * J, entries = cols + (uint64_t)w.A * J;
+    for (uint64_t e = ((uint64_t)blockIdx.x * blockDim.x + threadIdx.x) >> 5; e < entries; e += warps) {
+        wide sum = 0;
+        if (e < cols) {
+            const uint32_t j = e % J, part = (e / J) % 2, k = e / (2 * J);
+            for (uint64_t t = lane; t < w.T; t += 32) {
+                if (w.unresolved[t] || !w.definite[t]) {
+                    continue;
+                }
+                const wide d = db[t * w.f + (part ? half : 0) + first + k];
+                sum += rel(d * (wide)chi[w.classes[t] * J + j], FACE_BITS);
+            }
+        } else {
+            const uint64_t x = e - cols;
+            const uint32_t a = x / J, j = x % J;
+            for (uint64_t t = lane; t < w.T; t += 32) {
+                if (w.unresolved[t] || !w.definite[t] || w.classes[t] != a) {
+                    continue;
+                }
+                for (uint32_t k = 0; k < B; k++) {
+                    const uint64_t re = t * w.f + first + k;
+                    sum += rel((wide)db[re] * (wide)cw[(k * 2) * J + j], FACE_BITS) + rel((wide)db[re + half] * (wide)cw[(k * 2 + 1) * J + j], FACE_BITS);
+                }
+            }
+        }
+        sum = warp_sum(sum);
+        if (lane == 0) {
+            if (e < cols) {
+                dw[e] += sum;
+            } else {
+                dchi[e - cols] += sum;
+            }
+        }
+    }
+}
+
+// [definition; the lead, December 1] **The chart's covector of the charges it read** (the host's `ChartRows::charges_returned`, joined
+// to the open place's term of `Qm`'s covector in `tick_return`): at each open place `δQm_kp = Σ_j rel(g_j w_kpj, 16)` (`g` the chart's
+// read covector, `field_chart_g`'s), added to the pair's part `h` at that place (`field_pair_scan_pre`'s) for the chart's circles, so the
+// chain carries it back. The last tick's alone (the tick whose charges the chart read). One thread a site and chart circle.
+extern "C" __global__ void field_chart_dq(FieldWords w, uint32_t B, uint32_t J, const int32_t *cw, const int64_t *g, int64_t *dh) {
+    const uint64_t C = w.carry, c2 = 2 * C;
+    const uint64_t cells = (uint64_t)w.T * B;
+    for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
+        const uint64_t t = c / B, k = c % B;
+        if (!w.unresolved[t] || skipped_row(w, t)) {
+            continue;
+        }
+        wide dr = 0, di = 0;
+        for (uint32_t j = 0; j < J; j++) {
+            dr += rel((wide)g[t * J + j] * (wide)cw[(k * 2) * J + j], FACE_BITS);
+            di += rel((wide)g[t * J + j] * (wide)cw[(k * 2 + 1) * J + j], FACE_BITS);
+        }
+        const uint64_t gr = t * c2 + (C - B) + k;
+        dh[gr] = fit64((wide)dh[gr] + dr, w.status);
+        dh[gr + C] = fit64((wide)dh[gr + C] + di, w.status);
+    }
+}
+
 // [definition; the lead, November 30, Brandon's lens of 18:33 UTC] **A woven string's logarithm at one symbol** (the host's
 // `crate::field::heard::woven_joint`): `ℓ_k[u] = log2_grain(max(s_k[u], 2^(−16))) − 24·2^16`, the string's share on `2^(−24)` floored at
 // the faces' grain, on `2^(−16)` bits.

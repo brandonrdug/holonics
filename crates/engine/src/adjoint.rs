@@ -122,7 +122,7 @@ impl Constitution {
     /// tower of scales reads each level's ticks through it.
     #[allow(clippy::too_many_arguments)]
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn tick_return(&self, cell: &TickCell, dx: &mut [i64], g: &mut [i128], paces: &Paces, definite: &[bool], dm: &mut [i128], gtau: &mut [Vec<i128>], gsig: &mut [Vec<i128>], mut shares: Option<&mut [u128]>, mut currents: Option<&mut Vec<Vec<i64>>>, mut reach: Option<&mut Vec<[ReachSums; 2]>>, closed_rows: Option<&[Vec<i128>]>) -> Result<()> {
+    pub(crate) fn tick_return(&self, cell: &TickCell, dx: &mut [i64], g: &mut [i128], paces: &Paces, definite: &[bool], dm: &mut [i128], gtau: &mut [Vec<i128>], gsig: &mut [Vec<i128>], mut shares: Option<&mut [u128]>, mut currents: Option<&mut Vec<Vec<i64>>>, mut reach: Option<&mut Vec<[ReachSums; 2]>>, closed_rows: Option<&[Vec<i128>]>, chart_dq: Option<&[i64]>) -> Result<()> {
         let d = &self.declaration;
         let (dw, m, n, f, heads, lanes) = (d.width, d.complex(), d.modes, d.contacts, d.heads, d.lanes);
         let m2 = 2 * m;
@@ -224,6 +224,14 @@ impl Constitution {
                     da[o * f + e] = fit64(release(qr * ogr + qi * ogi, FACE_BITS))?;
                     da[o * f + half + e] = fit64(release(qr * ogi - qi * ogr, FACE_BITS))?;
                     (tr, ti) = (release(oar * ogr + oai * ogi, FACE_BITS), release(oar * ogi - oai * ogr, FACE_BITS));
+                    // [definition; the lead, December 1] Where the chart read this charge at the open place (the last tick), its covector
+                    // of `Qm(t)` joins the open place's ([`crate::field::chart::ChartRows::charges_returned`]).
+                    if let (Some(cd), Some(c)) = (chart_dq, self.chart.as_ref()) {
+                        if let Some(kk) = (k + c.circles).checked_sub(circles) {
+                            tr += i128::from(cd[t * 2 * c.circles + kk]);
+                            ti += i128::from(cd[t * 2 * c.circles + c.circles + kk]);
+                        }
+                    }
                 }
                 // [the lead, November 19] The pump's reflection returns `η conj(u)` beside the turn's `conj(γ) u`, in the turn's one release
                 // ([`Declaration::pump`]); zero where the circles are not pumped.
@@ -248,6 +256,20 @@ impl Constitution {
                 db[t * f + half + e] = dbi;
                 dqh[t * c2 + k] = dq;
                 dqh[t * c2 + circles + k] = dl;
+            }
+        }
+        // [definition; the lead, December 1] The chart's facets drove their circles at the known sites: their drives' covector, the circles'
+        // `δb` there, returns to the facets' both sides ([`crate::field::chart::ChartRows::drive_returned`]).
+        if let (Some(c), Some(at), false) = (self.chart.as_ref(), self.chart_at(), cell.facet_classes.is_empty()) {
+            if g.len() < at + c.material_len() {
+                return refuse("the facets' drive returned into a covector that does not span the field's material");
+            }
+            let first = plain + circles - c.circles;
+            for (t, class) in cell.facet_classes.iter().enumerate() {
+                if let Some(a) = *class {
+                    let dd: Vec<i64> = (0..c.circles).map(|k| db[t * f + first + k]).chain((0..c.circles).map(|k| db[t * f + half + first + k])).collect();
+                    c.drive_returned(a, &dd, &mut g[at..at + c.material_len()]);
+                }
             }
         }
         let das: Vec<&[i64]> = da.chunks_exact(f).collect();
@@ -790,6 +812,8 @@ impl Constitution {
         // source; empty at every other row), for the heard tick's reverse.
         // [the lead, November 30] One table a tick, so the strings woven at other ticks return to their own ticks' rows.
         let mut heard_dp: Vec<Vec<Vec<i128>>> = if self.heard.is_some() { vec![vec![Vec::new(); d.heads * sites]; d.ticks] } else { Vec::new() };
+        // [the lead, December 1] The chart's covector of the charges it read at each open place (`[n][2B]`), for the last tick's circles.
+        let mut chart_dq: Option<Vec<i64>> = self.chart.as_ref().map(|c| vec![0i64; n * 2 * c.circles]);
         {
             let reads: Vec<BlankRead> = (1..n).map(|t| self.face_of_heard(&pass.last[(n + t) * dw..(n + t + 1) * dw], &reaches, pass.heard_at(t, dw), pass.chart_at(t))).collect::<Result<_>>()?;
             let mut ys: Vec<Vec<i64>> = Vec::with_capacity(reads.len());
@@ -830,6 +854,10 @@ impl Constitution {
                         return refuse("the chart's return into a covector that does not span the field's material");
                     }
                     c.returned(&dz, q, &mut g[at..at + c.material_len()]);
+                    // and the charges it read, whose covector the last tick's circles carry back ([`ChartRows::charges_returned`])
+                    if let Some(cd) = chart_dq.as_mut() {
+                        cd[t * 2 * c.circles..(t + 1) * 2 * c.circles].copy_from_slice(&c.charges_returned(&dz));
+                    }
                 }
                 let mut dy = vec![0i64; dw];
                 for (i, slot) in dy.iter_mut().enumerate() {
@@ -923,7 +951,7 @@ impl Constitution {
                 out.push(dx.clone());
             }
             let heard_rows = heard_dp.get(k).filter(|rows| rows.iter().any(|r| !r.is_empty())).map(Vec::as_slice);
-            self.tick_return(cell, &mut dx, g, &pass.paces[k], &definite, &mut r.dm, &mut r.gtau, &mut r.gsig, None, None, None, heard_rows)?;
+            self.tick_return(cell, &mut dx, g, &pass.paces[k], &definite, &mut r.dm, &mut r.gtau, &mut r.gsig, None, None, None, heard_rows, chart_dq.as_deref().filter(|_| k + 1 == pass.ticks.len()))?;
             // The level, where the strand heard it before this tick ([`Constitution::scale_return_before`]).
             if let (Some(s), Some(sp)) = (self.scale.as_deref().filter(|s| s.split == k), pass.tower.as_ref()) {
                 self.scale_return_before(s, sp, &mut dx, g)?;
@@ -1337,7 +1365,7 @@ impl Constitution {
             let mut leak_lambda = leak_lambda;
             // The return after this tick: `dx` holds `λ^(k+1)` and becomes the output's `(1 + Γ) λ^(k+1)` ([`Constitution::junction_back`]).
             let joined = if cell.jg.is_empty() { None } else { Some(self.junction_back(cell, &mut dx)?) };
-            self.tick_return(cell, &mut dx, g, pass.paces_at(cell), &definite, &mut r.dm, &mut r.gtau, &mut r.gsig, shares.as_deref_mut(), currents.as_deref_mut(), reach.as_deref_mut(), Some(closed_rows.as_slice()).filter(|c| !c.is_empty() && k + 1 == pass.ticks.len()))?;
+            self.tick_return(cell, &mut dx, g, pass.paces_at(cell), &definite, &mut r.dm, &mut r.gtau, &mut r.gsig, shares.as_deref_mut(), currents.as_deref_mut(), reach.as_deref_mut(), Some(closed_rows.as_slice()).filter(|c| !c.is_empty() && k + 1 == pass.ticks.len()), None)?;
             // Its chart's covector into the state this tick began from, then what the next tick's return owed that state; both before a level's
             // return, which reads the state as the tick began from it.
             let next_owed = match joined {

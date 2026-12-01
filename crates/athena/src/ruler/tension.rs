@@ -2677,29 +2677,33 @@ fn gram(k: &[i128], parts: usize, a: usize) -> Vec<i128> {
 }
 
 /// The leading `count` eigenvectors of a symmetric `M` (`[n][n]`, nonnegative definite) by power iteration with deflation, each on
-/// the moves' grain (`2^30`) at its largest entry, iterated until the vector stops moving at that grain (or `n` turns); with each one's Rayleigh quotient.
+/// the moves' grain (`2^30`) at its largest entry, with each one's Rayleigh quotient. Each starts from `M`'s row of its largest
+/// diagonal entry (a vector in `M`'s range) and iterates until no coordinate moves by more than one grain in a turn, up to eight turns
+/// a coordinate (a Rayleigh quotient read at the grain can stand still for a turn while the vector still moves, which deflated a facet
+/// half found on December 1); a facet `keep` refuses ends the list.
 fn facets_of(mut m: Vec<i128>, n: usize, count: usize, keep: &dyn Fn(&[i128]) -> bool) -> Vec<(Vec<i128>, i128)> {
     let unit: i128 = 1 << holonics_engine::width::MOVE_BITS;
+    let normed = |y: &[i128]| -> Option<Vec<i128>> {
+        let top = y.iter().map(|v| v.unsigned_abs()).max().unwrap_or(0);
+        (top > 0).then(|| y.iter().map(|&v| crate::ruler::tension::nearest(v * unit, top as i128)).collect())
+    };
+    let rayleigh = |m: &[i128], u: &[i128]| -> i128 {
+        let uu: i128 = u.iter().map(|v| v * v).sum::<i128>() >> holonics_engine::width::MOVE_BITS;
+        let mu: i128 = (0..n).map(|i| u[i] * (0..n).map(|j| m[i * n + j] * u[j] >> holonics_engine::width::MOVE_BITS).sum::<i128>()).sum::<i128>();
+        if uu > 0 { mu / uu } else { 0 }
+    };
     let mut out = Vec::new();
-    for f in 0..count {
-        // a start no earlier facet spans: the diagonal's largest entry's coordinate, with every coordinate a little
-        let mut u: Vec<i128> = (0..n).map(|i| if m[i * n + i] > 0 { 1 + (i as i128 + f as i128) % 3 } else { 0 }).collect();
-        if u.iter().all(|&v| v == 0) {
-            break;
-        }
-        let mut lambda = 0i128;
-        for _ in 0..n.max(8) {
+    for _ in 0..count {
+        let Some(i0) = (0..n).filter(|&i| m[i * n + i] > 0).max_by_key(|&i| m[i * n + i]) else { break };
+        let Some(mut u) = normed(&m[i0 * n..(i0 + 1) * n]) else { break };
+        let mut lambda = rayleigh(&m, &u);
+        for _ in 0..8 * n {
             let y: Vec<i128> = (0..n).map(|i| (0..n).map(|j| m[i * n + j] * u[j]).sum::<i128>()).collect();
-            let top = y.iter().map(|v| v.unsigned_abs()).max().unwrap_or(0);
-            if top == 0 {
-                break;
-            }
-            let next: Vec<i128> = y.iter().map(|&v| crate::ruler::tension::nearest(v * unit, top as i128)).collect();
-            let still = next == u;
+            let Some(next) = normed(&y) else { break };
+            // still at the grain: no coordinate moved by more than the grain's rounding of one turn
+            let still = next.iter().zip(&u).all(|(a, b)| (a - b).abs() <= 1);
             u = next;
-            let uu: i128 = u.iter().map(|v| v * v).sum();
-            let mu: i128 = (0..n).map(|i| u[i] * (0..n).map(|j| m[i * n + j] * u[j] >> holonics_engine::width::MOVE_BITS).sum::<i128>()).sum::<i128>();
-            lambda = if uu > 0 { mu / (uu >> holonics_engine::width::MOVE_BITS).max(1) } else { 0 };
+            lambda = lambda.max(rayleigh(&m, &u));
             if still {
                 break;
             }
@@ -2918,5 +2922,43 @@ pub fn found_facets(args: &[String]) -> Result<()> {
     }
     write_new(out, founded.to_text().as_bytes())?;
     println!("FOUND_FACETS circles={circles} facets={width} ms={}", started.elapsed().as_millis());
+    Ok(())
+}
+
+/// [measurement; the lead, December 1] **The terrain's own rows a line trains on** (`draw-terrain-rows STATE STATE_SHA KEYS KEYS_SHA
+/// CODEC CODEC_SHA UNITS UNITS_SHA SECTIONS OUT`): the terrain's regions of `SECTIONS` sections as the line's pass draws them from
+/// `STATE` (its worlds' records: arithmetic, sentences, code), each written as a founding's row (its kind, its text but the last symbol,
+/// the last symbol), so a founding reads the mutual loss on the material the line learns from. A reading: nothing is trained.
+pub fn draw_terrain_rows(args: &[String]) -> Result<()> {
+    if args.len() != 11 {
+        return Err("draw-terrain-rows STATE STATE_SHA KEYS KEYS_SHA CODEC CODEC_SHA UNITS UNITS_SHA SECTIONS OUT".into());
+    }
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let keys = pinned_read(&args[3], &args[4], READ_BUDGET as usize)?;
+    let seed = u64::from_be_bytes(keys.get(keys.len().saturating_sub(8)..).filter(|w| w.len() == 8).ok_or("a key file of fewer than eight bytes")?.try_into()?);
+    let units = units_of(&args[7], &args[8])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?, units)?;
+    let sections: usize = args[9].parse()?;
+    let out = Path::new(&args[10]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let mut pass = learner.pass.clone().ok_or("a state with no pass line")?;
+    if pass.terrain.is_none() {
+        return Err("a state whose pass draws no terrain".into());
+    }
+    let mut text = String::new();
+    let mut count = 0usize;
+    for s in 0..sections {
+        let drawn = crate::store::terrain_section(&mut pass, &codec, seed)?;
+        for ((region, _), &kind) in drawn.regions.iter().zip(&drawn.kinds) {
+            let bytes = codec.decode(&region.classes);
+            let Some((&last, known)) = bytes.split_last() else { continue };
+            text.push_str(&format!("terrain:{s}:{kind}\thex:{}\thex:{:02x}\n", known.iter().map(|b| format!("{b:02x}")).collect::<String>(), last));
+            count += 1;
+        }
+    }
+    write_new(out, text.as_bytes())?;
+    println!("DRAW_TERRAIN_ROWS sections={sections} rows={count}");
     Ok(())
 }

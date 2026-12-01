@@ -143,9 +143,22 @@ impl<'c> Resident<'c> {
             // carries `u` alone, and the gate's reverse forms `δγ` from it.
             let mut dhp = dh.device_ptr();
             self.launch("field_pair_scan_pre", Self::cells((sites * circles) as u64), THREADS, &mut [arg(words), arg(&mut dcp), arg(&mut dap), arg(&mut dhp)])?;
+            // [the lead, December 1] The chart read the last tick's charges at the open places: its covector of them joins the pair's part there.
+            if let (Some(fc), true) = (*self.facet.borrow(), field.chart.is_some()) {
+                if at == fc.last && fc.g != 0 {
+                    let (mut b, mut j, mut wp, mut gp, mut dhp2) = (fc.b, fc.j, fc.w, fc.g, dh.device_ptr());
+                    self.launch("field_chart_dq", Self::cells((sites * fc.b as usize) as u64), THREADS, &mut [arg(words), arg(&mut b), arg(&mut j), arg(&mut wp), arg(&mut gp), arg(&mut dhp2)])?;
+                }
+            }
             self.launch("field_pair_scan_back", Self::cells((words.r as usize * circles) as u64), THREADS, &mut [arg(words), arg(&mut dhp), arg(&mut dbp)])?;
             let (mut dgp, mut dbp, mut dpp) = (dg.device_ptr(), db.device_ptr(), held_at(dpump));
             self.launch("field_pair_gate_back", Self::cells((sites * circles) as u64), THREADS, &mut [arg(words), arg(&mut dgp), arg(&mut dbp), arg(&mut dpp)])?;
+            // [the lead, December 1] The facets drove the chart's circles: their drive's covector returns to both of the chart's sides.
+            if let (Some(fc), true) = (*self.facet.borrow(), field.chart.is_some()) {
+                let entries = (2 * fc.b * fc.j) as u64 + (field.declaration.alphabet as u64) * fc.j as u64;
+                let (mut b, mut j, mut xp, mut wp, mut dbp2, mut dwp, mut dcp2) = (fc.b, fc.j, fc.chi, fc.w, db.device_ptr(), fc.dw, fc.dchi);
+                self.launch("field_facet_drive_back", Self::warps(entries), THREADS, &mut [arg(words), arg(&mut b), arg(&mut j), arg(&mut xp), arg(&mut wp), arg(&mut dbp2), arg(&mut dwp), arg(&mut dcp2)])?;
+            }
         }
         self.outer_biased(words, g, words.wa, words.a_bias, f, dw, da.device_ptr(), f, tick.read2.device_ptr(), dw, false, false)?;
         self.outer_biased(words, g, words.wb, words.b_bias, f, dw, db.device_ptr(), f, tick.read2.device_ptr(), dw, false, false)?;
@@ -408,10 +421,13 @@ impl<'c> Resident<'c> {
         }
         // [the lead, November 30, #1314] The chart's columns' covector from the logits' final covector (`field_chart_back`), fetched for the
         // material past the card's.
+        // the chart's read covector a place, held through the ticks' return
+        let mut _chart_g = None;
         if let Some((chi, pqm, cc, bb, jj, sp)) = chart {
             let entries = (bb * 2 * jj) as usize;
             let dwb = self.timed(Kind::Alloc, || self.take::<i128>(entries.max(1))).map_err(device)?;
-            // the read covector a place, formed once (`field_chart_g`), then one warp an entry
+            // the read covector a place, formed once (`field_chart_g`), then one warp an entry; it stands until the ticks' return has read
+            // it (the charges' covector at the last tick, `field_chart_dq`)
             let gs = self.timed(Kind::Alloc, || self.take::<i64>((sites * jj as usize).max(1))).map_err(device)?;
             let (mut j0, mut xp, mut dzp0, mut gp0) = (jj, chi, dz.device_ptr(), gs.device_ptr());
             self.launch("field_chart_g", Self::cells((sites * jj as usize) as u64), THREADS, &mut [arg(words), arg(&mut j0), arg(&mut xp), arg(&mut dzp0), arg(&mut gp0)])?;
@@ -433,6 +449,10 @@ impl<'c> Resident<'c> {
                 }
                 None => *held = Some(cov),
             }
+            if let Some(fc) = self.facet.borrow_mut().as_mut() {
+                fc.g = gs.device_ptr();
+            }
+            _chart_g = Some(gs);
         }
         self.outer(words, g, words.read_bias, a, 0, dz.device_ptr(), a, 0, 0, false, true)?;
         // [Brandon, November 15 02:06Z] Through a loud face's sharpness (the host's `Constitution::loud_return`): `δv = rel(β δz, 16)` takes `δz`'s place
