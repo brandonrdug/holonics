@@ -485,3 +485,16 @@ The rule: not taken. Read: at one bit of logit a bit of evidence the fovea's sha
 should give them, and the comparison lowers the weight toward the line's own; the long copies' slip comes later but the line still
 closes at the eighth item, and the closing is the source's end she cannot see, which the parafovea (GUESS_F16) reads. The line carried
 as it stands (FWE3) reads code 0.43, cross 4.94 and long 29.5 bits a row at +1,800, with code 210 of 256 and cross 440 of 672 written whole.
+
+GUESS_F16 scored 2026-12-01 19:03 UTC, on p310 (e5up). Parity EQUAL on FB2_fovp_parity (3 sections); FWP's sections at a median of 948
+ms. Paired, FWP − FWE3 at the same sections (bits a row, z):
+  +600     code +0.009 (+0.5)   cross −0.078 (−3.6)   long −0.04 (−0.2)
+  +1,200   code +0.033 (+1.5)   cross −0.023 (−0.9)   long +0.20 (+0.8)
+  +1,800   code +0.056 (+2.3)   cross +0.060 (+2.1)   long +0.66 (+1.5)
+  means    code +0.033          cross −0.014          long +0.28
+Writes at +1,800: the long copies' first lines 9.22 items (FWE3's 9.28), the first slip at 5.03 (5.25), none whole; cross 440 of 672
+(440), code 197 of 256 (210); no loops.
+(a) MISSED. (b) MISSED. (c) MISSED by the code panel (+0.033, and 13 fewer code lines whole).
+The rule: not taken. Read: founded at zero and learned at the line's rate, the parafovea's map moved nothing on the long copies in 1,800
+sections; what it must learn (the source's `=` read at the place after a copy's last item, against an item read everywhere before it) is
+shown once a copy in her mix, and at the share the fovea's partition gives that read the covector reaching `K₂` is small.
