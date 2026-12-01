@@ -184,6 +184,33 @@ Both lines lose the long copies as their mix carries them on (code falls in both
 bank loses them fastest; at 3,000 sections the bank with its facets codes a long copy 24.5 bits under the line, and the gap widened at
 every save. The line takes the text bank with its facets.
 
+## 6.4 Growth is play, the grip, the balance and the fovea (Brandon, 05:43 UTC)
+
+He rejected "a facet founded only where it pays": nobody can gauge that a part always pays, and the frame is play. He asked for a
+stereophonic or foveating mechanism, a balance of attention, and a calibration phase before a write, getting a grip. Built the same
+night, each beside a control:
+
+- **Growth as play** (`found-facets` on a state that holds facets): every facet the mutual loss points at the same way on both halves
+  is founded at zero as a try, and none is retired; what each removes and its upkeep are readings. The play controller (FG: a grip
+  every 600 sections on the bank-with-facets line) against the same line without grips (FB2), paired at 1,800 sections: cross −0.179
+  bits a row (z −3.9), long copies −4.9 (z −3.0), code −0.027 (z −1.4). Stopped there to give the card to the fovea; the read at 3,000
+  is owed.
+- **The first grip was the wrong reading of the term.** Sections of the panel's prompts before the write until their code stopped
+  falling (59) rewrote her long stores: she learned the prompts' own form and wrote 83 of 256 code rows against 129 (z −4.4). A grip
+  settles fast quantities (the expression record of the formal thread: her own loud acts first); it does not deposit on a prompt.
+- **The balance** (each chart circle's charge beside its own one period back, `found-balance`): exact against the code's difference on
+  the host, parity EQUAL on the card; at 600 sections from zero columns its arm stands inside the panels' scatter.
+- **The fovea** (`crate::field::fovea`): placed at each open place by her own coincidences (each lag's evidence the codes her face gave
+  the places that agree back from the place, released at the first disagreement), its share the lag's weight `2^E` in the partition
+  with no source, its read the symbol one lag back, its value map learned from zero. The premise read first (`read-fovea`, the line at
+  3,000 sections): 0.84 of its mass on a long copy's next symbol where her face puts 0.44 to 0.48. Exact on the host; on the card its
+  codes first read an open site's class, which is its target and a mark where the place is not compared, and once they read the
+  place's own symbol its parity is EQUAL. FF against its control FBc, 600 sections from the line taken (bank with facets, 3,000
+  sections), paired: cross −0.091 bits a row (z −3.8; sums −0.24, closes −0.14, reversals −0.12, copies and products −0.06), code
+  −0.015 (z −0.6), long copies +0.9 (z +0.6); its long copies' writes slip later (4.5 against 3.8) and run on once against twice. Its
+  placement already holds the long copies; its value map, learned at the line's rate from a mix of short copies, has not yet carried
+  them; the two lines are carried on.
+
 ## 7. What this could repeat
 
 - **A form handed in place of one grown** (the hand chart, the handed bank): every facet here is located from her mutual loss and
