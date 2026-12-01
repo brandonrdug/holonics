@@ -211,6 +211,43 @@ night, each beside a control:
   placement already holds the long copies; its value map, learned at the line's rate from a mix of short copies, has not yet carried
   them; the two lines are carried on.
 
+## 6.5 The afternoon: the grips read to their end, the act, the weave, and the fovea's chart over a symbol's word
+
+**The grips at 3,000 sections.** The play controller's lead at 1,200 to 2,400 sections did not hold at 3,000 (long copies +5.7 bits a
+row, z +2.8, against the line without grips). Its whole panel, written at 3,000, shows the long copies' habit plainly: she copies the first
+seven to eleven items whatever the length shown (10 to 40), closes the line, and writes copy problems of her own, which she mostly answers
+in agreement with their own source (62 of 88). Her mix's copies run two to seven items, and the lowercase letters are held out of every
+move by the world's own draw, so those rows read a move carried to a set never shown. The fovea's line ends its copies at the same place.
+
+**The act.** A try founded at zero emits nothing, so nothing answers it (its columns walked at the deposit's noise, 1 to 1.5 times their
+standing spread, after 600 sections); founded as an act at the held columns' spread along the tension's descent, the tries coded the long
+copies worse at every save (+8.1, +2.1, +11.3 bits a row). The push drove her further into what the mix teaches. Play's act is a draw at a
+part's own spread, of either sign, answered by the world, and a tension is a first-order read that can found only what the mix shows.
+
+**The weave.** `read-weave` wiggles every part at once at its own spread over its size, with signs drawn for each row and draw, reads
+each row's code at plus, minus and unmoved, and demodulates the even part against products of pairs and the odd part against each sign.
+Held to a coupling planted at five standard errors, it named the plant at z 4.3 to 6.1 in every read. At the families' grain and at each
+facet's, the weave is the pair contact's own product (its drives `a` and `b` and its return `w`, each pair's coupling positive) over every
+panel, which the machine holds as one object, and the fifteen facets move no panel and join no part. On the long copies the slopes are
+first order and large: they code better with the contact's drives quieter (`a` +34, `b` +26, `w` +19 by their own z) and the face sharper
+where a site is loud (`loud` −33), the gains her mix's short contexts tuned.
+
+**The two receivers at the place a copy stops.** `read-fovea` by the answer's item, on the line at 3,000 sections: her face codes a
+copy's first nine items at 0.3 to 1.9 bits a place and is lost from the tenth (2.0 to 4.2 bits, and 4.2 on the space after items 10 to 12,
+where she writes a line feed), where two receivers at their ceiling (the fovea's lag shares each reading its lag's symbol whole, the
+no-source share handed to her face) code it at 0.0 to 0.5. Early the fovea's point reads cost three bits a place, because a chance
+agreement with a few bits of evidence takes the place from a face that had it. The receivers are complementary, and the fovea's read
+must enter through a chart of its own.
+
+**What is built next: the fovea's chart over the read symbol's word.** As built on December 1 the fovea's value map was `M` `[A][A]`, a
+table of free rows indexed by the symbol it reads and the symbol it lifts, which the guide's rule on symbols bars (a symbol is a word,
+never a class index with free rows): what a copy of capitals teaches no row of a lowercase letter holds. Its chart is now over the word:
+the read `r = rel(Σ_c f(c) E(c), 16)` (the fovea's shares over its read symbols, each through the encoding her face reads that symbol
+with), the lift `y = rel(K r, 16)` with `K` `[D][D]` material founded at zero (every face hers, bit for bit), and her logits take
+`z(a) += rel(⟨E(a), y⟩, 16)`; the return is `δK[x][y] += rel(δy[x] r[y], 16)` with `δy = rel(Σ_a δz(a) E(a), 16)` (the readout's own
+`δy`), and the encodings' covector through this path is held. A copy of any set shown teaches the one map every symbol's word passes
+through, and the share between the two receivers by each one's own running code is the arm after it.
+
 ## 7. What this could repeat
 
 - **A form handed in place of one grown** (the hand chart, the handed bank): every facet here is located from her mutual loss and

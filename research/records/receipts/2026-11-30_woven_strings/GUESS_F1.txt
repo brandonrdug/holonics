@@ -327,3 +327,15 @@ point reads cost three bits a place, because a chance agreement with a few bits 
 the share of each receiver is to be read from its own running code since its release, the fovea's read entering through a chart of its
 own that begins flat (a receiver with no code yet holds no share), and the chart is over the read symbol's word, never a table of free
 rows, so what a copy of capitals and digits teaches reaches the lowercase letters her mix holds out.
+
+GUESS_F11, fixed 2026-12-01 12:32 UTC, before its parity and its run (e5ui). The fovea's map over the read symbol's word (the record's
+§6.5): its read `r = rel(Σ f E, 16)`, its lift `y = rel(K r, 16)` with `K` `[D][D]` founded at zero, `z(a) += rel(⟨E(a), y⟩, 16)`, in place
+of the `[A][A]` table. Host: the founding keeps every face, and the map's covector met the code's difference at every probed entry. Its
+parity on FB2_fovw_parity (the map planted near a sixty-fourth of the identity), then FW from FB2's STATE.2400 (FB2_fovw) for 600
+sections and FW2 1,200 more, read at each save beside the control (FBc, FBc2, the same sections without a fovea) and beside FF (the
+table's fovea, the same sections).
+- F11a: the mean over the three saves of FW − FBc on the long copies stands at −5 bits a row or under.
+- F11b: the same on the cross panel stands at −0.05 bits a row or under.
+- F11c: the same on the code panel stands within ±0.03.
+- F11d: at +1,800, the long copies' first lines run at least two items longer on average than FBc2's.
+The rule: the line takes the word's fovea where F11a or F11d holds with F11c.

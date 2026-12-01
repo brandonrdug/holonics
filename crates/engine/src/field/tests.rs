@@ -3051,7 +3051,8 @@ fn a_chart_founded_at_zero_keeps_every_face_and_its_columns_return_their_codes_d
 
 /// [definition; the lead, December 1] **The fovea founded at zero keeps every face, and its map returns the code's difference**: on a strand
 /// that repeats itself the fovea's shares stand where the repeat's earlier symbol is, a fovea founded at zero leaves every face as it was,
-/// and with its map planted the map's covector matches the code's difference (its placement is held: what it reads moves no share).
+/// and with its map over the read's word (`K`, `[D][D]`) planted the map's covector matches the code's difference (its placement is held:
+/// what it reads moves no share).
 #[test]
 fn a_fovea_founded_at_zero_keeps_every_face_and_its_map_returns_the_codes_difference() {
     let past = true;
@@ -3059,13 +3060,13 @@ fn a_fovea_founded_at_zero_keeps_every_face_and_its_map_returns_the_codes_differ
     let d = field.declaration;
     let classes: Vec<usize> = [1usize, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1].iter().map(|&c| c % d.alphabet).collect();
     let plain = field.strand_pass(&classes, false, past).unwrap().faces;
-    field.fovea = Some(crate::field::fovea::FoveaRows::founded(d.alphabet));
+    field.fovea = Some(crate::field::fovea::FoveaRows::founded(d.alphabet, d.width));
     let pass = field.strand_pass(&classes, false, past).unwrap();
     assert_eq!(pass.faces, plain, "founded at zero, every strand face kept");
     assert!(pass.fovea.iter().skip(6).all(|f| !f.is_empty()), "past the first repeat the fovea reads at every place: {:?}", pass.fovea);
     let mut planted = field.clone();
-    for (k, v) in planted.fovea.as_mut().unwrap().m.iter_mut().enumerate() {
-        *v = if k % (d.alphabet + 1) == 0 { 3 << 14 } else if k % 3 == 0 { -(1 << 14) } else { 1 << 13 };
+    for (k, v) in planted.fovea.as_mut().unwrap().k.iter_mut().enumerate() {
+        *v = if k % (d.width + 1) == 0 { 3 << 15 } else if k % 3 == 0 { -(1 << 14) } else { 1 << 13 };
     }
     assert_ne!(planted.strand_pass(&classes, false, past).unwrap().faces, plain, "planted, the faces move");
     let text = planted.to_text();
@@ -3076,8 +3077,8 @@ fn a_fovea_founded_at_zero_keeps_every_face_and_its_map_returns_the_codes_differ
     planted.strand_returned(&classes, &classes, &pass, &mut g).unwrap();
     let at = planted.fovea_at().unwrap();
     let (mut read, mut agree) = (0, 0);
-    for k in (0..planted.fovea.as_ref().unwrap().m.len()).filter(|&k| g[at + k] != 0) {
-        let nudged = |delta: i32| { let mut f = planted.clone(); f.fovea.as_mut().unwrap().m[k] += delta; f };
+    for k in (0..planted.fovea.as_ref().unwrap().k.len()).filter(|&k| g[at + k] != 0) {
+        let nudged = |delta: i32| { let mut f = planted.clone(); f.fovea.as_mut().unwrap().k[k] += delta; f };
         let delta = 1 << 10;
         let measured = code(&nudged(delta)) - code(&nudged(-delta));
         let predicted = (g[at + k] * 2 * i128::from(delta)) >> (24 + FACE_BITS - 20);

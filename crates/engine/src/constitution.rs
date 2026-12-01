@@ -541,10 +541,11 @@ impl Constitution {
         if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("fovea ")) {
             lines.next();
             let a: usize = head.split(' ').nth(1).and_then(|x| x.parse().ok()).ok_or(TowerError::Refused("a fovea whose alphabet is not a count"))?;
-            if a != field.declaration.alphabet {
-                return refuse("a fovea that is not the field's alphabet's");
+            let dw: usize = head.split(' ').nth(2).and_then(|x| x.parse().ok()).ok_or(TowerError::Refused("a fovea whose width is not a count (a map of the alphabet's square is the retired table of December 1)"))?;
+            if a != field.declaration.alphabet || dw != field.declaration.width {
+                return refuse("a fovea that is not the field's alphabet's and width's");
             }
-            field.fovea = Some(crate::field::fovea::FoveaRows::read(a, read_numbers::<i32>(lines.next())?)?);
+            field.fovea = Some(crate::field::fovea::FoveaRows::read(a, dw, read_numbers::<i32>(lines.next())?)?);
         }
         Ok(field)
     }

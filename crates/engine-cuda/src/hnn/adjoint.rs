@@ -472,10 +472,17 @@ impl<'c> Resident<'c> {
         // [the lead, December 1] The fovea's map's covector from the logits' final covector (`field_fovea_back`), fetched for the material past
         // the card's.
         if let Some((fcp, fvp, fnp)) = fovea {
-            let entries = a * a;
+            // [the lead, December 1 12:40 UTC] the map over the read's word, `δK` `[D][D]` (the host's `FoveaRows::returned`)
+            let dw = field.declaration.width;
+            let entries = dw * dw;
+            let sites = words.t as usize;
+            let dyb = self.timed(Kind::Alloc, || self.take::<i64>((sites * dw).max(1))).map_err(device)?;
+            let rb = self.timed(Kind::Alloc, || self.take::<i64>((sites * dw).max(1))).map_err(device)?;
             let dmb = self.timed(Kind::Alloc, || self.take::<i128>(entries.max(1))).map_err(device)?;
-            let (mut fc, mut fv, mut fnn, mut dzp4, mut dmp) = (fcp, fvp, fnp, dz.device_ptr(), dmb.device_ptr());
-            self.launch_shared("field_fovea_back", (a as u32).min(65_535), THREADS, (a * std::mem::size_of::<u64>()) as u32, &mut [arg(words), arg(&mut fc), arg(&mut fv), arg(&mut fnn), arg(&mut dzp4), arg(&mut dmp)])?;
+            let (mut fc, mut fv, mut fnn, mut dzp4, mut dyp, mut rp) = (fcp, fvp, fnp, dz.device_ptr(), dyb.device_ptr(), rb.device_ptr());
+            self.launch("field_fovea_dyr", (sites as u32).clamp(1, 65_535), THREADS, &mut [arg(words), arg(&mut fc), arg(&mut fv), arg(&mut fnn), arg(&mut dzp4), arg(&mut dyp), arg(&mut rp)])?;
+            let (mut dyp2, mut rp2, mut dmp) = (dyb.device_ptr(), rb.device_ptr(), dmb.device_ptr());
+            self.launch("field_fovea_kback", (dw as u32).clamp(1, 65_535), THREADS, &mut [arg(words), arg(&mut dyp2), arg(&mut rp2), arg(&mut dmp)])?;
             let cov = self.timed(Kind::Copy, || self.card.fetch_range(&dmb, 0, entries)).map_err(device)?;
             let mut held = self.fovea_cov.borrow_mut();
             match held.as_mut() {

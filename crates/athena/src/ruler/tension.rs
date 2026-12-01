@@ -3288,9 +3288,11 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
     let mut founded = learner.with_fovea().map_err(|e| e.to_string())?;
     if args.len() == 5 {
         let f = founded.field.fovea.as_mut().ok_or("no fovea")?;
-        let (a, one) = (f.alphabet, 1i32 << holonics_engine::field::FACE_BITS);
-        for (k, v) in f.m.iter_mut().enumerate() {
-            *v = if k % (a + 1) == 0 { one } else if k % 7 == 0 { -(one >> 3) } else { 0 };
+        // the map over the read's word planted near a sixty-fourth of the identity (an encoding's square is about sixty bits), its parity's
+        let (dw, one) = (f.width, 1i32 << holonics_engine::field::FACE_BITS);
+        for (k, v) in f.k.iter_mut().enumerate() {
+            let fb = holonics_engine::field::FACE_BITS;
+            *v = if k % (dw + 1) == 0 { one >> (fb - 10) } else if k % 7 == 0 { -(one >> (fb - 7)) } else { 0 };
         }
     }
     println!("FOUND_FOVEA alphabet={}", founded.field.declaration.alphabet);
@@ -3428,7 +3430,7 @@ pub fn read_weave(args: &[String]) -> Result<()> {
             None => n.clone(),
         }
     };
-    let sign = |d: u64, r: usize, p: usize| -> i128 { if crate::world::mix(d.wrapping_mul(0x1_0000_0001) ^ ((r as u64) << 20) ^ p as u64) & 1 == 0 { 1 } else { -1 } };
+    let sign = |d: u64, r: usize, p: usize| -> i128 { if crate::world::mix(crate::world::mix(crate::world::mix(d) ^ r as u64) ^ p as u64) & 1 == 0 { 1 } else { -1 } };
     let moved = |d: u64, r: usize, turn: i128| -> std::result::Result<holonics_engine::field::Constitution, String> {
         let mut f = field.clone();
         let mut m: Vec<i32> = mean.clone();
@@ -3503,14 +3505,9 @@ pub fn read_weave(args: &[String]) -> Result<()> {
         let beyond = pairs.iter().filter(|&&(_, _, m, se)| m.abs() >= 3 * se).count();
         println!("WEAVE_GROUP {group} units={n} pairs_at_3se={beyond} of {} (by chance about {})", pairs.len(), pairs.len() * 27 / 10000);
         for &(p, q, m, se) in pairs.iter().take(8) {
-            println!(
-                "WEAVE_PAIR {group} {p}:{} x {q}:{} coupling={m} z={:.1} own_z={:.1},{:.1}",
-                name_of(p),
-                name_of(q),
-                m as f64 / se as f64,
-                own[p].0 as f64 / own[p].1 as f64,
-                own[q].0 as f64 / own[q].1 as f64
-            );
+            // z in hundredths, an integer quotient
+            let z = |m: i128, se: i128| -> String { let h = nearest(m * 100, se); format!("{}{}.{:02}", if h < 0 { "-" } else { "" }, h.abs() / 100, h.abs() % 100) };
+            println!("WEAVE_PAIR {group} {p}:{} x {q}:{} coupling={m} z={} own_z={},{}", name_of(p), name_of(q), z(m, se), z(own[p].0, own[p].1), z(own[q].0, own[q].1));
         }
     }
     write_new(out, text.as_bytes())?;

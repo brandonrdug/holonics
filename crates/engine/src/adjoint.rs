@@ -876,10 +876,11 @@ impl Constitution {
                 }
                 // [the lead, December 1] The fovea's map takes the logits' covector through the fovea's shares at the place.
                 if let (Some(f), Some(at), Some(shares)) = (self.fovea.as_ref(), self.fovea_at(), pass.fovea_at(t)) {
-                    if g.len() < at + f.m.len() {
+                    if g.len() < at + f.k.len() {
                         return refuse("the fovea's return into a covector that does not span the field's material");
                     }
-                    f.returned(&dz, shares, &mut g[at..at + f.m.len()]);
+                    let enc = &self.theta[l.enc..l.enc + self.declaration.alphabet * dw];
+                    f.returned(enc, &dz, shares, &mut g[at..at + f.k.len()]);
                 }
                 let mut dy = vec![0i64; dw];
                 for (i, slot) in dy.iter_mut().enumerate() {

@@ -9084,48 +9084,79 @@ extern "C" __global__ void field_fovea_shares(FieldWords w, const uwide *weights
 }
 
 // Then the fovea's term on the logits: `z(a) += rel(Σ_j M_(a c_j) f_j, 16)`. One thread a site and symbol.
-extern "C" __global__ void field_fovea_logits(FieldWords w, const int32_t *m, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, int64_t *z) {
-    const uint64_t cells = (uint64_t)w.T * w.A;
-    for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
-        const uint64_t t = c / w.A;
-        const uint32_t a = c % w.A;
+// [the lead, December 1 12:40 UTC] The fovea's term over the read symbol's word (the host's `FoveaRows::logits`): at each open site with
+// shares, the read `r = rel(Σ_j f_j E(c_j), 16)`, the lift `y = rel(K r, 16)` and `z(a) += rel(⟨E(a), y⟩, 16)`. One block a site, the read
+// and the lift in shared memory (`2D` words), its threads striding the width and the alphabet.
+extern "C" __global__ void field_fovea_logits(FieldWords w, const int32_t *k, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, int64_t *z) {
+    extern __shared__ int64_t ry[];
+    int64_t *r = ry;
+    int64_t *y = ry + w.D;
+    for (uint64_t t = blockIdx.x; t < w.T; t += gridDim.x) {
         if (!w.unresolved[t] || fn[t] == 0) {
             continue;
         }
-        wide sum = 0;
-        for (uint32_t j = 0; j < fn[t]; j++) {
-            sum += (wide)m[(uint64_t)a * w.A + fcls[t * w.A + j]] * (wide)fval[t * w.A + j];
+        for (uint32_t i = threadIdx.x; i < w.D; i += blockDim.x) {
+            wide sum = 0;
+            for (uint32_t j = 0; j < fn[t]; j++) {
+                sum += (wide)w.theta[w.enc + (uint64_t)fcls[t * w.A + j] * w.D + i] * (wide)fval[t * w.A + j];
+            }
+            r[i] = (int64_t)rel(sum, FACE_BITS);
         }
-        z[c] = fit64((wide)z[c] + rel(sum, FACE_BITS), w.status);
+        __syncthreads();
+        for (uint32_t x = threadIdx.x; x < w.D; x += blockDim.x) {
+            wide sum = 0;
+            for (uint32_t i = 0; i < w.D; i++) {
+                sum += (wide)k[(uint64_t)x * w.D + i] * (wide)r[i];
+            }
+            y[x] = (int64_t)rel(sum, FACE_BITS);
+        }
+        __syncthreads();
+        for (uint32_t a = threadIdx.x; a < w.A; a += blockDim.x) {
+            wide sum = 0;
+            for (uint32_t x = 0; x < w.D; x++) {
+                sum += (wide)w.theta[w.enc + (uint64_t)a * w.D + x] * (wide)y[x];
+            }
+            z[t * w.A + a] = fit64((wide)z[t * w.A + a] + rel(sum, FACE_BITS), w.status);
+        }
+        __syncthreads();
     }
 }
 
-// And its return: `δM_(a c) = Σ_t rel(δz_t(a) f_t(c), 16)`. One block a row `a`, its threads striding the sites, each term added into the
-// block's own row of ring sums (two's complement words: any order gives the host's bits).
-extern "C" __global__ void field_fovea_back(FieldWords w, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, const int64_t *dz, wide *dm) {
-    extern __shared__ unsigned long long acc[];
-    for (uint32_t a = blockIdx.x; a < w.A; a += gridDim.x) {
-        for (uint32_t c = threadIdx.x; c < w.A; c += blockDim.x) {
-            acc[c] = 0;
-        }
-        __syncthreads();
-        for (uint64_t t = threadIdx.x; t < w.T; t += blockDim.x) {
-            if (!w.unresolved[t]) {
-                continue;
+// And its return, first each site's read and its lift's covector (the host's `FoveaRows::returned`): `r` as above and
+// `δy[x] = rel(Σ_a δz(a) E(a)[x], 16)`, each `[T][D]`, zero at a site the fovea does not read.
+extern "C" __global__ void field_fovea_dyr(FieldWords w, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, const int64_t *dz, int64_t *dy, int64_t *r) {
+    for (uint64_t t = blockIdx.x; t < w.T; t += gridDim.x) {
+        const bool reads = w.unresolved[t] && fn[t] > 0;
+        for (uint32_t i = threadIdx.x; i < w.D; i += blockDim.x) {
+            wide rs = 0, ds = 0;
+            if (reads) {
+                for (uint32_t j = 0; j < fn[t]; j++) {
+                    rs += (wide)w.theta[w.enc + (uint64_t)fcls[t * w.A + j] * w.D + i] * (wide)fval[t * w.A + j];
+                }
+                for (uint32_t a = 0; a < w.A; a++) {
+                    ds += (wide)dz[t * w.A + a] * (wide)w.theta[w.enc + (uint64_t)a * w.D + i];
+                }
             }
-            const wide d = dz[t * w.A + a];
-            if (d == 0) {
-                continue;
-            }
-            for (uint32_t j = 0; j < fn[t]; j++) {
-                atomicAdd(&acc[fcls[t * w.A + j]], (unsigned long long)(int64_t)rel(d * (wide)fval[t * w.A + j], FACE_BITS));
-            }
+            r[t * w.D + i] = reads ? (int64_t)rel(rs, FACE_BITS) : 0;
+            dy[t * w.D + i] = reads ? (int64_t)rel(ds, FACE_BITS) : 0;
         }
-        __syncthreads();
-        for (uint32_t c = threadIdx.x; c < w.A; c += blockDim.x) {
-            dm[(uint64_t)a * w.A + c] = (wide)(int64_t)acc[c];
+    }
+}
+
+// Then the map's covector, `δK[x][y] = Σ_t rel(δy_t[x] r_t[y], 16)`: one block a row `x`, a thread a column, each summing the sites in
+// order (integers: any partition gives the host's bits).
+extern "C" __global__ void field_fovea_kback(FieldWords w, const int64_t *dy, const int64_t *r, wide *dk) {
+    for (uint32_t x = blockIdx.x; x < w.D; x += gridDim.x) {
+        for (uint32_t yy = threadIdx.x; yy < w.D; yy += blockDim.x) {
+            wide acc = 0;
+            for (uint64_t t = 0; t < w.T; t++) {
+                const int64_t d = dy[t * w.D + x];
+                if (d != 0) {
+                    acc += rel((wide)d * (wide)r[t * w.D + yy], FACE_BITS);
+                }
+            }
+            dk[(uint64_t)x * w.D + yy] = acc;
         }
-        __syncthreads();
     }
 }
 
