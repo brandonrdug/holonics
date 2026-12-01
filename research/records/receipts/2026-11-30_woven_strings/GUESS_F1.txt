@@ -541,3 +541,11 @@ sections; control FWE6: the same state carried as it stands. Read at each save; 
 - F18b: FWL's lowercase moves (held out of every move) are written whole more often than FWE6's (any of the 96 rows).
 - F18c: the code panel within ±0.05 and the cross within ±0.10 bits a row of FWE6's at the mean of the saves.
 The rule: the line takes the leak where F18a or F18b holds with F18c.
+
+GUESS_L1 scored 2026-12-01 21:52 UTC, on p313 (e5uq). The line carried 3,600 sections from FWE4's STATE.1800 (FWE5), each save's mean
+(bits a row): code 0.34, 0.38, 0.33, 0.34, 0.32, 0.33; cross 4.97, 4.80, 4.86, 4.84, 4.83, 4.75; long 29.2, 28.9, 29.1, 28.9, 29.1, 29.0.
+Written whole: code 223 of 256 at +1,800 and 215 at +3,600; cross 438 and 433 of 672; the long copies' first lines 8.0 and 8.2 items, none
+whole. The code panel under 0.35: HELD. The long copies under 30: HELD. Code written whole at 216 or more at +3,600: MISSED (215; 223 at
++1,800). The commuting squares on her own writes (tools/square_panel.py, p314; 48 a kind, items of three to six capitals or digits):
+  FWE4 (+1,800 past FWE)   copy-reverse close 38 (world 41, 43)   sum close 40 (joined 45, halves added 43)
+  FWE5 (+3,600)            copy-reverse close 39 (world 41, 40)   sum close 44 (joined 46, halves added 46)
