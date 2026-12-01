@@ -339,3 +339,18 @@ table's fovea, the same sections).
 - F11c: the same on the code panel stands within ±0.03.
 - F11d: at +1,800, the long copies' first lines run at least two items longer on average than FBc2's.
 The rule: the line takes the word's fovea where F11a or F11d holds with F11c.
+
+GUESS_F11 scored 2026-12-01 13:13 UTC, on p301 (e5ui). Parity EQUAL on FB2_fovw_parity (3 sections, every site and entry); FW's sections
+at a median of 941 ms (FBc's 922). Paired against the control at the same sections (bits a row, z), FW, FW2 at +1,200 and +1,800:
+  code    +0.008 (+0.3)   −0.014 (−0.6)   −0.013 (−0.4)    mean −0.006
+  cross   −0.084 (−3.5)   +0.017 (+0.4)   +0.058 (+1.5)    mean −0.003
+  long    −9.38 (−5.2)    −13.68 (−7.7)   −4.48 (−2.4)     mean −9.18
+Against FF (the table's fovea, the same sections) the long copies' mean is −7.72. Writes at +1,800: the long copies' first lines run 9.94
+items against FBc2's 9.66 (FF2's 9.59), the first slip at item 5.06 against 4.84, no long copy written whole by either; the cross panel
+413 of 672 against 421, the lowercase rows 0 of 32 under every move for both.
+(a) HELD. (b) MISSED. (c) HELD. (d) MISSED.
+The rule: the line takes the word's fovea (F11a with F11c). Read: through the word, the one map takes the copies her mix shows and the
+long copies' reference items cost nine bits a row less at every save, where the table's fovea had moved them by one and a half; her
+writes still close the line near the eighth item, because the code of the reference falls while the draw at the stop still takes the line
+feed her habit holds. The face and the fovea's read still meet as logits added; the partition between two receivers by each one's own
+running code, which lets the read take the place where her face is lost, is the next build.
