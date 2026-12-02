@@ -241,4 +241,47 @@ T1 to T5 hit, and H missed. T1 and T4 realize identities, and their hits are the
 | T4 division: two source tiles when `n ∤ d`, one when `n ∣ d`; residues: one constant shift | every lag on four tilings; every lag on three | hit |
 | T5 residue ≤ 1, golden ≤ 5, random > 15 | 0.99, 2.48, 39.2 | hit |
 | H most open squares part at the stop (fixed 23:13) | the lead, 23:20, four arms: at the stop 2, 3, 2, 2; at a symbol inside equal spans 8, 6, 7, 7 | **missed**: the defect is the move's off-diagonal mass on the symbols, not the place (§2) |
-| G2 (fixed 23:23, before FWM is read) substitutions at most half of FWE7's; slips and stops fall by at most one; over a third of the unequal symbols at the first item | the lead's read of FWM against FWE7 at +1,800 | scored at that read |
+| G2 (fixed 23:23, before FWM is read) substitutions at most half of FWE7's; slips and stops fall by at most one; over a third of the unequal symbols at the first item | the lead, December 2 before 00:07: substitutions 9 against 3; slips and stops 0 against 2; 3 of 9 at the first item | **missed** on all three: the arm does not reach a free write's first item (§11) |
+| G3 (fixed 00:10, before any build) a store over act-relative classes: lowercase reversals' items 1 to 3 under 1.5 bits a place; whole in a quarter of rows or more; lowercase copies under a tenth | the lead's build and read | scored at that read |
+
+## 11. What places the fovea at a move's first item
+
+The lead read G2 on December 2, shortly before 00:07 UTC, on the mirror arm (FWM) against its control (FWE7) at +1,800 sections.
+
+**Teacher-forced, the arm cut the lowercase reversals' code by 13 to 15 bits a row at every save.** These are symbols her world never
+moved. By item, in bits a place:
+- items 1 to 3: 3.40 against 4.49;
+- items 4 to 6: 1.06 against 5.47;
+- items 7 to 9: 0.19 against 4.81.
+
+**Her free writes did not move.** Lowercase rows were written whole in 0 of 96, every one failing at the first item, where her face
+drifts to code text. G2 missed on all three counts.
+
+**The misread term.** G2 took "where the fovea holds" to cover the squares' free writes. In a free write the fovea holds only after its
+own evidence. Before the first answer item, the only agreements are on the seam: the mark and its spaces.
+
+**The evidence cannot place the fovea at the first item.** Her face predicts the seam's symbols, so agreements there carry about
+nothing:
+- against the face, which is Bayes-correct;
+- against hypotheses that had no chance to predict them, which fall back on the face where they have no source.
+
+So the face writes the first item. A wrong first item gives the fovea no coincidence to locate on, so the rest of the row follows the
+face. No reweighting of the seam changes this.
+
+**The placement comes from the prior, and the prior has two parts, both lawful.**
+- **Its coordinates come from the move's structure, stated relative to her own act and never to a symbol.** One class of hypotheses
+  is a mirror centred `δ` places before her first written place. Another is a lag held from her first written place. She knows where
+  her act starts, because the null of her two receivers is calibrated by her own act
+  (`receiver.stereo-null-calibrated-by-own-act`). No mark is named, and no task is routed.
+- **Its weights are a store per class.** The store is charged by the comparison at the first items, teacher-forced, and leaks at its
+  own quality. It is founded at the partition share, and no number is handed in. On capitals and digits the mirror centred two places
+  before her act (the seam's width for `" = "`) is right on every reversal. Because the class names only places, it carries to any
+  set of symbols by Schur's lemma, with no learning per set.
+
+This is a pointer, but in the fovea's place coordinates and not through her face's content.
+
+**Copy is the asymmetric case.** A copy's first source is the given span's start, which moves with the span's length, so no class
+relative to her act reaches it. It needs the span's start as a landmark: a level's sites are the landmarks of its news, and the
+span's start is where her news rises after the move word. Alternatively, it is the composite of two half-turns, one about the seam
+and one about the span's own middle (`two_reversals_copy`). That asymmetry is what G3 tests: reversals on unseen symbols should
+open, and copies should stay closed until the span's start is a class of its own.
