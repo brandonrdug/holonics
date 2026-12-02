@@ -1963,3 +1963,23 @@ line's own rows.
 end: her face prefers the line end to the operand's next symbol by more than 6 bits, the fovea's face gives the operand's next symbol
 over 0.9, and the switch's `ρ` stands under 0.8. The arm whose world draws moves at every length is fixed once that read and G59a's
 build stand.
+
+**G60a scored** (the lead, relayed 15:49 UTC; `GUESS_F1.txt`). Teacher-forced, at the item where the card's writer wrote its line end on
+the six lined long copies that stop early: her face's share of the line end 0.0000 to 0.0001 and of the operand's next symbol 0.17 to
+0.97; the fovea's share of the next symbol 0.968 to 0.9999; `ρ` 0.906 to 1.000; the joint code of the next symbol 0.000 to 0.001 bits.
+- **G60a MISSED** on its first and third clauses (her face prefers the next symbol on all six; `ρ` stands over 0.8 on all six) and held
+  on the second (the fovea held).
+
+Misread term: I took the field's faces for the writer's draw, and the lead's inference for a read. Teacher-forced, the field writes on
+with no doubt, and her face holds no length for a copy (her share of the line end at most a ten-thousandth). G59b's term, that she
+learned where a copy ends from the world's draw and wins through the switch's floor, is withdrawn: it was never present at its consumer.
+The line end comes from the writer's own path (the card's `write-next` region: the prompt, the written places and the void, her act
+ending at the void). The lead reads the host's writer on the same six rows beside the card's: if the host writes on, the card's write
+path parts from the host's on long acts; if the host stops too, the writer's region differs from the teacher-forced one. The three rows
+that wrote the operand's length with items changed are read the same way.
+
+What stands of G59b's and G58's terms: the union's covector (G58c) stands on its own read, and with it the term that the line's own rows
+carry no news for the switch on a move she holds, so a world drawing moves at every length is still the key's remedy; its claim on the
+long copies' stop is withdrawn with G59b's term.
+
+G59a's spent source passed its parity (EQUAL, 15:48 UTC); gate 3 and Z5's writes under it run as p336.
