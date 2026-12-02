@@ -225,6 +225,39 @@ The meet's law is then the closure record's in its right circuit:
 **G8**, fixed at 06:13 UTC, is a ruler's ceiling with no training. `ρ` is fitted by EM per region, which is a named key and so no law.
 The law's own read fits `ρ` on her read.
 
+**G8 read** (relayed at 06:18 UTC; fit and read halves alternate within each kind). With `ρ` per kind fitted on the joint code, the
+switched series keeps every gain of the series and turns the fovea off on close-capitals (`ρ` = 0, 2.99 bits a row). The whole cross
+panel reads 3.07, against 3.43 for the calibrated parallel meet and 3.98 joined. With the EM I gave, on the fovea's own code, `ρ`
+settles at 0.94 to 0.999 nearly everywhere. Close-capitals then stays at the series' 7.99, and G8a and G8f missed.
+
+**The misread term: the responsibility's null.** "The fovea does not apply" predicts her face, not chance.
+- The series' prior weight is `π = ρZ/((1 − ρ) + ρZ)`, so `m = (1 − π) p + π m_s`, and the responsibility is `r = π m_s(x)/m(x)`.
+- Its evidence is `f(x)/(uZ)`: the fovea's ratio at the reference over its mean ratio under her face.
+- On close-capitals the fovea beats chance, because it knows the symbol is a capital. It loses to her face's expectation, because she
+  knows that too.
+- The joint code's covector at `ρ`'s logit is exactly `π − r` (M6a, to 7e-8). So the joint comparison's descent is EM's step for the
+  switch, as the lead read.
+
+**Why the switch's credit carries where the gate's did not.** The credit is `m_s(x) − p(x) = p(x)(f(x)/(uZ) − 1)`. It is positive
+wherever the fovea agrees with the reference beyond what her face expects. A product credits agreement. A convex mixture credits only
+beating her face: its gate takes `(f(x) − p(x))/m(x)`.
+
+M6c reads both where her face writes the reference at 0.95 and the fovea points at it:
+- `π − r` = −0.0013, which opens the switch;
+- the mixture's covector is −0.44, which shuts the gate.
+
+The switch's credit there is small, so the store's own gain of §3 fits it as its own later arm. M6b gives a region like close-capitals
+(her face 0.6 on the reference and 0.3 on another capital, the fovea 0.6 on that capital):
+- EM on the fovea's own code sets `ρ` = 1.0;
+- the joint descent sets `ρ` = 0.0001 and codes her face alone (0.738 bits a place, against the series' 1.584).
+
+**G9**, fixed at 06:20 UTC, is the law's own read. The switch is a kind of its own, `ρ = σ(⟨a, r̂⟩ + ⟨a′, q̄⟩ + b)` on her read. It is
+fitted by the joint covector `π − r` on the fit half and read on the read half.
+
+The meet is then:
+- **Parallel** for two readings of one quantity, each weighed by the code it pays.
+- **Series** for two evidences. Each is behind a switch read from her state, and the joint comparison credits the switch by agreement.
+
 ## 7. What this could repeat
 
 - **A temperature set by hand.** `P₀` is read from her face's spread, and the gain cools by the store's own information.
@@ -239,8 +272,9 @@ The law's own read fits `ρ` on her read.
 The guesses were fixed at 05:48 UTC before the check was written ([GUESSES](receipts/2026-12-02_routes/GUESSES.md)), with R5 added before
 it was run. Four of the five arms hit. R2 missed on `b` at 40,000 sections (0.74 against a range of 0.8 to 1.3). The meet's
 guesses M1 to M4 were fixed at 05:56 UTC, before `meet.py` was written, and all four hit; M5 was fixed at 06:13 UTC before it was
-written, and hit. Of the lead's reads of this pass's guesses, G5 held once and missed once, G6 held three times and missed once, and
-G7 held once and missed three times; each miss's term is named in §6 and in GUESSES.
+written, and hit; M6 was fixed at 06:19 UTC and hit, after its first run was corrected for an M-step that held only where `Z = 1`
+(GUESSES keeps both runs). Of the lead's reads of this pass's guesses, G5 held once and missed once, G6 held three times and missed once, G7
+held once and missed three times, and G8 held four times and missed twice; each miss's term is named in §6 and in GUESSES.
 
 R2's misread term: I took `b`'s climb under the leak to relax at the leak's own rate. That holds only when the comparison's own mode is
 fast against the leak, and here the line's rate times the residual is no faster (`η/ε = 4`).
