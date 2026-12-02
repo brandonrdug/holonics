@@ -1,0 +1,6 @@
+M1 held precisions: worst relative gap 1.73e-08
+M2 through the precisions: worst relative gap 3.67e-09
+M3 {'face_alone': 2.322, 'fovea_alone': 2.536, 'meet_1/H': 2.456, 'meet_1/(tau H)': 1.231, 'tau_face': 0.422, 'tau_fovea': 18.04, 'H_face_bits': 5.504, 'H_fovea_bits': 0.141}
+M4 standing spread over eta/2 {0.5: 0.987, 0.9: 1.01, 0.99: 0.98}
+M5 {'identity_worst_gap': 4.4e-16, 'W': {'rho': 0.0, 'face_alone': 0.322, 'series': 2.603, 'switched': 0.322}, 'R': {'rho': 0.9418, 'face_alone': 2.436, 'series': 1.016, 'switched': 0.925}}
+wall 1.038339740 s, one host thread, no card

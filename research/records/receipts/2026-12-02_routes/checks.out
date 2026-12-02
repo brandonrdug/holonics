@@ -1,0 +1,9 @@
+R1 line as it stands {1800: {'b_unseen_margin': 0.008, 'unseen_p': 0.502, 'moved_margin': 4.008, 'fresh_margin': 0.008}, 10000: {'b_unseen_margin': 0.043, 'unseen_p': 0.511, 'moved_margin': 4.044, 'fresh_margin': 0.043}, 40000: {'b_unseen_margin': 0.162, 'unseen_p': 0.54, 'moved_margin': 4.166, 'fresh_margin': 0.162}}
+R2 leak 2^-14 {1800: {'b_unseen_margin': 0.009, 'unseen_p': 0.502, 'moved_margin': 3.593, 'fresh_margin': 0.009}, 10000: {'b_unseen_margin': 0.1, 'unseen_p': 0.525, 'moved_margin': 2.275, 'fresh_margin': 0.1}, 40000: {'b_unseen_margin': 0.744, 'unseen_p': 0.678, 'moved_margin': 1.11, 'fresh_margin': 0.744}}
+R3 fresh sets, line rate {1800: {'b_unseen_margin': 0.111, 'unseen_p': 0.528, 'moved_margin': 4.111, 'fresh_margin': 0.114}, 10000: {'b_unseen_margin': 0.539, 'unseen_p': 0.631, 'moved_margin': 4.539, 'fresh_margin': 0.556}, 40000: {'b_unseen_margin': 1.489, 'unseen_p': 0.816, 'moved_margin': 5.49, 'fresh_margin': 1.537}}
+R4 fresh sets, own gain {100: {'b_unseen_margin': 3.841, 'unseen_p': 0.979, 'moved_margin': 7.841, 'fresh_margin': 3.841}, 1800: {'b_unseen_margin': 5.303, 'unseen_p': 0.995, 'moved_margin': 9.303, 'fresh_margin': 5.303}, 10000: {'b_unseen_margin': 6.163, 'unseen_p': 0.998, 'moved_margin': 10.163, 'fresh_margin': 6.163}}
+R5 moved sets only, own gain {100: {'b_unseen_margin': 1.716, 'unseen_p': 0.848, 'moved_margin': 5.716, 'fresh_margin': 1.716}, 1800: {'b_unseen_margin': 3.146, 'unseen_p': 0.959, 'moved_margin': 7.146, 'fresh_margin': 3.146}, 10000: {'b_unseen_margin': 4.003, 'unseen_p': 0.982, 'moved_margin': 8.003, 'fresh_margin': 4.003}}
+
+real	0m2.616s
+user	0m2.476s
+sys	0m0.024s
