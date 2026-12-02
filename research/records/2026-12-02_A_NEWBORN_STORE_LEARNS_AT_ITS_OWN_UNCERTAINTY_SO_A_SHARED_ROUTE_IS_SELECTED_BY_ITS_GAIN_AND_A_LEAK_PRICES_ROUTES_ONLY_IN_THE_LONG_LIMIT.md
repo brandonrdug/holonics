@@ -296,6 +296,18 @@ the question's symbols. The question's operand places carry the move's structure
 - The fovea's kinds take `π (E_(m_s)[F_k/f] − π_k) − r (F_k(x)/f(x) − π_k)` (M7b).
 - G11 is that arm's guess.
 
+**F25 and the arm's start** (the lead, 06:55 UTC).
+- **F25 was not taken.** The parallel `1/H` meet beside FWA brought the lowercase reversals' items 4 to 6 to 0.004 bits a place and
+  items 1 to 3 to 1.61, but the writes did not follow: lowercase moves stayed 0 of 96, and the cross and code panels wrote 440 against
+  448 and 214 against 226.
+- **The founded switch opens little on lowercase at FWA0.** Founded from the question-alone fit on FWA0, the start of G11's arm (F26),
+  it opens to 0.09 on lowercase reversals and 0.21 on copies, against 0.66 and 0.84 on FWA's mean. The question read came to carry
+  the move across sets only through FWA's 1,800 sections.
+
+At the line's rate, credited about `10^-3` where her face is right (M6c), the switch's slopes cannot follow that drift. This is G4's
+case again, now on the switch: a newborn store whose key moves under it learns at its own uncertainty. G13 gives the switch its own
+gain, with `P₀` the founding fit's inverse Hessian. G12 reads whether FWA0's slopes read FWA's geometry at all.
+
 ## 7. What this could repeat
 
 - **A temperature set by hand.** `P₀` is read from her face's spread, and the gain cools by the store's own information.

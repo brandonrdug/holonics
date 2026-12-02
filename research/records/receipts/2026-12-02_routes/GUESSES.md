@@ -266,3 +266,24 @@ switch is `ρ = σ(⟨a′, q̄⟩ + b)`, a kind of its own founded from the `q�
     4.1e-5, so the error is the float's spacing over `h`.
   - The same places read 4.1e-7 relative at `h = 1e-5` and 8.2e-8 at `h = 1e-4`. That read was made in a host session, and `meet.py`
     keeps the stated step.
+
+**What the lead reported at 06:55Z.** F25 (the parallel `1/H` meet beside FWA, 1,800 sections) was not taken.
+- Lowercase reversals, teacher-forced: items 4 to 6 read 0.004 bits a place, and items 1 to 3 read 1.61.
+- Lowercase moves were written whole 0 of 96 times.
+- F26 (G11's arm, FWS beside FWA) is on the card. Its switch is founded from the question-alone fit on FWA0, the arm's start.
+- On FWA0 that fit opens little on lowercase: reversals `ρ` 0.09 (10.6 bits a row), copies `ρ` 0.21 (3.03). FWA's mean read 0.66 and
+  0.84. Outside every act the founded bias gives `ρ` 0.90.
+
+**What follows.** G11 stands as fixed. Two consequences:
+- **The switch cannot follow its key's geometry at the line's rate.** The question read came to carry the move across sets only
+  through FWA's 1,800 sections. At `2^-12`, with a credit of about `10^-3` where her face is right (M6c), the founded slopes barely move
+  in an arm.
+- **Outside acts the switch stands at 0.90.** Where her face disagrees with the fovea (`Z` = 0.1), the series' prior weight `π` is
+  still 0.47. So the held passage's code in nats a place is the read that shows whether prose pays for it.
+
+**G12**, fixed at 06:56Z for the lead: a free read of FWA0's founded switch applied to FWA's mean state, lowercase held out. Lowercase
+reversals' `ρ` stays under 0.3: FWA0's slopes do not read FWA's geometry.
+
+**G13**, fixed at 06:56Z for the next arm. The switch takes its own gain, G4's law on the switch:
+- `P₀` is the founding fit's inverse Hessian of the joint code (its own uncertainty), and one Laplace step a row moves `(a′, b)`.
+- Founded from FWA0's fit, 1,800 sections beside F26: G11's four counts hold, where F26 misses G11a.
