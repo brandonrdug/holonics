@@ -1372,3 +1372,35 @@ moves, letter moves, the other acts, and prose. Project each kind's difference o
 **FWKG stands as dispatched**, from FWK0 beside FWK, with one change. The composite above is the line's next founding: FWRB's mean, the
 line's state, with the founded fovea parts. It waits on FWKG's read and G43, since an arm that trains it would cost the products again
 if G43's cause stands.
+
+**G43's first read** (the lead, 12:23 UTC; `read-kind-covectors` on the host, one section under each of FWK0's and FWRB0's fovea
+parts, projected onto FWK's `MEAN.1800` minus FWRB's over the pair contacts and carry circles). Shares along that direction: the other
+acts (sums, differences, the sentence and code worlds; 39 regions) 0.759, capital moves (4) 0.165, product acts (15) 0.091, bracket
+moves (1) −0.015, digit moves (1) 0.0001, prose (50 stretches) 0.000, since the kinds and the shut switch leave prose as it was. Each
+kind's difference meets the direction at a cosine near 0.003. As it stands G43a misses and G43b holds; one section held one digit
+region, so four sections run as g43r before the score.
+
+A term on the read. A direction drawn at random meets that difference at about `1/√N`, where `N` is the entries of the two blocks
+(0.003 at `N ≈ 10⁵`), so shares of that projection follow each kind's norm and its noise. The direction that reads the products is
+their own: `d_P`, those rows' descent covector summed over the held width-one products under FWRB0. A deposit `δ` moves the products'
+code by `−⟨d_P, δ⟩` to first order, so a kind's share of the rise is `−⟨d_P, δ_k⟩`, with `δ_k` the difference of its covectors under
+the two parts (attribution by gradient alignment, TracIn in its own literature).
+
+The mechanism. Her logits' covector is `m − q`, with `m ∝ p·f′`. Where both parts hold the switch shut, `m = p` under each and `δ_k`
+vanishes (products, sums, differences, built code values). It stands only where the kinds open differently: the copies of the code and
+sentence worlds, the capital and digit moves. There FWK0's fovea carries the copy, `m_t` is near one, and her rows receive almost
+nothing: the fovea explains them away. Those copies were where her pair contacts learned to address operand places at a lag, the
+addressing a product needs where no fovea helps.
+
+**G44**, fixed at 12:25Z for g43r with `d_P` added.
+- **G44a.** Each kind's cosine with the trajectories' difference stays under `3/√N`, and one of the three largest shares changes sign
+  across the four sections.
+- **G44b.** Along `d_P`, the code and sentence worlds with the capital and digit moves give at least 70% of the products' rise; sums,
+  differences and products together give under 20%.
+- **G44c.** Her rows' covector power at those kinds is at least 10% lower under FWK0's parts than under FWRB0's, and within 3% at the
+  products.
+
+If G44c holds, the term is her own comparison inside acts: her face alone against the written symbol trains her rows beside the
+joint's, two receivers in one act. Her face alone is the strand pass with no act (`strand_faces_of`), where the joint is
+`strand_faces_acted`. (The message of 12:25 said that `read-fovea`'s `two_receivers_millibits` parts the code so; it does not: that
+column is the ruler's own partition of lags and the no-source share.)
