@@ -454,29 +454,32 @@ information of an act that reveals the regime, which these moves do. The logit's
 move it by at most about 2.3. The observed form would have left 11.6 bits and steps of about 7. Online, every act is out of the fit, and
 the steps take `ln 2 · G²`.
 
-**Outside acts the switch is a store with a hazard** (the held passage at `MEAN.600`, the lead, 08:31 and 08:33 UTC). FWS costs prose
-+0.0072 nats a place against FWA. Every one of the 11 slices pays, from code's +0.0017 to wave's +0.0154. The cost sits in the fourth
-surprise fifth (+0.027), and wave's fifth fifth gains −0.125.
+**Outside acts the switch stood at the acts' intercept, and it cost her prose 0.41 nats a place** (the held passage at `MEAN.600`, the
+lead, 08:31 to 08:48 UTC). `read-loudness` opens each held place alone, in a plain region with no fovea, and there FWS costs +0.0072
+nats a place against FWA. The writer reads prose as strands. Read that way (the fovea joined, 11 slices, fitted on the first half of each
+slice's stretches and read on the second, 108,627 places):
 
-That read opens each held place alone (`ruler::loudness`, a plain region), so it is her face without the fovea. The cost is a term of
-training:
-- In training prose is read as strands, and the switch stands at its bias outside acts (`ρ` 0.90).
-- Her logits take the joined residual `m − e_x`. Where the fovea points at a wrong symbol, the residual pushes that symbol down to cancel
-  the point.
-- She learns to discount the fovea's coincidences where it overreaches. Read alone, she pays for that discount where she is unsure.
+| Read | Nats a place |
+|---|---|
+| FWS's pair | 1.819 |
+| FWS's face alone | 1.921 |
+| FWA's pair | 1.412 |
+| FWA's face alone | 1.415 |
+| FWS with `b_out` fitted (`ρ` ≈ 0.15) | 1.556 |
+| FWS under a fixed share | 1.536 |
 
-Outside an act the regime is not fixed over a span, but it persists. So the switch is the forward filter of a regime with a hazard, a
-fixed-share store: `ρ_i = (1 − h) ρ̃_(i−1) + h σ(b_out)`. Each place's news ratio charges it, and it leaks to its base at its hazard.
-Inside an act the founding resets it, and its hazard is nil over the act.
+So F26 cost her prose 0.41 nats a place against FWA, and her own strand code rose by 0.51.
+- **Where it came from.** Outside acts the switch read its bias alone, 3.18 bits (`ρ` 0.90). That is the acts' founding intercept,
+  carried where no fit read it.
+- **How she learned it.** In training her logits took the joined residual. Where the fovea points at a wrong symbol, that residual
+  pushes the pointed symbol down to cancel it. She learned to discount the fovea's coincidences, and read alone she pays for it.
+- **Where it costs.** It costs most where neither receiver knows the symbol (q5).
+- **The fixed share adds little.** A forward filter with a hazard took 0.020 more, and its hazard fits `2^(−1)` to 1 a place. Outside
+  acts the persistence is already in the fovea's own runs, so the switch runs only where a regime is fixed over a span those runs cannot
+  see: an act.
 
-The law is one at three places:
-- the fovea's choice of source;
-- the switch inside an act;
-- the switch along the passage.
-
-A switch that shuts where the fovea's points have been missing leaves those places' residual to her alone. In the build the hazard is a
-mixture over `2^(−j)` (atlas `switching.hazard-ladder-bound`), never a number handed in. G23 was fixed on the plain read, which no switch
-reaches. G24 reads the joined face on strands.
+The line can take no switched-series arm until the switch's prior outside acts is founded by a fit that reads prose. FWRB founds it, and
+every such arm is read on strands as well as by `read-loudness`.
 
 ## 7. What this could repeat
 
@@ -486,6 +489,10 @@ reaches. G24 reads the joined face on strands.
   read from each receiver's state and held from the comparison, and `τ` is charged by each receiver's own code.
 - **An audit.** Nothing is retired and no route is priced by a judgement. The leak, where it acts, is the store's finite quality.
 - **A null read at too short a length.** The check states the length each term needs before any arm is run.
+- **A level read on a receiver the writer does not use.** `read-loudness` opens plain regions with no fovea, and on December 2 it
+  showed +0.007 nats a place where the writer, reading prose as strands, paid +0.41. An arm that changes the fovea or its switch is
+  read on strands as well.
+- **An intercept carried where no fit read it.** The switch's bias was founded on acts and stood alone at every prose place.
 
 ## 8. Receipts and scores
 
@@ -494,7 +501,7 @@ it was run. Four of the five arms hit. R2 missed on `b` at 40,000 sections (0.74
 guesses M1 to M4 were fixed at 05:56 UTC, before `meet.py` was written, and all four hit; M5 was fixed at 06:13 UTC before it was
 written, and hit; M6 was fixed at 06:19 UTC and hit, after its first run was corrected for an M-step that held only where `Z = 1`
 (GUESSES keeps both runs); M7 was fixed at 06:27 UTC, M7a hit and M7b missed its stated bound by the check's own round-off. M8 was fixed at 08:02 UTC before it was written; M8a and M8c hit, and M8b held three of its counts and missed the held switch's items 1 to 3 by 0.02. M9 was fixed at 08:10 UTC before it was written, and hit, and the lead's read of it on FWS's state found the writer drawing from the read (447.02 expected, 447 written). Of the lead's reads of this pass's guesses, G5 held once and missed once, G6 held three times and missed once, G7
-held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts, G10 held once and missed three times, G11 missed all four (the fourth on the better side), G12 and G17 held, G14 held half and G15 missed, G18 held on its four teacher-forced counts and missed its writes, G20 held two counts and missed one by its number (1.010 against 1.0); each miss's term is named in §6 and in GUESSES.
+held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts, G10 held once and missed three times, G11 missed all four (the fourth on the better side), G12 and G17 held, G14 held half and G15 missed, G18 held on its four teacher-forced counts and missed its writes, G20 held two counts and missed one by its number (1.010 against 1.0), G23 could not be read as fixed, G24 missed all four; each miss's term is named in §6 and in GUESSES.
 
 R2's misread term: I took `b`'s climb under the leak to relax at the leak's own rate. That holds only when the comparison's own mode is
 fast against the leak, and here the line's rate times the residual is no faster (`η/ε = 4`).
