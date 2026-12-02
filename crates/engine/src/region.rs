@@ -51,8 +51,8 @@ pub struct OwnedRegion {
     pub targets: Option<Vec<usize>>,
     /// Where its stretches after the first begin ([`Region::stretches`]); empty where it is one stretch.
     pub stretches: Vec<usize>,
-    /// Her acts' spans ([`Region::acts`]); empty where the region names none.
-    pub acts: Vec<(usize, usize)>,
+    /// Her acts' questions and spans ([`Region::acts`]); empty where the region names none.
+    pub acts: Vec<(usize, usize, usize)>,
 }
 
 impl OwnedRegion {
@@ -172,8 +172,10 @@ pub struct Region<'a> {
     /// first, each terrain record's answer with its line feed, a panel row's reference), which the fovea's place-relative hypotheses are
     /// laid from ([`crate::field::fovea::FoveaRows::prior`]): a place inside an act reads that act's first place, and a place outside every
     /// act none. None where the region names no act. Why spans: a region holds several records, and a centre laid from one record's answer
-    /// would stand on through the records after it, reading their places as its mirror.
-    pub acts: Option<&'a [(usize, usize)]>,
+    /// would stand on through the records after it, reading their places as its mirror. [December 2] Each act carries its question's
+    /// first place before its span, `(question, first, after last)`: the question is what her act answers (a record's expression, a
+    /// panel row's prompt, the writer's prompt), and the fovea's kinds read it ([`crate::field::fovea::FoveaRows::asked`]).
+    pub acts: Option<&'a [(usize, usize, usize)]>,
 }
 
 /// [definition; agent-inferred, November 3, §16.24] **An answer port** ([`Region::port`]): the place its open strand
@@ -479,6 +481,11 @@ impl Constitution {
 }
 
 /// [the lead, December 2] The first place of the act place `t` stands in ([`Region::acts`]), none outside every act.
-pub fn act_at(acts: &[(usize, usize)], t: usize) -> Option<usize> {
-    acts.iter().find(|&&(a, b)| a <= t && t < b).map(|&(a, _)| a)
+pub fn act_at(acts: &[(usize, usize, usize)], t: usize) -> Option<usize> {
+    question_at(acts, t).map(|(_, a)| a)
+}
+
+/// The question's first place and the act's first place of the act place `t` stands in, none outside every act.
+pub fn question_at(acts: &[(usize, usize, usize)], t: usize) -> Option<(usize, usize)> {
+    acts.iter().find(|&&(_, a, b)| a <= t && t < b).map(|&(q, a, _)| (q, a))
 }

@@ -60,6 +60,19 @@ pub struct FoveaRows {
     /// lowercase reversals' first items rose by 0.29 bits. The fovea is a receiver of the passage in its own right, and its own news is a
     /// comparison her face's sureness does not exhaust (a part with its own face and receipt, the record of November 17).
     pub own: bool,
+    /// [definition; the lead, December 2, GUESS_F22's reads] **The kinds read the question**: each kind's slopes read, beside her read at the
+    /// place, the mean of her reads over the question of the act the place stands in (`q̄`, her reads at the open places strictly between
+    /// the question's first place and her act's, zero outside every act): the slopes `[K][2D]`, her read's then the question's. A declared
+    /// word, `asked` after `weighed`. Why: at her act's first place her read mixes the move with the set of symbols it moves, so what the
+    /// moved sets teach reaches the lowercase letters at a fifth of its gap and offset toward the copies (0.18, −0.91); her reads averaged
+    /// over the question keep the move apart, and a fit on capitals, digits and brackets orders every lowercase reversal-copy pair at 0.91 of
+    /// its gap (`read-act-reads … question=K`, the lead's read of 04:05 UTC). The question's path back into her reads is held.
+    pub asked: bool,
+    /// [the lead, December 2] The fovea's own comparison reaches the centres of the prior alone (`own-centres` after `weighed`): the held
+    /// lags and the mirrors keep the budget's comparison. Why: on GUESS_F22's arm the own comparison at every kind raised the fovea's shares
+    /// wherever a hypothesis read the written symbol, and the joined face paid where her face was the better receiver (the code panel 0.14
+    /// bits a row, the long copies 4.5); a centre stands only inside an act, where the first item's news is the fovea's.
+    pub own_centres: bool,
 }
 
 /// [the lead, December 2] One place's read by the fovea ([`FoveaRows::hypotheses`]): its shares, its top evidence, and each centre of the
@@ -93,7 +106,7 @@ enum Kind {
 impl FoveaRows {
     /// Founded at zero: every face is the field's before it, bit for bit.
     pub fn founded(alphabet: usize, width: usize) -> Self {
-        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false }
+        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false, asked: false, own_centres: false }
     }
 
     /// The kinds of hypothesis her state weighs: the held lags, the mirrors and each centre of the prior.
@@ -112,17 +125,56 @@ impl FoveaRows {
         Ok(out)
     }
 
-    /// Each kind's log-weight at a place from her read there, on `2^(−16)` bits: `rel(⟨a_k, r̂⟩, 24)`, with the held lags' and the mirrors'
-    /// biases (a centre's bias is its `π_h`, added apart). Zeros where the hypotheses are not weighed.
-    pub fn kind_terms(&self, read: &[i32]) -> Vec<i64> {
+    /// A kind's slopes' width: her read's, and the question's beside it where the kinds read the question ([`FoveaRows::asked`]).
+    pub fn slope_width(&self) -> usize {
+        if self.asked { 2 * self.width } else { self.width }
+    }
+
+    /// The hypotheses weighed by her state with their slopes widened to read the question at zero ([`FoveaRows::asked`]), and the map
+    /// from each new entry of the weighing to the old one it carries (none where founded). Refused where unweighed or asked already.
+    pub fn with_asked(&self) -> Result<(Self, Vec<Option<usize>>)> {
+        if self.weigh.is_empty() || self.asked {
+            return refuse("a question read on a fovea whose hypotheses are not weighed, or read already");
+        }
         let (k, dw) = (self.kinds(), self.width);
+        let mut out = self.clone();
+        out.asked = true;
+        let mut from = Vec::with_capacity(k * 2 * dw + 2);
+        for kk in 0..k {
+            from.extend((0..dw).map(|j| Some(kk * dw + j)));
+            from.extend(std::iter::repeat_n(None, dw));
+        }
+        from.extend([Some(k * dw), Some(k * dw + 1)]);
+        out.weigh = from.iter().map(|o| o.map_or(0, |i| self.weigh[i])).collect();
+        Ok((out, from))
+    }
+
+    /// [the lead, December 2] **The question's mean read**: her reads at the open places strictly between the question's first place `q`
+    /// and her act's `a`, summed and divided to the nearest (`[D]` on `2^(−16)`; zeros where the question holds no such place).
+    pub fn question_mean(reads: &[Vec<i32>], q: usize, a: usize, width: usize) -> Vec<i32> {
+        let places = (q + 1..a).filter(|&p| p < reads.len()).count() as i128;
+        (0..width)
+            .map(|j| if places == 0 { 0 } else { crate::field::div_nearest((q + 1..a).filter(|&p| p < reads.len()).map(|p| i128::from(reads[p][j])).sum(), places) as i32 })
+            .collect()
+    }
+
+    /// Each kind's log-weight at a place from her read there, on `2^(−16)` bits: `rel(⟨a_k, r̂⟩, 24)`, with the held lags' and the mirrors'
+    /// biases (a centre's bias is its `π_h`, added apart), and where the kinds read the question, `⟨a'_k, q̄⟩` in the same release (`q̄`
+    /// zero where `None`). Zeros where the hypotheses are not weighed.
+    pub fn kind_terms(&self, read: &[i32], question: Option<&[i32]>) -> Vec<i64> {
+        let (k, w) = (self.kinds(), self.slope_width());
         if self.weigh.is_empty() {
             return vec![0; k];
         }
+        let dw = self.width;
         (0..k)
             .map(|kk| {
-                let slope = release(self.weigh[kk * dw..(kk + 1) * dw].iter().zip(read).map(|(&a, &r)| i128::from(a) * i128::from(r)).sum(), MATERIAL_BITS) as i64;
-                slope + if kk < 2 { i64::from(self.weigh[k * dw + kk]) } else { 0 }
+                let row = &self.weigh[kk * w..(kk + 1) * w];
+                let mut sum: i128 = row[..dw].iter().zip(read).map(|(&a, &r)| i128::from(a) * i128::from(r)).sum();
+                if let (true, Some(q)) = (self.asked, question) {
+                    sum += row[dw..].iter().zip(q).map(|(&a, &r)| i128::from(a) * i128::from(r)).sum::<i128>();
+                }
+                release(sum, MATERIAL_BITS) as i64 + if kk < 2 { i64::from(self.weigh[k * w + kk]) } else { 0 }
             })
             .collect()
     }
@@ -161,7 +213,11 @@ impl FoveaRows {
     /// The text: `fovea A D[ mirror][ prior H][ weighed]`, then the map's line, the prior's and the weighing's.
     pub fn to_text(&self) -> String {
         let prior = if self.prior.is_empty() { String::new() } else { format!(" prior {}", self.prior.len()) };
-        let weighed = if self.weigh.is_empty() { "" } else if self.own { " weighed own" } else { " weighed" };
+        let weighed = if self.weigh.is_empty() {
+            String::new()
+        } else {
+            format!(" weighed{}{}{}", if self.asked { " asked" } else { "" }, if self.own { " own" } else { "" }, if self.own_centres { " own-centres" } else { "" })
+        };
         let line = |v: &[i32]| v.iter().map(i32::to_string).collect::<Vec<_>>().join(" ");
         let after = if self.prior.is_empty() { String::new() } else { format!("{}\n", line(&self.prior)) };
         let weigh = if self.weigh.is_empty() { String::new() } else { format!("{}\n", line(&self.weigh)) };
@@ -463,9 +519,13 @@ impl FoveaRows {
     }
 
     /// Read back from its text.
-    pub fn read(alphabet: usize, width: usize, k: Vec<i32>, mirror: bool, prior: Vec<i32>, weigh: Vec<i32>, own: bool) -> Result<Self> {
-        if own && weigh.is_empty() {
-            return refuse("a fovea's own comparison without its weighing");
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(alphabet: usize, width: usize, k: Vec<i32>, mirror: bool, prior: Vec<i32>, weigh: Vec<i32>, own: bool, asked: bool, own_centres: bool) -> Result<Self> {
+        if (own || asked || own_centres) && weigh.is_empty() {
+            return refuse("a fovea's own comparison or question read without its weighing");
+        }
+        if own && own_centres {
+            return refuse("a fovea's own comparison at every kind and at the centres alone");
         }
         if k.len() != width * width && k.len() != 2 * width * width {
             return refuse("a fovea whose map is not the face width's square, or two of them");
@@ -473,10 +533,10 @@ impl FoveaRows {
         if (!prior.is_empty() || !weigh.is_empty()) && !mirror {
             return refuse("a fovea's prior relative to her act or its weighing without its mirror");
         }
-        if !weigh.is_empty() && weigh.len() != (2 + prior.len()) * width + 2 {
+        if !weigh.is_empty() && weigh.len() != (2 + prior.len()) * width * if asked { 2 } else { 1 } + 2 {
             return refuse("a fovea's weighing that is not a slope a kind and two biases");
         }
-        Ok(Self { alphabet, width, k, mirror, prior, weigh, own })
+        Ok(Self { alphabet, width, k, mirror, prior, weigh, own, asked, own_centres })
     }
 }
 

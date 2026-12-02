@@ -3,6 +3,7 @@
 
 Usage: python3 tools/act_read_ruler.py READS [plant]
        python3 tools/act_read_ruler.py READS transfer [plant]
+       python3 tools/act_read_ruler.py READS question
 
 READS is `athena host complete-language read-act-reads`'s output (a row's label, then her read at her act's first place, `D` integers).
 For each pair of row kinds named below (a reversal against a copy of the same set, and every move against the arithmetic), a least-squares
@@ -24,11 +25,14 @@ import sys
 import numpy as np
 
 
-def load(path):
+def load(path, at=None):
     rows = {}
     for line in open(path):
         label, values = line.rstrip("\n").split("\t")
-        kind = ":".join(label.split(":")[:2])
+        place = label.split("@")[1] if "@" in label else None
+        if place != at:
+            continue
+        kind = ":".join(label.split("@")[0].split(":")[:2])
         rows.setdefault(kind, []).append(np.array([float(v) for v in values.split()]))
     return rows
 
@@ -89,6 +93,13 @@ def main(argv):
     if not argv:
         print(__doc__)
         return 2
+    if len(argv) > 1 and argv[1] == "question":
+        # the transfer read at each of the question's places (read-act-reads ... question=K), then at the act's first place
+        places = sorted({line.split("\t")[0].split("@")[1] for line in open(argv[0]) if "@" in line.split("\t")[0]}, key=int)
+        for at in places + [None]:
+            print(f"AT {'act' if at is None else 'question place ' + at}", end=" ")
+            transfer(load(argv[0], at), False)
+        return 0
     rows = load(argv[0])
     if len(argv) > 1 and argv[1] == "transfer":
         transfer(rows, len(argv) > 2 and argv[2] == "plant")

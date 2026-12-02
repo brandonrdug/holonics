@@ -9403,15 +9403,46 @@ extern "C" __global__ void field_fovea_prior_back(FieldWords w, const uint32_t *
 // [definition; the lead, December 2] **Each kind's log-weight from her state** (the host's `FoveaRows::kind_terms`): at each open site
 // `kt[t][k] = rel(⟨a_k, r̂_t⟩, 24)`, with the held lags' and the mirrors' biases (`k < 2`); `weigh` the slopes `[K][D]` then the two biases.
 // One thread a site.
-extern "C" __global__ void field_fovea_kind_terms(FieldWords w, const int32_t *fread, const int32_t *weigh, uint32_t K, int64_t *kt) {
+// [the lead, December 2] Where the kinds read the question (`SW = 2D`), a site inside an act adds `⟨a'_k, q̄_t⟩` in the same release, `q̄`
+// from `field_fovea_question`; `SW = D` otherwise. The biases stand after the slopes, `weigh[K SW + k]`.
+extern "C" __global__ void field_fovea_kind_terms(FieldWords w, const int32_t *fread, const int32_t *weigh, uint32_t K, int64_t *kt, uint32_t SW, const int32_t *qbar, const uint32_t *sacts) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
+        const bool asked = SW > w.D && sacts[t] != 0xffffffffu;
         for (uint32_t k = 0; k < K; k++) {
             wide sum = 0;
             for (uint32_t j = 0; j < w.D; j++) {
-                sum += (wide)weigh[(uint64_t)k * w.D + j] * (wide)fread[t * w.D + j];
+                sum += (wide)weigh[(uint64_t)k * SW + j] * (wide)fread[t * w.D + j];
             }
-            kt[t * K + k] = (int64_t)rel(sum, MATERIAL_BITS) + (k < 2 ? (int64_t)weigh[(uint64_t)K * w.D + k] : 0);
+            if (asked) {
+                for (uint32_t j = 0; j < w.D; j++) {
+                    sum += (wide)weigh[(uint64_t)k * SW + w.D + j] * (wide)qbar[t * w.D + j];
+                }
+            }
+            kt[t * K + k] = (int64_t)rel(sum, MATERIAL_BITS) + (k < 2 ? (int64_t)weigh[(uint64_t)K * SW + k] : 0);
         }
+    }
+}
+
+// [definition; the lead, December 2] **The question's mean read** at each open site inside an act (the host's `FoveaRows::question_mean`):
+// her reads at the open places strictly between the question's first place and her act's, in the site's own region, summed and divided to
+// the nearest; zero outside every act. One thread a site and coordinate.
+extern "C" __global__ void field_fovea_question(FieldWords w, const int32_t *fread, const uint32_t *sacts, const uint32_t *squest, int32_t *qbar) {
+    const uint64_t cells = (uint64_t)w.T * w.D;
+    for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
+        const uint64_t t = c / w.D, j = c % w.D;
+        qbar[c] = 0;
+        if (!w.unresolved[t] || sacts[t] == 0xffffffffu) {
+            continue;
+        }
+        const uint32_t r = w.site_region[t];
+        const uint64_t first = w.region_off[r], all = w.region_off[r + 1] - first, heard = heard_of(w, r, (uint32_t)all);
+        const uint64_t a = sacts[t], q = squest[t];
+        wide sum = 0, places = 0;
+        for (uint64_t p = q + 1; p < a && heard + p < all; p++) {
+            sum += (wide)fread[(first + heard + p) * w.D + j];
+            places += 1;
+        }
+        qbar[c] = places == 0 ? 0 : (int32_t)div_nearest(sum, places);
     }
 }
 
@@ -9421,6 +9452,7 @@ extern "C" __global__ void field_fovea_kind_terms(FieldWords w, const int32_t *f
 // centre's as `field_fovea_prior_back` forms it; and the kind carrying the top evidence `rel(δℓ κ, 16)`. `dbk` `[t][K]`. One thread a site.
 // [the lead, December 2] With `own` (the fovea's own comparison, the host's `FoveaRows::hypotheses_own`), at each compared site (`wm`
 // nonzero, the fovea's shares standing) every kind also takes `(w_k 2^24)/T − (w_k(x) A 2^24)/(W_x A + N)`, `x` the site's symbol.
+// `own`: 0 none, 1 every kind, 2 the centres alone (`own-centres`).
 extern "C" __global__ void field_fovea_kinds_back(FieldWords w, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, const uwide *weights, const uwide *wmir, const uwide *ftot, const uwide *pw, const uint32_t *pcls, const int64_t *ps, uint32_t H, uint32_t K, const uint32_t *tkind, const wide *dg, const int32_t *gate, const wide *dpi, wide *dbk, const uwide *none, uint32_t own, const uint64_t *wm) {
     const wide ln2 = ln2_of(w);
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
@@ -9490,8 +9522,10 @@ extern "C" __global__ void field_fovea_kinds_back(FieldWords w, const uint32_t *
             }
             const uwide den = weights[t * w.A + x] * (uwide)w.A + none[t];
             const auto part = [&](uwide tot, uwide on) -> wide { return (wide)((tot << COVECTOR_BITS) / total) - (den == 0 ? 0 : (wide)(((on * (uwide)w.A) << COVECTOR_BITS) / den)); };
-            dbk[t * K] += part(tot_h, on_h);
-            dbk[t * K + 1] += part(tot_m, on_m);
+            if (own == 1) {
+                dbk[t * K] += part(tot_h, on_h);
+                dbk[t * K + 1] += part(tot_m, on_m);
+            }
             for (uint32_t h = 0; h < H && 2 + h < K; h++) {
                 const uwide ph = pw[t * H + h];
                 dbk[t * K + 2 + h] += part(ph, pcls[t * H + h] == x ? ph : 0);
@@ -9502,23 +9536,24 @@ extern "C" __global__ void field_fovea_kinds_back(FieldWords w, const uint32_t *
 
 // Then the kinds' material covector: `δa_k[j] = Σ_t δb_k(t) r̂_t[j]` (on `2^(−40)`, unreleased as a material family's is) and the bias's
 // `Σ_t δb_k(t)`, `out` `[K][D + 1]`. One block a kind, its threads striding `j ≤ D`, each summing the sites in order.
-extern "C" __global__ void field_fovea_kinds_sum(FieldWords w, const wide *dbk, const int32_t *fread, uint32_t K, wide *out) {
+// [the lead, December 2] Where the kinds read the question (`SW = 2D`), the slopes past `D` take `δb_k(t) q̄_t` (`out` `[K][SW + 1]`).
+extern "C" __global__ void field_fovea_kinds_sum(FieldWords w, const wide *dbk, const int32_t *fread, uint32_t K, wide *out, uint32_t SW, const int32_t *qbar) {
     for (uint32_t k = blockIdx.x; k < K; k += gridDim.x) {
-        for (uint32_t j = threadIdx.x; j <= w.D; j += blockDim.x) {
+        for (uint32_t j = threadIdx.x; j <= SW; j += blockDim.x) {
             wide acc = 0;
             for (uint64_t t = 0; t < w.T; t++) {
                 const wide v = dbk[t * K + k];
                 if (v != 0) {
-                    acc += j < w.D ? v * (wide)fread[t * w.D + j] : v;
+                    acc += j < w.D ? v * (wide)fread[t * w.D + j] : (j < SW ? v * (wide)qbar[t * w.D + (j - w.D)] : v);
                 }
             }
-            out[(uint64_t)k * (w.D + 1) + j] = acc;
+            out[(uint64_t)k * (SW + 1) + j] = acc;
         }
     }
 }
 
 // And her read's covector through the kinds' slopes: `δr̂_t[j] += Σ_k rel(δb_k(t) a_k[j], 24)`. One thread a site and coordinate.
-extern "C" __global__ void field_fovea_kinds_dr(FieldWords w, const wide *dbk, const int32_t *weigh, uint32_t K, int64_t *dr) {
+extern "C" __global__ void field_fovea_kinds_dr(FieldWords w, const wide *dbk, const int32_t *weigh, uint32_t K, int64_t *dr, uint32_t SW) {
     const uint64_t cells = (uint64_t)w.T * w.D;
     for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
         const uint64_t t = c / w.D, j = c % w.D;
@@ -9527,7 +9562,7 @@ extern "C" __global__ void field_fovea_kinds_dr(FieldWords w, const wide *dbk, c
         for (uint32_t k = 0; k < K; k++) {
             const wide v = dbk[t * K + k];
             if (v != 0) {
-                add += rel(v * (wide)weigh[(uint64_t)k * w.D + j], MATERIAL_BITS);
+                add += rel(v * (wide)weigh[(uint64_t)k * SW + j], MATERIAL_BITS);
                 any = true;
             }
         }

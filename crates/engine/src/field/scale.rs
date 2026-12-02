@@ -1098,7 +1098,7 @@ impl Constitution {
             }
             // [the lead, December 2] the kinds' slopes over her read on the material's grain, their two biases on the faces'
             if !f.weigh.is_empty() {
-                let (w0, slopes) = (at + f.k.len() + f.prior.len(), f.kinds() * f.width);
+                let (w0, slopes) = (at + f.k.len() + f.prior.len(), f.kinds() * f.slope_width());
                 out.extend([(w0, slopes, MATERIAL_BITS), (w0 + slopes, 2, FACE_BITS)]);
             }
         }
@@ -1186,7 +1186,7 @@ impl Constitution {
             }
             // a kind's slope reads her read's width of terms, a bias one
             if !f.weigh.is_empty() {
-                out.extend([self.declaration.width as u64, 1]);
+                out.extend([f.slope_width() as u64, 1]);
             }
         }
         out

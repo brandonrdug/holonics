@@ -944,24 +944,34 @@ impl Constitution {
                             if let Some(k) = pass.fovea_top_kind.get(t).copied().flatten() {
                                 back[k] += release(b.gate * i128::from(hr.gate[dw + 1]), FACE_BITS);
                             }
-                            // [the lead, December 2] and the fovea's own comparison, where it compares its own face
-                            for (slot, &v) in back.iter_mut().zip(pass.fovea_own.get(t).map_or(&[][..], Vec::as_slice)) {
-                                *slot += v;
+                            // [the lead, December 2] and the fovea's own comparison, where it compares its own face (at the centres alone
+                            // where it is so declared)
+                            for (k, (slot, &v)) in back.iter_mut().zip(pass.fovea_own.get(t).map_or(&[][..], Vec::as_slice)).enumerate() {
+                                if !f.own_centres || k >= 2 {
+                                    *slot += v;
+                                }
                             }
-                            let (w0, kk) = (fat + f.k.len() + f.prior.len(), f.kinds());
+                            let (w0, kk, sw) = (fat + f.k.len() + f.prior.len(), f.kinds(), f.slope_width());
+                            let question = pass.fovea_question.get(t).filter(|v| !v.is_empty());
                             for (k, &v) in back.iter().enumerate() {
                                 if k >= 2 {
                                     g[fat + f.k.len() + k - 2] += v;
                                 } else {
-                                    g[w0 + kk * dw + k] += v;
+                                    g[w0 + kk * sw + k] += v;
                                 }
                                 if v == 0 {
                                     continue;
                                 }
                                 for (j, &r) in read.read.iter().enumerate() {
-                                    g[w0 + k * dw + j] += v * i128::from(r);
+                                    g[w0 + k * sw + j] += v * i128::from(r);
                                 }
-                                for (slot, &a) in dr.iter_mut().zip(&f.weigh[k * dw..(k + 1) * dw]) {
+                                // the question's slopes take the question's mean read; its path back into her reads is held
+                                if let Some(q) = question {
+                                    for (j, &r) in q.iter().enumerate() {
+                                        g[w0 + k * sw + dw + j] += v * i128::from(r);
+                                    }
+                                }
+                                for (slot, &a) in dr.iter_mut().zip(&f.weigh[k * sw..k * sw + dw]) {
                                     *slot = fit64(i128::from(*slot) + release(v * i128::from(a), MATERIAL_BITS))?;
                                 }
                             }

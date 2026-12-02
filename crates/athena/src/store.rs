@@ -71,7 +71,7 @@ pub(crate) fn write_strand(field: &holonics_engine::field::Constitution, prompts
                 classes.push(void);
                 let n = classes.len();
                 // [the lead, December 2] her act begins at her first written place
-                OwnedRegion { strand: true, past, second, acts: vec![(p.len(), n)], ..OwnedRegion::plain(classes, vec![false; n]) }
+                OwnedRegion { strand: true, past, second, acts: vec![(0, p.len(), n)], ..OwnedRegion::plain(classes, vec![false; n]) }
             })
             .collect();
         let views = views_of(&regions);
@@ -578,7 +578,7 @@ pub fn train(args: &[String], realization: &mut dyn Realization) -> Result<()> {
                     targets.extend(std::iter::repeat_n(holonics_engine::field::UNCOMPARED, drafted.len()));
                     targets.extend_from_slice(&answered);
                     let n = classes.len();
-                    let region = OwnedRegion { strand: true, past: cut.pass.past, second: cut.pass.second, targets: Some(targets), acts: vec![(prompt.len(), n)], ..OwnedRegion::plain(classes, vec![false; n]) };
+                    let region = OwnedRegion { strand: true, past: cut.pass.past, second: cut.pass.second, targets: Some(targets), acts: vec![(0, prompt.len(), n)], ..OwnedRegion::plain(classes, vec![false; n]) };
                     tally.take(&region, n - 1 - drafted.len());
                     (draft_places, world_places) = (draft_places + drafted.len(), world_places + answered.len());
                     regions.push(region);
@@ -598,7 +598,7 @@ pub fn train(args: &[String], realization: &mut dyn Realization) -> Result<()> {
                     }
                     let agree = (0..k).filter(|&t| written[t] == truth[t]).count();
                     read_ok += usize::from(agree == k);
-                    let region = OwnedRegion { strand: true, past: cut.pass.past, second: cut.pass.second, targets: Some(targets), acts: vec![(prompt.len(), n)], ..OwnedRegion::plain(classes, vec![false; n]) };
+                    let region = OwnedRegion { strand: true, past: cut.pass.past, second: cut.pass.second, targets: Some(targets), acts: vec![(0, prompt.len(), n)], ..OwnedRegion::plain(classes, vec![false; n]) };
                     tally.take(&region, n - 1);
                     (draft_places, world_places) = (draft_places + k, world_places + agree);
                     regions.push(region);
@@ -3047,7 +3047,7 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
         let records = t.region_records(seed, met);
         let (mut classes, mut open, mut counted, mut last_start) = (Vec::new(), Vec::new(), 0usize, 0usize);
         // [the lead, December 2] each record's answer is an act ([`holonics_engine::field::Region::acts`]): its places with its line feed
-        let mut acts: Vec<(usize, usize)> = Vec::new();
+        let mut acts: Vec<(usize, usize, usize)> = Vec::new();
         for r in 0..records {
             last_start = classes.len();
             let (expression, answered) = match kind.checked_sub(arith) {
@@ -3087,6 +3087,8 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
             }
             answered.push(b'\n');
             let (k, a) = (codec.encode(&known)?, codec.encode(&answered)?);
+            // [the lead, December 2] the record's expression is its question
+            let question = classes.len();
             // [definition; the lead, November 21] In the writer's state every record but the last is known whole, and the last one's
             // answer is open from a keyed place to its line feed (`PassTerrain::suffix`).
             let from = match (t.suffix, r + 1 == records) {
@@ -3098,7 +3100,7 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
             open.extend(std::iter::repeat_n(true, a.len() - from));
             counted += a.len() - from;
             classes.extend(k);
-            acts.push((classes.len(), classes.len() + a.len()));
+            acts.push((question, classes.len(), classes.len() + a.len()));
             classes.extend(a);
         }
         // [definition; the lead, November 21] Read by two streams (`PassTerrain::strand`): every site known, every place past the
