@@ -191,3 +191,36 @@ exactly `π − r`, so descent of the joint comparison is EM's step for the swit
 - **G9c.** Lowercase reversals, lowercase copies and long copies within 0.3, 0.3 and 0.5 bits a row of the per-kind ceiling's 2.82,
   3.34 and 8.70.
 - **G9d.** The code panel within 0.01 bits a row of 0.175.
+
+**G9 read by the lead** (relayed 06:23Z; `read-switch-parts` and `tools/switch_ruler.py`, full-batch descent on the joint code over
+the fit half of all three panels, 3,222 places, read on the read half):
+- **G9a HELD.** The whole cross panel reads 3.014 bits a row, under the per-kind ceiling's 3.07.
+- **G9b HELD.** Close-capitals 2.974 (`ρ` 0.09).
+- **G9c HELD.** Lowercase reversals 2.86 (`ρ` 0.99), lowercase copies 3.37 (`ρ` 0.97), long copies 8.81.
+- **G9d HELD.** The code panel 0.178.
+
+**The held read** (lowercase kinds kept out of the fit, 2,850 places, read whole). Bits a row, against the series and her face alone:
+- lowercase reversals: `ρ` 0.345, 5.81 (2.48, 23.9);
+- lowercase copies: `ρ` 0.072, 7.42 (3.23, 13.5);
+- close-lowercase: `ρ` 0.006, 31.1 (37.0, 31.5).
+
+The switch fitted where she moves opens only partly on the set she never moved.
+
+**Why the gain cannot carry it.** G4's gain sets how fast a store learns on the rows that reach it, and no lowercase move reaches it.
+What carries the switch to a set it never saw is its key. The switch reads `⟨a, r̂⟩` at the act's own place, where her read is about to
+write a lowercase letter, and `⟨a′, q̄⟩`, a mean over every place of the question, the set's symbols included. Both carry the set. A key
+that serves every set reads what every set's rows share: the question's template, the places where every row's path converges.
+
+**G10**, fixed at 06:24Z for the lead, a held read with no training (lowercase kinds kept out of the fit, read whole):
+- The switch reads only the question's read weighed by her own agreement,
+  `q̄_w = Σ_(q<p<a) w_p r̂_p / Σ w_p`, where `w_p` is her face's probability of the written symbol at `p`.
+- `ρ = σ(⟨a′, q̄_w⟩ + b)`, fitted by the joint code as G9 was.
+- The template words she codes cheaply weigh in, and the set's symbols, which she codes at near the log of the set's size, weigh out.
+
+The guesses:
+- **G10a.** Lowercase reversals: `ρ` over 0.8 and under 3.5 bits a row.
+- **G10b.** Lowercase copies: `ρ` over 0.8 and under 4.5 bits a row.
+- **G10c.** Close-lowercase within 1 bit a row of her face's 31.5, with `ρ` under 0.1.
+- **G10d.** Close-capitals within 0.1 of 3.01, and the code panel within 0.01 of 0.179.
+
+A second column with `⟨a, r̂⟩` dropped but `q̄` unweighted tells which of the two changes carries it.

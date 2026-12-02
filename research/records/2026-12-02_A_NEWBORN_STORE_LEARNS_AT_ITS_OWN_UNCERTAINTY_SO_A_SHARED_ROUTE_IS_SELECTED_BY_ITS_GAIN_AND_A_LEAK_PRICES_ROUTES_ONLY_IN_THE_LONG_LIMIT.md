@@ -258,6 +258,27 @@ The meet is then:
 - **Parallel** for two readings of one quantity, each weighed by the code it pays.
 - **Series** for two evidences. Each is behind a switch read from her state, and the joint comparison credits the switch by agreement.
 
+**G9 read** (relayed at 06:23 UTC; `tools/switch_ruler.py`). Fitted by the joint code on her read and the question's mean read over
+3,222 places and read on the read half, G9 held on all four counts. The whole panel reads 3.014 bits a row, close-capitals 2.974
+(`ρ` 0.09), lowercase reversals 2.86 (`ρ` 0.99) and the code panel 0.178.
+
+The read that matters is the held one: the lowercase kinds kept out of the fit and read whole. There the switch opens only partly:
+- lowercase reversals: `ρ` 0.345 and 5.81 bits a row (the series 2.48, her face 23.9);
+- lowercase copies: `ρ` 0.072 and 7.42 (3.23, 13.5).
+
+**What carries a switch to a set it never saw is its key, not its gain.** A gain sets how fast a store learns on the rows that reach it,
+and no lowercase move reaches the switch. The switch's key reads her read at the act's own place, where she is about to write a
+lowercase letter, and the mean over every place of the question, the set's symbols included. Both carry the set.
+
+A key that serves every set reads what every set's rows share: the question's template, the places where every row's path converges.
+Her own code finds them with no parser.
+- She codes the template words cheaply.
+- She codes the set's symbols near the log of the set's size.
+
+**G10**, fixed at 06:24 UTC, reads the switch on the question's read weighed by her own agreement at each place,
+`q̄_w = Σ w_p r̂_p / Σ w_p`, with `w_p` her face's probability of the written symbol (atlas `code.news-clock-proper-time` holds the
+clock of news this weight reads).
+
 ## 7. What this could repeat
 
 - **A temperature set by hand.** `P₀` is read from her face's spread, and the gain cools by the store's own information.
@@ -274,7 +295,7 @@ it was run. Four of the five arms hit. R2 missed on `b` at 40,000 sections (0.74
 guesses M1 to M4 were fixed at 05:56 UTC, before `meet.py` was written, and all four hit; M5 was fixed at 06:13 UTC before it was
 written, and hit; M6 was fixed at 06:19 UTC and hit, after its first run was corrected for an M-step that held only where `Z = 1`
 (GUESSES keeps both runs). Of the lead's reads of this pass's guesses, G5 held once and missed once, G6 held three times and missed once, G7
-held once and missed three times, and G8 held four times and missed twice; each miss's term is named in §6 and in GUESSES.
+held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts; each miss's term is named in §6 and in GUESSES.
 
 R2's misread term: I took `b`'s climb under the leak to relax at the leak's own rate. That holds only when the comparison's own mode is
 fast against the leak, and here the line's rate times the residual is no faster (`η/ε = 4`).
