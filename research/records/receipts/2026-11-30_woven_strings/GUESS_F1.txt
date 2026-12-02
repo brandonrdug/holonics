@@ -1434,3 +1434,24 @@ Z5 3 and 6); the lined cross panel 513 of 672 (as before), its lowercase moves 5
 (a) HELD (57 ≥ 48). (b) HELD (lined 513, code 226, plain 518 ≥ 500).
 Gate 3 of e5vx EQUAL (16:56 UTC; parity 441.8 s, read 99.9 s, reproduction 19.3 s). The host's writer beside the card's on the 64 plain
 lowercase moves as one table (write-next on Z6, 16:57 UTC; the host 19.5 s on 12 threads, the card 1.4 s): 64 of 64 writes equal.
+
+GUESS_G62, the formal thread's (fixed by them 16:30 UTC). (a) Lined long copies ≥28/32 whole in the arm, ≤24 in the control; lined
+lowercase moves ≥59/64 in the arm; at G60a's four separators the joined line end <0.05 in the arm. (b) Item-1 ρ on copy and reversal
+questions ≥0.9 in the arm; <0.01 on sums', differences' and products' answers. (c) Sums and differences within 2 whole rows of the
+control's; width-one products ≥ the control's; code within 3 rows; held code within 0.002 nats a place of the control's. (d) The premise
+at founding: the arm's switch covector over its first section under a tenth of FWKG0's in norm on each kind of act.
+Built (the lead, 17:16 UTC): the cross world's moves at every length (`athena::world::cross_record_lengths`, `move_length`: L over 1 to 48
+with weight M/L over the lengths' common multiple M; the terrain's word `lengths`), its rows (`write-cross-rows OUT 48 7000000 lengths`:
+288 rows, copies 14.3 items on average, reversals 15.8, closes 8.3, the longest 48). G62_A: Z6's fovea (Z5 with the opening) with the kinds
+refit on those rows and the code panel read with the head face (kind_ruler as G57's, the close's bias held at zero as the engine holds it:
+fixbias=0,0,-,-,-,-,-,0; code 2.79 bits a place under Z3's switch), then the switch on the state carrying them (runfit; code 0.965 bits a
+place, ρ's mean 0.468, the act's bias −6.44 bits), its own gain from that fit (info=bern over the 32 coordinates of the head face the key
+reads, the others' rows and columns of P at zero: with them in, the regularizer alone held them and P passed 2^63), and the terrain's
+word `lengths`. G62_C: Zks with the opening and its own gain from G57's fit, the present world. The two states differ in the fovea's
+kinds, switch and gain lines and the terrain's word alone.
+(d) scored 2026-12-02 17:16 UTC by the lead (read-kind-covectors … switch on G62_A, host, 12 threads, 278 s, the line's first section
+drawn from the arm's own world). Power by kind, G62_A / FWKG0 (G57's read), the norm's ratio: products 1.01e19 / 4.47e20 (0.15), capital
+moves 4.73e21 / 1.60e22 (0.54), bracket moves 1.27e22 / 4.44e16 (535: one long bracket move of 59 compared places), sums and differences
+6.42e17 / 3.98e17 (1.27), the sentence world 1.04e19 / 2.13e21 (0.07), the code world 7.11e18 / 3.74e21 (0.04); no digit move in the
+section; the summed covector 2.61e22 (the prose's bias 3.53e21). (d) MISSED on products, capital moves, bracket moves, sums and
+differences; HELD on the sentence and code worlds.

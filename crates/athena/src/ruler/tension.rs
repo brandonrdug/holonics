@@ -4517,7 +4517,9 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         let total = out.field.material_len();
         let f = out.field.fovea.as_ref().ok_or("a gain on a field with no fovea")?;
         let dw = f.width;
-        if f.switch.len() != dw + 1 || !f.gain.is_empty() {
+        // [the lead, December 2] a switch whose bias is split already (the act's and the one outside every act) keeps its split
+        let split = f.switch.len() == dw + 2;
+        if (f.switch.len() != dw + 1 && !split) || !f.gain.is_empty() {
             return Err("a gain on a fovea with no switch, or one that carries a gain".into());
         }
         let n = dw + 1;
@@ -4535,8 +4537,10 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         if gain.len() != fv.gain_len() {
             return Err("a gain's line that is not the upper triangle of its key's square".into());
         }
-        let b = fv.switch[dw];
-        fv.switch.push(b);
+        if !split {
+            let b = fv.switch[dw];
+            fv.switch.push(b);
+        }
         fv.gain = gain;
         let from: Vec<Option<usize>> = (0..field.material_len()).map(|k| (k < total).then_some(k)).collect();
         out = out.with_field_mapped_pub(field, from).map_err(|e| e.to_string())?;

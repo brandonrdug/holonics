@@ -184,10 +184,14 @@ def main(argv):
     # `fixbias=C0,C1`: the held lags' and the mirrors' biases fixed (bits), their slopes over the question uncentred, so outside every act
     # (no question) their log-weights stand where the state holds them; the centres, which stand only inside an act, keep a free bias
     fixb = next((p.split("=", 1)[1] for p in argv if p.startswith("fixbias=")), None)
-    fixed = np.array([float(v) for v in fixb.split(",")]) if fixb else None
+    # [the lead, December 2] an entry `-` leaves that kind's bias free (`fixbias=0,0,-,-,-,-,-,0`: the close's held at zero, as the engine
+    # keeps no slot for it, beside the held lags' and the mirrors')
+    entries = fixb.split(",") if fixb else []
+    fix_mask = np.array([v != "-" for v in entries], dtype=bool)
+    fixed = np.array([float(v) if v != "-" else 0.0 for v in entries]) if fixb else None
     centre = np.ones((K, 1))
     if fixed is not None:
-        centre[: len(fixed)] = 0.0
+        centre[: len(fixed)][fix_mask] = 0.0
         mu_k = mu[None, :] * centre
     else:
         mu_k = np.repeat(mu[None, :], K, axis=0)
@@ -199,7 +203,7 @@ def main(argv):
     z = (fp_.qk - mu) / sd
     ell0 = fp_.q @ a_sw / 2.0**24 + b_sw / 2.0**16
     if fixed is not None:
-        B[: len(fixed)] = fixed
+        B[: len(fixed)][fix_mask] = fixed[fix_mask]
     for step in range(1, steps + 1):
         ell = ells(fp_.qk)
         f, wz = fp_.face(ell)
@@ -220,7 +224,7 @@ def main(argv):
         Wt -= lr * (m1w / (1 - b1**step)) / (np.sqrt(v1w / (1 - b2**step)) + 1e-8)
         B -= lr * (m1b / (1 - b1**step)) / (np.sqrt(v1b / (1 - b2**step)) + 1e-8)
         if fixed is not None:
-            B[: len(fixed)] = fixed
+            B[: len(fixed)][fix_mask] = fixed[fix_mask]
         if step == 1 or step % 50 == 0:
             print(f"KIND_FIT step={step} code_a_place={c.mean():.4f} biases={' '.join(f'{v:.2f}' for v in B)}", flush=True)
     found = next((p.split("=", 1)[1] for p in argv if p.startswith("found=")), None)

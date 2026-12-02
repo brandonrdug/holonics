@@ -199,7 +199,13 @@ def found_gain(fit, paths, out, held, info="bern"):
     sd = np.concatenate(qs).std(axis=0) + 1e-9
     lam = np.zeros(H.shape[0])
     lam[:-1] = nfit * 1e-3 * (np.log(2) * sd) ** 2
-    P = np.linalg.inv(H + np.diag(lam))
+    # [the lead, December 2] a coordinate of the key's read that stands constant over every fit row (the head face's unread coordinates
+    # under `headswitch`) carries no information and the key takes no step along it: its row and column of P stay at zero, and P is the
+    # inverse over the coordinates that move (with the constant ones in, the regularizer alone held them and P's entries passed 2^63)
+    allq = np.concatenate(qs)
+    live = np.concatenate([allq.max(axis=0) > allq.min(axis=0), [True]])
+    P = np.zeros_like(H)
+    P[np.ix_(live, live)] = np.linalg.inv((H + np.diag(lam))[np.ix_(live, live)])
     scale = np.concatenate([np.full(len(a_int), 2.0**24), [2.0**16]])
     Pint = P * scale[:, None] * scale[None, :]
     n = Pint.shape[0]
@@ -207,7 +213,7 @@ def found_gain(fit, paths, out, held, info="bern"):
     with open(out, "w") as fh:
         fh.write(" ".join(str(v) for v in tri) + "\n")
     w = np.linalg.eigvalsh(P)
-    print(f"SWITCH_GAIN {out} info={info} rows={len(G)} places={nfit} root_info_rms={np.sqrt((G**2).mean()):.4f} rows_with_|G|>0.1={int((np.abs(G) > 0.1).sum())} bias_sd_bits={np.sqrt(P[-1, -1]):.4f} slope_sd_rms={np.sqrt(np.diag(P)[:-1].mean()):.4f} eig_min={w.min():.3e} eig_max={w.max():.3e} max_entry={np.abs(Pint).max():.3e}")
+    print(f"SWITCH_GAIN {out} info={info} live={int(live.sum()) - 1} rows={len(G)} places={nfit} root_info_rms={np.sqrt((G**2).mean()):.4f} rows_with_|G|>0.1={int((np.abs(G) > 0.1).sum())} bias_sd_bits={np.sqrt(P[-1, -1]):.4f} slope_sd_rms={np.sqrt(np.diag(P)[:-1][live[:-1]].mean()):.4f} eig_min={w.min():.3e} eig_max={w.max():.3e} max_entry={np.abs(Pint).max():.3e}")
 
 
 def main(argv):
