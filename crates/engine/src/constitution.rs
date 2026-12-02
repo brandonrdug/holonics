@@ -613,8 +613,14 @@ impl Constitution {
             let own = words.last() == Some(&"own");
             let own_centres = words.last() == Some(&"own-centres");
             let words = if own || own_centres { &words[..words.len() - 1] } else { words };
+            // [the lead, December 2, the formal thread's G55] `headswitch` after `headface` ([`crate::field::fovea::FoveaRows::switch_head`])
+            let switch_head = words.last() == Some(&"headswitch");
+            let words = if switch_head { &words[..words.len() - 1] } else { words };
             // [the lead, December 2, the formal thread's G51] `headface` after `head` ([`crate::field::fovea::FoveaRows::head_face`])
             let head_face = words.last() == Some(&"headface");
+            if switch_head && !head_face {
+                return refuse("a fovea's `headswitch` not after `headface`");
+            }
             let words = if head_face { &words[..words.len() - 1] } else { words };
             // [the lead, December 2] `head` after `asked` and `question` ([`crate::field::fovea::FoveaRows::head`])
             let head = words.last() == Some(&"head");
@@ -655,6 +661,7 @@ impl Constitution {
             fovea.question_only = question_only;
             fovea.head = head;
             fovea.head_face = head_face;
+            fovea.switch_head = switch_head;
             fovea.edged = edged;
             fovea.head_edge = head_edge;
             if edged && (fovea.weigh.is_empty() || fovea.prior.is_empty() && fovea.kinds() < 3) {

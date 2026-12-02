@@ -3,6 +3,7 @@
 
 Usage: python3 tools/switch_ruler.py PARTS [PARTS ...] [plant] [held=WORD] [keys=read,question,weighed]
        python3 tools/switch_ruler.py PARTS [PARTS ...] keys=question fitall found=OUT [eval=PARTS,PARTS]
+       python3 tools/switch_ruler.py PARTS [PARTS ...] keys=question held=WORD runfit found=OUT
        python3 tools/switch_ruler.py PARTS [PARTS ...] apply=FIT
        python3 tools/switch_ruler.py PARTS [PARTS ...] running=FIT
        python3 tools/switch_ruler.py PARTS [PARTS ...] running=FIT gain=OUT [held=WORD] [info=bern|g2]
@@ -250,7 +251,7 @@ def main(argv):
     evals = next((p.split("=", 1)[1].split(",") for p in argv if p.startswith("eval=")), [])
     if keys:
         KEYS[:] = keys.split(",")
-    paths = [p for p in argv if p not in ("plant", "fitall") and not p.startswith(("held=", "keys=", "found=", "eval="))]
+    paths = [p for p in argv if p not in ("plant", "fitall", "runfit") and not p.startswith(("held=", "keys=", "found=", "eval="))]
     if not paths:
         print(__doc__)
         return 2
@@ -274,8 +275,21 @@ def main(argv):
     b = 0.0
     m1, v1, mb, vb = np.zeros_like(w), np.zeros_like(w), 0.0, 0.0
     lr, b1, b2 = 0.05, 0.9, 0.999
+    # [the formal thread's G55] with `runfit`, the switch the fit compares is the running one: each place's logit the key's plus the
+    # act's evidence before it (log₂ f(x_j) − log₂ Σ_u p(u) f(u), summed from the row's first listed place; its path back held)
+    shift = np.zeros(len(xf))
+    if "runfit" in argv:
+        pf = np.exp2(lpf - lpf.max(axis=1, keepdims=True))
+        pf /= pf.sum(axis=1, keepdims=True)
+        evf = np.log2(np.maximum(fff[np.arange(len(xf)), xf], 1e-300)) - np.log2((pf * fff).sum(axis=1))
+        acc, last = 0.0, None
+        for i, pl in enumerate(fit_all):
+            if pl[0] != last:
+                acc, last = 0.0, pl[0]
+            shift[i] = np.log(2) * acc
+            acc += evf[i]
     for step in range(1, 401):
-        rho = 1 / (1 + np.exp(-(z @ w + b)))
+        rho = 1 / (1 + np.exp(-(z @ w + b + shift)))
         c, fp = codes(rho, xf, lpf, fff, a)
         gl = grad_logit(rho, xf, lpf, fff, fp, a)
         gw = z.T @ gl / len(xf) + 1e-3 * w

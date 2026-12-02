@@ -107,6 +107,12 @@ pub struct FoveaRows {
     /// rose 0.646 → 2.188 bits (G50); a template is what recurs across acts, and its strand face depends on its symbols alone
     /// (atlas `tower.level-unit-is-the-epochs-strand-face`).
     pub head_face: bool,
+    /// [definition; the lead, December 2, the formal thread's G55 of 14:02 UTC] **The switch's key reads the head's strand face** too:
+    /// under `headface`, the switch's slopes read the head's strand face in place of the question's whole mean read. Written `headswitch`
+    /// after `headface`. Why: the question's whole mean read carries the operand and what stands before the question, while the switch's
+    /// prior at her act's first place is the template's alone; on Z3 the lowercase reversals' first item cost 0.696 bits under ρ 0.096,
+    /// where the fovea's own face codes it at 0.057 (G54).
+    pub switch_head: bool,
     /// [definition; the lead, December 2, the formal thread's G53 of 13:44 UTC] **A run counted from the span's head edge**: under the
     /// edges, at each place `i` of her act the run that reads the operand from its first place, `s₀ + (i − a)` (the held lag `d₀ = a − s₀`),
     /// stands as a hypothesis of its own kind (after the close's) whatever its agreement, its evidence that agreement and its kind's
@@ -204,7 +210,7 @@ enum Kind {
 impl FoveaRows {
     /// Founded at zero: every face is the field's before it, bit for bit.
     pub fn founded(alphabet: usize, width: usize) -> Self {
-        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false, asked: false, question_only: false, head: false, edged: false, head_face: false, head_edge: false, own_centres: false, meet: false, switch: Vec::new(), running: false, gain: Vec::new() }
+        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false, asked: false, question_only: false, head: false, edged: false, head_face: false, switch_head: false, head_edge: false, own_centres: false, meet: false, switch: Vec::new(), running: false, gain: Vec::new() }
     }
 
     /// The kinds of hypothesis her state weighs: the held lags, the mirrors and each centre of the prior.
@@ -521,7 +527,7 @@ impl FoveaRows {
         let weighed = if self.weigh.is_empty() {
             String::new()
         } else {
-            format!(" weighed{}{}{}{}{}{}", if self.asked { " asked" } else { "" }, if self.question_only { " question" } else { "" }, if self.head { if self.head_face { " head headface" } else { " head" } } else { "" }, if self.own { " own" } else { "" }, if self.own_centres { " own-centres" } else { "" }, if self.edged { if self.head_edge { " edged headedge" } else { " edged" } } else { "" })
+            format!(" weighed{}{}{}{}{}{}", if self.asked { " asked" } else { "" }, if self.question_only { " question" } else { "" }, if self.head { if self.head_face { if self.switch_head { " head headface headswitch" } else { " head headface" } } else { " head" } } else { "" }, if self.own { " own" } else { "" }, if self.own_centres { " own-centres" } else { "" }, if self.edged { if self.head_edge { " edged headedge" } else { " edged" } } else { "" })
         };
         let line = |v: &[i32]| v.iter().map(i32::to_string).collect::<Vec<_>>().join(" ");
         let after = if self.prior.is_empty() { String::new() } else { format!("{}\n", line(&self.prior)) };
@@ -1013,7 +1019,7 @@ impl FoveaRows {
         if !weigh.is_empty() && weigh.len() != (2 + prior.len()) * row + 2 && weigh.len() != (3 + prior.len()) * row + 2 && weigh.len() != (4 + prior.len()) * row + 3 {
             return refuse("a fovea's weighing that is not a slope a kind and two biases");
         }
-        Ok(Self { alphabet, width, k, mirror, prior, weigh, own, asked, question_only: false, head: false, edged: false, head_face: false, head_edge: false, own_centres, meet, switch, running: false, gain: Vec::new() })
+        Ok(Self { alphabet, width, k, mirror, prior, weigh, own, asked, question_only: false, head: false, edged: false, head_face: false, switch_head: false, head_edge: false, own_centres, meet, switch, running: false, gain: Vec::new() })
     }
 }
 

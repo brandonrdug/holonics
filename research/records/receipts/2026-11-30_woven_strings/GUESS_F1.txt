@@ -1265,3 +1265,36 @@ copy-capitals 0.002 / 0.033 / 0.035, close-capitals 2.188 / 2.193 / 2.184, sums 
 45.00 / 30.59 / 25.22, the lined cross panel 3.386 / 3.491 / 3.556; the code panel 0.2690 / 0.2650 / 0.2615.
 (a) HELD (0.929 at the first item). (b) HELD: plain copies 0.333 (under 2.108), lined copies 0.215 (under 1.25), lined reversals 1.161
 (within 0.05 of 1.182), Σ 45.00 (33 or more). The code panel stands 0.0075 bits a row over Z's.
+
+GUESS_G54, the formal thread's (fixed by them 13:52 UTC), scored 2026-12-02 14:01 UTC by the lead. Built (host alone): `tailedge` after
+`headedge` (FoveaRows::tail_edge), the run reflected from the operand's last place, s₁ − 1 − (i − a), the mirror about c = s₁ − 1 + a,
+standing as a kind after the head edge's whatever its agreement (its evidence that mirror's agreement, its bias the weighing's fourth),
+taking that mirror's and centre's place. The kinds refit as Z3's (code 0.4108 bits a place; the reflected run's bias −2.65 bits; the
+fit's own read of the lowercase reversals 1.403 against Z3's fit 0.967); Z4 is Z3 with the reflected run and that fit (e5vn). Bits a
+row, Z4 / Z3: plain lowercase reversals 1.005 / 0.947, copies 0.325 / 0.333, reverse-capitals 0.016 / 0.014, copy-capitals 0.002 /
+0.002, close-capitals 2.190 / 2.188, the plain cross panel 2.731 / 2.730; lined reversals 1.258 / 1.161 (their first item 1.002 /
+0.912), lined copies 0.212 / 0.215, Σ_rows 2^(−c) over the 64 lowercase moves lined 44.30 / 45.00, the lined cross panel 3.402 / 3.386;
+the code panel 0.2688 / 0.2690; plain long copies 46.35 / 48.38 (held at their offsets, Z3 8.75; FWED 74.33 and 2.93). By item, the
+lowercase reversals plain: 0.696 / 0.648 at the first under ρ 0.096, 0.228 / 0.225 at the second under ρ 0.564, 0.075 / 0.067 at the third
+under ρ 0.908; the fit's own read of the first item at ρ = 1 is 0.057 bits.
+(a) MISSED: plain reversals 1.005 (0.50 the line), lined 1.258, their first item 1.002 (0.40). (b) copies within 0.05 HELD (0.325, 0.212),
+the code panel within 0.003 HELD (0.2688); Σ 44.30 against 52 MISSED. The reversals' cost stands at the first two items under the
+switch's ρ (0.096 and 0.564), which reads the question's whole mean read and is unchanged: under the switch open the fovea's own face
+codes the first item at 0.057 bits.
+
+The reflected run (`tailedge`, G54) stays off the founding by the formal thread's decision of 14:02 UTC; its reads above are a reading,
+its code set aside uncommitted (.local/archive).
+
+GUESS_G55, the formal thread's (fixed by them 14:02 UTC), scored 2026-12-02 14:06 UTC by the lead. Built (host alone): `headswitch` after
+`headface` (FoveaRows::switch_head), the switch's key reading the head's strand face in place of the question's whole mean read.
+read-switch-parts prints the head face in the question's column where the keys read it; tools/switch_ruler.py `runfit` fits the key under
+the running switch (each place's logit the key's plus the act's evidence before it, its path back held). Refit on Z3's parts (the three
+panels, the lowercase held, keys=question; code 0.3403 bits a place, the act's bias −7.66 bits); Z5 is Z3 with that key (b_out kept) and
+`headswitch` (e5vo). Bits a row, Z5 / Z3: plain lowercase reversals 0.084 / 0.947 (their mean ρ 0.919 / 0.697), copies 0.070 / 0.333,
+sums 0.387 / 0.392, close-capitals 2.223 / 2.188, the plain cross panel 2.665 / 2.730; lined reversals 0.150 / 1.161, lined copies 0.031
+/ 0.215, Σ_rows 2^(−c) over the 64 lowercase moves lined 60.65 / 45.00, the lined cross panel 3.328 / 3.386; the code panel 0.2718 /
+0.2690; plain long copies with the edges held at their offsets 8.784 / 8.752. By item, the plain lowercase reversals: 0.067 at the first
+under ρ 0.628, 0.012 at the second under 0.930, 0.004 at the third.
+(a) HELD: the first item's ρ 0.628 (over 0.5), plain reversals 0.084 (under 0.60), lined 0.150 (under 0.70). (b) HELD: plain copies 0.070
+(under 0.30), lined copies 0.031 (under 0.21), Σ 60.65 (50 or more), the code panel 0.0028 over (within 0.003), sums 0.005 under (within
+0.01). (c) MISSED: plain long copies with the edges held 8.784 (under 4 the line).

@@ -3811,7 +3811,12 @@ pub fn read_switch_parts(args: &[String]) -> Result<()> {
             let parts = learner.field.strand_meet_parts(classes, past, second, acts_s).map_err(|e| e.to_string())?;
             let all: Vec<usize> = (0..classes.len()).collect();
             let reads = learner.field.strand_reads_at(classes, past, second, acts_s, &all).map_err(|e| e.to_string())?;
-            let q = holonics_engine::field::fovea::FoveaRows::question_mean(&reads, 0, *from, dw);
+            // [the formal thread's G55] where the keys read the head's strand face, that face in the question's column
+            let q = if learner.field.fovea.as_ref().is_some_and(|f| f.head_face) {
+                learner.field.strand_head_mean(classes, past, second, acts_s, 0, *from).map_err(|e| e.to_string())?.0
+            } else {
+                holonics_engine::field::fovea::FoveaRows::question_mean(&reads, 0, *from, dw)
+            };
             let qs = join(&q.iter().map(|&v| i64::from(v)).collect::<Vec<_>>());
             // [the formal thread's G10] the question's reads weighed by her own face's share of each written symbol (on 2^-16): what every
             // set's rows share, the template, weighs most
