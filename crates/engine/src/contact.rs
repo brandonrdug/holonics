@@ -287,6 +287,8 @@ pub(crate) struct StrandForward {
     pub(crate) fovea_own: Vec<Vec<i128>>,
     /// And the fovea's own code of each open place's symbol ([`crate::field::fovea::FoveaRead::own_code`]).
     pub(crate) fovea_own_code: Vec<i64>,
+    /// [the lead, December 2] Where the kinds read the question, each open place's question mean (empty outside every act).
+    pub(crate) fovea_question: Vec<Vec<i32>>,
 }
 
 impl StrandForward {
@@ -2125,9 +2127,9 @@ impl Constitution {
 
     /// [`Constitution::strand_pass_joined`] with her acts' spans ([`crate::field::Region::acts`], ascending), from which the fovea's prior
     /// lays its centres.
-    pub(crate) fn strand_pass_acted(&self, classes: &[usize], keep: bool, past: bool, second: bool, stretches: &[usize], acts: &[(usize, usize)]) -> Result<StrandForward> {
-        if acts.iter().any(|&(a, b)| a >= b || b > classes.len()) || acts.windows(2).any(|w| w[0].1 > w[1].0) {
-            return refuse("her acts' spans not ascending and disjoint spans of the passage");
+    pub(crate) fn strand_pass_acted(&self, classes: &[usize], keep: bool, past: bool, second: bool, stretches: &[usize], acts: &[(usize, usize, usize)]) -> Result<StrandForward> {
+        if acts.iter().any(|&(q, a, b)| q > a || a >= b || b > classes.len()) || acts.windows(2).any(|w| w[0].2 > w[1].0) {
+            return refuse("her acts' questions and spans not ascending and disjoint spans of the passage");
         }
         if !stretches.is_empty() && (self.ruler_cut.is_some() || stretches[0] == 0 || stretches.windows(2).any(|w| w[0] >= w[1]) || stretches.last().is_some_and(|&s| s >= classes.len())) {
             return refuse("a passage's stretches that are not ascending places after its first, or beside a ruler's cut");
@@ -2359,17 +2361,25 @@ impl Constitution {
             // [the lead, December 2] each place's act, the last that began at or before it, for the prior's centres
             let (mirror, prior) = self.fovea.as_ref().map_or((false, &[][..]), |f| (f.mirror, &f.prior[..]));
             // [the lead, December 2] where her state weighs the hypotheses, each kind's log-weight from her read at the place
+            // [the lead, December 2] and where the kinds read the question, the mean of her reads over the question of the act each place
+            // stands in ([`crate::field::fovea::FoveaRows::asked`])
             let terms: Vec<Vec<i64>> = match self.fovea.as_ref().filter(|f| !f.weigh.is_empty()) {
-                Some(f) => (0..n)
-                    .map(|t| -> Result<Vec<i64>> {
-                        let (mut r, mut sc) = (Vec::with_capacity(dw), Vec::new());
-                        lane_chart(&x[(n + t) * dw..(n + t + 1) * dw], d.lanes, &mut r, &mut sc)?;
-                        Ok(f.kind_terms(&r))
-                    })
-                    .collect::<Result<_>>()?,
+                Some(f) => {
+                    let reads: Vec<Vec<i32>> = (0..n)
+                        .map(|t| -> Result<Vec<i32>> {
+                            let (mut r, mut sc) = (Vec::with_capacity(dw), Vec::new());
+                            lane_chart(&x[(n + t) * dw..(n + t + 1) * dw], d.lanes, &mut r, &mut sc)?;
+                            Ok(r)
+                        })
+                        .collect::<Result<_>>()?;
+                    if f.asked {
+                        out.fovea_question = (0..n).map(|t| crate::field::question_at(acts, t).map(|(q, a)| crate::field::fovea::FoveaRows::question_mean(&reads, q, a, dw)).unwrap_or_default()).collect();
+                    }
+                    (0..n).map(|t| f.kind_terms(&reads[t], out.fovea_question.get(t).filter(|v| !v.is_empty()).map(Vec::as_slice))).collect()
+                }
                 None => vec![Vec::new(); n],
             };
-            let own = self.fovea.as_ref().filter(|f| f.own).map(|_| d.alphabet);
+            let own = self.fovea.as_ref().filter(|f| f.own || f.own_centres).map(|_| d.alphabet);
             let reads: Vec<crate::field::fovea::FoveaRead> = (0..n).map(|t| crate::field::fovea::FoveaRows::hypotheses_own(&self.exponential, classes, &codes, t, preview, mirror, crate::field::act_at(acts, t), prior, &terms[t], own)).collect();
             out.fovea_top = reads.iter().map(|r| r.top).collect();
             out.fovea_prior = reads.iter().map(|r| r.priors.clone()).collect();

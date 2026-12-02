@@ -3160,7 +3160,7 @@ fn the_foveas_prior_stands_inside_her_act_and_its_centres_return_the_codes_diffe
     let d = field.declaration;
     // a prompt `1 2 3 4`, its seam `0`, her act reversing it, then a place after her act
     let classes: Vec<usize> = [1usize, 2, 3, 4, 0, 4, 3, 2, 1, 5].iter().map(|&c| c % d.alphabet).collect();
-    let acts = [(5usize, 9usize)];
+    let acts = [(0usize, 5usize, 9usize)];
     let mut fovea = crate::field::fovea::FoveaRows::founded(d.alphabet, d.width);
     assert!(fovea.with_prior(3).is_err(), "no prior without the mirror");
     fovea.mirror = true;
@@ -3209,7 +3209,7 @@ fn the_foveas_kinds_weighed_by_her_read_return_the_codes_difference() {
     let mut field = circled_shaped(1);
     let d = field.declaration;
     let classes: Vec<usize> = [1usize, 2, 3, 4, 0, 4, 3, 2, 1, 5, 1, 2, 3, 0, 1, 2].iter().map(|&c| c % d.alphabet).collect();
-    let acts = [(5usize, 10usize), (14usize, 16usize)];
+    let acts = [(0usize, 5usize, 10usize), (10usize, 14usize, 16usize)];
     let mut fovea = crate::field::fovea::FoveaRows::founded(d.alphabet, d.width);
     fovea.mirror = true;
     field.fovea = Some(fovea.with_prior(3).unwrap());
@@ -3275,7 +3275,7 @@ fn the_foveas_own_comparison_returns_its_own_codes_difference() {
     let mut field = circled_shaped(1);
     let d = field.declaration;
     let classes: Vec<usize> = [1usize, 2, 3, 4, 0, 4, 3, 2, 1, 5, 1, 2, 3, 0, 1, 2].iter().map(|&c| c % d.alphabet).collect();
-    let acts = [(5usize, 10usize), (14usize, 16usize)];
+    let acts = [(0usize, 5usize, 10usize), (10usize, 14usize, 16usize)];
     let mut fovea = crate::field::fovea::FoveaRows::founded(d.alphabet, d.width);
     fovea.mirror = true;
     let mut fovea = fovea.with_prior(3).unwrap().with_weigh().unwrap();
@@ -3326,6 +3326,77 @@ fn the_foveas_own_comparison_returns_its_own_codes_difference() {
         eprintln!("FOVEA_OWN_PROBE e={e} k={k} measured={measured} predicted={predicted}");
     }
     assert!(read >= 6 && 4 * agree >= 3 * read, "the own comparison against its own code's difference: {agree} of {read}");
+}
+
+/// [definition; the lead, December 2] **The kinds read the question**: widened at zero every face is the state's; the question's slopes
+/// return the code's difference through the question's mean read; and the own comparison at the centres alone leaves the held lags' and
+/// the mirrors' covector the budget's.
+#[test]
+fn the_foveas_kinds_read_the_question_and_its_slopes_return_the_codes_difference() {
+    let past = true;
+    let mut field = circled_shaped(1);
+    let d = field.declaration;
+    let classes: Vec<usize> = [6usize, 1, 2, 3, 0, 3, 2, 1, 5, 7, 1, 2, 0, 1, 2, 5].iter().map(|&c| c % d.alphabet).collect();
+    let acts = [(0usize, 5usize, 9usize), (9usize, 13usize, 16usize)];
+    let mut fovea = crate::field::fovea::FoveaRows::founded(d.alphabet, d.width);
+    fovea.mirror = true;
+    field.fovea = Some(fovea.with_prior(3).unwrap().with_weigh().unwrap());
+    let mut budget = field.with_heard_joined(0, 0, crate::field::heard::HeardJoin::Fovea).unwrap().0;
+    for (k, v) in budget.heard.as_mut().unwrap().gate.iter_mut().enumerate() {
+        *v = if k == d.width + 1 { 1 << 12 } else if k % 3 == 0 { 1 << 20 } else { -(1 << 19) };
+    }
+    let f = budget.fovea.as_mut().unwrap();
+    let (kk, dw) = (f.kinds(), f.width);
+    for (i, v) in f.weigh.iter_mut().enumerate() {
+        *v = if i < kk * dw { (((i * 7 + 3) % 9) as i32 - 4) << 17 } else if i == kk * dw { 1 << 15 } else { -(1 << 15) };
+    }
+    let before = budget.strand_pass_acted(&classes, false, past, false, &[], &acts).unwrap().faces;
+    let mut asked = budget.clone();
+    asked.fovea = Some(budget.fovea.as_ref().unwrap().with_asked().unwrap().0);
+    assert_eq!(asked.strand_pass_acted(&classes, false, past, false, &[], &acts).unwrap().faces, before, "widened at zero, every face as it was");
+    let text = asked.to_text();
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the question's word round-trips");
+    let sw = asked.fovea.as_ref().unwrap().slope_width();
+    assert_eq!(sw, 2 * dw);
+    for k in 0..kk {
+        for j in 0..dw {
+            asked.fovea.as_mut().unwrap().weigh[k * sw + dw + j] = ((((k * 5 + j * 3) % 7) as i32) - 3) << 17;
+        }
+    }
+    let code = |f: &Constitution| -> i64 { f.strand_pass_acted(&classes, false, past, false, &[], &acts).unwrap().faces.iter().zip(&classes).skip(1).map(|(fc, &c)| crate::field::ratio_code(fc.masses[c], fc.total)).sum() };
+    let pass = asked.strand_pass_acted(&classes, true, past, false, &[], &acts).unwrap();
+    assert!(pass.fovea_question.iter().enumerate().all(|(t, q)| q.is_empty() == crate::field::question_at(&acts, t).is_none()), "a question mean inside every act and none outside");
+    let mut g = vec![0i128; asked.material_len()];
+    asked.strand_returned(&classes, &classes, &pass, &mut g).unwrap();
+    let w0 = asked.fovea_at().unwrap() + asked.fovea.as_ref().unwrap().k.len() + 3;
+    let mut probes: Vec<usize> = Vec::new();
+    for k in 0..kk {
+        let mut idx: Vec<usize> = (w0 + k * sw + dw..w0 + (k + 1) * sw).collect();
+        idx.sort_by_key(|&e| std::cmp::Reverse(g[e].abs()));
+        probes.extend(idx.into_iter().take(2));
+    }
+    let (mut read, mut agree) = (0, 0);
+    for e in probes.into_iter().filter(|&e| g[e] != 0) {
+        let nudged = |delta: i32| { let mut c = asked.clone(); let at = e - w0; c.fovea.as_mut().unwrap().weigh[at] += delta; c };
+        let delta = 1 << 16;
+        let measured = code(&nudged(delta)) - code(&nudged(-delta));
+        let predicted = (g[e] * 2 * i128::from(delta)) >> (40 + 24 - 20);
+        read += 1;
+        agree += usize::from((measured as i128 - predicted).abs() <= predicted.abs() / 4 + 64 * classes.len() as i128);
+        eprintln!("FOVEA_QUESTION_PROBE e={e} measured={measured} predicted={predicted}");
+    }
+    assert!(read >= 4 && 4 * agree >= 3 * read, "the question's slopes against the code's difference: {agree} of {read}");
+    // the own comparison at the centres alone: the held lags' and the mirrors' biases take the budget's covector, the centres more
+    let mut centred = asked.clone();
+    centred.fovea.as_mut().unwrap().own_centres = true;
+    let text = centred.to_text();
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the centred word round-trips");
+    let cpass = centred.strand_pass_acted(&classes, true, past, false, &[], &acts).unwrap();
+    let mut cg = vec![0i128; centred.material_len()];
+    centred.strand_returned(&classes, &classes, &cpass, &mut cg).unwrap();
+    assert_eq!((cg[w0 + kk * sw], cg[w0 + kk * sw + 1]), (g[w0 + kk * sw], g[w0 + kk * sw + 1]), "the held lags' and the mirrors' biases as the budget's");
+    let at = asked.fovea_at().unwrap() + asked.fovea.as_ref().unwrap().k.len();
+    assert!((0..3).any(|h| cg[at + h] != g[at + h]), "a centre takes its own comparison");
 }
 
 /// [definition; the lead, November 30] **A bank of circles at coprime periods**: its periods are primes spread by a circle's own band;

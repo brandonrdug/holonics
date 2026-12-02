@@ -1828,6 +1828,20 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
+    /// [definition; the lead, December 2] **The learner whose fovea's kinds read the question**
+    /// ([`crate::field::fovea::FoveaRows::with_asked`]): each kind's slopes widened by the question's at zero, every weighed entry carrying
+    /// its moments to its new place. Refused where unweighed or asked already.
+    pub fn with_fovea_asked(&self) -> Result<Self> {
+        let Some(f) = self.field.fovea.as_ref() else { return refuse("a question read on a field with no fovea") };
+        let at = self.field.fovea_at().ok_or(TowerError::Refused("a fovea with no place in the material"))?;
+        let w0 = at + f.k.len() + f.prior.len();
+        let (asked, weigh_from) = f.with_asked()?;
+        let mut field = self.field.clone();
+        field.fovea = Some(asked);
+        let from: Vec<Option<usize>> = (0..w0).map(Some).chain(weigh_from.into_iter().map(|o| o.map(|i| w0 + i))).collect();
+        self.with_field_mapped(field, from)
+    }
+
     /// [definition; the lead, December 1] **The learner whose chart reads the balance** ([`Constitution::with_chart_balance`]).
     pub fn with_chart_balance(&self) -> Result<Self> {
         let (field, from_map) = self.field.with_chart_balance()?;

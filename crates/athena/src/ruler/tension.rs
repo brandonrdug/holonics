@@ -736,7 +736,7 @@ pub fn write_next(args: &[String], realization: &mut dyn holonics_engine::realiz
                 *open.last_mut().expect("a region of one place or more") = true;
                 if strand {
                     let n = classes.len();
-                    return OwnedRegion { strand: true, past, second, acts: act.map(|a| (a, n)).into_iter().collect(), ..OwnedRegion::plain(classes, vec![false; n]) };
+                    return OwnedRegion { strand: true, past, second, acts: act.map(|a| (0, a, n)).into_iter().collect(), ..OwnedRegion::plain(classes, vec![false; n]) };
                 }
                 OwnedRegion { before: known, past: known && past, second: known && second, ..OwnedRegion::plain(classes, open) }
             })
@@ -3146,9 +3146,12 @@ pub fn found_balance(args: &[String]) -> Result<()> {
 /// prior's centres read from her state, GUESS_F20's miss): whether the read tells one move from another is a ruler's fit on it
 /// (`tools/act_read_ruler.py`). A reading: nothing is trained.
 pub fn read_act_reads(args: &[String]) -> Result<()> {
-    if args.len() != 10 {
-        return Err("read-act-reads UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT".into());
+    if args.len() != 10 && !(args.len() == 11 && args[10].starts_with("question=")) {
+        return Err("read-act-reads UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT [question=K]".into());
     }
+    // [the lead, December 2] `question=K`: her read at each of the question's first K places as well, one line each after the act's
+    // (labelled `LABEL@q`), for a read of where the move's key stands apart from its set
+    let question: usize = args.get(10).and_then(|a| a.strip_prefix("question=")).map_or(Ok(0), str::parse).map_err(|_| "question=K whose K is not a count")?;
     use rayon::prelude::*;
     let units = units_of(&args[1], &args[2])?;
     let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
@@ -3171,9 +3174,16 @@ pub fn read_act_reads(args: &[String]) -> Result<()> {
     let lines: Vec<String> = rows
         .par_iter()
         .map(|(label, classes, from)| -> std::result::Result<String, String> {
-            let acts = [(*from, classes.len())];
-            let r = learner.field.strand_reads_at(classes, past, second, &acts, &[*from]).map_err(|e| e.to_string())?;
-            Ok(format!("{label}\t{}\n", r[0].iter().map(i32::to_string).collect::<Vec<_>>().join(" ")))
+            let acts = [(0, *from, classes.len())];
+            let mut places = vec![*from];
+            places.extend((1..=question.min(from.saturating_sub(1))).map(|q| q));
+            let r = learner.field.strand_reads_at(classes, past, second, &acts, &places).map_err(|e| e.to_string())?;
+            let line = |v: &[i32]| v.iter().map(i32::to_string).collect::<Vec<_>>().join(" ");
+            let mut out = format!("{label}\t{}\n", line(&r[0]));
+            for (q, v) in places.iter().zip(&r).skip(1) {
+                out.push_str(&format!("{label}@{q}\t{}\n", line(v)));
+            }
+            Ok(out)
         })
         .collect::<std::result::Result<_, _>>()?;
     write_new(out, lines.concat().as_bytes())?;
@@ -3225,7 +3235,7 @@ pub fn read_fovea(args: &[String]) -> Result<()> {
         .par_iter()
         .map(|(kind, classes, from)| -> std::result::Result<(String, u128, u128, u128, u64, Items), String> {
             let mut items: Items = [[(0, 0, 0); 2]; BUCKETS];
-            let acts = [(*from, classes.len())];
+            let acts = [(0, *from, classes.len())];
             let faces = learner.field.strand_faces_acted(classes, past, second, if *from < classes.len() { &acts[..] } else { &[] }).map_err(|e| e.to_string())?;
             // the code her face gave each place's symbol, on the code's grain (place 0 has no face)
             let code: Vec<i64> = (0..classes.len()).map(|t| if t == 0 { 0 } else { holonics_engine::field::ratio_code(faces[t].masses[classes[t]], faces[t].total) }).collect();
@@ -3362,6 +3372,48 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
+    // [the lead, December 2] `asked`: on a state whose fovea's hypotheses are weighed, the kinds read the question too, their new slopes at
+    // zero; `asked planted` sets the question's slopes off zero for a parity
+    if (args.len() == 5 || args.len() == 6) && args[4] == "asked" {
+        let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+        let mut out = learner.with_fovea_asked().map_err(|e| e.to_string())?;
+        if args.len() == 6 {
+            if args[5] != "planted" {
+                return Err("found-fovea STATE STATE_SHA OUT asked [planted]".into());
+            }
+            let f = out.field.fovea.as_mut().ok_or("no fovea")?;
+            let (k, dw, sw) = (f.kinds(), f.width, f.slope_width());
+            let one = 1i32 << holonics_engine::field::FACE_BITS;
+            for kk in 0..k {
+                for j in 0..dw {
+                    f.weigh[kk * sw + dw + j] = (((kk * 5 + j * 3) % 7) as i32 - 3) * one * 4;
+                }
+            }
+        }
+        let path = Path::new(&args[3]);
+        if path.exists() {
+            return Err(format!("{} exists", path.display()).into());
+        }
+        println!("FOUND_FOVEA_ASKED kinds={}", out.field.fovea.as_ref().map_or(0, |f| f.kinds()));
+        write_new(path, out.to_text().as_bytes())?;
+        return Ok(());
+    }
+    // [the lead, December 2] `own-centres`: on a state whose fovea's hypotheses are weighed, the fovea's own comparison at the centres alone
+    if args.len() == 5 && args[4] == "own-centres" {
+        let mut out = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+        let f = out.field.fovea.as_mut().ok_or("an own comparison on a field with no fovea")?;
+        if f.weigh.is_empty() || f.own {
+            return Err("an own comparison at the centres on a fovea not weighed, or comparing at every kind".into());
+        }
+        f.own_centres = true;
+        let path = Path::new(&args[3]);
+        if path.exists() {
+            return Err(format!("{} exists", path.display()).into());
+        }
+        println!("FOUND_FOVEA_OWN_CENTRES kinds={}", f.kinds());
+        write_new(path, out.to_text().as_bytes())?;
+        return Ok(());
+    }
     // [the lead, December 2] `own`: on a state whose fovea's hypotheses are weighed, the fovea's own comparison (a word of the law, no entry)
     if args.len() == 5 && args[4] == "own" {
         let mut out = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
@@ -3408,7 +3460,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         return Ok(());
     }
     if !(args.len() == 4 || (args.len() == 5 && (args[4] == "planted" || preview)) || (args.len() == 6 && preview && args[5] == "planted")) {
-        return Err("found-fovea STATE STATE_SHA OUT [planted | preview [planted] | mirror | prior H [planted] | weighed [planted] | own]".into());
+        return Err("found-fovea STATE STATE_SHA OUT [planted | preview [planted] | mirror | prior H [planted] | weighed [planted] | own | asked [planted] | own-centres]".into());
     }
     let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
     let out = Path::new(&args[3]);

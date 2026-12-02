@@ -693,3 +693,46 @@ alphabet (delta_k = W_k - F_k(x)/q_f(x)), beside the budget's. FWO (FWW0 with th
 - F22d: the centre of ` = ` (h = 2) above zero at FWO's mean of +1,800 (FWW -0.077 bits): its own comparison credits it at every
   reversal's first item, her face's sureness aside.
 The rule: the line takes the fovea's own comparison (with the weighing, the prior and the mirror) where F22a or F22b holds with F22c.
+
+GUESS_F22 scored 2026-12-02 04:04 UTC, on p321 (FWO under e5uw against FWW under e5uv, both from FWW0's state; parity of e5uw EQUAL on FB2_fovo_parity,
+gate 3 of e5uw EQUAL). Sections at a median of 995 ms. Paired, FWO - FWW (bits a row, z): +600 code +0.165 (+5.7), cross +0.119 (+2.2),
+the cross without its lowercase moves -0.031 (-0.6), long +6.10 (+4.7); +1,200 code +0.121 (+2.9), cross +0.040 (+0.7), +0.003 (+0.1),
+long +5.02 (+4.6); +1,800 code +0.141 (+4.2), cross -0.038 (-0.8), +0.016 (+0.3), long +4.46 (+5.4). Lowercase reversals' items 1 to 3
+at +1,800: 3.461 bits a place under FWO, 3.682 under FWW; lowercase copies' items 1 to 3: 2.311 against 2.451. Writes at +1,800:
+lowercase moves 0 of 96 under both; cross 436 against 455 of 672, code 214 against 219 of 256; squares: copy-reverse close 36 against 40,
+sums 44 against 45. The centres at FWO's mean of +1,800: -0.064, -0.051, -0.041, -0.060, -0.056 bits; the held lags' bias -0.047, the
+mirrors' -0.057. The transfer read orders 0.939 of the lowercase pairs at a half gap of 0.17.
+(a) MISSED. (b) MISSED. (c) MISSED (the code panel 0.14 bits a row worse, the long copies 4.5). (d) MISSED.
+The rule: not taken. Read: the fovea's own comparison taught every kind to raise the fovea's own shares wherever a hypothesis reads the
+written symbol, and the joined face paid for it where her face was the better receiver (the code panel, the long copies). A length
+beside it: a bias on the faces' grain moves at most 2^(-12) of a bit a section at the line's rate, so 1,800 sections carry a centre at
+most 0.44 bits, while a centre that wins a reversal's first item against twenty held lags of one agreeing place each needs about four
+(rule 10: the null of a centre's rise is not claimed at this length; its fall is read).
+
+The key's place read (the lead, 04:05 UTC, read-act-reads question=K on FWQ's mean, tools/act_read_ruler.py question): fitted on the
+reversals against the copies of capitals, digits and brackets and read on the lowercase letters, her read at the question's places 1 to
+7 (inside its verb) orders every lowercase pair at the fitted gap (half gap 0.95 to 1.00, offset within 0.05), falling to 0.40 to 0.67 at
+places 8 to 12 as the items enter, and 0.18 at her act's first place; her reads averaged over the question order every pair at a half gap
+of 0.91 (offset -0.02), and decayed from its start 1.03. The move is held apart from its set in the question and mixed with it where she
+answers.
+
+GUESS_F23, fixed 2026-12-02 04:16 UTC, after its host test (the question's slopes against the code's difference) and before its parity, gate 3 and run
+(e5ux). The kinds read the question: each act carries its question's first place (a record's expression, a panel row's prompt, the
+writer's prompt), and each kind's slopes read, beside her read at the place, her reads averaged over the question of the act the place
+stands in (asked; zero outside every act; its path back into her reads held). FWA (FWW0 asked) trains 1,800 sections under e5ux beside
+FWW (FWW0 under e5uv, its control).
+- F23a: FWA's lowercase reversals' items 1 to 3 at 3.0 bits a place or less teacher-forced at +1,800 (FWW 3.682).
+- F23b: FWA writes 2 or more of the 32 lowercase reversals whole (FWW none).
+- F23c: the code panel within ±0.05 and the cross panel's kinds other than the lowercase moves within ±0.10 bits a row of FWW's at the
+  mean of the saves.
+The rule: the line takes the question read (with the weighing, the prior and the mirror) where F23a or F23b holds with F23c.
+
+GUESS_F24, fixed 2026-12-02 04:16 UTC, with F23. The fovea's own comparison at the centres alone (own-centres): FWB (FWA0 with it) trains 1,800 sections
+under e5ux beside FWA (its control).
+- F24a: FWB's lowercase reversals' items 1 to 3 at 2.6 bits a place or less teacher-forced at +1,800.
+- F24b: FWB writes 4 or more of the 32 lowercase reversals whole.
+- F24c: the code panel within ±0.05 and the cross panel's kinds other than the lowercase moves within ±0.10 bits a row of FWA's at the
+  mean of the saves, and the long copies within ±1.0 bits a row.
+- F24d: the lowercase copies' items 1 to 3 within ±0.3 bits a place of FWA's (the centres read wrong at a copy, and her state there tells
+  them so).
+The rule: the line takes the own comparison at the centres (with what it stands on) where F24a or F24b holds with F24c.

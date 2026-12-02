@@ -755,8 +755,8 @@ pub struct Resident<'c> {
     pub(crate) strand_stretch: std::cell::RefCell<Vec<Vec<u32>>>,
     pub(crate) strand_stretch_run: std::cell::RefCell<Vec<Vec<u32>>>,
     /// [the lead, December 2] Each strand region's acts' spans (`Region::acts`), the batch's and the run's, for the fovea's prior.
-    pub(crate) strand_acts: std::cell::RefCell<Vec<Vec<(usize, usize)>>>,
-    pub(crate) strand_acts_run: std::cell::RefCell<Vec<Vec<(usize, usize)>>>,
+    pub(crate) strand_acts: std::cell::RefCell<Vec<Vec<(usize, usize, usize)>>>,
+    pub(crate) strand_acts_run: std::cell::RefCell<Vec<Vec<(usize, usize, usize)>>>,
     /// [the lead, December 2] The fovea's prior's covector, summed over a run's batches.
     pub(crate) prior_cov: std::cell::RefCell<Option<Vec<i128>>>,
     /// [the lead, December 2] The fovea's kinds' slopes' and biases' covector, summed over a run's batches.
@@ -1422,7 +1422,7 @@ impl<'c> Resident<'c> {
                 if stretches.iter().any(|s| !s.is_empty()) {
                     *self.strand_stretch_run.borrow_mut() = stretches;
                 }
-                let acts: Vec<Vec<(usize, usize)>> = group.map_or(Vec::new(), |gr| gr.at.iter().map(|&r| regions[r].acts.map_or(Vec::new(), <[(usize, usize)]>::to_vec)).collect());
+                let acts: Vec<Vec<(usize, usize, usize)>> = group.map_or(Vec::new(), |gr| gr.at.iter().map(|&r| regions[r].acts.map_or(Vec::new(), <[(usize, usize, usize)]>::to_vec)).collect());
                 if acts.iter().any(|s| !s.is_empty()) {
                     *self.strand_acts_run.borrow_mut() = acts;
                 }
@@ -2696,19 +2696,25 @@ impl<'c> Resident<'c> {
                 // region's spans, `0xffffffff` outside every act and at a known site), its centres' log-weights, and each site's centres'
                 // weights, classes and shares (one word each where the fovea holds no prior, unread)
                 let hp = f.prior.len();
-                let site_acts: Vec<u32> = {
+                // [the lead, December 2] and where the kinds read the question, each site's question's first place (`0` where none)
+                let asked = !f.weigh.is_empty() && f.asked;
+                let (site_acts, site_quest): (Vec<u32>, Vec<u32>) = {
                     let (heard, acts) = (self.strand_heard.borrow(), self.strand_acts.borrow());
                     regions
                         .iter()
                         .enumerate()
                         .flat_map(|(r, region)| {
                             let n = heard[r] as usize;
-                            let spans: &[(usize, usize)] = acts.get(r).map_or(&[], Vec::as_slice);
-                            (0..region.classes.len()).map(move |t| if hp > 0 && t >= n { holonics_engine::field::act_at(spans, t - n).map_or(u32::MAX, |a| a as u32) } else { u32::MAX })
+                            let spans: &[(usize, usize, usize)] = acts.get(r).map_or(&[], Vec::as_slice);
+                            (0..region.classes.len()).map(move |t| match (hp > 0 || asked) && t >= n {
+                                true => holonics_engine::field::question_at(spans, t - n).map_or((u32::MAX, 0), |(q, a)| (a as u32, q as u32)),
+                                false => (u32::MAX, 0),
+                            })
                         })
-                        .collect()
+                        .unzip()
                 };
                 let acts_up = self.card.upload(if site_acts.is_empty() { &[u32::MAX][..] } else { &site_acts[..] }).map_err(device)?;
+                let quest_up = self.card.upload(if site_quest.is_empty() { &[0u32][..] } else { &site_quest[..] }).map_err(device)?;
                 let prior_up = self.card.upload(if hp == 0 { &[0i32][..] } else { &f.prior[..] }).map_err(device)?;
                 let per_h = (sites * hp).max(1);
                 let pw = self.timed(Kind::Alloc, || self.take::<i128>(per_h)).map_err(device)?;
@@ -2719,12 +2725,19 @@ impl<'c> Resident<'c> {
                 let kk = if f.weigh.is_empty() { 0 } else { f.kinds() };
                 let weigh_up = self.card.upload(if kk == 0 { &[0i32][..] } else { &f.weigh[..] }).map_err(device)?;
                 let kt = self.timed(Kind::Alloc, || self.take::<i64>((sites * kk).max(1))).map_err(device)?;
+                let sw = if kk == 0 { 0 } else { f.slope_width() };
+                let dw_f = f.width;
+                let qbar = self.timed(Kind::Alloc, || self.take::<i32>(if asked { (sites * dw_f).max(1) } else { 1 })).map_err(device)?;
+                if asked {
+                    let (mut rp, mut ap, mut qp, mut qbp) = (fread.device_ptr(), acts_up.device_ptr(), quest_up.device_ptr(), qbar.device_ptr());
+                    self.launch("field_fovea_question", Self::cells((sites * dw_f) as u64), THREADS, &mut [arg(words), arg(&mut rp), arg(&mut ap), arg(&mut qp), arg(&mut qbp)])?;
+                }
                 let tkind = self.timed(Kind::Alloc, || self.take::<u32>(if kk > 0 { sites.max(1) } else { 1 })).map_err(device)?;
                 let wmir = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(if kk > 0 { (sites * a).max(1) } else { 1 })).map_err(device)?;
                 let ftot = self.timed(Kind::Alloc, || self.take::<i128>(sites.max(1))).map_err(device)?;
                 if kk > 0 {
-                    let (mut rp0, mut wp0, mut k0, mut ktp0) = (fread.device_ptr(), weigh_up.device_ptr(), kk as u32, kt.device_ptr());
-                    self.launch("field_fovea_kind_terms", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut rp0), arg(&mut wp0), arg(&mut k0), arg(&mut ktp0)])?;
+                    let (mut rp0, mut wp0, mut k0, mut ktp0, mut sw0, mut qb0, mut ap0) = (fread.device_ptr(), weigh_up.device_ptr(), kk as u32, kt.device_ptr(), sw as u32, qbar.device_ptr(), acts_up.device_ptr());
+                    self.launch("field_fovea_kind_terms", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut rp0), arg(&mut wp0), arg(&mut k0), arg(&mut ktp0), arg(&mut sw0), arg(&mut qb0), arg(&mut ap0)])?;
                 }
                 let (mut cp2, mut wp2, mut np2, mut tp2, mut w2p2, mut pv2, mut mr2) = (codes.device_ptr(), weights.device_ptr(), none.device_ptr(), ftop.device_ptr(), weights2.device_ptr(), preview, u32::from(f.mirror));
                 let (mut ap2, mut pp2, mut hp2, mut pwp2, mut pcp2) = (acts_up.device_ptr(), prior_up.device_ptr(), hp as u32, pw.device_ptr(), pcls.device_ptr());
@@ -2752,7 +2765,7 @@ impl<'c> Resident<'c> {
                     }
                 }
                 drop(kt);
-                Some((m, fcls, fval, fnum, ftop, (fcls2, fval2, fnum2, preview), (pcls, ps, hp as u32), (pw, weights, wmir, ftot, tkind, weigh_up, kk as u32, none)))
+                Some((m, fcls, fval, fnum, ftop, (fcls2, fval2, fnum2, preview), (pcls, ps, hp as u32), (pw, weights, wmir, ftot, tkind, weigh_up, kk as u32, none), (qbar, sw as u32)))
             }
             _ => None,
         };
@@ -2869,7 +2882,7 @@ impl<'c> Resident<'c> {
                 (Some(bins), Some((gate, gt))) => Some((bins.device_ptr(), gate.device_ptr(), gt.device_ptr(), heard_own.as_ref().map_or(0, |(m, _)| m.device_ptr()), heard_own.as_ref().map_or(0, |(_, t)| t.device_ptr()))),
                 _ => None,
             };
-            self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard, woven.as_ref().map(|(r, gp, st)| (r.device_ptr(), gp.device_ptr(), st.as_slice())), chart_card.as_ref().map(|(chi, _, sb, pqm, cc, bb, jj)| (*chi, *pqm, *cc, *bb, *jj, sb.device_ptr())), fovea_card.as_ref().map(|(_, fc, fv, fnum, ft, (fc2, fv2, fn2, pv), (pc, ps, hp), (pw, wt, wm, tot, tk, wu, kk, nn))| (fc.device_ptr(), fv.device_ptr(), fnum.device_ptr(), ft.device_ptr(), (fc2.device_ptr(), fv2.device_ptr(), fn2.device_ptr(), *pv), (pc.device_ptr(), ps.device_ptr(), *hp), (pw.device_ptr(), wt.device_ptr(), wm.device_ptr(), tot.device_ptr(), tk.device_ptr(), wu.device_ptr(), *kk, nn.device_ptr()))))?;
+            self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard, woven.as_ref().map(|(r, gp, st)| (r.device_ptr(), gp.device_ptr(), st.as_slice())), chart_card.as_ref().map(|(chi, _, sb, pqm, cc, bb, jj)| (*chi, *pqm, *cc, *bb, *jj, sb.device_ptr())), fovea_card.as_ref().map(|(_, fc, fv, fnum, ft, (fc2, fv2, fn2, pv), (pc, ps, hp), (pw, wt, wm, tot, tk, wu, kk, nn), (qb, sw))| (fc.device_ptr(), fv.device_ptr(), fnum.device_ptr(), ft.device_ptr(), (fc2.device_ptr(), fv2.device_ptr(), fn2.device_ptr(), *pv), (pc.device_ptr(), ps.device_ptr(), *hp), (pw.device_ptr(), wt.device_ptr(), wm.device_ptr(), tot.device_ptr(), tk.device_ptr(), wu.device_ptr(), *kk, nn.device_ptr()), (qb.device_ptr(), *sw))))?;
             // [the lead, December 1] The facets' drive returned over every tick joins the chart's covector, its columns then its symbols' side.
             if let Some((_, _, dwd, dchid, _)) = facet_bufs.as_ref() {
                 let c = field.chart.as_ref().ok_or(TowerError::Refused("a facet's drive returned on a field with no chart"))?;

@@ -382,7 +382,7 @@ impl crate::field::Constitution {
     /// [measurement; the lead, December 2] **Her read at chosen open places** of a passage read by two streams (the lane chart of the state
     /// her face reads, `D` on `2^(−16)`, the read the budget's gate reads), with her acts' spans: a premise read for a part that would read
     /// her state there. A reading: nothing is trained.
-    pub fn strand_reads_at(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize)], places: &[usize]) -> Result<Vec<Vec<i32>>> {
+    pub fn strand_reads_at(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)], places: &[usize]) -> Result<Vec<Vec<i32>>> {
         let pass = self.strand_pass_acted(classes, true, past, second, &[], acts)?;
         let (n, dw) = (classes.len(), self.declaration.width);
         places
@@ -399,7 +399,7 @@ impl crate::field::Constitution {
     }
 
     /// [`Constitution::strand_faces_of`] with the first places of her acts ([`crate::field::Region::acts`]), where the fovea's prior reads.
-    pub fn strand_faces_acted(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize)]) -> Result<Vec<crate::field::TowerFace>> {
+    pub fn strand_faces_acted(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<Vec<crate::field::TowerFace>> {
         Ok(self.strand_pass_acted(classes, false, past, second, &[], acts)?.faces)
     }
 
@@ -411,7 +411,7 @@ impl crate::field::Constitution {
         rows.par_iter()
             .map(|(classes, from)| -> Result<(i64, usize)> {
                 // [the lead, December 2] the reference is her act: the fovea's prior reads from its first place
-                let acts = [(*from, classes.len())];
+                let acts = [(0, *from, classes.len())];
                 let pass = self.strand_pass_acted(classes, false, past, second, &[], if *from < classes.len() { &acts[..] } else { &[] })?;
                 let mut code = 0i64;
                 let mut n = 0usize;
