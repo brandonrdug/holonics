@@ -86,6 +86,17 @@ pub struct FoveaRows {
     /// owncentres`): lowercase reversals 6.43 to 1.64 bits a row and copies 2.36 to 2.11, the expected whole writes over their 64 rows 11.98 to
     /// 24.40, the centres' share at a capital copy's first item 0.228 to 0.015.
     pub head: bool,
+    /// [definition; the lead, December 2, the formal thread's G31 to G33] **A source ends at its edge, and an act closes as its line
+    /// opened**: inside an act (from her act's first place `a`) the fovea's hypotheses read only the question's operand, the places from the
+    /// head's end ([`FoveaRows::head_end`]) to the operand's end read from the act's side ([`FoveaRows::tail_start`]); the run that mapped the
+    /// act's first place onto the operand's opposite edge (a held lag that read the head's end at `a`, a mirror or a centre that read the
+    /// operand's last place) whose next read would leave the operand reads instead the place before the question (`q − 1`, the line end that
+    /// opened it), with its own evidence, as a kind of its own weighed from zero: the close (the last of the kinds, after the centres; its
+    /// row in the weighing, no bias, no prior). A declared word, `edged`, after the weighing's. Why: with the switch run along the act and
+    /// open, the mirror read on past the operand into the question's head and wrote its template backward (FWR's `x p v n h esreverse …`);
+    /// read on FWK0 as a training stream holds its rows, the lowercase reversals' stop coded at 27.2 bits a row as built, 17.4 with the edges
+    /// released and 1.1 with the close, the copies' at 15.3, 11.5 and 0.18 (`tools/kind_ruler.py … stop`).
+    pub edged: bool,
     /// [the lead, December 2] The fovea's own comparison reaches the centres of the prior alone (`own-centres` after `weighed`): the held
     /// lags and the mirrors keep the budget's comparison. Why: on GUESS_F22's arm the own comparison at every kind raised the fovea's shares
     /// wherever a hypothesis read the written symbol, and the joined face paid where her face was the better receiver (the code panel 0.14
@@ -174,12 +185,12 @@ enum Kind {
 impl FoveaRows {
     /// Founded at zero: every face is the field's before it, bit for bit.
     pub fn founded(alphabet: usize, width: usize) -> Self {
-        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false, asked: false, question_only: false, head: false, own_centres: false, meet: false, switch: Vec::new(), running: false, gain: Vec::new() }
+        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false, asked: false, question_only: false, head: false, edged: false, own_centres: false, meet: false, switch: Vec::new(), running: false, gain: Vec::new() }
     }
 
     /// The kinds of hypothesis her state weighs: the held lags, the mirrors and each centre of the prior.
     pub fn kinds(&self) -> usize {
-        2 + self.prior.len()
+        2 + self.prior.len() + usize::from(self.edged)
     }
 
     /// The hypotheses weighed by her state laid at zero ([`FoveaRows::weigh`]). Refused without the mirror, or where they are weighed
@@ -217,6 +228,23 @@ impl FoveaRows {
         Ok((out, from))
     }
 
+    /// [the lead, December 2, the formal thread's G33] The act's edges laid on a weighed fovea ([`FoveaRows::edged`]): the close's row of
+    /// slopes after the kinds' at zero, and the map from each new entry of the weighing to the old one it carries. Refused where unweighed or
+    /// edged already.
+    pub fn with_edged(&self) -> Result<(Self, Vec<Option<usize>>)> {
+        if self.weigh.is_empty() || self.edged {
+            return refuse("a fovea's edges on hypotheses that are not weighed, or edged already");
+        }
+        let (k, sw) = (self.kinds(), self.slope_width());
+        let mut out = self.clone();
+        out.edged = true;
+        let mut from: Vec<Option<usize>> = (0..k * sw).map(Some).collect();
+        from.extend(std::iter::repeat_n(None, sw));
+        from.extend([Some(k * sw), Some(k * sw + 1)]);
+        out.weigh = from.iter().map(|o| o.map_or(0, |i| self.weigh[i])).collect();
+        Ok((out, from))
+    }
+
     /// [definition; the lead, December 2, the formal thread's G17 and G28] **Where a question's head ends**: over the question's places `q + 1`
     /// to `a − 1` (`q` its first place, `a` her act's), the split into two runs whose mean news most separates as a rise (`codes[t]` her face's
     /// code of each written symbol on `2^(−20)` bits; the separation `n1 n2 (m2 − m1)²/n` with `m2 > m1`, compared as rationals, each
@@ -225,9 +253,68 @@ impl FoveaRows {
     /// codes cheaply gives way to the operand's symbols.
     pub fn head_end(codes: &[i64], q: usize, a: usize) -> usize {
         let places: Vec<i128> = (q + 1..a.min(codes.len())).map(|t| i128::from(codes[t])).collect();
+        Self::rise_split(&places).map_or(0, |k| q + 1 + k)
+    }
+
+    /// [measurement; the lead, December 2, the formal thread's G31] **Where a question's operand ends**, read from the act's side: the same
+    /// split over the question's places taken from `a − 1` back to `q + 1`, the first place of the template that follows the operand (the
+    /// operand's end), and `a` where no split rises.
+    pub fn tail_start(codes: &[i64], q: usize, a: usize) -> usize {
+        let places: Vec<i128> = (q + 1..a.min(codes.len())).rev().map(|t| i128::from(codes[t])).collect();
+        Self::rise_split(&places).map_or(a, |k| a.min(codes.len()) - k)
+    }
+
+    /// [definition; the lead, December 2, the formal thread's tail law of 09:49 UTC] **An act's operand read off an earlier act of the same
+    /// template**: a move maps a unit onto a unit, so an earlier act whose answer is known shows both ends of its own operand. Over the acts
+    /// before act `k` (latest first), a run that agrees over the earlier act's whole answer (its places before its line end), reading inside
+    /// that act's question: a held lag `d` (`u_j = u_(j−d)`) or a mirror about `c` (`u_j = u_(c−j)`), the first found; its source
+    /// `[s0′, s1′)` gives the head `H = s0′ − q′` and the tail `L = a′ − s1′`, and where act `k`'s question's first `H` places and last `L`
+    /// equal that act's, act `k`'s operand is `[q + H, a − L)`. None where no earlier act maps whole or the templates disagree (the news
+    /// change points then stand: [`FoveaRows::head_end`], [`FoveaRows::tail_start`]). It reads places, never a class's meaning.
+    pub fn span_by_earlier_act(classes: &[usize], acts: &[(usize, usize, usize)], k: usize) -> Option<(usize, usize)> {
+        let &(q, a, _) = acts.get(k)?;
+        for &(q2, a2, b2) in acts[..k].iter().rev() {
+            // the earlier answer's places before its line end
+            let last = b2.min(classes.len()).checked_sub(1)?;
+            if last <= a2 || a2 <= q2 {
+                continue;
+            }
+            let answer = a2..last;
+            let inside = |p: usize| q2 <= p && p < a2;
+            let mut source: Option<(usize, usize)> = None;
+            for d in 1..=a2 - q2 {
+                if answer.clone().all(|j| j >= d && inside(j - d) && classes[j] == classes[j - d]) {
+                    source = Some((a2 - d, last - d));
+                    break;
+                }
+            }
+            if source.is_none() {
+                for c in a2..2 * a2 {
+                    if answer.clone().all(|j| c >= j && inside(c - j) && classes[j] == classes[c - j]) {
+                        source = Some((c + 1 - last, c - a2 + 1));
+                        break;
+                    }
+                }
+            }
+            let Some((s0, s1)) = source else { continue };
+            let (h, l) = (s0.checked_sub(q2)?, a2.checked_sub(s1)?);
+            if q + h >= a || l > a - q || q + h > a - l {
+                continue;
+            }
+            let head_agrees = (0..h).all(|p| classes.get(q + p) == classes.get(q2 + p));
+            let tail_agrees = (1..=l).all(|p| classes.get(a - p) == classes.get(a2 - p));
+            if head_agrees && tail_agrees {
+                return Some((q + h, a - l));
+            }
+        }
+        None
+    }
+
+    /// The split of a run of codes into two runs whose mean news most separates as a rise: the left run's length, none where no split rises.
+    fn rise_split(places: &[i128]) -> Option<usize> {
         let total: i128 = places.iter().sum();
         let n = places.len() as i128;
-        let mut best = (0i128, 1i128, 0usize);
+        let mut best = (0i128, 1i128, None);
         let mut left = 0i128;
         for k in 1..places.len() {
             left += places[k - 1];
@@ -239,7 +326,7 @@ impl FoveaRows {
             // (the difference read at half the code's places, so its square stays in its word)
             let (num, den) = ((diff >> (READ_BITS / 2)) * (diff >> (READ_BITS / 2)), n * n1 * n2);
             if num * best.1 > best.0 * den {
-                best = (num, den, q + 1 + k);
+                best = (num, den, Some(k));
             }
         }
         best.2
@@ -397,7 +484,7 @@ impl FoveaRows {
         let weighed = if self.weigh.is_empty() {
             String::new()
         } else {
-            format!(" weighed{}{}{}{}{}", if self.asked { " asked" } else { "" }, if self.question_only { " question" } else { "" }, if self.head { " head" } else { "" }, if self.own { " own" } else { "" }, if self.own_centres { " own-centres" } else { "" })
+            format!(" weighed{}{}{}{}{}{}", if self.asked { " asked" } else { "" }, if self.question_only { " question" } else { "" }, if self.head { " head" } else { "" }, if self.own { " own" } else { "" }, if self.own_centres { " own-centres" } else { "" }, if self.edged { " edged" } else { "" })
         };
         let line = |v: &[i32]| v.iter().map(i32::to_string).collect::<Vec<_>>().join(" ");
         let after = if self.prior.is_empty() { String::new() } else { format!("{}\n", line(&self.prior)) };
@@ -447,7 +534,7 @@ impl FoveaRows {
     /// evidence on the codes' grain, its kind)`, the kind `0` a held lag, `1` a mirror, `2 + h` a centre of the prior; with `terms` empty its
     /// evidence carries no kind's log-weight (a ruler refits the kinds' key over these: `tools/kind_ruler.py`).
     pub fn hypothesis_lags(classes: &[usize], codes: &[i64], i: usize, mirror: bool, act: Option<usize>, prior: &[i32], terms: &[i64]) -> Vec<(usize, i64, usize)> {
-        Self::lags_of(classes, codes, i, mirror, act, prior, terms)
+        Self::lags_of(classes, codes, i, mirror, act, prior, terms, None)
             .into_iter()
             .map(|(at, e, k)| {
                 let kind = match k {
@@ -460,7 +547,8 @@ impl FoveaRows {
             .collect()
     }
 
-    fn lags_of(classes: &[usize], codes: &[i64], i: usize, mirror: bool, act: Option<usize>, prior: &[i32], terms: &[i64]) -> Vec<(usize, i64, Kind)> {
+    #[allow(clippy::too_many_arguments)]
+    fn lags_of(classes: &[usize], codes: &[i64], i: usize, mirror: bool, act: Option<usize>, prior: &[i32], terms: &[i64], span: Option<(usize, usize, usize, usize)>) -> Vec<(usize, i64, Kind)> {
         let term = |k: usize| -> i64 { terms.get(k).copied().unwrap_or(0) << (READ_BITS - FACE_BITS) };
         // each hypothesis: its read place, its evidence on the codes' grain, and (for a held lag) the lag
         let mut lags: Vec<(usize, i64, Kind)> = Vec::new();
@@ -510,6 +598,39 @@ impl FoveaRows {
                 lags.push((c - i, e - one_bit + (i64::from(p) << (READ_BITS - FACE_BITS)) + term(2 + h), Kind::Prior(h)));
             }
         }
+        // [the lead, December 2, the formal thread's G31 to G33] inside an act whose edges stand ([`FoveaRows::edged`]): only the operand's
+        // places are read, and the run that mapped the act's first place onto the operand's opposite edge closes it, reading the place
+        // before the question with its own evidence (its kind's log-weight given back, the close's own taken) as the last kind
+        if let Some((q, a, end, tail)) = span.filter(|&(_, a, _, _)| i >= a) {
+            let off = i - a;
+            let close = 2 + prior.len();
+            let kind_index = |k: Kind| match k {
+                Kind::Held(_) => 0,
+                Kind::Mirror => 1,
+                Kind::Prior(h) => 2 + h,
+            };
+            let mut kept = Vec::with_capacity(lags.len());
+            for (at, e, k) in lags {
+                if end <= at && at < tail {
+                    kept.push((at, e, k));
+                    continue;
+                }
+                let closes = match k {
+                    Kind::Held(_) => at == tail && at >= off && at - off == end,
+                    _ => at + 1 == end && at + off + 1 == tail,
+                };
+                if closes && q >= 1 {
+                    kept.push((q - 1, e - term(kind_index(k)) + term(close), Kind::Prior(prior.len())));
+                }
+            }
+            // [the formal thread's G35] a source read whole is spent: where the close stands, no hypothesis reads the operand (the
+            // act is the source's image; held at the close's own place, `agent-inferred`: in a write that runs past it the operand is
+            // read again)
+            if kept.iter().any(|&(_, _, k)| k == Kind::Prior(prior.len())) {
+                kept.retain(|&(_, _, k)| k == Kind::Prior(prior.len()));
+            }
+            return kept;
+        }
         lags
     }
 
@@ -518,7 +639,14 @@ impl FoveaRows {
     /// symbol `x = classes[i]`, `W_x` every hypothesis's weight on it, `N` the no-source weight and `T` the total.
     #[allow(clippy::too_many_arguments)]
     pub fn hypotheses_own(exponential: &crate::field::Exponential, classes: &[usize], codes: &[i64], i: usize, preview: Option<usize>, mirror: bool, act: Option<usize>, prior: &[i32], terms: &[i64], alphabet: Option<usize>) -> FoveaRead {
-        let lags = Self::lags_of(classes, codes, i, mirror, act, prior, terms);
+        Self::hypotheses_spanned(exponential, classes, codes, i, preview, mirror, act, prior, terms, alphabet, None)
+    }
+
+    /// [`FoveaRows::hypotheses_own`] with the act's edges where they stand ([`FoveaRows::edged`]): `span` the act's question's first place,
+    /// her act's first place, the head's end and the operand's end.
+    #[allow(clippy::too_many_arguments)]
+    pub fn hypotheses_spanned(exponential: &crate::field::Exponential, classes: &[usize], codes: &[i64], i: usize, preview: Option<usize>, mirror: bool, act: Option<usize>, prior: &[i32], terms: &[i64], alphabet: Option<usize>, span: Option<(usize, usize, usize, usize)>) -> FoveaRead {
+        let lags = Self::lags_of(classes, codes, i, mirror, act, prior, terms, span);
         if lags.is_empty() {
             return FoveaRead::default();
         }
@@ -558,7 +686,18 @@ impl FoveaRows {
             next.sort_unstable_by_key(|&(c, _)| c);
             shares.extend(next.into_iter().map(|(c, w)| (a + c, ((w << FACE_BITS) / total) as i64)).filter(|&(_, s)| s > 0));
         }
-        let priors = lags.iter().filter_map(|&(at, e, kind)| if let Kind::Prior(h) = kind { Some((h, classes[at], ((weight(at_face(e)) << FACE_BITS) / total) as i64)) } else { None }).collect();
+        // each centre once, and the close (the last, where the edges stand) with its runs' weights summed before its share is taken, as the
+        // card keeps one slot for it
+        let mut by_h: Vec<(usize, usize, u128)> = Vec::new();
+        for &(at, e, kind) in &lags {
+            if let Kind::Prior(h) = kind {
+                match by_h.iter_mut().find(|(hh, _, _)| *hh == h) {
+                    Some(slot) => slot.2 += weight(at_face(e)),
+                    None => by_h.push((h, classes[at], weight(at_face(e)))),
+                }
+            }
+        }
+        let priors = by_h.into_iter().map(|(h, c, w)| (h, c, ((w << FACE_BITS) / total) as i64)).collect();
         // [the lead, December 2] each weighed kind's shares by class, in class order: the held lags', then the mirrors'
         let kinds = if terms.is_empty() {
             Vec::new()
@@ -593,7 +732,7 @@ impl FoveaRows {
             None => Vec::new(),
             Some(a) => {
                 let x = classes[i];
-                let kinds_n = 2 + prior.len();
+                let kinds_n = 2 + prior.len() + usize::from(span.is_some());
                 let (mut tot, mut on) = (vec![0u128; kinds_n], vec![0u128; kinds_n]);
                 let mut wx = 0u128;
                 for &(at, e, kind) in &lags {
@@ -799,10 +938,12 @@ impl FoveaRows {
         if (!prior.is_empty() || !weigh.is_empty()) && !mirror {
             return refuse("a fovea's prior relative to her act or its weighing without its mirror");
         }
-        if !weigh.is_empty() && weigh.len() != (2 + prior.len()) * width * if asked { 2 } else { 1 } + 2 {
+        // (a row more where the close stands, `edged`, declared after the read: [`FoveaRows::edged`])
+        let row = width * if asked { 2 } else { 1 };
+        if !weigh.is_empty() && weigh.len() != (2 + prior.len()) * row + 2 && weigh.len() != (3 + prior.len()) * row + 2 {
             return refuse("a fovea's weighing that is not a slope a kind and two biases");
         }
-        Ok(Self { alphabet, width, k, mirror, prior, weigh, own, asked, question_only: false, head: false, own_centres, meet, switch, running: false, gain: Vec::new() })
+        Ok(Self { alphabet, width, k, mirror, prior, weigh, own, asked, question_only: false, head: false, edged: false, own_centres, meet, switch, running: false, gain: Vec::new() })
     }
 }
 

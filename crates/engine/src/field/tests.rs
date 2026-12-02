@@ -3709,6 +3709,36 @@ fn a_questions_head_ends_at_the_change_point_of_her_news() {
     assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the head's word round-trips");
 }
 
+/// [definition; the lead, December 2, the formal thread's G33] **The acts' edges and the close**: the word round-trips with the close's
+/// row; the close is the last kind, its row of slopes laid at zero after the kinds' with the biases carried; an operand's end read from the
+/// act's side stands where its tail begins.
+#[test]
+fn the_acts_edges_lay_the_close_as_the_last_kind_and_read_the_operands_end() {
+    let field = circled_shaped(1);
+    let d = field.declaration;
+    let mut fovea = crate::field::fovea::FoveaRows::founded(d.alphabet, d.width);
+    fovea.mirror = true;
+    let mut f = fovea.with_prior(2).unwrap().with_weigh().unwrap().with_asked().unwrap().0;
+    let n = f.weigh.len();
+    f.weigh[n - 2] = 1 << 12;
+    f.weigh[n - 1] = -(1 << 12);
+    let (k, sw) = (f.kinds(), f.slope_width());
+    let (e, from) = f.with_edged().unwrap();
+    assert!(e.edged && e.kinds() == k + 1 && e.weigh.len() == (k + 1) * sw + 2);
+    assert!(e.weigh[k * sw..(k + 1) * sw].iter().all(|&v| v == 0) && from[k * sw..(k + 1) * sw].iter().all(Option::is_none), "the close's row founded at zero");
+    assert_eq!((e.weigh[(k + 1) * sw], e.weigh[(k + 1) * sw + 1]), (1 << 12, -(1 << 12)), "the biases carried");
+    let mut c = field.clone();
+    c.fovea = Some(e);
+    let text = c.to_text();
+    assert!(text.contains(" weighed asked edged\n"), "the word is the weighing's last");
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the edges' word round-trips");
+    let bit = 1i64 << crate::field::READ_BITS;
+    // places 0..=12: the head 1 to 4 cheap, the operand 5 to 8 dear, the tail 9 to 11 cheap, the act from 12
+    let codes = [0, bit / 10, bit / 8, bit / 12, bit / 10, 5 * bit, 4 * bit, 6 * bit, 5 * bit, bit / 9, bit / 11, bit / 10, 0];
+    assert_eq!(crate::field::fovea::FoveaRows::head_end(&codes, 0, 12), 5);
+    assert_eq!(crate::field::fovea::FoveaRows::tail_start(&codes, 0, 12), 9, "the operand ends where the tail begins");
+}
+
 /// [definition; the lead, November 30] **A bank of circles at coprime periods**: its periods are primes spread by a circle's own band;
 /// each circle's gate closes in its period (the `P`-fold turn of its Cayley step lands within a grain's turn of one full turn) and holds
 /// two of its turns (`|γ|` at `1 − 1/(2P)` within a grain); founded, every face of the law and of a strand is the field's before it.

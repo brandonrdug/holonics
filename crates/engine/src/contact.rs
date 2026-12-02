@@ -2406,7 +2406,21 @@ impl Constitution {
                 None => vec![Vec::new(); n],
             };
             let own = self.fovea.as_ref().filter(|f| f.own || f.own_centres).map(|_| d.alphabet);
-            let reads: Vec<crate::field::fovea::FoveaRead> = (0..n).map(|t| crate::field::fovea::FoveaRows::hypotheses_own(&self.exponential, classes, &codes, t, preview, mirror, crate::field::act_at(acts, t), prior, &terms[t], own)).collect();
+            // [the lead, December 2, the formal thread's G31 to G33] where the act's edges stand, each act place's span: the question's first
+            // place, her act's, the head's end and the operand's end, read from her face's codes before the fovea
+            let edged = self.fovea.as_ref().is_some_and(|f| f.edged);
+            let span = |t: usize| -> Option<(usize, usize, usize, usize)> {
+                if !edged {
+                    return None;
+                }
+                // the operand read off an earlier act of the region where one maps whole (the formal thread's tail law), else the news change
+                // points
+                let k = acts.iter().position(|&(_, a, b)| a <= t && t < b)?;
+                let (q, a, _) = acts[k];
+                let (end, tail) = crate::field::fovea::FoveaRows::span_by_earlier_act(classes, acts, k).unwrap_or_else(|| (crate::field::fovea::FoveaRows::head_end(&codes, q, a), crate::field::fovea::FoveaRows::tail_start(&codes, q, a)));
+                Some((q, a, end, tail))
+            };
+            let reads: Vec<crate::field::fovea::FoveaRead> = (0..n).map(|t| crate::field::fovea::FoveaRows::hypotheses_spanned(&self.exponential, classes, &codes, t, preview, mirror, crate::field::act_at(acts, t), prior, &terms[t], own, span(t))).collect();
             out.fovea_top = reads.iter().map(|r| r.top).collect();
             out.fovea_prior = reads.iter().map(|r| r.priors.clone()).collect();
             out.fovea_kinds = reads.iter().map(|r| r.kinds.clone()).collect();

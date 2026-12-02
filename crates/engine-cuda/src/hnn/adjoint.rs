@@ -374,7 +374,8 @@ impl<'c> Resident<'c> {
     /// the sites (`field_fovea_kinds_sum`, the question's slopes beside her read's at width `sw`), her read's covector through the slopes
     /// (`field_fovea_kinds_dr` into `drp`), and the sums fetched into the weighing's and the prior's covectors, summed over a run's batches.
     #[allow(clippy::too_many_arguments)]
-    fn fovea_kinds_finish(&self, words: &mut Words, dbk: &Pooled<'c, i128>, fread: &CardBuffer<'c, i32>, qbp: u64, wup: u64, kk: u32, sw: u32, drp: u64, sites: usize, dw: usize) -> Result<()> {
+    #[allow(clippy::too_many_arguments)]
+    fn fovea_kinds_finish(&self, words: &mut Words, dbk: &Pooled<'c, i128>, fread: &CardBuffer<'c, i32>, qbp: u64, wup: u64, kk: u32, sw: u32, drp: u64, sites: usize, dw: usize, field_centres: usize) -> Result<()> {
         let (k, swu) = (kk as usize, sw as usize);
         let sums = self.timed(Kind::Alloc, || self.take::<i128>(k * (swu + 1))).map_err(device)?;
         let (mut dbp2, mut rp2, mut kq2, mut sp2, mut sw2, mut qb2) = (dbk.device_ptr(), fread.device_ptr(), kk, sums.device_ptr(), sw, qbp);
@@ -385,7 +386,9 @@ impl<'c> Resident<'c> {
         // the slopes `[K][SW]` then the held lags' and the mirrors' biases; each centre's sum is its log-weight's
         let mut weigh: Vec<i128> = (0..k).flat_map(|kq| got[kq * (swu + 1)..kq * (swu + 1) + swu].to_vec()).collect();
         weigh.extend([got[swu], got[(swu + 1) + swu]]);
-        let prior: Vec<i128> = (2..k).map(|kq| got[kq * (swu + 1) + swu]).collect();
+        // (the close, the last kind where the acts' edges stand, has no prior: its bias column is dropped)
+        let centres = field_centres.min(k.saturating_sub(2));
+        let prior: Vec<i128> = (2..2 + centres).map(|kq| got[kq * (swu + 1) + swu]).collect();
         for (cell, back) in [(&self.weigh_cov, weigh), (&self.prior_cov, prior)] {
             let mut held = cell.borrow_mut();
             match held.as_mut() {
@@ -618,7 +621,7 @@ impl<'c> Resident<'c> {
         // [the lead, December 2] Under the switched series, the kinds' sums and her read's return, and the switch's sums
         if let (Some((dbk, dsw)), Some((_, _, _, _, _, _, (_, _, _, _, _, wup, kk, _), (qbp, sw, _, _)))) = (switch_back.as_ref(), fovea) {
             if kk > 0 {
-                self.fovea_kinds_finish(words, dbk, fread, kinds_q(qbp), wup, kk, sw, dr.device_ptr(), sites, dw)?;
+                self.fovea_kinds_finish(words, dbk, fread, kinds_q(qbp), wup, kk, sw, dr.device_ptr(), sites, dw, field.fovea.as_ref().map_or(0, |f| f.prior.len()))?;
             }
             let sums = self.timed(Kind::Alloc, || self.take::<i128>(dw + 1)).map_err(device)?;
             let (mut dsp, mut qp, mut one, mut sp) = (dsw.device_ptr(), qbp, 1u32, sums.device_ptr());
@@ -677,7 +680,7 @@ impl<'c> Resident<'c> {
                 let dbk = self.timed(Kind::Alloc, || self.take::<i128>((sites * k).max(1))).map_err(device)?;
                 let (mut cmp, mut bp, mut wt, mut wm, mut tot, mut pw, mut pc, mut ps, mut h, mut kq, mut ab, mut dbp) = (cm.device_ptr(), bins, wtp, wmp, totp, pwp, pcp, psp, hp, kk, abp, dbk.device_ptr());
                 self.launch("field_meet_kinds_back", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut cmp), arg(&mut bp), arg(&mut wt), arg(&mut wm), arg(&mut tot), arg(&mut pw), arg(&mut pc), arg(&mut ps), arg(&mut h), arg(&mut kq), arg(&mut ab), arg(&mut dbp)])?;
-                self.fovea_kinds_finish(words, &dbk, fread, kinds_q(qbp), wup, kk, sw, dr.device_ptr(), sites, dw)?;
+                self.fovea_kinds_finish(words, &dbk, fread, kinds_q(qbp), wup, kk, sw, dr.device_ptr(), sites, dw, field.fovea.as_ref().map_or(0, |f| f.prior.len()))?;
             } else if hp > 0 {
                 return Err(TowerError::Refused("the meet with a prior and no weighing is not built on the card"));
             }
@@ -708,7 +711,7 @@ impl<'c> Resident<'c> {
                         let ownw = field.fovea.as_ref().map_or(0u32, |f| if f.own { 1 } else if f.own_centres { 2 } else { 0 });
                         let (mut nonep, mut ownq, mut wmc) = (nonep_f, ownw, wm_c.device_ptr());
                         self.launch("field_fovea_kinds_back", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut fc), arg(&mut fv), arg(&mut fnn), arg(&mut wt), arg(&mut wm), arg(&mut tot), arg(&mut pw), arg(&mut pc), arg(&mut ps), arg(&mut h), arg(&mut kq), arg(&mut tk), arg(&mut dgp2), arg(&mut gp2), arg(&mut dp), arg(&mut dbp), arg(&mut nonep), arg(&mut ownq), arg(&mut wmc)])?;
-                        self.fovea_kinds_finish(words, &dbk, fread, kinds_q(qbp), wup, kk, sw, dr.device_ptr(), sites, dw)?;
+                        self.fovea_kinds_finish(words, &dbk, fread, kinds_q(qbp), wup, kk, sw, dr.device_ptr(), sites, dw, field.fovea.as_ref().map_or(0, |f| f.prior.len()))?;
                     } else if hp > 0 {
                         let pb = self.timed(Kind::Alloc, || self.take::<i128>(hp as usize)).map_err(device)?;
                         let (mut fc, mut fv, mut fnn, mut pc, mut ps, mut h, mut dp, mut pbp) = (fcp, fvp, fnp, pcp, psp, hp, dpi.device_ptr(), pb.device_ptr());

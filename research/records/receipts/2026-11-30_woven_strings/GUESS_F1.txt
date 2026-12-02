@@ -952,3 +952,71 @@ the mirror read on through the question's head, its template backward); cross 45
 672, code 220 against 231 of 256; squares: copy-reverse close 45 against 43, sums 40 against 43.
 (a) HELD (0.019, against under 0.1). (b) HELD (1.743, within 0.3 of 1.575). (c) HELD (5.28, against under 6). (d) close-capitals HELD (2.09
 within 0.2 of 2.20) and the cross panel HELD (0.76 under FWS); the code panel MISSED (0.033 over FWS, past ±0.02).
+
+GUESS_G30e, the formal thread's (fixed by them 09:33 UTC), scored by the lead on the writes in hand: of the 18 code-panel rows FWS wrote
+whole and FWR did not, none overran (each FWR write stops at its line end; every loss a near symbol: `len("mushuiger")` 8 for 9, a slice
+oyb for nyb, sorted 9 for 8, sum 28 for 26). MISSED.
+
+GUESS_G31, the formal thread's (fixed by them 09:33 UTC), scored 2026-12-02 09:37 UTC by the lead on FWK0 (read-kind-parts … head stop on
+the cross panel: each row with a line end before its question and after its reference, each hypothesis with the place it reads and each
+act with its head's end and its operand's end, G17's change point read from the act's side; tools/kind_ruler.py … stop, the kinds at the
+state's own log-weights, the running switch on FWS0's key). The stop place's code, bits a row, as built / edges released / released and
+closed: lowercase reversals 27.21 / 17.37 / 0.70, lowercase copies 15.34 / 11.55 / 0.18, reverse-capitals 0.52 / 0.38 / 0.13, copy-capitals
+0.31 / 0.20 / 0.01, close-capitals 0.007 throughout. Answer places, bits a row: lowercase reversals 2.37 / 2.31 / 2.31, copies 3.11 / 2.94
+/ 3.38, reverse-capitals 0.061 / 0.055 / 0.055, copy-capitals 0.216 / 0.192 / 0.192. Σ_rows 2^(−c) with the stop, of 32: lowercase
+reversals 0.01 / 0.01 / 7.12 (answers only 8.52 / 8.84 / 8.80), copies 0.01 / 0.02 / 6.49 (6.74 / 7.54 / 7.33). (a) MISSED: the lowercase
+stops stand over 2 bits but the capitals' do not stand under 0.2 (0.52 and 0.31). (b) HELD: released alone lowers both lowercase stops
+by over a bit (9.8 and 3.8). (c) MISSED: the reversals' stop stays at 0.70 (over 0.3), the capitals' stops fall far past the band of 0.05
+(to 0.13 and 0.01), the copies' answers rise 0.27; the whole writes with the stop stand at 0.81 and 0.89 of the answers alone.
+
+GUESS_G32, the formal thread's (fixed by them 09:37 UTC), scored 2026-12-02 09:38 UTC by the lead (pcode of the code panel, FWR - FWS at
+MEAN.1800 by kind, bits a row; the mean +0.0333 over 256 rows): sorted +0.139 (0.52 of the total), count +0.087 (0.33), max +0.054 (0.20),
+upper +0.026 (0.10), slice +0.003 (0.01), index -0.007, len -0.010, sum -0.025. slice, sorted and max carry 0.74 of it: HELD (over 0.60),
+with count, a computed value, carrying a third.
+
+The held passage as strands at MEAN.1800 (read-switch-passage): FWR's pair 1.4238 nats a place and her face alone 1.4636, FWS's pair
+1.4232 and her face 1.4636; b_out fitted on each slice's first half reads 1.4235 and 1.4229. By 1,800 sections FWS's prose stands where
+FWA's stood at MEAN.600 (1.412, her face 1.415): the cost read at MEAN.600 (1.819, her face 1.921) was the first 600 sections'.
+
+GUESS_G33, the formal thread's (fixed by them 09:40 UTC), scored 2026-12-02 09:42 UTC by the lead (G31's read again, the close restricted to
+the run that mapped the act's first place onto the span's opposite edge: a held lag that read the head's end at the act's first place,
+a mirror or a centre that read the operand's last place). Stop places, bits a row: lowercase copies 0.175, reversals 1.140,
+reverse-capitals 0.133, copy-capitals 0.008. Answers: lowercase copies 3.345, reversals 2.305. Σ with the stop: copies 6.67, reversals 7.04
+of 32. (a) MISSED: the copies' answers stand 0.40 over the released 2.94, all of it one row (h21) whose operand's end, read from the act's
+side, stood at place 17 where the question's tail begins at 19, so its held lag closed two places early (12.6 bits at that place, the
+switch shut after it); the other 31 rows' answers equal the released read's. (b) MISSED: the reversals' stop 1.14 against G31c's 0.70 (the
+restriction drops the close in rows whose operand's end is misread). (c) copies MISSED (6.67, under 6.8), reversals HELD (7.04). The
+operand's end read from the act's side stands off the tail's first place in 1 of 32 lowercase copy rows, 2 of 32 lowercase reversal rows,
+1 of 32 in each capitals kind, 0 to 2 in the digits' and 31 to 32 in the brackets'.
+
+GUESS_G34, the formal thread's (fixed by them 09:49 UTC), scored 2026-12-02 09:55 UTC by the lead on FWK0, the cross panel laid as a
+training region lays its records (read-kind-parts … head lined: each row after its kind's previous row as a known record and its line
+end, each an act, the reference closed by its line end), the operand read off the earlier act (FoveaRows::span_by_earlier_act, a held lag
+or a mirror agreeing over the earlier act's whole answer; the news change points where none maps). (a) HELD: the tail misplaced in 0 of
+32 rows of every move set, brackets included (the news change point from the act's side, read beside it: 1 to 22 of 32). (b) HELD: the
+head's end agrees with G17's in 32 of 32 of every move set. (c) MISSED on the reversals: stops, bits a row, as built / released / closed
+/ restricted: lowercase reversals 27.63 / 17.93 / 1.06 / 1.06, copies 13.94 / 11.10 / 0.18 / 0.18, reverse-capitals 0.99 / 0.24 / 0.07 /
+0.07, copy-capitals 1.10 / 0.84 / 0.06 / 0.06; the copies' answers 1.402 restricted against 1.402 released; Σ with the stop, of 32:
+copies 14.30 (HELD), reversals 6.66 (under 7.1). In 6 of the 32 reversal rows the close stands at the stop and the fovea's share of the
+line end is 0.02 to 0.20, the hypotheses inside the operand outweighing it (h17 8.0 bits, h28 6.9, h20 5.7, h26 5.7, h2 4.0, h18 3.0).
+
+GUESS_G35, the formal thread's (fixed by them 09:57 UTC), scored 2026-12-02 09:58 UTC by the lead on G34's lined read with the spent source
+(from the close on, within the act, no hypothesis reads the operand). Stops, bits a row, restricted / spent: lowercase reversals 1.063 /
+0.005, copies 0.182 / 0.005, reverse-capitals 0.074 / 0.000, copy-capitals 0.064 / 0.000, reverse-digits 0.004 / 0.000, copy-digits 0.001
+/ 0.000, reverse-brackets 0.064 / 0.011, copy-brackets 0.234 / 0.003; every answer place equal under both. Σ with the stop, of 32: lowercase
+reversals 10.45 (answers alone 10.54), copies 16.90 (16.98), reverse-capitals 31.98, copy-capitals 30.98. (a) MISSED by its letter on the
+better side: the reversals' stop 0.005 (under 0.15), but the copies' and the capitals' stops fall too, by 0.06 to 0.18, past the band
+of 0.02. (b) HELD. (c) the reversals HELD (10.45), the copies past their band on the better side (16.90 against 14.30 ± 0.2).
+
+FWE0 (FWK0 with the acts' edges, the close, the tail law and the spent source, `edged`) read by the engine itself on the lined cross panel
+(read-panel-code, the lead, 10:04 UTC), bits a row with the stop, and Σ_rows 2^(−c) of 32: lowercase reversals 1.982 (11.27), copies 1.317
+(17.56), reverse-capitals 0.001 (31.98), copy-capitals 0.051 (31.04), close-capitals 3.845 (11.56); FWK0 on the same rows: 25.731 (0.02),
+16.679 (0.15), 0.990 (22.92), 1.238 (20.44), 3.818 (11.63). The engine reads the lowercase moves better than the ruler's 10.45 and 16.90
+(her face reads the fovea's shares through its map).
+
+GUESS_G36, the formal thread's (fixed by them 10:01 UTC), entered 2026-12-02 10:04 UTC before its parity, gate 3 and run (p329, e5vc). FWE
+trains 1,800 sections from FWE0 beside FWK, both read at their means on the lined panels, the writes first:
+- (a) FWE writes 20 or more of the 64 lowercase moves whole, stop included; FWK 3 or fewer;
+- (b) FWE's Σ_rows 2^(−c) with the stop 24 or more of the 64 lowercase rows; lowercase stops under 0.1 bits a row, the capitals' under 0.05;
+- (c) FWE's held strands within 0.01 nats a place of FWK's pair; close-capitals, sums and differences within G30c's bands of FWK; the code
+  panel within ±0.03 of FWK.

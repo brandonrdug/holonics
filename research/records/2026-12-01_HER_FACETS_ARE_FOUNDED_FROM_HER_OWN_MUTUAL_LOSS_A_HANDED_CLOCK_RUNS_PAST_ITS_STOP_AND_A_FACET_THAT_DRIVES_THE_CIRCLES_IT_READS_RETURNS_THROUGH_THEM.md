@@ -517,6 +517,29 @@ act where no fit had read it; on FWS0's prefix the fit outside acts has no inter
 bits 2.352), so the switch shuts there, and a second running layer outside acts fits no persistence (its hazard at 2^-1 to one). FWRB
 (GUESS_G25) founds that bias at −12 bits beside FWR.
 
+## 6.17 The verb keys the kinds, an act reads its operand and closes, and a source read whole is spent (December 2, 09:00 to 10:05 UTC)
+
+**The running switch, trained** (FWR beside FWS, GUESS_G19). The lowercase reversals fell from 20.93 to 5.28 bits a row; she wrote five of
+32 to their reference and none stopped (`reverse h n v p x = x p v n h esreverse …`): with the switch open the mirror read on past the
+operand into the question's head and wrote its template backward. The code panel stood 0.033 bits a row over FWS, near symbols in the
+kinds whose values carry their expression's symbols (G32). By 1,800 sections the switched arms' prose, read as strands, stood within 0.02
+nats a place of FWA's (G24's cost at MEAN.600 was the first sections').
+
+**The kinds keyed on the verb** (G27 to G29, built as `weighed asked question head own-centres`). On the arm's start a key read from the
+whole question's mean traded the lowercase copies (2.36 to 6.77 bits a row) for the reversals (6.43 to 3.16); read from the question's
+head (her reads before the rise of her news, the verb every set's rows share) it carried the reversals (to 1.93) and, with the fovea's own
+code charging the centres where her face writes a copy's first item, the copies too (to 2.13). A fit that holds her face at the dump's
+state underestimates the founding: her face reads the fovea's shares through the fovea's map, and the founded FWK0 read 1.15 and 2.09.
+
+**An act reads its operand and closes; a source read whole is spent** (G31 to G35, built as `edged`). Read as a training region lays its
+records (each panel row after its kind's previous row, both acts: `tools/lined_panel.py`), the stop after a lowercase move coded 14 to 28
+bits a row. Inside an act a hypothesis reads only the operand, read off an earlier act of the same template where a run agrees over its
+whole answer (the tail misplaced in none of 32 rows of any move set, where the news change point misplaced 1 to 22); the run that mapped
+the act's first place onto the operand's opposite edge reads the place before the question when it would leave the operand (the close);
+and where the close stands no hypothesis reads the operand. The lowercase stops fell to 0.005 bits a row, and the engine's own read of
+FWE0 expects 28.8 of the 64 lowercase moves whole with their stop (FWK0: 0.2). The lined frame alone took the lowercase copies' answers
+from 3.35 to 1.40 bits a row: the earlier act is a second source the fovea and her face agree with.
+
 ## 7. What this could repeat
 
 - **A form handed in place of one grown** (the hand chart, the handed bank): every facet here is located from her mutual loss and

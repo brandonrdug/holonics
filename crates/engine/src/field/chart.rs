@@ -505,11 +505,11 @@ impl crate::field::Constitution {
 
     /// [measurement; the lead, December 2, the formal thread's G21] **The fovea's hypotheses at each open place without the kinds' key**, read
     /// by two streams with her acts: the written symbol, her own face's codes (the face the switched series joins, on `2^(−20)` bits), and
-    /// each hypothesis as `(the class it reads, its evidence with no kind's log-weight on the codes' grain, its kind)`
+    /// each hypothesis as `(the class it reads, its evidence with no kind's log-weight on the codes' grain, its kind, the place it reads)`
     /// ([`crate::field::fovea::FoveaRows::hypothesis_lags`]), and the kinds' log-weights the field gives the place; place 0 none. A ruler
     /// refits the kinds' key over these.
     #[allow(clippy::type_complexity)]
-    pub fn strand_kind_parts(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<Vec<(usize, Vec<i64>, Vec<(usize, i64, usize)>, Vec<i64>)>> {
+    pub fn strand_kind_parts(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<Vec<(usize, Vec<i64>, Vec<(usize, i64, usize, usize)>, Vec<i64>)>> {
         let Some(f) = self.fovea.as_ref() else { return refuse("the fovea's hypotheses on a field with no fovea") };
         let pass = self.strand_pass_acted(classes, true, past, second, &[], acts)?;
         let (n, dw) = (classes.len(), self.declaration.width);
@@ -522,15 +522,15 @@ impl crate::field::Constitution {
                 let lags = crate::field::fovea::FoveaRows::hypothesis_lags(classes, &pass.fovea_codes, t, f.mirror, crate::field::act_at(acts, t), &f.prior, &[]);
                 // and the kinds' log-weights the field itself gives the place (on 2^-16 bits), the ruler's calibration
                 let terms = if f.weigh.is_empty() { Vec::new() } else { f.kind_terms(&read.read, pass.kinds_question(f, t)) };
-                Ok((classes[t], cp, lags.into_iter().map(|(at, e, k)| (classes[at], e, k)).collect(), terms))
+                Ok((classes[t], cp, lags.into_iter().map(|(at, e, k)| (classes[at], e, k, at)).collect(), terms))
             })
             .collect()
     }
 
     /// [measurement; the lead, December 2, the formal thread's G28] **The question's head's mean read for an act `(q, a)`** as the engine
     /// reads it ([`crate::field::fovea::FoveaRows::head_end`] over her face's codes before the fovea, then the question's mean read to that
-    /// end), and the end. A ruler's operand.
-    pub fn strand_head_mean(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)], q: usize, a: usize) -> Result<(Vec<i32>, usize)> {
+    /// end), the end, and the operand's end read from the act's side ([`crate::field::fovea::FoveaRows::tail_start`]). A ruler's operand.
+    pub fn strand_head_mean(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)], q: usize, a: usize) -> Result<(Vec<i32>, usize, usize)> {
         let pass = self.strand_pass_acted(classes, true, past, second, &[], acts)?;
         let (n, dw) = (classes.len(), self.declaration.width);
         let reads: Vec<Vec<i32>> = (0..n)
@@ -541,7 +541,8 @@ impl crate::field::Constitution {
             })
             .collect::<Result<_>>()?;
         let end = crate::field::fovea::FoveaRows::head_end(&pass.fovea_codes, q, a);
-        Ok((crate::field::fovea::FoveaRows::question_mean(&reads, q, end, dw), end))
+        let tail = crate::field::fovea::FoveaRows::tail_start(&pass.fovea_codes, q, a);
+        Ok((crate::field::fovea::FoveaRows::question_mean(&reads, q, end, dw), end, tail))
     }
 
     /// [measurement; the lead, December 2, the formal thread's G24] **What the switch outside every act needs at each open place**, read by
@@ -613,12 +614,19 @@ impl crate::field::Constitution {
     /// first place `from` (her act's, [`crate::field::Region::acts`]), `Σ_(t ≥ from) −log₂ p̂_t(u_t)` on the code's grain, with the places counted. The reference answer's own code at
     /// the panel's rows, a read whose scatter is the rows' and not a draw's (a write is a draw at the field's temperature).
     pub fn strand_codes_from(&self, rows: &[(Vec<usize>, usize)], past: bool, second: bool) -> Result<Vec<(i64, usize)>> {
+        let acted: Vec<(Vec<usize>, usize, Vec<(usize, usize, usize)>)> = rows.iter().map(|(c, from)| (c.clone(), *from, if *from < c.len() { vec![(0, *from, c.len())] } else { Vec::new() })).collect();
+        self.strand_codes_acted(&acted, past, second)
+    }
+
+    /// [measurement; the lead, December 2, the formal thread's G34] [`Constitution::strand_codes_from`] with each row's acts given (a lined
+    /// row lays its known record and its own as acts, the last one's answer from `from`).
+    #[allow(clippy::type_complexity)]
+    pub fn strand_codes_acted(&self, rows: &[(Vec<usize>, usize, Vec<(usize, usize, usize)>)], past: bool, second: bool) -> Result<Vec<(i64, usize)>> {
         use rayon::prelude::*;
         rows.par_iter()
-            .map(|(classes, from)| -> Result<(i64, usize)> {
+            .map(|(classes, from, acts)| -> Result<(i64, usize)> {
                 // [the lead, December 2] the reference is her act: the fovea's prior reads from its first place
-                let acts = [(0, *from, classes.len())];
-                let pass = self.strand_pass_acted(classes, false, past, second, &[], if *from < classes.len() { &acts[..] } else { &[] })?;
+                let pass = self.strand_pass_acted(classes, false, past, second, &[], acts)?;
                 let mut code = 0i64;
                 let mut n = 0usize;
                 for (f, &u) in pass.faces.iter().zip(classes).skip((*from).max(1)) {

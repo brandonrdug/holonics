@@ -966,7 +966,7 @@ impl Constitution {
                         if let (Some(f), Some(fat), Some(shares)) = (self.fovea.as_ref().filter(|f| !f.weigh.is_empty()), self.fovea_at(), pass.fovea_at(t)) {
                             let dpi: Vec<(usize, i128)> = mix.shares.iter().zip(&b.shares).map(|(&(u, _), &d)| (u, d)).collect();
                             let kinds = pass.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice);
-                            let mut back = crate::field::fovea::FoveaRows::kinds_returned(shares, d.alphabet, &dpi, kinds, pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.prior.len())?;
+                            let mut back = crate::field::fovea::FoveaRows::kinds_returned(shares, d.alphabet, &dpi, kinds, pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.kinds() - 2)?;
                             // and the gate's through the top evidence, to the kind whose hypothesis carries it: `rel(δℓ κ, 16)`
                             if let Some(k) = pass.fovea_top_kind.get(t).copied().flatten() {
                                 back[k] += release(b.gate * i128::from(hr.gate[dw + 1]), FACE_BITS);
@@ -1003,7 +1003,7 @@ impl Constitution {
                 // [the lead, December 2] under the meet, the fovea's kinds take the meet's covector through the fovea's own face
                 // ([`crate::field::fovea::FoveaRows::meet_returned`]); with a prior and no weighing, its centres alone
                 if let (Some((beta, fnum, dz_m)), Some(f), Some(fat)) = (meet_back.as_ref(), self.fovea.as_ref().filter(|f| !f.weigh.is_empty() || !f.prior.is_empty()), self.fovea_at()) {
-                    let back = crate::field::fovea::FoveaRows::meet_returned(dz_m, fnum, *beta, pass.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice), pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.prior.len());
+                    let back = crate::field::fovea::FoveaRows::meet_returned(dz_m, fnum, *beta, pass.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice), pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.kinds() - 2);
                     if f.weigh.is_empty() {
                         for (h, &v) in back.iter().skip(2).enumerate() {
                             g[fat + f.k.len() + h] += v;
@@ -1015,7 +1015,7 @@ impl Constitution {
                 // [the lead, December 2] under the switched series, the kinds and the switch take theirs
                 // ([`crate::field::fovea::FoveaRows::switch_returned`]); the question's path back into her reads is held
                 if let (Some((fnum, rho, c)), Some(f), Some(fat)) = (switch_back.as_ref(), self.fovea.as_ref(), self.fovea_at()) {
-                    let (mut back, dsw) = crate::field::fovea::FoveaRows::switch_returned(c, fnum, *rho, pass.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice), pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.prior.len());
+                    let (mut back, dsw) = crate::field::fovea::FoveaRows::switch_returned(c, fnum, *rho, pass.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice), pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.kinds() - 2);
                     let question = pass.fovea_question.get(t).filter(|v| !v.is_empty()).map(Vec::as_slice);
                     // [the lead, December 2, the formal thread's G29] and the fovea's own comparison, where it compares its own face (at
                     // the centres alone where it is so declared), as under the budget
@@ -1257,9 +1257,10 @@ impl Constitution {
     fn fovea_kinds_route(f: &crate::field::fovea::FoveaRows, fat: usize, back: &[i128], read: &[i32], question: Option<&[i32]>, g: &mut [i128], dr: &mut [i64]) -> Result<()> {
         let (w0, kk, sw, dw) = (fat + f.k.len() + f.prior.len(), f.kinds(), f.slope_width(), f.width);
         for (k, &v) in back.iter().enumerate() {
-            if k >= 2 {
+            // a centre's bias is its prior's entry; the close (the last kind where the edges stand) has none
+            if k >= 2 && k - 2 < f.prior.len() {
                 g[fat + f.k.len() + k - 2] += v;
-            } else {
+            } else if k < 2 {
                 g[w0 + kk * sw + k] += v;
             }
             if v == 0 {
@@ -1766,7 +1767,7 @@ impl Constitution {
                         let read = self.face_of_heard(&strand.last[(n + t) * dw..(n + t + 1) * dw], &reaches, strand.heard_at(t, dw), strand.chart_at(t), strand.fovea_at(t))?;
                         let Some(m) = self.switched_terms(read.own.as_ref().unwrap_or(&read.face), &strand.shares[t], strand.fovea_rho.get(t).copied().unwrap_or(0)) else { continue };
                         let c = covector(&m.face, targets[t]);
-                        let (_, dsw) = crate::field::fovea::FoveaRows::switch_returned(&c, &m.fnum, m.beta, strand.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice), strand.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.prior.len());
+                        let (_, dsw) = crate::field::fovea::FoveaRows::switch_returned(&c, &m.fnum, m.beta, strand.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice), strand.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.kinds() - 2);
                         g += dsw;
                         met |= dsw != 0;
                     }

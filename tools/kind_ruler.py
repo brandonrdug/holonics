@@ -1,7 +1,7 @@
 #!/usr/bin/env -S python3 -I
 """A ruler on the host: the fovea's kinds weighed by the question alone, fitted by the joint code under the running switch.
 
-Usage: python3 tools/kind_ruler.py SWITCH PARTS [PARTS ...] [held=WORD] [steps=N] [found=OUT] [fixbias=C0,C1] [head] [owncentres] [calibrate]
+Usage: python3 tools/kind_ruler.py SWITCH PARTS [PARTS ...] [held=WORD] [steps=N] [found=OUT] [fixbias=C0,C1] [head] [owncentres] [stop] [calibrate]
 
 PARTS is `athena host complete-language read-kind-parts`'s output (per reference place: the row's label, the place's offset from the
 act's first place, the written symbol, her own face's codes on 2^-20 bits, the question's mean read on 2^-16, and each of the fovea's
@@ -38,11 +38,12 @@ def load(path):
         hyps = []
         if len(w) > 5 and w[5].strip():
             for tok in w[5].split():
-                c, e, k = tok.split(":")
-                hyps.append((int(c), float(e) / 2.0**20, int(k)))
+                parts = tok.split(":")
+                hyps.append((int(parts[0]), float(parts[1]) / 2.0**20, int(parts[2])) + ((int(parts[3]),) if len(parts) > 3 else ()))
         terms = np.array(w[6].split(), dtype=float) / 65536.0 if len(w) > 6 and w[6].strip() else None
         qh = np.array(w[7].split(), dtype=float) / 65536.0 if len(w) > 7 and w[7].strip() else None
-        rows.append((label, kind, off, x, cp, q, hyps, terms, qh))
+        edges = tuple(int(v) for v in w[8].split()[:4]) if len(w) > 8 and w[8].strip() else None
+        rows.append((label, kind, off, x, cp, q, hyps, terms, qh, edges))
     seen, fit = {}, set()
     for label, kind, *_ in rows:
         if label in fit or any(label == r for r in seen.get(kind, [])):
@@ -67,7 +68,7 @@ class Places:
         self.p = p / p.sum(axis=1, keepdims=True)
         hp, hc, he, hk = [], [], [], []
         for i, pl in enumerate(places):
-            for c, e, k in pl[6]:
+            for c, e, k, *_ in pl[6]:
                 if c < self.A and k < K:
                     hp.append(i)
                     hc.append(c)
@@ -155,9 +156,12 @@ def main(argv):
     OWN_CENTRES = "owncentres" in argv
     held = next((p.split("=", 1)[1] for p in argv if p.startswith("held=")), None)
     steps = int(next((p.split("=", 1)[1] for p in argv if p.startswith("steps=")), "300"))
-    paths = [p for p in argv[1:] if "=" not in p and p not in ("calibrate", "head", "owncentres")]
+    paths = [p for p in argv[1:] if "=" not in p and p not in ("calibrate", "head", "owncentres", "stop")]
     data = [load(p) for p in paths]
-    K = 1 + max(k for rows, _ in data for r in rows for (_, _, k) in r[6])
+    K = 1 + max(h[2] for rows, _ in data for r in rows for h in r[6])
+    if "stop" in argv:
+        stop_read(paths, data, K, a_sw, b_sw)
+        return 0
     if "calibrate" in argv:
         # the field's own kinds' log-weights (read from her read and the question): the ruler's reproduction of the state's own reads
         for path, (rows, _) in zip(paths, data):
@@ -248,6 +252,75 @@ def main(argv):
             if i1 and "copy" in k:
                 print(f"KIND_CENTRES {path.split('/')[-1]} {k} item1_centre_share={cs[i1].mean():.3f}")
     return 0
+
+
+def stop_read(paths, data, K, a_sw, b_sw):
+    """The formal thread's G31 (December 2 09:33 UTC): each move row read as a training stream holds it (`read-kind-parts … head stop`: a
+    line end before its question and after its reference), the fovea's hypotheses three ways, the kinds at the state's own log-weights:
+    (a) as built; (b) the edges released, an act's hypotheses reading only its operand span [head end, operand end); (c) released and
+    closed, a hypothesis whose next read leaves the span (a mirror or a centre at the head's end less one, a held lag at the operand's
+    end) reading instead the place before the question, its class the line end, with its own evidence as a kind of its own at zero.
+    Read by kind: the stop place's code alone and the answer places', bits a row, and Σ 2^(−c) with the stop and without."""
+    for path, (rows, _) in zip(paths, data):
+        out = {}
+        for variant in ("built", "released", "closed", "restricted", "spent"):
+            places = []
+            spent_from = {}
+            for r in rows:
+                label, kind, off, x, cp, q, hyps, terms, qh, edges = r
+                if edges is None:
+                    raise SystemExit("a dump without its edges: read-kind-parts … head stop")
+                q0, end, tail, frm = edges
+                close_class = None
+                new = []
+                for h in hyps:
+                    c, e, k = h[0], h[1], h[2]
+                    at = h[3] if len(h) > 3 else None
+                    if variant == "built" or at is None or end <= at < tail:
+                        new.append((c, e, k))
+                    elif variant == "closed" and ((k != 0 and at == end - 1) or (k == 0 and at == tail)):
+                        new.append(("close", e, K))
+                    elif variant in ("restricted", "spent") and off >= 0 and ((k == 0 and at == tail and at - off == end) or (k != 0 and at == end - 1 and at + off == tail - 1)):
+                        # (the formal thread's G33) only the run that mapped the act's first place onto the span's opposite edge closes it: a
+                        # held lag that read the head's end there, a mirror or a centre that read the operand's last place
+                        new.append(("close", e, K))
+                # (the formal thread's G35) a source read whole is spent: from the close on, within the act, no hypothesis reads the operand
+                if variant == "spent":
+                    if any(c == "close" for c, _, _ in new):
+                        spent_from.setdefault(label, off)
+                    if label in spent_from and off >= spent_from[label]:
+                        new = [h for h in new if h[0] == "close"]
+                ell = r[7][:K] if r[7] is not None and len(r[7]) >= K else np.zeros(K)
+                places.append([label, kind, off, x, cp, q, new, ell])
+            # the line end's class: the stop place's written symbol (each row's last place)
+            last = {}
+            for p in places:
+                last[p[0]] = p[3]
+            for p in places:
+                p[6] = [(last[p[0]] if c == "close" else c, e, k) for c, e, k in p[6]]
+            K2 = K + 1
+            pl = Places([tuple(p[:7]) + (None, None) for p in places], K2)
+            ell = np.array([np.concatenate([p[7], [0.0]]) for p in places])
+            e0 = pl.q @ a_sw / 2.0**24 + b_sw / 2.0**16
+            f, _ = pl.face(ell)
+            rho = pl.run_rho(f, e0)
+            c, *_ = pl.codes(f, rho)
+            stop_off = {}
+            for p in places:
+                stop_off[p[0]] = max(stop_off.get(p[0], 0), p[2])
+            by = {}
+            for i, p in enumerate(places):
+                e = by.setdefault(p[1], {})
+                row = e.setdefault(p[0], [0.0, 0.0])
+                row[1 if p[2] == stop_off[p[0]] else 0] += c[i]
+            out[variant] = by
+        for k in sorted(out["built"]):
+            line = []
+            for v in ("built", "released", "closed", "restricted", "spent"):
+                rws = np.array(list(out[v][k].values()))
+                ans, st = rws[:, 0], rws[:, 1]
+                line.append(f"{v}: stop={st.mean():.3f} answer={ans.mean():.3f} whole_with_stop={np.exp2(-(ans + st)).sum():.2f} answers_only={np.exp2(-ans).sum():.2f}")
+            print(f"STOP_READ {path.split('/')[-1]} {k} rows={len(out['built'][k])} " + " | ".join(line))
 
 
 def report(path, read, pl, f, rho, tag):

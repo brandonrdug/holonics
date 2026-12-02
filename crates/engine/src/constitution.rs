@@ -563,9 +563,12 @@ impl Constitution {
             // [the lead, December 2] `mirror`, then `prior H` ([`crate::field::fovea::FoveaRows::prior`]), its line after the map's
             // [the lead, December 2] then `weighed` ([`crate::field::fovea::FoveaRows::weigh`]), its line after the prior's
             // [the lead, December 2] and after it `asked`, then `own` or `own-centres` ([`crate::field::fovea::FoveaRows::own`])
+            // [the lead, December 2] `edged` the weighing's last word ([`crate::field::fovea::FoveaRows::edged`])
+            let edged = words.last() == Some(&"edged");
+            let words: &[&str] = if edged { &words[..words.len() - 1] } else { &words[..] };
             let own = words.last() == Some(&"own");
             let own_centres = words.last() == Some(&"own-centres");
-            let words = if own || own_centres { &words[..words.len() - 1] } else { &words[..] };
+            let words = if own || own_centres { &words[..words.len() - 1] } else { words };
             // [the lead, December 2] `head` after `asked` and `question` ([`crate::field::fovea::FoveaRows::head`])
             let head = words.last() == Some(&"head");
             let words = if head { &words[..words.len() - 1] } else { words };
@@ -601,6 +604,13 @@ impl Constitution {
             fovea.running = running;
             fovea.question_only = question_only;
             fovea.head = head;
+            fovea.edged = edged;
+            if edged && (fovea.weigh.is_empty() || fovea.prior.is_empty() && fovea.kinds() < 3) {
+                return refuse("a fovea's `edged` with no weighing");
+            }
+            if !fovea.weigh.is_empty() && fovea.weigh.len() != fovea.kinds() * fovea.slope_width() + 2 {
+                return refuse("a fovea's weighing that is not a row a kind (the close's with `edged`) and two biases");
+            }
             if gained && gain.len() != fovea.gain_len() {
                 return refuse("a fovea's gain line that is not the upper triangle of its key's square");
             }
