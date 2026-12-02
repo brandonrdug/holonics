@@ -2013,3 +2013,55 @@ digits n16, n34, n40), stopped early on three (digits n12 after 6 items, capital
 from the card's within the first 4 to 22 characters. Two things stand: a gap between the card's and the host's faces on long acts that
 the parity state's short sections do not reach, and an early stop that the host's writer makes too, where teacher-forced the field
 writes on (G60a). The lead reads the per-site head face and span arrays on long regions first.
+
+**G60a re-scored, and G59b's term reinstated** (the lead, relayed 16:29 UTC). The read of 15:49 stood at the item after the last one
+written, where a write ends its line at the separator's place after its last item (the reference holds the space there), so clause
+one's competitor is the separator. Re-read at that separator, teacher-forced, on the four rows whose written items equal the
+reference's (the card's 32-row write on e5vs):
+
+| Row | Her face, line end over separator | Fovea's share of the separator | `ρ` | Joined line end |
+|---|---|---|---|---|
+| Capitals n12 | 7.78 bits | 0.998 | 0.5445 | 0.42 |
+| Capitals n14 | 11.25 bits | 0.999 | 0.8193 | 0.69 |
+| Digits n16 | 7.90 bits | 0.996 | 0.7004 | 0.30 |
+| Digits n26 | 2.83 bits | 0.995 | 0.5325 | 0.025 |
+
+- **G60a**: clause one holds on three of four (n26 2.83 bits), clause two on four of four, clause three on three of four (n14 0.82).
+  Capitals n18 and digits n34 wrote items that part from the reference (n18 at item 2, n34 at item 6), so the teacher-forced read is not
+  their writer's state.
+
+G59b's term stands: at the separator after the items the line's world taught her (its copies end at 2 to 7), her face prefers the line
+end by 8 to 11 bits, the fovea holds the separator, and the switch, which no news has moved while the two receivers agreed, stands near
+its prior, so `f′`'s floor `(1 − ρ)/|A|` lets her line end through (0.42, 0.69, 0.30). Its withdrawal at 15:50 stood on a read at the
+wrong place; I withdrew a term on a read whose place I did not check against the guess's own ("at the place of the early line end").
+
+The writer's bisect is closed (the lead, 16:30 UTC): the card's writes of the 32-row long panel had been set beside the host's writes of
+a nine-row table, and the writer draws each row from the key stream at its index in its table, so the two drew those rows at different
+keys. On the same nine-row table the card writes the host's nine writes character for character, and the per-place dump (head faces,
+`ρ` at each row's last place over three steps) reads the same on both. There is no gap.
+
+The lead's read on e5vw (Z5, the lined long panel, teacher-forced, the separator after each item) shows the whole of it: her face
+copies a long copy's first 5 or 6 items at 0.85 to 0.9998 an item as the fovea does (0.91 to 0.99), so the act carries almost no news and
+`ρ` stays near the key's prior; at the separator after the fifth to seventh item her face writes the line end at 0.88 to 0.9997 and the
+fovea holds the space at 0.99; one place later her face loses the items (0.005 to 0.9) and `ρ` reads 0.98 to 1.0. Capitals n18 is the
+control: her face missed its second item, `ρ` stood at 0.995 from there, and her line end at the separators reached the joined face at
+0.0002. The stops are draws from the switch's prior where the two receivers had agreed until then.
+
+No term on the join: the switched series is the average over whether the fovea applies, weighed by its posterior, and where the two
+receivers agree no evidence moves that posterior, so at their first parting the prior decides. The prior is the key's, and the key was
+fit on rows where they never part (G57b). The lever is the world: moves drawn at every length put the parting places on the line's own
+rows, where her face's length law and the switch's key both meet the news.
+
+**G62**, fixed at 16:30Z, the arm. The cross world draws each move's operand length `L` with weight `1/L` over 1 to 48 items, for the
+copies, reversals and closes on digits, capitals and brackets (lowercase held out as now), its share of move records and every other
+kind unchanged. The arm founds both keys on its own world's act rows with the head face (G57's law), the control is Zks on the present
+world's rows, both on FWRB's mean material with Z5's fovea parts, the spent source (G59a) and the close at a passage's opening (G61) where
+it is built; 1,800 sections each, keys at their own gain, read at their saved means, writes first, loudness beside.
+- **G62a**, writes: the lined long copies at least 28 of 32 whole in the arm, against at most 24 in the control; the lined lowercase
+  moves at least 59 of 64 in the arm; at the separators of G60a's four rows the joined line end under 0.05 in the arm.
+- **G62b**, the switch: the item-1 `ρ` on the copy and reversal questions at least 0.9 in the arm, and under 0.01 on the sums',
+  differences' and products' answers.
+- **G62c**, the rest: sums and differences whole within 2 rows of the control's, width-one products at least the control's, code within
+  3 rows, and the held code within 0.002 nats a place of the control's.
+- **G62d**, a premise at the arm's founding: its switch's covector over the first section under a tenth of FWKG0's in norm on each kind
+  of act.
