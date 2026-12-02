@@ -492,22 +492,59 @@ pub fn unfolded_quotient(n: u128, m: u8) -> Option<(Vec<Vec<u8>>, Vec<u8>)> {
     Some((lines, format!("{} r {}", n / u128::from(m), n % u128::from(m)).into_bytes()))
 }
 
-/// [definition; the formal thread, December 2] **What the unfolded world appends after the `= ` of a product or a quotient**: a line
-/// feed and each state line, then a line feed and the answer, or the answer alone where the chain is one step ([`unfolded_product`],
-/// [`unfolded_quotient`]); `None` where the expression is no `A * m` or `N / m` of a number and one digit as the world writes them
+/// [definition; the formal thread, December 2; the unfolding record §4.5 and §6] **A sum's or a difference's unfolding**: the state
+/// lines the unfolded world writes between the question `x + y = ` (`x - y = `, `x` the larger) and its answer, and the answer. A
+/// line is a state of two strands under one head, `X + Y + c D` (`X - Y - c D`): its expression is the answer's leading part, not
+/// yet evaluated, and `D` the digits settled, so `77 + 39 + 1 3` is 117 before 3 and every line names the sum ([`unfolded_value`]).
+/// A line follows the line above (the question, read as `x + y + 0`) by one division with remainder of three symbols that stand
+/// there, each at an edge of its number: above `X'a + Y'b + c D`, below `X' + Y' + c' eD`, with `a + b + c = 10 c' + e` (a
+/// difference: `a - b - c = e - 10 c'`, the carry the borrow). A spent strand stands as `0`; the lines number one less than the
+/// longer operand's places; the last step is the plain answer, so two operands of one place are the world's plain record.
+/// Why beside the product's: her sums of one place stand at 99 in 100 and her products of one place at about half of the held rows,
+/// so a sum's chain reads whether a carry written on the line above is taken, apart from whether the head's fact is held (the
+/// unfolding record §9.1).
+pub fn unfolded_strands(x: u128, y: u128, minus: bool) -> Option<(Vec<Vec<u8>>, Vec<u8>)> {
+    let answered = if minus { x.checked_sub(y)? } else { x.checked_add(y)? };
+    let op = if minus { '-' } else { '+' };
+    let (mut a, mut b, mut c, mut settled, mut lines) = (x, y, 0u128, Vec::<u8>::new(), Vec::new());
+    while a >= 10 || b >= 10 {
+        let (da, db) = (a % 10, b % 10);
+        let (e, carry) = if minus {
+            if da >= db + c { (da - db - c, 0) } else { (da + 10 - db - c, 1) }
+        } else {
+            ((da + db + c) % 10, (da + db + c) / 10)
+        };
+        (a, b, c) = (a / 10, b / 10, carry);
+        settled.insert(0, b"0123456789"[e as usize]);
+        let mut line = format!("{a} {op} {b} {op} {c} ").into_bytes();
+        line.extend_from_slice(&settled);
+        lines.push(line);
+    }
+    Some((lines, answered.to_string().into_bytes()))
+}
+
+/// [definition; the formal thread, December 2] **What the unfolded world appends after the `= ` of a product, a quotient, a sum or
+/// a difference**: a line feed and each state line, then a line feed and the answer, or the answer alone where the chain is one
+/// step ([`unfolded_product`], [`unfolded_quotient`], [`unfolded_strands`]); `None` where the expression is no `A * m` or `N / m` of
+/// a number and one digit, no `X + Y` of two numbers and no `X - Y` of two numbers with the larger first, as the world writes them
 /// (decimal, no leading zero but zero itself), or a quotient by zero.
 pub fn unfolded(expression: &[u8]) -> Option<Vec<u8>> {
     let text = std::str::from_utf8(expression).ok()?.trim_matches(' ');
     let words: Vec<&str> = text.split(' ').filter(|w| !w.is_empty()).collect();
-    let [a, op @ ("*" | "/"), m] = words.as_slice() else {
+    let [a, op @ ("*" | "/" | "+" | "-"), m] = words.as_slice() else {
         return None;
     };
     let plain = |w: &str| !w.is_empty() && w.bytes().all(|b| b.is_ascii_digit()) && (w.len() == 1 || !w.starts_with('0'));
-    if !plain(a) || !plain(m) || m.len() != 1 {
+    if !plain(a) || !plain(m) {
         return None;
     }
-    let (a, m) = (a.parse().ok()?, m.parse().ok()?);
-    let (lines, answered) = if *op == "*" { unfolded_product(a, m)? } else { unfolded_quotient(a, m)? };
+    let (lines, answered) = match *op {
+        "+" => unfolded_strands(a.parse().ok()?, m.parse().ok()?, false)?,
+        "-" => unfolded_strands(a.parse().ok()?, m.parse().ok()?, true)?,
+        _ if m.len() != 1 => return None,
+        "*" => unfolded_product(a.parse().ok()?, m.parse().ok()?)?,
+        _ => unfolded_quotient(a.parse().ok()?, m.parse().ok()?)?,
+    };
     let mut out = Vec::new();
     for line in &lines {
         out.push(b'\n');
@@ -537,6 +574,132 @@ pub fn unfolded_class(line: &[u8]) -> Option<(u8, u128)> {
     let place = 10u128.checked_pow(u32::try_from(rest.len()).ok()?)?;
     let class = x.checked_mul(u128::from(m))?.checked_add(c)?.checked_mul(place)?.checked_add(rest.parse().ok()?)?;
     Some((m, class))
+}
+
+/// [definition; the formal thread, December 2] **The value any written state line names**, or `None` where it is none: an
+/// expression, a space and the settled digits name `value(expression) 10^|D| + D`, with the expression `X * m + c`
+/// ([`unfolded_class`]), `X + Y + c` or `X - Y - c`. One reading for every kind the unfolded world writes: a line is kept where it
+/// names the question's value.
+pub fn unfolded_value(line: &[u8]) -> Option<u128> {
+    if let Some((_, class)) = unfolded_class(line) {
+        return Some(class);
+    }
+    let text = std::str::from_utf8(line).ok()?;
+    let words: Vec<&str> = text.split(' ').collect();
+    let [x, op @ ("+" | "-"), y, again, c, rest] = words.as_slice() else {
+        return None;
+    };
+    let digits = |w: &str| !w.is_empty() && w.bytes().all(|b| b.is_ascii_digit());
+    if op != again || !(digits(x) && digits(y) && digits(c) && digits(rest)) {
+        return None;
+    }
+    let (x, y, c): (u128, u128, u128) = (x.parse().ok()?, y.parse().ok()?, c.parse().ok()?);
+    let lead = if *op == "+" { x.checked_add(y)?.checked_add(c)? } else { x.checked_sub(y)?.checked_sub(c)? };
+    let place = 10u128.checked_pow(u32::try_from(rest.len()).ok()?)?;
+    lead.checked_mul(place)?.checked_add(rest.parse().ok()?)
+}
+
+/// [definition; the formal thread, December 2, after the first unfolded arm's read; the unfolding record §11] **A product's worked
+/// chain**: the lines the worked world writes between the question `a * m = ` and its answer, `m` one digit, and the answer. For
+/// each place of the operand, three lines. A state, `D X * m + c`: the digits settled, a space, and the answer's leading part still
+/// an expression, so `15 75 * 5 + 4` is 379 before 15 and every state names the product ([`worked_class`]); the first state has no
+/// digit settled and is the question's expression with ` + 0`. The head's product as the world's plain record, `x * m = p`, `x` the
+/// operand's last digit. The head's sum as the world's plain record, `p + c = t`. The next state is `eD X' * m + c'` with
+/// `t = 10 c' + e`; the last sum is followed by the answer. An operand of one place has no line, and its record is the plain record.
+/// Why: a step is a move and a meeting. The first arm's state lines ([`unfolded_product`]) asked the head's two results at the
+/// head's place on a long line, and her one-place table, which stands at a plain record's place (the line's start, the operands
+/// beside one another, `= ` before the answer), did not answer there: both results agreed in 5 of 108 teacher-forced lines whose
+/// multiplier was 2 or more, where her own plain one-place products agreed in 1,101 of 1,121 (the record §11.1). Here the head's
+/// operands are moved to the place where her table stands: the state's `x * m` is ten places before the product record's at every
+/// width and every step, the state's ` + c` 16 or 18 places before the sum record's, and the sum's last digit two places before the
+/// next state's first. What stays as far as a state is long is the state's own run `D X'` and the sum's tens (the carry), which the
+/// reader's arm takes up. Terrain at the exterior, as [`answer`] is; `tools/unfold_world.py` (`worked_chain`, `worked_sources`) is
+/// its reference, and the terrain's word that draws it is the lead's build.
+pub fn worked_product(a: u128, m: u8) -> Option<(Vec<Vec<u8>>, Vec<u8>)> {
+    if m >= 10 {
+        return None;
+    }
+    let product = a.checked_mul(u128::from(m))?.to_string().into_bytes();
+    let (mut x, mut c, mut settled, mut lines) = (a, 0u128, Vec::<u8>::new(), Vec::new());
+    if a < 10 {
+        return Some((lines, product));
+    }
+    loop {
+        let mut state = settled.clone();
+        if !state.is_empty() {
+            state.push(b' ');
+        }
+        state.extend_from_slice(format!("{x} * {m} + {c}").as_bytes());
+        let p = (x % 10) * u128::from(m);
+        let t = p + c;
+        lines.extend([state, format!("{} * {m} = {p}", x % 10).into_bytes(), format!("{p} + {c} = {t}").into_bytes()]);
+        if x < 10 {
+            break;
+        }
+        settled.insert(0, b"0123456789"[(t % 10) as usize]);
+        (x, c) = (x / 10, t / 10);
+    }
+    Some((lines, product))
+}
+
+/// [definition; the formal thread, December 2] **What the worked world appends after the `= ` of a product**: a line feed and each
+/// line of [`worked_product`], then a line feed and the answer, or the answer alone where the operand has one place; `None` where
+/// the expression is no `A * m` of a number and one digit as the world writes them. One kind is worked: a sum's and a difference's
+/// state lines shorten a place a line while both strands last, and a quotient's step has no plain record in the world yet.
+pub fn worked(expression: &[u8]) -> Option<Vec<u8>> {
+    let text = std::str::from_utf8(expression).ok()?.trim_matches(' ');
+    let words: Vec<&str> = text.split(' ').filter(|w| !w.is_empty()).collect();
+    let [a, "*", m] = words.as_slice() else {
+        return None;
+    };
+    let plain = |w: &str| !w.is_empty() && w.bytes().all(|b| b.is_ascii_digit()) && (w.len() == 1 || !w.starts_with('0'));
+    if !plain(a) || !plain(m) || m.len() != 1 {
+        return None;
+    }
+    let (lines, answered) = worked_product(a.parse().ok()?, m.parse().ok()?)?;
+    let mut out = Vec::new();
+    for line in &lines {
+        out.push(b'\n');
+        out.extend_from_slice(line);
+    }
+    if !lines.is_empty() {
+        out.push(b'\n');
+    }
+    out.extend_from_slice(&answered);
+    Some(out)
+}
+
+/// [definition; the formal thread, December 2] **The class a worked chain's state line names**, with its multiplier, or `None`
+/// where it is no state line: for `D X * m + c`, `(X m + c) 10^|D| + D`, and for `X * m + c`, `X m + c`.
+pub fn worked_class(line: &[u8]) -> Option<(u8, u128)> {
+    let text = std::str::from_utf8(line).ok()?;
+    let (left, c) = text.split_once(" + ")?;
+    let (head, m) = left.split_once(" * ")?;
+    let (settled, x) = head.split_once(' ').unwrap_or(("", head));
+    let digits = |w: &str| !w.is_empty() && w.bytes().all(|b| b.is_ascii_digit());
+    if !(digits(x) && digits(m) && digits(c) && (settled.is_empty() || digits(settled))) {
+        return None;
+    }
+    let (x, m, c): (u128, u8, u128) = (x.parse().ok()?, m.parse().ok()?, c.parse().ok()?);
+    let place = 10u128.checked_pow(u32::try_from(settled.len()).ok()?)?;
+    let low = if settled.is_empty() { 0 } else { settled.parse().ok()? };
+    let class = x.checked_mul(u128::from(m))?.checked_add(c)?.checked_mul(place)?.checked_add(low)?;
+    Some((m, class))
+}
+
+/// [definition; the formal thread, December 2] **The places where a worked chain asks a plain record's answer**: for each line of
+/// `text` that holds ` = ` with something after it, the range of what follows (a question whose chain runs below it ends at its
+/// `= ` and asks nothing on its own line). A reading that gives her the chain and takes only these places reads her tables apart
+/// from every move (the assisted read of the record §11.4).
+pub fn worked_asks(text: &[u8]) -> Vec<std::ops::Range<usize>> {
+    let (mut out, mut at) = (Vec::new(), 0usize);
+    for line in text.split(|&b| b == b'\n') {
+        if let Some(k) = line.windows(3).position(|w| w == b" = ").filter(|k| k + 3 < line.len()) {
+            out.push(at + k + 3..at + line.len());
+        }
+        at += line.len() + 1;
+    }
+    out
 }
 
 /// The value of an expression as the world writes it, or `None` where the world does not read it.
@@ -651,7 +814,7 @@ mod tests {
         assert_eq!(unfolded(b"7 * 3").unwrap(), b"21".to_vec());
         assert_eq!(unfolded(b"7 / 3").unwrap(), b"2 r 1".to_vec());
         assert_eq!(unfolded(b"0 * 0").unwrap(), b"0".to_vec());
-        for other in [&b"12 * 34"[..], b"12 + 3", b"copy 1 2", b"007 * 3", b"7 * 03", b"", b"7 *", b"7 / 0", b"12 / 34"] {
+        for other in [&b"12 * 34"[..], b"3 - 12", b"copy 1 2", b"007 * 3", b"7 * 03", b"", b"7 *", b"7 / 0", b"12 / 34", b"012 + 3", b"1 + 2 + 3"] {
             assert_eq!(unfolded(other), None, "{}", String::from_utf8_lossy(other));
         }
         assert_eq!(unfolded_class(b"83 * 3 + 2 79"), Some((3, 25_179)));
@@ -714,6 +877,133 @@ mod tests {
             if dividend % u128::from(m) == 0 {
                 assert_eq!(stripped[..down.len()], down[..], "past its zeros a quotient's lines are its product's, upward");
             }
+        }
+    }
+
+    /// [definition; the formal thread, December 2; the unfolding record §6] A sum and a difference unfold as two strands under one
+    /// head: every line names the value, each line's two computed symbols are one division with remainder of the three edge symbols
+    /// of the line above, a spent strand stands as zero, two operands of one place write the plain record, and the last line is the
+    /// world's own answer, at the widths the world draws and four it never does.
+    #[test]
+    fn the_unfolded_world_writes_a_sum_and_a_difference_as_two_strands_under_one_head() {
+        assert_eq!(unfolded(b"774 + 399").unwrap(), b"\n77 + 39 + 1 3\n7 + 3 + 1 73\n1173".to_vec());
+        assert_eq!(unfolded(b"774 - 399").unwrap(), b"\n77 - 39 - 1 5\n7 - 3 - 1 75\n375".to_vec());
+        assert_eq!(unfolded(b"1234 + 56").unwrap(), b"\n123 + 5 + 1 0\n12 + 0 + 0 90\n1 + 0 + 0 290\n1290".to_vec());
+        assert_eq!(unfolded(b"100 - 99").unwrap(), b"\n10 - 9 - 1 1\n1 - 0 - 1 01\n1".to_vec());
+        assert_eq!(unfolded(b"7 + 8").unwrap(), b"15".to_vec());
+        assert_eq!(unfolded(b"8 - 8").unwrap(), b"0".to_vec());
+        assert_eq!(unfolded_value(b"77 + 39 + 1 3"), Some(1_173));
+        assert_eq!(unfolded_value(b"77 + 39 + 0 3"), Some(1_163), "a carry dropped names another value");
+        assert_eq!(unfolded_value(b"7 - 3 - 1 75"), Some(375));
+        assert_eq!(unfolded_value(b"83 * 3 + 2 79"), Some(25_179));
+        assert_eq!(unfolded_value(b"7 + 3 - 1 75"), None, "one operator a line");
+        assert_eq!(unfolded_value(b"7 - 9 - 1 75"), None, "a difference's leading part never falls under zero");
+        assert_eq!(unfolded_value(b"1173"), None);
+        let mut z = 0x7374_7261_6e64_73u64;
+        for n in 0..4_000u32 {
+            let mut draw = |of: u64| {
+                z = mix(z);
+                z % of
+            };
+            let mut number = |width: u32| {
+                let low = if width == 1 { 0 } else { 10u64.pow(width - 1) };
+                u128::from(low + draw(10u64.pow(width) - low))
+            };
+            let (p, q) = (number(1 + n % 7), number(1 + (n / 7) % 7));
+            for minus in [false, true] {
+                let (x, y) = if minus { (p.max(q), p.min(q)) } else { (p, q) };
+                let op = if minus { '-' } else { '+' };
+                let value = if minus { x - y } else { x + y };
+                let expression = format!("{x} {op} {y}").into_bytes();
+                let (lines, answered) = unfolded_strands(x, y, minus).unwrap();
+                assert_eq!(Some(answered.clone()), answer(&expression), "{x} {op} {y}");
+                assert_eq!(lines.len(), x.to_string().len().max(y.to_string().len()) - 1, "one state a place of the longer operand after the first");
+                assert!(lines.iter().all(|l| unfolded_value(l) == Some(value)), "{x} {op} {y}");
+                let question = format!("{x} {op} {y} {op} 0 ").into_bytes();
+                for (above, line) in std::iter::once(&question).chain(&lines).zip(&lines) {
+                    let words = |l: &[u8]| String::from_utf8_lossy(l).split(' ').map(str::to_owned).collect::<Vec<_>>();
+                    let (wa, w) = (words(above), words(line));
+                    let edge = |word: &str| u128::from(word.as_bytes()[word.len() - 1] - b'0');
+                    let (a, b, c): (u128, u128, u128) = (edge(&wa[0]), edge(&wa[2]), wa[4].parse().unwrap());
+                    let (carry, e): (u128, u128) = (w[4].parse().unwrap(), u128::from(w[5].as_bytes()[0] - b'0'));
+                    if minus {
+                        assert_eq!(a + 10 * carry, b + c + e, "the head's step at {x} - {y}");
+                    } else {
+                        assert_eq!(a + b + c, 10 * carry + e, "the head's step at {x} + {y}");
+                    }
+                    assert!(carry <= 1 && w[5][1..] == wa[5], "the settled digits stand behind the new one");
+                    let rest = |word: &str| if word.len() == 1 { "0".to_owned() } else { word[..word.len() - 1].to_owned() };
+                    assert_eq!((w[0].clone(), w[2].clone()), (rest(&wa[0]), rest(&wa[2])), "each strand loses its edge, and a spent strand stands as zero");
+                }
+                let mut whole = Vec::new();
+                for line in lines.iter().chain(std::iter::once(&answered)) {
+                    whole.extend_from_slice(if lines.is_empty() { b"" } else { b"\n" });
+                    whole.extend_from_slice(line);
+                }
+                assert_eq!(unfolded(&expression).unwrap(), whole);
+            }
+        }
+    }
+
+    /// [definition; the formal thread, December 2] The worked world writes a product's every step as a state and two plain records
+    /// that the world itself answers: every state names the product, each record is the world's own answer to its own question,
+    /// the head's operands stand ten places before the product record's at every width and every step, the carry 16 or 18 places
+    /// before the sum record's, and the sum's last digit two places before the next state's first.
+    #[test]
+    fn the_worked_world_writes_each_step_as_two_plain_records() {
+        assert_eq!(
+            worked(b"7583 * 5").unwrap(),
+            b"\n7583 * 5 + 0\n3 * 5 = 15\n15 + 0 = 15\n5 758 * 5 + 1\n8 * 5 = 40\n40 + 1 = 41\n15 75 * 5 + 4\n5 * 5 = 25\n25 + 4 = 29\n915 7 * 5 + 2\n7 * 5 = 35\n35 + 2 = 37\n37915"
+                .to_vec()
+        );
+        assert_eq!(worked(b"7 * 5").unwrap(), b"35".to_vec());
+        assert_eq!(worked(b"10 * 0").unwrap(), b"\n10 * 0 + 0\n0 * 0 = 0\n0 + 0 = 0\n0 1 * 0 + 0\n1 * 0 = 0\n0 + 0 = 0\n0".to_vec());
+        for other in [&b"7583 + 5"[..], b"7583 * 12", b"07 * 5", b"7583 / 5", b"x * 5"] {
+            assert_eq!(worked(other), None, "{}", String::from_utf8_lossy(other));
+        }
+        assert_eq!(worked_class(b"15 75 * 5 + 4"), Some((5, 37_915)));
+        assert_eq!(worked_class(b"7583 * 5 + 0"), Some((5, 37_915)));
+        assert_eq!(worked_class(b"15 75 * 5 + 3"), Some((5, 37_815)), "a carry one low names another class");
+        assert_eq!(worked_class(b"5 * 5 = 25"), None);
+        assert_eq!(worked_class(b"1 5 75 * 5 + 4"), None);
+        for n in 0..600u64 {
+            let draw = mix(n ^ 0x0077_6F72_6B65_6421);
+            let width = 1 + (n % 8) as u32;
+            let low = if width == 1 { 0 } else { 10u128.pow(width - 1) };
+            let a = low + u128::from(draw) % (10u128.pow(width) - low);
+            let m = (mix(draw) % 10) as u8;
+            let expression = format!("{a} * {m}").into_bytes();
+            let (lines, answered) = worked_product(a, m).unwrap();
+            assert_eq!(Some(answered.clone()), answer(&expression), "{a} * {m}");
+            assert_eq!(lines.len(), if width == 1 { 0 } else { 3 * width as usize }, "three lines a place of the operand");
+            let mut text = format!("{a} * {m} = ").into_bytes();
+            let mut at = text.len() + 1;
+            text.extend_from_slice(&worked(&expression).unwrap());
+            let mut asked = Vec::new();
+            for (k, line) in lines.iter().enumerate() {
+                assert_eq!(&text[at..at + line.len()], &line[..]);
+                if k % 3 == 0 {
+                    assert_eq!(worked_class(line), Some((m, a * u128::from(m))), "{a} * {m}: every state names the product");
+                    assert!(k == 0 || line[0] == text[at - 2], "{a} * {m}: the new settled digit is the sum's last, two places back");
+                } else {
+                    let cut = line.windows(3).position(|w| w == b" = ").unwrap();
+                    assert_eq!(answer(&line[..cut]), Some(line[cut + 3..].to_vec()), "{a} * {m}: a record is the world's own");
+                    asked.push(at + cut + 3..at + line.len());
+                    if k % 3 == 1 {
+                        assert_eq!(&line[..5], &text[at - 10..at - 5], "{a} * {m}: the head's operands stand ten places back");
+                    } else {
+                        let p = line.iter().position(|&b| b == b' ').unwrap();
+                        assert_eq!(&line[..p], &text[at - 1 - p..at - 1], "{a} * {m}: the product stands on the line above");
+                        let back = at + p - (14 + 2 * p);
+                        assert_eq!(&line[p..p + 4], &text[back..back + 4], "{a} * {m}: the carry stands 16 or 18 places back");
+                    }
+                }
+                at += line.len() + 1;
+            }
+            if lines.is_empty() {
+                asked.push(at - 1..text.len());
+            }
+            assert_eq!(worked_asks(&text), asked, "{a} * {m}: the records' answers, and a one-place operand's plain answer");
         }
     }
 

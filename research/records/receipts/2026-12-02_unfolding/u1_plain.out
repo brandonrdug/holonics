@@ -1,0 +1,13 @@
+control, plain product, width 1 {'rows': 32, 'whole': 17, 'same length': 32, 'places': 64, 'places agree': 49, 'last place agrees': 31, 'first place agrees': 18, 'm>=2 rows': 32, 'm>=2 whole': 17, 'm>=2 units digit agrees': 31}
+control, plain product, width 2 {'rows': 32, 'whole': 27, 'same length': 32, 'places': 85, 'places agree': 77, 'last place agrees': 32, 'first place agrees': 28, 'm>=2 rows': 26, 'm>=2 whole': 21, 'm>=2 units digit agrees': 26}
+control, plain product, width 3 {'rows': 32, 'whole': 21, 'same length': 32, 'places': 111, 'places agree': 96, 'last place agrees': 32, 'first place agrees': 30, 'm>=2 rows': 27, 'm>=2 whole': 16, 'm>=2 units digit agrees': 27}
+control, plain product, width 4 {'rows': 32, 'whole': 6, 'm>=2 rows': 24, 'm>=2 whole': 1, 'm>=2 units digit agrees': 14, 'same length': 9, 'places': 25, 'places agree': 18, 'last place agrees': 7, 'first place agrees': 8}
+control, plain product, width 5 {'rows': 32, 'whole': 8, 'same length': 32, 'places': 177, 'places agree': 116, 'last place agrees': 32, 'first place agrees': 32, 'm>=2 rows': 27, 'm>=2 whole': 3, 'm>=2 units digit agrees': 27}
+control, plain product, width 6 {'rows': 32, 'whole': 4, 'm>=2 rows': 27, 'm>=2 whole': 0, 'm>=2 units digit agrees': 26, 'same length': 4, 'places': 4, 'places agree': 4, 'last place agrees': 4, 'first place agrees': 4}
+control, plain product, width 7 {'rows': 32, 'whole': 2, 'm>=2 rows': 26, 'm>=2 whole': 0, 'm>=2 units digit agrees': 21, 'same length': 3, 'places': 9, 'places agree': 5, 'last place agrees': 3, 'first place agrees': 3}
+arm, first chain line from the bare question, width 2 {'rows m>=2': 26, 'state lines': 26, 'carry agrees': 7, 'settled digit agrees': 7, 'both': 3}
+arm, first chain line from the bare question, width 3 {'rows m>=2': 27, 'state lines': 27, 'carry agrees': 10, 'settled digit agrees': 3, 'both': 3}
+arm, first chain line from the bare question, width 4 {'rows m>=2': 24, 'state lines': 24, 'carry agrees': 7, 'settled digit agrees': 7, 'both': 3}
+arm, first chain line from the bare question, width 5 {'rows m>=2': 27, 'state lines': 27, 'carry agrees': 8, 'settled digit agrees': 4, 'both': 2}
+arm, first chain line from the bare question, width 6 {'rows m>=2': 27, 'state lines': 27, 'carry agrees': 6, 'settled digit agrees': 3, 'both': 1}
+arm, first chain line from the bare question, width 7 {'rows m>=2': 26, 'state lines': 24, 'carry agrees': 6, 'settled digit agrees': 3, 'both': 1}

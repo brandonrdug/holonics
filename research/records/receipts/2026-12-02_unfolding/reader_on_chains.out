@@ -1,0 +1,48 @@
+product cheap=0.25
+  strand  places   7640  top lag reads the reference 0.727  another symbol 0.174 (mean evidence   3.9 bits)  no lag 0.099
+  head    places  10885  top lag reads the reference 0.577  another symbol 0.333 (mean evidence   6.0 bits)  no lag 0.090
+  result  places   3110  top lag reads the reference 0.109  another symbol 0.891 (mean evidence   3.5 bits)  no lag 0.000
+  feed    places   1955  top lag reads the reference 0.471  another symbol 0.442 (mean evidence   2.1 bits)  no lag 0.087
+  answer  places   2294  top lag reads the reference 0.454  another symbol 0.482 (mean evidence   6.0 bits)  no lag 0.064
+product cheap=3.32
+  strand  places   7640  top lag reads the reference 0.727  another symbol 0.174 (mean evidence   5.8 bits)  no lag 0.099
+  head    places  10885  top lag reads the reference 0.577  another symbol 0.333 (mean evidence   9.9 bits)  no lag 0.090
+  result  places   3110  top lag reads the reference 0.109  another symbol 0.891 (mean evidence  14.2 bits)  no lag 0.000
+  feed    places   1955  top lag reads the reference 0.471  another symbol 0.442 (mean evidence   3.9 bits)  no lag 0.087
+  answer  places   2294  top lag reads the reference 0.454  another symbol 0.482 (mean evidence   7.1 bits)  no lag 0.064
+quotient cheap=0.25
+  strand  places   7640  top lag reads the reference 0.662  another symbol 0.286 (mean evidence   7.6 bits)  no lag 0.052
+  head    places  10885  top lag reads the reference 0.547  another symbol 0.282 (mean evidence   2.6 bits)  no lag 0.171
+  result  places   3110  top lag reads the reference 0.128  another symbol 0.872 (mean evidence   3.6 bits)  no lag 0.000
+  feed    places   1955  top lag reads the reference 0.451  another symbol 0.549 (mean evidence   6.0 bits)  no lag 0.000
+  answer  places   3347  top lag reads the reference 0.344  another symbol 0.511 (mean evidence   4.8 bits)  no lag 0.144
+quotient cheap=3.32
+  strand  places   7640  top lag reads the reference 0.662  another symbol 0.286 (mean evidence  10.5 bits)  no lag 0.052
+  head    places  10885  top lag reads the reference 0.547  another symbol 0.282 (mean evidence   5.0 bits)  no lag 0.171
+  result  places   3110  top lag reads the reference 0.128  another symbol 0.872 (mean evidence  14.1 bits)  no lag 0.000
+  feed    places   1955  top lag reads the reference 0.451  another symbol 0.549 (mean evidence   8.2 bits)  no lag 0.000
+  answer  places   3347  top lag reads the reference 0.344  another symbol 0.511 (mean evidence   7.0 bits)  no lag 0.144
+sum cheap=0.25
+  strand  places  10109  top lag reads the reference 0.686  another symbol 0.244 (mean evidence   3.3 bits)  no lag 0.070
+  head    places  11172  top lag reads the reference 0.479  another symbol 0.500 (mean evidence   6.3 bits)  no lag 0.022
+  result  places   3192  top lag reads the reference 0.103  another symbol 0.897 (mean evidence   2.7 bits)  no lag 0.000
+  feed    places   1996  top lag reads the reference 0.475  another symbol 0.463 (mean evidence   2.2 bits)  no lag 0.062
+  answer  places   2188  top lag reads the reference 0.490  another symbol 0.472 (mean evidence   6.4 bits)  no lag 0.038
+sum cheap=3.32
+  strand  places  10109  top lag reads the reference 0.686  another symbol 0.244 (mean evidence   7.9 bits)  no lag 0.070
+  head    places  11172  top lag reads the reference 0.479  another symbol 0.500 (mean evidence  11.0 bits)  no lag 0.022
+  result  places   3192  top lag reads the reference 0.103  another symbol 0.897 (mean evidence  11.3 bits)  no lag 0.000
+  feed    places   1996  top lag reads the reference 0.475  another symbol 0.463 (mean evidence   3.7 bits)  no lag 0.062
+  answer  places   2188  top lag reads the reference 0.490  another symbol 0.472 (mean evidence   7.6 bits)  no lag 0.038
+difference cheap=0.25
+  strand  places  10109  top lag reads the reference 0.688  another symbol 0.243 (mean evidence   3.3 bits)  no lag 0.069
+  head    places  11172  top lag reads the reference 0.477  another symbol 0.501 (mean evidence   6.4 bits)  no lag 0.023
+  result  places   3192  top lag reads the reference 0.137  another symbol 0.863 (mean evidence   2.7 bits)  no lag 0.000
+  feed    places   1996  top lag reads the reference 0.475  another symbol 0.466 (mean evidence   2.2 bits)  no lag 0.058
+  answer  places   1925  top lag reads the reference 0.551  another symbol 0.415 (mean evidence   7.2 bits)  no lag 0.034
+difference cheap=3.32
+  strand  places  10109  top lag reads the reference 0.688  another symbol 0.243 (mean evidence   7.9 bits)  no lag 0.069
+  head    places  11172  top lag reads the reference 0.477  another symbol 0.501 (mean evidence  11.1 bits)  no lag 0.023
+  result  places   3192  top lag reads the reference 0.137  another symbol 0.863 (mean evidence  11.4 bits)  no lag 0.000
+  feed    places   1996  top lag reads the reference 0.475  another symbol 0.466 (mean evidence   3.8 bits)  no lag 0.058
+  answer  places   1925  top lag reads the reference 0.551  another symbol 0.415 (mean evidence   8.8 bits)  no lag 0.034
