@@ -3299,8 +3299,11 @@ pub fn draw_terrain_rows(args: &[String]) -> Result<()> {
 /// code's grain); OUT holds a line a row (its label, its code, its places). Two states are compared row by row on the same answers: the
 /// scatter is the rows', where a panel of writes adds each draw's. A reading: nothing is trained.
 pub fn read_panel_code(args: &[String]) -> Result<()> {
-    if args.len() != 10 {
-        return Err("read-panel-code UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT".into());
+    // [the lead, December 2, the formal thread's G46] with `edges`, each row's act takes its operand at the offsets its own text gives (the
+    // question's word and its space before it, ` = ` after it), where no earlier act maps it: a ruler standing in for a held offset
+    // ([`holonics_engine::field::Constitution::ruler_edges`])
+    if args.len() != 10 && !(args.len() == 11 && args[10] == "edges") {
+        return Err("read-panel-code UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT [edges]".into());
     }
     let started = std::time::Instant::now();
     let units = units_of(&args[1], &args[2])?;
@@ -3320,6 +3323,7 @@ pub fn read_panel_code(args: &[String]) -> Result<()> {
     };
     let mut labels = Vec::new();
     let mut rows: Vec<(Vec<usize>, usize, Vec<(usize, usize, usize)>)> = Vec::new();
+    let mut offsets: Vec<(usize, usize)> = Vec::new();
     for line in table.lines() {
         let w: Vec<&str> = line.split('\t').collect();
         let (label, prompt, reference, lined) = match w[..] {
@@ -3332,17 +3336,50 @@ pub fn read_panel_code(args: &[String]) -> Result<()> {
         let from = classes.len();
         classes.extend(codec.encode(&unescape(reference)?)?);
         let acts = lined_acts(&codec, &bytes, lined, from, classes.len())?;
+        // the question's own offsets: its first word and the space after it where the word is letters, and ` = ` where it ends so
+        let question = bytes.rsplit(|&b| b == b'\n').next().unwrap_or(&bytes);
+        let word = question.iter().position(|&b| b == b' ').filter(|&k| k > 0 && question[..k].iter().all(u8::is_ascii_alphabetic));
+        let h = match word {
+            Some(k) => codec.encode(&question[..=k])?.len(),
+            None => 0,
+        };
+        let l = if question.ends_with(b" = ") { codec.encode(b" = ")?.len() } else { 0 };
+        offsets.push((h, l));
         labels.push(label.to_string());
         rows.push((classes, from, acts));
     }
     let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
-    let codes = learner.field.strand_codes_acted(&rows, past, second).map_err(|e| e.to_string())?;
+    // [the lead, December 2, the formal thread's G40] with the switch's mean ρ over the row's answer places (on 2^-16) where it stands
+    let codes = if args.len() == 11 {
+        // each set of rows of one pair of offsets read by a field holding them
+        let mut out: Vec<(i64, usize, i64)> = vec![(0, 0, 0); rows.len()];
+        let mut kinds: Vec<(usize, usize)> = offsets.clone();
+        kinds.sort_unstable();
+        kinds.dedup();
+        for hl in kinds {
+            let at: Vec<usize> = (0..rows.len()).filter(|&i| offsets[i] == hl).collect();
+            let mut field = learner.field.clone();
+            field.ruler_edges = Some(hl);
+            let these: Vec<(Vec<usize>, usize, Vec<(usize, usize, usize)>)> = at.iter().map(|&i| rows[i].clone()).collect();
+            for (&i, c) in at.iter().zip(field.strand_codes_switched(&these, past, second).map_err(|e| e.to_string())?) {
+                out[i] = c;
+            }
+            println!("PANEL_EDGES head={} tail={} rows={}", hl.0, hl.1, at.len());
+        }
+        out
+    } else {
+        learner.field.strand_codes_switched(&rows, past, second).map_err(|e| e.to_string())?
+    };
+    let switched = learner.field.fovea.as_ref().is_some_and(|f| !f.switch.is_empty());
     let mut text = String::new();
-    for (label, (code, n)) in labels.iter().zip(&codes) {
-        text.push_str(&format!("{label}\t{code}\t{n}\n"));
+    for (label, (code, n, rho)) in labels.iter().zip(&codes) {
+        match switched {
+            true => text.push_str(&format!("{label}\t{code}\t{n}\t{}\n", rho / (*n).max(1) as i64)),
+            false => text.push_str(&format!("{label}\t{code}\t{n}\n")),
+        }
     }
     write_new(out, text.as_bytes())?;
-    let (total, places): (i64, usize) = codes.iter().fold((0, 0), |(a, b), (c, n)| (a + c, b + n));
+    let (total, places): (i64, usize) = codes.iter().fold((0, 0), |(a, b), (c, n, _)| (a + c, b + n));
     println!("PANEL_CODE rows={} places={places} code={total} ms={}", rows.len(), started.elapsed().as_millis());
     Ok(())
 }

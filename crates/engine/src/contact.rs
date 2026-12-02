@@ -2417,7 +2417,11 @@ impl Constitution {
                 // points
                 let k = acts.iter().position(|&(_, a, b)| a <= t && t < b)?;
                 let (q, a, _) = acts[k];
-                let (end, tail) = crate::field::fovea::FoveaRows::span_by_earlier_act(classes, acts, k).unwrap_or_else(|| (crate::field::fovea::FoveaRows::head_end(&codes, q, a), crate::field::fovea::FoveaRows::tail_start(&codes, q, a)));
+                let (end, tail) = crate::field::fovea::FoveaRows::span_by_earlier_act(classes, acts, k).unwrap_or_else(|| match self.ruler_edges {
+                    // [the formal thread's G46] a ruler's held offsets
+                    Some((h, l)) => ((q + h).min(a), a.saturating_sub(l).max(q + h).min(a)),
+                    None => (crate::field::fovea::FoveaRows::head_end(&codes, q, a), crate::field::fovea::FoveaRows::tail_start(&codes, q, a)),
+                });
                 Some((q, a, end, tail))
             };
             let reads: Vec<crate::field::fovea::FoveaRead> = (0..n).map(|t| crate::field::fovea::FoveaRows::hypotheses_spanned(&self.exponential, classes, &codes, t, preview, mirror, crate::field::act_at(acts, t), prior, &terms[t], own, span(t))).collect();

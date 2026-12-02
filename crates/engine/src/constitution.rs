@@ -150,6 +150,11 @@ pub struct Constitution {
     /// through its epoch) and which bounds what a one-sided level can hand the frontier on the state read. Forwards only: no reverse
     /// reads it, and it is not part of the state.
     pub ruler_level: u8,
+    /// [measurement; the lead, December 2, the formal thread's G46] Where set, **an act's edges held at offsets** `(H, L)`: under the acts'
+    /// edges ([`crate::field::fovea::FoveaRows::edged`]) an act with no earlier act to map it takes its operand as `[q + H, a − L)` in
+    /// place of the news change points, `q` its question's first place and `a` its own. A ruler standing in for a held offset; never read
+    /// from or written to a state.
+    pub ruler_edges: Option<(usize, usize)>,
     /// [measurement; agent-inferred, November 13, G176; the ring record's §4] Where set, **the release marked in the opening at strength**
     /// `α` on `2^(−16)`: an open, silent site `s` with `marks[s]` (the face a read before gave it, its shares) opens on `E(∗) +
     /// release(α (release(Σ_c w_c E(c), 16) − E(∗)), 16)` in each encoding its row enters ([`Constitution::opening_term`]), and stays silent

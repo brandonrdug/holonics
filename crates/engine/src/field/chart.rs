@@ -622,18 +622,27 @@ impl crate::field::Constitution {
     /// row lays its known record and its own as acts, the last one's answer from `from`).
     #[allow(clippy::type_complexity)]
     pub fn strand_codes_acted(&self, rows: &[(Vec<usize>, usize, Vec<(usize, usize, usize)>)], past: bool, second: bool) -> Result<Vec<(i64, usize)>> {
+        Ok(self.strand_codes_switched(rows, past, second)?.into_iter().map(|(c, n, _)| (c, n)).collect())
+    }
+
+    /// [measurement; the lead, December 2, the formal thread's G40] [`Constitution::strand_codes_acted`] with the switch's `ρ` summed over
+    /// each row's answer places (on `2^(−16)`, zero where the fovea holds no switch).
+    #[allow(clippy::type_complexity)]
+    pub fn strand_codes_switched(&self, rows: &[(Vec<usize>, usize, Vec<(usize, usize, usize)>)], past: bool, second: bool) -> Result<Vec<(i64, usize, i64)>> {
         use rayon::prelude::*;
         rows.par_iter()
-            .map(|(classes, from, acts)| -> Result<(i64, usize)> {
+            .map(|(classes, from, acts)| -> Result<(i64, usize, i64)> {
                 // [the lead, December 2] the reference is her act: the fovea's prior reads from its first place
                 let pass = self.strand_pass_acted(classes, false, past, second, &[], acts)?;
                 let mut code = 0i64;
                 let mut n = 0usize;
-                for (f, &u) in pass.faces.iter().zip(classes).skip((*from).max(1)) {
+                let mut rho = 0i64;
+                for (t, (f, &u)) in pass.faces.iter().zip(classes).enumerate().skip((*from).max(1)) {
                     code += crate::field::ratio_code(f.masses[u], f.total);
+                    rho += pass.fovea_rho.get(t).copied().unwrap_or(0);
                     n += 1;
                 }
-                Ok((code, n))
+                Ok((code, n, rho))
             })
             .collect()
     }
