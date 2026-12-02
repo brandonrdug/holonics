@@ -49,6 +49,7 @@ run terrain-panel-controls python3 tools/test_terrain_panel.py
 run row-span-controls python3 tools/test_row_span.py
 run mailbox-controls python3 tools/test_agent_mailbox.py
 run copy-length-controls python3 tools/test_copy_length.py
+run unfold-world-controls python3 tools/test_unfold_world.py
 run human-messages-controls python3 tools/test_human_messages.py
 run link-check-controls python3 tools/test_link_check.py
 # The boundary chart of a sampled wave (tools/wave_passage.py): levels of equal mass, the store's form, chart and remainder returning
