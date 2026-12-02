@@ -1525,3 +1525,26 @@ forward founded from a fit on the line's own act rows first (G47b), and the adjo
 - **G48a.** The sums' and differences' rise is in her material: FWED's material under FWK0's fovea parts reads the plain sums within
   0.03 of 0.507 and the differences within 0.03 of 0.405, and FWK's material under FWED0's parts reads them within 0.03 of 0.389 and
   0.333.
+
+**G48 scored** (the lead, 13:27 UTC). **G48a HELD**: the sums' and differences' rise follows her material, each within 0.002 of its
+material's own state. On the plain cross panel, X is FWED's material with FWK0's fovea rows and Y is FWK's material with FWE0's edged
+fovea rows.
+
+| Plain, bits a row | X | Y |
+|---|---|---|
+| Sums | 0.507 | 0.387 |
+| Differences | 0.405 | 0.332 |
+| Width-one products | 1.324 | 2.315 |
+| Close-capitals | 1.914 | 1.935 |
+| Lowercase copies | 2.693 | 2.272 |
+| Lowercase reversals | 1.155 | 1.226 |
+| Cross | 2.916 | 2.873 |
+
+FWK's material costs the products, FWED's the sums, and FWRB's neither (products 0.966 under FWK0's fovea, sums 0.390): each arm that
+trained the kinds moved the shared rows somewhere. FWKG reads whether the key's turn moved them. The line's next founding is Z,
+FWRB's mean material with FWE0's edged fovea rows, with the edge store founded from its fit once its host read stands.
+
+**G49**, fixed at 13:26Z for Z, read on the host beside FWKG's reads.
+- **G49a.** Plain sums within 0.01 of 0.390 and differences within 0.01 of FWRB's own; width-one products within 0.05 of 0.966.
+- **G49b.** On the lined panel, `Σ 2^(−c)` of at least 28 of the 64 lowercase moves with their stop (FWE0 28.8), the stops under 0.01
+  bits a row, and close-capitals within 0.05 of 2.204.
