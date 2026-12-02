@@ -1433,3 +1433,47 @@ FWKG tests it.
 - **G45a.** The width-one products cost under 1.30 bits a row (FWRB's material read so: 0.966; FWK's own state: 2.208).
 - **G45b.** If G45a misses, `d_P` read along the trajectory, FWK's `MEAN.600` parts against FWRB's on FWRB's `MEAN.600` material, gives
   the open kinds over half the rise; that read is the one worth a card dispatch of forty sections.
+
+**G36 scored** (the lead, 13:03 UTC; p329, FWED beside FWK from FWK0, 1,800 sections; e5vc's parity and gate 3 EQUAL; the median
+section 1,067 ms). The writes first, on the lined cross panel at `MEAN.1800`: 17 of the 64 lowercase moves whole with their stop (13
+copies and 4 reversals; FWK none), as `copy r v j v f f c = r v j v f f c`, `reverse v h g q = q g h v` and `reverse r t = t r`. Two
+of the rest: `reverse m g b v c` wrote `v c v b g`, and `copy e w a` wrote `e` and ran on into prose. The lined cross wrote 461 of 672
+rows (FWK 438), the lined code 220 of 256 (222), the lined long copies 14 of 32 (none); the squares, copy-reverse 46 (44) and sums 45
+(42).
+
+| Lined, bits a row with the stop | FWED | FWK |
+|---|---|---|
+| Lowercase copies | 1.562 (stop 0.006; `Σ 2^(−c)` 14.50 of 32) | 15.08 (9.77; 0.16) |
+| Lowercase reversals | 3.574 (0.001; 4.81) | 25.92 (19.48; 0.03) |
+| Capitals' stops | 0.000 to 0.001 | |
+| Cross | 3.622 | 5.379 |
+| Long copies | 2.99 | 33.35 |
+
+Plain, FWED / FWK: cross 2.881 / 3.008, lowercase copies 2.787 / 4.045, reversals 1.555 / 2.655, width-one products 1.268 / 2.208, sums
+0.507 / 0.389, code 0.2672 / 0.2864; the held passage on strands 1.4099 against the pair's 1.4098.
+- **G36a MISSED** by letter: 17 whole against 20; FWK's none holds.
+- **G36b MISSED**: `Σ 2^(−c)` 19.3 against 24. The stops HELD.
+- **G36c HELD** on the strands, close-capitals, differences and code, and missed on the plain sums (+0.118 against the band's 0.1).
+- **Outside the guess**: plain long copies 74.3 bits a row (FWK 4.6). FWE0 read 119 at its founding (FWK0 7.6), so the cost stands in
+  the edges at reading, not in training; laid as lined, where the tail law reads the edges, the long copies fall to 3.0.
+
+Misread terms. G36a and G36b: I took the founded answers' code to stand under training. Training gave the reversals back inside the
+items (1.982 to 3.574 bits a row, `Σ` 11.27 to 4.81), not at the stop: the key's turn that G37 read later, whose term FWKG runs. G36c's
+sums (inference, not read): a plain row takes its edges from the change points, and a sum's operand holds its operator.
+
+The long copies' edges. `head_end` and `tail_start` each split the question's news once, by `n₁n₂(m₂ − m₁)²/n`, the likelihood ratio of
+one shift of mean. At the true edge it is about `H·Δ²`, the template's places times the square of the news step, and it does not grow
+with the operand. Inside the operand letters and spaces alternate, about 4.7 bits and near zero, and the largest split of that noise
+grows with the operand's length, so a short template's edge is outrun by a long operand's own fluctuation. The template is known by
+recurrence and not by surprise: `H` after the question's first place and `L` before her act's first place are the same whatever the
+operand's length, which is why the tail law holds where an earlier act stands.
+
+**G46**, fixed at 13:11Z for a host read place by place on FWED's mean, over the plain long copies and the plain sums.
+- **G46a.** The change points put `head_end` or `tail_start` more than two places from the true edge, inside the operand, on at least
+  half the long rows.
+- **G46b.** Every long row's true `H` and `L` equal those of its kind's lined earlier act.
+- **G46c.** With the edges set at those `H` and `L` (a ruler standing in for a held offset), the plain long copies fall under 6 bits a
+  row and the plain sums come within 0.03 of FWK's 0.389.
+
+If G46 holds, the law: `H` and `L` are held as the fovea's prior centres are, relative to `q` and to `a`, deposited where an act's answer
+is seen whole and read through the kinds' key from the question's head; the change points stand for a template she has never trained.
