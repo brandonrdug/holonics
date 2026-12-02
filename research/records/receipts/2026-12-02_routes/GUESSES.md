@@ -1805,3 +1805,29 @@ template and stays open on the moves; the adjoint's switch rows read the head fa
 - **G57b**, with both keys refit on the line's own act rows: one section's covector at the switch's key, read on the host, under a tenth
   of the same read at FWKG's founding; the plain lowercase moves within 0.05 bits a row of Z5's, and the sums, products and code within
   0.005.
+
+**G57a scored** (the lead, relayed 14:17 UTC). On Z5, plain cross, the switch's mean `ρ` over each row's answer:
+
+| Set | Mean `ρ` |
+|---|---|
+| Sums; differences | 0.005; 0.004 |
+| Width-one products (widths two, three) | 0.005 (0.005, 0.005) |
+| Close-capitals | 0.007 |
+| Lowercase reversals; copies | 0.919; 0.880 |
+| Reverse-capitals; copy-capitals | 0.723; 0.523 |
+| Reverse-digits; copy-digits | 0.643; 0.515 |
+
+- **G57a MISSED** by its letter on one figure: the lowercase copies read 0.880 against over 0.9. The shut clause HELD on every built
+  value, under 0.01 on each, two orders under the moves.
+
+Misread term: I read a move's mean `ρ` as how far the switch opens. The running switch moves only by news, `log(m_s/p)` at each place
+the act has written: at the first item it stands at the key's prior (0.628 on the plain reversals, G55), and where her face already
+gives the symbol the fovea gives, the ratio is near one and `ρ` keeps its prior. That is the moved sets: she holds the capitals' and
+digits' copies (copy-capitals 0.002 bits a row on Z3, G53), so their `ρ` stays near the prior's half (0.52 and 0.52), and she holds
+their reversals less well, so they open further (0.72 and 0.64). A `ρ` where the two receivers agree costs nothing either way: the
+joint `(1−ρ)u + ρf` is the same symbol, and the law does not fix it. The copies' mean falls under the reversals' for the same reason
+(her face agrees with a copy more often than with a reversal). The switch is read where the receivers disagree, weighed by their
+disagreement, and a mean of `ρ` over an answer is no law's quantity.
+
+G57b waits on the card: the lead realizes `headface`, `headswitch` and `headedge` on the card with their parity first, then refits both
+keys on the line's own act rows.
