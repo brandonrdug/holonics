@@ -1505,3 +1505,23 @@ as FWK0's key was, it holds what the tail law reads from an earlier act. The cod
   from the moves; the sums, with no close, keep only their own.
 - **G47b.** Founded from that fit, the edge store reads the plain long copies under 4 bits a row, the plain lowercase copies and
   reversals no worse than FWED's 2.787 and 1.555, and code within ±0.002 of FWED's 0.2672.
+
+**G47a scored** (the lead, 13:22 UTC; 64 plain sums and 64 differences read with and without a line end after each reference, on
+FWED's and FWK's means). **MISSED.** The stop costs nothing under both. The rise is in the answers' own places: sums 0.507 against
+0.389, differences 0.405 against 0.333; the stop's share 0.000 and −0.007. Misread term: I took the sums' rise for the stop.
+
+**The edge store's founding** (the lead's plan, 13:22 UTC, with the answer of 13:24). The release is a mixture of spans,
+`f(c) = Σ_span π(span) f_span(c)` with `π(e, t) = π_H(e − q) π_L(a − t)` and the change points' span carrying the unit; a span holds a
+close only where one hypothesis maps `a` onto its opposite edge, and every other span's total is a range sum over the hypotheses reading
+inside it. The store's weight beside the unit is founded at the bottom of the grain, so the founding is FWED bit for bit. A shut weight
+learned by the joint covector never opens, since the mixture's derivative carries `π(1 − π)`; the weight is the store's evidence against
+the change points, as the running switch's logit adds `log(m_s/p)` along an act: over trained acts
+`Σ log₂ π_store(true offsets) − log₂ π_cp(true offsets)`, the change points' share at their span's grain where they miss, accumulated at
+the store's own rate with its leak. The store plays on every act, its faces comparing themselves to each act's offsets whether its
+weight is open or shut, and a store founded from a fit takes its weight from the same sum over the fit's acts. Staged: the host's
+forward founded from a fit on the line's own act rows first (G47b), and the adjoint, the card and the arm only if G47b holds.
+
+**G48**, fixed at 13:24Z, read beside stage one where it costs little (the composite reads of G41).
+- **G48a.** The sums' and differences' rise is in her material: FWED's material under FWK0's fovea parts reads the plain sums within
+  0.03 of 0.507 and the differences within 0.03 of 0.405, and FWK's material under FWED0's parts reads them within 0.03 of 0.389 and
+  0.333.
