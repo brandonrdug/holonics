@@ -1151,3 +1151,37 @@ sections beside FWK, both read at their means on the lined panels with the write
 
 Reason: the stop costs 0.005 bits a row at FWK0 and training only credits the close where it stands, so the writes follow M9 from the
 answers alone (27.4 expected at the start, less a draw's scatter of about 3.5). Outside acts and before every close nothing changes.
+
+**FWE founded** (the lead, relayed 10:04Z). FWE0 is FWK0 with `edged` (the acts' edges, the close, the tail law and the spent source, on
+the host and the card). The engine's read on the lined cross panel, bits a row with the stop, and `Σ 2^(−c)` of 32:
+
+| Rows | FWE0 | FWK0 |
+|---|---|---|
+| Lowercase reversals | 1.982 (11.27) | 25.731 (0.02) |
+| Lowercase copies | 1.317 (17.56) | 16.679 (0.15) |
+| Reverse-capitals | 0.001 (31.98) | 0.990 (22.92) |
+| Copy-capitals | 0.051 (31.04) | 1.238 (20.44) |
+| Close-capitals | 3.845 (11.56) | 3.818 (11.63) |
+
+At its start FWE expects 28.8 of the 64 lowercase moves whole with their stop, against the ruler's 27.4: her face reads the sharper
+shares through the fovea's map again. The close also mends the capitals' stops, about 9 and 11 more of 32 expected whole. FWK and FWE
+train 1,800 sections each on the card after FWRB, and both are read on the lined and plain panels by one reader.
+
+**G25 scored** (the lead, relayed 10:46Z; FWRB against FWR, 1,800 sections each, parity and gate 3 equal). Paired FWRB − FWR, bits a
+row (z): at +600, code −0.030, cross −1.26 (−8.8), cross without lowercase −0.18 (−4.9), long −2.0; at +1,200, code −0.045, cross −0.83
+(−9.6), −0.26 (−5.0), long −10.3 (−9.2); at +1,800, code −0.043 (−2.1), cross −0.58 (−8.0), −0.10 (−3.0), long −13.1 (−10.9). Whole
+rows at +1,800: lowercase reversals 3.77 (FWR 5.28), copies 7.41 (11.92), close-capitals 2.24 (2.09). The held passage as strands at
+`MEAN.1800`: FWRB's pair 1.4092 nats a place and her face alone 1.4091, FWA's 1.4077 and 1.4117, FWR's 1.4238 and 1.4636. `b_out` stood
+at −11.91 bits. Writes: lowercase 0 of 96 (FWR 1), cross 454 (454), code 223 of 256 (220), copy-reverse squares 43 (45), sums 43 (40).
+- **G25a HIT** (1.4092 against FWA's 1.412).
+- **G25b HIT** (1.4091 against 1.415).
+- **G25c** held on close-capitals (+0.16) and missed on the better side on lowercase reversals (−1.52) and the cross panel (−0.58).
+  Misread term: I took a switch shut outside acts to leave the acts as they were. Her face is one store over prose and acts. Under
+  FWR's open switch she learned in prose to cancel the fovea's wrong points, and she carried that discount into the acts, where the
+  fovea is right. Shut outside acts, the switch no longer teaches her to discount the fovea, and its points pass into the acts whole.
+- **G25d HIT** (−11.91 against −12).
+
+**The line takes FWRB** (decided 10:47Z). Every clause that missed missed on the better side, and the paired reads stand over their
+scatter at every length: the cross panel at z −8.0 to −9.6, the long rows at −9.2 to −10.9, and the code panel at −2.1. Prose stands at
+FWA's level with her face included. FWRB is the base the next arms start from, and FWK and FWE are read against it. Its lowercase writes
+still overrun (0 of 96), which is FWE's subject.
