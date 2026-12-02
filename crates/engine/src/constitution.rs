@@ -598,6 +598,12 @@ impl Constitution {
             let meet = words.last() == Some(&"meet");
             let switched = words.last() == Some(&"switched");
             let words: Vec<&str> = if meet || switched { words[..words.len() - 1].to_vec() } else { words };
+            // [the lead, December 2, the formal thread's G61] `opening C` after `edged` and `headedge` ([`crate::field::fovea::FoveaRows::opening`])
+            let opening = match words[..] {
+                [.., "opening", c] => Some(c.parse::<usize>().ok().filter(|&c| c < a).ok_or(TowerError::Refused("a fovea's opening that is not a class of its alphabet"))?),
+                _ => None,
+            };
+            let words: Vec<&str> = if opening.is_some() { words[..words.len() - 2].to_vec() } else { words };
             // [the lead, December 2] `mirror`, then `prior H` ([`crate::field::fovea::FoveaRows::prior`]), its line after the map's
             // [the lead, December 2] then `weighed` ([`crate::field::fovea::FoveaRows::weigh`]), its line after the prior's
             // [the lead, December 2] and after it `asked`, then `own` or `own-centres` ([`crate::field::fovea::FoveaRows::own`])
@@ -608,6 +614,9 @@ impl Constitution {
             let edged = words.last() == Some(&"edged");
             if head_edge && !edged {
                 return refuse("a fovea's `headedge` not after `edged`");
+            }
+            if opening.is_some() && !edged {
+                return refuse("a fovea's `opening` not after `edged`");
             }
             let words: &[&str] = if edged { &words[..words.len() - 1] } else { &words[..] };
             let own = words.last() == Some(&"own");
@@ -664,6 +673,7 @@ impl Constitution {
             fovea.switch_head = switch_head;
             fovea.edged = edged;
             fovea.head_edge = head_edge;
+            fovea.opening = opening;
             if edged && (fovea.weigh.is_empty() || fovea.prior.is_empty() && fovea.kinds() < 3) {
                 return refuse("a fovea's `edged` with no weighing");
             }

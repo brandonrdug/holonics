@@ -2864,7 +2864,9 @@ impl<'c> Resident<'c> {
                 let (mut ap2, mut pp2, mut hp2, mut pwp2, mut pcp2) = (acts_up.device_ptr(), prior_up.device_ptr(), hs as u32, pw.device_ptr(), pcls.device_ptr());
                 let (mut ktp2, mut k2, mut tkp2, mut wmp2, mut ed2, mut spp2) = (kt.device_ptr(), kk as u32, tkind.device_ptr(), wmir.device_ptr(), u32::from(f.edged), spans_up.device_ptr());
                 let mut he2 = u32::from(f.head_edge);
-                self.launch("field_fovea_weights", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut cp2), arg(&mut wp2), arg(&mut np2), arg(&mut tp2), arg(&mut w2p2), arg(&mut pv2), arg(&mut mr2), arg(&mut ap2), arg(&mut pp2), arg(&mut hp2), arg(&mut pwp2), arg(&mut pcp2), arg(&mut ktp2), arg(&mut k2), arg(&mut tkp2), arg(&mut wmp2), arg(&mut ed2), arg(&mut spp2), arg(&mut he2)])?;
+                // [the formal thread's G61] the opening unit's class, where the fovea declares one
+                let mut op2 = f.opening.map_or(u32::MAX, |o| o as u32);
+                self.launch("field_fovea_weights", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut cp2), arg(&mut wp2), arg(&mut np2), arg(&mut tp2), arg(&mut w2p2), arg(&mut pv2), arg(&mut mr2), arg(&mut ap2), arg(&mut pp2), arg(&mut hp2), arg(&mut pwp2), arg(&mut pcp2), arg(&mut ktp2), arg(&mut k2), arg(&mut tkp2), arg(&mut wmp2), arg(&mut ed2), arg(&mut spp2), arg(&mut he2), arg(&mut op2)])?;
                 let (mut wp3, mut np3, mut fc3, mut fv3, mut fn3) = (weights.device_ptr(), none.device_ptr(), fcls.device_ptr(), fval.device_ptr(), fnum.device_ptr());
                 let (mut w2p3, mut fc23, mut fv23, mut fn23, mut pv3) = (weights2.device_ptr(), fcls2.device_ptr(), fval2.device_ptr(), fnum2.device_ptr(), preview);
                 let (mut pwp3, mut hp3, mut psp3, mut ftp3) = (pw.device_ptr(), hs as u32, ps.device_ptr(), ftot.device_ptr());

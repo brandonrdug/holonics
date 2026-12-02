@@ -1423,3 +1423,14 @@ reference's (n18 `D G C` at its second item, n34 `1 1 6` at its sixth), so the t
 (a) re-scored: clause one HELD on three of four (n26 2.83 bits), clause two HELD on four, clause three HELD on three (n14 0.82). The
 misread was the lead's, in the read's place: G59b's term (her face's line end winning through the switch's floor) is what the separator
 shows on capitals n12, n14 and digits n16.
+
+GUESS_G61, the formal thread's (fixed by them 16:07 UTC), scored 2026-12-02 16:46 UTC by the lead. Built: the boundary chart declares its
+opening unit beside the void (`Codec::opening`, for text its line end, class 1 on CODEC_M), the fovea carries it (`opening C` after
+`edged headedge`, `found-opening`), and a close at a question that opens the passage reads it (`FoveaRows::lags_of`, the read place
+`OPENING_AT`; the card's `field_fovea_weights` takes the class). Parity on FB2_fovhf_parity with the opening EQUAL (16:44 UTC, 3 sections,
+pairs 418,817,813 against 418,818,172 without it, so the branch was read). Z6 is G55_Z5 with the opening, its other lines unchanged. Z6's
+writes on the card (e5vx): the plain cross panel 518 of 672 (Z5 470), its 64 lowercase moves 57 whole (copies 29 of 32, reversals 28 of 32;
+Z5 3 and 6); the lined cross panel 513 of 672 (as before), its lowercase moves 59; the code panel 226 of 256; the lined long copies 23 of 32.
+(a) HELD (57 ≥ 48). (b) HELD (lined 513, code 226, plain 518 ≥ 500).
+Gate 3 of e5vx EQUAL (16:56 UTC; parity 441.8 s, read 99.9 s, reproduction 19.3 s). The host's writer beside the card's on the 64 plain
+lowercase moves as one table (write-next on Z6, 16:57 UTC; the host 19.5 s on 12 threads, the card 1.4 s): 64 of 64 writes equal.

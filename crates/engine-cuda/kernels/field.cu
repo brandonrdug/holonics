@@ -9443,7 +9443,7 @@ extern "C" __global__ void field_fovea_codes(FieldWords w, const uint64_t *masse
 // [the lead, December 2, the formal thread's G53] With `hedge` (the host's `FoveaRows::head_edge`): `H` counts the centres, the close and the
 // run from the head edge after it (its slot `H − 1`, the close's `H − 2`), the run reading `end + (i − a)` at each act site inside the
 // operand, standing whatever its agreement (the held lag `i − at`'s), its kind the last; it takes that held lag's place, read first.
-extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *codes, uwide *weights, uwide *none, int64_t *tops, uwide *weights2, uint32_t preview, uint32_t mirrors, const uint32_t *acts, const int32_t *prior, uint32_t H, uwide *pw, uint32_t *pcls, const int64_t *kt, uint32_t K, uint32_t *tkind, uwide *wmir, uint32_t edged, const uint32_t *spans, uint32_t hedge) {
+extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *codes, uwide *weights, uwide *none, int64_t *tops, uwide *weights2, uint32_t preview, uint32_t mirrors, const uint32_t *acts, const int32_t *prior, uint32_t H, uwide *pw, uint32_t *pcls, const int64_t *kt, uint32_t K, uint32_t *tkind, uwide *wmir, uint32_t edged, const uint32_t *spans, uint32_t hedge, uint32_t opening) {
     const uint32_t extra = (edged ? 1u : 0u) + (edged && hedge ? 1u : 0u);
     const uint32_t HC = H >= extra ? H - extra : 0;
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
@@ -9511,8 +9511,12 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
         const uint64_t q0 = spanned ? spans[t * 3] : 0, end = spanned ? spans[t * 3 + 1] : 0, tail = spanned ? spans[t * 3 + 2] : 0;
         const uint64_t off = spanned ? i - a : 0;
         const auto inside = [&](uint64_t at) -> bool { return !spanned || (end <= at && at < tail); };
-        const auto held_closes = [&](uint64_t at) -> bool { return spanned && q0 >= 1 && at == tail && at >= off && at - off == end; };
-        const auto mirror_closes = [&](uint64_t at) -> bool { return spanned && q0 >= 1 && at + 1 == end && at + off + 1 == tail; };
+        // [the formal thread's G61] a question that opens the passage closes on the opening unit the boundary chart declares (`opening`,
+        // `0xffffffff` where none is declared; the host's `FoveaRows::opening`)
+        const bool closable = q0 >= 1 || opening != 0xffffffffu;
+        const uint32_t close_cls = q0 >= 1 ? cls(q0 - 1) : opening;
+        const auto held_closes = [&](uint64_t at) -> bool { return spanned && closable && at == tail && at >= off && at - off == end; };
+        const auto mirror_closes = [&](uint64_t at) -> bool { return spanned && closable && at + 1 == end && at + off + 1 == tail; };
         const uint32_t ek = K > 0 ? K - 1 : 0;
         const uint32_t ck = K > 1 && hedge ? K - 2 : (K > 0 ? K - 1 : 0);
         // [the formal thread's G53] the run from the head edge at this place, where it stands: its read place and its held lag
@@ -9521,7 +9525,7 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
         // [the formal thread's G35] a source read whole is spent: where a close stands no hypothesis reads the operand (the host's
         // `FoveaRows::lags_of`), so whether one stands is read first
         bool closing = false;
-        if (spanned && q0 >= 1) {
+        if (spanned && closable) {
             for (uint64_t d = 1; d < i && !closing; d++) {
                 bool met;
                 evidence(d, &met);
@@ -9610,9 +9614,9 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
         // the close's weight, summed over the runs that close at the place, and the class it reads
         const auto close_add = [&](wide e) {
             const uwide wv = (uwide)below_one_face(e - top, w.face, w.digits);
-            weights[t * w.A + cls(q0 - 1)] += wv;
+            weights[t * w.A + close_cls] += wv;
             pw[t * H + HC] += wv;
-            pcls[t * H + HC] = cls(q0 - 1);
+            pcls[t * H + HC] = close_cls;
         };
         if (edge_on && !closing) {
             bool met;
