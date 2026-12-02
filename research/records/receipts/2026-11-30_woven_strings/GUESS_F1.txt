@@ -1482,3 +1482,19 @@ the first operand from one to seven (widths 1, 2, 3 and 5 held by their key, 4 b
 their chains whole, and a row a line (the chain through its Kth line, its next line the reference): 224 chains, 672 lines; the lined
 panel by `tools/lined_panel.py`. The arm U1_A is G62_C (Zks with the opening and the switch's own gain, the present world) with
 `unfolded`; its control is G62_C's own run of 1,800 sections (arm_G62C), the build entering by reproducing its opening sections.
+U1 scored 2026-12-02 19:48 UTC by the lead. U1_A, 1,800 sections on e5vz (19:10 to 19:40 UTC, 1,786 s; e5vz reproduced G62_C's first 30
+section lines EQUAL), read at MEAN.1800 beside G62_C's MEAN.1800. The chains (write-next, 128 places), whole by width 1 to 7, arm / control:
+plain 14, 4, 4, 0, 2, 0, 0 / 17, 0, 0, 0, 0, 0, 0 of 32; lined (one worked chain of the same width before) 7, 5, 5, 0, 2, 0, 0 / 12, 0, …;
+the answer's length the reference's at width 4: 7 of 32 plain, 7 lined (the control 4, 4); the answer itself at width 4: 4 of 32. One line
+at a time (the chain through line K given, her next line), whole: widths 2, 3 and 5 together 0.161, width 4 0.167, 6 0.081, 7 0.042
+(the control 0 at every width: it writes no chain). By kind of place on those lines (a state line `X * m + c D`: held, X's digits and m at
+their column; slid, D's digits after its first; head, c and D's first, the step's two results; the answer's head and its slid tail):
+trained widths held 0.991, slid 0.987, head 0.312, the answer's head 0.164, its tail 0.907; width 4 0.738, 0.552, 0.344, 0.204, 0.659;
+width 6 0.723, 0.697, 0.250, 0.192, 0.611; width 7 0.570, 0.362, 0.244, 0.216, 0.473; 47 of 672 lines not of the state's form. Her
+chains open on the question's operand whole as a line (`7583 * 5 + 0 4`), a step before the world's, in most held rows. Terrain a
+section, arm / control: 40.7 / 44.0 regions, 122.4 / 132.3 records, products 0.176 / 0.181 of the kinds' code; 36,946 / 36,633 sites and
+987 / 1,019 ms a section. The rest of her writes, arm / control: the lined long copies 28 / 24 of 32, the lined cross panel 436 / 522
+(sums 53 / 55, differences 52 / 58, products 5 / 81: she writes a chain where the panel holds a plain answer), the plain 443 / 511, the
+code panel 228 / 230.
+(U1) MISSED: lines at width 4 HELD within 0.05 of the trained widths (0.167 against 0.161), at 6 and 7 MISSED (0.081, 0.042); width-4
+answers of the reference's length MISSED (7 of 32, ≥28 the clause); width 4 whole MISSED (0, ≥16).
