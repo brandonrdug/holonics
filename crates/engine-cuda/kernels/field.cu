@@ -8772,7 +8772,9 @@ extern "C" __global__ void field_meet_kinds_back(FieldWords w, const int64_t *cm
 // [realization; the lead, December 2, the host's `FoveaRows::switch_logit` and `Constitution::switch_rho`] **The switch's ρ** at each open site:
 // its log-odds `rel(⟨a′, q̄⟩, 24) + b` (the question's mean read inside an act, the bias alone outside), and `ρ = 2^ℓ/(1 + 2^ℓ)` on `2^(−16)`
 // as the two-receiver face reads it. One thread a site.
-extern "C" __global__ void field_switch_rho(FieldWords w, const int32_t *qbar, const uint32_t *sacts, const int32_t *sw, int64_t *rho) {
+// [the lead, December 2, the formal thread's G18] Under the running switch (`running` one) a site inside an act adds the act's evidence before
+// it, `rel(Σ_(first ≤ s < t) ev[s], 4)` (`first` the site of the act's first place, `field_switch_evidence`).
+extern "C" __global__ void field_switch_rho(FieldWords w, const int32_t *qbar, const uint32_t *sacts, const int32_t *sw, int64_t *rho, const int64_t *ev, const uint32_t *first, uint32_t running) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
         wide l = 0;
         if (sacts[t] != 0xffffffffu) {
@@ -8780,11 +8782,61 @@ extern "C" __global__ void field_switch_rho(FieldWords w, const int32_t *qbar, c
                 l += (wide)sw[j] * (wide)qbar[t * w.D + j];
             }
             l = rel(l, MATERIAL_BITS);
+            if (running && first[t] != 0xffffffffu) {
+                wide e = 0;
+                for (uint64_t s = first[t]; s < t; s++) {
+                    e += (wide)ev[s];
+                }
+                l += rel(e, READ_BITS - FACE_BITS);
+            }
         }
         l += (wide)sw[w.D];
         const wide peak = l > 0 ? l : 0;
         const wide m0 = (wide)below_one_face(-peak, w.face, w.digits), m1 = (wide)below_one_face(l - peak, w.face, w.digits);
         rho[t] = (int64_t)div_nearest(m1 << FACE_BITS, m0 + m1);
+    }
+}
+
+// [realization; the lead, December 2, the host's `Constitution::switch_evidence`] **A written place's evidence for the fovea** (the running
+// switch): `level_face_code(mean, 2^16 A) − level_face_code(fnum(x), 2^16 A)`, `mean` the nearest quotient of `Σ_u m(u) fnum(u)` by her
+// total (her own face, before the join), `fnum(u) = s_u A + N` the fovea's own numerators, `x` the site's class; zero at a skipped row or
+// a place whose shares hold no symbol. One warp a site.
+extern "C" __global__ void field_switch_evidence(FieldWords w, const uint64_t *bins, const uint64_t *masses, const uwide *totals, int64_t *ev) {
+    const uint32_t lane = threadIdx.x & 31;
+    const uint64_t warps = (uint64_t)gridDim.x * (blockDim.x >> 5);
+    const wide one = (wide)1 << FACE_BITS;
+    for (uint64_t t = ((uint64_t)blockIdx.x * blockDim.x + threadIdx.x) >> 5; t < w.T; t += warps) {
+        if (!w.unresolved[t] || skipped_row(w, t)) {
+            if (lane == 0) {
+                ev[t] = 0;
+            }
+            continue;
+        }
+        const uint64_t *row = bins + t * w.A;
+        wide held = 0;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            held += (wide)(row[c] >> (SHARE_BITS - FACE_BITS));
+        }
+        held = warp_sum(held);
+        const uint32_t x = w.classes[t];
+        if (held == 0 || x >= w.A) {
+            if (lane == 0) {
+                ev[t] = 0;
+            }
+            continue;
+        }
+        const wide rest = one > held ? one - held : 0;
+        wide sum = 0;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            sum += (wide)masses[t * w.A + c] * ((wide)(row[c] >> (SHARE_BITS - FACE_BITS)) * w.A + rest);
+        }
+        sum = warp_sum(sum);
+        if (lane == 0) {
+            const wide mean = div_nearest(sum, (wide)totals[t]);
+            const wide fx = (wide)(row[x] >> (SHARE_BITS - FACE_BITS)) * w.A + rest;
+            const uwide den = (uwide)one * w.A;
+            ev[t] = level_face_code((uint64_t)(mean > 0 ? mean : 1), den) - level_face_code((uint64_t)(fx > 0 ? fx : 1), den);
+        }
     }
 }
 

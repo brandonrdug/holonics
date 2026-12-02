@@ -4,6 +4,7 @@
 Usage: python3 tools/switch_ruler.py PARTS [PARTS ...] [plant] [held=WORD] [keys=read,question,weighed]
        python3 tools/switch_ruler.py PARTS [PARTS ...] keys=question fitall found=OUT [eval=PARTS,PARTS]
        python3 tools/switch_ruler.py PARTS [PARTS ...] apply=FIT
+       python3 tools/switch_ruler.py PARTS [PARTS ...] running=FIT
 
 PARTS is `athena host complete-language read-switch-parts`'s output (per reference place: the row's label, the place, the written
 symbol, her read, the question's mean read, her own face's codes on 2^-20 bits, the fovea's own face's numerators over 2^16 A). The
@@ -91,7 +92,67 @@ def grad_logit(rho, x, logp, f, fp, a):
     return g * rho * (1 - rho)
 
 
+def running(fit, paths):
+    """The formal thread's G18 (December 2 08:02 UTC): the switch runs along the act by Bayes, unit weight, nothing learned. At the act's
+    first listed place its log-odds is the key's, ⟨a′, q̄⟩ + b (in bits); after each written place it takes that place's evidence,
+    log₂ m_s(x)/p(x) = log₂ f(x) − log₂ Σ_u p(u) f(u) (m_s ∝ p f the series fully on, G7), so a place reads
+    ρ_i = σ₂(⟨a′, q̄⟩ + b + Σ_(j<i) log₂(m_s(x_j)/p(x_j))). Read beside the switch held over the act (F26's): by kind, the code over the
+    listed places a row, and teacher-forced at the reference's items 1 to 3 and 4 to 6 (even offsets from the act's first place)."""
+    ints = [int(v) for v in open(fit).read().split()]
+    a_int, b_int = np.array(ints[:-1], dtype=float), ints[-1]
+    for path in paths:
+        places, _ = load(path)
+        x, _, logp, f, a = arrays(places)
+        q = np.array([p[5] for p in places])
+        ell0 = q @ a_int / 2.0**24 + b_int / 2.0**16
+        held = 1 / (1 + np.exp2(-ell0))
+        c_held, _ = codes(held, x, logp, f, a)
+        p = np.exp2(logp - logp.max(axis=1, keepdims=True))
+        p /= p.sum(axis=1, keepdims=True)
+        ev = np.log2(np.maximum(f[np.arange(len(x)), x], 1e-300)) - np.log2((p * f).sum(axis=1))
+        rho = np.zeros(len(x))
+        ell, last = 0.0, None
+        for i, pl in enumerate(places):
+            if pl[0] != last:
+                ell, last = ell0[i], pl[0]
+            rho[i] = 1 / (1 + 2.0 ** (-ell))
+            ell += ev[i]
+        c_run, _ = codes(rho, x, logp, f, a)
+        by = {}
+        row_codes = {}
+        for pl, ch, cr in zip(places, c_held, c_run):
+            rc = row_codes.setdefault((pl[1], pl[0]), [0.0, 0.0])
+            rc[0] += ch
+            rc[1] += cr
+        for pl, ch, cr, rh, rr in zip(places, c_held, c_run, held, rho):
+            e = by.setdefault(pl[1], {"rows": set(), "held": 0.0, "run": 0.0, "i13": [0.0, 0.0, 0], "i46": [0.0, 0.0, 0], "rho_h": 0.0, "rho_r": 0.0, "n": 0})
+            e["rows"].add(pl[0])
+            e["held"] += ch
+            e["run"] += cr
+            e["rho_h"] += rh
+            e["rho_r"] += rr
+            e["n"] += 1
+            off = pl[2]
+            if off % 2 == 0 and off < 12:
+                cell = e["i13"] if off < 6 else e["i46"]
+                cell[0] += ch
+                cell[1] += cr
+                cell[2] += 1
+        for k in sorted(by):
+            e = by[k]
+            nr = len(e["rows"])
+            it = lambda c: f"{c[0] / max(c[2], 1):.3f}/{c[1] / max(c[2], 1):.3f}(n={c[2]})"
+            # the formal thread's M9: at the field's own temperature a free write equals the reference row with probability 2^(−c), c its
+            # teacher-forced code over the row (exact where every place of the row is listed), so the rows' expected whole writes are Σ 2^(−c)
+            whole = [sum(2.0 ** -rc[i] for (kk, _), rc in row_codes.items() if kk == k) for i in (0, 1)]
+            print(f"SWITCH_RUNNING {path.split('/')[-1]} {k} rows={nr} places={e['n']} held={e['held'] / nr:.3f} running={e['run'] / nr:.3f} (bits a row over listed places) items1-3={it(e['i13'])} items4-6={it(e['i46'])} (held/running bits a place) rho_held={e['rho_h'] / e['n']:.3f} rho_running={e['rho_r'] / e['n']:.3f} expected_whole={whole[0]:.2f}/{whole[1]:.2f}")
+
+
 def main(argv):
+    run = next((p.split("=", 1)[1] for p in argv if p.startswith("running=")), None)
+    if run:
+        running(run, [p for p in argv if not p.startswith("running=")])
+        return 0
     apply = next((p.split("=", 1)[1] for p in argv if p.startswith("apply=")), None)
     if apply:
         ints = [int(v) for v in open(apply).read().split()]

@@ -460,6 +460,38 @@ opens only partly on the lowercase moves (ρ 0.35, 0.07); read from the question
 switched series is built (`fovea … switched`, its slopes over the question and its bias), its covectors exact against the code's
 difference on the host; the parallel meet's arm (GUESS_F25) runs beside FWA.
 
+## 6.15 The switch held over the act; the switch run along it (December 2, 06:54 to 08:15 UTC)
+
+**The switched series, trained** (GUESS_F26, the formal thread's G11; FWS from FWA0 with the switch founded by the question-alone fit,
+1,800 sections beside FWA). Not taken: its switch opened where the fit saw kinds (close-capitals 2.20 bits a row against 7.36, the long
+copies 9.5 bits a row cheaper, the code panel 0.10 cheaper) and stayed nearly shut on the lowercase moves (ρ 0.09 on reversals, as G12
+read before the run). Where it was shut her face carried the row, and the fovea's teaching of a reversal's later items was lost (items 4
+to 6 from 0.94 to 4.21 bits a place). The writes did not move (lowercase 0 of 96, cross 447 against 448 of 672). The misread term (the
+formal thread's): one ρ for the whole act, read from the question alone, drops the act's own evidence, which the gate had read through
+her read at the act's place.
+
+**The switch run along the act** (the formal thread's G18, read with no training on FWS's mean; `tools/switch_ruler.py running=`).
+Whether the fovea applies is fixed over an act, so its switch is a posterior each written place updates by Bayes at unit weight:
+`ρ_i = σ₂(key + Σ_(j<i) log₂ m_s(x_j)/p(x_j))`, `m_s ∝ p f` the series fully open, so a place's evidence is `log₂ f(x) − log₂ Σ p f`.
+The ruler's held switch reproduces the engine's reads to the third digit; run along the act, the lowercase reversals code at 4.70
+bits a row against 20.93 (items 1 to 3 at 1.58 bits a place against 3.26, items 4 to 6 at 0.013 against 4.21), close-capitals at 2.22
+against 2.20 and the code panel within 0.002 bits a row. Built as `fovea … switched running`
+([`FoveaRows::running`](../../crates/engine/src/field/fovea.rs), the host's `Constitution::switch_evidence`, the card's
+`field_switch_evidence` and the running sum in `field_switch_rho`); the engine's own host read of FWS's mean with the running word reads
+1.574 and 0.012 at the reversals' items. The key still takes `π_i − r_i`; the evidence's path back is held (into her logits its
+covector is `−(m_s − p)`, which would pay her face to move off the fovea's symbols; into the kinds it is an agreement credit, its own
+arm later). Its arm, FWR beside FWS, is GUESS_G19.
+
+**The writer draws from the read** (the formal thread's M9). At the field's own temperature a free write equals its reference row with
+probability `2^(−c)`, `c` its teacher-forced code over the row. On FWS's mean `Σ_rows 2^(−c_row)` is 447.02 against the 447 of 672 rows
+written whole, kind by kind within a row or two. So a whole write is read from its code before a build: the running switch expects
+2.73 of 32 lowercase reversals and 0.75 of 32 copies (G18e missed its six of 96), and F25's 0 of 96 came from its code, not its writer.
+
+**Where a reversal's first items stand** (G20, the same read, item by item). Item 1 codes 2.85 bits a place running and 1.42 with the
+switch fully open, ρ 0.40 before it; item 2 1.16 and 0.98; item 3 0.59 and 0.58. The switch's prior at item 1, where only the key
+speaks, is 0.36 of the first three items' code (G13's term, the key's own gain); the fovea's own hold, its floor with the switch open,
+is the rest (the fovea's kinds and the reversal's first landmark).
+
 ## 7. What this could repeat
 
 - **A form handed in place of one grown** (the hand chart, the handed bank): every facet here is located from her mutual loss and

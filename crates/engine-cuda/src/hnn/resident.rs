@@ -2725,6 +2725,25 @@ impl<'c> Resident<'c> {
                         })
                         .unzip()
                 };
+                // [the lead, December 2, the formal thread's G18] under the running switch, each act site's act's first site (its region's
+                // base, past its known stream, and the act's first place), `0xffffffff` elsewhere
+                let running = !f.switch.is_empty() && f.running;
+                let site_first: Vec<u32> = if running {
+                    let heard = self.strand_heard.borrow();
+                    let mut out = Vec::with_capacity(site_acts.len());
+                    let mut base = 0usize;
+                    for (r, region) in regions.iter().enumerate() {
+                        let n = heard[r] as usize;
+                        for t in 0..region.classes.len() {
+                            let a = site_acts.get(base + t).copied().unwrap_or(u32::MAX);
+                            out.push(if a == u32::MAX { u32::MAX } else { (base + n + a as usize) as u32 });
+                        }
+                        base += region.classes.len();
+                    }
+                    out
+                } else {
+                    Vec::new()
+                };
                 let acts_up = self.card.upload(if site_acts.is_empty() { &[u32::MAX][..] } else { &site_acts[..] }).map_err(device)?;
                 let quest_up = self.card.upload(if site_quest.is_empty() { &[0u32][..] } else { &site_quest[..] }).map_err(device)?;
                 let prior_up = self.card.upload(if hp == 0 { &[0i32][..] } else { &f.prior[..] }).map_err(device)?;
@@ -2781,8 +2800,19 @@ impl<'c> Resident<'c> {
                 let rho = self.timed(Kind::Alloc, || self.take::<i64>(if switched { sites.max(1) } else { 1 })).map_err(device)?;
                 if switched {
                     let swu = self.card.upload(&f.switch).map_err(device)?;
-                    let (mut qp, mut ap, mut sp, mut rp) = (qbar.device_ptr(), acts_up.device_ptr(), swu.device_ptr(), rho.device_ptr());
-                    self.launch("field_switch_rho", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut ap), arg(&mut sp), arg(&mut rp)])?;
+                    // [the lead, December 2, the formal thread's G18] under the running switch, each site's evidence for the fovea from her
+                    // own face and the fovea's bins (`field_switch_evidence`) before the switch reads it
+                    let ev = self.timed(Kind::Alloc, || self.take::<i64>(if running { sites.max(1) } else { 1 })).map_err(device)?;
+                    let first_up = self.card.upload(if site_first.is_empty() { &[u32::MAX][..] } else { &site_first[..] }).map_err(device)?;
+                    if running {
+                        let Some(bins) = heard_bins.as_ref() else {
+                            return Err(TowerError::Refused("the running switch without the fovea's bins"));
+                        };
+                        let (mut bp, mut mpe, mut tpe, mut evp) = (bins.device_ptr(), masses.device_ptr(), totals.device_ptr(), ev.device_ptr());
+                        self.launch("field_switch_evidence", Self::warps(t64), THREADS, &mut [arg(words), arg(&mut bp), arg(&mut mpe), arg(&mut tpe), arg(&mut evp)])?;
+                    }
+                    let (mut qp, mut ap, mut sp, mut rp, mut evp2, mut fp2, mut run2) = (qbar.device_ptr(), acts_up.device_ptr(), swu.device_ptr(), rho.device_ptr(), ev.device_ptr(), first_up.device_ptr(), u32::from(running));
+                    self.launch("field_switch_rho", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut ap), arg(&mut sp), arg(&mut rp), arg(&mut evp2), arg(&mut fp2), arg(&mut run2)])?;
                 }
                 Some((m, fcls, fval, fnum, ftop, (fcls2, fval2, fnum2, preview), (pcls, ps, hp as u32), (pw, weights, wmir, ftot, tkind, weigh_up, kk as u32, none), (qbar, sw as u32, rho, u32::from(switched))))
             }

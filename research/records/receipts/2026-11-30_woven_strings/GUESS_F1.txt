@@ -809,3 +809,51 @@ reads of those rows are not held; the lowercase rows are.
 - (c) lowercase reversals under 3.6 and lowercase copies under 3.8 bits a row;
 - (d) close-capitals within 0.1 of the control, the code panel within ±0.05.
 The rule: the line takes the switched series where (a) or (b) holds with (d).
+
+GUESS_F26 scored 2026-12-02 07:58 UTC, on p324 (FWS under e5uz against FWA under e5ux, both from FWA0; parity of e5uz EQUAL on three
+sections, gate 3 of e5uz EQUAL on read, writer and engine). Sections at a median of 1,015 ms. Paired, FWS - FWA (bits a row, z): +600 code
+-0.115 (-4.3), cross +1.571 (+6.4), the cross without its lowercase moves -0.256 (-2.6), long -16.85 (-11.6); +1,200 code -0.057 (-1.9),
+cross +0.060 (+0.5), -0.125 (-1.3), long -10.35 (-8.6); +1,800 code -0.104 (-3.5), cross -0.480 (-3.5), -0.251 (-2.8), long -9.51 (-4.8).
+Teacher-forced at +1,800: lowercase reversals' items 1 to 3 3.259 bits a place under FWS, 3.126 under FWA; items 4 to 6 4.212 against
+0.937; lowercase copies' items 1 to 3 2.828 against 2.896. Whole rows at +1,800: lowercase reversals 20.93 bits a row against 29.80,
+lowercase copies 12.56 against 10.46, close-capitals 2.20 against 7.36. Writes at +1,800: lowercase moves 0 of 96 under both (`reverse r t
+= t right`, `reverse v h g q = q p g heterev`: her first place drawn as the act's last letter, the rest off); cross 447 against 448 of 672,
+code 231 against 226 of 256; squares: copy-reverse close 43 against 45, sums 43 against 41.
+(a) MISSED (3.26, against 1.5). (b) MISSED (none). (c) MISSED (20.9 and 12.6 bits a row, against 3.6 and 3.8). (d) MISSED on the better
+side (close-capitals 5.2 bits a row under the control, past its band of 0.1; the code panel 0.104 better, past ±0.05).
+The rule: not taken. Read: the switch founded on FWA0's moved sets opens on the kinds the fit saw (close-capitals at a third of the
+control's code, the long copies 9.5 bits a row cheaper, the code panel 0.1 cheaper) and stays nearly shut on the lowercase moves, as the
+fit's own read on FWA0 said (ρ 0.09 on the lowercase reversals, G12); where it is shut, her face carries the row and the fovea's teaching
+of a reversal's later items is lost (items 4 to 6 from 0.94 to 4.21 bits a place). The switch reads the question's mean read alone, and
+that read does not carry what a lowercase reversal shares with a capital one.
+
+GUESS_G18, the formal thread's (fixed by them 08:02 UTC), scored 2026-12-02 by 08:10 UTC by the lead on FWS's MEAN.1800, a host read with no
+training (read-switch-parts on the cross and code panels, tools/switch_ruler.py running= with FWS's own key). The running switch: whether
+the fovea applies is fixed over an act, so the switch runs along the act by Bayes, `ρ_i = σ₂(key + Σ_(j<i) log₂ m_s(x_j)/p(x_j))`, `m_s ∝
+p f` the series fully open, the key `⟨a′, q̄⟩ + b`. The ruler's held switch reproduces the engine's reads to the third digit (lowercase
+reversals 20.929 bits a row against pcode's 20.93; items 1 to 3 3.259 and 4 to 6 4.213 against read-fovea's 3.259 and 4.212;
+close-capitals 2.202 against 2.20). Held against running: (a) lowercase reversals' items 4 to 6, 4.213 to 0.013 bits a place, HELD; (b)
+items 1 to 3, 3.259 to 1.575, HELD; (c) their whole rows, 20.93 to 4.70 bits a row, HELD; (d) close-capitals 2.202 to 2.222 and the code
+panel -0.0015 bits a row over its 256 rows, HELD. Elsewhere: lowercase copies 12.56 to 12.71, every other cross kind within 0.01 but
+close-lowercase (34.73 to 34.56) and product-w4 (13.67 to 13.79). (e), the writer, waits on the build. The formal thread's M9 (a free write
+at the field's own temperature equals the reference row with probability `2^(−c)`): FWS's rows' `Σ 2^(−c_row)` is 447.02 against the 447
+of 672 written; under the running switch 449.96, lowercase reversals 2.73 of 32 and lowercase copies 0.75, so G18e's six of 96 stands
+over its expectation (about 3.5).
+
+GUESS_G19, the formal thread's (fixed by them 08:10 UTC), entered 2026-12-02 08:12 UTC before its build's parity, gate 3 and run. FWR (FWS0
+with the running switch, its key founded as FWS's) trains 1,800 sections beside FWS (its control, p324), read at its mean:
+- (a) lowercase reversals, teacher-forced, items 4 to 6 under 0.1 bits a place;
+- (b) items 1 to 3 within 0.3 of 1.575;
+- (c) their whole rows under 6 bits a row;
+- (d) close-capitals within 0.2 of FWS's, the cross panel no more than 0.05 bits a row over FWS's, the code panel within ±0.02.
+Their reason: lowercase never reaches the key; on the moved sets the evidence opens the later items, where `π_i − r_i` shrinks, so
+training moves the key little.
+
+GUESS_G18e scored by the formal thread (08:13 UTC) MISSED from the lead's M9 read: about 3.5 of the 96 lowercase moves expected whole
+under the running switch on FWS's key (reversals 2.73 of 32, copies 0.75, closes 0.00), against six.
+
+GUESS_G20, the formal thread's (fixed by them 08:13 UTC), scored 2026-12-02 08:15 UTC by the lead on FWS's MEAN.1800 with the same ruler (the
+lowercase reversals under the running switch, item by item; bits a place, ρ the switch before the item): item 1 running 2.853, at ρ = 1
+1.416, ρ 0.395 (median 0.411); item 2 1.163, 0.978, 0.923; item 3 0.585, 0.582, 0.998; items 4 to 6 0.028, 0.003, 0.001 under both.
+Items 1 to 3 summed: 144.89 bits running, 92.93 at ρ = 1. (a) MISSED by its number (1.010 bits a place at ρ = 1, against under 1.0); its
+clause holds (the switch's prior is 0.359 of items 1 to 3's code). (b) HELD (item 1 carries 0.630). (c) HELD (0.395).

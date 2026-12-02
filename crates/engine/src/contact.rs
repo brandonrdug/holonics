@@ -2407,6 +2407,27 @@ impl Constitution {
                     })
                     .collect();
             }
+            // [the lead, December 2, the formal thread's G18] The running switch ([`crate::field::fovea::FoveaRows::running`]): each written
+            // place of an act carries its evidence for the fovea, from her own face there and the fovea's shares, and a place's switch
+            // reads the key with the act's evidence before it, summed from the act's first place and released once.
+            if let Some(f) = self.fovea.as_ref().filter(|f| f.running && !f.switch.is_empty() && self.switches()) {
+                let ev: Vec<i64> = (0..n)
+                    .map(|t| -> Result<i64> {
+                        if crate::field::question_at(acts, t).is_none() || out.shares.get(t).is_none_or(Vec::is_empty) {
+                            return Ok(0);
+                        }
+                        let read = self.face_of_heard(&x[(n + t) * dw..(n + t + 1) * dw], &reaches, out.heard_at(t, dw), out.chart_at(t), out.fovea_at(t))?;
+                        Ok(self.switch_evidence(read.own.as_ref().unwrap_or(&read.face), &out.shares[t], classes[t]))
+                    })
+                    .collect::<Result<_>>()?;
+                out.fovea_rho = (0..n)
+                    .map(|t| {
+                        let key = f.switch_logit(out.fovea_question.get(t).filter(|v| !v.is_empty()).map(Vec::as_slice));
+                        let run = crate::field::question_at(acts, t).map_or(0, |(_, a)| release(ev[a..t].iter().map(|&e| i128::from(e)).sum(), READ_BITS - FACE_BITS) as i64);
+                        self.switch_rho(key + run)
+                    })
+                    .collect();
+            }
             out.faces = x[n * dw..].chunks_exact(dw).enumerate().map(|(t, yt)| self.readout_face_heard(yt, &reaches, out.heard_at(t, dw), out.chart_at(t), out.fovea_at(t))).collect::<Result<_>>()?;
         }
         if keep {

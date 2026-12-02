@@ -90,6 +90,19 @@ pub struct FoveaRows {
     /// she never made (ρ 0.66 and 0.84: 3.19 and 3.36 bits a row against her face's 23.9 and 13.5) and shuts on the closes (`read-switch-parts`,
     /// `tools/switch_ruler.py`). Her covector is the meet's own, `m − e_x`; the kinds' and the switch's are [`FoveaRows::switch_returned`]'s.
     pub switch: Vec<i32>,
+    /// [definition; the lead, December 2, the formal thread's G18 of 08:02 UTC] **The running switch**: whether the fovea applies is fixed
+    /// over an act, so the switch runs along the act by Bayes, unit weight, nothing learned. At the act's first place its log-odds is the
+    /// key's, `rel(⟨a′, q̄⟩, 24) + b`; each written place `j` of the act charges it with that place's evidence for the fovea,
+    /// `log₂ m_s(x_j)/p(x_j) = log₂ f(x_j) − log₂ Σ_u p(u) f(u)` (`m_s ∝ p f` the series fully open, `p` her own face, `f` the fovea's own
+    /// face, `x_j` the written symbol), so a place reads `ρ_i = σ₂(key + rel(Σ_(a ≤ j < i) e_j, 4))` (the evidence on `2^(−20)` bits, its
+    /// sum released once a place to the faces' grain); outside every act the bias alone, as before. Where the fovea's shares hold no
+    /// symbol the place carries no evidence, as its face is hers. Written `switched running` last on the fovea's line. The switch's key
+    /// still takes `π_i − r_i` at every place ([`FoveaRows::switch_returned`]); the evidence's path back into her logits and the kinds is
+    /// held (`agent-inferred`: the sum is the act's own record of which receiver it heard, read and never trained, as the formal thread's
+    /// "nothing learned" states). Why: on FWS's mean with no training (`tools/switch_ruler.py running=`), the switch held over the act
+    /// coded the lowercase reversals at 20.9 bits a row, their items 1 to 3 at 3.26 bits a place and 4 to 6 at 4.21; run along the act
+    /// it coded them at 4.70, 1.58 and 0.013, close-capitals 2.22 against 2.20 and the code panel within 0.002 bits a row (G18 a to d).
+    pub running: bool,
 }
 
 /// [the lead, December 2] One place's read by the fovea ([`FoveaRows::hypotheses`]): its shares, its top evidence, and each centre of the
@@ -123,7 +136,7 @@ enum Kind {
 impl FoveaRows {
     /// Founded at zero: every face is the field's before it, bit for bit.
     pub fn founded(alphabet: usize, width: usize) -> Self {
-        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false, asked: false, own_centres: false, meet: false, switch: Vec::new() }
+        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false, asked: false, own_centres: false, meet: false, switch: Vec::new(), running: false }
     }
 
     /// The kinds of hypothesis her state weighs: the held lags, the mirrors and each centre of the prior.
@@ -249,7 +262,7 @@ impl FoveaRows {
         let after = if self.prior.is_empty() { String::new() } else { format!("{}\n", line(&self.prior)) };
         let weigh = if self.weigh.is_empty() { String::new() } else { format!("{}\n", line(&self.weigh)) };
         let switch = if self.switch.is_empty() { String::new() } else { format!("{}\n", line(&self.switch)) };
-        format!("fovea {} {}{}{}{}{}{}\n{}\n{}{}{}", self.alphabet, self.width, if self.mirror { " mirror" } else { "" }, prior, weighed, if self.meet { " meet" } else { "" }, if self.switch.is_empty() { "" } else { " switched" }, line(&self.k), after, weigh, switch)
+        format!("fovea {} {}{}{}{}{}{}\n{}\n{}{}{}", self.alphabet, self.width, if self.mirror { " mirror" } else { "" }, prior, weighed, if self.meet { " meet" } else { "" }, if self.switch.is_empty() { "" } else if self.running { " switched running" } else { " switched" }, line(&self.k), after, weigh, switch)
     }
 
     /// The fovea's shares at place `i` from the places' classes and the code her face gave each place's symbol (on `2^(−20)` bits,
@@ -618,7 +631,7 @@ impl FoveaRows {
         if !weigh.is_empty() && weigh.len() != (2 + prior.len()) * width * if asked { 2 } else { 1 } + 2 {
             return refuse("a fovea's weighing that is not a slope a kind and two biases");
         }
-        Ok(Self { alphabet, width, k, mirror, prior, weigh, own, asked, own_centres, meet, switch })
+        Ok(Self { alphabet, width, k, mirror, prior, weigh, own, asked, own_centres, meet, switch, running: false })
     }
 }
 

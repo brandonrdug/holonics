@@ -547,6 +547,12 @@ impl Constitution {
                 return refuse("a fovea that is not the field's alphabet's and width's");
             }
             let words: Vec<&str> = head.split(' ').skip(3).collect();
+            // [the lead, December 2] `switched running` last ([`crate::field::fovea::FoveaRows::running`])
+            let running = words.last() == Some(&"running");
+            let words: Vec<&str> = if running { words[..words.len() - 1].to_vec() } else { words };
+            if running && words.last() != Some(&"switched") {
+                return refuse("a fovea's `running` not after `switched`");
+            }
             // [the lead, December 2] `meet` or `switched` last ([`crate::field::fovea::FoveaRows::meet`], [`crate::field::fovea::FoveaRows::switch`])
             let meet = words.last() == Some(&"meet");
             let switched = words.last() == Some(&"switched");
@@ -578,7 +584,9 @@ impl Constitution {
             }
             let weigh = if weighed { read_numbers::<i32>(lines.next())? } else { Vec::new() };
             let switch = if switched { read_numbers::<i32>(lines.next())? } else { Vec::new() };
-            field.fovea = Some(crate::field::fovea::FoveaRows::read(a, dw, k, mirror, prior, weigh, own, asked, own_centres, meet, switch)?);
+            let mut fovea = crate::field::fovea::FoveaRows::read(a, dw, k, mirror, prior, weigh, own, asked, own_centres, meet, switch)?;
+            fovea.running = running;
+            field.fovea = Some(fovea);
         }
         Ok(field)
     }
