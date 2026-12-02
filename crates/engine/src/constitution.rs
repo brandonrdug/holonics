@@ -150,6 +150,11 @@ pub struct Constitution {
     /// through its epoch) and which bounds what a one-sided level can hand the frontier on the state read. Forwards only: no reverse
     /// reads it, and it is not part of the state.
     pub ruler_level: u8,
+    /// [measurement; the lead, December 2, the formal thread's G46] Where set, **an act's edges held at offsets** `(H, L)`: under the acts'
+    /// edges ([`crate::field::fovea::FoveaRows::edged`]) an act with no earlier act to map it takes its operand as `[q + H, a − L)` in
+    /// place of the news change points, `q` its question's first place and `a` its own. A ruler standing in for a held offset; never read
+    /// from or written to a state.
+    pub ruler_edges: Option<(usize, usize)>,
     /// [measurement; agent-inferred, November 13, G176; the ring record's §4] Where set, **the release marked in the opening at strength**
     /// `α` on `2^(−16)`: an open, silent site `s` with `marks[s]` (the face a read before gave it, its shares) opens on `E(∗) +
     /// release(α (release(Σ_c w_c E(c), 16) − E(∗)), 16)` in each encoding its row enters ([`Constitution::opening_term`]), and stays silent
@@ -340,6 +345,39 @@ impl Constitution {
     }
 
     /// The material's layout.
+    /// [definition; the lead, December 2, the formal thread's G51] **A head's strand face** ([`crate::field::fovea::FoveaRows::head_face`]):
+    /// `m = Σ_(q ≤ t < s₀) Ĝ(t − q)⁻¹ E(u_t)`, each turned mode's moment encoding of the symbol (the strands' `E⁺` row of its class)
+    /// turned back by its ring's phase `t − q` places, the products released once a term to `2^(−16)`, read without the rings' fade (an
+    /// epoch read whole at its close); `D` wide, its first `2T` coordinates the face's real parts then its imaginary parts, the rest zero.
+    pub fn head_face(&self, classes: &[usize], q: usize, s0: usize) -> Vec<i32> {
+        let d = &self.declaration;
+        let (n, tm, dw) = (d.modes, d.moment_modes(), d.width);
+        let mut out = vec![0i32; dw];
+        if tm == 0 || 2 * tm > dw {
+            return out;
+        }
+        let row = |u: usize| -> &[i32] { let at = self.layout.moment_before + u * 2 * tm; &self.theta[at..at + 2 * tm] };
+        for h in (0..d.heads).filter(|&h| d.carries_moment(h) && !d.is_depth(h)) {
+            for li in 0..n {
+                let idx = d.moment_index(h) + li;
+                let (period, ring) = &self.rings[self.slot(h, li)];
+                let (mut re, mut im) = (0i128, 0i128);
+                for t in q..s0.min(classes.len()) {
+                    let e = row(classes[t]);
+                    let k = (t - q) % (*period).max(1);
+                    let Some(&(c, sn)) = ring.get(k) else { continue };
+                    // conj(ring) · E: (c − i sn)(er + i ei)
+                    let (er, ei) = (i128::from(e[idx]), i128::from(e[tm + idx]));
+                    re += release(i128::from(c) * er + i128::from(sn) * ei, MOVE_BITS);
+                    im += release(i128::from(c) * ei - i128::from(sn) * er, MOVE_BITS);
+                }
+                out[idx] = re.clamp(i128::from(i32::MIN), i128::from(i32::MAX)) as i32;
+                out[tm + idx] = im.clamp(i128::from(i32::MIN), i128::from(i32::MAX)) as i32;
+            }
+        }
+        out
+    }
+
     pub fn layout(&self) -> &Loci {
         &self.layout
     }
@@ -564,13 +602,31 @@ impl Constitution {
             // [the lead, December 2] then `weighed` ([`crate::field::fovea::FoveaRows::weigh`]), its line after the prior's
             // [the lead, December 2] and after it `asked`, then `own` or `own-centres` ([`crate::field::fovea::FoveaRows::own`])
             // [the lead, December 2] `edged` the weighing's last word ([`crate::field::fovea::FoveaRows::edged`])
+            // [the lead, December 2, the formal thread's G53] `headedge` after `edged` ([`crate::field::fovea::FoveaRows::head_edge`])
+            let head_edge = words.last() == Some(&"headedge");
+            let words: Vec<&str> = if head_edge { words[..words.len() - 1].to_vec() } else { words };
             let edged = words.last() == Some(&"edged");
+            if head_edge && !edged {
+                return refuse("a fovea's `headedge` not after `edged`");
+            }
             let words: &[&str] = if edged { &words[..words.len() - 1] } else { &words[..] };
             let own = words.last() == Some(&"own");
             let own_centres = words.last() == Some(&"own-centres");
             let words = if own || own_centres { &words[..words.len() - 1] } else { words };
+            // [the lead, December 2, the formal thread's G55] `headswitch` after `headface` ([`crate::field::fovea::FoveaRows::switch_head`])
+            let switch_head = words.last() == Some(&"headswitch");
+            let words = if switch_head { &words[..words.len() - 1] } else { words };
+            // [the lead, December 2, the formal thread's G51] `headface` after `head` ([`crate::field::fovea::FoveaRows::head_face`])
+            let head_face = words.last() == Some(&"headface");
+            if switch_head && !head_face {
+                return refuse("a fovea's `headswitch` not after `headface`");
+            }
+            let words = if head_face { &words[..words.len() - 1] } else { words };
             // [the lead, December 2] `head` after `asked` and `question` ([`crate::field::fovea::FoveaRows::head`])
             let head = words.last() == Some(&"head");
+            if head_face && !head {
+                return refuse("a fovea's `headface` not after `head`");
+            }
             let words = if head { &words[..words.len() - 1] } else { words };
             // [the lead, December 2] `question` after `asked` ([`crate::field::fovea::FoveaRows::question_only`])
             let question_only = words.last() == Some(&"question");
@@ -604,11 +660,14 @@ impl Constitution {
             fovea.running = running;
             fovea.question_only = question_only;
             fovea.head = head;
+            fovea.head_face = head_face;
+            fovea.switch_head = switch_head;
             fovea.edged = edged;
+            fovea.head_edge = head_edge;
             if edged && (fovea.weigh.is_empty() || fovea.prior.is_empty() && fovea.kinds() < 3) {
                 return refuse("a fovea's `edged` with no weighing");
             }
-            if !fovea.weigh.is_empty() && fovea.weigh.len() != fovea.kinds() * fovea.slope_width() + 2 {
+            if !fovea.weigh.is_empty() && fovea.weigh.len() != fovea.kinds() * fovea.slope_width() + 2 + usize::from(fovea.head_edge) {
                 return refuse("a fovea's weighing that is not a row a kind (the close's with `edged`) and two biases");
             }
             if gained && gain.len() != fovea.gain_len() {

@@ -519,7 +519,17 @@ impl crate::field::Constitution {
                 let read = self.face_of_heard(&pass.last[(n + t) * dw..(n + t + 1) * dw], &reaches, pass.heard_at(t, dw), pass.chart_at(t), pass.fovea_at(t))?;
                 let own = read.own.as_ref().unwrap_or(&read.face);
                 let cp: Vec<i64> = own.masses.iter().map(|&m| crate::field::face_code(m, own.total)).collect();
-                let lags = crate::field::fovea::FoveaRows::hypothesis_lags(classes, &pass.fovea_codes, t, f.mirror, crate::field::act_at(acts, t), &f.prior, &[]);
+                // [the formal thread's G52] where the field reads with its edges, the engine's in-span set, its close and its spent source
+                let span = f.edged.then(|| {
+                    let k = acts.iter().position(|&(_, a, b)| a <= t && t < b)?;
+                    let (q, a, _) = acts[k];
+                    let (end, tail) = crate::field::fovea::FoveaRows::span_by_earlier_act(classes, acts, k).unwrap_or_else(|| match self.ruler_edges {
+                        Some((h, l)) => ((q + h).min(a), a.saturating_sub(l).max(q + h).min(a)),
+                        None => (crate::field::fovea::FoveaRows::head_end(&pass.fovea_codes, q, a), crate::field::fovea::FoveaRows::tail_start(&pass.fovea_codes, q, a)),
+                    });
+                    Some((q, a, end, tail))
+                });
+                let lags = crate::field::fovea::FoveaRows::hypothesis_lags_spanned(classes, &pass.fovea_codes, t, f.mirror, crate::field::act_at(acts, t), &f.prior, &[], span.flatten(), f.head_edge);
                 // and the kinds' log-weights the field itself gives the place (on 2^-16 bits), the ruler's calibration
                 let terms = if f.weigh.is_empty() { Vec::new() } else { f.kind_terms(&read.read, pass.kinds_question(f, t)) };
                 Ok((classes[t], cp, lags.into_iter().map(|(at, e, k)| (classes[at], e, k, at)).collect(), terms))
@@ -542,6 +552,13 @@ impl crate::field::Constitution {
             .collect::<Result<_>>()?;
         let end = crate::field::fovea::FoveaRows::head_end(&pass.fovea_codes, q, a);
         let tail = crate::field::fovea::FoveaRows::tail_start(&pass.fovea_codes, q, a);
+        // [the formal thread's G51] where the keys read the head's strand face, that face, its end the tail law's where an earlier act maps
+        if self.fovea.as_ref().is_some_and(|f| f.head_face) {
+            let k = acts.iter().position(|&(_, aa, b)| aa <= a && a < b);
+            // [the formal thread's G56] the span's one head edge: the tail law's, else a held offset's, else the change point
+            let s0 = k.and_then(|k| crate::field::fovea::FoveaRows::span_by_earlier_act(classes, acts, k)).map_or_else(|| self.ruler_edges.map_or(end, |(h, _)| (q + h).min(a)), |(e, _)| e);
+            return Ok((self.head_face(classes, q, s0), end, tail));
+        }
         Ok((crate::field::fovea::FoveaRows::question_mean(&reads, q, end, dw), end, tail))
     }
 
@@ -605,6 +622,13 @@ impl crate::field::Constitution {
         Ok((0..classes.len()).map(|t| (pass.fovea_kinds.get(t).cloned().unwrap_or_default(), pass.fovea_prior.get(t).cloned().unwrap_or_default())).collect())
     }
 
+    /// [measurement; the lead, December 2, the formal thread's G50] [`Constitution::strand_faces_acted`] with the switch's `ρ` at every place
+    /// (on `2^(−16)`, empty where the fovea holds no switch).
+    pub fn strand_faces_rho_acted(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<(Vec<crate::field::TowerFace>, Vec<i64>)> {
+        let pass = self.strand_pass_acted(classes, false, past, second, &[], acts)?;
+        Ok((pass.faces, pass.fovea_rho))
+    }
+
     /// [`Constitution::strand_faces_of`] with the first places of her acts ([`crate::field::Region::acts`]), where the fovea's prior reads.
     pub fn strand_faces_acted(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<Vec<crate::field::TowerFace>> {
         Ok(self.strand_pass_acted(classes, false, past, second, &[], acts)?.faces)
@@ -622,18 +646,27 @@ impl crate::field::Constitution {
     /// row lays its known record and its own as acts, the last one's answer from `from`).
     #[allow(clippy::type_complexity)]
     pub fn strand_codes_acted(&self, rows: &[(Vec<usize>, usize, Vec<(usize, usize, usize)>)], past: bool, second: bool) -> Result<Vec<(i64, usize)>> {
+        Ok(self.strand_codes_switched(rows, past, second)?.into_iter().map(|(c, n, _)| (c, n)).collect())
+    }
+
+    /// [measurement; the lead, December 2, the formal thread's G40] [`Constitution::strand_codes_acted`] with the switch's `ρ` summed over
+    /// each row's answer places (on `2^(−16)`, zero where the fovea holds no switch).
+    #[allow(clippy::type_complexity)]
+    pub fn strand_codes_switched(&self, rows: &[(Vec<usize>, usize, Vec<(usize, usize, usize)>)], past: bool, second: bool) -> Result<Vec<(i64, usize, i64)>> {
         use rayon::prelude::*;
         rows.par_iter()
-            .map(|(classes, from, acts)| -> Result<(i64, usize)> {
+            .map(|(classes, from, acts)| -> Result<(i64, usize, i64)> {
                 // [the lead, December 2] the reference is her act: the fovea's prior reads from its first place
                 let pass = self.strand_pass_acted(classes, false, past, second, &[], acts)?;
                 let mut code = 0i64;
                 let mut n = 0usize;
-                for (f, &u) in pass.faces.iter().zip(classes).skip((*from).max(1)) {
+                let mut rho = 0i64;
+                for (t, (f, &u)) in pass.faces.iter().zip(classes).enumerate().skip((*from).max(1)) {
                     code += crate::field::ratio_code(f.masses[u], f.total);
+                    rho += pass.fovea_rho.get(t).copied().unwrap_or(0);
                     n += 1;
                 }
-                Ok((code, n))
+                Ok((code, n, rho))
             })
             .collect()
     }

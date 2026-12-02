@@ -9440,8 +9440,12 @@ extern "C" __global__ void field_fovea_codes(FieldWords w, const uint64_t *masse
 // head's end that read the operand's last place) reads instead the place before the question, its evidence its own with the close's
 // log-weight in place of its kind's, its weight summed into the close's slot. The hypotheses are read in the host's order (held lags, the
 // mirrors, the centres), each close at its source's turn.
-extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *codes, uwide *weights, uwide *none, int64_t *tops, uwide *weights2, uint32_t preview, uint32_t mirrors, const uint32_t *acts, const int32_t *prior, uint32_t H, uwide *pw, uint32_t *pcls, const int64_t *kt, uint32_t K, uint32_t *tkind, uwide *wmir, uint32_t edged, const uint32_t *spans) {
-    const uint32_t HC = edged && H > 0 ? H - 1 : H;
+// [the lead, December 2, the formal thread's G53] With `hedge` (the host's `FoveaRows::head_edge`): `H` counts the centres, the close and the
+// run from the head edge after it (its slot `H − 1`, the close's `H − 2`), the run reading `end + (i − a)` at each act site inside the
+// operand, standing whatever its agreement (the held lag `i − at`'s), its kind the last; it takes that held lag's place, read first.
+extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *codes, uwide *weights, uwide *none, int64_t *tops, uwide *weights2, uint32_t preview, uint32_t mirrors, const uint32_t *acts, const int32_t *prior, uint32_t H, uwide *pw, uint32_t *pcls, const int64_t *kt, uint32_t K, uint32_t *tkind, uwide *wmir, uint32_t edged, const uint32_t *spans, uint32_t hedge) {
+    const uint32_t extra = (edged ? 1u : 0u) + (edged && hedge ? 1u : 0u);
+    const uint32_t HC = H >= extra ? H - extra : 0;
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
         none[t] = 0;
         tops[t] = 0;
@@ -9509,7 +9513,11 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
         const auto inside = [&](uint64_t at) -> bool { return !spanned || (end <= at && at < tail); };
         const auto held_closes = [&](uint64_t at) -> bool { return spanned && q0 >= 1 && at == tail && at >= off && at - off == end; };
         const auto mirror_closes = [&](uint64_t at) -> bool { return spanned && q0 >= 1 && at + 1 == end && at + off + 1 == tail; };
-        const uint32_t ck = K > 0 ? K - 1 : 0;
+        const uint32_t ek = K > 0 ? K - 1 : 0;
+        const uint32_t ck = K > 1 && hedge ? K - 2 : (K > 0 ? K - 1 : 0);
+        // [the formal thread's G53] the run from the head edge at this place, where it stands: its read place and its held lag
+        const bool edge_on = spanned && hedge && end + off < tail && end + off < i;
+        const uint64_t edge_at = edge_on ? end + off : 0, edge_d = edge_on ? i - edge_at : 0;
         // [the formal thread's G35] a source read whole is spent: where a close stands no hypothesis reads the operand (the host's
         // `FoveaRows::lags_of`), so whether one stands is read first
         bool closing = false;
@@ -9543,7 +9551,14 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
             }
             any = true;
         };
+        if (edge_on && !closing) {
+            bool met;
+            see(at_face(evidence(edge_d, &met) + term(ek)), ek);
+        }
         for (uint64_t d = 1; d < i; d++) {
+            if (edge_on && d == edge_d) {
+                continue;
+            }
             bool met;
             const wide raw = evidence(d, &met);
             if (!met) {
@@ -9593,10 +9608,24 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
         const auto close_add = [&](wide e) {
             const uwide wv = (uwide)below_one_face(e - top, w.face, w.digits);
             weights[t * w.A + cls(q0 - 1)] += wv;
-            pw[t * H + (H - 1)] += wv;
-            pcls[t * H + (H - 1)] = cls(q0 - 1);
+            pw[t * H + HC] += wv;
+            pcls[t * H + HC] = cls(q0 - 1);
         };
+        if (edge_on && !closing) {
+            bool met;
+            const uwide wv = (uwide)below_one_face(at_face(evidence(edge_d, &met) + term(ek)) - top, w.face, w.digits);
+            weights[t * w.A + cls(edge_at)] += wv;
+            // (its parafovea read as the host reads every kind after the mirrors', the place before)
+            if (preview && edge_at >= 1) {
+                weights2[t * w.A + cls(edge_at - 1)] += wv;
+            }
+            pw[t * H + HC + 1] = wv;
+            pcls[t * H + HC + 1] = cls(edge_at);
+        }
         for (uint64_t d = 1; d < i; d++) {
+            if (edge_on && d == edge_d) {
+                continue;
+            }
             bool met;
             const wide raw = evidence(d, &met);
             if (!met) {
@@ -9892,7 +9921,9 @@ extern "C" __global__ void field_fovea_prior_back(FieldWords w, const uint32_t *
 // One thread a site.
 // [the lead, December 2] Where the kinds read the question (`SW = 2D`), a site inside an act adds `⟨a'_k, q̄_t⟩` in the same release, `q̄`
 // from `field_fovea_question`; `SW = D` otherwise. The biases stand after the slopes, `weigh[K SW + k]`.
-extern "C" __global__ void field_fovea_kind_terms(FieldWords w, const int32_t *fread, const int32_t *weigh, uint32_t K, int64_t *kt, uint32_t SW, const int32_t *qbar, const uint32_t *sacts) {
+// [the lead, December 2, the formal thread's G53] `he` the run from the head edge's kind (`0xffffffff` where none), its bias the weighing's
+// third.
+extern "C" __global__ void field_fovea_kind_terms(FieldWords w, const int32_t *fread, const int32_t *weigh, uint32_t K, int64_t *kt, uint32_t SW, const int32_t *qbar, const uint32_t *sacts, uint32_t he) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
         const bool asked = SW > w.D && sacts[t] != 0xffffffffu;
         for (uint32_t k = 0; k < K; k++) {
@@ -9905,7 +9936,7 @@ extern "C" __global__ void field_fovea_kind_terms(FieldWords w, const int32_t *f
                     sum += (wide)weigh[(uint64_t)k * SW + w.D + j] * (wide)qbar[t * w.D + j];
                 }
             }
-            kt[t * K + k] = (int64_t)rel(sum, MATERIAL_BITS) + (k < 2 ? (int64_t)weigh[(uint64_t)K * SW + k] : 0);
+            kt[t * K + k] = (int64_t)rel(sum, MATERIAL_BITS) + (k < 2 ? (int64_t)weigh[(uint64_t)K * SW + k] : (k == he ? (int64_t)weigh[(uint64_t)K * SW + 2] : 0));
         }
     }
 }

@@ -320,6 +320,12 @@ impl StrandForward {
         if f.head { self.fovea_head.get(t) } else { self.fovea_question.get(t) }.filter(|v| !v.is_empty()).map(Vec::as_slice)
     }
 
+    /// [the lead, December 2, the formal thread's G55] The question the switch's key reads at open place `t`: the head's strand face where
+    /// the switch reads it ([`crate::field::fovea::FoveaRows::switch_head`]), else the question's whole mean read; none outside every act.
+    pub(crate) fn switch_question(&self, f: &crate::field::fovea::FoveaRows, t: usize) -> Option<&[i32]> {
+        if f.switch_head { self.fovea_head.get(t) } else { self.fovea_question.get(t) }.filter(|v| !v.is_empty()).map(Vec::as_slice)
+    }
+
     /// The fovea's shares at open place `t`, where the field holds a fovea.
     pub(crate) fn fovea_at(&self, t: usize) -> Option<&[(usize, i64)]> {
         self.fovea.get(t).map(Vec::as_slice).filter(|f| !f.is_empty())
@@ -2390,15 +2396,33 @@ impl Constitution {
                     if f.asked || !f.switch.is_empty() {
                         out.fovea_question = (0..n).map(|t| crate::field::question_at(acts, t).map(|(q, a)| crate::field::fovea::FoveaRows::question_mean(&reads, q, a, dw)).unwrap_or_default()).collect();
                     }
-                    // [the lead, December 2] the switch's ρ at each place from the question it stands in
-                    if !f.switch.is_empty() {
-                        out.fovea_rho = (0..n).map(|t| self.switch_rho(f.switch_logit(out.fovea_question.get(t).filter(|v| !v.is_empty()).map(Vec::as_slice)))).collect();
-                    }
                     // [the lead, December 2, the formal thread's G28] and where the kinds read the question's head, its mean read, the head
                     // ending where her news rises from the template to the operand (her face's codes before the fovea, which the
                     // hypotheses read)
                     if f.head && f.asked {
-                        out.fovea_head = (0..n).map(|t| crate::field::question_at(acts, t).map(|(q, a)| crate::field::fovea::FoveaRows::question_mean(&reads, q, crate::field::fovea::FoveaRows::head_end(&codes, q, a), dw)).unwrap_or_default()).collect();
+                        out.fovea_head = (0..n)
+                            .map(|t| {
+                                crate::field::question_at(acts, t)
+                                    .map(|(q, a)| {
+                                        // [the formal thread's G51] the head's strand face, its end the tail law's where an earlier act maps
+                                        if f.head_face {
+                                            let k = acts.iter().position(|&(_, aa, b)| aa <= t && t < b);
+                                            // [the formal thread's G56] the span's one head edge: the tail law's, else a held offset's, else the change point
+                                            let s0 = k.and_then(|k| crate::field::fovea::FoveaRows::span_by_earlier_act(classes, acts, k)).map_or_else(|| self.ruler_edges.map_or_else(|| crate::field::fovea::FoveaRows::head_end(&codes, q, a), |(h, _)| (q + h).min(a)), |(e, _)| e);
+                                            self.head_face(classes, q, s0)
+                                        } else {
+                                            crate::field::fovea::FoveaRows::question_mean(&reads, q, crate::field::fovea::FoveaRows::head_end(&codes, q, a), dw)
+                                        }
+                                    })
+                                    .unwrap_or_default()
+                            })
+                            .collect();
+                    }
+                    // [the lead, December 2] the switch's ρ at each place from the question it stands in ([the formal thread's G55] or from the
+                    // head's strand face, `headswitch`)
+                    if !f.switch.is_empty() {
+                        let sw_q = |t: usize| if f.switch_head { out.fovea_head.get(t) } else { out.fovea_question.get(t) };
+                        out.fovea_rho = (0..n).map(|t| self.switch_rho(f.switch_logit(sw_q(t).filter(|v| !v.is_empty()).map(Vec::as_slice)))).collect();
                     }
                     let kinds_q = |t: usize| if f.head { out.fovea_head.get(t) } else { out.fovea_question.get(t) };
                     (0..n).map(|t| f.kind_terms(&reads[t], kinds_q(t).filter(|v| !v.is_empty()).map(Vec::as_slice))).collect()
@@ -2417,10 +2441,14 @@ impl Constitution {
                 // points
                 let k = acts.iter().position(|&(_, a, b)| a <= t && t < b)?;
                 let (q, a, _) = acts[k];
-                let (end, tail) = crate::field::fovea::FoveaRows::span_by_earlier_act(classes, acts, k).unwrap_or_else(|| (crate::field::fovea::FoveaRows::head_end(&codes, q, a), crate::field::fovea::FoveaRows::tail_start(&codes, q, a)));
+                let (end, tail) = crate::field::fovea::FoveaRows::span_by_earlier_act(classes, acts, k).unwrap_or_else(|| match self.ruler_edges {
+                    // [the formal thread's G46] a ruler's held offsets
+                    Some((h, l)) => ((q + h).min(a), a.saturating_sub(l).max(q + h).min(a)),
+                    None => (crate::field::fovea::FoveaRows::head_end(&codes, q, a), crate::field::fovea::FoveaRows::tail_start(&codes, q, a)),
+                });
                 Some((q, a, end, tail))
             };
-            let reads: Vec<crate::field::fovea::FoveaRead> = (0..n).map(|t| crate::field::fovea::FoveaRows::hypotheses_spanned(&self.exponential, classes, &codes, t, preview, mirror, crate::field::act_at(acts, t), prior, &terms[t], own, span(t))).collect();
+            let reads: Vec<crate::field::fovea::FoveaRead> = (0..n).map(|t| crate::field::fovea::FoveaRows::hypotheses_spanned(&self.exponential, classes, &codes, t, preview, mirror, crate::field::act_at(acts, t), prior, &terms[t], own, span(t), self.fovea.as_ref().is_some_and(|f| f.head_edge))).collect();
             out.fovea_top = reads.iter().map(|r| r.top).collect();
             out.fovea_prior = reads.iter().map(|r| r.priors.clone()).collect();
             out.fovea_kinds = reads.iter().map(|r| r.kinds.clone()).collect();
@@ -2456,7 +2484,8 @@ impl Constitution {
                     .collect::<Result<_>>()?;
                 out.fovea_rho = (0..n)
                     .map(|t| {
-                        let key = f.switch_logit(out.fovea_question.get(t).filter(|v| !v.is_empty()).map(Vec::as_slice));
+                        let sw_q = if f.switch_head { out.fovea_head.get(t) } else { out.fovea_question.get(t) };
+                        let key = f.switch_logit(sw_q.filter(|v| !v.is_empty()).map(Vec::as_slice));
                         let run = crate::field::question_at(acts, t).map_or(0, |(_, a)| release(ev[a..t].iter().map(|&e| i128::from(e)).sum(), READ_BITS - FACE_BITS) as i64);
                         self.switch_rho(key + run)
                     })
