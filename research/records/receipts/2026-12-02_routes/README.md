@@ -66,6 +66,7 @@ Both checks are synthetic only. No state of the machine is read, and no card is 
   - G55's read (14:06 UTC; with the switch's key on the head face, Z5 expects about 61 of the 64 lowercase moves whole), and G56, fixed at 14:06 UTC.
   - G56's read (14:12 UTC; with one head edge for the span and the face, Z5 reads the plain long copies at 1.504 bits a row with the edges held).
   - G38's and G45's reads (14:14 UTC; FWKG's key ran shut on acts and spared the products), and G57, fixed at 14:15 UTC.
+  - G57a's read (14:17 UTC; the switch shut on every built value, under 0.01, and open on the moves where she does not hold them; a move's mean `ρ` stays at the prior where both receivers agree).
 - `checks.py` holds the two routes under the line's rate, under a leak, with fresh sets and with the store's own gain. Run it with
   `python3 -I checks.py` (numpy).
 - `checks.out` is its output: 2.6 s wall time on one host thread of a cloud container.
@@ -108,4 +109,4 @@ faster than the leak (`η/ε = 4`).
   `ρ` to 0.0001 and codes her face alone (0.738 against 0.737), where the fovea's own code sets it to 1.0.
 
 **On the lead's state.** G3 was scored by the lead (two counts missed, one held), and so were G5 and G6 (in GUESSES with their
-misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G19 held three of four, and FWR is not taken. G4, G16, G22, G38 and G45 (on FWKG), G47b and G57 await its reads and arms.
+misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G19 held three of four, and FWR is not taken. G4, G16, G22, G38 and G45 (on FWKG), G47b and G57b await its reads and arms.
