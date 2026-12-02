@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Controls of tools/unfold_world.py: the class every step keeps, the head's bound, the quotient as the product's chain read upward,
 the surface's state lines (one length, held columns, each step one division of symbols on the line above) written downward for a
-product and upward for a quotient, the world's reading of a written chain with a planted fault, and a coarser chain as the same law
-at a higher radix. Run by gate 1."""
+product and upward for a quotient, a sum's and a difference's lines (two strands, the head's operands at the edges of their
+numbers), the world's reading of a written chain with a planted fault, a coarser chain as the same law at a higher radix, and the worked chain
+(each step a state and two plain records, with every stated move checked on the text). Run by gate 1."""
 import random
 import sys
 from pathlib import Path
@@ -104,6 +105,35 @@ def main():
     with_zeros = [l.lstrip("0") or "0" for l in u.quotient_chain(25179, 3)[0]]
     check("past its leading zeros a quotient's lines are its product's, read upward", with_zeros[1:] == u.product_chain(8393, 3)[0][::-1])
 
+    # A sum's and a difference's surface: two strands under one head. Every line names the value; a line follows the line above by one
+    # division of three symbols that stand there at the edges of their numbers (the digit before each operator, the digit after the
+    # second); a spent strand stands as `0`; the lines number one less than the longer operand's places, and the last step is the plain
+    # answer.
+    strands = True
+    for _ in range(600):
+        x, y = rng.randrange(10 ** rng.randrange(1, 8)), rng.randrange(10 ** rng.randrange(1, 8))
+        for sign in (1, -1):
+            a, c = (x, y) if sign > 0 else (max(x, y), min(x, y))
+            op = "+" if sign > 0 else "-"
+            lines, answer = u.sum_chain(a, c, sign)
+            question, rest = u.sum_record(a, c, sign)
+            strands &= (question + rest).split("\n")[1:] == lines + [answer] if lines else rest == answer
+            strands &= answer == str(a + sign * c) and len(lines) == max(len(str(a)), len(str(c))) - 1
+            strands &= all(u.line_class(l) == a + sign * c and u.line_operator(l) == (op, None) for l in lines)
+            for above, line in zip([f"{a} {op} {c} {op} 0 "] + lines, lines):
+                wa, w = above.split(" "), line.split(" ")
+                Xa, Ya, ca, Da = int(wa[0]), int(wa[2]), int(wa[4]), wa[5]
+                X, Y, cc, D = int(w[0]), int(w[2]), int(w[4]), w[5]
+                strands &= (X, Y) == (Xa // 10, Ya // 10) and D[1:] == Da and cc in (0, 1) and w[1] == w[3] == op
+                strands &= int(wa[0][-1]) + sign * int(wa[2][-1]) + sign * ca == sign * 10 * cc + int(D[0])
+                strands &= w[0] == (wa[0][:-1] or "0") and w[2] == (wa[2][:-1] or "0")
+    check("a sum's and a difference's lines name the value, and the head's operands are the edges of the line above", strands)
+    check("the sum's sketch", u.sum_record(774, 399) == ("774 + 399 = ", "\n77 + 39 + 1 3\n7 + 3 + 1 73\n1173"))
+    check("the difference's sketch", u.sum_record(774, 399, -1) == ("774 - 399 = ", "\n77 - 39 - 1 5\n7 - 3 - 1 75\n375"))
+    check("a spent strand stands as zero, and a difference's answer drops its leading zeros",
+          u.sum_record(1234, 56) == ("1234 + 56 = ", "\n123 + 5 + 1 0\n12 + 0 + 0 90\n1 + 0 + 0 290\n1290")
+          and u.sum_record(100, 99, -1) == ("100 - 99 = ", "\n10 - 9 - 1 1\n1 - 0 - 1 01\n1") and u.sum_record(7, 8) == ("7 + 8 = ", "15"))
+
     # The world's reading of a written chain, with a planted fault (a ruler's null is held to a planted law).
     lines, answer = u.product_chain(8393, 3)
     check("the finest chain is kept, fine and whole", u.lawful(8393, "*", 3, lines + [answer]) == (True, True, True))
@@ -117,6 +147,17 @@ def main():
           u.lawful(25180, "/", 3, qlines + [qanswer]) == (True, True, True)
           and u.lawful(25180, "/", 3, [qlines[0], qlines[1].replace("1 180", "2 180")] + qlines[2:] + [qanswer]) == (False, False, True)
           and u.lawful(25180, "/", 3, qlines + ["8393 r 0"]) == (False, False, False))
+
+    slines, sanswer = u.sum_chain(774, 399)
+    check("a sum's chain is kept, fine and whole, a skipped line keeps it, and a planted carry is read",
+          u.lawful(774, "+", 399, slines + [sanswer]) == (True, True, True)
+          and u.lawful(774, "+", 399, [slines[1], sanswer]) == (True, False, True)
+          and u.lawful(774, "+", 399, [slines[0].replace("+ 1 3", "+ 0 3"), slines[1], sanswer]) == (False, False, True)
+          and u.lawful(774, "+", 399, slines + ["1273"]) == (False, False, False))
+    dlines, danswer = u.sum_chain(774, 399, -1)
+    check("a difference's chain is kept, fine and whole, and a sum's line in it is read",
+          u.lawful(774, "-", 399, dlines + [danswer]) == (True, True, True)
+          and u.lawful(774, "-", 399, [dlines[0], "7 + 3 + 1 75", danswer]) == (False, False, True))
 
     # A coarser chain is the same law at a higher radix: its states are every second state of the finer chain.
     coarse = True
@@ -136,6 +177,38 @@ def main():
     lines, _ = u.quotient_chain(86419746, 7)
     c = u.census(lines)
     check("the census reads a quotient's held places", c["held"] >= 42 and c["held"] + c["slid"] + c["other"] == c["places"])
+
+    # The worked chain: each step a state and two plain records. Every state names the product; each record is true as a plain
+    # record; every stated move holds on the text (the head's operands ten places back at every width and step, the carry 16 or 18,
+    # the new settled digit two); the far moves span the operand's width and 30 to 35 places more; and the asks are the records'
+    # answers, two a place.
+    worked = moves = True
+    far_by_width = {}
+    for a, m in cases + [(rng.randrange(10 ** (w - 1), 10 ** w), rng.randrange(10)) for w in range(2, 9) for _ in range(60)]:
+        lines, answer = u.worked_chain(a, m)
+        question, rest = u.worked_record(a, m)
+        text, sources = u.worked_sources(a, m)
+        width = len(str(a))
+        worked &= text == question + rest and answer == str(a * m) and len(lines) == (3 * width if width > 1 else 0)
+        worked &= all(u.worked_class(l) == a * m and u.read_worked(l)[2] == m for l in lines[0::3])
+        worked &= all(eval(l.split(" = ")[0]) == int(l.split(" = ")[1]) for l in lines if " = " in l)
+        worked &= [text[i:j] for i, j in u.asks(text)] == ([l.split(" = ")[1] for l in lines if " = " in l] or [answer])
+        at = len(text) - len(sources)
+        worked &= at == len(question) + (1 if lines else 0)
+        for j, (symbol, kind, lag) in enumerate(sources):
+            moves &= text[at + j] == symbol and (kind not in ("near", "far") or text[at + j - lag] == symbol)
+            moves &= kind != "near" or lag in (2, 3, 10, 16, 18)
+            if kind == "far" and j > len(lines[0]):
+                far_by_width.setdefault(width, set()).add(lag)
+    check("a worked chain's states name the product, its records are plain records, and its asks are their answers", worked)
+    check("a worked chain's every stated move holds on its text, the near ones at lags 2, 3, 10, 16 and 18", moves)
+    check("a worked chain's far moves span the operand's width and 30 to 35 places more, so each added place moves them one on",
+          all(far_by_width[w] <= set(range(w + 30, w + 36)) for w in range(2, 9)))
+    check("the worked sketch", u.worked_record(7583, 5) == ("7583 * 5 = ", "\n7583 * 5 + 0\n3 * 5 = 15\n15 + 0 = 15\n5 758 * 5 + 1\n8 * 5 = 40\n40 + 1 = 41"
+          "\n15 75 * 5 + 4\n5 * 5 = 25\n25 + 4 = 29\n915 7 * 5 + 2\n7 * 5 = 35\n35 + 2 = 37\n37915"))
+    check("a worked chain of one place is the plain record", u.worked_record(7, 5) == ("7 * 5 = ", "35") and u.asks("7 * 5 = 35") == [(8, 10)])
+    check("a worked state with a carry one low names another class",
+          u.worked_class("15 75 * 5 + 4") == 37915 and u.worked_class("15 75 * 5 + 3") == 37815 and u.worked_class("5 * 5 = 25") is None)
 
 
 if __name__ == "__main__":

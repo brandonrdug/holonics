@@ -1,0 +1,45 @@
+trained
+  lines (m>=2, a next digit stands)                       108
+  carry = the reference's                                 30
+  digit = the reference's                                 15
+  carry = tens of consumed*m                              28
+  carry = tens of next*m (the digit on her line)          22
+  carry = tens of consumed*m + carry in                   30
+  carry = the carry in (the old carry kept)               27
+  digit = units of consumed*m                             10
+  digit = units of next*m                                 11
+  digit = the consumed digit                              15
+  digit = the next digit                                  9
+  digit = the settled digit behind it (repeats)           7
+  digit = units of m + her carry                          9
+  carry chance (reference carry's commonest value share)  0
+unseen
+  lines (m>=2, a next digit stands)                       247
+  carry = the reference's                                 61
+  digit = the reference's                                 28
+  carry = tens of consumed*m                              65
+  carry = tens of next*m (the digit on her line)          54
+  carry = tens of consumed*m + carry in                   61
+  carry = the carry in (the old carry kept)               53
+  digit = units of consumed*m                             30
+  digit = units of next*m                                 33
+  digit = the consumed digit                              25
+  digit = the next digit                                  29
+  digit = the settled digit behind it (repeats)           57
+  digit = units of m + her carry                          28
+  carry chance (reference carry's commonest value share)  0
+all
+  lines (m>=2, a next digit stands)                       355
+  carry = the reference's                                 91
+  digit = the reference's                                 43
+  carry = tens of consumed*m                              93
+  carry = tens of next*m (the digit on her line)          76
+  carry = tens of consumed*m + carry in                   91
+  carry = the carry in (the old carry kept)               80
+  digit = units of consumed*m                             40
+  digit = units of next*m                                 44
+  digit = the consumed digit                              40
+  digit = the next digit                                  38
+  digit = the settled digit behind it (repeats)           64
+  digit = units of m + her carry                          37
+  carry chance (reference carry's commonest value share)  0
