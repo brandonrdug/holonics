@@ -24,7 +24,7 @@ impl Constitution {
         let rings: Vec<(usize, Vec<(i64, i64)>)> = ring_periods(declaration.turned_slots(), declaration.reach).into_iter().map(|n| (n, (0..n.min(declaration.reach)).map(|r| ring_phasor(r, n, pi)).collect())).collect();
         let exponential = Exponential::new(FACE_BITS);
         let decays = rings.iter().map(|&(n, _)| (0..declaration.reach).map(|d| skin_decay(d, n, pi, &exponential)).collect()).collect();
-        let mut out = Self { declaration, theta, layout, rings, decays, exponential, fine: Exponential::new(MATERIAL_BITS), pi, scale: None, per_blank_clock: false, bare_stretch: false, mirror_strength: None, lock_carry: None, ruler_leak: None, ruler_leak_hold: false, ruler_scan_carry: false, ruler_friction: None, ruler_skin_k: None, ruler_skin_places: false, ruler_cut: None, fade_skin_k: None, twin_skin_k: Vec::new(), twin_decays: Vec::new(), ruler_state_grain: None, ruler_lane_grain: None, ruler_far: 0, ruler_level: 0, mark: None, word: None, heard: None, chart: None, fovea: None };
+        let mut out = Self { declaration, theta, layout, rings, decays, exponential, fine: Exponential::new(MATERIAL_BITS), pi, scale: None, per_blank_clock: false, bare_stretch: false, mirror_strength: None, lock_carry: None, ruler_leak: None, ruler_leak_hold: false, ruler_scan_carry: false, ruler_friction: None, ruler_skin_k: None, ruler_skin_places: false, ruler_cut: None, fade_skin_k: None, twin_skin_k: Vec::new(), twin_decays: Vec::new(), ruler_state_grain: None, ruler_lane_grain: None, ruler_far: 0, ruler_level: 0, ruler_edges: None, mark: None, word: None, heard: None, chart: None, fovea: None };
         // [the lead, November 24] A field whose rings hold their fades forms their skins from its material ([`Declaration::fade`]).
         out.refresh_fade().expect("a fade past its chart");
         out
@@ -1857,6 +1857,23 @@ impl Learner {
         let from: Vec<Option<usize>> = (0..w0).map(Some).chain(weigh_from.into_iter().map(|o| o.map(|i| w0 + i))).chain((old_end..total).map(Some)).collect();
         if from.len() != field.material_len() {
             return refuse("a fovea's edges whose material does not map whole");
+        }
+        self.with_field_mapped(field, from)
+    }
+
+    /// [the lead, December 2, the formal thread's G53] The state with the run from the head edge laid at zero ([`crate::field::fovea::FoveaRows::head_edge`]).
+    pub fn with_fovea_head_edge(&self) -> Result<Self> {
+        let Some(f) = self.field.fovea.as_ref() else { return refuse("a run from the head edge on a field with no fovea") };
+        let at = self.field.fovea_at().ok_or(TowerError::Refused("a fovea with no place in the material"))?;
+        let w0 = at + f.k.len() + f.prior.len();
+        let old_end = w0 + f.weigh.len();
+        let total = self.field.material_len();
+        let (edged, weigh_from) = f.with_head_edge()?;
+        let mut field = self.field.clone();
+        field.fovea = Some(edged);
+        let from: Vec<Option<usize>> = (0..w0).map(Some).chain(weigh_from.into_iter().map(|o| o.map(|i| w0 + i))).chain((old_end..total).map(Some)).collect();
+        if from.len() != field.material_len() {
+            return refuse("a run from the head edge whose material does not map whole");
         }
         self.with_field_mapped(field, from)
     }

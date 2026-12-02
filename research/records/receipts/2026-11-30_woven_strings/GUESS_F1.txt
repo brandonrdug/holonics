@@ -1124,3 +1124,232 @@ lined cross panel 5.379 / 5.568 / 5.612; the code panel 0.2864 / 0.2886 / 0.2902
 MISSED: copy-capitals 0.032 over (0.02 the band), copy-digits' ρ 0.121 under (0.05 the band). (c) HELD: copies 4.053 (within 0.05),
 the cross panel 2.975 (2.98 or under). The kinds' total still closes the capitals' and digits' copies (agent-inferred, not read: their
 held run's kind does not hold the whole of the kinds' weight at the act's first place).
+
+GUESS_G43 and GUESS_G44, the formal thread's (fixed by them 12:12 and 12:25 UTC), scored 2026-12-02 12:50 UTC by the lead on g44r
+(read-kind-covectors, host, e5vg: 4 sections of FWRB0's pass, FWK0 against FWRB0, over the pair contacts and the carry circles, N =
+1,021,472 entries, a chance cosine 1/√N = 0.00099; d_P the covector of the cross panel's 32 width-one product rows under FWRB0, their
+answers compared; a step's move read by C(·,·), read-world-covectors' product; 1,244 s). Over the four sections, each kind's difference of
+steps (FWK0 less FWRB0) along Δ = FWK MEAN.1800 − FWRB MEAN.1800 (share, cosine) and along d_P (share), and its covector power A / B:
+products (58 regions) 0.473, 0.00241; 0.287; 0.995. Digit moves (1 region) 0.0001, 0.00044; 0.0004; 1.000. Capital moves (16) 2.057,
+0.00140; 0.542; 1.627. Bracket moves (2) −0.020, −0.00246; 0.002; 1.016. Sums and differences (20) 0.141, 0.00168; 0.105; 1.001. The
+sentence world (15) −0.047, −0.00030; 0.105; 1.009. The code world (105) −1.604, −0.00138; −0.041; 1.006. Prose (194 stretches) 0, 0; 0;
+1.000 (the kinds and the shut switch leave it untouched). The summed difference along d_P is −3.29e9 (it lowers the products' code), and
+by section +0.13e9, +1.09e9, −0.70e9, −3.79e9: four sections do not tell its sign.
+G43: (a) MISSED (digit moves 0.0001; her mix held one digit-move region in four sections). (b) MISSED along Δ (products 0.47), at
+cosines of chance, which G44 (a) reads.
+G44: (a) HELD: every cosine with Δ under 3/√N (the largest 0.00285, sentences in section 3), and the code world's share changes sign
+across the sections (+716, −470, +149, −1,641). (b) MISSED: along d_P the first-order sum lowers the products' code and does not
+resolve at four sections; of it, code, sentences, capitals and digits give 0.607 and sums, differences and products 0.392. (c) MISSED:
+the capitals' moves give her rows 1.63 times their power under FWRB0's parts (raised, not starved); digits, sentences and code within 1%;
+products within 3% (0.995). The kinds do not explain her rows away at the founding.
+
+GUESS_G45, the formal thread's (fixed by them 12:52 UTC), entered 2026-12-02 12:52 UTC by the lead before FWKG trains (p330): FWKG's
+MEAN.1800 read as G41 read FWRB's, its trained material with FWK0's founded fovea parts, on the plain cross panel:
+- (a) the width-one products under 1.30 bits a row (FWRB's material so read 0.966, FWK's own state 2.208);
+- (b) where (a) misses, d_P read along the trajectory (FWK's MEAN.600 fovea parts against FWRB's, on FWRB's MEAN.600 material) gives the
+  open kinds over half the rise.
+
+GUESS_G36 scored 2026-12-02 13:03 UTC, on p329 (FWED, FWE0 with the acts' edges, under e5vc beside FWK under e5v8; parity of e5vc EQUAL on
+three sections, gate 3 of e5vc EQUAL on read, writer and engine; 1,800 sections at a median of 1,067 ms). Writes at +1,800 on the lined
+cross panel: the lowercase moves 17 of 64 whole with their stop (copies 13 of 32, reversals 4 of 32; FWK 0 and 0), e.g. `copy r v j v f f
+c = r v j v f f c`, `reverse v h g q = q g h v`, `reverse r t = t r`, and beside them `reverse m g b v c = v c v b g`, `copy e w a =
+e.getDauth_…`; the lined cross panel 461 of 672 whole (FWK 438), the lined code panel 220 of 256 (222); the long copies laid as lined 14
+of 32 whole (FWK 0); the plain cross panel 452 (456), the plain code panel 225 (230); squares: copy-reverse close 46 (FWK 44), sums 45 (42).
+Bits a row at MEAN.1800, FWED / FWK, lined: lowercase copies 1.562 / 15.079 (stop 0.006 / 9.772, Σ_rows 2^(−c) 14.50 / 0.16 of 32),
+reversals 3.574 / 25.920 (stop 0.001 / 19.483, Σ 4.81 / 0.03), copy-capitals 0.136 / 0.184 (stop 0.000), reverse-capitals 0.013 / 0.043
+(stop 0.000), close-capitals 2.808 / 2.834 (stop 0.001), sums 0.223 / 0.188, differences 0.377 / 0.326, the lined cross panel 3.622 /
+5.379, the lined code panel 0.2810 / 0.2637, the lined long copies 2.99 / 33.35. Plain: the cross panel 2.881 / 3.008, lowercase copies
+2.787 / 4.045, reversals 1.555 / 2.655, close-capitals 1.869 / 1.915, sums 0.507 / 0.389, differences 0.405 / 0.333, products of width one
+1.268 / 2.208, the code panel 0.2672 / 0.2864, and the plain long copies 74.33 / 4.58 (20 of 32 rows over 20 bits; FWE0 itself 119.44,
+FWK0 7.63). The held passage as strands: FWED's pair 1.4099 nats a place, FWK's 1.4098.
+(a) MISSED by its letter: 17 of 64 written whole (20 the line), FWK 0 (3 or fewer HELD). (b) MISSED: Σ 19.31 of 64 (24 the line); the
+lowercase stops 0.001 and 0.006 (under 0.1) and the capitals' 0.000 to 0.001 (under 0.05) HELD. (c) the strands HELD (+0.0001); the
+plain close-capitals (−0.045) and differences (+0.073) within their bands, the plain sums past theirs on the worse side (+0.118 against
+0.1); the code panel within ±0.03 (plain −0.019, lined +0.017). Not in the guess: a plain long copy, with no earlier act to give its
+tail, takes its edges from the news change points, which misplace them on long operands, so the close and the spent source cut the copy
+(FWE0 119 bits a row at its founding against FWK0's 7.6); laid as lined, where the tail law reads them, the long copies fall to 3.0.
+
+p330 stopped at its parity (13:04 UTC): the host refused the key's gain on a field that reads twice (the line's does), so no host rows
+stood against the card's. The refusal is removed (a passage read by two streams is read once where the field reads twice, its return
+standing for both reads), and G38 runs as p331 under e5vh (e5v8's law with that host read, and the rulers), its parity on
+FB2_fovkg_parity and gate 3 of e5vh first; FWK, its control, ran under e5v8 (entered 13:06 UTC).
+
+GUESS_G46, the formal thread's (fixed by them 13:11 UTC), scored 2026-12-02 13:16 UTC by the lead on FWED's MEAN.1800 (host; read-kind-parts
+… head and head lined on e5vh for the edges the engine reads; read-panel-code … edges on e5vi, Constitution::ruler_edges, for the edges
+held at each row's own offsets: the question's word and its space, and ` = `). The true edges are read off each row's text (end = q + H,
+tail = a − L; a long copy's H 5, L 3).
+(a) HELD: on the plain long copies the change points stand more than two places from a true edge on 30 of 32 rows (capitals 14 of 16,
+digits 16 of 16), inside the operand on 29 (e.g. `copy 4 2 6 6 1 6 0 9 8 8 = `: end read at 19 against 5).
+(b) HELD: laid as lined, every long row's earlier act gives its true H and L (32 of 32; the change points there still miss on the
+digits' rows, end 66 against 52, and the tail law stands in front of them).
+(c) the long copies HELD: with the edges held at their offsets the plain long copies read 2.93 bits a row (capitals 1.34, digits 4.51;
+the change points 74.33, FWK 4.58). The sums MISSED: 0.507 bits a row with the edges held (0.507 with the change points, FWK 0.389), the
+differences 0.406 (0.405, FWK 0.333); the plain cross panel 2.882 against 2.881, the code panel 0.2685 against 0.2672 (its rows end on
+no ` = `). The sums' cost does not stand in the edges they are read with.
+
+GUESS_G47, the formal thread's (fixed by them 13:21 UTC); (a) scored 2026-12-02 13:22 UTC by the lead (read-panel-code on e5vi, the plain
+cross panel's 64 sums and 64 differences read with a line end after each reference and without one, on FWED's and FWK's MEAN.1800).
+Bits a row, FWED / FWK: sums with the stop 0.507 / 0.389, their answers alone 0.507 / 0.389, their stops 0.000 / 0.000; differences
+0.406 / 0.333, answers 0.405 / 0.333, stops 0.000 / 0.001. (a) MISSED: the rise stands in the answers' own places (the stop's share 0.000
+for the sums and −0.007 for the differences). (b) waits on the edge store's build.
+
+GUESS_G48, the formal thread's (fixed by them 13:24 UTC), scored 2026-12-02 13:25 UTC by the lead (read-panel-code on e5vi, the plain cross
+panel). X is FWED's MEAN.1800 material with FWK0's fovea rows; Y is FWK's MEAN.1800 material with FWE0's (the edges'). Bits a row, X / Y
+(FWED / FWK): sums 0.507 / 0.387 (0.507 / 0.389), differences 0.405 / 0.332 (0.405 / 0.333), products of width one 1.324 / 2.315 (1.268 /
+2.208), close-capitals 1.914 / 1.935, lowercase copies 2.693 / 2.272, reversals 1.155 / 1.226, the cross panel 2.916 / 2.873 (2.881 /
+3.008). (a) HELD: the sums' and the differences' rise is her material's, each within 0.002 of its material's own state.
+
+GUESS_G49, the formal thread's (fixed by them 13:26 UTC), scored 2026-12-02 13:27 UTC by the lead (read-panel-code on e5vi, host). Z is FWRB's
+MEAN.1800 material with FWE0's fovea rows (the kinds and the acts' edges). Plain, Z / FWRB: sums 0.390 / 0.390, differences 0.308 /
+0.311, products of width one 0.972 / 0.882 (G41's composite 0.966), close-capitals 2.184 / 2.243, lowercase copies 2.108 / 7.408,
+reversals 0.944 / 3.765, the cross panel 2.815 / 3.190, the code panel 0.2615 / 0.2662. Lined (with each reference's stop, and its stop
+read as the row's code less the same row's without it): lowercase copies 1.160 bits a row (stop 0.0032, Σ_rows 2^(−c) 17.83 of 32),
+reversals 2.856 (stop 0.0015, Σ 7.38), close-capitals 2.703 (stop 0.0005), copy-capitals 0.067, reverse-capitals 0.005, sums 0.194,
+differences 0.296, the lined cross panel 3.556. (a) HELD (sums 0.000, differences 0.003, products 0.006 from their marks). (b) MISSED: Σ
+25.2 of the 64 lowercase moves (28 the line; FWE0 28.8); the stops under 0.01 HELD; close-capitals on the lined panel 2.703 against
+2.204 (the plain panel's 2.184 stands within 0.05 of it).
+
+GUESS_G50, the formal thread's (fixed by them 13:28 UTC), scored 2026-12-02 13:31 UTC by the lead (read-item-faces, new, on e5vj, Z; each
+lowercase reversal and copy read plain and lined at its answer's items, the joined face's code of the written symbol, the switch's ρ,
+and her own face's share, the strand pass with no act). The lowercase reversals' extra code lined over plain, 1.910 bits a row, stands
+in the items' letters: item 1 (the act's first place) 0.646 → 2.188 bits (0.808 of the extra), item 2 0.225 → 0.544 (0.167), item 3 0.066
+→ 0.118 (0.024), items 4 on nothing. The switch there: ρ 0.096 / 0.098 at item 1, 0.559 / 0.526 at item 2, 0.906 / 0.919 at item 3. Her own
+face's share of the earlier record's answer's letter at the same item, plain / lined: 0.0175 / 0.0346 (1.98 times), 0.0170 / 0.0463
+(2.72), 0.0193 / 0.0431 (2.23), 0.0620 / 0.0910 (1.47); of the written letter 0.129 / 0.100, 0.085 / 0.070, 0.128 / 0.146. The kinds'
+log-weights at item 1 (read-kind-parts … head, unrestricted lags) differ by the question's context: on row h0 the reversal's centres
+5.99, 9.53, 19.8, 11.0, 3.5 bits plain against 4.04, 4.66, 8.2, 5.43, 2.4 lined. The lowercase copies' lined read stands under the plain
+(−0.97 bits a row), its first item 1.894 → 0.731 with her own share of the written letter 0.085 → 0.371 (the earlier record shows it).
+(a) MISSED: the first item holds 0.81 of the extra. (b) MISSED by its letter at the first item (1.98 times against 2), held at items 2 and 3
+(2.72, 2.23); the switch's ρ differs by under 0.05 at every item, as the clause asks.
+
+GUESS_G51, the formal thread's (fixed by them 13:32 UTC), scored 2026-12-02 13:39 UTC by the lead. Built (host alone, the card refusing
+the word): `headface` after `head` (FoveaRows::head_face), the kinds' key reading the head's strand face Constitution::head_face, m =
+Σ_(q ≤ t < s₀) Ĝ(t − q)⁻¹ E⁺(u_t) over the turned modes' moment encodings, without the rings' fade, its 32 coordinates in the key's first
+places, s₀ the tail law's edge where an earlier act maps, else the change point. Refit as FWK0's kinds were (tools/kind_ruler.py on the
+three panels' parts, the lowercase held, fixbias=0,0 head owncentres, 800 steps; code 0.1856 bits a place) on G41's C (FWRB's mean
+material with FWK0's fovea) read with the head face; Z' is FWRB's MEAN.1800 material with FWRB0's fovea, that fit's kinds, the edges and
+`headface` (e5vk). The switch's key unchanged. Bits a row, Z' / Z: plain lowercase reversals 0.942 / 0.944, copies 4.454 / 2.108,
+copy-capitals 0.213 / 0.035, copy-brackets 0.167 / 0.098, copy-digits 0.012 / 0.007, reverse-capitals 0.010 / 0.010, close-capitals
+2.177 / 2.184, sums 0.392 / 0.390, products of width one 0.992 / 0.972, the plain cross panel 2.934 / 2.815, the code panel 0.2636 /
+0.2615, plain long copies 75.0 / (FWED 74.3); lined lowercase reversals 1.151 / 2.856 (Σ 16.90 / 7.38 of 32), lined copies 2.899 / 1.160
+(Σ 6.79 / 17.83), the lined cross panel 3.552 / 3.556, stops 0.0007 and 0.0086. By item, lined reversals: 0.903 (plain 0.644) at the first,
+0.205 and 0.037 after. Row h0's kinds' log-weights at its first item, plain and lined: held 1.06, mirror −0.14, centres 1.42, −1.23,
+13.88, 0.81, 1.08, the same to the last digit (on Z: 5.99 to 19.8 bits plain against 2.4 to 8.2 lined). On every copy question the
+head face gives the held lags 1.58 bits and centre 2 5.69 (Z's key 4.85 and 6.05).
+(a) HELD: the centres' log-weights differ by 0.00 bits; the lined reversals' first item 0.903 (under 1.0), the lined reversals 1.151
+bits a row (under 1.6). (b) MISSED: the plain reversals held (0.942 against 0.944), the plain copies did not (4.454 against 2.108). The
+fit's own read without the edges gave the copies 2.465 (lowercase) and 0.110 (capitals), FWK0's fit 2.129 and 0.173.
+
+GUESS_G52, the formal thread's (fixed by them 13:40 UTC), scored 2026-12-02 13:43 UTC by the lead. read-kind-parts now hands the fit the
+engine's own hypotheses where the field reads with its edges (FoveaRows::hypothesis_lags_spanned: the in-span set, the close and the
+spent source; e5vl). The kinds refit on the head face over Z''s parts (the three panels, the lowercase held, fixbias=0,0 head
+owncentres, 800 steps): code 0.4124 bits a place (without the edges 0.1856), its centres' biases −0.97 to −2.49 bits; no close entered
+the fit (a plain row's question stands at its first place, so no line end stands before it), and the close's row stays at zero. Z'' is
+FWRB's MEAN.1800 material with FWRB0's fovea, this fit's kinds, the edges and the head face. Bits a row, Z'' / Z' / Z: plain lowercase
+copies 2.696 / 4.454 / 2.108, reversals 0.965 / 0.942 / 0.944, copy-capitals 0.033 / 0.213 / 0.035, the plain cross panel 2.848 /
+2.934 / 2.815; lined copies 1.653 / 2.899 / 1.160, lined reversals 1.182 / 1.151 / 2.856, Σ_rows 2^(−c) over the 64 lowercase moves
+lined 30.59 / 23.69 / 25.22, the lined cross panel 3.491 / 3.552 / 3.556; the code panel 0.2650 / 0.2636 / 0.2615.
+(a) MISSED: the plain copies 0.588 over Z's (0.15 the band), the lined copies 0.493 over; copy-capitals 0.033 (under 0.06) HELD. (b) the
+lined reversals 1.182 (under 1.3) HELD; Σ 30.59 against 33 MISSED (the most of any state read).
+
+GUESS_G53, the formal thread's (fixed by them 13:44 UTC), scored 2026-12-02 13:52 UTC by the lead. (a), read-item-faces on Z'' against Z:
+the plain lowercase copies' extra, 0.578 bits a row in the items' letters, stands at the first item (1.894 → 2.431, 0.929 of it), the
+second 0.044, the third 0.023. Built (host alone, the card refusing the word): `headedge` after `edged` (FoveaRows::head_edge), the run
+that reads the operand from its first place, s₀ + (i − a), standing at each place of her act as a kind after the close's whatever its
+agreement, its evidence that agreement and its kind's log-weight, the held lag d₀ = a − s₀ giving it its place; its bias the weighing's
+third. The kinds refit on the head face over Z3's parts with the edges and this run in place (as G52's; code 0.4125 bits a place, the
+run's bias −1.58 bits, the close's held at zero); Z3 is FWRB's MEAN.1800 material with FWRB0's fovea, the edges, the run, this fit's
+kinds and the head face (e5vm). Bits a row, Z3 / Z'' / Z: plain lowercase copies 0.333 / 2.696 / 2.108, reversals 0.947 / 0.965 / 0.944,
+copy-capitals 0.002 / 0.033 / 0.035, close-capitals 2.188 / 2.193 / 2.184, sums 0.392 / 0.391 / 0.390, the plain cross panel 2.730 / 2.848
+/ 2.815; lined copies 0.215 / 1.653 / 1.160, lined reversals 1.161 / 1.182 / 2.856, Σ_rows 2^(−c) over the 64 lowercase moves lined
+45.00 / 30.59 / 25.22, the lined cross panel 3.386 / 3.491 / 3.556; the code panel 0.2690 / 0.2650 / 0.2615.
+(a) HELD (0.929 at the first item). (b) HELD: plain copies 0.333 (under 2.108), lined copies 0.215 (under 1.25), lined reversals 1.161
+(within 0.05 of 1.182), Σ 45.00 (33 or more). The code panel stands 0.0075 bits a row over Z's.
+
+GUESS_G54, the formal thread's (fixed by them 13:52 UTC), scored 2026-12-02 14:01 UTC by the lead. Built (host alone): `tailedge` after
+`headedge` (FoveaRows::tail_edge), the run reflected from the operand's last place, s₁ − 1 − (i − a), the mirror about c = s₁ − 1 + a,
+standing as a kind after the head edge's whatever its agreement (its evidence that mirror's agreement, its bias the weighing's fourth),
+taking that mirror's and centre's place. The kinds refit as Z3's (code 0.4108 bits a place; the reflected run's bias −2.65 bits; the
+fit's own read of the lowercase reversals 1.403 against Z3's fit 0.967); Z4 is Z3 with the reflected run and that fit (e5vn). Bits a
+row, Z4 / Z3: plain lowercase reversals 1.005 / 0.947, copies 0.325 / 0.333, reverse-capitals 0.016 / 0.014, copy-capitals 0.002 /
+0.002, close-capitals 2.190 / 2.188, the plain cross panel 2.731 / 2.730; lined reversals 1.258 / 1.161 (their first item 1.002 /
+0.912), lined copies 0.212 / 0.215, Σ_rows 2^(−c) over the 64 lowercase moves lined 44.30 / 45.00, the lined cross panel 3.402 / 3.386;
+the code panel 0.2688 / 0.2690; plain long copies 46.35 / 48.38 (held at their offsets, Z3 8.75; FWED 74.33 and 2.93). By item, the
+lowercase reversals plain: 0.696 / 0.648 at the first under ρ 0.096, 0.228 / 0.225 at the second under ρ 0.564, 0.075 / 0.067 at the third
+under ρ 0.908; the fit's own read of the first item at ρ = 1 is 0.057 bits.
+(a) MISSED: plain reversals 1.005 (0.50 the line), lined 1.258, their first item 1.002 (0.40). (b) copies within 0.05 HELD (0.325, 0.212),
+the code panel within 0.003 HELD (0.2688); Σ 44.30 against 52 MISSED. The reversals' cost stands at the first two items under the
+switch's ρ (0.096 and 0.564), which reads the question's whole mean read and is unchanged: under the switch open the fovea's own face
+codes the first item at 0.057 bits.
+
+The reflected run (`tailedge`, G54) stays off the founding by the formal thread's decision of 14:02 UTC; its reads above are a reading,
+its code set aside uncommitted (.local/archive).
+
+GUESS_G55, the formal thread's (fixed by them 14:02 UTC), scored 2026-12-02 14:06 UTC by the lead. Built (host alone): `headswitch` after
+`headface` (FoveaRows::switch_head), the switch's key reading the head's strand face in place of the question's whole mean read.
+read-switch-parts prints the head face in the question's column where the keys read it; tools/switch_ruler.py `runfit` fits the key under
+the running switch (each place's logit the key's plus the act's evidence before it, its path back held). Refit on Z3's parts (the three
+panels, the lowercase held, keys=question; code 0.3403 bits a place, the act's bias −7.66 bits); Z5 is Z3 with that key (b_out kept) and
+`headswitch` (e5vo). Bits a row, Z5 / Z3: plain lowercase reversals 0.084 / 0.947 (their mean ρ 0.919 / 0.697), copies 0.070 / 0.333,
+sums 0.387 / 0.392, close-capitals 2.223 / 2.188, the plain cross panel 2.665 / 2.730; lined reversals 0.150 / 1.161, lined copies 0.031
+/ 0.215, Σ_rows 2^(−c) over the 64 lowercase moves lined 60.65 / 45.00, the lined cross panel 3.328 / 3.386; the code panel 0.2718 /
+0.2690; plain long copies with the edges held at their offsets 8.784 / 8.752. By item, the plain lowercase reversals: 0.067 at the first
+under ρ 0.628, 0.012 at the second under 0.930, 0.004 at the third.
+(a) HELD: the first item's ρ 0.628 (over 0.5), plain reversals 0.084 (under 0.60), lined 0.150 (under 0.70). (b) HELD: plain copies 0.070
+(under 0.30), lined copies 0.031 (under 0.21), Σ 60.65 (50 or more), the code panel 0.0028 over (within 0.003), sums 0.005 under (within
+0.01). (c) MISSED: plain long copies with the edges held 8.784 (under 4 the line).
+
+GUESS_G56, the formal thread's (fixed by them 14:06 UTC), scored 2026-12-02 14:12 UTC by the lead (e5vp). (a) On Z5's plain long rows
+(read-kind-parts … head) the change point puts the head's end more than two places inside the operand on 30 of 32. Built: the head
+face's s₀ is the span's one head edge, the tail law's, else a held offset's (Constitution::ruler_edges), else the change point; and
+read-panel-code … edges leaves a question that gives no offset (no word before its operand, no ` = ` after it: the code panel's rows)
+on the change points. With the edges held, Z5 reads: plain long copies 1.504 bits a row (8.784 with the head face at the change point);
+plain lowercase reversals 0.084 and copies 0.070, lined 0.150 and 0.031, Σ 60.65 (each as without); the plain cross panel 2.667 (2.665),
+sums 0.389 (0.387); the code panel 0.2718 (0.2718). (a) HELD. (b) HELD.
+
+GUESS_G38 scored 2026-12-02 14:14 UTC, on p331 (FWKG under e5vh beside FWK under e5v8; parity of e5vh on FB2_fovkg_parity EQUAL on six calls
+with the switch's rows, gate 3 of e5vh EQUAL; 1,800 sections at a median of 1,046 ms). Writes at +1,800 on the plain panels: the
+lowercase moves 0 of 64 whole (FWK 0), the cross panel 447 of 672 (456), the code panel 219 of 256 (230); squares: copy-reverse close 44
+(44), sums 48 (42). Bits a row at MEAN.1800, FWKG / FWK: lowercase reversals 3.908 / 2.655, copies 5.220 / 4.045, close-capitals 2.116 /
+1.915, sums 0.370 / 0.389, differences 0.283 / 0.333, products of width one 0.750 / 2.208, copy-capitals 0.084 / 0.064, the cross panel
+3.049 / 3.008, the code panel 0.2865 / 0.2864, the long copies 10.19 / 4.58. The switch's key under its gain moved 1.88 times its norm
+from its founding (cosine 0.229), and its act's bias from 3.18 bits to −10.78 (b_out unmoved): P₀, the founding fit's expected
+information, let the acts' first steps run.
+(a) MISSED (3.908 and 5.220). (b) MISSED (1.88 against under 0.02). (c) sums, differences and the code panel within their bands;
+close-capitals 0.20 over (0.1 the band) and the cross panel 0.04 over (0.1 under the line) MISSED. (d) MISSED (0 and 0).
+
+GUESS_G45 scored 2026-12-02 14:14 UTC (read-panel-code on e5vp): FWKG's MEAN.1800 material with FWK0's fovea rows reads the products of
+width one at 0.815 bits a row (FWKG's own state 0.750, FWK's composite 2.195, FWRB's 0.966), lowercase reversals 1.207, copies 2.601,
+close-capitals 2.136, sums 0.370, the cross panel 2.833. (a) HELD: under the key's gain her material did not pay the products.
+
+GUESS_G57, the formal thread's (fixed by them 14:15 UTC); (a) scored 2026-12-02 14:17 UTC by the lead on Z5's plain cross panel (e5vo,
+read-panel-code's mean ρ over each row's answer): sums 0.005, differences 0.004, products of width one 0.005 (widths two and three 0.005),
+close-capitals 0.007; lowercase reversals 0.919, copies 0.880; reverse-capitals 0.723, copy-capitals 0.523, copy-digits 0.515,
+reverse-digits 0.643. (a) MISSED by its letter: the shut kinds stand under 0.05, the lowercase copies at 0.880 against over 0.9.
+
+GUESS_G57 (b) scored 2026-12-02 14:35 UTC by the lead. Both keys refit on the line's own act rows read with the head face: 48 training
+records of each of the cross world's six kinds (write-cross-rows from the key 7,000,000) and the code panel, alternate rows fitted, the
+lowercase held; the kinds first (kind_ruler, as Z3's; code 0.1224 bits a place), then the switch on the state carrying them (switch_ruler
+runfit; code 0.1076, the act's bias −8.55 bits). Zks is Z5 with both. Bits a row, Zks / Z5: plain lowercase reversals 0.259 / 0.084,
+copies 0.315 / 0.070, sums 0.388 / 0.387, differences 0.314 / 0.317, products of width one 0.920 / 0.928, width two 0.502 / 0.502,
+close-capitals 2.237 / 2.223, the plain cross panel 2.690 / 2.665; lined reversals 0.378 / 0.150, lined copies 0.143 / 0.031, Σ over the 64
+lowercase moves lined 54.97 / 60.65; the code panel 0.2671 / 0.2718. The switch's covector over one section (read-kind-covectors … switch,
+host, the line's first section; the step's metric), Zks / FWKG0: summed power 3.40e21 / 6.38e22 (0.053, a norm of 0.23), most of Zks's on
+the bias outside every act from the prose (3.53e21 alone); on the acts by kind, products 9.75e17 / 4.47e20, capital moves 9.01e18 /
+1.60e22, the code world 5.46e18 / 3.74e21, the sentence world 8.59e17 / 2.13e21 (each under a hundredth in power).
+(b) the covector HELD on the acts (each kind's norm under a tenth), its sum with the prose's bias at 0.23 of FWKG0's norm; the lowercase
+moves MISSED (reversals 0.175 and copies 0.245 over Z5's, 0.05 the band); sums HELD (+0.001); products of width one 0.008 under (0.005 the
+band, the better side); the code panel HELD (−0.0047).
+
+The card realization of `headface`, `headswitch` and `headedge` (e5vs), entered 2026-12-02 15:29 UTC. The card computes each act site's head
+face on the host from the field it reads and writes it into the kinds' question buffer; the switch's key reads that buffer where
+`headswitch` stands (forward, reverse and the gain's rows); field_fovea_weights stands the run from the head edge as the host's lags_of
+does, its slot after the close's, its kind the last, and field_fovea_kind_terms gives it the weighing's third bias. Parity on
+FB2_fovhf_parity (the edges' parity state with the run planted and both keys on the head face) first DIFFERED on 101 of about 40,000
+sites (p332b, 14:42 UTC); a part at a time (p333) the head face read by the kinds' key differed (107 sites) and the run alone read EQUAL.
+The card had read the span's tail law and the head face from its open places' classes, each the class it is compared with (0 where not
+compared), where the host reads the act's own: it reads the known stream's now. Parity EQUAL on three sections (p334, 15:15 UTC), gate 3
+of e5vs EQUAL on read, writer and engine (15:25 UTC). Z5's writes on the card (write-next, 32 places, 15:26 UTC): the lined cross panel
+513 of 672 whole, the 64 lowercase moves 59 (copies 31 of 32, reversals 28 of 32; FWED 17, FWK 0), sums 58 of 64, differences 56, close-
+capitals 13 of 32; the plain cross panel 458 of 672, its lowercase moves reaching their reference in 62 of 64 and running on with no stop
+(no line end stands before a plain row's question, so no close); the code panel 225 of 256; the lined long copies 23 of 32.

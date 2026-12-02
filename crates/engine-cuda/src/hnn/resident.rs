@@ -2711,7 +2711,8 @@ impl<'c> Resident<'c> {
                 // weights, classes and shares (one word each where the fovea holds no prior, unread)
                 let hp = f.prior.len();
                 // [the lead, December 2, the formal thread's G33] the centres' slots, the close's after them where the acts' edges stand
-                let hs = hp + usize::from(f.edged);
+                // [the lead, December 2, the formal thread's G53] and the run from the head edge's after the close's
+                let hs = hp + usize::from(f.edged) + usize::from(f.head_edge);
                 // [the lead, December 2] and where the kinds read the question, each site's question's first place (`0` where none)
                 let asked = !f.weigh.is_empty() && f.asked;
                 // [the lead, December 2] the switched series reads the question too, through its switch
@@ -2809,17 +2810,27 @@ impl<'c> Resident<'c> {
                     if f.edged {
                         site_spans = vec![0; 3 * sites];
                     }
+                    // [the lead, December 2, the formal thread's G51 and G56] where the keys read the head's strand face, each act site's face
+                    // on the host from the field it reads (`Constitution::head_face`), its end the span's head edge
+                    let mut faces: Vec<i32> = if f.head_face { vec![0; sites * dw_f] } else { Vec::new() };
                     let mut base = 0usize;
                     for (r, region) in regions.iter().enumerate() {
                         let n = heard[r] as usize;
                         let len = region.classes.len();
                         let spans: &[(usize, usize, usize)] = acts.get(r).map_or(&[], Vec::as_slice);
                         let open = &cs[(base + n).min(base + len)..base + len];
-                        let open_classes = &region.classes[n.min(len)..len];
+                        // [the lead, December 2] the act's places' own classes are the known stream's (an open place carries the class it is
+                        // compared with, `0` where it is not compared): the host reads its spans and the head's strand face from these
+                        let open_classes = if n > 0 && 2 * n == len { &region.classes[..n] } else { &region.classes[n.min(len)..len] };
                         for t in n..len {
                             if let Some((q, a)) = holonics_engine::field::question_at(spans, t - n) {
                                 let end = holonics_engine::field::fovea::FoveaRows::head_end(open, q, a);
                                 ends[base + t] = end as u32;
+                                if f.head_face {
+                                    let k = spans.iter().position(|&(_, a2, b2)| a2 <= t - n && t - n < b2);
+                                    let s0 = k.and_then(|k| holonics_engine::field::fovea::FoveaRows::span_by_earlier_act(open_classes, spans, k)).map_or_else(|| field.ruler_edges.map_or(end, |(h, _)| (q + h).min(a)), |(e, _)| e);
+                                    faces[(base + t) * dw_f..(base + t + 1) * dw_f].copy_from_slice(&field.head_face(open_classes, q, s0));
+                                }
                                 if f.edged {
                                     // the operand off an earlier act where one maps whole, else the news change points (the host's span)
                                     let k = spans.iter().position(|&(_, a2, b2)| a2 <= t - n && t - n < b2).unwrap_or(0);
@@ -2832,7 +2843,9 @@ impl<'c> Resident<'c> {
                     }
                     let ends_up = self.card.upload(&ends).map_err(device)?;
                     let (mut rp, mut ap, mut qp, mut qbp) = (fread.device_ptr(), ends_up.device_ptr(), quest_up.device_ptr(), qbar.device_ptr() + (sites * dw_f * std::mem::size_of::<i32>()) as u64);
-                    if head {
+                    if head && f.head_face {
+                        self.timed(Kind::Copy, || self.card.write(&qbar, sites * dw_f, &faces)).map_err(device)?;
+                    } else if head {
                         self.launch("field_fovea_question", Self::cells((sites * dw_f) as u64), THREADS, &mut [arg(words), arg(&mut rp), arg(&mut ap), arg(&mut qp), arg(&mut qbp)])?;
                     }
                 }
@@ -2843,12 +2856,15 @@ impl<'c> Resident<'c> {
                 let ftot = self.timed(Kind::Alloc, || self.take::<i128>(sites.max(1))).map_err(device)?;
                 if kk > 0 {
                     let (mut rp0, mut wp0, mut k0, mut ktp0, mut sw0, mut qb0, mut ap0) = (fread.device_ptr(), weigh_up.device_ptr(), kk as u32, kt.device_ptr(), sw as u32, qkinds, acts_up.device_ptr());
-                    self.launch("field_fovea_kind_terms", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut rp0), arg(&mut wp0), arg(&mut k0), arg(&mut ktp0), arg(&mut sw0), arg(&mut qb0), arg(&mut ap0)])?;
+                    // [the lead, December 2, the formal thread's G53] the run from the head edge's kind, which carries the weighing's third bias
+                    let mut he0 = if f.head_edge { (3 + hp) as u32 } else { u32::MAX };
+                    self.launch("field_fovea_kind_terms", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut rp0), arg(&mut wp0), arg(&mut k0), arg(&mut ktp0), arg(&mut sw0), arg(&mut qb0), arg(&mut ap0), arg(&mut he0)])?;
                 }
                 let (mut cp2, mut wp2, mut np2, mut tp2, mut w2p2, mut pv2, mut mr2) = (codes.device_ptr(), weights.device_ptr(), none.device_ptr(), ftop.device_ptr(), weights2.device_ptr(), preview, u32::from(f.mirror));
                 let (mut ap2, mut pp2, mut hp2, mut pwp2, mut pcp2) = (acts_up.device_ptr(), prior_up.device_ptr(), hs as u32, pw.device_ptr(), pcls.device_ptr());
                 let (mut ktp2, mut k2, mut tkp2, mut wmp2, mut ed2, mut spp2) = (kt.device_ptr(), kk as u32, tkind.device_ptr(), wmir.device_ptr(), u32::from(f.edged), spans_up.device_ptr());
-                self.launch("field_fovea_weights", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut cp2), arg(&mut wp2), arg(&mut np2), arg(&mut tp2), arg(&mut w2p2), arg(&mut pv2), arg(&mut mr2), arg(&mut ap2), arg(&mut pp2), arg(&mut hp2), arg(&mut pwp2), arg(&mut pcp2), arg(&mut ktp2), arg(&mut k2), arg(&mut tkp2), arg(&mut wmp2), arg(&mut ed2), arg(&mut spp2)])?;
+                let mut he2 = u32::from(f.head_edge);
+                self.launch("field_fovea_weights", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut cp2), arg(&mut wp2), arg(&mut np2), arg(&mut tp2), arg(&mut w2p2), arg(&mut pv2), arg(&mut mr2), arg(&mut ap2), arg(&mut pp2), arg(&mut hp2), arg(&mut pwp2), arg(&mut pcp2), arg(&mut ktp2), arg(&mut k2), arg(&mut tkp2), arg(&mut wmp2), arg(&mut ed2), arg(&mut spp2), arg(&mut he2)])?;
                 let (mut wp3, mut np3, mut fc3, mut fv3, mut fn3) = (weights.device_ptr(), none.device_ptr(), fcls.device_ptr(), fval.device_ptr(), fnum.device_ptr());
                 let (mut w2p3, mut fc23, mut fv23, mut fn23, mut pv3) = (weights2.device_ptr(), fcls2.device_ptr(), fval2.device_ptr(), fnum2.device_ptr(), preview);
                 let (mut pwp3, mut hp3, mut psp3, mut ftp3) = (pw.device_ptr(), hs as u32, ps.device_ptr(), ftot.device_ptr());
@@ -2886,7 +2902,9 @@ impl<'c> Resident<'c> {
                         let (mut bp, mut mpe, mut tpe, mut evp) = (bins.device_ptr(), masses.device_ptr(), totals.device_ptr(), ev.device_ptr());
                         self.launch("field_switch_evidence", Self::warps(t64), THREADS, &mut [arg(words), arg(&mut bp), arg(&mut mpe), arg(&mut tpe), arg(&mut evp)])?;
                     }
-                    let (mut qp, mut ap, mut sp, mut rp, mut evp2, mut fp2, mut run2, mut sp2) = (qbar.device_ptr(), acts_up.device_ptr(), swu.device_ptr(), rho.device_ptr(), ev.device_ptr(), first_up.device_ptr(), u32::from(running), u32::from(split));
+                    // [the lead, December 2, the formal thread's G55] the switch's key reads the head's strand face where it is so declared
+                    let swq = if f.switch_head && head { qkinds } else { qbar.device_ptr() };
+                    let (mut qp, mut ap, mut sp, mut rp, mut evp2, mut fp2, mut run2, mut sp2) = (swq, acts_up.device_ptr(), swu.device_ptr(), rho.device_ptr(), ev.device_ptr(), first_up.device_ptr(), u32::from(running), u32::from(split));
                     self.launch("field_switch_rho", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut ap), arg(&mut sp), arg(&mut rp), arg(&mut evp2), arg(&mut fp2), arg(&mut run2), arg(&mut sp2)])?;
                 }
                 Some((m, fcls, fval, fnum, ftop, (fcls2, fval2, fnum2, preview), (pcls, ps, hs as u32), (pw, weights, wmir, ftot, tkind, weigh_up, kk as u32, none), (qbar, sw as u32, rho, u32::from(switched))))
