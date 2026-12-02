@@ -36,6 +36,14 @@ Both checks are synthetic only. No state of the machine is read, and no card is 
   - G29's read by the lead (09:10 UTC; all five held: about 24 of the 64 lowercase moves expected whole), and G30, fixed at 09:11 UTC.
   - FWK's build and G29 read again on the engine's own head (09:18 UTC; every clause holds), and the check of the engine's
     `read-fovea` against the ruler, fixed at 09:20 UTC.
+  - the trace of FWK0's start (09:21 UTC; my trace missed both causes), G19's read on FWR (09:26 UTC; three held, the code panel
+    missed, and the writes overran their stop), and G30d, G30e and G31, fixed at 09:33 UTC.
+  - G30e's read on the writes in hand (09:34 UTC; missed: the code rows stop), and G32, fixed at 09:37 UTC.
+  - G31's read on FWK0 (09:37 UTC; the close carries every stop), G32's (09:38 UTC; held), G24's size corrected, and G33 and FWE's
+    order, fixed at 09:40 UTC.
+  - G33's read (09:42 UTC; the tail rule misplaces edges), the writer's question read from the code, the tail law and G34, fixed at
+    09:49 UTC.
+  - the lined panels (09:52 UTC), G34's read (09:55 UTC; the edges hold, the reversals' stop does not), and G35, fixed at 09:57 UTC.
 - `checks.py` holds the two routes under the line's rate, under a leak, with fresh sets and with the store's own gain. Run it with
   `python3 -I checks.py` (numpy).
 - `checks.out` is its output: 2.6 s wall time on one host thread of a cloud container.
@@ -78,4 +86,4 @@ faster than the leak (`η/ε = 4`).
   `ρ` to 0.0001 and codes her face alone (0.738 against 0.737), where the fovea's own code sets it to 1.0.
 
 **On the lead's state.** G3 was scored by the lead (two counts missed, one held), and so were G5 and G6 (in GUESSES with their
-misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G4, G16, G19, G22, G25 and G30 await its reads and arms.
+misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G19 held three of four, and FWR is not taken. G4, G16, G22, G25, G30 and G35 await its reads and arms.
