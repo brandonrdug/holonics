@@ -1016,7 +1016,7 @@ impl Constitution {
                 // ([`crate::field::fovea::FoveaRows::switch_returned`]); the question's path back into her reads is held
                 if let (Some((fnum, rho, c)), Some(f), Some(fat)) = (switch_back.as_ref(), self.fovea.as_ref(), self.fovea_at()) {
                     let (mut back, dsw) = crate::field::fovea::FoveaRows::switch_returned(c, fnum, *rho, pass.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice), pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.kinds() - 2);
-                    let question = pass.fovea_question.get(t).filter(|v| !v.is_empty()).map(Vec::as_slice);
+                    let question = pass.switch_question(f, t);
                     // [the lead, December 2, the formal thread's G29] and the fovea's own comparison, where it compares its own face (at
                     // the centres alone where it is so declared), as under the budget
                     for (k, (slot, &v)) in back.iter_mut().zip(pass.fovea_own.get(t).map_or(&[][..], Vec::as_slice)).enumerate() {
@@ -1257,11 +1257,14 @@ impl Constitution {
     fn fovea_kinds_route(f: &crate::field::fovea::FoveaRows, fat: usize, back: &[i128], read: &[i32], question: Option<&[i32]>, g: &mut [i128], dr: &mut [i64]) -> Result<()> {
         let (w0, kk, sw, dw) = (fat + f.k.len() + f.prior.len(), f.kinds(), f.slope_width(), f.width);
         for (k, &v) in back.iter().enumerate() {
-            // a centre's bias is its prior's entry; the close (the last kind where the edges stand) has none
+            // a centre's bias is its prior's entry; the close (the last kind where the edges stand) has none; [the formal thread's G53] the
+            // run from the head edge's is the weighing's third
             if k >= 2 && k - 2 < f.prior.len() {
                 g[fat + f.k.len() + k - 2] += v;
             } else if k < 2 {
                 g[w0 + kk * sw + k] += v;
+            } else if f.head_edge && k == 3 + f.prior.len() {
+                g[w0 + kk * sw + 2] += v;
             }
             if v == 0 {
                 continue;
@@ -1772,7 +1775,7 @@ impl Constitution {
                         met |= dsw != 0;
                     }
                     if met {
-                        out.push(crate::field::fovea::SwitchRow { g, question: strand.fovea_question.get(a).cloned().unwrap_or_default() });
+                        out.push(crate::field::fovea::SwitchRow { g, question: strand.switch_question(f, a).map(<[i32]>::to_vec).unwrap_or_default() });
                     }
                 }
                 Ok(out)

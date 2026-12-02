@@ -320,6 +320,12 @@ impl StrandForward {
         if f.head { self.fovea_head.get(t) } else { self.fovea_question.get(t) }.filter(|v| !v.is_empty()).map(Vec::as_slice)
     }
 
+    /// [the lead, December 2, the formal thread's G55] The question the switch's key reads at open place `t`: the head's strand face where
+    /// the switch reads it ([`crate::field::fovea::FoveaRows::switch_head`]), else the question's whole mean read; none outside every act.
+    pub(crate) fn switch_question(&self, f: &crate::field::fovea::FoveaRows, t: usize) -> Option<&[i32]> {
+        if f.switch_head { self.fovea_head.get(t) } else { self.fovea_question.get(t) }.filter(|v| !v.is_empty()).map(Vec::as_slice)
+    }
+
     /// The fovea's shares at open place `t`, where the field holds a fovea.
     pub(crate) fn fovea_at(&self, t: usize) -> Option<&[(usize, i64)]> {
         self.fovea.get(t).map(Vec::as_slice).filter(|f| !f.is_empty())

@@ -1321,3 +1321,35 @@ close-capitals 0.20 over (0.1 the band) and the cross panel 0.04 over (0.1 under
 GUESS_G45 scored 2026-12-02 14:14 UTC (read-panel-code on e5vp): FWKG's MEAN.1800 material with FWK0's fovea rows reads the products of
 width one at 0.815 bits a row (FWKG's own state 0.750, FWK's composite 2.195, FWRB's 0.966), lowercase reversals 1.207, copies 2.601,
 close-capitals 2.136, sums 0.370, the cross panel 2.833. (a) HELD: under the key's gain her material did not pay the products.
+
+GUESS_G57, the formal thread's (fixed by them 14:15 UTC); (a) scored 2026-12-02 14:17 UTC by the lead on Z5's plain cross panel (e5vo,
+read-panel-code's mean ρ over each row's answer): sums 0.005, differences 0.004, products of width one 0.005 (widths two and three 0.005),
+close-capitals 0.007; lowercase reversals 0.919, copies 0.880; reverse-capitals 0.723, copy-capitals 0.523, copy-digits 0.515,
+reverse-digits 0.643. (a) MISSED by its letter: the shut kinds stand under 0.05, the lowercase copies at 0.880 against over 0.9.
+
+GUESS_G57 (b) scored 2026-12-02 14:35 UTC by the lead. Both keys refit on the line's own act rows read with the head face: 48 training
+records of each of the cross world's six kinds (write-cross-rows from the key 7,000,000) and the code panel, alternate rows fitted, the
+lowercase held; the kinds first (kind_ruler, as Z3's; code 0.1224 bits a place), then the switch on the state carrying them (switch_ruler
+runfit; code 0.1076, the act's bias −8.55 bits). Zks is Z5 with both. Bits a row, Zks / Z5: plain lowercase reversals 0.259 / 0.084,
+copies 0.315 / 0.070, sums 0.388 / 0.387, differences 0.314 / 0.317, products of width one 0.920 / 0.928, width two 0.502 / 0.502,
+close-capitals 2.237 / 2.223, the plain cross panel 2.690 / 2.665; lined reversals 0.378 / 0.150, lined copies 0.143 / 0.031, Σ over the 64
+lowercase moves lined 54.97 / 60.65; the code panel 0.2671 / 0.2718. The switch's covector over one section (read-kind-covectors … switch,
+host, the line's first section; the step's metric), Zks / FWKG0: summed power 3.40e21 / 6.38e22 (0.053, a norm of 0.23), most of Zks's on
+the bias outside every act from the prose (3.53e21 alone); on the acts by kind, products 9.75e17 / 4.47e20, capital moves 9.01e18 /
+1.60e22, the code world 5.46e18 / 3.74e21, the sentence world 8.59e17 / 2.13e21 (each under a hundredth in power).
+(b) the covector HELD on the acts (each kind's norm under a tenth), its sum with the prose's bias at 0.23 of FWKG0's norm; the lowercase
+moves MISSED (reversals 0.175 and copies 0.245 over Z5's, 0.05 the band); sums HELD (+0.001); products of width one 0.008 under (0.005 the
+band, the better side); the code panel HELD (−0.0047).
+
+The card realization of `headface`, `headswitch` and `headedge` (e5vs), entered 2026-12-02 15:29 UTC. The card computes each act site's head
+face on the host from the field it reads and writes it into the kinds' question buffer; the switch's key reads that buffer where
+`headswitch` stands (forward, reverse and the gain's rows); field_fovea_weights stands the run from the head edge as the host's lags_of
+does, its slot after the close's, its kind the last, and field_fovea_kind_terms gives it the weighing's third bias. Parity on
+FB2_fovhf_parity (the edges' parity state with the run planted and both keys on the head face) first DIFFERED on 101 of about 40,000
+sites (p332b, 14:42 UTC); a part at a time (p333) the head face read by the kinds' key differed (107 sites) and the run alone read EQUAL.
+The card had read the span's tail law and the head face from its open places' classes, each the class it is compared with (0 where not
+compared), where the host reads the act's own: it reads the known stream's now. Parity EQUAL on three sections (p334, 15:15 UTC), gate 3
+of e5vs EQUAL on read, writer and engine (15:25 UTC). Z5's writes on the card (write-next, 32 places, 15:26 UTC): the lined cross panel
+513 of 672 whole, the 64 lowercase moves 59 (copies 31 of 32, reversals 28 of 32; FWED 17, FWK 0), sums 58 of 64, differences 56, close-
+capitals 13 of 32; the plain cross panel 458 of 672, its lowercase moves reaching their reference in 62 of 64 and running on with no stop
+(no line end stands before a plain row's question, so no close); the code panel 225 of 256; the lined long copies 23 of 32.

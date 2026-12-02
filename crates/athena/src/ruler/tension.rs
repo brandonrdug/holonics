@@ -1523,6 +1523,13 @@ pub fn read_kind_covectors(args: &[String], realization: &mut dyn holonics_engin
             entries.extend(start..start + flen);
         }
     }
+    // [the formal thread's G57] `switch` names the fovea's switch's entries (its slopes and its biases)
+    if wanted.contains(&"switch") {
+        if let (Some(f), Some(at)) = (b.field.fovea.as_ref(), b.field.fovea_at()) {
+            let start = at + f.k.len() + f.prior.len() + f.weigh.len();
+            entries.extend(start..start + f.switch.len());
+        }
+    }
     if entries.is_empty() {
         return Err("no family of that name".into());
     }
@@ -1665,6 +1672,9 @@ pub fn read_kind_covectors(args: &[String], realization: &mut dyn holonics_engin
             met[k][0], met[k][1], if total_delta != 0.0 { pd / total_delta } else { 0.0 }, cosine(&diffs[k]), along(&x[0][k], &dp), along(&x[1][k], &dp), if total_panel != 0.0 { pp / total_panel } else { 0.0 }, power(&x[0][k]), power(&x[1][k]), if power(&x[1][k]) > 0.0 { power(&x[0][k]) / power(&x[1][k]) } else { 0.0 }
         );
     }
+    // the summed covector of every kind of place, under A and under B
+    let summed = |st: usize| -> Vec<f64> { (0..entries.len()).map(|j| (0..KINDS.len()).map(|k| x[st][k][j]).sum()).collect() };
+    println!("KIND_COVECTOR_TOTAL power A={:.6e} B={:.6e}", power(&summed(0)), power(&summed(1)));
     println!(
         "KIND_COVECTOR_ALL sections={done} entries={} chance_cosine={:.5} families={} panel_rows={} delta_norm={dn:.6e} difference_along_delta={total_delta:.6e} difference_along_panel={total_panel:.6e} ms={}",
         entries.len(), 1.0 / (entries.len() as f64).sqrt(), args[19], panel_regions.len(), started.elapsed().as_millis()
