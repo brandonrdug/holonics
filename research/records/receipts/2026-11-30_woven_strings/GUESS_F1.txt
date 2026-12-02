@@ -1472,3 +1472,13 @@ wikidata +0.0040, code +0.0028), loudness 22.745 / 22.748 octaves.
 separators (all four under 0.05). (b) MISSED on copies (0.621 < 0.9); HELD on reversals (0.951) and on the answers (0.000 < 0.01).
 (c) sums HELD on the lined panel (+2), differences HELD lined (0) and MISSED plain (−3); products of width one MISSED (13 under 16 lined,
 19 plain); the code panel HELD (−3); the held code HELD (+0.0015).
+
+GUESS_U1, the formal thread's (fixed by them 18:25 UTC, before any build), on Brandon's lens of 18:12 UTC (unfolding). After 1,800 sections:
+her lines agree with the world's next line at the held widths 4, 6 and 7 within 0.05 of the trained widths; width-4 answers have the
+reference's length in ≥28 of 32 (Z6: 15 of 64); width 4 whole in ≥16 of 32 (Z6: 6).
+Built (the lead, December 2): the terrain's word `unfolded` (beside `cross`): a product's answer is the chain the unfolded world writes
+(`athena::world::unfolded`, the formal thread's #1391); every other record as it stood. `write-unfold-panel`: 32 held products a width of
+the first operand from one to seven (widths 1, 2, 3 and 5 held by their key, 4 by its width, 6 and 7 past every width the world draws),
+their chains whole, and a row a line (the chain through its Kth line, its next line the reference): 224 chains, 672 lines; the lined
+panel by `tools/lined_panel.py`. The arm U1_A is G62_C (Zks with the opening and the switch's own gain, the present world) with
+`unfolded`; its control is G62_C's own run of 1,800 sections (arm_G62C), the build entering by reproducing its opening sections.
