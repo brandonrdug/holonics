@@ -174,6 +174,24 @@ lines of another kind near her record, and a region already laid behind them. Po
 two-digit products that differ, the last digit agrees in 174, and in 141 of those her leading digit is the reference's less one
 or plus one.
 
+## A5: which line puts the frame out, and whether a closed record restores it (fixed 2026-12-02T21:10Z from `date -u`, before any read)
+
+The same state and asks, each under four plain product records of her world's kind (a region laid behind), then: the step's sum
+record; the state; the state and one more plain product record; the sum record and the state (`a5_panel.py`).
+
+The reading under test: a product's last digit is the residue of its two symbols and its leading digit is the winding, the
+carry, which her stores hold as a phase and clear where a record closes (` = `, an answer, a line feed). A state line does not
+close as a record does, so what the lines before it charged is carried through it into the next record's leading place.
+
+- Under the plain records and the sum record: at least 0.90 (a sum closes as a record does).
+- Under the plain records and the state: 0.75 or less.
+- With one plain record after the state: at least 0.90 (a record's close clears what the state carried through).
+- Under the plain records, the sum record and the state: 0.70 or less, as A3's row of this form read (0.58).
+
+What a miss would name. The sum low: a change of kind is what puts the frame out, a region's kind held as a slow store. The
+state high: the state alone carries nothing through, and it takes the sum and the state together. A plain record after the state
+still low: nothing is cleared at a record's close; the frame is a slow store that the state turned and that stays turned.
+
 ## U3: the worked arm (fixed 2026-12-02T20:20Z from `date -u`, before any build of the lead's)
 
 Products written as worked chains, beside the first arm's control from the same state, one change. A short lap: a panel of 8
