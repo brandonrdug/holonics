@@ -231,6 +231,49 @@ def m6(V=64, seed=11):
                     "mixture_gate_covector": round(float((fc[0] - pc[0]) / mix_x), 4)}}
 
 
+def switched_code(z, theta, g, rho, x):
+    """-log m(x) of the switched series: her face softmax(z), the fovea's face sum_k softmax(theta)_k g_k."""
+    p = softmax(z)
+    pi_k = softmax(theta)
+    f = pi_k @ g
+    A = len(p)
+    Z = float((p * f * A).sum())
+    return -(np.log(p[x]) + np.log((1 - rho) + rho * f[x] * A) - np.log((1 - rho) + rho * Z))
+
+
+def m7(places=50, V=24, K=5, seed=13):
+    rng = np.random.default_rng(seed)
+    worst_face, worst_kinds = 0.0, 0.0
+    for _ in range(places):
+        z = rng.normal(0, 2, V)
+        theta = rng.normal(0, 1.5, K)
+        g = np.full((K, V), 0.02 / (V - 1))
+        g[np.arange(K), rng.integers(0, V, K)] = 0.98
+        g[-1] = 1.0 / V  # the no-source kind spreads over the alphabet
+        rho = float(rng.random())
+        x = int(rng.integers(0, V))
+        p = softmax(z)
+        pi_k = softmax(theta)
+        F = pi_k[:, None] * g
+        f = F.sum(0)
+        A = V
+        Z = float((p * f * A).sum())
+        pi = rho * Z / ((1 - rho) + rho * Z)
+        ms = p * f * A / Z
+        m = (1 - pi) * p + pi * ms
+        r = pi * ms[x] / m[x]
+        ex = np.zeros(V)
+        ex[x] = 1.0
+        dz = m - ex
+        dth = pi * ((ms[None, :] * F / f[None, :]).sum(1) - pi_k) - r * (F[:, x] / f[x] - pi_k)
+        nz = central(lambda v: switched_code(v, theta, g, rho, x), z)
+        nth = central(lambda v: switched_code(z, v, g, rho, x), theta)
+        rel = lambda a, b: float(np.abs(a - b).max() / max(np.abs(b).max(), 1e-12))
+        worst_face = max(worst_face, rel(dz, nz))
+        worst_kinds = max(worst_kinds, rel(dth, nth))
+    return {"M7a_face_worst_gap": float(f"{worst_face:.1e}"), "M7b_kinds_worst_gap": float(f"{worst_kinds:.1e}")}
+
+
 if __name__ == "__main__":
     held, full = m1_m2()
     print("M1 held precisions: worst relative gap", f"{held:.2e}")
@@ -239,3 +282,4 @@ if __name__ == "__main__":
     print("M4 standing spread over eta/2", m4())
     print("M5", m5())
     print("M6", m6())
+    print("M7", m7())

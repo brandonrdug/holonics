@@ -11,7 +11,9 @@ Both checks are synthetic only. No state of the machine is read, and no card is 
   - G5 and G6, fixed at 05:57 UTC for the lead and read by it (G5 one held, one missed; G6 three held, one missed);
   - G7, fixed at 06:09 UTC for the lead and read by it (one held, three missed);
   - M5 and G8, fixed at 06:13 UTC (M5 hit; G8 read by the lead, four held and two missed);
-  - M6 and G9, fixed at 06:19 and 06:20 UTC (M6 hit after one correction of the check, kept in GUESSES).
+  - M6 and G9, fixed at 06:19 and 06:20 UTC (M6 hit after one correction of the check, kept in GUESSES; G9 held on all four counts);
+  - G10, fixed at 06:24 UTC after G9's held read, and read by the lead (one held, three missed);
+  - M7 and G11, fixed at 06:27 UTC (M7a hit, M7b missed its bound by round-off).
 - `checks.py` holds the two routes under the line's rate, under a leak, with fresh sets and with the store's own gain. Run it with
   `python3 -I checks.py` (numpy).
 - `checks.out` is its output: 2.6 s wall time on one host thread of a cloud container.
@@ -39,7 +41,7 @@ The own-gain arms were read at 1,800 sections:
 R2 fell under its range of 0.8 to 1.3. The misread term: the comparison's fast mode is the line's rate times the residual, which is no
 faster than the leak (`η/ε = 4`).
 
-**Meet.** M1 to M6 hit.
+**Meet.** M1 to M6 hit. M7a hit, and M7b missed its stated bound only by round-off.
 - M1 and M2: the covectors agree with central differences to 1.7e-8 (precisions held) and to 3.7e-9 (through the precisions).
 - M3: the face alone codes 2.322 bits a row, the `1/H` meet 2.456 and the `1/(τH)` meet 1.231.
 - M4: a fixed rate's standing spread reads 0.987, 1.010 and 0.980 of `η/2` at `p` = 0.5, 0.9 and 0.99.
@@ -49,4 +51,4 @@ faster than the leak (`η/ε = 4`).
   `ρ` to 0.0001 and codes her face alone (0.738 against 0.737), where the fovea's own code sets it to 1.0.
 
 **On the lead's state.** G3 was scored by the lead (two counts missed, one held), and so were G5 and G6 (in GUESSES with their
-misread terms), and so were G7 and G8. G4 and G9 await its reads.
+misread terms), and so were G7 to G10. G4 and G11 await its arms.
