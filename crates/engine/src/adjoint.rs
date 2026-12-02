@@ -966,7 +966,7 @@ impl Constitution {
                         if let (Some(f), Some(fat), Some(shares)) = (self.fovea.as_ref().filter(|f| !f.weigh.is_empty()), self.fovea_at(), pass.fovea_at(t)) {
                             let dpi: Vec<(usize, i128)> = mix.shares.iter().zip(&b.shares).map(|(&(u, _), &d)| (u, d)).collect();
                             let kinds = pass.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice);
-                            let mut back = crate::field::fovea::FoveaRows::kinds_returned(shares, d.alphabet, &dpi, kinds, pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.prior.len())?;
+                            let mut back = crate::field::fovea::FoveaRows::kinds_returned(shares, d.alphabet, &dpi, kinds, pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.kinds() - 2)?;
                             // and the gate's through the top evidence, to the kind whose hypothesis carries it: `rel(δℓ κ, 16)`
                             if let Some(k) = pass.fovea_top_kind.get(t).copied().flatten() {
                                 back[k] += release(b.gate * i128::from(hr.gate[dw + 1]), FACE_BITS);
@@ -978,7 +978,7 @@ impl Constitution {
                                     *slot += v;
                                 }
                             }
-                            Self::fovea_kinds_route(f, fat, &back, &read.read, pass.fovea_question.get(t).filter(|v| !v.is_empty()).map(Vec::as_slice), g, &mut dr)?;
+                            Self::fovea_kinds_route(f, fat, &back, &read.read, pass.kinds_question(f, t), g, &mut dr)?;
                         }
                     } else if hr.weave.is_empty() {
                         let at_row = hr.head * sites + n + t;
@@ -1003,22 +1003,29 @@ impl Constitution {
                 // [the lead, December 2] under the meet, the fovea's kinds take the meet's covector through the fovea's own face
                 // ([`crate::field::fovea::FoveaRows::meet_returned`]); with a prior and no weighing, its centres alone
                 if let (Some((beta, fnum, dz_m)), Some(f), Some(fat)) = (meet_back.as_ref(), self.fovea.as_ref().filter(|f| !f.weigh.is_empty() || !f.prior.is_empty()), self.fovea_at()) {
-                    let back = crate::field::fovea::FoveaRows::meet_returned(dz_m, fnum, *beta, pass.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice), pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.prior.len());
+                    let back = crate::field::fovea::FoveaRows::meet_returned(dz_m, fnum, *beta, pass.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice), pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.kinds() - 2);
                     if f.weigh.is_empty() {
                         for (h, &v) in back.iter().skip(2).enumerate() {
                             g[fat + f.k.len() + h] += v;
                         }
                     } else {
-                        Self::fovea_kinds_route(f, fat, &back, &read.read, pass.fovea_question.get(t).filter(|v| !v.is_empty()).map(Vec::as_slice), g, &mut dr)?;
+                        Self::fovea_kinds_route(f, fat, &back, &read.read, pass.kinds_question(f, t), g, &mut dr)?;
                     }
                 }
                 // [the lead, December 2] under the switched series, the kinds and the switch take theirs
                 // ([`crate::field::fovea::FoveaRows::switch_returned`]); the question's path back into her reads is held
                 if let (Some((fnum, rho, c)), Some(f), Some(fat)) = (switch_back.as_ref(), self.fovea.as_ref(), self.fovea_at()) {
-                    let (back, dsw) = crate::field::fovea::FoveaRows::switch_returned(c, fnum, *rho, pass.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice), pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.prior.len());
+                    let (mut back, dsw) = crate::field::fovea::FoveaRows::switch_returned(c, fnum, *rho, pass.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice), pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.kinds() - 2);
                     let question = pass.fovea_question.get(t).filter(|v| !v.is_empty()).map(Vec::as_slice);
+                    // [the lead, December 2, the formal thread's G29] and the fovea's own comparison, where it compares its own face (at
+                    // the centres alone where it is so declared), as under the budget
+                    for (k, (slot, &v)) in back.iter_mut().zip(pass.fovea_own.get(t).map_or(&[][..], Vec::as_slice)).enumerate() {
+                        if !f.own_centres || k >= 2 {
+                            *slot += v;
+                        }
+                    }
                     if !f.weigh.is_empty() {
-                        Self::fovea_kinds_route(f, fat, &back, &read.read, question, g, &mut dr)?;
+                        Self::fovea_kinds_route(f, fat, &back, &read.read, pass.kinds_question(f, t), g, &mut dr)?;
                     } else {
                         for (h, &v) in back.iter().skip(2).enumerate() {
                             g[fat + f.k.len() + h] += v;
@@ -1030,7 +1037,8 @@ impl Constitution {
                             g[s0 + j] += dsw * i128::from(r);
                         }
                     }
-                    g[s0 + f.width] += dsw;
+                    // [the lead, December 2, the formal thread's G22] a split bias: the act's inside every act, the other outside
+                    g[s0 + if question.is_none() && f.switch.len() == f.width + 2 { f.width + 1 } else { f.width }] += dsw;
                 }
                 let back = lane_adjoint(&read.read, &read.scale[..lanes], &dr)?;
                 dx[(n + t) * dw..(n + t + 1) * dw].copy_from_slice(&back);
@@ -1249,9 +1257,10 @@ impl Constitution {
     fn fovea_kinds_route(f: &crate::field::fovea::FoveaRows, fat: usize, back: &[i128], read: &[i32], question: Option<&[i32]>, g: &mut [i128], dr: &mut [i64]) -> Result<()> {
         let (w0, kk, sw, dw) = (fat + f.k.len() + f.prior.len(), f.kinds(), f.slope_width(), f.width);
         for (k, &v) in back.iter().enumerate() {
-            if k >= 2 {
+            // a centre's bias is its prior's entry; the close (the last kind where the edges stand) has none
+            if k >= 2 && k - 2 < f.prior.len() {
                 g[fat + f.k.len() + k - 2] += v;
-            } else {
+            } else if k < 2 {
                 g[w0 + kk * sw + k] += v;
             }
             if v == 0 {
@@ -1722,6 +1731,54 @@ impl Constitution {
             }
         }
         Ok(())
+    }
+
+    /// [definition; the lead, December 2, the formal thread's G22] **Each act's terms for the key's gain** ([`crate::field::fovea::SwitchRow`]):
+    /// for every region read by two streams, each of its acts in order, the switch's covector at the act's open places summed (the
+    /// adjoint's own `δsw_t`, [`crate::field::fovea::FoveaRows::switch_returned`], at the place's switch and joined face) and the question's
+    /// mean read it stands on; an act none of whose places carried a covector (the fovea held no symbol there) is left out, as it told the
+    /// key nothing. The host reads every region again; the card keeps its own from the read it returned.
+    pub fn switch_rows(&self, regions: &[Region]) -> Result<Vec<crate::field::fovea::SwitchRow>> {
+        let Some(f) = self.fovea.as_ref().filter(|f| !f.switch.is_empty() && self.switches()) else { return Ok(Vec::new()) };
+        if self.declaration.mark {
+            return refuse("the key's gain on a field that reads twice");
+        }
+        let dw = self.declaration.width;
+        let reaches = self.reaches();
+        let per: Vec<Vec<crate::field::fovea::SwitchRow>> = regions
+            .par_iter()
+            .map(|region| -> Result<Vec<crate::field::fovea::SwitchRow>> {
+                let acts = region.acts.unwrap_or(&[]);
+                if acts.is_empty() {
+                    return Ok(Vec::new());
+                }
+                let pass = self.pass(region, true)?;
+                let Some(strand) = pass.strand.as_deref() else { return Ok(Vec::new()) };
+                let classes = region.classes;
+                let targets = region.targets.unwrap_or(region.classes);
+                let n = classes.len();
+                let mut out = Vec::new();
+                for &(_, a, b) in acts {
+                    let (mut g, mut met) = (0i128, false);
+                    for t in a.max(1)..b.min(n) {
+                        if targets[t] == UNCOMPARED || strand.shares.get(t).is_none_or(Vec::is_empty) {
+                            continue;
+                        }
+                        let read = self.face_of_heard(&strand.last[(n + t) * dw..(n + t + 1) * dw], &reaches, strand.heard_at(t, dw), strand.chart_at(t), strand.fovea_at(t))?;
+                        let Some(m) = self.switched_terms(read.own.as_ref().unwrap_or(&read.face), &strand.shares[t], strand.fovea_rho.get(t).copied().unwrap_or(0)) else { continue };
+                        let c = covector(&m.face, targets[t]);
+                        let (_, dsw) = crate::field::fovea::FoveaRows::switch_returned(&c, &m.fnum, m.beta, strand.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice), strand.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.kinds() - 2);
+                        g += dsw;
+                        met |= dsw != 0;
+                    }
+                    if met {
+                        out.push(crate::field::fovea::SwitchRow { g, question: strand.fovea_question.get(a).cloned().unwrap_or_default() });
+                    }
+                }
+                Ok(out)
+            })
+            .collect::<Result<_>>()?;
+        Ok(per.into_iter().flatten().collect())
     }
 
     /// Each region's faces and the covector over the regions, summed in any order to the same bits.

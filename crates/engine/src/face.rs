@@ -172,6 +172,32 @@ impl Constitution {
         Some(Meet { face: self.tempered(&z, 1), alpha: 1 << FACE_BITS, beta: i128::from(rho), fnum })
     }
 
+    /// [definition; the lead, December 2, the formal thread's G18] **A written place's evidence for the fovea** ([`crate::field::fovea::FoveaRows::running`]):
+    /// `log₂ m_s(x)/p(x) = log₂ f(x) − log₂ Σ_u p(u) f(u)` on `2^(−20)` bits, `p` her own face, `f` the fovea's own face (its shares on
+    /// `2^(−16)` with the no-source share spread over the alphabet, numerators `s_u A + N` over `2^16 A`), `x` the written symbol: the
+    /// mean numerator `Σ_u p(u) fnum(u)` (one nearest quotient of the masses' sum by her total) and `fnum(x)` (a grain where it is none)
+    /// each coded over `2^16 A`. Zero where the shares hold no symbol (her face stands there).
+    pub(crate) fn switch_evidence(&self, hers: &TowerFace, shares: &[(usize, u128)], x: usize) -> i64 {
+        let a = hers.masses.len();
+        let one = 1u128 << FACE_BITS;
+        let mut s = vec![0u128; a];
+        let mut held = 0u128;
+        for &(u, v) in shares.iter().filter(|&&(u, _)| u < a) {
+            let v16 = v >> (SHARE_BITS - FACE_BITS);
+            s[u] += v16;
+            held += v16;
+        }
+        if held == 0 || x >= a {
+            return 0;
+        }
+        let rest = one.saturating_sub(held);
+        let fnum = |u: usize| s[u] * a as u128 + rest;
+        let sum: u128 = (0..a).map(|u| hers.masses[u] * fnum(u)).sum();
+        let mean = div_nearest(sum as i128, hers.total as i128) as u128;
+        let den = one * a as u128;
+        face_code(mean.max(1), den) - face_code(fnum(x).max(1), den)
+    }
+
     /// The switch's `ρ` on `2^(−16)` at a place from its log-odds in bits (`ρ = 2^ℓ/(1 + 2^ℓ)`, the two-receiver face's second share).
     pub(crate) fn switch_rho(&self, logit: i64) -> i64 {
         let face = self.tempered(&[0, logit], 1);

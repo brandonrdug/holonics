@@ -1650,6 +1650,32 @@ impl Learner {
         };
         let opening: Vec<(i64, usize)> = codes.iter().map(|c| (c.iter().flatten().sum(), c.iter().flatten().count())).collect();
         let mut g = g.ok_or(TowerError::Refused("a section's opening read returned no covector"))?;
+        // [definition; the lead, December 2, the formal thread's G22] **The key's own gain** ([`crate::field::fovea::FoveaRows::gain`]): where it
+        // stands the key's entries (the slopes over the question and the act's bias) leave the deposit, and each act the section read takes
+        // its Laplace step in the passage's order from the read's own terms ([`Realization::switch_rows`]); the bias outside every act keeps
+        // the deposit at the line's rate.
+        let key = match (self.field.fovea.as_ref().filter(|f| !f.gain.is_empty()), self.field.fovea_at()) {
+            (Some(f), Some(at)) => {
+                let s0 = at + f.k.len() + f.prior.len() + f.weigh.len();
+                let rows = realization.switch_rows(&self.field, regions)?;
+                Some((s0..s0 + f.width + 1, rows))
+            }
+            _ => None,
+        };
+        if let Some((range, _)) = &key {
+            g.resize(self.field.material_len(), 0);
+            g[range.clone()].fill(0);
+        }
+        // [the lead, December 2, the formal thread's G26] where the kinds' key reads the question alone, its slopes over her read take no
+        // covector and stand where they were founded (at zero)
+        let held_read: Vec<std::ops::Range<usize>> = match (self.field.fovea.as_ref(), self.field.fovea_at()) {
+            (Some(f), Some(at)) => f.held_read_slopes().into_iter().map(|r| at + f.k.len() + f.prior.len() + r.start..at + f.k.len() + f.prior.len() + r.end).collect(),
+            _ => Vec::new(),
+        };
+        for r in &held_read {
+            g.resize(self.field.material_len(), 0);
+            g[r.clone()].fill(0);
+        }
         // [definition; the lead, November 24] The level's own lane holds its other writers and the prolongation's other rows at zero: their
         // covector is none ([`Constitution::level_lane_held`]).
         if let Some(held) = self.field.level_lane_held()? {
@@ -1689,6 +1715,18 @@ impl Learner {
         let pass = deposit_pass(&families, &g, &mut self.first, &mut self.second, &rates, self.remainder.as_deref_mut(), carried, last.as_ref(), &parts, shapes.as_ref().map(|(s, l)| (&s[..], *l)))?;
         drop(g);
         let DepositPass { mut step, transfer, external, predicted, parts: predicted_parts } = pass;
+        // [the lead, December 2, the formal thread's G22] the key moves by its own gain, act by act, before the rest of the step lands
+        for r in &held_read {
+            step[r.clone()].fill(0);
+        }
+        if let Some((range, rows)) = &key {
+            step[range.clone()].fill(0);
+            let ln2 = crate::field::ln2_face();
+            let f = self.field.fovea.as_mut().ok_or(TowerError::Refused("the key's gain on a field with no fovea"))?;
+            for row in rows {
+                f.gain_step(row.g, &row.question, ln2)?;
+            }
+        }
         // [definition; the lead, November 30] A table row moves by its own term's step and its rings' terms' steps
         // ([`crate::field::symbol_word::unfold`]); the step held for the next section's transfer keeps the word's entries at zero, since
         // their move stands in the rows' step and is priced there once.

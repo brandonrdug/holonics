@@ -248,6 +248,12 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-copy-terms") {
         return athena::ruler::tension::read_copy_terms(&rest[1..]);
     }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("read-kind-parts") {
+        return athena::ruler::tension::read_kind_parts(&rest[1..]);
+    }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("read-switch-passage") {
+        return athena::ruler::loudness::read_switch_passage(&rest[1..]);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-switch-parts") {
         return athena::ruler::tension::read_switch_parts(&rest[1..]);
     }

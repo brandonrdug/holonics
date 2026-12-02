@@ -763,6 +763,11 @@ pub struct Resident<'c> {
     pub(crate) weigh_cov: std::cell::RefCell<Option<Vec<i128>>>,
     /// [the lead, December 2] The fovea's switch's covector, summed over a run's batches.
     pub(crate) switch_cov: std::cell::RefCell<Option<Vec<i128>>>,
+    /// [the lead, December 2, the formal thread's G22] Where the switch's bias is split or the key carries its gain, the batch's sites inside
+    /// an act and each act's open sites `[start, end)`, from its forward for its reverse.
+    pub(crate) switch_layout: std::cell::RefCell<Option<(Vec<bool>, Vec<(u32, u32)>)>>,
+    /// [the lead, December 2, the formal thread's G22] Each act's terms for the key's gain, kept from the reverse for the learner.
+    pub(crate) switch_rows_out: std::cell::RefCell<Vec<holonics_engine::field::fovea::SwitchRow>>,
     /// [the record of the two streams §15] Whether the group a run reads takes the row of the second site before (`Region::second`): the
     /// second bit of the known stream's word (`FieldWords::before`), set by [`Resident::run`] for the run of that group.
     pub(crate) second_run: std::cell::Cell<bool>,
@@ -783,7 +788,7 @@ impl<'c> Resident<'c> {
         let (free, total) = (memory.free_bytes as u64, memory.total_bytes as u64);
         let used = total.saturating_sub(free);
         let budget = free.min(BOARD_CEILING.saturating_sub(used)).saturating_sub(MARGIN);
-        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), strand_acts: Default::default(), strand_acts_run: Default::default(), prior_cov: Default::default(), weigh_cov: Default::default(), switch_cov: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), chart_cov: Default::default(), facet: Default::default(), fovea_cov: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
+        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), strand_acts: Default::default(), strand_acts_run: Default::default(), prior_cov: Default::default(), weigh_cov: Default::default(), switch_cov: Default::default(), switch_layout: Default::default(), switch_rows_out: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), chart_cov: Default::default(), facet: Default::default(), fovea_cov: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
     }
 
     /// The octets a batch's weight and contact stores may take.
@@ -2705,6 +2710,8 @@ impl<'c> Resident<'c> {
                 // region's spans, `0xffffffff` outside every act and at a known site), its centres' log-weights, and each site's centres'
                 // weights, classes and shares (one word each where the fovea holds no prior, unread)
                 let hp = f.prior.len();
+                // [the lead, December 2, the formal thread's G33] the centres' slots, the close's after them where the acts' edges stand
+                let hs = hp + usize::from(f.edged);
                 // [the lead, December 2] and where the kinds read the question, each site's question's first place (`0` where none)
                 let asked = !f.weigh.is_empty() && f.asked;
                 // [the lead, December 2] the switched series reads the question too, through its switch
@@ -2725,10 +2732,53 @@ impl<'c> Resident<'c> {
                         })
                         .unzip()
                 };
+                // [the lead, December 2, the formal thread's G18] under the running switch, each act site's act's first site (its region's
+                // base, past its known stream, and the act's first place), `0xffffffff` elsewhere
+                let running = !f.switch.is_empty() && f.running;
+                // [the lead, December 2, the formal thread's G22] the split bias and the key's gain: the sites inside an act, and each act's
+                // open sites (its places from the first past place 0, its region's base past its known stream), for the reverse
+                let split = !f.switch.is_empty() && f.switch.len() == f.width + 2;
+                *self.switch_layout.borrow_mut() = if split || !f.gain.is_empty() {
+                    let (heard, acts) = (self.strand_heard.borrow(), self.strand_acts.borrow());
+                    let inside: Vec<bool> = site_acts.iter().map(|&a| a != u32::MAX).collect();
+                    let mut ranges = Vec::new();
+                    let mut base = 0usize;
+                    for (r, region) in regions.iter().enumerate() {
+                        let n = heard[r] as usize;
+                        for &(_, a, b) in acts.get(r).map_or(&[][..], Vec::as_slice) {
+                            let (lo, hi) = (a.max(1), b.min(n));
+                            if lo < hi {
+                                ranges.push(((base + n + lo) as u32, (base + n + hi) as u32));
+                            } else {
+                                ranges.push((0, 0));
+                            }
+                        }
+                        base += region.classes.len();
+                    }
+                    Some((inside, ranges))
+                } else {
+                    None
+                };
+                let site_first: Vec<u32> = if running {
+                    let heard = self.strand_heard.borrow();
+                    let mut out = Vec::with_capacity(site_acts.len());
+                    let mut base = 0usize;
+                    for (r, region) in regions.iter().enumerate() {
+                        let n = heard[r] as usize;
+                        for t in 0..region.classes.len() {
+                            let a = site_acts.get(base + t).copied().unwrap_or(u32::MAX);
+                            out.push(if a == u32::MAX { u32::MAX } else { (base + n + a as usize) as u32 });
+                        }
+                        base += region.classes.len();
+                    }
+                    out
+                } else {
+                    Vec::new()
+                };
                 let acts_up = self.card.upload(if site_acts.is_empty() { &[u32::MAX][..] } else { &site_acts[..] }).map_err(device)?;
                 let quest_up = self.card.upload(if site_quest.is_empty() { &[0u32][..] } else { &site_quest[..] }).map_err(device)?;
                 let prior_up = self.card.upload(if hp == 0 { &[0i32][..] } else { &f.prior[..] }).map_err(device)?;
-                let per_h = (sites * hp).max(1);
+                let per_h = (sites * hs).max(1);
                 let pw = self.timed(Kind::Alloc, || self.take::<i128>(per_h)).map_err(device)?;
                 let pcls = self.timed(Kind::Alloc, || self.take::<u32>(per_h)).map_err(device)?;
                 let ps = self.timed(Kind::Alloc, || self.take::<i64>(per_h)).map_err(device)?;
@@ -2739,25 +2789,69 @@ impl<'c> Resident<'c> {
                 let kt = self.timed(Kind::Alloc, || self.take::<i64>((sites * kk).max(1))).map_err(device)?;
                 let sw = if kk == 0 { 0 } else { f.slope_width() };
                 let dw_f = f.width;
-                let qbar = self.timed(Kind::Alloc, || self.take::<i32>(if needq { (sites * dw_f).max(1) } else { 1 })).map_err(device)?;
+                // [the lead, December 2, the formal thread's G28] where the kinds read the question's head, its mean read stands after the
+                // question's whole in the same buffer (`[sites][D]` twice), the switch reading the first and the kinds the second
+                let head = asked && f.head;
+                let qbar = self.timed(Kind::Alloc, || self.take::<i32>(if needq { (sites * dw_f * if head { 2 } else { 1 }).max(1) } else { 1 })).map_err(device)?;
                 if needq {
                     let (mut rp, mut ap, mut qp, mut qbp) = (fread.device_ptr(), acts_up.device_ptr(), quest_up.device_ptr(), qbar.device_ptr());
                     self.launch("field_fovea_question", Self::cells((sites * dw_f) as u64), THREADS, &mut [arg(words), arg(&mut rp), arg(&mut ap), arg(&mut qp), arg(&mut qbp)])?;
                 }
+                // the head's end at each act site, read on the host from her face's codes before the fovea (`FoveaRows::head_end`), the
+                // head's mean read by the same kernel with that end in place of the act's first place
+                // [the lead, December 2, the formal thread's G33] and where the acts' edges stand, each act site's question's first place,
+                // head's end and operand's end (`[t][3]`)
+                let mut site_spans: Vec<u32> = Vec::new();
+                if head || f.edged {
+                    let cs = self.timed(Kind::Copy, || self.card.fetch_range(&codes, 0, sites)).map_err(device)?;
+                    let (heard, acts) = (self.strand_heard.borrow(), self.strand_acts.borrow());
+                    let mut ends = vec![u32::MAX; sites];
+                    if f.edged {
+                        site_spans = vec![0; 3 * sites];
+                    }
+                    let mut base = 0usize;
+                    for (r, region) in regions.iter().enumerate() {
+                        let n = heard[r] as usize;
+                        let len = region.classes.len();
+                        let spans: &[(usize, usize, usize)] = acts.get(r).map_or(&[], Vec::as_slice);
+                        let open = &cs[(base + n).min(base + len)..base + len];
+                        let open_classes = &region.classes[n.min(len)..len];
+                        for t in n..len {
+                            if let Some((q, a)) = holonics_engine::field::question_at(spans, t - n) {
+                                let end = holonics_engine::field::fovea::FoveaRows::head_end(open, q, a);
+                                ends[base + t] = end as u32;
+                                if f.edged {
+                                    // the operand off an earlier act where one maps whole, else the news change points (the host's span)
+                                    let k = spans.iter().position(|&(_, a2, b2)| a2 <= t - n && t - n < b2).unwrap_or(0);
+                                    let (e2, tail) = holonics_engine::field::fovea::FoveaRows::span_by_earlier_act(open_classes, spans, k).unwrap_or_else(|| (end, holonics_engine::field::fovea::FoveaRows::tail_start(open, q, a)));
+                                    site_spans[3 * (base + t)..3 * (base + t) + 3].copy_from_slice(&[q as u32, e2 as u32, tail as u32]);
+                                }
+                            }
+                        }
+                        base += len;
+                    }
+                    let ends_up = self.card.upload(&ends).map_err(device)?;
+                    let (mut rp, mut ap, mut qp, mut qbp) = (fread.device_ptr(), ends_up.device_ptr(), quest_up.device_ptr(), qbar.device_ptr() + (sites * dw_f * std::mem::size_of::<i32>()) as u64);
+                    if head {
+                        self.launch("field_fovea_question", Self::cells((sites * dw_f) as u64), THREADS, &mut [arg(words), arg(&mut rp), arg(&mut ap), arg(&mut qp), arg(&mut qbp)])?;
+                    }
+                }
+                let spans_up = self.card.upload(if site_spans.is_empty() { &[0u32][..] } else { &site_spans[..] }).map_err(device)?;
+                let qkinds = qbar.device_ptr() + if head { (sites * dw_f * std::mem::size_of::<i32>()) as u64 } else { 0 };
                 let tkind = self.timed(Kind::Alloc, || self.take::<u32>(if kk > 0 { sites.max(1) } else { 1 })).map_err(device)?;
                 let wmir = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(if kk > 0 { (sites * a).max(1) } else { 1 })).map_err(device)?;
                 let ftot = self.timed(Kind::Alloc, || self.take::<i128>(sites.max(1))).map_err(device)?;
                 if kk > 0 {
-                    let (mut rp0, mut wp0, mut k0, mut ktp0, mut sw0, mut qb0, mut ap0) = (fread.device_ptr(), weigh_up.device_ptr(), kk as u32, kt.device_ptr(), sw as u32, qbar.device_ptr(), acts_up.device_ptr());
+                    let (mut rp0, mut wp0, mut k0, mut ktp0, mut sw0, mut qb0, mut ap0) = (fread.device_ptr(), weigh_up.device_ptr(), kk as u32, kt.device_ptr(), sw as u32, qkinds, acts_up.device_ptr());
                     self.launch("field_fovea_kind_terms", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut rp0), arg(&mut wp0), arg(&mut k0), arg(&mut ktp0), arg(&mut sw0), arg(&mut qb0), arg(&mut ap0)])?;
                 }
                 let (mut cp2, mut wp2, mut np2, mut tp2, mut w2p2, mut pv2, mut mr2) = (codes.device_ptr(), weights.device_ptr(), none.device_ptr(), ftop.device_ptr(), weights2.device_ptr(), preview, u32::from(f.mirror));
-                let (mut ap2, mut pp2, mut hp2, mut pwp2, mut pcp2) = (acts_up.device_ptr(), prior_up.device_ptr(), hp as u32, pw.device_ptr(), pcls.device_ptr());
-                let (mut ktp2, mut k2, mut tkp2, mut wmp2) = (kt.device_ptr(), kk as u32, tkind.device_ptr(), wmir.device_ptr());
-                self.launch("field_fovea_weights", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut cp2), arg(&mut wp2), arg(&mut np2), arg(&mut tp2), arg(&mut w2p2), arg(&mut pv2), arg(&mut mr2), arg(&mut ap2), arg(&mut pp2), arg(&mut hp2), arg(&mut pwp2), arg(&mut pcp2), arg(&mut ktp2), arg(&mut k2), arg(&mut tkp2), arg(&mut wmp2)])?;
+                let (mut ap2, mut pp2, mut hp2, mut pwp2, mut pcp2) = (acts_up.device_ptr(), prior_up.device_ptr(), hs as u32, pw.device_ptr(), pcls.device_ptr());
+                let (mut ktp2, mut k2, mut tkp2, mut wmp2, mut ed2, mut spp2) = (kt.device_ptr(), kk as u32, tkind.device_ptr(), wmir.device_ptr(), u32::from(f.edged), spans_up.device_ptr());
+                self.launch("field_fovea_weights", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut cp2), arg(&mut wp2), arg(&mut np2), arg(&mut tp2), arg(&mut w2p2), arg(&mut pv2), arg(&mut mr2), arg(&mut ap2), arg(&mut pp2), arg(&mut hp2), arg(&mut pwp2), arg(&mut pcp2), arg(&mut ktp2), arg(&mut k2), arg(&mut tkp2), arg(&mut wmp2), arg(&mut ed2), arg(&mut spp2)])?;
                 let (mut wp3, mut np3, mut fc3, mut fv3, mut fn3) = (weights.device_ptr(), none.device_ptr(), fcls.device_ptr(), fval.device_ptr(), fnum.device_ptr());
                 let (mut w2p3, mut fc23, mut fv23, mut fn23, mut pv3) = (weights2.device_ptr(), fcls2.device_ptr(), fval2.device_ptr(), fnum2.device_ptr(), preview);
-                let (mut pwp3, mut hp3, mut psp3, mut ftp3) = (pw.device_ptr(), hp as u32, ps.device_ptr(), ftot.device_ptr());
+                let (mut pwp3, mut hp3, mut psp3, mut ftp3) = (pw.device_ptr(), hs as u32, ps.device_ptr(), ftot.device_ptr());
                 self.launch("field_fovea_shares", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut wp3), arg(&mut np3), arg(&mut fc3), arg(&mut fv3), arg(&mut fn3), arg(&mut w2p3), arg(&mut fc23), arg(&mut fv23), arg(&mut fn23), arg(&mut pv3), arg(&mut pwp3), arg(&mut hp3), arg(&mut psp3), arg(&mut ftp3)])?;
                 let (mut mp4, mut fc4, mut fv4, mut fn4, mut zp4) = (m.device_ptr(), fcls.device_ptr(), fval.device_ptr(), fnum.device_ptr(), z.device_ptr());
                 let (mut fc24, mut fv24, mut fn24, mut pv4) = (fcls2.device_ptr(), fval2.device_ptr(), fnum2.device_ptr(), preview);
@@ -2781,10 +2875,21 @@ impl<'c> Resident<'c> {
                 let rho = self.timed(Kind::Alloc, || self.take::<i64>(if switched { sites.max(1) } else { 1 })).map_err(device)?;
                 if switched {
                     let swu = self.card.upload(&f.switch).map_err(device)?;
-                    let (mut qp, mut ap, mut sp, mut rp) = (qbar.device_ptr(), acts_up.device_ptr(), swu.device_ptr(), rho.device_ptr());
-                    self.launch("field_switch_rho", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut ap), arg(&mut sp), arg(&mut rp)])?;
+                    // [the lead, December 2, the formal thread's G18] under the running switch, each site's evidence for the fovea from her
+                    // own face and the fovea's bins (`field_switch_evidence`) before the switch reads it
+                    let ev = self.timed(Kind::Alloc, || self.take::<i64>(if running { sites.max(1) } else { 1 })).map_err(device)?;
+                    let first_up = self.card.upload(if site_first.is_empty() { &[u32::MAX][..] } else { &site_first[..] }).map_err(device)?;
+                    if running {
+                        let Some(bins) = heard_bins.as_ref() else {
+                            return Err(TowerError::Refused("the running switch without the fovea's bins"));
+                        };
+                        let (mut bp, mut mpe, mut tpe, mut evp) = (bins.device_ptr(), masses.device_ptr(), totals.device_ptr(), ev.device_ptr());
+                        self.launch("field_switch_evidence", Self::warps(t64), THREADS, &mut [arg(words), arg(&mut bp), arg(&mut mpe), arg(&mut tpe), arg(&mut evp)])?;
+                    }
+                    let (mut qp, mut ap, mut sp, mut rp, mut evp2, mut fp2, mut run2, mut sp2) = (qbar.device_ptr(), acts_up.device_ptr(), swu.device_ptr(), rho.device_ptr(), ev.device_ptr(), first_up.device_ptr(), u32::from(running), u32::from(split));
+                    self.launch("field_switch_rho", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut ap), arg(&mut sp), arg(&mut rp), arg(&mut evp2), arg(&mut fp2), arg(&mut run2), arg(&mut sp2)])?;
                 }
-                Some((m, fcls, fval, fnum, ftop, (fcls2, fval2, fnum2, preview), (pcls, ps, hp as u32), (pw, weights, wmir, ftot, tkind, weigh_up, kk as u32, none), (qbar, sw as u32, rho, u32::from(switched))))
+                Some((m, fcls, fval, fnum, ftop, (fcls2, fval2, fnum2, preview), (pcls, ps, hs as u32), (pw, weights, wmir, ftot, tkind, weigh_up, kk as u32, none), (qbar, sw as u32, rho, u32::from(switched))))
             }
             _ => None,
         };
@@ -3303,6 +3408,13 @@ impl Realization for Resident<'_> {
         Ok(landmarks_of(&rows, question, count))
     }
 
+    fn switch_rows(&mut self, field: &Constitution, _regions: &[Region]) -> holonics_engine::field::Result<Vec<holonics_engine::field::fovea::SwitchRow>> {
+        let rows = std::mem::take(&mut *self.switch_rows_out.borrow_mut());
+        if field.fovea.as_ref().is_some_and(|f| !f.gain.is_empty()) || rows.is_empty() {
+            return Ok(rows);
+        }
+        Err(TowerError::Refused("act rows kept for a field whose key carries no gain"))
+    }
     fn met_pairs(&self) -> Option<u128> {
         Some(self.times.pairs)
     }

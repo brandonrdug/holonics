@@ -3524,6 +3524,221 @@ fn the_switched_series_adds_the_foveas_evidence_where_the_question_opens_it_and_
     assert!(read >= 8 && 4 * agree >= 3 * read, "the switched series' covector against the code's difference: {agree} of {read}");
 }
 
+/// [definition; the lead, December 2, the formal thread's G18] **The running switch**: the word round-trips; at each act's first place the
+/// switch is the key's, and after it the key's with the act's evidence (`ρ` differs where a written place carried any); the switch's
+/// slopes' and bias's covector read against the code's difference (the evidence's path is held and reads no switch entry).
+#[test]
+fn the_running_switch_reads_the_acts_own_evidence_after_its_key_and_its_key_returns_the_codes_difference() {
+    let past = true;
+    let mut field = circled_shaped(1);
+    let d = field.declaration;
+    let classes: Vec<usize> = [6usize, 1, 2, 3, 0, 3, 2, 1, 5, 7, 1, 2, 0, 1, 2, 5].iter().map(|&c| c % d.alphabet).collect();
+    let acts = [(0usize, 5usize, 9usize), (9usize, 13usize, 16usize)];
+    let mut fovea = crate::field::fovea::FoveaRows::founded(d.alphabet, d.width);
+    fovea.mirror = true;
+    field.fovea = Some(fovea.with_prior(3).unwrap().with_weigh().unwrap());
+    let mut sw = field.with_heard_joined(0, 0, crate::field::heard::HeardJoin::Fovea).unwrap().0;
+    let f = sw.fovea.as_mut().unwrap();
+    let (kk, dw) = (f.kinds(), f.width);
+    for (i, v) in f.weigh.iter_mut().enumerate() {
+        *v = if i < kk * dw { (((i * 7 + 3) % 9) as i32 - 4) << 17 } else if i == kk * dw { 1 << 15 } else { -(1 << 15) };
+    }
+    for (h, v) in f.prior.iter_mut().enumerate() {
+        *v = [1 << 16, -(1 << 15), 1 << 15][h];
+    }
+    f.switch = (0..=dw).map(|j| if j == dw { 1 << 14 } else { (((j * 5 + 2) % 7) as i32 - 3) << 18 }).collect();
+    let held = sw.clone();
+    sw.fovea.as_mut().unwrap().running = true;
+    let text = sw.to_text();
+    assert!(text.contains(" switched running\n"), "the running word is declared");
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the running switch's word round-trips");
+    let ph = held.strand_pass_acted(&classes, false, past, false, &[], &acts).unwrap();
+    let pass = sw.strand_pass_acted(&classes, true, past, false, &[], &acts).unwrap();
+    for &(_, a, _) in &acts {
+        assert_eq!(pass.fovea_rho[a], ph.fovea_rho[a], "at the act's first place the switch is the key's");
+    }
+    assert!(acts.iter().any(|&(_, a, b)| (a + 1..b).any(|t| pass.fovea_rho[t] != ph.fovea_rho[t])), "after it the act's evidence moves the switch");
+    assert!((0..classes.len()).filter(|&t| crate::field::question_at(&acts, t).is_none()).all(|t| pass.fovea_rho[t] == ph.fovea_rho[t]), "outside every act the bias alone");
+    let code = |f: &Constitution| -> i64 { f.strand_pass_acted(&classes, false, past, false, &[], &acts).unwrap().faces.iter().zip(&classes).skip(1).map(|(fc, &c)| crate::field::ratio_code(fc.masses[c], fc.total)).sum() };
+    let mut g = vec![0i128; sw.material_len()];
+    sw.strand_returned(&classes, &classes, &pass, &mut g).unwrap();
+    let fat = sw.fovea_at().unwrap();
+    let fv = sw.fovea.as_ref().unwrap();
+    let s0 = fat + fv.k.len() + fv.prior.len() + fv.weigh.len();
+    let mut sidx: Vec<usize> = (s0..s0 + dw).collect();
+    sidx.sort_by_key(|&e| std::cmp::Reverse(g[e].abs()));
+    let mut probes: Vec<(usize, i32, u32)> = vec![(s0 + dw, 1 << 12, 20)];
+    probes.extend(sidx.into_iter().take(4).map(|e| (e, 1 << 16, 44)));
+    let (mut read, mut agree) = (0, 0);
+    for (e, delta, shift) in probes.into_iter().filter(|&(e, _, _)| g[e] != 0) {
+        let nudged = |delta: i32| {
+            let mut c = sw.clone();
+            c.fovea.as_mut().unwrap().switch[e - s0] += delta;
+            c
+        };
+        let measured = code(&nudged(delta)) - code(&nudged(-delta));
+        let predicted = (g[e] * 2 * i128::from(delta)) >> shift;
+        read += 1;
+        agree += usize::from((measured as i128 - predicted).abs() <= predicted.abs() / 4 + 64 * classes.len() as i128);
+        eprintln!("RUNNING_PROBE e={e} measured={measured} predicted={predicted}");
+    }
+    assert!(read >= 4 && 4 * agree >= 3 * read, "the running switch's key's covector against the code's difference: {agree} of {read}");
+}
+
+/// [definition; the lead, December 2, the formal thread's G22] **The key's own gain**: the word round-trips with its split bias; each act's
+/// row sums the switch's covector over its places, so the rows' covectors along `q̄` are the slopes' covector the return gives and their
+/// sum the act's bias's; and one act's Laplace step matches its rational form (`v = P x`, `d = 1 + ln 2 g² xᵀv`, `P − ln 2 g² v vᵀ/d`,
+/// `θ − g v/d`) within a count an entry.
+#[test]
+#[allow(clippy::disallowed_types, reason = "the rational form a ruler reads the step against, on the host as floats")]
+fn the_keys_gain_takes_each_acts_covector_and_its_square_and_steps_the_key_by_sherman_morrison() {
+    let past = true;
+    let mut field = circled_shaped(1);
+    let d = field.declaration;
+    let classes: Vec<usize> = [6usize, 1, 2, 3, 0, 3, 2, 1, 5, 7, 1, 2, 0, 1, 2, 5].iter().map(|&c| c % d.alphabet).collect();
+    let acts = [(0usize, 5usize, 9usize), (9usize, 13usize, 16usize)];
+    let mut fovea = crate::field::fovea::FoveaRows::founded(d.alphabet, d.width);
+    fovea.mirror = true;
+    field.fovea = Some(fovea.with_prior(3).unwrap().with_weigh().unwrap());
+    let mut sw = field.with_heard_joined(0, 0, crate::field::heard::HeardJoin::Fovea).unwrap().0;
+    let f = sw.fovea.as_mut().unwrap();
+    let (kk, dw) = (f.kinds(), f.width);
+    for (i, v) in f.weigh.iter_mut().enumerate() {
+        *v = if i < kk * dw { (((i * 7 + 3) % 9) as i32 - 4) << 17 } else if i == kk * dw { 1 << 15 } else { -(1 << 15) };
+    }
+    f.switch = (0..=dw).map(|j| if j == dw { 1 << 14 } else { (((j * 5 + 2) % 7) as i32 - 3) << 18 }).collect();
+    f.switch.push(-(1 << 14));
+    f.running = true;
+    let n = dw + 1;
+    f.gain = (0..n).flat_map(|i| (i..n).map(move |j| if i == j { if i == dw { 1i64 << 34 } else { 1i64 << 40 } } else { ((i * 3 + j) % 5) as i64 * (1 << 30) - (1 << 31) })).collect();
+    let text = sw.to_text();
+    assert!(text.contains(" switched running gained\n"), "the gain is declared");
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the gain's word round-trips");
+    let open = vec![false; classes.len()];
+    let region = Region { acts: Some(&acts), classes: &classes, unresolved: &open, faces: &[], locked: &[], echo: &[], domain: None, port: None, before: false, strand: true, past, second: false, targets: None, stretches: None };
+    let rows = sw.switch_rows(std::slice::from_ref(&region)).unwrap();
+    assert!(!rows.is_empty() && rows.iter().all(|r| r.question.len() == dw), "an act's row with its question");
+    let pass = sw.strand_pass_acted(&classes, true, past, false, &[], &acts).unwrap();
+    let mut g = vec![0i128; sw.material_len()];
+    sw.strand_returned(&classes, &classes, &pass, &mut g).unwrap();
+    let fv = sw.fovea.as_ref().unwrap();
+    let s0 = sw.fovea_at().unwrap() + fv.k.len() + fv.prior.len() + fv.weigh.len();
+    for j in 0..dw {
+        let by_rows: i128 = rows.iter().map(|r| r.g * i128::from(r.question[j])).sum();
+        assert_eq!(by_rows, g[s0 + j], "the rows' covectors along the question are the slopes' covector");
+    }
+    assert_eq!(rows.iter().map(|r| r.g).sum::<i128>(), g[s0 + dw], "the rows' covectors are the act's bias's");
+    // one act's step against its rational form
+    let row = &rows[0];
+    let ln2 = crate::field::ln2_face();
+    let mut stepped = sw.fovea.clone().unwrap();
+    stepped.gain_step(row.g, &row.question, ln2).unwrap();
+    let at = |i: usize, j: usize| { let (i, j) = if i <= j { (i, j) } else { (j, i) }; i * (2 * n - i + 1) / 2 + (j - i) };
+    let p = |i: usize, j: usize| fv.gain[at(i, j)] as f64;
+    let x: Vec<f64> = (0..n).map(|j| if j < dw { f64::from(row.question[j]) / f64::from(1u32 << 24) } else { 1.0 }).collect();
+    let v: Vec<f64> = (0..n).map(|i| (0..n).map(|j| p(i, j) * x[j]).sum()).collect();
+    let big_v: f64 = (0..n).map(|j| x[j] * v[j]).sum();
+    let gb = row.g as f64 / f64::from(1u32 << 24);
+    let info = std::f64::consts::LN_2 * gb * gb / 2f64.powi(32);
+    let den = 1.0 + info * big_v;
+    for i in 0..n {
+        for j in i..n {
+            let want = p(i, j) - info * v[i] * v[j] / den;
+            let got = stepped.gain[at(i, j)] as f64;
+            assert!((want - got).abs() <= 2.0 + want.abs() * 1e-9, "P[{i}][{j}] {got} against {want}");
+        }
+        let want = f64::from(fv.switch[i]) - gb / f64::from(1u32 << 16) * v[i] / den;
+        assert!((want - f64::from(stepped.switch[i])).abs() <= 1.5, "θ[{i}] {} against {want}", stepped.switch[i]);
+    }
+    assert_eq!(stepped.switch[dw + 1], fv.switch[dw + 1], "the bias outside every act takes no act's step");
+}
+
+/// [definition; the lead, December 2, the formal thread's G26] **The kinds' key read from the question alone**: the word round-trips after
+/// `asked`, its read slopes are the held entries (one block of the face width a kind), and with them at zero a kind's log-weight reads
+/// the question and its bias alone.
+#[test]
+fn the_kinds_key_read_from_the_question_alone_holds_its_read_slopes() {
+    let field = circled_shaped(1);
+    let d = field.declaration;
+    let mut fovea = crate::field::fovea::FoveaRows::founded(d.alphabet, d.width);
+    fovea.mirror = true;
+    let mut f = fovea.with_prior(2).unwrap().with_weigh().unwrap().with_asked().unwrap().0;
+    let (dw, w, k) = (f.width, f.slope_width(), f.kinds());
+    for (i, v) in f.weigh.iter_mut().enumerate() {
+        *v = if i < k * w && i % w >= dw { (((i * 5 + 1) % 7) as i32 - 3) << 18 } else if i >= k * w { 1 << 12 } else { 0 };
+    }
+    f.question_only = true;
+    let mut c = field.clone();
+    c.fovea = Some(f.clone());
+    let text = c.to_text();
+    assert!(text.contains(" weighed asked question\n"), "the word is declared after `asked`");
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the word round-trips");
+    let held = f.held_read_slopes();
+    assert_eq!(held.len(), k);
+    assert!(held.iter().enumerate().all(|(kk, r)| r.start == kk * w && r.end == kk * w + dw), "each kind's read slopes are held");
+    let read: Vec<i32> = (0..dw).map(|j| ((j * 3 + 1) % 11) as i32 * 4096).collect();
+    let q: Vec<i32> = (0..dw).map(|j| ((j * 7 + 2) % 13) as i32 * 2048).collect();
+    let zero = vec![0i32; dw];
+    assert_eq!(f.kind_terms(&read, Some(&q)), f.kind_terms(&zero, Some(&q)), "her read moves no kind's log-weight");
+    assert_ne!(f.kind_terms(&read, Some(&q)), f.kind_terms(&read, None), "the question does");
+}
+
+/// [definition; the lead, December 2, the formal thread's G28] **A question's head ends where her news rises**: over a question coded
+/// cheaply through its template and dearly through its operand the head ends at the operand's first place; with no rise there is no
+/// head; the word round-trips after `question`.
+#[test]
+fn a_questions_head_ends_at_the_change_point_of_her_news() {
+    let bit = 1i64 << crate::field::READ_BITS;
+    // places 0..=9: the template's places 1 to 4 near a tenth of a bit, the operand's 5 to 8 near five bits, the act from 9
+    let codes = [0, bit / 10, bit / 8, bit / 12, bit / 10, 5 * bit, 4 * bit, 6 * bit, 5 * bit, 0];
+    assert_eq!(crate::field::fovea::FoveaRows::head_end(&codes, 0, 9), 5, "the head ends at the operand's first place");
+    let falling = [0, 5 * bit, 4 * bit, bit / 10, bit / 8, 0];
+    assert_eq!(crate::field::fovea::FoveaRows::head_end(&falling, 0, 5), 0, "no rise, no head");
+    let field = circled_shaped(1);
+    let d = field.declaration;
+    let mut fovea = crate::field::fovea::FoveaRows::founded(d.alphabet, d.width);
+    fovea.mirror = true;
+    let mut f = fovea.with_prior(2).unwrap().with_weigh().unwrap().with_asked().unwrap().0;
+    f.question_only = true;
+    f.head = true;
+    f.own_centres = true;
+    let mut c = field.clone();
+    c.fovea = Some(f);
+    let text = c.to_text();
+    assert!(text.contains(" weighed asked question head own-centres\n"), "the words in their order");
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the head's word round-trips");
+}
+
+/// [definition; the lead, December 2, the formal thread's G33] **The acts' edges and the close**: the word round-trips with the close's
+/// row; the close is the last kind, its row of slopes laid at zero after the kinds' with the biases carried; an operand's end read from the
+/// act's side stands where its tail begins.
+#[test]
+fn the_acts_edges_lay_the_close_as_the_last_kind_and_read_the_operands_end() {
+    let field = circled_shaped(1);
+    let d = field.declaration;
+    let mut fovea = crate::field::fovea::FoveaRows::founded(d.alphabet, d.width);
+    fovea.mirror = true;
+    let mut f = fovea.with_prior(2).unwrap().with_weigh().unwrap().with_asked().unwrap().0;
+    let n = f.weigh.len();
+    f.weigh[n - 2] = 1 << 12;
+    f.weigh[n - 1] = -(1 << 12);
+    let (k, sw) = (f.kinds(), f.slope_width());
+    let (e, from) = f.with_edged().unwrap();
+    assert!(e.edged && e.kinds() == k + 1 && e.weigh.len() == (k + 1) * sw + 2);
+    assert!(e.weigh[k * sw..(k + 1) * sw].iter().all(|&v| v == 0) && from[k * sw..(k + 1) * sw].iter().all(Option::is_none), "the close's row founded at zero");
+    assert_eq!((e.weigh[(k + 1) * sw], e.weigh[(k + 1) * sw + 1]), (1 << 12, -(1 << 12)), "the biases carried");
+    let mut c = field.clone();
+    c.fovea = Some(e);
+    let text = c.to_text();
+    assert!(text.contains(" weighed asked edged\n"), "the word is the weighing's last");
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the edges' word round-trips");
+    let bit = 1i64 << crate::field::READ_BITS;
+    // places 0..=12: the head 1 to 4 cheap, the operand 5 to 8 dear, the tail 9 to 11 cheap, the act from 12
+    let codes = [0, bit / 10, bit / 8, bit / 12, bit / 10, 5 * bit, 4 * bit, 6 * bit, 5 * bit, bit / 9, bit / 11, bit / 10, 0];
+    assert_eq!(crate::field::fovea::FoveaRows::head_end(&codes, 0, 12), 5);
+    assert_eq!(crate::field::fovea::FoveaRows::tail_start(&codes, 0, 12), 9, "the operand ends where the tail begins");
+}
+
 /// [definition; the lead, November 30] **A bank of circles at coprime periods**: its periods are primes spread by a circle's own band;
 /// each circle's gate closes in its period (the `P`-fold turn of its Cayley step lands within a grain's turn of one full turn) and holds
 /// two of its turns (`|γ|` at `1 − 1/(2P)` within a grain); founded, every face of the law and of a strand is the field's before it.

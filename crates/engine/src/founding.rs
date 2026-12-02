@@ -1842,6 +1842,25 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
+    /// [definition; the lead, December 2, the formal thread's G33] **The learner whose acts' edges stand**
+    /// ([`crate::field::fovea::FoveaRows::with_edged`]): the close's row of slopes laid after the kinds' at zero, every other entry (the
+    /// switch's after the weighing among them) carrying its moments to its new place. Refused where unweighed or edged already.
+    pub fn with_fovea_edged(&self) -> Result<Self> {
+        let Some(f) = self.field.fovea.as_ref() else { return refuse("a fovea's edges on a field with no fovea") };
+        let at = self.field.fovea_at().ok_or(TowerError::Refused("a fovea with no place in the material"))?;
+        let w0 = at + f.k.len() + f.prior.len();
+        let old_end = w0 + f.weigh.len();
+        let total = self.field.material_len();
+        let (edged, weigh_from) = f.with_edged()?;
+        let mut field = self.field.clone();
+        field.fovea = Some(edged);
+        let from: Vec<Option<usize>> = (0..w0).map(Some).chain(weigh_from.into_iter().map(|o| o.map(|i| w0 + i))).chain((old_end..total).map(Some)).collect();
+        if from.len() != field.material_len() {
+            return refuse("a fovea's edges whose material does not map whole");
+        }
+        self.with_field_mapped(field, from)
+    }
+
     /// [definition; the lead, December 1] **The learner whose chart reads the balance** ([`Constitution::with_chart_balance`]).
     pub fn with_chart_balance(&self) -> Result<Self> {
         let (field, from_map) = self.field.with_chart_balance()?;

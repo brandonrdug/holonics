@@ -155,6 +155,9 @@ impl Realization for Paired<'_> {
     fn met_pairs(&self) -> Option<u128> {
         self.card.met_pairs()
     }
+    fn switch_rows(&mut self, field: &Constitution, regions: &[Region]) -> Reads<Vec<holonics_engine::field::fovea::SwitchRow>> {
+        self.both("switch_rows", |c| c.switch_rows(field, regions), |h| h.switch_rows(field, regions))
+    }
     fn counters(&self) -> Option<RealizationCounters> {
         self.card.counters()
     }
