@@ -349,6 +349,34 @@ def m8(V=96, seed=17):
     return {"M8a_worst_gap": float(f"{worst:.1e}"), "M8b_bits_a_place": b, "M8c": c}
 
 
+def m9(V=96, acts=20000, seed=19):
+    """A free write at the field's own temperature equals the reference row with probability 2^(-c), c its teacher-forced code."""
+    rng = np.random.default_rng(seed)
+    def q(share):  # the reference is symbol 0, the remainder spread evenly
+        return np.r_[share, np.full(V - 1, (1 - share) / (V - 1))]
+    p_items = [q(0.05)] * 6
+    f_items = [q(0.6)] * 3 + [q(0.997)] * 3
+    forced, _ = running_act(p_items, f_items, 0.09, [0] * 6)
+    expect = 2.0 ** (-float(np.sum(forced)))
+    whole = 0
+    for _ in range(acts):
+        lr, ok = logit(0.09), True
+        for p, f in zip(p_items, f_items):
+            rho = 1 / (1 + np.exp(-lr))
+            Z = float((p * f * V).sum())
+            ms = p * f * V / Z
+            pi = rho * Z / ((1 - rho) + rho * Z)
+            m = (1 - pi) * p + pi * ms
+            x = int(rng.choice(V, p=m / m.sum()))
+            ok = ok and x == 0
+            lr += float(np.log(ms[x] / p[x]))
+        whole += ok
+    share = whole / acts
+    se = float(np.sqrt(expect * (1 - expect) / acts))
+    return {"row_code_bits": round(float(np.sum(forced)), 3), "expected_share": round(expect, 4),
+            "written_whole_share": round(share, 4), "gap_in_standard_errors": round((share - expect) / se, 2)}
+
+
 if __name__ == "__main__":
     held, full = m1_m2()
     print("M1 held precisions: worst relative gap", f"{held:.2e}")
@@ -359,3 +387,4 @@ if __name__ == "__main__":
     print("M6", m6())
     print("M7", m7())
     print("M8", m8())
+    print("M9", m9())
