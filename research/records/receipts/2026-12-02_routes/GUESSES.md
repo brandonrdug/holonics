@@ -593,3 +593,65 @@ and `G²` reads information as missing exactly where the fit has spent it. The t
 `ρ₀(1 − ρ₀)` is the information of an act that reveals the regime, the upper bound of `Var R`. On these moves acts do reveal it (items 4
 to 6 run at `ρ` ≈ 1). Online every act is out of the fit, so the steps take `ln 2 · G²`. The arm's start state FWG0 is FWR0 with
 `b_act = b_out` = FWS0's 3.18 bits and this `P₀`. G22 stands as fixed.
+
+**The held passage read by the lead** (relayed 08:31Z). The read was `read-loudness` at `MEAN.600`, FWS beside FWA, over 11 slices of
+20,000 places (220,961 places). FWS costs prose +0.0072 nats a place (0.7249 against 0.7177), and every slice pays:
+
+| Slice | Cost (nats a place) |
+|---|---|
+| Code | +0.0017 |
+| Logic | +0.0034 |
+| Theory | +0.0041 |
+| Harness | +0.0043 |
+| Science | +0.0053 |
+| Books | +0.0055 |
+| Acts | +0.0086 |
+| Dialogue | +0.0088 |
+| Web | +0.0095 |
+| Wikidata | +0.0129 |
+| Wave | +0.0154 |
+
+By surprise fifth the cost is +0.000, +0.001, +0.007, +0.027 and +0.001. On wave, the first four fifths pay +0.015 to +0.075 and the
+fifth gains −0.125. Outside acts the switch stands at the bias alone, `ρ` 0.90. It costs the places where her face is unsure and the
+fovea points at a source that is not there.
+
+**The term: the same law a third time.** Outside an act the regime is not fixed over a span, but it persists. So the switch is a
+fixed-share store (the forward filter of a regime with a hazard; atlas `receiver.population-floored-switching`):
+
+`ρ_i = (1 − h) ρ̃_(i−1) + h σ(b_out)`,
+
+where `ρ̃_(i−1)` is the posterior after place `i − 1` in the switch's units (`logit r − log Z`). Each place's news ratio charges the
+store, and it leaks to its base at its hazard. Inside an act the act's founding resets it, and its hazard is nil over the act. A constant
+`b_out` cannot tell the fovea's right points from its wrong ones, and a running store can. The hazard is handed in by no number: a mixture
+over the hazards `2^(−j)` adapts to where the switches fall (atlas `switching.hazard-ladder-bound`). The host read fits one `h` to see
+where it stands.
+
+**G23**, fixed at 08:32Z for the lead: a host read with no training, on FWS's `MEAN.600` held passage beside FWA. `b_out`, and `h` where
+it runs, are fitted by the joint code on the first half of each slice's places and read on the second half. Acts keep the running switch.
+- **G23a.** With `b_out` alone fitted (a constant switch outside acts), the cost falls from +0.0072 to between +0.003 and +0.006 nats a
+  place.
+- **G23b.** With the fixed share (`b_out` and `h` fitted), the cost falls under +0.002 nats a place, and every slice's under +0.004.
+- **G23c.** Under the fixed share, the fourth surprise fifth's cost falls under +0.008, and wave's fifth fifth keeps a gain under −0.08.
+- **G23d.** The fitted `h` stands between `2^(−6)` and `2^(−2)` a place.
+
+**G23's premise, read from the code by the lead** (relayed 08:33Z; checked here in `crates/athena/src/ruler/loudness.rs`, which opens
+each held place alone in `OwnedRegion::plain`). The loudness read carries no fovea and no switch. FWS's +0.0072 is her own face alone,
+after 600 sections trained under the switched series, and not `ρ` 0.90 at the read.
+
+**G23 cannot be read as fixed.** Its misread term: I took the held passage's read for the joined face. It is her face alone. A switch
+outside acts, constant or running, never opens in that read.
+
+**The cost is a term of training.** In training, prose is read as strands, the series joins the fovea there, and her logits take the
+joined residual `m − e_x` (M7a). Where the fovea points at a wrong symbol under `ρ` 0.90, `m` carries that point, and her residual
+pushes the pointed symbol down to cancel it. She learns to discount the fovea's coincidences where the fovea overreaches, and read alone
+she pays for that discount where she is unsure (q3, q4). So the term is the same switch, at training time. A switch that shuts where the
+fovea's points have been missing leaves those places' residual to her alone.
+
+**G24**, fixed at 08:35Z for the lead's strand read. The read is host-only and trains nothing: FWS's `MEAN.600` held passage, read as
+strands with the fovea joined, with `p(x)`, `f(x)` and `Σ p f` dumped a place. `b_out`, and `h` where it runs, are fitted on each
+slice's first half and read on its second.
+- **G24a.** Under FWS's constant `ρ`, the joined code stands under FWA's plain code (0.7177) by at least 0.003 nats a place. The pair
+  codes the held passage better than her face alone did before the fovea.
+- **G24b.** `b_out` alone, fitted, lowers the joined code by under 0.002 nats a place against FWS's constant `ρ`.
+- **G24c.** The fixed share lowers it by over 0.003, with most of the fall in the third and fourth surprise fifths.
+- **G24d.** The fitted `h` stands between `2^(−6)` and `2^(−2)` a place.

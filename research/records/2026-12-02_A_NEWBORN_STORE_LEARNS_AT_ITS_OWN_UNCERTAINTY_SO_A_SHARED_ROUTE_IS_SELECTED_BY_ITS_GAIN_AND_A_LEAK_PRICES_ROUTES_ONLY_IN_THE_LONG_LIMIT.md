@@ -454,6 +454,30 @@ information of an act that reveals the regime, which these moves do. The logit's
 move it by at most about 2.3. The observed form would have left 11.6 bits and steps of about 7. Online, every act is out of the fit, and
 the steps take `ln 2 · G²`.
 
+**Outside acts the switch is a store with a hazard** (the held passage at `MEAN.600`, the lead, 08:31 and 08:33 UTC). FWS costs prose
++0.0072 nats a place against FWA. Every one of the 11 slices pays, from code's +0.0017 to wave's +0.0154. The cost sits in the fourth
+surprise fifth (+0.027), and wave's fifth fifth gains −0.125.
+
+That read opens each held place alone (`ruler::loudness`, a plain region), so it is her face without the fovea. The cost is a term of
+training:
+- In training prose is read as strands, and the switch stands at its bias outside acts (`ρ` 0.90).
+- Her logits take the joined residual `m − e_x`. Where the fovea points at a wrong symbol, the residual pushes that symbol down to cancel
+  the point.
+- She learns to discount the fovea's coincidences where it overreaches. Read alone, she pays for that discount where she is unsure.
+
+Outside an act the regime is not fixed over a span, but it persists. So the switch is the forward filter of a regime with a hazard, a
+fixed-share store: `ρ_i = (1 − h) ρ̃_(i−1) + h σ(b_out)`. Each place's news ratio charges it, and it leaks to its base at its hazard.
+Inside an act the founding resets it, and its hazard is nil over the act.
+
+The law is one at three places:
+- the fovea's choice of source;
+- the switch inside an act;
+- the switch along the passage.
+
+A switch that shuts where the fovea's points have been missing leaves those places' residual to her alone. In the build the hazard is a
+mixture over `2^(−j)` (atlas `switching.hazard-ladder-bound`), never a number handed in. G23 was fixed on the plain read, which no switch
+reaches. G24 reads the joined face on strands.
+
 ## 7. What this could repeat
 
 - **A temperature set by hand.** `P₀` is read from her face's spread, and the gain cools by the store's own information.
