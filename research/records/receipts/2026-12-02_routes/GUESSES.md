@@ -287,3 +287,40 @@ reversals' `ρ` stays under 0.3: FWA0's slopes do not read FWA's geometry.
 **G13**, fixed at 06:56Z for the next arm. The switch takes its own gain, G4's law on the switch:
 - `P₀` is the founding fit's inverse Hessian of the joint code (its own uncertainty), and one Laplace step a row moves `(a′, b)`.
 - Founded from FWA0's fit, 1,800 sections beside F26: G11's four counts hold, where F26 misses G11a.
+
+**G12 read by the lead** (relayed 06:58Z; `switch_ruler.py apply=`). **HELD.** FWA0's founded switch, applied unchanged to FWA's mean
+questions:
+- lowercase reversals: `ρ` 0.095, 8.89 bits a row;
+- lowercase copies: `ρ` 0.185, 5.26 bits a row;
+- moved sets: 0.52 to 0.55; closes: 0.001 to 0.004.
+
+The integer founding reproduces the float fit on FWA0's own questions to three decimals.
+
+**The lowercase copy's second place** (`read-routes` on FWM2's mean). How much of the reference each face holds:
+
+| Place | Fovea | Her face | Joined |
+|---|---|---|---|
+| Lowercase copy, items 1 to 3 | 0.04 | 0.25 | 0.20 |
+| Lowercase copy, items 4 to 6 | 0.08 | | |
+| Lowercase copy, the spaces after items 1 to 3 | 0.26 | 0.60 | 0.69 |
+| Lowercase reversal, items 1 to 3 | 0.63 | | |
+| Lowercase reversal, items 4 to 6 | 0.998 | | |
+
+**Two terms, not one.**
+- **Items 1 to 3 lack the landmark.** The copy's first source is the operand's start, which stands at no fixed offset from her act.
+- **Items 4 to 6 are not a landmark's absence.** Once three items are written, teacher-forced, the copy's lag is in the coincidences.
+  A fovea holding 0.08 there means either that its lag kind does not hold the row's lag, or that the kinds' weighing turns it down. The
+  kinds' key reads `⟨a_k, r̂⟩` at the act's own place, the term that carried the set into the switch's key (G10). The reversals' mirrors
+  survive on lowercase, so it may be the lags that this key turns down.
+
+**G14**, fixed at 06:59Z for the lead, a read on FWM2's mean at lowercase copies' items 4 to 6:
+- **G14a.** The lag kind's own face, before the kinds are weighed, holds over 0.8 of the reference.
+- **G14b.** The lag kind's weight among the kinds stands under 0.2 there, against over 0.5 at the capital copies' items 4 to 6.
+
+If both hold, the kinds' key drops `⟨a_k, r̂⟩` as the switch's did.
+
+**G15**, fixed at 06:59Z for the lead, a read on the same state.
+- The operand's first place is the question's largest rise of her news, `c_t − c_(t−1)`, in over 80% of lowercase copy rows and over
+  80% of capital copy rows.
+- This is the copy's landmark: an edge of her news, read by the landmark law on the news's first difference (one law on another
+  stream). The copy's first source is that edge.

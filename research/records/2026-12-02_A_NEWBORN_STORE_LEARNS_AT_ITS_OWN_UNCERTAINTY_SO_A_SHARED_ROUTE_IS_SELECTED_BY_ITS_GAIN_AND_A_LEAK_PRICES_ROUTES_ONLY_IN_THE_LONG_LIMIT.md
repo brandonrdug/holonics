@@ -308,6 +308,20 @@ At the line's rate, credited about `10^-3` where her face is right (M6c), the sw
 case again, now on the switch: a newborn store whose key moves under it learns at its own uncertainty. G13 gives the switch its own
 gain, with `P₀` the founding fit's inverse Hessian. G12 reads whether FWA0's slopes read FWA's geometry at all.
 
+**G12 held** (06:58 UTC). FWA0's founded switch, applied unchanged to FWA's mean questions, opens to 0.095 on lowercase reversals and
+0.185 on copies.
+
+**A lowercase copy holds two terms** (`read-routes` on FWM2's mean). On lowercase copies the fovea holds 0.04 of the reference at items
+1 to 3 and 0.08 at items 4 to 6. Her face holds 0.25 at items 1 to 3 and 0.60 at the spaces after them. On a lowercase reversal the
+fovea holds 0.63 and 0.998.
+- **Items 1 to 3 lack the landmark** that the record of December 1 (§11) named. The copy's first source is the operand's start, which
+  stands at no fixed offset from her act. The start is where the question's template ends and her news rises, an edge of her news. The
+  landmark law reads it on the news's first difference, the same law on another stream, and item `i` reads the edge plus `i − 1`. G15
+  reads whether that edge is the operand's start.
+- **Items 4 to 6 are not that absence.** Teacher-forced, three items are written by then, and the copy's lag is in the coincidences.
+  The kinds' key reads her read at the act's own place, the term that carried the set into the switch's key. G14 reads whether that key
+  turns the lags down on lowercase.
+
 ## 7. What this could repeat
 
 - **A temperature set by hand.** `P₀` is read from her face's spread, and the gain cools by the store's own information.
