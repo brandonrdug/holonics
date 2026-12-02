@@ -192,6 +192,13 @@ What a miss would name. The sum low: a change of kind is what puts the frame out
 state high: the state alone carries nothing through, and it takes the sum and the state together. A plain record after the state
 still low: nothing is cleared at a record's close; the frame is a slow store that the state turned and that stays turned.
 
+Score (the lead's read, 21:11 UTC, 672 rows on the host in 64 s; `a2_parts.py`): **the sum missed (138 of 168, 0.82), the state
+held (74 of 168, 0.44), the plain record after the state missed (99 of 168, 0.59), the sum and the state held (91 of 168).** The
+reading under test fails at its third part and the miss names its term: nothing is cleared at a record's close. The state is the
+line that puts her out, the sum a small part of it, and what the state turns stays turned through a record that closes after
+it. In these rows both digits slip (of 55 two-digit products that differ under the state, the tens agree in 21 and the units in
+19), a harder turn than the chain's own, where the last digit kept.
+
 ## U3: the worked arm (fixed 2026-12-02T20:20Z from `date -u`, before any build of the lead's)
 
 Products written as worked chains, beside the first arm's control from the same state, one change. A short lap: a panel of 8

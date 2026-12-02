@@ -2,7 +2,7 @@
 
 December 2, 2026, 18:55 UTC; §2's last two readings, §3, the strands' surface of §6, §9.1, §9.2 and the guess U2 were written at 19:25 UTC
 after the tree's records of November 19 to December 1 on the carry circle, the latch, the tick and the dwell were read at their
-owners; §11 was written at 20:30 UTC (§11.7 at 20:40 UTC, §11.8 at 20:52 UTC and, after three more reads, at 21:07 UTC) after the lead's read of the first arm and Brandon's lens of 20:15 UTC on what a copy is.
+owners; §11 was written at 20:30 UTC (§11.7 at 20:40 UTC, §11.8 at 20:52 UTC and, after four more reads, at 21:07 and 21:13 UTC) after the lead's read of the first arm and Brandon's lens of 20:15 UTC on what a copy is.
 This is the formal thread's derivation of Brandon's lens of 18:12 UTC that day. It follows
 [the record of November 29 on the carry as a held bit](2026-11-29_AGREEMENT_IS_THE_CARRY_ONE_RESET_ON_A_HELD_BIT_HER_LEADING_PLACE_IS_A_SMEARED_PHASE_AND_A_STEPS_BUDGET_IS_ITS_CHAINS.md),
 [the record of November 8 on a number as a class](2026-11-08_A_NUMBER_IS_A_CLASS_ON_A_GRAPH_OF_PLACES_AND_EVERY_METHOD_IS_A_BRACKETING_A_CHART_OR_AN_END.md)
@@ -598,7 +598,8 @@ differ.
 **What the miss names, and three reads that bound it.** §11.2 said a table stands at the place it was learned, and took that
 place to be the record's own line. The first step holds that reading and the later steps ask what else her face reads there.
 Three more reads of the same state, each a minute or two on the host, asked each later product again with what stands behind it
-changed; a guess stood before each (`GUESSES.md`, A2 to A4: five parts held, four missed).
+changed, and a fourth then asked which line does it; a guess stood before each (`GUESSES.md`, A2 to A5: seven parts held, six
+missed).
 
 | what stands behind a later step's product record | agree of 168 |
 |---|---|
@@ -610,6 +611,10 @@ changed; a guess stood before each (`GUESSES.md`, A2 to A4: five parts held, fou
 | the chain without its question, without its first state (A3) | 101, 100 |
 | two plain product records of her world's kind, then the one step (A3) | 98 |
 | plain product records of her world's kind alone: 2, 4, 6, 8, 12 of them (A4) | 165, 166, 164, 163, 164 |
+| four plain product records, then the step's sum record (A5) | 138 |
+| four plain product records, then the state (A5) | 74 |
+| four plain product records, the state, one more plain record (A5) | 99 |
+| four plain product records, the sum record and the state (A5) | 91 |
 
 No line of the step behind bends her, and the sum's line, which the guess named, least of all. The question is no special
 line: answered or taken away, the level stays. Depth alone does not bend her either: under twelve records of her own world's
@@ -629,19 +634,38 @@ a phase that smears: the table's last digit is a meeting of two symbols and hold
 read against something the region holds, which a region of one kind keeps in register at any depth and a chain's lines put out
 by one (a reading: which store of hers holds it is not located, and the worked arm's place reads are where it will show).
 
-So the term corrected in §11.2 and §11.3 is this. A record moved into a chain meets the same two symbols it met at home, and
-half of its answer does not care where it stands; the other half is read in the frame of the region around it, and that frame
-is her world's, a region of one kind of line. That is the lens of §11.3 measured on her: a state moved to another place is read
-in that place's frame. The meeting's last digit satisfies the hypothesis of `meeting_is_one_table` (it reads its own line and
-nothing else) and its leading digit does not. The chain's form needs no change, and the worked arm (U3) lays the frame: its
-regions are chains, so her leading place meets a chain's lines behind it in every section, and its panels are read by step and
-with the plain deep panel of A4 beside them, since a face that learns the chain's frame must keep her own world's.
+**Which line, and what it turns (A5).** Under a region of her own world's records the state alone takes her to 74 of 168, the
+sum record alone to 138, and one plain record written after the state leaves her at 99. So the line that puts her out is the
+state, the one line of a chain that does not close as her records do (no ` = `, no answer), with the sum a small part of it; and
+a record that closes after it does not restore her, so nothing is cleared at a record's close. What the state turns is a slow
+store of the region, and it stays turned. Read at the head of a region (A2) the same state leaves her whole, 164 of 168: there
+is no region yet for it to turn. One line of her own worlds has the state's shape, the code world's, an expression with no
+` = ` whose value stands on the next line; whether that is the store's reading of a state is not tested.
+
+**The law in the tree's own terms.** A table's entry is a point on a helix: `d m = 10 c + e`, a turn `e` and a winding `c`,
+the carry. The turn of a product reads only the turns of its factors (`turn_reads_turns`), so it is one table in every frame,
+and it is the half of her answer that moves into a chain unharmed. The winding is no function of the turns
+(`winding_reads_lift`): it reads the lift, and a lift exists only against a branch, which the frame supplies. A reading that
+keeps the turn and takes its lift on the neighbouring sheet is off by a whole number of windings (`kept_turn_slip`), at radix
+ten a leading digit off by one with the last digit kept, which is the shape of 141 of her 174. This is the lens of §11.3
+measured on her: a state moved to another place is read in that place's frame, and what the frame changes is the winding and
+never the turn. It corrects §11.2: a table does not stand at a place. Its turn stands nowhere, and its winding stands in a
+frame her region holds, which her own world's regions keep at any depth and which a line that does not close turns.
+
+For the build this says three things. The chain's form needs no change: the question is no special line, and the state is the
+chain's own. The worked arm (U3) is the test of whether deposition lays the frame: its regions are chains, so her leading place
+meets states behind it in every section, and its panels are read by step, with the plain deep panel of A4 beside them, since a
+face that learns the chain's frame must keep her own world's. And the place a carry is written matters more than §11.4 gave
+it: in a product record the winding is the first symbol she writes, before the turn that is free, so the record asks her for
+the frame-bound half first. The order of the worked chain's own state (§11.4), the settled digit at the line's start and the
+carry at its end, writes the turn first; which order her leading place takes sooner is read on U3's carries (the far carry of a state against
+the leading digit of a record).
 
 ## 12. Lean
 
 `HolonicsResearch.Mathematics.Unfolding`, checked with `bash tools/lean_check.sh`: `cls_step`, `carry_lt`, `settled_lt`,
 `operand_lt`, `up_step`, `step_up`, `spent_is_division`, `cls_sumStep`, `step_sq`, `fold_scan`, and for §11.3
-`meeting_is_one_table` and `factored_le_fused`. Not in Lean, and held by the
+`meeting_is_one_table` and `factored_le_fused`, and for §11.8 `turn_reads_turns`, `winding_reads_lift` and `kept_turn_slip`. Not in Lean, and held by the
 reference's controls: the difference's borrow, and the surface's statements about columns and edges. §3's latch is
 `HolonicsResearch.HNN.CarryRenewal` (`latch_fixed`, `latch_contracts`), and its cable the same module's `charge_closed` and
 `stick_breaking`; §3 adds no statement to Lean.
