@@ -376,6 +376,32 @@ What it cannot do, said plainly: the prior is one log-weight a centre for every 
 reversal. The verb is read by the budget's gate, which reads her state and can close the fovea's shares on a copy; whether it learns to,
 the arm reads (GUESS_F20). A copy's first item still needs the span's start as a landmark.
 
+## 6.12 The prior read, the hypotheses weighed by her state, and the fovea's own news (December 2, 01:34 to 03:10 UTC)
+
+**The prior missed** (GUESS_F20, scored in the receipt). Every centre fell below zero (−0.24 to −0.09 bits at FWQ's mean of +1,800, the
+centre of `` = `` the least), the lowercase reversals' first items stood at 3.39 bits a place against the control's 3.37, and none of
+the 96 lowercase moves was written whole. One log-weight a centre is charged at every act, and a mirror about the seam reads the wrong
+symbol at a sum, a product, a copy and a sentence; the reversals are too few of the acts to lift it.
+
+**Which move she makes is in her state** (premise read before the build, `read-act-reads`, `tools/act_read_ruler.py`). Her read at her
+act's first place tells a reversal from a copy of one set on held rows, 0.906 for the lowercase letters and 0.969 to 1.000 for the
+moved sets (a planted coordinate is named at 0.938 to 1.000). Fitted on the moved sets and read on the lowercase letters, it orders 0.925
+of the reversal-copy pairs, at a fifth of the fitted gap and offset toward the copies: her state carries the move, mixed with the set.
+So each kind of hypothesis (the held lags, the mirrors, each centre) takes a log-weight read from her read at the place, `rel(⟨a_k, r̂⟩,
+24) + b_k`, founded at zero (`weighed`), its covector the budget's through each kind's shares by class, the gate's through the top
+evidence to the kind carrying it, and her read's through the slopes. Its arm (GUESS_F21) missed: the slopes moved (0.04 to 0.08 bits a
+unit of her read), the cross panel's writes stood at 455 of 672 against 444, and the lowercase reversals' first items rose by 0.29
+bits.
+
+**Learning lives on the news.** At the first item of a move on a set her mix moves, her face already writes the reference (0.002 to
+0.115 bits a place at items 1 to 3), so the budget's comparison, which reads the joined face, returns almost nothing to the place
+operators there, and charges them wherever they read wrong: they are credited only where her face is unsure, which is never at a moved
+set's first item. The held set then meets a weighing trained only by its failures. The fovea is a receiver of the passage in its own
+right, a part with its own face and receipt (the record of November 17, §4 item 4: parts have no receipt of their own): its own code of
+the written symbol, `−log₂ q_f(x)`, `q_f(x) = f(x) + f_∅/A`, its no-source share spread over the alphabet (handing it to her face
+would return the same silence). Its covector to a kind is `W_k − F_k(x)/q_f(x)` bits a bit, exact against its own code's difference on
+the host (`own`, GUESS_F22). The two comparisons are summed at the kinds; the map `K` and her face keep the budget's alone.
+
 ## 7. What this could repeat
 
 - **A form handed in place of one grown** (the hand chart, the handed bank): every facet here is located from her mutual loss and
@@ -390,7 +416,8 @@ the arm reads (GUESS_F20). A copy's first item still needs the span's start as a
 chart_facet_removal, chart_tension_split}`), `crates/engine/src/contact.rs` (the drive in `tick`, the classes in the strand's pass),
 `crates/engine/src/adjoint.rs` (the drive's and the charges' returns in `tick_return`), `crates/engine-cuda/kernels/field.cu`
 (`field_chart_g`, `field_chart_back`, `field_chart_chi_back`, `field_facet_drive`, `field_facet_drive_back`, `field_chart_dq`,
-`field_fovea_prior_back`), `crates/engine/src/field/fovea.rs` (`FoveaRows::{hypotheses, prior_returned}`), `crates/engine/src/region.rs`
+`field_fovea_prior_back`), `crates/engine/src/field/fovea.rs` (`FoveaRows::{hypotheses, hypotheses_own, prior_returned, kind_terms, kinds_returned}`;
+`field_fovea_kind_terms`, `field_fovea_kinds_back`, `field_fovea_kinds_sum`, `field_fovea_kinds_dr` on the card), `tools/act_read_ruler.py`, `crates/engine/src/region.rs`
 (`Region::acts`, `act_at`),
 `crates/athena/src/ruler/tension.rs` (`found-facets`, `read-chart-tension`, `draw-terrain-rows`), `tools/chart_facet_ruler.py`; atlas
-`contact.facets-founded-from-mutual-loss`, `receiver.fovea-prior-relative-to-her-act`. Receipts: `research/records/receipts/2026-11-30_woven_strings/GUESS_T1.txt`, `GUESS_F1.txt`.
+`contact.facets-founded-from-mutual-loss`, `receiver.fovea-prior-relative-to-her-act`, `receiver.fovea-hypotheses-weighed-by-her-state`. Receipts: `research/records/receipts/2026-11-30_woven_strings/GUESS_T1.txt`, `GUESS_F1.txt`.

@@ -9013,10 +9013,16 @@ extern "C" __global__ void field_fovea_codes(FieldWords w, const uint64_t *masse
 // act's first place or `0xffffffff`): each centre `c = 2a − h − 2` still ahead of the place stands whatever its agreement, its evidence the
 // mirror's plus `π_h`, its weight kept in `pw` and the class it reads in `pcls` (`[t][H]`, zero where it does not stand); the plain mirror's
 // loop leaves it to the prior (the host's `FoveaRows::hypotheses`).
-extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *codes, uwide *weights, uwide *none, int64_t *tops, uwide *weights2, uint32_t preview, uint32_t mirrors, const uint32_t *acts, const int32_t *prior, uint32_t H, uwide *pw, uint32_t *pcls) {
+// [the lead, December 2] Where her state weighs the hypotheses (`K` kinds, `kt` `[t][K]` each kind's log-weight on `2^(−16)` bits from
+// `field_fovea_kind_terms`; `K = 0` otherwise): each hypothesis's evidence takes its kind's, the kind of the first hypothesis carrying the
+// top evidence is kept in `tkind` (`0xffffffff` where the top is held at zero), and the mirrors' weights by class in `wmir`.
+extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *codes, uwide *weights, uwide *none, int64_t *tops, uwide *weights2, uint32_t preview, uint32_t mirrors, const uint32_t *acts, const int32_t *prior, uint32_t H, uwide *pw, uint32_t *pcls, const int64_t *kt, uint32_t K, uint32_t *tkind, uwide *wmir) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
         none[t] = 0;
         tops[t] = 0;
+        if (K > 0) {
+            tkind[t] = 0xffffffffu;
+        }
         for (uint32_t h = 0; h < H; h++) {
             pw[t * H + h] = 0;
             pcls[t * H + h] = 0;
@@ -9043,6 +9049,8 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
             return e;
         };
         const auto at_face = [&](wide e) -> wide { return rel(e, READ_BITS - FACE_BITS); };
+        // a kind's log-weight from her state, on the evidence's grain
+        const auto term = [&](uint32_t k) -> wide { return k < K ? (wide)kt[t * K + k] << (READ_BITS - FACE_BITS) : 0; };
         // [the lead, December 1 23:00 UTC] a lag that grows by two a place: the mirror about `c`, at one bit under a held lag
         const auto mirror = [&](uint64_t c, bool *met) -> wide {
             wide e = 0;
@@ -9067,15 +9075,19 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
         };
         const auto prior_e = [&](uint32_t h, uint64_t c) -> wide {
             bool met;
-            return at_face(mirror(c, &met) + ((wide)prior[h] << (READ_BITS - FACE_BITS)));
+            return at_face(mirror(c, &met) + ((wide)prior[h] << (READ_BITS - FACE_BITS)) + term(2 + h));
         };
         wide top = 0;
         bool any = false;
+        uint32_t tk = 0xffffffffu;
         for (uint64_t d = 1; d < i; d++) {
             bool met;
-            const wide e = at_face(evidence(d, &met));
+            const wide e = at_face(evidence(d, &met) + term(0));
             if (met) {
-                top = (!any || e > top) ? e : top;
+                if (!any || e > top) {
+                    top = e;
+                    tk = 0;
+                }
                 any = true;
             }
         }
@@ -9084,9 +9096,12 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
                 continue;
             }
             bool met;
-            const wide e = at_face(mirror(c, &met));
+            const wide e = at_face(mirror(c, &met) + term(1));
             if (met) {
-                top = (!any || e > top) ? e : top;
+                if (!any || e > top) {
+                    top = e;
+                    tk = 1;
+                }
                 any = true;
             }
         }
@@ -9094,18 +9109,24 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
             uint64_t c;
             if (centre(h, &c)) {
                 const wide e = prior_e(h, c);
-                top = (!any || e > top) ? e : top;
+                if (!any || e > top) {
+                    top = e;
+                    tk = 2 + h;
+                }
                 any = true;
             }
         }
         if (!any) {
             continue;
         }
+        if (K > 0 && top > 0) {
+            tkind[t] = tk;
+        }
         top = top > 0 ? top : 0;
         tops[t] = (int64_t)top;
         for (uint64_t d = 1; d < i; d++) {
             bool met;
-            const wide e = at_face(evidence(d, &met));
+            const wide e = at_face(evidence(d, &met) + term(0));
             if (met) {
                 const uwide wv = (uwide)below_one_face(e - top, w.face, w.digits);
                 weights[t * w.A + cls(i - d)] += wv;
@@ -9120,10 +9141,13 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
                 continue;
             }
             bool met;
-            const wide e = at_face(mirror(c, &met));
+            const wide e = at_face(mirror(c, &met) + term(1));
             if (met) {
                 const uwide wv = (uwide)below_one_face(e - top, w.face, w.digits);
                 weights[t * w.A + cls(c - i)] += wv;
+                if (K > 0) {
+                    wmir[t * w.A + cls(c - i)] += wv;
+                }
                 if (preview && c - i >= 1) {
                     weights2[t * w.A + cls(c - i - 1)] += wv;
                 }
@@ -9148,17 +9172,20 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
 // Then each place's shares, compacted: `share = (weight 2^16) / (none + Σ weight)` at each class whose share stands, in class order, with
 // their count. One thread a site.
 // [the lead, December 2] and each centre of the prior's share over the same total, `ps` `[t][H]` (zero where it does not stand).
-extern "C" __global__ void field_fovea_shares(FieldWords w, const uwide *weights, const uwide *none, uint32_t *fcls, int64_t *fval, uint32_t *fn, const uwide *weights2, uint32_t *fcls2, int64_t *fval2, uint32_t *fn2, uint32_t preview, const uwide *pw, uint32_t H, int64_t *ps) {
+// [the lead, December 2] and each place's total in `ftot` (zero where the fovea reads nothing), for the kinds' return.
+extern "C" __global__ void field_fovea_shares(FieldWords w, const uwide *weights, const uwide *none, uint32_t *fcls, int64_t *fval, uint32_t *fn, const uwide *weights2, uint32_t *fcls2, int64_t *fval2, uint32_t *fn2, uint32_t preview, const uwide *pw, uint32_t H, int64_t *ps, uwide *ftot) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
         uint32_t n = 0, n2 = 0;
         for (uint32_t h = 0; h < H; h++) {
             ps[t * H + h] = 0;
         }
+        ftot[t] = 0;
         if (w.unresolved[t] && none[t] != 0) {
             uwide total = none[t];
             for (uint32_t c = 0; c < w.A; c++) {
                 total += weights[t * w.A + c];
             }
+            ftot[t] = total;
             for (uint32_t h = 0; h < H; h++) {
                 const uwide wh = pw[t * H + h];
                 ps[t * H + h] = wh == 0 ? 0 : (int64_t)((wh << FACE_BITS) / total);
@@ -9370,6 +9397,143 @@ extern "C" __global__ void field_fovea_prior_back(FieldWords w, const uint32_t *
             out[h] = total;
         }
         __syncthreads();
+    }
+}
+
+// [definition; the lead, December 2] **Each kind's log-weight from her state** (the host's `FoveaRows::kind_terms`): at each open site
+// `kt[t][k] = rel(⟨a_k, r̂_t⟩, 24)`, with the held lags' and the mirrors' biases (`k < 2`); `weigh` the slopes `[K][D]` then the two biases.
+// One thread a site.
+extern "C" __global__ void field_fovea_kind_terms(FieldWords w, const int32_t *fread, const int32_t *weigh, uint32_t K, int64_t *kt) {
+    for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
+        for (uint32_t k = 0; k < K; k++) {
+            wide sum = 0;
+            for (uint32_t j = 0; j < w.D; j++) {
+                sum += (wide)weigh[(uint64_t)k * w.D + j] * (wide)fread[t * w.D + j];
+            }
+            kt[t * K + k] = (int64_t)rel(sum, MATERIAL_BITS) + (k < 2 ? (int64_t)weigh[(uint64_t)K * w.D + k] : 0);
+        }
+    }
+}
+
+// [definition; the lead, December 2] **Each kind's covector at each site** under the fovea's budget (the host's `FoveaRows::kinds_returned`
+// and the top's path): `S = Σ_j f_j δπ[c_j]`; the held lags' and the mirrors' `rel(ln 2 · rel(Σ_u F_k(u)(δπ[u] 2^16 − S), 48), LN2)`, `F_k(u)`
+// the kind's share of class `u` over the place's total (the held lags' weights the class's less the mirrors' and the centres'); each
+// centre's as `field_fovea_prior_back` forms it; and the kind carrying the top evidence `rel(δℓ κ, 16)`. `dbk` `[t][K]`. One thread a site.
+// [the lead, December 2] With `own` (the fovea's own comparison, the host's `FoveaRows::hypotheses_own`), at each compared site (`wm`
+// nonzero, the fovea's shares standing) every kind also takes `(w_k 2^24)/T − (w_k(x) A 2^24)/(W_x A + N)`, `x` the site's symbol.
+extern "C" __global__ void field_fovea_kinds_back(FieldWords w, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, const uwide *weights, const uwide *wmir, const uwide *ftot, const uwide *pw, const uint32_t *pcls, const int64_t *ps, uint32_t H, uint32_t K, const uint32_t *tkind, const wide *dg, const int32_t *gate, const wide *dpi, wide *dbk, const uwide *none, uint32_t own, const uint64_t *wm) {
+    const wide ln2 = ln2_of(w);
+    for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
+        for (uint32_t k = 0; k < K; k++) {
+            dbk[t * K + k] = 0;
+        }
+        if (!w.unresolved[t] || ftot[t] == 0) {
+            continue;
+        }
+        const uwide total = ftot[t];
+        wide sum = 0;
+        for (uint32_t j = 0; j < fn[t]; j++) {
+            sum += (wide)fval[t * w.A + j] * dpi[t * w.A + fcls[t * w.A + j]];
+        }
+        wide dh = 0, dm = 0;
+        for (uint32_t u = 0; u < w.A; u++) {
+            const uwide all = weights[t * w.A + u];
+            if (all == 0) {
+                continue;
+            }
+            const uwide mir = wmir[t * w.A + u];
+            uwide held = all - mir;
+            for (uint32_t h = 0; h < H; h++) {
+                if (pw[t * H + h] != 0 && pcls[t * H + h] == u) {
+                    held -= pw[t * H + h];
+                }
+            }
+            const wide diff = (dpi[t * w.A + u] << FACE_BITS) - sum;
+            const int64_t fh = held == 0 ? 0 : (int64_t)((held << FACE_BITS) / total);
+            const int64_t fm = mir == 0 ? 0 : (int64_t)((mir << FACE_BITS) / total);
+            dh += (wide)fh * diff;
+            dm += (wide)fm * diff;
+        }
+        dbk[t * K] = rel(ln2 * rel(dh, 3 * FACE_BITS), LN2_FACE_BITS);
+        dbk[t * K + 1] = rel(ln2 * rel(dm, 3 * FACE_BITS), LN2_FACE_BITS);
+        for (uint32_t h = 0; h < H && 2 + h < K; h++) {
+            const int64_t sh = ps[t * H + h];
+            if (sh != 0) {
+                const wide diff = (dpi[t * w.A + pcls[t * H + h]] << FACE_BITS) - sum;
+                dbk[t * K + 2 + h] = rel(ln2 * rel((wide)sh * diff, 3 * FACE_BITS), LN2_FACE_BITS);
+            }
+        }
+        if (tkind[t] < K) {
+            dbk[t * K + tkind[t]] += rel(dg[t] * (wide)gate[w.D + 1], FACE_BITS);
+        }
+        const uint32_t x = w.classes[t];
+        if (own && wm[t] != 0 && fn[t] > 0 && x < w.A) {
+            uwide tot_h = 0, tot_m = 0, on_h = 0, on_m = 0;
+            for (uint32_t u = 0; u < w.A; u++) {
+                const uwide all = weights[t * w.A + u];
+                if (all == 0) {
+                    continue;
+                }
+                const uwide mir = wmir[t * w.A + u];
+                uwide held = all - mir;
+                for (uint32_t h = 0; h < H; h++) {
+                    if (pw[t * H + h] != 0 && pcls[t * H + h] == u) {
+                        held -= pw[t * H + h];
+                    }
+                }
+                tot_h += held;
+                tot_m += mir;
+                if (u == x) {
+                    on_h = held;
+                    on_m = mir;
+                }
+            }
+            const uwide den = weights[t * w.A + x] * (uwide)w.A + none[t];
+            const auto part = [&](uwide tot, uwide on) -> wide { return (wide)((tot << COVECTOR_BITS) / total) - (den == 0 ? 0 : (wide)(((on * (uwide)w.A) << COVECTOR_BITS) / den)); };
+            dbk[t * K] += part(tot_h, on_h);
+            dbk[t * K + 1] += part(tot_m, on_m);
+            for (uint32_t h = 0; h < H && 2 + h < K; h++) {
+                const uwide ph = pw[t * H + h];
+                dbk[t * K + 2 + h] += part(ph, pcls[t * H + h] == x ? ph : 0);
+            }
+        }
+    }
+}
+
+// Then the kinds' material covector: `δa_k[j] = Σ_t δb_k(t) r̂_t[j]` (on `2^(−40)`, unreleased as a material family's is) and the bias's
+// `Σ_t δb_k(t)`, `out` `[K][D + 1]`. One block a kind, its threads striding `j ≤ D`, each summing the sites in order.
+extern "C" __global__ void field_fovea_kinds_sum(FieldWords w, const wide *dbk, const int32_t *fread, uint32_t K, wide *out) {
+    for (uint32_t k = blockIdx.x; k < K; k += gridDim.x) {
+        for (uint32_t j = threadIdx.x; j <= w.D; j += blockDim.x) {
+            wide acc = 0;
+            for (uint64_t t = 0; t < w.T; t++) {
+                const wide v = dbk[t * K + k];
+                if (v != 0) {
+                    acc += j < w.D ? v * (wide)fread[t * w.D + j] : v;
+                }
+            }
+            out[(uint64_t)k * (w.D + 1) + j] = acc;
+        }
+    }
+}
+
+// And her read's covector through the kinds' slopes: `δr̂_t[j] += Σ_k rel(δb_k(t) a_k[j], 24)`. One thread a site and coordinate.
+extern "C" __global__ void field_fovea_kinds_dr(FieldWords w, const wide *dbk, const int32_t *weigh, uint32_t K, int64_t *dr) {
+    const uint64_t cells = (uint64_t)w.T * w.D;
+    for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
+        const uint64_t t = c / w.D, j = c % w.D;
+        wide add = 0;
+        bool any = false;
+        for (uint32_t k = 0; k < K; k++) {
+            const wide v = dbk[t * K + k];
+            if (v != 0) {
+                add += rel(v * (wide)weigh[(uint64_t)k * w.D + j], MATERIAL_BITS);
+                any = true;
+            }
+        }
+        if (any) {
+            dr[c] = fit64((wide)dr[c] + add, w.status);
+        }
     }
 }
 

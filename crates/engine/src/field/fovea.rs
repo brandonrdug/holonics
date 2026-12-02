@@ -19,7 +19,7 @@
 //! Why: on December 1 a premise read (`read-fovea`, the line at 3,000 sections) put 0.84 of a fovea's mass on a long copy's reference
 //! symbol where her face put 0.44 to 0.48 on it, and the long copies are where her line loses most as it trains on.
 
-use crate::field::{refuse, release, Result, FACE_BITS, READ_BITS};
+use crate::field::{refuse, release, Result, COVECTOR_BITS, FACE_BITS, MATERIAL_BITS, READ_BITS};
 
 /// The fovea's map over the read symbol's word, `K` `[D][D]` on `2^(−16)`: row `x` the lift's coordinate, column `y` the read's.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -41,6 +41,25 @@ pub struct FoveaRows {
     /// §6.10). The mirror's reading at +1,800 (GUESS_F19): a lowercase reversal's items 4 to 9 cost 0.19 to 1.06 bits a place and its
     /// items 1 to 3 still 3.40, and none of the 96 lowercase moves was written whole, each falling into code text at its first item.
     pub prior: Vec<i32>,
+    /// [definition; the lead, December 2, GUESS_F20's miss] **The hypotheses weighed by her state**: each kind of hypothesis (the held
+    /// lags, the mirrors, each centre of the prior) adds to its evidence a log-weight read from her own read at the place, `ℓ_k =
+    /// rel(⟨a_k, r̂⟩, 24) (+ b_k)`, `a_k` `[D]` on `2^(−24)` and the held lags' and the mirrors' biases on `2^(−16)` bits (a centre's bias is its
+    /// `π_h`): the slopes `[(2 + H)][D]`, then the two biases. A declared part, written `weighed` after the prior (or the mirror), its line
+    /// after the prior's, founded at zero (every face as it was). Why: a move chooses only the place, and which move she makes is in her
+    /// state (the verb her prompt named), not in the coincidences: on GUESS_F20's arm one log-weight a centre over every act fell at every
+    /// centre (sums, products, copies and sentences outnumber the reversals), and at a reversal's second item the held lag of the same
+    /// agreement stands a bit over the mirror; her read at her act's first place tells a reversal from a copy of the same set on held rows
+    /// (0.91 for the lowercase letters, 0.97 to 1.00 for capitals, digits and brackets: `read-act-reads`, `tools/act_read_ruler.py`).
+    pub weigh: Vec<i32>,
+    /// [definition; the lead, December 2, GUESS_F21's miss] **The fovea's own comparison**: the kinds' log-weights also take the
+    /// covector of the fovea's own code of the written symbol, `−log₂ q_f(x)`, `q_f(x) = f(x) + f_∅/A` (its shares, the no-source share
+    /// spread over the alphabet): `δ_k = W_k − F_k(x)/q_f(x)` bits a bit, `W_k` the kind's whole share and `F_k(x)` its share on the written
+    /// symbol. A declared word, `own` after `weighed`. Why: learning lives on the news, and at the first item of a move on a set her mix
+    /// moves her face already writes the reference (0.002 to 0.115 bits a place), so the budget's comparison, which reads the joined face,
+    /// credits the place operators only where her face is unsure and charges them wherever they read wrong; on GUESS_F21's arm the
+    /// lowercase reversals' first items rose by 0.29 bits. The fovea is a receiver of the passage in its own right, and its own news is a
+    /// comparison her face's sureness does not exhaust (a part with its own face and receipt, the record of November 17).
+    pub own: bool,
 }
 
 /// [the lead, December 2] One place's read by the fovea ([`FoveaRows::hypotheses`]): its shares, its top evidence, and each centre of the
@@ -50,6 +69,17 @@ pub struct FoveaRead {
     pub shares: Vec<(usize, i64)>,
     pub top: i64,
     pub priors: Vec<(usize, usize, i64)>,
+    /// Where the hypotheses are weighed by her state: the held lags' and the mirrors' shares by class (on `2^(−16)`, class order).
+    pub kinds: Vec<Vec<(usize, i64)>>,
+    /// The kind of the first hypothesis whose evidence is the top (none where the top is held at zero): the budget's gate reads the top
+    /// evidence, and that kind's log-weight moves it.
+    pub top_kind: Option<usize>,
+    /// Where the fovea compares its own face ([`FoveaRows::own`]): each kind's covector of its own code of the place's symbol, on
+    /// `2^(−24)` bits a bit (the held lags', the mirrors', each centre's).
+    pub own: Vec<i128>,
+    /// And its own code of the place's symbol, `−log₂ q_f(x)` on the code's grain (zero where it does not compare its own face): a reading
+    /// of the fovea as a receiver.
+    pub own_code: i64,
 }
 
 /// A hypothesis's kind: a held lag (with its lag), a mirror, or a centre of the prior relative to her act.
@@ -63,7 +93,38 @@ enum Kind {
 impl FoveaRows {
     /// Founded at zero: every face is the field's before it, bit for bit.
     pub fn founded(alphabet: usize, width: usize) -> Self {
-        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new() }
+        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false }
+    }
+
+    /// The kinds of hypothesis her state weighs: the held lags, the mirrors and each centre of the prior.
+    pub fn kinds(&self) -> usize {
+        2 + self.prior.len()
+    }
+
+    /// The hypotheses weighed by her state laid at zero ([`FoveaRows::weigh`]). Refused without the mirror, or where they are weighed
+    /// already.
+    pub fn with_weigh(&self) -> Result<Self> {
+        if !self.mirror || !self.weigh.is_empty() {
+            return refuse("hypotheses weighed by her state on a fovea with no mirror, or weighed already");
+        }
+        let mut out = self.clone();
+        out.weigh = vec![0; self.kinds() * self.width + 2];
+        Ok(out)
+    }
+
+    /// Each kind's log-weight at a place from her read there, on `2^(−16)` bits: `rel(⟨a_k, r̂⟩, 24)`, with the held lags' and the mirrors'
+    /// biases (a centre's bias is its `π_h`, added apart). Zeros where the hypotheses are not weighed.
+    pub fn kind_terms(&self, read: &[i32]) -> Vec<i64> {
+        let (k, dw) = (self.kinds(), self.width);
+        if self.weigh.is_empty() {
+            return vec![0; k];
+        }
+        (0..k)
+            .map(|kk| {
+                let slope = release(self.weigh[kk * dw..(kk + 1) * dw].iter().zip(read).map(|(&a, &r)| i128::from(a) * i128::from(r)).sum(), MATERIAL_BITS) as i64;
+                slope + if kk < 2 { i64::from(self.weigh[k * dw + kk]) } else { 0 }
+            })
+            .collect()
     }
 
     /// The prior relative to her act laid at zero, `count` centres ([`FoveaRows::prior`]). Refused without the mirror (the prior's
@@ -79,7 +140,7 @@ impl FoveaRows {
 
     /// The fovea's entries in the material: its map's, then its prior's.
     pub fn len(&self) -> usize {
-        self.k.len() + self.prior.len()
+        self.k.len() + self.prior.len() + self.weigh.len()
     }
 
     /// Whether it holds no entry (never, for a founded fovea).
@@ -97,12 +158,14 @@ impl FoveaRows {
         Ok(out)
     }
 
-    /// The text: `fovea A D[ mirror][ prior H]`, then the map's line and the prior's.
+    /// The text: `fovea A D[ mirror][ prior H][ weighed]`, then the map's line, the prior's and the weighing's.
     pub fn to_text(&self) -> String {
         let prior = if self.prior.is_empty() { String::new() } else { format!(" prior {}", self.prior.len()) };
+        let weighed = if self.weigh.is_empty() { "" } else if self.own { " weighed own" } else { " weighed" };
         let line = |v: &[i32]| v.iter().map(i32::to_string).collect::<Vec<_>>().join(" ");
         let after = if self.prior.is_empty() { String::new() } else { format!("{}\n", line(&self.prior)) };
-        format!("fovea {} {}{}{}\n{}\n{}", self.alphabet, self.width, if self.mirror { " mirror" } else { "" }, prior, line(&self.k), after)
+        let weigh = if self.weigh.is_empty() { String::new() } else { format!("{}\n", line(&self.weigh)) };
+        format!("fovea {} {}{}{}{}\n{}\n{}{}", self.alphabet, self.width, if self.mirror { " mirror" } else { "" }, prior, weighed, line(&self.k), after, weigh)
     }
 
     /// The fovea's shares at place `i` from the places' classes and the code her face gave each place's symbol (on `2^(−20)` bits,
@@ -120,16 +183,26 @@ impl FoveaRows {
     /// tells a copy that goes on from one that ends; on the line her long copies' cost stood in the band where her mix's copies end (items
     /// 7 to 12), and her writes closed there even with the fovea's evidence weighed at one bit of logit a bit (GUESS_F15).
     pub fn shares_and_evidence(exponential: &crate::field::Exponential, classes: &[usize], codes: &[i64], i: usize, preview: Option<usize>, mirror: bool) -> (Vec<(usize, i64)>, i64) {
-        let read = Self::hypotheses(exponential, classes, codes, i, preview, mirror, None, &[]);
+        let read = Self::hypotheses(exponential, classes, codes, i, preview, mirror, None, &[], &[]);
         (read.shares, read.top)
     }
 
     /// [`FoveaRows::shares_and_evidence`] with the prior relative to her act ([`FoveaRows::prior`]): `act` the first place of the act the
     /// place stands in (none where the region names none, or before it), `prior` the centres' log-weights. Each centre `c = 2a − h − 2`
     /// standing at the place (`c ≥ i`) is a mirror hypothesis whatever its agreement, its evidence the agreement's less one bit plus `π_h`,
-    /// and the plain mirror's loop leaves it to the prior.
+    /// and the plain mirror's loop leaves it to the prior. With `terms` ([`FoveaRows::kind_terms`] at the place, empty where the hypotheses
+    /// are not weighed) each kind's log-weight is added to its hypotheses' evidence, and the read returns each kind's shares by class.
     #[allow(clippy::too_many_arguments)]
-    pub fn hypotheses(exponential: &crate::field::Exponential, classes: &[usize], codes: &[i64], i: usize, preview: Option<usize>, mirror: bool, act: Option<usize>, prior: &[i32]) -> FoveaRead {
+    pub fn hypotheses(exponential: &crate::field::Exponential, classes: &[usize], codes: &[i64], i: usize, preview: Option<usize>, mirror: bool, act: Option<usize>, prior: &[i32], terms: &[i64]) -> FoveaRead {
+        Self::hypotheses_own(exponential, classes, codes, i, preview, mirror, act, prior, terms, None)
+    }
+
+    /// [`FoveaRows::hypotheses`] with the fovea's own comparison at the place's own symbol where `alphabet` is given
+    /// ([`FoveaRows::own`]): `δ_k = (w_k 2^24)/T − (w_k(x) A 2^24)/(W_x A + N)`, `w_k` the kind's weight, `w_k(x)` its weight on the
+    /// symbol `x = classes[i]`, `W_x` every hypothesis's weight on it, `N` the no-source weight and `T` the total.
+    #[allow(clippy::too_many_arguments)]
+    pub fn hypotheses_own(exponential: &crate::field::Exponential, classes: &[usize], codes: &[i64], i: usize, preview: Option<usize>, mirror: bool, act: Option<usize>, prior: &[i32], terms: &[i64], alphabet: Option<usize>) -> FoveaRead {
+        let term = |k: usize| -> i64 { terms.get(k).copied().unwrap_or(0) << (READ_BITS - FACE_BITS) };
         // each hypothesis: its read place, its evidence on the codes' grain, and (for a held lag) the lag
         let mut lags: Vec<(usize, i64, Kind)> = Vec::new();
         for d in 1..i {
@@ -140,7 +213,7 @@ impl FoveaRows {
                 k += 1;
             }
             if k > 1 {
-                lags.push((i - d, e, Kind::Held(d)));
+                lags.push((i - d, e + term(0), Kind::Held(d)));
             }
         }
         // [the lead, December 1 23:00 UTC; the formal thread's buildable of 21:41 UTC] **A lag that grows by two a place**: the mirror about a
@@ -168,14 +241,14 @@ impl FoveaRows {
             }
             let (e, met) = agree(c);
             if met && c - i < i {
-                lags.push((c - i, e - one_bit, Kind::Mirror));
+                lags.push((c - i, e - one_bit + term(1), Kind::Mirror));
             }
         }
         if let Some(a) = act.filter(|&a| mirror && i >= a) {
             for (h, &p) in prior.iter().enumerate() {
                 let Some(c) = (2 * a).checked_sub(h + 2).filter(|&c| c >= i) else { continue };
                 let (e, _) = agree(c);
-                lags.push((c - i, e - one_bit + (i64::from(p) << (READ_BITS - FACE_BITS)), Kind::Prior(h)));
+                lags.push((c - i, e - one_bit + (i64::from(p) << (READ_BITS - FACE_BITS)) + term(2 + h), Kind::Prior(h)));
             }
         }
         if lags.is_empty() {
@@ -218,7 +291,58 @@ impl FoveaRows {
             shares.extend(next.into_iter().map(|(c, w)| (a + c, ((w << FACE_BITS) / total) as i64)).filter(|&(_, s)| s > 0));
         }
         let priors = lags.iter().filter_map(|&(at, e, kind)| if let Kind::Prior(h) = kind { Some((h, classes[at], ((weight(at_face(e)) << FACE_BITS) / total) as i64)) } else { None }).collect();
-        FoveaRead { shares, top: top as i64, priors }
+        // [the lead, December 2] each weighed kind's shares by class, in class order: the held lags', then the mirrors'
+        let kinds = if terms.is_empty() {
+            Vec::new()
+        } else {
+            [0usize, 1]
+                .iter()
+                .map(|&kk| {
+                    let mut by: Vec<(usize, u128)> = Vec::new();
+                    for &(at, e, kind) in &lags {
+                        if (kk == 0) != matches!(kind, Kind::Held(_)) || matches!(kind, Kind::Prior(_)) {
+                            continue;
+                        }
+                        let w = weight(at_face(e));
+                        match by.iter_mut().find(|(cc, _)| *cc == classes[at]) {
+                            Some(slot) => slot.1 += w,
+                            None => by.push((classes[at], w)),
+                        }
+                    }
+                    by.sort_unstable_by_key(|&(c, _)| c);
+                    by.into_iter().map(|(c, w)| (c, ((w << FACE_BITS) / total) as i64)).filter(|&(_, s)| s > 0).collect()
+                })
+                .collect()
+        };
+        let kind_of = |k: Kind| match k {
+            Kind::Held(_) => 0,
+            Kind::Mirror => 1,
+            Kind::Prior(h) => 2 + h,
+        };
+        let top_kind = if top > 0 { lags.iter().find(|&&(_, e, _)| at_face(e) == top).map(|&(_, _, k)| kind_of(k)) } else { None };
+        let mut own_code = 0i64;
+        let own = match alphabet.filter(|_| i < classes.len()) {
+            None => Vec::new(),
+            Some(a) => {
+                let x = classes[i];
+                let kinds_n = 2 + prior.len();
+                let (mut tot, mut on) = (vec![0u128; kinds_n], vec![0u128; kinds_n]);
+                let mut wx = 0u128;
+                for &(at, e, kind) in &lags {
+                    let w = weight(at_face(e));
+                    let k = kind_of(kind);
+                    tot[k] += w;
+                    if classes[at] == x {
+                        on[k] += w;
+                        wx += w;
+                    }
+                }
+                let den = wx * a as u128 + none;
+                own_code = crate::field::ratio_code(den, total * a as u128);
+                (0..kinds_n).map(|k| ((tot[k] << COVECTOR_BITS) / total) as i128 - ((on[k] * a as u128) << COVECTOR_BITS).checked_div(den).unwrap_or(0) as i128).collect()
+            }
+        };
+        FoveaRead { shares, top: top as i64, priors, kinds, top_kind, own, own_code }
     }
 
     /// The fovea's read at a place, `r = rel(Σ_c f(c) E(c), 16)` (`D`), from its shares and the encodings `enc` (`[A][D]` on
@@ -312,15 +436,47 @@ impl FoveaRows {
         Ok(out)
     }
 
+    /// [definition; the lead, December 2] **Each kind's covector at one place** under the fovea's budget ([`FoveaRows::weigh`]): a kind's
+    /// log-weight moves each class's share by `ln 2 Σ_(hyp ∈ k) (w/T)([u_hyp = u] − f(u))`, so its covector is `ln 2 (Σ_u F_k(u) δs[u] −
+    /// W_k Σ_u f(u) δs[u])`, `F_k(u)` the kind's share of class `u` and `W_k` its whole share: `rel(ln 2 · rel(Σ_u F_k(u)(δs[u] 2^16 − S),
+    /// 48), LN2)` for the held lags and the mirrors (`kinds`, their shares by class), and each centre's as [`FoveaRows::prior_returned`]
+    /// gives it. `(2 + H)` entries on the covector's `2^(−24)` bits a bit.
+    pub fn kinds_returned(shares: &[(usize, i64)], alphabet: usize, dpi: &[(usize, i128)], kinds: &[Vec<(usize, i64)>], priors: &[(usize, usize, i64)], count: usize) -> Result<Vec<i128>> {
+        let mut out = vec![0i128; 2];
+        let of = |u: usize| dpi.iter().find(|&&(c, _)| c == u).map_or(0, |&(_, d)| d);
+        let carrier = |x: Option<i128>| x.ok_or(crate::field::TowerError::Refused("the fovea's kinds' covector past its 128-bit carrier"));
+        let mut sum = 0i128;
+        for &(c, f) in shares.iter().filter(|&&(c, _)| c < alphabet) {
+            sum = carrier(i128::from(f).checked_mul(of(c)).and_then(|v| sum.checked_add(v)))?;
+        }
+        let ln2 = crate::field::ln2_face();
+        for (slot, by) in out.iter_mut().zip(kinds) {
+            let mut d = 0i128;
+            for &(u, f) in by {
+                let diff = carrier(of(u).checked_mul(1 << FACE_BITS).and_then(|v| v.checked_sub(sum)))?;
+                d = carrier(i128::from(f).checked_mul(diff).and_then(|v| d.checked_add(v)))?;
+            }
+            *slot = release(carrier(ln2.checked_mul(release(d, 3 * FACE_BITS)))?, crate::field::LN2_BITS);
+        }
+        out.extend(Self::prior_returned(shares, alphabet, dpi, priors, count)?);
+        Ok(out)
+    }
+
     /// Read back from its text.
-    pub fn read(alphabet: usize, width: usize, k: Vec<i32>, mirror: bool, prior: Vec<i32>) -> Result<Self> {
+    pub fn read(alphabet: usize, width: usize, k: Vec<i32>, mirror: bool, prior: Vec<i32>, weigh: Vec<i32>, own: bool) -> Result<Self> {
+        if own && weigh.is_empty() {
+            return refuse("a fovea's own comparison without its weighing");
+        }
         if k.len() != width * width && k.len() != 2 * width * width {
             return refuse("a fovea whose map is not the face width's square, or two of them");
         }
-        if !prior.is_empty() && !mirror {
-            return refuse("a fovea's prior relative to her act without its mirror");
+        if (!prior.is_empty() || !weigh.is_empty()) && !mirror {
+            return refuse("a fovea's prior relative to her act or its weighing without its mirror");
         }
-        Ok(Self { alphabet, width, k, mirror, prior })
+        if !weigh.is_empty() && weigh.len() != (2 + prior.len()) * width + 2 {
+            return refuse("a fovea's weighing that is not a slope a kind and two biases");
+        }
+        Ok(Self { alphabet, width, k, mirror, prior, weigh, own })
     }
 }
 

@@ -277,6 +277,16 @@ pub(crate) struct StrandForward {
     /// [the lead, December 2] Each open place's centres of the prior relative to her act ([`crate::field::fovea::FoveaRead::priors`]),
     /// for their return.
     pub(crate) fovea_prior: Vec<Vec<(usize, usize, i64)>>,
+    /// [the lead, December 2] Where her state weighs the hypotheses, each open place's held lags' and mirrors' shares by class
+    /// ([`crate::field::fovea::FoveaRead::kinds`]), for their return.
+    pub(crate) fovea_kinds: Vec<Vec<Vec<(usize, i64)>>>,
+    /// And the kind whose hypothesis carries each open place's top evidence ([`crate::field::fovea::FoveaRead::top_kind`]).
+    pub(crate) fovea_top_kind: Vec<Option<usize>>,
+    /// And each kind's covector of the fovea's own code at each open place, where it compares its own face
+    /// ([`crate::field::fovea::FoveaRead::own`]).
+    pub(crate) fovea_own: Vec<Vec<i128>>,
+    /// And the fovea's own code of each open place's symbol ([`crate::field::fovea::FoveaRead::own_code`]).
+    pub(crate) fovea_own_code: Vec<i64>,
 }
 
 impl StrandForward {
@@ -2348,9 +2358,25 @@ impl Constitution {
             let preview = self.fovea.as_ref().filter(|f| f.previews()).map(|f| f.alphabet);
             // [the lead, December 2] each place's act, the last that began at or before it, for the prior's centres
             let (mirror, prior) = self.fovea.as_ref().map_or((false, &[][..]), |f| (f.mirror, &f.prior[..]));
-            let reads: Vec<crate::field::fovea::FoveaRead> = (0..n).map(|t| crate::field::fovea::FoveaRows::hypotheses(&self.exponential, classes, &codes, t, preview, mirror, crate::field::act_at(acts, t), prior)).collect();
+            // [the lead, December 2] where her state weighs the hypotheses, each kind's log-weight from her read at the place
+            let terms: Vec<Vec<i64>> = match self.fovea.as_ref().filter(|f| !f.weigh.is_empty()) {
+                Some(f) => (0..n)
+                    .map(|t| -> Result<Vec<i64>> {
+                        let (mut r, mut sc) = (Vec::with_capacity(dw), Vec::new());
+                        lane_chart(&x[(n + t) * dw..(n + t + 1) * dw], d.lanes, &mut r, &mut sc)?;
+                        Ok(f.kind_terms(&r))
+                    })
+                    .collect::<Result<_>>()?,
+                None => vec![Vec::new(); n],
+            };
+            let own = self.fovea.as_ref().filter(|f| f.own).map(|_| d.alphabet);
+            let reads: Vec<crate::field::fovea::FoveaRead> = (0..n).map(|t| crate::field::fovea::FoveaRows::hypotheses_own(&self.exponential, classes, &codes, t, preview, mirror, crate::field::act_at(acts, t), prior, &terms[t], own)).collect();
             out.fovea_top = reads.iter().map(|r| r.top).collect();
             out.fovea_prior = reads.iter().map(|r| r.priors.clone()).collect();
+            out.fovea_kinds = reads.iter().map(|r| r.kinds.clone()).collect();
+            out.fovea_top_kind = reads.iter().map(|r| r.top_kind).collect();
+            out.fovea_own = reads.iter().map(|r| r.own.clone()).collect();
+            out.fovea_own_code = reads.iter().map(|r| r.own_code).collect();
             out.fovea = reads.into_iter().map(|r| r.shares).collect();
             // [the lead, December 1] Under the fovea's budget ([`crate::field::heard::HeardJoin::Fovea`]) its shares are the second face's,
             // on `2^(−63)` as a heard row's are.

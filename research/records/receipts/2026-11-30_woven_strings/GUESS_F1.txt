@@ -629,3 +629,67 @@ written and the squares read at +1,800 on the means.
 - F20e: the code panel within ±0.05 and the cross panel's kinds other than the lowercase moves within ±0.10 bits a row of FWMc's at the
   mean of the saves.
 The rule: the line takes the prior (with the mirror it stands on) where F20a or F20b holds with F20e.
+
+GUESS_F20 read before its control ends (01:46 UTC, FWQ's mean of +1,800): every centre of the prior fell below zero (-0.21, -0.21, -0.09,
+-0.24 and -0.18 bits; the centre of ` = ` the least), lowercase reversals' items 1 to 3 at 3.394 bits a place against FWM's 3.395, none of
+the 96 lowercase moves written whole. The re-derivation: one log-weight a centre over every act cannot know which move the act is (sums,
+products, copies and sentences outnumber the reversals, and a mirror about the seam reads the wrong symbol at each), and at a reversal's
+second item the held lag of the same agreement stands a bit over the mirror; which move she makes is in her state. Premise read
+(read-act-reads on FWQ's mean, tools/act_read_ruler.py): her read at her act's first place tells a reversal from a copy of one set on held
+rows, 0.906 for the lowercase letters and 0.969 to 1.000 for capitals, digits and brackets (planted: 0.938 to 1.000); fitted on the three
+moved sets and read on the lowercase letters it orders 0.925 of the reversal-copy pairs, at a fifth of the fitted sets' gap (half gap 0.18
+against 1.00) and offset toward the copies (-0.91).
+
+GUESS_F21, fixed 2026-12-02 01:49 UTC, after its host test (each kind's bias and slope and each centre's log-weight against the code's difference, the
+gate's path through the top evidence to the kind carrying it) and before its parity and its run (e5uv). The fovea's hypotheses weighed by
+her state: each kind (the held lags, the mirrors, each centre of the prior) adds to its evidence a log-weight read from her read at the
+place, rel(<a_k, r>, 24) plus a bias (a centre's bias its pi_h), founded at zero, its covector the budget's through each kind's shares,
+returned into her read through the slopes. FWW (FWQ0 with the weighing) trains 1,800 sections under e5uv beside FWQ (FWQ0 under e5ut, its
+control: one change).
+- F21a: FWW's lowercase reversals' items 1 to 3 at 3.0 bits a place or less teacher-forced at +1,800 (FWQ 3.394).
+- F21b: FWW writes 2 or more of the 32 lowercase reversals whole (FWQ none).
+- F21c: the code panel within ±0.05 and the cross panel's kinds other than the lowercase moves within ±0.10 bits a row of FWQ's at the
+  mean of the saves.
+- F21d: on FWW's mean of +1,800 the transfer read orders 0.925 or more of the lowercase reversal-copy pairs with a half gap of 0.30 or
+  more (the slopes' return makes her state carry the move apart from its set).
+The rule: the line takes the weighing (with the prior and the mirror it stands on) where F21a or F21b holds with F21c.
+
+GUESS_F20 scored 2026-12-02 02:25 UTC, on p319 (FWQ against FWMc, both under e5ut from FWMm; gate 3 of e5ut EQUAL first). Sections at a median of 973 ms
+both. Paired, FWQ - FWMc (bits a row, z): +600 code -0.007 (-0.5), cross -0.017 (-0.6), the cross without its lowercase moves -0.044
+(-1.5), long +0.43 (+1.6); +1,200 code -0.028 (-1.7), cross -0.023 (-0.9), -0.026 (-0.9), long +1.10 (+3.9); +1,800 code +0.009 (+0.3),
+cross -0.022 (-0.8), -0.009 (-0.3), long -0.72 (-1.7). Lowercase reversals' items 1 to 3 at +1,800: 3.394 bits a place under FWQ, 3.368
+under FWMc. Writes at +1,800: lowercase moves 0 of 96 under both; cross 444 against 434 of 672, code 217 against 224 of 256; squares:
+copy-reverse close 42 against 39, sums 41 against 43. The prior at FWQ's mean of +1,800: -0.21, -0.21, -0.09, -0.24, -0.18 bits.
+(a) MISSED. (b) MISSED. (c) HELD. (d) MISSED (the centre of ` = ` the largest, below zero). (e) HELD.
+The rule: not taken. Read: one log-weight a centre fell at every centre and moved nothing; the re-derivation is GUESS_F21's.
+
+GUESS_F21 scored 2026-12-02 03:05 UTC, on p320 (FWW under e5uv against FWQ under e5ut, both from FWQ0; parity of e5uv EQUAL on FB2_fovw2_parity, all
+1,570 entries of the planted weighing moved). Sections at a median of 1,006 ms (FWQ's 973). Paired, FWW - FWQ (bits a row, z): +600 code
+-0.005 (-0.3), cross +0.034 (+1.2), the cross without its lowercase moves +0.019 (+0.6), long -0.22 (-0.7); +1,200 code +0.015 (+0.8),
+cross +0.028 (+1.0), -0.052 (-1.8), long -1.63 (-4.3); +1,800 code -0.008 (-0.4), cross +0.071 (+2.3), +0.009 (+0.3), long +0.01 (+0.0).
+Lowercase reversals' items 1 to 3 at +1,800: 3.682 bits a place under FWW, 3.394 under FWQ; items 4 to 6: 0.956 against 0.854. Writes at
++1,800: lowercase moves 0 of 96 under both; cross 455 against 444 of 672, code 219 against 217 of 256; squares: copy-reverse close 40
+against 42, sums 45 against 41. The weighing at FWW's mean of +1,800: the held lags' bias +0.004 bits, the mirrors' -0.067, the centres
+-0.19 to -0.08; the kinds' slopes at 0.037 to 0.082 bits a unit of her read (root mean square). The transfer read on FWW's mean orders
+0.828 of the lowercase pairs at a half gap of 0.14 (FWQ's 0.925 and 0.18).
+(a) MISSED. (b) MISSED. (c) HELD. (d) MISSED.
+The rule: not taken. Read: her state weighs the kinds (the slopes moved), and the lowercase reversals' first items rose by 0.29 bits.
+The re-derivation (the lead, 03:10 UTC): learning lives on the news, and at the first item of a move on a set her mix moves her face
+already writes the reference (0.002 to 0.115 bits a place at items 1 to 3), so the budget's comparison, which reads the joined face,
+returns almost nothing to the place operators there, and the only acts on which they are charged are the ones where they read wrong; the
+place operator is credited only where her face is uncertain, which is never at a moved set's first item. The fovea is a receiver of the
+passage in its own right and has its own news: its own code of the written symbol, its shares with the no-source share spread over the
+alphabet, is a comparison her face's sureness does not exhaust (the record of November 17: one comparison trains every part).
+
+GUESS_F22, fixed 2026-12-02 03:10 UTC, after its host test (each kind's bias, slope and centre against the fovea's own code's difference, within seven
+units of the code's grain at every probe) and before its parity, its gate 3 and its run (e5uw). The fovea's own comparison: the kinds'
+log-weights also take the covector of the fovea's own code of the written symbol, its shares with the no-source share spread over the
+alphabet (delta_k = W_k - F_k(x)/q_f(x)), beside the budget's. FWO (FWW0 with the word `own`) trains 1,800 sections under e5uw beside FWW
+(FWW0 under e5uv, its control: one change).
+- F22a: FWO's lowercase reversals' items 1 to 3 at 3.0 bits a place or less teacher-forced at +1,800 (FWW 3.682, FWQ 3.394).
+- F22b: FWO writes 2 or more of the 32 lowercase reversals whole (FWW none).
+- F22c: the code panel within ±0.05 and the cross panel's kinds other than the lowercase moves within ±0.10 bits a row of FWW's at the
+  mean of the saves.
+- F22d: the centre of ` = ` (h = 2) above zero at FWO's mean of +1,800 (FWW -0.077 bits): its own comparison credits it at every
+  reversal's first item, her face's sureness aside.
+The rule: the line takes the fovea's own comparison (with the weighing, the prior and the mirror) where F22a or F22b holds with F22c.
