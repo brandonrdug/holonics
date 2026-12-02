@@ -174,6 +174,63 @@ def m5(V=64, seed=7):
     return out
 
 
+def switch_terms(p, f, rho, x):
+    """The switched meet's prior weight on the series, pi, its responsibility r at x, and m(x)."""
+    A = len(p)
+    Z = float((p * f * A).sum())
+    pi = rho * Z / ((1 - rho) + rho * Z)
+    ms_x = p[x] * f[x] * A / Z
+    m_x = (1 - pi) * p[x] + pi * ms_x
+    return pi, pi * ms_x / m_x, m_x
+
+
+def m6(V=64, seed=11):
+    rng = np.random.default_rng(seed)
+    bits = 1 / np.log(2)
+    u = np.full(V, 1.0 / V)
+    worst = 0.0
+    for _ in range(50):
+        p = softmax(rng.normal(0, 2, V))
+        f = softmax(rng.normal(0, 3, V))
+        s = float(rng.normal())
+        x = int(rng.integers(0, V))
+        code_s = lambda v: -np.log(switch_terms(p, f, 1 / (1 + np.exp(-v)), x)[2])
+        h = 1e-6
+        num = (code_s(s + h) - code_s(s - h)) / (2 * h)
+        pi, r, _ = switch_terms(p, f, 1 / (1 + np.exp(-s)), x)
+        worst = max(worst, abs(num - (pi - r)) / max(abs(pi - r), 1e-12))
+    # M6b: her face 0.6 on the reference (0), 0.3 on another capital (1); the fovea 0.6 on that capital, 0.15 on the reference
+    p = np.full(V, 0.1 / (V - 2))
+    p[0], p[1] = 0.6, 0.3
+    g = np.zeros(V)
+    g[1], g[0], g[2], g[3] = 0.6, 0.15, 0.15, 0.10
+    f = 0.95 * g + 0.05 * u
+    rho_own, s_joint = 0.5, 0.0
+    for _ in range(5000):
+        rho_own = rho_own * f[0] * V / ((1 - rho_own) + rho_own * f[0] * V)
+        # the joint code descends rho's logit by its covector pi - r (M6a). The first run set rho to r, which is EM's M-step only
+        # where Z = 1: the series' prior weight is pi = rho Z / ((1 - rho) + rho Z), not rho.
+        pi, r, _ = switch_terms(p, f, 1 / (1 + np.exp(-s_joint)), 0)
+        s_joint -= 0.5 * (pi - r)
+    rho_joint = 1 / (1 + np.exp(-s_joint))
+    face = -np.log(p[0]) * bits
+    joint = -np.log(switch_terms(p, f, rho_joint, 0)[2]) * bits
+    series = -np.log(switch_terms(p, f, 1.0, 0)[2]) * bits
+    # M6c: her face writes the reference at 0.95 and the fovea points at it with 0.6 of its mass
+    pc = np.full(V, 0.05 / (V - 1))
+    pc[0] = 0.95
+    fc = 0.4 * u.copy()
+    fc[0] += 0.6
+    pi, r, _ = switch_terms(pc, fc, 0.5, 0)
+    gate = 0.5
+    mix_x = (1 - gate) * pc[0] + gate * fc[0]
+    return {"M6a_worst_gap": float(f"{worst:.1e}"), "M6b": {"rho_own_code": round(float(rho_own), 4),
+            "rho_joint_code": round(float(rho_joint), 4), "face_alone": round(float(face), 3), "series": round(float(series), 3),
+            "joint_switch": round(float(joint), 3)},
+            "M6c": {"switch_covector_pi_minus_r": round(float(pi - r), 5),
+                    "mixture_gate_covector": round(float((fc[0] - pc[0]) / mix_x), 4)}}
+
+
 if __name__ == "__main__":
     held, full = m1_m2()
     print("M1 held precisions: worst relative gap", f"{held:.2e}")
@@ -181,3 +238,4 @@ if __name__ == "__main__":
     print("M3", m3())
     print("M4 standing spread over eta/2", m4())
     print("M5", m5())
+    print("M6", m6())

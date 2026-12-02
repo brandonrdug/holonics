@@ -149,3 +149,45 @@ this keys by a named region, so it is a ruler's ceiling and no law. The switched
 **M5 scored** (06:14Z): hit on all three. The identity holds to 4.4e-16. EM's `ρ` settles at 0.000 on the wrong region and at 0.942 on
 the right one. The switched series codes the wrong region at 0.322 bits a place, which is her face alone (the series 2.603). It codes
 the right region at 0.925, against the series' 1.016.
+
+**G8 read by the lead** (relayed 06:18Z; read half, fit and read halves alternating within each kind; bits a row: joined, series,
+switched with `ρ` by EM on the fovea's own code, switched with `ρ` per kind fitted on the joint code):
+- close-capitals 2.99, 7.99, 7.99, 2.99: **G8a MISSED** with the EM I gave (`ρ` settles at 0.999); held at the joint ceiling (`ρ` = 0);
+- lowercase reversals 13.1, 2.82, 2.82, 2.82: **G8b HELD**;
+- lowercase copies 11.1, 3.34, 3.34, 3.34: **G8c HELD**;
+- long copies 34.8, 8.70, 8.70, 8.70: **G8d HELD**;
+- the code panel 0.196, 0.175, 0.175, 0.175: **G8e HELD**;
+- the whole cross panel 3.98, 3.71, 3.64, 3.07: **G8f MISSED** with that EM, held at the joint ceiling.
+
+**G8's misread term: the responsibility's null.** I wrote `r_x = ρ (f(x)/u)/q(x)`, the fovea's own code against chance. In the
+switched meet the hypothesis "the fovea does not apply" predicts her face, not chance. The prior weight on the series is
+`π = ρZ/((1 − ρ) + ρZ)`, so `m = (1 − π) p + π m_s` and the responsibility is `r = π m_s(x)/m(x)`. Its evidence is
+`f(x)/(uZ)`: the fovea's ratio at the reference over its mean ratio under her face. On close-capitals the fovea beats chance (it knows
+the symbol is a capital) and loses to her face's own expectation (she knows that too). The joint code's covector at `ρ`'s logit is
+exactly `π − r`, so descent of the joint comparison is EM's step for the switch, as the lead read.
+
+**M6**, fixed at 06:19Z before it was written, in `meet.py`:
+- **M6a.** The derivative of `−log m(x)` in `ρ`'s logit equals `π − r` to `1e-6` (central differences, 50 drawn places).
+- **M6b.** A region where her face holds 0.6 on the reference and 0.3 on another capital, and the fovea 0.6 on that capital and
+  0.15 on the reference. There, EM on the fovea's own code settles `ρ` over 0.9 and EM on the joint code under 0.1. The joint switch
+  codes within 0.05 bits a place of her face alone.
+- **M6c.** Where her face writes the reference at 0.95 and the fovea points at it, `π − r < 0`: the joint comparison credits the
+  switch where her face is already right. A convex mixture's covector at its gate, `(f(x) − p(x))/m(x)`, is negative there whenever
+  `f(x) < p(x)`.
+
+**M6 scored** (06:20Z): hit on all three, after one correction to the check.
+- **M6a.** The derivative agrees with `π − r` to 7.2e-8.
+- **M6b, the first run.** It set `ρ ← r`, which is EM's M-step only where `Z = 1`, since the series' prior weight is `π`, not `ρ`. It
+  drove the joint `ρ` to 1.0. The corrected check descends `ρ`'s logit by `π − r` (M6a). Then the own-code EM settles `ρ` at 1.0 and
+  the joint code at 0.0001. The joint switch codes 0.738 bits a place, against her face's 0.737 and the series' 1.584.
+- **M6c.** `π − r` = −0.00127 where her face writes the reference at 0.95 and the fovea points at it: the joint comparison opens the
+  switch there, though weakly. The convex mixture's `(f(x) − p(x))/m(x)` is −0.442 there, which shuts its gate.
+
+**G9**, fixed at 06:20Z for the lead: the law's own read, with no training of the machine. The switch is a kind of its own,
+`ρ = σ(⟨a, r̂⟩ + ⟨a′, q̄⟩ + b)` on her read, fitted on the fit half by descending the joint code (covector `π − r` through `r̂` and
+`q̄`) and read on the read half:
+- **G9a.** The whole cross panel under 3.25 (the ceiling 3.07, the calibrated parallel meet 3.43).
+- **G9b.** Close-capitals within 0.3 bits a row of 2.99.
+- **G9c.** Lowercase reversals, lowercase copies and long copies within 0.3, 0.3 and 0.5 bits a row of the per-kind ceiling's 2.82,
+  3.34 and 8.70.
+- **G9d.** The code panel within 0.01 bits a row of 0.175.
