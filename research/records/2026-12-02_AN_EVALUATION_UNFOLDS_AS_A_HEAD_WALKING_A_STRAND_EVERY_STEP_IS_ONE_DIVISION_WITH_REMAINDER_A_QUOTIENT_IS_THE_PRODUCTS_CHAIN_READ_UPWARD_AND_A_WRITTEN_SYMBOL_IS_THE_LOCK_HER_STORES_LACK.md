@@ -2,7 +2,8 @@
 
 December 2, 2026, 18:55 UTC; §2's last two readings, §3, the strands' surface of §6, §9.1, §9.2 and the guess U2 were written at 19:25 UTC
 after the tree's records of November 19 to December 1 on the carry circle, the latch, the tick and the dwell were read at their
-owners. This is the formal thread's derivation of Brandon's lens of 18:12 UTC that day. It follows
+owners; §11 was written at 20:30 UTC after the lead's read of the first arm and Brandon's lens of 20:15 UTC on what a copy is.
+This is the formal thread's derivation of Brandon's lens of 18:12 UTC that day. It follows
 [the record of November 29 on the carry as a held bit](2026-11-29_AGREEMENT_IS_THE_CARRY_ONE_RESET_ON_A_HELD_BIT_HER_LEADING_PLACE_IS_A_SMEARED_PHASE_AND_A_STEPS_BUDGET_IS_ITS_CHAINS.md),
 [the record of November 8 on a number as a class](2026-11-08_A_NUMBER_IS_A_CLASS_ON_A_GRAPH_OF_PLACES_AND_EVERY_METHOD_IS_A_BRACKETING_A_CHART_OR_AN_END.md)
 and [the record of December 1 on a needless term](2026-12-01_THE_CHILDS_WHY_CLOSES_ON_SUFFICIENCY_A_NEEDLESS_TERM_IS_CUT_FROM_THE_ACTS_LOOP_AND_A_MOVE_THAT_SERVES_EVERY_SET_OF_SYMBOLS_ONLY_CHOOSES_THE_PLACE.md).
@@ -369,10 +370,169 @@ the Lean. The terrain's word that draws the unfolded world, its card run and its
 What follows in this thread: the pairing law, which §9 puts first where her lines differ at copied digits, and §3's second clock,
 her own reads at a place.
 
-## 11. Lean
+## 11. The first arm, read: a step is moves and one meeting, and a table stands where it was learned
+
+### 11.1 What the arm wrote
+
+The lead trained the first arm for 1,800 sections on products written as their chains (§6's state lines) beside a control from
+the same state, and read both on 32 questions a width (relayed 19:48 UTC; her writes are not in the tree, and the counts below are
+read from the lead's file by the receipts' scripts).
+
+She took the form. Of 672 teacher-forced lines, 625 are state lines, and the control writes none. By kind of place the lead reads,
+at the drawn widths and at widths 4, 6 and 7: the places held from the line above 0.991, 0.738, 0.723, 0.570; the head's two
+results 0.312, 0.344, 0.250, 0.244.
+
+The head's step is not computed (`u1_step.out`). At the drawn widths, 128 teacher-forced lines: the strand whole in 126, the
+multiplier in 127, the settled digits behind in 125; the carry agrees in 50, the new digit in 30, both in 20. Where the multiplier
+is 2 or more, 108 lines: both agree in 5, the digit in 15 (one in ten is 11), the carry in 30, which is its commonest value's
+share. A multiplier of zero is written whole, 10 of 10. No single relation of the symbols above accounts for her two results: the
+consumed digit by the multiplier, the next digit by the multiplier, the old carry kept and four others each stand near one in
+ten (`u1_which.out`).
+
+She holds the table (`u1_own.out`, `u1_plain.out`). In the control's own free writes, the plain products she posed herself are
+whole in 1,101 of 1,121 at one place (676 of 695 where the multiplier and the digit are both 2 or more), 975 of 1,046 at two
+places, 586 of 984 at three and 211 of 961 at five, and their last place agrees in 690 of 695, 680 of 688, 631 of 640 and 594 of
+612. On the panel the same function of the same two symbols of the question reads both ways: a plain product's last digit agrees
+in 26 of 26, 27 of 27 and 27 of 27 at widths 2, 3 and 5 (multiplier 2 or more), and the arm's first chain line's settled digit,
+which is that digit, in 7 of 26, 3 of 27 and 4 of 27.
+
+Two more counts. The arm's own plain one-place products fell to 212 of 275 whole from the control's 0.98. And the world holds out
+two of the hundred one-place products, `7 * 3` and `8 * 7` (`u1_heldpairs.out`); the panel's width-1 rows are those two, and the
+control writes them whole in 17 of 32: a fact never written is not held.
+
+The guesses score in [GUESSES](receipts/2026-12-02_unfolding/GUESSES.md): U1a held at width 4 and missed at 6 and 7, U1b and U1c
+missed. The term misread is one: the guess took her one-place table to answer at the head's place once the head's operands stood
+on the line above. §3's lock was not reached by this arm. Its written digits held from line to line (0.99 at the drawn widths),
+and no line got as far as a computed carry for a later line to keep or lose.
+
+### 11.2 A table stands at the place it was learned
+
+Her one-place table is a block of her constitution read through contacts at fixed relative places: the two operands beside one
+another on the answer's own line, ` = ` before the answer, the line's start a fixed count back. The first arm's line asked the
+same function of operands that stand one line back, at lags that are the line's length and one less, and those are other rows of
+hers. Nothing in her face says that a relation between symbols learned at one relation of places holds at another. The arm had
+1,800 sections to found the table again at the head's place and did not (rule 10: that length is short against what the plain
+table took, which no record holds as a count), and its deposits there pulled on rows the plain table shares (212 of 275).
+
+The same reading covers the places she holds from the line above. Read at its owner (`fovea.rs`, the span filter under `edged`;
+`chart.rs` builds the span, and `store.rs` makes each record's whole answer one act), the reader keeps, inside an act, only the
+hypotheses that read the question's operand, and is spent once that is read whole. Its one whole read is the opening the lead saw
+in her free chains, the operand written whole a line before the world's. Every other place of her lines is her face's, by rows
+bound to the lag, and the lag is the line's length: 0.99 at the lengths she met, 0.74 at width 4, which stands between two she met.
+
+### 11.3 The law: nothing is copied; a state moves, and states react where they meet
+
+Brandon's lens of 20:15 UTC questions the word "copy": in physics nothing is duplicated, a state passes to another place and is
+taken up there in that place's own context. He points to the tiling of December 1 and to four charts: Bayesian inference, Markov
+chains, Markov blankets and a softmax local to a place. The general physics, on the objects, and then the chain.
+
+**A move.** A Holon is a continuing current, and no law of the objects duplicates one. What stands at a second locale stands
+there because a flux crossed a contact and charged a store there, and the reception changed both sides and returned a receipt
+(`I_C`). The source pays: a strand's digit that the head takes is gone from the strand on the next line, and the reader's own law
+says a source read whole is spent. What arrives is read in the frame of the place it arrives at; the consumer's equation of a
+move is `E_next T = U E`, the moved state expressed in the frame its consumer reads. The tree has held the move's law since
+December 1 (atlas `helical.move-is-identity-on-symbols`, Lean `reusable_move_is_scalar`): a move that serves every set of symbols
+commutes with every change of the symbols' chart, so it carries the symbol through whole and only chooses the place.
+
+**A meeting.** An interaction is local: states react where they stand together, under the constitution of that site. This is the
+move's other half, and it is proved here (`meeting_is_one_table`): a map of streams that commutes with every move of place, and
+reads a finite window at one place, is one table read through that window at every place. So an act factors into moves, which
+know places and no symbols, and a meeting, which knows symbols and no places. Held apart the two cost their sum; a receiver that
+keeps a table for each relation of places pays their product (`factored_le_fused`), and its table at one relation says nothing at
+another. §11.2 is that product, measured: her face holds the table and the place fused.
+
+**The chain on these words.** Digits are conserved along a chain: the operand loses a place as the settled digits gain one, so
+every state holds the same count of digit places, and the head is where that current passes. A state line is the chain's Markov
+state, the whole of the past that the future needs, which is the retention law written as a line (every state names the class,
+§4). The head's three operands are the step's blanket: given them, the step is free of the rest of the line. Which source a place
+takes its symbol from is an inference, a posterior over a few sources weighed by the evidence of the places behind, and a softmax
+local to the place; that is the reader's operation as built (`lags_of`), confined today to the question's operand.
+
+**The tiling.** A sheet of lines and columns is a tiling of the text, and the text is a helix on it: the line's length is the
+period and the line's end the section the receiver counts by. A move by one line is a translation of the tiling. In §6's state
+line the strands stand at the line's lag and the head's own symbols at one less, two frames that differ by one place: a Burgers
+step (atlas `winding.burgers-step`), and the head is the dislocation that carries it through the strand, one cell a line. Read by
+column on the reference's own chains, the built reader's held lags, unconfined, give the strand's places and the template's and
+fail at the two frames' seam (`reader_by_column.out`: the strand 1.00, the place after it 0.00, the carry 0.23, the new digit
+0.05, the settled digits' first place 0.01). A move by a fixed lag over lines of one length reads one source line (atlas
+`holarchy.launch-chart-carries`); over lines of unequal length it does not, and the address that stays put is the tile's own: the
+line, and the column counted from the line's end or start. That reader is §11.5's.
+
+"Move" is the tree's word from here on in this record and the thread's writing; the world's kind `copy`, the Lean's `copy d` and
+the engine's names stay where the code is cited, and the sections above keep the wording of their hour.
+
+### 11.4 The worked chain
+
+A step's meeting is written where her table stands. After `7583 * 5 = ` the worked world (`worked`, `worked_product`) writes
+
+    7583 * 5 + 0        a state `D X * m + c`: the digits settled, then the leading part still an expression
+    3 * 5 = 15          the head's product, a plain record
+    15 + 0 = 15         the head's sum, a plain record
+    5 758 * 5 + 1       the next state: the sum's last digit, the state above less its last digit, the sum's tens
+    8 * 5 = 40
+    40 + 1 = 41
+    15 75 * 5 + 4
+
+and so on through `915 7 * 5 + 2`, `7 * 5 = 35`, `35 + 2 = 37` to the answer `37915`. Every state names the product
+(`worked_class`: `(X m + c) 10^|D| + D`), both records are records the plain world draws (a product of one place by one, a sum of
+a number under 82 and a carry), and an operand of one place is the plain record.
+
+Where each symbol comes from (`worked_sources`, checked on the text for every place of 820 chains by the tool's controls):
+
+| A place of | comes from | how far back |
+|---|---|---|
+| the product record's `x * m` | the state's last digit and multiplier | 10, at every width and step |
+| the sum record's first number | the product record's answer | 2 or 3 |
+| the sum record's ` + c` | the state's carry | 16 or 18 |
+| the next state's first digit | the sum's last digit | 2 |
+| the next state's run `D X'` and ` * m + ` | the state above | the width and 30 to 35 more |
+| the next state's carry | the sum's tens, or 0 where it has none | as far as a state is long |
+| each record's answer | the meeting: her table | |
+
+By count of places, from width 2 to width 7: the near moves 0.34 to 0.29, the far moves 0.22 to 0.36, the tables' answers 0.10 to
+0.08, the carry 0.01 to 0.02, the form the rest. The far moves of the drawn widths 1, 2, 3 and 5 cover lags 32 to 40; every lag
+of width 4 (34 to 39) is among them, and 0.31 of width 7's far places stand at lags 41 and 42 that no drawn width has.
+
+Two reads, sent to the lead with their guesses once those were fixed (A1 and U3 in GUESSES, 20:20 UTC):
+
+- **The assisted read (A1)**, with no training, on the control's state: the worked chain is given whole and she writes only what
+  follows each record's ` = ` (`worked_asks`). It reads her tables apart from every move.
+- **The worked arm (U3)**, one change beside the first arm's control, as a short lap: a small panel is written every 100 sections,
+  read by kind of place, and the lap ends when two panels agree. The lap's length is then read from her and not set ahead
+  (his note of the same hour: learning runs beside her writes, in a loop that answers).
+
+What the arm changes for a panel: the worked world writes `7 * 3` and `8 * 7` inside chains, so the two held one-place products
+are no longer unseen in the arm, and the panel's width-1 rows are read apart from the rest.
+
+### 11.5 What it leaves, in order
+
+1. **The reader on her own lines.** The far moves and the carry stay her face's until the reader reads her act, and by a place
+   lag they change with the width. On the sheet they do not: the run `D X'` stands one state back at the column counted from the
+   line's end, shifted one. The derivation owed is the reader's hypothesis addressed by tile (a count of line ends back and a
+   column from a line end), with its evidence law and its price beside the held lags.
+2. **The world answering each line.** A state names the question's value or it does not, so the world's comparison stands at the
+   end of each line she writes and need not wait for the answer's end: the lap in which her write is answered in kind, line by line.
+3. **Sums, differences and quotients.** A sum's state lines shorten a place a line while both strands last, so no one lag holds
+   on its chain, and a quotient's step (a division with remainder of a two-digit number) has no plain record in the world yet.
+   Both wait on item 1 and on a plain kind for the division step.
+4. **A product of one place as its own unfolding.** A fact the world never wrote is not held (`8 * 7`); written as a fold of
+   sums it would be reached from facts she holds, which is the same law one level down.
+
+### 11.6 What this could repeat
+
+- *An authored routine standing in for learning.* The worked chain is terrain: the world writes its truth, and no law of the
+  machine changes. What is read is whether her own table answers where the operands are brought.
+- *Seen material graded as unseen.* The two held one-place products are named above and read apart.
+- *A null read short of its length.* §11.2's "did not found the table at the head's place" is held to 1,800 sections and says so.
+- *A part per symptom.* No part is added. The reader of item 1 is the built reader's hypothesis set on another address.
+- *One modality as the exception.* The law is the factoring of an act into moves and a meeting. Arithmetic is its specimen here;
+  an expression's evaluation in code is the same walk, the operands moved to their operator's site.
+
+## 12. Lean
 
 `HolonicsResearch.Mathematics.Unfolding`, checked with `bash tools/lean_check.sh`: `cls_step`, `carry_lt`, `settled_lt`,
-`operand_lt`, `up_step`, `step_up`, `spent_is_division`, `cls_sumStep`, `step_sq`, `fold_scan`. Not in Lean, and held by the
+`operand_lt`, `up_step`, `step_up`, `spent_is_division`, `cls_sumStep`, `step_sq`, `fold_scan`, and for §11.3
+`meeting_is_one_table` and `factored_le_fused`. Not in Lean, and held by the
 reference's controls: the difference's borrow, and the surface's statements about columns and edges. §3's latch is
 `HolonicsResearch.HNN.CarryRenewal` (`latch_fixed`, `latch_contracts`), and its cable the same module's `charge_closed` and
 `stick_breaking`; §3 adds no statement to Lean.

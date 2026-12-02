@@ -1,0 +1,9 @@
+control her own plain products, operand width 1 {'records': 1121, 'whole': 1101, 'm>=2, last digit>=2': 695, '  whole': 676, '  last place agrees': 690}
+control her own plain products, operand width 2 {'records': 1046, 'whole': 975, 'm>=2, last digit>=2': 688, '  whole': 626, '  last place agrees': 680}
+control her own plain products, operand width 3 {'records': 984, 'whole': 586, 'm>=2, last digit>=2': 640, '  whole': 325, '  last place agrees': 631}
+control her own plain products, operand width 4 {'records': 9, 'whole': 0, 'm>=2, last digit>=2': 9, '  whole': 0, '  last place agrees': 6}
+control her own plain products, operand width 5 {'records': 961, 'whole': 211, 'm>=2, last digit>=2': 612, '  whole': 22, '  last place agrees': 594}
+control her own plain products, operand width 6 {'records': 7, 'whole': 1, 'm>=2, last digit>=2': 3, '  whole': 0, '  last place agrees': 2}
+control her own plain products, operand width 7 {'records': 3, 'whole': 1, 'm>=2, last digit>=2': 2, '  whole': 0, '  last place agrees': 1}
+control her own plain products, operand width 9 {'records': 1, 'whole': 0, 'm>=2, last digit>=2': 1, '  whole': 0, '  last place agrees': 1}
+arm her own plain products, operand width 1 {'records': 275, 'whole': 212, 'm>=2, last digit>=2': 170, '  whole': 118, '  last place agrees': 133}

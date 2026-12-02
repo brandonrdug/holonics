@@ -17,7 +17,20 @@ What a miss would name: U1a, that her read of a symbol one line back does not ho
 with the width); U1b, that the last step's join is counted and not copied; U1c, with U1a and U1b held, that a line's two computed
 symbols are not yet the one-place table's.
 
-Score: not yet read.
+Score (the lead's read, relayed 19:48 UTC; 32 questions a width, 672 teacher-forced lines):
+
+- **U1a: held at width 4, missed at widths 6 and 7.** Her next line whole: 0.161 at the drawn widths, 0.167 at width 4, 0.081 at
+  width 6, 0.042 at width 7. The share at width 4 holds only because the head's two results cap every width near 0.16; by kind of
+  place the term the miss names stands at width 4 too: the places held from the line above agree in 0.991 at the drawn widths and
+  0.738, 0.723 and 0.570 at widths 4, 6 and 7.
+- **U1b: missed.** 7 of 32 answers at width 4 have the reference's length, against at least 28.
+- **U1c: missed.** No answer at width 4 is whole, against at least 16.
+
+The term that was misread stands under all three: the guess took her one-place table to answer at the head's place once the head's
+operands stood on the line above. It does not. Both of a line's computed symbols agree in 5 of 108 teacher-forced lines whose
+multiplier is 2 or more, at every width, while her own plain one-place products agree in 1,101 of 1,121 (`u1_step.out`,
+`u1_own.out`; the record §11.1). A table stands at the place it was learned, and the clause that named the table (U1c) was written
+to be read only after the other two held.
 
 ## E1 (fixed 19:20 UTC, before the read; scored)
 
@@ -47,3 +60,45 @@ more of kept share, and the carry bit's presence at tick 4 (fitted on half the p
 more from one two-digit column below the place to two.
 
 Score: not yet read.
+
+U2(c) was fixed before the copy reader was read at its owner, against the guide's rule that a guess on a built part is fixed after
+that part is read there. Read there (`fovea.rs`, the span filter under `edged`), the reader is silent inside her answer once the
+question's operand is spent, so every place of her lines is her face's, and (c) is expected to miss. It stays as fixed.
+
+## A1: the assisted read (fixed 2026-12-02T20:20Z from `date -u`, before any read; no training)
+
+On the control's state of the first arm, a product's worked chain (`worked`, `crates/athena/src/world.rs`) is given to her whole,
+and she writes only what follows the ` = ` of each plain record in it (`worked_asks`): the head's product and the head's sum of
+every step. The first arm's questions at widths 2 to 7.
+
+- (a) Her product records' answers agree with the world's in at least 0.93 at every width, and her sum records' in at least 0.95;
+  across the six widths each share spreads by no more than 0.06.
+- (b) The last step's two answers agree within 0.06 of the first step's.
+- (c) The chains whose every answer agrees are at least 0.6 of the chains at width 4 and at least 0.5 at widths 6 and 7. (The
+  control's plain products at those widths are whole in 6, 4 and 2 of 32, and the first arm's chains in none.)
+
+What a miss would name. (a) low on product records and held on sum records: her table is bound to the line above its record, since
+a product record here stands under a state line and a sum record under a plain record. (a) low on both: the table is bound to the
+question's place in an act and not to the record's own line. (b): what the chain already holds above reaches the answer's place,
+so her stores carry the far lines into a record that does not ask for them.
+
+## U3: the worked arm (fixed 2026-12-02T20:20Z from `date -u`, before any build of the lead's)
+
+Products written as worked chains, beside the first arm's control from the same state, one change. A short lap: a panel of 8
+questions a width written every 100 sections, and the lap ends when two panels in a row agree on (a) and (b), or at 600 sections.
+
+- (a) Teacher-forced, the records' answers agree in at least 0.93 at the drawn widths from the first panel on, and at widths 4, 6
+  and 7 within 0.05 of that.
+- (b) The near moves (lags 2, 3, 10, 16 and 18, the same at every width; `worked_sources`) agree in at least 0.95 at every width
+  by section 300, the undrawn widths within 0.03 of the drawn.
+- (c) The far moves (the state's own run and the carry) agree in at least 0.90 at the drawn widths; at width 4 within 0.05 of
+  them, since every lag of width 4 (34 to 39) is met at widths 3 and 5, where the first arm's held places stood 0.25 under at the
+  one lag of width 4 that no drawn width had; at width 7 at least 0.15 under, since 0.31 of its far places stand at lags 41 and 42
+  that no drawn width has.
+- (d) Her own plain one-place products stay whole in at least 0.95 (the first arm's fell to 212 of 275).
+- (e) Whole chains from the bare question at width 4 stay at 6 of 32 or fewer: 43 far places a chain, each her face's.
+
+What a miss would name. (a) with A1 held: the lap's own deposits at the head's records pull on the rows the plain records share.
+(b): a move of ten places is not a row she founds in 300 sections. (c) at width 4: her moves are bound to the width and not to the
+lag. (d): the worked records and the plain records do not share their rows. (e) exceeded is no miss of the law: it would say her
+face carries a state's run further than the first arm showed.

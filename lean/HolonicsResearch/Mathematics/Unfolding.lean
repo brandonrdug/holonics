@@ -22,6 +22,13 @@ What is proved, at every radix `b` and multiplier `m`.
 5. **The class names no radix** (`step_sq`): two steps at radix `b` are one step at radix `b²`, state for state, so a coarser
    chain is the same law.
 6. **A fold's unfolding is its scan** (`fold_scan`): the state `(s, rest)` names `foldl f s rest` at every step.
+7. **A meeting that is the same at every place is one table** (`meeting_is_one_table`; the record §11.3; atlas
+   `helical.meeting-is-one-table-at-every-place`). A step is moves and a meeting. A move that serves every set of symbols only
+   chooses the place (`Holonics.Sufficiency.reusable_move_is_scalar`). Its other half: a map of streams that commutes with every
+   move of place, and whose value at one place reads the stream through a finite window by a table, is that one table read through
+   that window at every place. **Held apart they cost their sum, fused their product** (`factored_le_fused`): a receiver that
+   keeps a table for each relation of places pays the product of the two counts, and a table kept at one relation of places says
+   nothing at another.
 -/
 
 namespace Holonics.Unfolding
@@ -221,5 +228,24 @@ theorem step_sq (b m X c D k : ℕ) (hb : 0 < b) :
 /-- **A fold's unfolding is its scan**: the state `(s, rest)` names `foldl f s rest`, and a step keeps it. -/
 theorem fold_scan {α β : Type*} (f : β → α → β) (s : β) (x : α) (rest : List α) :
     List.foldl f (f s x) rest = List.foldl f s (x :: rest) := rfl
+
+/-- **A meeting that is the same at every place is one table.** `F` takes a stream of symbols to a stream of results. If it
+commutes with every move of place (`hshift`) and its value at place `0` reads the stream through the window `w` by the table `g`
+(`hlocal`), then at every place `i` it is `g` read through `w` moved to `i`. -/
+theorem meeting_is_one_table {α β : Type*} (F : (ℤ → α) → (ℤ → β)) (w : List ℤ) (g : List α → β)
+    (hshift : ∀ (x : ℤ → α) (d : ℤ), F (fun i => x (i + d)) = fun i => F x (i + d))
+    (hlocal : ∀ x : ℤ → α, F x 0 = g (w.map x)) (x : ℤ → α) (i : ℤ) :
+    F x i = g (w.map fun o => x (o + i)) := by
+  have h := congrFun (hshift x i) 0
+  simp only [zero_add] at h
+  rw [← h, hlocal]
+
+/-- **Held apart, a move and a table cost their sum; fused, their product.** With at least two relations of places and at least
+two entries of the table, the factored count is no more than the fused one. -/
+theorem factored_le_fused (places table : ℕ) (hp : 2 ≤ places) (ht : 2 ≤ table) :
+    places + table ≤ places * table := by
+  obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_le hp
+  obtain ⟨b, rfl⟩ := Nat.exists_eq_add_of_le ht
+  nlinarith [Nat.zero_le (a * b)]
 
 end Holonics.Unfolding

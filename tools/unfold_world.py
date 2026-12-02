@@ -6,6 +6,7 @@ Usage:
   python3 tools/unfold_world.py "25179 / 3"           the quotient's record with its remainder (the same lines, written upward)
   python3 tools/unfold_world.py "774 + 399"           a sum's record (two strands under one head), and `"774 - 399"` a difference's
   python3 tools/unfold_world.py --radix 100 "8393 * 3"   the same class walked two places a step (a coarser chain)
+  python3 tools/unfold_world.py --worked "7583 * 5"      the product's worked chain: each step written as two plain records
 
 The law (research/records/2026-12-02_AN_EVALUATION_UNFOLDS_AS_A_HEAD_WALKING_A_STRAND...). A value is a class and a line is a
 representative of it. A step is one division with remainder, and the small state the head keeps between steps is the carry:
@@ -37,6 +38,19 @@ world's plain record. The quotient writes its digits so far as a word (`08`), wh
 difference's lines shorten by a place while both strands last, and a spent strand stands as `0`. Every state line is an expression,
 a space and the settled digits, and names `value(expression) b^|D| + D` (`line_class`). The surface is the lead's to fit to her
 reader; the states are the law. `census` counts, for a chain, the places whose source is the place one line back.
+
+The worked chain (`worked_chain`, a product's; the record §11). A step is two acts, a read and a table, and a table stands where
+it was learned: the first arm's lines asked the head's two results at the head's place, and her one-place table, held at a plain
+record's place, did not answer there (5 of 108 lines). So a worked chain writes each step as the plain records she already answers:
+
+  7583 * 5 =          the question
+  7583 * 5 + 0        a state, `D X * m + c`: the digits settled, then the leading part still an expression (none settled yet)
+  3 * 5 = 15          the head's product, a plain record: its operands are the state's `x * m`, ten places back at every width
+  15 + 0 = 15         the head's sum, a plain record: the product above, and the state's ` + c`, 16 or 18 places back
+  5 758 * 5 + 1       the next state: the sum's last digit, the state above without its last digit, and the sum's tens
+
+and so on to `915 7 * 5 + 2`, `7 * 5 = 35`, `35 + 2 = 37` and the answer `37915`. A state names `(X m + c) 10^|D| + D`
+(`worked_class`). `worked_sources` names, for every place of a chain, where its symbol stands already and how far back.
 
 A ruler and the world's reference, never the machine's: terrain at the exterior (CLAUDE.md, "No catered machinery": a terrain may
 generate its truth with authored routines). Nothing here is read by a learner run.
@@ -248,17 +262,129 @@ def census(lines):
                 slid += 1
     return {"places": total, "held": held, "slid": slid, "other": total - held - slid}
 
+def worked_chain(a, m):
+    """A product's worked chain (decimal): for each place of the operand a state line `D X * m + c` (the digits settled, newest
+    first, a space, and the leading part still an expression; the first has no digit settled and is the question's expression with
+    ` + 0`), the head's product as a plain record `x * m = p`, and the head's sum as a plain record `p + c = t`; then the answer.
+    The next state is `eD X' * m + c'` with `t = 10 c' + e`. An operand of one place has no line: its record is the plain record."""
+    lines = []
+    if a < B:
+        return lines, str(a * m)
+    X, c, D = a, 0, ""
+    while True:
+        lines.append(f"{D + ' ' if D else ''}{X} * {m} + {c}")
+        p = (X % B) * m
+        t = p + c
+        lines.append(f"{X % B} * {m} = {p}")
+        lines.append(f"{p} + {c} = {t}")
+        if X < B:
+            return lines, str(a * m)
+        X, c, D = X // B, t // B, str(t % B) + D
+
+
+def worked_record(a, m):
+    return record(f"{a} * {m} = ", *worked_chain(a, m))
+
+
+def read_worked(line):
+    """A worked chain's state line's fields (D as written, X, m, c), or None where it is none."""
+    try:
+        left, c = line.split(" + ")
+        head, m = left.split(" * ")
+    except ValueError:
+        return None
+    words = head.split(" ")
+    if len(words) > 2 or not all(w.isdigit() for w in words + [m, c]):
+        return None
+    return (words[0] if len(words) == 2 else ""), int(words[-1]), int(m), int(c)
+
+
+def worked_class(line):
+    """The class a worked chain's state line names, `(X m + c) 10^|D| + D`, or None where it is no state line."""
+    fields = read_worked(line)
+    if fields is None:
+        return None
+    D, X, m, c = fields
+    return (X * m + c) * B ** len(D) + (int(D) if D else 0)
+
+
+def asks(text):
+    """The places where a worked chain's text asks a plain record's answer: for each line that holds ` = ` with something after it,
+    the (start, end) of what follows (a question whose chain runs below it asks nothing on its own line). A reading that gives her
+    the chain and takes only these places reads her tables apart from every move."""
+    out, at = [], 0
+    for line in text.split("\n"):
+        k = line.find(" = ")
+        if 0 <= k < len(line) - 3:
+            out.append((at + k + 3, at + len(line)))
+        at += len(line) + 1
+    return out
+
+
+def worked_sources(a, m):
+    """For a product's worked record, the text and, for each place after the question's line, where its symbol stands already:
+    `(symbol, kind, lag)`. Kinds: `table` (a plain record's answer: the meeting, the head's), `near` (a symbol moved from at most
+    18 places back, the same lag at every width and every step), `far` (a symbol moved by a lag that grows with the operand's
+    width: from the state above, or from the question for the first state), `carry` (the sum's tens, or 0 where it has none: one
+    symbol with a default, as far back as a state is long), `form` (` = `, a line's end, the first state's ` + 0`, and the space
+    that opens between the first settled digit and the operand)."""
+    question, rest = worked_record(a, m)
+    lines, answer = worked_chain(a, m)
+    out, at, above = [], len(question) + 1, None
+    for k, line in enumerate(lines):
+        if k % 3 == 0 and above is None:
+            kinds = [("far", len(question) + 1)] * (len(line) - 4) + [("form", 0)] * 4
+        elif k % 3 == 0:
+            start, old = above
+            lag = at - start + len(line) - len(old)
+            first = not read_worked(old)[0]
+            run = len(line) - 8
+            kinds = [("near", 2)] + [("form", 0) if first and j == 1 else ("far", lag + 1) for j in range(1, run)]
+            kinds += [("far", lag)] * 7 + [("carry", 0)]
+        elif k % 3 == 1:
+            kinds = [("near", 10)] * 5 + [("form", 0)] * 3 + [("table", 0)] * (len(line) - 8)
+        else:
+            p = line.index(" ")
+            kinds = [("near", p + 1)] * p + [("near", 14 + 2 * p)] * 4 + [("form", 0)] * 3 + [("table", 0)] * (len(line) - p - 7)
+        if k % 3 == 0:
+            above = (at, line)
+        out += [(line[j], kind, lag) for j, (kind, lag) in enumerate(kinds)] + [("\n", "form", 0)]
+        at += len(line) + 1
+    if lines:
+        t = lines[-1].rsplit(" ", 1)[1]
+        D = read_worked(lines[-3])[0]
+        if answer == t + D:
+            out += [(e, "near", len(t) + 1) for e in t] + [(e, "far", at + len(t) - above[0]) for e in D]
+        else:
+            out += [(e, "table", 0) for e in answer]
+    else:
+        out += [(e, "table", 0) for e in answer]
+    return question + rest, out
+
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("expression")
     p.add_argument("--radix", type=int, default=B)
+    p.add_argument("--worked", action="store_true", help="a product's worked chain, with the count of its places by kind")
     a = p.parse_args()
     words = a.expression.split()
     if len(words) != 3 or not (words[0].isdigit() and words[2].isdigit()) or words[1] not in "*/+-":
         raise SystemExit("an expression is `A * m`, `N / m`, `A + B` or `A - B`")
     x, op, y = int(words[0]), words[1], int(words[2])
     b = a.radix
+    if a.worked:
+        if op != "*" or y >= B or b != B:
+            raise SystemExit("a worked chain is a product's, `A * m` with m one digit, in decimal")
+        text, sources = worked_sources(x, y)
+        print(text)
+        count = {}
+        for _, kind, lag in sources:
+            count.setdefault(kind, []).append(lag)
+        far = sorted(set(count.get("far", [])))
+        print(f"# places after the question's line {len(sources)}: " + ", ".join(f"{k} {len(v)}" for k, v in sorted(count.items()))
+              + (f"; the far moves span {far[0]} to {far[-1]} places" if far else ""), file=sys.stderr)
+        return
     if op == "/" and y == 0:
         raise SystemExit("no quotient by zero")
     if op == "-" and x < y:

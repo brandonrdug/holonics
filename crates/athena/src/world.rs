@@ -599,6 +599,109 @@ pub fn unfolded_value(line: &[u8]) -> Option<u128> {
     lead.checked_mul(place)?.checked_add(rest.parse().ok()?)
 }
 
+/// [definition; the formal thread, December 2, after the first unfolded arm's read; the unfolding record §11] **A product's worked
+/// chain**: the lines the worked world writes between the question `a * m = ` and its answer, `m` one digit, and the answer. For
+/// each place of the operand, three lines. A state, `D X * m + c`: the digits settled, a space, and the answer's leading part still
+/// an expression, so `15 75 * 5 + 4` is 379 before 15 and every state names the product ([`worked_class`]); the first state has no
+/// digit settled and is the question's expression with ` + 0`. The head's product as the world's plain record, `x * m = p`, `x` the
+/// operand's last digit. The head's sum as the world's plain record, `p + c = t`. The next state is `eD X' * m + c'` with
+/// `t = 10 c' + e`; the last sum is followed by the answer. An operand of one place has no line, and its record is the plain record.
+/// Why: a step is a move and a meeting. The first arm's state lines ([`unfolded_product`]) asked the head's two results at the
+/// head's place on a long line, and her one-place table, which stands at a plain record's place (the line's start, the operands
+/// beside one another, `= ` before the answer), did not answer there: both results agreed in 5 of 108 teacher-forced lines whose
+/// multiplier was 2 or more, where her own plain one-place products agreed in 1,101 of 1,121 (the record §11.1). Here the head's
+/// operands are moved to the place where her table stands: the state's `x * m` is ten places before the product record's at every
+/// width and every step, the state's ` + c` 16 or 18 places before the sum record's, and the sum's last digit two places before the
+/// next state's first. What stays as far as a state is long is the state's own run `D X'` and the sum's tens (the carry), which the
+/// reader's arm takes up. Terrain at the exterior, as [`answer`] is; `tools/unfold_world.py` (`worked_chain`, `worked_sources`) is
+/// its reference, and the terrain's word that draws it is the lead's build.
+pub fn worked_product(a: u128, m: u8) -> Option<(Vec<Vec<u8>>, Vec<u8>)> {
+    if m >= 10 {
+        return None;
+    }
+    let product = a.checked_mul(u128::from(m))?.to_string().into_bytes();
+    let (mut x, mut c, mut settled, mut lines) = (a, 0u128, Vec::<u8>::new(), Vec::new());
+    if a < 10 {
+        return Some((lines, product));
+    }
+    loop {
+        let mut state = settled.clone();
+        if !state.is_empty() {
+            state.push(b' ');
+        }
+        state.extend_from_slice(format!("{x} * {m} + {c}").as_bytes());
+        let p = (x % 10) * u128::from(m);
+        let t = p + c;
+        lines.extend([state, format!("{} * {m} = {p}", x % 10).into_bytes(), format!("{p} + {c} = {t}").into_bytes()]);
+        if x < 10 {
+            break;
+        }
+        settled.insert(0, b"0123456789"[(t % 10) as usize]);
+        (x, c) = (x / 10, t / 10);
+    }
+    Some((lines, product))
+}
+
+/// [definition; the formal thread, December 2] **What the worked world appends after the `= ` of a product**: a line feed and each
+/// line of [`worked_product`], then a line feed and the answer, or the answer alone where the operand has one place; `None` where
+/// the expression is no `A * m` of a number and one digit as the world writes them. One kind is worked: a sum's and a difference's
+/// state lines shorten a place a line while both strands last, and a quotient's step has no plain record in the world yet.
+pub fn worked(expression: &[u8]) -> Option<Vec<u8>> {
+    let text = std::str::from_utf8(expression).ok()?.trim_matches(' ');
+    let words: Vec<&str> = text.split(' ').filter(|w| !w.is_empty()).collect();
+    let [a, "*", m] = words.as_slice() else {
+        return None;
+    };
+    let plain = |w: &str| !w.is_empty() && w.bytes().all(|b| b.is_ascii_digit()) && (w.len() == 1 || !w.starts_with('0'));
+    if !plain(a) || !plain(m) || m.len() != 1 {
+        return None;
+    }
+    let (lines, answered) = worked_product(a.parse().ok()?, m.parse().ok()?)?;
+    let mut out = Vec::new();
+    for line in &lines {
+        out.push(b'\n');
+        out.extend_from_slice(line);
+    }
+    if !lines.is_empty() {
+        out.push(b'\n');
+    }
+    out.extend_from_slice(&answered);
+    Some(out)
+}
+
+/// [definition; the formal thread, December 2] **The class a worked chain's state line names**, with its multiplier, or `None`
+/// where it is no state line: for `D X * m + c`, `(X m + c) 10^|D| + D`, and for `X * m + c`, `X m + c`.
+pub fn worked_class(line: &[u8]) -> Option<(u8, u128)> {
+    let text = std::str::from_utf8(line).ok()?;
+    let (left, c) = text.split_once(" + ")?;
+    let (head, m) = left.split_once(" * ")?;
+    let (settled, x) = head.split_once(' ').unwrap_or(("", head));
+    let digits = |w: &str| !w.is_empty() && w.bytes().all(|b| b.is_ascii_digit());
+    if !(digits(x) && digits(m) && digits(c) && (settled.is_empty() || digits(settled))) {
+        return None;
+    }
+    let (x, m, c): (u128, u8, u128) = (x.parse().ok()?, m.parse().ok()?, c.parse().ok()?);
+    let place = 10u128.checked_pow(u32::try_from(settled.len()).ok()?)?;
+    let low = if settled.is_empty() { 0 } else { settled.parse().ok()? };
+    let class = x.checked_mul(u128::from(m))?.checked_add(c)?.checked_mul(place)?.checked_add(low)?;
+    Some((m, class))
+}
+
+/// [definition; the formal thread, December 2] **The places where a worked chain asks a plain record's answer**: for each line of
+/// `text` that holds ` = ` with something after it, the range of what follows (a question whose chain runs below it ends at its
+/// `= ` and asks nothing on its own line). A reading that gives her the chain and takes only these places reads her tables apart
+/// from every move (the assisted read of the record §11.4).
+pub fn worked_asks(text: &[u8]) -> Vec<std::ops::Range<usize>> {
+    let (mut out, mut at) = (Vec::new(), 0usize);
+    for line in text.split(|&b| b == b'\n') {
+        if let Some(k) = line.windows(3).position(|w| w == b" = ").filter(|k| k + 3 < line.len()) {
+            out.push(at + k + 3..at + line.len());
+        }
+        at += line.len() + 1;
+    }
+    out
+}
+
 /// The value of an expression as the world writes it, or `None` where the world does not read it.
 pub fn value(text: &[u8]) -> Option<i128> {
     let mut at = 0usize;
@@ -839,6 +942,68 @@ mod tests {
                 }
                 assert_eq!(unfolded(&expression).unwrap(), whole);
             }
+        }
+    }
+
+    /// [definition; the formal thread, December 2] The worked world writes a product's every step as a state and two plain records
+    /// that the world itself answers: every state names the product, each record is the world's own answer to its own question,
+    /// the head's operands stand ten places before the product record's at every width and every step, the carry 16 or 18 places
+    /// before the sum record's, and the sum's last digit two places before the next state's first.
+    #[test]
+    fn the_worked_world_writes_each_step_as_two_plain_records() {
+        assert_eq!(
+            worked(b"7583 * 5").unwrap(),
+            b"\n7583 * 5 + 0\n3 * 5 = 15\n15 + 0 = 15\n5 758 * 5 + 1\n8 * 5 = 40\n40 + 1 = 41\n15 75 * 5 + 4\n5 * 5 = 25\n25 + 4 = 29\n915 7 * 5 + 2\n7 * 5 = 35\n35 + 2 = 37\n37915"
+                .to_vec()
+        );
+        assert_eq!(worked(b"7 * 5").unwrap(), b"35".to_vec());
+        assert_eq!(worked(b"10 * 0").unwrap(), b"\n10 * 0 + 0\n0 * 0 = 0\n0 + 0 = 0\n0 1 * 0 + 0\n1 * 0 = 0\n0 + 0 = 0\n0".to_vec());
+        for other in [&b"7583 + 5"[..], b"7583 * 12", b"07 * 5", b"7583 / 5", b"x * 5"] {
+            assert_eq!(worked(other), None, "{}", String::from_utf8_lossy(other));
+        }
+        assert_eq!(worked_class(b"15 75 * 5 + 4"), Some((5, 37_915)));
+        assert_eq!(worked_class(b"7583 * 5 + 0"), Some((5, 37_915)));
+        assert_eq!(worked_class(b"15 75 * 5 + 3"), Some((5, 37_815)), "a carry one low names another class");
+        assert_eq!(worked_class(b"5 * 5 = 25"), None);
+        assert_eq!(worked_class(b"1 5 75 * 5 + 4"), None);
+        for n in 0..600u64 {
+            let draw = mix(n ^ 0x0077_6F72_6B65_6421);
+            let width = 1 + (n % 8) as u32;
+            let low = if width == 1 { 0 } else { 10u128.pow(width - 1) };
+            let a = low + u128::from(draw) % (10u128.pow(width) - low);
+            let m = (mix(draw) % 10) as u8;
+            let expression = format!("{a} * {m}").into_bytes();
+            let (lines, answered) = worked_product(a, m).unwrap();
+            assert_eq!(Some(answered.clone()), answer(&expression), "{a} * {m}");
+            assert_eq!(lines.len(), if width == 1 { 0 } else { 3 * width as usize }, "three lines a place of the operand");
+            let mut text = format!("{a} * {m} = ").into_bytes();
+            let mut at = text.len() + 1;
+            text.extend_from_slice(&worked(&expression).unwrap());
+            let mut asked = Vec::new();
+            for (k, line) in lines.iter().enumerate() {
+                assert_eq!(&text[at..at + line.len()], &line[..]);
+                if k % 3 == 0 {
+                    assert_eq!(worked_class(line), Some((m, a * u128::from(m))), "{a} * {m}: every state names the product");
+                    assert!(k == 0 || line[0] == text[at - 2], "{a} * {m}: the new settled digit is the sum's last, two places back");
+                } else {
+                    let cut = line.windows(3).position(|w| w == b" = ").unwrap();
+                    assert_eq!(answer(&line[..cut]), Some(line[cut + 3..].to_vec()), "{a} * {m}: a record is the world's own");
+                    asked.push(at + cut + 3..at + line.len());
+                    if k % 3 == 1 {
+                        assert_eq!(&line[..5], &text[at - 10..at - 5], "{a} * {m}: the head's operands stand ten places back");
+                    } else {
+                        let p = line.iter().position(|&b| b == b' ').unwrap();
+                        assert_eq!(&line[..p], &text[at - 1 - p..at - 1], "{a} * {m}: the product stands on the line above");
+                        let back = at + p - (14 + 2 * p);
+                        assert_eq!(&line[p..p + 4], &text[back..back + 4], "{a} * {m}: the carry stands 16 or 18 places back");
+                    }
+                }
+                at += line.len() + 1;
+            }
+            if lines.is_empty() {
+                asked.push(at - 1..text.len());
+            }
+            assert_eq!(worked_asks(&text), asked, "{a} * {m}: the records' answers, and a one-place operand's plain answer");
         }
     }
 

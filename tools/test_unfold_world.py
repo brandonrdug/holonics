@@ -2,8 +2,8 @@
 """Controls of tools/unfold_world.py: the class every step keeps, the head's bound, the quotient as the product's chain read upward,
 the surface's state lines (one length, held columns, each step one division of symbols on the line above) written downward for a
 product and upward for a quotient, a sum's and a difference's lines (two strands, the head's operands at the edges of their
-numbers), the world's reading of a written chain with a planted fault, and a coarser chain as the same law at a higher radix. Run by
-gate 1."""
+numbers), the world's reading of a written chain with a planted fault, a coarser chain as the same law at a higher radix, and the worked chain
+(each step a state and two plain records, with every stated move checked on the text). Run by gate 1."""
 import random
 import sys
 from pathlib import Path
@@ -177,6 +177,38 @@ def main():
     lines, _ = u.quotient_chain(86419746, 7)
     c = u.census(lines)
     check("the census reads a quotient's held places", c["held"] >= 42 and c["held"] + c["slid"] + c["other"] == c["places"])
+
+    # The worked chain: each step a state and two plain records. Every state names the product; each record is true as a plain
+    # record; every stated move holds on the text (the head's operands ten places back at every width and step, the carry 16 or 18,
+    # the new settled digit two); the far moves span the operand's width and 30 to 35 places more; and the asks are the records'
+    # answers, two a place.
+    worked = moves = True
+    far_by_width = {}
+    for a, m in cases + [(rng.randrange(10 ** (w - 1), 10 ** w), rng.randrange(10)) for w in range(2, 9) for _ in range(60)]:
+        lines, answer = u.worked_chain(a, m)
+        question, rest = u.worked_record(a, m)
+        text, sources = u.worked_sources(a, m)
+        width = len(str(a))
+        worked &= text == question + rest and answer == str(a * m) and len(lines) == (3 * width if width > 1 else 0)
+        worked &= all(u.worked_class(l) == a * m and u.read_worked(l)[2] == m for l in lines[0::3])
+        worked &= all(eval(l.split(" = ")[0]) == int(l.split(" = ")[1]) for l in lines if " = " in l)
+        worked &= [text[i:j] for i, j in u.asks(text)] == ([l.split(" = ")[1] for l in lines if " = " in l] or [answer])
+        at = len(text) - len(sources)
+        worked &= at == len(question) + (1 if lines else 0)
+        for j, (symbol, kind, lag) in enumerate(sources):
+            moves &= text[at + j] == symbol and (kind not in ("near", "far") or text[at + j - lag] == symbol)
+            moves &= kind != "near" or lag in (2, 3, 10, 16, 18)
+            if kind == "far" and j > len(lines[0]):
+                far_by_width.setdefault(width, set()).add(lag)
+    check("a worked chain's states name the product, its records are plain records, and its asks are their answers", worked)
+    check("a worked chain's every stated move holds on its text, the near ones at lags 2, 3, 10, 16 and 18", moves)
+    check("a worked chain's far moves span the operand's width and 30 to 35 places more, so each added place moves them one on",
+          all(far_by_width[w] <= set(range(w + 30, w + 36)) for w in range(2, 9)))
+    check("the worked sketch", u.worked_record(7583, 5) == ("7583 * 5 = ", "\n7583 * 5 + 0\n3 * 5 = 15\n15 + 0 = 15\n5 758 * 5 + 1\n8 * 5 = 40\n40 + 1 = 41"
+          "\n15 75 * 5 + 4\n5 * 5 = 25\n25 + 4 = 29\n915 7 * 5 + 2\n7 * 5 = 35\n35 + 2 = 37\n37915"))
+    check("a worked chain of one place is the plain record", u.worked_record(7, 5) == ("7 * 5 = ", "35") and u.asks("7 * 5 = 35") == [(8, 10)])
+    check("a worked state with a carry one low names another class",
+          u.worked_class("15 75 * 5 + 4") == 37915 and u.worked_class("15 75 * 5 + 3") == 37815 and u.worked_class("5 * 5 = 25") is None)
 
 
 if __name__ == "__main__":
