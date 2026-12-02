@@ -881,6 +881,13 @@ pub struct PassTerrain {
     /// Z5's lined long copies her face ended the line at 0.88 to 0.9997 after the sixth to eighth item where the switch stood at its prior
     /// (GUESS_F1, the read at the separator).
     pub lengths: bool,
+    /// [definition; the lead, December 2, Brandon's lens of 18:12 UTC and the formal thread's unfolding record] **Products unfolded**
+    /// (`athena::world::unfolded`): where set (only beside `cross`), a product's answer is the chain of its states, each line one division
+    /// with remainder of the line above (`839 * 3 + 0 9` … `25179`), a one-place operand's the plain answer. Written as the word
+    /// `unfolded` after `lengths`, only where set. Why: her one lock is a written symbol, and her misses at the products are a bit passed
+    /// silently through fading stores (27 of 32 missed sums one digit off by one; the held width four of the wrong length in 49 of 51);
+    /// a chain whose every line keeps the class puts each computed symbol's operands on the line above it at held lags.
+    pub unfolded: bool,
     /// [definition; the lead, November 30, Brandon's message of 17:46 UTC] **The code world beside the arithmetic**
     /// (`athena::code::record`): where set, the terrain's kinds hold the code world's eight after the arithmetic world's (and the sentence
     /// world's where it stands), each a one-line Python expression and what the interpreter prints, written `>>> EXPRESSION`, a line feed,
@@ -1042,6 +1049,7 @@ impl PassTerrain {
             + if self.mixed { " mixed" } else { "" }
             + if self.unmarked { " unmarked" } else { "" }
             + if self.lengths { " lengths" } else { "" }
+            + if self.unfolded { " unfolded" } else { "" }
             + if self.wide { " wide" } else { "" }
             + if self.products { " products" } else { "" }
             + if self.code { " code" } else { "" }
@@ -1057,6 +1065,10 @@ impl PassTerrain {
             None => (line, false),
         };
         let (line, wide) = match line.strip_suffix(" wide") {
+            Some(l) => (l, true),
+            None => (line, false),
+        };
+        let (line, unfolded) = match line.strip_suffix(" unfolded") {
             Some(l) => (l, true),
             None => (line, false),
         };
@@ -1123,9 +1135,9 @@ impl PassTerrain {
         let w: Vec<&str> = line.split(' ').collect();
         let n = |w: &str| w.parse::<u64>().map_err(|_| TowerError::Refused("a terrain's count that is not a count"));
         if !(w.len() == 5 || (w.len() == 6 && (w[5] == "suffix" || w[5] == "strand"))) || w[0] != "terrain" {
-            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross [shown] [mixed [unmarked]] [lengths]] [wide] [products] [code]`");
+            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross [shown] [mixed [unmarked]] [lengths] [unfolded]] [wide] [products] [code]`");
         }
-        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross, wide, shown, products, mixed, unmarked, lengths, code };
+        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross, wide, shown, products, mixed, unmarked, lengths, unfolded, code };
         if t.answers && t.kinds.is_none() {
             return refuse("a terrain read at its answers with no tension a kind");
         }
@@ -1149,6 +1161,9 @@ impl PassTerrain {
         }
         if t.lengths && !t.cross {
             return refuse("moves at every length with no cross world");
+        }
+        if t.unfolded && !t.cross {
+            return refuse("unfolded products with no cross world");
         }
         if t.mixed && !t.cross {
             return refuse("a cross world's mixed lines with no cross world");

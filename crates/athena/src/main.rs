@@ -133,6 +133,9 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("write-cross-rows") {
         return athena::store::write_cross_rows(&rest[1..]);
     }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("write-unfold-panel") {
+        return athena::store::write_unfold_panel(&rest[1..]);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("write-cross-panel") {
         return athena::store::write_cross_panel(&rest[1..]);
     }
