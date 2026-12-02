@@ -696,3 +696,42 @@ Every switched-series arm is also read on the held passage as strands.
 - **G25b.** FWRB's face alone within 0.10 of FWA's face alone (1.415).
 - **G25c.** Acts: lowercase reversal rows within 0.5 bits a row of FWR's, close-capitals within 0.2, the cross panel within 0.1.
 - **G25d.** `b_out` at the mean within 0.5 bits of its founding.
+
+**G21 read by the lead** (relayed 08:52Z; FWS's `MEAN.1800`, no training; `read-kind-parts`, `tools/kind_ruler.py`).
+- **Calibration.** From the state's own kinds, the ruler reproduces G18 and G20: lowercase reversals 4.714 against 4.699 bits a row,
+  and item 1 2.853, with 1.417 at `ρ` = 1.
+- **The fit.** The kinds' key was read from `q̄` alone, fitted by the joint code under the running switch with the switch's path held.
+  It used alternate rows of each moved kind of the cross, code and long panels, 300 steps, 0.200 to 0.179 bits a place.
+- **The read.** It was made on the other rows, with the lowercase kinds whole.
+
+- **G21a HELD.** Lowercase reversals' item 1 at `ρ` = 1 fell from 1.417 to 0.520 bits a place.
+- **G21b HELD.** Item 2 at `ρ` = 1 fell from 0.979 to 0.251.
+- **G21c HELD.** Whole rows under the running switch fell from 4.70 to 1.50 bits a row.
+- **G21d HELD.** `Σ_rows 2^(−c_row)` rose from 2.73 to 14.40 of 32.
+- **G21e HELD.** Capital reversals' item 1 reads 0.013 on its read rows.
+
+Beside them:
+- lowercase copies fell from 12.69 to 6.08 bits a row (expected whole writes 0.75 to 3.51 of 32);
+- close-lowercase is unmoved at 34.8;
+- close-capitals read 2.86 on its read rows.
+
+The fitted centres' biases were still drifting at step 300 (3.2 to 3.9 bits) while the code had flattened at 0.1784 to 0.1786.
+
+**What G21 shows.** A key read from the question alone carries the move across sets at both levels, the switch (G10) and the fovea's
+kinds. The drift at flat code is one of two things:
+- **Collinearity.** A bias trades against the slope along `q̄`'s mean, since `q̄` is never zero on an act. Then
+  `b_k + ⟨a_k, mean q̄⟩` holds still.
+- **Separation.** A centre always reads the reference on the moved sets, so its log-weight climbs toward a store at rest. Then that sum
+  rises.
+
+Either way the founding stands at the regularised optimum, with the fit's own prior as the store's finite quality.
+
+**The order** (08:53Z): FWR, FWRB, then FWK (the kinds keyed on `q̄` alone, refitted on FWRB0), then G22's arm. The kinds' term is
+several times larger than the key's gain: 3.2 bits a row on reversals and 6.6 on copies, against G22's 0.6 or more.
+
+**G26**, fixed at 08:53Z for FWK beside FWRB, read at its mean with the writes first:
+- **G26a.** Lowercase reversals are written whole in at least 6 of 32 rows, and `Σ_rows 2^(−c_row)` is at least 8 of 32.
+- **G26b.** Lowercase reversal rows under 2.5 bits a row.
+- **G26c.** Lowercase copies under 8 bits a row.
+- **G26d.** The held passage on strands within 0.02 nats a place of FWRB's pair, close-capitals within 0.2 of FWRB, and the code panel
+  within ±0.02.
