@@ -1983,3 +1983,33 @@ carry no news for the switch on a move she holds, so a world drawing moves at ev
 long copies' stop is withdrawn with G59b's term.
 
 G59a's spent source passed its parity (EQUAL, 15:48 UTC); gate 3 and Z5's writes under it run as p336.
+
+**G59a scored, and the writer's bisect** (the lead, relayed 16:04 UTC; `GUESS_F1.txt`; e5vt with the spent source standing close or
+none, parity EQUAL 15:48 UTC, gate 3 EQUAL 15:59; the writes shown to Brandon with the file, kept outside the repository). Lined cross
+513 of 672 and lowercase moves 59 of 64, as before; plain cross 470 of 672 (458): of the 64 plain lowercase moves 62 reach their
+reference and 9 end the line there (none before); code 226 of 256; lined long copies 23 of 32.
+- **G59a MISSED** on its first two clauses (four plain rows still go on with operand items, against none; 9 line ends against at least
+  32) and held on the lined panel.
+
+What the plain writes show: past the spent edge her face writes on, reading the answer's last letters as the start of the passage's
+words and code (`copy e w a = ` gives `e w always`, `reverse r t = ` gives `t rfl`, `copy m d = ` gives `m d.capacity`). Misread term: I
+took her face for the closer of a line that no symbol opened. Nothing in a plain row marks the answer as an act's line, so her face does
+not end it; the lined rows end because the close reads the line end that opened their question. The four rows that go on with operand
+items: past the edge no hypothesis reads the operand, so they are her face's own repetition (`agent-inferred`, not read place by place).
+
+The term (derived, 16:07 UTC): an act closes as its line opened, and a passage's first place opens a line as surely as a line end
+does. What stands before a passage's first place is the codec's opening unit, for a text codec its line end, declared at the boundary
+chart beside the void (a fact of the chart, read by one law on every stream). The close at a question that opens the passage (`q = 0`)
+reads that unit, and where a region is a cut of a longer passage it reads the place before the question wherever it stands (a heard
+place). The series admits the line end there as it does on the lined rows, since her face gives a line end its share at an answer's
+end.
+
+**G61**, fixed at 16:07Z, with the close at `q = 0` reading the codec's opening unit (host and card, with parity), Z5's writes:
+- **G61a.** Of the 64 plain lowercase moves, at least 48 write the reference and end the line there.
+- **G61b.** The lined cross within 3 whole rows of 513, the code panel within 3 of 226, and the plain cross at least 500 of 672.
+
+The bisect (host `write-next` on e5vt, the nine lined long rows the card did not write whole): the host wrote four whole (capitals n12,
+digits n16, n34, n40), stopped early on three (digits n12 after 6 items, capitals n14 and n18 after 8), and on all nine its draws part
+from the card's within the first 4 to 22 characters. Two things stand: a gap between the card's and the host's faces on long acts that
+the parity state's short sections do not reach, and an early stop that the host's writer makes too, where teacher-forced the field
+writes on (G60a). The lead reads the per-site head face and span arrays on long regions first.
