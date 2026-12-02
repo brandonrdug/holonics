@@ -1702,3 +1702,31 @@ its own kind beside the copy run, after the close's, with its evidence and bias 
   under 0.40.
 - **G54b.** Copies within 0.05 of Z3's (0.333 plain, 0.215 lined), the lined `Σ 2^(−c)` at least 52 of 64, and code within 0.003 of
   Z3's 0.2690.
+
+**G54 scored** (the lead, 14:01 UTC). Built on the host only: `tailedge` after `headedge`, the run reflected from the operand's last
+place, `s₁ − 1 − (i − a)` (the mirror about `c = s₁ − 1 + a`), standing as a kind after the head edge's whatever its agreement, in the
+place of that mirror and centre, its bias the weighing's fourth. The kinds were refit as Z3's (code 0.4108 a place; the reflected run's
+bias −2.65 bits); the fit's own read of the lowercase reversals came out at 1.403 against Z3's fit's 0.967. Z4 is Z3 with this run and
+that fit. Z4 / Z3, bits a row: plain lowercase reversals 1.005 / 0.947, copies 0.325 / 0.333, cross 2.731 / 2.730; lined reversals
+1.258 / 1.161 (first item 1.002 / 0.912), lined copies 0.212 / 0.215; `Σ 2^(−c)` 44.30 / 45.00; lined cross 3.402 / 3.386; code 0.2688
+/ 0.2690. Plain long copies: Z3 48.38 from the change points and 8.75 with the edges held (FWED 74.33 and 2.93); Z4 46.35. By item, Z4's
+plain lowercase reversals cost 0.696 at item 1 under `ρ` 0.096, 0.228 at item 2 under 0.564 and 0.075 at item 3 under 0.908, and the
+fit's own read of item 1 at `ρ = 1` is 0.057 bits.
+- **G54a MISSED.**
+- **G54b** HELD on the copies and code, MISSED on `Σ`.
+
+Misread term: I put the reversals' cost in the kinds, where it sits in the switch: the switch's key still reads the question's whole
+mean read and holds `ρ` near 0.1 at her act's first place. And I went against G52's own reading: a reversal starts at a fixed offset
+from `a`, so the centres counted from `a` hold its start and the mirror carries it after, and the reflected run duplicates that pair,
+where no `a`-counted centre could place a copy's `s₀`. `tailedge` stays off the founding; its reads stand here as a reading, and Z3
+stands.
+
+The term (derived, 14:02 UTC), as G51 stated it: the switch's key reads the head's strand face too. The question's whole mean read
+carries the operand and what came before, and the switch's prior at her act's first place is the template's alone. `switch_ruler` is
+refit with the head face as its input, on Z3's parts with the edges in place, so the fit compares the read's receiver (G52).
+
+**G55**, fixed at 14:02Z, on Z3 with the switch's key so refit.
+- **G55a.** Plain reversals' item-1 `ρ` above 0.5, plain reversals under 0.60 bits a row, lined reversals under 0.70.
+- **G55b.** Plain copies under 0.30 and lined copies under 0.21, `Σ 2^(−c)` at least 50 of 64, code within 0.003 of 0.2690, plain sums
+  within 0.01 of 0.392.
+- **G55c.** Plain long copies with the edges held fall under 4 bits a row, from Z3's 8.75.

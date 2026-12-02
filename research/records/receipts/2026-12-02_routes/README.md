@@ -62,6 +62,7 @@ Both checks are synthetic only. No state of the machine is read, and no card is 
   - G51's read (relayed 13:39 UTC; the head's strand face brings lined reversals to 1.151 bits a row, and a fit made without the edges costs the copies), and G52, fixed at 13:40 UTC.
   - G52's read (13:43 UTC; Z″ reads the lined cross at 3.491 and expects 30.59 of 64 lowercase moves whole, the copies half a bit over Z), and G53, fixed at 13:44 UTC.
   - G53's read (13:52 UTC; with the copy run standing from the span's head edge, Z3 expects 45 of 64 lowercase moves whole), and G54, fixed at 13:52 UTC.
+  - G54's read (14:01 UTC; the reversals' cost sits in the switch at her act's first place, and the reflected run stays off), and G55, fixed at 14:02 UTC.
 - `checks.py` holds the two routes under the line's rate, under a leak, with fresh sets and with the store's own gain. Run it with
   `python3 -I checks.py` (numpy).
 - `checks.out` is its output: 2.6 s wall time on one host thread of a cloud container.
@@ -104,4 +105,4 @@ faster than the leak (`η/ε = 4`).
   `ρ` to 0.0001 and codes her face alone (0.738 against 0.737), where the fovea's own code sets it to 1.0.
 
 **On the lead's state.** G3 was scored by the lead (two counts missed, one held), and so were G5 and G6 (in GUESSES with their
-misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G19 held three of four, and FWR is not taken. G4, G16, G22, G38 and G45 (on FWKG), G47b and G54 await its reads and arms.
+misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G19 held three of four, and FWR is not taken. G4, G16, G22, G38 and G45 (on FWKG), G47b and G55 await its reads and arms.
