@@ -8777,7 +8777,11 @@ extern "C" __global__ void field_meet_kinds_back(FieldWords w, const int64_t *cm
 // [the lead, December 2, the formal thread's G18] Under the running switch (`running` one) a site inside an act adds the act's evidence before
 // it, `rel(Σ_(first ≤ s < t) ev[s], 4)` (`first` the site of the act's first place, `field_switch_evidence`).
 // [the lead, December 2, the formal thread's G22] Where the bias is split (`split` one) a site outside every act reads the bias after the act's.
-extern "C" __global__ void field_switch_rho(FieldWords w, const int32_t *qbar, const uint32_t *sacts, const int32_t *sw, int64_t *rho, const int64_t *ev, const uint32_t *first, uint32_t running, uint32_t split) {
+// [the lead, December 2, the formal thread's S1] Where the switch is read at each place (`placed` one, the host's `FoveaRows::placed`) a site
+// inside an act also takes `rel(⟨a, r̂_t⟩, 24)` (`a` after the biases, `r̂_t` her read there, `fread`), and the running sum is heard through
+// the gain after `a`, `rel(g Σ ev, 20)`.
+extern "C" __global__ void field_switch_rho(FieldWords w, const int32_t *qbar, const uint32_t *sacts, const int32_t *sw, int64_t *rho, const int64_t *ev, const uint32_t *first, uint32_t running, uint32_t split, const int32_t *fread, uint32_t placed) {
+    const uint32_t a0 = w.D + (split ? 2u : 1u);
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
         wide l = 0;
         if (sacts[t] != 0xffffffffu) {
@@ -8785,12 +8789,19 @@ extern "C" __global__ void field_switch_rho(FieldWords w, const int32_t *qbar, c
                 l += (wide)sw[j] * (wide)qbar[t * w.D + j];
             }
             l = rel(l, MATERIAL_BITS);
+            if (placed) {
+                wide r = 0;
+                for (uint32_t j = 0; j < w.D; j++) {
+                    r += (wide)sw[a0 + j] * (wide)fread[t * w.D + j];
+                }
+                l += rel(r, MATERIAL_BITS);
+            }
             if (running && first[t] != 0xffffffffu) {
                 wide e = 0;
                 for (uint64_t s = first[t]; s < t; s++) {
                     e += (wide)ev[s];
                 }
-                l += rel(e, READ_BITS - FACE_BITS);
+                l += placed ? rel((wide)sw[a0 + w.D] * e, READ_BITS - FACE_BITS + FACE_BITS) : rel(e, READ_BITS - FACE_BITS);
             }
         }
         l += (wide)sw[(split && sacts[t] == 0xffffffffu) ? w.D + 1 : w.D];
@@ -9068,13 +9079,22 @@ extern "C" __global__ void field_switch_own(FieldWords w, const uint32_t *fn, co
 
 // And the switch's material covector: `δa′[j] = Σ_t δsw(t) q̄_t[j]` (on `2^(−40)`, unreleased), the bias's `Σ_t δsw(t)`, `out` `[D + 1]`.
 // One block, its threads striding `j ≤ D`, each summing the sites in order.
-extern "C" __global__ void field_switch_sum(FieldWords w, const wide *dsw, const int32_t *qbar, uint32_t asked, wide *out) {
-    for (uint32_t j = threadIdx.x; j <= w.D; j += blockDim.x) {
+// [the lead, December 2, the formal thread's S1] Where the switch is read at each place (`placed` one), `out` `[2D + 1]`: after them her
+// read's slopes', `δa[j] = Σ_(t inside an act) δsw(t) r̂_t[j]` (`inside` one a site, `fread` her reads).
+extern "C" __global__ void field_switch_sum(FieldWords w, const wide *dsw, const int32_t *qbar, uint32_t asked, wide *out, const int32_t *fread, const uint32_t *inside, uint32_t placed) {
+    const uint32_t last = placed ? 2 * w.D : w.D;
+    for (uint32_t j = threadIdx.x; j <= last; j += blockDim.x) {
         wide acc = 0;
         for (uint64_t t = 0; t < w.T; t++) {
             const wide v = dsw[t];
             if (v != 0) {
-                acc += j < w.D ? (asked ? v * (wide)qbar[t * w.D + j] : 0) : v;
+                if (j < w.D) {
+                    acc += asked ? v * (wide)qbar[t * w.D + j] : 0;
+                } else if (j == w.D) {
+                    acc += v;
+                } else if (inside[t]) {
+                    acc += v * (wide)fread[t * w.D + (j - w.D - 1)];
+                }
             }
         }
         out[j] = acc;

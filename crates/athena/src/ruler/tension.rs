@@ -4565,6 +4565,47 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
+    // [the lead, December 2, the formal thread's S1] `placed`: on a state whose fovea holds a switch, the switch read at each place laid in
+    // (her read's slopes at zero, the running sum's gain at one: the line as it stood)
+    if args.len() == 5 && args[4] == "placed" {
+        let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+        let out = learner.with_fovea_placed().map_err(|e| e.to_string())?;
+        let path = Path::new(&args[3]);
+        if path.exists() {
+            return Err(format!("{} exists", path.display()).into());
+        }
+        println!("FOUND_FOVEA_PLACED switch={}", out.field.fovea.as_ref().map_or(0, |f| f.switch.len()));
+        write_new(path, out.to_text().as_bytes())?;
+        return Ok(());
+    }
+    // [the lead, December 2, the formal thread's S1] `switchfit FILE`: on a state whose switch is read at each place, the switch's line set
+    // from FILE's first line (the slopes over the question, the biases, the slopes over her read and the gain, as the state writes them;
+    // `s1_switch.py`'s fit), and where FILE has a second line and the key carries its gain, the gain's upper triangle from it
+    if args.len() == 6 && args[4] == "switchfit" {
+        let mut out = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+        let text = std::fs::read_to_string(&args[5])?;
+        let mut lines = text.lines();
+        let switch: Vec<i32> = lines.next().unwrap_or("").split_whitespace().map(str::parse::<i32>).collect::<std::result::Result<_, _>>().map_err(|e| e.to_string())?;
+        let gain: Vec<i64> = lines.next().unwrap_or("").split_whitespace().map(str::parse::<i64>).collect::<std::result::Result<_, _>>().map_err(|e| e.to_string())?;
+        let f = out.field.fovea.as_mut().ok_or("a switch's fit on a field with no fovea")?;
+        if !f.placed || switch.len() != f.switch.len() {
+            return Err(format!("a switch's fit of {} entries on a switch of {} not read at each place, or of another shape", switch.len(), f.switch.len()).into());
+        }
+        f.switch = switch;
+        if !gain.is_empty() {
+            if f.gain.len() != gain.len() {
+                return Err("a fit's gain that is not the key's upper triangle".into());
+            }
+            f.gain = gain;
+        }
+        let path = Path::new(&args[3]);
+        if path.exists() {
+            return Err(format!("{} exists", path.display()).into());
+        }
+        println!("FOUND_FOVEA_SWITCHFIT switch={} gain={}", f.switch.len(), f.gain.len());
+        write_new(path, out.to_text().as_bytes())?;
+        return Ok(());
+    }
     // [the lead, December 2, the formal thread's V1] `key`: on a state whose units stand, the key laid at zero, a kind after the units'
     if args.len() == 5 && args[4] == "key" {
         let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;

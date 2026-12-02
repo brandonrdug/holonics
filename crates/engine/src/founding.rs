@@ -1897,6 +1897,25 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
+    /// [definition; the lead, December 2, the formal thread's S1] **The learner whose switch is read at each place**
+    /// ([`crate::field::fovea::FoveaRows::placed`]): her read's slopes at zero and the running sum's gain at one after the switch's biases,
+    /// every other entry where it stood with its moments.
+    pub fn with_fovea_placed(&self) -> Result<Self> {
+        let Some(f) = self.field.fovea.as_ref() else { return refuse("a switch read at each place on a field with no fovea") };
+        let at = self.field.fovea_at().ok_or(TowerError::Refused("a fovea with no place in the material"))?;
+        let s0 = at + f.k.len() + f.prior.len() + f.weigh.len();
+        let old_end = s0 + f.switch.len();
+        let total = self.field.material_len();
+        let (placed, switch_from) = f.with_placed()?;
+        let mut field = self.field.clone();
+        field.fovea = Some(placed);
+        let from: Vec<Option<usize>> = (0..s0).map(Some).chain(switch_from.into_iter().map(|o| o.map(|i| s0 + i))).chain((old_end..total).map(Some)).collect();
+        if from.len() != field.material_len() {
+            return refuse("a switch read at each place whose material does not map whole");
+        }
+        self.with_field_mapped(field, from)
+    }
+
     /// [definition; the lead, December 2, the formal thread's V1] **The learner whose fovea reads a key** ([`crate::field::fovea::FoveaRows::keyed`]):
     /// the key's row and bias laid at zero in the weighing, every other entry where it stood with its moments.
     pub fn with_fovea_key(&self) -> Result<Self> {

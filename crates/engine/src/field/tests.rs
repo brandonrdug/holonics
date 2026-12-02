@@ -3585,6 +3585,79 @@ fn the_running_switch_reads_the_acts_own_evidence_after_its_key_and_its_key_retu
     assert!(read >= 4 && 4 * agree >= 3 * read, "the running switch's key's covector against the code's difference: {agree} of {read}");
 }
 
+/// [definition; the lead, December 2, the formal thread's S1] **The switch read at each place**: laid in with her read's slopes at zero and
+/// the running sum's gain at one, every place's switch is the line's as it stood and the word round-trips; with the gain at zero an act's
+/// places read the key alone; slopes over her read move the switch inside the acts and nowhere else; and their covector, her read at the
+/// place times the switch's, agrees with the code's difference.
+#[test]
+fn the_switch_read_at_each_place_reproduces_the_line_at_its_founding_and_its_slopes_return_the_codes_difference() {
+    let past = true;
+    let mut field = circled_shaped(1);
+    let d = field.declaration;
+    let classes: Vec<usize> = [6usize, 1, 2, 3, 0, 3, 2, 1, 5, 7, 1, 2, 0, 1, 2, 5].iter().map(|&c| c % d.alphabet).collect();
+    let acts = [(0usize, 5usize, 9usize), (9usize, 13usize, 16usize)];
+    let mut fovea = crate::field::fovea::FoveaRows::founded(d.alphabet, d.width);
+    fovea.mirror = true;
+    field.fovea = Some(fovea.with_prior(3).unwrap().with_weigh().unwrap());
+    let mut sw = field.with_heard_joined(0, 0, crate::field::heard::HeardJoin::Fovea).unwrap().0;
+    let f = sw.fovea.as_mut().unwrap();
+    let (kk, dw) = (f.kinds(), f.width);
+    for (i, v) in f.weigh.iter_mut().enumerate() {
+        *v = if i < kk * dw { (((i * 7 + 3) % 9) as i32 - 4) << 17 } else if i == kk * dw { 1 << 15 } else { -(1 << 15) };
+    }
+    for (h, v) in f.prior.iter_mut().enumerate() {
+        *v = [1 << 16, -(1 << 15), 1 << 15][h];
+    }
+    f.switch = (0..=dw).map(|j| if j == dw { 1 << 14 } else { (((j * 5 + 2) % 7) as i32 - 3) << 18 }).collect();
+    let still = sw.clone();
+    sw.fovea.as_mut().unwrap().running = true;
+    let running = sw.clone();
+    let (placed, from) = sw.fovea.as_ref().unwrap().with_placed().unwrap();
+    assert_eq!(from.len(), placed.switch.len());
+    sw.fovea = Some(placed);
+    let text = sw.to_text();
+    assert!(text.contains(" switched placed running\n"), "the word is declared");
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the word round-trips");
+    let rho = |c: &Constitution| c.strand_pass_acted(&classes, false, past, false, &[], &acts).unwrap().fovea_rho;
+    assert_eq!(rho(&sw), rho(&running), "at its founding every place's switch is the line's");
+    let gi = sw.fovea.as_ref().unwrap().switch.len() - 1;
+    let mut cut = sw.clone();
+    cut.fovea.as_mut().unwrap().switch[gi] = 0;
+    assert_eq!(rho(&cut), rho(&still), "with the gain at zero the running sum is not heard");
+    let a0 = dw + 1;
+    for j in 0..dw {
+        cut.fovea.as_mut().unwrap().switch[a0 + j] = (((j * 3 + 1) % 5) as i32 - 2) << 19;
+    }
+    let (r0, r1) = (rho(&still), rho(&cut));
+    assert!((0..classes.len()).filter(|&t| crate::field::question_at(&acts, t).is_none()).all(|t| r0[t] == r1[t]), "outside every act the bias alone");
+    assert!((0..classes.len()).any(|t| crate::field::question_at(&acts, t).is_some() && r0[t] != r1[t]), "her read moves the switch inside an act");
+    let code = |f: &Constitution| -> i64 { f.strand_pass_acted(&classes, false, past, false, &[], &acts).unwrap().faces.iter().zip(&classes).skip(1).map(|(fc, &c)| crate::field::ratio_code(fc.masses[c], fc.total)).sum() };
+    let pass = cut.strand_pass_acted(&classes, true, past, false, &[], &acts).unwrap();
+    let mut g = vec![0i128; cut.material_len()];
+    cut.strand_returned(&classes, &classes, &pass, &mut g).unwrap();
+    let fat = cut.fovea_at().unwrap();
+    let fv = cut.fovea.as_ref().unwrap();
+    let s0 = fat + fv.k.len() + fv.prior.len() + fv.weigh.len();
+    assert_eq!(g[s0 + gi], 0, "the gain takes no covector");
+    let mut aidx: Vec<usize> = (s0 + a0..s0 + a0 + dw).collect();
+    aidx.sort_by_key(|&e| std::cmp::Reverse(g[e].abs()));
+    let (mut read, mut agree) = (0, 0);
+    for e in aidx.into_iter().take(4).filter(|&e| g[e] != 0) {
+        let nudged = |delta: i32| {
+            let mut c = cut.clone();
+            c.fovea.as_mut().unwrap().switch[e - s0] += delta;
+            c
+        };
+        let delta = 1 << 16;
+        let measured = code(&nudged(delta)) - code(&nudged(-delta));
+        let predicted = (g[e] * 2 * i128::from(delta)) >> 44;
+        read += 1;
+        agree += usize::from((measured as i128 - predicted).abs() <= predicted.abs() / 4 + 64 * classes.len() as i128);
+        eprintln!("PLACED_PROBE e={e} measured={measured} predicted={predicted}");
+    }
+    assert!(read >= 3 && 4 * agree >= 3 * read, "her read's slopes' covector against the code's difference: {agree} of {read}");
+}
+
 /// [definition; the lead, December 2, the formal thread's G22] **The key's own gain**: the word round-trips with its split bias; each act's
 /// row sums the switch's covector over its places, so the rows' covectors along `q̄` are the slopes' covector the return gives and their
 /// sum the act's bias's; and one act's Laplace step matches its rational form (`v = P x`, `d = 1 + ln 2 g² xᵀv`, `P − ln 2 g² v vᵀ/d`,

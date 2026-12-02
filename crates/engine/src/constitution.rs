@@ -591,8 +591,11 @@ impl Constitution {
             // [the lead, December 2] `switched running` last ([`crate::field::fovea::FoveaRows::running`])
             let running = words.last() == Some(&"running");
             let words: Vec<&str> = if running { words[..words.len() - 1].to_vec() } else { words };
-            if (running || gained) && words.last() != Some(&"switched") {
-                return refuse("a fovea's `running` or `gained` not after `switched`");
+            // [the lead, December 2, the formal thread's S1] `switched placed` ([`crate::field::fovea::FoveaRows::placed`])
+            let placed = words.last() == Some(&"placed");
+            let words: Vec<&str> = if placed { words[..words.len() - 1].to_vec() } else { words };
+            if (running || gained || placed) && words.last() != Some(&"switched") {
+                return refuse("a fovea's `placed`, `running` or `gained` not after `switched`");
             }
             // [the lead, December 2] `meet` or `switched` last ([`crate::field::fovea::FoveaRows::meet`], [`crate::field::fovea::FoveaRows::switch`])
             let meet = words.last() == Some(&"meet");
@@ -679,6 +682,10 @@ impl Constitution {
             let gain = if gained { read_numbers::<i64>(lines.next())? } else { Vec::new() };
             let mut fovea = crate::field::fovea::FoveaRows::read(a, dw, k, mirror, prior, weigh, own, asked, own_centres, meet, switch)?;
             fovea.running = running;
+            fovea.placed = placed;
+            if switched && (placed != (fovea.switch.len() > 2 * dw)) {
+                return refuse("a fovea's switch line whose length does not hold what `placed` declares");
+            }
             fovea.question_only = question_only;
             fovea.head = head;
             fovea.head_face = head_face;
@@ -706,7 +713,7 @@ impl Constitution {
             }
             // [the lead, December 2, the formal thread's G22 and G25] the gain only with a split bias (the act's and the one outside every act);
             // a split bias stands with or without it
-            if gained && fovea.switch.len() != dw + 2 {
+            if gained && fovea.switch_biases() != 2 {
                 return refuse("a fovea's gain without its split bias");
             }
             fovea.gain = gain;

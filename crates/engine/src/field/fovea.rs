@@ -189,6 +189,18 @@ pub struct FoveaRows {
     /// coded the lowercase reversals at 20.9 bits a row, their items 1 to 3 at 3.26 bits a place and 4 to 6 at 4.21; run along the act
     /// it coded them at 4.70, 1.58 and 0.013, close-capitals 2.22 against 2.20 and the code panel within 0.002 bits a row (G18 a to d).
     pub running: bool,
+    /// [definition; the lead, December 2, the formal thread's S1 of 23:34 UTC] **The switch read at each place**: inside an act the
+    /// switch's log-odds also takes slopes over her own read at the place, `ℓ_i = rel(⟨a, r̂_i⟩, 24) + rel(⟨a′, q̄⟩, 24) + b` (the key over
+    /// the question, and the bias, as before), and the running sum is heard through a gain `g` on `2^(−16)` held in the state: `ρ_i =
+    /// σ₂(ℓ_i + rel(g Σ_(a ≤ j < i) e_j, 20))`. The switch's line holds `a` (`D`, on `2^(−24)`) and `g` after its biases; `a` founded at zero
+    /// and `g` at one reproduce the line as it stood. `a` takes the switch's covector times her read at the place (`(π_i − r_i) r̂_i`, its path
+    /// back into her read held, as the question's is), and `g` takes none. Written `placed` after `switched`. Why: the switch is one
+    /// posterior per act where a chain's act holds many segments, so the reader had the far run's first place (its share 0.83 to 0.89) while
+    /// the switch stayed shut there (ρ under a half at 88 to 116 of 120 such places) and opened over form, where the joined write cost 0.277
+    /// bits a place against her face's 0.209; fitted on the worked world's training rows and read on the held chains at E1's second step
+    /// (`s1_switch.py`), a key over her read at the place with no running sum codes them at 5.92 nats a step against 9.53 as built, the
+    /// far run's first place at 0.162 bits against 1.072 and the form at 0.187 against 0.288.
+    pub placed: bool,
     /// [definition; the lead, December 2, the formal thread's G13] **The switch's own gain**: the key's covariance `P` over `θ = (a′, b)`,
     /// its upper triangle by rows on the key's own grain squared (`θ`'s entries are counts on `2^(−24)` and `2^(−16)`, so `P_ij` is a count
     /// of their product), empty where the key deposits at the line's rate. Where it stands the key leaves the deposit's moments, and each
@@ -298,7 +310,7 @@ impl FoveaRows {
 
     /// Founded at zero: every face is the field's before it, bit for bit.
     pub fn founded(alphabet: usize, width: usize) -> Self {
-        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false, asked: false, question_only: false, head: false, edged: false, head_face: false, switch_head: false, head_edge: false, opening: None, units: false, keyed: false, own_centres: false, meet: false, switch: Vec::new(), running: false, gain: Vec::new() }
+        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false, asked: false, question_only: false, head: false, edged: false, head_face: false, switch_head: false, head_edge: false, opening: None, units: false, keyed: false, own_centres: false, meet: false, switch: Vec::new(), running: false, placed: false, gain: Vec::new() }
     }
 
     /// The kinds of hypothesis her state weighs: the held lags, the mirrors and each centre of the prior.
@@ -567,13 +579,54 @@ impl FoveaRows {
     /// The switch's log-odds at a place from the question's mean read there (`None` outside every act), on `2^(−16)` bits.
     pub fn switch_logit(&self, question: Option<&[i32]>) -> i64 {
         let dw = self.width;
-        if self.switch.len() != dw + 1 && self.switch.len() != dw + 2 {
+        let nb = self.switch_biases();
+        if nb != 1 && nb != 2 {
             return 0;
         }
         let slope = question.map_or(0, |q| release(self.switch[..dw].iter().zip(q).map(|(&a, &r)| i128::from(a) * i128::from(r)).sum(), MATERIAL_BITS) as i64);
         // [the lead, December 2, the formal thread's G22] where the bias is split, the act's own inside every act, the other alone outside
-        let bias = if question.is_none() && self.switch.len() == dw + 2 { self.switch[dw + 1] } else { self.switch[dw] };
+        let bias = if question.is_none() && nb == 2 { self.switch[dw + 1] } else { self.switch[dw] };
         slope + i64::from(bias)
+    }
+
+    /// The switch's biases: one, or two where split (the act's, then the one outside every act); none where no switch stands.
+    pub fn switch_biases(&self) -> usize {
+        match (self.switch.is_empty(), self.placed) {
+            (true, _) => 0,
+            (false, false) => self.switch.len().saturating_sub(self.width),
+            (false, true) => self.switch.len().saturating_sub(2 * self.width + 1),
+        }
+    }
+
+    /// [the formal thread's S1] The switch's term from her read at a place inside an act ([`FoveaRows::placed`]): `rel(⟨a, r̂⟩, 24)` on
+    /// `2^(−16)` bits, zero where the switch is not read at each place.
+    pub fn switch_read(&self, read: &[i32]) -> i64 {
+        if !self.placed {
+            return 0;
+        }
+        let a0 = self.width + self.switch_biases();
+        release(self.switch[a0..a0 + self.width].iter().zip(read).map(|(&a, &r)| i128::from(a) * i128::from(r)).sum(), MATERIAL_BITS) as i64
+    }
+
+    /// [the formal thread's S1] The gain through which the running sum is heard, on `2^(−16)` ([`FoveaRows::placed`]; one where the switch is
+    /// not read at each place).
+    pub fn run_gain(&self) -> i64 {
+        if self.placed { self.switch.last().map_or(0, |&g| i64::from(g)) } else { 1 << FACE_BITS }
+    }
+
+    /// [the formal thread's S1] The switch read at each place laid in ([`FoveaRows::placed`]): her read's slopes at zero and the running
+    /// sum's gain at one after the biases, and the map from each new entry of the switch to the old one it carries. Refused with no switch,
+    /// or where it stands already.
+    pub fn with_placed(&self) -> Result<(Self, Vec<Option<usize>>)> {
+        if self.switch.is_empty() || self.placed {
+            return refuse("a switch read at each place where no switch stands, or where it stands already");
+        }
+        let mut out = self.clone();
+        out.placed = true;
+        out.switch.extend(std::iter::repeat_n(0, self.width));
+        out.switch.push(1 << FACE_BITS);
+        let from: Vec<Option<usize>> = (0..self.switch.len()).map(Some).chain(std::iter::repeat_n(None, self.width + 1)).collect();
+        Ok((out, from))
     }
 
     /// [the lead, December 2] The weighing's entries that take no covector where the kinds' key reads the question alone (each kind's
@@ -604,7 +657,7 @@ impl FoveaRows {
     /// curvature one, as a Bernoulli's `ln 2 ρ(1 − ρ)`). Refused where an entry outgrows its word.
     pub fn gain_step(&mut self, g: i128, question: &[i32], ln2: i128) -> Result<()> {
         let n = self.width + 1;
-        if self.gain.len() != self.gain_len() || self.switch.len() != n + 1 || question.len() != self.width {
+        if self.gain.len() != self.gain_len() || self.switch_biases() != 2 || question.len() != self.width {
             return refuse("a key's gain step on a fovea with no gain or split bias, or a question of another width");
         }
         let at = |i: usize, j: usize| -> usize {
@@ -679,12 +732,10 @@ impl FoveaRows {
         let weigh = if self.weigh.is_empty() { String::new() } else { format!("{}\n", line(&self.weigh)) };
         let switch = if self.switch.is_empty() { String::new() } else { format!("{}\n", line(&self.switch)) };
         let gain = if self.gain.is_empty() { String::new() } else { format!("{}\n", self.gain.iter().map(i64::to_string).collect::<Vec<_>>().join(" ")) };
-        let sw = match (self.switch.is_empty(), self.running, self.gain.is_empty()) {
-            (true, _, _) => "",
-            (false, false, true) => " switched",
-            (false, true, true) => " switched running",
-            (false, false, false) => " switched gained",
-            (false, true, false) => " switched running gained",
+        let sw = if self.switch.is_empty() {
+            String::new()
+        } else {
+            format!(" switched{}{}{}", if self.placed { " placed" } else { "" }, if self.running { " running" } else { "" }, if self.gain.is_empty() { "" } else { " gained" })
         };
         format!("fovea {} {}{}{}{}{}{}\n{}\n{}{}{}{}", self.alphabet, self.width, if self.mirror { " mirror" } else { "" }, prior, weighed, if self.meet { " meet" } else { "" }, sw, line(&self.k), after, weigh, switch, gain)
     }
@@ -1208,7 +1259,9 @@ impl FoveaRows {
     /// Read back from its text.
     #[allow(clippy::too_many_arguments)]
     pub fn read(alphabet: usize, width: usize, k: Vec<i32>, mirror: bool, prior: Vec<i32>, weigh: Vec<i32>, own: bool, asked: bool, own_centres: bool, meet: bool, switch: Vec<i32>) -> Result<Self> {
-        if !switch.is_empty() && (meet || (switch.len() != width + 1 && switch.len() != width + 2)) {
+        // ([the formal thread's S1] or, read at each place, the slopes over her read and the gain after them: `placed`, declared after the
+        // read and held to its length there)
+        if !switch.is_empty() && (meet || ![width + 1, width + 2, 2 * width + 2, 2 * width + 3].contains(&switch.len())) {
             return refuse("a fovea's switch beside the meet, or not a slope over the question and a bias");
         }
         if (own || asked || own_centres) && weigh.is_empty() {
@@ -1233,7 +1286,7 @@ impl FoveaRows {
         if !weigh.is_empty() && !fits(2 + prior.len(), 2) && !fits(3 + prior.len(), 2) && !fits(4 + prior.len(), 3) && !units_fit {
             return refuse("a fovea's weighing that is not a slope a kind and two biases");
         }
-        Ok(Self { alphabet, width, k, mirror, prior, weigh, own, asked, question_only: false, head: false, edged: false, head_face: false, switch_head: false, head_edge: false, opening: None, units: false, keyed: false, own_centres, meet, switch, running: false, gain: Vec::new() })
+        Ok(Self { alphabet, width, k, mirror, prior, weigh, own, asked, question_only: false, head: false, edged: false, head_face: false, switch_head: false, head_edge: false, opening: None, units: false, keyed: false, own_centres, meet, switch, running: false, placed: false, gain: Vec::new() })
     }
 }
 

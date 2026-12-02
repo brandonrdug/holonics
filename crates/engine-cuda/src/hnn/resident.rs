@@ -2748,8 +2748,9 @@ impl<'c> Resident<'c> {
                 let running = !f.switch.is_empty() && f.running;
                 // [the lead, December 2, the formal thread's G22] the split bias and the key's gain: the sites inside an act, and each act's
                 // open sites (its places from the first past place 0, its region's base past its known stream), for the reverse
-                let split = !f.switch.is_empty() && f.switch.len() == f.width + 2;
-                *self.switch_layout.borrow_mut() = if split || !f.gain.is_empty() {
+                let split = f.switch_biases() == 2;
+                // ([the formal thread's S1] and where the switch is read at each place, whose slopes take the sites inside an act)
+                *self.switch_layout.borrow_mut() = if split || !f.gain.is_empty() || f.placed {
                     let (heard, acts) = (self.strand_heard.borrow(), self.strand_acts.borrow());
                     let inside: Vec<bool> = site_acts.iter().map(|&a| a != u32::MAX).collect();
                     let mut ranges = Vec::new();
@@ -2928,7 +2929,9 @@ impl<'c> Resident<'c> {
                     // [the lead, December 2, the formal thread's G55] the switch's key reads the head's strand face where it is so declared
                     let swq = if f.switch_head && head { qkinds } else { qbar.device_ptr() };
                     let (mut qp, mut ap, mut sp, mut rp, mut evp2, mut fp2, mut run2, mut sp2) = (swq, acts_up.device_ptr(), swu.device_ptr(), rho.device_ptr(), ev.device_ptr(), first_up.device_ptr(), u32::from(running), u32::from(split));
-                    self.launch("field_switch_rho", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut ap), arg(&mut sp), arg(&mut rp), arg(&mut evp2), arg(&mut fp2), arg(&mut run2), arg(&mut sp2)])?;
+                    // [the formal thread's S1] her reads, where the switch is read at each place
+                    let (mut frp, mut plc) = (fread.device_ptr(), u32::from(f.placed));
+                    self.launch("field_switch_rho", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut ap), arg(&mut sp), arg(&mut rp), arg(&mut evp2), arg(&mut fp2), arg(&mut run2), arg(&mut sp2), arg(&mut frp), arg(&mut plc)])?;
                 }
                 Some((m, fcls, fval, fnum, ftop, (fcls2, fval2, fnum2, preview), (pcls, ps, hs as u32), (pw, weights, wmir, ftot, tkind, weigh_up, kk as u32, none), (qbar, sw as u32, rho, u32::from(switched))))
             }

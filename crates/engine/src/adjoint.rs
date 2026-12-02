@@ -1038,7 +1038,15 @@ impl Constitution {
                         }
                     }
                     // [the lead, December 2, the formal thread's G22] a split bias: the act's inside every act, the other outside
-                    g[s0 + if question.is_none() && f.switch.len() == f.width + 2 { f.width + 1 } else { f.width }] += dsw;
+                    g[s0 + if question.is_none() && f.switch_biases() == 2 { f.width + 1 } else { f.width }] += dsw;
+                    // [the formal thread's S1] read at each place, the slopes over her read take its covector times her read inside an act (its
+                    // path back into her read held); the gain takes none
+                    if f.placed && question.is_some() {
+                        let a0 = s0 + f.width + f.switch_biases();
+                        for (j, &r) in read.read.iter().enumerate() {
+                            g[a0 + j] += dsw * i128::from(r);
+                        }
+                    }
                 }
                 let back = lane_adjoint(&read.read, &read.scale[..lanes], &dr)?;
                 dx[(n + t) * dw..(n + t + 1) * dw].copy_from_slice(&back);

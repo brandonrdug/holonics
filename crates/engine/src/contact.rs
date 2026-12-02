@@ -2384,6 +2384,8 @@ impl Constitution {
             // [the lead, December 2] where her state weighs the hypotheses, each kind's log-weight from her read at the place
             // [the lead, December 2] and where the kinds read the question, the mean of her reads over the question of the act each place
             // stands in ([`crate::field::fovea::FoveaRows::asked`])
+            // [the formal thread's S1] the switch's term from her read at each place inside an act, where the switch is read at each place
+            let mut switch_reads: Vec<i64> = vec![0; n];
             let terms: Vec<Vec<i64>> = match self.fovea.as_ref().filter(|f| !f.weigh.is_empty()) {
                 Some(f) => {
                     let reads: Vec<Vec<i32>> = (0..n)
@@ -2420,9 +2422,12 @@ impl Constitution {
                     }
                     // [the lead, December 2] the switch's ρ at each place from the question it stands in ([the formal thread's G55] or from the
                     // head's strand face, `headswitch`)
+                    if f.placed {
+                        switch_reads = (0..n).map(|t| if crate::field::question_at(acts, t).is_some() { f.switch_read(&reads[t]) } else { 0 }).collect();
+                    }
                     if !f.switch.is_empty() {
                         let sw_q = |t: usize| if f.switch_head { out.fovea_head.get(t) } else { out.fovea_question.get(t) };
-                        out.fovea_rho = (0..n).map(|t| self.switch_rho(f.switch_logit(sw_q(t).filter(|v| !v.is_empty()).map(Vec::as_slice)))).collect();
+                        out.fovea_rho = (0..n).map(|t| self.switch_rho(f.switch_logit(sw_q(t).filter(|v| !v.is_empty()).map(Vec::as_slice)) + switch_reads[t])).collect();
                     }
                     let kinds_q = |t: usize| if f.head { out.fovea_head.get(t) } else { out.fovea_question.get(t) };
                     (0..n).map(|t| f.kind_terms(&reads[t], kinds_q(t).filter(|v| !v.is_empty()).map(Vec::as_slice))).collect()
@@ -2485,8 +2490,12 @@ impl Constitution {
                 out.fovea_rho = (0..n)
                     .map(|t| {
                         let sw_q = if f.switch_head { out.fovea_head.get(t) } else { out.fovea_question.get(t) };
-                        let key = f.switch_logit(sw_q.filter(|v| !v.is_empty()).map(Vec::as_slice));
-                        let run = crate::field::question_at(acts, t).map_or(0, |(_, a)| release(ev[a..t].iter().map(|&e| i128::from(e)).sum(), READ_BITS - FACE_BITS) as i64);
+                        let key = f.switch_logit(sw_q.filter(|v| !v.is_empty()).map(Vec::as_slice)) + switch_reads[t];
+                        // [the formal thread's S1] the sum heard through its gain where the switch is read at each place
+                        let run = crate::field::question_at(acts, t).map_or(0, |(_, a)| {
+                            let sum: i128 = ev[a..t].iter().map(|&e| i128::from(e)).sum();
+                            if f.placed { release(i128::from(f.run_gain()) * sum, READ_BITS - FACE_BITS + FACE_BITS) as i64 } else { release(sum, READ_BITS - FACE_BITS) as i64 }
+                        });
                         self.switch_rho(key + run)
                     })
                     .collect();

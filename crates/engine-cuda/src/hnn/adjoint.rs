@@ -637,18 +637,29 @@ impl<'c> Resident<'c> {
             if kk > 0 {
                 self.fovea_kinds_finish(words, dbk, fread, kinds_q(qbp), wup, kk, sw, dr.device_ptr(), sites, dw, field.fovea.as_ref().map_or(0, |f| f.prior.len()), field.fovea.as_ref().filter(|f| f.head_edge).map(|f| 3 + f.prior.len()), field.fovea.as_ref().filter(|f| f.units).map(|f| f.unit_base()))?;
             }
-            let sums = self.timed(Kind::Alloc, || self.take::<i128>(dw + 1)).map_err(device)?;
+            // [the formal thread's S1] where the switch is read at each place, her read's slopes' sums after the bias's, over the sites inside an act
+            let placed = field.fovea.as_ref().is_some_and(|f| f.placed);
+            let n_sums = if placed { 2 * dw + 1 } else { dw + 1 };
+            let sums = self.timed(Kind::Alloc, || self.take::<i128>(n_sums)).map_err(device)?;
+            let inside_u: Vec<u32> = if placed { self.switch_layout.borrow().as_ref().map_or_else(Vec::new, |(inside, _)| inside.iter().map(|&b| u32::from(b)).collect()) } else { Vec::new() };
+            if placed && inside_u.len() != sites {
+                return Err(TowerError::Refused("a switch read at each place with no record of the sites inside an act"));
+            }
+            let inside_up = self.timed(Kind::Copy, || self.take_up(if inside_u.is_empty() { &[0u32][..] } else { &inside_u[..] })).map_err(device)?;
             // [the lead, December 2, the formal thread's G55] the switch's slopes read the head's strand face where it is so declared
             let switch_q = if field.fovea.as_ref().is_some_and(|f| f.switch_head && f.asked && f.head) { kinds_q(qbp) } else { qbp };
             let (mut dsp, mut qp, mut one, mut sp) = (dsw.device_ptr(), switch_q, 1u32, sums.device_ptr());
-            self.launch("field_switch_sum", 1, THREADS, &mut [arg(words), arg(&mut dsp), arg(&mut qp), arg(&mut one), arg(&mut sp)])?;
-            let mut got = self.timed(Kind::Copy, || self.card.fetch_range(&sums, 0, dw + 1)).map_err(device)?;
+            let (mut frp, mut inp, mut plc) = (fread.device_ptr(), inside_up.device_ptr(), u32::from(placed));
+            self.launch("field_switch_sum", 1, THREADS, &mut [arg(words), arg(&mut dsp), arg(&mut qp), arg(&mut one), arg(&mut sp), arg(&mut frp), arg(&mut inp), arg(&mut plc)])?;
+            let fetched = self.timed(Kind::Copy, || self.card.fetch_range(&sums, 0, n_sums)).map_err(device)?;
+            let mut got = fetched[..dw + 1].to_vec();
+            let read_sums = fetched[dw + 1..].to_vec();
             // [the lead, December 2, the formal thread's G22] Where the bias is split or the key carries its gain, each site's switch
             // covector read back: the act's bias takes the sites inside every act and the other bias the rest (the same integers as the
             // kernel's one sum, parted), and each act's row its own sites' sum with its question (`field_switch_row_questions`).
             if let Some((inside, ranges)) = self.switch_layout.borrow().as_ref() {
                 let all = self.timed(Kind::Copy, || self.card.fetch_range(dsw, 0, sites)).map_err(device)?;
-                if field.fovea.as_ref().is_some_and(|f| f.switch.len() == f.width + 2) {
+                if field.fovea.as_ref().is_some_and(|f| f.switch_biases() == 2) {
                     let (mut inner, mut outer) = (0i128, 0i128);
                     for (v, &inn) in all.iter().zip(inside) {
                         if inn { inner += v } else { outer += v }
@@ -677,6 +688,11 @@ impl<'c> Resident<'c> {
                         }
                     }
                 }
+            }
+            // [the formal thread's S1] then her read's slopes' and the gain's (none)
+            if placed {
+                got.extend(read_sums);
+                got.push(0);
             }
             let mut held = self.switch_cov.borrow_mut();
             match held.as_mut() {

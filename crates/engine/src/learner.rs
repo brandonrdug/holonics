@@ -1730,7 +1730,15 @@ impl Learner {
         // [the lead, December 2, the formal thread's G26] where the kinds' key reads the question alone, its slopes over her read take no
         // covector and stand where they were founded (at zero)
         let held_read: Vec<std::ops::Range<usize>> = match (self.field.fovea.as_ref(), self.field.fovea_at()) {
-            (Some(f), Some(at)) => f.held_read_slopes().into_iter().map(|r| at + f.k.len() + f.prior.len() + r.start..at + f.k.len() + f.prior.len() + r.end).collect(),
+            (Some(f), Some(at)) => {
+                let mut held: Vec<std::ops::Range<usize>> = f.held_read_slopes().into_iter().map(|r| at + f.k.len() + f.prior.len() + r.start..at + f.k.len() + f.prior.len() + r.end).collect();
+                // [the formal thread's S1] and the running sum's gain, where the switch is read at each place, stands as founded
+                if f.placed {
+                    let gi = at + f.k.len() + f.prior.len() + f.weigh.len() + f.switch.len() - 1;
+                    held.push(gi..gi + 1);
+                }
+                held
+            }
             _ => Vec::new(),
         };
         for r in &held_read {
