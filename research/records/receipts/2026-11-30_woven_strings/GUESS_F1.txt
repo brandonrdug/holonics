@@ -524,3 +524,91 @@ The rule: not taken. Read: her own drafts are as short as her habit (18 places a
 in kind and taught nothing past the eighth item, at more than twice a section's time. The line carried as it stands (FWE4, 5,400
 sections past FWE's founding) reads code 0.37, cross 5.05 and long 30.9 bits a row, with code 214 of 256 and cross 438 of 672 written
 whole.
+
+GUESS_L1, fixed 2026-12-01 20:54 UTC, before its run (e5uq): the line (FWE4's STATE.1800, the fovea's word map, its budget and its gate's
+weight on the evidence) carried 3,600 sections as it stands while the dwell's law is derived, read at each save and written at +1,800 and
++3,600. At +3,600: the code panel at 0.35 bits a row or under; the long copies at 30 or under; code written whole 216 of 256 or more.
+
+GUESS_F18, fixed 2026-12-01 21:02 UTC, before its run (e5uq). Friction: the formal thread's note of 21:02 UTC reports that on a drawn
+additive table with a third of it shown, a leak on the store produced grokking (the unshown error fell 633 times while the shown loss
+held) and that with no leak the unshown error never moved, the commuting square's defect on the outputs tracking it. The line carries no
+leak. FWL: the line's head (FWE5's STATE.3600) with the store's leak at 14 bits (`set-leak`: every entry relaxes by 2^-14 of itself a
+section, so a part its flux does not keep up loses about a tenth of itself in 1,800 sections; a trial's bracket, the law owed), 1,800
+sections; control FWE6: the same state carried as it stands. Read at each save; the panels written and the commuting squares read at
++1,800 on both.
+- F18a: FWL's squares close more often than FWE6's (copy then reverse against reverse then copy, and the joined sum against the halves'
+  sums added), by four squares or more of the 48 a kind.
+- F18b: FWL's lowercase moves (held out of every move) are written whole more often than FWE6's (any of the 96 rows).
+- F18c: the code panel within ±0.05 and the cross within ±0.10 bits a row of FWE6's at the mean of the saves.
+The rule: the line takes the leak where F18a or F18b holds with F18c.
+
+GUESS_L1 scored 2026-12-01 21:52 UTC, on p313 (e5uq). The line carried 3,600 sections from FWE4's STATE.1800 (FWE5), each save's mean
+(bits a row): code 0.34, 0.38, 0.33, 0.34, 0.32, 0.33; cross 4.97, 4.80, 4.86, 4.84, 4.83, 4.75; long 29.2, 28.9, 29.1, 28.9, 29.1, 29.0.
+Written whole: code 223 of 256 at +1,800 and 215 at +3,600; cross 438 and 433 of 672; the long copies' first lines 8.0 and 8.2 items, none
+whole. The code panel under 0.35: HELD. The long copies under 30: HELD. Code written whole at 216 or more at +3,600: MISSED (215; 223 at
++1,800). The commuting squares on her own writes (tools/square_panel.py, p314; 48 a kind, items of three to six capitals or digits):
+  FWE4 (+1,800 past FWE)   copy-reverse close 38 (world 41, 43)   sum close 40 (joined 45, halves added 43)
+  FWE5 (+3,600)            copy-reverse close 39 (world 41, 40)   sum close 44 (joined 46, halves added 46)
+
+GUESS_F18 scored 2026-12-01 22:53 UTC, on p315 (e5uq). FWL's sections at a median of 986 ms (FWE6's 920). Paired, FWL − FWE6:
+  +600     code −0.019 (−1.2)   cross +0.025 (+1.0)   long +0.58 (+2.0)
+  +1,200   code +0.034 (+2.2)   cross +0.001 (+0.0)   long +0.18 (+0.5)
+  +1,800   code +0.051 (+3.2)   cross +0.069 (+1.4)   long −0.50 (−1.0)
+  means    code +0.022          cross +0.031          long +0.09
+Squares at +1,800: FWL copy-reverse close 39 (world 39, 43), sum close 41 (joined 46, halves added 43); FWE6 copy-reverse close 39
+(world 46, 40), sum close 43 (joined 47, halves added 44). Lowercase moves whole: 0 and 0 of 96. Written whole: cross 426 against 441,
+code 217 against 225. The long copies' first lines run 11.7 items against 7.7, but four rows run on past the copy (27 to 49 items, one
+into a line of the repository's own text) while the items agreeing in place stand at 5.5 against 5.7.
+(a) MISSED. (b) MISSED. (c) HELD.
+The rule: not taken. Read: at 14 bits over 1,800 sections the leak moved no square and no held move; what it loosened was her stop,
+into runs past the copy rather than through it. The synthetic table's grokking came after a plateau many times its learning's length;
+this trial is one lap, short of any such length (rule 10's null is not claimed).
+
+GUESS_F19, fixed 2026-12-01 22:56 UTC, before its parity and its run (e5ur). Moves as place operators (the formal thread's buildable of
+21:41 UTC from Brandon's lens of 21:37): beside the held lags, the fovea's hypotheses take the lags that grow by two a place (the mirror
+about a centre `c`, a place `j` read against `c − j`, at one bit under a held lag), both located by coincidence; the symbol rides
+through whole (the budget's shares read it as it stands), and no row of one symbol is mapped to another's. Host: on a drawn copy the
+fovea's shares stand on the copied symbol and on a reversal about a mark on the mirrored one. Its parity on FB2_fove_parity, then FWM
+(the line's head, FWE6's STATE.1800, under e5ur) beside FWE7 (the same state under e5uq), 1,800 sections each, read at each save, the
+panels written and the squares read at +1,800.
+- F19a: the lowercase copies and reversals (held out of every move) written whole in 16 or more of their 64 rows at +1,800 (none now).
+- F19b: FWM's copy-reverse squares close at least four more often than FWE7's.
+- F19c: the code panel within ±0.05 and the cross within ±0.10 bits a row of FWE7's at the mean of the saves.
+The rule: the line takes the mirror where F19a or F19b holds with F19c.
+
+The formal thread's guess H (fixed 23:13 UTC: most of the open copy-reverse squares part at the stop, one path ending early or running
+on, not at a symbol inside equal-length spans) read 23:20 UTC on the squares of FWE4, FWE5, FWL and FWE6 (9 to 10 open of 48 each):
+parting at the stop (the two paths' lengths differ) 2, 3, 2, 2; parting at a symbol inside equal-length spans 8, 6, 7, 7. MISSED. Over the
+41 unequal symbols of the equal-length open squares: 10 at the span's first item, 8 at its last, 23 inside (spans of three to six items,
+so an edge is about as likely as an inside place, a little more); the defects are substitutions of a symbol by another, often a
+neighbour of it in its set (M for N, Y for X, E for R), and a doubled symbol (S S K for S K I).
+
+GUESS_F19 scored 2026-12-02 00:07 UTC, on p316 (e5ur against e5uq). Parity EQUAL on FB2_fove_parity (3 sections). FWM's sections at a
+median of 983 ms (FWE7's 1,009). Paired, FWM − FWE7 (bits a row, z):
+  +600     code +0.010 (+0.9)   cross −0.725 (−4.9)   long +0.41 (+1.5)
+  +1,200   code +0.006 (+0.3)   cross −0.786 (−5.4)   long +2.44 (+4.8)
+  +1,800   code −0.033 (−1.3)   cross −0.600 (−4.4)   long +0.10 (+0.2)
+  means    code −0.006          cross −0.704          long +0.98
+The cross panel's gain stands on the reversals of the lowercase letters, which no move of her mix holds: −14.95, −14.69, −13.07 bits a row
+at the three saves (every other kind within a bit). Read by the answer's item at +1,800 (read-fovea on the means): a lowercase reversal's
+items 4 to 6 cost 1.06 bits a place under FWM against 5.47 under FWE7, items 7 to 9 0.19 against 4.81, and items 1 to 3 3.40 against
+4.49: the mirror carries a reversal of letters she has never moved once a few items agree, and the first items still stand on her face.
+Writes at +1,800: lowercase moves 0 of 96 written whole under both (her free write falls into code text at the first item, before the
+mirror has its evidence); cross 448 against 453 of 672, code 217 against 215; squares: copy-reverse close 39 against 43, sums 45 against
+39; the substitution table 14 of 880 items against 7 of 874.
+(a) MISSED. (b) MISSED. (c) by its letter MISSED: the cross panel moved by 0.70 bits a row, the way the mirror reads, past the bound.
+The rule: not taken by its letter. Read: the place operator generalizes to the held set in the reference's code, by fourteen bits a row,
+which is the formal thread's prediction (Schur: the move chooses the place and the symbol rides through); the writes are held at the
+first item, where no lag has evidence yet. The formal thread's G2 on the squares: (a) FWM's open squares parting at a substituted symbol
+9 against FWE7's 3 (not halved: MISSED); (b) those parting at a double or the stop 0 against 2; (c) of FWM's 9 unequal symbols 3 at the
+first item (a third exactly).
+
+The mirror made a declared part of the fovea (00:14 UTC, e5us): written `mirror` after the fovea's width and founded by `found-fovea …
+mirror`, so a state without the word reads as before, bit for bit (FWM's states were written before the word: under e5us they read with
+no mirror and take the word to carry it). The formal thread's answer on the first item (00:11 UTC): the Bayes weighing is right and no
+reweighting of the seam places the fovea; its placement comes from a prior in the fovea's own place coordinates relative to her act (a
+mirror centred δ places before her first written place, a lag held from it), its weights a store per class charged by the comparison at
+the first items and leaking at its own quality, founded at the partition's share; a copy's first source moves with the span's length and
+needs the span's start as a landmark or the copy as two half-turns. Their G3: (a) lowercase reversals' items 1 to 3 teacher-forced under
+1.5 bits a place by +1,800 (3.40 now); (b) lowercase reversals written whole in a quarter of the rows or more; (c) lowercase copies under
+a tenth.

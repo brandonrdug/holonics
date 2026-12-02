@@ -546,7 +546,12 @@ impl Constitution {
             if a != field.declaration.alphabet || dw != field.declaration.width {
                 return refuse("a fovea that is not the field's alphabet's and width's");
             }
-            field.fovea = Some(crate::field::fovea::FoveaRows::read(a, dw, read_numbers::<i32>(lines.next())?)?);
+            let mirror = match head.split(' ').nth(3) {
+                None => false,
+                Some("mirror") => true,
+                Some(_) => return refuse("a fovea line's word after its width is not `mirror`"),
+            };
+            field.fovea = Some(crate::field::fovea::FoveaRows::read(a, dw, read_numbers::<i32>(lines.next())?, mirror)?);
         }
         Ok(field)
     }

@@ -305,6 +305,31 @@ her own face back as news; and recursion helps only where the deposit runs throu
 dwell runs in the comparison as in the writer. What closes when the two receivers keep disagreeing (frustration, no configuration that
 satisfies both) is the formal thread's question, and its answer decides whether a dwell ends in a choice or a loop.
 
+## 6.9 The formal thread's answer on closure (20:57 UTC), and the build it gives
+
+**The law, as relayed.** Her face `F` and the fovea's read `V` at one place are two sources in parallel, each behind its own resistance,
+its spread. Their meet is precision-weighted in log-odds (Millman's theorem): `log p = (w_F log F + w_V log V)/(w_F + w_V)`, `w = 1/spread`.
+Where both can be met, the residual relaxes in her own rounds, `log(r₀/g)/log(1/ρ)` of them, never a fixed four. Where they cannot
+(frustration), a current circulates that no round removes, its heat `w_F w_V/(w_F + w_V) · ΔL²` standing as long as the disagreement does;
+propagating it again is a norm-keeping turn (the flip each pass of November 13 is a half-turn on the place's self-loop), so a dwell of
+propagation alone loops. It ends in a choice by friction: the circulating heat charges the place's heat store, the heat damps the turn
+(a round's gain `(1 − ηγ)² + η² < 1`), the place settles at the meet and is drawn there; it halts where a round's change in the face falls
+within the face's own spread, and where the heat drains first it releases at the meet with that heat as its temperature. What makes it
+last: in training the standing heat is the covector to both stores (the habit drawn toward the meet, the fovea's gain read against it),
+which is the generalization the panel has not shown; and the return stroke deposits only along a dwell that closed, a branch that never
+closed fading. Their fixed guess: a dwell in the writer alone leaves the free stop at the eighth item; with its heat deposited to the
+habit in training, the stop moves past the thirteenth.
+
+**Its measure.** Per-place teacher-forced nats sees only the part that is exact at each place; closure is read on her own writes by
+squares that should commute (copy then reverse against reverse then copy; the sum of a joined list against the sums added) and by the
+stop band's heat, item by item.
+
+**The build, in order, each an arm beside the line.** (1) The meet: the place's face as the precision-weighted log-pool of her face and
+the fovea's density (each weight its receiver's own standing spread at the place), in place of the budget's linear join; (2) the heat in
+training: the covector `w_F w_V/(w_F + w_V) · ΔL` to both stores at every place both read; (3) the dwell in the writer: rounds damped by the
+place's heat store, halting by the face's own spread; (4) the return stroke: the deposit taken only along dwells that closed. The
+commuting squares join the panel as its rulers before the first arm runs.
+
 ## 7. What this could repeat
 
 - **A form handed in place of one grown** (the hand chart, the handed bank): every facet here is located from her mutual loss and
