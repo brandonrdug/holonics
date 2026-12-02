@@ -1776,3 +1776,32 @@ panel read 0.385, the ruler's offsets and not the law's, which is the edge store
 
 The arm follows FWKG's read: with its key law where G38 and G45 hold, Z5 with the edge store from its fit trains beside the line's
 control from FWRB's mean, its guess fixed once the card writes Z5, and its writes shown first.
+
+**G38 and G45 scored** (the lead, 14:14 UTC; p331, FWKG under e5vh beside FWK; parity EQUAL on six calls with the switch's rows, gate 3
+EQUAL; the median section 1,046 ms). Writes at 1,800 sections, plain: lowercase 0 of 64 (FWK 0), cross 447 of 672 (456), code 219 of
+256 (230), the squares copy-reverse 44 (44) and sums 48 (42). Bits a row, FWKG / FWK: lowercase reversals 3.908 / 2.655, copies 5.220
+/ 4.045, close-capitals 2.116 / 1.915, sums 0.370 / 0.389, differences 0.283 / 0.333, width-one products 0.750 / 2.208, copy-capitals
+0.084 / 0.064, cross 3.049 / 3.008, code 0.2865 / 0.2864, long copies 10.19 / 4.58. Under its own gain the switch's key ran: it moved
+1.88 times its norm from the founding (cosine 0.229), the act's bias went from +3.18 to −10.78 bits, and `b_out` did not move.
+- **G38 (the lead's) MISSED** on all four clauses.
+- **G45a HELD.** FWKG's material with FWK0's fovea reads the width-one products at 0.815 (the FWRB composite 0.966, FWK 2.195),
+  lowercase reversals 1.207, copies 2.601, cross 2.833.
+
+Misread term (G39, mine): I read `R` as the guard; it measured the direction FWK turned, and FWKG ran along another. The runaway is an
+error times a gain. The founding fit saw only the moves' panels; most acts in training are sums, sentences and code, where that fit was
+wrong; its information along the act's bias came from rows it already held near `ρ = 1`, so it was small and the gain there large. The
+key read the question's mean, which cannot shut one template without shutting all, so the shared bias took the whole correction. With
+G41, G44c and G45: the products' cost came from her rows training through a switch open where the fovea is wrong, countering it as
+they countered the wrong case at the capitals.
+
+The term (derived, 14:15 UTC): a founding fit compares on the rows training will meet. The kinds' key and the switch's key are fit on
+the line's own act rows, every template in its share of the mix, as the edge store's fit is, with the head face as input; training's
+errors then start small wherever the fit holds, and the own gain holds. Under `headswitch` the switch shuts the sums and products by
+template and stays open on the moves; the adjoint's switch rows read the head face first.
+
+**G57**, fixed at 14:15Z.
+- **G57a**, a premise read on Z5: the switch's mean `ρ` over the plain sums', differences' and width-one products' answers under 0.05
+  each, against over 0.9 on the lowercase moves.
+- **G57b**, with both keys refit on the line's own act rows: one section's covector at the switch's key, read on the host, under a tenth
+  of the same read at FWKG's founding; the plain lowercase moves within 0.05 bits a row of Z5's, and the sums, products and code within
+  0.005.
