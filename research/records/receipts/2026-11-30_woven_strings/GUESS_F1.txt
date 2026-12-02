@@ -1455,3 +1455,20 @@ moves 4.73e21 / 1.60e22 (0.54), bracket moves 1.27e22 / 4.44e16 (535: one long b
 6.42e17 / 3.98e17 (1.27), the sentence world 1.04e19 / 2.13e21 (0.07), the code world 7.11e18 / 3.74e21 (0.04); no digit move in the
 section; the summed covector 2.61e22 (the prose's bias 3.53e21). (d) MISSED on products, capital moves, bracket moves, sums and
 differences; HELD on the sentence and code worlds.
+G62 (a) to (c) scored 2026-12-02 18:50 UTC by the lead. The arm (G62_A) and the control (G62_C), 1,800 sections each on e5vy under the
+card's lock (17:17 to 17:48 and 17:48 to 18:19 UTC; 1,842 s and 1,844 s; the development read's largest section 1,248 ms), read at
+MEAN.1800 (the mean of sections 1,201 to 1,800). Her writes, arm / control: the lined cross panel 481 / 522 of 672, the plain 480 / 511,
+the code panel 227 / 230 of 256, the lined long copies 23 / 24 of 32; lined, by kind: sums 57 / 55 of 64, differences 58 / 58, products
+of width one 13 / 16 of 32, copies of digits 28 / 32, of capitals 31 / 29, of brackets 28 / 31, closes of digits 25 / 32, the lowercase
+copies 32 / 31 and reversals 28 / 31; plain: sums 56 / 50, differences 57 / 60, width one 13 / 19. The arm's long copies that are not
+whole write the operand's length with digits changed (9 of 9 digit rows: `2 9 9 9 5 5 5 5 …` for `4 9 9 0 5 5 1 7 …`), its capitals whole
+but n10; the control's stop early on capitals (n10 after 10 items with one changed, n22 after 8, n26 after 11, n30 and n40) and are whole
+on digits. At G60a's four separators (read-item-faces, teacher-forced) the joined face's line end: arm 0.0000, 0.0007, 0.0000, 0.0000
+(capitals n12, n14, digits n16, n26); control 0.034, 0.030, 0.023, 0.002. ρ at each act's first place on the cross panel: copies 0.621
+(arm) / 0.386 (control), reversals 0.951 / 0.581, closes 0.000 / 0.001, sums', differences' and products' answers 0.000 / 0.000. The held
+code (read-cavity on the store's held set, 20,000 places a register, 200,933 places): 0.7102 / 0.7087 nats a place (+0.0015; acts +0.0042,
+wikidata +0.0040, code +0.0028), loudness 22.745 / 22.748 octaves.
+(a) MISSED on the arm's long copies (23, ≥28 the clause); HELD on the control's (24 ≤ 24), the lowercase moves (60 ≥ 59) and the
+separators (all four under 0.05). (b) MISSED on copies (0.621 < 0.9); HELD on reversals (0.951) and on the answers (0.000 < 0.01).
+(c) sums HELD on the lined panel (+2), differences HELD lined (0) and MISSED plain (−3); products of width one MISSED (13 under 16 lined,
+19 plain); the code panel HELD (−3); the held code HELD (+0.0015).
