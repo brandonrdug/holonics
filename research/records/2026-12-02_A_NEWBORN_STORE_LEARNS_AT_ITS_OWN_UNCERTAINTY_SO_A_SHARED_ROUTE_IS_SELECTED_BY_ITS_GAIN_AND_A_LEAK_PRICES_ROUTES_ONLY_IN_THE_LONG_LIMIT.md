@@ -322,6 +322,22 @@ fovea holds 0.63 and 0.998.
   The kinds' key reads her read at the act's own place, the term that carried the set into the switch's key. G14 reads whether that key
   turns the lags down on lowercase.
 
+**G14 and G15 read** (relayed at 07:01 UTC; `read-copy-terms` on FWM2's mean, 32 rows a kind).
+
+**The weighing has shut the held lags at every answer item of every move, the moved sets' copies included.** Their share among the
+kinds is 0 to 0.017 through a lowercase copy's items 1 to 6. Their own face still holds 0.356 of the reference at items 1 to 3, 0.80 at
+items 4 to 6 and 1.0 from item 7. The budget's convex mixture credits a kind only where the fovea beats her face. On the moved sets she
+writes every copy, so the lags were only ever charged: this is the gate's failure, inside the kinds. Under the switched series the kinds
+take M7b's covector, which credits a kind wherever it agrees with the written symbol, in proportion to the responsibility.
+- **The switched series' join repairs the kinds' credit.**
+- **Dropping her read at the act's place repairs their carry across sets.**
+- **A founding fit reopens a kind shut that deep.** At the line's rate a log-weight moves too little in an arm (G16).
+
+**The edge is a change of level.** The largest rise of her news finds the operand's start on digit and bracket copies (32 of 32), and
+on about half of the letter copies (18 and 17 of 32). Inside a random operand of letters, a rise from a cheap letter to a dear one is as
+large as the rise at its start. An edge is a change of the news's level: the split of the question into two runs that most separates
+their mean news, its single change point (G17).
+
 ## 7. What this could repeat
 
 - **A temperature set by hand.** `P₀` is read from her face's spread, and the gain cools by the store's own information.

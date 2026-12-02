@@ -324,3 +324,55 @@ If both hold, the kinds' key drops `⟨a_k, r̂⟩` as the switch's did.
   80% of capital copy rows.
 - This is the copy's landmark: an edge of her news, read by the landmark law on the news's first difference (one law on another
   stream). The copy's first source is that edge.
+
+**G14 and G15 read by the lead** (relayed 07:01Z; `read-copy-terms` on FWM2's mean, cross panel, 32 rows a kind).
+
+G15, rows whose operand's first place is the question's largest rise of her news:
+
+| Kind | Rows | Score |
+|---|---|---|
+| Lowercase copies | 18 of 32 | MISSED |
+| Capital copies | 17 of 32 | MISSED |
+| Digit copies | 32 of 32 | |
+| Bracket copies | 32 of 32 | |
+| Lowercase reversals | 24 of 32 | |
+| Capital reversals | 15 of 32 | |
+
+G14, the held lags' own face on the reference and their share among every kind, in thousandths:
+
+| Place | Own face | Share |
+|---|---|---|
+| Lowercase copies, items 1 to 3 | 356 | 0 |
+| Lowercase copies, items 4 to 6 | 800 | 17 |
+| Lowercase copies, items 7 on | 1000 | 172 |
+| Capital copies, items 4 to 6 | 15 | 0 |
+| Digit copies, items 4 to 6 | 0 | 0 |
+| Bracket copies, items 4 to 6 | 47 | 0 |
+| Reversals, every set | 0 to 24 | 0 |
+
+- **G14a MISSED** by its letter: 0.800 at the bound, not over it.
+- **G14b HELD** at lowercase copies (under 0.2) and **MISSED** at capital copies (0.000, not over 0.5).
+
+**G15's misread term.** The edge of a run is a change of the news's level, not its first difference. Inside a random operand, a rise
+from a cheap letter to a dear one is as large as the rise at the operand's start. That holds wherever the template and the operand are
+letters of one kind. Digits and brackets are unlike the verb's letters, so there the rise at the start stands alone (32 of 32).
+
+**G14b's misread term.** I expected the moved sets' copies to keep the held kind open. The budget's convex mixture credits a kind only
+where the fovea beats her face. On the moved sets she writes every copy, so the held lags were only ever charged, and the weighing shut
+them at every answer item of every move. That is the gate's failure in the kinds. Under the switched series the kinds take M7b's
+covector, `− r (F_k(x)/f(x) − π_k)` against `π E_(m_s)[F_k/f]`. That credits a kind wherever it agrees with the written symbol, in
+proportion to the responsibility.
+
+**G16**, fixed at 07:02Z for the lead: a read before the kinds' arm, with no training of the machine.
+- The kinds' key reads `q̄` alone.
+- The weights `(a′_k, b_k)` are founded by a fit on the switched series' joint code over FWA0's moved sets, as the switch was.
+- Lowercase is held out, then read whole.
+
+The guesses:
+- **G16a.** The held kind's share at lowercase copies' items 4 to 6 stands over 0.5.
+- **G16b.** Lowercase copies read under 3.0 bits a row (3.36 with the switch alone).
+- **G16c.** Lowercase reversals no worse than the switch alone's 3.19 + 0.2.
+
+**G17**, fixed at 07:02Z for the lead, a host read on FWM2's mean. The operand's first place is the question's single change point of
+her news level, the split of the question's places into two runs that most separates their mean news. It holds in over 80% of the
+lowercase copy rows and of the capital copy rows.
