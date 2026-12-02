@@ -2448,7 +2448,7 @@ impl Constitution {
                 });
                 Some((q, a, end, tail))
             };
-            let reads: Vec<crate::field::fovea::FoveaRead> = (0..n).map(|t| crate::field::fovea::FoveaRows::hypotheses_spanned(&self.exponential, classes, &codes, t, preview, mirror, crate::field::act_at(acts, t), prior, &terms[t], own, span(t), self.fovea.as_ref().is_some_and(|f| f.head_edge), self.fovea.as_ref().and_then(|f| f.opening), self.fovea.as_ref().filter(|f| f.units).and_then(|f| f.opening))).collect();
+            let reads: Vec<crate::field::fovea::FoveaRead> = (0..n).map(|t| crate::field::fovea::FoveaRows::hypotheses_spanned(&self.exponential, classes, &codes, t, preview, mirror, crate::field::act_at(acts, t), prior, &terms[t], own, span(t), self.fovea.as_ref().is_some_and(|f| f.head_edge), self.fovea.as_ref().and_then(|f| f.opening), self.fovea.as_ref().filter(|f| f.units).and_then(|f| f.opening), self.fovea.as_ref().is_some_and(|f| f.keyed))).collect();
             out.fovea_top = reads.iter().map(|r| r.top).collect();
             out.fovea_prior = reads.iter().map(|r| r.priors.clone()).collect();
             out.fovea_kinds = reads.iter().map(|r| r.kinds.clone()).collect();

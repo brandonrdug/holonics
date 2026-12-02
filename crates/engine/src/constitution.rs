@@ -604,8 +604,14 @@ impl Constitution {
                 _ => None,
             };
             let words: Vec<&str> = if opening.is_some() { words[..words.len() - 2].to_vec() } else { words };
+            // [the lead, December 2, the formal thread's V1] `keyed` after `units` ([`crate::field::fovea::FoveaRows::keyed`])
+            let keyed = words.last() == Some(&"keyed");
+            let words: Vec<&str> = if keyed { words[..words.len() - 1].to_vec() } else { words };
             // [the lead, December 2, the formal thread's E1] `units` after `edged` and `headedge` ([`crate::field::fovea::FoveaRows::units`])
             let units = words.last() == Some(&"units");
+            if keyed && !units {
+                return refuse("a fovea's `keyed` not after `units`");
+            }
             let words: Vec<&str> = if units { words[..words.len() - 1].to_vec() } else { words };
             if units && opening.is_none() {
                 return refuse("a fovea's `units` with no opening unit to mark them");
@@ -681,6 +687,7 @@ impl Constitution {
             fovea.head_edge = head_edge;
             fovea.opening = opening;
             fovea.units = units;
+            fovea.keyed = keyed;
             if units && !edged {
                 return refuse("a fovea's `units` not after `edged`");
             }

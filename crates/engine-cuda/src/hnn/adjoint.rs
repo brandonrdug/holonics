@@ -466,7 +466,10 @@ impl<'c> Resident<'c> {
                 // [the formal thread's E1] the runs begun at an edge's weights by class, where the units stand
                 let run_ptr = self.fovea_run.borrow().as_ref().map_or(0u64, |b| b.device_ptr());
                 let (mut wrp, mut runs) = (if run_ptr == 0 { wtp } else { run_ptr }, u32::from(run_ptr != 0));
-                self.launch("field_switch_kinds_back", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut dzq), arg(&mut bp), arg(&mut wt), arg(&mut wm), arg(&mut tot), arg(&mut pw), arg(&mut pc), arg(&mut ps), arg(&mut h), arg(&mut kq), arg(&mut rp), arg(&mut dbp), arg(&mut dsp), arg(&mut wrp), arg(&mut runs)])?;
+                // [the formal thread's V1] and the keys', where they stand
+                let key_ptr = self.fovea_key.borrow().as_ref().map_or(0u64, |b| b.device_ptr());
+                let (mut wkp, mut keys) = (if key_ptr == 0 { wtp } else { key_ptr }, u32::from(key_ptr != 0));
+                self.launch("field_switch_kinds_back", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut dzq), arg(&mut bp), arg(&mut wt), arg(&mut wm), arg(&mut tot), arg(&mut pw), arg(&mut pc), arg(&mut ps), arg(&mut h), arg(&mut kq), arg(&mut rp), arg(&mut dbp), arg(&mut dsp), arg(&mut wrp), arg(&mut runs), arg(&mut wkp), arg(&mut keys)])?;
                 if kk == 0 && hp > 0 {
                     return Err(TowerError::Refused("the switched series with a prior and no weighing is not built on the card"));
                 }
@@ -478,7 +481,7 @@ impl<'c> Resident<'c> {
                     let wm_c = self.timed(Kind::Copy, || self.take_up(&wm)).map_err(device)?;
                     let Some((_, _, fnp, _, _, _, (_, _, _, _, _, _, _, nonep), _)) = fovea else { return Err(TowerError::Refused("the fovea's own comparison with no fovea")) };
                     let (mut fnq, mut wt2, mut wm2, mut tot2, mut pw2, mut pc2, mut h2, mut k2, mut nn2, mut ow2, mut wmc, mut dbp2) = (fnp, wtp, wmp, totp, pwp, pcp, hp, kk, nonep, ownw, wm_c.device_ptr(), dbk.device_ptr());
-                    self.launch("field_switch_own", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut fnq), arg(&mut wt2), arg(&mut wm2), arg(&mut tot2), arg(&mut pw2), arg(&mut pc2), arg(&mut h2), arg(&mut k2), arg(&mut nn2), arg(&mut ow2), arg(&mut wmc), arg(&mut dbp2), arg(&mut wrp), arg(&mut runs)])?;
+                    self.launch("field_switch_own", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut fnq), arg(&mut wt2), arg(&mut wm2), arg(&mut tot2), arg(&mut pw2), arg(&mut pc2), arg(&mut h2), arg(&mut k2), arg(&mut nn2), arg(&mut ow2), arg(&mut wmc), arg(&mut dbp2), arg(&mut wrp), arg(&mut runs), arg(&mut wkp), arg(&mut keys)])?;
                 }
                 Some((dbk, dsw))
             }

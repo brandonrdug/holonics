@@ -4493,7 +4493,8 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         let (mut weigh, mut adds) = (weigh, adds);
         // [the lead, December 2, the formal thread's E1] where the units stand, the fit's biases after the run from the head edge's are the
         // unit kinds', each taking its own slot after it
-        let unit_n = if f.units { holonics_engine::field::fovea::UNIT_KINDS } else { 0 };
+        // ([the formal thread's V1] and the key's, the last, where it stands)
+        let unit_n = if f.units { holonics_engine::field::fovea::UNIT_KINDS + usize::from(f.keyed) } else { 0 };
         if f.head_edge && adds.len() == f.prior.len() + 2 + unit_n && weigh.len() + 1 + unit_n == f.weigh.len() {
             if adds[f.prior.len()] != 0 {
                 return Err("a close's bias with no slot to hold it".into());
@@ -4541,6 +4542,19 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         }
         let f = out.field.fovea.as_ref().ok_or("no fovea")?;
         println!("FOUND_FOVEA_UNITS kinds={} biases={}", f.kinds(), f.bias_count());
+        write_new(path, out.to_text().as_bytes())?;
+        return Ok(());
+    }
+    // [the lead, December 2, the formal thread's V1] `key`: on a state whose units stand, the key laid at zero, a kind after the units'
+    if args.len() == 5 && args[4] == "key" {
+        let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+        let out = learner.with_fovea_key().map_err(|e| e.to_string())?;
+        let path = Path::new(&args[3]);
+        if path.exists() {
+            return Err(format!("{} exists", path.display()).into());
+        }
+        let f = out.field.fovea.as_ref().ok_or("no fovea")?;
+        println!("FOUND_FOVEA_KEY kinds={} biases={}", f.kinds(), f.bias_count());
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
