@@ -1495,9 +1495,13 @@ pub fn read_kind_covectors(args: &[String], realization: &mut dyn holonics_engin
     let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[8], &args[9], READ_BUDGET as usize)?)?, units)?;
     let sections = positive(&args[10])?;
     let read_state = |at: usize| -> Result<Learner> { Learner::from_text(std::str::from_utf8(&pinned_read(&args[at], &args[at + 1], STATE_BUDGET)?)?).map_err(|e| e.to_string().into()) };
-    let (a, b, to, from) = (read_state(11)?, read_state(13)?, read_state(15)?, read_state(17)?);
+    let (a, b) = (read_state(11)?, read_state(13)?);
     let len = b.field.material_len();
-    if [&a, &to, &from].iter().any(|l| l.field.material_len() != len) {
+    // [the lead, December 2] TO and FROM are read for their whole words alone, and a path that is B's is B (on December 2 at 19:09 UTC
+    // the four states held 26 GB of the host's 32, half of it in swap, where three were one state)
+    let whole_of = |at: usize| -> Result<Vec<i64>> { if args[at] == args[13] { Ok(b.whole_material()) } else { Ok(read_state(at)?.whole_material()) } };
+    let (wt, wf) = (whole_of(15)?, whole_of(17)?);
+    if a.field.material_len() != len || wt.len() != b.whole_material().len() || wf.len() != wt.len() {
         return Err("states of different material".into());
     }
     let pass = b.pass.clone().ok_or("a state with no pass line")?;
@@ -1540,7 +1544,6 @@ pub fn read_kind_covectors(args: &[String], realization: &mut dyn holonics_engin
     let (_, second) = b.moments();
     let rates = b.entry_rates();
     let weight: Vec<f64> = entries.iter().map(|&i| 0.5f64.powi(rates[i] as i32) / (second.get(i).copied().unwrap_or(0).max(0) as f64 + 1.0).sqrt()).collect();
-    let (wt, wf) = (to.whole_material(), from.whole_material());
     let delta: Vec<f64> = entries.iter().map(|&i| (wt[i] - wf[i]) as f64).collect();
     let on_entries = |g: &[i128]| -> Vec<f64> { entries.iter().map(|&i| holonics_engine::deposit::on_step_grain(grain_of[i], g[i]) as f64).collect() };
     // the panel's own direction under B: its rows of the label, each its answer compared
