@@ -452,9 +452,10 @@ impl crate::field::Constitution {
     /// [measurement; the lead, December 2, the formal thread's G5 and G6 of 05:57 UTC] **The two receivers' parts at each open place**, read
     /// by two streams with her acts: the written symbol, her own face's codes and the fovea's own face's (its shares with the no-source share
     /// spread over the alphabet), each on `2^(−20)` bits, their entropies, and the joined face's code of the symbol (`None` where the fovea's
-    /// shares hold no symbol, place 0 none). A ruler's operand for a meet weighed by calibrated spreads ([`Constitution::meet_code`]).
+    /// shares hold no symbol, place 0 none), and the fovea's own face's numerators over `2^16 A`. A ruler's operand for a meet weighed by
+    /// calibrated spreads ([`Constitution::meet_code`]).
     #[allow(clippy::type_complexity)]
-    pub fn strand_meet_parts(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<Vec<Option<(usize, Vec<i64>, Vec<i64>, i128, i128, i64)>>> {
+    pub fn strand_meet_parts(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<Vec<Option<(usize, Vec<i64>, Vec<i64>, i128, i128, i64, Vec<u128>)>>> {
         let pass = self.strand_pass_acted(classes, true, past, second, &[], acts)?;
         let (n, dw) = (classes.len(), self.declaration.width);
         let reaches = self.reaches();
@@ -481,7 +482,8 @@ impl crate::field::Constitution {
                 let cf: Vec<i64> = fm.iter().map(|&m| crate::field::face_code(m, ft)).collect();
                 let hp: i128 = own.masses.iter().zip(&cp).map(|(&m, &c)| m as i128 * i128::from(c)).sum::<i128>() / own.total as i128;
                 let hf: i128 = fm.iter().zip(&cf).map(|(&m, &c)| m as i128 * i128::from(c)).sum::<i128>() / ft as i128;
-                Ok(Some((x, cp, cf, hp, hf, crate::field::face_code(read.face.masses[x], read.face.total))))
+                let joined = crate::field::face_code(read.face.masses[x], read.face.total);
+                Ok(Some((x, cp, cf, hp, hf, joined, fm)))
             })
             .collect()
     }
@@ -495,6 +497,20 @@ impl crate::field::Constitution {
             .map(|u| {
                 let pooled = if both == 0 { -i128::from(cp[u]) } else { crate::field::div_nearest(-(wf * i128::from(cp[u]) + wp * i128::from(cf[u])), both) };
                 crate::field::release(pooled, crate::field::READ_BITS - crate::field::FACE_BITS) as i64
+            })
+            .collect();
+        let face = self.tempered(&z, 1);
+        crate::field::face_code(face.masses[x], face.total)
+    }
+
+    /// [measurement; the lead, December 2, the formal thread's G7 of 06:09 UTC] **A series meet's code of `x`**: the two receivers' evidence
+    /// added, `log₂ m = −(c_p np/dp + c_f nf/df)` normalized under the field's exponential (each receiver's codes tempered by `n/d`; at
+    /// `1/1` both, `m ∝ p f`). A ruler.
+    pub fn series_code(&self, cp: &[i64], cf: &[i64], (np, dp): (i128, i128), (nf, df): (i128, i128), x: usize) -> i64 {
+        let z: Vec<i64> = (0..cp.len())
+            .map(|u| {
+                let sum = crate::field::div_nearest(i128::from(cp[u]) * np, dp.max(1)) + crate::field::div_nearest(i128::from(cf[u]) * nf, df.max(1));
+                crate::field::release(-sum, crate::field::READ_BITS - crate::field::FACE_BITS) as i64
             })
             .collect();
         let face = self.tempered(&z, 1);

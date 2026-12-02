@@ -92,8 +92,9 @@ impl Constitution {
         self.fovea_join(&mut z, fovea)?;
         let hers = self.tempered(&z, 1);
         let joined = match heard {
-            Heard::Shares(shares, _) if self.heard.is_some() && self.meets() => self.meet_terms(&hers, shares).map(|m| m.face),
-            Heard::Shares(shares, evidence) if self.heard.is_some() => self.heard_joined(&hers, &self.heard_mix_with(&r, shares, evidence)?)?,
+            Heard::Shares(shares, _, rho) if self.heard.is_some() && self.switches() => self.switched_terms(&hers, shares, rho).map(|m| m.face),
+            Heard::Shares(shares, _, _) if self.heard.is_some() && self.meets() => self.meet_terms(&hers, shares).map(|m| m.face),
+            Heard::Shares(shares, evidence, _) if self.heard.is_some() => self.heard_joined(&hers, &self.heard_mix_with(&r, shares, evidence)?)?,
             _ => None,
         };
         Ok(match joined {
@@ -133,6 +134,48 @@ impl Constitution {
         let held: i128 = shares.iter().map(|&(_, sh)| sh).sum();
         let hers = ((one << COVECTOR_BITS) - gate * held).max(0);
         Ok(HeardMix { gate, shares, held, hers })
+    }
+
+    /// Whether her face and the fovea's join as switched evidence ([`crate::field::fovea::FoveaRows::switch`]).
+    pub(crate) fn switches(&self) -> bool {
+        self.fovea.as_ref().is_some_and(|f| !f.switch.is_empty()) && self.heard.as_ref().is_some_and(|h| h.join == crate::field::heard::HeardJoin::Fovea)
+    }
+
+    /// [definition; the lead, December 2] **The switched series** at one place ([`crate::field::fovea::FoveaRows::switch`]): her face `p`
+    /// and the fovea's `f′ = (1 − ρ) u + ρ f` (`f` its shares on `2^(−16)` with the no-source share spread over the alphabet, its numerators
+    /// `(2^16 − ρ) 2^16 + ρ (s_u A + N)` over `2^32 A`), joined as evidence added: `log₂ m = −(c_p(u) + c_f′(u))` (codes on `2^(−20)` bits,
+    /// released to the faces' grain), normalized under the field's exponential. Returns the joined face and the fovea's own numerators;
+    /// `None` where the shares hold no symbol (her face stands).
+    pub(crate) fn switched_terms(&self, hers: &TowerFace, shares: &[(usize, u128)], rho: i64) -> Option<Meet> {
+        let a = hers.masses.len();
+        let one = 1u128 << FACE_BITS;
+        let mut s = vec![0u128; a];
+        let mut held = 0u128;
+        for &(u, v) in shares.iter().filter(|&&(u, _)| u < a) {
+            let v16 = v >> (SHARE_BITS - FACE_BITS);
+            s[u] += v16;
+            held += v16;
+        }
+        if held == 0 {
+            return None;
+        }
+        let rest = one.saturating_sub(held);
+        let fnum: Vec<u128> = s.iter().map(|&v| v * a as u128 + rest).collect();
+        let r = rho.clamp(0, one as i64) as u128;
+        let total = one * one * a as u128;
+        let z: Vec<i64> = (0..a)
+            .map(|u| {
+                let fp = ((one - r) * one + r * fnum[u]).max(1);
+                release(-(i128::from(face_code(hers.masses[u], hers.total)) + i128::from(face_code(fp, total))), READ_BITS - FACE_BITS) as i64
+            })
+            .collect();
+        Some(Meet { face: self.tempered(&z, 1), alpha: 1 << FACE_BITS, beta: i128::from(rho), fnum })
+    }
+
+    /// The switch's `ρ` on `2^(−16)` at a place from its log-odds in bits (`ρ = 2^ℓ/(1 + 2^ℓ)`, the two-receiver face's second share).
+    pub(crate) fn switch_rho(&self, logit: i64) -> i64 {
+        let face = self.tempered(&[0, logit], 1);
+        div_nearest((face.masses[1] as i128) << FACE_BITS, face.total as i128) as i64
     }
 
     /// Whether her face and the fovea's meet by their precisions in place of the budget ([`crate::field::fovea::FoveaRows::meet`]).
@@ -225,8 +268,9 @@ impl Constitution {
         self.fovea_join(&mut z, fovea)?;
         let hers = self.tempered(&z, 1);
         match heard {
-            Heard::Shares(shares, _) if self.heard.is_some() && self.meets() => Ok(self.meet_terms(&hers, shares).map_or(hers, |m| m.face)),
-            Heard::Shares(shares, evidence) if self.heard.is_some() => Ok(self.heard_joined(&hers, &self.heard_mix_with(&read.read, shares, evidence)?)?.unwrap_or(hers)),
+            Heard::Shares(shares, _, rho) if self.heard.is_some() && self.switches() => Ok(self.switched_terms(&hers, shares, rho).map_or(hers, |m| m.face)),
+            Heard::Shares(shares, _, _) if self.heard.is_some() && self.meets() => Ok(self.meet_terms(&hers, shares).map_or(hers, |m| m.face)),
+            Heard::Shares(shares, evidence, _) if self.heard.is_some() => Ok(self.heard_joined(&hers, &self.heard_mix_with(&read.read, shares, evidence)?)?.unwrap_or(hers)),
             _ => Ok(hers),
         }
     }
@@ -429,8 +473,9 @@ pub(crate) enum Heard<'a> {
     #[default]
     Nothing,
     Rows(&'a [i64]),
-    /// The shares by symbol, and the fovea's own evidence at the place where they are the fovea's (zero for a head's row).
-    Shares(&'a [(usize, u128)], i64),
+    /// The shares by symbol, and the fovea's own evidence at the place where they are the fovea's (zero for a head's row), and the
+    /// switch's `ρ` on `2^(−16)` where the fovea's face joins hers as switched evidence ([`crate::field::fovea::FoveaRows::switch`]).
+    Shares(&'a [(usize, u128)], i64, i64),
 }
 
 /// [definition; the run-time thread, November 30] **The second face's terms at one open place** ([`Constitution::heard_mix`]).

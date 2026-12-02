@@ -289,13 +289,15 @@ pub(crate) struct StrandForward {
     pub(crate) fovea_own_code: Vec<i64>,
     /// [the lead, December 2] Where the kinds read the question, each open place's question mean (empty outside every act).
     pub(crate) fovea_question: Vec<Vec<i32>>,
+    /// [the lead, December 2] Where the fovea's face joins hers as switched evidence, the switch's `ρ` at each open place (on `2^(−16)`).
+    pub(crate) fovea_rho: Vec<i64>,
 }
 
 impl StrandForward {
     /// What open place `t`'s face hears of its row ([`Heard`]), `dw` the lift's width.
     pub(crate) fn heard_at(&self, t: usize, dw: usize) -> Heard<'_> {
         match (self.shares.get(t), self.heard.get(t * dw..(t + 1) * dw)) {
-            (Some(shares), _) => Heard::Shares(shares, self.fovea_top.get(t).copied().unwrap_or(0)),
+            (Some(shares), _) => Heard::Shares(shares, self.fovea_top.get(t).copied().unwrap_or(0), self.fovea_rho.get(t).copied().unwrap_or(0)),
             (None, Some(rows)) => Heard::Rows(rows),
             (None, None) => Heard::Nothing,
         }
@@ -2372,8 +2374,12 @@ impl Constitution {
                             Ok(r)
                         })
                         .collect::<Result<_>>()?;
-                    if f.asked {
+                    if f.asked || !f.switch.is_empty() {
                         out.fovea_question = (0..n).map(|t| crate::field::question_at(acts, t).map(|(q, a)| crate::field::fovea::FoveaRows::question_mean(&reads, q, a, dw)).unwrap_or_default()).collect();
+                    }
+                    // [the lead, December 2] the switch's ρ at each place from the question it stands in
+                    if !f.switch.is_empty() {
+                        out.fovea_rho = (0..n).map(|t| self.switch_rho(f.switch_logit(out.fovea_question.get(t).filter(|v| !v.is_empty()).map(Vec::as_slice)))).collect();
                     }
                     (0..n).map(|t| f.kind_terms(&reads[t], out.fovea_question.get(t).filter(|v| !v.is_empty()).map(Vec::as_slice))).collect()
                 }

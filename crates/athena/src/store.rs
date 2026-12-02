@@ -1881,6 +1881,33 @@ pub fn write_sentence_panel(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [measurement; the lead, December 2] `write-cross-rows OUT COUNT KEY`: **the cross world's own records as a panel's rows**, `COUNT` of each
+/// kind drawn as a section's mixed lines draw them (`athena::world::cross_record_mixed`, from the key `KEY` on), a row a line
+/// `train:KIND:N<TAB>EXPRESSION = <TAB>ANSWER`: the rows a line trains on (no held record among them), for a founding read made on the line's
+/// own material rather than on a held panel (the switch's founding, `tools/switch_ruler.py found=`). A ruler's rows.
+pub fn write_cross_rows(args: &[String]) -> Result<()> {
+    use crate::world::{cross_record_mixed, KINDS};
+    if args.len() != 4 {
+        return Err("write-cross-rows OUT COUNT KEY".into());
+    }
+    let out = Path::new(&args[1]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let count: u64 = args[2].parse()?;
+    let key: u64 = args[3].parse()?;
+    let mut text = String::new();
+    for (kind, name) in KINDS.iter().enumerate() {
+        for n in 0..count {
+            let (e, a) = cross_record_mixed(kind, key + n, false);
+            text.push_str(&format!("train:{name}:{n}\t{} = \t{}\n", String::from_utf8_lossy(&e), String::from_utf8_lossy(&a)));
+        }
+    }
+    write_new(out, text.as_bytes())?;
+    println!("CROSS_ROWS kinds={} rows={}", KINDS.len(), KINDS.len() as u64 * count);
+    Ok(())
+}
+
 /// [measurement; the lead, November 30] `write-cross-panel OUT [BEFORE]`: **the cross world's held panel** (`athena::world::cross_record`),
 /// a row a line `terrain:LABEL:hN<TAB>PROMPT<TAB>REFERENCE` as the terrain panel's (`tools/terrain_panel.py score` reads it), each held
 /// record after `BEFORE` records of its kind as a section writes them (one where not given): 16 held sums and 16 held differences (by

@@ -130,6 +130,9 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("write-sentence-panel") {
         return athena::store::write_sentence_panel(&rest[1..]);
     }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("write-cross-rows") {
+        return athena::store::write_cross_rows(&rest[1..]);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("write-cross-panel") {
         return athena::store::write_cross_panel(&rest[1..]);
     }
@@ -241,6 +244,9 @@ fn run(args: &[String]) -> Result<()> {
     }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-fovea") {
         return athena::ruler::tension::read_fovea(&rest[1..]);
+    }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("read-switch-parts") {
+        return athena::ruler::tension::read_switch_parts(&rest[1..]);
     }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-calibration") {
         return athena::ruler::tension::read_calibration(&rest[1..]);

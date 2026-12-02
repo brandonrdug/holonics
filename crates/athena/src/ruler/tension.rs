@@ -3165,7 +3165,7 @@ pub fn read_routes(args: &[String]) -> Result<()> {
         rows.push((kind, classes, from));
     }
     let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
-    const BUCKETS: usize = 4;
+    const BUCKETS: usize = 6;
     // [bucket][gate, fovea, hers, joined, meet, places]; then the reference's whole code under the joined face and under the meet
     type Sums = ([[i64; 6]; BUCKETS], i64, i64);
     let per: Vec<(String, Sums)> = rows
@@ -3181,10 +3181,8 @@ pub fn read_routes(args: &[String]) -> Result<()> {
                 joined += holonics_engine::field::ratio_code((r[3].max(1)) as u128, one);
                 meet += holonics_engine::field::ratio_code((r[4].max(1)) as u128, one);
                 let off = t - from;
-                if off % 2 == 1 {
-                    continue;
-                }
-                let b = (off / 2 / 3).min(BUCKETS - 1);
+                // the item places in the first buckets, the places after each item (the spaces between items) in the last two
+                let b = if off % 2 == 1 { BUCKETS - 2 + usize::from(off / 2 >= 3) } else { (off / 2 / 3).min(BUCKETS - 3) };
                 for k in 0..5 {
                     out[b][k] += r[k];
                 }
@@ -3196,7 +3194,7 @@ pub fn read_routes(args: &[String]) -> Result<()> {
     let mut kinds: Vec<String> = per.iter().map(|(k, _)| k.clone()).collect();
     kinds.sort();
     kinds.dedup();
-    let names = ["1..3", "4..6", "7..9", "10.."];
+    let names = ["1..3", "4..6", "7..", "-", "after1..3", "after4.."];
     for k in &kinds {
         for (b, name) in names.iter().enumerate() {
             let mut sum = [0i64; 6];
@@ -3245,7 +3243,7 @@ pub fn read_calibration(args: &[String]) -> Result<()> {
         rows.push((kind, classes, from));
     }
     let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
-    type Place = (usize, Vec<i64>, Vec<i64>, i128, i128, i64);
+    type Place = (usize, Vec<i64>, Vec<i64>, i128, i128, i64, Vec<u128>);
     let parts: Vec<Vec<(usize, Option<Place>)>> = rows
         .par_iter()
         .map(|(_, classes, from)| -> std::result::Result<Vec<(usize, Option<Place>)>, String> {
@@ -3255,12 +3253,17 @@ pub fn read_calibration(args: &[String]) -> Result<()> {
         })
         .collect::<std::result::Result<_, _>>()?;
     let octave = |h: i128| -> usize { (128 - (h.max(1) as u128).leading_zeros()) as usize };
+    // the fit half and the read half alternate within each kind (a kind's rows in order: even fit, odd read)
+    let fit: Vec<bool> = {
+        let mut seen: std::collections::BTreeMap<&str, usize> = std::collections::BTreeMap::new();
+        rows.iter().map(|(k, _, _)| { let c = seen.entry(k.as_str()).or_insert(0); *c += 1; *c % 2 == 1 }).collect()
+    };
     // tau sums on the even rows: [receiver][octave] (realized code, entropy)
     let mut tau = vec![vec![(0i128, 0i128); 129]; 2];
-    for (r, places) in parts.iter().enumerate().filter(|(r, _)| r % 2 == 0) {
+    for (r, places) in parts.iter().enumerate().filter(|(r, _)| fit[*r]) {
         let _ = r;
         for (_, p) in places {
-            if let Some((x, cp, cf, hp, hf, _)) = p {
+            if let Some((x, cp, cf, hp, hf, _, _)) = p {
                 tau[0][octave(*hp)].0 += i128::from(cp[*x]);
                 tau[0][octave(*hp)].1 += *hp;
                 tau[1][octave(*hf)].0 += i128::from(cf[*x]);
@@ -3273,7 +3276,7 @@ pub fn read_calibration(args: &[String]) -> Result<()> {
     let mut g5: std::collections::BTreeMap<(String, usize), (i128, i128, u64)> = std::collections::BTreeMap::new();
     for ((kind, _, _), places) in rows.iter().zip(&parts) {
         for (off, p) in places {
-            if let Some((x, _, cf, _, hf, _)) = p {
+            if let Some((x, _, cf, _, hf, _, _)) = p {
                 if *hf < one && off % 2 == 0 {
                     let e = g5.entry((kind.clone(), (off / 2 / 3).min(3))).or_insert((0, 0, 0));
                     e.0 += i128::from(cf[*x]);
@@ -3288,45 +3291,179 @@ pub fn read_calibration(args: &[String]) -> Result<()> {
     }
     // G6, the odd rows: joined, meet 1/H, meet 1/(tau H), by kind (millibits a row)
     let tau_of = |r: usize, h: i128| -> (i128, i128) { let (c, s) = tau[r][octave(h)]; if s == 0 { (1, 1) } else { (c, s) } };
-    let codes: Vec<(String, i64, i64, i64)> = rows
+    // [the formal thread's G8, 06:14 UTC] the switched series: the fovea's face f' = (1 − ρ) u + ρ f, ρ by EM on the even rows of each kind
+    // on the fovea's own code of the written symbol (ρ on 2^-30); a named key, so a ruler
+    let rho_one: i128 = 1 << holonics_engine::field::MOVE_BITS;
+    let a_len = parts.iter().flatten().find_map(|(_, p)| p.as_ref().map(|q| q.6.len())).unwrap_or(1) as i128;
+    let u_num: i128 = 1 << holonics_engine::field::FACE_BITS;
+    let switched = |fnum: &[u128], r: i128| -> Vec<i64> {
+        let tot = (u_num as u128) * a_len as u128 * rho_one as u128;
+        fnum.iter().map(|&f| holonics_engine::field::face_code(((rho_one - r) * u_num + r * f as i128).max(1) as u128, tot)).collect()
+    };
+    let mut rho: std::collections::BTreeMap<String, i128> = std::collections::BTreeMap::new();
+    {
+        let mut by: std::collections::BTreeMap<String, Vec<i128>> = std::collections::BTreeMap::new();
+        for (r, ((kind, _, _), places)) in rows.iter().zip(&parts).enumerate() {
+            if !fit[r] {
+                continue;
+            }
+            for (_, p) in places {
+                if let Some((x, _, _, _, _, _, fnum)) = p {
+                    by.entry(kind.clone()).or_default().push(fnum[*x] as i128);
+                }
+            }
+        }
+        for (k, fx) in by {
+            let mut r = rho_one / 2;
+            for _ in 0..200 {
+                let s: i128 = fx.iter().map(|&f| { let q = (rho_one - r) * u_num + r * f; if q == 0 { 0 } else { r * f * rho_one / q } }).sum();
+                r = (s / fx.len().max(1) as i128).clamp(1, rho_one);
+            }
+            println!("CALIBRATION_RHO {k} places={} rho_thousandths={}", fx.len(), r * 1000 / rho_one);
+            rho.insert(k, r);
+        }
+    }
+    // the ruler's ceiling on the joint code: ρ per kind chosen from eighths by the switched series' own code on the fit half
+    let mut rho_joint: std::collections::BTreeMap<String, i128> = std::collections::BTreeMap::new();
+    {
+        let kinds: std::collections::BTreeSet<String> = rows.iter().map(|(k, _, _)| k.clone()).collect();
+        for k in kinds {
+            let mut best = (i64::MAX, 0i128);
+            for e in 0..=8i128 {
+                let r = rho_one * e / 8;
+                let code: i64 = rows
+                    .par_iter()
+                    .zip(&parts)
+                    .enumerate()
+                    .filter(|(i, ((kk, _, _), _))| fit[*i] && *kk == k)
+                    .map(|(_, (_, places))| places.iter().filter_map(|(_, p)| p.as_ref()).map(|(x, cp, _, _, _, _, fnum)| learner.field.series_code(cp, &switched(fnum, r), (1, 1), (1, 1), *x)).sum::<i64>())
+                    .sum();
+                if code < best.0 {
+                    best = (code, r);
+                }
+            }
+            println!("CALIBRATION_RHO_JOINT {k} rho_eighths={}", best.1 * 8 / rho_one);
+            rho_joint.insert(k, best.1);
+        }
+    }
+    let codes: Vec<(String, [i64; 7])> = rows
         .par_iter()
         .zip(&parts)
         .enumerate()
-        .filter(|(r, _)| r % 2 == 1)
+        .filter(|(r, _)| !fit[*r])
         .map(|(_, ((kind, _, _), places))| {
-            let (mut j, mut m, mut mc) = (0i64, 0i64, 0i64);
+            // joined, meet 1/H, meet 1/(tau H), series p f, series tempered p^(1/tau_p) f^(1/tau_f), switched series by the kind's rho
+            let mut c = [0i64; 7];
+            let r = rho.get(kind).copied().unwrap_or(rho_one / 2);
+            let rj = rho_joint.get(kind).copied().unwrap_or(rho_one);
             for (_, p) in places {
-                if let Some((x, cp, cf, hp, hf, joined)) = p {
-                    j += joined;
-                    m += learner.field.meet_code(cp, cf, *hp, *hf, *x);
+                if let Some((x, cp, cf, hp, hf, joined, fnum)) = p {
+                    c[5] += learner.field.series_code(cp, &switched(fnum, r), (1, 1), (1, 1), *x);
+                    c[6] += learner.field.series_code(cp, &switched(fnum, rj), (1, 1), (1, 1), *x);
+                    c[0] += joined;
+                    c[1] += learner.field.meet_code(cp, cf, *hp, *hf, *x);
                     let ((cpn, spn), (cfn, sfn)) = (tau_of(0, *hp), tau_of(1, *hf));
                     // her spread tau_p H_p = cpn H_p / spn, the fovea's cfn H_f / sfn, over the common denominator spn sfn
-                    m_calibrated(&mut mc, &learner.field, cp, cf, cpn * *hp * sfn, cfn * *hf * spn, *x);
+                    m_calibrated(&mut c[2], &learner.field, cp, cf, cpn * *hp * sfn, cfn * *hf * spn, *x);
+                    c[3] += learner.field.series_code(cp, cf, (1, 1), (1, 1), *x);
+                    c[4] += learner.field.series_code(cp, cf, (spn, cpn), (sfn, cfn), *x);
                 }
             }
-            (kind.clone(), j, m, mc)
+            (kind.clone(), c)
         })
         .collect();
-    let mut by: std::collections::BTreeMap<String, (i64, i64, i64, i64)> = std::collections::BTreeMap::new();
-    for (k, j, m, mc) in codes {
-        let e = by.entry(k).or_insert((0, 0, 0, 0));
-        e.0 += j;
-        e.1 += m;
-        e.2 += mc;
-        e.3 += 1;
+    let mut by: std::collections::BTreeMap<String, ([i64; 7], i64)> = std::collections::BTreeMap::new();
+    for (k, c) in codes {
+        let e = by.entry(k).or_insert(([0; 7], 0));
+        for i in 0..7 {
+            e.0[i] += c[i];
+        }
+        e.1 += 1;
     }
     let mb = |v: i64, n: i64| v * 1000 / (n.max(1) << holonics_engine::field::READ_BITS);
-    let (mut tj, mut tm, mut tc, mut tn) = (0i64, 0i64, 0i64, 0i64);
-    for (k, (j, m, mc, n)) in &by {
-        println!("CALIBRATION_G6 {k} rows={n} joined={} meet={} calibrated={} (millibits a row, odd rows)", mb(*j, *n), mb(*m, *n), mb(*mc, *n));
-        (tj, tm, tc, tn) = (tj + j, tm + m, tc + mc, tn + n);
+    let (mut tot, mut tn) = ([0i64; 7], 0i64);
+    for (k, (c, n)) in &by {
+        println!("CALIBRATION_G6 {k} rows={n} joined={} meet={} calibrated={} series={} series_tempered={} switched={} switched_joint={} (millibits a row, read half)", mb(c[0], *n), mb(c[1], *n), mb(c[2], *n), mb(c[3], *n), mb(c[4], *n), mb(c[5], *n), mb(c[6], *n));
+        for i in 0..7 {
+            tot[i] += c[i];
+        }
+        tn += n;
     }
-    println!("CALIBRATION_G6_ALL rows={tn} joined={} meet={} calibrated={} (millibits a row, odd rows)", mb(tj, tn), mb(tm, tn), mb(tc, tn));
+    println!("CALIBRATION_G6_ALL rows={tn} joined={} meet={} calibrated={} series={} series_tempered={} switched={} switched_joint={} (millibits a row, read half)", mb(tot[0], tn), mb(tot[1], tn), mb(tot[2], tn), mb(tot[3], tn), mb(tot[4], tn), mb(tot[5], tn), mb(tot[6], tn));
     Ok(())
 }
 
 fn m_calibrated(acc: &mut i64, field: &holonics_engine::field::Constitution, cp: &[i64], cf: &[i64], wp: i128, wf: i128, x: usize) {
     *acc += field.meet_code(cp, cf, wp, wf, x);
+}
+
+/// [measurement; the lead, December 2, the formal thread's G9 of 06:20 UTC] `read-switch-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA
+/// STATE STATE_SHA OUT`: **the operands of a switch read from her state**, each row read by two streams with its reference as her act: at
+/// each reference place where the fovea's shares hold a symbol, one line: the row's label, the place, the written symbol, her read there,
+/// the question's mean read, her own face's codes (on `2^(−20)` bits), the fovea's own face's numerators (over `2^16 A`) and the question's
+/// reads weighed by her own face's share of each written symbol (the formal thread's G10), tab-separated,
+/// each a space-separated list. A ruler's dump for a fit on the host (`tools/switch_ruler.py`). A reading: nothing is trained.
+pub fn read_switch_parts(args: &[String]) -> Result<()> {
+    if args.len() != 10 {
+        return Err("read-switch-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT".into());
+    }
+    use rayon::prelude::*;
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let out = Path::new(&args[9]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let mut rows: Vec<(String, Vec<usize>, usize)> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let [label, prompt, reference] = w[..] else { return Err("a row that is not its label, its prompt and its reference".into()) };
+        let mut classes = codec.encode(&prompt.replace("\\n", "\n").into_bytes())?;
+        let from = classes.len();
+        classes.extend(codec.encode(&reference.replace("\\n", "\n").into_bytes())?);
+        rows.push((label.to_string(), classes, from));
+    }
+    let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+    let dw = learner.field.declaration.width;
+    let join = |v: &[i64]| v.iter().map(i64::to_string).collect::<Vec<_>>().join(" ");
+    let lines: Vec<String> = rows
+        .par_iter()
+        .map(|(label, classes, from)| -> std::result::Result<String, String> {
+            let acts = [(0, *from, classes.len())];
+            let acts_s: &[(usize, usize, usize)] = if *from < classes.len() { &acts[..] } else { &[] };
+            let parts = learner.field.strand_meet_parts(classes, past, second, acts_s).map_err(|e| e.to_string())?;
+            let all: Vec<usize> = (0..classes.len()).collect();
+            let reads = learner.field.strand_reads_at(classes, past, second, acts_s, &all).map_err(|e| e.to_string())?;
+            let q = holonics_engine::field::fovea::FoveaRows::question_mean(&reads, 0, *from, dw);
+            let qs = join(&q.iter().map(|&v| i64::from(v)).collect::<Vec<_>>());
+            // [the formal thread's G10] the question's reads weighed by her own face's share of each written symbol (on 2^-16): what every
+            // set's rows share, the template, weighs most
+            let budget = learner.field.strand_budget_at(classes, past, second, acts_s).map_err(|e| e.to_string())?;
+            let (mut qw, mut wsum) = (vec![0i128; dw], 0i128);
+            for p in 1..*from {
+                let wp = i128::from(budget[p - 1][2]);
+                wsum += wp;
+                for (j, slot) in qw.iter_mut().enumerate() {
+                    *slot += wp * i128::from(reads[p][j]);
+                }
+            }
+            let qws = join(&qw.iter().map(|&v| if wsum == 0 { 0 } else { holonics_engine::field::div_nearest(v, wsum) as i64 }).collect::<Vec<_>>());
+            let mut out = String::new();
+            for t in (*from).max(1)..classes.len() {
+                if let Some((x, cp, _, _, _, _, fnum)) = &parts[t - 1] {
+                    let r: Vec<i64> = reads[t].iter().map(|&v| i64::from(v)).collect();
+                    let f: Vec<i64> = fnum.iter().map(|&v| v as i64).collect();
+                    out.push_str(&format!("{label}\t{}\t{x}\t{}\t{qs}\t{}\t{}\t{qws}\n", t - from, join(&r), join(cp), join(&f)));
+                }
+            }
+            Ok(out)
+        })
+        .collect::<std::result::Result<_, _>>()?;
+    write_new(out, lines.concat().as_bytes())?;
+    println!("SWITCH_PARTS rows={}", rows.len());
+    Ok(())
 }
 
 /// [measurement; the lead, December 2] `read-act-reads UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT`: **her read
@@ -3587,6 +3724,42 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
+    // [the lead, December 2] `switched [planted | FIT]`: on a state whose fovea's shares join her face under the fovea's budget, the switched
+    // series in place of the meet, its switch at zero, set off zero for a parity (`planted`), or founded from a ruler's fit (`FIT`, the
+    // switch's line: its slopes over the question on 2^-24 and its bias on 2^-16, `tools/switch_ruler.py … found=FIT`)
+    if (args.len() == 5 || args.len() == 6) && args[4] == "switched" {
+        let mut out = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+        if !out.field.heard.as_ref().is_some_and(|h| h.join == holonics_engine::field::heard::HeardJoin::Fovea) {
+            return Err("a switch on a field whose fovea's shares do not join her face".into());
+        }
+        let total = out.field.material_len();
+        let f = out.field.fovea.as_ref().ok_or("a switch on a field with no fovea")?;
+        let dw = f.width;
+        let switch: Vec<i32> = match args.get(5).map(String::as_str) {
+            None => vec![0; dw + 1],
+            Some("planted") => {
+                let one = 1i32 << holonics_engine::field::FACE_BITS;
+                (0..=dw).map(|j| if j == dw { one / 4 } else { (((j * 5 + 2) % 7) as i32 - 3) * one * 4 }).collect()
+            }
+            Some(fit) => std::fs::read_to_string(fit)?.split_whitespace().map(str::parse::<i32>).collect::<std::result::Result<_, _>>().map_err(|e| e.to_string())?,
+        };
+        if switch.len() != dw + 1 {
+            return Err("a switch's line that is not a slope over the question and a bias".into());
+        }
+        let mut field = out.field.clone();
+        let fv = field.fovea.as_mut().ok_or("no fovea")?;
+        fv.meet = false;
+        fv.switch = switch;
+        let from: Vec<Option<usize>> = (0..field.material_len()).map(|k| (k < total).then_some(k)).collect();
+        out = out.with_field_mapped_pub(field, from).map_err(|e| e.to_string())?;
+        let path = Path::new(&args[3]);
+        if path.exists() {
+            return Err(format!("{} exists", path.display()).into());
+        }
+        println!("FOUND_FOVEA_SWITCHED width={dw}");
+        write_new(path, out.to_text().as_bytes())?;
+        return Ok(());
+    }
     // [the lead, December 2] `meet`: on a state whose fovea's shares join her face under the fovea's budget, the two receivers meet by their
     // precisions in place of the budget (a word of the law, no entry)
     if args.len() == 5 && args[4] == "meet" {
@@ -3666,7 +3839,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         return Ok(());
     }
     if !(args.len() == 4 || (args.len() == 5 && (args[4] == "planted" || preview)) || (args.len() == 6 && preview && args[5] == "planted")) {
-        return Err("found-fovea STATE STATE_SHA OUT [planted | preview [planted] | mirror | prior H [planted] | weighed [planted] | own | asked [planted] | own-centres | meet]".into());
+        return Err("found-fovea STATE STATE_SHA OUT [planted | preview [planted] | mirror | prior H [planted] | weighed [planted] | own | asked [planted] | own-centres | meet | switched [planted | FIT]]".into());
     }
     let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
     let out = Path::new(&args[3]);

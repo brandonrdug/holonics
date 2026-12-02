@@ -431,6 +431,35 @@ make the general route win; what decides between two routes that both explain th
 affordability (Brandon, December 1 21:37 UTC): closure by the cheapest sufficient account, which a deposit with no upkeep never
 charges. A length beside it: at the line's rate a bias on the faces' grain travels at most 0.44 bits in 1,800 sections.
 
+## 6.14 The gate starved the fovea; two receivers' joins read with no training (December 2, 05:30 to 06:40 UTC)
+
+**Which route codes a move** (`read-routes` on FWA's mean). At the moved sets' moves the learned budget gate stands shut (0.000 to 0.009)
+and her face holds 0.92 to 0.998 of the reference. At a lowercase reversal's items 4 to 6 the fovea holds 0.997 of the reference while
+the gate passes 0.52 (the joined face 0.56); at items 1 to 3 the fovea holds 0.54, the gate 0.09 (joined 0.22). The fovea had learned
+the lowercase reversal; the gate, trained where her face is always right, would not let it speak. The five misses of §6.13 were
+read at the wrong link.
+
+**Joins read with no training** (`read-calibration`, `read-switch-parts`, `tools/switch_ruler.py`, the formal thread's G5 to G10; each
+row kind's rows alternate between a fit half and a read half). Read half, bits a row:
+
+| Join | Lowercase reversals | Lowercase copies | Close-capitals | Long copies | Code panel | Whole cross panel |
+|---|---|---|---|---|---|---|
+| the learned budget | 13.1 | 11.1 | 2.99 | 34.8 | 0.196 | 3.98 |
+| parallel meet, weights `1/H` | 4.75 | 7.20 | 3.61 | 14.7 | 0.208 | 3.45 |
+| parallel meet, weights `1/(τH)` | 4.44 | 7.11 | 3.66 | 9.05 | 0.201 | 3.43 |
+| series `m ∝ p f` | 2.82 | 3.34 | 7.99 | 8.70 | 0.175 | 3.71 |
+| series switched, ρ per kind by the joint code (a ruler's ceiling) | 2.82 | 3.34 | 2.99 | 8.70 | 0.175 | 3.07 |
+| series switched, ρ read from the question, lowercase held out of the fit | 3.19 | 3.36 | 3.03 | 8.74 | 0.177 | 4.23 (all rows) |
+
+The parallel meet averages two readings of one log face and so tempers her face wherever the fovea is broad (close-capitals). The
+series adds the fovea's evidence as a source in series and wins every move, but where the fovea is broad and wrong (close-capitals) it
+costs five bits. A switch `f′ = (1 − ρ) u + ρ f` restores her face there; fitted on the fovea's own code it never shuts (the fovea beats
+the uniform face almost everywhere), fitted on the joint code it shuts where the fovea's evidence harms her face, and the joint code's
+covector at its log-odds is the switch's EM (the formal thread's M6). Read from her read at the place, the switch carries the set and
+opens only partly on the lowercase moves (ρ 0.35, 0.07); read from the question's mean read alone, it opens on them (ρ 0.66, 0.84). The
+switched series is built (`fovea … switched`, its slopes over the question and its bias), its covectors exact against the code's
+difference on the host; the parallel meet's arm (GUESS_F25) runs beside FWA.
+
 ## 7. What this could repeat
 
 - **A form handed in place of one grown** (the hand chart, the handed bank): every facet here is located from her mutual loss and

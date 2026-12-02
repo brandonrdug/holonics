@@ -3462,6 +3462,68 @@ fn the_meet_pools_her_face_and_the_foveas_by_their_precisions_and_returns_the_co
     assert!(read >= 5 && 4 * agree >= 3 * read, "the meet's covector against the code's difference: {agree} of {read}");
 }
 
+/// [definition; the lead, December 2] **The switched series**: the word round-trips, and her logits' covector (through the fovea's map),
+/// the kinds' biases', the centres' and the switch's slopes' and bias's read against the code's difference.
+#[test]
+fn the_switched_series_adds_the_foveas_evidence_where_the_question_opens_it_and_returns_the_codes_difference() {
+    let past = true;
+    let mut field = circled_shaped(1);
+    let d = field.declaration;
+    let classes: Vec<usize> = [6usize, 1, 2, 3, 0, 3, 2, 1, 5, 7, 1, 2, 0, 1, 2, 5].iter().map(|&c| c % d.alphabet).collect();
+    let acts = [(0usize, 5usize, 9usize), (9usize, 13usize, 16usize)];
+    let mut fovea = crate::field::fovea::FoveaRows::founded(d.alphabet, d.width);
+    fovea.mirror = true;
+    field.fovea = Some(fovea.with_prior(3).unwrap().with_weigh().unwrap());
+    let mut sw = field.with_heard_joined(0, 0, crate::field::heard::HeardJoin::Fovea).unwrap().0;
+    let f = sw.fovea.as_mut().unwrap();
+    let (kk, dw) = (f.kinds(), f.width);
+    for (i, v) in f.weigh.iter_mut().enumerate() {
+        *v = if i < kk * dw { (((i * 7 + 3) % 9) as i32 - 4) << 17 } else if i == kk * dw { 1 << 15 } else { -(1 << 15) };
+    }
+    for (h, v) in f.prior.iter_mut().enumerate() {
+        *v = [1 << 16, -(1 << 15), 1 << 15][h];
+    }
+    f.switch = (0..=dw).map(|j| if j == dw { 1 << 14 } else { (((j * 5 + 2) % 7) as i32 - 3) << 18 }).collect();
+    let text = sw.to_text();
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the switch's word round-trips");
+    let code = |f: &Constitution| -> i64 { f.strand_pass_acted(&classes, false, past, false, &[], &acts).unwrap().faces.iter().zip(&classes).skip(1).map(|(fc, &c)| crate::field::ratio_code(fc.masses[c], fc.total)).sum() };
+    let pass = sw.strand_pass_acted(&classes, true, past, false, &[], &acts).unwrap();
+    assert!(pass.fovea_rho.iter().any(|&r| r > 0 && r < 1 << 16), "a switch between shut and open");
+    let mut g = vec![0i128; sw.material_len()];
+    sw.strand_returned(&classes, &classes, &pass, &mut g).unwrap();
+    let fat = sw.fovea_at().unwrap();
+    let at = fat + sw.fovea.as_ref().unwrap().k.len();
+    let w0 = at + 3;
+    let s0 = w0 + sw.fovea.as_ref().unwrap().weigh.len();
+    let mut kidx: Vec<usize> = (fat..fat + dw * dw).collect();
+    kidx.sort_by_key(|&e| std::cmp::Reverse(g[e].abs()));
+    let mut sidx: Vec<usize> = (s0..s0 + dw).collect();
+    sidx.sort_by_key(|&e| std::cmp::Reverse(g[e].abs()));
+    // (entry, nudge, its covector's grain over the nudge's): faces' grain entries 24 + 16 − 20, material slopes 40 + 24 − 20
+    let mut probes: Vec<(usize, i32, u32)> = kidx.into_iter().take(3).map(|e| (e, 1 << 12, 20)).collect();
+    probes.extend((at..at + 3).chain(w0 + kk * dw..w0 + kk * dw + 2).map(|e| (e, 1 << 12, 20)));
+    probes.push((s0 + dw, 1 << 12, 20));
+    probes.extend(sidx.into_iter().take(3).map(|e| (e, 1 << 16, 44)));
+    let (mut read, mut agree) = (0, 0);
+    for (e, delta, shift) in probes.into_iter().filter(|&(e, _, _)| g[e] != 0) {
+        let nudged = |delta: i32| {
+            let mut c = sw.clone();
+            let base = c.fovea_at().unwrap();
+            let fv = c.fovea.as_mut().unwrap();
+            let off = e - base;
+            let (k, p, w) = (fv.k.len(), fv.prior.len(), fv.weigh.len());
+            if off < k { fv.k[off] += delta } else if off < k + p { fv.prior[off - k] += delta } else if off < k + p + w { fv.weigh[off - k - p] += delta } else { fv.switch[off - k - p - w] += delta }
+            c
+        };
+        let measured = code(&nudged(delta)) - code(&nudged(-delta));
+        let predicted = (g[e] * 2 * i128::from(delta)) >> shift;
+        read += 1;
+        agree += usize::from((measured as i128 - predicted).abs() <= predicted.abs() / 4 + 64 * classes.len() as i128);
+        eprintln!("SWITCH_PROBE e={e} measured={measured} predicted={predicted}");
+    }
+    assert!(read >= 8 && 4 * agree >= 3 * read, "the switched series' covector against the code's difference: {agree} of {read}");
+}
+
 /// [definition; the lead, November 30] **A bank of circles at coprime periods**: its periods are primes spread by a circle's own band;
 /// each circle's gate closes in its period (the `P`-fold turn of its Cayley step lands within a grain's turn of one full turn) and holds
 /// two of its turns (`|γ|` at `1 − 1/(2P)` within a grain); founded, every face of the law and of a strand is the field's before it.

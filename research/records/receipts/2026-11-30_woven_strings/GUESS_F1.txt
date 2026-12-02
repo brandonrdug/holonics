@@ -780,3 +780,32 @@ gate. FWM2 (FWA0 with the word `meet`) trains 1,800 sections under e5uy beside F
   at +1,800.
 - F25d: FWM2's lowercase copies' items 1 to 3 under FWA's 2.896 bits a place.
 The rule: the line takes the meet (with what it stands on) where F25a or F25b holds with F25c.
+
+GUESS_F25 scored 2026-12-02 06:54 UTC, on p323 (FWM2 under e5uy against FWA under e5ux, both from FWA0; parity of e5uy EQUAL on FB2_fovmeet_parity, all
+3,138 entries of its weighing moved; gate 3 of e5uy EQUAL). Sections at a median of 984 ms. Paired, FWM2 - FWA (bits a row, z): +600 code
+-0.086 (-2.7), cross -1.443 (-5.9), the cross without its lowercase moves -0.203 (-2.0), long -10.37 (-7.8); +1,200 code -0.057 (-1.7),
+cross -1.251 (-5.1), -0.209 (-2.2), long +3.22 (+2.8); +1,800 code -0.070 (-2.5), cross -1.406 (-5.6), -0.294 (-3.4), long +7.75 (+4.2).
+Lowercase reversals' items 1 to 3 at +1,800: 1.607 bits a place under FWM2, 3.126 under FWA; items 4 to 6 0.004 against 0.937;
+lowercase copies' items 1 to 3 3.228 against 2.896. Writes at +1,800: lowercase moves 0 of 96 under both (a lowercase copy's first item
+drawn right in some rows, the second place drawn off: `copy s i d e o = s' i  i s ypoch`); cross 440 against 448 of 672, code 214
+against 226 of 256; squares: copy-reverse close 41 against 45, sums 40 against 41.
+(a) MISSED (1.61, against 1.5). (b) MISSED. (c) MISSED (the code panel better by 0.07, past its band; the long copies 7.7 bits a row
+worse at +1,800 after 10.4 better at +600). (d) MISSED.
+The rule: not taken. Read: the meet lets the fovea carry a lowercase reversal teacher-forced (items 4 to 6 at 0.004 bits a place, the
+first three at 1.6), and every cross kind but the lowercase moves codes 0.2 to 0.3 bits a row cheaper; her writes do not follow, and the
+long copies swing.
+
+GUESS_F26, the formal thread's G11 (fixed by them 06:27 UTC), entered 2026-12-02 06:54 UTC before its parity, gate 3 and run (e5uz). The switched series:
+under the fovea's budget her face and the fovea's own face join as evidence added, `m ∝ p f′`, `f′ = (1 − ρ) u + ρ f`, the switch `ρ =
+σ₂(rel(⟨a′, q̄⟩, 24) + b)` read from the question's mean read (zero outside every act, so the bias alone there), founded from the
+question-alone fit by the joint code on FWA0's three panels' fit halves with the lowercase moves held out (read-switch-parts on FWA0,
+tools/switch_ruler.py found=; its bias 3.18 bits, ρ 0.90 outside every act; that fit read on FWA0's own rows: lowercase reversals 10.6
+bits a row at ρ 0.09, lowercase copies 3.03 at ρ 0.21, close-capitals 4.16 against her face's 4.12, the code panel 0.312 against 0.371,
+long copies 8.38); her covector the joined residual, the kinds' and the switch's the joint code's (exact on the host). FWS (FWA0 with the
+switch) trains 1,800 sections under e5uz beside FWA (its control). The panels' fit halves of the moved kinds founded the switch, so their
+reads of those rows are not held; the lowercase rows are.
+- (a) lowercase reversals' items 1 to 3, teacher-forced, under 1.5 bits a place at +1,800;
+- (b) lowercase reversals written whole in at least a quarter of their rows;
+- (c) lowercase reversals under 3.6 and lowercase copies under 3.8 bits a row;
+- (d) close-capitals within 0.1 of the control, the code panel within ±0.05.
+The rule: the line takes the switched series where (a) or (b) holds with (d).
