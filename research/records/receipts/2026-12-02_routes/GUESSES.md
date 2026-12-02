@@ -376,3 +376,9 @@ The guesses:
 **G17**, fixed at 07:02Z for the lead, a host read on FWM2's mean. The operand's first place is the question's single change point of
 her news level, the split of the question's places into two runs that most separates their mean news. It holds in over 80% of the
 lowercase copy rows and of the capital copy rows.
+
+**G17 read by the lead** (relayed 07:04Z; `read-copy-terms` on FWM2's mean, cross panel). **HELD.** The rise
+`n₁n₂/n·(m₂ − m₁)²` is the question's single change point of her news level over places 1 to the act's first. It falls at the operand's
+first place in 32 of 32 rows of every move kind (copy, reverse, close) of every set (lowercase, capitals, digits, brackets). The
+arithmetic kinds read 0 of 32 to 0 of 64. There the ruler's "operand" is the place after the first space, not where a sum's operands
+begin, so that count reads the ruler's parse and not the law.

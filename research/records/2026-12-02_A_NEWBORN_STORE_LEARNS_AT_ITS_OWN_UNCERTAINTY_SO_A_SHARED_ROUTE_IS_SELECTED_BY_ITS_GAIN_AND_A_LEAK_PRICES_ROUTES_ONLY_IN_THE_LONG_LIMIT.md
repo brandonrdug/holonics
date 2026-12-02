@@ -338,6 +338,14 @@ on about half of the letter copies (18 and 17 of 32). Inside a random operand of
 large as the rise at its start. An edge is a change of the news's level: the split of the question into two runs that most separates
 their mean news, its single change point (G17).
 
+**G17 held** (07:04 UTC). The change point of her news level falls at the operand's first place in 32 of 32 rows of every move kind
+(copy, reverse, close) of every set (lowercase, capitals, digits, brackets). The copy's first source is in her own news at every set,
+with no parser, and a copy kind whose item `i` reads the edge plus `i − 1` has its landmark. The lead's order is:
+1. F26, the switched series;
+2. G13, the switch at its own gain;
+3. G16's founding read and the kinds' arm keyed on the question alone;
+4. the edge.
+
 ## 7. What this could repeat
 
 - **A temperature set by hand.** `P₀` is read from her face's spread, and the gain cools by the store's own information.
