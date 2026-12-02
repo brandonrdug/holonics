@@ -546,6 +546,14 @@ FWK founds by it beside FWRB, and G30 is its guess.
 - **No interior optimum outside acts.** The prior's founding fit on FWS0's prose has its optimum at the shut switch. There FWS0's open
   switch cost a full nat a place, and `b_out` is founded shut.
 
+**The founded state starts above its fit** (FWK0, the lead, 09:21 UTC). On the engine's own head and edge, FWK0 reads lowercase
+reversals at 1.15 bits a row (17 of 32 rows expected whole) and copies at 2.09 (11 of 32), 28.2 of the 64 rows expected whole against the
+fit's 24.4. The fit held her face at FWS0's. On the founded state her face reads the fovea's shares through the fovea's map `K`
+(`fovea_join`), so the joined face at a reversal's items 1 to 3 codes 0.39 bits a place where the fit read 0.56. A founding fit that
+holds the face it feeds fixed reads under what the founding gives, by what that face passes back. I first traced the gap to the read
+(a mean of masses against a mean of codes) from `read-fovea`'s doc comment, which named only one of its two lines. That trace missed:
+both figures are mean codes of the joined face. The comment now names each line and column.
+
 ## 7. What this could repeat
 
 - **A temperature set by hand.** `P₀` is read from her face's spread, and the gain cools by the store's own information.
@@ -558,6 +566,7 @@ FWK founds by it beside FWRB, and G30 is its guess.
   showed +0.007 nats a place where the writer, reading prose as strands, paid +0.41. An arm that changes the fovea or its switch is
   read on strands as well.
 - **An intercept carried where no fit read it.** The switch's bias was founded on acts and stood alone at every prose place.
+- **A trace read from a doc comment.** A figure quoted from a column is traced from the code that prints the column.
 
 ## 8. Receipts and scores
 
@@ -566,7 +575,7 @@ it was run. Four of the five arms hit. R2 missed on `b` at 40,000 sections (0.74
 guesses M1 to M4 were fixed at 05:56 UTC, before `meet.py` was written, and all four hit; M5 was fixed at 06:13 UTC before it was
 written, and hit; M6 was fixed at 06:19 UTC and hit, after its first run was corrected for an M-step that held only where `Z = 1`
 (GUESSES keeps both runs); M7 was fixed at 06:27 UTC, M7a hit and M7b missed its stated bound by the check's own round-off. M8 was fixed at 08:02 UTC before it was written; M8a and M8c hit, and M8b held three of its counts and missed the held switch's items 1 to 3 by 0.02. M9 was fixed at 08:10 UTC before it was written, and hit, and the lead's read of it on FWS's state found the writer drawing from the read (447.02 expected, 447 written). Of the lead's reads of this pass's guesses, G5 held once and missed once, G6 held three times and missed once, G7
-held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts, G10 held once and missed three times, G11 missed all four (the fourth on the better side), G12 and G17 held, G14 held half and G15 missed, G18 held on its four teacher-forced counts and missed its writes, G20 held two counts and missed one by its number (1.010 against 1.0), G23 could not be read as fixed, G24 missed all four, G21 held all five on its first read and three at the regularised optimum, G27 held two and missed two, G28 held four and missed one, G29 held all five; each miss's term is named in §6 and in GUESSES.
+held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts, G10 held once and missed three times, G11 missed all four (the fourth on the better side), G12 and G17 held, G14 held half and G15 missed, G18 held on its four teacher-forced counts and missed its writes, G20 held two counts and missed one by its number (1.010 against 1.0), G23 could not be read as fixed, G24 missed all four, G21 held all five on its first read and three at the regularised optimum, G27 held two and missed two, G28 held four and missed one, G29 held all five, and my trace of FWK0's 0.17 gap missed both causes; each miss's term is named in §6 and in GUESSES.
 
 R2's misread term: I took `b`'s climb under the leak to relax at the leak's own rate. That holds only when the comparison's own mode is
 fast against the leak, and here the line's rate times the residual is no faster (`η/ε = 4`).

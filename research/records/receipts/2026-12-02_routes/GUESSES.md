@@ -913,3 +913,15 @@ places (`crates/athena/src/ruler/tension.rs`). Two things differ from the ruler'
 
 **The check, fixed at 09:20Z.** Read with the same face and the same mean, the ruler's dump and the engine agree within 0.01 bits a
 place.
+
+**The 09:20Z trace, scored** (the lead, relayed 09:21Z). It missed on both causes. `read-fovea`'s `FOVEA_ITEM` line prints
+`face_millibits`, the mean code of the joined face at the written symbol, which is her face read through the fovea's map, and no mean of
+the fovea's shares. Both figures are mean codes, so no Jensen's gap stands between them. Misread term: I read the function's doc comment,
+which named only the `FOVEA` line's means of masses, and not the column the lead had quoted. The doc comment now names both lines and
+what each column is.
+
+**Where the 0.17 stands** (the lead). It lies between the founding fit's read and the founded state: lowercase reversals' items 1 to 3
+read 0.562 bits a place in the fit (rows 1.634) and 0.390 on FWK0 (rows 1.153). The fit held her face at FWS0's, while on the founded
+state she reads the fovea's shares through its map `K` (`fovea_join`), so the founding passes her more than the fit could see. FWK0 at
+its start: lowercase reversals 1.15 bits a row (16.99 of 32 rows expected whole), copies 2.09 (11.25 of 32), 28.2 of the 64 rows
+expected whole. G30 stands as fixed. The caution carried: a founding fit that holds her face fixed reads under what the founding gives.
