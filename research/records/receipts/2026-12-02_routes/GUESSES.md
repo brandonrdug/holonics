@@ -1665,3 +1665,40 @@ The fit on lined rows, so the close enters it, is the next single change after t
 - **G53a**, a premise read on Z″ with `read-item-faces` before the build: at least 70% of the plain copies' extra over Z sits at item 1.
 - **G53b**, with the head-edge centre and the refit: plain copies within 0.10 of Z's 2.108 or under it, lined copies under 1.25, lined
   reversals within 0.05 of 1.182, and lined `Σ 2^(−c)` at least 33 of 64.
+
+**G53 scored** (the lead, 13:52 UTC). Built on the host only (the card refuses the word): `headedge` after `edged`. At each place of her
+act, the run that reads the operand from its first place, `s₀ + (i − a)`, stands as its own kind after the close's, whatever its
+agreement: its evidence is that agreement plus its kind's log-weight, it takes the place of the held lag `d₀ = a − s₀`, and its bias is
+the weighing's third. The kinds were refit on the head face with the edges and this run in place (code 0.4125 a place; the run's bias
+−1.58 bits; the close held at zero). Z3 is FWRB's mean material with FWRB0's fovea, the edges, the run, the refit kinds and the head
+face.
+
+| Bits a row | Z3 | Z″ | Z |
+|---|---|---|---|
+| Plain lowercase copies | 0.333 | 2.696 | 2.108 |
+| Plain lowercase reversals | 0.947 | 0.965 | 0.944 |
+| Copy-capitals | 0.002 | 0.033 | 0.035 |
+| Close-capitals; sums | 2.188; 0.392 | | |
+| Plain cross | 2.730 | 2.848 | 2.815 |
+| Lined copies | 0.215 | 1.653 | 1.160 |
+| Lined reversals | 1.161 | 1.182 | 2.856 |
+| Lined `Σ 2^(−c)`, 64 lowercase moves | 45.00 | 30.59 | 25.22 |
+| Lined cross | 3.386 | 3.491 | 3.556 |
+| Code | 0.2690 | 0.2650 | 0.2615 |
+
+- **G53a HELD.** On Z″ against Z, 0.929 of the plain copies' extra 0.578 bits a row sits at the first item (1.894 → 2.431).
+- **G53b HELD** on all four parts.
+
+The writes wait on the card's realization of the two words; these are reads of code.
+
+The next term (derived, 13:52 UTC). A move is one run carried from her act's first place, and the edges fix the two runs a span admits:
+the copy run forward from the head edge, `s₀ + (i − a)`, and its reflection backward from the tail edge, `s₁ − 1 − (i − a)`, the screw
+and its reflection, the helical code's pairing of a strand with its reverse. Z3 stands the first as its own kind; the reversals still go
+through the mirror's hypotheses, which weigh nothing until letters agree, and the centres counted from `a`. The reflected run stands as
+its own kind beside the copy run, after the close's, with its evidence and bias as `headedge` has them, and the kinds are refit as Z3's.
+
+**G54**, fixed at 13:52Z, with the reflected run, refit and read as Z3.
+- **G54a.** Plain reversals under 0.50 bits a row (0.947), lined reversals under 0.50 (1.161), and the lined reversals' first item
+  under 0.40.
+- **G54b.** Copies within 0.05 of Z3's (0.333 plain, 0.215 lined), the lined `Σ 2^(−c)` at least 52 of 64, and code within 0.003 of
+  Z3's 0.2690.
