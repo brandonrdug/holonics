@@ -498,6 +498,20 @@ So the lesson of G10 holds at both levels: a key that reads the act's own place 
 carries the move. The kinds' arm comes before the key's gain, because its term is several times larger. G26 is its guess. The fit's
 biases drifted at flat code, so the founding stands at the regularised optimum, with the fit's own prior as the store's finite quality.
 
+**At the regularised optimum, and at the arm's own start** (the lead, 08:59 UTC).
+- **The drift was separation.** Held at the fit's prior, the biases converge near zero, and a lowercase reversal's items 1 and 2 read
+  0.88 and 0.45 bits a place at the floor. Its rows read 2.32 bits and its expected whole writes 11.32 of 32. A key that orders every
+  reversal and copy pair at 0.91 of its gap carries only about 0.4 of capitals' weight to item 1: order is not magnitude.
+- **The start already held the copies.** At FWS0, with the kinds at zero, lowercase copies read 2.36 bits a row (9.83 of 32 expected
+  whole), because the fovea's coincidences carry a copy with no key. FWS's training took them to 12.69, so G21's gain on copies repaired
+  damage.
+- **A founding that frees the centres alone trades copies for reversals.** Fitted at FWS0 with the held and mirror biases fixed and the
+  centres free, reversals fell from 6.43 to 3.16 bits a row and copies rose to 6.77. The centres took mass from the held lag on lowercase
+  copies.
+- **Every kind's slopes can be free.** `q̄` is zero outside acts, so no kind's slope touches prose. G27 frees all of them.
+- **No interior optimum outside acts.** The prior's founding fit on FWS0's prose has its optimum at the shut switch. There FWS0's open
+  switch cost a full nat a place, and `b_out` is founded shut.
+
 ## 7. What this could repeat
 
 - **A temperature set by hand.** `P₀` is read from her face's spread, and the gain cools by the store's own information.
@@ -518,7 +532,7 @@ it was run. Four of the five arms hit. R2 missed on `b` at 40,000 sections (0.74
 guesses M1 to M4 were fixed at 05:56 UTC, before `meet.py` was written, and all four hit; M5 was fixed at 06:13 UTC before it was
 written, and hit; M6 was fixed at 06:19 UTC and hit, after its first run was corrected for an M-step that held only where `Z = 1`
 (GUESSES keeps both runs); M7 was fixed at 06:27 UTC, M7a hit and M7b missed its stated bound by the check's own round-off. M8 was fixed at 08:02 UTC before it was written; M8a and M8c hit, and M8b held three of its counts and missed the held switch's items 1 to 3 by 0.02. M9 was fixed at 08:10 UTC before it was written, and hit, and the lead's read of it on FWS's state found the writer drawing from the read (447.02 expected, 447 written). Of the lead's reads of this pass's guesses, G5 held once and missed once, G6 held three times and missed once, G7
-held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts, G10 held once and missed three times, G11 missed all four (the fourth on the better side), G12 and G17 held, G14 held half and G15 missed, G18 held on its four teacher-forced counts and missed its writes, G20 held two counts and missed one by its number (1.010 against 1.0), G23 could not be read as fixed, G24 missed all four, G21 held all five; each miss's term is named in §6 and in GUESSES.
+held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts, G10 held once and missed three times, G11 missed all four (the fourth on the better side), G12 and G17 held, G14 held half and G15 missed, G18 held on its four teacher-forced counts and missed its writes, G20 held two counts and missed one by its number (1.010 against 1.0), G23 could not be read as fixed, G24 missed all four, G21 held all five on its first read and three at the regularised optimum; each miss's term is named in §6 and in GUESSES.
 
 R2's misread term: I took `b`'s climb under the leak to relax at the leak's own rate. That holds only when the comparison's own mode is
 fast against the leak, and here the line's rate times the residual is no faster (`η/ε = 4`).

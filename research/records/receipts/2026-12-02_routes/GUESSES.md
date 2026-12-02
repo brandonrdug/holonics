@@ -735,3 +735,56 @@ several times larger than the key's gain: 3.2 bits a row on reversals and 6.6 on
 - **G26c.** Lowercase copies under 8 bits a row.
 - **G26d.** The held passage on strands within 0.02 nats a place of FWRB's pair, close-capitals within 0.2 of FWRB, and the code panel
   within ±0.02.
+
+**Three reads by the lead** (relayed 08:59Z).
+
+1. **`b_out`'s founding on FWS0's prefix.** The read covered 220,113 places as strands, with the fovea joined. The fit has no interior
+   optimum: the shut switch is best.
+   - The code reads 1.349 nats a place at −8 bits, against her face alone at 1.346.
+   - At FWS0's 3.18 bits it reads 2.352, so FWS0's open switch cost prose a full nat a place at its founding.
+   - `b_out` is founded at −12 bits (`agent-inferred`), where the code stands within a thousandth of her face alone.
+   - From there it trains at the line's rate. FWRB (G25) is queued behind FWR.
+2. **G21 at the regularised optimum.** The biases were held at the fit's prior on FWS's `MEAN.1800`. They converge near zero (−0.10 to
+   0.12 at the mean `q̄`) with the code flat at 0.1783, so the drift was separation.
+3. **FWK's founding read on FWS0**, where FWS0's kinds stand at zero, under the running switch.
+
+| Lowercase kind | Start, no kinds fit | `q̄` key fitted (held and mirror biases at zero, centres free) |
+|---|---|---|
+| Reversals, bits a row | 6.43 | 3.16 |
+| Reversals, expected whole writes of 32 | 2.15 | 8.48 |
+| Copies, bits a row | 2.36 | 6.77 |
+| Copies, expected whole writes of 32 | 9.83 | 3.14 |
+
+At the start close-capitals read 3.25. FWS's training is what took copies from 2.36 to 12.69, so G21's gain on copies repaired that
+damage. The founding loses 4.4 bits a row on copies to win 3.3 on reversals, and FWK is held.
+
+**G21 scored at the regularised optimum.** These are the founding's own reads:
+- **G21a MISSED:** item 1 at `ρ` = 1 reads 0.880, not under 0.6.
+- **G21b MISSED:** item 2 reads 0.452, not under 0.4.
+- **G21c HELD:** rows read 2.32.
+- **G21d HELD:** `Σ` reads 11.32.
+- **G21e HELD:** 0.023.
+
+Copies read 5.74. The first read's items 1 and 2 leaned on centres climbing toward a store at rest.
+
+**The misread term.** A key that orders every lowercase reversal and copy pair at 0.91 of its gap need not move 0.91 of capitals'
+weight. At its own prior it carries about 0.4 of item 1's gap (1.42 to 0.88, against capitals' 0.12). Order is not magnitude.
+
+**`b_out`'s founding.** With no interior optimum, where on the flat side it stands is a choice. At −12 bits and the line's rate it cannot
+reopen if the fovea later learns prose sources. Its own gain, G4's law with `P` wide where the information is near zero, lets evidence
+reopen it. That is a later term.
+
+**FWK's trade.** With the held and mirror biases fixed and the centres free, the fit could raise only the centres. On lowercase copies
+the centres took mass from the held lag, which the coincidences already put right. `q̄` is zero outside acts, so every kind's `q̄` slopes
+can be free without touching prose, and only the held and mirror biases need fixing.
+
+**G27**, fixed at 09:01Z for the lead: a host founding read on FWS0 under the running switch. Every kind's `q̄` slopes are free, the held
+and mirror biases stand at zero, and the centres' biases are free. It is regularised at the fit's prior, fitted on the moved kinds, and
+read on lowercase, held out and whole.
+- **G27a.** Lowercase copies under 2.8 bits a row.
+- **G27b.** Lowercase reversals under 3.5 bits a row.
+- **G27c.** `Σ_rows 2^(−c_row)` over the 64 lowercase copy and reversal rows over 14, against 11.98 at the start.
+- **G27d.** Close-capitals within 0.3 of 3.25.
+
+If G27a misses, `q̄` at FWS0 cannot tell a lowercase copy from a lowercase reversal. The next term is then the template read apart from
+its operand, from G17's edge. If FWRB's read repeats FWS's copy damage, the `question` word is the training-time term beside FWRB.
