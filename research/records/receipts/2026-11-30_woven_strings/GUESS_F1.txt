@@ -736,3 +736,27 @@ under e5ux beside FWA (its control).
 - F24d: the lowercase copies' items 1 to 3 within ±0.3 bits a place of FWA's (the centres read wrong at a copy, and her state there tells
   them so).
 The rule: the line takes the own comparison at the centres (with what it stands on) where F24a or F24b holds with F24c.
+
+GUESS_F23 scored 2026-12-02 05:14 UTC, on p322 (FWA under e5ux against FWW under e5uv, both from FWW0's state; parity of e5ux EQUAL on FB2_fovac_parity,
+all 3,138 entries of its weighing moved; gate 3 of e5ux EQUAL). Sections at a median of 988 ms. Paired, FWA - FWW (bits a row, z): +600
+code +0.103 (+3.1), cross +1.161 (+6.5), the cross without its lowercase moves +0.336 (+3.2), long -2.53 (-1.6); +1,200 code +0.061
+(+1.8), cross +1.105 (+6.4), +0.300 (+3.2), long -2.03 (-1.2); +1,800 code +0.090 (+2.9), cross +1.169 (+6.6), +0.292 (+3.2), long +0.08
+(+0.0). Lowercase reversals' items 1 to 3 at +1,800: 3.126 bits a place under FWA, 3.682 under FWW (items 4 to 6 0.937 against 0.956);
+lowercase copies' items 1 to 3 2.896 against 2.451. Writes at +1,800: lowercase moves 0 of 96 under both; cross 448 against 455 of 672,
+code 226 against 219 of 256; squares: copy-reverse close 45 against 40, sums 41 against 45. The question's slopes at FWA's mean of +1,800
+stand at 0.080 to 0.114 a unit of her read (root mean square), her read's at 0.036 to 0.058; the centres -0.12 to -0.05 bits.
+(a) MISSED (0.56 bits lower, short of the bound). (b) MISSED. (c) MISSED (the cross panel's other kinds 0.29 to 0.34 bits a row worse,
+the code panel 0.06 to 0.10).
+The rule: not taken. Read: the question's read moves the reversals' first items most of any arm tonight and costs every other kind of
+the cross panel: its slopes grew twice her read's, on a mean read that holds one sign over a whole act.
+
+GUESS_F24 scored 2026-12-02 05:44 UTC, on p322 (FWB against FWA, both under e5ux from FWA0's state). Sections at a median of 969 ms. Paired, FWB - FWA
+(bits a row, z): +600 code +0.406 (+9.7), cross +0.525 (+5.2), the cross without its lowercase moves +0.859 (+9.0), long +44.0 (+7.3);
++1,200 code +0.348 (+7.9), cross +0.481 (+4.7), +0.744 (+7.1), long +57.1 (+8.0); +1,800 code +0.325 (+6.8), cross +0.276 (+3.3), +0.551
+(+6.9), long +64.7 (+8.6). Lowercase reversals' items 1 to 3 at +1,800: 4.017 bits a place under FWB, 3.126 under FWA; lowercase copies'
+items 1 to 3 2.820 against 2.896. Writes at +1,800: lowercase moves 0 of 96 under both; cross 433 against 448, code 223 against 226;
+squares: copy-reverse close 38 against 45, sums 38 against 41. The centres at FWB's mean of +1,800: -0.039 to -0.035 bits.
+(a) MISSED. (b) MISSED. (c) MISSED (the long copies 65 bits a row worse). (d) HELD.
+The rule: not taken. Read: the fovea's own comparison, at the centres alone, still taught the question's slopes (which the centres share
+with nothing, but whose read is the whole act's) to stand the centres up at every act, and the long copies, whose answers are acts, paid
+65 bits a row.

@@ -402,6 +402,35 @@ the written symbol, `−log₂ q_f(x)`, `q_f(x) = f(x) + f_∅/A`, its no-source
 would return the same silence). Its covector to a kind is `W_k − F_k(x)/q_f(x)` bits a bit, exact against its own code's difference on
 the host (`own`, GUESS_F22). The two comparisons are summed at the kinds; the map `K` and her face keep the budget's alone.
 
+## 6.13 Where the key stands, and five misses on the first item (December 2, 03:10 to 06:00 UTC)
+
+**The key stands apart in the question.** Fitted on the reversals against the copies of the sets her mix moves and read on the
+lowercase letters, her read tells a reversal from a copy at the fitted gap at every place inside the question's verb (half gap 0.95 to
+1.00), less as the items enter (0.40 to 0.67), at a fifth of it where she answers (0.18), and at 0.91 of it averaged over the question.
+What a move is and what it moves are apart in the question and mixed in her state where she answers. So each act carries its
+question's first place, and the kinds read the question's mean read beside her read (`asked`).
+
+**The arms of the night** (the receipt holds each with its control and scatter): one change each, 1,800 sections from one state.
+
+| Arm | Change | Lowercase reversals, items 1 to 3 (bits a place) | Other cost | Taken |
+|---|---|---|---|---|
+| FWQ (F20) | the prior relative to her act | 3.39 (control 3.37) | none | no |
+| FWW (F21) | the kinds weighed by her read | 3.68 (control 3.39) | none | no |
+| FWO (F22) | the fovea's own comparison at every kind | 3.46 (control 3.68) | code +0.14, long copies +4.5 a row | no |
+| FWA (F23) | the kinds read the question | 3.13 (control 3.68) | cross's other kinds +0.29 to +0.34 a row | no |
+| FWB (F24) | its own comparison at the centres | 4.02 (control 3.13) | long copies +65 a row | no |
+
+No arm wrote a lowercase move whole (0 of 96 each). Teacher-forced, the mirror still carries a lowercase reversal from its fourth item
+(0.85 to 1.33 bits a place at items 4 to 6).
+
+**What the misses say.** The place operator is never credited where the general route is needed and cheap: at a moved set's first item
+her face's own route already writes the reference, so the joined comparison returns nothing to the fovea there, and every part laid to
+select the operator either learns from the acts where it reads wrong (the prior, the weighing) or, given its own comparison, leans the
+joined face toward itself wherever her face was the better receiver (the code panel, the long copies). A comparison alone does not
+make the general route win; what decides between two routes that both explain the moved sets is their price. That is the lens of
+affordability (Brandon, December 1 21:37 UTC): closure by the cheapest sufficient account, which a deposit with no upkeep never
+charges. A length beside it: at the line's rate a bias on the faces' grain travels at most 0.44 bits in 1,800 sections.
+
 ## 7. What this could repeat
 
 - **A form handed in place of one grown** (the hand chart, the handed bank): every facet here is located from her mutual loss and
