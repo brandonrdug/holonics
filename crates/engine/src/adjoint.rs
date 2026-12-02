@@ -1265,6 +1265,9 @@ impl Constitution {
                 g[w0 + kk * sw + k] += v;
             } else if f.head_edge && k == 3 + f.prior.len() {
                 g[w0 + kk * sw + 2] += v;
+            } else if f.units && k >= f.unit_base() {
+                // [the formal thread's E1] each unit kind's bias after the run from the head edge's
+                g[w0 + kk * sw + 2 + usize::from(f.head_edge) + k - f.unit_base()] += v;
             }
             if v == 0 {
                 continue;
@@ -1272,7 +1275,8 @@ impl Constitution {
             for (j, &r) in read.iter().enumerate() {
                 g[w0 + k * sw + j] += v * i128::from(r);
             }
-            // the question's slopes take the question's mean read; its path back into her reads is held
+            // the question's slopes take the question's mean read; its path back into her reads is held ([the formal thread's E1] the unit
+            // kinds' question slopes take theirs too, and the deposit holds them, `FoveaRows::held_read_slopes`)
             if let Some(q) = question.filter(|_| f.asked) {
                 for (j, &r) in q.iter().enumerate() {
                     g[w0 + k * sw + dw + j] += v * i128::from(r);

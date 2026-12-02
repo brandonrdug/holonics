@@ -1895,10 +1895,12 @@ pub fn write_sentence_panel(args: &[String]) -> Result<()> {
 /// `train:KIND:N<TAB>EXPRESSION = <TAB>ANSWER`: the rows a line trains on (no held record among them), for a founding read made on the line's
 /// own material rather than on a held panel (the switch's founding, `tools/switch_ruler.py found=`). A ruler's rows.
 pub fn write_cross_rows(args: &[String]) -> Result<()> {
-    use crate::world::{cross_record_lengths, cross_record_mixed, KINDS};
+    use crate::world::{cross_record_lengths, cross_record_mixed, worked, KINDS};
     let lengths = args.len() == 5 && args[4] == "lengths";
-    if args.len() != 4 && !lengths {
-        return Err("write-cross-rows OUT COUNT KEY [lengths]".into());
+    // [the lead, December 2, the formal thread's E1] with `worked`, a product's answer is its worked chain (the terrain's word `worked`)
+    let worked_rows = args.len() == 5 && args[4] == "worked";
+    if args.len() != 4 && !lengths && !worked_rows {
+        return Err("write-cross-rows OUT COUNT KEY [lengths|worked]".into());
     }
     let out = Path::new(&args[1]);
     if out.exists() {
@@ -1910,7 +1912,8 @@ pub fn write_cross_rows(args: &[String]) -> Result<()> {
     for (kind, name) in KINDS.iter().enumerate() {
         for n in 0..count {
             let (e, a) = if lengths { cross_record_lengths(kind, key + n, false, true, true) } else { cross_record_mixed(kind, key + n, false) };
-            text.push_str(&format!("train:{name}:{n}\t{} = \t{}\n", String::from_utf8_lossy(&e), String::from_utf8_lossy(&a)));
+            let a = if worked_rows { worked(&e).unwrap_or(a) } else { a };
+            text.push_str(&format!("train:{name}:{n}\t{} = \t{}\n", String::from_utf8_lossy(&e), String::from_utf8_lossy(&a).replace('\n', "\\n")));
         }
     }
     write_new(out, text.as_bytes())?;

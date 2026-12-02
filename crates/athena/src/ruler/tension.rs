@@ -3401,9 +3401,10 @@ pub fn read_panel_code(args: &[String]) -> Result<()> {
 /// [measurement; the lead, December 2, the formal thread's U3] `read-place-shares UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE
 /// STATE_SHA PREFIX`: **her face at every place of a reference, teacher-forced**: each row of `TABLE` whose label begins with `PREFIX`
 /// (its prompt, its reference and a lined field `A2,Q` where it holds one, `tools/lined_panel.py`) read by two streams with its reference
-/// as her act, and at each of the reference's places a line `PLACE label k x joined her rho top`: the place's index in the reference, the
+/// as her act, and at each of the reference's places a line `PLACE label k x joined her rho top fovea`: the place's index in the reference, the
 /// written class, the joined face's share of it and her own face's (thousandths of a share are not cut: six places), the switch's `ρ`
-/// there, and whether the joined face's top is the written class (a ruler's top, named one). A ruler reads the places by kind
+/// there, whether the joined face's top is the written class (a ruler's top, named one), and the reader's (the fovea's) own share of the
+/// written class. A ruler reads the places by kind
 /// (`tools/unfold_world.py`'s `worked_sources`). A reading: nothing is trained.
 #[allow(clippy::float_arithmetic, clippy::cast_precision_loss)]
 pub fn read_place_shares(args: &[String]) -> Result<()> {
@@ -3434,14 +3435,16 @@ pub fn read_place_shares(args: &[String]) -> Result<()> {
             let from = classes.len();
             classes.extend(codec.encode(reference).map_err(|e| e.to_string())?);
             let acts = lined_acts(&codec, prompt, lined.as_deref(), from, classes.len())?;
-            let (joined, rho, _) = field.strand_faces_rho_acted(&classes, past, second, &acts).map_err(|e| e.to_string())?;
+            let (joined, rho, fov) = field.strand_faces_rho_acted(&classes, past, second, &acts).map_err(|e| e.to_string())?;
             let hers = field.strand_faces_of(&classes, past, second).map_err(|e| e.to_string())?;
             let mut out = String::new();
             for t in from..classes.len() {
                 let x = classes[t];
                 let top = joined[t].masses.iter().enumerate().max_by_key(|&(_, &m)| m).map(|(c, _)| c) == Some(x);
                 let r = rho.get(t).copied().unwrap_or(0) as f64 / 65536.0;
-                out.push_str(&format!("PLACE\t{label}\t{}\t{x}\t{:.6}\t{:.6}\t{r:.4}\t{}\n", t - from, share(&joined[t], x), share(&hers[t], x), u8::from(top)));
+                // [the formal thread, 21:51 UTC] and the reader's own share of the written class (the fovea's shares there)
+                let fx = fov.get(t).and_then(|v| v.iter().find(|&&(c, _)| c == x)).map_or(0.0, |&(_, sh)| sh as f64 / 65536.0);
+                out.push_str(&format!("PLACE\t{label}\t{}\t{x}\t{:.6}\t{:.6}\t{r:.4}\t{}\t{fx:.6}\n", t - from, share(&joined[t], x), share(&hers[t], x), u8::from(top)));
             }
             Ok(out)
         })
@@ -4004,10 +4007,12 @@ fn news_edge(field: &holonics_engine::field::Constitution, classes: &[usize], fr
 /// for `tools/kind_ruler.py`. A
 /// reading: nothing is trained.
 pub fn read_kind_parts(args: &[String]) -> Result<()> {
-    if args.len() < 10 || args[10..].iter().any(|w| w != "head" && w != "stop" && w != "lined") {
-        return Err("read-kind-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT [head] [stop] [lined]".into());
+    if args.len() < 10 || args[10..].iter().any(|w| w != "head" && w != "stop" && w != "lined" && w != "reads") {
+        return Err("read-kind-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT [head] [stop] [lined] [reads]".into());
     }
     let head = args[10..].iter().any(|w| w == "head");
+    // [the lead, December 2, the formal thread's E1] with `reads`, her read at each place last on its line (the unit kinds' key reads it)
+    let with_reads = args[10..].iter().any(|w| w == "reads");
     // [the formal thread's G34] with `lined`, each row laid as a training region lays its records: its kind's previous row (the kind's
     // last for its first) as a known record, its line end, then the row, each an act, the row's reference closed by its line end; the
     // edges read off the earlier act where it maps (`FoveaRows::span_by_earlier_act`), else the news change points, both printed
@@ -4087,7 +4092,8 @@ pub fn read_kind_parts(args: &[String]) -> Result<()> {
             for t in (*from).max(1)..classes.len() {
                 let (x, cp, lags, terms) = &parts[t - 1];
                 let hy: Vec<String> = lags.iter().map(|(c, e, k, at)| format!("{c}:{e}:{k}:{at}")).collect();
-                out.push_str(&format!("{label}\t{}\t{x}\t{}\t{qs}\t{}\t{}{hs}\n", t - from, join(cp), hy.join(" "), join(terms)));
+                let rs = if with_reads { format!("\t{}", join(&reads[t].iter().map(|&v| i64::from(v)).collect::<Vec<_>>())) } else { String::new() };
+                out.push_str(&format!("{label}\t{}\t{x}\t{}\t{qs}\t{}\t{}{hs}{rs}\n", t - from, join(cp), hy.join(" "), join(terms)));
             }
             Ok(out)
         })
@@ -4485,11 +4491,14 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         // [the formal thread's G53] where the run from the head edge stands, the fit's last two biases are the close's (held at zero: it has
         // no slot) and the run's, which takes the weighing's third bias
         let (mut weigh, mut adds) = (weigh, adds);
-        if f.head_edge && adds.len() == f.prior.len() + 2 && weigh.len() + 1 == f.weigh.len() {
+        // [the lead, December 2, the formal thread's E1] where the units stand, the fit's biases after the run from the head edge's are the
+        // unit kinds', each taking its own slot after it
+        let unit_n = if f.units { holonics_engine::field::fovea::UNIT_KINDS } else { 0 };
+        if f.head_edge && adds.len() == f.prior.len() + 2 + unit_n && weigh.len() + 1 + unit_n == f.weigh.len() {
             if adds[f.prior.len()] != 0 {
                 return Err("a close's bias with no slot to hold it".into());
             }
-            weigh.push(adds[f.prior.len() + 1]);
+            weigh.extend_from_slice(&adds[f.prior.len() + 1..]);
             adds.truncate(f.prior.len());
         }
         if !f.asked || f.weigh.len() != weigh.len() || f.prior.len() != adds.len() {
@@ -4521,6 +4530,20 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
     // [the lead, December 2, the formal thread's G33] `edged`: on a state whose fovea's hypotheses are weighed, the acts' edges and the close
     // (its row of slopes at zero)
     // [the lead, December 2, the formal thread's G53] `headedge`: the run from the head edge laid at zero, a kind after the close's
+    // [the lead, December 2, the formal thread's E1] `units`: on a state whose fovea's edges stand with its opening unit declared, the
+    // units' edges and the run begun at an edge laid at zero, kinds after the run from the head edge
+    if args.len() == 5 && args[4] == "units" {
+        let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+        let out = learner.with_fovea_units().map_err(|e| e.to_string())?;
+        let path = Path::new(&args[3]);
+        if path.exists() {
+            return Err(format!("{} exists", path.display()).into());
+        }
+        let f = out.field.fovea.as_ref().ok_or("no fovea")?;
+        println!("FOUND_FOVEA_UNITS kinds={} biases={}", f.kinds(), f.bias_count());
+        write_new(path, out.to_text().as_bytes())?;
+        return Ok(());
+    }
     if args.len() == 5 && args[4] == "headedge" {
         let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
         let out = learner.with_fovea_head_edge().map_err(|e| e.to_string())?;

@@ -1878,6 +1878,25 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
+    /// [definition; the lead, December 2, the formal thread's E1] **The learner whose fovea priors a move's first place at the units' edges**
+    /// ([`crate::field::fovea::FoveaRows::units`]): the unit kinds' rows and biases laid at zero in the weighing, every other entry where it
+    /// stood with its moments.
+    pub fn with_fovea_units(&self) -> Result<Self> {
+        let Some(f) = self.field.fovea.as_ref() else { return refuse("the units' edges on a field with no fovea") };
+        let at = self.field.fovea_at().ok_or(TowerError::Refused("a fovea with no place in the material"))?;
+        let w0 = at + f.k.len() + f.prior.len();
+        let old_end = w0 + f.weigh.len();
+        let total = self.field.material_len();
+        let (united, weigh_from) = f.with_units()?;
+        let mut field = self.field.clone();
+        field.fovea = Some(united);
+        let from: Vec<Option<usize>> = (0..w0).map(Some).chain(weigh_from.into_iter().map(|o| o.map(|i| w0 + i))).chain((old_end..total).map(Some)).collect();
+        if from.len() != field.material_len() {
+            return refuse("the units' edges whose material does not map whole");
+        }
+        self.with_field_mapped(field, from)
+    }
+
     /// [definition; the lead, December 1] **The learner whose chart reads the balance** ([`Constitution::with_chart_balance`]).
     pub fn with_chart_balance(&self) -> Result<Self> {
         let (field, from_map) = self.field.with_chart_balance()?;

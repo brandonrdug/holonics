@@ -604,6 +604,12 @@ impl Constitution {
                 _ => None,
             };
             let words: Vec<&str> = if opening.is_some() { words[..words.len() - 2].to_vec() } else { words };
+            // [the lead, December 2, the formal thread's E1] `units` after `edged` and `headedge` ([`crate::field::fovea::FoveaRows::units`])
+            let units = words.last() == Some(&"units");
+            let words: Vec<&str> = if units { words[..words.len() - 1].to_vec() } else { words };
+            if units && opening.is_none() {
+                return refuse("a fovea's `units` with no opening unit to mark them");
+            }
             // [the lead, December 2] `mirror`, then `prior H` ([`crate::field::fovea::FoveaRows::prior`]), its line after the map's
             // [the lead, December 2] then `weighed` ([`crate::field::fovea::FoveaRows::weigh`]), its line after the prior's
             // [the lead, December 2] and after it `asked`, then `own` or `own-centres` ([`crate::field::fovea::FoveaRows::own`])
@@ -674,10 +680,18 @@ impl Constitution {
             fovea.edged = edged;
             fovea.head_edge = head_edge;
             fovea.opening = opening;
+            fovea.units = units;
+            if units && !edged {
+                return refuse("a fovea's `units` not after `edged`");
+            }
+            // [the formal thread's E1] the units' kinds are built under the switched series alone
+            if units && !switched {
+                return refuse("a fovea's `units` beside a join other than the switched series");
+            }
             if edged && (fovea.weigh.is_empty() || fovea.prior.is_empty() && fovea.kinds() < 3) {
                 return refuse("a fovea's `edged` with no weighing");
             }
-            if !fovea.weigh.is_empty() && fovea.weigh.len() != fovea.kinds() * fovea.slope_width() + 2 + usize::from(fovea.head_edge) {
+            if !fovea.weigh.is_empty() && fovea.weigh.len() != fovea.kinds() * fovea.slope_width() + fovea.bias_count() {
                 return refuse("a fovea's weighing that is not a row a kind (the close's with `edged`) and two biases");
             }
             if gained && gain.len() != fovea.gain_len() {
