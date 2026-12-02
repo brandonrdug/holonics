@@ -379,14 +379,21 @@ impl crate::field::Constitution {
         Ok(self.strand_pass_with(classes, false, past, second)?.faces)
     }
 
+    /// [`Constitution::strand_faces_of`] with the first places of her acts ([`crate::field::Region::acts`]), where the fovea's prior reads.
+    pub fn strand_faces_acted(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize)]) -> Result<Vec<crate::field::TowerFace>> {
+        Ok(self.strand_pass_acted(classes, false, past, second, &[], acts)?.faces)
+    }
+
     /// [measurement; the lead, December 1] **Each row's code over its own answer**, read by two streams: for each row and its answer's
-    /// first place `from`, `Σ_(t ≥ from) −log₂ p̂_t(u_t)` on the code's grain, with the places counted. The reference answer's own code at
+    /// first place `from` (her act's, [`crate::field::Region::acts`]), `Σ_(t ≥ from) −log₂ p̂_t(u_t)` on the code's grain, with the places counted. The reference answer's own code at
     /// the panel's rows, a read whose scatter is the rows' and not a draw's (a write is a draw at the field's temperature).
     pub fn strand_codes_from(&self, rows: &[(Vec<usize>, usize)], past: bool, second: bool) -> Result<Vec<(i64, usize)>> {
         use rayon::prelude::*;
         rows.par_iter()
             .map(|(classes, from)| -> Result<(i64, usize)> {
-                let pass = self.strand_pass_with(classes, false, past, second)?;
+                // [the lead, December 2] the reference is her act: the fovea's prior reads from its first place
+                let acts = [(*from, classes.len())];
+                let pass = self.strand_pass_acted(classes, false, past, second, &[], if *from < classes.len() { &acts[..] } else { &[] })?;
                 let mut code = 0i64;
                 let mut n = 0usize;
                 for (f, &u) in pass.faces.iter().zip(classes).skip((*from).max(1)) {

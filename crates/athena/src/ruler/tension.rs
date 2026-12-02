@@ -724,16 +724,19 @@ pub fn write_next(args: &[String], realization: &mut dyn holonics_engine::realiz
             .zip(&written)
             .map(|(row, w)| {
                 let mut classes: Vec<usize> = row.2.iter().chain(w.iter()).copied().collect();
+                // [the lead, December 2] her act begins at her first written place (where a window drops it, the act is out of view)
+                let mut act = Some(row.2.len());
                 if let Some(n) = window {
                     let from = classes.len().saturating_sub(n);
                     classes.drain(..from);
+                    act = act.and_then(|a| a.checked_sub(from));
                 }
                 classes.push(void);
                 let mut open = vec![false; classes.len()];
                 *open.last_mut().expect("a region of one place or more") = true;
                 if strand {
                     let n = classes.len();
-                    return OwnedRegion { strand: true, past, second, ..OwnedRegion::plain(classes, vec![false; n]) };
+                    return OwnedRegion { strand: true, past, second, acts: act.map(|a| (a, n)).into_iter().collect(), ..OwnedRegion::plain(classes, vec![false; n]) };
                 }
                 OwnedRegion { before: known, past: known && past, second: known && second, ..OwnedRegion::plain(classes, open) }
             })
@@ -3181,7 +3184,8 @@ pub fn read_fovea(args: &[String]) -> Result<()> {
         .par_iter()
         .map(|(kind, classes, from)| -> std::result::Result<(String, u128, u128, u128, u64, Items), String> {
             let mut items: Items = [[(0, 0, 0); 2]; BUCKETS];
-            let faces = learner.field.strand_faces_of(classes, past, second).map_err(|e| e.to_string())?;
+            let acts = [(*from, classes.len())];
+            let faces = learner.field.strand_faces_acted(classes, past, second, if *from < classes.len() { &acts[..] } else { &[] }).map_err(|e| e.to_string())?;
             // the code her face gave each place's symbol, on the code's grain (place 0 has no face)
             let code: Vec<i64> = (0..classes.len()).map(|t| if t == 0 { 0 } else { holonics_engine::field::ratio_code(faces[t].masses[classes[t]], faces[t].total) }).collect();
             let (mut on_true, mut share_all, mut face_true, mut n) = (0u128, 0u128, 0u128, 0u64);
@@ -3293,8 +3297,32 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
+    // [the lead, December 2] `prior H`: on a state whose fovea's mirror reads, the prior relative to her act, `H` centres at zero; `prior H
+    // planted` sets each centre off zero for a parity
+    if (args.len() == 6 || args.len() == 7) && args[4] == "prior" {
+        let count: usize = args[5].parse().map_err(|_| "a prior whose count is not a count")?;
+        let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+        let mut out = learner.with_fovea_prior(count).map_err(|e| e.to_string())?;
+        if args.len() == 7 {
+            if args[6] != "planted" {
+                return Err("found-fovea STATE STATE_SHA OUT prior H [planted]".into());
+            }
+            let f = out.field.fovea.as_mut().ok_or("no fovea")?;
+            let one = 1i32 << holonics_engine::field::FACE_BITS;
+            for (h, v) in f.prior.iter_mut().enumerate() {
+                *v = if h % 2 == 0 { one * (h as i32 + 1) } else { -(one / 2) };
+            }
+        }
+        let path = Path::new(&args[3]);
+        if path.exists() {
+            return Err(format!("{} exists", path.display()).into());
+        }
+        println!("FOUND_FOVEA_PRIOR centres={count}");
+        write_new(path, out.to_text().as_bytes())?;
+        return Ok(());
+    }
     if !(args.len() == 4 || (args.len() == 5 && (args[4] == "planted" || preview)) || (args.len() == 6 && preview && args[5] == "planted")) {
-        return Err("found-fovea STATE STATE_SHA OUT [planted | preview [planted] | mirror]".into());
+        return Err("found-fovea STATE STATE_SHA OUT [planted | preview [planted] | mirror | prior H [planted]]".into());
     }
     let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
     let out = Path::new(&args[3]);

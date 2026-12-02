@@ -371,7 +371,7 @@ impl<'c> Resident<'c> {
     }
 
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn reverse(&self, field: &Constitution, words: &mut Words, ticks: &[Tick<'c>], (clocks, base_clock): (&[Option<CardClock<'c>>], [u64; 7]), g: &CardBuffer<'c, i128>, fread: &CardBuffer<'c, i32>, fscale: &CardBuffer<'c, i128>, lift: &CardBuffer<'c, i64>, masses: &CardBuffer<'c, u64>, totals: &CardBuffer<'c, i128>, classes: &[u32], unresolved: &[u8], site_pos: &[u32], mix_off: &[u32], mix_class: &[u32], mix_share: &[u32], site_weight: &[(u64, u64)], ported: &(Vec<u32>, Vec<i64>), sites: usize, pairs: usize, mut tower: Option<(&mut TowerRun<'c>, &TowerBatch<'c>)>, early_clocks: Option<(Pooled<'c, i128>, Pooled<'c, i128>)>, loud: Option<(&CardBuffer<'c, i128>, &CardBuffer<'c, i64>, &CardBuffer<'c, i64>)>, heard: Option<(u64, u64, u64, u64, u64)>, woven: Option<(u64, u64, &[(usize, usize)])>, chart: Option<(u64, u64, u32, u32, u32, u64)>, fovea: Option<(u64, u64, u64, u64, (u64, u64, u64, u32))>) -> Result<()> {
+    pub(crate) fn reverse(&self, field: &Constitution, words: &mut Words, ticks: &[Tick<'c>], (clocks, base_clock): (&[Option<CardClock<'c>>], [u64; 7]), g: &CardBuffer<'c, i128>, fread: &CardBuffer<'c, i32>, fscale: &CardBuffer<'c, i128>, lift: &CardBuffer<'c, i64>, masses: &CardBuffer<'c, u64>, totals: &CardBuffer<'c, i128>, classes: &[u32], unresolved: &[u8], site_pos: &[u32], mix_off: &[u32], mix_class: &[u32], mix_share: &[u32], site_weight: &[(u64, u64)], ported: &(Vec<u32>, Vec<i64>), sites: usize, pairs: usize, mut tower: Option<(&mut TowerRun<'c>, &TowerBatch<'c>)>, early_clocks: Option<(Pooled<'c, i128>, Pooled<'c, i128>)>, loud: Option<(&CardBuffer<'c, i128>, &CardBuffer<'c, i64>, &CardBuffer<'c, i64>)>, heard: Option<(u64, u64, u64, u64, u64)>, woven: Option<(u64, u64, &[(usize, usize)])>, chart: Option<(u64, u64, u32, u32, u32, u64)>, fovea: Option<(u64, u64, u64, u64, (u64, u64, u64, u32), (u64, u64, u32))>) -> Result<()> {
         let d = field.declaration;
         let (dw, m, a) = (d.width, d.complex(), d.alphabet);
         let m2 = 2 * m;
@@ -471,7 +471,7 @@ impl<'c> Resident<'c> {
         }
         // [the lead, December 1] The fovea's map's covector from the logits' final covector (`field_fovea_back`), fetched for the material past
         // the card's.
-        if let Some((fcp, fvp, fnp, _, (fc2p, fv2p, fn2p, preview))) = fovea {
+        if let Some((fcp, fvp, fnp, _, (fc2p, fv2p, fn2p, preview), _)) = fovea {
             // [the lead, December 1 12:40 UTC] the map over the read's word, `δK` `[D][D]` (the host's `FoveaRows::returned`); [18:20 UTC] and the
             // parafovea's `δK₂` after it where the fovea previews
             let dw = field.declaration.width;
@@ -553,11 +553,28 @@ impl<'c> Resident<'c> {
                 self.launch("field_heard_back_gate", Self::cells((dw + 1) as u64), THREADS, &mut [arg(words), arg(&mut dgp), arg(&mut rp), arg(&mut gcp)])?;
                 let mut cov = self.timed(Kind::Copy, || self.card.fetch_range(&gc, 0, dw + 1)).map_err(device)?;
                 // [the lead, December 1] under the fovea's budget its weight on the fovea's evidence, after the bias
-                if let (Some((_, _, _, ftp, _)), true) = (fovea, field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea)) {
+                if let (Some((fcp, fvp, fnp, ftp, _, (pcp, psp, hp))), true) = (fovea, field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea)) {
                     let kb = self.timed(Kind::Alloc, || self.take::<i128>(1)).map_err(device)?;
                     let (mut dgp, mut tp, mut kp) = (dgb.device_ptr(), ftp, kb.device_ptr());
                     self.launch("field_fovea_gate_top_back", 1, THREADS, &mut [arg(words), arg(&mut dgp), arg(&mut tp), arg(&mut kp)])?;
                     cov.extend(self.timed(Kind::Copy, || self.card.fetch_range(&kb, 0, 1)).map_err(device)?);
+                    // [the lead, December 2] the prior relative to her act takes the shares' covector through each centre's weight
+                    // (`field_fovea_prior_back`, the host's `FoveaRows::prior_returned`), fetched for the material past the card's
+                    if hp > 0 {
+                        let pb = self.timed(Kind::Alloc, || self.take::<i128>(hp as usize)).map_err(device)?;
+                        let (mut fc, mut fv, mut fnn, mut pc, mut ps, mut h, mut dp, mut pbp) = (fcp, fvp, fnp, pcp, psp, hp, dpi.device_ptr(), pb.device_ptr());
+                        self.launch("field_fovea_prior_back", hp, THREADS, &mut [arg(words), arg(&mut fc), arg(&mut fv), arg(&mut fnn), arg(&mut pc), arg(&mut ps), arg(&mut h), arg(&mut dp), arg(&mut pbp)])?;
+                        let back = self.timed(Kind::Copy, || self.card.fetch_range(&pb, 0, hp as usize)).map_err(device)?;
+                        let mut held = self.prior_cov.borrow_mut();
+                        match held.as_mut() {
+                            Some(sum) => {
+                                for (s, v) in sum.iter_mut().zip(back) {
+                                    *s += v;
+                                }
+                            }
+                            None => *held = Some(back),
+                        }
+                    }
                 }
                 // [the lead, November 30] The woven return (`field_heard_woven_back`): the joint's covector back through the strings'
                 // product into each string's row (for its own tick's reverse) and each grip (after the gate's entries).

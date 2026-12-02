@@ -546,12 +546,20 @@ impl Constitution {
             if a != field.declaration.alphabet || dw != field.declaration.width {
                 return refuse("a fovea that is not the field's alphabet's and width's");
             }
-            let mirror = match head.split(' ').nth(3) {
-                None => false,
-                Some("mirror") => true,
-                Some(_) => return refuse("a fovea line's word after its width is not `mirror`"),
+            let words: Vec<&str> = head.split(' ').skip(3).collect();
+            // [the lead, December 2] `mirror`, then `prior H` ([`crate::field::fovea::FoveaRows::prior`]), its line after the map's
+            let (mirror, priors) = match words[..] {
+                [] => (false, 0),
+                ["mirror"] => (true, 0),
+                ["mirror", "prior", h] => (true, h.parse::<usize>().ok().filter(|&h| h > 0).ok_or(TowerError::Refused("a fovea's prior whose count is not a count of centres"))?),
+                _ => return refuse("a fovea line's words after its width are not `mirror` or `mirror prior H`"),
             };
-            field.fovea = Some(crate::field::fovea::FoveaRows::read(a, dw, read_numbers::<i32>(lines.next())?, mirror)?);
+            let k = read_numbers::<i32>(lines.next())?;
+            let prior = if priors > 0 { read_numbers::<i32>(lines.next())? } else { Vec::new() };
+            if prior.len() != priors {
+                return refuse("a fovea's prior line that is not its declared count of centres");
+            }
+            field.fovea = Some(crate::field::fovea::FoveaRows::read(a, dw, k, mirror, prior)?);
         }
         Ok(field)
     }

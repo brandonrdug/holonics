@@ -1804,6 +1804,18 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
+    /// [definition; the lead, December 2] **The learner whose fovea holds the prior relative to her act**
+    /// ([`crate::field::fovea::FoveaRows::with_prior`]): `count` centres' log-weights laid after the fovea's maps at zero, each opening its
+    /// moments at zero. Refused where it holds no fovea, no mirror, or a prior already.
+    pub fn with_fovea_prior(&self, count: usize) -> Result<Self> {
+        let Some(f) = self.field.fovea.as_ref() else { return refuse("a prior on a field with no fovea") };
+        let total = self.field.material_len();
+        let mut field = self.field.clone();
+        field.fovea = Some(f.with_prior(count)?);
+        let from: Vec<Option<usize>> = (0..field.material_len()).map(|k| (k < total).then_some(k)).collect();
+        self.with_field_mapped(field, from)
+    }
+
     /// [definition; the lead, December 1] **The learner whose chart reads the balance** ([`Constitution::with_chart_balance`]).
     pub fn with_chart_balance(&self) -> Result<Self> {
         let (field, from_map) = self.field.with_chart_balance()?;
