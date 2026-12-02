@@ -2398,7 +2398,22 @@ impl Constitution {
                     // ending where her news rises from the template to the operand (her face's codes before the fovea, which the
                     // hypotheses read)
                     if f.head && f.asked {
-                        out.fovea_head = (0..n).map(|t| crate::field::question_at(acts, t).map(|(q, a)| crate::field::fovea::FoveaRows::question_mean(&reads, q, crate::field::fovea::FoveaRows::head_end(&codes, q, a), dw)).unwrap_or_default()).collect();
+                        out.fovea_head = (0..n)
+                            .map(|t| {
+                                crate::field::question_at(acts, t)
+                                    .map(|(q, a)| {
+                                        // [the formal thread's G51] the head's strand face, its end the tail law's where an earlier act maps
+                                        if f.head_face {
+                                            let k = acts.iter().position(|&(_, aa, b)| aa <= t && t < b);
+                                            let s0 = k.and_then(|k| crate::field::fovea::FoveaRows::span_by_earlier_act(classes, acts, k)).map_or_else(|| crate::field::fovea::FoveaRows::head_end(&codes, q, a), |(e, _)| e);
+                                            self.head_face(classes, q, s0)
+                                        } else {
+                                            crate::field::fovea::FoveaRows::question_mean(&reads, q, crate::field::fovea::FoveaRows::head_end(&codes, q, a), dw)
+                                        }
+                                    })
+                                    .unwrap_or_default()
+                            })
+                            .collect();
                     }
                     let kinds_q = |t: usize| if f.head { out.fovea_head.get(t) } else { out.fovea_question.get(t) };
                     (0..n).map(|t| f.kind_terms(&reads[t], kinds_q(t).filter(|v| !v.is_empty()).map(Vec::as_slice))).collect()
@@ -2424,7 +2439,7 @@ impl Constitution {
                 });
                 Some((q, a, end, tail))
             };
-            let reads: Vec<crate::field::fovea::FoveaRead> = (0..n).map(|t| crate::field::fovea::FoveaRows::hypotheses_spanned(&self.exponential, classes, &codes, t, preview, mirror, crate::field::act_at(acts, t), prior, &terms[t], own, span(t))).collect();
+            let reads: Vec<crate::field::fovea::FoveaRead> = (0..n).map(|t| crate::field::fovea::FoveaRows::hypotheses_spanned(&self.exponential, classes, &codes, t, preview, mirror, crate::field::act_at(acts, t), prior, &terms[t], own, span(t), self.fovea.as_ref().is_some_and(|f| f.head_edge))).collect();
             out.fovea_top = reads.iter().map(|r| r.top).collect();
             out.fovea_prior = reads.iter().map(|r| r.priors.clone()).collect();
             out.fovea_kinds = reads.iter().map(|r| r.kinds.clone()).collect();

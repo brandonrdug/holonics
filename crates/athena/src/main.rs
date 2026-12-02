@@ -272,6 +272,9 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("found-balance") {
         return athena::ruler::tension::found_balance(&rest[1..]);
     }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("read-item-faces") {
+        return athena::ruler::tension::read_item_faces(&rest[1..]);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-panel-code") {
         return athena::ruler::tension::read_panel_code(&rest[1..]);
     }

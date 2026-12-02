@@ -3384,6 +3384,96 @@ pub fn read_panel_code(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [measurement; the lead, December 2, the formal thread's G50] `read-item-faces UNITS UNITS_SHA CODEC CODEC_SHA PLAIN PLAIN_SHA LINED
+/// LINED_SHA STATE STATE_SHA PREFIX`: **a row's items read plain and lined**. For each row whose label begins with `PREFIX`, read from the
+/// plain panel (its reference her act) and from the lined panel (its kind's previous row laid before it as a known record,
+/// `tools/lined_panel.py`), at each item of the answer (its places two apart from the answer's first, the items a move's answer writes
+/// between spaces) one `ITEM` line: the label, the item, the written symbol and the earlier record's answer's symbol at the same item (its
+/// class, `-` where that answer is shorter), the joined face's code of the written symbol plain and lined (bits), the switch's `ρ` plain and
+/// lined, and her own face's share (the strand pass with no act, the fovea's switch shut) of the earlier answer's symbol and of the written
+/// symbol, plain and lined. A ruler's floats at the host's exterior; nothing is trained.
+#[allow(clippy::float_arithmetic, clippy::cast_precision_loss)]
+pub fn read_item_faces(args: &[String]) -> Result<()> {
+    if args.len() != 12 {
+        return Err("read-item-faces UNITS UNITS_SHA CODEC CODEC_SHA PLAIN PLAIN_SHA LINED LINED_SHA STATE STATE_SHA PREFIX".into());
+    }
+    use rayon::prelude::*;
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let plain = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let lined = String::from_utf8(pinned_read(&args[7], &args[8], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[9], &args[10], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let prefix = args[11].as_str();
+    let unescape = |t: &str| -> Vec<u8> { t.replace("\\n", "\n").into_bytes() };
+    let mut plain_rows: std::collections::HashMap<String, (Vec<u8>, Vec<u8>)> = std::collections::HashMap::new();
+    for line in plain.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        if w.len() >= 3 && w[0].starts_with(prefix) {
+            plain_rows.insert(w[0].to_string(), (unescape(w[1]), unescape(w[2])));
+        }
+    }
+    let mut jobs: Vec<(String, Vec<u8>, Vec<u8>, Vec<u8>, Vec<u8>, Option<String>)> = Vec::new();
+    for line in lined.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        if w.len() < 3 || !w[0].starts_with(prefix) {
+            continue;
+        }
+        let Some((pp, pr)) = plain_rows.get(w[0]) else { continue };
+        jobs.push((w[0].to_string(), pp.clone(), pr.clone(), unescape(w[1]), unescape(w[2]), w.get(3).map(|s| s.to_string())));
+    }
+    let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+    let field = &learner.field;
+    let share = |f: &holonics_engine::field::TowerFace, c: usize| -> f64 { f.masses.get(c).copied().unwrap_or(0) as f64 / f.total.max(1) as f64 };
+    let lines: Vec<String> = jobs
+        .par_iter()
+        .map(|(label, pp, pr, lp, lr, lf)| -> std::result::Result<String, String> {
+            // the plain row
+            let mut pc = codec.encode(pp).map_err(|e| e.to_string())?;
+            let pfrom = pc.len();
+            pc.extend(codec.encode(pr).map_err(|e| e.to_string())?);
+            let pacts = vec![(0, pfrom, pc.len())];
+            // the lined row and its earlier record's answer (octets A2 to Q, its line end dropped)
+            let mut lc = codec.encode(lp).map_err(|e| e.to_string())?;
+            let lfrom = lc.len();
+            lc.extend(codec.encode(lr).map_err(|e| e.to_string())?);
+            let lacts = lined_acts(&codec, lp, lf.as_deref(), lfrom, lc.len())?;
+            let earlier: Vec<usize> = match lf.as_deref().map(|f| f.split(',').map(str::parse::<usize>).collect::<std::result::Result<Vec<_>, _>>()) {
+                Some(Ok(v)) if v.len() == 2 && v[0] < v[1] && v[1] <= lp.len() => codec.encode(&lp[v[0]..v[1] - 1]).map_err(|e| e.to_string())?,
+                _ => Vec::new(),
+            };
+            let (pj, prho) = field.strand_faces_rho_acted(&pc, past, second, &pacts).map_err(|e| e.to_string())?;
+            let (lj, lrho) = field.strand_faces_rho_acted(&lc, past, second, &lacts).map_err(|e| e.to_string())?;
+            let ph = field.strand_faces_of(&pc, past, second).map_err(|e| e.to_string())?;
+            let lh = field.strand_faces_of(&lc, past, second).map_err(|e| e.to_string())?;
+            let mut out = String::new();
+            let mut k = 0usize;
+            while pfrom + 2 * k < pc.len() && lfrom + 2 * k < lc.len() {
+                let (tp, tl) = (pfrom + 2 * k, lfrom + 2 * k);
+                let x = pc[tp];
+                let prev = earlier.get(2 * k).copied();
+                let code = |f: &holonics_engine::field::TowerFace, c: usize| -> f64 { -share(f, c).max(f64::MIN_POSITIVE).log2() };
+                let rho = |v: &[i64], t: usize| -> f64 { v.get(t).copied().unwrap_or(0) as f64 / 65536.0 };
+                let (hp_prev, hl_prev) = prev.map_or((f64::NAN, f64::NAN), |c| (share(&ph[tp], c), share(&lh[tl], c)));
+                out.push_str(&format!(
+                    "ITEM\t{label}\t{k}\t{x}\t{}\t{:.4}\t{:.4}\t{:.4}\t{:.4}\t{hp_prev:.5}\t{hl_prev:.5}\t{:.5}\t{:.5}\n",
+                    prev.map_or("-".to_string(), |c| c.to_string()),
+                    code(&pj[tp], x),
+                    code(&lj[tl], x),
+                    rho(&prho, tp),
+                    rho(&lrho, tl),
+                    share(&ph[tp], x),
+                    share(&lh[tl], x)
+                ));
+                k += 1;
+            }
+            Ok(out)
+        })
+        .collect::<std::result::Result<_, _>>()?;
+    print!("{}", lines.concat());
+    println!("ITEM_ROWS rows={}", jobs.len());
+    Ok(())
+}
+
 /// [measurement; the lead, December 2, the formal thread's G34] **A panel row's acts**: with no lined field, her act alone, `(0, from,
 /// end)`; with `A2,Q` (`tools/lined_panel.py`: the known record's answer and the row's own question, octets of the prompt), the known
 /// record's act `(0, A2, Q)` and her own `(Q, from, end)`, each octet offset read in classes by encoding the prompt's octets before it.
@@ -4267,6 +4357,16 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         let weigh: Vec<i32> = lines.next().unwrap_or("").split_whitespace().map(str::parse::<i32>).collect::<std::result::Result<_, _>>().map_err(|e| e.to_string())?;
         let adds: Vec<i32> = lines.next().unwrap_or("").split_whitespace().map(str::parse::<i32>).collect::<std::result::Result<_, _>>().map_err(|e| e.to_string())?;
         let f = out.field.fovea.as_mut().ok_or("a kinds' key on a field with no fovea")?;
+        // [the formal thread's G53] where the run from the head edge stands, the fit's last two biases are the close's (held at zero: it has
+        // no slot) and the run's, which takes the weighing's third bias
+        let (mut weigh, mut adds) = (weigh, adds);
+        if f.head_edge && adds.len() == f.prior.len() + 2 && weigh.len() + 1 == f.weigh.len() {
+            if adds[f.prior.len()] != 0 {
+                return Err("a close's bias with no slot to hold it".into());
+            }
+            weigh.push(adds[f.prior.len() + 1]);
+            adds.truncate(f.prior.len());
+        }
         if !f.asked || f.weigh.len() != weigh.len() || f.prior.len() != adds.len() {
             return Err("a kinds' key on a weighing that does not read the question, or of another shape".into());
         }
@@ -4295,6 +4395,18 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
     }
     // [the lead, December 2, the formal thread's G33] `edged`: on a state whose fovea's hypotheses are weighed, the acts' edges and the close
     // (its row of slopes at zero)
+    // [the lead, December 2, the formal thread's G53] `headedge`: the run from the head edge laid at zero, a kind after the close's
+    if args.len() == 5 && args[4] == "headedge" {
+        let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+        let out = learner.with_fovea_head_edge().map_err(|e| e.to_string())?;
+        let path = Path::new(&args[3]);
+        if path.exists() {
+            return Err(format!("{} exists", path.display()).into());
+        }
+        println!("FOUND_FOVEA_HEAD_EDGE kinds={}", out.field.fovea.as_ref().map_or(0, |f| f.kinds()));
+        write_new(path, out.to_text().as_bytes())?;
+        return Ok(());
+    }
     if args.len() == 5 && args[4] == "edged" {
         let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
         let out = learner.with_fovea_edged().map_err(|e| e.to_string())?;

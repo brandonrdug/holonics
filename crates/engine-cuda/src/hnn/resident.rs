@@ -2735,6 +2735,10 @@ impl<'c> Resident<'c> {
                 // [the lead, December 2, the formal thread's G18] under the running switch, each act site's act's first site (its region's
                 // base, past its known stream, and the act's first place), `0xffffffff` elsewhere
                 let running = !f.switch.is_empty() && f.running;
+                // [the lead, December 2, the formal thread's G51] the head's strand face is read on the host alone until its card realization stands
+                if f.head_face || f.head_edge {
+                    return Err(TowerError::Refused("the keys' head face (`headface`) and the run from the head edge (`headedge`) have no card realization"));
+                }
                 // [the lead, December 2, the formal thread's G22] the split bias and the key's gain: the sites inside an act, and each act's
                 // open sites (its places from the first past place 0, its region's base past its known stream), for the reverse
                 let split = !f.switch.is_empty() && f.switch.len() == f.width + 2;
