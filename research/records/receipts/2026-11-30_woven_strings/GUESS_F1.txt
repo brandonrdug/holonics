@@ -1353,3 +1353,73 @@ of e5vs EQUAL on read, writer and engine (15:25 UTC). Z5's writes on the card (w
 513 of 672 whole, the 64 lowercase moves 59 (copies 31 of 32, reversals 28 of 32; FWED 17, FWK 0), sums 58 of 64, differences 56, close-
 capitals 13 of 32; the plain cross panel 458 of 672, its lowercase moves reaching their reference in 62 of 64 and running on with no stop
 (no line end stands before a plain row's question, so no close); the code panel 225 of 256; the lined long copies 23 of 32.
+
+GUESS_G58, the formal thread's (fixed by them 14:38 UTC), scored 2026-12-02 15:37 UTC by the lead (e5vs, host). (a) Zks's plain long copies
+with the edges held read 2.696 bits a row (Z5 1.504): MISSED by its letter (over 3 the line). Zu is Z5 with both keys refit on the union
+of Zks's rows (the cross world's 288 training records, the code panel) and Z5's three panels' fit halves (the cross, code and long
+panels), the lowercase held, the kinds first (code 0.5130 bits a place) and the switch on the state carrying them (runfit, code 0.3597, the
+act's bias −7.83 bits). Bits a row, Zu / Z5 / Zks: plain lowercase reversals 0.158 / 0.084 / 0.259, copies 0.089 / 0.070 / 0.315, sums
+0.387 / 0.387 / 0.388, differences 0.316 / 0.317 / 0.314, products of width one 0.929 / 0.928 / 0.920, close-capitals 2.260 / 2.223 /
+2.237, the plain cross panel 2.676 / 2.665 / 2.690; lined reversals 0.244 / 0.150 / 0.378, lined copies 0.040 / 0.031 / 0.143, Σ over the
+64 lowercase moves lined 58.90 / 60.65 / 54.97; the code panel 0.2633 / 0.2718 / 0.2671; plain long copies with the edges held 1.692. The
+switch's covector over the line's first section on Zu against FWKG0, power by kind: products 2.90e18 / 4.47e20, capital moves 7.94e17 /
+1.60e22, the code world 1.46e19 / 3.74e21, the sentence world 2.77e20 / 2.13e21, sums and differences 2.28e17 / 3.98e17, digit moves
+4.07e15 / 6.26e14, bracket moves 5.35e16 / 4.44e16; the summed covector 3.73e21 (the prose's bias 3.53e21).
+(b) MISSED: plain reversals 0.074 over Z5's (0.05 the band), copies within (+0.019); lined Σ 58.90 against 59. (c) the covector under a
+tenth of FWKG0's in norm on products (0.08), capital moves and the code world (0.06), not on the sentence world (0.36), sums and
+differences (0.76), digit moves (2.5) or bracket moves (1.1): MISSED; sums and products within 0.01 of Zks's HELD; the code panel
+0.2633 (under 0.2718) HELD.
+
+GUESS_G59, the formal thread's (fixed by them 15:29 UTC); (b) scored 2026-12-02 15:39 UTC by the lead. The nine lined long copies Z5's
+writer did not write whole: three wrote the operand's length with items changed (digits n12, capitals n22, digits n40), six wrote its
+first six to eight items and a line end (capitals n12 after 6, n14 after 8, n18 after 8; digits n16 after 6, n26 after 6, n34 after 7).
+write-next lays a lined row's known record as an act before her own, and read-kind-parts … head lined on Z5 gives each of the nine its
+span from the tail law, [5, s₁) counted from the question's first place, the change points standing at 19 to 29; a copy run spanned by
+the change points would close 9 to 11 places into the answer, and her line ends stand at 11 to 15. (b) MISSED: the spans were the tail
+law's, and the early stops sit where the training mix's copies end (two to seven items), her own face writing the line end.
+
+GUESS_G60, the formal thread's (fixed by them 15:40 UTC); (a) scored 2026-12-02 15:49 UTC by the lead (read-item-faces on e5vu, Z5, the long
+panel plain and lined, each row read teacher-forced at its reference's items; now with her own face's share of the line end and the fovea's
+share of the written symbol). At the item where the writer wrote its line end on the six lined long copies that stopped early (capitals
+n12 item 7, n14 item 9, n18 item 9; digits n16 item 7, n26 item 7, n34 item 8): her own face's share of the line end 0.0000 to 0.0001
+against the next symbol's 0.17 to 0.97, the fovea's share of the next symbol 0.968 to 0.9999, ρ 0.906 to 1.000, the joined code of the
+next symbol 0.000 to 0.001 bits. (a) MISSED: her face prefers the next symbol on all six (the clause asked the line end by over 6 bits)
+and ρ stands over 0.8 on all six; the fovea's share over 0.9 HELD on all six. Read teacher-forced, the field writes on at those places
+with no doubt; the writer's draws stopped there, so the write's own state at those places is the next read (the host's writer on the
+same rows beside the card's).
+
+GUESS_G59 (a) scored 2026-12-02 16:04 UTC by the lead. Built: a source read whole is spent whether or not a close stands (FoveaRows::lags_of
+and field_fovea_weights: from the place her act has written as many places as the operand holds, no hypothesis reads the operand; e5vt).
+Parity on FB2_fovhf_parity EQUAL (15:48 UTC), gate 3 of e5vt EQUAL (15:59 UTC). Z5's writes on the card (16:00 UTC): the lined cross panel
+513 of 672 whole, its lowercase moves 59 of 64 (as before); the plain cross panel 470 of 672 (458 before), its 64 lowercase moves reaching
+their reference in 62, ending the line there in 9 (0 before), going on with two of the operand's items in 4 (`copy e w a = ` → `e w
+always⏎…`, `copy m b x = ` → `m b x⏎⏎…`); the code panel 226 of 256; the lined long copies 23 of 32. (a) MISSED: four plain moves still
+write the operand's items after it (none, the line), and her face ends the line on 9 of 64 (32 or more); the lined moves held (59).
+The host's writer beside the card's on the nine lined long copies the card did not write whole (write-next on the host, e5vt, 189 s): the
+host wrote four of them whole (capitals n12, digits n16, n34, n40) and stopped early on three (digits n12 after 6 items, capitals n14 and
+n18 after 8); its draws part from the card's within the first 4 to 22 characters on all nine.
+Corrected 2026-12-02 16:27 UTC by the lead: that comparison set the card's writes of the 32-row long panel beside the host's of a 9-row
+table of the same rows, and the writer draws a row from the key stream at the row's index in its table (`keyed_draw(…, k, step)`), so the
+two tables drew the same rows at other keys. The card on the 9-row table (e5vt, 9 s) writes the host's nine writes character for
+character; the per-place dump on one row (capitals n18, three steps) and on the nine (three steps) read the same head faces and the same
+ρ at every row's last place on both. The card's and the host's faces on these acts are the same bits; no gap stands.
+The read the stops ask for, 2026-12-02 16:27 UTC by the lead (read-item-faces on e5vw, Z5, the long panel lined, teacher-forced, now with
+the separator after each item: the joined face's, her own face's and the fovea's shares of the reference separator and of the line end,
+and ρ there). Her own face copies a long copy's first five or six items with 0.85 to 0.9998 of each item, as the fovea does (0.91 to
+0.99), so the act carries almost no evidence and ρ stands at 0.515 to 0.54 through them (capitals n12 0.5445 at item 5, n14 0.5236,
+digits n16 0.5208, n26 0.5325, n34 0.5322). At the separator after item 5 to 7 her face writes the line end (0.88 to 0.9997: her mix's
+copies end at two to seven items) while the fovea holds the space at 0.99 and the line end at none; the switched join `p · ((1 − ρ)u + ρ f)`
+at ρ near one half gives the line end 0.42 (capitals n12), 0.69 (n14), 0.30 (digits n16), 0.025 (n26), 0.026 (n34). One place later her
+face loses the items (0.005 to 0.9) and ρ stands at 0.98 to 1.0. Capitals n18 is the control: her face missed its second item (0.0005),
+ρ stood at 0.995 from there, and her line end at the separators (0.93 after item 7) reached the joined face at 0.0002. The early stops
+are draws of the switch's prior where her face and the fovea agree; the key gives a copy question ρ = 0.515.
+GUESS_G60 (a) re-scored 2026-12-02 16:29 UTC by the lead, at the place where the line end was written. The score of 15:49 read each row at
+the item after the last one written; a write ends its line in the separator's place after its last item, where the reference holds the
+space, so the clause's "next symbol" there is the separator. Read teacher-forced at that separator, on the four rows whose written items
+equal the reference's (the card's write of the 32-row panel on e5vs): her face's line end over the separator 7.78 bits (capitals n12),
+11.25 (n14), 7.90 (digits n16), 2.83 (n26); the fovea's share of the separator 0.998, 0.999, 0.996, 0.995; ρ there 0.5445, 0.8193,
+0.7004, 0.5325; the joined face's line end 0.42, 0.69, 0.30, 0.025. Capitals n18 and digits n34 wrote items that part from the
+reference's (n18 `D G C` at its second item, n34 `1 1 6` at its sixth), so the teacher-forced read is not their writer's state.
+(a) re-scored: clause one HELD on three of four (n26 2.83 bits), clause two HELD on four, clause three HELD on three (n14 0.82). The
+misread was the lead's, in the read's place: G59b's term (her face's line end winning through the switch's floor) is what the separator
+shows on capitals n12, n14 and digits n16.

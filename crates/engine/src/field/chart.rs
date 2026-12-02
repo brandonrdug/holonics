@@ -622,11 +622,12 @@ impl crate::field::Constitution {
         Ok((0..classes.len()).map(|t| (pass.fovea_kinds.get(t).cloned().unwrap_or_default(), pass.fovea_prior.get(t).cloned().unwrap_or_default())).collect())
     }
 
-    /// [measurement; the lead, December 2, the formal thread's G50] [`Constitution::strand_faces_acted`] with the switch's `ρ` at every place
-    /// (on `2^(−16)`, empty where the fovea holds no switch).
-    pub fn strand_faces_rho_acted(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<(Vec<crate::field::TowerFace>, Vec<i64>)> {
+    /// [measurement; the lead, December 2, the formal thread's G50 and G60] [`Constitution::strand_faces_acted`] with the switch's `ρ` at every
+    /// place (on `2^(−16)`, empty where the fovea holds no switch) and the fovea's shares by class (on `2^(−16)`).
+    #[allow(clippy::type_complexity)]
+    pub fn strand_faces_rho_acted(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<(Vec<crate::field::TowerFace>, Vec<i64>, Vec<Vec<(usize, i64)>>)> {
         let pass = self.strand_pass_acted(classes, false, past, second, &[], acts)?;
-        Ok((pass.faces, pass.fovea_rho))
+        Ok((pass.faces, pass.fovea_rho, pass.fovea))
     }
 
     /// [`Constitution::strand_faces_of`] with the first places of her acts ([`crate::field::Region::acts`]), where the fovea's prior reads.
