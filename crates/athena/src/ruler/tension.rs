@@ -3450,7 +3450,8 @@ pub fn read_place_shares(args: &[String]) -> Result<()> {
                 // [the formal thread, 21:51 UTC] and the reader's own share of the written class (the fovea's shares there)
                 let fx = fov.get(t).and_then(|v| v.iter().find(|&&(c, _)| c == x)).map_or(0.0, |&(_, sh)| sh as f64 / 65536.0);
                 let by_kind = |k: usize| kinds.get(t).and_then(|v| v.get(k)).and_then(|v| v.iter().find(|&&(c, _)| c == x)).map_or(0.0, |&(_, sh)| sh as f64 / 65536.0);
-                let by_h = |keep: &dyn Fn(usize) -> bool| priors.get(t).map_or(0.0, |v| v.iter().filter(|&&(h, c, _)| c == x && keep(h)).map(|&(_, _, sh)| sh as f64 / 65536.0).sum::<f64>());
+                // (an empty sum of floats is negative zero, so zero is added)
+                let by_h = |keep: &dyn Fn(usize) -> bool| priors.get(t).map_or(0.0, |v| v.iter().filter(|&&(h, c, _)| c == x && keep(h)).map(|&(_, _, sh)| sh as f64 / 65536.0).sum::<f64>() + 0.0);
                 let parts = [
                     by_kind(0),
                     by_kind(1),
