@@ -279,6 +279,23 @@ Her own code finds them with no parser.
 `q̄_w = Σ w_p r̂_p / Σ w_p`, with `w_p` her face's probability of the written symbol (atlas `code.news-clock-proper-time` holds the
 clock of news this weight reads).
 
+**G10 read** (relayed at 06:26 UTC; lowercase kept out of the fit and read whole). The weighed key missed three of its four counts, and
+G10c held. Lowercase reversals read 4.47 bits a row with `ρ` 0.375. The plain question read, with her read at the act's place
+dropped, carries the switch:
+- lowercase reversals 3.19 (`ρ` 0.664);
+- lowercase copies 3.36 (`ρ` 0.840);
+- close-lowercase stays shut (`ρ` 0.004);
+- close-capitals 3.03 and the code panel 0.177.
+
+**The misread term.** The set entered the key at the act's own place, where her read is about to write a lowercase letter, not through
+the question's symbols. The question's operand places carry the move's structure along with the set, and weighing them out drowned it.
+
+**The build.** The switched series replaces the parallel meet as the join under the fovea's budget.
+- Its switch is `ρ = σ(⟨a′, q̄⟩ + b)`, founded from the fit and trained by `π − r`.
+- Her logits take exactly `m − e_x` (M7a).
+- The fovea's kinds take `π (E_(m_s)[F_k/f] − π_k) − r (F_k(x)/f(x) − π_k)` (M7b).
+- G11 is that arm's guess.
+
 ## 7. What this could repeat
 
 - **A temperature set by hand.** `P₀` is read from her face's spread, and the gain cools by the store's own information.
@@ -294,8 +311,8 @@ The guesses were fixed at 05:48 UTC before the check was written ([GUESSES](rece
 it was run. Four of the five arms hit. R2 missed on `b` at 40,000 sections (0.74 against a range of 0.8 to 1.3). The meet's
 guesses M1 to M4 were fixed at 05:56 UTC, before `meet.py` was written, and all four hit; M5 was fixed at 06:13 UTC before it was
 written, and hit; M6 was fixed at 06:19 UTC and hit, after its first run was corrected for an M-step that held only where `Z = 1`
-(GUESSES keeps both runs). Of the lead's reads of this pass's guesses, G5 held once and missed once, G6 held three times and missed once, G7
-held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts; each miss's term is named in §6 and in GUESSES.
+(GUESSES keeps both runs); M7 was fixed at 06:27 UTC, M7a hit and M7b missed its stated bound by the check's own round-off. Of the lead's reads of this pass's guesses, G5 held once and missed once, G6 held three times and missed once, G7
+held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts, G10 held once and missed three times; each miss's term is named in §6 and in GUESSES.
 
 R2's misread term: I took `b`'s climb under the leak to relax at the leak's own rate. That holds only when the comparison's own mode is
 fast against the leak, and here the line's rate times the residual is no faster (`η/ε = 4`).

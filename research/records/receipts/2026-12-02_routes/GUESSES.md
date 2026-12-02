@@ -224,3 +224,45 @@ The guesses:
 - **G10d.** Close-capitals within 0.1 of 3.01, and the code panel within 0.01 of 0.179.
 
 A second column with `⟨a, r̂⟩` dropped but `q̄` unweighted tells which of the two changes carries it.
+
+**G10 read by the lead** (relayed 06:26Z; lowercase out of the fit, read whole). Each key below is fitted by the joint code.
+
+| Key | Reversals: `ρ`, bits a row | Copies: `ρ`, bits a row | Close-lowercase | Close-capitals | Code | Long copies |
+|---|---|---|---|---|---|---|
+| `q̄_w` | 0.375, 4.47 | 0.684, 3.55 | `ρ` 0.000, 31.51 | 3.13 | 0.176 | 8.76 |
+| `q̄` alone | 0.664, 3.19 | 0.840, 3.36 | `ρ` 0.004, 31.25 | 3.03 | 0.177 | 8.74 |
+| `r̂ + q̄` (G9) | 5.81 | 7.42 | | | | |
+
+Scores on `q̄_w`:
+- **G10a MISSED.**
+- **G10b MISSED** on its `ρ` clause (3.55 is under 4.5).
+- **G10c HELD.**
+- **G10d MISSED** by 0.02 on close-capitals; the code panel held.
+
+**G10's misread term.** I took the set's symbols in the question for what carries the set into the key. The set entered at the act's
+own place: dropping `⟨a, r̂⟩` alone carries the switch across sets (reversals 5.81 to 3.19). The question's operand places carry the
+move's structure along with the set. Weighing them out by her agreement drowned that part, as the lead read.
+
+**M7**, fixed at 06:27Z before it was written, in `meet.py`. Under the switched series
+`m(x) = p(x)[(1 − ρ) + ρ f(x)/u] / [(1 − ρ) + ρZ]`, with the fovea's face `f = Σ_k π_k g_k` and `π_k` a softmax over its kinds:
+- **M7a.** Her logits take exactly `m − e_x`, the joint residual, with no weight.
+- **M7b.** The kinds' log-weights take `π (E_(m_s)[F_k/f] − π_k) − r (F_k(x)/f(x) − π_k)`, where `F_k = π_k g_k` and `π` is the
+  series' prior weight.
+
+Both agree with central differences to `1e-6` on 50 drawn places.
+
+**G11**, fixed at 06:27Z for the lead's arm. The switched series replaces the parallel meet as the join under the fovea's budget. The
+switch is `ρ = σ(⟨a′, q̄⟩ + b)`, a kind of its own founded from the `q̄`-alone fit. It is trained by `π − r` at the line's rate, for
+1,800 sections beside its control. Scored at the arm's saved mean, with the writes read first:
+- **G11a.** Lowercase reversals' items 1 to 3, teacher-forced, under 1.5 bits a place.
+- **G11b.** Lowercase reversals written whole in at least a quarter of their rows.
+- **G11c.** Lowercase reversals and lowercase copies under 3.6 and 3.8 bits a row.
+- **G11d.** Close-capitals within 0.1 bits a row of the control, and the code panel within ±0.05.
+
+**M7 scored** (06:27Z).
+- **M7a HIT.** Her logits' covector agrees to 2.6e-9.
+- **M7b MISSED** its stated bound at the stated step: 7.6e-6 relative at `h = 1e-6`.
+  - The misread term is the check's own round-off, not the formula. The absolute gap is 1.7e-9, on a place where the covector is only
+    4.1e-5, so the error is the float's spacing over `h`.
+  - The same places read 4.1e-7 relative at `h = 1e-5` and 8.2e-8 at `h = 1e-4`. That read was made in a host session, and `meet.py`
+    keeps the stated step.
