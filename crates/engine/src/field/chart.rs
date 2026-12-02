@@ -529,7 +529,7 @@ impl crate::field::Constitution {
                     });
                     Some((q, a, end, tail))
                 });
-                let lags = crate::field::fovea::FoveaRows::hypothesis_lags_spanned(classes, &pass.fovea_codes, t, f.mirror, crate::field::act_at(acts, t), &f.prior, &[], span.flatten(), f.head_edge, f.opening, f.opening.filter(|_| f.units), f.keyed);
+                let lags = crate::field::fovea::FoveaRows::hypothesis_lags_spanned(classes, &pass.fovea_codes, t, f.mirror, crate::field::act_at(acts, t), &f.prior, &[], span.flatten(), f.head_edge, f.opening, f.opening.filter(|_| f.units), f.keyed, f.ground.filter(|_| f.slipped));
                 // and the kinds' log-weights the field itself gives the place (on 2^-16 bits), the ruler's calibration
                 let terms = if f.weigh.is_empty() { Vec::new() } else { f.kind_terms(&read.read, pass.kinds_question(f, t)) };
                 Ok((classes[t], cp, lags.into_iter().map(|(at, e, k)| (crate::field::fovea::FoveaRows::class_read(classes, f.opening, at), e, k, at)).collect(), terms))

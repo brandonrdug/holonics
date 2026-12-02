@@ -3658,6 +3658,28 @@ pub fn found_opening(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [definition; the lead, December 2, the formal thread's F1] `found-ground UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT`: **the
+/// slip, with the chart's ground**: on a state whose fovea's units stand, the slip laid at zero ([`holonics_engine::field::fovea::FoveaRows::slipped`])
+/// with the codec's ground (its word break, [`Codec::ground`]) declared.
+pub fn found_ground(args: &[String]) -> Result<()> {
+    if args.len() != 8 {
+        return Err("found-ground UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT".into());
+    }
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[5], &args[6], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let out = Path::new(&args[7]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let ground = codec.ground().ok_or("a codec that writes no ground as one class")?;
+    let next = learner.with_fovea_slip(ground).map_err(|e| e.to_string())?;
+    let f = next.field.fovea.as_ref().ok_or("no fovea")?;
+    println!("FOUND_GROUND class={ground} kinds={} biases={}", f.kinds(), f.bias_count());
+    write_new(out, next.to_text().as_bytes())?;
+    Ok(())
+}
+
 /// [measurement; the lead, December 2] `read-routes UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA`: **which route codes
 /// a move's items**, each row read by two streams with its reference as her act: at each item place of the reference (its place over two,
 /// the letters, by threes of items), the means of the fovea's budget's gate, the fovea's share of the written symbol, her own face's share
@@ -4514,7 +4536,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         // [the lead, December 2, the formal thread's E1] where the units stand, the fit's biases after the run from the head edge's are the
         // unit kinds', each taking its own slot after it
         // ([the formal thread's V1] and the key's, the last, where it stands)
-        let unit_n = if f.units { holonics_engine::field::fovea::UNIT_KINDS + usize::from(f.keyed) } else { 0 };
+        let unit_n = if f.units { holonics_engine::field::fovea::UNIT_KINDS + usize::from(f.keyed) + usize::from(f.slipped) } else { 0 };
         if f.head_edge && adds.len() == f.prior.len() + 2 + unit_n && weigh.len() + 1 + unit_n == f.weigh.len() {
             if adds[f.prior.len()] != 0 {
                 return Err("a close's bias with no slot to hold it".into());

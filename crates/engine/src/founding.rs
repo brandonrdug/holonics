@@ -1916,6 +1916,25 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
+    /// [definition; the lead, December 2, the formal thread's F1] **The learner whose runs slip past a figure's last place**
+    /// ([`crate::field::fovea::FoveaRows::slipped`]), `ground` the chart's ground: the slip's row and bias laid at zero in the weighing, every
+    /// other entry where it stood with its moments.
+    pub fn with_fovea_slip(&self, ground: usize) -> Result<Self> {
+        let Some(f) = self.field.fovea.as_ref() else { return refuse("a slip on a field with no fovea") };
+        let at = self.field.fovea_at().ok_or(TowerError::Refused("a fovea with no place in the material"))?;
+        let w0 = at + f.k.len() + f.prior.len();
+        let old_end = w0 + f.weigh.len();
+        let total = self.field.material_len();
+        let (slipped, weigh_from) = f.with_slip(ground)?;
+        let mut field = self.field.clone();
+        field.fovea = Some(slipped);
+        let from: Vec<Option<usize>> = (0..w0).map(Some).chain(weigh_from.into_iter().map(|o| o.map(|i| w0 + i))).chain((old_end..total).map(Some)).collect();
+        if from.len() != field.material_len() {
+            return refuse("a slip whose material does not map whole");
+        }
+        self.with_field_mapped(field, from)
+    }
+
     /// [definition; the lead, December 2, the formal thread's V1] **The learner whose fovea reads a key** ([`crate::field::fovea::FoveaRows::keyed`]):
     /// the key's row and bias laid at zero in the weighing, every other entry where it stood with its moments.
     pub fn with_fovea_key(&self) -> Result<Self> {

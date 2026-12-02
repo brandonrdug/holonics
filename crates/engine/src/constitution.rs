@@ -601,19 +601,31 @@ impl Constitution {
             let meet = words.last() == Some(&"meet");
             let switched = words.last() == Some(&"switched");
             let words: Vec<&str> = if meet || switched { words[..words.len() - 1].to_vec() } else { words };
+            // [the lead, December 2, the formal thread's F1] `ground G` after `opening C` ([`crate::field::fovea::FoveaRows::ground`])
+            let ground = match words[..] {
+                [.., "ground", g] => Some(g.parse::<usize>().ok().filter(|&g| g < a).ok_or(TowerError::Refused("a fovea's ground that is not a class of its alphabet"))?),
+                _ => None,
+            };
+            let words: Vec<&str> = if ground.is_some() { words[..words.len() - 2].to_vec() } else { words };
             // [the lead, December 2, the formal thread's G61] `opening C` after `edged` and `headedge` ([`crate::field::fovea::FoveaRows::opening`])
             let opening = match words[..] {
                 [.., "opening", c] => Some(c.parse::<usize>().ok().filter(|&c| c < a).ok_or(TowerError::Refused("a fovea's opening that is not a class of its alphabet"))?),
                 _ => None,
             };
             let words: Vec<&str> = if opening.is_some() { words[..words.len() - 2].to_vec() } else { words };
+            // [the lead, December 2, the formal thread's F1] `slip` after `keyed` or `units` ([`crate::field::fovea::FoveaRows::slipped`])
+            let slipped = words.last() == Some(&"slip");
+            let words: Vec<&str> = if slipped { words[..words.len() - 1].to_vec() } else { words };
+            if slipped != ground.is_some() {
+                return refuse("a fovea's `slip` without its ground, or a ground with no slip");
+            }
             // [the lead, December 2, the formal thread's V1] `keyed` after `units` ([`crate::field::fovea::FoveaRows::keyed`])
             let keyed = words.last() == Some(&"keyed");
             let words: Vec<&str> = if keyed { words[..words.len() - 1].to_vec() } else { words };
             // [the lead, December 2, the formal thread's E1] `units` after `edged` and `headedge` ([`crate::field::fovea::FoveaRows::units`])
             let units = words.last() == Some(&"units");
-            if keyed && !units {
-                return refuse("a fovea's `keyed` not after `units`");
+            if (keyed || slipped) && !units {
+                return refuse("a fovea's `keyed` or `slip` not after `units`");
             }
             let words: Vec<&str> = if units { words[..words.len() - 1].to_vec() } else { words };
             if units && opening.is_none() {
@@ -695,6 +707,8 @@ impl Constitution {
             fovea.opening = opening;
             fovea.units = units;
             fovea.keyed = keyed;
+            fovea.slipped = slipped;
+            fovea.ground = ground;
             if units && !edged {
                 return refuse("a fovea's `units` not after `edged`");
             }
