@@ -43,6 +43,9 @@ card by the lead's line) is not in the tree; each script takes it as its argumen
   unconfined, on the reference's own chains (no state of hers): by kind of place, and by column of a line. A ruler on the
   reference: a digit's code is taken as log2 10 bits and another symbol's as a quarter of a bit.
 - `worked.out`: the worked chain of `7583 * 5` with its places by kind (`python3 tools/unfold_world.py --worked "7583 * 5"`).
+- `reader_units.py`, `reader_units.out`: on the reference's worked chains, by the form's kind of place: whether the built reader's
+  held lag of most evidence reads the reference, whether a run begun at a unit's first place stands and reads it, and where none
+  stands whether a unit's first place reads it (the record §11.7). A ruler on the reference, as `reader_on_chains.py`.
 
 Verification of the worked chain's change (December 2, 20:35 UTC, the same container): `cargo test -p athena --lib worked`
 passed, `python3 tools/test_unfold_world.py` passed, and `bash tools/lean_check.sh HolonicsResearch.Mathematics.Unfolding` built

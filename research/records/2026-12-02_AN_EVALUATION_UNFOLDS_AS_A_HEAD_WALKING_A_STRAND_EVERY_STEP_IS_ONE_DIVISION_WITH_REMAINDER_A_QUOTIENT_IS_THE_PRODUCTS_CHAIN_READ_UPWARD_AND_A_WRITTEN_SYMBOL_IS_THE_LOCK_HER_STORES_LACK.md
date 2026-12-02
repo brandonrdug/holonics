@@ -2,7 +2,7 @@
 
 December 2, 2026, 18:55 UTC; §2's last two readings, §3, the strands' surface of §6, §9.1, §9.2 and the guess U2 were written at 19:25 UTC
 after the tree's records of November 19 to December 1 on the carry circle, the latch, the tick and the dwell were read at their
-owners; §11 was written at 20:30 UTC after the lead's read of the first arm and Brandon's lens of 20:15 UTC on what a copy is.
+owners; §11 was written at 20:30 UTC (§11.7 at 20:40 UTC) after the lead's read of the first arm and Brandon's lens of 20:15 UTC on what a copy is.
 This is the formal thread's derivation of Brandon's lens of 18:12 UTC that day. It follows
 [the record of November 29 on the carry as a held bit](2026-11-29_AGREEMENT_IS_THE_CARRY_ONE_RESET_ON_A_HELD_BIT_HER_LEADING_PLACE_IS_A_SMEARED_PHASE_AND_A_STEPS_BUDGET_IS_ITS_CHAINS.md),
 [the record of November 8 on a number as a class](2026-11-08_A_NUMBER_IS_A_CLASS_ON_A_GRAPH_OF_PLACES_AND_EVERY_METHOD_IS_A_BRACKETING_A_CHART_OR_AN_END.md)
@@ -507,11 +507,11 @@ are no longer unseen in the arm, and the panel's width-1 rows are read apart fro
 ### 11.5 What it leaves, in order
 
 1. **The reader on her own lines.** The far moves and the carry stay her face's until the reader reads her act, and by a place
-   lag they change with the width. On the sheet they do not: the run `D X'` stands one state back at the column counted from the
-   line's end, shifted one. The derivation owed is the reader's hypothesis addressed by tile (a count of line ends back and a
-   column from a line end), with its evidence law and its price beside the held lags.
+   lag they change with the width. On the sheet they do not: the run `D X'` begins at the first place of the state above. §11.7
+   derives the reader's kinds for it and reads them on the reference.
 2. **The world answering each line.** A state names the question's value or it does not, so the world's comparison stands at the
-   end of each line she writes and need not wait for the answer's end: the lap in which her write is answered in kind, line by line.
+   end of each line she writes and need not wait for the answer's end: the lap in which her write is answered in kind, line by
+   line (§11.7's last paragraph).
 3. **Sums, differences and quotients.** A sum's state lines shorten a place a line while both strands last, so no one lag holds
    on its chain, and a quotient's step (a division with remainder of a two-digit number) has no plain record in the world yet.
    Both wait on item 1 and on a plain kind for the division step.
@@ -527,6 +527,51 @@ are no longer unseen in the arm, and the panel's width-1 rows are read apart fro
 - *A part per symptom.* No part is added. The reader of item 1 is the built reader's hypothesis set on another address.
 - *One modality as the exception.* The law is the factoring of an act into moves and a meeting. Arithmetic is its specimen here;
   an expression's evaluation in code is the same walk, the operands moved to their operator's site.
+
+### 11.7 The reader on her own units, read on the reference
+
+The built reader's hypotheses are three rates of a read against the pen, anchored at her act's edges: a run at rate one (a held
+lag, and the run from the head edge as its own kind), a mirror at rate minus one, and a place that holds still (the close). Inside
+an act it reads the question's operand alone (§11.2). What the worked chain asks is the same kinds one level down, with no new
+part: a unit of her act is a source as the question's operand is, and a run may begin at a unit's first place. A unit is what
+stands between two of the boundary chart's opening units, which the codec already declares (for text, a line's end).
+
+- **Begin.** Where no run stands, the reader offers a read of the first place of each of the last four units behind, each a kind
+  with its log-weight, weighed by her state as the kinds are.
+- **Run.** A held lag whose agreement reaches back to a place whose partner is a unit's first place is that unit's run, its own
+  kind, and it is spent at its unit's end.
+- **Yield.** Where the source holds a symbol the form drops (the digit the head consumed), the run reads it with its whole
+  evidence, and her face must take the place. The parafovea's read of the source's next place (`preview`) is what tells that
+  place from the ones before it: there the next place is no digit.
+
+Read on the reference's worked chains, 300 a width at widths 3, 5 and 7, multiplier 2 to 9 (`reader_units.out`; no state of
+hers), against the built reader's held lag of most evidence with no span:
+
+| A place of | the built held lag reads it | with units as sources |
+|---|---|---|
+| the first state's run from the question, first place | 0.00 | a unit's first place reads it, 1.00 |
+| the first state's run, later places | 0.94, 0.95, 0.95 | the run stands and reads it, 1.00 |
+| a state's run `D X'`, first place | 0.07, 0.05, 0.06 | a unit's first place reads it, 1.00; of the four offered, 2.2 to 2.5 read another symbol |
+| a state's run, later places | 0.61, 0.82, 0.87 | the run stands at every place and reads it, 0.87, 0.95, 0.97 |
+| the seam, the space after the run | 0.00 | the run stands and reads the consumed digit: 0.00, her face's place |
+| the answer's settled digits, first place | 0.00 | a unit's first place reads it, 1.00 |
+| the answer's settled digits, later places | 0.44, 0.78, 0.84 | the run reads it, 0.82, 0.93, 0.95 |
+| a state's carry | 0.25, 0.24, 0.24 | no unit's first place is its source |
+
+So with units as sources a state leaves two places to her face besides the head's records: the seam and the carry. The carry's
+source is the sum's tens, two places before the sum record's end and as far back as a state is long. A form that writes the step's
+own division, `t = 10 c' + e`, as a short line of its own (`4 1`, `0 5`) would stand the carry at a unit's first place; whether to
+write it is decided on U3's read of how her face carries the carry across a state.
+
+Which unit a run begins at is her kinds' to weigh: on the reference a state's run begins at the third unit behind and the first
+state's at the first. The kind's place in `lags_of`, its founding so that every face is the field's before it, its card
+realization and its parity are the lead's. This is the arm after U3, and nothing of it is built.
+
+**The answered lap.** The world's reaction (`react`) already answers a draft that ends in `= ` before a line feed, and inside a
+worked chain every plain record is such a draft. So in the answered-act pass the world can answer each record as she writes its
+operands: the assisted read (A1) gives her the moves and takes her tables, and this lap gives her the tables and takes her moves,
+the two halves of §11.3 read apart, each answered within its line. A state line is read by `worked_class`: it names the question's
+value or it does not.
 
 ## 12. Lean
 
