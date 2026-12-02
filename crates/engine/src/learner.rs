@@ -895,6 +895,13 @@ pub struct PassTerrain {
     /// agreed in 5 of 108 teacher-forced lines whose multiplier was 2 or more, where her own plain one-place products agreed in 1,101 of
     /// 1,121: her table answers at a plain record's place and not at a long line's head.
     pub worked: bool,
+    /// [definition; the lead, December 2, the formal thread's V1 world (`athena::world::rules_record`)] **Products under the rules that answer
+    /// them**: where set (only beside `cross`, never beside `unfolded` or `worked`), a product's record is the rules world's: the table's
+    /// lines, a record a line, then the product `A * m` in a radix drawn three to ten (seven held), as its expression, and its worked chain
+    /// in that radix as its answer, so each meeting of the chain is a read of a line above. Written as the word `rules` after `worked`'s
+    /// place, only where set. Why: evaluation is one step at every grade (carry the line down, find the rule standing in the passage, write
+    /// its result in place, pass the overflow up), and radix, alphabet and kind of expression differ only in the rules in the passage.
+    pub rules: bool,
     /// [definition; the lead, November 30, Brandon's message of 17:46 UTC] **The code world beside the arithmetic**
     /// (`athena::code::record`): where set, the terrain's kinds hold the code world's eight after the arithmetic world's (and the sentence
     /// world's where it stands), each a one-line Python expression and what the interpreter prints, written `>>> EXPRESSION`, a line feed,
@@ -1058,6 +1065,7 @@ impl PassTerrain {
             + if self.lengths { " lengths" } else { "" }
             + if self.unfolded { " unfolded" } else { "" }
             + if self.worked { " worked" } else { "" }
+            + if self.rules { " rules" } else { "" }
             + if self.wide { " wide" } else { "" }
             + if self.products { " products" } else { "" }
             + if self.code { " code" } else { "" }
@@ -1073,6 +1081,10 @@ impl PassTerrain {
             None => (line, false),
         };
         let (line, wide) = match line.strip_suffix(" wide") {
+            Some(l) => (l, true),
+            None => (line, false),
+        };
+        let (line, rules) = match line.strip_suffix(" rules") {
             Some(l) => (l, true),
             None => (line, false),
         };
@@ -1147,9 +1159,9 @@ impl PassTerrain {
         let w: Vec<&str> = line.split(' ').collect();
         let n = |w: &str| w.parse::<u64>().map_err(|_| TowerError::Refused("a terrain's count that is not a count"));
         if !(w.len() == 5 || (w.len() == 6 && (w[5] == "suffix" || w[5] == "strand"))) || w[0] != "terrain" {
-            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross [shown] [mixed [unmarked]] [lengths] [unfolded|worked]] [wide] [products] [code]`");
+            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross [shown] [mixed [unmarked]] [lengths] [unfolded|worked|rules]] [wide] [products] [code]`");
         }
-        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross, wide, shown, products, mixed, unmarked, lengths, unfolded, worked, code };
+        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross, wide, shown, products, mixed, unmarked, lengths, unfolded, worked, rules, code };
         if t.answers && t.kinds.is_none() {
             return refuse("a terrain read at its answers with no tension a kind");
         }
@@ -1179,6 +1191,9 @@ impl PassTerrain {
         }
         if t.worked && (!t.cross || t.unfolded) {
             return refuse("worked products with no cross world, or beside unfolded ones");
+        }
+        if t.rules && (!t.cross || t.unfolded || t.worked) {
+            return refuse("the rules world's products with no cross world, or beside unfolded or worked ones");
         }
         if t.mixed && !t.cross {
             return refuse("a cross world's mixed lines with no cross world");

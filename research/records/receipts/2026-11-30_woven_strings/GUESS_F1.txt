@@ -1523,3 +1523,7 @@ asked inside a chain at a later step, by step: 100, 161, 164, 164, 164, 165 of 1
 plain one-place products under 2 to 12 plain records 557, 776, 783, 768, 772, 774 of 840 (control 0.98); whole chains at widths 2 to 7
 none at any step (her first state misreads the question's operand or multiplier, `65 * 8 = ` → `75 * 8 + 0`, and every ask after agrees
 with her own state); lined one-place products 20, 27, 28, 32, 31, 31 of 32. Scored by the formal thread from the files.
+E1's parity (the lead, read 2026-12-02 22:45 UTC): e5w4's `athena parity complete-language parity-store` on FB2_fovop_parity with
+`found-fovea units` (her unit kinds' read slopes and biases planted at their founding), the card's read and return of the opening section
+against the host's, three calls: `STORE_PARITY_DONE calls=3 unequal=0 unequal_sites=0 unequal_entries=0 first=- EQUAL` (card 2,970 ms,
+host 453,061 ms on 12 threads; peak store 10.76 GB of the board's 16.77). E1's arm takes the card from 22:45 UTC.
