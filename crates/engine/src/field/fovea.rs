@@ -27,12 +27,15 @@ pub struct FoveaRows {
     pub alphabet: usize,
     pub width: usize,
     pub k: Vec<i32>,
+    /// [the lead, December 2] Whether the fovea's hypotheses take the lags that grow by two (the mirror) beside the held ones: a declared
+    /// part, written `mirror` after the fovea's width, only where set.
+    pub mirror: bool,
 }
 
 impl FoveaRows {
     /// Founded at zero: every face is the field's before it, bit for bit.
     pub fn founded(alphabet: usize, width: usize) -> Self {
-        Self { alphabet, width, k: vec![0; width * width] }
+        Self { alphabet, width, k: vec![0; width * width], mirror: false }
     }
 
     /// The parafovea's map `K₂` laid after `K` at zero: every face as it was, bit for bit. Refused where it previews already.
@@ -47,13 +50,13 @@ impl FoveaRows {
 
     /// The text: `fovea A D`, then the map's line.
     pub fn to_text(&self) -> String {
-        format!("fovea {} {}\n{}\n", self.alphabet, self.width, self.k.iter().map(i32::to_string).collect::<Vec<_>>().join(" "))
+        format!("fovea {} {}{}\n{}\n", self.alphabet, self.width, if self.mirror { " mirror" } else { "" }, self.k.iter().map(i32::to_string).collect::<Vec<_>>().join(" "))
     }
 
     /// The fovea's shares at place `i` from the places' classes and the code her face gave each place's symbol (on `2^(−20)` bits,
     /// `codes[t]` at place `t`): `(class, share on 2^(−16))`, each class once, the classes in order of first meeting.
     pub fn shares(exponential: &crate::field::Exponential, classes: &[usize], codes: &[i64], i: usize) -> Vec<(usize, i64)> {
-        Self::shares_and_evidence(exponential, classes, codes, i, None).0
+        Self::shares_and_evidence(exponential, classes, codes, i, None, false).0
     }
 
     /// [`FoveaRows::shares`] with the fovea's own evidence at the place: its top lag's `E_d` on `2^(−16)` bits (zero where no lag
@@ -64,7 +67,7 @@ impl FoveaRows {
     /// copy's end the fovea's read is the source's space either way, and only the source's next place (an item, or the `=` that closes it)
     /// tells a copy that goes on from one that ends; on the line her long copies' cost stood in the band where her mix's copies end (items
     /// 7 to 12), and her writes closed there even with the fovea's evidence weighed at one bit of logit a bit (GUESS_F15).
-    pub fn shares_and_evidence(exponential: &crate::field::Exponential, classes: &[usize], codes: &[i64], i: usize, preview: Option<usize>) -> (Vec<(usize, i64)>, i64) {
+    pub fn shares_and_evidence(exponential: &crate::field::Exponential, classes: &[usize], codes: &[i64], i: usize, preview: Option<usize>, mirror: bool) -> (Vec<(usize, i64)>, i64) {
         // each hypothesis: its read place, its evidence on the codes' grain, and (for a held lag) the lag
         let mut lags: Vec<(usize, i64, Option<usize>)> = Vec::new();
         for d in 1..i {
@@ -85,7 +88,7 @@ impl FoveaRows {
         // the place and never map one symbol's row to another's (Schur); a copy is the fovea at a held lag, a reversal the fovea whose lag
         // grows by two, both located by coincidence, and the symbol rides through whole.
         let one_bit = 1i64 << READ_BITS;
-        for c in i..(2 * i).saturating_sub(2) {
+        for c in (i..(2 * i).saturating_sub(2)).filter(|_| mirror) {
             let mut e = 0i64;
             let mut k = 1;
             while k <= i && c >= i - k && c - (i - k) < i - k && classes[i - k] == classes[c - (i - k)] {
@@ -201,11 +204,11 @@ impl FoveaRows {
     }
 
     /// Read back from its text.
-    pub fn read(alphabet: usize, width: usize, k: Vec<i32>) -> Result<Self> {
+    pub fn read(alphabet: usize, width: usize, k: Vec<i32>, mirror: bool) -> Result<Self> {
         if k.len() != width * width && k.len() != 2 * width * width {
             return refuse("a fovea whose map is not the face width's square, or two of them");
         }
-        Ok(Self { alphabet, width, k })
+        Ok(Self { alphabet, width, k, mirror })
     }
 }
 
@@ -222,13 +225,13 @@ mod tests {
         // a copy: 1 2 3 4 5 9 1 2 3 4 | 5
         let copy = [1usize, 2, 3, 4, 5, 9, 1, 2, 3, 4, 5];
         let codes = vec![code; copy.len()];
-        let (shares, _) = FoveaRows::shares_and_evidence(&exponential, &copy, &codes, 10, None);
+        let (shares, _) = FoveaRows::shares_and_evidence(&exponential, &copy, &codes, 10, None, true);
         let on = |s: &[(usize, i64)], c: usize| s.iter().filter(|&&(x, _)| x == c).map(|&(_, v)| v).sum::<i64>();
         assert!(on(&shares, 5) > (1 << crate::field::FACE_BITS) / 2, "a copy's next symbol holds the most of the fovea: {shares:?}");
         // a reversal about the mark 9: 1 2 3 4 5 9 5 4 3 | 2
         let rev = [1usize, 2, 3, 4, 5, 9, 5, 4, 3, 2];
         let codes = vec![code; rev.len()];
-        let (shares, _) = FoveaRows::shares_and_evidence(&exponential, &rev, &codes, 9, None);
+        let (shares, _) = FoveaRows::shares_and_evidence(&exponential, &rev, &codes, 9, None, true);
         assert!(on(&shares, 2) > (1 << crate::field::FACE_BITS) / 2, "a reversal's next symbol holds the most of the fovea: {shares:?}");
     }
 }

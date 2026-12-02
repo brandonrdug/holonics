@@ -9009,7 +9009,7 @@ extern "C" __global__ void field_fovea_codes(FieldWords w, const uint64_t *masse
 // Then each open place's weight a class (`[t][A]` on `2^(−62)`, zero first): each lag's evidence, the codes of the places that agree back
 // from the place, its weight `2^(E − top)` read through the exponential's resident face and added to the class one lag back; and the
 // weight of no source, `2^(−top)`, beside them in `none`. One thread a site, its own row alone.
-extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *codes, uwide *weights, uwide *none, int64_t *tops, uwide *weights2, uint32_t preview) {
+extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *codes, uwide *weights, uwide *none, int64_t *tops, uwide *weights2, uint32_t preview, uint32_t mirrors) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
         none[t] = 0;
         tops[t] = 0;
@@ -9056,7 +9056,7 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
                 any = true;
             }
         }
-        for (uint64_t c = i; c + 2 < 2 * i; c++) {
+        for (uint64_t c = i; mirrors && c + 2 < 2 * i; c++) {
             bool met;
             const wide e = at_face(mirror(c, &met));
             if (met) {
@@ -9081,7 +9081,7 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
                 }
             }
         }
-        for (uint64_t c = i; c + 2 < 2 * i; c++) {
+        for (uint64_t c = i; mirrors && c + 2 < 2 * i; c++) {
             bool met;
             const wide e = at_face(mirror(c, &met));
             if (met) {

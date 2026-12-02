@@ -2334,7 +2334,7 @@ impl Constitution {
             // (the face's own code, `TowerFace::code`, the card's `level_face_code`: the same integers)
             let codes: Vec<i64> = (0..n).map(|t| if t == 0 { 0 } else { out.faces[t].code(classes[t]) }).collect();
             let preview = self.fovea.as_ref().filter(|f| f.previews()).map(|f| f.alphabet);
-            let (fovea, top): (Vec<_>, Vec<_>) = (0..n).map(|t| crate::field::fovea::FoveaRows::shares_and_evidence(&self.exponential, classes, &codes, t, preview)).unzip();
+            let (fovea, top): (Vec<_>, Vec<_>) = (0..n).map(|t| crate::field::fovea::FoveaRows::shares_and_evidence(&self.exponential, classes, &codes, t, preview, self.fovea.as_ref().is_some_and(|f| f.mirror))).unzip();
             out.fovea = fovea;
             out.fovea_top = top;
             // [the lead, December 1] Under the fovea's budget ([`crate::field::heard::HeardJoin::Fovea`]) its shares are the second face's,

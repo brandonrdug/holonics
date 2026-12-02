@@ -3280,8 +3280,21 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
     // [the lead, December 1] `preview`: on a state whose fovea reads, the parafovea's map laid after its own at zero; `preview planted`
     // plants both maps for a parity
     let preview = args.get(4).is_some_and(|w| w == "preview");
+    // [the lead, December 2] `mirror`: on a state whose fovea reads, its hypotheses take the lags that grow by two beside the held ones
+    if args.len() == 5 && args[4] == "mirror" {
+        let mut out = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+        let f = out.field.fovea.as_mut().ok_or("a mirror on a field with no fovea")?;
+        f.mirror = true;
+        let path = Path::new(&args[3]);
+        if path.exists() {
+            return Err(format!("{} exists", path.display()).into());
+        }
+        println!("FOUND_FOVEA_MIRROR alphabet={}", out.field.declaration.alphabet);
+        write_new(path, out.to_text().as_bytes())?;
+        return Ok(());
+    }
     if !(args.len() == 4 || (args.len() == 5 && (args[4] == "planted" || preview)) || (args.len() == 6 && preview && args[5] == "planted")) {
-        return Err("found-fovea STATE STATE_SHA OUT [planted | preview [planted]]".into());
+        return Err("found-fovea STATE STATE_SHA OUT [planted | preview [planted] | mirror]".into());
     }
     let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
     let out = Path::new(&args[3]);

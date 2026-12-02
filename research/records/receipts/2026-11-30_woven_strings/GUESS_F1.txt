@@ -602,3 +602,13 @@ which is the formal thread's prediction (Schur: the move chooses the place and t
 first item, where no lag has evidence yet. The formal thread's G2 on the squares: (a) FWM's open squares parting at a substituted symbol
 9 against FWE7's 3 (not halved: MISSED); (b) those parting at a double or the stop 0 against 2; (c) of FWM's 9 unequal symbols 3 at the
 first item (a third exactly).
+
+The mirror made a declared part of the fovea (00:14 UTC, e5us): written `mirror` after the fovea's width and founded by `found-fovea …
+mirror`, so a state without the word reads as before, bit for bit (FWM's states were written before the word: under e5us they read with
+no mirror and take the word to carry it). The formal thread's answer on the first item (00:11 UTC): the Bayes weighing is right and no
+reweighting of the seam places the fovea; its placement comes from a prior in the fovea's own place coordinates relative to her act (a
+mirror centred δ places before her first written place, a lag held from it), its weights a store per class charged by the comparison at
+the first items and leaking at its own quality, founded at the partition's share; a copy's first source moves with the span's length and
+needs the span's start as a landmark or the copy as two half-turns. Their G3: (a) lowercase reversals' items 1 to 3 teacher-forced under
+1.5 bits a place by +1,800 (3.40 now); (b) lowercase reversals written whole in a quarter of the rows or more; (c) lowercase copies under
+a tenth.
