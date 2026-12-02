@@ -1765,3 +1765,14 @@ law, the edge store and the change points in that order, and wherever the edges 
   inside the operand, on at least 29 of 32.
 - **G56b**, with the head face's `s₀` taken from the held edges as the span's is: plain long copies under 3 bits a row, and the 64
   lowercase moves and the code panel within 0.003 bits a row of Z5's.
+
+**G56 scored** (the lead, relayed 14:12 UTC). **G56a HELD**: on Z5's plain long rows the change point puts the head's end more than two
+places inside the operand on 30 of 32. **G56b HELD**: with the head face's `s₀` the span's one head edge (from the tail law, else a held
+offset, else the change point), Z5 with the edges held reads the plain long copies at 1.504 bits a row (8.784 with the face at the
+change point); the lowercase moves plain and lined and their `Σ 2^(−c)` 60.65 read as without held edges; the plain cross 2.667
+(2.665), sums 0.389 (0.387), code 0.2718 (unchanged). The ruler `read-panel-code … edges` now leaves a question that gives no offset on
+the change points (the code panel's rows open on no word and end on no ` = `): its first read gave them offsets of zero and the code
+panel read 0.385, the ruler's offsets and not the law's, which is the edge store's unit standing where no offset is known.
+
+The arm follows FWKG's read: with its key law where G38 and G45 hold, Z5 with the edge store from its fit trains beside the line's
+control from FWRB's mean, its guess fixed once the card writes Z5, and its writes shown first.
