@@ -282,7 +282,7 @@ pub fn move_length(lengths: bool, draw: &mut dyn FnMut(u64) -> u64) -> u64 {
     let m = (1..=u128::from(LONGEST_MOVE)).fold(1u128, |m, l| m / gcd(m, l) * l);
     let total: u128 = (1..=u128::from(LONGEST_MOVE)).map(|l| m / l).sum();
     let (hi, lo) = (u128::from(draw(u64::MAX)), u128::from(draw(u64::MAX)));
-    let mut u = ((hi << 64) | lo) % total;
+    let mut u = ((hi << u64::BITS) | lo) % total;
     for l in 1..=LONGEST_MOVE {
         let w = m / u128::from(l);
         if u < w {
