@@ -208,6 +208,9 @@ fn run(args: &[String]) -> Result<()> {
         return athena::ruler::tension::read_section_covectors(&rest[1..]);
     }
     // [the run-time thread, November 30] The streams' covectors against each other on the host's threads; `train` reads them on the card.
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("read-kind-covectors") {
+        return athena::ruler::tension::read_kind_covectors(&rest[1..], &mut holonics_engine::realization::Host);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-world-covectors") {
         return athena::ruler::tension::read_world_covectors(&rest[1..], &mut holonics_engine::realization::Host);
     }

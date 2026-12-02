@@ -1124,3 +1124,52 @@ lined cross panel 5.379 / 5.568 / 5.612; the code panel 0.2864 / 0.2886 / 0.2902
 MISSED: copy-capitals 0.032 over (0.02 the band), copy-digits' ρ 0.121 under (0.05 the band). (c) HELD: copies 4.053 (within 0.05),
 the cross panel 2.975 (2.98 or under). The kinds' total still closes the capitals' and digits' copies (agent-inferred, not read: their
 held run's kind does not hold the whole of the kinds' weight at the act's first place).
+
+GUESS_G43 and GUESS_G44, the formal thread's (fixed by them 12:12 and 12:25 UTC), scored 2026-12-02 12:50 UTC by the lead on g44r
+(read-kind-covectors, host, e5vg: 4 sections of FWRB0's pass, FWK0 against FWRB0, over the pair contacts and the carry circles, N =
+1,021,472 entries, a chance cosine 1/√N = 0.00099; d_P the covector of the cross panel's 32 width-one product rows under FWRB0, their
+answers compared; a step's move read by C(·,·), read-world-covectors' product; 1,244 s). Over the four sections, each kind's difference of
+steps (FWK0 less FWRB0) along Δ = FWK MEAN.1800 − FWRB MEAN.1800 (share, cosine) and along d_P (share), and its covector power A / B:
+products (58 regions) 0.473, 0.00241; 0.287; 0.995. Digit moves (1 region) 0.0001, 0.00044; 0.0004; 1.000. Capital moves (16) 2.057,
+0.00140; 0.542; 1.627. Bracket moves (2) −0.020, −0.00246; 0.002; 1.016. Sums and differences (20) 0.141, 0.00168; 0.105; 1.001. The
+sentence world (15) −0.047, −0.00030; 0.105; 1.009. The code world (105) −1.604, −0.00138; −0.041; 1.006. Prose (194 stretches) 0, 0; 0;
+1.000 (the kinds and the shut switch leave it untouched). The summed difference along d_P is −3.29e9 (it lowers the products' code), and
+by section +0.13e9, +1.09e9, −0.70e9, −3.79e9: four sections do not tell its sign.
+G43: (a) MISSED (digit moves 0.0001; her mix held one digit-move region in four sections). (b) MISSED along Δ (products 0.47), at
+cosines of chance, which G44 (a) reads.
+G44: (a) HELD: every cosine with Δ under 3/√N (the largest 0.00285, sentences in section 3), and the code world's share changes sign
+across the sections (+716, −470, +149, −1,641). (b) MISSED: along d_P the first-order sum lowers the products' code and does not
+resolve at four sections; of it, code, sentences, capitals and digits give 0.607 and sums, differences and products 0.392. (c) MISSED:
+the capitals' moves give her rows 1.63 times their power under FWRB0's parts (raised, not starved); digits, sentences and code within 1%;
+products within 3% (0.995). The kinds do not explain her rows away at the founding.
+
+GUESS_G45, the formal thread's (fixed by them 12:52 UTC), entered 2026-12-02 12:52 UTC by the lead before FWKG trains (p330): FWKG's
+MEAN.1800 read as G41 read FWRB's, its trained material with FWK0's founded fovea parts, on the plain cross panel:
+- (a) the width-one products under 1.30 bits a row (FWRB's material so read 0.966, FWK's own state 2.208);
+- (b) where (a) misses, d_P read along the trajectory (FWK's MEAN.600 fovea parts against FWRB's, on FWRB's MEAN.600 material) gives the
+  open kinds over half the rise.
+
+GUESS_G36 scored 2026-12-02 13:03 UTC, on p329 (FWED, FWE0 with the acts' edges, under e5vc beside FWK under e5v8; parity of e5vc EQUAL on
+three sections, gate 3 of e5vc EQUAL on read, writer and engine; 1,800 sections at a median of 1,067 ms). Writes at +1,800 on the lined
+cross panel: the lowercase moves 17 of 64 whole with their stop (copies 13 of 32, reversals 4 of 32; FWK 0 and 0), e.g. `copy r v j v f f
+c = r v j v f f c`, `reverse v h g q = q g h v`, `reverse r t = t r`, and beside them `reverse m g b v c = v c v b g`, `copy e w a =
+e.getDauth_…`; the lined cross panel 461 of 672 whole (FWK 438), the lined code panel 220 of 256 (222); the long copies laid as lined 14
+of 32 whole (FWK 0); the plain cross panel 452 (456), the plain code panel 225 (230); squares: copy-reverse close 46 (FWK 44), sums 45 (42).
+Bits a row at MEAN.1800, FWED / FWK, lined: lowercase copies 1.562 / 15.079 (stop 0.006 / 9.772, Σ_rows 2^(−c) 14.50 / 0.16 of 32),
+reversals 3.574 / 25.920 (stop 0.001 / 19.483, Σ 4.81 / 0.03), copy-capitals 0.136 / 0.184 (stop 0.000), reverse-capitals 0.013 / 0.043
+(stop 0.000), close-capitals 2.808 / 2.834 (stop 0.001), sums 0.223 / 0.188, differences 0.377 / 0.326, the lined cross panel 3.622 /
+5.379, the lined code panel 0.2810 / 0.2637, the lined long copies 2.99 / 33.35. Plain: the cross panel 2.881 / 3.008, lowercase copies
+2.787 / 4.045, reversals 1.555 / 2.655, close-capitals 1.869 / 1.915, sums 0.507 / 0.389, differences 0.405 / 0.333, products of width one
+1.268 / 2.208, the code panel 0.2672 / 0.2864, and the plain long copies 74.33 / 4.58 (20 of 32 rows over 20 bits; FWE0 itself 119.44,
+FWK0 7.63). The held passage as strands: FWED's pair 1.4099 nats a place, FWK's 1.4098.
+(a) MISSED by its letter: 17 of 64 written whole (20 the line), FWK 0 (3 or fewer HELD). (b) MISSED: Σ 19.31 of 64 (24 the line); the
+lowercase stops 0.001 and 0.006 (under 0.1) and the capitals' 0.000 to 0.001 (under 0.05) HELD. (c) the strands HELD (+0.0001); the
+plain close-capitals (−0.045) and differences (+0.073) within their bands, the plain sums past theirs on the worse side (+0.118 against
+0.1); the code panel within ±0.03 (plain −0.019, lined +0.017). Not in the guess: a plain long copy, with no earlier act to give its
+tail, takes its edges from the news change points, which misplace them on long operands, so the close and the spent source cut the copy
+(FWE0 119 bits a row at its founding against FWK0's 7.6); laid as lined, where the tail law reads them, the long copies fall to 3.0.
+
+p330 stopped at its parity (13:04 UTC): the host refused the key's gain on a field that reads twice (the line's does), so no host rows
+stood against the card's. The refusal is removed (a passage read by two streams is read once where the field reads twice, its return
+standing for both reads), and G38 runs as p331 under e5vh (e5v8's law with that host read, and the rulers), its parity on
+FB2_fovkg_parity and gate 3 of e5vh first; FWK, its control, ran under e5v8 (entered 13:06 UTC).

@@ -1464,6 +1464,214 @@ const WORLD_DEPTHS: usize = 8;
 /// of two streams is read from 56 ordered pairs of unlike groups and its spread from eight reads that each leave one group out.
 pub const WORLD_GROUPS: usize = 8;
 
+/// [measurement; the lead, December 2, the formal thread's G43 of 12:12 UTC and G44 of 12:25 UTC] `read-kind-covectors UNITS UNITS_SHA
+/// STORE STORE_SHA ROLE KEYS KEYS_SHA CODEC CODEC_SHA SECTIONS A A_SHA B B_SHA TO TO_SHA FROM FROM_SHA FAMILIES PANEL PANEL_SHA LABEL`:
+/// **which kinds of place move a block, and toward what**. Draws `SECTIONS` sections of B's pass as `read-world-covectors` draws them (the
+/// terrain's regions and the passage's stretches, nothing deposited), parts their regions by kind of place (`product` the arithmetic
+/// world's products; `digit`, `capital` and `bracket` moves by the symbols a close, copy or reverse moves; `sumdiff` the sums and the
+/// differences; `sentence` and `code` those worlds' regions; `prose` the passage), and returns each kind's covector on state A and on
+/// state B (two states of one material, read alone). Over the named fine families (`FAMILIES`, comma-separated names as `read-widths`
+/// prints them) a covector `X` steps the entries by `−2^(−rate) X / √(v + 1)` (B's rates and second moment, as `read-world-covectors`
+/// weighs an entry). Each kind's step is projected onto `Δ = TO − FROM` (two states' whole words), with its cosine, and onto the panel's
+/// own direction: `d_P` the covector of the panel rows whose label begins with `LABEL`, their answers compared, under B, so a step `δ`
+/// moves their code by `C(d_P, δ)` to first order (`read-world-covectors`' product: the attribution of the panel's rise to each kind's
+/// difference of steps). Printed a section (`KIND_SECTION`) and over every section (`KIND_COVECTOR`), with each kind's covector power
+/// under A and B; `entries` is the count of entries read, so a cosine of chance stands near `1/√entries`. A ruler's floats at the host's
+/// exterior; no state is written.
+#[allow(clippy::float_arithmetic, clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+pub fn read_kind_covectors(args: &[String], realization: &mut dyn holonics_engine::realization::Realization) -> Result<()> {
+    use holonics_engine::field::UNCOMPARED;
+    if args.len() != 23 {
+        return Err("read-kind-covectors UNITS UNITS_SHA STORE STORE_SHA ROLE KEYS KEYS_SHA CODEC CODEC_SHA SECTIONS A A_SHA B B_SHA TO TO_SHA FROM FROM_SHA FAMILIES PANEL PANEL_SHA LABEL".into());
+    }
+    let started = std::time::Instant::now();
+    refuse_variables("read-kind-covectors")?;
+    let units = units_of(&args[1], &args[2])?;
+    let store = Path::new(&args[3]);
+    let counts = store_counts(std::str::from_utf8(&pinned_read(&store.join("STORE.tsv").to_string_lossy(), &args[4], READ_BUDGET as usize)?)?)?;
+    let role = args[5].as_str();
+    let keys = pinned_read(&args[6], &args[7], READ_BUDGET as usize)?;
+    let seed = u64::from_be_bytes(keys.get(keys.len().saturating_sub(8)..).filter(|w| w.len() == 8).ok_or("a key file of fewer than eight bytes")?.try_into()?);
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[8], &args[9], READ_BUDGET as usize)?)?, units)?;
+    let sections = positive(&args[10])?;
+    let read_state = |at: usize| -> Result<Learner> { Learner::from_text(std::str::from_utf8(&pinned_read(&args[at], &args[at + 1], STATE_BUDGET)?)?).map_err(|e| e.to_string().into()) };
+    let (a, b, to, from) = (read_state(11)?, read_state(13)?, read_state(15)?, read_state(17)?);
+    let len = b.field.material_len();
+    if [&a, &to, &from].iter().any(|l| l.field.material_len() != len) {
+        return Err("states of different material".into());
+    }
+    let pass = b.pass.clone().ok_or("a state with no pass line")?;
+    let terrain = pass.terrain.clone().ok_or("a state whose pass holds no terrain")?;
+    let names = role_names(&counts, role);
+    if pass.role != role || pass.slices.iter().map(|s| s.name.as_str()).ne(names.iter().copied()) {
+        return Err("a state whose pass is of another role or slices".into());
+    }
+    let mut slices = Vec::with_capacity(names.len());
+    for &name in &names {
+        slices.push(open_slice(store, role, name, &counts)?);
+    }
+    // the named fine families' entries
+    let wanted: Vec<&str> = args[19].split(',').collect();
+    let layout = b.field.layout().clone();
+    let mut entries: Vec<usize> = Vec::new();
+    for (start, flen, _) in b.field.families_all() {
+        if start + flen > b.field.theta.len() {
+            continue;
+        }
+        let name = family_names(&layout).into_iter().filter(|&(o, _)| o == start).map(|(_, n)| n).next_back().unwrap_or("?");
+        if wanted.contains(&name) && flen > 0 {
+            entries.extend(start..start + flen);
+        }
+    }
+    if entries.is_empty() {
+        return Err("no family of that name".into());
+    }
+    let mut grain_of = vec![0u32; len];
+    for &(start, flen, grain) in &b.field.families_all() {
+        grain_of[start..start + flen].fill(grain);
+    }
+    let (_, second) = b.moments();
+    let rates = b.entry_rates();
+    let weight: Vec<f64> = entries.iter().map(|&i| 0.5f64.powi(rates[i] as i32) / (second.get(i).copied().unwrap_or(0).max(0) as f64 + 1.0).sqrt()).collect();
+    let (wt, wf) = (to.whole_material(), from.whole_material());
+    let delta: Vec<f64> = entries.iter().map(|&i| (wt[i] - wf[i]) as f64).collect();
+    let on_entries = |g: &[i128]| -> Vec<f64> { entries.iter().map(|&i| holonics_engine::deposit::on_step_grain(grain_of[i], g[i]) as f64).collect() };
+    // the panel's own direction under B: its rows of the label, each its answer compared
+    let unescape = |t: &str| -> std::result::Result<Vec<u8>, String> {
+        match t.strip_prefix("hex:") {
+            Some(h) if h.len() % 2 == 0 => (0..h.len()).step_by(2).map(|k| u8::from_str_radix(&h[k..k + 2], 16).map_err(|e| e.to_string())).collect(),
+            Some(_) => Err("a hex row of an odd count of digits".into()),
+            None => Ok(t.replace("\\n", "\n").into_bytes()),
+        }
+    };
+    let panel = String::from_utf8(pinned_read(&args[20], &args[21], READ_BUDGET as usize)?)?;
+    let mut panel_regions: Vec<OwnedRegion> = Vec::new();
+    for line in panel.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let (Some(&label), Some(&prompt), Some(&reference)) = (w.first(), w.get(1), w.get(2)) else { return Err("a panel row that is not its label, its prompt and its reference".into()) };
+        if !label.starts_with(args[22].as_str()) {
+            continue;
+        }
+        let mut classes = codec.encode(&unescape(prompt)?)?;
+        let at = classes.len();
+        classes.extend(codec.encode(&unescape(reference)?)?);
+        let n = classes.len();
+        let targets: Vec<usize> = classes.iter().enumerate().map(|(t, &c)| if t >= at.max(1) { c } else { UNCOMPARED }).collect();
+        panel_regions.push(OwnedRegion { strand: true, past: pass.past, second: pass.second, targets: Some(targets), acts: vec![(0, at, n)], ..OwnedRegion::plain(classes, vec![false; n]) });
+    }
+    if panel_regions.is_empty() {
+        return Err("no panel row of that label".into());
+    }
+    let views: Vec<holonics_engine::field::Region> = panel_regions.iter().map(view_of).collect();
+    let (_, gp) = realization.read_and_return_at_class(&b.field, &views).map_err(|e| e.to_string())?;
+    let dp = on_entries(&gp);
+    drop(views);
+    const KINDS: [&str; 8] = ["product", "digit", "capital", "bracket", "sumdiff", "sentence", "code", "prose"];
+    let (arith, sentence_kinds) = (crate::world::KINDS.len(), crate::sentences::KINDS.len());
+    let code_at = arith + if terrain.sentences { sentence_kinds } else { 0 };
+    let mut x = [vec![vec![0f64; entries.len()]; KINDS.len()], vec![vec![0f64; entries.len()]; KINDS.len()]];
+    let mut met = [[0u64; 2]; KINDS.len()];
+    // the read's products: a step's move along Δ (in Δ's units) and of the panel's code (on the product's 2^(−32) bits)
+    let along = |v: &[f64], dir: &[f64]| -> f64 { v.iter().zip(&weight).zip(dir).map(|((&x, &w), &d)| -x * w * d).sum() };
+    let norm = |v: &[f64]| -> f64 { v.iter().zip(&weight).map(|(&x, &w)| (x * w).powi(2)).sum::<f64>().sqrt() };
+    let power = |v: &[f64]| -> f64 { v.iter().map(|x| x * x).sum::<f64>() };
+    let dn = delta.iter().map(|d| d * d).sum::<f64>().sqrt();
+    let cosine = |v: &[f64]| -> f64 { if norm(v) > 0.0 { along(v, &delta) / (norm(v) * dn) } else { 0.0 } };
+    let mut cut = Cut { seed, slices, pass };
+    let mut done = 0usize;
+    while done < sections {
+        let drawn = crate::store::terrain_section(&mut cut.pass, &codec, seed)?;
+        let (mut in_pairs, mut in_sites) = (drawn.pairs, drawn.sites);
+        let mut by: [Vec<OwnedRegion>; KINDS.len()] = Default::default();
+        let mut section_met = [[0u64; 2]; KINDS.len()];
+        for ((region, counted), &kind) in drawn.regions.into_iter().zip(&drawn.kinds) {
+            let k = match crate::world::KINDS.get(kind).copied() {
+                Some("product") => 0,
+                Some("close" | "copy" | "reverse") => {
+                    let text = codec.decode(&region.classes);
+                    if text.iter().any(u8::is_ascii_uppercase) {
+                        2
+                    } else if text.iter().any(|c| b"([{".contains(c)) {
+                        3
+                    } else {
+                        1
+                    }
+                }
+                Some(_) => 4,
+                None if kind >= code_at => 6,
+                None => 5,
+            };
+            section_met[k][0] += 1;
+            section_met[k][1] += counted as u64;
+            by[k].push(region);
+        }
+        let (mut passage, mut slice_of, mut ends_of, mut counted_of) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+        while let Some(d) = cut.next() {
+            let n = if d.frontier && cut.pass.strand { 2 * d.sites() } else { d.sites() };
+            if in_sites > 0 && (in_pairs + n * n > cut.pass.pairs || in_sites + n > cut.pass.sites) {
+                break;
+            }
+            let (slice, ends) = (d.slice, d.done);
+            let Stretch { region, counted, .. } = cut.take(d, &codec)?;
+            (in_pairs, in_sites) = (in_pairs + n * n, in_sites + n);
+            passage.push(region);
+            slice_of.push(slice);
+            ends_of.push(ends);
+            counted_of.push(counted);
+        }
+        if passage.is_empty() {
+            break;
+        }
+        let prose: Vec<(OwnedRegion, usize)> = if cut.pass.joined {
+            let (joined, _, counted) = crate::store::join_stretches(passage, &slice_of, &ends_of, &counted_of, b.field.declaration.reach, cut.pass.pairs, cut.pass.joined_whole);
+            joined.into_iter().zip(counted).collect()
+        } else {
+            passage.into_iter().zip(counted_of).collect()
+        };
+        for (r, c) in prose {
+            section_met[7][0] += 1;
+            section_met[7][1] += c as u64;
+            by[7].push(r);
+        }
+        done += 1;
+        for (k, regions) in by.iter().enumerate() {
+            met[k][0] += section_met[k][0];
+            met[k][1] += section_met[k][1];
+            if regions.is_empty() {
+                continue;
+            }
+            let views: Vec<holonics_engine::field::Region> = regions.iter().map(view_of).collect();
+            let mut here = [Vec::new(), Vec::new()];
+            for (st, field) in [&a.field, &b.field].into_iter().enumerate() {
+                let (_, g) = realization.read_and_return_at_class(field, &views).map_err(|e| e.to_string())?;
+                here[st] = on_entries(&g);
+                x[st][k].iter_mut().zip(&here[st]).for_each(|(s, v)| *s += v);
+            }
+            let diff: Vec<f64> = here[0].iter().zip(&here[1]).map(|(p, q)| p - q).collect();
+            println!(
+                "KIND_SECTION section={done} kind={} regions={} compared={} along_delta_difference={:.6e} cosine_delta={:.5} along_panel_difference={:.6e} power_A={:.6e} power_B={:.6e}",
+                KINDS[k], section_met[k][0], section_met[k][1], along(&diff, &delta), cosine(&diff), along(&diff, &dp), power(&here[0]), power(&here[1])
+            );
+        }
+        eprintln!("KIND_COVECTOR_SECTION {done} ms={}", started.elapsed().as_millis());
+    }
+    let diffs: Vec<Vec<f64>> = (0..KINDS.len()).map(|k| x[0][k].iter().zip(&x[1][k]).map(|(p, q)| p - q).collect()).collect();
+    let total_delta: f64 = diffs.iter().map(|v| along(v, &delta)).sum();
+    let total_panel: f64 = diffs.iter().map(|v| along(v, &dp)).sum();
+    for (k, name) in KINDS.iter().enumerate() {
+        let (pd, pp) = (along(&diffs[k], &delta), along(&diffs[k], &dp));
+        println!(
+            "KIND_COVECTOR kind={name} regions={} compared={} along_delta difference={pd:.6e} share={:.4} cosine={:.5} along_panel A={:.6e} B={:.6e} difference={pp:.6e} share={:.4} power A={:.6e} B={:.6e} ratio={:.4}",
+            met[k][0], met[k][1], if total_delta != 0.0 { pd / total_delta } else { 0.0 }, cosine(&diffs[k]), along(&x[0][k], &dp), along(&x[1][k], &dp), if total_panel != 0.0 { pp / total_panel } else { 0.0 }, power(&x[0][k]), power(&x[1][k]), if power(&x[1][k]) > 0.0 { power(&x[0][k]) / power(&x[1][k]) } else { 0.0 }
+        );
+    }
+    println!(
+        "KIND_COVECTOR_ALL sections={done} entries={} chance_cosine={:.5} families={} panel_rows={} delta_norm={dn:.6e} difference_along_delta={total_delta:.6e} difference_along_panel={total_panel:.6e} ms={}",
+        entries.len(), 1.0 / (entries.len() as f64).sqrt(), args[19], panel_regions.len(), started.elapsed().as_millis()
+    );
+    Ok(())
+}
+
 /// [measurement; the lead, November 25, G-M1 (a)] `read-slice-fades UNITS UNITS_SHA STORE STORE_SHA ROLE KEYS KEYS_SHA CODEC CODEC_SHA
 /// SECTIONS STATE STATE_SHA`: **each ring's fade covector summed slice by slice**. The pass's own cut draws `SECTIONS` sections from the state's
 /// place as training draws them; each section's regions are read and returned on the host a slice at a time (`read_and_return` on that slice's
@@ -1584,6 +1792,12 @@ pub fn read_slice_fades(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// The fine field's families by their first entry and name ([`holonics_engine::field::Loci`]), as `read-widths` and
+/// `read-kind-covectors` name them.
+fn family_names(l: &holonics_engine::field::Loci) -> Vec<(usize, &'static str)> {
+    vec![(l.enc, "enc"), (l.before, "before"), (l.after, "after"), (l.q, "q"), (l.q_bias, "q_bias"), (l.v, "v"), (l.v_bias, "v_bias"), (l.out, "out"), (l.out_bias, "out_bias"), (l.a, "a"), (l.a_bias, "a_bias"), (l.b, "b"), (l.b_bias, "b_bias"), (l.w, "w"), (l.w_bias, "w_bias"), (l.read, "read"), (l.read_bias, "read_bias"), (l.moment_before, "moment_before"), (l.moment_after, "moment_after"), (l.temper, "temper"), (l.probe, "probe"), (l.probe_bias, "probe_bias"), (l.pace, "pace"), (l.moment_face, "moment_face"), (l.moment_face_bias, "moment_face_bias"), (l.lift_bias, "lift_bias"), (l.carry, "carry"), (l.carry_bias, "carry_bias"), (l.triad, "triad"), (l.triad_bias, "triad_bias"), (l.w_triad, "w_triad"), (l.opening, "opening"), (l.opening_bias, "opening_bias"), (l.junction, "junction"), (l.junction_bias, "junction_bias"), (l.mark, "mark"), (l.loud, "loud"), (l.closed_key, "closed_key"), (l.closed_odds, "closed_odds"), (l.closed_odds_bias, "closed_odds_bias"), (l.pump, "pump"), (l.pump_bias, "pump_bias"), (l.lane_leak, "lane_leak"), (l.friction, "friction"), (l.friction_gate, "friction_gate")]
+}
+
 /// [measurement; the lead, November 21, the precision pass (G-W0, G-W2, G-W4)] `read-widths END END_SHA MEAN MEAN_SHA OUT`: **each family's
 /// words, their spread and their silent steps**. `OUT/families.tsv` takes a line a family of the whole material (fine, level and glue): its
 /// name, entries, grain, the 50th, 99th and 99.9th hundredths and the largest of `|θ|` at the end (on `2^(−24)` whatever the grain), the root
@@ -1610,9 +1824,7 @@ pub fn read_widths(args: &[String]) -> Result<()> {
     if end.field.material_len() != mean.field.material_len() {
         return Err("an end and a mean of different material".into());
     }
-    let named = |l: &holonics_engine::field::Loci| -> Vec<(usize, &'static str)> {
-        vec![(l.enc, "enc"), (l.before, "before"), (l.after, "after"), (l.q, "q"), (l.q_bias, "q_bias"), (l.v, "v"), (l.v_bias, "v_bias"), (l.out, "out"), (l.out_bias, "out_bias"), (l.a, "a"), (l.a_bias, "a_bias"), (l.b, "b"), (l.b_bias, "b_bias"), (l.w, "w"), (l.w_bias, "w_bias"), (l.read, "read"), (l.read_bias, "read_bias"), (l.moment_before, "moment_before"), (l.moment_after, "moment_after"), (l.temper, "temper"), (l.probe, "probe"), (l.probe_bias, "probe_bias"), (l.pace, "pace"), (l.moment_face, "moment_face"), (l.moment_face_bias, "moment_face_bias"), (l.lift_bias, "lift_bias"), (l.carry, "carry"), (l.carry_bias, "carry_bias"), (l.triad, "triad"), (l.triad_bias, "triad_bias"), (l.w_triad, "w_triad"), (l.opening, "opening"), (l.opening_bias, "opening_bias"), (l.junction, "junction"), (l.junction_bias, "junction_bias"), (l.mark, "mark"), (l.loud, "loud"), (l.closed_key, "closed_key"), (l.closed_odds, "closed_odds"), (l.closed_odds_bias, "closed_odds_bias"), (l.pump, "pump"), (l.pump_bias, "pump_bias"), (l.lane_leak, "lane_leak"), (l.friction, "friction"), (l.friction_gate, "friction_gate")]
-    };
+    let named = family_names;
     let field = &end.field;
     let fine = field.theta.len();
     let level_at = fine;

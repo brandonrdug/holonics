@@ -1737,12 +1737,12 @@ impl Constitution {
     /// for every region read by two streams, each of its acts in order, the switch's covector at the act's open places summed (the
     /// adjoint's own `δsw_t`, [`crate::field::fovea::FoveaRows::switch_returned`], at the place's switch and joined face) and the question's
     /// mean read it stands on; an act none of whose places carried a covector (the fovea held no symbol there) is left out, as it told the
-    /// key nothing. The host reads every region again; the card keeps its own from the read it returned.
+    /// key nothing. The host reads every region again; the card keeps its own from the read it returned. A passage read by two streams is
+    /// read once where the field reads twice ([`Constitution::pass`]; its return stands for both reads and the section's sum is halved), so
+    /// an act's terms are that one read's (the lead, December 2: the refusal that stood here kept FWKG's parity from running on the line,
+    /// whose field reads twice).
     pub fn switch_rows(&self, regions: &[Region]) -> Result<Vec<crate::field::fovea::SwitchRow>> {
         let Some(f) = self.fovea.as_ref().filter(|f| !f.switch.is_empty() && self.switches()) else { return Ok(Vec::new()) };
-        if self.declaration.mark {
-            return refuse("the key's gain on a field that reads twice");
-        }
         let dw = self.declaration.width;
         let reaches = self.reaches();
         let per: Vec<Vec<crate::field::fovea::SwitchRow>> = regions
