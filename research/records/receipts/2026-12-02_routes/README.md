@@ -29,6 +29,8 @@ Both checks are synthetic only. No state of the machine is read, and no card is 
     at 08:50 UTC.
   - G21's read by the lead (08:52 UTC; all five held: lowercase reversal rows 4.70 to 1.50 bits), the order and G26, fixed at
     08:53 UTC.
+  - the lead's three reads of 08:59 UTC (`b_out` founded shut; G21 at the regularised optimum, three held and two missed; FWK's
+    founding trades copies for reversals), and G27, fixed at 09:01 UTC.
 - `checks.py` holds the two routes under the line's rate, under a leak, with fresh sets and with the store's own gain. Run it with
   `python3 -I checks.py` (numpy).
 - `checks.out` is its output: 2.6 s wall time on one host thread of a cloud container.
@@ -71,4 +73,4 @@ faster than the leak (`η/ε = 4`).
   `ρ` to 0.0001 and codes her face alone (0.738 against 0.737), where the fovea's own code sets it to 1.0.
 
 **On the lead's state.** G3 was scored by the lead (two counts missed, one held), and so were G5 and G6 (in GUESSES with their
-misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G4, G16, G19, G22, G25 and G26 await its reads and arms.
+misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G4, G16, G19, G22, G25, G26 and G27 await its reads and arms.
