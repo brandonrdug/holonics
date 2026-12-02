@@ -517,6 +517,15 @@ impl crate::field::Constitution {
         crate::field::face_code(face.masses[x], face.total)
     }
 
+    /// [measurement; the lead, December 2, the formal thread's G14] **Each kind's shares at each open place**, read by two streams with her
+    /// acts: the held lags' and the mirrors' shares by class and each standing centre's `(h, class, share)`, on `2^(−16)` (empty where the
+    /// fovea's hypotheses are not weighed). A ruler's operand.
+    #[allow(clippy::type_complexity)]
+    pub fn strand_kind_shares(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<Vec<(Vec<Vec<(usize, i64)>>, Vec<(usize, usize, i64)>)>> {
+        let pass = self.strand_pass_acted(classes, false, past, second, &[], acts)?;
+        Ok((0..classes.len()).map(|t| (pass.fovea_kinds.get(t).cloned().unwrap_or_default(), pass.fovea_prior.get(t).cloned().unwrap_or_default())).collect())
+    }
+
     /// [`Constitution::strand_faces_of`] with the first places of her acts ([`crate::field::Region::acts`]), where the fovea's prior reads.
     pub fn strand_faces_acted(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<Vec<crate::field::TowerFace>> {
         Ok(self.strand_pass_acted(classes, false, past, second, &[], acts)?.faces)

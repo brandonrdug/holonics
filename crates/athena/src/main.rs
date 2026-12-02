@@ -245,6 +245,9 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-fovea") {
         return athena::ruler::tension::read_fovea(&rest[1..]);
     }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("read-copy-terms") {
+        return athena::ruler::tension::read_copy_terms(&rest[1..]);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-switch-parts") {
         return athena::ruler::tension::read_switch_parts(&rest[1..]);
     }

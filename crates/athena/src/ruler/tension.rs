@@ -3466,6 +3466,103 @@ pub fn read_switch_parts(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [measurement; the lead, December 2, the formal thread's G14 and G15] `read-copy-terms UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE
+/// STATE_SHA`: **a copy's two terms**, each row read by two streams with its reference as her act. G15: the place of the largest rise of her
+/// news over the question (`c_t − c_(t−1)`, her own face's code of each written symbol at places 2 to the act's first), against the
+/// operand's first place (the place after the question's first space: a ruler's parse of the row, never the machine's), by row kind. G14:
+/// at the reference's items, the held lags' own face (their shares by class over their own whole share) on the reference, and their share
+/// among every kind, by row kind and the answer's item. A ruler: nothing is trained.
+pub fn read_copy_terms(args: &[String]) -> Result<()> {
+    if args.len() != 9 {
+        return Err("read-copy-terms UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA".into());
+    }
+    use rayon::prelude::*;
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let mut rows: Vec<(String, Vec<usize>, usize, usize)> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let [label, prompt, reference] = w[..] else { return Err("a row that is not its label, its prompt and its reference".into()) };
+        let pb = prompt.replace("\\n", "\n").into_bytes();
+        let operand = pb.iter().position(|&b| b == b' ').map_or(0, |p| p + 1);
+        let mut classes = codec.encode(&pb)?;
+        let from = classes.len();
+        classes.extend(codec.encode(&reference.replace("\\n", "\n").into_bytes())?);
+        let kind: String = label.splitn(3, ':').take(2).collect::<Vec<_>>().join(":");
+        rows.push((kind, classes, from, operand));
+    }
+    let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+    // per row: (kind, edge == operand, per item bucket (held own face on ref, held share among kinds, places))
+    let per: Vec<(String, bool, [(i64, i64, i64); 3])> = rows
+        .par_iter()
+        .map(|(kind, classes, from, operand)| -> std::result::Result<(String, bool, [(i64, i64, i64); 3]), String> {
+            let acts = [(0, *from, classes.len())];
+            let acts_s: &[(usize, usize, usize)] = if *from < classes.len() { &acts[..] } else { &[] };
+            let routes = learner.field.strand_budget_at(classes, past, second, acts_s).map_err(|e| e.to_string())?;
+            let one = 1u128 << holonics_engine::field::FACE_BITS;
+            let code = |t: usize| -> i64 { holonics_engine::field::ratio_code((routes[t - 1][2].max(1)) as u128, one) };
+            let rise = (2..*from).max_by_key(|&t| (code(t) - code(t - 1), std::cmp::Reverse(t))).unwrap_or(0);
+            // [the formal thread's G17] the news level's single change point: the split of places 1 .. from − 1 into two runs whose
+            // mean news most separates, a rise (n1 n2 / n (m2 − m1)² with m2 > m1, on the code's grain, compared as rationals)
+            let c: Vec<i128> = (1..*from).map(|t| i128::from(code(t))).collect();
+            let total: i128 = c.iter().sum();
+            let n = c.len() as i128;
+            let mut best = (0i128, 1i128, 0usize);
+            let mut left = 0i128;
+            for k in 1..c.len() {
+                left += c[k - 1];
+                let (n1, n2) = (k as i128, n - k as i128);
+                let diff = (total - left) * n1 - left * n2; // (m2 − m1) n1 n2
+                if diff <= 0 {
+                    continue;
+                }
+                // the separation n1 n2 / n (m2 − m1)² = diff² / (n n1 n2)
+                let (num, den) = (diff / 1024 * (diff / 1024), n * n1 * n2);
+                if num * best.1 > best.0 * den {
+                    best = (num, den, k + 1);
+                }
+            }
+            let edge = best.2;
+            let _ = rise;
+            let kinds = learner.field.strand_kind_shares(classes, past, second, acts_s).map_err(|e| e.to_string())?;
+            let mut items = [(0i64, 0i64, 0i64); 3];
+            for t in *from..classes.len() {
+                let off = t - from;
+                if off % 2 == 1 {
+                    continue;
+                }
+                let b = (off / 2 / 3).min(2);
+                let (ks, priors) = &kinds[t];
+                let Some(held) = ks.first() else { continue };
+                let w0: i64 = held.iter().map(|&(_, f)| f).sum();
+                let wall: i64 = w0 + ks.get(1).map_or(0, |m| m.iter().map(|&(_, f)| f).sum::<i64>()) + priors.iter().map(|&(_, _, f)| f).sum::<i64>();
+                let on: i64 = held.iter().filter(|&&(u, _)| u == classes[t]).map(|&(_, f)| f).sum();
+                items[b].0 += if w0 == 0 { 0 } else { on * 1000 / w0 };
+                items[b].1 += if wall == 0 { 0 } else { w0 * 1000 / wall };
+                items[b].2 += 1;
+            }
+            Ok((kind.clone(), edge == *operand, items))
+        })
+        .collect::<std::result::Result<_, _>>()?;
+    let mut kinds: Vec<String> = per.iter().map(|(k, _, _)| k.clone()).collect();
+    kinds.sort();
+    kinds.dedup();
+    for k in &kinds {
+        let rows_k: Vec<&(String, bool, [(i64, i64, i64); 3])> = per.iter().filter(|(kk, _, _)| kk == k).collect();
+        let hits = rows_k.iter().filter(|(_, e, _)| *e).count();
+        println!("COPY_EDGE {k} rows={} edge_at_operand={hits}", rows_k.len());
+        for (b, name) in ["1..3", "4..6", "7.."].iter().enumerate() {
+            let (o, w, n) = rows_k.iter().fold((0i64, 0i64, 0i64), |a, (_, _, it)| (a.0 + it[b].0, a.1 + it[b].1, a.2 + it[b].2));
+            if n > 0 {
+                println!("COPY_LAGS {k} items={name} places={n} held_own_on_ref={} held_among_kinds={} (thousandths)", o / n, w / n);
+            }
+        }
+    }
+    Ok(())
+}
+
 /// [measurement; the lead, December 2] `read-act-reads UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT`: **her read
 /// at her act's first place**, each row read by two streams with its reference after its prompt (the reference her act), one line a row:
 /// its label, then her read there (`D` integers on `2^(−16)`). A premise read before a part that reads her state at that place (the
