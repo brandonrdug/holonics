@@ -1404,3 +1404,32 @@ If G44c holds, the term is her own comparison inside acts: her face alone agains
 joint's, two receivers in one act. Her face alone is the strand pass with no act (`strand_faces_of`), where the joint is
 `strand_faces_acted`. (The message of 12:25 said that `read-fovea`'s `two_receivers_millibits` parts the code so; it does not: that
 column is the ruler's own partition of lags and the no-source share.)
+
+**G43 and G44 scored** (the lead, 12:50 UTC; g44r, four sections on the host, FWK0's fovea parts against FWRB0's on FWRB0's material,
+over the pair contacts and carry circles, `N` = 1,021,472 entries, so a chance cosine stands near 0.00099; `d_P` the covector of the
+cross panel's 32 width-one product rows under FWRB0, their answers compared).
+- **G44a HELD.** Every kind's cosine with the trajectories' difference stands under `3/√N` (the largest 0.00285), and the code world's
+  share changes sign across the sections (+716, −470, +149, −1,641).
+- **G44b MISSED.** Along `d_P` the summed step difference lowers the products' code (−3.29·10⁹ on the read's grain; by section +0.13,
+  +1.09, −0.70 and −3.79·10⁹, so four sections do not tell the sign). Of the sum, the code and sentence worlds with the capital and
+  digit moves give 0.607, and the sums, differences and products 0.392.
+- **G44c MISSED.** Covector power under FWK0's parts over FWRB0's: capital moves (16 regions) 1.627, sentences 1.009, code 1.006,
+  digits 1.000, products 0.995.
+- **G43a MISSED** (digit moves 0.0001: her mix held one digit-move region in four sections, one of about 200 terrain regions, so the
+  open digit-copy switch hardly reaches training) and **G43b MISSED** (products 0.47 along the trajectories' difference, a share at a
+  chance cosine).
+
+Misread terms. G44b: I took a shut switch for no difference. `ρ ≤ 0.06` is not zero and differs between the two parts' keys, and a
+difference at the products lies along `d_P` itself, since the same rows read the same answers: half a percent of power there counts
+as much as a large difference elsewhere that meets `d_P` at a chance cosine. G44c: I took the open fovea for right. At a capital move
+it opens on the source letter while the written symbol is its capital, so `m_t` falls under `p_t` and her rows counter it. The term
+conditioned on G44c, her own comparison inside acts, does not stand.
+
+What the read settles. At the founding FWK0's parts do not raise the products' code to first order. The 1.24 bits a row that FWK's
+material cost the products (G41) were not paid there: they came as the parts moved, and the part that moved most was the key (G37).
+FWKG tests it.
+
+**G45**, fixed at 12:52Z for FWKG at `MEAN.1800`, read as G41 read FWRB: its trained material with FWK0's founded fovea parts.
+- **G45a.** The width-one products cost under 1.30 bits a row (FWRB's material read so: 0.966; FWK's own state: 2.208).
+- **G45b.** If G45a misses, `d_P` read along the trajectory, FWK's `MEAN.600` parts against FWRB's on FWRB's `MEAN.600` material, gives
+  the open kinds over half the rise; that read is the one worth a card dispatch of forty sections.
