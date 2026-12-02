@@ -1,0 +1,46 @@
+# Receipts: two routes, a store's own gain and the meet, December 2
+
+The record is
+[A newborn store learns at its own uncertainty…](../../2026-12-02_A_NEWBORN_STORE_LEARNS_AT_ITS_OWN_UNCERTAINTY_SO_A_SHARED_ROUTE_IS_SELECTED_BY_ITS_GAIN_AND_A_LEAK_PRICES_ROUTES_ONLY_IN_THE_LONG_LIMIT.md).
+Both checks are synthetic only. No state of the machine is read, and no card is used.
+
+- `GUESSES.md` holds the guesses and their scores:
+  - R1 to R5, fixed at 05:48 UTC before `checks.py` was written (R5 was added before it was run);
+  - the score of G3 and the fixed G4 (05:49 UTC);
+  - M1 to M4, fixed at 05:56 UTC before `meet.py` was written;
+  - G5 and G6, fixed at 05:57 UTC for the lead and read by it (G5 one held, one missed; G6 three held, one missed);
+  - G7, fixed at 06:09 UTC for the lead.
+- `checks.py` holds the two routes under the line's rate, under a leak, with fresh sets and with the store's own gain. Run it with
+  `python3 -I checks.py` (numpy).
+- `checks.out` is its output: 2.6 s wall time on one host thread of a cloud container.
+- `meet.py` holds the meet's covector with the precisions held and through them, the spread it is weighed by, and a fixed rate's
+  standing spread. Run it with `python3 -I meet.py`.
+- `meet.out` is its output: 0.9 s wall time on one host thread.
+
+## Scores
+
+**Routes.** Four of R1 to R5 hit, and R2 missed. The margin `b` of a set never moved, in nats:
+
+| Arm | 1,800 sections | 40,000 sections | Score |
+|---|---|---|---|
+| R1, the line as it stands | 0.008 | 0.162 | hit |
+| R2, a leak of `2^-14` | 0.009 | 0.744 (moved sets fall to 1.11) | **missed** |
+| R3, fresh sets at the line's rate | 0.111 | 1.489 | hit |
+
+The own-gain arms were read at 1,800 sections:
+
+| Arm | 1,800 sections | Score |
+|---|---|---|
+| R4, fresh sets with the store's own gain | 5.30 | hit |
+| R5, moved sets alone with the store's own gain | 3.15 (4.00 at 10,000) | hit |
+
+R2 fell under its range of 0.8 to 1.3. The misread term: the comparison's fast mode is the line's rate times the residual, which is no
+faster than the leak (`η/ε = 4`).
+
+**Meet.** M1 to M4 hit.
+- M1 and M2: the covectors agree with central differences to 1.7e-8 (precisions held) and to 3.7e-9 (through the precisions).
+- M3: the face alone codes 2.322 bits a row, the `1/H` meet 2.456 and the `1/(τH)` meet 1.231.
+- M4: a fixed rate's standing spread reads 0.987, 1.010 and 0.980 of `η/2` at `p` = 0.5, 0.9 and 0.99.
+
+**On the lead's state.** G3 was scored by the lead (two counts missed, one held), and so were G5 and G6 (in GUESSES with their
+misread terms). G4 and G7 await its reads.
