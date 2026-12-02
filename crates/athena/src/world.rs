@@ -492,22 +492,59 @@ pub fn unfolded_quotient(n: u128, m: u8) -> Option<(Vec<Vec<u8>>, Vec<u8>)> {
     Some((lines, format!("{} r {}", n / u128::from(m), n % u128::from(m)).into_bytes()))
 }
 
-/// [definition; the formal thread, December 2] **What the unfolded world appends after the `= ` of a product or a quotient**: a line
-/// feed and each state line, then a line feed and the answer, or the answer alone where the chain is one step ([`unfolded_product`],
-/// [`unfolded_quotient`]); `None` where the expression is no `A * m` or `N / m` of a number and one digit as the world writes them
+/// [definition; the formal thread, December 2; the unfolding record §4.5 and §6] **A sum's or a difference's unfolding**: the state
+/// lines the unfolded world writes between the question `x + y = ` (`x - y = `, `x` the larger) and its answer, and the answer. A
+/// line is a state of two strands under one head, `X + Y + c D` (`X - Y - c D`): its expression is the answer's leading part, not
+/// yet evaluated, and `D` the digits settled, so `77 + 39 + 1 3` is 117 before 3 and every line names the sum ([`unfolded_value`]).
+/// A line follows the line above (the question, read as `x + y + 0`) by one division with remainder of three symbols that stand
+/// there, each at an edge of its number: above `X'a + Y'b + c D`, below `X' + Y' + c' eD`, with `a + b + c = 10 c' + e` (a
+/// difference: `a - b - c = e - 10 c'`, the carry the borrow). A spent strand stands as `0`; the lines number one less than the
+/// longer operand's places; the last step is the plain answer, so two operands of one place are the world's plain record.
+/// Why beside the product's: her sums of one place stand at 99 in 100 and her products of one place at about half of the held rows,
+/// so a sum's chain reads whether a carry written on the line above is taken, apart from whether the head's fact is held (the
+/// unfolding record §9.1).
+pub fn unfolded_strands(x: u128, y: u128, minus: bool) -> Option<(Vec<Vec<u8>>, Vec<u8>)> {
+    let answered = if minus { x.checked_sub(y)? } else { x.checked_add(y)? };
+    let op = if minus { '-' } else { '+' };
+    let (mut a, mut b, mut c, mut settled, mut lines) = (x, y, 0u128, Vec::<u8>::new(), Vec::new());
+    while a >= 10 || b >= 10 {
+        let (da, db) = (a % 10, b % 10);
+        let (e, carry) = if minus {
+            if da >= db + c { (da - db - c, 0) } else { (da + 10 - db - c, 1) }
+        } else {
+            ((da + db + c) % 10, (da + db + c) / 10)
+        };
+        (a, b, c) = (a / 10, b / 10, carry);
+        settled.insert(0, b"0123456789"[e as usize]);
+        let mut line = format!("{a} {op} {b} {op} {c} ").into_bytes();
+        line.extend_from_slice(&settled);
+        lines.push(line);
+    }
+    Some((lines, answered.to_string().into_bytes()))
+}
+
+/// [definition; the formal thread, December 2] **What the unfolded world appends after the `= ` of a product, a quotient, a sum or
+/// a difference**: a line feed and each state line, then a line feed and the answer, or the answer alone where the chain is one
+/// step ([`unfolded_product`], [`unfolded_quotient`], [`unfolded_strands`]); `None` where the expression is no `A * m` or `N / m` of
+/// a number and one digit, no `X + Y` of two numbers and no `X - Y` of two numbers with the larger first, as the world writes them
 /// (decimal, no leading zero but zero itself), or a quotient by zero.
 pub fn unfolded(expression: &[u8]) -> Option<Vec<u8>> {
     let text = std::str::from_utf8(expression).ok()?.trim_matches(' ');
     let words: Vec<&str> = text.split(' ').filter(|w| !w.is_empty()).collect();
-    let [a, op @ ("*" | "/"), m] = words.as_slice() else {
+    let [a, op @ ("*" | "/" | "+" | "-"), m] = words.as_slice() else {
         return None;
     };
     let plain = |w: &str| !w.is_empty() && w.bytes().all(|b| b.is_ascii_digit()) && (w.len() == 1 || !w.starts_with('0'));
-    if !plain(a) || !plain(m) || m.len() != 1 {
+    if !plain(a) || !plain(m) {
         return None;
     }
-    let (a, m) = (a.parse().ok()?, m.parse().ok()?);
-    let (lines, answered) = if *op == "*" { unfolded_product(a, m)? } else { unfolded_quotient(a, m)? };
+    let (lines, answered) = match *op {
+        "+" => unfolded_strands(a.parse().ok()?, m.parse().ok()?, false)?,
+        "-" => unfolded_strands(a.parse().ok()?, m.parse().ok()?, true)?,
+        _ if m.len() != 1 => return None,
+        "*" => unfolded_product(a.parse().ok()?, m.parse().ok()?)?,
+        _ => unfolded_quotient(a.parse().ok()?, m.parse().ok()?)?,
+    };
     let mut out = Vec::new();
     for line in &lines {
         out.push(b'\n');
@@ -537,6 +574,29 @@ pub fn unfolded_class(line: &[u8]) -> Option<(u8, u128)> {
     let place = 10u128.checked_pow(u32::try_from(rest.len()).ok()?)?;
     let class = x.checked_mul(u128::from(m))?.checked_add(c)?.checked_mul(place)?.checked_add(rest.parse().ok()?)?;
     Some((m, class))
+}
+
+/// [definition; the formal thread, December 2] **The value any written state line names**, or `None` where it is none: an
+/// expression, a space and the settled digits name `value(expression) 10^|D| + D`, with the expression `X * m + c`
+/// ([`unfolded_class`]), `X + Y + c` or `X - Y - c`. One reading for every kind the unfolded world writes: a line is kept where it
+/// names the question's value.
+pub fn unfolded_value(line: &[u8]) -> Option<u128> {
+    if let Some((_, class)) = unfolded_class(line) {
+        return Some(class);
+    }
+    let text = std::str::from_utf8(line).ok()?;
+    let words: Vec<&str> = text.split(' ').collect();
+    let [x, op @ ("+" | "-"), y, again, c, rest] = words.as_slice() else {
+        return None;
+    };
+    let digits = |w: &str| !w.is_empty() && w.bytes().all(|b| b.is_ascii_digit());
+    if op != again || !(digits(x) && digits(y) && digits(c) && digits(rest)) {
+        return None;
+    }
+    let (x, y, c): (u128, u128, u128) = (x.parse().ok()?, y.parse().ok()?, c.parse().ok()?);
+    let lead = if *op == "+" { x.checked_add(y)?.checked_add(c)? } else { x.checked_sub(y)?.checked_sub(c)? };
+    let place = 10u128.checked_pow(u32::try_from(rest.len()).ok()?)?;
+    lead.checked_mul(place)?.checked_add(rest.parse().ok()?)
 }
 
 /// The value of an expression as the world writes it, or `None` where the world does not read it.
@@ -651,7 +711,7 @@ mod tests {
         assert_eq!(unfolded(b"7 * 3").unwrap(), b"21".to_vec());
         assert_eq!(unfolded(b"7 / 3").unwrap(), b"2 r 1".to_vec());
         assert_eq!(unfolded(b"0 * 0").unwrap(), b"0".to_vec());
-        for other in [&b"12 * 34"[..], b"12 + 3", b"copy 1 2", b"007 * 3", b"7 * 03", b"", b"7 *", b"7 / 0", b"12 / 34"] {
+        for other in [&b"12 * 34"[..], b"3 - 12", b"copy 1 2", b"007 * 3", b"7 * 03", b"", b"7 *", b"7 / 0", b"12 / 34", b"012 + 3", b"1 + 2 + 3"] {
             assert_eq!(unfolded(other), None, "{}", String::from_utf8_lossy(other));
         }
         assert_eq!(unfolded_class(b"83 * 3 + 2 79"), Some((3, 25_179)));
@@ -713,6 +773,71 @@ mod tests {
             let stripped: Vec<Vec<u8>> = up.iter().rev().map(|l| l[l.iter().position(|&b| b != b'0').unwrap()..].to_vec()).collect();
             if dividend % u128::from(m) == 0 {
                 assert_eq!(stripped[..down.len()], down[..], "past its zeros a quotient's lines are its product's, upward");
+            }
+        }
+    }
+
+    /// [definition; the formal thread, December 2; the unfolding record §6] A sum and a difference unfold as two strands under one
+    /// head: every line names the value, each line's two computed symbols are one division with remainder of the three edge symbols
+    /// of the line above, a spent strand stands as zero, two operands of one place write the plain record, and the last line is the
+    /// world's own answer, at the widths the world draws and four it never does.
+    #[test]
+    fn the_unfolded_world_writes_a_sum_and_a_difference_as_two_strands_under_one_head() {
+        assert_eq!(unfolded(b"774 + 399").unwrap(), b"\n77 + 39 + 1 3\n7 + 3 + 1 73\n1173".to_vec());
+        assert_eq!(unfolded(b"774 - 399").unwrap(), b"\n77 - 39 - 1 5\n7 - 3 - 1 75\n375".to_vec());
+        assert_eq!(unfolded(b"1234 + 56").unwrap(), b"\n123 + 5 + 1 0\n12 + 0 + 0 90\n1 + 0 + 0 290\n1290".to_vec());
+        assert_eq!(unfolded(b"100 - 99").unwrap(), b"\n10 - 9 - 1 1\n1 - 0 - 1 01\n1".to_vec());
+        assert_eq!(unfolded(b"7 + 8").unwrap(), b"15".to_vec());
+        assert_eq!(unfolded(b"8 - 8").unwrap(), b"0".to_vec());
+        assert_eq!(unfolded_value(b"77 + 39 + 1 3"), Some(1_173));
+        assert_eq!(unfolded_value(b"77 + 39 + 0 3"), Some(1_163), "a carry dropped names another value");
+        assert_eq!(unfolded_value(b"7 - 3 - 1 75"), Some(375));
+        assert_eq!(unfolded_value(b"83 * 3 + 2 79"), Some(25_179));
+        assert_eq!(unfolded_value(b"7 + 3 - 1 75"), None, "one operator a line");
+        assert_eq!(unfolded_value(b"7 - 9 - 1 75"), None, "a difference's leading part never falls under zero");
+        assert_eq!(unfolded_value(b"1173"), None);
+        let mut z = 0x7374_7261_6e64_73u64;
+        for n in 0..4_000u32 {
+            let mut draw = |of: u64| {
+                z = mix(z);
+                z % of
+            };
+            let mut number = |width: u32| {
+                let low = if width == 1 { 0 } else { 10u64.pow(width - 1) };
+                u128::from(low + draw(10u64.pow(width) - low))
+            };
+            let (p, q) = (number(1 + n % 7), number(1 + (n / 7) % 7));
+            for minus in [false, true] {
+                let (x, y) = if minus { (p.max(q), p.min(q)) } else { (p, q) };
+                let op = if minus { '-' } else { '+' };
+                let value = if minus { x - y } else { x + y };
+                let expression = format!("{x} {op} {y}").into_bytes();
+                let (lines, answered) = unfolded_strands(x, y, minus).unwrap();
+                assert_eq!(Some(answered.clone()), answer(&expression), "{x} {op} {y}");
+                assert_eq!(lines.len(), x.to_string().len().max(y.to_string().len()) - 1, "one state a place of the longer operand after the first");
+                assert!(lines.iter().all(|l| unfolded_value(l) == Some(value)), "{x} {op} {y}");
+                let question = format!("{x} {op} {y} {op} 0 ").into_bytes();
+                for (above, line) in std::iter::once(&question).chain(&lines).zip(&lines) {
+                    let words = |l: &[u8]| String::from_utf8_lossy(l).split(' ').map(str::to_owned).collect::<Vec<_>>();
+                    let (wa, w) = (words(above), words(line));
+                    let edge = |word: &str| u128::from(word.as_bytes()[word.len() - 1] - b'0');
+                    let (a, b, c): (u128, u128, u128) = (edge(&wa[0]), edge(&wa[2]), wa[4].parse().unwrap());
+                    let (carry, e): (u128, u128) = (w[4].parse().unwrap(), u128::from(w[5].as_bytes()[0] - b'0'));
+                    if minus {
+                        assert_eq!(a + 10 * carry, b + c + e, "the head's step at {x} - {y}");
+                    } else {
+                        assert_eq!(a + b + c, 10 * carry + e, "the head's step at {x} + {y}");
+                    }
+                    assert!(carry <= 1 && w[5][1..] == wa[5], "the settled digits stand behind the new one");
+                    let rest = |word: &str| if word.len() == 1 { "0".to_owned() } else { word[..word.len() - 1].to_owned() };
+                    assert_eq!((w[0].clone(), w[2].clone()), (rest(&wa[0]), rest(&wa[2])), "each strand loses its edge, and a spent strand stands as zero");
+                }
+                let mut whole = Vec::new();
+                for line in lines.iter().chain(std::iter::once(&answered)) {
+                    whole.extend_from_slice(if lines.is_empty() { b"" } else { b"\n" });
+                    whole.extend_from_slice(line);
+                }
+                assert_eq!(unfolded(&expression).unwrap(), whole);
             }
         }
     }

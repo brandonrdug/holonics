@@ -3,14 +3,14 @@
 83 * 3 + 2 79
 8 * 3 + 1 179
 25179
-# lines 3, each 13 places; after the first: 26 places, 6 hold the place one line back, 16 the place beside it, 4 are the head's (its two results)
+# lines 3, of 13 to 13 places; after the first: 26 places, 6 hold the place one line back, 16 the place beside it, 4 are the rest (the head's two results among them)
 25179 / 3 = 
 0 * 3 + 2 5179
 08 * 3 + 1 179
 083 * 3 + 2 79
 0839 * 3 + 0 9
 8393 r 0
-# lines 4, each 14 places; after the first: 42 places, 12 hold the place one line back, 24 the place beside it, 6 are the head's (its two results)
+# lines 4, of 14 to 14 places; after the first: 42 places, 12 hold the place one line back, 24 the place beside it, 6 are the rest (the head's two results among them)
 12345678 * 7 = 
 1234567 * 7 + 5 6
 123456 * 7 + 5 46
@@ -20,4 +20,25 @@
 12 * 7 + 2 419746
 1 * 7 + 1 6419746
 86419746
-# lines 7, each 17 places; after the first: 102 places, 42 hold the place one line back, 50 the place beside it, 10 are the head's (its two results)
+# lines 7, of 17 to 17 places; after the first: 102 places, 42 hold the place one line back, 50 the place beside it, 10 are the rest (the head's two results among them)
+774 + 399 = 
+77 + 39 + 1 3
+7 + 3 + 1 73
+1173
+# lines 2, of 13 to 12 places; after the first: 12 places, 3 hold the place one line back, 6 the place beside it, 3 are the rest (the head's two results among them)
+774 - 399 = 
+77 - 39 - 1 5
+7 - 3 - 1 75
+375
+# lines 2, of 13 to 12 places; after the first: 12 places, 3 hold the place one line back, 6 the place beside it, 3 are the rest (the head's two results among them)
+1234 + 56 = 
+123 + 5 + 1 0
+12 + 0 + 0 90
+1 + 0 + 0 290
+1290
+# lines 3, of 13 to 13 places; after the first: 26 places, 6 hold the place one line back, 16 the place beside it, 4 are the rest (the head's two results among them)
+100 - 99 = 
+10 - 9 - 1 1
+1 - 0 - 1 01
+1
+# lines 2, of 12 to 12 places; after the first: 12 places, 2 hold the place one line back, 8 the place beside it, 2 are the rest (the head's two results among them)

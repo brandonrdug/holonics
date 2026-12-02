@@ -1,0 +1,20 @@
+sums: 439 distinct records, 3 of another length than the reference
+  places below it: places, one low, one high, other, share that differ
+  0:  436    1    4    0  0.011
+  1:  412   11    8    0  0.046
+  2:  281    7   13    0  0.071
+  3:   32    0    0    0  0.000
+  columns of two digits below it: places, share that differ
+  0:  436  0.011
+  1:  525  0.038
+  2:  170  0.112
+  3:   30  0.000
+differences: 433 distinct records, 0 of another length than the reference
+  places below it: places, one low, one high, other, share that differ
+  0:  433   10    4    1  0.035
+  1:  377   14   15    1  0.080
+  2:  228    3    5    0  0.035
+  columns of two digits below it: places, share that differ
+  0:  433  0.035
+  1:  481  0.064
+  2:  124  0.056

@@ -1,6 +1,8 @@
 # An evaluation unfolds as a head walking a strand: every step is one division with remainder, a quotient is the product's chain read upward, and a written symbol is the lock her stores lack
 
-December 2, 2026, 18:55 UTC. This is the formal thread's derivation of Brandon's lens of 18:12 UTC that day. It follows
+December 2, 2026, 18:55 UTC; §2's last two readings, §3, the strands' surface of §6, §9.1, §9.2 and the guess U2 were written at 19:25 UTC
+after the tree's records of November 19 to December 1 on the carry circle, the latch, the tick and the dwell were read at their
+owners. This is the formal thread's derivation of Brandon's lens of 18:12 UTC that day. It follows
 [the record of November 29 on the carry as a held bit](2026-11-29_AGREEMENT_IS_THE_CARRY_ONE_RESET_ON_A_HELD_BIT_HER_LEADING_PLACE_IS_A_SMEARED_PHASE_AND_A_STEPS_BUDGET_IS_ITS_CHAINS.md),
 [the record of November 8 on a number as a class](2026-11-08_A_NUMBER_IS_A_CLASS_ON_A_GRAPH_OF_PLACES_AND_EVERY_METHOD_IS_A_BRACKETING_A_CHART_OR_AN_END.md)
 and [the record of December 1 on a needless term](2026-12-01_THE_CHILDS_WHY_CLOSES_ON_SUFFICIENCY_A_NEEDLESS_TERM_IS_CUT_FROM_THE_ACTS_LOOP_AND_A_MOVE_THAT_SERVES_EVERY_SET_OF_SYMBOLS_ONLY_CHOOSES_THE_PLACE.md).
@@ -35,26 +37,80 @@ receipts (`misses.out`, `carry_places.out`); the writes are not in the tree.
   that differ are interior, by one in either direction: 0.03 to 0.08 of the cases over a generate or a kill, and 0.286 of the 14
   cases over a propagate with a kill below it, where she adds a carry that never entered.
 - **Moves.** A copy or a reversal of lowercase letters, which no section moved, is whole in 57 of 64 on the plain panel.
+- **By the places still unwritten below.** She writes an answer's top place first, so when she writes a place every place below it
+  is unwritten. Over the 439 distinct sums of the same panels (436 of the reference's length; `by_depth.out`), a place with no
+  column of two digits below it differs from the reference in 0.011 of 436 cases, a place with one such column in 0.038 of 525, and
+  a place with two in 0.112 of 170. Every difference is by one, and both directions occur at each depth. The leading 1 of a sum of
+  two three-place operands agrees in all 30 cases. The differences' places read 0.035, 0.064 and 0.056 (433, 481 and 124 places).
+- **Not by how near the column below stands to ten.** Guess E1, fixed at 19:20 UTC before the read: an interior place differs at
+  least three times as often where the column below totals 8 to 11 as where it totals 6 or less or 13 or more. Read
+  (`near_ten.out`): 17 of 251 against 18 of 377, 0.068 against 0.048. A miss. What a place loses is no soft comparison of the
+  column below with ten.
 
-So she holds each place's own table and she carries a move to symbols she never moved. What she does not hold is a count passed
-through places in silence: a carry through a propagate, the length of a product, the count of a symbol, the index of an item.
+So she holds each place's own table and she carries a move to symbols she never moved. What she does not hold is a state passed
+through places in silence: a carry, the length of a product, the count of a symbol, the index of an item. And the sums say how it
+fails: by the count of places a state crosses unwritten, about three times as often for each one more, and blind to what stands in
+them. That is the form of a smear that each crossing adds to and nothing takes off. As a description, a spread of 0.23 of a step a
+column, crossing half a step, gives 0.027 over the units' floor at one column (read 0.027) and 0.118 at two (read 0.101), and
+0.20, 0.27 and 0.32 at three, four and five. Two readings fit its one number, so it scores nothing here; its use is the guess it
+gives at widths the world never drew (§10, U2).
 
-## 3. Nothing in her locks, and a written symbol does
+## 3. A cable passes on what it is given, and only a restoring step takes a smear off
 
-The record of November 29 gave the cause for the carry. A carry is a move on a held value (set, clear or pass), and a move of that
-kind needs a state that stands still between two reads: a lock, a pumped ring past its bifurcation. Her carry circle is a ring
-under its bifurcation, founded at `γ = 4/5`. It passes a value on as a phase that decays by that factor a place, so a carry passed
-through four places arrives at `0.41` of itself, and nothing else of hers holds a count through a line of items. The lock was derived that day and has not been built.
+**What the tree held, read at its owners.** The first record of November 29 named the carry: a move on a held value (set, clear or
+pass), and her top place a phase the carry never fixed. The second record of that day (§10 there) read her carry circle in
+`carry.rs`. With the kept share `g = 1/(1 + d)` its move is `Q(t) = g γ̂ Q(t − 1) + (1 − g) N₀ b(t)`, a gate that divides one unit
+along the chain, and with the pump of November 19 (in the line since November 20) it stays passive by construction,
+`|γ| + |η| + κ/N₀ ≤ 1` (`CarryGate.pumped_charge_step_le`). That record weighed a well past the bifurcation, a latch, and set it
+aside on two grounds: a held integer does not drift at `g = 1`, and a latch contracts its covector at the rate it restores its bit
+(`contact.hold-is-a-turn-latch-contracts`). A gate keyed by content was built from it on November 30 (the unit bank). The
+closure record of December 1 derived a place's own rounds, a dwell that ends by its own contraction; its meet was built and its
+rounds were not. This record's first version said the lock was derived on November 29 and never built. That was written before
+these owners were read, and it is corrected here: the well was weighed and set aside with reasons, and two gates were built.
 
-One state of hers does stand still. A symbol she has written is in the passage. Everything after it reads it at the passage's own
-rate, at whatever lag her reach covers, and it does not fade: it is a store whose quality is not her rings' but the page's. Her
-copies show that she reads it (§2, the last item).
+**What that weighing left out.** Both grounds are about a hold. §2's reading is about a crossing: a place loses by the count of
+places its state crosses, whatever stands in them, with nothing drifting in between. The loss is added at each stage of the chain,
+and the question is what, if anything, takes it off again.
 
-So an act whose answer needs a held state has two lawful forms.
-- **Inward:** the state stands in a lock, and the act turns until no lock changes. That is the derivation this thread owes next.
-- **Outward:** the state is written. The act is a chain of lines, each line the state between two steps.
+**The law.** A stage that passes a state on is one of two kinds, by its gain on what it is given.
 
-They are one law, a state held between steps, in two stores. The outward form needs no new part of hers, and it is what the lens asks.
+- A **cable** has gain at most one. A contact's row is one (`y = Σ e v / Σ e`, a mixture with weights that sum to one), and so is a
+  passive gate. What a chain of cables delivers is the product of their kept shares, and what each stage adds to the state stays
+  in it: no later cable can tell the added part from the state.
+- A **restoring step** has gain above one about a threshold, and it saturates. What it delivers stands at its own rest points
+  whatever came in, so long as that stood inside its margin: the smear a stage added is taken off at the next one. Its normal form
+  is the tree's latch `x ↦ x + ε(μ x − x³)`, the parametron past its bifurcation. A face fed back through its own release is the
+  same step, `m ↦ tanh(β J m)`, at rest away from zero where `β J > 1` (`parametron.pump-inverse-temperature`), and a drawn symbol
+  is its limit.
+
+A nerve is the chart. A dendrite is a cable: a pulse fades along it by its length constant, and the fades multiply. An axon carries
+the same pulse any distance because each patch of membrane regenerates it to full height: a threshold, a gain, a ceiling. What
+transfers is the two kinds and the reason for the second; the chemistry does not.
+
+**Where her restoring steps are.** Every coupling along her strand is a cable: the rows are mixtures, and the circle is passive by
+its bound, the pumped one included. Her restoring steps are two, and each has its own clock.
+
+- A place's own tick: the push through the unit-power chart, whose modes on L71 were of three kinds in about equal thirds, one of
+  them boosted (`tower.field-tick-rates-on-the-fill-clock`). Once a tick, at a place, four times a read on the line.
+- A release: a face drawn as one symbol, which then stands in the passage. Everything after reads it at the passage's own rate, at
+  whatever lag her reach covers. Once a read, on the page.
+
+So a state that must cross `k` places inside one read crosses `k` cables with no restoring step between two places. That is §2's
+last reading as a mechanism, and it is why the units place, which crosses none, agrees in 99 cases of 100.
+
+**Three lawful forms of one law.** An act whose answer needs a state carried through `k` steps restores it at every step, on one
+of three clocks.
+
+- **The line.** Each step is released: the state is written, and the next step reads it restored. The act is a chain of lines.
+  This needs nothing she lacks, every step gets its own comparison, and the count of steps is hers.
+- **The read.** A place is read again with its own face carried, until the face stops changing: the dwell of the closure record,
+  whose restoring step is the face. Derived on December 1, and not built past its meet.
+- **The place.** The circle past its bifurcation with a loss that grows with its charge, so the strand itself restores. November
+  29's two grounds stand as its costs. What it would buy is a reach that no longer rests on gates sharpened for the lengths the
+  terrain drew. Whether it has a consumer is read first: which of her couplings a carry rides (§9.2).
+
+The line comes first, and it is what the lens asks. The other two are the same chain taken inward, a step at a time, as she holds
+it.
 
 ## 4. The law
 
@@ -122,6 +178,8 @@ scan, small-step evaluation, a head on a strand):
 | a number is a class of digit chains, carrying solves for the boundary | `radix.place-complex`, Lean `PlaceComplex` | §4.1's class |
 | the carry cascade keeps the value, every digit under the radix | `radix.carry-cascade-consumer`, Lean `ArithmeticContract` | the head's step for a word of place sums |
 | a carry is a set, a clear or a pass on a held value; her circle holds a decaying phase | `lang.agreement-is-the-carry`, Lean `ResetCarry` | §3 |
+| her circle's gate divides one unit along its chain; a latch holds its bit and contracts its covector | `contact.carry-circle-divides-one-unit`, `contact.hold-is-a-turn-latch-contracts`, Lean `CarryRenewal` | §3's cable and its restoring step |
+| a place's own rounds end by its own contraction | the closure record of December 1, §3 and §4 | §3's second clock |
 | division with remainder keeps divisor, quotient and remainder; the carry is a cocycle | `ratio.div-rem`, `winding.carry-cocycle` | the step |
 | an unread carry after `m` lower places stands at `b^(−m)` | `radix.carry-chain-eulerian` | why a carry far below is cheap and one just below is not |
 | a field that hears its own release as text takes its own news for the passage's | `tower.field-self-hearing` | §8's first item |
@@ -171,9 +229,31 @@ after it. It kept `d` on the computed symbols' own line. It was set down at 18:5
 lines pair two states: read upward, a quotient's digit would wait on a remainder not yet written. The state line is the one form in
 which both directions compute from written symbols.
 
-Two things the first arm leaves as they are. A sum's line (`X + Y + c D`) loses two digits as it gains one, so its lines shorten;
-its surface is fitted after the product's arm is read. A fold's line is `s rest`, the quotient's shape (the head on the left,
-the strand shortening on the right); the code world's chains are the arm after.
+**A sum's and a difference's line is the same state on two strands, `X + Y + c D` and `X - Y - c D`** (built at 19:18 UTC).
+
+```
+774 + 399 =                 774 - 399 =                 1234 + 56 =
+77 + 39 + 1 3               77 - 39 - 1 5               123 + 5 + 1 0
+7 + 3 + 1 73                7 - 3 - 1 75                12 + 0 + 0 90
+1173                        375                         1 + 0 + 0 290
+                                                        1290
+```
+
+- **One step.** Above `X′x + Y′y + c D`, below `X′ + Y′ + c′ eD`, with `x + y + c = b·c′ + e` (a difference:
+  `x − y − c = e − b·c′`, the carry the borrow). `77 + 39 + 1 3` is 117 before 3.
+- **The head's operands are edges.** Each of the three stands at an edge of its number on the line above: the digit before the
+  first operator, the digit before the second, and the digit after it. A product's are edges too (the digit before ` * `, the digit
+  after `+ `). A reader finds an edge by the template beside it and never by a count, which is what a plain sum asks of every
+  place between its ends.
+- **A spent strand stands as `0`**, the lines number one less than the longer operand's places, and the last step is the plain
+  answer, so two operands of one place are the world's plain record. A difference's last step drops the leading zeros.
+- **The lines shorten by a place** while both strands last, since each loses a digit as the settled digits gain one. So a sum's
+  copies stand at lags that change by one from line to line and are found from the template; a product's lines keep one length.
+- **One reading for every kind**: a state line is an expression, a space and the settled digits, and it names
+  `value(expression)·b^|D| + D` (`unfolded_value`).
+
+A fold's line is `s rest`, the quotient's shape (the head on the left, the strand shortening on the right); the code world's
+chains are the arm after.
 
 ## 7. The disciplines as charts
 
@@ -235,6 +315,32 @@ in place of a copied one changes the line's class. So:
 A caution of dose stays beside it (§8): the arm's only change was the moves' lengths, and its one-place products fell. The unfolded
 world's product records are two to four times longer, so the count of records of each kind a section holds is stated with the read.
 
+### 9.1 Why a sum's chain is read beside a product's
+
+A product's line asks two things at once: that the carry written on the line above is taken, and that the head's fact
+(`d·m + c`, one of 90) is held. Her products of one place stand at 22 and 15 of 32, so a product's chain that differs may differ by
+either. Her sums of one place stand at 99 in 100 at the units, so a sum's chain that differs has one cause left. The sum's chain is
+therefore the cleaner read of §3's law, and the product's is where she stands to gain most. The reference writes both; which arm
+runs first, or whether one arm writes both, is the lead's, with rule 1's one change an arm.
+
+### 9.2 Which of her couplings a carry rides
+
+Three routes can bring a carry to a place inside one read, and §3's third form has a consumer only on one of them.
+
+- **The circle's scan**: one tick reaches every place, as a cable.
+- **The rows**: a place reads the column below directly, one column a tick.
+- **The ticks**: a place's own state settles a carry and hands it up at the next tick, at most a place a tick.
+
+The read that parts them is a host read on a saved state of the line, by the lead's rulers, on sums' answer places:
+1. the carry circles' kept share by the kind of the column the gate stands on (generate, propagate, kill): whether any circle
+   keeps at a propagate and replaces at the others;
+2. the carry bit's presence at the answer place by tick, fitted on half the places and read on the other half, parted by the count
+   of two-digit columns below.
+
+Guess, fixed at 19:25 UTC before either read: no circle parts a propagate from the other two kinds by 0.2 or more of kept share,
+and the carry's presence at tick 4 falls by a third or more from one column below to two. That would say her carry rides the rows
+and the ticks, a column a tick, and that the circle is not its carrier today.
+
 ## 10. The guess, and the build
 
 **U1**, fixed at 18:25 UTC before any build and sent to the lead ([GUESSES](receipts/2026-12-02_unfolding/GUESSES.md)); the
@@ -244,18 +350,29 @@ surface changed at 18:50 UTC and the guess stands as fixed. After 1,800 sections
 - (b) her answers at width 4 have the reference's length in at least 28 of 32 (Z6: 15 of 64);
 - (c) her answers at width 4 are whole in at least 16 of 32 (Z6: 6 of 32).
 
+**U2**, fixed at 19:25 UTC before any build of the lead's. After 1,800 sections with sums and differences written by the unfolded
+world, beside the same control:
+- (a) in her unfolded sums, the head's step on a chain's last line differs from the world's no more than twice as often as on its
+  first line, where her plain sums' places differ ten times as often with two columns unwritten below as with none (§2);
+- (b) at operands of five and six places, which the world never draws, her unfolded sums are whole in at least 20 of 32, beside
+  the control's plain sums at the same widths; §2's description puts a plain sum's top place alone at 0.27 to 0.32 of a slip there;
+- (c) in her lines that differ, the head's two places hold at least half of the places that differ.
+
 The lead holds the surface to three things, and this record agrees: the lines' length and lags (§6; `census` reads them on the
 reference's own chains), the close (the chain ends on the answer's line end, and the answer follows the line whose operand has one
 place), and the section's time, projected from a development read.
 
 Built here: the reference and its controls (`tools/unfold_world.py`, `tools/test_unfold_world.py`, in gate 1), the world's functions
-`unfolded_product`, `unfolded_quotient`, `unfolded` and `unfolded_class` with their test, and the Lean. The terrain's word that draws
-the unfolded world, its card run and its reads are the lead's.
+`unfolded_product`, `unfolded_quotient`, `unfolded_strands`, `unfolded`, `unfolded_class` and `unfolded_value` with their tests, and
+the Lean. The terrain's word that draws the unfolded world, its card run and its reads are the lead's.
 
-What follows in this thread is the inward form of §3: the lock, and an act that turns until no lock changes.
+What follows in this thread: the pairing law, which §9 puts first where her lines differ at copied digits, and §3's second clock,
+her own reads at a place.
 
 ## 11. Lean
 
 `HolonicsResearch.Mathematics.Unfolding`, checked with `bash tools/lean_check.sh`: `cls_step`, `carry_lt`, `settled_lt`,
 `operand_lt`, `up_step`, `step_up`, `spent_is_division`, `cls_sumStep`, `step_sq`, `fold_scan`. Not in Lean, and held by the
-reference's controls: the difference's borrow, and the surface's statements about columns.
+reference's controls: the difference's borrow, and the surface's statements about columns and edges. §3's latch is
+`HolonicsResearch.HNN.CarryRenewal` (`latch_fixed`, `latch_contracts`), and its cable the same module's `charge_closed` and
+`stick_breaking`; §3 adds no statement to Lean.
