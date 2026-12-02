@@ -508,7 +508,14 @@ biases drifted at flat code, so the founding stands at the regularised optimum, 
 - **A founding that frees the centres alone trades copies for reversals.** Fitted at FWS0 with the held and mirror biases fixed and the
   centres free, reversals fell from 6.43 to 3.16 bits a row and copies rose to 6.77. The centres took mass from the held lag on lowercase
   copies.
-- **Every kind's slopes can be free.** `q̄` is zero outside acts, so no kind's slope touches prose. G27 frees all of them.
+- **Freeing every kind's slopes does not undo the trade** (G27, read at 08:58 UTC). With every kind's `q̄` slopes free, copies read 6.77
+  and reversals 3.16, and the whole writes expected over the 64 lowercase copy and reversal rows fall from 11.98 to 11.62. So `q̄` at the
+  arm's start does not tell a lowercase copy from a lowercase reversal.
+- **The kinds read the question's head.** The places before G17's change point are the same text in every set's rows, so her reads
+  there carry the verb and no symbol of the set. `q̄` averages them with the operand, where each read holds its place's letter.
+  - The switch keeps `q̄` whole, since whether a move applies needs the operand's structure (G10).
+  - The kinds read `q̄_head`, since which move applies is in the verb.
+  - G28 reads it.
 - **No interior optimum outside acts.** The prior's founding fit on FWS0's prose has its optimum at the shut switch. There FWS0's open
   switch cost a full nat a place, and `b_out` is founded shut.
 
@@ -532,7 +539,7 @@ it was run. Four of the five arms hit. R2 missed on `b` at 40,000 sections (0.74
 guesses M1 to M4 were fixed at 05:56 UTC, before `meet.py` was written, and all four hit; M5 was fixed at 06:13 UTC before it was
 written, and hit; M6 was fixed at 06:19 UTC and hit, after its first run was corrected for an M-step that held only where `Z = 1`
 (GUESSES keeps both runs); M7 was fixed at 06:27 UTC, M7a hit and M7b missed its stated bound by the check's own round-off. M8 was fixed at 08:02 UTC before it was written; M8a and M8c hit, and M8b held three of its counts and missed the held switch's items 1 to 3 by 0.02. M9 was fixed at 08:10 UTC before it was written, and hit, and the lead's read of it on FWS's state found the writer drawing from the read (447.02 expected, 447 written). Of the lead's reads of this pass's guesses, G5 held once and missed once, G6 held three times and missed once, G7
-held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts, G10 held once and missed three times, G11 missed all four (the fourth on the better side), G12 and G17 held, G14 held half and G15 missed, G18 held on its four teacher-forced counts and missed its writes, G20 held two counts and missed one by its number (1.010 against 1.0), G23 could not be read as fixed, G24 missed all four, G21 held all five on its first read and three at the regularised optimum; each miss's term is named in §6 and in GUESSES.
+held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts, G10 held once and missed three times, G11 missed all four (the fourth on the better side), G12 and G17 held, G14 held half and G15 missed, G18 held on its four teacher-forced counts and missed its writes, G20 held two counts and missed one by its number (1.010 against 1.0), G23 could not be read as fixed, G24 missed all four, G21 held all five on its first read and three at the regularised optimum, G27 held two and missed two; each miss's term is named in §6 and in GUESSES.
 
 R2's misread term: I took `b`'s climb under the leak to relax at the leak's own rate. That holds only when the comparison's own mode is
 fast against the leak, and here the line's rate times the residual is no faster (`η/ε = 4`).
