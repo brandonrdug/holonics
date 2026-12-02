@@ -115,6 +115,35 @@ her record. (b) with all three high and (c) held: no line bends her answer alone
 (c) high: what bends her answer stands farther than a step, in the lines the chain holds above. (d) low under the product record
 alone: the sum's own operand, moved from the line above, is taken for its answer.
 
+Score (the lead's read, 20:53 UTC, 2,016 rows on the host in 53 s; `a2_parts.py`): **(a) held, (b) missed, (c) missed, (d)
+held.** Alone on its line a product agrees in 168 of 168 and a sum in 162 of 168. A product under the step before's product
+record alone agrees in 167, under its sum record alone in 166, under the state alone in 164; under the pairs in 165 (product and
+sum), 160 (product and state) and 157 (sum and state); under the one step whole in 155 of 168, 0.92 against the whole chain's
+0.58. Sums: 162, 162 and 160 of 168. No line of the step behind bends her product, the sum's least of all, and the step whole
+bends it little: what bends it stands farther than a step, which is the term (c)'s miss was said to name. The lead's place read on
+the same state (`places_asks.py`): at a later step the first digit of a product holds 0.677 of the joined face and 0.691 of her
+own (0.964 of both at the first step), its last digit 0.963 and 0.967; so the face that is bent is her own, and no move of the
+reader's.
+
+## A3: the chain's opening (fixed 2026-12-02T20:59Z from `date -u`, before any read; no training)
+
+The same state and the 168 product asks past the first step, each with the chain's opening taken away or changed
+(`a3_panel.py`): the chain without the question; without the first state; without both, the steps alone; with the question's
+answer written on its line; and the one step behind under two plain product records of her world's kind in place of the opening.
+
+- (a) The steps alone: at the second step within 0.05 of the one step's 46 of 48, and at the third step and later in 0.75 or
+  less. What bends her product is what the chain has laid within her face's reach, about two steps of lines, and the question is
+  one of those lines and no more.
+- (b) Without the question, and without the first state, the second step's asks agree in between: each in 0.65 to 0.90.
+- (c) Under two plain records and the one step: at least 0.88. Lines of her own world's kind do not bend her product; the chain's
+  do.
+- (d) With the question answered on its line: within 0.08 of the chain's 0.58.
+
+What a miss would name. (a) with the later steps as whole as the second: the opening alone bends her, the question or the first
+state, whichever of (b) restores her. (c) low: it is the count of places behind her record and no form of line, so a record deep
+in any region is bent. (d) high: an open question, a record whose answer never came, is what her stores carry into every later
+record.
+
 ## U3: the worked arm (fixed 2026-12-02T20:20Z from `date -u`, before any build of the lead's)
 
 Products written as worked chains, beside the first arm's control from the same state, one change. A short lap: a panel of 8

@@ -1,0 +1,18 @@
+the control's mean at section 1,800 (the lead's read-place-shares of 20:53 UTC over the 56 worked chains)
+kind, step, place: places; mean share of the written symbol in the joined face and in her own; mean switch; joined top
+  product  first step  first digit    31  joined 0.964  own 0.964  switch 0.099  top 30 of 31
+  product  first step  last digit     31  joined 0.995  own 0.995  switch 0.099  top 31 of 31
+  product  first step  line feed      48  joined 1.000  own 1.000  switch 0.133  top 48 of 48
+  product  first step  one digit      17  joined 0.997  own 0.997  switch 0.195  top 17 of 17
+  product  later step  first digit   108  joined 0.677  own 0.691  switch 0.250  top 73 of 108
+  product  later step  last digit    108  joined 0.963  own 0.967  switch 0.250  top 106 of 108
+  product  later step  line feed     168  joined 1.000  own 1.000  switch 0.203  top 168 of 168
+  product  later step  one digit      60  joined 0.663  own 0.672  switch 0.118  top 40 of 60
+  sum      first step  first digit    31  joined 0.995  own 0.995  switch 0.099  top 31 of 31
+  sum      first step  last digit     31  joined 0.995  own 0.996  switch 0.099  top 31 of 31
+  sum      first step  line feed      48  joined 1.000  own 1.000  switch 0.133  top 48 of 48
+  sum      first step  one digit      17  joined 0.997  own 0.997  switch 0.195  top 17 of 17
+  sum      later step  first digit   117  joined 0.947  own 0.949  switch 0.248  top 110 of 117
+  sum      later step  last digit    117  joined 0.901  own 0.904  switch 0.248  top 107 of 117
+  sum      later step  line feed     168  joined 0.999  own 0.999  switch 0.203  top 168 of 168
+  sum      later step  one digit      51  joined 0.907  own 0.908  switch 0.099  top 48 of 51
