@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Controls of tools/wave_passage.py on synthetic sources (raw 16-bit samples, so no decoder runs): the chart's levels hold equal
-masses, the slice is in the store's form and the store's own reader reads it, chart and remainder return every sample, no held
+masses (an atom alone in its level, at the greatest entropy), the slice is in the store's form and the store's own reader reads it, chart and remainder return every sample, no held
 group trains, a grown store holds the slice's rows after its own, and the refusals refuse."""
 import hashlib
+import itertools
 import os
 import subprocess
 import sys
@@ -127,6 +128,31 @@ def main():
         names = [g for g in (f"q{i}" for i in range(64)) if not wave_passage.held_group(g, 2)][:1] + [g for g in (f"q{i}" for i in range(64)) if wave_passage.held_group(g, 2)][:1]
         open(flat_listing, "w").write(f"a\t{names[0]}\t{flat}\t{RATE}\nb\t{names[1]}\t{flat}\t{RATE}\n")
         control("a level no sample falls in is refused", "atom" in run("write", os.path.join(root, "flat"), flat_listing, "wave", "1", "1", "2", ok=False).stderr)
+        # An atom (a value heavier than a level, as a still image's background): every level holds a sample, the atom stands alone,
+        # and the cuts are those of the greatest entropy, read against every cut of a small chart.
+        rng = np.random.default_rng(11)
+        hist = np.zeros(wave_passage.PAST - wave_passage.LEAST, dtype=np.int64)
+        hist[np.arange(1, 256) - wave_passage.LEAST] = rng.integers(50, 150, 255)
+        hist[0 - wave_passage.LEAST] = 4 * int(hist.sum())
+        cuts, total = wave_passage.cuts_of(hist, 13)
+        atom_rows = wave_passage.chart_rows(cuts, hist)
+        control("an atom takes a level alone and every level holds a sample", all(c > 0 for _, _, c in atom_rows) and atom_rows[0][2] == hist[0 - wave_passage.LEAST] and cuts[0] == 1)
+        best_held = True
+        for trial in range(60):
+            n, k = int(rng.integers(5, 10)), int(rng.integers(2, 5))
+            vals = np.sort(rng.choice(300, n, replace=False))
+            h = np.zeros_like(hist)
+            h[vals - wave_passage.LEAST] = rng.integers(1, 40, n)
+            h[vals[int(rng.integers(n))] - wave_passage.LEAST] *= 30
+            entropy = lambda cs: sum(c * np.log(c) for _, _, c in wave_passage.chart_rows(cs, h))
+            every = min(entropy([int(vals[i - 1]) + 1 for i in comb]) for comb in itertools.combinations(range(1, n), k - 1))
+            best_held = best_held and abs(entropy(wave_passage.atom_cuts(h, k)) - every) < 1e-6
+        control("the atom chart's cuts are those of the greatest entropy", best_held)
+        plain = np.zeros_like(hist)
+        plain[np.arange(-500, 500) - wave_passage.LEAST] = rng.integers(50, 150, 1000)
+        below = np.concatenate(([0], np.cumsum(plain)[:-1]))
+        closed = [int(np.searchsorted(below * 13, j * int(plain.sum()), side="left")) + wave_passage.LEAST for j in range(1, 13)]
+        control("a distribution with no atom keeps the closed form's cuts", wave_passage.cuts_of(plain, 13)[0] == closed)
         mixed = os.path.join(root, "MIXED.tsv")
         first = open(listing).read().rstrip("\n").split("\n")
         trains = [r for r in first if r.split("\t")[1] not in held_groups]

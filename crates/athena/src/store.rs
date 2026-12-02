@@ -33,8 +33,10 @@ use holonics_engine::passage::{Cut, Piece, PieceBytes, Slice, Stretch, held_set}
 // system-side text, the curated collection in full (Brandon, 05:44Z). [November 25] `wave`, a sampled propagation at its boundary chart's
 // thirteen levels on the octets no UTF-8 text holds (`tools/wave_passage.py`; G-M1), joined with its letters ([`join_store`]).
 // [November 26] `pairs`, speech beside its words: each utterance's loudness at a frame of 10 ms on the wave's thirteen octets, then its
-// transcript (`tools/speech_pairs.py`; Brandon, November 25 17:10Z and November 26 18:27Z).
-const SLICES: [&str; 14] = ["code", "web", "science", "books", "wikidata", "arithmetic", "words", "theory", "logic", "dialogue", "acts", "harness", "wave", "pairs"];
+// transcript (`tools/speech_pairs.py`; Brandon, November 25 17:10Z and November 26 18:27Z). [December 2] `raster`, still images read a
+// line at a time as a wave whose period is its line, on the wave's thirteen octets through its chart, each beside its digit in one
+// document, the image first or the name first (`tools/raster_panel.py`; Brandon's message of December 2 19:15Z on the modalities joining now).
+const SLICES: [&str; 15] = ["code", "web", "science", "books", "wikidata", "arithmetic", "words", "theory", "logic", "dialogue", "acts", "harness", "wave", "pairs", "raster"];
 /// [definition; Build B] The most places the world's reaction takes: a signed value of 128 bits (39 digits and its sign) and a line feed, or
 /// `?` between two line feeds.
 const REACTION_BOUND: u64 = 41;

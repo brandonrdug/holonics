@@ -1,0 +1,5 @@
+RASTER_PLANT held images 128, the bottom 392 samples of each read after its top 392
+  nearest mean (the ruler that says which digit a write looks like): the whole held image's own digit 110 of 128, its top half alone 67
+  reference                  ink 0.149  under 0.941  same 0.804  grey 0.126  born 0.5
+  line above moved by one    ink 0.188  under 1.000  same 0.758  grey 0.152  born 0.0
+  its own levels unordered   ink 0.149  under 0.368  same 0.639  grey 0.126  born 22.2

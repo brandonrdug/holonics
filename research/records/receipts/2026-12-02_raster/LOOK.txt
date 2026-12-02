@@ -1,0 +1,13 @@
+pixels 47040000 zero share 0.8088
+heaviest values [(0, np.float64(0.8088)), (253, np.float64(0.0322)), (254, np.float64(0.017)), (252, np.float64(0.0139)), (255, np.float64(0.0067)), (251, np.float64(0.0025)), (128, np.float64(0.0016)), (250, np.float64(0.0013))]
+atoms [0, 253, 254] rest mass share 0.1420 levels for the rest 10
+ink share 0.1323  ink with ink in the row above within one column: 0.893  same column only: 0.755
+lag 1 corr 0.809
+lag 2 corr 0.523
+lag 27 corr 0.741
+lag 28 corr 0.811
+lag 29 corr 0.629
+lag 56 corr 0.539
+lag 84 corr 0.348
+lag 392 corr 0.085
+lag 784 corr 0.283
