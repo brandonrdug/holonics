@@ -87,6 +87,14 @@ impl Codec {
         self.used.len() + 1
     }
 
+    /// [definition; the lead, December 2, the formal thread's G61 of 16:07 UTC] **The opening unit**, declared beside the void: what stands
+    /// before a passage's first place, a line's opening as a line end is. For a text chart its line end, the class the text `\n` parses
+    /// to where the codec holds it; none where it does not (a chart whose stream opens on no unit). Why: an act closes as its line opened,
+    /// and a passage's first place opens a line ([`crate::field::fovea::FoveaRows::opening`]).
+    pub fn opening(&self) -> Option<usize> {
+        self.encode(b"\n").ok().filter(|v| v.len() == 1).map(|v| v[0])
+    }
+
     /// A class's unit (none for the void).
     fn unit_of(&self, class: usize) -> Option<u32> {
         match class.cmp(&self.void) {

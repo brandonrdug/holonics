@@ -269,6 +269,9 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-act-reads") {
         return athena::ruler::tension::read_act_reads(&rest[1..]);
     }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("found-opening") {
+        return athena::ruler::tension::found_opening(&rest[1..]);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("found-balance") {
         return athena::ruler::tension::found_balance(&rest[1..]);
     }

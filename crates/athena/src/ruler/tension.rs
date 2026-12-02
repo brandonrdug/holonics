@@ -3554,6 +3554,31 @@ pub fn found_balance(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [definition; the lead, December 2, the formal thread's G61] `found-opening UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT`: **the
+/// state whose fovea closes a question that opens its passage**: the fovea's opening ([`holonics_engine::field::fovea::FoveaRows::opening`])
+/// set to the boundary chart's opening unit ([`Codec::opening`]), every other line as it stood. Refused on a fovea without its edges.
+pub fn found_opening(args: &[String]) -> Result<()> {
+    if args.len() != 8 {
+        return Err("found-opening UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT".into());
+    }
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let mut learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[5], &args[6], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let out = Path::new(&args[7]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let opening = codec.opening().ok_or("a codec that declares no opening unit")?;
+    let f = learner.field.fovea.as_mut().ok_or("a state with no fovea")?;
+    if !f.edged {
+        return Err("a fovea without its edges has no close".into());
+    }
+    f.opening = Some(opening);
+    println!("FOUND_OPENING class={opening}");
+    write_new(out, learner.to_text().as_bytes())?;
+    Ok(())
+}
+
 /// [measurement; the lead, December 2] `read-routes UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA`: **which route codes
 /// a move's items**, each row read by two streams with its reference as her act: at each item place of the reference (its place over two,
 /// the letters, by threes of items), the means of the fovea's budget's gate, the fovea's share of the written symbol, her own face's share
