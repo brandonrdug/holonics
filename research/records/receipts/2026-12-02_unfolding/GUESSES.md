@@ -219,3 +219,23 @@ What a miss would name. (a) with A1 held: the lap's own deposits at the head's r
 (b): a move of ten places is not a row she founds in 300 sections. (c) at width 4: her moves are bound to the width and not to the
 lag. (d): the worked records and the plain records do not share their rows. (e) exceeded is no miss of the law: it would say her
 face carries a state's run further than the first arm showed.
+
+### U3 after the assisted reads (added 2026-12-02T21:17Z from `date -u`, before the arm's first panel; U3 above stays as fixed and is scored as fixed)
+
+A1 to A5 changed U3(a)'s premise: on the control her product's leading digit is put out by a chain's state behind a laid region
+(later-step products 97 of 168 written, 0.691 of her own face teacher-forced). What the arm is now asked is whether deposition
+lays a chain's frame beside her own world's.
+
+- (f) Her later-step products, written with the chain given (`w_wasks`, by step): 0.70 or more at section 100, 0.85 or more by
+  section 300, 0.90 or more at section 600; the first step stays at 0.93 or more throughout.
+- (g) The plain deep panel (A4's rows, her own world's frame) stays at 0.93 or more at every step.
+- (h) Teacher-forced, a later product record's leading digit holds 0.85 or more of her own face by section 300 (0.691 on the
+  control), and a state's carry at its end, the same winding written after its turn, 0.60 or more at the drawn widths by section
+  600 (0.143 on the control, where it is no line she has met).
+- (i) Of her later-step products that still differ at section 300, the leading digit is off by one with the last digit kept in
+  at least half.
+
+What a miss would name. (f) flat near 0.6 with the near and far moves rising: a chain's frame is not laid by the rows that lay
+its moves, and the record's order is the next change (the turn written first). (g) falling as (f) rises: her face holds one
+frame, and the chain's displaces her world's. (h) with the carry ahead of the leading digit: a winding written after its turn is
+taken sooner than one written before it.

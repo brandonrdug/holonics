@@ -649,7 +649,9 @@ and it is the half of her answer that moves into a chain unharmed. The winding i
 keeps the turn and takes its lift on the neighbouring sheet is off by a whole number of windings (`kept_turn_slip`), at radix
 ten a leading digit off by one with the last digit kept, which is the shape of 141 of her 174. This is the lens of §11.3
 measured on her: a state moved to another place is read in that place's frame, and what the frame changes is the winding and
-never the turn. It corrects §11.2: a table does not stand at a place. Its turn stands nowhere, and its winding stands in a
+never the turn. Her sums slip otherwise, and this law is stated of her products alone: a sum's first digit, a move of its operand's,
+holds 0.947 of her face at later steps, and where a sum differs it is off by one in its total in 17 of 29, the carry it adds
+read as its neighbour. In both records what slips is one carry. It corrects §11.2: a table does not stand at a place. Its turn stands nowhere, and its winding stands in a
 frame her region holds, which her own world's regions keep at any depth and which a line that does not close turns.
 
 For the build this says three things. The chain's form needs no change: the question is no special line, and the state is the
