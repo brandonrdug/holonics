@@ -1527,3 +1527,8 @@ E1's parity (the lead, read 2026-12-02 22:45 UTC): e5w4's `athena parity complet
 `found-fovea units` (her unit kinds' read slopes and biases planted at their founding), the card's read and return of the opening section
 against the host's, three calls: `STORE_PARITY_DONE calls=3 unequal=0 unequal_sites=0 unequal_entries=0 first=- EQUAL` (card 2,970 ms,
 host 453,061 ms on 12 threads; peak store 10.76 GB of the board's 16.77). E1's arm takes the card from 22:45 UTC.
+The key's parity (the lead, read 2026-12-02 23:10 UTC): e5w6 (f52659e64) `athena parity complete-language parity-store` on E1_0 with
+the rules world's terrain word and `found-fovea … key`, the key's bias planted at one bit, its slopes at zero: `STORE_PARITY_DONE calls=6
+unequal=0 unequal_sites=0 unequal_entries=0 first=- EQUAL` (the read and return of the opening section, card 3,223 ms, host 433,995 ms
+on 12 threads; the switch's rows, host 7,178 ms). On that state the host's place read (`read-place-shares`, a66bf6be6) of one held rules
+chain (radix three, width four, 147 places) finds a key's share over 0.01 at 83 places, 0.585 of the reader there on average.
