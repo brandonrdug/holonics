@@ -1526,7 +1526,7 @@ forward founded from a fit on the line's own act rows first (G47b), and the adjo
   0.03 of 0.507 and the differences within 0.03 of 0.405, and FWK's material under FWED0's parts reads them within 0.03 of 0.389 and
   0.333.
 
-**G48 scored** (the lead, 13:27 UTC). **G48a HELD**: the sums' and differences' rise follows her material, each within 0.002 of its
+**G48 scored** (the lead, 13:25 UTC). **G48a HELD**: the sums' and differences' rise follows her material, each within 0.002 of its
 material's own state. On the plain cross panel, X is FWED's material with FWK0's fovea rows and Y is FWK's material with FWE0's edged
 fovea rows.
 
@@ -1548,3 +1548,25 @@ FWRB's mean material with FWE0's edged fovea rows, with the edge store founded f
 - **G49a.** Plain sums within 0.01 of 0.390 and differences within 0.01 of FWRB's own; width-one products within 0.05 of 0.966.
 - **G49b.** On the lined panel, `Σ 2^(−c)` of at least 28 of the 64 lowercase moves with their stop (FWE0 28.8), the stops under 0.01
   bits a row, and close-capitals within 0.05 of 2.204.
+
+**G49 scored** (the lead, 13:29 UTC; Z, FWRB's mean material with FWE0's edged fovea rows, on the host). Plain, Z / FWRB: sums 0.390
+/ 0.390, differences 0.308 / 0.311, width-one products 0.972 / 0.882, close-capitals 2.184 / 2.243, lowercase copies 2.108 / 7.408,
+reversals 0.944 / 3.765, cross 2.815 / 3.190 (the best composite read), code 0.2615 / 0.2662. Lined, bits a row with the stop (each
+stop the row's code less the same row's without it): lowercase copies 1.160 (stop 0.0032, `Σ 2^(−c)` 17.83 of 32), reversals 2.856
+(0.0015, 7.38), close-capitals 2.703, copy-capitals 0.067, reverse-capitals 0.005, sums 0.194, differences 0.296, cross 3.556.
+- **G49a HELD.**
+- **G49b MISSED** on `Σ 2^(−c)`: 25.2 of 64 against 28. The stops HELD. Close-capitals missed as written (lined 2.703); the miss is
+  the guess's, which set a plain figure (2.204) against a lined read; Z's plain close-capitals, 2.184, stands within 0.05 of it.
+
+Misread term: I took FWE0's `Σ` for its fovea's on any material. The copies kept theirs (17.83 against about 17.5), and the reversals
+fell from 11.27 to 7.38: on Z a lined reversal costs 2.856 bits a row where a plain one costs 0.944. Z stands as the founding.
+
+The lined reversals (derived, not read). The edges confine the fovea to the span, but her face reads the whole lined row, the earlier
+record's answer among it, itself a reversal of other letters. A face trained on prose continues what it has seen, so at each item she
+may put mass on the earlier answer's letter, and the joint is a product, `m ∝ p·f′`: a confident face that is wrong pulls it off the
+mirror's letter, and the switch does not overrule her.
+
+**G50**, fixed at 13:28Z for Z, the lined reversals against the plain ones, by item.
+- **G50a.** The lined reversals' extra code stands in the items, spread so that no single item index holds over half of it.
+- **G50b.** At those items her own face (the strand pass with no act) puts at least twice the mass on the earlier answer's letter at
+  the same index as on the plain row, and the switch's mean `ρ` over the answers differs between lined and plain by under 0.05.
