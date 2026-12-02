@@ -124,9 +124,60 @@ def m4(eta=2.0 ** -4, chains=4000, seed=5):
     return out
 
 
+def switched(p, f, rho):
+    """The series meet averaged over whether the fovea applies, prior rho: [(1 - rho) p + rho Z m_s] / [(1 - rho) + rho Z]."""
+    A = len(p)
+    Z = float((p * f * A).sum())
+    ms = p * f * A / Z
+    return ((1 - rho) * p + rho * Z * ms) / ((1 - rho) + rho * Z)
+
+
+def m5(V=64, seed=7):
+    rng = np.random.default_rng(seed)
+    bits = 1 / np.log(2)
+    u = np.full(V, 1.0 / V)
+    worst = 0.0
+    for _ in range(50):
+        p = softmax(rng.normal(0, 2, V))
+        f = softmax(rng.normal(0, 3, V))
+        rho = float(rng.random())
+        fp = (1 - rho) * u + rho * f
+        series = p * fp / (p * fp).sum()
+        worst = max(worst, float(np.abs(switched(p, f, rho) - series).max()))
+    # region W: her face writes the reference, the fovea is broad over four other symbols with a small no-source share
+    pw = np.full(V, 0.2 / (V - 1))
+    pw[0] = 0.8
+    gw = np.zeros(V)
+    gw[1:5] = 0.25
+    fw = 0.95 * gw + 0.05 * u
+    rows_w = [(1.0, pw, fw)]
+    # region R: her face is broad over 26 symbols, the fovea points at the reference on 85% of rows and at another on the rest
+    pr = np.zeros(V)
+    pr[:26] = 0.81 / 25
+    pr[0] = 0.19
+    pr = 0.97 * pr + 0.03 * u
+    def pointer(at):
+        g = np.zeros(V)
+        g[at] = 1.0
+        return 0.9 * g + 0.1 * u
+    rows_r = [(0.85, pr, pointer(0))] + [(0.15 / 25, pr, pointer(k)) for k in range(1, 26)]
+    out = {"identity_worst_gap": float(f"{worst:.1e}")}
+    for name, rows in (("W", rows_w), ("R", rows_r)):
+        rho = 0.5
+        for _ in range(2000):
+            rho = sum(w * rho * f[0] * V / ((1 - rho) + rho * f[0] * V) for w, _, f in rows)
+        face = sum(-w * np.log(p[0]) for w, p, _ in rows) * bits
+        series = sum(-w * np.log(switched(p, f, 1.0)[0]) for w, p, f in rows) * bits
+        sw = sum(-w * np.log(switched(p, f, rho)[0]) for w, p, f in rows) * bits
+        out[name] = {"rho": round(float(rho), 4), "face_alone": round(float(face), 3), "series": round(float(series), 3),
+                     "switched": round(float(sw), 3)}
+    return out
+
+
 if __name__ == "__main__":
     held, full = m1_m2()
     print("M1 held precisions: worst relative gap", f"{held:.2e}")
     print("M2 through the precisions: worst relative gap", f"{full:.2e}")
     print("M3", m3())
     print("M4 standing spread over eta/2", m4())
+    print("M5", m5())

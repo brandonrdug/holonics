@@ -112,3 +112,40 @@ stands, the fovea's with its no-source share):
 - **G7b.** Lowercase reversals under 4.44 bits a row.
 - **G7c.** Long copies under 9.7 bits a row.
 - **G7d.** The code panel within 0.02 bits a row of the joined 0.196.
+
+**G7 read by the lead** (relayed 06:11Z; bits a row on odd rows: joined, parallel `1/H`, parallel `1/(τH)`, series `p·f`, series
+`p^(1/τ_p) f^(1/τ_f)`):
+- close-capitals 2.99, 3.61, 3.66, 7.99, 16.7: **G7a MISSED** (the series costs 5 bits, not 0.15);
+- lowercase reversals 13.1, 4.75, 4.44, 2.82, 1.91: **G7b HELD**;
+- lowercase copies 11.1, 7.20, 7.11, 3.34, 3.72;
+- long copies 42.8, 19.9, 9.69, 10.7, 30.7: **G7c MISSED** by 1.0;
+- the code panel 0.196, 0.208, 0.201, 0.175, 0.111: **G7d MISSED** by 0.001 past the band, on the better side;
+- product-w4 12.8, 12.2, 12.1, 13.5, 19.7; sum 0.77, 0.77, 0.75, 0.80, 2.01;
+- the whole cross panel 3.98, 3.45, 3.43, 3.71, 6.27.
+
+**G7a's misread term.** I took the fovea's no-source share for its belief that no operator applies. A source in series is evidence
+only where it applies, and that it applies is a hypothesis of its own. Averaged over it with a prior `ρ`, the meet is
+`m = [(1 − ρ) p + ρ Z m_s] / [(1 − ρ) + ρ Z]`, with `m_s ∝ p f/u` and `Z = Σ_u p(u) f(u)/u`. This equals the series with the fovea's
+face `f′ = (1 − ρ) u + ρ f`, so the series is right once the fovea's no-source share is its probability of not applying. That share
+stands too small on close-capitals, where the fovea is broad and wrong. It stands too large on long copies, where `τ` read the fovea
+underconfident (0.11 to 0.30).
+
+**M5**, fixed at 06:13Z before it was written, in `meet.py`:
+- The switched series equals the series with `f′` to `1e-12`.
+- On a synthetic of two regions, EM's `ρ` (the mean of each row's responsibility, `r_x = ρ (f(x)/u) / ((1 − ρ) + ρ f(x)/u)`) settles
+  under 0.2 where the fovea points wrong and over 0.8 where it points right.
+- Then the switched series codes the wrong region within 0.2 bits a place of her face alone, and the right region within 0.1 of the
+  plain series.
+
+**G8**, fixed at 06:13Z for the lead, a ruler's read with no training on G6's split. `ρ` is fitted by EM on even rows, one per region;
+this keys by a named region, so it is a ruler's ceiling and no law. The switched series is read on odd rows:
+- **G8a.** Close-capitals within 0.3 bits a row of the joined 2.99.
+- **G8b.** Lowercase reversals under 3.0.
+- **G8c.** Lowercase copies under 3.6.
+- **G8d.** Long copies no more than the series' 10.7.
+- **G8e.** The code panel under 0.18.
+- **G8f.** The whole cross panel under 3.43.
+
+**M5 scored** (06:14Z): hit on all three. The identity holds to 4.4e-16. EM's `ρ` settles at 0.000 on the wrong region and at 0.942 on
+the right one. The switched series codes the wrong region at 0.322 bits a place, which is her face alone (the series 2.603). It codes
+the right region at 0.925, against the series' 1.016.

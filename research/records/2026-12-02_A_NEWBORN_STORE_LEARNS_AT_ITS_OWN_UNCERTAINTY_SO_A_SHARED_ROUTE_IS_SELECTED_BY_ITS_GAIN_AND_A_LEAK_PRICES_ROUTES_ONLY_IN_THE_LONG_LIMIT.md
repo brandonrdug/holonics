@@ -186,6 +186,45 @@ Two terms were misread:
 
 **G7**, fixed at 06:09 UTC, reads the meet in series with no training on G6's split.
 
+**G7 read** (relayed at 06:11 UTC). In bits a row, the series `p·f` read against the joined face and the calibrated parallel meet:
+- lowercase reversals 2.82 (joined 13.1, parallel 4.44): **held**;
+- lowercase copies 3.34 (11.1, 7.11);
+- the code panel 0.175 (0.196, 0.201): **missed** by 0.001 past its band, on the better side;
+- close-capitals 7.99 (2.99, 3.66): **missed**, a cost of 5 bits where 0.15 was guessed;
+- long copies 10.7 (42.8, 9.69): **missed** by 1.0.
+
+The series tempered by each receiver's `τ` was worst of all (16.7 on close-capitals, 30.7 on long copies), because `τ < 1` sharpens.
+
+**The misread term: whether a source applies is a hypothesis of its own.** I took the fovea's no-source share for its belief that no
+operator applies. A source in series is evidence only where it applies. Average the meet over that with a prior `ρ`:
+
+`m = [(1 − ρ) p + ρ Z m_s] / [(1 − ρ) + ρ Z]`,  `m_s ∝ p f/u`,  `Z = Σ_u p(u) f(u)/u`.
+
+That is exactly the series with the fovea's face `f′ = (1 − ρ) u + ρ f` (M5: to 4e-16). So the series is the law, and what failed is
+the no-source share:
+- too small on close-capitals, where the fovea is broad and wrong;
+- too large on long copies, where `τ` read the fovea underconfident.
+
+**The law for `ρ`.** The no-source share is a kind of its own, weighed by her read as every kind is:
+`ℓ_∅ = rel(⟨a_∅, r̂⟩ + ⟨a′_∅, q̄⟩) + b_∅`.
+- It takes the fovea's own code of the written symbol and nothing else. Its covector is `r_x − ρ`, where
+  `r_x = ρ (f(x)/u) / q(x)` and `q = f′`. That is EM's responsibility, and exactly the descent of `−log q(x)` at that share.
+- F22 summed the own comparison into every kind's placement. Here it reaches only whether the fovea speaks, which the joined comparison
+  cannot credit where her face writes the reference.
+- Her read tells the move's kind at the full gap (§6.12 of the lead's record), and "no move" is the easier cut.
+
+M5 reads this on a synthetic of two regions:
+- Where the fovea points wrong, EM's `ρ` falls to zero, and the switched series is her face alone (0.322 bits a place, against 2.603
+  for the series).
+- Where it points right, `ρ` settles at 0.942, and it codes 0.925 against the series' 1.016.
+
+The meet's law is then the closure record's in its right circuit:
+- Two readings of one quantity meet in parallel.
+- Two evidences add in series, each behind a switch closed by the posterior that it applies.
+
+**G8**, fixed at 06:13 UTC, is a ruler's ceiling with no training. `ρ` is fitted by EM per region, which is a named key and so no law.
+The law's own read fits `ρ` on her read.
+
 ## 7. What this could repeat
 
 - **A temperature set by hand.** `P₀` is read from her face's spread, and the gain cools by the store's own information.
@@ -199,7 +238,9 @@ Two terms were misread:
 
 The guesses were fixed at 05:48 UTC before the check was written ([GUESSES](receipts/2026-12-02_routes/GUESSES.md)), with R5 added before
 it was run. Four of the five arms hit. R2 missed on `b` at 40,000 sections (0.74 against a range of 0.8 to 1.3). The meet's
-guesses M1 to M4 were fixed at 05:56 UTC, before `meet.py` was written, and all four hit.
+guesses M1 to M4 were fixed at 05:56 UTC, before `meet.py` was written, and all four hit; M5 was fixed at 06:13 UTC before it was
+written, and hit. Of the lead's reads of this pass's guesses, G5 held once and missed once, G6 held three times and missed once, and
+G7 held once and missed three times; each miss's term is named in §6 and in GUESSES.
 
 R2's misread term: I took `b`'s climb under the leak to relax at the leak's own rate. That holds only when the comparison's own mode is
 fast against the leak, and here the line's rate times the residual is no faster (`η/ε = 4`).
