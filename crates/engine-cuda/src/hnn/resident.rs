@@ -2772,7 +2772,20 @@ impl<'c> Resident<'c> {
         // [the lead, November 30, the run-time thread's law] The heard shares joined with her face under one budget (`field_heard_join`):
         // every reader after this point (the comparison's code, the writer's draw, a reading) reads the joined face; her own stays for the
         // covector.
+        // [the lead, December 2] Under the meet (`FoveaRows::meet`) the two receivers pool by their precisions (`field_meet_join`) in place of
+        // the budget, each site's weights `α`, `β` kept for the reverse.
+        let meets = field.fovea.as_ref().is_some_and(|f| f.meet) && field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea);
+        let mut meet_ab: Option<Pooled<'c, i128>> = None;
         let heard_own = match (shares_joined, heard_bins.as_ref(), heard_gate.as_ref()) {
+            (true, Some(bins), Some(_)) if meets => {
+                let own_m = self.timed(Kind::Alloc, || self.take::<u64>(sites * a)).map_err(device)?;
+                let own_t = self.timed(Kind::Alloc, || self.take::<i128>(sites)).map_err(device)?;
+                let ab = self.timed(Kind::Alloc, || self.take::<i128>((2 * sites).max(2))).map_err(device)?;
+                let (mut bp, mut omp, mut otp, mut abp) = (bins.device_ptr(), own_m.device_ptr(), own_t.device_ptr(), ab.device_ptr());
+                self.launch("field_meet_join", Self::warps(t64), THREADS, &mut [arg(words), arg(&mut bp), arg(&mut mp), arg(&mut tp), arg(&mut omp), arg(&mut otp), arg(&mut abp)])?;
+                meet_ab = Some(ab);
+                Some((own_m, own_t))
+            }
             (true, Some(bins), Some((_, gt))) => {
                 let own_m = self.timed(Kind::Alloc, || self.take::<u64>(sites * a)).map_err(device)?;
                 let own_t = self.timed(Kind::Alloc, || self.take::<i128>(sites)).map_err(device)?;
@@ -2882,7 +2895,7 @@ impl<'c> Resident<'c> {
                 (Some(bins), Some((gate, gt))) => Some((bins.device_ptr(), gate.device_ptr(), gt.device_ptr(), heard_own.as_ref().map_or(0, |(m, _)| m.device_ptr()), heard_own.as_ref().map_or(0, |(_, t)| t.device_ptr()))),
                 _ => None,
             };
-            self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard, woven.as_ref().map(|(r, gp, st)| (r.device_ptr(), gp.device_ptr(), st.as_slice())), chart_card.as_ref().map(|(chi, _, sb, pqm, cc, bb, jj)| (*chi, *pqm, *cc, *bb, *jj, sb.device_ptr())), fovea_card.as_ref().map(|(_, fc, fv, fnum, ft, (fc2, fv2, fn2, pv), (pc, ps, hp), (pw, wt, wm, tot, tk, wu, kk, nn), (qb, sw))| (fc.device_ptr(), fv.device_ptr(), fnum.device_ptr(), ft.device_ptr(), (fc2.device_ptr(), fv2.device_ptr(), fn2.device_ptr(), *pv), (pc.device_ptr(), ps.device_ptr(), *hp), (pw.device_ptr(), wt.device_ptr(), wm.device_ptr(), tot.device_ptr(), tk.device_ptr(), wu.device_ptr(), *kk, nn.device_ptr()), (qb.device_ptr(), *sw))))?;
+            self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard, woven.as_ref().map(|(r, gp, st)| (r.device_ptr(), gp.device_ptr(), st.as_slice())), chart_card.as_ref().map(|(chi, _, sb, pqm, cc, bb, jj)| (*chi, *pqm, *cc, *bb, *jj, sb.device_ptr())), fovea_card.as_ref().map(|(_, fc, fv, fnum, ft, (fc2, fv2, fn2, pv), (pc, ps, hp), (pw, wt, wm, tot, tk, wu, kk, nn), (qb, sw))| (fc.device_ptr(), fv.device_ptr(), fnum.device_ptr(), ft.device_ptr(), (fc2.device_ptr(), fv2.device_ptr(), fn2.device_ptr(), *pv), (pc.device_ptr(), ps.device_ptr(), *hp), (pw.device_ptr(), wt.device_ptr(), wm.device_ptr(), tot.device_ptr(), tk.device_ptr(), wu.device_ptr(), *kk, nn.device_ptr()), (qb.device_ptr(), *sw, meet_ab.as_ref().map_or(0, |b| b.device_ptr())))))?;
             // [the lead, December 1] The facets' drive returned over every tick joins the chart's covector, its columns then its symbols' side.
             if let Some((_, _, dwd, dchid, _)) = facet_bufs.as_ref() {
                 let c = field.chart.as_ref().ok_or(TowerError::Refused("a facet's drive returned on a field with no chart"))?;

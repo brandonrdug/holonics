@@ -402,7 +402,7 @@ the written symbol, `−log₂ q_f(x)`, `q_f(x) = f(x) + f_∅/A`, its no-source
 would return the same silence). Its covector to a kind is `W_k − F_k(x)/q_f(x)` bits a bit, exact against its own code's difference on
 the host (`own`, GUESS_F22). The two comparisons are summed at the kinds; the map `K` and her face keep the budget's alone.
 
-## 6.13 Where the key stands, and five misses on the first item (December 2, 03:10 to 06:00 UTC)
+## 6.13 Where the key stands, and five misses on the first item (December 2, 03:10 to 05:50 UTC)
 
 **The key stands apart in the question.** Fitted on the reversals against the copies of the sets her mix moves and read on the
 lowercase letters, her read tells a reversal from a copy at the fitted gap at every place inside the question's verb (half gap 0.95 to

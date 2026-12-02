@@ -3140,6 +3140,195 @@ pub fn found_balance(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [measurement; the lead, December 2] `read-routes UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA`: **which route codes
+/// a move's items**, each row read by two streams with its reference as her act: at each item place of the reference (its place over two,
+/// the letters, by threes of items), the means of the fovea's budget's gate, the fovea's share of the written symbol, her own face's share
+/// and the joined face's (thousandths), by row kind. A premise read for a price between the two routes (record §6.13): where her face
+/// already writes the item and the gate is shut, the place operator is never credited. A reading: nothing is trained.
+pub fn read_routes(args: &[String]) -> Result<()> {
+    if args.len() != 9 {
+        return Err("read-routes UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA".into());
+    }
+    use rayon::prelude::*;
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let mut rows: Vec<(String, Vec<usize>, usize)> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let [label, prompt, reference] = w[..] else { return Err("a row that is not its label, its prompt and its reference".into()) };
+        let mut classes = codec.encode(&prompt.replace("\\n", "\n").into_bytes())?;
+        let from = classes.len();
+        classes.extend(codec.encode(&reference.replace("\\n", "\n").into_bytes())?);
+        let kind: String = label.splitn(3, ':').take(2).collect::<Vec<_>>().join(":");
+        rows.push((kind, classes, from));
+    }
+    let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+    const BUCKETS: usize = 4;
+    // [bucket][gate, fovea, hers, joined, meet, places]; then the reference's whole code under the joined face and under the meet
+    type Sums = ([[i64; 6]; BUCKETS], i64, i64);
+    let per: Vec<(String, Sums)> = rows
+        .par_iter()
+        .map(|(kind, classes, from)| -> std::result::Result<(String, Sums), String> {
+            let acts = [(0, *from, classes.len())];
+            let reads = learner.field.strand_budget_at(classes, past, second, if *from < classes.len() { &acts[..] } else { &[] }).map_err(|e| e.to_string())?;
+            let mut out = [[0i64; 6]; BUCKETS];
+            let (mut joined, mut meet) = (0i64, 0i64);
+            let one = 1u128 << holonics_engine::field::FACE_BITS;
+            for t in (*from).max(1)..classes.len() {
+                let r = reads[t - 1];
+                joined += holonics_engine::field::ratio_code((r[3].max(1)) as u128, one);
+                meet += holonics_engine::field::ratio_code((r[4].max(1)) as u128, one);
+                let off = t - from;
+                if off % 2 == 1 {
+                    continue;
+                }
+                let b = (off / 2 / 3).min(BUCKETS - 1);
+                for k in 0..5 {
+                    out[b][k] += r[k];
+                }
+                out[b][5] += 1;
+            }
+            Ok((kind.clone(), (out, joined, meet)))
+        })
+        .collect::<std::result::Result<_, _>>()?;
+    let mut kinds: Vec<String> = per.iter().map(|(k, _)| k.clone()).collect();
+    kinds.sort();
+    kinds.dedup();
+    let names = ["1..3", "4..6", "7..9", "10.."];
+    for k in &kinds {
+        for (b, name) in names.iter().enumerate() {
+            let mut sum = [0i64; 6];
+            for (_, (o, _, _)) in per.iter().filter(|(kk, _)| kk == k) {
+                for j in 0..6 {
+                    sum[j] += o[b][j];
+                }
+            }
+            if sum[5] == 0 {
+                continue;
+            }
+            let th = |v: i64| v * 1000 / (sum[5] << holonics_engine::field::FACE_BITS);
+            println!("ROUTES {k} items={name} places={} gate={} fovea_on_ref={} her_on_ref={} joined_on_ref={} meet_on_ref={} (thousandths)", sum[5], th(sum[0]), th(sum[1]), th(sum[2]), th(sum[3]), th(sum[4]));
+        }
+        let rows_k = per.iter().filter(|(kk, _)| kk == k).count() as i64;
+        let (j, m): (i64, i64) = per.iter().filter(|(kk, _)| kk == k).map(|(_, (_, j, m))| (*j, *m)).fold((0, 0), |a, b| (a.0 + b.0, a.1 + b.1));
+        let mb = |v: i64| v * 1000 / (rows_k.max(1) << holonics_engine::field::READ_BITS);
+        println!("ROUTES_CODE {k} rows={rows_k} joined_millibits_a_row={} meet_millibits_a_row={}", mb(j), mb(m));
+    }
+    Ok(())
+}
+
+/// [measurement; the lead, December 2, the formal thread's G5 and G6 of 05:57 UTC] `read-calibration UNITS UNITS_SHA CODEC CODEC_SHA TABLE
+/// TABLE_SHA STATE STATE_SHA`: **each receiver's spread calibrated by its own code**. Each row read by two streams with its reference as her
+/// act; at each reference place with the fovea's shares, her face's and the fovea's own face's entropies and realized codes. G5: where the
+/// fovea's entropy is under one bit, its realized code over its entropy, by row kind and the answer's item. G6: each receiver's `τ`, its
+/// realized code over its entropy summed by the octave of its entropy on the even rows, and on the odd rows the code a row of the joined
+/// face, of the meet weighed `1/H` and of the meet weighed `1/(τ H)`, by row kind. A ruler: nothing is trained.
+pub fn read_calibration(args: &[String]) -> Result<()> {
+    if args.len() != 9 {
+        return Err("read-calibration UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA".into());
+    }
+    use rayon::prelude::*;
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let mut rows: Vec<(String, Vec<usize>, usize)> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let [label, prompt, reference] = w[..] else { return Err("a row that is not its label, its prompt and its reference".into()) };
+        let mut classes = codec.encode(&prompt.replace("\\n", "\n").into_bytes())?;
+        let from = classes.len();
+        classes.extend(codec.encode(&reference.replace("\\n", "\n").into_bytes())?);
+        let kind: String = label.splitn(3, ':').take(2).collect::<Vec<_>>().join(":");
+        rows.push((kind, classes, from));
+    }
+    let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+    type Place = (usize, Vec<i64>, Vec<i64>, i128, i128, i64);
+    let parts: Vec<Vec<(usize, Option<Place>)>> = rows
+        .par_iter()
+        .map(|(_, classes, from)| -> std::result::Result<Vec<(usize, Option<Place>)>, String> {
+            let acts = [(0, *from, classes.len())];
+            let got = learner.field.strand_meet_parts(classes, past, second, if *from < classes.len() { &acts[..] } else { &[] }).map_err(|e| e.to_string())?;
+            Ok(((*from).max(1)..classes.len()).map(|t| (t - from, got[t - 1].clone())).collect())
+        })
+        .collect::<std::result::Result<_, _>>()?;
+    let octave = |h: i128| -> usize { (128 - (h.max(1) as u128).leading_zeros()) as usize };
+    // tau sums on the even rows: [receiver][octave] (realized code, entropy)
+    let mut tau = vec![vec![(0i128, 0i128); 129]; 2];
+    for (r, places) in parts.iter().enumerate().filter(|(r, _)| r % 2 == 0) {
+        let _ = r;
+        for (_, p) in places {
+            if let Some((x, cp, cf, hp, hf, _)) = p {
+                tau[0][octave(*hp)].0 += i128::from(cp[*x]);
+                tau[0][octave(*hp)].1 += *hp;
+                tau[1][octave(*hf)].0 += i128::from(cf[*x]);
+                tau[1][octave(*hf)].1 += *hf;
+            }
+        }
+    }
+    let one = 1i128 << holonics_engine::field::READ_BITS;
+    // G5, every row: the fovea's realized code over its entropy where its entropy is under one bit, by kind and item bucket
+    let mut g5: std::collections::BTreeMap<(String, usize), (i128, i128, u64)> = std::collections::BTreeMap::new();
+    for ((kind, _, _), places) in rows.iter().zip(&parts) {
+        for (off, p) in places {
+            if let Some((x, _, cf, _, hf, _)) = p {
+                if *hf < one && off % 2 == 0 {
+                    let e = g5.entry((kind.clone(), (off / 2 / 3).min(3))).or_insert((0, 0, 0));
+                    e.0 += i128::from(cf[*x]);
+                    e.1 += *hf;
+                    e.2 += 1;
+                }
+            }
+        }
+    }
+    for ((kind, b), (c, h, n)) in &g5 {
+        println!("CALIBRATION_G5 {kind} items={} places={n} fovea_code_over_entropy_hundredths={}", ["1..3", "4..6", "7..9", "10.."][*b], if *h == 0 { 0 } else { c * 100 / h });
+    }
+    // G6, the odd rows: joined, meet 1/H, meet 1/(tau H), by kind (millibits a row)
+    let tau_of = |r: usize, h: i128| -> (i128, i128) { let (c, s) = tau[r][octave(h)]; if s == 0 { (1, 1) } else { (c, s) } };
+    let codes: Vec<(String, i64, i64, i64)> = rows
+        .par_iter()
+        .zip(&parts)
+        .enumerate()
+        .filter(|(r, _)| r % 2 == 1)
+        .map(|(_, ((kind, _, _), places))| {
+            let (mut j, mut m, mut mc) = (0i64, 0i64, 0i64);
+            for (_, p) in places {
+                if let Some((x, cp, cf, hp, hf, joined)) = p {
+                    j += joined;
+                    m += learner.field.meet_code(cp, cf, *hp, *hf, *x);
+                    let ((cpn, spn), (cfn, sfn)) = (tau_of(0, *hp), tau_of(1, *hf));
+                    // her spread tau_p H_p = cpn H_p / spn, the fovea's cfn H_f / sfn, over the common denominator spn sfn
+                    m_calibrated(&mut mc, &learner.field, cp, cf, cpn * *hp * sfn, cfn * *hf * spn, *x);
+                }
+            }
+            (kind.clone(), j, m, mc)
+        })
+        .collect();
+    let mut by: std::collections::BTreeMap<String, (i64, i64, i64, i64)> = std::collections::BTreeMap::new();
+    for (k, j, m, mc) in codes {
+        let e = by.entry(k).or_insert((0, 0, 0, 0));
+        e.0 += j;
+        e.1 += m;
+        e.2 += mc;
+        e.3 += 1;
+    }
+    let mb = |v: i64, n: i64| v * 1000 / (n.max(1) << holonics_engine::field::READ_BITS);
+    let (mut tj, mut tm, mut tc, mut tn) = (0i64, 0i64, 0i64, 0i64);
+    for (k, (j, m, mc, n)) in &by {
+        println!("CALIBRATION_G6 {k} rows={n} joined={} meet={} calibrated={} (millibits a row, odd rows)", mb(*j, *n), mb(*m, *n), mb(*mc, *n));
+        (tj, tm, tc, tn) = (tj + j, tm + m, tc + mc, tn + n);
+    }
+    println!("CALIBRATION_G6_ALL rows={tn} joined={} meet={} calibrated={} (millibits a row, odd rows)", mb(tj, tn), mb(tm, tn), mb(tc, tn));
+    Ok(())
+}
+
+fn m_calibrated(acc: &mut i64, field: &holonics_engine::field::Constitution, cp: &[i64], cf: &[i64], wp: i128, wf: i128, x: usize) {
+    *acc += field.meet_code(cp, cf, wp, wf, x);
+}
+
 /// [measurement; the lead, December 2] `read-act-reads UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT`: **her read
 /// at her act's first place**, each row read by two streams with its reference after its prompt (the reference her act), one line a row:
 /// its label, then her read there (`D` integers on `2^(−16)`). A premise read before a part that reads her state at that place (the
@@ -3398,6 +3587,23 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
+    // [the lead, December 2] `meet`: on a state whose fovea's shares join her face under the fovea's budget, the two receivers meet by their
+    // precisions in place of the budget (a word of the law, no entry)
+    if args.len() == 5 && args[4] == "meet" {
+        let mut out = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+        if !out.field.heard.as_ref().is_some_and(|h| h.join == holonics_engine::field::heard::HeardJoin::Fovea) {
+            return Err("a meet on a field whose fovea's shares do not join her face".into());
+        }
+        let f = out.field.fovea.as_mut().ok_or("a meet on a field with no fovea")?;
+        f.meet = true;
+        let path = Path::new(&args[3]);
+        if path.exists() {
+            return Err(format!("{} exists", path.display()).into());
+        }
+        println!("FOUND_FOVEA_MEET");
+        write_new(path, out.to_text().as_bytes())?;
+        return Ok(());
+    }
     // [the lead, December 2] `own-centres`: on a state whose fovea's hypotheses are weighed, the fovea's own comparison at the centres alone
     if args.len() == 5 && args[4] == "own-centres" {
         let mut out = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
@@ -3460,7 +3666,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         return Ok(());
     }
     if !(args.len() == 4 || (args.len() == 5 && (args[4] == "planted" || preview)) || (args.len() == 6 && preview && args[5] == "planted")) {
-        return Err("found-fovea STATE STATE_SHA OUT [planted | preview [planted] | mirror | prior H [planted] | weighed [planted] | own | asked [planted] | own-centres]".into());
+        return Err("found-fovea STATE STATE_SHA OUT [planted | preview [planted] | mirror | prior H [planted] | weighed [planted] | own | asked [planted] | own-centres | meet]".into());
     }
     let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
     let out = Path::new(&args[3]);

@@ -73,6 +73,13 @@ pub struct FoveaRows {
     /// wherever a hypothesis read the written symbol, and the joined face paid where her face was the better receiver (the code panel 0.14
     /// bits a row, the long copies 4.5); a centre stands only inside an act, where the first item's news is the fovea's.
     pub own_centres: bool,
+    /// [definition; the lead, December 2] **Her face and the fovea's meet by their precisions** under the fovea's budget
+    /// ([`crate::field::Constitution::meet_terms`]): the joined face is the two receivers' log-pool, each weighed by the inverse of its
+    /// own entropy at the place, in place of the budget's learned gate (whose entries stand unread). A declared word, `meet`, last on the
+    /// fovea's line. Her covector is `α (m − e_x)`, the kinds' `β Σ_u (m(u) − e_x(u)) F_k(u)/f(u)` ([`FoveaRows::meet_returned`]); the
+    /// precisions' own dependence on the faces is held (the formal thread, 05:57 UTC: it pays a receiver for narrowing its face wherever it
+    /// already beats the other).
+    pub meet: bool,
 }
 
 /// [the lead, December 2] One place's read by the fovea ([`FoveaRows::hypotheses`]): its shares, its top evidence, and each centre of the
@@ -106,7 +113,7 @@ enum Kind {
 impl FoveaRows {
     /// Founded at zero: every face is the field's before it, bit for bit.
     pub fn founded(alphabet: usize, width: usize) -> Self {
-        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false, asked: false, own_centres: false }
+        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false, asked: false, own_centres: false, meet: false }
     }
 
     /// The kinds of hypothesis her state weighs: the held lags, the mirrors and each centre of the prior.
@@ -221,7 +228,7 @@ impl FoveaRows {
         let line = |v: &[i32]| v.iter().map(i32::to_string).collect::<Vec<_>>().join(" ");
         let after = if self.prior.is_empty() { String::new() } else { format!("{}\n", line(&self.prior)) };
         let weigh = if self.weigh.is_empty() { String::new() } else { format!("{}\n", line(&self.weigh)) };
-        format!("fovea {} {}{}{}{}\n{}\n{}{}", self.alphabet, self.width, if self.mirror { " mirror" } else { "" }, prior, weighed, line(&self.k), after, weigh)
+        format!("fovea {} {}{}{}{}{}\n{}\n{}{}", self.alphabet, self.width, if self.mirror { " mirror" } else { "" }, prior, weighed, if self.meet { " meet" } else { "" }, line(&self.k), after, weigh)
     }
 
     /// The fovea's shares at place `i` from the places' classes and the code her face gave each place's symbol (on `2^(−20)` bits,
@@ -518,9 +525,28 @@ impl FoveaRows {
         Ok(out)
     }
 
+    /// [definition; the lead, December 2] **Each kind's covector under the meet** at one place: `dz_m` the meet's covector `m − e_x` on
+    /// `2^(−24)` (the comparison's), `fnum` the fovea's own face's numerators over `2^16 A`, `beta` the fovea's weight on `2^(−16)`: a
+    /// kind's log-weight moves `log₂ f(u)` by `F_k(u)/f(u) − W_k` a bit, and the meet's logit by `β` of that, so its covector is `β Σ_u
+    /// (m(u) − e_x(u)) F_k(u)/f(u)` (the `W_k` part cancels against `Σ_u (m(u) − e_x(u)) = 0`): `rel(β Σ_u div_nearest(dz_m(u) F_k(u) A,
+    /// fnum(u)), 16)` for the held lags and the mirrors (`kinds`), and each centre's with its share, on the covector's `2^(−24)` bits a
+    /// bit. `(2 + H)` entries.
+    pub fn meet_returned(dz_m: &[i64], fnum: &[u128], beta: i128, kinds: &[Vec<(usize, i64)>], priors: &[(usize, usize, i64)], count: usize) -> Vec<i128> {
+        let a = fnum.len() as i128;
+        let term = |u: usize, f: i64| -> i128 { if u >= fnum.len() || fnum[u] == 0 { 0 } else { crate::field::div_nearest(i128::from(dz_m[u]) * i128::from(f) * a, fnum[u] as i128) } };
+        let mut out: Vec<i128> = (0..2).map(|k| kinds.get(k).map_or(0, |by| release(beta * by.iter().map(|&(u, f)| term(u, f)).sum::<i128>(), FACE_BITS))).collect();
+        out.extend(std::iter::repeat_n(0, count));
+        for &(h, u, f) in priors {
+            if let Some(slot) = out.get_mut(2 + h) {
+                *slot += release(beta * term(u, f), FACE_BITS);
+            }
+        }
+        out
+    }
+
     /// Read back from its text.
     #[allow(clippy::too_many_arguments)]
-    pub fn read(alphabet: usize, width: usize, k: Vec<i32>, mirror: bool, prior: Vec<i32>, weigh: Vec<i32>, own: bool, asked: bool, own_centres: bool) -> Result<Self> {
+    pub fn read(alphabet: usize, width: usize, k: Vec<i32>, mirror: bool, prior: Vec<i32>, weigh: Vec<i32>, own: bool, asked: bool, own_centres: bool, meet: bool) -> Result<Self> {
         if (own || asked || own_centres) && weigh.is_empty() {
             return refuse("a fovea's own comparison or question read without its weighing");
         }
@@ -536,7 +562,7 @@ impl FoveaRows {
         if !weigh.is_empty() && weigh.len() != (2 + prior.len()) * width * if asked { 2 } else { 1 } + 2 {
             return refuse("a fovea's weighing that is not a slope a kind and two biases");
         }
-        Ok(Self { alphabet, width, k, mirror, prior, weigh, own, asked, own_centres })
+        Ok(Self { alphabet, width, k, mirror, prior, weigh, own, asked, own_centres, meet })
     }
 }
 

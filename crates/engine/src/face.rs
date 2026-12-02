@@ -92,6 +92,7 @@ impl Constitution {
         self.fovea_join(&mut z, fovea)?;
         let hers = self.tempered(&z, 1);
         let joined = match heard {
+            Heard::Shares(shares, _) if self.heard.is_some() && self.meets() => self.meet_terms(&hers, shares).map(|m| m.face),
             Heard::Shares(shares, evidence) if self.heard.is_some() => self.heard_joined(&hers, &self.heard_mix_with(&r, shares, evidence)?)?,
             _ => None,
         };
@@ -132,6 +133,52 @@ impl Constitution {
         let held: i128 = shares.iter().map(|&(_, sh)| sh).sum();
         let hers = ((one << COVECTOR_BITS) - gate * held).max(0);
         Ok(HeardMix { gate, shares, held, hers })
+    }
+
+    /// Whether her face and the fovea's meet by their precisions in place of the budget ([`crate::field::fovea::FoveaRows::meet`]).
+    pub(crate) fn meets(&self) -> bool {
+        self.fovea.as_ref().is_some_and(|f| f.meet) && self.heard.as_ref().is_some_and(|h| h.join == crate::field::heard::HeardJoin::Fovea)
+    }
+
+    /// [definition; the lead, December 2, the formal thread's closure law of December 1 20:57 UTC] **The two receivers' meet**: her face
+    /// `p` and the fovea's own face `f` (its shares `s` on `2^(−16)` with the no-source share `N = 2^16 − Σ s` spread over the alphabet,
+    /// `f(u) = (s_u A + N)/(2^16 A)`) pooled in the logarithm, each weighed by its precision, the inverse of its entropy: `log₂ m(u) =
+    /// (H_f log₂ p(u) + H_p log₂ f(u))/(H_p + H_f)`, normalized under the field's exponential. The codes and entropies on `2^(−20)` bits
+    /// (`face_code`), the pooled logits released to the faces' `2^(−16)`. Returns the meet's face, her weight `α = H_f/(H_p + H_f)` and
+    /// the fovea's `β = H_p/(H_p + H_f)` on `2^(−16)`, and `f`'s numerators; `None` where the shares hold no symbol (her face stands).
+    /// Why: read on FWA's state (`read-routes`), the fovea holds 0.997 of a lowercase reversal's fourth to sixth items and 0.54 of its
+    /// first three while the learned gate passes 0.52 and 0.09 of it; with the meet and no training the reversals' reference code fell
+    /// from 12.3 to 4.7 bits a row and the long copies' from 34.7 to 15.0, the code panel level. A precision is each receiver's own
+    /// state at the place, so nothing is learned to trust one or the other: a sure face is heard, an unsure one yields.
+    pub(crate) fn meet_terms(&self, hers: &TowerFace, shares: &[(usize, u128)]) -> Option<Meet> {
+        let a = hers.masses.len();
+        let one = 1u128 << FACE_BITS;
+        let mut s = vec![0u128; a];
+        let mut held = 0u128;
+        for &(u, v) in shares.iter().filter(|&&(u, _)| u < a) {
+            let v16 = v >> (SHARE_BITS - FACE_BITS);
+            s[u] += v16;
+            held += v16;
+        }
+        if held == 0 {
+            return None;
+        }
+        let rest = one.saturating_sub(held);
+        let fnum: Vec<u128> = s.iter().map(|&v| v * a as u128 + rest).collect();
+        let ftot = one * a as u128;
+        let cp: Vec<i64> = hers.masses.iter().map(|&m| face_code(m, hers.total)).collect();
+        let cf: Vec<i64> = fnum.iter().map(|&m| face_code(m, ftot)).collect();
+        let hp: i128 = hers.masses.iter().zip(&cp).map(|(&m, &c)| m as i128 * i128::from(c)).sum::<i128>() / hers.total as i128;
+        let hf: i128 = fnum.iter().zip(&cf).map(|(&m, &c)| m as i128 * i128::from(c)).sum::<i128>() / ftot as i128;
+        let both = hp + hf;
+        let z: Vec<i64> = (0..a)
+            .map(|u| {
+                let pooled = if both == 0 { -i128::from(cp[u]) } else { div_nearest(-(hf * i128::from(cp[u]) + hp * i128::from(cf[u])), both) };
+                release(pooled, READ_BITS - FACE_BITS) as i64
+            })
+            .collect();
+        let (alpha, beta) = if both == 0 { (one as i128, 0) } else { (div_nearest(hf << FACE_BITS, both), div_nearest(hp << FACE_BITS, both)) };
+        Some(Meet { face: self.tempered(&z, 1), alpha, beta, fnum })
     }
 
     /// [definition; the run-time thread, November 30] **Her face joined with the heard shares under one budget** ([`crate::field::heard`]'s
@@ -178,6 +225,7 @@ impl Constitution {
         self.fovea_join(&mut z, fovea)?;
         let hers = self.tempered(&z, 1);
         match heard {
+            Heard::Shares(shares, _) if self.heard.is_some() && self.meets() => Ok(self.meet_terms(&hers, shares).map_or(hers, |m| m.face)),
             Heard::Shares(shares, evidence) if self.heard.is_some() => Ok(self.heard_joined(&hers, &self.heard_mix_with(&read.read, shares, evidence)?)?.unwrap_or(hers)),
             _ => Ok(hers),
         }
@@ -387,6 +435,17 @@ pub(crate) enum Heard<'a> {
 
 /// [definition; the run-time thread, November 30] **The second face's terms at one open place** ([`Constitution::heard_mix`]).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
+/// [the lead, December 2] The two receivers' meet at one place ([`Constitution::meet_terms`]).
+pub(crate) struct Meet {
+    pub(crate) face: TowerFace,
+    /// Her face's weight and the fovea's, on `2^(−16)`.
+    pub(crate) alpha: i128,
+    pub(crate) beta: i128,
+    /// The fovea's own face's numerators, `s_u A + N` over `2^16 A`.
+    pub(crate) fnum: Vec<u128>,
+}
+
+
 pub(crate) struct HeardMix {
     /// The heard face's share of the budget on `2^(−16)`: the second mass of the two-receiver face `tempered([0, raw], 1)` over its
     /// total, held a grain under one.

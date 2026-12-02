@@ -760,3 +760,23 @@ squares: copy-reverse close 38 against 45, sums 38 against 41. The centres at FW
 The rule: not taken. Read: the fovea's own comparison, at the centres alone, still taught the question's slopes (which the centres share
 with nothing, but whose read is the whole act's) to stand the centres up at every act, and the long copies, whose answers are acts, paid
 65 bits a row.
+
+The routes read (read-routes, 05:35 to 05:50 UTC on FWW's and FWA's means, the cross panel): at the moved sets' moves the fovea's budget's
+gate stands at 0.000 to 0.009 and her face holds 0.92 to 0.998 of the reference; at a lowercase reversal's items 4 to 6 the fovea holds
+0.982 (FWW) and 0.997 (FWA) of it while the gate passes 0.51 and 0.52, the joined face 0.55 and 0.56; at items 1 to 3 the fovea holds 0.31
+and 0.54, the gate 0.10 and 0.09, the joined face 0.15 and 0.22. The two receivers' precision-weighted meet (log-pool by the inverse of
+each one's entropy), read on FWA's mean with no training, holds 0.55 at items 1 to 3 and 0.996 at items 4 to 6; whole-reference codes, bits
+a row: lowercase reversals 12.34 to 4.72, lowercase copies 12.03 to 7.15, reverse-capitals 0.63 to 0.49, close-capitals 2.08 to 2.64,
+close-lowercase 31.41 to 32.27, the arithmetic kinds within 0.12 of where they stood but product-w4 (11.93 to 11.53); the code panel 0.276
+to 0.286; the long copies 34.70 to 14.98.
+
+GUESS_F25, fixed 2026-12-02 06:04 UTC, after its host test (her logits' covector through the fovea's map within a tenth of the code's difference and the
+kinds' with it, the precisions' path held as the formal thread asked at 05:57 UTC) and before its parity, gate 3 and run (e5uy). The meet:
+under the fovea's budget her face and the fovea's own face pool in the logarithm by the inverse of their entropies in place of the learned
+gate. FWM2 (FWA0 with the word `meet`) trains 1,800 sections under e5uy beside FWA (FWA0 under e5ux, its control).
+- F25a: FWM2's lowercase reversals' items 1 to 3 at 1.5 bits a place or less teacher-forced at +1,800 (FWA 3.126).
+- F25b: FWM2 writes 8 or more of the 32 lowercase reversals whole (FWA none).
+- F25c: the code panel within ±0.05 bits a row of FWA's at the mean of the saves, and the long copies 10 or more bits a row under FWA's
+  at +1,800.
+- F25d: FWM2's lowercase copies' items 1 to 3 under FWA's 2.896 bits a place.
+The rule: the line takes the meet (with what it stands on) where F25a or F25b holds with F25c.

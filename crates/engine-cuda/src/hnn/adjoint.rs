@@ -370,8 +370,38 @@ impl<'c> Resident<'c> {
         Ok(Back { dx, dr, dc, da, db, dg, dpump, dh, dct, dabg, ra, rb, dmid, dy, dyh, dq, dv, dp, ds, _dpb: dpb, cv, cw, dm, gtau, gsig, _cds: cds, pr_back, dfgate })
     }
 
+    /// [the lead, December 2] **The fovea's kinds' covector summed and returned** (`dbk` `[t][K]`): each kind's slopes and bias summed over
+    /// the sites (`field_fovea_kinds_sum`, the question's slopes beside her read's at width `sw`), her read's covector through the slopes
+    /// (`field_fovea_kinds_dr` into `drp`), and the sums fetched into the weighing's and the prior's covectors, summed over a run's batches.
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn reverse(&self, field: &Constitution, words: &mut Words, ticks: &[Tick<'c>], (clocks, base_clock): (&[Option<CardClock<'c>>], [u64; 7]), g: &CardBuffer<'c, i128>, fread: &CardBuffer<'c, i32>, fscale: &CardBuffer<'c, i128>, lift: &CardBuffer<'c, i64>, masses: &CardBuffer<'c, u64>, totals: &CardBuffer<'c, i128>, classes: &[u32], unresolved: &[u8], site_pos: &[u32], mix_off: &[u32], mix_class: &[u32], mix_share: &[u32], site_weight: &[(u64, u64)], ported: &(Vec<u32>, Vec<i64>), sites: usize, pairs: usize, mut tower: Option<(&mut TowerRun<'c>, &TowerBatch<'c>)>, early_clocks: Option<(Pooled<'c, i128>, Pooled<'c, i128>)>, loud: Option<(&CardBuffer<'c, i128>, &CardBuffer<'c, i64>, &CardBuffer<'c, i64>)>, heard: Option<(u64, u64, u64, u64, u64)>, woven: Option<(u64, u64, &[(usize, usize)])>, chart: Option<(u64, u64, u32, u32, u32, u64)>, fovea: Option<(u64, u64, u64, u64, (u64, u64, u64, u32), (u64, u64, u32), (u64, u64, u64, u64, u64, u64, u32, u64), (u64, u32))>) -> Result<()> {
+    fn fovea_kinds_finish(&self, words: &mut Words, dbk: &Pooled<'c, i128>, fread: &CardBuffer<'c, i32>, qbp: u64, wup: u64, kk: u32, sw: u32, drp: u64, sites: usize, dw: usize) -> Result<()> {
+        let (k, swu) = (kk as usize, sw as usize);
+        let sums = self.timed(Kind::Alloc, || self.take::<i128>(k * (swu + 1))).map_err(device)?;
+        let (mut dbp2, mut rp2, mut kq2, mut sp2, mut sw2, mut qb2) = (dbk.device_ptr(), fread.device_ptr(), kk, sums.device_ptr(), sw, qbp);
+        self.launch("field_fovea_kinds_sum", kk, THREADS, &mut [arg(words), arg(&mut dbp2), arg(&mut rp2), arg(&mut kq2), arg(&mut sp2), arg(&mut sw2), arg(&mut qb2)])?;
+        let (mut dbp3, mut wup3, mut kq3, mut drp3, mut sw3) = (dbk.device_ptr(), wup, kk, drp, sw);
+        self.launch("field_fovea_kinds_dr", Self::cells((sites * dw) as u64), THREADS, &mut [arg(words), arg(&mut dbp3), arg(&mut wup3), arg(&mut kq3), arg(&mut drp3), arg(&mut sw3)])?;
+        let got = self.timed(Kind::Copy, || self.card.fetch_range(&sums, 0, k * (swu + 1))).map_err(device)?;
+        // the slopes `[K][SW]` then the held lags' and the mirrors' biases; each centre's sum is its log-weight's
+        let mut weigh: Vec<i128> = (0..k).flat_map(|kq| got[kq * (swu + 1)..kq * (swu + 1) + swu].to_vec()).collect();
+        weigh.extend([got[swu], got[(swu + 1) + swu]]);
+        let prior: Vec<i128> = (2..k).map(|kq| got[kq * (swu + 1) + swu]).collect();
+        for (cell, back) in [(&self.weigh_cov, weigh), (&self.prior_cov, prior)] {
+            let mut held = cell.borrow_mut();
+            match held.as_mut() {
+                Some(sum) => {
+                    for (s, v) in sum.iter_mut().zip(back) {
+                        *s += v;
+                    }
+                }
+                None => *held = Some(back),
+            }
+        }
+        Ok(())
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn reverse(&self, field: &Constitution, words: &mut Words, ticks: &[Tick<'c>], (clocks, base_clock): (&[Option<CardClock<'c>>], [u64; 7]), g: &CardBuffer<'c, i128>, fread: &CardBuffer<'c, i32>, fscale: &CardBuffer<'c, i128>, lift: &CardBuffer<'c, i64>, masses: &CardBuffer<'c, u64>, totals: &CardBuffer<'c, i128>, classes: &[u32], unresolved: &[u8], site_pos: &[u32], mix_off: &[u32], mix_class: &[u32], mix_share: &[u32], site_weight: &[(u64, u64)], ported: &(Vec<u32>, Vec<i64>), sites: usize, pairs: usize, mut tower: Option<(&mut TowerRun<'c>, &TowerBatch<'c>)>, early_clocks: Option<(Pooled<'c, i128>, Pooled<'c, i128>)>, loud: Option<(&CardBuffer<'c, i128>, &CardBuffer<'c, i64>, &CardBuffer<'c, i64>)>, heard: Option<(u64, u64, u64, u64, u64)>, woven: Option<(u64, u64, &[(usize, usize)])>, chart: Option<(u64, u64, u32, u32, u32, u64)>, fovea: Option<(u64, u64, u64, u64, (u64, u64, u64, u32), (u64, u64, u32), (u64, u64, u64, u64, u64, u64, u32, u64), (u64, u32, u64))>) -> Result<()> {
         let d = field.declaration;
         let (dw, m, a) = (d.width, d.complex(), d.alphabet);
         let m2 = 2 * m;
@@ -385,9 +415,11 @@ impl<'c> Resident<'c> {
         // The face. [the lead, November 30] Where the heard shares joined her face (`HeardJoin::Shares`), her covector is formed from her own
         // face (kept beside the joined one at the forward) and scaled by her share of the joined mass below.
         let shares = heard.filter(|&(_, _, _, own_m, _)| own_m != 0);
+        // [the lead, December 2] under the meet her covector is the meet's own, scaled below by her weight (`field_meet_scale`)
+        let meet_ab = fovea.map_or(0, |f| (f.7).2);
         let (mut mp, mut tp, mut dzp) = match shares {
-            Some((_, _, _, own_m, own_t)) => (own_m, own_t, dz.device_ptr()),
-            None => (masses.device_ptr(), totals.device_ptr(), dz.device_ptr()),
+            Some((_, _, _, own_m, own_t)) if meet_ab == 0 => (own_m, own_t, dz.device_ptr()),
+            _ => (masses.device_ptr(), totals.device_ptr(), dz.device_ptr()),
         };
         self.launch("field_face_covector", Self::cells((sites * a) as u64), THREADS, &mut [arg(words), arg(&mut mp), arg(&mut tp), arg(&mut dzp)])?;
         // The covector weighed as each region's state in the joint code (§16.23, the host's `returned_with`).
@@ -400,7 +432,16 @@ impl<'c> Resident<'c> {
         }
         // [the lead, November 30, the run-time thread's law (`Constitution::heard_second`)] The second face's covector at each compared open
         // place: her logits scaled by her share of the joined mass, the gate's covector a place and each symbol's share's.
+        let meet_c = if meet_ab != 0 {
+            let cm = alloc64(sites * a)?;
+            let (mut dzp2, mut cmp, mut abp) = (dz.device_ptr(), cm.device_ptr(), meet_ab);
+            self.launch("field_meet_scale", Self::cells((sites * a) as u64), THREADS, &mut [arg(words), arg(&mut dzp2), arg(&mut cmp), arg(&mut abp)])?;
+            Some(cm)
+        } else {
+            None
+        };
         let second = match shares {
+            Some(_) if meet_ab != 0 => None,
             Some((bins, _, gt, own_m, own_t)) => {
 
                 // [the lead, November 30] Each place's weight in the joint code: zero leaves it out, and a weight other than one (a region with
@@ -544,6 +585,19 @@ impl<'c> Resident<'c> {
         // bins' for the heard tick's rows.
         // [the lead, November 30] Under the second face: the gate's covector into the read, its own entries, and the shares' covector,
         // formed above (`field_heard_second`); nothing returns through an encoding.
+        // [the lead, December 2] Under the meet, the fovea's kinds take the meet's covector through the fovea's own face
+        // (`field_meet_kinds_back`, the host's `FoveaRows::meet_returned`), then the kinds' sums and her read's return as under the budget.
+        if let (Some(cm), Some((_, _, _, _, _, (pcp, psp, hp), (pwp, wtp, wmp, totp, _, wup, kk, _), (qbp, sw, abp))), Some((bins, _, _, _, _))) = (meet_c.as_ref(), fovea, heard) {
+            if kk > 0 {
+                let k = kk as usize;
+                let dbk = self.timed(Kind::Alloc, || self.take::<i128>((sites * k).max(1))).map_err(device)?;
+                let (mut cmp, mut bp, mut wt, mut wm, mut tot, mut pw, mut pc, mut ps, mut h, mut kq, mut ab, mut dbp) = (cm.device_ptr(), bins, wtp, wmp, totp, pwp, pcp, psp, hp, kk, abp, dbk.device_ptr());
+                self.launch("field_meet_kinds_back", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut cmp), arg(&mut bp), arg(&mut wt), arg(&mut wm), arg(&mut tot), arg(&mut pw), arg(&mut pc), arg(&mut ps), arg(&mut h), arg(&mut kq), arg(&mut ab), arg(&mut dbp)])?;
+                self.fovea_kinds_finish(words, &dbk, fread, qbp, wup, kk, sw, dr.device_ptr(), sites, dw)?;
+            } else if hp > 0 {
+                return Err(TowerError::Refused("the meet with a prior and no weighing is not built on the card"));
+            }
+        }
         let second_dpi = match (heard, second) {
             (Some((bins, gate, _, _, _)), Some((dgb, dpi, wm_c))) => {
                 let (mut gp, mut dgp, mut drp) = (gate, dgb.device_ptr(), dr.device_ptr());
@@ -553,7 +607,7 @@ impl<'c> Resident<'c> {
                 self.launch("field_heard_back_gate", Self::cells((dw + 1) as u64), THREADS, &mut [arg(words), arg(&mut dgp), arg(&mut rp), arg(&mut gcp)])?;
                 let mut cov = self.timed(Kind::Copy, || self.card.fetch_range(&gc, 0, dw + 1)).map_err(device)?;
                 // [the lead, December 1] under the fovea's budget its weight on the fovea's evidence, after the bias
-                if let (Some((fcp, fvp, fnp, ftp, _, (pcp, psp, hp), (pwp, wtp, wmp, totp, tkp, wup, kk, nonep_f), (qbp, sw))), true) = (fovea, field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea)) {
+                if let (Some((fcp, fvp, fnp, ftp, _, (pcp, psp, hp), (pwp, wtp, wmp, totp, tkp, wup, kk, nonep_f), (qbp, sw, _))), true) = (fovea, field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea)) {
                     let kb = self.timed(Kind::Alloc, || self.take::<i128>(1)).map_err(device)?;
                     let (mut dgp, mut tp, mut kp) = (dgb.device_ptr(), ftp, kb.device_ptr());
                     self.launch("field_fovea_gate_top_back", 1, THREADS, &mut [arg(words), arg(&mut dgp), arg(&mut tp), arg(&mut kp)])?;
@@ -570,28 +624,7 @@ impl<'c> Resident<'c> {
                         let ownw = field.fovea.as_ref().map_or(0u32, |f| if f.own { 1 } else if f.own_centres { 2 } else { 0 });
                         let (mut nonep, mut ownq, mut wmc) = (nonep_f, ownw, wm_c.device_ptr());
                         self.launch("field_fovea_kinds_back", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut fc), arg(&mut fv), arg(&mut fnn), arg(&mut wt), arg(&mut wm), arg(&mut tot), arg(&mut pw), arg(&mut pc), arg(&mut ps), arg(&mut h), arg(&mut kq), arg(&mut tk), arg(&mut dgp2), arg(&mut gp2), arg(&mut dp), arg(&mut dbp), arg(&mut nonep), arg(&mut ownq), arg(&mut wmc)])?;
-                        let swu = sw as usize;
-                        let sums = self.timed(Kind::Alloc, || self.take::<i128>(k * (swu + 1))).map_err(device)?;
-                        let (mut dbp2, mut rp2, mut kq2, mut sp2, mut sw2, mut qb2) = (dbk.device_ptr(), fread.device_ptr(), kk, sums.device_ptr(), sw, qbp);
-                        self.launch("field_fovea_kinds_sum", kk, THREADS, &mut [arg(words), arg(&mut dbp2), arg(&mut rp2), arg(&mut kq2), arg(&mut sp2), arg(&mut sw2), arg(&mut qb2)])?;
-                        let (mut dbp3, mut wup3, mut kq3, mut drp3, mut sw3) = (dbk.device_ptr(), wup, kk, dr.device_ptr(), sw);
-                        self.launch("field_fovea_kinds_dr", Self::cells((sites * dw) as u64), THREADS, &mut [arg(words), arg(&mut dbp3), arg(&mut wup3), arg(&mut kq3), arg(&mut drp3), arg(&mut sw3)])?;
-                        let got = self.timed(Kind::Copy, || self.card.fetch_range(&sums, 0, k * (swu + 1))).map_err(device)?;
-                        // the slopes `[K][SW]` then the held lags' and the mirrors' biases; each centre's sum is its log-weight's
-                        let mut weigh: Vec<i128> = (0..k).flat_map(|kq| got[kq * (swu + 1)..kq * (swu + 1) + swu].to_vec()).collect();
-                        weigh.extend([got[swu], got[(swu + 1) + swu]]);
-                        let prior: Vec<i128> = (2..k).map(|kq| got[kq * (swu + 1) + swu]).collect();
-                        for (cell, back) in [(&self.weigh_cov, weigh), (&self.prior_cov, prior)] {
-                            let mut held = cell.borrow_mut();
-                            match held.as_mut() {
-                                Some(sum) => {
-                                    for (s, v) in sum.iter_mut().zip(back) {
-                                        *s += v;
-                                    }
-                                }
-                                None => *held = Some(back),
-                            }
-                        }
+                        self.fovea_kinds_finish(words, &dbk, fread, qbp, wup, kk, sw, dr.device_ptr(), sites, dw)?;
                     } else if hp > 0 {
                         let pb = self.timed(Kind::Alloc, || self.take::<i128>(hp as usize)).map_err(device)?;
                         let (mut fc, mut fv, mut fnn, mut pc, mut ps, mut h, mut dp, mut pbp) = (fcp, fvp, fnp, pcp, psp, hp, dpi.device_ptr(), pb.device_ptr());

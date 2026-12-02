@@ -8628,6 +8628,147 @@ extern "C" __global__ void field_heard_join(FieldWords w, const uint64_t *bins, 
     }
 }
 
+// [realization; the lead, December 2, the host's `Constitution::meet_terms`] **The two receivers' meet**: at each open place whose fovea's
+// shares hold a symbol, her face `p` and the fovea's own face `f(u) = (s_u A + N)/(2^16 A)` (`s` the bins on `2^(−16)`, `N = 2^16 − Σ s`)
+// pooled in the logarithm by their precisions: `z(u) = rel(div_nearest(−(H_f c_p(u) + H_p c_f(u)), H_p + H_f), 4)` (`c` the codes and
+// `H` the entropies on `2^(−20)` bits, `level_face_code`), then her masses `2^(z − peak)` and their total written over hers; `α =
+// div_nearest(H_f 2^16, S)`, `β = div_nearest(H_p 2^16, S)` kept in `ab` (`α = 2^16`, `β = 0` where no meet). Her masses and total are copied
+// first (`own_m`, `own_t`). One warp a site; a skipped row or a place whose shares hold no symbol keeps her face.
+extern "C" __global__ void field_meet_join(FieldWords w, const uint64_t *bins, uint64_t *masses, uwide *totals, uint64_t *own_m, uwide *own_t, wide *ab) {
+    const uint32_t lane = threadIdx.x & 31;
+    const uint64_t warps = (uint64_t)gridDim.x * (blockDim.x >> 5);
+    const wide one = (wide)1 << FACE_BITS;
+    for (uint64_t t = ((uint64_t)blockIdx.x * blockDim.x + threadIdx.x) >> 5; t < w.T; t += warps) {
+        uint64_t *mt = masses + t * w.A, *ot = own_m + t * w.A;
+        const uwide total = totals[t];
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            ot[c] = mt[c];
+        }
+        if (lane == 0) {
+            own_t[t] = total;
+            ab[2 * t] = one;
+            ab[2 * t + 1] = 0;
+        }
+        if (!w.unresolved[t] || skipped_row(w, t)) {
+            continue;
+        }
+        const uint64_t *row = bins + t * w.A;
+        wide held = 0;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            held += (wide)(row[c] >> (SHARE_BITS - FACE_BITS));
+        }
+        held = warp_sum(held);
+        if (held == 0) {
+            continue;
+        }
+        const uwide rest = (uwide)(one > held ? one - held : 0);
+        const uwide ftot = (uwide)one * w.A;
+        wide hp = 0, hf = 0;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            const uwide fnum = (uwide)(row[c] >> (SHARE_BITS - FACE_BITS)) * w.A + rest;
+            hp += (wide)ot[c] * (wide)level_face_code(ot[c], total);
+            hf += (wide)fnum * (wide)level_face_code((uint64_t)fnum, ftot);
+        }
+        hp = warp_sum(hp) / (wide)total;
+        hf = warp_sum(hf) / (wide)ftot;
+        const wide both = hp + hf;
+        const auto z_of = [&](uint32_t c) -> int64_t {
+            const uwide fnum = (uwide)(row[c] >> (SHARE_BITS - FACE_BITS)) * w.A + rest;
+            const wide cp = level_face_code(ot[c], total), cf = level_face_code((uint64_t)fnum, ftot);
+            return (int64_t)rel(both == 0 ? -cp : div_nearest(-(hf * cp + hp * cf), both), READ_BITS - FACE_BITS);
+        };
+        int64_t peak = INT64_MIN;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            const int64_t z = z_of(c);
+            peak = z > peak ? z : peak;
+        }
+        peak = warp_max_signed(peak);
+        wide sum = 0;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            const uint64_t m = below_one_face((wide)z_of(c) - (wide)peak, w.face, w.digits);
+            mt[c] = m;
+            sum += (wide)m;
+        }
+        sum = warp_sum(sum);
+        if (lane == 0) {
+            totals[t] = (uwide)sum;
+            if (both != 0) {
+                ab[2 * t] = div_nearest(hf << FACE_BITS, both);
+                ab[2 * t + 1] = div_nearest(hp << FACE_BITS, both);
+            }
+        }
+    }
+}
+
+// [the lead, December 2] Her logits' covector under the meet: `dz ← rel(α dz, 16)`, `dz` the meet's own (`m − e_x`, kept first in `cm`).
+// One thread a site and symbol.
+extern "C" __global__ void field_meet_scale(FieldWords w, int64_t *dz, int64_t *cm, const wide *ab) {
+    const uint64_t cells = (uint64_t)w.T * w.A;
+    for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
+        const uint64_t t = c / w.A;
+        cm[c] = dz[c];
+        dz[c] = fit64(rel(ab[2 * t] * (wide)dz[c], FACE_BITS), w.status);
+    }
+}
+
+// [the lead, December 2, the host's `FoveaRows::meet_returned`] **Each kind's covector under the meet**: `rel(β Σ_u div_nearest(c(u) F_k(u) A,
+// fnum(u)), 16)` for the held lags and the mirrors (their shares by class over the fovea's total), each centre's with its share; `c` the
+// meet's covector, `fnum` the fovea's own face's numerators from the bins. `dbk` `[t][K]`. One thread a site.
+extern "C" __global__ void field_meet_kinds_back(FieldWords w, const int64_t *cm, const uint64_t *bins, const uwide *weights, const uwide *wmir, const uwide *ftot, const uwide *pw, const uint32_t *pcls, const int64_t *ps, uint32_t H, uint32_t K, const wide *ab, wide *dbk) {
+    const wide one = (wide)1 << FACE_BITS;
+    for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
+        for (uint32_t k = 0; k < K; k++) {
+            dbk[t * K + k] = 0;
+        }
+        if (!w.unresolved[t] || ftot[t] == 0) {
+            continue;
+        }
+        const uint64_t *row = bins + t * w.A;
+        wide held = 0;
+        for (uint32_t c = 0; c < w.A; c++) {
+            held += (wide)(row[c] >> (SHARE_BITS - FACE_BITS));
+        }
+        if (held == 0) {
+            continue;
+        }
+        const uwide rest = (uwide)(one > held ? one - held : 0);
+        const auto fnum = [&](uint32_t u) -> wide { return (wide)((uwide)(row[u] >> (SHARE_BITS - FACE_BITS)) * w.A + rest); };
+        const auto term = [&](uint32_t u, int64_t f) -> wide { const wide fn_u = fnum(u); return fn_u == 0 ? 0 : div_nearest((wide)cm[t * w.A + u] * (wide)f * (wide)w.A, fn_u); };
+        const uwide total = ftot[t];
+        const wide beta = ab[2 * t + 1];
+        wide dh = 0, dm = 0;
+        for (uint32_t u = 0; u < w.A; u++) {
+            const uwide all = weights[t * w.A + u];
+            if (all == 0) {
+                continue;
+            }
+            const uwide mir = wmir[t * w.A + u];
+            uwide hl = all - mir;
+            for (uint32_t h = 0; h < H; h++) {
+                if (pw[t * H + h] != 0 && pcls[t * H + h] == u) {
+                    hl -= pw[t * H + h];
+                }
+            }
+            const int64_t fh = hl == 0 ? 0 : (int64_t)((hl << FACE_BITS) / total);
+            const int64_t fm = mir == 0 ? 0 : (int64_t)((mir << FACE_BITS) / total);
+            if (fh != 0) {
+                dh += term(u, fh);
+            }
+            if (fm != 0) {
+                dm += term(u, fm);
+            }
+        }
+        dbk[t * K] = rel(beta * dh, FACE_BITS);
+        dbk[t * K + 1] = rel(beta * dm, FACE_BITS);
+        for (uint32_t h = 0; h < H && 2 + h < K; h++) {
+            const int64_t sh = ps[t * H + h];
+            if (sh != 0) {
+                dbk[t * K + 2 + h] = rel(beta * term(pcls[t * H + h], sh), FACE_BITS);
+            }
+        }
+    }
+}
+
 // [realization; the lead, November 30] **Whether a level's join meets the second face**: `meets[0]` set to one where any of the `count` joined
 // sites `at` holds a heard share (a nonzero bin), the place the host refuses. One thread a joined site.
 extern "C" __global__ void field_heard_meets(FieldWords w, const uint64_t *bins, const uint32_t *at, uint64_t count, uint32_t *meets) {
