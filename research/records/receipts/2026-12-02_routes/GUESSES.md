@@ -1332,3 +1332,684 @@ mean.
 - **G42a.** Plain lowercase reversals at most 2.0 bits a row.
 - **G42b.** Copy-capitals within 0.02 of 0.064, and copy-digits' `ρ` within 0.05 of 0.744.
 - **G42c.** Lowercase copies within 0.05 of 4.045, and the plain cross panel at most 2.98.
+
+**G41 scored** (the lead, relayed 12:11Z; FWK's `MEAN.1800` on the host). **Both letters MISSED**: the rise sits in her own rows and
+not in `K`.
+- **G41a.** With FWRB's `K`, width-one products read 2.230 (FWK 2.208, FWRB 0.882).
+- **G41b.** With FWRB's own rows and FWK's whole fovea, they read 0.896, so the products follow her rows.
+- **By line.** The fine field's material from FWRB alone gives 0.895 (cross 2.945, lowercase copies 3.716, reversals 2.266). The level's
+  rows and the chart's change nothing.
+- **By block**, each block of the fine material from FWRB alone: pair contacts (`a`, `b`, `w`, biases) 1.678, carry circles 1.681,
+  pump and friction 2.020, encodings 2.135, probe and tempers 2.146, moments and pace 2.185, readout 2.192, opening 2.208, `q`/`v`/`out`
+  2.275. The rise is spread: about 0.53 bits a row each in the pair contacts and the carry circles, 0.19 in the pump, and no block
+  holds it alone.
+- **A composite.** FWRB's trained material with FWK0's founded fovea reads cross 2.835, products 0.966, lowercase copies 2.244,
+  reversals 0.945 and close-capitals 2.204. That is the best composite read so far (G37's A read 2.840). Training under the kinds bought
+  close-capitals 0.27 and cost the products 1.24, both in her material.
+
+Misread term: I reasoned from where the fovea reaches her face at the product's own places. The rise came from training at other
+places, carried by rows the products share: the contacts and circles that carry her digits.
+
+**G42 scored** (`alive` as derived: each run's prior its kind's log-weight at `a`, over the kinds' total and the no-source unit, the
+act's items' codes as evidence).
+- **G42a HIT.** Plain lowercase reversals 1.958.
+- **G42b MISSED.** Copy-capitals 0.096 (0.032 over the band), and copy-digits' `ρ` 0.623 (0.121 under).
+- **G42c HIT.** Lowercase copies 4.053, the plain cross panel 2.975.
+- **Lined, no edges.** Reversals 25.92 → 28.97 and copies 15.08 → 16.93; code 0.2864 → 0.2902 (sorted +0.033).
+
+Misread term: I took the kinds' log-weights for a prior over runs. Normalised over every kind and the no-source unit, they dilute the
+carrying run wherever several kinds stand at `a` (the lead's inference, not read). Under a move's regime, the no-source hypothesis is
+the other regime, which the key already weighs. `alive` stays off the line.
+
+**G43**, fixed at 12:12Z for a host read of where FWK's training moved her rows. Over one section under FWK0's fovea parts and one under
+FWRB0's, both on FWRB0's material, accumulate her pair contacts' and carry circles' covectors by kind of place: product acts, digit
+moves, letter moves, the other acts, and prose. Project each kind's difference onto the direction those rows moved, FWK's
+`MEAN.1800` minus FWRB's.
+- **G43a.** At least 60% of the aligned difference comes from the digit moves (copy, reverse and close on the digits). There the switch
+  stands open (copy-digits `ρ` 0.744), and the fovea's points on digits enter her residual through rows the products share.
+- **G43b.** Prose and the product acts together give at most 15%.
+
+**FWKG stands as dispatched**, from FWK0 beside FWK, with one change. The composite above is the line's next founding: FWRB's mean, the
+line's state, with the founded fovea parts. It waits on FWKG's read and G43, since an arm that trains it would cost the products again
+if G43's cause stands.
+
+**G43's first read** (the lead, 12:23 UTC; `read-kind-covectors` on the host, one section under each of FWK0's and FWRB0's fovea
+parts, projected onto FWK's `MEAN.1800` minus FWRB's over the pair contacts and carry circles). Shares along that direction: the other
+acts (sums, differences, the sentence and code worlds; 39 regions) 0.759, capital moves (4) 0.165, product acts (15) 0.091, bracket
+moves (1) −0.015, digit moves (1) 0.0001, prose (50 stretches) 0.000, since the kinds and the shut switch leave prose as it was. Each
+kind's difference meets the direction at a cosine near 0.003. As it stands G43a misses and G43b holds; one section held one digit
+region, so four sections run as g43r before the score.
+
+A term on the read. A direction drawn at random meets that difference at about `1/√N`, where `N` is the entries of the two blocks
+(0.003 at `N ≈ 10⁵`), so shares of that projection follow each kind's norm and its noise. The direction that reads the products is
+their own: `d_P`, those rows' descent covector summed over the held width-one products under FWRB0. A deposit `δ` moves the products'
+code by `−⟨d_P, δ⟩` to first order, so a kind's share of the rise is `−⟨d_P, δ_k⟩`, with `δ_k` the difference of its covectors under
+the two parts (attribution by gradient alignment, TracIn in its own literature).
+
+The mechanism. Her logits' covector is `m − q`, with `m ∝ p·f′`. Where both parts hold the switch shut, `m = p` under each and `δ_k`
+vanishes (products, sums, differences, built code values). It stands only where the kinds open differently: the copies of the code and
+sentence worlds, the capital and digit moves. There FWK0's fovea carries the copy, `m_t` is near one, and her rows receive almost
+nothing: the fovea explains them away. Those copies were where her pair contacts learned to address operand places at a lag, the
+addressing a product needs where no fovea helps.
+
+**G44**, fixed at 12:25Z for g43r with `d_P` added.
+- **G44a.** Each kind's cosine with the trajectories' difference stays under `3/√N`, and one of the three largest shares changes sign
+  across the four sections.
+- **G44b.** Along `d_P`, the code and sentence worlds with the capital and digit moves give at least 70% of the products' rise; sums,
+  differences and products together give under 20%.
+- **G44c.** Her rows' covector power at those kinds is at least 10% lower under FWK0's parts than under FWRB0's, and within 3% at the
+  products.
+
+If G44c holds, the term is her own comparison inside acts: her face alone against the written symbol trains her rows beside the
+joint's, two receivers in one act. Her face alone is the strand pass with no act (`strand_faces_of`), where the joint is
+`strand_faces_acted`. (The message of 12:25 said that `read-fovea`'s `two_receivers_millibits` parts the code so; it does not: that
+column is the ruler's own partition of lags and the no-source share.)
+
+**G43 and G44 scored** (the lead, 12:50 UTC; g44r, four sections on the host, FWK0's fovea parts against FWRB0's on FWRB0's material,
+over the pair contacts and carry circles, `N` = 1,021,472 entries, so a chance cosine stands near 0.00099; `d_P` the covector of the
+cross panel's 32 width-one product rows under FWRB0, their answers compared).
+- **G44a HELD.** Every kind's cosine with the trajectories' difference stands under `3/√N` (the largest 0.00285), and the code world's
+  share changes sign across the sections (+716, −470, +149, −1,641).
+- **G44b MISSED.** Along `d_P` the summed step difference lowers the products' code (−3.29·10⁹ on the read's grain; by section +0.13,
+  +1.09, −0.70 and −3.79·10⁹, so four sections do not tell the sign). Of the sum, the code and sentence worlds with the capital and
+  digit moves give 0.607, and the sums, differences and products 0.392.
+- **G44c MISSED.** Covector power under FWK0's parts over FWRB0's: capital moves (16 regions) 1.627, sentences 1.009, code 1.006,
+  digits 1.000, products 0.995.
+- **G43a MISSED** (digit moves 0.0001: her mix held one digit-move region in four sections, one of about 200 terrain regions, so the
+  open digit-copy switch hardly reaches training) and **G43b MISSED** (products 0.47 along the trajectories' difference, a share at a
+  chance cosine).
+
+Misread terms. G44b: I took a shut switch for no difference. `ρ ≤ 0.06` is not zero and differs between the two parts' keys, and a
+difference at the products lies along `d_P` itself, since the same rows read the same answers: half a percent of power there counts
+as much as a large difference elsewhere that meets `d_P` at a chance cosine. G44c: I took the open fovea for right. At a capital move
+it opens on the source letter while the written symbol is its capital, so `m_t` falls under `p_t` and her rows counter it. The term
+conditioned on G44c, her own comparison inside acts, does not stand.
+
+What the read settles. At the founding FWK0's parts do not raise the products' code to first order. The 1.24 bits a row that FWK's
+material cost the products (G41) were not paid there: they came as the parts moved, and the part that moved most was the key (G37).
+FWKG tests it.
+
+**G45**, fixed at 12:52Z for FWKG at `MEAN.1800`, read as G41 read FWRB: its trained material with FWK0's founded fovea parts.
+- **G45a.** The width-one products cost under 1.30 bits a row (FWRB's material read so: 0.966; FWK's own state: 2.208).
+- **G45b.** If G45a misses, `d_P` read along the trajectory, FWK's `MEAN.600` parts against FWRB's on FWRB's `MEAN.600` material, gives
+  the open kinds over half the rise; that read is the one worth a card dispatch of forty sections.
+
+**G36 scored** (the lead, 13:03 UTC; p329, FWED beside FWK from FWK0, 1,800 sections; e5vc's parity and gate 3 EQUAL; the median
+section 1,067 ms). The writes first, on the lined cross panel at `MEAN.1800`: 17 of the 64 lowercase moves whole with their stop (13
+copies and 4 reversals; FWK none), as `copy r v j v f f c = r v j v f f c`, `reverse v h g q = q g h v` and `reverse r t = t r`. Two
+of the rest: `reverse m g b v c` wrote `v c v b g`, and `copy e w a` wrote `e` and ran on into prose. The lined cross wrote 461 of 672
+rows (FWK 438), the lined code 220 of 256 (222), the lined long copies 14 of 32 (none); the squares, copy-reverse 46 (44) and sums 45
+(42).
+
+| Lined, bits a row with the stop | FWED | FWK |
+|---|---|---|
+| Lowercase copies | 1.562 (stop 0.006; `Σ 2^(−c)` 14.50 of 32) | 15.08 (9.77; 0.16) |
+| Lowercase reversals | 3.574 (0.001; 4.81) | 25.92 (19.48; 0.03) |
+| Capitals' stops | 0.000 to 0.001 | |
+| Cross | 3.622 | 5.379 |
+| Long copies | 2.99 | 33.35 |
+
+Plain, FWED / FWK: cross 2.881 / 3.008, lowercase copies 2.787 / 4.045, reversals 1.555 / 2.655, width-one products 1.268 / 2.208, sums
+0.507 / 0.389, code 0.2672 / 0.2864; the held passage on strands 1.4099 against the pair's 1.4098.
+- **G36a MISSED** by letter: 17 whole against 20; FWK's none holds.
+- **G36b MISSED**: `Σ 2^(−c)` 19.3 against 24. The stops HELD.
+- **G36c HELD** on the strands, close-capitals, differences and code, and missed on the plain sums (+0.118 against the band's 0.1).
+- **Outside the guess**: plain long copies 74.3 bits a row (FWK 4.6). FWE0 read 119 at its founding (FWK0 7.6), so the cost stands in
+  the edges at reading, not in training; laid as lined, where the tail law reads the edges, the long copies fall to 3.0.
+
+Misread terms. G36a and G36b: I took the founded answers' code to stand under training. Training gave the reversals back inside the
+items (1.982 to 3.574 bits a row, `Σ` 11.27 to 4.81), not at the stop: the key's turn that G37 read later, whose term FWKG runs. G36c's
+sums (inference, not read): a plain row takes its edges from the change points, and a sum's operand holds its operator.
+
+The long copies' edges. `head_end` and `tail_start` each split the question's news once, by `n₁n₂(m₂ − m₁)²/n`, the likelihood ratio of
+one shift of mean. At the true edge it is about `H·Δ²`, the template's places times the square of the news step, and it does not grow
+with the operand. Inside the operand letters and spaces alternate, about 4.7 bits and near zero, and the largest split of that noise
+grows with the operand's length, so a short template's edge is outrun by a long operand's own fluctuation. The template is known by
+recurrence and not by surprise: `H` after the question's first place and `L` before her act's first place are the same whatever the
+operand's length, which is why the tail law holds where an earlier act stands.
+
+**G46**, fixed at 13:11Z for a host read place by place on FWED's mean, over the plain long copies and the plain sums.
+- **G46a.** The change points put `head_end` or `tail_start` more than two places from the true edge, inside the operand, on at least
+  half the long rows.
+- **G46b.** Every long row's true `H` and `L` equal those of its kind's lined earlier act.
+- **G46c.** With the edges set at those `H` and `L` (a ruler standing in for a held offset), the plain long copies fall under 6 bits a
+  row and the plain sums come within 0.03 of FWK's 0.389.
+
+If G46 holds, the law: `H` and `L` are held as the fovea's prior centres are, relative to `q` and to `a`, deposited where an act's answer
+is seen whole and read through the kinds' key from the question's head; the change points stand for a template she has never trained.
+
+**G46 scored** (the lead, 13:16 UTC; FWED's `MEAN.1800` on the host; the held offsets from a ruler, `Constitution::ruler_edges`, read
+by `read-panel-code … edges`: the question's word and its space, then ` = `).
+- **G46a HELD.** On the plain long copies the change points stand more than two places from a true edge on 30 of 32 rows (capitals 14
+  of 16, digits 16 of 16), inside the operand on 29: `copy 4 2 6 6 1 6 0 9 8 8 = ` reads its end at 19 where it is at 5.
+- **G46b HELD.** Laid as lined, every long row's earlier act gives its true `H` and `L` (32 of 32). The change points still miss on the
+  lined digit rows (an end at 66 where it is at 52), and the tail law stands in front of them.
+- **G46c HELD on the long copies and MISSED on the sums.** With the edges held at each row's own offsets, the plain long copies read
+  2.93 bits a row (capitals 1.34, digits 4.51) against 74.33 from the change points (FWK 4.58). The plain sums read 0.507 with the edges
+  held, as with the change points (FWK 0.389), and the differences 0.406 (FWK 0.333): their cost is not in their edges. Code moves from
+  0.2672 to 0.2685, since its rows end on no ` = `.
+
+Misread term (G46c's sums): I took the sums' rise for the plain rows' edges; held edges leave it as it was, so it stands elsewhere.
+
+**The edge store** (derived, 13:21 UTC; one change, an arm from FWED). Beside the kinds, two faces over offsets, `H` counted from `q`
+and `L` counted back from `a`, read through the kinds' key from the question's head, each beside a unit of weight one that stands for
+the change points, as the no-source unit stands beside the lags. In training every act's answer is known, so the run that maps its
+whole answer gives its `H` and `L` with no earlier act, and each face compares itself to that offset at its own gain (G22), the kinds'
+own comparison. In a write the close and the spent source stand at each offset by its share and at the change points by the unit's;
+shares add by class, as in the switched series. Founded at zero it is FWED bit for bit; founded from a fit over the training mix's acts,
+as FWK0's key was, it holds what the tail law reads from an earlier act. The code world's rows teach their own tails.
+
+**G47**, fixed at 13:21Z.
+- **G47a.** FWED's rise over FWK on the plain sums (+0.118) and differences (+0.073) sits at the line end: at least 70% of each in the
+  stop's code. The close carries the moves' stops (a thousandth of a bit), so her rows no longer learn the line end after an answer
+  from the moves; the sums, with no close, keep only their own.
+- **G47b.** Founded from that fit, the edge store reads the plain long copies under 4 bits a row, the plain lowercase copies and
+  reversals no worse than FWED's 2.787 and 1.555, and code within ±0.002 of FWED's 0.2672.
+
+**G47a scored** (the lead, 13:22 UTC; 64 plain sums and 64 differences read with and without a line end after each reference, on
+FWED's and FWK's means). **MISSED.** The stop costs nothing under both. The rise is in the answers' own places: sums 0.507 against
+0.389, differences 0.405 against 0.333; the stop's share 0.000 and −0.007. Misread term: I took the sums' rise for the stop.
+
+**The edge store's founding** (the lead's plan, 13:22 UTC, with the answer of 13:24). The release is a mixture of spans,
+`f(c) = Σ_span π(span) f_span(c)` with `π(e, t) = π_H(e − q) π_L(a − t)` and the change points' span carrying the unit; a span holds a
+close only where one hypothesis maps `a` onto its opposite edge, and every other span's total is a range sum over the hypotheses reading
+inside it. The store's weight beside the unit is founded at the bottom of the grain, so the founding is FWED bit for bit. A shut weight
+learned by the joint covector never opens, since the mixture's derivative carries `π(1 − π)`; the weight is the store's evidence against
+the change points, as the running switch's logit adds `log(m_s/p)` along an act: over trained acts
+`Σ log₂ π_store(true offsets) − log₂ π_cp(true offsets)`, the change points' share at their span's grain where they miss, accumulated at
+the store's own rate with its leak. The store plays on every act, its faces comparing themselves to each act's offsets whether its
+weight is open or shut, and a store founded from a fit takes its weight from the same sum over the fit's acts. Staged: the host's
+forward founded from a fit on the line's own act rows first (G47b), and the adjoint, the card and the arm only if G47b holds.
+
+**G48**, fixed at 13:24Z, read beside stage one where it costs little (the composite reads of G41).
+- **G48a.** The sums' and differences' rise is in her material: FWED's material under FWK0's fovea parts reads the plain sums within
+  0.03 of 0.507 and the differences within 0.03 of 0.405, and FWK's material under FWED0's parts reads them within 0.03 of 0.389 and
+  0.333.
+
+**G48 scored** (the lead, 13:25 UTC). **G48a HELD**: the sums' and differences' rise follows her material, each within 0.002 of its
+material's own state. On the plain cross panel, X is FWED's material with FWK0's fovea rows and Y is FWK's material with FWE0's edged
+fovea rows.
+
+| Plain, bits a row | X | Y |
+|---|---|---|
+| Sums | 0.507 | 0.387 |
+| Differences | 0.405 | 0.332 |
+| Width-one products | 1.324 | 2.315 |
+| Close-capitals | 1.914 | 1.935 |
+| Lowercase copies | 2.693 | 2.272 |
+| Lowercase reversals | 1.155 | 1.226 |
+| Cross | 2.916 | 2.873 |
+
+FWK's material costs the products, FWED's the sums, and FWRB's neither (products 0.966 under FWK0's fovea, sums 0.390): each arm that
+trained the kinds moved the shared rows somewhere. FWKG reads whether the key's turn moved them. The line's next founding is Z,
+FWRB's mean material with FWE0's edged fovea rows, with the edge store founded from its fit once its host read stands.
+
+**G49**, fixed at 13:26Z for Z, read on the host beside FWKG's reads.
+- **G49a.** Plain sums within 0.01 of 0.390 and differences within 0.01 of FWRB's own; width-one products within 0.05 of 0.966.
+- **G49b.** On the lined panel, `Σ 2^(−c)` of at least 28 of the 64 lowercase moves with their stop (FWE0 28.8), the stops under 0.01
+  bits a row, and close-capitals within 0.05 of 2.204.
+
+**G49 scored** (the lead, 13:29 UTC; Z, FWRB's mean material with FWE0's edged fovea rows, on the host). Plain, Z / FWRB: sums 0.390
+/ 0.390, differences 0.308 / 0.311, width-one products 0.972 / 0.882, close-capitals 2.184 / 2.243, lowercase copies 2.108 / 7.408,
+reversals 0.944 / 3.765, cross 2.815 / 3.190 (the best composite read), code 0.2615 / 0.2662. Lined, bits a row with the stop (each
+stop the row's code less the same row's without it): lowercase copies 1.160 (stop 0.0032, `Σ 2^(−c)` 17.83 of 32), reversals 2.856
+(0.0015, 7.38), close-capitals 2.703, copy-capitals 0.067, reverse-capitals 0.005, sums 0.194, differences 0.296, cross 3.556.
+- **G49a HELD.**
+- **G49b MISSED** on `Σ 2^(−c)`: 25.2 of 64 against 28. The stops HELD. Close-capitals missed as written (lined 2.703); the miss is
+  the guess's, which set a plain figure (2.204) against a lined read; Z's plain close-capitals, 2.184, stands within 0.05 of it.
+
+Misread term: I took FWE0's `Σ` for its fovea's on any material. The copies kept theirs (17.83 against about 17.5), and the reversals
+fell from 11.27 to 7.38: on Z a lined reversal costs 2.856 bits a row where a plain one costs 0.944. Z stands as the founding.
+
+The lined reversals (derived, not read). The edges confine the fovea to the span, but her face reads the whole lined row, the earlier
+record's answer among it, itself a reversal of other letters. A face trained on prose continues what it has seen, so at each item she
+may put mass on the earlier answer's letter, and the joint is a product, `m ∝ p·f′`: a confident face that is wrong pulls it off the
+mirror's letter, and the switch does not overrule her.
+
+**G50**, fixed at 13:28Z for Z, the lined reversals against the plain ones, by item.
+- **G50a.** The lined reversals' extra code stands in the items, spread so that no single item index holds over half of it.
+- **G50b.** At those items her own face (the strand pass with no act) puts at least twice the mass on the earlier answer's letter at
+  the same index as on the plain row, and the switch's mean `ρ` over the answers differs between lined and plain by under 0.05.
+
+**G50 scored** (the lead, 13:31 UTC; a new host ruler, `read-item-faces`, reading each row plain and lined at its answer's items: the
+joined code of the written letter, the switch's `ρ`, and her own face's share, the strand pass with no act; item 1 is the act's first
+place). The lowercase reversals' extra lined cost is 1.910 bits a row, all in the items' letters.
+
+| Item | Code, plain → lined | Share of the extra | `ρ`, plain / lined |
+|---|---|---|---|
+| 1 | 0.646 → 2.188 | 0.808 | 0.096 / 0.098 |
+| 2 | 0.225 → 0.544 | 0.167 | 0.559 / 0.526 |
+| 3 | 0.066 → 0.118 | 0.024 | 0.906 / 0.919 |
+| 4 on | nothing | | |
+
+Her own share of the earlier record's answer letter at the same item, lined over plain: 1.98 at item 1, 2.72 at item 2, 2.23 at item
+3; her share of the written letter at item 1 falls from 0.129 to 0.100. The kinds' log-weights read from the question's head fall after
+an earlier record (row h0's centres 5.99, 9.53, 19.8, 11.0 and 3.5 bits plain against 4.04, 4.66, 8.2, 5.43 and 2.4 lined; read with
+`read-kind-parts`' lags, not the engine's in-span set). The copies go the other way: lined, 0.97 bits a row under plain, the first item
+1.894 → 0.731, her share of the written letter 0.085 → 0.371.
+- **G50a MISSED**: item 1 holds 0.81 of the extra.
+- **G50b MISSED** by letter at item 1 (1.98 against 2) and HELD at items 2 and 3; `ρ` differs by under 0.05 at every item.
+
+Misread term: I took her face's pull toward the earlier letter for the cause. At item 1 the switch stands near 0.1 under both, so the
+joint there rests on how strongly the kinds point, and their log-weights fall by 2 to 11 bits after an earlier record; her pull is real
+and second.
+
+The term (derived, 13:32 UTC). The keys read her reads of the head, and her reads carry everything before the question. A template is
+what recurs across acts, and the theory's object for a unit's identity is its strand face, the head's own words turned back by the
+rings' phases counted from `q` (atlas `tower.level-unit-is-the-epochs-strand-face`): the difference of the phase-carried moments over
+`[q, s₀)` brought to `q`'s frame. It depends on the head's symbols alone, so it is the same for every act of the template whatever came
+before. The kinds' key and the switch's key read it, refit on FWK0's fit rows; the head's edge comes from the tail law, the edge store
+or the change points, in that order. Her own face's copying in context is left as it is.
+
+**G51**, fixed at 13:32Z, with the keys reading the head's strand face, refit and read on Z's material.
+- **G51a.** Row h0's centres' log-weights differ by under 1 bit between plain and lined; on the lowercase reversals, lined item 1
+  falls under 1.0 bit (from 2.188) and lined reversals cost under 1.6 bits a row.
+- **G51b.** Plain reversals and copies stay within 0.05 bits a row of Z's 0.944 and 2.108.
+
+**G51 scored** (the lead, relayed 13:39 UTC; its note carried 13:47, ahead of the clock here). Built on the host only (the card refuses
+the word): `headface`, the kinds' key reading the head's strand face `m = Σ_(q≤t<s₀) Ĝ(t − q)⁻¹ E⁺(u_t)` over the 16 turned modes'
+moment encodings (32 reals), without the rings' fade, `s₀` from the tail law where an earlier act maps and from the change point
+otherwise. The kinds were refit as FWK0's were (three panels, lowercase held out, the head's own centres, 800 steps; code 0.186 a place)
+on C, FWRB's mean material with FWK0's fovea read with the head face. Z′ is FWRB's mean material with FWRB0's fovea, that fit's kinds,
+the edges and `headface`; the switch's key unchanged.
+- **G51a HELD.** Row h0's kinds' log-weights read the same plain and lined to the last digit (Z: 5.99 to 19.8 plain, 2.4 to 8.2
+  lined). Lined reversals' first item 0.903 bits (plain 0.644); lined reversals 1.151 bits a row against Z's 2.856, `Σ 2^(−c)` 16.90
+  of 32 against 7.38.
+- **G51b MISSED** on the copies. Plain reversals held (0.942 against 0.944). Plain copies 4.454 against 2.108, copy-capitals 0.213
+  against 0.035, copy-brackets 0.167 against 0.098; lined copies 2.899 against 1.160, so the lined cross only breaks even (3.552
+  against 3.556); plain cross 2.934 against 2.815. On every copy question the head face gives the held lags 1.58 bits and centre 2
+  5.69 (Z's key 4.85 and 6.05). The fit's own read without edges kept the copies near FWK0's (lowercase 2.465 against 2.129, capitals
+  0.110 against 0.173).
+
+Misread term: I took the change to be in the key's input alone. The kinds were refit without the edges and read with them, so the fit's
+receiver was not the read's: its weights cover the copies where every lag in the question stands, and fall short where only the
+in-span set does. The term: a fit compares the code of the receiver that will read it, so the kinds are refit on the head face with the
+edges in place (the engine's in-span set, its close and its spent source); the switch's key stays.
+
+**G52**, fixed at 13:40Z for Z's material with that refit.
+- **G52a.** Plain copies within 0.15 of 2.108, lined copies within 0.15 of 1.160, and copy-capitals under 0.06 bits a row.
+- **G52b.** Lined reversals under 1.3 bits a row, and the 64 lowercase moves' lined `Σ 2^(−c)` at least 33.
+
+**G52 scored** (the lead, 13:43 UTC). `read-kind-parts` now hands the fit the engine's own hypotheses where the field reads with its
+edges (the in-span set, the close and the spent source); the kinds were refit on the head face over Z′'s parts, otherwise as before. The
+fit's code is 0.412 bits a place against 0.186 without the edges, the centres' biases −0.97 to −2.49 bits. No close entered the fit,
+since a plain row's question starts at its first place with no line end before it, so the close's row stays at zero. Z″ is FWRB's mean
+material with FWRB0's fovea, this fit's kinds, the edges and the head face.
+
+| Bits a row | Z″ | Z′ | Z |
+|---|---|---|---|
+| Plain lowercase copies | 2.696 | 4.454 | 2.108 |
+| Plain lowercase reversals | 0.965 | 0.942 | 0.944 |
+| Copy-capitals | 0.033 | 0.213 | 0.035 |
+| Plain cross | 2.848 | 2.934 | 2.815 |
+| Lined copies | 1.653 | 2.899 | 1.160 |
+| Lined reversals | 1.182 | 1.151 | 2.856 |
+| Lined `Σ 2^(−c)`, 64 lowercase moves | 30.59 | 23.69 | 25.22 |
+| Lined cross | 3.491 | 3.552 | 3.556 |
+| Code | 0.2650 | 0.2636 | 0.2615 |
+
+- **G52a MISSED** on the copies (plain 0.59 over Z, lined 0.49 over); copy-capitals 0.033 HELD.
+- **G52b**: lined reversals 1.182 HELD; `Σ 2^(−c)` 30.59 against 33 MISSED, the most of any state read. Z″ reads the lined cross best.
+
+Misread term: I took the copies' loss for the fit's receiver alone; the rest sits in the frame of the centres. A reversal's first source
+place, `s₁ − 1 = a − L − 1`, stands at a fixed offset from her act, so centres counted from `a` hold it at any operand length. A copy's,
+`s₀ = q + H`, stands at a fixed offset from the question's first place, so its distance from `a` grows with the operand. Z's key read
+her reads, which carry the operand's length, and could shift weight among the `a`-counted centres; the head face carries none. The
+edges know the start already: the restricted close names the copy's run as the lag that maps `a` onto `s₀`.
+
+The term (derived, 13:44 UTC): a centre counted from the span's head edge, the lag `d₀ = a − s₀` standing as a hypothesis at item 1,
+weighed by the kinds' key from the head face and entering the fit with the edges in place; the tail-side start stays counted from `a`.
+The fit on lined rows, so the close enters it, is the next single change after this one.
+
+**G53**, fixed at 13:44Z.
+- **G53a**, a premise read on Z″ with `read-item-faces` before the build: at least 70% of the plain copies' extra over Z sits at item 1.
+- **G53b**, with the head-edge centre and the refit: plain copies within 0.10 of Z's 2.108 or under it, lined copies under 1.25, lined
+  reversals within 0.05 of 1.182, and lined `Σ 2^(−c)` at least 33 of 64.
+
+**G53 scored** (the lead, 13:52 UTC). Built on the host only (the card refuses the word): `headedge` after `edged`. At each place of her
+act, the run that reads the operand from its first place, `s₀ + (i − a)`, stands as its own kind after the close's, whatever its
+agreement: its evidence is that agreement plus its kind's log-weight, it takes the place of the held lag `d₀ = a − s₀`, and its bias is
+the weighing's third. The kinds were refit on the head face with the edges and this run in place (code 0.4125 a place; the run's bias
+−1.58 bits; the close held at zero). Z3 is FWRB's mean material with FWRB0's fovea, the edges, the run, the refit kinds and the head
+face.
+
+| Bits a row | Z3 | Z″ | Z |
+|---|---|---|---|
+| Plain lowercase copies | 0.333 | 2.696 | 2.108 |
+| Plain lowercase reversals | 0.947 | 0.965 | 0.944 |
+| Copy-capitals | 0.002 | 0.033 | 0.035 |
+| Close-capitals; sums | 2.188; 0.392 | | |
+| Plain cross | 2.730 | 2.848 | 2.815 |
+| Lined copies | 0.215 | 1.653 | 1.160 |
+| Lined reversals | 1.161 | 1.182 | 2.856 |
+| Lined `Σ 2^(−c)`, 64 lowercase moves | 45.00 | 30.59 | 25.22 |
+| Lined cross | 3.386 | 3.491 | 3.556 |
+| Code | 0.2690 | 0.2650 | 0.2615 |
+
+- **G53a HELD.** On Z″ against Z, 0.929 of the plain copies' extra 0.578 bits a row sits at the first item (1.894 → 2.431).
+- **G53b HELD** on all four parts.
+
+The writes wait on the card's realization of the two words; these are reads of code.
+
+The next term (derived, 13:52 UTC). A move is one run carried from her act's first place, and the edges fix the two runs a span admits:
+the copy run forward from the head edge, `s₀ + (i − a)`, and its reflection backward from the tail edge, `s₁ − 1 − (i − a)`, the screw
+and its reflection, the helical code's pairing of a strand with its reverse. Z3 stands the first as its own kind; the reversals still go
+through the mirror's hypotheses, which weigh nothing until letters agree, and the centres counted from `a`. The reflected run stands as
+its own kind beside the copy run, after the close's, with its evidence and bias as `headedge` has them, and the kinds are refit as Z3's.
+
+**G54**, fixed at 13:52Z, with the reflected run, refit and read as Z3.
+- **G54a.** Plain reversals under 0.50 bits a row (0.947), lined reversals under 0.50 (1.161), and the lined reversals' first item
+  under 0.40.
+- **G54b.** Copies within 0.05 of Z3's (0.333 plain, 0.215 lined), the lined `Σ 2^(−c)` at least 52 of 64, and code within 0.003 of
+  Z3's 0.2690.
+
+**G54 scored** (the lead, 14:01 UTC). Built on the host only: `tailedge` after `headedge`, the run reflected from the operand's last
+place, `s₁ − 1 − (i − a)` (the mirror about `c = s₁ − 1 + a`), standing as a kind after the head edge's whatever its agreement, in the
+place of that mirror and centre, its bias the weighing's fourth. The kinds were refit as Z3's (code 0.4108 a place; the reflected run's
+bias −2.65 bits); the fit's own read of the lowercase reversals came out at 1.403 against Z3's fit's 0.967. Z4 is Z3 with this run and
+that fit. Z4 / Z3, bits a row: plain lowercase reversals 1.005 / 0.947, copies 0.325 / 0.333, cross 2.731 / 2.730; lined reversals
+1.258 / 1.161 (first item 1.002 / 0.912), lined copies 0.212 / 0.215; `Σ 2^(−c)` 44.30 / 45.00; lined cross 3.402 / 3.386; code 0.2688
+/ 0.2690. Plain long copies: Z3 48.38 from the change points and 8.75 with the edges held (FWED 74.33 and 2.93); Z4 46.35. By item, Z4's
+plain lowercase reversals cost 0.696 at item 1 under `ρ` 0.096, 0.228 at item 2 under 0.564 and 0.075 at item 3 under 0.908, and the
+fit's own read of item 1 at `ρ = 1` is 0.057 bits.
+- **G54a MISSED.**
+- **G54b** HELD on the copies and code, MISSED on `Σ`.
+
+Misread term: I put the reversals' cost in the kinds, where it sits in the switch: the switch's key still reads the question's whole
+mean read and holds `ρ` near 0.1 at her act's first place. And I went against G52's own reading: a reversal starts at a fixed offset
+from `a`, so the centres counted from `a` hold its start and the mirror carries it after, and the reflected run duplicates that pair,
+where no `a`-counted centre could place a copy's `s₀`. `tailedge` stays off the founding; its reads stand here as a reading, and Z3
+stands.
+
+The term (derived, 14:02 UTC), as G51 stated it: the switch's key reads the head's strand face too. The question's whole mean read
+carries the operand and what came before, and the switch's prior at her act's first place is the template's alone. `switch_ruler` is
+refit with the head face as its input, on Z3's parts with the edges in place, so the fit compares the read's receiver (G52).
+
+**G55**, fixed at 14:02Z, on Z3 with the switch's key so refit.
+- **G55a.** Plain reversals' item-1 `ρ` above 0.5, plain reversals under 0.60 bits a row, lined reversals under 0.70.
+- **G55b.** Plain copies under 0.30 and lined copies under 0.21, `Σ 2^(−c)` at least 50 of 64, code within 0.003 of 0.2690, plain sums
+  within 0.01 of 0.392.
+- **G55c.** Plain long copies with the edges held fall under 4 bits a row, from Z3's 8.75.
+
+**G55 scored** (the lead, relayed 14:06 UTC). Built on the host only: `headswitch` after `headface`, the switch's key reading the head's
+strand face (`read-switch-parts` puts the head face in its question column wherever the keys read it; `switch_ruler.py runfit` fits the
+key under the running switch, the evidence path held). Refit on Z3's parts (three panels, lowercase held out): code 0.340 a place, the
+act's bias −7.66 bits. Z5 is Z3 with that key, `b_out` kept.
+
+| Bits a row | Z5 | Z3 |
+|---|---|---|
+| Plain lowercase reversals (mean `ρ`) | 0.084 (0.919) | 0.947 (0.697) |
+| Plain lowercase copies | 0.070 | 0.333 |
+| Plain sums; close-capitals | 0.387; 2.223 | 0.392; 2.188 |
+| Plain cross | 2.665 | 2.730 |
+| Lined reversals; lined copies | 0.150; 0.031 | 1.161; 0.215 |
+| Lined `Σ 2^(−c)`, 64 lowercase moves | 60.65 | 45.00 |
+| Lined cross | 3.328 | 3.386 |
+| Code | 0.2718 | 0.2690 |
+
+The plain reversals by item: 0.067 bits at the first (`ρ` 0.628), 0.012 at the second (0.930), 0.004 at the third.
+- **G55a HELD.**
+- **G55b HELD** (code +0.0028, inside the band; sums −0.005).
+- **G55c MISSED.** Plain long copies with the edges held read 8.784 bits a row against 4 (Z3 8.752): the switch's key does not reach
+  them.
+
+Misread term: I took the long rows' cost for the switch's. On a plain row the head face takes `s₀` from the change points, which stand
+inside the operand on 29 of 32 long rows, so the face reads part of the operand as its head, a template no act trained. The held edges
+mended FWED's long rows (2.93) because its key read her reads, which need no `s₀`; Z5's two keys read the head face, which does.
+
+The term (derived, 14:06 UTC): the span has one head edge. The head face reads `[q, s₀)` with the `s₀` the span takes, from the tail
+law, the edge store and the change points in that order, and wherever the edges are held or stored the face reads them too.
+
+**G56**, fixed at 14:06Z.
+- **G56a**, a premise read on Z5's plain long rows with the edges held: the head face's `s₀` stands where the change points put it,
+  inside the operand, on at least 29 of 32.
+- **G56b**, with the head face's `s₀` taken from the held edges as the span's is: plain long copies under 3 bits a row, and the 64
+  lowercase moves and the code panel within 0.003 bits a row of Z5's.
+
+**G56 scored** (the lead, relayed 14:12 UTC). **G56a HELD**: on Z5's plain long rows the change point puts the head's end more than two
+places inside the operand on 30 of 32. **G56b HELD**: with the head face's `s₀` the span's one head edge (from the tail law, else a held
+offset, else the change point), Z5 with the edges held reads the plain long copies at 1.504 bits a row (8.784 with the face at the
+change point); the lowercase moves plain and lined and their `Σ 2^(−c)` 60.65 read as without held edges; the plain cross 2.667
+(2.665), sums 0.389 (0.387), code 0.2718 (unchanged). The ruler `read-panel-code … edges` now leaves a question that gives no offset on
+the change points (the code panel's rows open on no word and end on no ` = `): its first read gave them offsets of zero and the code
+panel read 0.385, the ruler's offsets and not the law's, which is the edge store's unit standing where no offset is known.
+
+The arm follows FWKG's read: with its key law where G38 and G45 hold, Z5 with the edge store from its fit trains beside the line's
+control from FWRB's mean, its guess fixed once the card writes Z5, and its writes shown first.
+
+**G38 and G45 scored** (the lead, 14:14 UTC; p331, FWKG under e5vh beside FWK; parity EQUAL on six calls with the switch's rows, gate 3
+EQUAL; the median section 1,046 ms). Writes at 1,800 sections, plain: lowercase 0 of 64 (FWK 0), cross 447 of 672 (456), code 219 of
+256 (230), the squares copy-reverse 44 (44) and sums 48 (42). Bits a row, FWKG / FWK: lowercase reversals 3.908 / 2.655, copies 5.220
+/ 4.045, close-capitals 2.116 / 1.915, sums 0.370 / 0.389, differences 0.283 / 0.333, width-one products 0.750 / 2.208, copy-capitals
+0.084 / 0.064, cross 3.049 / 3.008, code 0.2865 / 0.2864, long copies 10.19 / 4.58. Under its own gain the switch's key ran: it moved
+1.88 times its norm from the founding (cosine 0.229), the act's bias went from +3.18 to −10.78 bits, and `b_out` did not move.
+- **G38 (the lead's) MISSED** on all four clauses.
+- **G45a HELD.** FWKG's material with FWK0's fovea reads the width-one products at 0.815 (the FWRB composite 0.966, FWK 2.195),
+  lowercase reversals 1.207, copies 2.601, cross 2.833.
+
+Misread term (G39, mine): I read `R` as the guard; it measured the direction FWK turned, and FWKG ran along another. The runaway is an
+error times a gain. The founding fit saw only the moves' panels; most acts in training are sums, sentences and code, where that fit was
+wrong; its information along the act's bias came from rows it already held near `ρ = 1`, so it was small and the gain there large. The
+key read the question's mean, which cannot shut one template without shutting all, so the shared bias took the whole correction. With
+G41, G44c and G45: the products' cost came from her rows training through a switch open where the fovea is wrong, countering it as
+they countered the wrong case at the capitals.
+
+The term (derived, 14:15 UTC): a founding fit compares on the rows training will meet. The kinds' key and the switch's key are fit on
+the line's own act rows, every template in its share of the mix, as the edge store's fit is, with the head face as input; training's
+errors then start small wherever the fit holds, and the own gain holds. Under `headswitch` the switch shuts the sums and products by
+template and stays open on the moves; the adjoint's switch rows read the head face first.
+
+**G57**, fixed at 14:15Z.
+- **G57a**, a premise read on Z5: the switch's mean `ρ` over the plain sums', differences' and width-one products' answers under 0.05
+  each, against over 0.9 on the lowercase moves.
+- **G57b**, with both keys refit on the line's own act rows: one section's covector at the switch's key, read on the host, under a tenth
+  of the same read at FWKG's founding; the plain lowercase moves within 0.05 bits a row of Z5's, and the sums, products and code within
+  0.005.
+
+**G57a scored** (the lead, relayed 14:17 UTC). On Z5, plain cross, the switch's mean `ρ` over each row's answer:
+
+| Set | Mean `ρ` |
+|---|---|
+| Sums; differences | 0.005; 0.004 |
+| Width-one products (widths two, three) | 0.005 (0.005, 0.005) |
+| Close-capitals | 0.007 |
+| Lowercase reversals; copies | 0.919; 0.880 |
+| Reverse-capitals; copy-capitals | 0.723; 0.523 |
+| Reverse-digits; copy-digits | 0.643; 0.515 |
+
+- **G57a MISSED** by its letter on one figure: the lowercase copies read 0.880 against over 0.9. The shut clause HELD on every built
+  value, under 0.01 on each, two orders under the moves.
+
+Misread term: I read a move's mean `ρ` as how far the switch opens. The running switch moves only by news, `log(m_s/p)` at each place
+the act has written: at the first item it stands at the key's prior (0.628 on the plain reversals, G55), and where her face already
+gives the symbol the fovea gives, the ratio is near one and `ρ` keeps its prior. That is the moved sets: she holds the capitals' and
+digits' copies (copy-capitals 0.002 bits a row on Z3, G53), so their `ρ` stays near the prior's half (0.52 and 0.52), and she holds
+their reversals less well, so they open further (0.72 and 0.64). A `ρ` where the two receivers agree costs nothing either way: the
+joint `(1−ρ)u + ρf` is the same symbol, and the law does not fix it. The copies' mean falls under the reversals' for the same reason
+(her face agrees with a copy more often than with a reversal). The switch is read where the receivers disagree, weighed by their
+disagreement, and a mean of `ρ` over an answer is no law's quantity.
+
+G57b waits on the card: the lead realizes `headface`, `headswitch` and `headedge` on the card with their parity first, then refits both
+keys on the line's own act rows.
+
+**G57b scored** (the lead, relayed 14:35 UTC; `GUESS_F1.txt`). Both keys were refit on the line's own act rows with the head face read:
+48 training records of each of the cross world's six kinds (`write-cross-rows`) and the code panel, alternate rows fitted, lowercase held
+out; the kinds first (code 0.122 a place), then the switch on the state carrying them (`runfit`; code 0.108 a place, the act's bias
+−8.55 bits). Zks is Z5 with both.
+
+| Bits a row | Zks | Z5 |
+|---|---|---|
+| Plain lowercase reversals; copies | 0.259; 0.315 | 0.084; 0.070 |
+| Sums; differences | 0.388; 0.314 | 0.387; 0.317 |
+| Width-one products; close-capitals | 0.920; 2.237 | 0.928; 2.223 |
+| Plain cross | 2.690 | 2.665 |
+| Lined reversals; lined copies | 0.378; 0.143 | 0.150; 0.031 |
+| Lined `Σ 2^(−c)`, 64 lowercase moves | 54.97 | 60.65 |
+| Code | 0.2671 | 0.2718 |
+
+The switch's covector over the line's first section (`read-kind-covectors`, its 226 entries), Zks against FWKG0, by kind of act:
+products 9.8e17 against 4.5e20, capital moves 9.0e18 against 1.6e22, the code world 5.5e18 against 3.7e21, the sentence world 8.6e17
+against 2.1e21, each under a hundredth in power and a tenth in norm. With prose, 0.053 of FWKG0's power (0.23 of its norm), most of it
+the bias outside every act, fed by prose (3.5e21 alone).
+- **G57b HELD** on the covector at every kind of act, on the sums (+0.001) and on the code (−0.0047).
+- **G57b MISSED** on the lowercase moves (0.175 and 0.245 over Z5, against a band of 0.05), and on the width-one products by its letter,
+  on the better side (−0.008 against 0.005).
+
+Misread term: I took the rows training meets for rows that inform the key. By G57a's term the switch moves only where the two receivers
+disagree, and a fit of the joint code learns the same way: a row where her face already gives the fovea's symbol leaves the code the same
+at every `ρ` and every kind, so it carries nothing to either key. The line's act rows hold the capitals' moves, which she holds
+(copy-capitals 0.002 and reverse-capitals 0.005 bits a row); they told the keys nothing about opening on a move, while every shut
+template pulled the head face's shared directions shut, and the act's bias went from −7.66 to −8.55 bits. Z5's fit had the long panel,
+whose copies she does not hold (74 bits a row on the change points), and the digits' moves; that is where its keys learned to open.
+
+The term (derived, 14:38 UTC): a fit's code is a sum over its rows, and the information a row gives a key is the disagreement it carries.
+The founding takes its rows from both: the line's own act rows, in their share, which carry what shuts, and the panels' moved rows,
+where she does not hold the move, which carry what opens; lowercase stays held out. That keeps G57b's covector on the acts and Z5's
+opening on the moves.
+
+**G58**, fixed at 14:38Z, read after p332b's parity and gate, one heavy host job at a time.
+- **G58a**, a premise read on Zks: the plain long copies with the edges held read over 3 bits a row (Z5 1.504), since its fit met no
+  long row.
+- **G58b**, Zu, Z5 with both keys refit on the union of Zks's rows and Z5's (the three panels' fit halves), lowercase held out, the
+  head face read: plain lowercase reversals and copies within 0.05 bits a row of Z5's, and lined `Σ 2^(−c)` at least 59 of 64.
+- **G58c**, on Zu: the switch's covector over the line's first section under a tenth of FWKG0's in norm on each kind of act; sums and
+  products within 0.01 of Zks's, and the code under Z5's 0.2718.
+
+If G58b and G58c hold, Zu is the arm's founding: Zu with the edge store from its fit, the keys at their own gain, beside the line's
+control from FWRB's mean, its writes read first on the whole panel. The prose covector at `b_out` points shut (its founding read had no
+interior optimum and shut is best), so it moves no act.
+
+**The card's parity of the head face** (the lead, p332b and p333, relayed 15:09 UTC). With the head-edge run planted and both keys on
+the head face, three sections differed on 101 of about 40,000 sites. Split one part each: the kinds' key on the head face differs on
+107, both keys on 108, the head-edge run alone is EQUAL. My prediction (fixed in a message at 14:47 UTC: the sites lie inside later
+acts whose earlier act maps whole, where the card's change-point end and the span's tail-law edge part) MISSED: the card's `s₀` already
+follows the tail law. The cause is the operand the card hands the face. A passage read by two streams is staged on the card as its known
+places followed by as many open places, and an open place carries the class it is compared with, zero where it is not compared; the
+card's head face, and the edges' tail law before it, read those open classes, while the host reads the act's own classes. Wherever a
+question's head stands on uncompared places the card summed `E⁺` of class zero. The edges' parity had passed because its tail law
+rarely met such places. The fix reads the known stream's classes for the tail law and the head face, which is the law's: a question's
+head is what the passage gave, never what she is compared on. p334 reruns parity and gate 3 from 15:08 UTC.
+
+**Z5 writes on the card** (the lead, relayed 15:27 UTC; parity EQUAL on all three parts at 15:15, gate 3 of e5vs EQUAL at 15:25; the
+writes on e5vs at 15:26, shown to Brandon whole and kept outside the repository). Lined cross 513 of 672 whole: lowercase moves 59 of 64
+(copies 31, reversals 28; FWED 17, FWK 0; the host expected 60.65), sums 58 of 64, differences 56, close-capitals 13 of 32, close-lowercase
+none (a pairing she was never shown), every move on capitals, digits and brackets 31 or 32 of 32. Plain cross 458 of 672: 62 of the 64
+lowercase moves reach their reference and none stops. Code 225 of 256. Lined long copies 23 of 32. What the writes show, in words:
+- On a plain row she writes the lowercase operand and then reads it again, back and forth: `copy e w a = ` gives `e w a a w e w a w e`,
+  `copy m b x = ` gives `m b x b x b x`.
+- On the long copies that miss she stops near the operand's middle: 6 of 12 symbols, 8 of 14, 6 of 16, 8 of 18.
+- Of the five lined lowercase misses, two leave the move for the code world's words after the first item or before it.
+
+The plain rows' term (derived from `lags_of`, 15:29 UTC): the spent source stands only where the close does. The rule as built keeps the
+close alone once the run has read the operand's opposite edge, and the close is pushed only where a place stands before the question
+(`q ≥ 1`) to read; a plain row's question opens the passage, so no close is pushed, nothing is retained, and the mirror and her act's
+centres read the operand again past its edge. A source read whole is spent whether or not a close stands: past the edge no hypothesis
+reads the operand, the fovea holds only the no-source weight, and her face writes what follows. The line end that closes a line no
+symbol opened is hers.
+
+The long rows' term: with no earlier act mapping whole, the card's span takes the operand's end from the change points, which stand
+inside a long operand on 30 of 32 rows (G46a), so the run reaches its tail early, the source is spent and the close writes. That is the
+edge store's place (G47b), and it needs no new law.
+
+**G59**, fixed at 15:29Z.
+- **G59a**, with the spent source standing at the operand's opposite edge, close or none (host and card, with parity): no plain lowercase
+  move reads its operand a second time, her face ends the answer with a line end on at least 32 of the 64, and the lined lowercase moves
+  stay at 59 of 64 whole or more.
+- **G59b**, a premise read on the nine lined long copies that stop early: the card's span took the operand's end from the change points,
+  and her line end stands within one place of that end, on at least seven of the nine.
+
+**G58 and G59b scored** (the lead, relayed 15:39 UTC; `GUESS_F1.txt`). Zu is Z5 with both keys refit on the union of the line's act rows
+and the three panels' fit halves, lowercase held out, the head face read.
+
+| Bits a row | Zu | Zks | Z5 |
+|---|---|---|---|
+| Plain lowercase reversals; copies | 0.158; 0.089 | 0.259; 0.315 | 0.084; 0.070 |
+| Lined reversals; copies | 0.244; 0.040 | 0.378; 0.143 | 0.150; 0.031 |
+| Lined `Σ 2^(−c)`, 64 lowercase moves | 58.90 | 54.97 | 60.65 |
+| Plain cross; close-capitals | 2.676; 2.260 | 2.690; 2.237 | 2.665; 2.223 |
+| Plain long copies, edges held | 1.692 | 2.696 | 1.504 |
+| Code | 0.2633 | 0.2671 | 0.2718 |
+
+The switch's covector over the line's first section, Zu against FWKG0 in norm: products 0.08, capital moves and the code world 0.06,
+the sentence world 0.36, sums and differences 0.76, digit moves 2.5, bracket moves 1.1.
+- **G58a MISSED** by its letter: Zks's plain long copies 2.696 against over 3 (Z5 1.504); the direction held.
+- **G58b MISSED** on the reversals (+0.074 against 0.05) and on `Σ` by a tenth (58.90 against 59); the copies held (+0.019).
+- **G58c** held on the products, the capital moves and the code world, and on the sums, products and code bounds; it missed on the
+  sentence world, the sums and differences, the digit moves and the bracket moves.
+
+Misread term (G58c): I took the union's optimum for a key training would keep. At the optimum of a code summed over two sets of rows
+the two sets' covectors cancel, so each set's covector is the other's pull: on the line's rows Zu's key carries the panels' pull at
+full strength, and training, which meets only the line's rows, moves it toward Zks's fit and gives the moves' opening back, as training
+gave back FWK's founding (G30). G57's condition (fit on the rows training meets) and G58's (fit on rows that carry the opening's news)
+hold together only where training's own rows carry that news.
+
+**G59b MISSED**, for another cause than its premise. `write-next` lays a lined row's known record as an act before her own, and
+`read-kind-parts head` on Z5 gives all nine early-stopping long rows their span from the tail law (`[5, s₁)`; the change points stand at
+19 to 29). Three of the nine wrote the operand's length with items changed (digits n12, capitals n22, digits n40). Six wrote their first
+6 to 8 items and a line end, 11 to 15 places in, where a run spanned by the change points would close 9 to 11 places in. The lead's
+inference, not yet read place by place: her own face writes that line end where the mix's copies end; the cross world draws copies of 2
+to 7 items.
+
+Misread term (G59b): I took the stop for the fovea's. By G57a's term, on a move she holds the switch stays at its prior (about a half on
+the capitals' and digits' copies), so `f′ = (1−ρ)u + ρf` keeps a floor of `(1−ρ)/|A|` on every symbol, and the series `m ∝ p·f′` lets
+her face's line end win wherever she prefers it to the operand's next symbol by more than that floor's ratio. She learned where a copy
+ends from a world whose copies end by the seventh item, and the switch learned nothing that opens it on a move she holds. Both of the
+day's last misses are one term: the line's world teaches the length of a move as a count of its draw, never as the operand's end, and
+its moves carry no news for the switch's key. The terrain draws each move's operand at every length the passage holds, with no length
+privileged (log-uniform, for one), so that a move's end is the operand's and a long move she does not yet hold carries news on the
+line's own rows.
+
+**G60a**, fixed at 15:40Z, a premise read place by place on Z5's six lined long copies that stop early, at the place of the early line
+end: her face prefers the line end to the operand's next symbol by more than 6 bits, the fovea's face gives the operand's next symbol
+over 0.9, and the switch's `ρ` stands under 0.8. The arm whose world draws moves at every length is fixed once that read and G59a's
+build stand.
+
+**G60a scored** (the lead, relayed 15:49 UTC; `GUESS_F1.txt`). Teacher-forced, at the item where the card's writer wrote its line end on
+the six lined long copies that stop early: her face's share of the line end 0.0000 to 0.0001 and of the operand's next symbol 0.17 to
+0.97; the fovea's share of the next symbol 0.968 to 0.9999; `ρ` 0.906 to 1.000; the joint code of the next symbol 0.000 to 0.001 bits.
+- **G60a MISSED** on its first and third clauses (her face prefers the next symbol on all six; `ρ` stands over 0.8 on all six) and held
+  on the second (the fovea held).
+
+Misread term: I took the field's faces for the writer's draw, and the lead's inference for a read. Teacher-forced, the field writes on
+with no doubt, and her face holds no length for a copy (her share of the line end at most a ten-thousandth). G59b's term, that she
+learned where a copy ends from the world's draw and wins through the switch's floor, is withdrawn: it was never present at its consumer.
+The line end comes from the writer's own path (the card's `write-next` region: the prompt, the written places and the void, her act
+ending at the void). The lead reads the host's writer on the same six rows beside the card's: if the host writes on, the card's write
+path parts from the host's on long acts; if the host stops too, the writer's region differs from the teacher-forced one. The three rows
+that wrote the operand's length with items changed are read the same way.
+
+What stands of G59b's and G58's terms: the union's covector (G58c) stands on its own read, and with it the term that the line's own rows
+carry no news for the switch on a move she holds, so a world drawing moves at every length is still the key's remedy; its claim on the
+long copies' stop is withdrawn with G59b's term.
+
+G59a's spent source passed its parity (EQUAL, 15:48 UTC); gate 3 and Z5's writes under it run as p336.
+
+**G59a scored, and the writer's bisect** (the lead, relayed 16:04 UTC; `GUESS_F1.txt`; e5vt with the spent source standing close or
+none, parity EQUAL 15:48 UTC, gate 3 EQUAL 15:59; the writes shown to Brandon with the file, kept outside the repository). Lined cross
+513 of 672 and lowercase moves 59 of 64, as before; plain cross 470 of 672 (458): of the 64 plain lowercase moves 62 reach their
+reference and 9 end the line there (none before); code 226 of 256; lined long copies 23 of 32.
+- **G59a MISSED** on its first two clauses (four plain rows still go on with operand items, against none; 9 line ends against at least
+  32) and held on the lined panel.
+
+What the plain writes show: past the spent edge her face writes on, reading the answer's last letters as the start of the passage's
+words and code (`copy e w a = ` gives `e w always`, `reverse r t = ` gives `t rfl`, `copy m d = ` gives `m d.capacity`). Misread term: I
+took her face for the closer of a line that no symbol opened. Nothing in a plain row marks the answer as an act's line, so her face does
+not end it; the lined rows end because the close reads the line end that opened their question. The four rows that go on with operand
+items: past the edge no hypothesis reads the operand, so they are her face's own repetition (`agent-inferred`, not read place by place).
+
+The term (derived, 16:07 UTC): an act closes as its line opened, and a passage's first place opens a line as surely as a line end
+does. What stands before a passage's first place is the codec's opening unit, for a text codec its line end, declared at the boundary
+chart beside the void (a fact of the chart, read by one law on every stream). The close at a question that opens the passage (`q = 0`)
+reads that unit, and where a region is a cut of a longer passage it reads the place before the question wherever it stands (a heard
+place). The series admits the line end there as it does on the lined rows, since her face gives a line end its share at an answer's
+end.
+
+**G61**, fixed at 16:07Z, with the close at `q = 0` reading the codec's opening unit (host and card, with parity), Z5's writes:
+- **G61a.** Of the 64 plain lowercase moves, at least 48 write the reference and end the line there.
+- **G61b.** The lined cross within 3 whole rows of 513, the code panel within 3 of 226, and the plain cross at least 500 of 672.
+
+The bisect (host `write-next` on e5vt, the nine lined long rows the card did not write whole): the host wrote four whole (capitals n12,
+digits n16, n34, n40), stopped early on three (digits n12 after 6 items, capitals n14 and n18 after 8), and on all nine its draws part
+from the card's within the first 4 to 22 characters. Two things stand: a gap between the card's and the host's faces on long acts that
+the parity state's short sections do not reach, and an early stop that the host's writer makes too, where teacher-forced the field
+writes on (G60a). The lead reads the per-site head face and span arrays on long regions first.

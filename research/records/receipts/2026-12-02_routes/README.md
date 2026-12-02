@@ -50,6 +50,28 @@ Both checks are synthetic only. No state of the machine is read, and no card is 
   - G37's read (11:48 UTC; held: the switch's key gave the founding back), G38 (the lead's, on FWKG), and G39, fixed at 11:49 UTC.
   - G39's read (11:50 UTC; held), G30 scored whole (11:54 UTC), the alive-run switch and G40, fixed at 11:55 UTC.
   - G40's read (12:03 UTC; missed at its premise: the switch is shut on built values), and G41 and G42, fixed at 12:05 UTC.
+  - G41's and G42's reads (12:11 UTC; the products' rise is in her own rows), and G43, fixed at 12:12 UTC.
+  - G43's first read (12:23 UTC; its shares along the trajectories' difference stand at a chance cosine), and G44, fixed at 12:25 UTC.
+  - G43's and G44's reads (12:50 UTC; at the founding the kinds do not raise the products' code), and G45, fixed at 12:52 UTC.
+  - G36's reads on FWED (13:03 UTC; 17 of 64 lowercase moves whole with their stop, the plain long copies cut at their edges), and G46, fixed at 13:11 UTC.
+  - G46's read (13:16 UTC; the plain long copies read 2.93 bits a row with their edges held at the template's offsets), the edge store, and G47, fixed at 13:21 UTC.
+  - G47a's read (13:22 UTC; the sums' rise is in their answers' places), the edge store's founding, and G48, fixed at 13:24 UTC.
+  - G48's read (13:25 UTC; each arm's material carries its own cost), the founding Z, and G49, fixed at 13:26 UTC.
+  - G49's read (13:29 UTC; Z reads the plain cross at 2.815 and a lined reversal at 2.856 bits a row against a plain one's 0.944), and G50, fixed at 13:28 UTC.
+  - G50's read (13:31 UTC; the lined reversals' cost sits at the first item, where the kinds' weights fall after an earlier record), and G51, fixed at 13:32 UTC.
+  - G51's read (relayed 13:39 UTC; the head's strand face brings lined reversals to 1.151 bits a row, and a fit made without the edges costs the copies), and G52, fixed at 13:40 UTC.
+  - G52's read (13:43 UTC; Z″ reads the lined cross at 3.491 and expects 30.59 of 64 lowercase moves whole, the copies half a bit over Z), and G53, fixed at 13:44 UTC.
+  - G53's read (13:52 UTC; with the copy run standing from the span's head edge, Z3 expects 45 of 64 lowercase moves whole), and G54, fixed at 13:52 UTC.
+  - G54's read (14:01 UTC; the reversals' cost sits in the switch at her act's first place, and the reflected run stays off), and G55, fixed at 14:02 UTC.
+  - G55's read (14:06 UTC; with the switch's key on the head face, Z5 expects about 61 of the 64 lowercase moves whole), and G56, fixed at 14:06 UTC.
+  - G56's read (14:12 UTC; with one head edge for the span and the face, Z5 reads the plain long copies at 1.504 bits a row with the edges held).
+  - G38's and G45's reads (14:14 UTC; FWKG's key ran shut on acts and spared the products), and G57, fixed at 14:15 UTC.
+  - G57a's read (14:17 UTC; the switch shut on every built value, under 0.01, and open on the moves where she does not hold them; a move's mean `ρ` stays at the prior where both receivers agree).
+  - G57b's read (14:35 UTC; refit on the line's act rows alone, the switch's covector on acts holds under a tenth of FWKG0's, and the lowercase moves lose the opening that only rows she does not hold teach), and G58, fixed at 14:38 UTC.
+  - The card's parity of the head face (15:09 UTC; the card read the compared classes where the host reads the act's own), Z5's writes on the card (15:27 UTC; 59 of 64 lowercase moves whole on the lined panel; on plain rows none stops), and G59, fixed at 15:29 UTC.
+  - G58's and G59b's reads (15:39 UTC; a union fit's covector on the line's rows is the panels' pull; the long copies stop where the line's world ends its copies, by her face), and G60a, fixed at 15:40 UTC.
+  - G60a's read (15:49 UTC; teacher-forced, the field writes the long copies on with no doubt, so their early line end is the writer's path; G59b's term is withdrawn).
+  - G59a's read and the writer's bisect (16:04 UTC; the plain rows' answers run into her face's words past the spent edge; card and host part on long acts), and G61, fixed at 16:07 UTC.
 - `checks.py` holds the two routes under the line's rate, under a leak, with fresh sets and with the store's own gain. Run it with
   `python3 -I checks.py` (numpy).
 - `checks.out` is its output: 2.6 s wall time on one host thread of a cloud container.
@@ -92,4 +114,4 @@ faster than the leak (`η/ε = 4`).
   `ρ` to 0.0001 and codes her face alone (0.738 against 0.737), where the fovea's own code sets it to 1.0.
 
 **On the lead's state.** G3 was scored by the lead (two counts missed, one held), and so were G5 and G6 (in GUESSES with their
-misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G19 held three of four, and FWR is not taken. G4, G16, G22, G36 (on FWED), G38 (on FWKG), G41 and G42 await its reads and arms.
+misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G19 held three of four, and FWR is not taken. G4, G16, G22, G38 and G45 (on FWKG), G47b, G61 and the writer's path await its reads and arms.
