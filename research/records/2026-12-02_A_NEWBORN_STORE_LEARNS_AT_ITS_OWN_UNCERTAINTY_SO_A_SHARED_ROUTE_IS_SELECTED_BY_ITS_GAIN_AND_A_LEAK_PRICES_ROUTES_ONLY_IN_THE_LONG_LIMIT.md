@@ -524,6 +524,18 @@ turned 0.060 of its norm (cosine 0.998), and that turn, made at the base rate fr
 acts 1.7 bits a row. FWKG trains the key at its own gain from the founding's information (G38). G39 first reads whether that information
 lies along the direction the key turned: a row the fit opened fully adds little to it, so a direction informed only by such rows could
 keep a large gain.
+It does: the key turned along the directions the founding informed most, 9.7 times its mean direction, 11.2 posterior standard
+deviations along its own line, for which the fit's rows would pay 62 bits (G39).
+
+**A move is one run carried from her act's first place** (11:55 UTC). FWK's training also raised width-one products from 0.882 to 2.208
+bits a row in her own material, beside G32's cost on sorted, count and max. Both are values a computation builds from the expression's
+own symbols. The running switch charges each item by `log(m_s/p)`, where `m_s` mixes every run at that item, which is the likelihood of a
+regime in which each item is copied from somewhere. A move's regime is that one map carries the whole act. Its Bayes factor is the
+marginal over runs of the whole act, `Σ_r w_r Π_j f_r(x_j)`, never the product of the items' mixtures. The fovea's own evidence `E_r` is
+already a run's log likelihood, cleared at a disagreement, so the switch reads `logit ρ_i = key + log₂ Σ_r w_r 2^(E_r(a, i))` over the runs
+alive since her act's first place. On a move, one run carries every item and the two charges agree after the first. On a built value, no
+run lives past an item, and the switch returns to its key. The restricted close and the spent source read the same runs, so the switch,
+the close and the release read one object, the run that carries the act. G40 reads it on the host.
 
 **The kinds keyed on the question alone carry the move** (G21, the lead, 08:52 UTC; FWS's mean, no training). The fovea's kinds took a
 key read from `q̄` alone. It was fitted by the joint code under the running switch on alternate rows of the moved kinds, and read on the
@@ -732,7 +744,7 @@ it was run. Four of the five arms hit. R2 missed on `b` at 40,000 sections (0.74
 guesses M1 to M4 were fixed at 05:56 UTC, before `meet.py` was written, and all four hit; M5 was fixed at 06:13 UTC before it was
 written, and hit; M6 was fixed at 06:19 UTC and hit, after its first run was corrected for an M-step that held only where `Z = 1`
 (GUESSES keeps both runs); M7 was fixed at 06:27 UTC, M7a hit and M7b missed its stated bound by the check's own round-off. M8 was fixed at 08:02 UTC before it was written; M8a and M8c hit, and M8b held three of its counts and missed the held switch's items 1 to 3 by 0.02. M9 was fixed at 08:10 UTC before it was written, and hit, and the lead's read of it on FWS's state found the writer drawing from the read (447.02 expected, 447 written). Of the lead's reads of this pass's guesses, G5 held once and missed once, G6 held three times and missed once, G7
-held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts, G10 held once and missed three times, G11 missed all four (the fourth on the better side), G12 and G17 held, G14 held half and G15 missed, G18 held on its four teacher-forced counts and missed its writes, G20 held two counts and missed one by its number (1.010 against 1.0), G23 could not be read as fixed, G24 missed all four, G21 held all five on its first read and three at the regularised optimum, G27 held two and missed two, G28 held four and missed one, G29 held all five, my trace of FWK0's 0.17 gap missed both causes, G19 held three and missed the code panel, G30e missed, G31 held one of three letters (its lowercase stops held under (a) and (b)), G32 held, G33 held one clause of four, G34 held two letters and missed the reversals in its third, G35 held two and missed one on the better side, G25 held three and missed two counts of its third on the better side, G30 missed its first two letters and held its fourth, G37 held; each miss's term is named in §6 and in GUESSES.
+held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts, G10 held once and missed three times, G11 missed all four (the fourth on the better side), G12 and G17 held, G14 held half and G15 missed, G18 held on its four teacher-forced counts and missed its writes, G20 held two counts and missed one by its number (1.010 against 1.0), G23 could not be read as fixed, G24 missed all four, G21 held all five on its first read and three at the regularised optimum, G27 held two and missed two, G28 held four and missed one, G29 held all five, my trace of FWK0's 0.17 gap missed both causes, G19 held three and missed the code panel, G30e missed, G31 held one of three letters (its lowercase stops held under (a) and (b)), G32 held, G33 held one clause of four, G34 held two letters and missed the reversals in its third, G35 held two and missed one on the better side, G25 held three and missed two counts of its third on the better side, G30 missed its first two letters and held its fourth, G37 and G39 held; each miss's term is named in §6 and in GUESSES.
 
 R2's misread term: I took `b`'s climb under the leak to relax at the leak's own rate. That holds only when the comparison's own mode is
 fast against the leak, and here the line's rate times the residual is no faster (`η/ε = 4`).

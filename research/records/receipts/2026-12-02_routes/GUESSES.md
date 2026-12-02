@@ -1249,3 +1249,49 @@ Then `R = Δᵀ I Δ / (|Δ|² · tr I / D)`.
 - **G39a.** `R` is at least 1: FWK turned along a direction the fit informed at least as much as its mean direction, so G38(b) can hold.
 - **G39b.** If `R` reads under 0.3, the own gain will not hold the key there. The term is then the held rows' information kept at the
   saturated rows' own curvature, and G38(b) misses.
+
+**G39 scored** (the lead, relayed 11:50Z; over the key's 224 slopes, `I` the inverse of FWA0's `P₀`, the fit's prior included).
+- **G39a HIT.** `R` reads 9.7 at FWK's `MEAN.1800`, 16.5 at `MEAN.600`, 14.8 at `MEAN.1200` and 7.6 at the end state.
+- FWK turned along the directions the founding informed most: 58% of the turn's power lies in the top tenth of `I`'s spectrum and 3.5%
+  in the lowest tenth.
+- The turn is 11.2 posterior standard deviations along its own direction, and the fit's rows would pay 62 bits for it in expectation
+  (59.6 on the slopes, 0.03 on the bias).
+- Read over the whole key, `R` is 0.02 only because the bias stands on `2^(−16)` and the slopes on `2^(−24)`. The bias entry then holds
+  the trace by its unit and not by its information, so a ratio over a key is read with its entries in one unit.
+
+So the key moved hardest where the held rows had pinned it: the directions in which questions differ most are the ones the seen sets'
+acts push along. The own gain divides a step by the information along it, so G38(b) can hold.
+
+**G30 scored whole** (the lead, relayed 11:54Z; FWK against FWRB, parity and gate 3 equal, median section 1,029 ms). Writes at +1,800:
+0 of 64 lowercase moves whole for both. Seventeen FWK rows reach their reference and run on with no stop (FWRB 4), e.g.
+`q g h v esreverse v h g q = q g`. Cross 456 of 672 (454), code 230 of 256 (223), copy-reverse squares 44 (43), sums 42 (43). Bits a row,
+FWK / FWRB: lowercase reversals 2.655 / 3.765, copies 4.045 / 7.408, close-capitals 1.915 / 2.243, sums 0.389 / 0.390, differences 0.333
+/ 0.311, cross 3.008 / 3.190, code 0.2864 / 0.2662, long copies 4.58 / 8.05. Strands: FWK's pair 1.4098 nats a place, FWRB's 1.4092.
+- **G30c** held on the strands, sums and differences. It missed the code panel by 0.0002 (+0.0202 against ±0.02), and close-capitals
+  fell past the band on the better side.
+- **A regression no clause named.** Width-one products went from 0.882 to 2.208 bits a row. It follows her material (G37's A reads
+  2.195), so FWK's training under the kinds cost her own face on those rows.
+- **G36's control** (FWK's `MEAN.1800` on the lined panels, no edges): lowercase reversals 25.92 and copies 15.08 (`Σ` 0.03 and 0.16 of
+  32), close-capitals 2.834, cross 5.379, code 0.2637. It wrote 438 of 672 cross rows, 222 of 256 code rows and no lowercase move.
+
+**The term: a move is one run carried from her act's first place** (fixed 11:55Z). The running switch charges each item by `log(m_s/p)`,
+where `m_s` mixes every run at that item. That is the likelihood of a regime in which each item is copied from somewhere. A move's regime
+is that one map carries the whole act. Its Bayes factor is the marginal over runs of the act's whole likelihood, `Σ_r w_r Π_j f_r(x_j)`,
+and never the product of the items' mixtures, `Π_j Σ_r w_r f_r(x_j)`, which lets each item choose a different run. The fovea's own
+evidence `E_r` already is a run's log likelihood along its run, cleared at a disagreement. So the switch reads
+`logit ρ_i = key + log₂ Σ_r w_r 2^(E_r(a, i))`, over the runs alive since her act's first place `a`, with `E_r(a, i)` the run's evidence
+over the act's items before `i`.
+- On a move one run carries every item, and both charges agree after the first.
+- On a value a computation builds from the expression's symbols (sorted, count, max, a width-one product's digits), no run lives past one
+  item, so the switch returns to its key.
+
+The restricted close and the spent source already read the runs alive since `a`. The switch, the close and the release then read one
+object: the run that carries the act.
+
+**G40**, fixed at 11:55Z for a host read on FWK's `MEAN.1800`, the switch charged by the runs alive since `a` and nothing else changed.
+- **G40a.** Every move kind's rows within 0.05 bits a row of FWK's, on the plain and the lined cross panels.
+- **G40b.** The code panel's sorted, count and max fall by at least 0.1 bits a row summed over the three kinds, and no other code kind
+  moves by more than 0.03.
+- **G40c.** On width-one product acts the current switch stands open (a mean `ρ` of at least 0.3 over their answer places), and the
+  alive-run charge brings it under half that. Their rows move by less than 0.3 bits a row in this read, because the rise sits in her
+  material. An arm with the alive-run switch would return them within 0.2 of FWRB's 0.882.
