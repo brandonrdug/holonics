@@ -1831,3 +1831,50 @@ disagreement, and a mean of `ρ` over an answer is no law's quantity.
 
 G57b waits on the card: the lead realizes `headface`, `headswitch` and `headedge` on the card with their parity first, then refits both
 keys on the line's own act rows.
+
+**G57b scored** (the lead, relayed 14:35 UTC; `GUESS_F1.txt`). Both keys were refit on the line's own act rows with the head face read:
+48 training records of each of the cross world's six kinds (`write-cross-rows`) and the code panel, alternate rows fitted, lowercase held
+out; the kinds first (code 0.122 a place), then the switch on the state carrying them (`runfit`; code 0.108 a place, the act's bias
+−8.55 bits). Zks is Z5 with both.
+
+| Bits a row | Zks | Z5 |
+|---|---|---|
+| Plain lowercase reversals; copies | 0.259; 0.315 | 0.084; 0.070 |
+| Sums; differences | 0.388; 0.314 | 0.387; 0.317 |
+| Width-one products; close-capitals | 0.920; 2.237 | 0.928; 2.223 |
+| Plain cross | 2.690 | 2.665 |
+| Lined reversals; lined copies | 0.378; 0.143 | 0.150; 0.031 |
+| Lined `Σ 2^(−c)`, 64 lowercase moves | 54.97 | 60.65 |
+| Code | 0.2671 | 0.2718 |
+
+The switch's covector over the line's first section (`read-kind-covectors`, its 226 entries), Zks against FWKG0, by kind of act:
+products 9.8e17 against 4.5e20, capital moves 9.0e18 against 1.6e22, the code world 5.5e18 against 3.7e21, the sentence world 8.6e17
+against 2.1e21, each under a hundredth in power and a tenth in norm. With prose, 0.053 of FWKG0's power (0.23 of its norm), most of it
+the bias outside every act, fed by prose (3.5e21 alone).
+- **G57b HELD** on the covector at every kind of act, on the sums (+0.001) and on the code (−0.0047).
+- **G57b MISSED** on the lowercase moves (0.175 and 0.245 over Z5, against a band of 0.05), and on the width-one products by its letter,
+  on the better side (−0.008 against 0.005).
+
+Misread term: I took the rows training meets for rows that inform the key. By G57a's term the switch moves only where the two receivers
+disagree, and a fit of the joint code learns the same way: a row where her face already gives the fovea's symbol leaves the code the same
+at every `ρ` and every kind, so it carries nothing to either key. The line's act rows hold the capitals' moves, which she holds
+(copy-capitals 0.002 and reverse-capitals 0.005 bits a row); they told the keys nothing about opening on a move, while every shut
+template pulled the head face's shared directions shut, and the act's bias went from −7.66 to −8.55 bits. Z5's fit had the long panel,
+whose copies she does not hold (74 bits a row on the change points), and the digits' moves; that is where its keys learned to open.
+
+The term (derived, 14:38 UTC): a fit's code is a sum over its rows, and the information a row gives a key is the disagreement it carries.
+The founding takes its rows from both: the line's own act rows, in their share, which carry what shuts, and the panels' moved rows,
+where she does not hold the move, which carry what opens; lowercase stays held out. That keeps G57b's covector on the acts and Z5's
+opening on the moves.
+
+**G58**, fixed at 14:38Z, read after p332b's parity and gate, one heavy host job at a time.
+- **G58a**, a premise read on Zks: the plain long copies with the edges held read over 3 bits a row (Z5 1.504), since its fit met no
+  long row.
+- **G58b**, Zu, Z5 with both keys refit on the union of Zks's rows and Z5's (the three panels' fit halves), lowercase held out, the
+  head face read: plain lowercase reversals and copies within 0.05 bits a row of Z5's, and lined `Σ 2^(−c)` at least 59 of 64.
+- **G58c**, on Zu: the switch's covector over the line's first section under a tenth of FWKG0's in norm on each kind of act; sums and
+  products within 0.01 of Zks's, and the code under Z5's 0.2718.
+
+If G58b and G58c hold, Zu is the arm's founding: Zu with the edge store from its fit, the keys at their own gain, beside the line's
+control from FWRB's mean, its writes read first on the whole panel. The prose covector at `b_out` points shut (its founding read had no
+interior optimum and shut is best), so it moves no act.
