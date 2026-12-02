@@ -1477,3 +1477,31 @@ operand's length, which is why the tail law holds where an earlier act stands.
 
 If G46 holds, the law: `H` and `L` are held as the fovea's prior centres are, relative to `q` and to `a`, deposited where an act's answer
 is seen whole and read through the kinds' key from the question's head; the change points stand for a template she has never trained.
+
+**G46 scored** (the lead, 13:16 UTC; FWED's `MEAN.1800` on the host; the held offsets from a ruler, `Constitution::ruler_edges`, read
+by `read-panel-code … edges`: the question's word and its space, then ` = `).
+- **G46a HELD.** On the plain long copies the change points stand more than two places from a true edge on 30 of 32 rows (capitals 14
+  of 16, digits 16 of 16), inside the operand on 29: `copy 4 2 6 6 1 6 0 9 8 8 = ` reads its end at 19 where it is at 5.
+- **G46b HELD.** Laid as lined, every long row's earlier act gives its true `H` and `L` (32 of 32). The change points still miss on the
+  lined digit rows (an end at 66 where it is at 52), and the tail law stands in front of them.
+- **G46c HELD on the long copies and MISSED on the sums.** With the edges held at each row's own offsets, the plain long copies read
+  2.93 bits a row (capitals 1.34, digits 4.51) against 74.33 from the change points (FWK 4.58). The plain sums read 0.507 with the edges
+  held, as with the change points (FWK 0.389), and the differences 0.406 (FWK 0.333): their cost is not in their edges. Code moves from
+  0.2672 to 0.2685, since its rows end on no ` = `.
+
+Misread term (G46c's sums): I took the sums' rise for the plain rows' edges; held edges leave it as it was, so it stands elsewhere.
+
+**The edge store** (derived, 13:21 UTC; one change, an arm from FWED). Beside the kinds, two faces over offsets, `H` counted from `q`
+and `L` counted back from `a`, read through the kinds' key from the question's head, each beside a unit of weight one that stands for
+the change points, as the no-source unit stands beside the lags. In training every act's answer is known, so the run that maps its
+whole answer gives its `H` and `L` with no earlier act, and each face compares itself to that offset at its own gain (G22), the kinds'
+own comparison. In a write the close and the spent source stand at each offset by its share and at the change points by the unit's;
+shares add by class, as in the switched series. Founded at zero it is FWED bit for bit; founded from a fit over the training mix's acts,
+as FWK0's key was, it holds what the tail law reads from an earlier act. The code world's rows teach their own tails.
+
+**G47**, fixed at 13:21Z.
+- **G47a.** FWED's rise over FWK on the plain sums (+0.118) and differences (+0.073) sits at the line end: at least 70% of each in the
+  stop's code. The close carries the moves' stops (a thousandth of a bit), so her rows no longer learn the line end after an answer
+  from the moves; the sums, with no close, keep only their own.
+- **G47b.** Founded from that fit, the edge store reads the plain long copies under 4 bits a row, the plain lowercase copies and
+  reversals no worse than FWED's 2.787 and 1.555, and code within ±0.002 of FWED's 0.2672.
