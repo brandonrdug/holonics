@@ -489,6 +489,17 @@ So the 0.41 above is the cost at 600 sections and no standing cost of the arm. L
 1.4117). FWRB, which founds `b_out` shut, is read against FWA's 1.4077 and FWR's 1.4238 as well as the 600-section band G25 was fixed
 against.
 
+**Shut outside acts, the switch lets the acts hear the fovea** (G25, the lead, 10:45 UTC; FWRB against FWR, 1,800 sections each). FWRB
+codes the held strands at 1.4092 nats a place, her face alone at 1.4091, where FWA reads 1.4077 and 1.4117 and FWR 1.4238 and 1.4636.
+The acts improved too, though `b_out` touches no act:
+- the cross panel fell 0.58 bits a row (z −8.0);
+- the long rows fell 13.1 (z −10.9);
+- the code panel fell 0.043 (z −2.1);
+- lowercase reversal rows fell from 5.28 to 3.77.
+
+Her face is one store over prose and acts. Under the open switch she learned in prose to cancel the fovea's wrong points, and she carried
+that discount into the acts, where the fovea is right. The line takes FWRB, and FWK and FWE are read against it.
+
 **The kinds keyed on the question alone carry the move** (G21, the lead, 08:52 UTC; FWS's mean, no training). The fovea's kinds took a
 key read from `q̄` alone. It was fitted by the joint code under the running switch on alternate rows of the moved kinds, and read on the
 other rows with the lowercase kinds whole. All five counts held:
@@ -696,7 +707,7 @@ it was run. Four of the five arms hit. R2 missed on `b` at 40,000 sections (0.74
 guesses M1 to M4 were fixed at 05:56 UTC, before `meet.py` was written, and all four hit; M5 was fixed at 06:13 UTC before it was
 written, and hit; M6 was fixed at 06:19 UTC and hit, after its first run was corrected for an M-step that held only where `Z = 1`
 (GUESSES keeps both runs); M7 was fixed at 06:27 UTC, M7a hit and M7b missed its stated bound by the check's own round-off. M8 was fixed at 08:02 UTC before it was written; M8a and M8c hit, and M8b held three of its counts and missed the held switch's items 1 to 3 by 0.02. M9 was fixed at 08:10 UTC before it was written, and hit, and the lead's read of it on FWS's state found the writer drawing from the read (447.02 expected, 447 written). Of the lead's reads of this pass's guesses, G5 held once and missed once, G6 held three times and missed once, G7
-held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts, G10 held once and missed three times, G11 missed all four (the fourth on the better side), G12 and G17 held, G14 held half and G15 missed, G18 held on its four teacher-forced counts and missed its writes, G20 held two counts and missed one by its number (1.010 against 1.0), G23 could not be read as fixed, G24 missed all four, G21 held all five on its first read and three at the regularised optimum, G27 held two and missed two, G28 held four and missed one, G29 held all five, my trace of FWK0's 0.17 gap missed both causes, G19 held three and missed the code panel, G30e missed, G31 held one of three letters (its lowercase stops held under (a) and (b)), G32 held, G33 held one clause of four, G34 held two letters and missed the reversals in its third, G35 held two and missed one on the better side; each miss's term is named in §6 and in GUESSES.
+held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts, G10 held once and missed three times, G11 missed all four (the fourth on the better side), G12 and G17 held, G14 held half and G15 missed, G18 held on its four teacher-forced counts and missed its writes, G20 held two counts and missed one by its number (1.010 against 1.0), G23 could not be read as fixed, G24 missed all four, G21 held all five on its first read and three at the regularised optimum, G27 held two and missed two, G28 held four and missed one, G29 held all five, my trace of FWK0's 0.17 gap missed both causes, G19 held three and missed the code panel, G30e missed, G31 held one of three letters (its lowercase stops held under (a) and (b)), G32 held, G33 held one clause of four, G34 held two letters and missed the reversals in its third, G35 held two and missed one on the better side, G25 held three and missed two counts of its third on the better side; each miss's term is named in §6 and in GUESSES.
 
 R2's misread term: I took `b`'s climb under the leak to relax at the leak's own rate. That holds only when the comparison's own mode is
 fast against the leak, and here the line's rate times the residual is no faster (`η/ε = 4`).
