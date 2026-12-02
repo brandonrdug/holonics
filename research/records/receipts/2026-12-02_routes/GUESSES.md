@@ -788,3 +788,34 @@ read on lowercase, held out and whole.
 
 If G27a misses, `q̄` at FWS0 cannot tell a lowercase copy from a lowercase reversal. The next term is then the template read apart from
 its operand, from G17's edge. If FWRB's read repeats FWS's copy damage, the `question` word is the training-time term beside FWRB.
+
+**G27 read by the lead** (relayed 09:02Z). The read is the founding read the lead had already made at 08:58Z: on FWS0 under the
+running switch, every kind's `q̄` slopes free, the held lags' and mirrors' biases at zero, the centres' biases free, the fit's prior
+`1e-3` on slopes and biases alike, fitted on the moved kinds' alternate rows of the cross, code and long panels, and lowercase read
+whole. It was made before G27 was fixed, and I had not seen it.
+- **G27a MISSED:** lowercase copies read 6.77 bits a row (start 2.36).
+- **G27b HELD:** lowercase reversals read 3.16 (start 6.43).
+- **G27c MISSED:** `Σ` over the 64 lowercase copy and reversal rows reads 11.62 (start 11.98).
+- **G27d HELD:** close-capitals read 4.137 on its 16 read rows, against 4.134 at the start.
+
+By the rule fixed with G27, `q̄` at FWS0 does not tell a lowercase copy from a lowercase reversal.
+
+**The term: the question's head.** A key that serves every set reads where every set's rows converge. A question's head, the places
+before G17's change point, is the same text in every set's rows, so her reads there carry the verb and no symbol of the set. `q̄`
+averages the head with the operand, where her read at each place holds that place's letter. A fit on the moved sets can then lean on
+features shaped by the set, which order the moved pairs and do not carry to lowercase. The two keys split by what each decides:
+- **The switch keeps `q̄` whole.** Whether a move applies needs the operand's structure (G10).
+- **The kinds read `q̄_head`**, the mean of her reads over the places before the edge. Which move applies is in the verb.
+
+Where a question has no head (sums, products), `q̄_head` reads zero and the kinds stand at their biases.
+
+**G28**, fixed at 09:04Z for the lead: a host founding read on FWS0 under the running switch. The kinds' key reads `q̄_head` alone, with
+the same freedoms, prior and fit as G27, and lowercase read whole.
+- **G28a.** Lowercase copies under 2.8 bits a row (start 2.36).
+- **G28b.** Lowercase reversals under 3.5 bits a row.
+- **G28c.** `Σ_rows 2^(−c_row)` over the 64 lowercase copy and reversal rows over 14 (start 11.98).
+- **G28d.** Close-capitals within 0.3 of the start's 4.134 on its read rows.
+- **G28e.** Sums and differences within 0.1 bits a row of the start.
+
+If G28a misses too, the copy's loss is not the key. It is the centres standing on every act. They then need the act's running evidence
+before they take mass from the held lag.
