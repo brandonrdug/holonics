@@ -448,6 +448,12 @@ and less where they do not.
 Prose places keep a bias of their own outside the act's key. About 10⁴ of them a section would otherwise pin the act's intercept. G22 is
 that arm's guess.
 
+The founding fit's rows are in sample, and there the score is shrunk by the fit itself. On FWA0's 432 rows the key nearly interpolates
+them, and `|G|` averages 0.008 bits. So `P₀` takes each fit row's expected information at the founded key, `ln 2 · ρ₀(1 − ρ₀)`: the
+information of an act that reveals the regime, which these moves do. The logit's spread along a row is then 3.9 bits, and one act can
+move it by at most about 2.3. The observed form would have left 11.6 bits and steps of about 7. Online, every act is out of the fit, and
+the steps take `ln 2 · G²`.
+
 ## 7. What this could repeat
 
 - **A temperature set by hand.** `P₀` is read from her face's spread, and the gain cools by the store's own information.

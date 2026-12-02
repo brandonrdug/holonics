@@ -575,3 +575,21 @@ arm beside F26, which will not run.
   on FWA's mean, 0.66.
 - **G22b.** Lowercase reversals' whole rows code at least 0.6 bits a row under FWR's.
 - **G22c.** Close-capitals within 0.2 bits a row of FWR, the cross panel no more than 0.05 over FWR, and the code panel within ±0.02.
+
+**G22's founding** (the lead, relayed 08:29Z; agreed at 08:30Z). The key's own gain is built on the host:
+- the rows' covectors along `q̄` equal the return's slope covector entry for entry;
+- their sum equals the act's bias covector;
+- one act's step matches its rational form within a count.
+
+`P₀` takes each fit row's expected information at the founded key, `ln 2 · ρ₀(1 − ρ₀)`, and not the observed `ln 2 · G²`. The fit's
+rows are in sample. At the fit's optimum the key nearly interpolates FWA0's 432 rows (lowercase held out), so `|G|` averages 0.008 bits,
+and `G²` reads information as missing exactly where the fit has spent it. The two forms give:
+
+| Form | Logit's spread along a row (median) | Bias sd | Largest step one act can make |
+|---|---|---|---|
+| Observed | 11.6 bits | 24.7 | about 7 bits, at `G` ≈ 0.1 |
+| Expected | 3.9 bits | 13.5 | about `√(s/ln 2)/2` ≈ 2.3 bits |
+
+`ρ₀(1 − ρ₀)` is the information of an act that reveals the regime, the upper bound of `Var R`. On these moves acts do reveal it (items 4
+to 6 run at `ρ` ≈ 1). Online every act is out of the fit, so the steps take `ln 2 · G²`. The arm's start state FWG0 is FWR0 with
+`b_act = b_out` = FWS0's 3.18 bits and this `P₀`. G22 stands as fixed.
