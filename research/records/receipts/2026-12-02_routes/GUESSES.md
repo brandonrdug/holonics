@@ -655,3 +655,44 @@ slice's first half and read on its second.
 - **G24b.** `b_out` alone, fitted, lowers the joined code by under 0.002 nats a place against FWS's constant `ρ`.
 - **G24c.** The fixed share lowers it by over 0.003, with most of the fall in the third and fourth surprise fifths.
 - **G24d.** The fitted `h` stands between `2^(−6)` and `2^(−2)` a place.
+
+**G24 read by the lead** (relayed 08:49Z). The held passage's stretches were read as strands with the fovea joined, 11 slices, on FWS's
+and FWA's `MEAN.600`. Each slice was fitted on the first half of its stretches and read on the second (108,627 places). A strand read is
+causal, so it stands far above the plain read's 0.72. Nats a place:
+
+| Read | Nats a place |
+|---|---|
+| FWS's pair as read (`ρ` 0.90 outside acts) | 1.819 |
+| FWS's face alone | 1.921 |
+| FWS with `b_out` fitted (about −2.5 bits, `ρ` ≈ 0.15) | 1.556 |
+| FWS under the fixed share | 1.536 |
+| FWA's own pair | 1.412 |
+| FWA's face alone | 1.415 |
+
+- **G24a MISSED.** FWS's pair stands 0.41 above FWA's. My bound named the plain read, which is not comparable.
+- **G24b MISSED.** `b_out` alone lowers the code by 0.264, not under 0.002.
+- **G24c MISSED on its clause.** The fixed share lowers it by 0.284, but the fall is in q5 (−1.65). By fifth: q1 +0.03, q2 +0.18,
+  q3 +0.22, q4 −0.20.
+- **G24d MISSED.** `h` fits `2^(−1)` in seven slices, 1 in three and `2^(−2)` in one.
+
+**The misread terms.**
+- **(a, b).** I took `b` at 3.18 bits as a prose prior. It is the acts' founding intercept, carried outside acts where no fit read it.
+- **(c).** The fovea's confident wrong points cost most where neither receiver knows the symbol, not where she is unsure.
+- **(d).** Outside acts the persistence is already in the fovea's own runs (`E_d`), so a second running layer finds no memory.
+
+The switch runs only where a regime is fixed over a span that the fovea's runs cannot see: an act. Training under `ρ` 0.90 also took her
+own strand code from 1.415 to 1.921. The writer reads prose as strands, so this is what her prose writes pay. `read-loudness`'s plain
+regions showed +0.007 of it.
+
+**The order** (fixed for the lead at 08:50Z).
+1. FWR stays running.
+2. FWRB is FWR0 with the bias split and `b_out` founded by the strand fit on FWS0, the arm's own start. It runs beside FWR.
+3. G22's arm runs from FWRB0, beside FWRB.
+
+Every switched-series arm is also read on the held passage as strands.
+
+**G25**, fixed at 08:50Z for FWRB beside FWR, read at its mean with the held passage read as strands as in G24:
+- **G25a.** FWRB's pair within 0.05 nats a place of FWA's pair (1.412).
+- **G25b.** FWRB's face alone within 0.10 of FWA's face alone (1.415).
+- **G25c.** Acts: lowercase reversal rows within 0.5 bits a row of FWR's, close-capitals within 0.2, the cross panel within 0.1.
+- **G25d.** `b_out` at the mean within 0.5 bits of its founding.
