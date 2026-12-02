@@ -1629,3 +1629,39 @@ edges in place (the engine's in-span set, its close and its spent source); the s
 **G52**, fixed at 13:40Z for Z's material with that refit.
 - **G52a.** Plain copies within 0.15 of 2.108, lined copies within 0.15 of 1.160, and copy-capitals under 0.06 bits a row.
 - **G52b.** Lined reversals under 1.3 bits a row, and the 64 lowercase moves' lined `Σ 2^(−c)` at least 33.
+
+**G52 scored** (the lead, 13:43 UTC). `read-kind-parts` now hands the fit the engine's own hypotheses where the field reads with its
+edges (the in-span set, the close and the spent source); the kinds were refit on the head face over Z′'s parts, otherwise as before. The
+fit's code is 0.412 bits a place against 0.186 without the edges, the centres' biases −0.97 to −2.49 bits. No close entered the fit,
+since a plain row's question starts at its first place with no line end before it, so the close's row stays at zero. Z″ is FWRB's mean
+material with FWRB0's fovea, this fit's kinds, the edges and the head face.
+
+| Bits a row | Z″ | Z′ | Z |
+|---|---|---|---|
+| Plain lowercase copies | 2.696 | 4.454 | 2.108 |
+| Plain lowercase reversals | 0.965 | 0.942 | 0.944 |
+| Copy-capitals | 0.033 | 0.213 | 0.035 |
+| Plain cross | 2.848 | 2.934 | 2.815 |
+| Lined copies | 1.653 | 2.899 | 1.160 |
+| Lined reversals | 1.182 | 1.151 | 2.856 |
+| Lined `Σ 2^(−c)`, 64 lowercase moves | 30.59 | 23.69 | 25.22 |
+| Lined cross | 3.491 | 3.552 | 3.556 |
+| Code | 0.2650 | 0.2636 | 0.2615 |
+
+- **G52a MISSED** on the copies (plain 0.59 over Z, lined 0.49 over); copy-capitals 0.033 HELD.
+- **G52b**: lined reversals 1.182 HELD; `Σ 2^(−c)` 30.59 against 33 MISSED, the most of any state read. Z″ reads the lined cross best.
+
+Misread term: I took the copies' loss for the fit's receiver alone; the rest sits in the frame of the centres. A reversal's first source
+place, `s₁ − 1 = a − L − 1`, stands at a fixed offset from her act, so centres counted from `a` hold it at any operand length. A copy's,
+`s₀ = q + H`, stands at a fixed offset from the question's first place, so its distance from `a` grows with the operand. Z's key read
+her reads, which carry the operand's length, and could shift weight among the `a`-counted centres; the head face carries none. The
+edges know the start already: the restricted close names the copy's run as the lag that maps `a` onto `s₀`.
+
+The term (derived, 13:44 UTC): a centre counted from the span's head edge, the lag `d₀ = a − s₀` standing as a hypothesis at item 1,
+weighed by the kinds' key from the head face and entering the fit with the edges in place; the tail-side start stays counted from `a`.
+The fit on lined rows, so the close enters it, is the next single change after this one.
+
+**G53**, fixed at 13:44Z.
+- **G53a**, a premise read on Z″ with `read-item-faces` before the build: at least 70% of the plain copies' extra over Z sits at item 1.
+- **G53b**, with the head-edge centre and the refit: plain copies within 0.10 of Z's 2.108 or under it, lined copies under 1.25, lined
+  reversals within 0.05 of 1.182, and lined `Σ 2^(−c)` at least 33 of 64.
