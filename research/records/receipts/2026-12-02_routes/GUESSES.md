@@ -438,3 +438,140 @@ act by M8's law, founded at the act's start by FWS's own `⟨a′, q̄⟩ + b`, 
   - The expected steps keep their signs on 50 of 50 places.
   - Teacher forcing shuts the wrong fovea to `ρ` 5.2e-4 after item 2.
   - Free writes lock it open in 795 of 1,000 acts.
+
+**G18 read by the lead** (relayed 08:09Z). The read was on FWS's `MEAN.1800`, with a host ruler (`tools/switch_ruler.py running=`) and
+FWS's own key. The evidence is read as `log₂ f(x) − log₂ Σ p f`, which is `log₂(m_s(x)/p(x))`. The ruler's held switch reproduces the
+engine's reads to the third digit (lowercase reversals 20.929 against 20.93 bits a row). Teacher-forced, held against running:
+- **G18a HELD.** Lowercase reversals' items 4 to 6 went from 4.213 to 0.013 bits a place.
+- **G18b HELD.** Items 1 to 3 went from 3.259 to 1.575.
+- **G18c HELD.** Whole rows went from 20.93 to 4.70 bits a row.
+- **G18d HELD.** Close-capitals went from 2.202 to 2.222, and the code panel moved −0.0015 bits a row over 256 rows.
+- The switch's mean on lowercase reversals went from 0.40 to 0.91.
+- Lowercase copies went from 12.56 to 12.71 (`ρ` 0.47 to 0.68), close-lowercase from 34.7 to 34.6, and four-digit products from 13.67
+  to 13.79. Every other cross kind moved by 0.01 or less.
+- **G18e** needs the writer. The lead is building the running switch into the engine (declared word `switched running`), with the
+  evidence's path back into her logits and the kinds held.
+
+**What the copies say.** On a lowercase copy the fovea holds 0.04 to 0.08 of the reference (FWM2), so opening the switch there costs a
+little. The copy's terms are the kinds (G16) and the landmark (G17), not the switch.
+
+**M9**, fixed at 08:10Z before it was written, in `meet.py`. At the field's own temperature, a free write equals the reference row with
+probability `2^(−c)`, where `c` is the row's teacher-forced code in bits. On the reference's path the running switch reads the same
+items. On M8b's synthetic act, the share of 20,000 free acts written whole stands within three standard errors of `2^(−c)`.
+
+**G19**, fixed at 08:10Z for the arm FWR. FWR runs from FWS0 with the running switch, 1,800 sections beside FWS, and is read at its
+mean:
+- **G19a.** Teacher-forced lowercase reversals' items 4 to 6 under 0.1 bits a place.
+- **G19b.** Items 1 to 3 within 0.3 of G18's 1.575.
+- **G19c.** Whole rows under 6 bits a row.
+- **G19d.** Close-capitals within 0.2 of FWS, the cross panel no more than 0.05 bits a row over FWS, and the code panel within ±0.02.
+
+The reason: lowercase never reaches the key, and on the moved sets the evidence opens the switch at the later items, where `π_i − r_i`
+then shrinks. So training moves the key little, and the read stands near G18's.
+
+**M9 scored** (08:12Z; `meet.py`, 3.0 s wall on one host thread). **HIT.** The act's teacher-forced code is 2.579 bits, so
+`2^(−c)` is 0.1674. Of 20,000 free acts, 0.1709 were written whole, 1.34 standard errors away. G18e can therefore be read before the
+build: the expected count of whole writes is `Σ_rows 2^(−c_row)` over the 96 rows of G18's teacher-forced read.
+
+**M9 read on the state by the lead** (relayed 08:11Z). The read was on FWS's `MEAN.1800`, over the cross panel, with every place of a
+row listed where the fovea holds, so each row's code is whole. Under FWS's own held switch, `Σ_rows 2^(−c_row)` expects 447.02 whole
+writes of 672, and 447 were written. By kind:
+
+| Kind | Expected | Written |
+|---|---|---|
+| Close-capitals | 16.5 | 16 |
+| Capital reversals | 29.3 | 27 |
+| Four-digit products | 8.2 | 7 |
+| Sums | 54.0 | 54 |
+| Differences | 56.0 | 58 |
+
+The writer draws from the read, so F25's 0 of 96 came from its code and not from its writer. Under the running switch the sum expects
+449.96 whole writes of 672:
+- lowercase reversals 2.73 of 32 (0.12 held);
+- lowercase copies 0.75 (0.42);
+- close-lowercase 0.00.
+
+- **G18e MISSED by M9's read:** about 3.5 of 96 are expected, against at least 6.
+- **The misread term.** My estimate of about 9 took all 96 lowercase rows as reversals. They are three kinds of 32, and only the
+  reversals are the switch's. I also took the synthetic's items 1 to 3 at 0.86 bits a place, where the state codes them at 1.58.
+
+**The reversal's row now sits at items 1 to 3.** The 4.70 bits a row are about three items at 1.58. Two terms share them:
+- the switch's prior at item 1, where no item of the act has been written yet, so only the key speaks (G13's term);
+- the fovea's own hold, the floor with the switch fully open, `−log₂ m_s(x)` (the fovea's kinds and the reversal's landmark).
+
+**G20**, fixed at 08:13Z for the lead: a host read on FWS's `MEAN.1800` of lowercase reversals under the running switch, item by item.
+- **G20a.** With the switch fully open (`ρ` = 1), items 1 to 3 code under 1.0 bits a place. More than a third of their 4.7 bits a row
+  is then the switch's prior, and not the fovea's hold.
+- **G20b.** Under the running switch, item 1 carries over 40% of items 1 to 3's code.
+- **G20c.** The switch before item 1 stands under 0.5.
+
+**G20 read by the lead** (relayed 08:15Z; FWS's `MEAN.1800`, lowercase reversals under the running switch, bits a place, `ρ` the switch
+before the item):
+
+| Item | Rows | Running | `ρ` = 1 | `ρ` before |
+|---|---|---|---|---|
+| 1 | 32 | 2.853 | 1.416 | 0.395 (median 0.411) |
+| 2 | 32 | 1.163 | 0.978 | 0.923 (median 0.982) |
+| 3 | 28 | 0.585 | 0.582 | 0.998 |
+| 4 to 6 | | 0.028, 0.003, 0.001 | the same | |
+
+Items 1 to 3 sum to 144.89 bits running and 92.93 at `ρ` = 1.
+
+- **G20a MISSED by its number:** with the switch fully open, items 1 to 3 code 1.010 bits a place, not under 1.0. Its clause holds: the
+  switch's prior is 0.359 of items 1 to 3's code, more than a third.
+- **G20b HELD:** item 1 carries 0.630 of items 1 to 3's running code.
+- **G20c HELD:** the switch before item 1 stands at 0.395.
+
+For contrast:
+- capital reversals' item 1 codes 0.146 running and 0.120 at `ρ` = 1, with `ρ` 0.83;
+- lowercase copies' item 1 codes 4.17 running and 4.81 at `ρ` = 1.
+
+**G20a's misread term.** I spread G9's series floor (2.48 bits a row on FWA) evenly over items 1 to 3. The fovea's floor stands where no
+item of the act agrees yet: 1.42 bits at item 1, 0.98 at item 2 and 0.58 at item 3. It falls as the mirror gathers agreement.
+
+**The floor is the kinds' key** (`crates/engine/src/field/fovea.rs`). The fovea's evidence for a source, `E_d = Σ code` over the places
+that agree back from the present, is already Bayes' running posterior. `2^(E_d) = Π 1/p(x_j)` is the ratio of a source that writes `x_j`
+surely to her face. So the running law already stands inside the fovea, and what remains at items 1 and 2 is its prior:
+- **At item 1** nothing agrees yet. Only a centre's prior and the kinds' log-weight from her read and `q̄` speak: capitals 0.12 bits,
+  lowercase 1.42.
+- **At item 2** the held lag and the mirror share item 1's agreement (the module's own note: the held lag of the same agreement stands a
+  bit over the mirror). Only the kinds' key splits them.
+
+Her read at the act's place carries the set into the kinds' key, as it did into the switch's (G10). This is G16's term, and on lowercase
+reversals it is the larger term: 2.98 bits a row of floor, against 1.63 of the switch's prior.
+
+**G21**, fixed at 08:18Z for the lead: G16's read extended to the reversals. It is a host read on FWS's `MEAN.1800` under the running
+switch, with no training. The kinds' key reads `q̄` alone, its weights founded by a fit on the joint code over the moved sets, and
+lowercase is held out and read whole.
+- **G21a.** Lowercase reversals' item 1 at `ρ` = 1 falls from 1.42 to under 0.6 bits a place.
+- **G21b.** Item 2 at `ρ` = 1 falls from 0.98 to under 0.4.
+- **G21c.** Lowercase reversals' whole rows under the running switch fall from 4.70 to under 3.2 bits a row.
+- **G21d.** `Σ_rows 2^(−c_row)` over the 32 lowercase reversal rows rises from 2.73 to over 5.
+- **G21e.** Capital reversals' item 1 is no worse than 0.146 + 0.05.
+
+**G13's two terms**, fixed for the lead at 08:18Z (relayed question of 08:16Z).
+1. **A row's information is its covector squared**: `I_row = ln 2 · G²`, with `G = Σ_t δsw_t` over the act's places, in bits of code a
+   bit of logit. The act's regime is a hidden label, so the row's Fisher information is its expected squared score. For an act-level
+   mixture this is `E[(R − ρ₀)²] = Var R = ρ₀(1 − ρ₀) − E[R(1 − R)]`: it equals `ρ₀(1 − ρ₀)` where acts reveal the regime, and is less
+   where they do not.
+   - `G²` is non-negative row by row, where the observed form can go negative and break the rank-one step.
+   - It is unbiased for the information.
+   - It is zero on a row that leaves the switch where it was, which told the key nothing.
+   - In bits of code and of logit the covector carries no `ln 2` and the curvature carries one (a Bernoulli's is `ln 2 · ρ(1 − ρ)`).
+   - The step `G/(1 + I xᵀPx)` saturates at large `G`, so no single row throws the key.
+2. **Outside every act the bias is split.** `b_act` stands in the act's key `x = (q̄, 1)`, and `b_out` stands alone outside acts. Both
+   are founded at the start state's `b`, so the split changes nothing at founding.
+   - The act's key takes the rows' steps, and `b_out` keeps the comparison and rate it has in FWR.
+   - One coordinate under both would let about 10⁴ prose places a section pin the act's intercept.
+   - Holding prose would leave prose's switch at an intercept no prose place charges.
+3. **`P₀`** uses the same information as the steps: `(Σ_rows ln 2 · G_row² x xᵀ + Λ)⁻¹`, at the refit's optimum under the running
+   switch, with `Λ` the fit's own regulariser.
+   - No leak on `P` in this arm.
+   - A store's finite quality would leak `P⁻¹` at the key's drift rate. That is a later term, once the arm shows how fast the key drifts.
+
+**G22**, fixed at 08:18Z for G13's arm beside FWR, from the same start state, 1,800 sections, read at its mean. G13 as fixed was for an
+arm beside F26, which will not run.
+- **G22a.** The switch before item 1 on lowercase reversals stands over 0.55. The key follows its own state's geometry toward G10's fit
+  on FWA's mean, 0.66.
+- **G22b.** Lowercase reversals' whole rows code at least 0.6 bits a row under FWR's.
+- **G22c.** Close-capitals within 0.2 bits a row of FWR, the cross panel no more than 0.05 over FWR, and the code panel within ±0.02.

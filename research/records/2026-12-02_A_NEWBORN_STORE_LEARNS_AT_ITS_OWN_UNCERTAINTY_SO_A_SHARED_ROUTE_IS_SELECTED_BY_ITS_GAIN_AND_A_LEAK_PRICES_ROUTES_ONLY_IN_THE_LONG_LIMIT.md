@@ -381,6 +381,73 @@ from the series it is `D(m_s‖p)`, so each regime's own writes confirm it. Take
 The lock is a choice the first items make, and the key's prior decides where it falls. G18 reads the running switch on FWS's mean,
 teacher-forced and in the writer, with no training.
 
+**G18 held** (the lead, 08:09 UTC). The read used a host ruler on FWS's mean with FWS's own key, and its held switch reproduces the
+engine's reads to the third digit. Teacher-forced, the running switch took lowercase reversals:
+- at items 4 to 6, from 4.21 to 0.013 bits a place;
+- at items 1 to 3, from 3.26 to 1.58;
+- over whole rows, from 20.9 to 4.70 bits a row.
+
+The switch's mean there went from 0.40 to 0.91. Close-capitals moved from 2.20 to 2.22, the code panel by −0.0015 bits a row, and every
+other cross kind by 0.01 or less except three:
+- **Lowercase copies** went from 12.56 to 12.71. There the fovea holds 0.04 to 0.08 of the reference, so the copy's terms are the kinds
+  (G16) and the landmark (G17), not the switch.
+- **Close-lowercase** went from 34.7 to 34.6.
+- **Four-digit products** went from 13.67 to 13.79.
+
+The lead is building the switch into the engine. In that build the evidence's path back into her logits and the kinds is held:
+- **Into her logits** the evidence's covector at each earlier item is `−(m_s − p)`. Descent would pay her face to move off the fovea's
+  symbols so that the series' evidence reads larger, which is the gate's failure turned around.
+- **Into the kinds** it is `F_k(x_j)/f(x_j) − E_(m_s)[F_k/f]`, an agreement credit with M7b's sign, which can be its own arm.
+
+**A free write's whole row is read from its code** (M9). At the field's own temperature a free write equals the reference row with
+probability `2^(−c)`, where `c` is the row's teacher-forced code, because on the reference's path the running switch reads the same
+items. On the synthetic act, 0.1674 was expected and 0.1709 of 20,000 free acts were written whole. So the whole writes a build should
+show are `Σ_rows 2^(−c_row)`, read before it, and a writer that writes far fewer draws from something other than the read.
+
+**The writer draws from the read** (the lead, 08:11 UTC). M9 was read on FWS's mean over the cross panel, every place of a row listed
+where the fovea holds:
+- Under FWS's own switch, `Σ_rows 2^(−c_row)` expects 447.02 whole writes of 672, and 447 were written. Every kind agrees within its
+  draw: sums 54.0 against 54, differences 56.0 against 58.
+- So F25's 0 of 96 came from its code, not from its writer.
+- Under the running switch, 449.96 are expected, with lowercase reversals at 2.73 of 32 (0.12 held). About 3.5 of the 96 lowercase
+  moves are expected, and G18e misses: my estimate took all 96 as reversals.
+
+A reversal's row now sits at items 1 to 3, about 1.58 bits a place. Two terms share it:
+- the switch's prior at item 1, where only the key speaks (G13);
+- the fovea's own hold, the floor with the switch fully open.
+
+G20 splits them with no build.
+
+**G20 split them** (the lead, 08:15 UTC; lowercase reversals on FWS's mean). With the switch fully open, items 1 to 3 cost 1.42, 0.98
+and 0.58 bits a place, and items 4 to 6 cost 0.03 or less. Under the running switch, item 1 costs 2.85 (`ρ` before it 0.395) and item
+2 1.16 (`ρ` 0.92). So the switch's prior holds 1.63 bits of the row, and the fovea's floor holds 2.98. Capital reversals' item 1 costs
+0.12 at the floor, and lowercase copies' item 1 costs 4.81.
+
+**One law at two levels.** The fovea's evidence for a source, the code her face paid over the places that agree back from the present,
+is already the running posterior: `2^(E_d) = Π 1/p(x_j)` is the ratio of a source that writes each `x_j` surely to her face. The switch
+now runs by the same law one level up: whether the fovea applies, then which source it reads. Both are regimes fixed over an act. Each
+is founded by a key and charged by the act's own written items.
+
+What remains at a reversal's first items is the lower level's key:
+- **At item 1** no source agrees yet, so a centre's prior and the kinds' log-weight from her read speak alone.
+- **At item 2** the held lag and the mirror share item 1's agreement, so only the key splits them.
+
+Her read at the act's place carries the set into the kinds' key, as it did into the switch's (G10). G21 reads the kinds keyed on the
+question alone.
+
+**A key's own gain takes a row's covector squared** (G13's terms, fixed at 08:18 UTC). The act's regime is a hidden label, so the
+information a row gives the key is the expected square of its score. For an act-level mixture the score at the prior's logit is
+`ρ₀ − R`, and `E[(R − ρ₀)²] = Var R = ρ₀(1 − ρ₀) − E[R(1 − R)]`. That is the full Bernoulli information where acts reveal the regime,
+and less where they do not.
+
+`I_row = ln 2 · G²`, with `G` the act's summed covector at the key:
+- it is non-negative row by row, where the observed curvature can turn negative;
+- it is zero on a row that left the switch where it was;
+- its rank-one step `G/(1 + I xᵀPx)` saturates, so no single row throws the key.
+
+Prose places keep a bias of their own outside the act's key. About 10⁴ of them a section would otherwise pin the act's intercept. G22 is
+that arm's guess.
+
 ## 7. What this could repeat
 
 - **A temperature set by hand.** `P₀` is read from her face's spread, and the gain cools by the store's own information.
@@ -396,8 +463,8 @@ The guesses were fixed at 05:48 UTC before the check was written ([GUESSES](rece
 it was run. Four of the five arms hit. R2 missed on `b` at 40,000 sections (0.74 against a range of 0.8 to 1.3). The meet's
 guesses M1 to M4 were fixed at 05:56 UTC, before `meet.py` was written, and all four hit; M5 was fixed at 06:13 UTC before it was
 written, and hit; M6 was fixed at 06:19 UTC and hit, after its first run was corrected for an M-step that held only where `Z = 1`
-(GUESSES keeps both runs); M7 was fixed at 06:27 UTC, M7a hit and M7b missed its stated bound by the check's own round-off. M8 was fixed at 08:02 UTC before it was written; M8a and M8c hit, and M8b held three of its counts and missed the held switch's items 1 to 3 by 0.02. Of the lead's reads of this pass's guesses, G5 held once and missed once, G6 held three times and missed once, G7
-held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts, G10 held once and missed three times, G11 missed all four (the fourth on the better side), G12 and G17 held, G14 held half and G15 missed; each miss's term is named in §6 and in GUESSES.
+(GUESSES keeps both runs); M7 was fixed at 06:27 UTC, M7a hit and M7b missed its stated bound by the check's own round-off. M8 was fixed at 08:02 UTC before it was written; M8a and M8c hit, and M8b held three of its counts and missed the held switch's items 1 to 3 by 0.02. M9 was fixed at 08:10 UTC before it was written, and hit, and the lead's read of it on FWS's state found the writer drawing from the read (447.02 expected, 447 written). Of the lead's reads of this pass's guesses, G5 held once and missed once, G6 held three times and missed once, G7
+held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts, G10 held once and missed three times, G11 missed all four (the fourth on the better side), G12 and G17 held, G14 held half and G15 missed, G18 held on its four teacher-forced counts and missed its writes, G20 held two counts and missed one by its number (1.010 against 1.0); each miss's term is named in §6 and in GUESSES.
 
 R2's misread term: I took `b`'s climb under the leak to relax at the leak's own rate. That holds only when the comparison's own mode is
 fast against the leak, and here the line's rate times the residual is no faster (`η/ε = 4`).

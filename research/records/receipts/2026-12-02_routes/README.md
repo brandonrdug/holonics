@@ -19,12 +19,16 @@ Both checks are synthetic only. No state of the machine is read, and no card is 
   - G16 and G17, fixed at 07:02 UTC (G17 held: 32 of 32 rows of every move kind of every set).
   - G11's score from the lead's read of F26 (07:57 UTC; all four missed, the fourth on the better side), and M8 and G18, fixed at
     08:02 UTC on the switch run along the act (M8a and M8c hit, M8b held three counts and missed one by 0.02).
+  - G18's read by the lead (08:09 UTC; four counts held), and M9 and G19, fixed at 08:10 UTC (M9 hit);
+  - M9 read on the state by the lead (08:11 UTC: 447.02 whole writes expected, 447 written, so G18e missed), and G20, fixed at
+    08:13 UTC.
+  - G20's read by the lead (08:15 UTC; two held, one missed by its number), and G21, G13's two terms and G22, fixed at 08:18 UTC.
 - `checks.py` holds the two routes under the line's rate, under a leak, with fresh sets and with the store's own gain. Run it with
   `python3 -I checks.py` (numpy).
 - `checks.out` is its output: 2.6 s wall time on one host thread of a cloud container.
 - `meet.py` holds the meet's covector with the precisions held and through them, the spread it is weighed by, and a fixed rate's
   standing spread. Run it with `python3 -I meet.py`.
-- `meet.out` is its output: 1.1 s wall time on one host thread.
+- `meet.out` is its output: 3.0 s wall time on one host thread.
 
 ## Scores
 
@@ -50,6 +54,8 @@ faster than the leak (`η/ε = 4`).
 - M8: the running switch's step is the responsibility read back in the switch's units to 4e-15. On a synthetic lowercase-reversal act
   it codes items 1 to 3 at 0.86 bits a place and items 4 to 6 at 0.001, against 1.98 and 1.49 held. A confidently wrong fovea is shut
   by teacher forcing after two items and locked open by free writes in 795 of 1,000 acts.
+- M9: a free write equals the reference row with probability `2^(−c)`, `c` its teacher-forced code. On the synthetic act 0.1674 was
+  expected and 0.1709 of 20,000 free acts were written whole (1.34 standard errors).
 - M1 and M2: the covectors agree with central differences to 1.7e-8 (precisions held) and to 3.7e-9 (through the precisions).
 - M3: the face alone codes 2.322 bits a row, the `1/H` meet 2.456 and the `1/(τH)` meet 1.231.
 - M4: a fixed rate's standing spread reads 0.987, 1.010 and 0.980 of `η/2` at `p` = 0.5, 0.9 and 0.99.
@@ -59,4 +65,4 @@ faster than the leak (`η/ε = 4`).
   `ρ` to 0.0001 and codes her face alone (0.738 against 0.737), where the fovea's own code sets it to 1.0.
 
 **On the lead's state.** G3 was scored by the lead (two counts missed, one held), and so were G5 and G6 (in GUESSES with their
-misread terms), and so were G7 to G10. G11 was scored from F26. G4, G13, G16 and G18 await its reads and arms.
+misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G4, G16, G19, G21 and G22 await its reads and arms.
