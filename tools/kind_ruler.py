@@ -1,7 +1,7 @@
 #!/usr/bin/env -S python3 -I
 """A ruler on the host: the fovea's kinds weighed by the question alone, fitted by the joint code under the running switch.
 
-Usage: python3 tools/kind_ruler.py SWITCH PARTS [PARTS ...] [held=WORD] [steps=N] [found=OUT] [fixbias=C0,C1] [calibrate]
+Usage: python3 tools/kind_ruler.py SWITCH PARTS [PARTS ...] [held=WORD] [steps=N] [found=OUT] [fixbias=C0,C1] [head] [owncentres] [calibrate]
 
 PARTS is `athena host complete-language read-kind-parts`'s output (per reference place: the row's label, the place's offset from the
 act's first place, the written symbol, her own face's codes on 2^-20 bits, the question's mean read on 2^-16, and each of the fovea's
@@ -23,6 +23,9 @@ import sys
 
 import numpy as np
 
+HEAD = False
+OWN_CENTRES = False
+
 
 def load(path):
     rows = []
@@ -38,7 +41,8 @@ def load(path):
                 c, e, k = tok.split(":")
                 hyps.append((int(c), float(e) / 2.0**20, int(k)))
         terms = np.array(w[6].split(), dtype=float) / 65536.0 if len(w) > 6 and w[6].strip() else None
-        rows.append((label, kind, off, x, cp, q, hyps, terms))
+        qh = np.array(w[7].split(), dtype=float) / 65536.0 if len(w) > 7 and w[7].strip() else None
+        rows.append((label, kind, off, x, cp, q, hyps, terms, qh))
     seen, fit = {}, set()
     for label, kind, *_ in rows:
         if label in fit or any(label == r for r in seen.get(kind, [])):
@@ -56,6 +60,8 @@ class Places:
         self.A = len(places[0][4])
         self.x = np.array([p[3] for p in places])
         self.q = np.array([p[5] for p in places])
+        # the kinds' key's operand: the question's head's mean read where the dump carries it (`head`), else the question's whole
+        self.qk = np.array([p[8] if (HEAD and p[8] is not None) else p[5] for p in places])
         logp = -np.array([p[4] for p in places])
         p = np.exp2(logp - logp.max(axis=1, keepdims=True))
         self.p = p / p.sum(axis=1, keepdims=True)
@@ -107,6 +113,24 @@ class Places:
         m /= m.sum(axis=1, keepdims=True)
         return -np.log2(np.maximum(m[np.arange(self.n), self.x], 1e-300)), m, fp, rho
 
+    def own_centres(self, wz, f, K):
+        """d (−log₂ f(x)) / d ell_k = W_k − F_k(x)/f(x) [n, K], zero where the fovea weighs nothing."""
+        W = np.zeros((self.n, K))
+        np.add.at(W, (self.hp, self.hk), wz)
+        on = self.hc == self.x[self.hp]
+        Fx = np.zeros((self.n, K))
+        np.add.at(Fx, (self.hp[on], self.hk[on]), wz[on])
+        fx = np.maximum(f[np.arange(self.n), self.x], 1e-300)
+        out = W - Fx / fx[:, None]
+        out[~self.has] = 0.0
+        return out
+
+    def centre_share(self, wz, K):
+        """the centres' share of the fovea's face at each place, Σ_(k ≥ 2) W_k."""
+        W = np.zeros((self.n, K))
+        np.add.at(W, (self.hp, self.hk), wz)
+        return W[:, 2:].sum(axis=1)
+
     def grad_ell(self, f, wz, rho, m, fp, K):
         """d code (bits) / d ell_k (bits) [n, K], the running switch held."""
         c = m.copy()
@@ -126,9 +150,12 @@ def main(argv):
         return 2
     ints = [int(v) for v in open(argv[0]).read().split()]
     a_sw, b_sw = np.array(ints[:-1], dtype=float), ints[-1]
+    global HEAD, OWN_CENTRES
+    HEAD = "head" in argv
+    OWN_CENTRES = "owncentres" in argv
     held = next((p.split("=", 1)[1] for p in argv if p.startswith("held=")), None)
     steps = int(next((p.split("=", 1)[1] for p in argv if p.startswith("steps=")), "300"))
-    paths = [p for p in argv[1:] if "=" not in p and p != "calibrate"]
+    paths = [p for p in argv[1:] if "=" not in p and p not in ("calibrate", "head", "owncentres")]
     data = [load(p) for p in paths]
     K = 1 + max(k for rows, _ in data for r in rows for (_, _, k) in r[6])
     if "calibrate" in argv:
@@ -144,8 +171,8 @@ def main(argv):
     out_of_fit = lambda kind: held is not None and held in kind
     fit_places = [r for rows, fit in data for r in rows if r[0] in fit and not out_of_fit(r[1])]
     fp_ = Places(fit_places, K)
-    mu, sd = fp_.q.mean(axis=0), fp_.q.std(axis=0) + 1e-9
-    D = fp_.q.shape[1]
+    mu, sd = fp_.qk.mean(axis=0), fp_.qk.std(axis=0) + 1e-9
+    D = fp_.qk.shape[1]
     Wt = np.zeros((K, D))
     B = np.zeros(K)
     m1w, v1w, m1b, v1b = np.zeros_like(Wt), np.zeros_like(Wt), np.zeros_like(B), np.zeros_like(B)
@@ -165,17 +192,21 @@ def main(argv):
         zz = (q[:, None, :] - mu_k[None, :, :]) / sd[None, None, :]
         return np.einsum("nkd,kd->nk", zz, Wt) + B
 
-    z = (fp_.q - mu) / sd
+    z = (fp_.qk - mu) / sd
     ell0 = fp_.q @ a_sw / 2.0**24 + b_sw / 2.0**16
     if fixed is not None:
         B[: len(fixed)] = fixed
     for step in range(1, steps + 1):
-        ell = ells(fp_.q)
+        ell = ells(fp_.qk)
         f, wz = fp_.face(ell)
         rho = fp_.run_rho(f, ell0)
         c, m, fpp, rho2 = fp_.codes(f, rho)
         ge = fp_.grad_ell(f, wz, rho2, m, fpp, K)
-        zz = (fp_.q[:, None, :] - mu_k[None, :, :]) / sd[None, None, :]
+        if OWN_CENTRES:
+            # the fovea's own comparison at the centres (the engine's `own-centres`; the formal thread's G29): each centre's covector of the
+            # fovea's own code of the written symbol, W_k − F_k(x)/f(x), wherever the fovea weighs hypotheses
+            ge[:, 2:] += fp_.own_centres(wz, f, K)[:, 2:]
+        zz = (fp_.qk[:, None, :] - mu_k[None, :, :]) / sd[None, None, :]
         gw = np.einsum("nk,nkd->kd", ge, zz) / fp_.n + 1e-3 * Wt
         # the founding's finite quality (the formal thread, 08:53 UTC): a centre that always reads the reference on the moved sets climbs
         # toward a store at rest; the fit's own prior holds the biases as it holds the slopes
@@ -207,10 +238,15 @@ def main(argv):
         read = [r for r in rows if r[0] not in fit or out_of_fit(r[1])]
         pl = Places(read, K)
         e0 = pl.q @ a_sw / 2.0**24 + b_sw / 2.0**16
-        ell = ells(pl.q)
-        f, _ = pl.face(ell)
+        ell = ells(pl.qk)
+        f, wz = pl.face(ell)
         rho = pl.run_rho(f, e0)
         report(path, read, pl, f, rho, "KIND_READ")
+        cs = pl.centre_share(wz, K)
+        for k in sorted({r[1] for r in read}):
+            i1 = [i for i, r in enumerate(read) if r[1] == k and r[2] == 0]
+            if i1 and "copy" in k:
+                print(f"KIND_CENTRES {path.split('/')[-1]} {k} item1_centre_share={cs[i1].mean():.3f}")
     return 0
 
 

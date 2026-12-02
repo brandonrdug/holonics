@@ -419,6 +419,8 @@ impl<'c> Resident<'c> {
         let meet_ab = fovea.map_or(0, |f| (f.7).2);
         // [the lead, December 2] under the switched series her covector is the joined residual at full weight
         let switch_rho = fovea.map_or(0, |f| (f.7).3);
+        // [the lead, December 2, the formal thread's G28] the kinds' question: the head's mean read after the whole's where the kinds read it
+        let kinds_q = |qbp: u64| -> u64 { qbp + if field.fovea.as_ref().is_some_and(|f| f.asked && f.head) { (sites * field.declaration.width * std::mem::size_of::<i32>()) as u64 } else { 0 } };
         let (mut mp, mut tp, mut dzp) = match shares {
             Some((_, _, _, own_m, own_t)) if meet_ab == 0 && switch_rho == 0 => (own_m, own_t, dz.device_ptr()),
             _ => (masses.device_ptr(), totals.device_ptr(), dz.device_ptr()),
@@ -453,6 +455,16 @@ impl<'c> Resident<'c> {
                 self.launch("field_switch_kinds_back", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut dzq), arg(&mut bp), arg(&mut wt), arg(&mut wm), arg(&mut tot), arg(&mut pw), arg(&mut pc), arg(&mut ps), arg(&mut h), arg(&mut kq), arg(&mut rp), arg(&mut dbp), arg(&mut dsp)])?;
                 if kk == 0 && hp > 0 {
                     return Err(TowerError::Refused("the switched series with a prior and no weighing is not built on the card"));
+                }
+                // [the lead, December 2, the formal thread's G29] the fovea's own comparison under the switched series, as under the budget
+                // (`field_switch_own`, the host's `FoveaRows::hypotheses_own`), at the compared sites
+                let ownw = field.fovea.as_ref().map_or(0u32, |f| if f.own { 1 } else if f.own_centres { 2 } else { 0 });
+                if ownw != 0 && kk > 0 {
+                    let wm: Vec<u64> = site_weight.iter().map(|&(m, _)| m).collect();
+                    let wm_c = self.timed(Kind::Copy, || self.take_up(&wm)).map_err(device)?;
+                    let Some((_, _, fnp, _, _, _, (_, _, _, _, _, _, _, nonep), _)) = fovea else { return Err(TowerError::Refused("the fovea's own comparison with no fovea")) };
+                    let (mut fnq, mut wt2, mut wm2, mut tot2, mut pw2, mut pc2, mut h2, mut k2, mut nn2, mut ow2, mut wmc, mut dbp2) = (fnp, wtp, wmp, totp, pwp, pcp, hp, kk, nonep, ownw, wm_c.device_ptr(), dbk.device_ptr());
+                    self.launch("field_switch_own", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut fnq), arg(&mut wt2), arg(&mut wm2), arg(&mut tot2), arg(&mut pw2), arg(&mut pc2), arg(&mut h2), arg(&mut k2), arg(&mut nn2), arg(&mut ow2), arg(&mut wmc), arg(&mut dbp2)])?;
                 }
                 Some((dbk, dsw))
             }
@@ -606,7 +618,7 @@ impl<'c> Resident<'c> {
         // [the lead, December 2] Under the switched series, the kinds' sums and her read's return, and the switch's sums
         if let (Some((dbk, dsw)), Some((_, _, _, _, _, _, (_, _, _, _, _, wup, kk, _), (qbp, sw, _, _)))) = (switch_back.as_ref(), fovea) {
             if kk > 0 {
-                self.fovea_kinds_finish(words, dbk, fread, qbp, wup, kk, sw, dr.device_ptr(), sites, dw)?;
+                self.fovea_kinds_finish(words, dbk, fread, kinds_q(qbp), wup, kk, sw, dr.device_ptr(), sites, dw)?;
             }
             let sums = self.timed(Kind::Alloc, || self.take::<i128>(dw + 1)).map_err(device)?;
             let (mut dsp, mut qp, mut one, mut sp) = (dsw.device_ptr(), qbp, 1u32, sums.device_ptr());
@@ -665,7 +677,7 @@ impl<'c> Resident<'c> {
                 let dbk = self.timed(Kind::Alloc, || self.take::<i128>((sites * k).max(1))).map_err(device)?;
                 let (mut cmp, mut bp, mut wt, mut wm, mut tot, mut pw, mut pc, mut ps, mut h, mut kq, mut ab, mut dbp) = (cm.device_ptr(), bins, wtp, wmp, totp, pwp, pcp, psp, hp, kk, abp, dbk.device_ptr());
                 self.launch("field_meet_kinds_back", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut cmp), arg(&mut bp), arg(&mut wt), arg(&mut wm), arg(&mut tot), arg(&mut pw), arg(&mut pc), arg(&mut ps), arg(&mut h), arg(&mut kq), arg(&mut ab), arg(&mut dbp)])?;
-                self.fovea_kinds_finish(words, &dbk, fread, qbp, wup, kk, sw, dr.device_ptr(), sites, dw)?;
+                self.fovea_kinds_finish(words, &dbk, fread, kinds_q(qbp), wup, kk, sw, dr.device_ptr(), sites, dw)?;
             } else if hp > 0 {
                 return Err(TowerError::Refused("the meet with a prior and no weighing is not built on the card"));
             }
@@ -696,7 +708,7 @@ impl<'c> Resident<'c> {
                         let ownw = field.fovea.as_ref().map_or(0u32, |f| if f.own { 1 } else if f.own_centres { 2 } else { 0 });
                         let (mut nonep, mut ownq, mut wmc) = (nonep_f, ownw, wm_c.device_ptr());
                         self.launch("field_fovea_kinds_back", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut fc), arg(&mut fv), arg(&mut fnn), arg(&mut wt), arg(&mut wm), arg(&mut tot), arg(&mut pw), arg(&mut pc), arg(&mut ps), arg(&mut h), arg(&mut kq), arg(&mut tk), arg(&mut dgp2), arg(&mut gp2), arg(&mut dp), arg(&mut dbp), arg(&mut nonep), arg(&mut ownq), arg(&mut wmc)])?;
-                        self.fovea_kinds_finish(words, &dbk, fread, qbp, wup, kk, sw, dr.device_ptr(), sites, dw)?;
+                        self.fovea_kinds_finish(words, &dbk, fread, kinds_q(qbp), wup, kk, sw, dr.device_ptr(), sites, dw)?;
                     } else if hp > 0 {
                         let pb = self.timed(Kind::Alloc, || self.take::<i128>(hp as usize)).map_err(device)?;
                         let (mut fc, mut fv, mut fnn, mut pc, mut ps, mut h, mut dp, mut pbp) = (fcp, fvp, fnp, pcp, psp, hp, dpi.device_ptr(), pb.device_ptr());

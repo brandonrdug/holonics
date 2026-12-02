@@ -2787,16 +2787,43 @@ impl<'c> Resident<'c> {
                 let kt = self.timed(Kind::Alloc, || self.take::<i64>((sites * kk).max(1))).map_err(device)?;
                 let sw = if kk == 0 { 0 } else { f.slope_width() };
                 let dw_f = f.width;
-                let qbar = self.timed(Kind::Alloc, || self.take::<i32>(if needq { (sites * dw_f).max(1) } else { 1 })).map_err(device)?;
+                // [the lead, December 2, the formal thread's G28] where the kinds read the question's head, its mean read stands after the
+                // question's whole in the same buffer (`[sites][D]` twice), the switch reading the first and the kinds the second
+                let head = asked && f.head;
+                let qbar = self.timed(Kind::Alloc, || self.take::<i32>(if needq { (sites * dw_f * if head { 2 } else { 1 }).max(1) } else { 1 })).map_err(device)?;
                 if needq {
                     let (mut rp, mut ap, mut qp, mut qbp) = (fread.device_ptr(), acts_up.device_ptr(), quest_up.device_ptr(), qbar.device_ptr());
                     self.launch("field_fovea_question", Self::cells((sites * dw_f) as u64), THREADS, &mut [arg(words), arg(&mut rp), arg(&mut ap), arg(&mut qp), arg(&mut qbp)])?;
                 }
+                // the head's end at each act site, read on the host from her face's codes before the fovea (`FoveaRows::head_end`), the
+                // head's mean read by the same kernel with that end in place of the act's first place
+                if head {
+                    let cs = self.timed(Kind::Copy, || self.card.fetch_range(&codes, 0, sites)).map_err(device)?;
+                    let (heard, acts) = (self.strand_heard.borrow(), self.strand_acts.borrow());
+                    let mut ends = vec![u32::MAX; sites];
+                    let mut base = 0usize;
+                    for (r, region) in regions.iter().enumerate() {
+                        let n = heard[r] as usize;
+                        let len = region.classes.len();
+                        let spans: &[(usize, usize, usize)] = acts.get(r).map_or(&[], Vec::as_slice);
+                        let open = &cs[(base + n).min(base + len)..base + len];
+                        for t in n..len {
+                            if let Some((q, a)) = holonics_engine::field::question_at(spans, t - n) {
+                                ends[base + t] = holonics_engine::field::fovea::FoveaRows::head_end(open, q, a) as u32;
+                            }
+                        }
+                        base += len;
+                    }
+                    let ends_up = self.card.upload(&ends).map_err(device)?;
+                    let (mut rp, mut ap, mut qp, mut qbp) = (fread.device_ptr(), ends_up.device_ptr(), quest_up.device_ptr(), qbar.device_ptr() + (sites * dw_f * std::mem::size_of::<i32>()) as u64);
+                    self.launch("field_fovea_question", Self::cells((sites * dw_f) as u64), THREADS, &mut [arg(words), arg(&mut rp), arg(&mut ap), arg(&mut qp), arg(&mut qbp)])?;
+                }
+                let qkinds = qbar.device_ptr() + if head { (sites * dw_f * std::mem::size_of::<i32>()) as u64 } else { 0 };
                 let tkind = self.timed(Kind::Alloc, || self.take::<u32>(if kk > 0 { sites.max(1) } else { 1 })).map_err(device)?;
                 let wmir = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(if kk > 0 { (sites * a).max(1) } else { 1 })).map_err(device)?;
                 let ftot = self.timed(Kind::Alloc, || self.take::<i128>(sites.max(1))).map_err(device)?;
                 if kk > 0 {
-                    let (mut rp0, mut wp0, mut k0, mut ktp0, mut sw0, mut qb0, mut ap0) = (fread.device_ptr(), weigh_up.device_ptr(), kk as u32, kt.device_ptr(), sw as u32, qbar.device_ptr(), acts_up.device_ptr());
+                    let (mut rp0, mut wp0, mut k0, mut ktp0, mut sw0, mut qb0, mut ap0) = (fread.device_ptr(), weigh_up.device_ptr(), kk as u32, kt.device_ptr(), sw as u32, qkinds, acts_up.device_ptr());
                     self.launch("field_fovea_kind_terms", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut rp0), arg(&mut wp0), arg(&mut k0), arg(&mut ktp0), arg(&mut sw0), arg(&mut qb0), arg(&mut ap0)])?;
                 }
                 let (mut cp2, mut wp2, mut np2, mut tp2, mut w2p2, mut pv2, mut mr2) = (codes.device_ptr(), weights.device_ptr(), none.device_ptr(), ftop.device_ptr(), weights2.device_ptr(), preview, u32::from(f.mirror));

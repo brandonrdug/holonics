@@ -566,12 +566,15 @@ impl Constitution {
             let own = words.last() == Some(&"own");
             let own_centres = words.last() == Some(&"own-centres");
             let words = if own || own_centres { &words[..words.len() - 1] } else { &words[..] };
+            // [the lead, December 2] `head` after `asked` and `question` ([`crate::field::fovea::FoveaRows::head`])
+            let head = words.last() == Some(&"head");
+            let words = if head { &words[..words.len() - 1] } else { words };
             // [the lead, December 2] `question` after `asked` ([`crate::field::fovea::FoveaRows::question_only`])
             let question_only = words.last() == Some(&"question");
             let words = if question_only { &words[..words.len() - 1] } else { words };
             let asked = words.last() == Some(&"asked");
-            if question_only && !asked {
-                return refuse("a fovea's `question` not after `asked`");
+            if (question_only || head) && !asked {
+                return refuse("a fovea's `question` or `head` not after `asked`");
             }
             let words = if asked { &words[..words.len() - 1] } else { words };
             let weighed = words.last() == Some(&"weighed");
@@ -597,6 +600,7 @@ impl Constitution {
             let mut fovea = crate::field::fovea::FoveaRows::read(a, dw, k, mirror, prior, weigh, own, asked, own_centres, meet, switch)?;
             fovea.running = running;
             fovea.question_only = question_only;
+            fovea.head = head;
             if gained && gain.len() != fovea.gain_len() {
                 return refuse("a fovea's gain line that is not the upper triangle of its key's square");
             }

@@ -3466,17 +3466,48 @@ pub fn read_switch_parts(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [measurement; the formal thread's G17, December 2] **The news level's single change point over a question**: her own face's share of
+/// each written symbol at places 1 to `from − 1` (`strand_budget_at`), its code, and the split into two runs whose mean news most
+/// separates, a rise (`n1 n2 / n (m2 − m1)²` with `m2 > m1`, on the code's grain, compared as rationals): the first place of the later
+/// run, 0 where no split rises. A ruler's read of where a question's template ends and its operand begins.
+fn news_edge(field: &holonics_engine::field::Constitution, classes: &[usize], from: usize, past: bool, second: bool, acts: &[(usize, usize, usize)]) -> std::result::Result<usize, String> {
+    let routes = field.strand_budget_at(classes, past, second, acts).map_err(|e| e.to_string())?;
+    let one = 1u128 << holonics_engine::field::FACE_BITS;
+    let code = |t: usize| -> i64 { holonics_engine::field::ratio_code((routes[t - 1][2].max(1)) as u128, one) };
+    let c: Vec<i128> = (1..from).map(|t| i128::from(code(t))).collect();
+    let total: i128 = c.iter().sum();
+    let n = c.len() as i128;
+    let mut best = (0i128, 1i128, 0usize);
+    let mut left = 0i128;
+    for k in 1..c.len() {
+        left += c[k - 1];
+        let (n1, n2) = (k as i128, n - k as i128);
+        let diff = (total - left) * n1 - left * n2; // (m2 − m1) n1 n2
+        if diff <= 0 {
+            continue;
+        }
+        // the separation n1 n2 / n (m2 − m1)² = diff² / (n n1 n2)
+        let (num, den) = (diff / 1024 * (diff / 1024), n * n1 * n2);
+        if num * best.1 > best.0 * den {
+            best = (num, den, k + 1);
+        }
+    }
+    Ok(best.2)
+}
+
 /// [measurement; the lead, December 2, the formal thread's G21] `read-kind-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE
-/// STATE_SHA OUT`: **the fovea's hypotheses without the kinds' key**, each row read by two streams with its reference as her act: at each
+/// STATE_SHA OUT [head]`: **the fovea's hypotheses without the kinds' key**, each row read by two streams with its reference as her act: at each
 /// reference place one line, the row's label, the place's offset from the act's first place, the written symbol, her own face's codes (on
 /// `2^(−20)` bits), the question's mean read (on `2^(−16)`) and each hypothesis as `class:evidence:kind` (its evidence on `2^(−20)` bits
 /// with no kind's log-weight; [`holonics_engine::field::Constitution::strand_kind_parts`]) and the kinds' log-weights the field gives the
-/// place (on `2^(−16)` bits), tab-separated, for `tools/kind_ruler.py`. A
+/// place (on `2^(−16)` bits), and with `head` the question's head's mean read (her reads before G17's change point of her news), tab-separated,
+/// for `tools/kind_ruler.py`. A
 /// reading: nothing is trained.
 pub fn read_kind_parts(args: &[String]) -> Result<()> {
-    if args.len() != 10 {
-        return Err("read-kind-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT".into());
+    if args.len() != 10 && !(args.len() == 11 && args[10] == "head") {
+        return Err("read-kind-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT [head]".into());
     }
+    let head = args.len() == 11;
     use rayon::prelude::*;
     let units = units_of(&args[1], &args[2])?;
     let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
@@ -3508,11 +3539,20 @@ pub fn read_kind_parts(args: &[String]) -> Result<()> {
             let reads = learner.field.strand_reads_at(classes, past, second, acts_s, &all).map_err(|e| e.to_string())?;
             let q = holonics_engine::field::fovea::FoveaRows::question_mean(&reads, 0, *from, dw);
             let qs = join(&q.iter().map(|&v| i64::from(v)).collect::<Vec<_>>());
+            // [the formal thread's G28] with `head`, the question's head's mean read: her reads at the places before the news level's change
+            // point (G17's edge), zeros where no split rises
+            let hs = if head {
+                // the engine's own head (her face's codes before the fovea, `FoveaRows::head_end`)
+                let (h, _) = learner.field.strand_head_mean(classes, past, second, acts_s, 0, *from).map_err(|e| e.to_string())?;
+                format!("\t{}", join(&h.iter().map(|&v| i64::from(v)).collect::<Vec<_>>()))
+            } else {
+                String::new()
+            };
             let mut out = String::new();
             for t in (*from).max(1)..classes.len() {
                 let (x, cp, lags, terms) = &parts[t - 1];
                 let hy: Vec<String> = lags.iter().map(|(c, e, k)| format!("{c}:{e}:{k}")).collect();
-                out.push_str(&format!("{label}\t{}\t{x}\t{}\t{qs}\t{}\t{}\n", t - from, join(cp), hy.join(" "), join(terms)));
+                out.push_str(&format!("{label}\t{}\t{x}\t{}\t{qs}\t{}\t{}{hs}\n", t - from, join(cp), hy.join(" "), join(terms)));
             }
             Ok(out)
         })
@@ -3556,32 +3596,7 @@ pub fn read_copy_terms(args: &[String]) -> Result<()> {
         .map(|(kind, classes, from, operand)| -> std::result::Result<(String, bool, [(i64, i64, i64); 3]), String> {
             let acts = [(0, *from, classes.len())];
             let acts_s: &[(usize, usize, usize)] = if *from < classes.len() { &acts[..] } else { &[] };
-            let routes = learner.field.strand_budget_at(classes, past, second, acts_s).map_err(|e| e.to_string())?;
-            let one = 1u128 << holonics_engine::field::FACE_BITS;
-            let code = |t: usize| -> i64 { holonics_engine::field::ratio_code((routes[t - 1][2].max(1)) as u128, one) };
-            let rise = (2..*from).max_by_key(|&t| (code(t) - code(t - 1), std::cmp::Reverse(t))).unwrap_or(0);
-            // [the formal thread's G17] the news level's single change point: the split of places 1 .. from − 1 into two runs whose
-            // mean news most separates, a rise (n1 n2 / n (m2 − m1)² with m2 > m1, on the code's grain, compared as rationals)
-            let c: Vec<i128> = (1..*from).map(|t| i128::from(code(t))).collect();
-            let total: i128 = c.iter().sum();
-            let n = c.len() as i128;
-            let mut best = (0i128, 1i128, 0usize);
-            let mut left = 0i128;
-            for k in 1..c.len() {
-                left += c[k - 1];
-                let (n1, n2) = (k as i128, n - k as i128);
-                let diff = (total - left) * n1 - left * n2; // (m2 − m1) n1 n2
-                if diff <= 0 {
-                    continue;
-                }
-                // the separation n1 n2 / n (m2 − m1)² = diff² / (n n1 n2)
-                let (num, den) = (diff / 1024 * (diff / 1024), n * n1 * n2);
-                if num * best.1 > best.0 * den {
-                    best = (num, den, k + 1);
-                }
-            }
-            let edge = best.2;
-            let _ = rise;
+            let edge = news_edge(&learner.field, classes, *from, past, second, acts_s)?;
             let kinds = learner.field.strand_kind_shares(classes, past, second, acts_s).map_err(|e| e.to_string())?;
             let mut items = [(0i64, 0i64, 0i64); 3];
             for t in *from..classes.len() {
@@ -3676,7 +3691,10 @@ pub fn read_act_reads(args: &[String]) -> Result<()> {
 /// the agreeing places, summed back from `i − 1` while `u_(i−k) = u_(i−k−d)` (a disagreement ends it, the fovea's release), and the
 /// fovea's share of each lag is its weight `2^E_d` in the partition with the hypothesis of no source (weight one). Printed by row kind:
 /// the mass the fovea puts on the reference's symbol, the fovea's whole share, and the mass her face puts on it, each a mean over the
-/// answer places (on 2^-20). A reading: nothing is built or trained.
+/// answer places (on 2^-20). And by row kind and the answer's items (`FOVEA_ITEM`, items 1 to 3, 4 to 6, 7 and past, at the items and
+/// after them): `face_millibits`, the mean code of the field's own face at the written symbol as it reads the row (the joined face, the
+/// fovea's evidence in it where it joins), and `two_receivers_millibits`, the code of the ruler's own mix of her face and the fovea placed by
+/// coincidence; thousandths of a bit a place. A reading: nothing is built or trained.
 pub fn read_fovea(args: &[String]) -> Result<()> {
     if args.len() != 9 {
         return Err("read-fovea UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA".into());
@@ -3917,7 +3935,9 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
     // (`weighed asked`), the kinds' key read from the question alone: the weighing set from FILE's first line (each kind's slopes over her
     // read at zero, its slopes over the question, the two biases; `tools/kind_ruler.py … found=FILE`) and each centre's bias added to its
     // prior from the second, the word `question` declared
-    if args.len() == 6 && args[4] == "kinds" {
+    // [the lead, December 2, the formal thread's G29] `kinds FILE [head] [own-centres]`: with `head` the key reads the question's head, and
+    // with `own-centres` the fovea's own comparison charges the centres
+    if args.len() >= 6 && args[4] == "kinds" {
         let mut out = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
         let text = std::fs::read_to_string(&args[5])?;
         let mut lines = text.lines();
@@ -3935,6 +3955,13 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
             *p = p.checked_add(*a).ok_or("a centre's prior that outgrew its word")?;
         }
         f.question_only = true;
+        for word in &args[6..] {
+            match word.as_str() {
+                "head" => f.head = true,
+                "own-centres" if !f.own => f.own_centres = true,
+                other => return Err(format!("a kinds' key's word that is not `head` or `own-centres`: {other}").into()),
+            }
+        }
         let path = Path::new(&args[3]);
         if path.exists() {
             return Err(format!("{} exists", path.display()).into());

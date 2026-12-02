@@ -978,7 +978,7 @@ impl Constitution {
                                     *slot += v;
                                 }
                             }
-                            Self::fovea_kinds_route(f, fat, &back, &read.read, pass.fovea_question.get(t).filter(|v| !v.is_empty()).map(Vec::as_slice), g, &mut dr)?;
+                            Self::fovea_kinds_route(f, fat, &back, &read.read, pass.kinds_question(f, t), g, &mut dr)?;
                         }
                     } else if hr.weave.is_empty() {
                         let at_row = hr.head * sites + n + t;
@@ -1009,16 +1009,23 @@ impl Constitution {
                             g[fat + f.k.len() + h] += v;
                         }
                     } else {
-                        Self::fovea_kinds_route(f, fat, &back, &read.read, pass.fovea_question.get(t).filter(|v| !v.is_empty()).map(Vec::as_slice), g, &mut dr)?;
+                        Self::fovea_kinds_route(f, fat, &back, &read.read, pass.kinds_question(f, t), g, &mut dr)?;
                     }
                 }
                 // [the lead, December 2] under the switched series, the kinds and the switch take theirs
                 // ([`crate::field::fovea::FoveaRows::switch_returned`]); the question's path back into her reads is held
                 if let (Some((fnum, rho, c)), Some(f), Some(fat)) = (switch_back.as_ref(), self.fovea.as_ref(), self.fovea_at()) {
-                    let (back, dsw) = crate::field::fovea::FoveaRows::switch_returned(c, fnum, *rho, pass.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice), pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.prior.len());
+                    let (mut back, dsw) = crate::field::fovea::FoveaRows::switch_returned(c, fnum, *rho, pass.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice), pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.prior.len());
                     let question = pass.fovea_question.get(t).filter(|v| !v.is_empty()).map(Vec::as_slice);
+                    // [the lead, December 2, the formal thread's G29] and the fovea's own comparison, where it compares its own face (at
+                    // the centres alone where it is so declared), as under the budget
+                    for (k, (slot, &v)) in back.iter_mut().zip(pass.fovea_own.get(t).map_or(&[][..], Vec::as_slice)).enumerate() {
+                        if !f.own_centres || k >= 2 {
+                            *slot += v;
+                        }
+                    }
                     if !f.weigh.is_empty() {
-                        Self::fovea_kinds_route(f, fat, &back, &read.read, question, g, &mut dr)?;
+                        Self::fovea_kinds_route(f, fat, &back, &read.read, pass.kinds_question(f, t), g, &mut dr)?;
                     } else {
                         for (h, &v) in back.iter().skip(2).enumerate() {
                             g[fat + f.k.len() + h] += v;

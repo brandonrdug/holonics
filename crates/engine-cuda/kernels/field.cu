@@ -8983,6 +8983,53 @@ extern "C" __global__ void field_switch_row_questions(FieldWords w, const int32_
     }
 }
 
+// [the lead, December 2, the formal thread's G29] **The fovea's own comparison under the switched series** (the host's
+// `FoveaRows::hypotheses_own`, as `field_fovea_kinds_back` adds it under the budget): at each compared site whose fovea weighs
+// hypotheses, every kind (`own` 1) or the centres alone (`own` 2) also take `(w_k 2^24)/T − (w_k(x) A 2^24)/(W_x A + N)`, `x` the site's
+// symbol, into `dbk` `[t][K]` after `field_switch_kinds_back`. One thread a site.
+extern "C" __global__ void field_switch_own(FieldWords w, const uint32_t *fn, const uwide *weights, const uwide *wmir, const uwide *ftot, const uwide *pw, const uint32_t *pcls, uint32_t H, uint32_t K, const uwide *none, uint32_t own, const uint64_t *wm, wide *dbk) {
+    for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
+        if (!w.unresolved[t] || ftot[t] == 0) {
+            continue;
+        }
+        const uwide total = ftot[t];
+        const uint32_t x = w.classes[t];
+        if (!(own && wm[t] != 0 && fn[t] > 0 && x < w.A)) {
+            continue;
+        }
+        uwide tot_h = 0, tot_m = 0, on_h = 0, on_m = 0;
+        for (uint32_t u = 0; u < w.A; u++) {
+            const uwide all = weights[t * w.A + u];
+            if (all == 0) {
+                continue;
+            }
+            const uwide mir = wmir[t * w.A + u];
+            uwide held = all - mir;
+            for (uint32_t h = 0; h < H; h++) {
+                if (pw[t * H + h] != 0 && pcls[t * H + h] == u) {
+                    held -= pw[t * H + h];
+                }
+            }
+            tot_h += held;
+            tot_m += mir;
+            if (u == x) {
+                on_h = held;
+                on_m = mir;
+            }
+        }
+        const uwide den = weights[t * w.A + x] * (uwide)w.A + none[t];
+        const auto part = [&](uwide tot, uwide on) -> wide { return (wide)((tot << COVECTOR_BITS) / total) - (den == 0 ? 0 : (wide)(((on * (uwide)w.A) << COVECTOR_BITS) / den)); };
+        if (own == 1) {
+            dbk[t * K] += part(tot_h, on_h);
+            dbk[t * K + 1] += part(tot_m, on_m);
+        }
+        for (uint32_t h = 0; h < H && 2 + h < K; h++) {
+            const uwide ph = pw[t * H + h];
+            dbk[t * K + 2 + h] += part(ph, pcls[t * H + h] == x ? ph : 0);
+        }
+    }
+}
+
 // And the switch's material covector: `δa′[j] = Σ_t δsw(t) q̄_t[j]` (on `2^(−40)`, unreleased), the bias's `Σ_t δsw(t)`, `out` `[D + 1]`.
 // One block, its threads striding `j ≤ D`, each summing the sites in order.
 extern "C" __global__ void field_switch_sum(FieldWords w, const wide *dsw, const int32_t *qbar, uint32_t asked, wide *out) {

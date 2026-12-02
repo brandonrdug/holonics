@@ -76,6 +76,16 @@ pub struct FoveaRows {
     /// reversals coded at 1.50 bits a row against 4.70, their items 1 and 2 at 0.52 and 0.25 bits a place with the switch open against
     /// 1.42 and 0.98, and the copies at 6.08 against 12.69.
     pub question_only: bool,
+    /// [definition; the lead, December 2, the formal thread's G28 and G29] **The kinds' key reads the question's head**: under `asked`, the
+    /// kinds' slopes over the question read the mean of her reads at the question's places before its head ends ([`FoveaRows::head_end`],
+    /// G17's change point of her news), while the switch reads the question's whole mean. A declared word, `head` after `asked` (and after
+    /// `question` where both stand). Why: a key that serves every set reads where every set's rows converge; the head (`reverse `, `copy `)
+    /// is the same text in every set's rows, so her reads there carry the verb and no symbol of the set, where the whole question's mean
+    /// mixes the verb with the operand and lets a fit on the moved sets lean on what does not carry to the lowercase letters. Read with no
+    /// training on FWS0 under the running switch with the fovea's own comparison at the centres (G29, `tools/kind_ruler.py … head
+    /// owncentres`): lowercase reversals 6.43 to 1.64 bits a row and copies 2.36 to 2.11, the expected whole writes over their 64 rows 11.98 to
+    /// 24.40, the centres' share at a capital copy's first item 0.228 to 0.015.
+    pub head: bool,
     /// [the lead, December 2] The fovea's own comparison reaches the centres of the prior alone (`own-centres` after `weighed`): the held
     /// lags and the mirrors keep the budget's comparison. Why: on GUESS_F22's arm the own comparison at every kind raised the fovea's shares
     /// wherever a hypothesis read the written symbol, and the joined face paid where her face was the better receiver (the code panel 0.14
@@ -164,7 +174,7 @@ enum Kind {
 impl FoveaRows {
     /// Founded at zero: every face is the field's before it, bit for bit.
     pub fn founded(alphabet: usize, width: usize) -> Self {
-        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false, asked: false, question_only: false, own_centres: false, meet: false, switch: Vec::new(), running: false, gain: Vec::new() }
+        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false, asked: false, question_only: false, head: false, own_centres: false, meet: false, switch: Vec::new(), running: false, gain: Vec::new() }
     }
 
     /// The kinds of hypothesis her state weighs: the held lags, the mirrors and each centre of the prior.
@@ -205,6 +215,34 @@ impl FoveaRows {
         from.extend([Some(k * dw), Some(k * dw + 1)]);
         out.weigh = from.iter().map(|o| o.map_or(0, |i| self.weigh[i])).collect();
         Ok((out, from))
+    }
+
+    /// [definition; the lead, December 2, the formal thread's G17 and G28] **Where a question's head ends**: over the question's places `q + 1`
+    /// to `a − 1` (`q` its first place, `a` her act's), the split into two runs whose mean news most separates as a rise (`codes[t]` her face's
+    /// code of each written symbol on `2^(−20)` bits; the separation `n1 n2 (m2 − m1)²/n` with `m2 > m1`, compared as rationals, each
+    /// difference read at half the code's places so the square stays in its word): the first place of the later run, the operand's,
+    /// and `0` where no split rises (the head then reads nothing). The landmark law applied to her news, the place where the template she
+    /// codes cheaply gives way to the operand's symbols.
+    pub fn head_end(codes: &[i64], q: usize, a: usize) -> usize {
+        let places: Vec<i128> = (q + 1..a.min(codes.len())).map(|t| i128::from(codes[t])).collect();
+        let total: i128 = places.iter().sum();
+        let n = places.len() as i128;
+        let mut best = (0i128, 1i128, 0usize);
+        let mut left = 0i128;
+        for k in 1..places.len() {
+            left += places[k - 1];
+            let (n1, n2) = (k as i128, n - k as i128);
+            let diff = (total - left) * n1 - left * n2;
+            if diff <= 0 {
+                continue;
+            }
+            // (the difference read at half the code's places, so its square stays in its word)
+            let (num, den) = ((diff >> (READ_BITS / 2)) * (diff >> (READ_BITS / 2)), n * n1 * n2);
+            if num * best.1 > best.0 * den {
+                best = (num, den, q + 1 + k);
+            }
+        }
+        best.2
     }
 
     /// [the lead, December 2] **The question's mean read**: her reads at the open places strictly between the question's first place `q`
@@ -359,7 +397,7 @@ impl FoveaRows {
         let weighed = if self.weigh.is_empty() {
             String::new()
         } else {
-            format!(" weighed{}{}{}{}", if self.asked { " asked" } else { "" }, if self.question_only { " question" } else { "" }, if self.own { " own" } else { "" }, if self.own_centres { " own-centres" } else { "" })
+            format!(" weighed{}{}{}{}{}", if self.asked { " asked" } else { "" }, if self.question_only { " question" } else { "" }, if self.head { " head" } else { "" }, if self.own { " own" } else { "" }, if self.own_centres { " own-centres" } else { "" })
         };
         let line = |v: &[i32]| v.iter().map(i32::to_string).collect::<Vec<_>>().join(" ");
         let after = if self.prior.is_empty() { String::new() } else { format!("{}\n", line(&self.prior)) };
@@ -764,7 +802,7 @@ impl FoveaRows {
         if !weigh.is_empty() && weigh.len() != (2 + prior.len()) * width * if asked { 2 } else { 1 } + 2 {
             return refuse("a fovea's weighing that is not a slope a kind and two biases");
         }
-        Ok(Self { alphabet, width, k, mirror, prior, weigh, own, asked, question_only: false, own_centres, meet, switch, running: false, gain: Vec::new() })
+        Ok(Self { alphabet, width, k, mirror, prior, weigh, own, asked, question_only: false, head: false, own_centres, meet, switch, running: false, gain: Vec::new() })
     }
 }
 

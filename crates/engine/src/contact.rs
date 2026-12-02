@@ -294,6 +294,9 @@ pub(crate) struct StrandForward {
     /// [the lead, December 2, the formal thread's G21] The code her face before the fovea gave each place's symbol, the codes the fovea's
     /// hypotheses read their evidence from (a ruler's operand).
     pub(crate) fovea_codes: Vec<i64>,
+    /// [the lead, December 2, the formal thread's G28] Where the kinds' key reads the question's head ([`crate::field::fovea::FoveaRows::head`]),
+    /// the mean of her reads over the head of the question each open place stands in (empty outside every act).
+    pub(crate) fovea_head: Vec<Vec<i32>>,
 }
 
 impl StrandForward {
@@ -309,6 +312,12 @@ impl StrandForward {
     /// The bank's charges at open place `t` for the chart, where the field holds one.
     pub(crate) fn chart_at(&self, t: usize) -> Option<&[i64]> {
         self.chart.get(t).map(Vec::as_slice).filter(|q| !q.is_empty())
+    }
+
+    /// [the lead, December 2] The question the kinds' key reads at open place `t`: the question's head's mean read where the key reads the
+    /// head ([`crate::field::fovea::FoveaRows::head`]), else the question's whole; none outside every act.
+    pub(crate) fn kinds_question(&self, f: &crate::field::fovea::FoveaRows, t: usize) -> Option<&[i32]> {
+        if f.head { self.fovea_head.get(t) } else { self.fovea_question.get(t) }.filter(|v| !v.is_empty()).map(Vec::as_slice)
     }
 
     /// The fovea's shares at open place `t`, where the field holds a fovea.
@@ -2385,7 +2394,14 @@ impl Constitution {
                     if !f.switch.is_empty() {
                         out.fovea_rho = (0..n).map(|t| self.switch_rho(f.switch_logit(out.fovea_question.get(t).filter(|v| !v.is_empty()).map(Vec::as_slice)))).collect();
                     }
-                    (0..n).map(|t| f.kind_terms(&reads[t], out.fovea_question.get(t).filter(|v| !v.is_empty()).map(Vec::as_slice))).collect()
+                    // [the lead, December 2, the formal thread's G28] and where the kinds read the question's head, its mean read, the head
+                    // ending where her news rises from the template to the operand (her face's codes before the fovea, which the
+                    // hypotheses read)
+                    if f.head && f.asked {
+                        out.fovea_head = (0..n).map(|t| crate::field::question_at(acts, t).map(|(q, a)| crate::field::fovea::FoveaRows::question_mean(&reads, q, crate::field::fovea::FoveaRows::head_end(&codes, q, a), dw)).unwrap_or_default()).collect();
+                    }
+                    let kinds_q = |t: usize| if f.head { out.fovea_head.get(t) } else { out.fovea_question.get(t) };
+                    (0..n).map(|t| f.kind_terms(&reads[t], kinds_q(t).filter(|v| !v.is_empty()).map(Vec::as_slice))).collect()
                 }
                 None => vec![Vec::new(); n],
             };

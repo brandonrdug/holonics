@@ -521,10 +521,27 @@ impl crate::field::Constitution {
                 let cp: Vec<i64> = own.masses.iter().map(|&m| crate::field::face_code(m, own.total)).collect();
                 let lags = crate::field::fovea::FoveaRows::hypothesis_lags(classes, &pass.fovea_codes, t, f.mirror, crate::field::act_at(acts, t), &f.prior, &[]);
                 // and the kinds' log-weights the field itself gives the place (on 2^-16 bits), the ruler's calibration
-                let terms = if f.weigh.is_empty() { Vec::new() } else { f.kind_terms(&read.read, pass.fovea_question.get(t).filter(|v| !v.is_empty()).map(Vec::as_slice)) };
+                let terms = if f.weigh.is_empty() { Vec::new() } else { f.kind_terms(&read.read, pass.kinds_question(f, t)) };
                 Ok((classes[t], cp, lags.into_iter().map(|(at, e, k)| (classes[at], e, k)).collect(), terms))
             })
             .collect()
+    }
+
+    /// [measurement; the lead, December 2, the formal thread's G28] **The question's head's mean read for an act `(q, a)`** as the engine
+    /// reads it ([`crate::field::fovea::FoveaRows::head_end`] over her face's codes before the fovea, then the question's mean read to that
+    /// end), and the end. A ruler's operand.
+    pub fn strand_head_mean(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)], q: usize, a: usize) -> Result<(Vec<i32>, usize)> {
+        let pass = self.strand_pass_acted(classes, true, past, second, &[], acts)?;
+        let (n, dw) = (classes.len(), self.declaration.width);
+        let reads: Vec<Vec<i32>> = (0..n)
+            .map(|t| -> Result<Vec<i32>> {
+                let (mut r, mut sc) = (Vec::with_capacity(dw), Vec::new());
+                crate::contact::lane_chart(&pass.last[(n + t) * dw..(n + t + 1) * dw], self.declaration.lanes, &mut r, &mut sc)?;
+                Ok(r)
+            })
+            .collect::<Result<_>>()?;
+        let end = crate::field::fovea::FoveaRows::head_end(&pass.fovea_codes, q, a);
+        Ok((crate::field::fovea::FoveaRows::question_mean(&reads, q, end, dw), end))
     }
 
     /// [measurement; the lead, December 2, the formal thread's G24] **What the switch outside every act needs at each open place**, read by

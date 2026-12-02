@@ -3683,6 +3683,32 @@ fn the_kinds_key_read_from_the_question_alone_holds_its_read_slopes() {
     assert_ne!(f.kind_terms(&read, Some(&q)), f.kind_terms(&read, None), "the question does");
 }
 
+/// [definition; the lead, December 2, the formal thread's G28] **A question's head ends where her news rises**: over a question coded
+/// cheaply through its template and dearly through its operand the head ends at the operand's first place; with no rise there is no
+/// head; the word round-trips after `question`.
+#[test]
+fn a_questions_head_ends_at_the_change_point_of_her_news() {
+    let bit = 1i64 << crate::field::READ_BITS;
+    // places 0..=9: the template's places 1 to 4 near a tenth of a bit, the operand's 5 to 8 near five bits, the act from 9
+    let codes = [0, bit / 10, bit / 8, bit / 12, bit / 10, 5 * bit, 4 * bit, 6 * bit, 5 * bit, 0];
+    assert_eq!(crate::field::fovea::FoveaRows::head_end(&codes, 0, 9), 5, "the head ends at the operand's first place");
+    let falling = [0, 5 * bit, 4 * bit, bit / 10, bit / 8, 0];
+    assert_eq!(crate::field::fovea::FoveaRows::head_end(&falling, 0, 5), 0, "no rise, no head");
+    let field = circled_shaped(1);
+    let d = field.declaration;
+    let mut fovea = crate::field::fovea::FoveaRows::founded(d.alphabet, d.width);
+    fovea.mirror = true;
+    let mut f = fovea.with_prior(2).unwrap().with_weigh().unwrap().with_asked().unwrap().0;
+    f.question_only = true;
+    f.head = true;
+    f.own_centres = true;
+    let mut c = field.clone();
+    c.fovea = Some(f);
+    let text = c.to_text();
+    assert!(text.contains(" weighed asked question head own-centres\n"), "the words in their order");
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the head's word round-trips");
+}
+
 /// [definition; the lead, November 30] **A bank of circles at coprime periods**: its periods are primes spread by a circle's own band;
 /// each circle's gate closes in its period (the `P`-fold turn of its Cayley step lands within a grain's turn of one full turn) and holds
 /// two of its turns (`|γ|` at `1 − 1/(2P)` within a grain); founded, every face of the law and of a strand is the field's before it.
