@@ -1,0 +1,24 @@
+part behind the ask: agree of rows; then by width [2, 3, 4, 5, 6, 7]
+  p-bare         168 of 168  1.00   8/8  16/16  24/24  32/32  40/40  48/48
+  p-prod         167 of 168  0.99   8/8  16/16  23/24  32/32  40/40  48/48
+  p-sum          166 of 168  0.99   8/8  16/16  22/24  32/32  40/40  48/48
+  p-state        164 of 168  0.98   8/8  16/16  23/24  32/32  39/40  46/48
+  p-prod-sum     165 of 168  0.98   8/8  16/16  23/24  32/32  40/40  46/48
+  p-sum-state    157 of 168  0.93   8/8  15/16  20/24  31/32  39/40  44/48
+  p-prod-state   160 of 168  0.95   8/8  15/16  22/24  30/32  39/40  46/48
+  p-step         155 of 168  0.92   8/8  15/16  19/24  30/32  40/40  43/48
+  s-bare         162 of 168  0.96   8/8  16/16  23/24  32/32  38/40  45/48
+  s-prod         162 of 168  0.96   8/8  16/16  24/24  32/32  36/40  46/48
+  s-state-prod   162 of 168  0.96   6/8  16/16  24/24  30/32  39/40  47/48
+  s-step         160 of 168  0.95   5/8  16/16  22/24  32/32  39/40  46/48
+two-digit products that differ and were written as two digits: tens agree, units agree
+  p-prod         tens 0 of 1, units 1 of 1
+  p-sum          tens 0 of 2, units 2 of 2
+  p-state        tens 0 of 3, units 2 of 3
+  p-prod-sum     tens 0 of 2, units 2 of 2
+  p-sum-state    tens 0 of 8, units 7 of 8
+  p-prod-state   tens 0 of 5, units 4 of 5
+  p-step         tens 0 of 9, units 8 of 9
+by step (second, third, later), printed on the PC with the same rows:
+  p-bare 48/48 40/40 80/80; p-state 48/48 39/40 77/80; p-sum-state 46/48 37/40 74/80; p-prod-state 46/48 39/40 75/80;
+  p-step 46/48 36/40 73/80; s-step 45/48 38/40 77/80

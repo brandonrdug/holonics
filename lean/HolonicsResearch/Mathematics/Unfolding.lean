@@ -29,6 +29,11 @@ What is proved, at every radix `b` and multiplier `m`.
    that window at every place. **Held apart they cost their sum, fused their product** (`factored_le_fused`): a receiver that
    keeps a table for each relation of places pays the product of the two counts, and a table kept at one relation of places says
    nothing at another.
+8. **A table's entry is a turn and a winding, and only the turn is free of the frame** (the record §11.8; atlas
+   `radix.turn-moves-freely-winding-reads-the-frame`). The turn of a product reads only the turns of its factors
+   (`turn_reads_turns`), so it is one table in every frame. The winding is no function of the turns (`winding_reads_lift`): it
+   reads the lift, which a frame supplies. A reading that keeps the turn and takes the lift from another sheet is off by a whole
+   number of windings (`kept_turn_slip`): at radix ten, a leading digit off by one with the last digit kept.
 -/
 
 namespace Holonics.Unfolding
@@ -247,5 +252,28 @@ theorem factored_le_fused (places table : ℕ) (hp : 2 ≤ places) (ht : 2 ≤ t
   obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_le hp
   obtain ⟨b, rfl⟩ := Nat.exists_eq_add_of_le ht
   nlinarith [Nat.zero_le (a * b)]
+
+/-- **The turn of a product reads only the turns.** Factors that agree in their residues give products that agree in theirs, so
+the last digit of a table's entry is the same table in every frame. -/
+theorem turn_reads_turns (n a a' b b' : ℕ) (ha : a % n = a' % n) (hb : b % n = b' % n) :
+    (a * b) % n = (a' * b') % n := by
+  rw [Nat.mul_mod, ha, hb, ← Nat.mul_mod]
+
+/-- **The winding reads the lift.** At a modulus of two or more there are factors that agree in every residue and whose products
+wind differently, so the winding is no function of the turns: it is read against a lift, which the frame supplies. -/
+theorem winding_reads_lift (n : ℕ) (hn : 2 ≤ n) :
+    ∃ a a' b : ℕ, a % n = a' % n ∧ (a * b) / n ≠ (a' * b) / n := by
+  have hpos : 0 < n := by omega
+  refine ⟨0, n, 1, by simp, ?_⟩
+  simp [Nat.div_self hpos]
+
+/-- **A slip that keeps the turn is a whole number of windings.** Two readings with one residue differ by a multiple of the
+modulus: with the last digit kept, a reading taken on the neighbouring sheet is off by one in its leading digit. -/
+theorem kept_turn_slip (n t t' : ℕ) (h : t % n = t' % n) :
+    ∃ k : ℤ, (t' : ℤ) = t + n * k := by
+  have h1 : (n : ℤ) * ((t / n : ℕ) : ℤ) + ((t % n : ℕ) : ℤ) = t := by exact_mod_cast Nat.div_add_mod t n
+  have h2 : (n : ℤ) * ((t' / n : ℕ) : ℤ) + ((t' % n : ℕ) : ℤ) = t' := by exact_mod_cast Nat.div_add_mod t' n
+  have h' : ((t % n : ℕ) : ℤ) = ((t' % n : ℕ) : ℤ) := by exact_mod_cast h
+  exact ⟨((t' / n : ℕ) : ℤ) - ((t / n : ℕ) : ℤ), by linear_combination h1 - h2 - h'⟩
 
 end Holonics.Unfolding

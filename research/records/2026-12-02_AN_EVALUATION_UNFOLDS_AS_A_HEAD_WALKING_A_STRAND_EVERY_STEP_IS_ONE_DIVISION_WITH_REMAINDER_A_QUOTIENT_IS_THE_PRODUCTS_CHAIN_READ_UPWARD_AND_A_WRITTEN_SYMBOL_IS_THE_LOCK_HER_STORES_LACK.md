@@ -2,7 +2,7 @@
 
 December 2, 2026, 18:55 UTC; §2's last two readings, §3, the strands' surface of §6, §9.1, §9.2 and the guess U2 were written at 19:25 UTC
 after the tree's records of November 19 to December 1 on the carry circle, the latch, the tick and the dwell were read at their
-owners; §11 was written at 20:30 UTC after the lead's read of the first arm and Brandon's lens of 20:15 UTC on what a copy is.
+owners; §11 was written at 20:30 UTC (§11.7 at 20:40 UTC, §11.8 at 20:52 UTC and, after four more reads, at 21:07 and 21:13 UTC) after the lead's read of the first arm and Brandon's lens of 20:15 UTC on what a copy is.
 This is the formal thread's derivation of Brandon's lens of 18:12 UTC that day. It follows
 [the record of November 29 on the carry as a held bit](2026-11-29_AGREEMENT_IS_THE_CARRY_ONE_RESET_ON_A_HELD_BIT_HER_LEADING_PLACE_IS_A_SMEARED_PHASE_AND_A_STEPS_BUDGET_IS_ITS_CHAINS.md),
 [the record of November 8 on a number as a class](2026-11-08_A_NUMBER_IS_A_CLASS_ON_A_GRAPH_OF_PLACES_AND_EVERY_METHOD_IS_A_BRACKETING_A_CHART_OR_AN_END.md)
@@ -507,11 +507,11 @@ are no longer unseen in the arm, and the panel's width-1 rows are read apart fro
 ### 11.5 What it leaves, in order
 
 1. **The reader on her own lines.** The far moves and the carry stay her face's until the reader reads her act, and by a place
-   lag they change with the width. On the sheet they do not: the run `D X'` stands one state back at the column counted from the
-   line's end, shifted one. The derivation owed is the reader's hypothesis addressed by tile (a count of line ends back and a
-   column from a line end), with its evidence law and its price beside the held lags.
+   lag they change with the width. On the sheet they do not: the run `D X'` begins at the first place of the state above. §11.7
+   derives the reader's kinds for it and reads them on the reference.
 2. **The world answering each line.** A state names the question's value or it does not, so the world's comparison stands at the
-   end of each line she writes and need not wait for the answer's end: the lap in which her write is answered in kind, line by line.
+   end of each line she writes and need not wait for the answer's end: the lap in which her write is answered in kind, line by
+   line (§11.7's last paragraph).
 3. **Sums, differences and quotients.** A sum's state lines shorten a place a line while both strands last, so no one lag holds
    on its chain, and a quotient's step (a division with remainder of a two-digit number) has no plain record in the world yet.
    Both wait on item 1 and on a plain kind for the division step.
@@ -528,11 +528,146 @@ are no longer unseen in the arm, and the panel's width-1 rows are read apart fro
 - *One modality as the exception.* The law is the factoring of an act into moves and a meeting. Arithmetic is its specimen here;
   an expression's evaluation in code is the same walk, the operands moved to their operator's site.
 
+### 11.7 The reader on her own units, read on the reference
+
+The built reader's hypotheses are three rates of a read against the pen, anchored at her act's edges: a run at rate one (a held
+lag, and the run from the head edge as its own kind), a mirror at rate minus one, and a place that holds still (the close). Inside
+an act it reads the question's operand alone (§11.2). What the worked chain asks is the same kinds one level down, with no new
+part: a unit of her act is a source as the question's operand is, and a run may begin at a unit's first place. A unit is what
+stands between two of the boundary chart's opening units, which the codec already declares (for text, a line's end).
+
+- **Begin.** Where no run stands, the reader offers a read of the first place of each of the last four units behind, each a kind
+  with its log-weight, weighed by her state as the kinds are.
+- **Run.** A held lag whose agreement reaches back to a place whose partner is a unit's first place is that unit's run, its own
+  kind, and it is spent at its unit's end.
+- **Yield.** Where the source holds a symbol the form drops (the digit the head consumed), the run reads it with its whole
+  evidence, and her face must take the place. The parafovea's read of the source's next place (`preview`) is what tells that
+  place from the ones before it: there the next place is no digit.
+
+Read on the reference's worked chains, 300 a width at widths 3, 5 and 7, multiplier 2 to 9 (`reader_units.out`; no state of
+hers), against the built reader's held lag of most evidence with no span:
+
+| A place of | the built held lag reads it | with units as sources |
+|---|---|---|
+| the first state's run from the question, first place | 0.00 | a unit's first place reads it, 1.00 |
+| the first state's run, later places | 0.94, 0.95, 0.95 | the run stands and reads it, 1.00 |
+| a state's run `D X'`, first place | 0.07, 0.05, 0.06 | a unit's first place reads it, 1.00; of the four offered, 2.2 to 2.5 read another symbol |
+| a state's run, later places | 0.61, 0.82, 0.87 | the run stands at every place and reads it, 0.87, 0.95, 0.97 |
+| the seam, the space after the run | 0.00 | the run stands and reads the consumed digit: 0.00, her face's place |
+| the answer's settled digits, first place | 0.00 | a unit's first place reads it, 1.00 |
+| the answer's settled digits, later places | 0.44, 0.78, 0.84 | the run reads it, 0.82, 0.93, 0.95 |
+| a state's carry | 0.25, 0.24, 0.24 | no unit's first place is its source |
+
+So with units as sources a state leaves two places to her face besides the head's records: the seam and the carry. The carry's
+source is the sum's tens, two places before the sum record's end and as far back as a state is long. A form that writes the step's
+own division, `t = 10 c' + e`, as a short line of its own (`4 1`, `0 5`) would stand the carry at a unit's first place; whether to
+write it is decided on U3's read of how her face carries the carry across a state.
+
+Which unit a run begins at is her kinds' to weigh: on the reference a state's run begins at the third unit behind and the first
+state's at the first. The kind's place in `lags_of`, its founding so that every face is the field's before it, its card
+realization and its parity are the lead's. This is the arm after U3, and nothing of it is built.
+
+**The answered lap.** The world's reaction (`react`) already answers a draft that ends in `= ` before a line feed, and inside a
+worked chain every plain record is such a draft. So in the answered-act pass the world can answer each record as she writes its
+operands: the assisted read (A1) gives her the moves and takes her tables, and this lap gives her the tables and takes her moves,
+the two halves of §11.3 read apart, each answered within its line. A state line is read by `worked_class`: it names the question's
+value or it does not.
+
+### 11.8 The assisted reads: half of her table moves freely, and its leading digit is read in the region's frame
+
+The lead read A1 at 20:42 UTC: the control's mean at section 1,800, no training, 56 worked chains (8 a width, widths 1 to 7; the asks stand at widths 2 to 7)
+given whole, she writing only what follows each record's ` = ` (432 asks, on the host, 79 s). The guess missed in all three parts.
+Her products agree in 14 of 16, 16 of 24, 17 of 32, 28 of 40, 35 of 48 and 33 of 56 at widths 2 to 7, her sums in 15 of 16,
+22 of 24, 29 of 32, 38 of 40, 42 of 48 and 41 of 56, and the chains whose every answer agrees are 6, 1, 2, 2, 0 and 0 of 8.
+
+Read by step (`a1_steps.py`), the rows part in two.
+
+| | first step | second | third | later |
+|---|---|---|---|---|
+| products that agree | 46 of 48 | 27 of 48 | 22 of 40 | 48 of 80 |
+| sums that agree | 47 of 48 | 45 of 48 | 32 of 40 | 63 of 80 |
+
+At a chain's first step her table answers as it does in her world's regions; the two products that differ there are the world's
+held `8 * 7` and one `9 * 2`. From the second step on her products stand at one level, 97 of 168, with no slope from the second
+step to the seventh. The carry in the state above does not part them (38 of 59 with carry 0, 59 of 109 with a carry). Where a
+two-digit product differs and she wrote two digits, the units agree in 24 of 40 and the tens in 5 of 40: it is the first place she
+writes that is bent. Her sums that differ are off by one in 17 of 29, and several are their own first operand written again
+(`24 + 1 = ` written `24`). All three asks on the world's two held pairs
+differ.
+
+**What the miss names, and three reads that bound it.** §11.2 said a table stands at the place it was learned, and took that
+place to be the record's own line. The first step holds that reading and the later steps ask what else her face reads there.
+Three more reads of the same state, each a minute or two on the host, asked each later product again with what stands behind it
+changed, and a fourth then asked which line does it; a guess stood before each (`GUESSES.md`, A2 to A5: seven parts held, six
+missed).
+
+| what stands behind a later step's product record | agree of 168 |
+|---|---|
+| nothing: the record alone on its line (A2) | 168 |
+| one line of the step before: its product record, its sum record, the state | 167, 166, 164 |
+| the one step whole: product, sum, state (A2) | 155 |
+| the whole chain (A1) | 97 |
+| the chain with the question's answer written on its line (A3) | 96 |
+| the chain without its question, without its first state (A3) | 101, 100 |
+| two plain product records of her world's kind, then the one step (A3) | 98 |
+| plain product records of her world's kind alone: 2, 4, 6, 8, 12 of them (A4) | 165, 166, 164, 163, 164 |
+| four plain product records, then the step's sum record (A5) | 138 |
+| four plain product records, then the state (A5) | 74 |
+| four plain product records, the state, one more plain record (A5) | 99 |
+| four plain product records, the sum record and the state (A5) | 91 |
+
+No line of the step behind bends her, and the sum's line, which the guess named, least of all. The question is no special
+line: answered or taken away, the level stays. Depth alone does not bend her either: under twelve records of her own world's
+kind, deeper than any region her world drew, she is whole. What bends her is two things together: lines of another kind near
+her record (the chain's sum and state) and a region already laid behind them, of any kind, her own world's records included.
+Either alone leaves her at 0.92 or better; together she stands at 0.58 to 0.70. Pooled by what stands behind (`depth.py`), her
+product agrees in 0.93 or more with up to three lines behind it and in 0.55 to 0.70 with four or more, on every panel but the
+plain regions of A4.
+
+The lead's place read on the same state (`places_asks.py`) says whose face it is: at a later step the reference's first digit
+holds 0.677 of the joined face and 0.691 of her own, against 0.964 of both at the first step, and its last digit 0.963 and
+0.967. So it is her own face that is bent and no move of the reader's. And the bend has one shape (`leading.py`, the four reads
+pooled): of 287 two-digit products that differ, the last digit agrees in 174, and in 141 of those her leading digit is the
+reference's less one or plus one, about as often each. This is the leading place of
+[the record of November 29](2026-11-29_AGREEMENT_IS_THE_CARRY_ONE_RESET_ON_A_HELD_BIT_HER_LEADING_PLACE_IS_A_SMEARED_PHASE_AND_A_STEPS_BUDGET_IS_ITS_CHAINS.md),
+a phase that smears: the table's last digit is a meeting of two symbols and holds wherever it is moved, and its leading digit is
+read against something the region holds, which a region of one kind keeps in register at any depth and a chain's lines put out
+by one (a reading: which store of hers holds it is not located, and the worked arm's place reads are where it will show).
+
+**Which line, and what it turns (A5).** Under a region of her own world's records the state alone takes her to 74 of 168, the
+sum record alone to 138, and one plain record written after the state leaves her at 99. So the line that puts her out is the
+state, the one line of a chain that does not close as her records do (no ` = `, no answer), with the sum a small part of it; and
+a record that closes after it does not restore her, so nothing is cleared at a record's close. What the state turns is a slow
+store of the region, and it stays turned. Read at the head of a region (A2) the same state leaves her whole, 164 of 168: there
+is no region yet for it to turn. One line of her own worlds has the state's shape, the code world's, an expression with no
+` = ` whose value stands on the next line; whether that is the store's reading of a state is not tested.
+
+**The law in the tree's own terms.** A table's entry is a point on a helix: `d m = 10 c + e`, a turn `e` and a winding `c`,
+the carry. The turn of a product reads only the turns of its factors (`turn_reads_turns`), so it is one table in every frame,
+and it is the half of her answer that moves into a chain unharmed. The winding is no function of the turns
+(`winding_reads_lift`): it reads the lift, and a lift exists only against a branch, which the frame supplies. A reading that
+keeps the turn and takes its lift on the neighbouring sheet is off by a whole number of windings (`kept_turn_slip`), at radix
+ten a leading digit off by one with the last digit kept, which is the shape of 141 of her 174. This is the lens of §11.3
+measured on her: a state moved to another place is read in that place's frame, and what the frame changes is the winding and
+never the turn. Her sums slip otherwise, and this law is stated of her products alone: a sum's first digit, a move of its operand's,
+holds 0.947 of her face at later steps, and where a sum differs it is off by one in its total in 17 of 29, the carry it adds
+read as its neighbour. In both records what slips is one carry. It corrects §11.2: a table does not stand at a place. Its turn stands nowhere, and its winding stands in a
+frame her region holds, which her own world's regions keep at any depth and which a line that does not close turns.
+
+For the build this says three things. The chain's form needs no change: the question is no special line, and the state is the
+chain's own. The worked arm (U3) is the test of whether deposition lays the frame: its regions are chains, so her leading place
+meets states behind it in every section, and its panels are read by step, with the plain deep panel of A4 beside them, since a
+face that learns the chain's frame must keep her own world's. And the place a carry is written matters more than §11.4 gave
+it: in a product record the winding is the first symbol she writes, before the turn that is free, so the record asks her for
+the frame-bound half first. The order of the worked chain's own state (§11.4), the settled digit at the line's start and the
+carry at its end, writes the turn first; which order her leading place takes sooner is read on U3's carries (the far carry of a state against
+the leading digit of a record).
+
 ## 12. Lean
 
 `HolonicsResearch.Mathematics.Unfolding`, checked with `bash tools/lean_check.sh`: `cls_step`, `carry_lt`, `settled_lt`,
 `operand_lt`, `up_step`, `step_up`, `spent_is_division`, `cls_sumStep`, `step_sq`, `fold_scan`, and for §11.3
-`meeting_is_one_table` and `factored_le_fused`. Not in Lean, and held by the
+`meeting_is_one_table` and `factored_le_fused`, and for §11.8 `turn_reads_turns`, `winding_reads_lift` and `kept_turn_slip`. Not in Lean, and held by the
 reference's controls: the difference's borrow, and the surface's statements about columns and edges. §3's latch is
 `HolonicsResearch.HNN.CarryRenewal` (`latch_fixed`, `latch_contracts`), and its cable the same module's `charge_closed` and
 `stick_breaking`; §3 adds no statement to Lean.

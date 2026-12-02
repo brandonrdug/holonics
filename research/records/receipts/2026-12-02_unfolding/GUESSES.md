@@ -82,6 +82,123 @@ a product record here stands under a state line and a sum record under a plain r
 question's place in an act and not to the record's own line. (b): what the chain already holds above reaches the answer's place,
 so her stores carry the far lines into a record that does not ask for them.
 
+Score (the lead's read, 20:42 UTC: the control's mean at section 1,800, 56 chains, 432 asks, on the host; `a1_steps.py`):
+**(a) missed, (b) missed, (c) missed.** Products agree in 14 of 16, 16 of 24, 17 of 32, 28 of 40, 35 of 48 and 33 of 56 at widths
+2 to 7 and sums in 15 of 16, 22 of 24, 29 of 32, 38 of 40, 42 of 48 and 41 of 56; chains whose every answer agrees: 6, 1, 2, 2, 0
+and 0 of 8. By step the read parts in two. At a chain's first step her products agree in 46 of 48 (the two that differ are the
+world's held `8 * 7` and one `9 * 2`) and her sums in 47 of 48; from the second step on her products agree in 97 of 168 (27 of
+48, 22 of 40, 48 of 80 at the second, the third and the later steps: one level, no slope) and her sums in 140 of 168. The carry
+in the state above does not part them (38 of 59 with carry 0, 59 of 109 with a carry). Where a two-digit product differs and she
+wrote two digits, the units agree in 24 of 40 and the tens in 5 of 40; a sum that differs is off by one in 17 of 29. What the miss
+names is the term (b) stated: a plain record's place is not its own line. Under the question and the first state her table
+answers as it does in her world's regions; with one step of the chain behind it (an earlier product record, a sum record and a
+state with a settled digit) the first place of her product is bent, and it is bent as much at the second step as at the seventh,
+so what bends it stands within a step. The record §11.8.
+
+## A2: which line behind a record bends her answer (fixed 2026-12-02T20:51Z from `date -u`, before any read; no training)
+
+The same state, the 168 product asks and the 168 sum asks past the first step of A1's chains, each asked with a part of what
+stands behind it in the chain (`a2_panel.py`): alone on its line, under the step before's product record, under its sum record,
+under the state, under each pair of those, and under the one step whole; a sum alone, under its own product record, under the
+state and that record, and under those with the step before.
+
+- (a) Alone on its line a product agrees in at least 0.93 of the rows and a sum in at least 0.95.
+- (b) A product under the step before's product record alone agrees in at least 0.93 (her world's own regions write a product
+  under a product); under the state alone in at least 0.85; under the sum record alone in 0.75 or less. The sum's line is the one
+  that bends it: every region of her world holds one kind of record, so a sum's line behind a product is a line she never met.
+- (c) Under the one step whole a product agrees within 0.08 of the whole chain's 0.58.
+- (d) A sum under its own product record alone agrees in at least 0.90, and with the state and with the step before within 0.06
+  of that.
+
+What a miss would name. (b) with the state the low one: the state's `X * m` is read as a wider product standing ten places behind
+her record. (b) with all three high and (c) held: no line bends her answer alone and a pair does, which the pairs' rows name.
+(c) high: what bends her answer stands farther than a step, in the lines the chain holds above. (d) low under the product record
+alone: the sum's own operand, moved from the line above, is taken for its answer.
+
+Score (the lead's read, 20:53 UTC, 2,016 rows on the host in 53 s; `a2_parts.py`): **(a) held, (b) missed, (c) missed, (d)
+held.** Alone on its line a product agrees in 168 of 168 and a sum in 162 of 168. A product under the step before's product
+record alone agrees in 167, under its sum record alone in 166, under the state alone in 164; under the pairs in 165 (product and
+sum), 160 (product and state) and 157 (sum and state); under the one step whole in 155 of 168, 0.92 against the whole chain's
+0.58. Sums: 162, 162 and 160 of 168. No line of the step behind bends her product, the sum's least of all, and the step whole
+bends it little: what bends it stands farther than a step, which is the term (c)'s miss was said to name. The lead's place read on
+the same state (`places_asks.py`): at a later step the first digit of a product holds 0.677 of the joined face and 0.691 of her
+own (0.964 of both at the first step), its last digit 0.963 and 0.967; so the face that is bent is her own, and no move of the
+reader's.
+
+## A3: the chain's opening (fixed 2026-12-02T20:59Z from `date -u`, before any read; no training)
+
+The same state and the 168 product asks past the first step, each with the chain's opening taken away or changed
+(`a3_panel.py`): the chain without the question; without the first state; without both, the steps alone; with the question's
+answer written on its line; and the one step behind under two plain product records of her world's kind in place of the opening.
+
+- (a) The steps alone: at the second step within 0.05 of the one step's 46 of 48, and at the third step and later in 0.75 or
+  less. What bends her product is what the chain has laid within her face's reach, about two steps of lines, and the question is
+  one of those lines and no more.
+- (b) Without the question, and without the first state, the second step's asks agree in between: each in 0.65 to 0.90.
+- (c) Under two plain records and the one step: at least 0.88. Lines of her own world's kind do not bend her product; the chain's
+  do.
+- (d) With the question answered on its line: within 0.08 of the chain's 0.58.
+
+What a miss would name. (a) with the later steps as whole as the second: the opening alone bends her, the question or the first
+state, whichever of (b) restores her. (c) low: it is the count of places behind her record and no form of line, so a record deep
+in any region is bent. (d) high: an open question, a record whose answer never came, is what her stores carry into every later
+record.
+
+Score (the lead's read, 21:02 UTC, 840 rows on the host in 142 s; `a2_parts.py`): **(a) held, (b) held, (c) missed, (d) held.**
+The steps alone: 46 of 48 at the second step, 28 of 40 at the third, 49 of 80 later. Without the question 33 of 48 at the second
+step, without the first state 34 of 48. With the question answered on its line 96 of 168, the chain's level. Under two plain
+product records of her own world's kind and the one step: 98 of 168, 0.58, where the one step alone reads 0.92. (c)'s miss names
+its term: it is how much stands behind her record in its region and no form of line. Pooled over the three reads by the lines
+behind the ask (`depth.py`): none 168 of 168, one 497 of 504, two 528 of 552, three 201 of 216, four 67 of 96, five 158 of 264,
+six and more 0.55 to 0.70; by the places behind its line: under 40 at least 0.94, 40 to 49 0.81, 50 to 59 0.68, 60 and more
+0.50 to 0.68. The question is one line among them and the chain's form needs no change.
+
+## A4: her own world's region, the ask set deep (fixed 2026-12-02T21:04Z from `date -u`, before any read; no training)
+
+The same state and the same 168 product asks, each under 2, 4, 6, 8 and 12 plain product records of her world's kind (operands
+of 1, 2, 3 and 5 places, drawn from the row's name; `a4_panel.py`), nothing of a chain behind them.
+
+- Under 2 records at least 0.95; under 4 at least 0.85; under 6 between 0.70 and 0.90; under 8 and under 12 in 0.70 or less.
+  Her world draws a region's count of records up to 7, a third of its regions holding one, so a record has four lines or more
+  behind it in a sixth of her records and eight in none.
+
+What a miss would name. Whole at 8 and 12: depth alone does not bend her, and the bend needs a line of another kind among those
+behind (the chain's sum or state), so it is the chain's and the worked arm's to lay. Bent already at 4: the count of records
+her world draws does not reach her face at all, and a record's depth is read from the places behind it.
+
+Score (the lead's read, 21:06 UTC, 840 rows on the host in 112 s; `a2_parts.py`): **missed.** Under 2, 4, 6, 8 and 12 plain
+product records she agrees in 165, 166, 164, 163 and 164 of 168: whole at every depth, and at 12 deeper than any region her
+world drew. The first two bounds held and the last two missed, and the miss names the term it was said to: depth alone does not
+bend her. With A3's row of two plain records before the one step (98 of 168) it leaves two things that bend her only together:
+lines of another kind near her record, and a region already laid behind them. Pooled over the four reads (`leading.py`): of 287
+two-digit products that differ, the last digit agrees in 174, and in 141 of those her leading digit is the reference's less one
+or plus one.
+
+## A5: which line puts the frame out, and whether a closed record restores it (fixed 2026-12-02T21:10Z from `date -u`, before any read)
+
+The same state and asks, each under four plain product records of her world's kind (a region laid behind), then: the step's sum
+record; the state; the state and one more plain product record; the sum record and the state (`a5_panel.py`).
+
+The reading under test: a product's last digit is the residue of its two symbols and its leading digit is the winding, the
+carry, which her stores hold as a phase and clear where a record closes (` = `, an answer, a line feed). A state line does not
+close as a record does, so what the lines before it charged is carried through it into the next record's leading place.
+
+- Under the plain records and the sum record: at least 0.90 (a sum closes as a record does).
+- Under the plain records and the state: 0.75 or less.
+- With one plain record after the state: at least 0.90 (a record's close clears what the state carried through).
+- Under the plain records, the sum record and the state: 0.70 or less, as A3's row of this form read (0.58).
+
+What a miss would name. The sum low: a change of kind is what puts the frame out, a region's kind held as a slow store. The
+state high: the state alone carries nothing through, and it takes the sum and the state together. A plain record after the state
+still low: nothing is cleared at a record's close; the frame is a slow store that the state turned and that stays turned.
+
+Score (the lead's read, 21:11 UTC, 672 rows on the host in 64 s; `a2_parts.py`): **the sum missed (138 of 168, 0.82), the state
+held (74 of 168, 0.44), the plain record after the state missed (99 of 168, 0.59), the sum and the state held (91 of 168).** The
+reading under test fails at its third part and the miss names its term: nothing is cleared at a record's close. The state is the
+line that puts her out, the sum a small part of it, and what the state turns stays turned through a record that closes after
+it. In these rows both digits slip (of 55 two-digit products that differ under the state, the tens agree in 21 and the units in
+19), a harder turn than the chain's own, where the last digit kept.
+
 ## U3: the worked arm (fixed 2026-12-02T20:20Z from `date -u`, before any build of the lead's)
 
 Products written as worked chains, beside the first arm's control from the same state, one change. A short lap: a panel of 8
@@ -102,3 +219,23 @@ What a miss would name. (a) with A1 held: the lap's own deposits at the head's r
 (b): a move of ten places is not a row she founds in 300 sections. (c) at width 4: her moves are bound to the width and not to the
 lag. (d): the worked records and the plain records do not share their rows. (e) exceeded is no miss of the law: it would say her
 face carries a state's run further than the first arm showed.
+
+### U3 after the assisted reads (added 2026-12-02T21:17Z from `date -u`, before the arm's first panel; U3 above stays as fixed and is scored as fixed)
+
+A1 to A5 changed U3(a)'s premise: on the control her product's leading digit is put out by a chain's state behind a laid region
+(later-step products 97 of 168 written, 0.691 of her own face teacher-forced). What the arm is now asked is whether deposition
+lays a chain's frame beside her own world's.
+
+- (f) Her later-step products, written with the chain given (`w_wasks`, by step): 0.70 or more at section 100, 0.85 or more by
+  section 300, 0.90 or more at section 600; the first step stays at 0.93 or more throughout.
+- (g) The plain deep panel (A4's rows, her own world's frame) stays at 0.93 or more at every step.
+- (h) Teacher-forced, a later product record's leading digit holds 0.85 or more of her own face by section 300 (0.691 on the
+  control), and a state's carry at its end, the same winding written after its turn, 0.60 or more at the drawn widths by section
+  600 (0.143 on the control, where it is no line she has met).
+- (i) Of her later-step products that still differ at section 300, the leading digit is off by one with the last digit kept in
+  at least half.
+
+What a miss would name. (f) flat near 0.6 with the near and far moves rising: a chain's frame is not laid by the rows that lay
+its moves, and the record's order is the next change (the turn written first). (g) falling as (f) rises: her face holds one
+frame, and the chain's displaces her world's. (h) with the carry ahead of the leading digit: a winding written after its turn is
+taken sooner than one written before it.
