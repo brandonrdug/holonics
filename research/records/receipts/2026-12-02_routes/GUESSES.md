@@ -1917,3 +1917,49 @@ edge store's place (G47b), and it needs no new law.
   stay at 59 of 64 whole or more.
 - **G59b**, a premise read on the nine lined long copies that stop early: the card's span took the operand's end from the change points,
   and her line end stands within one place of that end, on at least seven of the nine.
+
+**G58 and G59b scored** (the lead, relayed 15:39 UTC; `GUESS_F1.txt`). Zu is Z5 with both keys refit on the union of the line's act rows
+and the three panels' fit halves, lowercase held out, the head face read.
+
+| Bits a row | Zu | Zks | Z5 |
+|---|---|---|---|
+| Plain lowercase reversals; copies | 0.158; 0.089 | 0.259; 0.315 | 0.084; 0.070 |
+| Lined reversals; copies | 0.244; 0.040 | 0.378; 0.143 | 0.150; 0.031 |
+| Lined `Σ 2^(−c)`, 64 lowercase moves | 58.90 | 54.97 | 60.65 |
+| Plain cross; close-capitals | 2.676; 2.260 | 2.690; 2.237 | 2.665; 2.223 |
+| Plain long copies, edges held | 1.692 | 2.696 | 1.504 |
+| Code | 0.2633 | 0.2671 | 0.2718 |
+
+The switch's covector over the line's first section, Zu against FWKG0 in norm: products 0.08, capital moves and the code world 0.06,
+the sentence world 0.36, sums and differences 0.76, digit moves 2.5, bracket moves 1.1.
+- **G58a MISSED** by its letter: Zks's plain long copies 2.696 against over 3 (Z5 1.504); the direction held.
+- **G58b MISSED** on the reversals (+0.074 against 0.05) and on `Σ` by a tenth (58.90 against 59); the copies held (+0.019).
+- **G58c** held on the products, the capital moves and the code world, and on the sums, products and code bounds; it missed on the
+  sentence world, the sums and differences, the digit moves and the bracket moves.
+
+Misread term (G58c): I took the union's optimum for a key training would keep. At the optimum of a code summed over two sets of rows
+the two sets' covectors cancel, so each set's covector is the other's pull: on the line's rows Zu's key carries the panels' pull at
+full strength, and training, which meets only the line's rows, moves it toward Zks's fit and gives the moves' opening back, as training
+gave back FWK's founding (G30). G57's condition (fit on the rows training meets) and G58's (fit on rows that carry the opening's news)
+hold together only where training's own rows carry that news.
+
+**G59b MISSED**, for another cause than its premise. `write-next` lays a lined row's known record as an act before her own, and
+`read-kind-parts head` on Z5 gives all nine early-stopping long rows their span from the tail law (`[5, s₁)`; the change points stand at
+19 to 29). Three of the nine wrote the operand's length with items changed (digits n12, capitals n22, digits n40). Six wrote their first
+6 to 8 items and a line end, 11 to 15 places in, where a run spanned by the change points would close 9 to 11 places in. The lead's
+inference, not yet read place by place: her own face writes that line end where the mix's copies end; the cross world draws copies of 2
+to 7 items.
+
+Misread term (G59b): I took the stop for the fovea's. By G57a's term, on a move she holds the switch stays at its prior (about a half on
+the capitals' and digits' copies), so `f′ = (1−ρ)u + ρf` keeps a floor of `(1−ρ)/|A|` on every symbol, and the series `m ∝ p·f′` lets
+her face's line end win wherever she prefers it to the operand's next symbol by more than that floor's ratio. She learned where a copy
+ends from a world whose copies end by the seventh item, and the switch learned nothing that opens it on a move she holds. Both of the
+day's last misses are one term: the line's world teaches the length of a move as a count of its draw, never as the operand's end, and
+its moves carry no news for the switch's key. The terrain draws each move's operand at every length the passage holds, with no length
+privileged (log-uniform, for one), so that a move's end is the operand's and a long move she does not yet hold carries news on the
+line's own rows.
+
+**G60a**, fixed at 15:40Z, a premise read place by place on Z5's six lined long copies that stop early, at the place of the early line
+end: her face prefers the line end to the operand's next symbol by more than 6 bits, the fovea's face gives the operand's next symbol
+over 0.9, and the switch's `ρ` stands under 0.8. The arm whose world draws moves at every length is fixed once that read and G59a's
+build stand.
