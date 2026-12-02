@@ -701,7 +701,11 @@ impl FoveaRows {
             // [the formal thread's G35] a source read whole is spent: where the close stands, no hypothesis reads the operand (the
             // act is the source's image; held at the close's own place, `agent-inferred`: in a write that runs past it the operand is
             // read again)
-            if kept.iter().any(|&(_, _, k)| k == Kind::Prior(prior.len())) {
+            // [the formal thread's G59] and a source read whole is spent whether or not a close stands: from the place her act has written
+            // as many places as the operand holds, no hypothesis reads the operand (the fovea holds the no-source weight alone where no close
+            // stands, and her face writes what follows). Why: a plain row's question opens its passage, so no close stands there, and the
+            // mirror and the centres read the operand again past its edge (`copy e w a = ` written `e w a a w e w a w e …` on Z5).
+            if off >= tail.saturating_sub(end) || kept.iter().any(|&(_, _, k)| k == Kind::Prior(prior.len())) {
                 kept.retain(|&(_, _, k)| k == Kind::Prior(prior.len()));
             }
             return kept;

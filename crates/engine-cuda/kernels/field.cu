@@ -9540,7 +9540,10 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
                 closing = centre(h, &c) && mirror_closes(c - i);
             }
         }
-        const auto read_in = [&](uint64_t at) -> bool { return inside(at) && !closing; };
+        // [the formal thread's G59] and a source read whole is spent whether or not a close stands: from the place her act has written as
+        // many places as the operand holds, no hypothesis reads the operand (the host's `FoveaRows::lags_of`)
+        const bool spent = closing || (spanned && off >= (tail > end ? tail - end : 0));
+        const auto read_in = [&](uint64_t at) -> bool { return inside(at) && !spent; };
         wide top = 0;
         bool any = false;
         uint32_t tk = 0xffffffffu;

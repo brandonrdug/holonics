@@ -3402,7 +3402,8 @@ pub fn read_panel_code(args: &[String]) -> Result<()> {
 /// between spaces) one `ITEM` line: the label, the item, the written symbol and the earlier record's answer's symbol at the same item (its
 /// class, `-` where that answer is shorter), the joined face's code of the written symbol plain and lined (bits), the switch's `ρ` plain and
 /// lined, and her own face's share (the strand pass with no act, the fovea's switch shut) of the earlier answer's symbol and of the written
-/// symbol, plain and lined. A ruler's floats at the host's exterior; nothing is trained.
+/// symbol, plain and lined; then ([the formal thread's G60]) her own face's share of the line end, plain and lined, and the fovea's share of
+/// the written symbol, plain and lined. A ruler's floats at the host's exterior; nothing is trained.
 #[allow(clippy::float_arithmetic, clippy::cast_precision_loss)]
 pub fn read_item_faces(args: &[String]) -> Result<()> {
     if args.len() != 12 {
@@ -3434,6 +3435,7 @@ pub fn read_item_faces(args: &[String]) -> Result<()> {
     }
     let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
     let field = &learner.field;
+    let line_end = codec.encode(b"\n")?.first().copied().ok_or("a codec with no line end")?;
     let share = |f: &holonics_engine::field::TowerFace, c: usize| -> f64 { f.masses.get(c).copied().unwrap_or(0) as f64 / f.total.max(1) as f64 };
     let lines: Vec<String> = jobs
         .par_iter()
@@ -3452,8 +3454,10 @@ pub fn read_item_faces(args: &[String]) -> Result<()> {
                 Some(Ok(v)) if v.len() == 2 && v[0] < v[1] && v[1] <= lp.len() => codec.encode(&lp[v[0]..v[1] - 1]).map_err(|e| e.to_string())?,
                 _ => Vec::new(),
             };
-            let (pj, prho) = field.strand_faces_rho_acted(&pc, past, second, &pacts).map_err(|e| e.to_string())?;
-            let (lj, lrho) = field.strand_faces_rho_acted(&lc, past, second, &lacts).map_err(|e| e.to_string())?;
+            let (pj, prho, pf) = field.strand_faces_rho_acted(&pc, past, second, &pacts).map_err(|e| e.to_string())?;
+            let (lj, lrho, lfv) = field.strand_faces_rho_acted(&lc, past, second, &lacts).map_err(|e| e.to_string())?;
+            // [the formal thread's G60] the fovea's share of a class at a place, and the line end's class
+            let fshare = |fv: &[Vec<(usize, i64)>], t: usize, c: usize| -> f64 { fv.get(t).and_then(|v| v.iter().find(|&&(k, _)| k == c)).map_or(0.0, |&(_, s)| s as f64 / 65536.0) };
             let ph = field.strand_faces_of(&pc, past, second).map_err(|e| e.to_string())?;
             let lh = field.strand_faces_of(&lc, past, second).map_err(|e| e.to_string())?;
             let mut out = String::new();
@@ -3466,15 +3470,39 @@ pub fn read_item_faces(args: &[String]) -> Result<()> {
                 let rho = |v: &[i64], t: usize| -> f64 { v.get(t).copied().unwrap_or(0) as f64 / 65536.0 };
                 let (hp_prev, hl_prev) = prev.map_or((f64::NAN, f64::NAN), |c| (share(&ph[tp], c), share(&lh[tl], c)));
                 out.push_str(&format!(
-                    "ITEM\t{label}\t{k}\t{x}\t{}\t{:.4}\t{:.4}\t{:.4}\t{:.4}\t{hp_prev:.5}\t{hl_prev:.5}\t{:.5}\t{:.5}\n",
+                    "ITEM\t{label}\t{k}\t{x}\t{}\t{:.4}\t{:.4}\t{:.4}\t{:.4}\t{hp_prev:.5}\t{hl_prev:.5}\t{:.5}\t{:.5}\t{:.5}\t{:.5}\t{:.5}\t{:.5}\n",
                     prev.map_or("-".to_string(), |c| c.to_string()),
                     code(&pj[tp], x),
                     code(&lj[tl], x),
                     rho(&prho, tp),
                     rho(&lrho, tl),
                     share(&ph[tp], x),
-                    share(&lh[tl], x)
+                    share(&lh[tl], x),
+                    share(&ph[tp], line_end),
+                    share(&lh[tl], line_end),
+                    fshare(&pf, tp, x),
+                    fshare(&lfv, tl, x)
                 ));
+                // [the lead, December 2] the separator after the item: where a write ends its line, the line end stands in the
+                // separator's place, so the joined face's and her own face's shares of the reference separator and of the line end there
+                // with ρ and the fovea's shares of the separator and of the line end there
+                let sep = |c: &[usize], j: &[holonics_engine::field::TowerFace], h: &[holonics_engine::field::TowerFace], r: &[i64], fv: &[Vec<(usize, i64)>], t: usize| -> String {
+                    c.get(t).map_or("-\t-\t-\t-\t-\t-\t-".to_string(), |&y| {
+                        format!(
+                            "{:.5}\t{:.5}\t{:.5}\t{:.5}\t{:.4}\t{:.5}\t{:.5}",
+                            share(&j[t], y),
+                            share(&j[t], line_end),
+                            share(&h[t], y),
+                            share(&h[t], line_end),
+                            rho(r, t),
+                            fshare(fv, t, y),
+                            fshare(fv, t, line_end)
+                        )
+                    })
+                };
+                if let Some(line) = out.strip_suffix('\n').map(str::to_string) {
+                    out = format!("{line}\t{}\t{}\n", sep(&pc, &pj, &ph, &prho, &pf, tp + 1), sep(&lc, &lj, &lh, &lrho, &lfv, tl + 1));
+                }
                 k += 1;
             }
             Ok(out)
