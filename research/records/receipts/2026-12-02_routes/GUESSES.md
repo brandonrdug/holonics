@@ -819,3 +819,48 @@ the same freedoms, prior and fit as G27, and lowercase read whole.
 
 If G28a misses too, the copy's loss is not the key. It is the centres standing on every act. They then need the act's running evidence
 before they take mass from the held lag.
+
+**G28 read by the lead** (relayed 09:07Z; on FWS0 under the running switch). The dump carries the head's mean read, her reads before
+G17's change point, from one helper shared with `read-copy-terms`. The head fit reached 0.227 bits a place.
+- **G28a MISSED:** lowercase copies read 4.05 bits a row (start 2.36).
+- **G28b HELD:** lowercase reversals read 1.93 (start 6.43). Item 1 at `ρ` = 1 reads 0.17, against 2.32.
+- **G28c HELD:** `Σ` over the 64 lowercase rows reads 17.08 (start 11.98).
+- **G28d HELD:** close-capitals read 4.137, against 4.134.
+- **G28e HELD:** sums 1.145 against 1.146, differences 0.400 against 0.401, code-panel sums 0.241 against 0.239.
+
+Copies' items, fitted against the start, running:
+
+| Item | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Fitted | 2.64 | 0.69 | 0.39 | 0.15 |
+| Start | 1.53 | 0.30 | 0.20 | 0.14 |
+
+Item 1 at `ρ` = 1 reads 1.88, against 0.89. The running switch before items 2 and 3 falls from 0.75 and 0.85 to 0.62 and 0.72: item 1's
+worse evidence closes the switch for the later items.
+
+A place's read in a strand depends only on the passage up to it, so "copy " gives the same head read in every set's rows. Lowercase
+copies take exactly the capitals' kinds weights.
+
+**G28a's misread term.** I took the copies' loss for the set leaking through `q̄`, and the head cannot leak it. The loss is the fit's
+freedom on the copy verb:
+- On the moved sets her face writes a copy's item 1, so in the joint code `m ∝ p f` the centres' mass there costs nothing.
+- `p(x)` ≈ 1 makes `m(x)` ≈ 1 whatever `f` does, so no fit row charges a centre for standing on a copy.
+
+This is §7's weight learned where one route is always right, met as a weight left free rather than shut. Only the held set shows it.
+
+**The term: the fovea's own comparison at the centres** (`own-centres`, `crates/engine/src/field/fovea.rs`). It is
+`δ_k = W_k − F_k(x)/q_f(x)`, which her face's sureness does not exhaust.
+- On a capital copy's item 1 a centre misses the written symbol in the fovea's own code, so the head key learns to keep the centres
+  down on "copy ".
+- On a reversal's item 1 the centre reads the written symbol and is credited.
+- From item 2 on, the act's own evidence (the mirror's agreement) carries the choice. Item 1 has none, and there the verb decides.
+
+**G29**, fixed at 09:08Z for the lead. It is G28's founding read with the fit's objective the joint code plus the fovea's own code at
+the centres.
+- **G29a.** Lowercase copies under 2.6 bits a row (start 2.36, G28 4.05).
+- **G29b.** Lowercase reversals under 2.5 bits a row (G28 1.93).
+- **G29c.** `Σ_rows 2^(−c_row)` over the 64 lowercase rows over 19 (G28 17.08).
+- **G29d.** Close-capitals within 0.3 of the start, and sums and differences within 0.1 bits a row.
+- **G29e.** The centres' share at a capital copy's item 1 under 0.1.
+
+If it holds, FWK founds by it with `own-centres` on, beside FWRB.
