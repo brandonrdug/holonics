@@ -48,3 +48,32 @@ against FWE7 at +1,800:
 - **G2b.** FWM's open squares that part at a doubled symbol or at the stop fall by at most one against FWE7's.
 - **G2c.** Of FWM's unequal symbols inside equal-length open squares, more than a third sit at the span's first item. FWE4 to FWE6
   had a quarter.
+
+## G2 read by the lead, and the guess that replaces it
+
+The lead read G2 on December 2, shortly before 00:07 UTC, on FWM (the place-operator fovea, the symbol read whole) against FWE7, at
++1,800 sections:
+- **G2a MISSED.** Squares parting at a substituted symbol: 9 on FWM against 3 on FWE7.
+- **G2b MISSED by its letter.** Squares parting at a doubled symbol or at the stop: 0 against 2, a fall of two where the guess allowed
+  one.
+- **G2c MISSED by its letter.** At the first item: 3 of 9, a third, where the guess asked for more than a third.
+
+Teacher-forced, the arm cut the lowercase reversals' code by 13 to 15 bits a row at every save:
+- items 1 to 3: 3.40 against 4.49 bits a place;
+- items 4 to 6: 1.06 against 5.47;
+- items 7 to 9: 0.19 against 4.81.
+
+Free writes did not move: the lowercase rows were written whole in 0 of 96, every one failing at the first item.
+
+**The misread term.** G2 assumed the arm would carry the symbol wherever the fovea holds. In a free write the fovea holds only after its
+own evidence, and before the first answer item that evidence is agreements on the seam (the mark and its spaces). Those are places her
+face predicts, so Bayes gives them near-zero weight against the face, and almost as little against hypotheses that had no chance to
+predict them. So the first item is written by her face, and the squares' free writes stay her face's.
+
+**G3**, fixed at 00:10 UTC, before any build of it. The fovea's prior over its hypotheses is made a store over classes of places
+relative to the start of her own act (a mirror centred δ places before her first written place, a lag held from it). It is charged by
+the comparison at the first items, teacher-forced, on capitals and digits only. Its symbols' rows are never indexed.
+- **G3a.** The lowercase reversals' teacher-forced code at items 1 to 3 falls under 1.5 bits a place by +1,800 sections (3.40 on FWM).
+- **G3b.** Lowercase reversals are written whole in at least a quarter of their rows at +1,800 (none now).
+- **G3c.** Lowercase copies stay under a tenth written whole. A copy's first source is the given span's start, which no class
+  relative to her act's start reaches when the spans' lengths vary.

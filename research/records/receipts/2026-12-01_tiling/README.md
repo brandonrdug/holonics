@@ -36,3 +36,7 @@ Guess H **missed**. The lead read it at 23:20 UTC on four arms. The open copy-re
 and at a symbol inside equal-length spans 8, 6, 7 and 7 times; the defects are mostly substitutions by a neighbour, with some doubles.
 The misread term was where the content defect lives: in the symbol carried, not in the place (record §2). G2 replaces it, fixed at
 23:23 UTC, and is scored when the lead reads FWM against FWE7.
+
+G2 **missed** on all three counts, on the lead's read of December 2 shortly before 00:07 UTC (FWM against FWE7 at +1,800):
+substitutions 9 against 3, slips and stops 0 against 2, and 3 of 9 unequal symbols at the first item. The arm reaches no free write's
+first item (record §11). G3 replaces it, fixed at 00:10 UTC before any build, and is scored at the lead's read.
