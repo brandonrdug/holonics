@@ -346,6 +346,41 @@ with no parser, and a copy kind whose item `i` reads the edge plus `i − 1` has
 3. G16's founding read and the kinds' arm keyed on the question alone;
 4. the edge.
 
+**F26 was not taken** (the lead, 07:57 UTC; G11's arm, scored on p324 against FWA).
+- **It gained across the panel.** The cross panel read −0.48 bits a row (z −3.5), long copies −9.51, and close-capitals 2.20 against
+  7.36.
+- **It stayed shut on lowercase.** Teacher-forced lowercase reversals read 3.26 bits a place at items 1 to 3 against 3.13, and 4.21 at
+  items 4 to 6 against 0.94.
+- **The writes did not move.** Lowercase moves were written whole 0 of 96 times.
+
+G11's four counts missed, the fourth on the better side.
+
+**The switch runs along the act.** Keyed on the question alone, F26's switch takes one value for the whole act, its founded 0.09 on
+lowercase. That drops the evidence the act's own written items bring. FWA's gate had that evidence through her read at the act's place,
+and it opened from 0.09 at items 1 to 3 to 0.52 at items 4 to 6. Her read there carries two things: the set, which has to go from the
+key, and the act's news, which carries across sets.
+
+Whether the fovea applies is fixed over an act, so the switch's posterior runs along the act by Bayes, with unit weight and nothing
+learned:
+
+`logit ρ_i = ⟨a′, q̄⟩ + b + Σ_(j<i) log(m_s(x_j)/p(x_j))`.
+
+Each step is `log(f(x_j)/(u Z_j))`, and the switch at item `j + 1` is the responsibility at item `j` read back in the switch's units,
+`logit ρ_(j+1) = logit r_j − log Z_j` (M8a, to 4e-15). It is a store: the key founds it at the act's start, each written item charges
+it by its own news ratio, and `(a′, b)` still train by `π_i − r_i`.
+
+On a synthetic act shaped like a lowercase reversal, teacher-forced (M8b), the running switch codes:
+- items 1 to 3 at 0.86 bits a place, against 1.98 with the switch held at its founded 0.09;
+- items 4 to 6 at 0.001, against 1.49.
+
+**A write commits.** In a free write the place hears itself. Under draws from her face the expected step is `−D(p‖m_s)`, and under draws
+from the series it is `D(m_s‖p)`, so each regime's own writes confirm it. Take a confidently wrong fovea from `ρ₀` 0.5 (M8c):
+- teacher forcing shuts it after two items;
+- free writes lock it open in 795 of 1,000 acts.
+
+The lock is a choice the first items make, and the key's prior decides where it falls. G18 reads the running switch on FWS's mean,
+teacher-forced and in the writer, with no training.
+
 ## 7. What this could repeat
 
 - **A temperature set by hand.** `P₀` is read from her face's spread, and the gain cools by the store's own information.
@@ -361,8 +396,8 @@ The guesses were fixed at 05:48 UTC before the check was written ([GUESSES](rece
 it was run. Four of the five arms hit. R2 missed on `b` at 40,000 sections (0.74 against a range of 0.8 to 1.3). The meet's
 guesses M1 to M4 were fixed at 05:56 UTC, before `meet.py` was written, and all four hit; M5 was fixed at 06:13 UTC before it was
 written, and hit; M6 was fixed at 06:19 UTC and hit, after its first run was corrected for an M-step that held only where `Z = 1`
-(GUESSES keeps both runs); M7 was fixed at 06:27 UTC, M7a hit and M7b missed its stated bound by the check's own round-off. Of the lead's reads of this pass's guesses, G5 held once and missed once, G6 held three times and missed once, G7
-held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts, G10 held once and missed three times; each miss's term is named in §6 and in GUESSES.
+(GUESSES keeps both runs); M7 was fixed at 06:27 UTC, M7a hit and M7b missed its stated bound by the check's own round-off. M8 was fixed at 08:02 UTC before it was written; M8a and M8c hit, and M8b held three of its counts and missed the held switch's items 1 to 3 by 0.02. Of the lead's reads of this pass's guesses, G5 held once and missed once, G6 held three times and missed once, G7
+held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts, G10 held once and missed three times, G11 missed all four (the fourth on the better side), G12 and G17 held, G14 held half and G15 missed; each miss's term is named in §6 and in GUESSES.
 
 R2's misread term: I took `b`'s climb under the leak to relax at the leak's own rate. That holds only when the comparison's own mode is
 fast against the leak, and here the line's rate times the residual is no faster (`η/ε = 4`).
