@@ -616,12 +616,45 @@ pub fn unfolded_value(line: &[u8]) -> Option<u128> {
 /// reader's arm takes up. Terrain at the exterior, as [`answer`] is; `tools/unfold_world.py` (`worked_chain`, `worked_sources`) is
 /// its reference, and the terrain's word that draws it is the lead's build.
 pub fn worked_product(a: u128, m: u8) -> Option<(Vec<Vec<u8>>, Vec<u8>)> {
-    if m >= 10 {
+    rules_product(a, m, 10)
+}
+
+/// A number as the worked world writes it in radix `b` (at most ten): its digits, each one symbol.
+fn numeral(mut n: u128, b: u8) -> String {
+    let (r, mut digits) = (u128::from(b), Vec::new());
+    loop {
+        digits.push(char::from(b"0123456789"[(n % r) as usize]));
+        n /= r;
+        if n == 0 {
+            break;
+        }
+    }
+    digits.iter().rev().collect()
+}
+
+/// The number a word of digits names in radix `b`, or `None` where it is empty or holds a symbol that is no digit of that radix.
+fn numeral_value(word: &str, b: u8) -> Option<u128> {
+    if word.is_empty() {
         return None;
     }
-    let product = a.checked_mul(u128::from(m))?.to_string().into_bytes();
+    word.bytes().try_fold(0u128, |v, d| v.checked_mul(u128::from(b))?.checked_add(u128::from(d.checked_sub(b'0').filter(|&d| d < b)?)))
+}
+
+/// [definition; the formal thread, December 2, Brandon's lens of 22:14 UTC; the unfolding record §13] **A product's worked chain in
+/// radix `b`** (two to ten): [`worked_product`]'s lines with every numeral written in that radix, `m` a digit of it. A state
+/// `D X * m + c`, the head's product `x * m = p`, the head's sum `p + c = t`, the next state `eD X' * m + c'` with `t = b c' + e`.
+/// No line names the radix. Why: the step is the same in every radix, and only the records' answers differ: a product is the
+/// convolution of two digit words followed by the carry, in every base (atlas `radix.digit-convolution`), and a table of base-ten
+/// facts learned by association serves one radix where the step serves all. The rules world writes this chain under the table that
+/// answers its records ([`rules_menu`]), so each meeting is a read of a line that stands in the passage.
+pub fn rules_product(a: u128, m: u8, b: u8) -> Option<(Vec<Vec<u8>>, Vec<u8>)> {
+    if !(2..=10).contains(&b) || m >= b {
+        return None;
+    }
+    let r = u128::from(b);
+    let product = numeral(a.checked_mul(u128::from(m))?, b).into_bytes();
     let (mut x, mut c, mut settled, mut lines) = (a, 0u128, Vec::<u8>::new(), Vec::new());
-    if a < 10 {
+    if a < r {
         return Some((lines, product));
     }
     loop {
@@ -629,17 +662,113 @@ pub fn worked_product(a: u128, m: u8) -> Option<(Vec<Vec<u8>>, Vec<u8>)> {
         if !state.is_empty() {
             state.push(b' ');
         }
-        state.extend_from_slice(format!("{x} * {m} + {c}").as_bytes());
-        let p = (x % 10) * u128::from(m);
+        state.extend_from_slice(format!("{} * {m} + {c}", numeral(x, b)).as_bytes());
+        let p = (x % r) * u128::from(m);
         let t = p + c;
-        lines.extend([state, format!("{} * {m} = {p}", x % 10).into_bytes(), format!("{p} + {c} = {t}").into_bytes()]);
-        if x < 10 {
+        lines.extend([state, format!("{} * {m} = {}", x % r, numeral(p, b)).into_bytes(), format!("{} + {c} = {}", numeral(p, b), numeral(t, b)).into_bytes()]);
+        if x < r {
             break;
         }
-        settled.insert(0, b"0123456789"[(t % 10) as usize]);
-        (x, c) = (x / 10, t / 10);
+        settled.insert(0, b"0123456789"[(t % r) as usize]);
+        (x, c) = (x / r, t / r);
     }
     Some((lines, product))
+}
+
+/// The radix no section of the rules world writes: a panel's chains in it are read under a table she never trained on.
+pub const RULES_HELD_RADIX: u8 = 7;
+const RULES_OTHERS: u64 = 0x6F74_6865_7273_0A01;
+const RULES_ORDER: u64 = 0x6F72_6465_720A_0A02;
+const RULES_DRAW: u64 = 0x7275_6C65_730A_0A03;
+
+/// [definition; the formal thread, December 2; the unfolding record §13] **The table that stands above a rules question**: the
+/// records the chain of `a * m` in radix `b` will write (each head's product and each sum, once; for an operand of one place the
+/// question's own record), among as many records of the same radix whose expressions it will not write (the whole of the rest
+/// where the radix holds fewer). The others are the lines of least rank under `key`, and the table's order is its lines' rank under
+/// `key` and a second salt, a line's rank the world's mixer over the key and the line's octets. Every line is a true record of the
+/// radix and no two share an expression, so each expression the chain writes is answered by one line above it. Why: a rule that
+/// stands in the passage is read, and a rule that was memorized is recalled; only the first carries to a radix, an alphabet or a
+/// kind of expression no section wrote. Terrain at the exterior; `tools/unfold_world.py` (`rules_menu`) is its reference.
+pub fn rules_menu(a: u128, m: u8, b: u8, key: u64) -> Option<Vec<Vec<u8>>> {
+    let (lines, answer) = rules_product(a, m, b)?;
+    let cut = |line: &[u8]| line.windows(3).position(|w| w == b" = ");
+    let mut need: Vec<Vec<u8>> = Vec::new();
+    if lines.is_empty() {
+        need.push(format!("{} * {m} = {}", numeral(a, b), String::from_utf8_lossy(&answer)).into_bytes());
+    }
+    for line in lines {
+        if cut(&line).is_some() && !need.contains(&line) {
+            need.push(line);
+        }
+    }
+    let left = |line: &[u8]| line[..cut(line).unwrap_or(line.len())].to_vec();
+    let taken: Vec<Vec<u8>> = need.iter().map(|line| left(line)).collect();
+    let r = u128::from(b);
+    let mut pool: Vec<Vec<u8>> = Vec::new();
+    for x in 0..r {
+        for k in 2..r {
+            pool.push(format!("{x} * {k} = {}", numeral(x * k, b)).into_bytes());
+            for c in 0..r - 1 {
+                pool.push(format!("{} + {c} = {}", numeral(x * k, b), numeral(x * k + c, b)).into_bytes());
+            }
+        }
+    }
+    pool.sort();
+    pool.dedup();
+    pool.retain(|line| !taken.contains(&left(line)));
+    let rank = |salt: u64, line: &[u8]| mix(key ^ salt ^ fnv(line));
+    pool.sort_by(|p, q| (rank(RULES_OTHERS, p), p).cmp(&(rank(RULES_OTHERS, q), q)));
+    let others = need.len().min(pool.len());
+    let mut menu = need;
+    menu.extend(pool.into_iter().take(others));
+    menu.sort_by(|p, q| (rank(RULES_ORDER, p), p).cmp(&(rank(RULES_ORDER, q), q)));
+    Some(menu)
+}
+
+/// [definition; the formal thread, December 2] **The rules world's draw at `key`**: `(a, m, b)`, a radix of 3 to 10, a multiplier
+/// of 2 to `b − 1` and an operand of one to five places in that radix. A draw whose radix is [`RULES_HELD_RADIX`] or whose
+/// expression is [`held`] (its numerals as written) is never written into a section and is drawn again from its stream; with
+/// `keep_held` the draw kept is the first that is held in either way (a panel's).
+pub fn rules_draw(key: u64, keep_held: bool) -> (u128, u8, u8) {
+    let mut z = mix(key ^ RULES_DRAW);
+    loop {
+        let mut draw = |n: u64| {
+            z = mix(z);
+            z % n
+        };
+        let b = 3 + draw(8) as u8;
+        let m = 2 + draw(u64::from(b) - 2) as u8;
+        let width = 1 + draw(5) as u32;
+        let low = if width == 1 { 0 } else { u64::from(b).pow(width - 1) };
+        let a = u128::from(low + draw(u64::from(b).pow(width) - low));
+        if (b == RULES_HELD_RADIX || held(format!("{} * {m}", numeral(a, b)).as_bytes())) == keep_held {
+            return (a, m, b);
+        }
+    }
+}
+
+/// [definition; the formal thread, December 2] **The rules world's record at `key`**: the passage up to its question's expression
+/// (the table, a line a record, then `A * m`), what the worked world writes after the expression's `= ` (the chain and the
+/// answer, every numeral in the draw's radix), and the radix, which no line names. `keep_held` as in [`rules_draw`].
+pub fn rules_record(key: u64, keep_held: bool) -> (Vec<u8>, Vec<u8>, u8) {
+    let (a, m, b) = rules_draw(key, keep_held);
+    let mut passage = Vec::new();
+    for line in rules_menu(a, m, b, key).unwrap_or_default() {
+        passage.extend_from_slice(&line);
+        passage.push(b'\n');
+    }
+    passage.extend_from_slice(format!("{} * {m}", numeral(a, b)).as_bytes());
+    let (lines, answered) = rules_product(a, m, b).unwrap_or_default();
+    let mut chain = Vec::new();
+    for line in &lines {
+        chain.push(b'\n');
+        chain.extend_from_slice(line);
+    }
+    if !lines.is_empty() {
+        chain.push(b'\n');
+    }
+    chain.extend_from_slice(&answered);
+    (passage, chain, b)
 }
 
 /// [definition; the formal thread, December 2] **What the worked world appends after the `= ` of a product**: a line feed and each
@@ -700,6 +829,96 @@ pub fn worked_asks(text: &[u8]) -> Vec<std::ops::Range<usize>> {
         at += line.len() + 1;
     }
     out
+}
+
+/// [definition; the formal thread, December 2; the unfolding record §11.9] **The world's step from a worked chain as it stands**:
+/// what the worked world appends to `text`, a question `A * m = ` and whatever lines stand under it, or `None` where it reads no
+/// chain there or the chain has ended. The world reads only the last state line and the lines below it, as they are written, and
+/// never the question above them. After a state `D X * m + c`, the head's product record `x * m = p`, `x` the operand's last
+/// digit. After a product record `u * v = w`, the sum record `w + c = t` with the state's carry and `w` as written. After a sum
+/// record `u + v = t`, the next state `eD X' * m + c'` with `t = 10 c' + e` as written, or the answer, the number `tD` names,
+/// where the operand is spent. Under a question with no line below it, the first state, or the plain answer where the operand has
+/// one place. Each piece opens with the line feed that starts its line, so the pieces from a bare question, joined, are
+/// [`worked`]'s text; a record that ends at its `= ` is answered on its own line (the piece is the answer alone, the world's
+/// answer to the expression as it is written). Why: a chain she writes herself is answered line by line. A state is the chain's
+/// blanket: what follows it is fixed by it and by nothing above it, so the world's answer in kind to a line of hers is its step
+/// from her own lines, and a line that slipped is told at that line and stepped from, never set back, which keeps each line's
+/// difference its own (Lean `Holonics.Unfolding.answered_chain_splits`). Terrain at the exterior, as [`answer`] is;
+/// `tools/unfold_world.py` (`worked_next`) is its reference, and the act that draws it is the lead's build.
+pub fn worked_next(text: &[u8]) -> Option<Vec<u8>> {
+    rules_next(text, 10)
+}
+
+/// [definition; the formal thread, December 2; the unfolding record §13] **The world's step from a chain in radix `b`**:
+/// [`worked_next`] with every numeral read and written in that radix (two to ten). A symbol that is no digit of the radix reads no
+/// chain. The step is the same in every radix; what differs is the answer the radix's table gives each record.
+pub fn rules_next(text: &[u8], b: u8) -> Option<Vec<u8>> {
+    if !(2..=10).contains(&b) {
+        return None;
+    }
+    let r = u128::from(b);
+    let text = std::str::from_utf8(text).ok()?;
+    let lines: Vec<&str> = text.split('\n').collect();
+    // A state line's fields: its settled digits as written, its operand, its multiplier and its carry.
+    let state = |line: &str| -> Option<(String, u128, u128, u128)> {
+        let (left, c) = line.split_once(" + ")?;
+        let (head, m) = left.split_once(" * ")?;
+        let (settled, x) = head.split_once(' ').unwrap_or(("", head));
+        if !settled.is_empty() {
+            numeral_value(settled, b)?;
+        }
+        Some((settled.to_string(), numeral_value(x, b)?, numeral_value(m, b)?, numeral_value(c, b)?))
+    };
+    // A plain record's fields where the line is `u OP v = w` of digit words; `w` is `None` where nothing follows its `= `.
+    let record = |line: &str, op: &str| -> Option<(u128, u128, Option<u128>)> {
+        let (left, w) = line.split_once(" = ")?;
+        let words: Vec<&str> = left.split(' ').collect();
+        let [u, o, v] = words.as_slice() else {
+            return None;
+        };
+        if *o != op {
+            return None;
+        }
+        Some((numeral_value(u, b)?, numeral_value(v, b)?, if w.is_empty() { None } else { Some(numeral_value(w, b)?) }))
+    };
+    let Some(last) = lines.iter().rposition(|l| state(l).is_some()) else {
+        let [q] = lines.as_slice() else {
+            return None;
+        };
+        let (a, m, None) = record(q, "*")? else {
+            return None;
+        };
+        if m >= r || format!("{} * {} = ", numeral(a, b), numeral(m, b)) != *q {
+            return None;
+        }
+        return Some(if a < r { numeral(a.checked_mul(m)?, b) } else { format!("\n{} * {m} + 0", numeral(a, b)) }.into_bytes());
+    };
+    let (settled, x, m, c) = state(lines[last])?;
+    let tail = &lines[last + 1..];
+    let Some(first) = tail.first() else {
+        return Some(format!("\n{} * {} = {}", x % r, numeral(m, b), numeral((x % r).checked_mul(m)?, b)).into_bytes());
+    };
+    let (u, v, w) = record(first, "*")?;
+    if tail.len() == 1 {
+        return Some(match w {
+            None => numeral(u.checked_mul(v)?, b),
+            Some(w) => format!("\n{} + {} = {}", numeral(w, b), numeral(c, b), numeral(w.checked_add(c)?, b)),
+        }
+        .into_bytes());
+    }
+    let (u, v, t) = record(tail[1], "+")?;
+    if w.is_none() || tail.len() > 2 {
+        return None;
+    }
+    let Some(t) = t else {
+        return Some(numeral(u.checked_add(v)?, b).into_bytes());
+    };
+    if x < r {
+        let place = r.checked_pow(u32::try_from(settled.len()).ok()?)?;
+        let low = if settled.is_empty() { 0 } else { numeral_value(&settled, b)? };
+        return Some(format!("\n{}", numeral(t.checked_mul(place)?.checked_add(low)?, b)).into_bytes());
+    }
+    Some(format!("\n{}{settled} {} * {} + {}", t % r, numeral(x / r, b), numeral(m, b), numeral(t / r, b)).into_bytes())
 }
 
 /// The value of an expression as the world writes it, or `None` where the world does not read it.
@@ -1005,6 +1224,107 @@ mod tests {
             }
             assert_eq!(worked_asks(&text), asked, "{a} * {m}: the records' answers, and a one-place operand's plain answer");
         }
+    }
+
+    /// [definition; the formal thread, December 2; the unfolding record §11.9] The world's step from a chain as it stands: from a bare
+    /// question its pieces are the worked text, a record's answer on its own line; it steps from her lines as written, a slipped
+    /// carry stepped from and never set back; it reads the last state and the lines below it and nothing above; and it reads no
+    /// chain where a line is none of its kinds, and none past the answer.
+    #[test]
+    fn the_worked_world_steps_from_a_chain_as_it_stands() {
+        for n in 0..600u64 {
+            let draw = mix(n ^ 0x0061_6E73_7765_7221);
+            let width = 1 + (n % 8) as u32;
+            let low = if width == 1 { 0 } else { 10u128.pow(width - 1) };
+            let a = low + u128::from(draw) % (10u128.pow(width) - low);
+            let m = (mix(draw) % 10) as u8;
+            let question = format!("{a} * {m} = ").into_bytes();
+            let mut whole = question.clone();
+            whole.extend_from_slice(&worked(format!("{a} * {m}").as_bytes()).unwrap());
+            let mut text = question.clone();
+            while let Some(piece) = worked_next(&text) {
+                text.extend_from_slice(&piece);
+            }
+            assert_eq!(text, whole, "{a} * {m}: the pieces from the bare question are the worked text");
+            let lines: Vec<&[u8]> = whole.split(|&b| b == b'\n').collect();
+            for k in 1..lines.len() {
+                let above = lines[..k].join(&b'\n');
+                let mut next = vec![b'\n'];
+                next.extend_from_slice(lines[k]);
+                assert_eq!(worked_next(&above), Some(next.clone()), "{a} * {m}: line {k}");
+                if let Some(cut) = lines[k].windows(3).position(|w| w == b" = ") {
+                    let mut open = above.clone();
+                    open.push(b'\n');
+                    open.extend_from_slice(&lines[k][..cut + 3]);
+                    assert_eq!(worked_next(&open), Some(lines[k][cut + 3..].to_vec()), "{a} * {m}: line {k}'s answer on its own line");
+                }
+                let last = (0..k).rev().find(|&j| j == 0 || worked_class(lines[j]).is_some()).unwrap();
+                if last > 0 {
+                    assert_eq!(worked_next(&lines[last..k].join(&b'\n')), Some(next), "{a} * {m}: line {k} reads nothing above its state");
+                }
+            }
+        }
+        assert_eq!(worked_next(b"7583 * 5 = \n7583 * 5 + 0\n3 * 5 = 15\n15 + 0 = 15\n5 758 * 5 + 2"), Some(b"\n8 * 5 = 40".to_vec()));
+        assert_eq!(worked_next(b"5 758 * 5 + 2\n8 * 5 = 30"), Some(b"\n30 + 2 = 32".to_vec()), "a record's answer is read as written");
+        assert_eq!(worked_next(b"5 758 * 5 + 2\n8 * 5 = 30\n30 + 2 = 32"), Some(b"\n25 75 * 5 + 3".to_vec()));
+        assert_eq!(worked_next(b"915 7 * 5 + 2\n7 * 5 = 35\n35 + 2 = 37"), Some(b"\n37915".to_vec()));
+        assert_eq!(worked_next(b"0 1 * 0 + 0\n1 * 0 = 0\n0 + 0 = 0"), Some(b"\n0".to_vec()), "the answer is the number its digits name");
+        assert_eq!(worked_next(b"5 758 * 5 + 2\n9 * 5 = "), Some(b"45".to_vec()), "her expression is answered as she wrote it");
+        assert_eq!(worked_next(b"5 758 * 5 + 2\n8 * 5 = 40\n41 + 1 = "), Some(b"42".to_vec()));
+        for none in [&b"7583 * 5 = \n7583 * 5 + 0\n3 + 5 = 8"[..], b"7583 + 5 = ", b"7 * 5 = 35", b"915 7 * 5 + 2\n7 * 5 = 35\n35 + 2 = 37\n37915", b"7583 * 5 = \nseven", b"07 * 5 = ", b"7583 * 12 = "] {
+            assert_eq!(worked_next(none), None, "{}", String::from_utf8_lossy(none));
+        }
+    }
+
+    /// [definition; the formal thread, December 2; the unfolding record §13] The rules world: the worked chain in a radix of 3 to 10
+    /// is the world's steps from its bare question; a radix changes a record's answer and never the step; the table above a
+    /// question holds each record its chain writes once among as many others, each a true record of the radix, no expression twice,
+    /// drawn by the world's own mixer (the tool's fixtures); and a section's draw is never of the held radix nor a held expression.
+    #[test]
+    fn the_rules_world_writes_the_chain_in_any_radix_under_the_table_that_answers_it() {
+        for key in 0..600u64 {
+            let (a, m, b) = rules_draw(key, key % 4 == 0);
+            assert!((3..=10).contains(&b) && (2..b).contains(&m) && a < u128::from(b).pow(5));
+            let expression = format!("{} * {m}", numeral(a, b));
+            assert_eq!(b == RULES_HELD_RADIX || held(expression.as_bytes()), key % 4 == 0, "{expression} in radix {b}");
+            let (passage, chain, radix) = rules_record(key, key % 4 == 0);
+            assert_eq!(radix, b);
+            assert!(passage.ends_with(expression.as_bytes()));
+            let question = format!("{expression} = ").into_bytes();
+            let mut text = question.clone();
+            while let Some(piece) = rules_next(&text, b) {
+                text.extend_from_slice(&piece);
+            }
+            assert_eq!(text, [question.clone(), chain.clone()].concat(), "{expression} in radix {b}: the pieces from the bare question are the chain");
+            assert_eq!(numeral_value(std::str::from_utf8(chain.rsplit(|&o| o == b'\n').next().unwrap()).unwrap(), b), a.checked_mul(u128::from(m)));
+            let menu = rules_menu(a, m, b, key).unwrap();
+            let whole = [question, chain].concat();
+            let records: Vec<&[u8]> = whole.split(|&o| o == b'\n').filter(|l| l.windows(3).any(|w| w == b" = ") && !l.ends_with(b" = ")).collect();
+            for record in &records {
+                assert_eq!(menu.iter().filter(|line| line.as_slice() == *record).count(), 1, "{expression} in radix {b}: each record of the chain stands once in its table");
+            }
+            let lefts: Vec<&[u8]> = menu.iter().map(|line| &line[..line.windows(3).position(|w| w == b" = ").unwrap()]).collect();
+            assert!(lefts.iter().enumerate().all(|(i, l)| !lefts[..i].contains(l)), "{expression} in radix {b}: no expression stands twice");
+            for line in &menu {
+                let text = std::str::from_utf8(line).unwrap();
+                let (left, w) = text.split_once(" = ").unwrap();
+                let words: Vec<&str> = left.split(' ').collect();
+                let (u, v, w) = (numeral_value(words[0], b).unwrap(), numeral_value(words[2], b).unwrap(), numeral_value(w, b).unwrap());
+                assert_eq!(w, if words[1] == "*" { u * v } else { u + v }, "{text} is a true record of radix {b}");
+            }
+        }
+        let lines = |menu: Vec<Vec<u8>>| menu.iter().map(|l| String::from_utf8_lossy(l).into_owned()).collect::<Vec<_>>();
+        assert_eq!(lines(rules_menu(180, 5, 7, 1).unwrap()), ["34 + 0 = 34", "21 + 3 = 24", "4 * 5 = 26", "21 + 5 = 26", "5 * 5 = 34", "3 + 2 = 5", "26 + 3 = 32", "3 * 6 = 24", "5 * 3 = 21", "3 * 5 = 21", "3 * 3 = 12", "24 + 4 = 31"]);
+        assert_eq!((0..6).map(|k| rules_draw(k, false)).collect::<Vec<_>>(), [(732, 3, 4), (13, 3, 5), (6, 7, 9), (4419, 8, 9), (2, 3, 4), (5, 5, 6)]);
+        assert_eq!((0..6).map(|k| rules_draw(k, true)).collect::<Vec<_>>(), [(167, 3, 6), (128, 3, 7), (2399, 6, 7), (1, 4, 7), (0, 4, 7), (47, 4, 7)]);
+        assert_eq!(rules_record(2, false), (b"7 + 3 = 11\n6 * 7 = 46\n6 * 7".to_vec(), b"46".to_vec(), 9));
+        assert_eq!(rules_next(b"3 * 5 = ", 7), Some(b"21".to_vec()), "a radix changes a record's answer");
+        assert_eq!(rules_next(b"3 * 5 = ", 10), Some(b"15".to_vec()));
+        assert_eq!(rules_next(b"345 * 5 + 0\n5 * 5 = 34\n34 + 0 = 34", 7), Some(b"\n4 34 * 5 + 3".to_vec()), "and never the step");
+        assert_eq!(rules_product(180, 5, 7).unwrap().1, b"2424".to_vec());
+        assert_eq!(rules_next(b"8 * 5 = ", 7), None, "a symbol that is no digit of the radix reads no chain");
+        assert_eq!(rules_next(b"345 * 7 = ", 7), None);
+        assert_eq!(rules_product(7583, 5, 10), worked_product(7583, 5));
     }
 
     /// [definition; the lead, November 21] The world answers brackets, copies and reversals as it answers sums, and its records are never held.
