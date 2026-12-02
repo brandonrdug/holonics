@@ -547,11 +547,14 @@ impl Constitution {
                 return refuse("a fovea that is not the field's alphabet's and width's");
             }
             let words: Vec<&str> = head.split(' ').skip(3).collect();
+            // [the lead, December 2] `gained` last ([`crate::field::fovea::FoveaRows::gain`])
+            let gained = words.last() == Some(&"gained");
+            let words: Vec<&str> = if gained { words[..words.len() - 1].to_vec() } else { words };
             // [the lead, December 2] `switched running` last ([`crate::field::fovea::FoveaRows::running`])
             let running = words.last() == Some(&"running");
             let words: Vec<&str> = if running { words[..words.len() - 1].to_vec() } else { words };
-            if running && words.last() != Some(&"switched") {
-                return refuse("a fovea's `running` not after `switched`");
+            if (running || gained) && words.last() != Some(&"switched") {
+                return refuse("a fovea's `running` or `gained` not after `switched`");
             }
             // [the lead, December 2] `meet` or `switched` last ([`crate::field::fovea::FoveaRows::meet`], [`crate::field::fovea::FoveaRows::switch`])
             let meet = words.last() == Some(&"meet");
@@ -584,8 +587,17 @@ impl Constitution {
             }
             let weigh = if weighed { read_numbers::<i32>(lines.next())? } else { Vec::new() };
             let switch = if switched { read_numbers::<i32>(lines.next())? } else { Vec::new() };
+            let gain = if gained { read_numbers::<i64>(lines.next())? } else { Vec::new() };
             let mut fovea = crate::field::fovea::FoveaRows::read(a, dw, k, mirror, prior, weigh, own, asked, own_centres, meet, switch)?;
             fovea.running = running;
+            if gained && gain.len() != fovea.gain_len() {
+                return refuse("a fovea's gain line that is not the upper triangle of its key's square");
+            }
+            // [the lead, December 2, the formal thread's G22] a split bias (the act's and the one outside every act) only with the gain
+            if gained != (fovea.switch.len() == dw + 2) {
+                return refuse("a fovea's gain without its split bias, or a split bias without its gain");
+            }
+            fovea.gain = gain;
             field.fovea = Some(fovea);
         }
         Ok(field)

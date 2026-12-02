@@ -3585,6 +3585,74 @@ fn the_running_switch_reads_the_acts_own_evidence_after_its_key_and_its_key_retu
     assert!(read >= 4 && 4 * agree >= 3 * read, "the running switch's key's covector against the code's difference: {agree} of {read}");
 }
 
+/// [definition; the lead, December 2, the formal thread's G22] **The key's own gain**: the word round-trips with its split bias; each act's
+/// row sums the switch's covector over its places, so the rows' covectors along `q̄` are the slopes' covector the return gives and their
+/// sum the act's bias's; and one act's Laplace step matches its rational form (`v = P x`, `d = 1 + ln 2 g² xᵀv`, `P − ln 2 g² v vᵀ/d`,
+/// `θ − g v/d`) within a count an entry.
+#[test]
+#[allow(clippy::disallowed_types, reason = "the rational form a ruler reads the step against, on the host as floats")]
+fn the_keys_gain_takes_each_acts_covector_and_its_square_and_steps_the_key_by_sherman_morrison() {
+    let past = true;
+    let mut field = circled_shaped(1);
+    let d = field.declaration;
+    let classes: Vec<usize> = [6usize, 1, 2, 3, 0, 3, 2, 1, 5, 7, 1, 2, 0, 1, 2, 5].iter().map(|&c| c % d.alphabet).collect();
+    let acts = [(0usize, 5usize, 9usize), (9usize, 13usize, 16usize)];
+    let mut fovea = crate::field::fovea::FoveaRows::founded(d.alphabet, d.width);
+    fovea.mirror = true;
+    field.fovea = Some(fovea.with_prior(3).unwrap().with_weigh().unwrap());
+    let mut sw = field.with_heard_joined(0, 0, crate::field::heard::HeardJoin::Fovea).unwrap().0;
+    let f = sw.fovea.as_mut().unwrap();
+    let (kk, dw) = (f.kinds(), f.width);
+    for (i, v) in f.weigh.iter_mut().enumerate() {
+        *v = if i < kk * dw { (((i * 7 + 3) % 9) as i32 - 4) << 17 } else if i == kk * dw { 1 << 15 } else { -(1 << 15) };
+    }
+    f.switch = (0..=dw).map(|j| if j == dw { 1 << 14 } else { (((j * 5 + 2) % 7) as i32 - 3) << 18 }).collect();
+    f.switch.push(-(1 << 14));
+    f.running = true;
+    let n = dw + 1;
+    f.gain = (0..n).flat_map(|i| (i..n).map(move |j| if i == j { if i == dw { 1i64 << 34 } else { 1i64 << 40 } } else { ((i * 3 + j) % 5) as i64 * (1 << 30) - (1 << 31) })).collect();
+    let text = sw.to_text();
+    assert!(text.contains(" switched running gained\n"), "the gain is declared");
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the gain's word round-trips");
+    let open = vec![false; classes.len()];
+    let region = Region { acts: Some(&acts), classes: &classes, unresolved: &open, faces: &[], locked: &[], echo: &[], domain: None, port: None, before: false, strand: true, past, second: false, targets: None, stretches: None };
+    let rows = sw.switch_rows(std::slice::from_ref(&region)).unwrap();
+    assert!(!rows.is_empty() && rows.iter().all(|r| r.question.len() == dw), "an act's row with its question");
+    let pass = sw.strand_pass_acted(&classes, true, past, false, &[], &acts).unwrap();
+    let mut g = vec![0i128; sw.material_len()];
+    sw.strand_returned(&classes, &classes, &pass, &mut g).unwrap();
+    let fv = sw.fovea.as_ref().unwrap();
+    let s0 = sw.fovea_at().unwrap() + fv.k.len() + fv.prior.len() + fv.weigh.len();
+    for j in 0..dw {
+        let by_rows: i128 = rows.iter().map(|r| r.g * i128::from(r.question[j])).sum();
+        assert_eq!(by_rows, g[s0 + j], "the rows' covectors along the question are the slopes' covector");
+    }
+    assert_eq!(rows.iter().map(|r| r.g).sum::<i128>(), g[s0 + dw], "the rows' covectors are the act's bias's");
+    // one act's step against its rational form
+    let row = &rows[0];
+    let ln2 = crate::field::ln2_face();
+    let mut stepped = sw.fovea.clone().unwrap();
+    stepped.gain_step(row.g, &row.question, ln2).unwrap();
+    let at = |i: usize, j: usize| { let (i, j) = if i <= j { (i, j) } else { (j, i) }; i * (2 * n - i + 1) / 2 + (j - i) };
+    let p = |i: usize, j: usize| fv.gain[at(i, j)] as f64;
+    let x: Vec<f64> = (0..n).map(|j| if j < dw { f64::from(row.question[j]) / f64::from(1u32 << 24) } else { 1.0 }).collect();
+    let v: Vec<f64> = (0..n).map(|i| (0..n).map(|j| p(i, j) * x[j]).sum()).collect();
+    let big_v: f64 = (0..n).map(|j| x[j] * v[j]).sum();
+    let gb = row.g as f64 / f64::from(1u32 << 24);
+    let info = std::f64::consts::LN_2 * gb * gb / 2f64.powi(32);
+    let den = 1.0 + info * big_v;
+    for i in 0..n {
+        for j in i..n {
+            let want = p(i, j) - info * v[i] * v[j] / den;
+            let got = stepped.gain[at(i, j)] as f64;
+            assert!((want - got).abs() <= 2.0 + want.abs() * 1e-9, "P[{i}][{j}] {got} against {want}");
+        }
+        let want = f64::from(fv.switch[i]) - gb / f64::from(1u32 << 16) * v[i] / den;
+        assert!((want - f64::from(stepped.switch[i])).abs() <= 1.5, "θ[{i}] {} against {want}", stepped.switch[i]);
+    }
+    assert_eq!(stepped.switch[dw + 1], fv.switch[dw + 1], "the bias outside every act takes no act's step");
+}
+
 /// [definition; the lead, November 30] **A bank of circles at coprime periods**: its periods are primes spread by a circle's own band;
 /// each circle's gate closes in its period (the `P`-fold turn of its Cayley step lands within a grain's turn of one full turn) and holds
 /// two of its turns (`|γ|` at `1 − 1/(2P)` within a grain); founded, every face of the law and of a strand is the field's before it.

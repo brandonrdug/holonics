@@ -58,6 +58,15 @@ pub trait Realization {
     fn met_pairs(&self) -> Option<u128> {
         None
     }
+    /// [the lead, December 2, the formal thread's G22] **Each act's terms for the key's gain** from the last read and return on these
+    /// regions ([`crate::field::fovea::FoveaRows::gain`], [`crate::field::fovea::SwitchRow`]), in the order the section read its acts. A
+    /// realization that does not keep them refuses a field whose key carries its gain.
+    fn switch_rows(&mut self, field: &Constitution, _regions: &[Region]) -> Result<Vec<crate::field::fovea::SwitchRow>> {
+        if field.fovea.as_ref().is_some_and(|f| !f.gain.is_empty()) {
+            return refuse("a realization that keeps no act's terms for the key's gain");
+        }
+        Ok(Vec::new())
+    }
     /// [measurement; theory, November 12] The realization's counters so far ([`RealizationCounters`]), where it keeps them: a reading for
     /// the receipts, which no law reads.
     fn counters(&self) -> Option<RealizationCounters> {
@@ -144,6 +153,9 @@ pub struct Host;
 impl Realization for Host {
     fn read_and_return(&mut self, field: &Constitution, regions: &[Region]) -> Result<(Vec<Vec<Option<TowerFace>>>, Vec<i128>)> {
         field.read_and_return(regions)
+    }
+    fn switch_rows(&mut self, field: &Constitution, regions: &[Region]) -> Result<Vec<crate::field::fovea::SwitchRow>> {
+        field.switch_rows(regions)
     }
     fn read_faces(&mut self, field: &Constitution, regions: &[Region]) -> Result<Vec<Vec<Option<TowerFace>>>> {
         field.read_faces(regions)

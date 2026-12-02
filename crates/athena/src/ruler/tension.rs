@@ -3857,6 +3857,45 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
+    // [the lead, December 2, the formal thread's G22] `gained planted | FILE`: on a state whose fovea's switch stands, the key's own gain: the
+    // bias split (the act's and the one outside every act, both the founded bias) and the key's covariance `P₀` (its upper triangle by rows
+    // on the key's grain squared, from `tools/switch_ruler.py … gain=FILE`, or set for a parity with `planted`)
+    if args.len() == 6 && args[4] == "gained" {
+        let mut out = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+        let total = out.field.material_len();
+        let f = out.field.fovea.as_ref().ok_or("a gain on a field with no fovea")?;
+        let dw = f.width;
+        if f.switch.len() != dw + 1 || !f.gain.is_empty() {
+            return Err("a gain on a fovea with no switch, or one that carries a gain".into());
+        }
+        let n = dw + 1;
+        let gain: Vec<i64> = match args[5].as_str() {
+            "planted" => {
+                // a key's counts squared: the bias's at four of its unit squared, a slope's at the material's unit times the faces', and
+                // off the diagonal a sixty-fourth of that, varied
+                let (face, material) = (1i64 << holonics_engine::field::FACE_BITS, 1i64 << holonics_engine::field::MATERIAL_BITS);
+                (0..n).flat_map(|i| (i..n).map(move |j| if i == j { if i == dw { 4 * face * face } else { material * face } } else { ((i * 3 + j) % 5) as i64 * material * 64 - material * 128 })).collect()
+            }
+            file => std::fs::read_to_string(file)?.split_whitespace().map(str::parse::<i64>).collect::<std::result::Result<_, _>>().map_err(|e| e.to_string())?,
+        };
+        let mut field = out.field.clone();
+        let fv = field.fovea.as_mut().ok_or("no fovea")?;
+        if gain.len() != fv.gain_len() {
+            return Err("a gain's line that is not the upper triangle of its key's square".into());
+        }
+        let b = fv.switch[dw];
+        fv.switch.push(b);
+        fv.gain = gain;
+        let from: Vec<Option<usize>> = (0..field.material_len()).map(|k| (k < total).then_some(k)).collect();
+        out = out.with_field_mapped_pub(field, from).map_err(|e| e.to_string())?;
+        let path = Path::new(&args[3]);
+        if path.exists() {
+            return Err(format!("{} exists", path.display()).into());
+        }
+        println!("FOUND_FOVEA_GAINED width={dw} entries={}", out.field.fovea.as_ref().map_or(0, |f| f.gain.len()));
+        write_new(path, out.to_text().as_bytes())?;
+        return Ok(());
+    }
     // [the lead, December 2] `meet`: on a state whose fovea's shares join her face under the fovea's budget, the two receivers meet by their
     // precisions in place of the budget (a word of the law, no entry)
     if args.len() == 5 && args[4] == "meet" {

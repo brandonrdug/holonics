@@ -8774,7 +8774,8 @@ extern "C" __global__ void field_meet_kinds_back(FieldWords w, const int64_t *cm
 // as the two-receiver face reads it. One thread a site.
 // [the lead, December 2, the formal thread's G18] Under the running switch (`running` one) a site inside an act adds the act's evidence before
 // it, `rel(Σ_(first ≤ s < t) ev[s], 4)` (`first` the site of the act's first place, `field_switch_evidence`).
-extern "C" __global__ void field_switch_rho(FieldWords w, const int32_t *qbar, const uint32_t *sacts, const int32_t *sw, int64_t *rho, const int64_t *ev, const uint32_t *first, uint32_t running) {
+// [the lead, December 2, the formal thread's G22] Where the bias is split (`split` one) a site outside every act reads the bias after the act's.
+extern "C" __global__ void field_switch_rho(FieldWords w, const int32_t *qbar, const uint32_t *sacts, const int32_t *sw, int64_t *rho, const int64_t *ev, const uint32_t *first, uint32_t running, uint32_t split) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
         wide l = 0;
         if (sacts[t] != 0xffffffffu) {
@@ -8790,7 +8791,7 @@ extern "C" __global__ void field_switch_rho(FieldWords w, const int32_t *qbar, c
                 l += rel(e, READ_BITS - FACE_BITS);
             }
         }
-        l += (wide)sw[w.D];
+        l += (wide)sw[(split && sacts[t] == 0xffffffffu) ? w.D + 1 : w.D];
         const wide peak = l > 0 ? l : 0;
         const wide m0 = (wide)below_one_face(-peak, w.face, w.digits), m1 = (wide)below_one_face(l - peak, w.face, w.digits);
         rho[t] = (int64_t)div_nearest(m1 << FACE_BITS, m0 + m1);
@@ -8970,6 +8971,15 @@ extern "C" __global__ void field_switch_kinds_back(FieldWords w, const int64_t *
                 dbk[t * K + 2 + h] = rel(r * ((wide)c[u] * share(u, sh) * one - (wide)sh * s2), 3 * FACE_BITS);
             }
         }
+    }
+}
+
+// [the lead, December 2, the formal thread's G22] **Each act's question for the key's gain**: row `r`'s question's mean read, the one its first
+// site holds (`firsts[r]`), into `out` `[R][D]`. One thread an entry.
+extern "C" __global__ void field_switch_row_questions(FieldWords w, const int32_t *qbar, const uint32_t *firsts, uint32_t R, int32_t *out) {
+    for (uint64_t k = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; k < (uint64_t)R * w.D; k += (uint64_t)gridDim.x * blockDim.x) {
+        const uint64_t r = k / w.D, j = k % w.D;
+        out[k] = qbar[(uint64_t)firsts[r] * w.D + j];
     }
 }
 

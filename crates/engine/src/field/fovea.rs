@@ -103,6 +103,26 @@ pub struct FoveaRows {
     /// coded the lowercase reversals at 20.9 bits a row, their items 1 to 3 at 3.26 bits a place and 4 to 6 at 4.21; run along the act
     /// it coded them at 4.70, 1.58 and 0.013, close-capitals 2.22 against 2.20 and the code panel within 0.002 bits a row (G18 a to d).
     pub running: bool,
+    /// [definition; the lead, December 2, the formal thread's G13] **The switch's own gain**: the key's covariance `P` over `θ = (a′, b)`,
+    /// its upper triangle by rows on the key's own grain squared (`θ`'s entries are counts on `2^(−24)` and `2^(−16)`, so `P_ij` is a count
+    /// of their product), empty where the key deposits at the line's rate. Where it stands the key leaves the deposit's moments, and each
+    /// act a section reads takes one Laplace step ([`FoveaRows::gain_step`]): its information `I` at the key along `x = (q̄/2^24, 1)` joins
+    /// the precision, `P ← P − I v vᵀ/(1 + I xᵀv)` (`v = P x`, Sherman–Morrison), and the key moves `θ ← θ − G v/(1 + I xᵀv)` by the act's
+    /// covector `G` at its log-odds, so a store told little takes the act's news at a large step and a store told much at a small one (G4's
+    /// law on the switch). `P₀` is the founding fit's inverse Hessian of the joint code (`tools/switch_ruler.py found=… gain=…`). Written
+    /// `gained` last on the fovea's line, its line after the switch's. Why: at the line's rate `2^(−12)` a key moves too little in an arm
+    /// to follow its own evidence (the formal thread, 06:56 UTC), and with the switch run along the act the key's prior at a lowercase
+    /// reversal's first item is 0.36 of its first three items' code on FWS's mean (G20).
+    pub gain: Vec<i64>,
+}
+
+/// [the lead, December 2, the formal thread's G13] **An act's terms for the key's gain** ([`FoveaRows::gain`]): the act's covector at the
+/// key's log-odds, `G = Σ_t δsw_t` over its places (on `2^(−24)` nats a nat of log-odds), and the question's mean read it stands on, `q̄`
+/// (on `2^(−16)`), in the order the section read its acts.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SwitchRow {
+    pub g: i128,
+    pub question: Vec<i32>,
 }
 
 /// [the lead, December 2] One place's read by the fovea ([`FoveaRows::hypotheses`]): its shares, its top evidence, and each centre of the
@@ -136,7 +156,7 @@ enum Kind {
 impl FoveaRows {
     /// Founded at zero: every face is the field's before it, bit for bit.
     pub fn founded(alphabet: usize, width: usize) -> Self {
-        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false, asked: false, own_centres: false, meet: false, switch: Vec::new(), running: false }
+        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false, asked: false, own_centres: false, meet: false, switch: Vec::new(), running: false, gain: Vec::new() }
     }
 
     /// The kinds of hypothesis her state weighs: the held lags, the mirrors and each centre of the prior.
@@ -228,11 +248,76 @@ impl FoveaRows {
     /// The switch's log-odds at a place from the question's mean read there (`None` outside every act), on `2^(−16)` bits.
     pub fn switch_logit(&self, question: Option<&[i32]>) -> i64 {
         let dw = self.width;
-        if self.switch.len() != dw + 1 {
+        if self.switch.len() != dw + 1 && self.switch.len() != dw + 2 {
             return 0;
         }
         let slope = question.map_or(0, |q| release(self.switch[..dw].iter().zip(q).map(|(&a, &r)| i128::from(a) * i128::from(r)).sum(), MATERIAL_BITS) as i64);
-        slope + i64::from(self.switch[dw])
+        // [the lead, December 2, the formal thread's G22] where the bias is split, the act's own inside every act, the other alone outside
+        let bias = if question.is_none() && self.switch.len() == dw + 2 { self.switch[dw + 1] } else { self.switch[dw] };
+        slope + i64::from(bias)
+    }
+
+    /// The entries of the key's gain, the upper triangle of a square of `D + 1`.
+    pub fn gain_len(&self) -> usize {
+        let n = self.width + 1;
+        n * (n + 1) / 2
+    }
+
+    /// [definition; the lead, December 2, the formal thread's G13 as fixed for G22 at 08:18 UTC] **One act's Laplace step on the key**
+    /// ([`FoveaRows::gain`]): `x = (q̄/2^24, 1)` the act's direction on the log-odds' grain, `v = P x`, `V = xᵀ v` (counts of the log-odds'
+    /// grain squared), `g = Σ_t δsw_t` the act's covector at its log-odds (bits of code a bit of log-odds, on `2^(−24)`), and its
+    /// information the covector squared, `I = ln 2 · g²` (the act's regime is a hidden label, so its Fisher information is its expected
+    /// squared score: `ρ₀(1 − ρ₀)` where acts reveal it, less where they do not; never negative, zero on an act that left the switch where
+    /// it was): `d = 1 + I V 2^(−32)`, `P ← P − I v vᵀ 2^(−32)/d` and `θ ← θ − g 2^(−16) v/d`, each entry released once to its count. In
+    /// the passage's order, one act at a time. `ln 2` enters once, in `I` (in bits of code and log-odds the covector carries none and the
+    /// curvature one, as a Bernoulli's `ln 2 ρ(1 − ρ)`). Refused where an entry outgrows its word.
+    pub fn gain_step(&mut self, g: i128, question: &[i32], ln2: i128) -> Result<()> {
+        let n = self.width + 1;
+        if self.gain.len() != self.gain_len() || self.switch.len() != n + 1 || question.len() != self.width {
+            return refuse("a key's gain step on a fovea with no gain or split bias, or a question of another width");
+        }
+        let at = |i: usize, j: usize| -> usize {
+            let (i, j) = if i <= j { (i, j) } else { (j, i) };
+            i * (2 * n - i + 1) / 2 + (j - i)
+        };
+        let p = |i: usize, j: usize| -> i128 { i128::from(self.gain[at(i, j)]) };
+        let carrier = || crate::field::TowerError::Refused("a key's gain step that outgrew its carrier");
+        // v = P x, x = (q/2^24, 1)
+        let v: Vec<i128> = (0..n)
+            .map(|i| -> Result<i128> {
+                let mut acc = 0i128;
+                for (j, &qj) in question.iter().enumerate() {
+                    acc = acc.checked_add(p(i, j).checked_mul(i128::from(qj)).ok_or_else(carrier)?).ok_or_else(carrier)?;
+                }
+                Ok(release(acc, MATERIAL_BITS) + p(i, self.width))
+            })
+            .collect::<Result<_>>()?;
+        let mut xv = 0i128;
+        for (j, &qj) in question.iter().enumerate() {
+            xv = xv.checked_add(v[j].checked_mul(i128::from(qj)).ok_or_else(carrier)?).ok_or_else(carrier)?;
+        }
+        let big_v = release(xv, MATERIAL_BITS) + v[self.width];
+        // I = ln 2 g² on 2^-48 (g² on 2^-48, ln 2 on 2^-30 released once)
+        let k48 = release(ln2.checked_mul(g.checked_mul(g).ok_or_else(carrier)?).ok_or_else(carrier)?, crate::field::LN2_BITS);
+        // (the information's grain, the covector's squared; the precision's, the log-odds' squared)
+        let (info_bits, d_bits) = (2 * COVECTOR_BITS, 2 * FACE_BITS);
+        // d on 2^-32: 2^32 + I V
+        let d32 = (1i128 << d_bits) + release(k48.checked_mul(big_v).ok_or_else(carrier)?, info_bits);
+        if d32 <= 0 {
+            return refuse("a key's gain step whose precision did not grow");
+        }
+        // P_ij -= u_i v_j / d32 with u_i = I v_i; theta_i -= g v_i / (2^8 d32)
+        for i in 0..n {
+            let u = release(v[i].checked_mul(k48).ok_or_else(carrier)?, info_bits);
+            for j in i..n {
+                let dp = crate::field::div_nearest(u.checked_mul(v[j]).ok_or_else(carrier)?, d32);
+                let slot = &mut self.gain[at(i, j)];
+                *slot = i64::try_from(i128::from(*slot) - dp).map_err(|_| carrier())?;
+            }
+            let dt = crate::field::div_nearest(v[i].checked_mul(g).ok_or_else(carrier)?, d32 << (COVECTOR_BITS + FACE_BITS - d_bits));
+            self.switch[i] = i32::try_from(i128::from(self.switch[i]) - dt).map_err(|_| carrier())?;
+        }
+        Ok(())
     }
 
     /// Whether it holds no entry (never, for a founded fovea).
@@ -262,7 +347,15 @@ impl FoveaRows {
         let after = if self.prior.is_empty() { String::new() } else { format!("{}\n", line(&self.prior)) };
         let weigh = if self.weigh.is_empty() { String::new() } else { format!("{}\n", line(&self.weigh)) };
         let switch = if self.switch.is_empty() { String::new() } else { format!("{}\n", line(&self.switch)) };
-        format!("fovea {} {}{}{}{}{}{}\n{}\n{}{}{}", self.alphabet, self.width, if self.mirror { " mirror" } else { "" }, prior, weighed, if self.meet { " meet" } else { "" }, if self.switch.is_empty() { "" } else if self.running { " switched running" } else { " switched" }, line(&self.k), after, weigh, switch)
+        let gain = if self.gain.is_empty() { String::new() } else { format!("{}\n", self.gain.iter().map(i64::to_string).collect::<Vec<_>>().join(" ")) };
+        let sw = match (self.switch.is_empty(), self.running, self.gain.is_empty()) {
+            (true, _, _) => "",
+            (false, false, true) => " switched",
+            (false, true, true) => " switched running",
+            (false, false, false) => " switched gained",
+            (false, true, false) => " switched running gained",
+        };
+        format!("fovea {} {}{}{}{}{}{}\n{}\n{}{}{}{}", self.alphabet, self.width, if self.mirror { " mirror" } else { "" }, prior, weighed, if self.meet { " meet" } else { "" }, sw, line(&self.k), after, weigh, switch, gain)
     }
 
     /// The fovea's shares at place `i` from the places' classes and the code her face gave each place's symbol (on `2^(−20)` bits,
@@ -613,7 +706,7 @@ impl FoveaRows {
     /// Read back from its text.
     #[allow(clippy::too_many_arguments)]
     pub fn read(alphabet: usize, width: usize, k: Vec<i32>, mirror: bool, prior: Vec<i32>, weigh: Vec<i32>, own: bool, asked: bool, own_centres: bool, meet: bool, switch: Vec<i32>) -> Result<Self> {
-        if !switch.is_empty() && (meet || switch.len() != width + 1) {
+        if !switch.is_empty() && (meet || (switch.len() != width + 1 && switch.len() != width + 2)) {
             return refuse("a fovea's switch beside the meet, or not a slope over the question and a bias");
         }
         if (own || asked || own_centres) && weigh.is_empty() {
@@ -631,7 +724,7 @@ impl FoveaRows {
         if !weigh.is_empty() && weigh.len() != (2 + prior.len()) * width * if asked { 2 } else { 1 } + 2 {
             return refuse("a fovea's weighing that is not a slope a kind and two biases");
         }
-        Ok(Self { alphabet, width, k, mirror, prior, weigh, own, asked, own_centres, meet, switch, running: false })
+        Ok(Self { alphabet, width, k, mirror, prior, weigh, own, asked, own_centres, meet, switch, running: false, gain: Vec::new() })
     }
 }
 

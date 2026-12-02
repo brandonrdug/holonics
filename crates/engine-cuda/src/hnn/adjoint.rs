@@ -611,7 +611,42 @@ impl<'c> Resident<'c> {
             let sums = self.timed(Kind::Alloc, || self.take::<i128>(dw + 1)).map_err(device)?;
             let (mut dsp, mut qp, mut one, mut sp) = (dsw.device_ptr(), qbp, 1u32, sums.device_ptr());
             self.launch("field_switch_sum", 1, THREADS, &mut [arg(words), arg(&mut dsp), arg(&mut qp), arg(&mut one), arg(&mut sp)])?;
-            let got = self.timed(Kind::Copy, || self.card.fetch_range(&sums, 0, dw + 1)).map_err(device)?;
+            let mut got = self.timed(Kind::Copy, || self.card.fetch_range(&sums, 0, dw + 1)).map_err(device)?;
+            // [the lead, December 2, the formal thread's G22] Where the bias is split or the key carries its gain, each site's switch
+            // covector read back: the act's bias takes the sites inside every act and the other bias the rest (the same integers as the
+            // kernel's one sum, parted), and each act's row its own sites' sum with its question (`field_switch_row_questions`).
+            if let Some((inside, ranges)) = self.switch_layout.borrow().as_ref() {
+                let all = self.timed(Kind::Copy, || self.card.fetch_range(dsw, 0, sites)).map_err(device)?;
+                if field.fovea.as_ref().is_some_and(|f| f.switch.len() == f.width + 2) {
+                    let (mut inner, mut outer) = (0i128, 0i128);
+                    for (v, &inn) in all.iter().zip(inside) {
+                        if inn { inner += v } else { outer += v }
+                    }
+                    got[dw] = inner;
+                    got.push(outer);
+                }
+                if field.fovea.as_ref().is_some_and(|f| !f.gain.is_empty()) {
+                    let mut kept: Vec<(i128, u32)> = Vec::new();
+                    for &(lo, hi) in ranges {
+                        let part = &all[lo as usize..hi as usize];
+                        if part.iter().any(|&v| v != 0) {
+                            kept.push((part.iter().sum(), lo));
+                        }
+                    }
+                    if !kept.is_empty() {
+                        let firsts: Vec<u32> = kept.iter().map(|&(_, lo)| lo).collect();
+                        let fu = self.timed(Kind::Copy, || self.take_up(&firsts)).map_err(device)?;
+                        let qs = self.timed(Kind::Alloc, || self.take::<i32>(kept.len() * dw)).map_err(device)?;
+                        let (mut qp2, mut fp, mut rr, mut op) = (qbp, fu.device_ptr(), kept.len() as u32, qs.device_ptr());
+                        self.launch("field_switch_row_questions", Self::cells((kept.len() * dw) as u64), THREADS, &mut [arg(words), arg(&mut qp2), arg(&mut fp), arg(&mut rr), arg(&mut op)])?;
+                        let q = self.timed(Kind::Copy, || self.card.fetch_range(&qs, 0, kept.len() * dw)).map_err(device)?;
+                        let mut out = self.switch_rows_out.borrow_mut();
+                        for (r, &(g, _)) in kept.iter().enumerate() {
+                            out.push(holonics_engine::field::fovea::SwitchRow { g, question: q[r * dw..(r + 1) * dw].to_vec() });
+                        }
+                    }
+                }
+            }
             let mut held = self.switch_cov.borrow_mut();
             match held.as_mut() {
                 Some(sum) => {

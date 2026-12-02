@@ -857,3 +857,12 @@ lowercase reversals under the running switch, item by item; bits a place, ρ the
 1.416, ρ 0.395 (median 0.411); item 2 1.163, 0.978, 0.923; item 3 0.585, 0.582, 0.998; items 4 to 6 0.028, 0.003, 0.001 under both.
 Items 1 to 3 summed: 144.89 bits running, 92.93 at ρ = 1. (a) MISSED by its number (1.010 bits a place at ρ = 1, against under 1.0); its
 clause holds (the switch's prior is 0.359 of items 1 to 3's code). (b) HELD (item 1 carries 0.630). (c) HELD (0.395).
+
+GUESS_G22, the formal thread's (fixed by them 08:18 UTC, in place of G13), entered 2026-12-02 08:20 UTC before its build. The key's own gain:
+each act a section reads takes one Laplace step on the key (a′, b_act) along x = (q̄, 1), its information I = ln 2 · G² (G = Σ_t δsw_t
+over the act's places, bits of code a bit of log-odds; Var R where an act leaves its regime hidden), P₀ = (Σ_rows ln 2 · G_row² x xᵀ +
+Λ)⁻¹ at the founding key; the bias split, b_act in the key and b_out alone outside every act at FWR's comparison and rate, both founded
+at FWS0's b; no leak on P. The arm (FWR0 with the gain) trains 1,800 sections beside FWR, read at its mean:
+- (a) ρ before item 1 on lowercase reversals over 0.55;
+- (b) lowercase reversal rows at least 0.6 bits a row under FWR;
+- (c) close-capitals within 0.2 of FWR, the cross panel no more than 0.05 bits a row over, the code panel within ±0.02.

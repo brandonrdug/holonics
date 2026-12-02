@@ -5,6 +5,7 @@ Usage: python3 tools/switch_ruler.py PARTS [PARTS ...] [plant] [held=WORD] [keys
        python3 tools/switch_ruler.py PARTS [PARTS ...] keys=question fitall found=OUT [eval=PARTS,PARTS]
        python3 tools/switch_ruler.py PARTS [PARTS ...] apply=FIT
        python3 tools/switch_ruler.py PARTS [PARTS ...] running=FIT
+       python3 tools/switch_ruler.py PARTS [PARTS ...] running=FIT gain=OUT [held=WORD] [info=bern|g2]
 
 PARTS is `athena host complete-language read-switch-parts`'s output (per reference place: the row's label, the place, the written
 symbol, her read, the question's mean read, her own face's codes on 2^-20 bits, the fovea's own face's numerators over 2^16 A). The
@@ -148,8 +149,74 @@ def running(fit, paths):
             print(f"SWITCH_RUNNING {path.split('/')[-1]} {k} rows={nr} places={e['n']} held={e['held'] / nr:.3f} running={e['run'] / nr:.3f} (bits a row over listed places) items1-3={it(e['i13'])} items4-6={it(e['i46'])} (held/running bits a place) rho_held={e['rho_h'] / e['n']:.3f} rho_running={e['rho_r'] / e['n']:.3f} expected_whole={whole[0]:.2f}/{whole[1]:.2f}")
 
 
+def found_gain(fit, paths, out, held, info="bern"):
+    """The formal thread's G22 (December 2 08:18 UTC): the key's covariance at its founding, P₀ = (Σ_rows ln 2 G_row² x xᵀ + Λ)⁻¹, read on
+    the founding fit's rows (each kind's alternate rows, the held kinds out) at the founded key under the running switch: G_row the act's
+    covector at its log-odds (bits of code a bit of log-odds, Σ over its places, the running sum moving every place with the key by one),
+    x = (q̄, 1) in bits a unit of the question's mean read, and Λ the fit's own regularizer (1e-3 a standardized slope a place, in bits).
+    Written in the key's counts squared (slopes on 2^-24, the bias on 2^-16), the upper triangle by rows: `found-fovea … gained OUT`.
+    With `info=bern` (the default) a row's information is its expected squared score where its act reveals its regime, ln 2 ρ₀(1 − ρ₀)
+    at the founded key, in place of its observed ln 2 G²: on the fit's own rows the key stands at their optimum, so their scores are
+    in-sample and read the information low (agent-inferred, December 2: on FWA0's 432 fit rows the observed form left the logit's
+    spread along a row at 11.6 bits, the expected form at 3.9; the online steps read rows the fit never saw, where G² is unbiased)."""
+    ints = [int(v) for v in open(fit).read().split()]
+    a_int, b_int = np.array(ints[:-1], dtype=float), ints[-1]
+    rows_g, rows_x, nfit, qs = [], [], 0, []
+    for path in paths:
+        places, fit_rows = load(path)
+        keep = [i for i, p in enumerate(places) if p[0] in fit_rows and not (held and held in p[1])]
+        if not keep:
+            continue
+        places = [places[i] for i in keep]
+        x, _, logp, f, a = arrays(places)
+        q = np.array([p[5] for p in places])
+        ell0 = q @ a_int / 2.0**24 + b_int / 2.0**16
+        p = np.exp2(logp - logp.max(axis=1, keepdims=True))
+        p /= p.sum(axis=1, keepdims=True)
+        ev = np.log2(np.maximum(f[np.arange(len(x)), x], 1e-300)) - np.log2((p * f).sum(axis=1))
+        rho = np.zeros(len(x))
+        ell, last = 0.0, None
+        for i, pl in enumerate(places):
+            if pl[0] != last:
+                ell, last = ell0[i], pl[0]
+            rho[i] = 1 / (1 + 2.0 ** (-ell))
+            ell += ev[i]
+        _, fp = codes(rho, x, logp, f, a)
+        gb = grad_logit(rho, x, logp, f, fp, a) * np.log(2)
+        by = {}
+        for i, pl in enumerate(places):
+            e = by.setdefault(pl[0], [0.0, q[i], 1 / (1 + 2.0 ** (-ell0[i]))])
+            e[0] += gb[i]
+        for g, qq, r0 in by.values():
+            rows_g.append(g if info == "g2" else np.sqrt(r0 * (1 - r0)))
+            rows_x.append(np.concatenate([qq, [1.0]]))
+        nfit += len(places)
+        qs.append(q)
+    X = np.array(rows_x)
+    G = np.array(rows_g)
+    H = (X * (np.log(2) * G * G)[:, None]).T @ X
+    sd = np.concatenate(qs).std(axis=0) + 1e-9
+    lam = np.zeros(H.shape[0])
+    lam[:-1] = nfit * 1e-3 * (np.log(2) * sd) ** 2
+    P = np.linalg.inv(H + np.diag(lam))
+    scale = np.concatenate([np.full(len(a_int), 2.0**24), [2.0**16]])
+    Pint = P * scale[:, None] * scale[None, :]
+    n = Pint.shape[0]
+    tri = [int(np.round(Pint[i, j])) for i in range(n) for j in range(i, n)]
+    with open(out, "w") as fh:
+        fh.write(" ".join(str(v) for v in tri) + "\n")
+    w = np.linalg.eigvalsh(P)
+    print(f"SWITCH_GAIN {out} info={info} rows={len(G)} places={nfit} root_info_rms={np.sqrt((G**2).mean()):.4f} rows_with_|G|>0.1={int((np.abs(G) > 0.1).sum())} bias_sd_bits={np.sqrt(P[-1, -1]):.4f} slope_sd_rms={np.sqrt(np.diag(P)[:-1].mean()):.4f} eig_min={w.min():.3e} eig_max={w.max():.3e} max_entry={np.abs(Pint).max():.3e}")
+
+
 def main(argv):
     run = next((p.split("=", 1)[1] for p in argv if p.startswith("running=")), None)
+    gain = next((p.split("=", 1)[1] for p in argv if p.startswith("gain=")), None)
+    if run and gain:
+        held = next((p.split("=", 1)[1] for p in argv if p.startswith("held=")), None)
+        info = next((p.split("=", 1)[1] for p in argv if p.startswith("info=")), "bern")
+        found_gain(run, [p for p in argv if not p.startswith(("running=", "gain=", "held=", "info="))], gain, held, info)
+        return 0
     if run:
         running(run, [p for p in argv if not p.startswith("running=")])
         return 0
